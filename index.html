@@ -32,7 +32,7 @@
 <style>
 @font-face{font-family:Marquee;src:url(fonts/marquee-800.woff2) format("woff2");font-weight:800;font-display:block}
 @font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:block}
-#intro{position:fixed;inset:0;z-index:100;background:#0D1828;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 min(8vw,40px);transition:opacity .35s ease}
+#intro{position:absolute;inset:0;z-index:100;background:#0D1828;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 min(8vw,40px);transition:opacity .35s ease}
 #intro b{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:min(11.5vw,56px);line-height:1;letter-spacing:.01em}
 #intro small{line-height:normal;font-family:Inter,-apple-system,sans-serif;font-size:min(3.7vw,17px);margin-top:min(3.2vw,15px);opacity:.85}
 #intro.weg{opacity:0;pointer-events:none}
@@ -45,7 +45,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--nacht);height:100%;overflow:hidden}
-body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--straal);outline-offset:2px}
 .mq{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
@@ -56,6 +56,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top h1{margin:0;font-size:44px;line-height:.95}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
 .iconbtn svg{width:22px;height:22px}
+@media (display-mode:standalone){:root{--apph:100vh}}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 .top{max-width:680px;margin:0 auto}
@@ -119,10 +120,10 @@ h2.sec{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:2
 .tabs button.on{color:var(--straal)}
 
 /* sheet */
-.sheet{position:fixed;inset:0;z-index:20}
+.sheet{position:absolute;inset:0;z-index:20}
 .sheet[hidden]{display:none}
 .scrim{position:absolute;inset:0;background:rgba(3,8,16,.62);opacity:0;transition:opacity .25s}
-.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;max-height:calc(100dvh - var(--top) - 24px);overflow-y:auto;overscroll-behavior:contain;
+.panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;max-height:calc(100% - var(--top) - 24px);overflow-y:auto;overscroll-behavior:contain;
   background:var(--zaal);border-radius:24px 24px 0 0;padding:8px 20px calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
 .sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
@@ -162,9 +163,9 @@ input[type=date].field{min-height:48px;display:block}
 .small{color:var(--mist);font-size:13.5px;margin:10px 0 0}
 
 /* melding */
-.toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));z-index:30;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--doek);color:#0D1828;font-weight:600;font-size:15px;padding:11px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
+.toast{position:absolute;left:50%;bottom:calc(84px + var(--bot));z-index:30;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--doek);color:#0D1828;font-weight:600;font-size:15px;padding:11px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.update{position:fixed;left:12px;right:12px;top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--doek);color:#0D1828;border-radius:14px;padding:11px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:520px;margin:0 auto}
+.update{position:absolute;left:12px;right:12px;top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--doek);color:#0D1828;border-radius:14px;padding:11px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:520px;margin:0 auto}
 .update span{flex:1}.update button{font-weight:700;color:#1557B8}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -272,6 +273,15 @@ input[type=date].field{min-height:48px;display:block}
 
 <script>
 "use strict";
+/* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
+function fitApp(){
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!st)return;
+  const land=matchMedia('(orientation: landscape)').matches;
+  const h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+  document.documentElement.style.setProperty('--apph',h+'px');
+}
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
 /* ============ hulpjes ============ */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1168,7 +1178,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.4';
+const VERSION='2.5';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
