@@ -121,9 +121,9 @@ h2.sec{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:2
 
 /* tabbalk */
 .tabs{position:relative;flex:none;z-index:6;display:flex;justify-content:center;background:rgba(13,24,40,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--rand);padding:4px 8px max(calc(var(--bot) + 8px),18px)}
-.tabs button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 0;color:var(--mist);font-size:11.5px;font-weight:600}
+.tabs button{flex:1;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 0;color:var(--mist);font-size:11.5px;font-weight:600}
 .tabs svg{width:24px;height:24px}
-.tabs .ic{display:grid;place-items:center;width:58px;height:30px;border-radius:15px;transition:background-color .2s}
+.tabs .ic{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background-color .2s}
 .tabs button.on .ic{background:rgba(127,180,255,.16)}
 .tabs button.on{color:var(--straal)}
 
@@ -316,6 +316,25 @@ img.fi.ok{opacity:1}
 .mp small{display:block;color:var(--mist);font-size:11.5px}
 .mp .sc{font-size:20px;min-width:0}
 .allppl{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:13px 14px;border-radius:14px;background:var(--zaal);border:1px solid var(--rand);font-weight:600;font-size:15px;color:var(--straal)}
+.searchbtn{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 6px;padding:13px 14px;border-radius:14px;background:var(--zaal);border:1px solid var(--rand);color:var(--mist);font-size:17px;text-align:left}
+.searchbtn svg{width:20px;height:20px}
+.bgrp{color:var(--mist);font-size:13px;font-weight:600;margin:20px 0 0}
+.brow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rand);font-size:17px;color:var(--doek)}
+.brow span{flex:1;min-width:0}
+.brow small{color:var(--straal);font-size:14px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow svg{width:18px;height:18px;color:var(--mist);flex:none}
+.brow.on{color:var(--straal)}.brow.on svg{color:var(--straal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip2{display:inline-flex;align-items:center;gap:6px;padding:8px 10px 8px 14px;border-radius:99px;background:rgba(127,180,255,.14);border:1px solid rgba(127,180,255,.45);color:var(--doek);font-size:14.5px;font-weight:600}
+.chip2 svg{width:14px;height:14px;color:var(--straal)}
+.chip2.add{background:none;border-style:dashed;color:var(--straal);padding:8px 14px 8px 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+.gcard{position:relative;text-align:left;min-width:0}
+.gcard .po{width:100%;height:auto;aspect-ratio:2/3;border-radius:8px}
+.gcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
+.gcard small{color:var(--mist);font-size:12px}
+.gcard .gsc{position:absolute;top:6px;right:6px;background:rgba(10,18,32,.82);border-radius:8px;padding:2px 6px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:17px;line-height:1.1;color:var(--sc)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
 .rw svg{width:13px;height:13px}
 </style>
@@ -325,7 +344,7 @@ img.fi.ok{opacity:1}
 <div id="scroller">
 <header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span></header>
 <div class="titlerow"><h1 class="mq big" id="title">KijkBoek</h1><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-<main id="main"><section id="v-zoek"></section><section id="v-log" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
+<main id="main"><section id="v-zoek"></section><section id="v-log" hidden></section><section id="v-browse" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
 </div>
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -378,7 +397,8 @@ const TRACK='linear-gradient(90deg,'+STOPS.map(([p,c])=>'rgb('+c.join(',')+') '+
 document.documentElement.style.setProperty('--track',TRACK);
 
 const ICON={
-  zoek:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  zoek:'<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  browse:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',
   log:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',
   kijk:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1z"/>',
   cijfers:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>',
@@ -492,11 +512,11 @@ function wantAllDocs(){for(const d of S.docs.values())if(!d.custom)want(d.id,tru
 function refreshWatchlist(){if(!navigator.onLine)return;for(const d of S.docs.values()){if(!d.watch||d.custom)continue;const m=META.get(d.id);if(m&&m.full&&Date.now()-(m.at||0)>7*864e5)want(d.id,true,true)}}
 function dirty(){clearTimeout(dirtyT);dirtyT=setTimeout(()=>{
   if(pend.length){Store.metaPut(pend);pend=[]}
-  S.ver++;if(S.tab==='zoek'){renderResults();built.zoek=S.ver;prerender()}else render(false);
+  S.ver++;if(S.tab==='browse'){renderResults();built.browse=S.ver;prerender()}else render(false);
   refreshSheet();
 },180)}
 function keyBad(){if(T.bad)return;T.bad=true;toast('Je TMDB-sleutel werkt niet. Controleer hem bij Gegevens.')}
-addEventListener('online',()=>{failed.clear();wantAllDocs();if(S.tab==='zoek')renderResults();else render()});
+addEventListener('online',()=>{failed.clear();wantAllDocs();if(S.tab==='browse')renderResults();else render()});
 const pimg=(path,size)=>`<img class="fi" src="${IMG}${size}${path}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')">`;
 function phHtml(t,small){
   const s=small?(String(t||'?').replace(/^(the|de|het|een|a|an|la|le|el)\s+/i,'').trim().charAt(0).toUpperCase()||'?'):String(t||'');
@@ -553,7 +573,7 @@ async function loadFilms(){
     S.films.forEach(f=>S.byId.set(f.id,f));
     S.filmsState='ok';
   }catch(e){S.filmsState='fout'}
-  if(S.tab==='zoek')renderResults();
+  if(S.tab==='browse')renderResults();else built.browse=-1;
 }
 function search(q){
   const nq=norm(q);if(!nq)return[];
@@ -581,12 +601,12 @@ function milestones(){
 }
 
 /* ============ weergave ============ */
-const TABS=[['zoek','Zoeken'],['log','Logboek'],['kijk','Kijklijst'],['cijfers','Cijfers']];
+const TABS=[['zoek','Start'],['log','Logboek'],['browse','Zoeken'],['kijk','Kijklijst'],['cijfers','Cijfers']];
 /* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
 const built={};S.ver=0;
-function buildTab(t){const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewSearch(sec);else if(t==='log')viewLog(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
+function buildTab(t){const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='browse')viewSearch(sec);else if(t==='log')viewLog(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
 let preT=0;
-function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','log','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
+function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','log','browse','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
   const ttl=S.tab==='zoek'?'KijkBoek':TABS.find(t=>t[0]===S.tab)[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}"${S.tab===k?' aria-current="page"':''}><span class="ic">${svg(k,S.tab===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
@@ -635,7 +655,7 @@ async function homeFetch(kind){
     const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p,d:kind==='soon'?r.release_date:undefined}});
     HOME[kind]={at:Date.now(),k:sk,items};
     try{localStorage.setItem(HKEY[kind],JSON.stringify(HOME[kind]))}catch(e){}
-    if(S.tab==='zoek'&&!S.q.trim())renderResults();
+    if(S.tab==='zoek')buildTab('zoek');else built.zoek=-1;
   }catch(e){if(e.auth)keyBad()}
   finally{HOME.busy[kind]=false}
 }
@@ -680,7 +700,7 @@ function homeShelf(title,kind){
 /* --- zoeken + start --- */
 function viewSearch(m){
   if(!$('#q',m)){
-    m.innerHTML=`<div class="search">${svg('zoek')}<input id="q" type="search" placeholder="Zoek een film" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Zoek een film"><button class="clear" data-act="clearq" aria-label="Zoekveld leegmaken" hidden>${svg('x',2.2)}</button></div><div id="res"></div>`;
+    m.innerHTML=`<div class="search">${svg('browse')}<input id="q" type="search" placeholder="Zoek een film" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Zoek een film"><button class="clear" data-act="clearq" aria-label="Zoekveld leegmaken" hidden>${svg('x',2.2)}</button></div><div id="res"></div>`;
     $('#q').value=S.q;
   }
   renderResults();
@@ -690,14 +710,10 @@ function favGrid(){
   return `<h2 class="sec">Favorieten</h2><div class="favs">${f.map(d=>{const m=META.get(d.id);if(!d.custom)want(d.id,false);
     return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(d.t,false)}${d.rating?`<span class="sc" style="--sc:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button>`}).join('')}</div>`;
 }
-function renderResults(){
-  const res=$('#res');if(!res)return;
-  $('.clear').hidden=!S.q;
-  if(!S.q.trim()){
+function viewHome(m){
     const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,T.key?12:6);
-    const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek in ${S.films.length.toLocaleString('nl-NL')} films${T.key?'':' op de originele titel'}.`;
     const sug=`<button class="suggest" data-act="suggest">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige goede film, zonder dat je de score ziet':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
-    res.innerHTML=`<p class="hint">${info}</p>${sug}${backupNotice()}${favGrid()}`+
+    m.innerHTML=`<button class="searchbtn" data-act="gosearch">${svg('browse')}<span>Zoek een film</span></button>${sug}${backupNotice()}${favGrid()}`+
       (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}<b>${esc(d.t)}</b>${d.rating?`<span class="sc2" style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
@@ -707,8 +723,11 @@ function renderResults(){
       becauseShelf()+
       monthCard();
     homeFetch('fresh');homeFetch('cinema');homeFetch('soon');
-    return;
-  }
+}
+function renderResults(){
+  const res=$('#res');if(!res)return;
+  $('.clear').hidden=!S.q;
+  if(!S.q.trim()){res.innerHTML=browseHtml();brMaybeLoad();return}
   if(S.filmsState!=='ok'&&!S.films.length&&!onl.res.length){res.innerHTML=`<p class="hint">${S.filmsState==='laden'?'Filmlijst laden…':'De filmlijst kon niet laden.'}</p><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;return}
   const local=search(S.q);let all=local;
   if(onl.q===S.q.trim()&&onl.res.length){
@@ -721,6 +740,168 @@ function renderResults(){
   res.innerHTML=(shown.length?`<ul class="list">${shown.map(f=>filmRow(f,seen.get(norm(f.t))>1&&!f.custom&&!S.docs.get(keyOf(f.id))&&!(META.get(f.id)||{}).y?'TMDB-nummer '+f.id:undefined)).join('')}</ul>`:`<div class="empty"><b>Niets gevonden</b>Probeer een andere titel, of voeg de film zelf toe.</div>`)
     +(all.length>S.limit?`<button class="more" data-act="more">Meer resultaten</button>`:'')
     +`<button class="add" data-act="add">${svg('plus')}Staat je film er niet bij? Voeg hem toe</button>`;
+}
+
+/* --- bladeren op filters --- */
+const GENRES=[[28,'Actie'],[12,'Avontuur'],[35,'Komedie'],[80,'Misdaad'],[99,'Documentaire'],[18,'Drama'],[10751,'Familie'],[14,'Fantasy'],[36,'Geschiedenis'],[27,'Horror'],[10402,'Muziek'],[9648,'Mysterie'],[10749,'Romantiek'],[878,'Sciencefiction'],[53,'Thriller'],[10752,'Oorlog'],[37,'Western']];
+const GN=Object.fromEntries(GENRES);
+const THEMES=[['Overval','heist'],['Tijdreizen','time travel'],['Ruimte','outer space'],['Wraak','revenge'],['Sport','sports'],['Superhelden','superhero'],['Zombies','zombie'],['Kunstmatige intelligentie','artificial intelligence'],['Seriemoordenaar','serial killer'],['Spionage','spy'],['Maffia','mafia'],['Dystopie','dystopia'],['Rampen','natural disaster'],['Overleven','survival'],['Rechtszaak','courtroom'],['Opgroeien','coming of age'],['Roadtrip','road trip'],['Gevangenis','prison']];
+const SEASONS=[['kerst','Kerst',{kw:'christmas'}],['halloween','Halloween',{kw:'halloween'}],['zomer','Zomer',{kw:'summer'}],['date','Date night',{genres:[10749,35]}],['gezin','Met het gezin',{genres:[10751]}]];
+const RUNTIMES=[['kort','Kort, onder 90 minuten',{lte:89}],['normaal','Normaal, 90 tot 150 minuten',{gte:90,lte:150}],['lang','Lang, boven 2,5 uur',{gte:151}]];
+const CERTS=[['AL','Alle leeftijden'],['6','Tot en met 6 jaar'],['9','Tot en met 9 jaar'],['12','Tot en met 12 jaar'],['14','Tot en met 14 jaar'],['16','Tot en met 16 jaar']];
+const LANGS=[['en','Engels'],['nl','Nederlands'],['fr','Frans'],['es','Spaans'],['it','Italiaans'],['de','Duits'],['ko','Koreaans'],['ja','Japans'],['zh','Chinees'],['hi','Hindi'],['da','Deens'],['sv','Zweeds'],['no','Noors'],['tr','Turks'],['pt','Portugees'],['ru','Russisch'],['pl','Pools'],['th','Thai']];
+const LN=Object.fromEntries(LANGS);
+const STUDIOS=['A24','Pixar','Walt Disney Pictures','Marvel Studios','Studio Ghibli','DreamWorks Animation','Warner Bros. Pictures','Universal Pictures','Lucasfilm','Blumhouse Productions','Legendary Pictures','Illumination','Laika','Neon','Lionsgate','Paramount Pictures'];
+const COLLS=['Harry Potter','Star Wars','The Lord of the Rings','Mission: Impossible','John Wick','Fast & Furious','James Bond','Toy Story','The Dark Knight','Jurassic Park','Pirates of the Caribbean','Shrek','The Hunger Games','The Matrix','The Avengers','Dune','Indiana Jones','Back to the Future'];
+const FILTERS=[['year','Releasejaar'],['decade','Decennium'],['recent','Net uitgekomen'],['soon','Binnenkort'],['classic','Klassiekers'],
+  ['genre','Genre'],['anim','Animatie of normaal'],['theme','Thema'],['truestory','Waargebeurd'],['season','Seizoen of gelegenheid'],['runtime','Looptijd'],['cert','Leeftijd (Kijkwijzer)'],
+  ['lang','Taal'],['studio','Studio'],['coll','Filmreeksen'],['crew','Regisseur'],['cast','Acteur'],
+  ['pop','Meest populair nu'],['top','Hoogst gewaardeerd aller tijden'],['gems','Verborgen parels'],['like','Lijkt op een film']];
+const FL=Object.fromEntries(FILTERS);
+const FGROUPS=[['Tijd',['year','decade','recent','soon','classic']],['Soort film',['genre','anim','theme','truestory','season','runtime','cert']],['Herkomst',['lang','studio','coll']],['Mensen',['crew','cast']],['Lijsten',['pop','top','gems','like']]];
+const TOGGLES={recent:['time','recent'],soon:['time','soon'],classic:['time','classic'],truestory:['truestory',true],pop:['list','pop'],top:['list','top'],gems:['list','gems']};
+S.flt={};
+const decLabel=d=>'Jaren '+(d<2000?String(d).slice(2):d);
+function chipFor(k){const F=S.flt;switch(k){
+  case 'year':return F.year?String(F.year):'';case 'decade':return F.decade?decLabel(F.decade):'';
+  case 'recent':return F.time==='recent'?'Net uitgekomen':'';case 'soon':return F.time==='soon'?'Binnenkort':'';case 'classic':return F.time==='classic'?'Klassiekers':'';
+  case 'genre':return (F.genres||[]).map(id=>GN[id]).join(', ');case 'anim':return F.anim==='only'?'Alleen animatie':F.anim==='none'?'Geen animatie':'';
+  case 'theme':return F.theme?F.theme.name:'';case 'truestory':return F.truestory?'Waargebeurd':'';
+  case 'season':return F.season?SEASONS.find(x=>x[0]===F.season)[1]:'';case 'runtime':return F.runtime?{kort:'Kort',normaal:'Normale lengte',lang:'Lang'}[F.runtime]:'';
+  case 'cert':return F.cert?(F.cert==='AL'?'Alle leeftijden':'Kijkwijzer t/m '+F.cert):'';case 'lang':return F.lang?LN[F.lang]:'';
+  case 'studio':return F.studio?F.studio.name:'';case 'coll':return F.coll?F.coll.name:'';case 'crew':return F.crew?'Regie: '+F.crew.name:'';case 'cast':return F.cast?F.cast.name:'';
+  case 'pop':return F.list==='pop'?'Meest populair':'';case 'top':return F.list==='top'?'Hoogst gewaardeerd':'';case 'gems':return F.list==='gems'?'Verborgen parels':'';case 'like':return F.like?'Lijkt op '+F.like.name:'';}
+  return''}
+function activeChips(){const out=[];for(const [k] of FILTERS){if(k==='genre'){(S.flt.genres||[]).forEach(id=>out.push({k:'genre:'+id,l:GN[id]}));continue}const l=chipFor(k);if(l)out.push({k,l})}return out}
+function setF(k,v){
+  const F=S.flt;
+  if(k==='coll'||k==='like'){S.flt=v==null?{}:{[k]:v};return}
+  delete F.coll;delete F.like;
+  if(['year','decade','time'].includes(k)){delete F.year;delete F.decade;delete F.time}
+  if(v==null||v===false||(Array.isArray(v)&&!v.length))delete F[k];else F[k]=v;
+}
+function removeF(key){const F=S.flt;
+  if(key.startsWith('genre:')){const id=key.slice(6);F.genres=id==='*'?[]:(F.genres||[]).filter(g=>String(g)!==id);if(!F.genres.length)delete F.genres;return}
+  if(TOGGLES[key]){const [fk]=TOGGLES[key];delete F[fk];return}
+  delete F[key];
+}
+const RES=load('kb-resolve',{});
+async function resolveId(type,q){const k=type+':'+q.toLowerCase();if(RES[k])return RES[k];
+  const j=await tmdb('/search/'+type,{query:q});const r=j.results||[];const hit=r.find(x=>(x.name||'').toLowerCase()===q.toLowerCase())||r[0];
+  if(!hit)return null;RES[k]=hit.id;try{localStorage.setItem('kb-resolve',JSON.stringify(RES))}catch(e){}return hit.id}
+async function brQuery(){
+  const F=S.flt;
+  if(F.coll)return{mode:'coll',id:F.coll.id};
+  if(F.like)return{mode:'like',id:F.like.id};
+  const p={language:'en-US',include_adult:'false',include_video:'false',sort_by:'popularity.desc','vote_count.gte':'20'},td=today();
+  if(F.year)p.primary_release_year=F.year;
+  if(F.decade){p['primary_release_date.gte']=F.decade+'-01-01';p['primary_release_date.lte']=(F.decade+9)+'-12-31'}
+  if(F.time==='recent'){p['primary_release_date.gte']=iso(new Date(Date.now()-90*864e5));p['primary_release_date.lte']=td}
+  if(F.time==='soon'){p['primary_release_date.gte']=iso(new Date(Date.now()+864e5));delete p['vote_count.gte']}
+  if(F.time==='classic'){p['primary_release_date.lte']='1979-12-31';p['vote_count.gte']='800';p.sort_by='vote_count.desc'}
+  const genres=[...(F.genres||[])],kws=[];
+  if(F.season){const x=SEASONS.find(z=>z[0]===F.season)[2];if(x.genres)genres.push(...x.genres);if(x.kw)kws.push(await resolveId('keyword',x.kw))}
+  if(F.theme)kws.push(F.theme.id);
+  if(F.truestory)kws.push(await resolveId('keyword','based on true story'));
+  if(F.anim==='only')genres.push(16);
+  if(F.anim==='none')p.without_genres='16';
+  if(genres.length)p.with_genres=[...new Set(genres)].join(',');
+  if(kws.filter(Boolean).length)p.with_keywords=kws.filter(Boolean).join(',');
+  if(F.runtime){const r=RUNTIMES.find(z=>z[0]===F.runtime)[2];if(r.gte)p['with_runtime.gte']=r.gte;if(r.lte)p['with_runtime.lte']=r.lte}
+  if(F.cert){p.certification_country='NL';p['certification.lte']=F.cert}
+  if(F.lang)p.with_original_language=F.lang;
+  if(F.studio)p.with_companies=F.studio.id;
+  if(F.crew)p.with_crew=F.crew.id;
+  if(F.cast)p.with_cast=F.cast.id;
+  if(F.list==='top'){p.sort_by='vote_average.desc';p['vote_count.gte']='2500'}
+  if(F.list==='gems'){p.sort_by='vote_average.desc';p['vote_average.gte']='7.2';p['vote_count.gte']='150';p['vote_count.lte']='1500'}
+  if(F.list==='pop')p.sort_by='popularity.desc';
+  return{mode:'discover',p};
+}
+const BR={key:'',items:[],page:0,total:1,busy:false,err:''};
+function brMaybeLoad(){if(activeChips().length&&BR.key!==JSON.stringify(S.flt))brLoad(false)}
+async function brLoad(more){
+  const key=JSON.stringify(S.flt);
+  if(!more){BR.key=key;BR.items=[];BR.page=0;BR.total=1;BR.err='';BR.busy=false}
+  if(BR.busy||BR.page>=BR.total||!T.key)return;
+  if(!navigator.onLine){BR.err='Je hebt internet nodig om te bladeren.';renderResults();return}
+  BR.busy=true;if(more)renderResults();
+  try{
+    const q=await brQuery();let res=[],total=1;
+    if(q.mode==='coll'){const j=await tmdb('/collection/'+q.id,{language:'en-US'});res=(j.parts||[]).slice().sort((a,b)=>(a.release_date||'9999').localeCompare(b.release_date||'9999'))}
+    else if(q.mode==='like'){const j=await tmdb('/movie/'+q.id+'/recommendations',{language:'en-US',page:BR.page+1});res=j.results||[];total=Math.min(j.total_pages||1,5)}
+    else{const j=await tmdb('/discover/movie',{...q.p,page:BR.page+1});res=j.results||[];total=Math.min(j.total_pages||1,40)}
+    if(BR.key!==key)return;
+    res.forEach(r=>{if(!META.has(r.id))META.set(r.id,metaOf(r))});
+    const have=new Set(BR.items.map(x=>x.id));
+    BR.items.push(...res.filter(r=>!have.has(r.id)).map(r=>({id:r.id,t:r.title||r.original_title||'',y:(r.release_date||'').slice(0,4),d:r.release_date||'',p:r.poster_path||''})));
+    BR.page++;BR.total=total;
+  }catch(e){if(BR.key===key)BR.err=e.auth?'Je TMDB-sleutel werkt niet.':'Laden is niet gelukt. Probeer het opnieuw.';if(e.auth)keyBad()}
+  finally{if(BR.key===key){BR.busy=false;if(S.tab==='browse'&&!S.q.trim())renderResults()}}
+}
+function catRows(){
+  return FGROUPS.map(([g,ks])=>`<div class="bgrp">${g}</div>`+ks.map(k=>{const v=k==='genre'?chipFor(k):TOGGLES[k]?'':chipFor(k),on=TOGGLES[k]&&chipFor(k);
+    return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')).join('');
+}
+function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
+  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${r?`<span class="gsc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}</small></button>`}
+function browseHtml(){
+  const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
+  if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
+  const ch=activeChips();
+  if(!ch.length)return `<p class="hint">${info}</p><h2 class="sec">Bladeren op</h2>${catRows()}<button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
+  return `<div class="chips">${ch.map(c=>`<button class="chip2" data-frm="${c.k}" aria-label="${esc(c.l)} weghalen">${esc(c.l)}${svg('x',2.6)}</button>`).join('')}<button class="chip2 add" data-act="fcats">${svg('plus',2.6)}Filter</button></div>
+  ${BR.items.length?`<div class="grid3">${BR.items.map(gridCard).join('')}</div>`:''}
+  ${BR.busy?'<p class="hint" style="text-align:center;padding:20px 0">Films laden…</p>':BR.err?`<div class="notice"><span>${esc(BR.err)}</span><button data-act="bretry">Opnieuw</button></div>`:!BR.items.length&&BR.key===JSON.stringify(S.flt)?'<div class="empty"><b>Geen films gevonden</b>Haal een filter weg of kies een andere combinatie.</div>':BR.page<BR.total?'<button class="more" data-act="brmore">Meer films laden</button>':''}
+  <button class="add" data-act="fclear">${svg('x')}Alle filters wissen</button>`;
+}
+function brChanged(){if(S.tab!=='browse'){S.tab='browse';render(false)}renderResults();$('#scroller').scrollTo(0,0)}
+function drawFCats(){openSheet(`<h3 class="mq">Filter toevoegen</h3>${catRows()}`)}
+function fresHtml(desc){
+  const r=desc.res;if(!desc.q)return'';if(!r)return '<p class="small">Zoeken…</p>';if(!r.length)return '<p class="small">Niets gevonden.</p>';
+  const k=desc.cat;
+  return `<ul class="people" style="margin-top:8px">${r.map(x=>{let img='',sub='';
+    if(k==='crew'||k==='cast'){img=x.profile_path?`<img src="${IMG}w185${x.profile_path}" alt="">`:'';sub=[x.known_for_department==='Directing'?'Regisseur':x.known_for_department==='Acting'?'Acteur':x.known_for_department,(x.known_for||[]).map(f=>f.title||f.name).filter(Boolean).slice(0,2).join(', ')].filter(Boolean).join(' · ')}
+    else if(k==='like'){img=x.p?`<img src="${IMG}w92${x.p}" alt="">`:'';sub=x.y||''}
+    else if(k==='coll'){img=x.poster_path?`<img src="${IMG}w92${x.poster_path}" alt="">`:''}
+    else if(k==='studio'){sub=x.origin_country||''}
+    const label=x.name||x.t||x.title||'';
+    return `<li><button class="person" data-fpick="${k}|${x.id}|${esc(label)}">${k==='theme'||k==='studio'?'':`<span class="ph">${img}</span>`}<span class="t"><b>${esc(label)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button></li>`}).join('')}</ul>`;
+}
+let fqT=0;
+async function fSearch(desc){
+  const q=desc.q.trim(),k=desc.cat;if(!q){desc.res=null;return}
+  try{
+    let r=[];
+    if(k==='like'){const loc=search(q).slice(0,6).map(f=>{const m=META.get(f.id)||{};return{id:f.id,t:filmOf(f.id).t,y:m.y||'',p:m.p||''}});
+      let on=[];try{const j=await tmdb('/search/movie',{query:q,language:'en-US',include_adult:'false'});on=(j.results||[]).slice(0,10).map(x=>{const m=metaOf(x);if(!META.has(m.id))META.set(m.id,m);return{id:m.id,t:m.t,y:m.y,p:m.p}})}catch(e){}
+      const seen=new Set();r=[...on,...loc].filter(x=>!seen.has(x.id)&&seen.add(x.id)).slice(0,12)}
+    else{const type={theme:'keyword',studio:'company',coll:'collection',crew:'person',cast:'person'}[k];
+      const j=await tmdb('/search/'+type,{query:q,language:'en-US',include_adult:'false'});r=(j.results||[]).slice(0,15);
+      if(k==='crew')r.sort((a,b)=>(b.known_for_department==='Directing')-(a.known_for_department==='Directing'));
+      if(k==='cast')r.sort((a,b)=>(b.known_for_department==='Acting')-(a.known_for_department==='Acting'))}
+    if(desc.q.trim()===q)desc.res=r;
+  }catch(e){desc.res=[];if(e.auth)keyBad()}
+}
+function drawFPick(desc){
+  const k=desc.cat,F=S.flt;let body='';
+  const pills=(arr,cur,key)=>`<div class="pills">${arr.map(([v,l])=>`<button class="pill${String(cur)===String(v)?' on':''}" data-fset="${key}|${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+  if(k==='year'){const y=new Date().getFullYear()+1;body=pills(Array.from({length:y-1929},(_,i)=>[y-i,y-i]),F.year,'year')}
+  else if(k==='decade')body=pills([2020,2010,2000,1990,1980,1970,1960,1950,1940,1930,1920].map(d=>[d,decLabel(d)]),F.decade,'decade');
+  else if(k==='genre')body=`<div class="pills">${GENRES.map(([id,l])=>`<button class="pill${(F.genres||[]).includes(id)?' on':''}" data-fgen="${id}">${l}</button>`).join('')}</div><p class="small">Kies er één of meer. Films moeten bij alle gekozen genres horen.</p><div class="acts"><button class="btn pri" data-act="close">Klaar</button></div>`;
+  else if(k==='anim')body=pills([['only','Alleen animatie'],['none','Geen animatie']],F.anim,'anim')+'<p class="small">Zonder keuze zie je allebei.</p>';
+  else if(k==='season')body=pills(SEASONS.map(x=>[x[0],x[1]]),F.season,'season');
+  else if(k==='runtime')body=pills(RUNTIMES.map(x=>[x[0],x[1]]),F.runtime,'runtime');
+  else if(k==='cert')body=pills(CERTS,F.cert,'cert')+'<p class="small">Toont films die volgens de Kijkwijzer geschikt zijn tot en met die leeftijd. Niet elke film heeft een Nederlandse keuring.</p>';
+  else if(k==='lang')body=pills(LANGS,F.lang,'lang');
+  else{
+    const pre=k==='theme'?THEMES.map(([l,q])=>[q,l]):k==='studio'?STUDIOS.map(n=>[n,n]):k==='coll'?COLLS.map(n=>[n,n]):[];
+    const ph={theme:'Zoek een ander thema, in het Engels',studio:'Zoek een studio',coll:'Zoek een filmreeks',crew:'Zoek een regisseur',cast:'Zoek een acteur',like:'Zoek een film'}[k];
+    body=`<div class="search" style="margin-top:14px">${svg('browse')}<input id="fq" type="search" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(desc.q||'')}"></div><div id="fres">${fresHtml(desc)}</div>`
+      +(pre.length?`<div id="fpre"${desc.q?' hidden':''}><div class="pills">${pre.map(([q,l])=>`<button class="pill" data-fpre="${k}|${esc(q)}|${esc(l)}">${esc(l)}</button>`).join('')}</div></div>`:'');
+  }
+  const cur=chipFor(k);
+  openSheet(`<h3 class="mq">${esc(FL[k])}</h3>${cur?`<div class="sub">Gekozen: ${esc(cur)} · <button class="linkbtn" style="margin:0" data-frm="${k==='genre'?'genre:*':k}">Weghalen</button></div>`:''}${body}`);
 }
 
 /* --- logboek --- */
@@ -1206,7 +1387,7 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,listpick:drawListPick,newlist:drawNewList,add:drawAdd};
+const DRAW={fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,listpick:drawListPick,newlist:drawNewList,add:drawAdd};
 
 /* ============ meldingen ============ */
 let tt=0;
@@ -1267,16 +1448,33 @@ document.addEventListener('click',async e=>{
     L.upd=Date.now();saveLists();render();return}
   if(b.dataset.list){S.listId=b.dataset.list;S.listEdit=false;S.confirmDel=false;render();$('#scroller').scrollTo(0,0);return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
+  if(b.dataset.fcat){const k=b.dataset.fcat,inSheet=!$('#sheet').hidden;
+    if(TOGGLES[k]){const [fk,fv]=TOGGLES[k];setF(fk,S.flt[fk]===fv?null:fv);if(inSheet)closeSheet();brChanged();return}
+    show({k:'fpick',cat:k});return}
+  if(b.dataset.fset){const [k,v]=b.dataset.fset.split('|');const val=k==='year'||k==='decade'?+v:v;setF(k,String(S.flt[k])===String(val)?null:val);closeSheet();brChanged();return}
+  if(b.dataset.fgen){const id=+b.dataset.fgen,g=S.flt.genres||[];setF('genres',g.includes(id)?g.filter(x=>x!==id):[...g,id]);const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y;brChanged();return}
+  if(b.dataset.frm){removeF(b.dataset.frm);if(!$('#sheet').hidden)closeSheet();brChanged();return}
+  if(b.dataset.fpick){const [k,id,...rest]=b.dataset.fpick.split('|');const name=rest.join('|');setF(k,{id:+id,name});closeSheet();brChanged();return}
+  if(b.dataset.fpre){const [k,q,l]=b.dataset.fpre.split('|');b.disabled=true;
+    try{let id=null;if(k==='theme')id=await resolveId('keyword',q);else if(k==='studio')id=await resolveId('company',q);else if(k==='coll')id=await resolveId('collection',q);
+      if(!id){toast('Niet gevonden bij TMDB');b.disabled=false;return}setF(k,{id,name:l});closeSheet();brChanged()}
+    catch(e){toast(navigator.onLine?'Dat lukte niet. Probeer het opnieuw.':'Je hebt internet nodig om te bladeren.');b.disabled=false}
+    return}
   if(b.dataset.svc){const id=+b.dataset.svc;SERV.has(id)?SERV.delete(id):SERV.add(id);saveServ();b.classList.toggle('on');render();return}
   if(b.dataset.ltog){const L=LISTS.find(l=>l.id===b.dataset.ltog);const f=topS().film;const i=L.items.indexOf(f.id);
     if(i<0){L.items.push(f.id);L.titles=L.titles||{};L.titles[f.id]=f.t;toast('Toegevoegd aan '+L.name)}else{L.items.splice(i,1);toast('Uit '+L.name+' gehaald')}
     L.upd=Date.now();saveLists();drawTop();if(S.tab==='kijk')render();return}
   if(b.dataset.wadd){const id=+b.dataset.wadd;const f=filmOf(id);const d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
-    if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek')render()}return}
+    if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek'&&S.tab!=='browse')render()}return}
   const act=b.dataset.act;
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
   if(act==='more'){S.limit+=50;renderResults();return}
+  if(act==='gosearch'){S.tab='browse';render(false);$('#scroller').scrollTo(0,0);const q=$('#q');if(q)q.focus();return}
+  if(act==='fcats'){show({k:'fcats'});return}
+  if(act==='fclear'){S.flt={};brChanged();return}
+  if(act==='brmore'){brLoad(true);return}
+  if(act==='bretry'){BR.key='';brChanged();return}
   if(act==='add'){show({k:'add'});return}
   if(act==='addsave'){addSave();return}
   if(act==='clearq'){S.q='';onl={q:'',res:[]};S.limit=50;$('#q').value='';renderResults();$('#q').focus();return}
@@ -1370,6 +1568,8 @@ let qT=0;
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='q'){S.q=el.value;S.limit=50;cancelAnimationFrame(qT);qT=requestAnimationFrame(renderResults);onlineSearch();return}
+  if(el.id==='fq'){const desc=topS();if(!desc||desc.k!=='fpick')return;desc.q=el.value;desc.res=null;const pre=$('#fpre');if(pre)pre.hidden=!!desc.q;
+    $('#fres').innerHTML=fresHtml(desc);clearTimeout(fqT);fqT=setTimeout(async()=>{await fSearch(desc);if(topS()===desc){const fr=$('#fres');if(fr)fr.innerHTML=fresHtml(desc)}},350);return}
   if(!cur)return;
   if(el.id==='rng')setRt(+el.value,'rng');
   else if(el.id==='num'){const v=parseR(el.value);if(v!==null)setRt(v,'num')}
@@ -1382,7 +1582,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('focusout',e=>{if(e.target.id==='num'&&cur)setRt(cur.rt)});
 document.addEventListener('focusin',e=>{if(e.target.id==='num')setTimeout(()=>e.target.select(),0)});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.id==='q')e.target.blur();
+  if(e.key==='Enter'&&(e.target.id==='q'||e.target.id==='fq'))e.target.blur();
   if(e.key==='Enter'&&e.target.id==='nt'){e.preventDefault();addSave()}
   if(e.key==='Enter'&&e.target.id==='ln'){e.preventDefault();listSave()}
   if(e.key==='Enter'&&e.target.id==='num')e.target.blur();
@@ -1420,7 +1620,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.11';
+const VERSION='4.0';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
