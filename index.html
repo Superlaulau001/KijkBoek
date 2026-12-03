@@ -76,9 +76,17 @@ main{position:relative}
 #rlist::-webkit-scrollbar{display:none}
 .rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 .rvid,#rpwrap{position:absolute;left:0;width:100%;aspect-ratio:16/9;top:44%;transform:translateY(-50%)}
-#rpwrap{z-index:0;background:#000;transition:opacity .15s}
-#rpwrap.off{opacity:0;visibility:hidden}
-#rpwrap iframe{width:100%;height:100%;border:0;pointer-events:none}
+#rpwrap{z-index:0;background:#000}
+.rp{position:absolute;inset:0;opacity:0;pointer-events:none}
+.rp.show{opacity:1;z-index:1}
+.rp iframe{width:100%;height:100%;border:0;pointer-events:none}
+.rpad{position:absolute;left:0;right:0}.rpad.t{top:0;height:calc(44% - 28.125vw)}.rpad.b{top:calc(44% + 28.125vw);bottom:0}
+.radtag{position:absolute;z-index:2;left:16px;right:16px;top:calc(var(--top) + 64px);display:none;text-align:center;font-size:13px;font-weight:600;color:#fff;background:rgba(20,35,58,.78);border-radius:10px;padding:7px 10px;pointer-events:none}
+#reels.adm .radtag{display:block}
+#reels.adm #rlist{pointer-events:none}
+#reels.adm .rpad,#reels.adm .rinfo{pointer-events:auto}
+#reels.adm .rp.show,#reels.adm .rp.show iframe{pointer-events:auto}
+#reels.adm .rslide.live .rbar{opacity:0}
 .rvid{display:block;overflow:hidden}
 .rvid img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
 .rslide.live .rvid img{opacity:0}
@@ -1061,16 +1069,19 @@ function viewRatings(m){
 }
 
 /* ============ clips: willekeurige fragmenten van 20 seconden uit trailers ============ */
-// Eén YouTube-speler ligt onder de lijst en wordt steeds hergebruikt. Zo blijft het geluid aan
-// nadat je het één keer hebt aangezet. Tijdens het swipen zie je de voorvertoning van YouTube.
-const CLIP=20;
+// Drie YouTube-spelers liggen onder de lijst: voor de vorige, de huidige en de volgende clip.
+// De volgende clip staat al geladen en gepauzeerd op zijn startpunt, zodat swipen meteen doorspeelt.
+// Reclame van YouTube wordt niet verstopt: die speelt zichtbaar af en je kunt erop tikken om over te slaan.
+const CLIP=20,NP=3;
 const Reels={
-  el:null,list:null,wrap:null,pl:null,ready:false,apiP:null,items:[],idx:-1,sound:false,seen:new Set(),filling:false,
-  on:false,start:0,first:false,tick:0,moveT:0,userPaused:false,sheetPaused:false,failN:0,
+  el:null,list:null,wrap:null,apiP:null,P:[],items:[],idx:-1,sound:false,seen:new Set(),filling:false,
+  on:false,moveT:0,tick:0,userPaused:false,sheetPaused:false,ad:false,failN:0,
   init(){
     if(this.el)return;
     const r=$('#reels');this.el=r;
-    r.innerHTML=`<div id="rpwrap" class="off"><div id="rplayer"></div></div><div id="rlist"></div><div class="rhead"><b>Clips</b><button class="rsound" data-act="rsound">${svg('mute',2)}<span>Tik voor geluid</span></button></div>`;
+    r.innerHTML=`<div id="rpwrap">${[0,1,2].map(k=>`<div class="rp" id="rpw${k}"><div id="rp${k}"></div></div>`).join('')}</div><div id="rlist"></div>
+      <div class="rhead"><b>Clips</b><button class="rsound" data-act="rsound">${svg('mute',2)}<span>Tik voor geluid</span></button></div>
+      <div class="radtag">Advertentie van YouTube</div>`;
     this.list=$('#rlist');this.wrap=$('#rpwrap');
     this.list.addEventListener('scroll',()=>this.onScroll(),{passive:true});
   },
@@ -1081,13 +1092,12 @@ const Reels={
     if(!T.key){this.msg('<b>Koppel eerst TMDB</b>Clips haalt trailers op via TMDB. Vul je sleutel in bij Gegevens.<br><button class="pill" data-act="settings">Gegevens</button>');return}
     if(!this.items.length&&!navigator.onLine){this.msg('<b>Geen internet</b>Clips werkt alleen met een internetverbinding.');return}
     if(!this.items.length&&!this.list.querySelector('.rslide'))this.msg('<b>Clips laden…</b>');
-    this.loadApi().then(()=>this.makePlayer()).catch(()=>{if(!this.items.length)this.msg('<b>YouTube kon niet laden</b>Controleer je internetverbinding en probeer het opnieuw.')});
-    this.fill();
-    this.resume();
+    this.loadApi().then(()=>this.makePlayers()).catch(()=>{if(!this.items.length)this.msg('<b>YouTube kon niet laden</b>Controleer je internetverbinding en probeer het opnieuw.')});
+    this.fill();this.resume();
   },
-  hide(){this.on=false;this.stopTick();if(this.ready)try{this.pl.pauseVideo()}catch(e){}},
-  pause(){this.sheetPaused=true;if(this.ready)try{this.pl.pauseVideo()}catch(e){}},
-  resume(){this.sheetPaused=false;if(!this.on||!this.ready||this.userPaused||this.idx<0)return;try{this.pl.playVideo()}catch(e){}},
+  hide(){this.on=false;this.stopTick();this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
+  pause(){this.sheetPaused=true;const s=this.cur();if(s&&s.ready)try{s.pl.pauseVideo()}catch(e){}},
+  resume(){this.sheetPaused=false;if(!this.on||this.userPaused||this.idx<0)return;this.playCur()},
   loadApi(){
     if(window.YT&&YT.Player)return Promise.resolve();
     if(!this.apiP)this.apiP=new Promise((res,rej)=>{
@@ -1096,13 +1106,18 @@ const Reels={
       sc.onerror=()=>{this.apiP=null;sc.remove();rej()};document.head.appendChild(sc)});
     return this.apiP;
   },
-  makePlayer(){
-    if(this.pl)return;
-    this.pl=new YT.Player('rplayer',{width:'100%',height:'100%',
-      playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,mute:1,autoplay:1,origin:location.origin},
-      events:{onReady:()=>{this.ready=true;this.pl.mute();if(this.idx>=0)this.activate(this.idx,true)},
-        onStateChange:e=>this.onState(e.data),onError:e=>this.onErr(e.data)}});
+  makePlayers(){
+    if(this.P.length)return;
+    for(let k=0;k<NP;k++){
+      const s={k,pl:null,ready:false,item:-1,start:0,first:false,loaded:false,actAt:0,box:$('#rpw'+k)};this.P.push(s);
+      s.pl=new YT.Player('rp'+k,{width:'100%',height:'100%',
+        playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,mute:1,autoplay:0,origin:location.origin},
+        events:{onReady:()=>{s.ready=true;s.pl.mute();this.sync()},onStateChange:e=>this.onState(s,e.data),onError:e=>this.onErr(s,e.data)}});
+    }
   },
+  slotOf(i){return this.P.length?this.P[((i%NP)+NP)%NP]:null},
+  cur(){return this.idx>=0?this.slotOf(this.idx):null},
+  isCur(s){return s&&s.item===this.idx&&this.idx>=0},
   pickFilm(){
     const N=Math.min(S.films.length,20000);if(!N)return null;
     for(let t=0;t<60;t++){const r=Math.random(),f=S.films[Math.floor(N*r*r)];if(f&&!this.seen.has(f.id)){this.seen.add(f.id);return f}}
@@ -1120,14 +1135,14 @@ const Reels={
           .sort((a,b)=>(b.type==='Trailer')-(a.type==='Trailer')||(b.official?1:0)-(a.official?1:0));
         if(!v.length)continue;
         if(!META.has(j.id))META.set(j.id,metaOf(j));
-        this.add({id:j.id,t:j.title||j.original_title||f.t,y:(j.release_date||'').slice(0,4),keys:v.map(x=>x.key),k:0});
+        this.add({id:j.id,t:j.title||j.original_title||f.t,y:(j.release_date||'').slice(0,4),keys:v.map(x=>x.key),k:0,dead:false});
       }
       if(!this.items.length&&this.on)this.msg('<b>Geen clips gevonden</b>Controleer je internetverbinding en open Clips opnieuw.');
     }finally{this.filling=false}
   },
   slideHtml(it,i){
     const d=S.docs.get(keyOf(it.id)),on=d&&d.watch;
-    return `<div class="rslide" data-ri="${i}"><div class="rvid" data-act="rtap"><img src="https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg" alt=""><i class="rplay">${svg('play',1.6)}</i></div>
+    return `<div class="rslide" data-ri="${i}"><div class="rpad t"></div><div class="rpad b"></div><div class="rvid" data-act="rtap"><img src="https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg" alt=""><i class="rplay">${svg('play',1.6)}</i></div>
       <div class="rbar"><i></i></div>
       <div class="rinfo"><b class="mq">${esc(it.t)}</b>${it.y?`<small>${it.y}</small>`:''}
       <div class="racts"><button class="pill" data-open="${it.id}">Bekijk film</button><button class="pill${on?' on':''}" data-rwadd="${it.id}">${svg(on?'check':'plus',2.2)}${on?'Op kijklijst':'Kijklijst'}</button></div></div></div>`;
@@ -1136,71 +1151,126 @@ const Reels={
     if(!this.list.querySelector('.rslide'))this.list.innerHTML='';
     const i=this.items.push(it)-1;
     this.list.insertAdjacentHTML('beforeend',this.slideHtml(it,i));
-    if(this.idx<0)this.activate(0);
+    if(this.idx<0)this.activate(0);else this.sync();
   },
   slide(i){return this.list.querySelector(`.rslide[data-ri="${i}"]`)},
-  setLive(on){this.wrap.classList.toggle('off',!on);const s=this.slide(this.idx);if(s)s.classList.toggle('live',on)},
-  activate(i,force){
-    if(i===this.idx&&!force)return;
-    const old=this.slide(this.idx);if(old)old.classList.remove('live','paused');
-    this.idx=i;this.userPaused=false;this.setLive(false);this.stopTick();this.fill();
-    const it=this.items[i];if(!it||!this.ready)return;
-    this.start=Math.floor(Math.random()*100);this.first=true;
-    try{this.pl.loadVideoById({videoId:it.keys[it.k],startSeconds:this.start});if(this.sound)this.pl.unMute();else this.pl.mute()}catch(e){}
+  /* zorgt dat de huidige, volgende en vorige clip in hun eigen speler klaarstaan */
+  sync(){
+    if(this.idx<0||!this.P.length)return;
+    for(const i of [this.idx,this.idx+1,this.idx-1]){
+      const it=this.items[i];if(!it||it.dead)continue;const s=this.slotOf(i);
+      if(s.ready&&s.item!==i)this.loadSlot(s,i);
+    }
+    this.playCur();
   },
-  fixStart(){
-    const D=this.pl.getDuration()||0;
-    if(D&&this.start+CLIP>D){this.start=Math.floor(Math.random()*Math.max(1,D-CLIP));this.pl.seekTo(this.start,true);this.pl.playVideo()}
+  loadSlot(s,i){
+    const it=this.items[i];s.item=i;s.start=Math.floor(Math.random()*100);s.first=true;s.loaded=false;s.box.classList.remove('show');
+    try{s.pl.mute();s.pl.loadVideoById({videoId:it.keys[it.k],startSeconds:s.start})}catch(e){}
   },
-  onState(st){
-    if(this.idx<0)return;
-    if(st===YT.PlayerState.PLAYING){
-      if(this.first){this.first=false;this.failN=0;this.fixStart()}
-      if(!this.on||this.sheetPaused){this.pl.pauseVideo();return}
-      const s=this.slide(this.idx);if(s)s.classList.remove('paused');
-      if(Math.abs(this.list.scrollTop-this.idx*this.list.clientHeight)<3)this.setLive(true);
-      this.startTick();
-    }else if(st===YT.PlayerState.ENDED){
-      if(this.first){this.first=false;this.fixStart();return}
-      this.pl.seekTo(this.start,true);this.pl.playVideo();
-    }else if(st===YT.PlayerState.PAUSED){this.stopTick()}
+  fixStart(s){
+    const D=s.pl.getDuration()||0;
+    if(D&&s.start+CLIP>D){s.start=Math.floor(Math.random()*Math.max(1,D-CLIP));s.pl.seekTo(s.start,true)}
   },
-  onErr(code){
-    const it=this.items[this.idx];if(!it)return;
-    if(it.k<it.keys.length-1){it.k++;const img=this.slide(this.idx)?.querySelector('img');if(img)img.src=`https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg`;this.activate(this.idx,true);return}
+  sh(){const f=this.list.querySelector('.rslide');return f?f.getBoundingClientRect().height:this.list.clientHeight},
+  aligned(){return Math.abs(this.list.scrollTop-this.idx*this.sh())<4},
+  setLive(on){
+    const s=this.cur();
+    this.P.forEach(x=>x.box.classList.toggle('show',on&&x===s));
+    const sl=this.slide(this.idx);if(sl)sl.classList.toggle('live',on);
+  },
+  playCur(){
+    const s=this.cur();if(!s||!s.ready||s.item!==this.idx)return;
+    if(!s.loaded){if(s.pl.getPlayerState()===YT.PlayerState.PLAYING){s.loaded=true;this.live(s)}return}
+    if(!this.on||this.sheetPaused||this.userPaused)return;
+    s.actAt=Date.now();
+    try{if(this.sound)s.pl.unMute();s.pl.playVideo()}catch(e){}
+  },
+  onState(s,st){
+    const P=YT.PlayerState;
+    if(st===P.PLAYING){
+      if(s.first){s.first=false;this.fixStart(s)}
+      if(s.loaded){if(this.isCur(s))this.live(s);else s.pl.pauseVideo();return}
+      if(!this.isCur(s)){
+        // vooraf laden: kort laten bufferen, dan gepauzeerd op het startpunt laten wachten
+        setTimeout(()=>{if(s.loaded)return;s.loaded=true;if(!this.isCur(s)){try{s.pl.pauseVideo();s.pl.seekTo(s.start,true)}catch(e){}}else this.live(s)},400);
+        return;
+      }
+      s.loaded=true;this.live(s);
+    }else if(st===P.ENDED){
+      if(s.first){s.first=false;this.fixStart(s);if(this.isCur(s))s.pl.playVideo();return}
+      s.pl.seekTo(s.start,true);if(this.isCur(s))s.pl.playVideo();
+    }else if(st===P.PAUSED&&this.isCur(s)){
+      this.stopTick();
+      // iPhone pauzeert soms een video die zonder tik geluid krijgt: dan zonder geluid verder
+      if(this.sound&&!this.userPaused&&!this.sheetPaused&&this.on&&Date.now()-s.actAt<1500){
+        s.pl.mute();this.setSound(false);s.pl.playVideo();toast('Tik op het geluid om het weer aan te zetten');
+      }
+    }
+  },
+  live(s){
+    if(!this.on||this.sheetPaused||this.userPaused){s.pl.pauseVideo();return}
+    if(this.sound&&s.pl.isMuted()){s.actAt=Date.now();s.pl.unMute()}
+    const sl=this.slide(this.idx);if(sl)sl.classList.remove('paused');
+    if(this.aligned())this.setLive(true);
+    this.startTick();
+  },
+  onErr(s,code){
+    const i=s.item,it=this.items[i];if(!it)return;
+    if(it.k<it.keys.length-1){it.k++;const img=this.slide(i)?.querySelector('img');if(img)img.src=`https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg`;this.loadSlot(s,i);return}
+    it.dead=true;s.item=-1;
+    if(i===this.idx)this.skip();
+  },
+  skip(){
     if(++this.failN>6)return;
-    this.fill().then(()=>{if(this.items[this.idx+1])this.list.scrollTo({top:(this.idx+1)*this.list.clientHeight,behavior:'smooth'})});
+    this.fill().then(()=>{if(this.items[this.idx+1])this.list.scrollTo({top:(this.idx+1)*this.sh(),behavior:'smooth'})});
   },
+  activate(i){
+    if(i===this.idx)return;
+    const old=this.cur();
+    if(old&&old.ready&&old.item===this.idx){try{old.pl.pauseVideo();old.pl.seekTo(old.start,true)}catch(e){}}
+    const os=this.slide(this.idx);if(os)os.classList.remove('live','paused');
+    this.idx=i;this.userPaused=false;this.setAd(false);this.stopTick();this.setLive(false);this.fill();
+    const it=this.items[i];if(!it)return;
+    if(it.dead){this.skip();return}
+    this.failN=0;this.sync();
+  },
+  setAd(on){if(this.ad===on)return;this.ad=on;this.el&&this.el.classList.toggle('adm',on);if(on)this.setLive(true)},
   startTick(){
-    this.stopTick();
+    this.stopTick();let lastT=-1,same=0;
     this.tick=setInterval(()=>{
-      if(!this.ready)return;const t=this.pl.getCurrentTime()||0;
-      if(t>=this.start+CLIP||t<this.start-1.5){this.pl.seekTo(this.start,true);return}
-      const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-this.start)/CLIP*100))+'%';
+      const s=this.cur();if(!s||!s.ready||s.item!==this.idx)return;
+      const t=s.pl.getCurrentTime()||0,st=s.pl.getPlayerState();
+      // speelt de speler maar loopt de tijd van de trailer niet op, dan is het een advertentie
+      if(st===YT.PlayerState.PLAYING&&Math.abs(t-lastT)<0.01){if(++same>=4)this.setAd(true)}else{same=0;if(this.ad&&st===YT.PlayerState.PLAYING)this.setAd(false)}
+      lastT=t;if(this.ad)return;
+      if(t>=s.start+CLIP||t<s.start-1.5){s.pl.seekTo(s.start,true);lastT=-1;return}
+      const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-s.start)/CLIP*100))+'%';
     },200);
   },
   stopTick(){clearInterval(this.tick)},
   onScroll(){
-    const h=this.list.clientHeight;if(!h)return;
-    if(Math.abs(this.list.scrollTop-this.idx*h)>2)this.setLive(false);
+    const h=this.sh();if(!h)return;
+    if(!this.aligned())this.setLive(false);
     clearTimeout(this.moveT);
     this.moveT=setTimeout(()=>{
-      const st=this.list.scrollTop,i=Math.round(st/h);if(Math.abs(st-i*h)>2)return;
+      const st=this.list.scrollTop,i=Math.round(st/h);if(Math.abs(st-i*h)>4)return;
       if(i!==this.idx)this.activate(i);
-      else if(this.ready&&this.pl.getPlayerState()===YT.PlayerState.PLAYING)this.setLive(true);
-    },130);
+      else{const s=this.cur();if(s&&s.ready&&(s.pl.getPlayerState()===YT.PlayerState.PLAYING||this.ad))this.setLive(true)}
+    },110);
   },
   tap(){
-    if(!this.ready||this.idx<0)return;const s=this.slide(this.idx);
-    if(this.pl.getPlayerState()===YT.PlayerState.PLAYING){this.userPaused=true;this.pl.pauseVideo();if(s)s.classList.add('paused')}
-    else{this.userPaused=false;if(this.sound)this.pl.unMute();this.pl.playVideo();if(s)s.classList.remove('paused')}
+    const s=this.cur();if(!s||!s.ready||s.item!==this.idx)return;const sl=this.slide(this.idx);
+    if(s.pl.getPlayerState()===YT.PlayerState.PLAYING){this.userPaused=true;s.pl.pauseVideo();if(sl)sl.classList.add('paused')}
+    else{this.userPaused=false;s.actAt=Date.now();if(this.sound)s.pl.unMute();s.pl.playVideo();if(sl)sl.classList.remove('paused')}
+  },
+  setSound(on){
+    this.sound=on;const b=this.el.querySelector('.rsound');b.classList.toggle('on',on);
+    b.innerHTML=on?svg('vol',2):`${svg('mute',2)}<span>Tik voor geluid</span>`;
+    b.setAttribute('aria-label',on?'Geluid uit':'Geluid aan');
   },
   toggleSound(){
-    this.sound=!this.sound;
-    if(this.ready){if(this.sound){this.pl.unMute();this.pl.setVolume(100);if(!this.userPaused)this.pl.playVideo()}else this.pl.mute()}
-    const b=this.el.querySelector('.rsound');b.classList.toggle('on',this.sound);
-    b.innerHTML=this.sound?svg('vol',2):`${svg('mute',2)}<span>Tik voor geluid</span>`;
-    b.setAttribute('aria-label',this.sound?'Geluid uit':'Geluid aan');
+    this.setSound(!this.sound);const s=this.cur();
+    if(s&&s.ready){if(this.sound){s.actAt=Date.now();s.pl.unMute();s.pl.setVolume(100);if(!this.userPaused)s.pl.playVideo()}else s.pl.mute()}
   },
   async watch(b){
     const id=+b.dataset.rwadd,f=filmOf(id),d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
@@ -1964,7 +2034,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.2';
+const VERSION='4.3';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
