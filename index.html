@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KijkBoek</title>
 <meta name="theme-color" content="#0D1828">
+<meta name="color-scheme" content="dark">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/640x1136.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -357,7 +371,6 @@ async function tmdb(path,params={}){
   return r.json();
 }
 const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0});
-const fmtVa=v=>v.toFixed(1).replace('.',',');
 function fullOf(j){
   const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
   const cr=j.credits||{};
@@ -524,7 +537,7 @@ function renderResults(){
   if(!S.q.trim()){
     const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,6);
     const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek in ${S.films.length.toLocaleString('nl-NL')} films${T.key?'':' op de originele titel'}.`;
-    const sug=`<button class="suggest" data-act="suggest">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige film met een TMDB-score van 6,0 of hoger':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
+    const sug=`<button class="suggest" data-act="suggest">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige goede film, zonder dat je de score ziet':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
     res.innerHTML=`<p class="hint">${info}</p>${sug}${backupNotice()}${favGrid()}`+
       (recent.length?`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`:
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
@@ -676,7 +689,7 @@ function openFilm(id,opts={}){
   if(!f.custom)want(id,true,true);
 }
 function yearLine(id){const m=META.get(id);if(!m)return'';
-  return [m.y,fmtRun(m.rt),(m.g||[]).slice(0,2).join(', '),m.va&&m.vc>=20?'TMDB '+fmtVa(m.va):''].filter(Boolean).join(' · ')}
+  return [m.y,fmtRun(m.rt),(m.g||[]).slice(0,2).join(', ')].filter(Boolean).join(' · ')}
 function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.t)?'Originele titel: '+m.ot:''}
 function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
@@ -714,7 +727,7 @@ function drawFilm(){
   const ol=f.custom?'':origLine(f);
   const head=`<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom?'':esc(yearLine(f.id))}</div>${ol?`<div class="sub">${esc(ol)}</div>`:''}<div class="sub">${esc(sub)}</div>`;
   const m=META.get(f.id);
-  openSheet(`${cur.pick==='suggest'?`<div class="pickhead"><span>Aanrader${m&&m.va?' · TMDB '+fmtVa(m.va):''}</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`
+  openSheet(`${cur.pick==='suggest'?`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`
     :cur.pick?`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`:''}`
   +(T.key&&!f.custom?`<div class="fhead"><span class="po" id="fpo">${m&&m.p?`<img src="${IMG}w342${m.p}" alt="">`:''}</span><div>${head}</div></div>`:head)+`
   <div class="tools" id="ftools">${toolsHtml()}</div>
@@ -1145,7 +1158,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.1';
+const VERSION='2.2';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
