@@ -1075,7 +1075,7 @@ function viewRatings(m){
 const CLIP=20,NP=3;
 const Reels={
   el:null,list:null,wrap:null,apiP:null,P:[],items:[],idx:-1,sound:false,seen:new Set(),filling:false,
-  on:false,moveT:0,tick:0,userPaused:false,sheetPaused:false,ad:false,failN:0,
+  on:false,moveT:0,tick:0,userPaused:false,sheetPaused:false,ad:false,direct:null,failN:0,
   init(){
     if(this.el)return;
     const r=$('#reels');this.el=r;
@@ -1164,7 +1164,7 @@ const Reels={
     this.playCur();
   },
   loadSlot(s,i){
-    const it=this.items[i];s.item=i;s.start=Math.floor(Math.random()*100);s.first=true;s.loaded=false;s.box.classList.remove('show');
+    const it=this.items[i];s.item=i;s.start=Math.floor(Math.random()*100);s.first=true;s.loaded=false;s.loadAt=Date.now();s.box.classList.remove('show');
     try{s.pl.mute();s.pl.loadVideoById({videoId:it.keys[it.k],startSeconds:s.start})}catch(e){}
   },
   fixStart(s){
@@ -1180,10 +1180,13 @@ const Reels={
   },
   playCur(){
     const s=this.cur();if(!s||!s.ready||s.item!==this.idx)return;
-    if(!s.loaded){if(s.pl.getPlayerState()===YT.PlayerState.PLAYING){s.loaded=true;this.live(s)}return}
     if(!this.on||this.sheetPaused||this.userPaused)return;
     s.actAt=Date.now();
+    // ook als het vooraf laden nog niet klaar is (bijvoorbeeld omdat YouTube eerst reclame wil tonen): gewoon starten
     try{if(this.sound)s.pl.unMute();s.pl.playVideo()}catch(e){}
+    // vooraf geladen maar nooit gestart: YouTube wacht op een tik (meestal voor reclame), dus meteen aantikbaar maken
+    if(!s.loaded&&s.pl.getPlayerState()===YT.PlayerState.UNSTARTED&&Date.now()-(s.loadAt||0)>1500&&this.aligned())this.setDirect('tap');
+    this.startTick();
   },
   onState(s,st){
     const P=YT.PlayerState;
@@ -1199,8 +1202,7 @@ const Reels={
     }else if(st===P.ENDED){
       if(s.first){s.first=false;this.fixStart(s);if(this.isCur(s))s.pl.playVideo();return}
       s.pl.seekTo(s.start,true);if(this.isCur(s))s.pl.playVideo();
-    }else if(st===P.PAUSED&&this.isCur(s)){
-      this.stopTick();
+    }else if(st===P.PAUSED&&this.isCur(s)&&!this.direct){
       // iPhone pauzeert soms een video die zonder tik geluid krijgt: dan zonder geluid verder
       if(this.sound&&!this.userPaused&&!this.sheetPaused&&this.on&&Date.now()-s.actAt<1500){
         s.pl.mute();this.setSound(false);s.pl.playVideo();toast('Tik op het geluid om het weer aan te zetten');
@@ -1216,9 +1218,9 @@ const Reels={
   },
   onErr(s,code){
     const i=s.item,it=this.items[i];if(!it)return;
-    if(it.k<it.keys.length-1){it.k++;const img=this.slide(i)?.querySelector('img');if(img)img.src=`https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg`;this.loadSlot(s,i);return}
+    if(it.k<it.keys.length-1){it.k++;const img=this.slide(i)?.querySelector('img');if(img)img.src=`https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg`;this.loadSlot(s,i);if(i===this.idx)this.playCur();return}
     it.dead=true;s.item=-1;
-    if(i===this.idx)this.skip();
+    if(i===this.idx){this.setDirect(null);this.skip()}
   },
   skip(){
     if(++this.failN>6)return;
@@ -1229,22 +1231,38 @@ const Reels={
     const old=this.cur();
     if(old&&old.ready&&old.item===this.idx){try{old.pl.pauseVideo();old.pl.seekTo(old.start,true)}catch(e){}}
     const os=this.slide(this.idx);if(os)os.classList.remove('live','paused');
-    this.idx=i;this.userPaused=false;this.setAd(false);this.stopTick();this.setLive(false);this.fill();
+    this.idx=i;this.userPaused=false;this.setDirect(null);this.stopTick();this.setLive(false);this.fill();
     const it=this.items[i];if(!it)return;
     if(it.dead){this.skip();return}
     this.failN=0;this.sync();
   },
-  setAd(on){if(this.ad===on)return;this.ad=on;this.el&&this.el.classList.toggle('adm',on);if(on)this.setLive(true)},
+  /* 'direct': de YouTube-speler zelf is zichtbaar en aantikbaar (reclame, of YouTube wacht op een tik) */
+  setDirect(mode){
+    if(this.direct===mode)return;this.direct=mode;this.ad=mode==='ad';
+    if(!this.el)return;this.el.classList.toggle('adm',!!mode);
+    const tag=this.el.querySelector('.radtag');if(tag)tag.textContent=mode==='ad'?'Advertentie van YouTube':'Tik op de video om te starten';
+    if(mode)this.setLive(true);
+  },
   startTick(){
-    this.stopTick();let lastT=-1,same=0;
+    this.stopTick();let lastT=-1,frozen=0;
     this.tick=setInterval(()=>{
-      const s=this.cur();if(!s||!s.ready||s.item!==this.idx)return;
-      const t=s.pl.getCurrentTime()||0,st=s.pl.getPlayerState();
-      // speelt de speler maar loopt de tijd van de trailer niet op, dan is het een advertentie
-      if(st===YT.PlayerState.PLAYING&&Math.abs(t-lastT)<0.01){if(++same>=4)this.setAd(true)}else{same=0;if(this.ad&&st===YT.PlayerState.PLAYING)this.setAd(false)}
-      lastT=t;if(this.ad)return;
-      if(t>=s.start+CLIP||t<s.start-1.5){s.pl.seekTo(s.start,true);lastT=-1;return}
-      const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-s.start)/CLIP*100))+'%';
+      const s=this.cur();if(!s||!s.ready||s.item!==this.idx||!this.on)return;
+      const P=YT.PlayerState,t=s.pl.getCurrentTime()||0,st=s.pl.getPlayerState();
+      const moving=st===P.PLAYING&&lastT>=0&&t-lastT>0.02;
+      if(st===P.PLAYING&&!moving)frozen++;else frozen=0;
+      lastT=t;
+      if(moving){
+        // de clip zelf loopt: speler tonen en het fragment van 20 seconden bewaken
+        if(this.direct)this.setDirect(null);
+        if(t>=s.start+CLIP||t<s.start-1.5){s.pl.seekTo(s.start,true);lastT=-1;return}
+        if(this.aligned()&&!this.el.querySelector('.rslide.live'))this.setLive(true);
+        const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-s.start)/CLIP*100))+'%';
+        return;
+      }
+      if(this.userPaused||this.sheetPaused||!this.aligned())return;
+      // speelt de speler maar loopt de tijd niet op: advertentie. Komt er na een seconde nog niets: YouTube wacht op een tik
+      if(frozen>=3)this.setDirect('ad');
+      else if(st!==P.PLAYING&&Date.now()-s.actAt>1000&&this.direct!=='ad')this.setDirect('tap');
     },200);
   },
   stopTick(){clearInterval(this.tick)},
@@ -1255,7 +1273,7 @@ const Reels={
     this.moveT=setTimeout(()=>{
       const st=this.list.scrollTop,i=Math.round(st/h);if(Math.abs(st-i*h)>4)return;
       if(i!==this.idx)this.activate(i);
-      else{const s=this.cur();if(s&&s.ready&&(s.pl.getPlayerState()===YT.PlayerState.PLAYING||this.ad))this.setLive(true)}
+      else{const s=this.cur();if(s&&s.ready&&(s.pl.getPlayerState()===YT.PlayerState.PLAYING||this.direct))this.setLive(true)}
     },110);
   },
   tap(){
@@ -2034,7 +2052,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.3';
+const VERSION='4.4';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
