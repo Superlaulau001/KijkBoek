@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>KijkBoek</title>
 <meta name="theme-color" content="#0D1828">
 <meta name="color-scheme" content="dark">
@@ -44,7 +44,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--nacht);height:100%;overflow:hidden}
+html{background:var(--nacht);height:100%;overflow:hidden;touch-action:pan-x pan-y}
 body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--straal);outline-offset:2px}
@@ -180,7 +180,7 @@ input[type=date].field{min-height:48px;display:block}
 /* ---- versie 2 ---- */
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:15px;margin:0 0 10px -4px;padding:4px}
 .back svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border-radius:12px;background:var(--nacht);color:var(--mist);font-size:12.5px;font-weight:600;text-decoration:none}
 .tool svg{width:22px;height:22px}
 .tool.on{color:var(--straal)}
@@ -332,6 +332,9 @@ img.fi.ok{opacity:1}
 
 <script>
 "use strict";
+/* ============ niet inzoomen, net als een gewone app ============ */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 function fitApp(){
   const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -735,8 +738,7 @@ function watchPool(){
 }
 function viewWatch(m){
   const nW=[...S.docs.values()].filter(d=>d.watch).length;
-  const seg=`<div class="seg" style="margin-top:4px">${[['kijk','Kijklijst'+(nW?' ('+nW+')':'')],['lijsten','Lijsten'+(LISTS.length?' ('+LISTS.length+')':'')]].map(([k,l])=>`<button data-sub="${k}" class="${S.sub===k?'on':''}">${l}</button>`).join('')}</div>`;
-  if(S.sub==='lijsten'){m.innerHTML=seg+viewLists();return}
+  const seg=nW?`<p class="hint" style="margin-top:0">${nW} ${nW===1?'film':'films'} om nog te kijken</p>`:'';
   const w=watchPool().sort((a,b)=>(b.watchAt||b.upd||0)-(a.watchAt||a.upd||0));
   const ctl=nW?`<div class="tools2"><button class="pill pri" data-act="pick">${svg('dice',2)}Wat zal ik kijken?</button><button class="pill${S.onMine?' on':''}" data-act="onmine">${svg('tv',2)}Op mijn diensten</button></div>`:'';
   if(!nW){m.innerHTML=seg+`<div class="empty"><b>Je kijklijst is leeg</b>Open een film en tik op “Zet op kijklijst” om hem te bewaren voor later.</div>`;return}
@@ -892,7 +894,6 @@ function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.
 function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
   return `<button class="tool${d.fav?' on':''}" data-act="fav">${svg('heart',1.9,d.fav?'currentColor':'none')}Favoriet</button>
-  <button class="tool" data-act="listpick">${svg('lists')}Lijst</button>
   <button class="tool" data-act="share"${l?'':' aria-disabled="true"'}>${svg('share')}Delen</button>
   <a class="tool" ${m.tr?`href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>${svg('play')}Trailer</a>`;
 }
@@ -1080,12 +1081,11 @@ function drawSettings(desc){
   <div class="kv"><span>Films met cijfer</span><b>${docs.filter(d=>d.rating).length}</b></div>
   <div class="kv"><span>Kijkbeurten</span><b>${docs.reduce((s,d)=>s+d.logs.length,0)}</b></div>
   <div class="kv"><span>Op kijklijst</span><b>${docs.filter(d=>d.watch).length}</b></div>
-  <div class="kv"><span>Lijsten</span><b>${LISTS.length}</b></div>
   <div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>
   <div class="kv"><span>Opslag</span><b id="pers">${Store.ls?'Reserve-opslag':'Op dit toestel'}</b></div>
   </div>
   <div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
-  <p class="small">Bij terugzetten worden films en lijsten uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.</p>
+  <p class="small">Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.</p>
   <label class="lab">Posters en filmgegevens</label>
   ${T.key?`<div class="kv"><span>TMDB</span><b>${T.bad?'Sleutel werkt niet':'Gekoppeld'}</b></div>
     <button class="kv" style="width:100%;text-align:left" data-act="services"><span>Mijn streamingdiensten</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sv)} ›</b></button>
@@ -1411,7 +1411,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.8';
+const VERSION='3.10';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
