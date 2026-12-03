@@ -229,6 +229,11 @@ input[type=date].field{min-height:48px;display:block}
 .check.on{background:var(--straal);border-color:var(--straal);color:#06152A}
 .check svg{width:16px;height:16px}
 .pickhead{background:rgba(76,157,255,.1);color:var(--straal);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.suggest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:14px 0 2px;padding:16px 18px;border-radius:16px;border:1px solid var(--rand);background:linear-gradient(135deg,#1B3A66,#14233A 75%)}
+.suggest svg{width:34px;height:34px;flex:none;color:var(--straal)}
+.suggest b{display:block;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:26px;letter-spacing:.01em;line-height:1.05}
+.suggest small{display:block;color:var(--mist);font-size:13.5px;margin-top:2px}
+.suggest[aria-busy="true"]{opacity:.6}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
 .rw svg{width:13px;height:13px}
 </style>
@@ -351,7 +356,8 @@ async function tmdb(path,params={}){
   if(!r.ok)throw new Error('http '+r.status);
   return r.json();
 }
-const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||''});
+const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0});
+const fmtVa=v=>v.toFixed(1).replace('.',',');
 function fullOf(j){
   const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
   const cr=j.credits||{};
@@ -518,7 +524,8 @@ function renderResults(){
   if(!S.q.trim()){
     const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,6);
     const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek in ${S.films.length.toLocaleString('nl-NL')} films${T.key?'':' op de originele titel'}.`;
-    res.innerHTML=`<p class="hint">${info}</p>${backupNotice()}${favGrid()}`+
+    const sug=`<button class="suggest" data-act="suggest">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige film met een TMDB-score van 6,0 of hoger':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
+    res.innerHTML=`<p class="hint">${info}</p>${sug}${backupNotice()}${favGrid()}`+
       (recent.length?`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`:
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
       `<button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
@@ -665,11 +672,11 @@ function refreshSheet(){
 /* --- film --- */
 function openFilm(id,opts={}){
   const f=filmOf(id);const d=JSON.parse(JSON.stringify(docFor(f)));
-  show({k:'film',cur:{f,d,rt:d.rating||70,date:today(),rev:'',edit:null,confirm:null,pick:!!opts.pick}},opts);
+  show({k:'film',cur:{f,d,rt:d.rating||70,date:today(),rev:'',edit:null,confirm:null,pick:opts.pick||false}},opts);
   if(!f.custom)want(id,true,true);
 }
 function yearLine(id){const m=META.get(id);if(!m)return'';
-  return [m.y,fmtRun(m.rt),(m.g||[]).slice(0,2).join(', ')].filter(Boolean).join(' · ')}
+  return [m.y,fmtRun(m.rt),(m.g||[]).slice(0,2).join(', '),m.va&&m.vc>=20?'TMDB '+fmtVa(m.va):''].filter(Boolean).join(' · ')}
 function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.t)?'Originele titel: '+m.ot:''}
 function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
@@ -707,7 +714,8 @@ function drawFilm(){
   const ol=f.custom?'':origLine(f);
   const head=`<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom?'':esc(yearLine(f.id))}</div>${ol?`<div class="sub">${esc(ol)}</div>`:''}<div class="sub">${esc(sub)}</div>`;
   const m=META.get(f.id);
-  openSheet(`${cur.pick?`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`:''}`
+  openSheet(`${cur.pick==='suggest'?`<div class="pickhead"><span>Aanrader${m&&m.va?' · TMDB '+fmtVa(m.va):''}</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`
+    :cur.pick?`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`:''}`
   +(T.key&&!f.custom?`<div class="fhead"><span class="po" id="fpo">${m&&m.p?`<img src="${IMG}w342${m.p}" alt="">`:''}</span><div>${head}</div></div>`:head)+`
   <div class="tools" id="ftools">${toolsHtml()}</div>
   ${ed?`<div class="editing"><span>Je bewerkt de kijkbeurt van ${fmtDate(d.logs[cur.edit].d)}</span></div>`:''}
@@ -968,15 +976,43 @@ let tt=0;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 
 /* ============ invoer ============ */
-let lastPick=null;
+let lastPick=null,lastSug=null,sugBusy=false;const sugTotal={};
+S.sugMine=localStorage.getItem('kb-sugmine')==='1';
+async function suggest(){
+  if(!T.key||T.bad){show({k:'settings'},{fresh:true});toast('Koppel eerst je TMDB-sleutel');return}
+  if(!navigator.onLine){toast('Voor een aanrader heb je internet nodig');return}
+  if(sugBusy)return;sugBusy=true;
+  const btn=$('.suggest');if(btn)btn.setAttribute('aria-busy','true');
+  const mine=S.sugMine&&SERV.size>0;
+  const base={language:'en-US',include_adult:'false',include_video:'false','vote_average.gte':'6','vote_average.lte':'10','vote_count.gte':'300',sort_by:'popularity.desc'};
+  if(mine)Object.assign(base,{watch_region:'NL',with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads'});
+  const k=mine?'mijn:'+[...SERV].sort().join(','):'alle';
+  const seen=id=>{const d=S.docs.get(keyOf(id));return d&&d.logs.length};
+  try{
+    for(let tries=0;tries<4;tries++){
+      if(!sugTotal[k]){const j=await tmdb('/discover/movie',{...base,page:1});sugTotal[k]=Math.max(1,Math.min(j.total_pages||1,300))}
+      const page=1+Math.floor(Math.random()*sugTotal[k]);
+      const j=await tmdb('/discover/movie',{...base,page});
+      const cand=(j.results||[]).filter(r=>(r.vote_average||0)>=6&&!seen(r.id)&&r.id!==lastSug);
+      if(cand.length){
+        const r=cand[Math.floor(Math.random()*cand.length)],m=metaOf(r);
+        const old=META.get(r.id);META.set(r.id,old?{...old,va:m.va,vc:m.vc}:m);lastSug=r.id;
+        const replace=!$('#sheet').hidden&&stack.length&&topS().k==='film'&&topS().cur.pick==='suggest';
+        openFilm(r.id,{pick:'suggest',replace,fresh:!replace});return;
+      }
+    }
+    toast(mine?'Niets gevonden op je diensten. Zet het filter uit en probeer opnieuw.':'Geen film gevonden. Probeer het nog eens.');
+  }catch(e){if(e.auth)keyBad();else toast('Een aanrader ophalen lukt nu niet. Probeer het later opnieuw.')}
+  finally{sugBusy=false;const b=$('.suggest');if(b)b.removeAttribute('aria-busy')}
+}
 function pickRandom(){
   const pool=watchPool();
   if(!pool.length){toast(S.onMine?'Niets van je kijklijst staat op je diensten':'Je kijklijst is leeg');return}
   let p=pool[Math.floor(Math.random()*pool.length)];
   if(pool.length>1)while(p.id===lastPick)p=pool[Math.floor(Math.random()*pool.length)];
   lastPick=p.id;
-  const replace=!$('#sheet').hidden&&stack.length&&topS().k==='film'&&topS().cur.pick;
-  openFilm(p.id,{pick:true,replace,fresh:!replace});
+  const replace=!$('#sheet').hidden&&stack.length&&topS().k==='film'&&topS().cur.pick==='watch';
+  openFilm(p.id,{pick:'watch',replace,fresh:!replace});
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
@@ -1006,6 +1042,8 @@ document.addEventListener('click',async e=>{
   if(act==='export'){exportBackup();return}
   if(act==='import'){$('#file').value='';$('#file').click();return}
   if(act==='pick'){pickRandom();return}
+  if(act==='suggest'){suggest();return}
+  if(act==='sugmine'){S.sugMine=!S.sugMine;localStorage.setItem('kb-sugmine',S.sugMine?'1':'0');suggest();return}
   if(act==='onmine'){S.onMine=!S.onMine;render();return}
   if(act==='newlist'){show({k:'newlist'});return}
   if(act==='listsave'){listSave();return}
@@ -1107,7 +1145,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.0';
+const VERSION='2.1';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
