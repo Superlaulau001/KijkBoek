@@ -55,10 +55,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top .mini{position:absolute;left:64px;right:64px;bottom:14px;text-align:center;font-weight:600;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top.compact{background-color:rgba(13,24,40,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:var(--rand)}
 .top.compact .mini{opacity:1}
-h1.big{position:relative;margin:-10px auto 26px;padding:0 20px;max-width:680px;font-size:44px;line-height:.95}
+.titlerow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:680px;margin:-10px auto 26px;padding:0 16px 0 20px}
+h1.big{margin:0;font-size:44px;line-height:.95;min-width:0}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
-.top .iconbtn{transform:translateY(36px);transition:transform .25s ease}
-.top.compact .iconbtn{transform:none}
 .iconbtn svg{width:22px;height:22px}
 @media (display-mode:standalone){:root{--apph:100vh}}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative;background:var(--nacht)}
@@ -298,6 +297,13 @@ img.fi.ok{opacity:1}
 .switch input:focus-visible+.sw{outline:2px solid var(--straal);outline-offset:2px}
 .switch b{display:block;font-weight:600;font-size:15.5px}
 .switch small{display:block;color:var(--mist);font-size:13px}
+.monthc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtile{background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:12px 14px}
+.mtile .mq{display:block;font-size:40px;line-height:1}
+.mtile small{display:block;color:var(--mist);font-size:13px;margin-top:4px}
+.mbest{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:10px 14px}
+.mbest .t{flex:1;min-width:0}.mbest small{display:block;color:var(--mist);font-size:12.5px}
+.mbest b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
 .rw svg{width:13px;height:13px}
 </style>
@@ -305,8 +311,8 @@ img.fi.ok{opacity:1}
 <body>
 <div id="intro" aria-hidden="true"><b>Gemaakt Door Laurens</b><small>(met een klein beetje hulp van claude)</small></div>
 <div id="scroller">
-<header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
-<h1 class="mq big" id="title">KijkBoek</h1>
+<header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span></header>
+<div class="titlerow"><h1 class="mq big" id="title">KijkBoek</h1><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 <main id="main"></main>
 </div>
 <nav class="tabs" id="tabs"></nav>
@@ -590,7 +596,8 @@ function backupNotice(){
 }
 
 /* --- startscherm: nu in de bioscoop en nieuw op je diensten --- */
-const HOME={cinema:load('kb-home-cinema',null),fresh:load('kb-home-new',null),busy:{}};
+const HKEY={cinema:'kb-home-cinema',fresh:'kb-home-new',soon:'kb-home-soon'};
+const HOME={cinema:load(HKEY.cinema,null),fresh:load(HKEY.fresh,null),soon:load(HKEY.soon,null),busy:{}};
 async function homeFetch(kind){
   if(!T.key||T.bad||!navigator.onLine||HOME.busy[kind])return;
   const sk=[...SERV].sort().join(','),c=HOME[kind];
@@ -600,13 +607,44 @@ async function homeFetch(kind){
   try{
     let j;
     if(kind==='cinema')j=await tmdb('/movie/now_playing',{region:'NL',language:'en-US',page:1});
+    else if(kind==='soon'){const a=await tmdb('/movie/upcoming',{region:'NL',language:'en-US',page:1}),b=await tmdb('/movie/upcoming',{region:'NL',language:'en-US',page:2}).catch(()=>({results:[]}));
+      const td=today(),seen=new Set();j={results:[...(a.results||[]),...(b.results||[])].filter(r=>r.release_date>td&&!seen.has(r.id)&&seen.add(r.id)).sort((x,y)=>x.release_date.localeCompare(y.release_date))}}
     else j=await tmdb('/discover/movie',{language:'en-US',include_adult:'false',watch_region:'NL',with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads',sort_by:'popularity.desc','primary_release_date.gte':iso(new Date(Date.now()-365*864e5)),'vote_count.gte':'30'});
-    const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p}});
+    const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p,d:kind==='soon'?r.release_date:undefined}});
     HOME[kind]={at:Date.now(),k:sk,items};
-    try{localStorage.setItem(kind==='cinema'?'kb-home-cinema':'kb-home-new',JSON.stringify(HOME[kind]))}catch(e){}
+    try{localStorage.setItem(HKEY[kind],JSON.stringify(HOME[kind]))}catch(e){}
     if(S.tab==='zoek'&&!S.q.trim())renderResults();
   }catch(e){if(e.auth)keyBad()}
   finally{HOME.busy[kind]=false}
+}
+const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()].slice(0,3)};
+function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
+  return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b><small>${x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
+/* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 8,5 of hoger */
+function becauseShelf(){
+  if(!T.key)return'';
+  const top=[...S.docs.values()].filter(d=>!d.custom&&(d.rating||0)>=85&&d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0));
+  for(const d of top.slice(0,8)){
+    const m=META.get(d.id);if(!m||!m.full||!m.rec)continue;
+    const recs=m.rec.map(id=>META.get(id)).filter(r=>r&&!(S.docs.get(keyOf(r.id))||{logs:[]}).logs.length).slice(0,12);
+    if(recs.length<3)continue;
+    return `<h2 class="sec">Omdat je ${esc(d.t)} een ${fmtR(d.rating)} gaf</h2><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
+  }
+  return'';
+}
+/* 'Je maand' */
+function monthCard(){
+  const now=new Date(),key=now.getFullYear()+'-'+pad(now.getMonth()+1);
+  const ent=[];S.docs.forEach(d=>d.logs.forEach(l=>{if((l.d||'').startsWith(key))ent.push({d,l})}));
+  const mn=MAAND[now.getMonth()];
+  if(!ent.length)return `<h2 class="sec">Je maand</h2><p class="hint" style="margin-top:2px">Je hebt in ${mn} nog geen film gelogd.</p>`;
+  const rs=ent.map(e=>e.l.r).filter(Boolean),avg=Math.round(mean(rs));
+  const best=ent.filter(e=>e.l.r).sort((a,b)=>b.l.r-a.l.r||(b.l.d||'').localeCompare(a.l.d||''))[0];
+  return `<h2 class="sec">Je maand</h2><div class="monthc">
+    <div class="mtile"><span class="mq">${ent.length}</span><small>${ent.length===1?'film':'films'} gekeken in ${mn}</small></div>
+    <div class="mtile"><span class="mq" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
+    ${best?`<button class="mbest" data-open="${best.d.id}">${best.d.custom?(T.key?phHtml(best.d.t,true):''):poster(best.d.id,'w154',best.d.t)}<span class="t"><small>Beste film van de maand</small><b>${esc(best.d.t)}</b></span>${scoreEl(best.l.r)}</button>`:''}
+  </div>`;
 }
 function homeShelf(title,kind){
   const c=HOME[kind];if(!T.key||!c||!c.items||!c.items.length)return'';
@@ -614,7 +652,7 @@ function homeShelf(title,kind){
   if(!items.length)return'';
   items.forEach(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p})});
   return `<h2 class="sec">${title}</h2><div class="hscroll shelf">${items.map(x=>{const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b><small>${x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
+    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b><small>${x.d?shortDate(x.d):x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
 }
 
 /* --- zoeken + start --- */
@@ -641,9 +679,12 @@ function renderResults(){
       (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}<b>${esc(d.t)}</b>${d.rating?`<span class="sc2" style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
+      (T.key?(SERV.size?homeShelf('Nieuw op je diensten','fresh'):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'')+
       homeShelf('Nu in de bioscoop','cinema')+
-      (T.key?(SERV.size?homeShelf('Nieuw op je diensten','fresh'):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'');
-    homeFetch('cinema');homeFetch('fresh');
+      homeShelf('Binnenkort in de bioscoop','soon')+
+      becauseShelf()+
+      monthCard();
+    homeFetch('fresh');homeFetch('cinema');homeFetch('soon');
     return;
   }
   if(S.filmsState!=='ok'&&!S.films.length&&!onl.res.length){res.innerHTML=`<p class="hint">${S.filmsState==='laden'?'Filmlijst laden…':'De filmlijst kon niet laden.'}</p><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;return}
@@ -1324,7 +1365,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.3';
+const VERSION='3.5';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
