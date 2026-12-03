@@ -44,8 +44,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--nacht)}
-body{margin:0;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+html{background:var(--nacht);height:100%;overflow:hidden}
+body{margin:0;position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--straal);outline-offset:2px}
 .mq{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
@@ -56,7 +56,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top h1{margin:0;font-size:44px;line-height:.95}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
 .iconbtn svg{width:22px;height:22px}
-main{padding:0 20px calc(96px + var(--bot));max-width:680px;margin:0 auto}
+#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 .top{max-width:680px;margin:0 auto}
 
 /* zoeken */
@@ -112,7 +113,7 @@ h2.sec{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:2
 .seg button.on{background:var(--zaal2);color:var(--doek);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
 
 /* tabbalk */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;background:rgba(13,24,40,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--rand);padding:6px 8px calc(6px + var(--bot))}
+.tabs{position:relative;flex:none;z-index:6;display:flex;justify-content:center;background:rgba(13,24,40,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--rand);padding:6px 8px calc(6px + var(--bot))}
 .tabs button{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;color:var(--mist);font-size:11.5px;font-weight:600}
 .tabs svg{width:26px;height:26px}
 .tabs button.on{color:var(--straal)}
@@ -260,8 +261,10 @@ input[type=date].field{min-height:48px;display:block}
 </head>
 <body>
 <div id="intro" aria-hidden="true"><b>Gemaakt Door Laurens</b><small>(met een klein beetje hulp van claude)</small></div>
+<div id="scroller">
 <header class="top"><h1 class="mq" id="title">KijkBoek</h1><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="main"></main>
+</div>
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1037,12 +1040,12 @@ function pickRandom(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
-  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render();window.scrollTo(0,0)}else{S.listId=null;render();window.scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render();$('#scroller').scrollTo(0,0)}else{S.listId=null;render();$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.open){openFilm(+b.dataset.open||b.dataset.open);return}
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
   if(b.dataset.sub){S.sub=b.dataset.sub;S.listId=null;render();return}
-  if(b.dataset.list){S.listId=b.dataset.list;S.confirmDel=false;render();window.scrollTo(0,0);return}
+  if(b.dataset.list){S.listId=b.dataset.list;S.confirmDel=false;render();$('#scroller').scrollTo(0,0);return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
   if(b.dataset.svc){const id=+b.dataset.svc;SERV.has(id)?SERV.delete(id):SERV.add(id);saveServ();b.classList.toggle('on');render();return}
   if(b.dataset.ltog){const L=LISTS.find(l=>l.id===b.dataset.ltog);const f=topS().film;const i=L.items.indexOf(f.id);
@@ -1165,7 +1168,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.3';
+const VERSION='2.4';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
@@ -1189,9 +1192,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
   render();
-  // openingsscherm: blijft staan tot ongeveer 1,3 seconde na het openen, en vervaagt dan
+  // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro=$('#intro');
-  if(intro)setTimeout(()=>{intro.classList.add('weg');setTimeout(()=>intro.remove(),400)},Math.max(0,1300-performance.now()));
+  if(intro)setTimeout(()=>{intro.classList.add('weg');setTimeout(()=>intro.remove(),400)},Math.max(0,2000-performance.now()));
   loadFilms();
   wantAllDocs();
 })();
