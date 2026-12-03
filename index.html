@@ -70,6 +70,38 @@ h1.big{margin:0;font-size:38px;line-height:1.05;min-width:0}
 #scroller::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 96px);background:radial-gradient(120% 140% at 50% 0,#1C3356,#152641 70%);border-bottom:1px solid rgba(127,180,255,.10);pointer-events:none}
 main{position:relative}
 #main>section[hidden]{display:none}
+#scroller[hidden],#reels[hidden]{display:none}
+#reels{flex:1;min-height:0;position:relative;overflow:hidden;background:#000;color:#fff}
+#rlist{position:absolute;inset:0;z-index:1;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#rlist::-webkit-scrollbar{display:none}
+.rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.rvid,#rpwrap{position:absolute;left:0;width:100%;aspect-ratio:16/9;top:44%;transform:translateY(-50%)}
+#rpwrap{z-index:0;background:#000;transition:opacity .15s}
+#rpwrap.off{opacity:0;visibility:hidden}
+#rpwrap iframe{width:100%;height:100%;border:0;pointer-events:none}
+.rvid{display:block;overflow:hidden}
+.rvid img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+.rslide.live .rvid img{opacity:0}
+.rplay{position:absolute;inset:0;display:none;place-items:center;color:#fff}
+.rplay svg{width:64px;height:64px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.rslide.paused .rplay{display:grid}
+.rbar{position:absolute;left:0;right:0;height:3px;top:calc(44% + 28.125vw);background:rgba(255,255,255,.14);opacity:0;transition:opacity .2s}
+.rbar i{display:block;height:100%;width:0;background:var(--straal)}
+.rslide.live .rbar{opacity:1}
+.rinfo{position:absolute;left:20px;right:20px;top:calc(44% + 28.125vw + 22px)}
+.rinfo b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.rinfo small{display:block;color:rgba(255,255,255,.65);font-size:15px;margin-top:4px}
+.racts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.racts .pill svg{width:16px;height:16px}
+.racts .pill.on{color:var(--straal);border-color:rgba(127,180,255,.45)}
+.rhead{position:absolute;z-index:2;left:20px;right:16px;top:calc(var(--top) + 12px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.rhead b{font-family:Kop,Georgia,serif;font-weight:700;font-size:24px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.rsound{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:99px;background:rgba(20,35,58,.78);border:1px solid rgba(255,255,255,.14);font-size:14px;font-weight:600;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rsound svg{width:20px;height:20px}
+.rsound.on{width:40px;padding:0;justify-content:center}
+.rmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;color:rgba(255,255,255,.75);font-size:15.5px;line-height:1.45}
+.rmsg b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+.rmsg .pill{margin-top:14px}
 .list>li{content-visibility:auto;contain-intrinsic-size:auto 88px}
 main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 
@@ -321,6 +353,7 @@ img.fi.ok{opacity:1}
 .mp .t{flex:1;min-width:0}.mp b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:600;line-height:1.2}
 .mp small{display:block;color:var(--mist);font-size:11.5px}
 .mp .sc{font-size:20px;min-width:0}
+.ylog{margin-top:16px}.ylog .l,.ylog .r{display:flex;align-items:center;gap:10px}.ylog .r{gap:4px;color:var(--mist);font-weight:500}.ylog svg{width:20px;height:20px;flex:none}
 .allppl{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:13px 14px;border-radius:14px;background:var(--zaal);border:1px solid var(--rand);font-weight:600;font-size:15px;color:var(--straal)}
 .bgrp{color:var(--mist);font-size:13px;font-weight:600;margin:20px 0 0}
 .brow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rand);font-size:17px;color:var(--doek)}
@@ -348,12 +381,14 @@ img.fi.ok{opacity:1}
 <div id="scroller">
 <header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span></header>
 <div class="titlerow"><h1 class="mq big" id="title">KijkBoek</h1><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-<main id="main"><section id="v-zoek"></section><section id="v-log" hidden></section><section id="v-browse" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
+<main id="main"><section id="v-zoek"></section><section id="v-browse" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
 </div>
+<div id="reels" hidden></div>
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
+<input type="file" id="lbfile" accept=".zip,.csv,application/zip,application/x-zip-compressed,text/csv" multiple hidden>
 
 <script>
 "use strict";
@@ -406,6 +441,9 @@ const ICON={
   log:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',
   kijk:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1z"/>',
   cijfers:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>',
+  clips:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>',
+  vol:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',min:'<path d="M5 12h14"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',
   heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
   lists:'<path d="M4 6h11M4 12h11M4 18h7M18 14v6M15 17h6"/>',
@@ -578,6 +616,7 @@ async function loadFilms(){
     S.filmsState='ok';
   }catch(e){S.filmsState='fout'}
   if(S.tab==='browse')renderResults();else built.browse=-1;
+  if(S.tab==='clips')Reels.fill();
 }
 function search(q){
   const nq=norm(q);if(!nq)return[];
@@ -605,17 +644,18 @@ function milestones(){
 }
 
 /* ============ weergave ============ */
-const TABS=[['zoek','Start'],['log','Logboek'],['browse','Zoeken'],['kijk','Kijklijst'],['cijfers','Cijfers']];
+const TABS=[['zoek','Start'],['clips','Clips'],['browse','Zoeken'],['kijk','Kijklijst'],['cijfers','Cijfers']];
 /* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
 const built={};S.ver=0;
-function buildTab(t){const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='browse')viewSearch(sec);else if(t==='log')viewLog(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
+function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='browse')viewSearch(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
 let preT=0;
-function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','log','browse','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
+function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','browse','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
   const ttl=S.tab==='zoek'?'KijkBoek':TABS.find(t=>t[0]===S.tab)[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}"${S.tab===k?' aria-current="page"':''}><span class="ic">${svg(k,S.tab===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
   if(force)S.ver++;
   document.querySelectorAll('#main>section').forEach(x=>{x.hidden=x.id!=='v-'+S.tab});
+  const rl=S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide();
   if(built[S.tab]!==S.ver)buildTab(S.tab);
   prerender();
 }
@@ -918,19 +958,26 @@ function drawFPick(desc){
 }
 
 /* --- logboek --- */
-function viewLog(m){
-  const ent=[];
-  for(const d of S.docs.values()){const first=[...d.logs].sort(byDate)[0];d.logs.forEach(l=>ent.push({d,l,rw:l!==first}))}
-  ent.sort((a,b)=>(b.l.d||'').localeCompare(a.l.d||'')||(b.l.at||0)-(a.l.at||0));
-  if(!ent.length){m.innerHTML=`<div class="empty"><b>Je logboek is nog leeg</b>Zoek een film en tik op “Opslaan in logboek”.</div>`;return}
+/* --- logboek per jaar (opent vanuit het jaaroverzicht) --- */
+function logHtml(ent){
   let html='',month='';
   for(const {d,l,rw} of ent){
     const dt=toDate(l.d),mk=dt.getFullYear()+'-'+dt.getMonth();
-    if(mk!==month){if(month)html+='</ul>';month=mk;html+=`<h2 class="sec">${cap(MAAND[dt.getMonth()])} ${dt.getFullYear()}</h2><ul class="list">`}
+    if(mk!==month){if(month)html+='</ul>';month=mk;html+=`<h2 class="sec">${cap(MAAND[dt.getMonth()])}</h2><ul class="list">`}
     const sub=[rw?`<span class="rw">${svg('rw',2.2)}Herkeken</span>`:'',l.rev?esc(l.rev):''].filter(Boolean).join(' · ');
     html+=`<li><button class="row" data-open="${d.id}"><span class="day"><b>${dt.getDate()}</b><small>${DAG[dt.getDay()]}</small></span>${d.custom?(T.key?phHtml(d.t,true):''):poster(d.id,'w154',d.t)}<span class="t"><b>${esc(d.t)}</b>${sub?`<span class="rev">${sub}</span>`:''}</span>${scoreEl(l.r)}</button></li>`;
   }
-  m.innerHTML=`<p class="hint">${ent.length} keer gekeken</p>`+html+'</ul>';
+  return html?html+'</ul>':'';
+}
+function yearLogs(y){
+  const ent=[];
+  for(const d of S.docs.values()){const first=[...d.logs].sort(byDate)[0];d.logs.forEach(l=>{if((l.d||'').startsWith(y))ent.push({d,l,rw:l!==first})})}
+  return ent.sort((a,b)=>(b.l.d||'').localeCompare(a.l.d||'')||(b.l.at||0)-(a.l.at||0));
+}
+function drawYLog(desc){
+  const ent=yearLogs(desc.y);
+  openSheet(`<h3 class="mq" style="font-size:34px">Logboek ${desc.y}</h3><div class="sub">${ent.length} keer gekeken</div>`
+    +(ent.length?logHtml(ent):`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
 }
 
 /* --- kijklijst en lijsten --- */
@@ -1013,6 +1060,154 @@ function viewRatings(m){
   <ul class="list">${r.map((d,i)=>filmRow({id:d.id,t:d.t,custom:d.custom},S.sort==='titel'?undefined:fmtDate(lastDate(d)),{rank:S.sort==='cijfer'?i+1:0})).join('')}</ul>`;
 }
 
+/* ============ clips: willekeurige fragmenten van 20 seconden uit trailers ============ */
+// Eén YouTube-speler ligt onder de lijst en wordt steeds hergebruikt. Zo blijft het geluid aan
+// nadat je het één keer hebt aangezet. Tijdens het swipen zie je de voorvertoning van YouTube.
+const CLIP=20;
+const Reels={
+  el:null,list:null,wrap:null,pl:null,ready:false,apiP:null,items:[],idx:-1,sound:false,seen:new Set(),filling:false,
+  on:false,start:0,first:false,tick:0,moveT:0,userPaused:false,sheetPaused:false,failN:0,
+  init(){
+    if(this.el)return;
+    const r=$('#reels');this.el=r;
+    r.innerHTML=`<div id="rpwrap" class="off"><div id="rplayer"></div></div><div id="rlist"></div><div class="rhead"><b>Clips</b><button class="rsound" data-act="rsound">${svg('mute',2)}<span>Tik voor geluid</span></button></div>`;
+    this.list=$('#rlist');this.wrap=$('#rpwrap');
+    this.list.addEventListener('scroll',()=>this.onScroll(),{passive:true});
+  },
+  msg(html){this.list.innerHTML=`<div class="rmsg"><div>${html}</div></div>`},
+  show(){
+    this.init();const was=this.on;this.on=true;
+    if(was&&this.items.length)return;
+    if(!T.key){this.msg('<b>Koppel eerst TMDB</b>Clips haalt trailers op via TMDB. Vul je sleutel in bij Gegevens.<br><button class="pill" data-act="settings">Gegevens</button>');return}
+    if(!this.items.length&&!navigator.onLine){this.msg('<b>Geen internet</b>Clips werkt alleen met een internetverbinding.');return}
+    if(!this.items.length&&!this.list.querySelector('.rslide'))this.msg('<b>Clips laden…</b>');
+    this.loadApi().then(()=>this.makePlayer()).catch(()=>{if(!this.items.length)this.msg('<b>YouTube kon niet laden</b>Controleer je internetverbinding en probeer het opnieuw.')});
+    this.fill();
+    this.resume();
+  },
+  hide(){this.on=false;this.stopTick();if(this.ready)try{this.pl.pauseVideo()}catch(e){}},
+  pause(){this.sheetPaused=true;if(this.ready)try{this.pl.pauseVideo()}catch(e){}},
+  resume(){this.sheetPaused=false;if(!this.on||!this.ready||this.userPaused||this.idx<0)return;try{this.pl.playVideo()}catch(e){}},
+  loadApi(){
+    if(window.YT&&YT.Player)return Promise.resolve();
+    if(!this.apiP)this.apiP=new Promise((res,rej)=>{
+      const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)prev();res()};
+      const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.async=true;
+      sc.onerror=()=>{this.apiP=null;sc.remove();rej()};document.head.appendChild(sc)});
+    return this.apiP;
+  },
+  makePlayer(){
+    if(this.pl)return;
+    this.pl=new YT.Player('rplayer',{width:'100%',height:'100%',
+      playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,mute:1,autoplay:1,origin:location.origin},
+      events:{onReady:()=>{this.ready=true;this.pl.mute();if(this.idx>=0)this.activate(this.idx,true)},
+        onStateChange:e=>this.onState(e.data),onError:e=>this.onErr(e.data)}});
+  },
+  pickFilm(){
+    const N=Math.min(S.films.length,20000);if(!N)return null;
+    for(let t=0;t<60;t++){const r=Math.random(),f=S.films[Math.floor(N*r*r)];if(f&&!this.seen.has(f.id)){this.seen.add(f.id);return f}}
+    return null;
+  },
+  async fill(){
+    if(this.filling||!T.key||T.bad||!S.films.length)return;this.filling=true;
+    try{
+      let guard=0;
+      while(this.items.length<Math.max(this.idx,0)+5&&guard++<40){
+        const f=this.pickFilm();if(!f)break;
+        let j;try{j=await tmdb('/movie/'+f.id,{language:'en-US',append_to_response:'videos'})}catch(e){if(e.auth){keyBad();break}if(!navigator.onLine)break;continue}
+        if(j.adult)continue;
+        const v=((j.videos||{}).results||[]).filter(x=>x.site==='YouTube'&&(x.type==='Trailer'||x.type==='Teaser'))
+          .sort((a,b)=>(b.type==='Trailer')-(a.type==='Trailer')||(b.official?1:0)-(a.official?1:0));
+        if(!v.length)continue;
+        if(!META.has(j.id))META.set(j.id,metaOf(j));
+        this.add({id:j.id,t:j.title||j.original_title||f.t,y:(j.release_date||'').slice(0,4),keys:v.map(x=>x.key),k:0});
+      }
+      if(!this.items.length&&this.on)this.msg('<b>Geen clips gevonden</b>Controleer je internetverbinding en open Clips opnieuw.');
+    }finally{this.filling=false}
+  },
+  slideHtml(it,i){
+    const d=S.docs.get(keyOf(it.id)),on=d&&d.watch;
+    return `<div class="rslide" data-ri="${i}"><div class="rvid" data-act="rtap"><img src="https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg" alt=""><i class="rplay">${svg('play',1.6)}</i></div>
+      <div class="rbar"><i></i></div>
+      <div class="rinfo"><b class="mq">${esc(it.t)}</b>${it.y?`<small>${it.y}</small>`:''}
+      <div class="racts"><button class="pill" data-open="${it.id}">Bekijk film</button><button class="pill${on?' on':''}" data-rwadd="${it.id}">${svg(on?'check':'plus',2.2)}${on?'Op kijklijst':'Kijklijst'}</button></div></div></div>`;
+  },
+  add(it){
+    if(!this.list.querySelector('.rslide'))this.list.innerHTML='';
+    const i=this.items.push(it)-1;
+    this.list.insertAdjacentHTML('beforeend',this.slideHtml(it,i));
+    if(this.idx<0)this.activate(0);
+  },
+  slide(i){return this.list.querySelector(`.rslide[data-ri="${i}"]`)},
+  setLive(on){this.wrap.classList.toggle('off',!on);const s=this.slide(this.idx);if(s)s.classList.toggle('live',on)},
+  activate(i,force){
+    if(i===this.idx&&!force)return;
+    const old=this.slide(this.idx);if(old)old.classList.remove('live','paused');
+    this.idx=i;this.userPaused=false;this.setLive(false);this.stopTick();this.fill();
+    const it=this.items[i];if(!it||!this.ready)return;
+    this.start=Math.floor(Math.random()*100);this.first=true;
+    try{this.pl.loadVideoById({videoId:it.keys[it.k],startSeconds:this.start});if(this.sound)this.pl.unMute();else this.pl.mute()}catch(e){}
+  },
+  fixStart(){
+    const D=this.pl.getDuration()||0;
+    if(D&&this.start+CLIP>D){this.start=Math.floor(Math.random()*Math.max(1,D-CLIP));this.pl.seekTo(this.start,true);this.pl.playVideo()}
+  },
+  onState(st){
+    if(this.idx<0)return;
+    if(st===YT.PlayerState.PLAYING){
+      if(this.first){this.first=false;this.failN=0;this.fixStart()}
+      if(!this.on||this.sheetPaused){this.pl.pauseVideo();return}
+      const s=this.slide(this.idx);if(s)s.classList.remove('paused');
+      if(Math.abs(this.list.scrollTop-this.idx*this.list.clientHeight)<3)this.setLive(true);
+      this.startTick();
+    }else if(st===YT.PlayerState.ENDED){
+      if(this.first){this.first=false;this.fixStart();return}
+      this.pl.seekTo(this.start,true);this.pl.playVideo();
+    }else if(st===YT.PlayerState.PAUSED){this.stopTick()}
+  },
+  onErr(code){
+    const it=this.items[this.idx];if(!it)return;
+    if(it.k<it.keys.length-1){it.k++;const img=this.slide(this.idx)?.querySelector('img');if(img)img.src=`https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg`;this.activate(this.idx,true);return}
+    if(++this.failN>6)return;
+    this.fill().then(()=>{if(this.items[this.idx+1])this.list.scrollTo({top:(this.idx+1)*this.list.clientHeight,behavior:'smooth'})});
+  },
+  startTick(){
+    this.stopTick();
+    this.tick=setInterval(()=>{
+      if(!this.ready)return;const t=this.pl.getCurrentTime()||0;
+      if(t>=this.start+CLIP||t<this.start-1.5){this.pl.seekTo(this.start,true);return}
+      const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-this.start)/CLIP*100))+'%';
+    },200);
+  },
+  stopTick(){clearInterval(this.tick)},
+  onScroll(){
+    const h=this.list.clientHeight;if(!h)return;
+    if(Math.abs(this.list.scrollTop-this.idx*h)>2)this.setLive(false);
+    clearTimeout(this.moveT);
+    this.moveT=setTimeout(()=>{
+      const st=this.list.scrollTop,i=Math.round(st/h);if(Math.abs(st-i*h)>2)return;
+      if(i!==this.idx)this.activate(i);
+      else if(this.ready&&this.pl.getPlayerState()===YT.PlayerState.PLAYING)this.setLive(true);
+    },130);
+  },
+  tap(){
+    if(!this.ready||this.idx<0)return;const s=this.slide(this.idx);
+    if(this.pl.getPlayerState()===YT.PlayerState.PLAYING){this.userPaused=true;this.pl.pauseVideo();if(s)s.classList.add('paused')}
+    else{this.userPaused=false;if(this.sound)this.pl.unMute();this.pl.playVideo();if(s)s.classList.remove('paused')}
+  },
+  toggleSound(){
+    this.sound=!this.sound;
+    if(this.ready){if(this.sound){this.pl.unMute();this.pl.setVolume(100);if(!this.userPaused)this.pl.playVideo()}else this.pl.mute()}
+    const b=this.el.querySelector('.rsound');b.classList.toggle('on',this.sound);
+    b.innerHTML=this.sound?svg('vol',2):`${svg('mute',2)}<span>Tik voor geluid</span>`;
+    b.setAttribute('aria-label',this.sound?'Geluid uit':'Geluid aan');
+  },
+  async watch(b){
+    const id=+b.dataset.rwadd,f=filmOf(id),d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
+    if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=`${svg(d.watch?'check':'plus',2.2)}${d.watch?'Op kijklijst':'Kijklijst'}`;built.kijk=-1}
+  }
+};
+
 /* ============ sheets met terug-knop ============ */
 let cur=null,stack=[];
 const topS=()=>stack[stack.length-1];
@@ -1021,7 +1216,7 @@ function openSheet(html,opt={}){
   const top='<div class="grab"></div>'+(stack.length>1?`<button class="back" data-act="back">${svg('back',2.2)}Terug</button>`:'');
   p.className='panel'+(opt.hero!==undefined?' tinted':'');p.style.removeProperty('--tintsoft');
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
-  if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
+  if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
 }
 function show(desc,{replace=false,fresh=false}={}){
   if(fresh||$('#sheet').hidden)stack=[];
@@ -1036,6 +1231,7 @@ function closeSheet(){
   if(p.style.transform)p.style.transform='translateY(100%)';
   sc.style.opacity='';
   s.classList.remove('open');cur=null;stack=[];
+  if(S.tab==='clips')Reels.resume();
   if(document.activeElement)document.activeElement.blur();
   setTimeout(()=>{if(!s.classList.contains('open')){s.hidden=true;p.style.transform='';p.style.transition='';sc.style.transition=''}},matchMedia('(prefers-reduced-motion:reduce)').matches?0:340);
 }
@@ -1265,7 +1461,8 @@ function drawWrapped(desc){
   ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}<b>${esc(x.d.t)}</b><small style="color:${colorOf(x.r)};font-weight:700">${fmtR(x.r)}</small></button></div>`}).join('')}</div></div>`:''}
   <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
   <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
-  <p class="small">Hoogte is het aantal films, de kleur je gemiddelde cijfer in die maand.</p></div>
+  <p class="small">Hoogte is het aantal films, de kleur je gemiddelde cijfer in die maand.</p>
+  <button class="allppl ylog" data-ylog="${y}"><span class="l">${svg('log',2)}Logboek ${y}</span><span class="r">${ent.length}${svg('back',2.2).replace('<svg','<svg style="transform:rotate(180deg)"')}</span></button></div>
   ${bd?`<div class="sect"><h4>Favoriete regisseur</h4>${pr(bd)}</div>`:''}
   ${ba?`<div class="sect"><h4>Meest geziene acteur</h4>${pr(ba)}</div>`:''}
   ${bg?`<div class="sect"><h4>Meest gekeken genre</h4><p style="margin:0;font-size:17px;font-weight:600">${esc(bg[0])} <span style="color:var(--mist);font-weight:400">· ${bg[1]} films</span></p></div>`:''}
@@ -1289,6 +1486,9 @@ function drawSettings(desc){
   </div>
   <div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
   <p class="small">Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.</p>
+  <label class="lab">Overstappen van Letterboxd</label>
+  <p class="small" style="margin-top:0">Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews, herkeken films en kijklijst komen erin zoals ze op Letterboxd staan.</p>
+  <div class="acts"><button class="btn" data-act="lbimport">Importeren uit Letterboxd</button></div>
   <label class="lab">Posters en filmgegevens</label>
   ${T.key?`<div class="kv"><span>TMDB</span><b>${T.bad?'Sleutel werkt niet':'Gekoppeld'}</b></div>
     <button class="kv" style="width:100%;text-align:left" data-act="services"><span>Mijn streamingdiensten</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sv)} ›</b></button>
@@ -1351,6 +1551,131 @@ async function importBackup(file){
   wantAllDocs();render();if(stack.length&&topS().k==='settings')drawTop();
 }
 
+/* --- overstappen van Letterboxd --- */
+// Leest de Letterboxd-export (ZIP of losse CSV-bestanden). Elke kijkbeurt komt op de echte kijkdatum
+// uit diary.csv, met het cijfer, de review en 'herkeken' zoals op Letterboxd. Films die wel als gezien
+// of beoordeeld staan maar niet in het dagboek, krijgen één kijkbeurt op de datum uit Letterboxd.
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  text=String(text).replace(/^﻿/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const head=(rows.shift()||[]).map(h=>h.trim());
+  return rows.filter(r=>r.length>1||r[0]).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
+}
+async function unzipCsv(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),out={};
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/\.csv$/i.test(name))continue;
+    const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,data=u8.subarray(st,st+csize);
+    let bytes;
+    if(meth===0)bytes=data;
+    else if(meth===8){if(typeof DecompressionStream!=='function')throw new Error('inflate');
+      bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+    else continue;
+    out[name]=new TextDecoder().decode(bytes);
+  }
+  return out;
+}
+const LB={busy:false,done:0,total:0,res:null};
+function drawLB(){
+  const r=LB.res;
+  if(!r){openSheet(`<h3 class="mq">Letterboxd importeren</h3><div class="sub" id="lbprog">${LB.total?`Films koppelen: ${LB.done} van ${LB.total}`:'Bestanden lezen…'}</div><p class="small">Laat de app open tot dit klaar is.</p>`);return}
+  openSheet(`<h3 class="mq">Import klaar</h3><div class="sub">Je Letterboxd-gegevens staan nu in KijkBoek.</div>
+  <div style="margin-top:14px">
+  <div class="kv"><span>Films gezien</span><b>${r.films}</b></div>
+  <div class="kv"><span>Kijkbeurten</span><b>${r.logs}</b></div>
+  ${r.from?`<div class="kv"><span>Periode</span><b>${r.from===r.to?r.from:r.from+' tot '+r.to}</b></div>`:''}
+  <div class="kv"><span>Met review</span><b>${r.revs}</b></div>
+  <div class="kv"><span>Op kijklijst</span><b>${r.watch}</b></div>
+  </div>
+  ${r.own?`<p class="small">${r.own} ${r.own===1?'film stond':'films stonden'} niet in de filmlijst. ${r.own===1?'Die staat':'Die staan'} erin als eigen film.</p>`:''}
+  <div class="acts"><button class="btn pri" data-act="close">Klaar</button></div>`);
+}
+async function importLetterboxd(fileList){
+  if(LB.busy){toast('Er loopt al een import');return}
+  LB.busy=true;LB.done=0;LB.total=0;LB.res=null;show({k:'lb'},{fresh:true});
+  try{
+    const files={};
+    for(const f of fileList){
+      if(/\.zip$/i.test(f.name)||f.type.includes('zip')){
+        let all;try{all=await unzipCsv(await f.arrayBuffer())}catch(e){toast(e.message==='inflate'?'Pak het ZIP-bestand eerst uit en kies de CSV-bestanden':'Dit ZIP-bestand kan ik niet lezen');closeSheet();return}
+        for(const n in all){const parts=n.split('/'),base=parts.pop().toLowerCase();if(parts.some(x=>/^(lists|likes|deleted|orphaned)$/i.test(x)))continue;files[base]=all[n]}
+      }else if(/\.csv$/i.test(f.name))files[f.name.toLowerCase().replace(/ ?\(\d+\)(?=\.csv$)/,'')]=await f.text();
+    }
+    const get=n=>files[n]?parseCSV(files[n]):[];
+    const diary=get('diary.csv'),ratings=get('ratings.csv'),watched=get('watched.csv'),reviews=get('reviews.csv'),wl=get('watchlist.csv');
+    if(!diary.length&&!ratings.length&&!watched.length&&!wl.length){toast('Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.');closeSheet();return}
+    const F=new Map(),K=r=>norm(r.Name)+'|'+(r.Year||'');
+    const film=r=>{const k=K(r);let x=F.get(k);if(!x){x={name:String(r.Name||'').trim(),year:String(r.Year||'').trim(),logs:[],rating:null,seen:false,wl:0};F.set(k,x)}return x};
+    const stars=v=>{const n=parseFloat(String(v||'').replace(',','.'));return n>0?Math.min(100,Math.max(1,Math.round(n*20))):null};
+    const okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||'').trim())?String(v).trim():'';
+    const atOf=(v,i)=>(Date.parse(okD(v)||'2000-01-01')||0)+i;
+    diary.forEach((r,i)=>{if(!r.Name)return;const d=okD(r['Watched Date'])||okD(r.Date);if(!d)return;film(r).logs.push({d,r:stars(r.Rating),rev:'',at:atOf(r.Date,i)})});
+    reviews.forEach((r,i)=>{if(!r.Name)return;const x=film(r),d=okD(r['Watched Date']),txt=String(r.Review||'').trim();if(!txt)return;
+      let l=d?x.logs.find(o=>o.d===d&&!o.rev):null;
+      if(!l&&!d&&x.logs.length)l=[...x.logs].sort(byDate)[x.logs.length-1];
+      if(!l){const dd=d||okD(r.Date);if(!dd)return;l={d:dd,r:stars(r.Rating),rev:'',at:atOf(r.Date,1e6+i)};x.logs.push(l)}
+      l.rev=txt.slice(0,1000)});
+    ratings.forEach(r=>{if(!r.Name)return;const x=film(r);x.rating=stars(r.Rating);x.rd=okD(r.Date)});
+    watched.forEach(r=>{if(!r.Name)return;const x=film(r);x.seen=true;x.wd=okD(r.Date)});
+    wl.forEach(r=>{if(!r.Name)return;film(r).wl=Date.parse(okD(r.Date))||Date.now()});
+    let n=0;
+    for(const x of F.values()){
+      if(!x.logs.length&&(x.seen||x.rating)){const d=x.wd||x.rd;if(d)x.logs.push({d,r:x.rating,rev:'',at:atOf(d,2e6+n++)})}
+      if(x.logs.length&&x.rating){x.logs.sort(byDate);x.logs[x.logs.length-1].r=x.rating}   // je huidige cijfer op Letterboxd
+    }
+    if(!S.films.length&&S.filmsState==='laden')await new Promise(res=>{const t=setInterval(()=>{if(S.filmsState!=='laden'){clearInterval(t);res()}},200)});
+    const list=[...F.values()].filter(x=>x.name);
+    LB.total=list.length;if(topS()&&topS().k==='lb')drawTop();
+    const useT=T.key&&!T.bad&&navigator.onLine;let base=Date.now();
+    const match=async x=>{
+      let id=null;
+      if(useT&&!T.bad){
+        try{
+          const q={query:x.name,include_adult:'false',language:'en-US'};
+          let r=x.year?((await tmdb('/search/movie',{...q,primary_release_year:x.year})).results||[]):[];
+          if(!r.length)r=((await tmdb('/search/movie',q)).results||[]).filter(m=>!x.year||Math.abs(+(m.release_date||'0').slice(0,4)-+x.year)<=1);
+          const m=r.find(m=>norm(m.title)===norm(x.name)||norm(m.original_title)===norm(x.name))||r[0];
+          if(m){id=m.id;if(!META.has(m.id))META.set(m.id,metaOf(m))}
+        }catch(e){if(e.auth)keyBad()}
+      }
+      if(id==null){const i=S.N.indexOf(norm(x.name));if(i>=0)id=S.films[i].id}
+      x.id=id;LB.done++;
+      const pe=$('#lbprog');if(pe)pe.textContent=`Films koppelen: ${LB.done} van ${LB.total}`;
+    };
+    let qi=0;await Promise.all(Array.from({length:useT?6:1},async()=>{while(qi<list.length)await match(list[qi++])}));
+    const out=new Map();let own=0;
+    for(const x of list){
+      const custom=x.id==null;if(custom){own++;x.id=base++}
+      const key=keyOf(x.id);
+      let d=out.get(key);
+      if(!d){const ex=S.docs.get(key);d=ex?JSON.parse(JSON.stringify(ex)):{key,id:x.id,t:x.name,custom,rating:null,watch:false,logs:[]};out.set(key,d)}
+      for(const l of x.logs){const same=d.logs.find(o=>o.d===l.d);if(same){if(l.r)same.r=l.r;if(l.rev)same.rev=l.rev}else d.logs.push({d:l.d,r:l.r,rev:l.rev,at:l.at})}
+      if(d.logs.length){d.watch=false;delete d.watchAt}else if(x.wl){d.watch=true;d.watchAt=d.watchAt||x.wl}
+      recompute(d);d.upd=Date.now();
+    }
+    const docs=[...out.values()].filter(d=>d.logs.length||d.watch);
+    try{await Store.putMany(docs);docs.forEach(d=>S.docs.set(d.key,d));askPersist()}catch(e){toast('Importeren is niet gelukt');closeSheet();return}
+    const lg=list.flatMap(x=>x.logs).map(l=>l.d).sort();
+    LB.res={films:docs.filter(d=>d.logs.length).length,logs:lg.length,from:(lg[0]||'').slice(0,4),to:(lg[lg.length-1]||'').slice(0,4),
+      revs:list.reduce((s,x)=>s+x.logs.filter(l=>l.rev).length,0),watch:docs.filter(d=>d.watch).length,own};
+    S.ver++;wantAllDocs();render();
+    if(topS()&&topS().k==='lb')drawTop();else toast(`${LB.res.films} films uit Letterboxd geïmporteerd`);
+  }finally{LB.busy=false}
+}
+
 /* --- deelkaartje --- */
 function wrapText(x,text,maxW,maxLines){
   const words=String(text).split(/\s+/);const lines=[];let line='';
@@ -1400,7 +1725,7 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,listpick:drawListPick,newlist:drawNewList,add:drawAdd};
+const DRAW={lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,listpick:drawListPick,newlist:drawNewList,add:drawAdd};
 
 /* ============ meldingen ============ */
 let tt=0;
@@ -1448,7 +1773,11 @@ function pickRandom(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
+  const act0=b.dataset.act;
   if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render(false);$('#scroller').scrollTo(0,0)}else{S.listId=null;render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.rwadd){Reels.watch(b);return}
+  if(act0==='rsound'){Reels.toggleSound();return}
+  if(act0==='rtap'){Reels.tap();return}
   if(b.dataset.open){openFilm(+b.dataset.open||b.dataset.open);return}
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
@@ -1461,6 +1790,7 @@ document.addEventListener('click',async e=>{
     L.upd=Date.now();saveLists();render();return}
   if(b.dataset.list){S.listId=b.dataset.list;S.listEdit=false;S.confirmDel=false;render();$('#scroller').scrollTo(0,0);return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
+  if(b.dataset.ylog){show({k:'ylog',y:b.dataset.ylog});return}
   if(b.dataset.fcat){const k=b.dataset.fcat,inSheet=!$('#sheet').hidden;
     if(TOGGLES[k]){const [fk,fv]=TOGGLES[k];setF(fk,S.flt[fk]===fv?null:fv);if(inSheet)closeSheet();brChanged();return}
     show({k:'fpick',cat:k});return}
@@ -1493,6 +1823,7 @@ document.addEventListener('click',async e=>{
   if(act==='settings'){show({k:'settings'},{fresh:true});return}
   if(act==='services'){show({k:'services'});return}
   if(act==='export'){exportBackup();return}
+  if(act==='lbimport'){$('#lbfile').value='';$('#lbfile').click();return}
   if(act==='import'){$('#file').value='';$('#file').click();return}
   if(act==='pick'){pickRandom();return}
   if(act==='people'){show({k:'people',kind:'dir',min:2});return}
@@ -1601,6 +1932,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();
 });
 $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f)});
+$('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(f.length)importLetterboxd(f)});
 
 /* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
 (()=>{const p=$('#panel'),sc=$('.scrim');let y0=null,dy=0,drag=false,pts=[];
@@ -1632,7 +1964,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.1';
+const VERSION='4.2';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
