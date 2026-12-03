@@ -256,6 +256,15 @@ input[type=date].field{min-height:48px;display:block}
 .suggest b{display:block;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:26px;letter-spacing:.01em;line-height:1.05}
 .suggest small{display:block;color:var(--mist);font-size:13.5px;margin-top:2px}
 .suggest[aria-busy="true"]{opacity:.6}
+.switch{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--nacht);border:1px solid var(--rand);cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .sw{flex:none;width:46px;height:28px;border-radius:99px;background:var(--rand);position:relative;transition:background .2s}
+.switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+.sw{background:var(--straal)}
+.switch input:checked+.sw::after{transform:translateX(18px)}
+.switch input:focus-visible+.sw{outline:2px solid var(--straal);outline-offset:2px}
+.switch b{display:block;font-weight:600;font-size:15.5px}
+.switch small{display:block;color:var(--mist);font-size:13px}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
 .rw svg{width:13px;height:13px}
 </style>
@@ -705,7 +714,8 @@ function refreshSheet(){
 /* --- film --- */
 function openFilm(id,opts={}){
   const f=filmOf(id);const d=JSON.parse(JSON.stringify(docFor(f)));
-  show({k:'film',cur:{f,d,rt:d.rating||70,date:today(),rev:'',edit:null,confirm:null,pick:opts.pick||false}},opts);
+  const L=latest(d);
+  show({k:'film',cur:{f,d,rt:d.rating||70,date:L?L.d:today(),rev:L?L.rev||'':'',rewatch:false,edit:null,confirm:null,pick:opts.pick||false}},opts);
   if(!f.custom)want(id,true,true);
 }
 function yearLine(id){const m=META.get(id);if(!m)return'';
@@ -757,9 +767,10 @@ function drawFilm(){
     <button class="step" data-step="1" aria-label="0,1 hoger">${svg('plus',2.2)}</button></div>
   <input class="range" id="rng" type="range" min="1" max="100" step="1" value="${cur.rt}" aria-label="Cijfer schuifregelaar">
   <div class="ends"><span>0,1</span><span>10,0</span></div>
-  <label class="lab" for="dt">Gezien op</label><input class="field" id="dt" type="date" value="${cur.date}" max="${today()}">
+  ${d.logs.length&&!ed?`<label class="switch"><input type="checkbox" id="rwt"${cur.rewatch?' checked':''}><span class="sw"></span><span><b>Opnieuw gekeken</b><small>Zet aan als je de film echt nog een keer hebt gezien</small></span></label>`:''}
+  <label class="lab" for="dt">${d.logs.length&&!ed&&!cur.rewatch?'Eerder gezien op':'Gezien op'}</label><input class="field" id="dt" type="date" value="${cur.date}" max="${today()}">
   <label class="lab" for="rev">Korte review</label><textarea class="field" id="rev" maxlength="1000" placeholder="Wat vond je ervan?">${esc(cur.rev)}</textarea>
-  <div class="acts"><button class="btn pri" data-act="save">${ed?'Wijziging opslaan':d.logs.length?'Opslaan als nieuwe kijkbeurt':'Opslaan in logboek'}</button>
+  <div class="acts"><button class="btn pri" data-act="save">${ed?'Wijziging opslaan':d.logs.length?(cur.rewatch?'Opslaan als nieuwe kijkbeurt':'Cijfer bijwerken'):'Opslaan in logboek'}</button>
   ${ed?'<button class="btn ghost" data-act="canceledit">Bewerken annuleren</button>':`<button class="btn" data-act="watch">${d.watch?'Van kijklijst halen':'Zet op kijklijst'}</button>`}</div>
   ${logs.length?`<div class="sect"><h4>Eerder gekeken</h4>`+logs.map(({l,i},k)=>`<div class="past"><div class="h">${l.r?`<span class="sc" style="--sc:${colorOf(l.r)}">${fmtR(l.r)}</span>`:''}<small>${fmtDate(l.d)}${k<logs.length-1?' · herkeken':''}</small></div>${l.rev?`<p>${esc(l.rev)}</p>`:''}<div class="pa"><button data-edit="${i}">Bewerken</button><button class="dng" data-dl="${i}">${cur.confirm==='log'+i?'Tik nogmaals om te verwijderen':'Verwijderen'}</button></div></div>`).join('')+'</div>':''}
   ${detailHtml(f)}
@@ -1108,13 +1119,17 @@ document.addEventListener('click',async e=>{
     const v=parseR($('#num').value);if(v!==null)cur.rt=v;
     const entry={d:cur.date||today(),r:cur.rt,rev:cur.rev.trim(),at:Date.now()};
     const wasWatch=d.watch,editing=cur.edit!==null;
+    const updating=!editing&&d.logs.length>0&&!cur.rewatch;
     const before=milestones().length;
-    if(editing){d.logs[cur.edit]={...entry,at:d.logs[cur.edit].at||entry.at}}else{d.logs.push(entry);d.watch=false}
+    if(editing){d.logs[cur.edit]={...entry,at:d.logs[cur.edit].at||entry.at}}
+    else if(updating){const L=latest(d);L.r=entry.r;L.rev=entry.rev;L.d=entry.d}
+    else{d.logs.push(entry);d.watch=false}
     recompute(d);
     if(await saveDoc(d)){
       closeSheet();render();
       const ms=milestones();
-      if(!editing&&ms.length>before){const n=ms.find(x=>x.d===entry.d)||ms[0];toast('Mijlpaal: '+n.lbl.charAt(0).toLowerCase()+n.lbl.slice(1))}
+      if(updating)toast('Cijfer bijgewerkt');
+      else if(!editing&&ms.length>before){const n=ms.find(x=>x.d===entry.d)||ms[0];toast('Mijlpaal: '+n.lbl.charAt(0).toLowerCase()+n.lbl.slice(1))}
       else toast(editing?'Wijziging opgeslagen':wasWatch?'Opgeslagen, en van je kijklijst gehaald':'Opgeslagen in logboek');
     }
     return}
@@ -1122,7 +1137,7 @@ document.addEventListener('click',async e=>{
     d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
     if(await saveDoc(d)){render();toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');drawKeep()}
     return}
-  if(act==='canceledit'){cur.edit=null;cur.rt=d.rating||70;cur.date=today();cur.rev='';drawFilm();return}
+  if(act==='canceledit'){const L=latest(d);cur.edit=null;cur.rt=d.rating||70;cur.rewatch=false;cur.date=L?L.d:today();cur.rev=L?L.rev||'':'';drawFilm();return}
   if(b.dataset.edit!==undefined){
     const i=+b.dataset.edit,l=d.logs[i];cur.edit=i;cur.rt=l.r||70;cur.date=l.d;cur.rev=l.rev||'';cur.confirm=null;drawFilm();$('#panel').scrollTop=0;return}
   if(b.dataset.dl!==undefined){
@@ -1156,6 +1171,9 @@ document.addEventListener('input',e=>{
   if(!cur)return;
   if(el.id==='rng')setRt(+el.value,'rng');
   else if(el.id==='num'){const v=parseR(el.value);if(v!==null)setRt(v,'num')}
+  else if(el.id==='rwt'){cur.rewatch=el.checked;const L=latest(cur.d);
+    if(cur.rewatch){cur.date=today();cur.rev=''}else if(L){cur.date=L.d;cur.rev=L.rev||''}
+    drawKeep()}
   else if(el.id==='dt')cur.date=el.value;
   else if(el.id==='rev')cur.rev=el.value;
 });
@@ -1178,7 +1196,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.10';
+const VERSION='2.11';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
@@ -1215,10 +1233,30 @@ async function fixLetterboxdOnce(){
   }
   if(changed.length){
     try{localStorage.setItem('kb-voor-herstel',JSON.stringify(before))}catch(e){}
-    try{await Store.putMany(changed)}catch(e){toast('Herstel is niet gelukt. Open de app opnieuw.');return}
-    setTimeout(()=>toast(`${changed.length} films staan weer op hun oorspronkelijke kijkdatum`),2600);
+    try{await Store.putMany(changed)}catch(e){toast('Herstel is niet gelukt. Open de app opnieuw.');return 0}
   }
   localStorage.setItem('kb-fix-lb1','1');
+  return changed.length;
+}
+/* eenmalig: alle 'herkeken' films terug naar één kijkbeurt (eerste kijkdatum, laatste beoordeling) */
+async function mergeRewatchesOnce(){
+  if(localStorage.getItem('kb-fix-rw1'))return 0;
+  const changed=[],before=[];
+  for(const d of S.docs.values()){
+    if(d.logs.length<2)continue;
+    before.push(JSON.parse(JSON.stringify(d)));
+    const byAt=[...d.logs].sort((a,b)=>(a.at||0)-(b.at||0)||(a.d||'').localeCompare(b.d||''));
+    const last=byAt[byAt.length-1],first=[...d.logs].sort(byDate)[0];
+    const rev=[...byAt].reverse().map(l=>l.rev).find(Boolean)||'';
+    d.logs=[{d:first.d,r:last.r||first.r,rev,at:first.at||last.at||Date.now()}];
+    recompute(d);d.upd=Date.now();changed.push(d);
+  }
+  if(changed.length){
+    try{localStorage.setItem('kb-voor-herstel2',JSON.stringify(before))}catch(e){}
+    try{await Store.putMany(changed)}catch(e){toast('Opruimen is niet gelukt. Open de app opnieuw.');return 0}
+  }
+  localStorage.setItem('kb-fix-rw1','1');
+  return changed.length;
 }
 
 /* ============ start ============ */
@@ -1226,7 +1264,8 @@ async function fixLetterboxdOnce(){
   await Store.open();
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
-  await fixLetterboxdOnce();
+  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce();
+  if(n1||n2)setTimeout(()=>toast(`${n1+n2>1?(n1+n2)+' films':'1 film'} opgeruimd: één kijkbeurt per film, met je laatste cijfer`),2700);
   render();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro=$('#intro');
