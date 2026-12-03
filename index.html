@@ -373,6 +373,7 @@ img.fi.ok{opacity:1}
 .gcard .po{width:100%;height:auto;aspect-ratio:2/3;border-radius:8px}
 .gcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
 .gcard small{color:var(--mist);font-size:12px}
+.gcard .tsc{font-weight:700}
 .gcard .gsc{position:absolute;top:6px;right:6px;background:rgba(10,18,32,.82);border-radius:8px;padding:2px 6px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:17px;line-height:1.1;color:var(--sc)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
@@ -821,8 +822,8 @@ function chipFor(k){const F=S.flt;switch(k){
 function activeChips(){const out=[];for(const [k] of FILTERS){if(k==='genre'){(S.flt.genres||[]).forEach(id=>out.push({k:'genre:'+id,l:GN[id]}));continue}const l=chipFor(k);if(l)out.push({k,l})}return out}
 function setF(k,v){
   const F=S.flt;
-  if(k==='coll'||k==='like'){S.flt=v==null?{}:{[k]:v};return}
-  delete F.coll;delete F.like;
+  if(k==='coll'||k==='like'||k==='list'){S.flt=v==null?{}:{[k]:v};return}
+  delete F.coll;delete F.like;delete F.list;
   if(['year','decade','time'].includes(k)){delete F.year;delete F.decade;delete F.time}
   if(v==null||v===false||(Array.isArray(v)&&!v.length))delete F[k];else F[k]=v;
 }
@@ -880,7 +881,7 @@ async function brLoad(more){
     if(BR.key!==key)return;
     res.forEach(r=>{if(!META.has(r.id))META.set(r.id,metaOf(r))});
     const have=new Set(BR.items.map(x=>x.id));
-    BR.items.push(...res.filter(r=>!have.has(r.id)).map(r=>({id:r.id,t:r.title||r.original_title||'',y:(r.release_date||'').slice(0,4),d:r.release_date||'',p:r.poster_path||''})));
+    BR.items.push(...res.filter(r=>!have.has(r.id)).map(r=>({id:r.id,t:r.title||r.original_title||'',y:(r.release_date||'').slice(0,4),d:r.release_date||'',p:r.poster_path||'',va:r.vote_average||0})));
     BR.page++;BR.total=total;
   }catch(e){if(BR.key===key)BR.err=e.auth?'Je TMDB-sleutel werkt niet.':'Laden is niet gelukt. Probeer het opnieuw.';if(e.auth)keyBad()}
   finally{if(BR.key===key){BR.busy=false;if(S.tab==='browse'&&!S.q.trim())renderResults()}}
@@ -888,10 +889,9 @@ async function brLoad(more){
 const TIMEK=['year','decade','recent','soon','classic'],LISTK=['pop','top','gems'];
 function fAvail(k){const F=S.flt;
   if(chipFor(k))return true;
-  if(F.coll||F.like)return false;
-  if(k==='coll'||k==='like')return !activeChips().length;
-  if(TIMEK.includes(k)){if(F.year||F.decade||F.time)return false;if(k==='soon'&&(F.list==='top'||F.list==='gems'))return false}
-  if(LISTK.includes(k)){if(F.list)return false;if((k==='top'||k==='gems')&&F.time==='soon')return false}
+  if(F.coll||F.like||F.list)return false;
+  if(k==='coll'||k==='like'||LISTK.includes(k))return !activeChips().length;
+  if(TIMEK.includes(k)&&(F.year||F.decade||F.time))return false;
   return true}
 const anyFree=()=>FILTERS.some(([k])=>!chipFor(k)&&fAvail(k));
 function catRows(){
@@ -899,7 +899,7 @@ function catRows(){
     return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')}).join('');
 }
 function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
-  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${r?`<span class="gsc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}</small></button>`}
+  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${r?`<span class="gsc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}${S.flt.list==='top'&&x.va?` · <span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${x.va.toFixed(1).replace('.',',')}</span>`:''}</small></button>`}
 function browseHtml(){
   const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
   if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div>${sugBtn()}`;
@@ -1981,7 +1981,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.7';
+const VERSION='4.8';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
