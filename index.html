@@ -63,6 +63,8 @@ h1.big{margin:0;font-size:44px;line-height:.95;min-width:0}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative;background:var(--nacht)}
 #scroller::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 96px);background:radial-gradient(120% 140% at 50% 0,#1C3356,#152641 70%);border-bottom:1px solid rgba(127,180,255,.10);pointer-events:none}
 main{position:relative}
+#main>section[hidden]{display:none}
+.list>li{content-visibility:auto;contain-intrinsic-size:auto 88px}
 main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 
 /* zoeken */
@@ -323,7 +325,7 @@ img.fi.ok{opacity:1}
 <div id="scroller">
 <header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span></header>
 <div class="titlerow"><h1 class="mq big" id="title">KijkBoek</h1><button class="iconbtn" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-<main id="main"></main>
+<main id="main"><section id="v-zoek"></section><section id="v-log" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
 </div>
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -490,7 +492,7 @@ function wantAllDocs(){for(const d of S.docs.values())if(!d.custom)want(d.id,tru
 function refreshWatchlist(){if(!navigator.onLine)return;for(const d of S.docs.values()){if(!d.watch||d.custom)continue;const m=META.get(d.id);if(m&&m.full&&Date.now()-(m.at||0)>7*864e5)want(d.id,true,true)}}
 function dirty(){clearTimeout(dirtyT);dirtyT=setTimeout(()=>{
   if(pend.length){Store.metaPut(pend);pend=[]}
-  if(S.tab==='zoek')renderResults();else render();
+  S.ver++;if(S.tab==='zoek'){renderResults();built.zoek=S.ver;prerender()}else render(false);
   refreshSheet();
 },180)}
 function keyBad(){if(T.bad)return;T.bad=true;toast('Je TMDB-sleutel werkt niet. Controleer hem bij Gegevens.')}
@@ -521,7 +523,7 @@ function onlineSearch(){
 
 /* ============ films en kijkbeurten ============ */
 async function saveDoc(d){
-  d.upd=Date.now();
+  d.upd=Date.now();S.ver++;
   const empty=!d.custom&&!d.watch&&!d.fav&&!d.logs.length&&!d.rating;
   const go=async()=>{if(empty){S.docs.delete(d.key);await Store.del(d.key)}else{S.docs.set(d.key,d);await Store.put(d)}};
   try{await go();askPersist();return true}
@@ -531,7 +533,7 @@ async function saveDoc(d){
     catch(e2){toast('Opslaan is niet gelukt. Probeer het opnieuw.');return false}
   }
 }
-async function removeDoc(d){S.docs.delete(d.key);try{await Store.del(d.key)}catch(e){toast('Verwijderen is niet gelukt.')}}
+async function removeDoc(d){S.docs.delete(d.key);S.ver++;try{await Store.del(d.key)}catch(e){toast('Verwijderen is niet gelukt.')}}
 function docFor(f){return S.docs.get(keyOf(f.id))||{key:keyOf(f.id),id:f.id,t:f.t,custom:!!f.custom,rating:null,watch:false,logs:[]}}
 const byDate=(a,b)=>(a.d||'').localeCompare(b.d||'')||(a.at||0)-(b.at||0);
 const latest=d=>d.logs.length?[...d.logs].sort(byDate)[d.logs.length-1]:null;
@@ -580,11 +582,18 @@ function milestones(){
 
 /* ============ weergave ============ */
 const TABS=[['zoek','Zoeken'],['log','Logboek'],['kijk','Kijklijst'],['cijfers','Cijfers']];
-function render(){
+/* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
+const built={};S.ver=0;
+function buildTab(t){const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewSearch(sec);else if(t==='log')viewLog(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
+let preT=0;
+function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','log','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
+function render(force=true){
   const ttl=S.tab==='zoek'?'KijkBoek':TABS.find(t=>t[0]===S.tab)[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}"${S.tab===k?' aria-current="page"':''}><span class="ic">${svg(k,S.tab===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
-  const m=$('#main');
-  if(S.tab==='zoek')viewSearch(m);else if(S.tab==='log')viewLog(m);else if(S.tab==='kijk')viewWatch(m);else viewRatings(m);
+  if(force)S.ver++;
+  document.querySelectorAll('#main>section').forEach(x=>{x.hidden=x.id!=='v-'+S.tab});
+  if(built[S.tab]!==S.ver)buildTab(S.tab);
+  prerender();
 }
 function scoreEl(t){return t?`<span class="sc" style="--sc:${colorOf(t)}">${fmtR(t)}</span>`:''}
 function myLogos(id){
@@ -1245,7 +1254,7 @@ function pickRandom(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
-  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render();$('#scroller').scrollTo(0,0)}else{S.listId=null;render();$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render(false);$('#scroller').scrollTo(0,0)}else{S.listId=null;render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.open){openFilm(+b.dataset.open||b.dataset.open);return}
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
@@ -1411,7 +1420,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.10';
+const VERSION='3.11';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
