@@ -295,11 +295,6 @@ img.fi.ok{opacity:1}
 .pill.pri{background:var(--doek);border-color:var(--doek);color:#0D1828}
 .minilogos{display:flex;gap:4px;flex:none}
 .minilogos img{width:24px;height:24px;border-radius:6px;display:block}
-.stack{flex:none;position:relative;width:62px;height:63px}
-.stack .po{position:absolute;top:0;width:42px;height:63px}
-.stack .po:nth-child(2){left:10px;top:0;transform:scale(.94);opacity:.85}
-.stack .po:nth-child(3){left:20px;transform:scale(.88);opacity:.7}
-.stack .po:first-child{z-index:3}.stack .po:nth-child(2){z-index:2}
 .yearcard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:linear-gradient(135deg,#1B3A66,#14233A 70%);border:1px solid var(--rand);border-radius:16px;padding:16px 18px;margin-top:4px}
 .yearcard .num{font-size:54px;line-height:.9;color:var(--doek)}
 .yearcard span{flex:1;color:var(--mist);font-size:14.5px}
@@ -421,6 +416,7 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>iso(new Date());
 const toDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const MAAND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const MKORT=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const DAG=['zo','ma','di','wo','do','vr','za'];
 const fmtDate=s=>{if(!s)return'';const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()]+' '+d.getFullYear()};
 const fmtR=t=>(t/10).toFixed(1).replace('.',',');        // t = cijfer in tienden (1..100)
@@ -505,10 +501,8 @@ async function askPersist(){
 }
 
 /* ============ staat ============ */
-const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',sub:'kijk',listId:null,onMine:false};
-let LISTS=load('kb-lists',[]);          // [{id,name,items:[filmId],titles:{id:titel},upd}]
+const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false};
 let SERV=new Set(load('kb-services',[])); // id's van je streamingdiensten
-const saveLists=()=>localStorage.setItem('kb-lists',JSON.stringify(LISTS));
 const saveServ=()=>localStorage.setItem('kb-services',JSON.stringify([...SERV]));
 
 /* ============ TMDB: posters, details, streaming (eigen sleutel op dit toestel) ============ */
@@ -711,7 +705,7 @@ async function homeFetch(kind){
   }catch(e){if(e.auth)keyBad()}
   finally{HOME.busy[kind]=false}
 }
-const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()].slice(0,3)};
+const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
   return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b><small>${x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
 /* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 8,5 of hoger */
@@ -988,7 +982,7 @@ function drawYLog(desc){
     +(ent.length?logHtml(ent):`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
 }
 
-/* --- kijklijst en lijsten --- */
+/* --- kijklijst --- */
 function watchPool(){
   let w=[...S.docs.values()].filter(d=>d.watch);
   if(S.onMine)w=w.filter(d=>{const m=META.get(d.id);return m&&m.wp&&[...m.wp.flat,...m.wp.free].some(p=>SERV.has(p[0]))});
@@ -1005,24 +999,6 @@ function viewWatch(m){
     :(SERV.size?`<div class="empty"><b>Niets op je diensten</b>Geen enkele film van je kijklijst staat nu op je streamingdiensten.</div>`:''));
   S.docs.forEach(d=>{if(d.watch&&!d.custom)want(d.id,true)});
 }
-function listPosters(L){return `<span class="stack">${L.items.slice(0,3).map(id=>poster(id,'w154',filmOf(id).t)||'<span class="po"></span>').join('')||'<span class="po"></span>'}</span>`}
-function viewLists(){
-  if(S.listId){
-    const L=LISTS.find(l=>l.id===S.listId);
-    if(!L){S.listId=null;return viewLists()}
-    return `<button class="back" data-act="listback">${svg('back',2.2)}Alle lijsten</button><h2 class="sec" style="margin-top:4px;font-size:32px">${esc(L.name)}</h2>
-    <p class="hint">${L.items.length} ${L.items.length===1?'film':'films'}</p>
-    ${L.items.length?`<div class="tools2"><button class="pill${S.listEdit?' pri':''}" data-act="listedit">${S.listEdit?'Klaar':'Bewerken'}</button></div>`:''}
-    ${L.items.length?(S.listEdit?`<ul class="list">${L.items.map((id,i)=>{const f=filmOf(id);const t=f.t==='Onbekende film'&&L.titles&&L.titles[id]?L.titles[id]:f.t;
-        return `<li class="erow">${f.custom||!isTmdb(id)?(T.key?phHtml(t,true):''):poster(id,'w154',t)}<span class="t"><b>${esc(t)}</b></span><button class="eb" data-lup="${i}" aria-label="Omhoog"${i?'':' disabled'}>${svg('up',2.2)}</button><button class="eb" data-ldown="${i}" aria-label="Omlaag"${i<L.items.length-1?'':' disabled'}>${svg('down',2.2)}</button><button class="eb dng" data-lrm="${i}" aria-label="Uit lijst halen">${svg('x',2.2)}</button></li>`}).join('')}</ul>`
-      :`<ul class="list">${L.items.map(id=>{const f=filmOf(id);if(f.t==='Onbekende film'&&L.titles&&L.titles[id])f.t=L.titles[id];return filmRow(f)}).join('')}</ul>`):'<div class="empty"><b>Deze lijst is nog leeg</b>Open een film en tik op “Lijst” om hem toe te voegen.</div>'}
-    <div class="tools2" style="margin-top:18px"><button class="pill" data-act="listrename">Naam wijzigen</button><button class="pill" data-act="listdel" style="color:var(--rood)">${S.confirmDel?'Tik nogmaals om te verwijderen':'Lijst verwijderen'}</button></div>`;
-  }
-  return (LISTS.length?`<ul class="list">${LISTS.map(L=>`<li><button class="row" data-list="${L.id}">${T.key?listPosters(L):''}<span class="t"><b>${esc(L.name)}</b><span>${L.items.length} ${L.items.length===1?'film':'films'}</span></span></button></li>`).join('')}</ul>`
-    :`<div class="empty"><b>Nog geen lijsten</b>Maak lijsten als “Kerstfilms” of “Met vrienden kijken”.</div>`)
-    +`<button class="add" data-act="newlist">${svg('plus')}Nieuwe lijst</button>`;
-}
-
 /* --- cijfers en statistieken --- */
 function peopleStats(kind,min,limit=5){
   const map=new Map();
@@ -1330,7 +1306,7 @@ function refreshSheet(){
     const tl=$('#ftools');if(tl)tl.innerHTML=toolsHtml();
     const dt=$('#fdet');if(dt&&dt.dataset.full!==String(!!(m&&m.full)))dt.outerHTML=detailHtml(f);
   }else if(d.k==='person'){const b=$('#pbody');if(b)b.innerHTML=personBody(d)}
-  else if(d.k==='wrapped'||d.k==='listpick'||d.k==='services'||d.k==='people'){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
+  else if(d.k==='wrapped'||d.k==='services'||d.k==='people'){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
 }
 
 /* --- posterkleur: de hoofdkleur van de poster kleurt het filmscherm --- */
@@ -1481,31 +1457,6 @@ function drawPerson(desc){
   openSheet(`<div class="fhead" style="align-items:center">${T.key?`<span class="ph" style="width:76px;height:76px">${ph?`<img src="${IMG}w185${ph}" alt="">`:''}</span>`:''}<div><h3 class="mq">${esc(desc.name)}</h3></div></div><div id="pbody">${personBody(desc)}</div>`);
 }
 
-/* --- lijsten --- */
-function drawListPick(desc){
-  const f=desc.film;
-  openSheet(`<h3 class="mq">Aan lijst toevoegen</h3><div class="sub">${esc(f.t)}</div>
-  ${LISTS.length?`<ul class="list" style="margin-top:10px">${LISTS.map(L=>{const on=L.items.includes(f.id);return `<li><button class="row" data-ltog="${L.id}"><span class="t"><b>${esc(L.name)}</b><span>${L.items.length} ${L.items.length===1?'film':'films'}</span></span><span class="check${on?' on':''}">${svg('check',3)}</span></button></li>`}).join('')}</ul>`:'<p class="small">Je hebt nog geen lijsten.</p>'}
-  <button class="add" data-act="newlist">${svg('plus')}Nieuwe lijst</button>
-  <div class="acts"><button class="btn pri" data-act="back">Klaar</button></div>`);
-}
-function drawNewList(desc){
-  const L=desc.rename?LISTS.find(l=>l.id===desc.rename):null;
-  openSheet(`<h3 class="mq">${L?'Naam wijzigen':'Nieuwe lijst'}</h3>
-  <label class="lab" for="ln">Naam</label><input class="field" id="ln" type="text" maxlength="80" autocomplete="off" value="${L?esc(L.name):''}" placeholder="Bijvoorbeeld: Kerstfilms" enterkeyhint="done">
-  <div class="acts"><button class="btn pri" data-act="listsave">${L?'Opslaan':'Lijst maken'}</button><button class="btn ghost" data-act="back">Annuleren</button></div>`);
-  setTimeout(()=>{const i=$('#ln');if(i)i.focus()},60);
-}
-function listSave(){
-  const name=$('#ln').value.trim();if(!name){$('#ln').focus();return}
-  const desc=topS();
-  if(desc.rename){const L=LISTS.find(l=>l.id===desc.rename);L.name=name;L.upd=Date.now();saveLists();closeSheet();render();toast('Naam gewijzigd');return}
-  const L={id:'l'+Date.now(),name,items:[],titles:{},upd:Date.now()};LISTS.push(L);
-  const below=stack[stack.length-2];
-  if(below&&below.k==='listpick'){const f=below.film;L.items.push(f.id);L.titles[f.id]=f.t;saveLists();back();toast(`Toegevoegd aan ${name}`);return}
-  saveLists();closeSheet();S.tab='kijk';S.sub='lijsten';S.listId=L.id;render();toast('Lijst gemaakt');
-}
-
 /* --- film toevoegen --- */
 function drawAdd(){
   openSheet(`<h3 class="mq">Film toevoegen</h3><div class="sub">Voor films die niet in de lijst staan.</div>
@@ -1540,8 +1491,8 @@ function drawWrapped(desc){
   const msy=milestones().filter(x=>(x.d||'').startsWith(y));
   const pr=e=>e?`<ul class="people">${personRow({id:e.id,name:e.name,ph:e.ph,sum:e.sum,n:e.c||1},e.n+' '+(e.n===1?'film':'films')+' dit jaar')}</ul>`:'';
   openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">Jouw ${y}</h3>
-  <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} verschillende films</div>
-  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MAAND[busy]).slice(0,3)}</span><small>drukste maand, ${mo[busy].n} films</small></div></div>
+  <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} ${films.size===1?'film':'verschillende films'}</div>
+  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MKORT[busy])}</span><small>drukste maand: ${MAAND[busy]}, ${mo[busy].n} ${mo[busy].n===1?'film':'films'}</small></div></div>
   ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}<b>${esc(x.d.t)}</b><small style="color:${colorOf(x.r)};font-weight:700">${fmtR(x.r)}</small></button></div>`}).join('')}</div></div>`:''}
   <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
   <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
@@ -1549,7 +1500,7 @@ function drawWrapped(desc){
   <button class="allppl ylog" data-ylog="${y}"><span class="l">${svg('log',2)}Logboek ${y}</span><span class="r">${ent.length}${svg('back',2.2).replace('<svg','<svg style="transform:rotate(180deg)"')}</span></button></div>
   ${bd?`<div class="sect"><h4>Favoriete regisseur</h4>${pr(bd)}</div>`:''}
   ${ba?`<div class="sect"><h4>Meest geziene acteur</h4>${pr(ba)}</div>`:''}
-  ${bg?`<div class="sect"><h4>Meest gekeken genre</h4><p style="margin:0;font-size:17px;font-weight:600">${esc(bg[0])} <span style="color:var(--mist);font-weight:400">· ${bg[1]} films</span></p></div>`:''}
+  ${bg?`<div class="sect"><h4>Meest gekeken genre</h4><p style="margin:0;font-size:17px;font-weight:600">${esc(bg[0])} <span style="color:var(--mist);font-weight:400">· ${bg[1]} ${bg[1]===1?'film':'films'}</span></p></div>`:''}
   ${!T.key?'<p class="small">Koppel TMDB bij Gegevens voor uren, regisseurs, acteurs en genres.</p>':''}
   ${msy.length?`<div class="sect"><h4>Mijlpalen</h4>${msy.map(x=>`<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}</div>`:''}
   </div>`);
@@ -1597,7 +1548,7 @@ function drawServices(){
   <div class="acts"><button class="btn pri" data-act="back">Klaar</button></div>`);
 }
 async function exportBackup(){
-  const data={app:'KijkBoek',versie:2,gemaakt:new Date().toISOString(),films:[...S.docs.values()],lijsten:LISTS,diensten:[...SERV]};
+  const data={app:'KijkBoek',versie:2,gemaakt:new Date().toISOString(),films:[...S.docs.values()],diensten:[...SERV]};
   const name='kijkboek-backup-'+today()+'.json';
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   let file=null;try{file=new File([blob],name,{type:'application/json'})}catch(e){}
@@ -1628,10 +1579,9 @@ async function importBackup(file){
   const write=[];let added=0,updated=0;
   for(const d of ok){const ex=S.docs.get(d.key);if(!ex){added++;write.push(d)}else if((d.upd||0)>(ex.upd||0)){updated++;write.push(d)}}
   try{await Store.putMany(write);write.forEach(d=>S.docs.set(d.key,d));askPersist()}catch(e){toast('Terugzetten is niet gelukt');return}
-  ls.forEach(l=>{const i=LISTS.findIndex(x=>x.id===l.id);const c={id:String(l.id),name:String(l.name).slice(0,80),items:l.items.filter(x=>typeof x==='number'||typeof x==='string'),titles:l.titles||{},upd:l.upd||0};
-    if(i<0)LISTS.push(c);else if((c.upd||0)>(LISTS[i].upd||0))LISTS[i]=c});saveLists();
+  const fromLists=await listsToWatch(ls);
   if(!SERV.size&&data&&Array.isArray(data.diensten)){SERV=new Set(data.diensten.filter(Number.isFinite));saveServ()}
-  toast(`${added} films toegevoegd${updated?', '+updated+' bijgewerkt':''}${ls.length?', '+ls.length+' lijsten':''}`);
+  toast(`${added} films toegevoegd${updated?', '+updated+' bijgewerkt':''}${fromLists?', '+fromLists+' uit oude lijsten op je kijklijst':''}`);
   wantAllDocs();render();if(stack.length&&topS().k==='settings')drawTop();
 }
 
@@ -1809,7 +1759,7 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,listpick:drawListPick,newlist:drawNewList,add:drawAdd};
+const DRAW={lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd};
 
 /* ============ meldingen ============ */
 let tt=0;
@@ -1858,7 +1808,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
   const act0=b.dataset.act;
-  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;S.listId=null;render(false);$('#scroller').scrollTo(0,0)}else{S.listId=null;render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(act0==='rsound'){Reels.toggleSound();return}
   if(act0==='rtap'){Reels.tap();return}
@@ -1866,13 +1816,6 @@ document.addEventListener('click',async e=>{
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
   if(b.dataset.pk||b.dataset.pmin){const d=topS();if(b.dataset.pk)d.kind=b.dataset.pk;if(b.dataset.pmin)d.min=+b.dataset.pmin;drawTop();$('#panel').scrollTop=0;return}
-  if(b.dataset.sub){S.sub=b.dataset.sub;S.listId=null;render();return}
-  if(b.dataset.lup!==undefined||b.dataset.ldown!==undefined||b.dataset.lrm!==undefined){
-    const L=LISTS.find(l=>l.id===S.listId);if(!L)return;
-    if(b.dataset.lrm!==undefined){const i=+b.dataset.lrm;const t=filmOf(L.items[i]).t;L.items.splice(i,1);toast(t+' uit de lijst gehaald')}
-    else{const i=+(b.dataset.lup??b.dataset.ldown),j=b.dataset.lup!==undefined?i-1:i+1;if(j<0||j>=L.items.length)return;[L.items[i],L.items[j]]=[L.items[j],L.items[i]]}
-    L.upd=Date.now();saveLists();render();return}
-  if(b.dataset.list){S.listId=b.dataset.list;S.listEdit=false;S.confirmDel=false;render();$('#scroller').scrollTo(0,0);return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
   if(b.dataset.ylog){show({k:'ylog',y:b.dataset.ylog});return}
   if(b.dataset.fcat){const k=b.dataset.fcat,inSheet=!$('#sheet').hidden;
@@ -1888,9 +1831,6 @@ document.addEventListener('click',async e=>{
     catch(e){toast(navigator.onLine?'Dat lukte niet. Probeer het opnieuw.':'Je hebt internet nodig om te bladeren.');b.disabled=false}
     return}
   if(b.dataset.svc){const id=+b.dataset.svc;SERV.has(id)?SERV.delete(id):SERV.add(id);saveServ();b.classList.toggle('on');render();return}
-  if(b.dataset.ltog){const L=LISTS.find(l=>l.id===b.dataset.ltog);const f=topS().film;const i=L.items.indexOf(f.id);
-    if(i<0){L.items.push(f.id);L.titles=L.titles||{};L.titles[f.id]=f.t;toast('Toegevoegd aan '+L.name)}else{L.items.splice(i,1);toast('Uit '+L.name+' gehaald')}
-    L.upd=Date.now();saveLists();drawTop();if(S.tab==='kijk')render();return}
   if(b.dataset.wadd){const id=+b.dataset.wadd;const f=filmOf(id);const d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
     if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek'&&S.tab!=='browse')render()}return}
   const act=b.dataset.act;
@@ -1914,12 +1854,6 @@ document.addEventListener('click',async e=>{
   if(act==='suggest'){suggest();return}
   if(act==='sugmine'){S.sugMine=!S.sugMine;localStorage.setItem('kb-sugmine',S.sugMine?'1':'0');suggest();return}
   if(act==='onmine'){S.onMine=!S.onMine;render();return}
-  if(act==='newlist'){show({k:'newlist'});return}
-  if(act==='listsave'){listSave();return}
-  if(act==='listedit'){S.listEdit=!S.listEdit;render();return}
-  if(act==='listback'){S.listId=null;S.listEdit=false;render();return}
-  if(act==='listrename'){show({k:'newlist',rename:S.listId},{fresh:true});return}
-  if(act==='listdel'){if(!S.confirmDel){S.confirmDel=true;render();return}LISTS=LISTS.filter(l=>l.id!==S.listId);saveLists();S.listId=null;S.confirmDel=false;render();toast('Lijst verwijderd');return}
   if(act==='ovmore'){const o=$('#ov');if(o)o.classList.remove('clamp');b.remove();return}
   if(act==='keysave'){
     const k=$('#tk').value.trim();if(!/^[0-9a-f]{32}$/i.test(k)){toast('Plak de API Key van 32 tekens');return}
@@ -1930,11 +1864,10 @@ document.addEventListener('click',async e=>{
   if(act==='keydel'){localStorage.removeItem('kb-tmdb');T.key='';T.bad=false;onl={q:'',res:[]};drawTop();render();toast('TMDB-sleutel verwijderd');return}
   if(act==='wipe'){
     const dsc=topS();
-    if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();LISTS=[];saveLists();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
+    if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
     dsc.confirm=true;drawTop();return}
   if(!cur)return;
   const {d}=cur;
-  if(act==='listpick'){show({k:'listpick',film:cur.f});return}
   if(act==='share'){shareCard();return}
   if(act==='fav'){
     if(!d.fav&&favs().filter(x=>x.id!==d.id).length>=4){toast('Je hebt al 4 favorieten. Haal er eerst een weg.');return}
@@ -1975,7 +1908,7 @@ document.addEventListener('click',async e=>{
     return}
   if(act==='rmfilm'){
     if(cur.confirm!=='film'){cur.confirm='film';drawKeep();return}
-    const dd=d;closeSheet();await removeDoc(dd);LISTS.forEach(L=>{L.items=L.items.filter(x=>x!==dd.id)});saveLists();render();toast('Film verwijderd');return}
+    const dd=d;closeSheet();await removeDoc(dd);render();toast('Film verwijderd');return}
 });
 function drawKeep(){const p=$('#panel'),y=p.scrollTop;drawFilm();p.scrollTop=y}
 
@@ -2048,7 +1981,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.6';
+const VERSION='4.7';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
@@ -2111,12 +2044,32 @@ async function mergeRewatchesOnce(){
   return changed.length;
 }
 
+/* ============ lijsten bestaan niet meer: films uit oude lijsten gaan naar de kijklijst ============ */
+async function listsToWatch(lists){
+  const ch=new Map();
+  for(const L of lists||[])for(const raw of (L&&Array.isArray(L.items)?L.items:[])){
+    const id=typeof raw==='string'&&/^\d+$/.test(raw)?+raw:raw;if(id==null)continue;
+    const f=filmOf(id);if(f.t==='Onbekende film'&&L.titles&&L.titles[raw])f.t=L.titles[raw];
+    const d=ch.get(keyOf(id))||docFor(f);if(d.logs.length||d.watch)continue;
+    d.watch=true;d.watchAt=Date.now();d.upd=Date.now();ch.set(d.key,d);
+  }
+  const docs=[...ch.values()];if(!docs.length)return 0;
+  try{await Store.putMany(docs);docs.forEach(d=>S.docs.set(d.key,d))}catch(e){return 0}
+  return docs.length;
+}
+async function listsToWatchOnce(){
+  const old=load('kb-lists',null);if(old===null)return 0;
+  const n=await listsToWatch(Array.isArray(old)?old:[]);
+  localStorage.removeItem('kb-lists');return n;
+}
+
 /* ============ start ============ */
 (async()=>{
   await Store.open();
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
-  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce();
+  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=await listsToWatchOnce();
+  if(n3)setTimeout(()=>toast(`${n3===1?'1 film':n3+' films'} uit je oude lijsten staan nu op je kijklijst`),4800);
   if(n1||n2)setTimeout(()=>toast(`${n1+n2>1?(n1+n2)+' films':'1 film'} opgeruimd: één kijkbeurt per film, met je laatste cijfer`),2700);
   render();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
@@ -2130,7 +2083,7 @@ async function mergeRewatchesOnce(){
 $('#scroller').addEventListener('scroll',()=>{$('.top').classList.toggle('compact',$('#scroller').scrollTop>36)},{passive:true});
 new MutationObserver(ms=>{for(const mu of ms)for(const n of mu.addedNodes){if(n.nodeType!==1)continue;
   (n.matches('img.fi')?[n]:n.querySelectorAll('img.fi')).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ok')})}}).observe(document.body,{childList:true,subtree:true});
-window.__kb={S,parseR,fmtR,search,Store,META,T,milestones,get LISTS(){return LISTS},get SERV(){return SERV}};
+window.__kb={S,parseR,fmtR,search,Store,META,T,milestones,get SERV(){return SERV}};
 </script>
 </body>
 </html>
