@@ -1178,7 +1178,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='2.9';
+const VERSION='2.10';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
@@ -1196,11 +1196,37 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__upd)location.reload()});
 }
 
+/* ============ eenmalig herstel: opnieuw beoordeelde Letterboxd-films (3 december 2026) ============ */
+// Kijkbeurten uit de Letterboxd-import herken je aan hun vaste tijdstempel. Heb je zo'n film op 3 december
+// opnieuw opgeslagen, dan worden die kijkbeurten samengevoegd: nieuw cijfer en review, oorspronkelijke datum.
+async function fixLetterboxdOnce(){
+  if(localStorage.getItem('kb-fix-lb1'))return;
+  const A=1796256890466,B=1796256890612,isImp=l=>(l.at||0)>=A&&(l.at||0)<=B;
+  const changed=[],before=[];
+  for(const d of S.docs.values()){
+    const imp=d.logs.filter(isImp);if(imp.length!==1)continue;
+    const redo=d.logs.filter(l=>!isImp(l)&&l.d==='2026-12-03'&&(l.at||0)>B);if(!redo.length)continue;
+    before.push(JSON.parse(JSON.stringify(d)));
+    redo.sort((a,b)=>(a.at||0)-(b.at||0));
+    const last=redo[redo.length-1];
+    const rev=[...redo].reverse().map(l=>l.rev).find(Boolean)||imp[0].rev||'';
+    const merged={d:imp[0].d,r:last.r||imp[0].r,rev,at:imp[0].at};
+    d.logs=d.logs.filter(l=>l!==imp[0]&&!redo.includes(l));d.logs.push(merged);recompute(d);d.upd=Date.now();changed.push(d);
+  }
+  if(changed.length){
+    try{localStorage.setItem('kb-voor-herstel',JSON.stringify(before))}catch(e){}
+    try{await Store.putMany(changed)}catch(e){toast('Herstel is niet gelukt. Open de app opnieuw.');return}
+    setTimeout(()=>toast(`${changed.length} films staan weer op hun oorspronkelijke kijkdatum`),2600);
+  }
+  localStorage.setItem('kb-fix-lb1','1');
+}
+
 /* ============ start ============ */
 (async()=>{
   await Store.open();
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
+  await fixLetterboxdOnce();
   render();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro=$('#intro');
