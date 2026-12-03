@@ -459,7 +459,7 @@ function pump(){
     (full?tmdb('/movie/'+id,{language:'en-US',append_to_response:'credits,watch/providers,videos,recommendations'}).then(j=>{
         const {m,recs}=fullOf(j);META.set(id,m);pend.push(m);
         recs.forEach(r=>{if(!META.has(r.id)){META.set(r.id,r);pend.push(r)}});
-      }):tmdb('/movie/'+id,{language:'en-US'}).then(j=>{const m=metaOf(j);META.set(id,m);pend.push(m)}))
+      }):tmdb('/movie/'+id,{language:'en-US'}).then(j=>{if((META.get(id)||{}).full)return;const m=metaOf(j);META.set(id,m);pend.push(m)}))
       .then(dirty)
       .catch(e=>{failed.add(id);if(e.auth)keyBad()})
       .finally(()=>{inflight--;pump()});
@@ -587,6 +587,34 @@ function backupNotice(){
   return `<div class="notice"><span>${txt}</span><button data-act="export">Backup maken</button></div>`;
 }
 
+/* --- startscherm: nu in de bioscoop en nieuw op je diensten --- */
+const HOME={cinema:load('kb-home-cinema',null),fresh:load('kb-home-new',null),busy:{}};
+async function homeFetch(kind){
+  if(!T.key||T.bad||!navigator.onLine||HOME.busy[kind])return;
+  const sk=[...SERV].sort().join(','),c=HOME[kind];
+  if(kind==='fresh'&&!SERV.size)return;
+  if(c&&Date.now()-c.at<12*36e5&&(kind!=='fresh'||c.k===sk))return;
+  HOME.busy[kind]=true;
+  try{
+    let j;
+    if(kind==='cinema')j=await tmdb('/movie/now_playing',{region:'NL',language:'en-US',page:1});
+    else j=await tmdb('/discover/movie',{language:'en-US',include_adult:'false',watch_region:'NL',with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads',sort_by:'popularity.desc','primary_release_date.gte':iso(new Date(Date.now()-365*864e5)),'vote_count.gte':'30'});
+    const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p}});
+    HOME[kind]={at:Date.now(),k:sk,items};
+    try{localStorage.setItem(kind==='cinema'?'kb-home-cinema':'kb-home-new',JSON.stringify(HOME[kind]))}catch(e){}
+    if(S.tab==='zoek'&&!S.q.trim())renderResults();
+  }catch(e){if(e.auth)keyBad()}
+  finally{HOME.busy[kind]=false}
+}
+function homeShelf(title,kind){
+  const c=HOME[kind];if(!T.key||!c||!c.items||!c.items.length)return'';
+  const items=c.items.filter(x=>{const d=S.docs.get(keyOf(x.id));return !(d&&d.logs.length)}).slice(0,15);
+  if(!items.length)return'';
+  items.forEach(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p})});
+  return `<h2 class="sec">${title}</h2><div class="hscroll shelf">${items.map(x=>{const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
+    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b><small>${x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
+}
+
 /* --- zoeken + start --- */
 function viewSearch(m){
   if(!$('#q',m)){
@@ -611,7 +639,9 @@ function renderResults(){
       (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}<b>${esc(d.t)}</b>${d.rating?`<span class="sc2" style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
-      `<button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
+      homeShelf('Nu in de bioscoop','cinema')+
+      (T.key?(SERV.size?homeShelf('Nieuw op je diensten','fresh'):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'');
+    homeFetch('cinema');homeFetch('fresh');
     return;
   }
   if(S.filmsState!=='ok'&&!S.films.length&&!onl.res.length){res.innerHTML=`<p class="hint">${S.filmsState==='laden'?'Filmlijst laden…':'De filmlijst kon niet laden.'}</p><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;return}
@@ -1292,7 +1322,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.1';
+const VERSION='3.2';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
