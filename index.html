@@ -77,10 +77,9 @@ main{position:relative}
 .rslide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 .rvid,#rpwrap{position:absolute;left:0;width:100%;aspect-ratio:16/9;top:44%;transform:translateY(-50%)}
 #rpwrap{z-index:0;background:#000}
-.rp{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+.rp{position:absolute;inset:0;opacity:0;pointer-events:none}
 .rp.show{opacity:1;z-index:1}
-.rp iframe{position:absolute;left:0;top:-50%;width:100%;height:200%;border:0;pointer-events:none}
-#reels.adm .rp iframe{top:0;height:100%}
+.rp iframe{width:100%;height:100%;border:0;pointer-events:none}
 .rpad{position:absolute;left:0;right:0}.rpad.t{top:0;height:calc(44% - 28.125vw)}.rpad.b{top:calc(44% + 28.125vw);bottom:0}
 .radtag{position:absolute;z-index:2;left:16px;right:16px;top:calc(var(--top) + 64px);display:none;text-align:center;font-size:13px;font-weight:600;color:#fff;background:rgba(20,35,58,.78);border-radius:10px;padding:7px 10px;pointer-events:none}
 #reels.adm .radtag{display:block}
@@ -1069,14 +1068,14 @@ function viewRatings(m){
   <ul class="list">${r.map((d,i)=>filmRow({id:d.id,t:d.t,custom:d.custom},S.sort==='titel'?undefined:fmtDate(lastDate(d)),{rank:S.sort==='cijfer'?i+1:0})).join('')}</ul>`;
 }
 
-/* ============ clips: willekeurige fragmenten van 20 seconden uit trailers ============ */
+/* ============ clips: trailers van willekeurige films, van begin tot eind ============ */
 // Drie YouTube-spelers liggen onder de lijst: voor de vorige, de huidige en de volgende clip.
 // De volgende clip staat al geladen en gepauzeerd op zijn startpunt, zodat swipen meteen doorspeelt.
 // Reclame van YouTube wordt niet verstopt: die speelt zichtbaar af en je kunt erop tikken om over te slaan.
-const CLIP=20,NP=3;
+const NP=3;
 const Reels={
   el:null,list:null,wrap:null,apiP:null,P:[],items:[],idx:-1,sound:false,seen:new Set(),filling:false,
-  on:false,moveT:0,tick:0,bgT:0,userPaused:false,sheetPaused:false,ad:false,direct:null,failN:0,
+  on:false,moveT:0,tick:0,userPaused:false,sheetPaused:false,ad:false,direct:null,failN:0,
   init(){
     if(this.el)return;
     const r=$('#reels');this.el=r;
@@ -1096,27 +1095,9 @@ const Reels={
     this.loadApi().then(()=>this.makePlayers()).catch(()=>{if(!this.items.length)this.msg('<b>YouTube kon niet laden</b>Controleer je internetverbinding en probeer het opnieuw.')});
     this.fill();this.resume();
   },
-  hide(){this.on=false;this.stopTick();clearInterval(this.bgT);this.bgT=0;this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
-  pause(){this.sheetPaused=true;this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
-  resume(){
-    this.sheetPaused=false;if(!this.on)return;
-    if(!this.bgT)this.bgT=setInterval(()=>this.bgTick(),400);
-    if(this.idx<0)return;
-    this.P.forEach(s=>{if(s.ready&&s.loaded&&s.item>=0&&!this.isCur(s))try{s.pl.mute();s.pl.playVideo()}catch(e){}});
-    if(!this.userPaused)this.playCur();
-  },
-  /* vooraf geladen clips: herhalen hun eerste 5 seconden zonder geluid; reclame wordt nooit onzichtbaar afgespeeld */
-  bgTick(){
-    if(!this.on||this.sheetPaused)return;
-    for(const s of this.P){
-      if(!s.ready||!s.loaded||s.item<0||this.isCur(s))continue;
-      const st=s.pl.getPlayerState(),t=s.pl.getCurrentTime()||0;
-      if(st!==YT.PlayerState.PLAYING){s.bgLast=-1;s.bgFrozen=0;continue}
-      if(s.bgLast>=0&&Math.abs(t-s.bgLast)<0.02){s.bgFrozen=(s.bgFrozen||0)+1;if(s.bgFrozen>=3){s.pl.pauseVideo();s.bgFrozen=0}}else s.bgFrozen=0;
-      s.bgLast=t;
-      if(t>s.start+5||t<s.start-1){s.pl.seekTo(s.start,true);s.bgLast=-1}
-    }
-  },
+  hide(){this.on=false;this.stopTick();this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
+  pause(){this.sheetPaused=true;const s=this.cur();if(s&&s.ready)try{s.pl.pauseVideo()}catch(e){}},
+  resume(){this.sheetPaused=false;if(!this.on||this.userPaused||this.idx<0)return;this.playCur()},
   loadApi(){
     if(window.YT&&YT.Player)return Promise.resolve();
     if(!this.apiP)this.apiP=new Promise((res,rej)=>{
@@ -1183,13 +1164,10 @@ const Reels={
     this.playCur();
   },
   loadSlot(s,i){
-    const it=this.items[i];s.item=i;s.start=Math.floor(Math.random()*100);s.first=true;s.loaded=false;s.loadAt=Date.now();s.box.classList.remove('show');
+    const it=this.items[i];s.item=i;s.start=0;s.first=true;s.loaded=false;s.loadAt=Date.now();s.box.classList.remove('show');
     try{s.pl.mute();s.pl.loadVideoById({videoId:it.keys[it.k],startSeconds:s.start})}catch(e){}
   },
-  fixStart(s){
-    const D=s.pl.getDuration()||0;
-    if(D&&s.start+CLIP>D){s.start=Math.floor(Math.random()*Math.max(1,D-CLIP));s.pl.seekTo(s.start,true)}
-  },
+  fixStart(s){},
   sh(){const f=this.list.querySelector('.rslide');return f?f.getBoundingClientRect().height:this.list.clientHeight},
   aligned(){return Math.abs(this.list.scrollTop-this.idx*this.sh())<4},
   setLive(on){
@@ -1202,7 +1180,6 @@ const Reels={
     if(!this.on||this.sheetPaused||this.userPaused)return;
     s.actAt=Date.now();
     // ook als het vooraf laden nog niet klaar is (bijvoorbeeld omdat YouTube eerst reclame wil tonen): gewoon starten
-    if(s.loaded&&s.pl.getPlayerState()===YT.PlayerState.PLAYING){this.live(s);return}
     try{if(this.sound)s.pl.unMute();s.pl.playVideo()}catch(e){}
     // vooraf geladen maar nooit gestart: YouTube wacht op een tik (meestal voor reclame), dus meteen aantikbaar maken
     if(!s.loaded&&s.pl.getPlayerState()===YT.PlayerState.UNSTARTED&&Date.now()-(s.loadAt||0)>1500&&this.aligned())this.setDirect('tap');
@@ -1212,14 +1189,13 @@ const Reels={
     const P=YT.PlayerState;
     if(st===P.PLAYING){
       if(s.first){s.first=false;this.fixStart(s)}
-      s.loaded=true;
+      if(s.loaded){if(this.isCur(s))this.live(s);else s.pl.pauseVideo();return}
       if(!this.isCur(s)){
-        // vooraf geladen clip: blijft zonder geluid zijn eerste seconden herhalen (zie bgTick), zodat YouTube
-        // geen pauzescherm met titel en afspeelknop toont als je ernaartoe swipet
-        try{s.pl.mute();if(!this.on||this.sheetPaused)s.pl.pauseVideo()}catch(e){}
+        // vooraf laden: kort laten bufferen, dan gepauzeerd op het startpunt laten wachten
+        setTimeout(()=>{if(s.loaded)return;s.loaded=true;if(!this.isCur(s)){try{s.pl.pauseVideo();s.pl.seekTo(s.start,true)}catch(e){}}else this.live(s)},400);
         return;
       }
-      this.live(s);
+      s.loaded=true;this.live(s);
     }else if(st===P.ENDED){
       if(s.first){s.first=false;this.fixStart(s);if(this.isCur(s))s.pl.playVideo();return}
       s.pl.seekTo(s.start,true);if(this.isCur(s))s.pl.playVideo();
@@ -1250,7 +1226,7 @@ const Reels={
   activate(i){
     if(i===this.idx)return;
     const old=this.cur();
-    if(old&&old.ready&&old.item===this.idx){try{old.pl.mute();old.pl.seekTo(old.start,true);if(this.on&&!this.sheetPaused&&old.loaded)old.pl.playVideo()}catch(e){}}
+    if(old&&old.ready&&old.item===this.idx){try{old.pl.pauseVideo();old.pl.seekTo(old.start,true)}catch(e){}}
     const os=this.slide(this.idx);if(os)os.classList.remove('live','paused');
     this.idx=i;this.userPaused=false;this.setDirect(null);this.stopTick();this.setLive(false);this.fill();
     const it=this.items[i];if(!it)return;
@@ -1273,11 +1249,10 @@ const Reels={
       if(st===P.PLAYING&&!moving)frozen++;else frozen=0;
       lastT=t;
       if(moving){
-        // de clip zelf loopt: speler tonen en het fragment van 20 seconden bewaken
+        // de trailer zelf loopt: speler tonen en voortgang bijwerken (aan het eind begint hij opnieuw)
         if(this.direct)this.setDirect(null);
-        if(t>=s.start+CLIP||t<s.start-1.5){s.pl.seekTo(s.start,true);lastT=-1;return}
         if(this.aligned()&&!this.el.querySelector('.rslide.live'))this.setLive(true);
-        const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar)bar.style.width=Math.max(0,Math.min(100,(t-s.start)/CLIP*100))+'%';
+        const bar=this.slide(this.idx)?.querySelector('.rbar i');if(bar){const D=s.pl.getDuration()||0;bar.style.width=D?Math.min(100,t/D*100)+'%':'0%'}
         return;
       }
       if(this.userPaused||this.sheetPaused||!this.aligned())return;
@@ -2073,7 +2048,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.5';
+const VERSION='4.6';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
