@@ -57,6 +57,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top.compact .mini{opacity:1}
 h1.big{position:relative;margin:-10px auto 26px;padding:0 20px;max-width:680px;font-size:44px;line-height:.95}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
+.top .iconbtn{transform:translateY(36px);transition:transform .25s ease}
+.top.compact .iconbtn{transform:none}
 .iconbtn svg{width:22px;height:22px}
 @media (display-mode:standalone){:root{--apph:100vh}}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative;background:var(--nacht)}
@@ -1322,7 +1324,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='3.2';
+const VERSION='3.3';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
