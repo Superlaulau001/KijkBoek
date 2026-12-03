@@ -28,13 +28,17 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preload" href="fonts/marquee-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kop-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/tekst-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/tekst-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Marquee;src:url(fonts/marquee-800.woff2) format("woff2");font-weight:800;font-display:block}
-@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Kop;src:url(fonts/kop-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:Tekst;src:url(fonts/tekst-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Tekst;src:url(fonts/tekst-700.woff2) format("woff2");font-weight:700;font-display:block}
 #intro{position:absolute;inset:0;z-index:100;background:#0D1828;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 min(8vw,40px);transition:opacity .35s ease}
-#intro b{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:min(11.5vw,56px);line-height:1;letter-spacing:.01em}
-#intro small{line-height:normal;font-family:Inter,-apple-system,sans-serif;font-size:min(3.7vw,17px);margin-top:min(3.2vw,15px);opacity:.85}
+#intro b{font-family:Kop,Georgia,serif;font-weight:700;font-size:min(9.5vw,46px);line-height:1.05;letter-spacing:-.01em}
+#intro small{line-height:normal;font-family:Tekst,-apple-system,sans-serif;font-size:min(3.7vw,17px);margin-top:min(3.2vw,15px);opacity:.85}
 #intro.weg{opacity:0;pointer-events:none}
 :root{
   --nacht:#0D1828;--zaal:#14233A;--zaal2:#1A2C48;--rand:#243856;
@@ -45,18 +49,20 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--nacht);height:100%;overflow:hidden;touch-action:pan-x pan-y}
-body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;position:fixed;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 Tekst,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--straal);outline-offset:2px}
-.mq{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
+.mq{font-family:Kop,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.num{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
+input,button,textarea,select{font-family:inherit}
 
 /* kop */
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--top) + 50px);padding:var(--top) 16px 0;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
-.top .mini{position:absolute;left:64px;right:64px;bottom:14px;text-align:center;font-weight:600;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .mini{position:absolute;left:64px;right:64px;bottom:14px;text-align:center;font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top.compact{background-color:rgba(13,24,40,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:var(--rand)}
 .top.compact .mini{opacity:1}
 .titlerow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:680px;margin:-10px auto 26px;padding:0 16px 0 20px}
-h1.big{margin:0;font-size:44px;line-height:.95;min-width:0}
+h1.big{margin:0;font-size:38px;line-height:1.05;min-width:0}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
 .iconbtn svg{width:22px;height:22px}
 @media (display-mode:standalone){:root{--apph:100vh}}
@@ -76,7 +82,7 @@ main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;color:var(--mist);display:grid;place-items:center}
 .search .clear[hidden]{display:none}
 .hint{color:var(--mist);font-size:14px;margin:6px 2px 0}
-h2.sec{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:24px;letter-spacing:.01em;margin:26px 0 4px;color:var(--doek)}
+h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spacing:-.01em;margin:26px 0 4px;color:var(--doek)}
 
 /* rijen */
 .list{list-style:none;margin:0;padding:0}
@@ -135,7 +141,7 @@ h2.sec{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:2
   background:var(--zaal);border-radius:24px 24px 0 0;will-change:transform;padding:8px 20px calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
 .sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
-.panel h3{margin:0;font-size:34px;line-height:1.02}
+.panel h3{margin:0;font-size:29px;line-height:1.1}
 .panel .sub{color:var(--mist);font-size:14px;margin-top:4px}
 .lab{display:block;color:var(--mist);font-size:13.5px;font-weight:600;margin:18px 0 7px}
 .field{width:100%;font:inherit;font-size:16px;color:var(--doek);background:var(--nacht);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;-webkit-appearance:none;appearance:none}
@@ -188,7 +194,7 @@ input[type=date].field{min-height:48px;display:block}
 .tool.on{color:var(--straal)}
 .tool[aria-disabled="true"]{opacity:.35;pointer-events:none}
 .sect{margin-top:26px}
-.sect>h4{margin:0 0 10px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:22px;letter-spacing:.01em}
+.sect>h4{margin:0 0 10px;font-family:Kop,Georgia,serif;font-weight:700;font-size:19px;letter-spacing:-.01em}
 .prov{display:flex;align-items:center;gap:12px;padding:6px 0}
 .prov>span{width:64px;flex:none;color:var(--mist);font-size:13.5px}
 .logos{display:flex;flex-wrap:wrap;gap:8px}
@@ -211,7 +217,7 @@ input[type=date].field{min-height:48px;display:block}
 img.fi{opacity:0;transition:opacity .35s ease}
 img.fi.ok{opacity:1}
 .po.pph{display:grid;place-items:center;text-align:center;padding:6px;background:linear-gradient(160deg,#2C64C4,#15305C)}
-.po.pph i{font-style:normal;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;color:#E8EEF7;font-size:15px;line-height:1.05;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word}
+.po.pph i{font-style:normal;font-family:Kop,Georgia,serif;font-weight:700;color:#E8EEF7;font-size:13px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word}
 .po.pph.s{padding:2px}.po.pph.s i{font-size:24px}
 .shelf .rec{width:112px}.shelf .rec .po{width:112px;height:168px;border-radius:9px}
 .shelf .sc2{display:block;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:21px;line-height:1.1;margin-top:2px}
@@ -255,7 +261,7 @@ img.fi.ok{opacity:1}
 .stack .po:nth-child(3){left:20px;transform:scale(.88);opacity:.7}
 .stack .po:first-child{z-index:3}.stack .po:nth-child(2){z-index:2}
 .yearcard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:linear-gradient(135deg,#1B3A66,#14233A 70%);border:1px solid var(--rand);border-radius:16px;padding:16px 18px;margin-top:4px}
-.yearcard .mq{font-size:54px;line-height:.9;color:var(--doek)}
+.yearcard .num{font-size:54px;line-height:.9;color:var(--doek)}
 .yearcard span{flex:1;color:var(--mist);font-size:14.5px}
 .yearcard span b{display:block;color:var(--doek);font-size:17px}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -271,7 +277,7 @@ img.fi.ok{opacity:1}
 .wr .lbl{color:var(--mist);font-size:15px;margin-top:6px}
 .wr .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
 .wr .trio div{background:var(--nacht);border-radius:14px;padding:12px}
-.wr .trio .mq{font-size:38px;line-height:1;display:block}
+.wr .trio .num{font-size:38px;line-height:1;display:block}
 .wr .trio small{color:var(--mist);font-size:12.5px}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px;margin-top:28px}
 .months div{position:relative;border-radius:4px 4px 1px 1px;min-height:3px}
@@ -287,7 +293,7 @@ img.fi.ok{opacity:1}
 .pickhead{background:rgba(127,180,255,.12);color:var(--straal);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .suggest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:14px 0 2px;padding:16px 18px;border-radius:16px;border:1px solid var(--rand);background:linear-gradient(135deg,#1B3A66,#14233A 75%)}
 .suggest svg{width:34px;height:34px;flex:none;color:var(--straal)}
-.suggest b{display:block;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:26px;letter-spacing:.01em;line-height:1.05}
+.suggest b{display:block;font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spacing:-.01em;line-height:1.15}
 .suggest small{display:block;color:var(--mist);font-size:13.5px;margin-top:2px}
 .suggest[aria-busy="true"]{opacity:.6}
 .switch{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--nacht);border:1px solid var(--rand);cursor:pointer}
@@ -301,14 +307,14 @@ img.fi.ok{opacity:1}
 .switch small{display:block;color:var(--mist);font-size:13px}
 .monthc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mtile{background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:12px 14px}
-.mtile .mq{display:block;font-size:40px;line-height:1}
+.mtile .num{display:block;font-size:40px;line-height:1}
 .mtile small{display:block;color:var(--mist);font-size:13px;margin-top:4px}
 .mbest{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:10px 14px}
 .mbest .t{flex:1;min-width:0}.mbest small{display:block;color:var(--mist);font-size:12.5px}
 .mbest b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
 .duo .col{background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:12px 12px 4px;min-width:0}
-.duo h4{margin:0 0 4px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:19px;letter-spacing:.01em}
+.duo h4{margin:0 0 4px;font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .mp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--rand)}
 .duo h4+.mp{border-top:0}
 .mp .ph{width:28px;height:28px}
@@ -316,8 +322,6 @@ img.fi.ok{opacity:1}
 .mp small{display:block;color:var(--mist);font-size:11.5px}
 .mp .sc{font-size:20px;min-width:0}
 .allppl{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:13px 14px;border-radius:14px;background:var(--zaal);border:1px solid var(--rand);font-weight:600;font-size:15px;color:var(--straal)}
-.searchbtn{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0 6px;padding:13px 14px;border-radius:14px;background:var(--zaal);border:1px solid var(--rand);color:var(--mist);font-size:17px;text-align:left}
-.searchbtn svg{width:20px;height:20px}
 .bgrp{color:var(--mist);font-size:13px;font-weight:600;margin:20px 0 0}
 .brow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rand);font-size:17px;color:var(--doek)}
 .brow span{flex:1;min-width:0}
@@ -683,8 +687,8 @@ function monthCard(){
   const rs=ent.map(e=>e.l.r).filter(Boolean),avg=Math.round(mean(rs));
   const best=ent.filter(e=>e.l.r).sort((a,b)=>b.l.r-a.l.r||(b.l.d||'').localeCompare(a.l.d||''))[0];
   return `<h2 class="sec">Je maand</h2><div class="monthc">
-    <div class="mtile"><span class="mq">${ent.length}</span><small>${ent.length===1?'film':'films'} gekeken in ${mn}</small></div>
-    <div class="mtile"><span class="mq" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
+    <div class="mtile"><span class="num">${ent.length}</span><small>${ent.length===1?'film':'films'} gekeken in ${mn}</small></div>
+    <div class="mtile"><span class="num" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
     ${best?`<button class="mbest" data-open="${best.d.id}">${best.d.custom?(T.key?phHtml(best.d.t,true):''):poster(best.d.id,'w154',best.d.t)}<span class="t"><small>Beste film van de maand</small><b>${esc(best.d.t)}</b></span>${scoreEl(best.l.r)}</button>`:''}
   </div>`;
 }
@@ -712,8 +716,7 @@ function favGrid(){
 }
 function viewHome(m){
     const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,T.key?12:6);
-    const sug=`<button class="suggest" data-act="suggest">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige goede film, zonder dat je de score ziet':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
-    m.innerHTML=`<button class="searchbtn" data-act="gosearch">${svg('browse')}<span>Zoek een film</span></button>${sug}${backupNotice()}${favGrid()}`+
+    m.innerHTML=`${backupNotice()}${favGrid()}`+
       (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}<b>${esc(d.t)}</b>${d.rating?`<span class="sc2" style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
@@ -728,7 +731,7 @@ function renderResults(){
   const res=$('#res');if(!res)return;
   $('.clear').hidden=!S.q;
   if(!S.q.trim()){res.innerHTML=browseHtml();brMaybeLoad();return}
-  if(S.filmsState!=='ok'&&!S.films.length&&!onl.res.length){res.innerHTML=`<p class="hint">${S.filmsState==='laden'?'Filmlijst laden…':'De filmlijst kon niet laden.'}</p><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;return}
+  if(S.filmsState!=='ok'&&!S.films.length&&!onl.res.length){res.innerHTML=`<p class="hint">${S.filmsState==='laden'?'Filmlijst laden…':'De filmlijst kon niet laden.'}</p>`;return}
   const local=search(S.q);let all=local;
   if(onl.q===S.q.trim()&&onl.res.length){
     const mine=local.filter(f=>S.docs.has(keyOf(f.id))),ids=new Set(mine.map(f=>f.id));
@@ -739,10 +742,11 @@ function renderResults(){
   const seen=new Map();shown.forEach(f=>{const n=norm(f.t);seen.set(n,(seen.get(n)||0)+1)});
   res.innerHTML=(shown.length?`<ul class="list">${shown.map(f=>filmRow(f,seen.get(norm(f.t))>1&&!f.custom&&!S.docs.get(keyOf(f.id))&&!(META.get(f.id)||{}).y?'TMDB-nummer '+f.id:undefined)).join('')}</ul>`:`<div class="empty"><b>Niets gevonden</b>Probeer een andere titel, of voeg de film zelf toe.</div>`)
     +(all.length>S.limit?`<button class="more" data-act="more">Meer resultaten</button>`:'')
-    +`<button class="add" data-act="add">${svg('plus')}Staat je film er niet bij? Voeg hem toe</button>`;
+    +'';
 }
 
 /* --- bladeren op filters --- */
+const sugBtn=()=>`<button class="suggest" data-act="suggest" style="margin-top:28px">${svg('dice',1.7)}<span><b>Raad een film aan</b><small>${T.key?'Een willekeurige goede film, zonder dat je de score ziet':'Koppel eerst je TMDB-sleutel bij Gegevens'}</small></span></button>`;
 const GENRES=[[28,'Actie'],[12,'Avontuur'],[35,'Komedie'],[80,'Misdaad'],[99,'Documentaire'],[18,'Drama'],[10751,'Familie'],[14,'Fantasy'],[36,'Geschiedenis'],[27,'Horror'],[10402,'Muziek'],[9648,'Mysterie'],[10749,'Romantiek'],[878,'Sciencefiction'],[53,'Thriller'],[10752,'Oorlog'],[37,'Western']];
 const GN=Object.fromEntries(GENRES);
 const THEMES=[['Overval','heist'],['Tijdreizen','time travel'],['Ruimte','outer space'],['Wraak','revenge'],['Sport','sports'],['Superhelden','superhero'],['Zombies','zombie'],['Kunstmatige intelligentie','artificial intelligence'],['Seriemoordenaar','serial killer'],['Spionage','spy'],['Maffia','mafia'],['Dystopie','dystopia'],['Rampen','natural disaster'],['Overleven','survival'],['Rechtszaak','courtroom'],['Opgroeien','coming of age'],['Roadtrip','road trip'],['Gevangenis','prison']];
@@ -839,21 +843,30 @@ async function brLoad(more){
   }catch(e){if(BR.key===key)BR.err=e.auth?'Je TMDB-sleutel werkt niet.':'Laden is niet gelukt. Probeer het opnieuw.';if(e.auth)keyBad()}
   finally{if(BR.key===key){BR.busy=false;if(S.tab==='browse'&&!S.q.trim())renderResults()}}
 }
+const TIMEK=['year','decade','recent','soon','classic'],LISTK=['pop','top','gems'];
+function fAvail(k){const F=S.flt;
+  if(chipFor(k))return true;
+  if(F.coll||F.like)return false;
+  if(k==='coll'||k==='like')return !activeChips().length;
+  if(TIMEK.includes(k)){if(F.year||F.decade||F.time)return false;if(k==='soon'&&(F.list==='top'||F.list==='gems'))return false}
+  if(LISTK.includes(k)){if(F.list)return false;if((k==='top'||k==='gems')&&F.time==='soon')return false}
+  return true}
+const anyFree=()=>FILTERS.some(([k])=>!chipFor(k)&&fAvail(k));
 function catRows(){
-  return FGROUPS.map(([g,ks])=>`<div class="bgrp">${g}</div>`+ks.map(k=>{const v=k==='genre'?chipFor(k):TOGGLES[k]?'':chipFor(k),on=TOGGLES[k]&&chipFor(k);
-    return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')).join('');
+  return FGROUPS.map(([g,all])=>{const ks=all.filter(fAvail);return !ks.length?'':`<div class="bgrp">${g}</div>`+ks.map(k=>{const v=k==='genre'?chipFor(k):TOGGLES[k]?'':chipFor(k),on=TOGGLES[k]&&chipFor(k);
+    return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')}).join('');
 }
 function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
   return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${r?`<span class="gsc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}</small></button>`}
 function browseHtml(){
   const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
-  if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div><button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
+  if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div>${sugBtn()}`;
   const ch=activeChips();
-  if(!ch.length)return `<p class="hint">${info}</p><h2 class="sec">Bladeren op</h2>${catRows()}<button class="add" data-act="add">${svg('plus')}Film zelf toevoegen</button>`;
-  return `<div class="chips">${ch.map(c=>`<button class="chip2" data-frm="${c.k}" aria-label="${esc(c.l)} weghalen">${esc(c.l)}${svg('x',2.6)}</button>`).join('')}<button class="chip2 add" data-act="fcats">${svg('plus',2.6)}Filter</button></div>
+  if(!ch.length)return `<p class="hint">${info}</p><h2 class="sec">Bladeren op</h2>${catRows()}${sugBtn()}`;
+  return `<div class="chips">${ch.map(c=>`<button class="chip2" data-frm="${c.k}" aria-label="${esc(c.l)} weghalen">${esc(c.l)}${svg('x',2.6)}</button>`).join('')}${anyFree()?`<button class="chip2 add" data-act="fcats">${svg('plus',2.6)}Filter</button>`:''}</div>
   ${BR.items.length?`<div class="grid3">${BR.items.map(gridCard).join('')}</div>`:''}
   ${BR.busy?'<p class="hint" style="text-align:center;padding:20px 0">Films laden…</p>':BR.err?`<div class="notice"><span>${esc(BR.err)}</span><button data-act="bretry">Opnieuw</button></div>`:!BR.items.length&&BR.key===JSON.stringify(S.flt)?'<div class="empty"><b>Geen films gevonden</b>Haal een filter weg of kies een andere combinatie.</div>':BR.page<BR.total?'<button class="more" data-act="brmore">Meer films laden</button>':''}
-  <button class="add" data-act="fclear">${svg('x')}Alle filters wissen</button>`;
+  <button class="add" data-act="fclear">${svg('x')}Alle filters wissen</button>${sugBtn()}`;
 }
 function brChanged(){if(S.tab!=='browse'){S.tab='browse';render(false)}renderResults();$('#scroller').scrollTo(0,0)}
 function drawFCats(){openSheet(`<h3 class="mq">Filter toevoegen</h3>${catRows()}`)}
@@ -990,7 +1003,7 @@ function viewRatings(m){
   const ms=milestones().slice(0,3);
   const sorters={cijfer:(a,b)=>b.rating-a.rating||a.t.localeCompare(b.t,'nl'),datum:(a,b)=>lastDate(b).localeCompare(lastDate(a))||b.rating-a.rating,titel:(a,b)=>a.t.localeCompare(b.t,'nl')};
   r.sort(sorters[S.sort]);
-  m.innerHTML=`${y0?`<button class="yearcard" data-wrapped="${y0}"><span class="mq">${y0}</span><span><b>Jaaroverzicht</b>${n0} keer gekeken</span>${svg('back',2.2).replace('<svg','<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"')}</button>
+  m.innerHTML=`${y0?`<button class="yearcard" data-wrapped="${y0}"><span class="num">${y0}</span><span><b>Jaaroverzicht</b>${n0} keer gekeken</span>${svg('back',2.2).replace('<svg','<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"')}</button>
   ${years.length>1?`<div class="years">${years.slice(1).map(y=>`<button class="pill" data-wrapped="${y}">${y}</button>`).join('')}</div>`:''}`:''}
 
   ${stats}
@@ -1246,9 +1259,9 @@ function drawWrapped(desc){
   const bd=best(dir),ba=best(act),bg=[...gen.entries()].sort((a,b)=>b[1]-a[1])[0];
   const msy=milestones().filter(x=>(x.d||'').startsWith(y));
   const pr=e=>e?`<ul class="people">${personRow({id:e.id,name:e.name,ph:e.ph,sum:e.sum,n:e.c||1},e.n+' '+(e.n===1?'film':'films')+' dit jaar')}</ul>`:'';
-  openSheet(`<div class="wr"><h3 class="mq" style="font-size:44px">Jouw ${y}</h3>
-  <div class="big mq" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} verschillende films</div>
-  <div class="trio"><div><span class="mq" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="mq">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="mq">${cap(MAAND[busy]).slice(0,3)}</span><small>drukste maand, ${mo[busy].n} films</small></div></div>
+  openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">Jouw ${y}</h3>
+  <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} verschillende films</div>
+  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MAAND[busy]).slice(0,3)}</span><small>drukste maand, ${mo[busy].n} films</small></div></div>
   ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}<b>${esc(x.d.t)}</b><small style="color:${colorOf(x.r)};font-weight:700">${fmtR(x.r)}</small></button></div>`}).join('')}</div></div>`:''}
   <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
   <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
@@ -1350,7 +1363,7 @@ async function shareCard(){
   const {f,d}=cur;const l=latest(d);if(!l){toast('Sla eerst een kijkbeurt op');return}
   toast('Deelkaartje maken…');
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  try{await document.fonts.load('800 100px Marquee')}catch(e){}
+  try{await document.fonts.load('800 100px Marquee');await document.fonts.load('700 100px Kop')}catch(e){}
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16305A');g.addColorStop(.55,'#0D1828');g.addColorStop(1,'#0A1322');x.fillStyle=g;x.fillRect(0,0,W,H);
   const m=META.get(f.id);let img=null;
   if(T.key&&m&&m.p){try{const r=await fetch(IMG+'w780'+m.p+'?kaart=1',{mode:'cors'});if(r.ok)img=await createImageBitmap(await r.blob())}catch(e){img=null}}
@@ -1358,16 +1371,16 @@ async function shareCard(){
   x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=60;x.shadowOffsetY=24;
   x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,28):x.rect(px,py,pw,ph);x.fillStyle='#1A2C48';x.fill();x.restore();
   x.save();x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph,28):x.rect(px,py,pw,ph);x.clip();
-  if(img)x.drawImage(img,px,py,pw,ph);else{x.fillStyle='#E8EEF7';x.font='800 84px Marquee, sans-serif';x.textAlign='center';wrapText(x,f.t,pw-80,5).forEach((ln,i)=>x.fillText(ln,W/2,py+300+i*92))}
+  if(img)x.drawImage(img,px,py,pw,ph);else{x.fillStyle='#E8EEF7';x.font='700 70px Kop, serif';x.textAlign='center';wrapText(x,f.t,pw-80,5).forEach((ln,i)=>x.fillText(ln,W/2,py+300+i*92))}
   x.restore();
-  let y=py+ph+130;x.textAlign='center';x.fillStyle='#E8EEF7';x.font='800 92px Marquee, sans-serif';
+  let y=py+ph+130;x.textAlign='center';x.fillStyle='#E8EEF7';x.font='700 76px Kop, serif';
   wrapText(x,f.t,940,2).forEach(ln=>{x.fillText(ln,W/2,y);y+=96});
   const sub=[m&&m.y,m&&m.dir&&m.dir[0]&&m.dir[0][1]].filter(Boolean).join('  ·  ');
   if(sub){x.font='500 38px -apple-system, system-ui, sans-serif';x.fillStyle='#8A9DB8';x.fillText(sub,W/2,y-20);y+=40}
   if(l.r){x.font='800 230px Marquee, sans-serif';x.fillStyle=colorOf(l.r);x.fillText(fmtR(l.r),W/2,y+190);y+=240}
   if(l.rev){x.font='400 40px -apple-system, system-ui, sans-serif';x.fillStyle='#C9D4E3';const lines=wrapText(x,'“'+l.rev+'”',900,Math.max(1,Math.min(4,Math.floor((H-200-y)/54))));lines.forEach(ln=>{x.fillText(ln,W/2,y+30);y+=54})}
   x.font='500 34px -apple-system, system-ui, sans-serif';x.fillStyle='#8A9DB8';x.fillText('Gezien op '+fmtDate(l.d),W/2,H-150);
-  x.font='800 56px Marquee, sans-serif';x.fillStyle='#4C9DFF';x.fillText('KijkBoek',W/2,H-80);
+  x.font='700 48px Kop, serif';x.fillStyle='#4C9DFF';x.fillText('KijkBoek',W/2,H-80);
   let blob;try{blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('leeg')),'image/png'))}catch(e){toast('Deelkaartje maken is niet gelukt');return}
   const name='kijkboek-'+norm(f.t).replace(/ /g,'-').slice(0,40)+'.png';
   const file=new File([blob],name,{type:'image/png'});
@@ -1470,7 +1483,6 @@ document.addEventListener('click',async e=>{
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
   if(act==='more'){S.limit+=50;renderResults();return}
-  if(act==='gosearch'){S.tab='browse';render(false);$('#scroller').scrollTo(0,0);const q=$('#q');if(q)q.focus();return}
   if(act==='fcats'){show({k:'fcats'});return}
   if(act==='fclear'){S.flt={};brChanged();return}
   if(act==='brmore'){brLoad(true);return}
@@ -1620,7 +1632,7 @@ $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='4.0';
+const VERSION='4.1';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
