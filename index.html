@@ -56,19 +56,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 input,button,textarea,select{font-family:inherit}
 
 /* kop */
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--top) + 50px);padding:var(--top) 16px 0;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
+.top{position:sticky;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--top) + 50px);padding:var(--top) 16px 0;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
 .top .mini{position:absolute;left:64px;right:64px;bottom:14px;text-align:center;font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top.compact{background-color:rgba(13,24,40,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:var(--rand)}
 .top.compact .mini{opacity:1}
-.titlerow{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:8px;max-width:680px;margin:-10px auto 26px;padding:0 16px}
-.titlerow h1.big{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlerow{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:8px;max-width:680px;margin:-30px auto 30px;padding:0 16px}
+.titlerow h1.big{text-align:center;white-space:nowrap}
 #tback{color:var(--doek)}#tback svg{width:22px;height:22px}#tback[hidden]{display:grid;visibility:hidden}
 h1.big{margin:0;font-size:38px;line-height:1.05;min-width:0}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
 .iconbtn svg{width:22px;height:22px}
 @media (display-mode:standalone){:root{--apph:100vh}}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;position:relative;background:var(--nacht)}
-#scroller::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 96px);background:radial-gradient(120% 140% at 50% 0,#1C3356,#152641 70%);border-bottom:1px solid rgba(127,180,255,.10);pointer-events:none}
+#scroller::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--top) + 80px);background:radial-gradient(120% 140% at 50% 0,#1C3356,#152641 70%);border-bottom:1px solid rgba(127,180,255,.10);pointer-events:none}
 main{position:relative}
 #main>section[hidden]{display:none}
 #scroller[hidden],#reels[hidden]{display:none}
@@ -2164,7 +2164,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='6.1';
+const VERSION='6.2';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
