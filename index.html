@@ -57,9 +57,7 @@ input,button,textarea,select{font-family:inherit}
 
 /* kop */
 .top{position:sticky;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--top) + 60px);padding:var(--top) 16px 0;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
-.top .mini{position:absolute;left:64px;right:64px;bottom:10px;text-align:center;font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top.compact{background-color:rgba(13,24,40,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom-color:var(--rand)}
-.top.compact .mini{opacity:1}
+.top .mini{display:none;position:absolute;left:64px;right:64px;bottom:10px;text-align:center;font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .titlerow{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:8px;max-width:680px;margin:-34px auto 24px;padding:0 16px}
 .titlerow h1.big{text-align:center;white-space:nowrap}
 #tback{color:var(--doek)}#tback svg{width:22px;height:22px}#tback[hidden]{display:grid;visibility:hidden}
@@ -2164,7 +2162,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='6.3';
+const VERSION='6.4';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
@@ -2263,7 +2261,7 @@ async function listsToWatchOnce(){
   refreshWatchlist();
 })();
 /* titel krimpt bij scrollen; posters die al geladen zijn meteen tonen */
-$('#scroller').addEventListener('scroll',()=>{$('.top').classList.toggle('compact',$('#scroller').scrollTop>36)},{passive:true});
+
 new MutationObserver(ms=>{for(const mu of ms)for(const n of mu.addedNodes){if(n.nodeType!==1)continue;
   (n.matches('img.fi')?[n]:n.querySelectorAll('img.fi')).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ok')})}}).observe(document.body,{childList:true,subtree:true});
 window.__kb={S,parseR,fmtR,search,Store,META,T,milestones,get SERV(){return SERV}};
