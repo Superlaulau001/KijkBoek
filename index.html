@@ -331,6 +331,18 @@ img.fi.ok{opacity:1}
 .minilogos img{width:24px;height:24px;border-radius:6px;display:block}
 .yearcard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:linear-gradient(135deg,#1B3A66,#14233A 70%);border:1px solid var(--rand);border-radius:16px;padding:16px 18px;margin-top:4px}
 #v-cijfers{padding-top:1px}
+.ctabs{margin:6px 0 0}.ctabs2{margin:10px 0 0}
+.csort{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.csort .pill{padding:7px 12px;font-size:13.5px}
+.csort span{margin-left:auto;color:var(--mist);font-size:13px}
+.g4grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px;margin-top:14px;align-items:start}
+.g4{text-align:left;min-width:0;display:block}
+.g4 .po{width:100%;height:auto;aspect-ratio:2/3;border-radius:8px}
+.g4 .po.pph i{font-size:12px}
+.g4 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;line-height:1.25;margin-top:6px;word-break:break-word}
+.g4 .sc{display:block;text-align:left;font-size:19px;min-width:0;margin-top:3px;line-height:1}
+.g4 small{display:block;color:var(--mist);font-size:11px;margin-top:2px}
+.ylist{margin-top:14px}.ylist .yearcard{margin-top:10px}.ylist .yearcard:first-child{margin-top:0}
 .yearcard .num{font-size:54px;line-height:.9;color:var(--doek)}
 .yearcard span{flex:1;color:var(--mist);font-size:14.5px}
 .yearcard span b{display:block;color:var(--doek);font-size:17px}
@@ -560,7 +572,7 @@ async function askPersist(){
 }
 
 /* ============ staat ============ */
-const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false};
+const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false,cv:'films',cpk:'dir',cpmin:1};
 let SERV=new Set(load('kb-services',[])); // id's van je streamingdiensten
 const saveServ=()=>localStorage.setItem('kb-services',JSON.stringify([...SERV]));
 
@@ -1035,9 +1047,10 @@ function yearLogs(y){
   return ent.sort((a,b)=>(b.l.d||'').localeCompare(a.l.d||'')||(b.l.at||0)-(a.l.at||0));
 }
 function drawYLog(desc){
-  const ent=yearLogs(desc.y);
-  openSheet(`<h3 class="mq" style="font-size:34px">Logboek ${desc.y}</h3><div class="sub">${ent.length} keer gekeken</div>`
-    +(ent.length?logHtml(ent):`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
+  const ent=yearLogs(desc.y).reverse();   // eerst gekeken eerst
+  openSheet(`<h3 class="mq" style="font-size:34px">Logboek ${desc.y}</h3><div class="sub">${ent.length} keer gekeken, van eerst naar laatst</div>`
+    +(ent.length?`<div class="g4grid">${ent.map(({d,l,rw})=>card4(d.id,d.t,l.r,d.custom,shortDate(l.d)+(rw?' · herkeken':''))).join('')}</div>`
+      :`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
 }
 
 /* --- kijklijst --- */
@@ -1068,38 +1081,46 @@ function peopleStats(kind,min,limit=5){
 }
 function miniPerson(e){return `<button class="mp" data-person="${e.id}" data-pname="${esc(e.name)}"><span class="ph">${e.ph?`<img src="${IMG}w185${e.ph}" alt="" loading="lazy">`:''}</span><span class="t"><b>${esc(e.name)}</b><small>${e.n} films</small></span>${scoreEl(Math.round(e.sum/e.n))}</button>`}
 function personRow(e,sub){return `<li><button class="person" data-person="${e.id}" data-pname="${esc(e.name)}"><span class="ph">${e.ph?`<img src="${IMG}w185${e.ph}" alt="" loading="lazy">`:''}</span><span class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small></span>${e.sum?scoreEl(Math.round(e.sum/e.n)):''}</button></li>`}
+/* poster-kaart voor rijen van 4: poster, titel en cijfer */
+function card4(id,t,r,custom,sub){
+  const m=META.get(id);if(!custom&&isTmdb(id))want(id,false);
+  const po=T.key&&!custom&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:(T.key&&!custom&&isTmdb(id)&&!m?'<span class="po"></span>':phHtml(t,false));
+  return `<button class="g4" data-open="${id}">${po}<b>${esc(t)}</b>${r?`<span class="sc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+}
+function personCard(e){
+  const r=Math.round(e.sum/e.n),ini=String(e.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  return `<button class="g4" data-person="${e.id}" data-pname="${esc(e.name)}">${e.ph?`<span class="po">${pimg(e.ph,'w185')}</span>`:`<span class="po pph"><i>${esc(ini)}</i></span>`}<b>${esc(e.name)}</b><span class="sc" style="--sc:${colorOf(r)}">${fmtR(r)}</span><small>${e.n} ${e.n===1?'film':'films'}</small></button>`;
+}
+/* Cijfers: drie knoppen bovenin (Films, Mensen, Jaaroverzicht) */
 function viewRatings(m){
   const r=[...S.docs.values()].filter(d=>d.rating);
-  if(!r.length){m.innerHTML=`<div class="empty"><b>Nog geen cijfers</b>Zodra je een film een cijfer geeft, zie je hier je gemiddelde en je ranglijst.</div>`;return}
-  const avg=Math.round(r.reduce((s,d)=>s+d.rating,0)/r.length);
-  const yr=String(new Date().getFullYear());
-  const thisYear=r.filter(d=>d.logs.some(l=>(l.d||'').startsWith(yr))).length;
-  const bins=Array(10).fill(0);r.forEach(d=>bins[Math.min(9,Math.ceil(d.rating/10)-1)]++);
-  const mx=Math.max(...bins);
-  const years=[...new Set(allLogs().map(l=>(l.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
-  const y0=years[0],n0=allLogs().filter(l=>(l.d||'').startsWith(y0)).length;
-  let stats='';
-  const need=[...S.docs.values()].filter(d=>!d.custom&&d.rating),have=need.filter(d=>(META.get(d.id)||{}).full).length;
-  if(T.key){
-    const dirs=peopleStats('dir',2,3),acts=peopleStats('cast',3,3);
-    const prog=have<need.length?`<p class="hint" style="margin-top:14px">Filmgegevens ophalen: ${have} van ${need.length}</p>`:'';
-    stats=`${prog}<div class="duo">
-      <div class="col"><h4>Regisseurs</h4>${dirs.length?dirs.map(miniPerson).join(''):'<p class="small" style="margin:4px 0 8px">Nog te weinig films per regisseur.</p>'}</div>
-      <div class="col"><h4>Acteurs</h4>${acts.length?acts.map(miniPerson).join(''):'<p class="small" style="margin:4px 0 8px">Nog te weinig films per acteur.</p>'}</div>
-    </div>
-    <button class="allppl" data-act="people"><span>Alle regisseurs en acteurs</span>${svg('back',2.2).replace('<svg','<svg style="width:20px;height:20px;transform:rotate(180deg)"')}</button>`;
-  }else stats=`<div class="notice"><span>Koppel TMDB bij Gegevens om je beste regisseurs en acteurs te zien.</span><button data-act="settings">Gegevens</button></div>`;
-  const ms=milestones().slice(0,3);
+  const tabs=`<div class="seg ctabs" role="tablist">${[['films','Films'],['mensen','Mensen'],['jaren','Jaaroverzicht']].map(([k,l])=>`<button data-cv="${k}" class="${S.cv===k?'on':''}" role="tab" aria-selected="${S.cv===k}">${l}</button>`).join('')}</div>`;
+  m.innerHTML=tabs+(S.cv==='mensen'?ratingsPeople(r):S.cv==='jaren'?ratingsYears():ratingsFilms(r));
+}
+function ratingsFilms(r){
+  if(!r.length)return `<div class="empty"><b>Nog geen cijfers</b>Zodra je een film een cijfer geeft, verschijnt hij hier.</div>`;
   const sorters={cijfer:(a,b)=>b.rating-a.rating||a.t.localeCompare(b.t,'nl'),datum:(a,b)=>lastDate(b).localeCompare(lastDate(a))||b.rating-a.rating,titel:(a,b)=>a.t.localeCompare(b.t,'nl')};
-  r.sort(sorters[S.sort]);
-  m.innerHTML=`${y0?`<button class="yearcard" data-wrapped="${y0}"><span class="num">${y0}</span><span><b>Jaaroverzicht</b>${n0} keer gekeken</span>${svg('back',2.2).replace('<svg','<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"')}</button>
-  ${years.length>1?`<div class="years">${years.slice(1).map(y=>`<button class="pill" data-wrapped="${y}">${y}</button>`).join('')}</div>`:''}`:''}
-
-  ${stats}
-  ${ms.length?`<h2 class="sec">Mijlpalen</h2>${ms.map(x=>`<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}`:''}
-  <h2 class="sec">Ranglijst</h2>
-  <div class="seg" role="tablist" style="margin-top:8px">${[['cijfer','Hoogste cijfer'],['datum','Laatst gezien'],['titel','Titel']].map(([k,l])=>`<button data-sort="${k}" class="${S.sort===k?'on':''}" role="tab" aria-selected="${S.sort===k}">${l}</button>`).join('')}</div>
-  <ul class="list">${r.map((d,i)=>filmRow({id:d.id,t:d.t,custom:d.custom},S.sort==='titel'?undefined:fmtDate(lastDate(d)),{rank:S.sort==='cijfer'?i+1:0})).join('')}</ul>`;
+  r.sort(sorters[S.sort]||sorters.cijfer);
+  return `<div class="csort">${[['cijfer','Hoogste cijfer'],['datum','Laatst gezien'],['titel','Titel']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}">${l}</button>`).join('')}<span>${r.length} films</span></div>
+  <div class="g4grid">${r.map(d=>card4(d.id,d.t,d.rating,d.custom)).join('')}</div>`;
+}
+function ratingsPeople(r){
+  const sub=`<div class="seg ctabs2">${[['dir','Regisseurs'],['cast','Acteurs']].map(([k,l])=>`<button data-cpk="${k}" class="${S.cpk===k?'on':''}">${l}</button>`).join('')}</div>`;
+  if(!T.key)return sub+`<div class="notice"><span>Koppel TMDB bij Gegevens om je regisseurs en acteurs te zien.</span><button data-act="settings">Gegevens</button></div>`;
+  const need=r.filter(d=>!d.custom),have=need.filter(d=>(META.get(d.id)||{}).full).length;
+  const prog=have<need.length?`<p class="hint">Filmgegevens ophalen: ${have} van ${need.length}</p>`:'';
+  const all=peopleStats(S.cpk,S.cpmin,100000);
+  return sub+`<div class="csort">${[1,2,3].map(n=>`<button class="pill${S.cpmin===n?' on':''}" data-cpmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}<span>${all.length} ${S.cpk==='dir'?'regisseurs':'acteurs'}</span></div>${prog}
+  ${all.length?`<div class="g4grid">${all.map(personCard).join('')}</div>`:`<div class="empty"><b>Nog niemand gevonden</b>${S.cpmin>1?`Niemand met ${S.cpmin} of meer films. Kies "Alle".`:'Zodra je films een cijfer geeft, verschijnen hier de makers.'}</div>`}`;
+}
+function ratingsYears(){
+  const L=allLogs(),years=[...new Set(L.map(l=>(l.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  if(!years.length)return `<div class="empty"><b>Nog geen jaaroverzicht</b>Zodra je een film logt, verschijnt hier je jaar.</div>`;
+  const chev=svg('back',2.2).replace('<svg','<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"');
+  const ms=milestones().slice(0,5);
+  return `<div class="ylist">${years.map(y=>{const n=L.filter(l=>(l.d||'').startsWith(y)).length;
+    return `<button class="yearcard" data-wrapped="${y}"><span class="num">${y}</span><span><b>Jaaroverzicht</b>${n} keer gekeken</span>${chev}</button>`}).join('')}</div>
+  ${ms.length?`<h2 class="sec">Mijlpalen</h2>${ms.map(x=>`<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}`:''}`;
 }
 
 /* ============ clips: trailers van willekeurige films, van begin tot eind ============ */
@@ -1394,7 +1415,7 @@ function refreshSheet(){
     const tl=$('#ftools');if(tl)tl.innerHTML=toolsHtml();
     const dt=$('#fdet');if(dt&&dt.dataset.full!==String(!!(m&&m.full)))dt.outerHTML=detailHtml(f);
   }else if(d.k==='person'){const b=$('#pbody');if(b)b.innerHTML=personBody(d)}
-  else if(d.k==='wrapped'||d.k==='services'||d.k==='people'){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
+  else if(d.k==='wrapped'||d.k==='services'||d.k==='people'||d.k==='ylog'){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
 }
 
 /* --- posterkleur: de hoofdkleur van de poster kleurt het filmscherm --- */
@@ -1941,6 +1962,9 @@ document.addEventListener('click',async e=>{
   if(b.dataset.open){openFilm(+b.dataset.open||b.dataset.open);return}
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
+  if(b.dataset.cv){if(S.cv!==b.dataset.cv){S.cv=b.dataset.cv;render();$('#scroller').scrollTo(0,0)}return}
+  if(b.dataset.cpk){S.cpk=b.dataset.cpk;render();return}
+  if(b.dataset.cpmin){S.cpmin=+b.dataset.cpmin;render();return}
   if(b.dataset.pk||b.dataset.pmin){const d=topS();if(b.dataset.pk)d.kind=b.dataset.pk;if(b.dataset.pmin)d.min=+b.dataset.pmin;drawTop();$('#panel').scrollTop=0;return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
   if(b.dataset.ylog){show({k:'ylog',y:b.dataset.ylog});return}
@@ -2115,7 +2139,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.5';
+const VERSION='5.6';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
