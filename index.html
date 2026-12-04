@@ -298,6 +298,16 @@ img.fi.ok{opacity:1}
 .bignum{transition:color .25s ease}
 .bignum.pop{animation:pop .18s ease}
 @keyframes pop{40%{transform:scale(1.05)}}
+@keyframes navin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes navback{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.panel.navin>*:not(.grab),.panel.navin .fhero>*{animation:navin .24s cubic-bezier(.2,.8,.2,1) both}
+.panel.navback>*:not(.grab),.panel.navback .fhero>*{animation:navback .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes revfade{from{opacity:0}to{opacity:1}}
+.revs.fade{animation:revfade .25s ease-out both}
+.rsk{padding:14px 0;border-bottom:1px solid var(--rand)}
+.rsk i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.12),rgba(255,255,255,.06));background-size:200% 100%;animation:shim 1.2s linear infinite;margin-top:10px}
+.rsk i:first-child{width:40%;height:14px;margin-top:0}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
 .erow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rand)}
 .erow .t{flex:1;min-width:0}.erow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eb{flex:none;width:36px;height:36px;border-radius:50%;background:var(--zaal);display:grid;place-items:center;color:var(--doek)}
@@ -1348,12 +1358,20 @@ function openSheet(html,opt={}){
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
   if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
 }
+function navAnim(dir){
+  const p=$('#panel');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  p.classList.remove('navin','navback');void p.offsetWidth;p.classList.add(dir);
+  clearTimeout(navAnim.t);navAnim.t=setTimeout(()=>p.classList.remove('navin','navback'),300);
+}
 function show(desc,{replace=false,fresh=false}={}){
+  const push=!fresh&&!replace&&!$('#sheet').hidden&&stack.length>0;
   if(fresh||$('#sheet').hidden)stack=[];
   if(replace)stack.pop();
+  if(push)stack[stack.length-1].sc=$('#panel').scrollTop;
   stack.push(desc);drawTop();$('#panel').scrollTop=0;
+  if(push)navAnim('navin');
 }
-function back(){stack.pop();if(!stack.length)return closeSheet();drawTop()}
+function back(){stack.pop();if(!stack.length)return closeSheet();drawTop();const t=topS();$('#panel').scrollTop=t.sc||0;navAnim('navback')}
 function drawTop(){const d=topS();cur=d.k==='film'?d.cur:null;DRAW[d.k](d)}
 function closeSheet(){
   const s=$('#sheet');if(s.hidden)return;
@@ -1451,6 +1469,7 @@ function detailHtml(f){
 function personScore(pid){const mine=myFilmsWith(pid).filter(x=>x.d.rating);if(!mine.length)return'';return `<span class="sc" style="font-size:22px;--sc:${colorOf(Math.round(mean(mine.map(x=>x.d.rating))))}">${fmtR(Math.round(mean(mine.map(x=>x.d.rating))))}</span>`}
 function drawFilm(){
   const {f,d}=cur;const ed=cur.edit!==null;
+  if(isTmdb(f.id)&&T.key&&!REV.has(f.id)){const id=f.id;setTimeout(()=>{if(!REV.has(id)&&navigator.onLine)loadReviews(id,1)},600)}
   const logs=d.logs.map((l,i)=>({l,i})).sort((a,b)=>byDate(b.l,a.l));
   const sub=f.custom?'Zelf toegevoegd':(d.rating?'Je cijfer nu: '+fmtR(d.rating):'Nog geen cijfer');
   const ol=f.custom?'':origLine(f);
@@ -1803,10 +1822,11 @@ function drawReviews(desc){
   const id=desc.id,st=REV.get(id);
   if(!st){loadReviews(id,1)}
   const head=`<h3 class="mq">Reviews</h3><div class="sub">${esc(desc.t)}${st&&st.total?` · ${st.total} ${st.total===1?'review':'reviews'} van TMDB-gebruikers`:''}</div>`;
-  if(!st||(st.busy&&!st.items.length)){openSheet(head+'<p class="small" style="margin-top:18px">Reviews laden…</p>',true);return}
+  if(!st||(st.busy&&!st.items.length)){desc.wasLoading=true;openSheet(head+'<div class="revs">'+'<div class="rsk"><i></i><i></i><i style="width:92%"></i><i style="width:70%"></i></div>'.repeat(3)+'</div>',true);return}
   if(st.err&&!st.items.length){openSheet(head+'<div class="empty"><b>Reviews konden niet laden</b>Controleer je internetverbinding en probeer het opnieuw.</div>',true);return}
   if(!st.items.length){openSheet(head+'<div class="empty"><b>Nog geen reviews</b>Niemand heeft op TMDB een review over deze film geschreven.</div>',true);return}
-  openSheet(head+`<div class="revs">${st.items.map((r,i)=>{const op=st.open&&st.open.has(i);return `<article class="rev${op?' open':''}" data-i="${i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d?fmtDate(r.d):''}</small></div>
+  const fade=desc.wasLoading;desc.wasLoading=false;
+  openSheet(head+`<div class="revs${fade?' fade':''}">${st.items.map((r,i)=>{const op=st.open&&st.open.has(i);return `<article class="rev${op?' open':''}" data-i="${i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d?fmtDate(r.d):''}</small></div>
     <p class="rt" lang="en">${esc(r.c)}</p>${op?'':'<button class="linkbtn" data-act="revopen">Lees verder</button>'}${r.url?`<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">Op TMDB</a>`:''}</article>`}).join('')}</div>
     ${st.page<st.pages?`<button class="more" id="revmore" data-act="revmore" data-id="${id}">Meer reviews</button>`:''}
     <p class="small">Reviews van gebruikers van TMDB, in het Engels. Cijfers laten we weg.</p>`,true);
@@ -2090,7 +2110,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.3';
+const VERSION='5.4';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
