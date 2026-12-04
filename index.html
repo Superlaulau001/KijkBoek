@@ -784,18 +784,30 @@ async function homeFetch(kind){
 const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
   return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
-/* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 85 of hoger */
+/* 'Omdat je ... hoog gaf': elke dag om 00:00 (NL-tijd) een willekeurige film met 85 of hoger.
+   De keuze hangt af van de datum, dus de hele dag blijft het dezelfde film. */
+const nlDay=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return today()}};
+function dayRng(seed){let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function becauseShelf(){
   if(!T.key)return'';
-  const top=[...S.docs.values()].filter(d=>!d.custom&&(d.rating||0)>=85&&d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0));
-  for(const d of top.slice(0,8)){
-    const m=META.get(d.id);if(!m||!m.full||!m.rec)continue;
+  const cand=[...S.docs.values()].filter(d=>!d.custom&&(d.rating||0)>=85&&d.logs.length).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const rnd=dayRng('omdat-'+nlDay());
+  for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  for(const d of cand){
+    const m=META.get(d.id);
+    if(!m||!m.full||!m.rec){if(failed.has(d.id)||!navigator.onLine)continue;want(d.id,true,true);return''}   // gegevens van de film van vandaag nog laden
     const recs=m.rec.map(id=>META.get(id)).filter(r=>r&&!(S.docs.get(keyOf(r.id))||{logs:[]}).logs.length).slice(0,12);
-    if(recs.length<3)continue;
-    return `<h2 class="sec">Omdat je ${esc(d.t)} een ${fmtR(d.rating)} gaf</h2><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
+    if(recs.length<3)continue;                               // te weinig aanraders: volgende film van vandaag
+    return `<h2 class="sec">Omdat je ${esc(d.t)} een <span style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span> gaf</h2><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
   }
   return'';
 }
+/* om middernacht (NL) de startpagina opnieuw opbouwen, ook als de app open bleef of uit de slaapstand komt */
+let shownDay=nlDay();
+function dayCheck(){const d=nlDay();if(d!==shownDay){shownDay=d;S.ver++;render(false)}}
+setInterval(dayCheck,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
 /* 'Je maand' */
 function monthCard(){
   const now=new Date(),key=now.getFullYear()+'-'+pad(now.getMonth()+1);
@@ -2147,7 +2159,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.9';
+const VERSION='6.0';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
