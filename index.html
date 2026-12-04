@@ -243,11 +243,20 @@ input[type=date].field{min-height:48px;display:block}
 /* ---- versie 2 ---- */
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:15px;margin:0 0 10px -4px;padding:4px}
 .back svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border-radius:12px;background:var(--nacht);color:var(--mist);font-size:12.5px;font-weight:600;text-decoration:none}
 .tool svg{width:22px;height:22px}
 .tool.on{color:var(--straal)}
 .tool[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.revs{margin-top:10px}
+.rev{padding:14px 0;border-bottom:1px solid var(--rand)}
+.rev .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rev .rh b{font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rev .rh small{flex:none;color:var(--mist);font-size:13px}
+.rev .rt{margin:6px 0 0;font-size:15px;line-height:1.5;color:#C9D4E3;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rev.open .rt{display:block;-webkit-line-clamp:unset;overflow:visible}
+.rev .linkbtn{margin-right:16px}
+.rev .rl{color:var(--mist)}
 .sect{margin-top:26px}
 .sect>h4{margin:0 0 10px;font-family:Kop,Georgia,serif;font-weight:700;font-size:19px;letter-spacing:-.01em}
 .prov{display:flex;align-items:center;gap:12px;padding:6px 0}
@@ -482,6 +491,7 @@ const ICON={
   kijk:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1z"/>',
   cijfers:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>',
   clips:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>',
+  quote:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
   expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   rotate:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
@@ -1414,7 +1424,8 @@ function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
   return `<button class="tool${d.fav?' on':''}" data-act="fav">${svg('heart',1.9,d.fav?'currentColor':'none')}Favoriet</button>
   <button class="tool" data-act="share"${l?'':' aria-disabled="true"'}>${svg('share')}Delen</button>
-  <a class="tool" ${m.tr?`href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>${svg('play')}Trailer</a>`;
+  <a class="tool" ${m.tr?`href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>${svg('play')}Trailer</a>
+  <button class="tool" data-act="reviews"${isTmdb(f.id)&&T.key?'':' aria-disabled="true"'}>${svg('quote',1.9)}Reviews</button>`;
 }
 function provHtml(m){
   const w=m.wp||{flat:[],free:[],rent:[],buy:[]};
@@ -1770,6 +1781,39 @@ async function importLetterboxd(fileList){
   }finally{LB.busy=false}
 }
 
+/* --- reviews van TMDB-gebruikers (Engels, zonder cijfers) --- */
+const REV=new Map();   // film-id -> {items,page,pages,total,busy,err}
+function revText(t){
+  // TMDB-reviews bevatten soms wat opmaak: tags weghalen, alinea's houden
+  const div=document.createElement('div');div.innerHTML=String(t||'').replace(/<br\s*\/?>/gi,'\n');
+  return div.textContent.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function loadReviews(id,page){
+  const st=REV.get(id)||{items:[],page:0,pages:1,total:0};st.busy=true;st.err=false;REV.set(id,st);
+  try{const j=await tmdb(`/movie/${id}/reviews`,{language:'en-US',page});
+    st.items.push(...(j.results||[]).map(r=>({a:(r.author_details&&r.author_details.name)||r.author||(r.author_details&&r.author_details.username)||'Onbekend',
+      u:(r.author_details&&r.author_details.username)||'',d:(r.created_at||'').slice(0,10),c:revText(r.content),url:r.url||''})).filter(r=>r.c));
+    st.page=j.page||page;st.pages=j.total_pages||1;st.total=j.total_results||st.items.length;
+  }catch(e){st.err=true;if(e.auth)keyBad()}
+  st.busy=false;
+  const t=topS();if(t&&t.k==='reviews'&&t.id===id)drawTop();
+}
+function moreReviews(id){const st=REV.get(id);if(!st||st.busy||st.page>=st.pages)return;loadReviews(id,st.page+1);const b=$('#revmore');if(b){b.textContent='Laden…';b.disabled=true}}
+function drawReviews(desc){
+  const id=desc.id,st=REV.get(id);
+  if(!st){loadReviews(id,1)}
+  const head=`<h3 class="mq">Reviews</h3><div class="sub">${esc(desc.t)}${st&&st.total?` · ${st.total} ${st.total===1?'review':'reviews'} van TMDB-gebruikers`:''}</div>`;
+  if(!st||(st.busy&&!st.items.length)){openSheet(head+'<p class="small" style="margin-top:18px">Reviews laden…</p>',true);return}
+  if(st.err&&!st.items.length){openSheet(head+'<div class="empty"><b>Reviews konden niet laden</b>Controleer je internetverbinding en probeer het opnieuw.</div>',true);return}
+  if(!st.items.length){openSheet(head+'<div class="empty"><b>Nog geen reviews</b>Niemand heeft op TMDB een review over deze film geschreven.</div>',true);return}
+  openSheet(head+`<div class="revs">${st.items.map((r,i)=>{const op=st.open&&st.open.has(i);return `<article class="rev${op?' open':''}" data-i="${i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d?fmtDate(r.d):''}</small></div>
+    <p class="rt" lang="en">${esc(r.c)}</p>${op?'':'<button class="linkbtn" data-act="revopen">Lees verder</button>'}${r.url?`<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">Op TMDB</a>`:''}</article>`}).join('')}</div>
+    ${st.page<st.pages?`<button class="more" id="revmore" data-act="revmore" data-id="${id}">Meer reviews</button>`:''}
+    <p class="small">Reviews van gebruikers van TMDB, in het Engels. Cijfers laten we weg.</p>`,true);
+  // "Lees verder" alleen tonen als de tekst echt is ingekort
+  requestAnimationFrame(()=>document.querySelectorAll('#panel .rev').forEach(r=>{const p=r.querySelector('.rt'),b=r.querySelector('[data-act=revopen]');if(p&&b&&p.scrollHeight<=p.clientHeight+2)b.remove()}));
+}
+
 /* --- deelkaartje --- */
 function wrapText(x,text,maxW,maxLines){
   const words=String(text).split(/\s+/);const lines=[];let line='';
@@ -1819,7 +1863,7 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd};
+const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd};
 
 /* ============ meldingen ============ */
 let tt=0;
@@ -1928,9 +1972,12 @@ document.addEventListener('click',async e=>{
     const dsc=topS();
     if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
     dsc.confirm=true;drawTop();return}
+  if(act==='revmore'){moreReviews(+b.dataset.id);return}
+  if(act==='revopen'){const r=b.closest('.rev'),t=topS(),st=t&&REV.get(t.id);r.classList.add('open');b.remove();if(st)(st.open||(st.open=new Set())).add(+r.dataset.i);return}
   if(!cur)return;
   const {d}=cur;
   if(act==='share'){shareCard();return}
+  if(act==='reviews'){show({k:'reviews',id:cur.f.id,t:cur.f.t});return}
   if(act==='fav'){
     if(!d.fav&&favs().filter(x=>x.id!==d.id).length>=4){toast('Je hebt al 4 favorieten. Haal er eerst een weg.');return}
     d.fav=d.fav?undefined:Date.now();
@@ -2043,7 +2090,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.2';
+const VERSION='5.3';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
