@@ -318,7 +318,7 @@ img.fi.ok{opacity:1}
 .rec .addw.on{background:var(--straal);color:#06152A}
 .rec .addw svg{width:18px;height:18px}
 .favs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.fav{text-align:center}
+.fav{text-align:center;position:relative;display:block}
 .fav .po{width:100%;height:auto;aspect-ratio:2/3;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--mist);padding:4px}
 .fav .sc{display:block;text-align:center;font-size:22px;min-width:0;margin-top:5px}
 .tools2{display:flex;gap:8px;align-items:center;margin:4px 0 6px;flex-wrap:wrap}
@@ -336,7 +336,7 @@ img.fi.ok{opacity:1}
 .csort .pill{padding:7px 12px;font-size:13.5px}
 .csort span{margin-left:auto;color:var(--mist);font-size:13px}
 .g4grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px;margin-top:14px;align-items:start}
-.g4{text-align:left;min-width:0;display:block}
+.g4{text-align:left;min-width:0;display:block;position:relative}
 .g4 .po{width:100%;height:auto;aspect-ratio:2/3;border-radius:8px}
 .g4 .po.pph i{font-size:12px}
 .g4 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;line-height:1.25;margin-top:6px;word-break:break-word}
@@ -421,6 +421,8 @@ img.fi.ok{opacity:1}
 .gcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:600;margin-top:6px;line-height:1.25}
 .gcard small{color:var(--mist);font-size:12px}
 .gcard .tsc{font-weight:700}
+.pb{position:absolute;top:5px;left:5px;z-index:2;pointer-events:none;background:rgba(8,15,28,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:6px;padding:3px 5px 2px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--sc)}
+.sub.rel{display:flex;align-items:center;gap:6px;color:var(--straal);font-weight:600}.sub.rel svg{width:15px;height:15px;flex:none}
 .gcard .gsc{position:absolute;top:6px;right:6px;background:rgba(10,18,32,.82);border-radius:8px;padding:2px 6px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:17px;line-height:1.1;color:var(--sc)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .rw{display:inline-flex;align-items:center;gap:3px;color:var(--straal)}
@@ -507,6 +509,7 @@ const TRACK='linear-gradient(90deg,'+STOPS.map(([p,c])=>'rgb('+c.join(',')+') '+
 document.documentElement.style.setProperty('--track',TRACK);
 
 const ICON={
+cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   zoek:'<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   browse:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',
   log:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',
@@ -732,6 +735,7 @@ function render(force=true){
   if(built[S.tab]!==S.ver)buildTab(S.tab);
   prerender();
 }
+const pbadge=r=>r?`<span class="pb" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:'';
 function scoreEl(t){return t?`<span class="sc" style="--sc:${colorOf(t)}">${fmtR(t)}</span>`:''}
 function myLogos(id){
   const m=META.get(id);if(!m||!m.wp||!SERV.size)return'';
@@ -778,7 +782,7 @@ async function homeFetch(kind){
 }
 const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-  return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b><small>${x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
+  return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
 /* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 8,5 of hoger */
 function becauseShelf(){
   if(!T.key)return'';
@@ -811,7 +815,7 @@ function homeShelf(title,kind){
   if(!items.length)return'';
   items.forEach(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p})});
   return `<h2 class="sec">${title}</h2><div class="hscroll shelf">${items.map(x=>{const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b><small>${x.d?shortDate(x.d):x.y||''}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
+    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
 }
 
 /* --- zoeken + start --- */
@@ -825,12 +829,12 @@ function viewSearch(m){
 function favGrid(){
   const f=favs();if(!f.length)return'';
   return `<h2 class="sec">Favorieten</h2><div class="favs">${f.map(d=>{const m=META.get(d.id);if(!d.custom)want(d.id,false);
-    return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(d.t,false)}${d.rating?`<span class="sc" style="--sc:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button>`}).join('')}</div>`;
+    return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(d.t,false)}${pbadge(d.rating)}</button>`}).join('')}</div>`;
 }
 function viewHome(m){
     const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,T.key?12:6);
     m.innerHTML=`${backupNotice()}${favGrid()}`+
-      (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}<b>${esc(d.t)}</b>${d.rating?`<span class="sc2" style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span>`:''}</button></div>`).join('')}</div>`
+      (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}${pbadge(d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
         `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
       (T.key?(SERV.size?homeShelf('Nieuw op je diensten','fresh'):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'')+
@@ -969,7 +973,7 @@ function catRows(){
     return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')}).join('');
 }
 function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
-  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${r?`<span class="gsc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}${S.flt.list==='top'&&x.va?` · <span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${x.va.toFixed(1).replace('.',',')}</span>`:''}</small></button>`}
+  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${pbadge(r)}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}${S.flt.list==='top'&&x.va?` · <span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${x.va.toFixed(1).replace('.',',')}</span>`:''}</small></button>`}
 function browseHtml(){
   const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
   if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div>${sugBtn()}`;
@@ -1085,11 +1089,11 @@ function personRow(e,sub){return `<li><button class="person" data-person="${e.id
 function card4(id,t,r,custom,sub){
   const m=META.get(id);if(!custom&&isTmdb(id))want(id,false);
   const po=T.key&&!custom&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:(T.key&&!custom&&isTmdb(id)&&!m?'<span class="po"></span>':phHtml(t,false));
-  return `<button class="g4" data-open="${id}">${po}<b>${esc(t)}</b>${r?`<span class="sc" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:''}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+  return `<button class="g4" data-open="${id}">${po}${pbadge(r)}<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
 }
 function personCard(e){
   const r=Math.round(e.sum/e.n),ini=String(e.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  return `<button class="g4" data-person="${e.id}" data-pname="${esc(e.name)}">${e.ph?`<span class="po">${pimg(e.ph,'w185')}</span>`:`<span class="po pph"><i>${esc(ini)}</i></span>`}<b>${esc(e.name)}</b><span class="sc" style="--sc:${colorOf(r)}">${fmtR(r)}</span><small>${e.n} ${e.n===1?'film':'films'}</small></button>`;
+  return `<button class="g4" data-person="${e.id}" data-pname="${esc(e.name)}">${e.ph?`<span class="po">${pimg(e.ph,'w185')}</span>`:`<span class="po pph"><i>${esc(ini)}</i></span>`}${pbadge(r)}<b>${esc(e.name)}</b><small>${e.n} ${e.n===1?'film':'films'}</small></button>`;
 }
 /* Cijfers: drie knoppen bovenin (Films, Mensen, Jaaroverzicht) */
 function viewRatings(m){
@@ -1456,6 +1460,8 @@ function openFilm(id,opts={}){
   show({k:'film',cur:{f,d,rt:d.rating||70,date:L?L.d:today(),rev:L?L.rev||'':'',rewatch:false,edit:null,confirm:null,pick:opts.pick||false,seen:!!f.custom,roll:!!d.rating}},opts);
   if(!f.custom)want(id,true,true);
 }
+/* Nederlandse bioscoopdatum voor films uit 'Binnenkort in de bioscoop' */
+function soonDate(id){const c=HOME.soon;if(!c||!c.items)return'';const x=c.items.find(x=>String(x.id)===String(id));return x&&x.d&&x.d>today()?x.d:''}
 function yearLine(id){const m=META.get(id);if(!m)return'';
   return [m.y,fmtRun(m.rt),(m.g||[]).slice(0,2).join(', ')].filter(Boolean).join(' · ')}
 function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.t)?'Originele titel: '+m.ot:''}
@@ -1494,7 +1500,8 @@ function drawFilm(){
   const logs=d.logs.map((l,i)=>({l,i})).sort((a,b)=>byDate(b.l,a.l));
   const sub=f.custom?'Zelf toegevoegd':(d.rating?'Je cijfer nu: '+fmtR(d.rating):'Nog geen cijfer');
   const ol=f.custom?'':origLine(f);
-  const head=`<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom?'':esc(yearLine(f.id))}</div>${ol?`<div class="sub">${esc(ol)}</div>`:''}<div class="sub">${esc(sub)}</div>`;
+  const rd=f.custom?'':soonDate(f.id);
+  const head=`<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom?'':esc(yearLine(f.id))}</div>${rd?`<div class="sub rel">${svg('cal',2)}In de bioscoop vanaf ${fmtDate(rd)}</div>`:''}${ol?`<div class="sub">${esc(ol)}</div>`:''}<div class="sub">${esc(sub)}</div>`;
   const m=META.get(f.id);const hasHero=T.key&&!f.custom;
   const unlogged=!d.logs.length&&!ed,showScore=!unlogged||cur.seen;
   const pickHtml=`${cur.pick==='suggest'?`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`
@@ -1604,7 +1611,7 @@ function drawWrapped(desc){
   openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">Jouw ${y}</h3>
   <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} ${films.size===1?'film':'verschillende films'}</div>
   <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MKORT[busy])}</span><small>drukste maand: ${MAAND[busy]}, ${mo[busy].n} ${mo[busy].n===1?'film':'films'}</small></div></div>
-  ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}<b>${esc(x.d.t)}</b><small style="color:${colorOf(x.r)};font-weight:700">${fmtR(x.r)}</small></button></div>`}).join('')}</div></div>`:''}
+  ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}${pbadge(x.r)}<b>${esc(x.d.t)}</b></button></div>`}).join('')}</div></div>`:''}
   <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
   <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
   <p class="small">Hoogte is het aantal films, de kleur je gemiddelde cijfer in die maand.</p>
@@ -2139,7 +2146,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.6';
+const VERSION='5.7';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
