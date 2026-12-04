@@ -422,6 +422,7 @@ img.fi.ok{opacity:1}
 .gcard small{color:var(--mist);font-size:12px}
 .gcard .tsc{font-weight:700}
 .pb{position:absolute;top:5px;left:5px;z-index:2;pointer-events:none;background:rgba(8,15,28,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:6px;padding:3px 5px 2px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--sc)}
+.g4 .pb{top:4px;left:4px;font-size:10.5px;padding:2px 4px 1.5px;border-radius:4.5px}
 .sub.rel{display:flex;align-items:center;gap:6px;color:var(--straal);font-weight:600}.sub.rel svg{width:15px;height:15px;flex:none}
 .gcard .gsc{position:absolute;top:6px;right:6px;background:rgba(10,18,32,.82);border-radius:8px;padding:2px 6px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:17px;line-height:1.1;color:var(--sc)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -2146,7 +2147,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.7';
+const VERSION='5.8';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
