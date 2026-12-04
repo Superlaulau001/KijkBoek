@@ -118,12 +118,9 @@ main{position:relative}
 .rfx{width:40px;height:40px;border-radius:99px;display:grid;place-items:center;background:rgba(20,35,58,.78);border:1px solid rgba(255,255,255,.14);color:#fff}
 .rfx svg{width:20px;height:20px}
 #reels.full .rp{opacity:0}#reels.full .rp.show{opacity:1}
-#rotlock{display:none;position:fixed;inset:0;z-index:200;background:var(--nacht);color:var(--doek);align-items:center;justify-content:center;text-align:center;padding:24px}
-#rotlock svg{width:44px;height:44px;color:var(--straal);transform:rotate(90deg);margin-bottom:12px}
-#rotlock b{display:block;font-family:Kop,Georgia,serif;font-size:24px;margin-bottom:4px}
-#rotlock span{color:var(--mist);font-size:15px}
-html.land #rotlock{display:flex}
-html.land.rfull #rotlock{display:none}
+/* liggend op een telefoon: de hele app draait terug, zodat hij rechtop blijft ten opzichte van de telefoon */
+html.land90{--top:env(safe-area-inset-left);--bot:0px}
+html.land-90{--top:env(safe-area-inset-right);--bot:0px}
 .rmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;color:rgba(255,255,255,.75);font-size:15.5px;line-height:1.45}
 .rmsg b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
 .rmsg .pill{margin-top:14px}
@@ -407,7 +404,6 @@ img.fi.ok{opacity:1}
 <main id="main"><section id="v-zoek"></section><section id="v-browse" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
 </div>
 <div id="reels" hidden></div>
-<div id="rotlock" aria-live="polite"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><b>Draai je telefoon rechtop</b><span>KijkBoek werkt alleen staand. Trailers in Clips kun je wel liggend bekijken.</span></div></div>
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -427,18 +423,22 @@ function fitApp(){
   const h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
   document.documentElement.style.setProperty('--apph',h+'px');
 }
-/* ============ alleen staand: liggend toont een melding, behalve een trailer in Clips op volledig scherm ============ */
-function isLand(){
-  const t=screen.orientation&&screen.orientation.type;
-  const land=t?t.startsWith('landscape'):typeof window.orientation==='number'?Math.abs(window.orientation)===90:true;
-  return land&&innerWidth>innerHeight&&Math.min(screen.width,screen.height)<600;   // alleen telefoons, en alleen als het beeld echt liggend is
+/* ============ alleen staand: draait de telefoon, dan draait de app terug en blijft hij rechtop ============ */
+// Een beginscherm-app op de iPhone kan de schermstand niet vastzetten. Daarom draait de app zichzelf een kwartslag
+// terug als de telefoon liggend gaat: alles blijft rechtop ten opzichte van de telefoon, ook als je op je zij ligt.
+let DEV=0;   // hoe ver de telefoon gedraaid is: 0, 90 of -90
+function devAngle(){
+  if(!(innerWidth>innerHeight&&Math.min(screen.width,screen.height)<600))return 0;   // alleen telefoons die echt liggen
+  let a=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:90;
+  if(a===270)a=-90;return a===-90?-90:90;
 }
 function orient(){
-  const land=isLand();document.documentElement.classList.toggle('land',land);
-  if(typeof Reels==='undefined')return;
-  if(land&&S.tab==='clips'&&Reels.idx>=0&&!Reels.full)Reels.enterFull(true);
-  else if(!land&&Reels.full==='auto')Reels.exitFull();
-  Reels.layoutFull();
+  const a=devAngle(),h=document.documentElement,b=document.body;DEV=a;
+  h.classList.toggle('land90',a===90);h.classList.toggle('land-90',a===-90);
+  if(a){const W=innerWidth,H=innerHeight;
+    Object.assign(b.style,{width:H+'px',height:W+'px',left:(W-H)/2+'px',top:(H-W)/2+'px',right:'auto',transform:`rotate(${-a}deg)`})}
+  else['width','height','left','top','right','transform'].forEach(k=>b.style.removeProperty(k));
+  if(typeof Reels!=='undefined')Reels.layoutFull();
 }
 addEventListener('resize',()=>setTimeout(orient,60));addEventListener('orientationchange',()=>setTimeout(orient,250));
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(orient,60));
@@ -1110,10 +1110,10 @@ const Reels={
     this.fill();this.resume();
   },
   /* volledig scherm: de speler vult het hele scherm. Staat de telefoon rechtop, dan draait het beeld een kwartslag,
-     zodat je de telefoon kantelt om te kijken (zoals bij YouTube). Kantel je de telefoon op Clips, dan gaat hij vanzelf open. */
+     zodat je de telefoon kantelt om te kijken (zoals bij YouTube). */
   full:null,
-  enterFull(auto){
-    if(this.full||this.idx<0)return;this.full=auto?'auto':'btn';
+  enterFull(){
+    if(this.full||this.idx<0)return;this.full='btn';
     this.el.classList.add('full');document.documentElement.classList.add('rfull');
     this.layoutFull();this.setLive(true);
     if(!this.userPaused)this.playCur();
@@ -1125,9 +1125,10 @@ const Reels={
     if(!this.aligned())this.setLive(false);
   },
   layoutFull(){
-    if(!this.full)return;const W=innerWidth,H=innerHeight,st=this.wrap.style;
-    if(W>=H){st.width=W+'px';st.height=H+'px';st.left='0';st.top='0';st.transform='none'}
-    else{st.width=H+'px';st.height=W+'px';st.left=(W-H)/2+'px';st.top=(H-W)/2+'px';st.transform='rotate(90deg)'}
+    if(!this.full)return;const W=document.body.clientWidth,H=document.body.clientHeight,st=this.wrap.style;
+    if(W>=H){st.width=W+'px';st.height=H+'px';st.left='0';st.top='0';st.transform='none';return}
+    const r=DEV===-90?-90:90;   // ligt de telefoon al, dan draait het beeld mee zodat het rechtop staat
+    st.width=H+'px';st.height=W+'px';st.left=(W-H)/2+'px';st.top=(H-W)/2+'px';st.transform=`rotate(${r}deg)`;
   },
   hide(){this.exitFull();this.on=false;this.stopTick();this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
   pause(){this.sheetPaused=true;const s=this.cur();if(s&&s.ready)try{s.pl.pauseVideo()}catch(e){}},
@@ -1871,7 +1872,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(act0==='rsound'){Reels.toggleSound();return}
   if(act0==='rtap'){Reels.tap();return}
-  if(act0==='rfull'){Reels.enterFull(false);return}
+  if(act0==='rfull'){Reels.enterFull();return}
   if(act0==='rfullx'){Reels.exitFull();return}
   if(b.dataset.open){openFilm(+b.dataset.open||b.dataset.open);return}
   if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
@@ -2042,7 +2043,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.1';
+const VERSION='5.2';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
