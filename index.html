@@ -140,6 +140,7 @@ main{padding:0 20px 28px;max-width:680px;margin:0 auto}
 .search .clear[hidden]{display:none}
 .hint{color:var(--mist);font-size:14px;margin:6px 2px 0}
 h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spacing:-.01em;margin:26px 0 4px;color:var(--doek)}
+#v-zoek h2.sec,#v-cijfers h2.sec{font-size:23px;margin-bottom:9px}
 
 /* rijen */
 .list{list-style:none;margin:0;padding:0}
@@ -313,6 +314,7 @@ img.fi.ok{opacity:1}
 .minilogos{display:flex;gap:4px;flex:none}
 .minilogos img{width:24px;height:24px;border-radius:6px;display:block}
 .yearcard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:linear-gradient(135deg,#1B3A66,#14233A 70%);border:1px solid var(--rand);border-radius:16px;padding:16px 18px;margin-top:4px}
+#v-cijfers{padding-top:1px}
 .yearcard .num{font-size:54px;line-height:.9;color:var(--doek)}
 .yearcard span{flex:1;color:var(--mist);font-size:14.5px}
 .yearcard span b{display:block;color:var(--doek);font-size:17px}
@@ -2040,7 +2042,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.0';
+const VERSION='5.1';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
