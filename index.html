@@ -423,6 +423,16 @@ img.fi.ok{opacity:1}
 .gcard .tsc{font-weight:700}
 .pb{position:absolute;top:5px;left:5px;z-index:2;pointer-events:none;background:rgba(8,15,28,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:6px;padding:3px 5px 2px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:13px;line-height:1;letter-spacing:.01em;color:var(--sc)}
 .g4 .pb{top:4px;left:4px;font-size:10.5px;padding:2px 4px 1.5px;border-radius:4.5px}
+.bcard{position:relative;display:block;width:100%;text-align:left;overflow:hidden;border-radius:16px;background:var(--zaal);padding:14px;margin:30px 0 12px;isolation:isolate}
+.bcard .bbg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(28px) saturate(1.35);opacity:.55;z-index:-1;transform:translateZ(0)}
+.bcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,24,40,.15),rgba(13,24,40,.45))}
+.bcard .bin{display:flex;gap:12px;align-items:center}
+.bcard .po{flex:none;width:54px;height:81px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.bcard .po.pph i{font-size:10px}
+.bcard .btx{min-width:0}
+.bcard small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#D9E3F2}
+.bcard small i{font-style:normal;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:15px;letter-spacing:.01em}
+.bcard b{display:block;font-size:24px;line-height:1.15;margin-top:2px;letter-spacing:-.01em}
 .sub.rel{display:flex;align-items:center;gap:6px;color:var(--straal);font-weight:600}.sub.rel svg{width:15px;height:15px;flex:none}
 .gcard .gsc{position:absolute;top:6px;right:6px;background:rgba(10,18,32,.82);border-radius:8px;padding:2px 6px;font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:17px;line-height:1.1;color:var(--sc)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -802,7 +812,8 @@ function becauseShelf(){
     if(!m||!m.full||!m.rec){if(failed.has(d.id)||!navigator.onLine)continue;want(d.id,true,true);return''}   // gegevens van de film van vandaag nog laden
     const recs=m.rec.map(id=>META.get(id)).filter(r=>r&&!(S.docs.get(keyOf(r.id))||{logs:[]}).logs.length).slice(0,12);
     if(recs.length<3)continue;                               // te weinig aanraders: volgende film van vandaag
-    return `<h2 class="sec">Omdat je ${esc(d.t)} een <span style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</span> gaf</h2><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
+    const pp=m.p?`${IMG}w185${m.p}`:'';
+    return `<button class="bcard" data-open="${d.id}" aria-label="Omdat je ${esc(d.t)} een ${fmtR(d.rating)} gaf">${pp?`<img class="bbg" src="${pp}" alt="" aria-hidden="true">`:''}<span class="bin">${pp?`<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>`:phHtml(d.t,false)}<span class="btx"><small>Omdat je hem een <i style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</i> gaf</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
   }
   return'';
 }
@@ -2165,7 +2176,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='6.5';
+const VERSION='6.6';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
