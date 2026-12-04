@@ -489,8 +489,8 @@ const MAAND=['januari','februari','maart','april','mei','juni','juli','augustus'
 const MKORT=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const DAG=['zo','ma','di','wo','do','vr','za'];
 const fmtDate=s=>{if(!s)return'';const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()]+' '+d.getFullYear()};
-const fmtR=t=>(t/10).toFixed(1).replace('.',',');        // t = cijfer in tienden (1..100)
-const parseR=s=>{const n=parseFloat(String(s).trim().replace(',','.'));return isNaN(n)?null:Math.min(100,Math.max(1,Math.round(n*10)))};
+const fmtR=t=>String(Math.round(t));        // cijfer van 1 tot 100
+const parseR=s=>{s=String(s).trim();let n=parseFloat(s.replace(',','.'));if(isNaN(n))return null;if(/[.,]/.test(s)&&n<=10)n*=10;return Math.min(100,Math.max(1,Math.round(n)))};
 const fmtRun=m=>m?(m>=60?Math.floor(m/60)+' u '+(m%60?m%60+' min':''):m+' min').trim():'';
 const daysAgo=ms=>Math.floor((Date.now()-ms)/864e5);
 const keyOf=id=>'m'+id;
@@ -784,7 +784,7 @@ async function homeFetch(kind){
 const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
   return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
-/* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 8,5 of hoger */
+/* 'Omdat je ... hoog gaf': vergelijkbare films bij je meest recente film met 85 of hoger */
 function becauseShelf(){
   if(!T.key)return'';
   const top=[...S.docs.values()].filter(d=>!d.custom&&(d.rating||0)>=85&&d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0));
@@ -974,7 +974,7 @@ function catRows(){
     return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')}).join('');
 }
 function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
-  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${pbadge(r)}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}${S.flt.list==='top'&&x.va?` · <span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${x.va.toFixed(1).replace('.',',')}</span>`:''}</small></button>`}
+  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${pbadge(r)}<b>${esc(x.t)}</b><small>${S.flt.time==='soon'&&x.d?shortDate(x.d):x.y||''}${S.flt.list==='top'&&x.va?` · <span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${Math.round(x.va*10)}</span>`:''}</small></button>`}
 function browseHtml(){
   const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
   if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div>${sugBtn()}`;
@@ -1514,11 +1514,11 @@ function drawFilm(){
   <div class="tools" id="ftools">${toolsHtml()}</div>
   ${firstActs}${showScore?`
   ${ed?`<div class="editing"><span>Je bewerkt de kijkbeurt van ${fmtDate(d.logs[cur.edit].d)}</span></div>`:''}
-  <div class="scorebox"><button class="step" data-step="-1" aria-label="0,1 lager">${svg('min',2.2)}</button>
-    <input class="bignum" id="num" type="text" inputmode="decimal" autocomplete="off" value="${fmtR(cur.rt)}" aria-label="Cijfer van 0,1 tot 10,0" style="--sc:${colorOf(cur.rt)}">
-    <button class="step" data-step="1" aria-label="0,1 hoger">${svg('plus',2.2)}</button></div>
+  <div class="scorebox"><button class="step" data-step="-1" aria-label="1 lager">${svg('min',2.2)}</button>
+    <input class="bignum" id="num" type="text" inputmode="numeric" autocomplete="off" value="${fmtR(cur.rt)}" aria-label="Cijfer van 1 tot 100" style="--sc:${colorOf(cur.rt)}">
+    <button class="step" data-step="1" aria-label="1 hoger">${svg('plus',2.2)}</button></div>
   <input class="range" id="rng" type="range" min="1" max="100" step="1" value="${cur.rt}" aria-label="Cijfer schuifregelaar">
-  <div class="ends"><span>0,1</span><span>10,0</span></div>
+  <div class="ends"><span>1</span><span>100</span></div>
   ${d.logs.length&&!ed?`<label class="switch"><input type="checkbox" id="rwt"${cur.rewatch?' checked':''}><span class="sw"></span><span><b>Opnieuw gekeken</b><small>Zet aan als je de film echt nog een keer hebt gezien</small></span></label>`:''}
   <label class="lab" for="dt">${d.logs.length&&!ed&&!cur.rewatch?'Eerder gezien op':'Gezien op'}</label><input class="field" id="dt" type="date" value="${cur.date}" max="${today()}">
   <label class="lab" for="rev">Korte review</label><textarea class="field" id="rev" maxlength="1000" placeholder="Wat vond je ervan?">${esc(cur.rev)}</textarea>
@@ -2073,7 +2073,7 @@ document.addEventListener('click',async e=>{
 });
 function drawKeep(){const p=$('#panel'),y=p.scrollTop;drawFilm();p.scrollTop=y}
 
-/* plus/min: tik = 0,1 stap, vasthouden = doorlopen */
+/* plus/min: tik = 1 stap, vasthouden = doorlopen */
 let hold=0,holdT=0;
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-step]');if(!b||!cur)return;
@@ -2147,7 +2147,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='5.8';
+const VERSION='5.9';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
