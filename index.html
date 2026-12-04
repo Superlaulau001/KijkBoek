@@ -762,11 +762,14 @@ function backupNotice(){
 /* --- startscherm: nu in de bioscoop en nieuw op je diensten --- */
 const HKEY={cinema:'kb-home-cinema',fresh:'kb-home-new',soon:'kb-home-soon'};
 const HOME={cinema:load(HKEY.cinema,null),fresh:load(HKEY.fresh,null),soon:load(HKEY.soon,null),busy:{}};
+/* week volgens NL-tijd: de datum van de maandag waarin ts valt (een nieuwe week begint zondagnacht 00:00) */
+function nlWeek(ts){try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Amsterdam',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
+  const back=(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)+6)%7;return new Date(Date.UTC(+p.year,+p.month-1,+p.day-back)).toISOString().slice(0,10)}catch(e){return iso(new Date(ts-((new Date(ts).getDay()+6)%7)*864e5))}}
 async function homeFetch(kind){
   if(!T.key||T.bad||!navigator.onLine||HOME.busy[kind])return;
   const sk=[...SERV].sort().join(','),c=HOME[kind];
   if(kind==='fresh'&&!SERV.size)return;
-  if(c&&Date.now()-c.at<12*36e5&&(kind!=='fresh'||c.k===sk))return;
+  if(c&&nlWeek(c.at)===nlWeek(Date.now())&&(kind!=='fresh'||c.k===sk))return;   // één keer per week: vernieuwen vanaf maandag 00:00 (NL)
   HOME.busy[kind]=true;
   try{
     let j;
@@ -824,7 +827,7 @@ function monthCard(){
 }
 function homeShelf(title,kind){
   const c=HOME[kind];if(!T.key||!c||!c.items||!c.items.length)return'';
-  const items=c.items.filter(x=>{const d=S.docs.get(keyOf(x.id));return !(d&&d.logs.length)}).slice(0,15);
+  const td=today(),items=c.items.filter(x=>{const d=S.docs.get(keyOf(x.id));return !(d&&d.logs.length)&&!(kind==='soon'&&x.d&&x.d<=td)}).slice(0,15);
   if(!items.length)return'';
   items.forEach(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p})});
   return `<h2 class="sec">${title}</h2><div class="hscroll shelf">${items.map(x=>{const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
@@ -2162,7 +2165,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='6.4';
+const VERSION='6.5';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
