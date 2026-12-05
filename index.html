@@ -198,7 +198,7 @@ h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spaci
 /* toetsenbord open: het venster schuift mee omhoog, net boven het toetsenbord */
 .panel.tall{height:calc(100% - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
-html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 14px)}
+html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 40px)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
 .panel h3{margin:0;font-size:29px;line-height:1.1}
 .panel .sub{color:var(--mist);font-size:14px;margin-top:4px}
@@ -242,9 +242,9 @@ input[type=date].field{min-height:48px;display:block}
 .toast.attop.show{transform:translate(-50%,0)}
 .update{position:absolute;left:12px;right:12px;top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--doek);color:#0D1828;border-radius:14px;padding:11px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:520px;margin:0 auto}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
-.savebar{position:absolute;left:12px;right:12px;bottom:calc(80px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
+.savebar{position:absolute;left:12px;right:12px;bottom:calc(92px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
 .savebar.show{opacity:1;transform:none;pointer-events:auto}
-.savebar.insheet{bottom:calc(var(--bot) + 14px)}
+.savebar.insheet{bottom:calc(var(--bot) + 40px)}
 .savebar .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--straal);color:#06152A;display:grid;place-items:center}
 .savebar .ok svg{width:14px;height:14px}
 .savebar>span:not(.ok){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -288,7 +288,7 @@ input[type=date].field{min-height:48px;display:block}
 /* ---- versie 2 ---- */
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:15px;margin:0 0 10px -4px;padding:4px}
 .back svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border-radius:12px;background:var(--nacht);color:var(--mist);font-size:12.5px;font-weight:600;text-decoration:none}
 .tool svg{width:22px;height:22px}
 .tool.on{color:var(--straal)}
@@ -1559,7 +1559,6 @@ function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.
 function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
   return `<button class="tool${d.fav?' on':''}" data-act="fav">${svg('heart',1.9,d.fav?'currentColor':'none')}Favoriet</button>
-  <button class="tool${listsWith(f.id).length?' on':''}" data-act="lpick">${svg('lists',1.9)}Lijsten</button>
   <button class="tool" data-act="share"${l?'':' aria-disabled="true"'}>${svg('share')}Delen</button>
   <a class="tool" ${m.tr?`href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>${svg('play')}Trailer</a>
   <button class="tool" data-act="reviews"${isTmdb(f.id)&&T.key?'':' aria-disabled="true"'}>${svg('quote',1.9)}Reviews</button>`;
@@ -1599,8 +1598,7 @@ function drawFilm(){
   const pickHtml=`${cur.pick==='suggest'?`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`
     :cur.pick?`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`:''}`;
   const fpo=m&&m.p?`<span class="po" id="fpo">${pimg(m.p,'w342')}</span>`:m?`<span class="po pph" id="fpo"><i>${esc(f.t)}</i></span>`:'<span class="po" id="fpo"></span>';
-  const firstActs=unlogged&&!cur.seen?`<div class="acts">${d.watch?`<button class="btn pri" data-act="seen">Ik heb hem gezien</button><button class="btn" data-act="watch">Van kijklijst halen</button>`
-    :`<button class="btn pri" data-act="watch">Zet op kijklijst</button><button class="btn" data-act="seen">Ik heb hem gezien</button>`}</div>`:'';
+  const firstActs=unlogged&&!cur.seen?`<div class="acts"><button class="btn pri" data-act="seen">Ik heb hem gezien</button><button class="btn" data-act="watch">${d.watch?'Van kijklijst halen':'Zet op kijklijst'}</button></div>`:'';
   openSheet((hasHero?`<div class="fhead over">${fpo}<div>${head}</div></div>${pickHtml?'<div style="height:14px"></div>'+pickHtml:''}`:pickHtml+head)+`
   <div class="tools" id="ftools">${toolsHtml()}</div>
   ${firstActs}${showScore?`
@@ -2377,7 +2375,7 @@ function drawList(desc){
   openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${listCount(L)}</div>
   <div class="ltools"><button class="pill${desc.ren?' on':''}" data-act="lren">Naam wijzigen</button>${L.items.length?`<button class="pill${desc.edit?' on':''}" data-act="ledit">${desc.edit?'Klaar':'Films weghalen'}</button>`:''}<button class="pill dng" data-act="ldel">${desc.confirm?'Tik nogmaals om te verwijderen':'Lijst verwijderen'}</button></div>
   ${desc.ren?lnewHtml(L.name,'Bewaren'):''}
-  ${L.items.length?`<div class="g4grid${desc.edit?' edit':''}">${cards}</div>`:`<div class="empty"><b>Deze lijst is nog leeg</b>Zet een film op je kijklijst en tik op “Aan lijst toevoegen”, of open een film en tik op Lijsten.</div>`}`,{tall:true});
+  ${L.items.length?`<div class="g4grid${desc.edit?' edit':''}">${cards}</div>`:`<div class="empty"><b>Deze lijst is nog leeg</b>Zet een film op je kijklijst en tik daarna op “Aan lijst toevoegen”.</div>`}`,{tall:true});
 }
 function listSave(){
   const desc=topS(),el=$('#ln');if(!desc||!el)return;
