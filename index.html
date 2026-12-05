@@ -196,7 +196,8 @@ h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spaci
   background:var(--zaal);border-radius:24px 24px 0 0;will-change:transform;padding:8px 20px calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
 .sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
 /* toetsenbord open: het venster schuift mee omhoog, net boven het toetsenbord */
-html.kbd .panel{bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
+.panel.tall{height:calc(100% - var(--top) - 24px)}
+html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
 html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 14px)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
 .panel h3{margin:0;font-size:29px;line-height:1.1}
@@ -512,7 +513,7 @@ function kbFit(){
   const full=document.body.getBoundingClientRect().height;
   let k=Math.round(full-vv.height-vv.offsetTop);
   const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
-  if(k<80||!typing||(typeof DEV!=='undefined'&&DEV))k=0;
+  if(k<80||!typing||document.querySelector('#panel.tall')||(typeof DEV!=='undefined'&&DEV))k=0;
   html.style.setProperty('--kbd',k+'px');html.classList.toggle('kbd',k>0);
   if(k>0){if(window.scrollY)window.scrollTo(0,0);
     clearTimeout(kbFit.t);kbFit.t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
@@ -1468,7 +1469,7 @@ const topS=()=>stack[stack.length-1];
 function openSheet(html,opt={}){
   const s=$('#sheet'),p=$('#panel');
   const top='<div class="grab"></div>'+(stack.length>1?`<button class="back" data-act="back">${svg('back',2.2)}Terug</button>`:'');
-  p.className='panel'+(opt.hero!==undefined?' tinted':'');p.style.removeProperty('--tintsoft');
+  p.className='panel'+(opt.hero!==undefined?' tinted':'')+(opt.tall?' tall':'');p.style.removeProperty('--tintsoft');
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
   if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;$('#savebar').classList.add('insheet');if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
 }
@@ -2092,7 +2093,7 @@ document.addEventListener('click',async e=>{
   if(act==='back'){back();return}
   if(act==='lpick'&&cur){openLPick(cur.f.id);return}
   if(act==='lmake'){show({k:'lmake'});return}
-  if(act==='lnew'){topS().nieuw=true;keepTop();focusLn();return}
+  if(act==='lnew'){show({k:'lmake',id:topS().id});return}
   if(act==='lsave'){listSave();return}
   if(act==='lren'){const t=topS();t.ren=!t.ren;t.confirm=false;keepTop();if(t.ren)focusLn();return}
   if(act==='ledit'){const t=topS();t.edit=!t.edit;t.confirm=false;keepTop();return}
@@ -2349,25 +2350,26 @@ function listsRow(){
 }
 function keepTop(){const p=$('#panel'),y=p.scrollTop;drawTop();p.scrollTop=y}
 function focusLn(){const el=$('#ln');if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}
-function openLPick(id){show({k:'lpick',id,nieuw:!LISTS.length});if(!LISTS.length)focusLn()}
+function openLPick(id){show(LISTS.length?{k:'lpick',id}:{k:'lmake',id})}
 function lnewHtml(val,btn){return `<div class="lnew"><input class="field" id="ln" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Naam van de lijst" value="${esc(val||'')}" aria-label="Naam van de lijst"><button class="btn pri" data-act="lsave">${btn}</button></div>`}
 /* sheet: film in een of meer lijsten zetten */
 function drawLPick(desc){
   const f=filmOf(desc.id);
   openSheet(`<h3 class="mq">Opslaan in lijst</h3><div class="sub">${esc(f.t)}</div><div class="lrows">
   ${LISTS.map(L=>{const on=inList(L,desc.id);return `<button class="lrow${on?' on':''}" data-ltog="${esc(L.id)}" aria-pressed="${on}">${listCover(L)}<span class="t"><b>${esc(L.name)}</b><small>${listCount(L)}</small></span><span class="tg">${svg(on?'check':'plus',2.4)}</span></button>`}).join('')}
-  ${desc.nieuw?lnewHtml('','Maken'):`<button class="lrow new" data-act="lnew"><span class="lcov">${svg('plus',2)}</span><span class="t"><b>Nieuwe lijst maken</b><small>Bewaar films per thema, stemming of gelegenheid</small></span></button>`}
-  </div><div class="acts"><button class="btn" data-act="back">Klaar</button></div>`);
+  <button class="lrow new" data-act="lnew"><span class="lcov">${svg('plus',2)}</span><span class="t"><b>Nieuwe lijst maken</b><small>Bewaar films per thema, stemming of gelegenheid</small></span></button>
+  </div><div class="acts"><button class="btn" data-act="back">Klaar</button></div>`,{tall:true});
 }
 /* sheet: nieuwe lijst maken vanuit de kijklijst */
-function drawLMake(){
-  openSheet(`<h3 class="mq">Nieuwe lijst</h3><div class="sub">Bijvoorbeeld “Met vrienden”, “Klassiekers” of “Voor een regenachtige zondag”.</div>${lnewHtml('','Maken')}`);
+function drawLMake(desc){
+  const f=desc&&desc.id!=null?filmOf(desc.id):null;
+  openSheet(`<h3 class="mq">Nieuwe lijst</h3><div class="sub">${f?`${esc(f.t)} komt er meteen in.`:'Bijvoorbeeld “Met vrienden”, “Klassiekers” of “Voor een regenachtige zondag”.'}</div>${lnewHtml('','Maken')}`,{tall:true});
   focusLn();
 }
 /* sheet: een lijst bekijken */
 function drawList(desc){
   const L=listOf(desc.lid);
-  if(!L){openSheet(`<div class="empty"><b>Deze lijst bestaat niet meer</b></div>`);return}
+  if(!L){openSheet(`<div class="empty"><b>Deze lijst bestaat niet meer</b></div>`,{tall:true});return}
   const cards=L.items.map(it=>{const d=S.docs.get(keyOf(it.id)),m=META.get(it.id);
     let c=card4(it.id,itemTitle(it),d&&d.logs.length?d.rating:null,!!(d&&d.custom)||(!isTmdb(it.id)),m&&m.y?String(m.y):'');
     if(desc.edit)c=c.replace('data-open=','aria-label="Uit lijst halen" data-lrm=').replace('</button>',`<span class="lx">${svg('x',3)}</span></button>`);
@@ -2375,7 +2377,7 @@ function drawList(desc){
   openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${listCount(L)}</div>
   <div class="ltools"><button class="pill${desc.ren?' on':''}" data-act="lren">Naam wijzigen</button>${L.items.length?`<button class="pill${desc.edit?' on':''}" data-act="ledit">${desc.edit?'Klaar':'Films weghalen'}</button>`:''}<button class="pill dng" data-act="ldel">${desc.confirm?'Tik nogmaals om te verwijderen':'Lijst verwijderen'}</button></div>
   ${desc.ren?lnewHtml(L.name,'Bewaren'):''}
-  ${L.items.length?`<div class="g4grid${desc.edit?' edit':''}">${cards}</div>`:`<div class="empty"><b>Deze lijst is nog leeg</b>Zet een film op je kijklijst en tik op “Aan lijst toevoegen”, of open een film en tik op Lijsten.</div>`}`);
+  ${L.items.length?`<div class="g4grid${desc.edit?' edit':''}">${cards}</div>`:`<div class="empty"><b>Deze lijst is nog leeg</b>Zet een film op je kijklijst en tik op “Aan lijst toevoegen”, of open een film en tik op Lijsten.</div>`}`,{tall:true});
 }
 function listSave(){
   const desc=topS(),el=$('#ln');if(!desc||!el)return;
@@ -2386,10 +2388,11 @@ function listSave(){
     L.name=name;L.upd=Date.now();saveLists();desc.ren=false;el.blur();touchLists();keepTop();return}
   if(same){toast('Je hebt al een lijst met die naam');return}
   const L={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,items:[],at:Date.now(),upd:Date.now()};
-  if(desc.k==='lpick')L.items.push({id:desc.id,t:filmOf(desc.id).t,at:Date.now()});
+  if(desc.id!=null)L.items.push({id:desc.id,t:filmOf(desc.id).t,at:Date.now()});
   LISTS.unshift(L);if(!saveLists()){LISTS.shift();return}
   el.blur();touchLists();
-  if(desc.k==='lpick'){desc.nieuw=false;toast(`Toegevoegd aan “${name}”`);keepTop()}
+  if(desc.id!=null){toast(`Toegevoegd aan “${name}”`);
+    if(stack.length>1&&stack[stack.length-2].k==='lpick')back();else show({k:'lpick',id:desc.id},{replace:true})}
   else{toast(`Lijst “${name}” gemaakt`);show({k:'list',lid:L.id},{replace:true})}
 }
 /* balk na 'Zet op kijklijst' */
