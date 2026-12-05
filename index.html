@@ -222,6 +222,9 @@ h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spaci
 .sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
 /* toetsenbord open: het venster schuift mee omhoog, net boven het toetsenbord */
 .panel.tall{height:calc(100% - var(--top) - 24px)}
+/* filmscherm: meteen op volle hoogte, zodat het niet eerst half en dan pas helemaal omhoog komt als de details binnen zijn */
+.panel.full{height:calc(100% - var(--top) - 24px)}
+html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
 html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 40px)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
@@ -1497,7 +1500,7 @@ const topS=()=>stack[stack.length-1];
 function openSheet(html,opt={}){
   const s=$('#sheet'),p=$('#panel');
   const top='<div class="grab"></div>'+(stack.length>1?`<button class="back" data-act="back">${svg('back',2.2)}Terug</button>`:'');
-  p.className='panel'+(opt.hero!==undefined?' tinted':'')+(opt.tall?' tall':'');p.style.removeProperty('--tintsoft');
+  p.className='panel'+(opt.hero!==undefined?' tinted':'')+(opt.tall?' tall':'')+(opt.full?' full':'');p.style.removeProperty('--tintsoft');
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
   if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;$('#savebar').classList.add('insheet');if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
 }
@@ -1644,7 +1647,7 @@ function drawFilm(){
   ${logs.length?`<div class="sect"><h4>Eerder gekeken</h4>`+logs.map(({l,i},k)=>`<div class="past"><div class="h">${l.r?`<span class="sc" style="--sc:${colorOf(l.r)}">${fmtR(l.r)}</span>`:''}<small>${fmtDate(l.d)}${k<logs.length-1?' · herkeken':''}</small></div>${l.rev?`<p>${esc(l.rev)}</p>`:''}<div class="pa"><button data-edit="${i}">Bewerken</button><button class="dng" data-dl="${i}">${cur.confirm==='log'+i?'Tik nogmaals om te verwijderen':'Verwijderen'}</button></div></div>`).join('')+'</div>':''}
   ${detailHtml(f)}
   ${f.custom?`<div class="acts"><button class="btn dng" data-act="rmfilm">${cur.confirm==='film'?'Tik nogmaals: film en kijkbeurten verwijderen':'Film verwijderen'}</button></div>`:''}`,
-  hasHero?{hero:m&&m.b?`<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">`:''}:{});
+  hasHero?{full:true,hero:m&&m.b?`<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">`:''}:{full:true});
   if(hasHero)applyTint(f.id);
   if(cur.roll&&showScore){cur.roll=false;const n=$('#num');if(n)roll(n,Math.max(1,cur.rt-18),cur.rt)}
 }
