@@ -237,13 +237,54 @@ input[type=date].field{min-height:48px;display:block}
 .toast.attop{top:calc(var(--top) + 10px);bottom:auto;transform:translate(-50%,-16px)}
 .toast.attop.show{transform:translate(-50%,0)}
 .update{position:absolute;left:12px;right:12px;top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--doek);color:#0D1828;border-radius:14px;padding:11px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:520px;margin:0 auto}
+/* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
+.savebar{position:absolute;left:12px;right:12px;bottom:calc(80px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
+.savebar.show{opacity:1;transform:none;pointer-events:auto}
+.savebar.insheet{bottom:calc(var(--bot) + 14px)}
+.savebar .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--straal);color:#06152A;display:grid;place-items:center}
+.savebar .ok svg{width:14px;height:14px}
+.savebar>span:not(.ok){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savebar button{flex:none;display:flex;align-items:center;gap:1px;color:var(--straal);font-weight:700;font-size:14.5px;padding:10px 6px 10px 8px;white-space:nowrap}
+.savebar button svg{width:16px;height:16px}
+/* lijsten */
+.lcov{flex:none;position:relative;display:grid;overflow:hidden;background:var(--zaal2);border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.05) inset;color:var(--mist)}
+.lcov.q{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px}
+.lcov img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.lcov .e{display:grid;place-items:center}.lcov .e svg{width:38%;height:38%}
+.lcov .pt{display:grid;place-items:center;text-align:center;padding:4px;background:linear-gradient(160deg,#2C64C4,#15305C);font-style:normal;font-family:Kop,Georgia,serif;font-weight:700;color:#E8EEF7;font-size:11px;line-height:1.1;overflow:hidden;word-break:break-word}
+.lists .lcard{flex:none;width:124px;text-align:left;scroll-snap-align:start}
+.lcard .lcov{width:124px;height:124px}
+.lcard b{display:block;font-size:14px;font-weight:600;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcard small{display:block;color:var(--mist);font-size:12.5px;min-height:1.2em}
+.lcard.new .lcov,.lrow.new .lcov{background:none;box-shadow:none;border:1.5px dashed var(--rand);color:var(--straal);place-items:center}
+.lcard.new .lcov svg{width:30px;height:30px}.lrow.new .lcov svg{width:22px;height:22px}
+.lcard.new b,.lrow.new b{color:var(--straal)}
+.lrows{margin-top:12px}
+.lrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--rand)}
+.lrow:active{background:rgba(127,180,255,.07)}
+.lrow .lcov{width:52px;height:52px;border-radius:8px}
+.lrow .t{flex:1;min-width:0}
+.lrow b{display:block;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow small{display:block;color:var(--mist);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .tg{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rand);display:grid;place-items:center;color:var(--doek);transition:background-color .15s,border-color .15s}
+.lrow .tg svg{width:17px;height:17px}
+.lrow.on .tg{background:var(--straal);border-color:var(--straal);color:#06152A}
+.lnew{display:flex;gap:8px;margin-top:14px}.lnew .field{flex:1;min-width:0}.lnew .btn{width:auto;padding:12px 16px}
+.ltools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ltools .pill{padding:8px 12px;font-size:14px}
+.ltools .pill.dng{color:var(--rood);border-color:rgba(240,118,107,.5)}
+.g4 .lx{position:absolute;top:-7px;right:-7px;z-index:3;width:26px;height:26px;border-radius:50%;background:var(--rood);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.g4 .lx svg{width:14px;height:14px}
+.g4grid.edit .g4 .po{animation:wig .32s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.g4grid.edit .g4 .po{animation:none}}
 .update span{flex:1}.update button{font-weight:700;color:#1557B8}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---- versie 2 ---- */
 .back{display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:15px;margin:0 0 10px -4px;padding:4px}
 .back svg{width:20px;height:20px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:16px}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border-radius:12px;background:var(--nacht);color:var(--mist);font-size:12.5px;font-weight:600;text-decoration:none}
 .tool svg{width:22px;height:22px}
 .tool.on{color:var(--straal)}
@@ -451,6 +492,7 @@ img.fi.ok{opacity:1}
 <nav class="tabs" id="tabs"></nav>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="savebar" id="savebar" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <input type="file" id="lbfile" accept=".zip,.csv,application/zip,application/x-zip-compressed,text/csv" multiple hidden>
 
@@ -1094,10 +1136,10 @@ function watchPool(){
 }
 function viewWatch(m){
   const nW=[...S.docs.values()].filter(d=>d.watch).length;
-  const seg=nW?`<p class="hint" style="margin-top:0">${nW} ${nW===1?'film':'films'} om nog te kijken</p>`:'';
+  const seg=listsRow()+`<h2 class="sec">Om nog te kijken</h2>`+(nW?`<p class="hint" style="margin-top:0">${nW} ${nW===1?'film':'films'}</p>`:'');
   const w=watchPool().sort((a,b)=>(b.watchAt||b.upd||0)-(a.watchAt||a.upd||0));
   const ctl=nW?`<div class="tools2"><button class="pill pri" data-act="pick">${svg('dice',2)}Wat zal ik kijken?</button><button class="pill${S.onMine?' on':''}" data-act="onmine">${svg('tv',2)}Op mijn diensten</button></div>`:'';
-  if(!nW){m.innerHTML=seg+`<div class="empty"><b>Je kijklijst is leeg</b>Open een film en tik op “Zet op kijklijst” om hem te bewaren voor later.</div>`;return}
+  if(!nW){m.innerHTML=seg+`<div class="empty" style="padding-top:28px"><b>Je kijklijst is leeg</b>Open een film en tik op “Zet op kijklijst” om hem te bewaren voor later.</div>`;return}
   const note=S.onMine&&!SERV.size?`<div class="notice"><span>Kies eerst welke streamingdiensten je hebt.</span><button data-act="services">Kiezen</button></div>`:'';
   m.innerHTML=seg+ctl+note+(w.length?`<ul class="list">${w.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom},'Toegevoegd op '+fmtDate(iso(new Date(d.watchAt||d.upd))),{logos:true})).join('')}</ul>`
     :(SERV.size?`<div class="empty"><b>Niets op je diensten</b>Geen enkele film van je kijklijst staat nu op je streamingdiensten.</div>`:''));
@@ -1398,7 +1440,7 @@ const Reels={
   },
   async watch(b){
     const id=+b.dataset.rwadd,f=filmOf(id),d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
-    if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=`${svg(d.watch?'check':'plus',2.2)}${d.watch?'Op kijklijst':'Kijklijst'}`;built.kijk=-1}
+    if(await saveDoc(d)){watchMsg(d);b.classList.toggle('on',d.watch);b.innerHTML=`${svg(d.watch?'check':'plus',2.2)}${d.watch?'Op kijklijst':'Kijklijst'}`;built.kijk=-1}
   }
 };
 
@@ -1410,7 +1452,7 @@ function openSheet(html,opt={}){
   const top='<div class="grab"></div>'+(stack.length>1?`<button class="back" data-act="back">${svg('back',2.2)}Terug</button>`:'');
   p.className='panel'+(opt.hero!==undefined?' tinted':'');p.style.removeProperty('--tintsoft');
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
-  if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
+  if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;$('#savebar').classList.add('insheet');if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
 }
 function navAnim(dir){
   const p=$('#panel');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -1432,7 +1474,7 @@ function closeSheet(){
   const p=$('#panel'),sc=$('.scrim');
   if(p.style.transform)p.style.transform='translate3d(0,100%,0)';
   sc.style.opacity='';
-  s.classList.remove('open');cur=null;stack=[];
+  s.classList.remove('open');cur=null;stack=[];$('#savebar').classList.remove('insheet');
   if(S.tab==='clips')Reels.resume();
   if(document.activeElement)document.activeElement.blur();
   setTimeout(()=>{if(!s.classList.contains('open')){s.hidden=true;p.style.transform='';p.style.transition='';sc.style.transition=''}},matchMedia('(prefers-reduced-motion:reduce)').matches?0:340);
@@ -1448,6 +1490,7 @@ function refreshSheet(){
     const tl=$('#ftools');if(tl)tl.innerHTML=toolsHtml();
     const dt=$('#fdet');if(dt&&dt.dataset.full!==String(!!(m&&m.full)))dt.outerHTML=detailHtml(f);
   }else if(d.k==='person'){const b=$('#pbody');if(b)b.innerHTML=personBody(d)}
+  else if((d.k==='list'||d.k==='lpick')&&!(document.activeElement&&document.activeElement.id==='ln')){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
   else if(d.k==='wrapped'||d.k==='services'||d.k==='people'||d.k==='ylog'){const y=$('#panel').scrollTop;drawTop();$('#panel').scrollTop=y}
 }
 
@@ -1497,6 +1540,7 @@ function origLine(f){const m=META.get(f.id);return m&&m.ot&&norm(m.ot)!==norm(f.
 function toolsHtml(){
   const {f,d}=cur;const m=META.get(f.id)||{};const l=latest(d);
   return `<button class="tool${d.fav?' on':''}" data-act="fav">${svg('heart',1.9,d.fav?'currentColor':'none')}Favoriet</button>
+  <button class="tool${listsWith(f.id).length?' on':''}" data-act="lpick">${svg('lists',1.9)}Lijsten</button>
   <button class="tool" data-act="share"${l?'':' aria-disabled="true"'}>${svg('share')}Delen</button>
   <a class="tool" ${m.tr?`href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>${svg('play')}Trailer</a>
   <button class="tool" data-act="reviews"${isTmdb(f.id)&&T.key?'':' aria-disabled="true"'}>${svg('quote',1.9)}Reviews</button>`;
@@ -1663,6 +1707,7 @@ function drawSettings(desc){
   <div class="kv"><span>Films met cijfer</span><b>${docs.filter(d=>d.rating).length}</b></div>
   <div class="kv"><span>Kijkbeurten</span><b>${docs.reduce((s,d)=>s+d.logs.length,0)}</b></div>
   <div class="kv"><span>Op kijklijst</span><b>${docs.filter(d=>d.watch).length}</b></div>
+  <div class="kv"><span>Lijsten</span><b>${LISTS.length}</b></div>
   <div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>
   <div class="kv"><span>Opslag</span><b id="pers">${Store.ls?'Reserve-opslag':'Op dit toestel'}</b></div>
   </div>
@@ -1695,7 +1740,7 @@ function drawServices(){
   <div class="acts"><button class="btn pri" data-act="back">Klaar</button></div>`);
 }
 async function exportBackup(){
-  const data={app:'KijkBoek',versie:2,gemaakt:new Date().toISOString(),films:[...S.docs.values()],diensten:[...SERV]};
+  const data={app:'KijkBoek',versie:2,gemaakt:new Date().toISOString(),films:[...S.docs.values()],lijsten:LISTS,diensten:[...SERV]};
   const name='kijkboek-backup-'+today()+'.json';
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   let file=null;try{file=new File([blob],name,{type:'application/json'})}catch(e){}
@@ -1726,9 +1771,9 @@ async function importBackup(file){
   const write=[];let added=0,updated=0;
   for(const d of ok){const ex=S.docs.get(d.key);if(!ex){added++;write.push(d)}else if((d.upd||0)>(ex.upd||0)){updated++;write.push(d)}}
   try{await Store.putMany(write);write.forEach(d=>S.docs.set(d.key,d));askPersist()}catch(e){toast('Terugzetten is niet gelukt');return}
-  const fromLists=await listsToWatch(ls);
+  const fromLists=mergeLists(ls);
   if(!SERV.size&&data&&Array.isArray(data.diensten)){SERV=new Set(data.diensten.filter(Number.isFinite));saveServ()}
-  toast(`${added} films toegevoegd${updated?', '+updated+' bijgewerkt':''}${fromLists?', '+fromLists+' uit oude lijsten op je kijklijst':''}`);
+  toast(`${added} films toegevoegd${updated?', '+updated+' bijgewerkt':''}${fromLists?', '+fromLists+(fromLists===1?' lijst':' lijsten')+' teruggezet':''}`);
   wantAllDocs();render();if(stack.length&&topS().k==='settings')drawTop();
 }
 
@@ -1940,11 +1985,11 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd};
+const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd,lpick:drawLPick,list:drawList,lmake:drawLMake};
 
 /* ============ meldingen ============ */
 let tt=0;
-function toast(msg){const t=$('#toast');t.classList.toggle('attop',$('#sheet').classList.contains('open'));t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+function toast(msg){const t=$('#toast');t.classList.toggle('attop',$('#sheet').classList.contains('open'));if(!t.classList.contains('attop'))hideSaveBar();t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 
 /* ============ invoer ============ */
 let lastPick=null,lastSug=null,sugBusy=false;const sugTotal={};
@@ -1991,6 +2036,11 @@ document.addEventListener('click',async e=>{
   const act0=b.dataset.act;
   if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.rwadd){Reels.watch(b);return}
+  if(b.dataset.lpick){hideSaveBar();openLPick(+b.dataset.lpick||b.dataset.lpick);return}
+  if(b.dataset.list){show({k:'list',lid:b.dataset.list});return}
+  if(b.dataset.ltog){const L=listOf(b.dataset.ltog),desc=topS();if(!L||!desc)return;const was=inList(L,desc.id);
+    if(listToggle(L,desc.id))toast(was?`Uit “${L.name}” gehaald`:`Toegevoegd aan “${L.name}”`);keepTop();return}
+  if(b.dataset.lrm){const desc=topS(),L=desc&&listOf(desc.lid);if(!L)return;const id=+b.dataset.lrm||b.dataset.lrm;listToggle(L,id);if(!L.items.length)desc.edit=false;keepTop();return}
   if(act0==='rsound'){Reels.toggleSound();return}
   if(act0==='rtap'){Reels.tap();return}
   if(act0==='rfull'){Reels.enterFull();return}
@@ -2018,10 +2068,19 @@ document.addEventListener('click',async e=>{
     return}
   if(b.dataset.svc){const id=+b.dataset.svc;SERV.has(id)?SERV.delete(id):SERV.add(id);saveServ();b.classList.toggle('on');render();return}
   if(b.dataset.wadd){const id=+b.dataset.wadd;const f=filmOf(id);const d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
-    if(await saveDoc(d)){toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek'&&S.tab!=='browse')render()}return}
+    if(await saveDoc(d)){watchMsg(d);b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek'&&S.tab!=='browse')render()}return}
   const act=b.dataset.act;
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
+  if(act==='lpick'&&cur){openLPick(cur.f.id);return}
+  if(act==='lmake'){show({k:'lmake'});return}
+  if(act==='lnew'){topS().nieuw=true;keepTop();focusLn();return}
+  if(act==='lsave'){listSave();return}
+  if(act==='lren'){const t=topS();t.ren=!t.ren;t.confirm=false;keepTop();if(t.ren)focusLn();return}
+  if(act==='ledit'){const t=topS();t.edit=!t.edit;t.confirm=false;keepTop();return}
+  if(act==='ldel'){const t=topS(),L=listOf(t.lid);if(!L)return;
+    if(!t.confirm){t.confirm=true;keepTop();return}
+    LISTS=LISTS.filter(x=>x!==L);saveLists();touchLists();toast(`Lijst “${L.name}” verwijderd`);back();return}
   if(act==='more'){S.limit+=50;renderResults();return}
   if(act==='fcats'){show({k:'fcats'});return}
   if(act==='fclear'){S.flt={};brChanged();return}
@@ -2051,7 +2110,7 @@ document.addEventListener('click',async e=>{
   if(act==='keydel'){localStorage.removeItem('kb-tmdb');T.key='';T.bad=false;onl={q:'',res:[]};drawTop();render();toast('TMDB-sleutel verwijderd');return}
   if(act==='wipe'){
     const dsc=topS();
-    if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
+    if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();LISTS=[];saveLists();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
     dsc.confirm=true;drawTop();return}
   if(act==='revmore'){moreReviews(+b.dataset.id);return}
   if(act==='revopen'){const r=b.closest('.rev'),t=topS(),st=t&&REV.get(t.id);r.classList.add('open');b.remove();if(st)(st.open||(st.open=new Set())).add(+r.dataset.i);return}
@@ -2085,7 +2144,7 @@ document.addEventListener('click',async e=>{
   if(act==='seen'){cur.seen=true;drawKeep();const sb=$('.scorebox');if(sb)sb.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(act==='watch'){
     d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
-    if(await saveDoc(d)){render();toast(d.watch?'Op je kijklijst gezet':'Van je kijklijst gehaald');drawKeep()}
+    if(await saveDoc(d)){render();watchMsg(d);drawKeep()}
     return}
   if(act==='canceledit'){const L=latest(d);cur.edit=null;cur.rt=d.rating||70;cur.rewatch=false;cur.date=L?L.d:today();cur.rev=L?L.rev||'':'';drawFilm();return}
   if(b.dataset.edit!==undefined){
@@ -2239,22 +2298,115 @@ async function mergeRewatchesOnce(){
   return changed.length;
 }
 
-/* ============ lijsten bestaan niet meer: films uit oude lijsten gaan naar de kijklijst ============ */
-async function listsToWatch(lists){
-  const ch=new Map();
-  for(const L of lists||[])for(const raw of (L&&Array.isArray(L.items)?L.items:[])){
-    const id=typeof raw==='string'&&/^\d+$/.test(raw)?+raw:raw;if(id==null)continue;
-    const f=filmOf(id);if(f.t==='Onbekende film'&&L.titles&&L.titles[raw])f.t=L.titles[raw];
-    const d=ch.get(keyOf(id))||docFor(f);if(d.logs.length||d.watch)continue;
-    d.watch=true;d.watchAt=Date.now();d.upd=Date.now();ch.set(d.key,d);
-  }
-  const docs=[...ch.values()];if(!docs.length)return 0;
-  try{await Store.putMany(docs);docs.forEach(d=>S.docs.set(d.key,d))}catch(e){return 0}
-  return docs.length;
+/* ============ lijsten: eigen verzamelingen naast de kijklijst ============ */
+// Bewaard in localStorage als [{id,name,items:[{id,t,at}],at,upd}], nieuwste film bovenaan.
+let LISTS=load('kb-lijsten',[]);if(!Array.isArray(LISTS))LISTS=[];
+function saveLists(){try{localStorage.setItem('kb-lijsten',JSON.stringify(LISTS));return true}catch(e){toast('Lijst bewaren is niet gelukt');return false}}
+const listOf=lid=>LISTS.find(l=>l.id===lid);
+const inList=(L,id)=>L.items.some(x=>String(x.id)===String(id));
+const listsWith=id=>LISTS.filter(L=>inList(L,id));
+const listCount=L=>L.items.length===1?'1 film':L.items.length+' films';
+function itemTitle(it){const d=S.docs.get(keyOf(it.id)),m=META.get(it.id);return d?d.t:m&&m.t?m.t:it.t||filmOf(it.id).t}
+function touchLists(){built.kijk=-1;if(S.tab==='kijk')render(false)}
+function listToggle(L,id){
+  if(inList(L,id))L.items=L.items.filter(x=>String(x.id)!==String(id));
+  else L.items.unshift({id,t:filmOf(id).t,at:Date.now()});
+  L.upd=Date.now();const ok=saveLists();touchLists();return ok;
 }
-async function listsToWatchOnce(){
+function coverCell(it){
+  const m=META.get(it.id);
+  if(T.key&&m&&m.p)return pimg(m.p,'w185');
+  if(T.key&&isTmdb(it.id)&&!m){want(it.id,false);return '<span></span>'}
+  return `<i class="pt">${esc(itemTitle(it))}</i>`;
+}
+function listCover(L){
+  const it=L.items;
+  if(!it.length)return `<span class="lcov"><span class="e">${svg('lists',1.8)}</span></span>`;
+  if(it.length<4)return `<span class="lcov">${coverCell(it[0])}</span>`;
+  return `<span class="lcov q">${it.slice(0,4).map(coverCell).join('')}</span>`;
+}
+function listsRow(){
+  return `<h2 class="sec" style="margin-top:4px">Mijn lijsten</h2><div class="hscroll lists">${LISTS.map(L=>`<button class="lcard" data-list="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${listCount(L)}</small></button>`).join('')}
+  <button class="lcard new" data-act="lmake">${`<span class="lcov">${svg('plus',2)}</span>`}<b>Nieuwe lijst</b><small></small></button></div>`;
+}
+function keepTop(){const p=$('#panel'),y=p.scrollTop;drawTop();p.scrollTop=y}
+function focusLn(){const el=$('#ln');if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}
+function openLPick(id){show({k:'lpick',id,nieuw:!LISTS.length});if(!LISTS.length)focusLn()}
+function lnewHtml(val,btn){return `<div class="lnew"><input class="field" id="ln" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Naam van de lijst" value="${esc(val||'')}" aria-label="Naam van de lijst"><button class="btn pri" data-act="lsave">${btn}</button></div>`}
+/* sheet: film in een of meer lijsten zetten */
+function drawLPick(desc){
+  const f=filmOf(desc.id);
+  openSheet(`<h3 class="mq">Opslaan in lijst</h3><div class="sub">${esc(f.t)}</div><div class="lrows">
+  ${LISTS.map(L=>{const on=inList(L,desc.id);return `<button class="lrow${on?' on':''}" data-ltog="${esc(L.id)}" aria-pressed="${on}">${listCover(L)}<span class="t"><b>${esc(L.name)}</b><small>${listCount(L)}</small></span><span class="tg">${svg(on?'check':'plus',2.4)}</span></button>`}).join('')}
+  ${desc.nieuw?lnewHtml('','Maken'):`<button class="lrow new" data-act="lnew"><span class="lcov">${svg('plus',2)}</span><span class="t"><b>Nieuwe lijst maken</b><small>Bewaar films per thema, stemming of gelegenheid</small></span></button>`}
+  </div><div class="acts"><button class="btn" data-act="back">Klaar</button></div>`);
+}
+/* sheet: nieuwe lijst maken vanuit de kijklijst */
+function drawLMake(){
+  openSheet(`<h3 class="mq">Nieuwe lijst</h3><div class="sub">Bijvoorbeeld “Met vrienden”, “Klassiekers” of “Voor een regenachtige zondag”.</div>${lnewHtml('','Maken')}`);
+  focusLn();
+}
+/* sheet: een lijst bekijken */
+function drawList(desc){
+  const L=listOf(desc.lid);
+  if(!L){openSheet(`<div class="empty"><b>Deze lijst bestaat niet meer</b></div>`);return}
+  const cards=L.items.map(it=>{const d=S.docs.get(keyOf(it.id)),m=META.get(it.id);
+    let c=card4(it.id,itemTitle(it),d&&d.logs.length?d.rating:null,!!(d&&d.custom)||(!isTmdb(it.id)),m&&m.y?String(m.y):'');
+    if(desc.edit)c=c.replace('data-open=','aria-label="Uit lijst halen" data-lrm=').replace('</button>',`<span class="lx">${svg('x',3)}</span></button>`);
+    return c}).join('');
+  openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${listCount(L)}</div>
+  <div class="ltools"><button class="pill${desc.ren?' on':''}" data-act="lren">Naam wijzigen</button>${L.items.length?`<button class="pill${desc.edit?' on':''}" data-act="ledit">${desc.edit?'Klaar':'Films weghalen'}</button>`:''}<button class="pill dng" data-act="ldel">${desc.confirm?'Tik nogmaals om te verwijderen':'Lijst verwijderen'}</button></div>
+  ${desc.ren?lnewHtml(L.name,'Bewaren'):''}
+  ${L.items.length?`<div class="g4grid${desc.edit?' edit':''}">${cards}</div>`:`<div class="empty"><b>Deze lijst is nog leeg</b>Zet een film op je kijklijst en tik op “Aan lijst toevoegen”, of open een film en tik op Lijsten.</div>`}`);
+}
+function listSave(){
+  const desc=topS(),el=$('#ln');if(!desc||!el)return;
+  const name=el.value.replace(/\s+/g,' ').trim().slice(0,60);if(!name){el.focus();return}
+  const same=LISTS.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(desc.k==='list'){const L=listOf(desc.lid);if(!L)return;
+    if(same&&same!==L){toast('Je hebt al een lijst met die naam');return}
+    L.name=name;L.upd=Date.now();saveLists();desc.ren=false;el.blur();touchLists();keepTop();return}
+  if(same){toast('Je hebt al een lijst met die naam');return}
+  const L={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,items:[],at:Date.now(),upd:Date.now()};
+  if(desc.k==='lpick')L.items.push({id:desc.id,t:filmOf(desc.id).t,at:Date.now()});
+  LISTS.unshift(L);if(!saveLists()){LISTS.shift();return}
+  el.blur();touchLists();
+  if(desc.k==='lpick'){desc.nieuw=false;toast(`Toegevoegd aan “${name}”`);keepTop()}
+  else{toast(`Lijst “${name}” gemaakt`);show({k:'list',lid:L.id},{replace:true})}
+}
+/* balk na 'Zet op kijklijst' */
+let sbT=0;
+function watchMsg(d){if(d.watch)saveBar(d.id);else{hideSaveBar();toast('Van je kijklijst gehaald')}}
+function saveBar(id){
+  const el=$('#savebar');$('#toast').classList.remove('show');
+  el.classList.toggle('insheet',$('#sheet').classList.contains('open'));
+  el.innerHTML=`<span class="ok">${svg('check',3.2)}</span><span>Op je kijklijst gezet</span><button data-lpick="${esc(id)}">Aan lijst toevoegen${svg('chev',2.4)}</button>`;
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(sbT);sbT=setTimeout(hideSaveBar,5000);
+}
+function hideSaveBar(){clearTimeout(sbT);const el=$('#savebar');if(el)el.classList.remove('show')}
+/* lijsten uit een backup of uit de oude opslag terugzetten */
+function normList(L){
+  const items=[],seen=new Set();
+  for(const raw of Array.isArray(L.items)?L.items:[]){
+    const r=raw&&typeof raw==='object'?raw.id:raw;const id=typeof r==='string'&&/^\d+$/.test(r)?+r:r;
+    if(id==null||seen.has(String(id)))continue;seen.add(String(id));
+    const t=(raw&&typeof raw==='object'&&raw.t)||(L.titles&&L.titles[r])||filmOf(id).t;
+    items.push({id,t:String(t).slice(0,300),at:(raw&&raw.at)||L.at||Date.now()});
+  }
+  return {id:String(L.id),name:String(L.name).slice(0,60),items,at:L.at||Date.now(),upd:L.upd||Date.now()};
+}
+function mergeLists(ls){
+  let n=0;
+  for(const raw of ls||[]){if(!raw||!raw.id||!raw.name||!Array.isArray(raw.items))continue;
+    const L=normList(raw),ex=listOf(L.id)||LISTS.find(x=>x.name.toLowerCase()===L.name.toLowerCase());
+    if(ex){for(const it of L.items)if(!inList(ex,it.id))ex.items.push(it)}else LISTS.push(L);n++}
+  if(n){saveLists();touchLists()}
+  return n;
+}
+function oldListsOnce(){
   const old=load('kb-lists',null);if(old===null)return 0;
-  const n=await listsToWatch(Array.isArray(old)?old:[]);
+  const n=mergeLists(Array.isArray(old)?old:[]);
   localStorage.removeItem('kb-lists');return n;
 }
 
@@ -2263,8 +2415,8 @@ async function listsToWatchOnce(){
   await Store.open();
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
-  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=await listsToWatchOnce();
-  if(n3)setTimeout(()=>toast(`${n3===1?'1 film':n3+' films'} uit je oude lijsten staan nu op je kijklijst`),4800);
+  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=oldListsOnce();
+  if(n3)setTimeout(()=>toast(`${n3===1?'1 oude lijst':n3+' oude lijsten'} teruggezet`),4800);
   if(n1||n2)setTimeout(()=>toast(`${n1+n2>1?(n1+n2)+' films':'1 film'} opgeruimd: één kijkbeurt per film, met je laatste cijfer`),2700);
   render();orient();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
