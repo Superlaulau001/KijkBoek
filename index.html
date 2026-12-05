@@ -2586,6 +2586,31 @@ function drawChat(desc){
   <div class="cinput"><input class="field" type="text" placeholder="Berichten sturen kan binnenkort" disabled aria-label="Bericht"><button class="btn pri" disabled>Stuur</button></div>`,{tall:true});
 }
 
+/* ============ iOS-fout: na het toetsenbord blijft een beginscherm-app ~60 punten te kort ============ */
+// In een app op het beginscherm krimpt iOS het scherm zodra het toetsenbord één keer open is geweest, en het groeit
+// daarna niet meer terug: de balk onderin staat dan te hoog en onderin blijft een lege band. Door de app heel even te
+// verbergen en meteen weer te tonen, meet iOS het scherm opnieuw en klopt alles weer.
+let fullIH=innerHeight;
+const typingNow=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))};
+function expectedIH(){
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(st&&!DEV&&innerHeight>=innerWidth)return Math.max(fullIH,screen.height);
+  return fullIH;
+}
+addEventListener('resize',()=>{if(!typingNow())fullIH=Math.max(fullIH,innerHeight)});
+function healViewport(){
+  if(typingNow()||DEV)return;
+  if(innerHeight>=expectedIH()-4)return;
+  const sc=$('#scroller'),p=$('#panel'),y1=sc?sc.scrollTop:0,y2=p?p.scrollTop:0,b=document.body;
+  b.style.display='none';void b.offsetHeight;b.style.display='';
+  if(sc)sc.scrollTop=y1;if(p)p.scrollTop=y2;
+  fullIH=Math.max(fullIH,innerHeight);
+}
+document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(healViewport,140)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healViewport,120)});
+addEventListener('pageshow',()=>setTimeout(healViewport,300));
+setTimeout(healViewport,600);
+
 /* ============ start ============ */
 (async()=>{
   await Store.open();
