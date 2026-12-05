@@ -227,7 +227,7 @@ h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spaci
 .seg button.on{background:var(--zaal2);color:var(--doek);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
 
 /* tabbalk */
-.tabs{position:relative;flex:none;z-index:6;display:flex;justify-content:center;background:rgba(13,24,40,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--rand);padding:6px 8px max(calc(var(--bot) - 8px),10px)}
+.tabs{position:relative;flex:none;z-index:6;display:flex;justify-content:center;background:rgba(13,24,40,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--rand);padding:6px 8px max(calc(var(--bot) + 8px),18px)}
 .tabs button{flex:1;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 0;color:var(--mist);font-size:11.5px;font-weight:600}
 .tabs svg{width:24px;height:24px}
 .tabs button>span:not(.ic){display:none}
@@ -286,13 +286,13 @@ input[type=date].field{min-height:48px;display:block}
 .small{color:var(--mist);font-size:13.5px;margin:10px 0 0}
 
 /* melding */
-.toast{position:absolute;left:50%;bottom:calc(52px + var(--bot));z-index:30;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--doek);color:#0D1828;font-weight:600;font-size:15px;padding:11px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
+.toast{position:absolute;left:50%;bottom:calc(68px + var(--bot));z-index:30;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--doek);color:#0D1828;font-weight:600;font-size:15px;padding:11px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;max-width:calc(100% - 40px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.attop{top:calc(var(--top) + 10px);bottom:auto;transform:translate(-50%,-16px)}
 .toast.attop.show{transform:translate(-50%,0)}
 .update{position:absolute;left:12px;right:12px;top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--doek);color:#0D1828;border-radius:14px;padding:11px 14px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:520px;margin:0 auto}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
-.savebar{position:absolute;left:12px;right:12px;bottom:calc(46px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
+.savebar{position:absolute;left:12px;right:12px;bottom:calc(62px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
 .savebar.show{opacity:1;transform:none;pointer-events:auto}
 .savebar.insheet{bottom:calc(var(--bot) + 40px)}
 .savebar .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--straal);color:#06152A;display:grid;place-items:center}
