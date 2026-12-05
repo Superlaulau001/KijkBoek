@@ -85,6 +85,27 @@ input,button,textarea,select{font-family:inherit}
 .dcard .ov{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:14px;line-height:1.4;color:#C9D4E5}
 .dtag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:rgba(127,180,255,.14);color:var(--straal);margin-bottom:6px}
 .dtag.soon{background:rgba(240,118,107,.16);color:var(--rood)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;color:#0D1828;background:var(--c,#7FB4FF)}
+.frow{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:4px 20px 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+.frow .fr{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mist);white-space:nowrap}.frow .av{width:54px;height:54px;font-size:20px;margin:0 auto 5px}
+.frow .inv .av{background:none;border:1.5px dashed var(--rand);color:var(--straal)}.frow .inv .av svg{width:22px;height:22px}.frow .inv{color:var(--straal)}
+.act{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rand)}
+.act .tx{flex:1;min-width:0;font-size:15px;line-height:1.4}.act .tx small{display:block;color:var(--mist);font-size:12.5px;margin-top:2px}
+.act .tx q{display:block;margin-top:6px;color:#C9D4E5;font-style:italic;quotes:none}
+.act>button{flex:none}
+.chat{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--rand)}
+.chat .av{width:48px;height:48px;font-size:18px}.chat .t{flex:1;min-width:0}.chat b{display:flex;align-items:center;font-size:16px}
+.chat small{display:block;color:var(--mist);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.chat .tm{flex:none;color:var(--mist);font-size:12.5px;align-self:flex-start;margin-top:4px}
+.chat .dot{width:9px;height:9px;border-radius:50%;background:var(--straal);display:inline-block;margin-left:7px}
+.chead{display:flex;gap:12px;align-items:center}.chead .av{width:46px;height:46px;font-size:18px}
+.bubbles{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.bub{max-width:78%;padding:9px 13px;border-radius:18px 18px 18px 6px;font-size:15px;line-height:1.35;background:var(--zaal2);align-self:flex-start}
+.bub.out{align-self:flex-end;background:var(--straal);color:#06152A;border-radius:18px 18px 6px 18px}
+.bub.film{display:flex;gap:11px;align-items:center;padding:8px 12px 8px 8px;background:var(--nacht);border:1px solid var(--rand);color:var(--doek)}
+.bub.film .po{width:48px;height:72px}.bub.film b{display:block;font-size:14.5px;line-height:1.25}.bub.film small{display:block;color:var(--mist);font-size:12px;margin-bottom:2px}
+.bub.film .linkbtn{margin:4px 0 0}
+.cinput{display:flex;gap:8px;margin-top:22px}.cinput .field{flex:1;min-width:0}.cinput .btn{width:auto;padding:12px 16px}
 .tlist{margin:6px 0 0;padding-left:20px;font-size:15px}.tlist li{margin:5px 0}
 h1.big{margin:0;font-size:31px;line-height:1.05;min-width:0}
 .iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mist);background:var(--zaal)}
@@ -518,7 +539,7 @@ img.fi.ok{opacity:1}
 <div id="scroller">
 <header class="top"><span class="mini" id="mini" aria-hidden="true">KijkBoek</span></header>
 <div class="titlerow"><div class="tl"><button class="iconbtn" id="tback" data-act="fhome" aria-label="Terug naar alle filters" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button class="iconbtn" id="tset" data-act="settings" aria-label="Gegevens en backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><h1 class="mq big" id="title">KijkBoek</h1><button class="iconbtn" id="tclips" data-tab="clips" aria-label="Clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg></button></div>
-<main id="main"><section id="v-zoek"></section><section id="v-ontdek" hidden></section><section id="v-browse" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
+<main id="main"><section id="v-zoek"></section><section id="v-ontdek" hidden></section><section id="v-browse" hidden></section><section id="v-sociaal" hidden></section><section id="v-kijk" hidden></section><section id="v-cijfers" hidden></section></main>
 </div>
 <div id="reels" hidden></div>
 <nav class="tabs" id="tabs"></nav>
@@ -622,6 +643,7 @@ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M
   rotate:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   vol:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   mute:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  sociaal:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
   ontdek:'<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/>',
   spark:'<path d="M12 3.5l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.8 7 18.6l1.2-5.5L4 9.3l5.6-.6z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',min:'<path d="M5 12h14"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',
@@ -822,12 +844,12 @@ function milestones(){
 }
 
 /* ============ weergave ============ */
-const TABS=[['zoek','Start'],['ontdek','Ontdek'],['browse','Zoeken'],['kijk','Kijklijst'],['cijfers','Cijfers']];
+const TABS=[['zoek','Start'],['ontdek','Ontdek'],['browse','Zoeken'],['sociaal','Vrienden'],['cijfers','Cijfers'],['kijk','Kijklijst']];
 /* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
 const built={};S.ver=0;
-function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='ontdek')viewDiscover(sec);else if(t==='browse')viewSearch(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
+function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='ontdek')viewDiscover(sec);else if(t==='sociaal')viewSocial(sec);else if(t==='browse')viewSearch(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
 let preT=0;
-function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','ontdek','browse','kijk','cijfers'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
+function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','ontdek','browse','sociaal','cijfers','kijk'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
   const ttl=S.tab==='zoek'?'KijkBoek':(TABS.find(t=>t[0]===S.tab)||[0,'Clips'])[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
   $('#tset').hidden=S.tab!=='zoek';$('#tclips').hidden=S.tab!=='zoek';
@@ -2033,7 +2055,7 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd,talent:drawTalent,lpick:drawLPick,list:drawList,lmake:drawLMake};
+const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd,talent:drawTalent,chat:drawChat,lpick:drawLPick,list:drawList,lmake:drawLMake};
 
 /* ============ meldingen ============ */
 let tt=0;
@@ -2084,6 +2106,8 @@ document.addEventListener('click',async e=>{
   const act0=b.dataset.act;
   if(b.dataset.tab){if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.rwadd){Reels.watch(b);return}
+  if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
+  if(b.dataset.chat!==undefined){show({k:'chat',i:+b.dataset.chat});return}
   if(b.dataset.dgen!==undefined){const g=+b.dataset.dgen;if(g===DISC.g)return;DISC.g=g;DISC.items=[];DISC.page=0;DISC.pages=1;discLoad(false);buildTab('ontdek');return}
   if(b.dataset.lpick){hideSaveBar();openLPick(+b.dataset.lpick||b.dataset.lpick);return}
   if(b.dataset.list){show({k:'list',lid:b.dataset.list});return}
@@ -2122,6 +2146,7 @@ document.addEventListener('click',async e=>{
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
   if(act==='talent'){show({k:'talent'});return}
+  if(act==='invite'){if(navigator.share)navigator.share({title:'KijkBoek',text:'Houd samen met mij je films bij in KijkBoek',url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
   if(act==='dmore'){discLoad(true);b.textContent='Laden…';b.disabled=true;return}
   if(act==='dretry'){discLoad(false);buildTab('ontdek');return}
   if(act==='lpick'&&cur){openLPick(cur.f.id);return}
@@ -2517,6 +2542,48 @@ function drawTalent(){
   <div class="sect"><h4>Wat we van je vragen</h4><ul class="tlist"><li>Titel, korte beschrijving en een trailer of stills</li><li>Waar en wanneer de film te zien is: festival, vertoning of online</li><li>Een verklaring dat je de rechten hebt, ook op de muziek</li></ul></div>
   <p class="small">Insturen kan binnenkort. Tot die tijd kiezen we de eerste films zelf uit.</p>
   <div class="acts"><button class="btn" data-act="back">Sluiten</button></div>`);
+}
+
+/* ============ Vrienden: activiteit en chats (voorbeeld, nog zonder echte vrienden) ============ */
+const DEMO_FR=[{n:'Sanne',c:'#F0766B'},{n:'Tom',c:'#7FB4FF'},{n:'Noor',c:'#E7B75F'},{n:'Daan',c:'#7ED3A5'},{n:'Lisa',c:'#C39BF0'}];
+const DEMO_ACT=[
+  {f:0,id:666277,t:'Past Lives',w:'2 uur geleden',tx:t=>`heeft <b>${t}</b> gezien`},
+  {f:1,id:693134,t:'Dune: Part Two',w:'5 uur geleden',tx:t=>`zette <b>${t}</b> op zijn kijklijst`},
+  {f:2,id:976893,t:'Perfect Days',w:'gisteren',tx:t=>`schreef een review over <b>${t}</b>`,q:'Zo’n rustige film, maar hij bleef dagen in mijn hoofd.'},
+  {f:3,id:915935,t:'Anatomy of a Fall',w:'gisteren',tx:t=>`heeft <b>${t}</b> gezien`},
+  {f:4,id:872585,t:'Oppenheimer',w:'2 dagen geleden',tx:t=>`zette <b>${t}</b> op haar kijklijst`},
+  {f:0,id:792307,t:'Poor Things',w:'3 dagen geleden',tx:t=>`maakte de lijst <b>Films voor een regenachtige zondag</b> met ${t} erin`}];
+const DEMO_CHAT=[
+  {f:0,tm:'14:02',nw:true,m:[['in','Heb jij Past Lives al gezien?'],['in',{id:666277,t:'Past Lives'}],['out','Nog niet! Staat nu op mijn lijst'],['in','Doen, echt prachtig']]},
+  {f:1,tm:'gisteren',m:[['out',{id:693134,t:'Dune: Part Two'}],['out','Deze moeten we in IMAX zien'],['in','Zaterdagavond?']]},
+  {f:2,tm:'ma',m:[['in',{id:976893,t:'Perfect Days'}],['in','Deze is echt iets voor jou']]}];
+const avHtml=f=>`<span class="av" style="--c:${f.c}">${esc(f.n.charAt(0))}</span>`;
+const smallPo=(id,t)=>T.key?(poster(id,'w154',t)||phHtml(t,true)):phHtml(t,true);
+function viewSocial(m){
+  const tab=S.soc||'act';
+  const note=`<div class="notice" style="margin-top:0"><span>Voorbeeld: zo gaat dit eruitzien. Vrienden volgen en chatten komt in een latere versie.</span></div>`;
+  const seg=`<div class="seg"><button class="${tab==='act'?'on':''}" data-soc="act">Activiteit</button><button class="${tab==='chat'?'on':''}" data-soc="chat">Chats</button></div>`;
+  let body;
+  if(tab==='act'){
+    body=`<h2 class="sec">Je vrienden</h2><div class="frow"><button class="fr inv" data-act="invite"><span class="av">${svg('plus',2)}</span>Uitnodigen</button>${DEMO_FR.map(f=>`<div class="fr">${avHtml(f)}${esc(f.n)}</div>`).join('')}</div>
+    <h2 class="sec">Wat je vrienden kijken</h2>`+DEMO_ACT.map(a=>{const f=DEMO_FR[a.f];
+      return `<div class="act">${avHtml(f)}<div class="tx"><b>${esc(f.n)}</b> ${a.tx(esc(a.t))}${a.q?`<q>${esc(a.q)}</q>`:''}<small>${a.w}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${smallPo(a.id,a.t)}</button></div>`}).join('');
+  }else{
+    body=`<h2 class="sec">Chats</h2>`+DEMO_CHAT.map((c,i)=>{const f=DEMO_FR[c.f],last=c.m[c.m.length-1],lt=typeof last[1]==='string'?last[1]:'Film: '+last[1].t;
+      return `<button class="chat" data-chat="${i}">${avHtml(f)}<span class="t"><b>${esc(f.n)}${c.nw?'<i class="dot"></i>':''}</b><small>${last[0]==='out'?'Jij: ':''}${esc(lt)}</small></span><span class="tm">${c.tm}</span></button>`}).join('')
+      +`<p class="hint" style="margin-top:14px">Straks stuur je een film naar een vriend vanuit het filmscherm, en zien jullie hem hier samen.</p>`;
+  }
+  m.innerHTML=note+seg+body;
+}
+function drawChat(desc){
+  const c=DEMO_CHAT[desc.i];if(!c){openSheet('');return}const f=DEMO_FR[c.f];
+  const bub=([dir,x])=>{
+    if(typeof x==='string')return `<div class="bub${dir==='out'?' out':''}">${esc(x)}</div>`;
+    const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
+    return `<div class="bub film${dir==='out'?' out':''}" style="align-self:${dir==='out'?'flex-end':'flex-start'}"><button data-open="${x.id}" aria-label="${esc(x.t)}">${smallPo(x.id,x.t)}</button><span><small>${dir==='out'?'Je stuurde een film':esc(f.n)+' stuurde een film'}</small><b>${esc(x.t)}</b><button class="linkbtn" data-open="${x.id}">Bekijk film</button></span></div>`};
+  openSheet(`<div class="chead">${avHtml(f)}<div><h3 class="mq" style="font-size:26px">${esc(f.n)}</h3><div class="sub" style="margin-top:0">Voorbeeldchat</div></div></div>
+  <div class="bubbles">${c.m.map(bub).join('')}</div>
+  <div class="cinput"><input class="field" type="text" placeholder="Berichten sturen kan binnenkort" disabled aria-label="Bericht"><button class="btn pri" disabled>Stuur</button></div>`,{tall:true});
 }
 
 /* ============ start ============ */
