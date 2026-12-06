@@ -1355,6 +1355,8 @@ const Reels={
     for(let k=0;k<NP;k++){
       const s={k,pl:null,ready:false,item:-1,start:0,first:false,loaded:false,actAt:0,box:$('#rpw'+k)};this.P.push(s);
       s.pl=new YT.Player('rp'+k,{width:'100%',height:'100%',
+        /* LET OP voordat Clips weer aangaat (CLIPS_AAN): YouTube verbiedt het verbergen of blokkeren van onderdelen van de speler.
+           Nu staan de knoppen uit (controls:0) en ligt er een laag over de speler (pointer-events:none). Eerst aanpassen. */
         playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,mute:1,autoplay:0,origin:location.origin},
         events:{onReady:()=>{s.ready=true;s.pl.mute();this.sync()},onStateChange:e=>this.onState(s,e.data),onError:e=>this.onErr(s,e.data)}});
     }
@@ -1843,6 +1845,7 @@ function drawSettings(desc){
   <label class="lab">Over KijkBoek</label>
   <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>
   <p class="small">Filmgegevens en posters komen van TMDB. Gegevens over streaming, huren en kopen komen van JustWatch.</p>
+  ${CLIPS_AAN?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
   <div class="acts"><button class="btn dng" data-act="wipe">${desc&&desc.confirm?'Tik nogmaals: alles wissen':'Alles wissen'}</button></div>
   <p class="small">KijkBoek versie ${VERSION}</p>`);
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#pers');if(e&&p)e.textContent='Op dit toestel, beschermd'}).catch(()=>{});
@@ -2364,7 +2367,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='8.9';
+const VERSION='9.1';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
