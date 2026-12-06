@@ -256,6 +256,15 @@ html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 40px)}
 .field{width:100%;font:inherit;font-size:16px;color:var(--doek);background:var(--nacht);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;-webkit-appearance:none;appearance:none}
 textarea.field{min-height:92px;resize:vertical;line-height:1.4}
 input[type=date].field{min-height:48px;display:block}
+.si{display:inline-block;width:.6em;height:.6em;fill:currentColor;margin-right:.1em;vertical-align:.02em}
+.starbox{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
+.srow{display:flex;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:4px 0}
+.srow:focus-visible{outline:2px solid var(--straal);outline-offset:4px;border-radius:8px}
+.st{position:relative;width:46px;height:46px;display:block}
+.st svg{position:absolute;left:0;top:0;width:46px;height:46px;fill:var(--zaal2);stroke:var(--rand);stroke-width:1}
+.st .sf{position:absolute;left:0;top:0;height:100%;overflow:hidden;pointer-events:none}
+.st .sf svg{fill:var(--sc);stroke:none}
+.sval{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;font-size:44px;line-height:1;color:var(--sc);min-width:64px;text-align:left;transition:color .2s}
 .scorebox{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;margin-top:14px}
 .step{width:58px;height:58px;border-radius:50%;background:var(--nacht);border:1px solid var(--rand);display:grid;place-items:center;color:var(--doek);user-select:none;-webkit-user-select:none;touch-action:none}
 .step svg{width:24px;height:24px}
@@ -610,8 +619,12 @@ const MAAND=['januari','februari','maart','april','mei','juni','juli','augustus'
 const MKORT=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const DAG=['zo','ma','di','wo','do','vr','za'];
 const fmtDate=s=>{if(!s)return'';const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()]+' '+d.getFullYear()};
-const fmtR=t=>String(Math.round(t));        // cijfer van 1 tot 100
-const parseR=s=>{s=String(s).trim();let n=parseFloat(s.replace(',','.'));if(isNaN(n))return null;if(/[.,]/.test(s)&&n<=10)n*=10;return Math.min(100,Math.max(1,Math.round(n)))};
+// Cijfers worden intern bewaard van 10 tot 100 in stappen van 2, en getoond als sterren van 0,5 tot 5,0 (stappen van 0,1).
+const fmtR=t=>(Math.round(t/2)/10).toFixed(1).replace('.',',');
+const toStep=r=>r?Math.min(100,Math.max(10,Math.ceil(Math.round(r)/2)*2)):null;   // naar boven afronden op 0,1 ster
+const STAR_P='M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z';
+const starI=`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg>`;
+const parseR=s=>{s=String(s).trim();let n=parseFloat(s.replace(',','.'));if(isNaN(n))return null;if(n<=5)n*=20;return toStep(n)};
 const fmtRun=m=>m?(m>=60?Math.floor(m/60)+' u '+(m%60?m%60+' min':''):m+' min').trim():'';
 const daysAgo=ms=>Math.floor((Date.now()-ms)/864e5);
 const keyOf=id=>'m'+id;
@@ -627,7 +640,7 @@ function colorOf(t){
     if(t<=b){const f=(t-a)/(b-a);return'rgb('+ca.map((c,j)=>Math.round(c+(cb[j]-c)*f)).join(',')+')'}}
   return'rgb(154,168,255)';
 }
-const TRACK='linear-gradient(90deg,'+STOPS.map(([p,c])=>'rgb('+c.join(',')+') '+(p-1)/99*100+'%').join(',')+')';
+const TRACK='linear-gradient(90deg,'+STOPS.map(([p,c])=>'rgb('+c.join(',')+') '+Math.max(0,(p-10)/90*100).toFixed(1)+'%').join(',')+')';
 document.documentElement.style.setProperty('--track',TRACK);
 
 const ICON={
@@ -861,8 +874,8 @@ function render(force=true){
   if(built[S.tab]!==S.ver)buildTab(S.tab);
   prerender();
 }
-const pbadge=r=>r?`<span class="pb" style="--sc:${colorOf(r)}">${fmtR(r)}</span>`:'';
-function scoreEl(t){return t?`<span class="sc" style="--sc:${colorOf(t)}">${fmtR(t)}</span>`:''}
+const pbadge=r=>r?`<span class="pb" style="--sc:${colorOf(r)}">${starI}${fmtR(r)}</span>`:'';
+function scoreEl(t){return t?`<span class="sc" style="--sc:${colorOf(t)}">${starI}${fmtR(t)}</span>`:''}
 function myLogos(id){
   const m=META.get(id);if(!m||!m.wp||!SERV.size)return'';
   const l=[...m.wp.flat,...m.wp.free].filter(p=>SERV.has(p[0])).slice(0,3);
@@ -928,7 +941,7 @@ function becauseShelf(){
     const recs=m.rec.map(id=>META.get(id)).filter(r=>r&&!(S.docs.get(keyOf(r.id))||{logs:[]}).logs.length).slice(0,12);
     if(recs.length<3)continue;                               // te weinig aanraders: volgende film van vandaag
     const pp=m.p?`${IMG}w185${m.p}`:'';
-    return `<button class="bcard" data-open="${d.id}" aria-label="Omdat je ${esc(d.t)} een ${fmtR(d.rating)} gaf">${pp?`<img class="bbg" src="${pp}" alt="" aria-hidden="true">`:''}<span class="bin">${pp?`<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>`:phHtml(d.t,false)}<span class="btx"><small>Omdat je hem een <i style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</i> gaf</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
+    return `<button class="bcard" data-open="${d.id}" aria-label="Omdat je ${esc(d.t)} ${fmtR(d.rating)} sterren gaf">${pp?`<img class="bbg" src="${pp}" alt="" aria-hidden="true">`:''}<span class="bin">${pp?`<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>`:phHtml(d.t,false)}<span class="btx"><small>Omdat je hem een <i style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</i> gaf</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
   }
   return'';
 }
@@ -947,7 +960,7 @@ function monthCard(){
   const best=ent.filter(e=>e.l.r).sort((a,b)=>b.l.r-a.l.r||(b.l.d||'').localeCompare(a.l.d||''))[0];
   return `<h2 class="sec">Je maand</h2><div class="monthc">
     <div class="mtile"><span class="num">${ent.length}</span><small>${ent.length===1?'film':'films'} gekeken in ${mn}</small></div>
-    <div class="mtile"><span class="num" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
+    <div class="mtile"><span class="num" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?starI+fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
     ${best?`<button class="mbest" data-open="${best.d.id}">${best.d.custom?(T.key?phHtml(best.d.t,true):''):poster(best.d.id,'w154',best.d.t)}<span class="t"><small>Beste film van de maand</small><b>${esc(best.d.t)}</b></span>${scoreEl(best.l.r)}</button>`:''}
   </div>`;
 }
@@ -1638,12 +1651,12 @@ function detailHtml(f){
     return `<div class="rec"><button data-open="${r.id}" style="text-align:left;width:100%">${r.p?`<span class="po">${pimg(r.p,'w185')}</span>`:phHtml(r.t,false)}<b>${esc(r.t)}</b><small>${r.y||''}${dd&&dd.rating?' · '+fmtR(dd.rating):''}</small></button><button class="addw${on?' on':''}" data-wadd="${r.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div></div>`:''}
   </div>`;
 }
-function personScore(pid){const mine=myFilmsWith(pid).filter(x=>x.d.rating);if(!mine.length)return'';return `<span class="sc" style="font-size:22px;--sc:${colorOf(Math.round(mean(mine.map(x=>x.d.rating))))}">${fmtR(Math.round(mean(mine.map(x=>x.d.rating))))}</span>`}
+function personScore(pid){const mine=myFilmsWith(pid).filter(x=>x.d.rating);if(!mine.length)return'';return `<span class="sc" style="font-size:22px;--sc:${colorOf(Math.round(mean(mine.map(x=>x.d.rating))))}">${starI}${fmtR(Math.round(mean(mine.map(x=>x.d.rating))))}</span>`}
 function drawFilm(){
   const {f,d}=cur;const ed=cur.edit!==null;
   if(isTmdb(f.id)&&T.key&&!REV.has(f.id)){const id=f.id;setTimeout(()=>{if(!REV.has(id)&&navigator.onLine)loadReviews(id,1)},600)}
   const logs=d.logs.map((l,i)=>({l,i})).sort((a,b)=>byDate(b.l,a.l));
-  const sub=f.custom?'Zelf toegevoegd':(d.rating?'Je cijfer nu: '+fmtR(d.rating):'Nog geen cijfer');
+  const sub=f.custom?'Zelf toegevoegd':(d.rating?'Je cijfer nu: '+fmtR(d.rating)+' sterren':'Nog geen cijfer');
   const ol=f.custom?'':origLine(f);
   const rd=f.custom?'':soonDate(f.id);
   const head=`<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom?'':esc(yearLine(f.id))}</div>${rd?`<div class="sub rel">${svg('cal',2)}In de bioscoop vanaf ${fmtDate(rd)}</div>`:''}${ol?`<div class="sub">${esc(ol)}</div>`:''}<div class="sub">${esc(sub)}</div>`;
@@ -1657,30 +1670,55 @@ function drawFilm(){
   <div class="tools" id="ftools">${toolsHtml()}</div>
   ${firstActs}${showScore?`
   ${ed?`<div class="editing"><span>Je bewerkt de kijkbeurt van ${fmtDate(d.logs[cur.edit].d)}</span></div>`:''}
-  <div class="scorebox"><button class="step" data-step="-1" aria-label="1 lager">${svg('min',2.2)}</button>
-    <input class="bignum" id="num" type="text" inputmode="numeric" autocomplete="off" value="${fmtR(cur.rt)}" aria-label="Cijfer van 1 tot 100" style="--sc:${colorOf(cur.rt)}">
-    <button class="step" data-step="1" aria-label="1 hoger">${svg('plus',2.2)}</button></div>
-  <input class="range" id="rng" type="range" min="1" max="100" step="1" value="${cur.rt}" aria-label="Cijfer schuifregelaar">
-  <div class="ends"><span>1</span><span>100</span></div>
+  <div class="starbox" id="stars" style="--sc:${colorOf(cur.rt)}"><div class="srow" id="srow" role="slider" tabindex="0" aria-label="Cijfer in sterren" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${cur.rt/20}">${starsHtml(cur.rt)}</div><span class="sval" id="sval">${fmtR(cur.rt)}</span></div>
+  <input class="range" id="rng" type="range" min="10" max="100" step="2" value="${cur.rt}" aria-label="Cijfer per 0,1 ster">
+  <div class="ends"><span>0,5</span><span>5,0</span></div>
   ${d.logs.length&&!ed?`<label class="switch"><input type="checkbox" id="rwt"${cur.rewatch?' checked':''}><span class="sw"></span><span><b>Opnieuw gekeken</b><small>Zet aan als je de film echt nog een keer hebt gezien</small></span></label>`:''}
   <label class="lab" for="dt">${d.logs.length&&!ed&&!cur.rewatch?'Eerder gezien op':'Gezien op'}</label><input class="field" id="dt" type="date" value="${cur.date}" max="${today()}">
   <label class="lab" for="rev">Korte review</label><textarea class="field" id="rev" maxlength="1000" placeholder="Wat vond je ervan?">${esc(cur.rev)}</textarea>
   <div class="acts"><button class="btn pri" data-act="save">${ed?'Wijziging opslaan':d.logs.length?(cur.rewatch?'Opslaan als nieuwe kijkbeurt':'Cijfer bijwerken'):'Opslaan in logboek'}</button>
   ${ed?'<button class="btn ghost" data-act="canceledit">Bewerken annuleren</button>':`<button class="btn" data-act="watch">${d.watch?'Van kijklijst halen':'Zet op kijklijst'}</button>`}</div>`:''}
-  ${logs.length?`<div class="sect"><h4>Eerder gekeken</h4>`+logs.map(({l,i},k)=>`<div class="past"><div class="h">${l.r?`<span class="sc" style="--sc:${colorOf(l.r)}">${fmtR(l.r)}</span>`:''}<small>${fmtDate(l.d)}${k<logs.length-1?' · herkeken':''}</small></div>${l.rev?`<p>${esc(l.rev)}</p>`:''}<div class="pa"><button data-edit="${i}">Bewerken</button><button class="dng" data-dl="${i}">${cur.confirm==='log'+i?'Tik nogmaals om te verwijderen':'Verwijderen'}</button></div></div>`).join('')+'</div>':''}
+  ${logs.length?`<div class="sect"><h4>Eerder gekeken</h4>`+logs.map(({l,i},k)=>`<div class="past"><div class="h">${l.r?`<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>`:''}<small>${fmtDate(l.d)}${k<logs.length-1?' · herkeken':''}</small></div>${l.rev?`<p>${esc(l.rev)}</p>`:''}<div class="pa"><button data-edit="${i}">Bewerken</button><button class="dng" data-dl="${i}">${cur.confirm==='log'+i?'Tik nogmaals om te verwijderen':'Verwijderen'}</button></div></div>`).join('')+'</div>':''}
   ${detailHtml(f)}
   ${f.custom?`<div class="acts"><button class="btn dng" data-act="rmfilm">${cur.confirm==='film'?'Tik nogmaals: film en kijkbeurten verwijderen':'Film verwijderen'}</button></div>`:''}`,
   hasHero?{full:true,hero:m&&m.b?`<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">`:''}:{full:true});
   if(hasHero)applyTint(f.id);
-  if(cur.roll&&showScore){cur.roll=false;const n=$('#num');if(n)roll(n,Math.max(1,cur.rt-18),cur.rt)}
+  if(cur.roll&&showScore){cur.roll=false;rollStars(Math.max(10,cur.rt-20),cur.rt)}
+}
+function starsHtml(v){
+  let h='';for(let i=0;i<5;i++){const f=Math.max(0,Math.min(1,v/20-i));
+    h+=`<span class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg><span class="sf" style="width:${(f*100).toFixed(1)}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg></span></span>`}
+  return h;
+}
+function paintStars(v){
+  const box=$('#stars');if(!box)return;
+  box.style.setProperty('--sc',colorOf(v));
+  box.querySelectorAll('.sf').forEach((el,i)=>{el.style.width=(Math.max(0,Math.min(1,v/20-i))*100).toFixed(1)+'%'});
+  const sv=$('#sval');if(sv)sv.textContent=fmtR(v);
+  const row=$('#srow');if(row)row.setAttribute('aria-valuenow',(v/20).toFixed(1));
 }
 function setRt(v,from){
-  cur.rt=Math.min(100,Math.max(1,v));
-  const n=$('#num'),r=$('#rng');
-  if(from!=='num')n.value=fmtR(cur.rt);
-  if(from!=='rng')r.value=cur.rt;
-  n.style.setProperty('--sc',colorOf(cur.rt));
+  cur.rt=Math.min(100,Math.max(10,Math.round(v/2)*2));
+  const r=$('#rng');if(r&&from!=='rng')r.value=cur.rt;
+  paintStars(cur.rt);
 }
+function rollStars(from,to){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t0=performance.now(),D=460;
+  const step=t=>{if(!$('#stars'))return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);paintStars(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else paintStars(cur?cur.rt:to)};
+  paintStars(from);requestAnimationFrame(step);
+}
+/* over de sterren tikken of vegen: halve sterren; de balk eronder: per 0,1 ster */
+let starDrag=false;
+function starFromX(e){const row=$('#srow');if(!row)return;const r=row.getBoundingClientRect();
+  const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));setRt(Math.max(10,Math.ceil(f*10)*10),'stars');
+  if(navigator.vibrate)try{navigator.vibrate(5)}catch(_){}}
+document.addEventListener('pointerdown',e=>{if(!cur||!e.target.closest('#srow'))return;e.preventDefault();starDrag=true;starFromX(e)});
+document.addEventListener('pointermove',e=>{if(starDrag)starFromX(e)});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{starDrag=false}));
+document.addEventListener('keydown',e=>{if(!cur||e.target.id!=='srow')return;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setRt(cur.rt+10,'stars')}
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setRt(cur.rt-10,'stars')}});
 
 /* --- persoon --- */
 const PCRED=new Map();
@@ -1693,7 +1731,7 @@ function myFilmsWith(pid){
 }
 function personBody(desc){
   const mine=myFilmsWith(desc.id),rated=mine.filter(x=>x.d.rating);
-  let h=rated.length?`<p class="hint" style="margin-top:4px">Je gaf gemiddeld <b style="color:${colorOf(Math.round(mean(rated.map(x=>x.d.rating))))}">${fmtR(Math.round(mean(rated.map(x=>x.d.rating))))}</b> voor ${rated.length} ${rated.length===1?'film':'films'}</p>`:'';
+  let h=rated.length?`<p class="hint" style="margin-top:4px">Je gaf gemiddeld <b style="color:${colorOf(Math.round(mean(rated.map(x=>x.d.rating))))}">${starI}${fmtR(Math.round(mean(rated.map(x=>x.d.rating))))}</b> voor ${rated.length} ${rated.length===1?'film':'films'}</p>`:'';
   h+=`<div class="sect"><h4>Jouw films</h4>${mine.length?`<ul class="list">${mine.map(x=>filmRow({id:x.d.id,t:x.d.t},x.role)).join('')}</ul>`:'<p class="small" style="margin-top:0">Je hebt nog geen films van deze persoon gelogd.</p>'}</div>`;
   const pc=PCRED.get(desc.id);
   if(pc&&pc.length){const ids=new Set(mine.map(x=>x.d.id));const other=pc.filter(x=>!ids.has(x.id)).slice(0,20);
@@ -1754,7 +1792,7 @@ function drawWrapped(desc){
   const pr=e=>e?`<ul class="people">${personRow({id:e.id,name:e.name,ph:e.ph,sum:e.sum,n:e.c||1},e.n+' '+(e.n===1?'film':'films')+' dit jaar')}</ul>`:'';
   openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">Jouw ${y}</h3>
   <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} ${films.size===1?'film':'verschillende films'}</div>
-  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MKORT[busy])}</span><small>drukste maand: ${MAAND[busy]}, ${mo[busy].n} ${mo[busy].n===1?'film':'films'}</small></div></div>
+  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?starI+fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MKORT[busy])}</span><small>drukste maand: ${MAAND[busy]}, ${mo[busy].n} ${mo[busy].n===1?'film':'films'}</small></div></div>
   ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}${pbadge(x.r)}<b>${esc(x.d.t)}</b></button></div>`}).join('')}</div></div>`:''}
   <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
   <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
@@ -1827,8 +1865,8 @@ async function exportBackup(){
 function validDoc(x){return x&&typeof x==='object'&&(typeof x.id==='number'||typeof x.id==='string')&&typeof x.t==='string'}
 function cleanDoc(x){
   const id=typeof x.id==='string'&&/^\d+$/.test(x.id)?+x.id:x.id;
-  const logs=Array.isArray(x.logs)?x.logs.filter(l=>l&&typeof l==='object').map(l=>({d:/^\d{4}-\d\d-\d\d$/.test(l.d)?l.d:today(),r:+l.r>0?Math.min(100,Math.max(1,Math.round(+l.r))):null,rev:String(l.rev||'').slice(0,1000),at:l.at||0})):[];
-  const rating=x.rating?Math.min(100,Math.max(1,Math.round(x.rating))):null;
+  const logs=Array.isArray(x.logs)?x.logs.filter(l=>l&&typeof l==='object').map(l=>({d:/^\d{4}-\d\d-\d\d$/.test(l.d)?l.d:today(),r:+l.r>0?toStep(+l.r):null,rev:String(l.rev||'').slice(0,1000),at:l.at||0})):[];
+  const rating=x.rating?toStep(x.rating):null;
   const o={key:keyOf(id),id,t:x.t.slice(0,300),custom:!!x.custom,rating,watch:!!x.watch,watchAt:x.watchAt||(x.watch?x.upd||Date.now():undefined),logs,upd:x.upd||Date.now()};
   if(x.fav)o.fav=+x.fav||Date.now();
   return o;
@@ -1917,7 +1955,7 @@ async function importLetterboxd(fileList){
     if(!diary.length&&!ratings.length&&!watched.length&&!wl.length){toast('Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.');closeSheet();return}
     const F=new Map(),K=r=>norm(r.Name)+'|'+(r.Year||'');
     const film=r=>{const k=K(r);let x=F.get(k);if(!x){x={name:String(r.Name||'').trim(),year:String(r.Year||'').trim(),logs:[],rating:null,seen:false,wl:0};F.set(k,x)}return x};
-    const stars=v=>{const n=parseFloat(String(v||'').replace(',','.'));return n>0?Math.min(100,Math.max(1,Math.round(n*20))):null};
+    const stars=v=>{const n=parseFloat(String(v||'').replace(',','.'));return n>0?toStep(n*20):null};
     const okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||'').trim())?String(v).trim():'';
     const atOf=(v,i)=>(Date.parse(okD(v)||'2000-01-01')||0)+i;
     diary.forEach((r,i)=>{if(!r.Name)return;const d=okD(r['Watched Date'])||okD(r.Date);if(!d)return;film(r).logs.push({d,r:stars(r.Rating),rev:'',at:atOf(r.Date,i)})});
@@ -2034,7 +2072,9 @@ async function shareCard(){
   wrapText(x,f.t,940,2).forEach(ln=>{x.fillText(ln,W/2,y);y+=96});
   const sub=[m&&m.y,m&&m.dir&&m.dir[0]&&m.dir[0][1]].filter(Boolean).join('  ·  ');
   if(sub){x.font='500 38px -apple-system, system-ui, sans-serif';x.fillStyle='#8A9DB8';x.fillText(sub,W/2,y-20);y+=40}
-  if(l.r){x.font='800 230px Marquee, sans-serif';x.fillStyle=colorOf(l.r);x.fillText(fmtR(l.r),W/2,y+190);y+=240}
+  if(l.r){x.font='800 230px Marquee, sans-serif';x.fillStyle=colorOf(l.r);const tx=fmtR(l.r),tw=x.measureText(tx).width,ss=150,gap=24,x0=W/2-(ss+gap+tw)/2;
+    x.save();x.translate(x0,y+190-ss*0.86);x.scale(ss/24,ss/24);x.fill(new Path2D(STAR_P));x.restore();
+    x.textAlign='left';x.fillText(tx,x0+ss+gap,y+190);x.textAlign='center';y+=240}
   if(l.rev){x.font='400 40px -apple-system, system-ui, sans-serif';x.fillStyle='#C9D4E3';const lines=wrapText(x,'“'+l.rev+'”',900,Math.max(1,Math.min(4,Math.floor((H-200-y)/54))));lines.forEach(ln=>{x.fillText(ln,W/2,y+30);y+=54})}
   x.font='500 34px -apple-system, system-ui, sans-serif';x.fillStyle='#8A9DB8';x.fillText('Gezien op '+fmtDate(l.d),W/2,H-150);
   x.font='700 48px Kop, serif';x.fillStyle='#4C9DFF';x.fillText('KijkBoek',W/2,H-80);
@@ -2203,7 +2243,7 @@ document.addEventListener('click',async e=>{
     if(await saveDoc(d)){toast(d.fav?'Toegevoegd aan je favorieten':'Uit je favorieten gehaald');$('#ftools').innerHTML=toolsHtml();render()}
     return}
   if(act==='save'){
-    const v=parseR($('#num').value);if(v!==null)cur.rt=v;
+    cur.rt=toStep(cur.rt)||70;
     const entry={d:cur.date||today(),r:cur.rt,rev:cur.rev.trim(),at:Date.now()};
     const wasWatch=d.watch,editing=cur.edit!==null;
     const updating=!editing&&d.logs.length>0&&!cur.rewatch;
@@ -2260,7 +2300,6 @@ document.addEventListener('input',e=>{
     $('#fres').innerHTML=fresHtml(desc);clearTimeout(fqT);fqT=setTimeout(async()=>{await fSearch(desc);if(topS()===desc){const fr=$('#fres');if(fr)fr.innerHTML=fresHtml(desc)}},350);return}
   if(!cur)return;
   if(el.id==='rng')setRt(+el.value,'rng');
-  else if(el.id==='num'){const v=parseR(el.value);if(v!==null)setRt(v,'num')}
   else if(el.id==='rwt'){cur.rewatch=el.checked;const L=latest(cur.d);
     if(cur.rewatch){cur.date=today();cur.rev=''}else if(L){cur.date=L.d;cur.rev=L.rev||''}
     drawKeep()}
@@ -2357,6 +2396,23 @@ async function fixLetterboxdOnce(){
   return changed.length;
 }
 /* eenmalig: alle 'herkeken' films terug naar één kijkbeurt (eerste kijkdatum, laatste beoordeling) */
+/* eenmalig: cijfers van 1 tot 100 naar sterren (naar boven afgerond op 0,1 ster); de oude cijfers blijven bewaard */
+async function starsOnce(){
+  if(localStorage.getItem('kb-fix-sterren1'))return 0;
+  const changed=[],before=[];
+  for(const d of S.docs.values()){
+    const nr=d.rating?toStep(d.rating):null;let diff=nr!==(d.rating||null);
+    const logs=d.logs.map(l=>{const r=l.r?toStep(l.r):null;if(r!==(l.r||null))diff=true;return {...l,r}});
+    if(!diff)continue;
+    before.push(JSON.parse(JSON.stringify(d)));d.logs=logs;d.rating=nr;changed.push(d);
+  }
+  if(changed.length){
+    try{localStorage.setItem('kb-voor-sterren',JSON.stringify(before))}catch(e){}
+    try{await Store.putMany(changed)}catch(e){return 0}
+  }
+  localStorage.setItem('kb-fix-sterren1','1');
+  return changed.length;
+}
 async function mergeRewatchesOnce(){
   if(localStorage.getItem('kb-fix-rw1'))return 0;
   const changed=[],before=[];
@@ -2625,7 +2681,8 @@ setTimeout(healViewport,600);
   await Store.open();
   try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
   try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
-  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=oldListsOnce();
+  const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=oldListsOnce(),n4=await starsOnce();
+  if(n4)setTimeout(()=>toast('Je cijfers staan nu in sterren'),3200);
   if(n3)setTimeout(()=>toast(`${n3===1?'1 oude lijst':n3+' oude lijsten'} teruggezet`),4800);
   if(n1||n2)setTimeout(()=>toast(`${n1+n2>1?(n1+n2)+' films':'1 film'} opgeruimd: één kijkbeurt per film, met je laatste cijfer`),2700);
   render();orient();
