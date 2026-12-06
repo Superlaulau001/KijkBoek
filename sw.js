@@ -1,6 +1,6 @@
 // KijkBoek service worker: bewaart de app en de filmlijst op de telefoon, zodat alles offline werkt.
 // Verhoog VERSIE bij elke update, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'kijkboek-8.6';
+const VERSIE = 'kijkboek-8.9';
 const BESTANDEN = [
   './',
   'index.html',
@@ -12,7 +12,8 @@ const BESTANDEN = [
   'fonts/tekst-700.woff2',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'icons/tmdb.svg'
 ];
 
 self.addEventListener('install', e => {
