@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0D1828">
+<title>Privacybeleid – KijkBoek</title>
+<style>
+@font-face{font-family:Kop;src:url(fonts/kop-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Tekst;src:url(fonts/tekst-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Tekst;src:url(fonts/tekst-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--nacht:#0D1828;--zaal:#14233A;--rand:#243856;--doek:#E8EEF7;--mist:#8A9DB8;--straal:#7FB4FF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--nacht);color:var(--doek);font:16px/1.6 Tekst,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 56px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
+.merk{font-family:Kop,Georgia,serif;font-weight:700;font-size:20px;color:var(--doek);text-decoration:none}
+.taal{display:flex;background:var(--zaal);border:1px solid var(--rand);border-radius:999px;padding:3px}
+.taal button{font:700 14px Tekst,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.taal button[aria-pressed="true"]{background:var(--doek);color:var(--nacht)}
+h1{font-family:Kop,Georgia,serif;font-weight:700;font-size:34px;line-height:1.1;margin:28px 0 6px;letter-spacing:-.01em}
+h2{font-family:Kop,Georgia,serif;font-weight:700;font-size:22px;line-height:1.2;margin:40px 0 10px;padding-top:22px;border-top:1px solid var(--rand)}
+h3{font-size:16px;margin:22px 0 6px}
+p,li{color:var(--doek)}
+.datum{color:var(--mist);margin:0}
+.kort{background:var(--zaal);border:1px solid var(--rand);border-radius:16px;padding:6px 20px;margin-top:26px}
+.kort li{margin:8px 0}
+ul{padding-left:20px}
+a{color:var(--straal)}
+.tabel{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rand)}
+th{color:var(--mist);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{font-weight:700;width:28%}
+.klein{color:var(--mist);font-size:14px}
+@media (max-width:600px){
+  .tabel table,.tabel tbody,.tabel tr,.tabel td{display:block;min-width:0;width:auto}
+  .tabel thead{display:none}
+  .tabel tr{background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:12px 16px;margin:10px 0}
+  .tabel td{border:0;padding:2px 0}
+  .tabel td:first-child{width:auto;font-size:16px;margin-bottom:4px}
+  .tabel td:nth-child(3){color:var(--mist);font-size:13.5px;margin-top:6px}
+  [data-lang="nl"] .tabel td:nth-child(3)::before{content:"Grondslag: "}
+  [data-lang="en"] .tabel td:nth-child(3)::before{content:"Legal basis: "}
+}
+.vul{background:#FFE36E;color:#1a1400;border-radius:4px;padding:0 5px;font-weight:700}
+.concept{background:#3a3214;border:1px solid #6b5a1c;color:#FFE9A3;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:20px}
+[data-lang]{display:none}
+html[lang="nl"] [data-lang="nl"],html[lang="en"] [data-lang="en"]{display:block}
+footer{margin-top:48px;color:var(--mist);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="merk" href="./">KijkBoek</a>
+  <div class="taal" role="group" aria-label="Taal / Language">
+    <button type="button" data-zet="nl" aria-pressed="true">NL</button>
+    <button type="button" data-zet="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<!-- Melding voor Laurens: verdwijnt vanzelf zodra er geen gele invulplekken meer in de pagina staan. -->
+<div class="concept" id="concept">Concept: de gele stukken moeten nog ingevuld worden voordat deze pagina gebruikt wordt. / Draft: the yellow parts still need to be filled in.</div>
+
+<!-- ======================= NEDERLANDS ======================= -->
+<article data-lang="nl">
+<h1>Privacybeleid</h1>
+<p class="datum">Laatst bijgewerkt: <span class="vul">[datum van publicatie]</span></p>
+
+<div class="kort">
+<ul>
+  <li>We bewaren alleen wat nodig is om KijkBoek te laten werken: je account, je films, cijfers, reviews, lijsten en wie je volgt.</li>
+  <li>Er zijn geen advertenties, geen trackers en geen analysediensten. We verkopen je gegevens niet en delen ze niet voor reclame.</li>
+  <li>Je profiel is standaard openbaar. Je kunt het op privé zetten.</li>
+  <li>Je kunt je gegevens altijd in de app downloaden en je account in de app verwijderen.</li>
+</ul>
+</div>
+
+<h2>1. Wie wij zijn</h2>
+<p>KijkBoek is een app om films bij te houden, te beoordelen en te ontdekken. KijkBoek wordt gemaakt door Laurens Oegema in Nederland. Hij is verantwoordelijk voor de verwerking van je persoonsgegevens (de “verwerkingsverantwoordelijke” onder de AVG).</p>
+<p>Vragen over je privacy? Mail naar <span class="vul">[e-mailadres]</span>.</p>
+
+<h2>2. Welke gegevens we bewaren en waarom</h2>
+<div class="tabel"><table>
+<thead><tr><th>Gegevens</th><th>Waarvoor</th><th>Grondslag</th></tr></thead>
+<tbody>
+<tr><td>Account</td><td>E-mailadres, gebruikersnaam en wachtwoord (alleen versleuteld opgeslagen). Om je account aan te maken, in te loggen en accountmails te sturen, zoals een bevestiging of een nieuw wachtwoord.</td><td>Uitvoering van de overeenkomst</td></tr>
+<tr><td>Profiel</td><td>Wat je zelf invult, zoals een profielfoto of een korte tekst. Om je profiel aan anderen te tonen.</td><td>Uitvoering van de overeenkomst</td></tr>
+<tr><td>Films en activiteit</td><td>Welke films je hebt gezien en wanneer, je cijfers, reviews, kijklijst en eigen lijsten. Dit is waar de app om draait.</td><td>Uitvoering van de overeenkomst</td></tr>
+<tr><td>Volgen</td><td>Wie je volgt en wie jou volgt. Om de activiteit van vrienden te tonen.</td><td>Uitvoering van de overeenkomst</td></tr>
+<tr><td>Voorkeuren</td><td>De streamingdiensten die je kiest en je land. Om te laten zien waar je een film kunt kijken.</td><td>Uitvoering van de overeenkomst</td></tr>
+<tr><td>Meldingen en blokkades</td><td>Meldingen die jij doet of die over jouw inhoud gaan, en wie je hebt geblokkeerd. Om de app veilig te houden en meldingen af te handelen.</td><td>Wettelijke verplichting en gerechtvaardigd belang</td></tr>
+<tr><td>Technische gegevens</td><td>IP-adres, tijdstip, app-versie en type toestel, in de logbestanden van de server. Om storingen op te lossen en misbruik tegen te gaan.</td><td>Gerechtvaardigd belang</td></tr>
+<tr><td>Contact</td><td>Wat je ons mailt. Om je vraag te beantwoorden.</td><td>Gerechtvaardigd belang</td></tr>
+</tbody>
+</table></div>
+<p>Sommige instellingen, zoals de weergave, worden alleen op je eigen telefoon bewaard en niet naar ons gestuurd.</p>
+<p>We gebruiken je gegevens niet voor advertenties, verkopen ze niet en maken geen profiel van je voor reclame. We gebruiken geen cookies of trackers om je te volgen, in de app of op deze website.</p>
+
+<h2>3. Wat anderen kunnen zien</h2>
+<p>Je profiel is <b>standaard openbaar</b>. Iedereen met de app kan dan zien:</p>
+<ul>
+  <li>je gebruikersnaam, profielfoto en profieltekst;</li>
+  <li>je gekeken films, cijfers, reviews en lijsten;</li>
+  <li>wie je volgt en wie jou volgt.</li>
+</ul>
+<p>Zet je je profiel op <b>privé</b>, dan zien alleen mensen die je als volger goedkeurt je films, cijfers, reviews en lijsten. Je gebruikersnaam en profielfoto blijven zichtbaar, zodat mensen je kunnen vinden.</p>
+<p>Je e-mailadres, wachtwoord, blokkades en meldingen zijn nooit zichtbaar voor anderen.</p>
+
+<h2>4. Diensten waarmee we werken</h2>
+<p>Voor een paar onderdelen gebruiken we andere bedrijven.</p>
+<h3>Diensten die gegevens voor ons bewaren</h3>
+<p>Deze bedrijven verwerken gegevens alleen in onze opdracht. Met elk van hen hebben we een verwerkersovereenkomst.</p>
+<ul>
+  <li><b>Server en database:</b> <span class="vul">[naam dienst]</span>, met servers in de EU. Hier staan je account en je activiteit.</li>
+  <li><b>E-mail:</b> <span class="vul">[naam dienst]</span>, voor accountmails.</li>
+</ul>
+<h3>Diensten met een eigen privacybeleid</h3>
+<ul>
+  <li><b>TMDB</b> (The Movie Database) levert de filmgegevens en posters. Je telefoon haalt posters rechtstreeks bij TMDB op; TMDB ziet daarbij je IP-adres, zoals bij elke website. We sturen geen accountgegevens naar TMDB. Zie het <a href="https://www.themoviedb.org/privacy-policy" target="_blank" rel="noopener">privacybeleid van TMDB</a>.</li>
+  <li><b>JustWatch</b> levert via TMDB de gegevens over waar een film te streamen, huren of kopen is. JustWatch krijgt geen gegevens van jou.</li>
+  <li><b>Apple</b> verzorgt de App Store, en crashrapporten als je die in je iPhone-instellingen deelt. Zie het <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">privacybeleid van Apple</a>.</li>
+  <li><b>Streamingdiensten en bioscopen.</b> Tik je op een link naar bijvoorbeeld een streamingdienst, dan open je hun website of app. Daar geldt hun eigen privacybeleid.</li>
+</ul>
+<p>Sommige van deze diensten, zoals TMDB en Apple, kunnen gegevens buiten de EU verwerken. Dat valt onder hun eigen privacybeleid.</p>
+
+<h2>5. Hoe lang we gegevens bewaren</h2>
+<ul>
+  <li><b>Je account en activiteit:</b> zolang je account bestaat.</li>
+  <li><b>Na het verwijderen van je account:</b> je gegevens zijn meteen uit de app verdwenen en binnen 30 dagen ook uit de back-ups. Reviews en lijsten verdwijnen ook voor anderen.</li>
+  <li><b>Logbestanden van de server:</b> maximaal 30 dagen.</li>
+  <li><b>Meldingen en besluiten daarover:</b> tot 6 maanden na afhandeling, zodat je bezwaar kunt maken.</li>
+  <li><b>Mail aan ons:</b> tot een jaar nadat je vraag is afgehandeld.</li>
+</ul>
+
+<h2>6. Jouw rechten</h2>
+<p>Onder de AVG heb je het recht om:</p>
+<ul>
+  <li><b>je gegevens in te zien en te downloaden.</b> In de app via Gegevens → Mijn gegevens downloaden. Je krijgt dan een bestand met al je films, cijfers, reviews en lijsten.</li>
+  <li><b>je gegevens aan te passen.</b> Dat kan direct in de app.</li>
+  <li><b>je account te verwijderen.</b> In de app via Gegevens → Account verwijderen. Daarvoor hoef je niet te mailen.</li>
+  <li><b>bezwaar te maken</b> tegen het gebruik van je gegevens, of te vragen het gebruik te beperken.</li>
+</ul>
+<p>Voor alles wat je niet zelf in de app kunt regelen, mail je naar <span class="vul">[e-mailadres]</span>. We reageren binnen een maand.</p>
+<p>Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de <a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">Autoriteit Persoonsgegevens</a>.</p>
+
+<h2>7. Minimumleeftijd</h2>
+<p>KijkBoek is voor mensen van 16 jaar en ouder. Merken we dat een account van iemand jonger is, dan verwijderen we dat account.</p>
+
+<h2>8. Beveiliging</h2>
+<p>Alle verbindingen tussen de app en de server zijn versleuteld. Wachtwoorden bewaren we alleen versleuteld, zodat ook wij ze niet kunnen lezen. Alleen de maker van KijkBoek heeft toegang tot de gegevens op de server.</p>
+<p>Gaat er toch iets mis en lekken er gegevens uit, dan melden we dat binnen 72 uur bij de Autoriteit Persoonsgegevens. Loop jij daardoor risico, dan laten we het jou ook weten.</p>
+
+<h2>9. Wijzigingen</h2>
+<p>Verandert dit privacybeleid, dan passen we de datum bovenaan aan. Bij grote wijzigingen laten we het je ook in de app weten.</p>
+
+<h2>10. Contact</h2>
+<p>Laurens Oegema, maker van KijkBoek<br>E-mail: <span class="vul">[e-mailadres]</span></p>
+</article>
+
+<!-- ======================= ENGLISH ======================= -->
+<article data-lang="en">
+<h1>Privacy Policy</h1>
+<p class="datum">Last updated: <span class="vul">[date of publication]</span></p>
+
+<div class="kort">
+<ul>
+  <li>We only keep what KijkBoek needs to work: your account, your films, ratings, reviews, lists and who you follow.</li>
+  <li>There are no ads, no trackers and no analytics services. We do not sell your data or share it for advertising.</li>
+  <li>Your profile is public by default. You can make it private.</li>
+  <li>You can always download your data in the app and delete your account in the app.</li>
+</ul>
+</div>
+
+<h2>1. Who we are</h2>
+<p>KijkBoek is an app to log, rate and discover films. KijkBoek is made by Laurens Oegema in the Netherlands. He is responsible for processing your personal data (the “controller” under the GDPR).</p>
+<p>Questions about your privacy? Email <span class="vul">[email address]</span>.</p>
+
+<h2>2. What data we keep and why</h2>
+<div class="tabel"><table>
+<thead><tr><th>Data</th><th>Purpose</th><th>Legal basis</th></tr></thead>
+<tbody>
+<tr><td>Account</td><td>Email address, username and password (stored only in encrypted form). To create your account, sign you in and send account emails, such as a confirmation or a password reset.</td><td>Performance of the contract</td></tr>
+<tr><td>Profile</td><td>What you add yourself, such as a profile photo or a short bio. To show your profile to others.</td><td>Performance of the contract</td></tr>
+<tr><td>Films and activity</td><td>Which films you watched and when, your ratings, reviews, watchlist and your own lists. This is what the app is about.</td><td>Performance of the contract</td></tr>
+<tr><td>Following</td><td>Who you follow and who follows you. To show what your friends are watching.</td><td>Performance of the contract</td></tr>
+<tr><td>Preferences</td><td>The streaming services you choose and your country. To show where you can watch a film.</td><td>Performance of the contract</td></tr>
+<tr><td>Reports and blocks</td><td>Reports you make or that concern your content, and who you have blocked. To keep the app safe and handle reports.</td><td>Legal obligation and legitimate interest</td></tr>
+<tr><td>Technical data</td><td>IP address, time, app version and device type, in the server logs. To fix problems and prevent abuse.</td><td>Legitimate interest</td></tr>
+<tr><td>Contact</td><td>What you email us. To answer your question.</td><td>Legitimate interest</td></tr>
+</tbody>
+</table></div>
+<p>Some settings, such as display options, are only stored on your own phone and are not sent to us.</p>
+<p>We do not use your data for advertising, do not sell it and do not build an advertising profile of you. We do not use cookies or trackers to follow you, in the app or on this website.</p>
+
+<h2>3. What others can see</h2>
+<p>Your profile is <b>public by default</b>. Anyone using the app can then see:</p>
+<ul>
+  <li>your username, profile photo and bio;</li>
+  <li>the films you watched, your ratings, reviews and lists;</li>
+  <li>who you follow and who follows you.</li>
+</ul>
+<p>If you make your profile <b>private</b>, only followers you approve can see your films, ratings, reviews and lists. Your username and profile photo stay visible so people can find you.</p>
+<p>Your email address, password, blocks and reports are never visible to others.</p>
+
+<h2>4. Services we work with</h2>
+<p>We use other companies for a few parts of the app.</p>
+<h3>Services that store data for us</h3>
+<p>These companies only process data on our behalf. We have a data processing agreement with each of them.</p>
+<ul>
+  <li><b>Server and database:</b> <span class="vul">[service name]</span>, with servers in the EU. This is where your account and activity are stored.</li>
+  <li><b>Email:</b> <span class="vul">[service name]</span>, for account emails.</li>
+</ul>
+<h3>Services with their own privacy policy</h3>
+<ul>
+  <li><b>TMDB</b> (The Movie Database) provides film data and posters. Your phone loads posters directly from TMDB; TMDB sees your IP address, as with any website. We do not send any account data to TMDB. See <a href="https://www.themoviedb.org/privacy-policy" target="_blank" rel="noopener">TMDB's privacy policy</a>.</li>
+  <li><b>JustWatch</b> provides, through TMDB, the data on where a film can be streamed, rented or bought. JustWatch does not receive any data from you.</li>
+  <li><b>Apple</b> runs the App Store, and handles crash reports if you share them in your iPhone settings. See <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's privacy policy</a>.</li>
+  <li><b>Streaming services and cinemas.</b> If you tap a link to, for example, a streaming service, you open their website or app. Their own privacy policy applies there.</li>
+</ul>
+<p>Some of these services, such as TMDB and Apple, may process data outside the EU. This is covered by their own privacy policies.</p>
+
+<h2>5. How long we keep data</h2>
+<ul>
+  <li><b>Your account and activity:</b> as long as your account exists.</li>
+  <li><b>After you delete your account:</b> your data is removed from the app immediately and from backups within 30 days. Reviews and lists also disappear for others.</li>
+  <li><b>Server logs:</b> up to 30 days.</li>
+  <li><b>Reports and decisions about them:</b> up to 6 months after they are handled, so you can appeal.</li>
+  <li><b>Emails to us:</b> up to one year after your question is handled.</li>
+</ul>
+
+<h2>6. Your rights</h2>
+<p>Under the GDPR you have the right to:</p>
+<ul>
+  <li><b>access and download your data.</b> In the app via Settings → Download my data. You get a file with all your films, ratings, reviews and lists.</li>
+  <li><b>correct your data.</b> You can do this directly in the app.</li>
+  <li><b>delete your account.</b> In the app via Settings → Delete account. You don't need to email us.</li>
+  <li><b>object</b> to the use of your data, or ask us to restrict it.</li>
+</ul>
+<p>For anything you can't do yourself in the app, email <span class="vul">[email address]</span>. We respond within one month.</p>
+<p>If you disagree with how we handle your data, you can file a complaint with the Dutch Data Protection Authority, the <a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">Autoriteit Persoonsgegevens</a>.</p>
+
+<h2>7. Minimum age</h2>
+<p>KijkBoek is for people aged 16 and over. If we find out that an account belongs to someone younger, we delete that account.</p>
+
+<h2>8. Security</h2>
+<p>All connections between the app and the server are encrypted. Passwords are only stored in encrypted form, so we cannot read them either. Only the maker of KijkBoek has access to the data on the server.</p>
+<p>If something goes wrong and data leaks, we report it to the Autoriteit Persoonsgegevens within 72 hours. If this puts you at risk, we will tell you as well.</p>
+
+<h2>9. Changes</h2>
+<p>If this privacy policy changes, we update the date at the top. For major changes we will also let you know in the app.</p>
+
+<h2>10. Contact</h2>
+<p>Laurens Oegema, maker of KijkBoek<br>Email: <span class="vul">[email address]</span></p>
+</article>
+
+<footer>
+  <p data-lang="nl">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  <p data-lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var root=document.documentElement;
+  function zet(l){
+    root.lang=l;
+    document.title=l==='en'?'Privacy Policy – KijkBoek':'Privacybeleid – KijkBoek';
+    document.querySelectorAll('[data-zet]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.zet===l?'true':'false')});
+    try{history.replaceState(null,'',l==='en'?'?lang=en':location.pathname)}catch(e){}
+  }
+  var q=new URLSearchParams(location.search).get('lang');
+  var start=q==='en'||q==='nl'?q:((navigator.language||'nl').toLowerCase().indexOf('nl')===0?'nl':'en');
+  zet(start);
+  document.querySelectorAll('[data-zet]').forEach(function(b){b.addEventListener('click',function(){zet(b.dataset.zet)})});
+  if(!document.querySelector('.vul'))document.getElementById('concept').remove();
+})();
+</script>
+</body>
+</html>

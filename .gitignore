@@ -1,0 +1,26 @@
+# Geheimen: nooit uploaden
+.env
+.env.*
+!.env.example
+
+# Persoonlijke Claude Code-instellingen
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Mac
+.DS_Store
+
+# Screenshots en testbestanden van Claude
+Claude outputs/
+
+# Node en builds
+node_modules/
+dist/
+
+# Supabase CLI (lokale tijdelijke bestanden)
+supabase/.temp/
+supabase/.branches/
+
+# Capacitor / iOS (komt later)
+ios/App/Pods/
+ios/App/App/public/
