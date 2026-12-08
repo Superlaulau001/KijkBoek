@@ -31,7 +31,9 @@ Een echte iOS-app in de App Store (eerst alleen Nederland), met accounts en soci
 
 ## Wat niet mag
 - Geen tracking, analytics of advertenties toevoegen (het privacybeleid belooft dat).
-- TMDB-logo + de zin "This product uses the TMDB API but is not endorsed or certified by TMDB." en de JustWatch-vermelding bij streaminggegevens moeten blijven.
+- TMDB-logo + de zin "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." en de JustWatch-vermelding bij streaminggegevens moeten blijven.
+- TMDB-gegevens (ook in caches, IndexedDB en straks Supabase) maximaal 6 maanden bewaren; daarna verversen of verwijderen.
+- TMDB-gegevens nooit gebruiken voor AI of machine learning (niet om modellen te trainen, niet als invoer voor een AI-model).
 - Letterboxd alleen in tekst noemen, geen logo.
 - Sla je nieuwe persoonsgegevens op, zeg het dan, zodat `privacy.html` wordt bijgewerkt.
 

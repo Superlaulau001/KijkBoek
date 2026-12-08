@@ -2023,7 +2023,7 @@ function drawSettings(desc){
     <div class="acts"><button class="btn" data-act="keydel">TMDB-sleutel verwijderen</button></div>`
   :`<p class="small" style="margin-top:0">Plak je eigen TMDB API Key voor posters, cast, streamingdiensten en meer. De sleutel blijft op deze telefoon.</p><div class="keyrow"><input class="field" id="tk" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="API Key"><button class="btn pri" data-act="keysave">Koppelen</button></div>`}
   <label class="lab">Over KijkBoek</label>
-  <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>
+  <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">Filmgegevens en posters komen van TMDB. Gegevens over streaming, huren en kopen komen van JustWatch.</p>
   ${CLIPS_AAN?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
   <div class="acts"><button class="btn dng" data-act="wipe">${desc&&desc.confirm?'Tik nogmaals: alles wissen':'Alles wissen'}</button></div>
@@ -2562,7 +2562,7 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='9.2';
+const VERSION='9.3';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
