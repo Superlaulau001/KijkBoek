@@ -30,3 +30,6 @@ ios/App/App/public/
 
 # Persoonlijke editor-instellingen
 .vscode/
+
+# snapshots van de Playwright-browsertool (kunnen persoonsgegevens bevatten)
+.playwright-mcp/
