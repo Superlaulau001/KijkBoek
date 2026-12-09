@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "test": "node --test test/",
+    "regels": "node tools/check-regels.mjs",
     "check": "node tools/check-undeclared.mjs src/legacy/app.js src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js"
   },
   "devDependencies": {

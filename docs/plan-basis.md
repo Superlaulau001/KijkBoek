@@ -130,6 +130,6 @@ App opent, alle tabs, film openen + cijfer geven + sterren slepen, kijklijst, li
 
 ## Verificatie
 
-- Na elke JS-wijziging: `npm run build` en `node --test`.
+- Na elke JS-wijziging: `npm run build` en `node --test`. `npm run regels` controleert de grep-regels hieronder automatisch (ook via de hook na elke bewerking).
 - `npm run preview`: service worker, offline herladen, console zonder fouten. Vanaf stap 10 ook in de iOS-simulator.
 - grep-controles: geen `api.themoviedb.org` buiten `core/tmdb`; geen `localStorage`/`indexedDB` buiten `core/store` en `core/settings`; geen hex-kleuren buiten `tokens.css`; geen `CLIPS_AAN`; geen bestand boven ~300 regels; backup-import alleen in `features/dev`.

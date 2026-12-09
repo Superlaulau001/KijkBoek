@@ -27,3 +27,6 @@ supabase/.branches/
 # Capacitor / iOS (komt later)
 ios/App/Pods/
 ios/App/App/public/
+
+# Persoonlijke editor-instellingen
+.vscode/

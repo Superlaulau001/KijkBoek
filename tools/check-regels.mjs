@@ -1,0 +1,84 @@
+// Controleert de architectuurregels uit CLAUDE.md. Gebruik: npm run regels
+// Faalt (exit 1) bij een overtreding. src/legacy/ is tijdelijk uitgezonderd
+// (wordt in stap 5 opgesplitst en in stap 9 verwijderd).
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const SRC = join(ROOT, 'src');
+const MAX_REGELS = 300;
+
+// Bewuste uitzonderingen: pad -> regels die daar niet gelden (met reden).
+const UITZONDERING = {
+  'src/pwa/sw.template.js': ['fetch'], // de service worker zelf
+  'src/core/rating-color.js': ['hex'], // naar tokens: zie docs/later.md
+};
+const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((naam) => {
+    const pad = join(dir, naam);
+    return statSync(pad).isDirectory() ? walk(pad) : [pad];
+  });
+}
+
+const bestanden = walk(SRC)
+  .map((p) => relative(ROOT, p).split(sep).join('/'))
+  .filter((p) => !p.startsWith('src/legacy/'));
+
+const fouten = [];
+const fout = (pad, regel, tekst) => fouten.push(`${pad}${regel ? ':' + regel : ''}  ${tekst}`);
+
+// Zoek een patroon per regel; commentaarregels tellen niet mee.
+function zoek(pad, patroon, melding) {
+  readFileSync(join(ROOT, pad), 'utf8').split('\n').forEach((r, i) => {
+    const t = r.trim();
+    if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
+    if (patroon.test(r)) fout(pad, i + 1, melding);
+  });
+}
+
+for (const pad of bestanden) {
+  const isJs = pad.endsWith('.js');
+  const isCss = pad.endsWith('.css');
+  const inCore = pad.startsWith('src/core/');
+
+  // 1. Opslag en netwerk alleen in core/
+  if (isJs && !inCore) {
+    zoek(pad, /\b(localStorage|sessionStorage|indexedDB)\b/, 'localStorage/indexedDB alleen in src/core/');
+    if (!mag(pad, 'fetch')) zoek(pad, /\bfetch\s*\(/, 'fetch() alleen in src/core/');
+  }
+
+  // 2. TMDB alleen via core/tmdb
+  if (isJs && !pad.startsWith('src/core/tmdb/')) {
+    zoek(pad, /api\.themoviedb\.org/, 'TMDB-aanroepen alleen via src/core/tmdb/');
+  }
+  if (isJs && pad !== 'src/core/tmdb/client.js') {
+    zoek(pad, /VITE_TMDB_KEY/, 'VITE_TMDB_KEY alleen lezen in src/core/tmdb/client.js');
+  }
+
+  // 3. Kleuren alleen in tokens.css
+  if ((isCss || isJs) && pad !== 'src/styles/tokens.css' && !mag(pad, 'hex')) {
+    zoek(pad, /#[0-9a-fA-F]{3,8}\b(?![\w-])/, 'hex-kleur hoort in src/styles/tokens.css');
+  }
+
+  // 4. Eigen gegevens en realtime niet mengen
+  if (isJs && pad.startsWith('src/core/store/')) {
+    zoek(pad, /core\/realtime|['"]\.\.\/realtime/, 'core/store mag core/realtime niet gebruiken');
+  }
+
+  // 5. Clips via flags.clips, niet de oude constante
+  if (isJs) zoek(pad, /\bCLIPS_AAN\b/, 'gebruik flags.clips in plaats van CLIPS_AAN');
+
+  // 6. Bestandsgrootte
+  if (isJs || isCss) {
+    const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;
+    if (n > MAX_REGELS) fout(pad, 0, `${n} regels (max ~${MAX_REGELS}): splits het bestand`);
+  }
+}
+
+if (fouten.length) {
+  console.error(`Regels: ${fouten.length} overtreding(en)\n` + fouten.map((f) => '  ' + f).join('\n'));
+  process.exit(1);
+}
+console.log(`Regels: ok (${bestanden.length} bestanden)`);
