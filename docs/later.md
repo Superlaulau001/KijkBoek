@@ -24,15 +24,14 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 - `store.exportAll()` ('Mijn gegevens downloaden') heeft nu dezelfde inhoud als de oude backup. Voor de AVG moet hij straks ook de swipe-'nee'-lijst, instellingen en (fase 1/2) accountgegevens bevatten.
 - Thema: `<html data-theme="dark">` staat vast tot de ontwerpfase, omdat de oude opmaak alleen donker kan. Daarna licht/donker volgens het apparaat (tokens zijn er al).
-- De oude CSS (`src/legacy/app.css`) heeft nog veel losse kleuren en px-waarden. Bewuste keuze in stap 5: de CSS blijft in één bestand tot de ontwerpfase, omdat het uiterlijk dan toch opnieuw wordt gemaakt. Dan per feature een `style.css` met alleen tokens.
+- De oude CSS (`src/styles/oud.css`) heeft nog veel losse kleuren en px-waarden. Bewuste keuze in stap 5: de CSS blijft in één bestand tot de ontwerpfase, omdat het uiterlijk dan toch opnieuw wordt gemaakt. Dan per feature een `style.css` met alleen tokens.
 - Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.
-- De oude code roept nog direct `navigator.vibrate` aan (sterren, snel raten): vervangen door `feedback('ster-tik')` e.d.
 - Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`, `peopleStats`.
 - 'Film zelf toevoegen' (sheet `add`) werkt nog, maar er is geen knop naartoe (de zoekpagina zegt wel "voeg de film zelf toe"). In de ontwerpfase een knop toevoegen of de tekst aanpassen.
 - Zoeken → Studio → 'A24' (snelkeuze) geeft "Geen films gevonden" (was al zo in de oude app). Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf; uitzoeken.
 - Teksten "Koppel je TMDB-sleutel bij Gegevens" (Zoeken, Jaaroverzicht) kloppen niet meer nu gebruikers geen eigen sleutel invullen; in de ontwerpfase vervangen door een melding 'TMDB is nu niet bereikbaar'.
 - `src/ui/shelf.js` wordt nog nergens gebruikt; in de ontwerpfase inzetten voor de planken op Start en Ontdek (met ruimte voor een gesponsord item).
-- Stap 9: de herstelacties in `core/store/fixes.js` (`fixLetterboxdOnce`, `mergeRewatchesOnce`, `starsOnce`) zijn alleen voor v2-gegevens. Verwijderen samen met het archief (oude IndexedDB-store `films`, `kb-docs`, `kb-lijsten`, `kb-mensen`, `kb-services`, `kb-swipe-nee`, `kb-voor-*`); daarna kunnen ook de vlaggen `kb-fix-*` weg (nu uitgezonderd bij 'Alles wissen').
+- Omzetcode v2 → v3 (`core/store/migrate.js`, de v2-tak in `local.js`, `archief.js`, `kb-v3-sinds`) pas weghalen als geen toestel meer de oude app heeft: ruim na stap 11 en na de overstap naar accounts (adopt in fase 1). Ook de rooktest-modus `--v2` kan dan weg.
 - Features passen filmdocumenten nog direct aan (`d.logs.push`, `d.logs[i] = …`) en roepen daarna `store.films.put(d)` aan; de store zoekt zelf uit welke kijkbeurten nieuw, gewijzigd of weg zijn. Later eventueel een eigen API (`store.logs.put/remove`), zodat dat vergelijken niet meer nodig is.
 - Lijsten worden nu gesorteerd op `created_at` (nieuwste eerst). Lijsten uit een backup-import komen daardoor op hun oorspronkelijke datum te staan, niet meer achteraan.
 - Reserve-opslag (localStorage, alleen als IndexedDB niet werkt): een schrijfactie over meerdere stores kan halverwege mislukken (opslag vol), zonder transactie zoals in IndexedDB. Zeldzaam; bij de sync opnieuw bekijken.
@@ -43,6 +42,5 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Leeftijdsfilter bij Zoeken gebruikt altijd Kijkwijzer (`certification_country=NL`, `zoeken/cert.js`), ook bij regio US. Bij een echte US-lancering eventueel de Amerikaanse leeftijdsclassificatie (MPAA) per regio.
 - Gekozen streamingdiensten per regio onthouden (nu één selectie; Instellingen toont alleen de diensten die in de huidige regio bestaan).
 - Rooktest: een paar stappen (Start, persoon, zoeken) hebben soms timing-ruis. Beter wachten tot de TMDB-wachtrij leeg is in plaats van een vaste wachttijd.
-- `docs/nieuwe-functie.md` (stappenplan voor een nieuwe functie) bestaat nog niet, terwijl CLAUDE.md en plan-basis ernaar verwijzen. Schrijven, met o.a. vlag, nl/en-teksten (meervoud via `{one, other}`), tokens en de rooktest.
 - 6-maandenregel, randgeval: lukt het verversen van een eigen film maandenlang niet (film verwijderd bij TMDB, of lang offline), dan blijft de titel in je eigen record staan (anders verdwijnt hij uit je dagboek). De meta zelf gaat wel weg na 180 dagen. Eventueel later een datum per eigen record (`tmdb_at`) en dan een melding.
 - Bij het verversen van titels krijgen eigen filmrecords `dirty = 1`. Straks bij de sync: titelwijzigingen van TMDB niet als 'wijziging door de gebruiker' behandelen (of de titel op de server uit de TMDB-cache halen).

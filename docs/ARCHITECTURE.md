@@ -1,6 +1,6 @@
 # Architectuur
 
-Architectuur van de nieuwe basis (zie [plan-basis.md](plan-basis.md)). Sinds stap 5 staat alle code in `src/core`, `src/ui` en `src/features`. Van de oude app is alleen de opmaak over (`src/legacy/app.css`, tot de ontwerpfase).
+Architectuur van de nieuwe basis (zie [plan-basis.md](plan-basis.md)). Sinds stap 5 staat alle code in `src/core`, `src/ui` en `src/features`. Van de oude app is alleen de opmaak over (`src/styles/oud.css`, tot de ontwerpfase; uitgezonderd van de kleur- en lengteregels).
 
 ## Lagen
 
@@ -84,8 +84,8 @@ Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en 
 - `store.exportAll()` ('Mijn gegevens downloaden') en `store.status()`.
 - **Opslag (stap 6):** IndexedDB `kijkboek` versie 3, vorm in `core/store/schema.js`: stores `films_v3` (unieke index `[user_id, key]`), `logs` (kijkbeurten, `film_key`), `lists`, `prefs` (uniek `[user_id, name]`) en `meta` (TMDB-cache). Elk eigen record heeft `id` (uuid), `user_id`, `created_at`, `updated_at`, `deleted_at` en `dirty` (0/1, geïndexeerd).
 - **Schermen merken daar niets van:** ze krijgen filmdocumenten zoals altijd (`{key, id: TMDB-id, t, rating, watch, logs: [{id, d, r, rev, at}]}`). `core/store/records.js` zet om, en vergelijkt bij `put` welke kijkbeurten nieuw, gewijzigd of weg zijn.
-- **Weghalen is zacht** (`deleted_at`); een weggehaalde film krijgt bij opnieuw opslaan zijn oude uuid terug. Uitzondering: `wisAlles()` ('Alles wissen') verwijdert echt, ook het archief en de `kb-*`-sleutels (behalve de `kb-fix-*`-vlaggen).
-- **Omzetten van v2** (`core/store/migrate.js`, aangeroepen in de upgrade-transactie van `local.js`): eerst de snapshot `kb-voor-v3`, lukt die niet dan niets omzetten (store 'niet klaar', weigert schrijven). De oude store `films` en de oude `kb-*`-sleutels blijven staan als archief tot stap 9.
+- **Weghalen is zacht** (`deleted_at`); een weggehaalde film krijgt bij opnieuw opslaan zijn oude uuid terug. Uitzondering: `wisAlles()` ('Alles wissen') verwijdert echt, ook het archief en alle `kb-*`-sleutels.
+- **Omzetten van v2** (`core/store/migrate.js`, aangeroepen in de upgrade-transactie van `local.js`): eerst de snapshot `kb-voor-v3`, lukt die niet dan niets omzetten (store 'niet klaar', weigert schrijven). De oude store `films` en de oude `kb-*`-sleutels blijven staan als archief. Bij het omzetten bewaart `kb-v3-sinds` de datum en de aantallen (`{at, films, logs, lists}`). `local.onderhoudArchief()` (bij elke start) ruimt het archief op na 30 dagen, maar alleen als v3 minstens zoveel records heeft (zacht verwijderde meegeteld); anders blijft het staan met een console-waarschuwing. Het besluit zelf staat puur in `core/store/archief.js`. De omzetcode blijft: toestellen met de oude app zetten pas om na stap 11.
 - Reserve als IndexedDB niet werkt: dezelfde records in localStorage (`kb3-films`, `kb3-logs`, `kb3-lists`, `kb3-prefs`).
 
 ## Auth
@@ -102,7 +102,7 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 
 - `core/actions`: één klik-luisteraar (`listen()` in `main.js`); een feature registreert `data-act`-namen (`registerActions`) of attributen met een waarde zoals `data-open="550"` (`registerAttrs`).
 - `core/i18n`: `t('feature.sleutel', {vars})`; elke feature heeft eigen `nl.json`/`en.json`. Meervoud: geef `{n}` mee en schrijf de tekst als `{"one": …, "other": …}` (`Intl.PluralRules`). Relatieve tijd: `fmtRelative(ms)`. Land in een zin: `inLand()` ('in Nederland'). Vaste aria-labels in `index.html`: `data-t-aria="sleutel"` (`applyPageTexts`). Datums en getallen via `core/format` (Intl, in de app-taal).
-- `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
+- `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Trilling gaat via Capacitor Haptics (op het web `navigator.vibrate`); nergens anders `navigator.vibrate` aanroepen (test `feedback.test.js` controleert dat, en dat elke gebruikte naam in de config staat). `ster-tik` vuurt alleen als de waarde verandert. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
 - `core/settings`: taal ('auto' = toesteltaal), regio, feedback-schakelaars. Lees de regio altijd via `regio()` (geeft 'NL' zolang `flags.regioUS` uit staat), nooit de ruwe instelling.
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
 
