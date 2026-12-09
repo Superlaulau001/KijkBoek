@@ -1,0 +1,22 @@
+{
+  "titel": "Clips",
+  "tikGeluid": "Tap for sound",
+  "volledig": "Full screen",
+  "volledigSluiten": "Exit full screen",
+  "advertentie": "YouTube ad",
+  "tikStart": "Tap the video to start",
+  "koppel": "Connect TMDB first",
+  "koppelUitleg": "Clips gets trailers from TMDB. Enter your key in Data.",
+  "geenInternet": "No internet",
+  "geenInternetUitleg": "Clips only works with an internet connection.",
+  "laden": "Loading clips…",
+  "ytFout": "YouTube couldn't load",
+  "controleer": "Check your internet connection and try again.",
+  "geenClips": "No clips found",
+  "geenClipsUitleg": "Check your internet connection and open Clips again.",
+  "opKijklijst": "On watchlist",
+  "kijklijst": "Watchlist",
+  "geluidWeer": "Tap the sound to turn it back on",
+  "geluidUit": "Sound off",
+  "geluidAan": "Sound on"
+}

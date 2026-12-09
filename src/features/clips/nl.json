@@ -1,0 +1,22 @@
+{
+  "titel": "Clips",
+  "tikGeluid": "Tik voor geluid",
+  "volledig": "Volledig scherm",
+  "volledigSluiten": "Volledig scherm sluiten",
+  "advertentie": "Advertentie van YouTube",
+  "tikStart": "Tik op de video om te starten",
+  "koppel": "Koppel eerst TMDB",
+  "koppelUitleg": "Clips haalt trailers op via TMDB. Vul je sleutel in bij Gegevens.",
+  "geenInternet": "Geen internet",
+  "geenInternetUitleg": "Clips werkt alleen met een internetverbinding.",
+  "laden": "Clips laden…",
+  "ytFout": "YouTube kon niet laden",
+  "controleer": "Controleer je internetverbinding en probeer het opnieuw.",
+  "geenClips": "Geen clips gevonden",
+  "geenClipsUitleg": "Controleer je internetverbinding en open Clips opnieuw.",
+  "opKijklijst": "Op kijklijst",
+  "kijklijst": "Kijklijst",
+  "geluidWeer": "Tik op het geluid om het weer aan te zetten",
+  "geluidUit": "Geluid uit",
+  "geluidAan": "Geluid aan"
+}
