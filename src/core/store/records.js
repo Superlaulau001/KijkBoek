@@ -1,0 +1,100 @@
+// Omzetten tussen wat de schermen gebruiken en wat er wordt bewaard (records). Pure functies, zonder opslag.
+//
+// Schermen gebruiken een filmdocument: {key, id (TMDB-id), t, rating, watch, logs: [{id, d, r, rev, at}], ...}.
+// Bewaard worden losse records:
+//   film:      {id (uuid), user_id, key, film_id (TMDB-id), t, rating, watch, ..., + metavelden}
+//   kijkbeurt: {id (uuid), user_id, film_key, d, r, rev, at, + metavelden}
+//   lijst:     {id (uuid), user_id, name, items, at, upd, + metavelden}
+//   voorkeur:  {id (uuid), user_id, name, value, + metavelden}
+// Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1).
+
+const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const isUuid = v => typeof v === 'string' && UUID.test(v);
+export const nieuwId = () => crypto.randomUUID();
+export const nu = () => new Date().toISOString();
+
+/** Tijd in ms (zoals 'at') naar ISO-tijd, of null als hij ontbreekt of niet klopt. */
+export function isoVan(ms) {
+  const n = typeof ms === 'string' && /^\d+$/.test(ms) ? +ms : ms;
+  if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return null;
+  const d = new Date(n); return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/** created_at: de oorspronkelijke datum als die bestaat, anders `ts`. */
+export function aangemaaktFilm(doc, ts) {
+  const ats = (doc.logs || []).map(l => isoVan(l.at)).filter(Boolean).sort();
+  return ats[0] || isoVan(doc.watchAt) || ts;
+}
+export const aangemaaktLog = (l, ts) => isoVan(l.at) || ts;
+export const aangemaaktLijst = (L, ts) => isoVan(L.at) || ts;
+
+/** Kopie zonder de genoemde velden en zonder velden die undefined zijn. */
+function zonder(o, velden) {
+  const out = {};
+  for (const [k, v] of Object.entries(o)) if (v !== undefined && !velden.includes(k)) out[k] = v;
+  return out;
+}
+
+/** Vergelijkt de inhoud van twee records (zonder updated_at en dirty), ongeacht de volgorde van velden. */
+export function zelfdeInhoud(a, b) {
+  const norm = o => JSON.stringify(Object.keys(o).filter(k => k !== 'updated_at' && k !== 'dirty' && o[k] !== undefined).sort().map(k => [k, o[k]]));
+  return norm(a) === norm(b);
+}
+
+/** Metavelden van een nieuw of gewijzigd record. */
+export const meta = (user_id, created_at, ts) => ({ user_id, created_at, updated_at: ts, deleted_at: null, dirty: 1 });
+
+// ---------- films en kijkbeurten ----------
+export const filmRecord = (doc, id, m) => ({ ...zonder(doc, ['logs', 'id']), film_id: doc.id, id, ...m });
+export const logRecord = (l, film_key, m) => ({ ...zonder(l, ['id']), id: l.id, film_key, ...m });
+
+/** Kijkbeurt-record → kijkbeurt zoals de schermen hem kennen ({id, d, r, rev, at}). */
+export const logVan = rec => zonder(rec, [...META, 'film_key']);
+
+/** Volgorde van kijkbeurten in een document: op moment van invoeren, daarna op datum. */
+const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || (a.d || '').localeCompare(b.d || '') || a.id.localeCompare(b.id);
+
+/** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. */
+export function docVan(rec, logRecs) {
+  const logs = (logRecs || []).filter(l => !l.deleted_at).map(logVan).sort(opInvoer);
+  return { ...zonder(rec, [...META, 'id', 'film_id']), id: rec.film_id, logs };
+}
+
+/**
+ * Wat moet er bewaard worden als filmdocument `doc` wordt opgeslagen?
+ * `vorig` = {film: record of undefined (ook als hij zacht verwijderd is), logs: Map id → record}.
+ * Kijkbeurten zonder id krijgen er een (in `doc` zelf, zodat het volgende vergelijk klopt).
+ * Kijkbeurten die uit `doc` verdwenen zijn, worden zacht verwijderd.
+ * → {film: record of null (ongewijzigd), logs: [records die veranderd zijn]}
+ */
+export function filmWijzigingen(doc, vorig, user_id, ts) {
+  const pf = vorig.film, logs = [], gezien = new Set();
+  const film = filmRecord(doc, pf ? pf.id : nieuwId(), meta(user_id, pf ? pf.created_at : aangemaaktFilm(doc, ts), ts));
+  for (const l of doc.logs || []) {
+    if (!isUuid(l.id) || gezien.has(l.id)) l.id = nieuwId();
+    gezien.add(l.id);
+    const p = vorig.logs.get(l.id);
+    const rec = logRecord(l, doc.key, meta(user_id, p ? p.created_at : aangemaaktLog(l, ts), ts));
+    if (!p || !zelfdeInhoud(p, rec)) logs.push(rec);
+  }
+  for (const [id, p] of vorig.logs) if (!gezien.has(id) && !p.deleted_at) logs.push(zachtWeg(p, ts));
+  return { film: pf && zelfdeInhoud(pf, film) ? null : film, logs };
+}
+
+/** Zacht verwijderen: het record blijft bestaan, met deleted_at. */
+export const zachtWeg = (rec, ts) => ({ ...rec, deleted_at: ts, updated_at: ts, dirty: 1 });
+
+// ---------- lijsten en voorkeuren ----------
+/** Lijst → record. Een lijst zonder geldige uuid (oude id's) krijgt er een, in `L` zelf. */
+export function lijstRecord(L, vorig, user_id, ts) {
+  if (!isUuid(L.id)) L.id = nieuwId();
+  return { ...zonder(L, ['id']), id: L.id, ...meta(user_id, vorig ? vorig.created_at : aangemaaktLijst(L, ts), ts) };
+}
+export const lijstVan = rec => zonder(rec, META);
+/** Nieuwste lijst eerst (op created_at). */
+export const opAangemaakt = (a, b) => (b.created_at || '').localeCompare(a.created_at || '');
+
+export const voorkeurRecord = (name, value, vorig, user_id, ts) =>
+  ({ id: vorig ? vorig.id : nieuwId(), name, value, ...meta(user_id, vorig ? vorig.created_at : ts, ts) });
