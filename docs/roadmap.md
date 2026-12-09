@@ -33,6 +33,11 @@ Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vla
 | Unieke constraint `(user_id, film_id)` op de filmtabel (lokaal: unieke index `[user_id, key]` in `films_v3`) | `supabase/migrations/`, `core/store/schema.js` |
 | Zacht verwijderde records (`deleted_at`) opruimen nadat de sync ze heeft doorgegeven, lokaal en op de server | `core/store/sync.js`, `core/store/local.js` |
 | 'Alles wissen' moet met accounts ook op de server wissen. Het wist nu alleen lokaal en echt (niet zacht), dus de sync merkt er niets van | `features/instellingen`, `core/store`, Edge Function |
+| **E-mail via een eigen dienst** (bijv. Resend of Postmark, gratis laag): de ingebouwde e-mail van Supabase is alleen om te testen (lage limiet, alleen naar teamadressen). Nodig zodra iemand anders dan Laurens inlogt. Eenmalig instellen; afzenderadres op eigen domein. In `privacy.html` noemen (verwerker) | Supabase Auth → SMTP, `privacy.html` |
+| **Gratis of Pro:** gratis kan tijdens het bouwen en een kleine test met vrienden. Pro ($25/mnd, dagelijkse backups) zodra de limieten in zicht komen: database 500 MB, egress 5 GB/mnd, gelijktijdige Realtime-verbindingen (fase 2). Supabase mailt bij naderende limieten; dat is genoeg, geen handwerk. Kosten zijn uitgaven, geen inkomsten (niet commercieel) | Supabase-dashboard → Usage |
+| **Centrale TMDB-cache compact houden:** alleen de velden die de app gebruikt, `translations` alleen en + nl. Een volledig TMDB-antwoord is tientallen KB; 50.000 films ongefilterd vullen de gratis database al bijna. Posters altijd rechtstreeks van TMDB laden, nooit via Supabase (telt als egress) | `supabase/functions/tmdb`, migratie cachetabel |
+| **Foutmeldingen zonder tracking:** fouten bij gebruikers zien zonder analytics of persoonsgegevens (alleen foutmelding, app-versie, toesteltype). Eerst samen kiezen hoe (eigen Edge Function + tabel met bewaartermijn, of een dienst in de EU), daarna in `privacy.html` | `core/fouten`, Edge Function, `privacy.html` |
+| **Belastingstest vóór release:** sync met veel nep-accounts (bijv. 1.000 accounts × 500 films) op een testproject; trage query's en ontbrekende indexen opsporen (`get_advisors` performance) | `tools/`, testproject (niet de echte database) |
 
 ## Fase 2 – Sociaal (WhatsApp-achtig)
 
@@ -49,6 +54,9 @@ Gedeelde, live gegevens lopen via `core/realtime` (Supabase Realtime), niet via 
 | Pushmeldingen: bericht, vriendschapsverzoek, groepsuitnodiging | `@capacitor/push-notifications` (dan pas installeren), `core/push`, Edge Function die verstuurt, tik → router-route, flag `push`. Vraagt een Apple Developer-account en APNs-sleutel. |
 | Melden, blokkeren, woordfilter (App Store-richtlijn 1.2) | `core/moderatie` (gedeeld door chat, groepen, reviews), tabellen reports/blocks; blokkeren ook in RLS |
 | Chatberichten: bewaartermijn vastleggen, verwijderen bij account verwijderen | migratie (cascade/cron); `privacy.html` bijwerken (berichten, vriendschappen, pushtokens) |
+| **Moderatie licht houden:** Apple verwacht dat meldingen binnen ongeveer een dag worden bekeken; dat doet Laurens, dus zo weinig mogelijk werk: melding per e-mail of push naar Laurens, inhoud automatisch verbergen na een paar meldingen van verschillende mensen, afhandelen met één tik (verbergen / account blokkeren) | `core/moderatie`, Edge Function, kleine beheerpagina |
+| **Realtime zuinig:** alleen een Realtime-verbinding zolang de app open is (sluiten bij `pause`), één kanaal per gebruiker in plaats van per chat. Gelijktijdige verbindingen zijn de eerste limiet die met 10.000 accounts geraakt wordt | `core/realtime`, `core/lifecycle` |
+| **Belastingstest chat:** veel nep-gebruikers tegelijk in chat en groepen op een testproject, vóór release | `tools/`, testproject |
 
 ## Fase 3 – Ontdek NL
 
