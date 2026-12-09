@@ -1,0 +1,85 @@
+// Rooktest: node tools/rooktest/rook.mjs <url> <backup> <uitvoer.json>  (uitleg: README.md hiernaast)
+// Verse Chrome, backup importeren, alle tabs + belangrijkste sheets/acties doorlopen, tekst vastleggen.
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+const [url, rel, outFile] = process.argv.slice(2), file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
+const dir = (process.env.S || tmpdir()) + '/chrome-rook-' + port + '-' + Date.now();
+const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (5 min), gestopt'); ch.kill(); process.exit(1) }, 300000).unref();
+let tabs; for (let i = 0; i < 40; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break } catch { await sleep(250) } }
+const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+let id = 0; const wait = {}, errs = [];
+ws.onmessage = e => {
+  const m = JSON.parse(e.data); if (m.id && wait[m.id]) { wait[m.id](m.result || m.error); delete wait[m.id] }
+  if (m.method === 'Runtime.exceptionThrown') errs.push('FOUT: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n').slice(0, 3).join(' / '));
+  if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) errs.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300));
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })) });
+const ev = async expr => { const r = await Promise.race([send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: expr }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s' } }))]); if (r.exceptionDetails) return 'EVAL-FOUT: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result?.value };
+await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable');
+await send('Page.navigate', { url }); await sleep(4000);
+const doc = await send('DOM.getDocument', {}); const q = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#file' });
+await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); await sleep(3000);
+const out = {};
+out.importToast = await ev(`document.querySelector('#toast').innerText`);
+await send('Page.reload', {}); await sleep(9000);   // TMDB-gegevens laten binnenkomen
+
+// hulpfuncties in de pagina
+await ev(`window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),
+  txt:el=>el?el.innerText.replace(/[ \\t]+/g,' ').replace(/\\n\\s*\\n+/g,'\\n').trim():'(geen)',
+  click:s=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return false;e.click();return true},
+  btn:(re,root)=>[...(root||document).querySelectorAll('button')].find(b=>re.test(b.textContent))};1`);
+const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn}=__r;${expr}})()`) };
+
+for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'cijfers', 'kijk'])
+  await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(1800);return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
+await stap('cijfers-jaren', `__kb.navigate('tab',{id:'cijfers'});await w(300);click('[data-cv="jaren"]');await w(600);return txt($('#v-cijfers'))`);
+await stap('cijfers-titel', `click('[data-cv="films"]');await w(300);click('[data-sort="titel"]');await w(600);return txt($('#v-cijfers')).slice(0,600)`);
+await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
+await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(3000);const t=txt($('#panel'));click('#panel .back');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
+await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel .back');await w(500);return t`);
+await stap('lpick', `click('#panel [data-act="watch"]');await w(800);const sb=txt($('#savebar'));click('#savebar [data-lpick]');await w(700);return {sb,sheet:txt($('#panel'))}`);
+await stap('lijst-maken', `click('[data-act="lnew"]');await w(500);const i=$('#ln');i.value='Rooktest';i.dispatchEvent(new Event('input',{bubbles:true}));click('[data-act="lsave"]');await w(800);return {sheet:txt($('#panel')),toast:txt($('#toast')),lijsten:__kb.store.exportAll().lijsten.map(l=>l.name+':'+l.items.length)}`);
+await stap('sluit1', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('beoordelen', `__kb.navigate('film',{id:603});await w(3000);const z=btn(/gezien/i,$('#panel'));if(z){z.click();await w(700)}
+  const st=$('#srow');if(!st)return '(geen sterren)';const r=st.getBoundingClientRect();const o={bubbles:true,clientX:r.left+r.width*0.8,clientY:r.top+r.height/2,pointerId:1};
+  st.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await w(300);
+  const rev=$('#rev');rev.value='rooktest review';rev.dispatchEvent(new Event('input',{bubbles:true}));
+  click('[data-act="save"]');await w(1200);const d=__kb.store.films.get('m603');return {toast:txt($('#toast')),doc:d&&{t:d.t,rating:d.rating,logs:d.logs.map(l=>[l.r,l.rev])},open:!$('#sheet').hidden}`);
+await stap('kijklijst-aan', `__kb.navigate('film',{id:680});await w(2500);const b=$('#panel [data-act="watch"]');if(!b)return'(geen knop)';b.click();await w(800);return {savebar:txt($('#savebar')),watch:!!(__kb.store.films.get('m680')||{}).watch,knop:txt($('#panel [data-act="watch"]'))}`);
+await stap('sluit2', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('instellingen', `click('#tset');await w(800);return txt($('#panel'))`);
+await stap('diensten', `click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,300)`);
+await stap('sluit3', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('zoeken', `__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='matrix';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2500);return txt($('#res')).slice(0,800)`);
+await stap('zoeken-leeg', `click('[data-act="clearq"]');await w(500);return txt($('#res')).slice(0,300)`);
+await stap('filter-genre', `click('[data-qg="27"]');await w(3000);return txt($('#v-browse')).slice(0,500)`);
+await stap('filter-sheet', `click('[data-act="fcats"]');await w(600);const t=txt($('#panel'));click('[data-fcat="decade"]');await w(600);return {cats:t.slice(0,500),decade:txt($('#panel')).slice(0,300)}`);
+await stap('filter-decade', `click('[data-fset="decade|1990"]');await w(2500);return txt($('#v-browse')).slice(0,300)`);
+await stap('filter-wissen', `click('[data-act="fclear"]');await w(800);return txt($('#v-browse')).slice(0,200)`);
+await stap('lijst-bekijken', `__kb.navigate('tab',{id:'kijk'});await w(800);click('[data-list]');await w(1000);return txt($('#panel'))`);
+await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('jaaroverzicht', `__kb.navigate('tab',{id:'cijfers'});await w(300);click('[data-cv="jaren"]');await w(500);click('[data-wrapped]');await w(1200);return txt($('#panel'))`);
+await stap('logboek-jaar', `click('[data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
+await stap('sluit5', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('vrienden-chats', `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="chat"]');await w(500);click('[data-chat="0"]');await w(800);return txt($('#panel'))`);
+await stap('sluit6', `click('.scrim');await w(600);return $('#sheet').hidden`);
+await stap('talent', `__kb.navigate('tab',{id:'ontdek'});await w(500);click('[data-act="talent"]');await w(600);return txt($('#panel'))`);
+await stap('sluit7', `click('.scrim');await w(600);return $('#sheet').hidden`);
+if(0)await stap('film-toevoegen', `__kb.navigate('tab',{id:'browse'});await w(300);const q=$('#q');q.value='Mijn eigen rookfilm';q.dispatchEvent(new Event('input',{bubbles:true}));await w(800);
+  const a=$('[data-act="add"]');if(!a)return'(geen toevoegknop)';a.click();await w(600);click('[data-act="addsave"]');await w(1500);return txt($('#panel')).slice(0,300)`);
+await stap('sluit8', `click('.scrim');await w(600);const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return $('#sheet').hidden`);
+await stap('snel-raten', `__kb.navigate('tab',{id:'zoek'});await w(500);if(!click('[data-act="swipe"]'))return'(geen knop)';await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
+await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
+await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
+await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
+await stap('wissen', `click('#tset')||(__kb.navigate('tab',{id:'zoek'}),click('#tset'));await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
+out.fouten = errs;
+writeFileSync(outFile, JSON.stringify(out, null, 1));
+console.log('\nklaar:', Object.keys(out).length, 'stappen,', errs.length, 'fouten/waarschuwingen');
+errs.slice(0, 15).forEach(e => console.log('  ' + e));
+ch.kill(); process.exit(0);
