@@ -81,7 +81,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
 - `index.html` / `src/legacy/` is erg groot: lees het nooit in zijn geheel. Zoek met grep naar de functie of het stuk dat je nodig hebt en lees alleen dat deel.
-- Bij elke wijziging aan de webapp: `VERSIE` in `sw.js` en `VERSION` in `index.html` ophogen (in de nieuwe basis: `VERSION` in `src/app.config.js`).
+- Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.
 - Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `node --test` voor de tests).
 - UI-teksten in het Nederlands, kort en vriendelijk.
 - Vraag eerst voordat je bestanden verwijdert, nieuwe dependencies toevoegt of `git push` doet.

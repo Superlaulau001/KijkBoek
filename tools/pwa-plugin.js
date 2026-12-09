@@ -1,0 +1,57 @@
+// Vite-plugin voor de webversie (PWA):
+// - zet APP_NAME in index.html (%APP_NAME%)
+// - maakt manifest.webmanifest uit src/pwa/manifest.template.json
+// - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
+//   en een VERSIE die automatisch verandert als de inhoud verandert
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { APP_NAME, VERSION } from '../src/app.config.js';
+
+const root = new URL('../', import.meta.url);
+const read = p => readFileSync(new URL(p, root), 'utf8');
+
+// bestanden uit public/ die offline beschikbaar moeten zijn (zelfde keuze als de oude sw.js)
+const PUBLIEK = [
+  'films.json',
+  'fonts/marquee-800.woff2',
+  'fonts/kop-700.woff2',
+  'fonts/tekst-400.woff2',
+  'fonts/tekst-700.woff2',
+  'icons/apple-touch-icon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/tmdb.svg'
+];
+
+const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
+
+export default function pwaPlugin() {
+  return {
+    name: 'kijkboek-pwa',
+    transformIndexHtml: html => html.replaceAll('%APP_NAME%', APP_NAME),
+    // tijdens `npm run dev` het manifest gewoon serveren
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url.endsWith('/manifest.webmanifest')) return next();
+        res.setHeader('Content-Type', 'application/manifest+json');
+        res.end(manifest());
+      });
+    },
+    generateBundle(_, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
+      const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
+      // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)
+      const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...PUBLIEK])];
+      // hash over de inhoud van alle gebouwde bestanden: andere inhoud = nieuwe versie
+      const h = createHash('sha256');
+      for (const f of gebouwd) { const b = bundle[f]; h.update(f); h.update(b.type === 'chunk' ? b.code : b.source); }
+      for (const f of PUBLIEK) h.update(readFileSync(new URL('public/' + f, root)));
+      h.update(read('index.html')); h.update(manifest()); h.update(read('src/pwa/sw.template.js'));
+      const versie = `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
+      const sw = read('src/pwa/sw.template.js')
+        .replace('__VERSIE__', JSON.stringify(versie))
+        .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2));
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+    }
+  };
+}

@@ -1,4 +1,5 @@
 "use strict";
+import { APP_NAME, VERSION } from '../app.config.js';
 /* ============ niet inzoomen, net als een gewone app ============ */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
@@ -309,7 +310,7 @@ function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t);
 let preT=0;
 function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','ontdek','browse','sociaal','cijfers','kijk'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
-  const ttl=S.tab==='zoek'?'KijkBoek':S.tab==='kijk'?'Kijklijst':(TABS.find(t=>t[0]===S.tab)||[0,'Clips'])[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
+  const ttl=S.tab==='zoek'?APP_NAME:S.tab==='kijk'?'Kijklijst':(TABS.find(t=>t[0]===S.tab)||[0,'Clips'])[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
   $('#tset').hidden=S.tab!=='zoek';$('#tclips').hidden=!CLIPS_AAN||S.tab!=='zoek';$('#tkijk').hidden=S.tab!=='browse';$('#tkback').hidden=S.tab!=='kijk';
   const kf=S.kijkFrom||'browse',kb=$('#tkback');kb.dataset.tab=kf;kb.setAttribute('aria-label','Terug naar '+(kf==='cijfers'?'Profiel':'Zoeken'));
   const hl=S.tab==='kijk'?kf:S.tab;$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${hl===k?'on':''}" aria-label="${l}"${hl===k?' aria-current="page"':''}><span class="ic">${svg(k,hl===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
@@ -483,7 +484,7 @@ function viewHome(m){
     m.innerHTML=`${forYouShelf()}${swipeCta()}${backupNotice()}${favGrid()}`+
       (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}${pbadge(d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
         :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
-        `<div class="empty"><b>Welkom bij KijkBoek</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
+        `<div class="empty"><b>Welkom bij ${APP_NAME}</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
       (T.key?(SERV.size?(h=>h&&h+'<p class="src">Streaminggegevens: JustWatch</p>')(homeShelf('Nieuw op je diensten','fresh')):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'')+
       homeShelf('Nu in de bioscoop','cinema')+
       homeShelf('Binnenkort in de bioscoop','soon')+
@@ -1395,12 +1396,12 @@ function drawSettings(desc){
     <button class="kv" style="width:100%;text-align:left" data-act="services"><span>Mijn streamingdiensten</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sv)} ›</b></button>
     <div class="acts"><button class="btn" data-act="keydel">TMDB-sleutel verwijderen</button></div>`
   :`<p class="small" style="margin-top:0">Plak je eigen TMDB API Key voor posters, cast, streamingdiensten en meer. De sleutel blijft op deze telefoon.</p><div class="keyrow"><input class="field" id="tk" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="API Key"><button class="btn pri" data-act="keysave">Koppelen</button></div>`}
-  <label class="lab">Over KijkBoek</label>
+  <label class="lab">Over ${APP_NAME}</label>
   <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">Filmgegevens en posters komen van TMDB. Gegevens over streaming, huren en kopen komen van JustWatch.</p>
   ${CLIPS_AAN?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
   <div class="acts"><button class="btn dng" data-act="wipe">${desc&&desc.confirm?'Tik nogmaals: alles wissen':'Alles wissen'}</button></div>
-  <p class="small">KijkBoek versie ${VERSION}</p>`);
+  <p class="small">${APP_NAME} versie ${VERSION}</p>`);
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#pers');if(e&&p)e.textContent='Op dit toestel, beschermd'}).catch(()=>{});
 }
 const provList=()=>load('kb-provlist',[]);
@@ -1422,7 +1423,7 @@ async function exportBackup(){
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   let file=null;try{file=new File([blob],name,{type:'application/json'})}catch(e){}
   try{
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'KijkBoek backup'});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:APP_NAME+' backup'});
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
     localStorage.setItem('kb-lastBackup',Date.now());toast('Backup gemaakt');
   }catch(e){toast(e&&e.name==='AbortError'?'Backup niet bewaard':'Backup maken is niet gelukt')}
@@ -1440,7 +1441,7 @@ function cleanDoc(x){
 }
 async function importBackup(file){
   let data;
-  try{data=JSON.parse(await file.text())}catch(e){toast('Dit bestand is geen KijkBoek-backup');return}
+  try{data=JSON.parse(await file.text())}catch(e){toast('Dit bestand is geen '+APP_NAME+'-backup');return}
   const list=(Array.isArray(data)?data:data&&(data.films||data.items||data.docs))||[];
   const ok=Array.isArray(list)?list.filter(validDoc).map(cleanDoc):[];
   const ls=data&&Array.isArray(data.lijsten)?data.lijsten.filter(l=>l&&l.id&&l.name&&Array.isArray(l.items)):[];
@@ -1496,7 +1497,7 @@ const LB={busy:false,done:0,total:0,res:null};
 function drawLB(){
   const r=LB.res;
   if(!r){openSheet(`<h3 class="mq">Letterboxd importeren</h3><div class="sub" id="lbprog">${LB.total?`Films koppelen: ${LB.done} van ${LB.total}`:'Bestanden lezen…'}</div><p class="small">Laat de app open tot dit klaar is.</p>`);return}
-  openSheet(`<h3 class="mq">Import klaar</h3><div class="sub">Je Letterboxd-gegevens staan nu in KijkBoek.</div>
+  openSheet(`<h3 class="mq">Import klaar</h3><div class="sub">Je Letterboxd-gegevens staan nu in ${APP_NAME}.</div>
   <div style="margin-top:14px">
   <div class="kv"><span>Films gezien</span><b>${r.films}</b></div>
   <div class="kv"><span>Kijkbeurten</span><b>${r.logs}</b></div>
@@ -1645,7 +1646,7 @@ async function shareCard(){
     x.textAlign='left';x.fillText(tx,x0+ss+gap,y+190);x.textAlign='center';y+=240}
   if(l.rev){x.font='400 40px -apple-system, system-ui, sans-serif';x.fillStyle='#C9D4E3';const lines=wrapText(x,'“'+l.rev+'”',900,Math.max(1,Math.min(4,Math.floor((H-200-y)/54))));lines.forEach(ln=>{x.fillText(ln,W/2,y+30);y+=54})}
   x.font='500 34px -apple-system, system-ui, sans-serif';x.fillStyle='#8A9DB8';if(l.d)x.fillText('Gezien op '+fmtDate(l.d),W/2,H-150);
-  x.font='700 48px Kop, serif';x.fillStyle='#4C9DFF';x.fillText('KijkBoek',W/2,H-80);
+  x.font='700 48px Kop, serif';x.fillStyle='#4C9DFF';x.fillText(APP_NAME,W/2,H-80);
   let blob;try{blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('leeg')),'image/png'))}catch(e){toast('Deelkaartje maken is niet gelukt');return}
   const name='kijkboek-'+norm(f.t).replace(/ /g,'-').slice(0,40)+'.png';
   const file=new File([blob],name,{type:'image/png'});
@@ -1769,7 +1770,7 @@ document.addEventListener('click',async e=>{
   if(act==='swwant'){swGo('want');return}
   if(act==='swretry'){SW.err='';swFill();return}
   if(act==='plike'){const t=topS();if(!t||t.k!=='person')return;const on=likeToggle(t);keepTop();if(S.tab==='cijfers')render(false);toast(on?t.name+' staat nu bij je favoriete makers':'Uit je favoriete makers gehaald');return}
-  if(act==='invite'){if(navigator.share)navigator.share({title:'KijkBoek',text:'Houd samen met mij je films bij in KijkBoek',url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
+  if(act==='invite'){if(navigator.share)navigator.share({title:APP_NAME,text:'Houd samen met mij je films bij in '+APP_NAME,url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
   if(act==='dmore'){discLoad(true);b.textContent='Laden…';b.disabled=true;return}
   if(act==='dretry'){discLoad(false);buildTab('ontdek');return}
   if(act==='lpick'&&cur){openLPick(cur.f.id);return}
@@ -1935,11 +1936,10 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-const VERSION='9.3';
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
-  u.innerHTML='<span>Er is een nieuwe versie van KijkBoek.</span><button>Bijwerken</button>';
+  u.innerHTML='<span>Er is een nieuwe versie van '+APP_NAME+'.</span><button>Bijwerken</button>';
   u.querySelector('button').onclick=()=>{window.__upd=true;if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');else location.reload()};
   document.body.appendChild(u);
 }

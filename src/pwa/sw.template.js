@@ -1,20 +1,8 @@
 // KijkBoek service worker: bewaart de app en de filmlijst op de telefoon, zodat alles offline werkt.
-// Verhoog VERSIE bij elke update, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'kijkboek-9.3';
-const BESTANDEN = [
-  './',
-  'index.html',
-  'films.json',
-  'manifest.webmanifest',
-  'fonts/marquee-800.woff2',
-  'fonts/kop-700.woff2',
-  'fonts/tekst-400.woff2',
-  'fonts/tekst-700.woff2',
-  'icons/apple-touch-icon.png',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/tmdb.svg'
-];
+// Sjabloon: tools/pwa-plugin.js vult VERSIE en BESTANDEN bij elke build automatisch in.
+// Een nieuwe build geeft een nieuwe VERSIE, dan haalt de app de nieuwe bestanden op.
+const VERSIE = __VERSIE__;
+const BESTANDEN = __BESTANDEN__;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => c.addAll(BESTANDEN.map(u => new Request(u, { cache: 'reload' })))));

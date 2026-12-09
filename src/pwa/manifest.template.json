@@ -1,6 +1,6 @@
 {
-  "name": "KijkBoek",
-  "short_name": "KijkBoek",
+  "name": "__APP_NAME__",
+  "short_name": "__APP_NAME__",
   "description": "Je eigen filmlogboek met cijfers, reviews en kijklijst.",
   "lang": "nl",
   "start_url": "./",
