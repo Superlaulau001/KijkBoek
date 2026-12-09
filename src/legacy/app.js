@@ -38,7 +38,6 @@ import { oldListsOnce } from '../features/lijsten/logic.js';
 import { poster, bigPoster, filmRow, card4, personRow, watchMsg } from '../features/film/parts.js';
 import { registerPickHeader, registerReleaseDate } from '../features/film/logic.js';
 import { registerHomeCard } from '../features/start/screen.js';
-import { genreLabel } from '../features/zoeken/filters.js';
 /* ============ hulpjes ============ */
 const load=(k,def)=>cacheGet(k,def);
 
@@ -59,7 +58,7 @@ const askPersist=()=>store.askPersist();
 /* ============ mijlpalen ============ */
 /* ============ weergave ============ */
 // tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
-registerTab({id:'ontdek',view:viewDiscover,order:20});
+
 registerTab({id:'sociaal',view:viewSocial,order:40});
 registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
 onRender(()=>{$('#tclips').hidden=!flags.clips||S.tab!=='zoek';const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide()});
@@ -320,7 +319,7 @@ const Reels={
 
 // sheets
 const regSheet=registerSheet;
-regSheet('talent',drawTalent);regSheet('chat',drawChat);
+regSheet('chat',drawChat);
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
 
@@ -338,7 +337,6 @@ document.addEventListener('click',async e=>{
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
   if(b.dataset.chat!==undefined){show({k:'chat',i:+b.dataset.chat});return}
-  if(b.dataset.dgen!==undefined){const g=+b.dataset.dgen;if(g===DISC.g)return;DISC.g=g;DISC.items=[];DISC.page=0;DISC.pages=1;discLoad(false);buildTab('ontdek');return}
   if(act0==='rsound'){Reels.toggleSound();return}
   if(act0==='rtap'){Reels.tap();return}
   if(act0==='rfull'){Reels.enterFull();return}
@@ -346,7 +344,6 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act;
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
-  if(act==='talent'){show({k:'talent'});return}
   if(act==='swipe'){swOpen();return}
   if(act==='swclose'){swClose();return}
   if(act==='swundo'){swUndo();return}
@@ -355,8 +352,6 @@ document.addEventListener('click',async e=>{
   if(act==='swwant'){swGo('want');return}
   if(act==='swretry'){SW.err='';swFill();return}
   if(act==='invite'){if(navigator.share)navigator.share({title:APP_NAME,text:'Houd samen met mij je films bij in '+APP_NAME,url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
-  if(act==='dmore'){discLoad(true);b.textContent='Laden…';b.disabled=true;return}
-  if(act==='dretry'){discLoad(false);buildTab('ontdek');return}
 });
 
 /* ============ offline & updates ============ */
@@ -482,60 +477,6 @@ async function swUndo(){
     else if(/^[1-5]$/.test(e.key))swGo('seen',+e.key*20);
   });
 })();
-/* ============ Ontdek: kleine films en nieuw talent ============ */
-// Films die in Nederland net uit zijn of binnenkort uitkomen, zonder de grote studio's (TMDB-bedrijfsnummers),
-// zodat vooral kleinere films overblijven die weinig promotie krijgen.
-const BIG_CO='2|3|420|1|6125|174|33|5|4|25|127928|521|6704|923|12|7|34|3172|1632';
-const DGEN=[[0,'Alles'],[99,'Docu'],[27,'Horror'],[28,'Actie'],[18,'Drama'],[16,'Animatie'],[53,'Thriller'],[35,'Komedie'],[878,'Sciencefiction']];
-const DISC={g:0,items:[],page:0,pages:1,busy:false,err:false,loaded:false,tok:0};
-async function discLoad(more){
-  if(!T.key||T.bad)return;if(more&&(DISC.busy||DISC.page>=DISC.pages))return;
-  const tok=++DISC.tok,g=DISC.g,page=more?DISC.page+1:1;
-  DISC.busy=true;DISC.err=false;DISC.loaded=true;
-  const p={include_adult:'false',region:tmdbRegion(),with_release_type:'2|3|4',sort_by:'popularity.desc',
-    'release_date.gte':iso(new Date(Date.now()-75*864e5)),'release_date.lte':iso(new Date(Date.now()+45*864e5)),
-    without_companies:BIG_CO,page};
-  if(g)p.with_genres=g;
-  try{
-    const [en,nl]=await Promise.all([tmdb('/discover/movie',{...p}),tmdb('/discover/movie',{...p,language:'nl-NL'}).catch(()=>({results:[]}))]);
-    if(tok!==DISC.tok)return;
-    const ov=new Map((nl.results||[]).map(r=>[r.id,r.overview||'']));
-    const seen=new Set(more?DISC.items.map(x=>x.id):[]);
-    const items=(en.results||[]).filter(r=>r.poster_path&&(ov.get(r.id)||r.overview)&&!seen.has(r.id)).map(r=>{
-      const m=metaOf(r);if(!META.has(m.id))META.set(m.id,m);
-      return {id:r.id,t:m.t,y:m.y,p:r.poster_path,d:r.release_date||'',g:(r.genre_ids||[]).map(genreLabel).filter(Boolean).slice(0,2),ov:ov.get(r.id)||r.overview}});
-    DISC.items=more?DISC.items.concat(items):items;DISC.page=page;DISC.pages=Math.min(en.total_pages||1,20);
-  }catch(e){if(tok===DISC.tok){if(e.auth)keyBad();DISC.err=true}}
-  finally{if(tok===DISC.tok){DISC.busy=false;built.ontdek=-1;if(S.tab==='ontdek')buildTab('ontdek')}}
-}
-function dcard(x){
-  const d=S.docs.get(keyOf(x.id)),on=d&&d.watch,td=today(),soon=x.d>td;
-  const dl=x.d?(x.d.slice(0,4)===td.slice(0,4)?fmtShort(x.d):fmtDate(x.d)):'';
-  return `<div class="dcard"><div class="dpo"><button data-open="${x.id}" aria-label="${esc(x.t)}"><span class="po">${pimg(x.p,'w185')}</span></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>
-  <button class="dt" data-open="${x.id}"><span class="dtag${soon?' soon':''}">${soon?'Binnenkort':'Net uit'}</span><b>${esc(x.t)}</b><span class="meta">${esc([x.y,x.g.join(', ')].filter(Boolean).join(' · '))}</span>${dl?`<span class="when">${svg('cal',2)}${soon?'In Nederland vanaf '+dl:'Sinds '+dl+' in Nederland'}</span>`:''}<span class="ov">${esc(x.ov)}</span></button></div>`;
-}
-function viewDiscover(m){
-  const intro='';
-  const talent=`<button class="talent" data-act="talent"><span class="tic">${svg('spark',1.9)}</span><span class="tt"><b>Nieuw talent</b><small>Net klaar met je filmopleiding of je eerste film gemaakt? Binnenkort laat je hem hier zien.</small></span>${svg('chev',2)}</button>`;
-  if(!T.key){m.innerHTML=intro+talent+`<div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om kleine films te ontdekken.</span><button data-act="settings">Gegevens</button></div>`;return}
-  if(!DISC.loaded)discLoad(false);
-  const chips=`<div class="dchips">${DGEN.map(([id,l])=>`<button class="pill${DISC.g===id?' on':''}" data-dgen="${id}">${l}</button>`).join('')}</div>`;
-  let list;
-  if(DISC.items.length)list=`<h2 class="sec">Net uit en binnenkort</h2>`+DISC.items.map(dcard).join('')
-    +(DISC.page<DISC.pages?`<button class="more" data-act="dmore"${DISC.busy?' disabled':''}>${DISC.busy?'Laden…':'Meer films'}</button>`:'');
-  else if(DISC.busy)list=`<p class="hint" style="text-align:center;margin-top:30px">Films zoeken…</p>`;
-  else if(DISC.err)list=`<div class="empty"><b>Films laden lukte niet</b>${navigator.onLine?'Probeer het opnieuw.':'Je hebt internet nodig om te ontdekken.'}<br><button class="pill" style="margin-top:12px" data-act="dretry">Opnieuw</button></div>`;
-  else list=`<div class="empty"><b>Niets gevonden</b>Kies een ander genre.</div>`;
-  m.innerHTML=intro+chips+talent+list;
-}
-function drawTalent(){
-  openSheet(`<h3 class="mq">Nieuw talent</h3><div class="sub">Voor makers die net (of bijna) klaar zijn met een filmopleiding, of die hun eerste film zelf hebben gemaakt.</div>
-  <div class="sect"><h4>Wat je krijgt</h4><ul class="tlist"><li>Je trailer en beschrijving in de Ontdek-feed, met het label Nieuw talent</li><li>Kijkers zetten je film op hun kijklijst en krijgen een melding als hij ergens draait</li><li>Je ziet hoe vaak je film is opgeslagen en wat kijkers ervan vinden</li></ul></div>
-  <div class="sect"><h4>Wat we van je vragen</h4><ul class="tlist"><li>Titel, korte beschrijving en een trailer of stills</li><li>Waar en wanneer de film te zien is: festival, vertoning of online</li><li>Een verklaring dat je de rechten hebt, ook op de muziek</li></ul></div>
-  <p class="small">Insturen kan binnenkort. Tot die tijd kiezen we de eerste films zelf uit.</p>
-  <div class="acts"><button class="btn" data-act="back">Sluiten</button></div>`);
-}
-
 /* ============ Vrienden: activiteit en chats (voorbeeld, nog zonder echte vrienden) ============ */
 const DEMO_FR=[{n:'Sanne',c:'#F0766B'},{n:'Tom',c:'#7FB4FF'},{n:'Noor',c:'#E7B75F'},{n:'Daan',c:'#7ED3A5'},{n:'Lisa',c:'#C39BF0'}];
 const DEMO_ACT=[

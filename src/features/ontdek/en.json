@@ -1,0 +1,27 @@
+{
+  "plank": { "klein": "Just out and coming soon" },
+  "genre": { "0": "All", "99": "Docs", "27": "Horror", "28": "Action", "18": "Drama", "16": "Animation", "53": "Thriller", "35": "Comedy", "878": "Science fiction" },
+  "binnenkort": "Coming soon",
+  "netUit": "Just out",
+  "vanaf": "In the Netherlands from {datum}",
+  "sinds": "In the Netherlands since {datum}",
+  "laden": "Loading…",
+  "meerFilms": "More films",
+  "zoeken": "Finding films…",
+  "fout": "Couldn't load films",
+  "probeerOpnieuw": "Please try again.",
+  "internetNodig": "You need internet to discover films.",
+  "anderGenre": "Choose another genre.",
+  "talent": "New talent",
+  "talentUitleg": "Just finished film school or made your first film? Soon you can show it here.",
+  "koppelTmdb": "Connect your TMDB key in Data to discover small films.",
+  "sluiten": "Close",
+  "talentSheet": {
+    "sub": "For filmmakers who have (nearly) finished film school, or who made their first film themselves.",
+    "krijgKop": "What you get",
+    "krijg": "Your trailer and description in the Discover feed, labelled New talent|Viewers add your film to their watchlist and get a notification when it's showing somewhere|You see how often your film was saved and what viewers think of it",
+    "vraagKop": "What we ask of you",
+    "vraag": "Title, short description and a trailer or stills|Where and when the film can be seen: festival, screening or online|A statement that you hold the rights, including to the music",
+    "binnenkort": "Submissions open soon. Until then we pick the first films ourselves."
+  }
+}

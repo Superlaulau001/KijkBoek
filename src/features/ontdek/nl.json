@@ -1,0 +1,27 @@
+{
+  "plank": { "klein": "Net uit en binnenkort" },
+  "genre": { "0": "Alles", "99": "Docu", "27": "Horror", "28": "Actie", "18": "Drama", "16": "Animatie", "53": "Thriller", "35": "Komedie", "878": "Sciencefiction" },
+  "binnenkort": "Binnenkort",
+  "netUit": "Net uit",
+  "vanaf": "In Nederland vanaf {datum}",
+  "sinds": "Sinds {datum} in Nederland",
+  "laden": "Laden…",
+  "meerFilms": "Meer films",
+  "zoeken": "Films zoeken…",
+  "fout": "Films laden lukte niet",
+  "probeerOpnieuw": "Probeer het opnieuw.",
+  "internetNodig": "Je hebt internet nodig om te ontdekken.",
+  "anderGenre": "Kies een ander genre.",
+  "talent": "Nieuw talent",
+  "talentUitleg": "Net klaar met je filmopleiding of je eerste film gemaakt? Binnenkort laat je hem hier zien.",
+  "koppelTmdb": "Koppel je TMDB-sleutel bij Gegevens om kleine films te ontdekken.",
+  "sluiten": "Sluiten",
+  "talentSheet": {
+    "sub": "Voor makers die net (of bijna) klaar zijn met een filmopleiding, of die hun eerste film zelf hebben gemaakt.",
+    "krijgKop": "Wat je krijgt",
+    "krijg": "Je trailer en beschrijving in de Ontdek-feed, met het label Nieuw talent|Kijkers zetten je film op hun kijklijst en krijgen een melding als hij ergens draait|Je ziet hoe vaak je film is opgeslagen en wat kijkers ervan vinden",
+    "vraagKop": "Wat we van je vragen",
+    "vraag": "Titel, korte beschrijving en een trailer of stills|Waar en wanneer de film te zien is: festival, vertoning of online|Een verklaring dat je de rechten hebt, ook op de muziek",
+    "binnenkort": "Insturen kan binnenkort. Tot die tijd kiezen we de eerste films zelf uit."
+  }
+}
