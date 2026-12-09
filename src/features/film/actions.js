@@ -1,0 +1,69 @@
+// Knoppen en invoer van het filmscherm, plus 'film openen' en 'op kijklijst' vanaf elke filmkaart.
+import { $ } from '../../core/dom.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show, closeSheet } from '../../core/sheets.js';
+import { S, render } from '../../core/shell.js';
+import { toast } from '../../core/toast.js';
+import { t } from '../../core/i18n/index.js';
+import { svg } from '../../ui/icon.js';
+import { cur, filmState, bewaar, toggleWatch, toggleWatchId, toggleFav, startEdit, cancelEdit, setRewatch, deleteLog, deleteFilm } from './logic.js';
+import { drawFilm, drawKeep, redrawTools } from './screen.js';
+import { watchMsg } from './parts.js';
+import { setRt } from './stars.js';
+import { shareCard } from './share.js';
+import { addSave } from './add.js';
+
+/** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
+export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
+
+const melding = r => r.soort === 'mijlpaal' ? t('film.mijlpaal', { m: r.mijlpaal.lbl.charAt(0).toLowerCase() + r.mijlpaal.lbl.slice(1) }) : t('film.melding.' + r.soort);
+
+registerAttrs({
+  open: (b, e, v) => openFilm(+v || v),
+  async wadd(b, e, v) {
+    const d = await toggleWatchId(+v); if (!d) return;
+    watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'zoek' && S.tab !== 'browse') render();
+  },
+  edit(b, e, v) { const c = cur(); if (!c) return; startEdit(c, +v); drawFilm(); $('#panel').scrollTop = 0 },
+  async dl(b, e, v) {
+    const c = cur(); if (!c) return; const i = +v;
+    if (c.confirm !== 'log' + i) { c.confirm = 'log' + i; drawKeep(); return }
+    if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')); drawKeep() }
+  }
+});
+
+registerActions({
+  share: () => { const c = cur(); if (c) shareCard(c) },
+  reviews: () => { const c = cur(); if (c) show({ k: 'reviews', id: c.f.id, t: c.f.t }) },
+  async fav() {
+    const c = cur(); if (!c) return;
+    const r = await toggleFav(c.d);
+    if (r === 'vol') toast(t('film.favVol'));
+    else if (r) { toast(r === 'aan' ? t('film.favAan') : t('film.favUit')); redrawTools(); render() }
+  },
+  async save() {
+    const c = cur(); if (!c) return;
+    const r = await bewaar(c); if (!r) return;
+    closeSheet(); render(); toast(melding(r));
+  },
+  seen() { const c = cur(); if (!c) return; c.seen = true; drawKeep(); const sb = $('.scorebox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
+  async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { render(); watchMsg(c.d); drawKeep() } },
+  canceledit() { const c = cur(); if (!c) return; cancelEdit(c); drawFilm() },
+  async rmfilm() {
+    const c = cur(); if (!c) return;
+    if (c.confirm !== 'film') { c.confirm = 'film'; drawKeep(); return }
+    const d = c.d; closeSheet(); await deleteFilm(d); render(); toast(t('film.filmWeg'));
+  },
+  ovmore(b) { const o = $('#ov'); if (o) o.classList.remove('clamp'); b.remove() },
+  addsave: () => addSave(openFilm)
+});
+
+// invoer op het filmscherm: balk, schakelaar 'opnieuw gekeken', datum en review
+document.addEventListener('input', e => {
+  const el = e.target, c = cur(); if (!c) return;
+  if (el.id === 'rng') setRt(+el.value, 'rng');
+  else if (el.id === 'rwt') { setRewatch(c, el.checked); drawKeep() }
+  else if (el.id === 'dt') c.date = el.value;
+  else if (el.id === 'rev') c.rev = el.value;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });

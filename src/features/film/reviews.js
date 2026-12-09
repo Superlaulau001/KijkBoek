@@ -1,0 +1,64 @@
+// Reviews van TMDB-gebruikers (Engels, zonder cijfers), in een eigen sheet onder het filmscherm.
+import { $ } from '../../core/dom.js';
+import { esc, fmtDate } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
+import { T, isTmdb, tmdb } from '../../core/tmdb/client.js';
+import { keyBad } from '../../core/tmdb/meta.js';
+import { openSheet, topS, drawTop } from '../../core/sheets.js';
+import { registerActions } from '../../core/actions.js';
+
+const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
+
+/** TMDB-reviews bevatten soms wat opmaak: tags weghalen, alinea's houden. */
+function revText(s) {
+  const div = document.createElement('div'); div.innerHTML = String(s || '').replace(/<br\s*\/?>/gi, '\n');
+  return div.textContent.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+async function loadReviews(id, page) {
+  const st = REV.get(id) || { items: [], page: 0, pages: 1, total: 0 }; st.busy = true; st.err = false; REV.set(id, st);
+  try {
+    const j = await tmdb(`/movie/${id}/reviews`, { page });
+    st.items.push(...(j.results || []).map(r => ({
+      a: (r.author_details && r.author_details.name) || r.author || (r.author_details && r.author_details.username) || t('film.revOnbekend'),
+      u: (r.author_details && r.author_details.username) || '', d: (r.created_at || '').slice(0, 10), c: revText(r.content), url: r.url || ''
+    })).filter(r => r.c));
+    st.page = j.page || page; st.pages = j.total_pages || 1; st.total = j.total_results || st.items.length;
+  } catch (e) { st.err = true; if (e.auth) keyBad() }
+  st.busy = false;
+  const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop();
+}
+
+/** Bij het openen van een film alvast de eerste reviews ophalen (zodat de knop direct werkt). */
+export function preloadReviews(id) {
+  if (isTmdb(id) && T.key && !REV.has(id)) setTimeout(() => { if (!REV.has(id) && navigator.onLine) loadReviews(id, 1) }, 600);
+}
+
+export function drawReviews(desc) {
+  const id = desc.id, st = REV.get(id);
+  if (!st) loadReviews(id, 1);
+  const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ' · ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
+  if (!st || (st.busy && !st.items.length)) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i style="width:70%"></i></div>'.repeat(3) + '</div>', true); return }
+  if (st.err && !st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
+  if (!st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
+  const fade = desc.wasLoading; desc.wasLoading = false;
+  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${st.items.map((r, i) => {
+    const op = st.open && st.open.has(i); return `<article class="rev${op ? ' open' : ''}" data-i="${i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
+    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}</article>`
+  }).join('')}</div>
+    ${st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
+    <p class="small">${t('film.revBron')}</p>`, true);
+  // "Lees verder" alleen tonen als de tekst echt is ingekort
+  requestAnimationFrame(() => document.querySelectorAll('#panel .rev').forEach(r => { const p = r.querySelector('.rt'), b = r.querySelector('[data-act=revopen]'); if (p && b && p.scrollHeight <= p.clientHeight + 2) b.remove() }));
+}
+
+registerActions({
+  revmore(b) {
+    const id = +b.dataset.id, st = REV.get(id); if (!st || st.busy || st.page >= st.pages) return;
+    loadReviews(id, st.page + 1); const m = $('#revmore'); if (m) { m.textContent = t('film.laden'); m.disabled = true }
+  },
+  revopen(b) {
+    const r = b.closest('.rev'), d = topS(), st = d && REV.get(d.id);
+    r.classList.add('open'); b.remove(); if (st) (st.open || (st.open = new Set())).add(+r.dataset.i);
+  }
+});

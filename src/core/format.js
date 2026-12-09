@@ -9,6 +9,8 @@ export const MAAND=['januari','februari','maart','april','mei','juni','juli','au
 export const MKORT=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 export const DAG=['zo','ma','di','wo','do','vr','za'];
 export const fmtDate=s=>{if(!s)return'';const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()]+' '+d.getFullYear()};
+/** Korte datum zonder jaar: '7 jan'. */
+export const fmtShort=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 // Cijfers worden intern bewaard van 10 tot 100 in stappen van 2, en getoond als sterren van 0,5 tot 5,0 (stappen van 0,1).
 export const fmtR=t=>(Math.round(t/2)/10).toFixed(1).replace('.',',');
 export const toStep=r=>r?Math.min(100,Math.max(10,Math.ceil(Math.round(r)/2)*2)):null;   // naar boven afronden op 0,1 ster

@@ -1,0 +1,80 @@
+// Filmonderdelen die veel features gebruiken: posters (met laden via TMDB), filmrijen, posterkaarten,
+// persoonsrijen en de knop 'op kijklijst'. Gebruik deze in plaats van zelf posters op te bouwen.
+import { esc, fmtDate } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
+import { T, isTmdb } from '../../core/tmdb/client.js';
+import { IMG } from '../../core/tmdb/images.js';
+import { META, want } from '../../core/tmdb/meta.js';
+import { docOf, lastDate } from '../../core/films.js';
+import { onMyServices } from '../../core/diensten.js';
+import { saveBar, hideSaveBar } from '../../core/savebar.js';
+import { toast } from '../../core/toast.js';
+import { svg } from '../../ui/icon.js';
+import { posterImg as pimg, posterPlaceholder as phHtml } from '../../ui/poster.js';
+import { scoreBadge } from '../../ui/stars.js';
+import { chip } from '../../ui/chip.js';
+import { filmRow as filmRowHtml } from '../../ui/row.js';
+import { posterCard } from '../../ui/card.js';
+
+export { pimg, phHtml };
+
+/** Kleine poster (vraagt de gegevens op als ze er nog niet zijn). '' zonder TMDB. */
+export function poster(id, size = 'w154', title = '') {
+  if (!T.key) return '';
+  const m = META.get(id); want(id, false);
+  if (m && !m.p) return phHtml(title || m.t, size === 'w154');
+  return `<span class="po">${m && m.p ? pimg(m.p, size) : ''}</span>`;
+}
+
+/** Grote poster of een vlak met de titel. */
+export function bigPoster(id, title, size = 'w185') {
+  const m = META.get(id); if (m && m.p) return `<span class="po">${pimg(m.p, size)}</span>`;
+  if (!m && isTmdb(id) && T.key) { want(id, false); return '<span class="po"></span>' }
+  return phHtml(title, false);
+}
+
+/** Poster uit een bekend posterpad (lijsten van TMDB), anders een vlak met de titel. */
+export const pathPoster = (p, title, size = 'w185') => p ? `<span class="po">${pimg(p, size)}</span>` : phHtml(title, false);
+
+/** Klein poster voor een film zonder TMDB-poster (eigen film) of met. */
+export const smallPoster = (id, title) => T.key ? (poster(id, 'w154', title) || phHtml(title, true)) : phHtml(title, true);
+
+/** Logo's van jouw diensten waarop de film staat (max. 3). */
+export function myLogos(id) {
+  const l = onMyServices(META.get(id)).slice(0, 3);
+  return l.length ? `<span class="minilogos">${l.map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" loading="lazy">`).join('')}</span>` : '';
+}
+
+/**
+ * Filmrij in een lijst. f = {id, t, custom}. sub = onderregel (standaard: jaar + 'Gezien op').
+ * opts: {logos: diensten rechts tonen, rank: nummer}
+ */
+export function filmRow(f, sub, opts = {}) {
+  const d = docOf(f.id); const r = d && d.rating; const m = META.get(f.id);
+  const title = d ? d.t : m && m.t ? m.t : f.t;
+  let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? t('film.gezienOp', { datum: fmtDate(lastDate(d)) }) : '');
+  if (m && m.y && !f.custom) s = m.y + (s ? ' · ' + s : '');
+  const right = opts.logos ? myLogos(f.id) : (d && d.watch && !r ? chip(t('ui.kijklijst')) : '');
+  return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });
+}
+
+/** Posterkaart voor rijen van 4: poster, titel, cijfer en een onderregel. */
+export function card4(id, title, r, custom, sub) {
+  const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
+  const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && isTmdb(id) && !m ? '<span class="po"></span>' : phHtml(title, false));
+  return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4' });
+}
+
+/** Rij met een regisseur of acteur. e = {id, name, ph, sum, n} */
+export function personRow(e, sub) {
+  return `<li><button class="person" data-person="${e.id}" data-pname="${esc(e.name)}"><span class="ph">${e.ph ? `<img src="${IMG}w185${e.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small></span>${e.sum ? scoreBadge(Math.round(e.sum / e.n)) : ''}</button></li>`;
+}
+
+/** Ronde knop + / ✓ op een filmkaart (data-wadd). */
+export function addwBtn(id) {
+  const d = docOf(id), on = d && d.watch;
+  return `<button class="addw${on ? ' on' : ''}" data-wadd="${id}" aria-label="${on ? t('ui.opKijklijst') : t('ui.zetOpKijklijst')}">${svg(on ? 'check' : 'plus', 2.4)}</button>`;
+}
+
+/** Melding na kijklijst aan/uit: balk met 'Aan lijst toevoegen', of 'Van je kijklijst gehaald'. */
+export function watchMsg(d) { if (d.watch) saveBar(d.id); else { hideSaveBar(); toast(t('film.vanKijklijst')) } }

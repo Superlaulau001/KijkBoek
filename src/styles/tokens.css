@@ -44,6 +44,18 @@
   --veilig-boven: env(safe-area-inset-top);
   --veilig-onder: env(safe-area-inset-bottom);
 
+  /* Deelkaartje (afbeelding om te delen): altijd donker, los van het thema */
+  --kaart-boven: #16305A;
+  --kaart-midden: #0D1828;
+  --kaart-onder: #0A1322;
+  --kaart-poster: #1A2C48;
+  --kaart-tekst: #E8EEF7;
+  --kaart-zacht: #8A9DB8;
+  --kaart-review: #C9D4E3;
+  --kaart-merk: #4C9DFF;
+  /* Filmscherm: posterkleur wordt gemengd met deze basiskleur */
+  --tint-basis: #14233A;
+
   /* kleuren: licht (neutraal) */
   --kleur-achtergrond: #F6F7F9;
   --kleur-vlak: #FFFFFF;

@@ -3,3 +3,4 @@
 import './instellingen/index.js';
 import './dev/index.js';
 import './import/index.js';
+import './film/index.js';
