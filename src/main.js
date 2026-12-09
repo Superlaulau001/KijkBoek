@@ -6,6 +6,7 @@ import './ui/ui.css';
 import './legacy/app.css';   // oude opmaak: blijft tot de ontwerpfase (zie docs/later.md)
 import './features/index.js';
 import { $ } from './core/dom.js';
+import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
 import { runFixes } from './core/store/fixes.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
@@ -25,6 +26,7 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { oldListsOnce } from './features/lijsten/logic.js';
 
+vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 document.documentElement.style.setProperty('--track', TRACK);   // kleurverloop van de cijferbalk
 
 // tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features

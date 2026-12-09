@@ -79,7 +79,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 
 ## Werkwijze
 
-- Testen op de iPhone: `npm run telefoon` (vaste link `http://<naam-van-de-Mac>.local:5173` op hetzelfde wifi); de rooktest (`tools/rooktest/`) gebruikt dezelfde server, met `--taal=en` voor de Engelse versie. De dev-server serveert `.env`, `backups/` en `.git` niet (`fs.deny` in `vite.config.js`): houd dat zo.
+- Testen op de iPhone: `npm run telefoon` (vaste link `http://<naam-van-de-Mac>.local:5173` op hetzelfde wifi); de rooktest (`tools/rooktest/`) gebruikt dezelfde server, met `--taal=en` voor de Engelse versie. De dev-server serveert `.env`, `backups/` en `.git` niet (`fs.deny` in `vite.config.js`): houd dat zo. Let op: `http://…local` is geen veilige context (geen https), dus daar ontbreken o.a. `crypto.randomUUID` (aangevuld in `core/uuid.js`) en `navigator.storage`; de rooktest op `localhost` merkt zoiets niet.
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
 - `index.html` (op `main`) en `src/legacy/app.css` zijn erg groot: lees ze nooit in zijn geheel. Zoek met grep naar het stuk dat je nodig hebt en lees alleen dat deel.
 - Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.
