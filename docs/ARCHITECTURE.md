@@ -59,7 +59,8 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 - `core/films`: hulpjes rond filmrecords (`docFor`, `saveDoc`, `recompute`, `latest`, `milestones`).
 - `core/tijd`, `core/seizoenen`, `core/tmdb/resolve`: dag/week in de tijdzone van de regio (`appDay`, `appWeek`, `appTZ`), seizoenen, naam → TMDB-id.
 - TMDB-taal is altijd en-US (titels Engels). `core/tmdb/map` bewaart beide beschrijvingen in `m.ovt = {en, nl}` (uit `translations`); `beschrijving(m, taal)` kiest, met Engels als terugval. `m.wpr` is de regio van de streaminggegevens; `isGenoeg(m, {taal, regio, …})` bepaalt of opnieuw ophalen nodig is.
-- `core/cache`: kleine caches per toestel in localStorage (geen eigen gegevens).
+- `core/cache`: kleine caches per toestel in localStorage (geen eigen gegevens). TMDB-caches heten `kb-t-…` en hebben de vorm `{at, …}`; lees ze met `tmdbCacheGet` (core/tmdb/bewaar).
+- **6-maandenregel** (`core/tmdb/bewaar.js`, alle regels op één plek): elk bewaard TMDB-stuk heeft een ophaaldatum `at`. Na 180 dagen (of zonder datum) gaat het weg; eigen films, lijstfilms en favoriete makers worden per record gespreid tussen 120 en 150 dagen ververst (`verversNa(id)`). `loadMetaCache` ruimt bij opstart op, `startBewaarRegel` doet daarna dagelijks een bewaarronde (`onBewaarRonde`). Eigen records blijven staan, maar hun TMDB-velden (filmtitel, lijsttitel, naam en foto van makers) worden bijgewerkt bij verse gegevens (`onMetaVers`). Posters: in de service worker in bakken van 90 dagen. `films.json`: na 180 dagen (`FILMS_JSON_DATUM` in `app.config.js`) gebruikt de app hem niet meer en zoekt online; `npm run regels` waarschuwt vanaf 150 dagen, de build faalt na 180 dagen bij CI of `RELEASE=1`. Nieuwe TMDB-opslag? Geef hem een `at` en laat hem onder deze regel vallen.
 
 ## Twee gegevenslagen
 
@@ -79,7 +80,7 @@ Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en 
 - **Schrijven is async** (`await store.films.put(d)`, `remove`, `putMany`, `store.lists.put/putMany/remove`, `prefs.set`, `wisAlles`): straks zit er sync achter. Alle schrijfacties gaan op volgorde (één rij).
 - **Lezen uit de lokale cache is direct** (`store.films.get(key)`, `all()`, `store.lists.all()`, `prefs.get(naam, standaard)`): offline-first, de gegevens staan altijd lokaal klaar. Pas na `init` staan ze in de cache: lees ze dus niet al bij het laden van een module, maar luister naar `{type: 'init'}`.
 - `store.subscribe(fn)`: seintje bij elke wijziging (`init`, `films`, `lists`, `prefs`, `wis`; straks ook als er sync binnenkomt); schermen tekenen zich dan opnieuw.
-- `store.tmdbCache`: TMDB-gegevens; geen eigen gegevens, nooit gesynchroniseerd.
+- `store.tmdbCache`: TMDB-gegevens; geen eigen gegevens, nooit gesynchroniseerd. `all`, `putMany`, `remove(ids)` (6-maandenregel); opruimen raakt nooit de eigen stores.
 - `store.exportAll()` ('Mijn gegevens downloaden') en `store.status()`.
 - **Opslag (stap 6):** IndexedDB `kijkboek` versie 3, vorm in `core/store/schema.js`: stores `films_v3` (unieke index `[user_id, key]`), `logs` (kijkbeurten, `film_key`), `lists`, `prefs` (uniek `[user_id, name]`) en `meta` (TMDB-cache). Elk eigen record heeft `id` (uuid), `user_id`, `created_at`, `updated_at`, `deleted_at` en `dirty` (0/1, geïndexeerd).
 - **Schermen merken daar niets van:** ze krijgen filmdocumenten zoals altijd (`{key, id: TMDB-id, t, rating, watch, logs: [{id, d, r, rev, at}]}`). `core/store/records.js` zet om, en vergelijkt bij `put` welke kijkbeurten nieuw, gewijzigd of weg zijn.

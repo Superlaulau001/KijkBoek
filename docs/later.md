@@ -15,7 +15,10 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
 - `capacitor.config.json` appId (`nl.oegema.filmapp`) definitief maken zodra de app in App Store Connect bestaat.
 - `APP_NAME` definitief kiezen (nu placeholder "KijkBoek").
-- `films.json` is TMDB-data van 3 december 2026: vóór 3 juni 2027 verversen (6-maandenregel).
+- `films.json` is TMDB-data van 3 december 2026: vóór 1 juni 2027 verversen (vanaf 2 mei waarschuwt `npm run regels`) en `FILMS_JSON_DATUM` aanpassen (daarna gebruikt de app hem niet meer en faalt de release-build). Er is nog geen script om hem te maken.
+- Fase 1: `films.json` vervangen door zoeken via de server (Supabase-tabel met id + titel, ververst met een cron-job), zodat de app geen grote TMDB-lijst meer meelevert.
+- De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
+- iOS-app (Capacitor): de service worker en dus de posterbakken werken daar niet. Bekijken hoe de beeldcache van de WebView zich gedraagt (TMDB-posters niet langer dan 180 dagen), eventueel een eigen postercache met datum.
 
 ## Gevonden tijdens de herbouw
 
@@ -41,3 +44,5 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Gekozen streamingdiensten per regio onthouden (nu één selectie; Instellingen toont alleen de diensten die in de huidige regio bestaan).
 - Rooktest: een paar stappen (Start, persoon, zoeken) hebben soms timing-ruis. Beter wachten tot de TMDB-wachtrij leeg is in plaats van een vaste wachttijd.
 - `docs/nieuwe-functie.md` (stappenplan voor een nieuwe functie) bestaat nog niet, terwijl CLAUDE.md en plan-basis ernaar verwijzen. Schrijven, met o.a. vlag, nl/en-teksten (meervoud via `{one, other}`), tokens en de rooktest.
+- 6-maandenregel, randgeval: lukt het verversen van een eigen film maandenlang niet (film verwijderd bij TMDB, of lang offline), dan blijft de titel in je eigen record staan (anders verdwijnt hij uit je dagboek). De meta zelf gaat wel weg na 180 dagen. Eventueel later een datum per eigen record (`tmdb_at`) en dan een melding.
+- Bij het verversen van titels krijgen eigen filmrecords `dirty = 1`. Straks bij de sync: titelwijzigingen van TMDB niet als 'wijziging door de gebruiker' behandelen (of de titel op de server uit de TMDB-cache halen).

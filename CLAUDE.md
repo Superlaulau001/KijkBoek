@@ -16,7 +16,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 ## Huidige stand
 
-- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–7 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief blijft tot stap 9. Stap 7 (taal en regio) is af: taal automatisch of zelf kiezen, titels Engels en beschrijving in de app-taal, regio via `regio()` (US achter `flags.regioUS`). Volgende: stap 8 (6-maandenregel), eerst akkoord vragen. Op `main` staat nog de oude app hieronder.
+- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–8 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief blijft tot stap 9. Stap 7 (taal en regio) is af: taal automatisch of zelf kiezen, titels Engels en beschrijving in de app-taal, regio via `regio()` (US achter `flags.regioUS`). Stap 8 (6-maandenregel, `core/tmdb/bewaar.js`) is af. Volgende: stap 9 (afronden: legacy en v2-archief weg), eerst akkoord vragen. Op `main` staat nog de oude app hieronder.
 - Een iPhone-webapp (PWA): `index.html` (alles in één bestand, ~260 KB), `sw.js` (service worker), `films.json`, `manifest.webmanifest`, `fonts/`, `icons/`, `splash/`.
 - Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt in de oude app van de gebruiker zelf (`kb-tmdb`); in de nieuwe basis verdwijnt dat (zie TMDB hieronder).
 - Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Cijfers.
@@ -72,7 +72,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 
 - Geen tracking, analytics of advertenties toevoegen (het privacybeleid belooft dat).
 - TMDB-logo + de zin "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." en de JustWatch-vermelding bij streaminggegevens moeten blijven.
-- TMDB-gegevens (ook in caches, IndexedDB en straks Supabase) maximaal 6 maanden bewaren; daarna verversen of verwijderen.
+- TMDB-gegevens (ook in caches, IndexedDB en straks Supabase) maximaal 6 maanden bewaren; daarna verversen of verwijderen. De regels staan in `src/core/tmdb/bewaar.js`: nieuwe TMDB-opslag krijgt een ophaaldatum `at` (localStorage: `kb-t-…`) en valt daaronder.
 - TMDB-gegevens nooit gebruiken voor AI of machine learning (niet om modellen te trainen, niet als invoer voor een AI-model).
 - Letterboxd alleen in tekst noemen, geen logo.
 - Sla je nieuwe persoonsgegevens op, zeg het dan, zodat `privacy.html` wordt bijgewerkt.

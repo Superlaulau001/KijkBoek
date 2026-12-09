@@ -98,7 +98,7 @@ Elke stap is een commit op `basis`. Na elke stap werkt de app.
 | 5 ✓ | Features, één per commit: instellingen → dev + import → film → persoon → lijsten → kijklijst → dagboek → profiel → start → zoeken → ontdek (planken) → snelraten → vrienden → clips. TMDB-sleutelveld verdwijnt uit Instellingen. | 5–6 u |
 | 6 ✓ | Opslagmigratie (goedgekeurd 9 december, plan versie 2): IndexedDB v2 → v3, records krijgen `id`, `user_id`, `created_at`, `updated_at`, `deleted_at`, `dirty` (0/1); kijkbeurten een eigen id; lijsten en voorkeuren naar IndexedDB; zacht verwijderen, behalve 'Alles wissen' (echt, ook archief en `kb-*`, behalve `kb-fix-*`). Eerst een snapshot `kb-voor-v3` (mislukt die, dan niets omzetten), oude store en sleutels blijven staan. Getest met fake-indexeddb en de rooktest in v2-modus. Commits 6a–6c (6b en 6c uit het plan samengevoegd: store en aanroepers moesten tegelijk om). | 2 u |
 | 7 ✓ | Taal en regio (goedgekeurd per deelstap). 7a: taal 'automatisch' (toestel; anders dan nl/en wordt en) of zelf kiezen, herladen bij wissel; meervoud, relatieve tijd en datums via `Intl`. 7b (variant A): titels altijd Engels, beschrijving in de app-taal via `append_to_response=translations` met Engels als terugval; beide beschrijvingen in de cache. 7c: regio op één plek (`regio()`, NL; US achter `flags.regioUS`), streaming en 'dag/week' per regio, teksten met lidwoord ('in Nederland' / 'in the United States'); leeftijdsfilter blijft altijd Kijkwijzer (`certification_country=NL`); bij diensten alleen wat in de regio beschikbaar is. 7d: tekstcontrole (rooktest in het Engels incl. aria-label/title/placeholder/alt, statische zoektocht in `src/`, nl/en-sleutels vergelijken). | 1,5 u |
-| 8 | 6-maandenregel (*vooraf akkoord vragen*): ophaaldatum op elk meta-record, verversen/weg na 180 dagen, postercache opschonen. | 1 u |
+| 8 ✓ | 6-maandenregel (goedgekeurd 9 december, 8a–8d in één keer): ophaaldatum op elk TMDB-stuk, weg na 180 dagen of zonder datum, eigen films/lijstfilms/makers gespreid verversen tussen 120 en 150 dagen; TMDB-velden in eigen records (titels, makers) worden mee bijgewerkt. Kleine caches als `kb-t-*` met datum, posters in bakken van 90 dagen, films.json na 180 dagen niet meer gebruiken (online zoeken; build faalt dan alleen bij CI/`RELEASE=1`). Regels in `core/tmdb/bewaar.js`. | 1 u |
 | 9 | Afronden: legacy weg en het v2-archief weg (oude store `films`, oude `kb-*`, `core/store/fixes.js` + `kb-fix-*`) (*vooraf vragen*), haptics koppelen, docs bijwerken. | 1,5 u |
 | 10 | iOS: `cap add ios`, simulator/iPhone (volledige Xcode nodig). | 1 u |
 | 11 | Testversie live (*vooraf vragen*): samenvoegen met main, Pages op Actions, push. | 20 min |
@@ -125,7 +125,7 @@ App opent, alle tabs, film openen + cijfer geven + sterren slepen, kijklijst, li
 - Sync-conflicten: per record wint de laatste `updated_at`. Kijkbeurten hebben een eigen id, zodat ze niet als geheel worden overschreven.
 - De PWA-gegevens komen niet vanzelf in de iOS-app (andere herkomst): via dev-import of Supabase/adopt.
 - Stap 6 herschrijft gegevens: snapshot, oude sleutels laten staan, testen met een kopie van de echte backup.
-- `films.json` is TMDB-data van 3 december 2026 en moet vóór 3 juni 2027 ververst zijn.
+- `films.json` is TMDB-data van 3 december 2026 (`FILMS_JSON_DATUM`). Vanaf 1 juni 2027 gebruikt de app hem niet meer (zoeken gaat dan online) en faalt de release-build; ververs hem daarvoor.
 - Het omzetten van de grote klik-afhandelaar naar acties per feature heeft de meeste kans op kleine gedragsfouten: per feature testen.
 
 ## Verificatie
