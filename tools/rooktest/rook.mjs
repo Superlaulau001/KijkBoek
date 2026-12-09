@@ -1,10 +1,11 @@
-// Rooktest: node tools/rooktest/rook.mjs <url> <backup> <uitvoer.json>  (uitleg: README.md hiernaast)
+// Rooktest: node tools/rooktest/rook.mjs <url> <backup> <uitvoer.json> [--v2]  (uitleg: README.md hiernaast)
+// --v2: de backup niet importeren, maar als oude opslag (IndexedDB v2 + kb-*) klaarzetten; de app zet hem zelf om.
 // Verse Chrome, backup importeren, alle tabs + belangrijkste sheets/acties doorlopen, tekst vastleggen.
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-const [url, rel, outFile] = process.argv.slice(2), file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
+const [url, rel, outFile, modus] = process.argv.slice(2), v2 = modus === '--v2', file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
 const dir = (process.env.S || tmpdir()) + '/chrome-rook-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
@@ -21,11 +22,26 @@ ws.onmessage = e => {
 const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })) });
 const ev = async expr => { const r = await Promise.race([send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: expr }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s' } }))]); if (r.exceptionDetails) return 'EVAL-FOUT: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result?.value };
 await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable');
-await send('Page.navigate', { url }); await sleep(4000);
-const doc = await send('DOM.getDocument', {}); const q = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#file' });
-await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); await sleep(3000);
 const out = {};
-out.importToast = await ev(`document.querySelector('#toast').innerText`);
+if (v2) {
+  // eerst een pagina van dezelfde herkomst zonder app-code, daar de oude opslag vullen (zoals op je toestel, met de fix-vlaggen)
+  await send('Page.navigate', { url: url + 'films.json' }); await sleep(1500);
+  const B = readFileSync(file, 'utf8');
+  out.v2klaar = await ev(`(async()=>{const B=${B};
+    await new Promise((res,rej)=>{const r=indexedDB.open('kijkboek',2);r.onupgradeneeded=()=>{r.result.createObjectStore('films',{keyPath:'key'});r.result.createObjectStore('meta',{keyPath:'id'})};
+      r.onsuccess=()=>{const db=r.result,t=db.transaction('films','readwrite');B.films.forEach(d=>t.objectStore('films').put(d));t.oncomplete=()=>{db.close();res()}};r.onerror=()=>rej(r.error)});
+    localStorage.setItem('kb-lijsten',JSON.stringify(B.lijsten||[]));localStorage.setItem('kb-services',JSON.stringify(B.diensten||[]));localStorage.setItem('kb-mensen',JSON.stringify(B.mensen||[]));
+    ['kb-fix-lb1','kb-fix-rw1','kb-fix-sterren1'].forEach(k=>localStorage.setItem(k,'1'));return B.films.length})()`);
+  await send('Page.navigate', { url }); await sleep(7000);
+  out.migratie = await ev(`(async()=>{const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
+    const n=s=>new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)});
+    const o={versie:db.version,archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),snapshot:!!localStorage.getItem('kb-voor-v3'),toast:document.querySelector('#toast').innerText};db.close();return o})()`);
+} else {
+  await send('Page.navigate', { url }); await sleep(4000);
+  const doc = await send('DOM.getDocument', {}); const q = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#file' });
+  await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); await sleep(3000);
+  out.importToast = await ev(`document.querySelector('#toast').innerText`);
+}
 await send('Page.reload', {}); await sleep(9000);   // TMDB-gegevens laten binnenkomen
 
 // hulpfuncties in de pagina
@@ -78,6 +94,9 @@ await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
 await stap('wissen', `click('#tset')||(__kb.navigate('tab',{id:'zoek'}),click('#tset'));await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
+await stap('wissen-opslag', `const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
+  const n=s=>db.objectStoreNames.contains(s)?new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)}):'-';
+  const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)).sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);
 out.fouten = errs;
 writeFileSync(outFile, JSON.stringify(out, null, 1));
 console.log('\nklaar:', Object.keys(out).length, 'stappen,', errs.length, 'fouten/waarschuwingen');

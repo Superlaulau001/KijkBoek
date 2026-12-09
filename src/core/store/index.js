@@ -47,6 +47,8 @@ async function laden() {
   const mijn = x => x && x.user_id === user.id;
   const [fr, lr, li, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.alleRecords(s)));
   for (const l of lr.filter(mijn)) logsVan(l.film_key).set(l.id, l);
+  // op key-volgorde, zoals de oude opslag: bij gelijke sorteerwaarde blijven schermen dezelfde volgorde tonen
+  fr.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   for (const f of fr.filter(mijn)) { filmRecs.set(f.key, f); if (!f.deleted_at) films.set(f.key, docVan(f, [...logsVan(f.key).values()])); }
   for (const L of li.filter(mijn)) { lijstRecs.set(L.id, L); if (!L.deleted_at) lijsten.set(L.id, lijstVan(L)); }
   for (const p of pr.filter(mijn)) { prefRecs.set(p.name, p); if (!p.deleted_at) prefs.set(p.name, p.value); }

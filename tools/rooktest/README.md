@@ -32,4 +32,16 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 
   Geeft de vorige versie hetzelfde verschil, dan komt het niet door jouw wijziging.
 - Is een verschil verklaard of bewust, maak dan de nieuwe uitvoer de referentie: kopieer `rooktest-uit.json` naar `rooktest-ref.json`.
-- Na stap 6 (opslagmigratie) verandert de vorm van `__kb.store`. Pas dan de stappen `lijst-maken`, `beoordelen`, `kijklijst-aan`, `eind` en `wissen` in `rook.mjs` aan, en maak een nieuwe referentie.
+- De stappen gebruiken `__kb.store.films.get` en `__kb.store.exportAll()`. Verandert die vorm, pas dan `lijst-maken`, `beoordelen`, `kijklijst-aan`, `eind` en `wissen` in `rook.mjs` aan, en maak een nieuwe referentie.
+
+## Oude opslag omzetten (v2-modus)
+
+Met `--v2` importeert de test de backup niet, maar zet hij hem klaar zoals de oude app hem bewaarde (IndexedDB versie 2 + `kb-*`-sleutels, met de `kb-fix`-vlaggen zoals op je toestel). De app zet hem bij het openen zelf om naar versie 3. Zo test je de opslagmigratie met je echte gegevens.
+
+```sh
+node tools/rooktest/rook.mjs http://localhost:5173/ backups/kijkboek-backup-2026-12-09.json backups/rooktest-uit.json --v2
+python3 tools/rooktest/vergelijk.py backups/rooktest-ref-v2.json backups/rooktest-uit.json
+```
+
+- De stap `migratie` laat zien wat er na het omzetten staat: versie 3, het archief (oude store), de aantallen records en of de snapshot `kb-voor-v3` er is.
+- Tegenover de gewone run horen alleen deze verschillen: geen `importToast`, de extra stappen `v2klaar` en `migratie`, en in `wissen-opslag` is het archief `0` (leeggemaakt) in plaats van `-` (bestond niet).
