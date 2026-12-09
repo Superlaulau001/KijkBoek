@@ -16,7 +16,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 ## Huidige stand
 
-- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–8 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief blijft tot stap 9. Stap 7 (taal en regio) is af: taal automatisch of zelf kiezen, titels Engels en beschrijving in de app-taal, regio via `regio()` (US achter `flags.regioUS`). Stap 8 (6-maandenregel, `core/tmdb/bewaar.js`) is af. Volgende: stap 9 (afronden: legacy en v2-archief weg), eerst akkoord vragen. Op `main` staat nog de oude app hieronder.
+- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–8 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief blijft tot stap 9. Stap 7 (taal en regio) is af: taal automatisch of zelf kiezen, titels Engels en beschrijving in de app-taal, regio via `regio()` (US achter `flags.regioUS`). Stap 8 (6-maandenregel, `core/tmdb/bewaar.js`) is af; `public/films.json` wordt automatisch gemaakt (`tools/filmlijst.mjs`, niet in git). Volgende: stap 9 (afronden: legacy en v2-archief weg), eerst akkoord vragen. Op `main` staat nog de oude app hieronder.
 - Een iPhone-webapp (PWA): `index.html` (alles in één bestand, ~260 KB), `sw.js` (service worker), `films.json`, `manifest.webmanifest`, `fonts/`, `icons/`, `splash/`.
 - Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt in de oude app van de gebruiker zelf (`kb-tmdb`); in de nieuwe basis verdwijnt dat (zie TMDB hieronder).
 - Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Cijfers.
@@ -85,6 +85,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.
 - Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `node --test` voor de tests). Een hook (`.claude/hooks/na-bewerking.mjs`) draait na elke bewerking in `src/`, `test/` of `tools/` automatisch `npm run check`, `npm test` en `npm run regels` (architectuurregels, `tools/check-regels.mjs`); los een melding daarvan meteen op.
 - UI-teksten in het Nederlands, kort en vriendelijk.
+- Uitgangspunt: gebruikers hoeven nooit iets te doen om hun films en gegevens te behouden, en ook terugkerend onderhoud gaat automatisch (geen handwerk voor mij). Kan iets alleen met de hand, zeg dat dan en stel een automatische oplossing voor.
 - Vraag eerst voordat je bestanden verwijdert, nieuwe dependencies toevoegt of `git push` doet.
 
 ## Compact instructions

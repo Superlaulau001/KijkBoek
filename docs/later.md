@@ -15,8 +15,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
 - `capacitor.config.json` appId (`nl.oegema.filmapp`) definitief maken zodra de app in App Store Connect bestaat.
 - `APP_NAME` definitief kiezen (nu placeholder "KijkBoek").
-- `films.json` is TMDB-data van 3 december 2026: vóór 1 juni 2027 verversen (vanaf 2 mei waarschuwt `npm run regels`) en `FILMS_JSON_DATUM` aanpassen (daarna gebruikt de app hem niet meer en faalt de release-build). Er is nog geen script om hem te maken.
-- Fase 1: `films.json` vervangen door zoeken via de server (Supabase-tabel met id + titel, ververst met een cron-job), zodat de app geen grote TMDB-lijst meer meelevert.
+- `films.json` heeft originele titels (het exportbestand van TMDB heeft geen Engelse titels), terwijl de app Engelse titels toont. Offline vind je 'Parasite' dus niet onder die naam (online wel). Lost zich op met zoeken via de server (fase 1, roadmap).
+- Fase 1: `films.json` vervangen door zoeken via de server: staat in de roadmap (fase 1).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
 - iOS-app (Capacitor): de service worker en dus de posterbakken werken daar niet. Bekijken hoe de beeldcache van de WebView zich gedraagt (TMDB-posters niet langer dan 180 dagen), eventueel een eigen postercache met datum.
 

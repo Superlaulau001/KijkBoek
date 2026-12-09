@@ -101,7 +101,7 @@ Elke stap is een commit op `basis`. Na elke stap werkt de app.
 | 8 ✓ | 6-maandenregel (goedgekeurd 9 december, 8a–8d in één keer): ophaaldatum op elk TMDB-stuk, weg na 180 dagen of zonder datum, eigen films/lijstfilms/makers gespreid verversen tussen 120 en 150 dagen; TMDB-velden in eigen records (titels, makers) worden mee bijgewerkt. Kleine caches als `kb-t-*` met datum, posters in bakken van 90 dagen, films.json na 180 dagen niet meer gebruiken (online zoeken; build faalt dan alleen bij CI/`RELEASE=1`). Regels in `core/tmdb/bewaar.js`. | 1 u |
 | 9 | Afronden: legacy weg en het v2-archief weg (oude store `films`, oude `kb-*`, `core/store/fixes.js` + `kb-fix-*`) (*vooraf vragen*), haptics koppelen, docs bijwerken. | 1,5 u |
 | 10 | iOS: `cap add ios`, simulator/iPhone (volledige Xcode nodig). | 1 u |
-| 11 | Testversie live (*vooraf vragen*): samenvoegen met main, Pages op Actions, push. | 20 min |
+| 11 | Testversie live (*vooraf vragen*): samenvoegen met main, Pages op Actions, push. Eenmalig door Laurens (± 10 min): Settings → Pages → Source 'GitHub Actions', repo-secret `VITE_TMDB_KEY`. Daarna ververst de workflow films.json elke maand vanzelf (met keepalive-commit). | 20 min |
 
 Totaal ongeveer 19–22 uur. Na stap 5 werkt alles zoals nu; stap 6–8 zijn de bewuste gedragswijzigingen.
 
@@ -125,7 +125,7 @@ App opent, alle tabs, film openen + cijfer geven + sterren slepen, kijklijst, li
 - Sync-conflicten: per record wint de laatste `updated_at`. Kijkbeurten hebben een eigen id, zodat ze niet als geheel worden overschreven.
 - De PWA-gegevens komen niet vanzelf in de iOS-app (andere herkomst): via dev-import of Supabase/adopt.
 - Stap 6 herschrijft gegevens: snapshot, oude sleutels laten staan, testen met een kopie van de echte backup.
-- `films.json` is TMDB-data van 3 december 2026 (`FILMS_JSON_DATUM`). Vanaf 1 juni 2027 gebruikt de app hem niet meer (zoeken gaat dan online) en faalt de release-build; ververs hem daarvoor.
+- `films.json` wordt gemaakt door `tools/filmlijst.mjs` (niet in git): vanzelf vóór `npm run dev`/`build` als hij ouder is dan 30 dagen, en elke maand in GitHub Actions. De datum staat in het bestand; na 180 dagen gebruikt de app hem niet meer.
 - Het omzetten van de grote klik-afhandelaar naar acties per feature heeft de meeste kans op kleine gedragsfouten: per feature testen.
 
 ## Verificatie

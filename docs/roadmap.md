@@ -23,6 +23,8 @@ Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vla
 | 'Mijn gegevens downloaden' (AVG) | `features/instellingen` via `store.exportAll()` |
 | 'Account verwijderen' (Apple-eis), inclusief alle gegevens | `features/instellingen`, `core/auth.deleteAccount()`, Edge Function |
 | Alle TMDB-aanroepen via een Supabase Edge Function: sleutel verborgen, centrale cache, 6-maandenregel, klaar voor commerciële licentie | `supabase/functions/tmdb`, `core/tmdb/client.js` blijft de enige plek die TMDB aanroept |
+| Zoeken op titel via de server: Supabase-tabel (id + titel) die een cron-job dagelijks vult uit het ID-exportbestand van TMDB. Daarna verdwijnen `public/films.json`, `tools/filmlijst.mjs` en de maandelijkse workflow. **De App Store-versie levert nooit een films.json mee** (anders vraagt elke verversing een nieuwe app-release). Doel: nul handwerk | `supabase/functions/filmlijst` + cron, `core/catalog.js` |
+| Gratis Supabase-project pauzeert na 7 dagen zonder gebruik: tijdens het bouwen rekening mee houden; bij de lancering (echte gebruikers, of Pro) speelt het niet | — |
 | **Vóór release: server-backups.** Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
 | Bij release: `flags.devBackup = false`; de backup-herinnering en backup-import verdwijnen | `src/flags.js`, `features/dev` |
 | Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
