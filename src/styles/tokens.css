@@ -1,0 +1,86 @@
+/* Uiterlijk op één plek. Alle kleuren, lettertypes, lettergroottes (rem), afstanden, radius en animatieduur.
+   Componenten en features gebruiken ALLEEN deze variabelen, nooit losse waarden.
+   Donker = de huidige kleuren. Licht = neutrale standaard (wordt in de ontwerpfase gekozen).
+   Tijdens de herbouw staat <html data-theme="dark">, omdat de oude opmaak nog alleen donker kan. */
+
+:root {
+  /* lettertypes */
+  --font-tekst: Tekst, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-kop: Kop, Georgia, serif;
+  --font-cijfer: Marquee, "Arial Narrow", sans-serif;
+
+  /* lettergroottes (1rem = 16px) */
+  --tekst-xs: 0.75rem;     /* 12px */
+  --tekst-sm: 0.8125rem;   /* 13px */
+  --tekst-md: 0.875rem;    /* 14px */
+  --tekst-base: 1rem;      /* 16px */
+  --tekst-lg: 1.0625rem;   /* 17px */
+  --tekst-xl: 1.25rem;     /* 20px */
+  --tekst-2xl: 1.75rem;    /* 28px */
+  --regelhoogte: 1.45;
+
+  /* afstanden */
+  --ruimte-1: 4px;
+  --ruimte-2: 8px;
+  --ruimte-3: 12px;
+  --ruimte-4: 16px;
+  --ruimte-5: 24px;
+  --ruimte-6: 32px;
+
+  /* hoeken */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-rond: 99px;
+
+  /* animatie */
+  --duur-snel: .15s;
+  --duur-normaal: .2s;
+  --duur-traag: .35s;
+  --ease: ease;
+
+  /* veilige zones (notch, thuisbalk) */
+  --veilig-boven: env(safe-area-inset-top);
+  --veilig-onder: env(safe-area-inset-bottom);
+
+  /* kleuren: licht (neutraal) */
+  --kleur-achtergrond: #F6F7F9;
+  --kleur-vlak: #FFFFFF;
+  --kleur-vlak-2: #EEF0F4;
+  --kleur-rand: #D9DEE6;
+  --kleur-tekst: #15191F;
+  --kleur-tekst-zacht: #5B6573;
+  --kleur-accent: #2F6FDB;
+  --kleur-fout: #C8443A;
+  --kleur-op-accent: #FFFFFF;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kleur-achtergrond: #0D1828;
+    --kleur-vlak: #14233A;
+    --kleur-vlak-2: #1A2C48;
+    --kleur-rand: #243856;
+    --kleur-tekst: #E8EEF7;
+    --kleur-tekst-zacht: #8A9DB8;
+    --kleur-accent: #7FB4FF;
+    --kleur-fout: #F0766B;
+    --kleur-op-accent: #06152A;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --kleur-achtergrond: #0D1828;
+  --kleur-vlak: #14233A;
+  --kleur-vlak-2: #1A2C48;
+  --kleur-rand: #243856;
+  --kleur-tekst: #E8EEF7;
+  --kleur-tekst-zacht: #8A9DB8;
+  --kleur-accent: #7FB4FF;
+  --kleur-fout: #F0766B;
+  --kleur-op-accent: #06152A;
+  color-scheme: dark;
+}

@@ -1,0 +1,13 @@
+// Knoppen. variant: '' (gewoon), 'pri' (hoofdknop), 'ghost', 'dng' (gevaarlijk, bijv. wissen).
+import { svg } from './icon.js';
+import { esc } from '../core/format.js';
+
+const attrs = a => Object.entries(a || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
+
+/** Knop met tekst: button({label, act, variant, attrs}). label is al vertaald. */
+export const button = ({ label, act, variant = '', attrs: a }) =>
+  `<button class="btn${variant ? ' ' + variant : ''}"${act ? ` data-act="${act}"` : ''}${attrs(a)}>${esc(label)}</button>`;
+
+/** Ronde icoonknop: iconButton({icon, label, act}). label is verplicht (VoiceOver). */
+export const iconButton = ({ icon, label, act, attrs: a }) =>
+  `<button class="iconbtn"${act ? ` data-act="${act}"` : ''} aria-label="${esc(label)}"${attrs(a)}>${svg(icon, 2)}</button>`;

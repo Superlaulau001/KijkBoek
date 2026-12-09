@@ -1,0 +1,6 @@
+/* Opmaak voor nieuwe ui-onderdelen. Alleen tokens uit src/styles/tokens.css. */
+.label-gesponsord {
+  display: inline-block; margin-left: var(--ruimte-2); padding: 2px var(--ruimte-2);
+  border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht);
+  font: 400 var(--tekst-xs) var(--font-tekst); vertical-align: middle;
+}

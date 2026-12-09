@@ -1,0 +1,21 @@
+{
+  "ui": {
+    "terug": "Terug",
+    "kijklijst": "Kijklijst",
+    "sluiten": "Sluiten",
+    "gesponsord": "Gesponsord",
+    "zetOpKijklijst": "Zet op kijklijst",
+    "openFilm": "Open film",
+    "opKijklijst": "Op je kijklijst",
+    "cijfer": "Cijfer {c}"
+  },
+  "tab": {
+    "zoek": "Start",
+    "ontdek": "Ontdek",
+    "browse": "Zoeken",
+    "sociaal": "Vrienden",
+    "cijfers": "Profiel",
+    "kijk": "Kijklijst",
+    "clips": "Clips"
+  }
+}

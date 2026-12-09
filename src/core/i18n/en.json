@@ -1,0 +1,21 @@
+{
+  "ui": {
+    "terug": "Back",
+    "kijklijst": "Watchlist",
+    "sluiten": "Close",
+    "gesponsord": "Sponsored",
+    "zetOpKijklijst": "Add to watchlist",
+    "openFilm": "Open film",
+    "opKijklijst": "On your watchlist",
+    "cijfer": "Rating {c}"
+  },
+  "tab": {
+    "zoek": "Home",
+    "ontdek": "Discover",
+    "browse": "Search",
+    "sociaal": "Friends",
+    "cijfers": "Profile",
+    "kijk": "Watchlist",
+    "clips": "Clips"
+  }
+}

@@ -40,7 +40,7 @@ for (const file of process.argv.slice(2)) {
         const isProp = (parent?.type === 'MemberExpression' && key === 'property' && !parent.computed)
           || ((parent?.type === 'Property' || parent?.type === 'MethodDefinition' || parent?.type === 'PropertyDefinition') && key === 'key' && !parent.computed)
           || parent?.type === 'LabeledStatement' || parent?.type === 'BreakStatement' || parent?.type === 'ContinueStatement'
-          || parent?.type === 'ImportSpecifier' || parent?.type === 'ExportSpecifier' || parent?.type === 'MetaProperty';
+          || parent?.type === 'ImportSpecifier' || parent?.type === 'ExportSpecifier' || parent?.type === 'MetaProperty' || parent?.type === 'ImportAttribute';
         if (!isProp) used.set(n.name, (used.get(n.name) || 0) + 1);
         break;
       }

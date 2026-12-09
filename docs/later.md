@@ -22,3 +22,9 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Eén TMDB-aanroep vraagt bewust `nl-NL` (lijst met streamingdiensten); bij stap 7 laten meegaan met de app-taal.
 - `store.exportAll()` ('Mijn gegevens downloaden') heeft nu dezelfde inhoud als de oude backup. Voor de AVG moet hij straks ook de swipe-'nee'-lijst, instellingen en (fase 1/2) accountgegevens bevatten.
 - `store.prefs.setSync` bestaat alleen voor de oude code (die direct wil weten of opslaan lukte); weghalen zodra lijsten, mensen en diensten via `logic.js` lopen.
+- Thema: `<html data-theme="dark">` staat vast tot de ontwerpfase, omdat de oude opmaak alleen donker kan. Daarna licht/donker volgens het apparaat (tokens zijn er al).
+- De oude CSS (`src/legacy/app.css`) heeft nog veel losse kleuren en px-waarden; die gaan per feature naar tokens als de feature-CSS wordt gesplitst (stap 5).
+- Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.
+- De oude code roept nog direct `navigator.vibrate` aan (sterren, snel raten): vervangen door `feedback('ster-tik')` e.d.
+- Taal staat vast op Nederlands (`core/settings.js`, standaard `taal: 'nl'`); in stap 7 wordt de standaard 'auto' (apparaattaal) met keuze in Instellingen.
+

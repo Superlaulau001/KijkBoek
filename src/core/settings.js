@@ -1,0 +1,25 @@
+// Instellingen van dit toestel: taal, regio en feedback (trillen/geluid).
+// Bewaard onder 'kb-instellingen'. Geen persoonsgegevens, alleen voorkeuren.
+const SLEUTEL = 'kb-instellingen';
+// taal 'nl' tot stap 7: dan komt de keuze in Instellingen en wordt de standaard 'auto' (apparaattaal)
+const STANDAARD = { taal: 'nl', regio: 'NL', trillen: true, geluid: true };
+const listeners = new Set();
+
+function lees() {
+  try { return { ...STANDAARD, ...(JSON.parse(localStorage.getItem(SLEUTEL)) || {}) } } catch (e) { return { ...STANDAARD } }
+}
+let huidig = lees();
+
+/** Eén instelling ophalen. */
+export const getSetting = naam => huidig[naam];
+
+/** Instelling wijzigen en bewaren. */
+export function setSetting(naam, waarde) {
+  if (!(naam in STANDAARD)) throw new Error('Onbekende instelling: ' + naam);
+  huidig = { ...huidig, [naam]: waarde };
+  try { localStorage.setItem(SLEUTEL, JSON.stringify(huidig)) } catch (e) {}
+  listeners.forEach(f => f(naam, waarde));
+}
+
+/** Luister naar wijzigingen. Geeft een stop-functie terug. */
+export function onSettingChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }

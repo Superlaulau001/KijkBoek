@@ -1,0 +1,43 @@
+// feedback('gebeurtenis'): trilling, geluid en animatie op één plek, ingesteld in config.js.
+// Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
+import { FEEDBACK } from './config.js';
+import { getSetting } from '../settings.js';
+
+const anims = new Map();
+const geluiden = new Map();
+let haptics = null;
+
+/** Een feature registreert een animatie onder een naam: onAnim('pop', el => ...). */
+export const onAnim = (naam, fn) => { anims.set(naam, fn); };
+
+const minderBeweging = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+async function tril(soort) {
+  try {
+    if (!haptics) haptics = await import('@capacitor/haptics');
+    const { Haptics, ImpactStyle, NotificationType } = haptics;
+    if (soort === 'selectie') return Haptics.selectionChanged();
+    if (soort === 'gelukt') return Haptics.notification({ type: NotificationType.Success });
+    if (soort === 'waarschuwing') return Haptics.notification({ type: NotificationType.Warning });
+    if (soort === 'fout') return Haptics.notification({ type: NotificationType.Error });
+    const stijl = { licht: ImpactStyle.Light, middel: ImpactStyle.Medium, zwaar: ImpactStyle.Heavy }[soort] || ImpactStyle.Light;
+    return Haptics.impact({ style: stijl });
+  } catch (e) { /* trillen kan niet op dit toestel */ }
+}
+
+function speel(bestand) {
+  try {
+    let a = geluiden.get(bestand);
+    if (!a) { a = new Audio('sounds/' + bestand); geluiden.set(bestand, a); }
+    a.currentTime = 0; a.play().catch(() => {});
+  } catch (e) {}
+}
+
+/** Meld een gebeurtenis, bijv. feedback('film-beoordeeld', knopElement). */
+export function feedback(naam, el) {
+  const c = FEEDBACK[naam];
+  if (!c) { if (import.meta.env?.DEV) console.warn('Onbekende feedback:', naam); return; }
+  if (c.haptic && getSetting('trillen')) tril(c.haptic);
+  if (c.sound && getSetting('geluid')) speel(c.sound);
+  if (c.anim && !minderBeweging()) { const f = anims.get(c.anim); if (f) f(el); }
+}

@@ -12,6 +12,19 @@ import { T, isTmdb, tmdb, tmdbLang, tmdbRegion } from '../core/tmdb/client.js';
 import { IMG } from '../core/tmdb/images.js';
 import { metaOf, fullOf } from '../core/tmdb/map.js';
 import { store } from '../core/store/index.js';
+import { t } from '../core/i18n/index.js';
+import { registerTab, tabs, navTabs, getTab, registerSheet, getSheet, registerRoute, navigate } from '../core/router.js';
+import { dispatch } from '../core/actions.js';
+import { feedback } from '../core/feedback/index.js';
+import { posterImg as pimg, posterPlaceholder as phHtml } from '../ui/poster.js';
+import { starsHtml, scoreBadge as scoreEl, posterBadge as pbadge } from '../ui/stars.js';
+import { tabbarHtml } from '../ui/tabbar.js';
+import { sheetTop } from '../ui/sheet.js';
+import { chip } from '../ui/chip.js';
+import { filmRow as filmRowHtml } from '../ui/row.js';
+import { posterCard } from '../ui/card.js';
+import { filmCard } from '../ui/filmcard.js';
+import { shelf } from '../ui/shelf.js';
 /* ============ hulpjes ============ */
 const keyOf=id=>'m'+id;
 const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
@@ -61,11 +74,6 @@ function dirty(){clearTimeout(dirtyT);dirtyT=setTimeout(()=>{
 },180)}
 function keyBad(){if(T.bad)return;T.bad=true;toast('Je TMDB-sleutel werkt niet. Controleer hem bij Gegevens.')}
 addEventListener('online',()=>{failed.clear();wantAllDocs();if(S.tab==='browse')renderResults();else render()});
-const pimg=(path,size)=>`<img class="fi" src="${IMG}${size}${path}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')">`;
-function phHtml(t,small){
-  const s=small?(String(t||'?').replace(/^(the|de|het|een|a|an|la|le|el)\s+/i,'').trim().charAt(0).toUpperCase()||'?'):String(t||'');
-  return `<span class="po pph${small?' s':''}"><i>${esc(s)}</i></span>`;
-}
 function poster(id,size='w154',t=''){
   if(!T.key)return'';
   const m=META.get(id);want(id,false);
@@ -146,25 +154,26 @@ function milestones(){
 }
 
 /* ============ weergave ============ */
-const TABS=[['zoek','Start'],['ontdek','Ontdek'],['browse','Zoeken'],['sociaal','Vrienden'],['cijfers','Profiel']];
+// tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
+registerTab({id:'zoek',view:viewHome});registerTab({id:'ontdek',view:viewDiscover});registerTab({id:'browse',view:viewSearch});
+registerTab({id:'sociaal',view:viewSocial});registerTab({id:'cijfers',view:viewRatings});
+registerTab({id:'kijk',view:viewWatch,nav:false});registerTab({id:'clips',view:()=>{},nav:false});
 /* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
 const built={};S.ver=0;
-function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t);if(!sec)return;if(t==='zoek')viewHome(sec);else if(t==='ontdek')viewDiscover(sec);else if(t==='sociaal')viewSocial(sec);else if(t==='browse')viewSearch(sec);else if(t==='kijk')viewWatch(sec);else viewRatings(sec);built[t]=S.ver}
+function buildTab(t){if(t==='clips'){built[t]=S.ver;return}const sec=$('#v-'+t),tb=getTab(t);if(!sec||!tb)return;tb.view(sec);built[t]=S.ver}
 let preT=0;
-function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','ontdek','browse','sociaal','cijfers','kijk'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
+function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=tabs().map(x=>x.id).filter(x=>x!=='clips').find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
-  const ttl=S.tab==='zoek'?APP_NAME:S.tab==='kijk'?'Kijklijst':(TABS.find(t=>t[0]===S.tab)||[0,'Clips'])[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
+  const ttl=S.tab==='zoek'?APP_NAME:t('tab.'+(getTab(S.tab)?S.tab:'clips'));$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
   $('#tset').hidden=S.tab!=='zoek';$('#tclips').hidden=!flags.clips||S.tab!=='zoek';$('#tkijk').hidden=S.tab!=='browse';$('#tkback').hidden=S.tab!=='kijk';
   const kf=S.kijkFrom||'browse',kb=$('#tkback');kb.dataset.tab=kf;kb.setAttribute('aria-label','Terug naar '+(kf==='cijfers'?'Profiel':'Zoeken'));
-  const hl=S.tab==='kijk'?kf:S.tab;$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${hl===k?'on':''}" aria-label="${l}"${hl===k?' aria-current="page"':''}><span class="ic">${svg(k,hl===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
+  const hl=S.tab==='kijk'?kf:S.tab;$('#tabs').innerHTML=tabbarHtml(navTabs(),hl);
   if(force)S.ver++;
   document.querySelectorAll('#main>section').forEach(x=>{x.hidden=x.id!=='v-'+S.tab});
   const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide();
   if(built[S.tab]!==S.ver)buildTab(S.tab);
   prerender();
 }
-const pbadge=r=>r?`<span class="pb" style="--sc:${colorOf(r)}">${starI}${fmtR(r)}</span>`:'';
-function scoreEl(t){return t?`<span class="sc" style="--sc:${colorOf(t)}">${starI}${fmtR(t)}</span>`:''}
 function myLogos(id){
   const m=META.get(id);if(!m||!m.wp||!SERV.size)return'';
   const l=[...m.wp.flat,...m.wp.free].filter(p=>SERV.has(p[0])).slice(0,3);
@@ -175,8 +184,8 @@ function filmRow(f,sub,opts={}){
   const title=d?d.t:m&&m.t?m.t:f.t;
   let s=sub??(f.custom?'Zelf toegevoegd':d&&d.logs.length?'Gezien '+fmtDate(lastDate(d)):'');
   if(m&&m.y&&!f.custom)s=m.y+(s?' · '+s:'');
-  const right=opts.logos?(myLogos(f.id)||(r?'':'')):(d&&d.watch&&!r?'<span class="chip">Kijklijst</span>':'');
-  return `<li><button class="row" data-open="${f.id}">${opts.rank?`<span class="rank">${opts.rank}</span>`:''}${f.custom?(T.key?phHtml(title,true):''):poster(f.id,'w154',title)}<span class="t"><b>${esc(title)}</b>${s?`<span>${esc(s)}</span>`:''}</span>${right}${scoreEl(r)}</button></li>`;
+  const right=opts.logos?(myLogos(f.id)||(r?'':'')):(d&&d.watch&&!r?chip(t('ui.kijklijst')):'');
+  return filmRowHtml({id:f.id,posterHtml:f.custom?(T.key?phHtml(title,true):''):poster(f.id,'w154',title),title,sub:s,rightHtml:right,rating:r,rank:opts.rank});
 }
 function backupNotice(){
   if(!S.docs.size)return'';
@@ -213,7 +222,7 @@ async function homeFetch(kind){
 }
 const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-  return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}<b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}
+  return filmCard({id:x.id,posterHtml:x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false),title:x.t,opKijklijst:on})}
 /* 'Omdat je ... hoog gaf': elke dag om 00:00 (NL-tijd) een willekeurige film met 85 of hoger.
    De keuze hangt af van de datum, dus de hele dag blijft het dezelfde film. */
 const nlDay=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return today()}};
@@ -469,7 +478,7 @@ function catRows(){
     return `<button class="brow${on?' on':''}" data-fcat="${k}"><span>${esc(FL[k])}</span>${v?`<small>${esc(v)}</small>`:''}${on?svg('check',2.4):TOGGLES[k]?'':svg('chev',2)}</button>`}).join('')}).join('');
 }
 function gridCard(x){const d=S.docs.get(keyOf(x.id)),r=d&&d.logs.length&&d.rating;
-  return `<button class="gcard" data-open="${x.id}">${x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false)}${pbadge(r)}<b>${esc(x.t)}</b>${S.flt.list==='top'&&x.va?`<small><span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${Math.round(x.va*10)}</span></small>`:''}</button>`}
+  return posterCard({id:x.id,posterHtml:x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false),title:x.t,rating:r,subHtml:S.flt.list==='top'&&x.va?`<span class="tsc" style="color:${colorOf(Math.round(x.va*10))}">★ ${Math.round(x.va*10)}</span>`:''})}
 function browseHtml(){
   const info=S.filmsState==='laden'?'Filmlijst laden…':S.filmsState==='fout'?'De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.':`Zoek op titel in ${S.films.length.toLocaleString('nl-NL')} films, of blader hieronder.`;
   if(!T.key)return `<p class="hint">${info}</p><div class="notice"><span>Koppel je TMDB-sleutel bij Gegevens om te bladeren op genre, jaar, regisseur en meer.</span><button data-act="settings">Gegevens</button></div>${sugBtn()}`;
@@ -627,7 +636,7 @@ function personRow(e,sub){return `<li><button class="person" data-person="${e.id
 function card4(id,t,r,custom,sub){
   const m=META.get(id);if(!custom&&isTmdb(id))want(id,false);
   const po=T.key&&!custom&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:(T.key&&!custom&&isTmdb(id)&&!m?'<span class="po"></span>':phHtml(t,false));
-  return `<button class="g4" data-open="${id}">${po}${pbadge(r)}<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`;
+  return posterCard({id,posterHtml:po,title:t,rating:r,sub,soort:'g4'});
 }
 function personCard(e){
   const r=Math.round(e.sum/e.n),ini=String(e.name||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
@@ -932,7 +941,7 @@ let cur=null,stack=[];
 const topS=()=>stack[stack.length-1];
 function openSheet(html,opt={}){
   const s=$('#sheet'),p=$('#panel');
-  const top='<div class="grab"></div>'+(stack.length>1?`<button class="back" data-act="back">${svg('back',2.2)}Terug</button>`:'');
+  const top=sheetTop(stack.length>1);
   p.className='panel'+(opt.hero!==undefined?' tinted':'')+(opt.tall?' tall':'')+(opt.full?' full':'');p.style.removeProperty('--tintsoft');
   p.innerHTML=(opt.hero!==undefined?`<div class="fhero">${opt.hero}${top}</div>`:top)+html;
   if(s.hidden){$('#panel').scrollTop=0;s.hidden=false;$('#savebar').classList.add('insheet');if(S.tab==='clips')Reels.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('open')))}
@@ -951,7 +960,7 @@ function show(desc,{replace=false,fresh=false}={}){
   if(push)navAnim('navin');
 }
 function back(){stack.pop();if(!stack.length)return closeSheet();drawTop();const t=topS();$('#panel').scrollTop=t.sc||0;navAnim('navback')}
-function drawTop(){const d=topS();cur=d.k==='film'?d.cur:null;DRAW[d.k](d)}
+function drawTop(){const d=topS();cur=d.k==='film'?d.cur:null;getSheet(d.k)(d)}
 function closeSheet(){
   const s=$('#sheet');if(s.hidden)return;
   const p=$('#panel'),sc=$('.scrim');
@@ -1081,11 +1090,6 @@ function drawFilm(){
   hasHero?{full:true,hero:m&&m.b?`<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">`:''}:{full:true});
   if(hasHero)applyTint(f.id);
   if(cur.roll&&showScore){cur.roll=false;rollStars(Math.max(10,cur.rt-20),cur.rt)}
-}
-function starsHtml(v){
-  let h='';for(let i=0;i<5;i++){const f=Math.max(0,Math.min(1,v/20-i));
-    h+=`<span class="st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg><span class="sf" style="width:${(f*100).toFixed(1)}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg></span></span>`}
-  return h;
 }
 function paintStars(v){
   const box=$('#stars');if(!box)return;
@@ -1509,7 +1513,8 @@ function drawPeople(desc){
   <div class="tools2" style="margin-top:10px">${[1,2,3].map(n=>`<button class="pill${min===n?' on':''}" data-pmin="${n}">${n===1?'Alle':n+'+ films'}</button>`).join('')}</div>
   ${all.length?`<ul class="people">${all.map((e,i)=>personRow(e,(i+1)+'. '+e.n+' '+(e.n===1?'film':'films'))).join('')}</ul>`:`<p class="small">Nog niemand met ${min} of meer films.</p>`}`);
 }
-const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd,talent:drawTalent,chat:drawChat,lpick:drawLPick,list:drawList,lmake:drawLMake};
+// sheets
+registerSheet('reviews',drawReviews);registerSheet('lb',drawLB);registerSheet('ylog',drawYLog);registerSheet('fcats',drawFCats);registerSheet('fpick',drawFPick);registerSheet('people',drawPeople);registerSheet('film',drawFilm);registerSheet('person',drawPerson);registerSheet('settings',drawSettings);registerSheet('wrapped',drawWrapped);registerSheet('services',drawServices);registerSheet('add',drawAdd);registerSheet('talent',drawTalent);registerSheet('chat',drawChat);registerSheet('lpick',drawLPick);registerSheet('list',drawList);registerSheet('lmake',drawLMake);
 
 /* ============ meldingen ============ */
 
@@ -1552,11 +1557,15 @@ function pickRandom(){
   const replace=!$('#sheet').hidden&&stack.length&&topS().k==='film'&&topS().cur.pick==='watch';
   openFilm(p.id,{pick:'watch',replace,fresh:!replace});
 }
+function goTab(id){if(id==='clips'&&!flags.clips)return;if(id==='kijk'&&S.tab!=='kijk')S.kijkFrom=S.tab==='cijfers'?'cijfers':'browse';if(S.tab!==id){S.tab=id;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}}
+// routes: navigate('film',{id}) enz. (straks ook voor links, pushmeldingen en gedeelde filmkaarten)
+registerRoute('tab',({id})=>goTab(id));registerRoute('film',({id})=>openFilm(id));registerRoute('persoon',({id,naam})=>openPerson(id,naam||''));
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
   const act0=b.dataset.act;
-  if(b.dataset.tab){if(b.dataset.tab==='clips'&&!flags.clips)return;if(b.dataset.tab==='kijk'&&S.tab!=='kijk')S.kijkFrom=S.tab==='cijfers'?'cijfers':'browse';if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
+  if(dispatch(act0,b,e))return;
+  if(b.dataset.tab){goTab(b.dataset.tab);return}
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
   if(b.dataset.chat!==undefined){show({k:'chat',i:+b.dataset.chat});return}
@@ -2185,4 +2194,4 @@ function drawChat(desc){
 
 new MutationObserver(ms=>{for(const mu of ms)for(const n of mu.addedNodes){if(n.nodeType!==1)continue;
   (n.matches('img.fi')?[n]:n.querySelectorAll('img.fi')).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ok')})}}).observe(document.body,{childList:true,subtree:true});
-window.__kb={S,parseR,fmtR,search,store,META,T,milestones,get SERV(){return SERV}};
+window.__kb={navigate,S,parseR,fmtR,search,store,META,T,milestones,get SERV(){return SERV}};

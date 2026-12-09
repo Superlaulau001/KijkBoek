@@ -1,25 +1,14 @@
-@font-face{font-family:Marquee;src:url(/fonts/marquee-800.woff2) format("woff2");font-weight:800;font-display:block}
-@font-face{font-family:Kop;src:url(/fonts/kop-700.woff2) format("woff2");font-weight:700;font-display:block}
-@font-face{font-family:Tekst;src:url(/fonts/tekst-400.woff2) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:Tekst;src:url(/fonts/tekst-700.woff2) format("woff2");font-weight:700;font-display:block}
 #intro{position:absolute;inset:0;z-index:100;background:#0D1828;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 min(8vw,40px);transition:opacity .35s ease}
 #intro img{width:min(40vw,190px);height:min(40vw,190px);border-radius:22.4%;display:block}
 #intro.weg{opacity:0;pointer-events:none}
 :root{
-  --nacht:#0D1828;--zaal:#14233A;--zaal2:#1A2C48;--rand:#243856;
-  --doek:#E8EEF7;--mist:#8A9DB8;--straal:#7FB4FF;--rood:#F0766B;
-  --sc:#7FB4FF;
-  --top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom);
-  color-scheme:dark;
+  /* oude namen, wijzen naar de tokens in src/styles/tokens.css */
+  --nacht:var(--kleur-achtergrond);--zaal:var(--kleur-vlak);--zaal2:var(--kleur-vlak-2);--rand:var(--kleur-rand);
+  --doek:var(--kleur-tekst);--mist:var(--kleur-tekst-zacht);--straal:var(--kleur-accent);--rood:var(--kleur-fout);
+  --sc:var(--kleur-accent);
+  --top:var(--veilig-boven);--bot:var(--veilig-onder);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--nacht);height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
-body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:16px/1.45 Tekst,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--straal);outline-offset:2px}
-.mq{font-family:Kop,Georgia,serif;font-weight:700;letter-spacing:-.01em}
-.num{font-family:Marquee,"Arial Narrow",sans-serif;font-weight:800;letter-spacing:.01em}
-input,button,textarea,select{font-family:inherit}
+body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);display:flex;flex-direction:column;overflow:hidden;background:var(--nacht);color:var(--doek);font:var(--tekst-base)/var(--regelhoogte) var(--font-tekst);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 
 /* kop */
 .top{position:sticky;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--top) + 60px);padding:var(--top) 16px 0;border-bottom:1px solid transparent;transition:background-color .2s,border-color .2s}
