@@ -50,11 +50,13 @@ if (v2) {
 await send('Page.reload', {}); await sleep(+process.env.WACHT || 9000);   // TMDB-gegevens laten binnenkomen
 
 // hulpfuncties in de pagina
-await ev(`window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),
+await ev(`window.__attrs=new Set();window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),
+  attrs:()=>{document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach(e=>['aria-label','title','placeholder','alt'].forEach(a=>{const v=e.getAttribute(a);if(v)__attrs.add(a+': '+v)}))},
   txt:el=>el?el.innerText.replace(/[ \\t]+/g,' ').replace(/\\n\\s*\\n+/g,'\\n').trim():'(geen)',
   click:s=>{const e=typeof s==='string'?document.querySelector(s):s;if(!e)return false;e.click();return true},
   btn:(re,root)=>[...(root||document).querySelectorAll('button')].find(b=>re.test(b.textContent))};1`);
-const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn}=__r;${expr}})()`) };
+// na elke stap ook aria-label/title/placeholder/alt verzamelen (staan niet in innerText)
+const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn}=__r;const u=await (async()=>{${expr}})();__r.attrs();return u})()`) };
 
 for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'cijfers', 'kijk'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(1800);return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
@@ -102,6 +104,7 @@ await stap('wissen', `click('#tset')||(__kb.navigate('tab',{id:'zoek'}),click('#
 await stap('wissen-opslag', `const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
   const n=s=>db.objectStoreNames.contains(s)?new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)}):'-';
   const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)).sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);
+out.attributen = await ev(`[...__attrs].sort()`);
 out.fouten = errs;
 writeFileSync(outFile, JSON.stringify(out, null, 1));
 console.log('\nklaar:', Object.keys(out).length, 'stappen,', errs.length, 'fouten/waarschuwingen');

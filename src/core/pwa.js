@@ -1,11 +1,13 @@
 // Service worker (alleen webversie): offline werken en melding bij een nieuwe versie.
 import { $ } from './dom.js';
 import { APP_NAME } from '../app.config.js';
+import { t } from './i18n/index.js';
 
 function showUpdate(reg){
   if($('.update'))return;
   const u=document.createElement('div');u.className='update';
-  u.innerHTML='<span>Er is een nieuwe versie van '+APP_NAME+'.</span><button>Bijwerken</button>';
+  u.innerHTML='<span></span><button></button>';
+  u.querySelector('span').textContent=t('ui.nieuweVersie',{app:APP_NAME});u.querySelector('button').textContent=t('ui.bijwerken');
   u.querySelector('button').onclick=()=>{window.__upd=true;if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');else location.reload()};
   document.body.appendChild(u);
 }

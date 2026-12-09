@@ -28,6 +28,8 @@
     "gegevensNietGeladen": "Je gegevens konden niet worden geladen",
     "sluitAndereTabs": "Sluit de app in andere tabbladen of vensters om verder te gaan",
     "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd.",
+    "nieuweVersie": "Er is een nieuwe versie van {app}.",
+    "bijwerken": "Bijwerken",
     "terugZoeken": "Terug naar Zoeken",
     "terugFilters": "Terug naar alle filters",
     "gegevensBackup": "Gegevens en backup",
