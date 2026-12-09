@@ -13,6 +13,9 @@ CLAUDE.local.md
 # Screenshots en testbestanden van Claude
 Claude outputs/
 
+# Echte backups om mee te testen (persoonsgegevens): nooit in git
+backups/
+
 # Node en builds
 node_modules/
 dist/
