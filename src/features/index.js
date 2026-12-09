@@ -12,3 +12,4 @@ import './profiel/index.js';
 import './start/index.js';
 import './zoeken/index.js';
 import './ontdek/index.js';
+import './snelraten/index.js';

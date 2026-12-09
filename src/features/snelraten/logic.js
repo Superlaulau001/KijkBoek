@@ -1,0 +1,64 @@
+// Snel raten: swipe door bekende films. Rechts = gezien (zonder cijfer), links = niet gezien, omhoog = wil ik zien.
+// Snel geraten films krijgen een kijkbeurt zonder datum, zodat 'Je maand' en je jaaroverzicht blijven kloppen.
+import { store } from '../../core/store/index.js';
+import { S } from '../../core/shell.js';
+import { T, tmdb } from '../../core/tmdb/client.js';
+import { META, want, keyBad } from '../../core/tmdb/meta.js';
+import { metaOf } from '../../core/tmdb/map.js';
+import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
+import { keyOf, docFor, saveDoc, recompute } from '../../core/films.js';
+import { t } from '../../core/i18n/index.js';
+
+export const SW = { open: false, items: [], page: 0, busy: false, done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false, nee: new Set(store.prefs.get('swipeNee', [])) };
+function saveNee() { try { store.prefs.setSync('swipeNee', [...SW.nee].slice(-6000)) } catch (e) {} }
+const has = id => { const d = S.docs.get(keyOf(id)); return !!(d && (d.logs.length || d.watch)) || SW.nee.has(id) };
+
+export const tmdbOn = () => !!T.key;
+export const loggedCount = () => [...S.docs.values()].filter(d => d.logs.length).length;
+
+/** Stapel aanvullen tot minstens 8 films (de bekendste films eerst). redraw() bij elke wijziging. */
+export async function fill(redraw) {
+  if (SW.busy || SW.done || !T.key || T.bad) return;
+  if (!navigator.onLine) { SW.err = t('snelraten.internetNodig'); redraw(); return }
+  SW.busy = true; SW.err = ''; if (!SW.items.length) redraw();
+  try {
+    let tries = 0;
+    while (SW.items.length < 8 && tries < 6 && !SW.done) {
+      tries++; const p = SW.page + 1;
+      const j = await tmdb('/discover/movie', { include_adult: 'false', sort_by: 'vote_count.desc', page: p });
+      SW.page = p; if (p >= Math.min(j.total_pages || 1, 500)) SW.done = true;
+      const have = new Set(SW.items.map(x => x.id));
+      (j.results || []).filter(r => r.poster_path && !has(r.id) && !have.has(r.id)).forEach(r => { const m = metaOf(r); if (!META.has(m.id)) META.set(m.id, m); SW.items.push({ id: m.id, t: m.t, y: m.y, p: m.p, pg: p }) });
+    }
+  } catch (e) { SW.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'snelraten.ladenMislukt'); if (e.auth) keyBad() }
+  finally { SW.busy = false; if (SW.open) redraw() }
+}
+/** Beginnen waar je de vorige keer was. */
+export function openState() { Object.assign(SW, { open: true, items: [], page: Math.max(0, (+cacheRaw('kb-swipe-p') || 1) - 1), done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false }) }
+export function closeState() { SW.open = false; cacheSetRaw('kb-swipe-p', String(SW.items.length ? SW.items[0].pg : SW.page + 1)) }
+
+/** Bovenste film verwerken: 'no' | 'want' | 'seen' (r = cijfer of null). Geeft false als opslaan mislukte. */
+export async function act(kind, r) {
+  const x = SW.items[0]; if (!x) return true;
+  const d = docFor({ id: x.id, t: x.t }), snap = S.docs.has(d.key) ? JSON.parse(JSON.stringify(d)) : null;
+  if (kind === 'no') { SW.nee.add(x.id); saveNee() }
+  else {
+    if (kind === 'want') { d.watch = true; d.watchAt = Date.now() }
+    else { if (!d.logs.length) d.logs.push({ d: '', r: r || null, rev: '', at: Date.now() }); d.watch = false; d.watchAt = undefined; recompute(d) }
+    if (!await saveDoc(d)) return false;
+    want(d.id, true); if (kind === 'seen') SW.n++;
+  }
+  SW.undo.push({ x, kind, snap }); if (SW.undo.length > 40) SW.undo.shift();
+  SW.items.shift(); SW.star = 0; return true;
+}
+/** Laatste keuze terugdraaien. */
+export async function undo() {
+  const u = SW.undo.pop(); if (!u) return false;
+  if (u.kind === 'no') { SW.nee.delete(u.x.id); saveNee() }
+  else {
+    if (u.snap) await saveDoc(u.snap);
+    else { const d = S.docs.get(keyOf(u.x.id)); if (d) { d.logs = []; d.watch = false; d.watchAt = undefined; recompute(d); await saveDoc(d) } }
+    if (u.kind === 'seen') SW.n = Math.max(0, SW.n - 1);
+  }
+  SW.items.unshift(u.x); return true;
+}

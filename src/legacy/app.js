@@ -37,7 +37,6 @@ import { openFilm } from '../features/film/actions.js';
 import { oldListsOnce } from '../features/lijsten/logic.js';
 import { poster, bigPoster, filmRow, card4, personRow, watchMsg } from '../features/film/parts.js';
 import { registerPickHeader, registerReleaseDate } from '../features/film/logic.js';
-import { registerHomeCard } from '../features/start/screen.js';
 /* ============ hulpjes ============ */
 const load=(k,def)=>cacheGet(k,def);
 
@@ -344,139 +343,11 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act;
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
-  if(act==='swipe'){swOpen();return}
-  if(act==='swclose'){swClose();return}
-  if(act==='swundo'){swUndo();return}
-  if(act==='swno'){swGo('no');return}
-  if(act==='swseen'){swGo('seen');return}
-  if(act==='swwant'){swGo('want');return}
-  if(act==='swretry'){SW.err='';swFill();return}
   if(act==='invite'){if(navigator.share)navigator.share({title:APP_NAME,text:'Houd samen met mij je films bij in '+APP_NAME,url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
 });
 
 /* ============ offline & updates ============ */
 
-/* ============ snel raten: swipe door bekende films ============ */
-// Rechts = gezien (zonder cijfer), links = niet gezien, omhoog = wil ik zien. Tik of veeg over de sterren = gezien met dat cijfer.
-// Snel geraten films krijgen een kijkbeurt zonder datum, zodat 'Je maand' en je jaaroverzicht blijven kloppen.
-const SW={open:false,items:[],page:0,busy:false,done:false,err:'',n:0,undo:[],anim:false,star:0,sdrag:false,nee:new Set(store.prefs.get('swipeNee',[]))};
-function swSaveNee(){try{store.prefs.setSync('swipeNee',[...SW.nee].slice(-6000))}catch(e){}}
-const swHas=id=>{const d=S.docs.get(keyOf(id));return !!(d&&(d.logs.length||d.watch))||SW.nee.has(id)};
-function swipeCta(){
-  if(!T.key)return'';
-  const n=[...S.docs.values()].filter(d=>d.logs.length).length;
-  return `<button class="suggest swcta" data-act="swipe">${svg('cards',1.7)}<span><b>Snel raten</b><small>${n<25?'Swipe door bekende films en vul je logboek in een paar minuten':'Swipe door films die je misschien al gezien hebt'}</small></span></button>`;
-}
-registerHomeCard(swipeCta,10);
-async function swFill(){
-  if(SW.busy||SW.done||!T.key||T.bad)return;
-  if(!navigator.onLine){SW.err='Je hebt internet nodig om films te laden.';swDraw();return}
-  SW.busy=true;SW.err='';if(!SW.items.length)swDraw();
-  try{
-    let tries=0;
-    while(SW.items.length<8&&tries<6&&!SW.done){
-      tries++;const p=SW.page+1;
-      const j=await tmdb('/discover/movie',{include_adult:'false',sort_by:'vote_count.desc',page:p});
-      SW.page=p;if(p>=Math.min(j.total_pages||1,500))SW.done=true;
-      const have=new Set(SW.items.map(x=>x.id));
-      (j.results||[]).filter(r=>r.poster_path&&!swHas(r.id)&&!have.has(r.id)).forEach(r=>{const m=metaOf(r);if(!META.has(m.id))META.set(m.id,m);SW.items.push({id:m.id,t:m.t,y:m.y,p:m.p,pg:p})});
-    }
-  }catch(e){SW.err=e.auth?'Je TMDB-sleutel werkt niet.':'Laden is niet gelukt.';if(e.auth)keyBad()}
-  finally{SW.busy=false;if(SW.open)swDraw()}
-}
-function swOpen(){
-  Object.assign(SW,{open:true,items:[],page:Math.max(0,(+localStorage.getItem('kb-swipe-p')||1)-1),done:false,err:'',n:0,undo:[],anim:false,star:0,sdrag:false});
-  $('#swipe').hidden=false;swDraw();swFill();
-}
-function swClose(){
-  SW.open=false;$('#swipe').hidden=true;$('#swipe').innerHTML='';
-  try{localStorage.setItem('kb-swipe-p',String(SW.items.length?SW.items[0].pg:SW.page+1))}catch(e){}
-  S.ver++;render(false);
-}
-function swCard(x,top){
-  return `<div class="swc${top?' swf':' nx'}"><img src="${IMG}w500${x.p}" alt="" draggable="false"><div class="swi"><b>${esc(x.t)}</b>${x.y?`<small>${x.y}</small>`:''}</div>${top?'<span class="swtag yes">Gezien</span><span class="swtag no">Niet gezien</span><span class="swtag want">Wil ik zien</span>':''}</div>`;
-}
-function swDraw(){
-  const el=$('#swipe');if(!el||!SW.open)return;
-  const x=SW.items[0],y=SW.items[1];
-  let deck;
-  if(x)deck=(y?swCard(y,false):'')+swCard(x,true);
-  else if(SW.busy)deck='<div class="swmsg">Films laden…</div>';
-  else if(SW.err)deck=`<div class="swmsg"><b>${esc(SW.err)}</b><button class="pill" data-act="swretry">Opnieuw</button></div>`;
-  else if(SW.done)deck='<div class="swmsg"><b>Je bent erdoorheen</b>Je hebt alle bekende films gehad.</div>';
-  else deck='<div class="swmsg">Films laden…</div>';
-  el.innerHTML=`<div class="swtop"><button class="iconbtn" data-act="swclose" aria-label="Sluiten">${svg('x',2.2)}</button><b>${SW.n?SW.n+' beoordeeld':'Snel raten'}</b><button class="iconbtn" data-act="swundo" aria-label="Ongedaan maken"${SW.undo.length?'':' disabled'}>${svg('undo',2)}</button></div>
-  <div class="swdeck">${deck}</div>
-  <div class="swrate"${x?'':' style="visibility:hidden"'}><small>Gezien? Tik een cijfer</small><div class="swstars" id="swstars" role="slider" aria-label="Cijfer in sterren" aria-valuemin="0.5" aria-valuemax="5">${starsHtml(0)}</div></div>
-  <div class="swacts"${x?'':' style="visibility:hidden"'}><button class="swb no" data-act="swno"><i>${svg('x',2.4)}</i>Niet gezien</button><button class="swb want" data-act="swwant"><i>${svg('kijk',2.1)}</i>Wil ik zien</button><button class="swb yes" data-act="swseen"><i>${svg('check',2.4)}</i>Gezien</button></div>`;
-  SW.items.slice(1,4).forEach(z=>{const i=new Image();i.src=IMG+'w500'+z.p});
-}
-function swPaint(v){const st=$('#swstars');if(!st)return;st.style.setProperty('--sc',v?colorOf(v):'var(--straal)');
-  st.querySelectorAll('.sf').forEach((e,i)=>{e.style.width=(Math.max(0,Math.min(1,v/20-i))*100).toFixed(1)+'%'})}
-function swStarAt(e,st){const r=st.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));return Math.max(10,Math.ceil(f*10)*10)}
-function swTags(c,dx,dy){const q=(s,v)=>{const t=c.querySelector('.swtag.'+s);if(t)t.style.opacity=String(Math.max(0,Math.min(1,v)))};
-  q('yes',dx/100);q('no',-dx/100);q('want',Math.abs(dx)<90?-dy/110:0)}
-function swGo(kind,r,el){
-  if(SW.anim||!SW.items.length)return;
-  el=el||$('#swipe .swc.swf');SW.anim=true;
-  if(el){el.style.transition='transform .28s ease-in,opacity .28s ease-in';swTags(el,kind==='seen'?200:kind==='no'?-200:0,kind==='want'?-200:0);
-    el.style.transform=kind==='want'?'translate(0,-120%)':`translate(${kind==='seen'?'140%':'-140%'},0) rotate(${kind==='seen'?16:-16}deg)`;el.style.opacity='0'}
-  setTimeout(async()=>{await swAct(kind,r);SW.anim=false},el?250:0);
-}
-async function swAct(kind,r){
-  const x=SW.items[0];if(!x)return;
-  const d=docFor({id:x.id,t:x.t}),snap=S.docs.has(d.key)?JSON.parse(JSON.stringify(d)):null;
-  if(kind==='no'){SW.nee.add(x.id);swSaveNee()}
-  else{
-    if(kind==='want'){d.watch=true;d.watchAt=Date.now()}
-    else{if(!d.logs.length)d.logs.push({d:'',r:r||null,rev:'',at:Date.now()});d.watch=false;d.watchAt=undefined;recompute(d)}
-    if(!await saveDoc(d)){swDraw();return}
-    want(d.id,true);if(kind==='seen')SW.n++;
-  }
-  SW.undo.push({x,kind,snap});if(SW.undo.length>40)SW.undo.shift();
-  SW.items.shift();SW.star=0;swDraw();
-  if(SW.items.length<5)swFill();
-}
-async function swUndo(){
-  if(SW.anim)return;const u=SW.undo.pop();if(!u)return;
-  if(u.kind==='no'){SW.nee.delete(u.x.id);swSaveNee()}
-  else{
-    if(u.snap)await saveDoc(u.snap);
-    else{const d=S.docs.get(keyOf(u.x.id));if(d){d.logs=[];d.watch=false;d.watchAt=undefined;recompute(d);await saveDoc(d)}}
-    if(u.kind==='seen')SW.n=Math.max(0,SW.n-1);
-  }
-  SW.items.unshift(u.x);swDraw();
-}
-(()=>{let drag=null;
-  document.addEventListener('pointerdown',e=>{
-    if(!SW.open||SW.anim)return;
-    const st=e.target.closest('#swstars');
-    if(st){e.preventDefault();SW.sdrag=true;SW.star=swStarAt(e,st);swPaint(SW.star);try{st.setPointerCapture(e.pointerId)}catch(_){}return}
-    const c=e.target.closest('.swc.swf');if(!c)return;
-    e.preventDefault();drag={c,x0:e.clientX,y0:e.clientY,dx:0,dy:0};c.style.transition='none';try{c.setPointerCapture(e.pointerId)}catch(_){}
-  });
-  document.addEventListener('pointermove',e=>{
-    if(!SW.open)return;
-    if(SW.sdrag){const st=$('#swstars');if(st){SW.star=swStarAt(e,st);swPaint(SW.star)}return}
-    if(!drag)return;drag.dx=e.clientX-drag.x0;drag.dy=e.clientY-drag.y0;
-    drag.c.style.transform=`translate(${drag.dx}px,${drag.dy}px) rotate(${drag.dx/18}deg)`;swTags(drag.c,drag.dx,drag.dy);
-  });
-  const up=e=>{
-    if(!SW.open)return;
-    if(SW.sdrag){SW.sdrag=false;const v=SW.star;if(v&&e.type==='pointerup'){if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}setTimeout(()=>swGo('seen',v),170)}else swPaint(0);return}
-    if(!drag)return;const {c,dx,dy}=drag;drag=null;
-    if(dx>100)swGo('seen',null,c);else if(dx<-100)swGo('no',null,c);else if(dy<-110&&Math.abs(dx)<90)swGo('want',null,c);
-    else{c.style.transition='transform .28s cubic-bezier(.2,.8,.3,1.15)';c.style.transform='';swTags(c,0,0)}
-  };
-  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
-  document.addEventListener('keydown',e=>{
-    if(!SW.open)return;
-    if(e.key==='Escape'){swClose();return}
-    if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
-    if(e.key==='ArrowRight')swGo('seen');else if(e.key==='ArrowLeft')swGo('no');else if(e.key==='ArrowUp')swGo('want');
-    else if(/^[1-5]$/.test(e.key))swGo('seen',+e.key*20);
-  });
-})();
 /* ============ Vrienden: activiteit en chats (voorbeeld, nog zonder echte vrienden) ============ */
 const DEMO_FR=[{n:'Sanne',c:'#F0766B'},{n:'Tom',c:'#7FB4FF'},{n:'Noor',c:'#E7B75F'},{n:'Daan',c:'#7ED3A5'},{n:'Lisa',c:'#C39BF0'}];
 const DEMO_ACT=[
