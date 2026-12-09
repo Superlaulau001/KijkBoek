@@ -1,5 +1,6 @@
 {
   "appId": "nl.lhoenterprise.filmapp",
   "appName": "KijkBoek",
-  "webDir": "dist"
+  "webDir": "dist",
+  "backgroundColor": "#0D1828"
 }

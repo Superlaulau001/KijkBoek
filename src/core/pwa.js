@@ -2,6 +2,7 @@
 import { $ } from './dom.js';
 import { APP_NAME } from '../app.config.js';
 import { t } from './i18n/index.js';
+import { isNative } from './platform.js';
 
 function showUpdate(reg){
   if($('.update'))return;
@@ -12,8 +13,9 @@ function showUpdate(reg){
   document.body.appendChild(u);
 }
 
-/** Start de service worker. Alleen in de gebouwde webversie, niet tijdens `npm run dev`. */
+/** Start de service worker. Alleen in de gebouwde webversie, niet tijdens `npm run dev` en niet in de iOS-app. */
 export function startPwa(){
+  if(isNative())return;
   if(!(import.meta.env.PROD&&'serviceWorker' in navigator&&location.protocol!=='file:'))return;
   navigator.serviceWorker.register('sw.js').then(reg=>{
     if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg);
