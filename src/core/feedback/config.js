@@ -3,14 +3,14 @@
 //   sound:  bestandsnaam in public/sounds/ (bijv. 'tik.mp3')
 //   anim:   naam van een animatie die een feature registreert met onAnim()
 export const FEEDBACK = {
-  'film-beoordeeld': {},
-  'toegevoegd-aan-kijklijst': {},
-  'van-kijklijst-gehaald': {},
-  'lijst-gewijzigd': {},
-  'ster-tik': {},
-  'tab-wissel': {},
+  'film-beoordeeld': { haptic: 'gelukt' },
+  'toegevoegd-aan-kijklijst': { haptic: 'licht' },
+  'van-kijklijst-gehaald': { haptic: 'licht' },
+  'lijst-gewijzigd': { haptic: 'licht' },
+  'ster-tik': { haptic: 'selectie' },        // alleen als het cijfer echt verandert
+  'tab-wissel': {},                          // ontwerpfase: hier aanzetten als je wilt
   'sheet-open': {},
-  'mijlpaal': {},
+  'mijlpaal': { haptic: 'gelukt' },
   'gelukt': {},
-  'fout': {}
+  'fout': { haptic: 'fout' }
 };

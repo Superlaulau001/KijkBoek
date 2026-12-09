@@ -12,6 +12,7 @@ import { watchMsg } from './parts.js';
 import { setRt } from './stars.js';
 import { shareCard } from './share.js';
 import { addSave } from './add.js';
+import { feedback } from '../../core/feedback/index.js';
 
 /** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
@@ -22,7 +23,7 @@ registerAttrs({
   open: (b, e, v) => openFilm(+v || v),
   async wadd(b, e, v) {
     const d = await toggleWatchId(+v); if (!d) return;
-    watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'zoek' && S.tab !== 'browse') render();
+    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'zoek' && S.tab !== 'browse') render();
   },
   edit(b, e, v) { const c = cur(); if (!c) return; startEdit(c, +v); drawFilm(); $('#panel').scrollTop = 0 },
   async dl(b, e, v) {
@@ -44,10 +45,11 @@ registerActions({
   async save() {
     const c = cur(); if (!c) return;
     const r = await bewaar(c); if (!r) return;
+    feedback(r.soort === 'mijlpaal' ? 'mijlpaal' : 'film-beoordeeld');
     closeSheet(); render(); toast(melding(r));
   },
   seen() { const c = cur(); if (!c) return; c.seen = true; drawKeep(); const sb = $('.scorebox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
-  async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { render(); watchMsg(c.d); drawKeep() } },
+  async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); drawKeep() } },
   canceledit() { const c = cur(); if (!c) return; cancelEdit(c); drawFilm() },
   async rmfilm() {
     const c = cur(); if (!c) return;

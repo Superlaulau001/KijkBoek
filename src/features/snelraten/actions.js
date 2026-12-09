@@ -4,6 +4,7 @@ import { registerActions } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
+import { feedback } from '../../core/feedback/index.js';
 
 function swOpen() { openState(); $('#swipe').hidden = false; swDraw(); fill(swDraw) }
 function swClose() { closeState(); $('#swipe').hidden = true; $('#swipe').innerHTML = ''; S.ver++; render(false) }
@@ -41,15 +42,15 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => {
   if (!SW.open) return;
-  if (SW.sdrag) { const st = $('#swstars'); if (st) { SW.star = starAt(e, st); swPaint(SW.star) } return }
+  if (SW.sdrag) { const st = $('#swstars'); if (st) { const v = starAt(e, st); if (v !== SW.star) feedback('ster-tik'); SW.star = v; swPaint(SW.star) } return }
   if (!drag) return; drag.dx = e.clientX - drag.x0; drag.dy = e.clientY - drag.y0;
   drag.c.style.transform = `translate(${drag.dx}px,${drag.dy}px) rotate(${drag.dx / 18}deg)`; swTags(drag.c, drag.dx, drag.dy);
 });
 const up = e => {
   if (!SW.open) return;
-  if (SW.sdrag) { SW.sdrag = false; const v = SW.star; if (v && e.type === 'pointerup') { if (navigator.vibrate) try { navigator.vibrate(8) } catch (_) {} setTimeout(() => swGo('seen', v), 170) } else swPaint(0); return }
+  if (SW.sdrag) { SW.sdrag = false; const v = SW.star; if (v && e.type === 'pointerup') { feedback('film-beoordeeld'); setTimeout(() => swGo('seen', v), 170) } else swPaint(0); return }
   if (!drag) return; const { c, dx, dy } = drag; drag = null;
-  if (dx > 100) swGo('seen', null, c); else if (dx < -100) swGo('no', null, c); else if (dy < -110 && Math.abs(dx) < 90) swGo('want', null, c);
+  if (dx > 100) swGo('seen', null, c); else if (dx < -100) swGo('no', null, c); else if (dy < -110 && Math.abs(dx) < 90) { feedback('toegevoegd-aan-kijklijst'); swGo('want', null, c) }
   else { c.style.transition = 'transform .28s cubic-bezier(.2,.8,.3,1.15)'; c.style.transform = ''; swTags(c, 0, 0) }
 };
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);

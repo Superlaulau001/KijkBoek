@@ -5,7 +5,7 @@ import { getSetting } from '../settings.js';
 
 const anims = new Map();
 const geluiden = new Map();
-let haptics = null;
+let haptics = null, selectieKlaar = false;
 
 /** Een feature registreert een animatie onder een naam: onAnim('pop', el => ...). */
 export const onAnim = (naam, fn) => { anims.set(naam, fn); };
@@ -16,7 +16,8 @@ async function tril(soort) {
   try {
     if (!haptics) haptics = await import('@capacitor/haptics');
     const { Haptics, ImpactStyle, NotificationType } = haptics;
-    if (soort === 'selectie') return Haptics.selectionChanged();
+    // selectionChanged doet (web én iOS) niets zonder eerst selectionStart: één keer starten, daarna blijft hij klaar
+    if (soort === 'selectie') { if (!selectieKlaar) { await Haptics.selectionStart(); selectieKlaar = true; } return Haptics.selectionChanged(); }
     if (soort === 'gelukt') return Haptics.notification({ type: NotificationType.Success });
     if (soort === 'waarschuwing') return Haptics.notification({ type: NotificationType.Warning });
     if (soort === 'fout') return Haptics.notification({ type: NotificationType.Error });

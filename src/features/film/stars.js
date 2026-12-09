@@ -4,6 +4,7 @@ import { $ } from '../../core/dom.js';
 import { fmtR } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { cur, clampRating } from './logic.js';
+import { feedback } from '../../core/feedback/index.js';
 
 export function paintStars(v) {
   const box = $('#stars'); if (!box) return;
@@ -16,7 +17,8 @@ export function paintStars(v) {
 /** Cijfer zetten (from = 'rng' als het van de balk komt, dan de balk niet terugzetten). */
 export function setRt(v, from) {
   const c = cur(); if (!c) return;
-  c.rt = clampRating(v);
+  const oud = c.rt; c.rt = clampRating(v);
+  if (from && c.rt !== oud) feedback('ster-tik');   // alleen als de waarde echt verandert, niet bij elke beweging
   const r = $('#rng'); if (r && from !== 'rng') r.value = c.rt;
   paintStars(c.rt);
 }
@@ -33,7 +35,6 @@ let starDrag = false;
 function starFromX(e) {
   const row = $('#srow'); if (!row) return; const r = row.getBoundingClientRect();
   const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setRt(Math.max(10, Math.ceil(f * 10) * 10), 'stars');
-  if (navigator.vibrate) try { navigator.vibrate(5) } catch (_) {}
 }
 
 export function initStars() {

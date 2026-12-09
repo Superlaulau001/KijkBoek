@@ -10,6 +10,7 @@ import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs } from './tmdb/meta.js';
 import { refreshSheet } from './sheets.js';
+import { feedback } from './feedback/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -59,7 +60,7 @@ export function render(force = true) {
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'cijfers' ? 'cijfers' : 'browse';
-  if (S.tab !== id) { S.tab = id; render(false); $('#scroller').scrollTo(0, 0) }
+  if (S.tab !== id) { feedback('tab-wissel'); S.tab = id; render(false); $('#scroller').scrollTo(0, 0) }
   else { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }) }
 }
 

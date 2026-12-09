@@ -6,6 +6,7 @@ import { $ } from './dom.js';
 import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
+import { feedback } from './feedback/index.js';
 
 let stack = [];
 const refreshers = new Map(), openHooks = [], closeHooks = [];
@@ -31,6 +32,7 @@ export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); 
 /** Zet html in het sheet en schuif het open als het dicht was. opt: {hero, tall, full}. */
 export function openSheet(html, opt = {}) {
   const s = $('#sheet'), p = $('#panel');
+  if (!s.classList.contains('open')) feedback('sheet-open');
   const top = sheetTop(stack.length > 1);
   p.className = 'panel' + (opt.hero !== undefined ? ' tinted' : '') + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : ''); p.style.removeProperty('--tintsoft');
   p.innerHTML = (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html;

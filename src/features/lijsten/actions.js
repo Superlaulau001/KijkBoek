@@ -7,6 +7,7 @@ import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { lists, listOf, inList, listToggle, sameName, cleanName, createList, renameList, deleteList } from './logic.js';
 import { focusLn } from './screen.js';
+import { feedback } from '../../core/feedback/index.js';
 
 /** Lijst kiezen voor film id (geen lijsten → meteen 'Nieuwe lijst'). */
 export function openLPick(id) { show(lists().length ? { k: 'lpick', id } : { k: 'lmake', id }) }
@@ -17,10 +18,11 @@ function listSave() {
   if (desc.k === 'list') {
     const L = listOf(desc.lid); if (!L) return;
     if (sameName(name, L)) { toast(t('lijsten.bestaatAl')); return }
-    renameList(L, name); desc.ren = false; el.blur(); keepTop(); return;
+    renameList(L, name); feedback('lijst-gewijzigd'); desc.ren = false; el.blur(); keepTop(); return;
   }
   if (sameName(name)) { toast(t('lijsten.bestaatAl')); return }
   const L = createList(name, desc.id); if (!L) return;
+  feedback('lijst-gewijzigd');
   el.blur();
   if (desc.id != null) {
     toast(t('lijsten.toegevoegd', { naam: name }));
@@ -33,9 +35,9 @@ registerAttrs({
   list: (b, e, v) => show({ k: 'list', lid: v }),
   ltog(b, e, v) {
     const L = listOf(v), desc = topS(); if (!L || !desc) return; const was = inList(L, desc.id);
-    if (listToggle(L, desc.id)) toast(t(was ? 'lijsten.uitGehaald' : 'lijsten.toegevoegd', { naam: L.name })); keepTop();
+    if (listToggle(L, desc.id)) { feedback('lijst-gewijzigd'); toast(t(was ? 'lijsten.uitGehaald' : 'lijsten.toegevoegd', { naam: L.name })) } keepTop();
   },
-  lrm(b, e, v) { const desc = topS(), L = desc && listOf(desc.lid); if (!L) return; listToggle(L, +v || v); if (!L.items.length) desc.edit = false; keepTop() }
+  lrm(b, e, v) { const desc = topS(), L = desc && listOf(desc.lid); if (!L) return; listToggle(L, +v || v); feedback('lijst-gewijzigd'); if (!L.items.length) desc.edit = false; keepTop() }
 });
 registerActions({
   lmake: () => show({ k: 'lmake' }),
@@ -46,7 +48,7 @@ registerActions({
   ldel() {
     const d = topS(), L = listOf(d.lid); if (!L) return;
     if (!d.confirm) { d.confirm = true; keepTop(); return }
-    deleteList(L); toast(t('lijsten.verwijderd', { naam: L.name })); back();
+    deleteList(L); feedback('lijst-gewijzigd'); toast(t('lijsten.verwijderd', { naam: L.name })); back();
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ln') { e.preventDefault(); listSave() } });

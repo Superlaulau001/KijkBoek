@@ -8,9 +8,10 @@ import { lijstTitels } from './titels.js';
 import { keyOf, filmOf } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
+import { feedback } from '../../core/feedback/index.js';
 
 /** Bewaren gaat op de achtergrond; mislukt het, dan volgt een melding. */
-const bewaar = p => { p.catch(() => toast(t('lijsten.bewarenMislukt'))) };
+const bewaar = p => { p.catch(() => { feedback('fout'); toast(t('lijsten.bewarenMislukt')) }) };
 /** Na elke wijziging: Kijklijst en Cijfers (waar de lijsten staan) opnieuw opbouwen. */
 function touchLists() { built.kijk = -1; built.cijfers = -1; if (S.tab === 'kijk' || S.tab === 'cijfers') render(false) }
 
