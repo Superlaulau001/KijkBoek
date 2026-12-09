@@ -25,7 +25,9 @@
     },
     "opKijklijstGezet": "Op je kijklijst gezet",
     "aanLijstToevoegen": "Aan lijst toevoegen",
-    "gegevensNietGeladen": "Je gegevens konden niet worden geladen"
+    "gegevensNietGeladen": "Je gegevens konden niet worden geladen",
+    "sluitAndereTabs": "Sluit de app in andere tabbladen of vensters om verder te gaan",
+    "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd."
   },
   "tab": {
     "zoek": "Start",

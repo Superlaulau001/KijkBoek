@@ -55,7 +55,7 @@ export async function bewaar(c) {
   const wasWatch = d.watch, editing = c.edit !== null;
   const updating = !editing && d.logs.length > 0 && !c.rewatch;
   const before = milestones().length;
-  if (editing) { const o = d.logs[c.edit]; d.logs[c.edit] = { ...entry, d: c.date || (o.d === '' ? '' : entry.d), at: o.at || entry.at } }
+  if (editing) { const o = d.logs[c.edit]; d.logs[c.edit] = { ...entry, id: o.id, d: c.date || (o.d === '' ? '' : entry.d), at: o.at || entry.at } }
   else if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d) }
   else { d.logs.push(entry); d.watch = false }
   recompute(d);

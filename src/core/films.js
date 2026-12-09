@@ -1,6 +1,6 @@
 // Filmrecords van de gebruiker: één record per film ('m'+id) met cijfer, kijklijst, favoriet
 // en kijkbeurten (logs). Hulpjes bovenop core/store die door bijna elke feature worden gebruikt.
-// (Vanaf stap 6 krijgen kijkbeurten een eigen id en worden ze eigen records.)
+// Kijkbeurten hebben een eigen id; core/store bewaart ze als losse records (zie core/store/records.js).
 import { store } from './store/index.js';
 import { META } from './tmdb/meta.js';
 import { catalog } from './catalog.js';

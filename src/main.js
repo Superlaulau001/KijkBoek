@@ -33,8 +33,8 @@ registerRoute('tab', ({ id }) => goTab(id));
 listen();
 
 (async () => {
-  const st = await store.init();
-  if (!st.filmsOk) toast(t('ui.gegevensNietGeladen'));
+  const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
+  if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
   await loadMetaCache();
   const n = oldListsOnce(); await runFixes();
   if (n) setTimeout(() => toast(t('lijsten.oudeTeruggezet', { n })), 4800);

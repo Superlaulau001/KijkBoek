@@ -7,56 +7,132 @@
 // - Lezen uit de lokale cache is direct (synchroon): de gegevens staan altijd lokaal klaar.
 // - Gedeelde live gegevens (chat, groepen, vriendschappen) horen hier NIET: zie core/realtime.
 //
-// Nu nog bovenop de huidige opslag (zie local.js). In stap 6 krijgen records id, user_id,
-// updated_at, deleted_at en dirty, en worden kijkbeurten en lijsten eigen records.
+// Bewaard worden records (id, user_id, created_at, updated_at, deleted_at, dirty; zie records.js).
+// Schermen krijgen filmdocumenten zoals altijd ({key, id, t, rating, logs: [...]}); de store zet om.
+// Weghalen is zacht (deleted_at), behalve 'Alles wissen'. Schrijven gaat op volgorde (één rij),
+// zodat elke wijziging wordt vergeleken met wat echt op het toestel staat.
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { startSync } from './sync.js';
+import {
+  nu, isUuid, nieuwId, docVan, filmWijzigingen, zachtWeg, zelfdeInhoud,
+  lijstRecord, lijstVan, opAangemaakt, aangemaaktLijst, voorkeurRecord
+} from './records.js';
 
-const films = new Map();            // key ('m'+filmId) → film-document, voor de ingelogde gebruiker
-const metaReserve = new Map();      // alleen in reserve-modus: TMDB-cache in het geheugen
-const prefCache = new Map();
+const films = new Map();      // key ('m'+filmId) → filmdocument (niet verwijderd), voor de ingelogde gebruiker
+const filmRecs = new Map();   // key → film-record (ook zacht verwijderde)
+const logRecs = new Map();    // film_key → Map(id → kijkbeurt-record)
+const lijsten = new Map();    // id → lijst (niet verwijderd)
+const lijstRecs = new Map();  // id → lijst-record
+const prefs = new Map();      // naam → waarde
+const prefRecs = new Map();   // naam → voorkeur-record
+const metaReserve = new Map();   // alleen in reserve-modus: TMDB-cache in het geheugen
 const listeners = new Set();
-let user = null;
+let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
 
-// voorkeuren die bij de gebruiker horen (worden later ook gesynchroniseerd)
-const PREFS = { lijsten: 'kb-lijsten', mensen: 'kb-mensen', diensten: 'kb-services', swipeNee: 'kb-swipe-nee' };
-const prefKey = name => { const k = PREFS[name]; if (!k) throw new Error('Onbekende voorkeur: ' + name); return k; };
-
+const PREFS = ['mensen', 'diensten', 'swipeNee'];
+const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
+const logsVan = key => { let m = logRecs.get(key); if (!m) logRecs.set(key, m = new Map()); return m; };
+function klaar() { if (toestand === 'niet-klaar') throw new Error('De opslag is niet klaar: omzetten naar v3 is mislukt.'); }
+
+// Eén rij voor alle schrijfacties: de volgende begint pas als de vorige klaar is.
+let rij = Promise.resolve();
+function inRij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p; }
+
+function legen() { [films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs].forEach(m => m.clear()); }
+
+async function laden() {
+  const mijn = x => x && x.user_id === user.id;
+  const [fr, lr, li, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.alleRecords(s)));
+  for (const l of lr.filter(mijn)) logsVan(l.film_key).set(l.id, l);
+  for (const f of fr.filter(mijn)) { filmRecs.set(f.key, f); if (!f.deleted_at) films.set(f.key, docVan(f, [...logsVan(f.key).values()])); }
+  for (const L of li.filter(mijn)) { lijstRecs.set(L.id, L); if (!L.deleted_at) lijsten.set(L.id, lijstVan(L)); }
+  for (const p of pr.filter(mijn)) { prefRecs.set(p.name, p); if (!p.deleted_at) prefs.set(p.name, p.value); }
+}
+
+/** Filmdocumenten bewaren (binnen de rij): vergelijken, schrijven, en pas daarna de records bijwerken. */
+async function bewaarFilms(docs) {
+  const ts = nu(), ws = docs.map(d => filmWijzigingen(d, { film: filmRecs.get(d.key), logs: logsVan(d.key) }, user.id, ts));
+  await local.schrijf({ films_v3: ws.map(w => w.film).filter(Boolean), logs: ws.flatMap(w => w.logs) });
+  for (const w of ws) { if (w.film) filmRecs.set(w.film.key, w.film); for (const l of w.logs) logsVan(l.film_key).set(l.id, l); }
+}
+async function bewaarLijsten(Ls) {
+  const ts = nu(), recs = Ls.map(L => lijstRecord(L, lijstRecs.get(L.id), user.id, ts)).filter(r => !lijstRecs.get(r.id) || !zelfdeInhoud(lijstRecs.get(r.id), r));
+  await local.schrijf({ lists: recs });
+  recs.forEach(r => lijstRecs.set(r.id, r));
+}
+const lijstAangemaakt = L => (lijstRecs.get(L.id) || {}).created_at || aangemaaktLijst(L, nu());
 
 export const store = {
-  /** Opent de opslag en laadt de gegevens van de ingelogde gebruiker in de cache. */
-  async init() {
+  /** Opent de opslag (zet zo nodig v2 om) en laadt de gegevens van de ingelogde gebruiker in de cache. */
+  async init({ onBlocked } = {}) {
     user = await getUser();
-    await local.open();
-    films.clear();
+    const r = await local.open({ user_id: user.id, onBlocked });
+    local.askPersist();
+    legen();
+    if (r === 'migratie-mislukt') { toestand = 'niet-klaar'; emit({ type: 'init' }); return { filmsOk: false, reden: 'migratie' }; }
+    toestand = r === 'reserve' ? 'reserve' : 'toestel';
     let filmsOk = true;
-    try { for (const d of await local.allFilms()) if (d && d.key) films.set(d.key, d); } catch (e) { filmsOk = false; }
+    try { await laden(); } catch (e) { filmsOk = false; }
     startSync();
     emit({ type: 'init' });
     return { filmsOk };
   },
 
   films: {
-    /** De cache zelf (alleen lezen). Tijdelijk ook gebruikt als S.docs door de oude code. */
+    /** De cache zelf (alleen lezen). Ook gebruikt als S.docs. */
     cache: films,
     get: key => films.get(key),
     has: key => films.has(key),
     all: alleFilms,
-    /** Eén film bewaren: eerst in de cache, dan op het toestel. */
-    async put(d) { films.set(d.key, d); await local.putFilm(d, alleFilms); emit({ type: 'films', keys: [d.key] }); },
-    /** Eén film weghalen. (Vanaf stap 6: zacht verwijderen met deleted_at.) */
-    async remove(key) { films.delete(key); await local.delFilm(key, alleFilms); emit({ type: 'films', keys: [key] }); },
+    /** Eén film bewaren: eerst in de cache, dan op het toestel. Kijkbeurten zonder id krijgen er een. */
+    async put(d) {
+      klaar(); films.set(d.key, d);
+      await inRij(() => bewaarFilms([d])); emit({ type: 'films', keys: [d.key] });
+    },
+    /** Eén film weghalen (zacht: hij en zijn kijkbeurten krijgen deleted_at). */
+    async remove(key) {
+      klaar(); films.delete(key);
+      await inRij(async () => {
+        const f = filmRecs.get(key); if (!f || f.deleted_at) return;
+        const ts = nu(), weg = { films_v3: [zachtWeg(f, ts)], logs: [...logsVan(key).values()].filter(l => !l.deleted_at).map(l => zachtWeg(l, ts)) };
+        await local.schrijf(weg);
+        filmRecs.set(key, weg.films_v3[0]); weg.logs.forEach(l => logsVan(key).set(l.id, l));
+      });
+      emit({ type: 'films', keys: [key] });
+    },
     /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. */
     async putMany(list) {
-      await local.putFilms(list, () => { const m = new Map(films); list.forEach(d => m.set(d.key, d)); return [...m.values()]; });
-      list.forEach(d => films.set(d.key, d));
-      emit({ type: 'films', keys: list.map(d => d.key) });
+      klaar();
+      const uniek = [...new Map(list.map(d => [d.key, d])).values()];   // zelfde film twee keer: de laatste telt
+      await inRij(() => bewaarFilms(uniek));
+      uniek.forEach(d => films.set(d.key, d));
+      emit({ type: 'films', keys: uniek.map(d => d.key) });
+    }
+  },
+
+  lists: {
+    /** Je lijsten, nieuwste eerst (op created_at). */
+    all: () => [...lijsten.values()].sort((a, b) => opAangemaakt({ created_at: lijstAangemaakt(a) }, { created_at: lijstAangemaakt(b) })),
+    get: id => lijsten.get(id),
+    /** Lijst bewaren. Een lijst zonder geldige uuid (oude id) krijgt er een. */
+    async put(L) { return store.lists.putMany([L]); },
+    async putMany(Ls) {
+      klaar();
+      for (const L of Ls) { if (!isUuid(L.id)) L.id = nieuwId(); lijsten.set(L.id, L); }
+      emit({ type: 'lists' });
+      await inRij(() => bewaarLijsten(Ls));
     },
-    /** Alles wissen. De cache wordt ook geleegd als het wissen op het toestel mislukt. */
-    async clear() { try { await local.clearFilms(() => []); } finally { films.clear(); emit({ type: 'films', keys: null }); } }
+    /** Lijst weghalen (zacht). */
+    async remove(id) {
+      klaar(); lijsten.delete(id); emit({ type: 'lists' });
+      await inRij(async () => {
+        const r = lijstRecs.get(id); if (!r || r.deleted_at) return;
+        const weg = zachtWeg(r, nu()); await local.schrijf({ lists: [weg] }); lijstRecs.set(id, weg);
+      });
+    }
   },
 
   /** TMDB-gegevens (titels, posters, details). Geen eigen gegevens: wordt nooit gesynchroniseerd. */
@@ -69,32 +145,43 @@ export const store = {
   },
 
   prefs: {
-    /** Voorkeur uit de cache (direct). Namen: lijsten, mensen, diensten, swipeNee. */
-    get(name, def) {
-      if (!prefCache.has(name)) prefCache.set(name, local.readPref(prefKey(name), def));
-      return prefCache.get(name) ?? def;
-    },
-    /** Voorkeur bewaren. */
-    async set(name, value) { store.prefs.setSync(name, value); },
-    /** Alleen voor de oude code die direct wil weten of het lukte (verdwijnt in stap 5). Gooit bij een fout. */
-    setSync(name, value) { local.writePref(prefKey(name), value); prefCache.set(name, value); emit({ type: 'prefs', name }); }
+    /** Voorkeur uit de cache (direct). Namen: mensen, diensten, swipeNee. */
+    get(name, def) { checkPref(name); const v = prefs.get(name); return v ?? def; },
+    /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
+    async set(name, value) {
+      checkPref(name); klaar();
+      prefs.set(name, value); emit({ type: 'prefs', name });
+      await inRij(async () => {
+        const r = voorkeurRecord(name, value, prefRecs.get(name), user.id, nu());
+        await local.schrijf({ prefs: [r] }); prefRecs.set(name, r);
+      });
+    }
   },
 
-  /** Luister naar wijzigingen ({type:'init'|'films'|'prefs', ...}). Geeft een stop-functie terug. */
+  /**
+   * Alles wissen, echt (niet zacht): films, kijkbeurten, lijsten, voorkeuren, het archief van v2
+   * en de kb-*-sleutels (zie local.wisAlles). De cache wordt ook geleegd als het wissen op het toestel mislukt.
+   */
+  async wisAlles() {
+    klaar();
+    try { await inRij(() => local.wisAlles()); } finally { legen(); emit({ type: 'wis' }); }
+  },
+
+  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis', ...}). Geeft een stop-functie terug. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
   /** Al je gegevens in één object ('Mijn gegevens downloaden', AVG). Zelfde vorm als de backup (versie 2). */
   exportAll() {
     return {
       app: 'KijkBoek', versie: 2, gemaakt: new Date().toISOString(),
-      films: alleFilms(), lijsten: store.prefs.get('lijsten', []),
+      films: alleFilms(), lijsten: store.lists.all(),
       diensten: store.prefs.get('diensten', []), mensen: store.prefs.get('mensen', [])
     };
   },
 
-  /** Stand van zaken: waar staat het, online, sync, wie. */
+  /** Stand van zaken: waar staat het ('toestel' | 'reserve' | 'niet-klaar'), online, sync, wie. */
   status() {
-    return { opslag: local.isReserve() ? 'reserve' : 'toestel', online: navigator.onLine, sync: 'uit', gebruiker: user && user.id };
+    return { opslag: toestand, online: navigator.onLine, sync: 'uit', gebruiker: user && user.id };
   },
 
   askPersist: local.askPersist

@@ -2,11 +2,15 @@
 // (wordt later gesynchroniseerd). De lijst met beschikbare diensten is een toestel-cache.
 import { store } from './store/index.js';
 import { cacheGet } from './cache.js';
+import { toast } from './toast.js';
+import { t } from './i18n/index.js';
 
 /** id's van je diensten. Altijd dezelfde Set (wijzig hem, vervang hem niet). */
-export const SERV = new Set(store.prefs.get('diensten', []));
+export const SERV = new Set();
+// inlezen zodra de opslag klaar is, leeg na 'Alles wissen'
+store.subscribe(e => { if (e.type === 'init' || e.type === 'wis') { SERV.clear(); store.prefs.get('diensten', []).forEach(id => SERV.add(id)) } });
 
-export const saveServ = () => store.prefs.setSync('diensten', [...SERV]);
+export const saveServ = () => store.prefs.set('diensten', [...SERV]).catch(() => toast(t('ui.opslaanMislukt')));
 
 /** Vervang je diensten (bijv. bij een backup terugzetten). */
 export function setServ(ids) { SERV.clear(); ids.forEach(id => SERV.add(id)); saveServ(); }

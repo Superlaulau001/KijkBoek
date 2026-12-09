@@ -1,5 +1,5 @@
 // Lijsten: eigen verzamelingen naast de kijklijst.
-// Bewaard als [{id, name, items:[{id, t, at}], at, upd}], nieuwste film bovenaan.
+// Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film bovenaan; bewaard via store.lists.
 import { store } from '../../core/store/index.js';
 import { cacheGet, cacheDel } from '../../core/cache.js';
 import { S, built, render } from '../../core/shell.js';
@@ -9,16 +9,17 @@ import { keyOf, filmOf } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 
-let LISTS = store.prefs.get('lijsten', []); if (!Array.isArray(LISTS)) LISTS = [];
-function saveLists() { try { store.prefs.setSync('lijsten', LISTS); return true } catch (e) { toast(t('lijsten.bewarenMislukt')); return false } }
+/** Bewaren gaat op de achtergrond; mislukt het, dan volgt een melding. */
+const bewaar = p => { p.catch(() => toast(t('lijsten.bewarenMislukt'))) };
 /** Na elke wijziging: Kijklijst en Cijfers (waar de lijsten staan) opnieuw opbouwen. */
 function touchLists() { built.kijk = -1; built.cijfers = -1; if (S.tab === 'kijk' || S.tab === 'cijfers') render(false) }
 
-export const lists = () => LISTS;
-export const listOf = lid => LISTS.find(l => l.id === lid);
+/** Je lijsten, nieuwste eerst. */
+export const lists = () => store.lists.all();
+export const listOf = lid => store.lists.get(lid);
 export const inList = (L, id) => L.items.some(x => String(x.id) === String(id));
-export const listsWith = id => LISTS.filter(L => inList(L, id));
-export const sameName = (name, not) => LISTS.find(x => x !== not && x.name.toLowerCase() === name.toLowerCase());
+export const listsWith = id => lists().filter(L => inList(L, id));
+export const sameName = (name, not) => lists().find(x => x !== not && x.name.toLowerCase() === name.toLowerCase());
 export const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get(it.id); return d ? d.t : m && m.t ? m.t : it.t || filmOf(it.id).t }
@@ -30,22 +31,20 @@ export function coverOf(it) {
   return { titel: itemTitle(it) };
 }
 
-/** Film in of uit de lijst. Geeft false als bewaren mislukte. */
+/** Film in of uit de lijst. Geeft true (mislukt bewaren, dan volgt een melding). */
 export function listToggle(L, id) {
   if (inList(L, id)) L.items = L.items.filter(x => String(x.id) !== String(id));
   else L.items.unshift({ id, t: filmOf(id).t, at: Date.now() });
-  L.upd = Date.now(); const ok = saveLists(); touchLists(); return ok;
+  L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists(); return true;
 }
-/** Nieuwe lijst, eventueel meteen met film filmId. → L, of null als bewaren mislukte. */
+/** Nieuwe lijst, eventueel meteen met film filmId. → L */
 export function createList(name, filmId) {
   const L = { id: crypto.randomUUID(), name, items: [], at: Date.now(), upd: Date.now() };
   if (filmId != null) L.items.push({ id: filmId, t: filmOf(filmId).t, at: Date.now() });
-  LISTS.unshift(L); if (!saveLists()) { LISTS.shift(); return null }
-  touchLists(); return L;
+  bewaar(store.lists.put(L)); touchLists(); return L;
 }
-export function renameList(L, name) { L.name = name; L.upd = Date.now(); saveLists(); touchLists() }
-export function deleteList(L) { LISTS = LISTS.filter(x => x !== L); saveLists(); touchLists() }
-export function wipeLists() { LISTS = []; saveLists() }
+export function renameList(L, name) { L.name = name; L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists() }
+export function deleteList(L) { bewaar(store.lists.remove(L.id)); touchLists() }
 
 /* lijsten uit een backup of uit de oude opslag terugzetten */
 function normList(L) {
@@ -60,13 +59,14 @@ function normList(L) {
 }
 /** Lijsten samenvoegen (zelfde id of naam: films erbij). Geeft het aantal verwerkte lijsten. */
 export function mergeLists(ls) {
-  let n = 0;
+  let n = 0; const changed = new Set();
   for (const raw of ls || []) {
     if (!raw || !raw.id || !raw.name || !Array.isArray(raw.items)) continue;
-    const L = normList(raw), ex = listOf(L.id) || sameName(L.name);
-    if (ex) { for (const it of L.items) if (!inList(ex, it.id)) ex.items.push(it) } else LISTS.push(L); n++;
+    const L = normList(raw), zelfde = x => x.id === L.id || x.name.toLowerCase() === L.name.toLowerCase();
+    const ex = listOf(L.id) || sameName(L.name) || [...changed].find(zelfde);
+    if (ex) { for (const it of L.items) if (!inList(ex, it.id)) ex.items.push(it); changed.add(ex) } else changed.add(L); n++;
   }
-  if (n) { saveLists(); touchLists() }
+  if (n) { bewaar(store.lists.putMany([...changed])); touchLists() }
   return n;
 }
 /** Eenmalig: lijsten uit de allereerste opslagplek (kb-lists) overnemen. */

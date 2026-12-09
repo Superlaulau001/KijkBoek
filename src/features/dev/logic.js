@@ -1,6 +1,7 @@
 // Alleen voor de ontwikkelaar (flags.devBackup): backup maken en terugzetten, om gegevens tussen
 // testversies over te zetten. Gebruikers maken nooit zelf een backup (alles gaat straks via je account).
 import { store } from '../../core/store/index.js';
+import { isUuid } from '../../core/store/records.js';
 import { keyOf } from '../../core/films.js';
 import { toStep, today, daysAgo } from '../../core/format.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
@@ -19,7 +20,7 @@ export function validDoc(x) { return x && typeof x === 'object' && (typeof x.id 
 /** Filmrecord uit een backup netjes maken (datums, sterren-stappen, lengtes). */
 export function cleanDoc(x) {
   const id = typeof x.id === 'string' && /^\d+$/.test(x.id) ? +x.id : x.id;
-  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, 1000), at: l.at || 0 })) : [];
+  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ ...(isUuid(l.id) ? { id: l.id } : {}), d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, 1000), at: l.at || 0 })) : [];
   const rating = x.rating ? toStep(x.rating) : null;
   const o = { key: keyOf(id), id, t: x.t.slice(0, 300), custom: !!x.custom, rating, watch: !!x.watch, watchAt: x.watchAt || (x.watch ? x.upd || Date.now() : undefined), logs, upd: x.upd || Date.now() };
   if (x.fav) o.fav = +x.fav || Date.now();

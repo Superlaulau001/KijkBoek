@@ -8,23 +8,22 @@ import { metaOf } from '../../core/tmdb/map.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 
-let LIKES = store.prefs.get('mensen', []); if (!Array.isArray(LIKES)) LIKES = [];
-function saveLikes() { try { store.prefs.setSync('mensen', LIKES) } catch (e) { toast(t('ui.opslaanMislukt')) } }
-
-/** Favoriete makers, nieuwste eerst: [{id, name, ph, at}] */
-export const likes = () => LIKES;
-export const isLiked = id => LIKES.some(x => x.id === id);
+/** Favoriete makers, nieuwste eerst: [{id, name, ph, at}] (uit de store, dus ook leeg na 'Alles wissen'). */
+export const likes = () => { const v = store.prefs.get('mensen', []); return Array.isArray(v) ? v : [] };
+const saveLikes = L => { store.prefs.set('mensen', L).catch(() => toast(t('ui.opslaanMislukt'))) };
+export const isLiked = id => likes().some(x => x.id === id);
 /** Hartje aan/uit voor desc {id, name, ph}. Geeft true als hij nu favoriet is. */
 export function likeToggle(desc) {
-  const i = LIKES.findIndex(x => x.id === desc.id);
-  if (i >= 0) LIKES.splice(i, 1); else LIKES.unshift({ id: desc.id, name: desc.name, ph: desc.ph || '', at: Date.now() });
-  saveLikes(); built.cijfers = -1; return i < 0;
+  const L = [...likes()], i = L.findIndex(x => x.id === desc.id);
+  if (i >= 0) L.splice(i, 1); else L.unshift({ id: desc.id, name: desc.name, ph: desc.ph || '', at: Date.now() });
+  saveLikes(L); built.cijfers = -1; return i < 0;
 }
 /** Makers uit een backup toevoegen (bestaande blijven staan). */
 export function mergeLikes(arr) {
   if (!Array.isArray(arr)) return;
-  arr.forEach(p => { if (p && Number.isFinite(p.id) && p.name && !LIKES.some(x => x.id === p.id)) LIKES.push({ id: p.id, name: String(p.name).slice(0, 200), ph: String(p.ph || ''), at: p.at || 0 }) });
-  saveLikes();
+  const L = [...likes()];
+  arr.forEach(p => { if (p && Number.isFinite(p.id) && p.name && !L.some(x => x.id === p.id)) L.push({ id: p.id, name: String(p.name).slice(0, 200), ph: String(p.ph || ''), at: p.at || 0 }) });
+  saveLikes(L);
 }
 
 /** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role}] */

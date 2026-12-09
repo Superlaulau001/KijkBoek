@@ -1,50 +1,127 @@
-// Lokale opslag op het toestel: IndexedDB 'kijkboek' (versie 2, stores 'films' en 'meta'),
-// met localStorage als reserve als IndexedDB niet werkt. Alleen core/store/index.js gebruikt dit bestand.
-// Let op: naam, versie en sleutels moeten gelijk blijven, anders zijn bestaande gegevens onvindbaar.
+// Lokale opslag op het toestel: IndexedDB 'kijkboek' versie 3 (vorm: schema.js), met localStorage als
+// reserve als IndexedDB niet werkt. Alleen core/store/index.js gebruikt dit bestand.
+//
+// Omzetten v2 → v3 gebeurt in de upgrade-transactie van IndexedDB: die is alles-of-niets.
+// Eerst wordt de snapshot 'kb-voor-v3' bewaard; lukt dat niet, dan wordt er niets omgezet.
+// De oude store 'films' en de oude kb-*-sleutels blijven staan (archief tot stap 9).
+import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, RESERVE_V2, SNAPSHOT, BLIJFT_BIJ_WISSEN } from './schema.js';
+import { migreerV2, leesV2Prefs, snapshotVan, heeftV2 } from './migrate.js';
+import { nu } from './records.js';
 
-const DB_NAAM = 'kijkboek', DB_VERSIE = 2;
 let db = null, reserve = false;
+const mem = {};   // reserve-modus: records per store (id → record), gespiegeld naar localStorage
 
-export async function open() {
+const lsLees = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def } catch (e) { return def } };
+const leesV2 = films => ({ films, ...leesV2Prefs(k => lsLees(k, null), V2_PREFS) });
+
+/**
+ * Opent de opslag en zet zo nodig de oude gegevens (v2) om.
+ * → 'ok' | 'reserve' (IndexedDB werkt niet, dus localStorage) | 'migratie-mislukt' (er is niets veranderd).
+ * onBlocked(): een ander tabblad of venster houdt de oude versie open; het openen wacht tot dat dicht is.
+ * Let op: binnen de upgrade-transactie niets awaiten, anders sluit IndexedDB hem.
+ */
+export async function open({ user_id, onBlocked = () => {} }) {
+  if (db) { db.close(); db = null; }
+  reserve = false;
+  let omzetten = false;
   try {
     db = await new Promise((res, rej) => {
       const r = indexedDB.open(DB_NAAM, DB_VERSIE);
-      r.onupgradeneeded = () => {
-        const d = r.result;
-        if (!d.objectStoreNames.contains('films')) d.createObjectStore('films', { keyPath: 'key' });
-        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
+      r.onupgradeneeded = e => {
+        const d = r.result, tx = r.transaction;
+        omzetten = e.oldVersion >= 1 && d.objectStoreNames.contains(OUDE_FILMS);
+        maakStores(d, tx);
+        if (!omzetten) return;
+        const q = tx.objectStore(OUDE_FILMS).getAll();
+        q.onsuccess = () => {
+          try {
+            const ts = nu(), v2 = leesV2(q.result);
+            localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts));   // gooit bij een volle opslag → niets omzetten
+            const recs = migreerV2(v2, { user_id, ts });
+            for (const s of EIGEN) { const st = tx.objectStore(s); recs[s].forEach(x => st.put(x)); }
+          } catch (err) { console.error('Omzetten naar v3 mislukt:', err); tx.abort(); }
+        };
       };
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => onBlocked();   // niet opgeven: wacht tot het andere tabblad dicht is
     });
-  } catch (e) { reserve = true; }
+    db.onversionchange = () => db.close();   // een nieuwere versie wil openen: niet in de weg zitten
+    return 'ok';
+  } catch (e) {
+    db = null;
+    if (omzetten) return 'migratie-mislukt';   // nooit naar de reserve: dan zag je een lege app
+    reserve = true;
+    return openReserve(user_id);
+  }
+}
+
+/** Reserve-opslag: eenmalig omzetten uit kb-docs en de kb-*-voorkeuren, met dezelfde snapshotregel. */
+function openReserve(user_id) {
+  for (const s of EIGEN) mem[s] = new Map();
+  try {
+    if (localStorage.getItem(RESERVE.films_v3) === null) {
+      const v2 = leesV2(lsLees(RESERVE_V2, [])), ts = nu();
+      let recs = { films_v3: [], logs: [], lists: [], prefs: [] };
+      try {
+        if (heeftV2(v2)) { localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts)); recs = migreerV2(v2, { user_id, ts }); }
+        for (const s of ['logs', 'lists', 'prefs', 'films_v3']) localStorage.setItem(RESERVE[s], JSON.stringify(recs[s]));   // films_v3 als laatste = 'omgezet'
+      } catch (e) { for (const s of EIGEN) localStorage.removeItem(RESERVE[s]); return 'migratie-mislukt'; }
+    }
+    for (const s of EIGEN) mem[s] = new Map(lsLees(RESERVE[s], []).map(x => [x.id, x]));
+  } catch (e) { /* ook localStorage werkt niet: alles blijft leeg, opslaan meldt een fout */ }
+  return 'reserve';
 }
 
 /** true als IndexedDB niet werkt en localStorage als reserve wordt gebruikt. */
 export const isReserve = () => reserve;
 
-const lsLees = (k, def) => { try { return JSON.parse(localStorage.getItem(k) || def) } catch (e) { return JSON.parse(def) } };
 const getAll = store => new Promise((res, rej) => {
   const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
 });
 
-// ---------- films (eigen gegevens) ----------
-export async function allFilms() { return reserve ? lsLees('kb-docs', '[]') : getAll('films'); }
+// ---------- eigen gegevens (records) ----------
+/** Alle records van een store (van alle gebruikers op dit toestel). */
+export async function alleRecords(store) { return reserve ? [...(mem[store] || new Map()).values()] : getAll(store); }
 
-/** Schrijft in IndexedDB; in reserve-modus de hele lijst `alles()` naar localStorage. */
-function writeFilms(fn, alles) {
-  if (reserve) { localStorage.setItem('kb-docs', JSON.stringify(alles())); return Promise.resolve(); }
-  return new Promise((res, rej) => {
-    const t = db.transaction('films', 'readwrite'); fn(t.objectStore('films'));
+/** Records bewaren, alles in één transactie: {films_v3: [...], logs: [...], ...}. */
+export async function schrijf(per) {
+  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
+  if (!stores.length) return;
+  if (reserve) {
+    const nieuw = {};
+    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(x => m.set(x.id, x)); nieuw[s] = m; }
+    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...nieuw[s].values()]));
+    Object.assign(mem, nieuw);
+    return;
+  }
+  await new Promise((res, rej) => {
+    const t = db.transaction(stores, 'readwrite');
+    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(x => st.put(x)); }
     t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
   });
 }
-export const putFilm = (d, alles) => writeFilms(s => s.put(d), alles);
-export const putFilms = (list, alles) => writeFilms(s => list.forEach(d => s.put(d)), alles);
-export const delFilm = (key, alles) => writeFilms(s => s.delete(key), alles);
-export const clearFilms = alles => writeFilms(s => s.clear(), alles);
+
+/**
+ * Alles wissen, echt (niet zacht): alle eigen gegevens, het archief (oude store 'films', kb-voor-v3)
+ * en alle kb-*-sleutels, behalve BLIJFT_BIJ_WISSEN. De TMDB-cache blijft staan.
+ */
+export async function wisAlles() {
+  if (!reserve && db) {
+    await new Promise((res, rej) => {
+      const namen = [...EIGEN, ...(db.objectStoreNames.contains(OUDE_FILMS) ? [OUDE_FILMS] : [])];
+      const t = db.transaction(namen, 'readwrite'); namen.forEach(n => t.objectStore(n).clear());
+      t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  }
+  for (const s of EIGEN) mem[s] = new Map();
+  const weg = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^kb3?-/.test(k) && !BLIJFT_BIJ_WISSEN.includes(k)) weg.push(k); }
+  weg.forEach(k => localStorage.removeItem(k));
+}
 
 // ---------- TMDB-cache (geen eigen gegevens, wordt nooit gesynchroniseerd) ----------
-export async function allMeta() { return reserve ? lsLees('kb-meta', '[]') : getAll('meta'); }
+export async function allMeta() { return reserve ? lsLees('kb-meta', []) : getAll('meta'); }
 export function putMeta(list, alles) {
   if (reserve) { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} return Promise.resolve(); }
   return new Promise(res => {
@@ -52,11 +129,6 @@ export function putMeta(list, alles) {
     list.forEach(m => st.put(m)); t.oncomplete = res; t.onerror = res; t.onabort = res;
   });
 }
-
-// ---------- voorkeuren (localStorage, kb-*-sleutels) ----------
-export function readPref(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? def } catch (e) { return def } }
-/** Gooit een fout als het niet lukt (bijv. opslag vol). */
-export function writePref(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
 /** Vraag de browser de opslag niet zomaar op te ruimen. */
 let persistGevraagd = false;

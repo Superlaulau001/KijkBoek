@@ -9,8 +9,10 @@ import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
 import { keyOf, docFor, saveDoc, recompute } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
 
-export const SW = { open: false, items: [], page: 0, busy: false, done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false, nee: new Set(store.prefs.get('swipeNee', [])) };
-function saveNee() { try { store.prefs.setSync('swipeNee', [...SW.nee].slice(-6000)) } catch (e) {} }
+export const SW = { open: false, items: [], page: 0, busy: false, done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false, nee: new Set() };
+// films waar je 'nee' op zei: inlezen zodra de opslag klaar is, leeg na 'Alles wissen'
+store.subscribe(e => { if (e.type === 'init' || e.type === 'wis') { SW.nee.clear(); store.prefs.get('swipeNee', []).forEach(id => SW.nee.add(id)) } });
+function saveNee() { store.prefs.set('swipeNee', [...SW.nee].slice(-6000)).catch(() => {}) }
 const has = id => { const d = S.docs.get(keyOf(id)); return !!(d && (d.logs.length || d.watch)) || SW.nee.has(id) };
 
 export const tmdbOn = () => !!T.key;

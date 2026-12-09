@@ -15,10 +15,6 @@ const parts = { rijen: [], acties: [] };
 export const registerSettingsPart = (slot, fn) => { parts[slot].push(fn); };
 export const settingsParts = (slot, desc) => parts[slot].map(f => f(desc)).join('');
 
-const wipeHooks = [];
-/** Wat een feature moet wissen bij 'Alles wissen' (naast je films). */
-export const onWipe = fn => { wipeHooks.push(fn); };
-
 /** Getallen voor het overzicht. */
 export function overzicht() {
   const docs = store.films.all();
@@ -26,7 +22,7 @@ export function overzicht() {
     rated: docs.filter(d => d.rating).length,
     logs: docs.reduce((s, d) => s + d.logs.length, 0),
     watch: docs.filter(d => d.watch).length,
-    lijsten: store.prefs.get('lijsten', []).length,
+    lijsten: store.lists.all().length,
     reserve: store.status().opslag === 'reserve',
     scherm: screenInfo()
   };
@@ -70,8 +66,7 @@ export function laadDiensten({ klaar, fout }) {
   return 'bezig';
 }
 
-/** Alles wissen: je films en wat andere features hebben aangemeld (lijsten). */
+/** Alles wissen: al je eigen gegevens, echt (zie store.wisAlles). Features luisteren naar {type:'wis'}. */
 export async function wisAlles() {
-  await store.films.clear().catch(() => {});
-  wipeHooks.forEach(f => f());
+  await store.wisAlles().catch(e => console.error('Wissen mislukt:', e));
 }
