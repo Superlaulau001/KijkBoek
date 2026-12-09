@@ -1,6 +1,6 @@
 # Architectuur
 
-Doelarchitectuur van de nieuwe basis. Tijdens de omzetting (zie [plan-basis.md](plan-basis.md)) staat de oude code nog in `src/legacy/`; die verdwijnt stap voor stap.
+Architectuur van de nieuwe basis (zie [plan-basis.md](plan-basis.md)). Sinds stap 5 staat alle code in `src/core`, `src/ui` en `src/features`. Van de oude app is alleen de opmaak over (`src/legacy/app.css`, tot de ontwerpfase).
 
 ## Lagen
 
@@ -15,6 +15,50 @@ core:  store ── eigen gegevens (offline-first, sync)
        tmdb ── filmgegevens (enige plek met sleutel en fetch)
        router · actions · i18n · feedback · settings
 ```
+
+## Features
+
+Elke map in `src/features/` is één functie en registreert zich in `src/features/index.js`. `src/main.js` laadt dat bestand en start daarna de app.
+
+| Feature | Wat | Registreert |
+| --- | --- | --- |
+| `start` | Startpagina (tab `zoek`): Voor jou, planken, Je maand | tab, `registerHomeCard` |
+| `zoeken` | Zoeken op titel, bladeren op filters, Raad een film aan (tab `browse`) | tab, sheets `fcats` `fpick` |
+| `ontdek` | Planken met kleinere films (`shelves/nl.js`, `us.js`), Nieuw talent | tab, sheet `talent` |
+| `vrienden` | Tab Vrienden, nu demo-inhoud (fase 2: `core/realtime`) | tab `sociaal`, sheet `chat` |
+| `profiel` | Tab Cijfers: getallen, films, jaren | tab `cijfers` |
+| `kijklijst` | Pagina Kijklijst, Wat zal ik kijken? | tab `kijk` (geen knop) |
+| `film` | Filmscherm, sterren, kijkbeurten, reviews, deelkaartje, film toevoegen | sheets `film` `reviews` `add`, route `film` |
+| `persoon` | Regisseur/acteur, favoriete makers | sheet `person`, route `persoon` |
+| `lijsten` | Eigen lijsten | sheets `lpick` `lmake` `list` |
+| `dagboek` | Logboek per jaar, jaaroverzicht | sheets `ylog` `wrapped` |
+| `snelraten` | Swipe door bekende films (laag `#swipe`) | kaart op Start |
+| `instellingen` | Gegevens, diensten, alles wissen | sheets `settings` `services` |
+| `import` | Letterboxd-import | onderdeel van Instellingen |
+| `dev` | Backup export/import (alleen `flags.devBackup`) | onderdeel van Instellingen en Start |
+| `clips` | Trailers via YouTube, staat uit (`flags.clips`) | tab `clips` (geen knop) |
+
+Een feature mag `logic.js`, `parts.js` of `screen.js` van een andere feature importeren (bijv. `film/parts.js` voor posters en filmrijen, `film/actions.js` voor `openFilm`). Gaat de afhankelijkheid de andere kant op, gebruik dan een koppelpunt (hieronder).
+
+### Koppelpunten tussen features
+
+Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de features die erop aanhaken:
+
+- `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
+- `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
+- `registerHomeCard(fn, order)` (start): kaarten op Start (snel raten, backup-herinnering).
+- `registerSettingsPart(slot, fn)`, `onWipe(fn)` (instellingen): rijen/knoppen in Instellingen en wat 'Alles wissen' moet leegmaken.
+- `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).
+- `registerTab({id, view, order, nav, refresh, enabled})` (router): `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.
+
+### Schil en sheets
+
+- `core/shell`: de staat van de app (`S`: tab, zoekwoord, filter…), tabs opbouwen en bewaren (`built`), `render()`, `goTab()`, `onRender(fn)`.
+- `core/sheets`: schermen die van onderen openschuiven, met een stapel (terug-knop). `show(desc)`, `back()`, `closeSheet()`, `keepTop()` (opnieuw tekenen met behoud van scrollpositie) en `registerSheetRefresh(soort, fn)` voor nieuwe TMDB-gegevens terwijl een sheet open is.
+- `core/tmdb/meta`: TMDB-gegevens per film (`META`), ophalen met `want(id)`; `onMetaChange` tekent tab en sheet opnieuw.
+- `core/films`: hulpjes rond filmrecords (`docFor`, `saveDoc`, `recompute`, `latest`, `milestones`).
+- `core/tijd`, `core/seizoenen`, `core/tmdb/resolve`: NL-dag/-week, seizoenen, naam → TMDB-id.
+- `core/cache`: kleine caches per toestel in localStorage (geen eigen gegevens).
 
 ## Twee gegevenslagen
 
@@ -50,7 +94,7 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 
 ## Overige core-modules
 
-- `core/actions`: één klik-luisteraar; een feature registreert `data-act`-namen met een functie.
+- `core/actions`: één klik-luisteraar (`listen()` in `main.js`); een feature registreert `data-act`-namen (`registerActions`) of attributen met een waarde zoals `data-open="550"` (`registerAttrs`).
 - `core/i18n`: `t('feature.sleutel')`; elke feature heeft eigen `nl.json`/`en.json`.
 - `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
 - `core/settings`: taal, regio, feedback-schakelaars.

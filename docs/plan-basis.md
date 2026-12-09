@@ -90,12 +90,12 @@ Elke stap is een commit op `basis`. Na elke stap werkt de app.
 
 | # | Stap | Schatting |
 | --- | --- | --- |
-| 0 | Docs (dit plan, roadmap, ARCHITECTURE, later, CLAUDE.md). Daarna toolchain: Node, Vite, huidige code ongewijzigd naar `src/legacy/`, statische bestanden naar `public/`. | 1 u |
-| 1 | Build, offline (sw.js met build-bestandenlijst, alleen op het web), Capacitor-init, Pages-workflow, `APP_NAME` op één plek. | 1 u |
-| 2 | Core, mechanisch: format, tmdb (taal/regio als parameter, app-sleutel uit `.env`), viewport, pwa, toast, icon, `flags.js`. | 1–1,5 u |
-| 3 | Store-API + auth volgens het doelmodel, bovenop de huidige opslag. De gegevens zelf veranderen nog niet. | 2 u |
-| 4 | Raamwerk: router, actions, i18n, settings, feedback, tokens, ui-componenten. | 2–2,5 u |
-| 5 | Features, één per commit: instellingen → dev + import → film → persoon → lijsten → kijklijst → dagboek → profiel → start → zoeken → ontdek (planken) → snelraten → vrienden → clips. TMDB-sleutelveld verdwijnt uit Instellingen. | 5–6 u |
+| 0 ✓ | Docs (dit plan, roadmap, ARCHITECTURE, later, CLAUDE.md). Daarna toolchain: Node, Vite, huidige code ongewijzigd naar `src/legacy/`, statische bestanden naar `public/`. | 1 u |
+| 1 ✓ | Build, offline (sw.js met build-bestandenlijst, alleen op het web), Capacitor-init, Pages-workflow, `APP_NAME` op één plek. | 1 u |
+| 2 ✓ | Core, mechanisch: format, tmdb (taal/regio als parameter, app-sleutel uit `.env`), viewport, pwa, toast, icon, `flags.js`. | 1–1,5 u |
+| 3 ✓ | Store-API + auth volgens het doelmodel, bovenop de huidige opslag. De gegevens zelf veranderen nog niet. | 2 u |
+| 4 ✓ | Raamwerk: router, actions, i18n, settings, feedback, tokens, ui-componenten. | 2–2,5 u |
+| 5 ✓ | Features, één per commit: instellingen → dev + import → film → persoon → lijsten → kijklijst → dagboek → profiel → start → zoeken → ontdek (planken) → snelraten → vrienden → clips. TMDB-sleutelveld verdwijnt uit Instellingen. | 5–6 u |
 | 6 | Opslagmigratie (*vooraf akkoord vragen*): IndexedDB v2 → v3, records krijgen `id`, `user_id`, `updated_at`, `deleted_at`, `dirty`; kijkbeurten een eigen id; lijsten en voorkeuren naar IndexedDB; zacht verwijderen. Eerst een snapshot `kb-voor-v3`, oude sleutels blijven staan. | 2 u |
 | 7 | Taal en regio (gedragswijziging): instellingen, TMDB volgt taal en regio, streaming per regio. | 1,5 u |
 | 8 | 6-maandenregel (*vooraf akkoord vragen*): ophaaldatum op elk meta-record, verversen/weg na 180 dagen, postercache opschonen. | 1 u |
