@@ -1,0 +1,62 @@
+# Roadmap
+
+Houd bij elke keuze in de basis rekening met deze functies. Bouw ze pas in hun eigen fase.
+Functies in aanbouw staan achter een vlag in `src/flags.js`. Later kunnen vlaggen vanuit Supabase worden overschreven (remote config); `flags.js` geeft dan de standaardwaarden.
+
+## Volgorde
+
+1. **Basis** – zie [plan-basis.md](plan-basis.md)
+2. **Fase 1 – Supabase:** accounts, sync, backups
+3. **Fase 2 – Sociaal:** vrienden → profielen/activiteit → chat 1-op-1 → groepen → film delen → push → moderatie
+4. **Fase 3 – Ontdek NL:** curated planken, makers, filmhuizen, festivals
+5. **Daarna:** genrequizzen, prijsacties, regio US, commercieel
+
+Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vlag zolang ze in aanbouw zijn.
+
+## Fase 1 – Supabase (accounts, sync, backups)
+
+| Onderdeel | Waar |
+| --- | --- |
+| Verplicht account bij de eerste start: Sign in with Apple + e-mail, vinkje 16+ | `core/auth/supabase.js`, `features/account` (inlogpoort), flag `accounts` |
+| Automatische achtergrond-sync van de eigen gegevens; lokale opslag is alleen cache | `core/store/supabase.js`, `core/store/sync.js` (push `dirty`, pull `updated_at` > cursor; laatste `updated_at` wint) |
+| Lokale gegevens bij de eerste login overzetten, zonder verlies | `core/store/adopt.js` |
+| 'Mijn gegevens downloaden' (AVG) | `features/instellingen` via `store.exportAll()` |
+| 'Account verwijderen' (Apple-eis), inclusief alle gegevens | `features/instellingen`, `core/auth.deleteAccount()`, Edge Function |
+| Alle TMDB-aanroepen via een Supabase Edge Function: sleutel verborgen, centrale cache, 6-maandenregel, klaar voor commerciële licentie | `supabase/functions/tmdb`, `core/tmdb/client.js` blijft de enige plek die TMDB aanroept |
+| **Vóór release: server-backups.** Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
+| Bij release: `flags.devBackup = false`; de backup-herinnering en backup-import verdwijnen | `src/flags.js`, `features/dev` |
+| Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
+
+## Fase 2 – Sociaal (WhatsApp-achtig)
+
+Gedeelde, live gegevens lopen via `core/realtime` (Supabase Realtime), niet via de sync van `core/store`. Zie [ARCHITECTURE.md](ARCHITECTURE.md).
+
+| Onderdeel | Waar |
+| --- | --- |
+| Vrienden: wederzijdse vriendschapsverzoeken (geen eenzijdig volgen), vrienden zoeken | `features/vrienden`, tabel friendships (RLS), flag `vrienden` |
+| Profielen (standaard openbaar, optie privé) en activiteit van vrienden | `features/profiel`, tabellen profiles/activity, `core/realtime` |
+| Reviews | `features/film`, tabel reviews, moderatie |
+| Chat 1-op-1: realtime berichten, gelezen-status, typ-indicator | `features/chat`, `core/realtime` (berichten + presence), flag `chat` |
+| Groepen: maken/beheren, beheerders, leden uitnodigen (ook via link), verlaten | `features/groepen`, router-route `groep-uitnodiging`, flag `groepen` |
+| Films delen in chat als kaart (direct openen, op kijklijst zetten) | `ui/filmcard`, `navigate('film', {id})`, `store.films` voor de kijklijst |
+| Pushmeldingen: bericht, vriendschapsverzoek, groepsuitnodiging | `@capacitor/push-notifications` (dan pas installeren), `core/push`, Edge Function die verstuurt, tik → router-route, flag `push`. Vraagt een Apple Developer-account en APNs-sleutel. |
+| Melden, blokkeren, woordfilter (App Store-richtlijn 1.2) | `core/moderatie` (gedeeld door chat, groepen, reviews), tabellen reports/blocks; blokkeren ook in RLS |
+| Chatberichten: bewaartermijn vastleggen, verwijderen bij account verwijderen | migratie (cascade/cron); `privacy.html` bijwerken (berichten, vriendschappen, pushtokens) |
+
+## Fase 3 – Ontdek NL
+
+| Onderdeel | Waar |
+| --- | --- |
+| Curated planken die de ontwikkelaar zelf beheert: eerst via de Supabase-tabel-editor, later eventueel een eigen beheerpagina | tabel curated_lists (lezen voor iedereen, schrijven alleen admin via RLS), bron `curated` in `features/ontdek/shelves/sources.js` |
+| NL-plankenset: kleine films, jonge makers, filmhuizen, festivals | `features/ontdek/shelves/nl.js` |
+| Pagina's voor makers/regisseurs | `features/persoon` |
+| Filmhuizen, festivals | `features/filmhuizen`, `features/festivals`, flags `filmhuizen`/`festivals` |
+
+## Daarna
+
+| Onderdeel | Waar |
+| --- | --- |
+| Genrequizzen: server bepaalt tijd en juiste antwoorden; app verlaten detecteren met `@capacitor/app` | `features/quiz`, Edge Function/RPC, `core/lifecycle`, flag `quiz` |
+| Prijsacties (alleen NL) | `features/acties`, alleen bij regio NL |
+| Regio US: standaard TMDB-planken | `features/ontdek/shelves/us.js`, flag `regioUS` |
+| Commercieel (gesponsorde planken, donaties): eerst een commerciële TMDB-licentie, KvK, btw en nieuw privacybeleid | flags `gesponsord`/`donaties`; TMDB via de Edge Function |

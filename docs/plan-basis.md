@@ -1,0 +1,135 @@
+# Plan: de basis van KijkBoek opnieuw opzetten
+
+Status: goedgekeurd op 9 december 2026. Werkbranch: `basis`.
+Zie ook [roadmap.md](roadmap.md) (wat hierna komt) en [ARCHITECTURE.md](ARCHITECTURE.md) (hoe het in elkaar zit).
+
+## Waarom
+
+De huidige app is één `index.html` van ruim 3000 regels (259 KB). Elke wijziging kost veel tokens en raakt alles tegelijk.
+Na deze basis volgt een ontwerpfase van 2–3 weken waarin het uiterlijk voortdurend verandert.
+De app moet dus klein per functie te lezen zijn, met logica en uiterlijk strikt gescheiden.
+
+Het doel is een iOS-app (Capacitor). De PWA op GitHub Pages is alleen de testversie tijdens het bouwen.
+
+## Doelmodel van de uitgebrachte app
+
+- Iedere gebruiker heeft een account (Sign in with Apple + e-mail, verplicht bij de eerste start).
+- Alle gegevens worden automatisch met Supabase gesynchroniseerd. De lokale opslag is alleen een cache voor offline gebruik.
+- Sync gebeurt op de achtergrond zodra er verbinding is. Nieuwe telefoon of herinstallatie: inloggen, en alles is terug.
+- Gebruikers maken nooit zelf een backup. In de release blijven alleen 'Mijn gegevens downloaden' (AVG), de Letterboxd-import en 'Account verwijderen' (Apple-eis).
+- Backup-export/import is alleen voor de ontwikkelaar (`features/dev`, achter `flags.devBackup`).
+
+## Prioriteiten
+
+1. **Basis:** account, films beoordelen, zoeken, opslaan en terugzien (dagboek), in het Nederlands en Engels.
+2. **Hoofdfunctie A, Sociaal (WhatsApp-achtig):** wederzijdse vriendschappen, profielen, activiteit, chat 1-op-1 en groepen, films delen, push, moderatie.
+3. **Hoofdfunctie B, Ontdek:** plankensysteem; in NL eigen curated lijsten (kleine films, jonge makers, filmhuizen, festivals).
+4. Al het andere daarna.
+
+## Besluiten
+
+- Vite + Capacitor, gewone JavaScript met ES-modules, geen framework (sluit aan op de huidige tekst-templates).
+- Pakketten: `vite`, `@capacitor/core`, `@capacitor/cli`, `@capacitor/ios`, `@capacitor/haptics`, `@capacitor/app`. Testen met `node --test`.
+- Bouwen op branch `basis`. GitHub Pages blijft op dezelfde URL, zodat bestaande gegevens daar bewaard blijven.
+- Taal (nl/en) en regio (NL/US) zijn aparte instellingen. TMDB-taal volgt de app-taal (nl-NL/en-US), TMDB-regio volgt de regio. US staat achter `flags.regioUS`.
+- Eén TMDB-app-sleutel `VITE_TMDB_KEY` in `.env` (nooit in git; `.env.example` wel), alleen gelezen in `src/core/tmdb/client.js`. Gebruikers vullen geen sleutel meer in. Vite zet de sleutel in de gebouwde JS; dat is acceptabel voor de testversie. Vóór release gaat alles via een Supabase Edge Function (zie roadmap).
+- Nieuwe id's altijd via `crypto.randomUUID()`.
+- `capacitor.config.json` appId voorlopig `nl.oegema.filmapp`. `APP_NAME` blijft een placeholder.
+- Clips blijft uit (`flags.clips = false`), de code blijft bewaard. TMDB- en JustWatch-vermeldingen blijven.
+
+## Mappenstructuur
+
+```text
+index.html                 klein skelet + <script type="module" src="./src/main.js">
+vite.config.js             base './' (werkt in de Pages-submap én in Capacitor)
+capacitor.config.json      appId, appName (uit APP_NAME), webDir 'dist'
+public/                    fonts/ icons/ splash/ films.json manifest.webmanifest privacy.html sw.js
+src/
+  main.js                  start: auth → (login-poort als flags.accounts) → store → migraties → features → render
+  app.config.js            APP_NAME, VERSION, TMDB-standaarden
+  flags.js                 alle vlaggen (standaard uit, behalve wat nu al bestaat)
+  core/
+    auth/                  getSession, getUser, onAuthChange, signOut, deleteAccount; nu altijd gebruiker 'lokaal'
+    store/                 async API voor de eigen gegevens: films, logs, lists, prefs, subscribe, exportAll, status
+                           local.js (IndexedDB-cache), sync.js (nu no-op), adopt.js (lokaal → account bij eerste login)
+    realtime/              alleen README.md: gedeelde live gegevens (fase 2)
+    tmdb/                  client.js (enige plek met sleutel en fetch), queue.js, images.js, map.js
+    router.js              tabs, sheets en benoemde routes met parameters
+    actions.js             één delegatie-luisteraar; features registreren data-act → functie
+    i18n/                  t(), apparaattaal, Intl; gedeelde teksten in nl.json/en.json
+    feedback/              feedback('gebeurtenis') + config.js (trilling/geluid/animatie), reduced-motion
+    settings.js            taal, regio, feedback-schakelaars
+    format.js  rating-color.js  viewport.js  pwa.js (alleen web)  toast.js  savebar.js
+  ui/                      icon button card row sheet tabbar poster stars chip shelf filmcard (+ css, alleen tokens)
+  styles/                  tokens.css (licht + donker, rem-lettergroottes) · base.css
+  features/<naam>/         logic.js · screen.js · actions.js · nl.json · en.json · style.css · index.js
+    start ontdek(+shelves/) zoeken film persoon kijklijst lijsten dagboek profiel snelraten vrienden clips
+    instellingen           incl. 'Mijn gegevens downloaden' (later ook 'Account verwijderen')
+    import                 Letterboxd-import
+    dev                    backup-export/import (ook oude v2-backups) + backup-herinnering; alleen bij flags.devBackup
+  features/index.js        de ene plek om features te registreren (route + tab)
+test/                      node --test
+docs/                      ARCHITECTURE · nieuwe-functie · later · roadmap · plan-basis
+backups/                   (niet in git) echte backups om mee te testen
+.github/workflows/pages.yml
+```
+
+## Regels
+
+- Max ~300 regels per bestand.
+- `screen.js` haalt nooit data op, slaat niets op en rekent niets uit: het roept `logic.js` aan.
+- `logic.js` gebruikt alleen `core/store`, `core/realtime`, `core/auth` en `core/tmdb`, nooit `localStorage`, `indexedDB` of `fetch` direct.
+- Schermen gaan er nooit van uit dat gegevens compleet lokaal zijn: ze reageren op `store.subscribe()`.
+- Alle zichtbare tekst en alle (aria-)labels via `t('feature.sleutel')`.
+- Kleuren, fonts, afstanden, radius en animatieduur alleen in `tokens.css`.
+- Nieuwe functies achter een vlag in `flags.js`.
+
+## Stappen
+
+Elke stap is een commit op `basis`. Na elke stap werkt de app.
+
+| # | Stap | Schatting |
+| --- | --- | --- |
+| 0 | Docs (dit plan, roadmap, ARCHITECTURE, later, CLAUDE.md). Daarna toolchain: Node, Vite, huidige code ongewijzigd naar `src/legacy/`, statische bestanden naar `public/`. | 1 u |
+| 1 | Build, offline (sw.js met build-bestandenlijst, alleen op het web), Capacitor-init, Pages-workflow, `APP_NAME` op één plek. | 1 u |
+| 2 | Core, mechanisch: format, tmdb (taal/regio als parameter, app-sleutel uit `.env`), viewport, pwa, toast, icon, `flags.js`. | 1–1,5 u |
+| 3 | Store-API + auth volgens het doelmodel, bovenop de huidige opslag. De gegevens zelf veranderen nog niet. | 2 u |
+| 4 | Raamwerk: router, actions, i18n, settings, feedback, tokens, ui-componenten. | 2–2,5 u |
+| 5 | Features, één per commit: instellingen → dev + import → film → persoon → lijsten → kijklijst → dagboek → profiel → start → zoeken → ontdek (planken) → snelraten → vrienden → clips. TMDB-sleutelveld verdwijnt uit Instellingen. | 5–6 u |
+| 6 | Opslagmigratie (*vooraf akkoord vragen*): IndexedDB v2 → v3, records krijgen `id`, `user_id`, `updated_at`, `deleted_at`, `dirty`; kijkbeurten een eigen id; lijsten en voorkeuren naar IndexedDB; zacht verwijderen. Eerst een snapshot `kb-voor-v3`, oude sleutels blijven staan. | 2 u |
+| 7 | Taal en regio (gedragswijziging): instellingen, TMDB volgt taal en regio, streaming per regio. | 1,5 u |
+| 8 | 6-maandenregel (*vooraf akkoord vragen*): ophaaldatum op elk meta-record, verversen/weg na 180 dagen, postercache opschonen. | 1 u |
+| 9 | Afronden: legacy weg (*vooraf vragen*), haptics koppelen, docs bijwerken. | 1,5 u |
+| 10 | iOS: `cap add ios`, simulator/iPhone (volledige Xcode nodig). | 1 u |
+| 11 | Testversie live (*vooraf vragen*): samenvoegen met main, Pages op Actions, push. | 20 min |
+
+Totaal ongeveer 19–22 uur. Na stap 5 werkt alles zoals nu; stap 6–8 zijn de bewuste gedragswijzigingen.
+
+## Ontdek-planken
+
+Een plank is `{id, titel (t-sleutel), bron, regio's}`. Bronnen: `tmdb` (query), `curated` (later uit Supabase) en `sponsored` (altijd met label 'Gesponsord', alleen bij `flags.gesponsord`; geen betaal- of advertentiefunctie).
+`ontdek/shelves/nl.js` en `us.js` bevatten nu allebei de huidige planken.
+
+## Gegevens van de ontwikkelaar overzetten
+
+Backup-export in de huidige PWA, daarna import via `features/dev`. Die accepteert ook de oude v2-vorm en zet die om naar het nieuwe recordformaat.
+Getest met de echte backup in `backups/` (staat in `.gitignore`). Zodra Supabase er is, zet `adopt.js` alles bij de eerste login in het account.
+
+## Testlijst per stap
+
+App opent, alle tabs, film openen + cijfer geven + sterren slepen, kijklijst, lijsten, zoeken + filter, Ontdek-planken, Letterboxd-import, (dev) backup export/import, offline. Plus de specifieke punten van die stap.
+
+## Risico's
+
+- Realtime en sync niet door elkaar halen: `core/store` kent nooit chat-, groeps- of vriendschapstabellen.
+- Sync-conflicten: per record wint de laatste `updated_at`. Kijkbeurten hebben een eigen id, zodat ze niet als geheel worden overschreven.
+- De PWA-gegevens komen niet vanzelf in de iOS-app (andere herkomst): via dev-import of Supabase/adopt.
+- Stap 6 herschrijft gegevens: snapshot, oude sleutels laten staan, testen met een kopie van de echte backup.
+- `films.json` is TMDB-data van 3 december 2026 en moet vóór 3 juni 2027 ververst zijn.
+- Het omzetten van de grote klik-afhandelaar naar acties per feature heeft de meeste kans op kleine gedragsfouten: per feature testen.
+
+## Verificatie
+
+- Na elke JS-wijziging: `npm run build` en `node --test`.
+- `npm run preview`: service worker, offline herladen, console zonder fouten. Vanaf stap 10 ook in de iOS-simulator.
+- grep-controles: geen `api.themoviedb.org` buiten `core/tmdb`; geen `localStorage`/`indexedDB` buiten `core/store` en `core/settings`; geen hex-kleuren buiten `tokens.css`; geen `CLIPS_AAN`; geen bestand boven ~300 regels; backup-import alleen in `features/dev`.

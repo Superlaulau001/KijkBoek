@@ -1,0 +1,20 @@
+# Later
+
+Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet worden gedaan.
+
+## Ontwerpfase
+
+- Capacitor-plugins: `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/keyboard`.
+- Safe areas netjes afhandelen in de native app.
+- Terugvegen (swipe back) in sheets en schermen.
+- App-icoon en splash maken met `@capacitor/assets`.
+
+## Vóór de release
+
+- `capacitor.config.json` appId (`nl.oegema.filmapp`) definitief maken zodra de app in App Store Connect bestaat.
+- `APP_NAME` definitief kiezen (nu placeholder "KijkBoek").
+- `films.json` is TMDB-data van 3 december 2026: vóór 3 juni 2027 verversen (6-maandenregel).
+
+## Gevonden tijdens de herbouw
+
+- (nog leeg)

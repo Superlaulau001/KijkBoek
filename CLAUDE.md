@@ -4,33 +4,58 @@ Antwoord altijd in het Nederlands. Ik (Laurens) ben AI-student, geen ervaren app
 
 ## Wat de app is
 
-Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, cijfers/statistieken, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden volgen en reviews.
+Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, cijfers/statistieken, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden (wederzijds, geen eenzijdig volgen), chat, groepen en reviews.
 De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `APP_NAME`), nooit verspreid door de code.
+
+## Eerst lezen (tokens besparen)
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): lagen, mappen, gegevensstroom. Lees daarna alleen de bestanden van de feature waar je aan werkt.
+- [docs/plan-basis.md](docs/plan-basis.md): het lopende herbouwplan (branch `basis`) met stappen en regels.
+- [docs/roadmap.md](docs/roadmap.md): wat hierna komt. Houd bij elke keuze rekening met deze functies, maar bouw ze pas in hun fase.
+- [docs/later.md](docs/later.md): verbeteringen die je onderweg ziet, schrijf je hier op in plaats van ze meteen te doen.
 
 ## Huidige stand
 
+- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Op `main` staat nog de oude app hieronder.
 - Een iPhone-webapp (PWA): `index.html` (alles in één bestand, ~260 KB), `sw.js` (service worker), `films.json`, `manifest.webmanifest`, `fonts/`, `icons/`, `splash/`.
-- Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt nu van de gebruiker zelf (`kb-tmdb`).
+- Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt in de oude app van de gebruiker zelf (`kb-tmdb`); in de nieuwe basis verdwijnt dat (zie TMDB hieronder).
 - Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Cijfers.
 - Cijfers worden intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
-- Clips (YouTube-trailers) staat uit met `CLIPS_AAN = false`. Laat dat zo: geen YouTube-speler in de app.
+- Clips (YouTube-trailers) staat uit (oud: `CLIPS_AAN = false`, nieuw: `flags.clips = false` in `src/flags.js`). Laat dat zo: geen YouTube-speler in de app.
 - `privacy.html` is een concept-privacybeleid voor de versie met accounts.
 
 ## Doel
 
-Een echte iOS-app in de App Store (eerst alleen Nederland), met accounts en sociale functies.
+Een echte iOS-app in de App Store (eerst alleen Nederland), met accounts en sociale functies. De PWA op GitHub Pages is alleen de testversie tijdens het bouwen.
+
+Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2) **Sociaal** (WhatsApp-achtig: vrienden, chat 1-op-1 en groepen, films delen, push, moderatie); (3) **Ontdek** (planken; in NL eigen curated lijsten). Al het andere komt daarna.
 
 - iOS-wrapper: Capacitor (voorstel; overleg als je iets anders beter vindt).
 - Backend: Supabase, project in regio Frankfurt (EU). Inloggen met e-mail (+ later Inloggen met Apple).
 - Verplicht voor de lancering (Apple/AVG): account verwijderen in de app, gegevens downloaden, melden + blokkeren + filter voor gebruikersinhoud, minimumleeftijd 16 (vinkje bij registratie), profielen standaard openbaar met optie privé.
 - Bestaande lokale gegevens moeten bij de eerste keer inloggen naar het account worden overgezet, zonder verlies.
+- Doelmodel: iedereen heeft een account (verplicht bij de eerste start). Alle eigen gegevens synchroniseren automatisch met Supabase; de lokale opslag is alleen een offline-cache. Gebruikers maken nooit zelf een backup. Backup-export/import is alleen voor mij (`features/dev`, achter `flags.devBackup`).
+
+## Architectuurregels (nieuwe basis)
+
+- Code per functie in `src/features/<naam>/` (logic.js, screen.js, actions.js, nl.json, en.json, style.css, index.js). Gedeeld spul in `src/core/` en `src/ui/`. Max ~300 regels per bestand.
+- Schermen (`screen.js`) bevatten nooit data ophalen, opslaan of berekenen: ze roepen `logic.js` aan en gebruiken alleen componenten uit `src/ui/`.
+- **Twee gegevenslagen, nooit mengen:** `core/store` = eigen gegevens (offline-first, sync, records met `id`, `user_id`, `updated_at`, `deleted_at`, `dirty`); `core/realtime` = gedeelde live gegevens (vriendschappen, activiteit, chat, groepen) via Supabase Realtime.
+- `localStorage`, `indexedDB` en `fetch` alleen in `core/`, nooit in features.
+- Alle zichtbare tekst en (aria-)labels via `t('sleutel')`, met nl + en. Geen losse teksten in code.
+- Kleuren, fonts, lettergroottes (rem), afstanden, radius en animatieduur alleen als variabelen in `src/styles/tokens.css`.
+- Gebeurtenissen voor trilling/geluid/animatie via `feedback('naam')`; koppelingen in `core/feedback/config.js`.
+- Nieuwe functies achter een vlag in `src/flags.js`. Nieuwe functie toevoegen: zie `docs/nieuwe-functie.md`.
+- Nieuwe id's altijd met `crypto.randomUUID()`.
+- Echte backups om mee te testen staan in `backups/` en gaan nooit in git.
 
 ## Commercieel: nu niet, later misschien
 
 - De app is nu gratis en niet-commercieel: geen inkomsten van welke soort ook (geen advertenties, geen betaalde functies, geen affiliate-links waaraan ik verdien, geen betaalde plaatsing voor makers). Daardoor mag ik TMDB gratis gebruiken.
 - Als de app genoeg gebruikers krijgt, wil ik later wel geld verdienen (bijvoorbeeld sponsors, advertenties of betaalde uitlichting op Ontdek). Dan is eerst een commerciële licentie van TMDB nodig, plus KvK, btw en een nieuw privacybeleid.
 - Bouw daarom zo dat dit later makkelijk kan, zonder het nu te bouwen:
-  - Alle TMDB-aanroepen via één plek (één module of een Supabase Edge Function), zodat ik later makkelijk een andere sleutel of databron kan gebruiken.
+  - Alle TMDB-aanroepen via één plek (`src/core/tmdb/client.js`, vóór release via een Supabase Edge Function), zodat ik later makkelijk een andere sleutel of databron kan gebruiken.
+  - Eén app-sleutel `VITE_TMDB_KEY` in `.env` (nooit in git), alleen gelezen in `core/tmdb/client.js`. Gebruikers vullen geen eigen sleutel in.
   - Houd ruimte in het ontwerp voor een gesponsord of uitgelicht item op Ontdek, maar bouw geen betaal- of advertentiefunctie.
 - Voeg nooit zelf iets toe dat geld oplevert of kan opleveren. Twijfel je of iets als commercieel telt, vraag het mij eerst.
 
@@ -55,9 +80,9 @@ Een echte iOS-app in de App Store (eerst alleen Nederland), met accounts en soci
 ## Werkwijze
 
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
-- `index.html` is erg groot: lees het nooit in zijn geheel. Zoek met grep naar de functie of het stuk dat je nodig hebt en lees alleen dat deel.
-- Bij elke wijziging aan de webapp: `VERSIE` in `sw.js` en `VERSION` in `index.html` ophogen.
-- Na een JavaScript-wijziging: controleer de syntax (bijvoorbeeld met `node --check` op het script).
+- `index.html` / `src/legacy/` is erg groot: lees het nooit in zijn geheel. Zoek met grep naar de functie of het stuk dat je nodig hebt en lees alleen dat deel.
+- Bij elke wijziging aan de webapp: `VERSIE` in `sw.js` en `VERSION` in `index.html` ophogen (in de nieuwe basis: `VERSION` in `src/app.config.js`).
+- Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `node --test` voor de tests).
 - UI-teksten in het Nederlands, kort en vriendelijk.
 - Vraag eerst voordat je bestanden verwijdert, nieuwe dependencies toevoegt of `git push` doet.
 
