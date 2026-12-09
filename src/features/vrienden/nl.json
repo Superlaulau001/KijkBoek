@@ -1,0 +1,36 @@
+{
+  "voorbeeld": "Voorbeeld: zo gaat dit eruitzien. Vrienden volgen en chatten komt in een latere versie.",
+  "activiteit": "Activiteit",
+  "chats": "Chats",
+  "jeVrienden": "Je vrienden",
+  "uitnodigen": "Uitnodigen",
+  "watKijken": "Wat je vrienden kijken",
+  "act": {
+    "gezien": "heeft {t} gezien",
+    "kijklijstHij": "zette {t} op zijn kijklijst",
+    "kijklijstZij": "zette {t} op haar kijklijst",
+    "review": "schreef een review over {t}",
+    "lijst": "maakte de lijst <b>Films voor een regenachtige zondag</b> met {t} erin"
+  },
+  "q": { "review": "Zo’n rustige film, maar hij bleef dagen in mijn hoofd." },
+  "wanneer": { "uur2": "2 uur geleden", "uur5": "5 uur geleden", "gisteren": "gisteren", "dagen2": "2 dagen geleden", "dagen3": "3 dagen geleden", "ma": "ma" },
+  "bericht": {
+    "m1": "Heb jij Past Lives al gezien?",
+    "m2": "Nog niet! Staat nu op mijn lijst",
+    "m3": "Doen, echt prachtig",
+    "m4": "Deze moeten we in IMAX zien",
+    "m5": "Zaterdagavond?",
+    "m6": "Deze is echt iets voor jou"
+  },
+  "filmBericht": "Film: {t}",
+  "jij": "Jij: ",
+  "jijStuurde": "Je stuurde een film",
+  "stuurde": "{naam} stuurde een film",
+  "bekijk": "Bekijk film",
+  "voorbeeldchat": "Voorbeeldchat",
+  "binnenkort": "Berichten sturen kan binnenkort",
+  "bericht0": "Bericht",
+  "stuur": "Stuur",
+  "uitnodiging": "Houd samen met mij je films bij in {app}",
+  "uitnodigenBinnenkort": "Uitnodigen kan binnenkort"
+}

@@ -1,0 +1,25 @@
+// Feature vrienden: de tab 'sociaal' (nu demo-inhoud) en de voorbeeldchat (sheet 'chat').
+import { APP_NAME } from '../../app.config.js';
+import { registerTab, registerSheet } from '../../core/router.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show } from '../../core/sheets.js';
+import { S, buildTab } from '../../core/shell.js';
+import { toast } from '../../core/toast.js';
+import { addTexts, t } from '../../core/i18n/index.js';
+import nl from './nl.json' with { type: 'json' };
+import en from './en.json' with { type: 'json' };
+import { viewSocial, drawChat } from './screen.js';
+
+addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
+registerTab({ id: 'sociaal', view: viewSocial, order: 40 });
+registerSheet('chat', drawChat);
+registerAttrs({
+  soc(b, e, v) { S.soc = v; buildTab('sociaal') },
+  chat: (b, e, v) => show({ k: 'chat', i: +v })
+});
+registerActions({
+  invite() {
+    if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), url: location.origin + location.pathname }).catch(() => {});
+    else toast(t('vrienden.uitnodigenBinnenkort'));
+  }
+});

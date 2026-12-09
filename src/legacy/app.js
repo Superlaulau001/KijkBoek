@@ -58,7 +58,7 @@ const askPersist=()=>store.askPersist();
 /* ============ weergave ============ */
 // tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
 
-registerTab({id:'sociaal',view:viewSocial,order:40});
+
 registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
 onRender(()=>{$('#tclips').hidden=!flags.clips||S.tab!=='zoek';const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide()});
 onCatalogLoaded(()=>{if(S.tab==='clips')Reels.fill()});
@@ -318,7 +318,7 @@ const Reels={
 
 // sheets
 const regSheet=registerSheet;
-regSheet('chat',drawChat);
+
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
 
@@ -334,8 +334,6 @@ document.addEventListener('click',async e=>{
   if(handle(b,e))return;
   if(b.dataset.tab){goTab(b.dataset.tab);return}
   if(b.dataset.rwadd){Reels.watch(b);return}
-  if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
-  if(b.dataset.chat!==undefined){show({k:'chat',i:+b.dataset.chat});return}
   if(act0==='rsound'){Reels.toggleSound();return}
   if(act0==='rtap'){Reels.tap();return}
   if(act0==='rfull'){Reels.enterFull();return}
@@ -343,53 +341,9 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act;
   if(act==='close'){closeSheet();return}
   if(act==='back'){back();return}
-  if(act==='invite'){if(navigator.share)navigator.share({title:APP_NAME,text:'Houd samen met mij je films bij in '+APP_NAME,url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
 });
 
 /* ============ offline & updates ============ */
-
-/* ============ Vrienden: activiteit en chats (voorbeeld, nog zonder echte vrienden) ============ */
-const DEMO_FR=[{n:'Sanne',c:'#F0766B'},{n:'Tom',c:'#7FB4FF'},{n:'Noor',c:'#E7B75F'},{n:'Daan',c:'#7ED3A5'},{n:'Lisa',c:'#C39BF0'}];
-const DEMO_ACT=[
-  {f:0,id:666277,t:'Past Lives',w:'2 uur geleden',tx:t=>`heeft <b>${t}</b> gezien`},
-  {f:1,id:693134,t:'Dune: Part Two',w:'5 uur geleden',tx:t=>`zette <b>${t}</b> op zijn kijklijst`},
-  {f:2,id:976893,t:'Perfect Days',w:'gisteren',tx:t=>`schreef een review over <b>${t}</b>`,q:'Zo’n rustige film, maar hij bleef dagen in mijn hoofd.'},
-  {f:3,id:915935,t:'Anatomy of a Fall',w:'gisteren',tx:t=>`heeft <b>${t}</b> gezien`},
-  {f:4,id:872585,t:'Oppenheimer',w:'2 dagen geleden',tx:t=>`zette <b>${t}</b> op haar kijklijst`},
-  {f:0,id:792307,t:'Poor Things',w:'3 dagen geleden',tx:t=>`maakte de lijst <b>Films voor een regenachtige zondag</b> met ${t} erin`}];
-const DEMO_CHAT=[
-  {f:0,tm:'14:02',nw:true,m:[['in','Heb jij Past Lives al gezien?'],['in',{id:666277,t:'Past Lives'}],['out','Nog niet! Staat nu op mijn lijst'],['in','Doen, echt prachtig']]},
-  {f:1,tm:'gisteren',m:[['out',{id:693134,t:'Dune: Part Two'}],['out','Deze moeten we in IMAX zien'],['in','Zaterdagavond?']]},
-  {f:2,tm:'ma',m:[['in',{id:976893,t:'Perfect Days'}],['in','Deze is echt iets voor jou']]}];
-const avHtml=f=>`<span class="av" style="--c:${f.c}">${esc(f.n.charAt(0))}</span>`;
-const smallPo=(id,t)=>T.key?(poster(id,'w154',t)||phHtml(t,true)):phHtml(t,true);
-function viewSocial(m){
-  const tab=S.soc||'act';
-  const note=`<div class="notice" style="margin-top:0"><span>Voorbeeld: zo gaat dit eruitzien. Vrienden volgen en chatten komt in een latere versie.</span></div>`;
-  const seg=`<div class="seg"><button class="${tab==='act'?'on':''}" data-soc="act">Activiteit</button><button class="${tab==='chat'?'on':''}" data-soc="chat">Chats</button></div>`;
-  let body;
-  if(tab==='act'){
-    body=`<h2 class="sec">Je vrienden</h2><div class="frow"><button class="fr inv" data-act="invite"><span class="av">${svg('plus',2)}</span>Uitnodigen</button>${DEMO_FR.map(f=>`<div class="fr">${avHtml(f)}${esc(f.n)}</div>`).join('')}</div>
-    <h2 class="sec">Wat je vrienden kijken</h2>`+DEMO_ACT.map(a=>{const f=DEMO_FR[a.f];
-      return `<div class="act">${avHtml(f)}<div class="tx"><b>${esc(f.n)}</b> ${a.tx(esc(a.t))}${a.q?`<q>${esc(a.q)}</q>`:''}<small>${a.w}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${smallPo(a.id,a.t)}</button></div>`}).join('');
-  }else{
-    body=`<h2 class="sec">Chats</h2>`+DEMO_CHAT.map((c,i)=>{const f=DEMO_FR[c.f],last=c.m[c.m.length-1],lt=typeof last[1]==='string'?last[1]:'Film: '+last[1].t;
-      return `<button class="chat" data-chat="${i}">${avHtml(f)}<span class="t"><b>${esc(f.n)}${c.nw?'<i class="dot"></i>':''}</b><small>${last[0]==='out'?'Jij: ':''}${esc(lt)}</small></span><span class="tm">${c.tm}</span></button>`}).join('')
-      +'';
-  }
-  m.innerHTML=note+seg+body;
-}
-function drawChat(desc){
-  const c=DEMO_CHAT[desc.i];if(!c){openSheet('');return}const f=DEMO_FR[c.f];
-  const bub=([dir,x])=>{
-    if(typeof x==='string')return `<div class="bub${dir==='out'?' out':''}">${esc(x)}</div>`;
-    const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-    return `<div class="bub film${dir==='out'?' out':''}" style="align-self:${dir==='out'?'flex-end':'flex-start'}"><button data-open="${x.id}" aria-label="${esc(x.t)}">${smallPo(x.id,x.t)}</button><span><small>${dir==='out'?'Je stuurde een film':esc(f.n)+' stuurde een film'}</small><b>${esc(x.t)}</b><button class="linkbtn" data-open="${x.id}">Bekijk film</button></span></div>`};
-  openSheet(`<div class="chead">${avHtml(f)}<div><h3 class="mq" style="font-size:26px">${esc(f.n)}</h3><div class="sub" style="margin-top:0">Voorbeeldchat</div></div></div>
-  <div class="bubbles">${c.m.map(bub).join('')}</div>
-  <div class="cinput"><input class="field" type="text" placeholder="Berichten sturen kan binnenkort" disabled aria-label="Bericht"><button class="btn pri" disabled>Stuur</button></div>`,{tall:true});
-}
-
 
 /* ============ start ============ */
 (async()=>{

@@ -1,0 +1,36 @@
+{
+  "voorbeeld": "Preview: this is what it will look like. Following friends and chatting come in a later version.",
+  "activiteit": "Activity",
+  "chats": "Chats",
+  "jeVrienden": "Your friends",
+  "uitnodigen": "Invite",
+  "watKijken": "What your friends are watching",
+  "act": {
+    "gezien": "watched {t}",
+    "kijklijstHij": "added {t} to his watchlist",
+    "kijklijstZij": "added {t} to her watchlist",
+    "review": "wrote a review of {t}",
+    "lijst": "made the list <b>Films for a rainy Sunday</b> with {t} in it"
+  },
+  "q": { "review": "Such a quiet film, but it stayed in my head for days." },
+  "wanneer": { "uur2": "2 hours ago", "uur5": "5 hours ago", "gisteren": "yesterday", "dagen2": "2 days ago", "dagen3": "3 days ago", "ma": "Mon" },
+  "bericht": {
+    "m1": "Have you seen Past Lives yet?",
+    "m2": "Not yet! It's on my list now",
+    "m3": "Do it, it's beautiful",
+    "m4": "We have to see this in IMAX",
+    "m5": "Saturday night?",
+    "m6": "This one is really your thing"
+  },
+  "filmBericht": "Film: {t}",
+  "jij": "You: ",
+  "jijStuurde": "You sent a film",
+  "stuurde": "{naam} sent a film",
+  "bekijk": "View film",
+  "voorbeeldchat": "Preview chat",
+  "binnenkort": "Sending messages is coming soon",
+  "bericht0": "Message",
+  "stuur": "Send",
+  "uitnodiging": "Keep track of your films with me in {app}",
+  "uitnodigenBinnenkort": "Inviting is coming soon"
+}
