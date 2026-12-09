@@ -14,8 +14,8 @@ Dat bestand vergelijk je daarna met een eerdere run (de referentie).
 ## Gebruik
 
 ```sh
-npx vite --port 4317 --strictPort          # dev-server (nodig: window.__kb bestaat alleen in dev)
-node tools/rooktest/rook.mjs http://localhost:4317/ backups/kijkboek-backup-2026-12-09.json backups/rooktest-uit.json
+npm run telefoon                           # dev-server op poort 5173 (nodig: window.__kb bestaat alleen in dev); draait hij al, sla dit over
+node tools/rooktest/rook.mjs http://localhost:5173/ backups/kijkboek-backup-2026-12-09.json backups/rooktest-uit.json
 python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-uit.json
 ```
 

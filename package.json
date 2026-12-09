@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "telefoon": "echo \"\\n  Op je iPhone: http://$(scutil --get LocalHostName).local:5173\\n\" && vite",
     "build": "vite build",
     "preview": "vite preview --host",
     "test": "node --test test/",
