@@ -37,6 +37,7 @@ import { onWipe } from '../features/instellingen/logic.js';
 import { onBackupImport } from '../features/dev/logic.js';
 import { backupNotice } from '../features/dev/screen.js';
 import { openFilm } from '../features/film/actions.js';
+import { likes } from '../features/persoon/logic.js';
 import { poster, bigPoster, filmRow, card4, personRow, watchMsg } from '../features/film/parts.js';
 import { registerPickHeader, registerReleaseDate } from '../features/film/logic.js';
 /* ============ hulpjes ============ */
@@ -526,7 +527,7 @@ function profileTop(){
     <div class="ptile"><span class="num">${ny}</span><small>in ${y}</small></div></div>
   <button class="plink" data-tab="kijk">${svg('kijk',1.9)}<span><b>Kijklijst</b><small>${nW} ${nW===1?'film':'films'}</small></span>${chev}</button>
   ${listsRow()}
-  ${LIKES.length?`<h2 class="sec">Favoriete makers</h2><div class="hscroll">${LIKES.map(p=>`<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${T.key&&p.ph?`<img src="${IMG}w185${p.ph}" alt="" loading="lazy">`:`<i>${esc(String(p.name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`:''}`;
+  ${likes().length?`<h2 class="sec">Favoriete makers</h2><div class="hscroll">${likes().map(p=>`<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${T.key&&p.ph?`<img src="${IMG}w185${p.ph}" alt="" loading="lazy">`:`<i>${esc(String(p.name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`:''}`;
 }
 function viewRatings(m){
   const r=[...S.docs.values()].filter(d=>d.logs.length);
@@ -800,53 +801,6 @@ const Reels={
 };
 
 /* ============ sheets met terug-knop ============ */
-/* --- persoon --- */
-/* mensen geef je geen cijfer: met een hartje zet je ze bij je favoriete makers in je profiel */
-let LIKES=store.prefs.get('mensen',[]);if(!Array.isArray(LIKES))LIKES=[];
-function saveLikes(){try{store.prefs.setSync('mensen',LIKES)}catch(e){toast('Bewaren is niet gelukt')}}
-function likeToggle(desc){
-  const i=LIKES.findIndex(x=>x.id===desc.id);
-  if(i>=0)LIKES.splice(i,1);else LIKES.unshift({id:desc.id,name:desc.name,ph:desc.ph||'',at:Date.now()});
-  saveLikes();built.cijfers=-1;return i<0;
-}
-const PCRED=new Map();
-function myFilmsWith(pid){
-  const out=[];
-  for(const d of S.docs.values()){if(d.custom)continue;const m=META.get(d.id);if(!m||!m.full)continue;
-    const dr=m.dir.find(p=>p[0]===pid),ca=m.cast.find(p=>p[0]===pid);
-    if(dr||ca)out.push({d,role:dr?'Regie':(ca[2]||'Acteur')})}
-  return out.sort((a,b)=>(b.d.rating||0)-(a.d.rating||0));
-}
-function personBody(desc){
-  const mine=myFilmsWith(desc.id),rated=mine.filter(x=>x.d.rating);
-  let h='';
-  h+=`<div class="sect"><h4>Jouw films</h4>${mine.length?`<ul class="list">${mine.map(x=>filmRow({id:x.d.id,t:x.d.t},x.role)).join('')}</ul>`:'<p class="small" style="margin-top:0">Je hebt nog geen films van deze persoon gelogd.</p>'}</div>`;
-  const pc=PCRED.get(desc.id);
-  if(pc&&pc.length){const ids=new Set(mine.map(x=>x.d.id));const other=pc.filter(x=>!ids.has(x.id)).slice(0,20);
-    if(other.length)h+=`<div class="sect"><h4>Andere films</h4><ul class="list">${other.map(x=>filmRow(filmOf(x.id),x.role)).join('')}</ul></div>`}
-  else if(T.key&&navigator.onLine&&!pc)h+='<p class="small">Andere films laden…</p>';
-  return h;
-}
-function openPerson(id,name){
-  show({k:'person',id,name});
-  if(T.key&&!PCRED.has(id)&&navigator.onLine){
-    tmdb('/person/'+id+'/movie_credits',{}).then(j=>{
-      const map=new Map();
-      (j.crew||[]).filter(c=>c.job==='Director').forEach(c=>map.set(c.id,{...c,role:'Regie'}));
-      (j.cast||[]).forEach(c=>{if(!map.has(c.id))map.set(c.id,{...c,role:c.character||'Acteur'})});
-      const list=[...map.values()].filter(c=>c.release_date&&(c.vote_count||0)>20).sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-      list.forEach(c=>{if(!META.has(c.id))META.set(c.id,metaOf(c))});
-      PCRED.set(id,list.map(c=>({id:c.id,role:c.role})));refreshSheet();
-    }).catch(e=>{PCRED.set(id,[]);if(e.auth)keyBad();refreshSheet()});
-  }
-}
-function drawPerson(desc){
-  let ph='';for(const m of META.values()){if(!m.full)continue;const p=m.dir.find(x=>x[0]===desc.id);if(p&&p[2]){ph=p[2];break}const c=m.cast.find(x=>x[0]===desc.id);if(c&&c[3]){ph=c[3];break}}
-  desc.ph=ph||desc.ph||'';const liked=LIKES.some(x=>x.id===desc.id);
-  openSheet(`<div class="fhead" style="align-items:center">${T.key?`<span class="ph" style="width:76px;height:76px">${ph?`<img src="${IMG}w185${ph}" alt="">`:''}</span>`:''}<div><h3 class="mq">${esc(desc.name)}</h3><button class="pill plike${liked?' on':''}" data-act="plike" aria-pressed="${liked}">${svg('heart',2,liked?'currentColor':'none')}Favoriet</button></div></div><div id="pbody">${personBody(desc)}</div>`);
-}
-
-
 /* --- jaaroverzicht --- */
 function drawWrapped(desc){
   const y=desc.y;const ent=[];
@@ -886,18 +840,16 @@ function drawWrapped(desc){
 onWipe(()=>{LISTS=[];saveLists()});
 /* backup terugzetten (features/dev): lijsten en favoriete makers uit de backup */
 onBackupImport(data=>{const ls=data&&Array.isArray(data.lijsten)?data.lijsten.filter(l=>l&&l.id&&l.name&&Array.isArray(l.items)):[];return {lijsten:mergeLists(ls)}});
-onBackupImport(data=>{if(data&&Array.isArray(data.mensen)){data.mensen.forEach(p=>{if(p&&Number.isFinite(p.id)&&p.name&&!LIKES.some(x=>x.id===p.id))LIKES.push({id:p.id,name:String(p.name).slice(0,200),ph:String(p.ph||''),at:p.at||0})});saveLikes()}});
 
 // sheets
 const regSheet=registerSheet;
-regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('person',drawPerson);regSheet('wrapped',drawWrapped);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
+regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('wrapped',drawWrapped);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 registerPickHeader('suggest',()=>`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`);
 registerPickHeader('watch',()=>`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`);
 registerReleaseDate(id=>{const c=HOME.soon,x=c&&c.items&&c.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 registerReleaseDate(id=>{if(S.flt.time!=='soon')return '';const x=BR.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
-registerSheetRefresh('person',d=>{const b=$('#pbody');if(b)b.innerHTML=personBody(d)});
 ['list','lpick'].forEach(k=>registerSheetRefresh(k,()=>{if(!(document.activeElement&&document.activeElement.id==='ln'))keepTop()}));
 ['wrapped','ylog'].forEach(k=>registerSheetRefresh(k,keepTop));
 
@@ -943,7 +895,7 @@ function pickRandom(){
   openFilm(p.id,{pick:'watch',replace,fresh:!replace});
 }
 // routes: navigate('film',{id}) enz. (straks ook voor links, pushmeldingen en gedeelde filmkaarten)
-registerRoute('tab',({id})=>goTab(id));registerRoute('persoon',({id,naam})=>openPerson(id,naam||''));
+registerRoute('tab',({id})=>goTab(id));
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
@@ -963,7 +915,6 @@ document.addEventListener('click',async e=>{
   if(act0==='rtap'){Reels.tap();return}
   if(act0==='rfull'){Reels.enterFull();return}
   if(act0==='rfullx'){Reels.exitFull();return}
-  if(b.dataset.person){openPerson(+b.dataset.person,b.dataset.pname||'');return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
   if(b.dataset.cv){if(S.cv!==b.dataset.cv){S.cv=b.dataset.cv;render();$('#scroller').scrollTo(0,0)}return}
   if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
@@ -996,7 +947,6 @@ document.addEventListener('click',async e=>{
   if(act==='swseen'){swGo('seen');return}
   if(act==='swwant'){swGo('want');return}
   if(act==='swretry'){SW.err='';swFill();return}
-  if(act==='plike'){const t=topS();if(!t||t.k!=='person')return;const on=likeToggle(t);keepTop();if(S.tab==='cijfers')render(false);toast(on?t.name+' staat nu bij je favoriete makers':'Uit je favoriete makers gehaald');return}
   if(act==='invite'){if(navigator.share)navigator.share({title:APP_NAME,text:'Houd samen met mij je films bij in '+APP_NAME,url:location.origin+location.pathname}).catch(()=>{});else toast('Uitnodigen kan binnenkort');return}
   if(act==='dmore'){discLoad(true);b.textContent='Laden…';b.disabled=true;return}
   if(act==='dretry'){discLoad(false);buildTab('ontdek');return}

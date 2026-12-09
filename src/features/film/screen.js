@@ -3,7 +3,7 @@ import { $ } from '../../core/dom.js';
 import { esc, fmtR, fmtDate, today } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { t } from '../../core/i18n/index.js';
-import { store } from '../../core/store/index.js';
+import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
@@ -18,7 +18,6 @@ import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
 import { preloadReviews } from './reviews.js';
 
-const likedPerson = id => (store.prefs.get('mensen', []) || []).some(x => x.id === id);
 const watchLabel = d => d.watch ? t('film.vanKijklijstHalen') : t('ui.zetOpKijklijst');
 
 function toolsHtml() {
@@ -46,7 +45,7 @@ function detailHtml(f) {
   const recs = (m.rec || []).map(id => META.get(id)).filter(Boolean);
   return `<div id="fdet" data-full="true">${provHtml(m)}
   ${m.ov ? `<div class="sect"><h4>${t('film.overDeFilm')}</h4><p class="ov clamp" id="ov">${esc(m.ov)}</p>${m.ov.length > 220 ? `<button class="linkbtn" data-act="ovmore">${t('film.meerLezen')}</button>` : ''}</div>` : ''}
-  ${ppl.length ? `<div class="sect"><h4>${t('film.regieEnCast')}</h4><ul class="people">${ppl.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${likedPerson(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul></div>` : ''}
+  ${ppl.length ? `<div class="sect"><h4>${t('film.regieEnCast')}</h4><ul class="people">${ppl.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul></div>` : ''}
   ${recs.length ? `<div class="sect"><h4>${t('film.vergelijkbaar')}</h4><div class="hscroll">${recs.map(r => {
     const dd = docOf(r.id);
     return `<div class="rec"><button data-open="${r.id}" style="text-align:left;width:100%">${r.p ? `<span class="po">${pimg(r.p, 'w185')}</span>` : phHtml(r.t, false)}<b>${esc(r.t)}</b><small>${r.y || ''}${dd && dd.rating ? ' · ' + fmtR(dd.rating) : ''}</small></button>${addwBtn(r.id)}</div>`

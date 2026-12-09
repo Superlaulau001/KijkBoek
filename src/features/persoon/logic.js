@@ -1,0 +1,68 @@
+// Persoon: favoriete makers (hartje) en de films van een regisseur of acteur.
+// Mensen geef je geen cijfer: met een hartje zet je ze bij je favoriete makers in je profiel.
+import { store } from '../../core/store/index.js';
+import { S, built } from '../../core/shell.js';
+import { T, tmdb } from '../../core/tmdb/client.js';
+import { META, keyBad } from '../../core/tmdb/meta.js';
+import { metaOf } from '../../core/tmdb/map.js';
+import { toast } from '../../core/toast.js';
+import { t } from '../../core/i18n/index.js';
+
+let LIKES = store.prefs.get('mensen', []); if (!Array.isArray(LIKES)) LIKES = [];
+function saveLikes() { try { store.prefs.setSync('mensen', LIKES) } catch (e) { toast(t('ui.opslaanMislukt')) } }
+
+/** Favoriete makers, nieuwste eerst: [{id, name, ph, at}] */
+export const likes = () => LIKES;
+export const isLiked = id => LIKES.some(x => x.id === id);
+/** Hartje aan/uit voor desc {id, name, ph}. Geeft true als hij nu favoriet is. */
+export function likeToggle(desc) {
+  const i = LIKES.findIndex(x => x.id === desc.id);
+  if (i >= 0) LIKES.splice(i, 1); else LIKES.unshift({ id: desc.id, name: desc.name, ph: desc.ph || '', at: Date.now() });
+  saveLikes(); built.cijfers = -1; return i < 0;
+}
+/** Makers uit een backup toevoegen (bestaande blijven staan). */
+export function mergeLikes(arr) {
+  if (!Array.isArray(arr)) return;
+  arr.forEach(p => { if (p && Number.isFinite(p.id) && p.name && !LIKES.some(x => x.id === p.id)) LIKES.push({ id: p.id, name: String(p.name).slice(0, 200), ph: String(p.ph || ''), at: p.at || 0 }) });
+  saveLikes();
+}
+
+/** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role}] */
+export function myFilmsWith(pid) {
+  const out = [];
+  for (const d of S.docs.values()) {
+    if (d.custom) continue; const m = META.get(d.id); if (!m || !m.full) continue;
+    const dr = m.dir.find(p => p[0] === pid), ca = m.cast.find(p => p[0] === pid);
+    if (dr || ca) out.push({ d, role: dr ? t('film.regie') : (ca[2] || t('film.acteur')) });
+  }
+  return out.sort((a, b) => (b.d.rating || 0) - (a.d.rating || 0));
+}
+
+/** Pasfoto uit de cast/regie van films die we al kennen ('' als onbekend). */
+export function photoOf(pid) {
+  for (const m of META.values()) {
+    if (!m.full) continue;
+    const p = m.dir.find(x => x[0] === pid); if (p && p[2]) return p[2];
+    const c = m.cast.find(x => x[0] === pid); if (c && c[3]) return c[3];
+  }
+  return '';
+}
+
+// andere films van deze persoon (TMDB), per persoon één keer per sessie
+const PCRED = new Map();
+/** [{id, role}] of undefined als nog niet geladen. */
+export const credits = pid => PCRED.get(pid);
+export const canLoad = () => !!T.key && navigator.onLine;
+export const showPhoto = () => !!T.key;
+/** Laad de filmografie; roept done() aan als er iets veranderd is. */
+export function loadCredits(pid, done) {
+  if (!T.key || PCRED.has(pid) || !navigator.onLine) return;
+  tmdb('/person/' + pid + '/movie_credits', {}).then(j => {
+    const map = new Map();
+    (j.crew || []).filter(c => c.job === 'Director').forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
+    (j.cast || []).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur') }) });
+    const list = [...map.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+    list.forEach(c => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
+    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role }))); done();
+  }).catch(e => { PCRED.set(pid, []); if (e.auth) keyBad(); done() });
+}
