@@ -105,6 +105,14 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 - `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Trilling gaat via Capacitor Haptics (op het web `navigator.vibrate`); nergens anders `navigator.vibrate` aanroepen (test `feedback.test.js` controleert dat, en dat elke gebruikte naam in de config staat). `ster-tik` vuurt alleen als de waarde verandert. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
 - `core/settings`: taal ('auto' = toesteltaal), regio, feedback-schakelaars. Lees de regio altijd via `regio()` (geeft 'NL' zolang `flags.regioUS` uit staat), nooit de ruwe instelling.
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
+- `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web).
+
+## iOS-app (Capacitor)
+
+- `ios/` is het Xcode-project (in git; de gekopieerde build in `ios/App/App/public` niet). Plugins via Swift Package Manager, geen CocoaPods.
+- `npm run ios` / `npm run ios:sim`: web-build, dan `tools/ios-native.mjs`, dan `cap sync`. Dat script zet naam en versie (`app.config.js`), achtergrondkleur (`tokens.css`, donker thema), icoon (`public/icons`), talen nl + en en alleen staand in het Xcode-project. `test/ios-native.test.js` controleert dat `ios/` gelijk loopt.
+- Alleen iPhone (geen iPad-versie). De app laadt vanaf `capacitor://localhost`: een veilige context, dus `crypto.randomUUID` en IndexedDB werken gewoon. Geen service worker: posters cachet de WebView zelf.
+- De iOS-app is een aparte app naast de PWA: eigen opslag. Gegevens overzetten gaat via de dev-import (backup), straks via het account.
 
 ## Uiterlijk
 
