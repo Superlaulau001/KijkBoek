@@ -47,7 +47,7 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 - `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
 - `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
 - `registerHomeCard(fn, order)` (start): kaarten op Start (snel raten, backup-herinnering).
-- `registerSettingsPart(slot, fn)`, `onWipe(fn)` (instellingen): rijen/knoppen in Instellingen en wat 'Alles wissen' moet leegmaken.
+- `registerSettingsPart(slot, fn)` (instellingen): rijen/knoppen in Instellingen. Wat een feature zelf in het geheugen houdt, maakt hij leeg bij het store-seintje `{type: 'wis'}` ('Alles wissen').
 - `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).
 - `registerTab({id, view, order, nav, refresh, enabled})` (router): `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.
 
@@ -75,12 +75,16 @@ Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en 
 ### core/store in het kort
 
 - `await store.init()`: opent de opslag en laadt de gegevens van de ingelogde gebruiker in de lokale cache.
-- **Schrijven is async** (`await store.films.put(d)`, `remove`, `putMany`, `clear`, `prefs.set`): straks zit er sync achter.
-- **Lezen uit de lokale cache is direct** (`store.films.get(key)`, `all()`, `prefs.get(naam, standaard)`): offline-first, de gegevens staan altijd lokaal klaar.
-- `store.subscribe(fn)`: seintje bij elke wijziging (straks ook als er sync binnenkomt); schermen tekenen zich dan opnieuw.
+- **Schrijven is async** (`await store.films.put(d)`, `remove`, `putMany`, `store.lists.put/putMany/remove`, `prefs.set`, `wisAlles`): straks zit er sync achter. Alle schrijfacties gaan op volgorde (één rij).
+- **Lezen uit de lokale cache is direct** (`store.films.get(key)`, `all()`, `store.lists.all()`, `prefs.get(naam, standaard)`): offline-first, de gegevens staan altijd lokaal klaar. Pas na `init` staan ze in de cache: lees ze dus niet al bij het laden van een module, maar luister naar `{type: 'init'}`.
+- `store.subscribe(fn)`: seintje bij elke wijziging (`init`, `films`, `lists`, `prefs`, `wis`; straks ook als er sync binnenkomt); schermen tekenen zich dan opnieuw.
 - `store.tmdbCache`: TMDB-gegevens; geen eigen gegevens, nooit gesynchroniseerd.
 - `store.exportAll()` ('Mijn gegevens downloaden') en `store.status()`.
-- Nu nog bovenop de oude opslag (IndexedDB `kijkboek` v2 + `kb-*`). Stap 6 voegt `id`, `user_id`, `updated_at`, `deleted_at`, `dirty` toe en maakt kijkbeurten en lijsten eigen records.
+- **Opslag (stap 6):** IndexedDB `kijkboek` versie 3, vorm in `core/store/schema.js`: stores `films_v3` (unieke index `[user_id, key]`), `logs` (kijkbeurten, `film_key`), `lists`, `prefs` (uniek `[user_id, name]`) en `meta` (TMDB-cache). Elk eigen record heeft `id` (uuid), `user_id`, `created_at`, `updated_at`, `deleted_at` en `dirty` (0/1, geïndexeerd).
+- **Schermen merken daar niets van:** ze krijgen filmdocumenten zoals altijd (`{key, id: TMDB-id, t, rating, watch, logs: [{id, d, r, rev, at}]}`). `core/store/records.js` zet om, en vergelijkt bij `put` welke kijkbeurten nieuw, gewijzigd of weg zijn.
+- **Weghalen is zacht** (`deleted_at`); een weggehaalde film krijgt bij opnieuw opslaan zijn oude uuid terug. Uitzondering: `wisAlles()` ('Alles wissen') verwijdert echt, ook het archief en de `kb-*`-sleutels (behalve de `kb-fix-*`-vlaggen).
+- **Omzetten van v2** (`core/store/migrate.js`, aangeroepen in de upgrade-transactie van `local.js`): eerst de snapshot `kb-voor-v3`, lukt die niet dan niets omzetten (store 'niet klaar', weigert schrijven). De oude store `films` en de oude `kb-*`-sleutels blijven staan als archief tot stap 9.
+- Reserve als IndexedDB niet werkt: dezelfde records in localStorage (`kb3-films`, `kb3-logs`, `kb3-lists`, `kb3-prefs`).
 
 ## Auth
 
@@ -108,6 +112,6 @@ Componenten in `src/ui/` gebruiken alleen die variabelen, en labels via `t()`.
 ## Gegevensstroom (voorbeeld: film beoordelen)
 
 1. De gebruiker tikt op een ster. `actions` roept de actie van `features/film` aan.
-2. `features/film/logic.js` roept `store.logs.put(...)` aan en `feedback('film-beoordeeld')`.
-3. `core/store` schrijft naar IndexedDB, zet `dirty`, en meldt de wijziging via `subscribe()`.
+2. `features/film/logic.js` past het filmdocument aan (kijkbeurt erbij) en roept via `core/films.js` `store.films.put(d)` aan, plus `feedback('film-beoordeeld')`.
+3. `core/store` geeft de nieuwe kijkbeurt een uuid, schrijft film- en kijkbeurt-record in één transactie naar IndexedDB (`dirty: 1`), en meldt de wijziging via `subscribe()`.
 4. De schermen die meeluisteren tekenen zich opnieuw. Later stuurt `sync.js` de wijziging naar Supabase.

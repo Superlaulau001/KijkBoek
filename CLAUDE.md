@@ -16,7 +16,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 ## Huidige stand
 
-- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–5 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Volgende: stap 6 (opslagmigratie, eerst vragen). Op `main` staat nog de oude app hieronder.
+- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–6 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen `src/legacy/app.css` over. Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief blijft tot stap 9. Volgende: stap 7 (taal en regio, geen vooraf-akkoord nodig). Op `main` staat nog de oude app hieronder.
 - Een iPhone-webapp (PWA): `index.html` (alles in één bestand, ~260 KB), `sw.js` (service worker), `films.json`, `manifest.webmanifest`, `fonts/`, `icons/`, `splash/`.
 - Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt in de oude app van de gebruiker zelf (`kb-tmdb`); in de nieuwe basis verdwijnt dat (zie TMDB hieronder).
 - Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Cijfers.
@@ -79,6 +79,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 
 ## Werkwijze
 
+- Testen op de iPhone: `npm run telefoon` (vaste link `http://<naam-van-de-Mac>.local:5173` op hetzelfde wifi); de rooktest (`tools/rooktest/`) gebruikt dezelfde server.
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
 - `index.html` (op `main`) en `src/legacy/app.css` zijn erg groot: lees ze nooit in zijn geheel. Zoek met grep naar het stuk dat je nodig hebt en lees alleen dat deel.
 - Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.

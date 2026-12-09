@@ -26,6 +26,11 @@ Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vla
 | **Vóór release: server-backups.** Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
 | Bij release: `flags.devBackup = false`; de backup-herinnering en backup-import verdwijnen | `src/flags.js`, `features/dev` |
 | Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
+| Server zet `updated_at` zelf via een trigger (niet de klok van het toestel), zodat 'laatste `updated_at` wint' eerlijk is | `supabase/migrations/` |
+| Server vertrouwt nooit de `user_id` van de app: RLS-policies met `user_id = auth.uid()` (lezen én schrijven) | `supabase/migrations/` |
+| Unieke constraint `(user_id, film_id)` op de filmtabel (lokaal: unieke index `[user_id, key]` in `films_v3`) | `supabase/migrations/`, `core/store/schema.js` |
+| Zacht verwijderde records (`deleted_at`) opruimen nadat de sync ze heeft doorgegeven, lokaal en op de server | `core/store/sync.js`, `core/store/local.js` |
+| 'Alles wissen' moet met accounts ook op de server wissen. Het wist nu alleen lokaal en echt (niet zacht), dus de sync merkt er niets van | `features/instellingen`, `core/store`, Edge Function |
 
 ## Fase 2 – Sociaal (WhatsApp-achtig)
 
