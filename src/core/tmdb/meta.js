@@ -37,10 +37,10 @@ export function want(id, full, urgent) {
 function pump() {
   while (inflight < 5 && Q.length) {
     const id = Q.shift(), full = qmode.get(id); qmode.delete(id); inflight++;
-    (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }).then(j => {
+    (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }, { geheugen: false }).then(j => {
       const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
       recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
-    }) : tmdb('/movie/' + id, {}).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
+    }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
       .then(dirty)
       .catch(e => { failed.add(id); if (e.auth) keyBad() })
       .finally(() => { inflight--; pump() });

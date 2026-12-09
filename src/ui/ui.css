@@ -4,3 +4,15 @@
   border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht);
   font: 400 var(--tekst-xs) var(--font-tekst); vertical-align: middle;
 }
+
+/* Plaatshouders tijdens het laden (ui/skelet.js): zelfde maat als de echte kaarten, rustig pulserend. */
+.skelet .po, .skelet-regel {
+  background: var(--kleur-vlak-2);
+  animation: skelet-puls var(--duur-puls) ease-in-out infinite alternate;
+}
+.skelet-regel { display: block; height: var(--tekst-sm); margin-top: var(--ruimte-2); border-radius: var(--radius-sm); width: 80%; }
+.skelet-regel.kort { width: 50%; }
+@keyframes skelet-puls { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skelet .po, .skelet-regel { animation: none; } }
+/* Resultaten van het vorige filter, terwijl de nieuwe laden. */
+.verouderd { opacity: .45; pointer-events: none; transition: opacity var(--duur-normaal); }

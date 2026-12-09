@@ -38,6 +38,7 @@
   --duur-snel: .15s;
   --duur-normaal: .2s;
   --duur-traag: .35s;
+  --duur-puls: 1.1s;        /* plaatshouders tijdens het laden */
   --ease: ease;
 
   /* veilige zones (notch, thuisbalk) */

@@ -10,11 +10,12 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewSearch, renderResults, syncBack } from './screen.js';
 import { drawFCats, drawFPick } from './sheets.js';
-import { soonDateOf, hasServices } from './logic.js';
+import { soonDateOf, hasServices, voorlaadSeizoen } from './logic.js';
 import './actions.js';
 
 addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
-registerTab({ id: 'browse', view: viewSearch, refresh: renderResults, order: 30 });
+// bij openen van Zoeken het seizoensfilter (bv. Kerst) alvast ophalen, zodat de eerste tik direct is
+registerTab({ id: 'browse', view: (...a) => { voorlaadSeizoen(); return viewSearch(...a) }, refresh: renderResults, order: 30 });
 registerSheet('fcats', drawFCats);
 registerSheet('fpick', drawFPick);
 registerReleaseDate(soonDateOf);

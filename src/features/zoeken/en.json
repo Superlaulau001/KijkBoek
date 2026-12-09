@@ -188,7 +188,6 @@
   "zoekOpTitel": "Search by title in {n} films, or browse below.",
   "koppelTmdb": "Connect your TMDB key in Data to browse by genre, year, director and more.",
   "gegevens": "Data",
-  "filmsLaden": "Loading films…",
   "opnieuw": "Try again",
   "geenFilms": "No films found",
   "geenFilmsUitleg": "Remove a filter or try another combination.",

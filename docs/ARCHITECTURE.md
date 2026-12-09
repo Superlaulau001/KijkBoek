@@ -105,6 +105,8 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 - `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Trilling gaat via Capacitor Haptics (op het web `navigator.vibrate`); nergens anders `navigator.vibrate` aanroepen (test `feedback.test.js` controleert dat, en dat elke gebruikte naam in de config staat). `ster-tik` vuurt alleen als de waarde verandert. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
 - `core/settings`: taal ('auto' = toesteltaal), regio, feedback-schakelaars. Lees de regio altijd via `regio()` (geeft 'NL' zolang `flags.regioUS` uit staat), nooit de ruwe instelling.
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
+- `core/tmdb/geheugen`: kort geheugen voor TMDB-antwoorden (15 minuten, max 150, alleen in het geheugen, dus buiten de 6-maandenregel); gelijke verzoeken tegelijk worden één verzoek. `tmdb()` gebruikt het standaard; `meta.js` niet (`{ geheugen: false }`), want die bewaart filmrecords zelf. `client.js` bouwt ook de voorverbinding (preconnect) met TMDB en de posterserver op.
+- `ui/skelet`: plaatshouders tijdens het laden (`skeletRaster`, `skeletLijst`) in de vorm van de echte kaarten. Zoeken houdt bij een gewijzigd filter de vorige films gedimd in beeld (`BR.oud`, klasse `verouderd`) tot de nieuwe er zijn; Zoeken haalt bij openen het seizoensfilter van nu alvast op (`voorlaadSeizoen`).
 - `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web).
 
 ## iOS-app (Capacitor)

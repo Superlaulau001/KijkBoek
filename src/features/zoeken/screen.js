@@ -6,6 +6,7 @@ import { S } from '../../core/shell.js';
 import { docOf } from '../../core/films.js';
 import { t, locale } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { skeletRaster } from '../../ui/skelet.js';
 import { posterCard } from '../../ui/card.js';
 import { pimg, phHtml, filmRow } from '../film/parts.js';
 import { tmdbOn, hasServices, results, catalogInfo, BR, brFresh, brMaybeLoad } from './logic.js';
@@ -64,12 +65,12 @@ function browseHtml() {
   if (!tmdbOn()) return `<p class="hint">${info}</p><div class="notice"><span>${t('zoeken.koppelTmdb')}</span><button data-act="settings">${t('zoeken.gegevens')}</button></div>${sugBtn()}`;
   const ch = activeChips();
   if (!ch.length) return (c.state === 'ok' ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();
-  const state = BR.busy ? `<p class="hint" style="text-align:center;padding:20px 0">${t('zoeken.filmsLaden')}</p>`
+  const state = BR.busy ? (BR.items.length && !BR.oud ? skeletRaster(3) : '')
     : BR.err ? `<div class="notice"><span>${esc(BR.err)}</span><button data-act="bretry">${t('zoeken.opnieuw')}</button></div>`
       : !BR.items.length && brFresh() ? `<div class="empty"><b>${t('zoeken.geenFilms')}</b>${t('zoeken.geenFilmsUitleg')}</div>`
         : BR.page < BR.total ? `<button class="more" data-act="brmore">${t('zoeken.meerFilms')}</button>` : '';
   return `<div class="chips">${ch.map(c => `<button class="chip2" data-frm="${c.k}" aria-label="${t('zoeken.weghalenLabel', { l: esc(c.l) })}">${esc(c.l)}${svg('x', 2.6)}</button>`).join('')}${anyFree() ? `<button class="chip2 add" data-act="fcats">${svg('plus', 2.6)}${t('zoeken.filterKnop')}</button>` : ''}</div>
-  ${BR.items.length ? `<div class="grid3">${BR.items.map(gridCard).join('')}</div>` : ''}
+  ${BR.items.length ? `<div class="grid3${BR.oud ? ' verouderd' : ''}"${BR.oud ? ' aria-busy="true"' : ''}>${BR.items.map(gridCard).join('')}</div>` : BR.busy ? skeletRaster(9) : ''}
   ${state}
   <button class="add" data-act="fclear">${svg('x')}${t('zoeken.allesWissen')}</button>${sugBtn()}`;
 }

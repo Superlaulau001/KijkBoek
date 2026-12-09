@@ -93,8 +93,7 @@ export function fAvail(k) {
 export const anyFree = () => FKEYS.some(k => !chipFor(k) && fAvail(k));
 
 /** De TMDB-opdracht bij het huidige filter: {mode:'coll'|'like', id} of {mode:'discover', p}. */
-export async function brQuery() {
-  const F = S.flt;
+export async function brQuery(F = S.flt) {
   if (F.coll) return { mode: 'coll', id: F.coll.id };
   if (F.like) return { mode: 'like', id: F.like.id };
   const p = { include_adult: 'false', include_video: 'false', sort_by: 'popularity.desc', 'vote_count.gte': '20' }, td = today();

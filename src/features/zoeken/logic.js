@@ -10,6 +10,7 @@ import { keyOf, docOf, filmOf } from '../../core/films.js';
 import { norm } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { activeChips, brQuery } from './filters.js';
+import { seasonNow } from '../../core/seizoenen.js';
 
 Object.assign(S, { q: '', limit: 50 });
 export const tmdbOn = () => !!T.key;
@@ -52,18 +53,22 @@ export function results() {
 }
 
 /* --- bladeren op filters --- */
-export const BR = { key: '', items: [], page: 0, total: 1, busy: false, err: '' };
+export const BR = { key: '', items: [], page: 0, total: 1, busy: false, err: '', oud: false };   // oud: items horen nog bij het vorige filter
 const fkey = () => JSON.stringify(S.flt);
 export const brFresh = () => BR.key === fkey();
-export function brMaybeLoad(done) { if (activeChips().length && !brFresh()) brLoad(false, done) }
+export function brMaybeLoad(done) {
+  if (!activeChips().length) { Object.assign(BR, { key: '', items: [], oud: false }); return }   // geen filter: oude resultaten vergeten
+  if (!brFresh()) brLoad(false, done);
+}
 export function brReset() { BR.key = '' }
 /** Volgende pagina films bij het filter (more=false: opnieuw beginnen). done() na elke wijziging. */
 export async function brLoad(more, done) {
   const key = fkey();
-  if (!more) Object.assign(BR, { key, items: [], page: 0, total: 1, err: '', busy: false });
+  // nieuw filter: de oude films blijven (gedimd) staan tot de nieuwe binnen zijn, dan geen leeg scherm
+  if (!more) Object.assign(BR, { key, page: 0, total: 1, err: '', busy: false, oud: BR.items.length > 0 });
   if (BR.busy || BR.page >= BR.total || !T.key) return;
-  if (!navigator.onLine) { BR.err = t('zoeken.internetNodig'); done(); return }
-  BR.busy = true; if (more) done();
+  if (!navigator.onLine) { Object.assign(BR, { items: more ? BR.items : [], oud: false, err: t('zoeken.internetNodig') }); done(); return }
+  BR.busy = true; done();   // meteen tekenen: plaatshouders of de gedimde vorige films
   try {
     const q = await brQuery(); let res = [], total = 1;
     if (q.mode === 'coll') { const j = await tmdb('/collection/' + q.id, {}); res = (j.parts || []).slice().sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999')) }
@@ -71,11 +76,20 @@ export async function brLoad(more, done) {
     else { const j = await tmdb('/discover/movie', { ...q.p, page: BR.page + 1 }); res = j.results || []; total = Math.min(j.total_pages || 1, 40) }
     if (BR.key !== key) return;
     res.forEach(r => { if (!META.has(r.id)) META.set(r.id, metaOf(r)) });
+    if (BR.page === 0) Object.assign(BR, { items: [], oud: false });
     const have = new Set(BR.items.map(x => x.id));
     BR.items.push(...res.filter(r => !have.has(r.id)).map(r => ({ id: r.id, t: r.title || r.original_title || '', y: (r.release_date || '').slice(0, 4), d: r.release_date || '', p: r.poster_path || '', va: r.vote_average || 0 })));
     BR.page++; BR.total = total;
-  } catch (e) { if (BR.key === key) BR.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'zoeken.ladenMislukt'); if (e.auth) keyBad() }
+  } catch (e) { if (BR.key === key) { BR.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'zoeken.ladenMislukt'); if (BR.page === 0) Object.assign(BR, { items: [], oud: false }) } if (e.auth) keyBad() }
   finally { if (BR.key === key) { BR.busy = false; done(true) } }
+}
+/** Seizoensfilter van nu (bv. Kerst) alvast ophalen bij het openen van Zoeken: dezelfde vraag als de snelkeuze,
+ *  dus de eerste tik komt meteen uit het korte geheugen van core/tmdb. Eén keer per sessie. */
+let voorgeladen = '';
+export async function voorlaadSeizoen() {
+  const sn = seasonNow(); if (!sn || !T.key || T.bad || !navigator.onLine || voorgeladen === sn.k) return;
+  voorgeladen = sn.k;
+  try { const q = await brQuery({ season: sn.k }); await tmdb('/discover/movie', { ...q.p, page: 1 }) } catch (e) { voorgeladen = '' }
 }
 /** Bioscoopdatum als je bladert met filter 'Binnenkort' (voor het filmscherm). */
 export function soonDateOf(id) { if (S.flt.time !== 'soon') return ''; const x = BR.items.find(x => String(x.id) === String(id)); return x && x.d || '' }

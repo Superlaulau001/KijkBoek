@@ -3,6 +3,7 @@ import { esc, today, fmtDate, fmtShort, cap } from '../../core/format.js';
 import { openSheet } from '../../core/sheets.js';
 import { t, inLand } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { skeletLijst } from '../../ui/skelet.js';
 import { pimg, addwBtn } from '../film/parts.js';
 import { tmdbOn, shelves, stateOf, loadShelf } from './logic.js';
 
@@ -17,8 +18,8 @@ function feed(sh) {
   const D = stateOf(sh.id);
   if (!D.loaded) loadShelf(sh.id, false);
   if (D.items.length) return `<h2 class="sec">${t(sh.titel)}</h2>` + D.items.map(dcard).join('')
-    + (D.page < D.pages ? `<button class="more" data-dmore="${sh.id}"${D.busy ? ' disabled' : ''}>${t(D.busy ? 'ontdek.laden' : 'ontdek.meerFilms')}</button>` : '');
-  if (D.busy) return `<p class="hint" style="text-align:center;margin-top:30px">${t('ontdek.zoeken')}</p>`;
+    + (D.busy ? skeletLijst(2) : D.page < D.pages ? `<button class="more" data-dmore="${sh.id}">${t('ontdek.meerFilms')}</button>` : '');
+  if (D.busy) return `<h2 class="sec">${t(sh.titel)}</h2>` + skeletLijst(3);
   if (D.err) return `<div class="empty"><b>${t('ontdek.fout')}</b>${t(navigator.onLine ? 'ontdek.probeerOpnieuw' : 'ontdek.internetNodig')}<br><button class="pill" style="margin-top:12px" data-dretry="${sh.id}">${t('zoeken.opnieuw')}</button></div>`;
   return `<div class="empty"><b>${t('zoeken.nietsGevonden')}</b>${t('ontdek.anderGenre')}</div>`;
 }

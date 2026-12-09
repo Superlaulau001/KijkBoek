@@ -27,6 +27,7 @@
     "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd.",
     "nieuweVersie": "Er is een nieuwe versie van {app}.",
     "bijwerken": "Bijwerken",
+    "laden": "Laden…",
     "terugZoeken": "Terug naar Zoeken",
     "terugFilters": "Terug naar alle filters",
     "gegevensBackup": "Gegevens en backup",

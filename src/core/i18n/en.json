@@ -27,6 +27,7 @@
     "omzettenMislukt": "Your data couldn't be converted (storage full?). Nothing was changed.",
     "nieuweVersie": "A new version of {app} is available.",
     "bijwerken": "Update",
+    "laden": "Loading…",
     "terugZoeken": "Back to Search",
     "terugFilters": "Back to all filters",
     "gegevensBackup": "Data and backup",
