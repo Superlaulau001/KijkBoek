@@ -24,7 +24,7 @@ dist/
 supabase/.temp/
 supabase/.branches/
 
-# Capacitor / iOS (komt later)
+# Capacitor / iOS (de gekopieerde build maakt `npx cap sync`; ios/.gitignore regelt de rest)
 ios/App/Pods/
 ios/App/App/public/
 

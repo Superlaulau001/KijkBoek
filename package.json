@@ -10,6 +10,8 @@
     "telefoon": "echo \"\\n  Op je iPhone: http://$(scutil --get LocalHostName).local:5173\\n\" && vite",
     "prebuild": "node tools/filmlijst.mjs --als-nodig",
     "build": "vite build",
+    "ios": "npm run build && cap sync ios && cap open ios",
+    "ios:sim": "npm run build && cap run ios --target-name 'iPhone 17'",
     "preview": "vite preview --host",
     "test": "node --test test/",
     "regels": "node tools/check-regels.mjs",
