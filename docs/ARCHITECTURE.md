@@ -57,7 +57,8 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 - `core/sheets`: schermen die van onderen openschuiven, met een stapel (terug-knop). `show(desc)`, `back()`, `closeSheet()`, `keepTop()` (opnieuw tekenen met behoud van scrollpositie) en `registerSheetRefresh(soort, fn)` voor nieuwe TMDB-gegevens terwijl een sheet open is.
 - `core/tmdb/meta`: TMDB-gegevens per film (`META`), ophalen met `want(id)`; `onMetaChange` tekent tab en sheet opnieuw.
 - `core/films`: hulpjes rond filmrecords (`docFor`, `saveDoc`, `recompute`, `latest`, `milestones`).
-- `core/tijd`, `core/seizoenen`, `core/tmdb/resolve`: NL-dag/-week, seizoenen, naam → TMDB-id.
+- `core/tijd`, `core/seizoenen`, `core/tmdb/resolve`: dag/week in de tijdzone van de regio (`appDay`, `appWeek`, `appTZ`), seizoenen, naam → TMDB-id.
+- TMDB-taal is altijd en-US (titels Engels). `core/tmdb/map` bewaart beide beschrijvingen in `m.ovt = {en, nl}` (uit `translations`); `beschrijving(m, taal)` kiest, met Engels als terugval. `m.wpr` is de regio van de streaminggegevens; `isGenoeg(m, {taal, regio, …})` bepaalt of opnieuw ophalen nodig is.
 - `core/cache`: kleine caches per toestel in localStorage (geen eigen gegevens).
 
 ## Twee gegevenslagen
@@ -99,9 +100,9 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 ## Overige core-modules
 
 - `core/actions`: één klik-luisteraar (`listen()` in `main.js`); een feature registreert `data-act`-namen (`registerActions`) of attributen met een waarde zoals `data-open="550"` (`registerAttrs`).
-- `core/i18n`: `t('feature.sleutel')`; elke feature heeft eigen `nl.json`/`en.json`.
+- `core/i18n`: `t('feature.sleutel', {vars})`; elke feature heeft eigen `nl.json`/`en.json`. Meervoud: geef `{n}` mee en schrijf de tekst als `{"one": …, "other": …}` (`Intl.PluralRules`). Relatieve tijd: `fmtRelative(ms)`. Land in een zin: `inLand()` ('in Nederland'). Vaste aria-labels in `index.html`: `data-t-aria="sleutel"` (`applyPageTexts`). Datums en getallen via `core/format` (Intl, in de app-taal).
 - `core/feedback`: `feedback('film-beoordeeld')` en dergelijke; koppelingen (trilling, geluid, animatie) staan in `core/feedback/config.js`. Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
-- `core/settings`: taal, regio, feedback-schakelaars.
+- `core/settings`: taal ('auto' = toesteltaal), regio, feedback-schakelaars. Lees de regio altijd via `regio()` (geeft 'NL' zolang `flags.regioUS` uit staat), nooit de ruwe instelling.
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
 
 ## Uiterlijk
