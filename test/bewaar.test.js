@@ -18,7 +18,7 @@ const { isGenoeg } = await import('../src/core/tmdb/map.js');
 const { store } = await import('../src/core/store/index.js');
 const { META, loadMetaCache, bewaarRonde, titelUpdates } = await import('../src/core/tmdb/meta.js');
 const { catalog, loadCatalog } = await import('../src/core/catalog.js');
-const { FILMS_JSON_DATUM } = await import('../src/app.config.js');
+const { maakLijst, exportNaam, huidigeDatum } = await import('../tools/filmlijst.mjs');
 const { lijstTitels } = await import('../src/features/lijsten/titels.js');
 const { makersTeVerversen } = await import('../src/features/persoon/makers.js');
 
@@ -70,16 +70,34 @@ test('kleine caches: alleen verlopen kb-t-* en de oude sleutels gaan weg', () =>
   assert.equal(B.tmdbCacheGet('kb-t-home-cinema', NU + 171 * DAG), null, 'na 180 dagen niet meer lezen');
 });
 
-test('films.json: na 180 dagen niet meer gebruiken, zonder hem op te halen', async () => {
-  const start = Date.parse(FILMS_JSON_DATUM);
-  assert.equal(B.catalogusVerlopen(start + 179 * DAG), false);
-  assert.equal(B.catalogusVerlopen(start + 180 * DAG), true);
-  const oud = globalThis.fetch; let gehaald = false;
-  globalThis.fetch = async () => { gehaald = true; throw new Error('mag niet') };
-  try { await loadCatalog(start + 200 * DAG) } finally { globalThis.fetch = oud }
-  assert.equal(catalog.state, 'verlopen');
-  assert.equal(gehaald, false, 'films.json niet opgehaald');
-  assert.equal(catalog.films.length, 0);
+test('films.json: datum staat in het bestand; na 180 dagen (of zonder datum) niet gebruiken', async () => {
+  assert.equal(B.catalogusVerlopen('2026-12-03', Date.parse('2026-12-03') + 179 * DAG), false);
+  assert.equal(B.catalogusVerlopen('2026-12-03', Date.parse('2026-12-03') + 180 * DAG), true);
+  assert.equal(B.catalogusVerlopen(undefined, NU), true, 'zonder datum (oud formaat)');
+  const oud = globalThis.fetch;
+  const laad = async inhoud => { globalThis.fetch = async () => ({ ok: true, json: async () => inhoud }); try { await loadCatalog(NU) } finally { globalThis.fetch = oud } };
+  await laad({ datum: '2027-02-01', films: [[550, 'Fight Club'], [13, 'Forrest Gump']] });
+  assert.equal(catalog.state, 'ok'); assert.equal(catalog.films.length, 2); assert.equal(catalog.byId.get(550).t, 'Fight Club');
+  catalog.films = []; catalog.byId.clear();
+  await laad({ datum: '2026-08-01', films: [[550, 'Fight Club']] });
+  assert.equal(catalog.state, 'verlopen'); assert.equal(catalog.films.length, 0, 'verlopen lijst niet gebruikt');
+  await laad([[550, 'Fight Club']]);
+  assert.equal(catalog.state, 'verlopen', 'oud formaat zonder datum');
+});
+
+test('filmlijst-script: populairste eerst, zonder adult/video, met datum', () => {
+  const regels = [
+    { adult: false, id: 1, original_title: 'Weinig', popularity: 0.5, video: false },
+    { adult: false, id: 2, original_title: 'Veel', popularity: 90, video: false },
+    { adult: true, id: 3, original_title: 'Adult', popularity: 99, video: false },
+    { adult: false, id: 4, original_title: 'Video', popularity: 98, video: true },
+    { adult: false, id: 5, original_title: '', popularity: 97, video: false },
+    { adult: false, id: 6, original_title: '기생충', popularity: 50, video: false }
+  ].map(x => JSON.stringify(x)).join('\n') + '\nkapotte regel\n';
+  assert.deepEqual(maakLijst(regels), [[2, 'Veel'], [6, '기생충'], [1, 'Weinig']]);
+  assert.deepEqual(maakLijst(regels, 2).map(x => x[0]), [2, 6]);
+  assert.deepEqual(exportNaam(new Date(Date.UTC(2027, 0, 5))), { naam: '01_05_2027', datum: '2027-01-05' });
+  assert.equal(huidigeDatum(new URL('./bestaat-niet.json', import.meta.url)), null);
 });
 
 test('posterbakken: een poster is nooit ouder dan 180 dagen', () => {

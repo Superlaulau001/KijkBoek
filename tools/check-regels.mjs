@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { catalogusDagen, WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
+import { huidigeDatum } from './filmlijst.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -78,9 +79,11 @@ for (const pad of bestanden) {
   }
 }
 
-// 7. 6-maandenregel: films.json op tijd verversen (alleen een waarschuwing; de release-build faalt na 180 dagen)
-const dagen = catalogusDagen();
-if (dagen >= WAARSCHUW_DAGEN) console.warn(`Let op: public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}). Ververs hem en pas FILMS_JSON_DATUM in src/app.config.js aan.${dagen >= MAX_DAGEN ? ' De app gebruikt hem nu niet meer en de release-build faalt.' : ''}`);
+// 7. 6-maandenregel: films.json wordt vanzelf ververst (vóór dev/build en maandelijks in GitHub Actions).
+// Alleen een waarschuwing als dat al lang niet gelukt is; de release-build faalt na 180 dagen.
+const dagen = catalogusDagen(huidigeDatum());
+if (dagen === Infinity) console.warn('Let op: public/films.json ontbreekt of heeft geen datum. Draai npm run filmlijst (gebeurt ook vanzelf vóór npm run dev en build).');
+else if (dagen >= WAARSCHUW_DAGEN) console.warn(`Let op: public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): het automatisch verversen lukt niet. Draai npm run filmlijst en kijk wat er misgaat.${dagen >= MAX_DAGEN ? ' De app gebruikt hem nu niet meer en de release-build faalt.' : ''}`);
 
 if (fouten.length) {
   console.error(`Regels: ${fouten.length} overtreding(en)\n` + fouten.map((f) => '  ' + f).join('\n'));

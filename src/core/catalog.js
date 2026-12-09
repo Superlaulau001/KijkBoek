@@ -1,7 +1,8 @@
 // De filmlijst (films.json): ~80.000 bekende films (TMDB-id + titel) om offline op titel te zoeken.
 // Wordt bij opstart één keer geladen; daarna werkt zoeken zonder internet.
-// 6-maandenregel: is films.json ouder dan 180 dagen (FILMS_JSON_DATUM), dan gebruikt de app hem niet
-// meer, haalt hem uit de offline-opslag, en zoeken gaat alleen nog online via TMDB.
+// Het bestand is {datum, bron, films: [[id, titel]]} en wordt elke maand vanzelf ververst (tools/filmlijst.mjs,
+// GitHub Actions). 6-maandenregel: is het ouder dan 180 dagen (of zonder datum), dan gebruikt de app het
+// niet, haalt het uit de offline-opslag, en zoeken gaat alleen nog online via TMDB.
 import { norm } from './format.js';
 import { store } from './store/index.js';
 import { catalogusVerlopen } from './tmdb/bewaar.js';
@@ -23,11 +24,11 @@ async function ruimCatalogusOp() {
 }
 
 export async function loadCatalog(nu = Date.now()) {
-  if (catalogusVerlopen(nu)) { catalog.state = 'verlopen'; ruimCatalogusOp(); listeners.forEach(f => f(catalog.state)); return }
   try {
     const r = await fetch('films.json'); if (!r.ok) throw 0;
-    const a = await r.json();
-    catalog.films = a.map(x => ({ id: x[0], t: x[1] }));
+    const j = await r.json();
+    if (catalogusVerlopen(j && j.datum, nu)) { catalog.state = 'verlopen'; ruimCatalogusOp(); listeners.forEach(f => f(catalog.state)); return }
+    catalog.films = (Array.isArray(j.films) ? j.films : []).map(x => ({ id: x[0], t: x[1] }));
     catalog.N = catalog.films.map(f => norm(f.t)); catalog.C = catalog.N.map(n => n.replace(/ /g, ''));
     catalog.films.forEach(f => catalog.byId.set(f.id, f));
     catalog.state = 'ok';

@@ -3,12 +3,13 @@
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
-// - 6-maandenregel: is films.json 180 dagen of ouder, dan gaat hij niet in de offline-lijst en
-//   faalt de release-build (CI of RELEASE=1); lokaal alleen een waarschuwing
+// - 6-maandenregel: ontbreekt films.json of is hij 180 dagen of ouder (datum in het bestand), dan gaat
+//   hij niet in de offline-lijst en faalt de release-build (CI of RELEASE=1); lokaal alleen een waarschuwing
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 import { catalogusDagen, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
+import { huidigeDatum } from './filmlijst.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -41,9 +42,9 @@ export default function pwaPlugin() {
       });
     },
     generateBundle(_, bundle) {
-      const dagen = catalogusDagen(), oud = dagen >= MAX_DAGEN;
+      const dagen = catalogusDagen(huidigeDatum()), oud = dagen >= MAX_DAGEN;
       if (oud) {
-        const tekst = `public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): ververs hem en pas FILMS_JSON_DATUM aan`;
+        const tekst = dagen === Infinity ? 'public/films.json ontbreekt of heeft geen datum: draai npm run filmlijst' : `public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): draai npm run filmlijst`;
         if (process.env.CI || process.env.RELEASE) this.error(tekst); else this.warn(tekst + ' (niet in de offline-lijst gezet)');
       }
       const publiek = PUBLIEK.filter(f => !(oud && f === 'films.json'));

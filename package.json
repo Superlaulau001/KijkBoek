@@ -4,13 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node tools/filmlijst.mjs --als-nodig",
     "dev": "vite",
+    "pretelefoon": "node tools/filmlijst.mjs --als-nodig",
     "telefoon": "echo \"\\n  Op je iPhone: http://$(scutil --get LocalHostName).local:5173\\n\" && vite",
+    "prebuild": "node tools/filmlijst.mjs --als-nodig",
     "build": "vite build",
     "preview": "vite preview --host",
     "test": "node --test test/",
     "regels": "node tools/check-regels.mjs",
-    "check": "node tools/check-undeclared.mjs src/legacy/app.js src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js"
+    "check": "node tools/check-undeclared.mjs src/legacy/app.js src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js",
+    "filmlijst": "node tools/filmlijst.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",

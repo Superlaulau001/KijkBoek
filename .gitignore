@@ -33,3 +33,7 @@ ios/App/App/public/
 
 # snapshots van de Playwright-browsertool (kunnen persoonsgegevens bevatten)
 .playwright-mcp/
+
+# gemaakt door tools/filmlijst.mjs (vóór dev/build en maandelijks in GitHub Actions), niet bewaren
+public/films.json
+public/films.json.tmp

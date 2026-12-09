@@ -3,7 +3,6 @@
 // service worker (posterbakken) en tools/ passen ze toe. Elk bewaard TMDB-stuk heeft een ophaaldatum `at` (ms).
 // Eigen records (films, lijsten, makers) blijven staan; hun TMDB-velden worden bijgewerkt als de meta ververst.
 import { cacheKeys, cacheGet, cacheRaw, cacheDel } from '../cache.js';
-import { FILMS_JSON_DATUM } from '../../app.config.js';
 
 export const DAG = 864e5;
 export const MAX_DAGEN = 180;                       // daarna weg
@@ -37,7 +36,7 @@ export function ruimSleutelsOp(nu = Date.now()) {
   return weg;
 }
 
-/** Leeftijd van films.json in dagen. */
-export const catalogusDagen = (nu = Date.now()) => Math.floor((nu - Date.parse(FILMS_JSON_DATUM)) / DAG);
-/** Is films.json te oud om te gebruiken? */
-export const catalogusVerlopen = (nu = Date.now()) => catalogusDagen(nu) >= MAX_DAGEN;
+/** Leeftijd van films.json in dagen; datum ('YYYY-MM-DD') staat in het bestand zelf (tools/filmlijst.mjs). Zonder datum: Infinity. */
+export const catalogusDagen = (datum, nu = Date.now()) => { const t = Date.parse(datum); return Number.isFinite(t) ? Math.floor((nu - t) / DAG) : Infinity };
+/** Is films.json te oud (of zonder datum) om te gebruiken? */
+export const catalogusVerlopen = (datum, nu = Date.now()) => catalogusDagen(datum, nu) >= MAX_DAGEN;
