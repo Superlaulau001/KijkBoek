@@ -1,0 +1,17 @@
+{
+  "omNogTeKijken": "Still to watch",
+  "mijnDiensten": "My services",
+  "mijnDienstenLabel": "Only films on my services",
+  "watKijken": "What should I watch?",
+  "leeg": "Your watchlist is empty",
+  "leegUitleg": "Open a film and tap “Add to watchlist” to save it for later.",
+  "kiesDiensten": "First choose which streaming services you have.",
+  "kiezen": "Choose",
+  "toegevoegdOp": "Added on {datum}",
+  "nietsOpDiensten": "Nothing on your services",
+  "nietsOpDienstenUitleg": "None of the films on your watchlist are on your streaming services right now.",
+  "nietsOpDienstenKort": "Nothing on your watchlist is on your services",
+  "bron": "Streaming data: JustWatch",
+  "gekozen": "Picked from your watchlist",
+  "andereKiezen": "Pick another"
+}

@@ -53,7 +53,7 @@ const askPersist=()=>store.askPersist();
 /* ============ staat ============ */
 /* Clips staat tijdelijk uit, zodat de app geen YouTube-spelers gebruikt en de YouTube-regels nog niet gelden.
    Alle code van Clips (zoek op "clips: trailers") blijft bewaard: zet dit op true om Clips terug te zetten. */
-Object.assign(S,{q:'',limit:50,sort:'cijfer',onMine:false,cv:'films',cpk:'dir',cpmin:1});
+Object.assign(S,{q:'',limit:50,sort:'cijfer',cv:'films',cpk:'dir',cpmin:1});
 
 /* ============ TMDB: posters, details, streaming (eigen sleutel op dit toestel) ============ */
 let onl={q:'',res:[]},onlT=0;
@@ -75,7 +75,7 @@ function onlineSearch(){
 // tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
 registerTab({id:'zoek',view:viewHome});registerTab({id:'ontdek',view:viewDiscover});registerTab({id:'browse',view:viewSearch,refresh:renderResults});
 registerTab({id:'sociaal',view:viewSocial});registerTab({id:'cijfers',view:viewRatings});
-registerTab({id:'kijk',view:viewWatch,nav:false});registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
+registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
 onRender(()=>{syncBack();$('#tclips').hidden=!flags.clips||S.tab!=='zoek';const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide()});
 onCatalogLoaded(()=>{if(S.tab==='browse')renderResults();else built.browse=-1;if(S.tab==='clips')Reels.fill()});
 onSheetOpen(()=>{if(S.tab==='clips')Reels.pause()});onSheetClose(()=>{if(S.tab==='clips')Reels.resume()});
@@ -488,24 +488,6 @@ function drawYLog(desc){
       :`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
 }
 
-/* --- kijklijst --- */
-function watchPool(){
-  let w=[...S.docs.values()].filter(d=>d.watch);
-  if(S.onMine)w=w.filter(d=>{const m=META.get(d.id);return m&&m.wp&&[...m.wp.flat,...m.wp.free].some(p=>SERV.has(p[0]))});
-  return w;
-}
-function viewWatch(m){
-  const nW=[...S.docs.values()].filter(d=>d.watch).length;
-  const seg=listsRow()+(nW?`<div class="whead"><h2 class="sec">Om nog te kijken</h2><label class="switch mini" aria-label="Alleen films op mijn diensten"><b>Mijn diensten</b><input type="checkbox" id="onmine"${S.onMine?' checked':''}><span class="sw"></span></label></div>`:`<h2 class="sec">Om nog te kijken</h2>`);
-  const w=watchPool().sort((a,b)=>(b.watchAt||b.upd||0)-(a.watchAt||a.upd||0));
-  const ctl=nW?`<div class="wtools"><button class="pill pri" data-act="pick">${svg('dice',2)}Wat zal ik kijken?</button></div>`:'';
-  if(!nW){m.innerHTML=seg+`<div class="empty" style="padding-top:28px"><b>Je kijklijst is leeg</b>Open een film en tik op “Zet op kijklijst” om hem te bewaren voor later.</div>`;return}
-  const note=S.onMine&&!SERV.size?`<div class="notice"><span>Kies eerst welke streamingdiensten je hebt.</span><button data-act="services">Kiezen</button></div>`:'';
-  m.innerHTML=seg+ctl+note+(w.length?`<ul class="list">${w.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom},'Toegevoegd op '+fmtDate(iso(new Date(d.watchAt||d.upd))),{logos:true})).join('')}</ul>`
-    :(SERV.size?`<div class="empty"><b>Niets op je diensten</b>Geen enkele film van je kijklijst staat nu op je streamingdiensten.</div>`:''))
-    +(SERV.size?'<p class="src">Streaminggegevens: JustWatch</p>':'');
-  S.docs.forEach(d=>{if(d.watch&&!d.custom)want(d.id,true)});
-}
 /* --- cijfers en statistieken --- */
 function peopleStats(kind,min,limit=5){
   const map=new Map();
@@ -844,7 +826,6 @@ const regSheet=registerSheet;
 regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('wrapped',drawWrapped);regSheet('talent',drawTalent);regSheet('chat',drawChat);
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 registerPickHeader('suggest',()=>`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`);
-registerPickHeader('watch',()=>`<div class="pickhead"><span>Gekozen uit je kijklijst</span><button class="linkbtn" style="margin:0" data-act="pick">Andere kiezen</button></div>`);
 registerReleaseDate(id=>{const c=HOME.soon,x=c&&c.items&&c.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 registerReleaseDate(id=>{if(S.flt.time!=='soon')return '';const x=BR.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
@@ -853,7 +834,7 @@ registerReleaseDate(id=>{if(S.flt.time!=='soon')return '';const x=BR.items.find(
 /* ============ meldingen ============ */
 
 /* ============ invoer ============ */
-let lastPick=null,lastSug=null,sugBusy=false;const sugTotal={};
+let lastSug=null,sugBusy=false;const sugTotal={};
 S.sugMine=localStorage.getItem('kb-sugmine')==='1';
 async function suggest(){
   if(!T.key||T.bad){show({k:'settings'},{fresh:true});toast('Koppel eerst je TMDB-sleutel');return}
@@ -881,15 +862,6 @@ async function suggest(){
     toast(mine?'Niets gevonden op je diensten. Zet het filter uit en probeer opnieuw.':'Geen film gevonden. Probeer het nog eens.');
   }catch(e){if(e.auth)keyBad();else toast('Een aanrader ophalen lukt nu niet. Probeer het later opnieuw.')}
   finally{sugBusy=false;const b=$('.suggest');if(b)b.removeAttribute('aria-busy')}
-}
-function pickRandom(){
-  const pool=watchPool();
-  if(!pool.length){toast(S.onMine?'Niets van je kijklijst staat op je diensten':'Je kijklijst is leeg');return}
-  let p=pool[Math.floor(Math.random()*pool.length)];
-  if(pool.length>1)while(p.id===lastPick)p=pool[Math.floor(Math.random()*pool.length)];
-  lastPick=p.id;
-  const replace=!$('#sheet').hidden&&stackSize()&&topS().k==='film'&&topS().cur.pick==='watch';
-  openFilm(p.id,{pick:'watch',replace,fresh:!replace});
 }
 // routes: navigate('film',{id}) enz. (straks ook voor links, pushmeldingen en gedeelde filmkaarten)
 registerRoute('tab',({id})=>goTab(id));
@@ -949,10 +921,8 @@ document.addEventListener('click',async e=>{
   if(act==='brmore'){brLoad(true);return}
   if(act==='bretry'){BR.key='';brChanged();return}
   if(act==='clearq'){S.q='';onl={q:'',res:[]};S.limit=50;$('#q').value='';renderResults();$('#q').focus();return}
-  if(act==='pick'){pickRandom();return}
   if(act==='suggest'){suggest();return}
   if(act==='sugmine'){S.sugMine=!S.sugMine;localStorage.setItem('kb-sugmine',S.sugMine?'1':'0');suggest();return}
-  if(act==='onmine'){S.onMine=!S.onMine;render();return}
 });
 
 let qT=0;
@@ -965,7 +935,6 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&(e.target.id==='q'||e.target.id==='fq'))e.target.blur();
 });
-document.addEventListener('change',e=>{if(e.target.id==='onmine'){S.onMine=e.target.checked;render()}});
 
 /* ============ offline & updates ============ */
 
