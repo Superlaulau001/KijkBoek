@@ -3,7 +3,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
-import './legacy/app.css';   // oude opmaak: blijft tot de ontwerpfase (zie docs/later.md)
+import './styles/oud.css';   // oude opmaak: blijft tot de ontwerpfase (zie docs/later.md)
 import './features/index.js';
 import { $ } from './core/dom.js';
 import { vulRandomUUID } from './core/uuid.js';

@@ -1,6 +1,5 @@
 // Controleert de architectuurregels uit CLAUDE.md. Gebruik: npm run regels
-// Faalt (exit 1) bij een overtreding. src/legacy/ is tijdelijk uitgezonderd
-// (wordt in stap 5 opgesplitst en in stap 9 verwijderd).
+// Faalt (exit 1) bij een overtreding. Uitzonderingen staan per bestand in UITZONDERING (met reden).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { catalogusDagen, WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
@@ -14,6 +13,7 @@ const MAX_REGELS = 300;
 const UITZONDERING = {
   'src/pwa/sw.template.js': ['fetch'], // de service worker zelf
   'src/core/rating-color.js': ['hex'], // naar tokens: zie docs/later.md
+  'src/styles/oud.css': ['hex', 'grootte'], // oude opmaak, blijft in één bestand tot de ontwerpfase (docs/later.md)
 };
 const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);
 
@@ -24,9 +24,7 @@ function walk(dir) {
   });
 }
 
-const bestanden = walk(SRC)
-  .map((p) => relative(ROOT, p).split(sep).join('/'))
-  .filter((p) => !p.startsWith('src/legacy/'));
+const bestanden = walk(SRC).map((p) => relative(ROOT, p).split(sep).join('/'));
 
 const fouten = [];
 const fout = (pad, regel, tekst) => fouten.push(`${pad}${regel ? ':' + regel : ''}  ${tekst}`);
@@ -73,7 +71,7 @@ for (const pad of bestanden) {
   if (isJs) zoek(pad, /\bCLIPS_AAN\b/, 'gebruik flags.clips in plaats van CLIPS_AAN');
 
   // 6. Bestandsgrootte
-  if (isJs || isCss) {
+  if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;
     if (n > MAX_REGELS) fout(pad, 0, `${n} regels (max ~${MAX_REGELS}): splits het bestand`);
   }

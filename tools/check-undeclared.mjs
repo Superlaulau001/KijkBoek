@@ -1,6 +1,6 @@
 // Zoekt namen die in een bestand gebruikt worden maar nergens gedeclareerd of geïmporteerd zijn.
 // Handig bij het verhuizen van code: zo'n fout geeft de build niet, maar wel een crash als die code draait.
-// Gebruik: node tools/check-undeclared.mjs src/legacy/app.js [meer bestanden]
+// Gebruik: node tools/check-undeclared.mjs src/main.js [meer bestanden]
 // Eenvoudige aanpak: een naam telt als gedeclareerd als hij ergens in het bestand gedeclareerd wordt.
 import { readFileSync } from 'node:fs';
 import { parseAst } from 'rolldown/parseAst';

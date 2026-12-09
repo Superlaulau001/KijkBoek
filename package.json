@@ -13,7 +13,7 @@
     "preview": "vite preview --host",
     "test": "node --test test/",
     "regels": "node tools/check-regels.mjs",
-    "check": "node tools/check-undeclared.mjs src/legacy/app.js src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js",
+    "check": "node tools/check-undeclared.mjs src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js",
     "filmlijst": "node tools/filmlijst.mjs"
   },
   "devDependencies": {
