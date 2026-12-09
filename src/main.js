@@ -18,7 +18,7 @@ import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
 import { TRACK } from './core/rating-color.js';
 import { T } from './core/tmdb/client.js';
-import { META, loadMetaCache, wantAllDocs, refreshWatchlist } from './core/tmdb/meta.js';
+import { META, loadMetaCache, startBewaarRegel, refreshWatchlist } from './core/tmdb/meta.js';
 import { loadCatalog, search } from './core/catalog.js';
 import { SERV } from './core/diensten.js';
 import { milestones } from './core/films.js';
@@ -39,7 +39,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 (async () => {
   const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
   if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
-  await loadMetaCache();
+  await loadMetaCache();   // laat verlopen TMDB-gegevens meteen weg (6-maandenregel)
   const n = oldListsOnce(); await runFixes();
   if (n) setTimeout(() => toast(t('lijsten.oudeTeruggezet', { n })), 4800);
   initSheetSwipe();
@@ -48,7 +48,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
   loadCatalog();
-  wantAllDocs();
+  startBewaarRegel();   // 6-maandenregel: opruimen + eigen films en makers op tijd verversen (ook dagelijks)
   refreshWatchlist();
 })();
 

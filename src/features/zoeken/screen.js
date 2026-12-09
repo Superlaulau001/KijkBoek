@@ -28,7 +28,7 @@ export function renderResults() {
   $('.clear').hidden = !S.q;
   if (!S.q.trim()) { res.innerHTML = browseHtml(); brMaybeLoad(brDone); return }
   const r = results();
-  if (r.wacht) { res.innerHTML = `<p class="hint">${t(r.wacht === 'laden' ? 'zoeken.catalogusLaden' : 'zoeken.catalogusFout')}</p>`; return }
+  if (r.wacht) { res.innerHTML = `<p class="hint">${t({ laden: 'zoeken.catalogusLaden', online: 'zoeken.zoektOnline', offline: 'zoeken.alleenOnline' }[r.wacht] || 'zoeken.catalogusFout')}</p>`; return }
   res.innerHTML = (r.rows.length ? `<ul class="list">${r.rows.map(x => filmRow(x.f, x.sub)).join('')}</ul>` : `<div class="empty"><b>${t('zoeken.nietsGevonden')}</b>${t('zoeken.nietsGevondenUitleg')}</div>`)
     + (r.meer ? `<button class="more" data-act="more">${t('zoeken.meerResultaten')}</button>` : '');
 }
@@ -60,7 +60,7 @@ function quickHtml() {
 
 function browseHtml() {
   const c = catalogInfo();
-  const info = c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString(locale()) });
+  const info = c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : c.state === 'verlopen' ? t('zoeken.alleenOnline') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString(locale()) });
   if (!tmdbOn()) return `<p class="hint">${info}</p><div class="notice"><span>${t('zoeken.koppelTmdb')}</span><button data-act="settings">${t('zoeken.gegevens')}</button></div>${sugBtn()}`;
   const ch = activeChips();
   if (!ch.length) return (c.state === 'ok' ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();

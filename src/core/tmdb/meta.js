@@ -2,8 +2,10 @@
 // Schermen vragen met want(id) om gegevens; als er iets binnenkomt, krijgen luisteraars van
 // onMetaChange() een seintje (gebundeld, hooguit eens per 180 ms) en tekenen zich opnieuw.
 // De gegevens gaan ook naar store.tmdbCache, zodat ze offline beschikbaar zijn.
+// 6-maandenregel (core/tmdb/bewaar.js): verlopen records gaan weg, eigen films worden op tijd ververst.
 import { T, isTmdb, tmdb, tmdbRegion } from './client.js';
 import { metaOf, fullOf, isGenoeg } from './map.js';
+import { verlopen, ruimSleutelsOp, DAG } from './bewaar.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
 import { t, lang } from '../i18n/index.js';
@@ -25,7 +27,9 @@ export const clearFailed = () => failed.clear();
 /** Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij. */
 export function want(id, full, urgent) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
-  if (isGenoeg(META.get(id), { full, urgent, taal: lang(), regio: tmdbRegion() })) return;
+  const m = META.get(id), ctx = { taal: lang(), regio: tmdbRegion() };
+  if (!full && m && m.full && !isGenoeg(m, ctx)) full = true;   // verouderd volledig record: volledig verversen
+  if (isGenoeg(m, { full, urgent, ...ctx })) return;
   if (qmode.has(id)) { if (full) qmode.set(id, true); if (urgent) { Q.splice(Q.indexOf(id), 1); Q.unshift(id) } return }
   qmode.set(id, !!full); urgent ? Q.unshift(id) : Q.push(id); setTimeout(pump, 0);
 }
@@ -35,7 +39,7 @@ function pump() {
     const id = Q.shift(), full = qmode.get(id); qmode.delete(id); inflight++;
     (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }).then(j => {
       const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
-      recs.forEach(r => { if (!META.has(r.id)) { META.set(r.id, r); pend.push(r) } });
+      recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
     }) : tmdb('/movie/' + id, {}).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
       .then(dirty)
       .catch(e => { failed.add(id); if (e.auth) keyBad() })
@@ -45,9 +49,27 @@ function pump() {
 
 function dirty() {
   clearTimeout(dirtyT); dirtyT = setTimeout(() => {
-    if (pend.length) { store.tmdbCache.putMany(pend); pend = [] }
+    if (pend.length) { const vers = pend; pend = []; store.tmdbCache.putMany(vers); eigenTitels(vers); seinen(versL, vers) }
     listeners.forEach(f => { try { f() } catch (e) { console.error(e) } });
   }, 180);
+}
+
+const versL = new Set(), rondeL = new Set();
+const seinen = (set, x) => set.forEach(f => { try { f(x) } catch (e) { console.error(e) } });
+/** Luister naar vers opgehaalde TMDB-gegevens (lijst meta-records), om TMDB-velden in eigen records bij te werken. */
+export const onMetaVers = fn => { versL.add(fn); return () => versL.delete(fn); };
+/** Luister naar de bewaarronde (bij opstart en daarna hooguit eens per dag): tijd om eigen TMDB-velden te verversen. */
+export const onBewaarRonde = fn => { rondeL.add(fn); return () => rondeL.delete(fn); };
+
+/** Welke eigen filmrecords krijgen een nieuwe titel uit deze verse meta? getDoc(id) → record of null. */
+export function titelUpdates(vers, getDoc) {
+  const uit = [];
+  for (const m of vers) { const d = getDoc(m.id); if (d && !d.custom && m.t && d.t !== m.t) uit.push({ ...d, t: m.t }) }
+  return uit;
+}
+function eigenTitels(vers) {
+  const l = titelUpdates(vers, id => store.films.get('m' + id));
+  if (l.length) store.films.putMany(l).catch(() => {});
 }
 
 /** Bewaar gewijzigde metagegevens (bijv. de posterkleur) in de offline cache. */
@@ -68,9 +90,30 @@ export function refreshWatchlist() {
   }
 }
 
-/** Bij opstart: de offline cache in META laden. */
-export async function loadMetaCache() {
-  try { for (const m of await store.tmdbCache.all()) if (m && m.id) META.set(m.id, m) } catch (e) {}
+/** Bij opstart: de offline cache in META laden; verlopen records (of zonder datum) gaan meteen weg. */
+export async function loadMetaCache(nu = Date.now()) {
+  try {
+    const weg = [];
+    for (const m of await store.tmdbCache.all()) { if (!m || !m.id) continue; if (verlopen(m, nu)) weg.push(m.id); else META.set(m.id, m) }
+    await store.tmdbCache.remove(weg);
+  } catch (e) {}
+}
+
+/** De 6-maandenregel toepassen: verlopen TMDB-gegevens weg, eigen films en features verversen wat bijna verloopt. */
+export async function bewaarRonde(nu = Date.now()) {
+  ruimSleutelsOp(nu);
+  const weg = [...META.values()].filter(m => verlopen(m, nu)).map(m => m.id);
+  weg.forEach(id => META.delete(id));
+  await store.tmdbCache.remove(weg).catch(() => {});
+  wantAllDocs();
+  seinen(rondeL);
+}
+let laatsteRonde = 0;
+/** Bij opstart een bewaarronde, en daarna weer als de app zichtbaar wordt en de vorige meer dan een dag geleden was. */
+export function startBewaarRegel() {
+  const ronde = () => { laatsteRonde = Date.now(); bewaarRonde() };
+  ronde();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - laatsteRonde > DAG) ronde() });
 }
 
 /** Zet een los TMDB-resultaat in META als de film er nog niet in staat. Geeft de meta terug. */

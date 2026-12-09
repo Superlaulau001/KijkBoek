@@ -169,6 +169,8 @@
   "catalogusLaden": "Loading film list…",
   "catalogusFout": "The film list couldn't load.",
   "catalogusFoutLang": "The film list couldn't load. Open the app once with internet, then it also works offline.",
+  "zoektOnline": "Searching…",
+  "alleenOnline": "Searching by title needs an internet connection.",
   "nietsGevonden": "Nothing found",
   "nietsGevondenUitleg": "Try another title, or add the film yourself.",
   "meerResultaten": "More results",

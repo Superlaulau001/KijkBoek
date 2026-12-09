@@ -1,16 +1,29 @@
 // De filmlijst (films.json): ~80.000 bekende films (TMDB-id + titel) om offline op titel te zoeken.
 // Wordt bij opstart één keer geladen; daarna werkt zoeken zonder internet.
+// 6-maandenregel: is films.json ouder dan 180 dagen (FILMS_JSON_DATUM), dan gebruikt de app hem niet
+// meer, haalt hem uit de offline-opslag, en zoeken gaat alleen nog online via TMDB.
 import { norm } from './format.js';
 import { store } from './store/index.js';
+import { catalogusVerlopen } from './tmdb/bewaar.js';
 
-/** state: 'laden' | 'ok' | 'fout' */
+/** state: 'laden' | 'ok' | 'fout' | 'verlopen' */
 export const catalog = { films: [], N: [], C: [], byId: new Map(), state: 'laden' };
 const listeners = new Set();
 
 /** Seintje als de filmlijst klaar is (of niet kon laden). */
 export const onCatalogLoaded = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 
-export async function loadCatalog() {
+/** films.json uit de caches van de service worker halen (als hij verlopen is). */
+async function ruimCatalogusOp() {
+  try {
+    if (!globalThis.caches) return;
+    const url = new URL('films.json', location.href).href;
+    for (const k of await caches.keys()) if (k.startsWith('kijkboek-')) await (await caches.open(k)).delete(url, { ignoreSearch: true });
+  } catch (e) {}
+}
+
+export async function loadCatalog(nu = Date.now()) {
+  if (catalogusVerlopen(nu)) { catalog.state = 'verlopen'; ruimCatalogusOp(); listeners.forEach(f => f(catalog.state)); return }
   try {
     const r = await fetch('films.json'); if (!r.ok) throw 0;
     const a = await r.json();

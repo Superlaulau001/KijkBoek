@@ -26,3 +26,8 @@ export function cacheSetRaw(key, value) {
 export function cacheDel(key) {
   try { localStorage.removeItem(key) } catch (e) {}
 }
+
+/** Alle sleutels die met `prefix` beginnen. */
+export function cacheKeys(prefix) {
+  try { const l = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(prefix)) l.push(k) } return l } catch (e) { return [] }
+}

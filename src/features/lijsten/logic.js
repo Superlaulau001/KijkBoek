@@ -4,7 +4,8 @@ import { store } from '../../core/store/index.js';
 import { cacheGet, cacheDel } from '../../core/cache.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
-import { META, want } from '../../core/tmdb/meta.js';
+import { META, want, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
+import { lijstTitels } from './titels.js';
 import { keyOf, filmOf } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
@@ -75,3 +76,8 @@ export function oldListsOnce() {
   const n = mergeLists(Array.isArray(old) ? old : []);
   cacheDel('kb-lists'); return n;
 }
+
+/* --- 6-maandenregel (core/tmdb/bewaar.js): de titels in je lijsten komen van TMDB --- */
+onMetaVers(l => { const ch = lijstTitels(lists(), new Map(l.map(m => [String(m.id), m]))); if (ch.length) bewaar(store.lists.putMany(ch)) });
+// bewaarronde: films uit je lijsten op tijd verversen (want() kijkt zelf of het nodig is)
+onBewaarRonde(() => { for (const L of lists()) for (const it of L.items) if (isTmdb(it.id)) want(it.id, false) });

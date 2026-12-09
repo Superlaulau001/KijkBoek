@@ -26,7 +26,7 @@ export async function saveDoc(d) {
   try { await go(); store.askPersist(); return true }
   catch (e) {
     // opslag vol? eerst de poster-cache opruimen: je cijfers gaan altijd voor
-    try { if (window.caches) { await caches.delete('kijkboek-posters') } await go(); store.askPersist(); return true }
+    try { if (window.caches) { for (const k of await caches.keys()) if (k.startsWith('kijkboek-posters')) await caches.delete(k) } await go(); store.askPersist(); return true }
     catch (e2) { toast(t('ui.opslaanMislukt')); return false }
   }
 }

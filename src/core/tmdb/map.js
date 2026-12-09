@@ -1,7 +1,8 @@
 // Zet TMDB-antwoorden om naar de compacte vorm die de app bewaart.
 import { tmdbRegion } from './client.js';
+import { moetVerversen } from './bewaar.js';
 
-export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0});
+export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0,at:Date.now()});   // at: ophaaldatum (6-maandenregel)
 export function fullOf(j){
   const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
   if(j.translations)m.ovt={en:j.overview||'',nl:nlBeschrijving(j.translations)};   // beide talen: wisselen haalt niets opnieuw op
@@ -32,10 +33,12 @@ export const beschrijving=(m,taal)=>(m&&((m.ovt&&(m.ovt[taal]||m.ovt.en))||m.ov)
  * Zijn de gegevens van m goed genoeg, of moet de film (opnieuw) worden opgehaald?
  * full: ook details nodig; urgent: de gebruiker opent de film nu.
  * Opnieuw bij openen: ouder dan een week, of een oud record zonder beide beschrijvingen terwijl de app niet Engels is.
- * Altijd opnieuw: streaminggegevens van een andere regio (oude records zonder wpr zijn voor NL opgehaald).
+ * Altijd opnieuw: streaminggegevens van een andere regio (oude records zonder wpr zijn voor NL opgehaald),
+ * en (6-maandenregel) records die tussen 120 en 150 dagen oud zijn, gespreid per film (core/tmdb/bewaar.js).
  */
 export function isGenoeg(m,{full,urgent,taal,regio='NL',nu=Date.now()}){
   if(!m)return false;
+  if(moetVerversen(m,m.id,nu))return false;
   if(!full)return true;
   if(!m.full||m.b===undefined)return false;
   if((m.wpr||'NL')!==regio)return false;

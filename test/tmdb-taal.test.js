@@ -40,6 +40,7 @@ test('isGenoeg: oude records één keer verversen bij openen, niet in het Engels
   assert.equal(isGenoeg(vers, { full: true, urgent: true, taal: 'en', nu }), true, 'Engels: m.ov is al goed');
   assert.equal(isGenoeg({ ...vers, at: nu - 8 * 864e5, ovt: {} }, { full: true, urgent: true, taal: 'en', nu }), false, 'ouder dan een week');
   assert.equal(isGenoeg({ id: 1, t: 'x' }, { full: true, taal: 'nl', nu }), false, 'nog geen details');
-  assert.equal(isGenoeg({ id: 1, t: 'x' }, { full: false, taal: 'nl', nu }), true);
+  assert.equal(isGenoeg({ id: 1, t: 'x', at: nu - 1000 }, { full: false, taal: 'nl', nu }), true);
+  assert.equal(isGenoeg({ id: 1, t: 'x' }, { full: false, taal: 'nl', nu }), false, 'zonder ophaaldatum: opnieuw ophalen (6-maandenregel)');
   assert.equal(isGenoeg(undefined, { full: false, taal: 'nl', nu }), false);
 });

@@ -143,6 +143,12 @@ export const store = {
     putMany(list) {
       if (local.isReserve()) list.forEach(m => metaReserve.set(m.id, m));
       return local.putMeta(list, () => [...metaReserve.values()].filter(m => films.has('m' + m.id)));
+    },
+    /** Records weghalen (6-maandenregel, core/tmdb/bewaar.js). */
+    remove(ids) {
+      if (!ids.length) return Promise.resolve();
+      if (local.isReserve()) ids.forEach(id => metaReserve.delete(id));
+      return local.delMeta(ids, () => [...metaReserve.values()].filter(m => films.has('m' + m.id)));
     }
   },
 

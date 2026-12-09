@@ -122,6 +122,14 @@ export async function wisAlles() {
 
 // ---------- TMDB-cache (geen eigen gegevens, wordt nooit gesynchroniseerd) ----------
 export async function allMeta() { return reserve ? lsLees('kb-meta', []) : getAll('meta'); }
+/** TMDB-cache: records weghalen (6-maandenregel). Raakt alleen de store 'meta'. */
+export function delMeta(ids, alles) {
+  if (reserve) { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} return Promise.resolve(); }
+  return new Promise(res => {
+    const t = db.transaction('meta', 'readwrite'); const st = t.objectStore('meta');
+    ids.forEach(id => st.delete(id)); t.oncomplete = res; t.onerror = res; t.onabort = res;
+  });
+}
 export function putMeta(list, alles) {
   if (reserve) { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} return Promise.resolve(); }
   return new Promise(res => {

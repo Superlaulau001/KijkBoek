@@ -5,15 +5,17 @@ import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, want, keyBad, hasFailed } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
-import { cacheGet, cacheSet } from '../../core/cache.js';
+import { cacheSet } from '../../core/cache.js';
+import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { SERV } from '../../core/diensten.js';
 import { docOf } from '../../core/films.js';
 import { today, iso } from '../../core/format.js';
 import { appDay, appWeek, dayRng, shuffle } from '../../core/tijd.js';
 import { seasonNow, seasonQuery } from '../../core/seizoenen.js';
 
-const HKEY = { cinema: 'kb-home-cinema', fresh: 'kb-home-new', soon: 'kb-home-soon', season: 'kb-home-season' };
-const HOME = { busy: {} }; for (const k in HKEY) HOME[k] = cacheGet(HKEY[k], null);
+// TMDB-lijsten van de week: kb-t-* met ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js)
+const HKEY = { cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
+const HOME = { busy: {} }; for (const k in HKEY) HOME[k] = tmdbCacheGet(HKEY[k]);
 const opgehaald = () => { if (S.tab === 'zoek') buildTab('zoek'); else built.zoek = -1 };
 const kaart = r => { const m = metaOf(r); return { id: m.id, t: m.t, y: m.y, p: m.p } };
 const seen = id => { const d = docOf(id); return !!(d && d.logs.length) };

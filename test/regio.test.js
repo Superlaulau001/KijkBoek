@@ -62,11 +62,14 @@ test('teksten met het land, met lidwoord waar nodig', () => {
   setSetting('taal', 'nl');
 });
 
-test('dienstenlijst per regio; de oude sleutel geldt als NL', () => {
+test('dienstenlijst per regio, met ophaaldatum; de oude sleutel telt niet meer', () => {
+  const nu = Date.now();
   mem.set('kb-provlist', JSON.stringify([[8, 'Netflix', '', 1]]));
-  assert.equal(provKey(), 'kb-provlist-NL');
-  assert.deepEqual(provList().map(p => p[1]), ['Netflix'], 'oude cache wordt nog gelezen');
-  metUS(() => { assert.equal(provKey(), 'kb-provlist-US'); assert.deepEqual(provList(), [], 'US: niet de NL-lijst') });
-  mem.set('kb-provlist-NL', JSON.stringify([[337, 'Disney Plus', '', 1]]));
-  assert.deepEqual(provList().map(p => p[1]), ['Disney Plus'], 'nieuwe sleutel gaat voor');
+  assert.equal(provKey(), 'kb-t-provlist-NL');
+  assert.deepEqual(provList(), [], 'oude cache zonder datum wordt niet gelezen (6-maandenregel)');
+  mem.set('kb-t-provlist-NL', JSON.stringify({ at: nu, l: [[337, 'Disney Plus', '', 1]] }));
+  assert.deepEqual(provList().map(p => p[1]), ['Disney Plus']);
+  metUS(() => { assert.equal(provKey(), 'kb-t-provlist-US'); assert.deepEqual(provList(), [], 'US: niet de NL-lijst') });
+  mem.set('kb-t-provlist-NL', JSON.stringify({ at: nu - 181 * 864e5, l: [[337, 'Disney Plus', '', 1]] }));
+  assert.deepEqual(provList(), [], 'ouder dan 180 dagen: niet meer gebruiken');
 });

@@ -3,12 +3,13 @@
 import { store } from '../../core/store/index.js';
 import { S, built } from '../../core/shell.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
-import { META, keyBad } from '../../core/tmdb/meta.js';
+import { META, keyBad, onBewaarRonde } from '../../core/tmdb/meta.js';
+import { makersTeVerversen } from './makers.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 
-/** Favoriete makers, nieuwste eerst: [{id, name, ph, at}] (uit de store, dus ook leeg na 'Alles wissen'). */
+/** Favoriete makers, nieuwste eerst: [{id, name, ph, at, opgehaald}] (naam en foto komen van TMDB; opgehaald = datum daarvan) (uit de store, dus ook leeg na 'Alles wissen'). */
 export const likes = () => { const v = store.prefs.get('mensen', []); return Array.isArray(v) ? v : [] };
 const saveLikes = L => { store.prefs.set('mensen', L).catch(() => toast(t('ui.opslaanMislukt'))) };
 export const isLiked = id => likes().some(x => x.id === id);
@@ -65,3 +66,20 @@ export function loadCredits(pid, done) {
     PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role }))); done();
   }).catch(e => { PCRED.set(pid, []); if (e.auth) keyBad(); done() });
 }
+
+/* --- 6-maandenregel (core/tmdb/bewaar.js): naam en foto van je favoriete makers komen van TMDB --- */
+let bezig = false;
+/** Naam en foto verversen bij TMDB (hooguit 25 per keer; de rest bij een volgende ronde). */
+export async function ververMakers() {
+  if (bezig || !T.key || T.bad || !navigator.onLine) return;
+  const oud = makersTeVerversen(likes()).slice(0, 25); if (!oud.length) return;
+  bezig = true; const vers = new Map();
+  try {
+    for (const p of oud) {
+      try { const j = await tmdb('/person/' + p.id, {}); vers.set(p.id, { name: j.name || p.name, ph: j.profile_path || '', opgehaald: Date.now() }) }
+      catch (e) { if (e.auth) { keyBad(); break } }
+    }
+    if (vers.size) { saveLikes(likes().map(p => vers.has(p.id) ? { ...p, ...vers.get(p.id) } : p)); built.cijfers = -1 }
+  } finally { bezig = false }
+}
+onBewaarRonde(() => { ververMakers() });

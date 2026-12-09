@@ -3,6 +3,7 @@
 // (wordt in stap 5 opgesplitst en in stap 9 verwijderd).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { catalogusDagen, WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -76,6 +77,10 @@ for (const pad of bestanden) {
     if (n > MAX_REGELS) fout(pad, 0, `${n} regels (max ~${MAX_REGELS}): splits het bestand`);
   }
 }
+
+// 7. 6-maandenregel: films.json op tijd verversen (alleen een waarschuwing; de release-build faalt na 180 dagen)
+const dagen = catalogusDagen();
+if (dagen >= WAARSCHUW_DAGEN) console.warn(`Let op: public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}). Ververs hem en pas FILMS_JSON_DATUM in src/app.config.js aan.${dagen >= MAX_DAGEN ? ' De app gebruikt hem nu niet meer en de release-build faalt.' : ''}`);
 
 if (fouten.length) {
   console.error(`Regels: ${fouten.length} overtreding(en)\n` + fouten.map((f) => '  ' + f).join('\n'));

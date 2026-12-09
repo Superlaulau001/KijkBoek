@@ -29,11 +29,15 @@ export function onlineSearch(done) {
   }, 350);
 }
 export function resetQuery() { S.q = ''; onl = { q: '', res: [] }; S.limit = 50 }
-/** Status van de catalogus: 'ok' | 'laden' | 'fout', en het aantal films. */
+/** Status van de catalogus: 'ok' | 'laden' | 'fout' | 'verlopen' (films.json te oud: alleen online zoeken), en het aantal films. */
 export const catalogInfo = () => ({ state: catalog.state, n: catalog.films.length });
-/** Resultaten voor S.q: {wacht:'laden'|'fout'} of {rows:[{f, sub}], meer}. Eerst je eigen films, dan TMDB, dan de rest. */
+/** Resultaten voor S.q: {wacht:'laden'|'fout'|'online'|'offline'} of {rows:[{f, sub}], meer}. Eerst je eigen films, dan TMDB, dan de rest. */
 export function results() {
-  if (catalog.state !== 'ok' && !catalog.films.length && !onl.res.length) return { wacht: catalog.state === 'laden' ? 'laden' : 'fout' };
+  if (catalog.state === 'verlopen') {   // geen filmlijst: eigen films + TMDB-zoeken
+    const q = S.q.trim(), eigen = search(S.q).length;
+    if (!navigator.onLine || !T.key) { if (!eigen) return { wacht: 'offline' } }
+    else if (q.length >= 2 && onl.q !== q && !eigen) return { wacht: 'online' };
+  } else if (catalog.state !== 'ok' && !catalog.films.length && !onl.res.length) return { wacht: catalog.state === 'laden' ? 'laden' : 'fout' };
   const local = search(S.q); let all = local;
   if (onl.q === S.q.trim() && onl.res.length) {
     const mine = local.filter(f => S.docs.has(keyOf(f.id))), ids = new Set(mine.map(f => f.id));

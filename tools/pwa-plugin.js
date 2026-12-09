@@ -3,9 +3,12 @@
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
+// - 6-maandenregel: is films.json 180 dagen of ouder, dan gaat hij niet in de offline-lijst en
+//   faalt de release-build (CI of RELEASE=1); lokaal alleen een waarschuwing
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
+import { catalogusDagen, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -38,14 +41,20 @@ export default function pwaPlugin() {
       });
     },
     generateBundle(_, bundle) {
+      const dagen = catalogusDagen(), oud = dagen >= MAX_DAGEN;
+      if (oud) {
+        const tekst = `public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): ververs hem en pas FILMS_JSON_DATUM aan`;
+        if (process.env.CI || process.env.RELEASE) this.error(tekst); else this.warn(tekst + ' (niet in de offline-lijst gezet)');
+      }
+      const publiek = PUBLIEK.filter(f => !(oud && f === 'films.json'));
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)
-      const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...PUBLIEK])];
+      const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...publiek])];
       // hash over de inhoud van alle gebouwde bestanden: andere inhoud = nieuwe versie
       const h = createHash('sha256');
       for (const f of gebouwd) { const b = bundle[f]; h.update(f); h.update(b.type === 'chunk' ? b.code : b.source); }
-      for (const f of PUBLIEK) h.update(readFileSync(new URL('public/' + f, root)));
+      for (const f of publiek) h.update(readFileSync(new URL('public/' + f, root)));
       h.update(read('index.html')); h.update(manifest()); h.update(read('src/pwa/sw.template.js'));
       const versie = `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
       const sw = read('src/pwa/sw.template.js')

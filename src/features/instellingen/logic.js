@@ -69,7 +69,7 @@ export function laadDiensten({ klaar, fout }) {
     laden = true;
     tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }).then(j => {
       const l = (j.results || []).map(p => [p.provider_id, p.provider_name, p.logo_path, (p.display_priorities || {})[tmdbRegion()] ?? p.display_priority ?? 99]).sort((a, b) => a[3] - b[3]).slice(0, 32);
-      cacheSet(provKey(), l); laden = false; klaar();
+      cacheSet(provKey(), { at: Date.now(), l }); laden = false; klaar();
     }).catch(() => { laden = false; fout() });
   }
   return 'bezig';

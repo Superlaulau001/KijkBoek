@@ -169,6 +169,8 @@
   "catalogusLaden": "Filmlijst laden…",
   "catalogusFout": "De filmlijst kon niet laden.",
   "catalogusFoutLang": "De filmlijst kon niet laden. Open de app één keer met internet, dan werkt hij daarna ook offline.",
+  "zoektOnline": "Zoeken…",
+  "alleenOnline": "Zoeken op titel gaat via internet.",
   "nietsGevonden": "Niets gevonden",
   "nietsGevondenUitleg": "Probeer een andere titel, of voeg de film zelf toe.",
   "meerResultaten": "Meer resultaten",
