@@ -1,11 +1,9 @@
 // De enige plek die TMDB aanroept. Vóór de release gaat dit via een Supabase Edge Function.
 import { TMDB } from '../../app.config.js';
 
-/** App-sleutel uit .env (VITE_TMDB_KEY). Tijdelijk nog met de oude eigen sleutel (kb-tmdb) als reserve,
-    tot het sleutelveld in stap 5 uit Instellingen verdwijnt. */
+/** App-sleutel uit .env (VITE_TMDB_KEY). Gebruikers vullen geen eigen sleutel meer in. */
 const envKey = (import.meta.env && import.meta.env.VITE_TMDB_KEY) || '';
-const oudeKey = () => { try { return localStorage.getItem('kb-tmdb') || '' } catch (e) { return '' } };
-export const T = { key: envKey || oudeKey(), bad: false };
+export const T = { key: envKey, bad: false };
 
 /** Taal en regio voor TMDB. Nu vast (en-US / NL); in stap 7 volgen ze de instellingen. */
 export const tmdbLang = () => TMDB.language;

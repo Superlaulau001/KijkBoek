@@ -14,7 +14,6 @@ import { metaOf, fullOf } from '../core/tmdb/map.js';
 import { store } from '../core/store/index.js';
 import { t } from '../core/i18n/index.js';
 import { registerTab, tabs, navTabs, getTab, registerSheet, getSheet, registerRoute, navigate } from '../core/router.js';
-import { dispatch } from '../core/actions.js';
 import { feedback } from '../core/feedback/index.js';
 import { posterImg as pimg, posterPlaceholder as phHtml } from '../ui/poster.js';
 import { starsHtml, scoreBadge as scoreEl, posterBadge as pbadge } from '../ui/stars.js';
@@ -33,6 +32,8 @@ import { SERV, saveServ, setServ } from '../core/diensten.js';
 import { S, built, buildTab, prerender, render, goTab, onRender } from '../core/shell.js';
 import { topS, belowTop, stackSize, openSheet, show, back, drawTop, keepTop, closeSheet, refreshSheet, registerSheetRefresh, onSheetOpen, onSheetClose, initSheetSwipe } from '../core/sheets.js';
 import { runFixes } from '../core/store/fixes.js';
+import { handle } from '../core/actions.js';
+import { registerSettingsPart, onWipe } from '../features/instellingen/logic.js';
 /* ============ hulpjes ============ */
 const load=(k,def)=>cacheGet(k,def);
 
@@ -1088,51 +1089,14 @@ function drawWrapped(desc){
 }
 
 /* --- gegevens, diensten, backup --- */
-function drawSettings(desc){
-  const docs=[...S.docs.values()];
-  const last=+localStorage.getItem('kb-lastBackup')||0;
-  const sv=SERV.size?[...SERV].map(id=>(provList().find(p=>p[0]===id)||[0,'?'])[1]).join(', '):'Nog niet gekozen';
-  openSheet(`<h3 class="mq">Gegevens</h3><div class="sub">Alles staat alleen op deze telefoon. Een backup is je reservekopie.</div>
-  <div style="margin-top:14px">
-  <div class="kv"><span>Films met cijfer</span><b>${docs.filter(d=>d.rating).length}</b></div>
-  <div class="kv"><span>Kijkbeurten</span><b>${docs.reduce((s,d)=>s+d.logs.length,0)}</b></div>
-  <div class="kv"><span>Op kijklijst</span><b>${docs.filter(d=>d.watch).length}</b></div>
-  <div class="kv"><span>Lijsten</span><b>${LISTS.length}</b></div>
-  <div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>
-  <div class="kv"><span>Opslag</span><b id="pers">${store.status().opslag==='reserve'?'Reserve-opslag':'Op dit toestel'}</b></div>
-  <div class="kv"><span>Scherm</span><b style="font-weight:500;font-size:13px">${screenInfo()}</b></div>
-  </div>
-  <div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
+/* tijdelijk: delen van Instellingen die nog in de oude code staan (backup en Letterboxd) */
+registerSettingsPart('rijen',()=>{const last=+localStorage.getItem('kb-lastBackup')||0;return `<div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>`});
+registerSettingsPart('acties',()=>`<div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
   <p class="small">Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.</p>
   <label class="lab">Overstappen van Letterboxd</label>
   <p class="small" style="margin-top:0">Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews, herkeken films en kijklijst komen erin zoals ze op Letterboxd staan.</p>
-  <div class="acts"><button class="btn" data-act="lbimport">Importeren uit Letterboxd</button></div>
-  <label class="lab">Posters en filmgegevens</label>
-  ${T.key?`<div class="kv"><span>TMDB</span><b>${T.bad?'Sleutel werkt niet':'Gekoppeld'}</b></div>
-    <button class="kv" style="width:100%;text-align:left" data-act="services"><span>Mijn streamingdiensten</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sv)} ›</b></button>
-    <div class="acts"><button class="btn" data-act="keydel">TMDB-sleutel verwijderen</button></div>`
-  :`<p class="small" style="margin-top:0">Plak je eigen TMDB API Key voor posters, cast, streamingdiensten en meer. De sleutel blijft op deze telefoon.</p><div class="keyrow"><input class="field" id="tk" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="API Key"><button class="btn pri" data-act="keysave">Koppelen</button></div>`}
-  <label class="lab">Over ${APP_NAME}</label>
-  <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
-  <p class="small">Filmgegevens en posters komen van TMDB. Gegevens over streaming, huren en kopen komen van JustWatch.</p>
-  ${flags.clips?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
-  <div class="acts"><button class="btn dng" data-act="wipe">${desc&&desc.confirm?'Tik nogmaals: alles wissen':'Alles wissen'}</button></div>
-  <p class="small">${APP_NAME} versie ${VERSION}</p>`);
-  if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#pers');if(e&&p)e.textContent='Op dit toestel, beschermd'}).catch(()=>{});
-}
-const provList=()=>load('kb-provlist',[]);
-function drawServices(){
-  const list=provList();
-  if(!list.length&&T.key&&navigator.onLine&&!drawServices.busy){drawServices.busy=true;
-    tmdb('/watch/providers/movie',{watch_region:tmdbRegion(),language:'nl-NL'}).then(j=>{
-      const l=(j.results||[]).map(p=>[p.provider_id,p.provider_name,p.logo_path,(p.display_priorities||{})[tmdbRegion()]??p.display_priority??99]).sort((a,b)=>a[3]-b[3]).slice(0,32);
-      localStorage.setItem('kb-provlist',JSON.stringify(l));drawServices.busy=false;refreshSheet();
-    }).catch(()=>{drawServices.busy=false;toast('Diensten laden is niet gelukt')});
-  }
-  openSheet(`<h3 class="mq">Mijn diensten</h3><div class="sub">Tik op de streamingdiensten die je hebt. Die worden uitgelicht bij films, en je kunt je kijklijst erop filteren. Gegevens en logo's van JustWatch.</div>
-  ${list.length?`<div class="svcgrid">${list.map(p=>`<button class="svc${SERV.has(p[0])?' on':''}" data-svc="${p[0]}"><img src="${IMG}w92${p[2]}" alt="">${esc(p[1])}</button>`).join('')}</div>`:`<p class="small">${T.key?(navigator.onLine?'Diensten laden…':'Verbind met internet om je diensten te kiezen.'):'Koppel eerst TMDB.'}</p>`}
-  <div class="acts"><button class="btn pri" data-act="back">Klaar</button></div>`);
-}
+  <div class="acts"><button class="btn" data-act="lbimport">Importeren uit Letterboxd</button></div>`);
+onWipe(()=>{LISTS=[];saveLists()});
 async function exportBackup(){
   const data=store.exportAll();
   const name='kijkboek-backup-'+today()+'.json';
@@ -1384,7 +1348,7 @@ function drawPeople(desc){
 }
 // sheets
 const regSheet=(k,f)=>registerSheet(k,d=>{cur=k==='film'?d.cur:null;f(d)});
-regSheet('reviews',drawReviews);regSheet('lb',drawLB);regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('people',drawPeople);regSheet('film',drawFilm);regSheet('person',drawPerson);regSheet('settings',drawSettings);regSheet('wrapped',drawWrapped);regSheet('services',drawServices);regSheet('add',drawAdd);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
+regSheet('reviews',drawReviews);regSheet('lb',drawLB);regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('people',drawPeople);regSheet('film',drawFilm);regSheet('person',drawPerson);regSheet('wrapped',drawWrapped);regSheet('add',drawAdd);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
 registerSheetRefresh('film',refreshFilm);registerSheetRefresh('person',d=>{const b=$('#pbody');if(b)b.innerHTML=personBody(d)});
 ['list','lpick'].forEach(k=>registerSheetRefresh(k,()=>{if(!(document.activeElement&&document.activeElement.id==='ln'))keepTop()}));
@@ -1437,7 +1401,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
   const act0=b.dataset.act;
-  if(dispatch(act0,b,e))return;
+  if(handle(b,e))return;
   if(b.dataset.tab){goTab(b.dataset.tab);return}
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
@@ -1478,7 +1442,6 @@ document.addEventListener('click',async e=>{
       if(!id){toast('Niet gevonden bij TMDB');b.disabled=false;return}setF(k,{id,name:l});closeSheet();brChanged()}
     catch(e){toast(navigator.onLine?'Dat lukte niet. Probeer het opnieuw.':'Je hebt internet nodig om te bladeren.');b.disabled=false}
     return}
-  if(b.dataset.svc){const id=+b.dataset.svc;SERV.has(id)?SERV.delete(id):SERV.add(id);saveServ();b.classList.toggle('on');render();return}
   if(b.dataset.wadd){const id=+b.dataset.wadd;const f=filmOf(id);const d=docFor(f);d.watch=!d.watch;d.watchAt=d.watch?Date.now():undefined;
     if(await saveDoc(d)){watchMsg(d);b.classList.toggle('on',d.watch);b.innerHTML=svg(d.watch?'check':'plus',2.4);if(S.tab!=='zoek'&&S.tab!=='browse')render()}return}
   const act=b.dataset.act;
@@ -1514,8 +1477,6 @@ document.addEventListener('click',async e=>{
   if(act==='add'){show({k:'add'});return}
   if(act==='addsave'){addSave();return}
   if(act==='clearq'){S.q='';onl={q:'',res:[]};S.limit=50;$('#q').value='';renderResults();$('#q').focus();return}
-  if(act==='settings'){show({k:'settings'},{fresh:true});return}
-  if(act==='services'){show({k:'services'});return}
   if(act==='export'){exportBackup();return}
   if(act==='lbimport'){$('#lbfile').value='';$('#lbfile').click();return}
   if(act==='import'){$('#file').value='';$('#file').click();return}
@@ -1525,17 +1486,6 @@ document.addEventListener('click',async e=>{
   if(act==='sugmine'){S.sugMine=!S.sugMine;localStorage.setItem('kb-sugmine',S.sugMine?'1':'0');suggest();return}
   if(act==='onmine'){S.onMine=!S.onMine;render();return}
   if(act==='ovmore'){const o=$('#ov');if(o)o.classList.remove('clamp');b.remove();return}
-  if(act==='keysave'){
-    const k=$('#tk').value.trim();if(!/^[0-9a-f]{32}$/i.test(k)){toast('Plak de API Key van 32 tekens');return}
-    const old=T.key;T.key=k;T.bad=false;
-    try{await tmdb('/configuration');localStorage.setItem('kb-tmdb',k);clearFailed();toast('TMDB gekoppeld');drawTop();render();wantAllDocs()}
-    catch(e){T.key=old;toast(e.auth?'Deze sleutel werkt niet':'Geen verbinding met TMDB. Probeer het later opnieuw.')}
-    return}
-  if(act==='keydel'){localStorage.removeItem('kb-tmdb');T.key='';T.bad=false;onl={q:'',res:[]};drawTop();render();toast('TMDB-sleutel verwijderd');return}
-  if(act==='wipe'){
-    const dsc=topS();
-    if(dsc.confirm){await store.films.clear().catch(()=>{});LISTS=[];saveLists();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
-    dsc.confirm=true;drawTop();return}
   if(act==='revmore'){moreReviews(+b.dataset.id);return}
   if(act==='revopen'){const r=b.closest('.rev'),t=topS(),st=t&&REV.get(t.id);r.classList.add('open');b.remove();if(st)(st.open||(st.open=new Set())).add(+r.dataset.i);return}
   if(!cur)return;
