@@ -2,6 +2,7 @@
 // S.flt is het actieve filter, bijv. {genres:[35], decade:1990, serv:true}.
 import { S } from '../../core/shell.js';
 import { tmdbRegion } from '../../core/tmdb/client.js';
+import { certParams } from './cert.js';
 import { META } from '../../core/tmdb/meta.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
 import { SERV } from '../../core/diensten.js';
@@ -111,7 +112,7 @@ export async function brQuery() {
   if (gs.length) p.with_genres = [...new Set(gs)].join(',');
   if (kws.filter(Boolean).length) p.with_keywords = kws.filter(Boolean).join(',');
   if (F.runtime) { const r = RUNTIMES.find(z => z[0] === F.runtime)[1]; if (r.gte) p['with_runtime.gte'] = r.gte; if (r.lte) p['with_runtime.lte'] = r.lte }
-  if (F.cert) { p.certification_country = tmdbRegion(); p['certification.lte'] = F.cert }
+  if (F.cert) Object.assign(p, certParams(F.cert));   // altijd Kijkwijzer, ook bij regio US
   if (F.lang) p.with_original_language = F.lang;
   if (F.studio) p.with_companies = F.studio.id;
   if (F.crew) p.with_crew = F.crew.id;

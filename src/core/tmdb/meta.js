@@ -2,7 +2,7 @@
 // Schermen vragen met want(id) om gegevens; als er iets binnenkomt, krijgen luisteraars van
 // onMetaChange() een seintje (gebundeld, hooguit eens per 180 ms) en tekenen zich opnieuw.
 // De gegevens gaan ook naar store.tmdbCache, zodat ze offline beschikbaar zijn.
-import { T, isTmdb, tmdb } from './client.js';
+import { T, isTmdb, tmdb, tmdbRegion } from './client.js';
 import { metaOf, fullOf, isGenoeg } from './map.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
@@ -25,7 +25,7 @@ export const clearFailed = () => failed.clear();
 /** Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij. */
 export function want(id, full, urgent) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
-  if (isGenoeg(META.get(id), { full, urgent, taal: lang() })) return;
+  if (isGenoeg(META.get(id), { full, urgent, taal: lang(), regio: tmdbRegion() })) return;
   if (qmode.has(id)) { if (full) qmode.set(id, true); if (urgent) { Q.splice(Q.indexOf(id), 1); Q.unshift(id) } return }
   qmode.set(id, !!full); urgent ? Q.unshift(id) : Q.push(id); setTimeout(pump, 0);
 }
@@ -64,7 +64,7 @@ export function refreshWatchlist() {
   if (!navigator.onLine) return;
   for (const d of store.films.all()) {
     if (!d.watch || d.custom) continue;
-    const m = META.get(d.id); if (m && m.full && Date.now() - (m.at || 0) > 7 * 864e5) want(d.id, true, true);
+    const m = META.get(d.id); if (m && m.full && (Date.now() - (m.at || 0) > 7 * 864e5 || (m.wpr || 'NL') !== tmdbRegion())) want(d.id, true, true);
   }
 }
 

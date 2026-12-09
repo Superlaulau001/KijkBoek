@@ -7,7 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { openSheet, refreshSheet } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
-import { overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal } from './logic.js';
+import { overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes } from './logic.js';
 
 const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
 const link = (href, tekst) => `<a class="linkbtn" style="margin:0" href="${href}" target="_blank" rel="noopener">${tekst}</a>`;
@@ -36,6 +36,9 @@ export function drawSettings(desc) {
   <label class="lab">${t('instellingen.taalKop')}</label>
   <div class="seg" style="margin-top:0">${taalKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-taal="${o.k}" aria-pressed="${o.aan}">${o.k === 'auto' ? t('instellingen.taalAuto') : t('instellingen.taalNaam.' + o.k)}</button>`).join('')}</div>
   <p class="small">${t('instellingen.taalUitleg', { taal: t('instellingen.taalNaam.' + toestelTaal()) })}</p>
+  ${flags.regioUS ? `<label class="lab">${t('instellingen.regioKop')}</label>
+  <div class="seg" style="margin-top:0">${regioKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-regio="${o.k}" aria-pressed="${o.aan}">${esc(o.naam)}</button>`).join('')}</div>
+  <p class="small">${t('instellingen.regioUitleg')}</p>` : ''}
   <label class="lab">${t('instellingen.postersKop')}</label>
   ${tmdbBlok()}
   <label class="lab">${t('instellingen.overKop', { app: APP_NAME })}</label>

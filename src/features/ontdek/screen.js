@@ -1,7 +1,7 @@
 // Ontdek-tab: genrechips, 'Nieuw talent' en de planken.
-import { esc, today, fmtDate, fmtShort } from '../../core/format.js';
+import { esc, today, fmtDate, fmtShort, cap } from '../../core/format.js';
 import { openSheet } from '../../core/sheets.js';
-import { t } from '../../core/i18n/index.js';
+import { t, inLand } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, addwBtn } from '../film/parts.js';
 import { tmdbOn, shelves, stateOf, loadShelf } from './logic.js';
@@ -10,7 +10,7 @@ function dcard(x) {
   const td = today(), soon = x.d > td;
   const dl = x.d ? (x.d.slice(0, 4) === td.slice(0, 4) ? fmtShort(x.d) : fmtDate(x.d)) : '';
   return `<div class="dcard"><div class="dpo"><button data-open="${x.id}" aria-label="${esc(x.t)}"><span class="po">${pimg(x.p, 'w185')}</span></button>${addwBtn(x.id)}</div>
-  <button class="dt" data-open="${x.id}"><span class="dtag${soon ? ' soon' : ''}">${t(soon ? 'ontdek.binnenkort' : 'ontdek.netUit')}</span><b>${esc(x.t)}</b><span class="meta">${esc([x.y, x.g.join(', ')].filter(Boolean).join(' · '))}</span>${dl ? `<span class="when">${svg('cal', 2)}${t(soon ? 'ontdek.vanaf' : 'ontdek.sinds', { datum: dl })}</span>` : ''}<span class="ov">${esc(x.ov)}</span></button></div>`;
+  <button class="dt" data-open="${x.id}"><span class="dtag${soon ? ' soon' : ''}">${t(soon ? 'ontdek.binnenkort' : 'ontdek.netUit')}</span><b>${esc(x.t)}</b><span class="meta">${esc([x.y, x.g.join(', ')].filter(Boolean).join(' · '))}</span>${dl ? `<span class="when">${svg('cal', 2)}${cap(t(soon ? 'ontdek.vanaf' : 'ontdek.sinds', { datum: dl, inLand: inLand() }))}</span>` : ''}<span class="ov">${esc(x.ov)}</span></button></div>`;
 }
 const genreChips = sh => { const D = stateOf(sh.id); return `<div class="dchips">${sh.genres.map(id => `<button class="pill${D.g === id ? ' on' : ''}" data-dgen="${sh.id}|${id}">${t('ontdek.genre.' + id)}</button>`).join('')}</div>` };
 function feed(sh) {

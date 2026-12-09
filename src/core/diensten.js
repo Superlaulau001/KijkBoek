@@ -2,6 +2,7 @@
 // (wordt later gesynchroniseerd). De lijst met beschikbare diensten is een toestel-cache.
 import { store } from './store/index.js';
 import { cacheGet } from './cache.js';
+import { regio } from './settings.js';
 import { toast } from './toast.js';
 import { t } from './i18n/index.js';
 
@@ -18,8 +19,10 @@ export function setServ(ids) { SERV.clear(); ids.forEach(id => SERV.add(id)); sa
 /** Aan/uit voor één dienst. */
 export function toggleServ(id) { SERV.has(id) ? SERV.delete(id) : SERV.add(id); saveServ(); }
 
-/** Beschikbare diensten in je regio [[id, naam, logo, volgorde]], gecachet door instellingen. */
-export const provList = () => cacheGet('kb-provlist', []);
+/** Cachesleutel van de dienstenlijst: per regio. */
+export const provKey = () => 'kb-provlist-' + regio();
+/** Beschikbare diensten in je regio [[id, naam, logo, volgorde]], gecachet door instellingen (oude sleutel = NL). */
+export const provList = () => cacheGet(provKey(), null) ?? (regio() === 'NL' ? cacheGet('kb-provlist', []) : []);
 
 /** Staat de film (meta m) op een van je diensten (abonnement of gratis)? Geeft de providers terug. */
 export function onMyServices(m) {

@@ -38,5 +38,11 @@
     "nl": "Nederlands",
     "en": "English"
   },
-  "taalUitleg": "Automatic follows your phone’s language (now: {taal})."
+  "taalUitleg": "Automatic follows your phone’s language (now: {taal}).",
+  "aantalGekozen": {
+    "one": "1 selected",
+    "other": "{n} selected"
+  },
+  "regioKop": "Region",
+  "regioUitleg": "Sets the cinema listings, streaming services and shelves on Discover."
 }

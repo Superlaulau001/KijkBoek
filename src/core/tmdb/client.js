@@ -1,13 +1,15 @@
 // De enige plek die TMDB aanroept. Vóór de release gaat dit via een Supabase Edge Function.
 import { TMDB } from '../../app.config.js';
+import { regio } from '../settings.js';
 
 /** App-sleutel uit .env (VITE_TMDB_KEY). Gebruikers vullen geen eigen sleutel meer in. */
 const envKey = (import.meta.env && import.meta.env.VITE_TMDB_KEY) || '';
 export const T = { key: envKey, bad: false };
 
-/** Taal en regio voor TMDB. Nu vast (en-US / NL); in stap 7 volgen ze de instellingen. */
+/** Taal voor TMDB: altijd en-US, zodat titels Engels blijven. Beschrijvingen in de app-taal komen uit 'translations'. */
 export const tmdbLang = () => TMDB.language;
-export const tmdbRegion = () => TMDB.region;
+/** Regio voor TMDB (bioscoop, streaming, planken): volgt de instelling, zie regio() in core/settings. */
+export const tmdbRegion = regio;
 
 export const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;
 export async function tmdb(path,params={}){

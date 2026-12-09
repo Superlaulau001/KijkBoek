@@ -1,10 +1,22 @@
 {
-  "plank": { "klein": "Net uit en binnenkort" },
-  "genre": { "0": "Alles", "99": "Docu", "27": "Horror", "28": "Actie", "18": "Drama", "16": "Animatie", "53": "Thriller", "35": "Komedie", "878": "Sciencefiction" },
+  "plank": {
+    "klein": "Net uit en binnenkort"
+  },
+  "genre": {
+    "0": "Alles",
+    "99": "Docu",
+    "27": "Horror",
+    "28": "Actie",
+    "18": "Drama",
+    "16": "Animatie",
+    "53": "Thriller",
+    "35": "Komedie",
+    "878": "Sciencefiction"
+  },
   "binnenkort": "Binnenkort",
   "netUit": "Net uit",
-  "vanaf": "In Nederland vanaf {datum}",
-  "sinds": "Sinds {datum} in Nederland",
+  "vanaf": "{inLand} vanaf {datum}",
+  "sinds": "Sinds {datum} {inLand}",
   "laden": "Laden…",
   "meerFilms": "Meer films",
   "zoeken": "Films zoeken…",

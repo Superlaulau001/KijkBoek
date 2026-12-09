@@ -32,7 +32,11 @@
     "terugFilters": "Back to all filters",
     "gegevensBackup": "Data and backup",
     "clips": "Clips",
-    "snelRaten": "Quick rate"
+    "snelRaten": "Quick rate",
+    "inLand": {
+      "NL": "in the Netherlands",
+      "US": "in the United States"
+    }
   },
   "tab": {
     "zoek": "Home",

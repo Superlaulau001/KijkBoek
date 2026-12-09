@@ -1,10 +1,22 @@
 {
-  "plank": { "klein": "Just out and coming soon" },
-  "genre": { "0": "All", "99": "Docs", "27": "Horror", "28": "Action", "18": "Drama", "16": "Animation", "53": "Thriller", "35": "Comedy", "878": "Science fiction" },
+  "plank": {
+    "klein": "Just out and coming soon"
+  },
+  "genre": {
+    "0": "All",
+    "99": "Docs",
+    "27": "Horror",
+    "28": "Action",
+    "18": "Drama",
+    "16": "Animation",
+    "53": "Thriller",
+    "35": "Comedy",
+    "878": "Science fiction"
+  },
   "binnenkort": "Coming soon",
   "netUit": "Just out",
-  "vanaf": "In the Netherlands from {datum}",
-  "sinds": "In the Netherlands since {datum}",
+  "vanaf": "{inLand} from {datum}",
+  "sinds": "{inLand} since {datum}",
   "laden": "Loading…",
   "meerFilms": "More films",
   "zoeken": "Finding films…",

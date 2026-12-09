@@ -3,7 +3,7 @@
 // Een tekst mag {naam}-plekken hebben: t('lijst.items', {n: 3}).
 // Meervoud: geef een object { one: '1 film', other: '{n} films' } en geef n mee; de vorm kiest
 // Intl.PluralRules voor de huidige taal (one/other, en zero/two/few/many voor talen die dat hebben).
-import { getSetting, onSettingChange } from '../settings.js';
+import { getSetting, onSettingChange, regio } from '../settings.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 
@@ -69,3 +69,8 @@ export function applyPageTexts(doc = document) {
   doc.documentElement.lang = taal;
   doc.querySelectorAll('[data-t-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.tAria)));
 }
+
+/** Losse landnaam in de app-taal: landNaam('NL') → 'Nederland' / 'Netherlands'. */
+export const landNaam = code => { try { return new Intl.DisplayNames(locale(), { type: 'region' }).of(code) } catch (e) { return code } };
+/** 'in Nederland' / 'in the Netherlands' voor de huidige regio (met lidwoord waar de taal dat vraagt). */
+export const inLand = () => t('ui.inLand.' + regio());

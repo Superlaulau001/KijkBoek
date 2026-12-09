@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nlWeek, dayRng, shuffle } from '../src/core/tijd.js';
+import { appWeek, dayRng, shuffle } from '../src/core/tijd.js';
 import { seasonNow } from '../src/core/seizoenen.js';
 import { setSetting } from '../src/core/settings.js';
 setSetting('taal', 'nl');
 
-test('nlWeek geeft de maandag van de NL-week', () => {
-  assert.equal(nlWeek(Date.UTC(2026, 11, 9, 12)), '2026-12-07');        // woensdag
-  assert.equal(nlWeek(Date.UTC(2026, 11, 6, 22, 30)), '2026-11-30');    // zondag 23:30 NL: nog de oude week
-  assert.equal(nlWeek(Date.UTC(2026, 11, 6, 23, 30)), '2026-12-07');    // maandag 00:30 NL: nieuwe week
+test('appWeek geeft de maandag van de NL-week', () => {
+  assert.equal(appWeek(Date.UTC(2026, 11, 9, 12)), '2026-12-07');        // woensdag
+  assert.equal(appWeek(Date.UTC(2026, 11, 6, 22, 30)), '2026-11-30');    // zondag 23:30 NL: nog de oude week
+  assert.equal(appWeek(Date.UTC(2026, 11, 6, 23, 30)), '2026-12-07');    // maandag 00:30 NL: nieuwe week
 });
 
 test('dayRng: zelfde seed geeft dezelfde reeks', () => {

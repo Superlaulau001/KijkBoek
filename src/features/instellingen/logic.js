@@ -2,11 +2,11 @@
 // Andere features voegen eigen stukken toe met registerSettingsPart (bijv. dev: backup, import: Letterboxd).
 import { store } from '../../core/store/index.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
-import { SERV, provList, toggleServ } from '../../core/diensten.js';
+import { SERV, provList, provKey, toggleServ } from '../../core/diensten.js';
 import { cacheSet } from '../../core/cache.js';
 import { screenInfo } from '../../core/viewport.js';
-import { getSetting, setSetting } from '../../core/settings.js';
-import { deviceLang, locale } from '../../core/i18n/index.js';
+import { getSetting, setSetting, regio } from '../../core/settings.js';
+import { t, deviceLang, locale, landNaam } from '../../core/i18n/index.js';
 
 const parts = { rijen: [], acties: [] };
 /**
@@ -40,9 +40,16 @@ export function isPersisted() {
 export const tmdbStatus = () => !T.key ? 'uit' : T.bad ? 'fout' : 'ok';
 
 /** Namen van je diensten, of null als je er nog geen hebt gekozen. */
+/**
+ * Namen van je gekozen diensten die in je regio beschikbaar zijn, of null als dat er geen zijn.
+ * Je keuze zelf blijft bewaard, ook voor diensten die hier niet bestaan. Lijst nog niet geladen: het aantal.
+ */
 export function mijnDienstNamen() {
   if (!SERV.size) return null;
-  return [...SERV].map(id => (provList().find(p => p[0] === id) || [0, '?'])[1]).join(', ');
+  const lijst = provList();
+  if (!lijst.length) return t('instellingen.aantalGekozen', { n: SERV.size });
+  const namen = lijst.filter(p => SERV.has(p[0])).map(p => p[1]);
+  return namen.length ? namen.join(', ') : null;
 }
 
 /** Diensten om uit te kiezen, met per dienst of hij gekozen is. */
@@ -62,7 +69,7 @@ export function laadDiensten({ klaar, fout }) {
     laden = true;
     tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }).then(j => {
       const l = (j.results || []).map(p => [p.provider_id, p.provider_name, p.logo_path, (p.display_priorities || {})[tmdbRegion()] ?? p.display_priority ?? 99]).sort((a, b) => a[3] - b[3]).slice(0, 32);
-      cacheSet('kb-provlist', l); laden = false; klaar();
+      cacheSet(provKey(), l); laden = false; klaar();
     }).catch(() => { laden = false; fout() });
   }
   return 'bezig';
@@ -83,4 +90,12 @@ export const toestelTaal = deviceLang;
 export function kiesTaal(k) {
   if (!['auto', 'nl', 'en'].includes(k) || getSetting('taal') === k) return false;
   setSetting('taal', k); return true;
+}
+
+/** Keuzes voor de regio (alleen getoond als flags.regioUS aan staat). */
+export const regioKeuzes = () => ['NL', 'US'].map(k => ({ k, naam: landNaam(k), aan: regio() === k }));
+/** Regio kiezen. Geeft true als hij veranderde (dan moet de app herladen). */
+export function kiesRegio(k) {
+  if (!['NL', 'US'].includes(k) || regio() === k) return false;
+  setSetting('regio', k); return true;
 }

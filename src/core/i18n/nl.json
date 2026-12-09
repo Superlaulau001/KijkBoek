@@ -32,7 +32,11 @@
     "terugFilters": "Terug naar alle filters",
     "gegevensBackup": "Gegevens en backup",
     "clips": "Clips",
-    "snelRaten": "Snel raten"
+    "snelRaten": "Snel raten",
+    "inLand": {
+      "NL": "in Nederland",
+      "US": "in de Verenigde Staten"
+    }
   },
   "tab": {
     "zoek": "Start",

@@ -33,6 +33,7 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 
   Geeft de vorige versie hetzelfde verschil, dan komt het niet door jouw wijziging.
 - Twijfel je of een verschil door timing komt (gegevens nog niet binnen), geef dan meer wachttijd na het herladen: `WACHT=25000 node tools/rooktest/rook.mjs …` (standaard 9000 ms).
+- 'Voor jou vandaag' (stap `tab-zoek`) en de stappen `persoon` en `zoeken` hangen af van hoeveel TMDB-gegevens al binnen zijn: ze kunnen per run verschillen, ook zonder wijziging. Draai bij twijfel twee keer.
 - TMDB bewaart antwoorden per exacte URL. Verander je de parameters van een aanroep (bijv. `append_to_response`), dan kan TMDB een versere versie geven (bijv. andere aanbevelingen). Dat is geen fout.
 - Is een verschil verklaard of bewust, maak dan de nieuwe uitvoer de referentie: kopieer `rooktest-uit.json` naar `rooktest-ref.json`.
 - De stappen gebruiken `__kb.store.films.get` en `__kb.store.exportAll()`. Verandert die vorm, pas dan `lijst-maken`, `beoordelen`, `kijklijst-aan`, `eind` en `wissen` in `rook.mjs` aan, en maak een nieuwe referentie.

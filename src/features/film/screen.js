@@ -2,7 +2,7 @@
 import { $ } from '../../core/dom.js';
 import { esc, fmtR, fmtDate, today } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
-import { t } from '../../core/i18n/index.js';
+import { t, inLand } from '../../core/i18n/index.js';
 import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
@@ -31,9 +31,9 @@ function toolsHtml() {
 function provHtml(m) {
   const w = m.wp || { flat: [], free: [], rent: [], buy: [] };
   const rows = [[t('film.streamen'), w.flat], [t('film.gratis'), w.free], [t('film.huren'), w.rent], [t('film.kopen'), w.buy]].filter(r => r[1] && r[1].length);
-  return `<div class="sect"><h4>${t('film.kijkenIn')}</h4>${rows.length ? rows.map(([n, a]) => `<div class="prov"><span>${n}</span><div class="logos">${a.slice(0, 8).map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" title="${esc(p[1])}" class="${SERV.has(p[0]) ? 'mine' : ''}" loading="lazy">`).join('')}</div></div>`).join('')
+  return `<div class="sect"><h4>${t('film.kijkenIn', { inLand: inLand() })}</h4>${rows.length ? rows.map(([n, a]) => `<div class="prov"><span>${n}</span><div class="logos">${a.slice(0, 8).map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" title="${esc(p[1])}" class="${SERV.has(p[0]) ? 'mine' : ''}" loading="lazy">`).join('')}</div></div>`).join('')
     + `<p class="small">${esc(rows[0][1].slice(0, 4).map(p => p[1]).join(', '))}${rows[0][1].length > 4 ? t('film.enMeer') : ''} · ${t('film.bronJustWatch')}</p>` + (w.link ? `<a class="linkbtn" href="${esc(w.link)}" target="_blank" rel="noopener">${t('film.alleOpties')}</a>` : '')
-    : `<p class="small" style="margin-top:0">${t('film.nietTeKijken')}</p>`}</div>`;
+    : `<p class="small" style="margin-top:0">${t('film.nietTeKijken', { inLand: inLand() })}</p>`}</div>`;
 }
 
 function detailHtml(f) {

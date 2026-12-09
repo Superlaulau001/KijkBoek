@@ -4,7 +4,7 @@ import { T } from '../../core/tmdb/client.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { docOf, lastDate, favs } from '../../core/films.js';
 import { pad, mean, daysAgo } from '../../core/format.js';
-import { nlDay, dayRng, shuffle } from '../../core/tijd.js';
+import { appDay, dayRng, shuffle } from '../../core/tijd.js';
 import { seasonNow } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 import { seasonItems } from './logic.js';
@@ -12,7 +12,7 @@ import { seasonItems } from './logic.js';
 /** Elke dag om 00:00 (NL) een nieuwe top 10: aanraders uit je hoge cijfers, oude kijklijstfilms en iets voor het seizoen. */
 export function forYou() {
   if (!T.key) return [];
-  const rnd = dayRng('voorjou-' + nlDay()), mix = a => shuffle(a, rnd);
+  const rnd = dayRng('voorjou-' + appDay()), mix = a => shuffle(a, rnd);
   const skip = id => { const d = docOf(id); return !!(d && (d.logs.length || d.watch)) };
   const score = new Map(), why = new Map();
   for (const d of S.docs.values()) {

@@ -1,5 +1,7 @@
 // Instellingen van dit toestel: taal, regio en feedback (trillen/geluid).
 // Bewaard onder 'kb-instellingen'. Geen persoonsgegevens, alleen voorkeuren.
+import { flags } from '../flags.js';
+
 const SLEUTEL = 'kb-instellingen';
 // taal: 'auto' (taal van het toestel), 'nl' of 'en'. regio: 'NL' (of 'US' als flags.regioUS aan staat).
 const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true };
@@ -23,3 +25,6 @@ export function setSetting(naam, waarde) {
 
 /** Luister naar wijzigingen. Geeft een stop-functie terug. */
 export function onSettingChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+/** De regio die de app gebruikt: 'US' alleen als flags.regioUS aan staat én gekozen is, anders 'NL'. */
+export const regio = () => (flags.regioUS && huidig.regio === 'US' ? 'US' : 'NL');

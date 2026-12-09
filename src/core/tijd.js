@@ -1,17 +1,19 @@
-// Dag en week volgens Nederlandse tijd, en een vaste 'toeval'-reeks per dag.
-// Zo krijgt iedereen in NL om 00:00 een nieuwe 'Voor jou vandaag', en vernieuwt de startpagina op maandag.
-// (Bij stap 7 laten meegaan met de regio.)
+// Dag en week volgens de tijd van de regio, en een vaste 'toeval'-reeks per dag.
+// NL: Nederlandse tijd, zodat iedereen in NL om 00:00 een nieuwe 'Voor jou vandaag' krijgt en de
+// startpagina op maandag vernieuwt. US: de tijdzone van het toestel (de VS hebben er meerdere).
 import { iso, today } from './format.js';
+import { regio } from './settings.js';
 
-const TZ = 'Europe/Amsterdam';
+/** Tijdzone van de regio (undefined = die van het toestel). */
+export const appTZ = () => (regio() === 'NL' ? 'Europe/Amsterdam' : undefined);
 
-/** Datum van vandaag in NL als 'jjjj-mm-dd'. */
-export const nlDay = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) } catch (e) { return today() } };
+/** Datum van vandaag in de regio als 'jjjj-mm-dd'. */
+export const appDay = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: appTZ(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) } catch (e) { return today() } };
 
-/** De maandag (jjjj-mm-dd) van de NL-week waarin tijdstip ts valt; een nieuwe week begint zondagnacht 00:00. */
-export function nlWeek(ts) {
+/** De maandag (jjjj-mm-dd) van de week (in de regio) waarin tijdstip ts valt; een nieuwe week begint zondagnacht 00:00. */
+export function appWeek(ts) {
   try {
-    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value);
+    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: appTZ(), year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value);
     const back = (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) + 6) % 7;
     return new Date(Date.UTC(+p.year, +p.month - 1, +p.day - back)).toISOString().slice(0, 10);
   } catch (e) { return iso(new Date(ts - ((new Date(ts).getDay() + 6) % 7) * 864e5)) }

@@ -10,7 +10,7 @@ export function fullOf(j){
   m.cast=(cr.cast||[]).slice(0,10).map(c=>[c.id,c.name,c.character||'',c.profile_path||'']);
   const nl=((j['watch/providers']||{}).results||{})[tmdbRegion()]||{};
   const pv=a=>(a||[]).slice().sort((x,y)=>(x.display_priority||0)-(y.display_priority||0)).map(p=>[p.provider_id,p.provider_name,p.logo_path]);
-  m.wp={link:nl.link||'',flat:pv(nl.flatrate),free:pv([...(nl.free||[]),...(nl.ads||[])]),rent:pv(nl.rent),buy:pv(nl.buy)};
+  m.wp={link:nl.link||'',flat:pv(nl.flatrate),free:pv([...(nl.free||[]),...(nl.ads||[])]),rent:pv(nl.rent),buy:pv(nl.buy)};m.wpr=tmdbRegion();   // voor welke regio wp geldt
   const v=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube');
   const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
   const recs=((j.recommendations||{}).results||[]).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
@@ -32,11 +32,13 @@ export const beschrijving=(m,taal)=>(m&&((m.ovt&&(m.ovt[taal]||m.ovt.en))||m.ov)
  * Zijn de gegevens van m goed genoeg, of moet de film (opnieuw) worden opgehaald?
  * full: ook details nodig; urgent: de gebruiker opent de film nu.
  * Opnieuw bij openen: ouder dan een week, of een oud record zonder beide beschrijvingen terwijl de app niet Engels is.
+ * Altijd opnieuw: streaminggegevens van een andere regio (oude records zonder wpr zijn voor NL opgehaald).
  */
-export function isGenoeg(m,{full,urgent,taal,nu=Date.now()}){
+export function isGenoeg(m,{full,urgent,taal,regio='NL',nu=Date.now()}){
   if(!m)return false;
   if(!full)return true;
   if(!m.full||m.b===undefined)return false;
+  if((m.wpr||'NL')!==regio)return false;
   if(urgent&&nu-(m.at||0)>7*864e5)return false;
   if(urgent&&taal!=='en'&&m.ovt===undefined)return false;
   return true;
