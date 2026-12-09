@@ -24,6 +24,5 @@
   "toegevoegd": "Toegevoegd aan “{naam}”",
   "uitGehaald": "Uit “{naam}” gehaald",
   "gemaakt": "Lijst “{naam}” gemaakt",
-  "verwijderd": "Lijst “{naam}” verwijderd",
-  "oudeTeruggezet": { "one": "1 oude lijst teruggezet", "other": "{n} oude lijsten teruggezet" }
+  "verwijderd": "Lijst “{naam}” verwijderd"
 }

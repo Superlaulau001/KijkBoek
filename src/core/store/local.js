@@ -3,9 +3,10 @@
 //
 // Omzetten v2 → v3 gebeurt in de upgrade-transactie van IndexedDB: die is alles-of-niets.
 // Eerst wordt de snapshot 'kb-voor-v3' bewaard; lukt dat niet, dan wordt er niets omgezet.
-// De oude store 'films' en de oude kb-*-sleutels blijven staan (archief tot stap 9).
-import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, RESERVE_V2, SNAPSHOT, BLIJFT_BIJ_WISSEN } from './schema.js';
-import { migreerV2, leesV2Prefs, snapshotVan, heeftV2 } from './migrate.js';
+// De oude store 'films' en de oude kb-*-sleutels blijven daarna nog 30 dagen staan als archief (onderhoudArchief).
+import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, RESERVE_V2, SNAPSHOT, BLIJFT_BIJ_WISSEN, V3_SINDS, ARCHIEF_SLEUTELS, ARCHIEF_PREFIXEN } from './schema.js';
+import { migreerV2, leesV2Prefs, snapshotVan, heeftV2, aantallenVan } from './migrate.js';
+import { archiefBesluit } from './archief.js';
 import { nu } from './records.js';
 
 let db = null, reserve = false;
@@ -13,6 +14,8 @@ const mem = {};   // reserve-modus: records per store (id → record), gespiegel
 
 const lsLees = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def } catch (e) { return def } };
 const leesV2 = films => ({ films, ...leesV2Prefs(k => lsLees(k, null), V2_PREFS) });
+/** Na het omzetten: wanneer en hoeveel records ({films, logs, lists}); nodig om het archief later veilig op te ruimen. */
+const zetSinds = (aantal, at = Date.now()) => { try { localStorage.setItem(V3_SINDS, JSON.stringify({ at, ...aantal })) } catch (e) {} };
 
 /**
  * Opent de opslag en zet zo nodig de oude gegevens (v2) om.
@@ -23,7 +26,7 @@ const leesV2 = films => ({ films, ...leesV2Prefs(k => lsLees(k, null), V2_PREFS)
 export async function open({ user_id, onBlocked = () => {} }) {
   if (db) { db.close(); db = null; }
   reserve = false;
-  let omzetten = false;
+  let omzetten = false, aantal = null;
   try {
     db = await new Promise((res, rej) => {
       const r = indexedDB.open(DB_NAAM, DB_VERSIE);
@@ -39,6 +42,7 @@ export async function open({ user_id, onBlocked = () => {} }) {
             localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts));   // gooit bij een volle opslag → niets omzetten
             const recs = migreerV2(v2, { user_id, ts });
             for (const s of EIGEN) { const st = tx.objectStore(s); recs[s].forEach(x => st.put(x)); }
+            aantal = aantallenVan(recs);
           } catch (err) { console.error('Omzetten naar v3 mislukt:', err); tx.abort(); }
         };
       };
@@ -47,6 +51,7 @@ export async function open({ user_id, onBlocked = () => {} }) {
       r.onblocked = () => onBlocked();   // niet opgeven: wacht tot het andere tabblad dicht is
     });
     db.onversionchange = () => db.close();   // een nieuwere versie wil openen: niet in de weg zitten
+    if (omzetten && aantal) zetSinds(aantal);
     return 'ok';
   } catch (e) {
     db = null;
@@ -66,6 +71,7 @@ function openReserve(user_id) {
       try {
         if (heeftV2(v2)) { localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts)); recs = migreerV2(v2, { user_id, ts }); }
         for (const s of ['logs', 'lists', 'prefs', 'films_v3']) localStorage.setItem(RESERVE[s], JSON.stringify(recs[s]));   // films_v3 als laatste = 'omgezet'
+        if (heeftV2(v2)) zetSinds(aantallenVan(recs));
       } catch (e) { for (const s of EIGEN) localStorage.removeItem(RESERVE[s]); return 'migratie-mislukt'; }
     }
     for (const s of EIGEN) mem[s] = new Map(lsLees(RESERVE[s], []).map(x => [x.id, x]));
@@ -118,6 +124,45 @@ export async function wisAlles() {
   const weg = [];
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^kb3?-/.test(k) && !BLIJFT_BIJ_WISSEN.includes(k)) weg.push(k); }
   weg.forEach(k => localStorage.removeItem(k));
+}
+
+// ---------- v2-archief ----------
+const archiefSleutels = () => {
+  const l = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (ARCHIEF_SLEUTELS.includes(k) || ARCHIEF_PREFIXEN.some(p => k.startsWith(p)))) l.push(k); }
+  return l;
+};
+const heeftOudeStore = () => !reserve && db && db.objectStoreNames.contains(OUDE_FILMS);
+const oudeFilms = () => (heeftOudeStore() ? getAll(OUDE_FILMS) : Promise.resolve(reserve ? lsLees(RESERVE_V2, []) : []));
+const tel = s => (reserve ? Promise.resolve((mem[s] || new Map()).size)
+  : new Promise((res, rej) => { const r = db.transaction(s).objectStore(s).count(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+
+/**
+ * Bij elke start: 30 dagen na het omzetten het v2-archief opruimen (oude store leegmaken, archiefsleutels en
+ * kb-v3-sinds weg), maar alleen als v3 minstens zoveel records heeft als het omzetten opleverde (zacht
+ * verwijderde tellen mee). Anders niets doen en een waarschuwing in de console. Toestellen die al omgezet
+ * waren zonder kb-v3-sinds krijgen die nu, met de aantallen van een proef-omzetting van het archief.
+ * → 'geen' (geen archief) | 'wachten' | 'opruimen' | 'te-weinig' | 'onbekend'
+ */
+export async function onderhoudArchief(nu = Date.now()) {
+  if (!db && !reserve) return 'geen';
+  const sinds = lsLees(V3_SINDS, null);
+  if (!sinds) {
+    const oud = await oudeFilms();
+    if (!oud.length && !archiefSleutels().length) return 'geen';
+    zetSinds(aantallenVan(migreerV2(leesV2(oud), { user_id: 'tel', ts: new Date(nu).toISOString() })), nu);
+    return 'wachten';
+  }
+  const v3 = { films: await tel('films_v3'), logs: await tel('logs'), lists: await tel('lists') };
+  const besluit = archiefBesluit(sinds, v3, nu);
+  if (besluit === 'te-weinig' || besluit === 'onbekend') console.warn('v2-archief niet opgeruimd (' + besluit + '): omgezet', sinds, 'nu in v3', v3);
+  if (besluit !== 'opruimen') return besluit;
+  if (heeftOudeStore()) await new Promise((res, rej) => {
+    const t = db.transaction(OUDE_FILMS, 'readwrite'); t.objectStore(OUDE_FILMS).clear();
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+  });
+  [...archiefSleutels(), V3_SINDS].forEach(k => localStorage.removeItem(k));
+  return 'opruimen';
 }
 
 // ---------- TMDB-cache (geen eigen gegevens, wordt nooit gesynchroniseerd) ----------

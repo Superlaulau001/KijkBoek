@@ -4,6 +4,7 @@ import {
   nieuwId, isUuid, filmRecord, logRecord, lijstRecord, voorkeurRecord,
   aangemaaktFilm, aangemaaktLog, meta
 } from './records.js';
+import { toStep } from '../format.js';
 
 const isDoc = d => d && typeof d === 'object' && typeof d.key === 'string' && d.key && d.id != null;
 
@@ -29,6 +30,7 @@ export const snapshotVan = (v2, ts) => JSON.stringify({
  * Dubbele films (zelfde key) kunnen alleen in de reserve-opslag voorkomen: dan wint de nieuwste (upd).
  */
 export function migreerV2(v2, { user_id, ts }) {
+  const ster = r => (r ? toStep(r) : null);   // heel oude gegevens: cijfers 1–100 → stappen van 2 (was de herstelactie starsOnce)
   const out = { films_v3: [], logs: [], lists: [], prefs: [] };
 
   const perKey = new Map();
@@ -38,8 +40,9 @@ export function migreerV2(v2, { user_id, ts }) {
     if (!ex || (d.upd || 0) > (ex.upd || 0)) perKey.set(d.key, d);
   }
   const logIds = new Set();
-  for (const d of perKey.values()) {
-    const logs = (Array.isArray(d.logs) ? d.logs : []).filter(l => l && typeof l === 'object');
+  for (let d of perKey.values()) {
+    const logs = (Array.isArray(d.logs) ? d.logs : []).filter(l => l && typeof l === 'object').map(l => ({ ...l, r: ster(l.r) }));
+    d = { ...d, rating: ster(d.rating) };
     out.films_v3.push(filmRecord({ ...d, logs }, nieuwId(), meta(user_id, aangemaaktFilm({ ...d, logs }, ts), ts)));
     for (const l of logs) {
       const id = isUuid(l.id) && !logIds.has(l.id) ? l.id : nieuwId(); logIds.add(id);
@@ -57,3 +60,6 @@ export function migreerV2(v2, { user_id, ts }) {
   }
   return out;
 }
+
+/** Aantal records dat het omzetten opleverde (of zou opleveren): {films, logs, lists}. */
+export const aantallenVan = recs => ({ films: recs.films_v3.length, logs: recs.logs.length, lists: recs.lists.length });

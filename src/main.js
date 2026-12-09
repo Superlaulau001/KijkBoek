@@ -8,7 +8,6 @@ import './features/index.js';
 import { $ } from './core/dom.js';
 import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
-import { runFixes } from './core/store/fixes.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
 import { toast } from './core/toast.js';
 import { registerRoute, navigate } from './core/router.js';
@@ -24,7 +23,6 @@ import { SERV } from './core/diensten.js';
 import { milestones } from './core/films.js';
 import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
-import { oldListsOnce } from './features/lijsten/logic.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 document.documentElement.style.setProperty('--track', TRACK);   // kleurverloop van de cijferbalk
@@ -40,8 +38,6 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
   if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
   await loadMetaCache();   // laat verlopen TMDB-gegevens meteen weg (6-maandenregel)
-  const n = oldListsOnce(); await runFixes();
-  if (n) setTimeout(() => toast(t('lijsten.oudeTeruggezet', { n })), 4800);
   initSheetSwipe();
   render(); orient();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan

@@ -24,6 +24,5 @@
   "toegevoegd": "Added to “{naam}”",
   "uitGehaald": "Removed from “{naam}”",
   "gemaakt": "List “{naam}” created",
-  "verwijderd": "List “{naam}” deleted",
-  "oudeTeruggezet": { "one": "1 old list restored", "other": "{n} old lists restored" }
+  "verwijderd": "List “{naam}” deleted"
 }

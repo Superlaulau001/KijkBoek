@@ -78,6 +78,8 @@ export const store = {
     toestand = r === 'reserve' ? 'reserve' : 'toestel';
     let filmsOk = true;
     try { await laden(); } catch (e) { filmsOk = false; }
+    // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
+    if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
     startSync();
     emit({ type: 'init' });
     return { filmsOk };

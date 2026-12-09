@@ -16,9 +16,6 @@
     "mijlpaalTotaal": "{n} films logged",
     "mijlpaalJaar": "{n} films in {y}",
     "terugNaar": "Back to {naam}",
-    "herstelMislukt": "Repair didn't work. Please reopen the app.",
-    "opruimenMislukt": "Cleanup didn't work. Please reopen the app.",
-    "cijfersInSterren": "Your ratings are now in stars",
     "filmsOpgeruimd": {
       "one": "1 film tidied up: one viewing per film, with your latest rating",
       "other": "{n} films tidied up: one viewing per film, with your latest rating"

@@ -16,9 +16,6 @@
     "mijlpaalTotaal": "{n} films gelogd",
     "mijlpaalJaar": "{n} films in {y}",
     "terugNaar": "Terug naar {naam}",
-    "herstelMislukt": "Herstel is niet gelukt. Open de app opnieuw.",
-    "opruimenMislukt": "Opruimen is niet gelukt. Open de app opnieuw.",
-    "cijfersInSterren": "Je cijfers staan nu in sterren",
     "filmsOpgeruimd": {
       "one": "1 film opgeruimd: één kijkbeurt per film, met je laatste cijfer",
       "other": "{n} films opgeruimd: één kijkbeurt per film, met je laatste cijfer"

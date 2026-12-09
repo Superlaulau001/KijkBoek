@@ -84,14 +84,14 @@ test('store: niet klaar na mislukte migratie, weigert schrijven', async () => {
   await assert.rejects(store.prefs.set('diensten', [1]));
 });
 
-test('alles wissen leegt v3, de oude store, kb-voor-v3 en kb-* (fix-vlaggen blijven)', async () => {
+test('alles wissen leegt v3, de oude store, kb-voor-v3 en alle kb-* (ook de fix-vlaggen)', async () => {
   await local.open({ user_id: 'lokaal' });
   await local.wisAlles();
   for (const s of ['films_v3', 'logs', 'lists', 'prefs']) assert.equal((await local.alleRecords(s)).length, 0, s);
   const db = await rauw();
   assert.equal((await alles(db, 'films')).length, 0, 'oude store leeg');
   db.close();
-  assert.deepEqual([...mem.keys()], ['kb-fix-rw1']);
+  assert.deepEqual([...mem.keys()], [], 'geen kb-sleutels meer (herstelacties zijn weg sinds stap 9)');
 });
 
 test('store op IndexedDB: weghalen en opnieuw opslaan geeft geen dubbel record', async () => {

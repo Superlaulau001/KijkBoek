@@ -4,8 +4,9 @@
 // en dirty (1 = nog niet gesynchroniseerd, 0 = wel). dirty is 0/1 en geen true/false, omdat
 // IndexedDB booleans niet kan indexeren.
 //
-// De oude store 'films' (versie 2, sleutel 'key') blijft als archief staan tot stap 9;
-// er wordt niet meer naar geschreven. 'Alles wissen' maakt hem wel leeg.
+// De oude store 'films' (versie 2, sleutel 'key') is het archief: er wordt niet meer naar geschreven.
+// 30 dagen na het omzetten wordt hij geleegd (zie archief.js); 'Alles wissen' maakt hem meteen leeg.
+// De store zelf blijft bestaan: het omzetten leest hem nog op toestellen die later van v2 komen.
 
 export const DB_NAAM = 'kijkboek';
 export const DB_VERSIE = 3;
@@ -38,5 +39,11 @@ export const RESERVE = { films_v3: 'kb3-films', logs: 'kb3-logs', lists: 'kb3-li
 export const RESERVE_V2 = 'kb-docs';
 /** Kopie van alle v2-gegevens, gemaakt vlak vóór het omzetten. */
 export const SNAPSHOT = 'kb-voor-v3';
-/** Blijven staan bij 'Alles wissen': anders draaien de herstelacties opnieuw op een backup-import. */
-export const BLIJFT_BIJ_WISSEN = ['kb-fix-lb1', 'kb-fix-rw1', 'kb-fix-sterren1', 'kb-meta'];
+/** Wanneer is er omgezet, en hoeveel records leverde dat op: {at, films, logs, lists}. */
+export const V3_SINDS = 'kb-v3-sinds';
+/** Het archief in localStorage (van de oude app); weg 30 dagen na het omzetten. */
+export const ARCHIEF_SLEUTELS = ['kb-docs', 'kb-lijsten', 'kb-mensen', 'kb-services', 'kb-swipe-nee', 'kb-lists', 'kb-tmdb'];
+export const ARCHIEF_PREFIXEN = ['kb-voor-', 'kb-fix-'];
+export const ARCHIEF_DAGEN = 30;
+/** Blijft staan bij 'Alles wissen': de TMDB-cache van de reserve-opslag (geen eigen gegevens). */
+export const BLIJFT_BIJ_WISSEN = ['kb-meta'];

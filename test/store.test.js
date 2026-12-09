@@ -88,7 +88,7 @@ test('exportAll heeft de vorm van de backup (versie 2), kijkbeurten met id', () 
   assert.ok(x.films.find(d => d.key === 'm1').logs[0].id);
 });
 
-test('alles wissen: echt weg, ook archief en kb-*, behalve de fix-vlaggen', async () => {
+test('alles wissen: echt weg, ook archief en alle kb-* (ook de fix-vlaggen)', async () => {
   const seen = []; const stop = store.subscribe(e => seen.push(e.type));
   await store.wisAlles();
   stop();
@@ -97,5 +97,5 @@ test('alles wissen: echt weg, ook archief en kb-*, behalve de fix-vlaggen', asyn
   assert.deepEqual(store.prefs.get('diensten', []), []);
   for (const k of ['kb3-films', 'kb3-logs', 'kb3-lists', 'kb3-prefs', 'kb-docs', 'kb-lijsten', 'kb-services', 'kb-voor-v3', 'kb-instellingen', 'kb-provlist'])
     assert.equal(mem.has(k), false, k + ' is gewist');
-  assert.equal(mem.get('kb-fix-rw1'), '1', 'fix-vlag blijft');
+  assert.equal(mem.has('kb-fix-rw1'), false, 'fix-vlag ook weg (herstelacties zijn weg sinds stap 9)');
 });

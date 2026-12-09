@@ -1,7 +1,6 @@
 // Lijsten: eigen verzamelingen naast de kijklijst.
 // Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film bovenaan; bewaard via store.lists.
 import { store } from '../../core/store/index.js';
-import { cacheGet, cacheDel } from '../../core/cache.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
@@ -69,12 +68,6 @@ export function mergeLists(ls) {
   }
   if (n) { bewaar(store.lists.putMany([...changed])); touchLists() }
   return n;
-}
-/** Eenmalig: lijsten uit de allereerste opslagplek (kb-lists) overnemen. */
-export function oldListsOnce() {
-  const old = cacheGet('kb-lists', null); if (old === null) return 0;
-  const n = mergeLists(Array.isArray(old) ? old : []);
-  cacheDel('kb-lists'); return n;
 }
 
 /* --- 6-maandenregel (core/tmdb/bewaar.js): de titels in je lijsten komen van TMDB --- */
