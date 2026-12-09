@@ -28,6 +28,16 @@ core:  store ── eigen gegevens (offline-first, sync)
 
 Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en `core/realtime` slaat geen eigen gegevens op.
 
+### core/store in het kort
+
+- `await store.init()`: opent de opslag en laadt de gegevens van de ingelogde gebruiker in de lokale cache.
+- **Schrijven is async** (`await store.films.put(d)`, `remove`, `putMany`, `clear`, `prefs.set`): straks zit er sync achter.
+- **Lezen uit de lokale cache is direct** (`store.films.get(key)`, `all()`, `prefs.get(naam, standaard)`): offline-first, de gegevens staan altijd lokaal klaar.
+- `store.subscribe(fn)`: seintje bij elke wijziging (straks ook als er sync binnenkomt); schermen tekenen zich dan opnieuw.
+- `store.tmdbCache`: TMDB-gegevens; geen eigen gegevens, nooit gesynchroniseerd.
+- `store.exportAll()` ('Mijn gegevens downloaden') en `store.status()`.
+- Nu nog bovenop de oude opslag (IndexedDB `kijkboek` v2 + `kb-*`). Stap 6 voegt `id`, `user_id`, `updated_at`, `deleted_at`, `dirty` toe en maakt kijkbeurten en lijsten eigen records.
+
 ## Auth
 
 `core/auth` geeft de huidige gebruiker. Nu is dat altijd `{id: 'lokaal'}`. In fase 1 wordt dat de Supabase-sessie (Apple + e-mail).

@@ -11,6 +11,7 @@ import { saveBar, hideSaveBar } from '../core/savebar.js';
 import { T, isTmdb, tmdb, tmdbLang, tmdbRegion } from '../core/tmdb/client.js';
 import { IMG } from '../core/tmdb/images.js';
 import { metaOf, fullOf } from '../core/tmdb/map.js';
+import { store } from '../core/store/index.js';
 /* ============ hulpjes ============ */
 const keyOf=id=>'m'+id;
 const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
@@ -20,51 +21,14 @@ const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d
 document.documentElement.style.setProperty('--track',TRACK);
 
 /* ============ opslag: IndexedDB op de telefoon (met reserve in localStorage) ============ */
-const Store={
-  db:null,ls:false,
-  async open(){
-    try{
-      this.db=await new Promise((res,rej)=>{const r=indexedDB.open('kijkboek',2);
-        r.onupgradeneeded=()=>{const db=r.result;
-          if(!db.objectStoreNames.contains('films'))db.createObjectStore('films',{keyPath:'key'});
-          if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'})};
-        r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
-    }catch(e){this.ls=true}
-  },
-  async all(){
-    if(this.ls){try{return JSON.parse(localStorage.getItem('kb-docs')||'[]')}catch(e){return[]}}
-    return new Promise((res,rej)=>{const r=this.db.transaction('films').objectStore('films').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-  },
-  write(fn){
-    if(this.ls){localStorage.setItem('kb-docs',JSON.stringify([...S.docs.values()]));return Promise.resolve()}
-    return new Promise((res,rej)=>{const t=this.db.transaction('films','readwrite');fn(t.objectStore('films'));
-      t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'))});
-  },
-  put(d){return this.write(s=>s.put(d))},
-  putMany(list){return this.write(s=>list.forEach(d=>s.put(d)))},
-  del(key){return this.write(s=>s.delete(key))},
-  clear(){return this.write(s=>s.clear())},
-  async metaAll(){
-    if(this.ls){try{return JSON.parse(localStorage.getItem('kb-meta')||'[]')}catch(e){return[]}}
-    return new Promise((res,rej)=>{const r=this.db.transaction('meta').objectStore('meta').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-  },
-  metaPut(list){
-    if(this.ls){try{localStorage.setItem('kb-meta',JSON.stringify([...META.values()].filter(m=>S.docs.has(keyOf(m.id)))))}catch(e){}return Promise.resolve()}
-    return new Promise(res=>{const t=this.db.transaction('meta','readwrite');const st=t.objectStore('meta');list.forEach(m=>st.put(m));t.oncomplete=res;t.onerror=res;t.onabort=res});
-  }
-};
-let persistAsked=false;
-async function askPersist(){
-  if(persistAsked)return;persistAsked=true;
-  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
-}
+const askPersist=()=>store.askPersist();
 
 /* ============ staat ============ */
 /* Clips staat tijdelijk uit, zodat de app geen YouTube-spelers gebruikt en de YouTube-regels nog niet gelden.
    Alle code van Clips (zoek op "clips: trailers") blijft bewaard: zet dit op true om Clips terug te zetten. */
-const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false,cv:'films',cpk:'dir',cpmin:1};
-let SERV=new Set(load('kb-services',[])); // id's van je streamingdiensten
-const saveServ=()=>localStorage.setItem('kb-services',JSON.stringify([...SERV]));
+const S={docs:store.films.cache,films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false,cv:'films',cpk:'dir',cpmin:1};
+let SERV=new Set(store.prefs.get('diensten',[])); // id's van je streamingdiensten
+const saveServ=()=>store.prefs.setSync('diensten',[...SERV]);
 
 /* ============ TMDB: posters, details, streaming (eigen sleutel op dit toestel) ============ */
 const META=new Map();            // tmdb-id -> {id,t,ot,y,p, full?, at, rt, g, ov, dir, cast, wp, tr, rec}
@@ -91,7 +55,7 @@ function pump(){
 function wantAllDocs(){for(const d of S.docs.values())if(!d.custom)want(d.id,true)}
 function refreshWatchlist(){if(!navigator.onLine)return;for(const d of S.docs.values()){if(!d.watch||d.custom)continue;const m=META.get(d.id);if(m&&m.full&&Date.now()-(m.at||0)>7*864e5)want(d.id,true,true)}}
 function dirty(){clearTimeout(dirtyT);dirtyT=setTimeout(()=>{
-  if(pend.length){Store.metaPut(pend);pend=[]}
+  if(pend.length){store.tmdbCache.putMany(pend);pend=[]}
   S.ver++;if(S.tab==='browse'){renderResults();built.browse=S.ver;prerender()}else render(false);
   refreshSheet();
 },180)}
@@ -125,7 +89,7 @@ function onlineSearch(){
 async function saveDoc(d){
   d.upd=Date.now();S.ver++;
   const empty=!d.custom&&!d.watch&&!d.fav&&!d.logs.length&&!d.rating;
-  const go=async()=>{if(empty){S.docs.delete(d.key);await Store.del(d.key)}else{S.docs.set(d.key,d);await Store.put(d)}};
+  const go=async()=>{if(empty)await store.films.remove(d.key);else await store.films.put(d)};
   try{await go();askPersist();return true}
   catch(e){
     // opslag vol? eerst de poster-cache opruimen: je cijfers gaan altijd voor
@@ -133,7 +97,7 @@ async function saveDoc(d){
     catch(e2){toast('Opslaan is niet gelukt. Probeer het opnieuw.');return false}
   }
 }
-async function removeDoc(d){S.docs.delete(d.key);S.ver++;try{await Store.del(d.key)}catch(e){toast('Verwijderen is niet gelukt.')}}
+async function removeDoc(d){S.ver++;try{await store.films.remove(d.key)}catch(e){toast('Verwijderen is niet gelukt.')}}
 function docFor(f){return S.docs.get(keyOf(f.id))||{key:keyOf(f.id),id:f.id,t:f.t,custom:!!f.custom,rating:null,watch:false,logs:[]}}
 const byDate=(a,b)=>(a.d||'').localeCompare(b.d||'')||(a.at||0)-(b.at||0);
 const latest=d=>d.logs.length?[...d.logs].sort(byDate)[d.logs.length-1]:null;
@@ -1031,7 +995,7 @@ function tintFor(id,cb){
   img.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=36;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,24,36);
     const d=x.getImageData(0,0,24,36).data;let r=0,g=0,b=0,w=0;
     for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx?(mx-mn)/mx:0,wt=.08+sat*sat*(mx/255);r+=R*wt;g+=G*wt;b+=B*wt;w+=wt}
-    m.c=calmColor(r/w,g/w,b/w);Store.metaPut([m]);cb(m.c)}catch(e){m.c=false}};
+    m.c=calmColor(r/w,g/w,b/w);store.tmdbCache.putMany([m]);cb(m.c)}catch(e){m.c=false}};
   img.onerror=()=>{m.c=false};
   img.src=IMG+'w92'+m.p+'?kleur=1';
 }
@@ -1157,8 +1121,8 @@ document.addEventListener('keydown',e=>{if(!cur||e.target.id!=='srow')return;
 
 /* --- persoon --- */
 /* mensen geef je geen cijfer: met een hartje zet je ze bij je favoriete makers in je profiel */
-let LIKES=load('kb-mensen',[]);if(!Array.isArray(LIKES))LIKES=[];
-function saveLikes(){try{localStorage.setItem('kb-mensen',JSON.stringify(LIKES))}catch(e){toast('Bewaren is niet gelukt')}}
+let LIKES=store.prefs.get('mensen',[]);if(!Array.isArray(LIKES))LIKES=[];
+function saveLikes(){try{store.prefs.setSync('mensen',LIKES)}catch(e){toast('Bewaren is niet gelukt')}}
 function likeToggle(desc){
   const i=LIKES.findIndex(x=>x.id===desc.id);
   if(i>=0)LIKES.splice(i,1);else LIKES.unshift({id:desc.id,name:desc.name,ph:desc.ph||'',at:Date.now()});
@@ -1262,7 +1226,7 @@ function drawSettings(desc){
   <div class="kv"><span>Op kijklijst</span><b>${docs.filter(d=>d.watch).length}</b></div>
   <div class="kv"><span>Lijsten</span><b>${LISTS.length}</b></div>
   <div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>
-  <div class="kv"><span>Opslag</span><b id="pers">${Store.ls?'Reserve-opslag':'Op dit toestel'}</b></div>
+  <div class="kv"><span>Opslag</span><b id="pers">${store.status().opslag==='reserve'?'Reserve-opslag':'Op dit toestel'}</b></div>
   <div class="kv"><span>Scherm</span><b style="font-weight:500;font-size:13px">${screenInfo()}</b></div>
   </div>
   <div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
@@ -1297,7 +1261,7 @@ function drawServices(){
   <div class="acts"><button class="btn pri" data-act="back">Klaar</button></div>`);
 }
 async function exportBackup(){
-  const data={app:'KijkBoek',versie:2,gemaakt:new Date().toISOString(),films:[...S.docs.values()],lijsten:LISTS,diensten:[...SERV],mensen:LIKES};
+  const data=store.exportAll();
   const name='kijkboek-backup-'+today()+'.json';
   const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
   let file=null;try{file=new File([blob],name,{type:'application/json'})}catch(e){}
@@ -1327,7 +1291,7 @@ async function importBackup(file){
   if(!ok.length&&!ls.length){toast('Geen films gevonden in dit bestand');return}
   const write=[];let added=0,updated=0;
   for(const d of ok){const ex=S.docs.get(d.key);if(!ex){added++;write.push(d)}else if((d.upd||0)>(ex.upd||0)){updated++;write.push(d)}}
-  try{await Store.putMany(write);write.forEach(d=>S.docs.set(d.key,d));askPersist()}catch(e){toast('Terugzetten is niet gelukt');return}
+  try{await store.films.putMany(write);askPersist()}catch(e){toast('Terugzetten is niet gelukt');return}
   const fromLists=mergeLists(ls);
   if(!SERV.size&&data&&Array.isArray(data.diensten)){SERV=new Set(data.diensten.filter(Number.isFinite));saveServ()}
   if(data&&Array.isArray(data.mensen)){data.mensen.forEach(p=>{if(p&&Number.isFinite(p.id)&&p.name&&!LIKES.some(x=>x.id===p.id))LIKES.push({id:p.id,name:String(p.name).slice(0,200),ph:String(p.ph||''),at:p.at||0})});saveLikes()}
@@ -1451,7 +1415,7 @@ async function importLetterboxd(fileList){
       recompute(d);d.upd=Date.now();
     }
     const docs=[...out.values()].filter(d=>d.logs.length||d.watch);
-    try{await Store.putMany(docs);docs.forEach(d=>S.docs.set(d.key,d));askPersist()}catch(e){toast('Importeren is niet gelukt');closeSheet();return}
+    try{await store.films.putMany(docs);askPersist()}catch(e){toast('Importeren is niet gelukt');closeSheet();return}
     const lg=list.flatMap(x=>x.logs).map(l=>l.d).sort();
     LB.res={films:docs.filter(d=>d.logs.length).length,logs:lg.length,from:(lg[0]||'').slice(0,4),to:(lg[lg.length-1]||'').slice(0,4),
       revs:list.reduce((s,x)=>s+x.logs.filter(l=>l.rev).length,0),watch:docs.filter(d=>d.watch).length,own};
@@ -1688,7 +1652,7 @@ document.addEventListener('click',async e=>{
   if(act==='keydel'){localStorage.removeItem('kb-tmdb');T.key='';T.bad=false;onl={q:'',res:[]};drawTop();render();toast('TMDB-sleutel verwijderd');return}
   if(act==='wipe'){
     const dsc=topS();
-    if(dsc.confirm){await Store.clear().catch(()=>{});S.docs.clear();LISTS=[];saveLists();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
+    if(dsc.confirm){await store.films.clear().catch(()=>{});LISTS=[];saveLists();render();dsc.confirm=false;drawTop();toast('Alles gewist');return}
     dsc.confirm=true;drawTop();return}
   if(act==='revmore'){moreReviews(+b.dataset.id);return}
   if(act==='revopen'){const r=b.closest('.rev'),t=topS(),st=t&&REV.get(t.id);r.classList.add('open');b.remove();if(st)(st.open||(st.open=new Set())).add(+r.dataset.i);return}
@@ -1833,7 +1797,7 @@ async function fixLetterboxdOnce(){
   }
   if(changed.length){
     try{localStorage.setItem('kb-voor-herstel',JSON.stringify(before))}catch(e){}
-    try{await Store.putMany(changed)}catch(e){toast('Herstel is niet gelukt. Open de app opnieuw.');return 0}
+    try{await store.films.putMany(changed)}catch(e){toast('Herstel is niet gelukt. Open de app opnieuw.');return 0}
   }
   localStorage.setItem('kb-fix-lb1','1');
   return changed.length;
@@ -1851,7 +1815,7 @@ async function starsOnce(){
   }
   if(changed.length){
     try{localStorage.setItem('kb-voor-sterren',JSON.stringify(before))}catch(e){}
-    try{await Store.putMany(changed)}catch(e){return 0}
+    try{await store.films.putMany(changed)}catch(e){return 0}
   }
   localStorage.setItem('kb-fix-sterren1','1');
   return changed.length;
@@ -1870,7 +1834,7 @@ async function mergeRewatchesOnce(){
   }
   if(changed.length){
     try{localStorage.setItem('kb-voor-herstel2',JSON.stringify(before))}catch(e){}
-    try{await Store.putMany(changed)}catch(e){toast('Opruimen is niet gelukt. Open de app opnieuw.');return 0}
+    try{await store.films.putMany(changed)}catch(e){toast('Opruimen is niet gelukt. Open de app opnieuw.');return 0}
   }
   localStorage.setItem('kb-fix-rw1','1');
   return changed.length;
@@ -1878,8 +1842,8 @@ async function mergeRewatchesOnce(){
 
 /* ============ lijsten: eigen verzamelingen naast de kijklijst ============ */
 // Bewaard in localStorage als [{id,name,items:[{id,t,at}],at,upd}], nieuwste film bovenaan.
-let LISTS=load('kb-lijsten',[]);if(!Array.isArray(LISTS))LISTS=[];
-function saveLists(){try{localStorage.setItem('kb-lijsten',JSON.stringify(LISTS));return true}catch(e){toast('Lijst bewaren is niet gelukt');return false}}
+let LISTS=store.prefs.get('lijsten',[]);if(!Array.isArray(LISTS))LISTS=[];
+function saveLists(){try{store.prefs.setSync('lijsten',LISTS);return true}catch(e){toast('Lijst bewaren is niet gelukt');return false}}
 const listOf=lid=>LISTS.find(l=>l.id===lid);
 const inList=(L,id)=>L.items.some(x=>String(x.id)===String(id));
 const listsWith=id=>LISTS.filter(L=>inList(L,id));
@@ -1984,8 +1948,8 @@ function oldListsOnce(){
 /* ============ snel raten: swipe door bekende films ============ */
 // Rechts = gezien (zonder cijfer), links = niet gezien, omhoog = wil ik zien. Tik of veeg over de sterren = gezien met dat cijfer.
 // Snel geraten films krijgen een kijkbeurt zonder datum, zodat 'Je maand' en je jaaroverzicht blijven kloppen.
-const SW={open:false,items:[],page:0,busy:false,done:false,err:'',n:0,undo:[],anim:false,star:0,sdrag:false,nee:new Set(load('kb-swipe-nee',[]))};
-function swSaveNee(){try{localStorage.setItem('kb-swipe-nee',JSON.stringify([...SW.nee].slice(-6000)))}catch(e){}}
+const SW={open:false,items:[],page:0,busy:false,done:false,err:'',n:0,undo:[],anim:false,star:0,sdrag:false,nee:new Set(store.prefs.get('swipeNee',[]))};
+function swSaveNee(){try{store.prefs.setSync('swipeNee',[...SW.nee].slice(-6000))}catch(e){}}
 const swHas=id=>{const d=S.docs.get(keyOf(id));return !!(d&&(d.logs.length||d.watch))||SW.nee.has(id)};
 function swipeCta(){
   if(!T.key)return'';
@@ -2201,9 +2165,9 @@ function drawChat(desc){
 
 /* ============ start ============ */
 (async()=>{
-  await Store.open();
-  try{for(const d of await Store.all())if(d&&d.key)S.docs.set(d.key,d)}catch(e){toast('Je gegevens konden niet worden geladen')}
-  try{for(const m of await Store.metaAll())if(m&&m.id)META.set(m.id,m)}catch(e){}
+  const st=await store.init();
+  if(!st.filmsOk)toast('Je gegevens konden niet worden geladen');
+  try{for(const m of await store.tmdbCache.all())if(m&&m.id)META.set(m.id,m)}catch(e){}
   const n1=await fixLetterboxdOnce(),n2=await mergeRewatchesOnce(),n3=oldListsOnce(),n4=await starsOnce();
   if(n4)setTimeout(()=>toast('Je cijfers staan nu in sterren'),3200);
   if(n3)setTimeout(()=>toast(`${n3===1?'1 oude lijst':n3+' oude lijsten'} teruggezet`),4800);
@@ -2221,4 +2185,4 @@ function drawChat(desc){
 
 new MutationObserver(ms=>{for(const mu of ms)for(const n of mu.addedNodes){if(n.nodeType!==1)continue;
   (n.matches('img.fi')?[n]:n.querySelectorAll('img.fi')).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ok')})}}).observe(document.body,{childList:true,subtree:true});
-window.__kb={S,parseR,fmtR,search,Store,META,T,milestones,get SERV(){return SERV}};
+window.__kb={S,parseR,fmtR,search,store,META,T,milestones,get SERV(){return SERV}};
