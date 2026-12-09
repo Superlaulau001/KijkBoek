@@ -17,4 +17,6 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Gevonden tijdens de herbouw
 
-- (nog leeg)
+- TMDB-wachtrij (`want`/`pump`) en de `META`-cache staan nog in `src/legacy/app.js`; ze verhuizen samen met de store (stap 3/5) naar `core/tmdb/queue.js`.
+- Teksten als "Kijken in Nederland" en de NL-tijdzone (`Europe/Amsterdam` bij weekkeuze) zijn nog vast; bij stap 7 (regio) laten meegaan met de regio.
+- Eén TMDB-aanroep vraagt bewust `nl-NL` (lijst met streamingdiensten); bij stap 7 laten meegaan met de app-taal.

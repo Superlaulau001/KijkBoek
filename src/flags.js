@@ -1,0 +1,17 @@
+// Alle vlaggen op één plek. Nieuwe functies staan uit tot ze af zijn.
+// Later kunnen deze waarden vanuit Supabase worden overschreven (remote config); dit zijn de standaardwaarden.
+export const flags = {
+  clips: false,       // trailers via YouTube: uit, geen YouTube-speler in de app (code blijft bewaard)
+  devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
+  accounts: false,    // verplicht inloggen bij de eerste start (fase 1)
+  vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
+  chat: false,        // chat 1-op-1 (fase 2)
+  groepen: false,     // groepen met chat (fase 2)
+  push: false,        // pushmeldingen (fase 2)
+  festivals: false,   // fase 3
+  filmhuizen: false,  // fase 3
+  quiz: false,        // genrequizzen (later)
+  regioUS: false,     // regio-keuze US (later)
+  gesponsord: false,  // gesponsorde plank op Ontdek: commercieel, eerst TMDB-licentie nodig
+  donaties: false     // commercieel, eerst TMDB-licentie nodig
+};

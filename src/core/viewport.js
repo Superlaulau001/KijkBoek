@@ -1,0 +1,88 @@
+// iOS-schermfixes: niet inzoomen, schermhoogte, toetsenbord, alleen staand, en herstel na het toetsenbord.
+// Mechanisch overgenomen uit de oude app.
+import { $ } from './dom.js';
+
+const orientHooks = [];
+/** Laat een functie meelopen als de app zichzelf draait (bijv. Clips). */
+export const onOrient = f => { orientHooks.push(f); };
+/** Hoe ver de telefoon gedraaid is: 0, 90 of -90. */
+export const getDev = () => DEV;
+
+/* ============ niet inzoomen, net als een gewone app ============ */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+/* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
+/* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
+function kbFit(){
+  const vv=window.visualViewport;if(!vv)return;
+  const html=document.documentElement;
+  const full=document.body.getBoundingClientRect().height;
+  let k=Math.round(full-vv.height-vv.offsetTop);
+  const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
+  if(k<80||!typing||document.querySelector('#panel.tall')||(typeof DEV!=='undefined'&&DEV))k=0;
+  html.style.setProperty('--kbd',k+'px');html.classList.toggle('kbd',k>0);
+  if(k>0){if(window.scrollY)window.scrollTo(0,0);
+    clearTimeout(kbFit.t);kbFit.t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
+document.addEventListener('focusin',()=>setTimeout(kbFit,50));
+document.addEventListener('focusout',()=>setTimeout(kbFit,80));
+function fitApp(){
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!st)return;
+  const land=matchMedia('(orientation: landscape)').matches;
+  const h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+  document.documentElement.style.setProperty('--apph',h+'px');
+}
+/* ============ alleen staand: draait de telefoon, dan draait de app terug en blijft hij rechtop ============ */
+// Een beginscherm-app op de iPhone kan de schermstand niet vastzetten. Daarom draait de app zichzelf een kwartslag
+// terug als de telefoon liggend gaat: alles blijft rechtop ten opzichte van de telefoon, ook als je op je zij ligt.
+let DEV=0;   // hoe ver de telefoon gedraaid is: 0, 90 of -90
+function devAngle(){
+  if(!(innerWidth>innerHeight&&Math.min(screen.width,screen.height)<600))return 0;   // alleen telefoons die echt liggen
+  let a=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:90;
+  if(a===270)a=-90;return a===-90?-90:90;
+}
+export function orient(){
+  const a=devAngle(),h=document.documentElement,b=document.body;DEV=a;
+  h.classList.toggle('land90',a===90);h.classList.toggle('land-90',a===-90);
+  if(a){const W=innerWidth,H=innerHeight;
+    Object.assign(b.style,{width:H+'px',height:W+'px',left:(W-H)/2+'px',top:(H-W)/2+'px',right:'auto',transform:`rotate(${-a}deg)`})}
+  else['width','height','left','top','right','transform'].forEach(k=>b.style.removeProperty(k));
+  orientHooks.forEach(f=>f());
+}
+addEventListener('resize',()=>setTimeout(orient,60));addEventListener('orientationchange',()=>setTimeout(orient,250));
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(orient,60));
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
+
+/* ============ iOS-fout: na het toetsenbord blijft een beginscherm-app ~60 punten te kort ============ */
+// In een app op het beginscherm krimpt iOS het scherm zodra het toetsenbord één keer open is geweest, en het groeit
+// daarna niet meer terug: de balk onderin staat dan te hoog en onderin blijft een lege band. Door de app heel even te
+// verbergen en meteen weer te tonen, meet iOS het scherm opnieuw en klopt alles weer.
+let fullIH=innerHeight;
+const typingNow=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))};
+function expectedIH(){
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(st&&!DEV&&innerHeight>=innerWidth)return Math.max(fullIH,screen.height);
+  return fullIH;
+}
+addEventListener('resize',()=>{if(!typingNow())fullIH=Math.max(fullIH,innerHeight)});
+addEventListener('scroll',()=>{if(!typingNow()&&(scrollY||scrollX))scrollTo(0,0)},{passive:true});
+export function screenInfo(){
+  const vv=window.visualViewport,b=document.body.getBoundingClientRect();
+  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  return [`${innerHeight}/${screen.height}`,vv?Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-',Math.round(b.height),
+    'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),st?'app':'web'].join(' · ');
+}
+function healViewport(){
+  if(typingNow()||DEV)return;
+  if(innerHeight>=expectedIH()-4)return;
+  const sc=$('#scroller'),p=$('#panel'),y1=sc?sc.scrollTop:0,y2=p?p.scrollTop:0,b=document.body;
+  b.style.display='none';void b.offsetHeight;b.style.display='';
+  if(sc)sc.scrollTop=y1;if(p)p.scrollTop=y2;
+  fullIH=Math.max(fullIH,innerHeight);
+}
+document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(healViewport,140)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healViewport,120)});
+addEventListener('pageshow',()=>setTimeout(healViewport,300));
+setTimeout(healViewport,600);

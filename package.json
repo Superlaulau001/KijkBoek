@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "check": "node tools/check-undeclared.mjs src/legacy/app.js src/main.js src/flags.js src/core/*.js src/core/tmdb/*.js src/ui/*.js"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",

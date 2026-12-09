@@ -1,118 +1,23 @@
 "use strict";
 import { APP_NAME, VERSION } from '../app.config.js';
-/* ============ niet inzoomen, net als een gewone app ============ */
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-/* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
-/* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
-function kbFit(){
-  const vv=window.visualViewport;if(!vv)return;
-  const html=document.documentElement;
-  const full=document.body.getBoundingClientRect().height;
-  let k=Math.round(full-vv.height-vv.offsetTop);
-  const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
-  if(k<80||!typing||document.querySelector('#panel.tall')||(typeof DEV!=='undefined'&&DEV))k=0;
-  html.style.setProperty('--kbd',k+'px');html.classList.toggle('kbd',k>0);
-  if(k>0){if(window.scrollY)window.scrollTo(0,0);
-    clearTimeout(kbFit.t);kbFit.t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
-}
-if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
-document.addEventListener('focusin',()=>setTimeout(kbFit,50));
-document.addEventListener('focusout',()=>setTimeout(kbFit,80));
-function fitApp(){
-  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(!st)return;
-  const land=matchMedia('(orientation: landscape)').matches;
-  const h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
-  document.documentElement.style.setProperty('--apph',h+'px');
-}
-/* ============ alleen staand: draait de telefoon, dan draait de app terug en blijft hij rechtop ============ */
-// Een beginscherm-app op de iPhone kan de schermstand niet vastzetten. Daarom draait de app zichzelf een kwartslag
-// terug als de telefoon liggend gaat: alles blijft rechtop ten opzichte van de telefoon, ook als je op je zij ligt.
-let DEV=0;   // hoe ver de telefoon gedraaid is: 0, 90 of -90
-function devAngle(){
-  if(!(innerWidth>innerHeight&&Math.min(screen.width,screen.height)<600))return 0;   // alleen telefoons die echt liggen
-  let a=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:90;
-  if(a===270)a=-90;return a===-90?-90:90;
-}
-function orient(){
-  const a=devAngle(),h=document.documentElement,b=document.body;DEV=a;
-  h.classList.toggle('land90',a===90);h.classList.toggle('land-90',a===-90);
-  if(a){const W=innerWidth,H=innerHeight;
-    Object.assign(b.style,{width:H+'px',height:W+'px',left:(W-H)/2+'px',top:(H-W)/2+'px',right:'auto',transform:`rotate(${-a}deg)`})}
-  else['width','height','left','top','right','transform'].forEach(k=>b.style.removeProperty(k));
-  if(typeof Reels!=='undefined')Reels.layoutFull();
-}
-addEventListener('resize',()=>setTimeout(orient,60));addEventListener('orientationchange',()=>setTimeout(orient,250));
-if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(orient,60));
-fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,250));
+import { flags } from '../flags.js';
+import { $ } from '../core/dom.js';
+import { esc, norm, pad, iso, today, toDate, MAAND, MKORT, DAG, fmtDate, fmtR, toStep, parseR, fmtRun, daysAgo, cap, mean } from '../core/format.js';
+import { STAR_P, starI, ICON, svg } from '../ui/icon.js';
+import { STOPS, colorOf, TRACK } from '../core/rating-color.js';
+import { orient, onOrient, getDev, screenInfo } from '../core/viewport.js';
+import { toast } from '../core/toast.js';
+import { saveBar, hideSaveBar } from '../core/savebar.js';
+import { T, isTmdb, tmdb, tmdbLang, tmdbRegion } from '../core/tmdb/client.js';
+import { IMG } from '../core/tmdb/images.js';
+import { metaOf, fullOf } from '../core/tmdb/map.js';
 /* ============ hulpjes ============ */
-const $=(s,r=document)=>r.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const pad=n=>String(n).padStart(2,'0');
-const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>iso(new Date());
-const toDate=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
-const MAAND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
-const MKORT=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
-const DAG=['zo','ma','di','wo','do','vr','za'];
-const fmtDate=s=>{if(!s)return'';const d=toDate(s);return d.getDate()+' '+MAAND[d.getMonth()]+' '+d.getFullYear()};
-// Cijfers worden intern bewaard van 10 tot 100 in stappen van 2, en getoond als sterren van 0,5 tot 5,0 (stappen van 0,1).
-const fmtR=t=>(Math.round(t/2)/10).toFixed(1).replace('.',',');
-const toStep=r=>r?Math.min(100,Math.max(10,Math.ceil(Math.round(r)/2)*2)):null;   // naar boven afronden op 0,1 ster
-const STAR_P='M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z';
-const starI=`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg>`;
-const parseR=s=>{s=String(s).trim();let n=parseFloat(s.replace(',','.'));if(isNaN(n))return null;if(n<=5)n*=20;return toStep(n)};
-const fmtRun=m=>m?(m>=60?Math.floor(m/60)+' u '+(m%60?m%60+' min':''):m+' min').trim():'';
-const daysAgo=ms=>Math.floor((Date.now()-ms)/864e5);
 const keyOf=id=>'m'+id;
 const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
-const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
-const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
 
-/* kleur per cijfer: rood → oranje → geel → groen → blauw */
-const STOPS=[[1,[217,74,69]],[40,[236,104,85]],[50,[242,116,95]],[60,[245,158,74]],[65,[245,194,74]],[70,[217,214,79]],[75,[142,219,108]],[80,[79,214,168]],[85,[82,207,214]],[90,[92,200,245]],[95,[122,184,250]],[100,[154,168,255]]];
-function colorOf(t){
-  if(!t)return'#8A9DB8';
-  for(let i=1;i<STOPS.length;i++){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];
-    if(t<=b){const f=(t-a)/(b-a);return'rgb('+ca.map((c,j)=>Math.round(c+(cb[j]-c)*f)).join(',')+')'}}
-  return'rgb(154,168,255)';
-}
-const TRACK='linear-gradient(90deg,'+STOPS.map(([p,c])=>'rgb('+c.join(',')+') '+Math.max(0,(p-10)/90*100).toFixed(1)+'%').join(',')+')';
+
+
 document.documentElement.style.setProperty('--track',TRACK);
-
-const ICON={
-cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  zoek:'<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
-  browse:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',
-  log:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',
-  kijk:'<path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4-6.5 4v-16a1 1 0 0 1 1-1z"/>',
-  cijfers:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
-  stats:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>',
-  clips:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>',
-  quote:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
-  expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
-  shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  rotate:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
-  vol:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  mute:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
-  sociaal:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
-  ontdek:'<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/>',
-  spark:'<path d="M12 3.5l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.8 7 18.6l1.2-5.5L4 9.3l5.6-.6z"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',min:'<path d="M5 12h14"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>',
-  heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
-  lists:'<path d="M4 6h11M4 12h11M4 18h7M18 14v6M15 17h6"/>',
-  share:'<path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"/>',
-  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
-  cards:'<rect x="8" y="3.5" width="12" height="16" rx="2.5"/><path d="M5 7.5v11A2.5 2.5 0 0 0 7.5 21H15"/>',
-  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  dice:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r=".9"/><circle cx="15" cy="15" r=".9"/><circle cx="15" cy="9" r=".9"/><circle cx="9" cy="15" r=".9"/>',
-  back:'<path d="m15 5-7 7 7 7"/>',
-  rw:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
-  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'
-};
-const svg=(k,w=1.9,fill='none')=>`<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* ============ opslag: IndexedDB op de telefoon (met reserve in localStorage) ============ */
 const Store={
@@ -157,38 +62,12 @@ async function askPersist(){
 /* ============ staat ============ */
 /* Clips staat tijdelijk uit, zodat de app geen YouTube-spelers gebruikt en de YouTube-regels nog niet gelden.
    Alle code van Clips (zoek op "clips: trailers") blijft bewaard: zet dit op true om Clips terug te zetten. */
-const CLIPS_AAN=false;
 const S={docs:new Map(),films:[],N:[],C:[],byId:new Map(),filmsState:'laden',tab:'zoek',q:'',limit:50,sort:'cijfer',onMine:false,cv:'films',cpk:'dir',cpmin:1};
 let SERV=new Set(load('kb-services',[])); // id's van je streamingdiensten
 const saveServ=()=>localStorage.setItem('kb-services',JSON.stringify([...SERV]));
 
 /* ============ TMDB: posters, details, streaming (eigen sleutel op dit toestel) ============ */
 const META=new Map();            // tmdb-id -> {id,t,ot,y,p, full?, at, rt, g, ov, dir, cast, wp, tr, rec}
-const IMG='https://image.tmdb.org/t/p/';
-const T={key:localStorage.getItem('kb-tmdb')||'',bad:false};
-const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;
-async function tmdb(path,params={}){
-  const u=new URL('https://api.themoviedb.org/3'+path);
-  u.searchParams.set('api_key',T.key);for(const k in params)u.searchParams.set(k,params[k]);
-  const r=await fetch(u);
-  if(r.status===401){const e=new Error('sleutel');e.auth=true;throw e}
-  if(!r.ok)throw new Error('http '+r.status);
-  return r.json();
-}
-const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0});
-function fullOf(j){
-  const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
-  const cr=j.credits||{};
-  m.dir=(cr.crew||[]).filter(c=>c.job==='Director').map(c=>[c.id,c.name,c.profile_path||'']);
-  m.cast=(cr.cast||[]).slice(0,10).map(c=>[c.id,c.name,c.character||'',c.profile_path||'']);
-  const nl=((j['watch/providers']||{}).results||{}).NL||{};
-  const pv=a=>(a||[]).slice().sort((x,y)=>(x.display_priority||0)-(y.display_priority||0)).map(p=>[p.provider_id,p.provider_name,p.logo_path]);
-  m.wp={link:nl.link||'',flat:pv(nl.flatrate),free:pv([...(nl.free||[]),...(nl.ads||[])]),rent:pv(nl.rent),buy:pv(nl.buy)};
-  const v=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube');
-  const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
-  const recs=((j.recommendations||{}).results||[]).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
-  return {m,recs};
-}
 const Q=[],qmode=new Map(),failed=new Set();let inflight=0,dirtyT=0,pend=[];
 function want(id,full,urgent){
   if(!T.key||T.bad||!isTmdb(id)||failed.has(id))return;
@@ -200,10 +79,10 @@ function want(id,full,urgent){
 function pump(){
   while(inflight<5&&Q.length){
     const id=Q.shift(),full=qmode.get(id);qmode.delete(id);inflight++;
-    (full?tmdb('/movie/'+id,{language:'en-US',append_to_response:'credits,watch/providers,videos,recommendations'}).then(j=>{
+    (full?tmdb('/movie/'+id,{append_to_response:'credits,watch/providers,videos,recommendations'}).then(j=>{
         const {m,recs}=fullOf(j);META.set(id,m);pend.push(m);
         recs.forEach(r=>{if(!META.has(r.id)){META.set(r.id,r);pend.push(r)}});
-      }):tmdb('/movie/'+id,{language:'en-US'}).then(j=>{if((META.get(id)||{}).full)return;const m=metaOf(j);META.set(id,m);pend.push(m)}))
+      }):tmdb('/movie/'+id,{}).then(j=>{if((META.get(id)||{}).full)return;const m=metaOf(j);META.set(id,m);pend.push(m)}))
       .then(dirty)
       .catch(e=>{failed.add(id);if(e.auth)keyBad()})
       .finally(()=>{inflight--;pump()});
@@ -235,7 +114,7 @@ function onlineSearch(){
   clearTimeout(onlT);const q=S.q.trim();
   if(!T.key||T.bad||q.length<2||!navigator.onLine){onl={q:'',res:[]};return}
   onlT=setTimeout(async()=>{
-    try{const j=await tmdb('/search/movie',{query:q,language:'en-US',include_adult:'false'});
+    try{const j=await tmdb('/search/movie',{query:q,include_adult:'false'});
       const ms=(j.results||[]).slice(0,12).map(metaOf);const add=ms.filter(m=>!META.has(m.id));add.forEach(m=>META.set(m.id,m));
       if(S.q.trim()===q){onl={q,res:ms.map(m=>m.id)};renderResults()}
     }catch(e){if(e.auth)keyBad()}
@@ -311,12 +190,12 @@ let preT=0;
 function prerender(delay=600){clearTimeout(preT);preT=setTimeout(function step(){const t=['zoek','ontdek','browse','sociaal','cijfers','kijk'].find(x=>x!==S.tab&&built[x]!==S.ver);if(!t)return;buildTab(t);preT=setTimeout(step,40)},delay)}
 function render(force=true){
   const ttl=S.tab==='zoek'?APP_NAME:S.tab==='kijk'?'Kijklijst':(TABS.find(t=>t[0]===S.tab)||[0,'Clips'])[1];$('#title').textContent=ttl;$('#mini').textContent=ttl;syncBack();
-  $('#tset').hidden=S.tab!=='zoek';$('#tclips').hidden=!CLIPS_AAN||S.tab!=='zoek';$('#tkijk').hidden=S.tab!=='browse';$('#tkback').hidden=S.tab!=='kijk';
+  $('#tset').hidden=S.tab!=='zoek';$('#tclips').hidden=!flags.clips||S.tab!=='zoek';$('#tkijk').hidden=S.tab!=='browse';$('#tkback').hidden=S.tab!=='kijk';
   const kf=S.kijkFrom||'browse',kb=$('#tkback');kb.dataset.tab=kf;kb.setAttribute('aria-label','Terug naar '+(kf==='cijfers'?'Profiel':'Zoeken'));
   const hl=S.tab==='kijk'?kf:S.tab;$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${hl===k?'on':''}" aria-label="${l}"${hl===k?' aria-current="page"':''}><span class="ic">${svg(k,hl===k?2.2:1.8)}</span><span>${l}</span></button>`).join('');
   if(force)S.ver++;
   document.querySelectorAll('#main>section').forEach(x=>{x.hidden=x.id!=='v-'+S.tab});
-  const rl=CLIPS_AAN&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide();
+  const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide();
   if(built[S.tab]!==S.ver)buildTab(S.tab);
   prerender();
 }
@@ -357,10 +236,10 @@ async function homeFetch(kind){
   HOME.busy[kind]=true;
   try{
     let j;
-    if(kind==='cinema')j=await tmdb('/movie/now_playing',{region:'NL',language:'en-US',page:1});
-    else if(kind==='soon'){const a=await tmdb('/movie/upcoming',{region:'NL',language:'en-US',page:1}),b=await tmdb('/movie/upcoming',{region:'NL',language:'en-US',page:2}).catch(()=>({results:[]}));
+    if(kind==='cinema')j=await tmdb('/movie/now_playing',{region:tmdbRegion(),page:1});
+    else if(kind==='soon'){const a=await tmdb('/movie/upcoming',{region:tmdbRegion(),page:1}),b=await tmdb('/movie/upcoming',{region:tmdbRegion(),page:2}).catch(()=>({results:[]}));
       const td=today(),seen=new Set();j={results:[...(a.results||[]),...(b.results||[])].filter(r=>r.release_date>td&&!seen.has(r.id)&&seen.add(r.id)).sort((x,y)=>x.release_date.localeCompare(y.release_date))}}
-    else j=await tmdb('/discover/movie',{language:'en-US',include_adult:'false',watch_region:'NL',with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads',sort_by:'popularity.desc','primary_release_date.gte':iso(new Date(Date.now()-365*864e5)),'vote_count.gte':'30'});
+    else j=await tmdb('/discover/movie',{include_adult:'false',watch_region:tmdbRegion(),with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads',sort_by:'popularity.desc','primary_release_date.gte':iso(new Date(Date.now()-365*864e5)),'vote_count.gte':'30'});
     const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p,d:kind==='soon'?r.release_date:undefined}});
     HOME[kind]={at:Date.now(),k:sk,items};
     try{localStorage.setItem(HKEY[kind],JSON.stringify(HOME[kind]))}catch(e){}
@@ -404,7 +283,7 @@ async function seasonFetch(){
   const c=HOME.season;if(c&&c.k===sn.k&&nlWeek(c.at)===nlWeek(Date.now()))return;
   HOME.busy.season=true;
   try{
-    const x=SEASONS.find(z=>z[0]===sn.k)[2],p={language:'en-US',include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'150'};
+    const x=SEASONS.find(z=>z[0]===sn.k)[2],p={include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'150'};
     if(x.kw){const id=await resolveId('keyword',x.kw);if(id)p.with_keywords=id}
     if(x.genres)p.with_genres=x.genres.join(',');
     const j=await tmdb('/discover/movie',p);
@@ -565,7 +444,7 @@ async function brQuery(){
   const F=S.flt;
   if(F.coll)return{mode:'coll',id:F.coll.id};
   if(F.like)return{mode:'like',id:F.like.id};
-  const p={language:'en-US',include_adult:'false',include_video:'false',sort_by:'popularity.desc','vote_count.gte':'20'},td=today();
+  const p={include_adult:'false',include_video:'false',sort_by:'popularity.desc','vote_count.gte':'20'},td=today();
   if(F.year)p.primary_release_year=F.year;
   if(F.decade){p['primary_release_date.gte']=F.decade+'-01-01';p['primary_release_date.lte']=(F.decade+9)+'-12-31'}
   if(F.time==='recent'){p['primary_release_date.gte']=iso(new Date(Date.now()-90*864e5));p['primary_release_date.lte']=td}
@@ -580,7 +459,7 @@ async function brQuery(){
   if(genres.length)p.with_genres=[...new Set(genres)].join(',');
   if(kws.filter(Boolean).length)p.with_keywords=kws.filter(Boolean).join(',');
   if(F.runtime){const r=RUNTIMES.find(z=>z[0]===F.runtime)[2];if(r.gte)p['with_runtime.gte']=r.gte;if(r.lte)p['with_runtime.lte']=r.lte}
-  if(F.cert){p.certification_country='NL';p['certification.lte']=F.cert}
+  if(F.cert){p.certification_country=tmdbRegion();p['certification.lte']=F.cert}
   if(F.lang)p.with_original_language=F.lang;
   if(F.studio)p.with_companies=F.studio.id;
   if(F.crew)p.with_crew=F.crew.id;
@@ -588,7 +467,7 @@ async function brQuery(){
   if(F.list==='top'){p.sort_by='vote_average.desc';p['vote_count.gte']='2500'}
   if(F.list==='gems'){p.sort_by='vote_average.desc';p['vote_average.gte']='7.2';p['vote_count.gte']='150';p['vote_count.lte']='1500'}
   if(F.list==='pop')p.sort_by='popularity.desc';
-  if(F.serv&&SERV.size){p.watch_region='NL';p.with_watch_providers=[...SERV].join('|');p.with_watch_monetization_types='flatrate|free|ads'}
+  if(F.serv&&SERV.size){p.watch_region=tmdbRegion();p.with_watch_providers=[...SERV].join('|');p.with_watch_monetization_types='flatrate|free|ads'}
   return{mode:'discover',p};
 }
 const BR={key:'',items:[],page:0,total:1,busy:false,err:''};
@@ -601,8 +480,8 @@ async function brLoad(more){
   BR.busy=true;if(more)renderResults();
   try{
     const q=await brQuery();let res=[],total=1;
-    if(q.mode==='coll'){const j=await tmdb('/collection/'+q.id,{language:'en-US'});res=(j.parts||[]).slice().sort((a,b)=>(a.release_date||'9999').localeCompare(b.release_date||'9999'))}
-    else if(q.mode==='like'){const j=await tmdb('/movie/'+q.id+'/recommendations',{language:'en-US',page:BR.page+1});res=j.results||[];total=Math.min(j.total_pages||1,5)}
+    if(q.mode==='coll'){const j=await tmdb('/collection/'+q.id,{});res=(j.parts||[]).slice().sort((a,b)=>(a.release_date||'9999').localeCompare(b.release_date||'9999'))}
+    else if(q.mode==='like'){const j=await tmdb('/movie/'+q.id+'/recommendations',{page:BR.page+1});res=j.results||[];total=Math.min(j.total_pages||1,5)}
     else{const j=await tmdb('/discover/movie',{...q.p,page:BR.page+1});res=j.results||[];total=Math.min(j.total_pages||1,40)}
     if(BR.key!==key)return;
     res.forEach(r=>{if(!META.has(r.id))META.set(r.id,metaOf(r))});
@@ -697,10 +576,10 @@ async function fSearch(desc){
   try{
     let r=[];
     if(k==='like'){const loc=search(q).slice(0,6).map(f=>{const m=META.get(f.id)||{};return{id:f.id,t:filmOf(f.id).t,y:m.y||'',p:m.p||''}});
-      let on=[];try{const j=await tmdb('/search/movie',{query:q,language:'en-US',include_adult:'false'});on=(j.results||[]).slice(0,10).map(x=>{const m=metaOf(x);if(!META.has(m.id))META.set(m.id,m);return{id:m.id,t:m.t,y:m.y,p:m.p}})}catch(e){}
+      let on=[];try{const j=await tmdb('/search/movie',{query:q,include_adult:'false'});on=(j.results||[]).slice(0,10).map(x=>{const m=metaOf(x);if(!META.has(m.id))META.set(m.id,m);return{id:m.id,t:m.t,y:m.y,p:m.p}})}catch(e){}
       const seen=new Set();r=[...on,...loc].filter(x=>!seen.has(x.id)&&seen.add(x.id)).slice(0,12)}
     else{const type={theme:'keyword',studio:'company',coll:'collection',crew:'person',cast:'person'}[k];
-      const j=await tmdb('/search/'+type,{query:q,language:'en-US',include_adult:'false'});r=(j.results||[]).slice(0,15);
+      const j=await tmdb('/search/'+type,{query:q,include_adult:'false'});r=(j.results||[]).slice(0,15);
       if(k==='crew')r.sort((a,b)=>(b.known_for_department==='Directing')-(a.known_for_department==='Directing'));
       if(k==='cast')r.sort((a,b)=>(b.known_for_department==='Acting')-(a.known_for_department==='Acting'))}
     if(desc.q.trim()===q)desc.res=r;
@@ -881,7 +760,7 @@ const Reels={
   layoutFull(){
     if(!this.full)return;const W=document.body.clientWidth,H=document.body.clientHeight,st=this.wrap.style;
     if(W>=H){st.width=W+'px';st.height=H+'px';st.left='0';st.top='0';st.transform='none';return}
-    const r=DEV===-90?-90:90;   // ligt de telefoon al, dan draait het beeld mee zodat het rechtop staat
+    const r=getDev()===-90?-90:90;   // ligt de telefoon al, dan draait het beeld mee zodat het rechtop staat
     st.width=H+'px';st.height=W+'px';st.left=(W-H)/2+'px';st.top=(H-W)/2+'px';st.transform=`rotate(${r}deg)`;
   },
   hide(){this.exitFull();this.on=false;this.stopTick();this.P.forEach(s=>{if(s.ready)try{s.pl.pauseVideo()}catch(e){}})},
@@ -900,7 +779,7 @@ const Reels={
     for(let k=0;k<NP;k++){
       const s={k,pl:null,ready:false,item:-1,start:0,first:false,loaded:false,actAt:0,box:$('#rpw'+k)};this.P.push(s);
       s.pl=new YT.Player('rp'+k,{width:'100%',height:'100%',
-        /* LET OP voordat Clips weer aangaat (CLIPS_AAN): YouTube verbiedt het verbergen of blokkeren van onderdelen van de speler.
+        /* LET OP voordat Clips weer aangaat (flags.clips): YouTube verbiedt het verbergen of blokkeren van onderdelen van de speler.
            Nu staan de knoppen uit (controls:0) en ligt er een laag over de speler (pointer-events:none). Eerst aanpassen. */
         playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,iv_load_policy:3,modestbranding:1,mute:1,autoplay:0,origin:location.origin},
         events:{onReady:()=>{s.ready=true;s.pl.mute();this.sync()},onStateChange:e=>this.onState(s,e.data),onError:e=>this.onErr(s,e.data)}});
@@ -920,7 +799,7 @@ const Reels={
       let guard=0;
       while(this.items.length<Math.max(this.idx,0)+5&&guard++<40){
         const f=this.pickFilm();if(!f)break;
-        let j;try{j=await tmdb('/movie/'+f.id,{language:'en-US',append_to_response:'videos'})}catch(e){if(e.auth){keyBad();break}if(!navigator.onLine)break;continue}
+        let j;try{j=await tmdb('/movie/'+f.id,{append_to_response:'videos'})}catch(e){if(e.auth){keyBad();break}if(!navigator.onLine)break;continue}
         if(j.adult)continue;
         const v=((j.videos||{}).results||[]).filter(x=>x.site==='YouTube'&&(x.type==='Trailer'||x.type==='Teaser'))
           .sort((a,b)=>(b.type==='Trailer')-(a.type==='Trailer')||(b.official?1:0)-(a.official?1:0));
@@ -1306,7 +1185,7 @@ function personBody(desc){
 function openPerson(id,name){
   show({k:'person',id,name});
   if(T.key&&!PCRED.has(id)&&navigator.onLine){
-    tmdb('/person/'+id+'/movie_credits',{language:'en-US'}).then(j=>{
+    tmdb('/person/'+id+'/movie_credits',{}).then(j=>{
       const map=new Map();
       (j.crew||[]).filter(c=>c.job==='Director').forEach(c=>map.set(c.id,{...c,role:'Regie'}));
       (j.cast||[]).forEach(c=>{if(!map.has(c.id))map.set(c.id,{...c,role:c.character||'Acteur'})});
@@ -1399,7 +1278,7 @@ function drawSettings(desc){
   <label class="lab">Over ${APP_NAME}</label>
   <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" onerror="this.remove()"><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">Filmgegevens en posters komen van TMDB. Gegevens over streaming, huren en kopen komen van JustWatch.</p>
-  ${CLIPS_AAN?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
+  ${flags.clips?`<p class="small">Clips speelt trailers af via YouTube. Door Clips te gebruiken ga je akkoord met de <a class="linkbtn" style="margin:0" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube-voorwaarden</a>; zie ook het <a class="linkbtn" style="margin:0" href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>.</p>`:''}
   <div class="acts"><button class="btn dng" data-act="wipe">${desc&&desc.confirm?'Tik nogmaals: alles wissen':'Alles wissen'}</button></div>
   <p class="small">${APP_NAME} versie ${VERSION}</p>`);
   if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>{const e=$('#pers');if(e&&p)e.textContent='Op dit toestel, beschermd'}).catch(()=>{});
@@ -1408,8 +1287,8 @@ const provList=()=>load('kb-provlist',[]);
 function drawServices(){
   const list=provList();
   if(!list.length&&T.key&&navigator.onLine&&!drawServices.busy){drawServices.busy=true;
-    tmdb('/watch/providers/movie',{watch_region:'NL',language:'nl-NL'}).then(j=>{
-      const l=(j.results||[]).map(p=>[p.provider_id,p.provider_name,p.logo_path,(p.display_priorities||{}).NL??p.display_priority??99]).sort((a,b)=>a[3]-b[3]).slice(0,32);
+    tmdb('/watch/providers/movie',{watch_region:tmdbRegion(),language:'nl-NL'}).then(j=>{
+      const l=(j.results||[]).map(p=>[p.provider_id,p.provider_name,p.logo_path,(p.display_priorities||{})[tmdbRegion()]??p.display_priority??99]).sort((a,b)=>a[3]-b[3]).slice(0,32);
       localStorage.setItem('kb-provlist',JSON.stringify(l));drawServices.busy=false;refreshSheet();
     }).catch(()=>{drawServices.busy=false;toast('Diensten laden is niet gelukt')});
   }
@@ -1549,7 +1428,7 @@ async function importLetterboxd(fileList){
       let id=null;
       if(useT&&!T.bad){
         try{
-          const q={query:x.name,include_adult:'false',language:'en-US'};
+          const q={query:x.name,include_adult:'false'};
           let r=x.year?((await tmdb('/search/movie',{...q,primary_release_year:x.year})).results||[]):[];
           if(!r.length)r=((await tmdb('/search/movie',q)).results||[]).filter(m=>!x.year||Math.abs(+(m.release_date||'0').slice(0,4)-+x.year)<=1);
           const m=r.find(m=>norm(m.title)===norm(x.name)||norm(m.original_title)===norm(x.name))||r[0];
@@ -1590,7 +1469,7 @@ function revText(t){
 }
 async function loadReviews(id,page){
   const st=REV.get(id)||{items:[],page:0,pages:1,total:0};st.busy=true;st.err=false;REV.set(id,st);
-  try{const j=await tmdb(`/movie/${id}/reviews`,{language:'en-US',page});
+  try{const j=await tmdb(`/movie/${id}/reviews`,{page});
     st.items.push(...(j.results||[]).map(r=>({a:(r.author_details&&r.author_details.name)||r.author||(r.author_details&&r.author_details.username)||'Onbekend',
       u:(r.author_details&&r.author_details.username)||'',d:(r.created_at||'').slice(0,10),c:revText(r.content),url:r.url||''})).filter(r=>r.c));
     st.page=j.page||page;st.pages=j.total_pages||1;st.total=j.total_results||st.items.length;
@@ -1669,8 +1548,6 @@ function drawPeople(desc){
 const DRAW={reviews:drawReviews,lb:drawLB,ylog:drawYLog,fcats:drawFCats,fpick:drawFPick,people:drawPeople,film:drawFilm,person:drawPerson,settings:drawSettings,wrapped:drawWrapped,services:drawServices,add:drawAdd,talent:drawTalent,chat:drawChat,lpick:drawLPick,list:drawList,lmake:drawLMake};
 
 /* ============ meldingen ============ */
-let tt=0;
-function toast(msg){const t=$('#toast');t.classList.toggle('attop',$('#sheet').classList.contains('open'));if(!t.classList.contains('attop'))hideSaveBar();t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 
 /* ============ invoer ============ */
 let lastPick=null,lastSug=null,sugBusy=false;const sugTotal={};
@@ -1681,8 +1558,8 @@ async function suggest(){
   if(sugBusy)return;sugBusy=true;
   const btn=$('.suggest');if(btn)btn.setAttribute('aria-busy','true');
   const mine=S.sugMine&&SERV.size>0;
-  const base={language:'en-US',include_adult:'false',include_video:'false','vote_average.gte':'6','vote_average.lte':'10','vote_count.gte':'300',sort_by:'popularity.desc'};
-  if(mine)Object.assign(base,{watch_region:'NL',with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads'});
+  const base={include_adult:'false',include_video:'false','vote_average.gte':'6','vote_average.lte':'10','vote_count.gte':'300',sort_by:'popularity.desc'};
+  if(mine)Object.assign(base,{watch_region:tmdbRegion(),with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads'});
   const k=mine?'mijn:'+[...SERV].sort().join(','):'alle';
   const seen=id=>{const d=S.docs.get(keyOf(id));return d&&d.logs.length};
   try{
@@ -1715,7 +1592,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button,[data-act]');if(!b)return;
   if(b.tagName==='A')return;
   const act0=b.dataset.act;
-  if(b.dataset.tab){if(b.dataset.tab==='clips'&&!CLIPS_AAN)return;if(b.dataset.tab==='kijk'&&S.tab!=='kijk')S.kijkFrom=S.tab==='cijfers'?'cijfers':'browse';if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.tab){if(b.dataset.tab==='clips'&&!flags.clips)return;if(b.dataset.tab==='kijk'&&S.tab!=='kijk')S.kijkFrom=S.tab==='cijfers'?'cijfers':'browse';if(S.tab!==b.dataset.tab){S.tab=b.dataset.tab;S.limit=50;render(false);$('#scroller').scrollTo(0,0)}else{render(false);$('#scroller').scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.rwadd){Reels.watch(b);return}
   if(b.dataset.soc){S.soc=b.dataset.soc;buildTab('sociaal');return}
   if(b.dataset.chat!==undefined){show({k:'chat',i:+b.dataset.chat});return}
@@ -1936,23 +1813,6 @@ $('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(
 })();
 
 /* ============ offline & updates ============ */
-function showUpdate(reg){
-  if($('.update'))return;
-  const u=document.createElement('div');u.className='update';
-  u.innerHTML='<span>Er is een nieuwe versie van '+APP_NAME+'.</span><button>Bijwerken</button>';
-  u.querySelector('button').onclick=()=>{window.__upd=true;if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');else location.reload()};
-  document.body.appendChild(u);
-}
-// service worker alleen in de gebouwde versie, niet tijdens `npm run dev`
-if(import.meta.env.PROD&&'serviceWorker' in navigator&&location.protocol!=='file:'){
-  navigator.serviceWorker.register('sw.js').then(reg=>{
-    if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg);
-    reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;
-      w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(reg)})});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
-  }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__upd)location.reload()});
-}
 
 /* ============ eenmalig herstel: opnieuw beoordeelde Letterboxd-films (3 december 2026) ============ */
 // Kijkbeurten uit de Letterboxd-import herken je aan hun vaste tijdstempel. Heb je zo'n film op 3 december
@@ -2095,16 +1955,7 @@ function listSave(){
   else{toast(`Lijst “${name}” gemaakt`);show({k:'list',lid:L.id},{replace:true})}
 }
 /* balk na 'Zet op kijklijst' */
-let sbT=0;
 function watchMsg(d){if(d.watch)saveBar(d.id);else{hideSaveBar();toast('Van je kijklijst gehaald')}}
-function saveBar(id){
-  const el=$('#savebar');$('#toast').classList.remove('show');
-  el.classList.toggle('insheet',$('#sheet').classList.contains('open'));
-  el.innerHTML=`<span class="ok">${svg('check',3.2)}</span><span>Op je kijklijst gezet</span><button data-lpick="${esc(id)}">Aan lijst toevoegen${svg('chev',2.4)}</button>`;
-  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
-  clearTimeout(sbT);sbT=setTimeout(hideSaveBar,5000);
-}
-function hideSaveBar(){clearTimeout(sbT);const el=$('#savebar');if(el)el.classList.remove('show')}
 /* lijsten uit een backup of uit de oude opslag terugzetten */
 function normList(L){
   const items=[],seen=new Set();
@@ -2149,7 +2000,7 @@ async function swFill(){
     let tries=0;
     while(SW.items.length<8&&tries<6&&!SW.done){
       tries++;const p=SW.page+1;
-      const j=await tmdb('/discover/movie',{language:'en-US',include_adult:'false',sort_by:'vote_count.desc',page:p});
+      const j=await tmdb('/discover/movie',{include_adult:'false',sort_by:'vote_count.desc',page:p});
       SW.page=p;if(p>=Math.min(j.total_pages||1,500))SW.done=true;
       const have=new Set(SW.items.map(x=>x.id));
       (j.results||[]).filter(r=>r.poster_path&&!swHas(r.id)&&!have.has(r.id)).forEach(r=>{const m=metaOf(r);if(!META.has(m.id))META.set(m.id,m);SW.items.push({id:m.id,t:m.t,y:m.y,p:m.p,pg:p})});
@@ -2261,12 +2112,12 @@ async function discLoad(more){
   if(!T.key||T.bad)return;if(more&&(DISC.busy||DISC.page>=DISC.pages))return;
   const tok=++DISC.tok,g=DISC.g,page=more?DISC.page+1:1;
   DISC.busy=true;DISC.err=false;DISC.loaded=true;
-  const p={include_adult:'false',region:'NL',with_release_type:'2|3|4',sort_by:'popularity.desc',
+  const p={include_adult:'false',region:tmdbRegion(),with_release_type:'2|3|4',sort_by:'popularity.desc',
     'release_date.gte':iso(new Date(Date.now()-75*864e5)),'release_date.lte':iso(new Date(Date.now()+45*864e5)),
     without_companies:BIG_CO,page};
   if(g)p.with_genres=g;
   try{
-    const [en,nl]=await Promise.all([tmdb('/discover/movie',{...p,language:'en-US'}),tmdb('/discover/movie',{...p,language:'nl-NL'}).catch(()=>({results:[]}))]);
+    const [en,nl]=await Promise.all([tmdb('/discover/movie',{...p}),tmdb('/discover/movie',{...p,language:'nl-NL'}).catch(()=>({results:[]}))]);
     if(tok!==DISC.tok)return;
     const ov=new Map((nl.results||[]).map(r=>[r.id,r.overview||'']));
     const seen=new Set(more?DISC.items.map(x=>x.id):[]);
@@ -2347,37 +2198,6 @@ function drawChat(desc){
   <div class="cinput"><input class="field" type="text" placeholder="Berichten sturen kan binnenkort" disabled aria-label="Bericht"><button class="btn pri" disabled>Stuur</button></div>`,{tall:true});
 }
 
-/* ============ iOS-fout: na het toetsenbord blijft een beginscherm-app ~60 punten te kort ============ */
-// In een app op het beginscherm krimpt iOS het scherm zodra het toetsenbord één keer open is geweest, en het groeit
-// daarna niet meer terug: de balk onderin staat dan te hoog en onderin blijft een lege band. Door de app heel even te
-// verbergen en meteen weer te tonen, meet iOS het scherm opnieuw en klopt alles weer.
-let fullIH=innerHeight;
-const typingNow=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))};
-function expectedIH(){
-  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(st&&!DEV&&innerHeight>=innerWidth)return Math.max(fullIH,screen.height);
-  return fullIH;
-}
-addEventListener('resize',()=>{if(!typingNow())fullIH=Math.max(fullIH,innerHeight)});
-addEventListener('scroll',()=>{if(!typingNow()&&(scrollY||scrollX))scrollTo(0,0)},{passive:true});
-function screenInfo(){
-  const vv=window.visualViewport,b=document.body.getBoundingClientRect();
-  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  return [`${innerHeight}/${screen.height}`,vv?Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-',Math.round(b.height),
-    'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),st?'app':'web'].join(' · ');
-}
-function healViewport(){
-  if(typingNow()||DEV)return;
-  if(innerHeight>=expectedIH()-4)return;
-  const sc=$('#scroller'),p=$('#panel'),y1=sc?sc.scrollTop:0,y2=p?p.scrollTop:0,b=document.body;
-  b.style.display='none';void b.offsetHeight;b.style.display='';
-  if(sc)sc.scrollTop=y1;if(p)p.scrollTop=y2;
-  fullIH=Math.max(fullIH,innerHeight);
-}
-document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(healViewport,140)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healViewport,120)});
-addEventListener('pageshow',()=>setTimeout(healViewport,300));
-setTimeout(healViewport,600);
 
 /* ============ start ============ */
 (async()=>{
@@ -2388,6 +2208,7 @@ setTimeout(healViewport,600);
   if(n4)setTimeout(()=>toast('Je cijfers staan nu in sterren'),3200);
   if(n3)setTimeout(()=>toast(`${n3===1?'1 oude lijst':n3+' oude lijsten'} teruggezet`),4800);
   if(n1||n2)setTimeout(()=>toast(`${n1+n2>1?(n1+n2)+' films':'1 film'} opgeruimd: één kijkbeurt per film, met je laatste cijfer`),2700);
+  onOrient(()=>Reels.layoutFull());
   render();orient();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro=$('#intro');
