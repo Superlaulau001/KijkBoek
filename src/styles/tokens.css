@@ -55,6 +55,9 @@
   --kaart-merk: #4C9DFF;
   /* Filmscherm: posterkleur wordt gemengd met deze basiskleur */
   --tint-basis: #14233A;
+  /* kijkprofielen op Zoeken ('Waar heb je zin in?') */
+  --kp-1:#1B3A66; --kp-2:#3A2457; --kp-3:#4A2330; --kp-4:#1F4A47; --kp-5:#4A3A1F; --kp-6:#2B2F66; --kp-7:#123F55; --kp-8:#4A2347;
+  --kp-kerst:#5A1E24; --kp-halloween:#55301A;
 
   /* kleuren: licht (neutraal) */
   --kleur-achtergrond: #F6F7F9;

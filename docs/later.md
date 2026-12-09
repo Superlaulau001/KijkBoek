@@ -30,3 +30,5 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - 'Film zelf toevoegen' (sheet `add`) werkt nog, maar er is geen knop naartoe (de zoekpagina zegt wel "voeg de film zelf toe"). In de ontwerpfase een knop toevoegen of de tekst aanpassen.
 - De aria-labels van de knoppen in de titelbalk (`index.html`: Gegevens en backup, Kijklijst, Terug) staan nog vast in het Nederlands; in stap 7 via `t()` zetten.
 - 'Alles wissen' wist nu alleen films en lijsten; de favoriete makers (`prefs.mensen`) en diensten blijven staan (zo was het al). In stap 6 meenemen: wissen = alle eigen gegevens.
+- Zoeken → Studio → 'A24' (snelkeuze) geeft "Geen films gevonden" (was al zo in de oude app). Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf; uitzoeken.
+- Teksten "Koppel je TMDB-sleutel bij Gegevens" (Zoeken, Jaaroverzicht) kloppen niet meer nu gebruikers geen eigen sleutel invullen; in de ontwerpfase vervangen door een melding 'TMDB is nu niet bereikbaar'.
