@@ -34,5 +34,17 @@
     "cijfers": "Profiel",
     "kijk": "Kijklijst",
     "clips": "Clips"
+  },
+  "seizoen": {
+    "kerst": "Kerst",
+    "halloween": "Halloween",
+    "zomer": "Zomer",
+    "date": "Date night",
+    "gezin": "Met het gezin",
+    "valentijn": "Valentijn",
+    "kerstSub": "Films voor de feestdagen",
+    "halloweenSub": "Griezelen in oktober",
+    "valentijnSub": "Romantisch en luchtig",
+    "zomerSub": "Zon, vakantie en avontuur"
   }
 }

@@ -34,5 +34,17 @@
     "cijfers": "Profile",
     "kijk": "Watchlist",
     "clips": "Clips"
+  },
+  "seizoen": {
+    "kerst": "Christmas",
+    "halloween": "Halloween",
+    "zomer": "Summer",
+    "date": "Date night",
+    "gezin": "With the family",
+    "valentijn": "Valentine's",
+    "kerstSub": "Films for the holidays",
+    "halloweenSub": "Scares in October",
+    "valentijnSub": "Romantic and light",
+    "zomerSub": "Sun, holidays and adventure"
   }
 }

@@ -33,11 +33,13 @@ import { S, built, buildTab, prerender, render, goTab, onRender } from '../core/
 import { topS, belowTop, stackSize, openSheet, show, back, drawTop, keepTop, closeSheet, refreshSheet, registerSheetRefresh, onSheetOpen, onSheetClose, initSheetSwipe } from '../core/sheets.js';
 import { runFixes } from '../core/store/fixes.js';
 import { handle } from '../core/actions.js';
-import { backupNotice } from '../features/dev/screen.js';
 import { openFilm } from '../features/film/actions.js';
 import { oldListsOnce } from '../features/lijsten/logic.js';
 import { poster, bigPoster, filmRow, card4, personRow, watchMsg } from '../features/film/parts.js';
 import { registerPickHeader, registerReleaseDate } from '../features/film/logic.js';
+import { registerHomeCard } from '../features/start/screen.js';
+import { seasons, seasonName, seasonQuery, seasonNow } from '../core/seizoenen.js';
+import { resolveId } from '../core/tmdb/resolve.js';
 /* ============ hulpjes ============ */
 const load=(k,def)=>cacheGet(k,def);
 
@@ -71,135 +73,13 @@ function onlineSearch(){
 /* ============ mijlpalen ============ */
 /* ============ weergave ============ */
 // tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
-registerTab({id:'zoek',view:viewHome,order:10});registerTab({id:'ontdek',view:viewDiscover,order:20});registerTab({id:'browse',view:viewSearch,refresh:renderResults,order:30});
+registerTab({id:'ontdek',view:viewDiscover,order:20});registerTab({id:'browse',view:viewSearch,refresh:renderResults,order:30});
 registerTab({id:'sociaal',view:viewSocial,order:40});
 registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
 onRender(()=>{syncBack();$('#tclips').hidden=!flags.clips||S.tab!=='zoek';const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide()});
 onCatalogLoaded(()=>{if(S.tab==='browse')renderResults();else built.browse=-1;if(S.tab==='clips')Reels.fill()});
 onSheetOpen(()=>{if(S.tab==='clips')Reels.pause()});onSheetClose(()=>{if(S.tab==='clips')Reels.resume()});
 /* pagina's worden één keer opgebouwd en bewaard; wisselen is daarna direct */
-/* --- startscherm: nu in de bioscoop en nieuw op je diensten --- */
-const HKEY={cinema:'kb-home-cinema',fresh:'kb-home-new',soon:'kb-home-soon'};
-const HOME={cinema:load(HKEY.cinema,null),fresh:load(HKEY.fresh,null),soon:load(HKEY.soon,null),busy:{}};
-/* week volgens NL-tijd: de datum van de maandag waarin ts valt (een nieuwe week begint zondagnacht 00:00) */
-function nlWeek(ts){try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Amsterdam',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
-  const back=(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)+6)%7;return new Date(Date.UTC(+p.year,+p.month-1,+p.day-back)).toISOString().slice(0,10)}catch(e){return iso(new Date(ts-((new Date(ts).getDay()+6)%7)*864e5))}}
-async function homeFetch(kind){
-  if(!T.key||T.bad||!navigator.onLine||HOME.busy[kind])return;
-  const sk=[...SERV].sort().join(','),c=HOME[kind];
-  if(kind==='fresh'&&!SERV.size)return;
-  if(c&&nlWeek(c.at)===nlWeek(Date.now())&&(kind!=='fresh'||c.k===sk))return;   // één keer per week: vernieuwen vanaf maandag 00:00 (NL)
-  HOME.busy[kind]=true;
-  try{
-    let j;
-    if(kind==='cinema')j=await tmdb('/movie/now_playing',{region:tmdbRegion(),page:1});
-    else if(kind==='soon'){const a=await tmdb('/movie/upcoming',{region:tmdbRegion(),page:1}),b=await tmdb('/movie/upcoming',{region:tmdbRegion(),page:2}).catch(()=>({results:[]}));
-      const td=today(),seen=new Set();j={results:[...(a.results||[]),...(b.results||[])].filter(r=>r.release_date>td&&!seen.has(r.id)&&seen.add(r.id)).sort((x,y)=>x.release_date.localeCompare(y.release_date))}}
-    else j=await tmdb('/discover/movie',{include_adult:'false',watch_region:tmdbRegion(),with_watch_providers:[...SERV].join('|'),with_watch_monetization_types:'flatrate|free|ads',sort_by:'popularity.desc','primary_release_date.gte':iso(new Date(Date.now()-365*864e5)),'vote_count.gte':'30'});
-    const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p,d:kind==='soon'?r.release_date:undefined}});
-    HOME[kind]={at:Date.now(),k:sk,items};
-    try{localStorage.setItem(HKEY[kind],JSON.stringify(HOME[kind]))}catch(e){}
-    if(S.tab==='zoek')buildTab('zoek');else built.zoek=-1;
-  }catch(e){if(e.auth)keyBad()}
-  finally{HOME.busy[kind]=false}
-}
-function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-  return filmCard({id:x.id,posterHtml:x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false),title:x.t,opKijklijst:on})}
-/* 'Omdat je ... hoog gaf': elke dag om 00:00 (NL-tijd) een willekeurige film met 85 of hoger.
-   De keuze hangt af van de datum, dus de hele dag blijft het dezelfde film. */
-const nlDay=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return today()}};
-function dayRng(seed){let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
-  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function becauseShelf(){
-  if(!T.key)return'';
-  const cand=[...S.docs.values()].filter(d=>!d.custom&&(d.rating||0)>=85&&d.logs.length).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-  const rnd=dayRng('omdat-'+nlDay());
-  for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
-  for(const d of cand){
-    const m=META.get(d.id);
-    if(!m||!m.full||!m.rec){if(hasFailed(d.id)||!navigator.onLine)continue;want(d.id,true,true);return''}   // gegevens van de film van vandaag nog laden
-    const recs=m.rec.map(id=>META.get(id)).filter(r=>r&&!(S.docs.get(keyOf(r.id))||{logs:[]}).logs.length).slice(0,12);
-    if(recs.length<3)continue;                               // te weinig aanraders: volgende film van vandaag
-    const pp=m.p?`${IMG}w185${m.p}`:'';
-    return `<button class="bcard" data-open="${d.id}" aria-label="Omdat je ${esc(d.t)} ${fmtR(d.rating)} sterren gaf">${pp?`<img class="bbg" src="${pp}" alt="" aria-hidden="true">`:''}<span class="bin">${pp?`<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>`:phHtml(d.t,false)}<span class="btx"><small>Omdat je hem een <i style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</i> gaf</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
-  }
-  return'';
-}
-/* om middernacht (NL) de startpagina opnieuw opbouwen, ook als de app open bleef of uit de slaapstand komt */
-let shownDay=nlDay();
-function dayCheck(){const d=nlDay();if(d!==shownDay){shownDay=d;S.ver++;render(false)}}
-setInterval(dayCheck,30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
-/* 'Voor jou vandaag': elke dag om 00:00 (NL-tijd) een nieuwe top 10 uit je eigen cijfers,
-   aangevuld met films die al lang op je kijklijst staan en iets voor het seizoen (kerst, halloween...) */
-HOME.season=load('kb-home-season',null);
-async function seasonFetch(){
-  const sn=seasonNow();if(!sn||!T.key||T.bad||!navigator.onLine||HOME.busy.season)return;
-  const c=HOME.season;if(c&&c.k===sn.k&&nlWeek(c.at)===nlWeek(Date.now()))return;
-  HOME.busy.season=true;
-  try{
-    const x=SEASONS.find(z=>z[0]===sn.k)[2],p={include_adult:'false',sort_by:'popularity.desc','vote_count.gte':'150'};
-    if(x.kw){const id=await resolveId('keyword',x.kw);if(id)p.with_keywords=id}
-    if(x.genres)p.with_genres=x.genres.join(',');
-    const j=await tmdb('/discover/movie',p);
-    const items=(j.results||[]).filter(r=>r.poster_path).slice(0,20).map(r=>{const m=metaOf(r);return {id:m.id,t:m.t,y:m.y,p:m.p}});
-    HOME.season={at:Date.now(),k:sn.k,items};try{localStorage.setItem('kb-home-season',JSON.stringify(HOME.season))}catch(e){}
-    if(S.tab==='zoek')buildTab('zoek');else built.zoek=-1;
-  }catch(e){if(e.auth)keyBad()}
-  finally{HOME.busy.season=false}
-}
-function forYou(){
-  if(!T.key)return [];
-  const rnd=dayRng('voorjou-'+nlDay()),mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const skip=id=>{const d=S.docs.get(keyOf(id));return !!(d&&(d.logs.length||d.watch))};
-  const score=new Map(),why=new Map();
-  for(const d of S.docs.values()){
-    if(d.custom||(d.rating||0)<70||!d.logs.length)continue;
-    const m=META.get(d.id);if(!m||!m.full||!m.rec)continue;
-    const w=(d.rating-60)/40;
-    m.rec.forEach((id,i)=>{if(skip(id))return;const r=META.get(id);if(!r||!r.p)return;
-      const v=w*(1-i/24);score.set(id,(score.get(id)||0)+v);const b=why.get(id);if(!b||v>b.v)why.set(id,{v,t:d.t})});
-  }
-  const recs=[...score.entries()].sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,s])=>({id,k:s*(.55+rnd()*.9)})).sort((a,b)=>b.k-a.k).slice(0,7)
-    .map(x=>({id:x.id,why:'Lijkt op '+why.get(x.id).t}));
-  const now=Date.now();
-  const old=mix([...S.docs.values()].filter(d=>d.watch&&!d.logs.length&&!d.custom&&now-(d.watchAt||d.upd||now)>42*864e5).sort((a,b)=>String(a.id).localeCompare(String(b.id)))).slice(0,2)
-    .map(d=>{const days=daysAgo(d.watchAt||d.upd),mo=Math.floor(days/30);return {id:d.id,t:d.t,why:'Al '+(mo>=2?mo+' maanden':Math.floor(days/7)+' weken')+' op je kijklijst'}});
-  const sn=seasonNow(),sc=HOME.season,ids=new Set([...recs,...old].map(x=>x.id));
-  const sea=sn&&sc&&sc.k===sn.k?mix(sc.items.filter(x=>!skip(x.id)&&!ids.has(x.id))).slice(0,2).map(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p});return {id:x.id,why:sn.t}}):[];
-  const order=['r','r','s','r','o','r','r','s','r','o','r'],q={r:recs,s:sea,o:old},out=[];
-  for(const k of order){const x=q[k].shift();if(x)out.push(x);if(out.length===10)break}
-  for(const k of ['r','s','o'])while(out.length<10&&q[k].length)out.push(q[k].shift());
-  return out;
-}
-function forYouShelf(){
-  const L=forYou();if(L.length<4)return'';
-  return `<h2 class="sec">Voor jou vandaag</h2><div class="hscroll shelf">${L.map((x,i)=>{const m=META.get(x.id)||{},d=S.docs.get(keyOf(x.id)),on=d&&d.watch,t=m.t||x.t||'';
-    return `<div class="rec fy"><button data-open="${x.id}" style="text-align:left;width:100%">${m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(t,false)}<span class="fyn num" aria-hidden="true">${i+1}</span><b>${esc(t)}</b><small>${esc(x.why)}</small></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
-}
-/* 'Je maand' */
-function monthCard(){
-  const now=new Date(),key=now.getFullYear()+'-'+pad(now.getMonth()+1);
-  const ent=[];S.docs.forEach(d=>d.logs.forEach(l=>{if((l.d||'').startsWith(key))ent.push({d,l})}));
-  const mn=MAAND[now.getMonth()];
-  if(!ent.length)return'';
-  const rs=ent.map(e=>e.l.r).filter(Boolean),avg=Math.round(mean(rs));
-  const best=ent.filter(e=>e.l.r).sort((a,b)=>b.l.r-a.l.r||(b.l.d||'').localeCompare(a.l.d||''))[0];
-  return `<h2 class="sec">Je maand</h2><div class="monthc">
-    <div class="mtile"><span class="num">${ent.length}</span><small>${ent.length===1?'film':'films'} gekeken in ${mn}</small></div>
-    <div class="mtile"><span class="num" style="color:${rs.length?colorOf(avg):'var(--mist)'}">${rs.length?starI+fmtR(avg):'–'}</span><small>gemiddeld deze maand</small></div>
-    ${best?`<button class="mbest" data-open="${best.d.id}">${best.d.custom?(T.key?phHtml(best.d.t,true):''):poster(best.d.id,'w154',best.d.t)}<span class="t"><small>Beste film van de maand</small><b>${esc(best.d.t)}</b></span>${scoreEl(best.l.r)}</button>`:''}
-  </div>`;
-}
-function homeShelf(title,kind){
-  const c=HOME[kind];if(!T.key||!c||!c.items||!c.items.length)return'';
-  const td=today(),items=c.items.filter(x=>{const d=S.docs.get(keyOf(x.id));return !(d&&d.logs.length)&&!(kind==='soon'&&x.d&&x.d<=td)}).slice(0,15);
-  if(!items.length)return'';
-  items.forEach(x=>{if(!META.has(x.id))META.set(x.id,{id:x.id,t:x.t,ot:'',y:x.y,p:x.p})});
-  return `<h2 class="sec">${title}</h2><div class="hscroll shelf">${items.map(x=>{const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
-    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%"><span class="po">${pimg(x.p,'w185')}</span><b>${esc(x.t)}</b></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>`}).join('')}</div>`;
-}
-
 /* --- zoeken + start --- */
 function viewSearch(m){
   if(!$('#q',m)){
@@ -207,24 +87,6 @@ function viewSearch(m){
     $('#q').value=S.q;
   }
   renderResults();
-}
-function favGrid(){
-  const f=favs();if(!f.length)return'';
-  return `<h2 class="sec">Favorieten</h2><div class="favs">${f.map(d=>{const m=META.get(d.id);if(!d.custom)want(d.id,false);
-    return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(d.t,false)}${pbadge(d.rating)}</button>`}).join('')}</div>`;
-}
-function viewHome(m){
-    const recent=[...S.docs.values()].filter(d=>d.logs.length).sort((a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.upd||0)-(a.upd||0)).slice(0,T.key?12:6);
-    m.innerHTML=`${forYouShelf()}${swipeCta()}${backupNotice()}${favGrid()}`+
-      (recent.length?(T.key?`<h2 class="sec">Laatst gezien</h2><div class="hscroll shelf">${recent.map(d=>`<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom?phHtml(d.t,false):bigPoster(d.id,d.t)}${pbadge(d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
-        :`<h2 class="sec">Laatst gezien</h2><ul class="list">${recent.map(d=>filmRow({id:d.id,t:d.t,custom:d.custom})).join('')}</ul>`):
-        `<div class="empty"><b>Welkom bij ${APP_NAME}</b>Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.</div>`)+
-      (T.key?(SERV.size?(h=>h&&h+'<p class="src">Streaminggegevens: JustWatch</p>')(homeShelf('Nieuw op je diensten','fresh')):`<h2 class="sec">Nieuw op je diensten</h2><div class="notice"><span>Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.</span><button data-act="services">Kiezen</button></div>`):'')+
-      homeShelf('Nu in de bioscoop','cinema')+
-      homeShelf('Binnenkort in de bioscoop','soon')+
-      becauseShelf()+
-      monthCard();
-    homeFetch('fresh');homeFetch('cinema');homeFetch('soon');seasonFetch();
 }
 function syncBack(){const b=$('#tback');if(b)b.hidden=!(S.tab==='browse'&&T.key&&activeChips().length)}
 function renderResults(){
@@ -251,7 +113,6 @@ const sugBtn=()=>`<button class="suggest" data-act="suggest" style="margin-top:2
 const GENRES=[[28,'Actie'],[12,'Avontuur'],[35,'Komedie'],[80,'Misdaad'],[99,'Documentaire'],[18,'Drama'],[10751,'Familie'],[14,'Fantasy'],[36,'Geschiedenis'],[27,'Horror'],[10402,'Muziek'],[9648,'Mysterie'],[10749,'Romantiek'],[878,'Sciencefiction'],[53,'Thriller'],[10752,'Oorlog'],[37,'Western']];
 const GN=Object.fromEntries(GENRES);
 const THEMES=[['Overval','heist'],['Tijdreizen','time travel'],['Ruimte','outer space'],['Wraak','revenge'],['Sport','sports'],['Superhelden','superhero'],['Zombies','zombie'],['Kunstmatige intelligentie','artificial intelligence'],['Seriemoordenaar','serial killer'],['Spionage','spy'],['Maffia','mafia'],['Dystopie','dystopia'],['Rampen','natural disaster'],['Overleven','survival'],['Rechtszaak','courtroom'],['Opgroeien','coming of age'],['Roadtrip','road trip'],['Gevangenis','prison']];
-const SEASONS=[['kerst','Kerst',{kw:'christmas'}],['halloween','Halloween',{kw:'halloween'}],['zomer','Zomer',{kw:'summer'}],['date','Date night',{genres:[10749,35]}],['gezin','Met het gezin',{genres:[10751]}]];
 const RUNTIMES=[['kort','Kort, onder 90 minuten',{lte:89}],['normaal','Normaal, 90 tot 150 minuten',{gte:90,lte:150}],['lang','Lang, boven 2,5 uur',{gte:151}]];
 const CERTS=[['AL','Alle leeftijden'],['6','Tot en met 6 jaar'],['9','Tot en met 9 jaar'],['12','Tot en met 12 jaar'],['14','Tot en met 14 jaar'],['16','Tot en met 16 jaar']];
 const LANGS=[['en','Engels'],['nl','Nederlands'],['fr','Frans'],['es','Spaans'],['it','Italiaans'],['de','Duits'],['ko','Koreaans'],['ja','Japans'],['zh','Chinees'],['hi','Hindi'],['da','Deens'],['sv','Zweeds'],['no','Noors'],['tr','Turks'],['pt','Portugees'],['ru','Russisch'],['pl','Pools'],['th','Thai']];
@@ -273,7 +134,7 @@ function chipFor(k){const F=S.flt;switch(k){
   case 'recent':return F.time==='recent'?'Net uitgekomen':'';case 'soon':return F.time==='soon'?'Binnenkort':'';case 'classic':return F.time==='classic'?'Klassiekers':'';
   case 'genre':return (F.genres||[]).map(id=>GN[id]).join(', ');case 'anim':return F.anim==='only'?'Alleen animatie':F.anim==='none'?'Geen animatie':'';
   case 'theme':return F.theme?F.theme.name:'';case 'truestory':return F.truestory?'Waargebeurd':'';
-  case 'season':return F.season?SEASONS.find(x=>x[0]===F.season)[1]:'';case 'runtime':return F.runtime?{kort:'Kort',normaal:'Normale lengte',lang:'Lang'}[F.runtime]:'';
+  case 'season':return F.season?seasonName(F.season):'';case 'runtime':return F.runtime?{kort:'Kort',normaal:'Normale lengte',lang:'Lang'}[F.runtime]:'';
   case 'cert':return F.cert?(F.cert==='AL'?'Alle leeftijden':'Kijkwijzer t/m '+F.cert):'';case 'lang':return F.lang?LN[F.lang]:'';
   case 'studio':return F.studio?F.studio.name:'';case 'coll':return F.coll?F.coll.name:'';case 'crew':return F.crew?'Regie: '+F.crew.name:'';case 'cast':return F.cast?F.cast.name:'';
   case 'pop':return F.list==='pop'?'Meest populair':'';case 'top':return F.list==='top'?'Hoogst gewaardeerd':'';case 'gems':return F.list==='gems'?'Verborgen parels':'';case 'like':return F.like?'Lijkt op '+F.like.name:'';}
@@ -291,10 +152,6 @@ function removeF(key){const F=S.flt;
   if(TOGGLES[key]){const [fk]=TOGGLES[key];delete F[fk];return}
   delete F[key];
 }
-const RES=load('kb-resolve',{});
-async function resolveId(type,q){const k=type+':'+q.toLowerCase();if(RES[k])return RES[k];
-  const j=await tmdb('/search/'+type,{query:q});const r=j.results||[];const hit=r.find(x=>(x.name||'').toLowerCase()===q.toLowerCase())||r[0];
-  if(!hit)return null;RES[k]=hit.id;try{localStorage.setItem('kb-resolve',JSON.stringify(RES))}catch(e){}return hit.id}
 async function brQuery(){
   const F=S.flt;
   if(F.coll)return{mode:'coll',id:F.coll.id};
@@ -306,7 +163,7 @@ async function brQuery(){
   if(F.time==='soon'){p['primary_release_date.gte']=iso(new Date(Date.now()+864e5));delete p['vote_count.gte']}
   if(F.time==='classic'){p['primary_release_date.lte']='1979-12-31';p['vote_count.gte']='800';p.sort_by='vote_count.desc'}
   const genres=[...(F.genres||[])],kws=[];
-  if(F.season){const x=SEASONS.find(z=>z[0]===F.season)[2];if(x.genres)genres.push(...x.genres);if(x.kw)kws.push(await resolveId('keyword',x.kw))}
+  if(F.season){const x=seasonQuery(F.season);if(x.genres)genres.push(...x.genres);if(x.kw)kws.push(await resolveId('keyword',x.kw))}
   if(F.theme)kws.push(F.theme.id);
   if(F.truestory)kws.push(await resolveId('keyword','based on true story'));
   if(F.anim==='only')genres.push(16);
@@ -379,13 +236,6 @@ function tasteGenres(){
     (m.g||[]).forEach(n=>{const id=ENG_G[n];if(id)w[id]=(w[id]||0)+d.rating-60})}
   return Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>+x[0]);
 }
-/* seizoen of gelegenheid van nu, voor de kijkprofielen en 'Voor jou' */
-function seasonNow(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();
-  if(m===12&&day<=26)return {k:'kerst',t:'Kerst',s:'Films voor de feestdagen',kw:'christmas'};
-  if((m===10&&day>=10)||(m===11&&day===1))return {k:'halloween',t:'Halloween',s:'Griezelen in oktober',kw:'halloween'};
-  if(m===2&&day<=14)return {k:'date',t:'Valentijn',s:'Romantisch en luchtig'};
-  if(m>=6&&m<=8)return {k:'zomer',t:'Zomer',s:'Zon, vakantie en avontuur',kw:'summer'};
-  return null}
 const KPG=['#1B3A66','#3A2457','#4A2330','#1F4A47','#4A3A1F','#2B2F66','#123F55','#4A2347'];
 function kprofs(){
   const out=[],sn=seasonNow(),tg=tasteGenres();
@@ -447,7 +297,7 @@ function drawFPick(desc){
   else if(k==='decade')body=pills([2020,2010,2000,1990,1980,1970,1960,1950,1940,1930,1920].map(d=>[d,decLabel(d)]),F.decade,'decade');
   else if(k==='genre')body=`<div class="pills">${GENRES.map(([id,l])=>`<button class="pill${(F.genres||[]).includes(id)?' on':''}" data-fgen="${id}">${l}</button>`).join('')}</div><p class="small">Kies er één of meer. Films moeten bij alle gekozen genres horen.</p><div class="acts"><button class="btn pri" data-act="close">Klaar</button></div>`;
   else if(k==='anim')body=pills([['only','Alleen animatie'],['none','Geen animatie']],F.anim,'anim')+'<p class="small">Zonder keuze zie je allebei.</p>';
-  else if(k==='season')body=pills(SEASONS.map(x=>[x[0],x[1]]),F.season,'season');
+  else if(k==='season')body=pills(seasons().map(x=>[x[0],x[1]]),F.season,'season');
   else if(k==='runtime')body=pills(RUNTIMES.map(x=>[x[0],x[1]]),F.runtime,'runtime');
   else if(k==='cert')body=pills(CERTS,F.cert,'cert')+'<p class="small">Toont films die volgens de Kijkwijzer geschikt zijn tot en met die leeftijd. Niet elke film heeft een Nederlandse keuring.</p>';
   else if(k==='lang')body=pills(LANGS,F.lang,'lang');
@@ -718,7 +568,6 @@ const regSheet=registerSheet;
 regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('talent',drawTalent);regSheet('chat',drawChat);
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 registerPickHeader('suggest',()=>`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`);
-registerReleaseDate(id=>{const c=HOME.soon,x=c&&c.items&&c.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 registerReleaseDate(id=>{if(S.flt.time!=='soon')return '';const x=BR.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
 
@@ -836,6 +685,7 @@ function swipeCta(){
   const n=[...S.docs.values()].filter(d=>d.logs.length).length;
   return `<button class="suggest swcta" data-act="swipe">${svg('cards',1.7)}<span><b>Snel raten</b><small>${n<25?'Swipe door bekende films en vul je logboek in een paar minuten':'Swipe door films die je misschien al gezien hebt'}</small></span></button>`;
 }
+registerHomeCard(swipeCta,10);
 async function swFill(){
   if(SW.busy||SW.done||!T.key||T.bad)return;
   if(!navigator.onLine){SW.err='Je hebt internet nodig om films te laden.';swDraw();return}

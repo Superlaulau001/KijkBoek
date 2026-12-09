@@ -9,3 +9,4 @@ import './lijsten/index.js';
 import './kijklijst/index.js';
 import './dagboek/index.js';
 import './profiel/index.js';
+import './start/index.js';

@@ -1,0 +1,20 @@
+{
+  "voorJou": "Voor jou vandaag",
+  "lijktOp": "Lijkt op {t}",
+  "maandenOpKijklijst": "Al {n} maanden op je kijklijst",
+  "wekenOpKijklijst": "Al {n} weken op je kijklijst",
+  "omdatLabel": "Omdat je {t} {c} sterren gaf",
+  "omdat": "Omdat je hem een {c} gaf",
+  "jeMaand": "Je maand",
+  "gekekenIn": { "one": "film gekeken in {maand}", "other": "films gekeken in {maand}" },
+  "gemiddeldMaand": "gemiddeld deze maand",
+  "besteVanMaand": "Beste film van de maand",
+  "favorieten": "Favorieten",
+  "laatstGezien": "Laatst gezien",
+  "welkom": "Welkom bij {app}",
+  "welkomUitleg": "Zoek een film die je hebt gezien, geef een cijfer en hij staat in je logboek.",
+  "nieuwOpDiensten": "Nieuw op je diensten",
+  "kiesDiensten": "Kies welke streamingdiensten je hebt, dan zie je hier wat er nieuw op staat.",
+  "inBioscoop": "Nu in de bioscoop",
+  "binnenkort": "Binnenkort in de bioscoop"
+}
