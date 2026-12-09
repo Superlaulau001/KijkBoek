@@ -1,0 +1,52 @@
+// Lijsten: knoppen in de lijst-sheets en 'Aan lijst toevoegen' (savebar na 'Zet op kijklijst').
+import { $ } from '../../core/dom.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show, back, topS, belowTop, stackSize, keepTop } from '../../core/sheets.js';
+import { hideSaveBar } from '../../core/savebar.js';
+import { toast } from '../../core/toast.js';
+import { t } from '../../core/i18n/index.js';
+import { lists, listOf, inList, listToggle, sameName, cleanName, createList, renameList, deleteList } from './logic.js';
+import { focusLn } from './screen.js';
+
+/** Lijst kiezen voor film id (geen lijsten → meteen 'Nieuwe lijst'). */
+export function openLPick(id) { show(lists().length ? { k: 'lpick', id } : { k: 'lmake', id }) }
+
+function listSave() {
+  const desc = topS(), el = $('#ln'); if (!desc || !el) return;
+  const name = cleanName(el.value); if (!name) { el.focus(); return }
+  if (desc.k === 'list') {
+    const L = listOf(desc.lid); if (!L) return;
+    if (sameName(name, L)) { toast(t('lijsten.bestaatAl')); return }
+    renameList(L, name); desc.ren = false; el.blur(); keepTop(); return;
+  }
+  if (sameName(name)) { toast(t('lijsten.bestaatAl')); return }
+  const L = createList(name, desc.id); if (!L) return;
+  el.blur();
+  if (desc.id != null) {
+    toast(t('lijsten.toegevoegd', { naam: name }));
+    if (stackSize() > 1 && belowTop().k === 'lpick') back(); else show({ k: 'lpick', id: desc.id }, { replace: true });
+  } else { toast(t('lijsten.gemaakt', { naam: name })); show({ k: 'list', lid: L.id }, { replace: true }) }
+}
+
+registerAttrs({
+  lpick: (b, e, v) => { hideSaveBar(); openLPick(+v || v) },
+  list: (b, e, v) => show({ k: 'list', lid: v }),
+  ltog(b, e, v) {
+    const L = listOf(v), desc = topS(); if (!L || !desc) return; const was = inList(L, desc.id);
+    if (listToggle(L, desc.id)) toast(t(was ? 'lijsten.uitGehaald' : 'lijsten.toegevoegd', { naam: L.name })); keepTop();
+  },
+  lrm(b, e, v) { const desc = topS(), L = desc && listOf(desc.lid); if (!L) return; listToggle(L, +v || v); if (!L.items.length) desc.edit = false; keepTop() }
+});
+registerActions({
+  lmake: () => show({ k: 'lmake' }),
+  lnew: () => show({ k: 'lmake', id: topS().id }),
+  lsave: listSave,
+  lren() { const d = topS(); d.ren = !d.ren; d.confirm = false; keepTop(); if (d.ren) focusLn() },
+  ledit() { const d = topS(); d.edit = !d.edit; d.confirm = false; keepTop() },
+  ldel() {
+    const d = topS(), L = listOf(d.lid); if (!L) return;
+    if (!d.confirm) { d.confirm = true; keepTop(); return }
+    deleteList(L); toast(t('lijsten.verwijderd', { naam: L.name })); back();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ln') { e.preventDefault(); listSave() } });

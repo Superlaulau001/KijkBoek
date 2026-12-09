@@ -5,3 +5,4 @@ import './dev/index.js';
 import './import/index.js';
 import './film/index.js';
 import './persoon/index.js';
+import './lijsten/index.js';
