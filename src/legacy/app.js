@@ -33,7 +33,9 @@ import { S, built, buildTab, prerender, render, goTab, onRender } from '../core/
 import { topS, belowTop, stackSize, openSheet, show, back, drawTop, keepTop, closeSheet, refreshSheet, registerSheetRefresh, onSheetOpen, onSheetClose, initSheetSwipe } from '../core/sheets.js';
 import { runFixes } from '../core/store/fixes.js';
 import { handle } from '../core/actions.js';
-import { registerSettingsPart, onWipe } from '../features/instellingen/logic.js';
+import { onWipe } from '../features/instellingen/logic.js';
+import { onBackupImport } from '../features/dev/logic.js';
+import { backupNotice } from '../features/dev/screen.js';
 /* ============ hulpjes ============ */
 const load=(k,def)=>cacheGet(k,def);
 
@@ -95,14 +97,6 @@ function filmRow(f,sub,opts={}){
   const right=opts.logos?(myLogos(f.id)||(r?'':'')):(d&&d.watch&&!r?chip(t('ui.kijklijst')):'');
   return filmRowHtml({id:f.id,posterHtml:f.custom?(T.key?phHtml(title,true):''):poster(f.id,'w154',title),title,sub:s,rightHtml:right,rating:r,rank:opts.rank});
 }
-function backupNotice(){
-  if(!S.docs.size)return'';
-  const last=+localStorage.getItem('kb-lastBackup')||0;
-  if(last&&daysAgo(last)<14)return'';
-  const txt=last?`Je laatste backup is ${daysAgo(last)} dagen oud.`:'Je hebt nog geen backup gemaakt.';
-  return `<div class="notice"><span>${txt}</span><button data-act="export">Backup maken</button></div>`;
-}
-
 /* --- startscherm: nu in de bioscoop en nieuw op je diensten --- */
 const HKEY={cinema:'kb-home-cinema',fresh:'kb-home-new',soon:'kb-home-soon'};
 const HOME={cinema:load(HKEY.cinema,null),fresh:load(HKEY.fresh,null),soon:load(HKEY.soon,null),busy:{}};
@@ -1089,177 +1083,10 @@ function drawWrapped(desc){
 }
 
 /* --- gegevens, diensten, backup --- */
-/* tijdelijk: delen van Instellingen die nog in de oude code staan (backup en Letterboxd) */
-registerSettingsPart('rijen',()=>{const last=+localStorage.getItem('kb-lastBackup')||0;return `<div class="kv"><span>Laatste backup</span><b>${last?fmtDate(iso(new Date(last))):'nog nooit'}</b></div>`});
-registerSettingsPart('acties',()=>`<div class="acts"><button class="btn pri" data-act="export">Backup maken</button><button class="btn" data-act="import">Backup terugzetten</button></div>
-  <p class="small">Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.</p>
-  <label class="lab">Overstappen van Letterboxd</label>
-  <p class="small" style="margin-top:0">Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews, herkeken films en kijklijst komen erin zoals ze op Letterboxd staan.</p>
-  <div class="acts"><button class="btn" data-act="lbimport">Importeren uit Letterboxd</button></div>`);
 onWipe(()=>{LISTS=[];saveLists()});
-async function exportBackup(){
-  const data=store.exportAll();
-  const name='kijkboek-backup-'+today()+'.json';
-  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
-  let file=null;try{file=new File([blob],name,{type:'application/json'})}catch(e){}
-  try{
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:APP_NAME+' backup'});
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-    localStorage.setItem('kb-lastBackup',Date.now());toast('Backup gemaakt');
-  }catch(e){toast(e&&e.name==='AbortError'?'Backup niet bewaard':'Backup maken is niet gelukt')}
-  if(stackSize()&&topS().k==='settings')drawTop();
-  render();
-}
-function validDoc(x){return x&&typeof x==='object'&&(typeof x.id==='number'||typeof x.id==='string')&&typeof x.t==='string'}
-function cleanDoc(x){
-  const id=typeof x.id==='string'&&/^\d+$/.test(x.id)?+x.id:x.id;
-  const logs=Array.isArray(x.logs)?x.logs.filter(l=>l&&typeof l==='object').map(l=>({d:/^\d{4}-\d\d-\d\d$/.test(l.d)?l.d:l.d===''?'':today(),r:+l.r>0?toStep(+l.r):null,rev:String(l.rev||'').slice(0,1000),at:l.at||0})):[];
-  const rating=x.rating?toStep(x.rating):null;
-  const o={key:keyOf(id),id,t:x.t.slice(0,300),custom:!!x.custom,rating,watch:!!x.watch,watchAt:x.watchAt||(x.watch?x.upd||Date.now():undefined),logs,upd:x.upd||Date.now()};
-  if(x.fav)o.fav=+x.fav||Date.now();
-  return o;
-}
-async function importBackup(file){
-  let data;
-  try{data=JSON.parse(await file.text())}catch(e){toast('Dit bestand is geen '+APP_NAME+'-backup');return}
-  const list=(Array.isArray(data)?data:data&&(data.films||data.items||data.docs))||[];
-  const ok=Array.isArray(list)?list.filter(validDoc).map(cleanDoc):[];
-  const ls=data&&Array.isArray(data.lijsten)?data.lijsten.filter(l=>l&&l.id&&l.name&&Array.isArray(l.items)):[];
-  if(!ok.length&&!ls.length){toast('Geen films gevonden in dit bestand');return}
-  const write=[];let added=0,updated=0;
-  for(const d of ok){const ex=S.docs.get(d.key);if(!ex){added++;write.push(d)}else if((d.upd||0)>(ex.upd||0)){updated++;write.push(d)}}
-  try{await store.films.putMany(write);askPersist()}catch(e){toast('Terugzetten is niet gelukt');return}
-  const fromLists=mergeLists(ls);
-  if(!SERV.size&&data&&Array.isArray(data.diensten))setServ(data.diensten.filter(Number.isFinite));
-  if(data&&Array.isArray(data.mensen)){data.mensen.forEach(p=>{if(p&&Number.isFinite(p.id)&&p.name&&!LIKES.some(x=>x.id===p.id))LIKES.push({id:p.id,name:String(p.name).slice(0,200),ph:String(p.ph||''),at:p.at||0})});saveLikes()}
-  toast(`${added} films toegevoegd${updated?', '+updated+' bijgewerkt':''}${fromLists?', '+fromLists+(fromLists===1?' lijst':' lijsten')+' teruggezet':''}`);
-  wantAllDocs();render();if(stackSize()&&topS().k==='settings')drawTop();
-}
-
-/* --- overstappen van Letterboxd --- */
-// Leest de Letterboxd-export (ZIP of losse CSV-bestanden). Elke kijkbeurt komt op de echte kijkdatum
-// uit diary.csv, met het cijfer, de review en 'herkeken' zoals op Letterboxd. Films die wel als gezien
-// of beoordeeld staan maar niet in het dagboek, krijgen één kijkbeurt op de datum uit Letterboxd.
-function parseCSV(text){
-  const rows=[];let row=[],f='',q=false;
-  text=String(text).replace(/^﻿/,'');
-  for(let i=0;i<text.length;i++){const c=text[i];
-    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-    else if(c==='"')q=true;
-    else if(c===','){row.push(f);f=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
-    else f+=c}
-  if(f||row.length){row.push(f);rows.push(row)}
-  const head=(rows.shift()||[]).map(h=>h.trim());
-  return rows.filter(r=>r.length>1||r[0]).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
-}
-async function unzipCsv(buf){
-  const dv=new DataView(buf),u8=new Uint8Array(buf),out={};
-  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
-  if(e<0)throw new Error('zip');
-  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
-  for(let k=0;k<n;k++){
-    if(dv.getUint32(p,true)!==0x02014b50)break;
-    const meth=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
-    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-    if(!/\.csv$/i.test(name))continue;
-    const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,data=u8.subarray(st,st+csize);
-    let bytes;
-    if(meth===0)bytes=data;
-    else if(meth===8){if(typeof DecompressionStream!=='function')throw new Error('inflate');
-      bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
-    else continue;
-    out[name]=new TextDecoder().decode(bytes);
-  }
-  return out;
-}
-const LB={busy:false,done:0,total:0,res:null};
-function drawLB(){
-  const r=LB.res;
-  if(!r){openSheet(`<h3 class="mq">Letterboxd importeren</h3><div class="sub" id="lbprog">${LB.total?`Films koppelen: ${LB.done} van ${LB.total}`:'Bestanden lezen…'}</div><p class="small">Laat de app open tot dit klaar is.</p>`);return}
-  openSheet(`<h3 class="mq">Import klaar</h3><div class="sub">Je Letterboxd-gegevens staan nu in ${APP_NAME}.</div>
-  <div style="margin-top:14px">
-  <div class="kv"><span>Films gezien</span><b>${r.films}</b></div>
-  <div class="kv"><span>Kijkbeurten</span><b>${r.logs}</b></div>
-  ${r.from?`<div class="kv"><span>Periode</span><b>${r.from===r.to?r.from:r.from+' tot '+r.to}</b></div>`:''}
-  <div class="kv"><span>Met review</span><b>${r.revs}</b></div>
-  <div class="kv"><span>Op kijklijst</span><b>${r.watch}</b></div>
-  </div>
-  ${r.own?`<p class="small">${r.own} ${r.own===1?'film stond':'films stonden'} niet in de filmlijst. ${r.own===1?'Die staat':'Die staan'} erin als eigen film.</p>`:''}
-  <div class="acts"><button class="btn pri" data-act="close">Klaar</button></div>`);
-}
-async function importLetterboxd(fileList){
-  if(LB.busy){toast('Er loopt al een import');return}
-  LB.busy=true;LB.done=0;LB.total=0;LB.res=null;show({k:'lb'},{fresh:true});
-  try{
-    const files={};
-    for(const f of fileList){
-      if(/\.zip$/i.test(f.name)||f.type.includes('zip')){
-        let all;try{all=await unzipCsv(await f.arrayBuffer())}catch(e){toast(e.message==='inflate'?'Pak het ZIP-bestand eerst uit en kies de CSV-bestanden':'Dit ZIP-bestand kan ik niet lezen');closeSheet();return}
-        for(const n in all){const parts=n.split('/'),base=parts.pop().toLowerCase();if(parts.some(x=>/^(lists|likes|deleted|orphaned)$/i.test(x)))continue;files[base]=all[n]}
-      }else if(/\.csv$/i.test(f.name))files[f.name.toLowerCase().replace(/ ?\(\d+\)(?=\.csv$)/,'')]=await f.text();
-    }
-    const get=n=>files[n]?parseCSV(files[n]):[];
-    const diary=get('diary.csv'),ratings=get('ratings.csv'),watched=get('watched.csv'),reviews=get('reviews.csv'),wl=get('watchlist.csv');
-    if(!diary.length&&!ratings.length&&!watched.length&&!wl.length){toast('Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.');closeSheet();return}
-    const F=new Map(),K=r=>norm(r.Name)+'|'+(r.Year||'');
-    const film=r=>{const k=K(r);let x=F.get(k);if(!x){x={name:String(r.Name||'').trim(),year:String(r.Year||'').trim(),logs:[],rating:null,seen:false,wl:0};F.set(k,x)}return x};
-    const stars=v=>{const n=parseFloat(String(v||'').replace(',','.'));return n>0?toStep(n*20):null};
-    const okD=v=>/^\d{4}-\d\d-\d\d$/.test(String(v||'').trim())?String(v).trim():'';
-    const atOf=(v,i)=>(Date.parse(okD(v)||'2000-01-01')||0)+i;
-    diary.forEach((r,i)=>{if(!r.Name)return;const d=okD(r['Watched Date'])||okD(r.Date);if(!d)return;film(r).logs.push({d,r:stars(r.Rating),rev:'',at:atOf(r.Date,i)})});
-    reviews.forEach((r,i)=>{if(!r.Name)return;const x=film(r),d=okD(r['Watched Date']),txt=String(r.Review||'').trim();if(!txt)return;
-      let l=d?x.logs.find(o=>o.d===d&&!o.rev):null;
-      if(!l&&!d&&x.logs.length)l=[...x.logs].sort(byDate)[x.logs.length-1];
-      if(!l){const dd=d||okD(r.Date);if(!dd)return;l={d:dd,r:stars(r.Rating),rev:'',at:atOf(r.Date,1e6+i)};x.logs.push(l)}
-      l.rev=txt.slice(0,1000)});
-    ratings.forEach(r=>{if(!r.Name)return;const x=film(r);x.rating=stars(r.Rating);x.rd=okD(r.Date)});
-    watched.forEach(r=>{if(!r.Name)return;const x=film(r);x.seen=true;x.wd=okD(r.Date)});
-    wl.forEach(r=>{if(!r.Name)return;film(r).wl=Date.parse(okD(r.Date))||Date.now()});
-    let n=0;
-    for(const x of F.values()){
-      if(!x.logs.length&&(x.seen||x.rating)){const d=x.wd||x.rd;if(d)x.logs.push({d,r:x.rating,rev:'',at:atOf(d,2e6+n++)})}
-      if(x.logs.length&&x.rating){x.logs.sort(byDate);x.logs[x.logs.length-1].r=x.rating}   // je huidige cijfer op Letterboxd
-    }
-    await catalogReady();
-    const list=[...F.values()].filter(x=>x.name);
-    LB.total=list.length;if(topS()&&topS().k==='lb')drawTop();
-    const useT=T.key&&!T.bad&&navigator.onLine;let base=Date.now();
-    const match=async x=>{
-      let id=null;
-      if(useT&&!T.bad){
-        try{
-          const q={query:x.name,include_adult:'false'};
-          let r=x.year?((await tmdb('/search/movie',{...q,primary_release_year:x.year})).results||[]):[];
-          if(!r.length)r=((await tmdb('/search/movie',q)).results||[]).filter(m=>!x.year||Math.abs(+(m.release_date||'0').slice(0,4)-+x.year)<=1);
-          const m=r.find(m=>norm(m.title)===norm(x.name)||norm(m.original_title)===norm(x.name))||r[0];
-          if(m){id=m.id;if(!META.has(m.id))META.set(m.id,metaOf(m))}
-        }catch(e){if(e.auth)keyBad()}
-      }
-      if(id==null){const i=catalog.N.indexOf(norm(x.name));if(i>=0)id=catalog.films[i].id}
-      x.id=id;LB.done++;
-      const pe=$('#lbprog');if(pe)pe.textContent=`Films koppelen: ${LB.done} van ${LB.total}`;
-    };
-    let qi=0;await Promise.all(Array.from({length:useT?6:1},async()=>{while(qi<list.length)await match(list[qi++])}));
-    const out=new Map();let own=0;
-    for(const x of list){
-      const custom=x.id==null;if(custom){own++;x.id=base++}
-      const key=keyOf(x.id);
-      let d=out.get(key);
-      if(!d){const ex=S.docs.get(key);d=ex?JSON.parse(JSON.stringify(ex)):{key,id:x.id,t:x.name,custom,rating:null,watch:false,logs:[]};out.set(key,d)}
-      for(const l of x.logs){const same=d.logs.find(o=>o.d===l.d);if(same){if(l.r)same.r=l.r;if(l.rev)same.rev=l.rev}else d.logs.push({d:l.d,r:l.r,rev:l.rev,at:l.at})}
-      if(d.logs.length){d.watch=false;delete d.watchAt}else if(x.wl){d.watch=true;d.watchAt=d.watchAt||x.wl}
-      recompute(d);d.upd=Date.now();
-    }
-    const docs=[...out.values()].filter(d=>d.logs.length||d.watch);
-    try{await store.films.putMany(docs);askPersist()}catch(e){toast('Importeren is niet gelukt');closeSheet();return}
-    const lg=list.flatMap(x=>x.logs).map(l=>l.d).sort();
-    LB.res={films:docs.filter(d=>d.logs.length).length,logs:lg.length,from:(lg[0]||'').slice(0,4),to:(lg[lg.length-1]||'').slice(0,4),
-      revs:list.reduce((s,x)=>s+x.logs.filter(l=>l.rev).length,0),watch:docs.filter(d=>d.watch).length,own};
-    S.ver++;wantAllDocs();render();
-    if(topS()&&topS().k==='lb')drawTop();else toast(`${LB.res.films} films uit Letterboxd geïmporteerd`);
-  }finally{LB.busy=false}
-}
+/* backup terugzetten (features/dev): lijsten en favoriete makers uit de backup */
+onBackupImport(data=>{const ls=data&&Array.isArray(data.lijsten)?data.lijsten.filter(l=>l&&l.id&&l.name&&Array.isArray(l.items)):[];return {lijsten:mergeLists(ls)}});
+onBackupImport(data=>{if(data&&Array.isArray(data.mensen)){data.mensen.forEach(p=>{if(p&&Number.isFinite(p.id)&&p.name&&!LIKES.some(x=>x.id===p.id))LIKES.push({id:p.id,name:String(p.name).slice(0,200),ph:String(p.ph||''),at:p.at||0})});saveLikes()}});
 
 /* --- reviews van TMDB-gebruikers (Engels, zonder cijfers) --- */
 const REV=new Map();   // film-id -> {items,page,pages,total,busy,err}
@@ -1348,7 +1175,7 @@ function drawPeople(desc){
 }
 // sheets
 const regSheet=(k,f)=>registerSheet(k,d=>{cur=k==='film'?d.cur:null;f(d)});
-regSheet('reviews',drawReviews);regSheet('lb',drawLB);regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('people',drawPeople);regSheet('film',drawFilm);regSheet('person',drawPerson);regSheet('wrapped',drawWrapped);regSheet('add',drawAdd);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
+regSheet('reviews',drawReviews);regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('people',drawPeople);regSheet('film',drawFilm);regSheet('person',drawPerson);regSheet('wrapped',drawWrapped);regSheet('add',drawAdd);regSheet('talent',drawTalent);regSheet('chat',drawChat);regSheet('lpick',drawLPick);regSheet('list',drawList);regSheet('lmake',drawLMake);
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
 registerSheetRefresh('film',refreshFilm);registerSheetRefresh('person',d=>{const b=$('#pbody');if(b)b.innerHTML=personBody(d)});
 ['list','lpick'].forEach(k=>registerSheetRefresh(k,()=>{if(!(document.activeElement&&document.activeElement.id==='ln'))keepTop()}));
@@ -1477,9 +1304,6 @@ document.addEventListener('click',async e=>{
   if(act==='add'){show({k:'add'});return}
   if(act==='addsave'){addSave();return}
   if(act==='clearq'){S.q='';onl={q:'',res:[]};S.limit=50;$('#q').value='';renderResults();$('#q').focus();return}
-  if(act==='export'){exportBackup();return}
-  if(act==='lbimport'){$('#lbfile').value='';$('#lbfile').click();return}
-  if(act==='import'){$('#file').value='';$('#file').click();return}
   if(act==='pick'){pickRandom();return}
   if(act==='people'){show({k:'people',kind:'dir',min:2});return}
   if(act==='suggest'){suggest();return}
@@ -1570,8 +1394,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='num')e.target.blur();
 });
 document.addEventListener('change',e=>{if(e.target.id==='onmine'){S.onMine=e.target.checked;render()}});
-$('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f)});
-$('#lbfile').addEventListener('change',e=>{const f=[...(e.target.files||[])];if(f.length)importLetterboxd(f)});
 
 /* ============ offline & updates ============ */
 

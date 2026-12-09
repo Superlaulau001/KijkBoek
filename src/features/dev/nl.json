@@ -1,0 +1,18 @@
+{
+  "laatsteBackup": "Laatste backup",
+  "nogNooit": "nog nooit",
+  "maken": "Backup maken",
+  "terugzetten": "Backup terugzetten",
+  "uitleg": "Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.",
+  "oud": "Je laatste backup is {n} dagen oud.",
+  "nooit": "Je hebt nog geen backup gemaakt.",
+  "gemaakt": "Backup gemaakt",
+  "nietBewaard": "Backup niet bewaard",
+  "makenMislukt": "Backup maken is niet gelukt",
+  "geenBackup": "Dit bestand is geen {app}-backup",
+  "geenFilms": "Geen films gevonden in dit bestand",
+  "terugzettenMislukt": "Terugzetten is niet gelukt",
+  "toegevoegd": { "one": "1 film toegevoegd", "other": "{n} films toegevoegd" },
+  "bijgewerkt": ", {n} bijgewerkt",
+  "lijstenTerug": { "one": ", 1 lijst teruggezet", "other": ", {n} lijsten teruggezet" }
+}

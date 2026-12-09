@@ -1,0 +1,18 @@
+{
+  "laatsteBackup": "Last backup",
+  "nogNooit": "never",
+  "maken": "Make backup",
+  "terugzetten": "Restore backup",
+  "uitleg": "Restoring adds the films from the backup. If something is already here, the newest version is kept.",
+  "oud": "Your last backup is {n} days old.",
+  "nooit": "You haven't made a backup yet.",
+  "gemaakt": "Backup made",
+  "nietBewaard": "Backup not saved",
+  "makenMislukt": "Couldn't make a backup",
+  "geenBackup": "This file isn't a {app} backup",
+  "geenFilms": "No films found in this file",
+  "terugzettenMislukt": "Restoring didn't work",
+  "toegevoegd": { "one": "1 film added", "other": "{n} films added" },
+  "bijgewerkt": ", {n} updated",
+  "lijstenTerug": { "one": ", 1 list restored", "other": ", {n} lists restored" }
+}
