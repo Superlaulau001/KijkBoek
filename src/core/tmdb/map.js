@@ -4,6 +4,7 @@ import { tmdbRegion } from './client.js';
 export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0});
 export function fullOf(j){
   const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
+  if(j.translations)m.ovt={en:j.overview||'',nl:nlBeschrijving(j.translations)};   // beide talen: wisselen haalt niets opnieuw op
   const cr=j.credits||{};
   m.dir=(cr.crew||[]).filter(c=>c.job==='Director').map(c=>[c.id,c.name,c.profile_path||'']);
   m.cast=(cr.cast||[]).slice(0,10).map(c=>[c.id,c.name,c.character||'',c.profile_path||'']);
@@ -14,4 +15,29 @@ export function fullOf(j){
   const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
   const recs=((j.recommendations||{}).results||[]).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
   return {m,recs};
+}
+
+/** Nederlandse beschrijving uit TMDB-translations: nl-NL, anders een andere nl (bijv. nl-BE), anders ''. */
+export function nlBeschrijving(tr){
+  const l=(tr&&tr.translations)||[];
+  const heeft=x=>x.iso_639_1==='nl'&&x.data&&x.data.overview;   // een vertaling kan alleen een titel hebben
+  const nl=l.find(x=>heeft(x)&&x.iso_3166_1==='NL')||l.find(heeft);
+  return (nl&&nl.data&&nl.data.overview)||'';
+}
+
+/** Beschrijving van film m in `taal` ('nl'/'en'), met Engels als terugval. Titels blijven altijd Engels. */
+export const beschrijving=(m,taal)=>(m&&((m.ovt&&(m.ovt[taal]||m.ovt.en))||m.ov))||'';
+
+/**
+ * Zijn de gegevens van m goed genoeg, of moet de film (opnieuw) worden opgehaald?
+ * full: ook details nodig; urgent: de gebruiker opent de film nu.
+ * Opnieuw bij openen: ouder dan een week, of een oud record zonder beide beschrijvingen terwijl de app niet Engels is.
+ */
+export function isGenoeg(m,{full,urgent,taal,nu=Date.now()}){
+  if(!m)return false;
+  if(!full)return true;
+  if(!m.full||m.b===undefined)return false;
+  if(urgent&&nu-(m.at||0)>7*864e5)return false;
+  if(urgent&&taal!=='en'&&m.ovt===undefined)return false;
+  return true;
 }

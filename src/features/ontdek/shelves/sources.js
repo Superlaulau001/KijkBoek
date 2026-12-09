@@ -6,12 +6,14 @@ import { tmdb } from '../../../core/tmdb/client.js';
 import { META } from '../../../core/tmdb/meta.js';
 import { metaOf } from '../../../core/tmdb/map.js';
 import { genreLabel } from '../../zoeken/filters.js';
+import { lang } from '../../../core/i18n/index.js';
 
 export const SOURCES = {
   async tmdb(plank, { page, genre, regio }) {
     const p = { include_adult: 'false', region: regio, ...plank.query(), page };
     if (genre) p.with_genres = genre;
-    const [en, nl] = await Promise.all([tmdb('/discover/movie', { ...p }), tmdb('/discover/movie', { ...p, language: 'nl-NL' }).catch(() => ({ results: [] }))]);
+    // titels altijd Engels; Nederlandse beschrijvingen alleen ophalen als de app op Nederlands staat
+    const [en, nl] = await Promise.all([tmdb('/discover/movie', { ...p }), lang() === 'nl' ? tmdb('/discover/movie', { ...p, language: 'nl-NL' }).catch(() => ({ results: [] })) : { results: [] }]);
     const ov = new Map((nl.results || []).map(r => [r.id, r.overview || '']));
     const items = (en.results || []).filter(r => r.poster_path && (ov.get(r.id) || r.overview)).map(r => {
       const m = metaOf(r); if (!META.has(m.id)) META.set(m.id, m);

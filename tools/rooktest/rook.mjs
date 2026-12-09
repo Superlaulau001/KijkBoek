@@ -47,7 +47,7 @@ if (v2) {
   await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); await sleep(3000);
   out.importToast = await ev(`document.querySelector('#toast').innerText`);
 }
-await send('Page.reload', {}); await sleep(9000);   // TMDB-gegevens laten binnenkomen
+await send('Page.reload', {}); await sleep(+process.env.WACHT || 9000);   // TMDB-gegevens laten binnenkomen
 
 // hulpfuncties in de pagina
 await ev(`window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),

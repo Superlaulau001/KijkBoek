@@ -13,7 +13,7 @@ import { openSheet } from '../../core/sheets.js';
 import { svg, starI } from '../../ui/icon.js';
 import { starsHtml } from '../../ui/stars.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
-import { cur, soonDate, yearLine, origTitle, pickHeader } from './logic.js';
+import { cur, soonDate, yearLine, origTitle, pickHeader, overOf } from './logic.js';
 import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
 import { preloadReviews } from './reviews.js';
@@ -43,8 +43,9 @@ function detailHtml(f) {
   if (!m || !m.full) return `<div id="fdet" data-full="false"><p class="small" style="margin-top:22px">${navigator.onLine ? t('film.detailsLaden') : t('film.detailsOffline')}</p></div>`;
   const ppl = [...m.dir.map(p => ({ id: p[0], name: p[1], ph: p[2], sub: t('film.regie') })), ...m.cast.slice(0, 8).map(p => ({ id: p[0], name: p[1], ph: p[3], sub: p[2] || t('film.acteur') }))];
   const recs = (m.rec || []).map(id => META.get(id)).filter(Boolean);
+  const ov = overOf(m);
   return `<div id="fdet" data-full="true">${provHtml(m)}
-  ${m.ov ? `<div class="sect"><h4>${t('film.overDeFilm')}</h4><p class="ov clamp" id="ov">${esc(m.ov)}</p>${m.ov.length > 220 ? `<button class="linkbtn" data-act="ovmore">${t('film.meerLezen')}</button>` : ''}</div>` : ''}
+  ${ov ? `<div class="sect"><h4>${t('film.overDeFilm')}</h4><p class="ov clamp" id="ov">${esc(ov)}</p>${ov.length > 220 ? `<button class="linkbtn" data-act="ovmore">${t('film.meerLezen')}</button>` : ''}</div>` : ''}
   ${ppl.length ? `<div class="sect"><h4>${t('film.regieEnCast')}</h4><ul class="people">${ppl.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul></div>` : ''}
   ${recs.length ? `<div class="sect"><h4>${t('film.vergelijkbaar')}</h4><div class="hscroll">${recs.map(r => {
     const dd = docOf(r.id);

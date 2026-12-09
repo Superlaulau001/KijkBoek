@@ -2,8 +2,13 @@
 // favoriet, kijkbeurten bewerken). Het scherm zelf staat in screen.js.
 import { today, norm, fmtRun, toStep } from '../../core/format.js';
 import { META, want } from '../../core/tmdb/meta.js';
+import { beschrijving } from '../../core/tmdb/map.js';
+import { lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { filmOf, docFor, latest, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
+
+/** Beschrijving van de film in de app-taal (Engels als terugval). */
+export const overOf = m => beschrijving(m, lang());
 
 /**
  * Nieuwe staat voor een filmscherm. d is een kopie van het record: pas bij 'Opslaan' wordt het bewaard.

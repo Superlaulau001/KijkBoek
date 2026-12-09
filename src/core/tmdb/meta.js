@@ -3,12 +3,12 @@
 // onMetaChange() een seintje (gebundeld, hooguit eens per 180 ms) en tekenen zich opnieuw.
 // De gegevens gaan ook naar store.tmdbCache, zodat ze offline beschikbaar zijn.
 import { T, isTmdb, tmdb } from './client.js';
-import { metaOf, fullOf } from './map.js';
+import { metaOf, fullOf, isGenoeg } from './map.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
-import { t } from '../i18n/index.js';
+import { t, lang } from '../i18n/index.js';
 
-/** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, dir, cast, wp, tr, rec, b, c} */
+/** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, dir, cast, wp, tr, rec, b, c} */
 export const META = new Map();
 
 const Q = [], qmode = new Map(), failed = new Set();
@@ -25,8 +25,7 @@ export const clearFailed = () => failed.clear();
 /** Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij. */
 export function want(id, full, urgent) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
-  const m = META.get(id);
-  if (m && (!full || m.full && m.b !== undefined && !(urgent && Date.now() - m.at > 7 * 864e5))) return;
+  if (isGenoeg(META.get(id), { full, urgent, taal: lang() })) return;
   if (qmode.has(id)) { if (full) qmode.set(id, true); if (urgent) { Q.splice(Q.indexOf(id), 1); Q.unshift(id) } return }
   qmode.set(id, !!full); urgent ? Q.unshift(id) : Q.push(id); setTimeout(pump, 0);
 }
@@ -34,7 +33,7 @@ export function want(id, full, urgent) {
 function pump() {
   while (inflight < 5 && Q.length) {
     const id = Q.shift(), full = qmode.get(id); qmode.delete(id); inflight++;
-    (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations' }).then(j => {
+    (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }).then(j => {
       const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
       recs.forEach(r => { if (!META.has(r.id)) { META.set(r.id, r); pend.push(r) } });
     }) : tmdb('/movie/' + id, {}).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
