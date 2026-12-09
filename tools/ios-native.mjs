@@ -3,6 +3,7 @@
 // - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
 // - app-icoon uit public/icons/icon-512.png (opgeschaald naar 1024 px; een scherp icoon komt in de ontwerpfase)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
+// - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,6 +15,7 @@ import { APP_NAME, VERSION } from '../src/app.config.js';
 const root = new URL('../', import.meta.url);
 const pad = p => new URL(p, root);
 const APP = 'ios/App/App/';
+export const MIN_IOS = '16.0';
 
 // De app staat tijdens de herbouw vast op donker (<html data-theme="dark">): neem de donkere achtergrond.
 export const achtergrondUit = css => {
@@ -45,7 +47,9 @@ export function pasPlistAan(xml, naam) {
   return sleutel(xml, 'UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');
 }
 
-export const pasProjectAan = (txt, versie) => txt.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${versie};`);
+export const pasProjectAan = (txt, versie) => txt
+  .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${versie};`)
+  .replace(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g, `IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`);
 
 export function pasStoryboardAan(xml, kleur) {
   const [r, g, b] = rgb(kleur).map(v => (v / 255).toFixed(4));

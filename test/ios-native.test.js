@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { achtergrondUit, pasConfigAan, pasPlistAan, pasProjectAan, pasStoryboardAan, effenPng } from '../tools/ios-native.mjs';
+import { MIN_IOS, achtergrondUit, pasConfigAan, pasPlistAan, pasProjectAan, pasStoryboardAan, effenPng } from '../tools/ios-native.mjs';
 import { isNative } from '../src/core/platform.js';
 import { APP_NAME } from '../src/app.config.js';
 
@@ -35,6 +35,7 @@ test('Info.plist: naam, talen nl + en, alleen staand; twee keer draaien verander
 
 test('versie en opstartkleur in het Xcode-project', () => {
   assert.equal(pasProjectAan('A MARKETING_VERSION = 1.0; B MARKETING_VERSION = 1.0;', '10.9'), 'A MARKETING_VERSION = 10.9; B MARKETING_VERSION = 10.9;');
+  assert.equal(pasProjectAan('IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";', '1'), `IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`);
   const sb = pasStoryboardAan('<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>', '#FF8000');
   assert.match(sb, /red="1\.0000" green="0\.5020" blue="0\.0000"/);
   assert.equal(pasStoryboardAan(sb, '#FF8000'), sb);
@@ -55,6 +56,8 @@ test('het iOS-project in git volgt APP_NAME en tokens.css', () => {
   assert.equal(cfg.appName, APP_NAME, 'draai: node tools/ios-native.mjs');
   assert.equal(cfg.backgroundColor, kleur, 'draai: node tools/ios-native.mjs');
   assert.equal(pasPlistAan(lees('ios/App/App/Info.plist'), APP_NAME), lees('ios/App/App/Info.plist'), 'draai: node tools/ios-native.mjs');
+  const pbx = lees('ios/App/App.xcodeproj/project.pbxproj');
+  assert.deepEqual([...new Set(pbx.match(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g))], [`IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`], 'draai: node tools/ios-native.mjs');
 });
 
 test('isNative: alleen waar in de iOS-app', () => {
