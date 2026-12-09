@@ -24,7 +24,8 @@
       "other": "{n} films tidied up: one viewing per film, with your latest rating"
     },
     "opKijklijstGezet": "Added to your watchlist",
-    "aanLijstToevoegen": "Add to list"
+    "aanLijstToevoegen": "Add to list",
+    "gegevensNietGeladen": "Your data couldn't be loaded"
   },
   "tab": {
     "zoek": "Home",

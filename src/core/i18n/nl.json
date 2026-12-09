@@ -24,7 +24,8 @@
       "other": "{n} films opgeruimd: één kijkbeurt per film, met je laatste cijfer"
     },
     "opKijklijstGezet": "Op je kijklijst gezet",
-    "aanLijstToevoegen": "Aan lijst toevoegen"
+    "aanLijstToevoegen": "Aan lijst toevoegen",
+    "gegevensNietGeladen": "Je gegevens konden niet worden geladen"
   },
   "tab": {
     "zoek": "Start",

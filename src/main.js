@@ -1,11 +1,54 @@
-// Startpunt van de app. Tijdens de herbouw draait hier nog de oude code (src/legacy/);
-// die wordt stap voor stap vervangen door modules in src/core, src/ui en src/features.
+// Startpunt van de app: opmaak, alle features registreren (features/index.js), dan opstarten.
+// Straks (fase 1): auth → login-poort als flags.accounts → store → migraties → features → render.
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
-import './legacy/app.css';
+import './legacy/app.css';   // oude opmaak: blijft tot de ontwerpfase (zie docs/later.md)
 import './features/index.js';
-import './legacy/app.js';
+import { $ } from './core/dom.js';
+import { store } from './core/store/index.js';
+import { runFixes } from './core/store/fixes.js';
+import { t } from './core/i18n/index.js';
+import { toast } from './core/toast.js';
+import { registerRoute, navigate } from './core/router.js';
+import { registerAttrs, listen } from './core/actions.js';
+import { S, render, goTab } from './core/shell.js';
+import { initSheetSwipe } from './core/sheets.js';
+import { orient } from './core/viewport.js';
+import { TRACK } from './core/rating-color.js';
+import { T } from './core/tmdb/client.js';
+import { META, loadMetaCache, wantAllDocs, refreshWatchlist } from './core/tmdb/meta.js';
+import { loadCatalog, search } from './core/catalog.js';
+import { SERV } from './core/diensten.js';
+import { milestones } from './core/films.js';
+import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
+import { oldListsOnce } from './features/lijsten/logic.js';
+
+document.documentElement.style.setProperty('--track', TRACK);   // kleurverloop van de cijferbalk
+
+// tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features
+registerAttrs({ tab: (b, e, v) => goTab(v) });
+registerRoute('tab', ({ id }) => goTab(id));
+listen();
+
+(async () => {
+  const st = await store.init();
+  if (!st.filmsOk) toast(t('ui.gegevensNietGeladen'));
+  await loadMetaCache();
+  const n = oldListsOnce(); await runFixes();
+  if (n) setTimeout(() => toast(t('lijsten.oudeTeruggezet', { n })), 4800);
+  initSheetSwipe();
+  render(); orient();
+  // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
+  const intro = $('#intro');
+  if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
+  loadCatalog();
+  wantAllDocs();
+  refreshWatchlist();
+})();
 
 startPwa();
+
+// alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
+if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, get SERV() { return SERV } };
