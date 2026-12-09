@@ -35,9 +35,7 @@ import { runFixes } from '../core/store/fixes.js';
 import { handle } from '../core/actions.js';
 import { backupNotice } from '../features/dev/screen.js';
 import { openFilm } from '../features/film/actions.js';
-import { likes } from '../features/persoon/logic.js';
 import { oldListsOnce } from '../features/lijsten/logic.js';
-import { listsRow } from '../features/lijsten/screen.js';
 import { poster, bigPoster, filmRow, card4, personRow, watchMsg } from '../features/film/parts.js';
 import { registerPickHeader, registerReleaseDate } from '../features/film/logic.js';
 /* ============ hulpjes ============ */
@@ -53,7 +51,7 @@ const askPersist=()=>store.askPersist();
 /* ============ staat ============ */
 /* Clips staat tijdelijk uit, zodat de app geen YouTube-spelers gebruikt en de YouTube-regels nog niet gelden.
    Alle code van Clips (zoek op "clips: trailers") blijft bewaard: zet dit op true om Clips terug te zetten. */
-Object.assign(S,{q:'',limit:50,sort:'cijfer',cv:'films',cpk:'dir',cpmin:1});
+Object.assign(S,{q:'',limit:50});
 
 /* ============ TMDB: posters, details, streaming (eigen sleutel op dit toestel) ============ */
 let onl={q:'',res:[]},onlT=0;
@@ -73,8 +71,8 @@ function onlineSearch(){
 /* ============ mijlpalen ============ */
 /* ============ weergave ============ */
 // tabs (de volgorde is de volgorde in de tabbalk); kijk en clips zijn pagina's zonder knop
-registerTab({id:'zoek',view:viewHome});registerTab({id:'ontdek',view:viewDiscover});registerTab({id:'browse',view:viewSearch,refresh:renderResults});
-registerTab({id:'sociaal',view:viewSocial});registerTab({id:'cijfers',view:viewRatings});
+registerTab({id:'zoek',view:viewHome,order:10});registerTab({id:'ontdek',view:viewDiscover,order:20});registerTab({id:'browse',view:viewSearch,refresh:renderResults,order:30});
+registerTab({id:'sociaal',view:viewSocial,order:40});
 registerTab({id:'clips',view:()=>{},nav:false,enabled:()=>flags.clips});
 onRender(()=>{syncBack();$('#tclips').hidden=!flags.clips||S.tab!=='zoek';const rl=flags.clips&&S.tab==='clips';$('#scroller').hidden=rl;$('#reels').hidden=!rl;if(rl)Reels.show();else Reels.hide()});
 onCatalogLoaded(()=>{if(S.tab==='browse')renderResults();else built.browse=-1;if(S.tab==='clips')Reels.fill()});
@@ -463,52 +461,6 @@ function drawFPick(desc){
   openSheet(`<h3 class="mq">${esc(FL[k])}</h3>${cur?`<div class="sub">Gekozen: ${esc(cur)} · <button class="linkbtn" style="margin:0" data-frm="${k==='genre'?'genre:*':k}">Weghalen</button></div>`:''}${body}`);
 }
 
-/* --- cijfers en statistieken --- */
-function peopleStats(kind,min,limit=5){
-  const map=new Map();
-  for(const d of S.docs.values()){if(!d.rating||d.custom)continue;const m=META.get(d.id);if(!m||!m.full)continue;
-    const arr=kind==='dir'?m.dir:m.cast.slice(0,6);
-    const seen=new Set();arr.forEach(p=>{if(seen.has(p[0]))return;seen.add(p[0]);
-      const e=map.get(p[0])||{id:p[0],name:p[1],ph:kind==='dir'?p[2]:p[3],n:0,sum:0};e.n++;e.sum+=d.rating;map.set(p[0],e)})}
-  return [...map.values()].filter(e=>e.n>=min).sort((a,b)=>b.sum/b.n-a.sum/a.n||b.n-a.n).slice(0,limit);
-}
-/* Profiel: je getallen, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht */
-function profileTop(){
-  const all=[...S.docs.values()],seen=all.filter(d=>d.logs.length),rated=seen.filter(d=>d.rating);
-  const avg=rated.length?Math.round(mean(rated.map(d=>d.rating))):0;
-  const y=String(new Date().getFullYear()),ny=allLogs().filter(l=>(l.d||'').startsWith(y)).length;
-  const nW=all.filter(d=>d.watch).length;
-  const chev=svg('chev',2).replace('<svg','<svg class="chev"');
-  return `<div class="ptiles"><div class="ptile"><span class="num">${seen.length}</span><small>${seen.length===1?'film':'films'} gezien</small></div>
-    <div class="ptile"><span class="num" style="color:${avg?colorOf(avg):'var(--mist)'}">${avg?starI+fmtR(avg):'–'}</span><small>gemiddeld</small></div>
-    <div class="ptile"><span class="num">${ny}</span><small>in ${y}</small></div></div>
-  <button class="plink" data-tab="kijk">${svg('kijk',1.9)}<span><b>Kijklijst</b><small>${nW} ${nW===1?'film':'films'}</small></span>${chev}</button>
-  ${listsRow()}
-  ${likes().length?`<h2 class="sec">Favoriete makers</h2><div class="hscroll">${likes().map(p=>`<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${T.key&&p.ph?`<img src="${IMG}w185${p.ph}" alt="" loading="lazy">`:`<i>${esc(String(p.name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`:''}`;
-}
-function viewRatings(m){
-  const r=[...S.docs.values()].filter(d=>d.logs.length);
-  if(S.cv!=='jaren')S.cv='films';
-  const tabs=`<div class="seg ctabs" role="tablist">${[['films','Films'],['jaren','Jaaroverzicht']].map(([k,l])=>`<button data-cv="${k}" class="${S.cv===k?'on':''}" role="tab" aria-selected="${S.cv===k}">${l}</button>`).join('')}</div>`;
-  m.innerHTML=profileTop()+tabs+(S.cv==='jaren'?ratingsYears():ratingsFilms(r));
-}
-function ratingsFilms(r){
-  if(!r.length)return `<div class="empty"><b>Nog geen films</b>Zodra je een film logt, verschijnt hij hier.</div>`;
-  const sorters={cijfer:(a,b)=>(b.rating||0)-(a.rating||0)||a.t.localeCompare(b.t,'nl'),datum:(a,b)=>lastDate(b).localeCompare(lastDate(a))||(b.rating||0)-(a.rating||0),titel:(a,b)=>a.t.localeCompare(b.t,'nl')};
-  r.sort(sorters[S.sort]||sorters.cijfer);
-  return `<div class="csort">${[['cijfer','Hoogste cijfer'],['datum','Laatst gezien'],['titel','Titel']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}">${l}</button>`).join('')}</div>
-  <div class="g4grid">${r.map(d=>card4(d.id,d.t,d.rating,d.custom)).join('')}</div>`;
-}
-function ratingsYears(){
-  const L=allLogs(),years=[...new Set(L.map(l=>(l.d||'').slice(0,4)).filter(Boolean))].sort().reverse();
-  if(!years.length)return `<div class="empty"><b>Nog geen jaaroverzicht</b>Zodra je een film logt, verschijnt hier je jaar.</div>`;
-  const chev=svg('back',2.2).replace('<svg','<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"');
-  const ms=milestones().slice(0,5);
-  return `<div class="ylist">${years.map(y=>{const n=L.filter(l=>(l.d||'').startsWith(y)).length;
-    return `<button class="yearcard" data-wrapped="${y}"><span class="num">${y}</span><span><b>Jaaroverzicht</b>${n} keer gekeken</span>${chev}</button>`}).join('')}</div>
-  ${ms.length?`<h2 class="sec">Mijlpalen</h2>${ms.map(x=>`<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}`:''}`;
-}
-
 /* ============ clips: trailers van willekeurige films, van begin tot eind ============ */
 // Drie YouTube-spelers liggen onder de lijst: voor de vorige, de huidige en de volgende clip.
 // De volgende clip staat al geladen en gepauzeerd op zijn startpunt, zodat swipen meteen doorspeelt.
@@ -818,8 +770,6 @@ document.addEventListener('click',async e=>{
   if(act0==='rtap'){Reels.tap();return}
   if(act0==='rfull'){Reels.enterFull();return}
   if(act0==='rfullx'){Reels.exitFull();return}
-  if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
-  if(b.dataset.cv){if(S.cv!==b.dataset.cv){S.cv=b.dataset.cv;render();$('#scroller').scrollTo(0,0)}return}
   if(b.dataset.fcat){const k=b.dataset.fcat,inSheet=!$('#sheet').hidden;
     if(TOGGLES[k]){const [fk,fv]=TOGGLES[k];setF(fk,S.flt[fk]===fv?null:fv);if(inSheet)closeSheet();brChanged();return}
     show({k:'fpick',cat:k});return}

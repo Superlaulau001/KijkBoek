@@ -8,12 +8,14 @@ const ROUTES = new Map();        // naam → functie(params)
 
 /**
  * Tab registreren.
- * @param {{id:string, view:(sec:HTMLElement)=>void, icon?:string, nav?:boolean}} tab
+ * @param {{id:string, view:(sec:HTMLElement)=>void, icon?:string, nav?:boolean, order?:number}} tab
  *   nav:false = wel een pagina, maar geen knop in de tabbalk (bijv. de kijklijst).
+ *   order = plek in de tabbalk (laag = links), zodat de volgorde niet afhangt van welke feature eerst laadt.
  */
 export function registerTab(tab) {
   if (TABS.some(t => t.id === tab.id)) throw new Error('Tab bestaat al: ' + tab.id);
-  TABS.push({ nav: true, icon: tab.id, ...tab });
+  TABS.push({ nav: true, icon: tab.id, order: 99, ...tab });
+  TABS.sort((a, b) => a.order - b.order);
 }
 export const tabs = () => TABS;
 export const navTabs = () => TABS.filter(t => t.nav);

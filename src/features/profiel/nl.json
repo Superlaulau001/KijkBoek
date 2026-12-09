@@ -1,0 +1,17 @@
+{
+  "gezien": { "one": "film gezien", "other": "films gezien" },
+  "gemiddeld": "gemiddeld",
+  "inJaar": "in {y}",
+  "kijklijst": "Kijklijst",
+  "films": { "one": "1 film", "other": "{n} films" },
+  "makers": "Favoriete makers",
+  "films0": "Films",
+  "jaaroverzicht": "Jaaroverzicht",
+  "nogGeenFilms": "Nog geen films",
+  "nogGeenFilmsUitleg": "Zodra je een film logt, verschijnt hij hier.",
+  "sort": { "cijfer": "Hoogste cijfer", "datum": "Laatst gezien", "titel": "Titel" },
+  "nogGeenJaar": "Nog geen jaaroverzicht",
+  "nogGeenJaarUitleg": "Zodra je een film logt, verschijnt hier je jaar.",
+  "keerGekeken": "{n} keer gekeken",
+  "mijlpalen": "Mijlpalen"
+}

@@ -26,7 +26,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.
 - De oude code roept nog direct `navigator.vibrate` aan (sterren, snel raten): vervangen door `feedback('ster-tik')` e.d.
 - Taal staat vast op Nederlands (`core/settings.js`, standaard `taal: 'nl'`); in stap 7 wordt de standaard 'auto' (apparaattaal) met keuze in Instellingen.
-- Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`.
+- Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`, `peopleStats`.
 - 'Film zelf toevoegen' (sheet `add`) werkt nog, maar er is geen knop naartoe (de zoekpagina zegt wel "voeg de film zelf toe"). In de ontwerpfase een knop toevoegen of de tekst aanpassen.
 - De aria-labels van de knoppen in de titelbalk (`index.html`: Gegevens en backup, Kijklijst, Terug) staan nog vast in het Nederlands; in stap 7 via `t()` zetten.
 - 'Alles wissen' wist nu alleen films en lijsten; de favoriete makers (`prefs.mensen`) en diensten blijven staan (zo was het al). In stap 6 meenemen: wissen = alle eigen gegevens.

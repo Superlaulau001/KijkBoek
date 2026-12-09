@@ -1,0 +1,17 @@
+{
+  "gezien": { "one": "film watched", "other": "films watched" },
+  "gemiddeld": "average",
+  "inJaar": "in {y}",
+  "kijklijst": "Watchlist",
+  "films": { "one": "1 film", "other": "{n} films" },
+  "makers": "Favourite filmmakers",
+  "films0": "Films",
+  "jaaroverzicht": "Year in review",
+  "nogGeenFilms": "No films yet",
+  "nogGeenFilmsUitleg": "As soon as you log a film, it shows up here.",
+  "sort": { "cijfer": "Highest rated", "datum": "Last watched", "titel": "Title" },
+  "nogGeenJaar": "No year in review yet",
+  "nogGeenJaarUitleg": "As soon as you log a film, your year shows up here.",
+  "keerGekeken": "Watched {n} times",
+  "mijlpalen": "Milestones"
+}
