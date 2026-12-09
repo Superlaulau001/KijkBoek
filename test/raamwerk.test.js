@@ -5,12 +5,15 @@ import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
 
-const { t, addTexts, lang } = await import('../src/core/i18n/index.js');
+const { t, addTexts, lang, deviceLang } = await import('../src/core/i18n/index.js');
 const { setSetting, getSetting } = await import('../src/core/settings.js');
 const router = await import('../src/core/router.js');
 const { registerActions, dispatch } = await import('../src/core/actions.js');
 
-test('t(): standaard Nederlands, met invullen en meervoud', () => {
+test('t(): standaard de taal van het toestel; Nederlands met invullen en meervoud', () => {
+  assert.equal(getSetting('taal'), 'auto');
+  assert.equal(lang(), deviceLang());
+  setSetting('taal', 'nl');
   assert.equal(lang(), 'nl');
   assert.equal(t('tab.zoek'), 'Start');
   addTexts('nl', { proef: { films: { one: '1 film', other: '{n} films' }, hallo: 'Hoi {naam}' } });

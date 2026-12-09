@@ -6,14 +6,14 @@ import { docOf } from '../../core/films.js';
 
 S.soc = 'act';   // onderdeel: act (activiteit) | chat
 const FR = [{ n: 'Sanne', c: 1 }, { n: 'Tom', c: 2 }, { n: 'Noor', c: 3 }, { n: 'Daan', c: 4 }, { n: 'Lisa', c: 5 }];
-// soort → tekstsleutel vrienden.act.<soort>; w → vrienden.wanneer.<w>
+// soort → tekstsleutel vrienden.act.<soort>; uur = hoeveel uur geleden (getoond met fmtRelative)
 const ACT = [
-  { f: 0, id: 666277, t: 'Past Lives', w: 'uur2', soort: 'gezien' },
-  { f: 1, id: 693134, t: 'Dune: Part Two', w: 'uur5', soort: 'kijklijstHij' },
-  { f: 2, id: 976893, t: 'Perfect Days', w: 'gisteren', soort: 'review', q: 'review' },
-  { f: 3, id: 915935, t: 'Anatomy of a Fall', w: 'gisteren', soort: 'gezien' },
-  { f: 4, id: 872585, t: 'Oppenheimer', w: 'dagen2', soort: 'kijklijstZij' },
-  { f: 0, id: 792307, t: 'Poor Things', w: 'dagen3', soort: 'lijst' }];
+  { f: 0, id: 666277, t: 'Past Lives', uur: 2, soort: 'gezien' },
+  { f: 1, id: 693134, t: 'Dune: Part Two', uur: 5, soort: 'kijklijstHij' },
+  { f: 2, id: 976893, t: 'Perfect Days', uur: 24, soort: 'review', q: 'review' },
+  { f: 3, id: 915935, t: 'Anatomy of a Fall', uur: 24, soort: 'gezien' },
+  { f: 4, id: 872585, t: 'Oppenheimer', uur: 48, soort: 'kijklijstZij' },
+  { f: 0, id: 792307, t: 'Poor Things', uur: 72, soort: 'lijst' }];
 // berichten: [richting, tekstsleutel vrienden.bericht.<k> | {id, t}]
 const CHAT = [
   { f: 0, tm: '14:02', nw: true, m: [['in', 'm1'], ['in', { id: 666277, t: 'Past Lives' }], ['out', 'm2'], ['in', 'm3']] },
@@ -21,7 +21,7 @@ const CHAT = [
   { f: 2, tm: 'ma', m: [['in', { id: 976893, t: 'Perfect Days' }], ['in', 'm6']] }];
 
 export const friends = () => FR;
-export const activity = () => ACT.map(a => ({ ...a, fr: FR[a.f] }));
+export const activity = () => ACT.map(a => ({ ...a, fr: FR[a.f], at: Date.now() - a.uur * 36e5 }));
 export const chats = () => CHAT.map(c => ({ ...c, fr: FR[c.f], last: c.m[c.m.length - 1] }));
 export const chatOf = i => { const c = CHAT[i]; return c && { ...c, fr: FR[c.f] } };
 export const tmdbOn = () => !!T.key;

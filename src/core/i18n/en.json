@@ -27,7 +27,12 @@
     "aanLijstToevoegen": "Add to list",
     "gegevensNietGeladen": "Your data couldn't be loaded",
     "sluitAndereTabs": "Close the app in other tabs or windows to continue",
-    "omzettenMislukt": "Your data couldn't be converted (storage full?). Nothing was changed."
+    "omzettenMislukt": "Your data couldn't be converted (storage full?). Nothing was changed.",
+    "terugZoeken": "Back to Home",
+    "terugFilters": "Back to all filters",
+    "gegevensBackup": "Data and backup",
+    "clips": "Clips",
+    "snelRaten": "Quick rate"
   },
   "tab": {
     "zoek": "Home",

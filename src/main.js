@@ -8,7 +8,7 @@ import './features/index.js';
 import { $ } from './core/dom.js';
 import { store } from './core/store/index.js';
 import { runFixes } from './core/store/fixes.js';
-import { t } from './core/i18n/index.js';
+import { t, applyPageTexts } from './core/i18n/index.js';
 import { toast } from './core/toast.js';
 import { registerRoute, navigate } from './core/router.js';
 import { registerAttrs, listen } from './core/actions.js';
@@ -31,6 +31,8 @@ document.documentElement.style.setProperty('--track', TRACK);   // kleurverloop 
 registerAttrs({ tab: (b, e, v) => goTab(v) });
 registerRoute('tab', ({ id }) => goTab(id));
 listen();
+
+applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-taal
 
 (async () => {
   const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });

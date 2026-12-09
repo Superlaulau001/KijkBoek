@@ -12,8 +12,13 @@
     "review": "schreef een review over {t}",
     "lijst": "maakte de lijst <b>Films voor een regenachtige zondag</b> met {t} erin"
   },
-  "q": { "review": "Zo’n rustige film, maar hij bleef dagen in mijn hoofd." },
-  "wanneer": { "uur2": "2 uur geleden", "uur5": "5 uur geleden", "gisteren": "gisteren", "dagen2": "2 dagen geleden", "dagen3": "3 dagen geleden", "ma": "ma" },
+  "q": {
+    "review": "Zo’n rustige film, maar hij bleef dagen in mijn hoofd."
+  },
+  "wanneer": {
+    "gisteren": "gisteren",
+    "ma": "ma"
+  },
   "bericht": {
     "m1": "Heb jij Past Lives al gezien?",
     "m2": "Nog niet! Staat nu op mijn lijst",

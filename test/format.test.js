@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fmtR, toStep, parseR, fmtDate, fmtRun, norm, esc } from '../src/core/format.js';
+import { setSetting } from '../src/core/settings.js';
+setSetting('taal', 'nl');   // standaard volgt de taal het toestel; deze tests gaan over het Nederlands
 
 test('fmtR toont sterren met komma', () => {
   assert.equal(fmtR(100), '5,0');

@@ -1,6 +1,6 @@
 // Startpagina (tab 'zoek'). Andere features voegen kaarten toe met registerHomeCard (snel raten, backup-herinnering).
 import { APP_NAME } from '../../app.config.js';
-import { esc, fmtR, cap, MAAND } from '../../core/format.js';
+import { esc, fmtR, cap, maanden } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
@@ -35,7 +35,7 @@ function monthCard() {
   const s = monthStats(); if (!s) return '';
   const b = s.best;
   return `<h2 class="sec">${t('start.jeMaand')}</h2><div class="monthc">
-    <div class="mtile"><span class="num">${s.n}</span><small>${t('start.gekekenIn', { n: s.n, maand: MAAND[s.month] })}</small></div>
+    <div class="mtile"><span class="num">${s.n}</span><small>${t('start.gekekenIn', { n: s.n, maand: maanden()[s.month] })}</small></div>
     <div class="mtile"><span class="num" style="color:${s.rated ? colorOf(s.avg) : 'var(--mist)'}">${s.rated ? starI + fmtR(s.avg) : '–'}</span><small>${t('start.gemiddeldMaand')}</small></div>
     ${b ? `<button class="mbest" data-open="${b.d.id}">${b.d.custom ? (tmdbOn() ? phHtml(b.d.t, true) : '') : poster(b.d.id, 'w154', b.d.t)}<span class="t"><small>${t('start.besteVanMaand')}</small><b>${esc(b.d.t)}</b></span>${scoreEl(b.l.r)}</button>` : ''}
   </div>`;

@@ -1,11 +1,13 @@
-// Rooktest: node tools/rooktest/rook.mjs <url> <backup> <uitvoer.json> [--v2]  (uitleg: README.md hiernaast)
+// Rooktest: node tools/rooktest/rook.mjs <url> <backup> <uitvoer.json> [--v2] [--taal=nl|en]  (uitleg: README.md hiernaast)
+// --taal: de taal van het 'toestel' (Chrome); standaard nl. De app staat op 'automatisch' en volgt die.
 // --v2: de backup niet importeren, maar als oude opslag (IndexedDB v2 + kb-*) klaarzetten; de app zet hem zelf om.
 // Verse Chrome, backup importeren, alle tabs + belangrijkste sheets/acties doorlopen, tekst vastleggen.
 import { spawn } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-const [url, rel, outFile, modus] = process.argv.slice(2), v2 = modus === '--v2', file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
+const args = process.argv.slice(2), [url, rel, outFile] = args.filter(a => !a.startsWith('--')), v2 = args.includes('--v2'),
+  taal = (args.find(a => a.startsWith('--taal=')) || '--taal=nl').slice(7), file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
 const dir = (process.env.S || tmpdir()) + '/chrome-rook-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
@@ -22,6 +24,9 @@ ws.onmessage = e => {
 const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })) });
 const ev = async expr => { const r = await Promise.race([send('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: expr }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s' } }))]); if (r.exceptionDetails) return 'EVAL-FOUT: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result?.value };
 await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable');
+// taal van het 'toestel' (navigator.languages); --lang werkt niet in headless Chrome
+const ver = await send('Browser.getVersion');
+await send('Emulation.setUserAgentOverride', { userAgent: ver.userAgent, acceptLanguage: taal === 'en' ? 'en-US,en' : 'nl-NL,nl' });
 const out = {};
 if (v2) {
   // eerst een pagina van dezelfde herkomst zonder app-code, daar de oude opslag vullen (zoals op je toestel, met de fix-vlaggen)

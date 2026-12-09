@@ -4,7 +4,7 @@ import { esc } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { S } from '../../core/shell.js';
 import { docOf } from '../../core/films.js';
-import { t } from '../../core/i18n/index.js';
+import { t, locale } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { posterCard } from '../../ui/card.js';
 import { pimg, phHtml, filmRow } from '../film/parts.js';
@@ -60,7 +60,7 @@ function quickHtml() {
 
 function browseHtml() {
   const c = catalogInfo();
-  const info = c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString('nl-NL') });
+  const info = c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString(locale()) });
   if (!tmdbOn()) return `<p class="hint">${info}</p><div class="notice"><span>${t('zoeken.koppelTmdb')}</span><button data-act="settings">${t('zoeken.gegevens')}</button></div>${sugBtn()}`;
   const ch = activeChips();
   if (!ch.length) return (c.state === 'ok' ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();

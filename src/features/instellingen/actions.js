@@ -4,7 +4,7 @@ import { show, topS, drawTop } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { wisAlles, kiesDienst } from './logic.js';
+import { wisAlles, kiesDienst, kiesTaal } from './logic.js';
 
 registerActions({
   settings: () => show({ k: 'settings' }, { fresh: true }),
@@ -17,5 +17,7 @@ registerActions({
 });
 
 registerAttrs({
-  svc: (b, e, v) => { kiesDienst(+v); b.classList.toggle('on'); render(); }
+  svc: (b, e, v) => { kiesDienst(+v); b.classList.toggle('on'); render(); },
+  // andere taal: herladen, zodat echt alle teksten (ook wat al getekend was) in de nieuwe taal staan
+  taal: (b, e, v) => { if (kiesTaal(v)) location.reload(); }
 });

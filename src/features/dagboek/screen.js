@@ -1,5 +1,5 @@
 // Dagboek: logboek per jaar en het jaaroverzicht.
-import { esc, fmtR, fmtDate, fmtShort, cap, MAAND, MKORT } from '../../core/format.js';
+import { esc, fmtR, fmtDate, fmtShort, cap, maanden, maandenKort } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { openSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
@@ -23,10 +23,10 @@ export function drawWrapped(desc) {
   const uren = s.known && s.known < s.n ? t('dagboek.urenVan', { n: s.known }) : t('dagboek.uren');
   openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">${t('dagboek.jouwJaar', { y })}</h3>
   <div class="big num" style="color:var(--straal)">${s.n}</div><div class="lbl">${t('dagboek.keerEenFilm', { films: t('dagboek.verschillend', { n: s.films }) })}</div>
-  <div class="trio"><div><span class="num" style="color:${colorOf(s.avg)}">${s.rated ? starI + fmtR(s.avg) : '–'}</span><small>${t('dagboek.gemiddeld')}</small></div><div><span class="num">${s.hours ?? '–'}</span><small>${uren}</small></div><div><span class="num">${cap(MKORT[s.busy])}</span><small>${t('dagboek.druksteMaand', { maand: MAAND[s.busy], films: t('dagboek.films', { n: bm.n }) })}</small></div></div>
+  <div class="trio"><div><span class="num" style="color:${colorOf(s.avg)}">${s.rated ? starI + fmtR(s.avg) : '–'}</span><small>${t('dagboek.gemiddeld')}</small></div><div><span class="num">${s.hours ?? '–'}</span><small>${uren}</small></div><div><span class="num">${cap(maandenKort()[s.busy])}</span><small>${t('dagboek.druksteMaand', { maand: maanden()[s.busy], films: t('dagboek.films', { n: bm.n }) })}</small></div></div>
   ${s.top5.length ? `<div class="sect"><h4>${t('dagboek.besteFilms')}</h4><div class="hscroll">${s.top5.map(x => `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.d.t, false)}${pbadge(x.r)}<b>${esc(x.d.t)}</b></button></div>`).join('')}</div></div>` : ''}
   <div class="sect"><h4>${t('dagboek.perMaand')}</h4><div class="months">${s.months.map(x => `<div style="height:${x.h}%;background:${x.avg != null ? colorOf(x.avg) : 'var(--rand)'}">${x.n ? `<em>${x.n}</em>` : ''}</div>`).join('')}</div>
-  <div class="monthx">${MAAND.map(n => `<span>${n[0].toUpperCase()}</span>`).join('')}</div>
+  <div class="monthx">${maanden().map(n => `<span>${n[0].toUpperCase()}</span>`).join('')}</div>
   <p class="small">${t('dagboek.maandUitleg')}</p>
   <button class="allppl ylog" data-ylog="${y}"><span class="l">${svg('log', 2)}${t('dagboek.logboek', { y })}</span><span class="r">${s.n}${pijl()}</span></button></div>
   ${s.dir ? `<div class="sect"><h4>${t('dagboek.favRegisseur')}</h4>${pr(s.dir)}</div>` : ''}

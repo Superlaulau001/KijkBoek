@@ -5,6 +5,8 @@ import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { SERV, provList, toggleServ } from '../../core/diensten.js';
 import { cacheSet } from '../../core/cache.js';
 import { screenInfo } from '../../core/viewport.js';
+import { getSetting, setSetting } from '../../core/settings.js';
+import { deviceLang, locale } from '../../core/i18n/index.js';
 
 const parts = { rijen: [], acties: [] };
 /**
@@ -58,7 +60,7 @@ export function laadDiensten({ klaar, fout }) {
   if (!navigator.onLine) return 'offline';
   if (!laden) {
     laden = true;
-    tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: 'nl-NL' }).then(j => {
+    tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }).then(j => {
       const l = (j.results || []).map(p => [p.provider_id, p.provider_name, p.logo_path, (p.display_priorities || {})[tmdbRegion()] ?? p.display_priority ?? 99]).sort((a, b) => a[3] - b[3]).slice(0, 32);
       cacheSet('kb-provlist', l); laden = false; klaar();
     }).catch(() => { laden = false; fout() });
@@ -69,4 +71,16 @@ export function laadDiensten({ klaar, fout }) {
 /** Alles wissen: al je eigen gegevens, echt (zie store.wisAlles). Features luisteren naar {type:'wis'}. */
 export async function wisAlles() {
   await store.wisAlles().catch(e => console.error('Wissen mislukt:', e));
+}
+
+/** Keuzes voor de taal: automatisch (taal van het toestel), Nederlands, English. */
+export function taalKeuzes() {
+  const nu = getSetting('taal');
+  return ['auto', 'nl', 'en'].map(k => ({ k, aan: nu === k || (k === 'auto' && !['nl', 'en'].includes(nu)) }));
+}
+export const toestelTaal = deviceLang;
+/** Taal kiezen. Geeft true als hij veranderde (dan moet de app herladen). */
+export function kiesTaal(k) {
+  if (!['auto', 'nl', 'en'].includes(k) || getSetting('taal') === k) return false;
+  setSetting('taal', k); return true;
 }

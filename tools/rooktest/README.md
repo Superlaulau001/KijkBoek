@@ -20,6 +20,7 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 ```
 
 - Uitkomst `0 verschillen` en `0 fouten/waarschuwingen` betekent dat alles in orde is.
+- De app staat op taal 'automatisch' en volgt de taal van de test-Chrome: standaard Nederlands. Met `--taal=en` test je de Engelse versie; ontbrekende vertalingen verschijnen dan als waarschuwing "Tekst ontbreekt".
 - De referentie en de uitvoer bevatten gegevens uit je echte backup. Zet ze daarom alleen in `backups/`, want die map gaat nooit in git.
 - Elke run krijgt een eigen tijdelijk Chrome-profiel, zodat een vorige run de uitkomst niet beïnvloedt.
 

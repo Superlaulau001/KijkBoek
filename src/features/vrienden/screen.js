@@ -2,7 +2,7 @@
 import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
 import { openSheet } from '../../core/sheets.js';
-import { t } from '../../core/i18n/index.js';
+import { t, fmtRelative } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { poster, phHtml } from '../film/parts.js';
 import { friends, activity, chats, chatOf, tmdbOn } from './logic.js';
@@ -19,7 +19,7 @@ export function viewSocial(m) {
   if (tab === 'act') {
     body = `<h2 class="sec">${t('vrienden.jeVrienden')}</h2><div class="frow"><button class="fr inv" data-act="invite"><span class="av">${svg('plus', 2)}</span>${t('vrienden.uitnodigen')}</button>${friends().map(f => `<div class="fr">${av(f)}${esc(f.n)}</div>`).join('')}</div>
     <h2 class="sec">${t('vrienden.watKijken')}</h2>` + activity().map(a =>
-      `<div class="act">${av(a.fr)}<div class="tx"><b>${esc(a.fr.n)}</b> ${t('vrienden.act.' + a.soort, { t: `<b>${esc(a.t)}</b>` })}${a.q ? `<q>${esc(t('vrienden.q.' + a.q))}</q>` : ''}<small>${wanneer(a.w)}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${smallPo(a.id, a.t)}</button></div>`).join('');
+      `<div class="act">${av(a.fr)}<div class="tx"><b>${esc(a.fr.n)}</b> ${t('vrienden.act.' + a.soort, { t: `<b>${esc(a.t)}</b>` })}${a.q ? `<q>${esc(t('vrienden.q.' + a.q))}</q>` : ''}<small>${fmtRelative(a.at)}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${smallPo(a.id, a.t)}</button></div>`).join('');
   } else {
     body = `<h2 class="sec">${t('vrienden.chats')}</h2>` + chats().map((c, i) => {
       const lt = typeof c.last[1] === 'string' ? t('vrienden.bericht.' + c.last[1]) : t('vrienden.filmBericht', { t: c.last[1].t });

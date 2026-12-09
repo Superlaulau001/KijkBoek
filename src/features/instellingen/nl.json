@@ -31,5 +31,12 @@
   "dienstenLaden": "Diensten laden…",
   "dienstenOffline": "Verbind met internet om je diensten te kiezen.",
   "dienstenMislukt": "Diensten laden is niet gelukt",
-  "klaar": "Klaar"
+  "klaar": "Klaar",
+  "taalKop": "Taal",
+  "taalAuto": "Automatisch",
+  "taalNaam": {
+    "nl": "Nederlands",
+    "en": "English"
+  },
+  "taalUitleg": "Automatisch volgt de taal van je telefoon (nu: {taal})."
 }

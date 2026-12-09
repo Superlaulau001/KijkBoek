@@ -12,8 +12,13 @@
     "review": "wrote a review of {t}",
     "lijst": "made the list <b>Films for a rainy Sunday</b> with {t} in it"
   },
-  "q": { "review": "Such a quiet film, but it stayed in my head for days." },
-  "wanneer": { "uur2": "2 hours ago", "uur5": "5 hours ago", "gisteren": "yesterday", "dagen2": "2 days ago", "dagen3": "3 days ago", "ma": "Mon" },
+  "q": {
+    "review": "Such a quiet film, but it stayed in my head for days."
+  },
+  "wanneer": {
+    "gisteren": "yesterday",
+    "ma": "Mon"
+  },
   "bericht": {
     "m1": "Have you seen Past Lives yet?",
     "m2": "Not yet! It's on my list now",

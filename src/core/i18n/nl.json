@@ -27,7 +27,12 @@
     "aanLijstToevoegen": "Aan lijst toevoegen",
     "gegevensNietGeladen": "Je gegevens konden niet worden geladen",
     "sluitAndereTabs": "Sluit de app in andere tabbladen of vensters om verder te gaan",
-    "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd."
+    "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd.",
+    "terugZoeken": "Terug naar Zoeken",
+    "terugFilters": "Terug naar alle filters",
+    "gegevensBackup": "Gegevens en backup",
+    "clips": "Clips",
+    "snelRaten": "Snel raten"
   },
   "tab": {
     "zoek": "Start",

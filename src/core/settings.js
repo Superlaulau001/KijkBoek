@@ -1,8 +1,8 @@
 // Instellingen van dit toestel: taal, regio en feedback (trillen/geluid).
 // Bewaard onder 'kb-instellingen'. Geen persoonsgegevens, alleen voorkeuren.
 const SLEUTEL = 'kb-instellingen';
-// taal 'nl' tot stap 7: dan komt de keuze in Instellingen en wordt de standaard 'auto' (apparaattaal)
-const STANDAARD = { taal: 'nl', regio: 'NL', trillen: true, geluid: true };
+// taal: 'auto' (taal van het toestel), 'nl' of 'en'. regio: 'NL' (of 'US' als flags.regioUS aan staat).
+const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true };
 const listeners = new Set();
 
 function lees() {

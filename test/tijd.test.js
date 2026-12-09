@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nlWeek, dayRng, shuffle } from '../src/core/tijd.js';
 import { seasonNow } from '../src/core/seizoenen.js';
+import { setSetting } from '../src/core/settings.js';
+setSetting('taal', 'nl');
 
 test('nlWeek geeft de maandag van de NL-week', () => {
   assert.equal(nlWeek(Date.UTC(2026, 11, 9, 12)), '2026-12-07');        // woensdag
