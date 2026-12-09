@@ -1,0 +1,124 @@
+// Sheets: schermen die van onderen openschuiven, met een stapel (terugknop) en omlaag vegen om te sluiten.
+// Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
+// en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
+// mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
+import { $ } from './dom.js';
+import { getSheet } from './router.js';
+import { registerActions } from './actions.js';
+import { sheetTop } from '../ui/sheet.js';
+
+let stack = [];
+const refreshers = new Map(), openHooks = [], closeHooks = [];
+
+/** Het bovenste sheet (desc), of undefined. */
+export const topS = () => stack[stack.length - 1];
+/** Het sheet onder het bovenste, of undefined. */
+export const belowTop = () => stack[stack.length - 2];
+export const stackSize = () => stack.length;
+/** Is er een sheet open? */
+export const sheetOpen = () => !$('#sheet').hidden;
+
+/** Seintje bij openen/sluiten van de sheet-laag (bijv. om video te pauzeren). */
+export const onSheetOpen = fn => { openHooks.push(fn); };
+export const onSheetClose = fn => { closeHooks.push(fn); };
+
+/**
+ * Wat er moet gebeuren met een open sheet als er nieuwe gegevens binnenkomen.
+ * Zonder registratie: niets. Geef keepTop mee om hem gewoon opnieuw te tekenen.
+ */
+export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
+
+/** Zet html in het sheet en schuif het open als het dicht was. opt: {hero, tall, full}. */
+export function openSheet(html, opt = {}) {
+  const s = $('#sheet'), p = $('#panel');
+  const top = sheetTop(stack.length > 1);
+  p.className = 'panel' + (opt.hero !== undefined ? ' tinted' : '') + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : ''); p.style.removeProperty('--tintsoft');
+  p.innerHTML = (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html;
+  if (s.hidden) {
+    p.scrollTop = 0; s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
+    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
+  }
+}
+
+function navAnim(dir) {
+  const p = $('#panel'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  p.classList.remove('navin', 'navback'); void p.offsetWidth; p.classList.add(dir);
+  clearTimeout(navAnim.t); navAnim.t = setTimeout(() => p.classList.remove('navin', 'navback'), 460);
+}
+
+/** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
+export function show(desc, { replace = false, fresh = false } = {}) {
+  const push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
+  if (fresh || $('#sheet').hidden) stack = [];
+  if (replace) stack.pop();
+  if (push) stack[stack.length - 1].sc = $('#panel').scrollTop;
+  stack.push(desc); drawTop(); $('#panel').scrollTop = 0;
+  if (push) navAnim('navin');
+}
+
+/** Eén sheet terug (of sluiten als het de laatste was). */
+export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); $('#panel').scrollTop = d.sc || 0; navAnim('navback') }
+
+/** Teken het bovenste sheet opnieuw. */
+export function drawTop() { const d = topS(); getSheet(d.k)(d) }
+
+/** Teken het bovenste sheet opnieuw en houd de scrollpositie. */
+export function keepTop() { const p = $('#panel'), y = p.scrollTop; drawTop(); p.scrollTop = y }
+
+export function closeSheet() {
+  const s = $('#sheet'); if (s.hidden) return;
+  const p = $('#panel'), sc = $('.scrim');
+  if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
+  sc.style.opacity = '';
+  s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
+  closeHooks.forEach(f => f());
+  if (document.activeElement) document.activeElement.blur();
+  setTimeout(() => { if (!s.classList.contains('open')) { s.hidden = true; p.style.transform = ''; p.style.transition = ''; sc.style.transition = '' } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
+}
+
+/** Na nieuwe gegevens: het open sheet bijwerken (zie registerSheetRefresh). */
+export function refreshSheet() {
+  if ($('#sheet').hidden || !stack.length) return;
+  const d = topS(), fn = refreshers.get(d.k);
+  if (fn) fn(d);
+}
+
+registerActions({ close: () => closeSheet(), back: () => back() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
+
+/* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
+export function initSheetSwipe() {
+  const p = $('#panel'), sc = $('.scrim'); let y0 = null, dy = 0, drag = false, pts = [], ph = 0, raf = 0;
+  const paint = () => { raf = 0; p.style.transform = `translate3d(0,${dy}px,0)`; sc.style.opacity = String(Math.max(0, 1 - dy / ph)) };
+  p.addEventListener('touchstart', e => {
+    if (e.touches.length > 1 || e.target.closest('input,textarea,.range,.step,.hscroll,.starbox,#srow')) { y0 = null; return }
+    y0 = e.touches[0].clientY; dy = 0; drag = false; pts = [[performance.now(), y0]];
+  }, { passive: true });
+  p.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const y = e.touches[0].clientY, d = y - y0;
+    if (!drag) {
+      if (d > 3 && p.scrollTop <= 0) { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' }
+      else if (d < -3 || p.scrollTop > 0) { y0 = null; return }
+      else { if (p.scrollTop <= 0 && d > 0) e.preventDefault(); return }
+    }
+    e.preventDefault();
+    dy = Math.max(0, y - y0);
+    const now = performance.now(); pts.push([now, y]); while (pts.length > 2 && now - pts[0][0] > 100) pts.shift();
+    if (!raf) raf = requestAnimationFrame(paint);
+  }, { passive: false });
+  const end = () => {
+    if (y0 === null || !drag) { y0 = null; drag = false; return }
+    y0 = null; drag = false; if (raf) { cancelAnimationFrame(raf); paint() }
+    const a = pts[0], z = pts[pts.length - 1], vel = (z[1] - a[1]) / Math.max(16, z[0] - a[0]);
+    if (dy > 110 || (vel > .35 && dy > 24)) {
+      // glijdt weg met ongeveer de snelheid van je vinger
+      const ms = Math.round(Math.min(340, Math.max(180, (ph - dy) / Math.max(vel, .9))));
+      p.style.transition = `transform ${ms}ms cubic-bezier(.25,.8,.35,1)`; sc.style.transition = `opacity ${ms}ms ease-out`; closeSheet();
+    } else {
+      p.style.transition = 'transform .36s cubic-bezier(.2,.85,.25,1)'; sc.style.transition = ''; p.style.transform = ''; sc.style.opacity = '';
+      setTimeout(() => { if (!drag) p.style.transition = '' }, 380)
+    }
+  };
+  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+}

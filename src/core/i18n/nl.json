@@ -7,7 +7,24 @@
     "zetOpKijklijst": "Zet op kijklijst",
     "openFilm": "Open film",
     "opKijklijst": "Op je kijklijst",
-    "cijfer": "Cijfer {c}"
+    "cijfer": "Cijfer {c}",
+    "tmdbFout": "Filmgegevens laden lukt nu niet. Probeer het later opnieuw.",
+    "opslaanMislukt": "Opslaan is niet gelukt. Probeer het opnieuw.",
+    "verwijderenMislukt": "Verwijderen is niet gelukt.",
+    "onbekendeFilm": "Onbekende film",
+    "mijlpaalEerste": "Je eerste film gelogd",
+    "mijlpaalTotaal": "{n} films gelogd",
+    "mijlpaalJaar": "{n} films in {y}",
+    "terugNaar": "Terug naar {naam}",
+    "herstelMislukt": "Herstel is niet gelukt. Open de app opnieuw.",
+    "opruimenMislukt": "Opruimen is niet gelukt. Open de app opnieuw.",
+    "cijfersInSterren": "Je cijfers staan nu in sterren",
+    "filmsOpgeruimd": {
+      "one": "1 film opgeruimd: één kijkbeurt per film, met je laatste cijfer",
+      "other": "{n} films opgeruimd: één kijkbeurt per film, met je laatste cijfer"
+    },
+    "opKijklijstGezet": "Op je kijklijst gezet",
+    "aanLijstToevoegen": "Aan lijst toevoegen"
   },
   "tab": {
     "zoek": "Start",

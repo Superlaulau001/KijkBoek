@@ -1,0 +1,87 @@
+// De schil van de app: welke tab open is, de titelbalk, de tabbalk, en het (opnieuw) tekenen van tabs.
+// Tabs worden één keer opgebouwd en bewaard; S.ver gaat omhoog als er gegevens veranderen, en een
+// tab wordt pas opnieuw getekend als hij zichtbaar wordt (of op de achtergrond, via prerender).
+// Features haken in via router.registerTab({id, view, refresh?, enabled?}) en onRender().
+import { APP_NAME } from '../app.config.js';
+import { $ } from './dom.js';
+import { t } from './i18n/index.js';
+import { tabs, navTabs, getTab } from './router.js';
+import { tabbarHtml } from '../ui/tabbar.js';
+import { store } from './store/index.js';
+import { onMetaChange, clearFailed, wantAllDocs } from './tmdb/meta.js';
+import { refreshSheet } from './sheets.js';
+
+/** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
+export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
+
+/** per tab: de S.ver waarmee hij het laatst is getekend */
+export const built = {};
+const hooks = [];
+
+/** Extra werk bij elke render (bijv. een knop in de titelbalk tonen/verbergen). */
+export const onRender = fn => { hooks.push(fn); };
+
+/** Markeer tabs als verouderd: ze worden opnieuw getekend zodra ze zichtbaar zijn. */
+export const markStale = (...ids) => ids.forEach(id => { built[id] = -1 });
+
+export function buildTab(id) {
+  const sec = $('#v-' + id), tb = getTab(id);
+  if (!sec || !tb) { built[id] = S.ver; return }
+  tb.view(sec); built[id] = S.ver;
+}
+
+/** Teken tab id meteen als hij open is, anders later. */
+export function rebuild(id) { if (S.tab === id) buildTab(id); else markStale(id); }
+
+let preT = 0;
+/** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. */
+export function prerender(delay = 600) {
+  clearTimeout(preT); preT = setTimeout(function step() {
+    const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver); if (!id) return;
+    buildTab(id); preT = setTimeout(step, 40);
+  }, delay);
+}
+
+/** Titelbalk, tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
+export function render(force = true) {
+  const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl; $('#mini').textContent = ttl;
+  $('#tset').hidden = S.tab !== 'zoek'; $('#tkijk').hidden = S.tab !== 'browse'; $('#tkback').hidden = S.tab !== 'kijk';
+  const kf = S.kijkFrom || 'browse', kb = $('#tkback'); kb.dataset.tab = kf; kb.setAttribute('aria-label', t('ui.terugNaar', { naam: t('tab.' + kf) }));
+  const hl = S.tab === 'kijk' ? kf : S.tab; $('#tabs').innerHTML = tabbarHtml(navTabs(), hl);
+  if (force) S.ver++;
+  document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
+  hooks.forEach(f => f());
+  if (built[S.tab] !== S.ver) buildTab(S.tab);
+  prerender();
+}
+
+/** Naar een tab gaan (of naar boven scrollen als hij al open is). */
+export function goTab(id) {
+  const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
+  if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'cijfers' ? 'cijfers' : 'browse';
+  if (S.tab !== id) { S.tab = id; render(false); $('#scroller').scrollTo(0, 0) }
+  else { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }) }
+}
+
+/** De open tab bijwerken na nieuwe gegevens: lichte refresh als de tab die heeft, anders opnieuw tekenen. */
+function refreshTab(force) {
+  const tb = getTab(S.tab);
+  if (tb && tb.refresh) { tb.refresh(); built[S.tab] = S.ver; prerender() }
+  else render(force);
+}
+
+// nieuwe TMDB-gegevens: alles verouderd, open tab en open sheet bijwerken
+onMetaChange(() => { S.ver++; refreshTab(false); refreshSheet() });
+// eigen gegevens veranderd (ook straks door sync): tabs verouderd
+store.subscribe(() => { S.ver++ });
+addEventListener('online', () => {
+  clearFailed(); wantAllDocs();
+  const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
+});
+/* posters die al geladen zijn meteen tonen (zonder infade) */
+new MutationObserver(ms => {
+  for (const mu of ms) for (const n of mu.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    (n.matches('img.fi') ? [n] : n.querySelectorAll('img.fi')).forEach(i => { if (i.complete && i.naturalWidth) i.classList.add('ok') })
+  }
+}).observe(document.body, { childList: true, subtree: true });

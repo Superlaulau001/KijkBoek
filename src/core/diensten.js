@@ -1,0 +1,24 @@
+// Jouw streamingdiensten (TMDB-provider-id's). Een voorkeur van de gebruiker: staat in core/store
+// (wordt later gesynchroniseerd). De lijst met beschikbare diensten is een toestel-cache.
+import { store } from './store/index.js';
+import { cacheGet } from './cache.js';
+
+/** id's van je diensten. Altijd dezelfde Set (wijzig hem, vervang hem niet). */
+export const SERV = new Set(store.prefs.get('diensten', []));
+
+export const saveServ = () => store.prefs.setSync('diensten', [...SERV]);
+
+/** Vervang je diensten (bijv. bij een backup terugzetten). */
+export function setServ(ids) { SERV.clear(); ids.forEach(id => SERV.add(id)); saveServ(); }
+
+/** Aan/uit voor één dienst. */
+export function toggleServ(id) { SERV.has(id) ? SERV.delete(id) : SERV.add(id); saveServ(); }
+
+/** Beschikbare diensten in je regio [[id, naam, logo, volgorde]], gecachet door instellingen. */
+export const provList = () => cacheGet('kb-provlist', []);
+
+/** Staat de film (meta m) op een van je diensten (abonnement of gratis)? Geeft de providers terug. */
+export function onMyServices(m) {
+  if (!m || !m.wp || !SERV.size) return [];
+  return [...m.wp.flat, ...m.wp.free].filter(p => SERV.has(p[0]));
+}
