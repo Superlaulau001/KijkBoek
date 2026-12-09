@@ -1,0 +1,23 @@
+{
+  "logboek": "Logboek {y}",
+  "keerGekeken": "{n} keer gekeken, van eerst naar laatst",
+  "nietsGelogd": "Niets gelogd in {y}",
+  "nietsGelogdUitleg": "Films die je in dit jaar hebt gezien, verschijnen hier.",
+  "filmsDitJaar": { "one": "1 film dit jaar", "other": "{n} films dit jaar" },
+  "jouwJaar": "Jouw {y}",
+  "keerEenFilm": "keer een film gekeken, {films}",
+  "verschillend": { "one": "1 film", "other": "{n} verschillende films" },
+  "films": { "one": "1 film", "other": "{n} films" },
+  "gemiddeld": "gemiddeld cijfer",
+  "uren": "uur film",
+  "urenVan": "uur film (van {n} films)",
+  "druksteMaand": "drukste maand: {maand}, {films}",
+  "besteFilms": "Je beste films",
+  "perMaand": "Per maand",
+  "maandUitleg": "Hoogte is het aantal films, de kleur je gemiddelde cijfer in die maand.",
+  "favRegisseur": "Favoriete regisseur",
+  "meesteActeur": "Meest geziene acteur",
+  "meesteGenre": "Meest gekeken genre",
+  "koppelTmdb": "Koppel TMDB bij Gegevens voor uren, regisseurs, acteurs en genres.",
+  "mijlpalen": "Mijlpalen"
+}

@@ -2,7 +2,7 @@
 import { APP_NAME, VERSION } from '../app.config.js';
 import { flags } from '../flags.js';
 import { $ } from '../core/dom.js';
-import { esc, norm, pad, iso, today, toDate, MAAND, MKORT, DAG, fmtDate, fmtR, toStep, parseR, fmtRun, daysAgo, cap, mean } from '../core/format.js';
+import { esc, norm, pad, iso, today, toDate, MAAND, MKORT, DAG, fmtDate, fmtShort, fmtR, toStep, parseR, fmtRun, daysAgo, cap, mean } from '../core/format.js';
 import { STAR_P, starI, ICON, svg } from '../ui/icon.js';
 import { STOPS, colorOf, TRACK } from '../core/rating-color.js';
 import { orient, onOrient, getDev, screenInfo } from '../core/viewport.js';
@@ -105,7 +105,6 @@ async function homeFetch(kind){
   }catch(e){if(e.auth)keyBad()}
   finally{HOME.busy[kind]=false}
 }
-const shortDate=s=>{const d=toDate(s);return d.getDate()+' '+MKORT[d.getMonth()]};
 function recCard(x){const d=S.docs.get(keyOf(x.id)),on=d&&d.watch;
   return filmCard({id:x.id,posterHtml:x.p?`<span class="po">${pimg(x.p,'w185')}</span>`:phHtml(x.t,false),title:x.t,opKijklijst:on})}
 /* 'Omdat je ... hoog gaf': elke dag om 00:00 (NL-tijd) een willekeurige film met 85 of hoger.
@@ -464,30 +463,6 @@ function drawFPick(desc){
   openSheet(`<h3 class="mq">${esc(FL[k])}</h3>${cur?`<div class="sub">Gekozen: ${esc(cur)} · <button class="linkbtn" style="margin:0" data-frm="${k==='genre'?'genre:*':k}">Weghalen</button></div>`:''}${body}`);
 }
 
-/* --- logboek --- */
-/* --- logboek per jaar (opent vanuit het jaaroverzicht) --- */
-function logHtml(ent){
-  let html='',month='';
-  for(const {d,l,rw} of ent){
-    const dt=toDate(l.d),mk=dt.getFullYear()+'-'+dt.getMonth();
-    if(mk!==month){if(month)html+='</ul>';month=mk;html+=`<h2 class="sec">${cap(MAAND[dt.getMonth()])}</h2><ul class="list">`}
-    const sub=[rw?`<span class="rw">${svg('rw',2.2)}Herkeken</span>`:'',l.rev?esc(l.rev):''].filter(Boolean).join(' · ');
-    html+=`<li><button class="row" data-open="${d.id}"><span class="day"><b>${dt.getDate()}</b><small>${DAG[dt.getDay()]}</small></span>${d.custom?(T.key?phHtml(d.t,true):''):poster(d.id,'w154',d.t)}<span class="t"><b>${esc(d.t)}</b>${sub?`<span class="rev">${sub}</span>`:''}</span>${scoreEl(l.r)}</button></li>`;
-  }
-  return html?html+'</ul>':'';
-}
-function yearLogs(y){
-  const ent=[];
-  for(const d of S.docs.values()){const first=[...d.logs].sort(byDate)[0];d.logs.forEach(l=>{if((l.d||'').startsWith(y))ent.push({d,l,rw:l!==first})})}
-  return ent.sort((a,b)=>(b.l.d||'').localeCompare(a.l.d||'')||(b.l.at||0)-(a.l.at||0));
-}
-function drawYLog(desc){
-  const ent=yearLogs(desc.y).reverse();   // eerst gekeken eerst
-  openSheet(`<h3 class="mq" style="font-size:34px">Logboek ${desc.y}</h3><div class="sub">${ent.length} keer gekeken, van eerst naar laatst</div>`
-    +(ent.length?`<div class="g4grid">${ent.map(({d,l,rw})=>card4(d.id,d.t,l.r,d.custom,shortDate(l.d)+(rw?' · herkeken':''))).join('')}</div>`
-      :`<div class="empty"><b>Niets gelogd in ${desc.y}</b>Films die je in dit jaar hebt gezien, verschijnen hier.</div>`));
-}
-
 /* --- cijfers en statistieken --- */
 function peopleStats(kind,min,limit=5){
   const map=new Map();
@@ -783,53 +758,17 @@ const Reels={
 };
 
 /* ============ sheets met terug-knop ============ */
-/* --- jaaroverzicht --- */
-function drawWrapped(desc){
-  const y=desc.y;const ent=[];
-  S.docs.forEach(d=>d.logs.forEach(l=>{if((l.d||'').startsWith(y))ent.push({d,l})}));
-  const films=new Map();ent.forEach(({d,l})=>{const e=films.get(d.id);if(!e||(l.r||0)>(e.r||0))films.set(d.id,{d,r:l.r})});
-  const rs=ent.map(e=>e.l.r).filter(Boolean);const avg=Math.round(mean(rs));
-  let mins=0,known=0;ent.forEach(({d})=>{const m=META.get(d.id);if(m&&m.rt){mins+=m.rt;known++}});
-  const mo=Array.from({length:12},()=>({n:0,r:[]}));ent.forEach(({l})=>{const k=toDate(l.d).getMonth();mo[k].n++;if(l.r)mo[k].r.push(l.r)});
-  const mx=Math.max(1,...mo.map(x=>x.n));const busy=mo.reduce((b,x,i)=>x.n>mo[b].n?i:b,0);
-  const top5=[...films.values()].filter(x=>x.r).sort((a,b)=>b.r-a.r).slice(0,5);
-  const dir=new Map(),act=new Map(),gen=new Map();
-  films.forEach(({d,r})=>{const m=META.get(d.id);if(!m||!m.full)return;
-    m.dir.forEach(p=>{const e=dir.get(p[0])||{id:p[0],name:p[1],ph:p[2],n:0,sum:0,c:0};e.n++;if(r){e.sum+=r;e.c++}dir.set(p[0],e)});
-    m.cast.slice(0,6).forEach(p=>{const e=act.get(p[0])||{id:p[0],name:p[1],ph:p[3],n:0,sum:0,c:0};e.n++;if(r){e.sum+=r;e.c++}act.set(p[0],e)});
-    (m.g||[]).forEach(g=>gen.set(g,(gen.get(g)||0)+1))});
-  const best=map=>[...map.values()].sort((a,b)=>b.n-a.n||(b.c?b.sum/b.c:0)-(a.c?a.sum/a.c:0))[0];
-  const bd=best(dir),ba=best(act),bg=[...gen.entries()].sort((a,b)=>b[1]-a[1])[0];
-  const msy=milestones().filter(x=>(x.d||'').startsWith(y));
-  const pr=e=>e?`<ul class="people">${personRow({id:e.id,name:e.name,ph:e.ph,sum:e.sum,n:e.c||1},e.n+' '+(e.n===1?'film':'films')+' dit jaar')}</ul>`:'';
-  openSheet(`<div class="wr"><h3 class="mq" style="font-size:36px">Jouw ${y}</h3>
-  <div class="big num" style="color:var(--straal)">${ent.length}</div><div class="lbl">keer een film gekeken, ${films.size} ${films.size===1?'film':'verschillende films'}</div>
-  <div class="trio"><div><span class="num" style="color:${colorOf(avg)}">${rs.length?starI+fmtR(avg):'–'}</span><small>gemiddeld cijfer</small></div><div><span class="num">${known?Math.round(mins/60):'–'}</span><small>uur film${known&&known<ent.length?' (van '+known+' films)':''}</small></div><div><span class="num">${cap(MKORT[busy])}</span><small>drukste maand: ${MAAND[busy]}, ${mo[busy].n} ${mo[busy].n===1?'film':'films'}</small></div></div>
-  ${top5.length?`<div class="sect"><h4>Je beste films</h4><div class="hscroll">${top5.map(x=>{const m=META.get(x.d.id);return `<div class="rec"><button data-open="${x.d.id}" style="text-align:left;width:100%">${T.key&&m&&m.p?`<span class="po">${pimg(m.p,'w185')}</span>`:phHtml(x.d.t,false)}${pbadge(x.r)}<b>${esc(x.d.t)}</b></button></div>`}).join('')}</div></div>`:''}
-  <div class="sect"><h4>Per maand</h4><div class="months">${mo.map(x=>`<div style="height:${x.n?Math.max(6,x.n/mx*100):3}%;background:${x.r.length?colorOf(Math.round(mean(x.r))):'var(--rand)'}">${x.n?`<em>${x.n}</em>`:''}</div>`).join('')}</div>
-  <div class="monthx">${MAAND.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div>
-  <p class="small">Hoogte is het aantal films, de kleur je gemiddelde cijfer in die maand.</p>
-  <button class="allppl ylog" data-ylog="${y}"><span class="l">${svg('log',2)}Logboek ${y}</span><span class="r">${ent.length}${svg('back',2.2).replace('<svg','<svg style="transform:rotate(180deg)"')}</span></button></div>
-  ${bd?`<div class="sect"><h4>Favoriete regisseur</h4>${pr(bd)}</div>`:''}
-  ${ba?`<div class="sect"><h4>Meest geziene acteur</h4>${pr(ba)}</div>`:''}
-  ${bg?`<div class="sect"><h4>Meest gekeken genre</h4><p style="margin:0;font-size:17px;font-weight:600">${esc(bg[0])} <span style="color:var(--mist);font-weight:400">· ${bg[1]} ${bg[1]===1?'film':'films'}</span></p></div>`:''}
-  ${!T.key?'<p class="small">Koppel TMDB bij Gegevens voor uren, regisseurs, acteurs en genres.</p>':''}
-  ${msy.length?`<div class="sect"><h4>Mijlpalen</h4>${msy.map(x=>`<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}</div>`:''}
-  </div>`);
-}
-
 /* --- gegevens, diensten, backup --- */
 /* backup terugzetten (features/dev): lijsten en favoriete makers uit de backup */
 
 // sheets
 const regSheet=registerSheet;
-regSheet('ylog',drawYLog);regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('wrapped',drawWrapped);regSheet('talent',drawTalent);regSheet('chat',drawChat);
+regSheet('fcats',drawFCats);regSheet('fpick',drawFPick);regSheet('talent',drawTalent);regSheet('chat',drawChat);
 // filmscherm (features/film): kop boven gekozen films en bioscoopdatums uit Start en Zoeken
 registerPickHeader('suggest',()=>`<div class="pickhead"><span>Aanrader voor jou</span><button class="linkbtn" style="margin:0" data-act="suggest">Andere film</button></div>${SERV.size?`<button class="pill${S.sugMine?' on':''}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv',2)}Alleen op mijn diensten</button>`:''}`);
 registerReleaseDate(id=>{const c=HOME.soon,x=c&&c.items&&c.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 registerReleaseDate(id=>{if(S.flt.time!=='soon')return '';const x=BR.items.find(x=>String(x.id)===String(id));return x&&x.d||''});
 // wat een open sheet doet als er nieuwe gegevens binnenkomen
-['wrapped','ylog'].forEach(k=>registerSheetRefresh(k,keepTop));
 
 /* ============ meldingen ============ */
 
@@ -881,8 +820,6 @@ document.addEventListener('click',async e=>{
   if(act0==='rfullx'){Reels.exitFull();return}
   if(b.dataset.sort){S.sort=b.dataset.sort;render();return}
   if(b.dataset.cv){if(S.cv!==b.dataset.cv){S.cv=b.dataset.cv;render();$('#scroller').scrollTo(0,0)}return}
-  if(b.dataset.wrapped){show({k:'wrapped',y:b.dataset.wrapped});return}
-  if(b.dataset.ylog){show({k:'ylog',y:b.dataset.ylog});return}
   if(b.dataset.fcat){const k=b.dataset.fcat,inSheet=!$('#sheet').hidden;
     if(TOGGLES[k]){const [fk,fv]=TOGGLES[k];setF(fk,S.flt[fk]===fv?null:fv);if(inSheet)closeSheet();brChanged();return}
     show({k:'fpick',cat:k});return}
@@ -1087,7 +1024,7 @@ async function discLoad(more){
 }
 function dcard(x){
   const d=S.docs.get(keyOf(x.id)),on=d&&d.watch,td=today(),soon=x.d>td;
-  const dl=x.d?(x.d.slice(0,4)===td.slice(0,4)?shortDate(x.d):fmtDate(x.d)):'';
+  const dl=x.d?(x.d.slice(0,4)===td.slice(0,4)?fmtShort(x.d):fmtDate(x.d)):'';
   return `<div class="dcard"><div class="dpo"><button data-open="${x.id}" aria-label="${esc(x.t)}"><span class="po">${pimg(x.p,'w185')}</span></button><button class="addw${on?' on':''}" data-wadd="${x.id}" aria-label="${on?'Op je kijklijst':'Zet op kijklijst'}">${svg(on?'check':'plus',2.4)}</button></div>
   <button class="dt" data-open="${x.id}"><span class="dtag${soon?' soon':''}">${soon?'Binnenkort':'Net uit'}</span><b>${esc(x.t)}</b><span class="meta">${esc([x.y,x.g.join(', ')].filter(Boolean).join(' · '))}</span>${dl?`<span class="when">${svg('cal',2)}${soon?'In Nederland vanaf '+dl:'Sinds '+dl+' in Nederland'}</span>`:''}<span class="ov">${esc(x.ov)}</span></button></div>`;
 }

@@ -7,3 +7,4 @@ import './film/index.js';
 import './persoon/index.js';
 import './lijsten/index.js';
 import './kijklijst/index.js';
+import './dagboek/index.js';
