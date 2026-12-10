@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { MIN_IOS, achtergrondUit, pasConfigAan, pasPlistAan, pasProjectAan, pasStoryboardAan, effenPng } from '../tools/ios-native.mjs';
+import { MIN_IOS, achtergrondUit, pasConfigAan, pasPlistAan, pasProjectAan, pasStoryboardAan, effenPng, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
 import { isNative } from '../src/core/platform.js';
 import { APP_NAME } from '../src/app.config.js';
 
@@ -39,6 +39,22 @@ test('versie en opstartkleur in het Xcode-project', () => {
   const sb = pasStoryboardAan('<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>', '#FF8000');
   assert.match(sb, /red="1\.0000" green="0\.5020" blue="0\.0000"/);
   assert.equal(pasStoryboardAan(sb, '#FF8000'), sb);
+});
+
+test('buildnummer: aantal commits, nooit omlaag', () => {
+  const pbx = 'A CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; B CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0;';
+  assert.equal(huidigBuild(pbx), 1);
+  assert.equal(huidigBuild('geen nummer'), 0);
+  assert.equal(huidigBuild('CURRENT_PROJECT_VERSION = 3; CURRENT_PROJECT_VERSION = 7;'), 7);
+  assert.equal(kiesBuild(1, 250), 250, 'gewoon: het aantal commits');
+  assert.equal(kiesBuild(250, 1), 250, 'ondiepe kopie of oudere branch: niet omlaag');
+  assert.equal(kiesBuild(250, null), 250, 'geen git: blijft staan');
+  assert.equal(kiesBuild(5, 0), 5);
+  const een = pasProjectAan(pbx, '10.9', 251);
+  assert.equal(een, 'A CURRENT_PROJECT_VERSION = 251; MARKETING_VERSION = 10.9; B CURRENT_PROJECT_VERSION = 251; MARKETING_VERSION = 10.9;');
+  assert.equal(pasProjectAan(een, '10.9'), een, 'zonder buildnummer blijft het staan');
+  const n = telCommits();
+  assert.ok(n === null || (Number.isInteger(n) && n > 0), 'telCommits geeft een getal of null');
 });
 
 test('effen PNG heeft de juiste maat en kleur', () => {

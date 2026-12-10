@@ -80,12 +80,12 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   Controleer alle plekken waar tekst van de gebruiker of van buiten (reviews, lijstnamen, eigen films, titels van TMDB, Letterboxd-import, backup-import) in HTML terechtkomt: die moet door `esc()`. Repareer wat ontbreekt. Voeg zo mogelijk een controle toe aan `tools/check-regels.mjs` of een test.
 - **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `klaar (commit 37b53f0)`
   `store.exportAll()` mist nog de swipe-'nee'-lijst en de instellingen/voorkeuren. Voeg ze toe; import moet oude backups blijven accepteren. Met test. Meld in het verslag dat `privacy.html` dit later moet noemen (geen nieuwe gegevens, wel een completere download).
-- **D3. Backup-import robuust** (20 min) — `klaar (zie Verslag)`
+- **D3. Backup-import robuust** (20 min) — `klaar (commit 413b8a7)`
   Controleer dat een kapot, leeg, verkeerd of heel groot bestand netjes wordt geweigerd met een melding, zonder dat bestaande gegevens veranderen. Test toevoegen voor wat nog niet getest is.
 
 ### E. iOS voorbereiden (zonder Apple-account)
 
-- **E1. Buildnummer automatisch** (20 min) — `open`
+- **E1. Buildnummer automatisch** (20 min) — `klaar (zie Verslag)`
   `CURRENT_PROJECT_VERSION` staat op 1 en moet bij elke TestFlight-upload omhoog. Laat `tools/ios-native.mjs` het zetten op iets dat altijd stijgt (bijv. het aantal commits, `git rev-list --count HEAD`). Met test.
 - **E2. Apparaateis armv7** (15 min) — `open`
   `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor). Zoek uit wat juist is voor iOS 16+ (waarschijnlijk `arm64`), pas het aan via `tools/ios-native.mjs` en controleer met `npm run ios:sim`.
@@ -127,6 +127,7 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **D2: versie blijft 2 en instellingen worden niet teruggezet.** De download krijgt er alleen velden bij; een ander programma (of de oude app) dat `versie: 2` verwacht, blijft hem lezen. Bij het inlezen van een backup komt de 'nee'-lijst erbij (samengevoegd, niets kwijt), maar de instellingen (taal, regio, trillen, geluid) niet: die horen bij het toestel en zouden ongevraagd je taal kunnen omzetten. Ze staan wel in de download (AVG: inzage).
 - **D3: grens van 20 MB** (ruim 60.000 films; de echte backup is 40 kB). Een groter bestand wordt niet eens ingelezen, zodat het geheugen van de telefoon niet volloopt. Geen nieuwe versie: de nieuwe melding zie je alleen in het ontwikkelaarsdeel (`flags.devBackup`).
 - **D3: dezelfde film twee keer in één backup** telt nu één keer (de nieuwste). Eerder kreeg je '2 films toegevoegd' voor één film.
+- **E1: nooit omlaag, en niets bij een ondiepe kopie.** Het buildnummer is het aantal commits, maar wordt nooit lager dan wat er al staat. In een ondiepe git-kopie (GitHub Actions haalt standaard maar 1 commit op) of zonder git blijft het oude nummer staan, met een melding. Zo kan een upload nooit een lager nummer krijgen.
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -271,4 +272,11 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - **Rooktest:**
   - en: 0 verschillen.
   - nl: 1 verschil, dat per run wisselt ('Netflix Kids', daarna 'Cultpix'). Het zit alleen in de logo's van streamingdiensten, die TMDB levert, en niet in de import. Referentie niet bijgewerkt; staat in `docs/later.md`.
+
+### E1: buildnummer automatisch
+
+- `tools/ios-native.mjs` zet `CURRENT_PROJECT_VERSION` nu op het aantal commits (`git rev-list --count HEAD`; nu 159). Dat gebeurt vanzelf bij `npm run ios` en `npm run ios:sim`. Nieuwe functies `huidigBuild`, `kiesBuild` en `telCommits`, met een test in `test/ios-native.test.js` (118 tests groen). De uitvoer meldt nu ook `(build 159)`.
+- **Goed om te weten:** het nummer in git loopt altijd één commit achter. Het wordt gezet vóór de commit waarin het staat. De volgende `npm run ios` zet het weer goed, en dan staat `project.pbxproj` als gewijzigd in git. Dat is normaal; commit het gewoon mee. Voor TestFlight maakt het niet uit: het nummer stijgt bij elke nieuwe commit.
+- Twee uploads vanaf dezelfde commit krijgen hetzelfde nummer, en App Store Connect weigert de tweede. Commit dus eerst iets voordat je opnieuw uploadt.
+- Of Xcode goed bouwt, controleer ik bij E2 met `npm run ios:sim`.
 

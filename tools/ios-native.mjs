@@ -3,6 +3,7 @@
 // - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
 // - app-icoon uit public/icons/icon-512.png (opgeschaald naar 1024 px; een scherp icoon komt in de ontwerpfase)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
+// - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
@@ -47,9 +48,28 @@ export function pasPlistAan(xml, naam) {
   return sleutel(xml, 'UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');
 }
 
-export const pasProjectAan = (txt, versie) => txt
-  .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${versie};`)
-  .replace(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g, `IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`);
+export function pasProjectAan(txt, versie, build) {
+  txt = txt
+    .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${versie};`)
+    .replace(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g, `IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`);
+  return build == null ? txt : txt.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${build};`);
+}
+
+/** Hoogste buildnummer dat nu in het Xcode-project staat (0 als er geen geldig nummer staat). */
+export const huidigBuild = txt => Math.max(0, ...[...txt.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map(m => +m[1]));
+
+/** Nieuw buildnummer: het aantal commits, maar nooit lager dan het huidige (ondiepe kopie, andere branch). */
+export const kiesBuild = (huidig, commits) => (Number.isInteger(commits) && commits > 0 ? Math.max(huidig, commits) : huidig);
+
+/** Aantal commits tot nu (git rev-list --count HEAD); null zonder git of bij een ondiepe kopie (telt dan te weinig). */
+export function telCommits() {
+  try {
+    const git = (...a) => execFileSync('git', a, { cwd: pad('.').pathname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (git('rev-parse', '--is-shallow-repository') === 'true') return null;
+    const n = parseInt(git('rev-list', '--count', 'HEAD'), 10);
+    return n > 0 ? n : null;
+  } catch (e) { return null; }
+}
 
 export function pasStoryboardAan(xml, kleur) {
   const [r, g, b] = rgb(kleur).map(v => (v / 255).toFixed(4));
@@ -89,7 +109,10 @@ function main() {
   const lees = p => readFileSync(pad(p), 'utf8');
   schrijf('capacitor.config.json', pasConfigAan(lees('capacitor.config.json'), APP_NAME, kleur));
   schrijf(APP + 'Info.plist', pasPlistAan(lees(APP + 'Info.plist'), APP_NAME));
-  schrijf('ios/App/App.xcodeproj/project.pbxproj', pasProjectAan(lees('ios/App/App.xcodeproj/project.pbxproj'), VERSION));
+  const pbx = lees('ios/App/App.xcodeproj/project.pbxproj');
+  const commits = telCommits(), build = kiesBuild(huidigBuild(pbx), commits);
+  if (commits == null) console.log('  let op: aantal commits onbekend (geen git of ondiepe kopie), buildnummer blijft', build);
+  schrijf('ios/App/App.xcodeproj/project.pbxproj', pasProjectAan(pbx, VERSION, build));
   schrijf(APP + 'Base.lproj/LaunchScreen.storyboard', pasStoryboardAan(lees(APP + 'Base.lproj/LaunchScreen.storyboard'), kleur));
   const splash = effenPng(2732, kleur);
   for (const n of ['', '-1', '-2']) schrijf(`${APP}Assets.xcassets/Splash.imageset/splash-2732x2732${n}.png`, splash);
@@ -98,7 +121,7 @@ function main() {
   execFileSync('sips', ['-z', '1024', '1024', pad('public/icons/icon-512.png').pathname, '--out', tmp], { stdio: 'ignore' });
   schrijf(APP + 'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', readFileSync(tmp));
   rmSync(tmp, { force: true });
-  console.log(`iOS: ${APP_NAME} ${VERSION}, achtergrond ${kleur}`);
+  console.log(`iOS: ${APP_NAME} ${VERSION} (build ${build}), achtergrond ${kleur}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
