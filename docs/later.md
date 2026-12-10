@@ -11,6 +11,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Opstartscherm iOS: meekleuren met licht/donker zodra beide thema's er zijn (nu vast de donkere kleur uit `tokens.css`)
 - Inzoomen staat uit (`maximum-scale=1, user-scalable=no` in `index.html`): niet fijn voor slechtzienden. Bij het nieuwe ontwerp bekijken of het weer aan kan (tekstgrootte via rem volgt dan ook de iOS-tekstgrootte)..
 
+- **Mascotte** (wens van Laurens, 10 december): een eigen poppetje dat beweegt, zoals bij Duolingo (eigen karakter, geen kopie van hun uil). Claude maakt het: SVG in losse delen (lijf, ogen, mond, armen), animaties met de Web Animations API (geen dependency, past in de CSP). Stappen: (1) drie conceptschetsen om uit te kiezen, (2) poses/stemmingen in de app-kleuren: zwaaien (app open), juichen (mijlpaal, `milestones` in `core/films.js`), denken, slapen, verdrietig, (3) feature `mascotte` achter een vlag, via `feedback('naam')`, pas laden als nodig, stil bij 'Verminder beweging'. De app zegt alleen 'toon blij', zodat een illustrator/Rive-versie later de tekening kan vervangen (Rive vraagt dan `'wasm-unsafe-eval'` in de CSP). Eventueel samen met de definitieve app-naam kiezen.
+
 ## Vóór de release
 
 - iOS: `InfoPlist.strings` (nl + en) voor toestemmingsteksten, zodra de app een toestemming vraagt (push, foto's). De talen zelf staan al in `Info.plist`.
