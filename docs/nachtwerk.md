@@ -47,9 +47,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 - **A1. Verwijderknop ontbreekt bij snel geraten films** (45 min) — `klaar (commit 60240a9; niet na te doen, zie Verslag)`
   Laurens ziet bij films die hij via Snel raten als gezien markeerde geen knop "Verwijderen" onder "Eerder gekeken"; in de browser was dat niet na te doen (zie gesprek 10 december). Onderzoek: importeer `backups/kijkboek-backup-2026-12-09.json` in de test-Chrome, raat films snel (met en zonder sterren, ook 'Wil ik zien' en daarna 'Gezien', en Ongedaan maken), en open ze via elke route (Start, Profiel/Films, Dagboek, Zoeken, Kijklijst, een lijst, Cijfers). Kijk ook in de iOS-simulator (`npm run ios:sim`). Klaar: oorzaak gevonden, opgelost en met een test; of een verslag van wat je hebt geprobeerd en welke screenshot of stap Laurens moet aanleveren.
-- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `klaar (zie Verslag)`
+- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `klaar (commit 6d63bfd)`
   Zoeken → Studio → A24 toont "Geen films gevonden". Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf. Repareer (bijv. bij meerdere treffers de juiste kiezen, of vaste TMDB-id's voor de snelkeuzes), met een test.
-- **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `open`
+- **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `klaar (zie Verslag)`
   `koppelTmdb` in zoeken, ontdek en dagboek zegt nog "Koppel je TMDB-sleutel bij Gegevens", maar gebruikers vullen geen sleutel meer in. Vervang door een korte melding dat filmgegevens nu niet bereikbaar zijn (nl + en), zonder knop naar Gegevens. Alleen tekst en die knop, verder niets aan het scherm.
 
 ### B. Snelheid en zuinigheid
@@ -123,6 +123,8 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **02: jouw reviews altijd helemaal uitgeklapt** (geen 'Lees verder'), met label 'Jouw review', je cijfer van die kijkbeurt en de datum. Elke kijkbeurt met reviewtekst telt als eigen review, nieuwste eerst. Je eigen tekst krijgt geen `lang="en"` (die schrijf je zelf in je eigen taal).
 - **02: als TMDB-reviews niet laden** maar je wel een eigen review hebt, zie je je eigen review met daaronder de korte melding 'Reviews konden niet laden' (in plaats van alleen de foutmelding).
 - **02: de teller in de ondertitel** ('14 reviews van TMDB-gebruikers') telt alleen TMDB-reviews, zoals de tekst zegt.
+- **A2: vaste id's in plaats van slimmer kiezen.** Bij 'A24' heten twee bedrijven precies zo, allebei met logo; geen regel kiest daar betrouwbaar de goede. Vaste id's voor de snelkeuzes zijn zeker; getypte zoekopdrachten tonen nog steeds een lijst waaruit je zelf kiest.
+- **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
 
@@ -149,3 +151,8 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **Oplossing:** de snelkeuzes bij Studio en Filmreeks hebben nu vaste TMDB-id's (`zoeken/snelkeuzes.js`, alle 34 nagekeken bij TMDB). Thema's gaan nog via zoekwoorden, zoals eerst. Test: `test/snelkeuzes.test.js`. In de test-Chrome: A24, Lucasfilm, Star Wars en een thema geven de juiste films.
 - Een oude, verkeerde id voor 'A24' in de bewaarde zoekcache wordt niet meer gebruikt (de snelkeuze vraagt niets meer op) en verdwijnt vanzelf na 6 maanden.
 - **Bekijken op de iPhone:** Zoeken → Studio → A24 (en Lucasfilm).
+
+### A3 (versie 10.15)
+
+- Zoeken, Ontdek en het jaaroverzicht (Dagboek) zeggen zonder filmgegevens nu dat die even niet bereikbaar zijn, zonder knop naar Gegevens. Getest in de test-Chrome met lege sleutel, nl + en. Zie Keuzes voor de drie extra teksten.
+- Normaal zie je deze meldingen nooit (de app-sleutel is er altijd); alleen als TMDB of later de Edge Function plat ligt.

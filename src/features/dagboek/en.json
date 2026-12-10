@@ -18,6 +18,6 @@
   "favRegisseur": "Favourite director",
   "meesteActeur": "Most watched actor",
   "meesteGenre": "Most watched genre",
-  "koppelTmdb": "Connect TMDB in Data for hours, directors, actors and genres.",
+  "tmdbWeg": "Hours, directors, actors and genres will appear once film data can be reached again.",
   "mijlpalen": "Milestones"
 }

@@ -32,7 +32,7 @@ export function drawWrapped(desc) {
   ${s.dir ? `<div class="sect"><h4>${t('dagboek.favRegisseur')}</h4>${pr(s.dir)}</div>` : ''}
   ${s.act ? `<div class="sect"><h4>${t('dagboek.meesteActeur')}</h4>${pr(s.act)}</div>` : ''}
   ${s.genre ? `<div class="sect"><h4>${t('dagboek.meesteGenre')}</h4><p style="margin:0;font-size:17px;font-weight:600">${esc(s.genre[0])} <span style="color:var(--mist);font-weight:400">· ${t('dagboek.films', { n: s.genre[1] })}</span></p></div>` : ''}
-  ${!s.tmdb ? `<p class="small">${t('dagboek.koppelTmdb')}</p>` : ''}
+  ${!s.tmdb ? `<p class="small">${t('dagboek.tmdbWeg')}</p>` : ''}
   ${s.milestones.length ? `<div class="sect"><h4>${t('dagboek.mijlpalen')}</h4>${s.milestones.map(x => `<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}</div>` : ''}
   </div>`);
 }

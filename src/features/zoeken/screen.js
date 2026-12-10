@@ -62,7 +62,7 @@ function quickHtml() {
 function browseHtml() {
   const c = catalogInfo();
   const info = c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : c.state === 'verlopen' ? t('zoeken.alleenOnline') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString(locale()) });
-  if (!tmdbOn()) return `<p class="hint">${info}</p><div class="notice"><span>${t('zoeken.koppelTmdb')}</span><button data-act="settings">${t('zoeken.gegevens')}</button></div>${sugBtn()}`;
+  if (!tmdbOn()) return `<p class="hint">${info}</p><div class="notice"><span>${t('zoeken.tmdbWeg')}</span></div>${sugBtn()}`;
   const ch = activeChips();
   if (!ch.length) return (c.state === 'ok' ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();
   const state = BR.busy ? (BR.items.length && !BR.oud ? skeletRaster(3) : '')

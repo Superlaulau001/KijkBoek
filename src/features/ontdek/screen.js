@@ -26,7 +26,7 @@ function feed(sh) {
 
 export function viewDiscover(m) {
   const talent = `<button class="talent" data-act="talent"><span class="tic">${svg('spark', 1.9)}</span><span class="tt"><b>${t('ontdek.talent')}</b><small>${t('ontdek.talentUitleg')}</small></span>${svg('chev', 2)}</button>`;
-  if (!tmdbOn()) { m.innerHTML = talent + `<div class="notice"><span>${t('ontdek.koppelTmdb')}</span><button data-act="settings">${t('zoeken.gegevens')}</button></div>`; return }
+  if (!tmdbOn()) { m.innerHTML = talent + `<div class="notice"><span>${t('ontdek.tmdbWeg')}</span></div>`; return }
   const [eerste, ...rest] = shelves();
   // de chips van de eerste plank staan bovenaan, daarna 'Nieuw talent' en de planken (zoals het altijd was)
   m.innerHTML = (eerste ? genreChips(eerste) : '') + talent + [eerste, ...rest].filter(Boolean).map(sh => (sh === eerste ? '' : genreChips(sh)) + feed(sh)).join('');

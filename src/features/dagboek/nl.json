@@ -18,6 +18,6 @@
   "favRegisseur": "Favoriete regisseur",
   "meesteActeur": "Meest geziene acteur",
   "meesteGenre": "Meest gekeken genre",
-  "koppelTmdb": "Koppel TMDB bij Gegevens voor uren, regisseurs, acteurs en genres.",
+  "tmdbWeg": "Uren, regisseurs, acteurs en genres verschijnen zodra de filmgegevens weer bereikbaar zijn.",
   "mijlpalen": "Mijlpalen"
 }

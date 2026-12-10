@@ -24,7 +24,7 @@
   "anderGenre": "Choose another genre.",
   "talent": "New talent",
   "talentUitleg": "Just finished film school or made your first film? Soon you can show it here.",
-  "koppelTmdb": "Connect your TMDB key in Data to discover small films.",
+  "tmdbWeg": "Film data can't be reached right now. Discovering small films isn't available; please try again later.",
   "sluiten": "Close",
   "talentSheet": {
     "sub": "For filmmakers who have (nearly) finished film school, or who made their first film themselves.",
