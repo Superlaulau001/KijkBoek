@@ -4,6 +4,7 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, stackSize } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
+import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
@@ -44,7 +45,7 @@ registerAttrs({
   async fpre(b, e, v) {
     const [k, q, l] = v.split('|'); b.disabled = true;
     try {
-      const type = { theme: 'keyword', studio: 'company', coll: 'collection' }[k], id = type ? await resolveId(type, q) : null;
+      const type = { theme: 'keyword', studio: 'company', coll: 'collection' }[k], id = vasteId(q) || (type ? await resolveId(type, q) : null);
       if (!id) { toast(t('zoeken.nietBijTmdb')); b.disabled = false; return }
       setF(k, { id, name: l }); closeSheet(); brChanged();
     } catch (err) { toast(navigator.onLine ? t('zoeken.lukteNiet') : t('zoeken.internetNodig')); b.disabled = false }

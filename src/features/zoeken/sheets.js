@@ -47,7 +47,7 @@ export function drawFPick(desc) {
   else if (k === 'cert') body = pills(certs(), F.cert, 'cert') + uitleg('cert');
   else if (k === 'lang') body = pills(langs(), F.lang, 'lang');
   else {
-    const pre = k === 'theme' ? themes().map(([l, q]) => [q, l]) : k === 'studio' ? STUDIOS.map(n => [n, n]) : k === 'coll' ? COLLS.map(n => [n, n]) : [];
+    const pre = k === 'theme' ? themes().map(([l, q]) => [q, l]) : k === 'studio' ? STUDIOS.map(([n, id]) => [id, n]) : k === 'coll' ? COLLS.map(([n, id]) => [id, n]) : [];
     body = `<div class="search" style="margin-top:14px">${svg('browse')}<input id="fq" type="search" placeholder="${t('zoeken.zoekIn.' + k)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(desc.q || '')}"></div><div id="fres">${fresHtml(desc)}</div>`
       + (pre.length ? `<div id="fpre"${desc.q ? ' hidden' : ''}><div class="pills">${pre.map(([q, l]) => `<button class="pill" data-fpre="${k}|${esc(q)}|${esc(l)}">${esc(l)}</button>`).join('')}</div></div>` : '');
   }

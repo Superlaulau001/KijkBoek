@@ -45,9 +45,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### A. Fouten
 
-- **A1. Verwijderknop ontbreekt bij snel geraten films** (45 min) — `klaar (niet na te doen, zie Verslag)`
+- **A1. Verwijderknop ontbreekt bij snel geraten films** (45 min) — `klaar (commit 60240a9; niet na te doen, zie Verslag)`
   Laurens ziet bij films die hij via Snel raten als gezien markeerde geen knop "Verwijderen" onder "Eerder gekeken"; in de browser was dat niet na te doen (zie gesprek 10 december). Onderzoek: importeer `backups/kijkboek-backup-2026-12-09.json` in de test-Chrome, raat films snel (met en zonder sterren, ook 'Wil ik zien' en daarna 'Gezien', en Ongedaan maken), en open ze via elke route (Start, Profiel/Films, Dagboek, Zoeken, Kijklijst, een lijst, Cijfers). Kijk ook in de iOS-simulator (`npm run ios:sim`). Klaar: oorzaak gevonden, opgelost en met een test; of een verslag van wat je hebt geprobeerd en welke screenshot of stap Laurens moet aanleveren.
-- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `bezig`
+- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `klaar (zie Verslag)`
   Zoeken → Studio → A24 toont "Geen films gevonden". Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf. Repareer (bijv. bij meerdere treffers de juiste kiezen, of vaste TMDB-id's voor de snelkeuzes), met een test.
 - **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `open`
   `koppelTmdb` in zoeken, ontdek en dagboek zegt nog "Koppel je TMDB-sleutel bij Gegevens", maar gebruikers vullen geen sleutel meer in. Vervang door een korte melding dat filmgegevens nu niet bereikbaar zijn (nl + en), zonder knop naar Gegevens. Alleen tekst en die knop, verder niets aan het scherm.
@@ -142,3 +142,10 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **In de code** staat de knop altijd bij elke kijkbeurt (`film/screen.js`, `logsHtml`), ook in de oude app op `main` en in de versie vóór 'Bewerken weg'. Er is geen CSS-regel die hem verbergt. Elke route (Start, Profiel, Dagboek, Zoeken, Kijklijst, lijst, Cijfers) opent hetzelfde filmscherm via `navigate('film', {id})`, dus de route maakt geen verschil.
 - **Niet gedaan:** de iOS-simulator. Daar kan ik 's nachts niet in tikken (geen schermbediening in deze sessie).
 - **Wat Laurens kan aanleveren:** (1) een screenshot van het filmscherm, naar beneden gescrold tot 'Eerder gekeken'; (2) welke film, en of het in de iOS-app (Xcode) of in de webapp in Safari was (de webapp op GitHub Pages is nog de oude app van `main`); (3) het versienummer onderaan Instellingen; (4) liefst een verse backup van de iPhone (Gegevens → backup), dan kan ik precies die film nadoen. Let op: in de backup van 9 december staat nog geen enkele snel geraten film (geen kijkbeurt zonder datum).
+
+### A2 (versie 10.14)
+
+- **Oorzaak:** TMDB heeft twee bedrijven die precies 'A24' heten; `resolveId` nam de eerste (id 293354, een Brits bedrijf zonder films) in plaats van de echte A24 (41077). Daarbij bleek 'Lucasfilm' 'Luna-Film' te kiezen (geen exacte naam, dus de eerste treffer).
+- **Oplossing:** de snelkeuzes bij Studio en Filmreeks hebben nu vaste TMDB-id's (`zoeken/snelkeuzes.js`, alle 34 nagekeken bij TMDB). Thema's gaan nog via zoekwoorden, zoals eerst. Test: `test/snelkeuzes.test.js`. In de test-Chrome: A24, Lucasfilm, Star Wars en een thema geven de juiste films.
+- Een oude, verkeerde id voor 'A24' in de bewaarde zoekcache wordt niet meer gebruikt (de snelkeuze vraagt niets meer op) en verdwijnt vanzelf na 6 maanden.
+- **Bekijken op de iPhone:** Zoeken → Studio → A24 (en Lucasfilm).

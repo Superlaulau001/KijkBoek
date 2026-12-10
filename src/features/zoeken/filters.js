@@ -24,9 +24,8 @@ export const runtimeKeys = RUNTIMES.map(x => x[0]);
 export const certs = () => ['AL', '6', '9', '12', '14', '16'].map(k => [k, t('zoeken.cert.' + k)]);
 const LANGK = ['en', 'nl', 'fr', 'es', 'it', 'de', 'ko', 'ja', 'zh', 'hi', 'da', 'sv', 'no', 'tr', 'pt', 'ru', 'pl', 'th'];
 export const langs = () => LANGK.map(k => [k, t('zoeken.taal.' + k)]);
-// namen van studio's en filmreeksen zijn eigennamen: niet vertalen
-export const STUDIOS = ['A24', 'Pixar', 'Walt Disney Pictures', 'Marvel Studios', 'Studio Ghibli', 'DreamWorks Animation', 'Warner Bros. Pictures', 'Universal Pictures', 'Lucasfilm', 'Blumhouse Productions', 'Legendary Pictures', 'Illumination', 'Laika', 'Neon', 'Lionsgate', 'Paramount Pictures'];
-export const COLLS = ['Harry Potter', 'Star Wars', 'The Lord of the Rings', 'Mission: Impossible', 'John Wick', 'Fast & Furious', 'James Bond', 'Toy Story', 'The Dark Knight', 'Jurassic Park', 'Pirates of the Caribbean', 'Shrek', 'The Hunger Games', 'The Matrix', 'The Avengers', 'Dune', 'Indiana Jones', 'Back to the Future'];
+// studio's en filmreeksen (eigennamen, niet vertalen) staan met vaste TMDB-id's in snelkeuzes.js
+export { STUDIOS, COLLS } from './snelkeuzes.js';
 const FKEYS = ['serv', 'year', 'decade', 'recent', 'soon', 'classic', 'genre', 'anim', 'theme', 'truestory', 'season', 'runtime', 'cert', 'lang', 'studio', 'coll', 'crew', 'cast', 'pop', 'top', 'gems', 'like'];
 export const filterName = k => t('zoeken.filter.' + k);
 export const FGROUPS = [['kijken', ['serv']], ['tijd', ['year', 'decade', 'recent', 'soon', 'classic']], ['soort', ['genre', 'anim', 'theme', 'truestory', 'season', 'runtime', 'cert']], ['herkomst', ['lang', 'studio', 'coll']], ['mensen', ['crew', 'cast']], ['lijsten', ['pop', 'top', 'gems', 'like']]];
