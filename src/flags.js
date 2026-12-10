@@ -7,9 +7,9 @@ export const flags = {
   mascotte: true,    // het maatje van de app (klapper of spoel, kiezen in Instellingen): aan om te testen, zie docs/mascotte.md
   mascottePlekken: true,   // test: maatje op Start en Cijfers (tik = beweging); plekken zijn voorlopig, zie docs/mascotte.md
   devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
-  accounts: false,    // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js
-  overzetten: false,  // bij het eerste inloggen je lokale films naar het account zetten (fase 1). Uit = veilig testen: inloggen
-                      // toont een leeg account en je eigen films blijven apart op het toestel staan. Aan pas met akkoord (plan-fase1, stap 12)
+  accounts: true,     // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js (sinds A4: het echte)
+  overzetten: true,   // bij het eerste inloggen je lokale films naar het account zetten (fase 1; aan sinds A4 met akkoord, 10 december).
+                      // Eerst een kopie (core/store/kopie.js), dan alles in één keer (core/store/adopt.js)
   tmdbServer: false,  // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan pas
                       // als de functie en het secret TMDB_TOKEN op het project staan (plan-fase1-vervolg, deel B)
   tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)

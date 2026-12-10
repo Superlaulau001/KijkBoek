@@ -11,5 +11,5 @@ export const PROJECTEN = Object.freeze({
   echt: Object.freeze({ naam: 'kijkboek', ref: 'ksqfctahbxokhbykkuwu', url: 'https://ksqfctahbxokhbykkuwu.supabase.co', key: 'sb_publishable_93OWPHIj-xcOUWzO4myrNA_5inq199i' })
 });
 
-/** Het project van de app. Nu nog het testproject; in A4 wordt dit PROJECTEN.echt. */
-export const SUPABASE = PROJECTEN.test;
+/** Het project van de app: het echte project (sinds A4, 10 december). Tests (rls:test, db:test) blijven op PROJECTEN.test. */
+export const SUPABASE = PROJECTEN.echt;

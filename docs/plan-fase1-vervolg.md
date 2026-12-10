@@ -30,7 +30,14 @@ verandert, iets deployt of bestanden verwijdert.
 - Sjablonen `bevestigen.html` en `herstellen.html` alleen Engels, Engels onderwerp in `config.jsonc` (jouw wens).
   Daardoor wordt de app-taal niet meer bij het account bewaard (werd alleen daarvoor gebruikt); `privacy.html` bijgewerkt.
 
-**A3. Het echte project klaarzetten** (⚠️ akkoord nodig, per stap)
+**A3. Het echte project klaarzetten** — ✅ af (10 december, met akkoord)
+- Uitgevoerd: `config push` (16 eigenschappen), `db push` met alleen migratie 1 en 2 (migratie 3 tijdens de push even
+  apart gezet, want `db push` heeft geen 'tot hier'), functie `account-verwijderen` gedeployd. Gecontroleerd (alleen
+  lezen): 5 tabellen met RLS, 19 policies en de cron-taak, gelijk aan het testproject; 0 accounts.
+- Security Advisor: twee WARN over `public.rls_auto_enable()`. Die is niet van ons: Supabase maakte hem bij het
+  aanmaken van dit project (optie 'RLS automatisch aan', een event trigger; het testproject heeft hem niet). Hij geeft
+  `event_trigger` terug, dus aanroepen via de API mislukt altijd; in de praktijk ongevaarlijk. Netjes oplossen =
+  `revoke execute` voor anon en authenticated in een kleine migratie (⚠️ akkoord, kan samen met B5).
 - **Voorbereid (10 december, alleen gelezen):** het echte project is leeg en actief (geen tabellen, migraties of
   functies; Postgres 17, eu-central-1). `config diff` toont precies de 13 bedoelde verschillen (dezelfde als bij het
   testproject, nu met Engelse onderwerpen en Brevo). `db push --dry-run` bewust niet gedaan: de CLI maakt daarvoor een
@@ -51,7 +58,10 @@ verandert, iets deployt of bestanden verwijdert.
   testproject met precies dezelfde migraties geslaagd.
 - `supabase/.env` (Brevo) geldt voor beide projecten; je hoeft niets nieuws in te vullen.
 
-**A4. De app naar het echte project** (code, geen akkoord nodig; pas bouwen na A3)
+**A4. De app naar het echte project** — ✅ af (10 december): `SUPABASE = PROJECTEN.echt`, `flags.accounts` en
+`flags.overzetten` aan. De CSP wijst naar het echte project. Gevolgen tot B5: de app vraagt `app_vlaggen` op, die
+tabel bestaat daar nog niet (één 404 per start, verder onschuldig). De rooktest loopt nu tegen de inlogpoort aan:
+aanpassen (met de vlag uit draaien) vóór de volgende rooktest.
 - **Voorbereid:** `project.js` heeft nu beide projecten (`PROJECTEN.test` en `PROJECTEN.echt`, met de publishable key
   van het echte project); `rls-test.mjs` gebruikt altijd het testproject. A4 is daardoor: `SUPABASE = PROJECTEN.echt`
   en de twee vlaggen aan. Nog niet gedaan, want dan vraagt een tussentijdse build om in te loggen bij een leeg project.
