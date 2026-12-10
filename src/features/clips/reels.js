@@ -34,7 +34,7 @@ export const Reels={
   show(){
     this.init();const was=this.on;this.on=true;
     if(was&&this.items.length)return;
-    if(!T.key){this.msg(`<b>${t('clips.koppel')}</b>${t('clips.koppelUitleg')}<br><button class="pill" data-act="settings">${t('zoeken.gegevens')}</button>`);return}
+    if(!T.key){this.msg(`<b>${t('clips.koppel')}</b>${t('clips.koppelUitleg')}`);return}
     if(!this.items.length&&!navigator.onLine){this.msg(`<b>${t('clips.geenInternet')}</b>${t('clips.geenInternetUitleg')}`);return}
     if(!this.items.length&&!this.list.querySelector('.rslide'))this.msg(`<b>${t('clips.laden')}</b>`);
     this.loadApi().then(()=>this.makePlayers()).catch(()=>{if(!this.items.length)this.msg(`<b>${t('clips.ytFout')}</b>${t('clips.controleer')}`)});

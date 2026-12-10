@@ -25,7 +25,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - `films.json` heeft originele titels (het exportbestand van TMDB heeft geen Engelse titels), terwijl de app Engelse titels toont. Offline vind je 'Parasite' dus niet onder die naam (online wel). Lost zich op met zoeken via de server (fase 1, roadmap).
 - Fase 1: `films.json` vervangen door zoeken via de server: staat in de roadmap (fase 1).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
-- iOS-app (Capacitor): de service worker en dus de posterbakken werken daar niet. Bekijken hoe de beeldcache van de WebView zich gedraagt (TMDB-posters niet langer dan 180 dagen), eventueel een eigen postercache met datum.
+- ~~iOS-app: eigen postercache met datum.~~ Gebouwd: `core/posters.js` achter `flags.posterCacheNative` (aan). Nog op de iPhone testen: posters na een paar dagen ook offline te zien, en geen ontbrekende posters.
 
 ## Gevonden tijdens de herbouw
 
@@ -53,20 +53,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - ~~Rooktest: timing-ruis in Start, persoon, zoeken.~~ Gedaan in nachtwerk C4 (wachten op `tmdbRustig()`).
 - 6-maandenregel, randgeval: lukt het verversen van een eigen film maandenlang niet (film verwijderd bij TMDB, of lang offline), dan blijft de titel in je eigen record staan (anders verdwijnt hij uit je dagboek). De meta zelf gaat wel weg na 180 dagen. Eventueel later een datum per eigen record (`tmdb_at`) en dan een melding.
 - Bij het verversen van titels krijgen eigen filmrecords `dirty = 1`. Straks bij de sync: titelwijzigingen van TMDB niet als 'wijziging door de gebruiker' behandelen (of de titel op de server uit de TMDB-cache halen).
-- 'Raad een film aan' zonder filmgegevens opent nog Instellingen (`zoeken/actions.js`, fout 'sleutel'), uit de tijd van de eigen TMDB-sleutel. De melding is al aangepast (nachtwerk A3); Instellingen openen kan weg. Clips (staat uit) zegt nog 'Vul je sleutel in bij Gegevens' (`clips/nl.json`).
-- Rooktest nl: de lijst met streaminglogo's in `attributen` wisselt soms per run (TMDB levert dan een dienst meer, bijv. 'Netflix Kids' of 'Cultpix'); gezien bij nachtwerk D3 (de Engelse run gaf toen 0 verschillen). Eventueel in `vergelijk.py` de 'alt'/'title' van dienstlogo's apart tonen als 'TMDB-ruis' in plaats van als verschil.
-- **Postercache in de iOS-app (voorstel, nachtwerk E3).** In de iOS-app draait geen service worker (`core/pwa.js` slaat hem over, en WKWebView kent ze niet: `'serviceWorker' in navigator` is daar `false`). Posters komen daar nu alleen uit de gewone HTTP-cache van de WebView, waar de app geen grip op heeft: geen offline-garantie en geen 6-maandenregel. Gemeten in de simulator (iOS 27.2, `capacitor://localhost`):
-  - `isSecureContext` is `true` en `caches` bestaat.
-  - `fetch` van image.tmdb.org met `mode: 'cors'` geeft 200, type `cors`. `cache.put` en `cache.match` werken (6652 bytes terug).
-  - **Na het afsluiten en opnieuw starten van de app staat de poster er nog.**
-  - `navigator.storage.estimate()` geeft een quota van ~9,8 GB en `navigator.storage.persist` bestaat.
-
-  Voorstel:
-  - Een klein `core/posters.js`, alleen actief als `isNative()`, dat een poster ophaalt met `fetch` en in de Cache API zet. Het gebruikt dezelfde bakken per 90 dagen als `src/pwa/sw.template.js` (lezen uit de huidige en de vorige bak, oudere weg), zodat een poster nooit ouder is dan 180 dagen.
-  - Het geeft een `blob:`-URL terug voor `<img>`. Houd die URL's in een kleine Map (bijv. maximaal 300) en roep `URL.revokeObjectURL` aan voor wat eruit valt, anders groeit het geheugen.
-  - Haal de bak-logica uit het sjabloon in een gedeeld puur bestand. Nu staat die tussen markeringen voor `test/bewaar.test.js`.
-  - Opruimen gebeurt bij de start (`opRustigMoment`), net als `ruimBakkenOp`. Bovenop de bakken komt een maximum van 1500 posters per bak, zoals `trim` in de service worker.
-  - 'Alles wissen' en 'TMDB-gegevens wissen' (`core/films.js`) verwijderen al alle `kijkboek-posters*`-bakken; dat werkt dan vanzelf ook in de app.
-  - Achter een vlag (`flags.posterCacheNative`), en op de iPhone testen of de posters na een paar dagen nog offline te zien zijn.
-
-  Niet getest: of iOS deze opslag wist als de telefoon vol raakt. Behandel hem daarom als cache die mag verdwijnen (de app haalt de poster dan gewoon opnieuw op). Niet gebouwd (nachtwerk: alleen onderzoek).
+- ~~'Raad een film aan' opent Instellingen; Clips zegt 'Vul je sleutel in'.~~ Gedaan (10 december).
+- ~~Rooktest: streaminglogo's in `attributen` wisselen per run.~~ Gedaan: alt/title van TMDB-plaatjes tellen niet mee (10 december).
+- Rooktest: in 'Voor jou vandaag' (stap `tab-zoek`) wisselt soms één aanrader tussen twee runs vlak na elkaar (gezien op plek 8). Eventueel de keuze bij gelijke score vast maken (bijv. op TMDB-id).
+- **Postercache in de iOS-app** (onderzoek nachtwerk E3): gebouwd op 10 december, zie `core/posters` in ARCHITECTURE. Extra gevonden: staat een poster al als gewone `<img>` in de HTTP-cache van de WebView, dan weigert `fetch` met CORS die kopie; daarom een tweede poging met `cache: 'reload'`. Niet getest: of iOS deze opslag wist als de telefoon vol raakt (mag: het is cache).

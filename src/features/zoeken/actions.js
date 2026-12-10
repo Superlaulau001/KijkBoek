@@ -26,8 +26,7 @@ async function suggest() {
     if (r.id) {
       const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'suggest';
       openFilm(r.id, { pick: 'suggest', replace, fresh: !replace });
-    } else if (r.fout === 'sleutel') { show({ k: 'settings' }, { fresh: true }); toast(t('zoeken.sug.sleutel')) }
-    else if (r.fout !== 'stil') toast(t('zoeken.sug.' + r.fout));
+    } else if (r.fout !== 'stil') toast(t('zoeken.sug.' + r.fout));
   } finally { sugBusy = false; const b = $('.suggest'); if (b) b.removeAttribute('aria-busy') }
 }
 
