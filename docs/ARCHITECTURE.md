@@ -110,6 +110,7 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 - `ui/skelet`: plaatshouders tijdens het laden (`skeletRaster`, `skeletLijst`) in de vorm van de echte kaarten. Zoeken houdt bij een gewijzigd filter de vorige films gedimd in beeld (`BR.oud`, klasse `verouderd`) tot de nieuwe er zijn; Zoeken haalt bij openen het seizoensfilter van nu alvast op (`voorlaadSeizoen`).
 - `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web) en de postercache (`core/posters`, alleen in de app).
 - `core/posters` + `core/posterbakken`: posters bewaren. Op het web doet de service worker dat, in de iOS-app `core/posters` (achter `flags.posterCacheNative`): `ui/poster.js` zet daar `data-pc` in plaats van `src`, de module vult een blob-URL in uit de Cache API. Beide gebruiken dezelfde bakken per 90 dagen uit `core/posterbakken.js` (nooit ouder dan 180 dagen); `tools/pwa-plugin.js` zet die regels in `sw.js`.
+- Content-Security-Policy (`csp()` in `tools/pwa-plugin.js`, als meta-tag in `index.html`): alleen scripts van de app zelf, verbinding alleen met TMDB (en straks Supabase, toevoegen aan `connect-src`). Geen inline JavaScript in HTML (`onload="…"`): `check-regels` (5c) bewaakt dat. Laden/fout van plaatjes regelt één luisteraar in `core/shell.js` (`img.fi` krijgt `ok`, `data-weg-bij-fout` verdwijnt bij een fout).
 
 ## iOS-app (Capacitor)
 

@@ -5,12 +5,12 @@ import { esc } from '../core/format.js';
 import { posterCacheAan, posterSrc } from '../core/posters.js';
 
 /**
- * Alleen de <img> (wordt zichtbaar zodra hij geladen is). In de iOS-app met postercache: data-pc in plaats van src,
+ * Alleen de <img> (wordt zichtbaar zodra hij geladen is: core/shell.js zet dan 'ok'). In de iOS-app met postercache: data-pc in plaats van src,
  * core/posters.js vult de src in vanuit de cache (of de al bekende blob-URL meteen, zonder knipperen).
  */
 export function posterImg(path, size) {
   const k = size + path, src = posterCacheAan() ? posterSrc(k) : IMG + k;
-  return `<img class="fi" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}${src ? `src="${src}" ` : ''}alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')">`;
+  return `<img class="fi" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}${src ? `src="${src}" ` : ''}alt="" loading="lazy" decoding="async">`;
 }
 
 /** Plaatshouder: hele titel, of (small) alleen de eerste letter zonder lidwoord. */

@@ -73,6 +73,10 @@ for (const pad of bestanden) {
   // daar toch code uit. Gebruik esc() voor HTML, of DOMParser om tags weg te halen (zie film/reviews.js revText).
   if (isJs) zoek(pad, /createElement\([^)]*\)[^;\n]*;?[^\n]*\.innerHTML\s*=\s*(?!['"`]<)/, 'geen innerHTML op een los element om tekst schoon te maken: gebruik esc() of DOMParser');
 
+  // 5c. Geen inline JavaScript in HTML (onload="…", onclick="…"): de Content-Security-Policy verbiedt dat (tools/pwa-plugin.js).
+  // Gebruik data-act/registerActions voor knoppen, of een luisteraar in core (zie core/shell.js voor load/error).
+  if (isJs) zoek(pad, /\son[a-z]+\s*=\s*["'`\\]/, 'geen inline handlers (onload="…") in HTML: de CSP blokkeert die; gebruik data-act of een luisteraar');
+
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;

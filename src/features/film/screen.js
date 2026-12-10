@@ -91,7 +91,7 @@ export function drawFilm() {
   ${logsHtml(c)}
   ${detailHtml(f)}
   ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`,
-    hasHero ? { full: true, hero: m && m.b ? `<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">` : '' } : { full: true });
+    hasHero ? { full: true, hero: m && m.b ? `<img class="bd fi" src="${IMG}w780${m.b}" alt="">` : '' } : { full: true });
   if (hasHero) applyTint(f.id);
   if (c.roll && showScore) { c.roll = false; rollStars(Math.max(10, c.rt - 20), c.rt) }
 }
@@ -107,7 +107,7 @@ export function refreshFilm(desc) {
   const f = desc.cur.f; const m = META.get(f.id);
   const po = $('#fpo'); if (po && m && m.p && !po.querySelector('img')) { po.className = 'po'; po.innerHTML = pimg(m.p, 'w342') }
   else if (po && m && !m.p && !po.classList.contains('pph')) { po.className = 'po pph'; po.innerHTML = `<i>${esc(f.t)}</i>` }
-  const hero = $('#panel .fhero'); if (hero && m && m.b && !hero.querySelector('img.bd')) hero.insertAdjacentHTML('afterbegin', `<img class="bd fi" src="${IMG}w780${m.b}" alt="" onload="this.classList.add('ok')">`);
+  const hero = $('#panel .fhero'); if (hero && m && m.b && !hero.querySelector('img.bd')) hero.insertAdjacentHTML('afterbegin', `<img class="bd fi" src="${IMG}w780${m.b}" alt="">`);
   if (hero) applyTint(f.id);
   const y = $('#fyr'); if (y) y.textContent = yearLine(f.id);
   redrawTools();

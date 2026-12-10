@@ -77,6 +77,11 @@ addEventListener('online', () => {
   clearFailed(); wantAllDocs();
   const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
 });
+/* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
+   Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de
+   HTML: zo mag de Content-Security-Policy (tools/pwa-plugin.js) inline JavaScript helemaal verbieden. */
+document.addEventListener('load', e => { const i = e.target; if (i.matches?.('img.fi')) i.classList.add('ok') }, true);
+document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-weg-bij-fout]')) i.remove() }, true);
 /* posters die al geladen zijn meteen tonen (zonder infade) */
 new MutationObserver(ms => {
   for (const mu of ms) for (const n of mu.addedNodes) {

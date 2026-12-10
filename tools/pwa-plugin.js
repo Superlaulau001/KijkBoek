@@ -1,5 +1,5 @@
 // Vite-plugin voor de webversie (PWA):
-// - zet APP_NAME in index.html (%APP_NAME%)
+// - zet APP_NAME en de Content-Security-Policy in index.html (%APP_NAME%, %CSP%)
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
@@ -30,12 +30,33 @@ const PUBLIEK = [
 // de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)
 export const posterbakken = () => read('src/core/posterbakken.js').replace(/^export /gm, '');
 
+// Content-Security-Policy: de browser voert alleen scripts van de app zelf uit en praat alleen met deze adressen.
+// Een tweede slot bij XSS (ingevoegde tekst die code wil uitvoeren), straks belangrijk bij chat en reviews van anderen.
+// Inline JavaScript (onload="…") mag niet: tools/check-regels.mjs (regel 5c) bewaakt dat. Inline style mag wel (veel style="…").
+// Fase 1: Supabase toevoegen aan connect-src (https://<project>.supabase.co en wss:// voor Realtime).
+// Clips (staat uit) zou YouTube nodig hebben in script-src/frame-src: bewust niet toegestaan.
+export function csp(dev = false) {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://image.tmdb.org",
+    "font-src 'self'",
+    "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org" + (dev ? ' ws: wss:' : ''),   // dev: Vite live verversen
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'"
+  ].join('; ');
+}
+
 const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
 
 export default function pwaPlugin() {
   return {
     name: 'kijkboek-pwa',
-    transformIndexHtml: html => html.replaceAll('%APP_NAME%', APP_NAME),
+    transformIndexHtml: (html, ctx) => html.replaceAll('%APP_NAME%', APP_NAME).replace('%CSP%', csp(!!ctx.server)),
     // tijdens `npm run dev` het manifest gewoon serveren
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
