@@ -46,4 +46,4 @@ export const ARCHIEF_SLEUTELS = ['kb-docs', 'kb-lijsten', 'kb-mensen', 'kb-servi
 export const ARCHIEF_PREFIXEN = ['kb-voor-', 'kb-fix-'];
 export const ARCHIEF_DAGEN = 30;
 /** Blijft staan bij 'Alles wissen': de TMDB-cache van de reserve-opslag (geen eigen gegevens). */
-export const BLIJFT_BIJ_WISSEN = ['kb-meta'];
+export const BLIJFT_BIJ_WISSEN = ['kb-meta', 'kb-account'];   // kb-account: wie er is ingelogd (core/auth); wissen is niet uitloggen

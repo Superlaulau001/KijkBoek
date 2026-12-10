@@ -1,0 +1,21 @@
+/* Account: de inlogpoort. Bewust eenvoudig (ontwerpfase volgt). Alleen tokens uit src/styles/tokens.css. */
+.poort {
+  position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--kleur-achtergrond); color: var(--kleur-tekst);
+  padding: calc(var(--veilig-boven) + var(--ruimte-6)) var(--ruimte-5) calc(var(--veilig-onder) + var(--ruimte-5));
+}
+.poort[hidden] { display: none; }
+.poort-kaart { max-width: 26rem; margin: 0 auto; }
+.poort-kaart h1 { font-size: var(--tekst-2xl); margin: 0 0 var(--ruimte-5); text-align: center; }
+.poort-kaart h2 { font: 700 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
+.poort-uitleg { color: var(--kleur-tekst-zacht); margin: 0 0 var(--ruimte-2); line-height: var(--regelhoogte); }
+.poort-kaart .btn { margin-top: var(--ruimte-5); }
+.poort-kaart .btn.bezig { opacity: .6; }
+.poort-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ruimte-2); margin-top: var(--ruimte-2); }
+.poort-wissel { text-align: center; color: var(--kleur-tekst-zacht); margin-top: var(--ruimte-6); }
+.poort-wissel .linkbtn { margin-top: 0; }
+.poort-vink { display: flex; align-items: center; gap: var(--ruimte-3); margin-top: var(--ruimte-4); font-weight: 600; }
+.poort-vink input { width: 1.375rem; height: 1.375rem; accent-color: var(--kleur-accent); flex: none; }
+.poort-fout { color: var(--kleur-fout); font-weight: 600; margin: var(--ruimte-4) 0 0; }
+.poort-melding { color: var(--kleur-tekst-zacht); margin: var(--ruimte-4) 0 0; }
+.poort-let { color: var(--kleur-fout); }

@@ -1,0 +1,118 @@
+// Fase 1, deel 4: inloggen. Foutsoorten van Supabase, de controles van de inlogpoort, en de sessie van begin tot eind
+// (core/sessie.js) met een nep-Supabase en de nep-server: poort → inloggen → sync → uitloggen. Geen netwerk.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { nepServer } from './hulp/nepserver.js';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+globalThis.addEventListener ??= () => {}; globalThis.removeEventListener ??= () => {};
+globalThis.document ??= { addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' };
+mem.set('kb-docs', JSON.stringify([{ key: 'm550', id: 550, t: 'Fight Club', rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, at: 1 }] }]));
+
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.overzetten = false;
+const { foutSoort } = await import('../src/core/auth/supabase.js');
+const { controleer } = await import('../src/features/account/logic.js');
+const { store } = await import('../src/core/store/index.js');
+const sessie = await import('../src/core/sessie.js');
+
+const server = nepServer({ user_id: 'acc-1' });
+let poorten = 0, afmelden = null, uitgelogd = 0;
+const nepSb = {
+  geefClient: () => ({}),
+  bijAfgemeld: fn => { afmelden = fn; return () => {} },
+  sessieAccount: async () => null,
+  logUit: async () => { uitgelogd++; return { ok: true } }
+};
+sessie.opPoort(() => poorten++);
+const recs = () => JSON.parse(mem.get('kb3-films') || '[]');
+
+before(async () => { await store.init(); });
+
+test('foutSoort: Supabase-fouten → korte soorten voor het scherm', () => {
+  assert.equal(foutSoort({ code: 'invalid_credentials', status: 400 }), 'gegevens');
+  assert.equal(foutSoort({ code: 'email_not_confirmed' }), 'niet-bevestigd');
+  assert.equal(foutSoort({ code: 'weak_password' }), 'zwak');
+  assert.equal(foutSoort({ code: 'otp_expired' }), 'code');
+  assert.equal(foutSoort({ code: 'over_email_send_rate_limit', status: 429 }), 'te-vaak');
+  assert.equal(foutSoort({ name: 'AuthRetryableFetchError', status: 0 }), 'offline');
+  assert.equal(foutSoort({ message: 'Load failed' }), 'offline');   // Safari zonder netwerk
+  assert.equal(foutSoort({ code: 'iets_nieuws', status: 500 }), 'onbekend');
+  assert.equal(foutSoort(null), null);
+});
+
+test('controleer: vóór versturen (e-mail, wachtwoord 8+ met letters en cijfers, 16+, code)', () => {
+  assert.equal(controleer('inloggen', { email: 'a@b', wachtwoord: 'x' }), 'email');
+  assert.equal(controleer('inloggen', { email: 'a@b.nl', wachtwoord: '' }), 'leeg');
+  assert.equal(controleer('inloggen', { email: ' a@b.nl ', wachtwoord: 'x' }), null);
+  assert.equal(controleer('registreren', { email: 'a@b.nl', wachtwoord: 'kort1', leeftijd16: true }), 'zwak');
+  assert.equal(controleer('registreren', { email: 'a@b.nl', wachtwoord: 'alleenletters', leeftijd16: true }), 'zwak');
+  assert.equal(controleer('registreren', { email: 'a@b.nl', wachtwoord: 'film1234', leeftijd16: false }), 'leeftijd');
+  assert.equal(controleer('registreren', { email: 'a@b.nl', wachtwoord: 'film1234', leeftijd16: true }), null);
+  assert.equal(controleer('code', { code: '12 34' }), 'codevorm');
+  assert.equal(controleer('code', { code: '123 456' }), null);
+  assert.equal(controleer('nieuw', { code: '12345678', wachtwoord: 'nieuw2026' }), null);
+});
+
+test('opstarten zonder account: de poort, en de sync start niet', async () => {
+  await sessie.startSessie({ laad: async () => nepSb, server: () => server });
+  assert.equal(poorten, 1);
+  assert.equal(store.status().gebruiker, 'lokaal');
+  assert.equal(server.tabellen.films.size, 0);
+});
+
+test('inloggen zonder overzetten: leeg account, je lokale films blijven apart staan', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
+  assert.equal(store.status().gebruiker, 'acc-1');
+  assert.equal(store.films.all().length, 0);
+  assert.deepEqual(JSON.parse(mem.get('kb-account')), { id: 'acc-1', email: 'test@voorbeeld.nl' });
+  assert.ok(recs().some(r => r.user_id === 'lokaal' && r.key === 'm550'), 'lokale film nog op het toestel');
+  assert.equal(sessie.ingelogd().email, 'test@voorbeeld.nl');
+});
+
+test('bewaren gaat naar de server; uitloggen zonder netwerk waarschuwt eerst', async () => {
+  await store.films.put({ key: 'm13', id: 13, t: 'Forrest Gump', custom: false, rating: 70, watch: false, logs: [] });
+  await store.syncNu();
+  assert.equal([...server.tabellen.films.values()][0].key, 'm13');
+  await store.films.put({ key: 'm13', id: 13, t: 'Forrest Gump', custom: false, rating: 90, watch: false, logs: [] });
+  server.zetOffline(true);
+  const r = await sessie.uitloggen();
+  assert.equal(r.nietVerstuurd, 1); assert.equal(uitgelogd, 0);
+  assert.equal(store.status().gebruiker, 'acc-1', 'nog ingelogd');
+});
+
+test('toch uitloggen: alles van het account van het toestel, de lokale films blijven, de poort komt terug', async () => {
+  const r = await sessie.uitloggen({ toch: true });
+  assert.deepEqual(r, { ok: true }); assert.equal(uitgelogd, 1); assert.equal(poorten, 2);
+  assert.equal(mem.get('kb-account'), undefined); assert.equal(mem.get('kb-sync-acc-1'), undefined);
+  assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'niets van acc-1 meer op het toestel');
+  assert.ok(recs().some(r => r.user_id === 'lokaal'), 'lokale films staan er nog');
+  assert.equal(store.status().gebruiker, 'lokaal');
+  server.zetOffline(false);
+});
+
+test('opnieuw inloggen: de films komen terug van de server', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
+  await store.syncNu();
+  assert.equal(store.films.get('m13').rating, 70, 'de versie die de server had');
+});
+
+test('Supabase raakt de sessie kwijt: poort, niets gewist', async () => {
+  afmelden();
+  assert.equal(poorten, 3); assert.equal(mem.get('kb-account'), undefined);
+  assert.ok(recs().some(r => r.user_id === 'acc-1'), 'gegevens blijven (gaan mee na opnieuw inloggen)');
+});
+
+test('met flags.overzetten: inloggen zet de lokale films over naar het account', async () => {
+  flags.overzetten = true;
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
+  assert.ok(store.films.get('m550'), 'Fight Club staat nu in het account');
+  assert.ok(!recs().some(r => r.user_id === 'lokaal'), 'geen lokale records meer');
+  await store.syncNu();
+  assert.ok([...server.tabellen.films.values()].some(r => r.key === 'm550'));
+  flags.overzetten = false;
+});

@@ -1,0 +1,12 @@
+<!-- Mail bij 'Wachtwoord vergeten': alleen de code (geen link). Taal uit de metadata van het account (taal: nl/en). -->
+{{ if eq .Data.taal "en" }}
+<h2>Choose a new password</h2>
+<p>Enter this code in the app:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:4px">{{ .Token }}</p>
+<p>Didn't ask for this? Then you can ignore this email; your password stays the same.</p>
+{{ else }}
+<h2>Kies een nieuw wachtwoord</h2>
+<p>Vul deze code in de app in:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:4px">{{ .Token }}</p>
+<p>Niet aangevraagd? Dan kun je deze mail negeren; je wachtwoord blijft hetzelfde.</p>
+{{ end }}

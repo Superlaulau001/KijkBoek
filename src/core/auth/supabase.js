@@ -1,0 +1,88 @@
+// Inloggen bij Supabase (fase 1): e-mail + wachtwoord, e-mail bevestigen en wachtwoord vergeten met een code per mail.
+// Alleen geladen als flags.accounts aan staat (via import() in core/auth/index.js), zodat supabase-js anders niet
+// meekomt. Alle functies geven {ok:true, ...} of {fout:'<soort>'} terug; de schermen kiezen de tekst bij de soort.
+// Codes in plaats van links: geen deep links of universal links nodig (zie docs/plan-fase1.md, 'Inloggen').
+import { createClient } from '@supabase/supabase-js';
+import { SUPABASE } from './project.js';
+
+let client = null;
+/** De ene Supabase-client van de app (sessie in localStorage, ververst zichzelf). Ook voor core/store/server.js. */
+export function geefClient() {
+  if (!client) client = createClient(SUPABASE.url, SUPABASE.key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  return client;
+}
+
+/** Supabase-fout → een korte soort voor het scherm. */
+export function foutSoort(e) {
+  if (!e) return null;
+  const code = e.code || '', bericht = String(e.message || '').toLowerCase();
+  if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return 'offline';
+  if (code === 'invalid_credentials') return 'gegevens';
+  if (code === 'email_not_confirmed') return 'niet-bevestigd';
+  if (code === 'weak_password') return 'zwak';
+  if (code === 'otp_expired' || code === 'otp_disabled' || code === 'bad_code_verifier') return 'code';
+  if (code === 'email_address_invalid' || code === 'validation_failed') return 'email';
+  if (code === 'signup_disabled') return 'gesloten';
+  if (code === 'same_password') return 'zelfde';
+  if (e.status === 429 || /^over_/.test(code)) return 'te-vaak';
+  return 'onbekend';
+}
+
+const uit = (r, extra) => r.error ? { fout: foutSoort(r.error) } : { ok: true, ...extra };
+const wie = s => s && s.user ? { id: s.user.id, email: s.user.email } : null;
+async function veilig(fn) { try { return await fn() } catch (e) { return { fout: foutSoort(e) } } }
+
+/**
+ * Account maken. leeftijd16: het vinkje (verplicht). De datum komt in de metadata van het account (geen extra tabel).
+ * Bestaat het adres al, dan zegt Supabase dat niet (anders kun je adressen raden): ook dan het code-scherm.
+ * → {ok, bevestigen} of {fout}
+ */
+export function registreer(email, wachtwoord, { leeftijd16, taal } = {}) {
+  if (!leeftijd16) return Promise.resolve({ fout: 'leeftijd' });
+  return veilig(async () => {
+    const r = await geefClient().auth.signUp({ email, password: wachtwoord, options: { data: { leeftijd16_op: new Date().toISOString(), taal } } });
+    return uit(r, { bevestigen: !r.data?.session, account: wie(r.data?.session) });
+  });
+}
+
+/** Inloggen. → {ok, account} of {fout} (o.a. 'niet-bevestigd': dan eerst de code). */
+export const logIn = (email, wachtwoord) => veilig(async () => {
+  const r = await geefClient().auth.signInWithPassword({ email, password: wachtwoord });
+  return uit(r, { account: wie(r.data?.session) });
+});
+
+/** Code uit de bevestigingsmail invullen. → {ok, account} */
+export const bevestig = (email, code) => veilig(async () => {
+  const r = await geefClient().auth.verifyOtp({ email, token: code, type: 'signup' });
+  return uit(r, { account: wie(r.data?.session) });
+});
+
+/** Bevestigingsmail nog een keer. */
+export const stuurOpnieuw = email => veilig(async () => uit(await geefClient().auth.resend({ type: 'signup', email })));
+
+/** Wachtwoord vergeten: stuurt een code. Supabase zegt niet of het adres bestaat. */
+export const vraagCode = email => veilig(async () => uit(await geefClient().auth.resetPasswordForEmail(email)));
+
+/** Code uit de herstelmail + nieuw wachtwoord: daarna ben je ingelogd. → {ok, account} */
+export const nieuwWachtwoord = (email, code, wachtwoord) => veilig(async () => {
+  const c = geefClient();
+  const r = await c.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  if (r.error) return { fout: foutSoort(r.error) };
+  const u = await c.auth.updateUser({ password: wachtwoord });
+  return uit(u, { account: wie(r.data?.session) });
+});
+
+/** Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. */
+export const logUit = () => veilig(async () => uit(await geefClient().auth.signOut({ scope: 'local' })));
+
+/** Huidige sessie (kan verversen via het netwerk). → account of null; offline met een verlopen sessie ook null. */
+export async function sessieAccount() {
+  try { const r = await geefClient().auth.getSession(); return wie(r.data?.session) } catch (e) { return null }
+}
+
+/** Seintje als Supabase de sessie echt kwijt is (bijv. account verwijderd op een ander toestel). */
+export function bijAfgemeld(fn) {
+  return geefClient().auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') setTimeout(fn) }).data.subscription.unsubscribe;
+}

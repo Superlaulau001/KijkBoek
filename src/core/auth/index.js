@@ -1,20 +1,31 @@
-// Wie is er ingelogd? Nu altijd de lokale gebruiker; in fase 1 komt hier de Supabase-sessie
-// (Sign in with Apple + e-mail). De rest van de app vraagt de gebruiker alleen via deze functies op.
+// Wie is er ingelogd? Met flags.accounts uit: altijd de lokale gebruiker. Aan: het account in kb-account.
+// kb-account ({id, email}) wordt bewaard bij inloggen en weggehaald bij uitloggen. Zo weet de app ook offline wie er is
+// ingelogd: met een verlopen sessie (na een uur) en zonder netwerk geeft Supabase zelf geen gebruiker terug.
+// De Supabase-code (core/auth/supabase.js) laadt pas als hij nodig is.
+import { flags } from '../../flags.js';
 import { LOKAAL } from './local.js';
 
-const listeners = new Set();
+const SLEUTEL = 'kb-account';
 
-/** Huidige gebruiker: { id, lokaal }. */
-export async function getUser() { return LOKAAL; }
+/** Het onthouden account: {id, email} of null. */
+export function onthoudenAccount() {
+  try { const a = JSON.parse(localStorage.getItem(SLEUTEL)); return a && a.id ? a : null } catch (e) { return null }
+}
+export function onthoud(a) { try { localStorage.setItem(SLEUTEL, JSON.stringify({ id: a.id, email: a.email || '' })) } catch (e) {} }
+export function vergeet() { try { localStorage.removeItem(SLEUTEL) } catch (e) {} }
 
-/** Huidige sessie, of null als er niemand is ingelogd. Lokaal is er altijd een 'sessie'. */
-export async function getSession() { return { user: LOKAAL }; }
+/** Huidige gebruiker: {id, lokaal, email?}. Met accounts en nog niemand ingelogd: de lokale gebruiker (de inlogpoort staat dan voor de app). */
+export async function getUser() {
+  if (!flags.accounts) return LOKAAL;
+  const a = onthoudenAccount();
+  return a ? { id: a.id, email: a.email, lokaal: false } : LOKAAL;
+}
 
-/** Laat weten als de gebruiker wisselt (inloggen/uitloggen). Geeft een functie terug om te stoppen. */
-export function onAuthChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+/** De Supabase-functies (inloggen, registreren, codes). Alleen met flags.accounts. */
+export function supabase() {
+  if (!flags.accounts) return Promise.reject(new Error('Accounts staan uit (flags.accounts).'));
+  return import('./supabase.js');
+}
 
-/** Uitloggen. Lokaal: niets te doen. */
-export async function signOut() {}
-
-/** Account verwijderen (Apple-eis). Komt in fase 1 via een Supabase Edge Function. */
-export async function deleteAccount() { throw new Error('Account verwijderen kan pas als er accounts zijn.'); }
+/** Account verwijderen (Apple-eis). Komt in fase 1, deel 6, via een Supabase Edge Function. */
+export async function deleteAccount() { throw new Error('Account verwijderen komt in deel 6.'); }

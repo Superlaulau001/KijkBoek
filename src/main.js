@@ -1,5 +1,5 @@
 // Startpunt van de app: opmaak, alle features registreren (features/index.js), dan opstarten.
-// Straks (fase 1): auth → login-poort als flags.accounts → store → migraties → features → render.
+// Met flags.accounts: na het eerste scherm de sessie (core/sessie.js): inlogpoort, of meteen de sync.
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
@@ -25,6 +25,7 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
+import { startSessie } from './core/sessie.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
@@ -42,6 +43,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   initSheetSwipe();
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   render(); orient();
+  startSessie().catch(e => console.error('Sessie starten mislukt:', e));   // alleen met flags.accounts
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));

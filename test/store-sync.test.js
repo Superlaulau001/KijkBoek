@@ -12,12 +12,13 @@ globalThis.localStorage = {
 const { store } = await import('../src/core/store/index.js');
 const { syncNow } = await import('../src/core/store/sync.js');
 
-const server = nepServer({ user_id: 'lokaal' });   // in Node is de gebruiker 'lokaal'
+const server = nepServer({ user_id: 'acc-1' });   // sync alleen met een account: na init wisselNaar('acc-1')
 const events = []; let stop;
 const ander = (rij) => server.stuur('films', [{ extra: {}, created_at: '2026-12-01T00:00:00Z', deleted_at: null, custom: false, watch: false, upd: 99, ...rij }]);
 
 before(async () => {
   await store.init();
+  await store.wisselNaar('acc-1');
   store.subscribe(e => events.push(e.type));
   await store.films.put({ key: 'm550', id: 550, t: 'Fight Club', custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 1 }] });
   stop = store.koppelSync(server);

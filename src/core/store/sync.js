@@ -166,5 +166,10 @@ export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn(
   return () => { stop(); p.stop(); if (planner === p) planner = null };
 }
 
-/** Nu meteen synchroniseren (bijv. vóór uitloggen). Zonder gestarte sync: niets. */
-export async function syncNow() { return planner ? planner.nu() : { omhoog: 0, omlaag: 0 } }
+/** Nu meteen synchroniseren (bijv. vóór uitloggen). Loopt er al een ronde, dan die afwachten en daarna een verse
+ *  (anders gaat een wijziging van tijdens die ronde niet mee). Zonder gestarte sync: niets. */
+export async function syncNow() {
+  const p = planner; if (!p) return { omhoog: 0, omlaag: 0 };
+  if (p.bezig()) await p.nu();
+  return p.nu();
+}

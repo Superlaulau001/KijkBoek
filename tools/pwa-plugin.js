@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 import { catalogusDagen, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { huidigeDatum } from './filmlijst.mjs';
+import { SUPABASE } from '../src/core/auth/project.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -33,7 +34,7 @@ export const posterbakken = () => read('src/core/posterbakken.js').replace(/^exp
 // Content-Security-Policy: de browser voert alleen scripts van de app zelf uit en praat alleen met deze adressen.
 // Een tweede slot bij XSS (ingevoegde tekst die code wil uitvoeren), straks belangrijk bij chat en reviews van anderen.
 // Inline JavaScript (onload="…") mag niet: tools/check-regels.mjs (regel 5c) bewaakt dat. Inline style mag wel (veel style="…").
-// Fase 1: Supabase toevoegen aan connect-src (https://<project>.supabase.co en wss:// voor Realtime).
+// Supabase (fase 1): het project uit src/core/auth/project.js, https voor inloggen/sync en wss voor Realtime (later).
 // Clips (staat uit) zou YouTube nodig hebben in script-src/frame-src: bewust niet toegestaan.
 export function csp(dev = false) {
   return [
@@ -42,7 +43,7 @@ export function csp(dev = false) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://image.tmdb.org",
     "font-src 'self'",
-    "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org" + (dev ? ' ws: wss:' : ''),   // dev: Vite live verversen
+    "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org " + SUPABASE.url + ' ' + SUPABASE.url.replace(/^https:/, 'wss:') + (dev ? ' ws: wss:' : ''),   // dev: Vite live verversen
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

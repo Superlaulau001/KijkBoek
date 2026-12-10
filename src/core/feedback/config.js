@@ -17,5 +17,6 @@ export const FEEDBACK = {
   'mascotte-landing': { haptic: 'licht' },   // landing na de sprong bij juichen
   'mascotte-klapje': { haptic: 'selectie' }, // de mini-klapjes bij juichen
   'maatje-gekozen': { haptic: 'selectie' },  // ander maatje gekozen in Instellingen
+  'ingelogd': { haptic: 'gelukt' },          // inlogpoort: ingelogd of account bevestigd
   'fout': { haptic: 'fout' }
 };

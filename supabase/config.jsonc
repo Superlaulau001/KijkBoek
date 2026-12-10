@@ -282,6 +282,12 @@
       //   "sender_name": "Admin"
       // },
 
+      // KijkBoek: mails met alleen een code (de app vraagt de code; geen links of deep links nodig), nl of en
+      "template": {
+        "confirmation": { "subject": "Je code voor KijkBoek / Your KijkBoek code", "content_path": "./supabase/templates/bevestigen.html" },
+        "recovery": { "subject": "Nieuw wachtwoord voor KijkBoek / New KijkBoek password", "content_path": "./supabase/templates/herstellen.html" }
+      },
+
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

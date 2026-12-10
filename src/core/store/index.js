@@ -13,7 +13,7 @@
 // zodat elke wijziging wordt vergeleken met wat echt op het toestel staat.
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
-import { startSync, naWijziging } from './sync.js';
+import { startSync, naWijziging, syncNow } from './sync.js';
 import { adopteer, kopieBesluit, tel } from './adopt.js';
 import { LOKAAL } from '../auth/local.js';
 import { alleInstellingen } from '../settings.js';
@@ -226,13 +226,33 @@ export const store = {
     return uit;
   },
 
+  /** Account wordt de gebruiker van de cache, zonder over te zetten (de lokale gegevens blijven apart staan). */
+  async wisselNaar(account) {
+    user = { id: account, lokaal: false };
+    await inRij(laden); emit({ type: 'sync', omlaag: 1 });
+  },
+
+  /** Uitloggen: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon). Op de server blijft alles. */
+  async wisAccount() {
+    klaar(); stopSync(); stopSync = () => {};
+    const id = user.id; if (id === LOKAAL.id) return;
+    await inRij(async () => {
+      const per = {};
+      for (const s of ['films_v3', 'logs', 'lists', 'prefs']) per[s] = (await local.alleRecords(s)).filter(r => r.user_id === id).map(r => r.id);
+      await local.verwijder(per);
+    });
+    try { localStorage.removeItem('kb-sync-' + id) } catch (e) {}
+    user = LOKAAL; laatsteSync = null; legen(); emit({ type: 'wis' });
+  },
+
   /**
-   * Sync met de server starten (fase 1, na inloggen; core/auth roept dit aan). server = adapter (zie sync.js),
+   * Sync met de server starten (fase 1, na inloggen; core/sessie.js roept dit aan). server = adapter (zie sync.js),
    * luister = koppelt 'nu synchroniseren' aan online/app weer voor. Na een sync met wijzigingen: seintje {type:'sync'}.
    * Geeft een stop-functie terug (uitloggen).
    */
   koppelSync(server, { luister, onFout } = {}) {
     stopSync();
+    if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
     let veranderd = false;
     const mijn = r => r && r.user_id === user.id;
     const lokaal = {
@@ -249,6 +269,9 @@ export const store = {
     });
     return stop;
   },
+
+  /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
+  syncNu: syncNow,
 
   askPersist: local.askPersist
 };

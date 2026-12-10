@@ -1,0 +1,12 @@
+<!-- Mail na 'Account maken': alleen de code (geen link; de app vraagt de code). Taal uit de metadata van het account (taal: nl/en). -->
+{{ if eq .Data.taal "en" }}
+<h2>Confirm your email address</h2>
+<p>Enter this code in the app:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:4px">{{ .Token }}</p>
+<p>Didn't create an account? Then you can ignore this email.</p>
+{{ else }}
+<h2>Bevestig je e-mailadres</h2>
+<p>Vul deze code in de app in:</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:4px">{{ .Token }}</p>
+<p>Geen account gemaakt? Dan kun je deze mail negeren.</p>
+{{ end }}
