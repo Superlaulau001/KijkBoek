@@ -15,13 +15,11 @@ import { opRustigMoment } from './rust.js';
 const MAX_URLS = 300;        // zoveel blob-URL's onthouden; de oudste worden vrijgegeven (anders groeit het geheugen)
 const urls = new Map();      // 'w154/pad.jpg' → blob-URL (laatst gebruikt achteraan)
 const bezig = new Map();     // sleutel → Promise<blob-URL | null>: dezelfde poster maar één keer tegelijk ophalen
-let aan = null, puts = 0;
+let puts = 0;
 
 /** true als de postercache werkt: alleen in de iOS-app, met de vlag aan. */
-export function posterCacheAan(g = globalThis) {
-  if (aan === null) aan = !!(flags.posterCacheNative && isNative(g) && g.caches && g.MutationObserver && g.URL?.createObjectURL);
-  return aan;
-}
+export const posterCacheAan = (g = globalThis) =>
+  !!(flags.posterCacheNative && isNative(g) && g.caches && g.MutationObserver && g.URL?.createObjectURL);
 
 /** Al bekende blob-URL voor deze poster (om zonder knipperen opnieuw te tekenen), anders ''. */
 export function posterSrc(k) {
@@ -44,9 +42,14 @@ export function startPosterCache() {
   opRustigMoment(ruimOp, 3000);
 }
 
+/** Blob-URL voor deze poster: al bekend, uit de cache, of opgehaald en bewaard. null als dat niet lukt. */
+export async function posterUrl(k) {
+  return posterSrc(k) || await haalOnce(k);
+}
+
 async function vul(img) {
   const k = img.dataset.pc;
-  const u = posterSrc(k) || await haalOnce(k);
+  const u = await posterUrl(k);
   if (img.dataset.pc === k && !img.getAttribute('src')) img.src = u || IMG + k;
 }
 
