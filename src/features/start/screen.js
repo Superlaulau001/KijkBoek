@@ -10,7 +10,7 @@ import { svg, starI } from '../../ui/icon.js';
 import { posterBadge as pbadge, scoreBadge as scoreEl } from '../../ui/stars.js';
 import { filmCard } from '../../ui/filmcard.js';
 import { pimg, phHtml, poster, bigPoster, filmRow, addwBtn } from '../film/parts.js';
-import { tmdbOn, hasServices, shelfItems, because, fetchAll } from './logic.js';
+import { tmdbOn, hasServices, shelfItems, because } from './logic.js';
 import { forYou, monthStats, recentFilms, favFilms } from './foryou.js';
 
 const cards = [];
@@ -65,5 +65,4 @@ function freshShelf() {
 export function viewHome(m) {
   m.innerHTML = forYouShelf() + cards.map(c => c.fn()).join('') + favGrid() + recentShelf() + freshShelf()
     + homeShelf(t('start.inBioscoop'), 'cinema') + homeShelf(t('start.binnenkort'), 'soon') + becauseShelf() + monthCard();
-  fetchAll();
 }

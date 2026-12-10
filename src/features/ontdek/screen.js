@@ -5,7 +5,7 @@ import { t, inLand } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { skeletLijst } from '../../ui/skelet.js';
 import { pimg, addwBtn } from '../film/parts.js';
-import { tmdbOn, shelves, stateOf, loadShelf } from './logic.js';
+import { tmdbOn, shelves, stateOf } from './logic.js';
 
 function dcard(x) {
   const td = today(), soon = x.d > td;
@@ -15,8 +15,7 @@ function dcard(x) {
 }
 const genreChips = sh => { const D = stateOf(sh.id); return `<div class="dchips">${sh.genres.map(id => `<button class="pill${D.g === id ? ' on' : ''}" data-dgen="${sh.id}|${id}">${t('ontdek.genre.' + id)}</button>`).join('')}</div>` };
 function feed(sh) {
-  const D = stateOf(sh.id);
-  if (!D.loaded) loadShelf(sh.id, false);
+  const D = stateOf(sh.id);   // laden gebeurt vooraf in laadPlanken (index.js)
   if (D.items.length) return `<h2 class="sec">${t(sh.titel)}</h2>` + D.items.map(dcard).join('')
     + (D.busy ? skeletLijst(2) : D.page < D.pages ? `<button class="more" data-dmore="${sh.id}">${t('ontdek.meerFilms')}</button>` : '');
   if (D.busy) return `<h2 class="sec">${t(sh.titel)}</h2>` + skeletLijst(3);

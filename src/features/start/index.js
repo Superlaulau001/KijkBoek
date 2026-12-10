@@ -8,10 +8,11 @@ import { backupNotice } from '../dev/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewHome, registerHomeCard } from './screen.js';
-import { soonDateOf } from './logic.js';
+import { soonDateOf, fetchAll } from './logic.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
-registerTab({ id: 'zoek', view: viewHome, order: 10 });
+// tekenen, en daarna de planken ophalen die nog ontbreken (fetchAll tekent zelf opnieuw als er iets binnenkomt)
+registerTab({ id: 'zoek', view: m => { viewHome(m); fetchAll() }, order: 10 });
 registerReleaseDate(soonDateOf);
 registerHomeCard(backupNotice, 20);
 

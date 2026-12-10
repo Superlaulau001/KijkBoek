@@ -8,10 +8,10 @@ import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewDiscover, drawTalent } from './screen.js';
-import { loadShelf, setGenre } from './logic.js';
+import { loadShelf, setGenre, laadPlanken } from './logic.js';
 
 addTexts('nl', nl, 'ontdek'); addTexts('en', en, 'ontdek');
-registerTab({ id: 'ontdek', view: viewDiscover, order: 20 });
+registerTab({ id: 'ontdek', view: m => { laadPlanken(); viewDiscover(m) }, order: 20 });
 registerSheet('talent', drawTalent);
 registerActions({ talent: () => show({ k: 'talent' }) });
 registerAttrs({

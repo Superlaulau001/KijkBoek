@@ -16,7 +16,6 @@ import { pimg, phHtml, addwBtn } from './parts.js';
 import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
-import { preloadReviews } from './reviews.js';
 
 const watchLabel = d => d.watch ? t('film.vanKijklijstHalen') : t('ui.zetOpKijklijst');
 
@@ -81,7 +80,6 @@ function logsHtml(c) {
 
 export function drawFilm() {
   const c = cur(); const { f, d } = c;
-  preloadReviews(f.id);
   const m = META.get(f.id), hasHero = T.key && !f.custom;
   const unlogged = !d.logs.length, showScore = !unlogged || c.seen;
   const pick = pickHeader(c), head = headHtml(c);

@@ -7,6 +7,8 @@ import { shelvesFor, SOURCES } from './shelves/index.js';
 const ST = new Map();   // plank-id → {g, items, page, pages, busy, err, loaded, tok}
 export const tmdbOn = () => !!T.key;
 export const shelves = () => shelvesFor(tmdbRegion());
+/** Planken die nog nooit geladen zijn alvast laden (vóór het tekenen: dan staat 'busy' al aan en zie je plaatshouders). */
+export function laadPlanken() { if (tmdbOn()) for (const sh of shelves()) if (sh && !stateOf(sh.id).loaded) loadShelf(sh.id, false) }
 export function stateOf(id) { if (!ST.has(id)) ST.set(id, { g: 0, items: [], page: 0, pages: 1, busy: false, err: false, loaded: false, tok: 0 }); return ST.get(id) }
 const plankOf = id => shelves().find(s => s.id === id);
 

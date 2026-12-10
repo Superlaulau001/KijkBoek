@@ -6,13 +6,15 @@ import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { drawFilm, refreshFilm } from './screen.js';
-import { drawReviews } from './reviews.js';
+import { drawReviews, preloadReviews } from './reviews.js';
+import { cur } from './logic.js';
 import { drawAdd } from './add.js';
 import { initStars } from './stars.js';
 import { openFilm } from './actions.js';
 
 addTexts('nl', nl, 'film'); addTexts('en', en, 'film');
-registerSheet('film', drawFilm);
+// reviews alvast op de achtergrond ophalen (na 0,6 s), zodat de knop 'Reviews' meteen iets laat zien; daarna tekenen
+registerSheet('film', desc => { const c = cur(); if (c) preloadReviews(c.f.id); drawFilm(desc) });
 registerSheet('reviews', drawReviews);
 registerSheet('add', drawAdd);
 registerSheetRefresh('film', refreshFilm);

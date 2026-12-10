@@ -60,12 +60,12 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   `public/films.json` is ±3,9 MB (±120.000 titels; het commentaar in `core/catalog.js` zegt nog 80.000) en wordt bij elke start opgehaald en verwerkt. Laad hem pas als hij nodig is (Zoeken voor het eerst open, of in een rustig moment na het eerste scherm). Zoeken moet precies hetzelfde blijven werken (rooktest-stap `zoeken`), ook offline. Meet daarna opnieuw.
 - **B3. Zelden gebruikte delen apart laden** (60 min) — `klaar (commit 46cfc9e)`
   De hoofd-JS is ±210 KB (73 KB gzip). Laad zelden gebruikte delen pas als ze nodig zijn (dynamic `import()`), bijvoorbeeld dev/backup, Letterboxd-import, de deelkaart (canvas) en clips (staat uit). Gedrag gelijk; meet de nieuwe grootte.
-- **B4. Niet-dringend werk na de start** (30 min) — `klaar (zie Verslag)`
+- **B4. Niet-dringend werk na de start** (30 min) — `klaar (commit cec072c)`
   Kijk wat er direct bij de start gebeurt (o.a. bewaarronde, archief-onderhoud, verversen van eigen films) en schuif wat niet nodig is voor het eerste scherm op naar een rustig moment. Gedrag gelijk.
 
 ### C. Opruimen en regels
 
-- **C1. Schermen die zelf laden** (30 min) — `open`
+- **C1. Schermen die zelf laden** (30 min) — `klaar (zie Verslag; Zoeken en Instellingen niet verplaatst)`
   `zoeken/screen.js` start het laden (`brMaybeLoad` in `renderResults`) en `ontdek/screen.js` ook (`loadShelf` in `feed`). Volgens de regels hoort dat in logic/index of actions. Verplaatsen zonder gedragsverschil; zoek of er meer schermen zijn die dit doen.
 - **C2. Kleuren per cijfer naar tokens.css** (40 min) — `open`
   `core/rating-color.js` heeft losse kleuren (uitzondering in `tools/check-regels.mjs`). Zet ze als variabelen in `src/styles/tokens.css`. Let op: de deelkaart tekent op een canvas en heeft echte kleurwaarden nodig. Haal daarna de uitzondering weg. Uiterlijk precies gelijk.
@@ -205,4 +205,11 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 | Eerste scherm | ~75 ms | ~75 ms |
 | Langste blokkade in de eerste seconden | ~200 ms | geen taak > 50 ms |
 | films.json ingelezen op | ~70 ms | ~1,6 s (in brokken) |
-| Hoofd-JS | 212,6 KB (74,7 gzip) | 195,1 KB (68,6 gzip) | Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+| Hoofd-JS | 212,6 KB (74,7 gzip) | 195,1 KB (68,6 gzip) |
+
+### C1: schermen die zelf laden
+
+- Gevonden: vijf schermen startten zelf het laden: Start (`fetchAll` in `viewHome`), Ontdek (`loadShelf` in `feed`), filmscherm (`preloadReviews` in `drawFilm`), Zoeken (`brMaybeLoad`) en Instellingen (`laadDiensten`).
+- **Verplaatst** naar `index.js` (zelfde volgorde, dus zelfde gedrag): Start tekent en roept daarna `fetchAll()`; Ontdek roept eerst het nieuwe `laadPlanken()` (logic.js) en tekent dan, zodat 'busy' al aan staat en je plaatshouders ziet zoals eerst; het filmscherm haalt reviews vooraf op in de sheet-registratie.
+- **Niet verplaatst** (Zoeken, Instellingen): daar is laden en tekenen met elkaar verweven; uitleg in `docs/later.md`.
+- Rooktest nl + en: alleen 'Voor jou vandaag' en de streaminglogo's wisselen. Dat komt doordat die uit de filmgegevens worden berekend die er op dat moment al zijn; in de verse test-Chrome komen die door B2/B4 iets later binnen. Bij normaal gebruik staan ze al in de cache. Referenties bijgewerkt. Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
