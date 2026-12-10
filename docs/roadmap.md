@@ -60,6 +60,14 @@ Gedeelde, live gegevens lopen via `core/realtime` (Supabase Realtime), niet via 
 | **Realtime zuinig:** alleen een Realtime-verbinding zolang de app open is (sluiten bij `pause`), één kanaal per gebruiker in plaats van per chat. Gelijktijdige verbindingen zijn de eerste limiet die met 10.000 accounts geraakt wordt | `core/realtime`, `core/lifecycle` |
 | **Belastingstest chat:** veel nep-gebruikers tegelijk in chat en groepen op een testproject, vóór release | `tools/`, testproject |
 
+**Regels voor fase 2 (uit de TMDB-check van 10 december):**
+
+- **Alleen TMDB-id's opslaan** in chatberichten, activiteit, reviews, meldingen, groepen en curated lijsten (fase 3), nooit titels, posters of beschrijvingen. De app vult die bij het tonen aan uit zijn eigen TMDB-cache. Zo valt gedeelde opslag niet onder de 6-maandenregel en is er bij een stop van TMDB niets op te ruimen in chats. Een film delen in chat = een bericht met `{film: id}`, de kaart wordt in de app getekend, geen plaatje.
+- **Geen openbare webpagina's met TMDB-inhoud** (geen profielpagina's of filmpagina's op het web). Uitnodigingslinks bevatten alleen een code; wie de link opent zonder app, ziet alleen 'Open in de app'. Waarom: de website-voorwaarden van TMDB verbieden een 'destination website' met hun inhoud.
+- **Geen eigen profielfoto's bij de start:** een letter of het maatje als avatar. Foto's van gebruikers vragen moderatie van beeld (Apple-eis), en dat is te veel handwerk. Later eventueel.
+- **Spamgrenzen per account** (in de database, niet alleen in de app): bijv. max 30 vriendschapsverzoeken per dag, max 60 berichten per minuut, max 20 groepen. Te veel = vriendelijke melding.
+- **TMDB-reviews kunnen melden/verbergen:** bij reviews van TMDB een knop 'Verberg deze review' (alleen voor jezelf) en 'Meld', want het is ook gebruikersinhoud in de app (Apple-richtlijn 1.2).
+
 ## Fase 3 – Ontdek NL
 
 | Onderdeel | Waar |

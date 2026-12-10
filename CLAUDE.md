@@ -73,7 +73,8 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Geen tracking, analytics of advertenties toevoegen (het privacybeleid belooft dat).
 - TMDB-logo + de zin "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." en de JustWatch-vermelding bij streaminggegevens moeten blijven.
 - TMDB-gegevens (ook in caches, IndexedDB en straks Supabase) maximaal 6 maanden bewaren; daarna verversen of verwijderen. De regels staan in `src/core/tmdb/bewaar.js`: nieuwe TMDB-opslag krijgt een ophaaldatum `at` (localStorage: `kb-t-…`) en valt daaronder.
-- TMDB-gegevens nooit gebruiken voor AI of machine learning (niet om modellen te trainen, niet als invoer voor een AI-model).
+- TMDB-gegevens nooit gebruiken voor AI of machine learning (niet om modellen te trainen, niet als invoer voor een AI-model). Dus: de app stuurt TMDB-gegevens nooit naar een AI (geen AI-aanbevelingen of -samenvattingen op basis van TMDB). Bij het ontwikkelen ziet Claude TMDB-gegevens alleen terloops, bij testen en debuggen; vraag Claude nooit om TMDB-gegevens te verwerken, te verzamelen of te analyseren.
+- Vóór een App Store-build: `RELEASE=1 npm run regels` (controleert o.a. `devBackup`, `vriendenDemo` en `privacy.html`).
 - Letterboxd alleen in tekst noemen, geen logo.
 - Sla je nieuwe persoonsgegevens op, zeg het dan, zodat `privacy.html` wordt bijgewerkt.
 

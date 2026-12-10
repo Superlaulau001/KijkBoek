@@ -160,6 +160,18 @@ Vóór de eerste andere gebruiker: SMTP van een eigen dienst (Resend, Postmark o
 Daarvoor is **een eigen domein nodig** (± €10–15 per jaar, ook handig voor `privacy.html` en het contactadres).
 Mails in nl + en (Supabase-sjablonen). De dienst in `privacy.html` noemen als verwerker. → **Akkoordpunt (Laurens kiest dienst en domein).**
 
+## Uit de TMDB-check (10 december)
+
+Aanvullingen na het doorlezen van de TMDB-voorwaarden en een rondgang door de hele app. Elk punt hoort bij een stap hieronder.
+
+- **Noodknop `tmdbUit` (stap 7):** een vlag op afstand. Staat hij aan, dan doet de app geen TMDB-aanroepen meer en wist hij alle TMDB-caches (`kb-t-…`, `store.tmdbCache`, posters, het geheugen); eigen films en cijfers blijven. Waarom: als TMDB de toegang stopt, moeten we volgens de voorwaarden (§1.D) alle TMDB-inhoud weghalen. Dat moet dan met één schakelaar kunnen, zonder app-update. De server wist tegelijk `tmdb_cache` en `filmtitels`.
+- **Vlaggen op afstand (stap 7):** tabel `app_vlaggen (naam text primary key, aan boolean, at timestamptz)`, lezen voor iedereen, schrijven alleen via een migratie of de service role. De app haalt ze bij het opstarten op en bewaart ze lokaal; ze overschrijven `src/flags.js`. Zo kan chat bij misbruik uit, of een kapotte functie, zonder een nieuwe App Store-versie.
+- **Minimale app-versie (stap 7):** in dezelfde tabel een `min_versie`. Is de app ouder, dan een vriendelijke melding 'Werk de app bij' (nl + en) in plaats van fouten. Nodig zodra de server iets verandert waar oude versies niet tegen kunnen.
+- **Sleutel in een header (stap 7):** de Edge Function stuurt de TMDB-sleutel als `Authorization: Bearer …` (de 'API Read Access Token'), niet als `api_key` in de URL. Zo komt hij niet in logboeken van servers en proxy's terecht.
+- **Batch (stap 7):** één aanroep van de functie voor meerdere films (`/batch?ids=…`, max 20), want elke aanroep telt mee voor de limiet van Supabase.
+- **Volume-schatting (stap 7, meten bij stap 11):** 1.000 actieve gebruikers × ±100 TMDB-verzoeken per dag ≈ 3 miljoen per maand. Dat is meer dan Pro (2 miljoen Edge Function-aanroepen). Daarom: batch, het korte geheugen in de app (blijft), lange cache op het toestel (blijft), en lijsten (trending, discover) van de server met een `Cache-Control`-header. Doel: onder 30 aanroepen per gebruiker per dag. Ook naar TMDB toe blijft de rem (max ±40 per seconde, 429 respecteren) nodig: op de server dezelfde aanpak als `core/tmdb/rem.js`.
+- **Letterboxd-import (later, na fase 1):** eerst op titel + jaar zoeken in `filmtitels` (eigen database, geen TMDB-aanroep), alleen bij twijfel TMDB-search. Een import van 2.000 films zou anders 2.000 aanroepen in één keer zijn.
+
 ## Kosten
 
 Stand van mijn kennis (eind 2026), **controleren bij het akkoord**, want prijzen veranderen:
@@ -193,7 +205,7 @@ Elke stap is een commit (of een paar) op een nieuwe branch `fase1`. Na elke stap
 | 4 | Sync: `servervorm.js`, `samenvoegen.js` (puur, getest), `sync.js` (push/pull/cursor/remap/tombstones), seintje `sync`. Tests met een nep-server. Daarna met twee testaccounts op twee toestellen (iPhone + simulator). | nee (testproject) | 3 u |
 | 5 | Adopt: kopie, overzetten, samenvoegen met bestaand account, archief van 30 dagen. Test met een kopie van de echte backup. | **ja, vóór Laurens' eigen gegevens naar de server gaan** | 1,5 u |
 | 6 | Account verwijderen (Edge Function), alles wissen met `gewist_op`, gegevens downloaden met accountgegevens. | **ja, vóór deploy van de functie** | 1,5 u |
-| 7 | TMDB via de Edge Function + `tmdb_cache` + cron (6-maandenregel), vlag `tmdbServer`, CORS. Meten: snelheid en aantal aanroepen. Daarna `VITE_TMDB_KEY` uit de build. | **ja, vóór deploy** | 2 u |
+| 7 | TMDB via de Edge Function + `tmdb_cache` + cron (6-maandenregel), vlag `tmdbServer`, CORS, sleutel in een header, batch, vlaggen op afstand met `tmdbUit` en `min_versie` (zie 'Uit de TMDB-check'). Meten: snelheid en aantal aanroepen. Daarna `VITE_TMDB_KEY` uit de build. | **ja, vóór deploy** | 2 u |
 | 8 | Zoeken via de server: `filmtitels` + `pg_trgm` + `zoek_titels`, GitHub Actions dagelijks, `core/catalog.js` om. Daarna films.json en het oude script weg. | **ja (deploy, secret in GitHub, bestanden verwijderen)** | 2 u |
 | 9 | E-mail via eigen dienst (SMTP), sjablonen nl + en. | **ja (Laurens kiest dienst en domein, eenmalig ± 20 min instellen)** | 30 min |
 | 10 | Server-backups (Pro of versleutelde `pg_dump`), foutmeldingen zonder tracking (eerst samen kiezen hoe). | **ja** | 1–2 u |
@@ -219,3 +231,4 @@ Totaal ongeveer 18–20 uur. `flags.devBackup` gaat pas uit bij de release (niet
 3. Lokaal testen met Docker (`supabase start`), of een tweede, gratis testproject? (Het gratis plan geeft 2 projecten.)
 4. Welk domein en welke e-maildienst?
 5. Bij de lancering Pro, of gratis met een eigen versleutelde backup?
+6. Vlaggen op afstand: alleen aan/uit per vlag (aanbevolen, simpel), of ook per groep gebruikers (bijv. eerst alleen testers)?

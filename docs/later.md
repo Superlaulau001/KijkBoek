@@ -28,7 +28,22 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - `films.json` heeft originele titels (het exportbestand van TMDB heeft geen Engelse titels), terwijl de app Engelse titels toont. Offline vind je 'Parasite' dus niet onder die naam (online wel). Lost zich op met zoeken via de server (fase 1, roadmap).
 - Fase 1: `films.json` vervangen door zoeken via de server: staat in de roadmap (fase 1).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
+- iOS: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), zodat App Store Connect niet bij elke upload vraagt naar versleuteling. Plus een privacy manifest (`PrivacyInfo.xcprivacy`) controleren: welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide automatisch laten zetten door `tools/ios-native.mjs`.
+- App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
+- Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
+- Gebruiksvoorwaarden (wat mag wel/niet in chat en reviews), een contactadres in de app, en checken wat de Europese DSA vraagt van een kleine app met gebruikersinhoud (meldknop, uitleg bij verwijderen).
+- Naam: vóór de definitieve `APP_NAME` een merkcheck (BOIP/EUIPO, App Store) zodat de naam niet al van een ander is.
+- Accounts beveiligen: tweestapsverificatie + herstelcodes (veilig bewaard) voor GitHub, TMDB, Supabase en Apple. Wie daar binnenkomt, kan de app overnemen.
+- Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
+- Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien.
 - ~~iOS-app: eigen postercache met datum.~~ Gebouwd: `core/posters.js` achter `flags.posterCacheNative` (aan). Nog op de iPhone testen: posters na een paar dagen ook offline te zien, en geen ontbrekende posters.
+
+## Besluiten uit de TMDB-check (10 december)
+
+- **Poster op de deelkaart (T1):** blijft voorlopig. De website-voorwaarden van TMDB verbieden afgeleide werken met hun beelden (zoals 'greeting cards'); een deelkaart met poster lijkt daarop. Bij het gesprek over een (commerciële) licentie met TMDB, of eerder als het kan, expliciet vragen of dit mag. Zegt TMDB nee, dan de kaart zonder poster (de bestaande terugval zonder poster wordt dan de standaard).
+- **Stap 11 (testversie live) met de sleutel in de build (T5):** mag. De sleutel is dan zichtbaar voor wie zoekt; dat is bij de gratis TMDB-sleutel acceptabel voor een testversie. Wordt hij misbruikt: in TMDB-instellingen een nieuwe sleutel maken → GitHub-secret `VITE_TMDB_KEY` vervangen → opnieuw bouwen (de workflow doet de rest). Fase 1 haalt de sleutel en `films.json` uit de app (Edge Function).
+- **Clips:** blijft zoals het is (`flags.clips = false`, geen YouTube-speler).
+- **Dependabot-meldingen:** aanzetten op GitHub (meldt bekende lekken in dependencies; wijzigt zelf niets).
 
 ## Gevonden tijdens de herbouw
 

@@ -23,6 +23,7 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 - De app staat op taal 'automatisch' en volgt de taal van de test-Chrome: standaard Nederlands. Met `--taal=en` test je de Engelse versie; ontbrekende vertalingen verschijnen dan als waarschuwing "Tekst ontbreekt".
 - Na elke stap verzamelt de test ook alle `aria-label`, `title`, `placeholder` en `alt` (die staan niet in de zichtbare tekst) in `attributen`. Bij `--taal=en` moet daar alles Engels zijn (of een eigennaam). Referenties: `backups/rooktest-ref.json` (nl), `rooktest-ref-en.json` (en), `rooktest-ref-v2.json` (`--v2`).
 - De referentie en de uitvoer bevatten gegevens uit je echte backup. Zet ze daarom alleen in `backups/`, want die map gaat nooit in git.
+- Ze bevatten ook TMDB-gegevens. Daarom gooit `npm run regels` een `rooktest-*.json` weg die 180 dagen niet is veranderd (6-maandenregel), met een waarschuwing vanaf 150 dagen. Draai je de rooktest lang niet, maak dan gewoon een nieuwe referentie.
 - Elke run krijgt een eigen tijdelijk Chrome-profiel, zodat een vorige run de uitkomst niet beïnvloedt.
 
 ## Losse stappen proberen
