@@ -56,9 +56,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 - **B1. Opstart meten** (20 min) — `klaar (commit 3af0474)`
   Meet in de test-Chrome (Playwright, met de echte backup) de tijd tot het eerste scherm, de JavaScript-tijd bij het starten en wat er bij de start allemaal geladen wordt. Schrijf de getallen in het verslag: dit is de nulmeting voor B2–B4.
-- **B2. films.json niet meer bij elke start laden** (60 min) — `klaar (zie Verslag)`
+- **B2. films.json niet meer bij elke start laden** (60 min) — `klaar (commit 1f54b58)`
   `public/films.json` is ±3,9 MB (±120.000 titels; het commentaar in `core/catalog.js` zegt nog 80.000) en wordt bij elke start opgehaald en verwerkt. Laad hem pas als hij nodig is (Zoeken voor het eerst open, of in een rustig moment na het eerste scherm). Zoeken moet precies hetzelfde blijven werken (rooktest-stap `zoeken`), ook offline. Meet daarna opnieuw.
-- **B3. Zelden gebruikte delen apart laden** (60 min) — `open`
+- **B3. Zelden gebruikte delen apart laden** (60 min) — `klaar (zie Verslag)`
   De hoofd-JS is ±210 KB (73 KB gzip). Laad zelden gebruikte delen pas als ze nodig zijn (dynamic `import()`), bijvoorbeeld dev/backup, Letterboxd-import, de deelkaart (canvas) en clips (staat uit). Gedrag gelijk; meet de nieuwe grootte.
 - **B4. Niet-dringend werk na de start** (30 min) — `open`
   Kijk wat er direct bij de start gebeurt (o.a. bewaarronde, archief-onderhoud, verversen van eigen films) en schuif wat niet nodig is voor het eerste scherm op naar een rustig moment. Gedrag gelijk.
@@ -182,4 +182,11 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - Offline: ongewijzigd. De service worker zet films.json bij installatie in de cache en geeft hem cache-first terug.
 - Test: `test/catalog.test.js` (niets laden zonder vraag, één keer ophalen, 40.000 titels in brokken, zoeken en titel → id). Rooktest nl + en: stap `zoeken` gelijk; alleen de bekende wisselende stappen ('Voor jou vandaag', logo's) verschillen.
 - **Meting na B2** (zelfde opzet als B1, warm gemiddeld van 3): eerste scherm ~77 ms (was ~75: gelijk), films.json pas op ~1,57 s in plaats van ~70 ms, **langste blokkade 0–72 ms in plaats van ~200 ms** (het `JSON.parse`-stuk blijft één blok; het voorbewerken is opgeknipt). In de eerste 1,5 s na het openen reageert de app nu dus zonder hapering. Koud: geen enkele lange taak meer (was 219 ms).
-- Wat niet kleiner werd: de lijst wordt nog steeds bij elke start ingelezen (nu later). Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+- Wat niet kleiner werd: de lijst wordt nog steeds bij elke start ingelezen (nu later).
+
+### B3: zelden gebruikte delen apart
+
+- Los geladen (dynamic `import()`): de deelkaart (`film/share.js`, bij de eerste keer Delen), de Letterboxd-verwerking (`import/logic.js`, pas bij importeren) en de Clips-speler (`clips/reels.js`; staat uit, dus wordt nooit geladen). De service worker zet ook deze losse stukjes in de offline-lijst (hij neemt alle gebouwde bestanden mee), dus offline werken ze ook.
+- **Niet** los gemaakt: `features/dev` (Start toont de backup-herinnering, die is dus bij de start nodig; bij de release gaat `flags.devBackup` uit).
+- **Hoofd-JS: 212,6 KB → 195,1 KB (gzip 74,7 → 68,6 KB).** Koude start over het netwerk 184 → 178 KB. Opstarttijd binnen de meetruis gelijk (eerste scherm ~75 ms warm).
+- Getest: deelkaart maken (test-Chrome), Letterboxd-import met een klein `watchlist.csv` (beide films op de kijklijst, klaar-scherm), rooktest nl (alleen 'Voor jou vandaag' wisselt). Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).

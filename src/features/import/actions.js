@@ -6,7 +6,6 @@ import { render } from '../../core/shell.js';
 import { wantAllDocs } from '../../core/tmdb/meta.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { readFiles, collectFilms, matchFilms, saveFilms } from './logic.js';
 import { voortgang } from './screen.js';
 
 const st = { busy: false, done: 0, total: 0, res: null };
@@ -17,6 +16,8 @@ async function importLetterboxd(fileList) {
   if (st.busy) { toast(t('import.bezig')); return }
   Object.assign(st, { busy: true, done: 0, total: 0, res: null }); show({ k: 'lb', st }, { fresh: true });
   try {
+    // het verwerken (zip lezen, films zoeken) pas laden als iemand echt importeert
+    const { readFiles, collectFilms, matchFilms, saveFilms } = await import('./logic.js');
     let files;
     try { files = await readFiles(fileList) } catch (e) { stop(e.message === 'inflate' ? t('import.zipInflate') : t('import.zipLezen')); return }
     const list = collectFilms(files);

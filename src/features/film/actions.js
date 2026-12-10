@@ -10,7 +10,6 @@ import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggle
 import { drawFilm, drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
 import { setRt, bijCijfer } from './stars.js';
-import { shareCard } from './share.js';
 import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
 
@@ -33,7 +32,8 @@ registerAttrs({
 });
 
 registerActions({
-  share: () => { const c = cur(); if (c) shareCard(c) },
+  // de deelkaart (canvas) pas laden bij de eerste keer delen; zit wel in de offline-lijst van de service worker
+  async share() { const c = cur(); if (!c) return; const { shareCard } = await import('./share.js'); shareCard(c) },
   reviews: () => { const c = cur(); if (c) show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
