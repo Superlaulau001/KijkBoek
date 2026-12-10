@@ -14,6 +14,7 @@
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { startSync } from './sync.js';
+import { alleInstellingen } from '../settings.js';
 import {
   nu, isUuid, nieuwId, docVan, filmWijzigingen, zachtWeg, zelfdeInhoud,
   lijstRecord, lijstVan, opAangemaakt, aangemaaktLijst, voorkeurRecord
@@ -180,12 +181,14 @@ export const store = {
   /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis', ...}). Geeft een stop-functie terug. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
-  /** Al je gegevens in één object ('Mijn gegevens downloaden', AVG). Zelfde vorm als de backup (versie 2). */
+  /** Al je gegevens in één object ('Mijn gegevens downloaden', AVG). Zelfde vorm als de backup (versie 2);
+   *  swipeNee en instellingen kwamen er later bij (oude backups zonder die velden blijven geldig). */
   exportAll() {
     return {
       app: 'KijkBoek', versie: 2, gemaakt: new Date().toISOString(),
       films: alleFilms(), lijsten: store.lists.all(),
-      diensten: store.prefs.get('diensten', []), mensen: store.prefs.get('mensen', [])
+      diensten: store.prefs.get('diensten', []), mensen: store.prefs.get('mensen', []),
+      swipeNee: store.prefs.get('swipeNee', []), instellingen: alleInstellingen()
     };
   },
 

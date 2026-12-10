@@ -76,9 +76,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### D. Veiligheid en privacy
 
-- **D1. Controle op ingevoegde tekst (XSS)** (45 min) — `klaar (zie Verslag)`
+- **D1. Controle op ingevoegde tekst (XSS)** (45 min) — `klaar (commit 86858be)`
   Controleer alle plekken waar tekst van de gebruiker of van buiten (reviews, lijstnamen, eigen films, titels van TMDB, Letterboxd-import, backup-import) in HTML terechtkomt: die moet door `esc()`. Repareer wat ontbreekt. Voeg zo mogelijk een controle toe aan `tools/check-regels.mjs` of een test.
-- **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `open`
+- **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `klaar (zie Verslag)`
   `store.exportAll()` mist nog de swipe-'nee'-lijst en de instellingen/voorkeuren. Voeg ze toe; import moet oude backups blijven accepteren. Met test. Meld in het verslag dat `privacy.html` dit later moet noemen (geen nieuwe gegevens, wel een completere download).
 - **D3. Backup-import robuust** (20 min) — `open`
   Controleer dat een kapot, leeg, verkeerd of heel groot bestand netjes wordt geweigerd met een melding, zonder dat bestaande gegevens veranderen. Test toevoegen voor wat nog niet getest is.
@@ -124,6 +124,7 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **02: als TMDB-reviews niet laden** maar je wel een eigen review hebt, zie je je eigen review met daaronder de korte melding 'Reviews konden niet laden' (in plaats van alleen de foutmelding).
 - **02: de teller in de ondertitel** ('14 reviews van TMDB-gebruikers') telt alleen TMDB-reviews, zoals de tekst zegt.
 - **A2: vaste id's in plaats van slimmer kiezen.** Bij 'A24' heten twee bedrijven precies zo, allebei met logo; geen regel kiest daar betrouwbaar de goede. Vaste id's voor de snelkeuzes zijn zeker; getypte zoekopdrachten tonen nog steeds een lijst waaruit je zelf kiest.
+- **D2: versie blijft 2 en instellingen worden niet teruggezet.** De download krijgt er alleen velden bij; een ander programma (of de oude app) dat `versie: 2` verwacht, blijft hem lezen. Bij het inlezen van een backup komt de 'nee'-lijst erbij (samengevoegd, niets kwijt), maar de instellingen (taal, regio, trillen, geluid) niet: die horen bij het toestel en zouden ongevraagd je taal kunnen omzetten. Ze staan wel in de download (AVG: inzage).
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -240,3 +241,12 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - **Nagelopen, in orde:** alle `${…}` in HTML-teksten (eigen script over `src/`: titels, namen, reviews, lijstnamen, eigen films, makers, chips) gaan door `esc()`; `t()`-parameters met namen of titels worden vóóraf ge-escaped waar het resultaat HTML is; meldingen (`toast`) gebruiken `textContent`; Letterboxd- en backup-import komen in de opslag en worden bij het tonen ge-escaped. `esc()` escapet ook `"` en `'`, dus ook veilig in attributen.
 - **Nieuwe regel** in `tools/check-regels.mjs` (5b): `createElement(…)` + `.innerHTML =` met een variabele op één regel is verboden (het patroon van deze fout). Getest dat hij het oude patroon vangt.
 - Rooktest nl: stap `reviews` gelijk.
+
+### D2: 'Mijn gegevens downloaden' compleet
+
+- `store.exportAll()` geeft nu ook `swipeNee` (films waar je bij snel raten 'nee' op zei) en `instellingen` (taal, regio, trillen, geluid; via nieuw `alleInstellingen()` in `core/settings.js`). Vorm en `versie: 2` blijven gelijk, er komen alleen twee velden bij.
+- Backup inlezen: snel raten voegt een meegegeven 'nee'-lijst samen met de huidige (nieuw puur `snelraten/nee.js`: alleen geldige film-id's, geen dubbele, de nieuwste 6000). Oude backups zonder die lijst veranderen niets. Instellingen worden niet teruggezet (zie Keuzes).
+- Tests: `test/store.test.js` (nieuwe velden, kopie van de instellingen) en nieuw `test/nee.test.js` (oude backup, samenvoegen, maximum). 113 tests groen.
+- In de test-Chrome: oude echte backup inlezen werkt (nee-lijst leeg, instellingen standaard); een backup met `swipeNee: [999001, 999002, 'x']` inlezen zet `[999001, 999002]` terug. Rooktest nl: 0 verschillen. Geen zichtbare wijziging, dus geen nieuwe versie.
+- **Voor later (privacy.html):** het privacybeleid moet bij 'gegevens downloaden' noemen dat ook de 'nee'-lijst van snel raten en de app-instellingen in de download zitten. Het zijn geen nieuwe gegevens (ze stonden al op het toestel), alleen een completere download.
+

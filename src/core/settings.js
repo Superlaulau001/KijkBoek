@@ -15,6 +15,9 @@ let huidig = lees();
 /** Eén instelling ophalen. */
 export const getSetting = naam => huidig[naam];
 
+/** Alle instellingen als kopie (voor 'Mijn gegevens downloaden'). */
+export const alleInstellingen = () => ({ ...huidig });
+
 /** Instelling wijzigen en bewaren. */
 export function setSetting(naam, waarde) {
   if (!(naam in STANDAARD)) throw new Error('Onbekende instelling: ' + naam);
