@@ -54,5 +54,5 @@ export async function shareCard({ f, d }) {
   const name = 'kijkboek-' + norm(f.t).replace(/ /g, '-').slice(0, 40) + '.png';
   try { await shareFile(blob, name, 'image/png'); toast(t('film.kaartKlaar')) }
   catch (e) { if (!(e && e.name === 'AbortError')) toast(t('film.delenMislukt')) }
-  window.__lastCard = blob;
+  if (import.meta.env.DEV) window.__lastCard = blob;   // alleen tijdens het bouwen (tests)
 }

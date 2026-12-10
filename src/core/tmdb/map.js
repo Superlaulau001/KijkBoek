@@ -14,7 +14,7 @@ export function fullOf(j){
   m.wp={link:nl.link||'',flat:pv(nl.flatrate),free:pv([...(nl.free||[]),...(nl.ads||[])]),rent:pv(nl.rent),buy:pv(nl.buy)};m.wpr=tmdbRegion();   // voor welke regio wp geldt
   const v=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube');
   const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
-  const recs=((j.recommendations||{}).results||[]).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
+  const recs=((j.recommendations||{}).results||[]).filter(r=>!r.adult).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
   return {m,recs};
 }
 

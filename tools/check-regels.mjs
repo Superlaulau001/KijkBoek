@@ -1,6 +1,6 @@
 // Controleert de architectuurregels uit CLAUDE.md. Gebruik: npm run regels
 // Faalt (exit 1) bij een overtreding. Uitzonderingen staan per bestand in UITZONDERING (met reden).
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { catalogusDagen, WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { huidigeDatum } from './filmlijst.mjs';
@@ -89,6 +89,30 @@ for (const pad of bestanden) {
 const dagen = catalogusDagen(huidigeDatum());
 if (dagen === Infinity) console.warn('Let op: public/films.json ontbreekt of heeft geen datum. Draai npm run filmlijst (gebeurt ook vanzelf vóór npm run dev en build).');
 else if (dagen >= WAARSCHUW_DAGEN) console.warn(`Let op: public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): het automatisch verversen lukt niet. Draai npm run filmlijst en kijk wat er misgaat.${dagen >= MAX_DAGEN ? ' De app gebruikt hem nu niet meer en de release-build faalt.' : ''}`);
+
+// 8. 6-maandenregel ook voor testbestanden met TMDB-gegevens (filmtitels, posters): rooktest-uitvoer en -referenties
+// in backups/, schermafdrukken in 'Claude outputs/' en logs van de browsertool. Vanaf 150 dagen een waarschuwing,
+// vanaf 180 dagen gaan ze vanzelf weg. Je echte backups (kijkboek-backup-*.json, je eigen gegevens) blijven altijd staan.
+const TESTBESTANDEN = [['backups', /^rooktest-.*\.json$/], ['Claude outputs', /./], ['.playwright-mcp', /./]];
+for (const [map, patroon] of TESTBESTANDEN) {
+  const dir = join(ROOT, map);
+  if (!existsSync(dir)) continue;
+  for (const pad of walk(dir)) {
+    const naam = pad.split(sep).pop(); if (!patroon.test(naam)) continue;
+    const oud = Math.floor((Date.now() - statSync(pad).mtimeMs) / 864e5), kort = relative(ROOT, pad);
+    if (oud >= MAX_DAGEN) { unlinkSync(pad); console.warn(`Weggehaald (${oud} dagen oud, 6-maandenregel): ${kort}${map === 'backups' ? ' — maak een nieuwe rooktest-referentie (tools/rooktest/README.md)' : ''}`) }
+    else if (oud >= WAARSCHUW_DAGEN) console.warn(`Let op: ${kort} is ${oud} dagen oud; na ${MAX_DAGEN} dagen gaat hij vanzelf weg (6-maandenregel).`);
+  }
+}
+
+// 9. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build): dingen die alleen tijdens het bouwen mogen.
+if (process.env.RELEASE) {
+  const { flags } = await import('../src/flags.js');
+  if (flags.devBackup) fout('src/flags.js', 0, 'release: devBackup moet uit (backup-export/import en -herinnering zijn alleen voor het bouwen)');
+  if (flags.vriendenDemo) fout('src/flags.js', 0, 'release: vriendenDemo moet uit (Apple keurt voorbeeldinhoud af)');
+  const privacy = readFileSync(join(ROOT, 'public/privacy.html'), 'utf8');
+  if (/class="vul"/.test(privacy)) fout('public/privacy.html', 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. [naam dienst] of [e-mailadres])');
+}
 
 if (fouten.length) {
   console.error(`Regels: ${fouten.length} overtreding(en)\n` + fouten.map((f) => '  ' + f).join('\n'));

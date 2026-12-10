@@ -1,5 +1,6 @@
 // Feature vrienden: de tab 'sociaal' (nu demo-inhoud) en de voorbeeldchat (sheet 'chat').
 import { APP_NAME } from '../../app.config.js';
+import { flags } from '../../flags.js';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show } from '../../core/sheets.js';
@@ -11,7 +12,9 @@ import en from './en.json' with { type: 'json' };
 import { viewSocial, drawChat } from './screen.js';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
-registerTab({ id: 'sociaal', view: viewSocial, order: 40 });
+// alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
+const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
+registerTab({ id: 'sociaal', view: viewSocial, order: 40, nav: zichtbaar(), enabled: zichtbaar });
 registerSheet('chat', drawChat);
 registerAttrs({
   soc(b, e, v) { S.soc = v; buildTab('sociaal') },

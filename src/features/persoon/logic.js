@@ -59,8 +59,8 @@ export function loadCredits(pid, done) {
   if (!T.key || PCRED.has(pid) || !navigator.onLine) return;
   tmdb('/person/' + pid + '/movie_credits', {}).then(j => {
     const map = new Map();
-    (j.crew || []).filter(c => c.job === 'Director').forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
-    (j.cast || []).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur') }) });
+    (j.crew || []).filter(c => c.job === 'Director' && !c.adult).forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
+    (j.cast || []).filter(c => !c.adult).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur') }) });
     const list = [...map.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     list.forEach(c => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
     PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role }))); done();

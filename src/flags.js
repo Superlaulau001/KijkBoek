@@ -8,6 +8,7 @@ export const flags = {
   devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
   accounts: false,    // verplicht inloggen bij de eerste start (fase 1)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
+  vriendenDemo: !!import.meta.env?.DEV, // de demo-tab Vrienden (nepmensen, nepchats): alleen tijdens het bouwen, nooit in de testversie of de App Store
   chat: false,        // chat 1-op-1 (fase 2)
   groepen: false,     // groepen met chat (fase 2)
   push: false,        // pushmeldingen (fase 2)

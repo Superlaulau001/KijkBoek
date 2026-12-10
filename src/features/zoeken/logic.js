@@ -72,7 +72,7 @@ export async function brLoad(more, done) {
   try {
     const q = await brQuery(); let res = [], total = 1;
     if (q.mode === 'coll') { const j = await tmdb('/collection/' + q.id, {}); res = (j.parts || []).slice().sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999')) }
-    else if (q.mode === 'like') { const j = await tmdb('/movie/' + q.id + '/recommendations', { page: BR.page + 1 }); res = j.results || []; total = Math.min(j.total_pages || 1, 5) }
+    else if (q.mode === 'like') { const j = await tmdb('/movie/' + q.id + '/recommendations', { page: BR.page + 1 }); res = (j.results || []).filter(r => !r.adult); total = Math.min(j.total_pages || 1, 5) }
     else { const j = await tmdb('/discover/movie', { ...q.p, page: BR.page + 1 }); res = j.results || []; total = Math.min(j.total_pages || 1, 40) }
     if (BR.key !== key) return;
     res.forEach(r => { if (!META.has(r.id)) META.set(r.id, metaOf(r)) });

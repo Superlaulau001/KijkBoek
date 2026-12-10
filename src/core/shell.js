@@ -36,7 +36,7 @@ let preT = 0;
 /** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. */
 export function prerender(delay = 600) {
   clearTimeout(preT); preT = setTimeout(function step() {
-    const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver); if (!id) return;
+    const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver && !(getTab(x).enabled && !getTab(x).enabled())); if (!id) return;
     buildTab(id); preT = setTimeout(step, 40);
   }, delay);
 }

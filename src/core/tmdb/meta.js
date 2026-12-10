@@ -45,7 +45,8 @@ function pump() {
       recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
     }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
       .then(dirty)
-      .catch(e => { failed.add(id); if (e.auth) keyBad() })
+      // tijdelijk (te druk, geen verbinding): niet onthouden als mislukt, dan probeert de app het later opnieuw
+      .catch(e => { if (!e.tijdelijk) failed.add(id); if (e.auth) keyBad() })
       .finally(() => { inflight--; pump() });
   }
 }

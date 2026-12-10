@@ -8,9 +8,19 @@ export function cacheGet(key, def = null) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v ?? def } catch (e) { return def }
 }
 
-/** JSON-waarde bewaren. Geeft false als het niet lukte. */
+/** Opslag vol: de oudste helft van de TMDB-caches (kb-t-…, met ophaaldatum `at`) weg; die zijn opnieuw op te halen.
+ *  Geeft false als er niets weg kon. Andere sleutels (instellingen, keuzes) blijven altijd staan. */
+function maakRuimte() {
+  const l = cacheKeys('kb-t-').map(k => [k, +(cacheGet(k) || {}).at || 0]).sort((a, b) => a[1] - b[1]);
+  l.slice(0, Math.ceil(l.length / 2)).forEach(([k]) => cacheDel(k));
+  return l.length > 0;
+}
+
+/** JSON-waarde bewaren. Geeft false als het niet lukte (ook niet na ruimte maken). */
 export function cacheSet(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true } catch (e) { return false }
+  let s; try { s = JSON.stringify(value) } catch (e) { return false }
+  try { localStorage.setItem(key, s); return true } catch (e) { if (!maakRuimte()) return false }
+  try { localStorage.setItem(key, s); return true } catch (e) { return false }
 }
 
 /** Ruwe tekst lezen (voor oude sleutels die geen JSON zijn). */

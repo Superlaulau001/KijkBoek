@@ -57,7 +57,7 @@ export const favs = () => store.films.all().filter(d => d.fav).sort((a, b) => a.
 /** Alle kijkbeurten, op datum. */
 export const allLogs = () => { const a = []; store.films.all().forEach(d => d.logs.forEach(l => a.push(l))); return a.sort(byDate) };
 
-const MT = [1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000], MY = [10, 25, 50, 75, 100, 150, 200];
+const MT = [1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000], MY = [10, 25, 50, 75, 100, 150, 200];
 /** Mijlpalen (1e film, 10 films, 25 in een jaar...), nieuwste eerst. */
 export function milestones() {
   const a = allLogs(), out = [];
