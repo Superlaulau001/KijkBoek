@@ -73,13 +73,16 @@ kijkbeurten, 3 op de kijklijst, 0 lijsten). Account gemaakt op het echte project
 verwijderde SMTP-sleutel, `535 Authentication failed`; nieuwe sleutel in `supabase/.env`, `config push` naar beide
 projecten). Op de server geteld: 1 account (bevestigd), 151 films, 148 met cijfer, 3 op de kijklijst, 148 kijkbeurten,
 0 lijsten, voorkeuren `diensten` + `mascotte`, niets zacht verwijderd: precies gelijk aan de backup.
+Simulator ✅: ingelogd met hetzelfde account, alles kwam binnen, en een gewijzigd cijfer kwam op de iPhone aan.
 1. Jij: een verse backup op je iPhone (Instellingen) en die in `backups/` zetten (vangnet).
 2. Jij: `npm run ios`. Account maken op het echte project (je krijgt een Engelse mail met code), inloggen.
 3. De app zet je lokale films over: eerst de kopie, dan alles in één keer. Ik tel op de server (alleen lezen) of het
    aantal films, kijkbeurten en lijsten klopt met je backup.
 4. De simulator logt in met hetzelfde account: alles moet binnenkomen.
 
-**A6. Opruimen** (⚠️ akkoord)
+**A6. Opruimen** — data ✅ (11 december): op het testproject staan al geen films, kijkbeurten, lijsten of voorkeuren
+meer (nagekeken, alleen lezen). De oude Brevo-sleutel is weg (nieuwe in `supabase/.env`). Nog voor Laurens: het
+wachtwoord van het testaccount dat in de chat stond vervangen (en elders, als je het daar ook gebruikt).
 - De kopie van je films op het testproject weghalen (in de app 'Alles wissen' met je testaccount, of met de hand).
 - Jij: oude Brevo-sleutel weg, wachtwoord testaccount nieuw (als dat nog niet is gebeurd).
 

@@ -113,3 +113,5 @@ Laurens heeft daarna, ingelogd op de iPhone, zijn backup teruggezet (dev-backup)
 de lokale films op de iPhone staan er los van. Gekozen: terug naar lokaal (opnieuw bouwen met `flags.accounts` uit).
 **Vóór stap 12 (echt overzetten, op het echte project):** deze kopie op het testproject weghalen (in de app 'Alles
 wissen' met dat account, of het testaccount verwijderen), zodat er geen tweede versie van zijn gegevens blijft staan.
+**Nagekeken 11 december:** op het testproject staan bij geen enkel account nog films, kijkbeurten, lijsten of
+voorkeuren (ook geen zacht verwijderde): de kopie is al weg. Niets meer te doen.
