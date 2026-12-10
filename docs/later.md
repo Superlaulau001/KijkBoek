@@ -98,3 +98,11 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Accounts: uitloggen wacht eerst op een sync-ronde. Bij heel slecht netwerk (verzoek blijft hangen) kan dat lang duren, want supabase-js heeft geen standaard time-out. Kan met een time-out van ±10 s rond `syncNu` in `core/sessie.js` (daarna de bestaande waarschuwing 'niet verstuurd').
 - Accounts: wordt een account op een ander toestel verwijderd, of verloopt de sessie, dan blijven de records van dat account op dit toestel staan (onzichtbaar; ze horen bij een user_id dat niet meer inlogt). Opruimen: bij inloggen records van andere accounts zonder dirty-records weghalen, of een melding 'account bestaat niet meer'.
 - Accounts, vóór de release: `site_url` in `supabase/config.jsonc` staat nog op `http://localhost:3000` (standaard). De mails gebruiken geen links, dus nu geen probleem; bij het echte project op een eigen adres zetten.
+
+## Uit deel B (TMDB via de server, 10 december)
+
+- Lijsten (discover, trending) met een `Cache-Control`-header vanaf de functie, zodat de app ze zelf ook even bewaart (nu: 15 minuten in het geheugen van de app, 6 uur in `tmdb_cache`). Pas zinvol als we meten dat het nodig is (`tmdb_teller`).
+- Noodknop: eigen records houden hun TMDB-titels (`films.t`, lijstfilms, namen van makers). Staat de noodknop lang aan, dan die ook leegmaken of vervangen door 'Onbekende film'. Nu bewust niet: de knop is voor een noodgeval, en eigen gegevens wissen is lastig terug te draaien.
+- Na de noodknop blijven posters die al op het scherm staan zichtbaar tot het volgende scherm; eventueel meteen opnieuw tekenen.
+- `min_versie` toont nu alleen een melding (toast). In de ontwerpfase een echt scherm met een knop naar de App Store.
+

@@ -80,17 +80,54 @@ verandert, iets deployt of bestanden verwijdert.
 
 ## Deel B: TMDB via de server (stap 7)
 
-Uitgewerkt in `plan-fase1.md` ('TMDB via de server' en 'Uit de TMDB-check'). Kort:
-- Edge Function `tmdb`: alleen ingelogd, vaste lijst paden, sleutel als `Authorization: Bearer` (API Read Access Token),
-  batch tot 20 films per aanroep, dezelfde rem als `core/tmdb/rem.js`.
-- Tabel `tmdb_cache` (compact, alleen wat de app gebruikt) + dagelijkse cron die alles ouder dan 180 dagen wist.
-- Tabel `app_vlaggen` (vlaggen op afstand), met de noodknop `tmdbUit` (alle TMDB-inhoud weg, zonder app-update) en
-  `min_versie` ('Werk de app bij').
-- `core/tmdb/client.js` blijft de enige plek; achter `flags.tmdbServer`. Meten hoeveel aanroepen per gebruiker per dag.
-- Pas als het een week goed werkt: `VITE_TMDB_KEY` uit de build.
+Uitgewerkt in `plan-fase1.md` ('TMDB via de server' en 'Uit de TMDB-check').
 
-Akkoord nodig: migratie, deploy, en jij zet de TMDB-token als secret bij Supabase (± 5 min, ik geef de opdracht; de
-token komt niet in de chat).
+**Code af (10 december), alles uit of nog niet op een project.** Vier commits (B1–B4):
+- **B1** migratie 3 `20261210230000_tmdb_server.sql`: `tmdb_cache` (alleen service role; `geldig_tot` hooguit 180
+  dagen na `at`, afgedwongen met een check), `app_vlaggen` (iedereen lezen, met `tmdbUit` en `min_versie`; gaat
+  `tmdbUit` aan, dan wist een trigger meteen de hele cache), `tmdb_teller` (totalen per dag, geen user_id) en een
+  dagelijkse cron die verlopen cache wist. pgTAP `tmdb_server.test.sql`: 22/22 in PGlite (1 en 2 nog 32/32 en 17/17).
+- **B2** Edge Function `supabase/functions/tmdb` (logica in `functie.js`, `regels.js`, `compact.js`): alleen ingelogd
+  (`getClaims`), vaste lijst paden en parameters, token als `Authorization: Bearer`, bundel tot 20, eerst de cache.
+  Filmdetails compact; geldigheid: zonder extra's precies `verversNa(id)` (120–150 dagen, gelijk met de app), met
+  extra's (streaming, cast) 6 dagen, de rest 6 uur. CORS alleen voor de iOS-app, de dev-server en GitHub Pages.
+  `config.jsonc`: `verify_jwt` uit voor `tmdb` (de functie controleert zelf). 14 tests.
+- **B3** `core/tmdb/client.js` achter `flags.tmdbServer` (uit): ingelogd → gebundeld naar de functie
+  (`core/tmdb/bundel.js`), anders rechtstreeks zoals nu. De app neemt de ophaaldatum van de server over (`_at` →
+  `metaOf`), zodat de 6-maandenregel telt vanaf het moment dat de server het bij TMDB haalde.
+- **B4** vlaggen op afstand (`core/opafstand.js`, alleen met `flags.accounts`): laatst bekende waarden gelden vanaf de
+  start, nieuwe vanaf de volgende start; `devBackup`, `vriendenDemo`, `gesponsord` en `donaties` kunnen op afstand
+  alleen uit. Noodknop (`core/tmdb/noodknop.js`): wist op het toestel `kb-t-…`, `store.tmdbCache`, META, posters en
+  `films.json`; eigen films en cijfers blijven. In de browser getest. `min_versie` → melding 'Werk de app bij'.
+- `privacy.html`: filmgegevens via onze server, kort bewaard zonder koppeling aan je account, alleen dagtotalen.
+- Rooktest nl: 0 verschillen met de commit ervóór; en: alleen de bekende TMDB-volgorde. `npm test` 251 geslaagd.
+
+**⚠️ Let op voor A3:** migratie 3 staat nu in `supabase/migrations/`. Een `db push` naar het echte project zet dus
+migratie 1, 2 én 3 erop. Mijn voorstel: eerst migratie 3 op het testproject (B5 hieronder), dan pas A3, zodat het echte
+project precies krijgt wat op het testproject getest is.
+
+**B5. Op het testproject** (⚠️ akkoord nodig, per stap)
+1. Jij: in TMDB (Settings → API) de **API Read Access Token** kopiëren (de lange, niet de korte API Key) en als secret
+   zetten. Niet in de chat; de opdracht vraagt hem verborgen:
+   ```
+   read -s -p "TMDB-token: " T && printf 'TMDB_TOKEN=%s\n' "$T" > /tmp/kb-tmdb.env && unset T
+   npx supabase secrets set --env-file /tmp/kb-tmdb.env --remote=ozdkidllkamoddzpiedu; rm -f /tmp/kb-tmdb.env
+   ```
+2. Ik (na akkoord): migratie 3 + de functie op het testproject, daarna tests en Security Advisor:
+   ```
+   npx supabase db push --remote=ozdkidllkamoddzpiedu --yes
+   npx supabase functions deploy tmdb --remote=ozdkidllkamoddzpiedu --use-api --no-verify-jwt --yes
+   npm run db:test
+   npx supabase db advisors --remote=ozdkidllkamoddzpiedu --level warn
+   ```
+   Verwacht in de Advisor: alleen INFO 'RLS zonder policy' voor `tmdb_cache` en `tmdb_teller` (bewust).
+3. Samen: een build met `flags.tmdbServer` aan (ingelogd op het testproject), rooktest en op je iPhone. Ik kijk in
+   `tmdb_teller` hoeveel aanroepen het zijn en in de logboeken van de functie of er fouten zijn.
+4. Een week zo gebruiken, dan `VITE_TMDB_KEY` uit de build (de rechtstreekse route blijft alleen voor de rooktest
+   zonder account) en de vlag standaard aan.
+
+**Nog na te gaan bij B5:** of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
+zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar is iets trager).
 
 ## Deel C: zoeken via de server (stap 8)
 
