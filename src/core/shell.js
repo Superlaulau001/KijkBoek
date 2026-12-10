@@ -31,8 +31,6 @@ export function buildTab(id) {
   tb.view(sec); built[id] = S.ver;
 }
 
-/** Teken tab id meteen als hij open is, anders later. */
-export function rebuild(id) { if (S.tab === id) buildTab(id); else markStale(id); }
 
 let preT = 0;
 /** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. */

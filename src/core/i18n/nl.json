@@ -2,12 +2,9 @@
   "ui": {
     "terug": "Terug",
     "kijklijst": "Kijklijst",
-    "sluiten": "Sluiten",
     "gesponsord": "Gesponsord",
     "zetOpKijklijst": "Zet op kijklijst",
-    "openFilm": "Open film",
     "opKijklijst": "Op je kijklijst",
-    "cijfer": "Cijfer {c}",
     "tmdbFout": "Filmgegevens laden lukt nu niet. Probeer het later opnieuw.",
     "opslaanMislukt": "Opslaan is niet gelukt. Probeer het opnieuw.",
     "verwijderenMislukt": "Verwijderen is niet gelukt.",
@@ -16,10 +13,6 @@
     "mijlpaalTotaal": "{n} films gelogd",
     "mijlpaalJaar": "{n} films in {y}",
     "terugNaar": "Terug naar {naam}",
-    "filmsOpgeruimd": {
-      "one": "1 film opgeruimd: één kijkbeurt per film, met je laatste cijfer",
-      "other": "{n} films opgeruimd: één kijkbeurt per film, met je laatste cijfer"
-    },
     "opKijklijstGezet": "Op je kijklijst gezet",
     "aanLijstToevoegen": "Aan lijst toevoegen",
     "gegevensNietGeladen": "Je gegevens konden niet worden geladen",

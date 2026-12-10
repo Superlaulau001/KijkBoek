@@ -2,7 +2,6 @@
 // (wederzijdse vriendschappen, activiteit, chat), achter flags.vrienden / flags.chat.
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
-import { docOf } from '../../core/films.js';
 
 S.soc = 'act';   // onderdeel: act (activiteit) | chat
 const FR = [{ n: 'Sanne', c: 1 }, { n: 'Tom', c: 2 }, { n: 'Noor', c: 3 }, { n: 'Daan', c: 4 }, { n: 'Lisa', c: 5 }];
@@ -25,4 +24,3 @@ export const activity = () => ACT.map(a => ({ ...a, fr: FR[a.f], at: Date.now() 
 export const chats = () => CHAT.map(c => ({ ...c, fr: FR[c.f], last: c.m[c.m.length - 1] }));
 export const chatOf = i => { const c = CHAT[i]; return c && { ...c, fr: FR[c.f] } };
 export const tmdbOn = () => !!T.key;
-export const onWatch = id => !!docOf(id)?.watch;

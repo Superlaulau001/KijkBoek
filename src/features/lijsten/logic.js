@@ -19,7 +19,6 @@ function touchLists() { built.kijk = -1; built.cijfers = -1; if (S.tab === 'kijk
 export const lists = () => store.lists.all();
 export const listOf = lid => store.lists.get(lid);
 export const inList = (L, id) => L.items.some(x => String(x.id) === String(id));
-export const listsWith = id => lists().filter(L => inList(L, id));
 export const sameName = (name, not) => lists().find(x => x !== not && x.name.toLowerCase() === name.toLowerCase());
 export const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 

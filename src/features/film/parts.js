@@ -33,12 +33,6 @@ export function bigPoster(id, title, size = 'w185') {
   return phHtml(title, false);
 }
 
-/** Poster uit een bekend posterpad (lijsten van TMDB), anders een vlak met de titel. */
-export const pathPoster = (p, title, size = 'w185') => p ? `<span class="po">${pimg(p, size)}</span>` : phHtml(title, false);
-
-/** Klein poster voor een film zonder TMDB-poster (eigen film) of met. */
-export const smallPoster = (id, title) => T.key ? (poster(id, 'w154', title) || phHtml(title, true)) : phHtml(title, true);
-
 /** Logo's van jouw diensten waarop de film staat (max. 3). */
 export function myLogos(id) {
   const l = onMyServices(META.get(id)).slice(0, 3);

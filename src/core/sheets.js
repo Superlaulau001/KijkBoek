@@ -16,8 +16,6 @@ export const topS = () => stack[stack.length - 1];
 /** Het sheet onder het bovenste, of undefined. */
 export const belowTop = () => stack[stack.length - 2];
 export const stackSize = () => stack.length;
-/** Is er een sheet open? */
-export const sheetOpen = () => !$('#sheet').hidden;
 
 /** Seintje bij openen/sluiten van de sheet-laag (bijv. om video te pauzeren). */
 export const onSheetOpen = fn => { openHooks.push(fn); };

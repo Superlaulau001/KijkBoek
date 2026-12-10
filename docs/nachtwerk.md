@@ -67,9 +67,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 - **C1. Schermen die zelf laden** (30 min) — `klaar (commit f01cf19; Zoeken en Instellingen niet verplaatst)`
   `zoeken/screen.js` start het laden (`brMaybeLoad` in `renderResults`) en `ontdek/screen.js` ook (`loadShelf` in `feed`). Volgens de regels hoort dat in logic/index of actions. Verplaatsen zonder gedragsverschil; zoek of er meer schermen zijn die dit doen.
-- **C2. Kleuren per cijfer naar tokens.css** (40 min) — `klaar (zie Verslag)`
+- **C2. Kleuren per cijfer naar tokens.css** (40 min) — `klaar (commit 532e220)`
   `core/rating-color.js` heeft losse kleuren (uitzondering in `tools/check-regels.mjs`). Zet ze als variabelen in `src/styles/tokens.css`. Let op: de deelkaart tekent op een canvas en heeft echte kleurwaarden nodig. Haal daarna de uitzondering weg. Uiterlijk precies gelijk.
-- **C3. Ongebruikte code en teksten** (30 min) — `open`
+- **C3. Ongebruikte code en teksten** (30 min) — `klaar (zie Verslag)`
   Zoek exports die nergens gebruikt worden en sleutels in nl/en.json die nergens gebruikt worden, en haal die weg (binnen bestanden). Hele bestanden die ongebruikt lijken alleen noemen in het verslag (`ui/shelf.js` blijft: die is voor de ontwerpfase).
 - **C4. Testwaarschuwing en rooktest-ruis** (40 min) — `open`
   Maak de ExperimentalWarning over `localStorage` bij `npm test` stil (bijv. `--no-experimental-webstorage`, als Node dat kent). Laat de rooktest wachten tot de TMDB-wachtrij leeg is, in plaats van een vaste wachttijd (stappen Start, persoon, zoeken), zodat er minder toevallige verschillen zijn.
@@ -217,4 +217,13 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 ### C2: kleuren per cijfer in tokens.css
 
 - `tokens.css` heeft nu `--cijfer-1` … `--cijfer-100` (12 punten, als `rgb()`), `--cijfer-geen` en `--track` (de cijferbalk, met dezelfde punten). `core/rating-color.js` leest ze één keer bij het eerste gebruik en mengt ertussen; het geeft nog steeds een echte kleur (`rgb(…)`), dus het deelkaartje (canvas) werkt zoals eerst. `main.js` zet `--track` niet meer zelf. De uitzondering in `tools/check-regels.mjs` is weg.
-- **Uiterlijk precies gelijk:** `test/rating-color.test.js` vergelijkt voor elk cijfer (0–100) de nieuwe kleur met de oude formule en de oude waarden, en de cijferbalk met de oude. In de test-Chrome geven het filmscherm en de sterren dezelfde kleuren. Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+- **Uiterlijk precies gelijk (C2):** `test/rating-color.test.js` vergelijkt voor elk cijfer (0–100) de nieuwe kleur met de oude formule en de oude waarden, en de cijferbalk met de oude. In de test-Chrome geven het filmscherm en de sterren dezelfde kleuren. Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+
+### C3: ongebruikte code en teksten
+
+- **Weggehaald (nergens gebruikt):** `sheetOpen` (core/sheets), `rebuild` (core/shell), `pathPoster` en `smallPoster` (film/parts), `listsWith` (lijsten/logic), `onWatch` (vrienden/logic, plus de import die daardoor overbleef), en de tekstsleutels `ui.sluiten`, `ui.openFilm`, `ui.cijfer` en `ui.filmsOpgeruimd` (nl + en). Hoofd-JS 195,1 → 194,7 KB.
+- **Bewust blijven staan, ook al gebruikt niemand ze nu:** `core/auth` (`getSession`, `onAuthChange`, `signOut`, `deleteAccount`), `core/store/adopt.js` (`adoptLocal`) en `core/store/sync.js` (`syncNow`): voorbereiding voor fase 1. `ui/poster.js` `posterBox` en `core/i18n` `fmtNumber`: bouwstenen van de componenten/taal, net als `ui/shelf.js` voor de ontwerpfase.
+- **Alleen binnen hun eigen bestand gebruikt** (het woord `export` kan weg, maar dat levert niets op; niet aangeraakt): `handle`, `saveServ`, `sbT`, `markStale`, `prerender`, `logVan`, `VERVERS_VAN`, `OUDE_SLEUTELS`, `tmdbLang`, `voorverbind`, `validDoc`, `cleanDoc`, `myLogos`, `paintStars`, `unzipCsv`, `watchPool`, `listCover`, `BIG_CO`, `ververMakers`, `personBody`, `homeFetch`, `seasonFetch`, `CERT_LAND`, `genreName`, `iconButton`, `ICON`.
+- Alle andere tekstsleutels die niet letterlijk in de code staan, worden opgebouwd (bijv. `'zoeken.genre.' + id`); nagelopen per groep.
+- Geen hele bestanden gevonden die ongebruikt zijn (behalve `ui/shelf.js`, die blijft).
+- Rooktest nl: 0 verschillen; en: alleen de streaminglogo's.

@@ -2,12 +2,9 @@
   "ui": {
     "terug": "Back",
     "kijklijst": "Watchlist",
-    "sluiten": "Close",
     "gesponsord": "Sponsored",
     "zetOpKijklijst": "Add to watchlist",
-    "openFilm": "Open film",
     "opKijklijst": "On your watchlist",
-    "cijfer": "Rating {c}",
     "tmdbFout": "Film details can't be loaded right now. Please try again later.",
     "opslaanMislukt": "Saving didn't work. Please try again.",
     "verwijderenMislukt": "Deleting didn't work.",
@@ -16,10 +13,6 @@
     "mijlpaalTotaal": "{n} films logged",
     "mijlpaalJaar": "{n} films in {y}",
     "terugNaar": "Back to {naam}",
-    "filmsOpgeruimd": {
-      "one": "1 film tidied up: one viewing per film, with your latest rating",
-      "other": "{n} films tidied up: one viewing per film, with your latest rating"
-    },
     "opKijklijstGezet": "Added to your watchlist",
     "aanLijstToevoegen": "Add to list",
     "gegevensNietGeladen": "Your data couldn't be loaded",
