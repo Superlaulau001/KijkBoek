@@ -87,9 +87,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 - **E1. Buildnummer automatisch** (20 min) — `klaar (commit 0bb0a84)`
   `CURRENT_PROJECT_VERSION` staat op 1 en moet bij elke TestFlight-upload omhoog. Laat `tools/ios-native.mjs` het zetten op iets dat altijd stijgt (bijv. het aantal commits, `git rev-list --count HEAD`). Met test.
-- **E2. Apparaateis armv7** (15 min) — `klaar (zie Verslag)`
+- **E2. Apparaateis armv7** (15 min) — `klaar (commit f57b90e)`
   `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor). Zoek uit wat juist is voor iOS 16+ (waarschijnlijk `arm64`), pas het aan via `tools/ios-native.mjs` en controleer met `npm run ios:sim`.
-- **E3. Postercache in de iOS-app (alleen onderzoek)** (20 min) — `open`
+- **E3. Postercache in de iOS-app (alleen onderzoek)** (20 min) — `klaar (zie Verslag)`
   Zoek uit of de Cache API werkt in de iOS-app (`capacitor://localhost`, simulator). Schrijf een kort voorstel in `docs/later.md` (posters met datum, 6-maandenregel). Niet bouwen.
 
 ### F. Tests
@@ -129,6 +129,7 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **D3: dezelfde film twee keer in één backup** telt nu één keer (de nieuwste). Eerder kreeg je '2 films toegevoegd' voor één film.
 - **E1: nooit omlaag, en niets bij een ondiepe kopie.** Het buildnummer is het aantal commits, maar wordt nooit lager dan wat er al staat. In een ondiepe git-kopie (GitHub Actions haalt standaard maar 1 commit op) of zonder git blijft het oude nummer staan, met een melding. Zo kan een upload nooit een lager nummer krijgen.
 - **E2: `arm64` in plaats van de sleutel weghalen.** Beide kunnen; `arm64` zegt precies wat waar is (iOS 16+ bestaat alleen voor 64-bit iPhones, iPhone 8 en nieuwer) en is wat Apple's eigen sjablonen voor 64-bit gebruikten. Omdat de app nog niet in de App Store staat, sluit dit niemand uit (in een update mag je geen eisen toevoegen die bestaande toestellen uitsluiten; hier geldt dat niet).
+- **E3: proef alleen in de gegenereerde kopie.** Om de Cache API in de simulator te testen, zette ik tijdelijk een script in `ios/App/App/public/` (dat negeert git en het wordt bij elke `cap copy` overschreven). Het resultaat las ik van een schermafdruk. Daarna `npx cap copy ios` en de schone app opnieuw geïnstalleerd. Niets in `src/` veranderd.
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -286,4 +287,15 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - `tools/ios-native.mjs` zet `UIRequiredDeviceCapabilities` nu op `arm64`. Dat was `armv7`, uit Capacitors sjabloon, en dat zijn 32-bit toestellen die iOS 16 niet eens kunnen draaien. Test uitgebreid in `test/ios-native.test.js`: `armv7` wordt `arm64`, en twee keer draaien verandert niets.
 - **`npm run ios:sim` gelukt:** xcodebuild bouwt (5 s) en de app staat in de simulator (iPhone 17). In de gebouwde app staat versie 10.15, **build 160** (E1 werkt), `UIRequiredDeviceCapabilities = ['arm64']`, minimaal iOS 16.0 en de naam KijkBoek.
 - Niet gecontroleerd: een echte upload naar App Store Connect (daarvoor is een Apple-account nodig). Daar wordt de eis pas echt gecontroleerd.
+
+### E3: postercache in de iOS-app (onderzoek)
+
+- **De Cache API werkt in de iOS-app.** Gemeten in de simulator (iPhone 17, iOS 27.2):
+  - `capacitor://localhost` is een veilige context en `caches` bestaat.
+  - Een poster van image.tmdb.org ophalen met CORS (200) en bewaren lukt.
+  - **Na een herstart van de app staat hij er nog.**
+  - Een service worker is er niet: WKWebView kent ze niet. Daarom gebruikt de app nu alleen de HTTP-cache van iOS, zonder 6-maandenregel of offline-garantie.
+- **Voorstel** in `docs/later.md`: `core/posters.js`, alleen in de app. Het gebruikt dezelfde bakken per 90 dagen als de service worker (maximaal 180 dagen oud) en geeft `blob:`-URL's met een limiet. Het komt achter een vlag en wordt niet gebouwd.
+- Schermafdrukken: `Claude outputs/e3-proef-1.png` (eerste start) en `e3-proef-2.png` (na herstart: `alBewaard: true`).
+- **Restje:** in de simulator-app staat nog een proefbak `kijkboek-posters-proef` met één poster. Die verdwijnt bij 'TMDB-gegevens wissen' of 'Alles wissen' (die wissen alle `kijkboek-posters*`-bakken) of als je de app uit de simulator verwijdert. Ik heb hem niet zelf weggehaald, want niets verwijderen. Op je iPhone staat hij niet.
 
