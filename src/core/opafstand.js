@@ -1,0 +1,67 @@
+// Vlaggen op afstand (tabel app_vlaggen, migratie 3): zo kan een functie uit (of aan) zonder nieuwe App Store-versie.
+// - Bij het laden van deze module gelden de laatst bekende waarden (kb-vlaggen). main.js importeert dit bestand als
+//   eerste, zodat alle andere modules de bijgewerkte flags al zien (veel modules lezen flags bij het laden).
+// - Na het eerste scherm haalt haalVlaggen() de nieuwe waarden op en bewaart ze: die gelden vanaf de volgende start.
+//   Twee uitzonderingen gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js) en min_versie ('Werk de app bij').
+// - Alleen vlaggen die in src/flags.js staan. Wat commercieel is of alleen voor tijdens het bouwen, kan op afstand
+//   alleen uit, nooit aan (ALLEEN_UIT).
+import { flags } from '../flags.js';
+import { VERSION } from '../app.config.js';
+import { supabase } from './auth/index.js';
+
+const SLEUTEL = 'kb-vlaggen';
+const STANDAARD = { ...flags };
+export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'gesponsord', 'donaties']);
+
+/** Rijen [{naam, aan, waarde}] toepassen op doel (de flags). Onbekende namen en rare waarden tellen niet. */
+export function pasToe(rijen, doel = flags, standaard = STANDAARD) {
+  for (const r of Array.isArray(rijen) ? rijen : []) {
+    if (!r || typeof r.naam !== 'string' || !Object.hasOwn(standaard, r.naam) || typeof r.aan !== 'boolean') continue;
+    doel[r.naam] = ALLEEN_UIT.has(r.naam) ? standaard[r.naam] && r.aan : r.aan;
+  }
+  return doel;
+}
+
+/** Is versie ouder dan min? Versies als '10.21' of '1.4.0' (getallen per deel). Rare invoer: nee. */
+export function verouderd(versie, min) {
+  const deel = s => String(s || '').split('.').map(x => (/^[0-9]+$/.test(x) ? +x : NaN));
+  const a = deel(versie), b = deel(min);
+  if (!min || a.some(isNaN) || b.some(isNaN)) return false;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) { const x = a[i] || 0, y = b[i] || 0; if (x !== y) return x < y }
+  return false;
+}
+
+/** De min_versie-rij: moet deze app bijgewerkt worden? */
+export const moetBijwerken = (rijen, versie = VERSION) => {
+  const r = (Array.isArray(rijen) ? rijen : []).find(x => x && x.naam === 'min_versie');
+  return !!(r && r.aan === true && verouderd(versie, r.waarde));
+};
+
+export function bewaardeRijen() {
+  try { const v = JSON.parse(localStorage.getItem(SLEUTEL)); return Array.isArray(v && v.rijen) ? v.rijen : [] } catch (e) { return [] }
+}
+function bewaar(rijen) { try { localStorage.setItem(SLEUTEL, JSON.stringify({ at: Date.now(), rijen })) } catch (e) {} }
+
+/** Eén vlag op dit toestel onthouden (de noodknop zet zo tmdbUit, ook als het seintje van de Edge Function kwam). */
+export function onthoudVlag(naam, aan) {
+  const rijen = bewaardeRijen().filter(r => r && r.naam !== naam);
+  bewaar([...rijen, { naam, aan, waarde: null }]);
+}
+
+pasToe(bewaardeRijen());
+
+/**
+ * Nieuwe waarden ophalen (alleen met accounts: dan is er een Supabase-client; app_vlaggen mag ook zonder inloggen).
+ * bijTmdbUit(): de noodknop staat (nu) aan. bijBijwerken(): deze versie is te oud. → de rijen, of null (offline e.d.)
+ */
+export async function haalVlaggen({ bijTmdbUit, bijBijwerken } = {}) {
+  if (!flags.accounts) return null;
+  let rijen;
+  try { rijen = await (await supabase()).leesVlaggen() } catch (e) { rijen = null }
+  if (!Array.isArray(rijen)) return null;
+  bewaar(rijen);
+  const uit = rijen.find(r => r && r.naam === 'tmdbUit');
+  if (uit && uit.aan === true && bijTmdbUit) bijTmdbUit();
+  if (moetBijwerken(rijen) && bijBijwerken) bijBijwerken();
+  return rijen;
+}

@@ -29,7 +29,9 @@
     "inLand": {
       "NL": "in the Netherlands",
       "US": "in the United States"
-    }
+    },
+    "tmdbUit": "Film details aren't available right now. Your own films and ratings are still here.",
+    "werkBij": "A new version is available. Please update the app to keep using everything."
   },
   "tab": {
     "zoek": "Home",

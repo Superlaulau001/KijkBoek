@@ -123,6 +123,11 @@ export async function toegangsToken() {
   try { const r = await geefClient().auth.getSession(); return r.data?.session?.access_token || null } catch (e) { return null }
 }
 
+/** Vlaggen op afstand (app_vlaggen, ook zonder inloggen te lezen), voor core/opafstand.js. → rijen of null */
+export async function leesVlaggen() {
+  try { const { data, error } = await geefClient().from('app_vlaggen').select('naam,aan,waarde'); return error ? null : data } catch (e) { return null }
+}
+
 /** Seintje als Supabase de sessie echt kwijt is (bijv. account verwijderd op een ander toestel). */
 export function bijAfgemeld(fn) {
   return geefClient().auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') setTimeout(fn) }).data.subscription.unsubscribe;

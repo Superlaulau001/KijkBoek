@@ -1,5 +1,6 @@
 // Startpunt van de app: opmaak, alle features registreren (features/index.js), dan opstarten.
 // Met flags.accounts: na het eerste scherm de sessie (core/sessie.js): inlogpoort, of meteen de sync.
+import './core/opafstand.js';   // als eerste: de laatst bekende vlaggen op afstand gelden dan voor alle andere modules
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
@@ -26,6 +27,8 @@ import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
 import { startSessie } from './core/sessie.js';
+import { haalVlaggen } from './core/opafstand.js';
+import { flags } from './flags.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
@@ -44,6 +47,13 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   render(); orient();
   startSessie().catch(e => console.error('Sessie starten mislukt:', e));   // alleen met flags.accounts
+  // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
+  const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
+  if (flags.tmdbUit) noodknop().catch(() => {});
+  haalVlaggen({
+    bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
+    bijBijwerken: () => toast(t('ui.werkBij'))
+  });
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));

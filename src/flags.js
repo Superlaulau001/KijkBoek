@@ -12,6 +12,7 @@ export const flags = {
                       // toont een leeg account en je eigen films blijven apart op het toestel staan. Aan pas met akkoord (plan-fase1, stap 12)
   tmdbServer: false,  // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan pas
                       // als de functie en het secret TMDB_TOKEN op het project staan (plan-fase1-vervolg, deel B)
+  tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   chat: false,        // chat 1-op-1 (fase 2)

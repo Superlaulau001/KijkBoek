@@ -17,7 +17,7 @@ const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
 const envKey = (import.meta.env && import.meta.env.VITE_TMDB_KEY) || '';
 /** T.key: is TMDB beschikbaar? (features kijken daarnaar). Via de server is er geen sleutel in de app, dan 'server'.
  *  T.bad: TMDB weigert de sleutel (meta.js keyBad). */
-export const T = { key: envKey || (flags.tmdbServer ? 'server' : ''), bad: false };
+export const T = { key: flags.tmdbUit ? '' : envKey || (flags.tmdbServer ? 'server' : ''), bad: false };
 
 /** Taal voor TMDB: altijd en-US, zodat titels Engels blijven. Beschrijvingen in de app-taal komen uit 'translations'. */
 export const tmdbLang = () => TMDB.language;
@@ -61,7 +61,7 @@ async function stuurBundel(verzoeken) {
   } catch (e) { e.tijdelijk = true; throw e }
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
-    if (j.fout === 'tmdb-uit') throw fout('tmdb uit', { status: r.status, uit: true });
+    if (j.fout === 'tmdb-uit') { import('./noodknop.js').then(n => n.wisTmdbGegevens()).catch(() => {}); throw fout('tmdb uit', { status: r.status, uit: true }) }
     throw fout('server ' + r.status, { status: r.status, tijdelijk: true });
   }
   return (await r.json()).antwoorden;
@@ -93,6 +93,7 @@ export const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;
 /** GET naar TMDB. Lijsten e.d. komen 15 minuten uit het korte geheugen (core/tmdb/geheugen.js);
  *  geheugen:false voor grote losse filmrecords die meta.js zelf al bewaart. */
 export async function tmdb(path,params={},{geheugen:bewaar=true}={}){
+  if(flags.tmdbUit)throw fout('tmdb uit',{uit:true});   // noodknop (core/tmdb/noodknop.js)
   if(!('language' in params))params={language:tmdbLang(),...params};
   const server=viaServer();
   const sleutel=path+'?'+new URLSearchParams(Object.entries(params).map(([k,v])=>[k,String(v)])).toString();

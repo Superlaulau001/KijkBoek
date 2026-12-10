@@ -4,6 +4,7 @@
 // Het bestand is {datum, bron, films: [[id, titel]]} en wordt elke maand vanzelf ververst (tools/filmlijst.mjs,
 // GitHub Actions). 6-maandenregel: is het ouder dan 180 dagen (of zonder datum), dan gebruikt de app het
 // niet, haalt het uit de offline-opslag, en zoeken gaat alleen nog online via TMDB.
+import { flags } from '../flags.js';
 import { norm } from './format.js';
 import { store } from './store/index.js';
 import { catalogusVerlopen } from './tmdb/bewaar.js';
@@ -29,6 +30,7 @@ const BROK = 15000;   // titels per keer voorbewerken; daartussen mag de browser
 
 /** Filmlijst ophalen en voorbewerken. Gebruik in de app ensureCatalog (één keer per start); dit is voor tests. */
 export async function loadCatalog(nu = Date.now()) {
+  if (flags.tmdbUit) { catalog.state = 'verlopen'; listeners.forEach(f => f(catalog.state)); return }   // noodknop
   try {
     const r = await fetch('films.json'); if (!r.ok) throw 0;
     const j = await r.json();
@@ -41,6 +43,13 @@ export async function loadCatalog(nu = Date.now()) {
     // pas als alles klaar is in één keer zichtbaar maken, zodat zoeken nooit een halve lijst ziet
     Object.assign(catalog, { films, N, C, byId, state: 'ok' });
   } catch (e) { catalog.state = 'fout' }
+  listeners.forEach(f => f(catalog.state));
+}
+
+/** Noodknop tmdbUit (core/tmdb/noodknop.js): de filmlijst uit het geheugen en uit de offline-opslag. */
+export async function wisCatalogus() {
+  Object.assign(catalog, { films: [], N: [], C: [], byId: new Map(), state: 'verlopen' });
+  await ruimCatalogusOp();
   listeners.forEach(f => f(catalog.state));
 }
 

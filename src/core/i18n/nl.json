@@ -29,7 +29,9 @@
     "inLand": {
       "NL": "in Nederland",
       "US": "in de Verenigde Staten"
-    }
+    },
+    "tmdbUit": "Filmgegevens zijn op dit moment niet beschikbaar. Je eigen films en cijfers blijven gewoon staan.",
+    "werkBij": "Er is een nieuwe versie. Werk de app bij om alles te kunnen blijven gebruiken."
   },
   "tab": {
     "zoek": "Start",
