@@ -29,6 +29,17 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).
 
+## Opstart meten
+
+`meet.mjs` meet een koude start (nieuw profiel) en een paar warme starts (na import van de backup, met service worker): tijd tot het eerste scherm, JavaScript- en taaktijd, lange taken (> 50 ms) en wat er geladen wordt. Meet op de gebouwde app, want de dev-server laadt honderden losse bestanden:
+
+```sh
+npm run build && npm run preview -- --port 4173 --strictPort    # in een apart venster
+node tools/rooktest/meet.mjs http://localhost:4173/ backups/kijkboek-backup-2026-12-09.json --keer=3   # --cpu=1 voor volle snelheid
+```
+
+Standaard draait de CPU 4× trager (dichter bij een iPhone). De getallen schommelen per run met zo'n 20–40 ms: kijk naar de lijn, niet naar één run.
+
 ## Verschillen beoordelen
 
 - Lijsten met films van TMDB (Voor jou, Ontdek, zoekresultaten) veranderen soms vanzelf, omdat TMDB-gegevens wijzigen. Bij twijfel kun je A/B-testen:

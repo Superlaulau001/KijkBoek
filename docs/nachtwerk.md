@@ -49,12 +49,12 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   Laurens ziet bij films die hij via Snel raten als gezien markeerde geen knop "Verwijderen" onder "Eerder gekeken"; in de browser was dat niet na te doen (zie gesprek 10 december). Onderzoek: importeer `backups/kijkboek-backup-2026-12-09.json` in de test-Chrome, raat films snel (met en zonder sterren, ook 'Wil ik zien' en daarna 'Gezien', en Ongedaan maken), en open ze via elke route (Start, Profiel/Films, Dagboek, Zoeken, Kijklijst, een lijst, Cijfers). Kijk ook in de iOS-simulator (`npm run ios:sim`). Klaar: oorzaak gevonden, opgelost en met een test; of een verslag van wat je hebt geprobeerd en welke screenshot of stap Laurens moet aanleveren.
 - **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `klaar (commit 6d63bfd)`
   Zoeken → Studio → A24 toont "Geen films gevonden". Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf. Repareer (bijv. bij meerdere treffers de juiste kiezen, of vaste TMDB-id's voor de snelkeuzes), met een test.
-- **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `klaar (zie Verslag)`
+- **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `klaar (commit 3a89ac8)`
   `koppelTmdb` in zoeken, ontdek en dagboek zegt nog "Koppel je TMDB-sleutel bij Gegevens", maar gebruikers vullen geen sleutel meer in. Vervang door een korte melding dat filmgegevens nu niet bereikbaar zijn (nl + en), zonder knop naar Gegevens. Alleen tekst en die knop, verder niets aan het scherm.
 
 ### B. Snelheid en zuinigheid
 
-- **B1. Opstart meten** (20 min) — `open`
+- **B1. Opstart meten** (20 min) — `klaar (zie Verslag)`
   Meet in de test-Chrome (Playwright, met de echte backup) de tijd tot het eerste scherm, de JavaScript-tijd bij het starten en wat er bij de start allemaal geladen wordt. Schrijf de getallen in het verslag: dit is de nulmeting voor B2–B4.
 - **B2. films.json niet meer bij elke start laden** (60 min) — `open`
   `public/films.json` is ±3,9 MB (±120.000 titels; het commentaar in `core/catalog.js` zegt nog 80.000) en wordt bij elke start opgehaald en verwerkt. Laad hem pas als hij nodig is (Zoeken voor het eerst open, of in een rustig moment na het eerste scherm). Zoeken moet precies hetzelfde blijven werken (rooktest-stap `zoeken`), ook offline. Meet daarna opnieuw.
@@ -156,3 +156,21 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 
 - Zoeken, Ontdek en het jaaroverzicht (Dagboek) zeggen zonder filmgegevens nu dat die even niet bereikbaar zijn, zonder knop naar Gegevens. Getest in de test-Chrome met lege sleutel, nl + en. Zie Keuzes voor de drie extra teksten.
 - Normaal zie je deze meldingen nooit (de app-sleutel is er altijd); alleen als TMDB of later de Edge Function plat ligt.
+
+### B1: nulmeting opstart (versie 10.15)
+
+Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite preview`), headless Chrome 390×844, **CPU 4× vertraagd** (dichter bij een iPhone), met de echte backup. Warm = na import, met service worker en IndexedDB gevuld (zoals elke normale start).
+
+| | koud (eerste bezoek) | warm (gemiddeld van 3) |
+| --- | --- | --- |
+| Eerste scherm (Start zichtbaar) | 132 ms | ~75 ms |
+| First Contentful Paint | 200 ms | 36–124 ms |
+| Lange taken (> 50 ms) | 1× 219 ms | 1× ~200 ms (193–213) |
+| Taaktijd hoofdthread totaal | 462 ms | ~370 ms |
+| Bestanden bij de start | 40 | 65 |
+| Over het netwerk | 184 KB (gzip; films.json liep nog) | 0 KB (alles uit de service worker) |
+| Inhoud geladen | 2,2 MB (films.json gzip 2,05 MB) | 4,2 MB (films.json 3,84 MB, JS 207 KB, CSS 52 KB, font 35 KB) |
+
+- **Belangrijkste bevinding:** de lange taak van ~200 ms valt precies direct ná het binnenkomen van `films.json` (warm: films.json klaar op ~70 ms, lange taak op ~110–140 ms). Dat is het inlezen en voorbewerken van de ±120.000 titels (`JSON.parse` + `norm` per titel in `core/catalog.js`). In die tijd reageert de app niet op tikken. Dit is wat B2 aanpakt.
+- De JS-bundel zelf is klein in tijd (ScriptDuration ~15–55 ms).
+- Uitvoer met alle bestanden: `Claude outputs/meet-B1.json` (niet in git).
