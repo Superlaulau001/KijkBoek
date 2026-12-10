@@ -1,0 +1,85 @@
+# Fase 1, deel 5 en 6: wat nog op akkoord wacht
+
+Alles hieronder gebeurt alleen op het **testproject** `kijkboek-test` (ref `ozdkidllkamoddzpiedu`). Het echte project blijft
+onaangeroerd, en `flags.overzetten` blijft uit: je echte films gaan niet naar de server.
+Klaargezet op 10 december (Claude, zonder akkoord alleen wat niets verandert: code, tests, proefruns die alleen lezen).
+
+## Al gedaan zonder akkoord
+
+| Wat | Uitkomst |
+| --- | --- |
+| `npx supabase config diff` (leest alleen) | eerst ook verschillen die niet bedoeld waren (o.a. `otp_length`, poolgrootte); `config.jsonc` aangepast zodat er alleen de 6 bedoelde overblijven (zie stap 1) |
+| `npx supabase db push --dry-run` (leest alleen) | alleen `20261210190000_alles_wissen.sql` zou meegaan |
+| `npm run rls:test -- --anoniem` (leest alleen) | 8/8: niet ingelogd zie je niets en kun je niets (migratie 2 en de functie staan er nog niet, dat meldt het script) |
+| Migratie 2 + pgTAP in PGlite (lokaal) | 17/17, en migratie 1 nog steeds 32/32 |
+| Edge Function, sessie, schermen | 225 tests in `npm test`, waaronder 5 voor de functie en 16 voor de sessie |
+
+## Akkoord nodig, in deze volgorde
+
+### 1. Instellingen van het inloggen naar het testproject (`config push`)
+```
+npx supabase config push --remote=ozdkidllkamoddzpiedu --yes
+```
+Precies deze 6 wijzigingen (gecontroleerd met `config diff`):
+- geen GraphQL meer (`api.schemas`: alleen `public`);
+- wachtwoord minstens 8 tekens (nu 6), met letters en cijfers (nu geen eis);
+- `secure_password_change` aan (wachtwoord wijzigen vraagt een recente login);
+- onderwerp van de twee mails (code bij account maken, code bij wachtwoord vergeten), met de sjablonen uit `supabase/templates/`.
+
+Daarna: `npx supabase config diff --remote=ozdkidllkamoddzpiedu` moet 0 verschillen geven.
+Let op: of de *inhoud* van de sjablonen meegaat, laat `config diff` niet zien; dat blijkt bij de eerste echte mail (stap 6).
+
+### 2. Migratie 2 naar het testproject (`db push`)
+```
+npx supabase db push --remote=ozdkidllkamoddzpiedu --yes
+npm run db:test                      # beide testbestanden, alles teruggedraaid
+npx supabase db advisors --remote=ozdkidllkamoddzpiedu --level warn
+```
+Tot dit gedaan is, faalt `npm run db:test` op `alles_wissen.test.sql` (de tabel bestaat daar nog niet). Dat is verwacht.
+
+### 3. Edge Function `account-verwijderen` naar het testproject
+```
+npx supabase functions deploy account-verwijderen --remote=ozdkidllkamoddzpiedu --use-api --no-verify-jwt --yes
+npm run rls:test -- --anoniem        # moet nu 401 geven in plaats van 404
+```
+`--use-api`: bundelen bij Supabase (geen Docker nodig). `--no-verify-jwt`: de functie controleert zelf wie het is
+(nieuwe API-sleutels, zie `verwijder.js`). De secret key zit al in de omgeving van de functie; niets in git of in de app.
+
+### 4. Account B (Laurens, ±1 minuut)
+Supabase-dashboard → project kijkboek-test → Authentication → Users → Add user → e-mail bijv. `testb@voorbeeld.nl`,
+een **testwachtwoord** (8+ tekens, letters en cijfers), vinkje *Auto confirm user*.
+
+### 5. RLS met twee echte accounts (Laurens draait, met testwachtwoorden)
+Account A maak je in stap 6 in de app (met je eigen e-mailadres). Daarna:
+```
+KB_A_EMAIL=… KB_A_WW=… KB_B_EMAIL=testb@voorbeeld.nl KB_B_WW=… npm run rls:test
+```
+Het script zet een testfilm, -kijkbeurt en -lijst van A op de server, laat B proberen ze te lezen, te wijzigen, te
+wissen en te overschrijven, en ruimt daarna alles op.
+
+### 6. Op je iPhone en in de simulator (samen)
+**Mails:** de ingebouwde mail van Supabase stuurt maar een paar mails per uur, en alleen naar adressen van je
+Supabase-team. Dus maar twee echte mails: account maken en wachtwoord vergeten. Niet op 'Stuur opnieuw' tikken.
+
+1. **Eerst een verse backup** van je iPhone (Instellingen → backup).
+2. Claude zet `flags.accounts` tijdelijk aan (`flags.overzetten` blijft uit). Jij: `npm run ios`, ▶ in Xcode.
+3. iPhone: **Account maken** met je eigen e-mailadres, vinkje 16+. Mail met code (8 cijfers): in welke taal? Code invullen.
+4. Je ziet een leeg account. Beoordeel 2 à 3 films, zet er één op je kijklijst, maak een lijst.
+5. Claude kijkt mee op de server (alleen aantallen tellen, niets veranderen).
+6. Simulator (`npm run ios:sim`): inloggen met hetzelfde account → komen de films binnen? Wijzig iets op het ene
+   toestel, open de app op het andere opnieuw (of wacht ±2 s) → staat het er?
+7. **Offline:** iPhone in vliegtuigmodus, een film beoordelen, Instellingen → Account: '1 wijziging wacht'. Vliegtuigmodus
+   uit → 'Alles bijgewerkt'.
+8. **Mijn gegevens downloaden** (Instellingen → Account): bestand bewaren, kijken of je e-mailadres en films erin staan.
+9. **Alles wissen op de iPhone** (Instellingen, twee keer tikken) → leeg. Simulator opnieuw openen → ook leeg.
+   Daarna een film beoordelen op de simulator → komt op de iPhone.
+10. **Uitloggen** op de iPhone, één keer in vliegtuigmodus (waarschuwing, niet doorzetten) en één keer online.
+11. **Wachtwoord vergeten** met je eigen adres (tweede mail): code + nieuw wachtwoord → ingelogd.
+12. **Account verwijderen** met account **B** in de simulator: inloggen als B, Instellingen → Account → Account
+    verwijderen (twee keer tikken). Je ziet de poort met 'Je account is verwijderd'. Claude controleert op de server
+    dat er niets van B over is.
+13. Claude zet `flags.accounts` weer uit; jij bouwt opnieuw. Je eigen films staan er dan gewoon weer.
+
+## Daarna (niet in deel 5/6)
+- Stap 12 van het plan (je echte films naar een account) pas na een nieuwe vraag, en dan op het echte project.
+- Eigen maildienst (Resend/Postmark/Brevo) vóór andere testers.

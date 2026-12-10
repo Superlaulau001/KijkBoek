@@ -16,6 +16,7 @@
     "test": "node tools/test.mjs",
     "regels": "node tools/check-regels.mjs",
     "db:test": "node tools/db-test.mjs",
+    "rls:test": "node tools/rls-test.mjs",
     "check": "node tools/check-undeclared.mjs src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js",
     "filmlijst": "node tools/filmlijst.mjs"
   },

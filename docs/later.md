@@ -49,7 +49,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 - `privacy.html` spreekt nog van volgen en volgers ('wie je volgt', 'volgers die je goedkeurt' bij een privéprofiel), terwijl vrienden wederzijds worden (CLAUDE.md). Herschrijven als het vriendenmodel vastligt (fase 2), ook wat 'privé' dan betekent.
 
-- `store.exportAll()` ('Mijn gegevens downloaden') heeft nu dezelfde inhoud als de oude backup. Voor de AVG moet hij straks ook de swipe-'nee'-lijst, instellingen en (fase 1/2) accountgegevens bevatten.
+- `store.exportAll()` ('Mijn gegevens downloaden') bevat sinds fase 1 deel 6 ook de accountgegevens (e-mail, datum aangemaakt, 16+-datum, taal). Voor de AVG moet hij straks ook de swipe-'nee'-lijst en instellingen bevatten, en in fase 2 vrienden, chats en groepen.
 - Thema: `<html data-theme="dark">` staat vast tot de ontwerpfase, omdat de oude opmaak alleen donker kan. Daarna licht/donker volgens het apparaat (tokens zijn er al).
 - De oude CSS (`src/styles/oud.css`) heeft nog veel losse kleuren en px-waarden. Bewuste keuze in stap 5: de CSS blijft in één bestand tot de ontwerpfase, omdat het uiterlijk dan toch opnieuw wordt gemaakt. Dan per feature een `style.css` met alleen tokens.
 - ~~Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.~~ Gedaan in nachtwerk C2 (`--cijfer-*`, `--track`).
@@ -83,3 +83,5 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Accounts: de inlogsessie staat in localStorage van de WebView. Als iOS dat ooit wist, moet je opnieuw inloggen (je films staan op de server). Eventueel later `@capacitor/preferences` als opslag voor de sessie.
 - Accounts: na uitloggen blijft `kb-adopt-kopie` (de kopie van vóór het overzetten, met persoonsgegevens) tot 30 dagen op het toestel staan, ook als die persoon niet meer inlogt. Opruimen bij uitloggen als het account minstens zoveel heeft (zelfde regel als `kopieBesluit`).
 - Accounts: 'Alles wissen' is verborgen zolang je bent ingelogd (wiste ook de lokale films die apart staan, en de sync haalde het account terug). Terug in deel 6, als wissen ook op de server gebeurt.
+- Accounts (fase 1, deel 6): 'Alles wissen' zonder internet lukt met een account niet (de server moet eerst wissen, anders komt alles terug bij de volgende sync). Kan later met een 'wis-wachtrij' die bij de volgende verbinding eerst wist.
+- Accounts (fase 1, deel 6): de Edge Function `account-verwijderen` staat CORS `*` toe. Dat is veilig (zonder geldige sessie gebeurt er niets), maar kan bij de release beperkt worden tot de app (`capacitor://localhost`) en de testversie.
