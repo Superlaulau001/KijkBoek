@@ -84,7 +84,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
 - `index.html` (op `main`) en `src/styles/oud.css` zijn erg groot: lees ze nooit in zijn geheel. Zoek met grep naar het stuk dat je nodig hebt en lees alleen dat deel.
 - Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.
-- Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `node --test` voor de tests). Een hook (`.claude/hooks/na-bewerking.mjs`) draait na elke bewerking in `src/`, `test/` of `tools/` automatisch `npm run check`, `npm test` en `npm run regels` (architectuurregels, `tools/check-regels.mjs`); los een melding daarvan meteen op.
+- Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `npm test` voor de tests). Een hook (`.claude/hooks/na-bewerking.mjs`) draait na elke bewerking in `src/`, `test/` of `tools/` automatisch `npm run check`, `npm test` en `npm run regels` (architectuurregels, `tools/check-regels.mjs`); los een melding daarvan meteen op.
 - UI-teksten in het Nederlands, kort en vriendelijk.
 - Uitgangspunt: gebruikers hoeven nooit iets te doen om hun films en gegevens te behouden, en ook terugkerend onderhoud gaat automatisch (geen handwerk voor mij). Kan iets alleen met de hand, zeg dat dan en stel een automatische oplossing voor.
 - Vraag eerst voordat je bestanden verwijdert, nieuwe dependencies toevoegt of `git push` doet.

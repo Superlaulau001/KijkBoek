@@ -69,9 +69,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   `zoeken/screen.js` start het laden (`brMaybeLoad` in `renderResults`) en `ontdek/screen.js` ook (`loadShelf` in `feed`). Volgens de regels hoort dat in logic/index of actions. Verplaatsen zonder gedragsverschil; zoek of er meer schermen zijn die dit doen.
 - **C2. Kleuren per cijfer naar tokens.css** (40 min) — `klaar (commit 532e220)`
   `core/rating-color.js` heeft losse kleuren (uitzondering in `tools/check-regels.mjs`). Zet ze als variabelen in `src/styles/tokens.css`. Let op: de deelkaart tekent op een canvas en heeft echte kleurwaarden nodig. Haal daarna de uitzondering weg. Uiterlijk precies gelijk.
-- **C3. Ongebruikte code en teksten** (30 min) — `klaar (zie Verslag)`
+- **C3. Ongebruikte code en teksten** (30 min) — `klaar (commit b3c420a)`
   Zoek exports die nergens gebruikt worden en sleutels in nl/en.json die nergens gebruikt worden, en haal die weg (binnen bestanden). Hele bestanden die ongebruikt lijken alleen noemen in het verslag (`ui/shelf.js` blijft: die is voor de ontwerpfase).
-- **C4. Testwaarschuwing en rooktest-ruis** (40 min) — `open`
+- **C4. Testwaarschuwing en rooktest-ruis** (40 min) — `klaar (zie Verslag)`
   Maak de ExperimentalWarning over `localStorage` bij `npm test` stil (bijv. `--no-experimental-webstorage`, als Node dat kent). Laat de rooktest wachten tot de TMDB-wachtrij leeg is, in plaats van een vaste wachttijd (stappen Start, persoon, zoeken), zodat er minder toevallige verschillen zijn.
 
 ### D. Veiligheid en privacy
@@ -227,3 +227,9 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - Alle andere tekstsleutels die niet letterlijk in de code staan, worden opgebouwd (bijv. `'zoeken.genre.' + id`); nagelopen per groep.
 - Geen hele bestanden gevonden die ongebruikt zijn (behalve `ui/shelf.js`, die blijft).
 - Rooktest nl: 0 verschillen; en: alleen de streaminglogo's.
+
+### C4: testwaarschuwing en rooktest-ruis
+
+- `npm test` draait nu via `tools/test.mjs`: dat geeft `--no-experimental-webstorage` mee als de Node-versie die vlag kent (hier Node 26: ja), anders niet. Zo blijft het ook werken in GitHub Actions (Node 24), dat ik hier niet kan testen. Geen ExperimentalWarning meer; 110 tests groen. In CLAUDE.md staat nu `npm test` in plaats van `node --test`.
+- Rooktest: nieuw `tmdbRustig()` (core/tmdb/meta.js: wachtrij leeg, niets onderweg; telt lopende aanvragen via `tmdbBezig()` in client.js), alleen bereikbaar via de dev-handgreep `__kb`. De test wacht daarop na het herladen (max 25 s) en in de stappen Start-tabs, persoon en zoeken, in plaats van vaste wachttijden.
+- **Resultaat:** twee runs na elkaar: 0 verschillen (eerst wisselden 'Voor jou vandaag' en de streaminglogo's). Referenties nl, en en v2 bijgewerkt; de v2-referentie liep nog achter op de commit 'Bewerken weg' van gisteravond (verklaard).

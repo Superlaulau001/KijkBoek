@@ -3,7 +3,7 @@
 // onMetaChange() een seintje (gebundeld, hooguit eens per 180 ms) en tekenen zich opnieuw.
 // De gegevens gaan ook naar store.tmdbCache, zodat ze offline beschikbaar zijn.
 // 6-maandenregel (core/tmdb/bewaar.js): verlopen records gaan weg, eigen films worden op tijd ververst.
-import { T, isTmdb, tmdb, tmdbRegion } from './client.js';
+import { T, isTmdb, tmdb, tmdbRegion, tmdbBezig } from './client.js';
 import { metaOf, fullOf, isGenoeg } from './map.js';
 import { verlopen, ruimSleutelsOp, DAG } from './bewaar.js';
 import { store } from '../store/index.js';
@@ -19,6 +19,9 @@ const listeners = new Set();
 
 /** Luister naar binnengekomen TMDB-gegevens. */
 export const onMetaChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
+
+/** Niets meer te doen: geen film in de wachtrij, geen lopende TMDB-aanvraag, geen seintje dat nog moet komen. */
+export const tmdbRustig = () => !Q.length && !inflight && !tmdbBezig() && !pend.length;
 
 /** Is het ophalen van deze film eerder mislukt? */
 export const hasFailed = id => failed.has(id);

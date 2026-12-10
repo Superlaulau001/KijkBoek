@@ -16,7 +16,7 @@ import { S, render, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
 import { T } from './core/tmdb/client.js';
-import { META, loadMetaCache, startBewaarRegel, refreshWatchlist } from './core/tmdb/meta.js';
+import { META, loadMetaCache, startBewaarRegel, refreshWatchlist, tmdbRustig } from './core/tmdb/meta.js';
 import { ensureCatalog, search } from './core/catalog.js';
 import { opRustigMoment } from './core/rust.js';
 import { SERV } from './core/diensten.js';
@@ -52,4 +52,4 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 startPwa();
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
-if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, get SERV() { return SERV } };
+if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, get SERV() { return SERV } };

@@ -29,6 +29,10 @@ voorverbind();
 
 const geheugen = maakGeheugen();
 
+let bezig = 0;
+/** Aantal TMDB-aanvragen dat nu loopt (de rooktest wacht tot dit 0 is, zie meta.js tmdbRustig). */
+export const tmdbBezig = () => bezig;
+
 export const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;
 /** GET naar TMDB. Lijsten e.d. komen 15 minuten uit het korte geheugen (core/tmdb/geheugen.js);
  *  geheugen:false voor grote losse filmrecords die meta.js zelf al bewaart. */
@@ -38,10 +42,13 @@ export async function tmdb(path,params={},{geheugen:bewaar=true}={}){
   if(!('language' in params))params={language:tmdbLang(),...params};
   for(const k in params)u.searchParams.set(k,params[k]);
   const laad=async()=>{
-    const r=await fetch(u);
-    if(r.status===401){const e=new Error('sleutel');e.auth=true;throw e}
-    if(!r.ok)throw new Error('http '+r.status);
-    return r.json();
+    bezig++;
+    try{
+      const r=await fetch(u);
+      if(r.status===401){const e=new Error('sleutel');e.auth=true;throw e}
+      if(!r.ok)throw new Error('http '+r.status);
+      return await r.json();
+    }finally{bezig--}
   };
   return bewaar?geheugen.haal(u.toString(),laad):laad();
 }

@@ -13,7 +13,7 @@
     "ios": "npm run build && node tools/ios-native.mjs && cap sync ios && cap open ios",
     "ios:sim": "npm run build && node tools/ios-native.mjs && cap run ios --target-name 'iPhone 17'",
     "preview": "vite preview --host",
-    "test": "node --test test/",
+    "test": "node tools/test.mjs",
     "regels": "node tools/check-regels.mjs",
     "check": "node tools/check-undeclared.mjs src/main.js src/flags.js src/app.config.js src/core/*.js src/core/*/*.js src/ui/*.js src/features/*.js src/features/*/*.js src/features/*/*/*.js",
     "filmlijst": "node tools/filmlijst.mjs"
