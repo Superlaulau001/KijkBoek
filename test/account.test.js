@@ -29,7 +29,7 @@ const nepSb = {
   logUit: async () => { uitgelogd++; return { ok: true } },
   verwijderAntwoord: { ok: true },
   async verwijderAccount() { return this.verwijderAntwoord },
-  accountInfo: async () => ({ id: 'acc-1', email: 'test@voorbeeld.nl', aangemaakt: '2026-12-10T18:00:00Z', leeftijd16_op: '2026-12-10T18:00:00Z', taal: 'nl' })
+  accountInfo: async () => ({ id: 'acc-1', email: 'test@voorbeeld.nl', aangemaakt: '2026-12-10T18:00:00Z', leeftijd16_op: '2026-12-10T18:00:00Z' })
 };
 sessie.opPoort(() => poorten++);
 const recs = () => JSON.parse(mem.get('kb3-films') || '[]');

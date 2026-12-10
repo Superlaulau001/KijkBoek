@@ -3,7 +3,6 @@
 import { supabase } from '../../core/auth/index.js';
 import { naInloggen, uitloggen, ingelogd, verwijderAccount, mijnGegevens } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
-import { lang } from '../../core/i18n/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
 
@@ -42,7 +41,7 @@ export async function verstuur(scherm, ruw) {
     r = await sb.logIn(v.email, v.wachtwoord);
     if (r.fout === 'niet-bevestigd') { await sb.stuurOpnieuw(v.email); return { naar: 'code' } }
   } else if (scherm === 'registreren') {
-    r = await sb.registreer(v.email, v.wachtwoord, { leeftijd16: v.leeftijd16, taal: lang() });
+    r = await sb.registreer(v.email, v.wachtwoord, { leeftijd16: v.leeftijd16 });
     if (r.ok && r.bevestigen) return { naar: 'code' };
   } else if (scherm === 'code') r = await sb.bevestig(P.email, v.code);
   else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (r.ok) { P.codeGoed = false; return { naar: 'nieuw' } } }

@@ -46,10 +46,10 @@ async function veilig(fn) { try { return await fn() } catch (e) { return { fout:
  * Bestaat het adres al, dan zegt Supabase dat niet (anders kun je adressen raden): ook dan het code-scherm.
  * → {ok, bevestigen} of {fout}
  */
-export function registreer(email, wachtwoord, { leeftijd16, taal } = {}) {
+export function registreer(email, wachtwoord, { leeftijd16 } = {}) {
   if (!leeftijd16) return Promise.resolve({ fout: 'leeftijd' });
   return veilig(async () => {
-    const r = await geefClient().auth.signUp({ email, password: wachtwoord, options: { data: { leeftijd16_op: new Date().toISOString(), taal } } });
+    const r = await geefClient().auth.signUp({ email, password: wachtwoord, options: { data: { leeftijd16_op: new Date().toISOString() } } });
     return uit(r, { bevestigen: !r.data?.session, account: wie(r.data?.session) });
   });
 }
@@ -109,7 +109,7 @@ export async function accountInfo() {
     const { data, error } = await geefClient().auth.getUser();
     if (error || !data || !data.user) return null;
     const u = data.user, m = u.user_metadata || {};
-    return { id: u.id, email: u.email, aangemaakt: u.created_at, bevestigd: u.email_confirmed_at || null, leeftijd16_op: m.leeftijd16_op || null, taal: m.taal || null };
+    return { id: u.id, email: u.email, aangemaakt: u.created_at, bevestigd: u.email_confirmed_at || null, leeftijd16_op: m.leeftijd16_op || null };
   } catch (e) { return null }
 }
 

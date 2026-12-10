@@ -15,7 +15,8 @@ import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { startSync, naWijziging, syncNow } from './sync.js';
 import { adopteer, kopieBesluit, tel } from './adopt.js';
-import { syncCursors, wisCursors, leesKopie, bewaarKopie, wisKopie, wisKopieVan, verwijderVan } from './accountopslag.js';
+import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
+import { leesKopie, bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
 import {
@@ -87,7 +88,7 @@ export const store = {
     try { await laden(); } catch (e) { filmsOk = false; }
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
-    if (filmsOk) ruimAdoptKopieOp();
+    if (filmsOk) ruimAdoptKopieOp().catch(e => console.warn('Kopie opruimen mislukt:', e));
     emit({ type: 'init' });   // de sync start pas na het inloggen (core/sessie.js → koppelSync)
     return { filmsOk };
   },
@@ -184,7 +185,7 @@ export const store = {
    */
   async wisAlles() {
     klaar();
-    try { await inRij(() => local.wisAlles()); } finally { legen(); emit({ type: 'wis' }); }
+    try { await inRij(() => local.wisAlles()); await wisKopie(); } finally { legen(); emit({ type: 'wis' }); }
   },
 
   /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug. */
@@ -232,7 +233,7 @@ export const store = {
     klaar();
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
-    await haalWeg(id); wisCursors(id); if (ookKopie) wisKopieVan(id);
+    await haalWeg(id); wisCursors(id); if (ookKopie) await wisKopieVan(id);
     user = LOKAAL; laatsteSync = null; legen(); emit({ type: 'wis' });
   },
 
@@ -244,7 +245,7 @@ export const store = {
     klaar();
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
-    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); wisKopieVan(id);
+    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); await wisKopieVan(id);
     legen(); emit({ type: 'wis' });
   },
 
@@ -283,11 +284,11 @@ export const store = {
 };
 
 /** De kopie van vóór het overzetten: 30 dagen bewaren, daarna weg als het account minstens zoveel heeft (adopt.js). */
-function ruimAdoptKopieOp() {
-  const k = leesKopie(); if (!k || k.account !== user.id) return;
+async function ruimAdoptKopieOp() {
+  const k = await leesKopie(); if (!k || k.account !== user.id) return;
   const nu = { films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] };
   const b = kopieBesluit(k, tel(nu));
-  if (b === 'opruimen') wisKopie();
+  if (b === 'opruimen') await wisKopie();
   if (b === 'te-weinig') console.warn('Kopie van vóór het overzetten blijft staan: het account heeft minder records dan toen.');
 }
 

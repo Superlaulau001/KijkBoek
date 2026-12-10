@@ -17,13 +17,18 @@ verandert, iets deployt of bestanden verwijdert.
 
 ## Deel A: accounts echt in gebruik
 
-**A1. Kopie bij overzetten robuust maken** (code, geen akkoord nodig)
+**A1. Kopie bij overzetten robuust maken** (code, geen akkoord nodig) — ✅ af (10 december)
 - Nu staat de kopie van vóór het overzetten in localStorage (±5 MB, gedeeld met de TMDB-caches). Eerst meten met je
   echte backup hoe groot hij wordt. Daarna de kopie naar IndexedDB (eigen store, databaseversie 4), zodat ook een
   grote bibliotheek past. Tests + rooktest (de upgrade naar versie 4 met je echte backup, nl/en/v2).
+  Uitgevoerd: jouw kopie is ±88 KB (154 films); bij 5.000 films ±2,8 MB tekst, te veel voor localStorage. Gekozen
+  voor een eigen kleine IndexedDB-database `kijkboek-kopie` (`core/store/kopie.js`) in plaats van versie 4 van de
+  hoofddatabase: dan hoeft niemands database te upgraden. In de browser getest met een kopie van 6,2 MB (past niet in
+  localStorage, wel hierin); rooktest nl + v2 zonder fouten.
 
-**A2. Alle mails in het Engels** (code, geen akkoord nodig)
+**A2. Alle mails in het Engels** (code, geen akkoord nodig) — ✅ af (10 december)
 - Sjablonen `bevestigen.html` en `herstellen.html` alleen Engels, Engels onderwerp in `config.jsonc` (jouw wens).
+  Daardoor wordt de app-taal niet meer bij het account bewaard (werd alleen daarvoor gebruikt); `privacy.html` bijgewerkt.
 
 **A3. Het echte project klaarzetten** (⚠️ akkoord nodig, per stap)
 - Het echte project is `ksqfctahbxokhbykkuwu` (Frankfurt). Eerst alleen lezen: wat staat er nu op?

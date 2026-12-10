@@ -1,7 +1,6 @@
-// Wat core/store per account in localStorage bewaart, naast de records zelf: de sync-cursors (kb-sync-<id>) en de
-// kopie van vóór het overzetten (kb-adopt-kopie, zie adopt.js). Apart gezet zodat store/index.js klein blijft.
+// Wat core/store per account in localStorage bewaart, naast de records zelf: de sync-cursors (kb-sync-<id>).
+// De kopie van vóór het overzetten staat in kopie.js. Apart gezet zodat store/index.js klein blijft.
 
-export const ADOPT_KOPIE = 'kb-adopt-kopie';
 const cursorSleutel = id => 'kb-sync-' + id;
 
 /** Sync-cursors (servertijd per tabel, en 'gewist') voor één account. */
@@ -18,12 +17,6 @@ export function wisCursors(id, { gewist } = {}) {
     else localStorage.removeItem(cursorSleutel(id));
   } catch (e) {}
 }
-
-export function leesKopie() { try { return JSON.parse(localStorage.getItem(ADOPT_KOPIE)) } catch (e) { return null } }
-export function bewaarKopie(o) { localStorage.setItem(ADOPT_KOPIE, JSON.stringify(o)) }   // gooit bij een volle opslag: dan niet overzetten
-export function wisKopie() { try { localStorage.removeItem(ADOPT_KOPIE) } catch (e) {} }
-/** De kopie weg als hij van dit account is (account verwijderd of alles gewist: dan hoort ook die weg). */
-export function wisKopieVan(id) { const k = leesKopie(); if (k && k.account === id) wisKopie() }
 
 /** Alle records van één account echt weghalen (local = store/local.js). Aanroepen binnen de schrijfrij van de store. */
 export async function verwijderVan(local, id) {

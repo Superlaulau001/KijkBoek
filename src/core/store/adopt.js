@@ -5,7 +5,7 @@
 //   lokaal: { alle(store) → records met user_id 'lokaal', wissel({schrijf: {store: [..]}, weg: {store: [ids]}}) in één
 //             transactie, rij(fn) }
 //   server: { haal(tabel, {vanaf, naId, limiet}) }   (zelfde als bij sync.js)
-//   kopie:  { bewaar(obj) } → gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
+//   kopie:  { bewaar(obj) } → (async) gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
 import { TABELLEN, VOLGORDE, vanServer } from './servervorm.js';
 import { filmSamen, logsSamen, lijstSamen, voorkeurSamen } from './samenvoegen.js';
 import { PAGINA } from './sync.js';
@@ -63,7 +63,7 @@ export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now
     const mijn = {}; for (const s of VOLGORDE) mijn[s] = await lokaal.alle(s);
     const n = VOLGORDE.reduce((a, s) => a + mijn[s].length, 0);
     if (!n) return { overgezet: 0, samengevoegd: false };
-    try { kopie.bewaar({ at: nu, account, aantal: tel(mijn), records: mijn }) } catch (e) { return { overgezet: 0, samengevoegd: false, fout: 'kopie' } }
+    try { await kopie.bewaar({ at: nu, account, aantal: tel(mijn), records: mijn }) } catch (e) { return { overgezet: 0, samengevoegd: false, fout: 'kopie' } }
     const srv = {};
     for (const s of VOLGORDE) srv[s] = (await alleVanServer(server, TABELLEN[s])).map(r => vanServer(s, r));
     const samengevoegd = VOLGORDE.some(s => srv[s].length);
