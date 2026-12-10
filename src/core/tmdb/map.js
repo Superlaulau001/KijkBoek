@@ -2,9 +2,11 @@
 import { tmdbRegion } from './client.js';
 import { moetVerversen } from './bewaar.js';
 
-export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0,at:Date.now()});   // at: ophaaldatum (6-maandenregel)
+// at: ophaaldatum (6-maandenregel). Via de Edge Function staat in _at wanneer de server het bij TMDB ophaalde: dan telt die.
+const ophaal=j=>(Number.isFinite(j._at)&&j._at>0&&j._at<=Date.now()?j._at:Date.now());
+export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0,at:ophaal(j)});
 export function fullOf(j){
-  const m=metaOf(j);m.full=1;m.at=Date.now();m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
+  const m=metaOf(j);m.full=1;m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
   if(j.translations)m.ovt={en:j.overview||'',nl:nlBeschrijving(j.translations)};   // beide talen: wisselen haalt niets opnieuw op
   const cr=j.credits||{};
   m.dir=(cr.crew||[]).filter(c=>c.job==='Director').map(c=>[c.id,c.name,c.profile_path||'']);
@@ -14,7 +16,7 @@ export function fullOf(j){
   m.wp={link:nl.link||'',flat:pv(nl.flatrate),free:pv([...(nl.free||[]),...(nl.ads||[])]),rent:pv(nl.rent),buy:pv(nl.buy)};m.wpr=tmdbRegion();   // voor welke regio wp geldt
   const v=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube');
   const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
-  const recs=((j.recommendations||{}).results||[]).filter(r=>!r.adult).slice(0,12).map(metaOf);m.rec=recs.map(r=>r.id);
+  const recs=((j.recommendations||{}).results||[]).filter(r=>!r.adult).slice(0,12).map(r=>metaOf({...r,_at:j._at}));m.rec=recs.map(r=>r.id);   // aanraders: zelfde ophaaldatum als het antwoord
   return {m,recs};
 }
 

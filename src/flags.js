@@ -10,6 +10,8 @@ export const flags = {
   accounts: false,    // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js
   overzetten: false,  // bij het eerste inloggen je lokale films naar het account zetten (fase 1). Uit = veilig testen: inloggen
                       // toont een leeg account en je eigen films blijven apart op het toestel staan. Aan pas met akkoord (plan-fase1, stap 12)
+  tmdbServer: false,  // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan pas
+                      // als de functie en het secret TMDB_TOKEN op het project staan (plan-fase1-vervolg, deel B)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   chat: false,        // chat 1-op-1 (fase 2)

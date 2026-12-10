@@ -1,26 +1,38 @@
-// De enige plek die TMDB aanroept. Vóór de release gaat dit via een Supabase Edge Function.
+// De enige plek die TMDB aanroept. Met flags.tmdbServer (en ingelogd) gaat alles via de Supabase Edge Function tmdb:
+// de sleutel staat dan alleen op de server. Anders rechtstreeks met de app-sleutel uit .env (alleen tijdens het bouwen).
 import { TMDB } from '../../app.config.js';
+import { flags } from '../../flags.js';
 import { regio } from '../settings.js';
+import { onthoudenAccount, supabase } from '../auth/index.js';
+import { SUPABASE } from '../auth/project.js';
 import { IMG } from './images.js';
 import { maakGeheugen } from './geheugen.js';
 import { maakRem } from './rem.js';
+import { maakBundel } from './bundel.js';
 
 const API = 'https://api.themoviedb.org';
+const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
 
-/** App-sleutel uit .env (VITE_TMDB_KEY). Gebruikers vullen geen eigen sleutel meer in. */
+/** App-sleutel uit .env (VITE_TMDB_KEY), alleen voor rechtstreeks. Gebruikers vullen geen eigen sleutel meer in. */
 const envKey = (import.meta.env && import.meta.env.VITE_TMDB_KEY) || '';
-export const T = { key: envKey, bad: false };
+/** T.key: is TMDB beschikbaar? (features kijken daarnaar). Via de server is er geen sleutel in de app, dan 'server'.
+ *  T.bad: TMDB weigert de sleutel (meta.js keyBad). */
+export const T = { key: envKey || (flags.tmdbServer ? 'server' : ''), bad: false };
 
 /** Taal voor TMDB: altijd en-US, zodat titels Engels blijven. Beschrijvingen in de app-taal komen uit 'translations'. */
 export const tmdbLang = () => TMDB.language;
 /** Regio voor TMDB (bioscoop, streaming, planken): volgt de instelling, zie regio() in core/settings. */
 export const tmdbRegion = regio;
 
-/** Verbinding met TMDB en de posterserver alvast opbouwen: de eerste lijst na het openen komt dan sneller.
+/** Via de Edge Function? Alleen met de vlag en een ingelogd account (de functie wil een sessie). */
+const viaServer = () => flags.tmdbServer && flags.accounts && !!onthoudenAccount();
+
+/** Verbinding met TMDB (of de server) en de posterserver alvast opbouwen: de eerste lijst na het openen komt dan sneller.
  *  (API via fetch = CORS, dus crossorigin; posters via <img> zonder.) */
 export function voorverbind(doc = globalThis.document) {
   if (!doc || !doc.head) return;
-  for (const [href, cors] of [[API, true], [new URL(IMG).origin, false]]) {
+  const api = flags.tmdbServer ? new URL(SUPABASE.url).origin : API;
+  for (const [href, cors] of [[api, true], [new URL(IMG).origin, false]]) {
     if (doc.head.querySelector(`link[rel="preconnect"][href="${href}"]`)) continue;
     const l = doc.createElement('link'); l.rel = 'preconnect'; l.href = href; if (cors) l.crossOrigin = 'anonymous';
     doc.head.appendChild(l);
@@ -35,24 +47,59 @@ let bezig = 0;
 /** Aantal TMDB-aanvragen dat nu loopt (de rooktest wacht tot dit 0 is, zie meta.js tmdbRustig). */
 export const tmdbBezig = () => bezig;
 
+const fout = (tekst, extra) => Object.assign(new Error(tekst), extra);
+
+/** Eén aanroep van de Edge Function met een bundel verzoeken → lijst antwoorden {status, data, at} of {status, fout}. */
+async function stuurBundel(verzoeken) {
+  let token = null;
+  try { token = await (await supabase()).toegangsToken() } catch (e) { token = null }
+  if (!token) throw fout('niet ingelogd', { tijdelijk: true });
+  let r;
+  try {
+    r = await rem(() => fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ verzoeken }),
+      headers: { Authorization: 'Bearer ' + token, apikey: SUPABASE.key, 'Content-Type': 'application/json' } }));
+  } catch (e) { e.tijdelijk = true; throw e }
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    if (j.fout === 'tmdb-uit') throw fout('tmdb uit', { status: r.status, uit: true });
+    throw fout('server ' + r.status, { status: r.status, tijdelijk: true });
+  }
+  return (await r.json()).antwoorden;
+}
+const bundel = maakBundel({ stuur: stuurBundel });
+
+/** Via de server: het antwoord krijgt _at mee, de ophaaldatum bij TMDB (de 6-maandenregel telt vanaf daar, zie map.js). */
+async function haalViaServer(pad, params) {
+  const tekst = {}; for (const k in params) tekst[k] = String(params[k]);   // zoals in een URL (rechtstreeks)
+  const a = await bundel({ pad, params: tekst });
+  if (a.status === 200) { const d = a.data; if (d && typeof d === 'object' && !Array.isArray(d) && a.at) d._at = a.at; return d }
+  throw fout('http ' + a.status, { status: a.status, tijdelijk: a.status === 429 || a.status >= 500 });
+}
+
+async function haalRechtstreeks(pad, params) {
+  if (!envKey) throw fout('sleutel', { auth: true });
+  const u = new URL(API + '/3' + pad);
+  u.searchParams.set('api_key', envKey);
+  for (const k in params) u.searchParams.set(k, params[k]);
+  let r;
+  // geen verbinding e.d.: tijdelijk (later opnieuw proberen), niet 'deze film bestaat niet'
+  try { r = await rem(() => fetch(u)) } catch (e) { e.tijdelijk = true; throw e }
+  if (r.status === 401) throw fout('sleutel', { auth: true });
+  if (!r.ok) throw fout('http ' + r.status, { status: r.status, tijdelijk: r.status === 429 || r.status >= 500 });
+  return await r.json();
+}
+
 export const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;
 /** GET naar TMDB. Lijsten e.d. komen 15 minuten uit het korte geheugen (core/tmdb/geheugen.js);
  *  geheugen:false voor grote losse filmrecords die meta.js zelf al bewaart. */
 export async function tmdb(path,params={},{geheugen:bewaar=true}={}){
-  const u=new URL(API+'/3'+path);
-  u.searchParams.set('api_key',T.key);
   if(!('language' in params))params={language:tmdbLang(),...params};
-  for(const k in params)u.searchParams.set(k,params[k]);
+  const server=viaServer();
+  const sleutel=path+'?'+new URLSearchParams(Object.entries(params).map(([k,v])=>[k,String(v)])).toString();
   const laad=async()=>{
     bezig++;
-    try{
-      let r;
-      // geen verbinding e.d.: tijdelijk (later opnieuw proberen), niet 'deze film bestaat niet'
-      try{r=await rem(()=>fetch(u))}catch(e){e.tijdelijk=true;throw e}
-      if(r.status===401){const e=new Error('sleutel');e.auth=true;throw e}
-      if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;e.tijdelijk=r.status===429||r.status>=500;throw e}
-      return await r.json();
-    }finally{bezig--}
+    try{return await (server?haalViaServer(path,params):haalRechtstreeks(path,params))}
+    finally{bezig--}
   };
-  return bewaar?geheugen.haal(u.toString(),laad):laad();
+  return bewaar?geheugen.haal(sleutel,laad):laad();
 }

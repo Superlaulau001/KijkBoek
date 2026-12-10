@@ -118,6 +118,11 @@ export async function sessieAccount() {
   try { const r = await geefClient().auth.getSession(); return wie(r.data?.session) } catch (e) { return null }
 }
 
+/** Toegangstoken van de huidige sessie (ververst zichzelf als hij bijna verloopt), voor de Edge Function tmdb. → tekst of null */
+export async function toegangsToken() {
+  try { const r = await geefClient().auth.getSession(); return r.data?.session?.access_token || null } catch (e) { return null }
+}
+
 /** Seintje als Supabase de sessie echt kwijt is (bijv. account verwijderd op een ander toestel). */
 export function bijAfgemeld(fn) {
   return geefClient().auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') setTimeout(fn) }).data.subscription.unsubscribe;

@@ -76,6 +76,9 @@ const zonderAt = ({ m, recs }) => { const z = x => { const { at, ...rest } = x; 
 
 test('compact: de app haalt er precies hetzelfde uit als uit het volledige antwoord', () => {
   assert.deepEqual(zonderAt(fullOf(compactFilm(ruw))), zonderAt(fullOf(ruw)));
+  const { m } = fullOf(ruw);   // de vergelijking zegt niets als fullOf zelf iets mist
+  assert.equal(m.rec.length, 12); assert.equal(m.dir.length, 2); assert.equal(m.cast.length, 10); assert.equal(m.ovt.nl, 'Verzonnen beschrijving.');
+  assert.deepEqual(m.wp.flat.map(p => p[0]), [119, 8]); assert.deepEqual(m.wp.free.map(p => p[0]), [300]); assert.equal(m.tr, 'k', 'een trailer gaat voor een teaser');
   const kort = { ...ruw }; for (const k of ['translations', 'credits', 'watch/providers', 'videos', 'recommendations']) delete kort[k];
   const { at, ...a } = metaOf(compactFilm(kort)), { at: at2, ...b } = metaOf(kort); void at; void at2;
   assert.deepEqual(a, b, 'zonder extra\'s: metaOf gelijk');
