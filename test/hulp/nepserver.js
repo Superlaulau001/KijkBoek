@@ -52,6 +52,7 @@ export function nepToestel(records = {}) {
       async alle(s) { return [...st[s].values()].map(r => ({ ...r })) },
       async schrijf(per) { for (const [s, l] of Object.entries(per)) l.forEach(r => st[s].set(r.id, { ...r })) },
       async verwijder(per) { for (const [s, ids] of Object.entries(per)) ids.forEach(id => st[s].delete(id)) },
+      async wissel({ schrijf = {}, weg = {} }) { for (const [s, ids] of Object.entries(weg)) ids.forEach(id => st[s].delete(id)); for (const [s, l] of Object.entries(schrijf)) l.forEach(r => st[s].set(r.id, { ...r })) },
       rij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p }
     },
     cursors: { get: t => c.get(t) || null, set: (t, v) => c.set(t, v) },

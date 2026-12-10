@@ -14,6 +14,8 @@
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { startSync, naWijziging } from './sync.js';
+import { adopteer, kopieBesluit, tel } from './adopt.js';
+import { LOKAAL } from '../auth/local.js';
 import { alleInstellingen } from '../settings.js';
 import {
   nu, isUuid, nieuwId, docVan, filmWijzigingen, zachtWeg, zelfdeInhoud,
@@ -84,6 +86,7 @@ export const store = {
     try { await laden(); } catch (e) { filmsOk = false; }
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
+    if (filmsOk) ruimAdoptKopieOp();
     startSync();
     emit({ type: 'init' });
     return { filmsOk };
@@ -205,6 +208,25 @@ export const store = {
   },
 
   /**
+   * Bij de eerste login (fase 1): de lokale gegevens overzetten naar `account` (eerst een kopie; met de server
+   * samenvoegen als het account al gegevens heeft). Daarna is dit account de gebruiker van de cache.
+   * → {overgezet, samengevoegd, fout?}; bij fout 'kopie' is er niets veranderd en blijft de app lokaal.
+   */
+  async zetOverNaar(account, server) {
+    klaar();
+    const vanLokaal = r => r && r.user_id === LOKAAL.id;
+    const uit = await adopteer({
+      lokaal: { alle: async s => (await local.alleRecords(s)).filter(vanLokaal), wissel: local.wissel, rij: inRij },
+      server,
+      kopie: { bewaar: o => localStorage.setItem(ADOPT_KOPIE, JSON.stringify(o)) }
+    }, account);
+    if (uit.fout) return uit;
+    user = { id: account, lokaal: false };
+    await inRij(laden); emit({ type: 'sync', omlaag: uit.overgezet });
+    return uit;
+  },
+
+  /**
    * Sync met de server starten (fase 1, na inloggen; core/auth roept dit aan). server = adapter (zie sync.js),
    * luister = koppelt 'nu synchroniseren' aan online/app weer voor. Na een sync met wijzigingen: seintje {type:'sync'}.
    * Geeft een stop-functie terug (uitloggen).
@@ -230,6 +252,17 @@ export const store = {
 
   askPersist: local.askPersist
 };
+
+/** De kopie van vóór het overzetten: 30 dagen bewaren, daarna weg als het account minstens zoveel heeft (adopt.js). */
+const ADOPT_KOPIE = 'kb-adopt-kopie';
+function ruimAdoptKopieOp() {
+  let k = null; try { k = JSON.parse(localStorage.getItem(ADOPT_KOPIE)) } catch (e) { return }
+  if (!k || k.account !== user.id) return;
+  const nu = { films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] };
+  const b = kopieBesluit(k, tel(nu));
+  if (b === 'opruimen') localStorage.removeItem(ADOPT_KOPIE);
+  if (b === 'te-weinig') console.warn('Kopie van vóór het overzetten blijft staan: het account heeft minder records dan toen.');
+}
 
 /** Sync-cursors (servertijd per tabel) voor één account, in localStorage. 'Alles wissen' haalt ze weg (kb-*). */
 function syncCursors(id) {

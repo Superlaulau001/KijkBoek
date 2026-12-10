@@ -123,6 +123,24 @@ export async function verwijder(per) {
   });
 }
 
+/** Schrijven en weghalen in één transactie (overzetten naar een account: nooit half). */
+export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
+  const stores = [...new Set([...Object.keys(nieuw), ...Object.keys(weg)])].filter(s => (nieuw[s] || []).length || (weg[s] || []).length);
+  if (!stores.length) return;
+  if (reserve) {
+    const m2 = {};
+    for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
+    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
+    Object.assign(mem, m2);
+    return;
+  }
+  await new Promise((res, rej) => {
+    const t = db.transaction(stores, 'readwrite');
+    for (const s of stores) { const st = t.objectStore(s); (weg[s] || []).forEach(id => st.delete(id)); (nieuw[s] || []).forEach(x => st.put(x)); }
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+  });
+}
+
 /**
  * Alles wissen, echt (niet zacht): alle eigen gegevens, het archief (oude store 'films', kb-voor-v3)
  * en alle kb-*-sleutels, behalve BLIJFT_BIJ_WISSEN. De TMDB-cache blijft staan.

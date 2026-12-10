@@ -1,6 +1,6 @@
 # Plan: fase 1, Supabase (accounts, sync, server)
 
-Status: **in uitvoering** op branch `fase1` (1a af: `servervorm.js`, `samenvoegen.js`). Oorspronkelijk concept, geschreven in de nacht van 10 op 11 december 2026 (nachtwerk G1). Nog niets goedgekeurd, nog niets gebouwd.
+Status: **in uitvoering** op branch `fase1`. Deel 1 af (10 december): `servervorm.js`, `samenvoegen.js`, `sync.js` (getest tegen een nep-server, `test/hulp/nepserver.js`) en `adopt.js` (ook gecontroleerd met een kopie van de echte backup: 154 films, 149 kijkbeurten, niets kwijt, 0 TMDB-titels op de server). Oorspronkelijk concept, geschreven in de nacht van 10 op 11 december 2026 (nachtwerk G1). Nog niets goedgekeurd, nog niets gebouwd.
 Er is niets aan Supabase gevraagd of veranderd voor dit plan. Of er al een project in Frankfurt bestaat, staat er dus niet in.
 Zie ook [roadmap.md](roadmap.md) (fase 1), [plan-basis.md](plan-basis.md) (de vorm van dit plan) en [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -110,7 +110,7 @@ Bestaande gebruikers (PWA, iOS-testapp) hebben records met `user_id = 'lokaal'`.
    - Kijkbeurten: allebei houden. Dubbele (zelfde film, datum, cijfer en `at`; dat gebeurt als beide toestellen uit dezelfde backup komen) worden één.
    - Lijsten met dezelfde id: de nieuwste. Voorkeuren: `diensten`, `mensen` en `swipeNee` worden samengevoegd (niets kwijt).
    - Server-gegevens worden bij het overzetten **nooit** gewist.
-4. De lokale 'lokaal'-records blijven 30 dagen als archief staan (zelfde aanpak als `archief.js`), daarna weg, maar alleen als de server minstens zoveel heeft.
+4. Archief: een record heeft één id, dus de 'lokaal'-versie kan niet naast de account-versie blijven staan. Daarom is de kopie van punt 1 (`kb-adopt-kopie`, met aantallen) het archief: 30 dagen bewaren, daarna weg, maar alleen als het account minstens zoveel levende films, kijkbeurten en lijsten heeft (`kopieBesluit` in `adopt.js`). Overzetten zelf gebeurt in één transactie (`local.wissel`): nooit half.
 5. **Test:** met een kopie van de echte backup en een nep-server in het geheugen (dezelfde functies als de echte sync). Daarna met twee testaccounts op het testproject. Geen echte gegevens van Laurens op de server vóór akkoord.
 
 ## Inloggen (`core/auth/supabase.js`, `features/account`)

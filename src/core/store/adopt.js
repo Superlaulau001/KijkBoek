@@ -1,5 +1,87 @@
-// Bij de eerste login (fase 1): de lokale records van gebruiker 'lokaal' overzetten naar het account,
-// zonder verlies. Daarna synchroniseert sync.js ze naar Supabase.
+// Bij de eerste login (fase 1): de lokale records (user_id 'lokaal') overzetten naar het account, zonder verlies.
+// Daarna stuurt sync.js ze naar de server. Zie docs/plan-fase1.md ('Overzetten bij de eerste login').
+// Net als sync.js zonder IndexedDB en Supabase: de motor krijgt adapters mee (test/adopt.test.js).
+//
+//   lokaal: { alle(store) → records met user_id 'lokaal', wissel({schrijf: {store: [..]}, weg: {store: [ids]}}) in één
+//             transactie, rij(fn) }
+//   server: { haal(tabel, {vanaf, naId, limiet}) }   (zelfde als bij sync.js)
+//   kopie:  { bewaar(obj) } → gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
+import { TABELLEN, VOLGORDE, vanServer } from './servervorm.js';
+import { filmSamen, logsSamen, lijstSamen, voorkeurSamen } from './samenvoegen.js';
+import { PAGINA } from './sync.js';
 
-/** Zet lokale gegevens over naar `userId`. Geeft het aantal overgezette records terug. Nu: niets. */
-export async function adoptLocal(userId) { void userId; return 0; }
+export const KOPIE_DAGEN = 30;
+
+async function alleVanServer(server, tabel) {
+  const uit = []; let vanaf = null, naId = null;
+  for (;;) {
+    const p = await server.haal(tabel, { vanaf, naId, limiet: PAGINA });
+    uit.push(...p);
+    if (p.length < PAGINA) return uit;
+    vanaf = p[p.length - 1].updated_at; naId = p[p.length - 1].id;
+  }
+}
+
+/** Aantal levende (niet verwijderde) records per store. */
+export const tel = per => Object.fromEntries(VOLGORDE.map(s => [s, (per[s] || []).filter(r => !r.deleted_at).length]));
+
+/**
+ * Lokaal + server → wat er voor het account op het toestel moet komen. Puur.
+ * lokaal en server: {store: [records]} (server al via vanServer, dus dirty 0). Lokale records krijgen het account
+ * en dirty 1 (gaan omhoog); samengevoegde ook. Wat alleen op de server staat, blijft zoals het is.
+ */
+export function samenVoorAccount(lokaal, server, account) {
+  const vanMij = r => ({ ...r, user_id: account, dirty: 1 });
+  const uit = { films_v3: [], logs: [], lists: [], prefs: [] };
+  const opSleutel = (l, k) => new Map(l.map(r => [r[k], r]));
+  const levend = l => (l || []).filter(r => !r.deleted_at);
+  // films op key, lijsten op id, voorkeuren op naam: samen, alleen lokaal, of alleen server
+  const paren = [['films_v3', 'key', filmSamen], ['lists', 'id', lijstSamen], ['prefs', 'name', voorkeurSamen]];
+  for (const [s, k, samen] of paren) {
+    const srv = opSleutel(server[s] || [], k), gehad = new Set();
+    for (const r of levend(lokaal[s])) {
+      const t = srv.get(r[k]);
+      if (t && !t.deleted_at) { uit[s].push(vanMij(samen(r, t))); gehad.add(r[k]) } else uit[s].push(vanMij(r));
+    }
+    for (const t of server[s] || []) if (!gehad.has(t[k]) && !(t.deleted_at && (lokaal[s] || []).some(r => r[k] === t[k]))) uit[s].push(t);
+  }
+  // kijkbeurten: allemaal houden, echte dubbelen één keer (die van de server gaat voor)
+  const srvLogs = server.logs || [], vanServerIds = new Set(srvLogs.map(l => l.id));
+  for (const l of logsSamen(levend(lokaal.logs), srvLogs)) uit.logs.push(vanServerIds.has(l.id) ? l : vanMij(l));
+  for (const l of srvLogs) if (l.deleted_at) uit.logs.push(l);   // tombstones van de server blijven tombstones
+  return uit;
+}
+
+/**
+ * Overzetten. → {overgezet, samengevoegd, fout?}
+ *   fout 'kopie': de kopie vooraf lukte niet; er is niets veranderd.
+ * Server-gegevens worden nooit gewist. Lokale records met user_id 'lokaal' verdwijnen pas in dezelfde transactie
+ * waarin hun opvolgers (met het account) worden geschreven.
+ */
+export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now()) {
+  return lokaal.rij(async () => {
+    const mijn = {}; for (const s of VOLGORDE) mijn[s] = await lokaal.alle(s);
+    const n = VOLGORDE.reduce((a, s) => a + mijn[s].length, 0);
+    if (!n) return { overgezet: 0, samengevoegd: false };
+    try { kopie.bewaar({ at: nu, account, aantal: tel(mijn), records: mijn }) } catch (e) { return { overgezet: 0, samengevoegd: false, fout: 'kopie' } }
+    const srv = {};
+    for (const s of VOLGORDE) srv[s] = (await alleVanServer(server, TABELLEN[s])).map(r => vanServer(s, r));
+    const samengevoegd = VOLGORDE.some(s => srv[s].length);
+    const nieuw = samenVoorAccount(mijn, srv, account);
+    const weg = Object.fromEntries(VOLGORDE.map(s => [s, mijn[s].map(r => r.id)]));
+    await lokaal.wissel({ schrijf: nieuw, weg });
+    return { overgezet: n, samengevoegd };
+  });
+}
+
+/**
+ * Mag de kopie van vóór het overzetten weg? Na 30 dagen, en alleen als het account nu minstens zoveel levende
+ * films, kijkbeurten en lijsten heeft als er toen lokaal waren (anders blijft hij staan, met een waarschuwing).
+ * → 'geen' | 'wachten' | 'opruimen' | 'te-weinig'
+ */
+export function kopieBesluit(kopie, aantalNu, nu = Date.now()) {
+  if (!kopie) return 'geen';
+  if (nu - kopie.at < KOPIE_DAGEN * 864e5) return 'wachten';
+  const toen = kopie.aantal || {};
+  return ['films_v3', 'logs', 'lists'].every(s => (aantalNu[s] || 0) >= (toen[s] || 0)) ? 'opruimen' : 'te-weinig';
+}
