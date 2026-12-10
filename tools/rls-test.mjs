@@ -9,10 +9,11 @@
 // en over te schrijven (moet allemaal mislukken of niets raken); niet ingelogd ziet niemand iets. Daarna ruimt het
 // script alles op wat het zelf maakte. Draait nooit op het echte project.
 import { createClient } from '@supabase/supabase-js';
-import { SUPABASE } from '../src/core/auth/project.js';
+import { PROJECTEN } from '../src/core/auth/project.js';
 
-const TESTPROJECT = 'ozdkidllkamoddzpiedu';
-if (!SUPABASE.url.includes(TESTPROJECT)) { console.error('Weigert: src/core/auth/project.js wijst niet naar het testproject.'); process.exit(1) }
+// altijd het testproject, ook als de app (SUPABASE) al naar het echte project wijst
+const SUPABASE = PROJECTEN.test;
+if (SUPABASE.ref !== 'ozdkidllkamoddzpiedu') { console.error('Weigert: alleen op het testproject.'); process.exit(1) }
 
 const anoniem = process.argv.includes('--anoniem');
 const env = process.env;

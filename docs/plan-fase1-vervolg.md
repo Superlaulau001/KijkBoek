@@ -31,6 +31,17 @@ verandert, iets deployt of bestanden verwijdert.
   Daardoor wordt de app-taal niet meer bij het account bewaard (werd alleen daarvoor gebruikt); `privacy.html` bijgewerkt.
 
 **A3. Het echte project klaarzetten** (⚠️ akkoord nodig, per stap)
+- **Voorbereid (10 december, alleen gelezen):** het echte project is leeg en actief (geen tabellen, migraties of
+  functies; Postgres 17, eu-central-1). `config diff` toont precies de 13 bedoelde verschillen (dezelfde als bij het
+  testproject, nu met Engelse onderwerpen en Brevo). `db push --dry-run` bewust niet gedaan: de CLI maakt daarvoor een
+  tijdelijke inlogrol in de database aan, en dat is al een wijziging. De opdrachten, op volgorde (pas na akkoord):
+  ```
+  npx supabase config push --remote=ksqfctahbxokhbykkuwu --yes
+  npx supabase db push --remote=ksqfctahbxokhbykkuwu --yes
+  npx supabase functions deploy account-verwijderen --remote=ksqfctahbxokhbykkuwu --use-api --no-verify-jwt --yes
+  npx supabase db advisors --remote=ksqfctahbxokhbykkuwu --level warn
+  ```
+  Daarna alleen lezen: tabellen, policies en de cron-taak controleren via de Supabase-koppeling.
 - Het echte project is `ksqfctahbxokhbykkuwu` (Frankfurt). Eerst alleen lezen: wat staat er nu op?
   - `config push`: dezelfde instellingen als het testproject, met Brevo en de Engelse mails;
   - `db push`: migratie 1 en 2;
@@ -41,6 +52,9 @@ verandert, iets deployt of bestanden verwijdert.
 - `supabase/.env` (Brevo) geldt voor beide projecten; je hoeft niets nieuws in te vullen.
 
 **A4. De app naar het echte project** (code, geen akkoord nodig; pas bouwen na A3)
+- **Voorbereid:** `project.js` heeft nu beide projecten (`PROJECTEN.test` en `PROJECTEN.echt`, met de publishable key
+  van het echte project); `rls-test.mjs` gebruikt altijd het testproject. A4 is daardoor: `SUPABASE = PROJECTEN.echt`
+  en de twee vlaggen aan. Nog niet gedaan, want dan vraagt een tussentijdse build om in te loggen bij een leeg project.
 - `src/core/auth/project.js` naar het echte project (de CSP volgt vanzelf). `flags.accounts` en `flags.overzetten` aan.
 - Het testproject blijft bestaan voor latere tests (`rls:test` en `db:test` blijven daarheen wijzen).
 
