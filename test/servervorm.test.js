@@ -53,13 +53,28 @@ test('voorkeuren: makers alleen met id, diensten en mascotte gewoon', () => {
 });
 
 test('controleer: zelfde grenzen als de database', () => {
-  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', rating: 77 }), ['rating']);
-  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', rating: 102 }), ['rating']);
-  assert.deepEqual(controleer('films_v3', { id: 'lokaal-1', key: 'm1', rating: null }), ['id']);
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', film_id: 1, rating: 77 }), ['rating']);
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', film_id: 1, rating: 102 }), ['rating']);
+  assert.deepEqual(controleer('films_v3', { id: 'lokaal-1', key: 'm1', film_id: 1, rating: null }), ['id']);
   assert.deepEqual(controleer('logs', { id: ID, film_key: 'm1', r: 10, d: '10-12-2026' }), ['d']);
   assert.deepEqual(controleer('logs', { id: ID, film_key: 'm1', r: 10, rev: 'x'.repeat(20001) }), ['rev']);
   assert.deepEqual(controleer('lists', { id: ID, name: '', items: [] }), ['name']);
   assert.deepEqual(controleer('prefs', { id: ID, name: 'geheim', value: 1 }), ['name']);
+  // wat de database ook weigert (anders blijft één rij de hele brok tegenhouden)
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'mabc', film_id: 'abc' }), ['key', 'film_id']);   // oude backup met tekst-id
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1' }), ['film_id']);
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', film_id: '550' }), []);                      // getal als tekst mag
+  assert.deepEqual(controleer('logs', { id: ID, film_key: 'm1', d: '2026-02-30' }), ['d']);                 // bestaat niet
+  assert.deepEqual(controleer('logs', { id: ID, film_key: 'm1', d: '2024-02-29' }), []);                    // schrikkeljaar
+  assert.deepEqual(controleer('logs', { id: ID, film_key: 'x1', at: 'gisteren' }), ['film_key', 'at']);
+  assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', film_id: 1, fav: true }), ['fav']);
+  assert.deepEqual(controleer('prefs', { id: ID, name: 'mensen', value: { name: 'X' } }), ['value']);
+});
+
+test('naarServer: tijdstempel met een fractie wordt een heel getal (bigint)', () => {
+  const rij = naarServer('films_v3', { id: ID, key: 'm1', film_id: 1, custom: false, upd: 1733000000000.6, watchAt: 5.2, ...META });
+  assert.equal(rij.upd, 1733000000001); assert.equal(rij.watch_at, 5);
+  assert.deepEqual(controleer('films_v3', rij), []);
 });
 
 test('tabellen en volgorde: films vóór kijkbeurten', () => {

@@ -27,8 +27,32 @@ const per = () => Object.fromEntries(VOLGORDE.map(s => [s, []]));
 const eigenIdsVan = films => new Set(films.filter(f => f.custom || Number(f.film_id) >= EIGEN_ID_VANAF).map(f => Number(f.film_id)));
 
 /**
+ * Weigerde de database de rij zelf, of lag het aan netwerk, sessie of server? Alleen het eerste ligt aan een rij.
+ * SQLSTATE: 21 (zelfde sleutel twee keer in één brok), 22 (ongeldige waarde), 23 (check, not null), P0 (grens per
+ * account). Niet: 23503 (account bestaat niet meer) en 42501 (geen rechten, bijv. zonder sessie): dat geldt voor alles.
+ */
+export const geweigerd = e => !!e && typeof e.code === 'string' && /^(21|22|23|P0)[0-9A-Z]{3}$/.test(e.code) && e.code !== '23503';
+
+/** Rijen die de database weigerde: store:id → updated_at op dat moment. Pas opnieuw proberen als het record verandert
+ *  (of na het herstarten van de app), zodat één slechte rij niet elke ronde tientallen verzoeken kost. */
+const afgewezen = new Map();
+
+/** Een brok versturen. Weigert de database hem, dan in tweeën en opnieuw, tot de rij(en) die niet mogen gevonden zijn:
+ *  die blijven dirty, de rest gaat gewoon mee. Andere fouten (geen netwerk): gooien, de hele ronde later opnieuw. */
+async function stuurVeilig(server, tabel, brok, afwijzen) {
+  try { return await server.stuur(tabel, brok.map(([, rij]) => rij)) }
+  catch (e) {
+    if (!geweigerd(e)) throw e;
+    if (brok.length === 1) { afwijzen(brok[0][0], e.code); return [] }
+    const h = Math.ceil(brok.length / 2);
+    return [...await stuurVeilig(server, tabel, brok.slice(0, h), afwijzen), ...await stuurVeilig(server, tabel, brok.slice(h), afwijzen)];
+  }
+}
+
+/**
  * Omhoog: alle dirty records, per tabel in brokken. Een record dat intussen opnieuw gewijzigd is, blijft dirty.
  * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
+ * Wat ongeldig is of door de database geweigerd wordt, blijft dirty en staat in fouten; de rest gaat wel mee.
  * → {aantal, fouten: [{store, id, velden}]}
  */
 async function omhoog({ lokaal, server }) {
@@ -39,10 +63,13 @@ async function omhoog({ lokaal, server }) {
     const goed = [];
     for (const r of vuil) {
       const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);
-      if (f.length) fouten.push({ store, id: r.id, velden: f }); else goed.push([r, rij]);
+      if (f.length) fouten.push({ store, id: r.id, velden: f });
+      else if (afgewezen.get(store + ':' + r.id) === r.updated_at) fouten.push({ store, id: r.id, velden: ['server'] });
+      else goed.push([r, rij]);
     }
+    const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, velden: ['server:' + code] }) };
     for (const brok of brokken(goed, BROK)) {
-      const terug = await server.stuur(TABELLEN[store], brok.map(([, rij]) => rij));
+      const terug = await stuurVeilig(server, TABELLEN[store], brok, afwijzen);
       const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
       await lokaal.rij(async () => {
         const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));
@@ -77,13 +104,16 @@ async function ruimTombstonesOp({ lokaal }, nu) {
  * Omlaag: per tabel alles na de cursor (met 5 minuten overlap), in pagina's. Samenvoegen met samenvoegen.js.
  * Was de laatste sync langer dan 90 dagen geleden, dan alles ophalen en wat lokaal schoon is maar op de server
  * ontbreekt weghalen (die tombstones zijn op de server al opgeruimd).
+ * De cursor: {at, id} = de laatste rij die binnenkwam (servertijd), gesynct = wanneer dit toestel voor het laatst
+ * ophaalde (klok van het toestel). Die twee niet mengen: de klok van een toestel kan voor- of achterlopen.
  * → aantal records dat lokaal veranderde
  */
 async function omlaag({ lokaal, server, cursors }, nu) {
   let aantal = 0;
   for (const store of VOLGORDE) {
     const tabel = TABELLEN[store], c = cursors.get(tabel);
-    const volledig = !!c && nu - Date.parse(c.at) > VOLLEDIG_DAGEN * DAG;
+    // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
+    const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     let vanaf = c && !volledig ? new Date(Date.parse(c.at) - OVERLAP_MS).toISOString() : null, naId = null;
     const rijen = [];
     for (;;) {
@@ -113,8 +143,9 @@ async function omlaag({ lokaal, server, cursors }, nu) {
       aantal += schrijf.size + weg.size;
     });
     const laatste = rijen.reduce((m, r) => (!m || r.updated_at > m.updated_at || (r.updated_at === m.updated_at && r.id > m.id) ? r : m), null);
-    if (laatste) cursors.set(tabel, { at: laatste.updated_at, id: laatste.id });
-    else if (volledig) cursors.set(tabel, { at: new Date(nu).toISOString(), id: null });   // leeg op de server: niet elke keer opnieuw volledig
+    // na een volledige ronde staat de laatste rij vaak nog steeds lang geleden: gesynct voorkomt dat elke ronde volledig wordt
+    if (laatste) cursors.set(tabel, { at: laatste.updated_at, id: laatste.id, gesynct: nu });
+    else if (c) cursors.set(tabel, { ...c, gesynct: nu });
   }
   return aantal;
 }

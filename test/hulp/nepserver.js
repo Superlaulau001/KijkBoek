@@ -8,7 +8,7 @@
 export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1' } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
-  let klok = start, offline = false, voorStuur = null, gewistOp = null;
+  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0;
   const tik = () => new Date(++klok).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
@@ -17,11 +17,18 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     /** Wordt aangeroepen vlak voordat de server een brok bewaart (om 'intussen gewijzigd' na te bootsen). */
     voorStuur(fn) { voorStuur = fn },
     zetKlok(ms) { klok = ms },
+    /** Zoals een check in de database: fn(tabel, rij) → SQLSTATE (bijv. '23514') of niets. Eén foute rij = de hele opdracht weg. */
+    weiger(fn) { weiger = fn },
+    /** Hoe vaak stuur() is aangeroepen (ook geweigerd). */
+    get keerGestuurd() { return keerGestuurd },
     /** Rij met de hand op de server zetten (bijv. een andere app, of een late transactie). */
     zet(tabel, rij) { tabellen[tabel].set(rij.id, kopie(rij)) },
     async stuur(tabel, rijen) {
       if (offline) throw new Error('offline');
+      keerGestuurd++;
       if (voorStuur) await voorStuur(tabel, rijen);
+      const code = weiger && rijen.map(r => weiger(tabel, r)).find(Boolean);
+      if (code) throw Object.assign(new Error('geweigerd door de database'), { code });
       const t = tabellen[tabel], u = UNIEK[tabel];
       return rijen.map(r => {
         const bestaand = u ? [...t.values()].find(x => x[u] === r[u]) : t.get(r.id);

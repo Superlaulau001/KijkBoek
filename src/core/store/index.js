@@ -88,8 +88,7 @@ export const store = {
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
     if (filmsOk) ruimAdoptKopieOp();
-    startSync();
-    emit({ type: 'init' });
+    emit({ type: 'init' });   // de sync start pas na het inloggen (core/sessie.js → koppelSync)
     return { filmsOk };
   },
 
@@ -269,7 +268,10 @@ export const store = {
     const stop = stopSync = startSync({ lokaal, server, cursors: syncCursors(user.id) }, {
       luister, onFout,
       // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
-      onKlaar: uit => { laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }) }
+      onKlaar: uit => {
+        laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
+        if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
+      }
     });
     return stop;
   },

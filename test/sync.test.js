@@ -41,6 +41,45 @@ test('ongeldige records gaan niet mee en blijven dirty; de rest wel', async () =
   assert.equal(s.tabellen.films.size, 1); assert.equal(a.st.films_v3.get(slecht.id).dirty, 1);
 });
 
+test('de database weigert één rij: de rest gaat mee, omlaag loopt door, en die rij wordt niet elke ronde opnieuw geprobeerd', async () => {
+  const s = nepServer(), slecht = film('m66'), goed1 = film('m61'), goed2 = film('m62');
+  s.weiger((tabel, r) => (r.key === 'm66' ? '23514' : null));
+  s.zet('lijsten', { id: uuid(), name: 'Van elders', items: [], extra: {}, user_id: 'acc-1', created_at: T0, updated_at: '2026-12-10T11:00:00.000Z', deleted_at: null });
+  const a = nepToestel({ films_v3: [goed1, slecht, goed2] });
+  const uit = await syncEenKeer(ctx(a, s), NU);
+  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['server:23514'] }]);
+  assert.equal(s.tabellen.films.size, 2);
+  assert.equal(a.st.films_v3.get(slecht.id).dirty, 1); assert.equal(a.st.films_v3.get(goed1.id).dirty, 0);
+  assert.equal(a.st.lists.size, 1, 'omlaag liep gewoon door');
+  const voor = s.keerGestuurd, uit2 = await syncEenKeer(ctx(a, s), NU);
+  assert.equal(s.keerGestuurd, voor, 'de geweigerde rij gaat niet elke ronde opnieuw');
+  assert.deepEqual(uit2.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['server'] }]);
+  // verandert het record, dan opnieuw proberen (en nu mag het)
+  s.weiger(null);
+  await a.lokaal.schrijf({ films_v3: [{ ...a.st.films_v3.get(slecht.id), rating: 80, updated_at: '2026-12-10T12:10:00.000Z', dirty: 1 }] });
+  const uit3 = await syncEenKeer(ctx(a, s), NU);
+  assert.deepEqual(uit3.fouten, []); assert.equal(s.tabellen.films.size, 3);
+});
+
+test('geen rechten (bijv. zonder sessie) is geen foute rij: de ronde stopt, niets in stukjes opnieuw, alles blijft dirty', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m71'), film('m72')] });
+  s.weiger(() => '42501');
+  await assert.rejects(syncEenKeer(ctx(a, s), NU), /geweigerd/);
+  assert.equal(s.keerGestuurd, 1);
+  assert.ok(waarden(a.st.films_v3).every(f => f.dirty === 1));
+});
+
+test('na een volledige ronde met oude gegevens wordt de volgende ronde niet weer volledig', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m81')] });
+  await syncEenKeer(ctx(a, s), NU);
+  const haal = s.haal, vanafs = [];
+  s.haal = (tabel, o) => { if (tabel === 'films') vanafs.push(o.vanaf); return haal(tabel, o) };
+  await syncEenKeer(ctx(a, s), NU + 100 * 864e5);          // 100 dagen niets veranderd: één keer volledig
+  await syncEenKeer(ctx(a, s), NU + 100 * 864e5 + 60e3);   // een minuut later: gewoon vanaf de cursor
+  assert.equal(vanafs[0], null);
+  assert.ok(vanafs[1], 'de tweede ronde haalt alleen op wat na de cursor kwam');
+});
+
 test('twee toestellen: dezelfde film offline toegevoegd → één film op de server, kijkbeurten van allebei', async () => {
   const s = nepServer();
   const a = nepToestel({ films_v3: [film('m550', { rating: 60, upd: 1 })], logs: [log('m550', { d: '2026-12-01' })] });

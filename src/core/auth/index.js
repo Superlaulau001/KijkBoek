@@ -26,6 +26,4 @@ export function supabase() {
   if (!flags.accounts) return Promise.reject(new Error('Accounts staan uit (flags.accounts).'));
   return import('./supabase.js');
 }
-
-/** Account verwijderen (Apple-eis). Komt in fase 1, deel 6, via een Supabase Edge Function. */
-export async function deleteAccount() { throw new Error('Account verwijderen komt in deel 6.'); }
+// Account verwijderen: core/sessie.js (verwijderAccount) → Edge Function account-verwijderen.

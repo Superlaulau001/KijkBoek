@@ -29,6 +29,8 @@ export const EIGEN_ID_VANAF = 1e11;
 
 /** Natuurlijke sleutel naast het id (uniek per account op de server): films op key, voorkeuren op name. */
 export const SLEUTEL = { films_v3: 'key', prefs: 'name' };
+/** Kolommen van het type bigint (tijdstempels in ms): alleen hele getallen. */
+const HELE_GETALLEN = { films_v3: ['watch_at', 'upd', 'fav'], logs: ['at'], lists: ['at', 'upd'] };
 
 const isEigenId = (id, eigenIds) => (eigenIds && eigenIds.has(Number(id))) || Number(id) >= EIGEN_ID_VANAF;
 
@@ -55,6 +57,8 @@ export function naarServer(store, rec, { eigenIds } = {}) {
     else rij.extra[k] = v;
   }
   if (store === 'logs') rij.d = rij.d || null;   // date-kolom: geen lege tekst
+  // bigint: een tijdstempel met een fractie (oude of geïmporteerde gegevens) afronden, anders weigert de database hem
+  for (const k of HELE_GETALLEN[store] || []) if (typeof rij[k] === 'number' && Number.isFinite(rij[k])) rij[k] = Math.round(rij[k]);
   if (!('deleted_at' in rij)) rij.deleted_at = null;
   return rij;
 }
@@ -78,20 +82,24 @@ export function vanServer(store, rij) {
 
 const cijferOk = v => v === null || v === undefined || (Number.isInteger(v) && v >= 10 && v <= 100 && v % 2 === 0);
 const lengte = v => (v == null ? 0 : JSON.stringify(v).length);
+const FILM_KEY = /^m[0-9]+$/;   // zelfde als films_key_vorm en kijkbeurten_key_vorm
+/** Bestaat de datum echt? (JavaScript maakt van 30 februari stilletjes 2 maart; de database weigert hem.) */
+const echteDatum = d => { const t = Date.parse(d + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(t) && new Date(t).toISOString().slice(0, 10) === d };
 /** Zelfde grenzen als de checks in de database. Geeft een lijst met problemen (leeg = goed). */
 export function controleer(store, rij) {
   const f = [];
   if (!rij.id || !/^[0-9a-f-]{36}$/i.test(rij.id)) f.push('id');
   if (store === 'films_v3') {
-    if (!rij.key) f.push('key');
+    if (!FILM_KEY.test(rij.key || '')) f.push('key');
+    if (!/^[0-9]+$/.test(String(rij.film_id ?? '')) || !Number.isSafeInteger(Number(rij.film_id))) f.push('film_id');
     if (!cijferOk(rij.rating)) f.push('rating');
     if (rij.t != null && String(rij.t).length > 300) f.push('t');
   }
   if (store === 'logs') {
-    if (!rij.film_key) f.push('film_key');
+    if (!FILM_KEY.test(rij.film_key || '')) f.push('film_key');
     if (!cijferOk(rij.r)) f.push('r');
     if (rij.rev != null && String(rij.rev).length > 20000) f.push('rev');
-    if (rij.d != null && !/^\d{4}-\d{2}-\d{2}$/.test(rij.d)) f.push('d');
+    if (rij.d != null && !echteDatum(rij.d)) f.push('d');
   }
   if (store === 'lists') {
     if (!rij.name || String(rij.name).length > 200) f.push('name');
@@ -99,8 +107,10 @@ export function controleer(store, rij) {
   }
   if (store === 'prefs') {
     if (!SERVER_VOORKEUREN.includes(rij.name)) f.push('name');
+    if (rij.name === 'mensen' && rij.value != null && !Array.isArray(rij.value)) f.push('value');
     if (lengte(rij.value) > 1e6) f.push('value');
   }
+  for (const k of HELE_GETALLEN[store] || []) if (rij[k] != null && !Number.isSafeInteger(rij[k])) f.push(k);
   if (lengte(rij.extra) > 1e5) f.push('extra');
   return f;
 }
