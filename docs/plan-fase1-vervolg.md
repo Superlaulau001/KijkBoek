@@ -143,7 +143,13 @@ project precies krijgt wat op het testproject getest is.
 4. Een week zo gebruiken, dan `VITE_TMDB_KEY` uit de build (de rechtstreekse route blijft alleen voor de rooktest
    zonder account) en de vlag standaard aan.
 
-**Nog na te gaan bij B5:** of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
+**B5 stand (11 december):** migratie 3 en de functie staan op het testproject (met akkoord), secret `TMDB_TOKEN` gezet
+door Laurens. `npm run db:test` 17 + 32 + 22; Advisor: alleen de verwachte INFO plus 'leaked password protection'
+(alleen in Pro, zie deel D). `npm run tmdb:test` met een testaccount: alles ✓ (eerste keer 453 ms, uit de cache 127 ms).
+Op de server: teller telt, een volledig filmrecord is 4,5 KB, geldigheid 6 dagen (film met extra's) en 6 uur (lijst),
+cron staat, geen fouten in de logboeken. Rooktest werkt weer (accounts uit via `kb-vlaggen`); alleen verschillen door
+het tijdstip (begroeting, 'Voor jou vandaag').
+**Nog na te gaan bij B5:** (SUPABASE_JWKS staat in de secrets, dus waarschijnlijk asymmetrisch) of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
 zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar is iets trager).
 
 ## Deel C: zoeken via de server (stap 8)

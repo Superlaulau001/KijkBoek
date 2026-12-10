@@ -26,6 +26,10 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 - Ze bevatten ook TMDB-gegevens. Daarom gooit `npm run regels` een `rooktest-*.json` weg die 180 dagen niet is veranderd (6-maandenregel), met een waarschuwing vanaf 150 dagen. Draai je de rooktest lang niet, maak dan gewoon een nieuwe referentie.
 - Elke run krijgt een eigen tijdelijk Chrome-profiel, zodat een vorige run de uitkomst niet beïnvloedt.
 
+## Zonder account
+
+Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder account: vóór elke pagina zet hij `kb-vlaggen` met `accounts` uit (de vlaggen op afstand, `core/opafstand.js`). Je echte account wordt dus nooit gebruikt.
+
 ## Losse stappen proberen
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).

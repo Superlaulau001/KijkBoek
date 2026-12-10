@@ -27,6 +27,9 @@ await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'
 // taal van het 'toestel' (navigator.languages); --lang werkt niet in headless Chrome
 const ver = await send('Browser.getVersion');
 await send('Emulation.setUserAgentOverride', { userAgent: ver.userAgent, acceptLanguage: taal === 'en' ? 'en-US,en' : 'nl-NL,nl' });
+// Sinds fase 1 (A4) vraagt de app om in te loggen. De rooktest test de app zonder account: accounts uit via de
+// vlaggen op afstand (core/opafstand.js leest kb-vlaggen als eerste), vóór elke pagina. Wist de app alles, dan blijft het zo.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}` });
 const out = {};
 if (v2) {
   // eerst een pagina van dezelfde herkomst zonder app-code, daar de oude opslag vullen (zoals op je toestel, met de fix-vlaggen)
