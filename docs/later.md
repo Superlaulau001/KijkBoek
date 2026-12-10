@@ -106,3 +106,11 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Na de noodknop blijven posters die al op het scherm staan zichtbaar tot het volgende scherm; eventueel meteen opnieuw tekenen.
 - `min_versie` toont nu alleen een melding (toast). In de ontwerpfase een echt scherm met een knop naar de App Store.
 
+
+## Website (wens, 11 december)
+
+- Laurens wil later misschien ook een website die precies de app is. De app is al een webapp (Capacitor verpakt hem),
+  dus online zetten is weinig werk (stap 11 + eigen domein in CORS van de functie `tmdb` en de CSP).
+- **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
+  meer posters naast elkaar, film en lijst naast elkaar). Dan kost de website achteraf een paar uur in plaats van 1–3 dagen.
+- Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
