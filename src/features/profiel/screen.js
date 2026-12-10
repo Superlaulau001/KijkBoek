@@ -9,11 +9,12 @@ import { card4 } from '../film/parts.js';
 import { listsRow } from '../lijsten/screen.js';
 import { profileStats, makers, myFilms, years, recentMilestones } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { cijfersMaatje } from '../mascotte/screen.js';
 
 function profileTop() {
   const s = profileStats(), mk = makers();
   const chev = svg('chev', 2).replace('<svg', '<svg class="chev"');
-  return `<div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
+  return `${cijfersMaatje(s.seen)}<div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
     <div class="ptile"><span class="num" style="color:${s.avg ? colorOf(s.avg) : 'var(--mist)'}">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
     <div class="ptile"><span class="num">${s.inYear}</span><small>${t('profiel.inJaar', { y: s.year })}</small></div></div>
   <button class="plink" data-tab="kijk">${svg('kijk', 1.9)}<span><b>${t('profiel.kijklijst')}</b><small>${t('profiel.films', { n: s.watch })}</small></span>${chev}</button>

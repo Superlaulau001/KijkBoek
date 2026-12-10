@@ -36,7 +36,7 @@ if (v2) {
     await new Promise((res,rej)=>{const r=indexedDB.open('kijkboek',2);r.onupgradeneeded=()=>{r.result.createObjectStore('films',{keyPath:'key'});r.result.createObjectStore('meta',{keyPath:'id'})};
       r.onsuccess=()=>{const db=r.result,t=db.transaction('films','readwrite');B.films.forEach(d=>t.objectStore('films').put(d));t.oncomplete=()=>{db.close();res()}};r.onerror=()=>rej(r.error)});
     localStorage.setItem('kb-lijsten',JSON.stringify(B.lijsten||[]));localStorage.setItem('kb-services',JSON.stringify(B.diensten||[]));localStorage.setItem('kb-mensen',JSON.stringify(B.mensen||[]));
-    ['kb-fix-lb1','kb-fix-rw1','kb-fix-sterren1'].forEach(k=>localStorage.setItem(k,'1'));return B.films.length})()`);
+    ['kb-fix-lb1','kb-fix-rw1','kb-fix-sterren1','kb-maatje-welkom'].forEach(k=>localStorage.setItem(k,'1'));return B.films.length})()`);
   await send('Page.navigate', { url }); await sleep(7000);
   out.migratie = await ev(`(async()=>{const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
     const n=s=>new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)});

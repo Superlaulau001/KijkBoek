@@ -1,4 +1,4 @@
-/* Mascotte: de keuze in Instellingen. Alleen tokens uit src/styles/tokens.css. */
+/* Mascotte: de keuze in Instellingen, het keuzescherm en de testplekken. Alleen tokens uit src/styles/tokens.css. */
 .maatjes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ruimte-3); }
 .maatje {
   display: flex; flex-direction: column; align-items: center; gap: var(--ruimte-1);
@@ -8,3 +8,20 @@
 }
 .maatje .mascotte { width: var(--mascotte-keuze); height: var(--mascotte-keuze); }
 .maatje.on { border-color: var(--kleur-accent); color: var(--kleur-tekst); }
+
+/* keuzescherm bij de eerste start */
+.maatje-kies { text-align: center; padding: 0 var(--ruimte-2) var(--ruimte-5); }
+.maatje-kies h2 { font: 700 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
+.maatje-kies p { color: var(--kleur-tekst-zacht); margin: 0 0 var(--ruimte-4); }
+.maatjes.groot .mascotte { width: var(--mascotte-kies); height: var(--mascotte-kies); }
+.maatje-kies .btn { width: 100%; margin-top: var(--ruimte-4); }
+
+/* testplekken (flags.mascottePlekken): maatje met een tekstballon */
+.maatje-groet { display: flex; align-items: center; gap: var(--ruimte-2); margin: var(--ruimte-2) 0 var(--ruimte-3); }
+.maatje-tik { flex: none; padding: 0; background: none; border: 0; }
+.maatje-groet .ballon {
+  position: relative; margin: 0; padding: var(--ruimte-2) var(--ruimte-3); border-radius: var(--radius-lg);
+  background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-md);
+}
+.maatje-groet .ballon b { display: block; color: var(--kleur-tekst); font-size: var(--tekst-lg); }
+.maatje-groet.klein { margin-top: 0; }

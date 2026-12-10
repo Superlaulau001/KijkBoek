@@ -15,7 +15,7 @@ import { forYou, monthStats, recentFilms, favFilms } from './foryou.js';
 import { mascotte } from '../../ui/mascotte.js';
 
 const cards = [];
-/** Kaart op de startpagina, onder 'Voor jou vandaag'. order: laag = hoger op de pagina. fn() → html of ''. */
+/** Kaart op de startpagina, onder 'Voor jou vandaag' (order < 0: helemaal bovenaan). order: laag = hoger op de pagina. fn() → html of ''. */
 export const registerHomeCard = (fn, order = 50) => { cards.push({ fn, order }); cards.sort((a, b) => a.order - b.order) };
 
 const recCard = x => filmCard({ id: x.id, posterHtml: x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.t, false), title: x.t, opKijklijst: !!docOf(x.id)?.watch });
@@ -64,6 +64,7 @@ function freshShelf() {
 }
 
 export function viewHome(m) {
-  m.innerHTML = forYouShelf() + cards.map(c => c.fn()).join('') + favGrid() + recentShelf() + freshShelf()
+  const kaarten = boven => cards.filter(c => (c.order < 0) === boven).map(c => c.fn()).join('');
+  m.innerHTML = kaarten(true) + forYouShelf() + kaarten(false) + favGrid() + recentShelf() + freshShelf()
     + homeShelf(t('start.inBioscoop'), 'cinema') + homeShelf(t('start.binnenkort'), 'soon') + becauseShelf() + monthCard();
 }

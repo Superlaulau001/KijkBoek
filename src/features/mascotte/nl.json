@@ -4,5 +4,19 @@
   "naam": {
     "klapper": "Klapper",
     "spoel": "Spoel"
-  }
+  },
+  "kies": {
+    "kop": "Kies je maatje",
+    "uitleg": "Wie kijkt er met je mee? Tik er een aan. Wisselen kan later altijd in Instellingen.",
+    "klaar": "Klaar"
+  },
+  "groet": {
+    "nacht": "Nog wakker?",
+    "ochtend": "Goedemorgen!",
+    "middag": "Goedemiddag!",
+    "avond": "Goedenavond!",
+    "vraag": "Wat ga je vandaag kijken?"
+  },
+  "cijfers": { "one": "{n} film gezien. Mooi begin!", "other": "{n} films gezien. Ga zo door!" },
+  "tik": "Tik op je maatje"
 }

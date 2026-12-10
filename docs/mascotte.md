@@ -1,7 +1,7 @@
 # Mascotte: de klapper en de spoel (stijlgids)
 
 Twee levende maatjes die bij KijkBoek horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
-Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen. Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
+Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen en een keuzescherm bij de eerste start. Om te testen staat hij ook op Start en Cijfers (`flags.mascottePlekken`, voorlopige plekken). Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
 De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
 ## Keuze
@@ -144,6 +144,8 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
 - **Lege schermen**: het poppetje staat bovenaan `.empty` (96 px, `--mascotte-leeg`).
 - **Melding**: `toast(tekst, { voor: mascotte({ actie: 'klap' }) })` zet hem klein (44 px) vóór de tekst. Na het verdwijnen wordt de melding leeggemaakt, zodat het poppetje stopt.
 - **Keuze** (features/mascotte): Instellingen → 'Je maatje', twee knoppen met elk hun eigen maatje (`figuur` vast). Bewaard als voorkeur `mascotte` in `core/store`: lokaal (IndexedDB, dus bij het opstarten meteen het goede maatje, vóór het eerste scherm) en straks via sync in het account. Zit ook in 'Mijn gegevens downloaden' (`exportAll().mascotte`). Na 'Alles wissen' weer de klapper.
+- **Keuzescherm bij de eerste start**: sheet `maatje-kies`, opent na het openingsscherm (±2,5 s), één keer per toestel (`kb-maatje-welkom` in `core/cache`). Wegvegen = de klapper blijft; 'Klaar' bewaart de keuze. In fase 1 wordt dit deel van het welkom na het inloggen. De rooktest zet `kb-maatje-welkom` vooraf, zodat het scherm de test niet stoort.
+- **Testplekken** (`flags.mascottePlekken`, voorlopig; Laurens kiest later de echte plekken): bovenaan Start een groet naar het uur van de dag met een tekstballon (zwaait 1× per keer dat de app open is), bovenaan Cijfers 'N films gezien' (juicht 1×). Tik op zo'n maatje = de volgende beweging (hallo, klap, juich), om alles te kunnen zien. Kaarten met `order < 0` in `registerHomeCard` staan boven 'Voor jou vandaag'.
 - **Kleuren en maten** staan in `src/styles/tokens.css` (`--mascotte-*`), los van het thema.
 
 ### Opbouw in de app (`src/ui/mascotte/`, elk bestand < 300 regels)
@@ -202,3 +204,4 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - De motor kreeg figuren: de klapper is er één van, de spoel de tweede. Ook nieuw: `kiesFiguur()`, `data-mascotte-figuur`, eigen kaders per figuur, en denkbelletjes, zzz en traan die de ogen volgen.
   - De klapper is hierdoor niet veranderd. Gecontroleerd met dezelfde willekeur en klok: in 11 situaties waren alle 22 poppetjes teken voor teken gelijk aan de versie ervoor.
 - Stap 3 (10 december 2026): ingebouwd. De motor kwam ongewijzigd uit het concept, alleen opgesplitst. Het maatje staat op lege schermen en in de melding na een gelogde film of mijlpaal; de keuze staat in Instellingen. Rooktest nl, en en v2: 0 fouten.
+- Testplekken (10 december 2026): keuzescherm bij de eerste start, groet op Start, regel op Cijfers, tikken voor bewegingen. Achter `flags.mascottePlekken`. Rooktest nl, en en v2: 0 fouten.

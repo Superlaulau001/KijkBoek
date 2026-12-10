@@ -4,5 +4,19 @@
   "naam": {
     "klapper": "Clapper",
     "spoel": "Reel"
-  }
+  },
+  "kies": {
+    "kop": "Pick your buddy",
+    "uitleg": "Who's watching with you? Tap one. You can always switch later in Settings.",
+    "klaar": "Done"
+  },
+  "groet": {
+    "nacht": "Still up?",
+    "ochtend": "Good morning!",
+    "middag": "Good afternoon!",
+    "avond": "Good evening!",
+    "vraag": "What are you watching today?"
+  },
+  "cijfers": { "one": "{n} film watched. Great start!", "other": "{n} films watched. Keep going!" },
+  "tik": "Tap your buddy"
 }

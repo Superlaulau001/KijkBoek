@@ -87,6 +87,8 @@
   --mascotte-leeg: 6rem;      /* 96px: lege lijst of melding */
   --mascotte-melding: 2.75rem; /* 44px: in de korte melding onderin */
   --mascotte-keuze: 4.5rem;   /* 72px: keuze in Instellingen */
+  --mascotte-kies: 7.5rem;    /* 120px: keuzescherm bij de eerste start */
+  --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
 
   /* kleuren: licht (neutraal) */
   --kleur-achtergrond: #F6F7F9;
