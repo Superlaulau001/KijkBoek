@@ -11,7 +11,13 @@ registerActions({
   services: () => show({ k: 'services' }),
   async wipe() {
     const desc = topS();
-    if (desc.confirm) { await wisAlles(); render(); desc.confirm = false; drawTop(); toast(t('instellingen.gewist')); return }
+    if (desc.confirm) {
+      desc.confirm = false;
+      const r = await wisAlles();
+      render(); drawTop();
+      toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
+      return;
+    }
     desc.confirm = true; drawTop();
   }
 });

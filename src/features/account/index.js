@@ -8,15 +8,18 @@ import { addTexts, t } from '../../core/i18n/index.js';
 import { opPoort } from '../../core/sessie.js';
 import { topS, drawTop, closeSheet } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
+import { toast } from '../../core/toast.js';
+import { shareFile } from '../../core/share.js';
+import { APP_NAME } from '../../app.config.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen } from './logic.js';
+import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand } from './logic.js';
 import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, toonPrivacy, sluitPrivacy } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
-let bezigUit = false;
+let bezigUit = false;   // uitloggen, downloaden of verwijderen bezig: niet twee keer tegelijk
 function naarScherm(s) { if (SCHERMEN.includes(s)) { P.scherm = s; tekenPoort() } }
 
 async function opVersturen(e) {
@@ -41,6 +44,27 @@ if (flags.accounts) {
     async poortOpnieuw() {
       const r = await stuurOpnieuw(P.scherm);
       if (r.fout) zetFout(r.fout); else zetMelding(t('account.opnieuwGestuurd'));
+    },
+    async mijnGegevens() {
+      if (bezigUit) return;
+      bezigUit = true;
+      try {
+        const b = await gegevensBestand();
+        await shareFile(b.blob, b.naam, 'application/json', APP_NAME);
+        toast(t(b.volledig ? 'account.gedownload' : 'account.gedownloadOnvolledig'));
+      } catch (e) { toast(t(e && e.name === 'AbortError' ? 'account.nietBewaard' : 'account.downloadMislukt')) }
+      finally { bezigUit = false }
+    },
+    async accountVerwijderen() {
+      const desc = topS(); if (!desc || bezigUit) return;
+      if (!desc.verwijderBevestig) { desc.verwijderBevestig = true; drawTop(); return }
+      bezigUit = true;
+      try {
+        P.email = '';
+        const r = await verwijderAccount();
+        if (r.fout) { desc.verwijderBevestig = false; drawTop(); feedback('fout'); toast(t('account.verwijderFout.' + r.fout)); return }
+        zetMelding(t('account.verwijderd'));   // de poort staat nu open (core/sessie toonPoort)
+      } finally { bezigUit = false }
     },
     poortPrivacy: toonPrivacy,
     poortPrivacyDicht: sluitPrivacy,

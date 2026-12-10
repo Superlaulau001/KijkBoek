@@ -1,7 +1,7 @@
 // Instellingen ('Gegevens'): overzicht van je gegevens, streamingdiensten, bronvermelding en alles wissen.
 // Andere features voegen eigen stukken toe met registerSettingsPart (bijv. dev: backup, import: Letterboxd).
 import { store } from '../../core/store/index.js';
-import { ingelogd } from '../../core/sessie.js';
+import { ingelogd, wisAllesAccount } from '../../core/sessie.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { SERV, provList, provKey, toggleServ } from '../../core/diensten.js';
 import { cacheSet } from '../../core/cache.js';
@@ -76,14 +76,17 @@ export function laadDiensten({ klaar, fout }) {
   return 'bezig';
 }
 
-/** Mag 'Alles wissen'? Niet zolang je met een account bent ingelogd: dan wist het ook de lokale films die apart staan
- *  en haalt de sync het account daarna gewoon terug. Wissen met een account (ook op de server) komt in fase 1, deel 6. */
-export const magWissen = () => !ingelogd();
+/** Ingelogd met een account? Dan wist 'Alles wissen' ook op de server en op je andere toestellen. */
+export const metAccount = () => !!ingelogd();
 
-/** Alles wissen: al je eigen gegevens, echt (zie store.wisAlles). Features luisteren naar {type:'wis'}. */
+/**
+ * Alles wissen, echt. Zonder account: alles op dit toestel (store.wisAlles). Met een account: alles van het account,
+ * eerst op de server en dan hier (core/sessie wisAllesAccount; alleen online). Features luisteren naar {type:'wis'}.
+ * → {ok} of {fout: 'offline' | 'mislukt'}
+ */
 export async function wisAlles() {
-  if (!magWissen()) return;
-  await store.wisAlles().catch(e => console.error('Wissen mislukt:', e));
+  if (metAccount()) return wisAllesAccount();
+  try { await store.wisAlles(); return { ok: true } } catch (e) { console.error('Wissen mislukt:', e); return { fout: 'mislukt' } }
 }
 
 /** Keuzes voor de taal: automatisch (taal van het toestel), Nederlands, English. */

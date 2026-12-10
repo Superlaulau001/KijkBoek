@@ -7,7 +7,7 @@ function nepClient(antwoord = { data: [], error: null }) {
   const log = [];
   const bouwer = (tabel) => {
     const b = { tabel, stappen: [] };
-    for (const m of ['select', 'or', 'gt', 'order', 'limit']) b[m] = (...a) => { b.stappen.push([m, ...a]); return m === 'limit' ? Promise.resolve(antwoord) : b };
+    for (const m of ['select', 'or', 'gt', 'order', 'limit', 'maybeSingle']) b[m] = (...a) => { b.stappen.push([m, ...a]); return m === 'limit' || m === 'maybeSingle' ? Promise.resolve(antwoord) : b };
     log.push(b); return b;
   };
   return { log, from: bouwer, rpc: async (naam, args) => { log.push({ rpc: naam, args }); return antwoord } };
@@ -35,4 +35,15 @@ test('fout van de server: Error met code, zodat de sync het later opnieuw probee
   const s = maakServer(nepClient({ data: null, error: { message: 'JWT expired', code: 'PGRST301', status: 401 } }));
   await assert.rejects(s.haal('films', { limiet: 10 }), e => e.status === 401 && /Ophalen van films: JWT expired/.test(e.message));
   await assert.rejects(s.stuur('films', [{}]), /Versturen naar films/);
+});
+
+test('stand: gewist_op uit account_stand (of null); wisAlles via de rpc wis_alles', async () => {
+  const c = nepClient({ data: { gewist_op: '2026-12-10T19:00:00+00:00' }, error: null }), s = maakServer(c);
+  assert.equal(await s.stand(), '2026-12-10T19:00:00+00:00');
+  assert.equal(c.log[0].tabel, 'account_stand'); assert.deepEqual(c.log[0].stappen, [['select', 'gewist_op'], ['maybeSingle']]);
+  assert.equal(await maakServer(nepClient({ data: null, error: null })).stand(), null, 'nog nooit gewist');
+  const w = nepClient({ data: '2026-12-10T19:00:01+00:00', error: null });
+  assert.equal(await maakServer(w).wisAlles(), '2026-12-10T19:00:01+00:00');
+  assert.deepEqual(w.log[0], { rpc: 'wis_alles', args: undefined });
+  await assert.rejects(maakServer(nepClient({ data: null, error: { message: 'Niet ingelogd', code: '42501' } })).wisAlles(), e => e.code === '42501');
 });

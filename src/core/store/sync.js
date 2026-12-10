@@ -6,7 +6,8 @@
 //             rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een gebruikerswijziging) }
 //   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
-//   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel)
+//   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
+//   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
 //
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint.
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
@@ -119,15 +120,38 @@ async function omlaag({ lokaal, server, cursors }, nu) {
 }
 
 /**
- * Eén volledige sync: omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * Is er op een ander toestel 'Alles wissen' gedaan (migratie 2, wis_alles)? Dan staat er op de server een nieuwere
+ * gewist_op dan dit toestel kent: alles van dit account hier weg (ook wat nog niet verstuurd was: alles wissen is
+ * alles wissen), cursors terug, en daarna gewoon verder (omlaag haalt op wat er sindsdien op de server staat).
+ * De eerste keer op een toestel wordt gewist_op alleen onthouden: wat hier staat, is nieuwer dan dat wissen.
+ * → true als er gewist is
+ */
+async function wasGewist({ lokaal, server, cursors }) {
+  if (!server.stand) return false;
+  const op = (await server.stand()) || '', bekend = cursors.get('gewist');
+  if (!bekend) { cursors.set('gewist', { at: op }); return false }
+  if (!op || op <= bekend.at) return false;   // servertijden van PostgREST zijn als tekst te vergelijken
+  await lokaal.rij(async () => {
+    const weg = per();
+    for (const s of VOLGORDE) weg[s] = (await lokaal.alle(s)).map(r => r.id);
+    await lokaal.verwijder(weg);
+  });
+  for (const s of VOLGORDE) cursors.set(TABELLEN[s], null);
+  cursors.set('gewist', { at: op });
+  return true;
+}
+
+/**
+ * Eén volledige sync: (gewist elders?), omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
- * → {omhoog, omlaag, opgeruimd, fouten}
+ * → {omhoog, omlaag, opgeruimd, fouten, gewist}
  */
 export async function syncEenKeer(ctx, nu = Date.now()) {
+  const gewist = await wasGewist(ctx);
   const up = await omhoog(ctx);
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
   const down = await omlaag(ctx, nu);
-  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten };
+  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten, gewist };
 }
 
 // ---------- wanneer: bij starten, kort na een wijziging, als de verbinding terugkomt, als de app weer voor komt ----------

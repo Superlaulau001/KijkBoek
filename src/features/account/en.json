@@ -62,5 +62,19 @@
   "uitTochKnop": "Log out anyway",
   "codeAlAccount": "Already have an account with this address? Then you won't get an email: just log in.",
   "codeGoed": "The code is correct. Now choose your new password.",
-  "sluiten": "Close"
+  "sluiten": "Close",
+  "downloaden": "Download my data",
+  "gedownload": "Your data has been saved.",
+  "gedownloadOnvolledig": "Saved. Without internet it may not be everything: try again later.",
+  "nietBewaard": "Not saved.",
+  "downloadMislukt": "Downloading didn't work. Please try again.",
+  "verwijderen": "Delete account",
+  "verwijderBevestig": "Tap again: delete account",
+  "verwijderUitleg": "This deletes your account and all your films, ratings, diary entries and lists, on all devices. This can't be undone. Want to keep them? Download your data first.",
+  "verwijderd": "Your account has been deleted, with all your data.",
+  "verwijderFout": {
+    "offline": "No internet: deleting your account only works online. Nothing was deleted.",
+    "niet-ingelogd": "Your session has expired. Log in again and try once more.",
+    "mislukt": "Deleting didn't work. Nothing was deleted, please try again later."
+  }
 }

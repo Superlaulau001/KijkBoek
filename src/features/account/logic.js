@@ -1,9 +1,11 @@
 // Account: de stand van de inlogpoort en wat de knoppen doen. Praat met core/auth (Supabase) en core/sessie.
 // Geen schermen hier: screen.js tekent, index.js koppelt.
 import { supabase } from '../../core/auth/index.js';
-import { naInloggen, uitloggen, ingelogd } from '../../core/sessie.js';
+import { naInloggen, uitloggen, ingelogd, verwijderAccount, mijnGegevens } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
 import { lang } from '../../core/i18n/index.js';
+import { APP_NAME } from '../../app.config.js';
+import { today } from '../../core/format.js';
 
 /** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. */
 export const P = { scherm: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
@@ -60,7 +62,17 @@ export async function stuurOpnieuw(scherm) {
   return scherm === 'nieuw' ? sb.vraagCode(P.email) : sb.stuurOpnieuw(P.email);
 }
 
-export { uitloggen, ingelogd };
+export { uitloggen, ingelogd, verwijderAccount };
 
 /** Voor Instellingen: hoeveel wijzigingen er nog niet op de server staan. */
 export const nietVerstuurd = () => store.status().nietVerstuurd;
+
+/** 'Mijn gegevens downloaden': het bestand (JSON) en of het volledig is. → {blob, naam, volledig} */
+export async function gegevensBestand() {
+  const data = await mijnGegevens();
+  return {
+    blob: new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }),
+    naam: APP_NAME.toLowerCase() + '-gegevens-' + today() + '.json',
+    volledig: data.volledig
+  };
+}

@@ -136,3 +136,30 @@ test('planner: nooit twee tegelijk; seintjes worden samengevoegd', async () => {
   assert.equal(timers.length, 1); timers[0](); await new Promise(r => setTimeout(r, 0));
   assert.equal(gedaan, 1);
 });
+
+test('alles gewist op een ander toestel: hier ook weg (ook niet verstuurd), daarna verder met wat er nu op de server staat', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1'), film('m2')] }), b = nepToestel();
+  await syncEenKeer(ctx(a, s), NU); await syncEenKeer(ctx(b, s), NU);
+  assert.equal(b.st.films_v3.size, 2);
+  assert.equal(a.cursorMap.get('gewist').at, '', 'eerste keer: alleen onthouden (nog nooit gewist)');
+  // B wijzigt nog iets zonder netwerk; A wist alles en bewaart daarna een nieuwe film
+  const f2 = waarden(b.st.films_v3).find(f => f.key === 'm2');
+  await b.lokaal.schrijf({ films_v3: [{ ...f2, rating: 100, dirty: 1 }] });
+  const g = await s.wisAlles();
+  a.cursors.set('gewist', { at: g });   // het toestel dat wist, onthoudt zelf het moment (core/store leegAccount)
+  await a.lokaal.verwijder({ films_v3: [...a.st.films_v3.keys()] });
+  await a.lokaal.schrijf({ films_v3: [film('m3')] });
+  await syncEenKeer(ctx(a, s), NU);
+  const uit = await syncEenKeer(ctx(b, s), NU);
+  assert.equal(uit.gewist, true);
+  assert.deepEqual(waarden(b.st.films_v3).map(f => f.key), ['m3'], 'B heeft alleen wat na het wissen kwam');
+  assert.deepEqual(waarden(s.tabellen.films).map(f => f.key), ['m3'], 'de oude wijziging van B kwam niet terug op de server');
+  assert.equal((await syncEenKeer(ctx(b, s), NU)).gewist, false, 'daarna niet opnieuw');
+});
+
+test('nieuw toestel na een eerder wissen: niets weg, de eigen gegevens gaan gewoon omhoog', async () => {
+  const s = nepServer(); await s.wisAlles();
+  const c = nepToestel({ films_v3: [film('m7')] });
+  const uit = await syncEenKeer(ctx(c, s), NU);
+  assert.equal(uit.gewist, false); assert.equal(c.st.films_v3.size, 1); assert.equal(s.tabellen.films.size, 1);
+});

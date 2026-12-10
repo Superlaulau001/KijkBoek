@@ -8,7 +8,7 @@
 export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1' } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
-  let klok = start, offline = false, voorStuur = null;
+  let klok = start, offline = false, voorStuur = null, gewistOp = null;
   const tik = () => new Date(++klok).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
@@ -31,6 +31,9 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
         return kopie(rij);
       });
     },
+    /** Zoals wis_alles (migratie 2): alles weg, gewist_op = nu. */
+    async wisAlles() { if (offline) throw new Error('offline'); Object.values(tabellen).forEach(t => t.clear()); return gewistOp = tik() },
+    async stand() { if (offline) throw new Error('offline'); return gewistOp },
     async haal(tabel, { vanaf, naId, limiet }) {
       if (offline) throw new Error('offline');
       const na = r => !vanaf || r.updated_at > vanaf || (r.updated_at === vanaf && naId != null && r.id > naId);

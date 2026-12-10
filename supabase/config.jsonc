@@ -455,6 +455,12 @@
     }
   },
 
+  // KijkBoek: Edge Functions. verify_jwt uit: met de nieuwe API-sleutels controleert de functie zelf wie het is
+  // (verwijder.js, via getUser), zoals de documentatie aanraadt.
+  "functions": {
+    "account-verwijderen": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

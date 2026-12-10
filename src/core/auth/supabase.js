@@ -86,6 +86,28 @@ export const nieuwWachtwoord = (email, code, wachtwoord, { codeAlGoed = false } 
 /** Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. */
 export const logUit = () => veilig(async () => uit(await geefClient().auth.signOut({ scope: 'local' })));
 
+/**
+ * Account verwijderen via de Edge Function account-verwijderen (alleen je eigen account; de functie haalt het id uit
+ * de sessie). → {ok} of {fout: 'offline' | 'niet-ingelogd' | 'mislukt'}
+ */
+export const verwijderAccount = () => veilig(async () => {
+  const { error } = await geefClient().functions.invoke('account-verwijderen', { method: 'POST' });
+  if (!error) return { ok: true };
+  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') return { fout: 'offline' };
+  const status = error.context && error.context.status;
+  return { fout: status === 401 ? 'niet-ingelogd' : 'mislukt' };
+});
+
+/** Wat Supabase over je account weet, voor 'Mijn gegevens downloaden' (vers van de server). → object of null (offline) */
+export async function accountInfo() {
+  try {
+    const { data, error } = await geefClient().auth.getUser();
+    if (error || !data || !data.user) return null;
+    const u = data.user, m = u.user_metadata || {};
+    return { id: u.id, email: u.email, aangemaakt: u.created_at, bevestigd: u.email_confirmed_at || null, leeftijd16_op: m.leeftijd16_op || null, taal: m.taal || null };
+  } catch (e) { return null }
+}
+
 /** Huidige sessie (kan verversen via het netwerk). → account of null; offline met een verlopen sessie ook null. */
 export async function sessieAccount() {
   try { const r = await geefClient().auth.getSession(); return wie(r.data?.session) } catch (e) { return null }

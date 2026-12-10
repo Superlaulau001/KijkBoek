@@ -15,8 +15,9 @@ import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { startSync, naWijziging, syncNow } from './sync.js';
 import { adopteer, kopieBesluit, tel } from './adopt.js';
+import { syncCursors, wisCursors, leesKopie, bewaarKopie, wisKopie, wisKopieVan, verwijderVan } from './accountopslag.js';
 import { LOKAAL } from '../auth/local.js';
-import { alleInstellingen } from '../settings.js';
+import { exportVan } from './export.js';
 import {
   nu, isUuid, nieuwId, docVan, filmWijzigingen, zachtWeg, zelfdeInhoud,
   lijstRecord, lijstVan, opAangemaakt, aangemaaktLijst, voorkeurRecord
@@ -190,16 +191,8 @@ export const store = {
   /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
-  /** Al je gegevens in één object ('Mijn gegevens downloaden', AVG). Zelfde vorm als de backup (versie 2);
-   *  swipeNee, instellingen en mascotte kwamen er later bij (oude backups zonder die velden blijven geldig). */
-  exportAll() {
-    return {
-      app: 'KijkBoek', versie: 2, gemaakt: new Date().toISOString(),
-      films: alleFilms(), lijsten: store.lists.all(),
-      diensten: store.prefs.get('diensten', []), mensen: store.prefs.get('mensen', []),
-      swipeNee: store.prefs.get('swipeNee', []), mascotte: store.prefs.get('mascotte', null), instellingen: alleInstellingen()
-    };
-  },
+  /** Al je gegevens in één object (Mijn gegevens downloaden, backup): zie export.js. */
+  exportAll: () => exportVan(store),
 
   /** Stand van zaken: waar staat het ('toestel' | 'reserve' | 'niet-klaar'), online, sync, wie. */
   status() {
@@ -218,7 +211,7 @@ export const store = {
     const uit = await adopteer({
       lokaal: { alle: async s => (await local.alleRecords(s)).filter(vanLokaal), wissel: local.wissel, rij: inRij },
       server,
-      kopie: { bewaar: o => localStorage.setItem(ADOPT_KOPIE, JSON.stringify(o)) }
+      kopie: { bewaar: bewaarKopie }
     }, account);
     if (uit.fout) return uit;
     user = { id: account, lokaal: false };
@@ -232,18 +225,28 @@ export const store = {
     await inRij(laden); emit({ type: 'sync', omlaag: 1 });
   },
 
-  /** Uitloggen: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon). Op de server blijft alles. */
-  async wisAccount() {
+  /**
+   * Uitloggen of account verwijderd: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon).
+   * Bij uitloggen blijft alles op de server, en ook de kopie van vóór het overzetten (vangnet); met ookKopie gaat die mee.
+   */
+  async wisAccount({ ookKopie = false } = {}) {
     klaar();
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
-    await inRij(async () => {
-      const per = {};
-      for (const s of ['films_v3', 'logs', 'lists', 'prefs']) per[s] = (await local.alleRecords(s)).filter(r => r.user_id === id).map(r => r.id);
-      await local.verwijder(per);
-    });
-    try { localStorage.removeItem('kb-sync-' + id) } catch (e) {}
+    await haalWeg(id); wisCursors(id); if (ookKopie) wisKopieVan(id);
     user = LOKAAL; laatsteSync = null; legen(); emit({ type: 'wis' });
+  },
+
+  /**
+   * 'Alles wissen' met een account, nadat de server alles gewist heeft (gewistOp = dat moment, servertijd): hier ook
+   * alles van dit account weg, inclusief de kopie van vóór het overzetten. Je blijft ingelogd; daarna opnieuw koppelSync.
+   */
+  async leegAccount(gewistOp) {
+    klaar();
+    await stopSync(); stopSync = () => {};
+    const id = user.id; if (id === LOKAAL.id) return;
+    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); wisKopieVan(id);
+    legen(); emit({ type: 'wis' });
   },
 
   /**
@@ -266,7 +269,7 @@ export const store = {
     const stop = stopSync = startSync({ lokaal, server, cursors: syncCursors(user.id) }, {
       luister, onFout,
       // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
-      onKlaar: uit => { laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd) emit({ type: 'sync', ...uit }) }
+      onKlaar: uit => { laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }) }
     });
     return stop;
   },
@@ -278,18 +281,13 @@ export const store = {
 };
 
 /** De kopie van vóór het overzetten: 30 dagen bewaren, daarna weg als het account minstens zoveel heeft (adopt.js). */
-const ADOPT_KOPIE = 'kb-adopt-kopie';
 function ruimAdoptKopieOp() {
-  let k = null; try { k = JSON.parse(localStorage.getItem(ADOPT_KOPIE)) } catch (e) { return }
-  if (!k || k.account !== user.id) return;
+  const k = leesKopie(); if (!k || k.account !== user.id) return;
   const nu = { films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] };
   const b = kopieBesluit(k, tel(nu));
-  if (b === 'opruimen') localStorage.removeItem(ADOPT_KOPIE);
+  if (b === 'opruimen') wisKopie();
   if (b === 'te-weinig') console.warn('Kopie van vóór het overzetten blijft staan: het account heeft minder records dan toen.');
 }
 
-/** Sync-cursors (servertijd per tabel) voor één account, in localStorage. 'Alles wissen' haalt ze weg (kb-*). */
-function syncCursors(id) {
-  const k = 'kb-sync-' + id, lees = () => { try { return JSON.parse(localStorage.getItem(k)) || {} } catch (e) { return {} } };
-  return { get: t => lees()[t] || null, set: (t, v) => { try { localStorage.setItem(k, JSON.stringify({ ...lees(), [t]: v })) } catch (e) {} } };
-}
+/** Alle records van één account echt van het toestel (in de schrijfrij). */
+const haalWeg = id => inRij(() => verwijderVan(local, id));

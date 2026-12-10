@@ -26,7 +26,10 @@ const nepSb = {
   geefClient: () => ({}),
   bijAfgemeld: fn => { afmelden = fn; return () => {} },
   sessieAccount: async () => null,
-  logUit: async () => { uitgelogd++; return { ok: true } }
+  logUit: async () => { uitgelogd++; return { ok: true } },
+  verwijderAntwoord: { ok: true },
+  async verwijderAccount() { return this.verwijderAntwoord },
+  accountInfo: async () => ({ id: 'acc-1', email: 'test@voorbeeld.nl', aangemaakt: '2026-12-10T18:00:00Z', leeftijd16_op: '2026-12-10T18:00:00Z', taal: 'nl' })
 };
 sessie.opPoort(() => poorten++);
 const recs = () => JSON.parse(mem.get('kb3-films') || '[]');
@@ -144,4 +147,61 @@ test('uitloggen terwijl er nog een sync-ronde loopt: daarna staat er niets meer 
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'de ronde schreef niets terug na het wissen');
   assert.equal(mem.get('kb-sync-acc-1'), undefined, 'geen cursors teruggeschreven');
   server.voorStuur(null);
+});
+
+test('alles wissen met een account: op de server en hier weg, je blijft ingelogd, en daarna gewoon verder', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
+  await store.films.put({ key: 'm11', id: 11, t: 'Star Wars', custom: false, rating: 90, watch: false, logs: [] });
+  await store.syncNu();
+  assert.ok(server.tabellen.films.size > 0);
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: 1, aantal: {}, records: {} }));
+  const r = await sessie.wisAllesAccount();
+  assert.deepEqual(r, { ok: true });
+  assert.equal(server.tabellen.films.size, 0, 'server leeg');
+  assert.equal(store.films.all().length, 0, 'scherm leeg');
+  assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'toestel leeg');
+  assert.equal(store.status().gebruiker, 'acc-1', 'nog ingelogd');
+  assert.ok(JSON.parse(mem.get('kb-sync-acc-1')).gewist.at, 'dit toestel onthoudt zijn eigen wissen');
+  assert.equal(mem.get('kb-adopt-kopie'), undefined, 'ook de kopie van vóór het overzetten is weg');
+  await store.films.put({ key: 'm12', id: 12, t: 'Nieuw', custom: false, rating: 80, watch: false, logs: [] });
+  await store.syncNu();
+  assert.ok(store.films.get('m12'), 'niet opnieuw gewist door de eigen gewist_op');
+  assert.deepEqual([...server.tabellen.films.values()].map(f => f.key), ['m12']);
+});
+
+test('alles wissen zonder netwerk: niets gewist, sync loopt daarna weer', async () => {
+  server.zetOffline(true);
+  const r = await sessie.wisAllesAccount();
+  assert.ok(r.fout); assert.ok(store.films.get('m12'), 'niets weg');
+  server.zetOffline(false);
+  await store.films.put({ key: 'm13', id: 13, t: 'Forrest Gump', custom: false, rating: 70, watch: false, logs: [] });
+  await store.syncNu();
+  assert.ok([...server.tabellen.films.values()].some(f => f.key === 'm13'), 'sync is weer gestart');
+});
+
+test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alles verstuurd is', async () => {
+  const d = await sessie.mijnGegevens();
+  assert.equal(d.volledig, true);
+  assert.equal(d.account.email, 'test@voorbeeld.nl'); assert.ok(d.account.leeftijd16_op);
+  assert.deepEqual(d.films.map(f => f.key).sort(), ['m12', 'm13']);
+  assert.equal(d.versie, 2);
+});
+
+test('account verwijderen mislukt (offline): er verandert niets', async () => {
+  nepSb.verwijderAntwoord = { fout: 'offline' };
+  const r = await sessie.verwijderAccount();
+  assert.deepEqual(r, { fout: 'offline' });
+  assert.equal(store.status().gebruiker, 'acc-1'); assert.ok(mem.get('kb-account')); assert.ok(store.films.get('m12'));
+  nepSb.verwijderAntwoord = { ok: true };
+});
+
+test('account verwijderen: weg van het toestel, uitgelogd, de poort', async () => {
+  const p = poorten;
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: 1, aantal: {}, records: {} }));
+  const r = await sessie.verwijderAccount();
+  assert.deepEqual(r, { ok: true });
+  assert.equal(poorten, p + 1); assert.equal(mem.get('kb-account'), undefined);
+  assert.ok(!recs().some(x => x.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1'), undefined);
+  assert.equal(mem.get('kb-adopt-kopie'), undefined, 'kopie van het verwijderde account ook weg');
+  assert.equal(store.status().gebruiker, 'lokaal');
 });

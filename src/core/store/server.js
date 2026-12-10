@@ -1,5 +1,5 @@
 // Server-adapter voor de sync (sync.js): praat met de tabellen van migratie 1 via een Supabase-client.
-// De client zelf (met de publishable key en de sessie) maakt core/auth in fase 1, deel 4; hier alleen de vorm.
+// De client zelf (met de publishable key en de sessie) komt uit core/auth/supabase.js; hier alleen de vorm.
 // Zie supabase/migrations/…_eigen_gegevens.sql: versturen via sync_<tabel>(rijen), ophalen op (updated_at, id).
 
 const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren'];
@@ -13,9 +13,21 @@ function gooi(error, wat) {
   e.code = error.code; e.status = error.status; throw e;
 }
 
-/** client = createClient(…) van @supabase/supabase-js. → { stuur, haal } zoals sync.js ze verwacht. */
+/** client = createClient(…) van @supabase/supabase-js. → { stuur, haal, stand, wisAlles } zoals sync.js en core/sessie ze verwachten. */
 export function maakServer(client) {
   return {
+    /** gewist_op van dit account (migratie 2), of null. */
+    async stand() {
+      const { data, error } = await client.from('account_stand').select('gewist_op').maybeSingle();
+      if (error) gooi(error, 'Ophalen van account_stand');
+      return (data && data.gewist_op) || null;
+    },
+    /** Alles van dit account op de server wissen (wis_alles). → het moment van wissen (servertijd) */
+    async wisAlles() {
+      const { data, error } = await client.rpc('wis_alles');
+      if (error) gooi(error, 'Alles wissen');
+      return data;
+    },
     async stuur(tabel, rijen) {
       check(tabel);
       if (!rijen.length) return [];

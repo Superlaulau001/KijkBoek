@@ -1,0 +1,18 @@
+// Edge Function account-verwijderen: zie verwijder.js. Hier alleen de admin-client (secret key uit de omgeving van
+// Supabase, nooit in git of in de app) en Deno.serve. Deploy alleen met akkoord van Laurens (eerst het testproject).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { verwijderAccount } from './verwijder.js';
+
+function geheimeSleutel(): string {
+  try {
+    const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default;
+    if (k) return k;
+  } catch (_e) { /* valt terug op de oude sleutel */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+}
+
+const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', geheimeSleutel(), {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+});
+
+Deno.serve(req => verwijderAccount(req, { admin }));

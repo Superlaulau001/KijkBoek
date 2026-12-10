@@ -25,6 +25,8 @@ function luister(nu) {
   return () => { removeEventListener('online', nu); document.removeEventListener('visibilitychange', zichtbaar) };
 }
 
+const herstartSync = () => { stopSync(); stopSync = store.koppelSync(naarServer(sb.geefClient()), { luister }) };
+
 async function koppel(account) {
   if (flags.overzetten) {
     try { const r = await store.zetOverNaar(account.id, naarServer(sb.geefClient())); if (r.fout) console.warn('Overzetten nog niet gelukt:', r.fout) }
@@ -32,8 +34,7 @@ async function koppel(account) {
   }
   // ook als overzetten (nog) niet lukte: de lokale gegevens blijven dan apart staan en gaan nooit zonder samenvoegen mee
   if (store.status().gebruiker !== account.id) await store.wisselNaar(account.id);
-  stopSync();
-  stopSync = store.koppelSync(naarServer(sb.geefClient()), { luister });
+  herstartSync();
 }
 
 /** Supabase is de sessie echt kwijt (verlopen of op een ander toestel weggehaald): opnieuw inloggen.
@@ -76,4 +77,46 @@ export async function uitloggen({ toch = false } = {}) {
   await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
   await store.wisAccount(); vergeet(); toonPoort();
   return { ok: true };
+}
+
+/**
+ * 'Alles wissen' met een account: eerst op de server (wis_alles, migratie 2; alleen online), dan hier. Andere toestellen
+ * wissen bij hun volgende sync (sync.js, wasGewist). Je blijft ingelogd. Lokale films die niet zijn overgezet
+ * (flags.overzetten uit) blijven staan: die horen niet bij het account. → {ok} of {fout: 'offline' | 'mislukt'}
+ */
+export async function wisAllesAccount() {
+  if (!ingelogd() || !sb) return { fout: 'mislukt' };
+  await stopSync(); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
+  let op;
+  try { op = await naarServer(sb.geefClient()).wisAlles() }
+  catch (e) { herstartSync(); return { fout: globalThis.navigator?.onLine === false ? 'offline' : 'mislukt' } }
+  await store.leegAccount(op);
+  herstartSync();
+  return { ok: true };
+}
+
+/**
+ * Account verwijderen (Apple-eis): via de Edge Function, daarna alles van dit account van het toestel en de poort.
+ * Mislukt het (offline), dan verandert er niets. → {ok} of {fout}
+ */
+export async function verwijderAccount() {
+  if (!ingelogd() || !sb) return { fout: 'mislukt' };
+  await stopSync(); stopSync = () => {};
+  const r = await sb.verwijderAccount();
+  if (r.fout) { herstartSync(); return r }
+  zelfUit = true;
+  await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
+  await store.wisAccount({ ookKopie: true }); vergeet(); toonPoort();
+  return { ok: true };
+}
+
+/**
+ * 'Mijn gegevens downloaden' (AVG): eerst synchroniseren, dan alles wat de app van je heeft plus wat Supabase over je
+ * account weet. Offline of met wijzigingen die nog niet verstuurd zijn: volledig = false (het scherm zegt dat erbij).
+ */
+export async function mijnGegevens() {
+  await store.syncNu();
+  const info = sb ? await sb.accountInfo() : null;
+  const volledig = !!info && !store.status().nietVerstuurd;
+  return { ...store.exportAll(), account: info || ingelogd(), volledig };
 }

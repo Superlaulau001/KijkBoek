@@ -90,5 +90,8 @@ export function accountBlok(desc) {
   <div class="kv"><span>${t('account.ingelogdAls')}</span><b>${esc(a.email)}</b></div>
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>
   ${w ? `<p class="small poort-let">${t('account.uitWaarschuwing', { n: w })}</p>` : ''}
-  <div class="acts">${button({ label: w ? t('account.uitTochKnop') : t('account.uitloggen'), act: 'uitloggen', variant: w ? 'dng' : '' })}</div>`;
+  <div class="acts">${button({ label: w ? t('account.uitTochKnop') : t('account.uitloggen'), act: 'uitloggen', variant: w ? 'dng' : '' })}</div>
+  <div class="acts">${button({ label: t('account.downloaden'), act: 'mijnGegevens' })}</div>
+  ${desc && desc.verwijderBevestig ? `<p class="small poort-let">${t('account.verwijderUitleg')}</p>` : ''}
+  <div class="acts">${button({ label: desc && desc.verwijderBevestig ? t('account.verwijderBevestig') : t('account.verwijderen'), act: 'accountVerwijderen', variant: 'dng' })}</div>`;
 }

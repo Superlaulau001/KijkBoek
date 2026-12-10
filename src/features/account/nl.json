@@ -62,5 +62,19 @@
   "uitTochKnop": "Toch uitloggen",
   "codeAlAccount": "Heb je al een account met dit adres? Dan krijg je geen mail: log dan gewoon in.",
   "codeGoed": "De code klopt. Kies nu je nieuwe wachtwoord.",
-  "sluiten": "Sluiten"
+  "sluiten": "Sluiten",
+  "downloaden": "Mijn gegevens downloaden",
+  "gedownload": "Je gegevens zijn bewaard.",
+  "gedownloadOnvolledig": "Bewaard. Zonder internet is het misschien niet alles: probeer het later nog eens.",
+  "nietBewaard": "Niet bewaard.",
+  "downloadMislukt": "Downloaden is niet gelukt. Probeer het nog eens.",
+  "verwijderen": "Account verwijderen",
+  "verwijderBevestig": "Tik nogmaals: account verwijderen",
+  "verwijderUitleg": "Dit verwijdert je account en al je films, cijfers, kijkbeurten en lijsten, op alle toestellen. Dit kan niet ongedaan worden. Wil je ze bewaren? Download eerst je gegevens.",
+  "verwijderd": "Je account is verwijderd, met al je gegevens.",
+  "verwijderFout": {
+    "offline": "Geen internet: account verwijderen kan alleen online. Er is niets verwijderd.",
+    "niet-ingelogd": "Je sessie is verlopen. Log opnieuw in en probeer het nog eens.",
+    "mislukt": "Verwijderen is niet gelukt. Er is niets verwijderd, probeer het later nog eens."
+  }
 }
