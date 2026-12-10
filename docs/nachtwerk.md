@@ -38,16 +38,16 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### 0. Eerst (verzoek van Laurens, 10 december)
 
-- **01. Elke film kunnen delen** (40 min) — `klaar (samen met 02, zie Verslag)`
+- **01. Elke film kunnen delen** (40 min) — `klaar (commit 5ab7bc0, samen met 02)`
   Nu kan je alleen films delen die je gezien hebt (knop 'Delen' in het filmscherm staat anders uit: `data-act="share"` met `aria-disabled` in `film/screen.js`, kaart in `film/share.js`). Maak delen mogelijk voor elke film. Een film die je nog niet zag krijgt een kaart zonder cijfer en kijkdatum (poster, titel, jaar; staat hij op je kijklijst, dan bijv. 'Op mijn kijklijst'). Nieuwe teksten in nl + en. Test in de browser dat de kaart voor beide soorten films goed wordt gemaakt.
-- **02. Eigen reviews tussen de TMDB-reviews** (60 min) — `klaar (samen met 01, zie Verslag)`
+- **02. Eigen reviews tussen de TMDB-reviews** (60 min) — `klaar (commit 5ab7bc0, samen met 01)`
   Laurens wil dat reviews van gebruikers van de app tussen de reviews komen te staan: eerst die van de app, daarna die van TMDB (sheet `reviews`, `film/reviews.js`). Bouw nu: jouw eigen review(s) (uit je kijkbeurten met reviewtekst) bovenaan, met je cijfer en datum en een label als 'Jouw review', daarna de TMDB-reviews. De knop 'Reviews' moet dan ook werken als er alleen een eigen review is (ook bij zelf toegevoegde films of zonder TMDB). Bouw het als een lijst bronnen in vaste volgorde (eigen → straks andere gebruikers → TMDB), zodat fase 2 er reviews van andere gebruikers tussen kan zetten. **Reviews van andere gebruikers zelf horen bij fase 2**: daarvoor zijn accounts, de server en moderatie nodig (melden, blokkeren, filter: Apple-regel 1.2; staat al in `docs/roadmap.md`, fase 2). Zet in de roadmap bij 'Reviews' de afgesproken volgorde (app-gebruikers eerst, dan TMDB). Teksten nl + en, test voor het samenvoegen.
 
 ### A. Fouten
 
-- **A1. Verwijderknop ontbreekt bij snel geraten films** (45 min) — `open`
+- **A1. Verwijderknop ontbreekt bij snel geraten films** (45 min) — `klaar (niet na te doen, zie Verslag)`
   Laurens ziet bij films die hij via Snel raten als gezien markeerde geen knop "Verwijderen" onder "Eerder gekeken"; in de browser was dat niet na te doen (zie gesprek 10 december). Onderzoek: importeer `backups/kijkboek-backup-2026-12-09.json` in de test-Chrome, raat films snel (met en zonder sterren, ook 'Wil ik zien' en daarna 'Gezien', en Ongedaan maken), en open ze via elke route (Start, Profiel/Films, Dagboek, Zoeken, Kijklijst, een lijst, Cijfers). Kijk ook in de iOS-simulator (`npm run ios:sim`). Klaar: oorzaak gevonden, opgelost en met een test; of een verslag van wat je hebt geprobeerd en welke screenshot of stap Laurens moet aanleveren.
-- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `open`
+- **A2. Studio-snelkeuze 'A24' geeft geen films** (30 min) — `bezig`
   Zoeken → Studio → A24 toont "Geen films gevonden". Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf. Repareer (bijv. bij meerdere treffers de juiste kiezen, of vaste TMDB-id's voor de snelkeuzes), met een test.
 - **A3. Verouderde teksten over een eigen TMDB-sleutel** (20 min) — `open`
   `koppelTmdb` in zoeken, ontdek en dagboek zegt nog "Koppel je TMDB-sleutel bij Gegevens", maar gebruikers vullen geen sleutel meer in. Vervang door een korte melding dat filmgegevens nu niet bereikbaar zijn (nl + en), zonder knop naar Gegevens. Alleen tekst en die knop, verder niets aan het scherm.
@@ -135,3 +135,10 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - Nieuw hulpmiddel `tools/rooktest/probeer.mjs` (losse stappen in een verse test-Chrome), uitgelegd in de README.
 - Rooktest nl en en: alleen het versienummer en 'Voor jou vandaag' (wisselt per run, bekend) verschillen, plus in nl de lijst streamingdiensten-logo's (hangt af van welke TMDB-gegevens al binnen waren). 0 fouten. Referenties bijgewerkt.
 - **Bekijken op de iPhone:** deel een film die je nog niet zag (en een van je kijklijst); schrijf een review en open 'Reviews'.
+
+### A1 (niet na te doen, geen codewijziging)
+
+- **Geprobeerd in de test-Chrome met de echte backup:** snel raten zonder sterren, met sterren (tik op de sterrenbalk), 'Wil ik zien', 'Gezien' + Ongedaan maken, en daarna opnieuw 'Gezien'. Elke snel geraten film toont 'Eerder gekeken' met 'Datum onbekend' en de knop 'Verwijderen'. Daarnaast alle 149 films met kijkbeurten uit de backup één voor één geopend: overal precies één knop per kijkbeurt.
+- **In de code** staat de knop altijd bij elke kijkbeurt (`film/screen.js`, `logsHtml`), ook in de oude app op `main` en in de versie vóór 'Bewerken weg'. Er is geen CSS-regel die hem verbergt. Elke route (Start, Profiel, Dagboek, Zoeken, Kijklijst, lijst, Cijfers) opent hetzelfde filmscherm via `navigate('film', {id})`, dus de route maakt geen verschil.
+- **Niet gedaan:** de iOS-simulator. Daar kan ik 's nachts niet in tikken (geen schermbediening in deze sessie).
+- **Wat Laurens kan aanleveren:** (1) een screenshot van het filmscherm, naar beneden gescrold tot 'Eerder gekeken'; (2) welke film, en of het in de iOS-app (Xcode) of in de webapp in Safari was (de webapp op GitHub Pages is nog de oude app van `main`); (3) het versienummer onderaan Instellingen; (4) liefst een verse backup van de iPhone (Gegevens → backup), dan kan ik precies die film nadoen. Let op: in de backup van 9 december staat nog geen enkele snel geraten film (geen kijkbeurt zonder datum).
