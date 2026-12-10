@@ -11,6 +11,10 @@ const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const PLIST = `<plist><dict>
 \t<key>CFBundleDisplayName</key>
         <string>Oud</string>
+\t<key>UIRequiredDeviceCapabilities</key>
+\t<array>
+\t\t<string>armv7</string>
+\t</array>
 \t<key>UISupportedInterfaceOrientations</key>
 \t<array>
 \t\t<string>UIInterfaceOrientationPortrait</string>
@@ -25,11 +29,13 @@ test('kleur uit tokens.css, naam en kleur in de Capacitor-config', () => {
   assert.deepEqual(c, { appId: 'x', appName: 'Nieuw', webDir: 'dist', backgroundColor: '#112233' });
 });
 
-test('Info.plist: naam, talen nl + en, alleen staand; twee keer draaien verandert niets', () => {
+test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien verandert niets', () => {
   const een = pasPlistAan(PLIST, 'Film & Zo');
   assert.match(een, /<key>CFBundleDisplayName<\/key>\s*<string>Film &amp; Zo<\/string>/);
   assert.match(een, /<key>CFBundleLocalizations<\/key>\s*<array>\s*<string>nl<\/string>\s*<string>en<\/string>\s*<\/array>/);
   assert.doesNotMatch(een, /Landscape/);
+  assert.match(een, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>\s*<\/array>/);
+  assert.doesNotMatch(een, /armv7/);
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);
 });
 

@@ -3,6 +3,7 @@
 // - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
 // - app-icoon uit public/icons/icon-512.png (opgeschaald naar 1024 px; een scherp icoon komt in de ontwerpfase)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
+// - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
@@ -45,6 +46,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'CFBundleDisplayName', `<string>${esc(naam)}</string>`);
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
+  // iOS 16+ draait alleen op 64-bit toestellen; Capacitors sjabloon zegt nog armv7 (32-bit)
+  xml = sleutel(xml, 'UIRequiredDeviceCapabilities', '<array>\n\t\t<string>arm64</string>\n\t</array>');
   return sleutel(xml, 'UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');
 }
 

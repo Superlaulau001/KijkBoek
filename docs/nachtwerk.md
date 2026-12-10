@@ -85,9 +85,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### E. iOS voorbereiden (zonder Apple-account)
 
-- **E1. Buildnummer automatisch** (20 min) — `klaar (zie Verslag)`
+- **E1. Buildnummer automatisch** (20 min) — `klaar (commit 0bb0a84)`
   `CURRENT_PROJECT_VERSION` staat op 1 en moet bij elke TestFlight-upload omhoog. Laat `tools/ios-native.mjs` het zetten op iets dat altijd stijgt (bijv. het aantal commits, `git rev-list --count HEAD`). Met test.
-- **E2. Apparaateis armv7** (15 min) — `open`
+- **E2. Apparaateis armv7** (15 min) — `klaar (zie Verslag)`
   `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor). Zoek uit wat juist is voor iOS 16+ (waarschijnlijk `arm64`), pas het aan via `tools/ios-native.mjs` en controleer met `npm run ios:sim`.
 - **E3. Postercache in de iOS-app (alleen onderzoek)** (20 min) — `open`
   Zoek uit of de Cache API werkt in de iOS-app (`capacitor://localhost`, simulator). Schrijf een kort voorstel in `docs/later.md` (posters met datum, 6-maandenregel). Niet bouwen.
@@ -128,6 +128,7 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **D3: grens van 20 MB** (ruim 60.000 films; de echte backup is 40 kB). Een groter bestand wordt niet eens ingelezen, zodat het geheugen van de telefoon niet volloopt. Geen nieuwe versie: de nieuwe melding zie je alleen in het ontwikkelaarsdeel (`flags.devBackup`).
 - **D3: dezelfde film twee keer in één backup** telt nu één keer (de nieuwste). Eerder kreeg je '2 films toegevoegd' voor één film.
 - **E1: nooit omlaag, en niets bij een ondiepe kopie.** Het buildnummer is het aantal commits, maar wordt nooit lager dan wat er al staat. In een ondiepe git-kopie (GitHub Actions haalt standaard maar 1 commit op) of zonder git blijft het oude nummer staan, met een melding. Zo kan een upload nooit een lager nummer krijgen.
+- **E2: `arm64` in plaats van de sleutel weghalen.** Beide kunnen; `arm64` zegt precies wat waar is (iOS 16+ bestaat alleen voor 64-bit iPhones, iPhone 8 en nieuwer) en is wat Apple's eigen sjablonen voor 64-bit gebruikten. Omdat de app nog niet in de App Store staat, sluit dit niemand uit (in een update mag je geen eisen toevoegen die bestaande toestellen uitsluiten; hier geldt dat niet).
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -278,5 +279,11 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - `tools/ios-native.mjs` zet `CURRENT_PROJECT_VERSION` nu op het aantal commits (`git rev-list --count HEAD`; nu 159). Dat gebeurt vanzelf bij `npm run ios` en `npm run ios:sim`. Nieuwe functies `huidigBuild`, `kiesBuild` en `telCommits`, met een test in `test/ios-native.test.js` (118 tests groen). De uitvoer meldt nu ook `(build 159)`.
 - **Goed om te weten:** het nummer in git loopt altijd één commit achter. Het wordt gezet vóór de commit waarin het staat. De volgende `npm run ios` zet het weer goed, en dan staat `project.pbxproj` als gewijzigd in git. Dat is normaal; commit het gewoon mee. Voor TestFlight maakt het niet uit: het nummer stijgt bij elke nieuwe commit.
 - Twee uploads vanaf dezelfde commit krijgen hetzelfde nummer, en App Store Connect weigert de tweede. Commit dus eerst iets voordat je opnieuw uploadt.
-- Of Xcode goed bouwt, controleer ik bij E2 met `npm run ios:sim`.
+- Xcode bouwt goed; zie E2 (build 160 in de gebouwde app).
+
+### E2: apparaateis arm64
+
+- `tools/ios-native.mjs` zet `UIRequiredDeviceCapabilities` nu op `arm64`. Dat was `armv7`, uit Capacitors sjabloon, en dat zijn 32-bit toestellen die iOS 16 niet eens kunnen draaien. Test uitgebreid in `test/ios-native.test.js`: `armv7` wordt `arm64`, en twee keer draaien verandert niets.
+- **`npm run ios:sim` gelukt:** xcodebuild bouwt (5 s) en de app staat in de simulator (iPhone 17). In de gebouwde app staat versie 10.15, **build 160** (E1 werkt), `UIRequiredDeviceCapabilities = ['arm64']`, minimaal iOS 16.0 en de naam KijkBoek.
+- Niet gecontroleerd: een echte upload naar App Store Connect (daarvoor is een Apple-account nodig). Daar wordt de eis pas echt gecontroleerd.
 
