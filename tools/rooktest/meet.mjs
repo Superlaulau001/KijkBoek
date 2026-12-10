@@ -40,7 +40,8 @@ async function start(label, nav) {
   const s1 = await metric('ScriptDuration'), t1 = await metric('TaskDuration'), s0 = 0, t0 = 0;
   const r = await ev(`(()=>{const nav=performance.getEntriesByType('navigation')[0]||{},fcp=(performance.getEntriesByName('first-contentful-paint')[0]||{}).startTime,res=performance.getEntriesByType('resource');
     const kb=x=>Math.round(x/102.4)/10, groot=res.filter(x=>(x.encodedBodySize||0)>20000).map(x=>x.name.replace(location.origin,'')+' '+kb(x.encodedBodySize)+' KB'+(x.transferSize===0?' (cache/sw)':'')+' @'+Math.round(x.startTime)+'-'+Math.round(x.responseEnd)+' ms');
-    return {langeTaken:window.__lang.map(x=>x[1]+' ms @'+x[0]).join(', '),fcp:Math.round(fcp||0),eersteScherm:Math.round(window.__eerste||0),domKlaar:Math.round(nav.domContentLoadedEventEnd||0),load:Math.round(nav.loadEventEnd||0),
+    const tm=res.filter(x=>/themoviedb\\.org/.test(x.name));
+    return {tmdbAanvragen:tm.length+' (waarvan '+tm.filter(x=>x.startTime<2000).length+' in de eerste 2 s)',langeTaken:window.__lang.map(x=>x[1]+' ms @'+x[0]).join(', '),fcp:Math.round(fcp||0),eersteScherm:Math.round(window.__eerste||0),domKlaar:Math.round(nav.domContentLoadedEventEnd||0),load:Math.round(nav.loadEventEnd||0),
       bestanden:res.length,netwerkKB:kb(res.reduce((n,x)=>n+(x.transferSize||0),0)),inhoudKB:kb(res.reduce((n,x)=>n+(x.encodedBodySize||0),0)),groot,
       eigen:res.filter(x=>x.name.startsWith(location.origin)).map(x=>x.name.replace(location.origin,'')).slice(0,40)}})()`);
   return { label, jsMs: Math.round((s1 - s0) * 1000), taakMs: Math.round((t1 - t0) * 1000), ...r };

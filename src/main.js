@@ -45,8 +45,10 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
   opRustigMoment(ensureCatalog);   // filmlijst (3,9 MB) pas na het eerste scherm; Zoeken vraagt hem zelf eerder als dat nodig is
-  startBewaarRegel();   // 6-maandenregel: opruimen + eigen films en makers op tijd verversen (ook dagelijks)
-  refreshWatchlist();
+  // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
+  // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
+  // en streaming-info van je kijklijst verversen als die ouder is dan een week.
+  opRustigMoment(() => { startBewaarRegel(); refreshWatchlist() }, 2200);
 })();
 
 startPwa();

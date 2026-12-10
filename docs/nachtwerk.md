@@ -58,9 +58,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   Meet in de test-Chrome (Playwright, met de echte backup) de tijd tot het eerste scherm, de JavaScript-tijd bij het starten en wat er bij de start allemaal geladen wordt. Schrijf de getallen in het verslag: dit is de nulmeting voor B2–B4.
 - **B2. films.json niet meer bij elke start laden** (60 min) — `klaar (commit 1f54b58)`
   `public/films.json` is ±3,9 MB (±120.000 titels; het commentaar in `core/catalog.js` zegt nog 80.000) en wordt bij elke start opgehaald en verwerkt. Laad hem pas als hij nodig is (Zoeken voor het eerst open, of in een rustig moment na het eerste scherm). Zoeken moet precies hetzelfde blijven werken (rooktest-stap `zoeken`), ook offline. Meet daarna opnieuw.
-- **B3. Zelden gebruikte delen apart laden** (60 min) — `klaar (zie Verslag)`
+- **B3. Zelden gebruikte delen apart laden** (60 min) — `klaar (commit 46cfc9e)`
   De hoofd-JS is ±210 KB (73 KB gzip). Laad zelden gebruikte delen pas als ze nodig zijn (dynamic `import()`), bijvoorbeeld dev/backup, Letterboxd-import, de deelkaart (canvas) en clips (staat uit). Gedrag gelijk; meet de nieuwe grootte.
-- **B4. Niet-dringend werk na de start** (30 min) — `open`
+- **B4. Niet-dringend werk na de start** (30 min) — `klaar (zie Verslag)`
   Kijk wat er direct bij de start gebeurt (o.a. bewaarronde, archief-onderhoud, verversen van eigen films) en schuif wat niet nodig is voor het eerste scherm op naar een rustig moment. Gedrag gelijk.
 
 ### C. Opruimen en regels
@@ -189,4 +189,20 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - Los geladen (dynamic `import()`): de deelkaart (`film/share.js`, bij de eerste keer Delen), de Letterboxd-verwerking (`import/logic.js`, pas bij importeren) en de Clips-speler (`clips/reels.js`; staat uit, dus wordt nooit geladen). De service worker zet ook deze losse stukjes in de offline-lijst (hij neemt alle gebouwde bestanden mee), dus offline werken ze ook.
 - **Niet** los gemaakt: `features/dev` (Start toont de backup-herinnering, die is dus bij de start nodig; bij de release gaat `flags.devBackup` uit).
 - **Hoofd-JS: 212,6 KB → 195,1 KB (gzip 74,7 → 68,6 KB).** Koude start over het netwerk 184 → 178 KB. Opstarttijd binnen de meetruis gelijk (eerste scherm ~75 ms warm).
-- Getest: deelkaart maken (test-Chrome), Letterboxd-import met een klein `watchlist.csv` (beide films op de kijklijst, klaar-scherm), rooktest nl (alleen 'Voor jou vandaag' wisselt). Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+- Getest: deelkaart maken (test-Chrome), Letterboxd-import met een klein `watchlist.csv` (beide films op de kijklijst, klaar-scherm), rooktest nl (alleen 'Voor jou vandaag' wisselt).
+
+### B4: niet-dringend werk na de start
+
+- Bij de start gebeurde direct na het eerste scherm: de bewaarronde (6-maandenregel: eigen films, lijstfilms en makers op tijd verversen; het opruimen van verlopen gegevens deed `loadMetaCache` al vóór het eerste scherm, dat blijft zo) en het verversen van streaming-info van de kijklijst. Die twee gaan nu via `opRustigMoment` (na ~2,2 s, als de browser rustig is), dus na het openingsscherm en na de filmlijst. Het dagelijks herhalen van de ronde (bij terugkomen in de app) werkt zoals eerst.
+- Bewust **niet** verschoven: het archief-onderhoud in `store.init` (doet alleen iets 30 dagen na het omzetten en is één snelle controle; met een timer erin zouden de tests trager worden) en het registreren van de service worker (alleen de webtestversie; kan later naar het `load`-moment).
+- **A/B-meting** (zelfde build, alleen deze regel anders, warm, 3 runs): vóór B4 had elke warme start 1–3 lange taken van 50–112 ms rond 1,6–1,7 s; ná B4 **geen enkele lange taak**. Taaktijd in de eerste 6 s ~455 → ~397 ms. Eerste scherm gelijk (~75 ms).
+- Rooktest nl: alleen de bekende wisselende stappen. `meet.mjs` telt nu ook de TMDB-aanvragen.
+
+### Samenvatting snelheid (B1 → B4, warm, CPU 4× trager)
+
+| | B1 (nulmeting) | na B4 |
+| --- | --- | --- |
+| Eerste scherm | ~75 ms | ~75 ms |
+| Langste blokkade in de eerste seconden | ~200 ms | geen taak > 50 ms |
+| films.json ingelezen op | ~70 ms | ~1,6 s (in brokken) |
+| Hoofd-JS | 212,6 KB (74,7 gzip) | 195,1 KB (68,6 gzip) | Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
