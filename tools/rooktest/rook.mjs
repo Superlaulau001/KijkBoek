@@ -72,7 +72,7 @@ await stap('beoordelen', `__kb.navigate('film',{id:603});await w(3000);const z=b
   const st=$('#srow');if(!st)return '(geen sterren)';const r=st.getBoundingClientRect();const o={bubbles:true,clientX:r.left+r.width*0.8,clientY:r.top+r.height/2,pointerId:1};
   st.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await w(300);
   const rev=$('#rev');rev.value='rooktest review';rev.dispatchEvent(new Event('input',{bubbles:true}));
-  click('[data-act="save"]');await w(1200);const d=__kb.store.films.get('m603');return {toast:txt($('#toast')),doc:d&&{t:d.t,rating:d.rating,logs:d.logs.map(l=>[l.r,l.rev])},open:!$('#sheet').hidden}`);
+  rev.dispatchEvent(new Event('change',{bubbles:true}));if(!click('[data-act="save"]'))await w(1500);else await w(1200);const d=__kb.store.films.get('m603');return {toast:txt($('#toast')),doc:d&&{t:d.t,rating:d.rating,logs:d.logs.map(l=>[l.r,l.rev])},open:!$('#sheet').hidden}`);
 await stap('kijklijst-aan', `__kb.navigate('film',{id:680});await w(2500);const b=$('#panel [data-act="watch"]');if(!b)return'(geen knop)';b.click();await w(800);return {savebar:txt($('#savebar')),watch:!!(__kb.store.films.get('m680')||{}).watch,knop:txt($('#panel [data-act="watch"]'))}`);
 await stap('sluit2', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('instellingen', `click('#tset');await w(800);return txt($('#panel'))`);

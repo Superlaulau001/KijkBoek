@@ -17,7 +17,7 @@ export const overOf = m => beschrijving(m, lang());
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), L = latest(d);
   if (!f.custom) want(id, true, true);
-  return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', rewatch: false, edit: null, confirm: null, pick, seen: !!f.custom, roll: !!d.rating };
+  return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', rewatch: false, confirm: null, pick, seen: !!f.custom, roll: !!d.rating };
 }
 
 /** De staat van het open filmscherm, of null als er geen filmscherm bovenaan staat. */
@@ -48,27 +48,28 @@ export function origTitle(f) { const m = META.get(f.id); return m && m.ot && nor
 /** Cijfer begrenzen op 0,5–5 ster in stappen van 0,1 ster (10–100, stap 2). */
 export const clampRating = v => Math.min(100, Math.max(10, Math.round(v / 2) * 2));
 
+/** Al gekeken film (en niet 'opnieuw gekeken'): cijfer, datum en review bewaren zichzelf, zonder knop. */
+export const automatisch = c => c.d.logs.length > 0 && !c.rewatch;
+
 /**
- * Kijkbeurt opslaan (nieuw, cijfer bijwerken, of een oude kijkbeurt bewerken).
+ * Kijkbeurt opslaan: een nieuwe, of de laatste bijwerken (automatisch, zie `automatisch`).
  * Geeft null als opslaan mislukte, anders {soort, mijlpaal?} voor de melding:
- * soort = 'bijgewerkt' | 'mijlpaal' | 'gewijzigd' | 'vanKijklijst' | 'opgeslagen'.
+ * soort = 'bijgewerkt' | 'mijlpaal' | 'vanKijklijst' | 'opgeslagen'.
  */
 export async function bewaar(c) {
   const { d } = c;
   c.rt = toStep(c.rt) || 70;
   const entry = { d: c.date || today(), r: c.rt, rev: c.rev.trim(), at: Date.now() };
-  const wasWatch = d.watch, editing = c.edit !== null;
-  const updating = !editing && d.logs.length > 0 && !c.rewatch;
+  const wasWatch = d.watch, updating = automatisch(c);
   const before = milestones().length;
-  if (editing) { const o = d.logs[c.edit]; d.logs[c.edit] = { ...entry, id: o.id, d: c.date || (o.d === '' ? '' : entry.d), at: o.at || entry.at } }
-  else if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d) }
+  if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d) }
   else { d.logs.push(entry); d.watch = false }
   recompute(d);
   if (!await saveDoc(d)) return null;
   const ms = milestones();
   if (updating) return { soort: 'bijgewerkt' };
-  if (!editing && ms.length > before) return { soort: 'mijlpaal', mijlpaal: ms.find(x => x.d === entry.d) || ms[0] };
-  return { soort: editing ? 'gewijzigd' : wasWatch ? 'vanKijklijst' : 'opgeslagen' };
+  if (ms.length > before) return { soort: 'mijlpaal', mijlpaal: ms.find(x => x.d === entry.d) || ms[0] };
+  return { soort: wasWatch ? 'vanKijklijst' : 'opgeslagen' };
 }
 
 /** Kijklijst aan/uit voor record d. Geeft true als het bewaard is. */
@@ -84,11 +85,8 @@ export async function toggleFav(d) {
   return await saveDoc(d) ? (d.fav ? 'aan' : 'uit') : null;
 }
 
-/** Een oude kijkbeurt bewerken: zet de invoervelden op die kijkbeurt. */
-export function startEdit(c, i) { const l = c.d.logs[i]; c.edit = i; c.rt = l.r || 70; c.date = l.d; c.rev = l.rev || ''; c.confirm = null }
-
-/** Bewerken stoppen: terug naar de laatste kijkbeurt. */
-export function cancelEdit(c) { const L = latest(c.d); c.edit = null; c.rt = c.d.rating || 70; c.rewatch = false; c.date = L ? L.d : today(); c.rev = L ? L.rev || '' : '' }
+/** Invoervelden terug naar de laatste kijkbeurt (na verwijderen van een kijkbeurt). */
+function naarLaatste(c) { const L = latest(c.d); c.rt = c.d.rating || 70; c.rewatch = false; c.date = L ? L.d : today(); c.rev = L ? L.rev || '' : '' }
 
 /** Schakelaar 'Opnieuw gekeken'. */
 export function setRewatch(c, on) {
@@ -97,7 +95,7 @@ export function setRewatch(c, on) {
 }
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */
-export function deleteLog(c, i) { c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; c.edit = null; return saveDoc(c.d) }
+export function deleteLog(c, i) { c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; naarLaatste(c); return saveDoc(c.d) }
 
 /** Een eigen film met al zijn kijkbeurten verwijderen. */
 export const deleteFilm = d => removeDoc(d);

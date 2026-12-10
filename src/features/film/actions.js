@@ -6,10 +6,10 @@ import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
-import { cur, filmState, bewaar, toggleWatch, toggleWatchId, toggleFav, startEdit, cancelEdit, setRewatch, deleteLog, deleteFilm } from './logic.js';
+import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, setRewatch, deleteLog, deleteFilm } from './logic.js';
 import { drawFilm, drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
-import { setRt } from './stars.js';
+import { setRt, bijCijfer } from './stars.js';
 import { shareCard } from './share.js';
 import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -25,7 +25,6 @@ registerAttrs({
     const d = await toggleWatchId(+v); if (!d) return;
     feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'zoek' && S.tab !== 'browse') render();
   },
-  edit(b, e, v) { const c = cur(); if (!c) return; startEdit(c, +v); drawFilm(); $('#panel').scrollTop = 0 },
   async dl(b, e, v) {
     const c = cur(); if (!c) return; const i = +v;
     if (c.confirm !== 'log' + i) { c.confirm = 'log' + i; drawKeep(); return }
@@ -50,7 +49,6 @@ registerActions({
   },
   seen() { const c = cur(); if (!c) return; c.seen = true; drawKeep(); const sb = $('.scorebox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
   async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); drawKeep() } },
-  canceledit() { const c = cur(); if (!c) return; cancelEdit(c); drawFilm() },
   async rmfilm() {
     const c = cur(); if (!c) return;
     if (c.confirm !== 'film') { c.confirm = 'film'; drawKeep(); return }
@@ -60,12 +58,31 @@ registerActions({
   addsave: () => addSave(openFilm)
 });
 
+// Al gekeken film: wijzigingen bewaren zichzelf, even na de laatste verandering (geen knop 'Cijfer bijwerken').
+// wat = 'cijfer' | 'datum' | 'review' (melding) of 'stil' (tijdens het typen van een review).
+let uitstel = null;
+function bewaarStraks(c, wat, ms) {
+  if (!automatisch(c)) return;
+  clearTimeout(uitstel);
+  uitstel = setTimeout(async () => {
+    if (!automatisch(c) || !await bewaar(c)) return;   // c blijft geldig, ook als het scherm al dicht is
+    render();
+    if (wat === 'stil') return;
+    feedback('cijfer-bijgewerkt'); toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
+    const a = document.activeElement;
+    if (cur() === c && !(a && a.id === 'rev')) drawKeep();   // kop ('Je cijfer') bijwerken, niet midden in het typen
+  }, ms);
+}
+bijCijfer(() => { const c = cur(); if (c) bewaarStraks(c, 'cijfer', 600) });
+
 // invoer op het filmscherm: balk, schakelaar 'opnieuw gekeken', datum en review
 document.addEventListener('input', e => {
   const el = e.target, c = cur(); if (!c) return;
   if (el.id === 'rng') setRt(+el.value, 'rng');
-  else if (el.id === 'rwt') { setRewatch(c, el.checked); drawKeep() }
-  else if (el.id === 'dt') c.date = el.value;
-  else if (el.id === 'rev') c.rev = el.value;
+  else if (el.id === 'rwt') { clearTimeout(uitstel); setRewatch(c, el.checked); drawKeep() }
+  else if (el.id === 'dt') { c.date = el.value; bewaarStraks(c, 'datum', 400) }
+  else if (el.id === 'rev') { c.rev = el.value; bewaarStraks(c, 'stil', 1000) }
 });
+// review klaar (veld verlaten): meteen bewaren, met melding
+document.addEventListener('change', e => { const c = cur(); if (c && e.target.id === 'rev') bewaarStraks(c, 'review', 0) });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });

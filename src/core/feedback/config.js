@@ -3,7 +3,7 @@
 //   sound:  bestandsnaam in public/sounds/ (bijv. 'tik.mp3')
 //   anim:   naam van een animatie die een feature registreert met onAnim()
 export const FEEDBACK = {
-  'film-beoordeeld': { haptic: 'gelukt' },
+  'film-beoordeeld': { haptic: 'gelukt' }, 'cijfer-bijgewerkt': { haptic: 'licht' },
   'toegevoegd-aan-kijklijst': { haptic: 'licht' },
   'van-kijklijst-gehaald': { haptic: 'licht' },
   'lijst-gewijzigd': { haptic: 'licht' },

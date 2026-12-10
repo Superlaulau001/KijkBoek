@@ -14,11 +14,15 @@ export function paintStars(v) {
   const row = $('#srow'); if (row) row.setAttribute('aria-valuenow', (v / 20).toFixed(1));
 }
 
+let naCijfer = () => {};
+/** Wordt aangeroepen als de gebruiker het cijfer echt verandert (actions.js bewaart dan automatisch). */
+export const bijCijfer = fn => { naCijfer = fn; };
+
 /** Cijfer zetten (from = 'rng' als het van de balk komt, dan de balk niet terugzetten). */
 export function setRt(v, from) {
   const c = cur(); if (!c) return;
   const oud = c.rt; c.rt = clampRating(v);
-  if (from && c.rt !== oud) feedback('ster-tik');   // alleen als de waarde echt verandert, niet bij elke beweging
+  if (from && c.rt !== oud) { feedback('ster-tik'); naCijfer() }   // alleen als de waarde echt verandert, niet bij elke beweging
   const r = $('#rng'); if (r && from !== 'rng') r.value = c.rt;
   paintStars(c.rt);
 }

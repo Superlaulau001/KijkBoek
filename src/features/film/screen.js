@@ -13,7 +13,7 @@ import { openSheet } from '../../core/sheets.js';
 import { svg, starI } from '../../ui/icon.js';
 import { starsHtml } from '../../ui/stars.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
-import { cur, soonDate, yearLine, origTitle, pickHeader, overOf } from './logic.js';
+import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch } from './logic.js';
 import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
 import { preloadReviews } from './reviews.js';
@@ -62,30 +62,28 @@ function headHtml(c) {
 }
 
 function scoreHtml(c) {
-  const { d } = c, ed = c.edit !== null;
+  const { d } = c, auto = automatisch(c);
   return `
-  ${ed ? `<div class="editing"><span>${t('film.bewerkt', { datum: fmtDate(d.logs[c.edit].d) })}</span></div>` : ''}
   <div class="starbox" id="stars" style="--sc:${colorOf(c.rt)}"><div class="srow" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}">${starsHtml(c.rt)}</div><span class="sval" id="sval">${fmtR(c.rt)}</span></div>
   <input class="range" id="rng" type="range" min="10" max="100" step="2" value="${c.rt}" aria-label="${t('film.balkLabel')}">
   <div class="ends"><span>0,5</span><span>5,0</span></div>
-  ${d.logs.length && !ed ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : ''}
-  <label class="lab" for="dt">${d.logs.length && !ed && !c.rewatch ? t('film.eerderGezienOp') : t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
+  ${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : ''}
+  <label class="lab" for="dt">${auto ? t('film.eerderGezienOp') : t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
   <label class="lab" for="rev">${t('film.review')}</label><textarea class="field" id="rev" maxlength="1000" placeholder="${t('film.reviewPh')}">${esc(c.rev)}</textarea>
-  <div class="acts"><button class="btn pri" data-act="save">${ed ? t('film.wijzigingOpslaan') : d.logs.length ? (c.rewatch ? t('film.nieuweKijkbeurt') : t('film.cijferBijwerken')) : t('film.opslaanLogboek')}</button>
-  ${ed ? `<button class="btn ghost" data-act="canceledit">${t('film.annuleren')}</button>` : `<button class="btn" data-act="watch">${watchLabel(d)}</button>`}</div>`;
+  <div class="acts">${auto ? '' : `<button class="btn pri" data-act="save">${d.logs.length ? t('film.nieuweKijkbeurt') : t('film.opslaanLogboek')}</button>`}<button class="btn" data-act="watch">${watchLabel(d)}</button></div>`;
 }
 
 function logsHtml(c) {
   const logs = c.d.logs.map((l, i) => ({ l, i })).sort((a, b) => byDate(b.l, a.l));
   if (!logs.length) return '';
-  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${l.r ? `<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>` : ''}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button data-edit="${i}">${t('film.bewerken')}</button><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
+  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${l.r ? `<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>` : ''}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
 }
 
 export function drawFilm() {
   const c = cur(); const { f, d } = c;
   preloadReviews(f.id);
   const m = META.get(f.id), hasHero = T.key && !f.custom;
-  const unlogged = !d.logs.length && c.edit === null, showScore = !unlogged || c.seen;
+  const unlogged = !d.logs.length, showScore = !unlogged || c.seen;
   const pick = pickHeader(c), head = headHtml(c);
   const fpo = m && m.p ? `<span class="po" id="fpo">${pimg(m.p, 'w342')}</span>` : m ? `<span class="po pph" id="fpo"><i>${esc(f.t)}</i></span>` : '<span class="po" id="fpo"></span>';
   const firstActs = unlogged && !c.seen ? `<div class="acts"><button class="btn pri" data-act="seen">${t('film.ikHebHemGezien')}</button><button class="btn" data-act="watch">${watchLabel(d)}</button></div>` : '';

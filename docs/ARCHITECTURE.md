@@ -124,6 +124,7 @@ Componenten in `src/ui/` gebruiken alleen die variabelen, en labels via `t()`.
 ## Gegevensstroom (voorbeeld: film beoordelen)
 
 1. De gebruiker tikt op een ster. `actions` roept de actie van `features/film` aan.
+   (Bij een film die je al gekeken hebt is er geen knop: `automatisch(c)` in `film/logic.js`; `film/actions.js` bewaart cijfer, datum en review vanzelf kort na de laatste wijziging.)
 2. `features/film/logic.js` past het filmdocument aan (kijkbeurt erbij) en roept via `core/films.js` `store.films.put(d)` aan, plus `feedback('film-beoordeeld')`.
 3. `core/store` geeft de nieuwe kijkbeurt een uuid, schrijft film- en kijkbeurt-record in één transactie naar IndexedDB (`dirty: 1`), en meldt de wijziging via `subscribe()`.
 4. De schermen die meeluisteren tekenen zich opnieuw. Later stuurt `sync.js` de wijziging naar Supabase.
