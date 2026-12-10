@@ -94,12 +94,12 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### F. Tests
 
-- **F1. Testdekking** (60 min) — `klaar (zie Verslag)`
+- **F1. Testdekking** (60 min) — `klaar (commit 3eefd11)`
   Zoek pure modules zonder test (bijv. `core/format`, `core/store/records`, `core/catalog` zoeken, `zoeken/filters` brQuery-parameters, `core/seizoenen`, Letterboxd-import verwerken) en schrijf tests voor de belangrijkste. Alleen bestanden zonder DOM importeren (zie `docs/nieuwe-functie.md`).
 
 ### G. Plan voor fase 1 (alleen schrijven)
 
-- **G1. Concept `docs/plan-fase1.md`** (45 min) — `open`
+- **G1. Concept `docs/plan-fase1.md`** (45 min) — `klaar (zie Verslag)`
   Een plan voor fase 1 (Supabase), zoals plan-basis: tabellen, RLS-policies per tabel, sync (push `dirty`, pull op `updated_at`, laatste wint, serverklok), overzetten bij de eerste login (adopt), Edge Function voor TMDB met centrale cache en 6-maandenregel, zoeken via de server (films.json weg), account verwijderen, e-mail via eigen dienst, kosten (gratis/Pro). In stappen met akkoordmomenten voor Laurens. **Geen migraties uitvoeren, geen Supabase-aanroepen, niets bouwen.**
 
 ## Automatisch starten om 03:05
@@ -131,6 +131,7 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **E2: `arm64` in plaats van de sleutel weghalen.** Beide kunnen; `arm64` zegt precies wat waar is (iOS 16+ bestaat alleen voor 64-bit iPhones, iPhone 8 en nieuwer) en is wat Apple's eigen sjablonen voor 64-bit gebruikten. Omdat de app nog niet in de App Store staat, sluit dit niemand uit (in een update mag je geen eisen toevoegen die bestaande toestellen uitsluiten; hier geldt dat niet).
 - **E3: proef alleen in de gegenereerde kopie.** Om de Cache API in de simulator te testen, zette ik tijdelijk een script in `ios/App/App/public/` (dat negeert git en het wordt bij elke `cap copy` overschreven). Het resultaat las ik van een schermafdruk. Daarna `npx cap copy ios` en de schone app opnieuw geïnstalleerd. Niets in `src/` veranderd.
 - **F1: `brQuery` naar een eigen bestand.** `zoeken/filters.js` is in Node niet te laden (via `core/shell` hangt het aan `document`). Daarom staat de opdracht-bouwer nu in `zoeken/query.js` (`maakQuery`, zonder DOM). `filters.js` exporteert `brQuery` precies zoals eerst, alleen als doorgeefluik. De code zelf is ongewijzigd verplaatst.
+- **G1: alleen aanbevelingen, niets vastgelegd.** Waar het plan een keuze maakt (TMDB-titels niet op de server, e-mail + wachtwoord in plaats van alleen een code, het vullen van de titeltabel via GitHub Actions in plaats van een Edge Function, 'laatste aankomst wint' met de serverklok), staat die als aanbeveling met reden, en de grote punten staan onder 'Open vragen'. E-mail + wachtwoord vooral omdat Apple bij de review een testaccount met wachtwoord vraagt. Geen Supabase-aanroepen gedaan, dus ook niet nagekeken of er al een project is. De kostentabel is uit mijn kennis en moet bij het akkoord gecontroleerd worden.
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -311,3 +312,32 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - De melding 'Error: kapot onderdeel' in de testuitvoer is weg (de D3-test zette de console te vroeg terug).
 - Rooktest nl: 0 verschillen.
 
+
+### G1: concept `docs/plan-fase1.md`
+
+- Nieuw: `docs/plan-fase1.md`, in de vorm van plan-basis. Het beschrijft:
+  - de vier servertabellen met kolommen, grenzen en indexen;
+  - RLS en GRANT per tabel (met de SQL), en pgTAP-tests met twee accounts;
+  - sync: push `dirty`, pull op de servertijd met overlap, laatste aankomst wint, dezelfde film op twee toestellen, tombstones opruimen;
+  - adopt: kopie vooraf, samenvoegen met een bestaand account, 30 dagen archief;
+  - inloggen met e-mail + wachtwoord en het 16+-vinkje;
+  - de Edge Function voor TMDB met een compacte centrale cache en de 6-maandenregel;
+  - zoeken via een titeltabel met `pg_trgm`;
+  - account verwijderen, 'Alles wissen' op alle toestellen, gegevens downloaden;
+  - e-mail via een eigen dienst, kosten gratis/Pro;
+  - 13 stappen met akkoordmomenten, risico's en vijf open vragen.
+- In `docs/roadmap.md` staat bij fase 1 een verwijzing naar het plan.
+- Niets gebouwd, geen migraties, geen Supabase-aanroepen.
+- **Om te lezen:** de 'Open vragen voor Laurens' onderaan het plan. Let vooral op akkoordpunt 1: TMDB-titels niet op de server bewaren, vanwege de 6-maandenregel.
+
+## Eindstand van de nacht
+
+- **Alle taken zijn klaar** (01, 02, A1–A3, B1–B4, C1–C4, D1–D3, E1–E3, F1, G1). Niets overgeslagen. A1 kon ik niet nadoen; daarvoor is een screenshot of verse backup van Laurens nodig (zie A1).
+- **Op de iPhone testen** (`npm run ios`):
+  - een film delen die je nog niet zag;
+  - een review schrijven en 'Reviews' openen;
+  - Zoeken → Studio → A24;
+  - opstarten voelt even snel of sneller;
+  - bij Instellingen: het buildnummer en de versie.
+- **Lezen:** `docs/plan-fase1.md` (open vragen), en de punten in `docs/later.md` die deze nacht zijn toegevoegd.
+- Niets gepusht. Alles staat als losse commits op `basis`.

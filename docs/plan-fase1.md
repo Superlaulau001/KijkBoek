@@ -1,0 +1,221 @@
+# Plan: fase 1, Supabase (accounts, sync, server)
+
+Status: **concept**, geschreven in de nacht van 10 op 11 december 2026 (nachtwerk G1). Nog niets goedgekeurd, nog niets gebouwd.
+Er is niets aan Supabase gevraagd of veranderd voor dit plan. Of er al een project in Frankfurt bestaat, staat er dus niet in.
+Zie ook [roadmap.md](roadmap.md) (fase 1), [plan-basis.md](plan-basis.md) (de vorm van dit plan) en [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Doel
+
+Na fase 1 heeft iedereen een account. Alle eigen gegevens (films, kijkbeurten, lijsten, voorkeuren) staan op de server
+en synchroniseren vanzelf. De lokale opslag is dan alleen nog een cache voor offline gebruik. Nieuwe telefoon: inloggen, en alles is terug.
+TMDB loopt via de server (sleutel niet meer in de app), en zoeken op titel ook (films.json verdwijnt).
+De schermen veranderen bijna niet: alleen een inlogpoort en twee knoppen bij Instellingen.
+
+## Wat al klaarstaat (uit de basis)
+
+- Records hebben al `id` (uuid), `user_id`, `created_at`, `updated_at`, `deleted_at` en `dirty` (`core/store/records.js`, `schema.js`).
+- Kijkbeurten hebben een eigen id en verwijzen naar de film via `film_key`, niet via de uuid van de film. Daardoor overleeft een kijkbeurt het als de film-uuid verandert (zie 'Dezelfde film op twee toestellen').
+- `core/auth` (nu altijd `lokaal`), `core/store/sync.js` en `adopt.js` bestaan als lege plekken. `flags.accounts` staat uit.
+- Alle TMDB-aanroepen gaan door `core/tmdb/client.js`; de 6-maandenregel staat in `core/tmdb/bewaar.js`.
+- `store.exportAll()` is compleet (D2), backup-import is robuust (D3).
+
+## Besluiten die al vastliggen (CLAUDE.md, roadmap)
+
+Supabase in Frankfurt. Migraties alleen in `supabase/migrations/`. RLS op elke tabel, GRANT per tabel, Security Advisor na elke wijziging.
+In de app alleen de publishable key. Geen `supabase db push` zonder akkoord van Laurens. RLS testen met twee accounts.
+De server zet `updated_at` zelf. De laatste wijziging wint. De server vertrouwt nooit de `user_id` van de app.
+
+## Tabellen (eigen gegevens)
+
+Vier tabellen, één per lokale store. Elke tabel heeft dezelfde vaste kolommen:
+
+| Kolom | Type | Waarom |
+| --- | --- | --- |
+| `id` | `uuid primary key` | gemaakt door de app (`crypto.randomUUID()`), zodat offline maken kan |
+| `user_id` | `uuid not null default auth.uid() references auth.users on delete cascade` | account weg = alles weg |
+| `created_at` | `timestamptz not null` | van de app (oorspronkelijke datum blijft, ook na overzetten) |
+| `updated_at` | `timestamptz not null` | **altijd door de server gezet** (trigger, `now()`): klok van het toestel telt niet |
+| `deleted_at` | `timestamptz` | zacht verwijderen, zodat andere toestellen het merken |
+| `extra` | `jsonb not null default '{}'` | velden die de app wel heeft maar die (nog) geen kolom zijn: niets gaat verloren |
+
+`dirty` staat niet op de server: dat is alleen 'nog niet verstuurd' op het toestel.
+
+| Tabel | Eigen kolommen | Regels |
+| --- | --- | --- |
+| `films` | `key text`, `film_id bigint` (TMDB-id, of een tijdstempel bij een eigen film), `custom bool`, `t text` (titel), `rating smallint`, `watch bool`, `watch_at bigint`, `upd bigint` | uniek `(user_id, key)`; `rating` leeg of 10–100 even; `t` max 300 tekens |
+| `kijkbeurten` | `film_key text`, `d date` (leeg bij snel raten zonder datum), `r smallint`, `rev text`, `at bigint` | `r` zoals `rating`; `rev` max 20.000 tekens |
+| `lijsten` | `name text`, `items jsonb` (`[{id, t, at}]`), `at bigint`, `upd bigint` | `name` max 200 tekens; `items` een array, max ±1 MB |
+| `voorkeuren` | `name text`, `value jsonb` | uniek `(user_id, name)`; alleen bekende namen (`diensten`, `mensen`, `swipeNee`); max ±1 MB |
+
+Indexen: `(user_id, updated_at)` op elke tabel (voor het ophalen van wijzigingen), `(user_id, film_key)` op kijkbeurten.
+De lokale namen blijven (`films_v3`, `logs`, `lists`, `prefs`); de vertaling naar servernamen en kolommen staat op één plek (`core/store/servervorm.js`, puur en getest).
+
+**Instellingen** (taal, regio, trillen, geluid) blijven per toestel en gaan niet naar de server. Dat past bij de keuze in D2.
+
+### TMDB-gegevens in eigen records (6-maandenregel)
+
+Filmtitels (`films.t`, `lijsten.items[].t`) en namen/foto's van makers (`voorkeuren.mensen`) komen van TMDB.
+Op het toestel worden ze ververst (stap 8). Maar op de server zouden ze blijven staan als iemand de app maanden niet opent.
+**Voorstel (aanbevolen):** de server bewaart bij TMDB-films geen titel en bij makers alleen het TMDB-id. De app vult die velden aan uit de TMDB-cache.
+Alleen bij eigen films (`custom = true`) staat de titel op de server, want die is van de gebruiker zelf.
+Alternatief: een dagelijkse cron die TMDB-velden leegmaakt in records die langer dan 180 dagen niet zijn bijgewerkt. Dat is meer code en lastiger te testen.
+→ **Akkoordpunt 1.**
+
+## RLS per tabel
+
+Voor alle vier tabellen hetzelfde, bewust per tabel uitgeschreven in de migratie:
+
+```sql
+alter table public.films enable row level security;
+revoke all on public.films from anon;
+grant select, insert, update, delete on public.films to authenticated;
+
+create policy films_lezen    on public.films for select to authenticated using ((select auth.uid()) = user_id);
+create policy films_maken    on public.films for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy films_wijzigen on public.films for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy films_wissen   on public.films for delete to authenticated using ((select auth.uid()) = user_id);
+```
+
+- `(select auth.uid())` in plaats van `auth.uid()`: dan rekent Postgres het één keer uit per query (de Performance Advisor waarschuwt anders).
+- `with check` bij wijzigen: je kunt een record niet aan iemand anders geven.
+- `anon` (niet ingelogd) krijgt niets. Er zijn geen openbare eigen gegevens in fase 1. Openbare profielen komen in fase 2, in eigen tabellen.
+- Triggerfuncties krijgen `set search_path = ''` (anders waarschuwt de Security Advisor).
+- **Tests:** pgTAP-tests in `supabase/tests/` (`supabase test db`). Account A maakt films; account B ziet ze niet, kan ze niet wijzigen of wissen, en kan geen record met de `user_id` van A maken. Niet ingelogd ziet niemand iets. Draaien op een lokale Supabase (`supabase start`, vraagt Docker) of op een apart testproject, **nooit eerst op de echte database**.
+- Misbruik: een grens per account (bijvoorbeeld max 50.000 films en 200 lijsten) via een trigger, zodat één account de gratis database niet kan vullen. Klein; meenemen in dezelfde migratie.
+
+## Sync (`core/store/sync.js`)
+
+Alleen voor de eigen gegevens. Chat, vrienden en groepen gaan in fase 2 via `core/realtime`.
+
+1. **Wanneer:** bij inloggen, bij het starten, ±2 s na een wijziging (samengevoegd), als de verbinding terugkomt (`online`) en als de app weer naar voren komt (`@capacitor/app`, al geïnstalleerd). Niet met een vaste timer op de achtergrond.
+2. **Eerst omhoog (push):** alle records met `dirty = 1`, in brokken van 500 per tabel. Films eerst, dan kijkbeurten, lijsten en voorkeuren. Lukt een brok, dan krijgen die records `dirty = 0` en de `updated_at` van de server. Is een record in de tussentijd opnieuw gewijzigd, dan blijft het `dirty`.
+3. **Dan omlaag (pull):** per tabel alles met `updated_at > cursor`, in pagina's van 1000, gesorteerd op `(updated_at, id)`. De cursor is altijd een **servertijd** en wordt per account en tabel bewaard (alleen in `core/store`).
+   Ophalen gaat met 5 minuten overlap: een transactie die net vóór de cursor begon maar later klaar was, wordt zo niet gemist. Dubbel binnenkomen kan geen kwaad.
+4. **Samenvoegen:** een binnenkomend record vervangt het lokale, behalve als het lokale `dirty` is (die gaat bij de volgende push omhoog). Daarna een seintje `{type: 'sync'}` via `store.subscribe()`, zodat de schermen opnieuw tekenen. De samenvoegregels komen in een puur bestand (`core/store/samenvoegen.js`), met tests.
+5. **Laatste wint, met de serverklok:** wie het laatst bij de server aankomt, wint. Dat is eerlijk, want de klok van een toestel kan verkeerd staan. Nadeel: een wijziging die offline is gedaan en pas later aankomt, overschrijft een nieuwere van een ander toestel. Voor één persoon met meestal één telefoon is dat acceptabel. Kijkbeurten hebben een eigen id, dus twee kijkbeurten van twee toestellen blijven allebei bestaan.
+6. **Dezelfde film op twee toestellen** (offline toegevoegd, dus twee uuid's voor dezelfde `key`): de server houdt er één (uniek `(user_id, key)`). Films gaan daarom omhoog via een kleine databasefunctie `sync_films(records)` (`security invoker`, dus RLS geldt). Die doet bij een botsing op `key` een update van alles behalve `id` en `created_at`, en geeft de server-id terug. De app neemt die id over. Kijkbeurten hangen aan `film_key` en blijven dus gewoon goed. Voorkeuren werken net zo op `(user_id, name)`.
+7. **Zacht verwijderde records opruimen:** op het toestel weg zodra de server ze heeft (push gelukt) en ze ouder zijn dan 30 dagen. Op de server weg na 90 dagen (dagelijkse `pg_cron`). Een toestel dat langer dan 90 dagen niet synchroniseerde, doet één keer een volledige vergelijking: wat lokaal niet `dirty` is en op de server ontbreekt, gaat lokaal weg.
+8. **Sessie verlopen of offline:** gewoon doorwerken op de cache. Een verlopen sessie is nooit een reden om lokale gegevens te wissen. De sync wacht tot de sessie ververst is.
+9. **Status:** `store.status()` krijgt `{ nietVerstuurd, laatsteSync }`. In de ontwerpfase kan daar een klein icoontje bij (niet in fase 1 zelf).
+
+## Overzetten bij de eerste login (`core/store/adopt.js`)
+
+Bestaande gebruikers (PWA, iOS-testapp) hebben records met `user_id = 'lokaal'`. Die moeten zonder verlies naar het account.
+
+1. **Eerst een kopie:** alle lokale records als `kb-voor-adopt` (zoals `kb-voor-v3` in stap 6). Lukt die niet, dan wordt er niets overgezet en blijft de app lokaal werken, met een melding.
+2. **Leeg account op de server** (de normale situatie): alle records krijgen `user_id = <account>` en `dirty = 1`, waarna de sync ze omhoog stuurt. Uuid's en `created_at` blijven gelijk.
+3. **Account heeft al gegevens** (bijvoorbeeld eerst op de iPhone-app ingelogd, daarna in de PWA): eerst alles van de server ophalen, dan samenvoegen.
+   - Films met dezelfde `key`: de nieuwste `upd` bepaalt cijfer, kijklijst en titel.
+   - Kijkbeurten: allebei houden. Dubbele (zelfde film, datum, cijfer en `at`; dat gebeurt als beide toestellen uit dezelfde backup komen) worden één.
+   - Lijsten met dezelfde id: de nieuwste. Voorkeuren: `diensten`, `mensen` en `swipeNee` worden samengevoegd (niets kwijt).
+   - Server-gegevens worden bij het overzetten **nooit** gewist.
+4. De lokale 'lokaal'-records blijven 30 dagen als archief staan (zelfde aanpak als `archief.js`), daarna weg, maar alleen als de server minstens zoveel heeft.
+5. **Test:** met een kopie van de echte backup en een nep-server in het geheugen (dezelfde functies als de echte sync). Daarna met twee testaccounts op het testproject. Geen echte gegevens van Laurens op de server vóór akkoord.
+
+## Inloggen (`core/auth/supabase.js`, `features/account`)
+
+- Pakket `@supabase/supabase-js` (**nieuwe dependency: akkoord nodig**). Alleen gebruikt in `core/auth` en `core/store`. Het alternatief, alles zelf met `fetch`, is veel meer code voor sessies en verversen.
+- **E-mail + wachtwoord (aanbevolen)** in plaats van alleen een e-mailcode. Reden: Apple wil bij de review een testaccount met wachtwoord. `privacy.html` noemt al een wachtwoord. Wachtwoord vergeten gaat met een **code per e-mail** (OTP) in plaats van een link, zodat er geen deep links of universal links nodig zijn (die vragen een Apple-account en een eigen domein).
+- Bij registreren: vinkje '16 jaar of ouder' (verplicht). Datum van bevestigen in de metadata van het account (`leeftijd16_op`), geen extra tabel.
+- Inloggen met Apple: later, als er een Apple Developer-account is (kost $99 per jaar). Zolang de app alleen e-mail aanbiedt, eist Apple dat niet.
+- De inlogpoort staat achter `flags.accounts`. Met de vlag uit werkt alles zoals nu (`lokaal`).
+- Uitloggen: eerst versturen wat nog niet verstuurd is. Lukt dat niet (offline), dan een waarschuwing met het aantal wijzigingen. Daarna wordt de lokale cache van dat account gewist (gedeelde telefoon).
+- **Nieuwe persoonsgegevens:** e-mailadres, wachtwoord (alleen als hash bij Supabase), en alle eigen gegevens nu ook op de server. → `privacy.html` bijwerken (staat er grotendeels al in).
+
+## TMDB via de server (Edge Function `tmdb`)
+
+- `supabase/functions/tmdb`: de app stuurt pad + parameters, de functie voegt de sleutel toe (secret, nooit in de app) en vraagt het aan TMDB.
+- **Alleen ingelogd** (JWT verplicht): zo kan niemand anders de sleutel via de functie gebruiken. Alleen een vaste lijst paden (`/movie/…`, `/discover/movie`, `/search/…`, `/person/…`, `/trending/…`, `/watch/providers/…`, `/configuration`).
+- **Centrale cache:** tabel `tmdb_cache (sleutel text primary key, data jsonb, at timestamptz)`. Sleutel = pad + gesorteerde parameters.
+  Filmdetails 120–150 dagen geldig (gespreid, zoals `verversNa`), lijsten (discover, trending) 1 dag. Een dagelijkse `pg_cron` wist alles wat ouder is dan 180 dagen: de 6-maandenregel geldt ook hier.
+- **Compact:** alleen de velden die `core/tmdb/map.js` gebruikt, `translations` alleen en + nl. Een volledig antwoord is tientallen KB; zonder filter is de gratis database met ±50.000 films al bijna vol.
+- RLS aan op `tmdb_cache`, **geen policies en geen GRANT** voor `anon`/`authenticated`: alleen de functie (service role) leest en schrijft. Security Advisor meldt dan 'RLS zonder policy' als info; dat is hier bewust.
+- Posters blijven rechtstreeks van `image.tmdb.org` komen, nooit via Supabase (dat zou egress kosten).
+- `core/tmdb/client.js` blijft de enige plek: met de nieuwe vlag `tmdbServer` gaat `tmdb()` naar de functie in plaats van naar TMDB. Het korte geheugen en de wachtrij blijven in de app.
+- CORS: de functie staat `capacitor://localhost` en het adres van de testversie op GitHub Pages toe.
+- Daarna verdwijnt `VITE_TMDB_KEY` uit de build (de sleutel staat dan alleen nog als secret in Supabase en in GitHub Actions voor de filmlijst).
+
+## Zoeken op titel via de server (films.json weg)
+
+- Tabel `filmtitels (id bigint primary key, titel text, populariteit real, at date)` met de ±120.000 populairste films. Extensie `pg_trgm` met een trigram-index op `titel`.
+- Databasefunctie `zoek_titels(q text, n int)`: beste overeenkomst eerst, daarna de populairste. Alleen voor `authenticated`. Zelfde uitkomst als nu in `core/catalog.js` (vergelijken met de bestaande `catalog.test.js`).
+- **Vullen:** een dagelijkse GitHub Actions-taak met de bestaande `tools/filmlijst.mjs` (die werkt al en heeft geen sleutel nodig). Hij schrijft via de service role (secret in GitHub, nooit in de app). Een Edge Function met cron kan ook, maar het uitpakken van het hele exportbestand (±1 miljoen regels) loopt daar tegen de rekentijdgrens aan.
+  Let op: GitHub zet geplande taken uit na 60 dagen zonder activiteit in de repository. De bestaande keepalive-commit lost dat op.
+- 6-maandenregel: de tabel wordt dagelijks vervangen. Is `at` ouder dan 180 dagen (cron kapot), dan geeft `zoek_titels` niets terug en zoekt de app via TMDB-search (dat werkt nu ook al als films.json te oud is).
+- **Offline:** zoeken op titel werkt dan niet meer zonder internet (nu wel). Je eigen films blijven wel doorzoekbaar, want die staan lokaal. De App Store-versie levert sowieso nooit een films.json mee (roadmap).
+- Daarna weg (**bestanden verwijderen = akkoord**): `public/films.json`, `tools/filmlijst.mjs` (of omgebouwd), de maandelijkse stap in `pages.yml`, `core/catalog.js` wordt een dunne laag om `zoek_titels`.
+
+## Account verwijderen, alles wissen, gegevens downloaden
+
+- **Account verwijderen** (Apple-eis): Edge Function `account-verwijderen`. Die controleert de JWT en verwijdert de gebruiker met de admin-API. Door `on delete cascade` gaan alle eigen records mee (later ook chat, vrienden en groepen). Daarna wist de app alles lokaal (`wisAlles`) en toont de inlogpoort.
+  In de app een duidelijke bevestiging (twee stappen). Werkt alleen online; offline een melding.
+- **Alles wissen** met accounts: wist ook op de server (alle eigen records van dit account, echt). Andere toestellen moeten dat merken: de server bewaart `gewist_op` in de metadata van het account. Ziet een toestel bij het synchroniseren een nieuwere `gewist_op`, dan wist het zijn cache en begint opnieuw. Zonder dit zou een tweede telefoon alles gewoon terugsturen.
+- **Gegevens downloaden** (AVG): eerst synchroniseren, dan `store.exportAll()` zoals nu, plus het e-mailadres en de aanmaakdatum van het account. Offline: de lokale kopie, met een melding dat die misschien niet compleet is.
+
+## E-mail via een eigen dienst
+
+De ingebouwde e-mail van Supabase is alleen om te testen (een paar mails per uur, alleen naar teamadressen).
+Vóór de eerste andere gebruiker: SMTP van een eigen dienst (Resend, Postmark of Brevo, gratis laag), in te stellen bij Supabase Auth.
+Daarvoor is **een eigen domein nodig** (± €10–15 per jaar, ook handig voor `privacy.html` en het contactadres).
+Mails in nl + en (Supabase-sjablonen). De dienst in `privacy.html` noemen als verwerker. → **Akkoordpunt (Laurens kiest dienst en domein).**
+
+## Kosten
+
+Stand van mijn kennis (eind 2026), **controleren bij het akkoord**, want prijzen veranderen:
+
+| | Gratis | Pro ($25 per maand) |
+| --- | --- | --- |
+| Database | 500 MB | 8 GB |
+| Egress | 5 GB per maand | 250 GB per maand |
+| Edge Functions | 500.000 aanroepen per maand | 2 miljoen |
+| Actieve gebruikers | 50.000 | 100.000 |
+| Backups | geen | dagelijks, 7 dagen |
+| Pauzeren | na 7 dagen zonder gebruik | nooit |
+
+- Tijdens het bouwen en een kleine test met vrienden: **gratis**. De pauze na 7 dagen is dan alleen lastig als niemand de app gebruikt; je kunt het project weer aanzetten in het dashboard.
+- Schatting: per gebruiker met 500 films ±0,5 MB eigen gegevens (met indexen). De centrale TMDB-cache, compact gehouden, ±2–5 KB per film. De filmtitels-tabel met trigram-index ±30–50 MB. Gratis is dus genoeg tot ruim 500 actieve gebruikers. Daarna Pro.
+- **Vóór de lancering toch Pro, of een eigen dagelijkse backup:** het gratis plan heeft geen backups. Alternatief: een dagelijkse `pg_dump` via GitHub Actions, versleuteld, in de EU, nooit als gewoon artifact (roadmap).
+- Supabase mailt als limieten in de buurt komen; dat is genoeg, geen handwerk.
+- Kosten zijn uitgaven, geen inkomsten: de app blijft niet-commercieel.
+
+## Stappen
+
+Elke stap is een commit (of een paar) op een nieuwe branch `fase1`. Na elke stap werkt de app, met `flags.accounts` uit precies zoals nu.
+**Akkoord** = Laurens zegt eerst ja. Niets raakt de echte database zonder akkoord.
+
+| # | Stap | Akkoord | Schatting |
+| --- | --- | --- | --- |
+| 0 | Dit plan bespreken: akkoordpunt 1 (TMDB-velden), e-mail + wachtwoord, `@supabase/supabase-js`, Supabase CLI (via `npx supabase`, ook een dependency), testen lokaal (Docker) of op een testproject | **ja** | 30 min |
+| 1 | `supabase init` (map `supabase/`, `config.toml`), `.env.example` uitbreiden met `VITE_SUPABASE_URL` en `VITE_SUPABASE_PUBLISHABLE_KEY`. Nog geen project gekoppeld. | nee | 20 min |
+| 2 | Migratie 1: de vier tabellen, trigger `updated_at`, RLS + GRANT per tabel, grenzen per account, `sync_films`, cron voor tombstones. pgTAP-tests met twee accounts, lokaal of op het testproject. | **ja, vóór `db push`** + Security Advisor | 2 u |
+| 3 | `core/auth/supabase.js` + `features/account` (inlogpoort, registreren met 16+-vinkje, wachtwoord vergeten met code), achter `flags.accounts`. Teksten nl + en. `privacy.html` bijwerken. | ja (ontwerp van de poort is minimaal; echte vormgeving in de ontwerpfase) | 2 u |
+| 4 | Sync: `servervorm.js`, `samenvoegen.js` (puur, getest), `sync.js` (push/pull/cursor/remap/tombstones), seintje `sync`. Tests met een nep-server. Daarna met twee testaccounts op twee toestellen (iPhone + simulator). | nee (testproject) | 3 u |
+| 5 | Adopt: kopie, overzetten, samenvoegen met bestaand account, archief van 30 dagen. Test met een kopie van de echte backup. | **ja, vóór Laurens' eigen gegevens naar de server gaan** | 1,5 u |
+| 6 | Account verwijderen (Edge Function), alles wissen met `gewist_op`, gegevens downloaden met accountgegevens. | **ja, vóór deploy van de functie** | 1,5 u |
+| 7 | TMDB via de Edge Function + `tmdb_cache` + cron (6-maandenregel), vlag `tmdbServer`, CORS. Meten: snelheid en aantal aanroepen. Daarna `VITE_TMDB_KEY` uit de build. | **ja, vóór deploy** | 2 u |
+| 8 | Zoeken via de server: `filmtitels` + `pg_trgm` + `zoek_titels`, GitHub Actions dagelijks, `core/catalog.js` om. Daarna films.json en het oude script weg. | **ja (deploy, secret in GitHub, bestanden verwijderen)** | 2 u |
+| 9 | E-mail via eigen dienst (SMTP), sjablonen nl + en. | **ja (Laurens kiest dienst en domein, eenmalig ± 20 min instellen)** | 30 min |
+| 10 | Server-backups (Pro of versleutelde `pg_dump`), foutmeldingen zonder tracking (eerst samen kiezen hoe). | **ja** | 1–2 u |
+| 11 | Belastingstest op een testproject (1.000 nep-accounts × 500 films), Performance Advisor, ontbrekende indexen. | nee (testproject) | 1 u |
+| 12 | Aanzetten in de testversie: `flags.accounts = true`, Laurens logt als eerste in (adopt met zijn echte gegevens, na een verse backup). | **ja** | 30 min |
+
+Totaal ongeveer 18–20 uur. `flags.devBackup` gaat pas uit bij de release (niet in fase 1).
+
+## Risico's
+
+- **Gegevensverlies bij adopt of sync:** kopie vooraf, 'lokaal'-records 30 dagen bewaren, op de server nooit wissen bij overzetten, tests met de echte backup (kopie). Hetzelfde patroon als stap 6.
+- **RLS-fout = gegevens van anderen zichtbaar:** pgTAP-tests met twee accounts in elke migratie die een tabel raakt; Security Advisor na elke wijziging.
+- **Offline-wijziging overschrijft een nieuwere:** bekend nadeel van 'laatste aankomst wint' (zie Sync punt 5). Kan later per veld als het in de praktijk misgaat.
+- **Gratis project pauzeert:** tijdens het bouwen kan de app na een week stilte niet synchroniseren. Lokaal blijft alles werken.
+- **Edge Function plat = geen filmgegevens:** de app toont dan de melding uit A3 en werkt verder met de cache.
+- **Twee bronnen voor de waarheid tijdens de overgang** (PWA zonder account, iOS-app met): adopt voegt samen, dus dubbel inloggen kan geen kwaad.
+- `core/store` en `core/realtime` blijven gescheiden: geen vriendschaps- of chattabellen in deze migraties.
+
+## Open vragen voor Laurens
+
+1. Akkoordpunt 1: TMDB-titels niet op de server bewaren (aanbevolen) of een opruim-cron?
+2. E-mail + wachtwoord (aanbevolen) of alleen een e-mailcode?
+3. Lokaal testen met Docker (`supabase start`), of een tweede, gratis testproject? (Het gratis plan geeft 2 projecten.)
+4. Welk domein en welke e-maildienst?
+5. Bij de lancering Pro, of gratis met een eigen versleutelde backup?

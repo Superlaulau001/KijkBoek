@@ -15,6 +15,8 @@ Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vla
 
 ## Fase 1 – Supabase (accounts, sync, backups)
 
+Uitgewerkt plan (concept, nog niet goedgekeurd): [plan-fase1.md](plan-fase1.md).
+
 | Onderdeel | Waar |
 | --- | --- |
 | Verplicht account bij de eerste start: Sign in with Apple + e-mail, vinkje 16+ | `core/auth/supabase.js`, `features/account` (inlogpoort), flag `accounts` |
