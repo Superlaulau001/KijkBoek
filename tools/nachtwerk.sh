@@ -12,6 +12,14 @@ LOG="$HOME/Library/Logs/kijkboek-nachtwerk.log"
 STOP_UUR=14
 TAKEN=docs/nachtwerk.md
 
+# slot: er draait er altijd maar één (bijv. met de hand gestart én om 03:05 door macOS)
+SLOT=/tmp/kijkboek-nachtwerk.slot
+if ! mkdir "$SLOT" 2>/dev/null; then
+  if kill -0 "$(cat "$SLOT/pid" 2>/dev/null)" 2>/dev/null; then echo "$(date '+%F %H:%M') draait al, niet opnieuw gestart" >> "$LOG"; exit 0; fi
+  rm -rf "$SLOT"; mkdir "$SLOT" || exit 1   # oud slot van een gestopt script
+fi
+echo $$ > "$SLOT/pid"; trap 'rm -rf "$SLOT"' EXIT
+
 # de prompt: het eerste ```-blok onder '## De prompt' in docs/nachtwerk.md (één plek)
 PROMPT="$(awk '/^## De prompt/{z=1} z&&/^```/{n++; next} z&&n==1{print} n>=2{exit}' "$TAKEN")"
 [ -n "$PROMPT" ] || { echo "$(date) geen prompt gevonden in $TAKEN" >> "$LOG"; exit 1; }
