@@ -99,7 +99,7 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### G. Plan voor fase 1 (alleen schrijven)
 
-- **G1. Concept `docs/plan-fase1.md`** (45 min) — `klaar (zie Verslag)`
+- **G1. Concept `docs/plan-fase1.md`** (45 min) — `klaar (commit f763c46)`
   Een plan voor fase 1 (Supabase), zoals plan-basis: tabellen, RLS-policies per tabel, sync (push `dirty`, pull op `updated_at`, laatste wint, serverklok), overzetten bij de eerste login (adopt), Edge Function voor TMDB met centrale cache en 6-maandenregel, zoeken via de server (films.json weg), account verwijderen, e-mail via eigen dienst, kosten (gratis/Pro). In stappen met akkoordmomenten voor Laurens. **Geen migraties uitvoeren, geen Supabase-aanroepen, niets bouwen.**
 
 ## Automatisch starten om 03:05
