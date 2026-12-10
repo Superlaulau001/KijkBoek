@@ -1,5 +1,5 @@
 // KijkBoek service worker: bewaart de app en de filmlijst op de telefoon, zodat alles offline werkt.
-// Sjabloon: tools/pwa-plugin.js vult VERSIE en BESTANDEN bij elke build automatisch in.
+// Sjabloon: tools/pwa-plugin.js vult VERSIE, BESTANDEN en de posterbakken bij elke build automatisch in.
 // Een nieuwe build geeft een nieuwe VERSIE, dan haalt de app de nieuwe bestanden op.
 const VERSIE = __VERSIE__;
 const BESTANDEN = __BESTANDEN__;
@@ -39,13 +39,8 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// --- posterbakken (6-maandenregel; getest in test/bewaar.test.js) ---
-// Een cache onthoudt geen datum. Daarom komen posters in een 'bak' per 90 dagen: nieuwe posters in de
-// huidige bak, lezen uit de huidige en de vorige, oudere bakken gaan weg. Zo is een poster nooit ouder dan 180 dagen.
-const BAK = 90 * 864e5;
-const bakVan = t => 'kijkboek-posters-' + Math.floor(t / BAK);
-const houdBakken = t => [bakVan(t), bakVan(t - BAK)];
-// --- einde posterbakken ---
+// posterbakken (BAK, bakVan, houdBakken, MAX_PER_BAK, NA_TRIM): tools/pwa-plugin.js zet hier src/core/posterbakken.js
+__POSTERBAKKEN__
 let puts = 0, opgeruimd = '';
 async function ruimBakkenOp(nu) {
   const houd = houdBakken(nu);
@@ -69,5 +64,5 @@ async function posterFetch(req) {
 }
 async function trim(c) {
   const keys = await c.keys();
-  if (keys.length > 1500) for (const k of keys.slice(0, keys.length - 1200)) await c.delete(k);
+  if (keys.length > MAX_PER_BAK) for (const k of keys.slice(0, keys.length - NA_TRIM)) await c.delete(k);
 }

@@ -27,6 +27,9 @@ const PUBLIEK = [
   'icons/tmdb.svg'
 ];
 
+// de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)
+export const posterbakken = () => read('src/core/posterbakken.js').replace(/^export /gm, '');
+
 const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
 
 export default function pwaPlugin() {
@@ -56,11 +59,12 @@ export default function pwaPlugin() {
       const h = createHash('sha256');
       for (const f of gebouwd) { const b = bundle[f]; h.update(f); h.update(b.type === 'chunk' ? b.code : b.source); }
       for (const f of publiek) h.update(readFileSync(new URL('public/' + f, root)));
-      h.update(read('index.html')); h.update(manifest()); h.update(read('src/pwa/sw.template.js'));
+      h.update(read('index.html')); h.update(manifest()); h.update(read('src/pwa/sw.template.js')); h.update(posterbakken());
       const versie = `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
       const sw = read('src/pwa/sw.template.js')
         .replace('__VERSIE__', JSON.stringify(versie))
-        .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2));
+        .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2))
+        .replace('__POSTERBAKKEN__', posterbakken());
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
     }
   };

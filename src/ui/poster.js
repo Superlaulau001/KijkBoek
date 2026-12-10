@@ -2,9 +2,16 @@
 // Haalt zelf niets op: de logica geeft het posterpad (of geeft aan dat er geen poster is).
 import { IMG } from '../core/tmdb/images.js';
 import { esc } from '../core/format.js';
+import { posterCacheAan, posterSrc } from '../core/posters.js';
 
-/** Alleen de <img> (wordt zichtbaar zodra hij geladen is). */
-export const posterImg = (path, size) => `<img class="fi" src="${IMG}${size}${path}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')">`;
+/**
+ * Alleen de <img> (wordt zichtbaar zodra hij geladen is). In de iOS-app met postercache: data-pc in plaats van src,
+ * core/posters.js vult de src in vanuit de cache (of de al bekende blob-URL meteen, zonder knipperen).
+ */
+export function posterImg(path, size) {
+  const k = size + path, src = posterCacheAan() ? posterSrc(k) : IMG + k;
+  return `<img class="fi" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}${src ? `src="${src}" ` : ''}alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')">`;
+}
 
 /** Plaatshouder: hele titel, of (small) alleen de eerste letter zonder lidwoord. */
 export function posterPlaceholder(title, small) {

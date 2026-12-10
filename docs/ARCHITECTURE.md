@@ -108,13 +108,14 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
 - `core/tmdb/geheugen`: kort geheugen voor TMDB-antwoorden (15 minuten, max 150, alleen in het geheugen, dus buiten de 6-maandenregel); gelijke verzoeken tegelijk worden één verzoek. `tmdb()` gebruikt het standaard; `meta.js` niet (`{ geheugen: false }`), want die bewaart filmrecords zelf. `client.js` bouwt ook de voorverbinding (preconnect) met TMDB en de posterserver op.
 - `ui/skelet`: plaatshouders tijdens het laden (`skeletRaster`, `skeletLijst`) in de vorm van de echte kaarten. Zoeken houdt bij een gewijzigd filter de vorige films gedimd in beeld (`BR.oud`, klasse `verouderd`) tot de nieuwe er zijn; Zoeken haalt bij openen het seizoensfilter van nu alvast op (`voorlaadSeizoen`).
-- `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web).
+- `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web) en de postercache (`core/posters`, alleen in de app).
+- `core/posters` + `core/posterbakken`: posters bewaren. Op het web doet de service worker dat, in de iOS-app `core/posters` (achter `flags.posterCacheNative`): `ui/poster.js` zet daar `data-pc` in plaats van `src`, de module vult een blob-URL in uit de Cache API. Beide gebruiken dezelfde bakken per 90 dagen uit `core/posterbakken.js` (nooit ouder dan 180 dagen); `tools/pwa-plugin.js` zet die regels in `sw.js`.
 
 ## iOS-app (Capacitor)
 
 - `ios/` is het Xcode-project (in git; de gekopieerde build in `ios/App/App/public` niet). Plugins via Swift Package Manager, geen CocoaPods.
 - `npm run ios` / `npm run ios:sim`: web-build, dan `tools/ios-native.mjs`, dan `cap sync`. Dat script zet naam en versie (`app.config.js`), achtergrondkleur (`tokens.css`, donker thema), icoon (`public/icons`), talen nl + en en alleen staand in het Xcode-project. `test/ios-native.test.js` controleert dat `ios/` gelijk loopt.
-- Alleen iPhone (geen iPad-versie). De app laadt vanaf `capacitor://localhost`: een veilige context, dus `crypto.randomUUID` en IndexedDB werken gewoon. Geen service worker: posters cachet de WebView zelf.
+- Alleen iPhone (geen iPad-versie). De app laadt vanaf `capacitor://localhost`: een veilige context, dus `crypto.randomUUID` en IndexedDB werken gewoon. Geen service worker: posters bewaart `core/posters` zelf in de Cache API (zie hierboven).
 - De iOS-app is een aparte app naast de PWA: eigen opslag. Gegevens overzetten gaat via de dev-import (backup), straks via het account.
 
 ## Uiterlijk

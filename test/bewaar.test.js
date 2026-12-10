@@ -100,10 +100,13 @@ test('filmlijst-script: populairste eerst, zonder adult/video, met datum', () =>
   assert.equal(huidigeDatum(new URL('./bestaat-niet.json', import.meta.url)), null);
 });
 
-test('posterbakken: een poster is nooit ouder dan 180 dagen', () => {
+test('posterbakken: een poster is nooit ouder dan 180 dagen', async () => {
+  // dezelfde regels als in sw.js: tools/pwa-plugin.js zet core/posterbakken.js zonder 'export' in het sjabloon
+  const { posterbakken } = await import('../tools/pwa-plugin.js');
   const sw = readFileSync(new URL('../src/pwa/sw.template.js', import.meta.url), 'utf8');
-  const code = sw.slice(sw.indexOf('// --- posterbakken'), sw.indexOf('// --- einde posterbakken'));
-  const { BAK, bakVan, houdBakken } = new Function(code + '; return { BAK, bakVan, houdBakken };')();
+  assert.ok(sw.includes('__POSTERBAKKEN__'), 'sjabloon heeft de plek voor de posterbakken');
+  const { BAK, bakVan, houdBakken, MAX_PER_BAK, NA_TRIM } = new Function(posterbakken() + '; return { BAK, bakVan, houdBakken, MAX_PER_BAK, NA_TRIM };')();
+  assert.ok(MAX_PER_BAK > NA_TRIM);
   assert.equal(BAK, 90 * DAG);
   let oudst = 0;
   for (let i = 0; i < 5000; i++) {

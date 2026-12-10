@@ -23,6 +23,7 @@ import { SERV } from './core/diensten.js';
 import { milestones } from './core/films.js';
 import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
+import { startPosterCache } from './core/posters.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
@@ -38,6 +39,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
   await loadMetaCache();   // laat verlopen TMDB-gegevens meteen weg (6-maandenregel)
   initSheetSwipe();
+  startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   render(); orient();
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
