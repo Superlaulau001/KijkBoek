@@ -1,0 +1,79 @@
+// Backup terugzetten (features/dev): kapotte, lege, verkeerde of te grote bestanden worden geweigerd
+// zonder dat er iets verandert; rommel in een goede backup wordt netjes gemaakt.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null),
+  setItem: (k, v) => mem.set(k, String(v)),
+  removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null,
+  get length() { return mem.size; }
+};
+mem.set('kb-docs', JSON.stringify([{ key: 'm1', id: 1, t: 'Iron Man', logs: [{ d: '2026-12-01', r: 80, at: 1 }], rating: 80, upd: 5 }]));
+
+const { store } = await import('../src/core/store/index.js');
+const { importBackup, onBackupImport, validDoc, cleanDoc, MAX_BACKUP } = await import('../src/features/dev/logic.js');
+
+// alles wat een import kan veranderen (zonder 'gemaakt', dat is de tijd van nu)
+const stand = () => { const { gemaakt, ...rest } = store.exportAll(); return JSON.stringify(rest) };
+
+before(async () => { assert.equal((await store.init()).filmsOk, true) });
+
+test('kapot, leeg, verkeerd of te groot: geweigerd, niets veranderd', async () => {
+  const voor = stand();
+  const gevallen = [
+    ['', 'geenBackup'], ['   \n', 'geenBackup'], [undefined, 'geenBackup'],
+    ['{"films": [', 'geenBackup'],                         // afgebroken bestand
+    ['Date,Name,Year\n2024-01-01,Alien,1979', 'geenBackup'], // Letterboxd-CSV in plaats van een backup
+    ['null', 'geenBackup'], ['42', 'geenBackup'], ['"tekst"', 'geenBackup'],
+    ['[]', 'geenFilms'], ['{}', 'geenFilms'], ['{"films": "geen lijst"}', 'geenFilms'],
+    ['{"films": [{"id": 2}, {"t": "zonder id"}, {"id": -3, "t": "x"}, {"id": 1.5, "t": "x"}, null, 7]}', 'geenFilms'],
+    [' '.repeat(MAX_BACKUP + 1), 'teGroot']
+  ];
+  for (const [tekst, reden] of gevallen) {
+    const r = await importBackup(tekst);
+    assert.deepEqual(r, { ok: false, reden }, String(JSON.stringify(tekst)).slice(0, 60));
+  }
+  assert.equal(stand(), voor, 'gegevens ongewijzigd');
+});
+
+test('validDoc: alleen echte film-id\'s en een titel', () => {
+  assert.ok(validDoc({ id: 550, t: 'Fight Club' }));
+  assert.ok(validDoc({ id: 'c-eigen', t: 'Eigen film' }));
+  for (const x of [null, 5, { id: 550 }, { id: 0, t: 'x' }, { id: NaN, t: 'x' }, { id: '', t: 'x' }, { id: {}, t: 'x' }, { id: 'x'.repeat(101), t: 'x' }])
+    assert.equal(validDoc(x), false, JSON.stringify(x));
+});
+
+test('cleanDoc: rommel in getallen wordt geen NaN', () => {
+  const d = cleanDoc({ id: '550', t: 'Fight Club', rating: 'abc', upd: 'gisteren', watch: true, watchAt: 'x', fav: 'ja', logs: [{ d: 'kapot', r: 'veel', at: 'nu' }, 5] });
+  assert.equal(d.id, 550); assert.equal(d.key, 'm550');
+  assert.equal(d.rating, null);
+  assert.ok(Number.isFinite(d.upd) && d.upd > 0);
+  assert.equal(d.watchAt, d.upd);
+  assert.ok(Number.isFinite(d.fav));
+  assert.equal(d.logs.length, 1);
+  assert.equal(d.logs[0].r, null); assert.equal(d.logs[0].at, 0);
+  assert.match(d.logs[0].d, /^\d{4}-\d\d-\d\d$/);
+  assert.equal(cleanDoc({ id: 1, t: 'x', rating: 73 }).rating, 74, 'gewone cijfers zoals altijd');
+});
+
+test('goede backup: nieuwste wint, dubbele film één keer, fout in een onderdeel houdt de rest niet tegen', async () => {
+  let gezien = 0;
+  onBackupImport(() => { gezien++; throw new Error('kapot onderdeel') });
+  onBackupImport(() => { gezien++; return { lijsten: 2 } });
+  const fout = console.error; console.error = () => {};
+  const r = await importBackup(JSON.stringify({ films: [
+    { id: 1, t: 'Iron Man', rating: 100, upd: 9 },   // nieuwer dan wat er staat
+    { id: 2, t: 'Oud', upd: 3 }, { id: 2, t: 'Nieuw', upd: 4 }   // twee keer in het bestand
+  ] }));
+  console.error = fout;
+  assert.deepEqual(r, { ok: true, added: 1, updated: 1, lijsten: 2 });
+  assert.equal(gezien, 2);
+  assert.equal(store.films.get('m1').rating, 100);
+  assert.equal(store.films.get('m2').t, 'Nieuw');
+  const ouder = await importBackup(JSON.stringify([{ id: 1, t: 'Iron Man', rating: 20, upd: 1 }]));
+  assert.deepEqual([ouder.added, ouder.updated], [0, 0], 'oudere versie wint niet');
+  assert.equal(store.films.get('m1').rating, 100);
+});

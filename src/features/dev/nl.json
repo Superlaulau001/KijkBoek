@@ -11,6 +11,7 @@
   "makenMislukt": "Backup maken is niet gelukt",
   "geenBackup": "Dit bestand is geen {app}-backup",
   "geenFilms": "Geen films gevonden in dit bestand",
+  "teGroot": "Dit bestand is te groot voor een backup",
   "terugzettenMislukt": "Terugzetten is niet gelukt",
   "toegevoegd": { "one": "1 film toegevoegd", "other": "{n} films toegevoegd" },
   "bijgewerkt": ", {n} bijgewerkt",

@@ -78,9 +78,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 - **D1. Controle op ingevoegde tekst (XSS)** (45 min) — `klaar (commit 86858be)`
   Controleer alle plekken waar tekst van de gebruiker of van buiten (reviews, lijstnamen, eigen films, titels van TMDB, Letterboxd-import, backup-import) in HTML terechtkomt: die moet door `esc()`. Repareer wat ontbreekt. Voeg zo mogelijk een controle toe aan `tools/check-regels.mjs` of een test.
-- **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `klaar (zie Verslag)`
+- **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `klaar (commit 37b53f0)`
   `store.exportAll()` mist nog de swipe-'nee'-lijst en de instellingen/voorkeuren. Voeg ze toe; import moet oude backups blijven accepteren. Met test. Meld in het verslag dat `privacy.html` dit later moet noemen (geen nieuwe gegevens, wel een completere download).
-- **D3. Backup-import robuust** (20 min) — `open`
+- **D3. Backup-import robuust** (20 min) — `klaar (zie Verslag)`
   Controleer dat een kapot, leeg, verkeerd of heel groot bestand netjes wordt geweigerd met een melding, zonder dat bestaande gegevens veranderen. Test toevoegen voor wat nog niet getest is.
 
 ### E. iOS voorbereiden (zonder Apple-account)
@@ -125,6 +125,8 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 - **02: de teller in de ondertitel** ('14 reviews van TMDB-gebruikers') telt alleen TMDB-reviews, zoals de tekst zegt.
 - **A2: vaste id's in plaats van slimmer kiezen.** Bij 'A24' heten twee bedrijven precies zo, allebei met logo; geen regel kiest daar betrouwbaar de goede. Vaste id's voor de snelkeuzes zijn zeker; getypte zoekopdrachten tonen nog steeds een lijst waaruit je zelf kiest.
 - **D2: versie blijft 2 en instellingen worden niet teruggezet.** De download krijgt er alleen velden bij; een ander programma (of de oude app) dat `versie: 2` verwacht, blijft hem lezen. Bij het inlezen van een backup komt de 'nee'-lijst erbij (samengevoegd, niets kwijt), maar de instellingen (taal, regio, trillen, geluid) niet: die horen bij het toestel en zouden ongevraagd je taal kunnen omzetten. Ze staan wel in de download (AVG: inzage).
+- **D3: grens van 20 MB** (ruim 60.000 films; de echte backup is 40 kB). Een groter bestand wordt niet eens ingelezen, zodat het geheugen van de telefoon niet volloopt. Geen nieuwe versie: de nieuwe melding zie je alleen in het ontwikkelaarsdeel (`flags.devBackup`).
+- **D3: dezelfde film twee keer in één backup** telt nu één keer (de nieuwste). Eerder kreeg je '2 films toegevoegd' voor één film.
 - **A3: ook drie verwante teksten aangepast** ('Je TMDB-sleutel werkt niet', 'Koppel eerst je TMDB-sleutel' bij Raad een film aan). Alleen tekst. Dat 'Raad een film aan' zonder filmgegevens nog Instellingen opent, heb ik niet veranderd (gedrag); staat in `docs/later.md`. Sleutelnamen hernoemd naar `tmdbWeg`, zodat de naam klopt met de tekst.
 
 ## Verslag
@@ -249,4 +251,24 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - Tests: `test/store.test.js` (nieuwe velden, kopie van de instellingen) en nieuw `test/nee.test.js` (oude backup, samenvoegen, maximum). 113 tests groen.
 - In de test-Chrome: oude echte backup inlezen werkt (nee-lijst leeg, instellingen standaard); een backup met `swipeNee: [999001, 999002, 'x']` inlezen zet `[999001, 999002]` terug. Rooktest nl: 0 verschillen. Geen zichtbare wijziging, dus geen nieuwe versie.
 - **Voor later (privacy.html):** het privacybeleid moet bij 'gegevens downloaden' noemen dat ook de 'nee'-lijst van snel raten en de app-instellingen in de download zitten. Het zijn geen nieuwe gegevens (ze stonden al op het toestel), alleen een completere download.
+
+### D3: backup-import robuust
+
+- **Al in orde:** kapotte JSON, een leeg bestand en een Letterboxd-CSV gaven al 'Dit bestand is geen KijkBoek-backup'; een backup zonder films gaf 'Geen films gevonden'. In al die gevallen werd niets geschreven.
+- **Opgelost:**
+  - Geen groottegrens: nu een maximum van 20 MB, met de melding 'Dit bestand is te groot voor een backup' (nl + en). De app kijkt eerst naar de bestandsgrootte en leest het bestand dan pas in.
+  - Een cijfer als tekst (`"rating": "abc"`) werd `NaN` in je gegevens. Tijdstippen als tekst gaven een verkeerde vergelijking 'nieuwste wint'. Nu worden zulke waarden 'geen cijfer' of 'nu'.
+  - Film-id's als `0`, `-3`, `1.5` of een lege tekst worden overgeslagen.
+  - `null`, een getal of een losse tekst als bestand gaven 'Geen films'; nu is de melding 'geen backup'.
+  - Een fout in het lijsten- of makers-deel brak het inlezen halverwege af. Nu gaan de andere delen door.
+  - Een onverwachte fout tijdens het inlezen geeft nu de melding 'Terugzetten mislukt' in plaats van stilte.
+- **Test:** nieuw `test/backup-import.test.js`, 4 tests. Het eerste: 13 soorten slechte bestanden worden geweigerd en daarna zijn de gegevens precies gelijk. 117 tests groen.
+- **In de test-Chrome** (bestand gekozen zoals jij dat doet):
+  - Kapot, leeg en CSV gaven de goede melding; 'geen films' en 'te groot' ook.
+  - Steeds bleven alle 154 films en lijsten ongewijzigd.
+  - Een goede backup met een rommelcijfer gaf '1 film toegevoegd', zonder cijfer.
+- **Zelfde resultaat met je echte backup:** oude en nieuwe verwerking geven precies dezelfde 154 films (script `Claude outputs/d3-vergelijk.mjs`).
+- **Rooktest:**
+  - en: 0 verschillen.
+  - nl: 1 verschil, dat per run wisselt ('Netflix Kids', daarna 'Cultpix'). Het zit alleen in de logo's van streamingdiensten, die TMDB levert, en niet in de import. Referentie niet bijgewerkt; staat in `docs/later.md`.
 

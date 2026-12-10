@@ -11,6 +11,7 @@
   "makenMislukt": "Couldn't make a backup",
   "geenBackup": "This file isn't a {app} backup",
   "geenFilms": "No films found in this file",
+  "teGroot": "This file is too big to be a backup",
   "terugzettenMislukt": "Restoring didn't work",
   "toegevoegd": { "one": "1 film added", "other": "{n} films added" },
   "bijgewerkt": ", {n} updated",
