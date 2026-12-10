@@ -8,7 +8,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
 - App-icoon: een scherp bronbestand van 1024 px (nu `icon-512.png` opgeschaald door `tools/ios-native.mjs`).
-- Opstartscherm iOS: meekleuren met licht/donker zodra beide thema's er zijn (nu vast de donkere kleur uit `tokens.css`).
+- Opstartscherm iOS: meekleuren met licht/donker zodra beide thema's er zijn (nu vast de donkere kleur uit `tokens.css`)
+- Inzoomen staat uit (`maximum-scale=1, user-scalable=no` in `index.html`): niet fijn voor slechtzienden. Bij het nieuwe ontwerp bekijken of het weer aan kan (tekstgrootte via rem volgt dan ook de iOS-tekstgrootte)..
 
 ## Vóór de release
 
@@ -28,6 +29,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - ~~iOS-app: eigen postercache met datum.~~ Gebouwd: `core/posters.js` achter `flags.posterCacheNative` (aan). Nog op de iPhone testen: posters na een paar dagen ook offline te zien, en geen ontbrekende posters.
 
 ## Gevonden tijdens de herbouw
+
+- `privacy.html` spreekt nog van volgen en volgers ('wie je volgt', 'volgers die je goedkeurt' bij een privéprofiel), terwijl vrienden wederzijds worden (CLAUDE.md). Herschrijven als het vriendenmodel vastligt (fase 2), ook wat 'privé' dan betekent.
 
 - `store.exportAll()` ('Mijn gegevens downloaden') heeft nu dezelfde inhoud als de oude backup. Voor de AVG moet hij straks ook de swipe-'nee'-lijst, instellingen en (fase 1/2) accountgegevens bevatten.
 - Thema: `<html data-theme="dark">` staat vast tot de ontwerpfase, omdat de oude opmaak alleen donker kan. Daarna licht/donker volgens het apparaat (tokens zijn er al).
