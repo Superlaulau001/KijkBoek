@@ -77,7 +77,8 @@ async function haalViaServer(pad, params) {
 }
 
 async function haalRechtstreeks(pad, params) {
-  if (!envKey) throw fout('sleutel', { auth: true });
+  // geen sleutel in de app: dan kan het alleen via de server, dus na het inloggen (tijdelijk, geen 'sleutel kapot')
+  if (!envKey) throw fout('niet ingelogd', { tijdelijk: true });
   const u = new URL(API + '/3' + pad);
   u.searchParams.set('api_key', envKey);
   for (const k in params) u.searchParams.set(k, params[k]);

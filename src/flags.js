@@ -10,8 +10,8 @@ export const flags = {
   accounts: true,     // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js (sinds A4: het echte)
   overzetten: true,   // bij het eerste inloggen je lokale films naar het account zetten (fase 1; aan sinds A4 met akkoord, 10 december).
                       // Eerst een kopie (core/store/kopie.js), dan alles in één keer (core/store/adopt.js)
-  tmdbServer: false,  // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan pas
-                      // als de functie en het secret TMDB_TOKEN op het project staan (plan-fase1-vervolg, deel B)
+  tmdbServer: true,   // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan sinds
+                      // 11 december (functie + TMDB_TOKEN op het echte project). Uitgelogd/rooktest: nog rechtstreeks met VITE_TMDB_KEY
   tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)

@@ -153,7 +153,9 @@ het tijdstip (begroeting, 'Voor jou vandaag').
 niets), functie `tmdb` gedeployd. Gecontroleerd: 4 migraties, 8 tabellen met RLS, cron `kijkboek-tmdb-cache` en
 `kijkboek-tombstones`, vlaggen uit, `rls_auto_enable()` afgeschermd (event trigger werkt nog), jouw 151 films en 148
 kijkbeurten ongemoeid. Advisor: de twee WARN over `rls_auto_enable` weg; over blijft 'leaked password protection'
-(alleen Pro). Nog: secret `TMDB_TOKEN` (Laurens), dan `flags.tmdbServer` aan.
+(alleen Pro). Secret `TMDB_TOKEN` gezet (Laurens); `flags.tmdbServer` aan. Zonder sleutel in de app en niet ingelogd
+is TMDB nu 'tijdelijk niet' in plaats van 'sleutel kapot'. Rooktest (rechtstreeks, zonder account): 0 verschillen.
+Volgende: een week zo gebruiken (meten in `tmdb_teller`), dan `VITE_TMDB_KEY` uit de build.
 **Nog na te gaan bij B5:** (SUPABASE_JWKS staat in de secrets, dus waarschijnlijk asymmetrisch) of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
 zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar is iets trager).
 
