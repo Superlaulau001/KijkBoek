@@ -457,7 +457,8 @@
   // KijkBoek: Edge Functions. verify_jwt uit: met de nieuwe API-sleutels controleert de functie zelf wie het is
   // (verwijder.js, via getUser), zoals de documentatie aanraadt.
   "functions": {
-    "account-verwijderen": { "verify_jwt": false }
+    "account-verwijderen": { "verify_jwt": false },
+    "tmdb": { "verify_jwt": false }   // de functie controleert de sessie zelf (supabase/functions/tmdb/index.ts)
   },
 
   "edge_runtime": {

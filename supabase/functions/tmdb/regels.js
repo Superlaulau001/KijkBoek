@@ -1,0 +1,82 @@
+// Regels van de Edge Function tmdb: welke verzoeken mogen, de sleutel in tmdb_cache en hoe lang een antwoord geldt.
+// Puur (geen Deno, geen netwerk), getest in test/tmdb-functie.test.js.
+
+export const MAX_VERZOEKEN = 20;   // per aanroep (bundel); elke aanroep telt mee voor de limiet van Supabase
+const DAG = 864e5, UUR = 36e5;
+
+// Alleen deze paden (wat de app nu gebruikt, plus trending voor later). Al het andere: 400.
+const PADEN = [
+  /^\/movie\/[0-9]{1,9}$/,
+  /^\/movie\/[0-9]{1,9}\/(reviews|recommendations)$/,
+  /^\/movie\/(now_playing|upcoming)$/,
+  /^\/discover\/movie$/,
+  /^\/search\/(movie|person|keyword|company|collection)$/,
+  /^\/person\/[0-9]{1,9}$/,
+  /^\/person\/[0-9]{1,9}\/movie_credits$/,
+  /^\/collection\/[0-9]{1,9}$/,
+  /^\/trending\/movie\/(day|week)$/,
+  /^\/watch\/providers\/movie$/
+];
+const FILM = /^\/movie\/([0-9]{1,9})$/;
+const APPEND = new Set(['credits', 'watch/providers', 'videos', 'recommendations', 'translations']);
+const NAAM = /^[a-z_]{1,40}(\.(gte|lte))?$/;
+const MAX_PARAMS = 25, MAX_WAARDE = 300;
+
+/**
+ * Controleer één verzoek {pad, params}. → {pad, params} met gesorteerde params als tekst, of null als het niet mag.
+ * api_key valt weg (de functie stuurt zelf de token); append_to_response alleen bij /movie/{id} en uit een vaste lijst.
+ */
+export function controleer(v) {
+  if (!v || typeof v.pad !== 'string' || !PADEN.some(p => p.test(v.pad))) return null;
+  const ruw = v.params == null ? {} : v.params;
+  if (typeof ruw !== 'object' || Array.isArray(ruw)) return null;
+  const namen = Object.keys(ruw).filter(k => k !== 'api_key').sort();
+  if (namen.length > MAX_PARAMS) return null;
+  const params = {};
+  for (const k of namen) {
+    const w = ruw[k];
+    if (!NAAM.test(k) || !['string', 'number', 'boolean'].includes(typeof w)) return null;
+    const s = String(w);
+    if (s.length > MAX_WAARDE) return null;
+    params[k] = s;
+  }
+  if ('append_to_response' in params) {
+    if (!FILM.test(v.pad)) return null;
+    const delen = params.append_to_response.split(',');
+    if (!delen.every(d => APPEND.has(d))) return null;
+    params.append_to_response = [...new Set(delen)].sort().join(',');
+  }
+  return { pad: v.pad, params };
+}
+
+/** Sleutel in tmdb_cache: pad + gesorteerde params (controleer() sorteert al). */
+export const sleutelVan = ({ pad, params }) => {
+  const q = new URLSearchParams(Object.entries(params)).toString();
+  return q ? pad + '?' + q : pad;
+};
+
+/** FNV-1a, precies als src/core/tmdb/bewaar.js: zelfde getal per film-id als in de app. */
+function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+/** Zelfde spreiding als verversNa in de app (120-150 dagen per film). */
+export const verversNa = id => (120 + hash(id) % 31) * DAG;
+
+/**
+ * Hoe lang een antwoord in tmdb_cache geldt (ms).
+ * - /movie/{id} zonder extra's: 120-150 dagen, per film precies zo lang als de app hem bewaart (verversNa). Wil de app
+ *   verversen, dan is de servercopie op hetzelfde moment verlopen, en haalt de functie hem vers bij TMDB.
+ * - /movie/{id} met extra's (streaming, cast, aanraders): 6 dagen; de app ververst een geopende film na 7 dagen.
+ * - Al het andere (lijsten, zoeken, personen): 6 uur.
+ * De app neemt de ophaaldatum van de server over (veld _at), zodat de 6-maandenregel vanaf TMDB zelf telt.
+ */
+export function geldigheid({ pad, params }) {
+  const m = FILM.exec(pad);
+  if (m && !params.append_to_response) return verversNa(Number(m[1]));
+  if (m) return 6 * DAG;
+  return 6 * UUR;
+}
+
+/** Mag dit antwoord in de cache? Alleen geslaagde antwoorden, niet te groot (een rij hoort klein te blijven). */
+export const bewaarbaar = (status, tekst) => status === 200 && typeof tekst === 'string' && tekst.length <= 200_000;
+
+/** Is dit een filmdetail-antwoord dat compact moet? */
+export const isFilm = pad => FILM.test(pad);
