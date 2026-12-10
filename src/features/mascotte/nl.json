@@ -17,6 +17,19 @@
     "avond": "Goedenavond!",
     "vraag": "Wat ga je vandaag kijken?"
   },
-  "cijfers": { "one": "{n} film gezien. Mooi begin!", "other": "{n} films gezien. Ga zo door!" },
-  "tik": "Tik op je maatje"
+  "cijfers": {
+    "one": "{n} film gezien. Mooi begin!",
+    "other": "{n} films gezien. Ga zo door!"
+  },
+  "tik": "Tik op je maatje: elke tik een andere emotie",
+  "stemming": {
+    "nacht": "Ik lig al half te slapen… Nog een film, of morgen weer?",
+    "vandaag": "Al een film gezien vandaag. Lekker bezig!",
+    "misKop": "Ik mis je!",
+    "mis": {
+      "one": "Al {n} dag geen film gezien.",
+      "other": "Al {n} dagen geen film gezien. Tijd voor iets moois?"
+    },
+    "cijfer": "Je maatje reageert op je cijfer"
+  }
 }

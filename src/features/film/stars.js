@@ -17,6 +17,9 @@ export function paintStars(v) {
 let naCijfer = () => {};
 /** Wordt aangeroepen als de gebruiker het cijfer echt verandert (actions.js bewaart dan automatisch). */
 export const bijCijfer = fn => { naCijfer = fn; };
+let naZetten = () => {};
+/** Seintje bij elk cijfer dat gezet wordt, ook tijdens vegen (niet bij het oprollen bij openen): het maatje naast de sterren. */
+export const bijZetten = fn => { naZetten = fn; };
 
 /** Cijfer zetten (from = 'rng' als het van de balk komt, dan de balk niet terugzetten). */
 export function setRt(v, from) {
@@ -24,7 +27,7 @@ export function setRt(v, from) {
   const oud = c.rt; c.rt = clampRating(v);
   if (from && c.rt !== oud) { feedback('ster-tik'); naCijfer() }   // alleen als de waarde echt verandert, niet bij elke beweging
   const r = $('#rng'); if (r && from !== 'rng') r.value = c.rt;
-  paintStars(c.rt);
+  paintStars(c.rt); naZetten(c.rt);
 }
 
 /** Sterren laten 'oplopen' bij het openen van een film met cijfer. */

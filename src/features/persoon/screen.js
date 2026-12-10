@@ -5,6 +5,7 @@ import { IMG } from '../../core/tmdb/images.js';
 import { filmOf } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
+import { mascotte } from '../../ui/mascotte.js';
 import { svg } from '../../ui/icon.js';
 import { filmRow } from '../film/parts.js';
 import { isLiked, myFilmsWith, photoOf, credits, canLoad, showPhoto } from './logic.js';
@@ -16,7 +17,7 @@ export function personBody(desc) {
   if (pc && pc.length) {
     const ids = new Set(mine.map(x => x.d.id)), other = pc.filter(x => !ids.has(x.id)).slice(0, 20);
     if (other.length) h += `<div class="sect"><h4>${t('persoon.andereFilms')}</h4><ul class="list">${other.map(x => filmRow(filmOf(x.id), x.role)).join('')}</ul></div>`;
-  } else if (canLoad() && !pc) h += `<p class="small">${t('persoon.laden')}</p>`;
+  } else if (canLoad() && !pc) h += `<p class="small laadregel">${mascotte({ staat: 'denken', maat: 'var(--mascotte-melding)' })}${t('persoon.laden')}</p>`;
   return h;
 }
 

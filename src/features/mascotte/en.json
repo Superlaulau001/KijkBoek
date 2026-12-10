@@ -17,6 +17,19 @@
     "avond": "Good evening!",
     "vraag": "What are you watching today?"
   },
-  "cijfers": { "one": "{n} film watched. Great start!", "other": "{n} films watched. Keep going!" },
-  "tik": "Tap your buddy"
+  "cijfers": {
+    "one": "{n} film watched. Great start!",
+    "other": "{n} films watched. Keep going!"
+  },
+  "tik": "Tap your buddy: a different feeling on every tap",
+  "stemming": {
+    "nacht": "I'm half asleep already… One more film, or tomorrow?",
+    "vandaag": "Already watched a film today. Nice going!",
+    "misKop": "I miss you!",
+    "mis": {
+      "one": "No film for {n} day.",
+      "other": "No film for {n} days. Time for something good?"
+    },
+    "cijfer": "Your buddy reacts to your rating"
+  }
 }

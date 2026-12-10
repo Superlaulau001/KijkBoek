@@ -4,6 +4,7 @@ import { esc } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { t } from '../../core/i18n/index.js';
+import { mascotte } from '../../ui/mascotte.js';
 import { svg } from '../../ui/icon.js';
 import { starsHtml } from '../../ui/stars.js';
 import { SW, tmdbOn, loggedCount } from './logic.js';
@@ -22,10 +23,10 @@ export function swDraw() {
   const x = SW.items[0], y = SW.items[1];
   let deck;
   if (x) deck = (y ? card(y, false) : '') + card(x, true);
-  else if (SW.busy) deck = `<div class="swmsg">${t('snelraten.laden')}</div>`;
+  else if (SW.busy) deck = `<div class="swmsg">${mascotte({ staat: 'denken', maat: 'var(--mascotte-leeg)' })}${t('snelraten.laden')}</div>`;
   else if (SW.err) deck = `<div class="swmsg"><b>${esc(SW.err)}</b><button class="pill" data-act="swretry">${t('zoeken.opnieuw')}</button></div>`;
   else if (SW.done) deck = `<div class="swmsg"><b>${t('snelraten.klaar')}</b>${t('snelraten.klaarUitleg')}</div>`;
-  else deck = `<div class="swmsg">${t('snelraten.laden')}</div>`;
+  else deck = `<div class="swmsg">${mascotte({ staat: 'denken', maat: 'var(--mascotte-leeg)' })}${t('snelraten.laden')}</div>`;
   const vis = x ? '' : ' style="visibility:hidden"';
   el.innerHTML = `<div class="swtop"><button class="iconbtn" data-act="swclose" aria-label="${t('ontdek.sluiten')}">${svg('x', 2.2)}</button><b>${SW.n ? t('snelraten.beoordeeld', { n: SW.n }) : t('snelraten.titel')}</b><button class="iconbtn" data-act="swundo" aria-label="${t('snelraten.ongedaan')}"${SW.undo.length ? '' : ' disabled'}>${svg('undo', 2)}</button></div>
   <div class="swdeck">${deck}</div>

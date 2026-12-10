@@ -91,9 +91,9 @@ Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt é
 | Naam | Soort | Wat hij doet | Moment in de app (stap 3) | Trilmoment |
 | --- | --- | --- | --- | --- |
 | rust | stemming | ademen, knipperen, rondkijken | waar hij in beeld is | – |
-| denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken zonder resultaat (Zoeken, bladeren, Ontdek); later ook laden dat > ~1 s duurt | – |
-| slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege kijklijst, lijst, dagboek, Cijfers en reviews | – |
-| verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | laden mislukt (Ontdek, reviews) | – |
+| denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken zonder resultaat (Zoeken, bladeren, Ontdek); laden bij Snel raten en 'Andere films' van een maker; cijfer 1,6–2,9 ster (test) | – |
+| slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege kijklijst, lijst, dagboek, Cijfers en reviews; 's nachts (0–6 uur) op Start (test) | – |
+| verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | laden mislukt (Ontdek, reviews); cijfer tot 1,5 ster en 'Ik mis je' op Start na 7 dagen zonder film (test) | – |
 | hallo | actie | hupje, zwaaien, klep praat mee | welkom op Start (nog geen films; 1× per keer dat de app open is, `eenKeer`) en bij kiezen in Instellingen; later eventueel 1× per dag | – |
 | klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd: in de melding onderin (niet bij alleen bijwerken) | `mascotte-klap` |
 | juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …): in de melding onderin | `mascotte-landing`, `mascotte-klapje` |
@@ -145,7 +145,11 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
 - **Melding**: `toast(tekst, { voor: mascotte({ actie: 'klap' }) })` zet hem klein (44 px) vóór de tekst. Na het verdwijnen wordt de melding leeggemaakt, zodat het poppetje stopt.
 - **Keuze** (features/mascotte): Instellingen → 'Je maatje', twee knoppen met elk hun eigen maatje (`figuur` vast). Bewaard als voorkeur `mascotte` in `core/store`: lokaal (IndexedDB, dus bij het opstarten meteen het goede maatje, vóór het eerste scherm) en straks via sync in het account. Zit ook in 'Mijn gegevens downloaden' (`exportAll().mascotte`). Na 'Alles wissen' weer de klapper.
 - **Keuzescherm bij de eerste start**: sheet `maatje-kies`, opent na het openingsscherm (±2,5 s), één keer per toestel (`kb-maatje-welkom` in `core/cache`). Wegvegen = de klapper blijft; 'Klaar' bewaart de keuze. In fase 1 wordt dit deel van het welkom na het inloggen. De rooktest zet `kb-maatje-welkom` vooraf, zodat het scherm de test niet stoort.
-- **Testplekken** (`flags.mascottePlekken`, voorlopig; Laurens kiest later de echte plekken): bovenaan Start een groet naar het uur van de dag met een tekstballon (zwaait 1× per keer dat de app open is), bovenaan Cijfers 'N films gezien' (juicht 1×). Tik op zo'n maatje = de volgende beweging (hallo, klap, juich), om alles te kunnen zien. Kaarten met `order < 0` in `registerHomeCard` staan boven 'Voor jou vandaag'.
+- **Testplekken** (`flags.mascottePlekken`, voorlopig; Laurens kiest later de echte plekken):
+  - Bovenaan Start, met een tekstballon, een stemming die bij je situatie past (`startStemming`): 's nachts slapen, vandaag al gelogd = juichen, 7 dagen niets = verdrietig ('Ik mis je!'), anders zwaaien met een groet naar het uur van de dag. De actie 1× per keer dat de app open is.
+  - Bovenaan Cijfers: 'N films gezien' (juicht 1×).
+  - Filmscherm, boven de sterren: leeft mee met je cijfer (`cijferStemming`): tot 1,5 ster verdrietig, tot 3 denken, daarna rust; 4,5 = klap, 5 = juich. Alleen als jij het cijfer verandert (`bijZetten` in `film/stars.js`), niet bij het oprollen bij openen; een actie alleen als de groep verandert.
+  - Tik op het maatje op Start of Cijfers = de volgende emotie (`TIKKEN`): hallo, klap, juich, denken, slapen, verdrietig, dan terug. Kaarten met `order < 0` in `registerHomeCard` staan boven 'Voor jou vandaag'.
 - **Kleuren en maten** staan in `src/styles/tokens.css` (`--mascotte-*`), los van het thema.
 
 ### Opbouw in de app (`src/ui/mascotte/`, elk bestand < 300 regels)
@@ -205,3 +209,4 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - De klapper is hierdoor niet veranderd. Gecontroleerd met dezelfde willekeur en klok: in 11 situaties waren alle 22 poppetjes teken voor teken gelijk aan de versie ervoor.
 - Stap 3 (10 december 2026): ingebouwd. De motor kwam ongewijzigd uit het concept, alleen opgesplitst. Het maatje staat op lege schermen en in de melding na een gelogde film of mijlpaal; de keuze staat in Instellingen. Rooktest nl, en en v2: 0 fouten.
 - Testplekken (10 december 2026): keuzescherm bij de eerste start, groet op Start, regel op Cijfers, tikken voor bewegingen. Achter `flags.mascottePlekken`. Rooktest nl, en en v2: 0 fouten.
+- Emoties op plekken die je echt ziet (10 december 2026): stemming op Start naar je situatie, meeleven met je cijfer in het filmscherm, denken bij laden, tikken voor alle emoties. Rooktest nl, en en v2: 0 fouten.

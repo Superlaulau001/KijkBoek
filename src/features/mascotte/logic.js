@@ -3,6 +3,8 @@
 import { store } from '../../core/store/index.js';
 import { cacheGet, cacheSet } from '../../core/cache.js';
 import { MAATJES, kiesFiguur } from '../../ui/mascotte.js';
+import { allLogs } from '../../core/films.js';
+import { appDay } from '../../core/tijd.js';
 
 /** Het gekozen maatje ('klapper' als er nog niets gekozen is of de waarde onbekend is). */
 export const gekozenMaatje = () => { const m = store.prefs.get('mascotte', MAATJES[0]); return MAATJES.includes(m) ? m : MAATJES[0] };
@@ -35,7 +37,27 @@ export function groet(uur = new Date().getHours()) {
   return uur < 6 ? 'groet.nacht' : uur < 12 ? 'groet.ochtend' : uur < 18 ? 'groet.middag' : 'groet.avond';
 }
 
-const TIK = ['hallo', 'klap', 'juich'];
-let tik = 0;
-/** Bij elke tik op het maatje de volgende beweging (om alles te kunnen zien). */
-export const volgendeTik = () => TIK[tik++ % TIK.length];
+const dagenTussen = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+/**
+ * Stemming op Start, passend bij jouw situatie: {staat, actie, kop, tekst, n}. kop/tekst = sleutels in nl.json.
+ * 's nachts slaperig, vandaag al gelogd = juichen, een week niets = verdrietig, anders zwaaien.
+ */
+export function startStemming({ uur = new Date().getHours(), vandaag = appDay(), logs = allLogs() } = {}) {
+  const laatst = logs.length ? logs[logs.length - 1].d : '', n = laatst ? dagenTussen(laatst, vandaag) : 0;
+  if (uur < 6) return { staat: 'slapen', kop: 'groet.nacht', tekst: 'stemming.nacht' };
+  if (laatst === vandaag) return { staat: 'rust', actie: 'juich', kop: groet(uur), tekst: 'stemming.vandaag' };
+  if (laatst && n >= 7) return { staat: 'verdrietig', kop: 'stemming.misKop', tekst: 'stemming.mis', n };
+  return { staat: 'rust', actie: 'hallo', kop: groet(uur), tekst: 'groet.vraag' };
+}
+
+/** Stemming bij een cijfer (10–100): {groep, staat, actie}. Een actie speelt alleen als de groep verandert. */
+export function cijferStemming(r) {
+  if (r < 32) return { groep: 'laag', staat: 'verdrietig' };          // tot 1,5 ster
+  if (r < 60) return { groep: 'twijfel', staat: 'denken' };            // tot 3 sterren
+  if (r < 90) return { groep: 'goed', staat: 'rust' };
+  if (r < 100) return { groep: 'top', staat: 'rust', actie: 'klap' };  // 4,5 ster
+  return { groep: 'vijf', staat: 'rust', actie: 'juich' };             // 5 sterren
+}
+
+/** Tikken op een testmaatje: eerst de bewegingen, dan de stemmingen, dan terug naar zijn eigen stemming. */
+export const TIKKEN = [{ actie: 'hallo' }, { actie: 'klap' }, { actie: 'juich' }, { staat: 'denken' }, { staat: 'slapen' }, { staat: 'verdrietig' }, { staat: null }];

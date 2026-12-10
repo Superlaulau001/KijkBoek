@@ -16,6 +16,7 @@ import { pimg, phHtml, addwBtn } from './parts.js';
 import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
+import { sterrenMaatje } from '../mascotte/screen.js';
 
 const watchLabel = d => d.watch ? t('film.vanKijklijstHalen') : t('ui.zetOpKijklijst');
 
@@ -62,7 +63,7 @@ function headHtml(c) {
 
 function scoreHtml(c) {
   const { d } = c, auto = automatisch(c);
-  return `
+  return `${sterrenMaatje(c.rt)}
   <div class="starbox" id="stars" style="--sc:${colorOf(c.rt)}"><div class="srow" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}">${starsHtml(c.rt)}</div><span class="sval" id="sval">${fmtR(c.rt)}</span></div>
   <input class="range" id="rng" type="range" min="10" max="100" step="2" value="${c.rt}" aria-label="${t('film.balkLabel')}">
   <div class="ends"><span>0,5</span><span>5,0</span></div>

@@ -25,3 +25,8 @@
 }
 .maatje-groet .ballon b { display: block; color: var(--kleur-tekst); font-size: var(--tekst-lg); }
 .maatje-groet.klein { margin-top: 0; }
+
+/* filmscherm: maatje boven de sterren (leeft mee met je cijfer) */
+.maatje-ster { display: flex; justify-content: center; margin: var(--ruimte-4) 0 calc(-1 * var(--ruimte-2)); }
+/* laden: denkend maatje vóór de tekst */
+.laadregel { display: flex; align-items: center; gap: var(--ruimte-2); }

@@ -15,8 +15,9 @@ import { registerHomeCard } from '../start/screen.js';
 import { startMascottes, speel } from '../../ui/mascotte.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { kiesMaatje, volgKeuze, welkomNodig, welkomGezien, welkomKlaar, volgendeTik } from './logic.js';
-import { maatjeKiezer, drawKies, startGroet } from './screen.js';
+import { kiesMaatje, volgKeuze, welkomNodig, welkomGezien, welkomKlaar } from './logic.js';
+import { maatjeKiezer, drawKies, startGroet, reageerOpCijfer, tikMaatje } from './screen.js';
+import { bijZetten } from '../film/stars.js';
 
 addTexts('nl', nl, 'mascotte'); addTexts('en', en, 'mascotte');
 
@@ -33,6 +34,7 @@ if (flags.mascotte) {
   registerSettingsPart('acties', maatjeKiezer);
   registerSheet('maatje-kies', drawKies);
   registerHomeCard(startGroet, -1);   // testplek: helemaal bovenaan Start
+  bijZetten(reageerOpCijfer);          // filmscherm: het maatje naast de sterren leeft mee
   const uit = store.subscribe(e => { if (e.type === 'init') { uit(); welkomNaIntro() } });
   // trillen op het moment dat het gebeurt (de klep slaat dicht, landing na een sprong), niet aan het begin van de actie
   const MOMENTEN = { klap: () => feedback('mascotte-klap'), landing: () => feedback('mascotte-landing'), klapje: () => feedback('mascotte-klapje') };
@@ -44,7 +46,7 @@ if (flags.mascotte) {
       feedback('maatje-gekozen');
       speel(b.querySelector('[data-mascotte]'), 'hallo');
     },
-    maatjeTik(b) { speel(b.querySelector('[data-mascotte]'), volgendeTik()) }
+    maatjeTik: tikMaatje
   });
   registerActions({ maatjeKlaar: () => { welkomKlaar(); closeSheet() } });
 }
