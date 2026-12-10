@@ -47,7 +47,7 @@ Gedeelde, live gegevens lopen via `core/realtime` (Supabase Realtime), niet via 
 | --- | --- |
 | Vrienden: wederzijdse vriendschapsverzoeken (geen eenzijdig volgen), vrienden zoeken | `features/vrienden`, tabel friendships (RLS), flag `vrienden` |
 | Profielen (standaard openbaar, optie privé) en activiteit van vrienden | `features/profiel`, tabellen profiles/activity, `core/realtime` |
-| Reviews | `features/film`, tabel reviews, moderatie |
+| Reviews van andere gebruikers. Afgesproken volgorde in de sheet: eerst reviews van gebruikers van de app (jouw eigen bovenaan, dan anderen), daarna die van TMDB. De bronnenlijst staat al klaar (`film/reviewbronnen.js`: eigen → gebruikers → tmdb) | `features/film`, tabel reviews, moderatie |
 | Chat 1-op-1: realtime berichten, gelezen-status, typ-indicator | `features/chat`, `core/realtime` (berichten + presence), flag `chat` |
 | Groepen: maken/beheren, beheerders, leden uitnodigen (ook via link), verlaten | `features/groepen`, router-route `groep-uitnodiging`, flag `groepen` |
 | Films delen in chat als kaart (direct openen, op kijklijst zetten) | `ui/filmcard`, `navigate('film', {id})`, `store.films` voor de kijklijst |

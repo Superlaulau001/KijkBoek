@@ -1,4 +1,5 @@
 // Deelkaartje: een afbeelding (1080×1920, voor stories) met poster, titel, je cijfer en review.
+// Elke film kan gedeeld worden: zonder kijkbeurt komt er geen cijfer en datum op (wel 'Op mijn kijklijst' als hij daarop staat).
 // Kleuren komen uit tokens.css (--kaart-*), zodat ze op één plek staan.
 import { APP_NAME } from '../../app.config.js';
 import { cssVar } from '../../core/dom.js';
@@ -23,7 +24,7 @@ function wrapText(x, text, maxW, maxLines) {
 
 /** Maak en deel het kaartje voor film f met record d (c = staat van het filmscherm). */
 export async function shareCard({ f, d }) {
-  const l = latest(d); if (!l) { toast(t('film.kaartEerstOpslaan')); return }
+  const l = latest(d) || {};
   toast(t('film.kaartMaken'));
   const K = n => cssVar('--kaart-' + n);
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -47,7 +48,7 @@ export async function shareCard({ f, d }) {
     x.textAlign = 'left'; x.fillText(tx, x0 + ss + gap, y + 190); x.textAlign = 'center'; y += 240
   }
   if (l.rev) { x.font = '400 40px -apple-system, system-ui, sans-serif'; x.fillStyle = K('review'); const lines = wrapText(x, '“' + l.rev + '”', 900, Math.max(1, Math.min(4, Math.floor((H - 200 - y) / 54)))); lines.forEach(ln => { x.fillText(ln, W / 2, y + 30); y += 54 }) }
-  x.font = '500 34px -apple-system, system-ui, sans-serif'; x.fillStyle = K('zacht'); if (l.d) x.fillText(t('film.kaartGezien', { datum: fmtDate(l.d) }), W / 2, H - 150);
+  x.font = '500 34px -apple-system, system-ui, sans-serif'; x.fillStyle = K('zacht'); if (l.d) x.fillText(t('film.kaartGezien', { datum: fmtDate(l.d) }), W / 2, H - 150); else if (!latest(d) && d.watch) x.fillText(t('film.kaartKijklijst'), W / 2, H - 150);
   x.font = '700 48px Kop, serif'; x.fillStyle = K('merk'); x.fillText(APP_NAME, W / 2, H - 80);
   let blob; try { blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('leeg')), 'image/png')) } catch (e) { toast(t('film.kaartMislukt')); return }
   const name = 'kijkboek-' + norm(f.t).replace(/ /g, '-').slice(0, 40) + '.png';

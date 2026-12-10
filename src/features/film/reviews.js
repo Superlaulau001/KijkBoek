@@ -1,11 +1,13 @@
-// Reviews van TMDB-gebruikers (Engels, zonder cijfers), in een eigen sheet onder het filmscherm.
+// Reviews in een eigen sheet onder het filmscherm: eerst jouw eigen review(s), daarna die van TMDB-gebruikers
+// (Engels, zonder cijfers). De volgorde van de bronnen staat in reviewbronnen.js.
 import { $ } from '../../core/dom.js';
-import { esc, fmtDate } from '../../core/format.js';
+import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { T, isTmdb, tmdb } from '../../core/tmdb/client.js';
 import { keyBad } from '../../core/tmdb/meta.js';
 import { openSheet, topS, drawTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
+import { samenvoegen } from './reviewbronnen.js';
 
 const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
 
@@ -34,20 +36,32 @@ export function preloadReviews(id) {
   if (isTmdb(id) && T.key && !REV.has(id)) setTimeout(() => { if (!REV.has(id) && navigator.onLine) loadReviews(id, 1) }, 600);
 }
 
+const skelet = n => '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i style="width:70%"></i></div>'.repeat(n);
+
+/** Eén review: jouw eigen (label, cijfer, datum, hele tekst) of een van TMDB (Engels, inklapbaar). */
+function revHtml(r, st) {
+  if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
+  const op = st.open && st.open.has(r.i); return `<article class="rev${op ? ' open' : ''}" data-i="${r.i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
+    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}</article>`;
+}
+
+/** Sheet 'reviews': desc = {id, t, eigen} (eigen = jouw reviews, zie reviewbronnen.js). Eerst die van de app, dan TMDB. */
 export function drawReviews(desc) {
-  const id = desc.id, st = REV.get(id);
-  if (!st) loadReviews(id, 1);
+  const id = desc.id, eigen = desc.eigen || [], metTmdb = isTmdb(id) && !!T.key, st = metTmdb ? REV.get(id) : null;
+  if (metTmdb && !st) loadReviews(id, 1);
   const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ' · ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
-  if (!st || (st.busy && !st.items.length)) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i style="width:70%"></i></div>'.repeat(3) + '</div>', true); return }
-  if (st.err && !st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
-  if (!st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
+  const laden = metTmdb && (!st || (st.busy && !st.items.length)), fout = !!(st && st.err && !st.items.length);
+  if (!eigen.length) {
+    if (laden) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + skelet(3) + '</div>', true); return }
+    if (fout) { openSheet(head + `<div class="empty"><b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
+    if (!st || !st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
+  }
+  const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })) : [];
   const fade = desc.wasLoading; desc.wasLoading = false;
-  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${st.items.map((r, i) => {
-    const op = st.open && st.open.has(i); return `<article class="rev${op ? ' open' : ''}" data-i="${i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
-    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}</article>`
-  }).join('')}</div>
-    ${st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
-    <p class="small">${t('film.revBron')}</p>`, true);
+  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${samenvoegen({ eigen, tmdb: tmdbItems }).map(r => revHtml(r, st)).join('')}${laden ? skelet(2) : ''}</div>
+    ${fout ? `<p class="small">${t('film.revFout')}</p>` : ''}
+    ${st && st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
+    ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`, true);
   // "Lees verder" alleen tonen als de tekst echt is ingekort
   requestAnimationFrame(() => document.querySelectorAll('#panel .rev').forEach(r => { const p = r.querySelector('.rt'), b = r.querySelector('[data-act=revopen]'); if (p && b && p.scrollHeight <= p.clientHeight + 2) b.remove() }));
 }

@@ -7,13 +7,13 @@ import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
-import { docOf, latest, byDate } from '../../core/films.js';
+import { docOf, byDate } from '../../core/films.js';
 import { SERV } from '../../core/diensten.js';
 import { openSheet } from '../../core/sheets.js';
 import { svg, starI } from '../../ui/icon.js';
 import { starsHtml } from '../../ui/stars.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
-import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch } from './logic.js';
+import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
 import { rollStars } from './stars.js';
 import { preloadReviews } from './reviews.js';
@@ -21,11 +21,11 @@ import { preloadReviews } from './reviews.js';
 const watchLabel = d => d.watch ? t('film.vanKijklijstHalen') : t('ui.zetOpKijklijst');
 
 function toolsHtml() {
-  const { f, d } = cur(); const m = META.get(f.id) || {}; const l = latest(d);
+  const { f, d } = cur(); const m = META.get(f.id) || {};
   return `<button class="tool${d.fav ? ' on' : ''}" data-act="fav">${svg('heart', 1.9, d.fav ? 'currentColor' : 'none')}${t('film.favoriet')}</button>
-  <button class="tool" data-act="share"${l ? '' : ' aria-disabled="true"'}>${svg('share')}${t('film.delen')}</button>
+  <button class="tool" data-act="share">${svg('share')}${t('film.delen')}</button>
   <a class="tool" ${m.tr ? `href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${svg('play')}${t('film.trailer')}</a>
-  <button class="tool" data-act="reviews"${isTmdb(f.id) && T.key ? '' : ' aria-disabled="true"'}>${svg('quote', 1.9)}${t('film.reviews')}</button>`;
+  <button class="tool" data-act="reviews"${reviewsMogelijk(d, isTmdb(f.id) && !!T.key) ? '' : ' aria-disabled="true"'}>${svg('quote', 1.9)}${t('film.reviews')}</button>`;
 }
 
 function provHtml(m) {

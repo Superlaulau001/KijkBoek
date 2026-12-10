@@ -6,7 +6,7 @@ import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
-import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, setRewatch, deleteLog, deleteFilm } from './logic.js';
+import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, setRewatch, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawFilm, drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
 import { setRt, bijCijfer } from './stars.js';
@@ -34,7 +34,7 @@ registerAttrs({
 
 registerActions({
   share: () => { const c = cur(); if (c) shareCard(c) },
-  reviews: () => { const c = cur(); if (c) show({ k: 'reviews', id: c.f.id, t: c.f.t }) },
+  reviews: () => { const c = cur(); if (c) show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
     const r = await toggleFav(c.d);

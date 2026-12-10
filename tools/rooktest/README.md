@@ -25,6 +25,10 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 - De referentie en de uitvoer bevatten gegevens uit je echte backup. Zet ze daarom alleen in `backups/`, want die map gaat nooit in git.
 - Elke run krijgt een eigen tijdelijk Chrome-profiel, zodat een vorige run de uitkomst niet beïnvloedt.
 
+## Losse stappen proberen
+
+`probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).
+
 ## Verschillen beoordelen
 
 - Lijsten met films van TMDB (Voor jou, Ontdek, zoekresultaten) veranderen soms vanzelf, omdat TMDB-gegevens wijzigen. Bij twijfel kun je A/B-testen:

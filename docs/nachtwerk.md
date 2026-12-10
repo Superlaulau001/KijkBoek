@@ -38,9 +38,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### 0. Eerst (verzoek van Laurens, 10 december)
 
-- **01. Elke film kunnen delen** (40 min) — `open`
+- **01. Elke film kunnen delen** (40 min) — `klaar (samen met 02, zie Verslag)`
   Nu kan je alleen films delen die je gezien hebt (knop 'Delen' in het filmscherm staat anders uit: `data-act="share"` met `aria-disabled` in `film/screen.js`, kaart in `film/share.js`). Maak delen mogelijk voor elke film. Een film die je nog niet zag krijgt een kaart zonder cijfer en kijkdatum (poster, titel, jaar; staat hij op je kijklijst, dan bijv. 'Op mijn kijklijst'). Nieuwe teksten in nl + en. Test in de browser dat de kaart voor beide soorten films goed wordt gemaakt.
-- **02. Eigen reviews tussen de TMDB-reviews** (60 min) — `open`
+- **02. Eigen reviews tussen de TMDB-reviews** (60 min) — `klaar (samen met 01, zie Verslag)`
   Laurens wil dat reviews van gebruikers van de app tussen de reviews komen te staan: eerst die van de app, daarna die van TMDB (sheet `reviews`, `film/reviews.js`). Bouw nu: jouw eigen review(s) (uit je kijkbeurten met reviewtekst) bovenaan, met je cijfer en datum en een label als 'Jouw review', daarna de TMDB-reviews. De knop 'Reviews' moet dan ook werken als er alleen een eigen review is (ook bij zelf toegevoegde films of zonder TMDB). Bouw het als een lijst bronnen in vaste volgorde (eigen → straks andere gebruikers → TMDB), zodat fase 2 er reviews van andere gebruikers tussen kan zetten. **Reviews van andere gebruikers zelf horen bij fase 2**: daarvoor zijn accounts, de server en moderatie nodig (melden, blokkeren, filter: Apple-regel 1.2; staat al in `docs/roadmap.md`, fase 2). Zet in de roadmap bij 'Reviews' de afgesproken volgorde (app-gebruikers eerst, dan TMDB). Teksten nl + en, test voor het samenvoegen.
 
 ### A. Fouten
@@ -118,6 +118,20 @@ Stap 11 (backup van de iPhone, samenvoegen, push, Pages-instelling), testen op d
 
 (Hier schrijft de nachtsessie elke keuze die hij zelf heeft gemaakt, met de reden.)
 
+- **01 + 02 in één commit.** Een eerdere sessie had beide taken al grotendeels gebouwd, maar nog niet gecommit en de status niet bijgewerkt. Ze raken dezelfde bestanden (`film/screen.js`, nl/en.json, versie), dus heb ik ze afgemaakt en samen gecommit.
+- **01: deelkaart zonder kijkbeurt.** Poster, titel, jaar en regisseur zoals altijd; geen sterren, review of kijkdatum. Staat de film op je kijklijst, dan onderaan 'Op mijn kijklijst' op de plek van 'Gezien op …'; anders blijft die regel leeg. De oude melding 'Sla eerst een kijkbeurt op' is weg (tekst verwijderd uit nl/en).
+- **02: jouw reviews altijd helemaal uitgeklapt** (geen 'Lees verder'), met label 'Jouw review', je cijfer van die kijkbeurt en de datum. Elke kijkbeurt met reviewtekst telt als eigen review, nieuwste eerst. Je eigen tekst krijgt geen `lang="en"` (die schrijf je zelf in je eigen taal).
+- **02: als TMDB-reviews niet laden** maar je wel een eigen review hebt, zie je je eigen review met daaronder de korte melding 'Reviews konden niet laden' (in plaats van alleen de foutmelding).
+- **02: de teller in de ondertitel** ('14 reviews van TMDB-gebruikers') telt alleen TMDB-reviews, zoals de tekst zegt.
+
 ## Verslag
 
 (Hier komt aan het eind: wat er af is met commits, wat is overgeslagen en waarom, meetresultaten van B, en wat Laurens 's ochtends moet bekijken of testen.)
+
+### 01 + 02 (versie 10.13)
+
+- **Delen:** de knop 'Delen' werkt nu bij elke film. Getest in de test-Chrome (nl + en): kaart voor een gekeken film, een film op de kijklijst ('Op mijn kijklijst') en een film zonder record (alleen poster, titel, jaar). Kaarten staan in `Claude outputs/kaart-*.png`.
+- **Reviews:** nieuw `film/reviewbronnen.js` (vaste volgorde eigen → gebruikers → tmdb, puur en getest in `test/reviewbronnen.test.js`). De sheet toont jouw reviews bovenaan, dan TMDB. De knop 'Reviews' werkt ook bij zelf toegevoegde films als je een review schreef. Getest (nl + en): TMDB-film met twee eigen reviews (bovenaan, nieuwste eerst, HTML in de tekst netjes ge-escaped), eigen film met review (alleen jouw review, geen TMDB-regel), eigen film zonder review (knop uit). Roadmap fase 2 'Reviews' noemt de afgesproken volgorde.
+- Nieuw hulpmiddel `tools/rooktest/probeer.mjs` (losse stappen in een verse test-Chrome), uitgelegd in de README.
+- Rooktest nl en en: alleen het versienummer en 'Voor jou vandaag' (wisselt per run, bekend) verschillen, plus in nl de lijst streamingdiensten-logo's (hangt af van welke TMDB-gegevens al binnen waren). 0 fouten. Referenties bijgewerkt.
+- **Bekijken op de iPhone:** deel een film die je nog niet zag (en een van je kijklijst); schrijf een review en open 'Reviews'.

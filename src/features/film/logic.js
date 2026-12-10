@@ -6,6 +6,7 @@ import { beschrijving } from '../../core/tmdb/map.js';
 import { lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { filmOf, docFor, latest, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
+import { eigenReviews } from './reviewbronnen.js';
 
 /** Beschrijving van de film in de app-taal (Engels als terugval). */
 export const overOf = m => beschrijving(m, lang());
@@ -96,6 +97,11 @@ export function setRewatch(c, on) {
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */
 export function deleteLog(c, i) { c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; naarLaatste(c); return saveDoc(c.d) }
+
+/** Jouw reviews bij record d (voor de sheet 'reviews'), nieuwste eerst. */
+export { eigenReviews };
+/** Kan de knop 'Reviews' aan: TMDB-reviews zijn mogelijk (tmdbAan) of je schreef zelf een review. */
+export const reviewsMogelijk = (d, tmdbAan) => tmdbAan || eigenReviews(d).length > 0;
 
 /** Een eigen film met al zijn kijkbeurten verwijderen. */
 export const deleteFilm = d => removeDoc(d);
