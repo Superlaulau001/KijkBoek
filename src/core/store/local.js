@@ -108,6 +108,21 @@ export async function schrijf(per) {
   });
 }
 
+/** Records echt weghalen (sync: zelfde film met een ander id, opgeruimde tombstones): {store: [ids]}. */
+export async function verwijder(per) {
+  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
+  if (!stores.length) return;
+  if (reserve) {
+    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(id => m.delete(id)); localStorage.setItem(RESERVE[s], JSON.stringify([...m.values()])); mem[s] = m; }
+    return;
+  }
+  await new Promise((res, rej) => {
+    const t = db.transaction(stores, 'readwrite');
+    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(id => st.delete(id)); }
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+  });
+}
+
 /**
  * Alles wissen, echt (niet zacht): alle eigen gegevens, het archief (oude store 'films', kb-voor-v3)
  * en alle kb-*-sleutels, behalve BLIJFT_BIJ_WISSEN. De TMDB-cache blijft staan.

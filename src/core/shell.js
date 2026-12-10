@@ -72,7 +72,7 @@ function refreshTab(force) {
 // nieuwe TMDB-gegevens: alles verouderd, open tab en open sheet bijwerken
 onMetaChange(() => { S.ver++; refreshTab(false); refreshSheet() });
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
-store.subscribe(() => { S.ver++ });
+store.subscribe(e => { S.ver++; if (e.type === 'sync') { wantAllDocs(); refreshTab(false); refreshSheet() } });   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 addEventListener('online', () => {
   clearFailed(); wantAllDocs();
   const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();

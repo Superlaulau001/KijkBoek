@@ -1,0 +1,138 @@
+// Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { syncEenKeer, maakPlanner, PAGINA } from '../src/core/store/sync.js';
+import { nepServer, nepToestel } from './hulp/nepserver.js';
+
+let n = 0;
+const uuid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+const T0 = '2026-12-01T10:00:00.000Z', NU = Date.parse('2026-12-10T12:30:00Z');
+const meta = (o = {}) => ({ user_id: 'acc-1', created_at: T0, updated_at: T0, deleted_at: null, dirty: 1, ...o });
+const film = (key, o = {}) => ({ id: uuid(), key, film_id: Number(key.slice(1)), t: 'Titel ' + key, custom: false, rating: 70, watch: false, upd: 1, ...meta(), ...o });
+const log = (film_key, o = {}) => ({ id: uuid(), film_key, d: '2026-12-01', r: 70, rev: '', at: 1, ...meta(), ...o });
+const ctx = (toestel, server) => ({ lokaal: toestel.lokaal, server, cursors: toestel.cursors });
+const waarden = m => [...m.values()];
+
+test('omhoog: dirty records gaan naar de server en zijn daarna schoon, met servertijd', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m550')], logs: [log('m550')], prefs: [{ id: uuid(), name: 'diensten', value: [8], ...meta() }] });
+  const uit = await syncEenKeer(ctx(a, s), NU);
+  assert.equal(uit.omhoog, 3); assert.deepEqual(uit.fouten, []);
+  assert.equal(s.tabellen.films.size, 1); assert.equal(s.tabellen.kijkbeurten.size, 1); assert.equal(s.tabellen.voorkeuren.size, 1);
+  assert.equal(waarden(s.tabellen.films)[0].t, undefined, 'TMDB-titel niet op de server');
+  for (const r of [...waarden(a.st.films_v3), ...waarden(a.st.logs)]) { assert.equal(r.dirty, 0); assert.notEqual(r.updated_at, T0) }
+  assert.equal(waarden(a.st.films_v3)[0].t, 'Titel m550', 'titel blijft lokaal');
+  assert.equal(uit.omlaag, 0, 'eigen wijzigingen komen niet opnieuw binnen');
+});
+
+test('omhoog: wat tijdens het versturen opnieuw verandert, blijft dirty', async () => {
+  const s = nepServer(), f = film('m1'), a = nepToestel({ films_v3: [f] });
+  s.voorStuur(async () => { await a.lokaal.schrijf({ films_v3: [{ ...f, rating: 90, updated_at: '2026-12-10T12:00:05.000Z', dirty: 1 }] }) });
+  await syncEenKeer(ctx(a, s), NU);
+  const lok = a.st.films_v3.get(f.id);
+  assert.equal(lok.dirty, 1); assert.equal(lok.rating, 90);
+  s.voorStuur(null); await syncEenKeer(ctx(a, s), NU);
+  assert.equal(a.st.films_v3.get(f.id).dirty, 0); assert.equal(waarden(s.tabellen.films)[0].rating, 90);
+});
+
+test('ongeldige records gaan niet mee en blijven dirty; de rest wel', async () => {
+  const s = nepServer(), slecht = film('m2', { rating: 77 }), a = nepToestel({ films_v3: [film('m1'), slecht] });
+  const uit = await syncEenKeer(ctx(a, s), NU);
+  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['rating'] }]);
+  assert.equal(s.tabellen.films.size, 1); assert.equal(a.st.films_v3.get(slecht.id).dirty, 1);
+});
+
+test('twee toestellen: dezelfde film offline toegevoegd → één film op de server, kijkbeurten van allebei', async () => {
+  const s = nepServer();
+  const a = nepToestel({ films_v3: [film('m550', { rating: 60, upd: 1 })], logs: [log('m550', { d: '2026-12-01' })] });
+  const bFilm = film('m550', { rating: 80, upd: 2 });
+  const b = nepToestel({ films_v3: [bFilm], logs: [log('m550', { d: '2026-12-05' })] });
+  await syncEenKeer(ctx(a, s), NU); await syncEenKeer(ctx(b, s), NU); await syncEenKeer(ctx(a, s), NU);
+  assert.equal(s.tabellen.films.size, 1); assert.equal(s.tabellen.kijkbeurten.size, 2);
+  const serverId = waarden(s.tabellen.films)[0].id;
+  assert.equal(b.st.films_v3.has(bFilm.id), false, 'B gebruikt nu het id van de server');
+  assert.equal(b.st.films_v3.get(serverId).rating, 80);
+  assert.equal(a.st.films_v3.get(serverId).rating, 80, 'laatste aankomst wint, ook bij A');
+  assert.equal(a.st.films_v3.get(serverId).t, 'Titel m550', 'titel uit de lokale versie');
+  assert.equal(a.st.logs.size, 2); assert.equal(b.st.logs.size, 2);
+});
+
+test('omlaag: een wijziging die hier nog niet verstuurd is, wordt niet overschreven', async () => {
+  const s = nepServer(), f = film('m550');
+  const a = nepToestel({ films_v3: [f] }); await syncEenKeer(ctx(a, s), NU);
+  const b = nepToestel(); await syncEenKeer(ctx(b, s), NU);
+  const bf = b.st.films_v3.get(f.id); assert.equal(bf.dirty, 0); assert.equal(bf.t, '', 'nieuw toestel: titel komt later uit de TMDB-cache');
+  await b.lokaal.schrijf({ films_v3: [{ ...bf, rating: 30, dirty: 1, updated_at: '2026-12-10T13:00:00.000Z' }] });
+  await a.lokaal.schrijf({ films_v3: [{ ...a.st.films_v3.get(f.id), rating: 100, dirty: 1 }] }); await syncEenKeer(ctx(a, s), NU);
+  const r = await syncEenKeer(ctx(b, s), NU);
+  assert.equal(r.omhoog, 1);
+  assert.equal(waarden(s.tabellen.films)[0].rating, 30, 'B kwam als laatste aan');
+});
+
+test('verwijderen: zacht verwijderd komt bij het andere toestel aan, en verdwijnt na 30 dagen lokaal', async () => {
+  const s = nepServer(), f = film('m550'), a = nepToestel({ films_v3: [f] });
+  await syncEenKeer(ctx(a, s), NU);
+  const b = nepToestel(); await syncEenKeer(ctx(b, s), NU);
+  const weg = '2026-12-10T12:10:00.000Z';
+  await a.lokaal.schrijf({ films_v3: [{ ...a.st.films_v3.get(f.id), deleted_at: weg, updated_at: weg, dirty: 1 }] });
+  await syncEenKeer(ctx(a, s), NU); await syncEenKeer(ctx(b, s), NU);
+  assert.ok(b.st.films_v3.get(f.id).deleted_at);
+  const later = Date.parse(weg) + 31 * 864e5;
+  const r = await syncEenKeer(ctx(b, s), later);
+  assert.equal(r.opgeruimd, 1); assert.equal(b.st.films_v3.has(f.id), false);
+  const nieuw = nepToestel(); await syncEenKeer(ctx(nieuw, s), NU);
+  assert.equal(nieuw.st.films_v3.size, 0, 'een nieuw toestel haalt geen verwijderde records binnen');
+});
+
+test('pagina\'s: meer dan één pagina wordt helemaal opgehaald, cursor op de laatste', async () => {
+  const s = nepServer(), aantal = PAGINA * 2 + 17;
+  const a = nepToestel({ logs: Array.from({ length: aantal }, (_, i) => log('m' + i)) });
+  await syncEenKeer(ctx(a, s), NU);
+  const b = nepToestel(); const r = await syncEenKeer(ctx(b, s), NU);
+  assert.equal(r.omlaag, aantal); assert.equal(b.st.logs.size, aantal);
+  assert.equal(b.cursorMap.get('kijkbeurten').at, waarden(s.tabellen.kijkbeurten).map(x => x.updated_at).sort().at(-1));
+});
+
+test('cursor met overlap: een late transactie van net vóór de cursor wordt niet gemist', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }); await syncEenKeer(ctx(a, s), NU);
+  const b = nepToestel(); await syncEenKeer(ctx(b, s), NU);
+  const c = b.cursorMap.get('films').at;
+  const laat = new Date(Date.parse(c) - 60e3).toISOString();   // 1 minuut vóór de cursor
+  s.zet('films', { id: uuid(), key: 'm2', film_id: 2, custom: false, rating: 50, watch: false, upd: 1, created_at: T0, updated_at: laat, deleted_at: null, user_id: 'acc-1', extra: {} });
+  await syncEenKeer(ctx(b, s), NU);
+  assert.equal(b.st.films_v3.size, 2);
+});
+
+test('na 90 dagen zonder sync: volledig vergelijken; wat op de server weg is gaat lokaal weg (behalve dirty)', async () => {
+  const s = nepServer(), f1 = film('m1'), f2 = film('m2'), a = nepToestel({ films_v3: [f1, f2] });
+  await syncEenKeer(ctx(a, s), NU);
+  s.tabellen.films.delete(f1.id);                       // server-cron ruimde de tombstone op
+  const vuil = film('m3'); await a.lokaal.schrijf({ films_v3: [vuil] });
+  await syncEenKeer(ctx(a, s), NU + 91 * 864e5);
+  assert.equal(a.st.films_v3.has(f1.id), false); assert.equal(a.st.films_v3.has(f2.id), true);
+  assert.equal(s.tabellen.films.size, 2, 'm3 is eerst verstuurd');
+});
+
+test('offline: fout, en alles blijft dirty voor de volgende keer', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] });
+  s.zetOffline(true);
+  await assert.rejects(syncEenKeer(ctx(a, s), NU), /offline/);
+  assert.equal(waarden(a.st.films_v3)[0].dirty, 1);
+  s.zetOffline(false); await syncEenKeer(ctx(a, s), NU);
+  assert.equal(waarden(a.st.films_v3)[0].dirty, 0);
+});
+
+test('planner: nooit twee tegelijk; seintjes worden samengevoegd', async () => {
+  let teller = 0, los;
+  const p = maakPlanner(() => { teller++; return new Promise(r => { los = r }) }, { wacht: 10 });
+  const een = p.nu(), twee = p.nu();
+  assert.equal(teller, 1); assert.equal(een, twee);
+  los(); await een;
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(teller, 2, 'het tweede verzoek volgt direct daarna');
+  los();
+  const timers = []; let gedaan = 0;
+  const q = maakPlanner(async () => { gedaan++ }, { wacht: 2000, timer: (fn) => { timers.push(fn); return timers.length }, stopTimer: () => { timers.length = 0 } });
+  q.seintje(); q.seintje(); q.seintje();
+  assert.equal(timers.length, 1); timers[0](); await new Promise(r => setTimeout(r, 0));
+  assert.equal(gedaan, 1);
+});

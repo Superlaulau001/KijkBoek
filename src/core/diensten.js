@@ -9,7 +9,7 @@ import { t } from './i18n/index.js';
 /** id's van je diensten. Altijd dezelfde Set (wijzig hem, vervang hem niet). */
 export const SERV = new Set();
 // inlezen zodra de opslag klaar is, leeg na 'Alles wissen'
-store.subscribe(e => { if (e.type === 'init' || e.type === 'wis') { SERV.clear(); store.prefs.get('diensten', []).forEach(id => SERV.add(id)) } });
+store.subscribe(e => { if (e.type === 'init' || e.type === 'wis' || e.type === 'sync') { SERV.clear(); store.prefs.get('diensten', []).forEach(id => SERV.add(id)) } });
 
 export const saveServ = () => store.prefs.set('diensten', [...SERV]).catch(() => toast(t('ui.opslaanMislukt')));
 

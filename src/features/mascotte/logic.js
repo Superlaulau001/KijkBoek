@@ -21,7 +21,7 @@ export function kiesMaatje(k) {
 
 /** Houdt de motor gelijk met de bewaarde keuze: bij het opstarten (vóór het eerste scherm), bij wijzigen en na 'Alles wissen'. */
 export function volgKeuze() {
-  store.subscribe(e => { if (e.type === 'init' || e.type === 'wis' || (e.type === 'prefs' && e.name === 'mascotte')) kiesFiguur(gekozenMaatje()) });
+  store.subscribe(e => { if (e.type === 'init' || e.type === 'wis' || e.type === 'sync' || (e.type === 'prefs' && e.name === 'mascotte')) kiesFiguur(gekozenMaatje()) });
 }
 
 // Keuzescherm bij de eerste start: één keer per toestel (in fase 1 wordt dit deel van het welkom na het inloggen).

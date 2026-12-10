@@ -12,7 +12,7 @@ import { neeSamen, MAX_NEE } from './nee.js';
 
 export const SW = { open: false, items: [], page: 0, busy: false, done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false, nee: new Set() };
 // films waar je 'nee' op zei: inlezen zodra de opslag klaar is, leeg na 'Alles wissen'
-store.subscribe(e => { if (e.type === 'init' || e.type === 'wis') { SW.nee.clear(); store.prefs.get('swipeNee', []).forEach(id => SW.nee.add(id)) } });
+store.subscribe(e => { if (e.type === 'init' || e.type === 'wis' || e.type === 'sync') { SW.nee.clear(); store.prefs.get('swipeNee', []).forEach(id => SW.nee.add(id)) } });
 function saveNee() { store.prefs.set('swipeNee', [...SW.nee].slice(-MAX_NEE)).catch(() => {}) }
 /** 'Nee'-lijst uit een backup erbij (oude backups zonder lijst: niets verandert). */
 export function importNee(lijst) {

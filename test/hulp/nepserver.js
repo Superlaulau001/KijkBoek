@@ -1,0 +1,60 @@
+// Nep-server en nep-toestel voor de sync-tests: gedraagt zich als de echte tabellen in Supabase (zie docs/plan-fase1.md),
+// maar dan in het geheugen. Geen tests hier; wordt geïmporteerd door sync.test.js en adopt.test.js.
+
+/**
+ * Server met een eigen klok (servertijd). films en voorkeuren zijn uniek op key/name per account: bij een botsing
+ * wordt de bestaande rij bijgewerkt en blijft haar id (zoals sync_films in de database).
+ */
+export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1' } = {}) {
+  const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
+  const UNIEK = { films: 'key', voorkeuren: 'name' };
+  let klok = start, offline = false, voorStuur = null;
+  const tik = () => new Date(++klok).toISOString();
+  const kopie = o => JSON.parse(JSON.stringify(o));
+  return {
+    tabellen,
+    zetOffline(v) { offline = v },
+    /** Wordt aangeroepen vlak voordat de server een brok bewaart (om 'intussen gewijzigd' na te bootsen). */
+    voorStuur(fn) { voorStuur = fn },
+    zetKlok(ms) { klok = ms },
+    /** Rij met de hand op de server zetten (bijv. een andere app, of een late transactie). */
+    zet(tabel, rij) { tabellen[tabel].set(rij.id, kopie(rij)) },
+    async stuur(tabel, rijen) {
+      if (offline) throw new Error('offline');
+      if (voorStuur) await voorStuur(tabel, rijen);
+      const t = tabellen[tabel], u = UNIEK[tabel];
+      return rijen.map(r => {
+        const bestaand = u ? [...t.values()].find(x => x[u] === r[u]) : t.get(r.id);
+        const rij = { ...kopie(r), user_id, updated_at: tik() };
+        if (bestaand) { rij.id = bestaand.id; rij.created_at = bestaand.created_at }
+        t.set(rij.id, rij);
+        return kopie(rij);
+      });
+    },
+    async haal(tabel, { vanaf, naId, limiet }) {
+      if (offline) throw new Error('offline');
+      const na = r => !vanaf || r.updated_at > vanaf || (r.updated_at === vanaf && naId != null && r.id > naId);
+      return [...tabellen[tabel].values()].filter(na)
+        .sort((a, b) => (a.updated_at < b.updated_at ? -1 : a.updated_at > b.updated_at ? 1 : a.id < b.id ? -1 : 1))
+        .slice(0, limiet).map(kopie);
+    }
+  };
+}
+
+/** Toestel: records per store in het geheugen, met een schrijfrij en cursors, zoals core/store ze aanbiedt. */
+export function nepToestel(records = {}) {
+  const st = { films_v3: new Map(), logs: new Map(), lists: new Map(), prefs: new Map() };
+  for (const [s, l] of Object.entries(records)) l.forEach(r => st[s].set(r.id, { ...r }));
+  const c = new Map(); let rij = Promise.resolve();
+  return {
+    st,
+    lokaal: {
+      async alle(s) { return [...st[s].values()].map(r => ({ ...r })) },
+      async schrijf(per) { for (const [s, l] of Object.entries(per)) l.forEach(r => st[s].set(r.id, { ...r })) },
+      async verwijder(per) { for (const [s, ids] of Object.entries(per)) ids.forEach(id => st[s].delete(id)) },
+      rij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p }
+    },
+    cursors: { get: t => c.get(t) || null, set: (t, v) => c.set(t, v) },
+    cursorMap: c
+  };
+}

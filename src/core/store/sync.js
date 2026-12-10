@@ -1,10 +1,170 @@
-// Achtergrond-sync met Supabase (fase 1). Nu nog niets: alles staat alleen lokaal.
-// Plan: records met dirty=true omhoog sturen, en alles met updated_at > laatste cursor ophalen;
-// per record wint de laatste updated_at. Gedeelde live gegevens (chat e.d.) lopen NIET hier,
-// maar via core/realtime.
+// Sync van de eigen gegevens met de server (fase 1). Gedeelde live gegevens (chat e.d.) lopen NIET hier, maar via
+// core/realtime. Zie docs/plan-fase1.md ('Sync'). De motor kent geen IndexedDB en geen Supabase: hij krijgt twee
+// adapters mee, zodat hij met een nep-server getest kan worden (test/sync.test.js).
+//
+//   lokaal: { alle(store) → records van deze gebruiker, schrijf({store: [records]}), verwijder({store: [ids]}),
+//             rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een gebruikerswijziging) }
+//   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
+//             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
+//   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel)
+//
+// Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint.
+import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
+import { bijOphalen, zoekLokaal } from './samenvoegen.js';
 
-/** Start de sync (bij inloggen en als de verbinding terugkomt). */
-export function startSync() {}
+export const BROK = 500;              // records per keer omhoog
+export const PAGINA = 1000;           // rijen per keer omlaag
+export const OVERLAP_MS = 5 * 60e3;   // 5 minuten terug, zodat een trage transactie op de server niet gemist wordt
+export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 dagen ook lokaal weg
+export const VOLLEDIG_DAGEN = 90;     // langer niet gesynchroniseerd: de server heeft tombstones al opgeruimd
 
-/** Nu meteen synchroniseren. Geeft terug hoeveel records omhoog en omlaag gingen. */
-export async function syncNow() { return { omhoog: 0, omlaag: 0 }; }
+const DAG = 864e5;
+const brokken = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out };
+const per = () => Object.fromEntries(VOLGORDE.map(s => [s, []]));
+
+/** Id's van eigen films (hun titel mag wel naar de server, ook in lijsten). */
+const eigenIdsVan = films => new Set(films.filter(f => f.custom || Number(f.film_id) >= EIGEN_ID_VANAF).map(f => Number(f.film_id)));
+
+/**
+ * Omhoog: alle dirty records, per tabel in brokken. Een record dat intussen opnieuw gewijzigd is, blijft dirty.
+ * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
+ * → {aantal, fouten: [{store, id, velden}]}
+ */
+async function omhoog({ lokaal, server }) {
+  let aantal = 0; const fouten = [];
+  const eigenIds = eigenIdsVan(await lokaal.alle('films_v3'));
+  for (const store of VOLGORDE) {
+    const vuil = (await lokaal.alle(store)).filter(r => r.dirty);
+    const goed = [];
+    for (const r of vuil) {
+      const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);
+      if (f.length) fouten.push({ store, id: r.id, velden: f }); else goed.push([r, rij]);
+    }
+    for (const brok of brokken(goed, BROK)) {
+      const terug = await server.stuur(TABELLEN[store], brok.map(([, rij]) => rij));
+      const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
+      await lokaal.rij(async () => {
+        const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));
+        const schrijf = [], weg = [];
+        for (const [r] of brok) {
+          const s = opSleutel.get(sl ? r[sl] : r.id); if (!s) continue;
+          const cur = nu.get(r.id); if (!cur) continue;            // intussen echt weg ('Alles wissen'): niets doen
+          const ongewijzigd = cur.updated_at === r.updated_at;
+          schrijf.push({ ...cur, id: s.id, created_at: s.created_at || cur.created_at, ...(ongewijzigd ? { updated_at: s.updated_at, dirty: 0 } : {}) });
+          if (s.id !== r.id) weg.push(r.id);
+        }
+        if (weg.length) await lokaal.verwijder({ [store]: weg });
+        await lokaal.schrijf({ [store]: schrijf });
+        aantal += schrijf.length;
+      });
+    }
+  }
+  return { aantal, fouten };
+}
+
+/** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. */
+async function ruimTombstonesOp({ lokaal }, nu) {
+  const weg = per(); let n = 0;
+  for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
+    if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
+  }
+  if (n) await lokaal.rij(() => lokaal.verwijder(weg));
+  return n;
+}
+
+/**
+ * Omlaag: per tabel alles na de cursor (met 5 minuten overlap), in pagina's. Samenvoegen met samenvoegen.js.
+ * Was de laatste sync langer dan 90 dagen geleden, dan alles ophalen en wat lokaal schoon is maar op de server
+ * ontbreekt weghalen (die tombstones zijn op de server al opgeruimd).
+ * → aantal records dat lokaal veranderde
+ */
+async function omlaag({ lokaal, server, cursors }, nu) {
+  let aantal = 0;
+  for (const store of VOLGORDE) {
+    const tabel = TABELLEN[store], c = cursors.get(tabel);
+    const volledig = !!c && nu - Date.parse(c.at) > VOLLEDIG_DAGEN * DAG;
+    let vanaf = c && !volledig ? new Date(Date.parse(c.at) - OVERLAP_MS).toISOString() : null, naId = null;
+    const rijen = [];
+    for (;;) {
+      const p = await server.haal(tabel, { vanaf, naId, limiet: PAGINA });
+      rijen.push(...p);
+      if (p.length < PAGINA) break;
+      vanaf = p[p.length - 1].updated_at; naId = p[p.length - 1].id;
+    }
+    await lokaal.rij(async () => {
+      const lokale = await lokaal.alle(store), sl = SLEUTEL[store];
+      const opId = new Map(lokale.map(r => [r.id, r])), opSleutel = sl ? new Map(lokale.map(r => [r[sl], r])) : null;
+      const schrijf = new Map(), weg = new Set();
+      for (const rij of rijen) {
+        const binnen = vanServer(store, rij), l = zoekLokaal(store, binnen, opId, opSleutel);
+        if (l && !l.dirty && l.id === binnen.id && l.updated_at === binnen.updated_at) continue;   // eigen wijziging, al bekend
+        const { record, weg: w } = bijOphalen(store, l, binnen);
+        if (w) { weg.add(w); opId.delete(w) }
+        if (record) { schrijf.set(record.id, record); opId.set(record.id, record); if (sl) opSleutel.set(record[sl], record) }
+      }
+      if (volledig) {
+        const opServer = new Set(rijen.map(r => r.id));
+        for (const r of lokale) if (!r.dirty && !opServer.has(r.id) && !schrijf.has(r.id)) weg.add(r.id);
+      }
+      for (const id of schrijf.keys()) weg.delete(id);
+      if (weg.size) await lokaal.verwijder({ [store]: [...weg] });
+      await lokaal.schrijf({ [store]: [...schrijf.values()] });
+      aantal += schrijf.size + weg.size;
+    });
+    const laatste = rijen.reduce((m, r) => (!m || r.updated_at > m.updated_at || (r.updated_at === m.updated_at && r.id > m.id) ? r : m), null);
+    if (laatste) cursors.set(tabel, { at: laatste.updated_at, id: laatste.id });
+    else if (volledig) cursors.set(tabel, { at: new Date(nu).toISOString(), id: null });   // leeg op de server: niet elke keer opnieuw volledig
+  }
+  return aantal;
+}
+
+/**
+ * Eén volledige sync: omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
+ * → {omhoog, omlaag, opgeruimd, fouten}
+ */
+export async function syncEenKeer(ctx, nu = Date.now()) {
+  const up = await omhoog(ctx);
+  const opgeruimd = await ruimTombstonesOp(ctx, nu);
+  const down = await omlaag(ctx, nu);
+  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten };
+}
+
+// ---------- wanneer: bij starten, kort na een wijziging, als de verbinding terugkomt, als de app weer voor komt ----------
+
+/**
+ * Planner: voert `doe()` nooit twee keer tegelijk uit. seintje() = binnenkort (samengevoegd, na `wacht` ms);
+ * nu() = meteen. Komt er tijdens een sync een seintje, dan volgt er direct daarna nog één.
+ */
+export function maakPlanner(doe, { wacht = 2000, timer = setTimeout, stopTimer = clearTimeout } = {}) {
+  let bezig = null, nogEens = false, t = null;
+  function nu() {
+    if (t) { stopTimer(t); t = null }
+    if (bezig) { nogEens = true; return bezig }
+    bezig = (async () => { try { return await doe() } finally { bezig = null; if (nogEens) { nogEens = false; seintje() } } })();
+    return bezig;
+  }
+  function seintje() { if (t) stopTimer(t); t = timer(() => { t = null; nu() }, wacht) }
+  function stop() { if (t) { stopTimer(t); t = null } nogEens = false }
+  return { nu, seintje, stop, bezig: () => !!bezig };
+}
+
+let planner = null;
+/** Seintje na een wijziging in core/store (doet niets zolang er geen sync gestart is, dus zonder account). */
+export const naWijziging = () => planner && planner.seintje();
+
+/**
+ * Start de sync (fase 1, na inloggen). ctx = {lokaal, server, cursors}; opties: onKlaar(uitkomst), onFout(err), luister
+ * (functie die `nu` aan gebeurtenissen koppelt: online, app weer voor; geeft een stop-functie terug).
+ * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
+ */
+export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister } = {}) {
+  if (!ctx) return () => {};
+  const p = planner = maakPlanner(() => syncEenKeer(ctx).then(onKlaar, onFout));
+  const stop = luister ? luister(() => p.nu()) : () => {};
+  p.nu();
+  return () => { stop(); p.stop(); if (planner === p) planner = null };
+}
+
+/** Nu meteen synchroniseren (bijv. vóór uitloggen). Zonder gestarte sync: niets. */
+export async function syncNow() { return planner ? planner.nu() : { omhoog: 0, omlaag: 0 } }
