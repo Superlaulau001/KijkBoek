@@ -11,10 +11,15 @@ import { samenvoegen } from './reviewbronnen.js';
 
 const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
 
-/** TMDB-reviews bevatten soms wat opmaak: tags weghalen, alinea's houden. */
+/**
+ * TMDB-reviews bevatten soms wat opmaak: tags weghalen, alinea's houden.
+ * Via DOMParser (een los, 'inert' document): daar laden geen afbeeldingen en draait geen code. Een losse div met
+ * innerHTML is NIET veilig: `<img src=x onerror=…>` voert daar wel code uit (getest in nachtwerk D1).
+ */
 function revText(s) {
-  const div = document.createElement('div'); div.innerHTML = String(s || '').replace(/<br\s*\/?>/gi, '\n');
-  return div.textContent.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  const doc = new globalThis.DOMParser().parseFromString(String(s || '').replace(/<br\s*\/?>/gi, '\n'), 'text/html');
+  doc.querySelectorAll('script, style').forEach(e => e.remove());
+  return (doc.body.textContent || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 async function loadReviews(id, page) {
@@ -23,7 +28,7 @@ async function loadReviews(id, page) {
     const j = await tmdb(`/movie/${id}/reviews`, { page });
     st.items.push(...(j.results || []).map(r => ({
       a: (r.author_details && r.author_details.name) || r.author || (r.author_details && r.author_details.username) || t('film.revOnbekend'),
-      u: (r.author_details && r.author_details.username) || '', d: (r.created_at || '').slice(0, 10), c: revText(r.content), url: r.url || ''
+      u: (r.author_details && r.author_details.username) || '', d: (r.created_at || '').slice(0, 10), c: revText(r.content), url: /^https:\/\//i.test(r.url || '') ? r.url : ''   // alleen echte webadressen (geen javascript:)
     })).filter(r => r.c));
     st.page = j.page || page; st.pages = j.total_pages || 1; st.total = j.total_results || st.items.length;
   } catch (e) { st.err = true; if (e.auth) keyBad() }

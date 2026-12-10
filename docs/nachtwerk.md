@@ -71,12 +71,12 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
   `core/rating-color.js` heeft losse kleuren (uitzondering in `tools/check-regels.mjs`). Zet ze als variabelen in `src/styles/tokens.css`. Let op: de deelkaart tekent op een canvas en heeft echte kleurwaarden nodig. Haal daarna de uitzondering weg. Uiterlijk precies gelijk.
 - **C3. Ongebruikte code en teksten** (30 min) — `klaar (commit b3c420a)`
   Zoek exports die nergens gebruikt worden en sleutels in nl/en.json die nergens gebruikt worden, en haal die weg (binnen bestanden). Hele bestanden die ongebruikt lijken alleen noemen in het verslag (`ui/shelf.js` blijft: die is voor de ontwerpfase).
-- **C4. Testwaarschuwing en rooktest-ruis** (40 min) — `klaar (zie Verslag)`
+- **C4. Testwaarschuwing en rooktest-ruis** (40 min) — `klaar (commit 2424ae9)`
   Maak de ExperimentalWarning over `localStorage` bij `npm test` stil (bijv. `--no-experimental-webstorage`, als Node dat kent). Laat de rooktest wachten tot de TMDB-wachtrij leeg is, in plaats van een vaste wachttijd (stappen Start, persoon, zoeken), zodat er minder toevallige verschillen zijn.
 
 ### D. Veiligheid en privacy
 
-- **D1. Controle op ingevoegde tekst (XSS)** (45 min) — `open`
+- **D1. Controle op ingevoegde tekst (XSS)** (45 min) — `klaar (zie Verslag)`
   Controleer alle plekken waar tekst van de gebruiker of van buiten (reviews, lijstnamen, eigen films, titels van TMDB, Letterboxd-import, backup-import) in HTML terechtkomt: die moet door `esc()`. Repareer wat ontbreekt. Voeg zo mogelijk een controle toe aan `tools/check-regels.mjs` of een test.
 - **D2. 'Mijn gegevens downloaden' compleet (AVG)** (30 min) — `open`
   `store.exportAll()` mist nog de swipe-'nee'-lijst en de instellingen/voorkeuren. Voeg ze toe; import moet oude backups blijven accepteren. Met test. Meld in het verslag dat `privacy.html` dit later moet noemen (geen nieuwe gegevens, wel een completere download).
@@ -233,3 +233,10 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - `npm test` draait nu via `tools/test.mjs`: dat geeft `--no-experimental-webstorage` mee als de Node-versie die vlag kent (hier Node 26: ja), anders niet. Zo blijft het ook werken in GitHub Actions (Node 24), dat ik hier niet kan testen. Geen ExperimentalWarning meer; 110 tests groen. In CLAUDE.md staat nu `npm test` in plaats van `node --test`.
 - Rooktest: nieuw `tmdbRustig()` (core/tmdb/meta.js: wachtrij leeg, niets onderweg; telt lopende aanvragen via `tmdbBezig()` in client.js), alleen bereikbaar via de dev-handgreep `__kb`. De test wacht daarop na het herladen (max 25 s) en in de stappen Start-tabs, persoon en zoeken, in plaats van vaste wachttijden.
 - **Resultaat:** twee runs na elkaar: 0 verschillen (eerst wisselden 'Voor jou vandaag' en de streaminglogo's). Referenties nl, en en v2 bijgewerkt; de v2-referentie liep nog achter op de commit 'Bewerken weg' van gisteravond (verklaard).
+
+### D1: controle op ingevoegde tekst (XSS)
+
+- **Echte fout gevonden en opgelost:** `film/reviews.js` haalde HTML uit TMDB-reviews door de tekst met `innerHTML` in een losse `div` te zetten. Een review met `<img src=x onerror=…>` voert daar wél code uit (in de test-Chrome aangetoond: oud `xss: 1`, nieuw `xss: 0`). Nu via `DOMParser` (inert document: geen afbeeldingen, geen code), en `<script>`/`<style>` gaan er helemaal uit. De link 'Op TMDB' wordt alleen getoond als hij met `https://` begint.
+- **Nagelopen, in orde:** alle `${…}` in HTML-teksten (eigen script over `src/`: titels, namen, reviews, lijstnamen, eigen films, makers, chips) gaan door `esc()`; `t()`-parameters met namen of titels worden vóóraf ge-escaped waar het resultaat HTML is; meldingen (`toast`) gebruiken `textContent`; Letterboxd- en backup-import komen in de opslag en worden bij het tonen ge-escaped. `esc()` escapet ook `"` en `'`, dus ook veilig in attributen.
+- **Nieuwe regel** in `tools/check-regels.mjs` (5b): `createElement(…)` + `.innerHTML =` met een variabele op één regel is verboden (het patroon van deze fout). Getest dat hij het oude patroon vangt.
+- Rooktest nl: stap `reviews` gelijk.

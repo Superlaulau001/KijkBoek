@@ -69,6 +69,10 @@ for (const pad of bestanden) {
   // 5. Clips via flags.clips, niet de oude constante
   if (isJs) zoek(pad, /\bCLIPS_AAN\b/, 'gebruik flags.clips in plaats van CLIPS_AAN');
 
+  // 5b. Tekst van buiten (reviews, imports) nooit 'schoonmaken' via innerHTML op een los element: <img onerror> voert
+  // daar toch code uit. Gebruik esc() voor HTML, of DOMParser om tags weg te halen (zie film/reviews.js revText).
+  if (isJs) zoek(pad, /createElement\([^)]*\)[^;\n]*;?[^\n]*\.innerHTML\s*=\s*(?!['"`]<)/, 'geen innerHTML op een los element om tekst schoon te maken: gebruik esc() of DOMParser');
+
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;
