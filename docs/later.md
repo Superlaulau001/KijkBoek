@@ -4,6 +4,11 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Ontwerpfase
 
+- **Wensen van Laurens (10 december, tijdens de accounttest):**
+  - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account').
+  - Startpagina bij de eerste keer openen (nog geen films beoordeeld): meteen aanbevelingen tonen, zonder dat je eerst iets hoeft te beoordelen (bijv. populair, nieuw en de curated NL-lijsten; filmgegevens straks via de server, fase 1 stap 7–8).
+  - De knop 'Snel raten' klein rechtsboven.
+  - De mascotte wijst bij die eerste keer naar die knop ("hier kun je snel raten"); zie [mascotte.md](mascotte.md).
 - Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (voor tik-op-de-statusbalk, `core/bovenaan.js`); in de ontwerpfase ook de stijl ermee regelen (`StatusBar.style` in `capacitor.config.json`, nu 'default' = volgt het toestel), zodat de tekst bij licht en donker thema leesbaar blijft.
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
