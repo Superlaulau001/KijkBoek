@@ -84,9 +84,10 @@ Vanzelf bij het wisselen: **gaap** (naar slapen), **wakker** (uit slapen: knippe
   - *rig*: de SVG-tekening en het zetten van de getallen erop. Getallen: `y, rot, sx, sy` (lijf), `lid` (klephoek), `lx, ly` (kijkrichting), `blink, ool, oolD, tilt` (oogleden), `happy`, `armL, armR, legL, legR`.
   - *bewegingen*: stemmingen (pose + kleine lus) en acties (tijdlijnen `[tijd, waarde, easing]`, met `null` = waar hij was en `'B'` = zijn stemming).
   - *motor*: mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes.
-  - *bouwsteen*: `new Mascotte(element, { staat, px })` met `.zet('slapen')` en `.speel('klap')`.
-- **Zuinig**: één `requestAnimationFrame`-klok voor alle poppetjes; alleen poppetjes in beeld (IntersectionObserver) worden getekend; de klok staat stil als de app op de achtergrond is.
-- **Kaders**: in de app viewBox `14 34 212 212` (< 64 px: `20 40 200 200`) met `overflow: visible`, zodat sprongen en deeltjes buiten de rand mogen. Alleen op een afgesloten podium het ruime kader `-16 -36 272 272`.
+  - *bouwsteen*: `new Mascotte(element, { staat, px, opMoment })` met `.zet('slapen')` en `.speel('klap')`.
+- **Momenten voor trillen**: acties geven zelf een seintje op het juiste moment: `klap` (klep slaat dicht, 0,53 s na de start), `landing` (na de sprong) en `klapje` (mini-klapjes bij juichen). De app koppelt daar `feedback()` aan, niet aan het begin van de actie, anders trilt de telefoon een halve seconde te vroeg. Ook bij 'Verminder beweging'.
+- **Zuinig**: één `requestAnimationFrame`-klok voor alle poppetjes; alleen poppetjes in beeld (IntersectionObserver) worden getekend; de klok staat stil als de app op de achtergrond is. Tekentempo: 60× per seconde tijdens een actie, overgang of deeltjes, anders 30× (een iPhone met ProMotion vraagt anders 120×).
+- **Kaders**: in de app viewBox `10 20 220 220` (< 64 px: `14 24 212 212`). Denkbelletjes en zzz blijven daarbinnen, zodat een kaart of lijst ze niet afknipt; alleen de korte sprong en de confetti gaan even over de rand (`overflow: visible` waar dat kan). Op een afgesloten podium het ruime kader `-16 -36 272 272`.
 - Geen dependency (geen Rive/Lottie), geen inline JavaScript: past in de CSP. Kleuren via tokens. Pas laden als hij nodig is. `aria-hidden` (versiering), of een `t()`-label als hij iets betekent. Gebeurtenissen via `feedback()`, zodat trillen en animatie op één plek gekoppeld worden.
 - Elk poppetje krijgt eigen `clipPath`-id's (teller), want er kunnen er meerdere tegelijk op het scherm staan.
 - Formaten: 150–200 px (openingsscherm), 96–120 px (melding, lege lijst), 48–72 px (in een rij of naast een zoekveld). Onder 32 px niet gebruiken.
