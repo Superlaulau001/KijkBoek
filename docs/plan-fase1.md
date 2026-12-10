@@ -1,6 +1,6 @@
 # Plan: fase 1, Supabase (accounts, sync, server)
 
-Status: **concept**, geschreven in de nacht van 10 op 11 december 2026 (nachtwerk G1). Nog niets goedgekeurd, nog niets gebouwd.
+Status: **in uitvoering** op branch `fase1` (1a af: `servervorm.js`, `samenvoegen.js`). Oorspronkelijk concept, geschreven in de nacht van 10 op 11 december 2026 (nachtwerk G1). Nog niets goedgekeurd, nog niets gebouwd.
 Er is niets aan Supabase gevraagd of veranderd voor dit plan. Of er al een project in Frankfurt bestaat, staat er dus niet in.
 Zie ook [roadmap.md](roadmap.md) (fase 1), [plan-basis.md](plan-basis.md) (de vorm van dit plan) en [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -42,10 +42,10 @@ Vier tabellen, één per lokale store. Elke tabel heeft dezelfde vaste kolommen:
 
 | Tabel | Eigen kolommen | Regels |
 | --- | --- | --- |
-| `films` | `key text`, `film_id bigint` (TMDB-id, of een tijdstempel bij een eigen film), `custom bool`, `t text` (titel), `rating smallint`, `watch bool`, `watch_at bigint`, `upd bigint` | uniek `(user_id, key)`; `rating` leeg of 10–100 even; `t` max 300 tekens |
+| `films` | `key text`, `film_id bigint` (TMDB-id, of een tijdstempel bij een eigen film), `custom bool`, `t text` (titel, alleen bij eigen films), `rating smallint`, `watch bool`, `watch_at bigint`, `upd bigint`, `fav bigint` (favoriet: volgorde, max 4) | uniek `(user_id, key)`; `rating` leeg of 10–100 even; `t` max 300 tekens |
 | `kijkbeurten` | `film_key text`, `d date` (leeg bij snel raten zonder datum), `r smallint`, `rev text`, `at bigint` | `r` zoals `rating`; `rev` max 20.000 tekens |
 | `lijsten` | `name text`, `items jsonb` (`[{id, t, at}]`), `at bigint`, `upd bigint` | `name` max 200 tekens; `items` een array, max ±1 MB |
-| `voorkeuren` | `name text`, `value jsonb` | uniek `(user_id, name)`; alleen bekende namen (`diensten`, `mensen`, `swipeNee`); max ±1 MB |
+| `voorkeuren` | `name text`, `value jsonb` | uniek `(user_id, name)`; alleen bekende namen (`diensten`, `mensen`, `swipeNee`, `mascotte`); max ±1 MB |
 
 Indexen: `(user_id, updated_at)` op elke tabel (voor het ophalen van wijzigingen), `(user_id, film_key)` op kijkbeurten.
 De lokale namen blijven (`films_v3`, `logs`, `lists`, `prefs`); de vertaling naar servernamen en kolommen staat op één plek (`core/store/servervorm.js`, puur en getest).
@@ -59,7 +59,7 @@ Op het toestel worden ze ververst (stap 8). Maar op de server zouden ze blijven 
 **Voorstel (aanbevolen):** de server bewaart bij TMDB-films geen titel en bij makers alleen het TMDB-id. De app vult die velden aan uit de TMDB-cache.
 Alleen bij eigen films (`custom = true`) staat de titel op de server, want die is van de gebruiker zelf.
 Alternatief: een dagelijkse cron die TMDB-velden leegmaakt in records die langer dan 180 dagen niet zijn bijgewerkt. Dat is meer code en lastiger te testen.
-→ **Akkoordpunt 1.**
+→ **Akkoordpunt 1: gekozen (10 december) voor het voorstel.** Gebouwd in `core/store/servervorm.js` (weghalen vóór versturen) en `core/store/samenvoegen.js` (`vulTmdbAan`: terugzetten uit de lokale versie).
 
 ## RLS per tabel
 

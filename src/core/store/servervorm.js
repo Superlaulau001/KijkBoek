@@ -1,0 +1,106 @@
+// Vertaling tussen lokale records (core/store) en rijen op de server (Supabase). Puur: geen opslag, geen netwerk.
+// Eén plek, zodat de lokale namen (films_v3, logs, lists, prefs) en veldnamen (watchAt) kunnen blijven zoals ze zijn.
+// Zie docs/plan-fase1.md ('Tabellen' en 'TMDB-gegevens in eigen records').
+//
+// - De server zet updated_at zelf (trigger) en user_id zelf (default auth.uid(), RLS controleert): die sturen we niet mee.
+// - dirty bestaat alleen op het toestel.
+// - Velden die (nog) geen kolom zijn, gaan in `extra` (jsonb), zodat er niets verloren gaat.
+// - TMDB-gegevens gaan niet naar de server (6-maandenregel): geen titel bij TMDB-films en in lijsten alleen bij eigen
+//   films, bij favoriete makers alleen het id. Na het ophalen vult samenvoegen.js ze aan uit de lokale versie.
+
+/** Lokale store → tabel op de server. */
+export const TABELLEN = { films_v3: 'films', logs: 'kijkbeurten', lists: 'lijsten', prefs: 'voorkeuren' };
+/** Volgorde bij versturen: films eerst (kijkbeurten verwijzen ernaar via film_key). */
+export const VOLGORDE = ['films_v3', 'logs', 'lists', 'prefs'];
+
+const VAST = ['id', 'created_at', 'deleted_at'];
+const NIET_STUREN = ['user_id', 'updated_at', 'dirty'];
+/** Per store: lokaal veld → kolom op de server. */
+const KOLOMMEN = {
+  films_v3: { key: 'key', film_id: 'film_id', custom: 'custom', t: 't', rating: 'rating', watch: 'watch', watchAt: 'watch_at', upd: 'upd', fav: 'fav' },
+  logs: { film_key: 'film_key', d: 'd', r: 'r', rev: 'rev', at: 'at' },
+  lists: { name: 'name', items: 'items', at: 'at', upd: 'upd' },
+  prefs: { name: 'name', value: 'value' }
+};
+/** Voorkeuren die naar de server mogen (zelfde lijst als de check in de database). */
+export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte'];
+/** Eigen films hebben als id een tijdstempel in ms (film/add.js, import); TMDB-id's zijn veel kleiner. */
+export const EIGEN_ID_VANAF = 1e11;
+
+/** Natuurlijke sleutel naast het id (uniek per account op de server): films op key, voorkeuren op name. */
+export const SLEUTEL = { films_v3: 'key', prefs: 'name' };
+
+const isEigenId = (id, eigenIds) => (eigenIds && eigenIds.has(Number(id))) || Number(id) >= EIGEN_ID_VANAF;
+
+/** TMDB-velden weghalen vóór het versturen. eigenIds = Set met id's van eigen films (voor lijsten). */
+function zonderTmdb(store, rec, eigenIds) {
+  if (store === 'films_v3' && !rec.custom) { const { t, ...rest } = rec; void t; return rest }
+  if (store === 'lists' && Array.isArray(rec.items)) {
+    return { ...rec, items: rec.items.map(x => isEigenId(x.id, eigenIds) ? { id: x.id, t: x.t, at: x.at } : { id: x.id, at: x.at }) };
+  }
+  if (store === 'prefs' && rec.name === 'mensen' && Array.isArray(rec.value)) {
+    return { ...rec, value: rec.value.map(p => ({ id: p.id, at: p.at })) };
+  }
+  return rec;
+}
+
+/** Lokaal record → rij voor de server. */
+export function naarServer(store, rec, { eigenIds } = {}) {
+  const kol = KOLOMMEN[store]; if (!kol) throw new Error('Onbekende store: ' + store);
+  const r = zonderTmdb(store, rec, eigenIds), rij = { extra: {} };
+  for (const [k, v] of Object.entries(r)) {
+    if (v === undefined || NIET_STUREN.includes(k)) continue;
+    if (VAST.includes(k)) rij[k] = v;
+    else if (k in kol) rij[kol[k]] = v;
+    else rij.extra[k] = v;
+  }
+  if (store === 'logs') rij.d = rij.d || null;   // date-kolom: geen lege tekst
+  if (!('deleted_at' in rij)) rij.deleted_at = null;
+  return rij;
+}
+
+/** Rij van de server → lokaal record (dirty = 0, want hij komt van de server). */
+export function vanServer(store, rij) {
+  const kol = KOLOMMEN[store]; if (!kol) throw new Error('Onbekende store: ' + store);
+  const terug = Object.fromEntries(Object.entries(kol).map(([lok, srv]) => [srv, lok]));
+  const rec = { ...(rij.extra || {}) };
+  for (const [k, v] of Object.entries(rij)) {
+    if (k === 'extra' || v === undefined) continue;
+    if (k in terug) { if (v !== null || k === 'rating' || k === 'r') rec[terug[k]] = v }
+    else rec[k] = v;   // id, user_id, created_at, updated_at, deleted_at
+  }
+  if (store === 'logs') { rec.d = rec.d || ''; rec.rev = rec.rev || '' }
+  if (store === 'films_v3') { rec.custom = !!rec.custom; rec.watch = !!rec.watch; if (!rec.custom && !('t' in rec)) rec.t = '' }
+  rec.deleted_at = rec.deleted_at || null;
+  rec.dirty = 0;
+  return rec;
+}
+
+const cijferOk = v => v === null || v === undefined || (Number.isInteger(v) && v >= 10 && v <= 100 && v % 2 === 0);
+const lengte = v => (v == null ? 0 : JSON.stringify(v).length);
+/** Zelfde grenzen als de checks in de database. Geeft een lijst met problemen (leeg = goed). */
+export function controleer(store, rij) {
+  const f = [];
+  if (!rij.id || !/^[0-9a-f-]{36}$/i.test(rij.id)) f.push('id');
+  if (store === 'films_v3') {
+    if (!rij.key) f.push('key');
+    if (!cijferOk(rij.rating)) f.push('rating');
+    if (rij.t != null && String(rij.t).length > 300) f.push('t');
+  }
+  if (store === 'logs') {
+    if (!rij.film_key) f.push('film_key');
+    if (!cijferOk(rij.r)) f.push('r');
+    if (rij.rev != null && String(rij.rev).length > 20000) f.push('rev');
+    if (rij.d != null && !/^\d{4}-\d{2}-\d{2}$/.test(rij.d)) f.push('d');
+  }
+  if (store === 'lists') {
+    if (!rij.name || String(rij.name).length > 200) f.push('name');
+    if (!Array.isArray(rij.items) || lengte(rij.items) > 1e6) f.push('items');
+  }
+  if (store === 'prefs') {
+    if (!SERVER_VOORKEUREN.includes(rij.name)) f.push('name');
+    if (lengte(rij.value) > 1e6) f.push('value');
+  }
+  if (lengte(rij.extra) > 1e5) f.push('extra');
+  return f;
+}
