@@ -6,14 +6,23 @@ Alleen werk "onder de motorkap": fouten, snelheid, opruimen, veiligheid, tests e
 
 ## De prompt
 
-Plak dit in Claude Code (of laat het nachtscript het meegeven):
+`tools/nachtwerk.sh` geeft deze prompt mee (om 03:05 gestart door macOS, zie onderaan). Je kunt hem ook zelf plakken.
 
 ```
 Je werkt zelfstandig; Laurens slaapt en kan niets beantwoorden. Lees CLAUDE.md en docs/nachtwerk.md en werk de taken
-in docs/nachtwerk.md in volgorde af, volgens de spelregels daar. Begin bij de eerste taak die nog niet op 'klaar' staat.
-Vraag niets aan Laurens: kies bij twijfel de veiligste aanbevolen optie en schrijf je keuze onder 'Keuzes'. Lukt een taak
-niet binnen de tijd, zet hem op 'overgeslagen' met de reden en ga door. Sluit af met een verslag onder 'Verslag'.
+in docs/nachtwerk.md in volgorde af, volgens de spelregels daar. Staat een taak op 'bezig', dan is een vorige sessie
+onderbroken (bijv. door de gebruikslimiet): kijk met git status en git diff wat er al ligt en maak die taak eerst af.
+Anders begin je bij de eerste taak op 'open'. Vraag niets aan Laurens: kies bij twijfel de veiligste aanbevolen optie
+en schrijf je keuze onder 'Keuzes'. Lukt een taak niet binnen de tijd, zet hem op 'overgeslagen' met de reden en ga door.
+Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je halverwege stopt.
 ```
+
+### Na een limiet of een gewiste chat weer beginnen (zonder gebruik te verspillen)
+
+- Je hoeft niets terug te zoeken: **dit document is het geheugen.** De status per taak, de keuzes en het verslag staan hier, en elke afgeronde taak is een commit. Een nieuwe sessie leest alleen CLAUDE.md, dit document en de bestanden van de taak.
+- **Begin een nieuwe chat** in plaats van een oude, lange chat voort te zetten: elk bericht in een lange chat stuurt de hele geschiedenis opnieuw mee en kost veel meer gebruik.
+- Zelf verder werken overdag? Plak in een nieuwe chat: `Lees CLAUDE.md en docs/nachtwerk.md (Verslag en Keuzes). Vat kort samen wat er af is en wat ik moet testen, en ga daarna verder met de eerste taak die niet klaar is.` (Overdag mag Claude je gewoon vragen stellen.)
+- Het nachtscript probeert het na een limiet vanzelf elk kwartier opnieuw (tot 14:00), telkens met een verse sessie die hier verdergaat.
 
 ## Spelregels voor de nacht
 
@@ -23,9 +32,16 @@ niet binnen de tijd, zet hem op 'overgeslagen' met de reden en ga door. Sluit af
 - **Gedrag blijft gelijk**, tenzij de taak zegt dat het moet veranderen. Twijfel = niet doen en opschrijven.
 - **Tijd:** houd je aan de tijd per taak. Liever vijf taken af dan tien half.
 - **Alle regels uit CLAUDE.md blijven gelden** (t() met nl + en, tokens, fetch/localStorage alleen in core, 6-maandenregel, geen tracking, TMDB nooit voor AI).
-- Zet bij elke taak de status: `open` → `klaar (commit abc1234)` of `overgeslagen (reden)`.
+- Zet bij elke taak de status: `open` → `bezig` (vóór je begint; hoeft niet apart gecommit) → `klaar (commit abc1234)` of `overgeslagen (reden)`. Commit de statuswijziging mee met de taak.
 
 ## Taken (in volgorde van belang)
+
+### 0. Eerst (verzoek van Laurens, 10 december)
+
+- **01. Elke film kunnen delen** (40 min) — `open`
+  Nu kan je alleen films delen die je gezien hebt (knop 'Delen' in het filmscherm staat anders uit: `data-act="share"` met `aria-disabled` in `film/screen.js`, kaart in `film/share.js`). Maak delen mogelijk voor elke film. Een film die je nog niet zag krijgt een kaart zonder cijfer en kijkdatum (poster, titel, jaar; staat hij op je kijklijst, dan bijv. 'Op mijn kijklijst'). Nieuwe teksten in nl + en. Test in de browser dat de kaart voor beide soorten films goed wordt gemaakt.
+- **02. Eigen reviews tussen de TMDB-reviews** (60 min) — `open`
+  Laurens wil dat reviews van gebruikers van de app tussen de reviews komen te staan: eerst die van de app, daarna die van TMDB (sheet `reviews`, `film/reviews.js`). Bouw nu: jouw eigen review(s) (uit je kijkbeurten met reviewtekst) bovenaan, met je cijfer en datum en een label als 'Jouw review', daarna de TMDB-reviews. De knop 'Reviews' moet dan ook werken als er alleen een eigen review is (ook bij zelf toegevoegde films of zonder TMDB). Bouw het als een lijst bronnen in vaste volgorde (eigen → straks andere gebruikers → TMDB), zodat fase 2 er reviews van andere gebruikers tussen kan zetten. **Reviews van andere gebruikers zelf horen bij fase 2**: daarvoor zijn accounts, de server en moderatie nodig (melden, blokkeren, filter: Apple-regel 1.2; staat al in `docs/roadmap.md`, fase 2). Zet in de roadmap bij 'Reviews' de afgesproken volgorde (app-gebruikers eerst, dan TMDB). Teksten nl + en, test voor het samenvoegen.
 
 ### A. Fouten
 
@@ -85,6 +101,14 @@ niet binnen de tijd, zet hem op 'overgeslagen' met de reden en ga door. Sluit af
 
 - **G1. Concept `docs/plan-fase1.md`** (45 min) — `open`
   Een plan voor fase 1 (Supabase), zoals plan-basis: tabellen, RLS-policies per tabel, sync (push `dirty`, pull op `updated_at`, laatste wint, serverklok), overzetten bij de eerste login (adopt), Edge Function voor TMDB met centrale cache en 6-maandenregel, zoeken via de server (films.json weg), account verwijderen, e-mail via eigen dienst, kosten (gratis/Pro). In stappen met akkoordmomenten voor Laurens. **Geen migraties uitvoeren, geen Supabase-aanroepen, niets bouwen.**
+
+## Automatisch starten om 03:05
+
+- `tools/nachtwerk.sh` start `claude -p` met de prompt hierboven en vaste toestemmingen (zie de spelregels: wel bestanden aanpassen, npm, node, git commit; niet push, rm, installeren, supabase). Wat niet is toegestaan wordt automatisch geweigerd (`--permission-prompts none`), dus hij blijft nooit wachten.
+- macOS start het script om 03:05 via `~/Library/LaunchAgents/nl.lhoenterprise.kijkboek.nachtwerk.plist`. Sliep de Mac om 03:05, dan start het zodra hij wakker wordt.
+- Logboek: `~/Library/Logs/kijkboek-nachtwerk.log`.
+- Het script stopt als er geen taak meer op `open` of `bezig` staat, of om 14:00. Na een limiet wacht het een kwartier en probeert het opnieuw.
+- Uitzetten: `launchctl unload ~/Library/LaunchAgents/nl.lhoenterprise.kijkboek.nachtwerk.plist`.
 
 ## Niet in de nacht (heeft Laurens nodig)
 
