@@ -4,7 +4,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Ontwerpfase
 
-- Capacitor-plugins: `@capacitor/status-bar`, `@capacitor/splash-screen`, `@capacitor/keyboard`.
+- Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (voor tik-op-de-statusbalk, `core/bovenaan.js`); in de ontwerpfase ook de stijl ermee regelen (`StatusBar.style` in `capacitor.config.json`, nu 'default' = volgt het toestel), zodat de tekst bij licht en donker thema leesbaar blijft.
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
 - App-icoon: een scherp bronbestand van 1024 px (nu `icon-512.png` opgeschaald door `tools/ios-native.mjs`).

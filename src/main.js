@@ -24,6 +24,7 @@ import { milestones } from './core/films.js';
 import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
+import { startTikBovenaan } from './core/bovenaan.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
@@ -52,6 +53,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 })();
 
 startPwa();
+startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
 if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, get SERV() { return SERV } };

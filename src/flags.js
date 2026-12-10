@@ -3,6 +3,7 @@
 export const flags = {
   clips: false,       // trailers via YouTube: uit, geen YouTube-speler in de app (code blijft bewaard)
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
+  tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
   accounts: false,    // verplicht inloggen bij de eerste start (fase 1)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
