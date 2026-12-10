@@ -1,0 +1,705 @@
+<title>De klapper: zeven stemmingen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Ontwerpblad van een geanimeerde filmklapper-mascotte met zeven stemmingen: rust, hallo, klappen, juichen, denken, slapen en verdrietig. Je wisselt stemmingen en ziet de overgangen, ziet waar hij in de app komt en hoe hij er op klein formaat uitziet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: model sheet van een kleine animatiestudio, ronde 3 (uitwerking)
+   IDEA één groot podium om mee te spelen, daaronder alle stemmingen, de app-momenten en klein formaat
+   PICTURE de klapper zelf, groot, die ademt, gaapt, denkt en juicht
+   COLOUR nachtblauw #0D1828 (de app), vlak #14233A, accent #7FB4FF, warm #FFC857
+   TYPE Fraunces 800 (koppen) + Figtree
+   LAYOUT laptop: podium links, bediening rechts; daaronder rasters. Telefoon: alles onder elkaar */
+:root{color-scheme:dark;--bg:#0D1828;--vlak:#14233A;--vlak2:#1A2C47;--rand:#243856;--ink:#E8EEF7;--zacht:#93A6C1;--accent:#7FB4FF;--warm:#FFC857}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,54px)}
+h2{font-size:clamp(23px,2.5vw,29px)}
+h3{font-size:18px}
+p{margin:0}
+.oog-kop{font:700 13px/1 Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--warm);margin-bottom:10px}
+.top{padding-bottom:12px}
+.top .wrap{display:grid;gap:20px;align-items:end}
+@media(min-width:960px){.top .wrap{grid-template-columns:minmax(0,1fr) auto}}
+.lead{color:var(--zacht);max-width:62ch;margin-top:10px}
+.sub{color:var(--zacht);max-width:62ch;margin-top:8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px}
+.seg{display:flex;flex-direction:column;gap:6px}
+.seg>span{font-size:13px;color:var(--zacht)}
+.seg>div{display:inline-flex;flex-wrap:wrap;background:var(--vlak);border:1px solid var(--rand);border-radius:22px;padding:3px}
+button{font:600 14px/1 Figtree,sans-serif;border:0;border-radius:999px;cursor:pointer;min-height:40px;padding:0 15px}
+.seg button{color:var(--zacht);background:none}
+.seg button[aria-pressed=true]{background:var(--accent);color:#06152A}
+.seg.warm button[aria-pressed=true]{background:var(--warm);color:#1d1400}
+button:focus-visible,.stage:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.speel-hoofd{display:grid;gap:22px;align-items:center}
+@media(min-width:900px){.speel-hoofd{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:1;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1E3456 0%,#0D1828 72%)}
+.stage.tik{cursor:pointer;touch-action:manipulation}
+.stage::before{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(127,180,255,.15),transparent)}
+.groot{max-width:520px;width:100%;justify-self:center}
+.m svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stage .m svg{overflow:hidden}
+.m{position:relative}
+.stage>.m{position:absolute;inset:0}
+.licht .stage{background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#E6EBF2 75%)}
+.licht .stage::before{background:radial-gradient(closest-side,rgba(13,24,40,.08),transparent)}
+.paneel{background:var(--vlak);border:1px solid var(--rand);border-radius:22px;padding:20px;display:grid;gap:16px;align-content:start}
+.knoppen{display:flex;flex-wrap:wrap;gap:8px}
+.knoppen button{background:var(--vlak2);color:var(--ink);border:1px solid var(--rand)}
+.knoppen button[aria-pressed=true]{background:var(--accent);color:#06152A;border-color:var(--accent)}
+.knoppen.acties button{background:var(--warm);color:#1d1400;border-color:var(--warm)}
+.label{font-size:13px;color:var(--zacht);margin-bottom:6px}
+.nu{font-size:15px;color:var(--zacht)}
+.nu b{color:var(--ink)}
+.tip{font-size:15px;color:var(--zacht)}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));margin-top:20px}
+.kaart{background:var(--vlak);border:1px solid var(--rand);border-radius:20px;padding:12px;display:grid;gap:10px;align-content:start}
+.kaart .stage{border-radius:14px}
+.kaart h3{display:flex;align-items:center;gap:8px}
+.soort{font:700 11px/1 Figtree,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(127,180,255,.14);color:var(--accent)}
+.soort.a{background:rgba(255,200,87,.16);color:var(--warm)}
+.kaart p{font-size:14px;color:var(--zacht)}
+.kaart p b{color:var(--ink);font-weight:600}
+.tels{display:grid;gap:16px;margin-top:20px}
+@media(min-width:720px){.tels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){.tels{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tel{background:#0D1828;border:1px solid var(--rand);border-radius:26px;padding:14px;display:grid;gap:10px;align-content:start}
+.tel h3{font:700 15px Figtree,sans-serif;letter-spacing:0;color:var(--zacht)}
+.scherm{border-radius:18px;background:linear-gradient(180deg,#14233A,#0D1828);padding:14px;display:grid;gap:10px;justify-items:center;align-content:center;min-height:250px}
+.scherm .ttl{font:800 24px Fraunces,serif;letter-spacing:-.02em}
+.scherm .st{font-size:14px;color:var(--zacht);text-align:center;max-width:26ch}
+.toast{width:100%;background:#1A2C47;border:1px solid #2C4468;border-radius:16px;display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px 6px 4px}
+.toast b{display:block;font:800 19px/1.15 Fraunces,serif}
+.toast span{font-size:14px;color:var(--zacht)}
+.rij{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:10px;align-items:center;background:#14233A;border-radius:14px;padding:8px}
+.poster{width:44px;height:64px;border-radius:7px;background:linear-gradient(160deg,#C66B4A,#6B2E3A 60%,#2B1730)}
+.rij b{display:block;font-size:15px}
+.rij span{font-size:13px;color:var(--zacht)}
+.ster{color:var(--warm);letter-spacing:1px}
+.zoekveld{width:100%;display:flex;align-items:center;gap:8px;background:#1A2C47;border:1px solid #2C4468;border-radius:12px;padding:10px 12px;color:var(--zacht);font-size:15px}
+.zoekveld i{width:14px;height:14px;border:2px solid var(--zacht);border-radius:50%;position:relative;flex:none}
+.zoekveld i::after{content:"";position:absolute;width:6px;height:2px;background:var(--zacht);right:-6px;bottom:-3px;transform:rotate(45deg)}
+.knopje{background:var(--accent);color:#06152A;min-height:36px;font-size:14px}
+.klein-rij{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px}
+.klein-rij figure{margin:0;display:grid;justify-items:center;gap:6px}
+.klein-rij figcaption{font-size:13px;color:var(--zacht)}
+.vak{border-radius:12px;background:#14233A;display:grid;place-items:center}
+.licht .vak{background:#E6EBF2}
+.vergelijk{display:grid;gap:16px;margin-top:20px}
+@media(min-width:820px){.vergelijk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lijst{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.lijst b{display:block}
+.lijst span{color:var(--zacht);font-size:15px}
+.voet{color:var(--zacht);border-top:1px solid var(--rand)}
+.voet b{color:var(--ink)}
+.klein .sh{display:none}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="m-bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#363E4E"/><stop offset="1" stop-color="#191D25"/></linearGradient>
+<linearGradient id="m-ooglid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6EBF2"/><stop offset="1" stop-color="#AEB8C7"/></linearGradient>
+<linearGradient id="m-glans" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+<linearGradient id="m-contact" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="m-zijkant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<radialGradient id="m-oog" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#EEF2F7"/><stop offset="1" stop-color="#C3CCD9"/></radialGradient>
+<radialGradient id="m-schaduw"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="m-mond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A0811"/><stop offset="1" stop-color="#7A2033"/></linearGradient>
+<radialGradient id="m-metaal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F6F8FB"/><stop offset="1" stop-color="#77829A"/></radialGradient>
+<radialGradient id="m-hand" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9D4C8"/></radialGradient>
+<linearGradient id="m-traan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEAFF"/><stop offset="1" stop-color="#6FB6F2"/></linearGradient>
+<pattern id="m-boven" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(36)"><rect width="26" height="26" fill="#15181E"/><rect width="13" height="26" fill="#F3F0E8"/></pattern>
+<pattern id="m-onder" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(-36)"><rect width="26" height="26" fill="#15181E"/><rect width="13" height="26" fill="#F3F0E8"/></pattern>
+</defs>
+</svg>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <div class="oog-kop">Stap 2 · A3 uitgewerkt</div>
+      <h1>De klapper</h1>
+      <p class="lead">Rond en kort, nu met alle zeven stemmingen. Een stemming blijft staan tot er iets anders gebeurt. Een actie speelt één keer, daarna gaat hij terug naar zijn stemming.</p>
+    </div>
+    <div class="ctrl">
+      <div class="seg"><span>Achtergrond</span><div data-optie="achtergrond"><button aria-pressed="true" data-w="donker">App (donker)</button><button aria-pressed="false" data-w="licht">Licht</button></div></div>
+      <div class="seg"><span>Beweging</span><div data-optie="beweging"><button aria-pressed="true" data-w="normaal">Normaal</button><button aria-pressed="false" data-w="minder">Verminderd</button></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" style="padding-top:12px">
+  <div class="wrap speel-hoofd">
+    <div class="stage tik groot" id="hoofd" tabindex="0" role="button" aria-label="De klapper. Tik om te klappen."></div>
+    <div class="paneel">
+      <h2>Speel met hem</h2>
+      <div>
+        <div class="label">Stemming (blijft)</div>
+        <div class="knoppen" id="staten">
+          <button aria-pressed="true" data-staat="rust">Rust</button><button aria-pressed="false" data-staat="denken">Denken</button><button aria-pressed="false" data-staat="slapen">Slapen</button><button aria-pressed="false" data-staat="verdrietig">Verdrietig</button>
+        </div>
+      </div>
+      <div>
+        <div class="label">Actie (één keer)</div>
+        <div class="knoppen acties" id="acties">
+          <button data-actie="hallo">Hallo</button><button data-actie="klap">Klap!</button><button data-actie="juich">Juichen</button>
+        </div>
+      </div>
+      <p class="nu" id="nu" aria-live="polite">Nu: <b>rust</b></p>
+      <p class="tip">Let op de overgangen. Voor hij gaat slapen gaapt hij, en als je hem wekt knippert hij zich wakker. Bij verdrietig rolt er één traantje. Een actie werkt in elke stemming: laat hem klappen terwijl hij slaapt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Alle zeven stemmingen</h2>
+    <p class="sub">Met het moment in de app waar ze voor bedoeld zijn. Acties herhalen hier om de paar seconden; tik op een podium om te herhalen.</p>
+    <div class="raster" id="raster"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Zo ziet hij eruit in de app</h2>
+    <p class="sub">Zes momenten op echte grootte. Waar en wanneer hij precies komt, kies je later. Dit ontwerp werkt op elke plek.</p>
+    <div class="tels">
+      <article class="tel"><h3>Openingsscherm · hallo · 150 px</h3>
+        <div class="scherm"><div class="m" data-m="hallo" data-px="150" data-herhaal="5"></div><div class="ttl">KijkBoek</div></div></article>
+      <article class="tel"><h3>Na het loggen · klap · 52 px</h3>
+        <div class="scherm"><div class="rij"><div class="poster"></div><div><b>Past Lives</b><span>Vandaag gekeken · <span class="ster">★★★★½</span></span></div><div class="m" data-m="klap" data-px="52" data-herhaal="4"></div></div></div></article>
+      <article class="tel"><h3>Mijlpaal · juichen · 96 px</h3>
+        <div class="scherm"><div class="toast"><div class="m" data-m="juich" data-px="96" data-herhaal="5"></div><div><b>100 films!</b><span>Je honderdste film staat in je dagboek.</span></div></div></div></article>
+      <article class="tel"><h3>Zoeken · denken · 72 px</h3>
+        <div class="scherm"><div class="zoekveld"><i></i>de grand budapest</div><div class="m" data-m="denken" data-px="72"></div><div class="st">Even zoeken…</div></div></article>
+      <article class="tel"><h3>Lege kijklijst · slapen · 120 px</h3>
+        <div class="scherm"><div class="m" data-m="slapen" data-px="120"></div><div class="st">Nog niks op je kijklijst. Zet er een film op en hij wordt wakker.</div></div></article>
+      <article class="tel"><h3>Geen internet · verdrietig · 96 px</h3>
+        <div class="scherm"><div class="m" data-m="verdrietig" data-px="96"></div><div class="st">Geen verbinding. Je films staan veilig op je telefoon.</div><button class="knopje" type="button">Opnieuw</button></div></article>
+    </div>
+    <p class="sub" style="font-size:14px">Voorbeeldinhoud: titels en teksten zijn verzonnen.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Klein formaat</h2>
+    <p class="sub">Onder 64 px gebruikt hij vanzelf een eenvoudiger tekening: geen lijntjes op het bord, geen glans, dikkere randen en armpjes. Zo blijft hij een duidelijk poppetje in plaats van een vlekje.</p>
+    <div class="vergelijk">
+      <div class="paneel"><h3>Gewone tekening</h3><div class="klein-rij" data-klein="0"></div></div>
+      <div class="paneel"><h3>Kleine tekening</h3><div class="klein-rij" data-klein="1"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap vergelijk" style="margin-top:0">
+    <div class="paneel">
+      <h2>Klaar voor de app</h2>
+      <ul class="lijst">
+        <li><b>Eén bouwsteen, twee opdrachten</b><span>"Zet stemming" (rust, denken, slapen, verdrietig) en "speel actie" (hallo, klap, juichen). De app hoeft verder niets te weten.</span></li>
+        <li><b>Zuinig</b><span>Hij beweegt alleen als hij in beeld is en stopt als de app op de achtergrond staat. Alle poppetjes delen één klok.</span></li>
+        <li><b>Rustig als dat moet</b><span>Bij 'Verminder beweging' ademt en springt hij niet en zijn er geen deeltjes; alleen zijn gezicht verandert. Probeer het bovenaan.</span></li>
+        <li><b>Geen extra pakketten</b><span>Gewone SVG en een klein beetje code, dus geen nieuwe dependency en het past binnen de beveiliging (CSP) van de app.</span></li>
+      </ul>
+    </div>
+    <div class="paneel">
+      <h2>Wat er veranderde sinds A3</h2>
+      <ul class="lijst">
+        <li><b>Oogleden</b><span>In rust onzichtbaar, dus hij ziet eruit zoals je hem koos. Ze maken slapen, verdrietig en denken mogelijk, en knipperen ziet er zachter uit.</span></li>
+        <li><b>Blije ogen</b><span>Dichtgeknepen halve maantjes in plaats van losse boogjes, zodat zijn ogen blijven waar ze horen.</span></li>
+        <li><b>Overgangen</b><span>Elke stemming loopt vloeiend over in elke andere, ook midden in een actie.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band voet">
+  <div class="wrap"><p><b>Volgende stap (stap 3):</b> inbouwen in de app achter een vlag, eerst op een paar plekken. Dat kan nu of later: dit ontwerp hoeft daarvoor niet meer te veranderen.</p></div>
+</footer>
+
+<script>
+{
+/* =====================================================================
+   Opbouw zoals hij straks in de app komt:
+   - rig        : de tekening (SVG) en hoe de getallen erop worden gezet
+   - bewegingen : stemmingen (blijven) en acties (één keer) als tijdlijnen
+   - motor      : één klok voor alle poppetjes, veren, overgangen, deeltjes
+   - Mascotte   : de bouwsteen met .zet(stemming) en .speel(actie)
+   ===================================================================== */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const f = n => Math.round(n * 100) / 100;
+const E = {
+  lin: t => t,
+  out: t => 1 - (1 - t) ** 3,
+  in: t => t * t * t,
+  io: t => (t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2),
+  back: t => { const c = 1.8; return 1 + (c + 1) * ((t - 1) ** 3) + c * ((t - 1) ** 2) }
+};
+const stilMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let minderGekozen = false;
+const minder = () => minderGekozen || stilMQ.matches;
+
+/* ---------------- rig: maten (viewBox 240, voeten op y 222) ---------------- */
+const LIJN = '#0A0D12';
+const M = { Y0: 104, h: 20, b: { x: 50, y: 124, w: 140, h: 80, r: 24 }, latRx: 8, oogR: 18, ogen: [[98, 69], [142, 69]] };
+M.klepY = M.Y0 - M.h; M.latX = M.b.x - 4; M.wOnder = M.b.w + 8; M.wBoven = M.b.w + 10; M.hinge = [M.latX + 6, M.Y0];
+M.schouder = [M.b.x + 2, M.b.x + M.b.w - 2, M.b.y + .45 * M.b.h];
+M.heup = [M.b.x + M.b.w / 2 - 17, M.b.x + M.b.w / 2 + 17, M.b.y + M.b.h - 6];
+M.kijk = [6 * M.oogR / 17, 5 * M.oogR / 17];
+/* ruim kader voor podia (overflow verborgen); strak kader in de app (sprongen en deeltjes mogen buiten de rand) */
+const VB = { ruim: '-16 -36 272 272', strak: '14 34 212 212', klein: '20 40 200 200' };
+let volgnr = 0;
+
+const lat = (y, w, pat, lw, klein) => `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="url(#${pat})"/>`
+  + (klein ? '' : `<rect class="sh" x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="url(#m-glans)"/><path class="sh" d="M${M.latX + 5} ${y + 1.7} H${M.latX + w - 5}" stroke="#7FB4FF" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`)
+  + `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="none" stroke="${LIJN}" stroke-width="${lw}"/>`;
+
+function oog(x, y, cid, lw, klein) {
+  const r = M.oogR, k = r / 17, hl = klein ? 1.35 : 1;
+  const yb = y + 12, maan = `M${x - r + 1} ${yb} A${r - 1} ${r - 1} 0 0 1 ${x + r - 1} ${yb} Q${x} ${f(yb - r * .7)} ${x - r + 1} ${yb} Z`;
+  return `<g class="oog"><g class="open"><clipPath id="${cid}"><circle cx="${x}" cy="${y}" r="${r - 1}"/></clipPath>`
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#m-oog)"/>`
+    + `<g clip-path="url(#${cid})"><g class="kijk"><circle cx="${x}" cy="${f(y + k)}" r="${f(8.6 * k)}" fill="#12151B"/><circle cx="${f(x - 3 * k)}" cy="${f(y - 3 * k)}" r="${f(3.1 * k * hl)}" fill="#fff"/><circle cx="${f(x + 3 * k)}" cy="${f(y + 4 * k)}" r="${f(1.4 * k * hl)}" fill="#fff" opacity=".85"/></g>`
+    + `<path class="ooglid" fill="url(#m-ooglid)"/><path class="ooglijn" stroke="${LIJN}" stroke-width="${lw + .2}" stroke-linecap="round" fill="none"/></g>`
+    + `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${LIJN}" stroke-width="${lw}"/></g>`
+    + `<g class="blij" opacity="0"><path d="${maan}" fill="url(#m-oog)" stroke="${LIJN}" stroke-width="${lw}" stroke-linejoin="round"/>${klein ? '' : `<path class="sh" d="M${x - 10} ${y + 3} Q${x - 5} ${y - 2.5} ${x + 2} ${y - 3}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/>`}</g></g>`;
+}
+
+function ledematen(klein) {
+  const u = klein ? 13 : 10, i = klein ? 8 : 6, lw = klein ? 3.2 : 2.4;
+  const been = `<g class="been"><path class="u" stroke="${LIJN}" stroke-width="${u}" stroke-linecap="round" fill="none"/><path class="i" stroke="#535D71" stroke-width="${i}" stroke-linecap="round" fill="none"/><g class="schoen"><ellipse rx="11.5" ry="6.5" fill="#15181E" stroke="${LIJN}" stroke-width="${lw}"/><ellipse class="sh" cx="-3" cy="-2.6" rx="5" ry="1.8" fill="#fff" opacity=".28"/></g></g>`;
+  const arm = `<g class="arm"><path class="u" stroke="${LIJN}" stroke-width="${u}" stroke-linecap="round" fill="none"/><path class="i" stroke="#535D71" stroke-width="${i}" stroke-linecap="round" fill="none"/><g class="hand"><circle r="${klein ? 9 : 7.6}" fill="url(#m-hand)" stroke="${LIJN}" stroke-width="${lw}"/>${klein ? '' : `<path d="M-4.5 -2 Q0 -5.5 4.5 -2" stroke="${LIJN}" stroke-width="1.5" fill="none" opacity=".45"/>`}</g></g>`;
+  return { benen: `<g class="benen">${been}${been}</g>`, armen: `<g class="armen">${arm}${arm}</g>` };
+}
+
+function bord(lw, klein) {
+  const { x, y, w, h, r } = M.b, rij = [.27, .52, .77].map(q => f(y + q * h));
+  let s = `<rect x="${x + 5}" y="${y + 4}" width="${w}" height="${h}" rx="${r}" fill="#0B0E13" stroke="${LIJN}" stroke-width="${lw}"/>`
+    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#m-bord)" stroke="${LIJN}" stroke-width="${lw}"/>`;
+  if (klein) return s + `<path d="M${x + 4.5} ${y + h - r} V${y + 18}" stroke="#7FB4FF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`;
+  return s + `<rect class="sh" x="${x + 1.4}" y="${y + 1}" width="${w - 3}" height="${h - 2}" rx="${r - 1}" fill="url(#m-zijkant)"/>`
+    + `<rect class="sh" x="${x + 1.4}" y="${y}" width="${w - 3}" height="13" fill="url(#m-contact)"/>`
+    + `<path class="sh" d="M${x + 3.6} ${y + h - r - 2} V${y + 16}" stroke="#7FB4FF" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`
+    + `<g fill="none" stroke="#F3F0E8" stroke-opacity=".26" stroke-width="1.6"><path d="M${x + 8} ${rij[0]} H${x + w - 8} M${x + 8} ${rij[1]} H${x + w - 8} M${x + 8} ${rij[2]} H${x + w - 8} M${f(x + w * .35)} ${rij[0]} V${rij[1]} M${f(x + w * .65)} ${rij[0]} V${rij[1]} M${x + w / 2} ${rij[2]} V${f(y + h - 7)}"/></g>`
+    + `<g fill="#F3F0E8" fill-opacity=".34">` + [[12, y + h * .145, 26, 4], [12, rij[0] + 5, 15, 3.5], [w * .35 + 4, rij[0] + 5, 15, 3.5], [w * .65 + 4, rij[0] + 5, 15, 3.5], [12, rij[1] + 5, 22, 3.5], [12, rij[2] + 5, 18, 3.5], [w / 2 + 4, rij[2] + 5, 18, 3.5]]
+      .map(([dx, yy, ww, hh]) => `<rect x="${f(x + dx)}" y="${f(yy)}" width="${ww}" height="${hh}" rx="${hh / 2}"/>`).join('') + `</g>`;
+}
+
+function bouwRig(klein, kader) {
+  const id = 'kl' + (++volgnr), lw = klein ? 3.6 : 2.5, lm = ledematen(klein), [hx, hy] = M.hinge;
+  const tongX = M.latX + M.wOnder * .83;
+  const mond = `<path class="mond" fill="url(#m-mond)" stroke="${LIJN}" stroke-width="${lw - .3}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse cx="${hx + 8}" cy="${M.Y0 - 2}" rx="34" ry="22" fill="#14040A" opacity=".55"/><path class="mondrand" stroke="#000" stroke-opacity=".38" stroke-width="9" fill="none"/><ellipse class="tong" cx="${f(tongX)}" cy="${M.Y0 + 4}" rx="24" ry="9.5" fill="#F0646E"/><ellipse class="sh" cx="${f(tongX - 6)}" cy="${M.Y0 - 1.5}" rx="9" ry="2.2" fill="#fff" opacity=".35"/></g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`;
+  return `<svg xmlns="${NS}" viewBox="${VB[kader]}" aria-hidden="true" focusable="false" class="${klein ? 'klein' : ''}"><g class="rig"><ellipse class="schaduw" cx="120" cy="224" rx="${f(M.b.w * .47)}" ry="7.5" fill="url(#m-schaduw)"/>`
+    + `<g class="lijf">${lm.benen}${bord(lw, klein)}${lat(M.Y0, M.wOnder, 'm-onder', lw, klein)}${mond}`
+    + `<g class="klep">${M.ogen.map(([x, y], i) => oog(x, y, `${id}-o${i}`, lw, klein)).join('')}${lat(M.klepY, M.wBoven, 'm-boven', lw, klein)}</g>`
+    + `<circle cx="${hx}" cy="${hy}" r="6" fill="url(#m-metaal)" stroke="${LIJN}" stroke-width="2.2"/><circle cx="${hx}" cy="${hy}" r="1.8" fill="${LIJN}" opacity=".6"/>`
+    + `${lm.armen}</g><g class="fx"></g></g></svg>`;
+}
+
+/* ---------------- bewegingen ----------------
+   Getallen van het rig. Tijdlijnen: [tijd, waarde, easing]; null = waar hij was, 'B' = zijn stemming. */
+const REST = { y: 0, rot: 0, sx: 1, sy: 1, lid: 0, lx: 0, ly: 0, blink: 0, happy: 0, ool: 0, oolD: 0, tilt: 0, armL: 24, armR: 24, legL: 0, legR: 0 };
+const VEER = ['armL', 'armR', 'legL', 'legR'];
+const GLAD = ['lx', 'ly'];
+
+const STATEN = {
+  rust: { pose: {}, kijkt: 1, knipper: 1,
+    loop(it, t, w, b) {
+      if (minder()) return;
+      const a = Math.sin(t * 2 * Math.PI / 3.2 + it.fase); b.sy += .014 * a * w; b.sx -= .007 * a * w;
+      if (!it.act && w > .5) { if (t > it.trek) { it.trekT = t; it.trek = t + 6 + Math.random() * 7 } const u = (t - it.trekT) / .42; if (u >= 0 && u < 1) b.lid -= 7 * Math.sin(u * Math.PI) * w }
+    } },
+  denken: { pose: { lx: .6, ly: -.8, ool: .04, oolD: .26, lid: -7, armR: 200, armL: 18, rot: -3 }, kijkt: 0, knipper: .6,
+    loop(it, t, w, b) {
+      const u = (t + it.fase) % 2.2;
+      for (const s of [0, .26]) { const q = (u - s) / .2; if (q >= 0 && q < 1) b.lid += 5.5 * Math.sin(q * Math.PI) * w }
+      if (minder()) return;
+      const a = Math.sin(t * 2 * Math.PI / 3.6); b.sy += .008 * a * w;
+      if (!it.act && w > .6 && t > it.bel) { bel(it, it.belNr); it.belNr = (it.belNr + 1) % 3; it.bel = t + (it.belNr ? .36 : 1.7) }
+    } },
+  slapen: { pose: { ool: 1, tilt: -1, ly: .3, lid: -2, armL: 12, armR: 12, rot: 4, y: 1 }, kijkt: 0, knipper: 0,
+    loop(it, t, w, b) {
+      if (minder()) return;
+      const a = Math.sin(t * 2 * Math.PI / 4.2 + it.fase); b.sy += .028 * a * w; b.sx -= .012 * a * w; b.lid -= 4.5 * (a + 1) / 2 * w;
+      if (!it.act && w > .6 && t > it.zzz) { zzz(it); it.zzz = t + 1.7 }
+    } },
+  verdrietig: { pose: { ool: .4, tilt: -6, ly: .8, lx: -.15, armL: 7, armR: 7, y: 2, sy: .965, sx: 1.02 }, kijkt: 0, knipper: .7,
+    loop(it, t, w, b) {
+      if (minder()) return;
+      const a = Math.sin(t * 2 * Math.PI / 4.6 + it.fase); b.sy += .01 * a * w;
+      const u = ((t + it.fase) % 6.5) / 1.3; if (u < 1) { const z = Math.sin(u * Math.PI); b.sy += .035 * z * (u < .5 ? 1 : -.2) * w; b.ly -= .35 * z * w; b.lid -= 3 * z * w }
+    } }
+};
+
+const ACTIES = {
+  klap: { dur: 1.15, tr: {
+    lid: [[0, null], [.32, -27, 'out'], [.46, -29.5], [.53, 0, 'in'], [.64, -6, 'out'], [.78, 0], [1.15, 'B']],
+    sy: [[0, null], [.3, .95, 'out'], [.5, 1.02], [.54, .9, 'in'], [.7, 1.03, 'out'], [.92, 'B']],
+    sx: [[0, null], [.3, 1.03, 'out'], [.5, .99], [.54, 1.08, 'in'], [.7, .98, 'out'], [.92, 'B']],
+    rot: [[0, null], [.32, -3, 'out'], [.54, 2, 'in'], [.85, 'B']],
+    lx: [[0, null], [.25, .5, 'out'], [.5, .55], [.62, 0, 'out'], [1.15, 'B']],
+    ly: [[0, null], [.25, -.7, 'out'], [.5, -.7], [.62, 0, 'out'], [1.15, 'B']],
+    ool: [[0, null], [.26, .12, 'out'], [.5, .12], [.56, 0, 'out'], [.95, 0], [1.15, 'B']],
+    oolD: [[0, null], [.26, 0, 'out'], [.95, 0], [1.15, 'B']],
+    tilt: [[0, null], [.26, 3, 'out'], [.5, 3], [.56, 0, 'out'], [.95, 0], [1.15, 'B']],
+    happy: [[0, null], [.53, 0], [.58, .95, 'out'], [.95, .95], [1.15, 'B']],
+    armL: [[0, null], [.32, 48, 'out'], [.54, 6, 'in'], [.95, 'B']],
+    armR: [[0, null], [.32, 48, 'out'], [.54, 6, 'in'], [.95, 'B']]
+  }, ev: [[.53, it => klapLijnen(it)]] },
+
+  hallo: { dur: 1.75, tr: {
+    y: [[0, null], [.18, -14, 'out'], [.36, 'B', 'in']],
+    sy: [[0, null], [.12, 1.05, 'out'], [.36, .92, 'in'], [.5, 1.02, 'out'], [.72, 'B']],
+    sx: [[0, null], [.12, .97], [.36, 1.07, 'in'], [.5, .99], [.72, 'B']],
+    rot: [[0, null], [.42, -5], [.82, 4], [1.22, -3], [1.75, 'B']],
+    lid: [[0, null], [.45, -16, 'out'], [.6, -4], [.75, -19], [.9, -5], [1.05, -15], [1.32, 'B']],
+    happy: [[0, null], [.3, 1, 'out'], [1.4, 1], [1.75, 'B']],
+    ool: [[0, null], [.3, 0, 'out'], [1.4, 0], [1.75, 'B']], oolD: [[0, null], [.3, 0, 'out'], [1.4, 0], [1.75, 'B']], tilt: [[0, null], [.3, 0, 'out'], [1.4, 0], [1.75, 'B']],
+    lx: [[0, null], [.3, 0], [1.4, 0], [1.75, 'B']], ly: [[0, null], [.3, -.15], [1.4, -.15], [1.75, 'B']],
+    armR: [[0, null], [.36, 152, 'back'], [.56, 122], [.76, 160], [.96, 122], [1.16, 160], [1.36, 140], [1.7, 'B']],
+    armL: [[0, null], [.36, 30], [1.4, 30], [1.7, 'B']]
+  }, ev: [] },
+
+  juich: { dur: 2.05, tr: {
+    y: [[0, null], [.22, 3, 'out'], [.6, -29, 'out'], [.72, -31], [1.0, 0, 'in'], [1.3, 0], [1.42, -11, 'out'], [1.56, 'B', 'in']],
+    sy: [[0, null], [.22, .86, 'out'], [.32, 1.12, 'out'], [.6, 1.02], [.95, 1.07], [1.0, .86, 'in'], [1.18, 1.03, 'out'], [1.3, 1], [1.56, .94], [1.76, 'B', 'out']],
+    sx: [[0, null], [.22, 1.1, 'out'], [.32, .92, 'out'], [.6, .99], [.95, .96], [1.0, 1.1, 'in'], [1.18, .98, 'out'], [1.3, 1], [1.56, 1.04], [1.76, 'B', 'out']],
+    rot: [[0, null], [.32, 0], [.62, -6, 'out'], [.96, 5], [1.12, 'B']],
+    lid: [[0, null], [.25, -8], [.45, -19, 'out'], [.9, -17], [1.0, 0, 'in'], [1.18, -15, 'out'], [1.28, 0, 'in'], [1.42, -15, 'out'], [1.52, 0, 'in'], [2.05, 'B']],
+    happy: [[0, null], [.25, 1, 'out'], [1.82, 1], [2.05, 'B']],
+    ool: [[0, null], [.25, 0, 'out'], [1.82, 0], [2.05, 'B']], oolD: [[0, null], [.25, 0, 'out'], [1.82, 0], [2.05, 'B']], tilt: [[0, null], [.25, 0, 'out'], [1.82, 0], [2.05, 'B']],
+    lx: [[0, null], [.3, 0], [1.82, 0], [2.05, 'B']], ly: [[0, null], [.3, -.4], [1.0, 0], [1.82, 0], [2.05, 'B']],
+    armL: [[0, null], [.22, -8, 'out'], [.42, 165, 'back'], [1.5, 156], [1.95, 'B']],
+    armR: [[0, null], [.22, -8, 'out'], [.42, 165, 'back'], [1.5, 156], [1.95, 'B']],
+    legL: [[0, null], [.32, 0], [.5, -28, 'out'], [.9, -22], [1.0, 'B', 'in']],
+    legR: [[0, null], [.32, 0], [.5, 28, 'out'], [.9, 22], [1.0, 'B', 'in']]
+  }, ev: [[.42, it => confetti(it)], [1.28, it => klapLijnen(it, .7)], [1.52, it => klapLijnen(it, .7)]] },
+
+  /* overgangen: spelen vanzelf bij het wisselen van stemming */
+  gaap: { dur: 1.9, tr: {
+    lid: [[0, null], [.75, -23, 'io'], [1.25, -23], [1.75, 'B', 'io']],
+    ool: [[0, null], [.6, .75], [1.3, .85], [1.8, 'B']], oolD: [[0, null], [.6, 0], [1.8, 'B']], tilt: [[0, null], [.6, -3], [1.3, -3], [1.8, 'B']],
+    happy: [[0, null], [.3, 0], [1.9, 'B']],
+    sy: [[0, null], [.75, 1.06], [1.25, 1.05], [1.7, 'B']], sx: [[0, null], [.75, .97], [1.25, .97], [1.7, 'B']],
+    rot: [[0, null], [.75, -3], [1.3, -3], [1.9, 'B']], ly: [[0, null], [.7, -.4], [1.3, -.4], [1.8, 'B']], lx: [[0, null], [.5, 0], [1.8, 'B']],
+    armL: [[0, null], [.7, 70, 'out'], [1.25, 64], [1.8, 'B']], armR: [[0, null], [.7, 70, 'out'], [1.25, 64], [1.8, 'B']]
+  }, ev: [] },
+  wakker: { dur: 1.1, tr: {
+    ool: [[0, null], [.18, 0, 'out'], [.3, .85], [.4, 0], [.55, .85], [.66, 0], [1.1, 'B']],
+    oolD: [[0, null], [.2, 0], [1.1, 'B']], tilt: [[0, null], [.2, 0], [1.1, 'B']],
+    sy: [[0, null], [.15, 1.05, 'out'], [.35, .97], [.55, 1.01], [.8, 'B']],
+    rot: [[0, null], [.2, -4], [.38, 3], [.56, -1.5], [.8, 'B']],
+    lx: [[0, null], [.2, -.5], [.45, .5], [.7, 0], [1.1, 'B']], ly: [[0, null], [.2, -.3], [.8, 0], [1.1, 'B']],
+    lid: [[0, null], [.15, -8, 'out'], [.35, 'B']],
+    armL: [[0, null], [.15, 40, 'out'], [.5, 'B']], armR: [[0, null], [.15, 40, 'out'], [.5, 'B']]
+  }, ev: [] }
+};
+
+function sample(keys, t, begin, basis) {
+  const v = i => { const x = keys[i][1]; return x === null ? begin : x === 'B' ? basis : x };
+  if (t <= keys[0][0]) return v(0);
+  for (let i = 1; i < keys.length; i++) {
+    if (t < keys[i][0]) { const t0 = keys[i - 1][0], t1 = keys[i][0]; return lerp(v(i - 1), v(i), (E[keys[i][2]] || E.io)((t - t0) / (t1 - t0))) }
+  }
+  return v(keys.length - 1);
+}
+
+/* ---------------- deeltjes ---------------- */
+function nieuw(tag, attrs, ouder) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); ouder.appendChild(e); return e }
+function klapLijnen(it, schaal = 1) {
+  if (minder()) return;
+  [-40, -10, 20].forEach(ang => {
+    const e = nieuw('path', { d: `M0 0 H${f(12 * schaal)}`, stroke: '#FFC857', 'stroke-width': it.klein ? 5 : 3.6, 'stroke-linecap': 'round' }, it.n.fx);
+    it.fx.push({ type: 'lijn', el: e, x: M.latX + M.wOnder + 7, y: M.Y0, ang, age: 0, life: .34 });
+  });
+}
+function confetti(it) {
+  if (minder()) return;
+  const kl = ['#FFC857', '#7FB4FF', '#FF8FA3', '#F3F0E8', '#8FE3B0'];
+  for (let i = 0; i < (it.klein ? 14 : 28); i++) {
+    const c = kl[i % kl.length], s = (it.klein ? 6 : 3.5) + Math.random() * 4;
+    const e = Math.random() < .3 ? nieuw('circle', { r: f(s * .55), fill: c }, it.n.fx) : nieuw('rect', { x: f(-s / 2), y: f(-s * .32), width: f(s), height: f(s * .64), rx: 1, fill: c }, it.n.fx);
+    it.fx.push({ type: 'val', el: e, x: 120 + Math.random() * 50 - 25, y: M.klepY - 6, vx: Math.random() * 230 - 115, vy: -120 - Math.random() * 140, g: 400, r: Math.random() * 360, vr: Math.random() * 720 - 360, age: 0, life: 1.4 + Math.random() * .6 });
+  }
+}
+function bel(it, nr) {
+  if (minder()) return;
+  const g = nieuw('g', {}, it.n.fx), r = [4, 6, 8.5][nr];
+  nieuw('circle', { r, fill: '#F3F0E8', stroke: LIJN, 'stroke-width': 2.2 }, g);
+  it.fx.push({ type: 'bel', el: g, x: [176, 188, 203][nr], y: [44, 26, 4][nr], age: 0, life: 1.9 - nr * .36 });
+}
+function zzz(it) {
+  if (minder()) return;
+  const g = nieuw('g', {}, it.n.fx), d = 'M-6 -6 H6 L-6 6 H6';
+  nieuw('path', { d, stroke: LIJN, 'stroke-width': 6.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, g);
+  nieuw('path', { d, stroke: '#F3F0E8', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, g);
+  it.fx.push({ type: 'zzz', el: g, x: 172, y: 58, age: 0, life: 2.6 });
+}
+function traan(it) {
+  if (minder()) return;
+  const g = nieuw('path', { d: 'M0 -6 C3.4 -1.5 4.6 1.8 4.6 3.2 A4.6 4.6 0 0 1 -4.6 3.2 C-4.6 1.8 -3.4 -1.5 0 -6 Z', fill: 'url(#m-traan)', stroke: LIJN, 'stroke-width': 1.6 }, it.n.fx);
+  it.fx.push({ type: 'traan', el: g, x: M.ogen[0][0] - 12, y: M.ogen[0][1] + 13 + 2, age: 0, life: 1.6 });
+}
+function fxTick(it, dt) {
+  for (let i = it.fx.length - 1; i >= 0; i--) {
+    const q = it.fx[i]; q.age += dt; const k = q.age / q.life;
+    if (k >= 1) { q.el.remove(); it.fx.splice(i, 1); continue }
+    let tr, op = 1;
+    if (q.type === 'lijn') { tr = `translate(${q.x} ${q.y}) rotate(${q.ang}) translate(${f(7 + 22 * E.out(k))} 0) scale(${f(1 - .6 * k)} 1)`; op = 1 - k }
+    else if (q.type === 'val') { q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; tr = `translate(${f(q.x)} ${f(q.y)}) rotate(${f(q.r)})`; op = k > .7 ? (1 - k) / .3 : 1 }
+    else if (q.type === 'bel') { const s = E.back(clamp(k / .25, 0, 1)); tr = `translate(${q.x} ${f(q.y - 6 * k)}) scale(${f(s)})`; op = k > .75 ? (1 - k) / .25 : 1 }
+    else if (q.type === 'zzz') { const s = .5 + .7 * E.out(k); tr = `translate(${f(q.x + 26 * k + Math.sin(k * 7) * 4)} ${f(q.y - 62 * k)}) rotate(${f(-12 + 10 * k)}) scale(${f(s)})`; op = k < .15 ? k / .15 : k > .7 ? (1 - k) / .3 : 1 }
+    else if (q.type === 'traan') { const val = k < .25 ? 0 : E.in((k - .25) / .75); const s = k < .25 ? E.back(k / .25) : 1; tr = `translate(${f(q.x - 3 * val)} ${f(q.y + 4 * k + 70 * val)}) scale(${f(s)})`; op = k > .8 ? (1 - k) / .2 : 1 }
+    q.el.setAttribute('transform', tr); q.el.setAttribute('opacity', f(op));
+  }
+}
+
+/* ---------------- tekenen per frame ---------------- */
+const zet2 = (g, d) => { g.u.setAttribute('d', d); g.i.setAttribute('d', d) };
+function teken(it) {
+  const p = it.p, n = it.n, r = M.oogR;
+  n.lijf.setAttribute('transform', `translate(120 222) translate(0 ${f(p.y)}) rotate(${f(p.rot)}) scale(${f(p.sx)} ${f(p.sy)}) translate(-120 -222)`);
+  const op = clamp(-p.y / 70, 0, 1);
+  n.schaduw.setAttribute('rx', f(M.b.w * .47 * (1 - .45 * op)));
+  n.schaduw.setAttribute('opacity', f(1 - .55 * op));
+  const [hx, hy] = M.hinge;
+  n.klep.setAttribute('transform', `rotate(${f(p.lid)} ${hx} ${hy})`);
+  n.oog.forEach((o, i) => {
+    const [x, y] = M.ogen[i], h = p.happy, knijp = 1 - Math.abs(2 * h - 1);
+    o.open.setAttribute('transform', `translate(${x} ${y}) scale(1 ${f(1 - .92 * knijp)}) translate(${-x} ${-y})`);
+    o.open.setAttribute('opacity', h < .5 ? 1 : 0);
+    o.blij.setAttribute('opacity', h < .5 ? 0 : 1);
+    o.blij.setAttribute('transform', `translate(${x} ${y + 12}) scale(1 ${f(Math.max(.15, 1 - knijp))}) translate(${-x} ${-y - 12})`);
+    o.kijk.setAttribute('transform', `translate(${f(p.lx * M.kijk[0])} ${f(p.ly * M.kijk[1])})`);
+    const eigen = clamp(p.ool + (i === 0 ? Math.max(0, p.oolD) : Math.max(0, -p.oolD)), 0, 1);
+    const a = eigen + (1 - eigen) * p.blink;
+    o.kijk.setAttribute('opacity', f(a > .6 ? clamp(1 - (a - .6) / .25, 0, 1) : 1));
+    if (a < .02 && Math.abs(p.tilt) < .2) { o.lid.setAttribute('d', 'M0 0'); o.lijn.setAttribute('d', 'M0 0'); return }
+    const ye = y - r - 1 + (2 * r + 2) * a, ti = p.tilt;
+    const kant = (yy, binnen) => (binnen ? yy + ti : yy - ti * .5);
+    const yL = kant(ye, i === 1), yR = kant(ye, i === 0);
+    const bol = 3.4 * (1 - a) + .6, mid = (yL + yR) / 2 + bol * 2;
+    const xL = x - r - 3, xR = x + r + 3;
+    o.lid.setAttribute('d', `M${xL} ${y - r - 3} H${xR} V${f(yR)} Q${x} ${f(mid)} ${xL} ${f(yL)} Z`);
+    // de lijn volgt de rand van het ooglid; bij een dicht oog blijft hij als plooi op een derde staan
+    const plooi = y + .3 * r, cL = Math.min(yL, kant(plooi, i === 1)), cR = Math.min(yR, kant(plooi, i === 0));
+    const cb = ye > plooi ? 4.5 : bol;
+    o.lijn.setAttribute('d', `M${xL + (ye > plooi ? 5 : 0)} ${f(cL)} Q${x} ${f((cL + cR) / 2 + cb * 2)} ${xR - (ye > plooi ? 5 : 0)} ${f(cR)}`);
+  });
+  {
+    const [sxL, sxR, sy] = M.schouder, [hxL, hxR, hpy] = M.heup;
+    n.armen.forEach((g, i) => {
+      const ang = i ? p.armR : p.armL, a = ang * Math.PI / 180, sx = i ? sxR : sxL;
+      const dx = (i ? 1 : -1) * Math.sin(a), dy = Math.cos(a);
+      const hx2 = sx + dx * 31, hy2 = sy + dy * 31, px = i ? dy : -dy, py = i ? -dx : dx;
+      zet2(g, `M${f(sx)} ${f(sy)} Q${f(sx + dx * 15 + px * 8)} ${f(sy + dy * 15 + py * 8)} ${f(hx2)} ${f(hy2)}`);
+      g.hand.setAttribute('transform', `translate(${f(hx2)} ${f(hy2)}) rotate(${f((i ? 1 : -1) * ang * .4)})`);
+    });
+    n.benen.forEach((g, i) => {
+      const ang = i ? p.legR : p.legL, a = ang * Math.PI / 180, bx = i ? hxR : hxL;
+      const fx = bx - Math.sin(a) * 19, fy = hpy + Math.cos(a) * 19;
+      zet2(g, `M${bx} ${hpy} Q${f(bx + (i ? 3 : -3))} ${f(hpy + 10)} ${f(fx)} ${f(fy)}`);
+      g.schoen.setAttribute('transform', `translate(${f(fx + (i ? 3 : -3))} ${f(fy + 3)}) rotate(${f(ang * -.5)})`);
+    });
+  }
+  if (p.lid < -.8) {
+    const a = p.lid * Math.PI / 180, L = M.wBoven - 6, x1 = hx + L * Math.cos(a), y1 = hy + L * Math.sin(a);
+    const d = `M${hx + 3} ${hy} L${f(x1)} ${f(y1)} L${M.latX + M.wOnder + 1} ${hy} Z`;
+    n.mond.setAttribute('d', d); n.mondclip.setAttribute('d', d); n.tong.setAttribute('visibility', 'visible'); n.mondrand.setAttribute('d', `M${hx + 3} ${hy} L${f(x1)} ${f(y1)}`);
+  } else { n.mond.setAttribute('d', 'M0 0'); n.mondclip.setAttribute('d', 'M0 0'); n.tong.setAttribute('visibility', 'hidden') }
+}
+
+/* ---------------- motor: stemming mengen, actie erover, veren ---------------- */
+function tick(it, t, dt) {
+  const kalm = minder();
+  // 1. stemmingen lopen vloeiend in elkaar over
+  const kk = 1 - Math.exp(-dt * 4);
+  for (const s in STATEN) it.w[s] += ((s === it.staat ? 1 : 0) - it.w[s]) * kk;
+  // 2. basis = gemengde pose van de stemmingen
+  if (t > it.knipper) { it.knipT = t; it.knipper = t + (Math.random() < .2 ? .3 : 2.5 + Math.random() * 3.5) }
+  if (it.wijs && t < it.wijs.tot) { it.kijk.x = it.wijs.x; it.kijk.y = it.wijs.y }
+  else if (t > it.volgendKijk && !kalm) { const nul = Math.random() < .35; it.kijk.x = nul ? 0 : Math.random() * 1.3 - .65; it.kijk.y = nul ? 0 : Math.random() * .8 - .45; it.volgendKijk = t + 1.8 + Math.random() * 2.8 }
+  const b = {};
+  for (const k in REST) b[k] = 0;
+  let knip = 0;
+  for (const s in STATEN) {
+    const w = it.w[s], S = STATEN[s]; if (w < 1e-4) continue;
+    for (const k in REST) b[k] += w * (S.pose[k] ?? REST[k]);
+    if (S.kijkt) { b.lx += w * (it.kijk.x - (S.pose.lx ?? 0)); b.ly += w * (it.kijk.y - (S.pose.ly ?? 0)) }
+    knip += w * S.knipper;
+  }
+  for (const s in STATEN) if (it.w[s] > .01) STATEN[s].loop(it, t, it.w[s], b);
+  const bt = (t - it.knipT) / .16; b.blink = (bt >= 0 && bt < 1 ? Math.sin(bt * Math.PI) : 0) * knip;
+  // 3. actie eroverheen (begint waar hij is, eindigt in zijn stemming)
+  const doel = { ...b };
+  if (it.act) {
+    const A = it.act, at = t - it.t0, wa = clamp(at / .08, 0, 1) * clamp((A.dur - at) / .2, 0, 1);
+    for (const k in A.tr) { if (kalm && (k === 'y' || k === 'rot' || k === 'legL' || k === 'legR' || k === 'sx' || k === 'sy')) continue; doel[k] = lerp(b[k], sample(A.tr[k], at, it.begin[k], b[k]), wa) }
+    while (it.ev.length && it.ev[0][0] <= at) it.ev.shift()[1](it, t);
+    if (at >= A.dur) it.act = null;
+  }
+  while (it.later.length && it.later[0][0] <= t) it.later.shift()[1](it, t);
+  // 4. veren en gladmaken
+  const kg = 1 - Math.exp(-dt * 13);
+  for (const k in doel) {
+    if (VEER.includes(k)) { const v = it.vel[k] || 0, x = it.p[k]; const acc = 240 * (doel[k] - x) - 19 * v; it.vel[k] = v + acc * dt; it.p[k] = x + it.vel[k] * dt }
+    else if (GLAD.includes(k)) it.p[k] += (doel[k] - it.p[k]) * kg;
+    else it.p[k] = doel[k];
+  }
+  teken(it); fxTick(it, dt);
+}
+
+/* ---------------- de bouwsteen ---------------- */
+const alle = new Set();
+const zicht = new IntersectionObserver(es => { for (const e of es) { const m = e.target._mascotte; if (m) m.zichtbaar = e.isIntersecting } }, { rootMargin: '80px' });
+class Mascotte {
+  constructor(houder, { staat = 'rust', px = 200, klein, ruim = false } = {}) {
+    this.klein = klein ?? px < 64;
+    houder.innerHTML = bouwRig(this.klein, ruim ? 'ruim' : px < 64 ? 'klein' : 'strak');
+    houder.classList.add('m');
+    const svg = houder.firstElementChild;
+    this.n = {
+      lijf: $('.lijf', svg), schaduw: $('.schaduw', svg), klep: $('.klep', svg), fx: $('.fx', svg),
+      armen: $$('.arm', svg).map(g => ({ u: $('.u', g), i: $('.i', g), hand: $('.hand', g) })),
+      benen: $$('.been', svg).map(g => ({ u: $('.u', g), i: $('.i', g), schoen: $('.schoen', g) })),
+      oog: $$('.oog', svg).map(o => ({ open: $('.open', o), kijk: $('.kijk', o), blij: $('.blij', o), lid: $('.ooglid', o), lijn: $('.ooglijn', o) })),
+      mondrand: $('.mondrand', svg), mond: $('.mond', svg), mondclip: $('.mondclip', svg), tong: $('.tong', svg)
+    };
+    this.svg = svg; this.houder = houder; this.start = staat;
+    this.reset(staat);
+    houder._mascotte = this; this.zichtbaar = false; zicht.observe(houder); alle.add(this);
+  }
+  reset(staat) {
+    const t = performance.now() / 1000;
+    for (const q of this.fx || []) q.el.remove();
+    Object.assign(this, { staat, w: Object.fromEntries(Object.keys(STATEN).map(s => [s, s === staat ? 1 : 0])), p: { ...REST, ...STATEN[staat].pose }, vel: {}, act: null, ev: [], later: [], begin: {}, t0: 0,
+      fase: Math.random() * 6, knipper: t + 1 + Math.random() * 2, knipT: -9, kijk: { x: 0, y: 0 }, volgendKijk: t + 1, wijs: null, trek: t + 4 + Math.random() * 5, trekT: -9, fx: [], bel: t + .4, belNr: 0, zzz: t + .6 });
+  }
+  /** stemming die blijft: rust, denken, slapen, verdrietig */
+  zet(staat) {
+    if (!STATEN[staat] || staat === this.staat) return;
+    const oud = this.staat; this.staat = staat;
+    const t = performance.now() / 1000;
+    this.later = this.later.filter(x => x[2] !== 'traan');
+    if (staat === 'slapen') this.speel('gaap');
+    else if (oud === 'slapen') this.speel('wakker');
+    if (staat === 'verdrietig') this.later.push([t + .9, it => it.staat === 'verdrietig' && traan(it), 'traan']);
+    if (staat === 'denken') { this.bel = t + .5; this.belNr = 0 }
+    if (staat === 'slapen') this.zzz = t + 1.9;
+  }
+  /** actie die één keer speelt: hallo, klap, juich */
+  speel(naam) {
+    const A = ACTIES[naam]; if (!A) return;
+    this.act = A; this.ev = [...A.ev].sort((x, y) => x[0] - y[0]); this.begin = { ...this.p }; this.t0 = performance.now() / 1000;
+  }
+}
+let vorige = performance.now() / 1000, pauze = false;
+function klok(ms) {
+  const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - vorige)); vorige = t;
+  if (!pauze) for (const m of alle) { if (m.zichtbaar) { if (m.herhaal && !m.act && t > m.volgende) { m.speel(m.herhaal); m.volgende = t + m.interval } tick(m, t, dt) } }
+  requestAnimationFrame(klok);
+}
+
+/* =================== de pagina =================== */
+const hoofdEl = $('#hoofd');
+const hoofd = new Mascotte(hoofdEl, { px: 500, ruim: true });
+const nuEl = $('#nu');
+const NAMEN = { rust: 'rust', denken: 'denken', slapen: 'slapen', verdrietig: 'verdrietig', hallo: 'hallo', klap: 'klappen', juich: 'juichen' };
+$('#staten').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#staten button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  hoofd.zet(b.dataset.staat); nuEl.innerHTML = `Nu: <b>${NAMEN[b.dataset.staat]}</b>`;
+});
+$('#acties').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hoofd.speel(b.dataset.actie) });
+const wijs = e => {
+  const r = hoofd.svg.getBoundingClientRect(), x = -16 + (e.clientX - r.left) / r.width * 272, y = -36 + (e.clientY - r.top) / r.height * 272;
+  hoofd.wijs = { x: clamp((x - 120) / 80, -1, 1), y: clamp((y - 69) / 80, -1, 1), tot: performance.now() / 1000 + 1.4 };
+};
+hoofdEl.addEventListener('pointermove', wijs);
+hoofdEl.addEventListener('pointerdown', wijs);
+hoofdEl.addEventListener('pointerleave', () => { hoofd.wijs = null });
+hoofdEl.addEventListener('click', () => hoofd.speel('klap'));
+hoofdEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hoofd.speel('klap') } });
+
+const KAARTEN = [
+  ['rust', 'staat', 'Rust', 'Ademen, knipperen, rondkijken, af en toe een trekje met de klep.', 'overal waar hij staat'],
+  ['hallo', 'actie', 'Hallo', 'Hupje, zwaaien en de klep praat mee.', 'openingsscherm, hooguit één keer per dag'],
+  ['klap', 'actie', 'Klappen', 'Aanloop, klap, sterretjes en een blije knipoog.', 'film gelogd'],
+  ['juich', 'actie', 'Juichen', 'Sprong, armen omhoog, confetti en twee mini-klapjes.', 'mijlpaal (1e, 10e, 100e film)'],
+  ['denken', 'staat', 'Denken', 'Ogen omhoog, hand aan zijn kin, tikt met de klep, denkbelletjes.', 'zoeken of laden dat even duurt'],
+  ['slapen', 'staat', 'Slapen', 'Ogen dicht, mond gaat open op zijn adem, zzz.', 'lege lijst of dagboek'],
+  ['verdrietig', 'staat', 'Verdrietig', 'Oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht.', 'fout of geen internet']
+];
+const raster = $('#raster');
+KAARTEN.forEach(([naam, soort, titel, wat, waar], i) => {
+  const art = document.createElement('article'); art.className = 'kaart';
+  art.innerHTML = `<div class="stage tik" tabindex="0" role="button" aria-label="${titel}: tik om te herhalen"></div><h3>${titel}<span class="soort${soort === 'actie' ? ' a' : ''}">${soort === 'actie' ? 'actie' : 'stemming'}</span></h3><p>${wat}</p><p><b>In de app:</b> ${waar}</p>`;
+  raster.appendChild(art);
+  const st = $('.stage', art);
+  const m = new Mascotte(st, { px: 240, ruim: true, staat: soort === 'staat' ? naam : 'rust' });
+  if (soort === 'actie') { m.herhaal = naam; m.interval = 3.6 + i * .2; m.volgende = performance.now() / 1000 + .8 + i * .4 }
+  const opnieuw = () => { if (soort === 'actie') m.speel(naam); else { m.reset('rust'); m.zet(naam) } };
+  st.addEventListener('click', opnieuw);
+  st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opnieuw() } });
+});
+
+$$('[data-m]').forEach(el => {
+  const naam = el.dataset.m, px = +el.dataset.px, staat = STATEN[naam] ? naam : 'rust';
+  el.style.width = el.style.height = px + 'px'; el.style.flex = 'none';
+  const m = new Mascotte(el, { px, staat });
+  if (el.dataset.herhaal) { m.herhaal = naam; m.interval = +el.dataset.herhaal; m.volgende = performance.now() / 1000 + 1 }
+});
+
+$$('[data-klein]').forEach(rij => {
+  const klein = rij.dataset.klein === '1';
+  for (const px of [64, 48, 40, 32]) {
+    const fig = document.createElement('figure');
+    fig.innerHTML = `<div class="vak" style="width:${px + 16}px;height:${px + 16}px"><div style="width:${px}px;height:${px}px"></div></div><figcaption>${px} px</figcaption>`;
+    rij.appendChild(fig);
+    const m = new Mascotte($('.vak>div', fig), { px, klein });
+    m.herhaal = 'klap'; m.interval = 4.5; m.volgende = performance.now() / 1000 + 1.5 + px / 40;
+  }
+});
+
+$$('[data-optie]').forEach(groep => groep.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('button', groep).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const o = groep.dataset.optie, w = b.dataset.w;
+  if (o === 'achtergrond') document.body.classList.toggle('licht', w === 'licht');
+  if (o === 'beweging') minderGekozen = w === 'minder';
+}));
+
+requestAnimationFrame(klok);
+setTimeout(() => hoofd.speel('hallo'), 700);
+
+/* testhandvat (voor screenshots): __klapper.naar({ van, staat, actie, sec }) zet alles stil op dat moment */
+window.__klapper = {
+  naar({ van, staat, actie, sec = 1, eigen = false }) {
+    pauze = true;
+    for (const m of alle) {
+      m.reset(van ?? m.start);
+      const t0 = performance.now() / 1000; m.knipper = t0 + 99; m.trek = t0 + 99; m.volgendKijk = t0 + 99;
+      if (staat) m.zet(staat);
+      if (actie) m.speel(actie); else if (eigen && m.herhaal) m.speel(m.herhaal);
+      m.t0 = t0; for (const x of m.later) x[0] = t0 + (x[0] - performance.now() / 1000);
+      for (let t = t0; t <= t0 + sec; t += 1 / 60) tick(m, t, 1 / 60);
+    }
+  },
+  verder() { pauze = false },
+  hoofd
+};
+}
+</script>

@@ -1,7 +1,13 @@
 # Mascotte: de klapper (stijlgids)
 
 Een levende filmklapper die bij KijkBoek hoort zoals een uil bij een taalapp: hij reageert op wat je doet, maar staat nooit in de weg. Dit document legt vast hoe hij eruitziet en beweegt, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
-Stand: stap 1 (drie concepten om uit te kiezen). Plan en vervolgstappen: zie 'Ontwerpfase' in [later.md](later.md).
+Stand: stap 2 af (A3 uitgewerkt met zeven stemmingen). Volgende: stap 3, inbouwen achter `flags.mascotte` (wanneer: nog open). Plan: zie 'Ontwerpfase' in [later.md](later.md).
+De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser). De code daarin is al opgedeeld zoals hij in de app komt (rig, bewegingen, motor, bouwsteen) en is het startpunt voor stap 3.
+
+## Keuze
+
+**Concept A3 'rond en kort'** (december 2026): de ogen staan bovenop de klep en de klep is zijn mond (concept A), met een korter bord en ronde hoeken. Met armpjes en beentjes, stijl 'zacht', en onder 64 px vanzelf een eenvoudiger tekening.
+Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grote ogen, steeltjes, app-kleuren en lachje.
 
 ## Persoonlijkheid
 
@@ -11,75 +17,82 @@ Stand: stap 1 (drie concepten om uit te kiezen). Plan en vervolgstappen: zie 'On
 
 ## Bouw (anatomie)
 
-```
-        ●  ●            ogen (concept A: bovenop de klep)
-   ╔═╱╱╱╱╱╱╱╱╱╱╗        klep (bewegend), scharnier links
-   ●═╲╲╲╲╲╲╲╲╲╲╝        vaste lat met strepen
-   ┌────────────┐
-   │   ◉    ◉   │       bord = lijf (concept B/C: gezicht hier)
-   │  ‿  ⌣  ‿   │
-   │ ─── ─┬──── │       krijtvakken (zoals op een echte klapper)
-   └────────────┘
-     ╰╯    ╰╯           optioneel: rubberen armpjes en beentjes
+```text
+        ●  ●            ogen bovenop de klep (met oogleden, in rust onzichtbaar)
+   ╔═╱╱╱╱╱╱╱╱╱╱╗        klep = bovenkaak, scharnier links
+   ●═╲╲╲╲╲╲╲╲╲╲╝        vaste lat met strepen; open klep = mond met tong
+   ╭────────────╮
+   │ ─── ─┬─┬── │       bord = lijf, met krijtvakken
+   ╰────────────╯
+     ╰╯    ╰╯           rubberen armpjes en beentjes
 ```
 
-- **Verhoudingen** (viewBox 240×240, voeten op y 222): bord 136×104 met afgeronde hoeken (r 14); latten 144 breed, 18 hoog; klep scharniert links. Ogen groot (r ≈ 17) en dicht bij elkaar: dat leest als 'lief', ook op 48 px.
-- **De klep** is het belangrijkste expressiemiddel: openen = verwachting of praten, dichtklappen = actie ('klap!'). De strepen staan op klep en lat in tegengestelde richting, zodat ze dicht een V vormen, zoals bij een echte klapper.
-- **Geen tekst op het poppetje** (geen 'SCENE', 'TAKE'): dan hoeft er niets vertaald te worden. Alleen cijfers mogen (bijv. het take-nummer in concept C).
-- **Armpjes en beentjes** (optioneel): 'rubber hose' zoals oude tekenfilms: zonder ellebogen, één zachte boog, ronde handschoentjes. Past bij film en blijft rustig.
+- **Maten** (viewBox 240×240, voeten op y 222): bord 140×80, hoeken r 24, linksboven op (50, 124). Latten 20 hoog: onder 148 breed op y 104, klep 150 breed op y 84, ronde hoeken r 8. Scharnier op (52, 104). Ogen r 18 op (98, 69) en (142, 69): ze steken net boven de klep uit. Schouders op (52 | 188, 160), heupen op (103 | 137, 198).
+- **De klep** is het belangrijkste expressiemiddel: openen = verwachting of praten, dichtklappen = actie ('klap!'). De strepen staan op klep en lat in tegengestelde richting, zodat ze dicht een V vormen, zoals bij een echte klapper. Open klep: donkere mond met keel en tong.
+- **Ogen**: wit met grote pupil en twee glimlichtjes. Oogleden (lichtgrijs, met donkere rand) zijn in rust weg en komen alleen bij knipperen, denken, verdrietig en slapen. Dicht oog = grijs ooglid met een plooi op een derde. Blij = dichtgeknepen halve maantjes die op de klep rusten.
+- **Geen tekst op het poppetje** (geen 'SCENE', 'TAKE'): dan hoeft er niets vertaald te worden.
+- **Armpjes en beentjes**: 'rubber hose' zoals oude tekenfilms: zonder ellebogen, één zachte boog, ronde handschoentjes.
+- **Klein (< 64 px)**: geen lijntjes op het bord, geen glans, dikkere randen (3,6 in plaats van 2,5), dikkere armpjes en grotere handen.
 
 ## Kleur
 
 | Rol | Kleur | Waarom |
 |---|---|---|
-| Bord | antraciet `#2A303B` → `#1C2029` (verloop) | zwart leest als 'klapper', iets lichter dan zwart blijft zichtbaar op de donkere app |
+| Bord | antraciet `#363E4E` → `#191D25` (verloop) | zwart leest als 'klapper', iets lichter dan zwart blijft zichtbaar op de donkere app |
 | Strepen | gebroken wit `#F3F0E8` en zwart `#15181E` | krijtwit in plaats van fel wit: rustiger, filmischer |
+| Oogwit / ooglid | `#FFFFFF` → `#C3CCD9` / `#E6EBF2` → `#AEB8C7` | een dicht oog blijft zichtbaar op de donkere app |
 | Randlicht | app-accent `#7FB4FF` (dark) | 'licht van het scherm' linksboven: houdt het silhouet los van `#0D1828` |
-| Warm accent | goudgeel `#FFC857` | confetti, sterretjes, highlights: het feestelijke tegenwicht van het blauw |
-| Mond binnen / tong | `#5A1626` / `#F0646E` | warm en levendig, niet bloederig |
-| Blos | `#FF8FA3` op 45 % | alleen op het bord, klein |
-| Lijn | `#0A0D12`, 2,5 px | zichtbaar op de lichte achtergrond, valt weg op donker (daar doet het randlicht het werk) |
+| Warm accent | goudgeel `#FFC857` | klapstreepjes en confetti: het feestelijke tegenwicht van het blauw |
+| Mond binnen / tong | `#2A0811` → `#7A2033` / `#F0646E` | warm en levendig, niet bloederig |
+| Traan | `#CFEAFF` → `#6FB6F2` | alleen bij verdrietig, één keer |
+| Lijn | `#0A0D12`, 2,5 px (klein 3,6 px) | zichtbaar op de lichte achtergrond, valt weg op donker (daar doet het randlicht het werk) |
 
 In de app komen deze kleuren als tokens in `src/styles/tokens.css` (`--mascotte-*`), met een lichte variant zodra het lichte thema er is.
 
 ## Licht en vorm
 
-- Eén lichtbron linksboven. Elke vorm krijgt: een basiskleur, een schaduwkant (rechtsonder), een lichte rand (linksboven) en een platte slagschaduw op de grond.
-- 'Zacht' (aanbevolen): verlopen tussen twee buurkleuren, glans op de ogen, een smalle donkere band onder de vaste lat (contactschaduw).
-- 'Vlak': dezelfde vormen zonder verlopen en glans. Goedkoper om te tekenen, grafischer, maar minder 'premium'.
+- Eén lichtbron linksboven. Elke vorm krijgt een basiskleur, een schaduwkant (rechtsonder), een lichte rand (linksboven) en een platte slagschaduw op de grond.
+- Stijl 'zacht': verlopen tussen twee buurkleuren, glans op ogen en latten, een smalle donkere band onder de vaste lat (contactschaduw).
 
 ## Beweging
 
-- **Altijd een beetje leven** (rust): ademen (±1,5 % hoogte, 3,2 s), knipperen om de 2,5–6 s (soms dubbel), af en toe rondkijken, heel soms een klein klep-trekje.
-- **Animatieprincipes**: aanloop (even inzakken vóór een sprong of klap), indrukken en uitrekken (squash & stretch, het volume blijft gelijk), naslingeren (klep en armpjes stoppen later dan het lijf), overdrijving bij juichen. Nooit lineair: altijd ease-in/out of overshoot.
-- **Duur**: reacties 0,6–1,2 s, groeten tot 1,6 s, feest tot 2 s. Daarna terug naar rust, nooit blijven herhalen.
-- **Volgt je vinger** (op de pagina met concepten): de pupillen kijken naar waar je wijst. In de app alleen waar dat logisch is.
-- **'Verminder beweging'** (iOS): geen rust-animatie, acties worden één rustige pose (geen sprongen, geen confetti).
+- **Altijd een beetje leven** (rust): ademen (±1,5 % hoogte, 3,2 s), knipperen om de 2,5–6 s (soms dubbel, met de oogleden), af en toe rondkijken, heel soms een klein klep-trekje.
+- **Animatieprincipes**: aanloop (even inzakken vóór een sprong of klap), indrukken en uitrekken (squash & stretch), naslingeren (armpjes en beentjes hangen aan veren), overdrijving bij juichen. Nooit lineair: altijd ease-in/out of overshoot.
+- **Duur**: acties 1,1–2 s; daarna terug naar de stemming, nooit blijven herhalen.
+- **Volgt je vinger**: de pupillen kijken naar waar je wijst (alleen in rust, en in de app alleen waar dat logisch is).
+- **'Verminder beweging'** (iOS): geen ademen, springen, draaien of deeltjes; alleen gezicht, klep en armpjes veranderen (rustig).
 
-## Stemmingen en momenten
+## Stemmingen en acties
 
-| Stemming | Moment in de app (voorstel) | Feedback-gebeurtenis |
-|---|---|---|
-| Rust | waar hij in beeld is | – |
-| Zwaaien / hallo | openingsscherm, hooguit 1× per dag | (nieuw) `app-open` |
-| Klappen | film gelogd | `film-beoordeeld` |
-| Juichen | mijlpaal (1e film, 10, 50, 100 …) | `mijlpaal` |
-| Denken | laden dat langer duurt dan ~1 s | (nieuw) |
-| Slapen | app lang niet geopend (bij terugkomst: wakker worden) | (nieuw) |
-| Verdrietig | fout of offline (kort, vriendelijk) | `fout` |
+Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt één keer, begint waar hij is en eindigt weer in zijn stemming. Stemmingen lopen in ~0,7 s vloeiend in elkaar over (ook midden in een actie).
 
-Stap 1 laat rust, klappen, hallo en juichen zien; denken, slapen en verdrietig komen in stap 2.
+| Naam | Soort | Wat hij doet | Moment in de app (voorstel, nog niet gekozen) | Feedback-gebeurtenis |
+|---|---|---|---|---|
+| rust | stemming | ademen, knipperen, rondkijken | waar hij in beeld is | – |
+| denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken of laden dat > ~1 s duurt | (nieuw) |
+| slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege lijst of dagboek; app lang niet geopend | (nieuw) |
+| verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | fout of offline (kort, vriendelijk) | `fout` |
+| hallo | actie | hupje, zwaaien, klep praat mee | openingsscherm, hooguit 1× per dag | (nieuw) `app-open` |
+| klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd | `film-beoordeeld` |
+| juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …) | `mijlpaal` |
 
-## Techniek (voor in de app)
+Vanzelf bij het wisselen: **gaap** (naar slapen), **wakker** (uit slapen: knippert zich wakker en kijkt rond), **traantje** (naar verdrietig, één keer).
 
-- SVG in losse onderdelen, aangestuurd door een klein 'rig': een handvol getallen (klephoek, sprong, squash, kijkrichting, knipper, blijheid, mond, armen). Elke stemming is een tijdlijn op die getallen, met naslingeren via veren. Zo kan een illustrator later de tekening vervangen zonder dat de stemmingen veranderen.
-- Geen dependency (geen Rive/Lottie), geen inline JavaScript: past in de CSP. Kleuren via tokens. Pas laden als hij nodig is (zoals de deelkaart). `aria-hidden` (versiering), of een `t()`-label als hij iets betekent.
-- Formaten: 200 px (openingsscherm), 96–120 px (mijlpaal-melding), 48–64 px (klein in een rij of melding). Onder 40 px niet gebruiken.
+## Techniek (voor in de app, stap 3)
 
-## Concepten (stap 1)
+- **Opbouw** (zoals in `mascotte-concept.html`), elk deel < 300 regels:
+  - *rig*: de SVG-tekening en het zetten van de getallen erop. Getallen: `y, rot, sx, sy` (lijf), `lid` (klephoek), `lx, ly` (kijkrichting), `blink, ool, oolD, tilt` (oogleden), `happy`, `armL, armR, legL, legR`.
+  - *bewegingen*: stemmingen (pose + kleine lus) en acties (tijdlijnen `[tijd, waarde, easing]`, met `null` = waar hij was en `'B'` = zijn stemming).
+  - *motor*: mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes.
+  - *bouwsteen*: `new Mascotte(element, { staat, px })` met `.zet('slapen')` en `.speel('klap')`.
+- **Zuinig**: één `requestAnimationFrame`-klok voor alle poppetjes; alleen poppetjes in beeld (IntersectionObserver) worden getekend; de klok staat stil als de app op de achtergrond is.
+- **Kaders**: in de app viewBox `14 34 212 212` (< 64 px: `20 40 200 200`) met `overflow: visible`, zodat sprongen en deeltjes buiten de rand mogen. Alleen op een afgesloten podium het ruime kader `-16 -36 272 272`.
+- Geen dependency (geen Rive/Lottie), geen inline JavaScript: past in de CSP. Kleuren via tokens. Pas laden als hij nodig is. `aria-hidden` (versiering), of een `t()`-label als hij iets betekent. Gebeurtenissen via `feedback()`, zodat trillen en animatie op één plek gekoppeld worden.
+- Elk poppetje krijgt eigen `clipPath`-id's (teller), want er kunnen er meerdere tegelijk op het scherm staan.
+- Formaten: 150–200 px (openingsscherm), 96–120 px (melding, lege lijst), 48–72 px (in een rij of naast een zoekveld). Onder 32 px niet gebruiken.
 
-- **A. Klep-mond**: de ogen staan bovenop de klep, de klep is de bovenkaak. Als hij opengaat zie je zijn mond. Het meest expressief bij praten en klappen.
-- **B. Bord-gezicht**: groot gezicht op het bord (ogen, blos, mondje), de klep is zijn 'pet' die omhoog wipt. Het liefst en het best leesbaar op klein formaat.
-- **C. Krijt-gezicht**: het gezicht is met krijt op het bord getekend en wordt bij elke stemming opnieuw 'geschreven'. Bij elke klap gaat het take-nummer omhoog. Het meest eigen en filmisch, minder 'knuffelbaar'.
+## Geschiedenis
 
-Keuze van Laurens: _nog open_.
+- Stap 1: drie concepten (A klep-mond, B bord-gezicht, C krijt-gezicht); keuze A.
+- Ronde 2: vijf varianten op A (grote ogen, steeltjes, rond en kort, app-kleuren, lachje); keuze A3.
+- Stap 2: A3 uitgewerkt met oogleden, halve-maan-ogen, zeven stemmingen, overgangen en een kleine tekening.
