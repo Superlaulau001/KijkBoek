@@ -55,7 +55,7 @@ const token = Deno.env.get('TMDB_TOKEN') ?? '';
 const verwerk = maakTmdbFunctie({ token, db, wie, naAfloop: p => EdgeRuntime.waitUntil(p) });
 
 Deno.serve(req => {
-  if (!token) {
+  if (!token && req.method !== 'OPTIONS') {
     console.error('Secret TMDB_TOKEN ontbreekt');
     return new Response(JSON.stringify({ fout: 'geen-token' }), { status: 503, headers: { ...cors(req.headers.get('Origin')), 'Content-Type': 'application/json' } });
   }
