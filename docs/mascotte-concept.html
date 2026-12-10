@@ -1,6 +1,6 @@
-<title>De klapper: zeven stemmingen</title>
+<title>De maatjes: klapper en spoel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Ontwerpblad van een geanimeerde filmklapper-mascotte met zeven stemmingen: rust, hallo, klappen, juichen, denken, slapen en verdrietig. Je wisselt stemmingen en ziet de overgangen, ziet waar hij in de app komt en hoe hij er op klein formaat uitziet.">
+<meta name="claude:search" content="Ontwerpblad van de twee KijkBoek-maatjes, de filmklapper en de filmspoel, met zeven stemmingen (rust, hallo, klappen, juichen, denken, slapen, verdrietig), app-momenten, klein formaat en live wisselen tussen de twee.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -105,23 +105,25 @@ button:active{transform:translateY(1px)}
 @media (max-width:480px){.code{font-size:11px;padding:12px}}
 </style>
 <style>
-/* de kleuren van de klapper: straks in src/styles/tokens.css (de bouwsteen zelf bevat geen kleuren) */
+/* de kleuren van de maatjes: straks in src/styles/tokens.css (de bouwsteen zelf bevat geen kleuren) */
 :root{--mascotte-lijn:#0A0D12;--mascotte-bord-1:#363E4E;--mascotte-bord-2:#191D25;--mascotte-bord-diep:#0B0E13;--mascotte-strepen-licht:#F3F0E8;--mascotte-strepen-donker:#15181E;
 --mascotte-oog-1:#FFFFFF;--mascotte-oog-2:#EEF2F7;--mascotte-oog-3:#C3CCD9;--mascotte-lid-1:#E6EBF2;--mascotte-lid-2:#AEB8C7;--mascotte-pupil:#12151B;--mascotte-randlicht:#7FB4FF;
 --mascotte-ledemaat:#535D71;--mascotte-hand-1:#FFFFFF;--mascotte-hand-2:#D9D4C8;--mascotte-schoen:#15181E;--mascotte-mond-1:#2A0811;--mascotte-mond-2:#7A2033;--mascotte-keel:#14040A;--mascotte-tong:#F0646E;
 --mascotte-metaal-1:#F6F8FB;--mascotte-metaal-2:#77829A;--mascotte-traan-1:#CFEAFF;--mascotte-traan-2:#6FB6F2;--mascotte-accent:#FFC857;--mascotte-wit:#FFFFFF;--mascotte-zwart:#000000;
---mascotte-confetti-1:#FFC857;--mascotte-confetti-2:#7FB4FF;--mascotte-confetti-3:#FF8FA3;--mascotte-confetti-4:#F3F0E8;--mascotte-confetti-5:#8FE3B0}
+--mascotte-confetti-1:#FFC857;--mascotte-confetti-2:#7FB4FF;--mascotte-confetti-3:#FF8FA3;--mascotte-confetti-4:#F3F0E8;--mascotte-confetti-5:#8FE3B0;
+--mascotte-zilver-1:#DCE2EA;--mascotte-zilver-2:#8A95A7;--mascotte-film-1:#4A3428;--mascotte-film-2:#1F140E}
 </style>
 
 
 <header class="band top">
   <div class="wrap">
     <div>
-      <div class="oog-kop">Stap 2 · A3 uitgewerkt</div>
-      <h1>De klapper</h1>
-      <p class="lead">Rond en kort, nu met alle zeven stemmingen. Een stemming blijft staan tot er iets anders gebeurt. Een actie speelt één keer, daarna gaat hij terug naar zijn stemming.</p>
+      <div class="oog-kop">Stap 2 · twee maatjes uitgewerkt</div>
+      <h1>De klapper en de spoel</h1>
+      <p class="lead">Twee maatjes met dezelfde zeven stemmingen. Een stemming blijft staan tot er iets anders gebeurt. Een actie speelt één keer, daarna gaat hij terug naar zijn stemming. Wissel bovenaan van maatje: alles op deze pagina wisselt mee.</p>
     </div>
     <div class="ctrl">
+      <div class="seg"><span>Maatje</span><div data-optie="figuur"><button aria-pressed="true" data-w="klapper">Klapper</button><button aria-pressed="false" data-w="spoel">Spoel</button></div></div>
       <div class="seg"><span>Achtergrond</span><div data-optie="achtergrond"><button aria-pressed="true" data-w="donker">App (donker)</button><button aria-pressed="false" data-w="licht">Licht</button></div></div>
       <div class="seg"><span>Beweging</span><div data-optie="beweging"><button aria-pressed="true" data-w="normaal">Normaal</button><button aria-pressed="false" data-w="minder">Verminderd</button></div></div>
     </div>
@@ -131,7 +133,7 @@ button:active{transform:translateY(1px)}
 <main>
 <section class="band" style="padding-top:12px">
   <div class="wrap speel-hoofd">
-    <div class="stage tik groot" id="hoofd" tabindex="0" role="button" aria-label="De klapper. Tik om te klappen."><div class="mascotte" data-mascotte="rust" data-mascotte-kader="ruim" data-mascotte-volg></div></div>
+    <div class="stage tik groot" id="hoofd" tabindex="0" role="button" aria-label="Het maatje. Tik om te klappen."><div class="mascotte" data-mascotte="rust" data-mascotte-kader="ruim" data-mascotte-volg></div></div>
     <div class="paneel">
       <h2>Speel met hem</h2>
       <div>
@@ -148,7 +150,7 @@ button:active{transform:translateY(1px)}
       </div>
       <p class="nu" id="nu" aria-live="polite">Nu: <b>rust</b></p>
       <p class="nu meter"><span class="tril" id="tril" aria-hidden="true"></span>Trilmoment <span class="sep">·</span> <span>tekent nu <b id="fps">30</b>× per seconde</span></p>
-      <p class="tip">Let op de overgangen. Voor hij gaat slapen gaapt hij, en als je hem wekt knippert hij zich wakker. Bij verdrietig rolt er één traantje. Een actie werkt in elke stemming: laat hem klappen terwijl hij slaapt. Het bolletje licht op waar de telefoon straks trilt: precies als de klep dichtslaat.</p>
+      <p class="tip">Let op de overgangen. Voor hij gaat slapen gaapt hij, en als je hem wekt knippert hij zich wakker. Bij verdrietig rolt er één traantje. Een actie werkt in elke stemming: laat hem klappen terwijl hij slaapt. Het bolletje licht op waar de telefoon straks trilt: precies als zijn mond (bij de klapper de klep) dichtklapt.</p>
     </div>
   </div>
 </section>
@@ -186,7 +188,7 @@ button:active{transform:translateY(1px)}
 <section class="band">
   <div class="wrap">
     <h2>Klein formaat</h2>
-    <p class="sub">Onder 64 px gebruikt hij vanzelf een eenvoudiger tekening: geen lijntjes op het bord, geen glans, dikkere randen en armpjes. Zo blijft hij een duidelijk poppetje in plaats van een vlekje.</p>
+    <p class="sub">Onder 64 px gebruikt hij vanzelf een eenvoudiger tekening: minder lijntjes, geen glans, dikkere randen en armpjes (de spoel krijgt grotere gaten). Zo blijft hij een duidelijk poppetje in plaats van een vlekje.</p>
     <div class="vergelijk">
       <div class="paneel"><h3>Gewone tekening</h3><div class="klein-rij" data-klein="0"></div></div>
       <div class="paneel"><h3>Kleine tekening</h3><div class="klein-rij" data-klein="1"></div></div>
@@ -209,19 +211,22 @@ await mascotteVan(el).speel('klap')
 
 <i>// iedereen die in beeld is:</i>
 speelAlle('juich')</pre></li>
+        <li><b>Twee maatjes, altijd wisselen</b><span>Eén regel wisselt elk poppetje in de app, in dezelfde stemming en met een hupje. Dat kost een paar milliseconden en alleen jouw telefoon doet er iets voor.</span></li>
+        <li><pre class="code">kiesFiguur('spoel')</pre></li>
         <li><b>Ruimt zichzelf op</b><span>Verdwijnt het scherm, dan stopt hij vanzelf. Is er niemand in beeld, dan staat de klok helemaal stil.</span></li>
         <li><b>Zuinig</b><span>Hij tekent 30 keer per seconde als hij rustig staat en 60 keer bij een actie, en alleen als hij in beeld is. Op de achtergrond staat hij stil. Alle poppetjes delen één klok.</span></li>
-        <li><b>Trillen op het goede moment</b><span>Hij geeft zelf een seintje als de klep dichtslaat (en bij de landing en de mini-klapjes). Daar koppelt de app het trillen aan.</span></li>
+        <li><b>Trillen op het goede moment</b><span>Hij geeft zelf een seintje als zijn mond dichtklapt (en bij de landing en de mini-klapjes), bij beide maatjes op exact hetzelfde moment. Daar koppelt de app het trillen aan.</span></li>
         <li><b>Rustig als dat moet</b><span>Bij 'Verminder beweging' ademt en springt hij niet en zijn er geen deeltjes; alleen zijn gezicht verandert. Probeer het bovenaan.</span></li>
         <li><b>Geen extra pakketten, geen losse kleuren</b><span>Gewone SVG en een klein beetje code: geen nieuwe dependency en het past binnen de beveiliging (CSP). Alle kleuren komen uit de kleurvariabelen van de app, dus een licht thema later is alleen andere waarden invullen.</span></li>
       </ul>
     </div>
     <div class="paneel">
-      <h2>Wat er veranderde sinds A3</h2>
+      <h2>De spoel</h2>
       <ul class="lijst">
-        <li><b>Oogleden</b><span>In rust onzichtbaar, dus hij ziet eruit zoals je hem koos. Ze maken slapen, verdrietig en denken mogelijk, en knipperen ziet er zachter uit.</span></li>
-        <li><b>Blije ogen</b><span>Dichtgeknepen halve maantjes in plaats van losse boogjes, zodat zijn ogen blijven waar ze horen.</span></li>
-        <li><b>Overgangen</b><span>Elke stemming loopt vloeiend over in elke andere, ook midden in een actie.</span></li>
+        <li><b>Rond en klein</b><span>Een oude filmrol met een staartje film, kleiner dan zijn ogen doen vermoeden, zodat hij schattig blijft. Ogen bovenop, net als de klapper: het zijn broertjes.</span></li>
+        <li><b>Mond op zijn rol</b><span>Gaat open en dicht op precies dezelfde momenten als de klep van de klapper. Lachen of treuren volgt vanzelf uit zijn oogleden.</span></li>
+        <li><b>Zijn eigen trekje</b><span>De gaten en de naaf draaien rond als hij blij is of praat. Bij 'Verminder beweging' staan ze stil.</span></li>
+        <li><b>Zelfde code</b><span>Alle bewegingen, deeltjes en trilmomenten deelt hij met de klapper. Alleen zijn tekening en een paar vaste punten zijn van hemzelf.</span></li>
       </ul>
     </div>
   </div>
@@ -229,27 +234,26 @@ speelAlle('juich')</pre></li>
 </main>
 
 <footer class="band voet">
-  <div class="wrap"><p><b>Volgende stap (stap 3):</b> inbouwen in de app achter een vlag, eerst op een paar plekken. Dat kan nu of later: dit ontwerp hoeft daarvoor niet meer te veranderen.</p></div>
+  <div class="wrap"><p><b>Volgende stap (stap 3):</b> inbouwen in de app achter een vlag, eerst op een paar plekken, met de keuze voor een maatje in Instellingen. Dat kan nu of later: dit ontwerp hoeft daarvoor niet meer te veranderen.</p></div>
 </footer>
 
 <script>
 {
 /* ============================================================================
-   MASCOTTE — straks src/ui/mascotte/ (rig.js, bewegingen.js, motor.js, index.js).
+   MASCOTTE — straks src/ui/mascotte/ (rig.js, figuren/klapper.js, figuren/spoel.js, bewegingen.js, motor.js, index.js).
    Kleuren: alleen namen; de waarden zijn CSS-variabelen --mascotte-* (straks in src/styles/tokens.css).
 
    Gebruik, overal in de app:
      HTML    mascotte({ staat: 'slapen', maat: 120 })  → '<div class="mascotte" data-mascotte="slapen" …></div>'
-             of met de hand: <div class="mascotte" data-mascotte="denken" style="width:72px;height:72px"></div>
      Start   startMascottes() één keer bij het opstarten (zoals startPosterCache). Daarna verschijnt elk
-             [data-mascotte] vanzelf, ook in schermen die later getekend worden, en hij ruimt zichzelf op
-             als hij uit het scherm verdwijnt.
+             [data-mascotte] vanzelf en ruimt hij zichzelf op als hij uit het scherm verdwijnt.
      Later   el.dataset.mascotte = 'rust'          wisselt vloeiend van stemming
              await mascotteVan(el).speel('klap')   speelt één keer; de Promise is klaar als hij terug is
              speelAlle('juich')                    alle poppetjes die nu in beeld zijn
+     Maatje  kiesFiguur('spoel')                   wisselt alle poppetjes (klapper | spoel), in dezelfde stemming
      Trillen hij stuurt het event 'mascotte:moment' (bubbelt) met detail.naam 'klap' | 'landing' | 'klapje'.
    Opties als data-attribuut: -actie (speel bij verschijnen), -kader (strak | klein | ruim), -klein (1/0),
-     -volg (kijkt naar je vinger), -label (tekst voor VoiceOver; zonder label is hij versiering).
+     -volg (kijkt naar je vinger), -label (tekst voor VoiceOver), -figuur (vast maatje voor dit ene element).
    ============================================================================ */
 const Mascottes = (() => {
 const NS = 'http://www.w3.org/2000/svg';
@@ -290,6 +294,8 @@ const DEFS = `<svg xmlns="${NS}" id="mascotte-defs" width="0" height="0" style="
   + rad('schaduw', stop(0, 'zwart', .55) + stop(1, 'zwart', 0))
   + rad('metaal', stop(0, 'metaal-1') + stop(1, 'metaal-2'), 'cx=".35" cy=".3" r=".9"')
   + rad('hand', stop(0, 'hand-1') + stop(1, 'hand-2'), 'cx=".38" cy=".32" r=".8"')
+  + lin('zilver', stop(0, 'zilver-1') + stop(1, 'zilver-2'))
+  + lin('film', stop(0, 'film-1') + stop(1, 'film-2'))
   + strepen('boven', 36) + strepen('onder', -36) + `</defs></svg>`;
 const zorgVoorDefs = () => { if (!document.getElementById('mascotte-defs')) document.body.insertAdjacentHTML('afterbegin', DEFS) };
 
@@ -338,16 +344,71 @@ function bord(lw, klein) {
       .map(([dx, yy, ww, hh]) => `<rect x="${f(x + dx)}" y="${f(yy)}" width="${ww}" height="${hh}" rx="${hh / 2}"/>`).join('') + `</g>`;
 }
 
-function bouwRig(klein, kader, label) {
-  const id = 'mascotte' + (++volgnr), lw = klein ? 3.6 : 2.5, lm = ledematen(klein), [hx, hy] = M.hinge, [vx, vy, vw] = VB[kader];
-  const tongX = M.latX + M.wOnder * .83;
-  const mond = `<path class="mond" ${kl(U('mond'), 'lijn')} stroke-width="${lw - .3}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse cx="${hx + 8}" cy="${M.Y0 - 2}" rx="34" ry="22" ${kl('keel')} opacity=".55"/><path class="mondrand" ${kl('none', 'zwart')} stroke-opacity=".38" stroke-width="9"/><ellipse class="tong" cx="${f(tongX)}" cy="${M.Y0 + 4}" rx="24" ry="9.5" ${kl('tong')}/>${klein ? '' : `<ellipse cx="${f(tongX - 6)}" cy="${M.Y0 - 1.5}" rx="9" ry="2.2" ${kl('wit')} opacity=".35"/>`}</g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`;
+/* ---------------- figuren ----------------
+   Elk maatje = één object. Gedeeld (niet opnieuw maken): ogen met oogleden en blije maantjes, armpjes, beentjes,
+   schaduw, alle stemmingen en acties, deeltjes, trilmomenten, de klok en de API.
+   Per figuur: lijf (tekening), mond ('klep': een deel draait open; 'gezicht': een mond op het lijf), de plek van
+   ogen, schouders en heupen, waar de klapstreepjes en confetti beginnen, eigen kaders en eventueel iets dat draait.
+   Denkbelletjes, zzz en de traan volgen vanzelf de ogen. */
+const diepte = (vorm, dx = 5, dy = 4) => `<g transform="translate(${dx} ${dy})">${vorm(kl('bord-diep', 'lijn'))}</g>`;
+const randlicht = (d, w = 2) => `<path d="${d}" ${kl('none', 'randlicht')} stroke-opacity=".5" stroke-width="${w}" stroke-linecap="round"/>`;
+const gaten = (cx, cy, n, R, r, lw, start = -90) => Array.from({ length: n }, (_, i) => {
+  const a = (start + i * 360 / n) * Math.PI / 180;
+  return `<circle cx="${f(cx + R * Math.cos(a))}" cy="${f(cy + R * Math.sin(a))}" r="${r}" ${kl(U('film'), 'lijn')} stroke-width="${f(lw * .8)}"/>`;
+}).join('');
+const draai = (el, hoek, cx, cy) => el && el.setAttribute('transform', `rotate(${f((hoek || 0) % 360)} ${cx} ${cy})`);
+const filmstrook = d => (lw, klein) => `<path d="${d}" ${kl('none', 'lijn')} stroke-width="${klein ? 18 : 15}" stroke-linecap="round"/><path d="${d}" ${kl('none', 'film-1')} stroke-width="${klein ? 12 : 10.5}" stroke-linecap="round"/>`
+  + (klein ? '' : [-2.6, 2.6].map(o => `<path d="${d}" ${kl('none', 'strepen-licht')} stroke-width="2" stroke-dasharray="2.2 4.6" stroke-opacity=".75" transform="translate(0 ${o})"/>`).join(''));
+
+const FIGUREN = {
+  /* de klapper: de klep is zijn mond, de ogen draaien mee met de klep */
+  klapper: {
+    ogen: M.ogen, schouder: M.schouder, heup: M.heup, schaduw: f(M.b.w * .47), klapPunt: [M.latX + M.wOnder + 7, M.Y0], top: M.klepY - 6, vb: VB,
+    klep: { hinge: M.hinge, L: M.wBoven - 6, eind: M.latX + M.wOnder + 1, tong: M.latX + M.wOnder * .83 },
+    lijf: (lw, klein) => bord(lw, klein) + lat(M.Y0, M.wOnder, 'onder', lw, klein),
+    klepDeel: (lw, klein) => lat(M.klepY, M.wBoven, 'boven', lw, klein),
+    voor: () => `<circle cx="${M.hinge[0]}" cy="${M.hinge[1]}" r="6" ${kl(U('metaal'), 'lijn')} stroke-width="2.2"/><circle cx="${M.hinge[0]}" cy="${M.hinge[1]}" r="1.8" ${kl('lijn')} opacity=".6"/>`
+  },
+
+  /* de spoel ('rond en klein'): een oude filmrol (straal 52, midden 120|154) met een staartje film.
+     Mond op zijn rol; de gaten en de naaf draaien als hij blij is of praat. */
+  spoel: {
+    ogen: [[101, 95], [139, 95]], schouder: [70, 170, 165], heup: [106, 134, 201], schaduw: 52, klapPunt: [178, 128], top: 82,
+    mond: [120, 172, 34, 16],
+    // kaders [x, y, maat], zelfde marges rond hem als bij de klapper (hij is kleiner, dus een kleiner kader)
+    vb: { ruim: [-4, -10, 250], strak: [23, 46, 194], klein: [25, 48, 190] },
+    achter: filmstrook('M94 198 C82 208 66 216 50 218 S38 219 32 219'),
+    lijf: (lw, klein) => {
+      const schijf = st => `<circle cx="120" cy="154" r="52" ${st} stroke-width="${lw}"/>`;
+      return diepte(schijf, 4, 3.5) + schijf(kl(U('zilver'), 'lijn')) + `<circle cx="120" cy="154" r="51" ${kl(U('zijkant'))}/>`
+        + (klein ? '' : `<circle cx="120" cy="154" r="46" ${kl('none', 'lijn')} stroke-opacity=".2" stroke-width="1.3"/>` + randlicht('M75 136 A48 48 0 0 1 97 111'))
+        + `<g class="draai">${gaten(120, 154, 5, 37, klein ? 9 : 7.5, lw)}<circle cx="120" cy="154" r="${klein ? 10.5 : 9.5}" ${kl(U('metaal'), 'lijn')} stroke-width="${f(lw * .9)}"/><rect x="117.5" y="151.5" width="5" height="5" rx="1" ${kl('lijn')}/></g>`;
+    },
+    knopen: svg => ({ draai: svg.querySelector('.draai') }),
+    teken: (it, p, k) => draai(k.draai, it.spin, 120, 154)
+  }
+};
+
+/* Twee soorten mond. 'klep': een deel draait open rond een scharnier (klapper).
+   'gezicht': een mond op het lijf die opengaat met hetzelfde getal (lid) en lacht of treurt met de oogleden. */
+function klepMond(F, id, lw, klein) {
+  const [hx, hy] = F.klep.hinge, tx = F.klep.tong;
+  return `<path class="mond" ${kl(U('mond'), 'lijn')} stroke-width="${lw - .3}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse cx="${hx + 8}" cy="${hy - 2}" rx="34" ry="22" ${kl('keel')} opacity=".55"/><path class="mondrand" ${kl('none', 'zwart')} stroke-opacity=".38" stroke-width="9"/><ellipse class="tong" cx="${f(tx)}" cy="${hy + 4}" rx="24" ry="9.5" ${kl('tong')}/>${klein ? '' : `<ellipse cx="${f(tx - 6)}" cy="${hy - 1.5}" rx="9" ry="2.2" ${kl('wit')} opacity=".35"/>`}</g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`;
+}
+function gezichtMond(F, id, lw, klein) {
+  const [mx, , mw] = F.mond;
+  return `<path class="mond" ${kl(U('mond'), 'lijn')} stroke-width="${lw - .2}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse class="tong" cx="${mx}" rx="${f(mw * .26)}" ry="7.5" ${kl('tong')}/></g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`
+    + (klein ? '' : `<path class="mondrand" ${kl('none', 'wit')} stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round"/>`);
+}
+
+function bouwRig(F, klein, kader, label) {
+  const id = 'mascotte' + (++volgnr), lw = klein ? 3.6 : 2.5, lm = ledematen(klein), [vx, vy, vw] = F.vb[kader];
+  const mond = F.klep ? klepMond(F, id, lw, klein) : gezichtMond(F, id, lw, klein);
   const toegang = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
-  return `<svg xmlns="${NS}" viewBox="${vx} ${vy} ${vw} ${vw}" width="100%" height="100%" style="display:block;overflow:${kader === 'ruim' ? 'hidden' : 'visible'}" focusable="false" ${toegang}><g class="rig"><ellipse class="schaduw" cx="120" cy="224" rx="${f(M.b.w * .47)}" ry="7.5" ${kl(U('schaduw'))}/>`
-    + `<g class="lijf">${lm.benen}${bord(lw, klein)}${lat(M.Y0, M.wOnder, 'onder', lw, klein)}${mond}`
-    + `<g class="klep">${M.ogen.map(([x, y], i) => oog(x, y, `${id}-o${i}`, lw, klein)).join('')}${lat(M.klepY, M.wBoven, 'boven', lw, klein)}</g>`
-    + `<circle cx="${hx}" cy="${hy}" r="6" ${kl(U('metaal'), 'lijn')} stroke-width="2.2"/><circle cx="${hx}" cy="${hy}" r="1.8" ${kl('lijn')} opacity=".6"/>`
-    + `${lm.armen}</g><g class="fx"></g></g></svg>`;
+  return `<svg xmlns="${NS}" viewBox="${vx} ${vy} ${vw} ${vw}" width="100%" height="100%" style="display:block;overflow:${kader === 'ruim' ? 'hidden' : 'visible'}" focusable="false" ${toegang}><g class="rig"><ellipse class="schaduw" cx="120" cy="224" rx="${F.schaduw}" ry="7.5" ${kl(U('schaduw'))}/>`
+    + `<g class="lijf">${F.achter ? F.achter(lw, klein, id) : ''}${lm.benen}${F.lijf(lw, klein, id)}${mond}`
+    + `<g class="klep">${F.ogen.map(([x, y], i) => oog(x, y, `${id}-o${i}`, lw, klein)).join('')}${F.klepDeel ? F.klepDeel(lw, klein, id) : ''}</g>`
+    + `${F.voor ? F.voor(lw, klein, id) : ''}${lm.armen}</g><g class="fx"></g></g></svg>`;
 }
 
 /* ---------------- bewegingen ----------------
@@ -439,6 +500,14 @@ const ACTIES = {
     rot: [[0, null], [.75, -3], [1.3, -3], [1.9, 'B']], ly: [[0, null], [.7, -.4], [1.3, -.4], [1.8, 'B']], lx: [[0, null], [.5, 0], [1.8, 'B']],
     armL: [[0, null], [.7, 70, 'out'], [1.25, 64], [1.8, 'B']], armR: [[0, null], [.7, 70, 'out'], [1.25, 64], [1.8, 'B']]
   }, ev: [] },
+  /* na het wisselen van poppetje: een hupje en even blij */
+  wissel: { dur: .75, tr: {
+    y: [[0, null], [.1, 2, 'out'], [.3, -13, 'out'], [.5, 'B', 'in']],
+    sy: [[0, null], [.1, .9, 'out'], [.3, 1.07, 'out'], [.5, .92, 'in'], [.7, 'B', 'out']],
+    sx: [[0, null], [.1, 1.08, 'out'], [.3, .96, 'out'], [.5, 1.07, 'in'], [.7, 'B', 'out']],
+    happy: [[0, null], [.12, 1, 'out'], [.58, 1], [.75, 'B']],
+    armL: [[0, null], [.3, 70, 'out'], [.7, 'B']], armR: [[0, null], [.3, 70, 'out'], [.7, 'B']]
+  }, ev: [] },
   wakker: { dur: 1.1, tr: {
     ool: [[0, null], [.18, 0, 'out'], [.3, .85], [.4, 0], [.55, .85], [.66, 0], [1.1, 'B']],
     oolD: [[0, null], [.2, 0], [1.1, 'B']], tilt: [[0, null], [.2, 0], [1.1, 'B']],
@@ -466,7 +535,7 @@ function klapLijnen(it, schaal = 1) {
   if (minder()) return;
   [-40, -10, 20].forEach(ang => {
     const e = nieuw('path', { d: `M0 0 H${f(12 * schaal)}`, style: `stroke:${K('accent')}`, 'stroke-width': it.klein ? 5 : 3.6, 'stroke-linecap': 'round' }, it.n.fx);
-    it.fx.push({ type: 'lijn', el: e, x: M.latX + M.wOnder + 7, y: M.Y0, ang, age: 0, life: .34 });
+    it.fx.push({ type: 'lijn', el: e, x: it.F.klapPunt[0], y: it.F.klapPunt[1], ang, age: 0, life: .34 });
   });
 }
 function confetti(it) {
@@ -474,26 +543,28 @@ function confetti(it) {
   for (let i = 0; i < (it.klein ? 14 : 28); i++) {
     const c = `fill:${K('confetti-' + (i % 5 + 1))}`, s = (it.klein ? 6 : 3.5) + Math.random() * 4;
     const e = Math.random() < .3 ? nieuw('circle', { r: f(s * .55), style: c }, it.n.fx) : nieuw('rect', { x: f(-s / 2), y: f(-s * .32), width: f(s), height: f(s * .64), rx: 1, style: c }, it.n.fx);
-    it.fx.push({ type: 'val', el: e, x: 120 + Math.random() * 50 - 25, y: M.klepY - 6, vx: Math.random() * 230 - 115, vy: -120 - Math.random() * 140, g: 400, r: Math.random() * 360, vr: Math.random() * 720 - 360, age: 0, life: 1.4 + Math.random() * .6 });
+    it.fx.push({ type: 'val', el: e, x: 120 + Math.random() * 50 - 25, y: it.F.top, vx: Math.random() * 230 - 115, vy: -120 - Math.random() * 140, g: 400, r: Math.random() * 360, vr: Math.random() * 720 - 360, age: 0, life: 1.4 + Math.random() * .6 });
   }
 }
+/* denkbelletjes en zzz staan naast het rechteroog, ook als een figuur zijn ogen ergens anders heeft */
+const naastOgen = it => [it.F.ogen[1][0] - 142, it.F.ogen[1][1] - 69];
 function bel(it, nr) {
   if (minder()) return;
   const g = nieuw('g', {}, it.n.fx), r = [4, 6, 8.5][nr];
   nieuw('circle', { r, style: `fill:${K('strepen-licht')};stroke:${K('lijn')}`, 'stroke-width': 2.2 }, g);
-  it.fx.push({ type: 'bel', el: g, x: [178, 192, 208][nr], y: [54, 42, 31][nr], age: 0, life: 1.9 - nr * .36 });
+  const [dx, dy] = naastOgen(it); it.fx.push({ type: 'bel', el: g, x: [178, 192, 208][nr] + dx, y: [54, 42, 31][nr] + dy, age: 0, life: 1.9 - nr * .36 });
 }
 function zzz(it) {
   if (minder()) return;
   const g = nieuw('g', {}, it.n.fx), d = 'M-6 -6 H6 L-6 6 H6', lijn = { d, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
   nieuw('path', { ...lijn, style: `fill:none;stroke:${K('lijn')}`, 'stroke-width': 6.5 }, g);
   nieuw('path', { ...lijn, style: `fill:none;stroke:${K('strepen-licht')}`, 'stroke-width': 3 }, g);
-  it.fx.push({ type: 'zzz', el: g, x: 174, y: 62, age: 0, life: 2.6 });
+  const [dx, dy] = naastOgen(it); it.fx.push({ type: 'zzz', el: g, x: 174 + dx, y: 62 + dy, age: 0, life: 2.6 });
 }
 function traan(it) {
   if (minder()) return;
   const g = nieuw('path', { d: 'M0 -6 C3.4 -1.5 4.6 1.8 4.6 3.2 A4.6 4.6 0 0 1 -4.6 3.2 C-4.6 1.8 -3.4 -1.5 0 -6 Z', style: `fill:${U('traan')};stroke:${K('lijn')}`, 'stroke-width': 1.6 }, it.n.fx);
-  it.fx.push({ type: 'traan', el: g, x: M.ogen[0][0] - 12, y: M.ogen[0][1] + 13 + 2, age: 0, life: 1.6 });
+  it.fx.push({ type: 'traan', el: g, x: it.F.ogen[0][0] - 12, y: it.F.ogen[0][1] + 13 + 2, age: 0, life: 1.6 });
 }
 function fxTick(it, dt) {
   for (let i = it.fx.length - 1; i >= 0; i--) {
@@ -512,15 +583,15 @@ function fxTick(it, dt) {
 /* ---------------- tekenen per frame ---------------- */
 const zet2 = (g, d) => { g.u.setAttribute('d', d); g.i.setAttribute('d', d) };
 function teken(it) {
-  const p = it.p, n = it.n, r = M.oogR;
+  const p = it.p, n = it.n, r = M.oogR, F = it.F;
   n.lijf.setAttribute('transform', `translate(120 222) translate(0 ${f(p.y)}) rotate(${f(p.rot)}) scale(${f(p.sx)} ${f(p.sy)}) translate(-120 -222)`);
   const op = clamp(-p.y / 70, 0, 1);
-  n.schaduw.setAttribute('rx', f(M.b.w * .47 * (1 - .45 * op)));
+  n.schaduw.setAttribute('rx', f(F.schaduw * (1 - .45 * op)));
   n.schaduw.setAttribute('opacity', f(1 - .55 * op));
-  const [hx, hy] = M.hinge;
-  n.klep.setAttribute('transform', `rotate(${f(p.lid)} ${hx} ${hy})`);
+  // klep-mond: de ogen draaien mee met de klep; gezicht-mond: de ogen veren een beetje omhoog als de mond opengaat
+  n.klep.setAttribute('transform', F.klep ? `rotate(${f(p.lid)} ${F.klep.hinge[0]} ${F.klep.hinge[1]})` : `translate(0 ${f(p.lid * .2)})`);
   n.oog.forEach((o, i) => {
-    const [x, y] = M.ogen[i], h = p.happy, knijp = 1 - Math.abs(2 * h - 1);
+    const [x, y] = F.ogen[i], h = p.happy, knijp = 1 - Math.abs(2 * h - 1);
     o.open.setAttribute('transform', `translate(${x} ${y}) scale(1 ${f(1 - .92 * knijp)}) translate(${-x} ${-y})`);
     o.open.setAttribute('opacity', h < .5 ? 1 : 0);
     o.blij.setAttribute('opacity', h < .5 ? 0 : 1);
@@ -541,7 +612,7 @@ function teken(it) {
     const cb = ye > plooi ? 4.5 : bol;
     o.lijn.setAttribute('d', `M${xL + (ye > plooi ? 5 : 0)} ${f(cL)} Q${x} ${f((cL + cR) / 2 + cb * 2)} ${xR - (ye > plooi ? 5 : 0)} ${f(cR)}`);
   });
-  const [sxL, sxR, sy] = M.schouder, [hxL, hxR, hpy] = M.heup;
+  const [sxL, sxR, sy] = F.schouder, [hxL, hxR, hpy] = F.heup;
   n.armen.forEach((g, i) => {
     const ang = i ? p.armR : p.armL, a = ang * Math.PI / 180, sx = i ? sxR : sxL;
     const dx = (i ? 1 : -1) * Math.sin(a), dy = Math.cos(a);
@@ -555,11 +626,28 @@ function teken(it) {
     zet2(g, `M${bx} ${hpy} Q${f(bx + (i ? 3 : -3))} ${f(hpy + 10)} ${f(fx)} ${f(fy)}`);
     g.schoen.setAttribute('transform', `translate(${f(fx + (i ? 3 : -3))} ${f(fy + 3)}) rotate(${f(ang * -.5)})`);
   });
+  if (F.klep) klepMondTeken(n, F, p); else gezichtMondTeken(n, F, p);
+  if (F.teken) F.teken(it, p, n.fig);
+}
+function klepMondTeken(n, F, p) {
+  const [hx, hy] = F.klep.hinge;
   if (p.lid < -.8) {
-    const a = p.lid * Math.PI / 180, L = M.wBoven - 6, x1 = hx + L * Math.cos(a), y1 = hy + L * Math.sin(a);
-    const d = `M${hx + 3} ${hy} L${f(x1)} ${f(y1)} L${M.latX + M.wOnder + 1} ${hy} Z`;
+    const a = p.lid * Math.PI / 180, L = F.klep.L, x1 = hx + L * Math.cos(a), y1 = hy + L * Math.sin(a);
+    const d = `M${hx + 3} ${hy} L${f(x1)} ${f(y1)} L${F.klep.eind} ${hy} Z`;
     n.mond.setAttribute('d', d); n.mondclip.setAttribute('d', d); n.tong.setAttribute('visibility', 'visible'); n.mondrand.setAttribute('d', `M${hx + 3} ${hy} L${f(x1)} ${f(y1)}`);
   } else { n.mond.setAttribute('d', 'M0 0'); n.mondclip.setAttribute('d', 'M0 0'); n.tong.setAttribute('visibility', 'hidden') }
+}
+/* Gezicht-mond: altijd een klein lachje (zichtbaar op een donker lijf). Open = -lid; lachen of treuren volgt uit
+   happy en de oogleden (tilt, oolD), dus er is geen nieuw getal nodig en alle bewegingen werken zoals ze zijn. */
+function gezichtMondTeken(n, F, p) {
+  const [mx, my, mw, diep] = F.mond, open = clamp(-p.lid / 28, 0, 1.15);
+  const c = clamp(.55 + .45 * p.happy + .17 * p.tilt - 1.6 * Math.abs(p.oolD), -.6, 1), hw = mw / 2 * (1 + .08 * open), sch = p.oolD * 9;
+  const yL = my - 6 * c - sch, yR = my - 6 * c + sch, top = my + 12 * c - 4 * open - 1, bodem = my + 12 * c + 2 * (3 + open * diep);
+  const d = `M${f(mx - hw)} ${f(yL)} Q${mx} ${f(top)} ${f(mx + hw)} ${f(yR)} Q${mx} ${f(bodem)} ${f(mx - hw)} ${f(yL)} Z`;
+  n.mond.setAttribute('d', d); n.mondclip.setAttribute('d', d);
+  const onder = my + 3 * c + 3 + open * diep;
+  n.tong.setAttribute('cy', f(onder - 3)); n.tong.setAttribute('visibility', open > .25 ? 'visible' : 'hidden');
+  n.mondrand?.setAttribute('d', `M${f(mx - hw * .55)} ${f(onder + 3.2)} Q${mx} ${f(onder + 4.6)} ${f(mx + hw * .55)} ${f(onder + 3.2)}`);
 }
 
 /* ---------------- motor: stemming mengen, actie erover, veren ---------------- */
@@ -599,6 +687,8 @@ function tick(it, t, dt) {
     else if (GLAD.includes(k)) it.p[k] += (doel[k] - it.p[k]) * kg;
     else it.p[k] = doel[k];
   }
+  // draaiende onderdelen (spoelen): draaien als hij blij is of praat
+  if (it.F.teken) it.spin = (it.spin || 0) + (kalm ? 0 : dt * (320 * it.p.happy + 7 * Math.max(0, -it.p.lid)));
   teken(it); fxTick(it, dt);
 }
 
@@ -632,7 +722,8 @@ class Poppetje {
     this.o = o; this.gok = !houder.clientWidth; // verborgen (maat 0): opnieuw meten zodra hij in beeld komt
     this.klein = o.klein ?? px < 64;
     this.kader = VB[o.kader] ? o.kader : px < 64 ? 'klein' : 'strak';
-    houder.innerHTML = bouwRig(this.klein, this.kader, o.label);
+    this.F = FIGUREN[o.figuur] || FIGUREN[gekozen];
+    houder.innerHTML = bouwRig(this.F, this.klein, this.kader, o.label);
     const svg = houder.firstElementChild;
     this.n = {
       lijf: $('.lijf', svg), schaduw: $('.schaduw', svg), klep: $('.klep', svg), fx: $('.fx', svg),
@@ -641,6 +732,7 @@ class Poppetje {
       oog: $$('.oog', svg).map(o => ({ open: $('.open', o), kijk: $('.kijk', o), blij: $('.blij', o), lid: $('.ooglid', o), lijn: $('.ooglijn', o) })),
       mondrand: $('.mondrand', svg), mond: $('.mond', svg), mondclip: $('.mondclip', svg), tong: $('.tong', svg)
     };
+    this.n.fig = this.F.knopen ? this.F.knopen(svg) : null;
     this.svg = svg; this.houder = houder; this.start = STATEN[o.staat] ? o.staat : 'rust';
     this.reset(this.start);
     houder._mascotte = this; this.zichtbaar = false; alle.add(this); zicht.observe(houder);
@@ -681,10 +773,10 @@ class Poppetje {
   }
   /** Kijkt naar de vinger of muis boven het element. */
   volg() {
-    const [vx, vy, vw] = VB[this.kader];
+    const [vx, vy, vw] = this.F.vb[this.kader];
     const wijs = e => {
       const r = this.svg.getBoundingClientRect(), x = vx + (e.clientX - r.left) / r.width * vw, y = vy + (e.clientY - r.top) / r.height * vw;
-      this.wijs = { x: clamp((x - 120) / 80, -1, 1), y: clamp((y - M.ogen[0][1]) / 80, -1, 1), tot: performance.now() / 1000 + 1.4 };
+      this.wijs = { x: clamp((x - 120) / 80, -1, 1), y: clamp((y - this.F.ogen[0][1]) / 80, -1, 1), tot: performance.now() / 1000 + 1.4 };
     };
     this.ac = new AbortController(); const sig = { signal: this.ac.signal };
     this.houder.addEventListener('pointermove', wijs, sig);
@@ -721,12 +813,13 @@ function klok(ms) {
 }
 
 /* ---------------- wat de app gebruikt ---------------- */
-const opties = el => { const d = el.dataset; return { staat: d.mascotte, actie: d.mascotteActie, kader: d.mascotteKader, klein: d.mascotteKlein == null ? undefined : d.mascotteKlein === '1', volg: d.mascotteVolg != null, label: d.mascotteLabel } };
+const opties = el => { const d = el.dataset; return { staat: d.mascotte, actie: d.mascotteActie, kader: d.mascotteKader, klein: d.mascotteKlein == null ? undefined : d.mascotteKlein === '1', volg: d.mascotteVolg != null, label: d.mascotteLabel, figuur: d.mascotteFiguur } };
 const plaats = el => el._mascotte || (zorgVoorDefs(), new Poppetje(el, opties(el)));
 
 /** HTML voor een poppetje, om in elk scherm te plakken. maat: getal (px) of CSS-waarde; zonder maat bepaalt de CSS het. */
-function mascotte({ staat = 'rust', actie, maat, kader, klein, volg, label } = {}) {
+function mascotte({ staat = 'rust', actie, maat, kader, klein, volg, label, figuur } = {}) {
   const a = ['class="mascotte"', `data-mascotte="${esc(staat)}"`];
+  if (figuur) a.push(`data-mascotte-figuur="${esc(figuur)}"`);
   if (actie) a.push(`data-mascotte-actie="${esc(actie)}"`);
   if (kader) a.push(`data-mascotte-kader="${esc(kader)}"`);
   if (klein != null) a.push(`data-mascotte-klein="${klein ? 1 : 0}"`);
@@ -744,7 +837,7 @@ function startMascottes() {
   document.querySelectorAll('[data-mascotte]').forEach(plaats);
   new MutationObserver(lijst => {
     for (const m of lijst) {
-      if (m.type === 'attributes') { m.target._mascotte?.zet(m.target.dataset.mascotte); continue }
+      if (m.type === 'attributes') { const p = m.target._mascotte; if (!p) continue; if (m.attributeName === 'data-mascotte') p.zet(m.target.dataset.mascotte); else herbouw(p); continue }
       for (const n of m.removedNodes) {
         if (n.nodeType !== 1 || n.namespaceURI === NS) continue;
         n._mascotte?.stop(); n.querySelectorAll('[data-mascotte]').forEach(e => e._mascotte?.stop());
@@ -755,7 +848,7 @@ function startMascottes() {
         n.querySelectorAll('[data-mascotte]').forEach(plaats);
       }
     }
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mascotte'] });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mascotte', 'data-mascotte-figuur'] });
 }
 
 /** Het poppetje van dit element (en plaatst hem meteen als dat nog niet gebeurd was). */
@@ -763,24 +856,42 @@ const mascotteVan = el => (el && (el._mascotte || (el.matches?.('[data-mascotte]
 /** Speel een actie bij alle poppetjes die nu in beeld zijn. */
 const speelAlle = actie => Promise.all([...alle].filter(p => p.zichtbaar).map(p => p.speel(actie)));
 
+/* ---------------- wisselen van poppetje ----------------
+   Alleen dit toestel tekent opnieuw: de poppetjes die nu bestaan (meestal 1 tot 3) worden in een paar
+   milliseconden vervangen, in dezelfde stemming, met een hupje. Geen server, geen gedeelde staat. */
+let gekozen = 'klapper';
+function herbouw(p, hupje) {
+  const staat = p.staat, houder = p.houder; p.stop();
+  const nieuw = new Poppetje(houder, { ...opties(houder), staat, actie: null });
+  if (hupje) nieuw.speel('wissel');
+  return nieuw;
+}
+/** Kies het poppetje voor de hele app (behalve elementen met een eigen data-mascotte-figuur). */
+function kiesFiguur(naam) {
+  if (!FIGUREN[naam] || naam === gekozen) return;
+  gekozen = naam;
+  for (const p of [...alle]) if (!p.o.figuur) herbouw(p, true);
+}
+
 return {
-  mascotte, startMascottes, mascotteVan, speelAlle,
+  mascotte, startMascottes, mascotteVan, speelAlle, kiesFiguur, figuren: () => Object.keys(FIGUREN), gekozen: () => gekozen,
   /* alleen voor deze pagina en de screenshots, niet voor de app */
   _intern: { alle, tick, minder: v => { minderAltijd = v }, pauzeer: v => { pauze = v; if (!v) wek() } }
 };
 })();
 
+
 /* =================== de pagina (gebruikt alleen wat hierboven wordt teruggegeven) =================== */
-const { mascotte, startMascottes, mascotteVan, _intern } = Mascottes;
+const { mascotte, startMascottes, mascotteVan, kiesFiguur, _intern } = Mascottes;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const KAARTEN = [
-  ['rust', 'staat', 'Rust', 'Ademen, knipperen, rondkijken, af en toe een trekje met de klep.', 'overal waar hij staat'],
-  ['hallo', 'actie', 'Hallo', 'Hupje, zwaaien en de klep praat mee.', 'openingsscherm, hooguit één keer per dag'],
+  ['rust', 'staat', 'Rust', 'Ademen, knipperen, rondkijken, af en toe een trekje met zijn mond.', 'overal waar hij staat'],
+  ['hallo', 'actie', 'Hallo', 'Hupje, zwaaien en zijn mond praat mee.', 'openingsscherm, hooguit één keer per dag'],
   ['klap', 'actie', 'Klappen', 'Aanloop, klap, sterretjes en een blije knipoog.', 'film gelogd'],
   ['juich', 'actie', 'Juichen', 'Sprong, armen omhoog, confetti en twee mini-klapjes.', 'mijlpaal (1e, 10e, 100e film)'],
-  ['denken', 'staat', 'Denken', 'Ogen omhoog, hand aan zijn kin, tikt met de klep, denkbelletjes.', 'zoeken of laden dat even duurt'],
+  ['denken', 'staat', 'Denken', 'Ogen omhoog, hand aan zijn wang, mond tikt, denkbelletjes.', 'zoeken of laden dat even duurt'],
   ['slapen', 'staat', 'Slapen', 'Ogen dicht, mond gaat open op zijn adem, zzz.', 'lege lijst of dagboek'],
   ['verdrietig', 'staat', 'Verdrietig', 'Oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht.', 'fout of geen internet']
 ];
@@ -809,7 +920,8 @@ $$('[data-klein]').forEach(rij => {
 
 startMascottes();
 
-const hoofdEl = $('#hoofd'), hoofdHouder = $('.mascotte', hoofdEl), hoofd = mascotteVan(hoofdHouder);
+// na het wisselen van maatje is het een nieuw poppetje: haal hem daarom steeds opnieuw op
+const hoofdEl = $('#hoofd'), hoofdHouder = $('.mascotte', hoofdEl), hoofd = () => mascotteVan(hoofdHouder);
 const nuEl = $('#nu'), trilEl = $('#tril'), fpsEl = $('#fps');
 const NAMEN = { rust: 'rust', denken: 'denken', slapen: 'slapen', verdrietig: 'verdrietig' };
 $('#staten').addEventListener('click', e => {
@@ -818,17 +930,17 @@ $('#staten').addEventListener('click', e => {
   hoofdHouder.dataset.mascotte = b.dataset.staat;   // zo werkt het ook in de app: alleen het attribuut veranderen
   nuEl.innerHTML = `Nu: <b>${NAMEN[b.dataset.staat]}</b>`;
 });
-$('#acties').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hoofd.speel(b.dataset.actie) });
-hoofdEl.addEventListener('click', () => hoofd.speel('klap'));
-hoofdEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hoofd.speel('klap') } });
+$('#acties').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hoofd().speel(b.dataset.actie) });
+hoofdEl.addEventListener('click', () => hoofd().speel('klap'));
+hoofdEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hoofd().speel('klap') } });
 
 let trilUit;
 document.addEventListener('mascotte:moment', e => {
   if (!hoofdEl.contains(e.target)) return;
   trilEl.classList.add('aan'); clearTimeout(trilUit); trilUit = setTimeout(() => trilEl.classList.remove('aan'), 160);
 });
-let vorigTellen = 0;
-setInterval(() => { const n = hoofd.tellen || 0; fpsEl.textContent = Math.round((n - vorigTellen) / 30) * 30 || (n - vorigTellen); vorigTellen = n }, 1000);
+let vorigTellen = 0, vorigHoofd = null;
+setInterval(() => { const h = hoofd(), n = h.tellen || 0; if (h !== vorigHoofd) { vorigHoofd = h; vorigTellen = 0 } fpsEl.textContent = Math.round((n - vorigTellen) / 30) * 30 || (n - vorigTellen); vorigTellen = n }, 1000);
 
 /* demo: acties herhalen om de paar seconden zolang ze in beeld zijn */
 let demoAan = true;
@@ -846,12 +958,13 @@ $$('[data-optie]').forEach(groep => groep.addEventListener('click', e => {
   const o = groep.dataset.optie, w = b.dataset.w;
   if (o === 'achtergrond') document.body.classList.toggle('licht', w === 'licht');
   if (o === 'beweging') _intern.minder(w === 'minder');
+  if (o === 'figuur') kiesFiguur(w);
 }));
 
-setTimeout(() => hoofd.speel('hallo'), 700);
+setTimeout(() => hoofd().speel('hallo'), 700);
 
-/* testhandvat (voor screenshots): __klapper.naar({ van, staat, actie, sec, eigen }) zet alles stil op dat moment */
-window.__klapper = {
+/* testhandvat (voor screenshots): __maatjes.naar({ van, staat, actie, sec, eigen }) zet alles stil op dat moment */
+window.__maatjes = window.__klapper = {
   naar({ van, staat, actie, sec = 1, eigen = false }) {
     demoAan = false; _intern.pauzeer(true);
     for (const m of _intern.alle) {
@@ -864,7 +977,7 @@ window.__klapper = {
     }
   },
   verder() { demoAan = true; _intern.pauzeer(false) },
-  hoofd, Mascottes
+  get hoofd() { return hoofd() }, Mascottes
 };
 }
 </script>

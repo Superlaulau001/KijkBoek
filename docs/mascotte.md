@@ -1,13 +1,15 @@
-# Mascotte: de klapper (stijlgids)
+# Mascotte: de klapper en de spoel (stijlgids)
 
-Een levende filmklapper die bij KijkBoek hoort zoals een uil bij een taalapp: hij reageert op wat je doet, maar staat nooit in de weg. Dit document legt vast hoe hij eruitziet en beweegt, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
-Stand: stap 2 af (A3 uitgewerkt met zeven stemmingen). Volgende: stap 3, inbouwen achter `flags.mascotte` (wanneer: nog open). Plan: zie 'Ontwerpfase' in [later.md](later.md).
-De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
+Twee levende maatjes die bij KijkBoek horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
+Stand: stap 2 af voor beide maatjes (zeven stemmingen, kleine tekening, wisselen). Volgende: stap 3, inbouwen achter `flags.mascotte`, met de keuze voor een maatje in Instellingen (wanneer: nog open). Plan: zie 'Ontwerpfase' in [later.md](later.md).
+De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
 ## Keuze
 
-**Concept A3 'rond en kort'** (december 2026): de ogen staan bovenop de klep en de klep is zijn mond (concept A), met een korter bord en ronde hoeken. Met armpjes en beentjes, stijl 'zacht', en onder 64 px vanzelf een eenvoudiger tekening.
-Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grote ogen, steeltjes, app-kleuren en lachje.
+- **De klapper: concept A3 'rond en kort'** (december 2026). De ogen staan bovenop de klep en de klep is zijn mond (concept A), met een korter bord en ronde hoeken. Met armpjes en beentjes, stijl 'zacht', en onder 64 px vanzelf een eenvoudiger tekening.
+  Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grote ogen, steeltjes, app-kleuren en lachje.
+- **De spoel: 'rond en klein'** (10 december 2026). Een oude filmrol met een staartje film. Hetzelfde idee als A3: kleiner ten opzichte van zijn ogen, zodat hij schattig is. Gekozen uit vijf kandidaten (spoel, filmblik, camera, studiolamp en hengelmicrofoon) en daarna uit vijf spoelversies (zacht met blosjes, vol film, dik, app-kleuren, kwispelstaart), naast het origineel.
+- **Familie**: beide maatjes hebben dezelfde ogen bovenop, dezelfde armpjes en beentjes, dezelfde stijl en precies dezelfde bewegingen. Alleen het lijf en de mond verschillen.
 
 ## Persoonlijkheid
 
@@ -34,6 +36,24 @@ Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grot
 - **Armpjes en beentjes**: 'rubber hose' zoals oude tekenfilms: zonder ellebogen, één zachte boog, ronde handschoentjes.
 - **Klein (< 64 px)**: geen lijntjes op het bord, geen glans, dikkere randen (3,6 in plaats van 2,5), dikkere armpjes en grotere handen.
 
+## De spoel (anatomie)
+
+```text
+        ●  ●            ogen bovenop de rol, dichter bij elkaar dan bij de klapper
+      ╭──────╮
+     │ ●    ● │         zilveren rol met vijf gaten (je ziet de bruine film erdoor)
+     │   ◎    │         naaf in het midden
+     │  ╰──╯  │         mond op de rol: lacht, treurt en klapt dicht
+      ╰──────╯
+  ▒▒▒▒  ╰╯ ╰╯           staartje film (met perforatie) en dezelfde armpjes en beentjes
+```
+
+- **Maten** (viewBox 240×240, voeten op y 222): rol met straal 52 en midden (120, 154). Vijf gaten met straal 7,5 op afstand 37 van het midden, naaf met straal 9,5. Ogen r 18 op (101, 95) en (139, 95). Mond op (120, 172), 34 breed. Schouders op (70 | 170, 165), heupen op (106 | 134, 201). Het staartje film loopt van achter de rol linksonder naar (32, 219).
+- **De mond** gaat open en dicht op precies dezelfde momenten als de klep van de klapper (hetzelfde getal `lid`). In rust is het een klein lachje, zodat hij ook op een donker lijf zichtbaar is. Lachen of treuren volgt vanzelf uit `happy` en de oogleden (`tilt`, `oolD`): verdrietig = mondhoeken omlaag, denken = scheef mondje.
+- **Zijn eigen trekje**: de gaten en de naaf draaien rond als hij blij is of praat. Bij 'Verminder beweging' staan ze stil.
+- **Ogen** draaien niet mee (er is geen klep). Ze veren een klein beetje omhoog als zijn mond opengaat.
+- **Klein (< 64 px)**: geen binnenring en geen glans, grotere gaten en naaf, een dikker staartje zonder perforatie, dikkere randen.
+
 ## Kleur
 
 | Rol | Kleur | Waarom |
@@ -46,6 +66,8 @@ Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grot
 | Mond binnen / tong | `#2A0811` → `#7A2033` / `#F0646E` | warm en levendig, niet bloederig |
 | Traan | `#CFEAFF` → `#6FB6F2` | alleen bij verdrietig, één keer |
 | Lijn | `#0A0D12`, 2,5 px (klein 3,6 px) | zichtbaar op de lichte achtergrond, valt weg op donker (daar doet het randlicht het werk) |
+| Spoel: rol | zilver `#DCE2EA` → `#8A95A7` | licht metaal: steekt af tegen de donkere app en de klapper, zodat de twee maatjes niet op elkaar lijken |
+| Spoel: film | bruin `#4A3428` → `#1F140E` | in de gaten en het staartje: echte filmkleur, warm naast het zilver |
 
 De code noemt alleen namen (`var(--mascotte-bord-1)` enz., geen hexcodes). In het concept staan de waarden in een `:root`-blok; in de app gaan ze naar `src/styles/tokens.css`, met een lichte variant zodra het lichte thema er is.
 
@@ -88,7 +110,12 @@ mascotte({ staat: 'slapen', maat: 120 })  // HTML-tekst voor in elk scherm
 el.dataset.mascotte = 'rust'              // andere stemming (loopt vloeiend over)
 await mascotteVan(el).speel('klap')       // actie; de Promise is klaar als hij terug is in zijn stemming
 speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
+kiesFiguur('spoel')                       // ander maatje voor de hele app: 'klapper' | 'spoel'
 ```
+
+- **Wisselen van maatje**: `kiesFiguur()` tekent alle poppetjes die nu bestaan opnieuw (meestal 1 tot 3), in dezelfde stemming en met een hupje (actie `wissel`). Dat kost 1 à 2 ms en gebeurt alleen op de telefoon; de server doet niets. Gemeten: 200 keer snel achter elkaar wisselen gaf geen fouten en liet niets achter.
+  - In de app bewaart Instellingen de keuze, zowel lokaal (zodat hij bij het opstarten meteen het goede maatje tekent, zonder eerst de klapper te laten zien) als in het account (zodat de keuze meekomt naar een nieuwe telefoon).
+  - Een element met `data-mascotte-figuur` houdt altijd dat ene maatje, bijvoorbeeld in het keuzescherm.
 
 - **Vanzelf**: elk element met `data-mascotte` krijgt een poppetje (MutationObserver, net als de postercache), ook in schermen die later getekend worden. Verdwijnt het element, dan ruimt het poppetje zichzelf op. Een scherm hoeft dus niets te starten of te stoppen en maakt alleen HTML, precies wat de regel voor `screen.js` vraagt. `el` is het element met `data-mascotte`.
 - **Opties** als attribuut, of via `mascotte({ … })`:
@@ -97,13 +124,14 @@ speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
   - `-klein`: `1` of `0`; zonder dit attribuut kiest hij vanzelf de kleine tekening onder 64 px.
   - `-volg`: kijkt naar je vinger.
   - `-label`: tekst voor VoiceOver, via `t()`. Zonder label is hij versiering (`aria-hidden`).
+  - `-figuur`: vast maatje voor dit element (`klapper` | `spoel`); zonder dit attribuut volgt hij de keuze van de gebruiker.
 - **Robuust**:
   - Onbekende namen worden genegeerd, zonder fout.
   - Een actie buiten beeld wordt niet getekend, maar de Promise is na de duur van de actie toch klaar (`await` blijft nooit hangen).
   - Begint hij verborgen (maat 0, bijvoorbeeld op een verborgen tab), dan meet hij zichzelf opnieuw zodra hij in beeld komt.
   - Komt hij pas later in beeld, dan verdeelt hij zijn knippermomenten opnieuw, zodat niet alle poppetjes tegelijk knipperen.
 - **Momenten voor trillen**: hij stuurt het event `mascotte:moment` (bubbelt) met `detail.naam`, op het moment dat het gebeurt en niet aan het begin van de actie (anders trilt de telefoon een halve seconde te vroeg).
-  - `klap`: de klep slaat dicht, 0,53 s na de start.
+  - `klap`: de klep (of de mond van de spoel) klapt dicht, 0,53 s na de start.
   - `landing`: na de sprong.
   - `klapje`: de mini-klapjes bij juichen.
 
@@ -111,9 +139,9 @@ speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
 
 ### Opbouw in de app (`src/ui/mascotte/`, elk bestand < 300 regels)
 
-- `rig.js`: de SVG-tekening (`DEFS`, `bouwRig`) en `teken()`, dat de getallen erop zet:
+- `rig.js`: de gedeelde SVG-delen (`DEFS`, ogen, armpjes, beentjes, de twee soorten mond, `bouwRig`) en `teken()`, dat de getallen erop zet:
   - `y, rot, sx, sy` (lijf);
-  - `lid` (klephoek);
+  - `lid` (klephoek bij de klapper, hoe ver de mond open is bij de spoel);
   - `lx, ly` (kijkrichting);
   - `blink, ool, oolD, tilt` (oogleden);
   - `happy`;
@@ -122,8 +150,16 @@ speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
   - **Nieuwe stemming**: één item in `STATEN` met `pose` (de getallen die anders zijn dan rust), `kijkt` (0–1, rondkijken), `knipper` (0–1) en eventueel `loop(it, t, w, b)` voor een kleine herhaling (ademen, tikken).
   - **Nieuwe actie**: één item in `ACTIES` met `dur` (seconden), `tr` (per getal een tijdlijn `[tijd, waarde, easing]`; `null` = waar hij was, `'B'` = zijn stemming) en `ev` (`[tijd, functie]` voor deeltjes en `moment()`).
   - Zet een nieuwe stemming of actie daarna ook in de tabel hierboven.
+- `figuren/klapper.js` en `figuren/spoel.js`: één object per maatje (elk zo'n 20 regels). Een figuur geeft:
+  - `lijf(lw, klein)`: de tekening van het lijf, en eventueel `achter` (achter de beentjes, zoals het staartje film), `klepDeel` (draait mee met de klep) en `voor` (zoals het scharnier);
+  - de mond: `klep: { hinge, L, eind, tong }` (een deel draait open) óf `mond: [x, y, breedte, diepte]` (een gezicht-mond op het lijf);
+  - de vaste punten `ogen`, `schouder`, `heup` en `schaduw`, plus `klapPunt` (waar de klapstreepjes beginnen) en `top` (waar de confetti begint);
+  - `vb`: de eigen kaders (`ruim`, `strak`, `klein`), met dezelfde marges rond hem als bij de andere maatjes;
+  - eventueel `knopen(svg)` en `teken(it, p, k)` voor iets eigens, zoals de draaiende gaten van de spoel (`it.spin` loopt vanzelf op als hij blij is of praat).
+  - Denkbelletjes, zzz en de traan volgen vanzelf de ogen.
+  - **Nieuw maatje**: één figuur-bestand en zijn kleuren in `tokens.css`. De bewegingen, deeltjes, trilmomenten en de API blijven ongewijzigd.
 - `motor.js`: `tick()` (mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes) en de klok.
-- `index.js`: `Poppetje`, `mascotte()`, `startMascottes()`, `mascotteVan()` en `speelAlle()`. Achter `flags.mascotte`.
+- `index.js`: `Poppetje`, `mascotte()`, `startMascottes()`, `mascotteVan()`, `speelAlle()` en `kiesFiguur()`. Achter `flags.mascotte`.
 
 ### Zuinig en netjes
 
@@ -132,8 +168,9 @@ speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
   - Is er geen enkel poppetje in beeld, of staat de app op de achtergrond, dan staat de klok helemaal stil.
   - Tekentempo: 60× per seconde tijdens een actie, overgang of deeltjes, anders 30×. Een iPhone met ProMotion zou anders 120× vragen.
 - **Kaders**:
-  - In de app is de viewBox `10 20 220 220` (`strak`; onder 64 px `14 24 212 212`, `klein`). Denkbelletjes en zzz blijven daarbinnen, zodat een kaart of lijst ze niet afknipt. Alleen de korte sprong en de confetti gaan even over de rand (`overflow: visible`).
+  - Klapper: in de app is de viewBox `10 20 220 220` (`strak`; onder 64 px `14 24 212 212`, `klein`). Denkbelletjes en zzz blijven daarbinnen, zodat een kaart of lijst ze niet afknipt. Alleen de korte sprong en de confetti gaan even over de rand (`overflow: visible`).
   - Op een afgesloten podium gebruik je het ruime kader `-16 -36 272 272` (`ruim`).
+  - Spoel: `23 46 194 194` (`strak`), `25 48 190 190` (`klein`) en `-4 -10 250 250` (`ruim`). Hij is kleiner, dus zijn kader ook: zo vult hij zijn vak net zoals de klapper.
 - **SVG-defs** (verlopen en klemmen) zet hij zelf één keer per pagina neer (`#mascotte-defs`, id's `mascotte-*`). Elk poppetje krijgt eigen `clipPath`-id's (een teller), want er kunnen er meerdere tegelijk op het scherm staan.
 - **Geen dependency** (geen Rive of Lottie) en geen inline JavaScript, dus hij past in de CSP. Inline `style`-attributen mogen wel: `style-src 'unsafe-inline'`.
 - **Formaten**:
@@ -148,3 +185,7 @@ speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
 - Ronde 2: vijf varianten op A (grote ogen, steeltjes, rond en kort, app-kleuren, lachje); keuze A3.
 - Stap 2: A3 uitgewerkt met oogleden, halve-maan-ogen, zeven stemmingen, overgangen en een kleine tekening.
 - Eindcontrole stap 2: de code is één losse module geworden, met dezelfde API als straks in de app. Hij verschijnt en ruimt op vanzelf, gebruikt kleur-tokens in plaats van hexcodes en stuurt een event voor trilmomenten. De klok slaapt als niemand in beeld is. Daarnaast vangnetten voor verborgen schermen en acties buiten beeld. De tekening is ongewijzigd.
+- Tweede maatje (10 december 2026), op de wens dat de gebruiker kiest en altijd kan wisselen:
+  - Ronde 1 had vijf kandidaten; keuze de spoel. Ronde 2 bood vijf spoelversies, ronde 3 het origineel tegenover 'rond en klein'; keuze 'rond en klein'.
+  - De motor kreeg figuren: de klapper is er één van, de spoel de tweede. Ook nieuw: `kiesFiguur()`, `data-mascotte-figuur`, eigen kaders per figuur, en denkbelletjes, zzz en traan die de ogen volgen.
+  - De klapper is hierdoor niet veranderd. Gecontroleerd met dezelfde willekeur en klok: in 11 situaties waren alle 22 poppetjes teken voor teken gelijk aan de versie ervoor.
