@@ -149,6 +149,11 @@ door Laurens. `npm run db:test` 17 + 32 + 22; Advisor: alleen de verwachte INFO 
 Op de server: teller telt, een volledig filmrecord is 4,5 KB, geldigheid 6 dagen (film met extra's) en 6 uur (lijst),
 cron staat, geen fouten in de logboeken. Rooktest werkt weer (accounts uit via `kb-vlaggen`); alleen verschillen door
 het tijdstip (begroeting, 'Voor jou vandaag').
+**B6. Op het echte project (11 december, met akkoord):** migratie 3 en 4 erop (4 ook op het testproject, doet daar
+niets), functie `tmdb` gedeployd. Gecontroleerd: 4 migraties, 8 tabellen met RLS, cron `kijkboek-tmdb-cache` en
+`kijkboek-tombstones`, vlaggen uit, `rls_auto_enable()` afgeschermd (event trigger werkt nog), jouw 151 films en 148
+kijkbeurten ongemoeid. Advisor: de twee WARN over `rls_auto_enable` weg; over blijft 'leaked password protection'
+(alleen Pro). Nog: secret `TMDB_TOKEN` (Laurens), dan `flags.tmdbServer` aan.
 **Nog na te gaan bij B5:** (SUPABASE_JWKS staat in de secrets, dus waarschijnlijk asymmetrisch) of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
 zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar is iets trager).
 
