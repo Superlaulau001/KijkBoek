@@ -44,10 +44,7 @@ button:active{transform:translateY(1px)}
 .stage.tik{cursor:pointer;touch-action:manipulation}
 .stage::before{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(127,180,255,.15),transparent)}
 .groot{max-width:520px;width:100%;justify-self:center}
-.m svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.stage .m svg{overflow:hidden}
-.m{position:relative}
-.stage>.m{position:absolute;inset:0}
+.stage>.mascotte{position:absolute;inset:0}
 .licht .stage{background:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0%,#E6EBF2 75%)}
 .licht .stage::before{background:radial-gradient(closest-side,rgba(13,24,40,.08),transparent)}
 .paneel{background:var(--vlak);border:1px solid var(--rand);border-radius:22px;padding:20px;display:grid;gap:16px;align-content:start}
@@ -103,26 +100,19 @@ button:active{transform:translateY(1px)}
 .lijst span{color:var(--zacht);font-size:15px}
 .voet{color:var(--zacht);border-top:1px solid var(--rand)}
 .voet b{color:var(--ink)}
-.klein .sh{display:none}
+.code{margin:0;background:#0D1828;border:1px solid var(--rand);border-radius:12px;padding:12px 14px;font:13px/1.55 ui-monospace,Menlo,monospace;color:#CFE0F7;overflow-x:auto;white-space:pre}
+.code i{font-style:normal;color:var(--zacht)}
+@media (max-width:480px){.code{font-size:11px;padding:12px}}
+</style>
+<style>
+/* de kleuren van de klapper: straks in src/styles/tokens.css (de bouwsteen zelf bevat geen kleuren) */
+:root{--mascotte-lijn:#0A0D12;--mascotte-bord-1:#363E4E;--mascotte-bord-2:#191D25;--mascotte-bord-diep:#0B0E13;--mascotte-strepen-licht:#F3F0E8;--mascotte-strepen-donker:#15181E;
+--mascotte-oog-1:#FFFFFF;--mascotte-oog-2:#EEF2F7;--mascotte-oog-3:#C3CCD9;--mascotte-lid-1:#E6EBF2;--mascotte-lid-2:#AEB8C7;--mascotte-pupil:#12151B;--mascotte-randlicht:#7FB4FF;
+--mascotte-ledemaat:#535D71;--mascotte-hand-1:#FFFFFF;--mascotte-hand-2:#D9D4C8;--mascotte-schoen:#15181E;--mascotte-mond-1:#2A0811;--mascotte-mond-2:#7A2033;--mascotte-keel:#14040A;--mascotte-tong:#F0646E;
+--mascotte-metaal-1:#F6F8FB;--mascotte-metaal-2:#77829A;--mascotte-traan-1:#CFEAFF;--mascotte-traan-2:#6FB6F2;--mascotte-accent:#FFC857;--mascotte-wit:#FFFFFF;--mascotte-zwart:#000000;
+--mascotte-confetti-1:#FFC857;--mascotte-confetti-2:#7FB4FF;--mascotte-confetti-3:#FF8FA3;--mascotte-confetti-4:#F3F0E8;--mascotte-confetti-5:#8FE3B0}
 </style>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-<defs>
-<linearGradient id="m-bord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#363E4E"/><stop offset="1" stop-color="#191D25"/></linearGradient>
-<linearGradient id="m-ooglid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6EBF2"/><stop offset="1" stop-color="#AEB8C7"/></linearGradient>
-<linearGradient id="m-glans" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
-<linearGradient id="m-contact" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-<linearGradient id="m-zijkant" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-<radialGradient id="m-oog" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#EEF2F7"/><stop offset="1" stop-color="#C3CCD9"/></radialGradient>
-<radialGradient id="m-schaduw"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-<linearGradient id="m-mond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A0811"/><stop offset="1" stop-color="#7A2033"/></linearGradient>
-<radialGradient id="m-metaal" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F6F8FB"/><stop offset="1" stop-color="#77829A"/></radialGradient>
-<radialGradient id="m-hand" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9D4C8"/></radialGradient>
-<linearGradient id="m-traan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEAFF"/><stop offset="1" stop-color="#6FB6F2"/></linearGradient>
-<pattern id="m-boven" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(36)"><rect width="26" height="26" fill="#15181E"/><rect width="13" height="26" fill="#F3F0E8"/></pattern>
-<pattern id="m-onder" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(-36)"><rect width="26" height="26" fill="#15181E"/><rect width="13" height="26" fill="#F3F0E8"/></pattern>
-</defs>
-</svg>
 
 <header class="band top">
   <div class="wrap">
@@ -141,7 +131,7 @@ button:active{transform:translateY(1px)}
 <main>
 <section class="band" style="padding-top:12px">
   <div class="wrap speel-hoofd">
-    <div class="stage tik groot" id="hoofd" tabindex="0" role="button" aria-label="De klapper. Tik om te klappen."></div>
+    <div class="stage tik groot" id="hoofd" tabindex="0" role="button" aria-label="De klapper. Tik om te klappen."><div class="mascotte" data-mascotte="rust" data-mascotte-kader="ruim" data-mascotte-volg></div></div>
     <div class="paneel">
       <h2>Speel met hem</h2>
       <div>
@@ -177,17 +167,17 @@ button:active{transform:translateY(1px)}
     <p class="sub">Zes momenten op echte grootte. Waar en wanneer hij precies komt, kies je later. Dit ontwerp werkt op elke plek.</p>
     <div class="tels">
       <article class="tel"><h3>Openingsscherm · hallo · 150 px</h3>
-        <div class="scherm"><div class="m" data-m="hallo" data-px="150" data-herhaal="5"></div><div class="ttl">KijkBoek</div></div></article>
+        <div class="scherm"><div class="mascotte" data-mascotte="rust" data-demo="hallo:5" style="width:150px;height:150px"></div><div class="ttl">KijkBoek</div></div></article>
       <article class="tel"><h3>Na het loggen · klap · 52 px</h3>
-        <div class="scherm"><div class="rij"><div class="poster"></div><div><b>Past Lives</b><span>Vandaag gekeken · <span class="ster">★★★★½</span></span></div><div class="m" data-m="klap" data-px="52" data-herhaal="4"></div></div></div></article>
+        <div class="scherm"><div class="rij"><div class="poster"></div><div><b>Past Lives</b><span>Vandaag gekeken · <span class="ster">★★★★½</span></span></div><div class="mascotte" data-mascotte="rust" data-demo="klap:4" style="width:52px;height:52px"></div></div></div></article>
       <article class="tel"><h3>Mijlpaal · juichen · 96 px</h3>
-        <div class="scherm"><div class="toast"><div class="m" data-m="juich" data-px="96" data-herhaal="5"></div><div><b>100 films!</b><span>Je honderdste film staat in je dagboek.</span></div></div></div></article>
+        <div class="scherm"><div class="toast"><div class="mascotte" data-mascotte="rust" data-demo="juich:5" style="width:96px;height:96px"></div><div><b>100 films!</b><span>Je honderdste film staat in je dagboek.</span></div></div></div></article>
       <article class="tel"><h3>Zoeken · denken · 72 px</h3>
-        <div class="scherm"><div class="zoekveld"><i></i>de grand budapest</div><div class="m" data-m="denken" data-px="72"></div><div class="st">Even zoeken…</div></div></article>
+        <div class="scherm"><div class="zoekveld"><i></i>de grand budapest</div><div class="mascotte" data-mascotte="denken" style="width:72px;height:72px"></div><div class="st">Even zoeken…</div></div></article>
       <article class="tel"><h3>Lege kijklijst · slapen · 120 px</h3>
-        <div class="scherm"><div class="m" data-m="slapen" data-px="120"></div><div class="st">Nog niks op je kijklijst. Zet er een film op en hij wordt wakker.</div></div></article>
+        <div class="scherm"><div class="mascotte" data-mascotte="slapen" style="width:120px;height:120px"></div><div class="st">Nog niks op je kijklijst. Zet er een film op en hij wordt wakker.</div></div></article>
       <article class="tel"><h3>Geen internet · verdrietig · 96 px</h3>
-        <div class="scherm"><div class="m" data-m="verdrietig" data-px="96"></div><div class="st">Geen verbinding. Je films staan veilig op je telefoon.</div><button class="knopje" type="button">Opnieuw</button></div></article>
+        <div class="scherm"><div class="mascotte" data-mascotte="verdrietig" style="width:96px;height:96px"></div><div class="st">Geen verbinding. Je films staan veilig op je telefoon.</div><button class="knopje" type="button">Opnieuw</button></div></article>
     </div>
     <p class="sub" style="font-size:14px">Voorbeeldinhoud: titels en teksten zijn verzonnen.</p>
   </div>
@@ -209,11 +199,21 @@ button:active{transform:translateY(1px)}
     <div class="paneel">
       <h2>Klaar voor de app</h2>
       <ul class="lijst">
-        <li><b>Eén bouwsteen, twee opdrachten</b><span>"Zet stemming" (rust, denken, slapen, verdrietig) en "speel actie" (hallo, klap, juichen). De app hoeft verder niets te weten.</span></li>
+        <li><b>Overal neer te zetten</b><span>Eén regel in een scherm en hij staat er; hij verschijnt vanzelf, ook in schermen die later getekend worden. Een stemming wissel je door alleen het attribuut te veranderen.</span></li>
+        <li><pre class="code"><i>// in een scherm:</i>
+mascotte({ staat: 'slapen', maat: 120 })
+
+<i>// later, bij een gebeurtenis:</i>
+el.dataset.mascotte = 'rust'
+await mascotteVan(el).speel('klap')
+
+<i>// iedereen die in beeld is:</i>
+speelAlle('juich')</pre></li>
+        <li><b>Ruimt zichzelf op</b><span>Verdwijnt het scherm, dan stopt hij vanzelf. Is er niemand in beeld, dan staat de klok helemaal stil.</span></li>
         <li><b>Zuinig</b><span>Hij tekent 30 keer per seconde als hij rustig staat en 60 keer bij een actie, en alleen als hij in beeld is. Op de achtergrond staat hij stil. Alle poppetjes delen één klok.</span></li>
         <li><b>Trillen op het goede moment</b><span>Hij geeft zelf een seintje als de klep dichtslaat (en bij de landing en de mini-klapjes). Daar koppelt de app het trillen aan.</span></li>
         <li><b>Rustig als dat moet</b><span>Bij 'Verminder beweging' ademt en springt hij niet en zijn er geen deeltjes; alleen zijn gezicht verandert. Probeer het bovenaan.</span></li>
-        <li><b>Geen extra pakketten</b><span>Gewone SVG en een klein beetje code, dus geen nieuwe dependency en het past binnen de beveiliging (CSP) van de app.</span></li>
+        <li><b>Geen extra pakketten, geen losse kleuren</b><span>Gewone SVG en een klein beetje code: geen nieuwe dependency en het past binnen de beveiliging (CSP). Alle kleuren komen uit de kleurvariabelen van de app, dus een licht thema later is alleen andere waarden invullen.</span></li>
       </ul>
     </div>
     <div class="paneel">
@@ -234,19 +234,31 @@ button:active{transform:translateY(1px)}
 
 <script>
 {
-/* =====================================================================
-   Opbouw zoals hij straks in de app komt:
-   - rig        : de tekening (SVG) en hoe de getallen erop worden gezet
-   - bewegingen : stemmingen (blijven) en acties (één keer) als tijdlijnen
-   - motor      : één klok voor alle poppetjes, veren, overgangen, deeltjes
-   - Mascotte   : de bouwsteen met .zet(stemming) en .speel(actie)
-   ===================================================================== */
+/* ============================================================================
+   MASCOTTE — straks src/ui/mascotte/ (rig.js, bewegingen.js, motor.js, index.js).
+   Kleuren: alleen namen; de waarden zijn CSS-variabelen --mascotte-* (straks in src/styles/tokens.css).
+
+   Gebruik, overal in de app:
+     HTML    mascotte({ staat: 'slapen', maat: 120 })  → '<div class="mascotte" data-mascotte="slapen" …></div>'
+             of met de hand: <div class="mascotte" data-mascotte="denken" style="width:72px;height:72px"></div>
+     Start   startMascottes() één keer bij het opstarten (zoals startPosterCache). Daarna verschijnt elk
+             [data-mascotte] vanzelf, ook in schermen die later getekend worden, en hij ruimt zichzelf op
+             als hij uit het scherm verdwijnt.
+     Later   el.dataset.mascotte = 'rust'          wisselt vloeiend van stemming
+             await mascotteVan(el).speel('klap')   speelt één keer; de Promise is klaar als hij terug is
+             speelAlle('juich')                    alle poppetjes die nu in beeld zijn
+     Trillen hij stuurt het event 'mascotte:moment' (bubbelt) met detail.naam 'klap' | 'landing' | 'klapje'.
+   Opties als data-attribuut: -actie (speel bij verschijnen), -kader (strak | klein | ruim), -klein (1/0),
+     -volg (kijkt naar je vinger), -label (tekst voor VoiceOver; zonder label is hij versiering).
+   ============================================================================ */
+const Mascottes = (() => {
 const NS = 'http://www.w3.org/2000/svg';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const $ = (s, r) => r.querySelector(s);
+const $$ = (s, r) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const f = n => Math.round(n * 100) / 100;
+const esc = s => String(s).replace(/[&"<>]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' }[c]));
 const E = {
   lin: t => t,
   out: t => 1 - (1 - t) ** 3,
@@ -255,68 +267,92 @@ const E = {
   back: t => { const c = 1.8; return 1 + (c + 1) * ((t - 1) ** 3) + c * ((t - 1) ** 2) }
 };
 const stilMQ = matchMedia('(prefers-reduced-motion: reduce)');
-let minderGekozen = false;
-const minder = () => minderGekozen || stilMQ.matches;
+let minderAltijd = false;
+const minder = () => minderAltijd || stilMQ.matches;
+
+/* ---------------- kleuren (namen → CSS-variabelen) en gedeelde verlopen ---------------- */
+const K = n => `var(--mascotte-${n})`;
+const U = id => `url(#mascotte-${id})`;
+const kl = (fill, stroke) => `style="${fill ? `fill:${/^(url|none)/.test(fill) ? fill : K(fill)};` : ''}${stroke ? `stroke:${K(stroke)}` : ''}"`;
+const stop = (o, n, op) => `<stop offset="${o}" style="stop-color:${K(n)}${op == null ? '' : `;stop-opacity:${op}`}"/>`;
+const lin = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="mascotte-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops}</linearGradient>`;
+const rad = (id, stops, extra = '') => `<radialGradient id="mascotte-${id}" ${extra}>${stops}</radialGradient>`;
+const strepen = (id, hoek) => `<pattern id="mascotte-${id}" patternUnits="userSpaceOnUse" width="26" height="26" patternTransform="rotate(${hoek})"><rect width="26" height="26" ${kl('strepen-donker')}/><rect width="13" height="26" ${kl('strepen-licht')}/></pattern>`;
+const DEFS = `<svg xmlns="${NS}" id="mascotte-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>`
+  + lin('bord', stop(0, 'bord-1') + stop(1, 'bord-2'))
+  + lin('ooglid', stop(0, 'lid-1') + stop(1, 'lid-2'))
+  + lin('glans', stop(0, 'wit', .34) + stop(.45, 'wit', 0) + stop(1, 'zwart', .32))
+  + lin('contact', stop(0, 'zwart', .42) + stop(1, 'zwart', 0))
+  + lin('zijkant', stop(0, 'zwart', 0) + stop(1, 'zwart', .22), 1, 0)
+  + lin('mond', stop(0, 'mond-1') + stop(1, 'mond-2'))
+  + lin('traan', stop(0, 'traan-1') + stop(1, 'traan-2'))
+  + rad('oog', stop(0, 'oog-1') + stop(.65, 'oog-2') + stop(1, 'oog-3'), 'cx=".36" cy=".3" r=".85"')
+  + rad('schaduw', stop(0, 'zwart', .55) + stop(1, 'zwart', 0))
+  + rad('metaal', stop(0, 'metaal-1') + stop(1, 'metaal-2'), 'cx=".35" cy=".3" r=".9"')
+  + rad('hand', stop(0, 'hand-1') + stop(1, 'hand-2'), 'cx=".38" cy=".32" r=".8"')
+  + strepen('boven', 36) + strepen('onder', -36) + `</defs></svg>`;
+const zorgVoorDefs = () => { if (!document.getElementById('mascotte-defs')) document.body.insertAdjacentHTML('afterbegin', DEFS) };
 
 /* ---------------- rig: maten (viewBox 240, voeten op y 222) ---------------- */
-const LIJN = '#0A0D12';
 const M = { Y0: 104, h: 20, b: { x: 50, y: 124, w: 140, h: 80, r: 24 }, latRx: 8, oogR: 18, ogen: [[98, 69], [142, 69]] };
 M.klepY = M.Y0 - M.h; M.latX = M.b.x - 4; M.wOnder = M.b.w + 8; M.wBoven = M.b.w + 10; M.hinge = [M.latX + 6, M.Y0];
 M.schouder = [M.b.x + 2, M.b.x + M.b.w - 2, M.b.y + .45 * M.b.h];
 M.heup = [M.b.x + M.b.w / 2 - 17, M.b.x + M.b.w / 2 + 17, M.b.y + M.b.h - 6];
 M.kijk = [6 * M.oogR / 17, 5 * M.oogR / 17];
-/* ruim kader voor podia (overflow verborgen); strak kader in de app (sprongen en deeltjes mogen buiten de rand) */
-const VB = { ruim: '-16 -36 272 272', strak: '10 20 220 220', klein: '14 24 212 212' };
+/* kaders [x, y, maat]: strak in de app (sprong en confetti mogen even over de rand), klein onder 64 px, ruim op een afgesloten podium */
+const VB = { ruim: [-16, -36, 272], strak: [10, 20, 220], klein: [14, 24, 212] };
 let volgnr = 0;
 
-const lat = (y, w, pat, lw, klein) => `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="url(#${pat})"/>`
-  + (klein ? '' : `<rect class="sh" x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="url(#m-glans)"/><path class="sh" d="M${M.latX + 5} ${y + 1.7} H${M.latX + w - 5}" stroke="#7FB4FF" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`)
-  + `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" fill="none" stroke="${LIJN}" stroke-width="${lw}"/>`;
+const lat = (y, w, pat, lw, klein) => `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" ${kl(U(pat))}/>`
+  + (klein ? '' : `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" ${kl(U('glans'))}/><path d="M${M.latX + 5} ${y + 1.7} H${M.latX + w - 5}" ${kl('none', 'randlicht')} stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`)
+  + `<rect x="${M.latX}" y="${y}" width="${w}" height="${M.h}" rx="${M.latRx}" ${kl('none', 'lijn')} stroke-width="${lw}"/>`;
 
 function oog(x, y, cid, lw, klein) {
   const r = M.oogR, k = r / 17, hl = klein ? 1.35 : 1;
   const yb = y + 12, maan = `M${x - r + 1} ${yb} A${r - 1} ${r - 1} 0 0 1 ${x + r - 1} ${yb} Q${x} ${f(yb - r * .7)} ${x - r + 1} ${yb} Z`;
   return `<g class="oog"><g class="open"><clipPath id="${cid}"><circle cx="${x}" cy="${y}" r="${r - 1}"/></clipPath>`
-    + `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#m-oog)"/>`
-    + `<g clip-path="url(#${cid})"><g class="kijk"><circle cx="${x}" cy="${f(y + k)}" r="${f(8.6 * k)}" fill="#12151B"/><circle cx="${f(x - 3 * k)}" cy="${f(y - 3 * k)}" r="${f(3.1 * k * hl)}" fill="#fff"/><circle cx="${f(x + 3 * k)}" cy="${f(y + 4 * k)}" r="${f(1.4 * k * hl)}" fill="#fff" opacity=".85"/></g>`
-    + `<path class="ooglid" fill="url(#m-ooglid)"/><path class="ooglijn" stroke="${LIJN}" stroke-width="${lw + .2}" stroke-linecap="round" fill="none"/></g>`
-    + `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${LIJN}" stroke-width="${lw}"/></g>`
-    + `<g class="blij" opacity="0"><path d="${maan}" fill="url(#m-oog)" stroke="${LIJN}" stroke-width="${lw}" stroke-linejoin="round"/>${klein ? '' : `<path class="sh" d="M${x - 10} ${y + 3} Q${x - 5} ${y - 2.5} ${x + 2} ${y - 3}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/>`}</g></g>`;
+    + `<circle cx="${x}" cy="${y}" r="${r}" ${kl(U('oog'))}/>`
+    + `<g clip-path="url(#${cid})"><g class="kijk"><circle cx="${x}" cy="${f(y + k)}" r="${f(8.6 * k)}" ${kl('pupil')}/><circle cx="${f(x - 3 * k)}" cy="${f(y - 3 * k)}" r="${f(3.1 * k * hl)}" ${kl('wit')}/><circle cx="${f(x + 3 * k)}" cy="${f(y + 4 * k)}" r="${f(1.4 * k * hl)}" ${kl('wit')} opacity=".85"/></g>`
+    + `<path class="ooglid" ${kl(U('ooglid'))}/><path class="ooglijn" ${kl('none', 'lijn')} stroke-width="${lw + .2}" stroke-linecap="round"/></g>`
+    + `<circle cx="${x}" cy="${y}" r="${r}" ${kl('none', 'lijn')} stroke-width="${lw}"/></g>`
+    + `<g class="blij" opacity="0"><path d="${maan}" ${kl(U('oog'), 'lijn')} stroke-width="${lw}" stroke-linejoin="round"/>${klein ? '' : `<path d="M${x - 10} ${y + 3} Q${x - 5} ${y - 2.5} ${x + 2} ${y - 3}" ${kl('none', 'wit')} stroke-width="2" stroke-linecap="round" opacity=".9"/>`}</g></g>`;
 }
 
 function ledematen(klein) {
   const u = klein ? 13 : 10, i = klein ? 8 : 6, lw = klein ? 3.2 : 2.4;
-  const been = `<g class="been"><path class="u" stroke="${LIJN}" stroke-width="${u}" stroke-linecap="round" fill="none"/><path class="i" stroke="#535D71" stroke-width="${i}" stroke-linecap="round" fill="none"/><g class="schoen"><ellipse rx="11.5" ry="6.5" fill="#15181E" stroke="${LIJN}" stroke-width="${lw}"/><ellipse class="sh" cx="-3" cy="-2.6" rx="5" ry="1.8" fill="#fff" opacity=".28"/></g></g>`;
-  const arm = `<g class="arm"><path class="u" stroke="${LIJN}" stroke-width="${u}" stroke-linecap="round" fill="none"/><path class="i" stroke="#535D71" stroke-width="${i}" stroke-linecap="round" fill="none"/><g class="hand"><circle r="${klein ? 9 : 7.6}" fill="url(#m-hand)" stroke="${LIJN}" stroke-width="${lw}"/>${klein ? '' : `<path d="M-4.5 -2 Q0 -5.5 4.5 -2" stroke="${LIJN}" stroke-width="1.5" fill="none" opacity=".45"/>`}</g></g>`;
+  const been = `<g class="been"><path class="u" ${kl('none', 'lijn')} stroke-width="${u}" stroke-linecap="round"/><path class="i" ${kl('none', 'ledemaat')} stroke-width="${i}" stroke-linecap="round"/><g class="schoen"><ellipse rx="11.5" ry="6.5" ${kl('schoen', 'lijn')} stroke-width="${lw}"/>${klein ? '' : `<ellipse cx="-3" cy="-2.6" rx="5" ry="1.8" ${kl('wit')} opacity=".28"/>`}</g></g>`;
+  const arm = `<g class="arm"><path class="u" ${kl('none', 'lijn')} stroke-width="${u}" stroke-linecap="round"/><path class="i" ${kl('none', 'ledemaat')} stroke-width="${i}" stroke-linecap="round"/><g class="hand"><circle r="${klein ? 9 : 7.6}" ${kl(U('hand'), 'lijn')} stroke-width="${lw}"/>${klein ? '' : `<path d="M-4.5 -2 Q0 -5.5 4.5 -2" ${kl('none', 'lijn')} stroke-width="1.5" opacity=".45"/>`}</g></g>`;
   return { benen: `<g class="benen">${been}${been}</g>`, armen: `<g class="armen">${arm}${arm}</g>` };
 }
 
 function bord(lw, klein) {
   const { x, y, w, h, r } = M.b, rij = [.27, .52, .77].map(q => f(y + q * h));
-  let s = `<rect x="${x + 5}" y="${y + 4}" width="${w}" height="${h}" rx="${r}" fill="#0B0E13" stroke="${LIJN}" stroke-width="${lw}"/>`
-    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#m-bord)" stroke="${LIJN}" stroke-width="${lw}"/>`;
-  if (klein) return s + `<path d="M${x + 4.5} ${y + h - r} V${y + 18}" stroke="#7FB4FF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`;
-  return s + `<rect class="sh" x="${x + 1.4}" y="${y + 1}" width="${w - 3}" height="${h - 2}" rx="${r - 1}" fill="url(#m-zijkant)"/>`
-    + `<rect class="sh" x="${x + 1.4}" y="${y}" width="${w - 3}" height="13" fill="url(#m-contact)"/>`
-    + `<path class="sh" d="M${x + 3.6} ${y + h - r - 2} V${y + 16}" stroke="#7FB4FF" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`
-    + `<g fill="none" stroke="#F3F0E8" stroke-opacity=".26" stroke-width="1.6"><path d="M${x + 8} ${rij[0]} H${x + w - 8} M${x + 8} ${rij[1]} H${x + w - 8} M${x + 8} ${rij[2]} H${x + w - 8} M${f(x + w * .35)} ${rij[0]} V${rij[1]} M${f(x + w * .65)} ${rij[0]} V${rij[1]} M${x + w / 2} ${rij[2]} V${f(y + h - 7)}"/></g>`
-    + `<g fill="#F3F0E8" fill-opacity=".34">` + [[12, y + h * .145, 26, 4], [12, rij[0] + 5, 15, 3.5], [w * .35 + 4, rij[0] + 5, 15, 3.5], [w * .65 + 4, rij[0] + 5, 15, 3.5], [12, rij[1] + 5, 22, 3.5], [12, rij[2] + 5, 18, 3.5], [w / 2 + 4, rij[2] + 5, 18, 3.5]]
+  const s = `<rect x="${x + 5}" y="${y + 4}" width="${w}" height="${h}" rx="${r}" ${kl('bord-diep', 'lijn')} stroke-width="${lw}"/>`
+    + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${kl(U('bord'), 'lijn')} stroke-width="${lw}"/>`;
+  if (klein) return s + `<path d="M${x + 4.5} ${y + h - r} V${y + 18}" ${kl('none', 'randlicht')} stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`;
+  return s + `<rect x="${x + 1.4}" y="${y + 1}" width="${w - 3}" height="${h - 2}" rx="${r - 1}" ${kl(U('zijkant'))}/>`
+    + `<rect x="${x + 1.4}" y="${y}" width="${w - 3}" height="13" ${kl(U('contact'))}/>`
+    + `<path d="M${x + 3.6} ${y + h - r - 2} V${y + 16}" ${kl('none', 'randlicht')} stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`
+    + `<g ${kl('none', 'strepen-licht')} stroke-opacity=".26" stroke-width="1.6"><path d="M${x + 8} ${rij[0]} H${x + w - 8} M${x + 8} ${rij[1]} H${x + w - 8} M${x + 8} ${rij[2]} H${x + w - 8} M${f(x + w * .35)} ${rij[0]} V${rij[1]} M${f(x + w * .65)} ${rij[0]} V${rij[1]} M${x + w / 2} ${rij[2]} V${f(y + h - 7)}"/></g>`
+    + `<g ${kl('strepen-licht')} fill-opacity=".34">` + [[12, y + h * .145, 26, 4], [12, rij[0] + 5, 15, 3.5], [w * .35 + 4, rij[0] + 5, 15, 3.5], [w * .65 + 4, rij[0] + 5, 15, 3.5], [12, rij[1] + 5, 22, 3.5], [12, rij[2] + 5, 18, 3.5], [w / 2 + 4, rij[2] + 5, 18, 3.5]]
       .map(([dx, yy, ww, hh]) => `<rect x="${f(x + dx)}" y="${f(yy)}" width="${ww}" height="${hh}" rx="${hh / 2}"/>`).join('') + `</g>`;
 }
 
-function bouwRig(klein, kader) {
-  const id = 'kl' + (++volgnr), lw = klein ? 3.6 : 2.5, lm = ledematen(klein), [hx, hy] = M.hinge;
+function bouwRig(klein, kader, label) {
+  const id = 'mascotte' + (++volgnr), lw = klein ? 3.6 : 2.5, lm = ledematen(klein), [hx, hy] = M.hinge, [vx, vy, vw] = VB[kader];
   const tongX = M.latX + M.wOnder * .83;
-  const mond = `<path class="mond" fill="url(#m-mond)" stroke="${LIJN}" stroke-width="${lw - .3}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse cx="${hx + 8}" cy="${M.Y0 - 2}" rx="34" ry="22" fill="#14040A" opacity=".55"/><path class="mondrand" stroke="#000" stroke-opacity=".38" stroke-width="9" fill="none"/><ellipse class="tong" cx="${f(tongX)}" cy="${M.Y0 + 4}" rx="24" ry="9.5" fill="#F0646E"/><ellipse class="sh" cx="${f(tongX - 6)}" cy="${M.Y0 - 1.5}" rx="9" ry="2.2" fill="#fff" opacity=".35"/></g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`;
-  return `<svg xmlns="${NS}" viewBox="${VB[kader]}" aria-hidden="true" focusable="false" class="${klein ? 'klein' : ''}"><g class="rig"><ellipse class="schaduw" cx="120" cy="224" rx="${f(M.b.w * .47)}" ry="7.5" fill="url(#m-schaduw)"/>`
-    + `<g class="lijf">${lm.benen}${bord(lw, klein)}${lat(M.Y0, M.wOnder, 'm-onder', lw, klein)}${mond}`
-    + `<g class="klep">${M.ogen.map(([x, y], i) => oog(x, y, `${id}-o${i}`, lw, klein)).join('')}${lat(M.klepY, M.wBoven, 'm-boven', lw, klein)}</g>`
-    + `<circle cx="${hx}" cy="${hy}" r="6" fill="url(#m-metaal)" stroke="${LIJN}" stroke-width="2.2"/><circle cx="${hx}" cy="${hy}" r="1.8" fill="${LIJN}" opacity=".6"/>`
+  const mond = `<path class="mond" ${kl(U('mond'), 'lijn')} stroke-width="${lw - .3}" stroke-linejoin="round"/><g clip-path="url(#${id}-mond)"><ellipse cx="${hx + 8}" cy="${M.Y0 - 2}" rx="34" ry="22" ${kl('keel')} opacity=".55"/><path class="mondrand" ${kl('none', 'zwart')} stroke-opacity=".38" stroke-width="9"/><ellipse class="tong" cx="${f(tongX)}" cy="${M.Y0 + 4}" rx="24" ry="9.5" ${kl('tong')}/>${klein ? '' : `<ellipse cx="${f(tongX - 6)}" cy="${M.Y0 - 1.5}" rx="9" ry="2.2" ${kl('wit')} opacity=".35"/>`}</g><clipPath id="${id}-mond"><path class="mondclip"/></clipPath>`;
+  const toegang = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
+  return `<svg xmlns="${NS}" viewBox="${vx} ${vy} ${vw} ${vw}" width="100%" height="100%" style="display:block;overflow:${kader === 'ruim' ? 'hidden' : 'visible'}" focusable="false" ${toegang}><g class="rig"><ellipse class="schaduw" cx="120" cy="224" rx="${f(M.b.w * .47)}" ry="7.5" ${kl(U('schaduw'))}/>`
+    + `<g class="lijf">${lm.benen}${bord(lw, klein)}${lat(M.Y0, M.wOnder, 'onder', lw, klein)}${mond}`
+    + `<g class="klep">${M.ogen.map(([x, y], i) => oog(x, y, `${id}-o${i}`, lw, klein)).join('')}${lat(M.klepY, M.wBoven, 'boven', lw, klein)}</g>`
+    + `<circle cx="${hx}" cy="${hy}" r="6" ${kl(U('metaal'), 'lijn')} stroke-width="2.2"/><circle cx="${hx}" cy="${hy}" r="1.8" ${kl('lijn')} opacity=".6"/>`
     + `${lm.armen}</g><g class="fx"></g></g></svg>`;
 }
 
 /* ---------------- bewegingen ----------------
-   Getallen van het rig. Tijdlijnen: [tijd, waarde, easing]; null = waar hij was, 'B' = zijn stemming. */
+   Getallen van het rig. Tijdlijnen: [tijd, waarde, easing]; null = waar hij was, 'B' = zijn stemming.
+   Nieuwe stemming: een pose (alleen wat afwijkt van REST) + een loop. Nieuwe actie: een tijdlijn per getal. */
 const REST = { y: 0, rot: 0, sx: 1, sy: 1, lid: 0, lx: 0, ly: 0, blink: 0, happy: 0, ool: 0, oolD: 0, tilt: 0, armL: 24, armR: 24, legL: 0, legR: 0 };
 const VEER = ['armL', 'armR', 'legL', 'legR'];
 const GLAD = ['lx', 'ly'];
@@ -423,42 +459,40 @@ function sample(keys, t, begin, basis) {
   return v(keys.length - 1);
 }
 
-/* ---------------- deeltjes ---------------- */
+/* ---------------- momenten (voor trillen) en deeltjes ---------------- */
+function moment(it, naam) { it.houder.dispatchEvent(new CustomEvent('mascotte:moment', { bubbles: true, detail: { naam, actie: it.actNaam } })) }
 function nieuw(tag, attrs, ouder) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); ouder.appendChild(e); return e }
 function klapLijnen(it, schaal = 1) {
   if (minder()) return;
   [-40, -10, 20].forEach(ang => {
-    const e = nieuw('path', { d: `M0 0 H${f(12 * schaal)}`, stroke: '#FFC857', 'stroke-width': it.klein ? 5 : 3.6, 'stroke-linecap': 'round' }, it.n.fx);
+    const e = nieuw('path', { d: `M0 0 H${f(12 * schaal)}`, style: `stroke:${K('accent')}`, 'stroke-width': it.klein ? 5 : 3.6, 'stroke-linecap': 'round' }, it.n.fx);
     it.fx.push({ type: 'lijn', el: e, x: M.latX + M.wOnder + 7, y: M.Y0, ang, age: 0, life: .34 });
   });
 }
 function confetti(it) {
   if (minder()) return;
-  const kl = ['#FFC857', '#7FB4FF', '#FF8FA3', '#F3F0E8', '#8FE3B0'];
   for (let i = 0; i < (it.klein ? 14 : 28); i++) {
-    const c = kl[i % kl.length], s = (it.klein ? 6 : 3.5) + Math.random() * 4;
-    const e = Math.random() < .3 ? nieuw('circle', { r: f(s * .55), fill: c }, it.n.fx) : nieuw('rect', { x: f(-s / 2), y: f(-s * .32), width: f(s), height: f(s * .64), rx: 1, fill: c }, it.n.fx);
+    const c = `fill:${K('confetti-' + (i % 5 + 1))}`, s = (it.klein ? 6 : 3.5) + Math.random() * 4;
+    const e = Math.random() < .3 ? nieuw('circle', { r: f(s * .55), style: c }, it.n.fx) : nieuw('rect', { x: f(-s / 2), y: f(-s * .32), width: f(s), height: f(s * .64), rx: 1, style: c }, it.n.fx);
     it.fx.push({ type: 'val', el: e, x: 120 + Math.random() * 50 - 25, y: M.klepY - 6, vx: Math.random() * 230 - 115, vy: -120 - Math.random() * 140, g: 400, r: Math.random() * 360, vr: Math.random() * 720 - 360, age: 0, life: 1.4 + Math.random() * .6 });
   }
 }
-/* momenten: hier hoort trillen bij (in de app via feedback()); ook bij 'Verminder beweging' */
-function moment(it, naam) { it.opMoment?.(naam) }
 function bel(it, nr) {
   if (minder()) return;
   const g = nieuw('g', {}, it.n.fx), r = [4, 6, 8.5][nr];
-  nieuw('circle', { r, fill: '#F3F0E8', stroke: LIJN, 'stroke-width': 2.2 }, g);
+  nieuw('circle', { r, style: `fill:${K('strepen-licht')};stroke:${K('lijn')}`, 'stroke-width': 2.2 }, g);
   it.fx.push({ type: 'bel', el: g, x: [178, 192, 208][nr], y: [54, 42, 31][nr], age: 0, life: 1.9 - nr * .36 });
 }
 function zzz(it) {
   if (minder()) return;
-  const g = nieuw('g', {}, it.n.fx), d = 'M-6 -6 H6 L-6 6 H6';
-  nieuw('path', { d, stroke: LIJN, 'stroke-width': 6.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, g);
-  nieuw('path', { d, stroke: '#F3F0E8', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, g);
+  const g = nieuw('g', {}, it.n.fx), d = 'M-6 -6 H6 L-6 6 H6', lijn = { d, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  nieuw('path', { ...lijn, style: `fill:none;stroke:${K('lijn')}`, 'stroke-width': 6.5 }, g);
+  nieuw('path', { ...lijn, style: `fill:none;stroke:${K('strepen-licht')}`, 'stroke-width': 3 }, g);
   it.fx.push({ type: 'zzz', el: g, x: 174, y: 62, age: 0, life: 2.6 });
 }
 function traan(it) {
   if (minder()) return;
-  const g = nieuw('path', { d: 'M0 -6 C3.4 -1.5 4.6 1.8 4.6 3.2 A4.6 4.6 0 0 1 -4.6 3.2 C-4.6 1.8 -3.4 -1.5 0 -6 Z', fill: 'url(#m-traan)', stroke: LIJN, 'stroke-width': 1.6 }, it.n.fx);
+  const g = nieuw('path', { d: 'M0 -6 C3.4 -1.5 4.6 1.8 4.6 3.2 A4.6 4.6 0 0 1 -4.6 3.2 C-4.6 1.8 -3.4 -1.5 0 -6 Z', style: `fill:${U('traan')};stroke:${K('lijn')}`, 'stroke-width': 1.6 }, it.n.fx);
   it.fx.push({ type: 'traan', el: g, x: M.ogen[0][0] - 12, y: M.ogen[0][1] + 13 + 2, age: 0, life: 1.6 });
 }
 function fxTick(it, dt) {
@@ -507,22 +541,20 @@ function teken(it) {
     const cb = ye > plooi ? 4.5 : bol;
     o.lijn.setAttribute('d', `M${xL + (ye > plooi ? 5 : 0)} ${f(cL)} Q${x} ${f((cL + cR) / 2 + cb * 2)} ${xR - (ye > plooi ? 5 : 0)} ${f(cR)}`);
   });
-  {
-    const [sxL, sxR, sy] = M.schouder, [hxL, hxR, hpy] = M.heup;
-    n.armen.forEach((g, i) => {
-      const ang = i ? p.armR : p.armL, a = ang * Math.PI / 180, sx = i ? sxR : sxL;
-      const dx = (i ? 1 : -1) * Math.sin(a), dy = Math.cos(a);
-      const hx2 = sx + dx * 31, hy2 = sy + dy * 31, px = i ? dy : -dy, py = i ? -dx : dx;
-      zet2(g, `M${f(sx)} ${f(sy)} Q${f(sx + dx * 15 + px * 8)} ${f(sy + dy * 15 + py * 8)} ${f(hx2)} ${f(hy2)}`);
-      g.hand.setAttribute('transform', `translate(${f(hx2)} ${f(hy2)}) rotate(${f((i ? 1 : -1) * ang * .4)})`);
-    });
-    n.benen.forEach((g, i) => {
-      const ang = i ? p.legR : p.legL, a = ang * Math.PI / 180, bx = i ? hxR : hxL;
-      const fx = bx - Math.sin(a) * 19, fy = hpy + Math.cos(a) * 19;
-      zet2(g, `M${bx} ${hpy} Q${f(bx + (i ? 3 : -3))} ${f(hpy + 10)} ${f(fx)} ${f(fy)}`);
-      g.schoen.setAttribute('transform', `translate(${f(fx + (i ? 3 : -3))} ${f(fy + 3)}) rotate(${f(ang * -.5)})`);
-    });
-  }
+  const [sxL, sxR, sy] = M.schouder, [hxL, hxR, hpy] = M.heup;
+  n.armen.forEach((g, i) => {
+    const ang = i ? p.armR : p.armL, a = ang * Math.PI / 180, sx = i ? sxR : sxL;
+    const dx = (i ? 1 : -1) * Math.sin(a), dy = Math.cos(a);
+    const hx2 = sx + dx * 31, hy2 = sy + dy * 31, px = i ? dy : -dy, py = i ? -dx : dx;
+    zet2(g, `M${f(sx)} ${f(sy)} Q${f(sx + dx * 15 + px * 8)} ${f(sy + dy * 15 + py * 8)} ${f(hx2)} ${f(hy2)}`);
+    g.hand.setAttribute('transform', `translate(${f(hx2)} ${f(hy2)}) rotate(${f((i ? 1 : -1) * ang * .4)})`);
+  });
+  n.benen.forEach((g, i) => {
+    const ang = i ? p.legR : p.legL, a = ang * Math.PI / 180, bx = i ? hxR : hxL;
+    const fx = bx - Math.sin(a) * 19, fy = hpy + Math.cos(a) * 19;
+    zet2(g, `M${bx} ${hpy} Q${f(bx + (i ? 3 : -3))} ${f(hpy + 10)} ${f(fx)} ${f(fy)}`);
+    g.schoen.setAttribute('transform', `translate(${f(fx + (i ? 3 : -3))} ${f(fy + 3)}) rotate(${f(ang * -.5)})`);
+  });
   if (p.lid < -.8) {
     const a = p.lid * Math.PI / 180, L = M.wBoven - 6, x1 = hx + L * Math.cos(a), y1 = hy + L * Math.sin(a);
     const d = `M${hx + 3} ${hy} L${f(x1)} ${f(y1)} L${M.latX + M.wOnder + 1} ${hy} Z`;
@@ -557,7 +589,7 @@ function tick(it, t, dt) {
     const A = it.act, at = t - it.t0, wa = clamp(at / .08, 0, 1) * clamp((A.dur - at) / .2, 0, 1);
     for (const k in A.tr) { if (kalm && (k === 'y' || k === 'rot' || k === 'legL' || k === 'legR' || k === 'sx' || k === 'sy')) continue; doel[k] = lerp(b[k], sample(A.tr[k], at, it.begin[k], b[k]), wa) }
     while (it.ev.length && it.ev[0][0] <= at) it.ev.shift()[1](it, t);
-    if (at >= A.dur) it.act = null;
+    if (at >= A.dur) { it.act = null; const klaar = it.klaar; it.klaar = null; klaar?.() }
   }
   while (it.later.length && it.later[0][0] <= t) it.later.shift()[1](it, t);
   // 4. veren en gladmaken
@@ -570,15 +602,37 @@ function tick(it, t, dt) {
   teken(it); fxTick(it, dt);
 }
 
-/* ---------------- de bouwsteen ---------------- */
+/* ---------------- één poppetje ---------------- */
 const alle = new Set();
-const zicht = new IntersectionObserver(es => { for (const e of es) { const m = e.target._mascotte; if (m) m.zichtbaar = e.isIntersecting } }, { rootMargin: '80px' });
-class Mascotte {
-  constructor(houder, { staat = 'rust', px = 200, klein, ruim = false, opMoment } = {}) {
-    this.opMoment = opMoment;
-    this.klein = klein ?? px < 64;
-    houder.innerHTML = bouwRig(this.klein, ruim ? 'ruim' : px < 64 ? 'klein' : 'strak');
-    houder.classList.add('m');
+let lopend = false, pauze = false;
+const zicht = new IntersectionObserver(es => {
+  for (const e of es) {
+    const p = e.target._mascotte; if (!p) continue;
+    const was = p.zichtbaar; p.zichtbaar = e.isIntersecting;
+    if (p.zichtbaar && !was) { // net in beeld: verlopen klokjes opnieuw plannen, anders knipperen ze allemaal tegelijk
+      const t = performance.now() / 1000;
+      if (p.knipper < t) p.knipper = t + .6 + Math.random() * 2.4;
+      if (p.volgendKijk < t) p.volgendKijk = t + .5 + Math.random() * 2;
+      if (p.trek < t) p.trek = t + 3 + Math.random() * 5;
+    }
+    if (p.gok && p.zichtbaar) { // begon verborgen: nu pas weten we hoe groot hij is
+      p.gok = false;
+      const px = e.boundingClientRect.width, { o } = p;
+      if ((o.klein ?? px < 64) !== p.klein || (!VB[o.kader] && (px < 64 ? 'klein' : 'strak') !== p.kader)) {
+        const staat = p.staat; p.stop(); new Poppetje(p.houder, { ...o, staat, actie: null });
+      }
+    }
+  }
+  wek();
+}, { rootMargin: '80px' });
+
+class Poppetje {
+  constructor(houder, o) {
+    const px = houder.clientWidth || 96;
+    this.o = o; this.gok = !houder.clientWidth; // verborgen (maat 0): opnieuw meten zodra hij in beeld komt
+    this.klein = o.klein ?? px < 64;
+    this.kader = VB[o.kader] ? o.kader : px < 64 ? 'klein' : 'strak';
+    houder.innerHTML = bouwRig(this.klein, this.kader, o.label);
     const svg = houder.firstElementChild;
     this.n = {
       lijf: $('.lijf', svg), schaduw: $('.schaduw', svg), klep: $('.klep', svg), fx: $('.fx', svg),
@@ -587,17 +641,21 @@ class Mascotte {
       oog: $$('.oog', svg).map(o => ({ open: $('.open', o), kijk: $('.kijk', o), blij: $('.blij', o), lid: $('.ooglid', o), lijn: $('.ooglijn', o) })),
       mondrand: $('.mondrand', svg), mond: $('.mond', svg), mondclip: $('.mondclip', svg), tong: $('.tong', svg)
     };
-    this.svg = svg; this.houder = houder; this.start = staat;
-    this.reset(staat);
-    houder._mascotte = this; this.zichtbaar = false; zicht.observe(houder); alle.add(this);
+    this.svg = svg; this.houder = houder; this.start = STATEN[o.staat] ? o.staat : 'rust';
+    this.reset(this.start);
+    houder._mascotte = this; this.zichtbaar = false; alle.add(this); zicht.observe(houder);
+    if (o.volg) this.volg();
+    teken(this);
+    if (o.actie) this.speel(o.actie);
   }
   reset(staat) {
     const t = performance.now() / 1000;
     for (const q of this.fx || []) q.el.remove();
-    Object.assign(this, { staat, w: Object.fromEntries(Object.keys(STATEN).map(s => [s, s === staat ? 1 : 0])), p: { ...REST, ...STATEN[staat].pose }, vel: {}, act: null, ev: [], later: [], begin: {}, t0: 0,
+    this.klaar?.();
+    Object.assign(this, { staat, w: Object.fromEntries(Object.keys(STATEN).map(s => [s, s === staat ? 1 : 0])), p: { ...REST, ...STATEN[staat].pose }, vel: {}, act: null, actNaam: null, klaar: null, ev: [], later: [], begin: {}, t0: 0,
       fase: Math.random() * 6, knipper: t + 1 + Math.random() * 2, knipT: -9, kijk: { x: 0, y: 0 }, volgendKijk: t + 1, wijs: null, trek: t + 4 + Math.random() * 5, trekT: -9, fx: [], bel: t + .4, belNr: 0, zzz: t + .6 });
   }
-  /** stemming die blijft: rust, denken, slapen, verdrietig */
+  /** Stemming die blijft: rust, denken, slapen, verdrietig. (Of zet data-mascotte op het element.) */
   zet(staat) {
     if (!STATEN[staat] || staat === this.staat) return;
     const oud = this.staat; this.staat = staat;
@@ -608,55 +666,114 @@ class Mascotte {
     if (staat === 'verdrietig') this.later.push([t + .9, it => it.staat === 'verdrietig' && traan(it), 'traan']);
     if (staat === 'denken') { this.bel = t + .5; this.belNr = 0 }
     if (staat === 'slapen') this.zzz = t + 1.9;
+    wek();
   }
-  /** actie die één keer speelt: hallo, klap, juich */
+  /** Actie die één keer speelt: hallo, klap, juich. De Promise is klaar als hij terug is in zijn stemming. */
   speel(naam) {
-    const A = ACTIES[naam]; if (!A) return;
-    this.act = A; this.ev = [...A.ev].sort((x, y) => x[0] - y[0]); this.begin = { ...this.p }; this.t0 = performance.now() / 1000;
+    const A = ACTIES[naam]; if (!A) return Promise.resolve();
+    const vorige = this.klaar;
+    this.act = A; this.actNaam = naam; this.ev = [...A.ev].sort((x, y) => x[0] - y[0]); this.begin = { ...this.p }; this.t0 = performance.now() / 1000;
+    let klaar; const p = new Promise(r => { klaar = r }); this.klaar = klaar;
+    vorige?.(); wek();
+    // buiten beeld tikt hij niet: dan is de Promise toch klaar na de duur van de actie (await blijft nooit hangen)
+    setTimeout(() => { if (this.klaar === klaar) { this.act = null; this.klaar = null; klaar() } }, A.dur * 1000 + 300);
+    return p;
+  }
+  /** Kijkt naar de vinger of muis boven het element. */
+  volg() {
+    const [vx, vy, vw] = VB[this.kader];
+    const wijs = e => {
+      const r = this.svg.getBoundingClientRect(), x = vx + (e.clientX - r.left) / r.width * vw, y = vy + (e.clientY - r.top) / r.height * vw;
+      this.wijs = { x: clamp((x - 120) / 80, -1, 1), y: clamp((y - M.ogen[0][1]) / 80, -1, 1), tot: performance.now() / 1000 + 1.4 };
+    };
+    this.ac = new AbortController(); const sig = { signal: this.ac.signal };
+    this.houder.addEventListener('pointermove', wijs, sig);
+    this.houder.addEventListener('pointerdown', wijs, sig);
+    this.houder.addEventListener('pointerleave', () => { this.wijs = null }, sig);
+  }
+  /** Opruimen (gebeurt vanzelf als het element uit het scherm verdwijnt). */
+  stop() {
+    zicht.unobserve(this.houder); alle.delete(this); this.ac?.abort();
+    for (const q of this.fx) q.el.remove(); this.fx = [];
+    this.klaar?.(); this.klaar = null;
+    if (this.houder._mascotte === this) delete this.houder._mascotte;
   }
 }
-/* hoe vaak hij tekent: 60× per seconde als er iets gebeurt (actie, overgang, deeltjes), anders 30× (ademen is langzaam).
-   Een iPhone met ProMotion vraagt anders 120×: dat is verspilde batterij. */
+
+/* ---------------- één klok voor allemaal ----------------
+   60× per seconde als er iets gebeurt (actie, overgang, deeltjes, vinger), anders 30× (ademen is langzaam).
+   Is er niemand in beeld, dan staat de klok helemaal stil. */
 const VAKER = 1 / 60, RUSTIG = 1 / 30;
 const druk = m => m.act || m.fx.length || Object.values(m.w).some(w => w > .002 && w < .998) || (m.wijs && performance.now() / 1000 < m.wijs.tot);
-let pauze = false;
+function wek() { if (!lopend && !pauze) { lopend = true; requestAnimationFrame(klok) } }
 function klok(ms) {
-  const t = ms / 1000;
+  const t = ms / 1000; let iemand = false;
   if (!pauze) for (const m of alle) {
+    if (!m.houder.isConnected) { m.stop(); continue }
     if (!m.zichtbaar) continue;
-    if (m.herhaal && !m.act && t > m.volgende) { m.speel(m.herhaal); m.volgende = t + m.interval }
+    iemand = true;
     const stap = druk(m) ? VAKER : RUSTIG;
     if (t - (m.laatst || 0) < stap - .004) continue;
     const dt = Math.min(.05, t - (m.laatst || t - stap)); m.laatst = t; m.tellen = (m.tellen || 0) + 1;
     tick(m, t, dt);
   }
-  requestAnimationFrame(klok);
+  if (iemand && !pauze) requestAnimationFrame(klok); else lopend = false;
 }
 
-/* =================== de pagina =================== */
-const hoofdEl = $('#hoofd');
-const trilEl = $('#tril'), fpsEl = $('#fps');
-let trilUit;
-const hoofd = new Mascotte(hoofdEl, { px: 500, ruim: true, opMoment: () => { trilEl.classList.add('aan'); clearTimeout(trilUit); trilUit = setTimeout(() => trilEl.classList.remove('aan'), 160) } });
-let vorigTellen = 0;
-setInterval(() => { const n = hoofd.tellen || 0; fpsEl.textContent = Math.round((n - vorigTellen) / 30) * 30 || (n - vorigTellen); vorigTellen = n }, 1000);
-const nuEl = $('#nu');
-const NAMEN = { rust: 'rust', denken: 'denken', slapen: 'slapen', verdrietig: 'verdrietig', hallo: 'hallo', klap: 'klappen', juich: 'juichen' };
-$('#staten').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  $$('#staten button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  hoofd.zet(b.dataset.staat); nuEl.innerHTML = `Nu: <b>${NAMEN[b.dataset.staat]}</b>`;
-});
-$('#acties').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hoofd.speel(b.dataset.actie) });
-const wijs = e => {
-  const r = hoofd.svg.getBoundingClientRect(), x = -16 + (e.clientX - r.left) / r.width * 272, y = -36 + (e.clientY - r.top) / r.height * 272;
-  hoofd.wijs = { x: clamp((x - 120) / 80, -1, 1), y: clamp((y - 69) / 80, -1, 1), tot: performance.now() / 1000 + 1.4 };
+/* ---------------- wat de app gebruikt ---------------- */
+const opties = el => { const d = el.dataset; return { staat: d.mascotte, actie: d.mascotteActie, kader: d.mascotteKader, klein: d.mascotteKlein == null ? undefined : d.mascotteKlein === '1', volg: d.mascotteVolg != null, label: d.mascotteLabel } };
+const plaats = el => el._mascotte || (zorgVoorDefs(), new Poppetje(el, opties(el)));
+
+/** HTML voor een poppetje, om in elk scherm te plakken. maat: getal (px) of CSS-waarde; zonder maat bepaalt de CSS het. */
+function mascotte({ staat = 'rust', actie, maat, kader, klein, volg, label } = {}) {
+  const a = ['class="mascotte"', `data-mascotte="${esc(staat)}"`];
+  if (actie) a.push(`data-mascotte-actie="${esc(actie)}"`);
+  if (kader) a.push(`data-mascotte-kader="${esc(kader)}"`);
+  if (klein != null) a.push(`data-mascotte-klein="${klein ? 1 : 0}"`);
+  if (volg) a.push('data-mascotte-volg');
+  if (label) a.push(`data-mascotte-label="${esc(label)}"`);
+  if (maat) { const m = typeof maat === 'number' ? maat + 'px' : esc(maat); a.push(`style="width:${m};height:${m}"`) }
+  return `<div ${a.join(' ')}></div>`;
+}
+
+let gestart = false;
+/** Eén keer bij het opstarten: elk [data-mascotte] verschijnt vanaf nu vanzelf en ruimt zichzelf op. */
+function startMascottes() {
+  if (gestart) return; gestart = true;
+  zorgVoorDefs();
+  document.querySelectorAll('[data-mascotte]').forEach(plaats);
+  new MutationObserver(lijst => {
+    for (const m of lijst) {
+      if (m.type === 'attributes') { m.target._mascotte?.zet(m.target.dataset.mascotte); continue }
+      for (const n of m.removedNodes) {
+        if (n.nodeType !== 1 || n.namespaceURI === NS) continue;
+        n._mascotte?.stop(); n.querySelectorAll('[data-mascotte]').forEach(e => e._mascotte?.stop());
+      }
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1 || n.namespaceURI === NS || !n.isConnected) continue;
+        if (n.matches('[data-mascotte]')) plaats(n);
+        n.querySelectorAll('[data-mascotte]').forEach(plaats);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mascotte'] });
+}
+
+/** Het poppetje van dit element (en plaatst hem meteen als dat nog niet gebeurd was). */
+const mascotteVan = el => (el && (el._mascotte || (el.matches?.('[data-mascotte]') ? plaats(el) : null))) || null;
+/** Speel een actie bij alle poppetjes die nu in beeld zijn. */
+const speelAlle = actie => Promise.all([...alle].filter(p => p.zichtbaar).map(p => p.speel(actie)));
+
+return {
+  mascotte, startMascottes, mascotteVan, speelAlle,
+  /* alleen voor deze pagina en de screenshots, niet voor de app */
+  _intern: { alle, tick, minder: v => { minderAltijd = v }, pauzeer: v => { pauze = v; if (!v) wek() } }
 };
-hoofdEl.addEventListener('pointermove', wijs);
-hoofdEl.addEventListener('pointerdown', wijs);
-hoofdEl.addEventListener('pointerleave', () => { hoofd.wijs = null });
-hoofdEl.addEventListener('click', () => hoofd.speel('klap'));
-hoofdEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hoofd.speel('klap') } });
+})();
+
+/* =================== de pagina (gebruikt alleen wat hierboven wordt teruggegeven) =================== */
+const { mascotte, startMascottes, mascotteVan, _intern } = Mascottes;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 const KAARTEN = [
   ['rust', 'staat', 'Rust', 'Ademen, knipperen, rondkijken, af en toe een trekje met de klep.', 'overal waar hij staat'],
@@ -670,60 +787,84 @@ const KAARTEN = [
 const raster = $('#raster');
 KAARTEN.forEach(([naam, soort, titel, wat, waar], i) => {
   const art = document.createElement('article'); art.className = 'kaart';
-  art.innerHTML = `<div class="stage tik" tabindex="0" role="button" aria-label="${titel}: tik om te herhalen"></div><h3>${titel}<span class="soort${soort === 'actie' ? ' a' : ''}">${soort === 'actie' ? 'actie' : 'stemming'}</span></h3><p>${wat}</p><p><b>In de app:</b> ${waar}</p>`;
+  art.innerHTML = `<div class="stage tik" tabindex="0" role="button" aria-label="${titel}: tik om te herhalen">${mascotte({ staat: soort === 'staat' ? naam : 'rust', kader: 'ruim' })}</div><h3>${titel}<span class="soort${soort === 'actie' ? ' a' : ''}">${soort === 'actie' ? 'actie' : 'stemming'}</span></h3><p>${wat}</p><p><b>In de app:</b> ${waar}</p>`;
   raster.appendChild(art);
-  const st = $('.stage', art);
-  const m = new Mascotte(st, { px: 240, ruim: true, staat: soort === 'staat' ? naam : 'rust' });
-  if (soort === 'actie') { m.herhaal = naam; m.interval = 3.6 + i * .2; m.volgende = performance.now() / 1000 + .8 + i * .4 }
-  const opnieuw = () => { if (soort === 'actie') m.speel(naam); else { m.reset('rust'); m.zet(naam) } };
+  const st = $('.stage', art), el = $('.mascotte', art);
+  if (soort === 'actie') el.dataset.demo = `${naam}:${f2(3.6 + i * .2)}`;
+  const opnieuw = () => { const m = mascotteVan(el); if (soort === 'actie') m.speel(naam); else { el.dataset.mascotte = 'rust'; setTimeout(() => { el.dataset.mascotte = naam }, 800) } };
   st.addEventListener('click', opnieuw);
   st.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opnieuw() } });
 });
-
-$$('[data-m]').forEach(el => {
-  const naam = el.dataset.m, px = +el.dataset.px, staat = STATEN[naam] ? naam : 'rust';
-  el.style.width = el.style.height = px + 'px'; el.style.flex = 'none';
-  const m = new Mascotte(el, { px, staat });
-  if (el.dataset.herhaal) { m.herhaal = naam; m.interval = +el.dataset.herhaal; m.volgende = performance.now() / 1000 + 1 }
-});
+function f2(n) { return Math.round(n * 100) / 100 }
 
 $$('[data-klein]').forEach(rij => {
   const klein = rij.dataset.klein === '1';
   for (const px of [64, 48, 40, 32]) {
     const fig = document.createElement('figure');
-    fig.innerHTML = `<div class="vak" style="width:${px + 16}px;height:${px + 16}px"><div style="width:${px}px;height:${px}px"></div></div><figcaption>${px} px</figcaption>`;
+    fig.innerHTML = `<div class="vak" style="width:${px + 16}px;height:${px + 16}px">${mascotte({ maat: px, klein })}</div><figcaption>${px} px</figcaption>`;
+    $('.mascotte', fig).dataset.demo = `klap:4.5`;
     rij.appendChild(fig);
-    const m = new Mascotte($('.vak>div', fig), { px, klein });
-    m.herhaal = 'klap'; m.interval = 4.5; m.volgende = performance.now() / 1000 + 1.5 + px / 40;
   }
 });
+
+startMascottes();
+
+const hoofdEl = $('#hoofd'), hoofdHouder = $('.mascotte', hoofdEl), hoofd = mascotteVan(hoofdHouder);
+const nuEl = $('#nu'), trilEl = $('#tril'), fpsEl = $('#fps');
+const NAMEN = { rust: 'rust', denken: 'denken', slapen: 'slapen', verdrietig: 'verdrietig' };
+$('#staten').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#staten button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  hoofdHouder.dataset.mascotte = b.dataset.staat;   // zo werkt het ook in de app: alleen het attribuut veranderen
+  nuEl.innerHTML = `Nu: <b>${NAMEN[b.dataset.staat]}</b>`;
+});
+$('#acties').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hoofd.speel(b.dataset.actie) });
+hoofdEl.addEventListener('click', () => hoofd.speel('klap'));
+hoofdEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hoofd.speel('klap') } });
+
+let trilUit;
+document.addEventListener('mascotte:moment', e => {
+  if (!hoofdEl.contains(e.target)) return;
+  trilEl.classList.add('aan'); clearTimeout(trilUit); trilUit = setTimeout(() => trilEl.classList.remove('aan'), 160);
+});
+let vorigTellen = 0;
+setInterval(() => { const n = hoofd.tellen || 0; fpsEl.textContent = Math.round((n - vorigTellen) / 30) * 30 || (n - vorigTellen); vorigTellen = n }, 1000);
+
+/* demo: acties herhalen om de paar seconden zolang ze in beeld zijn */
+let demoAan = true;
+const demoStart = performance.now() / 1000;
+$$('[data-demo]').forEach((el, i) => { const [actie, s] = el.dataset.demo.split(':'); el._demo = { actie, elke: +s, volgende: demoStart + .8 + i * .4 } });
+setInterval(() => {
+  if (!demoAan) return;
+  const t = performance.now() / 1000;
+  for (const el of $$('[data-demo]')) { const p = el._mascotte, d = el._demo; if (!p || !d || !p.zichtbaar || p.act || t < d.volgende) continue; p.speel(d.actie); d.volgende = t + d.elke }
+}, 200);
 
 $$('[data-optie]').forEach(groep => groep.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   $$('button', groep).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   const o = groep.dataset.optie, w = b.dataset.w;
   if (o === 'achtergrond') document.body.classList.toggle('licht', w === 'licht');
-  if (o === 'beweging') minderGekozen = w === 'minder';
+  if (o === 'beweging') _intern.minder(w === 'minder');
 }));
 
-requestAnimationFrame(klok);
 setTimeout(() => hoofd.speel('hallo'), 700);
 
-/* testhandvat (voor screenshots): __klapper.naar({ van, staat, actie, sec }) zet alles stil op dat moment */
+/* testhandvat (voor screenshots): __klapper.naar({ van, staat, actie, sec, eigen }) zet alles stil op dat moment */
 window.__klapper = {
   naar({ van, staat, actie, sec = 1, eigen = false }) {
-    pauze = true;
-    for (const m of alle) {
+    demoAan = false; _intern.pauzeer(true);
+    for (const m of _intern.alle) {
       m.reset(van ?? m.start);
       const t0 = performance.now() / 1000; m.knipper = t0 + 99; m.trek = t0 + 99; m.volgendKijk = t0 + 99;
       if (staat) m.zet(staat);
-      if (actie) m.speel(actie); else if (eigen && m.herhaal) m.speel(m.herhaal);
+      if (actie) m.speel(actie); else if (eigen && m.houder._demo) m.speel(m.houder._demo.actie);
       m.t0 = t0; for (const x of m.later) x[0] = t0 + (x[0] - performance.now() / 1000);
-      for (let t = t0; t <= t0 + sec; t += 1 / 60) tick(m, t, 1 / 60);
+      for (let t = t0; t <= t0 + sec; t += 1 / 60) _intern.tick(m, t, 1 / 60);
     }
   },
-  verder() { pauze = false },
-  hoofd
+  verder() { demoAan = true; _intern.pauzeer(false) },
+  hoofd, Mascottes
 };
 }
 </script>

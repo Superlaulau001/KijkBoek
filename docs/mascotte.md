@@ -2,7 +2,7 @@
 
 Een levende filmklapper die bij KijkBoek hoort zoals een uil bij een taalapp: hij reageert op wat je doet, maar staat nooit in de weg. Dit document legt vast hoe hij eruitziet en beweegt, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
 Stand: stap 2 af (A3 uitgewerkt met zeven stemmingen). Volgende: stap 3, inbouwen achter `flags.mascotte` (wanneer: nog open). Plan: zie 'Ontwerpfase' in [later.md](later.md).
-De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser). De code daarin is al opgedeeld zoals hij in de app komt (rig, bewegingen, motor, bouwsteen) en is het startpunt voor stap 3.
+De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
 ## Keuze
 
@@ -37,7 +37,7 @@ Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grot
 ## Kleur
 
 | Rol | Kleur | Waarom |
-|---|---|---|
+| --- | --- | --- |
 | Bord | antraciet `#363E4E` → `#191D25` (verloop) | zwart leest als 'klapper', iets lichter dan zwart blijft zichtbaar op de donkere app |
 | Strepen | gebroken wit `#F3F0E8` en zwart `#15181E` | krijtwit in plaats van fel wit: rustiger, filmischer |
 | Oogwit / ooglid | `#FFFFFF` → `#C3CCD9` / `#E6EBF2` → `#AEB8C7` | een dicht oog blijft zichtbaar op de donkere app |
@@ -47,7 +47,7 @@ Afgevallen: B (gezicht op het bord), C (krijtgezicht) en de A-varianten met grot
 | Traan | `#CFEAFF` → `#6FB6F2` | alleen bij verdrietig, één keer |
 | Lijn | `#0A0D12`, 2,5 px (klein 3,6 px) | zichtbaar op de lichte achtergrond, valt weg op donker (daar doet het randlicht het werk) |
 
-In de app komen deze kleuren als tokens in `src/styles/tokens.css` (`--mascotte-*`), met een lichte variant zodra het lichte thema er is.
+De code noemt alleen namen (`var(--mascotte-bord-1)` enz., geen hexcodes). In het concept staan de waarden in een `:root`-blok; in de app gaan ze naar `src/styles/tokens.css`, met een lichte variant zodra het lichte thema er is.
 
 ## Licht en vorm
 
@@ -67,7 +67,7 @@ In de app komen deze kleuren als tokens in `src/styles/tokens.css` (`--mascotte-
 Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt één keer, begint waar hij is en eindigt weer in zijn stemming. Stemmingen lopen in ~0,7 s vloeiend in elkaar over (ook midden in een actie).
 
 | Naam | Soort | Wat hij doet | Moment in de app (voorstel, nog niet gekozen) | Feedback-gebeurtenis |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | rust | stemming | ademen, knipperen, rondkijken | waar hij in beeld is | – |
 | denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken of laden dat > ~1 s duurt | (nieuw) |
 | slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege lijst of dagboek; app lang niet geopend | (nieuw) |
@@ -80,20 +80,71 @@ Vanzelf bij het wisselen: **gaap** (naar slapen), **wakker** (uit slapen: knippe
 
 ## Techniek (voor in de app, stap 3)
 
-- **Opbouw** (zoals in `mascotte-concept.html`), elk deel < 300 regels:
-  - *rig*: de SVG-tekening en het zetten van de getallen erop. Getallen: `y, rot, sx, sy` (lijf), `lid` (klephoek), `lx, ly` (kijkrichting), `blink, ool, oolD, tilt` (oogleden), `happy`, `armL, armR, legL, legR`.
-  - *bewegingen*: stemmingen (pose + kleine lus) en acties (tijdlijnen `[tijd, waarde, easing]`, met `null` = waar hij was en `'B'` = zijn stemming).
-  - *motor*: mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes.
-  - *bouwsteen*: `new Mascotte(element, { staat, px, opMoment })` met `.zet('slapen')` en `.speel('klap')`.
-- **Momenten voor trillen**: acties geven zelf een seintje op het juiste moment: `klap` (klep slaat dicht, 0,53 s na de start), `landing` (na de sprong) en `klapje` (mini-klapjes bij juichen). De app koppelt daar `feedback()` aan, niet aan het begin van de actie, anders trilt de telefoon een halve seconde te vroeg. Ook bij 'Verminder beweging'.
-- **Zuinig**: één `requestAnimationFrame`-klok voor alle poppetjes; alleen poppetjes in beeld (IntersectionObserver) worden getekend; de klok staat stil als de app op de achtergrond is. Tekentempo: 60× per seconde tijdens een actie, overgang of deeltjes, anders 30× (een iPhone met ProMotion vraagt anders 120×).
-- **Kaders**: in de app viewBox `10 20 220 220` (< 64 px: `14 24 212 212`). Denkbelletjes en zzz blijven daarbinnen, zodat een kaart of lijst ze niet afknipt; alleen de korte sprong en de confetti gaan even over de rand (`overflow: visible` waar dat kan). Op een afgesloten podium het ruime kader `-16 -36 272 272`.
-- Geen dependency (geen Rive/Lottie), geen inline JavaScript: past in de CSP. Kleuren via tokens. Pas laden als hij nodig is. `aria-hidden` (versiering), of een `t()`-label als hij iets betekent. Gebeurtenissen via `feedback()`, zodat trillen en animatie op één plek gekoppeld worden.
-- Elk poppetje krijgt eigen `clipPath`-id's (teller), want er kunnen er meerdere tegelijk op het scherm staan.
-- Formaten: 150–200 px (openingsscherm), 96–120 px (melding, lege lijst), 48–72 px (in een rij of naast een zoekveld). Onder 32 px niet gebruiken.
+### Gebruik (werkt al zo in het concept)
+
+```js
+startMascottes()                          // één keer bij het opstarten, zoals startPosterCache()
+mascotte({ staat: 'slapen', maat: 120 })  // HTML-tekst voor in elk scherm
+el.dataset.mascotte = 'rust'              // andere stemming (loopt vloeiend over)
+await mascotteVan(el).speel('klap')       // actie; de Promise is klaar als hij terug is in zijn stemming
+speelAlle('juich')                        // alle poppetjes die nu in beeld zijn
+```
+
+- **Vanzelf**: elk element met `data-mascotte` krijgt een poppetje (MutationObserver, net als de postercache), ook in schermen die later getekend worden. Verdwijnt het element, dan ruimt het poppetje zichzelf op. Een scherm hoeft dus niets te starten of te stoppen en maakt alleen HTML, precies wat de regel voor `screen.js` vraagt. `el` is het element met `data-mascotte`.
+- **Opties** als attribuut, of via `mascotte({ … })`:
+  - `data-mascotte-actie`: speelt één keer als hij verschijnt.
+  - `-kader`: `strak` | `klein` | `ruim`.
+  - `-klein`: `1` of `0`; zonder dit attribuut kiest hij vanzelf de kleine tekening onder 64 px.
+  - `-volg`: kijkt naar je vinger.
+  - `-label`: tekst voor VoiceOver, via `t()`. Zonder label is hij versiering (`aria-hidden`).
+- **Robuust**:
+  - Onbekende namen worden genegeerd, zonder fout.
+  - Een actie buiten beeld wordt niet getekend, maar de Promise is na de duur van de actie toch klaar (`await` blijft nooit hangen).
+  - Begint hij verborgen (maat 0, bijvoorbeeld op een verborgen tab), dan meet hij zichzelf opnieuw zodra hij in beeld komt.
+  - Komt hij pas later in beeld, dan verdeelt hij zijn knippermomenten opnieuw, zodat niet alle poppetjes tegelijk knipperen.
+- **Momenten voor trillen**: hij stuurt het event `mascotte:moment` (bubbelt) met `detail.naam`, op het moment dat het gebeurt en niet aan het begin van de actie (anders trilt de telefoon een halve seconde te vroeg).
+  - `klap`: de klep slaat dicht, 0,53 s na de start.
+  - `landing`: na de sprong.
+  - `klapje`: de mini-klapjes bij juichen.
+
+  In de app komt één luisteraar die `feedback('mascotte-' + naam)` aanroept, met de trillingen in `core/feedback/config.js`. Alleen poppetjes in beeld sturen seintjes, ook bij 'Verminder beweging'.
+
+### Opbouw in de app (`src/ui/mascotte/`, elk bestand < 300 regels)
+
+- `rig.js`: de SVG-tekening (`DEFS`, `bouwRig`) en `teken()`, dat de getallen erop zet:
+  - `y, rot, sx, sy` (lijf);
+  - `lid` (klephoek);
+  - `lx, ly` (kijkrichting);
+  - `blink, ool, oolD, tilt` (oogleden);
+  - `happy`;
+  - `armL, armR, legL, legR`.
+- `bewegingen.js`: `STATEN` en `ACTIES`.
+  - **Nieuwe stemming**: één item in `STATEN` met `pose` (de getallen die anders zijn dan rust), `kijkt` (0–1, rondkijken), `knipper` (0–1) en eventueel `loop(it, t, w, b)` voor een kleine herhaling (ademen, tikken).
+  - **Nieuwe actie**: één item in `ACTIES` met `dur` (seconden), `tr` (per getal een tijdlijn `[tijd, waarde, easing]`; `null` = waar hij was, `'B'` = zijn stemming) en `ev` (`[tijd, functie]` voor deeltjes en `moment()`).
+  - Zet een nieuwe stemming of actie daarna ook in de tabel hierboven.
+- `motor.js`: `tick()` (mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes) en de klok.
+- `index.js`: `Poppetje`, `mascotte()`, `startMascottes()`, `mascotteVan()` en `speelAlle()`. Achter `flags.mascotte`.
+
+### Zuinig en netjes
+
+- **Eén klok** (`requestAnimationFrame`) voor alle poppetjes.
+  - Alleen poppetjes in beeld (IntersectionObserver, 80 px marge) worden getekend.
+  - Is er geen enkel poppetje in beeld, of staat de app op de achtergrond, dan staat de klok helemaal stil.
+  - Tekentempo: 60× per seconde tijdens een actie, overgang of deeltjes, anders 30×. Een iPhone met ProMotion zou anders 120× vragen.
+- **Kaders**:
+  - In de app is de viewBox `10 20 220 220` (`strak`; onder 64 px `14 24 212 212`, `klein`). Denkbelletjes en zzz blijven daarbinnen, zodat een kaart of lijst ze niet afknipt. Alleen de korte sprong en de confetti gaan even over de rand (`overflow: visible`).
+  - Op een afgesloten podium gebruik je het ruime kader `-16 -36 272 272` (`ruim`).
+- **SVG-defs** (verlopen en klemmen) zet hij zelf één keer per pagina neer (`#mascotte-defs`, id's `mascotte-*`). Elk poppetje krijgt eigen `clipPath`-id's (een teller), want er kunnen er meerdere tegelijk op het scherm staan.
+- **Geen dependency** (geen Rive of Lottie) en geen inline JavaScript, dus hij past in de CSP. Inline `style`-attributen mogen wel: `style-src 'unsafe-inline'`.
+- **Formaten**:
+  - 150–200 px: openingsscherm.
+  - 96–120 px: melding of lege lijst.
+  - 48–72 px: in een rij of naast een zoekveld.
+  - Onder 32 px niet gebruiken.
 
 ## Geschiedenis
 
 - Stap 1: drie concepten (A klep-mond, B bord-gezicht, C krijt-gezicht); keuze A.
 - Ronde 2: vijf varianten op A (grote ogen, steeltjes, rond en kort, app-kleuren, lachje); keuze A3.
 - Stap 2: A3 uitgewerkt met oogleden, halve-maan-ogen, zeven stemmingen, overgangen en een kleine tekening.
+- Eindcontrole stap 2: de code is één losse module geworden, met dezelfde API als straks in de app. Hij verschijnt en ruimt op vanzelf, gebruikt kleur-tokens in plaats van hexcodes en stuurt een event voor trilmomenten. De klok slaapt als niemand in beeld is. Daarnaast vangnetten voor verborgen schermen en acties buiten beeld. De tekening is ongewijzigd.
