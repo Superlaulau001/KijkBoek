@@ -44,7 +44,8 @@ test('client: met tmdbServer en ingelogd gaat het via de functie, met _at; ander
   assert.equal(verzoeken.length, 1, 'twee verzoeken, één aanroep');
   const v = verzoeken[0];
   assert.match(v.url, /\/functions\/v1\/tmdb$/);
-  assert.equal(v.opt.headers.Authorization, 'Bearer tok-1');
+  assert.deepEqual(v.opt.headers, { 'Content-Type': 'text/plain' }, 'eenvoudig verzoek: geen eigen headers, dus geen preflight');
+  assert.equal(JSON.parse(v.opt.body).token, 'tok-1', 'sessie in de body');
   assert.deepEqual(JSON.parse(v.opt.body).verzoeken[1], { pad: '/movie/12', params: { language: 'en-US', page: '2' } }, 'params als tekst');
   assert.equal(a.id, 11); assert.equal(b._at, 1.7e12);
   assert.equal(metaOf(a).at, 1.7e12, 'de 6-maandenregel telt vanaf de ophaaldatum op de server');

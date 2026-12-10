@@ -134,6 +134,7 @@ test('OPTIONS en CORS: alleen de app, de dev-server en GitHub Pages', async () =
   const { f } = maak();
   const r = await f(vraag(undefined, { methode: 'OPTIONS' }));
   assert.equal(r.status, 200); assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
+  assert.equal(r.headers.get('Access-Control-Max-Age'), '86400', 'preflight onthouden');
   assert.equal(cors('http://mijn-mac.local:5173')['Access-Control-Allow-Origin'], 'http://mijn-mac.local:5173');
   assert.equal(cors('https://superlaulau001.github.io')['Access-Control-Allow-Origin'], 'https://superlaulau001.github.io');
   assert.equal(cors('https://evil.example')['Access-Control-Allow-Origin'], undefined);
@@ -195,3 +196,16 @@ test('verkeerde body: 400', async () => {
   const r = await f(new Request('https://x.supabase.co/functions/v1/tmdb', { method: 'POST', headers: { Authorization: 'Bearer goed' }, body: '{kapot' }));
   assert.equal(r.status, 400);
 });
+
+test('sessie in de body (eenvoudig verzoek zonder headers) werkt ook; Server-Timing meet de delen', async () => {
+  const { f, tmdb } = maak();
+  const r = await f(new Request('https://x.supabase.co/functions/v1/tmdb', { method: 'POST', headers: { 'Content-Type': 'text/plain', Origin: 'capacitor://localhost' },
+    body: JSON.stringify({ token: 'goed', verzoeken: [{ pad: '/movie/7' }] }) }));
+  assert.equal(r.status, 200); assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
+  assert.equal((await r.json()).antwoorden[0].status, 200); assert.equal(tmdb.urls.length, 1);
+  for (const deel of ['sessie', 'cache', 'tmdb', 'totaal']) assert.match(r.headers.get('Server-Timing'), new RegExp(deel + ';dur=\\d+'), deel);
+  const fout = await f(new Request('https://x.supabase.co/functions/v1/tmdb', { method: 'POST', body: JSON.stringify({ token: 'fout', verzoeken: [{ pad: '/movie/7' }] }) }));
+  assert.equal(fout.status, 401, 'verkeerde sessie in de body: 401');
+  assert.equal(tmdb.urls.length, 1, 'en niets naar TMDB');
+});
+

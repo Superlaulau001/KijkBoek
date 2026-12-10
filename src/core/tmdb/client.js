@@ -25,7 +25,7 @@ export const tmdbLang = () => TMDB.language;
 export const tmdbRegion = regio;
 
 /** Via de Edge Function? Alleen met de vlag en een ingelogd account (de functie wil een sessie). */
-const viaServer = () => flags.tmdbServer && flags.accounts && !!onthoudenAccount();
+export const viaServer = () => flags.tmdbServer && flags.accounts && !!onthoudenAccount();
 
 /** Verbinding met TMDB (of de server) en de posterserver alvast opbouwen: de eerste lijst na het openen komt dan sneller.
  *  (API via fetch = CORS, dus crossorigin; posters via <img> zonder.) */
@@ -56,8 +56,8 @@ async function stuurBundel(verzoeken) {
   if (!token) throw fout('niet ingelogd', { tijdelijk: true });
   let r;
   try {
-    r = await rem(() => fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ verzoeken }),
-      headers: { Authorization: 'Bearer ' + token, apikey: SUPABASE.key, 'Content-Type': 'application/json' } }));
+    // 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers): geen preflight, dus een rondje minder
+    r = await rem(() => fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }), headers: { 'Content-Type': 'text/plain' } }));
   } catch (e) { e.tijdelijk = true; throw e }
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));

@@ -1,9 +1,10 @@
 // Edge Function tmdb: de app vraagt TMDB-gegevens via de server, zodat de TMDB-sleutel nooit in de app staat.
 // Los van Deno, zodat hij in Node te testen is (test/tmdb-functie.test.js); index.ts maakt de database-koppeling.
 //
-// - Alleen POST en alleen ingelogd (Authorization: Bearer <access token>). verify_jwt staat uit (config.jsonc): met de
-//   nieuwe API-sleutels controleren we de sessie zelf (wie()).
-// - Body {verzoeken: [{pad, params}, …]}, hooguit 20 (een bundel = één aanroep). Antwoord {antwoorden: [...]} in dezelfde
+// - Alleen POST en alleen ingelogd: de sessie (access token) in de body als {token}, of als Authorization: Bearer.
+//   verify_jwt staat uit (config.jsonc): de functie controleert de sessie zelf (wie()). De app stuurt text/plain zonder
+//   eigen headers, zodat de browser geen preflight doet (scheelt een rondje per verzoek).
+// - Body {token, verzoeken: [{pad, params}, …]}, hooguit 20 (een bundel = één aanroep). Antwoord {antwoorden: [...]} in dezelfde
 //   volgorde, per verzoek {status: 200, data, at} of {status, fout}. at = wanneer de server het bij TMDB ophaalde (ms).
 // - Eerst tmdb_cache, de rest bij TMDB met de token als Authorization-header (niet in de URL, dus niet in logboeken).
 //   Naar TMDB toe dezelfde rem als in de app (rem.js: hooguit 8 tegelijk per instantie, 429 respecteren).
@@ -51,28 +52,42 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
   }
 
   return async function verwerk(req) {
-    const h = cors(req.headers.get('Origin'));
-    const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...h, 'Content-Type': 'application/json' } });
-    if (req.method === 'OPTIONS') return new Response('ok', { headers: h });
+    const h = cors(req.headers.get('Origin')), t0 = Date.now(), tijd = {};
+    const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...h, 'Content-Type': 'application/json',
+      'Server-Timing': Object.entries(tijd).map(([k, v]) => `${k};dur=${v}`).concat(`totaal;dur=${Date.now() - t0}`).join(', ') } });
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: { ...h, 'Access-Control-Max-Age': '86400' } });
     if (req.method !== 'POST') return antwoord(405, { fout: 'methode' });
-    const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('Authorization') || '');
-    if (!m) return antwoord(401, { fout: 'niet-ingelogd' });
-    let id;
-    try { id = await wie(m[1]) } catch (e) { return antwoord(503, { fout: 'auth' }) }
-    if (!id) return antwoord(401, { fout: 'niet-ingelogd' });
-    if (await tmdbUit()) return antwoord(503, { fout: 'tmdb-uit' });
 
-    let body;
-    try { body = await req.json() } catch (e) { return antwoord(400, { fout: 'verzoek' }) }
+    // De app stuurt een 'eenvoudig' verzoek (text/plain, sessie in de body): dan doet de browser geen extra
+    // toestemmingsrondje (preflight) vooraf. Een Authorization-header mag ook (tools/tmdb-test.mjs).
+    let body = null;
+    try { body = JSON.parse(await req.text()) } catch (e) { body = null }
+    const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('Authorization') || '');
+    const jwt = m ? m[1] : body && typeof body.token === 'string' ? body.token : '';
+    if (!jwt) return antwoord(401, { fout: 'niet-ingelogd' });
     const lijst = body && body.verzoeken;
-    if (!Array.isArray(lijst) || !lijst.length || lijst.length > MAX_VERZOEKEN) return antwoord(400, { fout: 'verzoek' });
-    const goed = lijst.map(controleer);
+    const geldig = Array.isArray(lijst) && lijst.length > 0 && lijst.length <= MAX_VERZOEKEN;
+    const goed = geldig ? lijst.map(controleer) : [];
     const sleutels = goed.map(v => (v ? sleutelVan(v) : null));
     const uniek = [...new Set(sleutels.filter(Boolean))];
 
+    // eerst de sessie (lokaal gecontroleerd, 0-2 ms), dan noodknop en cache tegelijk: zonder geldige sessie kost een
+    // verzoek de database niets, en de twee databasevragen gaan niet na elkaar
+    const meet = (naam, p) => { const t = Date.now(); return p.finally(() => { tijd[naam] = Date.now() - t }) };
+    let id;
+    try { id = await meet('sessie', Promise.resolve().then(() => wie(jwt))) } catch (e) { return antwoord(503, { fout: 'auth' }) }
+    if (!id) return antwoord(401, { fout: 'niet-ingelogd' });
+    if (!geldig) return antwoord(400, { fout: 'verzoek' });
+    const [uit, cacheUit] = await Promise.allSettled([
+      tmdbUit(),
+      uniek.length ? meet('cache', Promise.resolve().then(() => db.lees(uniek, nu()))) : Promise.resolve(new Map())
+    ]);
+    if (uit.status === 'fulfilled' && uit.value) return antwoord(503, { fout: 'tmdb-uit' });
     let gevonden = new Map();
-    if (uniek.length) try { gevonden = await db.lees(uniek, nu()) } catch (e) { log.error('tmdb_cache lezen mislukt:', e && e.message) }
-    const vers = new Map(), nieuw = [];
+    if (cacheUit.status === 'fulfilled') gevonden = cacheUit.value;
+    else log.error('tmdb_cache lezen mislukt:', cacheUit.reason && cacheUit.reason.message);
+
+    const vers = new Map(), nieuw = [], tTmdb = Date.now();
     await Promise.all(uniek.filter(k => !gevonden.has(k)).map(async k => {
       const v = goed[sleutels.indexOf(k)];
       const a = { ...(await vraagTmdb(v)), at: nu() };
@@ -80,6 +95,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
       if (bewaarbaar(a.status, a.status === 200 ? JSON.stringify(a.data) : '')) nieuw.push({ sleutel: k, data: a.data, at: a.at, geldig_tot: a.at + geldigheid(v) });
     }));
 
+    if (vers.size) tijd.tmdb = Date.now() - tTmdb;
     let uitCache = 0;
     const antwoorden = sleutels.map(k => {
       if (!k) return { status: 400, fout: 'niet-toegestaan' };
