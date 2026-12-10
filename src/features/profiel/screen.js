@@ -8,6 +8,7 @@ import { svg, starI } from '../../ui/icon.js';
 import { card4 } from '../film/parts.js';
 import { listsRow } from '../lijsten/screen.js';
 import { profileStats, makers, myFilms, years, recentMilestones } from './logic.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 function profileTop() {
   const s = profileStats(), mk = makers();
@@ -22,14 +23,14 @@ function profileTop() {
 
 function ratingsFilms() {
   const r = myFilms();
-  if (!r.length) return `<div class="empty"><b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}</div>`;
+  if (!r.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}</div>`;
   return `<div class="csort">${['cijfer', 'datum', 'titel'].map(k => `<button class="pill${S.sort === k ? ' on' : ''}" data-sort="${k}">${t('profiel.sort.' + k)}</button>`).join('')}</div>
   <div class="g4grid">${r.map(d => card4(d.id, d.t, d.rating, d.custom)).join('')}</div>`;
 }
 
 function ratingsYears() {
   const ys = years();
-  if (!ys.length) return `<div class="empty"><b>${t('profiel.nogGeenJaar')}</b>${t('profiel.nogGeenJaarUitleg')}</div>`;
+  if (!ys.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenJaar')}</b>${t('profiel.nogGeenJaarUitleg')}</div>`;
   const chev = svg('back', 2.2).replace('<svg', '<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"');
   const ms = recentMilestones();
   return `<div class="ylist">${ys.map(({ y, n }) => `<button class="yearcard" data-wrapped="${y}"><span class="num">${y}</span><span><b>${t('profiel.jaaroverzicht')}</b>${t('profiel.keerGekeken', { n })}</span>${chev}</button>`).join('')}</div>

@@ -16,3 +16,10 @@
 @media (prefers-reduced-motion: reduce) { .skelet .po, .skelet-regel { animation: none; } }
 /* Resultaten van het vorige filter, terwijl de nieuwe laden. */
 .verouderd { opacity: .45; pointer-events: none; transition: opacity var(--duur-normaal); }
+
+/* Mascotte (ui/mascotte.js): het maatje. Zonder maat in de HTML bepaalt de plek hier hoe groot hij is. */
+.mascotte { flex: none; }
+.empty .mascotte { width: var(--mascotte-leeg); height: var(--mascotte-leeg); margin: 0 auto var(--ruimte-3); }
+/* in de korte melding: klein naast de tekst; de melding blijft (bijna) even hoog */
+.toast.met-maatje { display: flex; align-items: center; gap: var(--ruimte-2); padding-left: var(--ruimte-3); width: max-content; text-align: left; }
+.toast .mascotte { width: var(--mascotte-melding); height: var(--mascotte-melding); margin: calc(-1 * var(--ruimte-2)) 0; }

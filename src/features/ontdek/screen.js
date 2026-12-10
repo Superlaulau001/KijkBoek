@@ -6,6 +6,7 @@ import { svg } from '../../ui/icon.js';
 import { skeletLijst } from '../../ui/skelet.js';
 import { pimg, addwBtn } from '../film/parts.js';
 import { tmdbOn, shelves, stateOf } from './logic.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 function dcard(x) {
   const td = today(), soon = x.d > td;
@@ -19,8 +20,8 @@ function feed(sh) {
   if (D.items.length) return `<h2 class="sec">${t(sh.titel)}</h2>` + D.items.map(dcard).join('')
     + (D.busy ? skeletLijst(2) : D.page < D.pages ? `<button class="more" data-dmore="${sh.id}">${t('ontdek.meerFilms')}</button>` : '');
   if (D.busy) return `<h2 class="sec">${t(sh.titel)}</h2>` + skeletLijst(3);
-  if (D.err) return `<div class="empty"><b>${t('ontdek.fout')}</b>${t(navigator.onLine ? 'ontdek.probeerOpnieuw' : 'ontdek.internetNodig')}<br><button class="pill" style="margin-top:12px" data-dretry="${sh.id}">${t('zoeken.opnieuw')}</button></div>`;
-  return `<div class="empty"><b>${t('zoeken.nietsGevonden')}</b>${t('ontdek.anderGenre')}</div>`;
+  if (D.err) return `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('ontdek.fout')}</b>${t(navigator.onLine ? 'ontdek.probeerOpnieuw' : 'ontdek.internetNodig')}<br><button class="pill" style="margin-top:12px" data-dretry="${sh.id}">${t('zoeken.opnieuw')}</button></div>`;
+  return `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.nietsGevonden')}</b>${t('ontdek.anderGenre')}</div>`;
 }
 
 export function viewDiscover(m) {

@@ -72,6 +72,22 @@
   /* Vrienden-demo: kleuren van de avatars */
   --demo-1:#F0766B; --demo-2:#7FB4FF; --demo-3:#E7B75F; --demo-4:#7ED3A5; --demo-5:#C39BF0;
 
+  /* Mascotte (het maatje, src/ui/mascotte/): vaste kleuren, los van het thema. Zie docs/mascotte.md ('Kleur'). */
+  --mascotte-lijn:#0A0D12; --mascotte-zwart:#000000; --mascotte-wit:#FFFFFF; --mascotte-randlicht:#7FB4FF; --mascotte-accent:#FFC857;
+  --mascotte-bord-1:#363E4E; --mascotte-bord-2:#191D25; --mascotte-bord-diep:#0B0E13;
+  --mascotte-strepen-licht:#F3F0E8; --mascotte-strepen-donker:#15181E;
+  --mascotte-oog-1:#FFFFFF; --mascotte-oog-2:#EEF2F7; --mascotte-oog-3:#C3CCD9; --mascotte-pupil:#12151B;
+  --mascotte-lid-1:#E6EBF2; --mascotte-lid-2:#AEB8C7;
+  --mascotte-mond-1:#2A0811; --mascotte-mond-2:#7A2033; --mascotte-keel:#14040A; --mascotte-tong:#F0646E;
+  --mascotte-ledemaat:#535D71; --mascotte-hand-1:#FFFFFF; --mascotte-hand-2:#D9D4C8; --mascotte-schoen:#15181E;
+  --mascotte-metaal-1:#F6F8FB; --mascotte-metaal-2:#77829A; --mascotte-traan-1:#CFEAFF; --mascotte-traan-2:#6FB6F2;
+  --mascotte-confetti-1:#FFC857; --mascotte-confetti-2:#7FB4FF; --mascotte-confetti-3:#FF8FA3; --mascotte-confetti-4:#F3F0E8; --mascotte-confetti-5:#8FE3B0;
+  --mascotte-zilver-1:#DCE2EA; --mascotte-zilver-2:#8A95A7; --mascotte-film-1:#4A3428; --mascotte-film-2:#1F140E;
+  /* maten van het maatje (zie 'Formaten' in docs/mascotte.md) */
+  --mascotte-leeg: 6rem;      /* 96px: lege lijst of melding */
+  --mascotte-melding: 2.75rem; /* 44px: in de korte melding onderin */
+  --mascotte-keuze: 4.5rem;   /* 72px: keuze in Instellingen */
+
   /* kleuren: licht (neutraal) */
   --kleur-achtergrond: #F6F7F9;
   --kleur-vlak: #FFFFFF;

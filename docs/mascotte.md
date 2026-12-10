@@ -1,7 +1,7 @@
 # Mascotte: de klapper en de spoel (stijlgids)
 
 Twee levende maatjes die bij KijkBoek horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
-Stand: stap 2 af voor beide maatjes (zeven stemmingen, kleine tekening, wisselen). Volgende: stap 3, inbouwen achter `flags.mascotte`, met de keuze voor een maatje in Instellingen (wanneer: nog open). Plan: zie 'Ontwerpfase' in [later.md](later.md).
+Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen. Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
 De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
 ## Keuze
@@ -88,15 +88,15 @@ De code noemt alleen namen (`var(--mascotte-bord-1)` enz., geen hexcodes). In he
 
 Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt één keer, begint waar hij is en eindigt weer in zijn stemming. Stemmingen lopen in ~0,7 s vloeiend in elkaar over (ook midden in een actie).
 
-| Naam | Soort | Wat hij doet | Moment in de app (voorstel, nog niet gekozen) | Feedback-gebeurtenis |
+| Naam | Soort | Wat hij doet | Moment in de app (stap 3) | Trilmoment |
 | --- | --- | --- | --- | --- |
 | rust | stemming | ademen, knipperen, rondkijken | waar hij in beeld is | – |
-| denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken of laden dat > ~1 s duurt | (nieuw) |
-| slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege lijst of dagboek; app lang niet geopend | (nieuw) |
-| verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | fout of offline (kort, vriendelijk) | `fout` |
-| hallo | actie | hupje, zwaaien, klep praat mee | openingsscherm, hooguit 1× per dag | (nieuw) `app-open` |
-| klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd | `film-beoordeeld` |
-| juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …) | `mijlpaal` |
+| denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken zonder resultaat (Zoeken, bladeren, Ontdek); later ook laden dat > ~1 s duurt | – |
+| slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege kijklijst, lijst, dagboek, Cijfers en reviews | – |
+| verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | laden mislukt (Ontdek, reviews) | – |
+| hallo | actie | hupje, zwaaien, klep praat mee | welkom op Start (nog geen films; 1× per keer dat de app open is, `eenKeer`) en bij kiezen in Instellingen; later eventueel 1× per dag | – |
+| klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd: in de melding onderin (niet bij alleen bijwerken) | `mascotte-klap` |
+| juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …): in de melding onderin | `mascotte-landing`, `mascotte-klapje` |
 
 Vanzelf bij het wisselen: **gaap** (naar slapen), **wakker** (uit slapen: knippert zich wakker en kijkt rond), **traantje** (naar verdrietig, één keer).
 
@@ -135,9 +135,21 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - `landing`: na de sprong.
   - `klapje`: de mini-klapjes bij juichen.
 
-  In de app komt één luisteraar die `feedback('mascotte-' + naam)` aanroept, met de trillingen in `core/feedback/config.js`. Alleen poppetjes in beeld sturen seintjes, ook bij 'Verminder beweging'.
+  In de app roept één luisteraar (features/mascotte) `feedback('mascotte-klap')`, `'mascotte-landing'` of `'mascotte-klapje'` aan, met de trillingen in `core/feedback/config.js`. Alleen poppetjes in beeld sturen seintjes, ook bij 'Verminder beweging'.
+
+### In de app (stap 3)
+
+- **Schermen** gebruiken `mascotte({ … })` uit `src/ui/mascotte.js` (klein bestand). Bij `flags.mascotte` uit geeft dat `''`. Extra optie `eenKeer: 'naam'`: de actie speelt maar één keer per keer dat de app open is, want schermen worden vaak opnieuw getekend.
+- **Pas laden als nodig**: `startMascottes()` kijkt of er een `[data-mascotte]` verschijnt en laadt dan pas de motor (`src/ui/mascotte/`, een eigen bestand van ~11 KB gzip; de service worker bewaart het voor offline).
+- **Lege schermen**: het poppetje staat bovenaan `.empty` (96 px, `--mascotte-leeg`).
+- **Melding**: `toast(tekst, { voor: mascotte({ actie: 'klap' }) })` zet hem klein (44 px) vóór de tekst. Na het verdwijnen wordt de melding leeggemaakt, zodat het poppetje stopt.
+- **Keuze** (features/mascotte): Instellingen → 'Je maatje', twee knoppen met elk hun eigen maatje (`figuur` vast). Bewaard als voorkeur `mascotte` in `core/store`: lokaal (IndexedDB, dus bij het opstarten meteen het goede maatje, vóór het eerste scherm) en straks via sync in het account. Zit ook in 'Mijn gegevens downloaden' (`exportAll().mascotte`). Na 'Alles wissen' weer de klapper.
+- **Kleuren en maten** staan in `src/styles/tokens.css` (`--mascotte-*`), los van het thema.
 
 ### Opbouw in de app (`src/ui/mascotte/`, elk bestand < 300 regels)
+
+- `hulp.js`: rekenen, easing, `minder()` ('Verminder beweging') en de kleurnamen (`K`, `U`, `kl`).
+- `deeltjes.js`: klapstreepjes, confetti, denkbelletjes, zzz, traan en `moment()`.
 
 - `rig.js`: de gedeelde SVG-delen (`DEFS`, ogen, armpjes, beentjes, de twee soorten mond, `bouwRig`) en `teken()`, dat de getallen erop zet:
   - `y, rot, sx, sy` (lijf);
@@ -158,8 +170,8 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - eventueel `knopen(svg)` en `teken(it, p, k)` voor iets eigens, zoals de draaiende gaten van de spoel (`it.spin` loopt vanzelf op als hij blij is of praat).
   - Denkbelletjes, zzz en de traan volgen vanzelf de ogen.
   - **Nieuw maatje**: één figuur-bestand en zijn kleuren in `tokens.css`. De bewegingen, deeltjes, trilmomenten en de API blijven ongewijzigd.
-- `motor.js`: `tick()` (mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes) en de klok.
-- `index.js`: `Poppetje`, `mascotte()`, `startMascottes()`, `mascotteVan()`, `speelAlle()` en `kiesFiguur()`. Achter `flags.mascotte`.
+- `motor.js`: `tick()` (mengt stemmingen, legt de actie erover, veren voor armpjes en beentjes, deeltjes), `Poppetje` (één poppetje), de klok en de gekozen figuur (`keuze`).
+- `index.js`: `startMascottes()`, `mascotteVan()`, `speelAlle()` en `kiesFiguur()`. Wordt geladen door `src/ui/mascotte.js` (achter `flags.mascotte`).
 
 ### Zuinig en netjes
 
@@ -189,3 +201,4 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - Ronde 1 had vijf kandidaten; keuze de spoel. Ronde 2 bood vijf spoelversies, ronde 3 het origineel tegenover 'rond en klein'; keuze 'rond en klein'.
   - De motor kreeg figuren: de klapper is er één van, de spoel de tweede. Ook nieuw: `kiesFiguur()`, `data-mascotte-figuur`, eigen kaders per figuur, en denkbelletjes, zzz en traan die de ogen volgen.
   - De klapper is hierdoor niet veranderd. Gecontroleerd met dezelfde willekeur en klok: in 11 situaties waren alle 22 poppetjes teken voor teken gelijk aan de versie ervoor.
+- Stap 3 (10 december 2026): ingebouwd. De motor kwam ongewijzigd uit het concept, alleen opgesplitst. Het maatje staat op lege schermen en in de melding na een gelogde film of mijlpaal; de keuze staat in Instellingen. Rooktest nl, en en v2: 0 fouten.

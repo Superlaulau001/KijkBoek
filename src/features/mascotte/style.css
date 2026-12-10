@@ -1,0 +1,10 @@
+/* Mascotte: de keuze in Instellingen. Alleen tokens uit src/styles/tokens.css. */
+.maatjes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ruimte-3); }
+.maatje {
+  display: flex; flex-direction: column; align-items: center; gap: var(--ruimte-1);
+  padding: var(--ruimte-3) var(--ruimte-2) var(--ruimte-2); border-radius: var(--radius-lg);
+  background: var(--kleur-vlak); border: 2px solid transparent; color: var(--kleur-tekst-zacht);
+  font: 600 var(--tekst-md) var(--font-tekst); transition: border-color var(--duur-normaal) var(--ease);
+}
+.maatje .mascotte { width: var(--mascotte-keuze); height: var(--mascotte-keuze); }
+.maatje.on { border-color: var(--kleur-accent); color: var(--kleur-tekst); }

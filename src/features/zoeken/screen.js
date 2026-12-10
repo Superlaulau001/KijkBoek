@@ -11,6 +11,7 @@ import { posterCard } from '../../ui/card.js';
 import { pimg, phHtml, filmRow } from '../film/parts.js';
 import { tmdbOn, hasServices, results, catalogInfo, BR, brFresh, brMaybeLoad } from './logic.js';
 import { genres, runtimeKeys, activeChips, anyFree, kprofs } from './filters.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 let kp = [];
 /** Kijkprofiel i (zoals laatst getoond). */
@@ -30,7 +31,7 @@ export function renderResults() {
   if (!S.q.trim()) { res.innerHTML = browseHtml(); brMaybeLoad(brDone); return }
   const r = results();
   if (r.wacht) { res.innerHTML = `<p class="hint">${t({ laden: 'zoeken.catalogusLaden', online: 'zoeken.zoektOnline', offline: 'zoeken.alleenOnline' }[r.wacht] || 'zoeken.catalogusFout')}</p>`; return }
-  res.innerHTML = (r.rows.length ? `<ul class="list">${r.rows.map(x => filmRow(x.f, x.sub)).join('')}</ul>` : `<div class="empty"><b>${t('zoeken.nietsGevonden')}</b>${t('zoeken.nietsGevondenUitleg')}</div>`)
+  res.innerHTML = (r.rows.length ? `<ul class="list">${r.rows.map(x => filmRow(x.f, x.sub)).join('')}</ul>` : `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.nietsGevonden')}</b>${t('zoeken.nietsGevondenUitleg')}</div>`)
     + (r.meer ? `<button class="more" data-act="more">${t('zoeken.meerResultaten')}</button>` : '');
 }
 
@@ -67,7 +68,7 @@ function browseHtml() {
   if (!ch.length) return (c.state === 'ok' ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();
   const state = BR.busy ? (BR.items.length && !BR.oud ? skeletRaster(3) : '')
     : BR.err ? `<div class="notice"><span>${esc(BR.err)}</span><button data-act="bretry">${t('zoeken.opnieuw')}</button></div>`
-      : !BR.items.length && brFresh() ? `<div class="empty"><b>${t('zoeken.geenFilms')}</b>${t('zoeken.geenFilmsUitleg')}</div>`
+      : !BR.items.length && brFresh() ? `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.geenFilms')}</b>${t('zoeken.geenFilmsUitleg')}</div>`
         : BR.page < BR.total ? `<button class="more" data-act="brmore">${t('zoeken.meerFilms')}</button>` : '';
   return `<div class="chips">${ch.map(c => `<button class="chip2" data-frm="${c.k}" aria-label="${t('zoeken.weghalenLabel', { l: esc(c.l) })}">${esc(c.l)}${svg('x', 2.6)}</button>`).join('')}${anyFree() ? `<button class="chip2 add" data-act="fcats">${svg('plus', 2.6)}${t('zoeken.filterKnop')}</button>` : ''}</div>
   ${BR.items.length ? `<div class="grid3${BR.oud ? ' verouderd' : ''}"${BR.oud ? ' aria-busy="true"' : ''}>${BR.items.map(gridCard).join('')}</div>` : BR.busy ? skeletRaster(9) : ''}

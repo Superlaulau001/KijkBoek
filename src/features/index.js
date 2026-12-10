@@ -15,3 +15,4 @@ import './ontdek/index.js';
 import './snelraten/index.js';
 import './vrienden/index.js';
 import './clips/index.js';
+import './mascotte/index.js';

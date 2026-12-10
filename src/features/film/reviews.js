@@ -8,6 +8,7 @@ import { keyBad } from '../../core/tmdb/meta.js';
 import { openSheet, topS, drawTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
 import { samenvoegen } from './reviewbronnen.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
 
@@ -58,8 +59,8 @@ export function drawReviews(desc) {
   const laden = metTmdb && (!st || (st.busy && !st.items.length)), fout = !!(st && st.err && !st.items.length);
   if (!eigen.length) {
     if (laden) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + skelet(3) + '</div>', true); return }
-    if (fout) { openSheet(head + `<div class="empty"><b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
-    if (!st || !st.items.length) { openSheet(head + `<div class="empty"><b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
+    if (fout) { openSheet(head + `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
+    if (!st || !st.items.length) { openSheet(head + `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
   }
   const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })) : [];
   const fade = desc.wasLoading; desc.wasLoading = false;

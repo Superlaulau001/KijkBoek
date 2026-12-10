@@ -12,5 +12,10 @@ export const FEEDBACK = {
   'sheet-open': {},
   'mijlpaal': { haptic: 'gelukt' },
   'gelukt': {},
+  // het maatje (features/mascotte): op het moment zelf, niet aan het begin van de actie
+  'mascotte-klap': { haptic: 'licht' },      // klep (of mond van de spoel) klapt dicht
+  'mascotte-landing': { haptic: 'licht' },   // landing na de sprong bij juichen
+  'mascotte-klapje': { haptic: 'selectie' }, // de mini-klapjes bij juichen
+  'maatje-gekozen': { haptic: 'selectie' },  // ander maatje gekozen in Instellingen
   'fout': { haptic: 'fout' }
 };

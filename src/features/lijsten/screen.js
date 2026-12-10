@@ -10,6 +10,7 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, card4 } from '../film/parts.js';
 import { lists, listOf, inList, itemTitle, coverOf } from './logic.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 const count = L => t('lijsten.aantal', { n: L.items.length });
 function coverCell(it) {
@@ -57,5 +58,5 @@ export function drawList(desc) {
   openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${count(L)}</div>
   <div class="ltools"><button class="pill${desc.ren ? ' on' : ''}" data-act="lren">${t('lijsten.naamWijzigen')}</button>${L.items.length ? `<button class="pill${desc.edit ? ' on' : ''}" data-act="ledit">${desc.edit ? t('lijsten.klaar') : t('lijsten.filmsWeghalen')}</button>` : ''}<button class="pill dng" data-act="ldel">${desc.confirm ? t('lijsten.nogmaals') : t('lijsten.verwijderen')}</button></div>
   ${desc.ren ? lnewHtml(L.name, t('lijsten.bewaren')) : ''}
-  ${L.items.length ? `<div class="g4grid${desc.edit ? ' edit' : ''}">${cards}</div>` : `<div class="empty"><b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}`, { tall: true });
+  ${L.items.length ? `<div class="g4grid${desc.edit ? ' edit' : ''}">${cards}</div>` : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}`, { tall: true });
 }

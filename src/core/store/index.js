@@ -31,7 +31,7 @@ const metaReserve = new Map();   // alleen in reserve-modus: TMDB-cache in het g
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
 
-const PREFS = ['mensen', 'diensten', 'swipeNee'];
+const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gekozen maatje (features/mascotte)
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
@@ -156,7 +156,7 @@ export const store = {
   },
 
   prefs: {
-    /** Voorkeur uit de cache (direct). Namen: mensen, diensten, swipeNee. */
+    /** Voorkeur uit de cache (direct). Namen: mensen, diensten, swipeNee, mascotte. */
     get(name, def) { checkPref(name); const v = prefs.get(name); return v ?? def; },
     /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
     async set(name, value) {
@@ -182,13 +182,13 @@ export const store = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
   /** Al je gegevens in één object ('Mijn gegevens downloaden', AVG). Zelfde vorm als de backup (versie 2);
-   *  swipeNee en instellingen kwamen er later bij (oude backups zonder die velden blijven geldig). */
+   *  swipeNee, instellingen en mascotte kwamen er later bij (oude backups zonder die velden blijven geldig). */
   exportAll() {
     return {
       app: 'KijkBoek', versie: 2, gemaakt: new Date().toISOString(),
       films: alleFilms(), lijsten: store.lists.all(),
       diensten: store.prefs.get('diensten', []), mensen: store.prefs.get('mensen', []),
-      swipeNee: store.prefs.get('swipeNee', []), instellingen: alleInstellingen()
+      swipeNee: store.prefs.get('swipeNee', []), mascotte: store.prefs.get('mascotte', null), instellingen: alleInstellingen()
     };
   },
 

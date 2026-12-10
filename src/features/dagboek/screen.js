@@ -7,12 +7,13 @@ import { svg, starI } from '../../ui/icon.js';
 import { posterBadge as pbadge } from '../../ui/stars.js';
 import { pimg, phHtml, card4, personRow } from '../film/parts.js';
 import { yearLogs, yearStats } from './logic.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 export function drawYLog(desc) {
   const ent = yearLogs(desc.y).reverse();   // eerst gekeken eerst
   openSheet(`<h3 class="mq" style="font-size:34px">${t('dagboek.logboek', { y: desc.y })}</h3><div class="sub">${t('dagboek.keerGekeken', { n: ent.length })}</div>`
     + (ent.length ? `<div class="g4grid">${ent.map(({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ' · ' + t('film.herkeken') : ''))).join('')}</div>`
-      : `<div class="empty"><b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
+      : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
 }
 
 const pr = e => e ? `<ul class="people">${personRow({ id: e.id, name: e.name, ph: e.ph, sum: e.sum, n: e.c || 1 }, t('dagboek.filmsDitJaar', { n: e.n }))}</ul>` : '';

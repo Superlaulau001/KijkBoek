@@ -37,6 +37,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `import` | Letterboxd-import | onderdeel van Instellingen |
 | `dev` | Backup export/import (alleen `flags.devBackup`) | onderdeel van Instellingen en Start |
 | `clips` | Trailers via YouTube, staat uit (`flags.clips`) | tab `clips` (geen knop) |
+| `mascotte` | Het maatje (klapper of spoel): keuze, bewaarde voorkeur, trilmomenten (`flags.mascotte`); motor in `ui/mascotte/` | onderdeel van Instellingen |
 
 Een feature mag `logic.js`, `parts.js` of `screen.js` van een andere feature importeren (bijv. `film/parts.js` voor posters en filmrijen, `film/actions.js` voor `openFilm`). Gaat de afhankelijkheid de andere kant op, gebruik dan een koppelpunt (hieronder).
 
@@ -107,6 +108,7 @@ Tabs, sheets, uitnodigingslinks, pushmeldingen en gedeelde filmkaarten gebruiken
 - `core/settings`: taal ('auto' = toesteltaal), regio, feedback-schakelaars. Lees de regio altijd via `regio()` (geeft 'NL' zolang `flags.regioUS` uit staat), nooit de ruwe instelling.
 - `src/flags.js`: alle vlaggen; later te overschrijven vanuit Supabase.
 - `core/tmdb/geheugen`: kort geheugen voor TMDB-antwoorden (15 minuten, max 150, alleen in het geheugen, dus buiten de 6-maandenregel); gelijke verzoeken tegelijk worden één verzoek. `tmdb()` gebruikt het standaard; `meta.js` niet (`{ geheugen: false }`), want die bewaart filmrecords zelf. `client.js` bouwt ook de voorverbinding (preconnect) met TMDB en de posterserver op.
+- `ui/mascotte.js` + `ui/mascotte/`: het maatje. Schermen zetten hem neer met `mascotte({staat, actie})`; de motor laadt pas als er een poppetje op het scherm komt. Zie [mascotte.md](mascotte.md).
 - `ui/skelet`: plaatshouders tijdens het laden (`skeletRaster`, `skeletLijst`) in de vorm van de echte kaarten. Zoeken houdt bij een gewijzigd filter de vorige films gedimd in beeld (`BR.oud`, klasse `verouderd`) tot de nieuwe er zijn; Zoeken haalt bij openen het seizoensfilter van nu alvast op (`voorlaadSeizoen`).
 - `core/platform`: `isNative()` (true in de iOS-app). Alleen gebruiken als iets echt anders moet in de app, zoals de service worker (`core/pwa`, alleen op het web) en de postercache (`core/posters`, alleen in de app).
 - `core/posters` + `core/posterbakken`: posters bewaren. Op het web doet de service worker dat, in de iOS-app `core/posters` (achter `flags.posterCacheNative`): `ui/poster.js` zet daar `data-pc` in plaats van `src`, de module vult een blob-URL in uit de Cache API. Beide gebruiken dezelfde bakken per 90 dagen uit `core/posterbakken.js` (nooit ouder dan 180 dagen); `tools/pwa-plugin.js` zet die regels in `sw.js`.

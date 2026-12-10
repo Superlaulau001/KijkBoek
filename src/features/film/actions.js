@@ -6,6 +6,7 @@ import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, setRewatch, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawFilm, drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
@@ -16,6 +17,8 @@ import { feedback } from '../../core/feedback/index.js';
 /** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
 
+// het maatje in de melding: klapt bij een gelogde film, juicht bij een mijlpaal (niets bij alleen bijwerken)
+const maatje = r => r.soort === 'bijgewerkt' ? '' : mascotte({ actie: r.soort === 'mijlpaal' ? 'juich' : 'klap' });
 const melding = r => r.soort === 'mijlpaal' ? t('film.mijlpaal', { m: r.mijlpaal.lbl.charAt(0).toLowerCase() + r.mijlpaal.lbl.slice(1) }) : t('film.melding.' + r.soort);
 
 registerAttrs({
@@ -45,7 +48,7 @@ registerActions({
     const c = cur(); if (!c) return;
     const r = await bewaar(c); if (!r) return;
     feedback(r.soort === 'mijlpaal' ? 'mijlpaal' : 'film-beoordeeld');
-    closeSheet(); render(); toast(melding(r));
+    closeSheet(); render(); toast(melding(r), { voor: maatje(r) });
   },
   seen() { const c = cur(); if (!c) return; c.seen = true; drawKeep(); const sb = $('.scorebox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
   async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); drawKeep() } },

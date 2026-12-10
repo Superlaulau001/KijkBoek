@@ -12,6 +12,7 @@ import { filmCard } from '../../ui/filmcard.js';
 import { pimg, phHtml, poster, bigPoster, filmRow, addwBtn } from '../film/parts.js';
 import { tmdbOn, hasServices, shelfItems, because } from './logic.js';
 import { forYou, monthStats, recentFilms, favFilms } from './foryou.js';
+import { mascotte } from '../../ui/mascotte.js';
 
 const cards = [];
 /** Kaart op de startpagina, onder 'Voor jou vandaag'. order: laag = hoger op de pagina. fn() → html of ''. */
@@ -51,7 +52,7 @@ function favGrid() {
 }
 function recentShelf() {
   const r = recentFilms();
-  if (!r.length) return `<div class="empty"><b>${t('start.welkom', { app: APP_NAME })}</b>${t('start.welkomUitleg')}</div>`;
+  if (!r.length) return `<div class="empty">${mascotte({ staat: 'rust', actie: 'hallo', eenKeer: 'welkom' })}<b>${t('start.welkom', { app: APP_NAME })}</b>${t('start.welkomUitleg')}</div>`;
   return tmdbOn() ? `<h2 class="sec">${t('start.laatstGezien')}</h2><div class="hscroll shelf">${r.map(d => `<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, d.t)}${pbadge(d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
     : `<h2 class="sec">${t('start.laatstGezien')}</h2><ul class="list">${r.map(d => filmRow({ id: d.id, t: d.t, custom: d.custom })).join('')}</ul>`;
 }
