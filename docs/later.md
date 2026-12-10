@@ -5,7 +5,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 ## Ontwerpfase
 
 - **Wensen van Laurens (10 december, tijdens de accounttest):**
-  - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account').
+  - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account'). 'Alles wissen' en 'Account verwijderen' zijn nu twee rode knoppen en daardoor verwarrend: duidelijk scheiden (bijv. 'Opnieuw beginnen' en helemaal onderaan apart 'Account verwijderen').
   - Startpagina bij de eerste keer openen (nog geen films beoordeeld): meteen aanbevelingen tonen, zonder dat je eerst iets hoeft te beoordelen (bijv. populair, nieuw en de curated NL-lijsten; filmgegevens straks via de server, fase 1 stap 7–8).
   - De knop 'Snel raten' klein rechtsboven.
   - De mascotte wijst bij die eerste keer naar die knop ("hier kun je snel raten"); zie [mascotte.md](mascotte.md).
@@ -92,3 +92,4 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Accounts (fase 1, deel 6): de Edge Function `account-verwijderen` staat CORS `*` toe. Dat is veilig (zonder geldige sessie gebeurt er niets), maar kan bij de release beperkt worden tot de app (`capacitor://localhost`) en de testversie.
 - Accounts (fase 1, deel 6): 'Alles wissen' met een account wist alles van het account (server, dit toestel, andere toestellen), maar niet de instellingen van het toestel (`kb-*`, zoals taal en diensten) en niet de films die niet zijn overgezet. Bewust: zolang `flags.overzetten` uit staat, zijn dat Laurens' echte films. Zodra overzetten aan staat, kan het ook de toestelinstellingen wissen, net als zonder account (`local.wisAlles`, maar zonder de records van andere accounts).
 - Accounts (fase 1, deel 6): een ander toestel dat offline iets wijzigt ná 'Alles wissen' elders, verliest die wijziging bij zijn volgende sync (het hele account wordt daar geleegd). Kan later door records met een nieuwere `updated_at` dan `gewist_op` te bewaren, als dat in de praktijk voorkomt.
+- Accounts (wens van Laurens, 10 december): alle mails in het Engels, ook voor Nederlandse gebruikers. Nu kiezen `supabase/templates/bevestigen.html` en `herstellen.html` nl of en via `.Data.taal` (getest: werkt), en is het onderwerp tweetalig (`config.jsonc`). Later: alleen de Engelse tekst in de sjablonen, Engels onderwerp, daarna `config push`. `taal` in de metadata kan blijven (staat in de download en privacy.html).

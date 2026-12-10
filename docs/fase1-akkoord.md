@@ -1,4 +1,4 @@
-# Fase 1, deel 5 en 6: wat nog op akkoord wacht
+# Fase 1, deel 5 en 6: akkoord en testverslag
 
 Alles hieronder gebeurt alleen op het **testproject** `kijkboek-test` (ref `ozdkidllkamoddzpiedu`). Het echte project blijft
 onaangeroerd, en `flags.overzetten` blijft uit: je echte films gaan niet naar de server.
@@ -20,7 +20,24 @@ Klaargezet op 10 december (Claude, zonder akkoord alleen wat niets verandert: co
   eigen maildienst; daarom Brevo ingesteld, zie `config.jsonc` → `auth.email.smtp`, waarden in `supabase/.env`),
   migratie 2 (17/17 + 32/32), functie (anoniem 401). `config diff`: 0 verschillen. Security Advisor: niets.
 
-## Akkoord nodig, in deze volgorde
+## Getest op 10 december (iPhone + simulator, met Laurens): alles geslaagd
+
+| Stap | Uitkomst |
+| --- | --- |
+| Account maken + code | eerst 'Geen internet': Brevo blokkeerde onbekende IP-adressen (in Brevo uitgezet). Daarna mail in het Nederlands, in de inbox, account gemaakt. De foutmelding was misleidend: nu 'Er ging iets mis bij de server' als het toestel online is |
+| Films, kijklijst, lijst → server | 5 films, 4 kijkbeurten, 1 lijst op de server; 'Alles bijgewerkt' |
+| Tweede toestel (simulator) | alles komt binnen, wijzigingen gaan heen en weer |
+| Offline wijzigen | '1 wijziging wacht', na online 'Alles bijgewerkt', komt op het andere toestel |
+| Gegevens downloaden | bestand bewaard, met account en films |
+| Alles wissen | server leeg (`gewist_op` gezet), simulator leegt zichzelf, daarna gewoon verder synchroniseren |
+| Uitloggen (offline + online) | waarschuwing offline; online meteen de poort, e-mailadres niet meer ingevuld |
+| Wachtwoord vergeten | mail (Nederlands), code + nieuw wachtwoord, ingelogd |
+| Account verwijderen (B) | functie verwijderde B, 0 rijen van B over; inloggen als B lukt niet meer |
+| RLS met twee accounts (`npm run rls:test`) | 34/34 ✓, opgeruimd |
+
+Daarna `flags.accounts` weer uit. Wensen uit de test (alle mails Engels, ontwerp instellingen/eerste start) staan in `later.md`.
+
+## Oorspronkelijke lijst (zoals klaargezet)
 
 ### 1. Instellingen van het inloggen naar het testproject (`config push`)
 ```

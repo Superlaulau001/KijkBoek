@@ -44,6 +44,7 @@
     "gesloten": "Creating new accounts isn't possible right now.",
     "te-vaak": "Too many tries. Wait a few minutes.",
     "offline": "No internet. Try again in a moment.",
+    "server": "Something went wrong on the server. Please try again later.",
     "onbekend": "Something went wrong. Please try again."
   },
   "blokKop": "Account",

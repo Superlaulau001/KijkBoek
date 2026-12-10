@@ -42,9 +42,19 @@ test('foutSoort: Supabase-fouten → korte soorten voor het scherm', () => {
   assert.equal(foutSoort({ code: 'weak_password' }), 'zwak');
   assert.equal(foutSoort({ code: 'otp_expired' }), 'code');
   assert.equal(foutSoort({ code: 'over_email_send_rate_limit', status: 429 }), 'te-vaak');
-  assert.equal(foutSoort({ name: 'AuthRetryableFetchError', status: 0 }), 'offline');
-  assert.equal(foutSoort({ message: 'Load failed' }), 'offline');   // Safari zonder netwerk
-  assert.equal(foutSoort({ code: 'iets_nieuws', status: 500 }), 'onbekend');
+  // verzoek kwam niet terug: alleen 'offline' als het toestel offline is, anders lag het aan de server
+  const echt = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const zetOnline = onLine => Object.defineProperty(globalThis, 'navigator', { value: { onLine }, configurable: true, writable: true });
+  try {
+    zetOnline(false);
+    assert.equal(foutSoort({ name: 'AuthRetryableFetchError', status: 0 }), 'offline');
+    assert.equal(foutSoort({ message: 'Load failed' }), 'offline');   // Safari zonder netwerk
+    zetOnline(true);
+    assert.equal(foutSoort({ message: 'Load failed' }), 'server');    // iPhone: 500 zonder CORS-kop (mailserver weigerde)
+    assert.equal(foutSoort({ name: 'AuthRetryableFetchError', status: 503 }), 'server');
+  } finally { if (echt) Object.defineProperty(globalThis, 'navigator', echt); else delete globalThis.navigator }
+  assert.equal(foutSoort({ code: 'unexpected_failure', status: 500 }), 'server');
+  assert.equal(foutSoort({ code: 'iets_nieuws', status: 400 }), 'onbekend');
   assert.equal(foutSoort(null), null);
 });
 

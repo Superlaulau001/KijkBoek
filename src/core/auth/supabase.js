@@ -17,10 +17,15 @@ export function geefClient() {
 }
 
 /** Supabase-fout → een korte soort voor het scherm. */
+const opToestelOffline = () => globalThis.navigator?.onLine === false;
+
 export function foutSoort(e) {
   if (!e) return null;
   const code = e.code || '', bericht = String(e.message || '').toLowerCase();
-  if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return 'offline';
+  // Verzoek kwam niet (leesbaar) terug. Dat is lang niet altijd 'geen internet': de iPhone blokkeert ook een foutantwoord
+  // van de server zonder CORS-kop (getest: mailserver weigerde → 500 → 'Load failed'). Alleen offline als het toestel dat zegt.
+  if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return opToestelOffline() ? 'offline' : 'server';
+  if (e.status >= 500) return 'server';
   if (code === 'invalid_credentials') return 'gegevens';
   if (code === 'email_not_confirmed') return 'niet-bevestigd';
   if (code === 'weak_password') return 'zwak';
@@ -93,7 +98,7 @@ export const logUit = () => veilig(async () => uit(await geefClient().auth.signO
 export const verwijderAccount = () => veilig(async () => {
   const { error } = await geefClient().functions.invoke('account-verwijderen', { method: 'POST' });
   if (!error) return { ok: true };
-  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') return { fout: 'offline' };
+  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') return { fout: opToestelOffline() ? 'offline' : 'mislukt' };
   const status = error.context && error.context.status;
   return { fout: status === 401 ? 'niet-ingelogd' : 'mislukt' };
 });
