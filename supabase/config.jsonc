@@ -226,7 +226,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 30,   // KijkBoek: met eigen maildienst (Brevo gratis: 300 per dag)
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -269,16 +269,17 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Use a production-ready SMTP server
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
-      // },
+      // KijkBoek: eigen maildienst (Brevo, EU), nodig voor eigen sjablonen op een gratis project (plan-fase1 stap 9).
+      // Login, sleutel en afzender staan alleen in supabase/.env (nooit in git); zie docs/fase1-akkoord.md.
+      "smtp": {
+        "enabled": true,
+        "host": "smtp-relay.brevo.com",
+        "port": 587,
+        "user": "env(SMTP_LOGIN)",
+        "pass": "env(SMTP_SLEUTEL)",
+        "admin_email": "env(SMTP_AFZENDER)",
+        "sender_name": "KijkBoek"
+      },
 
       // KijkBoek: mails met alleen een code (de app vraagt de code; geen links of deep links nodig), nl of en
       "template": {

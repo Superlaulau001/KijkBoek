@@ -14,6 +14,12 @@ Klaargezet op 10 december (Claude, zonder akkoord alleen wat niets verandert: co
 | Migratie 2 + pgTAP in PGlite (lokaal) | 17/17, en migratie 1 nog steeds 32/32 |
 | Edge Function, sessie, schermen | 225 tests in `npm test`, waaronder 5 voor de functie en 16 voor de sessie |
 
+## Uitgevoerd op 10 december (met akkoord)
+
+- Stap 1–3 hieronder: config push (eerst geweigerd: eigen mailsjablonen kunnen op een gratis project alleen met een
+  eigen maildienst; daarom Brevo ingesteld, zie `config.jsonc` → `auth.email.smtp`, waarden in `supabase/.env`),
+  migratie 2 (17/17 + 32/32), functie (anoniem 401). `config diff`: 0 verschillen. Security Advisor: niets.
+
 ## Akkoord nodig, in deze volgorde
 
 ### 1. Instellingen van het inloggen naar het testproject (`config push`)
@@ -58,8 +64,8 @@ Het script zet een testfilm, -kijkbeurt en -lijst van A op de server, laat B pro
 wissen en te overschrijven, en ruimt daarna alles op.
 
 ### 6. Op je iPhone en in de simulator (samen)
-**Mails:** de ingebouwde mail van Supabase stuurt maar een paar mails per uur, en alleen naar adressen van je
-Supabase-team. Dus maar twee echte mails: account maken en wachtwoord vergeten. Niet op 'Stuur opnieuw' tikken.
+**Mails:** via Brevo (eigen maildienst, afzender Laurens' Gmail-adres, tot 30 per uur). Omdat de afzender een
+Gmail-adres is, kan de mail in de spammap belanden: kijk daar ook.
 
 1. **Eerst een verse backup** van je iPhone (Instellingen → backup).
 2. Claude zet `flags.accounts` tijdelijk aan (`flags.overzetten` blijft uit). Jij: `npm run ios`, ▶ in Xcode.
