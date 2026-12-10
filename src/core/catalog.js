@@ -1,13 +1,15 @@
-// De filmlijst (films.json): ~80.000 bekende films (TMDB-id + titel) om offline op titel te zoeken.
-// Wordt bij opstart één keer geladen; daarna werkt zoeken zonder internet.
+// De filmlijst (films.json): ~120.000 bekende films (TMDB-id + titel, ±3,9 MB) om offline op titel te zoeken.
+// Niet bij elke start meteen: ensureCatalog() laadt hem één keer, op een rustig moment na het eerste scherm
+// (main.js) of meteen als Zoeken of de import hem nodig heeft. De service worker bewaart hem, dus ook offline.
 // Het bestand is {datum, bron, films: [[id, titel]]} en wordt elke maand vanzelf ververst (tools/filmlijst.mjs,
 // GitHub Actions). 6-maandenregel: is het ouder dan 180 dagen (of zonder datum), dan gebruikt de app het
 // niet, haalt het uit de offline-opslag, en zoeken gaat alleen nog online via TMDB.
 import { norm } from './format.js';
 import { store } from './store/index.js';
 import { catalogusVerlopen } from './tmdb/bewaar.js';
+import { adem } from './rust.js';
 
-/** state: 'laden' | 'ok' | 'fout' | 'verlopen' */
+/** state: 'laden' (nog niet klaar, ook als het laden nog niet begon) | 'ok' | 'fout' | 'verlopen' */
 export const catalog = { films: [], N: [], C: [], byId: new Map(), state: 'laden' };
 const listeners = new Set();
 
@@ -23,22 +25,33 @@ async function ruimCatalogusOp() {
   } catch (e) {}
 }
 
+const BROK = 15000;   // titels per keer voorbewerken; daartussen mag de browser tikken en tekenen
+
+/** Filmlijst ophalen en voorbewerken. Gebruik in de app ensureCatalog (één keer per start); dit is voor tests. */
 export async function loadCatalog(nu = Date.now()) {
   try {
     const r = await fetch('films.json'); if (!r.ok) throw 0;
     const j = await r.json();
     if (catalogusVerlopen(j && j.datum, nu)) { catalog.state = 'verlopen'; ruimCatalogusOp(); listeners.forEach(f => f(catalog.state)); return }
-    catalog.films = (Array.isArray(j.films) ? j.films : []).map(x => ({ id: x[0], t: x[1] }));
-    catalog.N = catalog.films.map(f => norm(f.t)); catalog.C = catalog.N.map(n => n.replace(/ /g, ''));
-    catalog.films.forEach(f => catalog.byId.set(f.id, f));
-    catalog.state = 'ok';
+    const rij = Array.isArray(j.films) ? j.films : [], films = [], N = [], C = [], byId = new Map();
+    for (let i = 0; i < rij.length; i += BROK) {
+      if (i) await adem();
+      for (const x of rij.slice(i, i + BROK)) { const f = { id: x[0], t: x[1] }, n = norm(f.t); films.push(f); N.push(n); C.push(n.replace(/ /g, '')); byId.set(f.id, f) }
+    }
+    // pas als alles klaar is in één keer zichtbaar maken, zodat zoeken nooit een halve lijst ziet
+    Object.assign(catalog, { films, N, C, byId, state: 'ok' });
   } catch (e) { catalog.state = 'fout' }
   listeners.forEach(f => f(catalog.state));
 }
 
-/** Wacht tot de filmlijst klaar is met laden. */
+let laden = null;
+/** Filmlijst laden als dat nog niet gebeurde (één keer per start). Geeft een belofte die klaar is als hij er is. */
+export function ensureCatalog(nu = Date.now()) { return laden || (laden = loadCatalog(nu)) }
+
+/** Wacht tot de filmlijst klaar is met laden (en begin met laden als dat nog niet gebeurde). */
 export function catalogReady() {
   if (catalog.state !== 'laden') return Promise.resolve(catalog.state);
+  ensureCatalog();
   return new Promise(res => { const stop = onCatalogLoaded(s => { stop(); res(s) }) });
 }
 

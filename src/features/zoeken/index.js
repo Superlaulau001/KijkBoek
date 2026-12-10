@@ -1,7 +1,7 @@
 // Feature zoeken: de tab 'browse' (zoeken op titel, bladeren op filters) en 'Raad een film aan'.
 import { registerTab, registerSheet } from '../../core/router.js';
 import { S, built, onRender } from '../../core/shell.js';
-import { onCatalogLoaded } from '../../core/catalog.js';
+import { onCatalogLoaded, ensureCatalog } from '../../core/catalog.js';
 import { addTexts } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { t } from '../../core/i18n/index.js';
@@ -16,6 +16,9 @@ import './actions.js';
 addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
 // bij openen van Zoeken het seizoensfilter (bv. Kerst) alvast ophalen, zodat de eerste tik direct is
 registerTab({ id: 'browse', view: (...a) => { voorlaadSeizoen(); return viewSearch(...a) }, refresh: renderResults, order: 30 });
+// Zoeken echt open (niet het vooraf bouwen op de achtergrond): filmlijst laden als dat nog niet gebeurde
+// (normaal gebeurt dat al op een rustig moment na de start, zie main.js)
+onRender(() => { if (S.tab === 'browse') ensureCatalog() });
 registerSheet('fcats', drawFCats);
 registerSheet('fpick', drawFPick);
 registerReleaseDate(soonDateOf);

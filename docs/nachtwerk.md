@@ -54,9 +54,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### B. Snelheid en zuinigheid
 
-- **B1. Opstart meten** (20 min) — `klaar (zie Verslag)`
+- **B1. Opstart meten** (20 min) — `klaar (commit 3af0474)`
   Meet in de test-Chrome (Playwright, met de echte backup) de tijd tot het eerste scherm, de JavaScript-tijd bij het starten en wat er bij de start allemaal geladen wordt. Schrijf de getallen in het verslag: dit is de nulmeting voor B2–B4.
-- **B2. films.json niet meer bij elke start laden** (60 min) — `open`
+- **B2. films.json niet meer bij elke start laden** (60 min) — `klaar (zie Verslag)`
   `public/films.json` is ±3,9 MB (±120.000 titels; het commentaar in `core/catalog.js` zegt nog 80.000) en wordt bij elke start opgehaald en verwerkt. Laad hem pas als hij nodig is (Zoeken voor het eerst open, of in een rustig moment na het eerste scherm). Zoeken moet precies hetzelfde blijven werken (rooktest-stap `zoeken`), ook offline. Meet daarna opnieuw.
 - **B3. Zelden gebruikte delen apart laden** (60 min) — `open`
   De hoofd-JS is ±210 KB (73 KB gzip). Laad zelden gebruikte delen pas als ze nodig zijn (dynamic `import()`), bijvoorbeeld dev/backup, Letterboxd-import, de deelkaart (canvas) en clips (staat uit). Gedrag gelijk; meet de nieuwe grootte.
@@ -174,3 +174,12 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - **Belangrijkste bevinding:** de lange taak van ~200 ms valt precies direct ná het binnenkomen van `films.json` (warm: films.json klaar op ~70 ms, lange taak op ~110–140 ms). Dat is het inlezen en voorbewerken van de ±120.000 titels (`JSON.parse` + `norm` per titel in `core/catalog.js`). In die tijd reageert de app niet op tikken. Dit is wat B2 aanpakt.
 - De JS-bundel zelf is klein in tijd (ScriptDuration ~15–55 ms).
 - Uitvoer met alle bestanden: `Claude outputs/meet-B1.json` (niet in git).
+
+### B2: films.json niet meer meteen bij de start
+
+- `core/catalog.js`: nieuw `ensureCatalog()` (laadt één keer per start, ook als het vaak tegelijk wordt gevraagd). De titels worden in brokken van 15.000 voorbewerkt met een pauze ertussen (`adem()` uit het nieuwe `core/rust.js`), en pas als alles klaar is in één keer zichtbaar, zodat zoeken nooit een halve lijst ziet.
+- `main.js` laadt hem via `opRustigMoment` (1,5 s na de start en dan als de browser rustig is, uiterlijk 2 s later). Zoeken vraagt hem meteen als je de tab echt opent (`onRender`, niet bij het vooraf bouwen van tabs op de achtergrond); de Letterboxd-import wacht via `catalogReady()`, die het laden nu ook zelf start.
+- Offline: ongewijzigd. De service worker zet films.json bij installatie in de cache en geeft hem cache-first terug.
+- Test: `test/catalog.test.js` (niets laden zonder vraag, één keer ophalen, 40.000 titels in brokken, zoeken en titel → id). Rooktest nl + en: stap `zoeken` gelijk; alleen de bekende wisselende stappen ('Voor jou vandaag', logo's) verschillen.
+- **Meting na B2** (zelfde opzet als B1, warm gemiddeld van 3): eerste scherm ~77 ms (was ~75: gelijk), films.json pas op ~1,57 s in plaats van ~70 ms, **langste blokkade 0–72 ms in plaats van ~200 ms** (het `JSON.parse`-stuk blijft één blok; het voorbewerken is opgeknipt). In de eerste 1,5 s na het openen reageert de app nu dus zonder hapering. Koud: geen enkele lange taak meer (was 219 ms).
+- Wat niet kleiner werd: de lijst wordt nog steeds bij elke start ingelezen (nu later). Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).

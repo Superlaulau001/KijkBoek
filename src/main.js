@@ -18,7 +18,8 @@ import { orient } from './core/viewport.js';
 import { TRACK } from './core/rating-color.js';
 import { T } from './core/tmdb/client.js';
 import { META, loadMetaCache, startBewaarRegel, refreshWatchlist } from './core/tmdb/meta.js';
-import { loadCatalog, search } from './core/catalog.js';
+import { ensureCatalog, search } from './core/catalog.js';
+import { opRustigMoment } from './core/rust.js';
 import { SERV } from './core/diensten.js';
 import { milestones } from './core/films.js';
 import { fmtR, parseR } from './core/format.js';
@@ -43,7 +44,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
-  loadCatalog();
+  opRustigMoment(ensureCatalog);   // filmlijst (3,9 MB) pas na het eerste scherm; Zoeken vraagt hem zelf eerder als dat nodig is
   startBewaarRegel();   // 6-maandenregel: opruimen + eigen films en makers op tijd verversen (ook dagelijks)
   refreshWatchlist();
 })();
