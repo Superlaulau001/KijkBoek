@@ -12,7 +12,6 @@ const MAX_REGELS = 300;
 // Bewuste uitzonderingen: pad -> regels die daar niet gelden (met reden).
 const UITZONDERING = {
   'src/pwa/sw.template.js': ['fetch'], // de service worker zelf
-  'src/core/rating-color.js': ['hex'], // naar tokens: zie docs/later.md
   'src/styles/oud.css': ['hex', 'grootte'], // oude opmaak, blijft in één bestand tot de ontwerpfase (docs/later.md)
 };
 const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);

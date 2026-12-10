@@ -54,6 +54,16 @@
   --kaart-zacht: #8A9DB8;
   --kaart-review: #C9D4E3;
   --kaart-merk: #4C9DFF;
+  /* Kleur per cijfer (10–100, het getal is het cijfer: 40 = 2 sterren): rood → oranje → geel → groen → blauw.
+     core/rating-color.js mengt hiertussen (ook voor het deelkaartje); de cijferbalk (--track) gebruikt dezelfde punten
+     op positie (cijfer − 10) / 90. Kies hier rgb(): rating-color.js leest de drie getallen. */
+  --cijfer-1: rgb(217,74,69); --cijfer-40: rgb(236,104,85); --cijfer-50: rgb(242,116,95); --cijfer-60: rgb(245,158,74);
+  --cijfer-65: rgb(245,194,74); --cijfer-70: rgb(217,214,79); --cijfer-75: rgb(142,219,108); --cijfer-80: rgb(79,214,168);
+  --cijfer-85: rgb(82,207,214); --cijfer-90: rgb(92,200,245); --cijfer-95: rgb(122,184,250); --cijfer-100: rgb(154,168,255);
+  --cijfer-geen: #8A9DB8;   /* nog geen cijfer */
+  --track: linear-gradient(90deg, var(--cijfer-1) 0.0%, var(--cijfer-40) 33.3%, var(--cijfer-50) 44.4%, var(--cijfer-60) 55.6%,
+    var(--cijfer-65) 61.1%, var(--cijfer-70) 66.7%, var(--cijfer-75) 72.2%, var(--cijfer-80) 77.8%, var(--cijfer-85) 83.3%,
+    var(--cijfer-90) 88.9%, var(--cijfer-95) 94.4%, var(--cijfer-100) 100.0%);
   /* Filmscherm: posterkleur wordt gemengd met deze basiskleur */
   --tint-basis: #14233A;
   /* kijkprofielen op Zoeken ('Waar heb je zin in?') */

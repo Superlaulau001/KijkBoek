@@ -65,9 +65,9 @@ Werk het verslag onder 'Verslag' bij na elke taak, zodat het klopt ook als je ha
 
 ### C. Opruimen en regels
 
-- **C1. Schermen die zelf laden** (30 min) — `klaar (zie Verslag; Zoeken en Instellingen niet verplaatst)`
+- **C1. Schermen die zelf laden** (30 min) — `klaar (commit f01cf19; Zoeken en Instellingen niet verplaatst)`
   `zoeken/screen.js` start het laden (`brMaybeLoad` in `renderResults`) en `ontdek/screen.js` ook (`loadShelf` in `feed`). Volgens de regels hoort dat in logic/index of actions. Verplaatsen zonder gedragsverschil; zoek of er meer schermen zijn die dit doen.
-- **C2. Kleuren per cijfer naar tokens.css** (40 min) — `open`
+- **C2. Kleuren per cijfer naar tokens.css** (40 min) — `klaar (zie Verslag)`
   `core/rating-color.js` heeft losse kleuren (uitzondering in `tools/check-regels.mjs`). Zet ze als variabelen in `src/styles/tokens.css`. Let op: de deelkaart tekent op een canvas en heeft echte kleurwaarden nodig. Haal daarna de uitzondering weg. Uiterlijk precies gelijk.
 - **C3. Ongebruikte code en teksten** (30 min) — `open`
   Zoek exports die nergens gebruikt worden en sleutels in nl/en.json die nergens gebruikt worden, en haal die weg (binnen bestanden). Hele bestanden die ongebruikt lijken alleen noemen in het verslag (`ui/shelf.js` blijft: die is voor de ontwerpfase).
@@ -212,4 +212,9 @@ Gemeten met het nieuwe `tools/rooktest/meet.mjs` op de gebouwde app (`vite previ
 - Gevonden: vijf schermen startten zelf het laden: Start (`fetchAll` in `viewHome`), Ontdek (`loadShelf` in `feed`), filmscherm (`preloadReviews` in `drawFilm`), Zoeken (`brMaybeLoad`) en Instellingen (`laadDiensten`).
 - **Verplaatst** naar `index.js` (zelfde volgorde, dus zelfde gedrag): Start tekent en roept daarna `fetchAll()`; Ontdek roept eerst het nieuwe `laadPlanken()` (logic.js) en tekent dan, zodat 'busy' al aan staat en je plaatshouders ziet zoals eerst; het filmscherm haalt reviews vooraf op in de sheet-registratie.
 - **Niet verplaatst** (Zoeken, Instellingen): daar is laden en tekenen met elkaar verweven; uitleg in `docs/later.md`.
-- Rooktest nl + en: alleen 'Voor jou vandaag' en de streaminglogo's wisselen. Dat komt doordat die uit de filmgegevens worden berekend die er op dat moment al zijn; in de verse test-Chrome komen die door B2/B4 iets later binnen. Bij normaal gebruik staan ze al in de cache. Referenties bijgewerkt. Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).
+- Rooktest nl + en: alleen 'Voor jou vandaag' en de streaminglogo's wisselen. Dat komt doordat die uit de filmgegevens worden berekend die er op dat moment al zijn; in de verse test-Chrome komen die door B2/B4 iets later binnen. Bij normaal gebruik staan ze al in de cache. Referenties bijgewerkt.
+
+### C2: kleuren per cijfer in tokens.css
+
+- `tokens.css` heeft nu `--cijfer-1` … `--cijfer-100` (12 punten, als `rgb()`), `--cijfer-geen` en `--track` (de cijferbalk, met dezelfde punten). `core/rating-color.js` leest ze één keer bij het eerste gebruik en mengt ertussen; het geeft nog steeds een echte kleur (`rgb(…)`), dus het deelkaartje (canvas) werkt zoals eerst. `main.js` zet `--track` niet meer zelf. De uitzondering in `tools/check-regels.mjs` is weg.
+- **Uiterlijk precies gelijk:** `test/rating-color.test.js` vergelijkt voor elk cijfer (0–100) de nieuwe kleur met de oude formule en de oude waarden, en de cijferbalk met de oude. In de test-Chrome geven het filmscherm en de sterren dezelfde kleuren. Helemaal pas bij Zoeken laden zou nog zuiniger zijn, maar dan duurt de eerste zoekopdracht na het openen langer; met zoeken via de server in fase 1 verdwijnt films.json toch (zie roadmap).

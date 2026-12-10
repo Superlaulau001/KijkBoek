@@ -15,7 +15,6 @@ import { registerAttrs, listen } from './core/actions.js';
 import { S, render, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
-import { TRACK } from './core/rating-color.js';
 import { T } from './core/tmdb/client.js';
 import { META, loadMetaCache, startBewaarRegel, refreshWatchlist } from './core/tmdb/meta.js';
 import { ensureCatalog, search } from './core/catalog.js';
@@ -26,7 +25,6 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
-document.documentElement.style.setProperty('--track', TRACK);   // kleurverloop van de cijferbalk
 
 // tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features
 registerAttrs({ tab: (b, e, v) => goTab(v) });
