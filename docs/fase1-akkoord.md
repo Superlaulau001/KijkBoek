@@ -106,3 +106,10 @@ Gmail-adres is, kan de mail in de spammap belanden: kijk daar ook.
 ## Daarna (niet in deel 5/6)
 - Stap 12 van het plan (je echte films naar een account) pas na een nieuwe vraag, en dan op het echte project.
 - Eigen maildienst (Resend/Postmark/Brevo) vóór andere testers.
+
+## Na de test (10 december)
+Laurens heeft daarna, ingelogd op de iPhone, zijn backup teruggezet (dev-backup). Daardoor staan zijn echte films
+(152 films, 149 kijkbeurten) op het **testproject**, bij zijn testaccount. Niets verloren: de import voegt alleen toe,
+de lokale films op de iPhone staan er los van. Gekozen: terug naar lokaal (opnieuw bouwen met `flags.accounts` uit).
+**Vóór stap 12 (echt overzetten, op het echte project):** deze kopie op het testproject weghalen (in de app 'Alles
+wissen' met dat account, of het testaccount verwijderen), zodat er geen tweede versie van zijn gegevens blijft staan.
