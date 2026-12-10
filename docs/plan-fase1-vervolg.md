@@ -68,7 +68,11 @@ aanpassen (met de vlag uit draaien) vóór de volgende rooktest.
 - `src/core/auth/project.js` naar het echte project (de CSP volgt vanzelf). `flags.accounts` en `flags.overzetten` aan.
 - Het testproject blijft bestaan voor latere tests (`rls:test` en `db:test` blijven daarheen wijzen).
 
-**A5. Jouw films overzetten** (⚠️ samen, met akkoord)
+**A5. Jouw films overzetten** — iPhone ✅ (11 december): backup `kijkboek-backup-2026-12-10.json` (151 films, 148
+kijkbeurten, 3 op de kijklijst, 0 lijsten). Account gemaakt op het echte project (eerst mislukt: Brevo weigerde de
+verwijderde SMTP-sleutel, `535 Authentication failed`; nieuwe sleutel in `supabase/.env`, `config push` naar beide
+projecten). Op de server geteld: 1 account (bevestigd), 151 films, 148 met cijfer, 3 op de kijklijst, 148 kijkbeurten,
+0 lijsten, voorkeuren `diensten` + `mascotte`, niets zacht verwijderd: precies gelijk aan de backup.
 1. Jij: een verse backup op je iPhone (Instellingen) en die in `backups/` zetten (vangnet).
 2. Jij: `npm run ios`. Account maken op het echte project (je krijgt een Engelse mail met code), inloggen.
 3. De app zet je lokale films over: eerst de kopie, dan alles in één keer. Ik tel op de server (alleen lezen) of het
