@@ -68,12 +68,12 @@ test('goede backup: nieuwste wint, dubbele film één keer, fout in een onderdee
     { id: 1, t: 'Iron Man', rating: 100, upd: 9 },   // nieuwer dan wat er staat
     { id: 2, t: 'Oud', upd: 3 }, { id: 2, t: 'Nieuw', upd: 4 }   // twee keer in het bestand
   ] }));
-  console.error = fout;
   assert.deepEqual(r, { ok: true, added: 1, updated: 1, lijsten: 2 });
   assert.equal(gezien, 2);
   assert.equal(store.films.get('m1').rating, 100);
   assert.equal(store.films.get('m2').t, 'Nieuw');
   const ouder = await importBackup(JSON.stringify([{ id: 1, t: 'Iron Man', rating: 20, upd: 1 }]));
+  console.error = fout;
   assert.deepEqual([ouder.added, ouder.updated], [0, 0], 'oudere versie wint niet');
   assert.equal(store.films.get('m1').rating, 100);
 });

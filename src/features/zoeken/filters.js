@@ -1,14 +1,11 @@
 // Filters voor bladeren: welke er zijn, hun labels (chips), combineren en de TMDB-zoekopdracht.
 // S.flt is het actieve filter, bijv. {genres:[35], decade:1990, serv:true}.
 import { S } from '../../core/shell.js';
-import { tmdbRegion } from '../../core/tmdb/client.js';
-import { certParams } from './cert.js';
 import { META } from '../../core/tmdb/meta.js';
-import { resolveId } from '../../core/tmdb/resolve.js';
 import { SERV } from '../../core/diensten.js';
-import { today, iso } from '../../core/format.js';
-import { seasonNow, seasonName, seasonQuery } from '../../core/seizoenen.js';
+import { seasonNow, seasonName } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
+import { RUNTIMES, maakQuery } from './query.js';
 
 S.flt = {};
 const GIDS = [28, 12, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37];
@@ -18,7 +15,6 @@ export const genreName = id => t('zoeken.genre.' + id);
 export const genreLabel = id => GIDS.includes(id) || id === 16 ? genreName(id) : '';
 const THEMEQ = ['heist', 'time travel', 'outer space', 'revenge', 'sports', 'superhero', 'zombie', 'artificial intelligence', 'serial killer', 'spy', 'mafia', 'dystopia', 'natural disaster', 'survival', 'courtroom', 'coming of age', 'road trip', 'prison'];
 export const themes = () => THEMEQ.map(q => [t('zoeken.thema.' + q), q]);
-const RUNTIMES = [['kort', { lte: 89 }], ['normaal', { gte: 90, lte: 150 }], ['lang', { gte: 151 }]];
 export const runtimes = () => RUNTIMES.map(([k]) => [k, t('zoeken.looptijd.' + k)]);
 export const runtimeKeys = RUNTIMES.map(x => x[0]);
 export const certs = () => ['AL', '6', '9', '12', '14', '16'].map(k => [k, t('zoeken.cert.' + k)]);
@@ -91,36 +87,8 @@ export function fAvail(k) {
 }
 export const anyFree = () => FKEYS.some(k => !chipFor(k) && fAvail(k));
 
-/** De TMDB-opdracht bij het huidige filter: {mode:'coll'|'like', id} of {mode:'discover', p}. */
-export async function brQuery(F = S.flt) {
-  if (F.coll) return { mode: 'coll', id: F.coll.id };
-  if (F.like) return { mode: 'like', id: F.like.id };
-  const p = { include_adult: 'false', include_video: 'false', sort_by: 'popularity.desc', 'vote_count.gte': '20' }, td = today();
-  if (F.year) p.primary_release_year = F.year;
-  if (F.decade) { p['primary_release_date.gte'] = F.decade + '-01-01'; p['primary_release_date.lte'] = (F.decade + 9) + '-12-31' }
-  if (F.time === 'recent') { p['primary_release_date.gte'] = iso(new Date(Date.now() - 90 * 864e5)); p['primary_release_date.lte'] = td }
-  if (F.time === 'soon') { p['primary_release_date.gte'] = iso(new Date(Date.now() + 864e5)); delete p['vote_count.gte'] }
-  if (F.time === 'classic') { p['primary_release_date.lte'] = '1979-12-31'; p['vote_count.gte'] = '800'; p.sort_by = 'vote_count.desc' }
-  const gs = [...(F.genres || [])], kws = [];
-  if (F.season) { const x = seasonQuery(F.season); if (x.genres) gs.push(...x.genres); if (x.kw) kws.push(await resolveId('keyword', x.kw)) }
-  if (F.theme) kws.push(F.theme.id);
-  if (F.truestory) kws.push(await resolveId('keyword', 'based on true story'));
-  if (F.anim === 'only') gs.push(16);
-  if (F.anim === 'none') p.without_genres = '16';
-  if (gs.length) p.with_genres = [...new Set(gs)].join(',');
-  if (kws.filter(Boolean).length) p.with_keywords = kws.filter(Boolean).join(',');
-  if (F.runtime) { const r = RUNTIMES.find(z => z[0] === F.runtime)[1]; if (r.gte) p['with_runtime.gte'] = r.gte; if (r.lte) p['with_runtime.lte'] = r.lte }
-  if (F.cert) Object.assign(p, certParams(F.cert));   // altijd Kijkwijzer, ook bij regio US
-  if (F.lang) p.with_original_language = F.lang;
-  if (F.studio) p.with_companies = F.studio.id;
-  if (F.crew) p.with_crew = F.crew.id;
-  if (F.cast) p.with_cast = F.cast.id;
-  if (F.list === 'top') { p.sort_by = 'vote_average.desc'; p['vote_count.gte'] = '2500' }
-  if (F.list === 'gems') { p.sort_by = 'vote_average.desc'; p['vote_average.gte'] = '7.2'; p['vote_count.gte'] = '150'; p['vote_count.lte'] = '1500' }
-  if (F.list === 'pop') p.sort_by = 'popularity.desc';
-  if (F.serv && SERV.size) { p.watch_region = tmdbRegion(); p.with_watch_providers = [...SERV].join('|'); p.with_watch_monetization_types = 'flatrate|free|ads' }
-  return { mode: 'discover', p };
-}
+/** De TMDB-opdracht bij het huidige filter (zie query.js). */
+export const brQuery = (F = S.flt) => maakQuery(F);
 
 /* kijkprofielen: kant-en-klare combinaties bovenaan Zoeken */
 const ENG_G = { Action: 28, Adventure: 12, Comedy: 35, Crime: 80, Documentary: 99, Drama: 18, Family: 10751, Fantasy: 14, History: 36, Horror: 27, Music: 10402, Mystery: 9648, Romance: 10749, 'Science Fiction': 878, Thriller: 53, War: 10752, Western: 37 };
