@@ -1,6 +1,7 @@
 // Instellingen ('Gegevens'): overzicht van je gegevens, streamingdiensten, bronvermelding en alles wissen.
 // Andere features voegen eigen stukken toe met registerSettingsPart (bijv. dev: backup, import: Letterboxd).
 import { store } from '../../core/store/index.js';
+import { ingelogd } from '../../core/sessie.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { SERV, provList, provKey, toggleServ } from '../../core/diensten.js';
 import { cacheSet } from '../../core/cache.js';
@@ -75,8 +76,13 @@ export function laadDiensten({ klaar, fout }) {
   return 'bezig';
 }
 
+/** Mag 'Alles wissen'? Niet zolang je met een account bent ingelogd: dan wist het ook de lokale films die apart staan
+ *  en haalt de sync het account daarna gewoon terug. Wissen met een account (ook op de server) komt in fase 1, deel 6. */
+export const magWissen = () => !ingelogd();
+
 /** Alles wissen: al je eigen gegevens, echt (zie store.wisAlles). Features luisteren naar {type:'wis'}. */
 export async function wisAlles() {
+  if (!magWissen()) return;
   await store.wisAlles().catch(e => console.error('Wissen mislukt:', e));
 }
 

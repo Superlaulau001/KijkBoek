@@ -3,7 +3,7 @@
 import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
-import { t } from '../../core/i18n/index.js';
+import { t, lang } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd } from './logic.js';
 
@@ -24,20 +24,21 @@ const SCHERM = {
   registreren: () => `${emailVeld()}${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}
     <p class="small">${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })}</p>
     <label class="poort-vink"><input type="checkbox" name="leeftijd16"><span>${t('account.leeftijd16')}</span></label>
-    <p class="small">${t('account.privacy', { link: `<a class="linkbtn" href="privacy.html" target="_blank" rel="noopener">${t('account.privacyLink')}</a>` })}</p>
+    <p class="small">${t('account.privacy', { link: `<button type="button" class="linkbtn" data-act="poortPrivacy">${t('account.privacyLink')}</button>` })}</p>
     ${knop(t('account.maken'))}
     <p class="poort-wissel">${t('account.alWel')} ${naar('inloggen', t('account.inloggen'))}</p>`,
-  code: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>${codeVeld()}
+  code: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>
+    <p class="small">${t('account.codeAlAccount')}</p>${codeVeld()}
     ${knop(t('account.bevestigen'))}
     <div class="poort-links"><button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>${naar('inloggen', t('account.anderAdres'))}</div>`,
   vergeten: () => `<p class="poort-uitleg">${t('account.vergetenUitleg')}</p>${emailVeld()}
     ${knop(t('account.stuurCode'))}
     <div class="poort-links">${naar('inloggen', t('account.terug'))}</div>`,
-  nieuw: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>${codeVeld()}
+  nieuw: () => `${P.codeGoed ? `<p class="poort-uitleg">${t('account.codeGoed')}</p>` : `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>${codeVeld()}`}
     ${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}
     <p class="small">${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })}</p>
     ${knop(t('account.opslaan'))}
-    <div class="poort-links"><button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>${naar('inloggen', t('account.terug'))}</div>`
+    <div class="poort-links">${P.codeGoed ? '' : `<button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>`}${naar('inloggen', t('account.terug'))}</div>`
 };
 
 /** De poort tekenen (of opnieuw, bij een ander scherm). */
@@ -53,6 +54,15 @@ export function tekenPoort() {
   if (eerste && !matchMedia('(pointer:coarse)').matches) eerste.focus();   // op de telefoon geen toetsenbord ongevraagd
 }
 
+/** Het privacybeleid binnen de app (in de iOS-app opent een link naar privacy.html geen Safari: dat adres bestaat alleen in de app). */
+export function toonPrivacy() {
+  const el = $('#poort'); if (!el || el.querySelector('.poort-privacy')) return;
+  el.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(t('account.privacyLink'))}">
+    <div class="poort-privacy-balk">${button({ label: t('account.sluiten'), act: 'poortPrivacyDicht' })}</div>
+    <iframe src="privacy.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(t('account.privacyLink'))}"></iframe></div>`);
+}
+export function sluitPrivacy() { $('#poort .poort-privacy')?.remove() }
+
 export function sluitPoort() { const el = $('#poort'); el.hidden = true; el.innerHTML = ''; P.open = false; }
 
 /** Wat er in het formulier staat. */
@@ -63,7 +73,7 @@ export function formulier() {
 }
 
 /** Fout of melding tonen zonder opnieuw te tekenen (dan blijft wat je typte staan). soort null = weg. */
-export function zetFout(soort) { zet('#p-fout', soort && t('account.fout.' + soort)); if (soort) zet('#p-melding', null) }
+export function zetFout(soort) { zet('#p-fout', soort && t('account.fout.' + soort, { n: MIN_WACHTWOORD })); if (soort) zet('#p-melding', null) }
 export function zetMelding(tekst) { zet('#p-melding', tekst); if (tekst) zet('#p-fout', null) }
 function zet(sel, tekst) { const e = $(sel); if (!e) return; e.hidden = !tekst; e.textContent = tekst || '' }
 

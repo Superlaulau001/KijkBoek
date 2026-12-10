@@ -7,7 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { openSheet, refreshSheet } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
-import { overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes } from './logic.js';
+import { magWissen, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes } from './logic.js';
 
 const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
 const link = (href, tekst) => `<a class="linkbtn" style="margin:0" href="${href}" target="_blank" rel="noopener">${tekst}</a>`;
@@ -45,7 +45,7 @@ export function drawSettings(desc) {
   <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">${t('instellingen.bronnen')}</p>
   ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
-  <div class="acts"><button class="btn dng" data-act="wipe">${desc && desc.confirm ? t('instellingen.wissenBevestig') : t('instellingen.wissen')}</button></div>
+  ${magWissen() ? `<div class="acts"><button class="btn dng" data-act="wipe">${desc && desc.confirm ? t('instellingen.wissenBevestig') : t('instellingen.wissen')}</button></div>` : `<p class="small">${t('instellingen.wissenAccount')}</p>`}
   <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`);
   isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
 }

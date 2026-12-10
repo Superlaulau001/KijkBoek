@@ -15,7 +15,7 @@ mem.set('kb-docs', JSON.stringify([{ key: 'm550', id: 550, t: 'Fight Club', rati
 
 const { flags } = await import('../src/flags.js');
 flags.accounts = true; flags.overzetten = false;
-const { foutSoort } = await import('../src/core/auth/supabase.js');
+const { foutSoort, nieuwWachtwoord, zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { controleer } = await import('../src/features/account/logic.js');
 const { store } = await import('../src/core/store/index.js');
 const sessie = await import('../src/core/sessie.js');
@@ -115,4 +115,33 @@ test('met flags.overzetten: inloggen zet de lokale films over naar het account',
   await store.syncNu();
   assert.ok([...server.tabellen.films.values()].some(r => r.key === 'm550'));
   flags.overzetten = false;
+});
+
+test('wachtwoord vergeten: code goed maar wachtwoord afgewezen → tweede poging zonder code (die werkt maar één keer)', async () => {
+  const log = [];
+  let updateFout = { code: 'same_password', status: 422 };
+  zetClientVoorTest({ auth: {
+    verifyOtp: async a => { log.push('verify:' + a.token); return { data: { session: { user: { id: 'acc-9', email: 'x@y.nl' } } }, error: null } },
+    updateUser: async () => { log.push('update'); return updateFout ? { data: {}, error: updateFout } : { data: { user: { id: 'acc-9', email: 'x@y.nl' } }, error: null } }
+  } });
+  const een = await nieuwWachtwoord('x@y.nl', '123456', 'oud12345');
+  assert.deepEqual(een, { fout: 'zelfde', codeGoed: true });
+  updateFout = null;
+  const twee = await nieuwWachtwoord('x@y.nl', '', 'nieuw2026', { codeAlGoed: true });
+  assert.deepEqual(twee, { ok: true, account: { id: 'acc-9', email: 'x@y.nl' } });
+  assert.deepEqual(log, ['verify:123456', 'update', 'update'], 'de code is maar één keer gebruikt');
+  zetClientVoorTest(null);
+});
+
+test('uitloggen terwijl er nog een sync-ronde loopt: daarna staat er niets meer van het account op het toestel', async () => {
+  assert.equal(store.status().gebruiker, 'acc-1');
+  await store.films.put({ key: 'm680', id: 680, t: 'Pulp Fiction', custom: false, rating: 90, watch: false, logs: [] });
+  server.voorStuur(() => new Promise(r => setTimeout(r, 30)));   // trage server: de ronde loopt nog als het wissen begint
+  const ronde = store.syncNu();
+  await new Promise(r => setTimeout(r, 5));
+  await store.wisAccount();
+  await ronde;
+  assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'de ronde schreef niets terug na het wissen');
+  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'geen cursors teruggeschreven');
+  server.voorStuur(null);
 });

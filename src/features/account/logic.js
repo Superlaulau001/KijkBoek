@@ -6,7 +6,7 @@ import { store } from '../../core/store/index.js';
 import { lang } from '../../core/i18n/index.js';
 
 /** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. */
-export const P = { scherm: 'inloggen', email: '', bezig: false, open: false };
+export const P = { scherm: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
 
 export const SCHERMEN = ['inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8;
@@ -21,7 +21,7 @@ export function controleer(scherm, v) {
     if (w.length < MIN_WACHTWOORD || !/[a-z]/i.test(w) || !/[0-9]/.test(w)) return 'zwak';
   }
   if (scherm === 'registreren' && !v.leeftijd16) return 'leeftijd';
-  if ((scherm === 'code' || scherm === 'nieuw') && !/^[0-9]{6,10}$/.test((v.code || '').replace(/\s/g, ''))) return 'codevorm';
+  if ((scherm === 'code' || (scherm === 'nieuw' && !v.codeGoed)) && !/^[0-9]{6,10}$/.test((v.code || '').replace(/\s/g, ''))) return 'codevorm';
   return null;
 }
 
@@ -32,7 +32,7 @@ const schoon = v => ({ ...v, email: (v.email || '').trim().toLowerCase(), code: 
  * Bij 'niet-bevestigd' (inloggen vóór het bevestigen) gaat het verder met het code-scherm.
  */
 export async function verstuur(scherm, ruw) {
-  const fout = controleer(scherm, ruw); if (fout) return { fout };
+  const fout = controleer(scherm, { ...ruw, codeGoed: P.codeGoed }); if (fout) return { fout };
   const v = schoon(ruw); P.email = v.email || P.email;
   const sb = await supabase();
   let r;
@@ -43,10 +43,14 @@ export async function verstuur(scherm, ruw) {
     r = await sb.registreer(v.email, v.wachtwoord, { leeftijd16: v.leeftijd16, taal: lang() });
     if (r.ok && r.bevestigen) return { naar: 'code' };
   } else if (scherm === 'code') r = await sb.bevestig(P.email, v.code);
-  else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (r.ok) return { naar: 'nieuw' } }
-  else if (scherm === 'nieuw') r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord);
+  else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (r.ok) { P.codeGoed = false; return { naar: 'nieuw' } } }
+  else if (scherm === 'nieuw') {
+    r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord, { codeAlGoed: P.codeGoed });
+    // code klopte, wachtwoord nog niet: opnieuw tekenen zonder codeveld (de code werkt maar één keer)
+    if (r.codeGoed && !P.codeGoed) { P.codeGoed = true; return { fout: r.fout, herteken: true } }
+  }
   if (r.fout) return { fout: r.fout };
-  if (r.account) { await naInloggen(r.account); return { klaar: true } }
+  if (r.account) { P.codeGoed = false; await naInloggen(r.account); return { klaar: true } }
   return { fout: 'onbekend' };
 }
 

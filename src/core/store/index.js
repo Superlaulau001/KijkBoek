@@ -234,7 +234,8 @@ export const store = {
 
   /** Uitloggen: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon). Op de server blijft alles. */
   async wisAccount() {
-    klaar(); stopSync(); stopSync = () => {};
+    klaar();
+    await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
     await inRij(async () => {
       const per = {};

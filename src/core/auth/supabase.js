@@ -6,6 +6,8 @@ import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
 
 let client = null;
+/** Alleen voor tests: een nep-client in plaats van de echte. */
+export function zetClientVoorTest(c) { client = c }
 /** De ene Supabase-client van de app (sessie in localStorage, ververst zichzelf). Ook voor core/store/server.js. */
 export function geefClient() {
   if (!client) client = createClient(SUPABASE.url, SUPABASE.key, {
@@ -65,13 +67,20 @@ export const stuurOpnieuw = email => veilig(async () => uit(await geefClient().a
 /** Wachtwoord vergeten: stuurt een code. Supabase zegt niet of het adres bestaat. */
 export const vraagCode = email => veilig(async () => uit(await geefClient().auth.resetPasswordForEmail(email)));
 
-/** Code uit de herstelmail + nieuw wachtwoord: daarna ben je ingelogd. → {ok, account} */
-export const nieuwWachtwoord = (email, code, wachtwoord) => veilig(async () => {
+/**
+ * Code uit de herstelmail + nieuw wachtwoord: daarna ben je ingelogd. → {ok, account} of {fout, codeGoed?}
+ * Een code werkt maar één keer. Klopte de code wel maar lukte het wachtwoord niet (bijv. 'zelfde' of geen netwerk),
+ * dan komt codeGoed mee: de volgende poging (codeAlGoed) slaat de code over, anders zou je een nieuwe mail nodig hebben.
+ */
+export const nieuwWachtwoord = (email, code, wachtwoord, { codeAlGoed = false } = {}) => veilig(async () => {
   const c = geefClient();
-  const r = await c.auth.verifyOtp({ email, token: code, type: 'recovery' });
-  if (r.error) return { fout: foutSoort(r.error) };
+  if (!codeAlGoed) {
+    const r = await c.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (r.error) return { fout: foutSoort(r.error) };
+  }
   const u = await c.auth.updateUser({ password: wachtwoord });
-  return uit(u, { account: wie(r.data?.session) });
+  if (u.error) return { fout: foutSoort(u.error), codeGoed: true };
+  return { ok: true, account: wie({ user: u.data?.user }) };
 });
 
 /** Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. */

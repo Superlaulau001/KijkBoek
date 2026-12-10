@@ -146,7 +146,7 @@ export function maakPlanner(doe, { wacht = 2000, timer = setTimeout, stopTimer =
   }
   function seintje() { if (t) stopTimer(t); t = timer(() => { t = null; nu() }, wacht) }
   function stop() { if (t) { stopTimer(t); t = null } nogEens = false }
-  return { nu, seintje, stop, bezig: () => !!bezig };
+  return { nu, seintje, stop, bezig: () => !!bezig, lopend: () => (bezig || Promise.resolve()).catch(() => {}) };
 }
 
 let planner = null;
@@ -156,6 +156,7 @@ export const naWijziging = () => planner && planner.seintje();
 /**
  * Start de sync (fase 1, na inloggen). ctx = {lokaal, server, cursors}; opties: onKlaar(uitkomst), onFout(err), luister
  * (functie die `nu` aan gebeurtenissen koppelt: online, app weer voor; geeft een stop-functie terug).
+ * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
 export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister } = {}) {
@@ -163,7 +164,8 @@ export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn(
   const p = planner = maakPlanner(() => syncEenKeer(ctx).then(onKlaar, onFout));
   const stop = luister ? luister(() => p.nu()) : () => {};
   p.nu();
-  return () => { stop(); p.stop(); if (planner === p) planner = null };
+  // stoppen: geen nieuwe rondes meer; geeft een Promise die klaar is als een lopende ronde af is
+  return () => { stop(); p.stop(); if (planner === p) planner = null; return p.lopend() };
 }
 
 /** Nu meteen synchroniseren (bijv. vóór uitloggen). Loopt er al een ronde, dan die afwachten en daarna een verse

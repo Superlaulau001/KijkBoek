@@ -72,8 +72,8 @@ export async function uitloggen({ toch = false } = {}) {
   const n = store.status().nietVerstuurd;
   if (n && !toch) return { nietVerstuurd: n };
   zelfUit = true;
-  await sb.logUit();
-  stopSync(); stopSync = () => {};
+  await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
+  await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
   await store.wisAccount(); vergeet(); toonPoort();
   return { ok: true };
 }

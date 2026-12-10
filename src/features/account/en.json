@@ -34,7 +34,7 @@
   "fout": {
     "email": "That email address doesn't look right.",
     "leeg": "Enter your password.",
-    "zwak": "Choose a password of at least 8 characters, with letters and numbers.",
+    "zwak": "Choose a password of at least {n} characters, with letters and numbers.",
     "leeftijd": "You need to be 16 or older for an account.",
     "codevorm": "Enter the code from the email (numbers only).",
     "gegevens": "Email address or password is incorrect.",
@@ -50,8 +50,17 @@
   "ingelogdAls": "Logged in as",
   "syncKop": "On your account",
   "allesVerstuurd": "All up to date",
-  "nietVerstuurd": { "one": "1 change waiting", "other": "{n} changes waiting" },
+  "nietVerstuurd": {
+    "one": "1 change waiting",
+    "other": "{n} changes waiting"
+  },
   "uitloggen": "Log out",
-  "uitWaarschuwing": { "one": "1 change isn't on your account yet (no internet?). If you log out now, you'll lose it.", "other": "{n} changes aren't on your account yet (no internet?). If you log out now, you'll lose them." },
-  "uitTochKnop": "Log out anyway"
+  "uitWaarschuwing": {
+    "one": "1 change isn't on your account yet (no internet?). If you log out now, you'll lose it.",
+    "other": "{n} changes aren't on your account yet (no internet?). If you log out now, you'll lose them."
+  },
+  "uitTochKnop": "Log out anyway",
+  "codeAlAccount": "Already have an account with this address? Then you won't get an email: just log in.",
+  "codeGoed": "The code is correct. Now choose your new password.",
+  "sluiten": "Close"
 }
