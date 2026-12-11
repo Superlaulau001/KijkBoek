@@ -33,7 +33,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N4 | `core/levensloop.js`: één plek voor 'naar voren / naar achteren / weer online' (iOS: `@capacitor/app`, browser: visibilitychange); de 6 losse luisteraars gaan erop over | ✅ 11 december (10.34) |
 | N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | ✅ 11 december (10.34, alleen docs) |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | ✅ 11 december (regels 4 en 4b; `@supabase/` zelfs alleen in `core/auth/`) |
-| N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | |
+| N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | ✅ 11 december (nl + en) |
 | N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | |
 | N9 | ARCHITECTURE: bericht-id uit de app, de server bepaalt tijd en volgorde; live alleen voor chat; 'sync is een no-op' weg | |
 
@@ -47,7 +47,8 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
 Tussen haakjes het voorstel van Claude; nog niets besloten.
 
 1. **Wat ziet iedereen bij een openbaar profiel?** (Gekeken films, cijfers, reviews en lijsten; de kijklijst alleen
-   voor vrienden.)
+   voor vrienden. Of je vriendenlijst zichtbaar is, staat nog open: `privacy.html` noemt hem sinds N7 niet bij 'Wat
+   anderen kunnen zien'; kiezen we 'zichtbaar', dan daar bijzetten.)
 2. **Wat betekent privé?** (Alleen vrienden zien je films; iedereen kan je vinden en een verzoek sturen, behalve wie je
    hebt geblokkeerd.)
 3. **Hoe vind je elkaar?** (Zoeken op gebruikersnaam plus een persoonlijke uitnodigingscode; nooit op e-mailadres of
