@@ -30,3 +30,18 @@
 .maatje-ster { display: flex; justify-content: center; margin: var(--ruimte-4) 0 calc(-1 * var(--ruimte-2)); }
 /* laden: denkend maatje vóór de tekst */
 .laadregel { display: flex; align-items: center; gap: var(--ruimte-2); }
+
+/* dagelijkse groet (flags.maatjeGroet, groet.js): even bovenaan in beeld, raakt geen tikken */
+.maatje-dag {
+  position: fixed; z-index: var(--laag-groet); left: 50%; top: calc(var(--veilig-boven) + var(--ruimte-6));
+  transform: translateX(-50%); display: flex; align-items: center; gap: var(--ruimte-2); pointer-events: none;
+  animation: maatje-dag-in var(--duur-traag) var(--ease) both; transition: opacity var(--duur-traag) var(--ease);
+}
+.maatje-dag .ballon {
+  margin: 0; padding: var(--ruimte-2) var(--ruimte-3); border-radius: var(--radius-lg); white-space: nowrap;
+  background: var(--kleur-vlak); color: var(--kleur-tekst); font: 700 var(--tekst-lg) var(--font-tekst);
+}
+.maatje-dag.weg { opacity: 0; }
+.maatje-dag.stil, .maatje-dag.stil.weg { animation: none; transition: none; }
+@keyframes maatje-dag-in { from { opacity: 0; transform: translate(-50%, calc(-1 * var(--ruimte-4))); } }
+@media (prefers-reduced-motion: reduce) { .maatje-dag { animation: none; transition: none; } }

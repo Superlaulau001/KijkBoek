@@ -94,7 +94,7 @@ Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt é
 | denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken zonder resultaat (Zoeken, bladeren, Ontdek); laden bij Snel raten en 'Andere films' van een maker; cijfer 1,6–2,9 ster (test) | – |
 | slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege kijklijst, lijst, dagboek, Cijfers en reviews; 's nachts (0–6 uur) op Start (test) | – |
 | verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | laden mislukt (Ontdek, reviews); cijfer tot 1,5 ster en 'Ik mis je' op Start na 7 dagen zonder film (test) | – |
-| hallo | actie | hupje, zwaaien, klep praat mee | welkom op Start (nog geen films; 1× per keer dat de app open is, `eenKeer`) en bij kiezen in Instellingen; later eventueel 1× per dag | – |
+| hallo | actie | hupje, zwaaien, klep praat mee | **dagelijkse groet** (`flags.maatjeGroet`, `features/mascotte/groet.js`): hooguit 1× per dag als je de app opent of terugkomt, op elk scherm, even bovenaan in beeld met 'Goedemorgen!' enz. Niet over een sheet of de inlogpoort heen (dan de volgende keer). Beweging verminderen: hij zwaait niet en schuift niet in beeld. De eerste start telt het keuzescherm als groet. Verder bij kiezen in Instellingen. Met de vlag aan zwaait hij niet meer op Start (testplek en lege Start) | – |
 | klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd: in de melding onderin (niet bij alleen bijwerken) | `mascotte-klap` |
 | juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …): in de melding onderin | `mascotte-landing`, `mascotte-klapje` |
 

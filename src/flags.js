@@ -6,6 +6,7 @@ export const flags = {
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: true,    // het maatje van de app (klapper of spoel, kiezen in Instellingen): aan om te testen, zie docs/mascotte.md
+  maatjeGroet: true,  // het maatje groet hooguit 1× per dag als je de app opent of terugkomt (features/mascotte/groet.js); aan om te testen
   mascottePlekken: true,   // test: maatje op Start en Cijfers (tik = beweging); plekken zijn voorlopig, zie docs/mascotte.md
   devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
   accounts: true,     // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js (sinds A4: het echte)

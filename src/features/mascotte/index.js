@@ -18,6 +18,7 @@ import en from './en.json' with { type: 'json' };
 import { kiesMaatje, volgKeuze, welkomNodig, welkomGezien, welkomKlaar } from './logic.js';
 import { maatjeKiezer, drawKies, startGroet, reageerOpCijfer, tikMaatje } from './screen.js';
 import { bijZetten } from '../film/stars.js';
+import { startDagGroet } from './groet.js';
 
 addTexts('nl', nl, 'mascotte'); addTexts('en', en, 'mascotte');
 
@@ -35,6 +36,7 @@ if (flags.mascotte) {
   registerSheet('maatje-kies', drawKies);
   registerHomeCard(startGroet, -1);   // testplek: helemaal bovenaan Start
   bijZetten(reageerOpCijfer);          // filmscherm: het maatje naast de sterren leeft mee
+  startDagGroet();                     // hooguit 1× per dag een groet bij het openen (flags.maatjeGroet)
   const uit = store.subscribe(e => { if (e.type === 'init') { uit(); welkomNaIntro() } });
   // trillen op het moment dat het gebeurt (de klep slaat dicht, landing na een sprong), niet aan het begin van de actie
   const MOMENTEN = { klap: () => feedback('mascotte-klap'), landing: () => feedback('mascotte-landing'), klapje: () => feedback('mascotte-klapje') };

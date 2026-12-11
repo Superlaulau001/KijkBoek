@@ -5,7 +5,7 @@ import { flags } from '../../flags.js';
 import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { mascotte, speel } from '../../ui/mascotte.js';
-import { maatjeKeuzes, startStemming, cijferStemming, TIKKEN } from './logic.js';
+import { maatjeKeuzes, startStemming, cijferStemming, groet, TIKKEN } from './logic.js';
 
 const knoppen = () => maatjeKeuzes().map(o => `<button class="maatje${o.aan ? ' on' : ''}" data-maatje="${o.k}" aria-pressed="${o.aan}">${mascotte({ figuur: o.k })}<span>${t('mascotte.naam.' + o.k)}</span></button>`).join('');
 
@@ -28,8 +28,16 @@ const tikbaar = (opt, maat) => `<button class="maatje-tik" data-maatje-tik aria-
 export function startGroet() {
   if (!flags.mascotte || !flags.mascottePlekken) return '';
   const s = startStemming();
+  if (flags.maatjeGroet && s.actie === 'hallo') s.actie = null;   // zwaaien doet de dagelijkse groet (groet.js)
   return `<div class="maatje-groet">${tikbaar({ staat: s.staat, actie: s.actie, eenKeer: 'start-groet' }, 'var(--mascotte-groet)')}
   <p class="ballon"><b>${t('mascotte.' + s.kop)}</b>${t('mascotte.' + s.tekst, { n: s.n })}</p></div>`;
+}
+
+/** Dagelijkse groet: het maatje met 'Goedemorgen!' enz. even in beeld. stil (Beweging verminderen): hij zwaait niet.
+ *  Versiering (aria-hidden) en geen tikken (pointer-events: none in style.css): hij zit nooit in de weg. */
+export function dagGroetHtml(stil) {
+  return `<div class="maatje-dag${stil ? ' stil' : ''}" aria-hidden="true">${mascotte({ staat: 'rust', actie: stil ? null : 'hallo', maat: 'var(--mascotte-groet)' })}
+  <p class="ballon"><b>${t('mascotte.' + groet())}</b></p></div>`;
 }
 
 /** Regel bovenaan Cijfers: het maatje juicht één keer per keer dat de app open is. */

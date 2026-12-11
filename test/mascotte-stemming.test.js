@@ -30,3 +30,11 @@ test('Sterren: grenzen van de stemmingen', () => {
   assert.equal(cijferStemming(20).staat, 'verdrietig');
   assert.equal(cijferStemming(100).actie, 'juich');
 });
+
+test('Dagelijkse groet: hooguit één keer per dag', async () => {
+  const { groetNodig } = await import('../src/features/mascotte/logic.js');
+  assert.equal(groetNodig('', '2026-12-11'), true);              // nog nooit gegroet
+  assert.equal(groetNodig('2026-12-11', '2026-12-11'), false);   // vandaag al
+  assert.equal(groetNodig('2026-12-10', '2026-12-11'), true);    // gisteren
+  assert.equal(groetNodig('', ''), false);                       // geen dag bekend: niet groeten
+});
