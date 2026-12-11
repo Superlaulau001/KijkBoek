@@ -117,6 +117,7 @@ test('de server weigert een wijziging blijvend: telt als geweigerd, weggooien ha
   await store.syncNu();
   assert.equal(store.status().geweigerd, 2); assert.equal(store.status().nietVerstuurd, 2);
   await store.films.put(film(16, 100 - 0));   // zelfde inhoud: geen nieuwe versie, blijft geweigerd
+  await new Promise(r => setTimeout(r, 5));   // versies gaan op tijdstempel (ms): in de app zit er altijd een netwerkronde tussen
   await store.films.put({ ...film(16, 100), watch: true });   // wel aangepast: krijgt eerst een nieuwe kans
   const n = await store.gooiGeweigerdWeg();
   assert.equal(n, 1, 'alleen de versie die echt geweigerd werd');
