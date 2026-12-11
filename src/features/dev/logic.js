@@ -70,10 +70,12 @@ export async function importBackup(text) {
   return { ok: true, added, updated, lijsten };
 }
 
-/** Herinnering op Start: null (niet tonen) of {dagen} (0 = nog nooit een backup). Na 14 dagen weer tonen. */
+/** Na hoeveel dagen de herinnering weer komt: elke week (afgesproken 11 december). */
+export const BACKUP_HERINNER_DAGEN = 7;
+/** Herinnering op Start: null (niet tonen) of {dagen} (0 = nog nooit een backup). */
 export function backupHerinnering() {
   if (!store.films.all().length) return null;
   const last = lastBackup();
-  if (last && daysAgo(last) < 14) return null;
+  if (last && daysAgo(last) < BACKUP_HERINNER_DAGEN) return null;
   return { dagen: last ? daysAgo(last) : 0 };
 }
