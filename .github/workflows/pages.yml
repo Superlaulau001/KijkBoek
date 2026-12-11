@@ -1,13 +1,17 @@
 # Bouwt de testversie (PWA) en zet hem op GitHub Pages.
-# Werkt pas als in de repo-instellingen Pages → Source op "GitHub Actions" staat (stap 11 van het plan).
+# Start ALLEEN met de hand (Actions → 'Testversie op Pages' → Run workflow), nooit vanzelf bij een push: de nieuwe app
+# praat met het échte Supabase-project, dus iedereen met de link zou een account kunnen maken. De nieuwe testversie gaat
+# pas live in deel D (eigen domein en maildienst, zie docs/plan-fase1-vervolg.md); tot dan blijft de oude app op Pages.
+# Werkt pas als in de repo-instellingen Pages → Source op "GitHub Actions" staat.
 # De TMDB-sleutel komt uit de repo-secret VITE_TMDB_KEY (Settings → Secrets and variables → Actions).
-# (Tot deel C3 draaide hij ook elke maand voor een verse films.json; zoeken gaat nu via de server, dus dat hoeft niet meer.)
 name: Testversie op Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      zeker:
+        description: 'Typ JA om de nieuwe app openbaar op Pages te zetten (pas in deel D)'
+        required: true
 
 permissions:
   contents: read
@@ -20,6 +24,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ inputs.zeker == 'JA' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

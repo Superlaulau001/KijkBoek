@@ -223,6 +223,14 @@ Akkoord nodig: migratie, de secret in GitHub (jij), bestanden verwijderen.
 - Foutmeldingen zonder tracking: eerst samen kiezen.
 - Stap 11 (de nieuwe testversie live op GitHub Pages) schuift op naar dit deel: pas met een eigen domein en een eigen
   maildienst. Tot dan blijft de oude app op Pages staan en start de Pages-workflow alleen met de hand.
+- **Branches en Pages (11 december):** Pages staat nu op 'deploy from a branch' (`main`, map `/`): GitHub zet de
+  bestanden van `main` zonder bouwstap online. Zou `main` de nieuwe code krijgen, dan raakt de oude app op Pages kapot.
+  Daarom, in deze volgorde (push en instellingen alleen met akkoord):
+  1. De oude app apart zetten: branch `oude-app` op de laatste commit van de oude `main` (`2f3c497`) en pushen.
+  2. Pages → Source: branch `oude-app`, map `/`. Nakijken dat de oude app nog werkt.
+  3. Dan pas `main` gelijk aan `fase1` pushen (lokaal al samengevoegd: alleen vooruitspoelen, geen conflicten).
+  4. In deel D: Pages → Source 'GitHub Actions' en de workflow met de hand starten (typ `JA`).
+  De workflow `pages.yml` start nooit meer vanzelf bij een push.
 - Gebruiksvoorwaarden schrijven (o.a. regels voor gebruikersinhoud en makers-items met toestemming, zie
   [plan-ontdek.md](plan-ontdek.md)).
 - Belastingstest op het testproject (1.000 nep-accounts × 500 films).
