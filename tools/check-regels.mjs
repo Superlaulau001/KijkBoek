@@ -101,6 +101,9 @@ for (const pad of bestanden) {
     zoek(pad, /\.va\b|vote_average/, 'geen TMDB-score tonen: alleen sorteren/filteren in logic (zie GLOSSARY: Cijfer = jouw sterren)');
   }
 
+  // 5f. De naam van het maatje staat op één plek (MAATJE_NAAM in src/app.config.js); in teksten {maatje} schrijven.
+  if ((isJs || pad.endsWith('.json')) && pad !== 'src/app.config.js') zoek(pad, /\bMizo\b/, 'naam van het maatje alleen in src/app.config.js (MAATJE_NAAM); in teksten {maatje}');
+
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;

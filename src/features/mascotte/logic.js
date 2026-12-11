@@ -32,11 +32,14 @@ export const welkomGezien = () => cacheSet(WELKOM, true);
 /** 'Klaar': de keuze bewaren, ook als je de standaard liet staan. */
 export const welkomKlaar = () => kiesMaatje(gekozenMaatje());
 
-// Dagelijkse groet (flags.maatjeGroet, features/mascotte/groet.js): hooguit één keer per dag (dag van de app, NL-tijd).
+// Groet (flags.maatjeGroet, features/mascotte/groet.js): bij elke volledige start, en bij terugkomen alleen de eerste keer
+// op een nieuwe dag (dag van de app, NL-tijd).
 const GROET = 'kb-maatje-groet';
 /** Nog niet gegroet op deze dag? laatst = de dag van de vorige groet ('' = nog nooit). */
 export const groetNodig = (laatst, vandaag) => !!vandaag && laatst !== vandaag;
-export const magGroeten = (vandaag = appDay()) => groetNodig(cacheGet(GROET, ''), vandaag);
+/** Groeten? koud = de app is net (opnieuw) opgestart: dan altijd. Terug uit de achtergrond: alleen op een nieuwe dag. */
+export const moetGroeten = ({ koud, laatst, vandaag }) => !!koud || groetNodig(laatst, vandaag);
+export const magGroeten = (koud = false, vandaag = appDay()) => moetGroeten({ koud, laatst: cacheGet(GROET, ''), vandaag });
 export const gegroet = (vandaag = appDay()) => cacheSet(GROET, vandaag);
 
 /** Groet op Start, naar het uur van de dag: sleutel in nl.json/en.json. */

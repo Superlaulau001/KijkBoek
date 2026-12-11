@@ -4,6 +4,7 @@
 // Meervoud: geef een object { one: '1 film', other: '{n} films' } en geef n mee; de vorm kiest
 // Intl.PluralRules voor de huidige taal (one/other, en zero/two/few/many voor talen die dat hebben).
 import { getSetting, onSettingChange, regio } from '../settings.js';
+import { APP_NAME, MAATJE_NAAM } from '../../app.config.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 
@@ -40,11 +41,14 @@ const meervoud = {};
 export const pluralOf = n => (meervoud[taal] ??= new Intl.PluralRules(locale())).select(Number(n));
 
 /** Tekst ophalen. Ontbreekt hij in de huidige taal, dan Nederlands, anders de sleutel zelf. */
+// Vaste namen die elke tekst mag gebruiken zonder ze mee te geven: {app} en {maatje}. Meegegeven vars gaan voor.
+const VAST = { app: APP_NAME, maatje: MAATJE_NAAM };
+
 export function t(key, vars = {}) {
   let v = TEKSTEN[taal][key] ?? TEKSTEN.nl[key];
   if (v === undefined) { if (import.meta.env?.DEV) console.warn('Tekst ontbreekt:', key); return key; }
   if (typeof v === 'object') v = v[pluralOf(vars.n)] ?? v.other ?? v.one;
-  return String(v).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  return String(v).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : k in VAST ? VAST[k] : m));
 }
 
 /** Getal in de huidige taal (3,8 / 3.8). */

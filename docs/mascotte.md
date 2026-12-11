@@ -4,6 +4,14 @@ Twee levende maatjes die bij KijkBoek horen zoals een uil bij een taalapp: ze re
 Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen en een keuzescherm bij de eerste start. Om te testen staat hij ook op Start en Cijfers (`flags.mascottePlekken`, voorlopige plekken). Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
 De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
+## Naam: Mizo
+
+Het maatje heet **Mizo** (besloten 11 december), welk figuurtje je ook kiest (klapper of spoel). De naam staat op één
+plek: `MAATJE_NAAM` in `src/app.config.js`. In teksten schrijf je `{maatje}`; `t()` vult de naam vanzelf in (net als
+`{app}` voor de app-naam), dus een andere naam later = één regel aanpassen. `npm run regels` (5f) houdt tegen dat de
+naam los in code of teksten komt. Waar Mizo in de app verschijnt (welkom, groet, Instellingen, VoiceOver-labels),
+bepalen we in de ontwerpfase; nu staat de naam nog nergens in beeld.
+
 ## Keuze
 
 - **De klapper: concept A3 'rond en kort'** (december 2026). De ogen staan bovenop de klep en de klep is zijn mond (concept A), met een korter bord en ronde hoeken. Met armpjes en beentjes, stijl 'zacht', en onder 64 px vanzelf een eenvoudiger tekening.
@@ -94,7 +102,7 @@ Een **stemming** blijft staan tot de app een andere zet. Een **actie** speelt é
 | denken | stemming | ogen omhoog, één ooglid scheef, hand aan zijn kin, tikt met de klep, denkbelletjes | zoeken zonder resultaat (Zoeken, bladeren, Ontdek); laden bij Snel raten en 'Andere films' van een maker; cijfer 1,6–2,9 ster (test) | – |
 | slapen | stemming | ogen dicht, mond gaat open op zijn adem, zzz | lege kijklijst, lijst, dagboek, Cijfers en reviews; 's nachts (0–6 uur) op Start (test) | – |
 | verdrietig | stemming | oogleden scheef, kijkt omlaag, armpjes hangen, af en toe een zucht | laden mislukt (Ontdek, reviews); cijfer tot 1,5 ster en 'Ik mis je' op Start na 7 dagen zonder film (test) | – |
-| hallo | actie | hupje, zwaaien, klep praat mee | **dagelijkse groet** (`flags.maatjeGroet`, `features/mascotte/groet.js`): hooguit 1× per dag als je de app opent of terugkomt, op elk scherm, even bovenaan in beeld met 'Goedemorgen!' enz. Niet over een sheet of de inlogpoort heen (dan de volgende keer). Beweging verminderen: hij zwaait niet en schuift niet in beeld. De eerste start telt het keuzescherm als groet. Verder bij kiezen in Instellingen. Met de vlag aan zwaait hij niet meer op Start (testplek en lege Start) | – |
+| hallo | actie | hupje, zwaaien, klep praat mee | **groet** (`flags.maatjeGroet`, `features/mascotte/groet.js`): bij elke volledige start (app helemaal gesloten en weer geopend), en als je terugkomt uit de achtergrond alleen de eerste keer op een nieuwe dag; op elk scherm, even bovenaan in beeld met 'Goedemorgen!' enz. Niet over een sheet of de inlogpoort heen (dan de volgende keer). Beweging verminderen: hij zwaait niet en schuift niet in beeld. De eerste start telt het keuzescherm als groet. Verder bij kiezen in Instellingen. Met de vlag aan zwaait hij niet meer op Start (testplek en lege Start) | – |
 | klap | actie | aanloop, klap, klapstreepjes, blije ogen | film gelogd: in de melding onderin (niet bij alleen bijwerken) | `mascotte-klap` |
 | juich | actie | sprong, armen omhoog, confetti, twee mini-klapjes | mijlpaal (1e film, 10, 50, 100 …): in de melding onderin | `mascotte-landing`, `mascotte-klapje` |
 
