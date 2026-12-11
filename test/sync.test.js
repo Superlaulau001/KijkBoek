@@ -122,6 +122,24 @@ test('verwijderen: zacht verwijderd komt bij het andere toestel aan, en verdwijn
   assert.equal(nieuw.st.films_v3.size, 0, 'een nieuw toestel haalt geen verwijderde records binnen');
 });
 
+test('opruimen haalt geen film weg die je net opnieuw toevoegde (terwijl de ronde liep)', async () => {
+  const oud = '2026-10-01T10:00:00.000Z', f = film('m1', { deleted_at: oud, updated_at: oud, dirty: 0 });
+  const s = nepServer(), a = nepToestel({ films_v3: [f] }), alle = a.lokaal.alle;
+  let n = 0;
+  // de derde keer dat de films gelezen worden, is bij het opruimen (eerst eigen films en dirty bij het versturen):
+  // precies dan voeg je de film opnieuw toe (zelfde record, weer levend)
+  a.lokaal.alle = async st => {
+    const uit = await alle(st);
+    if (st === 'films_v3' && ++n === 3) a.lokaal.rij(() => a.lokaal.schrijf({ films_v3: [{ ...f, deleted_at: null, updated_at: '2026-12-10T12:00:00.000Z', dirty: 1 }] }));
+    return uit;
+  };
+  await syncEenKeer(ctx(a, s), NU);
+  await a.lokaal.rij(() => {});   // de toevoeging is ook klaar
+  assert.ok(n >= 3, 'het opruimen las de films');
+  assert.equal(a.st.films_v3.get(f.id)?.deleted_at, null, 'de film staat er weer, en gaat de volgende ronde mee');
+  assert.equal(a.st.films_v3.get(f.id).dirty, 1);
+});
+
 test('pagina\'s: meer dan één pagina wordt helemaal opgehaald, cursor op de laatste', async () => {
   const s = nepServer(), aantal = PAGINA * 2 + 17;
   const a = nepToestel({ logs: Array.from({ length: aantal }, (_, i) => log('m' + i)) });

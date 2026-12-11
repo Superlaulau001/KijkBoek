@@ -21,18 +21,10 @@ import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud
 import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
-import {
-  nu, isUuid, nieuwId, docVan, filmWijzigingen, zachtWeg, zelfdeInhoud,
-  lijstRecord, lijstVan, opAangemaakt, aangemaaktLijst, voorkeurRecord
-} from './records.js';
+import { nu, isUuid, nieuwId, filmWijzigingen, zachtWeg, zelfdeInhoud, lijstRecord, opAangemaakt, aangemaaktLijst, voorkeurRecord } from './records.js';
+// het geheugen (filmdocumenten, lijsten, voorkeuren en hun records) van de ingelogde gebruiker: zie geheugen.js
+import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, logsVan, legen, vul, pasAan, recordsVan } from './geheugen.js';
 
-const films = new Map();      // key ('m'+filmId) → filmdocument (niet verwijderd), voor de ingelogde gebruiker
-const filmRecs = new Map();   // key → film-record (ook zacht verwijderde)
-const logRecs = new Map();    // film_key → Map(id → kijkbeurt-record)
-const lijsten = new Map();    // id → lijst (niet verwijderd)
-const lijstRecs = new Map();  // id → lijst-record
-const prefs = new Map();      // naam → waarde
-const prefRecs = new Map();   // naam → voorkeur-record
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
 let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat de server in de laatste ronde weigerde
@@ -42,26 +34,17 @@ const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gek
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
-const logsVan = key => { let m = logRecs.get(key); if (!m) logRecs.set(key, m = new Map()); return m; };
 function klaar() { if (toestand === 'niet-klaar') throw new Error('De opslag is niet klaar: omzetten naar v3 is mislukt.'); }
 
 // Eén rij voor alle schrijfacties: de volgende begint pas als de vorige klaar is.
 let rij = Promise.resolve();
 function inRij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p; }
 
-function legen() { [films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs].forEach(m => m.clear()); }
-
-/** Records van het toestel in de cache laden. Eerst alles lezen, dan in één keer wisselen: nooit even een lege cache. */
+/** Records van de gebruiker van het toestel in het geheugen laden. Eerst alles lezen, dan in één keer wisselen: nooit
+ *  even een leeg geheugen. Daarna houdt elke schrijfactie het geheugen zelf gelijk aan het toestel. */
 async function laden() {
-  const mijn = x => x && x.user_id === user.id;
-  const [fr, lr, li, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.alleRecords(s)));
-  legen();
-  for (const l of lr.filter(mijn)) logsVan(l.film_key).set(l.id, l);
-  // op key-volgorde, zoals de oude opslag: bij gelijke sorteerwaarde blijven schermen dezelfde volgorde tonen
-  fr.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  for (const f of fr.filter(mijn)) { filmRecs.set(f.key, f); if (!f.deleted_at) films.set(f.key, docVan(f, [...logsVan(f.key).values()])); }
-  for (const L of li.filter(mijn)) { lijstRecs.set(L.id, L); if (!L.deleted_at) lijsten.set(L.id, lijstVan(L)); }
-  for (const p of pr.filter(mijn)) { prefRecs.set(p.name, p); if (!p.deleted_at) prefs.set(p.name, p.value); }
+  const [films_v3, logs, lists, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.recordsVan(s, user.id)));
+  vul({ films_v3, logs, lists, prefs: pr });
 }
 
 /** Filmdocumenten bewaren (binnen de rij): vergelijken, schrijven, en pas daarna de records bijwerken.
@@ -199,13 +182,14 @@ export const store = {
    */
   async zetOverNaar(account, server) {
     klaar();
-    const vanLokaal = r => r && r.user_id === LOKAAL.id;
     const uit = await adopteer({
-      lokaal: { alle: async s => (await local.alleRecords(s)).filter(vanLokaal), wissel: local.wissel, rij: inRij },
+      lokaal: { alle: s => local.recordsVan(s, LOKAAL.id), wissel: local.wissel, rij: inRij },
       server,
       kopie: { bewaar: bewaarKopie }
     }, account);
     if (uit.fout) return uit;
+    // gewoon opstarten (niets over te zetten, het geheugen is al van dit account): niet opnieuw laden en tekenen
+    if (!uit.overgezet && user && user.id === account) return uit;
     user = { id: account, lokaal: false };
     await inRij(laden); emit({ type: 'sync', omlaag: uit.overgezet });
     return uit;
@@ -263,14 +247,20 @@ export const store = {
   koppelSync(server, { luister, onFout } = {}) {
     stopSync();
     if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
-    let veranderd = false, actief = true;   // actief: na stoppen schrijft een late ronde (traag netwerk) niets meer
-    const mijn = r => r && r.user_id === user.id, cursors = syncCursors(user.id);
+    const uid = user.id, cursors = syncCursors(uid);
+    let actief = true;   // na stoppen schrijft een late ronde (traag netwerk) niets meer
+    const bezig = () => actief && user && user.id === uid;
+    // De sync leest uit het geheugen (dat is gelijk aan het toestel) en schrijft naar het toestel én het geheugen
+    // (geheugen.js, pasAan). Zo leest een ronde niet elke keer alles van het toestel, ook niet met duizenden films.
+    const wissel = async ({ schrijf = {}, weg = {} }) => {
+      if (![...Object.values(schrijf), ...Object.values(weg)].some(l => l && l.length)) return;
+      await local.wissel({ schrijf, weg }); pasAan({ schrijf, weg }, uid);
+    };
     const lokaal = {
-      alle: async s => (await local.alleRecords(s)).filter(mijn),
-      schrijf: async per => { if (Object.values(per).some(l => l.length)) { veranderd = true; await local.schrijf(per) } },
-      verwijder: async per => { if (Object.values(per).some(l => l.length)) { veranderd = true; await local.verwijder(per) } },
-      // elke stap van de sync in de schrijfrij, en daarna de cache gelijk aan het toestel
-      rij: fn => inRij(async () => { if (!actief) throw new Error('sync gestopt'); veranderd = false; const r = await fn(); if (veranderd) await laden(); return r })
+      alle: async s => (bezig() ? recordsVan(s) : []),   // ander account intussen: niets (nooit diens records versturen)
+      wissel, verwijder: weg => wissel({ weg }),
+      // elke stap van de sync in de schrijfrij: nooit tegelijk met een wijziging van de gebruiker
+      rij: fn => inRij(async () => { if (!bezig()) throw new Error('sync gestopt'); return fn() })
     };
     const intern = startSync({ lokaal, server, cursors: { get: cursors.get, set: (t, v) => actief && cursors.set(t, v) } }, {
       luister, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },

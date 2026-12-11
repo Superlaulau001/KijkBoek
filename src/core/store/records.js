@@ -30,10 +30,15 @@ export function aangemaaktFilm(doc, ts) {
 export const aangemaaktLog = (l, ts) => isoVan(l.at) || ts;
 export const aangemaaktLijst = (L, ts) => isoVan(L.at) || ts;
 
-/** Kopie zonder de genoemde velden en zonder velden die undefined zijn. */
+/** Diepe kopie van een waarde (gewone gegevens, zoals ook in IndexedDB passen). */
+export const kopie = v => (v && typeof v === 'object' ? structuredClone(v) : v);
+
+/** Kopie zonder de genoemde velden en zonder velden die undefined zijn. Lijsten en objecten erin worden ook gekopieerd:
+ *  past een scherm een document ter plekke aan (lijst.items.push), dan verandert het bewaarde record niet mee. Anders zag
+ *  het vergelijken vóór het bewaren geen verschil, en bleef de wijziging alleen in het geheugen staan. */
 function zonder(o, velden) {
   const out = {};
-  for (const [k, v] of Object.entries(o)) if (v !== undefined && !velden.includes(k)) out[k] = v;
+  for (const [k, v] of Object.entries(o)) if (v !== undefined && !velden.includes(k)) out[k] = kopie(v);
   return out;
 }
 
@@ -101,4 +106,4 @@ export const lijstVan = rec => zonder(rec, META);
 export const opAangemaakt = (a, b) => (b.created_at || '').localeCompare(a.created_at || '');
 
 export const voorkeurRecord = (name, value, vorig, user_id, ts) =>
-  ({ id: vorig ? vorig.id : nieuwId(), name, value, ...meta(user_id, vorig ? vorig.created_at : ts, ts) });
+  ({ id: vorig ? vorig.id : nieuwId(), name, value: kopie(value), ...meta(user_id, vorig ? vorig.created_at : ts, ts) });

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { parseAst } from 'rolldown/parseAst';
 
-const BROWSER = new Set(('window document navigator location localStorage sessionStorage indexedDB console setTimeout clearTimeout ' +
+const BROWSER = new Set(('window document navigator location localStorage sessionStorage indexedDB IDBKeyRange console setTimeout clearTimeout ' +
   'setInterval clearInterval requestAnimationFrame cancelAnimationFrame fetch URL URLSearchParams Blob File FileReader Intl Date Math JSON ' +
   'Number String Boolean Array Object Map Set WeakMap WeakSet CSS Promise Error TypeError RegExp Symbol Infinity NaN undefined isNaN parseInt parseFloat ' +
   'encodeURIComponent decodeURIComponent structuredClone crypto performance matchMedia getComputedStyle innerWidth innerHeight scrollX scrollY ' +

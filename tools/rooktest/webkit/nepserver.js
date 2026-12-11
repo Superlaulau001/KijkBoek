@@ -15,6 +15,16 @@
   let vorige = performance.now();
   setInterval(() => { const n = performance.now(), te = n - vorige - 20; if (te > 50) M.blokken.push([Math.round(n), Math.round(te)]); vorige = n }, 20);
   M.reset = () => { M.blokken = [] };
+  // hoeveel eigen records de app van IndexedDB leest (getAll, zonder de TMDB-cache 'meta'), vanaf het laden van de pagina
+  M.lees = { keer: 0, records: 0 };
+  for (const P of [IDBObjectStore.prototype, IDBIndex.prototype]) {
+    const echtGetAll = P.getAll;
+    P.getAll = function (...a) {
+      const r = echtGetAll.apply(this, a), naam = (this.objectStore || this).name;
+      if (naam !== 'meta') r.addEventListener('success', () => { M.lees.keer++; M.lees.records += (r.result || []).length });
+      return r;
+    };
+  }
   M.stand = () => { const b = M.blokken.map(x => x[1]); return { max: b.length ? Math.max(...b) : 0, boven100: b.filter(x => x > 100).length, boven250: b.filter(x => x > 250).length, totaal: b.reduce((s, x) => s + x, 0) } };
   const cu = URL.createObjectURL.bind(URL), ru = URL.revokeObjectURL.bind(URL);
   URL.createObjectURL = b => { M.blobs++; return cu(b) }; URL.revokeObjectURL = u => { M.weg.add(u); return ru(u) };

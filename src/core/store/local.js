@@ -90,6 +90,17 @@ const getAll = store => new Promise((res, rej) => {
 /** Alle records van een store (van alle gebruikers op dit toestel). */
 export async function alleRecords(store) { return reserve ? [...(mem[store] || new Map()).values()] : getAll(store); }
 
+/** De records van één gebruiker, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen. */
+export async function recordsVan(store, user_id) {
+  if (reserve) return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id);
+  return new Promise((res, rej) => {
+    const st = db.transaction(store).objectStore(store);
+    // prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst)
+    const r = st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []]));
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+
 /** Records bewaren, alles in één transactie: {films_v3: [...], logs: [...], ...}. */
 export async function schrijf(per) {
   const stores = Object.keys(per).filter(s => per[s] && per[s].length);

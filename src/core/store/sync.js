@@ -2,8 +2,10 @@
 // core/gedeeld. Zie docs/plan-fase1.md ('Sync'). De motor kent geen IndexedDB en geen Supabase: hij krijgt twee
 // adapters mee, zodat hij met een nep-server getest kan worden (test/sync.test.js).
 //
-//   lokaal: { alle(store) → records van deze gebruiker, schrijf({store: [records]}), verwijder({store: [ids]}),
-//             rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een gebruikerswijziging) }
+//   lokaal: { alle(store) → records van deze gebruiker (niet aanpassen: in core/store zijn het die uit het geheugen),
+//             wissel({schrijf: {store: [records]}, weg: {store: [ids]}}) → eerst weg, dan schrijven, in één transactie,
+//             verwijder({store: [ids]}), rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een
+//             gebruikerswijziging) }
 //   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
@@ -17,7 +19,9 @@ export const BROK = 500;              // records per keer omhoog
 export const PAGINA = 1000;           // rijen per keer omlaag
 export const OVERLAP_MS = 5 * 60e3;   // 5 minuten terug, zodat een trage transactie op de server niet gemist wordt
 export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 dagen ook lokaal weg
-export const VOLLEDIG_DAGEN = 90;     // langer niet gesynchroniseerd: de server heeft tombstones al opgeruimd
+// Langer niet gesynchroniseerd: alles vergelijken, want de server ruimt tombstones na 90 dagen op (migratie 1, cron). Iets
+// eerder dan die 90, zodat een klok die achterloopt of een cron die op een ander moment draait, geen verwijdering laat missen.
+export const VOLLEDIG_DAGEN = 80;
 
 const DAG = 864e5;
 
@@ -89,8 +93,7 @@ async function omhoog({ lokaal, server }) {
           schrijf.push({ ...cur, id: s.id, created_at: s.created_at || cur.created_at, ...(ongewijzigd ? { updated_at: s.updated_at, dirty: 0 } : {}) });
           if (s.id !== r.id) weg.push(r.id);
         }
-        if (weg.length) await lokaal.verwijder({ [store]: weg });
-        await lokaal.schrijf({ [store]: schrijf });
+        await lokaal.wissel({ schrijf: { [store]: schrijf }, weg: { [store]: weg } });   // ander id: oud weg en nieuw erin, nooit half
         aantal += schrijf.length;
       });
     }
@@ -98,13 +101,17 @@ async function omhoog({ lokaal, server }) {
   return { aantal, fouten };
 }
 
-/** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. */
+/** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. Zoeken en weghalen in één stap van de rij: een
+ *  film die je net opnieuw toevoegde (zelfde record, nu weer levend), mag niet alsnog verdwijnen. */
 async function ruimTombstonesOp({ lokaal }, nu) {
-  const weg = per(); let n = 0;
-  for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
-    if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
-  }
-  if (n) await lokaal.rij(() => lokaal.verwijder(weg));
+  let n = 0;
+  await lokaal.rij(async () => {
+    const weg = per();
+    for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
+      if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
+    }
+    if (n) await lokaal.verwijder(weg);
+  });
   return n;
 }
 
@@ -134,7 +141,8 @@ async function omlaag({ lokaal, server, cursors }, nu) {
       if (z.updated_at === vanaf && z.id === naId) break;   // geen voortgang (kan niet): niet eindeloos blijven vragen
       vanaf = z.updated_at; naId = z.id;
     }
-    await lokaal.rij(async () => {
+    // niets binnen (de meeste rondes): geen stap in de schrijfrij nodig
+    if (rijen.length || volledig) await lokaal.rij(async () => {
       const lokale = await lokaal.alle(store), sl = SLEUTEL[store];
       const opId = new Map(lokale.map(r => [r.id, r])), opSleutel = sl ? new Map(lokale.map(r => [r[sl], r])) : null;
       const schrijf = new Map(), weg = new Set();
@@ -150,8 +158,7 @@ async function omlaag({ lokaal, server, cursors }, nu) {
         for (const r of lokale) if (!r.dirty && !opServer.has(r.id) && !schrijf.has(r.id)) weg.add(r.id);
       }
       for (const id of schrijf.keys()) weg.delete(id);
-      if (weg.size) await lokaal.verwijder({ [store]: [...weg] });
-      await lokaal.schrijf({ [store]: [...schrijf.values()] });
+      await lokaal.wissel({ schrijf: { [store]: [...schrijf.values()] }, weg: { [store]: [...weg] } });
       aantal += schrijf.size + weg.size;
     });
     const laatste = rijen.reduce((m, r) => (!m || r.updated_at > m.updated_at || (r.updated_at === m.updated_at && r.id > m.id) ? r : m), null);

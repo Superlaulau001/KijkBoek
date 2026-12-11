@@ -21,6 +21,6 @@ export function wisCursors(id, { gewist } = {}) {
 /** Alle records van één account echt weghalen (local = store/local.js). Aanroepen binnen de schrijfrij van de store. */
 export async function verwijderVan(local, id) {
   const per = {};
-  for (const s of ['films_v3', 'logs', 'lists', 'prefs']) per[s] = (await local.alleRecords(s)).filter(r => r.user_id === id).map(r => r.id);
+  for (const s of ['films_v3', 'logs', 'lists', 'prefs']) per[s] = (await local.recordsVan(s, id)).map(r => r.id);
   await local.verwijder(per);
 }
