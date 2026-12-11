@@ -10,7 +10,7 @@
 //   TMDB met de token als Authorization-header (niet in de URL, dus niet in logboeken). Vragen twee aanroepen tegelijk
 //   hetzelfde, dan gaat het één keer naar TMDB. Naar TMDB toe dezelfde rem als in de app (rem.js: hooguit 8 tegelijk per
 //   instantie, 429 respecteren).
-// - Groot antwoord en de app kan gzip uitpakken: ingepakt (scheelt 70-80% dataverkeer).
+// - Inpakken (gzip) doet Supabase zelf al voor elk antwoord als de app erom vraagt (gemeten op 11 december).
 // - Tellen (tmdb_teller) per instantie bij elkaar: hooguit eens per 10 s één databasevraag, niet één per aanroep.
 // - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'}, het geheugen leeg en geen verzoek naar TMDB.
 import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, inDatabase, MAX_VERZOEKEN } from './regels.js';
@@ -24,16 +24,9 @@ const slaap = ms => new Promise(r => setTimeout(r, ms));
 // De iOS-app, de dev-server (ook op de iPhone via <naam>.local) en de testversie op GitHub Pages.
 const HERKOMST = [/^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:[0-9]+)?$/, /^http:\/\/[a-z0-9-]+\.local(:[0-9]+)?$/i, /^https:\/\/superlaulau001\.github\.io$/];
 export function cors(origin) {
-  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin, Accept-Encoding' };
+  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   if (origin && HERKOMST.some(r => r.test(origin))) h['Access-Control-Allow-Origin'] = origin;
   return h;
-}
-
-/** Tekst als gzip, als de app dat kan uitpakken en het de moeite is (vanaf 1 KB). Anders null. */
-export async function inpakken(tekst, acceptEncoding) {
-  if (tekst.length < 1024 || !/\bgzip\b/i.test(acceptEncoding || '') || typeof CompressionStream !== 'function') return null;
-  const stroom = new Blob([tekst]).stream().pipeThrough(new CompressionStream('gzip'));
-  return new Uint8Array(await new Response(stroom).arrayBuffer());
 }
 
 /**
@@ -164,9 +157,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
       nieuw.length ? klus(() => db.schrijf(nieuw), 'tmdb_cache schrijven') : null,
       telOp({ verzoeken: lijst.length, uitCache, naarTmdb: eigen.size })
     ]));
-    const tekst = '{"antwoorden":[' + delen.join(',') + ']}';
-    const ingepakt = await inpakken(tekst, req.headers.get('Accept-Encoding')).catch(() => null);
-    return new Response(ingepakt || tekst, { status: 200, headers: ingepakt ? { ...koppen(), 'Content-Encoding': 'gzip' } : koppen() });
+    return new Response('{"antwoorden":[' + delen.join(',') + ']}', { status: 200, headers: koppen() });
   }
   verwerk.telNu = () => (tel ? spoel(tel) : undefined);
   return verwerk;

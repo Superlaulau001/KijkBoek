@@ -3,10 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
 import { compactFilm } from '../supabase/functions/tmdb/compact.js';
-import { maakTmdbFunctie, cors, inpakken } from '../supabase/functions/tmdb/functie.js';
+import { maakTmdbFunctie, cors } from '../supabase/functions/tmdb/functie.js';
 import { maakInstantiegeheugen } from '../supabase/functions/tmdb/instantiegeheugen.js';
 import { verversNa as appVerversNa, DAG, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { fullOf, metaOf } from '../src/core/tmdb/map.js';
@@ -138,15 +137,6 @@ test('instantiegeheugen: nooit verlopen antwoorden, begrensd, langst niet gebrui
   g.zet('g', 'q'.repeat(26), 1, 9000);
   assert.equal(g.haal('g'), null, 'groter dan een kwart van het maximum: niet bewaren');
   g.wis(); assert.equal(g.aantal, 0); assert.equal(g.tekens, 0);
-});
-
-test('inpakken: gzip als de app het kan uitpakken en het antwoord groot genoeg is', async () => {
-  const groot = JSON.stringify({ antwoorden: Array.from({ length: 50 }, (_, i) => ({ status: 200, data: { id: i, title: 'Verzonnen film ' + i } })) });
-  const gz = await inpakken(groot, 'gzip, deflate, br');
-  assert.ok(gz && gz.length < groot.length / 3, 'flink kleiner');
-  assert.equal(gunzipSync(gz).toString('utf8'), groot, 'uitpakken geeft precies hetzelfde');
-  assert.equal(await inpakken(groot, ''), null, 'app vraagt er niet om: niet inpakken');
-  assert.equal(await inpakken('{"antwoorden":[]}', 'gzip'), null, 'klein: niet inpakken');
 });
 
 // ---------- de functie ----------
@@ -335,19 +325,6 @@ test('noodknop: ook het geheugen van de instantie gaat leeg', async () => {
   await f(vraag(v));
   assert.equal(tmdb.urls.length, 1, 'staat nog in de database (die wist de trigger in het echt ook)');
   assert.equal(db.log.gelezen.length, 2, 'maar niet meer uit het geheugen: opnieuw in de database gekeken');
-});
-
-test('groot antwoord: ingepakt met gzip als de app dat kan, en uitgepakt precies hetzelfde', async () => {
-  const { f } = maak();
-  const v = { verzoeken: [{ pad: '/movie/4242', params: { append_to_response: 'credits,translations,videos,recommendations,watch/providers' } }] };
-  const gewoon = await f(vraag(v));
-  assert.equal(gewoon.headers.get('Content-Encoding'), null, 'zonder Accept-Encoding: niet ingepakt');
-  const tekst = await gewoon.text();
-  const r = await f(new Request('https://x.supabase.co/functions/v1/tmdb', { method: 'POST', headers: { Authorization: 'Bearer goed', 'Accept-Encoding': 'gzip, br' }, body: JSON.stringify(v) }));
-  assert.equal(r.headers.get('Content-Encoding'), 'gzip');
-  assert.match(r.headers.get('Vary'), /Accept-Encoding/);
-  assert.equal(gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8'), tekst);
-  assert.equal(JSON.parse(tekst).antwoorden[0].data.title, 'De Verzonnen Film');
 });
 
 test('film zonder extra\'s: kort in de database en in het antwoord', async () => {
