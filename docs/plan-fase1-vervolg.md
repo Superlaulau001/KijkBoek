@@ -168,6 +168,10 @@ grondige controle van de hele keten.
   film zonder extra's nog korter (alleen wat de poster nodig heeft: ±250 tekens in plaats van ±700), databasevraag in
   groepjes (een lange URL weigert de server), geldigheid film zonder extra's een dag korter dan de app hem bewaart,
   tellen gebundeld. Inpakken (gzip) hoeft niet: dat doet Supabase al voor elk antwoord als de app erom vraagt (gemeten).
+- Koude start (gemeten in de logboeken van het echte project): Supabase start ongeveer elke 75 seconden een nieuwe
+  instantie; de eerste aanroep daarop kostte 0,4-1,5 s, de volgende ±0,2 s. De publieke sleutels voor de sessiecontrole
+  komen nu uit `SUPABASE_JWKS` in plaats van eerst opgehaald te worden: sessiecontrole bij een koude start 92 → 2 ms.
+  De rest van een koude start (±0,3 s) zit bij Supabase zelf; met meer gebruikers zijn instanties vaker al warm.
 - **Migratie 5** `20261211120000_tmdb_schaal.sql`: `tel_tmdb` met `p_aanroepen` (zonder: telt 1, dus de oude functie
   blijft werken) en opruimen elk uur, alleen op `geldig_tot` (via de index). pgTAP 26/26 in PGlite.
 - Tests: `test/tmdb-rij.test.js` (5, falen op de oude code), `tmdb-functie.test.js` 27. `npm test` 269. Rooktest nl en
