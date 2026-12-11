@@ -7,8 +7,8 @@ Functies in aanbouw staan achter een vlag in `src/flags.js`. Later kunnen vlagge
 
 1. **Basis** – zie [plan-basis.md](plan-basis.md)
 2. **Fase 1 – Supabase:** accounts, sync, backups
-3. **Fase 2 – Sociaal:** vrienden → profielen/activiteit → chat 1-op-1 → groepen → film delen → push → moderatie
-4. **Fase 3 – Ontdek NL:** curated planken, makers, filmhuizen, festivals
+3. **Fase 2 – Sociaal:** vrienden → profielen/activiteit → chat 1-op-1 → groepen → film delen → push → moderatie → filmmaatjes
+4. **Fase 3 – Ontdek NL:** eigen planken met TMDB-films én makers-items, filmhuizen, festivals ([plan-ontdek.md](plan-ontdek.md))
 5. **Daarna:** genrequizzen, prijsacties, regio US, commercieel
 
 Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vlag zolang ze in aanbouw zijn.
@@ -27,7 +27,7 @@ Uitgewerkt plan (concept, nog niet goedgekeurd): [plan-fase1.md](plan-fase1.md).
 | Alle TMDB-aanroepen via een Supabase Edge Function: sleutel verborgen, centrale cache, 6-maandenregel, klaar voor commerciële licentie | `supabase/functions/tmdb`, `core/tmdb/client.js` blijft de enige plek die TMDB aanroept |
 | Zoeken op titel via de server: Supabase-tabel (id + titel) die een cron-job dagelijks vult uit het ID-exportbestand van TMDB. Daarna verdwijnen `public/films.json`, `tools/filmlijst.mjs` en de maandelijkse workflow. **De App Store-versie levert nooit een films.json mee** (anders vraagt elke verversing een nieuwe app-release). Doel: nul handwerk | `supabase/functions/filmlijst` + cron, `core/catalog.js` |
 | Gratis Supabase-project pauzeert na 7 dagen zonder gebruik: tijdens het bouwen rekening mee houden; bij de lancering (echte gebruikers, of Pro) speelt het niet | — |
-| **Vóór release: server-backups.** Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
+| **Vóór de eerste andere tester: server-backups** (niet pas bij de release; besloten 11 december). Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
 | Bij release: `flags.devBackup = false`; de backup-herinnering en backup-import verdwijnen | `src/flags.js`, `features/dev` |
 | Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
 | Server zet `updated_at` zelf via een trigger (niet de klok van het toestel), zodat 'laatste `updated_at` wint' eerlijk is | `supabase/migrations/` |
@@ -59,6 +59,7 @@ Gedeelde gegevens lopen via `core/gedeeld` (ophalen; alleen chat live via Supaba
 | **Moderatie licht houden:** Apple verwacht dat meldingen binnen ongeveer een dag worden bekeken; dat doet Laurens, dus zo weinig mogelijk werk: melding per e-mail of push naar Laurens, inhoud automatisch verbergen na een paar meldingen van verschillende mensen, afhandelen met één tik (verbergen / account blokkeren) | `core/moderatie`, Edge Function, kleine beheerpagina |
 | **Realtime zuinig:** alleen een Realtime-verbinding zolang de app open is (sluiten bij `pause`), één kanaal per gebruiker in plaats van per chat. Gelijktijdige verbindingen zijn de eerste limiet die met 10.000 accounts geraakt wordt | `core/gedeeld`, `core/levensloop` |
 | **Belastingstest chat:** veel nep-gebruikers tegelijk in chat en groepen op een testproject, vóór release | `tools/`, testproject |
+| **Filmmaatjes** (laatste onderdeel): mensen met een vergelijkbare smaak, alleen als je het zelf aanzet; vergelijking alleen op je eigen sterren, nooit TMDB-gegevens; geen dating. Zie [plan-fase2.md](plan-fase2.md) ('Filmmaatjes') | serverfunctie, `features/vrienden` of eigen feature, schakelaar in Instellingen |
 
 **Regels voor fase 2 (uit de TMDB-check van 10 december):**
 
@@ -70,12 +71,22 @@ Gedeelde gegevens lopen via `core/gedeeld` (ophalen; alleen chat live via Supaba
 
 ## Fase 3 – Ontdek NL
 
+Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland bepaalt de ontwikkelaar alles wat erop staat.
+
 | Onderdeel | Waar |
 | --- | --- |
-| Curated planken die de ontwikkelaar zelf beheert: eerst via de Supabase-tabel-editor, later eventueel een eigen beheerpagina | tabel curated_lists (lezen voor iedereen, schrijven alleen admin via RLS), bron `curated` in `features/ontdek/shelves/sources.js` |
-| NL-plankenset: kleine films, jonge makers, filmhuizen, festivals | `features/ontdek/shelves/nl.js` |
+| Eigen planken met ontdek-items (TMDB-films én makers-items), met de hand ingevoerd: eerst in de tabeleditor van Supabase, later eventueel een beheerpagina die met een beheerdersrol in de database (RLS) beveiligd is | tabellen `ontdek_planken`, `ontdek_items`, `makers_items`, `beheerders`; bron `curated` in `features/ontdek/shelves/sources.js` |
+| Makers-items: titel, maker, korte beschrijving, één plaatje (Supabase Storage), link naar de site van de maker; geen video. Pas online na schriftelijke toestemming van de maker | `makers_items` (`toestemming_op` verplicht), bucket `makers`; zin in `privacy.html` (staat er) en in de gebruiksvoorwaarden |
+| Makers-film op je kijklijst en beoordelen; later koppelen aan TMDB, cijfers en kijkbeurten gaan mee | `films.maker_id`, functie `koppel_makers_item` (zie plan-ontdek, 'Koppelen') |
+| Overgang: de automatische plank in NL blijft tot de eerste eigen plank gepubliceerd is, daarna verdwijnt hij in NL vanzelf. In de VS blijft de automatische plank met kleinere films | `features/ontdek`, `shelves/nl.js`, `shelves/us.js` |
 | Pagina's voor makers/regisseurs | `features/persoon` |
 | Filmhuizen, festivals | `features/filmhuizen`, `features/festivals`, flags `filmhuizen`/`festivals` |
+
+## Tussendoor (klein, eerst akkoord)
+
+| Onderdeel | Waar |
+| --- | --- |
+| **Kaartjesknop** op het filmscherm, alleen als de film nu in de bioscoop draait in jouw regio; link naar een overzicht van bioscooptijden, zonder verdienlink. Voorstel: Filmladder in NL, direct na fase 1 (zie [plan-ontdek.md](plan-ontdek.md), 'Kaartjesknop'). **Wacht op akkoord** | `features/film`, TMDB `now_playing` (route mag al via de server) |
 
 ## Daarna
 

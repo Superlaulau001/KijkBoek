@@ -216,9 +216,15 @@ Oorspronkelijk plan (niet gekozen):
 
 Akkoord nodig: migratie, de secret in GitHub (jij), bestanden verwijderen.
 
-## Deel D: vóór de release (later plannen)
+## Deel D: vóór de eerste andere tester en de release (later plannen)
 
-- Server-backups (Supabase Pro, of versleutelde `pg_dump` in de EU) en foutmeldingen zonder tracking: eerst samen kiezen.
+- **Server-backups moeten er zijn vóór de eerste andere tester** (niet pas bij de release; besloten 11 december):
+  Supabase Pro, of een versleutelde `pg_dump` in de EU. Eerst samen kiezen.
+- Foutmeldingen zonder tracking: eerst samen kiezen.
+- Stap 11 (de nieuwe testversie live op GitHub Pages) schuift op naar dit deel: pas met een eigen domein en een eigen
+  maildienst. Tot dan blijft de oude app op Pages staan en start de Pages-workflow alleen met de hand.
+- Gebruiksvoorwaarden schrijven (o.a. regels voor gebruikersinhoud en makers-items met toestemming, zie
+  [plan-ontdek.md](plan-ontdek.md)).
 - Belastingstest op het testproject (1.000 nep-accounts × 500 films).
 - Inloggen met Apple (roadmap; vraagt een betaald Apple Developer-account, ±€99 per jaar).
 - Eigen domein voor de mails en het contactadres in `privacy.html`.

@@ -115,3 +115,23 @@ vóór de release.
   L.H.O. Enterprise (D-U-N-S-nummer, kan weken duren).
 - Eigen domein voor uitnodigingslinks (de link bevat alleen een code; zonder app alleen 'Open in de app').
 - De ontwerpfase (nieuwe schermen) vóór de echte vriendenschermen.
+
+## Filmmaatjes (laatste onderdeel van fase 2, besloten 11 december)
+
+Een *filmmaatje* is iemand met een vergelijkbare smaak (zie [GLOSSARY.md](GLOSSARY.md)): geen vriend. Het komt
+**als laatste** in fase 2, na vrienden, chat, groepen, push en moderatie. Nog niet bouwen.
+
+- **Alleen als je het zelf aanzet** (een schakelaar, standaard uit). Wie het niet aanzet, wordt nooit vergeleken en
+  nooit getoond. Uitzetten haalt je meteen overal weg.
+- **De vergelijking gebruikt alleen je eigen sterren**: per film jouw cijfer naast dat van de ander, alleen voor
+  films die jullie allebei een cijfer gaven (bijv. minstens 20). Het filmnummer dient alleen om dezelfde film te
+  herkennen. **Nooit TMDB-gegevens** (geen genres, populariteit, TMDB-scores, beschrijvingen) en **geen AI of
+  machine learning**: een gewone berekening (bijv. hoe ver jullie cijfers gemiddeld uit elkaar liggen).
+- De berekening gebeurt op de server, in een functie die alleen de cijfers van mensen met de schakelaar aan leest en
+  alleen het resultaat teruggeeft (gebruikersnaam, % overeenkomst, aantal gedeelde films). Geen losse cijfers van
+  anderen, en blokkades tellen mee (wie je blokkeerde, zie je nooit en ziet jou nooit).
+- **Geen dating, niet om elkaar te ontmoeten:** geen leeftijd, woonplaats, afstand, foto's of 'ontmoeten'. Het gaat
+  over films: bijv. 'Je filmmaatje gaf dit een 5'.
+- Nog te kiezen als we er zijn: wat je bij een filmmaatje ziet (alleen de gedeelde films, of ook zijn of haar
+  Profiel volgens de privacy-instelling) en of je vanuit een filmmaatje een vriendschapsverzoek kunt sturen.
+- `privacy.html` bijwerken als het gebouwd wordt (toestemming via de schakelaar; welke cijfers vergeleken worden).
