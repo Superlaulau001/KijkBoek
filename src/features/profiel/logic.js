@@ -20,13 +20,19 @@ export function profileStats() {
 /** Favoriete makers met foto-pad (alleen als TMDB werkt) en initialen. */
 export const makers = () => likes().map(p => ({ ...p, foto: T.key && p.ph ? p.ph : '', init: String(p.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() }));
 
+// Eén Collator voor alle vergelijkingen: veel sneller dan localeCompare(…, 'nl') per vergelijking (duizenden films).
+const opTitel = new Intl.Collator('nl').compare;
 const sorters = {
-  cijfer: (a, b) => (b.rating || 0) - (a.rating || 0) || a.t.localeCompare(b.t, 'nl'),
-  datum: (a, b) => lastDate(b).localeCompare(lastDate(a)) || (b.rating || 0) - (a.rating || 0),
-  titel: (a, b) => a.t.localeCompare(b.t, 'nl')
+  cijfer: (a, b) => (b.rating || 0) - (a.rating || 0) || opTitel(a.t, b.t),
+  titel: (a, b) => opTitel(a.t, b.t)
 };
-/** Gelogde films in de gekozen sortering. */
-export const myFilms = () => [...S.docs.values()].filter(d => d.logs.length).sort(sorters[S.sort] || sorters.cijfer);
+/** Gelogde films in de gekozen sortering. Op datum: de laatste kijkdatum één keer per film uitrekenen, niet per vergelijking. */
+export function myFilms() {
+  const l = [...S.docs.values()].filter(d => d.logs.length);
+  if (S.sort !== 'datum') return l.sort(sorters[S.sort] || sorters.cijfer);
+  const ld = new Map(l.map(d => [d, lastDate(d)]));
+  return l.sort((a, b) => { const x = ld.get(a), y = ld.get(b); return (x < y ? 1 : x > y ? -1 : 0) || (b.rating || 0) - (a.rating || 0) });
+}
 
 /** Jaren met kijkbeurten, nieuwste eerst: [{y, n}] */
 export function years() {
