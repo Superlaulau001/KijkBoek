@@ -136,7 +136,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 320 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 322 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 
