@@ -1,5 +1,5 @@
 // Zoeken-tab ('browse'): zoekbalk, resultaten, en zonder zoekwoord: kijkprofielen, snelle filters of het filterraster.
-import { $ } from '../../core/dom.js';
+import { $, zetHtml } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { S } from '../../core/shell.js';
@@ -28,11 +28,11 @@ export function renderResults() {
   syncBack();
   const res = $('#res'); if (!res) return;
   $('.clear').hidden = !S.q;
-  if (!S.q.trim()) { res.innerHTML = browseHtml(); brMaybeLoad(brDone); return }
+  if (!S.q.trim()) { zetHtml(res, browseHtml()); brMaybeLoad(brDone); return }
   const r = results();
-  if (r.wacht) { res.innerHTML = `<p class="hint">${t({ laden: 'zoeken.catalogusLaden', online: 'zoeken.zoektOnline', offline: 'zoeken.alleenOnline' }[r.wacht] || 'zoeken.catalogusFout')}</p>`; return }
-  res.innerHTML = (r.rows.length ? `<ul class="list">${r.rows.map(x => filmRow(x.f, x.sub)).join('')}</ul>` : `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.nietsGevonden')}</b>${t('zoeken.nietsGevondenUitleg')}</div>`)
-    + (r.meer ? `<button class="more" data-act="more">${t('zoeken.meerResultaten')}</button>` : '');
+  if (r.wacht) { zetHtml(res, `<p class="hint">${t({ laden: 'zoeken.catalogusLaden', online: 'zoeken.zoektOnline', offline: 'zoeken.alleenOnline' }[r.wacht] || 'zoeken.catalogusFout')}</p>`); return }
+  zetHtml(res, (r.rows.length ? `<ul class="list">${r.rows.map(x => filmRow(x.f, x.sub)).join('')}</ul>` : `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.nietsGevonden')}</b>${t('zoeken.nietsGevondenUitleg')}</div>`)
+    + (r.meer ? `<button class="more" data-act="more">${t('zoeken.meerResultaten')}</button>` : ''));
 }
 
 export function viewSearch(m) {

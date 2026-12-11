@@ -5,4 +5,6 @@
 export const BAK = 90 * 864e5;
 export const bakVan = t => 'kijkboek-posters-' + Math.floor(t / BAK);
 export const houdBakken = t => [bakVan(t), bakVan(t - BAK)];
-export const MAX_PER_BAK = 1500, NA_TRIM = 1200;   // meer dan 1500 posters in een bak: terug naar de nieuwste 1200
+// Meer dan 5000 posters in een bak: terug naar de nieuwste 4000 (ongeveer 70 MB). Ruim genoeg voor een logboek van duizenden
+// films, zodat posters ook offline blijven en niet steeds opnieuw opgehaald worden.
+export const MAX_PER_BAK = 5000, NA_TRIM = 4000;

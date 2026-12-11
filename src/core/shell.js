@@ -3,15 +3,16 @@
 // tab wordt pas opnieuw getekend als hij zichtbaar wordt (of op de achtergrond, via prerender).
 // Features haken in via router.registerTab({id, view, refresh?, enabled?}) en onRender().
 import { APP_NAME } from '../app.config.js';
-import { $ } from './dom.js';
+import { $, zetHtml } from './dom.js';
 import { t } from './i18n/index.js';
 import { tabs, navTabs, getTab } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
-import { onMetaChange, clearFailed, wantAllDocs } from './tmdb/meta.js';
+import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
 import { refreshSheet } from './sheets.js';
 import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
+import { markeerGeladen } from './posters.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -34,9 +35,11 @@ export function buildTab(id) {
 
 
 let preT = 0;
-/** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. */
+/** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. Niet zolang er nog TMDB-gegevens binnenstromen
+ *  (bijv. na een import): dan zijn ze meteen weer verouderd; een tab wordt dan pas getekend als je erheen gaat. */
 export function prerender(delay = 600) {
   clearTimeout(preT); preT = setTimeout(function step() {
+    if (!tmdbRustig()) { preT = setTimeout(step, 1500); return }
     const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver && !(getTab(x).enabled && !getTab(x).enabled())); if (!id) return;
     buildTab(id); preT = setTimeout(step, 40);
   }, delay);
@@ -47,7 +50,7 @@ export function render(force = true) {
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl; $('#mini').textContent = ttl;
   $('#tset').hidden = S.tab !== 'zoek'; $('#tkijk').hidden = S.tab !== 'browse'; $('#tkback').hidden = S.tab !== 'kijk';
   const kf = S.kijkFrom || 'browse', kb = $('#tkback'); kb.dataset.tab = kf; kb.setAttribute('aria-label', t('ui.terugNaar', { naam: t('tab.' + kf) }));
-  const hl = S.tab === 'kijk' ? kf : S.tab; $('#tabs').innerHTML = tabbarHtml(navTabs(), hl);
+  const hl = S.tab === 'kijk' ? kf : S.tab; zetHtml($('#tabs'), tabbarHtml(navTabs(), hl));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());
@@ -71,8 +74,18 @@ function refreshTab(force) {
   else render(force);
 }
 
-// nieuwe TMDB-gegevens: alles verouderd, open tab en open sheet bijwerken
-onMetaChange(() => { S.ver++; refreshTab(false); refreshSheet() });
+// nieuwe TMDB-gegevens: alles verouderd, open tab en open sheet bijwerken. Komen er veel achter elkaar binnen (een import, een
+// lange lijst), dan hooguit eens per META_RUST ms opnieuw tekenen: de app blijft vlot en de laatste lading komt altijd in beeld.
+export const META_RUST = 800;
+let metaT = 0, metaLaatst = 0;
+function metaTekenen() { clearTimeout(metaT); metaT = 0; metaLaatst = Date.now(); refreshTab(false); refreshSheet() }
+onMetaChange(({ meteen } = {}) => {
+  S.ver++;
+  if (meteen) return metaTekenen();          // de film die je net opent: meteen
+  if (metaT) return;                          // staat al gepland
+  const wacht = metaLaatst + META_RUST - Date.now();
+  if (wacht <= 0) metaTekenen(); else metaT = setTimeout(metaTekenen, wacht);
+});
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
 store.subscribe(e => { S.ver++; if (e.type === 'sync') { wantAllDocs(); refreshTab(false); refreshSheet() } });   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 addEventListener('online', () => {
@@ -82,12 +95,12 @@ addEventListener('online', () => {
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de
    HTML: zo mag de Content-Security-Policy (tools/pwa-plugin.js) inline JavaScript helemaal verbieden. */
-document.addEventListener('load', e => { const i = e.target; if (i.matches?.('img.fi')) i.classList.add('ok') }, true);
+document.addEventListener('load', e => { const i = e.target; if (i.matches?.('img.fi')) { i.classList.add('ok'); markeerGeladen(i.getAttribute('src')) } }, true);
 document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-weg-bij-fout]')) i.remove() }, true);
 /* posters die al geladen zijn meteen tonen (zonder infade) */
 new MutationObserver(ms => {
   for (const mu of ms) for (const n of mu.addedNodes) {
     if (n.nodeType !== 1) continue;
-    (n.matches('img.fi') ? [n] : n.querySelectorAll('img.fi')).forEach(i => { if (i.complete && i.naturalWidth) i.classList.add('ok') })
+    (n.matches('img.fi') ? [n] : n.querySelectorAll('img.fi')).forEach(i => { if (i.complete && i.naturalWidth) { i.classList.add('ok'); markeerGeladen(i.getAttribute('src')) } })
   }
 }).observe(document.body, { childList: true, subtree: true });

@@ -13,17 +13,21 @@ import { t, lang } from '../i18n/index.js';
 /** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, dir, cast, wp, tr, rec, b, c} */
 export const META = new Map();
 
-const Q = [], qmode = new Map(), failed = new Set();
+// Twee rijen: de voorrij (wat een scherm nu laat zien) en de achtergrondrij (al je films, wantAllDocs). Elk heeft eigen
+// ruimte (pump), dus een poster in beeld hoeft nooit te wachten op duizenden films van een import.
+// QA/qaI: achtergrondrij met leeswijzer; achter = ids die er nog echt in staan (naar voren gehaald = eruit, plek overgeslagen).
+const Q = [], qmode = new Map(), failed = new Set(), achter = new Set(), loopt = { voor: 0, achter: 0 };
+let QA = [], qaI = 0, pumpT = 0;
 // bezig: wordt nu opgehaald (id → {full, nu}); recent: net opgehaald (id → {t, full, regio}), zie netOpgehaald()
 const bezig = new Map(), recent = new Map();
 let inflight = 0, dirtyT = 0, pend = [];
 const listeners = new Set();
 
-/** Luister naar binnengekomen TMDB-gegevens. */
+/** Luister naar binnengekomen TMDB-gegevens. fn({meteen}): meteen = de film die je net opent (niet laten wachten). */
 export const onMetaChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 
 /** Niets meer te doen: geen film in de wachtrij, geen lopende TMDB-aanvraag, geen seintje dat nog moet komen. */
-export const tmdbRustig = () => !Q.length && !inflight && !tmdbBezig() && !pend.length;
+export const tmdbRustig = () => !Q.length && !achter.size && !inflight && !tmdbBezig() && !pend.length;
 
 /** Is het ophalen van deze film eerder mislukt? */
 export const hasFailed = id => failed.has(id);
@@ -31,9 +35,11 @@ export const clearFailed = () => { failed.clear(); pogingen.clear() };   // weer
 
 /**
  * Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij en niet ouder dan een
- * week; nu = meteen ophalen en meteen tekenen, niet achter de rij aan (alleen voor de film die je opent, niet voor lijsten).
+ * week; nu = meteen ophalen en meteen tekenen, niet achter de rij aan (alleen voor de film die je opent, niet voor lijsten);
+ * achtergrond = in de achtergrondrij (alles van je films tegelijk, zie wantAllDocs). Vraagt een scherm daarna om dezelfde
+ * film, dan gaat hij naar de voorrij.
  */
-export function want(id, full, urgent, nu = false) {
+export function want(id, full, urgent, nu = false, achtergrond = false) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
   const m = META.get(id), ctx = { taal: lang(), regio: tmdbRegion() };
   if (!full && m && m.full && !isGenoeg(m, ctx)) full = true;   // verouderd volledig record: volledig verversen
@@ -41,14 +47,17 @@ export function want(id, full, urgent, nu = false) {
   const b = bezig.get(id);
   if (b && (b.full || !full)) { if (nu) b.nu = true; return }   // wordt al opgehaald: niet nog een keer
   if (netOpgehaald(id, full, ctx.regio)) return;
-  if (qmode.has(id)) {   // staat al in de rij (nog niet gestart)
+  if (qmode.has(id)) {   // staat al in een rij (nog niet gestart)
     if (full) qmode.set(id, true);
-    if (!urgent && !nu) return;
-    Q.splice(Q.indexOf(id), 1);
+    const inAchter = achter.has(id);
+    if (!urgent && !nu && (achtergrond || !inAchter)) return;   // blijft waar hij staat
+    if (inAchter) achter.delete(id); else Q.splice(Q.indexOf(id), 1);
   } else qmode.set(id, !!full);
   if (nu) haal(id, true);
-  else { if (urgent) Q.unshift(id); else Q.push(id); setTimeout(pump, 0) }
+  else if (achtergrond) { QA.push(id); achter.add(id); straks() }
+  else { if (urgent) Q.unshift(id); else Q.push(id); straks() }
 }
+const straks = () => { if (!pumpT) pumpT = setTimeout(() => { pumpT = 0; pump() }, 0) };
 
 // Net opgehaald en toch nog niet goed genoeg? Dat kan alleen als de klok van het toestel voorloopt (de ophaaldatum van de
 // server lijkt dan te oud). Dan niet bij elke tekenbeurt opnieuw vragen, maar hooguit eens per 10 minuten per film.
@@ -64,12 +73,21 @@ function onthoudRecent(id, full) {
   recent.set(id, { t, full, regio: tmdbRegion() });
 }
 
-// Rechtstreeks hooguit 5 tegelijk; via de server gaan ze samen in één bundel (core/tmdb/bundel.js), dus 20.
-function pump() { const max = viaServer() ? 20 : 5; while (inflight < max && Q.length) haal(Q.shift()) }
+// Per rij rechtstreeks hooguit 5 tegelijk; via de server gaan ze samen in één bundel (core/tmdb/bundel.js), dus 20:
+// zo loopt er per rij hooguit één bundel tegelijk (zuinig voor de server), en de voorrij kan altijd meteen.
+function pump() {
+  const max = viaServer() ? 20 : 5;
+  while (loopt.voor < max && Q.length) haal(Q.shift());
+  while (loopt.achter < max && achter.size) {
+    if (qaI >= QA.length) { QA = [...achter]; qaI = 0 }   // kan niet gebeuren; veiligheidsnet: rij opnieuw opbouwen
+    const id = QA[qaI++]; if (achter.delete(id)) haal(id, false, 'achter');
+  }
+  if (!achter.size && qaI) { QA = []; qaI = 0 }
+}
 
-function haal(id, nu = false) {
+function haal(id, nu = false, rij = 'voor') {
   const full = !!qmode.get(id), b = { full, nu };
-  qmode.delete(id); bezig.set(id, b); inflight++;
+  qmode.delete(id); bezig.set(id, b); inflight++; loopt[rij]++;
   (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }, { geheugen: false }).then(j => {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
     recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
@@ -77,7 +95,7 @@ function haal(id, nu = false) {
     .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
     .catch(e => { if (e.tijdelijk) later(id, full); else failed.add(id); if (e.auth) keyBad() })
-    .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; pump() });
+    .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; loopt[rij]--; pump() });
 }
 
 /**
@@ -107,11 +125,11 @@ function later(id, full) {
 
 function dirty(meteen = false) {   // meteen: de film die je opent (niet 180 ms wachten)
   clearTimeout(dirtyT);
-  if (meteen) flush(); else dirtyT = setTimeout(flush, 180);
+  if (meteen) flush(true); else dirtyT = setTimeout(flush, 180);
 }
-function flush() {
+function flush(meteen = false) {
   if (pend.length) { const vers = pend; pend = []; store.tmdbCache.putMany(vers); eigenTitels(vers); seinen(versL, vers) }
-  listeners.forEach(f => { try { f() } catch (e) { console.error(e) } });
+  listeners.forEach(f => { try { f({ meteen }) } catch (e) { console.error(e) } });
 }
 
 const versL = new Set(), rondeL = new Set();
@@ -139,7 +157,7 @@ export const saveMeta = list => store.tmdbCache.putMany(list);
 export function keyBad() { if (T.bad) return; T.bad = true; toast(t('ui.tmdbFout')); }
 
 /** Volledige gegevens van al je eigen films ophalen (bij start en na een import). */
-export function wantAllDocs() { for (const d of store.films.all()) if (!d.custom) want(d.id, true); }
+export function wantAllDocs() { for (const d of store.films.all()) if (!d.custom) want(d.id, true, false, false, true); }
 
 /** Streaming-info van je kijklijst verversen als die ouder is dan een week. */
 export function refreshWatchlist() {

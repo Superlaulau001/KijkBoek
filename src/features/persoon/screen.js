@@ -1,5 +1,5 @@
 // Persoonsscherm: foto, hartje, jouw films en andere films.
-import { $ } from '../../core/dom.js';
+import { $, zetHtml } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { filmOf } from '../../core/films.js';
@@ -27,4 +27,4 @@ export function drawPerson(desc) {
   openSheet(`<div class="fhead" style="align-items:center">${showPhoto() ? `<span class="ph" style="width:76px;height:76px">${ph ? `<img src="${IMG}w185${ph}" alt="">` : ''}</span>` : ''}<div><h3 class="mq">${esc(desc.name)}</h3><button class="pill plike${liked ? ' on' : ''}" data-act="plike" aria-pressed="${liked}">${svg('heart', 2, liked ? 'currentColor' : 'none')}${t('film.favoriet')}</button></div></div><div id="pbody">${personBody(desc)}</div>`);
 }
 
-export function refreshPerson(desc) { const b = $('#pbody'); if (b) b.innerHTML = personBody(desc) }
+export function refreshPerson(desc) { const b = $('#pbody'); if (b) zetHtml(b, personBody(desc)) }

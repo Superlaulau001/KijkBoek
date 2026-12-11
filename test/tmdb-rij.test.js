@@ -122,3 +122,18 @@ test('een gewone poster daarna: geen extra verzoek voor een film die al volledig
   await rustig();
   assert.equal(aanroepen.length, 0);
 });
+
+test('import van duizenden films (achtergrondrij): een poster die je nu ziet gaat ervoor, en alles komt één keer binnen', async () => {
+  await rustig(); aanroepen.length = 0;
+  for (let id = 8001; id <= 8200; id++) want(id, true, false, false, true);   // zoals wantAllDocs na een import
+  want(8190, false);                                                           // staat in beeld (een scherm tekent hem)
+  want(9001, false);                                                           // ook in beeld, niet in je films
+  await wachtTot(() => aanroepen.length >= 2);
+  const eerste = aanroepen.slice(0, 2).flat();
+  assert.ok(eerste.includes('/movie/8190+'), 'naar voren gehaald, en nog steeds volledig');
+  assert.ok(eerste.includes('/movie/9001'), 'nieuwe poster in de eerste ronde');
+  want(8001, true, false, false, true); want(8150, true, false, false, true);  // nog eens wantAllDocs: niets dubbel
+  await rustig();
+  for (let id = 8001; id <= 8200; id++) assert.equal(keer(id), 1, `${id} één keer`);
+  assert.ok(Math.max(...aanroepen.map(a => a.length)) <= 20, 'hooguit 20 per aanroep');
+});

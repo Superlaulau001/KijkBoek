@@ -2,7 +2,7 @@
 // Haalt zelf niets op: de logica geeft het posterpad (of geeft aan dat er geen poster is).
 import { IMG } from '../core/tmdb/images.js';
 import { esc } from '../core/format.js';
-import { posterCacheAan, posterSrc } from '../core/posters.js';
+import { posterCacheAan, posterSrc, isGeladen } from '../core/posters.js';
 
 /**
  * Alleen de <img> (wordt zichtbaar zodra hij geladen is: core/shell.js zet dan 'ok'). In de iOS-app met postercache: data-pc in plaats van src,
@@ -10,6 +10,7 @@ import { posterCacheAan, posterSrc } from '../core/posters.js';
  */
 export function posterImg(path, size) {
   const k = size + path, src = posterCacheAan() ? posterSrc(k) : IMG + k;
+  if (isGeladen(src)) return `<img class="fi ok" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}src="${src}" alt="">`;   // al eens geladen: meteen tonen
   return `<img class="fi" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}${src ? `src="${src}" ` : ''}alt="" loading="lazy" decoding="async">`;
 }
 

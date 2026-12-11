@@ -1,7 +1,7 @@
 // 'Voor jou vandaag' en 'Je maand' (Start).
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
-import { META, want } from '../../core/tmdb/meta.js';
+import { META, want, tmdbRustig } from '../../core/tmdb/meta.js';
 import { docOf, lastDate, favs } from '../../core/films.js';
 import { pad, mean, daysAgo } from '../../core/format.js';
 import { appDay, dayRng, shuffle } from '../../core/tijd.js';
@@ -9,9 +9,23 @@ import { seasonNow } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 import { seasonItems } from './logic.js';
 
-/** Elke dag om 00:00 (NL) een nieuwe top 10: aanraders uit je hoge cijfers, oude kijklijstfilms en iets voor het seizoen. */
+let vorige = null;   // {dag, lijst}: de laatst getoonde top 10
+
+/**
+ * Elke dag om 00:00 (NL) een nieuwe top 10: aanraders uit je hoge cijfers, oude kijklijstfilms en iets voor het seizoen.
+ * Komen er nog veel TMDB-gegevens binnen (bijv. na een import), dan blijft de lijst van vandaag staan in plaats van bij elke
+ * lading te husselen; als het weer rustig is, wordt hij nog één keer goed berekend.
+ */
 export function forYou() {
   if (!T.key) return [];
+  const dag = appDay();
+  if (vorige && vorige.dag === dag && vorige.lijst.length >= 4 && !tmdbRustig()) return vorige.lijst;
+  const lijst = berekenVoorJou();
+  vorige = { dag, lijst };
+  return lijst;
+}
+
+function berekenVoorJou() {
   const rnd = dayRng('voorjou-' + appDay()), mix = a => shuffle(a, rnd);
   const skip = id => { const d = docOf(id); return !!(d && (d.logs.length || d.watch)) };
   const score = new Map(), why = new Map();

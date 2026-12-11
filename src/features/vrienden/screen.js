@@ -1,5 +1,6 @@
 // Vrienden-tab (demo): activiteit en chats, en een voorbeeldchat.
 import { esc } from '../../core/format.js';
+import { zetHtml } from '../../core/dom.js';
 import { S } from '../../core/shell.js';
 import { openSheet } from '../../core/sheets.js';
 import { t, fmtRelative } from '../../core/i18n/index.js';
@@ -26,7 +27,7 @@ export function viewSocial(m) {
       return `<button class="chat" data-chat="${i}">${av(c.fr)}<span class="t"><b>${esc(c.fr.n)}${c.nw ? '<i class="dot"></i>' : ''}</b><small>${c.last[0] === 'out' ? t('vrienden.jij') : ''}${esc(lt)}</small></span><span class="tm">${wanneer(c.tm)}</span></button>`;
     }).join('');
   }
-  m.innerHTML = note + seg + body;
+  zetHtml(m, note + seg + body);
 }
 
 export function drawChat(desc) {

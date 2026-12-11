@@ -21,6 +21,15 @@ let puts = 0;
 export const posterCacheAan = (g = globalThis) =>
   !!(flags.posterCacheNative && isNative(g) && g.caches && g.MutationObserver && g.URL?.createObjectURL);
 
+/**
+ * Posters die al eens geladen zijn (hun src), op het web en in de app. Wordt een scherm opnieuw getekend, dan staan die
+ * meteen in beeld (ui/poster.js: klasse 'ok', niet lui laden) in plaats van opnieuw in te faden: anders knipperden alle
+ * posters bij elke nieuwe lading gegevens. core/shell.js meldt elke geladen poster.
+ */
+const geladen = new Set();
+export const isGeladen = src => !!src && geladen.has(src);
+export function markeerGeladen(src) { if (!src) return; if (geladen.size >= 5000) geladen.clear(); geladen.add(src) }
+
 /** Al bekende blob-URL voor deze poster (om zonder knipperen opnieuw te tekenen), anders ''. */
 export function posterSrc(k) {
   const u = urls.get(k); if (!u) return '';
@@ -72,7 +81,7 @@ async function haal(k) {
       // CORS-kop, dan weigert de browser die kopie voor fetch (gezien in Chrome, en de app laadde posters eerder zo).
       res = await ophalen(url).catch(() => ophalen(url, 'reload'));
       if (!res.ok) return null;
-      c.put(url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => caches.delete(huidig));
+      c.put(url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => krimp(c, huidig));
     }
     const u = URL.createObjectURL(await res.blob());
     onthoud(k, u);
@@ -100,7 +109,7 @@ export function geefVrij(doc = globalThis.document) {
   for (const [k, u] of urls) {
     if (urls.size <= MAX_URLS) break;
     if (inGebruik.has(u)) continue;
-    urls.delete(k); URL.revokeObjectURL(u);
+    urls.delete(k); geladen.delete(u); URL.revokeObjectURL(u);
   }
 }
 
@@ -111,6 +120,7 @@ export function geefVrij(doc = globalThis.document) {
 export function bijLaadfout(img) {
   const k = img.dataset.pc, src = img.getAttribute('src') || '';
   if (!k || !src.startsWith('blob:')) return;
+  geladen.delete(src);
   if (urls.get(k) === src) { urls.delete(k); URL.revokeObjectURL(src) }   // dit adres werkt niet: niet nog eens gebruiken
   if (img.dataset.pcOpnieuw) { img.src = IMG + k; return }
   img.dataset.pcOpnieuw = '1'; img.removeAttribute('src'); vul(img);
@@ -119,6 +129,12 @@ export function bijLaadfout(img) {
 async function trim(c) {
   const keys = await c.keys();
   if (keys.length > MAX_PER_BAK) for (const r of keys.slice(0, keys.length - NA_TRIM)) await c.delete(r);
+}
+
+/** Bewaren lukt niet (bijv. het toestel is bijna vol): de oudste helft weg, niet meteen de hele bak. Lukt ook dat niet, dan de bak. */
+export async function krimp(c, naam) {
+  try { const keys = await c.keys(); for (const r of keys.slice(0, Math.ceil(keys.length / 2))) await c.delete(r) }
+  catch (e) { await caches.delete(naam).catch(() => {}) }
 }
 
 /** Bakken ouder dan de vorige weg (zelfde regel als de service worker). */

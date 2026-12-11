@@ -2,7 +2,7 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $ } from './dom.js';
+import { $, zetHtml } from './dom.js';
 import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
@@ -33,7 +33,7 @@ export function openSheet(html, opt = {}) {
   if (!s.classList.contains('open')) feedback('sheet-open');
   const top = sheetTop(stack.length > 1);
   p.className = 'panel' + (opt.hero !== undefined ? ' tinted' : '') + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : ''); p.style.removeProperty('--tintsoft');
-  p.innerHTML = (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html;
+  zetHtml(p, (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html);
   if (s.hidden) {
     p.scrollTop = 0; s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));

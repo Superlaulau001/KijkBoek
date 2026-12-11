@@ -1,6 +1,7 @@
 // Startpagina (tab 'zoek'). Andere features voegen kaarten toe met registerHomeCard (snel raten, backup-herinnering).
 import { APP_NAME } from '../../app.config.js';
 import { esc, fmtR, cap, maanden } from '../../core/format.js';
+import { zetHtml } from '../../core/dom.js';
 import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
@@ -65,6 +66,6 @@ function freshShelf() {
 
 export function viewHome(m) {
   const kaarten = boven => cards.filter(c => (c.order < 0) === boven).map(c => c.fn()).join('');
-  m.innerHTML = kaarten(true) + forYouShelf() + kaarten(false) + favGrid() + recentShelf() + freshShelf()
-    + homeShelf(t('start.inBioscoop'), 'cinema') + homeShelf(t('start.binnenkort'), 'soon') + becauseShelf() + monthCard();
+  zetHtml(m, kaarten(true) + forYouShelf() + kaarten(false) + favGrid() + recentShelf() + freshShelf()
+    + homeShelf(t('start.inBioscoop'), 'cinema') + homeShelf(t('start.binnenkort'), 'soon') + becauseShelf() + monthCard());
 }

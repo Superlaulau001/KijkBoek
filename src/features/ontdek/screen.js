@@ -1,5 +1,6 @@
 // Ontdek-tab: genrechips, 'Nieuw talent' en de planken.
 import { esc, today, fmtDate, fmtShort, cap } from '../../core/format.js';
+import { zetHtml } from '../../core/dom.js';
 import { openSheet } from '../../core/sheets.js';
 import { t, inLand } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -26,10 +27,10 @@ function feed(sh) {
 
 export function viewDiscover(m) {
   const talent = `<button class="talent" data-act="talent"><span class="tic">${svg('spark', 1.9)}</span><span class="tt"><b>${t('ontdek.talent')}</b><small>${t('ontdek.talentUitleg')}</small></span>${svg('chev', 2)}</button>`;
-  if (!tmdbOn()) { m.innerHTML = talent + `<div class="notice"><span>${t('ontdek.tmdbWeg')}</span></div>`; return }
+  if (!tmdbOn()) { zetHtml(m, talent + `<div class="notice"><span>${t('ontdek.tmdbWeg')}</span></div>`); return }
   const [eerste, ...rest] = shelves();
   // de chips van de eerste plank staan bovenaan, daarna 'Nieuw talent' en de planken (zoals het altijd was)
-  m.innerHTML = (eerste ? genreChips(eerste) : '') + talent + [eerste, ...rest].filter(Boolean).map(sh => (sh === eerste ? '' : genreChips(sh)) + feed(sh)).join('');
+  zetHtml(m, (eerste ? genreChips(eerste) : '') + talent + [eerste, ...rest].filter(Boolean).map(sh => (sh === eerste ? '' : genreChips(sh)) + feed(sh)).join(''));
 }
 
 export function drawTalent() {

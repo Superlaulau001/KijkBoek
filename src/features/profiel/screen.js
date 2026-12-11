@@ -1,5 +1,6 @@
 // Profiel-tab ('cijfers'): tegels, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht.
 import { esc, fmtR, fmtDate } from '../../core/format.js';
+import { zetHtml } from '../../core/dom.js';
 import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { S } from '../../core/shell.js';
@@ -42,5 +43,5 @@ function ratingsYears() {
 export function viewRatings(m) {
   if (S.cv !== 'jaren') S.cv = 'films';
   const tabs = `<div class="seg ctabs" role="tablist">${[['films', t('profiel.films0')], ['jaren', t('profiel.jaaroverzicht')]].map(([k, l]) => `<button data-cv="${k}" class="${S.cv === k ? 'on' : ''}" role="tab" aria-selected="${S.cv === k}">${l}</button>`).join('')}</div>`;
-  m.innerHTML = profileTop() + tabs + (S.cv === 'jaren' ? ratingsYears() : ratingsFilms());
+  zetHtml(m, profileTop() + tabs + (S.cv === 'jaren' ? ratingsYears() : ratingsFilms()));
 }
