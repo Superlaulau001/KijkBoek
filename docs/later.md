@@ -23,15 +23,15 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - iOS: `InfoPlist.strings` (nl + en) voor toestemmingsteksten, zodra de app een toestemming vraagt (push, foto's). De talen zelf staan al in `Info.plist`.
 - iOS: het buildnummer (`CURRENT_PROJECT_VERSION`, nu 1) moet bij elke upload naar TestFlight omhoog: automatisch laten doen (bijv. in `tools/ios-native.mjs` of de upload-workflow).
 - iOS: `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor); vóór de App Store controleren of `arm64` hoort.
-- iOS: de App Store-versie zonder `films.json` en zonder TMDB-sleutel in de app (alles via de Edge Function, fase 1). Nu zitten beide in de app-build, net als in de PWA.
+- iOS: de App Store-versie zonder TMDB-sleutel in de app (alles via de Edge Function, fase 1; B5 punt 4, rond 18 december). `films.json` is al weg (deel C3). Nu zit de sleutel nog in de app-build, net als in de PWA.
 - iOS: bij een vol toestel kan iOS de opslag van de WebView wissen. Met de sync van fase 1 is dat geen verlies (lokaal is dan alleen cache); tot die tijd alleen testgebruik.
 - iOS: de simulator logt veel `WEBP ... failed`-meldingen bij het laden van afbeeldingen, terwijl de posters wel zichtbaar zijn. Op de iPhone controleren of er ergens een plaatje ontbreekt.
 - Apple Developer-account: als persoon of als organisatie (L.H.O. Enterprise; daarvoor is een gratis D-U-N-S-nummer nodig, en dan staat de bedrijfsnaam als verkoper in de App Store). Kiezen vóór de app in App Store Connect komt. Een bedrijf als uitgever maakt de app niet vanzelf commercieel (geen inkomsten), maar check dan de TMDB-voorwaarden.
 - De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
 - Bundle-ID `nl.lhoenterprise.filmapp` (`capacitor.config.json` en het Xcode-project): ligt vast zodra de app in App Store Connect bestaat. Tot dan nog vrij te veranderen (dan wel opnieuw instellen bij Inloggen met Apple en push).
 - `APP_NAME` definitief kiezen (nu placeholder "KijkBoek").
-- `films.json` heeft originele titels (het exportbestand van TMDB heeft geen Engelse titels), terwijl de app Engelse titels toont. Offline vind je 'Parasite' dus niet onder die naam (online wel). Lost zich op met zoeken via de server (fase 1, roadmap).
-- Fase 1: `films.json` vervangen door zoeken via de server: staat in de roadmap (fase 1).
+- ~~`films.json` heeft originele titels~~ Vervallen: films.json is weg (deel C3), zoeken gaat via de server met Engelse titels.
+- ~~Fase 1: `films.json` vervangen door zoeken via de server~~ Gedaan (deel C, 11 december).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
 - iOS: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), zodat App Store Connect niet bij elke upload vraagt naar versleuteling. Plus een privacy manifest (`PrivacyInfo.xcprivacy`) controleren: welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide automatisch laten zetten door `tools/ios-native.mjs`.
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
@@ -47,7 +47,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 - **Poster op de deelkaart (T1):** blijft voorlopig. De website-voorwaarden van TMDB verbieden afgeleide werken met hun beelden (zoals 'greeting cards'); een deelkaart met poster lijkt daarop. Bij het gesprek over een (commerciële) licentie met TMDB, of eerder als het kan, expliciet vragen of dit mag. Zegt TMDB nee, dan de kaart zonder poster (de bestaande terugval zonder poster wordt dan de standaard).
 - **Stap 11 (testversie live) met de sleutel in de build (T5):** mag. De sleutel is dan zichtbaar voor wie zoekt; dat is bij de gratis TMDB-sleutel acceptabel voor een testversie. Wordt hij misbruikt: in TMDB-instellingen een nieuwe sleutel maken → GitHub-secret `VITE_TMDB_KEY` vervangen → opnieuw bouwen (de workflow doet de rest). Fase 1 haalt de sleutel en `films.json` uit de app (Edge Function).
-- **Clips:** blijft zoals het is (`flags.clips = false`, geen YouTube-speler). Let op: Clips kiest willekeurige films uit de filmlijst (`clips/reels.js`); zonder films.json (deel C) heeft het geen films. Gaat Clips ooit aan, dan een andere bron kiezen (bijv. trending via de server).
+- **Clips:** blijft zoals het is (`flags.clips = false`, geen YouTube-speler). Let op: Clips koos willekeurige films uit films.json, die sinds deel C3 weg is; `clips/reels.js` heeft nu een lege `bron`, dus geen films. Gaat Clips ooit aan, dan eerst een andere bron kiezen (bijv. trending via de server).
 - **Dependabot-meldingen:** aanzetten op GitHub (meldt bekende lekken in dependencies; wijzigt zelf niets).
 
 ## Gevonden tijdens de herbouw

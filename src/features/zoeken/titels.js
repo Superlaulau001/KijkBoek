@@ -1,4 +1,4 @@
-// Zoeken op titel via TMDB (via onze server, deel C; vroeger aangevuld met films.json). Zo soepel mogelijk:
+// Zoeken op titel via TMDB (via onze server, deel C). Zo soepel mogelijk:
 // - na een korte typpauze (PAUZE) één verzoek; elk antwoord blijft deze sessie in het geheugen, dus terug-wissen is meteen;
 // - terwijl je typt blijven de vorige treffers staan die nog passen ('god' → 'godf'), dan knippert de lijst niet leeg;
 // - 'Niets gevonden' pas als het antwoord er echt is; zonder internet of bij een storing een duidelijke stand.

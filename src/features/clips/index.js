@@ -5,7 +5,6 @@ import { registerTab } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { S, onRender } from '../../core/shell.js';
 import { onSheetOpen, onSheetClose } from '../../core/sheets.js';
-import { onCatalogLoaded } from '../../core/catalog.js';
 import { onOrient } from '../../core/viewport.js';
 import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
@@ -22,7 +21,6 @@ onRender(() => {
   const rl = flags.clips && S.tab === 'clips'; $('#scroller').hidden = rl; $('#reels').hidden = !rl;
   if (rl) laad().then(r => { if (flags.clips && S.tab === 'clips') r.show() }); else alsGeladen(r => r.hide());
 });
-onCatalogLoaded(() => { if (S.tab === 'clips') alsGeladen(r => r.fill()) });
 onSheetOpen(() => { if (S.tab === 'clips') alsGeladen(r => r.pause()) });
 onSheetClose(() => { if (S.tab === 'clips') alsGeladen(r => r.resume()) });
 onOrient(() => alsGeladen(r => r.layoutFull()));

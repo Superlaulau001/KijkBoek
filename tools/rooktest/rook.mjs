@@ -33,7 +33,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStor
 const out = {};
 if (v2) {
   // eerst een pagina van dezelfde herkomst zonder app-code, daar de oude opslag vullen (zoals op je toestel, met de fix-vlaggen)
-  await send('Page.navigate', { url: url + 'films.json' }); await sleep(1500);
+  await send('Page.navigate', { url: url + 'icons/tmdb.svg' }); await sleep(1500);
   const B = readFileSync(file, 'utf8');
   out.v2klaar = await ev(`(async()=>{const B=${B};
     await new Promise((res,rej)=>{const r=indexedDB.open('kijkboek',2);r.onupgradeneeded=()=>{r.result.createObjectStore('films',{keyPath:'key'});r.result.createObjectStore('meta',{keyPath:'id'})};

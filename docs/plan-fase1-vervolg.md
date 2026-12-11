@@ -202,9 +202,11 @@ Engelse titels ('Parasite'). Nadeel: resultaten na ±0,3 s in plaats van direct 
 - **Daarna, op verzoek (versie 10.29):** zoekvolgorde met bekende films eerst (`features/zoeken/rangorde.js`); alle
   suggesties in Zoeken vooraf geladen (even snel); elke week nieuwe suggesties uit een pot van 25 met de feestdag
   vooraan (`features/zoeken/suggesties.js`, `feestdagNu`); 'Jouw smaak' weg.
-- **C3 (akkoord: bestanden verwijderen, workflow):** films.json, `tools/filmlijst.mjs`, de pre-scripts, de maandelijkse stap
-  in `pages.yml`, de leeftijdscontrole in `check-regels`, de films.json-code in catalog/bewaar/noodknop/pwa-plugin en de
-  oude teksten (`catalogusLaden`, `catalogusFout…`, `alleenOnline`, `zoektOnline`, `zoekOpTitel`).
+- **C3 ✅ (11 december, versie 10.30, akkoord Laurens):** weg: `public/films.json`, `tools/filmlijst.mjs`, de pre-scripts en
+  `npm run filmlijst`, de maandelijkse run + `levend-houden` in `pages.yml`, de leeftijdscontrole in `check-regels`,
+  `flags.filmlijst`, de films.json-code in bewaar/noodknop/pwa-plugin/import/films/Clips en de oude teksten. `core/catalog.js`
+  heet nu `core/eigenzoeken.js` en zoekt alleen in je eigen films. `tools/rooktest/groot.mjs` haalt zijn films zelf uit het
+  exportbestand van TMDB (alleen in het geheugen). Getest: alle tests, rooktest nl + en + v2 (alleen het versienummer anders).
 
 Oorspronkelijk plan (niet gekozen):
 

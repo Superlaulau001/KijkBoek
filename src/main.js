@@ -18,7 +18,7 @@ import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
 import { T } from './core/tmdb/client.js';
 import { META, loadMetaCache, startBewaarRegel, refreshWatchlist, tmdbRustig } from './core/tmdb/meta.js';
-import { ensureCatalog, search } from './core/catalog.js';
+import { search } from './core/eigenzoeken.js';
 import { opRustigMoment } from './core/rust.js';
 import { SERV } from './core/diensten.js';
 import { milestones } from './core/films.js';
@@ -57,7 +57,6 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
-  opRustigMoment(ensureCatalog);   // filmlijst (3,9 MB) pas na het eerste scherm; Zoeken vraagt hem zelf eerder als dat nodig is
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.

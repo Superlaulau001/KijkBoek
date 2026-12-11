@@ -3,22 +3,16 @@
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
-// - 6-maandenregel: ontbreekt films.json of is hij 180 dagen of ouder (datum in het bestand), dan gaat
-//   hij niet in de offline-lijst en faalt de release-build (CI of RELEASE=1); lokaal alleen een waarschuwing
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
-import { catalogusDagen, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
-import { huidigeDatum } from './filmlijst.mjs';
 import { SUPABASE } from '../src/core/auth/project.js';
-import { flags } from '../src/flags.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
 
 // bestanden uit public/ die offline beschikbaar moeten zijn (zelfde keuze als de oude sw.js)
 const PUBLIEK = [
-  'films.json',
   'fonts/marquee-800.woff2',
   'fonts/kop-700.woff2',
   'fonts/tekst-400.woff2',
@@ -68,13 +62,7 @@ export default function pwaPlugin() {
       });
     },
     generateBundle(_, bundle) {
-      // flags.filmlijst uit (deel C): de app gebruikt films.json niet, dus ook niet offline bewaren (3,9 MB minder downloaden)
-      const dagen = catalogusDagen(huidigeDatum()), oud = dagen >= MAX_DAGEN;
-      if (oud && flags.filmlijst) {
-        const tekst = dagen === Infinity ? 'public/films.json ontbreekt of heeft geen datum: draai npm run filmlijst' : `public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): draai npm run filmlijst`;
-        if (process.env.CI || process.env.RELEASE) this.error(tekst); else this.warn(tekst + ' (niet in de offline-lijst gezet)');
-      }
-      const publiek = PUBLIEK.filter(f => !((oud || !flags.filmlijst) && f === 'films.json'));
+      const publiek = PUBLIEK;
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)

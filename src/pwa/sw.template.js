@@ -1,4 +1,4 @@
-// KijkBoek service worker: bewaart de app en de filmlijst op de telefoon, zodat alles offline werkt.
+// KijkBoek service worker: bewaart de app (en posters) op de telefoon, zodat hij ook offline opent.
 // Sjabloon: tools/pwa-plugin.js vult VERSIE, BESTANDEN en de posterbakken bij elke build automatisch in.
 // Een nieuwe build geeft een nieuwe VERSIE, dan haalt de app de nieuwe bestanden op.
 const VERSIE = __VERSIE__;

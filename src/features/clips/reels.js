@@ -7,7 +7,6 @@ import { metaOf } from '../../core/tmdb/map.js';
 import { S, built } from '../../core/shell.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
-import { catalog } from '../../core/catalog.js';
 import { filmOf, docFor, saveDoc, keyOf } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
@@ -86,13 +85,16 @@ export const Reels={
   slotOf(i){return this.P.length?this.P[((i%NP)+NP)%NP]:null},
   cur(){return this.idx>=0?this.slotOf(this.idx):null},
   isCur(s){return s&&s.item===this.idx&&this.idx>=0},
+  // Clips koos willekeurige films uit films.json; die is weg sinds deel C3. Gaat Clips ooit aan: eerst een andere bron
+  // (bijv. trending via de server), zie docs/later.md. Tot dan heeft Clips geen films.
+  bron:[],
   pickFilm(){
-    const N=Math.min(catalog.films.length,20000);if(!N)return null;
-    for(let t=0;t<60;t++){const r=Math.random(),f=catalog.films[Math.floor(N*r*r)];if(f&&!this.seen.has(f.id)){this.seen.add(f.id);return f}}
+    const N=this.bron.length;if(!N)return null;
+    for(let t=0;t<60;t++){const f=this.bron[Math.floor(Math.random()*N)];if(f&&!this.seen.has(f.id)){this.seen.add(f.id);return f}}
     return null;
   },
   async fill(){
-    if(this.filling||!T.key||T.bad||!catalog.films.length)return;this.filling=true;
+    if(this.filling||!T.key||T.bad||!this.bron.length)return;this.filling=true;
     try{
       let guard=0;
       while(this.items.length<Math.max(this.idx,0)+5&&guard++<40){

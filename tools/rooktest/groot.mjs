@@ -1,17 +1,35 @@
 // Maakt een grote nep-bibliotheek om de app mee te meten (veel films, lange lijsten): een backup (zoals features/dev die
 // maakt) en een Letterboxd-export (losse CSV-bestanden, zoals features/import ze leest). Verzonnen kijkbeurten en cijfers;
-// film-id's en titels uit public/films.json (dat zijn TMDB-gegevens: uitvoer alleen in backups/, nooit in git). De namen
+// film-id's en titels van de populairste films uit het dagelijkse exportbestand van TMDB (openbaar, geen sleutel nodig;
+// alleen in het geheugen, er wordt niets van bewaard). Dat zijn TMDB-gegevens: uitvoer alleen in backups/, nooit in git. De namen
 // beginnen met 'rooktest-', dus npm run regels haalt ze na 180 dagen vanzelf weg (6-maandenregel).
 //
 //   node tools/rooktest/groot.mjs [aantal=3000] [map=backups]
 //   → <map>/rooktest-groot-<aantal>.json             backup: <aantal> gekeken films (~1,2 kijkbeurt per film), kijklijst, 3 lijsten
 //   → <map>/rooktest-groot-<aantal>-letterboxd.json  Letterboxd-export als {bestandsnaam: csv-tekst}: diary, ratings, watched,
 //                                                     watchlist en reviews (zoals features/import/logic.js readFiles ze teruggeeft)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 
 const aantal = +(process.argv[2] || 3000), map = process.argv[3] || 'backups';
-const films = JSON.parse(readFileSync(new URL('../../public/films.json', import.meta.url), 'utf8')).films;
-if (films.length < aantal * 1.3) throw new Error('films.json heeft te weinig films voor ' + aantal);
+
+/** [[id, originele titel]] van de populairste films (zonder adult/video), uit het exportbestand van de laatste dagen. */
+async function populairsteFilms(n) {
+  const p = x => String(x).padStart(2, '0');
+  for (let terug = 0; terug < 4; terug++) {
+    const d = new Date(Date.now() - terug * 864e5), naam = `${p(d.getUTCMonth() + 1)}_${p(d.getUTCDate())}_${d.getUTCFullYear()}`;
+    const r = await fetch(`https://files.tmdb.org/p/exports/movie_ids_${naam}.json.gz`); if (!r.ok) continue;
+    const films = [];
+    for (const regel of gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8').split('\n')) {
+      let x; try { x = JSON.parse(regel) } catch (e) { continue }
+      if (!x.adult && !x.video && Number.isInteger(x.id) && x.original_title) films.push([x.id, String(x.original_title).slice(0, 300), +x.popularity || 0]);
+    }
+    return films.sort((a, b) => b[2] - a[2] || a[0] - b[0]).slice(0, n).map(([id, t]) => [id, t]);
+  }
+  throw new Error('geen exportbestand van TMDB gevonden (laatste 4 dagen)');
+}
+const films = await populairsteFilms(Math.ceil(aantal * 1.3));
+if (films.length < aantal * 1.3) throw new Error('te weinig films in het exportbestand voor ' + aantal);
 
 // vaste willekeur: elke keer dezelfde bibliotheek
 let zaad = 20261211;

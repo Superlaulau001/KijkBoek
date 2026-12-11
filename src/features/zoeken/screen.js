@@ -4,12 +4,12 @@ import { esc } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { S } from '../../core/shell.js';
 import { docOf } from '../../core/films.js';
-import { t, locale } from '../../core/i18n/index.js';
+import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { skeletRaster, skeletRijen } from '../../ui/skelet.js';
 import { posterCard } from '../../ui/card.js';
 import { pimg, phHtml, filmRow } from '../film/parts.js';
-import { tmdbOn, hasServices, results, catalogInfo, zorgVoorZoeken, BR, brFresh, brMaybeLoad } from './logic.js';
+import { tmdbOn, hasServices, results, zorgVoorZoeken, BR, brFresh, brMaybeLoad } from './logic.js';
 import { genres, runtimeKeys, activeChips, anyFree, kprofs } from './filters.js';
 import { mascotte } from '../../ui/mascotte.js';
 
@@ -76,11 +76,9 @@ function quickHtml() {
 }
 
 function browseHtml() {
-  const c = catalogInfo();
-  const info = c.state === 'uit' ? '' : c.state === 'laden' ? t('zoeken.catalogusLaden') : c.state === 'fout' ? t('zoeken.catalogusFoutLang') : c.state === 'verlopen' ? t('zoeken.alleenOnline') : t('zoeken.zoekOpTitel', { n: c.n.toLocaleString(locale()) });
-  if (!tmdbOn()) return `${info ? `<p class="hint">${info}</p>` : ''}<div class="notice"><span>${t('zoeken.tmdbWeg')}</span></div>${sugBtn()}`;
+  if (!tmdbOn()) return `<div class="notice"><span>${t('zoeken.tmdbWeg')}</span></div>${sugBtn()}`;
   const ch = activeChips();
-  if (!ch.length) return (c.state === 'ok' || !info ? '' : `<p class="hint">${info}</p>`) + quickHtml() + sugBtn();
+  if (!ch.length) return quickHtml() + sugBtn();
   const state = BR.busy ? (BR.items.length && !BR.oud ? skeletRaster(3) : '')
     : BR.err ? `<div class="notice"><span>${esc(BR.err)}</span><button data-act="bretry">${t('zoeken.opnieuw')}</button></div>`
       : !BR.items.length && brFresh() ? `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.geenFilms')}</b>${t('zoeken.geenFilmsUitleg')}</div>`

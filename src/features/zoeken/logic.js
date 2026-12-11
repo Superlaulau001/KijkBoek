@@ -3,7 +3,7 @@ import { S } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
-import { catalog, search } from '../../core/catalog.js';
+import { search } from '../../core/eigenzoeken.js';
 import { zoekTitel, zorgVoor, opnieuw, meer, titelStand } from './titels.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
 import { SERV } from '../../core/diensten.js';
@@ -16,8 +16,8 @@ Object.assign(S, { q: '', limit: 50 });
 export const tmdbOn = () => !!T.key;
 
 /* --- zoeken op titel --- */
-// Eerst TMDB (via de server; bekende films eerst, tenzij je precies een titel typt: rangorde.js), dan je eigen films die TMDB niet gaf (en met
-// flags.filmlijst ook de filmlijst). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
+// Eerst TMDB (via de server; bekende films eerst, tenzij je precies een titel typt: rangorde.js), dan je eigen films die
+// TMDB niet gaf (core/eigenzoeken.js). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
 /** Na het typen: zoeken na een korte pauze. done() als er nieuwe resultaten zijn. */
 export const onlineSearch = done => zoekTitel(S.q, done);
 /** Na opnieuw tekenen (terug naar Zoeken, terug online): zoeken als dat nog moet. */
@@ -26,8 +26,6 @@ export const zoekOpnieuw = done => opnieuw(S.q, done);
 /** 'Meer resultaten': meer van je eigen lijst tonen en de volgende pagina van TMDB halen. */
 export function meerZoeken(done) { S.limit += 50; meer(S.q, done) }
 export function resetQuery() { S.q = ''; S.limit = 50 }
-/** Status van de catalogus: 'ok' | 'laden' | 'fout' | 'verlopen' | 'uit' (zoeken alleen via de server), en het aantal films. */
-export const catalogInfo = () => ({ state: catalog.state, n: catalog.films.length });
 /**
  * Resultaten voor S.q: {rows:[{f, sub}], oud, meer, meerBezig, zoekt, offline, fout}.
  * zoekt = het antwoord komt nog (rows zijn dan de voorlopige treffers; oud = de vorige lijst, gedimd); offline/fout = alleen je eigen films doorzocht.

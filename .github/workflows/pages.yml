@@ -1,16 +1,13 @@
 # Bouwt de testversie (PWA) en zet hem op GitHub Pages.
 # Werkt pas als in de repo-instellingen Pages → Source op "GitHub Actions" staat (stap 11 van het plan).
 # De TMDB-sleutel komt uit de repo-secret VITE_TMDB_KEY (Settings → Secrets and variables → Actions).
-# Elke maand draait hij ook vanzelf: verse films.json (tools/filmlijst.mjs, 6-maandenregel), nieuwe build,
-# publiceren. Mislukt dat, dan stuurt GitHub je een e-mail; de app zoekt dan na 180 dagen online.
+# (Tot deel C3 draaide hij ook elke maand voor een verse films.json; zoeken gaat nu via de server, dus dat hoeft niet meer.)
 name: Testversie op Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '17 9 1 * *'   # de 1e van elke maand, 09:17 UTC (TMDB-export is om 08:00 UTC klaar)
 
 permissions:
   contents: read
@@ -33,8 +30,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check       # niet-gedeclareerde namen
-      - run: npm run filmlijst   # verse films.json (staat niet in git); faalt hard als TMDB niet lukt
-      - run: npm run regels      # architectuurregels (na filmlijst, dan klopt de leeftijdscontrole van films.json)
+      - run: npm run regels      # architectuurregels
       - run: npm run build
         env:
           VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
@@ -52,28 +48,3 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Alleen bij de maandelijkse run: GitHub zet geplande workflows uit na 60 dagen zonder activiteit in een
-  # openbare repo. Daarom een kleine commit met de datum van de laatste verversing, en de workflow
-  # expliciet 'aan' zetten (ook als het verversen mislukte, zodat hij volgende maand opnieuw probeert).
-  levend-houden:
-    needs: deploy
-    if: ${{ always() && github.event_name == 'schedule' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Datum van de laatste verversing vastleggen
-        if: ${{ needs.deploy.result == 'success' }}
-        run: |
-          date -u +%Y-%m-%d > .github/filmlijst-laatst.txt
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/filmlijst-laatst.txt
-          git commit -m "Filmlijst maandelijks ververst" || echo "niets te committen"
-          git push
-      - name: Deze workflow aan laten staan
-        run: gh workflow enable pages.yml
-        env:
-          GH_TOKEN: ${{ github.token }}

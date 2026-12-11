@@ -20,7 +20,7 @@ let druk = 0;                 // zoveel volgende aanroepen: de server is even te
 let storing = false;          // de server blijft weg (503), tot de test hem weer aanzet
 const aanroepen = [];
 globalThis.fetch = async (url, opt = {}) => {
-  if (!opt.body) return new Response('nee', { status: 404 });   // films.json: niet nodig
+  if (!opt.body) return new Response('nee', { status: 404 });   // alleen de Edge Function (POST) hoort te antwoorden
   const body = JSON.parse(opt.body);
   aanroepen.push(body.verzoeken.length);
   if (storing) return new Response('{"fout":"druk"}', { status: 503 });

@@ -4,7 +4,6 @@
 import { store } from '../../core/store/index.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
-import { catalogReady, idByTitle } from '../../core/catalog.js';
 import { keyOf, byDate, recompute } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
 
@@ -119,12 +118,11 @@ async function zoek(params, stop) {
 }
 
 /**
- * Zoek bij elke film het TMDB-id (of zonder TMDB het id uit de filmlijst). onStep() na elke film. Een tijdelijke fout wordt
+ * Zoek bij elke film het TMDB-id (zonder TMDB: geen id, dan wordt het een eigen film). onStep() na elke film. Een tijdelijke fout wordt
  * eerst opnieuw geprobeerd (onWacht() bij elke nieuwe poging); lukt het een minuut lang niet, dan gooit dit {onderbroken}
  * (zie importeer). Een film die al gekoppeld was (vóór een pauze), wordt niet nog eens gezocht.
  */
 export async function matchFilms(list, onStep, onWacht) {
-  await catalogReady();
   const useT = T.key && !T.bad, stop = { nu: false, wacht: onWacht };
   const match = async x => {
     if (x.id !== undefined) { onStep(); return }
@@ -139,7 +137,6 @@ export async function matchFilms(list, onStep, onWacht) {
       } catch (e) { if (e.onderbroken) throw e; if (e.auth) keyBad() }
     }
     if (stop.nu) return;   // een ander zoekwerk gaf het al op: deze film komt na de pauze
-    if (id == null) id = idByTitle(x.name) ?? null;
     x.id = id; onStep();
   };
   let qi = 0;

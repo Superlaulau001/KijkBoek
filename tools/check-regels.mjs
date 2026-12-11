@@ -2,8 +2,7 @@
 // Faalt (exit 1) bij een overtreding. Uitzonderingen staan per bestand in UITZONDERING (met reden).
 import { readdirSync, readFileSync, statSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { catalogusDagen, WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
-import { huidigeDatum } from './filmlijst.mjs';
+import { WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -84,13 +83,7 @@ for (const pad of bestanden) {
   }
 }
 
-// 7. 6-maandenregel: films.json wordt vanzelf ververst (vóór dev/build en maandelijks in GitHub Actions).
-// Alleen een waarschuwing als dat al lang niet gelukt is; de release-build faalt na 180 dagen.
-const dagen = catalogusDagen(huidigeDatum());
-if (dagen === Infinity) console.warn('Let op: public/films.json ontbreekt of heeft geen datum. Draai npm run filmlijst (gebeurt ook vanzelf vóór npm run dev en build).');
-else if (dagen >= WAARSCHUW_DAGEN) console.warn(`Let op: public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): het automatisch verversen lukt niet. Draai npm run filmlijst en kijk wat er misgaat.${dagen >= MAX_DAGEN ? ' De app gebruikt hem nu niet meer en de release-build faalt.' : ''}`);
-
-// 8. 6-maandenregel ook voor testbestanden met TMDB-gegevens (filmtitels, posters): rooktest-uitvoer en -referenties
+// 7. 6-maandenregel voor testbestanden met TMDB-gegevens (filmtitels, posters): rooktest-uitvoer en -referenties
 // in backups/, schermafdrukken in 'Claude outputs/' en logs van de browsertool. Vanaf 150 dagen een waarschuwing,
 // vanaf 180 dagen gaan ze vanzelf weg. Je echte backups (kijkboek-backup-*.json, je eigen gegevens) blijven altijd staan.
 const TESTBESTANDEN = [['backups', /^rooktest-.*\.json$/], ['Claude outputs', /./], ['.playwright-mcp', /./]];
@@ -105,7 +98,7 @@ for (const [map, patroon] of TESTBESTANDEN) {
   }
 }
 
-// 9. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build): dingen die alleen tijdens het bouwen mogen.
+// 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build): dingen die alleen tijdens het bouwen mogen.
 if (process.env.RELEASE) {
   const { flags } = await import('../src/flags.js');
   if (flags.devBackup) fout('src/flags.js', 0, 'release: devBackup moet uit (backup-export/import en -herinnering zijn alleen voor het bouwen)');

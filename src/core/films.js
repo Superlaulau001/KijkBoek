@@ -3,7 +3,6 @@
 // Kijkbeurten hebben een eigen id; core/store bewaart ze als losse records (zie core/store/records.js).
 import { store } from './store/index.js';
 import { META } from './tmdb/meta.js';
-import { catalog } from './catalog.js';
 import { iso } from './format.js';
 import { toast } from './toast.js';
 import { t } from './i18n/index.js';
@@ -45,10 +44,10 @@ export const lastDate = d => { const l = latest(d); return l ? l.d : (d.upd ? is
 /** Het cijfer van een film is het cijfer van de laatste kijkbeurt. */
 export function recompute(d) { const l = latest(d); d.rating = l ? l.r || null : null }
 
-/** {id, t, custom} voor een film-id: uit je eigen records, TMDB of de filmlijst. */
+/** {id, t, custom} voor een film-id: uit je eigen records of TMDB. */
 export function filmOf(id) {
   const d = store.films.get(keyOf(id)), m = META.get(id);
-  return d ? { id, t: d.t, custom: !!d.custom } : m && m.t ? { id, t: m.t } : catalog.byId.get(id) || { id, t: t('ui.onbekendeFilm') };
+  return d ? { id, t: d.t, custom: !!d.custom } : m && m.t ? { id, t: m.t } : { id, t: t('ui.onbekendeFilm') };
 }
 
 /** Je favorieten (maximaal 4), in volgorde van toevoegen. */

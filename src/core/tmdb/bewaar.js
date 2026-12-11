@@ -1,5 +1,5 @@
-// De 6-maandenregel van TMDB: TMDB-gegevens (cache, kleine caches, posters, films.json) nooit langer
-// dan 180 dagen bewaren. De regels staan hier op één plek; core/tmdb/meta.js, core/catalog.js, de
+// De 6-maandenregel van TMDB: TMDB-gegevens (cache, kleine caches, posters) nooit langer
+// dan 180 dagen bewaren. De regels staan hier op één plek; core/tmdb/meta.js, de
 // service worker (posterbakken) en tools/ passen ze toe. Elk bewaard TMDB-stuk heeft een ophaaldatum `at` (ms).
 // Eigen records (films, lijsten, makers) blijven staan; hun TMDB-velden worden bijgewerkt als de meta ververst.
 import { cacheKeys, cacheGet, cacheRaw, cacheDel } from '../cache.js';
@@ -7,7 +7,7 @@ import { cacheKeys, cacheGet, cacheRaw, cacheDel } from '../cache.js';
 export const DAG = 864e5;
 export const MAX_DAGEN = 180;                       // daarna weg
 export const VERVERS_VAN = 120, VERVERS_TOT = 150;  // per record ergens hiertussen opnieuw ophalen
-export const WAARSCHUW_DAGEN = 150;                 // films.json: npm run regels waarschuwt
+export const WAARSCHUW_DAGEN = 150;                 // testbestanden met TMDB-gegevens: npm run regels waarschuwt
 
 /** FNV-1a: vast getal per id, om het verversmoment te spreiden. */
 function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
@@ -36,7 +36,3 @@ export function ruimSleutelsOp(nu = Date.now()) {
   return weg;
 }
 
-/** Leeftijd van films.json in dagen; datum ('YYYY-MM-DD') staat in het bestand zelf (tools/filmlijst.mjs). Zonder datum: Infinity. */
-export const catalogusDagen = (datum, nu = Date.now()) => { const t = Date.parse(datum); return Number.isFinite(t) ? Math.floor((nu - t) / DAG) : Infinity };
-/** Is films.json te oud (of zonder datum) om te gebruiken? */
-export const catalogusVerlopen = (datum, nu = Date.now()) => catalogusDagen(datum, nu) >= MAX_DAGEN;

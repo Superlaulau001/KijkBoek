@@ -1,6 +1,6 @@
 // Zoeken op titel via de server (features/zoeken/titels.js, deel C): één verzoek na de typpauze, terug-wissen uit het
-// geheugen, voorlopige treffers tijdens het typen, fouten zonder kringetje, offline, meer pagina's. En: zonder filmlijst
-// wacht catalogReady() niet eeuwig (de Letterboxd-import wacht daarop). Nep-server, geen netwerk; de films zijn verzonnen.
+// geheugen, voorlopige treffers tijdens het typen, fouten zonder kringetje, offline, meer pagina's.
+// Nep-server, geen netwerk; de films zijn verzonnen.
 import 'fake-indexeddb/auto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ globalThis.localStorage = {
   key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
 };
 const { flags } = await import('../src/flags.js');
-flags.accounts = true; flags.tmdbServer = true; flags.filmlijst = false;
+flags.accounts = true; flags.tmdbServer = true;
 mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) } });
@@ -33,17 +33,11 @@ globalThis.fetch = async (url, opt = {}) => {
 };
 Object.defineProperty(globalThis.navigator, 'onLine', { value: true, configurable: true, writable: true });
 
-const { catalogReady } = await import('../src/core/catalog.js');
 const { zoekTitel, zorgVoor, opnieuw, meer, titelStand, PAUZE, _wis } = await import('../src/features/zoeken/titels.js');
 
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 async function tot(fn, max = 3000) { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > max) throw new Error('duurde te lang'); await wacht(10) } }
 const titels = st => st.films.map(f => f.t);
-
-test('zonder filmlijst is catalogReady meteen klaar (de import wachtte anders eeuwig)', async () => {
-  const st = await Promise.race([catalogReady(), wacht(1000).then(() => 'hangt')]);
-  assert.equal(st, 'uit');
-});
 
 test('typen: één verzoek na de pauze, voor het laatste woord', async () => {
   _wis(); zoekwoorden.length = 0; let klaar = 0;

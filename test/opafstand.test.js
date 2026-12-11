@@ -75,7 +75,6 @@ test('noodknop: alle TMDB-gegevens op het toestel weg, eigen gegevens blijven, d
   const { META } = await import('../src/core/tmdb/meta.js');
   META.set(550, { id: 550, t: 'x', at: Date.now() });
   const { T, tmdb } = await import('../src/core/tmdb/client.js');
-  const { catalog } = await import('../src/core/catalog.js');
   const { store } = await import('../src/core/store/index.js');
   await store.init();
   await store.tmdbCache.putMany([{ id: 550, t: 'x', at: Date.now() }, { id: 13, t: 'y', at: Date.now() }]);
@@ -87,7 +86,6 @@ test('noodknop: alle TMDB-gegevens op het toestel weg, eigen gegevens blijven, d
   assert.equal(mem.get('kb3-films'), '[{"id":"eigen"}]', 'eigen films blijven');
   assert.equal(META.size, 0);
   assert.deepEqual(weg, ['kijkboek-posters-1', 'kijkboek-posters-2'], 'alleen de posterbakken');
-  assert.equal(catalog.state, 'verlopen');
   assert.equal(flags.tmdbUit, true); assert.equal(T.key, '');
   assert.ok(O.bewaardeRijen().some(r => r.naam === 'tmdbUit' && r.aan === true), 'onthouden voor de volgende start');
   await assert.rejects(tmdb('/movie/1'), e => e.uit === true);
