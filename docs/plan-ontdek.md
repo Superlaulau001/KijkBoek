@@ -83,6 +83,9 @@ een makers-film staat.
 - **De automatische plank in NL verdwijnt vanzelf**: zodra er minstens één gepubliceerde NL-plank in de database
   staat, toont de app de automatische plank in NL niet meer. Geen handwerk, geen nieuwe app-versie nodig.
 - In de VS blijft `shelves/us.js` zoals hij is.
+- De uitleg voor makers ('Nieuw talent' op Ontdek) zegt sinds versie 10.38 precies dit: afbeelding, korte
+  beschrijving, link, kijklijst en cijfer, schriftelijke toestemming. Geen trailer, geen meldingen of cijfers voor
+  makers (die waren eerder beloofd, maar zijn niet gepland).
 - Later eventueel: een beheerpagina in de app (alleen zichtbaar én alleen werkend voor `is_beheerder()`).
 
 ## Kaartjesknop (voorstel, wacht op akkoord van Laurens)
