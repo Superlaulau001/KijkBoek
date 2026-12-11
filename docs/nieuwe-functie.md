@@ -89,6 +89,7 @@ import './quiz/index.js';
 | Kleine toestel-instellingen of caches | `core/cache.js` | Geen eigen gegevens. |
 
 - `localStorage`, `indexedDB` en `fetch` alleen in `src/core/` (`npm run regels` controleert dat).
+- Supabase nooit zelf importeren: `@supabase/…` staat alleen in `src/core/auth/`, de rest gaat via core (bijv. `supabase()` uit `core/auth/index.js`). Ook dat controleert `npm run regels`.
 - Nieuwe persoonsgegevens? Zeg het, zodat `privacy.html` wordt bijgewerkt.
 - Trilling/geluid/animatie: `feedback('quiz-goed')` en de naam toevoegen in `core/feedback/config.js` (de test eist dat beide bestaan).
 

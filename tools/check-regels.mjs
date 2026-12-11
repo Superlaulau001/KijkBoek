@@ -64,6 +64,19 @@ for (const pad of bestanden) {
   if (isJs && pad.startsWith('src/core/store/')) {
     zoek(pad, /core\/gedeeld|['"]\.\.\/gedeeld/, 'core/store mag core/gedeeld niet gebruiken');
   }
+  if (isJs && pad.startsWith('src/core/gedeeld/')) {
+    zoek(pad, /core\/store|['"](\.\.\/)+store\//, 'core/gedeeld mag core/store niet gebruiken (eigen en gedeelde gegevens apart)');
+  }
+
+  // 4b. Supabase op één plek: de bibliotheek alleen in core/auth/ (daar wordt de client gemaakt), en
+  // core/auth/supabase.js alleen vanuit core/. Features gebruiken core (bijv. supabase() uit core/auth/index.js).
+  // Zo kan later de inlog, de sleutel of de server veranderen zonder door de hele app te zoeken.
+  if (isJs && !pad.startsWith('src/core/auth/')) {
+    zoek(pad, /['"]@supabase\//, '@supabase/… alleen in src/core/auth/ (de rest van de app gaat via core)');
+  }
+  if (isJs && !inCore) {
+    zoek(pad, /auth\/supabase(\.js)?['"]/, 'core/auth/supabase.js alleen vanuit src/core/ (features via core/auth/index.js)');
+  }
 
   // 5. Clips via flags.clips, niet de oude constante
   if (isJs) zoek(pad, /\bCLIPS_AAN\b/, 'gebruik flags.clips in plaats van CLIPS_AAN');
