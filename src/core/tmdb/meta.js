@@ -14,6 +14,8 @@ import { t, lang } from '../i18n/index.js';
 export const META = new Map();
 
 const Q = [], qmode = new Map(), failed = new Set();
+// bezig: wordt nu opgehaald (id → {full, nu}); recent: net opgehaald (id → {t, full, regio}), zie netOpgehaald()
+const bezig = new Map(), recent = new Map();
 let inflight = 0, dirtyT = 0, pend = [];
 const listeners = new Set();
 
@@ -27,32 +29,55 @@ export const tmdbRustig = () => !Q.length && !inflight && !tmdbBezig() && !pend.
 export const hasFailed = id => failed.has(id);
 export const clearFailed = () => failed.clear();
 
-/** Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = meteen (de film die je opent). */
-export function want(id, full, urgent) {
+/**
+ * Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij en niet ouder dan een
+ * week; nu = meteen ophalen en meteen tekenen, niet achter de rij aan (alleen voor de film die je opent, niet voor lijsten).
+ */
+export function want(id, full, urgent, nu = false) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
   const m = META.get(id), ctx = { taal: lang(), regio: tmdbRegion() };
   if (!full && m && m.full && !isGenoeg(m, ctx)) full = true;   // verouderd volledig record: volledig verversen
   if (isGenoeg(m, { full, urgent, ...ctx })) return;
-  // qmode: staat in de rij (nog niet gestart). De film die je opent (urgent) gaat meteen, niet achter de rij aan.
-  if (qmode.has(id)) { if (full) qmode.set(id, true); if (urgent) { Q.splice(Q.indexOf(id), 1); haal(id, true) } return }
-  qmode.set(id, !!full);
-  if (urgent) haal(id, true); else { Q.push(id); setTimeout(pump, 0) }
+  const b = bezig.get(id);
+  if (b && (b.full || !full)) { if (nu) b.nu = true; return }   // wordt al opgehaald: niet nog een keer
+  if (netOpgehaald(id, full, ctx.regio)) return;
+  if (qmode.has(id)) {   // staat al in de rij (nog niet gestart)
+    if (full) qmode.set(id, true);
+    if (!urgent && !nu) return;
+    Q.splice(Q.indexOf(id), 1);
+  } else qmode.set(id, !!full);
+  if (nu) haal(id, true);
+  else { if (urgent) Q.unshift(id); else Q.push(id); setTimeout(pump, 0) }
+}
+
+// Net opgehaald en toch nog niet goed genoeg? Dat kan alleen als de klok van het toestel voorloopt (de ophaaldatum van de
+// server lijkt dan te oud). Dan niet bij elke tekenbeurt opnieuw vragen, maar hooguit eens per 10 minuten per film.
+const NET = 10 * 60e3;
+function netOpgehaald(id, full, regio) {
+  const r = recent.get(id);
+  return !!r && Date.now() - r.t < NET && (r.full || !full) && (!full || r.regio === regio);
+}
+function onthoudRecent(id, full) {
+  const t = Date.now(), oud = recent.get(id);
+  if (!full && oud && oud.full && t - oud.t < NET) return;   // een volledige ophaalbeurt telt zwaarder
+  if (recent.size > 5000) for (const [k, r] of recent) if (t - r.t >= NET) recent.delete(k);
+  recent.set(id, { t, full, regio: tmdbRegion() });
 }
 
 // Rechtstreeks hooguit 5 tegelijk; via de server gaan ze samen in één bundel (core/tmdb/bundel.js), dus 20.
-const maxTegelijk = () => (viaServer() ? 20 : 5);
-function pump() { while (inflight < maxTegelijk() && Q.length) haal(Q.shift()) }
+function pump() { const max = viaServer() ? 20 : 5; while (inflight < max && Q.length) haal(Q.shift()) }
 
-function haal(id, urgent = false) {
-  const full = qmode.get(id); qmode.delete(id); inflight++;
+function haal(id, nu = false) {
+  const full = !!qmode.get(id), b = { full, nu };
+  qmode.delete(id); bezig.set(id, b); inflight++;
   (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }, { geheugen: false }).then(j => {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
     recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
-    .then(() => dirty(urgent))
+    .then(() => { onthoudRecent(id, full); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding): niet onthouden als mislukt, dan probeert de app het later opnieuw
     .catch(e => { if (!e.tijdelijk) failed.add(id); if (e.auth) keyBad() })
-    .finally(() => { inflight--; pump() });
+    .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; pump() });
 }
 
 function dirty(meteen = false) {   // meteen: de film die je opent (niet 180 ms wachten)

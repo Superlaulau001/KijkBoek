@@ -21,10 +21,15 @@ function aanbieders(wp) {
   return { results: r };
 }
 
-/** /movie/{id} (met of zonder append_to_response) → dezelfde vorm, maar alleen wat de app leest. */
-export function compactFilm(j) {
+/**
+ * /movie/{id} (met of zonder append_to_response) → dezelfde vorm, maar alleen wat de app leest.
+ * kort: zonder extra's (posters en lijsten): de app leest dan alleen metaOf, dus alleen KORT. adult blijft altijd staan
+ * (clips slaat zulke films over).
+ */
+export function compactFilm(j, { kort = false } = {}) {
   if (!j || typeof j !== 'object' || !j.id) return j;
-  const c = kies(j, [...KORT, 'runtime', 'overview']);
+  if (kort) return kies(j, [...KORT, 'adult']);
+  const c = kies(j, [...KORT, 'adult', 'runtime', 'overview']);
   if (j.genres) c.genres = lijst(j.genres).map(g => ({ name: g.name }));
   if (j.translations) c.translations = { translations: lijst(j.translations.translations)
     .filter(x => TALEN.includes(x.iso_639_1) && x.data && x.data.overview)

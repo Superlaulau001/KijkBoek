@@ -1,0 +1,108 @@
+// De rij van core/tmdb/meta.js (want): de film die je opent gaat meteen, lijsten blijven in de rij en worden gebundeld
+// getekend, geen dubbele verzoeken, en geen kringetje als de klok van het toestel voorloopt.
+// Via de server (flags.tmdbServer) met nep-fetch en nep-Supabase; geen netwerk, de filmgegevens zijn verzonnen.
+import 'fake-indexeddb/auto';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.tmdbServer = true;
+mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) } });
+
+const DAG = 864e5;
+let serverAt = () => Date.now();   // ophaaldatum die de nep-server meegeeft
+let ophouden = null;               // zolang dit een Promise is, wacht de nep-server met antwoorden
+let tAntwoord = 0;
+const aanroepen = [];              // per aanroep de paden; '+' = met extra's (volledig)
+globalThis.fetch = async (url, opt = {}) => {
+  const body = JSON.parse(opt.body);
+  aanroepen.push(body.verzoeken.map(v => v.pad + (v.params.append_to_response ? '+' : '')));
+  if (ophouden) await ophouden;
+  tAntwoord = Date.now();
+  return new Response(JSON.stringify({ antwoorden: body.verzoeken.map(v => {
+    const id = +v.pad.split('/')[2], data = { id, title: 'Verzonnen ' + id, backdrop_path: null };
+    if (v.params.append_to_response) data.translations = { translations: [] };
+    return { status: 200, data, at: serverAt() };
+  }) }), { status: 200 });
+};
+
+const { store } = await import('../src/core/store/index.js');
+await store.init();   // meta.js bewaart binnengekomen gegevens in store.tmdbCache
+const { want, META, onMetaChange, tmdbRustig } = await import('../src/core/tmdb/meta.js');
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+async function wachtTot(f, ms = 3000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('te lang gewacht'); await slaap(3) } }
+const rustig = () => wachtTot(() => tmdbRustig());
+const keer = id => aanroepen.flat().filter(p => p === '/movie/' + id || p === '/movie/' + id + '+').length;
+
+test('de film die je opent gaat vóór een volle rij en wordt meteen getekend', async () => {
+  aanroepen.length = 0;
+  for (let id = 1001; id <= 1040; id++) want(id, false);   // 40 posters in de rij
+  let getekend = 0;
+  const uit = onMetaChange(() => { if (!getekend) getekend = Date.now() });
+  want(2001, true, true, true);
+  await wachtTot(() => META.get(2001) && META.get(2001).full && getekend);
+  uit();
+  assert.ok(aanroepen[0].includes('/movie/2001+'), 'in de eerste aanroep');
+  assert.ok(getekend - tAntwoord < 100, `meteen getekend, niet 180 ms gewacht (${getekend - tAntwoord} ms)`);
+  await rustig();
+  for (let id = 1001; id <= 1040; id++) assert.equal(keer(id), 1, 'elke poster één keer');
+});
+
+test('urgent (kijklijst verversen): vooraan in de rij, maar samen getekend in plaats van per film', async () => {
+  await rustig(); aanroepen.length = 0;
+  for (let id = 3001; id <= 3030; id++) want(id, false);
+  const urgent = []; for (let id = 4001; id <= 4010; id++) { urgent.push(id); want(id, true, true) }
+  let getekend = 0;
+  const uit = onMetaChange(() => getekend++);
+  await rustig();
+  uit();
+  for (const id of urgent) assert.ok(aanroepen[0].includes('/movie/' + id + '+'), `${id} vooraan`);
+  assert.ok(Math.max(...aanroepen.map(a => a.length)) <= 20, 'hooguit 20 per aanroep');
+  assert.ok(getekend <= 4, `samen getekend (${getekend} keer voor 40 films)`);
+});
+
+test('dezelfde film terwijl hij al wordt opgehaald: geen tweede verzoek', async () => {
+  await rustig(); aanroepen.length = 0;
+  let los; ophouden = new Promise(r => { los = r });
+  want(5001, true, true, true);
+  await wachtTot(() => aanroepen.length === 1);
+  want(5001, true, true, true); want(5001, false); want(5001, true); want(5001, true, true);   // opnieuw tekenen tijdens het laden
+  await slaap(40);
+  assert.equal(aanroepen.length, 1, 'nog steeds één aanroep');
+  ophouden = null; los();
+  await rustig();
+  assert.equal(keer(5001), 1);
+  assert.ok(META.get(5001).full);
+});
+
+test('klok van het toestel loopt voor: niet in een kringetje opnieuw vragen, wel bij een andere regio', async () => {
+  await rustig(); aanroepen.length = 0;
+  serverAt = () => Date.now() - 8 * DAG;   // de kopie van de server lijkt voor dit toestel ouder dan een week
+  try {
+    want(6001, true, true, true);
+    await rustig();
+    for (let i = 0; i < 5; i++) { want(6001, true, true, true); want(6001, true); await rustig() }   // steeds opnieuw openen
+    assert.equal(keer(6001), 1, 'één keer opgehaald, niet steeds opnieuw');
+    const { setSetting } = await import('../src/core/settings.js');
+    flags.regioUS = true; setSetting('regio', 'US');
+    try {
+      want(6001, true, true, true);
+      await rustig();
+      assert.equal(keer(6001), 2, 'andere regio: streaminggegevens wel opnieuw');
+    } finally { setSetting('regio', 'NL'); flags.regioUS = false }
+  } finally { serverAt = () => Date.now() }
+});
+
+test('een gewone poster daarna: geen extra verzoek voor een film die al volledig binnen is', async () => {
+  await rustig(); aanroepen.length = 0;
+  want(5001, false); want(2001, false);
+  await rustig();
+  assert.equal(aanroepen.length, 0);
+});

@@ -1,6 +1,7 @@
 // npm run tmdb:test: de Edge Function tmdb op het TESTPROJECT echt aanroepen, met testaccount A (zoals rls:test).
 // Controleert: niet ingelogd geweigerd, een bundel (film, lijst, verboden pad), de tweede keer uit de cache, de grens van
-// 20, en dat app_vlaggen wel en tmdb_cache niet te lezen is. Print alleen statussen en ja/nee, geen TMDB-inhoud.
+// 20, zoeken, het verzoek zoals de app het stuurt (text/plain, sessie in de body), gzip, en dat app_vlaggen wel en
+// tmdb_cache niet te lezen is. Print alleen statussen, ja/nee en tijden (Server-Timing), geen TMDB-inhoud.
 // Gebruik (bash; wachtwoord verborgen):
 //   read -p "E-mail A: " KB_A_EMAIL; read -s -p "Wachtwoord A: " KB_A_WW; echo; export KB_A_EMAIL KB_A_WW
 //   npm run tmdb:test
@@ -15,11 +16,14 @@ if (!KB_A_EMAIL || !KB_A_WW) { console.error('Geef KB_A_EMAIL en KB_A_WW mee (zi
 const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
 let fout = 0;
 const check = (ok, tekst, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${tekst}${ok || !extra ? '' : '  ' + extra}`); if (!ok) fout++ };
-const vraag = async (verzoeken, token) => {
-  const r = await fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ verzoeken }),
-    headers: { apikey: SUPABASE.key, 'Content-Type': 'application/json', Origin: 'capacitor://localhost', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
-  return { status: r.status, cors: r.headers.get('access-control-allow-origin'), body: await r.json().catch(() => null) };
-};
+// Accept-Encoding zoals de iPhone; fetch pakt een gzip-antwoord zelf uit
+const lees = async r => ({ status: r.status, cors: r.headers.get('access-control-allow-origin'), enc: r.headers.get('content-encoding') || 'geen',
+  tijden: r.headers.get('server-timing') || '', body: await r.json().catch(() => null) });
+const vraag = async (verzoeken, token) => lees(await fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ verzoeken }),
+  headers: { apikey: SUPABASE.key, 'Content-Type': 'application/json', 'Accept-Encoding': 'gzip, br', Origin: 'capacitor://localhost', ...(token ? { Authorization: 'Bearer ' + token } : {}) } }));
+// zoals de app: een 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers)
+const zoalsApp = async (verzoeken, token) => lees(await fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }),
+  headers: { 'Content-Type': 'text/plain', 'Accept-Encoding': 'gzip, br', Origin: 'capacitor://localhost' } }));
 
 const sb = createClient(SUPABASE.url, SUPABASE.key, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -47,11 +51,19 @@ check(film && film.status === 200 && film.data && film.data.id === 550 && film.d
 check(lijst && lijst.status === 200 && Array.isArray(lijst.data && lijst.data.results), 'lijst: 200', lijst && lijst.fout);
 check(verboden && verboden.status === 400, 'verboden pad: 400');
 check(film && Number.isFinite(film.at) && film.at > 0, 'ophaaldatum (at) meegegeven');
+check(a.enc === 'gzip', 'groot antwoord ingepakt (gzip) en goed uitgepakt', 'content-encoding: ' + a.enc);
 
 const t1 = Date.now(), b = await vraag(bundel.slice(0, 2), token), ms2 = Date.now() - t1;
 const [film2, lijst2] = (b.body && b.body.antwoorden) || [];
-check(film2 && film && film2.at === film.at && lijst2 && lijst2.at === lijst.at, 'tweede keer uit tmdb_cache (zelfde ophaaldatum)');
+check(film2 && film && film2.at === film.at && lijst2 && lijst2.at === lijst.at, 'tweede keer uit de cache (zelfde ophaaldatum)');
 console.log(`  tijd: eerste keer ${ms1} ms, uit de cache ${ms2} ms`);
+console.log(`  op de server: eerste keer ${a.tijden || '?'}; tweede keer ${b.tijden || '?'}`);
+
+const app = await zoalsApp([{ pad: '/movie/550', params: { language: 'en-US' } }, { pad: '/search/movie', params: { query: 'fight', include_adult: 'false', language: 'en-US' } }], token);
+const [kort, zoek] = (app.body && app.body.antwoorden) || [];
+check(app.status === 200 && kort && kort.status === 200 && kort.data.overview === undefined, 'zoals de app (text/plain, sessie in de body): 200, film zonder extra\'s kort', JSON.stringify(app.body && app.body.fout));
+check(zoek && zoek.status === 200 && Array.isArray(zoek.data && zoek.data.results), 'zoeken: 200', zoek && zoek.fout);
+console.log(`  op de server: ${app.tijden || '?'}`);
 
 check((await vraag(Array.from({ length: 21 }, () => ({ pad: '/movie/550' })), token)).status === 400, 'meer dan 20 in één bundel: 400');
 const cache = await sb.from('tmdb_cache').select('sleutel').limit(1);

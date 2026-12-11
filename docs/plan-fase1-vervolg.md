@@ -156,6 +156,30 @@ kijkbeurten ongemoeid. Advisor: de twee WARN over `rls_auto_enable` weg; over bl
 (alleen Pro). Secret `TMDB_TOKEN` gezet (Laurens); `flags.tmdbServer` aan. Zonder sleutel in de app en niet ingelogd
 is TMDB nu 'tijdelijk niet' in plaats van 'sleutel kapot'. Rooktest (rechtstreeks, zonder account): 0 verschillen.
 Volgende: een week zo gebruiken (meten in `tmdb_teller`), dan `VITE_TMDB_KEY` uit de build.
+**B7. Sneller en klaar voor veel gebruikers (11 december):** na 'het laden duurt langer' (Laurens op de iPhone) en een
+grondige controle van de hele keten.
+- App (`meta.js`): de film die je opent gaat meteen en wordt meteen getekend (`want(…, nu)`); de kijklijst-verversing
+  en 'Omdat je … gaf' staan weer gewoon vooraan in de rij (in 2a593aa tekende die per film, bij een grote kijklijst
+  tientallen keren achter elkaar). Geen dubbele verzoeken voor een film die al onderweg is. Geen kringetje meer als de
+  klok van het toestel voorloopt (de test liet zien dat de oude code dan eindeloos bleef vragen): hooguit eens per 10
+  minuten per film. Start: de twee pagina's 'Binnenkort' tegelijk.
+- Functie: geheugen per instantie (populaire films en lijsten zonder databasevraag), twee gelijke verzoeken tegelijk =
+  één keer naar TMDB, zoekopdrachten niet meer in de database (kwamen zelden terug en zouden de gratis 500 MB snel vullen),
+  film zonder extra's nog korter (alleen wat de poster nodig heeft: ±250 tekens in plaats van ±700), gzip voor grote antwoorden
+  (70-80% minder dataverkeer; de gratis 5 GB per maand gaat zo veel langer mee), databasevraag in groepjes (een lange
+  URL weigert de server), geldigheid film zonder extra's een dag korter dan de app hem bewaart, tellen gebundeld.
+- **Migratie 5** `20261211120000_tmdb_schaal.sql`: `tel_tmdb` met `p_aanroepen` (zonder: telt 1, dus de oude functie
+  blijft werken) en opruimen elk uur, alleen op `geldig_tot` (via de index). pgTAP 26/26 in PGlite.
+- Tests: `test/tmdb-rij.test.js` (5, falen op de oude code), `tmdb-functie.test.js` 27. `npm test` 269. Rooktest nl en
+  v2: 0 verschillen; en: alleen tijdstip/dag.
+- Uitrollen (akkoord nodig): (1) migratie 5 op het testproject, (2) functie op het testproject, `npm run tmdb:test`
+  (laat nu ook gzip, zoeken en de tijden op de server zien), (3) migratie 5 op het echte project, (4) dan pas de
+  functie op het echte project, (5) `npm run ios` en op de iPhone testen. Volgorde 3 → 4: zonder migratie 5 lukt
+  alleen het tellen niet.
+- Grenzen van het gratis plan om in de gaten te houden (`tmdb_teller`): 500.000 aanroepen van functies per maand,
+  5 GB dataverkeer, 500 MB database. Vanaf ±16.000 aanroepen per dag (bij 30 per gebruiker: ±500 gebruikers per dag)
+  is Pro nodig.
+
 **Nog na te gaan bij B5:** (SUPABASE_JWKS staat in de secrets, dus waarschijnlijk asymmetrisch) of het project asymmetrische JWT-sleutels heeft (dan controleert `getClaims` de sessie
 zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar is iets trager).
 

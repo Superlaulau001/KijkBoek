@@ -62,17 +62,40 @@ export const verversNa = id => (120 + hash(id) % 31) * DAG;
 
 /**
  * Hoe lang een antwoord in tmdb_cache geldt (ms).
- * - /movie/{id} zonder extra's: 120-150 dagen, per film precies zo lang als de app hem bewaart (verversNa). Wil de app
- *   verversen, dan is de servercopie op hetzelfde moment verlopen, en haalt de functie hem vers bij TMDB.
+ * - /movie/{id} zonder extra's: 119-149 dagen, per film een dag korter dan de app hem bewaart (verversNa). Wil de app
+ *   verversen, dan is de servercopie al een dag verlopen en haalt de functie hem vers bij TMDB (ook als de klok van
+ *   het toestel iets voorloopt).
  * - /movie/{id} met extra's (streaming, cast, aanraders): 6 dagen; de app ververst een geopende film na 7 dagen.
  * - Al het andere (lijsten, zoeken, personen): 6 uur.
  * De app neemt de ophaaldatum van de server over (veld _at), zodat de 6-maandenregel vanaf TMDB zelf telt.
  */
 export function geldigheid({ pad, params }) {
   const m = FILM.exec(pad);
-  if (m && !params.append_to_response) return verversNa(Number(m[1]));
+  if (m && !params.append_to_response) return verversNa(Number(m[1])) - DAG;
   if (m) return 6 * DAG;
   return 6 * UUR;
+}
+
+/**
+ * Mag dit antwoord in tmdb_cache (de database)? Zoekopdrachten niet: bijna elke zoekopdracht is anders (en tijdens het
+ * typen komen er een paar per zoekopdracht), dus ze komen zelden terug en de database zou er alleen van vollopen. Die
+ * blijven in het geheugen van de instantie (instantiegeheugen.js). Een sleutel langer dan de kolom toestaat ook niet.
+ */
+export const inDatabase = sleutel => sleutel.length <= 1000 && !sleutel.startsWith('/search/');
+
+/**
+ * Sleutels in groepjes voor één databasevraag: die gaat als URL naar de database (PostgREST), en rond 8 KB weigert de
+ * server een URL. Hooguit `max` tekens zoals ze in de URL staan per groepje (een lange lijst met filters is ~400).
+ */
+export function inGroepjes(sleutels, max = 4000) {
+  const uit = []; let deel = [], lengte = 0;
+  for (const k of sleutels) {
+    const n = encodeURIComponent(k).length + 3;   // plus aanhalingstekens en komma
+    if (deel.length && lengte + n > max) { uit.push(deel); deel = []; lengte = 0 }
+    deel.push(k); lengte += n;
+  }
+  if (deel.length) uit.push(deel);
+  return uit;
 }
 
 /** Mag dit antwoord in de cache? Alleen geslaagde antwoorden, niet te groot (een rij hoort klein te blijven). */

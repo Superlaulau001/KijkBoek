@@ -1,9 +1,11 @@
 // Edge Function tmdb: zie functie.js. Hier alleen de koppeling met de database (secret key uit de omgeving van Supabase,
 // nooit in git of in de app), de controle van de sessie en Deno.serve.
 // Secrets: TMDB_TOKEN (de 'API Read Access Token' van TMDB) zet Laurens zelf met `supabase secrets set`.
-// Deploy alleen met akkoord van Laurens (eerst het testproject).
+// Deploy alleen met akkoord van Laurens (eerst het testproject), en pas als migratie 5 (tel_tmdb met p_aanroepen) op
+// dat project staat; zonder die migratie lukt alleen het tellen niet (de rest werkt gewoon).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { maakTmdbFunctie, cors } from './functie.js';
+import { inGroepjes } from './regels.js';
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -22,17 +24,22 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 type Rij = { sleutel: string; data: unknown; at: number; geldig_tot: number };
 const db = {
+  // in groepjes (tegelijk): de vraag gaat als URL naar de database, en een te lange URL weigert de server
   async lees(sleutels: string[], nu: number) {
-    const { data, error } = await admin.from('tmdb_cache').select('sleutel,data,at').in('sleutel', sleutels).gt('geldig_tot', iso(nu));
-    if (error) throw error;
-    return new Map((data ?? []).map(r => [r.sleutel, { data: r.data, at: Date.parse(r.at) }]));
+    const delen = await Promise.all(inGroepjes(sleutels).map(async deel => {
+      const { data, error } = await admin.from('tmdb_cache').select('sleutel,data,at,geldig_tot').in('sleutel', deel).gt('geldig_tot', iso(nu));
+      if (error) throw error;
+      return data ?? [];
+    }));
+    return new Map(delen.flat().map(r => [r.sleutel, { data: r.data, at: Date.parse(r.at), tot: Date.parse(r.geldig_tot) }]));
   },
   async schrijf(rijen: Rij[]) {
     const { error } = await admin.from('tmdb_cache').upsert(rijen.map(r => ({ sleutel: r.sleutel, data: r.data, at: iso(r.at), geldig_tot: iso(r.geldig_tot) })));
     if (error) throw error;
   },
-  async tel({ verzoeken, uitCache, naarTmdb }: { verzoeken: number; uitCache: number; naarTmdb: number }) {
-    const { error } = await admin.rpc('tel_tmdb', { p_verzoeken: verzoeken, p_uit_cache: uitCache, p_naar_tmdb: naarTmdb });
+  // de functie telt per instantie bij elkaar (functie.js); p_aanroepen sinds migratie 5
+  async tel({ aanroepen, verzoeken, uitCache, naarTmdb }: { aanroepen: number; verzoeken: number; uitCache: number; naarTmdb: number }) {
+    const { error } = await admin.rpc('tel_tmdb', { p_verzoeken: verzoeken, p_uit_cache: uitCache, p_naar_tmdb: naarTmdb, p_aanroepen: aanroepen });
     if (error) throw error;
   },
   async tmdbUit() {
@@ -53,6 +60,8 @@ async function wie(jwt: string): Promise<string | null> {
 
 const token = Deno.env.get('TMDB_TOKEN') ?? '';
 const verwerk = maakTmdbFunctie({ token, db, wie, naAfloop: p => EdgeRuntime.waitUntil(p) });
+// stopt de instantie (na hooguit een paar minuten), dan de tellingen die nog niet weggeschreven zijn alsnog proberen
+addEventListener('beforeunload', () => { (verwerk as unknown as { telNu?: () => unknown }).telNu?.() });
 
 Deno.serve(req => {
   if (!token && req.method !== 'OPTIONS') {

@@ -1,9 +1,9 @@
--- pgTAP-tests voor migratie 3 (TMDB via de server): tmdb_cache en tmdb_teller zijn alleen voor de service role,
+-- pgTAP-tests voor migratie 3 en 5 (TMDB via de server): tmdb_cache en tmdb_teller zijn alleen voor de service role,
 -- app_vlaggen kan iedereen lezen maar niemand wijzigen, tmdbUit wist de cache, en de 180-dagengrens geldt.
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(26);
 
 -- ---------- structuur en rechten ----------
 select has_table('public', 'tmdb_cache', 'tabel tmdb_cache');
@@ -15,7 +15,10 @@ select ok(not has_table_privilege('authenticated', 'public.tmdb_cache', 'select'
 select ok(not has_table_privilege('anon', 'public.tmdb_cache', 'select'), 'anon: tmdb_cache niet lezen');
 select ok(has_table_privilege('service_role', 'public.tmdb_cache', 'insert'), 'service role: tmdb_cache schrijven');
 select ok(not has_table_privilege('authenticated', 'public.tmdb_teller', 'select'), 'ingelogd: tmdb_teller niet lezen');
-select ok(not has_function_privilege('authenticated', 'public.tel_tmdb(int, int, int)', 'execute'), 'ingelogd: tel_tmdb niet aanroepen');
+select ok(not has_function_privilege('authenticated', 'public.tel_tmdb(int, int, int, int)', 'execute'), 'ingelogd: tel_tmdb niet aanroepen');
+select ok(not has_function_privilege('anon', 'public.tel_tmdb(int, int, int, int)', 'execute'), 'anon: tel_tmdb niet aanroepen');
+select ok(has_function_privilege('service_role', 'public.tel_tmdb(int, int, int, int)', 'execute'), 'service role: tel_tmdb aanroepen');
+select is((select count(*)::int from pg_proc where proname = 'tel_tmdb' and pronamespace = 'public'::regnamespace), 1, 'één tel_tmdb (de oude versie is weg)');
 select ok(not has_table_privilege('authenticated', 'public.app_vlaggen', 'update'), 'ingelogd: app_vlaggen niet wijzigen');
 select is((select count(*)::int from public.app_vlaggen where naam in ('tmdbUit', 'min_versie') and not aan), 2, 'tmdbUit en min_versie staan klaar (uit)');
 
@@ -30,8 +33,9 @@ select throws_ok($$ insert into public.tmdb_cache (sleutel, data, at, geldig_tot
 -- ---------- tellen ----------
 select lives_ok($$ select public.tel_tmdb(5, 3, 2) $$, 'tel_tmdb eerste keer');
 select lives_ok($$ select public.tel_tmdb(1, 0, 1) $$, 'tel_tmdb tweede keer');
+select lives_ok($$ select public.tel_tmdb(4, 2, 2, 3) $$, 'tel_tmdb gebundeld: drie aanroepen tegelijk (migratie 5)');
 select is((select aanroepen || '/' || verzoeken || '/' || uit_cache || '/' || naar_tmdb from public.tmdb_teller where dag = current_date),
-  '2/6/3/3', 'teller telt op per dag');
+  '5/10/5/5', 'teller telt op per dag (zonder p_aanroepen telt een aanroep als 1)');
 
 -- ---------- als gebruiker ----------
 set local role authenticated;

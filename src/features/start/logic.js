@@ -34,7 +34,8 @@ export async function homeFetch(kind) {
     let j;
     if (kind === 'cinema') j = await tmdb('/movie/now_playing', { region: tmdbRegion(), page: 1 });
     else if (kind === 'soon') {
-      const a = await tmdb('/movie/upcoming', { region: tmdbRegion(), page: 1 }), b = await tmdb('/movie/upcoming', { region: tmdbRegion(), page: 2 }).catch(() => ({ results: [] }));
+      // beide pagina's tegelijk (via de server in één aanroep); pagina 2 mag mislukken
+      const [a, b] = await Promise.all([tmdb('/movie/upcoming', { region: tmdbRegion(), page: 1 }), tmdb('/movie/upcoming', { region: tmdbRegion(), page: 2 }).catch(() => ({ results: [] }))]);
       const td = today(), ids = new Set();
       j = { results: [...(a.results || []), ...(b.results || [])].filter(r => r.release_date > td && !ids.has(r.id) && ids.add(r.id)).sort((x, y) => x.release_date.localeCompare(y.release_date)) };
     } else j = await tmdb('/discover/movie', { include_adult: 'false', watch_region: tmdbRegion(), with_watch_providers: [...SERV].join('|'), with_watch_monetization_types: 'flatrate|free|ads', sort_by: 'popularity.desc', 'primary_release_date.gte': iso(new Date(Date.now() - 365 * 864e5)), 'vote_count.gte': '30' });

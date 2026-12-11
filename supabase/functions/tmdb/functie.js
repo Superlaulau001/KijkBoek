@@ -6,29 +6,44 @@
 //   eigen headers, zodat de browser geen preflight doet (scheelt een rondje per verzoek).
 // - Body {token, verzoeken: [{pad, params}, …]}, hooguit 20 (een bundel = één aanroep). Antwoord {antwoorden: [...]} in dezelfde
 //   volgorde, per verzoek {status: 200, data, at} of {status, fout}. at = wanneer de server het bij TMDB ophaalde (ms).
-// - Eerst tmdb_cache, de rest bij TMDB met de token als Authorization-header (niet in de URL, dus niet in logboeken).
-//   Naar TMDB toe dezelfde rem als in de app (rem.js: hooguit 8 tegelijk per instantie, 429 respecteren).
-// - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'} en geen enkel verzoek naar TMDB.
-import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, MAX_VERZOEKEN } from './regels.js';
+// - Eerst het geheugen van deze instantie, dan tmdb_cache (zoekopdrachten niet, zie regels.js inDatabase), de rest bij
+//   TMDB met de token als Authorization-header (niet in de URL, dus niet in logboeken). Vragen twee aanroepen tegelijk
+//   hetzelfde, dan gaat het één keer naar TMDB. Naar TMDB toe dezelfde rem als in de app (rem.js: hooguit 8 tegelijk per
+//   instantie, 429 respecteren).
+// - Groot antwoord en de app kan gzip uitpakken: ingepakt (scheelt 70-80% dataverkeer).
+// - Tellen (tmdb_teller) per instantie bij elkaar: hooguit eens per 10 s één databasevraag, niet één per aanroep.
+// - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'}, het geheugen leeg en geen verzoek naar TMDB.
+import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, inDatabase, MAX_VERZOEKEN } from './regels.js';
 import { compactFilm } from './compact.js';
 import { maakRem } from './rem.js';
+import { maakInstantiegeheugen } from './instantiegeheugen.js';
 
 export const TMDB_API = 'https://api.themoviedb.org/3';
+const slaap = ms => new Promise(r => setTimeout(r, ms));
 
 // De iOS-app, de dev-server (ook op de iPhone via <naam>.local) en de testversie op GitHub Pages.
 const HERKOMST = [/^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:[0-9]+)?$/, /^http:\/\/[a-z0-9-]+\.local(:[0-9]+)?$/i, /^https:\/\/superlaulau001\.github\.io$/];
 export function cors(origin) {
-  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
+  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin, Accept-Encoding' };
   if (origin && HERKOMST.some(r => r.test(origin))) h['Access-Control-Allow-Origin'] = origin;
   return h;
 }
 
+/** Tekst als gzip, als de app dat kan uitpakken en het de moeite is (vanaf 1 KB). Anders null. */
+export async function inpakken(tekst, acceptEncoding) {
+  if (tekst.length < 1024 || !/\bgzip\b/i.test(acceptEncoding || '') || typeof CompressionStream !== 'function') return null;
+  const stroom = new Blob([tekst]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stroom).arrayBuffer());
+}
+
 /**
- * token: TMDB API Read Access Token (secret TMDB_TOKEN). db: {lees(sleutels, nu) → Map(sleutel → {data, at}),
- * schrijf(rijen), tel({verzoeken, uitCache, naarTmdb}), tmdbUit() → boolean}. wie(jwt) → user-id of null.
+ * token: TMDB API Read Access Token (secret TMDB_TOKEN). db: {lees(sleutels, nu) → Map(sleutel → {data, at, tot}),
+ * schrijf(rijen), tel({aanroepen, verzoeken, uitCache, naarTmdb}), tmdbUit() → boolean}. wie(jwt) → user-id of null.
  * naAfloop(promise): werk na het antwoord (cache schrijven, tellen), in Deno via EdgeRuntime.waitUntil.
+ * Geeft verwerk(req) → Response, met verwerk.telNu(): de tellingen nu wegschrijven (als de instantie stopt).
  */
-export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.now(), naAfloop = () => {}, rem = maakRem({ max: 8 }), log = console }) {
+export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.now(), naAfloop = () => {}, rem = maakRem({ max: 8 }),
+  geheugen = maakInstantiegeheugen({ nu }), wacht = slaap, telNa = 10e3, log = console }) {
   let noodknop = { tot: 0, uit: false };
   async function tmdbUit() {   // hooguit eens per minuut per instantie navragen
     if (nu() < noodknop.tot) return noodknop.uit;
@@ -48,13 +63,40 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     if (!r.ok) return { status: 502, fout: 'tmdb-' + r.status };
     let data;
     try { data = await r.json() } catch (e) { return { status: 502, fout: 'antwoord' } }
-    return { status: 200, data: isFilm(v.pad) ? compactFilm(data) : data };
+    if (isFilm(v.pad)) data = compactFilm(data, { kort: !v.params.append_to_response });
+    return { status: 200, data, tekst: JSON.stringify(data) };
   }
 
-  return async function verwerk(req) {
+  // Twee aanroepen tegelijk die hetzelfde nodig hebben: één keer naar TMDB, de tweede wacht op de eerste.
+  const onderweg = new Map();
+  function vers(k, v) {
+    let p = onderweg.get(k);
+    if (p) return { p, eigen: false };
+    p = vraagTmdb(v).then(a => ({ ...a, at: nu() }));
+    onderweg.set(k, p);
+    p.then(() => onderweg.delete(k), () => onderweg.delete(k));
+    return { p, eigen: true };
+  }
+
+  // Tellingen per instantie bij elkaar; na telNa ms (of als de instantie stopt) één databasevraag.
+  let tel = null;
+  function spoel(t) {
+    if (t.weg) return;
+    t.weg = true; if (tel === t) tel = null;
+    const { aanroepen, verzoeken, uitCache, naarTmdb } = t;
+    return Promise.resolve().then(() => db.tel({ aanroepen, verzoeken, uitCache, naarTmdb })).catch(e => log.error('tellen mislukt:', e && e.message));
+  }
+  function telOp({ verzoeken, uitCache, naarTmdb }) {
+    if (!tel) { const t = tel = { aanroepen: 0, verzoeken: 0, uitCache: 0, naarTmdb: 0, weg: false }; t.klaar = wacht(telNa).then(() => spoel(t)) }
+    tel.aanroepen++; tel.verzoeken += verzoeken; tel.uitCache += uitCache; tel.naarTmdb += naarTmdb;
+    return tel.klaar;
+  }
+
+  async function verwerk(req) {
     const h = cors(req.headers.get('Origin')), t0 = Date.now(), tijd = {};
-    const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...h, 'Content-Type': 'application/json',
-      'Server-Timing': Object.entries(tijd).map(([k, v]) => `${k};dur=${v}`).concat(`totaal;dur=${Date.now() - t0}`).join(', ') } });
+    const koppen = () => ({ ...h, 'Content-Type': 'application/json',
+      'Server-Timing': Object.entries(tijd).map(([k, v]) => `${k};dur=${v}`).concat(`totaal;dur=${Date.now() - t0}`).join(', ') });
+    const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: koppen() });
     if (req.method === 'OPTIONS') return new Response('ok', { headers: { ...h, 'Access-Control-Max-Age': '86400' } });
     if (req.method !== 'POST') return antwoord(405, { fout: 'methode' });
 
@@ -78,37 +120,54 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     try { id = await meet('sessie', Promise.resolve().then(() => wie(jwt))) } catch (e) { return antwoord(503, { fout: 'auth' }) }
     if (!id) return antwoord(401, { fout: 'niet-ingelogd' });
     if (!geldig) return antwoord(400, { fout: 'verzoek' });
+
+    const klaar = new Map();   // sleutel → {status, tekst, at} of {status, fout}
+    for (const k of uniek) { const x = geheugen.haal(k); if (x) klaar.set(k, { status: 200, tekst: x.tekst, at: x.at }) }
+    const uitDb = uniek.filter(k => !klaar.has(k) && inDatabase(k));
     const [uit, cacheUit] = await Promise.allSettled([
       tmdbUit(),
-      uniek.length ? meet('cache', Promise.resolve().then(() => db.lees(uniek, nu()))) : Promise.resolve(new Map())
+      uitDb.length ? meet('cache', Promise.resolve().then(() => db.lees(uitDb, nu()))) : Promise.resolve(new Map())
     ]);
-    if (uit.status === 'fulfilled' && uit.value) return antwoord(503, { fout: 'tmdb-uit' });
-    let gevonden = new Map();
-    if (cacheUit.status === 'fulfilled') gevonden = cacheUit.value;
-    else log.error('tmdb_cache lezen mislukt:', cacheUit.reason && cacheUit.reason.message);
+    if (uit.status === 'fulfilled' && uit.value) { geheugen.wis(); return antwoord(503, { fout: 'tmdb-uit' }) }
+    if (cacheUit.status === 'fulfilled') {
+      for (const [k, r] of cacheUit.value) {
+        const tekst = JSON.stringify(r.data);
+        klaar.set(k, { status: 200, tekst, at: r.at });
+        geheugen.zet(k, tekst, r.at, r.tot);
+      }
+    } else log.error('tmdb_cache lezen mislukt:', cacheUit.reason && cacheUit.reason.message);
 
-    const vers = new Map(), nieuw = [], tTmdb = Date.now();
-    await Promise.all(uniek.filter(k => !gevonden.has(k)).map(async k => {
-      const v = goed[sleutels.indexOf(k)];
-      const a = { ...(await vraagTmdb(v)), at: nu() };
-      vers.set(k, a);
-      if (bewaarbaar(a.status, a.status === 200 ? JSON.stringify(a.data) : '')) nieuw.push({ sleutel: k, data: a.data, at: a.at, geldig_tot: a.at + geldigheid(v) });
+    const missen = uniek.filter(k => !klaar.has(k)), eigen = new Set(), nieuw = [], tTmdb = Date.now();
+    await Promise.all(missen.map(async k => {
+      const v = goed[sleutels.indexOf(k)], { p, eigen: zelf } = vers(k, v), a = await p;
+      klaar.set(k, a);
+      if (!zelf) return;
+      eigen.add(k);
+      if (!bewaarbaar(a.status, a.tekst)) return;
+      const tot = a.at + geldigheid(v);
+      geheugen.zet(k, a.tekst, a.at, tot);
+      if (inDatabase(k)) nieuw.push({ sleutel: k, data: a.data, at: a.at, geldig_tot: tot });
     }));
+    if (missen.length) tijd.tmdb = Date.now() - tTmdb;
 
-    if (vers.size) tijd.tmdb = Date.now() - tTmdb;
+    // het antwoord in elkaar zetten uit de bewaarde JSON-tekst (niet alles opnieuw omzetten)
     let uitCache = 0;
-    const antwoorden = sleutels.map(k => {
-      if (!k) return { status: 400, fout: 'niet-toegestaan' };
-      const c = gevonden.get(k);
-      if (c) { uitCache++; return { status: 200, data: c.data, at: c.at } }
-      const a = vers.get(k);
-      return a.status === 200 ? { status: 200, data: a.data, at: a.at } : { status: a.status, fout: a.fout };
+    const delen = sleutels.map(k => {
+      if (!k) return '{"status":400,"fout":"niet-toegestaan"}';
+      const a = klaar.get(k);
+      if (a.status !== 200) return JSON.stringify({ status: a.status, fout: a.fout });
+      if (!eigen.has(k)) uitCache++;
+      return '{"status":200,"data":' + a.tekst + ',"at":' + JSON.stringify(a.at) + '}';
     });
     const klus = (p, wat) => Promise.resolve().then(p).catch(e => log.error(wat + ' mislukt:', e && e.message));
     naAfloop(Promise.all([
       nieuw.length ? klus(() => db.schrijf(nieuw), 'tmdb_cache schrijven') : null,
-      klus(() => db.tel({ verzoeken: lijst.length, uitCache, naarTmdb: vers.size }), 'tellen')
+      telOp({ verzoeken: lijst.length, uitCache, naarTmdb: eigen.size })
     ]));
-    return antwoord(200, { antwoorden });
-  };
+    const tekst = '{"antwoorden":[' + delen.join(',') + ']}';
+    const ingepakt = await inpakken(tekst, req.headers.get('Accept-Encoding')).catch(() => null);
+    return new Response(ingepakt || tekst, { status: 200, headers: ingepakt ? { ...koppen(), 'Content-Encoding': 'gzip' } : koppen() });
+  }
+  verwerk.telNu = () => (tel ? spoel(tel) : undefined);
+  return verwerk;
 }

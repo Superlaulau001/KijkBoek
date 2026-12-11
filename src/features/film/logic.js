@@ -17,7 +17,7 @@ export const overOf = m => beschrijving(m, lang());
  */
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), L = latest(d);
-  if (!f.custom) want(id, true, true);
+  if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
   return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', rewatch: false, confirm: null, pick, seen: !!f.custom, roll: !!d.rating };
 }
 
