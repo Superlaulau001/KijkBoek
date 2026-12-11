@@ -74,6 +74,7 @@ test('films.json: datum staat in het bestand; na 180 dagen (of zonder datum) nie
   assert.equal(B.catalogusVerlopen('2026-12-03', Date.parse('2026-12-03') + 179 * DAG), false);
   assert.equal(B.catalogusVerlopen('2026-12-03', Date.parse('2026-12-03') + 180 * DAG), true);
   assert.equal(B.catalogusVerlopen(undefined, NU), true, 'zonder datum (oud formaat)');
+  const { flags } = await import('../src/flags.js'); flags.filmlijst = true;   // films.json staat sinds deel C uit (weg in C3)
   const oud = globalThis.fetch;
   const laad = async inhoud => { globalThis.fetch = async () => ({ ok: true, json: async () => inhoud }); try { await loadCatalog(NU) } finally { globalThis.fetch = oud } };
   await laad({ datum: '2027-02-01', films: [[550, 'Fight Club'], [13, 'Forrest Gump']] });

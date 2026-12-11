@@ -8,7 +8,7 @@ import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
-import { onlineSearch, resetQuery, brLoad, brReset, fSearch, suggestFilm, toggleSugMine } from './logic.js';
+import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brLoad, brReset, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
 import { renderResults, brDone, kprof } from './screen.js';
 import { fresHtml } from './sheets.js';
@@ -51,7 +51,8 @@ registerAttrs({
   }
 });
 registerActions({
-  more() { S.limit += 50; renderResults() },
+  more() { meerZoeken(renderResults); renderResults() },
+  zoekopnieuw() { zoekOpnieuw(renderResults) },
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },

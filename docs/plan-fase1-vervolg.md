@@ -189,6 +189,22 @@ zonder extra verzoek; anders vraagt hij het de Auth-server, dat werkt ook maar i
 
 ## Deel C: zoeken via de server (stap 8)
 
+**Gekozen route (11 december, akkoord Laurens): geen tabel `filmtitels`, alleen TMDB-zoeken via de functie `tmdb`.**
+Waarom: geen database-ruimte, geen geheime sleutel van Supabase in GitHub, geen dagelijkse taak die stuk kan gaan, en ook
+Engelse titels ('Parasite'). Nadeel: resultaten na ±0,3 s in plaats van direct (je eigen films blijven direct).
+- **C1 ✅ (11 december, versie 10.28):** `flags.filmlijst` (uit); `features/zoeken/titels.js` (typpauze 250 ms, geheugen per
+  sessie, voorlopige of gedimde vorige treffers, geen 'Niets gevonden' tussendoor, offline/storing met 'Opnieuw', meer
+  pagina's); laadbalkje onder het zoekveld; films.json niet meer in de offline-lijst van de service worker. Gevonden en
+  opgelost: zonder filmlijst wachtte `catalogReady()` eeuwig (de Letterboxd-import zou blijven hangen). Getest:
+  `test/zoeken-titels.test.js`, in Chrome met de echte backup (resultaten ±0,2–0,4 s na de laatste toets, terug-wissen
+  meteen), rooktest nl + en zonder fouten.
+- **C2:** Laurens test op de iPhone (`npm run ios`).
+- **C3 (akkoord: bestanden verwijderen, workflow):** films.json, `tools/filmlijst.mjs`, de pre-scripts, de maandelijkse stap
+  in `pages.yml`, de leeftijdscontrole in `check-regels`, de films.json-code in catalog/bewaar/noodknop/pwa-plugin en de
+  oude teksten (`catalogusLaden`, `catalogusFout…`, `alleenOnline`, `zoektOnline`, `zoekOpTitel`).
+
+Oorspronkelijk plan (niet gekozen):
+
 - Tabel `filmtitels` + `pg_trgm` + `zoek_titels()`; dagelijks gevuld door een GitHub Actions-taak met het bestaande
   `tools/filmlijst.mjs`. Uitkomsten vergelijken met de huidige `catalog.test.js`.
 - Daarna weg (bestanden verwijderen = akkoord): `public/films.json`, de maandelijkse stap in de workflow.

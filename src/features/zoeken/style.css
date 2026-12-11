@@ -1,0 +1,13 @@
+/* Zoeken. Alleen tokens uit src/styles/tokens.css. */
+
+/* Dun balkje onder in het zoekveld terwijl TMDB zoekt (features/zoeken/titels.js). Absoluut geplaatst, dus de lijst
+   eronder verspringt niet. Pas na een korte vertraging zichtbaar: een antwoord uit het geheugen knippert niet. */
+.search::after {
+  content: ''; position: absolute; left: var(--ruimte-3); right: var(--ruimte-3); bottom: 1px; height: 2px;
+  border-radius: var(--radius-rond); pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--kleur-accent), transparent) no-repeat;
+  background-size: 40% 100%; transition: opacity var(--duur-normaal);
+}
+.search.bezig::after { opacity: 1; transition-delay: var(--duur-snel); animation: zoek-balk var(--duur-puls) linear infinite; }
+@keyframes zoek-balk { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+@media (prefers-reduced-motion: reduce) { .search.bezig::after { animation: none; background-size: 100% 100%; } }

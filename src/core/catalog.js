@@ -10,7 +10,7 @@ import { store } from './store/index.js';
 import { catalogusVerlopen } from './tmdb/bewaar.js';
 import { adem } from './rust.js';
 
-/** state: 'laden' (nog niet klaar, ook als het laden nog niet begon) | 'ok' | 'fout' | 'verlopen' */
+/** state: 'laden' (nog niet klaar, ook als het laden nog niet begon) | 'ok' | 'fout' | 'verlopen' | 'uit' (flags.filmlijst uit: alleen je eigen films) */
 export const catalog = { films: [], N: [], C: [], byId: new Map(), state: 'laden' };
 const listeners = new Set();
 
@@ -30,6 +30,7 @@ const BROK = 15000;   // titels per keer voorbewerken; daartussen mag de browser
 
 /** Filmlijst ophalen en voorbewerken. Gebruik in de app ensureCatalog (één keer per start); dit is voor tests. */
 export async function loadCatalog(nu = Date.now()) {
+  if (!flags.filmlijst) { catalog.state = 'uit'; listeners.forEach(f => f(catalog.state)); return }   // zoeken via de server (deel C)
   if (flags.tmdbUit) { catalog.state = 'verlopen'; listeners.forEach(f => f(catalog.state)); return }   // noodknop
   try {
     const r = await fetch('films.json'); if (!r.ok) throw 0;
@@ -60,8 +61,8 @@ export function ensureCatalog(nu = Date.now()) { return laden || (laden = loadCa
 /** Wacht tot de filmlijst klaar is met laden (en begin met laden als dat nog niet gebeurde). */
 export function catalogReady() {
   if (catalog.state !== 'laden') return Promise.resolve(catalog.state);
-  ensureCatalog();
-  return new Promise(res => { const stop = onCatalogLoaded(s => { stop(); res(s) }) });
+  // eerst luisteren, dan laden: zonder filmlijst (of met de noodknop) is laden meteen klaar, nog in deze aanroep
+  return new Promise(res => { const stop = onCatalogLoaded(s => { stop(); res(s) }); ensureCatalog() });
 }
 
 /** Film-id op exacte (genormaliseerde) titel, of null. */

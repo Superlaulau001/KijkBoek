@@ -14,7 +14,7 @@
   "periodeTot": "{van} to {tot}",
   "metReview": "With review",
   "opKijklijst": "On watchlist",
-  "eigen": { "one": "1 film wasn't in the film list. It was added as your own film.", "other": "{n} films weren't in the film list. They were added as your own films." },
+  "eigen": { "one": "1 film wasn't found. It was added as your own film.", "other": "{n} films weren't found. They were added as your own films." },
   "klaar": "Done",
   "bezig": "An import is already running",
   "zipInflate": "Unzip the file first and choose the CSV files",

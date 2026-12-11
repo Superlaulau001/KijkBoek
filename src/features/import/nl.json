@@ -14,7 +14,7 @@
   "periodeTot": "{van} tot {tot}",
   "metReview": "Met review",
   "opKijklijst": "Op kijklijst",
-  "eigen": { "one": "1 film stond niet in de filmlijst. Die staat erin als eigen film.", "other": "{n} films stonden niet in de filmlijst. Die staan erin als eigen film." },
+  "eigen": { "one": "1 film werd niet gevonden. Die staat erin als eigen film.", "other": "{n} films werden niet gevonden. Die staan erin als eigen film." },
   "klaar": "Klaar",
   "bezig": "Er loopt al een import",
   "zipInflate": "Pak het ZIP-bestand eerst uit en kies de CSV-bestanden",

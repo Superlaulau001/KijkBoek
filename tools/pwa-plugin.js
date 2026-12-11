@@ -11,6 +11,7 @@ import { APP_NAME, VERSION } from '../src/app.config.js';
 import { catalogusDagen, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { huidigeDatum } from './filmlijst.mjs';
 import { SUPABASE } from '../src/core/auth/project.js';
+import { flags } from '../src/flags.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -67,12 +68,13 @@ export default function pwaPlugin() {
       });
     },
     generateBundle(_, bundle) {
+      // flags.filmlijst uit (deel C): de app gebruikt films.json niet, dus ook niet offline bewaren (3,9 MB minder downloaden)
       const dagen = catalogusDagen(huidigeDatum()), oud = dagen >= MAX_DAGEN;
-      if (oud) {
+      if (oud && flags.filmlijst) {
         const tekst = dagen === Infinity ? 'public/films.json ontbreekt of heeft geen datum: draai npm run filmlijst' : `public/films.json is ${dagen} dagen oud (max ${MAX_DAGEN}): draai npm run filmlijst`;
         if (process.env.CI || process.env.RELEASE) this.error(tekst); else this.warn(tekst + ' (niet in de offline-lijst gezet)');
       }
-      const publiek = PUBLIEK.filter(f => !(oud && f === 'films.json'));
+      const publiek = PUBLIEK.filter(f => !((oud || !flags.filmlijst) && f === 'films.json'));
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)

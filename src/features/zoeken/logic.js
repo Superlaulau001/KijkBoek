@@ -1,9 +1,10 @@
-// Zoeken op titel (eigen catalogus + TMDB), bladeren op filters, zoeken binnen een filter, en 'Raad een film aan'.
+// Zoeken op titel (TMDB via de server + je eigen films), bladeren op filters, zoeken binnen een filter, en 'Raad een film aan'.
 import { S } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { catalog, search } from '../../core/catalog.js';
+import { zoekTitel, zorgVoor, opnieuw, meer, titelStand } from './titels.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
 import { SERV } from '../../core/diensten.js';
 import { keyOf, docOf, filmOf } from '../../core/films.js';
@@ -16,40 +17,32 @@ Object.assign(S, { q: '', limit: 50 });
 export const tmdbOn = () => !!T.key;
 
 /* --- zoeken op titel --- */
-let onl = { q: '', res: [] }, onlT = 0;
-/** Na het typen (350 ms): ook bij TMDB zoeken. done() als er nieuwe resultaten zijn. */
-export function onlineSearch(done) {
-  clearTimeout(onlT); const q = S.q.trim();
-  if (!T.key || T.bad || q.length < 2 || !navigator.onLine) { onl = { q: '', res: [] }; return }
-  onlT = setTimeout(async () => {
-    try {
-      const j = await tmdb('/search/movie', { query: q, include_adult: 'false' });
-      const ms = (j.results || []).slice(0, 12).map(metaOf); ms.filter(m => !META.has(m.id)).forEach(m => META.set(m.id, m));
-      if (S.q.trim() === q) { onl = { q, res: ms.map(m => m.id) }; done() }
-    } catch (e) { if (e.auth) keyBad() }
-  }, 350);
-}
-export function resetQuery() { S.q = ''; onl = { q: '', res: [] }; S.limit = 50 }
-/** Status van de catalogus: 'ok' | 'laden' | 'fout' | 'verlopen' (films.json te oud: alleen online zoeken), en het aantal films. */
+// Eerst TMDB (via de server, in hun volgorde: de beste treffer bovenaan), dan je eigen films die TMDB niet gaf (en met
+// flags.filmlijst ook de filmlijst). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
+/** Na het typen: zoeken na een korte pauze. done() als er nieuwe resultaten zijn. */
+export const onlineSearch = done => zoekTitel(S.q, done);
+/** Na opnieuw tekenen (terug naar Zoeken, terug online): zoeken als dat nog moet. */
+export const zorgVoorZoeken = done => zorgVoor(S.q, done);
+export const zoekOpnieuw = done => opnieuw(S.q, done);
+/** 'Meer resultaten': meer van je eigen lijst tonen en de volgende pagina van TMDB halen. */
+export function meerZoeken(done) { S.limit += 50; meer(S.q, done) }
+export function resetQuery() { S.q = ''; S.limit = 50 }
+/** Status van de catalogus: 'ok' | 'laden' | 'fout' | 'verlopen' | 'uit' (zoeken alleen via de server), en het aantal films. */
 export const catalogInfo = () => ({ state: catalog.state, n: catalog.films.length });
-/** Resultaten voor S.q: {wacht:'laden'|'fout'|'online'|'offline'} of {rows:[{f, sub}], meer}. Eerst TMDB (in hun volgorde), dan de rest. */
+/**
+ * Resultaten voor S.q: {rows:[{f, sub}], oud, meer, meerBezig, zoekt, offline, fout}.
+ * zoekt = het antwoord komt nog (rows zijn dan de voorlopige treffers; oud = de vorige lijst, gedimd); offline/fout = alleen je eigen films doorzocht.
+ */
 export function results() {
-  if (catalog.state === 'verlopen') {   // geen filmlijst: eigen films + TMDB-zoeken
-    const q = S.q.trim(), eigen = search(S.q).length;
-    if (!navigator.onLine || !T.key) { if (!eigen) return { wacht: 'offline' } }
-    else if (q.length >= 2 && onl.q !== q && !eigen) return { wacht: 'online' };
-  } else if (catalog.state !== 'ok' && !catalog.films.length && !onl.res.length) return { wacht: catalog.state === 'laden' ? 'laden' : 'fout' };
-  const local = search(S.q); let all = local;
-  // de volgorde van TMDB (de beste treffer bovenaan), daarna wat alleen lokaal gevonden is; een film die je al zag krijgt geen voorrang
-  if (onl.q === S.q.trim() && onl.res.length) {
-    const ids = new Set(onl.res);
-    all = [...onl.res.map(filmOf), ...local.filter(f => !ids.has(f.id))];
-  }
+  const st = titelStand(S.q), ids = new Set(st.films.map(f => f.id)), eigen = search(S.q);
+  // vorige lijst (gedimd) alleen als er niets anders is: passen je eigen films, dan die (scherp)
+  const oud = !!st.oud && !eigen.length;
+  const all = st.oud ? (oud ? st.films : eigen) : [...st.films, ...eigen.filter(f => !ids.has(f.id))];
   const shown = all.slice(0, S.limit), seen = new Map();
   shown.forEach(f => { const n = norm(f.t); seen.set(n, (seen.get(n) || 0) + 1) });
   // dezelfde titel twee keer zonder jaartal: toon het TMDB-nummer om ze uit elkaar te houden
   const rows = shown.map(f => ({ f, sub: seen.get(norm(f.t)) > 1 && !f.custom && !S.docs.get(keyOf(f.id)) && !(META.get(f.id) || {}).y ? t('zoeken.tmdbNummer', { id: f.id }) : undefined }));
-  return { rows, meer: all.length > S.limit };
+  return { rows, oud, meer: !oud && (all.length > S.limit || !!st.meer), meerBezig: !!st.meerBezig, zoekt: !st.klaar, offline: !!st.offline, fout: !!st.fout };
 }
 
 /* --- bladeren op filters --- */

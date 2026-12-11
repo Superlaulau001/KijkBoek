@@ -12,6 +12,8 @@ globalThis.localStorage = {
   get length() { return mem.size; }
 };
 
+const { flags } = await import('../src/flags.js');
+flags.filmlijst = true;   // deze test gaat over films.json (staat sinds deel C uit; weg in C3)
 const { catalog, ensureCatalog, catalogReady, search, idByTitle, onCatalogLoaded } = await import('../src/core/catalog.js');
 
 // 40.000 titels: meer dan één brok, zodat het voorbewerken in stukken gebeurt

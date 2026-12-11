@@ -47,7 +47,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 - **Poster op de deelkaart (T1):** blijft voorlopig. De website-voorwaarden van TMDB verbieden afgeleide werken met hun beelden (zoals 'greeting cards'); een deelkaart met poster lijkt daarop. Bij het gesprek over een (commerciële) licentie met TMDB, of eerder als het kan, expliciet vragen of dit mag. Zegt TMDB nee, dan de kaart zonder poster (de bestaande terugval zonder poster wordt dan de standaard).
 - **Stap 11 (testversie live) met de sleutel in de build (T5):** mag. De sleutel is dan zichtbaar voor wie zoekt; dat is bij de gratis TMDB-sleutel acceptabel voor een testversie. Wordt hij misbruikt: in TMDB-instellingen een nieuwe sleutel maken → GitHub-secret `VITE_TMDB_KEY` vervangen → opnieuw bouwen (de workflow doet de rest). Fase 1 haalt de sleutel en `films.json` uit de app (Edge Function).
-- **Clips:** blijft zoals het is (`flags.clips = false`, geen YouTube-speler).
+- **Clips:** blijft zoals het is (`flags.clips = false`, geen YouTube-speler). Let op: Clips kiest willekeurige films uit de filmlijst (`clips/reels.js`); zonder films.json (deel C) heeft het geen films. Gaat Clips ooit aan, dan een andere bron kiezen (bijv. trending via de server).
 - **Dependabot-meldingen:** aanzetten op GitHub (meldt bekende lekken in dependencies; wijzigt zelf niets).
 
 ## Gevonden tijdens de herbouw

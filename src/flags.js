@@ -13,6 +13,8 @@ export const flags = {
                       // Eerst een kopie (core/store/kopie.js), dan alles in één keer (core/store/adopt.js)
   tmdbServer: true,   // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan sinds
                       // 11 december (functie + TMDB_TOKEN op het echte project). Uitgelogd/rooktest: nog rechtstreeks met VITE_TMDB_KEY
+  filmlijst: false,   // films.json (120.000 titels, 3,9 MB) om offline op titel te zoeken. Uit sinds deel C (11 december): zoeken gaat
+                      // via TMDB op onze server (features/zoeken/titels.js), je eigen films blijven offline doorzoekbaar
   tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
