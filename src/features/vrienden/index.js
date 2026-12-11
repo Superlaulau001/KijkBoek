@@ -1,5 +1,5 @@
 // Feature vrienden: de tab 'sociaal' (nu demo-inhoud) en de voorbeeldchat (sheet 'chat').
-import { APP_NAME } from '../../app.config.js';
+import { APP_NAME, APP_LINK } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
@@ -23,7 +23,8 @@ registerAttrs({
 });
 registerActions({
   invite() {
-    if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), url: location.origin + location.pathname }).catch(() => {});
+    // alleen een link als er een echte is (APP_LINK); anders alleen de tekst
+    if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), ...(APP_LINK ? { url: APP_LINK } : {}) }).catch(() => {});
     else toast(t('vrienden.uitnodigenBinnenkort'));
   }
 });
