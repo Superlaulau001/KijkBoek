@@ -1,7 +1,6 @@
 // Zoeken-tab ('browse'): zoekbalk, resultaten, en zonder zoekwoord: kijkprofielen, snelle filters of het filterraster.
 import { $, zetHtml } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
-import { colorOf } from '../../core/rating-color.js';
 import { S } from '../../core/shell.js';
 import { docOf } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
@@ -60,7 +59,7 @@ export function viewSearch(m) {
 
 function gridCard(x) {
   const d = docOf(x.id), r = d && d.logs.length && d.rating;
-  return posterCard({ id: x.id, posterHtml: x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.t, false), title: x.t, rating: r, subHtml: S.flt.list === 'top' && x.va ? `<span class="tsc" style="color:${colorOf(Math.round(x.va * 10))}">★ ${Math.round(x.va * 10)}</span>` : '' });
+  return posterCard({ id: x.id, posterHtml: x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.t, false), title: x.t, rating: r });   // nooit een TMDB-score tonen (ook niet bij Top): sorteren erop mag, laten zien niet
 }
 
 function quickHtml() {

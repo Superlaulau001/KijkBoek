@@ -95,6 +95,12 @@ for (const pad of bestanden) {
     zoek(pad, /visibilitychange|appStateChange|addEventListener\(\s*['"](online|offline|pageshow|pagehide)['"]/, 'voorgrond/online alleen via core/levensloop.js (opVoorgrond, opOnline, …)');
   }
 
+  // 5e. Nooit een TMDB-score laten zien (★ 78 e.d.): sorteren en filteren erop mag (in logic/query), tonen niet.
+  // Schermen, onderdelen en ui-componenten mogen de score (va / vote_average) dus niet eens gebruiken.
+  if (isJs && (/\/(screen|parts|sheets|reels)\.js$/.test(pad) || pad.startsWith('src/ui/'))) {
+    zoek(pad, /\.va\b|vote_average/, 'geen TMDB-score tonen: alleen sorteren/filteren in logic (zie GLOSSARY: Cijfer = jouw sterren)');
+  }
+
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;
