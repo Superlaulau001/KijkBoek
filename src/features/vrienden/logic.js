@@ -10,10 +10,10 @@ const FR = [{ n: 'Sanne', c: 1 }, { n: 'Tom', c: 2 }, { n: 'Noor', c: 3 }, { n: 
 // soort → tekstsleutel vrienden.act.<soort>; uur = hoeveel uur geleden (getoond met fmtRelative)
 const ACT = [
   { f: 0, id: 666277, t: 'Past Lives', uur: 2, soort: 'gezien' },
-  { f: 1, id: 693134, t: 'Dune: Part Two', uur: 5, soort: 'kijklijstHij' },
+  { f: 1, id: 693134, t: 'Dune: Part Two', uur: 5, soort: 'wilZien' },
   { f: 2, id: 976893, t: 'Perfect Days', uur: 24, soort: 'review', q: 'review' },
   { f: 3, id: 915935, t: 'Anatomy of a Fall', uur: 24, soort: 'gezien' },
-  { f: 4, id: 872585, t: 'Oppenheimer', uur: 48, soort: 'kijklijstZij' },
+  { f: 4, id: 872585, t: 'Oppenheimer', uur: 48, soort: 'wilZien' },
   { f: 0, id: 792307, t: 'Poor Things', uur: 72, soort: 'lijst' }];
 // berichten: [richting, tekstsleutel vrienden.bericht.<k> | {id, t}]
 const CHAT = [

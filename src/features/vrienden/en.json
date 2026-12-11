@@ -7,8 +7,7 @@
   "watKijken": "What your friends are watching",
   "act": {
     "gezien": "watched {t}",
-    "kijklijstHij": "added {t} to his watchlist",
-    "kijklijstZij": "added {t} to her watchlist",
+    "wilZien": "wants to watch {t}",
     "review": "wrote a review of {t}",
     "lijst": "made the list <b>Films for a rainy Sunday</b> with {t} in it"
   },

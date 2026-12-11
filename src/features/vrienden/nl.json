@@ -7,8 +7,7 @@
   "watKijken": "Wat je vrienden kijken",
   "act": {
     "gezien": "heeft {t} gezien",
-    "kijklijstHij": "zette {t} op zijn kijklijst",
-    "kijklijstZij": "zette {t} op haar kijklijst",
+    "wilZien": "wil {t} zien",
     "review": "schreef een review over {t}",
     "lijst": "maakte de lijst <b>Films voor een regenachtige zondag</b> met {t} erin"
   },

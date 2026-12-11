@@ -115,7 +115,7 @@ export const Reels={
     return `<div class="rslide" data-ri="${i}"><div class="rpad t"></div><div class="rpad b"></div><div class="rvid" data-act="rtap"><img src="https://i.ytimg.com/vi/${it.keys[it.k]}/hqdefault.jpg" alt=""><i class="rplay">${svg('play',1.6)}</i><button class="rfs" data-act="rfull" aria-label="${t('clips.volledig')}">${svg('expand',2.2)}</button></div>
       <div class="rbar"><i></i></div>
       <div class="rinfo"><b class="mq">${esc(it.t)}</b>${it.y?`<small>${it.y}</small>`:''}
-      <div class="racts"><button class="pill" data-open="${it.id}">${t('vrienden.bekijk')}</button><button class="pill${on?' on':''}" data-rwadd="${it.id}">${svg(on?'check':'plus',2.2)}${t(on?'clips.opKijklijst':'clips.kijklijst')}</button></div></div></div>`;
+      <div class="racts"><button class="pill" data-open="${it.id}">${t('clips.bekijk')}</button><button class="pill${on?' on':''}" data-rwadd="${it.id}">${svg(on?'check':'plus',2.2)}${t(on?'clips.opKijklijst':'clips.kijklijst')}</button></div></div></div>`;
   },
   add(it){
     if(!this.list.querySelector('.rslide'))this.list.innerHTML='';
