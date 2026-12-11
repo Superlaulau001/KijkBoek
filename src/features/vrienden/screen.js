@@ -5,10 +5,11 @@ import { S } from '../../core/shell.js';
 import { openSheet } from '../../core/sheets.js';
 import { t, fmtRelative } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { avatar } from '../../ui/avatar.js';
 import { poster, phHtml } from '../film/parts.js';
 import { friends, activity, chats, chatOf, tmdbOn } from './logic.js';
 
-const av = f => `<span class="av" style="--c:var(--demo-${f.c})">${esc(f.n.charAt(0))}</span>`;
+const av = f => avatar(f.n, f.id);
 const smallPo = (id, ti) => tmdbOn() ? (poster(id, 'w154', ti) || phHtml(ti, true)) : phHtml(ti, true);
 const wanneer = w => /^\d/.test(w) ? w : t('vrienden.wanneer.' + w);
 

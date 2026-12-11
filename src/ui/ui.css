@@ -29,3 +29,10 @@
 .venster { position: relative; }
 .venster > .g4grid + .g4grid { margin-top: var(--ruimte-4); }
 .venster > .list > li { content-visibility: visible; }
+
+/* Avatar (ui/avatar.js): letter in de vaste kleur van de persoon (--c). Grotere maten per plek staan in oud.css. */
+.av {
+  flex: none; width: var(--avatar-maat); height: var(--avatar-maat); border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: var(--tekst-base);
+  color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
+}
