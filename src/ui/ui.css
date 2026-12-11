@@ -23,3 +23,9 @@
 /* in de korte melding: klein naast de tekst; de melding blijft (bijna) even hoog */
 .toast.met-maatje { display: flex; align-items: center; gap: var(--ruimte-2); padding-left: var(--ruimte-3); width: max-content; text-align: left; }
 .toast .mascotte { width: var(--mascotte-melding); height: var(--mascotte-melding); margin: calc(-1 * var(--ruimte-2)) 0; }
+
+/* Lange lijsten in blokken (core/venster.js). Tussen twee blokken dezelfde ruimte als tussen twee rijen van .g4grid (16px),
+   en geen content-visibility per rij: dan heeft elk blok meteen zijn echte hoogte en verspringt er niets. */
+.venster { position: relative; }
+.venster > .g4grid + .g4grid { margin-top: var(--ruimte-4); }
+.venster > .list > li { content-visibility: visible; }

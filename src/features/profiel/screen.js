@@ -3,6 +3,7 @@ import { esc, fmtR, fmtDate } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { S } from '../../core/shell.js';
+import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg, starI } from '../../ui/icon.js';
 import { card4 } from '../film/parts.js';
@@ -26,7 +27,7 @@ function ratingsFilms() {
   const r = myFilms();
   if (!r.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}</div>`;
   return `<div class="csort">${['cijfer', 'datum', 'titel'].map(k => `<button class="pill${S.sort === k ? ' on' : ''}" data-sort="${k}">${t('profiel.sort.' + k)}</button>`).join('')}</div>
-  <div class="g4grid">${r.map(d => card4(d.id, d.t, d.rating, d.custom)).join('')}</div>`;
+  ${vensterHtml('cijfers-films', r, d => card4(d.id, d.t, d.rating, d.custom), { cls: 'g4grid' })}`;
 }
 
 function ratingsYears() {

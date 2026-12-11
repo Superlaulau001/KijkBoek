@@ -6,6 +6,7 @@ import { META } from '../../core/tmdb/meta.js';
 import { isTmdb } from '../../core/tmdb/client.js';
 import { keyOf, filmOf } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
+import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, card4 } from '../film/parts.js';
@@ -49,14 +50,14 @@ export function drawLMake(desc) {
 export function drawList(desc) {
   const L = listOf(desc.lid);
   if (!L) { openSheet(`<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`, { tall: true }); return }
-  const cards = L.items.map(it => {
+  const kaart = it => {
     const d = S.docs.get(keyOf(it.id)), m = META.get(it.id);
     let c = card4(it.id, itemTitle(it), d && d.logs.length ? d.rating : null, !!(d && d.custom) || (!isTmdb(it.id)), m && m.y ? String(m.y) : '');
     if (desc.edit) c = c.replace('data-open=', `aria-label="${t('lijsten.uitLijst')}" data-lrm=`).replace('</button>', `<span class="lx">${svg('x', 3)}</span></button>`);
     return c;
-  }).join('');
+  };
   openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${count(L)}</div>
   <div class="ltools"><button class="pill${desc.ren ? ' on' : ''}" data-act="lren">${t('lijsten.naamWijzigen')}</button>${L.items.length ? `<button class="pill${desc.edit ? ' on' : ''}" data-act="ledit">${desc.edit ? t('lijsten.klaar') : t('lijsten.filmsWeghalen')}</button>` : ''}<button class="pill dng" data-act="ldel">${desc.confirm ? t('lijsten.nogmaals') : t('lijsten.verwijderen')}</button></div>
   ${desc.ren ? lnewHtml(L.name, t('lijsten.bewaren')) : ''}
-  ${L.items.length ? `<div class="g4grid${desc.edit ? ' edit' : ''}">${cards}</div>` : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}`, { tall: true });
+  ${L.items.length ? vensterHtml('lijst-' + L.id, L.items, kaart, { cls: 'g4grid' + (desc.edit ? ' edit' : '') }) : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}`, { tall: true });
 }

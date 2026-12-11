@@ -2,6 +2,7 @@
 // Later kunnen deze waarden vanuit Supabase worden overschreven (remote config); dit zijn de standaardwaarden.
 export const flags = {
   clips: false,       // trailers via YouTube: uit, geen YouTube-speler in de app (code blijft bewaard)
+  venster: true,     // lange lijsten in blokken (core/venster.js): alleen wat rond het scherm staat, ook met duizenden films. Uit = alles in één keer
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: true,    // het maatje van de app (klapper of spoel, kiezen in Instellingen): aan om te testen, zie docs/mascotte.md

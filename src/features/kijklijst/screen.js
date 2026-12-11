@@ -1,6 +1,7 @@
 // Kijklijst-pagina (tab 'kijk', zonder knop in de tabbalk; je komt er via Cijfers).
 import { fmtDate } from '../../core/format.js';
 import { S } from '../../core/shell.js';
+import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { filmRow } from '../film/parts.js';
@@ -15,7 +16,7 @@ export function viewWatch(m) {
   const w = watchSorted(), serv = hasServices();
   const ctl = `<div class="wtools"><button class="pill pri" data-act="pick">${svg('dice', 2)}${t('kijklijst.watKijken')}</button></div>`;
   const note = S.onMine && !serv ? `<div class="notice"><span>${t('kijklijst.kiesDiensten')}</span><button data-act="services">${t('kijklijst.kiezen')}</button></div>` : '';
-  m.innerHTML = seg + ctl + note + (w.length ? `<ul class="list">${w.map(d => filmRow({ id: d.id, t: d.t, custom: d.custom }, t('kijklijst.toegevoegdOp', { datum: fmtDate(addedOn(d)) }), { logos: true })).join('')}</ul>`
+  m.innerHTML = seg + ctl + note + (w.length ? vensterHtml('kijklijst', w, d => filmRow({ id: d.id, t: d.t, custom: d.custom }, t('kijklijst.toegevoegdOp', { datum: fmtDate(addedOn(d)) }), { logos: true }), { tag: 'ul', cls: 'list' })
     : (serv ? `<div class="empty"><b>${t('kijklijst.nietsOpDiensten')}</b>${t('kijklijst.nietsOpDienstenUitleg')}</div>` : ''))
     + (serv ? `<p class="src">${t('kijklijst.bron')}</p>` : '');
   wantWatchMeta();

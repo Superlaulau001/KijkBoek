@@ -11,6 +11,7 @@ import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs } from './tmdb/meta.js';
 import { refreshSheet } from './sheets.js';
 import { feedback } from './feedback/index.js';
+import { nakijken } from './venster.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -51,6 +52,7 @@ export function render(force = true) {
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());
   if (built[S.tab] !== S.ver) buildTab(S.tab);
+  nakijken();   // lange lijsten: de blokken op de plek waar je nu bent (ook na het wisselen van tab)
   prerender();
 }
 

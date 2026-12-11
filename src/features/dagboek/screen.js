@@ -2,6 +2,7 @@
 import { esc, fmtR, fmtDate, fmtShort, cap, maanden, maandenKort } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { openSheet } from '../../core/sheets.js';
+import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg, starI } from '../../ui/icon.js';
 import { posterBadge as pbadge } from '../../ui/stars.js';
@@ -12,7 +13,7 @@ import { mascotte } from '../../ui/mascotte.js';
 export function drawYLog(desc) {
   const ent = yearLogs(desc.y).reverse();   // eerst gekeken eerst
   openSheet(`<h3 class="mq" style="font-size:34px">${t('dagboek.logboek', { y: desc.y })}</h3><div class="sub">${t('dagboek.keerGekeken', { n: ent.length })}</div>`
-    + (ent.length ? `<div class="g4grid">${ent.map(({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ' · ' + t('film.herkeken') : ''))).join('')}</div>`
+    + (ent.length ? vensterHtml('logboek-' + desc.y, ent, ({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ' · ' + t('film.herkeken') : '')), { cls: 'g4grid' })
       : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
 }
 
