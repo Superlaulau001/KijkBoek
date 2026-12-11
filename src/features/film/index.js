@@ -11,6 +11,9 @@ import { cur } from './logic.js';
 import { drawAdd } from './add.js';
 import { initStars } from './stars.js';
 import { openFilm } from './actions.js';
+import { laadBioscoop } from './kaartjes.js';
+import { opRustigMoment } from '../../core/rust.js';
+import { opVoorgrond } from '../../core/levensloop.js';
 
 addTexts('nl', nl, 'film'); addTexts('en', en, 'film');
 // reviews alvast op de achtergrond ophalen (na 0,6 s), zodat de knop 'Reviews' meteen iets laat zien; daarna tekenen
@@ -20,3 +23,5 @@ registerSheet('add', drawAdd);
 registerSheetRefresh('film', refreshFilm);
 registerRoute('film', ({ id }) => openFilm(id));
 initStars();
+// welke films nu in de bioscoop draaien (voor de kaartjesknop): na het opstarten, en weer als de app voorop komt (nieuwe dag)
+opRustigMoment(laadBioscoop); opVoorgrond(laadBioscoop);

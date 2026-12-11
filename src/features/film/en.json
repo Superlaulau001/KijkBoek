@@ -86,5 +86,8 @@
   "kaartGezien": "Watched on {datum}",
   "kaartMislukt": "Couldn't make the share card",
   "kaartKlaar": "Share card ready",
-  "delenMislukt": "Sharing didn't work"
+  "delenMislukt": "Sharing didn't work",
+  "inBioscoop": "Now in cinemas",
+  "kaartjes": "Tickets and showtimes",
+  "kaartjesBron": "On Filmladder, for cinemas and art-house cinemas across the Netherlands."
 }

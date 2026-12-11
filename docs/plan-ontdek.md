@@ -105,7 +105,18 @@ ophaaldatum, dus binnen de 6-maandenregel. Deze route mag al via onze server-fun
   maar stuurt mensen naar die zoekmachine.
 - **VS** (`flags.regioUS`): later kiezen; tot dan geen knop in de VS.
 
-**Wanneer bouwen (voorstel):** als kleine losse stap (±1–2 uur) direct na de afronding van fase 1, vóór fase 2: hij
+**Gebouwd (11 december, met akkoord), maar de vlag staat uit** (`flags.kaartjes`, `features/film/kaartjes.js`): de
+lijst 'nu in de bioscoop' (1× per dag, 100 films in NL) en de knop werken. **Probleem:** Filmladder heeft geen zoekadres,
+en het adres `filmladder.nl/film/<engelse-titel>-<jaar>` klopte in een proef met 12 films die nu draaien maar 7 keer.
+3 keer een foutpagina (Filmladder gebruikt bijv. 'ramayana-2026' of 'disney-s-hexed-nl-2026'), en 1 keer een **andere
+film** ('scene-2026'). Keuzes voor Laurens:
+- (a) toch het filmadres (vaak goed, soms fout of een andere film);
+- (b) Filmladders lijst van alle films die nu draaien (`filmladder.nl/films`): klopt altijd, maar je zoekt de film zelf;
+- (c) een zoekopdracht bij DuckDuckGo ('filmladder ‹titel› ‹jaar›'): de juiste Filmladder-pagina staat bijna altijd
+  bovenaan, één tik extra, en DuckDuckGo volgt je niet.
+De linkvorm staat op één plek (`SITES` in `kaartjes.js`); daarna de vlag aan.
+
+**Wanneer bouwen (oorspronkelijk voorstel):** als kleine losse stap (±1–2 uur) direct na de afronding van fase 1, vóór fase 2: hij
 hangt niet af van accounts of nieuwe tabellen. Filmhuizen als eigen onderdeel (programma's, eigen planken) blijven
 in fase 3.
 

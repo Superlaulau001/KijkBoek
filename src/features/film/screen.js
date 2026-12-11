@@ -15,6 +15,7 @@ import { starsHtml } from '../../ui/stars.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
 import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
+import { kaartjesLink } from './kaartjes.js';
 import { rollStars } from './stars.js';
 import { sterrenMaatje } from '../mascotte/screen.js';
 
@@ -36,6 +37,12 @@ function provHtml(m) {
     : `<p class="small" style="margin-top:0">${t('film.nietTeKijken', { inLand: inLand() })}</p>`}</div>`;
 }
 
+/** Nu in de bioscoop (flags.kaartjes): knop naar de speeltijden. Alleen als kaartjesLink() een link geeft. */
+function bioscoopHtml(f, m) {
+  const url = kaartjesLink({ id: f.id, t: m.t, y: m.y });
+  return url ? `<div class="sect"><h4>${t('film.inBioscoop')}</h4><a class="linkbtn" href="${esc(url)}" target="_blank" rel="noopener">${t('film.kaartjes')}</a><p class="small">${t('film.kaartjesBron')}</p></div>` : '';
+}
+
 function detailHtml(f) {
   if (f.custom) return '<div id="fdet"></div>';
   const m = META.get(f.id);
@@ -44,7 +51,7 @@ function detailHtml(f) {
   const ppl = [...m.dir.map(p => ({ id: p[0], name: p[1], ph: p[2], sub: t('film.regie') })), ...m.cast.slice(0, 8).map(p => ({ id: p[0], name: p[1], ph: p[3], sub: p[2] || t('film.acteur') }))];
   const recs = (m.rec || []).map(id => META.get(id)).filter(Boolean);
   const ov = overOf(m);
-  return `<div id="fdet" data-full="true">${provHtml(m)}
+  return `<div id="fdet" data-full="true">${bioscoopHtml(f, m)}${provHtml(m)}
   ${ov ? `<div class="sect"><h4>${t('film.overDeFilm')}</h4><p class="ov clamp" id="ov">${esc(ov)}</p>${ov.length > 220 ? `<button class="linkbtn" data-act="ovmore">${t('film.meerLezen')}</button>` : ''}</div>` : ''}
   ${ppl.length ? `<div class="sect"><h4>${t('film.regieEnCast')}</h4><ul class="people">${ppl.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul></div>` : ''}
   ${recs.length ? `<div class="sect"><h4>${t('film.vergelijkbaar')}</h4><div class="hscroll">${recs.map(r => {

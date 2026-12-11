@@ -86,5 +86,8 @@
   "kaartGezien": "Gezien op {datum}",
   "kaartMislukt": "Deelkaartje maken is niet gelukt",
   "kaartKlaar": "Deelkaartje klaar",
-  "delenMislukt": "Delen is niet gelukt"
+  "delenMislukt": "Delen is niet gelukt",
+  "inBioscoop": "Nu in de bioscoop",
+  "kaartjes": "Kaartjes en speeltijden",
+  "kaartjesBron": "Bij Filmladder, voor bioscopen en filmhuizen in heel Nederland."
 }
