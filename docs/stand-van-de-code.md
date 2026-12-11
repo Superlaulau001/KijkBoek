@@ -1,9 +1,10 @@
-# Stand van de code (momentopname 11 december 2026, versie 10.34, branch `fase1`)
+# Stand van de code (momentopname 11 december 2026, middag, versie 10.38, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
 Dit is een momentopname: na nieuwe stappen kloppen de plannen zelf ([roadmap](roadmap.md), [plan-basis](plan-basis.md),
-[plan-fase1](plan-fase1.md), [plan-fase1-vervolg](plan-fase1-vervolg.md), [plan-fase2](plan-fase2.md)) beter dan dit bestand.
+[plan-fase1](plan-fase1.md), [plan-fase1-vervolg](plan-fase1-vervolg.md), [plan-fase2](plan-fase2.md), [plan-ontdek](plan-ontdek.md))
+beter dan dit bestand. Begrippen: [GLOSSARY.md](GLOSSARY.md).
 
 **Statussen:**
 - ✅ af en in gebruik
@@ -13,7 +14,7 @@ Dit is een momentopname: na nieuwe stappen kloppen de plannen zelf ([roadmap](ro
 
 ---
 
-## 1. De basis ([plan-basis.md](plan-basis.md), stappen 0–10) ✅, stap 11 ⬜
+## 1. De basis ([plan-basis.md](plan-basis.md), stappen 0–10) ✅, stap 11 ⬜ (opgeschoven naar deel D)
 
 De oude app (één bestand van ±260 KB) is opnieuw opgezet met Vite, de iOS-app is ingepakt met Capacitor, en de code
 is per functie opgedeeld.
@@ -25,12 +26,14 @@ is per functie opgedeeld.
 | Taal nl + en (automatisch of zelf kiezen), regio NL | `core/i18n`, `core/settings`, een `nl.json`/`en.json` per functie | ✅ (regio US ⬜, achter `flags.regioUS`) |
 | 6-maandenregel voor TMDB-gegevens | `core/tmdb/bewaar.js` | ✅ |
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
-| Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Cijfers, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
-| **Stap 11: testversie live** (samenvoegen met `main`, de PWA vervangen) | — | ⬜ Op `main` en GitHub Pages staat nog de **oude** app. |
+| Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
+| Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
+| **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`); op Pages staat de **oude** app. |
 
 **Om te weten:**
-- **`features/profiel` is de tab Cijfers**, niet het sociale profiel uit fase 2. De naam is verwarrend; het sociale
-  profiel bestaat nog niet.
+- **Profiel** is één begrip (zie GLOSSARY): de tab met je getallen, kijklijst, lijsten, favoriete makers en
+  jaaroverzicht, en in fase 2 ook wat anderen van je zien. Intern heet de tab nog `cijfers`; hernoemen naar `profiel`
+  is voorgesteld in [later.md](later.md) (wacht op akkoord).
 - **Het uiterlijk is nog het oude** (`src/styles/oud.css`, één groot bestand). De ontwerpfase komt nog. Nieuwe
   onderdelen gebruiken wel al `tokens.css`.
 
@@ -51,7 +54,8 @@ is per functie opgedeeld.
 | **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `.env`, `.github/workflows/pages.yml` | ⬜ Gepland rond 18 december (eerst akkoord). Uitgelogd en in de rooktest gaat TMDB nog rechtstreeks. |
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
-| Server-backups, foutmeldingen zonder tracking, belastingstest | — | ⬜ Deel D, eerst samen kiezen. |
+| Server-backups | — | ⬜ Deel D, **vóór de eerste andere tester** (besloten 11 december). Eerst samen kiezen hoe. |
+| Foutmeldingen zonder tracking, belastingstest, gebruiksvoorwaarden | — | ⬜ Deel D. |
 
 ---
 
@@ -83,6 +87,9 @@ is per functie opgedeeld.
 - reviews van andere gebruikers (alleen de volgorde van de bronnen staat klaar in `features/film/reviewbronnen.js`)
 - films delen in de chat (de filmkaart `ui/filmcard.js` bestaat al)
 
+**Filmmaatjes** (mensen met een vergelijkbare smaak, alleen op je eigen sterren, alleen als je het aanzet): ⬜ gepland
+als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
+
 **De 8 open keuzes** (in plan-fase2.md, nog niets besloten):
 1. wat een openbaar profiel laat zien
 2. wat privé betekent
@@ -95,12 +102,13 @@ is per functie opgedeeld.
 
 ---
 
-## 4. Fase 3: Ontdek NL ([roadmap.md](roadmap.md))
+## 4. Fase 3: Ontdek NL ([plan-ontdek.md](plan-ontdek.md))
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
-| Tab Ontdek met planken van kleinere films en Nieuw talent | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de planken worden **automatisch uit TMDB** gemaakt. |
-| Eigen samengestelde lijsten die de ontwikkelaar beheert (tabel `curated_lists`) | — | ⬜ |
+| Tab Ontdek met de automatische plank 'Net uit en binnenkort' en de uitleg 'Nieuw talent' | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de plank komt **automatisch uit TMDB**. In NL verdwijnt hij zodra de eerste eigen plank er is; in de VS blijft hij. De uitleg voor makers past sinds 10.38 bij het plan (geen trailer). |
+| Eigen planken met ontdek-items (TMDB-films én makers-items), beheerdersrol, plaatjes in Storage, koppelen aan TMDB | — | ⬜ Uitgewerkt in plan-ontdek; zin over toestemming van makers staat al in `privacy.html`. |
+| Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | — | ⬜ Voorstel in plan-ontdek (Filmladder, direct na fase 1); **wacht op akkoord**. |
 | Pagina's voor makers | `features/persoon` | 🟡 Er is een regisseur-/acteurscherm; nog geen speciale makerspagina. |
 | Filmhuizen, festivals | — | ⬜ (`flags.filmhuizen` en `flags.festivals` uit) |
 
@@ -122,16 +130,19 @@ is per functie opgedeeld.
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
 | Het maatje (klapper of spoel) | `ui/mascotte/`, `features/mascotte` (`flags.mascotte`, `mascottePlekken`), [mascotte.md](mascotte.md) | 🧪 Aan om te testen; waar hij verschijnt is nog voorlopig. |
+| Dagelijkse groet van het maatje (hooguit 1× per dag bij het openen, stil bij Beweging verminderen) | `features/mascotte/groet.js` (`flags.maatjeGroet`) | 🧪 Aan om te testen (10.36). |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
-| Backup exporteren en importeren + herinnering | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
+| Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
+| Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten; de automatische start en het script gaan weg na akkoord. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 318 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 319 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 
 ## 7. Bekende open punten
 
-1. **De echte testversie staat nog niet live.** Op `main` staat de oude app; stap 11 wacht op akkoord.
+1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. Op Pages staat de oude app; `main` wordt
+   bijgewerkt zodra Pages naar een aparte branch met de oude app wijst (zie plan-fase1-vervolg, deel D).
 2. **Vrienden is nep.** Alles in die tab is demo-inhoud; fase 2 heeft nog geen tabellen of servercode.
 3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Daarnaast staat de TMDB-sleutel nog in de build.
    Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
@@ -139,5 +150,5 @@ is per functie opgedeeld.
 5. **Het uiterlijk is voorlopig** (oud.css). De ontwerpfase komt nog.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
-7. **Nog niet besloten:** de 8 keuzes van fase 2 en de keuzes voor deel D (backups, foutmeldingen, Apple-inlog,
-   e-maildomein).
+7. **Nog niet besloten:** de 8 keuzes van fase 2, de keuzes voor deel D (backups, foutmeldingen, Apple-inlog,
+   e-maildomein), de kaartjesknop (site en moment) en het hernoemen van `cijfers` naar `profiel`.
