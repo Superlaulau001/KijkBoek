@@ -76,6 +76,12 @@ for (const pad of bestanden) {
   // Gebruik data-act/registerActions voor knoppen, of een luisteraar in core (zie core/shell.js voor load/error).
   if (isJs) zoek(pad, /\son[a-z]+\s*=\s*["'`\\]/, 'geen inline handlers (onload="…") in HTML: de CSP blokkeert die; gebruik data-act of een luisteraar');
 
+  // 5d. Voorgrond/achtergrond en internet aan/uit alleen via core/levensloop.js (opVoorgrond, opOnline, …): één plek,
+  // zodat de iOS-app (appStateChange) en de browser hetzelfde doen en de live verbinding straks netjes aan/uit kan.
+  if (isJs && pad !== 'src/core/levensloop.js') {
+    zoek(pad, /visibilitychange|appStateChange|addEventListener\(\s*['"](online|offline|pageshow|pagehide)['"]/, 'voorgrond/online alleen via core/levensloop.js (opVoorgrond, opOnline, …)');
+  }
+
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
     const n = readFileSync(join(ROOT, pad), 'utf8').split('\n').length;

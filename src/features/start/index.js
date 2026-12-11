@@ -9,6 +9,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewHome, registerHomeCard } from './screen.js';
 import { soonDateOf, fetchAll } from './logic.js';
+import { opVoorgrond } from '../../core/levensloop.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
 // tekenen, en daarna de planken ophalen die nog ontbreken (fetchAll tekent zelf opnieuw als er iets binnenkomt)
@@ -20,4 +21,4 @@ registerHomeCard(backupNotice, 20);
 let shownDay = appDay();
 function dayCheck() { const d = appDay(); if (d !== shownDay) { shownDay = d; S.ver++; render(false) } }
 setInterval(dayCheck, 30000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dayCheck() });
+opVoorgrond(dayCheck);

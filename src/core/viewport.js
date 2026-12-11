@@ -1,6 +1,7 @@
 // iOS-schermfixes: niet inzoomen, schermhoogte, toetsenbord, alleen staand, en herstel na het toetsenbord.
 // Mechanisch overgenomen uit de oude app.
 import { $ } from './dom.js';
+import { opVoorgrond } from './levensloop.js';
 
 const orientHooks = [];
 /** Laat een functie meelopen als de app zichzelf draait (bijv. Clips). */
@@ -83,6 +84,5 @@ function healViewport(){
   fullIH=Math.max(fullIH,innerHeight);
 }
 document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(healViewport,140)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(healViewport,120)});
-addEventListener('pageshow',()=>setTimeout(healViewport,300));
+opVoorgrond(()=>setTimeout(healViewport,120));   // ook terug uit de paginacache (pageshow): zie core/levensloop.js
 setTimeout(healViewport,600);

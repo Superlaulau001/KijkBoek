@@ -129,3 +129,8 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 - Eigen films hebben geen jaar. Bij nog eens importeren herkent de import een eigen film daarom alleen aan de titel; staan er twee eigen films met dezelfde titel, dan komt er een nieuwe bij. Met een jaarveld (ook in `films_v3` op de server) kan dat netjes.
 - Met 10.000 films (11.667 records) bleef alles vloeiend, op één moment na: in één keer alles opslaan (backup terugzetten) zat één keer 0,24 s vast (Mac; op een iPhone langer). De eerste sync op een nieuw toestel schrijft ook alles in één keer weg (`omlaag` in `core/store/sync.js`), daar is hetzelfde te verwachten. Eventueel: schrijven in brokken met `adem()` (`core/rust`).
 - `core/venster`: de afstand tussen blokken (16 px, gelijk aan de rijafstand van `.g4grid` in `oud.css`) in de ontwerpfase als token voor allebei.
+
+## Levensloop (N4, 11 december)
+
+- Nog ±20 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
+- In de iOS-app telt het Bedieningspaneel of de appkiezer ook als 'achtergrond': bij terugkomen synchroniseert de app meteen. Dat is goedkoop (alleen wat er veranderd is), maar wordt het ooit te vaak, dan een korte rem in `core/sessie.js`.

@@ -30,7 +30,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N1 | Uitnodigen deelde in de iOS-app de link `capacitor://localhost/`. Nu: alleen tekst, plus `APP_LINK` (app.config.js) zodra er een echte link is | ✅ 11 december, versie 10.31 |
 | N2 | Teksten: Clips een eigen tekst (leende `vrienden.bekijk`); demo neutraal ('wil {t} zien' i.p.v. zijn/haar kijklijst) | ✅ 11 december, versie 10.32 |
 | N3 | `ui/avatar.js`: letter in een vaste kleur per persoon (uit het id); kleuren `--avatar-1..8` in tokens.css (vervangt `--demo-*`) | ✅ 11 december (10.33) |
-| N4 | `core/levensloop.js`: één plek voor 'naar voren / naar achteren / weer online' (iOS: `@capacitor/app`, browser: visibilitychange); de 6 losse luisteraars gaan erop over | |
+| N4 | `core/levensloop.js`: één plek voor 'naar voren / naar achteren / weer online' (iOS: `@capacitor/app`, browser: visibilitychange); de 6 losse luisteraars gaan erop over | ✅ 11 december (10.34) |
 | N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | |
 | N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | |

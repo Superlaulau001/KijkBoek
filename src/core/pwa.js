@@ -3,6 +3,7 @@ import { $ } from './dom.js';
 import { APP_NAME } from '../app.config.js';
 import { t } from './i18n/index.js';
 import { isNative } from './platform.js';
+import { opVoorgrond } from './levensloop.js';
 
 function showUpdate(reg){
   if($('.update'))return;
@@ -21,7 +22,7 @@ export function startPwa(){
     if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;
       w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(reg)})});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+    opVoorgrond(()=>reg.update().catch(()=>{}));
   }).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__upd)location.reload()});
 }

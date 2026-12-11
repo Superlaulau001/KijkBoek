@@ -10,6 +10,7 @@ import { flags } from '../flags.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
 import { onthoudenAccount, onthoud, vergeet, supabase } from './auth/index.js';
+import { opOnline, opVoorgrond } from './levensloop.js';
 
 const poort = [];
 /** De inlogpoort tonen als er niemand is ingelogd. fn() tekent hem (features/account). */
@@ -20,9 +21,8 @@ let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServe
 
 /** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren. */
 function luister(nu) {
-  const zichtbaar = () => { if (document.visibilityState === 'visible') nu() };
-  addEventListener('online', nu); document.addEventListener('visibilitychange', zichtbaar);
-  return () => { removeEventListener('online', nu); document.removeEventListener('visibilitychange', zichtbaar) };
+  const af = [opOnline(nu), opVoorgrond(nu)];
+  return () => af.forEach(f => f());
 }
 
 const herstartSync = () => { stopSync(); stopSync = store.koppelSync(naarServer(sb.geefClient()), { luister }) };

@@ -14,6 +14,7 @@ import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
+import { opOnline } from './levensloop.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -98,7 +99,7 @@ onMetaChange(({ meteen } = {}) => {
 });
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
 store.subscribe(e => { S.ver++; if (e.type === 'sync') { wantAllDocs(); refreshTab(false); refreshSheet() } });   // sync: nieuwe films hebben nog TMDB-gegevens nodig
-addEventListener('online', () => {
+opOnline(() => {
   clearFailed(); wantAllDocs();
   const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
 });

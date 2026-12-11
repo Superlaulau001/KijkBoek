@@ -6,6 +6,7 @@ import { bouwRig, teken } from './rig.js';
 import { fxTick, traan } from './deeltjes.js';
 import { REST, VEER, GLAD, STATEN, ACTIES, sample } from './bewegingen.js';
 import { FIGUREN } from './figuren/index.js';
+import { opVoorgrond, opAchtergrond } from '../../core/levensloop.js';
 
 /** Het maatje dat de gebruiker koos (index.js zet het via kiesFiguur). */
 export const keuze = { figuur: 'klapper' };
@@ -170,4 +171,5 @@ function klok(ms) {
   if (iemand && !pauze) requestAnimationFrame(klok); else lopend = false;
 }
 // app op de achtergrond: klok helemaal stil (iOS pauzeert rAF meestal al, dit is de zekerheid)
-document.addEventListener('visibilitychange', () => { pauze = document.hidden; if (!pauze) wek() });
+opAchtergrond(() => { pauze = true });
+opVoorgrond(() => { pauze = false; wek() });

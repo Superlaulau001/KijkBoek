@@ -9,6 +9,7 @@ import { verlopen, ruimSleutelsOp, DAG } from './bewaar.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
 import { t, lang } from '../i18n/index.js';
+import { opVoorgrond } from '../levensloop.js';
 
 /** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, dir, cast, wp, tr, rec, b, c} */
 export const META = new Map();
@@ -191,7 +192,7 @@ let laatsteRonde = 0;
 export function startBewaarRegel() {
   const ronde = () => { laatsteRonde = Date.now(); bewaarRonde() };
   ronde();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - laatsteRonde > DAG) ronde() });
+  opVoorgrond(() => { if (Date.now() - laatsteRonde > DAG) ronde() });
 }
 
 /** Zet een los TMDB-resultaat in META als de film er nog niet in staat. Geeft de meta terug. */
