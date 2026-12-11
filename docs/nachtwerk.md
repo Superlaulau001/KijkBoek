@@ -1,8 +1,8 @@
 # Nachtwerk: achtergrondwerk zonder ontwerp
 
 > **Afgesloten, niet meer in gebruik** (11 december 2026). Dit bestand blijft als geschiedenis. De automatische start
-> (`~/Library/LaunchAgents/nl.lhoenterprise.kijkboek.nachtwerk.plist`) en `tools/nachtwerk.sh` gaan weg zodra Laurens
-> daar akkoord op geeft; tot dan kan macOS het script om 03:05 nog starten.
+> (`launchctl unload` + de plist in `~/Library/LaunchAgents/`) en `tools/nachtwerk.sh` zijn weg (met akkoord van
+> Laurens). Wat hieronder over het script en de start staat, geldt dus niet meer.
 
 Takenlijst voor een zelfstandige werksessie (bijv. 's nachts), opgesteld 10 december 2026 na stap 10g (versie 10.12).
 Alleen werk "onder de motorkap": fouten, snelheid, opruimen, veiligheid, tests en voorbereiding. **Geen ontwerpwerk**
