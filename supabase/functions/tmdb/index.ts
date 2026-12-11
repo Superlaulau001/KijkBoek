@@ -49,10 +49,23 @@ const db = {
   }
 };
 
+// De publieke sleutels van het project (om sessies te controleren) geeft Supabase al mee in SUPABASE_JWKS: dan hoeft een
+// nieuwe instantie ze niet eerst op te halen (scheelt een rondje bij elke koude start). Een nieuwe sleutel (rotatie) die
+// er nog niet in staat, haalt getClaims zelf op.
+type ClaimOpties = Parameters<typeof admin.auth.getClaims>[1];
+function claimOpties(): ClaimOpties {
+  try {
+    const j = JSON.parse(Deno.env.get('SUPABASE_JWKS') ?? '');
+    if (j && Array.isArray(j.keys) && j.keys.length) return { jwks: j } as ClaimOpties;
+  } catch (_e) { /* dan haalt getClaims ze op */ }
+  return undefined;
+}
+const OPTIES = claimOpties();
+
 /** Alleen echte, ingelogde gebruikers (geen anon-sleutel). getClaims controleert de JWT met de publieke sleutels van
- *  het project (zonder extra verzoek naar de Auth-server als het project asymmetrische sleutels heeft). */
+ *  het project (lokaal, zonder verzoek naar de Auth-server: het project heeft asymmetrische sleutels). */
 async function wie(jwt: string): Promise<string | null> {
-  const { data, error } = await admin.auth.getClaims(jwt);
+  const { data, error } = await admin.auth.getClaims(jwt, OPTIES);
   const c = data && data.claims;
   if (error || !c) return null;
   return c.role === 'authenticated' && typeof c.sub === 'string' ? c.sub : null;
