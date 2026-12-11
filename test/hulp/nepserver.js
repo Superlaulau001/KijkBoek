@@ -5,7 +5,7 @@
  * Server met een eigen klok (servertijd). films en voorkeuren zijn uniek op key/name per account: bij een botsing
  * wordt de bestaande rij bijgewerkt en blijft haar id (zoals sync_films in de database).
  */
-export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1' } = {}) {
+export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
   let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0;
@@ -46,7 +46,7 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
       const na = r => !vanaf || r.updated_at > vanaf || (r.updated_at === vanaf && naId != null && r.id > naId);
       return [...tabellen[tabel].values()].filter(na)
         .sort((a, b) => (a.updated_at < b.updated_at ? -1 : a.updated_at > b.updated_at ? 1 : a.id < b.id ? -1 : 1))
-        .slice(0, limiet).map(kopie);
+        .slice(0, Math.min(limiet, maxRijen)).map(kopie);   // maxRijen: zoals max_rows in Supabase
     }
   };
 }

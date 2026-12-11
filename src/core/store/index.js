@@ -62,11 +62,13 @@ async function laden() {
   for (const p of pr.filter(mijn)) { prefRecs.set(p.name, p); if (!p.deleted_at) prefs.set(p.name, p.value); }
 }
 
-/** Filmdocumenten bewaren (binnen de rij): vergelijken, schrijven, en pas daarna de records bijwerken. */
+/** Filmdocumenten bewaren (binnen de rij): vergelijken, schrijven, en pas daarna de records bijwerken.
+ *  → true als er iets is dat naar de server moet (anders is een sync-ronde niet nodig). */
 async function bewaarFilms(docs) {
   const ts = nu(), ws = docs.map(d => filmWijzigingen(d, { film: filmRecs.get(d.key), logs: logsVan(d.key) }, user.id, ts));
   await local.schrijf({ films_v3: ws.map(w => w.film).filter(Boolean), logs: ws.flatMap(w => w.logs) });
   for (const w of ws) { if (w.film) filmRecs.set(w.film.key, w.film); for (const l of w.logs) logsVan(l.film_key).set(l.id, l); }
+  return ws.some(w => (w.film && w.film.dirty) || w.logs.length);
 }
 async function bewaarLijsten(Ls) {
   const ts = nu(), recs = Ls.map(L => lijstRecord(L, lijstRecs.get(L.id), user.id, ts)).filter(r => !lijstRecs.get(r.id) || !zelfdeInhoud(lijstRecs.get(r.id), r));
@@ -120,9 +122,9 @@ export const store = {
     async putMany(list) {
       klaar();
       const uniek = [...new Map(list.map(d => [d.key, d])).values()];   // zelfde film twee keer: de laatste telt
-      await inRij(() => bewaarFilms(uniek));
+      const versturen = await inRij(() => bewaarFilms(uniek));
       uniek.forEach(d => films.set(d.key, d));
-      emit({ type: 'films', keys: uniek.map(d => d.key) }); naWijziging();
+      emit({ type: 'films', keys: uniek.map(d => d.key) }); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
     }
   },
 

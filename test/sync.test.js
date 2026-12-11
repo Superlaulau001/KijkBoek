@@ -202,3 +202,14 @@ test('nieuw toestel na een eerder wissen: niets weg, de eigen gegevens gaan gewo
   const uit = await syncEenKeer(ctx(c, s), NU);
   assert.equal(uit.gewist, false); assert.equal(c.st.films_v3.size, 1); assert.equal(s.tabellen.films.size, 1);
 });
+
+test('server geeft minder rijen per keer dan gevraagd (max_rows): toch alles binnen, en bij een volledige ronde niets weg', async () => {
+  const s = nepServer({ maxRijen: 300 }), aantal = 1234;
+  const a = nepToestel({ films_v3: Array.from({ length: aantal }, (_, i) => film('m' + i)) });
+  await syncEenKeer(ctx(a, s), NU);
+  assert.equal(s.tabellen.films.size, aantal);
+  const b = nepToestel(); await syncEenKeer(ctx(b, s), NU);
+  assert.equal(b.st.films_v3.size, aantal, 'nieuw toestel: alle films, niet alleen de eerste 300');
+  await syncEenKeer(ctx(a, s), NU + 91 * 864e5);   // volledige ronde
+  assert.equal(a.st.films_v3.size, aantal, 'volledig: geen enkele film lokaal weggehaald');
+});

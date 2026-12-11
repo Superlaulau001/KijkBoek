@@ -80,7 +80,11 @@ export function filmWijzigingen(doc, vorig, user_id, ts) {
     if (!p || !zelfdeInhoud(p, rec)) logs.push(rec);
   }
   for (const [id, p] of vorig.logs) if (!gezien.has(id) && !p.deleted_at) logs.push(zachtWeg(p, ts));
-  return { film: pf && zelfdeInhoud(pf, film) ? null : film, logs };
+  if (pf && zelfdeInhoud(pf, film)) return { film: null, logs };
+  // Alleen de titel van een TMDB-film anders (bijv. vers van TMDB, of in een andere taal): die gaat niet naar de server
+  // (servervorm.js), dus wel hier bewaren maar niet opnieuw versturen. Anders ging na een import elke film twee keer omhoog.
+  if (pf && !doc.custom && zelfdeInhoud({ ...pf, t: undefined }, { ...film, t: undefined })) return { film: { ...film, updated_at: pf.updated_at, dirty: pf.dirty }, logs };
+  return { film, logs };
 }
 
 /** Zacht verwijderen: het record blijft bestaan, met deleted_at. */

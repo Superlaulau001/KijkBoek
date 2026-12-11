@@ -140,3 +140,20 @@ test('echte backup: zelfde aantallen na migratie', { skip: !existsSync(ECHT) && 
   assert.equal(r.lists.length, b.lijsten.length);
   controleerRecords(r);
 });
+
+test('alleen een andere titel bij een TMDB-film: lokaal bewaard, maar niet opnieuw versturen; eigen film wel', () => {
+  const st = { film: undefined, logs: new Map() };
+  const doc = { key: 'm9', id: 9, t: 'Le Samouraï', rating: 80, watch: false, logs: [] };
+  opslaan(doc, st, 'T1');
+  st.film = { ...st.film, dirty: 0 };   // verstuurd
+  let w = opslaan({ ...doc, t: 'The Samurai' }, st, 'T2');
+  assert.equal(w.film.t, 'The Samurai', 'nieuwe titel lokaal');
+  assert.equal(w.film.dirty, 0, 'niet opnieuw versturen');
+  assert.equal(w.film.updated_at, 'T1', 'zelfde tijd');
+  w = opslaan({ ...doc, t: 'Weer anders', rating: 90 }, st, 'T3');
+  assert.equal(w.film.dirty, 1, 'titel én cijfer anders: wel versturen'); assert.equal(w.film.updated_at, 'T3');
+  const eigen = { st: { film: undefined, logs: new Map() } }, d2 = { key: 'c1', id: 1e12, t: 'Mijn film', custom: true, rating: 0, watch: false, logs: [] };
+  opslaan(d2, eigen.st, 'T1'); eigen.st.film = { ...eigen.st.film, dirty: 0 };
+  w = opslaan({ ...d2, t: 'Mijn film (2)' }, eigen.st, 'T2');
+  assert.equal(w.film.dirty, 1, 'eigen film: de titel gaat wel naar de server');
+});

@@ -116,11 +116,15 @@ async function omlaag({ lokaal, server, cursors }, nu) {
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     let vanaf = c && !volledig ? new Date(Date.parse(c.at) - OVERLAP_MS).toISOString() : null, naId = null;
     const rijen = [];
+    // Door tot een lege pagina, niet tot een korte: geeft de server minder rijen per keer dan gevraagd (max_rows in Supabase
+    // lager dan PAGINA), dan zou je anders rijen missen, en bij een volledige ronde zelfs lokale records weghalen.
     for (;;) {
       const p = await server.haal(tabel, { vanaf, naId, limiet: PAGINA });
+      if (!p.length) break;
       rijen.push(...p);
-      if (p.length < PAGINA) break;
-      vanaf = p[p.length - 1].updated_at; naId = p[p.length - 1].id;
+      const z = p[p.length - 1];
+      if (z.updated_at === vanaf && z.id === naId) break;   // geen voortgang (kan niet): niet eindeloos blijven vragen
+      vanaf = z.updated_at; naId = z.id;
     }
     await lokaal.rij(async () => {
       const lokale = await lokaal.alle(store), sl = SLEUTEL[store];
