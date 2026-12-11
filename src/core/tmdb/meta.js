@@ -27,7 +27,7 @@ export const tmdbRustig = () => !Q.length && !inflight && !tmdbBezig() && !pend.
 
 /** Is het ophalen van deze film eerder mislukt? */
 export const hasFailed = id => failed.has(id);
-export const clearFailed = () => failed.clear();
+export const clearFailed = () => { failed.clear(); pogingen.clear() };   // weer online: alles krijgt een nieuwe kans
 
 /**
  * Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij en niet ouder dan een
@@ -74,10 +74,35 @@ function haal(id, nu = false) {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
     recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
-    .then(() => { onthoudRecent(id, full); dirty(b.nu) })
-    // tijdelijk (te druk, geen verbinding): niet onthouden als mislukt, dan probeert de app het later opnieuw
-    .catch(e => { if (!e.tijdelijk) failed.add(id); if (e.auth) keyBad() })
+    .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; dirty(b.nu) })
+    // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
+    .catch(e => { if (e.tijdelijk) later(id, full); else failed.add(id); if (e.auth) keyBad() })
     .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; pump() });
+}
+
+/**
+ * Tijdelijk mislukt: na een poos vanzelf opnieuw, ook als er niets opnieuw tekent (anders blijft een poster leeg tot je
+ * ergens anders heen gaat). De wachttijd verdubbelt (min … max ms) en is weer kort na de eerstvolgende film die wel lukt.
+ * Per film hooguit `keer` automatische pogingen (daarna weer alleen bij opnieuw tekenen), zodat een film die blijft
+ * mislukken de server niet eindeloos aanroept.
+ */
+export const OPNIEUW = { min: 3e3, max: 120e3, keer: 6, na: 0 };
+const opnieuw = new Map(), pogingen = new Map();   // id → full; id → aantal automatische pogingen
+let opnieuwT = 0;
+function later(id, full) {
+  const n = (pogingen.get(id) || 0) + 1;
+  if (n > OPNIEUW.keer) return;
+  if (pogingen.size > 5000) pogingen.clear();
+  pogingen.set(id, n);
+  opnieuw.set(id, !!(opnieuw.get(id) || full));
+  if (opnieuwT) return;
+  OPNIEUW.na = Math.min(OPNIEUW.na ? OPNIEUW.na * 2 : OPNIEUW.min, OPNIEUW.max);
+  opnieuwT = setTimeout(() => {
+    opnieuwT = 0;
+    const l = [...opnieuw]; opnieuw.clear();
+    for (const [id, full] of l) want(id, full);
+  }, OPNIEUW.na);
+  opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
 }
 
 function dirty(meteen = false) {   // meteen: de film die je opent (niet 180 ms wachten)

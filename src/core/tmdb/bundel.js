@@ -13,7 +13,8 @@ export function maakBundel({ stuur, max = 20, wacht = 15, timer = (f, ms) => set
     while (rij.length) {
       const deel = rij.splice(0, max);
       Promise.resolve().then(() => stuur(deel.map(x => x.verzoek))).then(
-        antwoorden => deel.forEach((x, i) => (antwoorden && antwoorden[i] ? x.klaar(antwoorden[i]) : x.mis(new Error('geen antwoord')))),
+        // ontbrekend antwoord: tijdelijk (later opnieuw proberen), niet 'deze film bestaat niet'
+        antwoorden => deel.forEach((x, i) => (antwoorden && antwoorden[i] ? x.klaar(antwoorden[i]) : x.mis(Object.assign(new Error('geen antwoord'), { tijdelijk: true })))),
         e => deel.forEach(x => x.mis(e)));
     }
   }

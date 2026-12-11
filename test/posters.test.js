@@ -1,8 +1,8 @@
 // Postercache in de iOS-app (core/posters.js): bewaren in de juiste bak, één keer ophalen, tweede poging bij een
-// CORS-fout, oude bakken opruimen en het geheugen begrenzen. Cache API en fetch zijn hier nagebootst.
+// CORS-fout, oude bakken opruimen, het geheugen begrenzen (zonder posters in gebruik) en een poster die niet laadt. Cache API en fetch zijn hier nagebootst.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { posterCacheAan, posterUrl, posterSrc, ruimOp } from '../src/core/posters.js';
+import { posterCacheAan, posterUrl, posterSrc, ruimOp, geefVrij, bijLaadfout } from '../src/core/posters.js';
 import { BAK, bakVan, houdBakken } from '../src/core/posterbakken.js';
 import { IMG } from '../src/core/tmdb/images.js';
 
@@ -88,11 +88,34 @@ test('postercache: opruimen houdt alleen de huidige en de vorige bak', async () 
   for (const b of houdBakken(nu)) if (bakken.has(b)) assert.ok(over.includes(b));
 });
 
-test('postercache: hooguit 300 blob-URLs in het geheugen, de oudste gaan eruit', async () => {
+test('postercache: hooguit 300 blob-URLs in het geheugen; de oudste gaan eruit, behalve die een poster nog gebruikt', async () => {
   gedrag = () => 'ok';
-  const eerste = 'w92/veel-0.jpg';
-  await posterUrl(eerste);
-  for (let i = 1; i <= 300; i++) await posterUrl(`w92/veel-${i}.jpg`);
-  assert.equal(posterSrc(eerste), '', 'oudste vergeten (en vrijgegeven)');
-  assert.match(posterSrc('w92/veel-300.jpg'), /^blob:/);
+  const eerste = 'w92/veel-0.jpg', tweede = 'w92/veel-1.jpg';
+  const u0 = await posterUrl(eerste), u1 = await posterUrl(tweede);
+  for (let i = 2; i <= 301; i++) await posterUrl(`w92/veel-${i}.jpg`);
+  // de pagina: een poster gebruikt het tweede adres nog (bijv. verderop in een lijst, nog niet geladen)
+  const pagina = { querySelectorAll: () => [{ getAttribute: () => u1 }] };
+  const vrij = [], echt = URL.revokeObjectURL;
+  URL.revokeObjectURL = u => { vrij.push(u); echt(u) };
+  try { geefVrij(pagina) } finally { URL.revokeObjectURL = echt }
+  assert.equal(posterSrc(eerste), '', 'oudste vergeten');
+  assert.ok(vrij.includes(u0), 'en vrijgegeven');
+  assert.equal(posterSrc(tweede), u1, 'in gebruik: blijft bewaard');
+  assert.ok(!vrij.includes(u1), 'en wordt niet vrijgegeven');
+  for (let i = 3; i <= 301; i++) assert.match(posterSrc(`w92/veel-${i}.jpg`), /^blob:/, 'de nieuwste 299 blijven (plus die in gebruik)');
+});
+
+test('postercache: poster laadt toch niet: nog eens via de cache, daarna het gewone adres van TMDB', async () => {
+  gedrag = () => 'ok';
+  const k = 'w154/laadt-niet.jpg', u = await posterUrl(k);
+  const attr = { src: u };
+  const img = { dataset: { pc: k }, getAttribute: n => attr[n] ?? null, removeAttribute: n => { delete attr[n] }, set src(v) { attr.src = v } };
+  bijLaadfout(img);
+  for (let i = 0; i < 50 && !attr.src; i++) await tick();
+  assert.match(attr.src, /^blob:/); assert.notEqual(attr.src, u, 'een nieuw adres uit de cache');
+  assert.notEqual(posterSrc(k), u, 'het kapotte adres wordt niet meer gebruikt');
+  bijLaadfout(img);
+  assert.equal(attr.src, IMG + k, 'tweede keer: gewoon van TMDB');
+  bijLaadfout(img);
+  assert.equal(attr.src, IMG + k, 'ook dat lukt niet: niets meer te doen (geen kringetje)');
 });

@@ -39,6 +39,8 @@ export function startPosterCache() {
     }
   }).observe(document.body, { childList: true, subtree: true });
   for (const img of document.querySelectorAll('img[data-pc]:not([src])')) vul(img);
+  // laadfouten borrelen niet op: daarom 'capture' (zoals core/shell.js), één luisteraar voor de hele app
+  document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-pc]')) bijLaadfout(i) }, true);
   opRustigMoment(ruimOp, 3000);
 }
 
@@ -78,9 +80,40 @@ async function haal(k) {
   } catch (e) { return null }   // offline en niet bewaard, of geen CORS: dan het gewone adres
 }
 
+let ruimT = 0;
 function onthoud(k, u) {
   urls.set(k, u);
-  while (urls.size > MAX_URLS) { const [oud, ou] = urls.entries().next().value; urls.delete(oud); URL.revokeObjectURL(ou) }
+  // even later: dan staan de nieuwe adressen al op hun <img> (vul) en ziet geefVrij dat ze in gebruik zijn
+  if (urls.size > MAX_URLS && !ruimT) ruimT = setTimeout(geefVrij, 1000);
+}
+
+/**
+ * Blob-URL's boven MAX_URLS vrijgeven, de oudste eerst, maar nooit een die een poster in de pagina nog gebruikt (ook in een
+ * tab op de achtergrond): WebKit laadt een vrijgegeven blob-URL niet meer, dus een poster die nog moest laden (loading=lazy,
+ * verderop in een lijst) bleef dan leeg. In gebruik blijft bewaard, hoeveel het er ook zijn; die heeft de pagina nodig.
+ */
+export function geefVrij(doc = globalThis.document) {
+  clearTimeout(ruimT); ruimT = 0;
+  if (urls.size <= MAX_URLS) return;
+  const inGebruik = new Set();
+  for (const img of doc?.querySelectorAll?.('img[data-pc]') || []) inGebruik.add(img.getAttribute('src'));
+  for (const [k, u] of urls) {
+    if (urls.size <= MAX_URLS) break;
+    if (inGebruik.has(u)) continue;
+    urls.delete(k); URL.revokeObjectURL(u);
+  }
+}
+
+/**
+ * Laadt een poster toch niet (bijv. een blob-URL die niet meer werkt): eerst nog eens via de cache, lukt dat ook niet,
+ * dan gewoon het adres van TMDB. Lukt dat ook niet, dan blijft het vak leeg (zoals op het web).
+ */
+export function bijLaadfout(img) {
+  const k = img.dataset.pc, src = img.getAttribute('src') || '';
+  if (!k || !src.startsWith('blob:')) return;
+  if (urls.get(k) === src) { urls.delete(k); URL.revokeObjectURL(src) }   // dit adres werkt niet: niet nog eens gebruiken
+  if (img.dataset.pcOpnieuw) { img.src = IMG + k; return }
+  img.dataset.pcOpnieuw = '1'; img.removeAttribute('src'); vul(img);
 }
 
 async function trim(c) {

@@ -64,7 +64,10 @@ async function stuurBundel(verzoeken) {
     if (j.fout === 'tmdb-uit') { import('./noodknop.js').then(n => n.wisTmdbGegevens()).catch(() => {}); throw fout('tmdb uit', { status: r.status, uit: true }) }
     throw fout('server ' + r.status, { status: r.status, tijdelijk: true });
   }
-  return (await r.json()).antwoorden;
+  // Het antwoord kan halverwege afbreken (app even weg, ander netwerk): dat is tijdelijk, niet '20 films bestaan niet'.
+  const j = await r.json().catch(() => null);
+  if (!j || !Array.isArray(j.antwoorden)) throw fout('antwoord onvolledig', { tijdelijk: true });
+  return j.antwoorden;
 }
 const bundel = maakBundel({ stuur: stuurBundel });
 
@@ -72,7 +75,12 @@ const bundel = maakBundel({ stuur: stuurBundel });
 async function haalViaServer(pad, params) {
   const tekst = {}; for (const k in params) tekst[k] = String(params[k]);   // zoals in een URL (rechtstreeks)
   const a = await bundel({ pad, params: tekst });
-  if (a.status === 200) { const d = a.data; if (d && typeof d === 'object' && !Array.isArray(d) && a.at) d._at = a.at; return d }
+  if (a.status === 200) {
+    const d = a.data;
+    if (!d || typeof d !== 'object') throw fout('leeg antwoord', { tijdelijk: true });
+    if (!Array.isArray(d) && a.at) d._at = a.at;
+    return d;
+  }
   throw fout('http ' + a.status, { status: a.status, tijdelijk: a.status === 429 || a.status >= 500 });
 }
 
@@ -87,7 +95,7 @@ async function haalRechtstreeks(pad, params) {
   try { r = await rem(() => fetch(u)) } catch (e) { e.tijdelijk = true; throw e }
   if (r.status === 401) throw fout('sleutel', { auth: true });
   if (!r.ok) throw fout('http ' + r.status, { status: r.status, tijdelijk: r.status === 429 || r.status >= 500 });
-  return await r.json();
+  try { return await r.json() } catch (e) { throw fout('antwoord onvolledig', { tijdelijk: true }) }   // halverwege afgebroken
 }
 
 export const isTmdb=id=>typeof id==='number'&&id>0&&id<1e9;

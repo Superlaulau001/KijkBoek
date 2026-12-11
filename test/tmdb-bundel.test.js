@@ -24,6 +24,7 @@ test('bundel: fout of ontbrekend antwoord komt bij elk verzoek uit die bundel', 
   const kort = maakBundel({ wacht: 1, stuur: async () => [{ ok: 1 }] });
   const [a, b] = await Promise.allSettled([kort({}), kort({})]);
   assert.equal(a.status, 'fulfilled'); assert.equal(b.status, 'rejected');
+  assert.equal(b.reason.tijdelijk, true, 'ontbrekend antwoord: tijdelijk (later opnieuw), niet "deze film bestaat niet"');
 });
 
 test('client: met tmdbServer en ingelogd gaat het via de functie, met _at; anders rechtstreeks', async () => {

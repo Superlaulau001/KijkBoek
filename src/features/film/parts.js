@@ -4,7 +4,7 @@ import { esc, fmtDate } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { META, want } from '../../core/tmdb/meta.js';
+import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { docOf, lastDate } from '../../core/films.js';
 import { onMyServices } from '../../core/diensten.js';
 import { saveBar, hideSaveBar } from '../../core/savebar.js';
@@ -18,18 +18,21 @@ import { posterCard } from '../../ui/card.js';
 
 export { pimg, phHtml };
 
+// Nog geen gegevens: een leeg vak (laadt nog). Lukt het ophalen echt niet (bijv. niet meer bij TMDB), dan de titel.
+const laadtNog = (id, m) => !m && isTmdb(id) && !hasFailed(id);
+
 /** Kleine poster (vraagt de gegevens op als ze er nog niet zijn). '' zonder TMDB. */
 export function poster(id, size = 'w154', title = '') {
   if (!T.key) return '';
   const m = META.get(id); want(id, false);
-  if (m && !m.p) return phHtml(title || m.t, size === 'w154');
+  if ((m && !m.p) || (!m && hasFailed(id))) return phHtml(title || (m && m.t), size === 'w154');
   return `<span class="po">${m && m.p ? pimg(m.p, size) : ''}</span>`;
 }
 
 /** Grote poster of een vlak met de titel. */
 export function bigPoster(id, title, size = 'w185') {
   const m = META.get(id); if (m && m.p) return `<span class="po">${pimg(m.p, size)}</span>`;
-  if (!m && isTmdb(id) && T.key) { want(id, false); return '<span class="po"></span>' }
+  if (laadtNog(id, m) && T.key) { want(id, false); return '<span class="po"></span>' }
   return phHtml(title, false);
 }
 
@@ -55,7 +58,7 @@ export function filmRow(f, sub, opts = {}) {
 /** Posterkaart voor rijen van 4: poster, titel, cijfer en een onderregel. */
 export function card4(id, title, r, custom, sub) {
   const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
-  const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && isTmdb(id) && !m ? '<span class="po"></span>' : phHtml(title, false));
+  const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, false));
   return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4' });
 }
 

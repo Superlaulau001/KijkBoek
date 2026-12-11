@@ -20,11 +20,13 @@ const DAG = 864e5;
 let serverAt = () => Date.now();   // ophaaldatum die de nep-server meegeeft
 let ophouden = null;               // zolang dit een Promise is, wacht de nep-server met antwoorden
 let tAntwoord = 0;
+let afbreken = 0;                  // zoveel volgende antwoorden breken halverwege af (iOS: app even weg, ander netwerk)
 const aanroepen = [];              // per aanroep de paden; '+' = met extra's (volledig)
 globalThis.fetch = async (url, opt = {}) => {
   const body = JSON.parse(opt.body);
   aanroepen.push(body.verzoeken.map(v => v.pad + (v.params.append_to_response ? '+' : '')));
   if (ophouden) await ophouden;
+  if (afbreken > 0) { afbreken--; return new Response(new ReadableStream({ start(c) { c.error(new TypeError('Load failed')) } }), { status: 200 }) }
   tAntwoord = Date.now();
   return new Response(JSON.stringify({ antwoorden: body.verzoeken.map(v => {
     const id = +v.pad.split('/')[2], data = { id, title: 'Verzonnen ' + id, backdrop_path: null };
@@ -35,7 +37,7 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const { store } = await import('../src/core/store/index.js');
 await store.init();   // meta.js bewaart binnengekomen gegevens in store.tmdbCache
-const { want, META, onMetaChange, tmdbRustig } = await import('../src/core/tmdb/meta.js');
+const { want, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW } = await import('../src/core/tmdb/meta.js');
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 async function wachtTot(f, ms = 3000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('te lang gewacht'); await slaap(3) } }
 const rustig = () => wachtTot(() => tmdbRustig());
@@ -98,6 +100,20 @@ test('klok van het toestel loopt voor: niet in een kringetje opnieuw vragen, wel
       assert.equal(keer(6001), 2, 'andere regio: streaminggegevens wel opnieuw');
     } finally { setSetting('regio', 'NL'); flags.regioUS = false }
   } finally { serverAt = () => Date.now() }
+});
+
+test('antwoord breekt halverwege af: de films niet als kapot onthouden, en vanzelf opnieuw (zonder opnieuw tekenen)', async () => {
+  await rustig(); aanroepen.length = 0;
+  const oud = { ...OPNIEUW }; OPNIEUW.min = 20; OPNIEUW.max = 80;
+  try {
+    afbreken = 2;   // ook de eerste nieuwe poging breekt af: dan wacht de app langer en probeert het nog eens
+    const ids = [7001, 7002, 7003, 7004, 7005];
+    ids.forEach(id => want(id, false));
+    await wachtTot(() => ids.every(id => META.get(id)), 3000);
+    assert.equal(aanroepen.length, 3, 'twee keer afgebroken, de derde keer binnen');
+    for (const id of ids) assert.equal(hasFailed(id), false, `${id} niet als kapot onthouden`);
+    for (const id of ids) assert.equal(keer(id), 3);
+  } finally { Object.assign(OPNIEUW, oud); afbreken = 0 }
 });
 
 test('een gewone poster daarna: geen extra verzoek voor een film die al volledig binnen is', async () => {
