@@ -61,6 +61,13 @@
     "other": "{n} changes aren't on your account yet (no internet?). If you log out now, you'll lose them."
   },
   "uitTochKnop": "Log out anyway",
+  "geweigerd": {
+    "one": "1 change can't be saved to your account. If you discard it, you'll see what's on your account again.",
+    "other": "{n} changes can't be saved to your account. If you discard them, you'll see what's on your account again."
+  },
+  "geweigerdWeg": "Discard change",
+  "geweigerdBevestig": "Yes, discard",
+  "geweigerdWeggegooid": "Discarded.",
   "codeAlAccount": "Already have an account with this address? Then you won't get an email: just log in.",
   "codeGoed": "The code is correct. Now choose your new password.",
   "sluiten": "Close",

@@ -1,0 +1,128 @@
+// Fase 1 afronden (stap 1, 11 december): uitloggen blijft niet hangen, records van een ander account opruimen bij
+// inloggen, de kopie van vóór het overzetten weg bij uitloggen, en wijzigingen die de server weigert weggooien.
+// Met een nep-Supabase en nep-servers per account, zoals account.test.js. Geen netwerk.
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { nepServer } from './hulp/nepserver.js';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+globalThis.addEventListener ??= () => {}; globalThis.removeEventListener ??= () => {};
+globalThis.document ??= { addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' };
+
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.overzetten = false;
+const { store, STOP_WACHT } = await import('../src/core/store/index.js');
+const { andereAccounts } = await import('../src/core/store/onderhoud.js');
+const { kopieBijUitloggen } = await import('../src/core/store/adopt.js');
+const sessie = await import('../src/core/sessie.js');
+
+const servers = { 'acc-1': nepServer({ user_id: 'acc-1' }), 'acc-2': nepServer({ user_id: 'acc-2' }) };
+let nu = 'acc-1', afmelden = null;
+const nepSb = {
+  geefClient: () => ({}), bijAfgemeld: fn => { afmelden = fn; return () => {} }, sessieAccount: async () => null,
+  logUit: async () => ({ ok: true }), verwijderAccount: async () => ({ ok: true }), accountInfo: async () => null
+};
+const recs = () => JSON.parse(mem.get('kb3-films') || '[]');
+const film = (id, rating = 70) => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating, watch: false, logs: [] });
+const login = async id => { nu = id; await sessie.naInloggen({ id, email: id + '@voorbeeld.nl' }) };
+
+before(async () => {
+  await store.init();
+  await sessie.startSessie({ laad: async () => nepSb, server: () => servers[nu] });
+});
+
+test('andereAccounts: alleen accounts waarvan alles verstuurd is; lokale films en het huidige account blijven', () => {
+  const r = (id, user_id, dirty = 0) => ({ id, user_id, dirty });
+  const per = { films_v3: [r('a', 'acc-1'), r('b', 'acc-2'), r('c', 'lokaal', 1), r('d', 'acc-3', 1)], logs: [r('e', 'acc-3')], lists: [r('f', 'acc-2')], prefs: [] };
+  const uit = andereAccounts(per, 'acc-1');
+  assert.deepEqual(uit.weg, { films_v3: ['b'], logs: [], lists: ['f'], prefs: [] });
+  assert.deepEqual(uit.accounts, ['acc-2']);
+  assert.deepEqual(uit.blijft, ['acc-3'], 'acc-3 heeft iets dat nog niet verstuurd is: helemaal laten staan');
+});
+
+test('kopieBijUitloggen: meteen weg als alles verstuurd is en het account genoeg heeft', () => {
+  const k = { at: Date.now(), aantal: { films_v3: 2, logs: 1, lists: 0 } };
+  assert.equal(kopieBijUitloggen(null, {}, 0), 'geen');
+  assert.equal(kopieBijUitloggen(k, { films_v3: 2, logs: 1, lists: 0 }, 0), 'opruimen', 'niet 30 dagen wachten');
+  assert.equal(kopieBijUitloggen(k, { films_v3: 2, logs: 1, lists: 0 }, 1), 'blijft', 'nog iets niet verstuurd');
+  assert.equal(kopieBijUitloggen(k, { films_v3: 1, logs: 1, lists: 0 }, 0), 'te-weinig');
+});
+
+test('sessie kwijt, daarna logt een ander in: de records van het eerste account gaan weg (alles was verstuurd)', async () => {
+  await login('acc-1');
+  await store.films.put(film(13)); await store.syncNu();
+  assert.ok(mem.get('kb-sync-acc-1'));
+  afmelden();   // Supabase raakt de sessie kwijt: niets gewist
+  assert.ok(recs().some(r => r.user_id === 'acc-1'));
+  await login('acc-2');
+  assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'acc-1 is van het toestel');
+  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'ook de cursors');
+});
+
+test('... maar niet als er van dat account nog iets niet verstuurd is', async () => {
+  await sessie.uitloggen({ toch: true });
+  await login('acc-1');
+  servers['acc-1'].zetOffline(true);
+  await store.films.put(film(14)); await store.syncNu();
+  afmelden();
+  await login('acc-2');
+  assert.ok(recs().some(r => r.user_id === 'acc-1' && r.key === 'm14'), 'acc-1 blijft staan tot het weer inlogt');
+  servers['acc-1'].zetOffline(false);
+  await login('acc-1');   // weer ingelogd: de wachtende wijziging gaat alsnog mee
+  await store.syncNu();
+  assert.ok([...servers['acc-1'].tabellen.films.values()].some(f => f.key === 'm14'));
+});
+
+test('uitloggen ruimt de kopie van vóór het overzetten op als het account genoeg heeft, anders blijft hij', async () => {
+  assert.equal(store.status().gebruiker, 'acc-1');
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 99, logs: 0, lists: 0 }, records: {} }));
+  await sessie.uitloggen();
+  assert.ok(mem.get('kb-adopt-kopie'), 'te weinig films op het account: de kopie blijft als vangnet');
+  await login('acc-1'); await store.syncNu();
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 1, logs: 0, lists: 0 }, records: {} }));
+  await sessie.uitloggen();
+  assert.equal(mem.get('kb-adopt-kopie'), undefined, 'alles verstuurd en genoeg: weg, ook binnen 30 dagen');
+});
+
+test('uitloggen bij een server die niet antwoordt: hooguit even wachten, daarna schrijft de late ronde niets terug', async () => {
+  await login('acc-1'); await store.syncNu();
+  const srv = servers['acc-1']; let los;
+  srv.voorStuur(() => new Promise(r => { los = r }));   // het verzoek blijft hangen
+  STOP_WACHT.ms = 50;
+  await store.films.put(film(15, 90));
+  const t0 = Date.now();
+  const r = await sessie.uitloggen({ wacht: 50 });
+  assert.equal(r.nietVerstuurd, 1, 'waarschuwing in plaats van eindeloos wachten');
+  const r2 = await sessie.uitloggen({ toch: true, wacht: 50 });
+  assert.deepEqual(r2, { ok: true });
+  assert.ok(Date.now() - t0 < 2000, 'snel klaar');
+  assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'acc-1 is van het toestel');
+  los(); await new Promise(r => setTimeout(r, 20));   // nu komt het antwoord alsnog
+  assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'de late ronde schreef niets terug');
+  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'en geen cursors');
+  srv.voorStuur(null); STOP_WACHT.ms = 5000;
+});
+
+test('de server weigert een wijziging blijvend: telt als geweigerd, weggooien haalt de versie van de server terug', async () => {
+  await login('acc-1'); await store.syncNu();
+  const srv = servers['acc-1'];
+  assert.equal(store.films.get('m13').rating, 70);
+  srv.weiger((tabel, rij) => (tabel === 'films' && rij.rating === 100 ? '23514' : null));   // zoals een check in de database
+  await store.films.put(film(13, 100));
+  await store.films.put(film(16, 100));
+  await store.syncNu();
+  assert.equal(store.status().geweigerd, 2); assert.equal(store.status().nietVerstuurd, 2);
+  await store.films.put(film(16, 100 - 0));   // zelfde inhoud: geen nieuwe versie, blijft geweigerd
+  await store.films.put({ ...film(16, 100), watch: true });   // wel aangepast: krijgt eerst een nieuwe kans
+  const n = await store.gooiGeweigerdWeg();
+  assert.equal(n, 1, 'alleen de versie die echt geweigerd werd');
+  assert.equal(store.status().geweigerd, 0);
+  await store.syncNu();
+  assert.equal(store.films.get('m13').rating, 70, 'de versie van de server is terug');
+  assert.equal(store.status().geweigerd, 1, 'm16 is weer geprobeerd en weer geweigerd');
+  srv.weiger(null);
+});

@@ -20,6 +20,14 @@ export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 da
 export const VOLLEDIG_DAGEN = 90;     // langer niet gesynchroniseerd: de server heeft tombstones al opgeruimd
 
 const DAG = 864e5;
+
+/** Wacht op p, maar hooguit ms milliseconden (heel slecht netwerk: supabase-js heeft geen eigen time-out).
+ *  → de uitkomst van p, of 'te-laat'. p loopt daarna gewoon door. */
+export function binnenTijd(p, ms) {
+  let t;
+  const klok = new Promise(res => { t = setTimeout(res, ms, 'te-laat'); if (t && t.unref) t.unref() });
+  return Promise.race([Promise.resolve(p).finally(() => clearTimeout(t)), klok]);
+}
 const brokken = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out };
 const per = () => Object.fromEntries(VOLGORDE.map(s => [s, []]));
 
@@ -53,7 +61,7 @@ async function stuurVeilig(server, tabel, brok, afwijzen) {
  * Omhoog: alle dirty records, per tabel in brokken. Een record dat intussen opnieuw gewijzigd is, blijft dirty.
  * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
  * Wat ongeldig is of door de database geweigerd wordt, blijft dirty en staat in fouten; de rest gaat wel mee.
- * → {aantal, fouten: [{store, id, velden}]}
+ * → {aantal, fouten: [{store, id, updated_at, velden}]}  (updated_at: de versie die geweigerd werd)
  */
 async function omhoog({ lokaal, server }) {
   let aantal = 0; const fouten = [];
@@ -63,11 +71,11 @@ async function omhoog({ lokaal, server }) {
     const goed = [];
     for (const r of vuil) {
       const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);
-      if (f.length) fouten.push({ store, id: r.id, velden: f });
-      else if (afgewezen.get(store + ':' + r.id) === r.updated_at) fouten.push({ store, id: r.id, velden: ['server'] });
+      if (f.length) fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: f });
+      else if (afgewezen.get(store + ':' + r.id) === r.updated_at) fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: ['server'] });
       else goed.push([r, rij]);
     }
-    const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, velden: ['server:' + code] }) };
+    const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: ['server:' + code] }) };
     for (const brok of brokken(goed, BROK)) {
       const terug = await stuurVeilig(server, TABELLEN[store], brok, afwijzen);
       const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));

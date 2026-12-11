@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 11 december 2026, middag, versie 10.39, branch `fase1`)
+# Stand van de code (momentopname 11 december 2026, avond, versie 10.40, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -47,11 +47,12 @@ is per functie opgedeeld.
 | Automatische sync van de eigen gegevens (versturen wat veranderd is, ophalen wat nieuwer is, de laatste wijziging wint) | `core/store/sync.js`, `server.js`, `servervorm.js`, `samenvoegen.js` | ✅ |
 | Lokale films bij de eerste keer inloggen overzetten, met eerst een kopie | `core/store/adopt.js`, `kopie.js` (`flags.overzetten`) | ✅ De films van de ontwikkelaar (151) zijn al overgezet. |
 | Uitloggen, Mijn gegevens downloaden, Account verwijderen, Alles wissen (ook op de server) | `core/sessie.js`, `core/store/export.js`, Edge Function `account-verwijderen`, `features/instellingen` + `account` | ✅ |
+| Afronding accounts (10.40): uitloggen hangt niet bij slecht netwerk, records van een ander account en de kopie van vóór het overzetten worden opgeruimd, geweigerde wijzigingen zichtbaar in Instellingen met 'weggooien' | `core/sessie.js`, `core/store/onderhoud.js`, `features/account` | 🧪 Getest met tests; nog op de iPhone proberen. |
 | Database: 5 migraties, RLS per tabel, `updated_at` gezet door de server | `supabase/migrations/` | ✅ Op het testproject en het echte project. |
 | TMDB via de server (Edge Function `tmdb`, centrale cache, compact, bundels) | `supabase/functions/tmdb`, `core/tmdb/client.js` + `bundel.js` (`flags.tmdbServer`) | ✅ |
 | Vlaggen op afstand + noodknop (`tmdbUit`, `min_versie`) | `core/opafstand.js`, `core/tmdb/noodknop.js`, tabel `app_vlaggen` | ✅ |
 | Zoeken op titel via de server (films.json weg), slimme volgorde, wekelijkse suggesties | `features/zoeken/titels.js`, `rangorde.js`, `suggesties.js` | ✅ (deel C) |
-| **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `.env`, `.github/workflows/pages.yml` | ⬜ Gepland rond 18 december (eerst akkoord). Uitgelogd en in de rooktest gaat TMDB nog rechtstreeks. |
+| **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `.env`, `.github/workflows/pages.yml` | ⬜ Gepland rond 18 december (akkoord gegeven). Uitgelogd en in de rooktest gaat TMDB nog rechtstreeks. |
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
 | Server-backups | — | ⬜ Deel D, **vóór de eerste andere tester** (besloten 11 december). Eerst samen kiezen hoe. |
@@ -136,7 +137,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 322 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 329 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 

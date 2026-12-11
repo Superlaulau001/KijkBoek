@@ -14,7 +14,7 @@ import { APP_NAME } from '../../app.config.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand } from './logic.js';
+import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, gooiGeweigerdWeg } from './logic.js';
 import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, toonPrivacy, sluitPrivacy } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
@@ -65,6 +65,13 @@ if (flags.accounts) {
         if (r.fout) { desc.verwijderBevestig = false; drawTop(); feedback('fout'); toast(t('account.verwijderFout.' + r.fout)); return }
         zetMelding(t('account.verwijderd'));   // de poort staat nu open (core/sessie toonPoort)
       } finally { bezigUit = false }
+    },
+    async geweigerdWeg() {
+      const desc = topS(); if (!desc) return;
+      if (!desc.geweigerdBevestig) { desc.geweigerdBevestig = true; drawTop(); return }
+      desc.geweigerdBevestig = false;
+      await gooiGeweigerdWeg();
+      drawTop(); toast(t('account.geweigerdWeggegooid'));
     },
     poortPrivacy: toonPrivacy,
     poortPrivacyDicht: sluitPrivacy,

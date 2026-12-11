@@ -5,7 +5,7 @@ import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
-import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd } from './logic.js';
+import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -82,13 +82,22 @@ export function zetBezig(aan) {
   k.disabled = aan; k.classList.toggle('bezig', aan); k.setAttribute('aria-busy', aan);
 }
 
-/** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync, uitloggen (met een tweede tik als er iets niet verstuurd is). */
+/** Wijzigingen die de server blijvend weigert: uitleg en weggooien (tweede tik = zeker). */
+function geweigerdHtml(desc) {
+  const g = geweigerd(); if (!g) return '';
+  const zeker = desc && desc.geweigerdBevestig;
+  return `<p class="small poort-let">${t('account.geweigerd', { n: g })}</p>
+  <div class="acts">${button({ label: t(zeker ? 'account.geweigerdBevestig' : 'account.geweigerdWeg', { n: g }), act: 'geweigerdWeg', variant: zeker ? 'dng' : '' })}</div>`;
+}
+
+/** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync (en wat de server weigert), uitloggen (met een tweede tik als er iets niet verstuurd is). */
 export function accountBlok(desc) {
   const a = ingelogd(); if (!a) return '';
   const n = nietVerstuurd(), w = desc && desc.uitWaarschuwing;
   return `<label class="lab">${t('account.blokKop')}</label>
   <div class="kv"><span>${t('account.ingelogdAls')}</span><b>${esc(a.email)}</b></div>
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>
+  ${geweigerdHtml(desc)}
   ${w ? `<p class="small poort-let">${t('account.uitWaarschuwing', { n: w })}</p>` : ''}
   <div class="acts">${button({ label: w ? t('account.uitTochKnop') : t('account.uitloggen'), act: 'uitloggen', variant: w ? 'dng' : '' })}</div>
   <div class="acts">${button({ label: t('account.downloaden'), act: 'mijnGegevens' })}</div>

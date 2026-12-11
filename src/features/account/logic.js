@@ -66,6 +66,10 @@ export { uitloggen, ingelogd, verwijderAccount };
 /** Voor Instellingen: hoeveel wijzigingen er nog niet op de server staan. */
 export const nietVerstuurd = () => store.status().nietVerstuurd;
 
+/** Hoeveel wijzigingen de server blijvend weigert (laatste sync-ronde), en die weggooien (core/store). */
+export const geweigerd = () => store.status().geweigerd || 0;
+export const gooiGeweigerdWeg = () => store.gooiGeweigerdWeg();
+
 /** 'Mijn gegevens downloaden': het bestand (JSON) en of het volledig is. → {blob, naam, volledig} */
 export async function gegevensBestand() {
   const data = await mijnGegevens();

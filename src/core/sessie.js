@@ -5,12 +5,16 @@
 // - Opstarten met een onthouden account: meteen de sync starten (ook offline; de sync wacht dan op 'online').
 // - Inloggen: het account onthouden, de lokale gegevens overzetten (alleen met flags.overzetten, zie flags.js)
 //   of gewoon naar het account wisselen, en de sync starten.
-// - Uitloggen: eerst versturen wat nog niet verstuurd is; dan alles van dit account van het toestel.
+// - Uitloggen: eerst versturen wat nog niet verstuurd is (hooguit UITLOG_WACHT_MS); dan alles van dit account van het toestel.
 import { flags } from '../flags.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
+import { binnenTijd } from './store/sync.js';
 import { onthoudenAccount, onthoud, vergeet, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond } from './levensloop.js';
+
+/** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
+export const UITLOG_WACHT_MS = 10e3;
 
 const poort = [];
 /** De inlogpoort tonen als er niemand is ingelogd. fn() tekent hem (features/account). */
@@ -55,10 +59,12 @@ export async function startSessie({ laad = supabase, server } = {}) {
   await koppel(a);
 }
 
-/** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. */
+/** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. Daarna: wat er nog van een ánder account op
+ *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
   zelfUit = false; onthoud(account);
   await koppel(account);
+  await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
 }
 
 /** Het ingelogde account ({id, email}) of null. */
@@ -68,8 +74,8 @@ export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
  * Uitloggen. Eerst synchroniseren; staat er daarna nog iets dat niet verstuurd is (offline), dan zonder `toch`
  * → {nietVerstuurd: n} (het scherm waarschuwt). Anders: uitloggen, het account van het toestel, de poort. → {ok}
  */
-export async function uitloggen({ toch = false } = {}) {
-  await store.syncNu();
+export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) {
+  await binnenTijd(store.syncNu(), wacht);   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
   const n = store.status().nietVerstuurd;
   if (n && !toch) return { nietVerstuurd: n };
   zelfUit = true;
@@ -114,8 +120,8 @@ export async function verwijderAccount() {
  * 'Mijn gegevens downloaden' (AVG): eerst synchroniseren, dan alles wat de app van je heeft plus wat Supabase over je
  * account weet. Offline of met wijzigingen die nog niet verstuurd zijn: volledig = false (het scherm zegt dat erbij).
  */
-export async function mijnGegevens() {
-  await store.syncNu();
+export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
+  await binnenTijd(store.syncNu(), wacht);
   const info = sb ? await sb.accountInfo() : null;
   const volledig = !!info && !store.status().nietVerstuurd;
   return { ...store.exportAll(), account: info || ingelogd(), volledig };

@@ -82,6 +82,19 @@ export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now
 export function kopieBesluit(kopie, aantalNu, nu = Date.now()) {
   if (!kopie) return 'geen';
   if (nu - kopie.at < KOPIE_DAGEN * 864e5) return 'wachten';
-  const toen = kopie.aantal || {};
-  return ['films_v3', 'logs', 'lists'].every(s => (aantalNu[s] || 0) >= (toen[s] || 0)) ? 'opruimen' : 'te-weinig';
+  return genoeg(kopie, aantalNu) ? 'opruimen' : 'te-weinig';
+}
+
+/** Heeft het account nu minstens zoveel levende films, kijkbeurten en lijsten als de kopie? */
+const genoeg = (kopie, aantalNu) => ['films_v3', 'logs', 'lists'].every(s => (aantalNu[s] || 0) >= ((kopie.aantal || {})[s] || 0));
+
+/**
+ * Bij uitloggen: de kopie bevat persoonsgegevens en de persoon logt misschien nooit meer in op dit toestel. Dus niet
+ * 30 dagen wachten, maar meteen weg als alles verstuurd is en het account minstens zoveel heeft (dezelfde telling).
+ * → 'geen' | 'blijft' (nog iets niet verstuurd) | 'opruimen' | 'te-weinig'
+ */
+export function kopieBijUitloggen(kopie, aantalNu, nietVerstuurd) {
+  if (!kopie) return 'geen';
+  if (nietVerstuurd) return 'blijft';
+  return genoeg(kopie, aantalNu) ? 'opruimen' : 'te-weinig';
 }

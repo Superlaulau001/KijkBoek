@@ -13,10 +13,12 @@
 // zodat elke wijziging wordt vergeleken met wat echt op het toestel staat.
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
-import { startSync, naWijziging, syncNow } from './sync.js';
-import { adopteer, kopieBesluit, tel } from './adopt.js';
+import { startSync, naWijziging, syncNow, binnenTijd } from './sync.js';
+import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
-import { leesKopie, bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
+import { bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
+import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud.js';
+import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
 import {
@@ -31,10 +33,10 @@ const lijsten = new Map();    // id → lijst (niet verwijderd)
 const lijstRecs = new Map();  // id → lijst-record
 const prefs = new Map();      // naam → waarde
 const prefRecs = new Map();   // naam → voorkeur-record
-const metaReserve = new Map();   // alleen in reserve-modus: TMDB-cache in het geheugen
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
-let laatsteSync = null, stopSync = () => {};
+let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat de server in de laatste ronde weigerde
+export const STOP_WACHT = { ms: 5000 };   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
 
 const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gekozen maatje (features/mascotte)
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
@@ -90,7 +92,7 @@ export const store = {
     try { await laden(); } catch (e) { filmsOk = false; }
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
-    if (filmsOk) ruimAdoptKopieOp().catch(e => console.warn('Kopie opruimen mislukt:', e));
+    if (filmsOk) ruimKopieOp(user.id, telNu()).catch(e => console.warn('Kopie opruimen mislukt:', e));
     emit({ type: 'init' });   // de sync start pas na het inloggen (core/sessie.js → koppelSync)
     return { filmsOk };
   },
@@ -151,20 +153,8 @@ export const store = {
     }
   },
 
-  /** TMDB-gegevens (titels, posters, details). Geen eigen gegevens: wordt nooit gesynchroniseerd. */
-  tmdbCache: {
-    async all() { const l = await local.allMeta(); if (local.isReserve()) l.forEach(m => metaReserve.set(m.id, m)); return l; },
-    putMany(list) {
-      if (local.isReserve()) list.forEach(m => metaReserve.set(m.id, m));
-      return local.putMeta(list, () => [...metaReserve.values()].filter(m => films.has('m' + m.id)));
-    },
-    /** Records weghalen (6-maandenregel, core/tmdb/bewaar.js). */
-    remove(ids) {
-      if (!ids.length) return Promise.resolve();
-      if (local.isReserve()) ids.forEach(id => metaReserve.delete(id));
-      return local.delMeta(ids, () => [...metaReserve.values()].filter(m => films.has('m' + m.id)));
-    }
-  },
+  /** TMDB-gegevens (titels, posters, details). Geen eigen gegevens: wordt nooit gesynchroniseerd (tmdbcache.js). */
+  tmdbCache: maakTmdbCache(key => films.has(key)),
 
   prefs: {
     /** Voorkeur uit de cache (direct). Namen: mensen, diensten, swipeNee, mascotte. */
@@ -199,7 +189,7 @@ export const store = {
   /** Stand van zaken: waar staat het ('toestel' | 'reserve' | 'niet-klaar'), online, sync, wie. */
   status() {
     const vuil = [...filmRecs.values(), ...[...logRecs.values()].flatMap(m => [...m.values()]), ...lijstRecs.values(), ...prefRecs.values()].filter(r => r.dirty).length;
-    return { opslag: toestand, online: navigator.onLine, sync: laatsteSync ? 'aan' : 'uit', gebruiker: user && user.id, nietVerstuurd: vuil, laatsteSync };
+    return { opslag: toestand, online: navigator.onLine, sync: laatsteSync ? 'aan' : 'uit', gebruiker: user && user.id, nietVerstuurd: vuil, geweigerd: geweigerd.length, laatsteSync };
   },
 
   /**
@@ -223,20 +213,22 @@ export const store = {
 
   /** Account wordt de gebruiker van de cache, zonder over te zetten (de lokale gegevens blijven apart staan). */
   async wisselNaar(account) {
-    user = { id: account, lokaal: false };
+    user = { id: account, lokaal: false }; geweigerd = [];
     await inRij(laden); emit({ type: 'sync', omlaag: 1 });
   },
 
   /**
    * Uitloggen of account verwijderd: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon).
-   * Bij uitloggen blijft alles op de server, en ook de kopie van vóór het overzetten (vangnet); met ookKopie gaat die mee.
+   * Bij uitloggen blijft alles op de server. De kopie van vóór het overzetten gaat mee als alles verstuurd is en het
+   * account genoeg heeft (onderhoud.js); met ookKopie (account verwijderd) altijd.
    */
   async wisAccount({ ookKopie = false } = {}) {
     klaar();
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
+    if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
     await haalWeg(id); wisCursors(id); if (ookKopie) await wisKopieVan(id);
-    user = LOKAAL; laatsteSync = null; legen(); emit({ type: 'wis' });
+    user = LOKAAL; laatsteSync = null; geweigerd = []; legen(); emit({ type: 'wis' });
   },
 
   /**
@@ -248,7 +240,19 @@ export const store = {
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
     await haalWeg(id); wisCursors(id, { gewist: gewistOp }); await wisKopieVan(id);
-    legen(); emit({ type: 'wis' });
+    geweigerd = []; legen(); emit({ type: 'wis' });
+  },
+
+  /** Na inloggen: records van andere accounts op dit toestel weg, als alles van dat account verstuurd is (onderhoud.js). */
+  ruimAndereAccountsOp: () => inRij(() => ruimAndereAccountsOp(local, user && user.id)),
+
+  /** Wat de server blijvend weigert weggooien (Instellingen); de sync haalt daarna de versie van de server. → aantal */
+  async gooiGeweigerdWeg() {
+    klaar(); const f = geweigerd;
+    if (!f.length || !user || user.id === LOKAAL.id) return 0;
+    const n = await inRij(async () => { const n = await gooiGeweigerdWeg(local, f, syncCursors(user.id)); await laden(); return n });
+    geweigerd = []; emit({ type: 'sync', omlaag: n }); syncNow();
+    return n;
   },
 
   /**
@@ -259,24 +263,26 @@ export const store = {
   koppelSync(server, { luister, onFout } = {}) {
     stopSync();
     if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
-    let veranderd = false;
-    const mijn = r => r && r.user_id === user.id;
+    let veranderd = false, actief = true;   // actief: na stoppen schrijft een late ronde (traag netwerk) niets meer
+    const mijn = r => r && r.user_id === user.id, cursors = syncCursors(user.id);
     const lokaal = {
       alle: async s => (await local.alleRecords(s)).filter(mijn),
       schrijf: async per => { if (Object.values(per).some(l => l.length)) { veranderd = true; await local.schrijf(per) } },
       verwijder: async per => { if (Object.values(per).some(l => l.length)) { veranderd = true; await local.verwijder(per) } },
       // elke stap van de sync in de schrijfrij, en daarna de cache gelijk aan het toestel
-      rij: fn => inRij(async () => { veranderd = false; const r = await fn(); if (veranderd) await laden(); return r })
+      rij: fn => inRij(async () => { if (!actief) throw new Error('sync gestopt'); veranderd = false; const r = await fn(); if (veranderd) await laden(); return r })
     };
-    const stop = stopSync = startSync({ lokaal, server, cursors: syncCursors(user.id) }, {
-      luister, onFout,
+    const intern = startSync({ lokaal, server, cursors: { get: cursors.get, set: (t, v) => actief && cursors.set(t, v) } }, {
+      luister, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
       // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
       onKlaar: uit => {
+        if (!actief) return; geweigerd = uit.fouten || [];
         laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }
     });
-    return stop;
+    let gestopt = null;   // twee keer stoppen (sessie en wisAccount): één keer wachten
+    return stopSync = () => { actief = false; return gestopt || (gestopt = binnenTijd(intern(), STOP_WACHT.ms)) };
   },
 
   /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
@@ -285,14 +291,8 @@ export const store = {
   askPersist: local.askPersist
 };
 
-/** De kopie van vóór het overzetten: 30 dagen bewaren, daarna weg als het account minstens zoveel heeft (adopt.js). */
-async function ruimAdoptKopieOp() {
-  const k = await leesKopie(); if (!k || k.account !== user.id) return;
-  const nu = { films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] };
-  const b = kopieBesluit(k, tel(nu));
-  if (b === 'opruimen') await wisKopie();
-  if (b === 'te-weinig') console.warn('Kopie van vóór het overzetten blijft staan: het account heeft minder records dan toen.');
-}
+/** Levende films, kijkbeurten en lijsten van de gebruiker op dit toestel (voor de kopie-regels, adopt.js). */
+const telNu = () => tel({ films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] });
 
 /** Alle records van één account echt van het toestel (in de schrijfrij). */
 const haalWeg = id => inRij(() => verwijderVan(local, id));

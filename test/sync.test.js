@@ -37,7 +37,7 @@ test('omhoog: wat tijdens het versturen opnieuw verandert, blijft dirty', async 
 test('ongeldige records gaan niet mee en blijven dirty; de rest wel', async () => {
   const s = nepServer(), slecht = film('m2', { rating: 77 }), a = nepToestel({ films_v3: [film('m1'), slecht] });
   const uit = await syncEenKeer(ctx(a, s), NU);
-  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['rating'] }]);
+  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, updated_at: slecht.updated_at, velden: ['rating'] }]);
   assert.equal(s.tabellen.films.size, 1); assert.equal(a.st.films_v3.get(slecht.id).dirty, 1);
 });
 
@@ -47,13 +47,13 @@ test('de database weigert één rij: de rest gaat mee, omlaag loopt door, en die
   s.zet('lijsten', { id: uuid(), name: 'Van elders', items: [], extra: {}, user_id: 'acc-1', created_at: T0, updated_at: '2026-12-10T11:00:00.000Z', deleted_at: null });
   const a = nepToestel({ films_v3: [goed1, slecht, goed2] });
   const uit = await syncEenKeer(ctx(a, s), NU);
-  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['server:23514'] }]);
+  assert.deepEqual(uit.fouten, [{ store: 'films_v3', id: slecht.id, updated_at: slecht.updated_at, velden: ['server:23514'] }]);
   assert.equal(s.tabellen.films.size, 2);
   assert.equal(a.st.films_v3.get(slecht.id).dirty, 1); assert.equal(a.st.films_v3.get(goed1.id).dirty, 0);
   assert.equal(a.st.lists.size, 1, 'omlaag liep gewoon door');
   const voor = s.keerGestuurd, uit2 = await syncEenKeer(ctx(a, s), NU);
   assert.equal(s.keerGestuurd, voor, 'de geweigerde rij gaat niet elke ronde opnieuw');
-  assert.deepEqual(uit2.fouten, [{ store: 'films_v3', id: slecht.id, velden: ['server'] }]);
+  assert.deepEqual(uit2.fouten, [{ store: 'films_v3', id: slecht.id, updated_at: slecht.updated_at, velden: ['server'] }]);
   // verandert het record, dan opnieuw proberen (en nu mag het)
   s.weiger(null);
   await a.lokaal.schrijf({ films_v3: [{ ...a.st.films_v3.get(slecht.id), rating: 80, updated_at: '2026-12-10T12:10:00.000Z', dirty: 1 }] });

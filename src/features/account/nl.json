@@ -61,6 +61,13 @@
     "other": "{n} wijzigingen staan nog niet op je account (geen internet?). Log je nu uit, dan ben je die kwijt."
   },
   "uitTochKnop": "Toch uitloggen",
+  "geweigerd": {
+    "one": "1 wijziging kan niet op je account worden opgeslagen. Gooi je hem weg, dan zie je weer wat er op je account staat.",
+    "other": "{n} wijzigingen kunnen niet op je account worden opgeslagen. Gooi je ze weg, dan zie je weer wat er op je account staat."
+  },
+  "geweigerdWeg": "Wijziging weggooien",
+  "geweigerdBevestig": "Ja, weggooien",
+  "geweigerdWeggegooid": "Weggegooid.",
   "codeAlAccount": "Heb je al een account met dit adres? Dan krijg je geen mail: log dan gewoon in.",
   "codeGoed": "De code klopt. Kies nu je nieuwe wachtwoord.",
   "sluiten": "Sluiten",
