@@ -10,14 +10,13 @@ import { SERV } from '../../core/diensten.js';
 import { keyOf, docOf, filmOf } from '../../core/films.js';
 import { norm } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
-import { activeChips, brQuery } from './filters.js';
-import { seasonNow } from '../../core/seizoenen.js';
+import { activeChips, brQuery, kprofs } from './filters.js';
 
 Object.assign(S, { q: '', limit: 50 });
 export const tmdbOn = () => !!T.key;
 
 /* --- zoeken op titel --- */
-// Eerst TMDB (via de server, in hun volgorde: de beste treffer bovenaan), dan je eigen films die TMDB niet gaf (en met
+// Eerst TMDB (via de server; bekende films eerst, tenzij je precies een titel typt: rangorde.js), dan je eigen films die TMDB niet gaf (en met
 // flags.filmlijst ook de filmlijst). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
 /** Na het typen: zoeken na een korte pauze. done() als er nieuwe resultaten zijn. */
 export const onlineSearch = done => zoekTitel(S.q, done);
@@ -76,13 +75,20 @@ export async function brLoad(more, done) {
   } catch (e) { if (BR.key === key) { BR.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'zoeken.ladenMislukt'); if (BR.page === 0) Object.assign(BR, { items: [], oud: false }) } if (e.auth) keyBad() }
   finally { if (BR.key === key) { BR.busy = false; done(true) } }
 }
-/** Seizoensfilter van nu (bv. Kerst) alvast ophalen bij het openen van Zoeken: dezelfde vraag als de snelkeuze,
- *  dus de eerste tik komt meteen uit het korte geheugen van core/tmdb. Eén keer per sessie. */
-let voorgeladen = '';
-export async function voorlaadSeizoen() {
-  const sn = seasonNow(); if (!sn || !T.key || T.bad || !navigator.onLine || voorgeladen === sn.k) return;
-  voorgeladen = sn.k;
-  try { const q = await brQuery({ season: sn.k }); await tmdb('/discover/movie', { ...q.p, page: 1 }) } catch (e) { voorgeladen = '' }
+/** Alle suggesties onder 'Waar heb je zin in?' alvast ophalen bij het openen van Zoeken (de eerste pagina van elk,
+ *  zonder posters): dezelfde vragen als bij een tik, dus elke lijst komt even snel uit het korte geheugen van core/tmdb
+ *  (15 minuten). Ze gaan samen in één bundel naar de server. Opnieuw na VOORLAAD_OPNIEUW of als de suggesties wisselen. */
+export const VOORLAAD_OPNIEUW = 12 * 60e3;
+let voorgeladen = { sleutel: '', at: 0 };
+export async function voorlaadSuggesties() {
+  if (!T.key || T.bad || !navigator.onLine) return;
+  const lijst = kprofs(), sleutel = JSON.stringify(lijst.map(p => p.f));
+  if (voorgeladen.sleutel === sleutel && Date.now() - voorgeladen.at < VOORLAAD_OPNIEUW) return;
+  voorgeladen = { sleutel, at: Date.now() };
+  await Promise.all(lijst.map(async p => {
+    try { const q = await brQuery(p.f); if (q.mode === 'discover') await tmdb('/discover/movie', { ...q.p, page: 1 }) }
+    catch (e) { voorgeladen.at = 0 }   // mislukt: de volgende keer opnieuw proberen
+  }));
 }
 /** Bioscoopdatum als je bladert met filter 'Binnenkort' (voor het filmscherm). */
 export function soonDateOf(id) { if (S.flt.time !== 'soon') return ''; const x = BR.items.find(x => String(x.id) === String(id)); return x && x.d || '' }

@@ -52,6 +52,10 @@
     "kerstSub": "Films voor de feestdagen",
     "halloweenSub": "Griezelen in oktober",
     "valentijnSub": "Romantisch en luchtig",
-    "zomerSub": "Zon, vakantie en avontuur"
+    "zomerSub": "Zon, vakantie en avontuur",
+    "oudnieuw": "Oud en nieuw",
+    "oudnieuwSub": "Films voor de jaarwisseling",
+    "pasen": "Pasen",
+    "pasenSub": "Voor de paasdagen"
   }
 }

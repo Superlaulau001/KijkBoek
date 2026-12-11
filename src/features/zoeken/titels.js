@@ -2,18 +2,21 @@
 // - na een korte typpauze (PAUZE) één verzoek; elk antwoord blijft deze sessie in het geheugen, dus terug-wissen is meteen;
 // - terwijl je typt blijven de vorige treffers staan die nog passen ('god' → 'godf'), dan knippert de lijst niet leeg;
 // - 'Niets gevonden' pas als het antwoord er echt is; zonder internet of bij een storing een duidelijke stand.
+// - volgorde: bekende films eerst, tenzij je zoekwoord precies een titel is (rangorde.js); per pagina, zodat 'meer'
+//   alleen onderaan aanvult en er niets verspringt.
 // Alleen in het geheugen (weg bij afsluiten), dus de 6-maandenregel speelt niet; de films zelf gaan via META zoals altijd.
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { norm } from '../../core/format.js';
+import { rangschik } from './rangorde.js';
 
 export const PAUZE = 250;          // ms na de laatste toets
 export const MAX_PAGINAS = 5;      // 'Meer resultaten': hooguit 5 pagina's van 20
 export const ONTHOUD = 60;         // zoekopdrachten in het geheugen
 export const OPNIEUW_NA = 3000;    // na een fout pas na 3 s vanzelf opnieuw (bij opnieuw tekenen, bijv. terug online)
 
-const cache = new Map();   // zoekwoord → {films: [{id, t, ot}], pagina, paginas, meerBezig}
+const cache = new Map();   // zoekwoord → {films: [{id, t, ot, vc, pop, pos}], pagina, paginas, meerBezig}
 let timer = 0, wacht = '', bezig = '', fout = null, laatste = '';
 
 /** Het zoekwoord zoals het naar TMDB gaat en in het geheugen staat. */
@@ -21,11 +24,13 @@ export const schoon = q => String(q || '').trim().toLowerCase().slice(0, 100);
 const kan = () => !!T.key && !T.bad && navigator.onLine !== false;
 
 function bewaar(q, z) { cache.delete(q); cache.set(q, z); while (cache.size > ONTHOUD) cache.delete(cache.keys().next().value) }
-const filmVan = r => { const m = metaOf(r); if (!META.has(m.id)) META.set(m.id, m); return { id: m.id, t: m.t, ot: m.ot } };
+// vc (stemmen), pop (populariteit) en pos (plek bij TMDB op deze pagina) zijn voor de volgorde (rangorde.js)
+const filmVan = (r, pos) => { const m = metaOf(r); if (!META.has(m.id)) META.set(m.id, m); return { id: m.id, t: m.t, ot: m.ot, vc: m.vc, pop: r.popularity || 0, pos } };
 
 async function haal(q, pagina) {
   const j = await tmdb('/search/movie', { query: q, include_adult: 'false', ...(pagina > 1 ? { page: pagina } : {}) });
-  return { films: (j.results || []).filter(r => r && !r.adult && r.id).map(filmVan), paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
+  const films = (j.results || []).filter(r => r && !r.adult && r.id).map(filmVan);
+  return { films: rangschik(films, q), paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
 }
 
 /** Zoek q bij TMDB, na de typpauze (of meteen). klaar() na een antwoord of een fout. Staat het al in het geheugen: niets. */
@@ -83,7 +88,7 @@ function voorlopig(q) {
   for (const k of cache.keys()) if (q.startsWith(k) && k.length > beste.length) beste = k;
   const bron = cache.get(beste || laatste); if (!bron) return { films: [] };
   const woorden = norm(q).split(' ').filter(Boolean), passend = woorden.length ? bron.films.filter(f => past(f, woorden)) : [];
-  if (passend.length || !beste) return { films: passend };
+  if (passend.length || !beste) return { films: rangschik(passend, q) };
   return { films: bron.films, oud: true };
 }
 

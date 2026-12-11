@@ -1,9 +1,8 @@
 // Filters voor bladeren: welke er zijn, hun labels (chips), combineren en de TMDB-zoekopdracht.
 // S.flt is het actieve filter, bijv. {genres:[35], decade:1990, serv:true}.
 import { S } from '../../core/shell.js';
-import { META } from '../../core/tmdb/meta.js';
 import { SERV } from '../../core/diensten.js';
-import { seasonNow, seasonName } from '../../core/seizoenen.js';
+import { seasonName } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 import { RUNTIMES, maakQuery } from './query.js';
 
@@ -90,24 +89,5 @@ export const anyFree = () => FKEYS.some(k => !chipFor(k) && fAvail(k));
 /** De TMDB-opdracht bij het huidige filter (zie query.js). */
 export const brQuery = (F = S.flt) => maakQuery(F);
 
-/* kijkprofielen: kant-en-klare combinaties bovenaan Zoeken */
-const ENG_G = { Action: 28, Adventure: 12, Comedy: 35, Crime: 80, Documentary: 99, Drama: 18, Family: 10751, Fantasy: 14, History: 36, Horror: 27, Music: 10402, Mystery: 9648, Romance: 10749, 'Science Fiction': 878, Thriller: 53, War: 10752, Western: 37 };
-/** Je twee favoriete genres (uit films met 4 sterren of meer). */
-function tasteGenres() {
-  const w = {};
-  for (const d of S.docs.values()) {
-    if ((d.rating || 0) < 80 || d.custom) continue; const m = META.get(d.id); if (!m || !m.full) continue;
-    (m.g || []).forEach(n => { const id = ENG_G[n]; if (id) w[id] = (w[id] || 0) + d.rating - 60 });
-  }
-  return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => +x[0]);
-}
-const KP = [['komedie', { genres: [35], anim: 'none' }], ['horror', { genres: [27] }], ['spanning', { genres: [53], runtime: 'kort' }], ['waargebeurd', { genres: [18], truestory: true }],
-  ['parels', { list: 'gems' }], ['gezin', { season: 'gezin' }], ['scifi', { genres: [878], time: 'classic' }], ['korea', { lang: 'ko' }], ['epen', { runtime: 'lang' }]];
-/** [{t, s, f, kleur?}] — kleur: 'kerst' | 'halloween' (anders de standaardkleur per plek). */
-export function kprofs() {
-  const out = [], sn = seasonNow(), tg = tasteGenres();
-  if (sn) out.push({ t: sn.t, s: sn.s, f: { season: sn.k }, kleur: sn.k === 'kerst' || sn.k === 'halloween' ? sn.k : '' });
-  if (tg.length === 2) out.push({ t: t('zoeken.kp.smaak'), s: t('zoeken.kp.smaakSub', { a: genreName(tg[0]), b: genreName(tg[1]).toLowerCase() }), f: { genres: tg } });
-  KP.forEach(([k, f]) => out.push({ t: t('zoeken.kp.' + k), s: t('zoeken.kp.' + k + 'Sub'), f }));
-  return out;
-}
+/* suggesties onder 'Waar heb je zin in?': zie suggesties.js */
+export { kprofs } from './suggesties.js';

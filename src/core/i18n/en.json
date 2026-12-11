@@ -52,6 +52,10 @@
     "kerstSub": "Films for the holidays",
     "halloweenSub": "Scares in October",
     "valentijnSub": "Romantic and light",
-    "zomerSub": "Sun, holidays and adventure"
+    "zomerSub": "Sun, holidays and adventure",
+    "oudnieuw": "New Year's Eve",
+    "oudnieuwSub": "Films for the turn of the year",
+    "pasen": "Easter",
+    "pasenSub": "For the Easter holidays"
   }
 }

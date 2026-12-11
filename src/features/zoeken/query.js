@@ -21,7 +21,7 @@ export async function maakQuery(F) {
   if (F.time === 'classic') { p['primary_release_date.lte'] = '1979-12-31'; p['vote_count.gte'] = '800'; p.sort_by = 'vote_count.desc' }
   const gs = [...(F.genres || [])], kws = [];
   if (F.season) { const x = seasonQuery(F.season); if (x.genres) gs.push(...x.genres); if (x.kw) kws.push(await resolveId('keyword', x.kw)) }
-  if (F.theme) kws.push(F.theme.id);
+  if (F.theme) kws.push(F.theme.id || await resolveId('keyword', F.theme.kw));   // kw: thema uit de suggesties
   if (F.truestory) kws.push(await resolveId('keyword', 'based on true story'));
   if (F.anim === 'only') gs.push(16);
   if (F.anim === 'none') p.without_genres = '16';

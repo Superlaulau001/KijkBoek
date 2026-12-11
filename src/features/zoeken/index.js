@@ -11,7 +11,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewSearch, renderResults, syncBack } from './screen.js';
 import { drawFCats, drawFPick } from './sheets.js';
-import { soonDateOf, hasServices, voorlaadSeizoen, resetQuery } from './logic.js';
+import { soonDateOf, hasServices, voorlaadSuggesties, resetQuery } from './logic.js';
 import { $ } from '../../core/dom.js';
 import './actions.js';
 
@@ -19,7 +19,7 @@ addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
 // bij openen van Zoeken het seizoensfilter (bv. Kerst) alvast ophalen, zodat de eerste tik direct is
 // reset: na 2 minuten weg begint Zoeken leeg (geen filter, geen zoekterm), zie core/tabstand.js
 const beginStand = () => { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = '' };
-registerTab({ id: 'browse', view: (...a) => { voorlaadSeizoen(); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30 });
+registerTab({ id: 'browse', view: (...a) => { voorlaadSuggesties(); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30 });
 // Zoeken echt open (niet het vooraf bouwen op de achtergrond): filmlijst laden als dat nog niet gebeurde
 // (normaal gebeurt dat al op een rustig moment na de start, zie main.js)
 onRender(() => { if (S.tab === 'browse') ensureCatalog() });

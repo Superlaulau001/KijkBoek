@@ -198,7 +198,10 @@ Engelse titels ('Parasite'). Nadeel: resultaten na ±0,3 s in plaats van direct 
   opgelost: zonder filmlijst wachtte `catalogReady()` eeuwig (de Letterboxd-import zou blijven hangen). Getest:
   `test/zoeken-titels.test.js`, in Chrome met de echte backup (resultaten ±0,2–0,4 s na de laatste toets, terug-wissen
   meteen), rooktest nl + en zonder fouten.
-- **C2:** Laurens test op de iPhone (`npm run ios`).
+- **C2 ✅ (11 december):** Laurens testte 10.28 op de iPhone: alles werkt.
+- **Daarna, op verzoek (versie 10.29):** zoekvolgorde met bekende films eerst (`features/zoeken/rangorde.js`); alle
+  suggesties in Zoeken vooraf geladen (even snel); elke week nieuwe suggesties uit een pot van 25 met de feestdag
+  vooraan (`features/zoeken/suggesties.js`, `feestdagNu`); 'Jouw smaak' weg.
 - **C3 (akkoord: bestanden verwijderen, workflow):** films.json, `tools/filmlijst.mjs`, de pre-scripts, de maandelijkse stap
   in `pages.yml`, de leeftijdscontrole in `check-regels`, de films.json-code in catalog/bewaar/noodknop/pwa-plugin en de
   oude teksten (`catalogusLaden`, `catalogusFout…`, `alleenOnline`, `zoektOnline`, `zoekOpTitel`).
