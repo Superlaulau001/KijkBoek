@@ -1,4 +1,4 @@
-// Profiel (tab 'cijfers'): je getallen, je films gesorteerd, en je jaren.
+// Profiel (tab 'profiel'): je getallen, je films gesorteerd, en je jaren.
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 import { lastDate, allLogs, milestones } from '../../core/films.js';

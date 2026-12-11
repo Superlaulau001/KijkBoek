@@ -1,7 +1,7 @@
 // Feature mascotte: het maatje van de app (klapper of spoel). Staat uit met flags.mascotte.
 // De motor zelf staat in src/ui/mascotte/ (laadt pas als er een poppetje op het scherm komt); schermen zetten
 // hem neer met mascotte() uit ui/mascotte.js. Hier: de keuze in Instellingen, het keuzescherm bij de eerste start,
-// de bewaarde voorkeur, de trilmomenten en (flags.mascottePlekken) de testplekken op Start en Cijfers.
+// de bewaarde voorkeur, de trilmomenten en (flags.mascottePlekken) de testplekken op Start en Profiel.
 import './style.css';
 import { flags } from '../../flags.js';
 import { registerAttrs, registerActions } from '../../core/actions.js';

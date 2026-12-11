@@ -32,8 +32,8 @@ is per functie opgedeeld.
 
 **Om te weten:**
 - **Profiel** is één begrip (zie GLOSSARY): de tab met je getallen, kijklijst, lijsten, favoriete makers en
-  jaaroverzicht, en in fase 2 ook wat anderen van je zien. Intern heet de tab nog `cijfers`; hernoemen naar `profiel`
-  is voorgesteld in [later.md](later.md) (wacht op akkoord).
+  jaaroverzicht, en in fase 2 ook wat anderen van je zien. Intern heet de tab sinds 11 december ook `profiel`
+  (was `cijfers`).
 - **Het uiterlijk is nog het oude** (`src/styles/oud.css`, één groot bestand). De ontwerpfase komt nog. Nieuwe
   onderdelen gebruiken wel al `tokens.css`.
 
@@ -152,4 +152,4 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
 7. **Nog niet besloten:** de 8 keuzes van fase 2, de keuzes voor deel D (backups, foutmeldingen, Apple-inlog,
-   e-maildomein), de kaartjesknop (site en moment) en het hernoemen van `cijfers` naar `profiel`.
+   e-maildomein).

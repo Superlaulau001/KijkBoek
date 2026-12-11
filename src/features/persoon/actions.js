@@ -13,7 +13,7 @@ registerAttrs({ person: (b, e, v) => openPerson(+v, b.dataset.pname || '') });
 registerActions({
   plike() {
     const d = topS(); if (!d || d.k !== 'person') return;
-    const on = likeToggle(d); keepTop(); if (S.tab === 'cijfers') render(false);
+    const on = likeToggle(d); keepTop(); if (S.tab === 'profiel') render(false);
     toast(on ? t('persoon.likeAan', { naam: d.name }) : t('persoon.likeUit'));
   }
 });

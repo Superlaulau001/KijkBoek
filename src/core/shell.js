@@ -68,7 +68,7 @@ export function render(force = true) {
  *  (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
-  if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'cijfers' ? 'cijfers' : 'browse';
+  if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'profiel' ? 'profiel' : 'browse';
   if (S.tab === id) { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
   feedback('tab-wissel');
   const stand = standVan(id), wat = besluit(stand);

@@ -19,7 +19,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 - We werken op branch `fase1` (Vite + Capacitor, code per functie in `src/`). Wat er gebouwd is, wat half af is en wat nog niet bestaat, per fase: [docs/stand-van-de-code.md](docs/stand-van-de-code.md). Begrippen (Cijfer, Profiel, Vriend, Filmmaatje…): [docs/GLOSSARY.md](docs/GLOSSARY.md).
 - Basis (stappen 0–10) en fase 1 (accounts, sync, TMDB en zoeken via de server) zijn af; de app praat met het échte Supabase-project. Fase 2 is voorbereid ([docs/plan-fase2.md](docs/plan-fase2.md)); het bouwen begint met de 8 open keuzes.
-- Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Profiel (je getallen, kijklijst, lijsten, favoriete makers, jaaroverzicht; intern heet de tab nog `cijfers`).
+- Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Profiel (je getallen, kijklijst, lijsten, favoriete makers, jaaroverzicht; intern tab `profiel`).
 - Een cijfer wordt intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
 - Clips (YouTube-trailers) staat uit (`flags.clips = false`). Laat dat zo: geen YouTube-speler in de app.
 - `public/privacy.html` is een concept-privacybeleid (met invulplekken) voor de versie met accounts.

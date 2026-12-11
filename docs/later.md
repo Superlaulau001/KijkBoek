@@ -135,7 +135,7 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 - Nog ±20 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
 - In de iOS-app telt het Bedieningspaneel of de appkiezer ook als 'achtergrond': bij terugkomen synchroniseert de app meteen. Dat is goedkoop (alleen wat er veranderd is), maar wordt het ooit te vaak, dan een korte rem in `core/sessie.js`.
 
-## Voorstel: interne naam van de Profiel-tab `cijfers` → `profiel` (wacht op akkoord, 11 december)
+## ~~Voorstel: interne naam van de Profiel-tab `cijfers` → `profiel`~~ Gedaan (11 december, met akkoord)
 
 De tab heet in de app al "Profiel", maar intern nog `cijfers`. Dat botst met het begrip *cijfer* (de sterren, zie
 [GLOSSARY.md](GLOSSARY.md)). Voorstel, in één commit:

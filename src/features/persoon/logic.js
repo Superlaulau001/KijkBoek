@@ -17,7 +17,7 @@ export const isLiked = id => likes().some(x => x.id === id);
 export function likeToggle(desc) {
   const L = [...likes()], i = L.findIndex(x => x.id === desc.id);
   if (i >= 0) L.splice(i, 1); else L.unshift({ id: desc.id, name: desc.name, ph: desc.ph || '', at: Date.now() });
-  saveLikes(L); built.cijfers = -1; return i < 0;
+  saveLikes(L); built.profiel = -1; return i < 0;
 }
 /** Makers uit een backup toevoegen (bestaande blijven staan). */
 export function mergeLikes(arr) {
@@ -79,7 +79,7 @@ export async function ververMakers() {
       try { const j = await tmdb('/person/' + p.id, {}); vers.set(p.id, { name: j.name || p.name, ph: j.profile_path || '', opgehaald: Date.now() }) }
       catch (e) { if (e.auth) { keyBad(); break } }
     }
-    if (vers.size) { saveLikes(likes().map(p => vers.has(p.id) ? { ...p, ...vers.get(p.id) } : p)); built.cijfers = -1 }
+    if (vers.size) { saveLikes(likes().map(p => vers.has(p.id) ? { ...p, ...vers.get(p.id) } : p)); built.profiel = -1 }
   } finally { bezig = false }
 }
 onBewaarRonde(() => { ververMakers() });

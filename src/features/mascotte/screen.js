@@ -1,5 +1,5 @@
 // Mascotte: de keuze in Instellingen, het keuzescherm bij de eerste start en (flags.mascottePlekken, om te testen)
-// het maatje op Start, Cijfers en naast de sterren. Tik op een testmaatje = de volgende emotie (data-maatje-tik).
+// het maatje op Start, Profiel en naast de sterren. Tik op een testmaatje = de volgende emotie (data-maatje-tik).
 import { t } from '../../core/i18n/index.js';
 import { flags } from '../../flags.js';
 import { openSheet } from '../../core/sheets.js';
@@ -40,10 +40,10 @@ export function dagGroetHtml(stil) {
   <p class="ballon"><b>${t('mascotte.' + groet())}</b></p></div>`;
 }
 
-/** Regel bovenaan Cijfers: het maatje juicht één keer per keer dat de app open is. */
-export function cijfersMaatje(n) {
+/** Regel bovenaan Profiel: het maatje juicht één keer per keer dat de app open is. */
+export function profielMaatje(n) {
   if (!flags.mascotte || !flags.mascottePlekken || !n) return '';
-  return `<div class="maatje-groet klein">${tikbaar({ actie: 'juich', eenKeer: 'cijfers-juich' }, 'var(--mascotte-melding)')}
+  return `<div class="maatje-groet klein">${tikbaar({ actie: 'juich', eenKeer: 'profiel-juich' }, 'var(--mascotte-melding)')}
   <p class="ballon">${t('mascotte.cijfers', { n })}</p></div>`;
 }
 

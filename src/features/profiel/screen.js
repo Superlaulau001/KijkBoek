@@ -1,4 +1,4 @@
-// Profiel-tab ('cijfers'): tegels, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht.
+// Profiel-tab: tegels, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht.
 import { esc, fmtR, fmtDate } from '../../core/format.js';
 import { zetHtml } from '../../core/dom.js';
 import { colorOf } from '../../core/rating-color.js';
@@ -11,12 +11,12 @@ import { card4 } from '../film/parts.js';
 import { listsRow } from '../lijsten/screen.js';
 import { profileStats, makers, myFilms, years, recentMilestones } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
-import { cijfersMaatje } from '../mascotte/screen.js';
+import { profielMaatje } from '../mascotte/screen.js';
 
 function profileTop() {
   const s = profileStats(), mk = makers();
   const chev = svg('chev', 2).replace('<svg', '<svg class="chev"');
-  return `${cijfersMaatje(s.seen)}<div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
+  return `${profielMaatje(s.seen)}<div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
     <div class="ptile"><span class="num" style="color:${s.avg ? colorOf(s.avg) : 'var(--mist)'}">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
     <div class="ptile"><span class="num">${s.inYear}</span><small>${t('profiel.inJaar', { y: s.year })}</small></div></div>
   <button class="plink" data-tab="kijk">${svg('kijk', 1.9)}<span><b>${t('profiel.kijklijst')}</b><small>${t('profiel.films', { n: s.watch })}</small></span>${chev}</button>
@@ -28,7 +28,7 @@ function ratingsFilms() {
   const r = myFilms();
   if (!r.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}</div>`;
   return `<div class="csort">${['cijfer', 'datum', 'titel'].map(k => `<button class="pill${S.sort === k ? ' on' : ''}" data-sort="${k}">${t('profiel.sort.' + k)}</button>`).join('')}</div>
-  ${vensterHtml('cijfers-films', r, d => card4(d.id, d.t, d.rating, d.custom), { cls: 'g4grid' })}`;
+  ${vensterHtml('profiel-films', r, d => card4(d.id, d.t, d.rating, d.custom), { cls: 'g4grid' })}`;
 }
 
 function ratingsYears() {

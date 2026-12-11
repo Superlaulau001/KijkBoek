@@ -13,7 +13,7 @@ import { feedback } from '../../core/feedback/index.js';
 /** Bewaren gaat op de achtergrond; mislukt het, dan volgt een melding. */
 const bewaar = p => { p.catch(() => { feedback('fout'); toast(t('lijsten.bewarenMislukt')) }) };
 /** Na elke wijziging: Kijklijst en Cijfers (waar de lijsten staan) opnieuw opbouwen. */
-function touchLists() { built.kijk = -1; built.cijfers = -1; if (S.tab === 'kijk' || S.tab === 'cijfers') render(false) }
+function touchLists() { built.kijk = -1; built.profiel = -1; if (S.tab === 'kijk' || S.tab === 'profiel') render(false) }
 
 /** Je lijsten, nieuwste eerst. */
 export const lists = () => store.lists.all();

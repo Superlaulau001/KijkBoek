@@ -66,10 +66,10 @@ out.tmdbKlaarNa = (await ev(`__r.rustig(25000)`)) > 25000 ? 'niet binnen 25 s' :
 // (namen van streamingdiensten: komen van TMDB, niet uit t(), en wisselen soms per run)
 const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn,rustig}=__r;const u=await (async()=>{${expr}})();__r.attrs();return u})()`) };
 
-for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'cijfers', 'kijk'])
+for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel', 'kijk'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(600);await rustig();return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
-await stap('cijfers-jaren', `__kb.navigate('tab',{id:'cijfers'});await w(300);click('[data-cv="jaren"]');await w(600);return txt($('#v-cijfers'))`);
-await stap('cijfers-titel', `click('[data-cv="films"]');await w(300);click('[data-sort="titel"]');await w(600);return txt($('#v-cijfers')).slice(0,600)`);
+await stap('profiel-jaren', `__kb.navigate('tab',{id:'profiel'});await w(300);click('[data-cv="jaren"]');await w(600);return txt($('#v-profiel'))`);
+await stap('profiel-titel', `click('[data-cv="films"]');await w(300);click('[data-sort="titel"]');await w(600);return txt($('#v-profiel')).slice(0,600)`);
 await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
 await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(600);await rustig();const t=txt($('#panel'));click('#panel .back');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
 await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel .back');await w(500);return t`);
@@ -94,7 +94,7 @@ await stap('filter-decade', `click('[data-fset="decade|1990"]');await w(2500);re
 await stap('filter-wissen', `click('[data-act="fclear"]');await w(800);return txt($('#v-browse')).slice(0,200)`);
 await stap('lijst-bekijken', `__kb.navigate('tab',{id:'kijk'});await w(800);click('[data-list]');await w(1000);return txt($('#panel'))`);
 await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('jaaroverzicht', `__kb.navigate('tab',{id:'cijfers'});await w(300);click('[data-cv="jaren"]');await w(500);click('[data-wrapped]');await w(1200);return txt($('#panel'))`);
+await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('[data-cv="jaren"]');await w(500);click('[data-wrapped]');await w(1200);return txt($('#panel'))`);
 await stap('logboek-jaar', `click('[data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
 await stap('sluit5', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('vrienden-chats', `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="chat"]');await w(500);click('[data-chat="0"]');await w(800);return txt($('#panel'))`);
