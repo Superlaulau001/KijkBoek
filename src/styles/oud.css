@@ -205,7 +205,7 @@ h2.sec{font-family:Kop,Georgia,serif;font-weight:700;font-size:21px;letter-spaci
 .panel.full{height:calc(100% - var(--top) - 24px)}
 html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
-html.kbd .savebar.insheet{bottom:calc(var(--kbd) + 40px)}
+html.kbd .savebar.insheet{bottom:calc(var(--kbd) + var(--ruimte-2))}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rand);margin:2px auto 14px}
 .panel h3{margin:0;font-size:29px;line-height:1.1}
 .panel .sub{color:var(--mist);font-size:14px;margin-top:4px}
@@ -263,7 +263,7 @@ input[type=date].field{min-height:48px;display:block}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
 .savebar{position:absolute;left:12px;right:12px;bottom:calc(62px + var(--bot));z-index:31;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--zaal2);border:1px solid var(--rand);color:var(--doek);border-radius:14px;padding:5px 4px 5px 13px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:15px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.85,.25,1)}
 .savebar.show{opacity:1;transform:none;pointer-events:auto}
-.savebar.insheet{bottom:calc(var(--bot) + 40px)}
+.savebar.insheet{bottom:calc(var(--bot) + var(--ruimte-2))}
 .savebar .ok{flex:none;width:22px;height:22px;border-radius:50%;background:var(--straal);color:#06152A;display:grid;place-items:center}
 .savebar .ok svg{width:14px;height:14px}
 .savebar>span:not(.ok){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
