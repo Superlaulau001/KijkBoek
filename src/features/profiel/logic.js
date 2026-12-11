@@ -5,8 +5,12 @@ import { lastDate, allLogs, milestones } from '../../core/films.js';
 import { mean } from '../../core/format.js';
 import { likes } from '../persoon/logic.js';
 
-S.sort = 'cijfer';   // sortering van je films: cijfer | datum | titel
-S.cv = 'films';      // onderdeel: films | jaren
+/** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */
+export function beginStand() {
+  S.sort = 'cijfer';   // sortering van je films: cijfer | datum | titel
+  S.cv = 'films';      // onderdeel: films | jaren
+}
+beginStand();
 
 /** Tegels bovenaan: aantal gezien, gemiddeld cijfer, aantal kijkbeurten dit jaar, kijklijst. */
 export function profileStats() {

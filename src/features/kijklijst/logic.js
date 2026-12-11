@@ -4,7 +4,9 @@ import { META, want } from '../../core/tmdb/meta.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { iso } from '../../core/format.js';
 
-S.onMine = false;   // schakelaar 'Mijn diensten' (alleen voor deze sessie)
+/** Begin-stand van de pagina (ook na 2 minuten weg, zie core/tabstand.js). */
+export function beginStand() { S.onMine = false }   // schakelaar 'Mijn diensten' (niet bewaard)
+beginStand();
 
 export const watchCount = () => [...S.docs.values()].filter(d => d.watch).length;
 export const hasServices = () => SERV.size > 0;

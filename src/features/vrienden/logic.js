@@ -3,7 +3,9 @@
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 
-S.soc = 'act';   // onderdeel: act (activiteit) | chat
+/** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */
+export function beginStand() { S.soc = 'act' }   // onderdeel: act (activiteit) | chat
+beginStand();
 const FR = [{ n: 'Sanne', c: 1 }, { n: 'Tom', c: 2 }, { n: 'Noor', c: 3 }, { n: 'Daan', c: 4 }, { n: 'Lisa', c: 5 }];
 // soort → tekstsleutel vrienden.act.<soort>; uur = hoeveel uur geleden (getoond met fmtRelative)
 const ACT = [

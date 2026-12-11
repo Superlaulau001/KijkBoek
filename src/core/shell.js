@@ -13,6 +13,7 @@ import { refreshSheet } from './sheets.js';
 import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
+import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -45,8 +46,11 @@ export function prerender(delay = 600) {
   }, delay);
 }
 
+let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de volgende wijzen)
+
 /** Titelbalk, tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
 export function render(force = true) {
+  if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl; $('#mini').textContent = ttl;
   $('#tset').hidden = S.tab !== 'zoek'; $('#tkijk').hidden = S.tab !== 'browse'; $('#tkback').hidden = S.tab !== 'kijk';
   const kf = S.kijkFrom || 'browse', kb = $('#tkback'); kb.dataset.tab = kf; kb.setAttribute('aria-label', t('ui.terugNaar', { naam: t('tab.' + kf) }));
@@ -59,12 +63,18 @@ export function render(force = true) {
   prerender();
 }
 
-/** Naar een tab gaan (of naar boven scrollen als hij al open is). */
+/** Naar een tab gaan (of naar boven scrollen als hij al open is). Binnen 2 minuten terug: alles staat nog zoals je het liet
+ *  (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'cijfers' ? 'cijfers' : 'browse';
-  if (S.tab !== id) { feedback('tab-wissel'); S.tab = id; render(false); stopScroll($('#scroller'), 0) }   // vorige tab rolt niet door
-  else { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }) }
+  if (S.tab === id) { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
+  feedback('tab-wissel');
+  const stand = standVan(id), wat = besluit(stand);
+  if (wat === 'opnieuw') { vergeetStand(id); if (tb && tb.reset) tb.reset(); markStale(id) }   // te lang weg: als nieuw
+  S.tab = id; render(false);
+  stopScroll($('#scroller'), wat === 'herstel' ? stand.y : 0);   // ook: de vorige tab rolt niet door
+  if (wat === 'herstel') herstelRijen(stand, $('#v-' + id));
 }
 
 /** De open tab bijwerken na nieuwe gegevens: lichte refresh als de tab die heeft, anders opnieuw tekenen. */

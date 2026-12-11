@@ -10,11 +10,12 @@ import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewSocial, drawChat } from './screen.js';
+import { beginStand } from './logic.js';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
 // alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
-registerTab({ id: 'sociaal', view: viewSocial, order: 40, nav: zichtbaar(), enabled: zichtbaar });
+registerTab({ id: 'sociaal', view: viewSocial, reset: beginStand, order: 40, nav: zichtbaar(), enabled: zichtbaar });
 registerSheet('chat', drawChat);
 registerAttrs({
   soc(b, e, v) { S.soc = v; buildTab('sociaal') },
