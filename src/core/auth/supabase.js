@@ -4,6 +4,7 @@
 // Codes in plaats van links: geen deep links of universal links nodig (zie docs/plan-fase1.md, 'Inloggen').
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
+import { haalMetLimiet, LIMIET } from '../netwerk.js';
 
 let client = null;
 /** Alleen voor tests: een nep-client in plaats van de echte. */
@@ -11,7 +12,10 @@ export function zetClientVoorTest(c) { client = c }
 /** De ene Supabase-client van de app (sessie in localStorage, ververst zichzelf). Ook voor core/store/server.js. */
 export function geefClient() {
   if (!client) client = createClient(SUPABASE.url, SUPABASE.key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    // elk verzoek met een tijdslimiet: supabase-js heeft er zelf geen, en een verzoek dat blijft hangen hield anders de
+    // sync (en het verversen van de sessie, dus ook de filmgegevens via de server) voor altijd vast
+    global: { fetch: (invoer, opties) => haalMetLimiet(invoer, opties, LIMIET.supabase) }
   });
   return client;
 }

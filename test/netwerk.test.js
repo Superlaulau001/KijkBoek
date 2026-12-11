@@ -1,0 +1,43 @@
+// Verzoeken met een tijdslimiet (core/netwerk.js): een verzoek dat blijft hangen, mislukt na de limiet (tijdelijk), zodat
+// de sync en de TMDB-rij niet voor altijd vastzitten.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { haalMetLimiet } from '../src/core/netwerk.js';
+
+/** Nep-fetch die nooit antwoordt, maar wel stopt als het signaal afbreekt (zoals de echte fetch). */
+const afgebroken = () => Object.assign(new Error('afgebroken'), { name: 'AbortError' });
+const hangt = (invoer, opties) => new Promise((_, mis) => {
+  if (opties.signal.aborted) return mis(afgebroken());
+  opties.signal.addEventListener('abort', () => mis(afgebroken()));
+});
+
+test('hangt het verzoek: na de limiet een TimeoutError die als tijdelijk telt', async () => {
+  const t = Date.now();
+  await assert.rejects(haalMetLimiet('https://x', {}, 30, hangt), e => e.name === 'TimeoutError' && e.tijdelijk === true);
+  assert.ok(Date.now() - t < 1000);
+});
+
+test('een gewoon antwoord komt er gewoon door, met de opties van de aanroeper', async () => {
+  let gezien = null;
+  const r = await haalMetLimiet('https://x', { method: 'POST', body: 'b' }, 1000, async (u, o) => { gezien = o; return { ok: true, status: 200 } });
+  assert.equal(r.status, 200);
+  assert.equal(gezien.method, 'POST'); assert.equal(gezien.body, 'b'); assert.ok(gezien.signal, 'eigen signaal om af te breken');
+});
+
+test('een andere fout (geen netwerk) blijft die fout, niet "te laat"', async () => {
+  await assert.rejects(haalMetLimiet('https://x', {}, 1000, async () => { throw new TypeError('Load failed') }), e => e instanceof TypeError && e.message === 'Load failed');
+});
+
+test('het signaal van de aanroeper werkt nog: afbreken = afbreken', async () => {
+  const c = new AbortController();
+  const p = haalMetLimiet('https://x', { signal: c.signal }, 5000, hangt);
+  c.abort();
+  await assert.rejects(p, e => e.name === 'AbortError');
+});
+
+test('ook het lezen van het antwoord valt onder de limiet', async () => {
+  // fetch antwoordt meteen, maar het lezen van de inhoud blijft hangen tot het signaal afbreekt
+  const traag = async (u, o) => ({ ok: true, json: () => hangt(u, o) });
+  const r = await haalMetLimiet('https://x', {}, 30, traag);
+  await assert.rejects(r.json(), e => e.name === 'AbortError');
+});

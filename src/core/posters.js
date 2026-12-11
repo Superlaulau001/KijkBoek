@@ -11,6 +11,7 @@ import { isNative } from './platform.js';
 import { IMG } from './tmdb/images.js';
 import { houdBakken, MAX_PER_BAK, NA_TRIM } from './posterbakken.js';
 import { opRustigMoment } from './rust.js';
+import { haalMetLimiet, LIMIET } from './netwerk.js';
 
 const MAX_URLS = 300;        // zoveel blob-URL's onthouden; de oudste worden vrijgegeven (anders groeit het geheugen)
 const urls = new Map();      // 'w154/pad.jpg' → blob-URL (laatst gebruikt achteraan)
@@ -69,7 +70,7 @@ function haalOnce(k) {
   return bezig.get(k);
 }
 
-const ophalen = (url, cache = 'default') => fetch(url, { mode: 'cors', credentials: 'omit', cache });
+const ophalen = (url, cache = 'default') => haalMetLimiet(url, { mode: 'cors', credentials: 'omit', cache }, LIMIET.plaatje);
 
 async function haal(k) {
   try {

@@ -9,6 +9,7 @@ import { IMG } from './images.js';
 import { maakGeheugen } from './geheugen.js';
 import { maakRem } from './rem.js';
 import { maakBundel } from './bundel.js';
+import { haalMetLimiet, LIMIET } from '../netwerk.js';
 
 const API = 'https://api.themoviedb.org';
 const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
@@ -57,7 +58,8 @@ async function stuurBundel(verzoeken) {
   let r;
   try {
     // 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers): geen preflight, dus een rondje minder
-    r = await rem(() => fetch(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }), headers: { 'Content-Type': 'text/plain' } }));
+    // met een tijdslimiet: een verzoek dat blijft hangen, hield anders zijn plek in de rem (en 20 films) voor altijd bezet
+    r = await rem(() => haalMetLimiet(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }), headers: { 'Content-Type': 'text/plain' } }, LIMIET.tmdb));
   } catch (e) { e.tijdelijk = true; throw e }
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
@@ -92,7 +94,7 @@ async function haalRechtstreeks(pad, params) {
   for (const k in params) u.searchParams.set(k, params[k]);
   let r;
   // geen verbinding e.d.: tijdelijk (later opnieuw proberen), niet 'deze film bestaat niet'
-  try { r = await rem(() => fetch(u)) } catch (e) { e.tijdelijk = true; throw e }
+  try { r = await rem(() => haalMetLimiet(u, {}, LIMIET.tmdb)) } catch (e) { e.tijdelijk = true; throw e }
   if (r.status === 401) throw fout('sleutel', { auth: true });
   if (!r.ok) throw fout('http ' + r.status, { status: r.status, tijdelijk: r.status === 429 || r.status >= 500 });
   try { return await r.json() } catch (e) { throw fout('antwoord onvolledig', { tijdelijk: true }) }   // halverwege afgebroken
