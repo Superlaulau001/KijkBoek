@@ -86,7 +86,7 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 
 | Onderdeel | Waar |
 | --- | --- |
-| **Kaartjesknop** op het filmscherm, alleen als de film nu in de bioscoop draait in jouw regio; link naar een overzicht van bioscooptijden, zonder verdienlink. Voorstel: Filmladder in NL, direct na fase 1 (zie [plan-ontdek.md](plan-ontdek.md), 'Kaartjesknop'). **Wacht op akkoord** | `features/film`, TMDB `now_playing` (route mag al via de server) |
+| **Kaartjesknop** op het filmscherm, alleen als de film nu in de bioscoop draait in jouw regio; link naar een overzicht van bioscooptijden, zonder verdienlink. Gebouwd met Filmladder in NL, maar **geparkeerd** (11 december): vlag uit tot Laurens de linkvorm kiest (zie [plan-ontdek.md](plan-ontdek.md), 'Kaartjesknop', met stappen om weer op te pakken) | `features/film`, TMDB `now_playing` (route mag al via de server) |
 
 ## Daarna
 

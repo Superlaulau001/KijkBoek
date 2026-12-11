@@ -1,7 +1,7 @@
 # Plan: Ontdek met makers-items (fase 3) en de kaartjesknop
 
 Opgesteld 11 december 2026 op basis van de keuzes van Laurens. **Nog niet bouwen**: Ontdek hoort bij fase 3. De
-kaartjesknop is een voorstel dat eerst akkoord nodig heeft (onderaan). Begrippen: zie [GLOSSARY.md](GLOSSARY.md).
+kaartjesknop is gebouwd maar **geparkeerd** (onderaan). Begrippen: zie [GLOSSARY.md](GLOSSARY.md).
 
 ## Uitgangspunten (besloten)
 
@@ -88,7 +88,17 @@ een makers-film staat.
   makers (die waren eerder beloofd, maar zijn niet gepland).
 - Later eventueel: een beheerpagina in de app (alleen zichtbaar én alleen werkend voor `is_beheerder()`).
 
-## Kaartjesknop (voorstel, wacht op akkoord van Laurens)
+## Kaartjesknop (geparkeerd, 11 december)
+
+**Geparkeerd door Laurens (11 december).** De code blijft staan, de vlag `flags.kaartjes` blijft uit. Zolang de vlag
+uit staat doet de code niets: geen knop en ook geen ophalen van de bioscooplijst (`laadBioscoop` stopt meteen).
+
+**Weer oppakken (zo gaat het snel):**
+1. Laurens kiest de linkvorm: (a), (b) of (c) hieronder (advies: (b), klopt altijd).
+2. Pas alleen `SITES` in `src/features/film/kaartjes.js` aan (één regel per regio) en de test `test/kaartjes.test.js`.
+3. Controleer de links met een handvol films die nu draaien, zet `flags.kaartjes` aan, hoog `VERSION` op.
+4. Teksten staan al klaar (`film.inBioscoop`, `film.kaartjes`, `film.kaartjesBron`, nl + en); pas `kaartjesBron`
+   aan als de link geen Filmladder-filmpagina meer is.
 
 **Wat:** een knop 'Kaartjes en tijden' op het filmscherm, alleen als de film **nu in de bioscoop draait in jouw
 regio**. Hij opent een overzicht van bioscooptijden op een andere site. Geen verdienlink, geen affiliate.

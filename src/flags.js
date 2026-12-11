@@ -15,7 +15,7 @@ export const flags = {
   tmdbServer: true,   // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan sinds
                       // 11 december (functie + TMDB_TOKEN op het echte project). Uitgelogd/rooktest: nog rechtstreeks met VITE_TMDB_KEY
   tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)
-  kaartjes: false,    // filmscherm: knop 'Kaartjes en speeltijden' als de film nu in de bioscoop draait in NL (features/film/kaartjes.js).
+  kaartjes: false,    // GEPARKEERD (zie docs/plan-ontdek.md). Filmscherm: knop 'Kaartjes en speeltijden' als de film nu in de bioscoop draait in NL (features/film/kaartjes.js).
                       // Uit: de link naar Filmladder klopte in de proef maar bij 7 van 12 films (zie plan-ontdek, 'Kaartjesknop'); eerst de linkvorm kiezen
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)

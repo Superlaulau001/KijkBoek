@@ -108,7 +108,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- | --- |
 | Tab Ontdek met de automatische plank 'Net uit en binnenkort' en de uitleg 'Nieuw talent' | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de plank komt **automatisch uit TMDB**. In NL verdwijnt hij zodra de eerste eigen plank er is; in de VS blijft hij. De uitleg voor makers past sinds 10.38 bij het plan (geen trailer). |
 | Eigen planken met ontdek-items (TMDB-films én makers-items), beheerdersrol, plaatjes in Storage, koppelen aan TMDB | — | ⬜ Uitgewerkt in plan-ontdek; zin over toestemming van makers staat al in `privacy.html`. |
-| Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | `features/film/kaartjes.js` (`flags.kaartjes` uit) | 🟡 Gebouwd en getest; vlag uit tot de linkvorm gekozen is (directe Filmladder-links klopten bij 7 van 12 films, zie plan-ontdek). |
+| Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | `features/film/kaartjes.js` (`flags.kaartjes` uit) | 🟡 Gebouwd en getest, **geparkeerd** (11 december); vlag uit tot de linkvorm gekozen is (directe Filmladder-links klopten bij 7 van 12 films, zie plan-ontdek). |
 | Pagina's voor makers | `features/persoon` | 🟡 Er is een regisseur-/acteurscherm; nog geen speciale makerspagina. |
 | Filmhuizen, festivals | — | ⬜ (`flags.filmhuizen` en `flags.festivals` uit) |
 
