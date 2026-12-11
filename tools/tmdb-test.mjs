@@ -1,6 +1,6 @@
 // npm run tmdb:test: de Edge Function tmdb op het TESTPROJECT echt aanroepen, met testaccount A (zoals rls:test).
 // Controleert: niet ingelogd geweigerd, een bundel (film, lijst, verboden pad), de tweede keer uit de cache, de grens van
-// 20, zoeken, het verzoek zoals de app het stuurt (text/plain, sessie in de body), gzip, en dat app_vlaggen wel en
+// 20, zoeken, een zoekopdracht zoals de import (compact, uit de cache), het verzoek zoals de app het stuurt (text/plain, sessie in de body), gzip, en dat app_vlaggen wel en
 // tmdb_cache niet te lezen is. Print alleen statussen, ja/nee en tijden (Server-Timing), geen TMDB-inhoud.
 // Gebruik (bash; wachtwoord verborgen):
 //   read -p "E-mail A: " KB_A_EMAIL; read -s -p "Wachtwoord A: " KB_A_WW; echo; export KB_A_EMAIL KB_A_WW
@@ -64,6 +64,13 @@ const [kort, zoek] = (app.body && app.body.antwoorden) || [];
 check(app.status === 200 && kort && kort.status === 200 && kort.data.overview === undefined, 'zoals de app (text/plain, sessie in de body): 200, film zonder extra\'s kort', JSON.stringify(app.body && app.body.fout));
 check(zoek && zoek.status === 200 && Array.isArray(zoek.data && zoek.data.results), 'zoeken: 200', zoek && zoek.fout);
 console.log(`  op de server: ${app.tijden || '?'}`);
+
+// zoekopdracht zoals de Letterboxd-import (titel + jaar): compact en bewaard (tmdb_cache, 30 dagen), dus de tweede keer dezelfde ophaaldatum
+const lbZoek = [{ pad: '/search/movie', params: { query: 'Fight Club', include_adult: 'false', language: 'en-US', primary_release_year: '1999' } }];
+const [lb1] = ((await zoalsApp(lbZoek, token)).body || {}).antwoorden || [], [lb2] = ((await zoalsApp(lbZoek, token)).body || {}).antwoorden || [];
+check(lb1 && lb1.status === 200 && Array.isArray(lb1.data.results) && lb1.data.results.length > 0 && lb1.data.results.every(r => r.overview === undefined && r.id),
+  'import-zoekopdracht: 200, compact', lb1 && lb1.fout);
+check(lb1 && lb2 && lb2.at === lb1.at, 'import-zoekopdracht de tweede keer uit de cache (zelfde ophaaldatum)');
 
 check((await vraag(Array.from({ length: 21 }, () => ({ pad: '/movie/550' })), token)).status === 400, 'meer dan 20 in één bundel: 400');
 const cache = await sb.from('tmdb_cache').select('sleutel').limit(1);

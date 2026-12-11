@@ -6,15 +6,15 @@
 //   eigen headers, zodat de browser geen preflight doet (scheelt een rondje per verzoek).
 // - Body {token, verzoeken: [{pad, params}, …]}, hooguit 20 (een bundel = één aanroep). Antwoord {antwoorden: [...]} in dezelfde
 //   volgorde, per verzoek {status: 200, data, at} of {status, fout}. at = wanneer de server het bij TMDB ophaalde (ms).
-// - Eerst het geheugen van deze instantie, dan tmdb_cache (zoekopdrachten niet, zie regels.js inDatabase), de rest bij
+// - Eerst het geheugen van deze instantie, dan tmdb_cache (zoekopdrachten alleen die van de import, zie regels.js inDatabase), de rest bij
 //   TMDB met de token als Authorization-header (niet in de URL, dus niet in logboeken). Vragen twee aanroepen tegelijk
 //   hetzelfde, dan gaat het één keer naar TMDB. Naar TMDB toe dezelfde rem als in de app (rem.js: hooguit 8 tegelijk per
 //   instantie, 429 respecteren).
 // - Inpakken (gzip) doet Supabase zelf al voor elk antwoord als de app erom vraagt (gemeten op 11 december).
 // - Tellen (tmdb_teller) per instantie bij elkaar: hooguit eens per 10 s één databasevraag, niet één per aanroep.
 // - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'}, het geheugen leeg en geen verzoek naar TMDB.
-import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, inDatabase, MAX_VERZOEKEN } from './regels.js';
-import { compactFilm } from './compact.js';
+import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isImportZoek, inDatabase, MAX_VERZOEKEN } from './regels.js';
+import { compactFilm, compactZoek } from './compact.js';
 import { maakRem } from './rem.js';
 import { maakInstantiegeheugen } from './instantiegeheugen.js';
 
@@ -57,6 +57,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     let data;
     try { data = await r.json() } catch (e) { return { status: 502, fout: 'antwoord' } }
     if (isFilm(v.pad)) data = compactFilm(data, { kort: !v.params.append_to_response });
+    else if (isImportZoek(v)) data = compactZoek(data);
     return { status: 200, data, tekst: JSON.stringify(data) };
   }
 

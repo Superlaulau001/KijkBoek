@@ -61,11 +61,24 @@ function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codeP
 export const verversNa = id => (120 + hash(id) % 31) * DAG;
 
 /**
+ * Zoekopdracht van de Letterboxd-import: /search/movie met een titel én een jaar (zoeken tijdens het typen heeft geen jaar).
+ * Bij veel gebruikers komen dezelfde bekende films terug, dus die mogen wel in tmdb_cache (compact, 30 dagen).
+ * Werkt op een gecontroleerd verzoek {pad, params} of op een sleutel (sleutelVan).
+ */
+export function isImportZoek(v) {
+  let pad = v, params = v && v.params;
+  if (typeof v === 'string') { const i = v.indexOf('?'); pad = i < 0 ? v : v.slice(0, i); params = Object.fromEntries(new URLSearchParams(i < 0 ? '' : v.slice(i + 1))) }
+  else pad = v && v.pad;
+  return pad === '/search/movie' && !!params && !!params.query && /^[0-9]{4}$/.test(params.primary_release_year || '') && (params.page || '1') === '1';
+}
+
+/**
  * Hoe lang een antwoord in tmdb_cache geldt (ms).
  * - /movie/{id} zonder extra's: 119-149 dagen, per film een dag korter dan de app hem bewaart (verversNa). Wil de app
  *   verversen, dan is de servercopie al een dag verlopen en haalt de functie hem vers bij TMDB (ook als de klok van
  *   het toestel iets voorloopt).
  * - /movie/{id} met extra's (streaming, cast, aanraders): 6 dagen; de app ververst een geopende film na 7 dagen.
+ * - Zoekopdracht van de import (titel + jaar): 30 dagen; welke film bij een titel en jaar hoort, verandert zelden.
  * - Al het andere (lijsten, zoeken, personen): 6 uur.
  * De app neemt de ophaaldatum van de server over (veld _at), zodat de 6-maandenregel vanaf TMDB zelf telt.
  */
@@ -73,15 +86,17 @@ export function geldigheid({ pad, params }) {
   const m = FILM.exec(pad);
   if (m && !params.append_to_response) return verversNa(Number(m[1])) - DAG;
   if (m) return 6 * DAG;
+  if (isImportZoek({ pad, params })) return 30 * DAG;
   return 6 * UUR;
 }
 
 /**
- * Mag dit antwoord in tmdb_cache (de database)? Zoekopdrachten niet: bijna elke zoekopdracht is anders (en tijdens het
- * typen komen er een paar per zoekopdracht), dus ze komen zelden terug en de database zou er alleen van vollopen. Die
- * blijven in het geheugen van de instantie (instantiegeheugen.js). Een sleutel langer dan de kolom toestaat ook niet.
+ * Mag dit antwoord in tmdb_cache (de database)? Gewone zoekopdrachten niet: bijna elke zoekopdracht is anders (en tijdens
+ * het typen komen er een paar per zoekopdracht), dus ze komen zelden terug en de database zou er alleen van vollopen. Die
+ * blijven in het geheugen van de instantie (instantiegeheugen.js). Zoekopdrachten van de import wel (zie isImportZoek).
+ * Een sleutel langer dan de kolom toestaat ook niet.
  */
-export const inDatabase = sleutel => sleutel.length <= 1000 && !sleutel.startsWith('/search/');
+export const inDatabase = sleutel => sleutel.length <= 1000 && (!sleutel.startsWith('/search/') || isImportZoek(sleutel));
 
 /**
  * Sleutels in groepjes voor één databasevraag: die gaat als URL naar de database (PostgREST), en rond 8 KB weigert de

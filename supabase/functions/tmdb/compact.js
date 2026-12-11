@@ -43,3 +43,9 @@ export function compactFilm(j, { kort = false } = {}) {
   if (j.recommendations) c.recommendations = { results: lijst(j.recommendations.results).filter(r => !r.adult).slice(0, 12).map(r => kies(r, KORT)) };
   return c;
 }
+
+/** Zoekresultaat van de import → alleen wat de import leest (metaOf: titel, jaar, poster …). Een pagina is zo ~4 KB in plaats van ~15 KB. */
+export function compactZoek(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.results)) return j;
+  return { page: j.page, total_pages: j.total_pages, total_results: j.total_results, results: j.results.map(r => kies(r, [...KORT, 'adult'])) };
+}

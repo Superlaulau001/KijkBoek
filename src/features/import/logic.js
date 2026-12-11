@@ -102,7 +102,12 @@ const onderbroken = () => Object.assign(new Error('onderbroken'), { onderbroken:
 async function zoek(params, stop) {
   for (let poging = 1; ; poging++) {
     if (stop.nu) throw onderbroken();
-    try { return (await tmdb('/search/movie', params)).results || [] }
+    try {
+      // via de server: de ophaaldatum bij TMDB (_at) ook op elke film, zodat de 6-maandenregel daar telt (cache tot 30 dagen)
+      const j = await tmdb('/search/movie', params), r = j.results || [];
+      if (j._at) for (const m of r) m._at = j._at;
+      return r;
+    }
     catch (e) {
       if (e.auth || !e.tijdelijk) throw e;
       // offline (volgens het toestel): na 3 pogingen al pauzeren; de import gaat vanzelf verder als het weer online is

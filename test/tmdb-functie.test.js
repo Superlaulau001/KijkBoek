@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
-import { compactFilm } from '../supabase/functions/tmdb/compact.js';
+import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, isImportZoek, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
+import { compactFilm, compactZoek } from '../supabase/functions/tmdb/compact.js';
 import { maakTmdbFunctie, cors } from '../supabase/functions/tmdb/functie.js';
 import { maakInstantiegeheugen } from '../supabase/functions/tmdb/instantiegeheugen.js';
 import { verversNa as appVerversNa, DAG, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
@@ -110,6 +110,27 @@ test('database of alleen geheugen: zoekopdrachten niet in de database, te lange 
   assert.equal(inDatabase('/search/movie?query=alien'), false);
   assert.equal(inDatabase('/search/person?query=x'), false);
   assert.equal(inDatabase('/discover/movie?x=' + 'a'.repeat(1000)), false);
+});
+
+test('zoekopdracht van de import (titel + jaar): wel in de database, 30 dagen, compact met dezelfde metaOf', () => {
+  // precies zoals features/import (client voegt language toe)
+  const v = controleer({ pad: '/search/movie', params: { language: 'en-US', query: 'The Made-up Film', include_adult: 'false', primary_release_year: '2019' } });
+  const k = sleutelVan(v);
+  assert.equal(isImportZoek(v), true); assert.equal(isImportZoek(k), true);
+  assert.equal(inDatabase(k), true);
+  assert.equal(geldigheid(v), 30 * DAG);
+  // zoeken tijdens het typen (geen jaar), een tweede pagina of een ander pad: niet
+  for (const [pad, params] of [['/search/movie', { query: 'alien', include_adult: 'false' }], ['/search/movie', { query: 'x', primary_release_year: '2019', page: 2 }],
+    ['/search/movie', { query: 'x', primary_release_year: '19x9' }], ['/search/person', { query: 'x', primary_release_year: '2019' }], ['/search/movie', { primary_release_year: '2019' }]]) {
+    const w = controleer({ pad, params }); assert.ok(w, pad);
+    assert.equal(inDatabase(sleutelVan(w)), false, sleutelVan(w)); assert.equal(geldigheid(w), 6 * 36e5);
+  }
+  const zoek = { page: 1, total_pages: 1, total_results: 2, results: [{ ...ruw, genre_ids: [18], popularity: 9.1, original_language: 'en', video: false }, { ...ruw, id: 4243, title: 'Andere' }] };
+  const c = compactZoek(zoek);
+  assert.ok(JSON.stringify(c).length < JSON.stringify(zoek).length / 2, 'veel kleiner');
+  assert.equal(c.results.length, 2);
+  zoek.results.forEach((r, i) => { const { at, ...a } = metaOf(c.results[i]), { at: at2, ...b } = metaOf(r); void at; void at2; assert.deepEqual(a, b) });
+  assert.equal(compactZoek(null), null);
 });
 
 test('inGroepjes: lange sleutels verdeeld over meerdere databasevragen, niets kwijt, volgorde gelijk', () => {
