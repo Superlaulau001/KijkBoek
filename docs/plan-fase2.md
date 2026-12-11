@@ -34,8 +34,8 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | ✅ 11 december (10.34, alleen docs) |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | ✅ 11 december (regels 4 en 4b; `@supabase/` zelfs alleen in `core/auth/`) |
 | N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | ✅ 11 december (nl + en) |
-| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | |
-| N9 | ARCHITECTURE: bericht-id uit de app, de server bepaalt tijd en volgorde; live alleen voor chat; 'sync is een no-op' weg | |
+| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | later: samen met de 8 keuzes, aan het begin van fase 2 (afgesproken 11 december) |
+| N9 | ARCHITECTURE: bericht-id uit de app, de server bepaalt tijd en volgorde; live alleen voor chat; 'sync is een no-op' weg | ✅ 11 december |
 
 Bewust niet nu: tabellen in de database (pas als de keuzes zijn gemaakt; elke migratie op beide projecten + Security
 Advisor), uitnodigingslinks die de app openen (eigen domein of Apple Developer-account nodig), pushmeldingen (Apple
