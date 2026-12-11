@@ -52,7 +52,7 @@ src/
     auth/                  getSession, getUser, onAuthChange, signOut, deleteAccount; nu altijd gebruiker 'lokaal'
     store/                 async API voor de eigen gegevens: films, logs, lists, prefs, subscribe, exportAll, status
                            local.js (IndexedDB-cache), sync.js (nu no-op), adopt.js (lokaal → account bij eerste login)
-    realtime/              alleen README.md: gedeelde live gegevens (fase 2)
+    gedeeld/               alleen README.md: gedeelde gegevens (fase 2; heette eerst realtime/)
     tmdb/                  client.js (enige plek met sleutel en fetch), queue.js, images.js, map.js
     router.js              tabs, sheets en benoemde routes met parameters
     actions.js             één delegatie-luisteraar; features registreren data-act → functie
@@ -78,7 +78,7 @@ backups/                   (niet in git) echte backups om mee te testen
 
 - Max ~300 regels per bestand.
 - `screen.js` haalt nooit data op, slaat niets op en rekent niets uit: het roept `logic.js` aan.
-- `logic.js` gebruikt alleen `core/store`, `core/realtime`, `core/auth` en `core/tmdb`, nooit `localStorage`, `indexedDB` of `fetch` direct.
+- `logic.js` gebruikt alleen `core/store`, `core/gedeeld`, `core/auth` en `core/tmdb`, nooit `localStorage`, `indexedDB` of `fetch` direct.
 - Schermen gaan er nooit van uit dat gegevens compleet lokaal zijn: ze reageren op `store.subscribe()`.
 - Alle zichtbare tekst en alle (aria-)labels via `t('feature.sleutel')`.
 - Kleuren, fonts, afstanden, radius en animatieduur alleen in `tokens.css`.

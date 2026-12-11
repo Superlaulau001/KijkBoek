@@ -43,21 +43,21 @@ Uitgewerkt plan (concept, nog niet goedgekeurd): [plan-fase1.md](plan-fase1.md).
 
 ## Fase 2 – Sociaal (WhatsApp-achtig)
 
-Gedeelde, live gegevens lopen via `core/realtime` (Supabase Realtime), niet via de sync van `core/store`. Zie [ARCHITECTURE.md](ARCHITECTURE.md).
+Gedeelde gegevens lopen via `core/gedeeld` (ophalen; alleen chat live via Supabase Realtime Broadcast), niet via de sync van `core/store`. Zie [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Onderdeel | Waar |
 | --- | --- |
 | Vrienden: wederzijdse vriendschapsverzoeken (geen eenzijdig volgen), vrienden zoeken | `features/vrienden`, tabel friendships (RLS), flag `vrienden` |
-| Profielen (standaard openbaar, optie privé) en activiteit van vrienden | `features/profiel`, tabellen profiles/activity, `core/realtime` |
+| Profielen (standaard openbaar, optie privé) en activiteit van vrienden | `features/profiel`, tabellen profiles/activity, `core/gedeeld` |
 | Reviews van andere gebruikers. Afgesproken volgorde in de sheet: eerst reviews van gebruikers van de app (jouw eigen bovenaan, dan anderen), daarna die van TMDB. De bronnenlijst staat al klaar (`film/reviewbronnen.js`: eigen → gebruikers → tmdb) | `features/film`, tabel reviews, moderatie |
-| Chat 1-op-1: realtime berichten, gelezen-status, typ-indicator | `features/chat`, `core/realtime` (berichten + presence), flag `chat` |
+| Chat 1-op-1: realtime berichten, gelezen-status, typ-indicator | `features/chat`, `core/gedeeld` (berichten live via Broadcast, 'typt…'), flag `chat` |
 | Groepen: maken/beheren, beheerders, leden uitnodigen (ook via link), verlaten | `features/groepen`, router-route `groep-uitnodiging`, flag `groepen` |
 | Films delen in chat als kaart (direct openen, op kijklijst zetten) | `ui/filmcard`, `navigate('film', {id})`, `store.films` voor de kijklijst |
 | Pushmeldingen: bericht, vriendschapsverzoek, groepsuitnodiging | `@capacitor/push-notifications` (dan pas installeren), `core/push`, Edge Function die verstuurt, tik → router-route, flag `push`. Vraagt een Apple Developer-account en APNs-sleutel. |
 | Melden, blokkeren, woordfilter (App Store-richtlijn 1.2) | `core/moderatie` (gedeeld door chat, groepen, reviews), tabellen reports/blocks; blokkeren ook in RLS |
 | Chatberichten: bewaartermijn vastleggen, verwijderen bij account verwijderen | migratie (cascade/cron); `privacy.html` bijwerken (berichten, vriendschappen, pushtokens) |
 | **Moderatie licht houden:** Apple verwacht dat meldingen binnen ongeveer een dag worden bekeken; dat doet Laurens, dus zo weinig mogelijk werk: melding per e-mail of push naar Laurens, inhoud automatisch verbergen na een paar meldingen van verschillende mensen, afhandelen met één tik (verbergen / account blokkeren) | `core/moderatie`, Edge Function, kleine beheerpagina |
-| **Realtime zuinig:** alleen een Realtime-verbinding zolang de app open is (sluiten bij `pause`), één kanaal per gebruiker in plaats van per chat. Gelijktijdige verbindingen zijn de eerste limiet die met 10.000 accounts geraakt wordt | `core/realtime`, `core/lifecycle` |
+| **Realtime zuinig:** alleen een Realtime-verbinding zolang de app open is (sluiten bij `pause`), één kanaal per gebruiker in plaats van per chat. Gelijktijdige verbindingen zijn de eerste limiet die met 10.000 accounts geraakt wordt | `core/gedeeld`, `core/levensloop` |
 | **Belastingstest chat:** veel nep-gebruikers tegelijk in chat en groepen op een testproject, vóór release | `tools/`, testproject |
 
 **Regels voor fase 2 (uit de TMDB-check van 10 december):**

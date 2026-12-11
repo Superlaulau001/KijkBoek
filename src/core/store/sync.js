@@ -1,5 +1,5 @@
 // Sync van de eigen gegevens met de server (fase 1). Gedeelde live gegevens (chat e.d.) lopen NIET hier, maar via
-// core/realtime. Zie docs/plan-fase1.md ('Sync'). De motor kent geen IndexedDB en geen Supabase: hij krijgt twee
+// core/gedeeld. Zie docs/plan-fase1.md ('Sync'). De motor kent geen IndexedDB en geen Supabase: hij krijgt twee
 // adapters mee, zodat hij met een nep-server getest kan worden (test/sync.test.js).
 //
 //   lokaal: { alle(store) → records van deze gebruiker, schrijf({store: [records]}), verwijder({store: [ids]}),

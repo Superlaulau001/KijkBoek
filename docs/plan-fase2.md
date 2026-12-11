@@ -8,7 +8,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 ## Uitgangspunt (stand 11 december, versie 10.30)
 
 - De tab Vrienden is alleen een voorbeeld (`features/vrienden`, nepmensen en nepchats, `flags.vriendenDemo`).
-- `core/realtime` bestaat alleen als README. In de database staan alleen eigen gegevens; elke tabel is strikt
+- `core/realtime` bestaat alleen als README (sinds N5: `core/gedeeld`). In de database staan alleen eigen gegevens; elke tabel is strikt
   'alleen de eigenaar'. Er is nog geen profiel (naam, gebruikersnaam, openbaar/privé).
 
 **Wat al goed klaarstaat:**
@@ -31,7 +31,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N2 | Teksten: Clips een eigen tekst (leende `vrienden.bekijk`); demo neutraal ('wil {t} zien' i.p.v. zijn/haar kijklijst) | ✅ 11 december, versie 10.32 |
 | N3 | `ui/avatar.js`: letter in een vaste kleur per persoon (uit het id); kleuren `--avatar-1..8` in tokens.css (vervangt `--demo-*`) | ✅ 11 december (10.33) |
 | N4 | `core/levensloop.js`: één plek voor 'naar voren / naar achteren / weer online' (iOS: `@capacitor/app`, browser: visibilitychange); de 6 losse luisteraars gaan erop over | ✅ 11 december (10.34) |
-| N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | |
+| N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | ✅ 11 december (10.34, alleen docs) |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | |
 | N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | |
 | N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | |

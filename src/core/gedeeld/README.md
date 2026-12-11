@@ -1,0 +1,30 @@
+# core/gedeeld (fase 2)
+
+Gegevens die je **met anderen deelt**: profielen, vriendschappen, activiteit van vrienden, reviews van anderen,
+chat 1-op-1 en groepen, 'typt…' en gelezen-status. (Tot stap N5 van fase-2-voorbereiding heette deze map `core/realtime`; maar het meeste hiervan
+is niet live, dus die naam klopte niet.)
+
+## Twee soorten
+
+| | Ophalen | Live |
+| --- | --- | --- |
+| Wat | Profielen, vriendschappen (verzoeken), activiteit, reviews van anderen, groepsleden | Alleen chatberichten en 'typt…' |
+| Hoe | Online-first: ophalen bij het openen van een scherm (Supabase-tabellen met RLS of `security definer`-functies), hooguit een kleine leescache | Supabase Realtime **Broadcast**: een trigger op de berichtentabel stuurt (`realtime.broadcast_changes()`) naar een privé kanaal met RLS op `realtime.messages` |
+| Verbinding | Geen vaste verbinding | **Eén kanaal per gebruiker** (niet per chat), alleen zolang de app voorop staat: aan/uit via `core/levensloop.js` (`opVoorgrond`/`opAchtergrond`). Op de achtergrond nemen pushmeldingen het over |
+| Offline | Laatst opgehaalde stand tonen (leescache), met 'geen internet' | Een bericht dat nog niet verstuurd is, blijft zichtbaar als 'wordt verstuurd' en gaat mee zodra het internet terugkomt (`opOnline`) |
+
+Waarom zo zuinig met live: gelijktijdige verbindingen zijn de eerste limiet (Supabase Free 200, Pro 500; berichten
+per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
+
+## Afspraken
+
+- **Nooit mengen met `core/store`.** `core/store` = je eigen gegevens (offline-first, sync); hier staan geen eigen
+  films, cijfers of lijsten, en `core/store` kent geen vrienden-, chat- of groepstabellen. `core/gedeeld` importeert
+  `core/store` niet (en andersom; `npm run regels` bewaakt die kant al).
+- **Berichten:** het id maakt de app (`crypto.randomUUID()`), zodat opnieuw versturen na een storing geen dubbel
+  bericht geeft. De tijd en de volgorde bepaalt de server (`created_at` van de database, niet de klok van het toestel).
+- **Toegang altijd in de database** (RLS, ook blokkades), nooit alleen in de app. Limieten tegen spam ook daar.
+- Features (`vrienden`, `chat`, `groepen`, `profiel`) praten alleen via hun eigen `logic.js` met deze laag;
+  Supabase zelf alleen in `core/`.
+
+Nog geen code: die komt in fase 2, na de keuzes in `docs/plan-fase2.md`.

@@ -10,7 +10,7 @@ schermen (features/*/screen.js)      alleen HTML via ui/, roept logic.js aan
 logica (features/*/logic.js)         geen DOM; berekent, filtert, roept core aan
         │
 core:  store ── eigen gegevens (offline-first, sync)
-       realtime ── gedeelde live gegevens (fase 2)
+       gedeeld ── met anderen gedeeld: ophalen, alleen chat live (fase 2)
        auth ── wie is ingelogd
        tmdb ── filmgegevens (enige plek met sleutel en fetch)
        router · actions · i18n · feedback · settings
@@ -25,7 +25,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `start` | Startpagina (tab `zoek`): Voor jou, planken, Je maand | tab, `registerHomeCard` |
 | `zoeken` | Zoeken op titel, bladeren op filters, Raad een film aan (tab `browse`) | tab, sheets `fcats` `fpick` |
 | `ontdek` | Planken met kleinere films (`shelves/nl.js`, `us.js`), Nieuw talent | tab, sheet `talent` |
-| `vrienden` | Tab Vrienden, nu demo-inhoud (fase 2: `core/realtime`) | tab `sociaal`, sheet `chat` |
+| `vrienden` | Tab Vrienden, nu demo-inhoud (fase 2: `core/gedeeld`) | tab `sociaal`, sheet `chat` |
 | `profiel` | Tab Cijfers: getallen, films, jaren | tab `cijfers` |
 | `kijklijst` | Pagina Kijklijst, Wat zal ik kijken? | tab `kijk` (geen knop) |
 | `film` | Filmscherm, sterren, kijkbeurten, reviews, deelkaartje, film toevoegen | sheets `film` `reviews` `add`, route `film` |
@@ -72,15 +72,15 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 
 ## Twee gegevenslagen
 
-| | `core/store` | `core/realtime` |
+| | `core/store` | `core/gedeeld` |
 | --- | --- | --- |
-| Wat | Eigen gegevens: films, cijfers, dagboek (kijkbeurten), lijsten, voorkeuren | Gedeelde, live gegevens: vriendschappen, activiteit, chat, groepen, typ- en gelezen-status |
-| Hoe | Offline-first: eerst lokaal (IndexedDB-cache), daarna op de achtergrond synchroniseren met Supabase | Online-first via Supabase Realtime (kanalen, presence), hooguit een kleine leescache |
+| Wat | Eigen gegevens: films, cijfers, dagboek (kijkbeurten), lijsten, voorkeuren | Gedeelde gegevens: profielen, vriendschappen, activiteit, chat, groepen, typ- en gelezen-status |
+| Hoe | Offline-first: eerst lokaal (IndexedDB-cache), daarna op de achtergrond synchroniseren met Supabase | Online-first: ophalen bij het openen van een scherm, hooguit een kleine leescache; alleen chat en 'typt…' live (Broadcast, één kanaal per gebruiker, alleen voorop). Zie `src/core/gedeeld/README.md` |
 | Records | `id` (`crypto.randomUUID()`), `user_id`, `updated_at`, `deleted_at` (zacht verwijderen), `dirty` | Server is de bron; berichten krijgen hun id en tijd van de server |
 | Conflicten | Per record wint de laatste `updated_at` | Geen: de server bepaalt de volgorde |
 | Nu | Werkt lokaal, sync is een no-op | Alleen een README; code in fase 2 |
 
-Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en `core/realtime` slaat geen eigen gegevens op.
+Nooit mengen: `core/store` kent geen chat-, groeps- of vriendschapstabellen, en `core/gedeeld` slaat geen eigen gegevens op.
 
 ### core/store in het kort
 

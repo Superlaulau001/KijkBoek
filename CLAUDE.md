@@ -40,7 +40,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 
 - Code per functie in `src/features/<naam>/` (logic.js, screen.js, actions.js, nl.json, en.json, style.css, index.js). Gedeeld spul in `src/core/` en `src/ui/`. Max ~300 regels per bestand.
 - Schermen (`screen.js`) bevatten nooit data ophalen, opslaan of berekenen: ze roepen `logic.js` aan en gebruiken alleen componenten uit `src/ui/`.
-- **Twee gegevenslagen, nooit mengen:** `core/store` = eigen gegevens (offline-first, sync, records met `id`, `user_id`, `updated_at`, `deleted_at`, `dirty`); `core/realtime` = gedeelde live gegevens (vriendschappen, activiteit, chat, groepen) via Supabase Realtime.
+- **Twee gegevenslagen, nooit mengen:** `core/store` = eigen gegevens (offline-first, sync, records met `id`, `user_id`, `updated_at`, `deleted_at`, `dirty`); `core/gedeeld` = gegevens die je met anderen deelt (profielen, vriendschappen, activiteit, chat, groepen): online-first ophalen, alleen chat live via Supabase Realtime (Broadcast). Zie `src/core/gedeeld/README.md`.
 - `localStorage`, `indexedDB` en `fetch` alleen in `core/`, nooit in features.
 - Alle zichtbare tekst en (aria-)labels via `t('sleutel')`, met nl + en. Geen losse teksten in code.
 - Kleuren, fonts, lettergroottes (rem), afstanden, radius en animatieduur alleen als variabelen in `src/styles/tokens.css`.

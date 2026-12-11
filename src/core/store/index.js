@@ -5,7 +5,7 @@
 // Afspraken:
 // - Schrijven is async (geeft een Promise): straks kan er sync/netwerk achter zitten.
 // - Lezen uit de lokale cache is direct (synchroon): de gegevens staan altijd lokaal klaar.
-// - Gedeelde live gegevens (chat, groepen, vriendschappen) horen hier NIET: zie core/realtime.
+// - Gedeelde live gegevens (chat, groepen, vriendschappen) horen hier NIET: zie core/gedeeld.
 //
 // Bewaard worden records (id, user_id, created_at, updated_at, deleted_at, dirty; zie records.js).
 // Schermen krijgen filmdocumenten zoals altijd ({key, id, t, rating, logs: [...]}); de store zet om.

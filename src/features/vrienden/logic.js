@@ -1,4 +1,4 @@
-// Vrienden: nu alleen VOORBEELD-inhoud (geen echte vrienden). Fase 2 vervangt dit door core/realtime
+// Vrienden: nu alleen VOORBEELD-inhoud (geen echte vrienden). Fase 2 vervangt dit door core/gedeeld
 // (wederzijdse vriendschappen, activiteit, chat), achter flags.vrienden / flags.chat.
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';

@@ -88,7 +88,7 @@ create policy films_wissen   on public.films for delete to authenticated using (
 
 ## Sync (`core/store/sync.js`)
 
-Alleen voor de eigen gegevens. Chat, vrienden en groepen gaan in fase 2 via `core/realtime`.
+Alleen voor de eigen gegevens. Chat, vrienden en groepen gaan in fase 2 via `core/gedeeld` (heette eerst `core/realtime`).
 
 1. **Wanneer:** bij inloggen, bij het starten, ±2 s na een wijziging (samengevoegd), als de verbinding terugkomt (`online`) en als de app weer naar voren komt (`@capacitor/app`, al geïnstalleerd). Niet met een vaste timer op de achtergrond.
 2. **Eerst omhoog (push):** alle records met `dirty = 1`, in brokken van 500 per tabel. Films eerst, dan kijkbeurten, lijsten en voorkeuren. Lukt een brok, dan krijgen die records `dirty = 0` en de `updated_at` van de server. Is een record in de tussentijd opnieuw gewijzigd, dan blijft het `dirty`.
@@ -224,7 +224,7 @@ Totaal ongeveer 18–20 uur. `flags.devBackup` gaat pas uit bij de release (niet
 - **Gratis project pauzeert:** tijdens het bouwen kan de app na een week stilte niet synchroniseren. Lokaal blijft alles werken.
 - **Edge Function plat = geen filmgegevens:** de app toont dan de melding uit A3 en werkt verder met de cache.
 - **Twee bronnen voor de waarheid tijdens de overgang** (PWA zonder account, iOS-app met): adopt voegt samen, dus dubbel inloggen kan geen kwaad.
-- `core/store` en `core/realtime` blijven gescheiden: geen vriendschaps- of chattabellen in deze migraties.
+- `core/store` en `core/gedeeld` blijven gescheiden: geen vriendschaps- of chattabellen in deze migraties.
 
 ## Open vragen voor Laurens
 

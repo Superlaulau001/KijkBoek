@@ -84,7 +84,7 @@ import './quiz/index.js';
 | Soort | Waar | Regels |
 | --- | --- | --- |
 | Eigen gegevens (worden gesynchroniseerd) | `core/store` | Een nieuwe soort record (nieuwe store) vraagt een schemawijziging: eerst Laurens vragen. Nieuwe id's met `crypto.randomUUID()`. |
-| Gedeelde live gegevens (vrienden, chat) | `core/realtime` (fase 2) | Nooit mengen met `core/store`. |
+| Gedeelde gegevens (vrienden, chat) | `core/gedeeld` (fase 2) | Nooit mengen met `core/store`. |
 | TMDB | `core/tmdb/client.js` (`tmdb()`), `core/tmdb/meta.js` (`want()`, `META`) | Bewaar je TMDB-gegevens, geef ze een ophaaldatum `at`; in localStorage onder `kb-t-…` (zie `core/tmdb/bewaar.js`, 6-maandenregel). |
 | Kleine toestel-instellingen of caches | `core/cache.js` | Geen eigen gegevens. |
 

@@ -60,9 +60,9 @@ for (const pad of bestanden) {
     zoek(pad, /#[0-9a-fA-F]{3,8}\b(?![\w-])/, 'hex-kleur hoort in src/styles/tokens.css');
   }
 
-  // 4. Eigen gegevens en realtime niet mengen
+  // 4. Eigen gegevens en gedeelde gegevens niet mengen
   if (isJs && pad.startsWith('src/core/store/')) {
-    zoek(pad, /core\/realtime|['"]\.\.\/realtime/, 'core/store mag core/realtime niet gebruiken');
+    zoek(pad, /core\/gedeeld|['"]\.\.\/gedeeld/, 'core/store mag core/gedeeld niet gebruiken');
   }
 
   // 5. Clips via flags.clips, niet de oude constante
