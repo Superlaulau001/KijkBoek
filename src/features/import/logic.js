@@ -90,35 +90,92 @@ export function collectFilms(files) {
   return [...F.values()].filter(x => x.name);
 }
 
-/** Zoek bij elke film het TMDB-id (online) of het id uit de filmlijst (offline). onStep() na elke film. */
-export async function matchFilms(list, onStep) {
+/** tegelijk: zoekopdrachten tegelijk (via de server precies één bundel van 20: zo min mogelijk aanroepen); pogingen/wacht/maxWacht:
+ *  bij een tijdelijke fout (druk, even geen netwerk, de app even op de achtergrond) opnieuw na 1, 2, 4, 8, 15, 15 en 15 s, samen
+ *  ongeveer een minuut; deel: zoveel films per keer zoeken en bewaren. */
+export const IMPORT = { tegelijk: 20, pogingen: 8, wacht: 1000, maxWacht: 15000, deel: 300 };
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+/** Ook na een minuut geen verbinding met de filmdatabase: de import pauzeert. Zo wordt een film nooit een eigen film
+ *  (zonder poster) alleen omdat het netwerk even weg was. */
+const onderbroken = () => Object.assign(new Error('onderbroken'), { onderbroken: true });
+
+async function zoek(params, stop) {
+  for (let poging = 1; ; poging++) {
+    if (stop.nu) throw onderbroken();
+    try { return (await tmdb('/search/movie', params)).results || [] }
+    catch (e) {
+      if (e.auth || !e.tijdelijk) throw e;
+      // offline (volgens het toestel): na 3 pogingen al pauzeren; de import gaat vanzelf verder als het weer online is
+      if (poging >= IMPORT.pogingen || (poging >= 3 && navigator.onLine === false)) { stop.nu = true; throw onderbroken() }
+      if (stop.wacht) stop.wacht();
+      await slaap(Math.min(IMPORT.maxWacht, IMPORT.wacht * 2 ** (poging - 1)));
+    }
+  }
+}
+
+/**
+ * Zoek bij elke film het TMDB-id (of zonder TMDB het id uit de filmlijst). onStep() na elke film. Een tijdelijke fout wordt
+ * eerst opnieuw geprobeerd (onWacht() bij elke nieuwe poging); lukt het een minuut lang niet, dan gooit dit {onderbroken}
+ * (zie importeer). Een film die al gekoppeld was (vóór een pauze), wordt niet nog eens gezocht.
+ */
+export async function matchFilms(list, onStep, onWacht) {
   await catalogReady();
-  const useT = T.key && !T.bad && navigator.onLine;
+  const useT = T.key && !T.bad, stop = { nu: false, wacht: onWacht };
   const match = async x => {
+    if (x.id !== undefined) { onStep(); return }
     let id = null;
     if (useT && !T.bad) {
       try {
         const q = { query: x.name, include_adult: 'false' };
-        let r = x.year ? ((await tmdb('/search/movie', { ...q, primary_release_year: x.year })).results || []) : [];
-        if (!r.length) r = ((await tmdb('/search/movie', q)).results || []).filter(m => !x.year || Math.abs(+(m.release_date || '0').slice(0, 4) - +x.year) <= 1);
+        let r = x.year ? await zoek({ ...q, primary_release_year: x.year }, stop) : [];
+        if (!r.length) r = (await zoek(q, stop)).filter(m => !x.year || Math.abs(+(m.release_date || '0').slice(0, 4) - +x.year) <= 1);
         const m = r.find(m => norm(m.title) === norm(x.name) || norm(m.original_title) === norm(x.name)) || r[0];
         if (m) { id = m.id; if (!META.has(m.id)) remember(m) }
-      } catch (e) { if (e.auth) keyBad() }
+      } catch (e) { if (e.onderbroken) throw e; if (e.auth) keyBad() }
     }
-    if (id == null) id = idByTitle(x.name);
+    if (stop.nu) return;   // een ander zoekwerk gaf het al op: deze film komt na de pauze
+    if (id == null) id = idByTitle(x.name) ?? null;
     x.id = id; onStep();
   };
-  let qi = 0; await Promise.all(Array.from({ length: useT ? 6 : 1 }, async () => { while (qi < list.length) await match(list[qi++]) }));
+  let qi = 0;
+  await Promise.all(Array.from({ length: useT ? IMPORT.tegelijk : 1 }, async () => { while (qi < list.length && !stop.nu) await match(list[qi++]) }));
 }
 
+let laatsteEigen = 0;
+const eigenId = () => (laatsteEigen = Math.max(Date.now(), laatsteEigen + 1));   // uniek, ook over meerdere delen heen
+
+/** Een import: de films uit het bestand, hoeveel er al bewaard zijn en wat elk deel opleverde (zo gaat hij na een pauze verder). */
+export const nieuweImport = list => ({ list, klaar: 0, delen: [], eigen: null });
+
 /**
- * Gekoppelde films samenvoegen met je bestaande records en bewaren. Films zonder id worden eigen films.
- * Geeft de samenvatting voor het scherm terug, of gooit als bewaren mislukt.
+ * Zoeken en bewaren, deel voor deel (een film zonder TMDB-id wordt een eigen film); geeft de samenvatting voor het scherm.
+ * onStep() na elke film, onWacht() als een zoekopdracht opnieuw moet (even geen verbinding).
+ * Gooit {onderbroken} als er ook na een minuut geen verbinding is: wat bewaard is, blijft staan en importeer(imp) gaat later
+ * verder waar hij was. Wordt de app halverwege gesloten, dan staat wat al bewaard was gewoon in je films, en nog eens
+ * importeren voegt de rest toe (geen dubbele kijkbeurten, geen tweede eigen film). Gooit ook als bewaren mislukt.
  */
-export async function saveFilms(list) {
-  const out = new Map(); let own = 0, base = Date.now();
+export async function importeer(imp, onStep, onWacht) {
+  imp.eigen = imp.eigen || eigenFilms();
+  while (imp.klaar < imp.list.length) {
+    const deel = imp.list.slice(imp.klaar, imp.klaar + IMPORT.deel);
+    await matchFilms(deel, onStep, onWacht);
+    imp.delen.push(await bewaarDeel(deel, imp.eigen));
+    imp.klaar += deel.length;
+  }
+  return samenvatting(imp.list, imp.delen);
+}
+
+/** Eigen films die er al waren, op titel; een titel die twee keer voorkomt telt niet (dan weten we niet welke). */
+function eigenFilms() {
+  const m = new Map();
+  for (const d of store.films.all()) if (d.custom) { const k = norm(d.t); m.set(k, m.has(k) ? null : d.id) }
+  return m;
+}
+
+async function bewaarDeel(list, eigen) {
+  const out = new Map(); let own = 0;
   for (const x of list) {
-    const custom = x.id == null; if (custom) { own++; x.id = base++ }
+    const custom = x.id == null; if (custom) { own++; x.id = eigen.get(norm(x.name)) ?? eigenId() }
     const key = keyOf(x.id);
     let d = out.get(key);
     if (!d) { const ex = store.films.get(key); d = ex ? JSON.parse(JSON.stringify(ex)) : { key, id: x.id, t: x.name, custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
@@ -128,9 +185,15 @@ export async function saveFilms(list) {
   }
   const docs = [...out.values()].filter(d => d.logs.length || d.watch);
   await store.films.putMany(docs); store.askPersist();
+  return { gezien: docs.filter(d => d.logs.length).map(d => d.key), kijk: docs.filter(d => d.watch).map(d => d.key), own };
+}
+
+/** Samenvatting voor het scherm (over alle delen; een film die in twee delen zat, telt één keer). */
+function samenvatting(list, delen) {
   const lg = list.flatMap(x => x.logs).map(l => l.d).sort();
+  const gezien = new Set(delen.flatMap(d => d.gezien)), kijk = new Set(delen.flatMap(d => d.kijk).filter(k => !gezien.has(k)));
   return {
-    films: docs.filter(d => d.logs.length).length, logs: lg.length, from: (lg[0] || '').slice(0, 4), to: (lg[lg.length - 1] || '').slice(0, 4),
-    revs: list.reduce((s, x) => s + x.logs.filter(l => l.rev).length, 0), watch: docs.filter(d => d.watch).length, own
+    films: gezien.size, logs: lg.length, from: (lg[0] || '').slice(0, 4), to: (lg[lg.length - 1] || '').slice(0, 4),
+    revs: list.reduce((s, x) => s + x.logs.filter(l => l.rev).length, 0), watch: kijk.size, own: delen.reduce((s, d) => s + d.own, 0)
   };
 }

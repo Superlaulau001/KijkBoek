@@ -9,9 +9,15 @@ export const lbDeel = () => `<label class="lab">${t('import.kop')}</label>
 
 export const voortgang = (done, total) => total ? t('import.koppelen', { done, total }) : t('import.lezen');
 
-/** desc.st = {done, total, res} (gedeeld met actions.js) */
+/** desc.st = {done, total, res, pauze, imp} (gedeeld met actions.js) */
 export function drawLB(desc) {
-  const { done, total, res: r } = desc.st;
+  const { done, total, res: r, pauze, imp } = desc.st;
+  if (pauze && imp) {
+    openSheet(`<h3 class="mq">${t('import.pauzeTitel')}</h3>
+    <p class="small">${t('import.pauze')}${imp.klaar ? ' ' + t('import.pauzeKlaar', { n: imp.klaar, total }) : ''}</p>
+    <div class="acts"><button class="btn" data-act="close">${t('import.sluiten')}</button><button class="btn pri" data-act="lbverder">${t('import.verder')}</button></div>`);
+    return;
+  }
   if (!r) { openSheet(`<h3 class="mq">${t('import.titel')}</h3><div class="sub" id="lbprog">${voortgang(done, total)}</div><p class="small">${t('import.openLaten')}</p>`); return }
   const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   openSheet(`<h3 class="mq">${t('import.klaarTitel')}</h3><div class="sub">${t('import.klaarSub', { app: APP_NAME })}</div>

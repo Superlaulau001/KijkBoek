@@ -21,5 +21,12 @@
   "zipLezen": "I can't read this ZIP file",
   "geenGegevens": "No Letterboxd data found. Choose the ZIP file or diary.csv.",
   "mislukt": "Importing didn't work",
-  "geimporteerd": { "one": "1 film imported from Letterboxd", "other": "{n} films imported from Letterboxd" }
+  "geimporteerd": { "one": "1 film imported from Letterboxd", "other": "{n} films imported from Letterboxd" },
+  "wachten": "No connection for a moment. Trying again…",
+  "pauzeTitel": "Import paused",
+  "pauze": "There's no connection to the film database right now. Keep the app open: as soon as it's back, the import continues by itself.",
+  "pauzeKlaar": { "one": "{n} of {total} films is already in your films.", "other": "{n} of {total} films are already in your films." },
+  "verder": "Continue",
+  "sluiten": "Close",
+  "gepauzeerd": "Import paused: no connection for a moment"
 }

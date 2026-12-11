@@ -21,5 +21,12 @@
   "zipLezen": "Dit ZIP-bestand kan ik niet lezen",
   "geenGegevens": "Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.",
   "mislukt": "Importeren is niet gelukt",
-  "geimporteerd": { "one": "1 film uit Letterboxd geïmporteerd", "other": "{n} films uit Letterboxd geïmporteerd" }
+  "geimporteerd": { "one": "1 film uit Letterboxd geïmporteerd", "other": "{n} films uit Letterboxd geïmporteerd" },
+  "wachten": "Even geen verbinding. Ik probeer het opnieuw…",
+  "pauzeTitel": "Import gepauzeerd",
+  "pauze": "Er is even geen verbinding met de filmdatabase. Laat de app open: zodra die er weer is, gaat de import vanzelf verder.",
+  "pauzeKlaar": { "one": "{n} van de {total} films staat al in je films.", "other": "{n} van de {total} films staan al in je films." },
+  "verder": "Verder",
+  "sluiten": "Sluiten",
+  "gepauzeerd": "Import gepauzeerd: even geen verbinding"
 }
