@@ -28,7 +28,7 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`); op Pages staat de **oude** app. |
+| **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**
 - **Profiel** is één begrip (zie GLOSSARY): de tab met je getallen, kijklijst, lijsten, favoriete makers en
@@ -142,8 +142,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 ## 7. Bekende open punten
 
-1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. Op Pages staat de oude app; `main` wordt
-   bijgewerkt zodra Pages naar een aparte branch met de oude app wijst (zie plan-fase1-vervolg, deel D).
+1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
+   gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
 2. **Vrienden is nep.** Alles in die tab is demo-inhoud; fase 2 heeft nog geen tabellen of servercode.
 3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Daarnaast staat de TMDB-sleutel nog in de build.
    Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.

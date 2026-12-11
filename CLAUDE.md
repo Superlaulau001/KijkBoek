@@ -23,7 +23,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 - Een cijfer wordt intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
 - Clips (YouTube-trailers) staat uit (`flags.clips = false`). Laat dat zo: geen YouTube-speler in de app.
 - `public/privacy.html` is een concept-privacybeleid (met invulplekken) voor de versie met accounts.
-- Op `main` en GitHub Pages staat nog de oude app (één `index.html`). De nieuwe testversie gaat pas live in deel D (eigen domein en maildienst); de Pages-workflow start alleen met de hand.
+- De oude app (één `index.html`) gaat van GitHub Pages af; zijn code staat nog in de git-geschiedenis (commit `2f3c497`). De nieuwe testversie gaat pas live in deel D (eigen domein en maildienst); de Pages-workflow start alleen met de hand.
 
 ## Doel
 
