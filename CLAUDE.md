@@ -4,25 +4,26 @@ Antwoord altijd in het Nederlands. Ik (Laurens) ben AI-student, geen ervaren app
 
 ## Wat de app is
 
-Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, cijfers/statistieken, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden (wederzijds, geen eenzijdig volgen), chat, groepen en reviews.
+Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, statistieken op je Profiel, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden (wederzijds, geen eenzijdig volgen), chat, groepen en reviews.
 De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `APP_NAME`), nooit verspreid door de code.
 
 ## Eerst lezen (tokens besparen)
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): lagen, mappen, gegevensstroom. Lees daarna alleen de bestanden van de feature waar je aan werkt.
-- [docs/plan-basis.md](docs/plan-basis.md): het lopende herbouwplan (branch `basis`) met stappen en regels.
+- [docs/stand-van-de-code.md](docs/stand-van-de-code.md): wat er nu gebouwd is, per fase. [docs/GLOSSARY.md](docs/GLOSSARY.md): wat de begrippen betekenen; gebruik ze zo in code, docs en teksten.
+- [docs/plan-basis.md](docs/plan-basis.md): het herbouwplan (stappen 0–11) en de regels; daarna [docs/plan-fase1-vervolg.md](docs/plan-fase1-vervolg.md) en [docs/plan-fase2.md](docs/plan-fase2.md).
 - [docs/roadmap.md](docs/roadmap.md): wat hierna komt. Houd bij elke keuze rekening met deze functies, maar bouw ze pas in hun fase.
 - [docs/later.md](docs/later.md): verbeteringen die je onderweg ziet, schrijf je hier op in plaats van ze meteen te doen.
 
 ## Huidige stand
 
-- Herbouw bezig op branch `basis` (Vite + Capacitor, code per functie in `src/`). Stappen 0–9 zijn af: alle code staat in `src/core`, `src/ui` en `src/features` (overzicht in `docs/ARCHITECTURE.md`); van de oude app is alleen de opmaak `src/styles/oud.css` over (tot de ontwerpfase). Sinds stap 6 staan de eigen gegevens als records in IndexedDB v3 (zie 'core/store' in ARCHITECTURE); het v2-archief wordt 30 dagen na het omzetten vanzelf opgeruimd (`core/store/archief.js`). Stap 7 (taal en regio) is af: taal automatisch of zelf kiezen, titels Engels en beschrijving in de app-taal, regio via `regio()` (US achter `flags.regioUS`). Stap 8 (6-maandenregel, `core/tmdb/bewaar.js`) is af. Sinds deel C3 (fase 1) is `films.json` weg: zoeken op titel gaat via TMDB op onze server (`features/zoeken/titels.js`), je eigen films blijven offline doorzoekbaar (`core/eigenzoeken.js`). Stap 9 (afronden) is af: legacy weg, trillen via `feedback()`, docs bij. Stap 10 (iOS) is af: `ios/` (Capacitor, bundle-ID `nl.lhoenterprise.filmapp`), `npm run ios` / `npm run ios:sim`; native instellingen komen uit de web-app via `tools/ios-native.mjs`. Nachtwerk (10 december) is af: verslag en keuzes in `docs/nachtwerk.md`, concept voor fase 1 in `docs/plan-fase1.md` (open vragen voor mij). Daarna: postercache in de iOS-app (`core/posters.js`, `flags.posterCacheNative`) en een Content-Security-Policy (`csp()` in `tools/pwa-plugin.js`; geen inline JavaScript in HTML). Mascotte (het maatje, klapper of spoel) is ingebouwd achter `flags.mascotte`: zie `docs/mascotte.md`. Fase 2 voorbereiden (`docs/plan-fase2.md`): N1–N7 en N9 af (o.a. `ui/avatar.js`, `core/levensloop.js` voor voorgrond/online, `core/realtime` heet nu `core/gedeeld`); N8 (volledig ontwerp) doen we samen met de 8 open keuzes aan het begin van fase 2. Volgende: stap 11 (testversie live), eerst akkoord vragen. Op `main` staat nog de oude app hieronder.
-- Een iPhone-webapp (PWA): `index.html` (alles in één bestand, ~260 KB), `sw.js` (service worker), `films.json`, `manifest.webmanifest`, `fonts/`, `icons/`, `splash/`.
-- Gegevens staan alleen lokaal: IndexedDB (`kijkboek`, via het `Store`-object) en localStorage-sleutels `kb-*`. De TMDB-sleutel komt in de oude app van de gebruiker zelf (`kb-tmdb`); in de nieuwe basis verdwijnt dat (zie TMDB hieronder).
-- Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Cijfers.
-- Cijfers worden intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
-- Clips (YouTube-trailers) staat uit (oud: `CLIPS_AAN = false`, nieuw: `flags.clips = false` in `src/flags.js`). Laat dat zo: geen YouTube-speler in de app.
-- `privacy.html` is een concept-privacybeleid voor de versie met accounts.
+- We werken op branch `fase1` (Vite + Capacitor, code per functie in `src/`). Wat er gebouwd is, wat half af is en wat nog niet bestaat, per fase: [docs/stand-van-de-code.md](docs/stand-van-de-code.md). Begrippen (Cijfer, Profiel, Vriend, Filmmaatje…): [docs/GLOSSARY.md](docs/GLOSSARY.md).
+- Basis (stappen 0–10) en fase 1 (accounts, sync, TMDB en zoeken via de server) zijn af; de app praat met het échte Supabase-project. Fase 2 is voorbereid ([docs/plan-fase2.md](docs/plan-fase2.md)); het bouwen begint met de 8 open keuzes.
+- Tabs: Start, Ontdek, Zoeken, Vrienden (nu demo-inhoud), Profiel (je getallen, kijklijst, lijsten, favoriete makers, jaaroverzicht; intern heet de tab nog `cijfers`).
+- Een cijfer wordt intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
+- Clips (YouTube-trailers) staat uit (`flags.clips = false`). Laat dat zo: geen YouTube-speler in de app.
+- `public/privacy.html` is een concept-privacybeleid (met invulplekken) voor de versie met accounts.
+- Op `main` en GitHub Pages staat nog de oude app (één `index.html`). De nieuwe testversie gaat pas live in deel D (eigen domein en maildienst); de Pages-workflow start alleen met de hand.
 
 ## Doel
 
@@ -83,8 +84,8 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - iOS-app: `npm run ios` (bouwen, naar Xcode kopiëren, Xcode openen; daar ▶ op je iPhone) of `npm run ios:sim` (simulator). Pas `ios/` niet met de hand aan voor naam, versie, kleur, icoon, talen of draaistand: dat doet `tools/ios-native.mjs` vanzelf.
 - Testen op de iPhone als webapp: `npm run telefoon` (vaste link `http://<naam-van-de-Mac>.local:5173` op hetzelfde wifi); de rooktest (`tools/rooktest/`) gebruikt dezelfde server, met `--taal=en` voor de Engelse versie. De dev-server serveert `.env`, `backups/` en `.git` niet (`fs.deny` in `vite.config.js`): houd dat zo. Let op: `http://…local` is geen veilige context (geen https), dus daar ontbreken o.a. `crypto.randomUUID` (aangevuld in `core/uuid.js`) en `navigator.storage`; de rooktest op `localhost` merkt zoiets niet.
 - Grote taken: eerst een kort plan, dan in kleine stappen bouwen. Na elke werkende stap een git-commit met een duidelijke Nederlandse beschrijving.
-- `index.html` (op `main`) en `src/styles/oud.css` zijn erg groot: lees ze nooit in zijn geheel. Zoek met grep naar het stuk dat je nodig hebt en lees alleen dat deel.
-- Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`). Op `main` (oude app) nog: `VERSIE` in `sw.js` en `VERSION` in `index.html`.
+- `src/styles/oud.css` is erg groot: lees hem nooit in zijn geheel. Zoek met grep naar het stuk dat je nodig hebt en lees alleen dat deel.
+- Bij een zichtbare wijziging: `VERSION` in `src/app.config.js` ophogen. De service-worker-versie (`VERSIE`) maakt de build zelf (`tools/pwa-plugin.js`).
 - Na een JavaScript-wijziging: controleer de syntax (`npm run build`, en `npm test` voor de tests). Een hook (`.claude/hooks/na-bewerking.mjs`) draait na elke bewerking in `src/`, `test/` of `tools/` automatisch `npm run check`, `npm test` en `npm run regels` (architectuurregels, `tools/check-regels.mjs`); los een melding daarvan meteen op.
 - UI-teksten in het Nederlands, kort en vriendelijk.
 - Uitgangspunt: gebruikers hoeven nooit iets te doen om hun films en gegevens te behouden, en ook terugkerend onderhoud gaat automatisch (geen handwerk voor mij). Kan iets alleen met de hand, zeg dat dan en stel een automatische oplossing voor.

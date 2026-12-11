@@ -1,0 +1,57 @@
+# Begrippen
+
+Wat de woorden in KijkBoek betekenen. Gebruik ze precies zo in teksten in de app, in de docs en in de code.
+Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Films en jij
+
+- **Film**: een film van TMDB, een eigen film of een makers-film.
+- **Eigen film**: een film die je zelf toevoegt omdat hij niet op TMDB staat. Alleen jij ziet hem.
+- **Cijfer**: de sterren (0,5–5,0) die je aan een film geeft. Niet de statistieken: die heten *getallen*.
+- **Kijkbeurt**: één keer dat je een film hebt gezien, met de datum en eventueel een cijfer en een review.
+  Een film kan meerdere kijkbeurten hebben (opnieuw gekeken).
+- **Dagboek**: al je kijkbeurten op datum, per jaar. Het **jaaroverzicht** vat één jaar samen.
+- **Review**: wat je bij een kijkbeurt over de film schrijft.
+- **Kijklijst**: films die je nog wilt zien. Er is er één per persoon.
+- **Lijst**: een eigen verzameling films met een naam die je zelf maakt (bijv. "Beste horror"). De kijklijst is
+  geen lijst.
+- **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
+  terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
+- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien").
+- **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
+  ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
+  begrip, geen twee.
+- **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
+
+## Ontdekken
+
+- **Ontdek**: één pagina met films die je anders niet snel vindt. In Nederland bepaalt de ontwikkelaar zelf alles
+  wat erop staat.
+- **Plank**: een rij op Ontdek of Start met een titel (bijv. "Nieuw talent").
+- **Ontdek-item**: één ding op een plank: een TMDB-film óf een makers-item.
+- **Makers-item**: een film van een (jonge) maker die niet op TMDB hoeft te staan. De maker stuurt de gegevens op
+  en de ontwikkelaar voert ze zelf in, pas na schriftelijke toestemming van de maker. Je kunt een makers-film op je
+  kijklijst zetten en beoordelen, net als een andere film.
+- **Suggesties** ("Waar heb je zin in?"): vaste ingangen op Zoeken die elke week wisselen, voor iedereen gelijk.
+  Ze gaan niet over jouw smaak.
+
+## Anderen (fase 2)
+
+- **Vriend**: iemand met wie je wederzijds bevriend bent: jullie zeiden allebei ja. Er is nooit eenzijdig volgen.
+- **Vriendschapsverzoek**: de vraag om vrienden te worden; de ander kan ja of nee zeggen.
+- **Activiteit**: wat je vrienden kijken en beoordelen.
+- **Chat**: berichten tussen twee vrienden. Een **groep** is een chat met meer mensen.
+- **Filmmaatje**: iemand met een vergelijkbare smaak, berekend uit alleen jullie eigen sterren. Geen vriend en
+  niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
+- **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.
+
+## De app zelf
+
+- **Maatje**: het figuurtje van de app (de klapper of de spoel). In teksten in de app heet het altijd "maatje",
+  nooit "mascotte".
+- **Account**: je inlog met e-mail en wachtwoord. Je films staan daardoor veilig en op elke telefoon.
+- **Alles wissen**: je films, cijfers, lijsten en voorkeuren weg, om opnieuw te beginnen. Je account blijft bestaan.
+- **Account verwijderen**: alles weg, ook het account zelf. Daarna kun je niet meer inloggen.
+- **Mijn gegevens downloaden**: een bestand met alles wat de app over je bewaart (AVG).
+- **Backup**: alleen voor de ontwikkelaar tijdens het bouwen. Gebruikers maken nooit zelf een backup; hun gegevens
+  staan automatisch in hun account.

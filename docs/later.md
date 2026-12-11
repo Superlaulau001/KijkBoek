@@ -121,7 +121,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met wat ervoor nodig is:
 
-- **Gedaan (12 december, test- en echt project):** zoekopdrachten van de Letterboxd-import (`/search/movie` met titel en jaar, `isImportZoek` in `supabase/functions/tmdb/regels.js`) komen compact en 30 dagen in `tmdb_cache`. Veel gebruikers importeren dezelfde bekende films, dus dan hoeft alleen de eerste naar TMDB. Gewone zoekopdrachten blijven buiten de database.
+- **Gedaan (11 december, test- en echt project):** zoekopdrachten van de Letterboxd-import (`/search/movie` met titel en jaar, `isImportZoek` in `supabase/functions/tmdb/regels.js`) komen compact en 30 dagen in `tmdb_cache`. Veel gebruikers importeren dezelfde bekende films, dus dan hoeft alleen de eerste naar TMDB. Gewone zoekopdrachten blijven buiten de database.
 - **Server, vraagt akkoord (deploy):** de rem in de functie `tmdb` (8 tegelijk naar TMDB per instantie) naar 12–16, als imports van duizenden films te lang duren. TMDB staat ongeveer 40–50 per seconde toe; de rem respecteert 429 al.
 - Ter info, capaciteit: een import van 3.000 films kost ongeveer 350 aanroepen van de functie `tmdb` (zoeken en daarna filmgegevens, in bundels van 20). Supabase Free heeft 500.000 aanroepen per maand voor de hele organisatie (echt en testproject samen), Pro 2 miljoen (daarna $2 per miljoen). Met bundels van 50 zou dat ongeveer 140 zijn, maar elke aanroep doet dan meer werk (CPU-limiet van een functie): eerst meten. Houd het verbruik in de gaten zodra er echte gebruikers zijn.
 - Een lijst bewaart zijn films als één jsonb (`lijsten.items`, hooguit 1 MB ≈ 25.000 films). Wordt dat ooit te klein: een eigen tabel `lijst_items`. Nu niet nodig.
@@ -134,3 +134,19 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 
 - Nog ±20 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
 - In de iOS-app telt het Bedieningspaneel of de appkiezer ook als 'achtergrond': bij terugkomen synchroniseert de app meteen. Dat is goedkoop (alleen wat er veranderd is), maar wordt het ooit te vaak, dan een korte rem in `core/sessie.js`.
+
+## Voorstel: interne naam van de Profiel-tab `cijfers` → `profiel` (wacht op akkoord, 11 december)
+
+De tab heet in de app al "Profiel", maar intern nog `cijfers`. Dat botst met het begrip *cijfer* (de sterren, zie
+[GLOSSARY.md](GLOSSARY.md)). Voorstel, in één commit:
+
+- Tab-id `cijfers` → `profiel`: `registerTab` in `features/profiel/index.js`, `core/shell.js` (`kijkFrom`),
+  `features/persoon/actions.js`, `features/lijsten/logic.js` (`built.cijfers`), de sectie `#v-cijfers` in
+  `index.html` en vier selectors in `oud.css`, de tekstsleutel `tab.cijfers` (nl + en), het icoon `cijfers` in
+  `ui/icon.js`, de opmerkingen in `features/profiel/*`, en de rooktest (`rook.mjs`, `webkit/stappen.mjs`).
+- **Veilig:** de tabstand (scrollplek, laatst geopende tab) staat alleen in het geheugen (`core/tabstand.js`, 2
+  minuten), niet in opslag of in het account; er zijn geen links of routes met `cijfers`. Na een update begint de
+  app dus gewoon op Start, zonder iets om te zetten.
+- Niet hernoemen: `mascotte.cijfers` (een tekst over je aantal films) en de opslag van cijfers zelf (`rating`).
+- Gevolg: de stapnamen in de rooktest veranderen (`tab-cijfers` → `tab-profiel`), dus de eerstvolgende vergelijking
+  met een oude referentie toont die namen als verschil.
