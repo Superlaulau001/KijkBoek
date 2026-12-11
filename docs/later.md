@@ -116,3 +116,15 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
   meer posters naast elkaar, film en lijst naast elkaar). Dan kost de website achteraf een paar uur in plaats van 1–3 dagen.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
+
+## Grote bibliotheken (nacht van 11 december)
+
+Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met wat ervoor nodig is:
+
+- **Server, vraagt akkoord (deploy):** zoekopdrachten van de Letterboxd-import (`/search/movie` met `primary_release_year`) ook in `tmdb_cache` bewaren. Veel gebruikers importeren dezelfde bekende films, dus dan hoeft maar de eerste naar TMDB. Nu bewust niet in de database (`inDatabase` in `supabase/functions/tmdb/regels.js`): zoekopdrachten zijn eindeloos gevarieerd. Alleen voor de import-vorm (titel + jaar) zou het de tabel beperkt laten groeien; eerst meten met `tmdb_teller` hoeveel imports er zijn.
+- **Server, vraagt akkoord (deploy):** de rem in de functie `tmdb` (8 tegelijk naar TMDB per instantie) naar 12–16, als imports van duizenden films te lang duren. TMDB staat ongeveer 40–50 per seconde toe; de rem respecteert 429 al.
+- Ter info, capaciteit: een import van 3.000 films kost ongeveer 350 aanroepen van de functie `tmdb` (zoeken en daarna filmgegevens, in bundels van 20). Supabase Free heeft 500.000 aanroepen per maand voor de hele organisatie (echt en testproject samen), Pro 2 miljoen (daarna $2 per miljoen). Met bundels van 50 zou dat ongeveer 140 zijn, maar elke aanroep doet dan meer werk (CPU-limiet van een functie): eerst meten. Houd het verbruik in de gaten zodra er echte gebruikers zijn.
+- Een lijst bewaart zijn films als één jsonb (`lijsten.items`, hooguit 1 MB ≈ 25.000 films). Wordt dat ooit te klein: een eigen tabel `lijst_items`. Nu niet nodig.
+- Import: zolang de app open is, pauzeert en hervat hij vanzelf. Wordt de app tijdens een import gesloten, dan blijft wat al bewaard is (per 300 films) staan en moet je het bestand nog eens kiezen; dat voegt de rest toe, zonder dubbelingen. Eventueel later: het bestand onthouden en na het openen vanzelf verdergaan.
+- Eigen films hebben geen jaar. Bij nog eens importeren herkent de import een eigen film daarom alleen aan de titel; staan er twee eigen films met dezelfde titel, dan komt er een nieuwe bij. Met een jaarveld (ook in `films_v3` op de server) kan dat netjes.
+- `core/venster`: de afstand tussen blokken (16 px, gelijk aan de rijafstand van `.g4grid` in `oud.css`) in de ontwerpfase als token voor allebei.
