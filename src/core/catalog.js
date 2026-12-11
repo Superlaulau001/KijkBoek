@@ -73,15 +73,18 @@ export function search(q) {
   const words = nq.split(' '), cq = nq.replace(/ /g, '');
   const hits = [];
   const tier = (n, c) => n === nq || c === cq ? 0 : n.startsWith(nq) || c.startsWith(cq) ? 1 : (' ' + n).includes(' ' + words[0]) ? 2 : 3;
-  const mine = new Set();
+  // je eigen films (onder hun eigen naam) tellen gewoon mee, zonder voorrang: ze staan op hun plek in de filmlijst (populair
+  // eerst); een eigen film die niet in de filmlijst staat, komt achteraan bij even goede treffers
+  const mine = new Map();
   for (const d of store.films.all()) {
-    const n = norm(d.t), c = n.replace(/ /g, '');   // je eigen films, onder hun eigen naam
-    if (words.every(w => n.includes(w)) || c.includes(cq)) { mine.add(d.id); hits.push({ f: { id: d.id, t: d.t, custom: !!d.custom }, k: tier(n, c) - 4, i: -1 }) }
+    const n = norm(d.t), c = n.replace(/ /g, '');
+    if (words.every(w => n.includes(w)) || c.includes(cq)) { const h = { f: { id: d.id, t: d.t, custom: !!d.custom }, k: tier(n, c), i: Infinity }; mine.set(d.id, h); hits.push(h) }
   }
   const { N, C, films } = catalog;
   for (let i = 0; i < N.length; i++) {
-    const n = N[i];
-    if ((words.every(w => n.includes(w)) || (cq.length > 3 && C[i].includes(cq))) && !mine.has(films[i].id)) { hits.push({ f: films[i], k: tier(n, C[i]), i }); if (hits.length >= 3000) break }
+    const n = N[i], eigen = mine.get(films[i].id);
+    if (eigen) { eigen.i = i; continue }
+    if ((words.every(w => n.includes(w)) || (cq.length > 3 && C[i].includes(cq)))) { hits.push({ f: films[i], k: tier(n, C[i]), i }); if (hits.length >= 3000) break }
   }
   hits.sort((a, b) => a.k - b.k || a.i - b.i);
   return hits.map(h => h.f);

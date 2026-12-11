@@ -32,7 +32,7 @@ export function onlineSearch(done) {
 export function resetQuery() { S.q = ''; onl = { q: '', res: [] }; S.limit = 50 }
 /** Status van de catalogus: 'ok' | 'laden' | 'fout' | 'verlopen' (films.json te oud: alleen online zoeken), en het aantal films. */
 export const catalogInfo = () => ({ state: catalog.state, n: catalog.films.length });
-/** Resultaten voor S.q: {wacht:'laden'|'fout'|'online'|'offline'} of {rows:[{f, sub}], meer}. Eerst je eigen films, dan TMDB, dan de rest. */
+/** Resultaten voor S.q: {wacht:'laden'|'fout'|'online'|'offline'} of {rows:[{f, sub}], meer}. Eerst TMDB (in hun volgorde), dan de rest. */
 export function results() {
   if (catalog.state === 'verlopen') {   // geen filmlijst: eigen films + TMDB-zoeken
     const q = S.q.trim(), eigen = search(S.q).length;
@@ -40,10 +40,10 @@ export function results() {
     else if (q.length >= 2 && onl.q !== q && !eigen) return { wacht: 'online' };
   } else if (catalog.state !== 'ok' && !catalog.films.length && !onl.res.length) return { wacht: catalog.state === 'laden' ? 'laden' : 'fout' };
   const local = search(S.q); let all = local;
+  // de volgorde van TMDB (de beste treffer bovenaan), daarna wat alleen lokaal gevonden is; een film die je al zag krijgt geen voorrang
   if (onl.q === S.q.trim() && onl.res.length) {
-    const mine = local.filter(f => S.docs.has(keyOf(f.id))), ids = new Set(mine.map(f => f.id));
-    const on = onl.res.filter(id => !ids.has(id)).map(id => { ids.add(id); return filmOf(id) });
-    all = [...mine, ...on, ...local.filter(f => !ids.has(f.id))];
+    const ids = new Set(onl.res);
+    all = [...onl.res.map(filmOf), ...local.filter(f => !ids.has(f.id))];
   }
   const shown = all.slice(0, S.limit), seen = new Map();
   shown.forEach(f => { const n = norm(f.t); seen.set(n, (seen.get(n) || 0) + 1) });
