@@ -1,5 +1,5 @@
 // Feature profiel: de tab 'cijfers' (je getallen, films, jaren). Sorteren en wisselen via data-sort / data-cv.
-import { $ } from '../../core/dom.js';
+import { $, stopScroll } from '../../core/dom.js';
 import { registerTab } from '../../core/router.js';
 import { registerAttrs } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
@@ -12,5 +12,5 @@ addTexts('nl', nl, 'profiel'); addTexts('en', en, 'profiel');
 registerTab({ id: 'cijfers', view: viewRatings, order: 50 });
 registerAttrs({
   sort(b, e, v) { S.sort = v; render() },
-  cv(b, e, v) { if (S.cv !== v) { S.cv = v; render(); $('#scroller').scrollTo(0, 0) } }
+  cv(b, e, v) { if (S.cv !== v) { S.cv = v; render(); stopScroll($('#scroller'), 0) } }
 });

@@ -1,5 +1,5 @@
 // Zoeken: typen, filters kiezen en weghalen, bladeren, en 'Raad een film aan'.
-import { $ } from '../../core/dom.js';
+import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, stackSize } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
@@ -14,7 +14,7 @@ import { renderResults, brDone, kprof } from './screen.js';
 import { fresHtml } from './sheets.js';
 
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
-function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); $('#scroller').scrollTo(0, 0) }
+function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0) }
 const zet = f => { S.flt = f; brChanged() };
 
 let sugBusy = false;

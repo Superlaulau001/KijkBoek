@@ -3,7 +3,7 @@
 // tab wordt pas opnieuw getekend als hij zichtbaar wordt (of op de achtergrond, via prerender).
 // Features haken in via router.registerTab({id, view, refresh?, enabled?}) en onRender().
 import { APP_NAME } from '../app.config.js';
-import { $, zetHtml } from './dom.js';
+import { $, zetHtml, stopScroll } from './dom.js';
 import { t } from './i18n/index.js';
 import { tabs, navTabs, getTab } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
@@ -63,7 +63,7 @@ export function render(force = true) {
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'cijfers' ? 'cijfers' : 'browse';
-  if (S.tab !== id) { feedback('tab-wissel'); S.tab = id; render(false); $('#scroller').scrollTo(0, 0) }
+  if (S.tab !== id) { feedback('tab-wissel'); S.tab = id; render(false); stopScroll($('#scroller'), 0) }   // vorige tab rolt niet door
   else { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }) }
 }
 

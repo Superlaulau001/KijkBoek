@@ -2,7 +2,7 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $, zetHtml } from './dom.js';
+import { $, zetHtml, stopScroll } from './dom.js';
 import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
@@ -35,7 +35,8 @@ export function openSheet(html, opt = {}) {
   p.className = 'panel' + (opt.hero !== undefined ? ' tinted' : '') + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : ''); p.style.removeProperty('--tintsoft');
   zetHtml(p, (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html);
   if (s.hidden) {
-    p.scrollTop = 0; s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
+    stopScroll(p, 0); stopScroll($('#scroller'), $('#scroller').scrollTop);   // de pagina eronder rolt niet door
+    s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
   }
 }
@@ -52,12 +53,12 @@ export function show(desc, { replace = false, fresh = false } = {}) {
   if (fresh || $('#sheet').hidden) stack = [];
   if (replace) stack.pop();
   if (push) stack[stack.length - 1].sc = $('#panel').scrollTop;
-  stack.push(desc); drawTop(); $('#panel').scrollTop = 0;
+  stack.push(desc); drawTop(); stopScroll($('#panel'), 0);
   if (push) navAnim('navin');
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); $('#panel').scrollTop = d.sc || 0; navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), d.sc || 0); navAnim('navback') }
 
 /** Teken het bovenste sheet opnieuw. */
 export function drawTop() { const d = topS(); getSheet(d.k)(d) }
@@ -86,19 +87,32 @@ export function refreshSheet() {
 registerActions({ close: () => closeSheet(), back: () => back() });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
 
+/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */
+export const VEEG_DREMPEL = 8;
+
 /* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
 export function initSheetSwipe() {
-  const p = $('#panel'), sc = $('.scrim'); let y0 = null, dy = 0, drag = false, pts = [], ph = 0, raf = 0;
+  const p = $('#panel'), sc = $('.scrim'); let y0 = null, x0 = 0, zijwaarts = false, dy = 0, drag = false, pts = [], ph = 0, raf = 0;
   const paint = () => { raf = 0; p.style.transform = `translate3d(0,${dy}px,0)`; sc.style.opacity = String(Math.max(0, 1 - dy / ph)) };
+  const begin = y => { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
   p.addEventListener('touchstart', e => {
-    if (e.touches.length > 1 || e.target.closest('input,textarea,.range,.step,.hscroll,.starbox,#srow')) { y0 = null; return }
-    y0 = e.touches[0].clientY; dy = 0; drag = false; pts = [[performance.now(), y0]];
+    const el = e.target;
+    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll') || (el.closest('input') && !el.closest('.range'))) { y0 = null; return }
+    // sterren en cijferbalk: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
+    zijwaarts = !!el.closest('.starbox,#srow,.range');
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];
   }, { passive: true });
   p.addEventListener('touchmove', e => {
     if (y0 === null) return;
     const y = e.touches[0].clientY, d = y - y0;
+    if (!drag && zijwaarts) {
+      const dx = Math.abs(e.touches[0].clientX - x0);
+      if (Math.max(dx, Math.abs(d)) <= VEEG_DREMPEL) return;                    // richting nog niet duidelijk
+      if (dx >= Math.abs(d) || d < 0 || p.scrollTop > 0) { y0 = null; return }  // beoordelen of omhoog: niet het sheet
+      begin(y);
+    }
     if (!drag) {
-      if (d > 3 && p.scrollTop <= 0) { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' }
+      if (d > 3 && p.scrollTop <= 0) begin(y)
       else if (d < -3 || p.scrollTop > 0) { y0 = null; return }
       else { if (p.scrollTop <= 0 && d > 0) e.preventDefault(); return }
     }

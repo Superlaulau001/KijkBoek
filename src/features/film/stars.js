@@ -1,10 +1,12 @@
 // De sterren op het filmscherm: tikken of vegen = halve sterren, de balk eronder = per 0,1 ster,
-// pijltjestoetsen = halve ster. Tijdens het beoordelen schuift het venster niet mee.
+// pijltjestoetsen = halve ster. Het cijfer telt pas als je loslaat (niet als je vinger even stilstaat). Veeg je vooral
+// omhoog of omlaag (sheet dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
 import { $ } from '../../core/dom.js';
 import { fmtR } from '../../core/format.js';
 import { colorOf } from '../../core/rating-color.js';
 import { cur, clampRating } from './logic.js';
 import { feedback } from '../../core/feedback/index.js';
+import { VEEG_DREMPEL } from '../../core/sheets.js';
 
 export function paintStars(v) {
   const box = $('#stars'); if (!box) return;
@@ -25,7 +27,9 @@ export const bijZetten = fn => { naZetten = fn; };
 export function setRt(v, from) {
   const c = cur(); if (!c) return;
   const oud = c.rt; c.rt = clampRating(v);
-  if (from && c.rt !== oud) { feedback('ster-tik'); naCijfer() }   // alleen als de waarde echt verandert, niet bij elke beweging
+  if (g && g.richting === 'v' && from) { c.rt = oud; const r = $('#rng'); if (r) r.value = oud; return }   // geen beoordeling
+  // trillen alleen als de waarde echt verandert; bewaren pas bij loslaten (tijdens een aanraking: klaar() doet dat)
+  if (from && c.rt !== oud) { feedback('ster-tik'); if (!g) naCijfer() }
   const r = $('#rng'); if (r && from !== 'rng') r.value = c.rt;
   paintStars(c.rt); naZetten(c.rt);
 }
@@ -38,18 +42,57 @@ export function rollStars(from, to) {
   paintStars(from); requestAnimationFrame(step);
 }
 
-let starDrag = false;
+let g = null;   // de aanraking: {bron: 'stars' | 'rng', x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
+
 function starFromX(e) {
   const row = $('#srow'); if (!row) return; const r = row.getBoundingClientRect();
   const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setRt(Math.max(10, Math.ceil(f * 10) * 10), 'stars');
 }
+const terug = () => { const c = cur(); if (c && g && c.rt !== g.start) setRt(g.start) };   // zonder 'from': niets bewaren
+
+let balkStart = null;   // cijfer vóór het schuiven aan de balk (voor 'change' bij loslaten)
+function begin(e, bron) {
+  const c = cur(); if (!c) return;
+  g = { bron, x0: e.clientX, y0: e.clientY, start: c.rt, richting: null, id: e.pointerId };
+  if (bron === 'rng') balkStart = c.rt;
+}
+function beweeg(e) {
+  if (!g || e.pointerId !== g.id) return;
+  if (!g.richting) {
+    const dx = Math.abs(e.clientX - g.x0), dy = Math.abs(e.clientY - g.y0);
+    if (Math.max(dx, dy) <= VEEG_DREMPEL) return;
+    g.richting = dx >= dy ? 'h' : 'v';
+    if (g.richting === 'v') { terug(); return }
+  }
+  if (g.richting === 'h' && g.bron === 'stars') starFromX(e);
+}
+function klaar(e, afgebroken) {
+  if (!g || e.pointerId !== g.id) return;
+  if (afgebroken && g.bron === 'rng' && g.richting !== 'v') { g = null; return }   // de balk zelf nam het over: 'change' bewaart
+  const c = cur();
+  if (c) {
+    if (afgebroken || g.richting === 'v') terug();
+    else { if (g.bron === 'stars' && !g.richting) starFromX(e); if (c.rt !== g.start) { g = null; naCijfer() } }   // tik of veeg: nu bewaren
+  }
+  g = null;
+}
 
 export function initStars() {
-  document.addEventListener('pointerdown', e => { if (!cur() || !e.target.closest('#srow')) return; e.preventDefault(); starDrag = true; starFromX(e) });
-  document.addEventListener('pointermove', e => { if (starDrag) starFromX(e) });
-  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { starDrag = false }));
-  /* tijdens het beoordelen staat het venster vast: vegen over sterren of balk schuift niets mee */
-  document.addEventListener('touchmove', e => { if (starDrag || (e.target.closest && e.target.closest('#srow,.starbox') && !e.target.closest('.range'))) e.preventDefault() }, { passive: false });
+  document.addEventListener('pointerdown', e => {
+    if (!cur()) return;
+    if (e.target.closest('#srow')) { e.preventDefault(); begin(e, 'stars') } else if (e.target.id === 'rng') begin(e, 'rng');
+  });
+  document.addEventListener('pointermove', beweeg);
+  document.addEventListener('pointerup', e => klaar(e, false));
+  document.addEventListener('pointercancel', e => klaar(e, true));   // de browser nam het over (scrollen): geen beoordeling
+  // de balk losgelaten: bewaren als het cijfer anders is dan ervoor (ook als de aanraking hierboven al bewaarde: dat wordt één keer)
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'rng') return;
+    const c = cur(); if (c && !g && balkStart !== null && c.rt !== balkStart) naCijfer();
+    balkStart = null;
+  });
+  /* tijdens het vegen over de sterren schuift het venster niet mee */
+  document.addEventListener('touchmove', e => { if (g && g.bron === 'stars' && g.richting === 'h') e.preventDefault() }, { passive: false });
   document.addEventListener('keydown', e => {
     const c = cur(); if (!c || e.target.id !== 'srow') return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setRt(c.rt + 10, 'stars') }

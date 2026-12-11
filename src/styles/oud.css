@@ -215,7 +215,7 @@ textarea.field{min-height:92px;resize:vertical;line-height:1.4}
 input[type=date].field{min-height:48px;display:block}
 .si{display:inline-block;width:.6em;height:.6em;fill:currentColor;margin-right:.1em;vertical-align:.02em}
 .starbox{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
-.srow{display:flex;gap:4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:4px 0}
+.srow{display:flex;gap:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;padding:4px 0}
 .srow:focus-visible{outline:2px solid var(--straal);outline-offset:4px;border-radius:8px}
 .st{position:relative;width:46px;height:46px;display:block}
 .st svg{position:absolute;left:0;top:0;width:46px;height:46px;fill:var(--zaal2);stroke:var(--rand);stroke-width:1}

@@ -76,7 +76,7 @@ function bewaarStraks(c, wat, ms) {
     if (cur() === c && !(a && a.id === 'rev')) drawKeep();   // kop ('Je cijfer') bijwerken, niet midden in het typen
   }, ms);
 }
-bijCijfer(() => { const c = cur(); if (c) bewaarStraks(c, 'cijfer', 600) });
+bijCijfer(() => { const c = cur(); if (c) bewaarStraks(c, 'cijfer', 250) });   // pas na loslaten (stars.js)
 
 // invoer op het filmscherm: balk, schakelaar 'opnieuw gekeken', datum en review
 document.addEventListener('input', e => {
