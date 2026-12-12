@@ -14,6 +14,8 @@
 // geen vrienden en is er niets geblokkeerd. A mag niet merken dat B hem blokkeert.
 // Profiel van een ander (S3): B ziet de testfilm van A (A wordt openbaar gezet), met cijfer en datum, maar nooit de
 // reviewtekst of extra; tijdens de blokkade ziet A het profiel van B niet.
+// Reviews (S4): A zet een tweede kijkbeurt met een openbare review; B ziet die onder de film en in films_van, de
+// privé review nooit.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -57,9 +59,10 @@ for (const t of TABELLEN) {
   check(!!m.error, 'anoniem kan geen profiel maken');
   for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
     ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}],
-    ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }]]) {
+    ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }],
+    ['reviews_van_film', { film_key: 'm550', vrienden: false }]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9/10 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9/10/11 staat nog niet op de server)' : ''));
   }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
@@ -74,7 +77,7 @@ const A = await login(env.KB_A_EMAIL, env.KB_A_WW, 'A'), B = await login(env.KB_
 if (A.id === B.id) { console.error('A en B zijn hetzelfde account.'); process.exit(1) }
 
 const KEY = 'm999999' + String(Date.now()).slice(-3);   // TMDB-achtige key die geen echte film is
-const filmId = uuid(), logId = uuid(), lijstId = uuid();
+const filmId = uuid(), logId = uuid(), lijstId = uuid(), openLogId = uuid();
 const opruimen = [];
 try {
   console.log('— A zet testgegevens —');
@@ -149,6 +152,20 @@ try {
     check(!JSON.stringify(films).includes('geheime review') && films.every(f => !('extra' in f)), 'B ziet geen reviewtekst en geen extra van A');
     const lv = await B.c.rpc('lijsten_van', { naam: pa });
     check(!lv.error && lv.data.some(l => l.name === 'Lijst van A') && lv.data.every(l => !('extra' in l)), 'B ziet de lijsten van A, zonder extra');
+  }
+
+  console.log('— openbare reviews (S4) —');
+  {
+    const k = await A.c.rpc('sync_kijkbeurten', { rijen: [{ id: openLogId, film_key: KEY, d: '2026-12-11', r: 70, rev: 'openbare review van A', at: 2, openbaar: true }] });
+    check(!k.error && k.data?.[0]?.openbaar === true, 'A: openbare review bewaard', k.error?.message); opruimen.push([A, 'kijkbeurten', openLogId]);
+    const rv = await B.c.rpc('reviews_van_film', { film_key: KEY, vrienden: false });
+    check(!rv.error && rv.data.length === 1 && rv.data[0].rev === 'openbare review van A' && rv.data[0].gebruikersnaam === pa,
+      'B ziet onder de film alleen de openbare review van A', JSON.stringify(rv.data ?? rv.error));
+    const zelf = await A.c.rpc('reviews_van_film', { film_key: KEY, vrienden: false });
+    check(!zelf.error && zelf.data.length === 0, 'A ziet zijn eigen review niet bij die van anderen');
+    const fv = await B.c.rpc('films_van', { naam: pa, na: KEY.slice(0, -1) });
+    const tekst = JSON.stringify(fv.data ?? fv.error);
+    check(!fv.error && tekst.includes('openbare review van A') && !tekst.includes('geheime review'), 'B: films_van toont de openbare review, niet de privé', tekst.slice(0, 300));
   }
 
   console.log('— vriendschappen en blokkades (S2) —');
