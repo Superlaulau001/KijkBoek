@@ -2,7 +2,7 @@
 
 Status: **concept.** Opgesteld op 11 december, na een rondgang door alle code rond vrienden (zie 'Uitgangspunt').
 Eerst de voorbereiding (N1–N9, per stap met akkoord van Laurens). De keuzes zijn op 12 december gemaakt (zie
-'Keuzes'); daarna volgt N8 (het volledige ontwerp). Elke stap die de database verandert of iets deployt vraagt apart akkoord.
+'Keuzes'); het volledige ontwerp (N8) staat in [ontwerp-fase2.md](ontwerp-fase2.md). Elke stap die de database verandert of iets deployt vraagt apart akkoord.
 Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) (twee gegevenslagen).
 
 ## Uitgangspunt (stand 11 december, versie 10.30)
@@ -34,7 +34,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | ✅ 11 december (10.34, alleen docs) |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | ✅ 11 december (regels 4 en 4b; `@supabase/` zelfs alleen in `core/auth/`) |
 | N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | ✅ 11 december (nl + en) |
-| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | keuzes gemaakt op 12 december; ontwerp volgt |
+| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | ✅ 12 december: [ontwerp-fase2.md](ontwerp-fase2.md) (concept; onderaan de kleine keuzes die Claude invulde) |
 | N9 | ARCHITECTURE: bericht-id uit de app, de server bepaalt tijd en volgorde; live alleen voor chat; 'sync is een no-op' weg | ✅ 11 december |
 
 Bewust niet nu: tabellen in de database (pas als de keuzes zijn gemaakt; elke migratie op beide projecten + Security
@@ -85,7 +85,7 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
   openbare reviews alleen via een vaste serverfunctie (alleen gebruikersnaam, weergavenaam, cijfer, tekst en datum),
   nooit rechtstreeks uit `kijkbeurten`. Moderatie (melden, woordfilter, automatisch verbergen) geldt ook hier.
 
-## Ontwerp (richting; wordt na de keuzes precies gemaakt)
+## Ontwerp (richting; uitgewerkt in [ontwerp-fase2.md](ontwerp-fase2.md); bij verschil geldt dat document)
 
 ### Twee soorten gedeelde gegevens
 
