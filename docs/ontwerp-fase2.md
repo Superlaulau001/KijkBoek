@@ -193,7 +193,7 @@ rooktest en iPhone → pas daarna (akkoord) het echte project.
 
 | Blok | Wat | Hangt af van |
 | --- | --- | --- |
-| **S1** | Profielen: tabel, `maak_profiel`, `zoek_profiel`, profiel kiezen, Instellingen openbaar/privé | — |
+| **S1** | Profielen: tabel, `maak_profiel`, `zoek_profiel`, profiel kiezen, Instellingen openbaar/privé. **S1a** (12 december): migratie 7 `profielen` + woordfilter, 47 pgTAP-tests (lokaal in PGlite ✓; nog niet op het testproject) | — |
 | **S2** | Vriendschappen en blokkades: verzoeken, code, accepteren, blokkeren; Vrienden-tab met echte vrienden | S1 |
 | **S3** | Profiel van een ander: `profiel_van`, `films_van`, `lijsten_van`; Profiel-logica met invoer | S2 |
 | **S4** | Reviews: kolom `openbaar`, review schrijven met keuze, `reviews_van_film`, eenmalige vraag | S1 |
