@@ -85,6 +85,8 @@ const lengte = v => (v == null ? 0 : JSON.stringify(v).length);
 const FILM_KEY = /^m[0-9]+$/;   // zelfde als films_key_vorm en kijkbeurten_key_vorm
 /** Bestaat de datum echt? (JavaScript maakt van 30 februari stilletjes 2 maart; de database weigert hem.) */
 const echteDatum = d => { const t = Date.parse(d + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(t) && new Date(t).toISOString().slice(0, 10) === d };
+/** Langste review die de database aanneemt (kijkbeurten_rev, migratie 1). Import en backup houden zich hieraan. */
+export const REVIEW_MAX = 20000;
 /** Zelfde grenzen als de checks in de database. Geeft een lijst met problemen (leeg = goed). */
 export function controleer(store, rij) {
   const f = [];
@@ -98,7 +100,7 @@ export function controleer(store, rij) {
   if (store === 'logs') {
     if (!FILM_KEY.test(rij.film_key || '')) f.push('film_key');
     if (!cijferOk(rij.r)) f.push('r');
-    if (rij.rev != null && String(rij.rev).length > 20000) f.push('rev');
+    if (rij.rev != null && String(rij.rev).length > REVIEW_MAX) f.push('rev');
     if (rij.d != null && !echteDatum(rij.d)) f.push('d');
   }
   if (store === 'lists') {

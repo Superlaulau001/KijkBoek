@@ -1,7 +1,7 @@
 // Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de
 // echte kijkdatum uit diary.csv, met het cijfer, de review en 'herkeken' zoals op Letterboxd. Films die
 // wel als gezien of beoordeeld staan maar niet in het dagboek, krijgen één kijkbeurt op de datum uit Letterboxd.
-import { store } from '../../core/store/index.js';
+import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate, recompute } from '../../core/films.js';
@@ -76,7 +76,7 @@ export function collectFilms(files) {
     let l = d ? x.logs.find(o => o.d === d && !o.rev) : null;
     if (!l && !d && x.logs.length) l = [...x.logs].sort(byDate)[x.logs.length - 1];
     if (!l) { const dd = d || okD(r.Date); if (!dd) return; l = { d: dd, r: stars(r.Rating), rev: '', at: atOf(r.Date, 1e6 + i) }; x.logs.push(l) }
-    l.rev = txt.slice(0, 1000)
+    l.rev = txt.slice(0, REVIEW_MAX)   // het typveld houdt 1.000 tekens aan, maar een import mag niets afknippen
   });
   ratings.forEach(r => { if (!r.Name) return; const x = film(r); x.rating = stars(r.Rating); x.rd = okD(r.Date) });
   watched.forEach(r => { if (!r.Name) return; const x = film(r); x.seen = true; x.wd = okD(r.Date) });

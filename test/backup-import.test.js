@@ -59,6 +59,11 @@ test('cleanDoc: rommel in getallen wordt geen NaN', () => {
   assert.equal(cleanDoc({ id: 1, t: 'x', rating: 73 }).rating, 74, 'gewone cijfers zoals altijd');
 });
 
+test('cleanDoc: een lange review blijft heel bij het terugzetten (vroeger na 1.000 tekens afgeknipt)', () => {
+  const rev = 'c'.repeat(3000);
+  assert.equal(cleanDoc({ id: 1, t: 'x', logs: [{ d: '2024-01-01', r: 80, rev, at: 1 }] }).logs[0].rev, rev);
+});
+
 test('goede backup: nieuwste wint, dubbele film één keer, fout in een onderdeel houdt de rest niet tegen', async () => {
   let gezien = 0;
   onBackupImport(() => { gezien++; throw new Error('kapot onderdeel') });

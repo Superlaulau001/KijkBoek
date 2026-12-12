@@ -28,7 +28,8 @@ import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, logsVan,
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
 let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat de server in de laatste ronde weigerde
-export const STOP_WACHT = { ms: 5000 };   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
+export const STOP_WACHT = { ms: 5000 };
+export { REVIEW_MAX } from './servervorm.js';   // langste review (import en backup houden die aan)   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
 
 const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gekozen maatje (features/mascotte)
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
