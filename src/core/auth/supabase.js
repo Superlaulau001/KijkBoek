@@ -122,6 +122,16 @@ export async function sessieAccount() {
   try { const r = await geefClient().auth.getSession(); return wie(r.data?.session) } catch (e) { return null }
 }
 
+/** Heeft Supabase een sessie, en van wie? → {id} | false (zeker geen sessie) | null (onbekend: offline met een verlopen
+ *  sessie, of een fout). Anders dan sessieAccount maakt dit dat onderscheid: alleen 'zeker geen' mag naar de inlogpoort. */
+export async function sessieVan() {
+  try {
+    const { data, error } = await geefClient().auth.getSession();
+    if (data && data.session) return { id: data.session.user ? data.session.user.id : null };
+    return error ? null : false;
+  } catch (e) { return null }
+}
+
 /** Toegangstoken van de huidige sessie (ververst zichzelf als hij bijna verloopt), voor de Edge Function tmdb. → tekst of null */
 export async function toegangsToken() {
   try { const r = await geefClient().auth.getSession(); return r.data?.session?.access_token || null } catch (e) { return null }

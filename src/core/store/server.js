@@ -38,7 +38,9 @@ export function maakServer(client) {
     async haal(tabel, { vanaf, naId, limiet }) {
       check(tabel);
       let v = client.from(tabel).select('*');
-      if (vanaf && naId) v = v.or(`updated_at.gt.${q(vanaf)},and(updated_at.eq.${q(vanaf)},id.gt.${q(naId)})`);
+      // gte zegt niets nieuws naast de or, maar zo leest de database de index (user_id, updated_at, id) meteen vanaf de
+      // cursor, in plaats van alle rijen van het account langs te gaan. Scheelt meer naarmate bibliotheken groeien.
+      if (vanaf && naId) v = v.gte('updated_at', vanaf).or(`updated_at.gt.${q(vanaf)},and(updated_at.eq.${q(vanaf)},id.gt.${q(naId)})`);
       else if (vanaf) v = v.gt('updated_at', vanaf);
       const { data, error } = await v.order('updated_at', { ascending: true }).order('id', { ascending: true }).limit(limiet);
       if (error) gooi(error, 'Ophalen van ' + tabel);

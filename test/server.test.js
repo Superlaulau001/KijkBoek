@@ -7,7 +7,7 @@ function nepClient(antwoord = { data: [], error: null }) {
   const log = [];
   const bouwer = (tabel) => {
     const b = { tabel, stappen: [] };
-    for (const m of ['select', 'or', 'gt', 'order', 'limit', 'maybeSingle']) b[m] = (...a) => { b.stappen.push([m, ...a]); return m === 'limit' || m === 'maybeSingle' ? Promise.resolve(antwoord) : b };
+    for (const m of ['select', 'or', 'gt', 'gte', 'order', 'limit', 'maybeSingle']) b[m] = (...a) => { b.stappen.push([m, ...a]); return m === 'limit' || m === 'maybeSingle' ? Promise.resolve(antwoord) : b };
     log.push(b); return b;
   };
   return { log, from: bouwer, rpc: async (naam, args) => { log.push({ rpc: naam, args }); return antwoord } };
@@ -28,7 +28,9 @@ test('haal: eerste keer alles, daarna na de cursor, daarna verder na (tijd, id)'
   await s.haal('films', { vanaf: '2026-12-10T12:00:00.123456+00:00', naId: null, limiet: 1000 });
   assert.deepEqual(c.log[1].stappen[1], ['gt', 'updated_at', '2026-12-10T12:00:00.123456+00:00']);
   await s.haal('films', { vanaf: '2026-12-10T12:00:00.123456+00:00', naId: 'abc', limiet: 1000 });
-  assert.deepEqual(c.log[2].stappen[1], ['or', 'updated_at.gt."2026-12-10T12:00:00.123456+00:00",and(updated_at.eq."2026-12-10T12:00:00.123456+00:00",id.gt."abc")']);
+  // gte (zelfde betekenis als de or) zodat de database de index vanaf de cursor leest
+  assert.deepEqual(c.log[2].stappen[1], ['gte', 'updated_at', '2026-12-10T12:00:00.123456+00:00']);
+  assert.deepEqual(c.log[2].stappen[2], ['or', 'updated_at.gt."2026-12-10T12:00:00.123456+00:00",and(updated_at.eq."2026-12-10T12:00:00.123456+00:00",id.gt."abc")']);
 });
 
 test('fout van de server: Error met code, zodat de sync het later opnieuw probeert', async () => {

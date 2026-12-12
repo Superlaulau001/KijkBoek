@@ -15,6 +15,8 @@ import { opOnline, opVoorgrond } from './levensloop.js';
 
 /** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
 export const UITLOG_WACHT_MS = 10e3;
+/** Zo lang wacht het opstarten hooguit op Supabase om te zien of de sessie er nog is; daarna gewoon verder. */
+export const SESSIE_WACHT = { ms: 5000 };
 
 const poort = [];
 /** De inlogpoort tonen als er niemand is ingelogd. fn() tekent hem (features/account). */
@@ -48,12 +50,27 @@ function afgemeld() {
   stopSync(); stopSync = () => {}; vergeet(); toonPoort();
 }
 
+/**
+ * Hoort de sessie van Supabase nog bij het onthouden account? Nee als er zeker geen sessie is (bijv. de app werd gesloten
+ * midden in het uitloggen) of als hij van een ander account is: dan zou de sync eeuwig mislukken, of onder het verkeerde
+ * account versturen. Onbekend (offline met een verlopen sessie, of Supabase te traag): ja, gewoon verder zoals altijd.
+ */
+async function sessieKlopt(account) {
+  const s = await binnenTijd(sb.sessieVan(), SESSIE_WACHT.ms);
+  if (s === false) return false;
+  return !(s && typeof s === 'object' && s.id && s.id !== account.id);
+}
+
 /** Bij het opstarten, na store.init(). Zonder flags.accounts: niets. Tests geven een nep-Supabase en nep-server mee. */
 export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
   sb = await laad(); if (server) naarServer = server;
   sb.bijAfgemeld(afgemeld);
-  const a = onthoudenAccount() || await sb.sessieAccount();
+  const onthouden = onthoudenAccount();
+  // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
+  // gaat mee als hetzelfde account weer inlogt.
+  if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
+  const a = onthouden || await sb.sessieAccount();
   if (!a) return toonPoort();
   onthoud(a);
   await koppel(a);

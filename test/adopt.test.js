@@ -27,6 +27,18 @@ test('leeg account: alles krijgt het account en gaat daarna omhoog; uuid\'s en a
   assert.equal(s.tabellen.films.size, 1); assert.equal(s.tabellen.kijkbeurten.size, 1); assert.equal(s.tabellen.lijsten.size, 1); assert.equal(s.tabellen.voorkeuren.size, 1);
 });
 
+test('server geeft minder rijen per keer dan gevraagd (max_rows): overzetten ziet toch alles en overschrijft niets nieuwers', async () => {
+  const s = nepServer({ user_id: 'acc-1', maxRijen: 300 }), aantal = 650, laatste = 'm' + aantal;
+  // op de server 650 films; de laatste heeft daar een nieuwer cijfer dan het toestel kent
+  const telefoon = nepToestel({ films_v3: Array.from({ length: aantal }, (_, i) => film('m' + (i + 1), { user_id: 'acc-1', rating: i === aantal - 1 ? 90 : 70, upd: 5 })) });
+  await syncEenKeer({ lokaal: telefoon.lokaal, server: s, cursors: telefoon.cursors }, NU);
+  assert.equal(s.tabellen.films.size, aantal);
+  const pwa = nepToestel({ films_v3: [film(laatste, { rating: 40, upd: 1 })] });
+  await adopteer({ lokaal: pwa.lokaal, server: s, kopie: kopieer() }, 'acc-1', NU);
+  assert.equal(pwa.st.films_v3.size, aantal, 'alle films van de server, niet alleen de eerste 300');
+  assert.equal(waarden(pwa.st.films_v3).find(f => f.key === laatste).rating, 90, 'de nieuwere versie van de server blijft');
+});
+
 test('account met gegevens: samenvoegen zonder verlies, server-gegevens blijven', async () => {
   const s = nepServer({ user_id: 'acc-1' });
   // eerst iets op de server zetten, zoals de iOS-app dat deed

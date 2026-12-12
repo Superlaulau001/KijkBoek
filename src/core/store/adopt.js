@@ -12,13 +12,18 @@ import { PAGINA } from './sync.js';
 
 export const KOPIE_DAGEN = 30;
 
+/** Alles van één tabel. Door tot een lege pagina, net als sync.js: geeft de server minder rijen per keer dan gevraagd
+ *  (max_rows in Supabase lager dan PAGINA), dan zou je anders rijen missen en zou overzetten nieuwere servergegevens
+ *  kunnen overschrijven. */
 async function alleVanServer(server, tabel) {
   const uit = []; let vanaf = null, naId = null;
   for (;;) {
     const p = await server.haal(tabel, { vanaf, naId, limiet: PAGINA });
+    if (!p.length) return uit;
     uit.push(...p);
-    if (p.length < PAGINA) return uit;
-    vanaf = p[p.length - 1].updated_at; naId = p[p.length - 1].id;
+    const z = p[p.length - 1];
+    if (z.updated_at === vanaf && z.id === naId) return uit;   // geen voortgang (kan niet): niet eindeloos blijven vragen
+    vanaf = z.updated_at; naId = z.id;
   }
 }
 
