@@ -12,6 +12,8 @@
 // staan (een profiel gaat alleen met het account weg); B mag van A alleen gebruikersnaam en weergavenaam vinden.
 // Vriendschappen en blokkades (S2): B vraagt A, A accepteert, B blokkeert A en deblokkeert weer; aan het eind zijn A en B
 // geen vrienden en is er niets geblokkeerd. A mag niet merken dat B hem blokkeert.
+// Profiel van een ander (S3): B ziet de testfilm van A (A wordt openbaar gezet), met cijfer en datum, maar nooit de
+// reviewtekst of extra; tijdens de blokkade ziet A het profiel van B niet.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -54,9 +56,10 @@ for (const t of TABELLEN) {
   const m = await anon.rpc('maak_profiel', { gebruikersnaam: 'anon_test', weergavenaam: 'x' });
   check(!!m.error, 'anoniem kan geen profiel maken');
   for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
-    ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}]]) {
+    ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}],
+    ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9/10 staat nog niet op de server)' : ''));
   }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
@@ -129,6 +132,25 @@ try {
   const intern = await B.c.rpc('naam_toegestaan', { tekst: 'x' });
   check(!!intern.error, 'B kan interne functies niet aanroepen');
 
+  console.log('— profiel van een ander (S3) —');
+  {
+    await A.c.from('profielen').update({ openbaar: true }).eq('user_id', A.id);
+    const pv = await B.c.rpc('profiel_van', { naam: pa });
+    check(!pv.error && pv.data[0]?.films_zichtbaar === true && pv.data[0]?.kijklijst_zichtbaar === false, 'B ziet het openbare profiel van A, zonder kijklijst', JSON.stringify(pv.data ?? pv.error));
+    let films = [], na = null;
+    for (;;) {   // per pagina, tot een lege pagina
+      const r = await B.c.rpc('films_van', { naam: pa, na });
+      if (r.error) { check(false, 'B: films van A ophalen', r.error.message); break }
+      if (!r.data.length) break;
+      films = films.concat(r.data); na = r.data.at(-1).key;
+    }
+    const fm = films.find(f => f.key === KEY);
+    check(fm?.rating === 80 && fm.kijkbeurten?.[0]?.d === '2026-12-10', 'B ziet de testfilm van A met cijfer en kijkdatum', JSON.stringify(fm));
+    check(!JSON.stringify(films).includes('geheime review') && films.every(f => !('extra' in f)), 'B ziet geen reviewtekst en geen extra van A');
+    const lv = await B.c.rpc('lijsten_van', { naam: pa });
+    check(!lv.error && lv.data.some(l => l.name === 'Lijst van A') && lv.data.every(l => !('extra' in l)), 'B ziet de lijsten van A, zonder extra');
+  }
+
   console.log('— vriendschappen en blokkades (S2) —');
   try {
     await A.c.rpc('verwijder_vriend', { naam: pb }); await B.c.rpc('deblokkeer', { naam: pa });   // schone start
@@ -156,6 +178,8 @@ try {
     check(terug.error?.message === 'niet-gevonden', 'A krijgt bij een verzoek aan B alleen niet-gevonden', terug.error?.message);
     const lijst = await B.c.rpc('geblokkeerden');
     check(lijst.data?.some(r => r.gebruikersnaam === pa), 'B ziet A in zijn lijst met geblokkeerden');
+    const pv = await A.c.rpc('profiel_van', { naam: pb });
+    check(!pv.error && pv.data.length === 0, 'A ziet het profiel van B niet tijdens de blokkade', pv.error?.message);
   } finally {
     const d = await B.c.rpc('deblokkeer', { naam: pa }); await A.c.rpc('verwijder_vriend', { naam: pb });
     check(!d.error, 'opgeruimd: blokkade en vriendschap van A en B');
