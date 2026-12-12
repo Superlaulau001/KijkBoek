@@ -35,5 +35,7 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
   verwijderen, blokkeren. Alleen in het geheugen, per account; anderen alleen als gebruikersnaam + weergavenaam.
 - `anderen.js`: het profiel van een ander (blok S3): profiel, films (per pagina tot een lege pagina) en lijsten,
   precies zoals de server ze geeft (die beslist wat je mag zien).
+- `reviews.js`: openbare reviews van anderen onder een film (blok S4), per pagina, vrienden apart van anderen. Je
+  eigen review openbaar maken gaat níet hier: dat is een veld (`openbaar`) van je kijkbeurt in `core/store`.
 - `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). Alleen in het geheugen, per account; geen
   opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.

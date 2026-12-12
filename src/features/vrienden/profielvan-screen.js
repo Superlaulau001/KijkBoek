@@ -12,7 +12,9 @@ import { posterBadge } from '../../ui/stars.js';
 import { card4, phHtml } from '../film/parts.js';
 import { listCover } from '../lijsten/screen.js';
 import { persoon, sindsDatum } from './echt-logic.js';
-import { profielVanStand, laadProfielVan, statsVan, filmsVan, lijstenVan, lijstVan, titelVan, EERST } from './profielvan-logic.js';
+import { profielVanStand, laadProfielVan, statsVan, filmsVan, lijstenVan, lijstVan, titelVan, reviewsVan, EERST } from './profielvan-logic.js';
+import { reviewsAan } from '../reviews/logic.js';
+import { reviewInProfiel } from '../reviews/screen.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
 const knop = (label, attr, naam, variant = '') => button({ label: tk(label), variant, attrs: { ['data-' + attr]: naam } });
@@ -32,6 +34,22 @@ function getallen(s, kijklijst) {
 function lijstenRij(naam) {
   const ls = lijstenVan(naam); if (!ls.length) return '';
   return `<h2 class="sec">${tk('pv.lijsten')}</h2><div class="hscroll lists">${ls.map(L => `<button class="lcard" data-pv-lijst="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${t('lijsten.aantal', { n: L.items.length })}</small></button>`).join('')}</div>`;
+}
+
+/** Openbare reviews (S4): de nieuwste drie, en een knop naar de sheet 'reviewsVan' met alles. */
+const IN_PROFIEL = 3, PER_KEER = 50;
+function reviewsDeel(naam) {
+  const alle = reviewsAan() ? reviewsVan(naam) : []; if (!alle.length) return '';
+  return `<h2 class="sec">${t('reviews.inProfiel')}</h2><div class="revs">${alle.slice(0, IN_PROFIEL).map(reviewInProfiel).join('')}</div>
+  ${alle.length > IN_PROFIEL ? `<div class="acts">${button({ label: t('reviews.alle', { n: alle.length }), act: 'pvReviews' })}</div>` : ''}`;
+}
+
+/** Sheet 'reviewsVan': alle openbare reviews van iemand, per PER_KEER. desc: {naam, weergavenaam, n} */
+export function drawReviewsVan(desc) {
+  const alle = reviewsVan(desc.naam), n = desc.n || PER_KEER;
+  openSheet(`<h3 class="mq">${esc(t('reviews.vanTitel', { naam: desc.weergavenaam || desc.naam }))}</h3><div class="sub">@${esc(desc.naam)}</div>
+  <div class="revs">${alle.slice(0, n).map(reviewInProfiel).join('')}</div>
+  ${alle.length > n ? `<button class="more" data-act="pvReviewsMeer">${t('film.revMeer')}</button>` : ''}`, { tall: true });
 }
 
 function filmsDeel(desc) {
@@ -72,7 +90,7 @@ export function drawVriend(desc, herteken) {
   else if (s.stand === 'fout') inhoud = `<p class="small">${tk('fout.' + s.fout)}</p><div class="acts">${button({ label: tk('opnieuw'), act: 'pvOpnieuw' })}</div>`;
   else if (!s.profiel.films_zichtbaar) inhoud = `<div class="notice"><span>${tk('pv.prive', { naam })}</span></div>`;
   else if (!s.compleet) inhoud = `<p class="small" role="status">${tk('pv.filmsLaden')}</p>`;
-  else inhoud = getallen(statsVan(desc.naam), s.profiel.kijklijst_zichtbaar) + lijstenRij(desc.naam) + filmsDeel(desc);
+  else inhoud = getallen(statsVan(desc.naam), s.profiel.kijklijst_zichtbaar) + lijstenRij(desc.naam) + reviewsDeel(desc.naam) + filmsDeel(desc);
   const bio = s.profiel?.bio ? `<p class="vr-bio">${esc(s.profiel.bio)}</p>` : '';
   openSheet(`<div class="chead">${avatar(p.weergavenaam, p.gebruikersnaam)}<div><h3 class="mq">${naam}</h3><div class="sub" style="margin-top:0">@${esc(p.gebruikersnaam)}</div></div></div>
   ${bio}${regel ? `<p class="small">${esc(regel)}</p>` : ''}${s.stand === 'weg' ? '' : knoppen(desc, status)}

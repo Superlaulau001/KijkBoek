@@ -18,15 +18,19 @@ import { applyTint } from './tint.js';
 import { kaartjesLink } from './kaartjes.js';
 import { rollStars } from './stars.js';
 import { sterrenMaatje } from '../mascotte/screen.js';
+import { keuzeHtml, openbaarLabel } from '../reviews/screen.js';
+import { reviewsAan } from '../reviews/logic.js';
 
 const watchLabel = d => d.watch ? t('film.vanKijklijstHalen') : t('ui.zetOpKijklijst');
+/** Opnieuw tekenen als dit filmscherm nog bovenaan staat, maar niet midden in het typen van een review. */
+const hertekenAls = c => { const a = document.activeElement; if (cur() === c && !(a && a.id === 'rev')) drawKeep() };
 
 function toolsHtml() {
   const { f, d } = cur(); const m = META.get(f.id) || {};
   return `<button class="tool${d.fav ? ' on' : ''}" data-act="fav">${svg('heart', 1.9, d.fav ? 'currentColor' : 'none')}${t('film.favoriet')}</button>
   <button class="tool" data-act="share">${svg('share')}${t('film.delen')}</button>
   <a class="tool" ${m.tr ? `href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${svg('play')}${t('film.trailer')}</a>
-  <button class="tool" data-act="reviews"${reviewsMogelijk(d, isTmdb(f.id) && !!T.key) ? '' : ' aria-disabled="true"'}>${svg('quote', 1.9)}${t('film.reviews')}</button>`;
+  <button class="tool" data-act="reviews"${reviewsMogelijk(d, isTmdb(f.id) && (!!T.key || reviewsAan())) ? '' : ' aria-disabled="true"'}>${svg('quote', 1.9)}${t('film.reviews')}</button>`;
 }
 
 function provHtml(m) {
@@ -77,13 +81,14 @@ function scoreHtml(c) {
   ${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : ''}
   <label class="lab" for="dt">${auto ? t('film.eerderGezienOp') : t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
   <label class="lab" for="rev">${t('film.review')}</label><textarea class="field" id="rev" maxlength="1000" placeholder="${t('film.reviewPh')}">${esc(c.rev)}</textarea>
+  ${keuzeHtml(c, () => hertekenAls(c))}
   <div class="acts">${auto ? '' : `<button class="btn pri" data-act="save">${d.logs.length ? t('film.nieuweKijkbeurt') : t('film.opslaanLogboek')}</button>`}<button class="btn" data-act="watch">${watchLabel(d)}</button></div>`;
 }
 
 function logsHtml(c) {
   const logs = c.d.logs.map((l, i) => ({ l, i })).sort((a, b) => byDate(b.l, a.l));
   if (!logs.length) return '';
-  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${l.r ? `<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>` : ''}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
+  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${l.r ? `<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>` : ''}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}${openbaarLabel(l)}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
 }
 
 export function drawFilm() {

@@ -1,0 +1,37 @@
+{
+  "keuzeLabel": "Wie ziet je review?",
+  "openbaar": "Openbare review",
+  "prive": "Alleen voor mij",
+  "openbaarUitleg": "Iedereen kan dit zien, onder de film en op je profiel.",
+  "priveUitleg": "Alleen jij ziet deze review.",
+  "geenProfielUitleg": "Voor een openbare review kies je eerst een gebruikersnaam.",
+  "openbaarKort": "openbaar",
+  "profielFout": "Je profiel kon niet laden. Probeer het zo opnieuw.",
+  "sterren": "{c} sterren",
+  "vriend": "Vriend",
+  "onderFilmFout": "Reviews van andere kijkers konden niet laden.",
+  "meer": "Meer reviews van kijkers",
+  "laden": "Laden…",
+  "inProfiel": "Reviews",
+  "alle": {
+    "one": "1 review bekijken",
+    "other": "Alle {n} reviews"
+  },
+  "vanTitel": "Reviews van {naam}",
+  "vraag": {
+    "kop": "Je bestaande reviews",
+    "tekst": {
+      "one": "Je hebt 1 review van vóór openbare reviews. Die ziet nu alleen jij. Wil je hem openbaar maken?",
+      "other": "Je hebt {n} reviews van vóór openbare reviews. Die ziet nu alleen jij. Wil je ze openbaar maken?"
+    },
+    "ja": "Ja, openbaar",
+    "nee": "Nee, privé houden",
+    "later": "Je kunt het daarna per review veranderen.",
+    "klaarJa": {
+      "one": "1 review is nu openbaar",
+      "other": "{n} reviews zijn nu openbaar"
+    },
+    "klaarNee": "Je reviews blijven alleen voor jou",
+    "fout": "Dat lukte niet. Probeer het opnieuw."
+  }
+}

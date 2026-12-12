@@ -1,5 +1,6 @@
-// Reviews in een eigen sheet onder het filmscherm: eerst jouw eigen review(s), daarna die van TMDB-gebruikers
-// (Engels, zonder cijfers). De volgorde van de bronnen staat in reviewbronnen.js.
+// Reviews in een eigen sheet onder het filmscherm: eerst jouw eigen review(s), dan openbare reviews van vrienden en van
+// andere kijkers (fase 2, S4: features/reviews, alleen als dat aan staat), daarna die van TMDB-gebruikers (Engels, zonder
+// cijfers). De volgorde van de bronnen staat in reviewbronnen.js.
 import { $ } from '../../core/dom.js';
 import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
@@ -9,6 +10,8 @@ import { openSheet, topS, drawTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
 import { samenvoegen } from './reviewbronnen.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { onderFilm, meerOnderFilm } from '../reviews/logic.js';
+import { reviewVanAnder } from '../reviews/screen.js';
 
 const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
 
@@ -44,28 +47,39 @@ export function preloadReviews(id) {
 
 const skelet = n => '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i style="width:70%"></i></div>'.repeat(n);
 
-/** Eén review: jouw eigen (label, cijfer, datum, hele tekst) of een van TMDB (Engels, inklapbaar). */
+/** Eén review: jouw eigen (label, cijfer, datum, hele tekst), van een andere kijker, of een van TMDB (Engels, inklapbaar). */
 function revHtml(r, st) {
+  if (r.bron === 'gebruikers') return reviewVanAnder(r, { vriend: r.vriend });
   if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
   const op = st.open && st.open.has(r.i); return `<article class="rev${op ? ' open' : ''}" data-i="${r.i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
     <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}</article>`;
 }
 
-/** Sheet 'reviews': desc = {id, t, eigen} (eigen = jouw reviews, zie reviewbronnen.js). Eerst die van de app, dan TMDB. */
+const hertekenVoor = id => () => { const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop() };
+
+/** Sheet 'reviews': desc = {id, t, eigen} (eigen = jouw reviews, zie reviewbronnen.js). Eigen, kijkers van de app, dan TMDB. */
 export function drawReviews(desc) {
   const id = desc.id, eigen = desc.eigen || [], metTmdb = isTmdb(id) && !!T.key, st = metTmdb ? REV.get(id) : null;
   if (metTmdb && !st) loadReviews(id, 1);
+  const g = isTmdb(id) ? onderFilm('m' + id, hertekenVoor(id)) : null;   // null: openbare reviews staan uit
+  const gebruikers = g ? [...g.vrienden.map(r => ({ ...r, vriend: true })), ...g.anderen] : [];
   const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ' · ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
-  const laden = metTmdb && (!st || (st.busy && !st.items.length)), fout = !!(st && st.err && !st.items.length);
-  if (!eigen.length) {
+  const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
+  const tmdbFout = !!(st && st.err && !st.items.length), fout = tmdbFout || !!(g && g.fout && !gebruikers.length);
+  if (!eigen.length && !gebruikers.length && !(st && st.items.length)) {
     if (laden) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + skelet(3) + '</div>', true); return }
     if (fout) { openSheet(head + `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
-    if (!st || !st.items.length) { openSheet(head + `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t('film.revGeenUitleg')}</div>`, true); return }
+    openSheet(head + `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, true); return;
   }
   const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })) : [];
   const fade = desc.wasLoading; desc.wasLoading = false;
-  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${samenvoegen({ eigen, tmdb: tmdbItems }).map(r => revHtml(r, st)).join('')}${laden ? skelet(2) : ''}</div>
-    ${fout ? `<p class="small">${t('film.revFout')}</p>` : ''}
+  const lijst = samenvoegen({ eigen, gebruikers, tmdb: tmdbItems });
+  const laatsteG = lijst.map(r => r.bron).lastIndexOf('gebruikers');
+  const meerG = g && g.meer ? `<button class="more" data-act="rvMeerOnder" data-id="${id}"${g.laadtMeer ? ' disabled' : ''}>${g.laadtMeer ? t('film.laden') : t('reviews.meer')}</button>` : '';
+  const items = lijst.map((r, i) => revHtml(r, st) + (i === laatsteG ? meerG : '')).join('');
+  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${items}${laden ? skelet(2) : ''}</div>
+    ${g && g.fout ? `<p class="small">${t('reviews.onderFilmFout')}</p>` : ''}
+    ${tmdbFout ? `<p class="small">${t('film.revFout')}</p>` : ''}
     ${st && st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
     ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`, true);
   // "Lees verder" alleen tonen als de tekst echt is ingekort
@@ -73,6 +87,7 @@ export function drawReviews(desc) {
 }
 
 registerActions({
+  rvMeerOnder(b) { const id = +b.dataset.id; meerOnderFilm('m' + id, hertekenVoor(id)); drawTop() },
   revmore(b) {
     const id = +b.dataset.id, st = REV.get(id); if (!st || st.busy || st.page >= st.pages) return;
     loadReviews(id, st.page + 1); const m = $('#revmore'); if (m) { m.textContent = t('film.laden'); m.disabled = true }

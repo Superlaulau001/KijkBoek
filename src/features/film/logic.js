@@ -7,6 +7,7 @@ import { lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { filmOf, docFor, latest, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
+import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 
 /** Beschrijving van de film in de app-taal (Engels als terugval). */
 export const overOf = m => beschrijving(m, lang());
@@ -18,7 +19,7 @@ export const overOf = m => beschrijving(m, lang());
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), L = latest(d);
   if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
-  return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', rewatch: false, confirm: null, pick, seen: !!f.custom, roll: !!d.rating };
+  return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', openbaar: keuzeVan(L), rewatch: false, confirm: null, pick, seen: !!f.custom, roll: !!d.rating };
 }
 
 /** De staat van het open filmscherm, of null als er geen filmscherm bovenaan staat. */
@@ -60,10 +61,10 @@ export const automatisch = c => c.d.logs.length > 0 && !c.rewatch;
 export async function bewaar(c) {
   const { d } = c;
   c.rt = toStep(c.rt) || 70;
-  const entry = { d: c.date || today(), r: c.rt, rev: c.rev.trim(), at: Date.now() };
+  const entry = { d: c.date || today(), r: c.rt, rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
   const wasWatch = d.watch, updating = automatisch(c);
   const before = milestones().length;
-  if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d) }
+  if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d); Object.assign(L, keuzeVelden(c)) }
   else { d.logs.push(entry); d.watch = false }
   recompute(d);
   if (!await saveDoc(d)) return null;
@@ -87,12 +88,12 @@ export async function toggleFav(d) {
 }
 
 /** Invoervelden terug naar de laatste kijkbeurt (na verwijderen van een kijkbeurt). */
-function naarLaatste(c) { const L = latest(c.d); c.rt = c.d.rating || 70; c.rewatch = false; c.date = L ? L.d : today(); c.rev = L ? L.rev || '' : '' }
+function naarLaatste(c) { const L = latest(c.d); c.rt = c.d.rating || 70; c.rewatch = false; c.date = L ? L.d : today(); c.rev = L ? L.rev || '' : ''; c.openbaar = keuzeVan(L) }
 
 /** Schakelaar 'Opnieuw gekeken'. */
 export function setRewatch(c, on) {
   c.rewatch = on; const L = latest(c.d);
-  if (on) { c.date = today(); c.rev = '' } else if (L) { c.date = L.d; c.rev = L.rev || '' }
+  if (on) { c.date = today(); c.rev = ''; c.openbaar = undefined } else if (L) { c.date = L.d; c.rev = L.rev || ''; c.openbaar = keuzeVan(L) }
 }
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */

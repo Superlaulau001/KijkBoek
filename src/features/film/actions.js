@@ -13,6 +13,7 @@ import { watchMsg } from './parts.js';
 import { setRt, bijCijfer } from './stars.js';
 import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
+import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
 
 /** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
@@ -37,7 +38,7 @@ registerAttrs({
 registerActions({
   // de deelkaart (canvas) pas laden bij de eerste keer delen; zit wel in de offline-lijst van de service worker
   async share() { const c = cur(); if (!c) return; const { shareCard } = await import('./share.js'); shareCard(c) },
-  reviews: () => { const c = cur(); if (c) show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
+  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
     const r = await toggleFav(c.d);
@@ -77,6 +78,30 @@ function bewaarStraks(c, wat, ms) {
   }, ms);
 }
 bijCijfer(() => { const c = cur(); if (c) bewaarStraks(c, 'cijfer', 250) });   // pas na loslaten (stars.js)
+
+// Openbare review of alleen voor mij (S4). Openbaar zonder profiel: eerst een gebruikersnaam kiezen (sheet profielMaken);
+// terug op het filmscherm bewaart naProfiel() de keuze. Bestaat de review al, dan meteen bewaren.
+function zetKeuze(c, open) {
+  c.openbaar = open; drawKeep();
+  if (c.rev.trim()) bewaarStraks(c, open ? 'openbaar' : 'prive', 0);
+}
+registerAttrs({
+  async rvOpen(b, e, v) {
+    const c = cur(); if (!c) return;
+    const open = v === '1';
+    if (!open) { zetKeuze(c, false); return }
+    const k = await kanOpenbaar(); if (cur() !== c) return;
+    if (k === 'geen-profiel') { c.wachtOpProfiel = true; show({ k: 'profielMaken' }); return }
+    if (k !== 'ja') { feedback('fout'); toast(t('reviews.profielFout')); return }
+    zetKeuze(c, true);
+  }
+});
+/** Het filmscherm wordt weer getekend: kwam je net terug van 'profiel maken', bewaar dan de keuze 'openbaar'. */
+export function naProfiel(c) {
+  if (!c || !c.wachtOpProfiel) return;
+  c.wachtOpProfiel = false;
+  if (heeftProfiel()) { c.openbaar = true; if (c.rev.trim()) bewaarStraks(c, 'openbaar', 0) }
+}
 
 // invoer op het filmscherm: balk, schakelaar 'opnieuw gekeken', datum en review
 document.addEventListener('input', e => {

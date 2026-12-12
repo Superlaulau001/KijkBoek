@@ -174,3 +174,15 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
   achteraan in plaats van op key-volgorde (`core/store/geheugen.js`); na een herstart weer op key-volgorde. Schermen
   sorteren zelf, dus dit is alleen te zien bij precies gelijke waarden (zelfde datum en cijfer). Zo was het ook al voor
   films die je zelf toevoegt.
+
+## Openbare reviews (S4, 12 december)
+
+- **Volgorde bij livegang:** eerst migratie 11 op het echte project, pas daarna `flags.reviews` aan. Staat de vlag eerder
+  aan, dan negeert de oude `sync_kijkbeurten` het veld `openbaar` en staan openbare reviews op de server als privé.
+- **Moderatie vóór livegang:** melden, woordfilter en verbergen bij reviews van anderen (blok moderatie). Nu kun je een
+  vervelende review alleen ontlopen door iemand te blokkeren.
+- **Wisselen per review:** op het filmscherm kies je openbaar of privé voor je laatste kijkbeurt. Een oudere kijkbeurt
+  met een review kun je nog niet apart wisselen (in de lijst 'Eerder gekeken' staat alleen 'openbaar'). Ontwerpfase.
+- **Van vrienden** toont de sheet de nieuwste 50 reviews onder een film (geen 'meer'); van anderen per 20.
+- **Ontwerpfase:** de keuze, de vraag (nu een kaart bovenaan de Vrienden-tab) en de reviewlijst zijn bewust eenvoudig.
+

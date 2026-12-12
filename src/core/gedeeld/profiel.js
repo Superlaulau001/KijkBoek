@@ -34,10 +34,10 @@ export const naamVrij = naam => veilig(async c =>
 export const maakProfiel = (gebruikersnaam, weergavenaam) => veilig(async c =>
   ({ ok: true, profiel: onthoud(of(await c.rpc('maak_profiel', { gebruikersnaam: normaliseerNaam(gebruikersnaam), weergavenaam: String(weergavenaam ?? '').trim() }))) }));
 
-/** Weergavenaam, bio of openbaar/privé wijzigen (alleen die velden mogen rechtstreeks). → {ok, profiel} of {fout} */
+/** Weergavenaam, bio, openbaar/privé of reviews_gevraagd wijzigen (alleen die velden mogen rechtstreeks). → {ok, profiel} of {fout} */
 export function zetProfiel(wijziging) {
   const mag = {};
-  for (const k of ['weergavenaam', 'bio', 'openbaar']) if (k in wijziging) mag[k] = wijziging[k];
+  for (const k of ['weergavenaam', 'bio', 'openbaar', 'reviews_gevraagd']) if (k in wijziging) mag[k] = wijziging[k];
   return veilig(async c => {
     const p = of(await c.from('profielen').update(mag).eq('user_id', wie()).select(KOLOMMEN).maybeSingle());
     if (!p) return { fout: 'geen-profiel' };

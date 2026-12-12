@@ -83,3 +83,15 @@ test('nog eens importeren: geen tweede eigen film en geen dubbele kijkbeurten', 
   assert.equal(eigen[0].logs.length, 1, 'één kijkbeurt');
   assert.equal(store.films.get('m' + idVan('Film Z')).logs.length, 1);
 });
+
+test('reviews uit de import zijn privé, ook als ze een openbare review vervangen (S4)', async () => {
+  const key = 'm' + idVan('Film R');
+  await store.films.put({ key, id: idVan('Film R'), t: 'Film R', rating: 80, logs: [{ d: '2024-08-01', r: 80, rev: 'Mijn openbare review', at: 1, openbaar: true, openbaarGekozen: true }] });
+  const kop = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n';
+  const dagboek = csv([['2024-08-01', 'Film R', '1970', '', '4', '', '', '2024-08-01'], ['2024-08-02', 'Film S', '1970', '', '3', '', '', '2024-08-02']]);
+  await importeer(nieuweImport(collectFilms({ 'diary.csv': dagboek, 'reviews.csv': kop + '2024-08-01,Film R,1970,,4,,Tekst van Letterboxd,,2024-08-01\n2024-08-02,Film S,1970,,3,,Nieuwe review,,2024-08-02' })), () => {});
+  const l = store.films.get(key).logs[0];
+  assert.equal(l.rev, 'Tekst van Letterboxd'); assert.equal(l.openbaar, false, 'nieuwe tekst uit de import: privé');
+  const s = store.films.get('m' + idVan('Film S')).logs[0];
+  assert.equal(s.rev, 'Nieuwe review'); assert.notEqual(s.openbaar, true, 'nieuwe kijkbeurt uit de import: privé');
+});

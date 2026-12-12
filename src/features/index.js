@@ -7,6 +7,7 @@ import './account/index.js';   // fase 1: inlogpoort en 'Account' in Instellinge
 import './dev/index.js';
 import './import/index.js';
 import './film/index.js';
+import './reviews/index.js';   // fase 2 (S4): openbare reviews (flags.reviews + flags.vrienden)
 import './persoon/index.js';
 import './lijsten/index.js';
 import './kijklijst/index.js';

@@ -56,7 +56,9 @@
     "vanKijklijst": "Opgeslagen, en van je kijklijst gehaald",
     "opgeslagen": "Opgeslagen in logboek",
     "datum": "Datum bijgewerkt",
-    "review": "Review opgeslagen"
+    "review": "Review opgeslagen",
+    "openbaar": "Je review is nu openbaar",
+    "prive": "Je review is nu alleen voor jou"
   },
   "kijkbeurtWeg": "Kijkbeurt verwijderd",
   "filmWeg": "Film verwijderd",
@@ -74,6 +76,7 @@
   "revFoutUitleg": "Controleer je internetverbinding en probeer het opnieuw.",
   "revGeen": "Nog geen reviews",
   "revGeenUitleg": "Niemand heeft op TMDB een review over deze film geschreven.",
+  "revGeenNiemand": "Nog niemand heeft een review over deze film geschreven.",
   "revVerder": "Lees verder",
   "revOpTmdb": "Op TMDB",
   "revMeer": "Meer reviews",

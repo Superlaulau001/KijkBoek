@@ -17,8 +17,8 @@ import { viewSocial, drawChat } from './screen.js';
 import { beginStand } from './logic.js';
 import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, accepteer, verwijder, blokkeerPersoon, deblokkeerPersoon } from './echt-logic.js';
 import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
-import { laadProfielVan, vergeetProfielVan, EERST, MEER } from './profielvan-logic.js';
-import { drawVriend, drawLijstVan } from './profielvan-screen.js';
+import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER } from './profielvan-logic.js';
+import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
@@ -34,8 +34,9 @@ registerTab({
 registerSheet('chat', drawChat);
 registerSheet('vriend', desc => drawVriend(desc, hertekenSheet));
 registerSheet('lijstVan', drawLijstVan);
+registerSheet('reviewsVan', drawReviewsVan);
 // TMDB-gegevens (posters, titels) binnen: profiel en lijst opnieuw tekenen
-['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
+['vriend', 'lijstVan', 'reviewsVan'].forEach(k => registerSheetRefresh(k, keepTop));
 registerSheet('vriendCode', drawVriendCode);
 registerSheet('geblokkeerden', desc => drawGeblokkeerden(desc, hertekenSheet));
 registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
@@ -82,6 +83,8 @@ registerActions({
   vriendenOpnieuw: () => { laadOpnieuw(herteken); herteken() },
   vriendCode: () => show({ k: 'vriendCode' }),
   pvMeer() { const d = topS(); if (d && d.k === 'vriend') { d.n = (d.n || EERST) + MEER; keepTop() } },
+  pvReviews() { const d = topS(); if (d && d.k === 'vriend') show({ k: 'reviewsVan', naam: d.naam, weergavenaam: profielVanStand(d.naam).profiel?.weergavenaam }) },
+  pvReviewsMeer() { const d = topS(); if (d && d.k === 'reviewsVan') { d.n = (d.n || 50) + 50; keepTop() } },
   pvOpnieuw() { const d = topS(); if (d && d.k === 'vriend') { laadProfielVan(d.naam, hertekenSheet, { opnieuw: true }); keepTop() } },
   geblokkeerden: () => show({ k: 'geblokkeerden' }),
   async vriendCodeStuur() {

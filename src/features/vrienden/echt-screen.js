@@ -8,6 +8,7 @@ import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
 import { tabStand, laadAlsNodig, zoekStand, blokStand, laadBlok } from './echt-logic.js';
+import { vraagKaart } from '../reviews/screen.js';
 
 const fout = f => t('vrienden.echt.fout.' + f);
 const knop = (label, attr, naam, variant = '') => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: naam } });
@@ -55,7 +56,7 @@ export function viewEcht(m, herteken) {
     lijst(s.verstuurd.map(p => rij(p, knop('intrekken', 'vr-in', p.gebruikersnaam)))) : '';
   const vrienden = `<h2 class="sec">${t('vrienden.echt.jeVrienden')}${s.vrienden.length ? ` <span class="vr-aantal">${s.vrienden.length}</span>` : ''}</h2>` +
     (s.vrienden.length ? lijst(s.vrienden.map(p => rij(p))) : `<p class="small">${t('vrienden.echt.geenVrienden')}</p>`);
-  zetHtml(m, melding + binnen + zoeken + uit + vrienden);
+  zetHtml(m, melding + vraagKaart() + binnen + zoeken + uit + vrienden);   // vraagKaart: eenmalige vraag over je oude reviews (S4)
 }
 
 /** Sheet 'vriendCode': iemands code invullen. desc: {code, fout, bezig} */

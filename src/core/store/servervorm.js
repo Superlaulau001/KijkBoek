@@ -18,7 +18,7 @@ const NIET_STUREN = ['user_id', 'updated_at', 'dirty'];
 /** Per store: lokaal veld → kolom op de server. */
 const KOLOMMEN = {
   films_v3: { key: 'key', film_id: 'film_id', custom: 'custom', t: 't', rating: 'rating', watch: 'watch', watchAt: 'watch_at', upd: 'upd', fav: 'fav' },
-  logs: { film_key: 'film_key', d: 'd', r: 'r', rev: 'rev', at: 'at' },
+  logs: { film_key: 'film_key', d: 'd', r: 'r', rev: 'rev', at: 'at', openbaar: 'openbaar' },   // openbaar: fase 2, S4 (migratie 11)
   lists: { name: 'name', items: 'items', at: 'at', upd: 'upd' },
   prefs: { name: 'name', value: 'value' }
 };
@@ -102,6 +102,7 @@ export function controleer(store, rij) {
     if (!cijferOk(rij.r)) f.push('r');
     if (rij.rev != null && String(rij.rev).length > REVIEW_MAX) f.push('rev');
     if (rij.d != null && !echteDatum(rij.d)) f.push('d');
+    if (rij.openbaar != null && typeof rij.openbaar !== 'boolean') f.push('openbaar');
   }
   if (store === 'lists') {
     if (!rij.name || String(rij.name).length > 200) f.push('name');

@@ -15,12 +15,12 @@ export const EERST = 60, MEER = 120;
 let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, docs, lijsten}
 const sleutel = naam => `${onthoudenAccount()?.id || ''}:${normaliseerNaam(naam)}`;
 
-/** Een rij van films_van → een filmrecord zoals in je eigen opslag (key, id, t, custom, rating, fav, watch, logs). */
+/** Een rij van films_van → een filmrecord zoals in je eigen opslag (key, id, t, custom, rating, fav, watch, logs met rev). */
 export function naarDoc(r) {
   return {
     key: r.key, id: Number(r.film_id), custom: !!r.custom, t: r.custom ? r.t || '' : '',
     rating: r.rating ?? null, fav: r.fav ?? null, watch: !!r.watch,
-    logs: (r.kijkbeurten || []).map(k => ({ d: k.d || '', r: k.r ?? null, at: k.at ?? 0 }))
+    logs: (r.kijkbeurten || []).map(k => ({ d: k.d || '', r: k.r ?? null, at: k.at ?? 0, ...(k.rev ? { rev: k.rev } : {}) }))   // rev: alleen openbare reviews (S4)
   };
 }
 /** Titel van een film van een ander: eigen film → zijn titel, anders uit de TMDB-cache (kan nog leeg zijn). */
@@ -62,6 +62,12 @@ export function statsVan(naam) { const { docs } = gegevens(naam); return docs ? 
 export function filmsVan(naam, sort = 'cijfer') {
   const { docs } = gegevens(naam); if (!docs) return [];
   return gesorteerd(docs.map(d => ({ ...d, t: titelVan(d) })), sort);
+}
+/** De openbare reviews (de server geeft alleen die tekst mee), nieuwste eerst: [{id, custom, titel, r, d, rev}]. */
+export function reviewsVan(naam) {
+  const { docs } = gegevens(naam); if (!docs) return [];
+  return docs.flatMap(d => d.logs.filter(l => l.rev).map(l => ({ id: d.id, custom: d.custom, titel: titelVan(d), r: l.r, d: l.d, at: l.at, rev: l.rev })))
+    .sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.at || 0) - (a.at || 0));
 }
 /** De lijsten (nieuwste wijziging maakt niet uit: volgorde van de server). */
 export const lijstenVan = naam => gegevens(naam).lijsten || [];
