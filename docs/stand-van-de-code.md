@@ -78,7 +78,7 @@ is per functie opgedeeld.
 | ARCHITECTURE bij de tijd voor gedeelde gegevens (N9) | `docs/ARCHITECTURE.md` | ✅ |
 | Volledig ontwerp (N8) | `docs/ontwerp-fase2.md` | ✅ 12 december, na de keuzes. |
 | **S1 Profielen** (gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode) | migratie 7 + 8 (`profielen`, schema `intern`), `core/gedeeld/profiel.js`, `features/mijnprofiel` | 🟡 Op het **testproject** (db:test 129/129, Advisor schoon, RLS-test anoniem goed); app-code achter `flags.vrienden` (uit). Nog niet op het echte project. |
-| **S2a Vriendschappen en blokkades** (verzoek op naam of code, accepteren, weigeren, ontvrienden, blokkeren; vangnet 1.000/dag en 500 open) | migratie 9 (`vriendschappen`, `blokkades`, `intern.verzoek_teller`), `vriendschappen.test.sql` (69 tests) | 🟡 Alleen lokaal getest (PGlite); nog op geen enkele database. App-kant (S2b) nog niet. |
+| **S2a Vriendschappen en blokkades** (verzoek op naam of code, accepteren, weigeren, ontvrienden, blokkeren; vangnet 1.000/dag en 500 open) | migratie 9 (`vriendschappen`, `blokkades`, `intern.verzoek_teller`), `vriendschappen.test.sql` (69 tests) | 🟡 Op het **testproject** (db:test 198/198, Advisor schoon, RLS-test anoniem goed). Nog niet op het echte project. App-kant (S2b) nog niet. |
 
 **Wat er nog niet is** (geen code, geen tabellen; hooguit een vlag die uit staat):
 - echte vriendschapsverzoeken in de app (`flags.vrienden`; de database-kant is S2a)
