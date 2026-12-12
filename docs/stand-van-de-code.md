@@ -78,14 +78,15 @@ is per functie opgedeeld.
 | ARCHITECTURE bij de tijd voor gedeelde gegevens (N9) | `docs/ARCHITECTURE.md` | ✅ |
 | Volledig ontwerp (N8) | `docs/ontwerp-fase2.md` | ✅ 12 december, na de keuzes. |
 | **S1 Profielen** (gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode) | migratie 7 + 8 (`profielen`, schema `intern`), `core/gedeeld/profiel.js`, `features/mijnprofiel` | 🟡 Op het **testproject** (db:test 129/129, Advisor schoon, RLS-test anoniem goed); app-code achter `flags.vrienden` (uit). Nog niet op het echte project. |
+| **S2a Vriendschappen en blokkades** (verzoek op naam of code, accepteren, weigeren, ontvrienden, blokkeren; vangnet 1.000/dag en 500 open) | migratie 9 (`vriendschappen`, `blokkades`, `intern.verzoek_teller`), `vriendschappen.test.sql` (69 tests) | 🟡 Alleen lokaal getest (PGlite); nog op geen enkele database. App-kant (S2b) nog niet. |
 
 **Wat er nog niet is** (geen code, geen tabellen; hooguit een vlag die uit staat):
-- echte vriendschapsverzoeken (`flags.vrienden`)
+- echte vriendschapsverzoeken in de app (`flags.vrienden`; de database-kant is S2a)
 - activiteit van vrienden
 - chat 1-op-1 (`flags.chat`)
 - groepen (`flags.groepen`)
 - pushmeldingen (`flags.push`; `@capacitor/push-notifications` is nog niet geïnstalleerd)
-- melden, blokkeren en woordfilter
+- melden (blokkeren: database-kant in S2a; woordfilter voor namen sinds S1)
 - reviews van andere gebruikers (alleen de volgorde van de bronnen staat klaar in `features/film/reviewbronnen.js`)
 - films delen in de chat (de filmkaart `ui/filmcard.js` bestaat al)
 

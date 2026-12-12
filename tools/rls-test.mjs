@@ -10,6 +10,8 @@
 // script alles op wat het zelf maakte. Draait nooit op het echte project.
 // Profielen (fase 2, S1): A en B krijgen een profiel (rls_test_a / rls_test_b) als ze dat nog niet hebben. Dat blijft
 // staan (een profiel gaat alleen met het account weg); B mag van A alleen gebruikersnaam en weergavenaam vinden.
+// Vriendschappen en blokkades (S2): B vraagt A, A accepteert, B blokkeert A en deblokkeert weer; aan het eind zijn A en B
+// geen vrienden en is er niets geblokkeerd. A mag niet merken dat B hem blokkeert.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -27,7 +29,8 @@ const nieuweClient = () => createClient(SUPABASE.url, SUPABASE.key, { auth: { pe
 let fouten = 0;
 const check = (ok, tekst, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${tekst}${!ok && extra ? ' — ' + extra : ''}`); if (!ok) fouten++ };
 const geenToegang = r => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
-const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter'];
+const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter',
+  'vriendschappen', 'blokkades', 'verzoek_teller'];
 const uuid = () => crypto.randomUUID();
 const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   // functie (nog) niet op de server (migratie 2)
 
@@ -50,6 +53,11 @@ for (const t of TABELLEN) {
   check(!!z.error, 'anoniem kan niet zoeken naar profielen');
   const m = await anon.rpc('maak_profiel', { gebruikersnaam: 'anon_test', weergavenaam: 'x' });
   check(!!m.error, 'anoniem kan geen profiel maken');
+  for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
+    ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}]]) {
+    const r = await anon.rpc(fn, args);
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9 staat nog niet op de server)' : ''));
+  }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
 
@@ -120,6 +128,38 @@ try {
   check(!!filter.error, 'B kan het woordfilter niet lezen');
   const intern = await B.c.rpc('naam_toegestaan', { tekst: 'x' });
   check(!!intern.error, 'B kan interne functies niet aanroepen');
+
+  console.log('— vriendschappen en blokkades (S2) —');
+  try {
+    await A.c.rpc('verwijder_vriend', { naam: pb }); await B.c.rpc('deblokkeer', { naam: pa });   // schone start
+    const vraag = await B.c.rpc('vraag_vriend', { naam: pa });
+    check(!vraag.error && vraag.data?.[0]?.status === 'verstuurd', 'B stuurt A een verzoek', vraag.error?.message);
+    const zelf = await B.c.rpc('accepteer_vriend', { naam: pa });
+    check(!!zelf.error, 'B kan zijn eigen verzoek niet accepteren');
+    const binnen = await A.c.rpc('vrienden');
+    check(binnen.data?.some(r => r.gebruikersnaam === pb && r.status === 'binnen'), 'A ziet het verzoek van B binnenkomen');
+    const ok = await A.c.rpc('accepteer_vriend', { naam: pb });
+    check(!ok.error, 'A accepteert', ok.error?.message);
+    const vr = await B.c.rpc('vrienden');
+    check(vr.data?.some(r => r.gebruikersnaam === pa && r.status === 'vrienden'), 'B en A zijn vrienden');
+    const vals = await B.c.from('vriendschappen').insert({ a: A.id < B.id ? A.id : B.id, b: A.id < B.id ? B.id : A.id, aangevraagd_door: B.id });
+    check(!!vals.error, 'B kan niet rechtstreeks in vriendschappen schrijven');
+    const blok = await B.c.rpc('blokkeer', { naam: pa });
+    check(!blok.error, 'B blokkeert A', blok.error?.message);
+    const naBlok = await A.c.from('vriendschappen').select('*');
+    check(!naBlok.error && naBlok.data.length === 0, 'A: de vriendschap met B is weg');
+    const ziet = await A.c.from('blokkades').select('*');
+    check(!ziet.error && ziet.data.every(r => r.blokker === A.id), 'A ziet niet dat B hem blokkeert');
+    const zoek = await A.c.rpc('zoek_profiel', { tekst: pb });
+    check(!zoek.error && !zoek.data.some(r => r.gebruikersnaam === pb), 'A vindt B niet meer');
+    const terug = await A.c.rpc('vraag_vriend', { naam: pb });
+    check(terug.error?.message === 'niet-gevonden', 'A krijgt bij een verzoek aan B alleen niet-gevonden', terug.error?.message);
+    const lijst = await B.c.rpc('geblokkeerden');
+    check(lijst.data?.some(r => r.gebruikersnaam === pa), 'B ziet A in zijn lijst met geblokkeerden');
+  } finally {
+    const d = await B.c.rpc('deblokkeer', { naam: pa }); await A.c.rpc('verwijder_vriend', { naam: pb });
+    check(!d.error, 'opgeruimd: blokkade en vriendschap van A en B');
+  }
 
   console.log('— A controleert dat er niets veranderd is —');
   const fa = await A.c.from('films').select('rating, deleted_at').eq('id', filmId).single();
