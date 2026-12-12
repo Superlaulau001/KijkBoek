@@ -1,0 +1,66 @@
+// Mijn profiel: het blok 'Profiel' in Instellingen en de sheets 'profielMaken' en 'profielBewerken'.
+// Vormgeving is bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen staat in index.js.
+import { $ } from '../../core/dom.js';
+import { esc } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
+import { openSheet, topS, keepTop } from '../../core/sheets.js';
+import { button } from '../../ui/button.js';
+import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
+
+const kv = (label, waarde) => `<div class="kv"><span>${label}</span><b>${waarde}</b></div>`;
+/** Instellingen opnieuw tekenen als die nog open staat (na het laden van het profiel). */
+export const hertekenInstellingen = () => { const d = topS(); if (d && d.k === 'settings') keepTop() };
+
+/** Het blok 'Profiel' in Instellingen (slot 'acties'). */
+export function profielBlok(desc) {
+  if (!aan()) return '';
+  const s = profielStand();
+  const kop = `<label class="lab">${t('mijnprofiel.kop')}</label>`;
+  if (s.stand === 'laden') { laadAlsNodig(hertekenInstellingen); return `${kop}<p class="small" role="status">${t('mijnprofiel.laden')}</p>` }
+  if (s.stand === 'fout') return `${kop}<p class="small">${t('mijnprofiel.fout.' + s.fout)}</p><div class="acts">${button({ label: t('mijnprofiel.opnieuw'), act: 'profielOpnieuw' })}</div>`;
+  if (s.stand === 'geen') return `${kop}<p class="small">${t('mijnprofiel.geenUitleg')}</p><div class="acts">${button({ label: t('mijnprofiel.maken'), act: 'profielMaken', variant: 'pri' })}</div>`;
+  const p = s.profiel, open = !!p.openbaar;
+  return `${kop}
+  ${kv(t('mijnprofiel.gebruikersnaam'), '@' + esc(p.gebruikersnaam))}
+  ${kv(t('mijnprofiel.weergavenaam'), esc(p.weergavenaam))}
+  <label class="lab">${t('mijnprofiel.wieZiet')}</label>
+  <div class="seg" style="margin-top:0">
+    <button class="${open ? 'on' : ''}" data-openbaar="1" aria-pressed="${open}">${t('mijnprofiel.openbaar')}</button>
+    <button class="${open ? '' : 'on'}" data-openbaar="0" aria-pressed="${!open}">${t('mijnprofiel.prive')}</button>
+  </div>
+  <p class="small">${t(open ? 'mijnprofiel.openbaarUitleg' : 'mijnprofiel.priveUitleg')}</p>
+  ${kv(t('mijnprofiel.code'), esc(mijnCode()))}
+  <p class="small">${t('mijnprofiel.codeUitleg')}</p>
+  ${desc && desc.codeBevestig ? `<p class="small poort-let">${t('mijnprofiel.nieuweCodeUitleg')}</p>` : ''}
+  <div class="acts">${button({ label: t('mijnprofiel.codeDelen'), act: 'profielDeel' })}${button({ label: t(desc && desc.codeBevestig ? 'mijnprofiel.nieuweCodeBevestig' : 'mijnprofiel.nieuweCode'), act: 'profielCode' })}</div>
+  <div class="acts">${button({ label: t('mijnprofiel.bewerken'), act: 'profielBewerken' })}</div>`;
+}
+
+const veld = (naam, waarde, extra) =>
+  `<label class="lab" for="pf-${naam}">${t('mijnprofiel.' + naam)}</label><input class="field" id="pf-${naam}" name="${naam}" value="${esc(waarde ?? '')}" ${extra}>`;
+
+/** Formulier voor maken en bewerken. bewerken: met bio en de uitleg over 30 dagen. */
+function formulier(desc, { titel, sub, p, bewerken }) {
+  const naam = desc.naam ?? p?.gebruikersnaam ?? '', weergave = desc.weergave ?? p?.weergavenaam ?? '', bio = desc.bio ?? p?.bio ?? '';
+  openSheet(`<h3 class="mq">${t(titel)}</h3>${sub ? `<div class="sub">${t(sub)}</div>` : ''}
+  ${veld('gebruikersnaam', naam, `autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="${NAAM_MAX + 1}" aria-describedby="pf-naamstatus"`)}
+  <p class="small" id="pf-naamstatus" role="status">${desc.naamStatus ? t('mijnprofiel.status.' + desc.naamStatus) : t('mijnprofiel.naamRegels')}</p>
+  ${bewerken ? `<p class="small">${t('mijnprofiel.naamWijzigUitleg')}</p>` : ''}
+  ${veld('weergavenaam', weergave, `autocomplete="nickname" maxlength="${WEERGAVE_MAX}"`)}
+  ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
+  <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? t('mijnprofiel.fout.' + desc.fout) : ''}</p>
+  <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`);
+}
+
+export const drawProfielMaken = desc => formulier(desc, { titel: 'mijnprofiel.makenTitel', sub: 'mijnprofiel.makenSub' });
+export const drawProfielBewerken = desc => formulier(desc, { titel: 'mijnprofiel.bewerkenTitel', p: huidigProfiel(), bewerken: true });
+
+/** Wat er nu in het formulier staat. */
+export const formulierWaarden = () => ({
+  gebruikersnaam: $('#pf-gebruikersnaam')?.value ?? '', weergavenaam: $('#pf-weergavenaam')?.value ?? '', bio: $('#pf-bio')?.value ?? ''
+});
+
+/** Alleen de regel onder de gebruikersnaam bijwerken (niet het hele sheet: dan blijft het toetsenbord staan). */
+export function zetNaamStatus(status) {
+  const el = $('#pf-naamstatus'); if (el) el.textContent = status ? t('mijnprofiel.status.' + status) : t('mijnprofiel.naamRegels');
+}

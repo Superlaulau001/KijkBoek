@@ -27,4 +27,8 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
 - Features (`vrienden`, `chat`, `groepen`, `profiel`) praten alleen via hun eigen `logic.js` met deze laag;
   Supabase zelf alleen in `core/`.
 
-Nog geen code: die komt in fase 2, na de keuzes in `docs/plan-fase2.md`.
+## Wat er al is
+
+- `naam.js`: regels voor gebruikersnaam, weergavenaam, bio en code (puur, getest).
+- `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). Alleen in het geheugen, per account; geen
+  opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.

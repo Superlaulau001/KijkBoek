@@ -1,4 +1,13 @@
-// Een bestand delen via het deelmenu van het toestel, of downloaden als dat niet kan.
+// Een bestand of tekst delen via het deelmenu van het toestel (bestand: anders downloaden; tekst: anders kopiëren).
+
+/** Tekst delen. → 'gedeeld' | 'gekopieerd' | 'gestopt' (deelmenu gesloten) | 'mislukt' (geen deelmenu en geen klembord) */
+export async function shareText(text, title) {
+  if (navigator.share) {
+    try { await navigator.share(title ? { title, text } : { text }); return 'gedeeld' }
+    catch (e) { if (e && e.name === 'AbortError') return 'gestopt' }
+  }
+  try { await navigator.clipboard.writeText(text); return 'gekopieerd' } catch (e) { return 'mislukt' }
+}
 
 /** Gooit een AbortError als de gebruiker het deelmenu sluit zonder te kiezen. */
 export async function shareFile(blob, name, type, title) {

@@ -1,6 +1,7 @@
 // De ene plek waar features zich aanmelden (tabs, sheets, routes, acties, teksten).
 // Volgorde = volgorde van registreren. Zie docs/nieuwe-functie.md om een feature toe te voegen.
 import './instellingen/index.js';
+import './mijnprofiel/index.js';   // fase 2 (S1): 'Profiel' in Instellingen (flags.vrienden), boven 'Account'
 import './account/index.js';   // fase 1: inlogpoort en 'Account' in Instellingen (flags.accounts)
 import './dev/index.js';
 import './import/index.js';

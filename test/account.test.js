@@ -23,7 +23,8 @@ const sessie = await import('../src/core/sessie.js');
 const server = nepServer({ user_id: 'acc-1' });
 let poorten = 0, afmelden = null, uitgelogd = 0;
 const nepSb = {
-  geefClient: () => ({}),
+  // alleen wat 'Mijn gegevens downloaden' voor je profiel vraagt (de sync gebruikt de nep-server)
+  geefClient: () => ({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'film_fan', code: 'abcdefgh' }, error: null }) }) }) }),
   bijAfgemeld: fn => { afmelden = fn; return () => {} },
   sessieAccount: async () => null,
   logUit: async () => { uitgelogd++; return { ok: true } },
@@ -195,6 +196,7 @@ test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alle
   assert.equal(d.account.email, 'test@voorbeeld.nl'); assert.ok(d.account.leeftijd16_op);
   assert.deepEqual(d.films.map(f => f.key).sort(), ['m12', 'm13']);
   assert.equal(d.versie, 2);
+  assert.equal(d.profiel.gebruikersnaam, 'film_fan', 'je profiel (fase 2) gaat mee');
 });
 
 test('account verwijderen mislukt (offline): er verandert niets', async () => {

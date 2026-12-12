@@ -63,7 +63,7 @@ is per functie opgedeeld.
 
 ## 3. Fase 2: Sociaal ([plan-fase2.md](plan-fase2.md))
 
-**Wat er wél is:** alleen de voorbereiding (N1–N7 en N9) en een demo.
+**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en blok S1 (profielen) achter `flags.vrienden`.
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
@@ -72,14 +72,14 @@ is per functie opgedeeld.
 | Activiteitstekst zonder hij/zij (N2) | `features/vrienden/nl.json` ("wil … zien") | ✅ |
 | Avatar met een vaste kleur per persoon (N3) | `ui/avatar.js` | ✅ Nu alleen gebruikt door de demo. |
 | Eén plek voor voorgrond, achtergrond en internet (N4) | `core/levensloop.js` | ✅ In gebruik (sync, Start, maatje enz.). Later ook om de chatverbinding aan en uit te zetten. Nog te testen op de iPhone. |
-| Afspraken voor gedeelde gegevens (N5) | `core/gedeeld/README.md` | 🟡 **Alleen een README, geen code.** |
+| Afspraken voor gedeelde gegevens (N5) | `core/gedeeld/README.md` | ✅ Sinds S1 ook code: `profiel.js`, `naam.js`. |
 | Regels: Supabase op één plek; eigen en gedeelde gegevens apart (N6) | `tools/check-regels.mjs` (regels 4 en 4b) | ✅ |
 | Privacybeleid aangepast aan wederzijdse vrienden (N7) | `public/privacy.html` | 🟡 Concept: er staan nog invulplekken in (datum, e-mailadres, diensten). |
 | ARCHITECTURE bij de tijd voor gedeelde gegevens (N9) | `docs/ARCHITECTURE.md` | ✅ |
-| Volledig ontwerp (N8) | `docs/plan-fase2.md` | ⬜ Bewust uitgesteld tot de 8 open keuzes, aan het begin van fase 2. |
+| Volledig ontwerp (N8) | `docs/ontwerp-fase2.md` | ✅ 12 december, na de keuzes. |
+| **S1 Profielen** (gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode) | migratie 7 + 8 (`profielen`, schema `intern`), `core/gedeeld/profiel.js`, `features/mijnprofiel` | 🟡 Op het **testproject** (db:test 129/129, Advisor schoon, RLS-test anoniem goed); app-code achter `flags.vrienden` (uit). Nog niet op het echte project. |
 
 **Wat er nog niet is** (geen code, geen tabellen; hooguit een vlag die uit staat):
-- profielen met gebruikersnaam en openbaar/privé
 - echte vriendschapsverzoeken (`flags.vrienden`)
 - activiteit van vrienden
 - chat 1-op-1 (`flags.chat`)
@@ -92,15 +92,7 @@ is per functie opgedeeld.
 **Filmmaatjes** (mensen met een vergelijkbare smaak, alleen op je eigen sterren, alleen als je het aanzet): ⬜ gepland
 als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
-**De 8 open keuzes** (in plan-fase2.md, nog niets besloten):
-1. wat een openbaar profiel laat zien
-2. wat privé betekent
-3. hoe je elkaar vindt
-4. gebruikersnaam en weergavenaam
-5. waar de activiteit vandaan komt
-6. hoe lang berichten bewaard blijven
-7. wat "Alles wissen" doet
-8. hoe groepen werken
+**De keuzes** zijn op 12 december gemaakt: zie plan-fase2.md ('Keuzes' en 'Reviews').
 
 ---
 
@@ -146,9 +138,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
-2. **Vrienden is nep.** Alles in die tab is demo-inhoud; fase 2 heeft nog geen tabellen of servercode.
-3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Daarnaast staat de TMDB-sleutel nog in de build.
-   Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
+2. **Vrienden is nep.** Alles in die tab is demo-inhoud. Van fase 2 bestaat alleen S1 (profielen), op het testproject.
+3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
 4. **Het privacybeleid is een concept** met invulplekken, en chat, groepen en pushtokens staan er nog niet in.
 5. **Het uiterlijk is voorlopig** (oud.css). De ontwerpfase komt nog.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf

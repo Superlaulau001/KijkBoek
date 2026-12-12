@@ -1,0 +1,75 @@
+// Feature mijnprofiel (fase 2, blok S1, flags.vrienden): je profiel voor het sociale deel. Het blok 'Profiel' in
+// Instellingen (gebruikersnaam, openbaar/alleen vrienden, je code) en de sheets 'profielMaken' en 'profielBewerken'.
+// De gegevens zelf: core/gedeeld/profiel.js. Niet te verwarren met de tab Profiel (features/profiel, je getallen).
+import { APP_NAME } from '../../app.config.js';
+import { $ } from '../../core/dom.js';
+import { registerSheet } from '../../core/router.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show, back, topS, keepTop } from '../../core/sheets.js';
+import { addTexts, t } from '../../core/i18n/index.js';
+import { feedback } from '../../core/feedback/index.js';
+import { toast } from '../../core/toast.js';
+import { shareText } from '../../core/share.js';
+import { registerSettingsPart } from '../instellingen/logic.js';
+import nl from './nl.json' with { type: 'json' };
+import en from './en.json' with { type: 'json' };
+import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, mijnCode } from './logic.js';
+import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, hertekenInstellingen } from './screen.js';
+
+addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
+registerSheet('profielMaken', drawProfielMaken);
+registerSheet('profielBewerken', drawProfielBewerken);
+registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
+
+const foutTekst = f => t('mijnprofiel.fout.' + f);
+const isFormulier = d => d && (d.k === 'profielMaken' || d.k === 'profielBewerken');
+
+registerActions({
+  profielMaken: () => show({ k: 'profielMaken' }),
+  profielBewerken: () => show({ k: 'profielBewerken' }),
+  profielOpnieuw() { laadOpnieuw(hertekenInstellingen); hertekenInstellingen() },
+  async profielOpslaan() {
+    const d = topS(); if (!isFormulier(d) || d.bezig) return;
+    const w = formulierWaarden();
+    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); keepTop();
+    const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
+    d.bezig = false;
+    if (topS() !== d) return;   // intussen weggeveegd
+    if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
+    toast(t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
+    back();
+  },
+  async profielDeel() {
+    const code = mijnCode(); if (!code) return;
+    const r = await shareText(t('mijnprofiel.deelTekst', { app: APP_NAME, code }), APP_NAME);
+    if (r === 'gekopieerd') toast(t('mijnprofiel.codeGekopieerd'));
+    else if (r === 'mislukt') toast(t('mijnprofiel.deelMislukt', { code }));
+  },
+  async profielCode() {
+    const d = topS(); if (!d) return;
+    if (!d.codeBevestig) { d.codeBevestig = true; keepTop(); return }
+    d.codeBevestig = false;
+    const r = await vernieuwCode();
+    hertekenInstellingen();
+    toast(r.fout ? foutTekst(r.fout) : t('mijnprofiel.codeNieuw'));
+  }
+});
+
+registerAttrs({
+  async openbaar(b, e, v) {
+    const r = await zetOpenbaar(v === '1');
+    hertekenInstellingen();
+    if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) }
+  }
+});
+
+// Typen in het formulier: onthouden (voor opnieuw tekenen) en de gebruikersnaam meteen laten controleren.
+$('#panel').addEventListener('input', e => {
+  const d = topS(), el = e.target; if (!isFormulier(d) || !el || !el.id) return;
+  if (el.id === 'pf-weergavenaam') d.weergave = el.value;
+  else if (el.id === 'pf-bio') d.bio = el.value;
+  else if (el.id === 'pf-gebruikersnaam') {
+    d.naam = el.value;
+    controleerNaam(el.value, status => { if (topS() === d) { d.naamStatus = status; zetNaamStatus(status) } });
+  }
+});

@@ -12,6 +12,7 @@ import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
 import { onthoudenAccount, onthoud, vergeet, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond } from './levensloop.js';
+import { mijnSocialeGegevens } from './gedeeld/profiel.js';
 
 /** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
 export const UITLOG_WACHT_MS = 10e3;
@@ -140,6 +141,8 @@ export async function verwijderAccount() {
 export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
   await binnenTijd(store.syncNu(), wacht);
   const info = sb ? await sb.accountInfo() : null;
-  const volledig = !!info && !store.status().nietVerstuurd;
-  return { ...store.exportAll(), account: info || ingelogd(), volledig };
+  // je profiel (fase 2): null als je er (nog) geen hebt; lukt ophalen niet, dan is de download niet volledig
+  const sociaal = sb ? await mijnSocialeGegevens({ client: sb.geefClient(), foutSoort: sb.foutSoort }) : { ok: true, profiel: null };
+  const volledig = !!info && !sociaal.fout && !store.status().nietVerstuurd;
+  return { ...store.exportAll(), account: info || ingelogd(), profiel: sociaal.profiel ?? null, volledig };
 }

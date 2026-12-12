@@ -27,6 +27,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `zoeken` | Zoeken op titel, bladeren op filters, Raad een film aan (tab `browse`) | tab, sheets `fcats` `fpick` |
 | `ontdek` | Planken met kleinere films (`shelves/nl.js`, `us.js`), Nieuw talent | tab, sheet `talent` |
 | `vrienden` | Tab Vrienden, nu demo-inhoud (fase 2: `core/gedeeld`) | tab `sociaal`, sheet `chat` |
+| `mijnprofiel` | Fase 2 (S1, `flags.vrienden`): je profiel voor het sociale deel: gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode (blok in Instellingen); gegevens via `core/gedeeld/profiel.js` | sheets `profielMaken`, `profielBewerken` |
 | `profiel` | Tab Profiel: getallen, kijklijst, lijsten, favoriete makers, films, jaren (in fase 2 ook wat vrienden van je zien) | tab `profiel` |
 | `kijklijst` | Pagina Kijklijst, Wat zal ik kijken? | tab `kijk` (geen knop) |
 | `film` | Filmscherm, sterren, kijkbeurten, reviews, deelkaartje, film toevoegen | sheets `film` `reviews` `add`, route `film` |
