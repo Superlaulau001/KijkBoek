@@ -109,8 +109,8 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
 - **Berichten:** het id maakt de app (`crypto.randomUUID()`), zodat opnieuw versturen bij slecht bereik nooit een
   dubbel bericht geeft en het bericht meteen in beeld staat; de server zet tijd en volgorde. Alleen TMDB-id's in
   berichten (`{film: id}`), nooit titels of posters (roadmap, regels voor fase 2).
-- **Spamgrenzen in de database**, niet alleen in de app (bijv. max 30 vriendschapsverzoeken per dag, 60 berichten per
-  minuut, 20 groepen); te veel = vriendelijke melding.
+- **Spamgrenzen in de database**, niet alleen in de app (vriendschapsverzoeken praktisch onbeperkt, 60 berichten per
+  minuut, 50 eigen groepen; zie ontwerp-fase2.md hoofdstuk 10); te veel = vriendelijke melding.
 - **Indexen** voor de activiteit (bijv. kijkbeurten op `(user_id, created_at)`) en voor reviews per film.
 
 ### Wat er verandert bij bestaande functies

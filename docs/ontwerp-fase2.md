@@ -116,7 +116,7 @@ Alle functies `security definer`, `set search_path = ''`, alleen voor `authentic
 | `profiel_van(gebruikersnaam)` | naam, weergavenaam, bio, getallen en jullie relatie (vrienden, verzoek, niets) |
 | `films_van(gebruikersnaam)` | als openbaar of vriend: films (id, cijfer, favoriet, eigen titel bij eigen films), datums van kijkbeurten en openbare reviews; kijklijst alleen voor vrienden (keuze 1) |
 | `lijsten_van(gebruikersnaam)` | als openbaar of vriend: de lijsten |
-| `vraag_vriend(gebruikersnaam of code)` | verzoek sturen; grens 30 per dag; geen verzoek als een van beiden blokkeert |
+| `vraag_vriend(gebruikersnaam of code)` | verzoek sturen; geen grens die je merkt (alleen een vangnet tegen spam-accounts, zie hoofdstuk 10); geen verzoek als een van beiden blokkeert |
 | `accepteer_vriend`, `verwijder_vriend` | accepteren; weigeren, intrekken of ontvrienden |
 | `vrienden()` | je vrienden en open verzoeken (in en uit) |
 | `blokkeer`, `deblokkeer` | blokkeren haalt de vriendschap weg |
@@ -136,7 +136,8 @@ Alle functies `security definer`, `set search_path = ''`, alleen voor `authentic
 
 - **Eén vast privé kanaal per gebruiker** (`gebruiker:<id>`), alleen zolang de app voorop staat (`core/levensloop`).
   Een trigger op `berichten` stuurt een nieuw bericht met `realtime.send` naar het kanaal van elk lid. In een groep van
-  100 zijn dat 100 berichten; daarom 100 als begin (keuze 8).
+  100 zijn dat 100 berichten; daarom 100 als begin (keuze 8). Bij de lancering
+  gaat Laurens over op Supabase Pro (besloten 12 december): dan is 250 ook goed te doen.
 - **'Typt…'** gaat via een tweede kanaal per gesprek (`gesprek:<id>`), alleen zolang dat gesprek open is.
 - RLS op `realtime.messages`: je mag alleen je eigen kanaal lezen, en een gesprekskanaal alleen als je lid bent.
 - Gemist terwijl de app dicht was? Bij openen haalt de app `gesprekken()` en de nieuwe berichten op. Live is alleen
@@ -220,9 +221,29 @@ Vóór de App Store: belastingstest chat op het testproject.
    iedereen kan een groep zelf verlaten.
 3. **Verwijderde berichten** worden meteen leeggemaakt; anderen zien 'Bericht verwijderd'.
 4. **Gebruikersnaam wijzigen** hooguit één keer per 30 dagen.
-5. **Automatisch verbergen** na meldingen van 3 verschillende mensen.
+5. **Automatisch verbergen** na meldingen van 3 verschillende mensen. Voorbeeld: iemand zet een scheldpartij als
+   review onder een film. Zodra 3 verschillende gebruikers die review melden, verdwijnt hij meteen voor iedereen,
+   ook als jij slaapt of op vakantie bent. Jij krijgt een mail en kijkt later: was het terecht, dan blijft hij weg
+   (en kun je het account blokkeren); was het onterecht, dan zet je hem met één tik terug. Waarom 3 en niet 1: met 1
+   kan één boos iemand elke review van een ander laten verdwijnen; met 3 moeten er echt meerdere mensen last van
+   hebben. Eén persoon kan iets maar één keer melden, en een melding van iemand die je hebt geblokkeerd telt gewoon
+   mee. Apple eist dat je 'tijdig' reageert op meldingen; dit zorgt dat het ergste al weg is vóór je kijkt.
 6. **Geen profiel = onzichtbaar**, en een openbare review vraagt eerst om een profiel.
 7. **Bio** van hooguit 160 tekens (mag leeg blijven).
-8. **Beheer in de app** (alleen voor Laurens) in plaats van een aparte website.
+8. **Beheer in de app** (alleen voor Laurens) in plaats van een aparte website. Meldingen afhandelen moet ergens
+   gebeuren. Optie 1 (gekozen): een extra scherm in de app zelf, dat alleen verschijnt als jij bent ingelogd (de
+   server kijkt in de tabel `beheerders`, dus niemand anders kan het openen, ook niet door met de app te knoeien).
+   Daar zie je de open meldingen, met de gemelde tekst, en tik je 'verbergen', 'terugzetten' of 'account blokkeren'.
+   Optie 2 zou een aparte beheerwebsite zijn: dan moet er een tweede site gebouwd, beveiligd en onderhouden worden,
+   met een eigen inlog. Optie 3 is in het Supabase-dashboard met de hand rijen aanpassen: foutgevoelig en niet met
+   één tik. Optie 1 is het minste werk en werkt gewoon op je iPhone, ook onderweg.
 9. **Woordfilter maskeert bij het tonen**, zodat 'Alleen voor mij'-notities en de sync nooit worden geweigerd.
-10. **Grenzen:** 30 vriendschapsverzoeken per dag, 60 berichten per minuut, 20 groepen per account, 20 meldingen per dag.
+10. **Grenzen** (in de database, te veel = een vriendelijke melding):
+    - **Vriendschapsverzoeken: praktisch onbeperkt** (besloten door Laurens, 12 december). Wie de app nieuw
+      installeert en meteen 60 of 200 vrienden toevoegt, merkt nergens een grens. Alleen een vangnet tegen
+      spam-accounts: hooguit 1.000 verzoeken per dag en hooguit 500 verzoeken tegelijk die nog niet beantwoord zijn.
+      Verzoeken via iemands persoonlijke code tellen niet mee (die heb je van de ander zelf gekregen).
+    - **Groepen: hooguit 50 die je zelf maakt** (besloten door Laurens, 12 december). Lid zijn van groepen die
+      anderen maakten: geen grens die je merkt (vangnet 500). Dat kost niets extra, want de app heeft één live kanaal
+      per gebruiker, niet per groep.
+    - 60 berichten per minuut, 20 meldingen per dag.
