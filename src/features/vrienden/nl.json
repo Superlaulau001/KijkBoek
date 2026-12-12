@@ -110,6 +110,21 @@
       "offline": "Geen internet. Probeer het zo nog eens.",
       "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
       "onbekend": "Er ging iets mis. Probeer het nog eens."
+    },
+    "pv": {
+      "laden": "Profiel laden…",
+      "filmsLaden": "Films laden…",
+      "weg": "Dit profiel bestaat niet (meer).",
+      "prive": "{naam} deelt films en lijsten alleen met vrienden.",
+      "kijklijst": {
+        "one": "1 film op de kijklijst",
+        "other": "{n} films op de kijklijst"
+      },
+      "lijsten": "Lijsten",
+      "geenFilms": "Nog geen films gekeken.",
+      "meer": "Meer films ({n})",
+      "lijstWeg": "Deze lijst bestaat niet (meer).",
+      "lijstLeeg": "Deze lijst is leeg."
     }
   }
 }

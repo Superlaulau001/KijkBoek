@@ -110,6 +110,21 @@
       "offline": "No internet. Try again in a moment.",
       "server": "Something went wrong on the server. Please try again later.",
       "onbekend": "Something went wrong. Please try again."
+    },
+    "pv": {
+      "laden": "Loading profile…",
+      "filmsLaden": "Loading films…",
+      "weg": "This profile doesn't exist (anymore).",
+      "prive": "{naam} only shares films and lists with friends.",
+      "kijklijst": {
+        "one": "1 film on the watchlist",
+        "other": "{n} films on the watchlist"
+      },
+      "lijsten": "Lists",
+      "geenFilms": "No films watched yet.",
+      "meer": "More films ({n})",
+      "lijstWeg": "This list doesn't exist (anymore).",
+      "lijstLeeg": "This list is empty."
     }
   }
 }

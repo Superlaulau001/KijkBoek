@@ -1,0 +1,119 @@
+// Fase 2, blok S3: het profiel van een ander. De serverlaag (core/gedeeld/anderen.js: pagina's tot een lege pagina),
+// het omzetten naar filmrecords en het rekenen met dezelfde Profiel-logica (features/vrienden/profielvan-logic.js).
+// Geen netwerk.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.vrienden = true;
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+const A = await import('../src/core/gedeeld/anderen.js');
+const PV = await import('../src/features/vrienden/profielvan-logic.js');
+const { statsVan: profileStats } = await import('../src/features/profiel/reken.js');
+
+const film = (i, extra = {}) => ({ key: 'm' + i, film_id: i, custom: false, t: null, rating: 80, fav: null, watch: false, watch_at: null,
+  kijkbeurten: [{ d: '2026-03-0' + (1 + (i % 9)), r: 80, at: i }], ...extra });
+
+// nep-Supabase: bob_kijkt is openbaar met 2.300 films, els_prive is privé, weg_weg bestaat niet
+function nepClient() {
+  const bob = Array.from({ length: 2300 }, (_, i) => film(1000 + i));
+  bob.push(film(5, { rating: 40, kijkbeurten: [{ d: '2025-01-01', r: 40, at: 1 }] }));
+  bob.push(film(200000000001, { custom: true, t: 'Eigen film van Bob', rating: 100 }));
+  bob.push(film(6, { rating: null, kijkbeurten: [], watch: false, fav: 1 }));
+  bob.sort((a, b) => (a.key < b.key ? -1 : 1));
+  const db = { aanroepen: [] };
+  const profielen = {
+    bob_kijkt: { gebruikersnaam: 'bob_kijkt', weergavenaam: 'Bob', bio: 'Hoi', openbaar: true, relatie: null, films_zichtbaar: true, kijklijst_zichtbaar: false },
+    els_prive: { gebruikersnaam: 'els_prive', weergavenaam: 'Els', bio: null, openbaar: false, relatie: null, films_zichtbaar: false, kijklijst_zichtbaar: false }
+  };
+  return {
+    db,
+    rpc: async (naam, args) => {
+      db.aanroepen.push(naam);
+      if (naam === 'profiel_van') return { data: profielen[args.naam] ? [profielen[args.naam]] : [], error: null };
+      if (naam === 'films_van') {
+        if (args.naam !== 'bob_kijkt') return { data: [], error: null };
+        const vanaf = args.na ? bob.findIndex(f => f.key > args.na) : 0;
+        return { data: vanaf < 0 ? [] : bob.slice(vanaf, vanaf + 1000), error: null };
+      }
+      if (naam === 'lijsten_van') return { data: args.naam === 'bob_kijkt' ? [{ id: 'l1', name: 'Zondag', items: [{ id: 1000, at: 1 }], at: 1, upd: 1 }] : [], error: null };
+      return { data: null, error: { code: 'PGRST202' } };
+    }
+  };
+}
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+const opnieuw = c => { zetClientVoorTest(c); PV.vergeetAlles() };
+
+test('films ophalen: pagina na pagina tot een lege pagina', async () => {
+  const c = nepClient(); opnieuw(c);
+  const r = await A.haalFilms('@Bob_Kijkt');
+  assert.equal(r.films.length, 2303);
+  assert.equal(c.db.aanroepen.filter(a => a === 'films_van').length, 4, '3 volle pagina\'s en één lege');
+});
+
+test('een rij van de server → een filmrecord zoals je eigen films', () => {
+  const d = PV.naarDoc(film(42, { kijkbeurten: [{ d: '2026-12-01', r: 70, at: 3 }], fav: 9 }));
+  assert.deepEqual(d, { key: 'm42', id: 42, custom: false, t: '', rating: 80, fav: 9, watch: false, logs: [{ d: '2026-12-01', r: 70, at: 3 }] });
+  assert.equal(PV.naarDoc(film(200000000001, { custom: true, t: 'Eigen' })).t, 'Eigen', 'titel alleen bij een eigen film');
+});
+
+test('getallen: dezelfde Profiel-logica als voor jezelf', () => {
+  const docs = [film(1), film(2, { rating: 60 }), film(3, { rating: null, kijkbeurten: [], fav: 1 }), film(4, { kijkbeurten: [], watch: true })].map(PV.naarDoc);
+  const s = profileStats(docs, new Date('2026-06-01'));
+  assert.equal(s.seen, 2, 'alleen films met een kijkbeurt tellen als gezien');
+  assert.equal(s.avg, 70);
+  assert.equal(s.inYear, 2); assert.equal(s.watch, 1);
+});
+
+test('openbaar profiel: eerst de kop, dan films en lijsten', async () => {
+  const c = nepClient(); opnieuw(c);
+  assert.equal(PV.profielVanStand('bob_kijkt').stand, 'laden');
+  let klaar = 0; PV.laadProfielVan('bob_kijkt', () => klaar++);
+  await wacht(20);
+  const s = PV.profielVanStand('bob_kijkt');
+  assert.equal(s.stand, 'ok'); assert.equal(s.compleet, true); assert.equal(klaar, 2, 'kop, en daarna films en lijsten');
+  assert.equal(PV.statsVan('bob_kijkt').seen, 2302);
+  const f = PV.filmsVan('bob_kijkt', 'cijfer');
+  assert.equal(f[0].t, 'Eigen film van Bob', 'hoogste cijfer eerst, met titel');
+  assert.equal(f.at(-1).key, 'm5', 'laagste cijfer laatst');
+  assert.equal(PV.filmsVan('bob_kijkt', 'datum')[0].logs[0].d, '2026-03-09', 'laatst gezien eerst');
+  assert.equal(PV.lijstVan('bob_kijkt', 'l1').name, 'Zondag');
+  PV.laadProfielVan('bob_kijkt', () => klaar++); await wacht(5);
+  assert.equal(klaar, 2, 'net opgehaald: niet nog eens');
+  PV.vergeetProfielVan('bob_kijkt');
+  assert.equal(PV.profielVanStand('bob_kijkt').stand, 'laden', 'na een wijziging in jullie relatie: opnieuw');
+});
+
+test('privé profiel: geen films of lijsten opvragen; onbekend = weg', async () => {
+  const c = nepClient(); opnieuw(c);
+  PV.laadProfielVan('els_prive', () => {}); PV.laadProfielVan('weg_weg', () => {});
+  await wacht(10);
+  const s = PV.profielVanStand('els_prive');
+  assert.equal(s.stand, 'ok'); assert.equal(s.profiel.films_zichtbaar, false);
+  assert.ok(!c.db.aanroepen.includes('films_van') && !c.db.aanroepen.includes('lijsten_van'), 'niet vragen wat je niet mag zien');
+  assert.equal(PV.statsVan('els_prive'), null);
+  assert.equal(PV.profielVanStand('weg_weg').stand, 'weg');
+});
+
+test('offline: fout, en met de knop opnieuw', async () => {
+  zetClientVoorTest({ rpc: async () => { throw new TypeError('Load failed') } }); PV.vergeetAlles();
+  PV.laadProfielVan('bob_kijkt', () => {}); await wacht(5);
+  assert.equal(PV.profielVanStand('bob_kijkt').stand, 'fout');
+  zetClientVoorTest(nepClient());
+  PV.laadProfielVan('bob_kijkt', () => {}, { opnieuw: true }); await wacht(20);
+  assert.equal(PV.profielVanStand('bob_kijkt').stand, 'ok');
+});
+
+test('het geheugen hoort bij het account', async () => {
+  opnieuw(nepClient()); PV.laadProfielVan('bob_kijkt', () => {}); await wacht(20);
+  mem.set('kb-account', JSON.stringify({ id: 'acc-b' }));
+  assert.equal(PV.profielVanStand('bob_kijkt').stand, 'laden', 'ander account: niet wat A mocht zien');
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});

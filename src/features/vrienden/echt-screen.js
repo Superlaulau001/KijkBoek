@@ -1,5 +1,5 @@
-// Echte vrienden (fase 2, blok S2): de Vrienden-tab met de vlag aan, en de sheets 'vriend', 'vriendCode' en
-// 'geblokkeerden'. Vormgeving bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen
+// Echte vrienden (fase 2, blok S2): de Vrienden-tab met de vlag aan, en de sheets 'vriendCode' en 'geblokkeerden'
+// (de sheet 'vriend', het profiel van iemand, staat in profielvan-screen.js). Vormgeving bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen
 // staat in index.js.
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
@@ -7,7 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
-import { tabStand, laadAlsNodig, zoekStand, persoon, sindsDatum, blokStand, laadBlok } from './echt-logic.js';
+import { tabStand, laadAlsNodig, zoekStand, blokStand, laadBlok } from './echt-logic.js';
 
 const fout = f => t('vrienden.echt.fout.' + f);
 const knop = (label, attr, naam, variant = '') => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: naam } });
@@ -56,28 +56,6 @@ export function viewEcht(m, herteken) {
   const vrienden = `<h2 class="sec">${t('vrienden.echt.jeVrienden')}${s.vrienden.length ? ` <span class="vr-aantal">${s.vrienden.length}</span>` : ''}</h2>` +
     (s.vrienden.length ? lijst(s.vrienden.map(p => rij(p))) : `<p class="small">${t('vrienden.echt.geenVrienden')}</p>`);
   zetHtml(m, melding + binnen + zoeken + uit + vrienden);
-}
-
-/** Sheet 'vriend': wie het is, jullie relatie en wat je kunt doen. desc: {naam, bevestig: 'ontvrienden' | 'blokkeren', bezig} */
-export function drawVriend(desc) {
-  const p = persoon(desc.naam), naam = esc(p.weergavenaam);
-  const regel = p.status === 'vrienden' && p.sinds ? t('vrienden.echt.sinds', { datum: sindsDatum(p.sinds) }) : p.status ? t('vrienden.echt.status.' + p.status) : '';
-  const uit = desc.bezig ? { disabled: 'disabled' } : {};
-  let acties = '';
-  if (desc.bevestig === 'blokkeren') {
-    acties = `<p class="small">${t('vrienden.echt.blokkerenUitleg', { naam })}</p><div class="acts">${button({ label: t('vrienden.echt.blokkerenJa'), act: 'vriendBlokkeer', variant: 'dng', attrs: uit })}</div>`;
-  } else if (desc.bevestig === 'ontvrienden') {
-    acties = `<p class="small">${t('vrienden.echt.ontvriendenUitleg', { naam })}</p><div class="acts">${button({ label: t('vrienden.echt.ontvriendenJa'), act: 'vriendOntvriend', variant: 'dng', attrs: uit })}</div>`;
-  } else {
-    const n = p.gebruikersnaam;
-    const hoofd = p.status === 'binnen' ? knop('accepteren', 'vr-ja', n, 'pri') + knop('weigeren', 'vr-nee', n)
-      : p.status === 'verstuurd' ? knop('intrekken', 'vr-in', n)
-      : p.status === 'vrienden' ? button({ label: t('vrienden.echt.ontvrienden'), act: 'vriendOntvriend' })
-      : knop('vraag', 'vr-vraag', n, 'pri');
-    acties = `<div class="acts">${hoofd}${button({ label: t('vrienden.echt.blokkeren'), act: 'vriendBlokkeer', variant: 'dng' })}</div>`;
-  }
-  openSheet(`<div class="chead">${avatar(p.weergavenaam, p.gebruikersnaam)}<div><h3 class="mq">${naam}</h3><div class="sub" style="margin-top:0">@${esc(p.gebruikersnaam)}</div></div></div>
-  ${regel ? `<p class="small">${esc(regel)}</p>` : ''}${acties}`);
 }
 
 /** Sheet 'vriendCode': iemands code invullen. desc: {code, fout, bezig} */

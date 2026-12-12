@@ -14,3 +14,4 @@
 .vr-twee .btn { flex: 1; font-size: var(--tekst-sm); }
 .vr-twee .btn + .btn { margin-top: 0; }
 #vr-uitkomst:not(:empty) { margin-top: var(--ruimte-2); }
+.vr-bio { margin: var(--ruimte-3) 0 0; line-height: var(--regelhoogte); white-space: pre-line; }

@@ -1,11 +1,11 @@
 // Feature vrienden: de tab 'sociaal'. Met flags.vrienden: echte vrienden (blok S2: zoeken, verzoeken, code, ontvrienden,
-// blokkeren; sheets 'vriend', 'vriendCode', 'geblokkeerden' en een knop in Instellingen). Zonder: de demo-inhoud en de
-// voorbeeldchat (sheet 'chat').
+// blokkeren; sheets 'vriendCode', 'geblokkeerden' en een knop in Instellingen) en het profiel van een ander (blok S3:
+// sheets 'vriend' en 'lijstVan'). Zonder: de demo-inhoud en de voorbeeldchat (sheet 'chat').
 import { APP_NAME, APP_LINK } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, back, topS, keepTop, onSheetClose } from '../../core/sheets.js';
+import { show, back, topS, keepTop, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
 import { S, buildTab } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -16,7 +16,9 @@ import en from './en.json' with { type: 'json' };
 import { viewSocial, drawChat } from './screen.js';
 import { beginStand } from './logic.js';
 import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, accepteer, verwijder, blokkeerPersoon, deblokkeerPersoon } from './echt-logic.js';
-import { viewEcht, zetZoekUitkomst, drawVriend, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
+import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
+import { laadProfielVan, vergeetProfielVan, EERST, MEER } from './profielvan-logic.js';
+import { drawVriend, drawLijstVan } from './profielvan-screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
@@ -30,7 +32,10 @@ registerTab({
   reset: () => { beginStand(); wisZoek() }
 });
 registerSheet('chat', drawChat);
-registerSheet('vriend', drawVriend);
+registerSheet('vriend', desc => drawVriend(desc, hertekenSheet));
+registerSheet('lijstVan', drawLijstVan);
+// TMDB-gegevens (posters, titels) binnen: profiel en lijst opnieuw tekenen
+['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
 registerSheet('vriendCode', drawVriendCode);
 registerSheet('geblokkeerden', desc => drawGeblokkeerden(desc, hertekenSheet));
 registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
@@ -38,29 +43,34 @@ registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
 onSheetClose(() => { if (S.tab === 'sociaal' && echtAan()) herteken() });
 
 const foutTekst = f => t('vrienden.echt.fout.' + f);
-/** Een actie op iemand uitvoeren en daarna tab en sheet bijwerken. klaarTekst: sleutel onder vrienden.echt.klaar. */
-async function doe(werk, klaarTekst, naam) {
-  const r = await werk();
+const weergave = naam => persoon(naam).weergavenaam;
+/**
+ * Een actie op iemand (gebruikersnaam) uitvoeren en daarna tab en sheet bijwerken. klaarTekst: sleutel onder
+ * vrienden.echt.klaar. Jullie relatie is veranderd, dus wat je van zijn profiel mag zien ook: dat opnieuw ophalen.
+ */
+async function doe(werk, klaarTekst, wie) {
+  const naam = weergave(wie), r = await werk();
   if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) }
-  else if (klaarTekst) toast(t('vrienden.echt.klaar.' + klaarTekst, { naam }));
+  else { vergeetProfielVan(wie); if (klaarTekst) toast(t('vrienden.echt.klaar.' + klaarTekst, { naam })) }
   herteken(); hertekenSheet();
   return r;
 }
-const weergave = naam => persoon(naam).weergavenaam;
 
 registerAttrs({
   soc(b, e, v) { S.soc = v; buildTab('sociaal') },
   chat: (b, e, v) => show({ k: 'chat', i: +v }),
   vriend: (b, e, v) => show({ k: 'vriend', naam: v }),
   async vrVraag(b, e, v) {
-    const naam = weergave(v);
-    const r = await doe(() => vraag(v), null, naam);
+    const r = await doe(() => vraag(v), null, v);
     if (r.ok) toast(t('vrienden.echt.klaar.' + (r.persoon.status === 'vrienden' ? 'vrienden' : 'verstuurd'), { naam: r.persoon.weergavenaam }));
   },
-  vrJa: (b, e, v) => doe(() => accepteer(v), 'vrienden', weergave(v)),
-  vrNee: (b, e, v) => doe(() => verwijder(v), 'geweigerd'),
-  vrIn: (b, e, v) => doe(() => verwijder(v), 'ingetrokken'),
-  vrDeblok: (b, e, v) => doe(() => deblokkeerPersoon(v), 'gedeblokkeerd', weergave(v))
+  vrJa: (b, e, v) => doe(() => accepteer(v), 'vrienden', v),
+  vrNee: (b, e, v) => doe(() => verwijder(v), 'geweigerd', v),
+  vrIn: (b, e, v) => doe(() => verwijder(v), 'ingetrokken', v),
+  vrDeblok: (b, e, v) => doe(() => deblokkeerPersoon(v), 'gedeblokkeerd', v),
+  // profiel van een ander (S3)
+  pvSort(b, e, v) { const d = topS(); if (d && d.k === 'vriend') { d.sort = v; d.n = 0; keepTop() } },
+  pvLijst(b, e, v) { const d = topS(); if (d && d.k === 'vriend') show({ k: 'lijstVan', naam: d.naam, id: v }) }
 });
 
 registerActions({
@@ -71,6 +81,8 @@ registerActions({
   },
   vriendenOpnieuw: () => { laadOpnieuw(herteken); herteken() },
   vriendCode: () => show({ k: 'vriendCode' }),
+  pvMeer() { const d = topS(); if (d && d.k === 'vriend') { d.n = (d.n || EERST) + MEER; keepTop() } },
+  pvOpnieuw() { const d = topS(); if (d && d.k === 'vriend') { laadProfielVan(d.naam, hertekenSheet, { opnieuw: true }); keepTop() } },
   geblokkeerden: () => show({ k: 'geblokkeerden' }),
   async vriendCodeStuur() {
     const d = topS(); if (!d || d.k !== 'vriendCode' || d.bezig) return;
@@ -96,6 +108,7 @@ async function bevestigEnDoe(soort, werk, klaarTekst) {
   d.bezig = false;
   if (topS() !== d) return;
   if (r.fout) { d.bevestig = null; feedback('fout'); toast(foutTekst(r.fout)); keepTop(); return }
+  vergeetProfielVan(d.naam);
   toast(t('vrienden.echt.klaar.' + klaarTekst, { naam }));
   back(); herteken();
 }
