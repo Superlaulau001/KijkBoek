@@ -91,10 +91,11 @@ test('het geheugen hoort bij het account: na wisselen weer onbekend', async () =
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
 });
 
-test('downloaden (AVG): geen tabel op de server = geen profiel, geen fout', async () => {
-  const bron = { client: { from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: { code: 'PGRST205' } }) }) }) } };
-  assert.deepEqual(await P.mijnSocialeGegevens(bron), { ok: true, profiel: null });
-  const offline = { client: { from: () => { throw new TypeError('Load failed') } }, foutSoort: () => 'offline' };
+test('downloaden (AVG): geen tabellen op de server = geen profiel en geen vrienden, geen fout', async () => {
+  const bron = { client: { from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: { code: 'PGRST205' } }) }) }),
+    rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) } };
+  assert.deepEqual(await P.mijnSocialeGegevens(bron), { ok: true, profiel: null, vrienden: [], geblokkeerd: [] });
+  const offline = { client: { from: () => { throw new TypeError('Load failed') }, rpc: async () => { throw new TypeError('Load failed') } }, foutSoort: () => 'offline' };
   assert.deepEqual(await P.mijnSocialeGegevens(offline), { fout: 'offline' });
 });
 

@@ -36,5 +36,80 @@
   "bericht0": "Bericht",
   "stuur": "Stuur",
   "uitnodiging": "Houd samen met mij je films bij in {app}",
-  "uitnodigenBinnenkort": "Uitnodigen kan binnenkort"
+  "uitnodigenBinnenkort": "Uitnodigen kan binnenkort",
+  "echt": {
+    "laden": "Vrienden laden…",
+    "opnieuw": "Opnieuw proberen",
+    "geenProfielKop": "Eerst een profiel",
+    "geenProfiel": "Om vrienden te maken heb je een profiel nodig: een gebruikersnaam waarop anderen je kunnen vinden.",
+    "profielMaken": "Profiel maken",
+    "toevoegen": "Vriend toevoegen",
+    "zoekPlaats": "Zoek op gebruikersnaam",
+    "zoekLabel": "Zoek iemand op gebruikersnaam",
+    "zoek": {
+      "kort": "Typ minstens 2 tekens",
+      "bezig": "Zoeken…",
+      "geen": "Niemand gevonden met deze naam"
+    },
+    "metCode": "Code invullen",
+    "deelCode": "Jouw code delen",
+    "verzoeken": "Verzoeken",
+    "verstuurd": "Verstuurd",
+    "jeVrienden": "Je vrienden",
+    "geenVrienden": "Nog geen vrienden. Zoek iemand op gebruikersnaam, of deel je code.",
+    "accepteren": "Accepteren",
+    "weigeren": "Weigeren",
+    "intrekken": "Intrekken",
+    "vraag": "Toevoegen",
+    "status": {
+      "vrienden": "Vrienden",
+      "verstuurd": "Verzoek verstuurd",
+      "binnen": "Wil vrienden worden"
+    },
+    "sinds": "Vrienden sinds {datum}",
+    "ontvrienden": "Ontvrienden",
+    "ontvriendenUitleg": "Jullie zijn dan geen vrienden meer. {naam} krijgt hier geen bericht van.",
+    "ontvriendenJa": "Ja, ontvrienden",
+    "blokkeren": "Blokkeren",
+    "blokkerenUitleg": "{naam} kan je dan niet meer vinden en je geen verzoek meer sturen. Een vriendschap of verzoek tussen jullie verdwijnt. {naam} krijgt hier geen bericht van.",
+    "blokkerenJa": "Ja, blokkeren",
+    "deblokkeren": "Deblokkeren",
+    "klaar": {
+      "verstuurd": "Verzoek gestuurd aan {naam}",
+      "vrienden": "Je bent nu vrienden met {naam}",
+      "geweigerd": "Verzoek geweigerd",
+      "ingetrokken": "Verzoek ingetrokken",
+      "ontvriend": "{naam} is geen vriend meer",
+      "geblokkeerd": "{naam} is geblokkeerd",
+      "gedeblokkeerd": "{naam} is niet meer geblokkeerd"
+    },
+    "code": {
+      "titel": "Code invullen",
+      "uitleg": "Vul de code in die je van een vriend kreeg, bijvoorbeeld ABCD-EFGH.",
+      "label": "Code",
+      "stuur": "Verzoek sturen"
+    },
+    "blok": {
+      "kop": "Geblokkeerd",
+      "knop": "Geblokkeerde mensen",
+      "uitleg": "Wie je blokkeert, kan je niet vinden en je geen verzoek sturen. Diegene krijgt daar geen bericht van.",
+      "leeg": "Je hebt niemand geblokkeerd.",
+      "laden": "Laden…"
+    },
+    "fout": {
+      "geen-profiel": "Maak eerst een profiel.",
+      "niet-gevonden": "Niemand gevonden met deze naam of code.",
+      "jezelf": "Dat ben je zelf.",
+      "geblokkeerd": "Je hebt deze persoon geblokkeerd. Deblokkeer eerst (Instellingen → Geblokkeerde mensen).",
+      "te-veel-vandaag": "Je hebt vandaag heel veel verzoeken gestuurd. Probeer het morgen weer.",
+      "te-veel-open": "Je hebt al heel veel verzoeken openstaan. Wacht tot er een paar beantwoord zijn.",
+      "geen-verzoek": "Dit verzoek bestaat niet meer.",
+      "naam-of-code": "Er ging iets mis. Probeer het nog eens.",
+      "code-vorm": "Een code heeft 8 tekens, bijvoorbeeld ABCD-EFGH.",
+      "niet-beschikbaar": "Vrienden zijn nog niet beschikbaar.",
+      "offline": "Geen internet. Probeer het zo nog eens.",
+      "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
+      "onbekend": "Er ging iets mis. Probeer het nog eens."
+    }
+  }
 }

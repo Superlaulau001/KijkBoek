@@ -63,7 +63,7 @@ is per functie opgedeeld.
 
 ## 3. Fase 2: Sociaal ([plan-fase2.md](plan-fase2.md))
 
-**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en blok S1 (profielen) achter `flags.vrienden`.
+**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en blok S1 (profielen) en S2 (vrienden en blokkeren) achter `flags.vrienden`.
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
@@ -78,15 +78,15 @@ is per functie opgedeeld.
 | ARCHITECTURE bij de tijd voor gedeelde gegevens (N9) | `docs/ARCHITECTURE.md` | ✅ |
 | Volledig ontwerp (N8) | `docs/ontwerp-fase2.md` | ✅ 12 december, na de keuzes. |
 | **S1 Profielen** (gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode) | migratie 7 + 8 (`profielen`, schema `intern`), `core/gedeeld/profiel.js`, `features/mijnprofiel` | 🟡 Op het **testproject** (db:test 129/129, Advisor schoon, RLS-test anoniem goed); app-code achter `flags.vrienden` (uit). Nog niet op het echte project. |
-| **S2a Vriendschappen en blokkades** (verzoek op naam of code, accepteren, weigeren, ontvrienden, blokkeren; vangnet 1.000/dag en 500 open) | migratie 9 (`vriendschappen`, `blokkades`, `intern.verzoek_teller`), `vriendschappen.test.sql` (69 tests) | 🟡 Op het **testproject** (db:test 198/198, Advisor schoon, RLS-test anoniem goed). Nog niet op het echte project. App-kant (S2b) nog niet. |
+| **S2a Vriendschappen en blokkades** (verzoek op naam of code, accepteren, weigeren, ontvrienden, blokkeren; vangnet 1.000/dag en 500 open) | migratie 9 (`vriendschappen`, `blokkades`, `intern.verzoek_teller`), `vriendschappen.test.sql` (69 tests) | 🟡 Op het **testproject** (db:test 198/198, Advisor schoon, RLS-test anoniem goed). Nog niet op het echte project. |
+| **S2b Vrienden in de app** (tab Vrienden met zoeken, code, verzoeken in/uit, accepteren, weigeren, intrekken, ontvrienden, blokkeren; 'Geblokkeerde mensen' in Instellingen; download met vrienden en blokkades) | `core/gedeeld/vrienden.js`, `core/gedeeld/rpc.js`, `features/vrienden/echt-*.js`, `test/vrienden.test.js` | 🟡 Achter `flags.vrienden` (uit); visueel nagelopen met nagebootste serverantwoorden. Nog niet met echte accounts op het testproject. |
 
 **Wat er nog niet is** (geen code, geen tabellen; hooguit een vlag die uit staat):
-- echte vriendschapsverzoeken in de app (`flags.vrienden`; de database-kant is S2a)
 - activiteit van vrienden
 - chat 1-op-1 (`flags.chat`)
 - groepen (`flags.groepen`)
 - pushmeldingen (`flags.push`; `@capacitor/push-notifications` is nog niet geïnstalleerd)
-- melden (blokkeren: database-kant in S2a; woordfilter voor namen sinds S1)
+- melden (blokkeren kan sinds S2, woordfilter voor namen sinds S1)
 - reviews van andere gebruikers (alleen de volgorde van de bronnen staat klaar in `features/film/reviewbronnen.js`)
 - films delen in de chat (de filmkaart `ui/filmcard.js` bestaat al)
 
@@ -139,7 +139,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
-2. **Vrienden is nep.** Alles in die tab is demo-inhoud. Van fase 2 bestaat alleen S1 (profielen), op het testproject.
+2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1 (profielen) en S2 (vrienden, blokkeren), op het testproject.
 3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
 4. **Het privacybeleid is een concept** met invulplekken, en chat, groepen en pushtokens staan er nog niet in.
 5. **Het uiterlijk is voorlopig** (oud.css). De ontwerpfase komt nog.

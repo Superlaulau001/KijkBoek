@@ -1,0 +1,16 @@
+/* Vrienden (fase 2, S2): lijsten met mensen. Bewust eenvoudig (ontwerpfase volgt). Alleen tokens uit src/styles/tokens.css. */
+.vr-lijst { list-style: none; margin: 0; padding: 0; }
+.vr-rij { display: flex; align-items: center; gap: var(--ruimte-3); padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-rand); }
+.vr-wie { display: flex; align-items: center; gap: var(--ruimte-3); flex: 1; min-width: 0; text-align: left; padding: var(--ruimte-1) 0; }
+.vr-namen { display: flex; flex-direction: column; min-width: 0; }
+.vr-namen b, .vr-namen small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vr-namen small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.vr-knoppen { display: flex; gap: var(--ruimte-2); flex: none; }
+.vr-knoppen .btn { width: auto; padding: var(--ruimte-2) var(--ruimte-3); font-size: var(--tekst-sm); }
+.vr-knoppen .btn + .btn { margin-top: 0; }
+.vr-label { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.vr-aantal { color: var(--kleur-tekst-zacht); font-weight: 400; }
+.vr-twee { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); }
+.vr-twee .btn { flex: 1; font-size: var(--tekst-sm); }
+.vr-twee .btn + .btn { margin-top: 0; }
+#vr-uitkomst:not(:empty) { margin-top: var(--ruimte-2); }

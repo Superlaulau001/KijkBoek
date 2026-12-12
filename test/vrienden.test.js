@@ -1,0 +1,184 @@
+// Fase 2, blok S2: vriendschappen en blokkades. De serverlaag (core/gedeeld/vrienden.js) met een nep-Supabase die zich
+// gedraagt als de functies van migratie 9, en de logica achter de Vrienden-tab (features/vrienden/echt-logic.js).
+// Geen netwerk.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.vrienden = true;
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+const P = await import('../src/core/gedeeld/profiel.js');
+const V = await import('../src/core/gedeeld/vrienden.js');
+const L = await import('../src/features/vrienden/echt-logic.js');
+
+// ---------- nep-Supabase: ik ben film_fan; zoals de server (migratie 9) ----------
+const serverFout = message => ({ data: null, error: { code: 'P0001', message } });
+function nepClient({ profiel = true } = {}) {
+  const mensen = { bob_kijkt: 'Bob', carla_c: 'Carla', dirk_d: 'Dirk', anna_b: 'Anna' };
+  const codes = { dddd2222: 'dirk_d' };
+  const db = {
+    aanroepen: [], args: [],
+    rel: new Map([['carla_c', 'binnen'], ['bob_kijkt', 'vrienden']]),   // naam → status vanuit mij gezien
+    blok: new Set()
+  };
+  const rij = (n, status) => ({ gebruikersnaam: n, weergavenaam: mensen[n], status, sinds: '2026-12-01T10:00:00Z' });
+  const c = {
+    db,
+    from: () => ({ select: () => ({ maybeSingle: async () => ({ data: profiel ? { gebruikersnaam: 'film_fan', code: 'aaaa2222' } : null, error: null }) }) }),
+    rpc: async (naam, args = {}) => {
+      db.aanroepen.push(naam); db.args.push(args);
+      if (naam === 'vrienden') return { data: [...db.rel].map(([n, s]) => rij(n, s)), error: null };
+      if (naam === 'zoek_profiel') return { data: Object.keys(mensen).filter(n => n.startsWith(args.tekst) && !db.blok.has(n)).map(n => ({ gebruikersnaam: n, weergavenaam: mensen[n] })), error: null };
+      if (naam === 'vraag_vriend') {
+        if ('naam' in args === 'code' in args) return serverFout('naam-of-code');
+        const n = args.code !== undefined ? codes[args.code] : args.naam;
+        if (n === 'film_fan') return serverFout('jezelf');
+        if (!mensen[n]) return serverFout('niet-gevonden');
+        if (db.blok.has(n)) return serverFout('geblokkeerd');
+        const status = db.rel.get(n) === 'binnen' || db.rel.get(n) === 'vrienden' ? 'vrienden' : 'verstuurd';
+        db.rel.set(n, status);
+        return { data: [{ gebruikersnaam: n, weergavenaam: mensen[n], status }], error: null };
+      }
+      if (naam === 'accepteer_vriend') {
+        if (db.rel.get(args.naam) !== 'binnen') return serverFout('geen-verzoek');
+        db.rel.set(args.naam, 'vrienden'); return { data: true, error: null };
+      }
+      if (naam === 'verwijder_vriend') return { data: db.rel.delete(args.naam), error: null };
+      if (naam === 'blokkeer') { db.blok.add(args.naam); db.rel.delete(args.naam); return { data: true, error: null } }
+      if (naam === 'deblokkeer') return { data: db.blok.delete(args.naam), error: null };
+      if (naam === 'geblokkeerden') return { data: [...db.blok].map(n => ({ gebruikersnaam: n, weergavenaam: mensen[n], sinds: '2026-12-12T10:00:00Z' })), error: null };
+      return { data: null, error: { code: 'PGRST202', message: 'bestaat niet' } };
+    }
+  };
+  return c;
+}
+const opnieuw = c => { zetClientVoorTest(c); V.vergeetVrienden(); P.vergeetProfiel(); L.wisZoek() };
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+
+test('lijst ophalen: verzoeken eerst, dan verstuurd, dan vrienden', async () => {
+  const c = nepClient(); opnieuw(c);
+  assert.equal(V.bekendeVrienden(), undefined);
+  c.db.rel.set('dirk_d', 'verstuurd');
+  const r = await V.laadVrienden();
+  assert.deepEqual(r.lijst.map(p => p.gebruikersnaam + ':' + p.status), ['carla_c:binnen', 'dirk_d:verstuurd', 'bob_kijkt:vrienden']);
+  assert.equal(V.relatieMet('@Bob_Kijkt').status, 'vrienden', 'relatie op naam, met @ en hoofdletters');
+});
+
+test('verzoek op naam of code: de server krijgt precies één van de twee, netjes gemaakt', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden();
+  const r = await V.vraagVriend({ naam: ' @Anna_B ' });
+  assert.equal(r.persoon.status, 'verstuurd');
+  assert.deepEqual(c.db.args.at(-1), { naam: 'anna_b' });
+  assert.equal(V.relatieMet('anna_b').status, 'verstuurd', 'meteen in de lijst');
+  const k = await V.vraagVriend({ code: 'dddd-2222' });
+  assert.deepEqual(c.db.args.at(-1), { code: 'dddd2222' });
+  assert.equal(k.persoon.weergavenaam, 'Dirk', 'bij een code zie je aan wie je het stuurde');
+  assert.deepEqual(await V.vraagVriend({ naam: 'film_fan' }), { fout: 'jezelf' });
+  assert.deepEqual(await V.vraagVriend({ naam: 'niemand' }), { fout: 'niet-gevonden' });
+});
+
+test('wederzijds: wie jou al vroeg, terugvragen = meteen vrienden', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden();
+  const r = await V.vraagVriend({ naam: 'carla_c' });
+  assert.equal(r.persoon.status, 'vrienden');
+  assert.deepEqual(L.groepen(V.bekendeVrienden()).binnen, [], 'geen open verzoek meer');
+});
+
+test('accepteren, weigeren en ontvrienden werken de lijst meteen bij', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden();
+  assert.ok((await V.accepteerVriend('carla_c')).ok);
+  assert.equal(V.relatieMet('carla_c').status, 'vrienden');
+  assert.deepEqual(await V.accepteerVriend('bob_kijkt'), { fout: 'geen-verzoek' }, 'al vrienden: geen verzoek');
+  assert.ok((await V.verwijderVriend('bob_kijkt')).ok);
+  assert.equal(V.relatieMet('bob_kijkt'), undefined);
+});
+
+test('blokkeren haalt iemand uit de lijst en zet hem bij de geblokkeerden; deblokkeren weer weg', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden(); await V.laadGeblokkeerden();
+  assert.deepEqual(V.bekendeGeblokkeerden(), []);
+  assert.ok((await V.blokkeer('bob_kijkt', 'Bob')).ok);
+  assert.equal(V.relatieMet('bob_kijkt'), undefined, 'vriendschap weg');
+  assert.deepEqual(V.bekendeGeblokkeerden().map(p => p.weergavenaam), ['Bob']);
+  assert.equal(L.persoon('bob_kijkt').weergavenaam, 'Bob', 'naam ook bekend uit de geblokkeerden (melding bij deblokkeren)');
+  assert.deepEqual(await V.vraagVriend({ naam: 'bob_kijkt' }), { fout: 'geblokkeerd' });
+  assert.ok((await V.deblokkeer('bob_kijkt')).ok);
+  assert.deepEqual(V.bekendeGeblokkeerden(), []);
+  assert.equal(V.relatieMet('bob_kijkt'), undefined, 'na deblokkeren geen vrienden meer');
+});
+
+test('fouten: offline en een server zonder migratie 9', async () => {
+  zetClientVoorTest({ rpc: async () => { throw new TypeError('Load failed') } }); V.vergeetVrienden();
+  const offline = { client: { rpc: async () => { throw new TypeError('Load failed') } }, foutSoort: () => 'offline' };
+  assert.deepEqual(await V.laadVrienden(offline), { fout: 'offline' });
+  const oud = { client: { rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) } };
+  assert.deepEqual(await V.laadVrienden(oud), { fout: 'niet-beschikbaar' });
+});
+
+test('het geheugen hoort bij het account', async () => {
+  opnieuw(nepClient()); await V.laadVrienden();
+  assert.ok(V.bekendeVrienden());
+  mem.set('kb-account', JSON.stringify({ id: 'acc-b' }));
+  assert.equal(V.bekendeVrienden(), undefined, 'ander account: niet de vrienden van A tonen');
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});
+
+test('tab: laden → ok in drie groepen; zonder profiel geen eindeloos laden', async () => {
+  const c = nepClient(); opnieuw(c);
+  assert.equal(L.tabStand().stand, 'laden');
+  let klaar = 0; L.laadAlsNodig(() => klaar++); await wacht(5);
+  const s = L.tabStand();
+  assert.equal(s.stand, 'ok'); assert.equal(klaar, 1);
+  assert.deepEqual([s.binnen.length, s.verstuurd.length, s.vrienden.length], [1, 0, 1]);
+  L.laadAlsNodig(() => klaar++); await wacht(5);
+  assert.equal(klaar, 1, 'net opgehaald: niet nog eens');
+
+  const z = nepClient({ profiel: false }); opnieuw(z);
+  L.laadAlsNodig(() => klaar++); await wacht(5);
+  assert.equal(L.tabStand().stand, 'geen-profiel');
+  const voor = z.db.aanroepen.length;
+  for (let i = 0; i < 3; i++) { L.laadAlsNodig(() => klaar++); await wacht(2) }
+  assert.equal(z.db.aanroepen.length, voor, 'geen profiel: niet steeds opnieuw vragen');
+  assert.ok(!z.db.aanroepen.includes('vrienden'), 'zonder profiel de lijst niet ophalen');
+});
+
+test('tab: zoeken tijdens het typen (alleen het laatste antwoord telt), met de relatie erbij', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden();
+  const gezien = [];
+  L.zoek('', z => gezien.push(z.stand));
+  L.zoek('b', z => gezien.push(z.stand));
+  L.zoek('bo', z => gezien.push(z.stand), { wacht: 5 });
+  L.zoek('@bob', z => gezien.push(z.lijst ? z.stand + ':' + z.lijst.map(p => p.status).join() : z.stand), { wacht: 5 });
+  await wacht(30);
+  assert.deepEqual(gezien, ['leeg', 'kort', 'bezig', 'bezig', 'ok:vrienden']);
+  assert.equal(c.db.aanroepen.filter(a => a === 'zoek_profiel').length, 1, 'één vraag naar de server, niet per letter');
+  assert.equal(L.persoon('bob_kijkt').weergavenaam, 'Bob');
+  L.zoek('an', () => {}, { wacht: 1 }); await wacht(10);
+  assert.deepEqual(L.persoon('anna_b'), { gebruikersnaam: 'anna_b', weergavenaam: 'Anna', status: null }, 'uit de zoekresultaten');
+  await V.vraagVriend({ naam: 'anna_b' });
+  assert.equal(L.zoekStand().lijst[0].status, 'verstuurd', 'zoekresultaat volgt de lijst');
+  L.zoek('bo', () => {}, { wacht: 1 }); await wacht(10);
+  assert.ok(L.zoekStand().lijst.some(p => p.gebruikersnaam === 'bob_kijkt'));
+  await L.blokkeerPersoon('bob_kijkt', 'Bob');
+  assert.ok(!L.zoekStand().lijst.some(p => p.gebruikersnaam === 'bob_kijkt'), 'geblokkeerd: weg uit de zoekresultaten');
+});
+
+test('code invullen: eerst zelf de vorm controleren', async () => {
+  const c = nepClient(); opnieuw(c);
+  assert.deepEqual(await L.vraagMetCode('abc'), { fout: 'code-vorm' });
+  assert.equal(c.db.aanroepen.length, 0, 'niets naar de server bij een fout die de app zelf ziet');
+  assert.equal((await L.vraagMetCode(' DDDD-2222 ')).persoon.gebruikersnaam, 'dirk_d');
+});
+
+test('echt aan alleen met de vlag en een account', () => {
+  flags.vrienden = false; assert.equal(L.echtAan(), false);
+  flags.vrienden = true; assert.equal(L.echtAan(), true);
+  mem.delete('kb-account'); assert.equal(L.echtAan(), false);
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});

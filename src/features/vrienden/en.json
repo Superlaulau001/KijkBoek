@@ -36,5 +36,80 @@
   "bericht0": "Message",
   "stuur": "Send",
   "uitnodiging": "Keep track of your films with me in {app}",
-  "uitnodigenBinnenkort": "Inviting is coming soon"
+  "uitnodigenBinnenkort": "Inviting is coming soon",
+  "echt": {
+    "laden": "Loading friends…",
+    "opnieuw": "Try again",
+    "geenProfielKop": "First, a profile",
+    "geenProfiel": "To make friends you need a profile: a username others can find you by.",
+    "profielMaken": "Create profile",
+    "toevoegen": "Add a friend",
+    "zoekPlaats": "Search by username",
+    "zoekLabel": "Find someone by username",
+    "zoek": {
+      "kort": "Type at least 2 characters",
+      "bezig": "Searching…",
+      "geen": "Nobody found with this name"
+    },
+    "metCode": "Enter a code",
+    "deelCode": "Share your code",
+    "verzoeken": "Requests",
+    "verstuurd": "Sent",
+    "jeVrienden": "Your friends",
+    "geenVrienden": "No friends yet. Find someone by username, or share your code.",
+    "accepteren": "Accept",
+    "weigeren": "Decline",
+    "intrekken": "Withdraw",
+    "vraag": "Add",
+    "status": {
+      "vrienden": "Friends",
+      "verstuurd": "Request sent",
+      "binnen": "Wants to be friends"
+    },
+    "sinds": "Friends since {datum}",
+    "ontvrienden": "Unfriend",
+    "ontvriendenUitleg": "You will no longer be friends. {naam} won't be notified.",
+    "ontvriendenJa": "Yes, unfriend",
+    "blokkeren": "Block",
+    "blokkerenUitleg": "{naam} won't be able to find you or send you a request. Any friendship or request between you disappears. {naam} won't be notified.",
+    "blokkerenJa": "Yes, block",
+    "deblokkeren": "Unblock",
+    "klaar": {
+      "verstuurd": "Request sent to {naam}",
+      "vrienden": "You are now friends with {naam}",
+      "geweigerd": "Request declined",
+      "ingetrokken": "Request withdrawn",
+      "ontvriend": "{naam} is no longer a friend",
+      "geblokkeerd": "{naam} is blocked",
+      "gedeblokkeerd": "{naam} is no longer blocked"
+    },
+    "code": {
+      "titel": "Enter a code",
+      "uitleg": "Enter the code you got from a friend, for example ABCD-EFGH.",
+      "label": "Code",
+      "stuur": "Send request"
+    },
+    "blok": {
+      "kop": "Blocked",
+      "knop": "Blocked people",
+      "uitleg": "People you block can't find you or send you a request. They won't be notified.",
+      "leeg": "You haven't blocked anyone.",
+      "laden": "Loading…"
+    },
+    "fout": {
+      "geen-profiel": "Create a profile first.",
+      "niet-gevonden": "Nobody found with this name or code.",
+      "jezelf": "That's you.",
+      "geblokkeerd": "You blocked this person. Unblock them first (Settings → Blocked people).",
+      "te-veel-vandaag": "You've sent a lot of requests today. Try again tomorrow.",
+      "te-veel-open": "You already have a lot of open requests. Wait until a few have been answered.",
+      "geen-verzoek": "This request no longer exists.",
+      "naam-of-code": "Something went wrong. Please try again.",
+      "code-vorm": "A code has 8 characters, for example ABCD-EFGH.",
+      "niet-beschikbaar": "Friends aren't available yet.",
+      "offline": "No internet. Try again in a moment.",
+      "server": "Something went wrong on the server. Please try again later.",
+      "onbekend": "Something went wrong. Please try again."
+    }
+  }
 }

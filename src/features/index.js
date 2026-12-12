@@ -2,6 +2,7 @@
 // Volgorde = volgorde van registreren. Zie docs/nieuwe-functie.md om een feature toe te voegen.
 import './instellingen/index.js';
 import './mijnprofiel/index.js';   // fase 2 (S1): 'Profiel' in Instellingen (flags.vrienden), boven 'Account'
+import './vrienden/index.js';      // tab Vrienden; hier zodat 'Geblokkeerde mensen' in Instellingen onder 'Profiel' staat (S2)
 import './account/index.js';   // fase 1: inlogpoort en 'Account' in Instellingen (flags.accounts)
 import './dev/index.js';
 import './import/index.js';
@@ -15,6 +16,5 @@ import './start/index.js';
 import './zoeken/index.js';
 import './ontdek/index.js';
 import './snelraten/index.js';
-import './vrienden/index.js';
 import './clips/index.js';
 import './mascotte/index.js';

@@ -141,8 +141,9 @@ export async function verwijderAccount() {
 export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
   await binnenTijd(store.syncNu(), wacht);
   const info = sb ? await sb.accountInfo() : null;
-  // je profiel (fase 2): null als je er (nog) geen hebt; lukt ophalen niet, dan is de download niet volledig
+  // je profiel, vrienden en blokkades (fase 2): leeg als je niets hebt; lukt ophalen niet, dan is de download niet volledig
   const sociaal = sb ? await mijnSocialeGegevens({ client: sb.geefClient(), foutSoort: sb.foutSoort }) : { ok: true, profiel: null };
   const volledig = !!info && !sociaal.fout && !store.status().nietVerstuurd;
-  return { ...store.exportAll(), account: info || ingelogd(), profiel: sociaal.profiel ?? null, volledig };
+  return { ...store.exportAll(), account: info || ingelogd(), profiel: sociaal.profiel ?? null,
+    vrienden: sociaal.vrienden ?? [], geblokkeerd: sociaal.geblokkeerd ?? [], volledig };
 }

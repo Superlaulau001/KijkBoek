@@ -30,5 +30,8 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
 ## Wat er al is
 
 - `naam.js`: regels voor gebruikersnaam, weergavenaam, bio en code (puur, getest).
+- `rpc.js`: gedeelde hulp: een aanroep veilig doen en fouten omzetten in vaste soorten (`{ok}` of `{fout}`).
+- `vrienden.js`: vriendschappen en blokkades (blok S2): lijst, zoeken, verzoek op naam of code, accepteren,
+  verwijderen, blokkeren. Alleen in het geheugen, per account; anderen alleen als gebruikersnaam + weergavenaam.
 - `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). Alleen in het geheugen, per account; geen
   opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.

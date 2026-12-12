@@ -3,11 +3,12 @@
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}; de schermen kiezen de tekst bij de soort.
 // Soorten van de server: naam-vorm, naam-bezet, naam-niet-toegestaan, naam-te-vroeg, al-profiel, geen-profiel,
 // weergavenaam, bio. Verder: niet-beschikbaar (tabel nog niet op dit project), offline, server, onbekend.
-import { supabase, onthoudenAccount } from '../auth/index.js';
+import { onthoudenAccount } from '../auth/index.js';
 import { normaliseerNaam } from './naam.js';
+import { foutVan, of, veilig as veiligMet } from './rpc.js';
+import { laadVrienden, laadGeblokkeerden } from './vrienden.js';
 
 const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio']);
-const ONTBREEKT = new Set(['PGRST202', 'PGRST205', '42P01', '42883']);   // functie of tabel bestaat (nog) niet
 const KOLOMMEN = 'gebruikersnaam, weergavenaam, bio, openbaar, code, reviews_gevraagd, naam_gewijzigd_op, created_at';
 
 let geheugen = { van: null, profiel: undefined };   // profiel: undefined = nog niet opgehaald, null = geen profiel
@@ -15,23 +16,8 @@ const wie = () => onthoudenAccount()?.id || null;
 const onthoud = p => { geheugen = { van: wie(), profiel: p }; return p };
 
 /** Fout van Supabase → soort. */
-export function profielFout(e, foutSoort = () => 'onbekend') {
-  if (!e) return null;
-  const bericht = String(e.message || '');
-  if (e.code === 'P0001' && VAN_SERVER.has(bericht)) return bericht;
-  if (ONTBREEKT.has(e.code)) return 'niet-beschikbaar';
-  return foutSoort(e);
-}
-
-// bron: {client, foutSoort} van de sessie (core/sessie.js geeft die mee, ook de nep-versie in tests); anders zelf laden
-async function veilig(fn, bron) {
-  let foutSoort;
-  try {
-    const m = bron || await supabase(); foutSoort = m.foutSoort;
-    return await fn(m.client || m.geefClient());
-  } catch (e) { return { fout: profielFout(e, foutSoort) } }
-}
-const of = ({ data, error }) => { if (error) throw error; return data };
+export const profielFout = (e, foutSoort) => foutVan(e, VAN_SERVER, foutSoort);
+const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
 /** Het laatst opgehaalde profiel van dít account: profiel, null (geen) of undefined (nog niet opgehaald). */
 export const bekendProfiel = () => (geheugen.van && geheugen.van === wie() ? geheugen.profiel : undefined);
@@ -70,11 +56,15 @@ export const nieuweCode = () => veilig(async c => {
   return { ok: true, code };
 });
 
-/** Voor 'Mijn gegevens downloaden' (AVG). → {ok, profiel} (null als je er geen hebt of de tabel nog niet bestaat) of {fout} */
+/**
+ * Voor 'Mijn gegevens downloaden' (AVG): je profiel, je vrienden en open verzoeken, en wie je hebt geblokkeerd.
+ * → {ok, profiel, vrienden, geblokkeerd} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
+ */
 export async function mijnSocialeGegevens(bron) {
-  const r = await laadProfiel(bron);
-  if (r.fout === 'niet-beschikbaar') return { ok: true, profiel: null };
-  return r;
+  const [r, v, g] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron)]);
+  const fout = [r, v, g].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
+  if (fout) return { fout };
+  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [] };
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
