@@ -8,6 +8,8 @@
 // Wat het doet: A zet een testfilm, -kijkbeurt en -lijst op de server; B probeert die te lezen, te wijzigen, te wissen
 // en over te schrijven (moet allemaal mislukken of niets raken); niet ingelogd ziet niemand iets. Daarna ruimt het
 // script alles op wat het zelf maakte. Draait nooit op het echte project.
+// Profielen (fase 2, S1): A en B krijgen een profiel (rls_test_a / rls_test_b) als ze dat nog niet hebben. Dat blijft
+// staan (een profiel gaat alleen met het account weg); B mag van A alleen gebruikersnaam en weergavenaam vinden.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -25,7 +27,7 @@ const nieuweClient = () => createClient(SUPABASE.url, SUPABASE.key, { auth: { pe
 let fouten = 0;
 const check = (ok, tekst, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${tekst}${!ok && extra ? ' — ' + extra : ''}`); if (!ok) fouten++ };
 const geenToegang = r => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
-const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand'];
+const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter'];
 const uuid = () => crypto.randomUUID();
 const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   // functie (nog) niet op de server (migratie 2)
 
@@ -44,6 +46,10 @@ for (const t of TABELLEN) {
   const f = await anon.functions.invoke('account-verwijderen', { method: 'POST' });
   const status = f.error && f.error.context && f.error.context.status;
   check(!!f.error, `anoniem kan geen account verwijderen (status ${status ?? '?'}${status === 404 ? ': functie nog niet gedeployd' : ''})`);
+  const z = await anon.rpc('zoek_profiel', { tekst: 'rl' });
+  check(!!z.error, 'anoniem kan niet zoeken naar profielen');
+  const m = await anon.rpc('maak_profiel', { gebruikersnaam: 'anon_test', weergavenaam: 'x' });
+  check(!!m.error, 'anoniem kan geen profiel maken');
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
 
@@ -90,6 +96,30 @@ try {
   if (zelfdeKey.data?.[0]) opruimen.push([B, 'films', zelfdeKey.data[0].id]);
   const stand = await B.c.from('account_stand').select('*').eq('user_id', A.id);
   check(geenToegang(stand), 'B ziet de account_stand van A niet' + (stand.error?.code === '42P01' || stand.error?.code === 'PGRST205' ? ' (migratie 2 staat nog niet op de server)' : ''));
+
+  console.log('— profielen (S1) —');
+  const profiel = async (wie, naam) => {
+    const r = await wie.c.rpc('maak_profiel', { gebruikersnaam: naam, weergavenaam: 'RLS-test' });
+    if (r.error && r.error.message !== 'al-profiel') check(false, `${naam}: profiel maken`, r.error.message);
+    return (await wie.c.from('profielen').select('gebruikersnaam')).data?.[0]?.gebruikersnaam;
+  };
+  const pa = await profiel(A, 'rls_test_a'), pb = await profiel(B, 'rls_test_b');
+  check(!!pa && !!pb, `A en B hebben een profiel (${pa}, ${pb})`);
+  const pAlles = await B.c.from('profielen').select('user_id, code');
+  check(!pAlles.error && pAlles.data.length === 1 && pAlles.data[0].user_id === B.id, 'B ziet rechtstreeks alleen zijn eigen profiel');
+  const gevonden = await B.c.rpc('zoek_profiel', { tekst: pa });
+  const rij = gevonden.data?.find(r => r.gebruikersnaam === pa);
+  check(!!rij && Object.keys(rij).sort().join() === 'gebruikersnaam,weergavenaam', 'B vindt A, maar alleen gebruikersnaam en weergavenaam', JSON.stringify(gevonden.data ?? gevonden.error));
+  const pWijzig = await B.c.from('profielen').update({ openbaar: false }).eq('user_id', A.id).select();
+  check(geenToegang(pWijzig), 'B kan het profiel van A niet wijzigen');
+  const naam = await B.c.from('profielen').update({ gebruikersnaam: pa }).eq('user_id', B.id).select();
+  check(!!naam.error, 'B kan zijn gebruikersnaam niet rechtstreeks wijzigen (alleen via de functie)');
+  const code = await B.c.from('profielen').update({ code: 'aaaaaaaa' }).eq('user_id', B.id).select();
+  check(!!code.error, 'B kan zijn code niet zelf kiezen');
+  const filter = await B.c.from('woordfilter').select('*').limit(1);
+  check(!!filter.error, 'B kan het woordfilter niet lezen');
+  const intern = await B.c.rpc('naam_toegestaan', { tekst: 'x' });
+  check(!!intern.error, 'B kan interne functies niet aanroepen');
 
   console.log('— A controleert dat er niets veranderd is —');
   const fa = await A.c.from('films').select('rating, deleted_at').eq('id', filmId).single();
