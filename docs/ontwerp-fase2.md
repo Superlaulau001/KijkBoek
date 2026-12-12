@@ -108,6 +108,10 @@ anderen; vullen alleen via een migratie.
 ## 3. Serverfuncties (wat de app aanroept)
 
 Alle functies `security definer`, `set search_path = ''`, alleen voor `authenticated`, met blokkades in beide richtingen.
+**Waar ze staan (sinds migratie 8):** de logica in het schema `intern` (niet via de API bereikbaar), in `public` alleen
+een dun doorgeefluik (`security invoker`, zelfde naam en parameters) dat de app aanroept. Ook tabellen die alleen de
+server leest (zoals `woordfilter`) staan in `intern`. Zo blijft de Security Advisor schoon (lint 0029), zodat een echte
+waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `security definer` in `public` staat.
 
 | Functie | Wat hij doet |
 | --- | --- |
@@ -193,7 +197,7 @@ rooktest en iPhone → pas daarna (akkoord) het echte project.
 
 | Blok | Wat | Hangt af van |
 | --- | --- | --- |
-| **S1** | Profielen: tabel, `maak_profiel`, `zoek_profiel`, profiel kiezen, Instellingen openbaar/privé. **S1a** (12 december): migratie 7 `profielen` + woordfilter, 47 pgTAP-tests (lokaal in PGlite ✓; nog niet op het testproject) | — |
+| **S1** | Profielen: tabel, `maak_profiel`, `zoek_profiel`, profiel kiezen, Instellingen openbaar/privé. **S1a** (12 december): migratie 7 `profielen` + woordfilter (op het testproject, met akkoord) en migratie 8 (logica naar schema `intern`, na de Advisor); 49 pgTAP-tests, lokaal ✓ | — |
 | **S2** | Vriendschappen en blokkades: verzoeken, code, accepteren, blokkeren; Vrienden-tab met echte vrienden | S1 |
 | **S3** | Profiel van een ander: `profiel_van`, `films_van`, `lijsten_van`; Profiel-logica met invoer | S2 |
 | **S4** | Reviews: kolom `openbaar`, review schrijven met keuze, `reviews_van_film`, eenmalige vraag | S1 |

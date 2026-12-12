@@ -1,9 +1,9 @@
--- pgTAP-tests voor migratie 7 (blok S1, profielen): maken, vrij/bezet, woordfilter, alleen je eigen rij, zoeken,
+-- pgTAP-tests voor migratie 7 en 8 (blok S1, profielen; logica in schema intern): maken, vrij/bezet, woordfilter, alleen je eigen rij, zoeken,
 -- gebruikersnaam 1× per 30 dagen, nieuwe code, account weg = profiel weg.
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(49);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -12,19 +12,23 @@ insert into auth.users (id, email) values
 
 -- ---------- structuur en rechten ----------
 select has_table('public', 'profielen', 'tabel profielen');
-select has_table('public', 'woordfilter', 'tabel woordfilter');
+select has_table('intern', 'woordfilter', 'tabel woordfilter (in intern, niet via de API)');
 select ok((select relrowsecurity from pg_class where oid = 'public.profielen'::regclass), 'RLS staat aan op profielen');
-select ok((select relrowsecurity from pg_class where oid = 'public.woordfilter'::regclass), 'RLS staat aan op woordfilter');
+select ok((select relrowsecurity from pg_class where oid = 'intern.woordfilter'::regclass), 'RLS staat aan op woordfilter');
 select ok(not has_table_privilege('anon', 'public.profielen', 'select'), 'anon kan geen profielen lezen');
 select ok(not has_table_privilege('authenticated', 'public.profielen', 'insert'), 'profiel maken kan alleen via maak_profiel');
 select ok(not has_table_privilege('authenticated', 'public.profielen', 'delete'), 'profiel wissen kan alleen met het account mee');
 select ok(not has_column_privilege('authenticated', 'public.profielen', 'gebruikersnaam', 'update'), 'gebruikersnaam niet rechtstreeks wijzigen');
 select ok(not has_column_privilege('authenticated', 'public.profielen', 'code', 'update'), 'code niet rechtstreeks wijzigen');
 select ok(has_column_privilege('authenticated', 'public.profielen', 'openbaar', 'update'), 'openbaar/privé mag je zelf zetten');
-select ok(not has_table_privilege('authenticated', 'public.woordfilter', 'select'), 'woordfilter is niet te lezen');
+select ok(not has_table_privilege('authenticated', 'intern.woordfilter', 'select'), 'woordfilter is niet te lezen');
 select ok(not has_function_privilege('anon', 'public.maak_profiel(text, text)', 'execute'), 'anon mag geen profiel maken');
 select ok(not has_function_privilege('anon', 'public.zoek_profiel(text)', 'execute'), 'anon mag niet zoeken');
-select ok(not has_function_privilege('authenticated', 'public.naam_toegestaan(text, boolean)', 'execute'), 'naam_toegestaan alleen intern');
+select ok(not has_function_privilege('authenticated', 'intern.naam_toegestaan(text, boolean)', 'execute'), 'naam_toegestaan alleen intern');
+select ok(not has_schema_privilege('anon', 'intern', 'usage'), 'anon kan niet in schema intern');
+select is((select count(*)::int from pg_proc where pronamespace = 'public'::regnamespace and prosecdef
+            and has_function_privilege('authenticated', oid, 'execute')), 0,
+  'geen security definer in public voor ingelogde gebruikers (logica hoort in intern; Advisor lint 0029)');
 
 -- ---------- A maakt een profiel ----------
 set local role authenticated;
