@@ -155,7 +155,8 @@ niets), functie `tmdb` gedeployd. Gecontroleerd: 4 migraties, 8 tabellen met RLS
 kijkbeurten ongemoeid. Advisor: de twee WARN over `rls_auto_enable` weg; over blijft 'leaked password protection'
 (alleen Pro). Secret `TMDB_TOKEN` gezet (Laurens); `flags.tmdbServer` aan. Zonder sleutel in de app en niet ingelogd
 is TMDB nu 'tijdelijk niet' in plaats van 'sleutel kapot'. Rooktest (rechtstreeks, zonder account): 0 verschillen.
-Volgende: een week zo gebruiken (meten in `tmdb_teller`), dan `VITE_TMDB_KEY` uit de build.
+Volgende: een week zo gebruiken (meten in `tmdb_teller`), dan `VITE_TMDB_KEY` uit de build. **Gedaan op 12 december**
+(eerder, akkoord Laurens): alleen achter `import.meta.env.DEV`, niet meer in `pages.yml`; regel in `check-regels.mjs`.
 **B7. Sneller en klaar voor veel gebruikers (11 december):** na 'het laden duurt langer' (Laurens op de iPhone) en een
 grondige controle van de hele keten.
 - App (`meta.js`): de film die je opent gaat meteen en wordt meteen getekend (`want(…, nu)`); de kijklijst-verversing

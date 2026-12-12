@@ -56,7 +56,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Als de app genoeg gebruikers krijgt, wil ik later wel geld verdienen (bijvoorbeeld sponsors, advertenties of betaalde uitlichting op Ontdek). Dan is eerst een commerciële licentie van TMDB nodig, plus KvK, btw en een nieuw privacybeleid.
 - Bouw daarom zo dat dit later makkelijk kan, zonder het nu te bouwen:
   - Alle TMDB-aanroepen via één plek (`src/core/tmdb/client.js`, vóór release via een Supabase Edge Function), zodat ik later makkelijk een andere sleutel of databron kan gebruiken.
-  - Eén app-sleutel `VITE_TMDB_KEY` in `.env` (nooit in git), alleen gelezen in `core/tmdb/client.js`. Gebruikers vullen geen eigen sleutel in.
+  - Eén app-sleutel `VITE_TMDB_KEY` in `.env` (nooit in git), alleen gelezen in `core/tmdb/client.js`, en alleen op de testserver (`import.meta.env.DEV`): nooit in een build. Gebruikers vullen geen eigen sleutel in.
   - Houd ruimte in het ontwerp voor een gesponsord of uitgelicht item op Ontdek, maar bouw geen betaal- of advertentiefunctie.
 - Voeg nooit zelf iets toe dat geld oplevert of kan opleveren. Twijfel je of iets als commercieel telt, vraag het mij eerst.
 

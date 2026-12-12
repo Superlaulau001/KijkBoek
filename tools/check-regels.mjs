@@ -54,6 +54,10 @@ for (const pad of bestanden) {
   if (isJs && pad !== 'src/core/tmdb/client.js') {
     zoek(pad, /VITE_TMDB_KEY/, 'VITE_TMDB_KEY alleen lezen in src/core/tmdb/client.js');
   }
+  // de sleutel mag nooit in een build (App Store): alleen lezen achter import.meta.env.DEV
+  if (pad === 'src/core/tmdb/client.js') {
+    zoek(pad, /^(?!.*import\.meta\.env\.DEV).*import\.meta\.env\.VITE_TMDB_KEY/, 'VITE_TMDB_KEY alleen achter import.meta.env.DEV (nooit in de build)');
+  }
 
   // 3. Kleuren alleen in tokens.css
   if ((isCss || isJs) && pad !== 'src/styles/tokens.css' && !mag(pad, 'hex')) {

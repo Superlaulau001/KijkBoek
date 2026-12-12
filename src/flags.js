@@ -13,7 +13,8 @@ export const flags = {
   overzetten: true,   // bij het eerste inloggen je lokale films naar het account zetten (fase 1; aan sinds A4 met akkoord, 10 december).
                       // Eerst een kopie (core/store/kopie.js), dan alles in één keer (core/store/adopt.js)
   tmdbServer: true,   // TMDB via de Edge Function tmdb (sleutel alleen op de server; alleen als je bent ingelogd). Aan sinds
-                      // 11 december (functie + TMDB_TOKEN op het echte project). Uitgelogd/rooktest: nog rechtstreeks met VITE_TMDB_KEY
+                      // 11 december (functie + TMDB_TOKEN op het echte project). Sinds 12 december zit de sleutel niet meer in de
+                      // build: alleen de testserver (rooktest, uitgelogd) gaat nog rechtstreeks met VITE_TMDB_KEY
   tmdbUit: false,     // noodknop, alleen op afstand (app_vlaggen): aan = alle TMDB-gegevens weg en geen TMDB meer (core/tmdb/noodknop.js)
   kaartjes: false,    // GEPARKEERD (zie docs/plan-ontdek.md). Filmscherm: knop 'Kaartjes en speeltijden' als de film nu in de bioscoop draait in NL (features/film/kaartjes.js).
                       // Uit: de link naar Filmladder klopte in de proef maar bij 7 van 12 films (zie plan-ontdek, 'Kaartjesknop'); eerst de linkvorm kiezen

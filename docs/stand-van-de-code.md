@@ -53,7 +53,7 @@ is per functie opgedeeld.
 | TMDB via de server (Edge Function `tmdb`, centrale cache, compact, bundels) | `supabase/functions/tmdb`, `core/tmdb/client.js` + `bundel.js` (`flags.tmdbServer`) | ✅ |
 | Vlaggen op afstand + noodknop (`tmdbUit`, `min_versie`) | `core/opafstand.js`, `core/tmdb/noodknop.js`, tabel `app_vlaggen` | ✅ |
 | Zoeken op titel via de server (films.json weg), slimme volgorde, wekelijkse suggesties | `features/zoeken/titels.js`, `rangorde.js`, `suggesties.js` | ✅ (deel C) |
-| **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `.env`, `.github/workflows/pages.yml` | ⬜ Gepland rond 18 december (akkoord gegeven). Uitgelogd en in de rooktest gaat TMDB nog rechtstreeks. |
+| **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `src/core/tmdb/client.js`, `.github/workflows/pages.yml` | ✅ 12 december (eerder dan gepland, akkoord Laurens): de sleutel wordt alleen gelezen achter `import.meta.env.DEV`, dus alleen de testserver op de Mac (rooktest, uitgelogd) gaat nog rechtstreeks. In de build zit hij niet meer; `npm run regels` bewaakt dat. |
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
 | Server-backups | — | ⬜ Deel D, **vóór de eerste andere tester** (besloten 11 december). Eerst samen kiezen hoe. |

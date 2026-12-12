@@ -14,8 +14,9 @@ import { haalMetLimiet, LIMIET } from '../netwerk.js';
 const API = 'https://api.themoviedb.org';
 const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
 
-/** App-sleutel uit .env (VITE_TMDB_KEY), alleen voor rechtstreeks. Gebruikers vullen geen eigen sleutel meer in. */
-const envKey = (import.meta.env && import.meta.env.VITE_TMDB_KEY) || '';
+/** App-sleutel uit .env (VITE_TMDB_KEY), alleen voor rechtstreeks en ALLEEN op de testserver op de Mac (npm run dev/telefoon,
+ *  de rooktest). In een build (npm run build/ios) is DEV false en valt de sleutel eruit: daar gaat alles via de server. */
+const envKey = (import.meta.env && import.meta.env.DEV && import.meta.env.VITE_TMDB_KEY) || '';
 /** T.key: is TMDB beschikbaar? (features kijken daarnaar). Via de server is er geen sleutel in de app, dan 'server'.
  *  T.bad: TMDB weigert de sleutel (meta.js keyBad). */
 export const T = { key: flags.tmdbUit ? '' : envKey || (flags.tmdbServer ? 'server' : ''), bad: false };

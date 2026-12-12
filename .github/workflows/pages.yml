@@ -3,7 +3,7 @@
 # praat met het échte Supabase-project, dus iedereen met de link zou een account kunnen maken. De nieuwe testversie gaat
 # pas live in deel D (eigen domein en maildienst, zie docs/plan-fase1-vervolg.md); tot dan blijft de oude app op Pages.
 # Werkt pas als in de repo-instellingen Pages → Source op "GitHub Actions" staat.
-# De TMDB-sleutel komt uit de repo-secret VITE_TMDB_KEY (Settings → Secrets and variables → Actions).
+# Geen TMDB-sleutel in de build: de app haalt TMDB via de Supabase Edge Function tmdb (sleutel alleen daar).
 name: Testversie op Pages
 
 on:
@@ -37,8 +37,6 @@ jobs:
       - run: npm run check       # niet-gedeclareerde namen
       - run: npm run regels      # architectuurregels
       - run: npm run build
-        env:
-          VITE_TMDB_KEY: ${{ secrets.VITE_TMDB_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
