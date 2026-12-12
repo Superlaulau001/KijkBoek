@@ -7,14 +7,9 @@ import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { svg } from '../../ui/icon.js';
 import { starsHtml } from '../../ui/stars.js';
-import { SW, tmdbOn, loggedCount } from './logic.js';
+import { SW } from './logic.js';
 
 /** Knop op Start. */
-export function swipeCta() {
-  if (!tmdbOn()) return '';
-  return `<button class="suggest swcta" data-act="swipe">${svg('cards', 1.7)}<span><b>${t('snelraten.titel')}</b><small>${t(loggedCount() < 25 ? 'snelraten.ctaNieuw' : 'snelraten.cta')}</small></span></button>`;
-}
-
 function card(x, top) {
   return `<div class="swc${top ? ' swf' : ' nx'}"><img src="${IMG}w500${x.p}" alt="" draggable="false"><div class="swi"><b>${esc(x.t)}</b>${x.y ? `<small>${x.y}</small>` : ''}</div>${top ? `<span class="swtag yes">${t('snelraten.gezien')}</span><span class="swtag no">${t('snelraten.nietGezien')}</span><span class="swtag want">${t('snelraten.wilZien')}</span>` : ''}</div>`;
 }

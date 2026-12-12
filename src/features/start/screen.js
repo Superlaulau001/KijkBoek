@@ -1,4 +1,4 @@
-// Startpagina (tab 'zoek'). Andere features voegen kaarten toe met registerHomeCard (snel raten, backup-herinnering).
+// Startpagina (tab 'zoek'). Andere features voegen kaarten toe met registerHomeCard (backup-herinnering, groet van het maatje).
 import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { esc, fmtR, cap, maanden } from '../../core/format.js';

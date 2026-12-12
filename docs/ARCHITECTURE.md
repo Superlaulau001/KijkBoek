@@ -33,7 +33,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `persoon` | Regisseur/acteur, favoriete makers | sheet `person`, route `persoon` |
 | `lijsten` | Eigen lijsten | sheets `lpick` `lmake` `list` |
 | `dagboek` | Logboek per jaar, jaaroverzicht | sheets `ylog` `wrapped` |
-| `snelraten` | Swipe door bekende films (laag `#swipe`) | kaart op Start |
+| `snelraten` | Swipe door bekende films (laag `#swipe`) | knopje rechtsboven op Start (`#tsnel`) |
 | `instellingen` | Gegevens, diensten, alles wissen | sheets `settings` `services` |
 | `import` | Letterboxd-import: 20 zoekopdrachten tegelijk (één bundel), zoeken en bewaren per 300 films (`importeer`). Een tijdelijke fout wordt een minuut lang opnieuw geprobeerd; daarna pauzeert de import (nooit eigen films zonder poster door een storing) en gaat hij vanzelf verder als er weer verbinding is, of met Verder. Nog eens importeren geeft geen dubbele kijkbeurten en geen tweede eigen film | onderdeel van Instellingen |
 | `dev` | Backup export/import (alleen `flags.devBackup`) | onderdeel van Instellingen en Start |
@@ -48,7 +48,7 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 
 - `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
 - `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
-- `registerHomeCard(fn, order)` (start): kaarten op Start (snel raten, backup-herinnering).
+- `registerHomeCard(fn, order)` (start): kaarten op Start (backup-herinnering, groet van het maatje).
 - `registerSettingsPart(slot, fn)` (instellingen): rijen/knoppen in Instellingen. Wat een feature zelf in het geheugen houdt, maakt hij leeg bij het store-seintje `{type: 'wis'}` ('Alles wissen').
 - `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).
 - `registerTab({id, view, order, nav, refresh, enabled})` (router): `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.

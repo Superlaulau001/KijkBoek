@@ -22,7 +22,6 @@ export function importNee(lijst) {
 const has = id => { const d = S.docs.get(keyOf(id)); return !!(d && (d.logs.length || d.watch)) || SW.nee.has(id) };
 
 export const tmdbOn = () => !!T.key;
-export const loggedCount = () => [...S.docs.values()].filter(d => d.logs.length).length;
 
 /** Stapel aanvullen tot minstens 8 films (de bekendste films eerst). redraw() bij elke wijziging. */
 export async function fill(redraw) {

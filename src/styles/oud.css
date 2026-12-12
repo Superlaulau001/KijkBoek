@@ -520,7 +520,7 @@ img.fi.ok{opacity:1}
 .swb i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--zaal);border:1px solid var(--rand)}
 .swb svg{width:26px;height:26px}
 .swb.no i{color:var(--rood)}.swb.yes i{color:#6FD39B}.swb.want i{color:var(--straal)}
-.swcta{margin-top:18px}
+
 .kps{gap:10px;padding-bottom:4px}
 .kp{flex:none;width:148px;min-height:88px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 13px;border-radius:16px;border:1px solid var(--rand);background:linear-gradient(150deg,var(--kc) 0%,var(--zaal) 85%)}
 .kp b{font-family:Kop,Georgia,serif;font-weight:700;font-size:17px;line-height:1.15;letter-spacing:-.01em}
