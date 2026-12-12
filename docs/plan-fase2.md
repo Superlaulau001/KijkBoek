@@ -1,8 +1,8 @@
 # Fase 2: Sociaal — voorbereiding en ontwerp
 
 Status: **concept.** Opgesteld op 11 december, na een rondgang door alle code rond vrienden (zie 'Uitgangspunt').
-Eerst de voorbereiding (N1–N9, per stap met akkoord van Laurens). Het bouwen van fase 2 zelf begint pas als de
-open keuzes hieronder samen zijn gemaakt, en elke stap die de database verandert of iets deployt vraagt apart akkoord.
+Eerst de voorbereiding (N1–N9, per stap met akkoord van Laurens). De keuzes zijn op 12 december gemaakt (zie
+'Keuzes'); daarna volgt N8 (het volledige ontwerp). Elke stap die de database verandert of iets deployt vraagt apart akkoord.
 Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) (twee gegevenslagen).
 
 ## Uitgangspunt (stand 11 december, versie 10.30)
@@ -34,7 +34,7 @@ Zie ook [roadmap.md](roadmap.md) (fase 2) en [ARCHITECTURE.md](ARCHITECTURE.md) 
 | N5 | `core/realtime` → `core/gedeeld`, nieuwe README (ophalen via de server; live alleen chat); CLAUDE.md, ARCHITECTURE, roadmap, check-regels | ✅ 11 december (10.34, alleen docs) |
 | N6 | check-regels: Supabase alleen in `core/`; `core/gedeeld` gebruikt `core/store` niet (nu alleen andersom bewaakt) | ✅ 11 december (regels 4 en 4b; `@supabase/` zelfs alleen in `core/auth/`) |
 | N7 | privacy.html: 'volgen' → vrienden (wederzijds), profielfoto weg, gebruikersnaam '(zodra je die kiest)' | ✅ 11 december (nl + en) |
-| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | later: samen met de 8 keuzes, aan het begin van fase 2 (afgesproken 11 december) |
+| N8 | Dit plan aanvullen tot het volledige ontwerp (hieronder), na de keuzes | keuzes gemaakt op 12 december; ontwerp volgt |
 | N9 | ARCHITECTURE: bericht-id uit de app, de server bepaalt tijd en volgorde; live alleen voor chat; 'sync is een no-op' weg | ✅ 11 december |
 
 Bewust niet nu: tabellen in de database (pas als de keuzes zijn gemaakt; elke migratie op beide projecten + Security
@@ -42,24 +42,48 @@ Advisor), uitnodigingslinks die de app openen (eigen domein of Apple Developer-a
 Developer-account + APNs-sleutel), de demo weghalen (blijft tot fase 2 hem vervangt; `RELEASE=1` bewaakt dat hij vóór
 de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
 
-## Open keuzes (samen bekijken als we bij fase 2 zijn)
+## Keuzes (besloten door Laurens op 12 december)
 
-Tussen haakjes het voorstel van Claude; nog niets besloten.
+1. **Openbaar profiel (standaard):** iedereen met de app ziet je gebruikersnaam, weergavenaam, gekeken films, cijfers,
+   openbare reviews en lijsten. Je kijklijst en je vriendenlijst zien alleen je vrienden (`privacy.html` klopt zo).
+2. **Privé profiel:** alleen vrienden zien je films, cijfers en lijsten. Iedereen kan je nog vinden op gebruikersnaam en
+   een vriendschapsverzoek sturen, behalve wie je hebt geblokkeerd. Je **openbare reviews blijven onder de film voor
+   iedereen zichtbaar**, ook bij privé (zie 'Reviews').
+3. **Elkaar vinden:** zoeken op gebruikersnaam plus een persoonlijke uitnodigingscode; nooit op e-mailadres of
+   telefoonboek.
+4. **Naam:** een unieke gebruikersnaam (3–20 tekens: a–z, 0–9 en _) plus een vrije weergavenaam.
+5. **Activiteit:** alleen van vrienden, afgeleid van kijkbeurten, kijklijst, lijsten en openbare reviews; geen aparte
+   activiteitentabel. **Geen algemene stroom** met reviews van willekeurige mensen.
+6. **Berichten:** blijven tot de afzender ze verwijdert; bij account verwijderen weg, anderen zien 'verwijderd
+   account'; maximaal 2.000 tekens per bericht.
+7. **Alles wissen:** films, kijkbeurten, lijsten en voorkeuren; niet je profiel, vrienden en chats (`wis_alles` raakt
+   de sociale tabellen niet). Account verwijderen wist alles.
+8. **Groepen**, twee soorten (de database kent vanaf het begin `soort`: `vrienden` of `openbaar`):
+   - **Vriendengroepen** (fase 2): maximaal **100 leden** (later eventueel 250; het maximum staat op één plek in de
+     database, verhogen = één kleine migratie, geen app-update). Je voegt alleen je eigen vrienden toe; leden hoeven
+     niet onderling bevriend te zijn en zien elkaars weergavenaam. Geblokkeerde mensen komen nooit samen in een groep.
+     Uitnodigen via een link komt later (eigen domein + Apple Developer-account).
+   - **Openbare genregroepen** (ná fase 3, samen met de genrequizzen): vrij te joinen, per genre, met **vrije chat én
+     een quiz** die Laurens elke dag of week plaatst; na een tijdje valt er iets te winnen. Vraagt zwaardere moderatie
+     (melden, verbergen, iemand uit de groep zetten, eventueel moderatoren). Quizvragen vooruit schrijven en de server
+     ze op tijd laten plaatsen (geen dagelijks handwerk); nooit door een AI laten maken uit TMDB-gegevens.
+     **Prijzen, vóór het bouwen samen uitzoeken:** wie betaalt ze (zelf = geen inkomsten; een sponsor = commercieel,
+     eerst TMDB-licentie, zie CLAUDE.md), Apple-regels voor wedstrijden (eigen spelregels in de app, gratis meedoen,
+     Apple is geen sponsor), en Nederlandse regels (beste score wint = behendigheid; loten = promotioneel kansspel).
 
-1. **Wat ziet iedereen bij een openbaar profiel?** (Gekeken films, cijfers, reviews en lijsten; de kijklijst alleen
-   voor vrienden. Of je vriendenlijst zichtbaar is, staat nog open: `privacy.html` noemt hem sinds N7 niet bij 'Wat
-   anderen kunnen zien'; kiezen we 'zichtbaar', dan daar bijzetten.)
-2. **Wat betekent privé?** (Alleen vrienden zien je films; iedereen kan je vinden en een verzoek sturen, behalve wie je
-   hebt geblokkeerd.)
-3. **Hoe vind je elkaar?** (Zoeken op gebruikersnaam plus een persoonlijke uitnodigingscode; nooit op e-mailadres of
-   telefoonboek.)
-4. **Welke naam?** (Een unieke gebruikersnaam van 3–20 tekens, a–z, 0–9 en _, plus een vrije weergavenaam.)
-5. **Waar komt de activiteit vandaan?** (Alleen van vrienden, afgeleid van kijkbeurten, kijklijst en lijsten; geen
-   aparte activiteitentabel.)
-6. **Hoe lang blijven berichten bewaard?** (Tot iemand ze verwijdert; bij account verwijderen weg en zien anderen
-   'verwijderd account'; maximaal 2.000 tekens per bericht.)
-7. **Wat doet 'Alles wissen'?** (Films, lijsten en voorkeuren; niet je profiel, vrienden en chats.)
-8. **Groepen?** (Maximaal 50 leden; eerst alleen vrienden toevoegen, uitnodigen via een link later.)
+### Reviews (besloten 12 december)
+
+- Een **review** is de tekst bij een kijkbeurt. Bij het schrijven kies je **'Openbare review'** (standaard, met de
+  zin 'Iedereen kan dit zien') of **'Alleen voor mij'** (een dagboeknotitie). Alleen sterren zonder tekst is geen
+  review.
+- Een openbare review staat **onder de film, voor iedereen** met de app (ook bij een privé profiel; wie je hebt
+  geblokkeerd ziet hem niet, en jij de zijne niet). Op de sociale pagina zie je alleen reviews van je **vrienden**.
+- **Bestaande reviews** (van vóór openbare reviews, ook uit de Letterboxd-import) zijn privé. De app vraagt iedereen
+  **één keer**: 'Wil je je bestaande reviews openbaar maken?'; ja of nee geldt voor alle oude reviews tegelijk. Daarna
+  kun je per review wisselen. Reviews die later via een Letterboxd-import binnenkomen, zijn ook eerst privé.
+- In de database: een veld `openbaar` op de kijkbeurt (standaard uit voor alles wat al bestaat). Anderen lezen
+  openbare reviews alleen via een vaste serverfunctie (alleen gebruikersnaam, weergavenaam, cijfer, tekst en datum),
+  nooit rechtstreeks uit `kijkbeurten`. Moderatie (melden, woordfilter, automatisch verbergen) geldt ook hier.
 
 ## Ontwerp (richting; wordt na de keuzes precies gemaakt)
 
@@ -91,8 +115,8 @@ Tussen haakjes het voorstel van Claude; nog niets besloten.
 
 ### Wat er verandert bij bestaande functies
 
-- **Account verwijderen:** alle nieuwe tabellen met `on delete cascade`; berichten volgens keuze 6.
-- **Alles wissen:** volgens keuze 7 (`wis_alles` raakt dan de sociale tabellen niet).
+- **Account verwijderen:** alle nieuwe tabellen met `on delete cascade`; berichten weg, anderen zien 'verwijderd account' (keuze 6).
+- **Alles wissen:** keuze 7: `wis_alles` raakt de sociale tabellen niet.
 - **Gegevens downloaden (AVG):** ook profiel, vriendschappen, blokkades, eigen berichten en eigen meldingen
   (een serverfunctie die alles van jezelf teruggeeft).
 - **Uitloggen:** pushtoken van dit toestel weghalen, zodat een volgende gebruiker op die telefoon jouw berichten niet krijgt.

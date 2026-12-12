@@ -92,7 +92,8 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 
 | Onderdeel | Waar |
 | --- | --- |
-| Genrequizzen: server bepaalt tijd en juiste antwoorden; app verlaten detecteren met `@capacitor/app` | `features/quiz`, Edge Function/RPC, `core/lifecycle`, flag `quiz` |
-| Prijsacties (alleen NL) | `features/acties`, alleen bij regio NL |
+| Genrequizzen: server bepaalt tijd en juiste antwoorden; app verlaten detecteren met `@capacitor/app` | `features/quiz`, Edge Function/RPC, `core/levensloop`, flag `quiz` |
+| Openbare genregroepen: vrij te joinen, vrije chat + quiz (besloten 12 december, zie [plan-fase2.md](plan-fase2.md) keuze 8). De database kent `soort` al vanaf fase 2 | `features/groepen`, moderatie, flag `genregroepen` |
+| Prijsacties (alleen NL), ook als prijs bij de quiz. Eerst uitzoeken: wie betaalt (sponsor = commercieel), Apple-regels voor wedstrijden, Nederlandse regels voor kansspelen | `features/acties`, alleen bij regio NL |
 | Regio US: standaard TMDB-planken | `features/ontdek/shelves/us.js`, flag `regioUS` |
 | Commercieel (gesponsorde planken, donaties): eerst een commerciële TMDB-licentie, KvK, btw en nieuw privacybeleid | flags `gesponsord`/`donaties`; TMDB via de Edge Function |

@@ -11,7 +11,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Kijkbeurt**: één keer dat je een film hebt gezien, met de datum en eventueel een cijfer en een review.
   Een film kan meerdere kijkbeurten hebben (opnieuw gekeken).
 - **Dagboek**: al je kijkbeurten op datum, per jaar. Het **jaaroverzicht** vat één jaar samen.
-- **Review**: wat je bij een kijkbeurt over de film schrijft.
+- **Review**: wat je bij een kijkbeurt over de film schrijft. Straks (fase 2) een **openbare review** (onder de film, voor iedereen) of **alleen voor mij** (een dagboeknotitie die niemand anders ziet); alleen sterren zonder tekst is geen review.
 - **Kijklijst**: films die je nog wilt zien. Er is er één per persoon.
 - **Lijst**: een eigen verzameling films met een naam die je zelf maakt (bijv. "Beste horror"). De kijklijst is
   geen lijst.
