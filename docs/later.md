@@ -150,3 +150,28 @@ De tab heet in de app al "Profiel", maar intern nog `cijfers`. Dat botst met het
 - Niet hernoemen: `mascotte.cijfers` (een tekst over je aantal films) en de opslag van cijfers zelf (`rating`).
 - Gevolg: de stapnamen in de rooktest veranderen (`tab-cijfers` → `tab-profiel`), dus de eerstvolgende vergelijking
   met een oude referentie toont die namen als verschil.
+
+## Controle fase 1 (11 december, avond, versie 10.41)
+
+Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost is, staat in
+[stand-van-de-code.md](stand-van-de-code.md). Bewust nog niet gedaan:
+
+- **Klok van het toestel:** supabase-js ververst de sessie op het tijdstip dat de server meegeeft (`expires_at`). Loopt de
+  klok van een toestel uren voor of achter, dan ververst hij te vroeg of te laat; te laat geeft even 401-fouten (de sync
+  probeert het later opnieuw). Op een iPhone staat de tijd bijna altijd automatisch goed. Eventueel: bij een 401 één keer
+  `refreshSession()` en opnieuw proberen.
+- **CORS van de functie `tmdb`** staat ook `.local`-adressen toe (voor `npm run telefoon`). Bij de release beperken tot de
+  app en het eigen domein, net als `account-verwijderen` (zie 'Gevonden tijdens de herbouw').
+- **`account_stand`:** ingelogde gebruikers mogen hun eigen rij ook rechtstreeks maken en wijzigen (nodig omdat
+  `wis_alles()` met hun eigen rechten draait). Wie zijn eigen `gewist_op` vooruitzet, laat alleen zijn eigen andere
+  toestellen hun kopie wissen; op de server verandert niets. Netjes maken kan met `wis_alles()` als `security definer`
+  (dan alleen nog `select`), met de gebruikelijke voorzorgen (`search_path` leeg). Nu niet nodig.
+- **`store.status()`** telt bij elke aanroep alle records langs (hoeveel nog niet verstuurd). Alleen gebruikt in
+  Instellingen, bij uitloggen en in tests, dus nu geen probleem; bij tienduizenden films eventueel een teller bijhouden.
+- **Reviews:** het typveld op het filmscherm houdt een review op 1.000 tekens; de server staat er 20.000 toe
+  (`REVIEW_MAX`). Import en backup houden langere reviews sinds 10.41 heel. Of het typveld ook langer mag, is een keuze
+  voor de ontwerpfase.
+- **Volgorde bij gelijke sortering:** films die tijdens een sessie van de server binnenkomen, staan in het geheugen
+  achteraan in plaats van op key-volgorde (`core/store/geheugen.js`); na een herstart weer op key-volgorde. Schermen
+  sorteren zelf, dus dit is alleen te zien bij precies gelijke waarden (zelfde datum en cijfer). Zo was het ook al voor
+  films die je zelf toevoegt.

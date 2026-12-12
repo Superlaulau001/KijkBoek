@@ -44,6 +44,7 @@ De scenario's staan bovenaan `stappen.mjs`:
 | `knipper` | Knipperende posters terwijl gegevens binnenkomen |
 | `lb` | Letterboxd-import |
 | `pauze` | De import bij een storing (server weg, toestel offline) |
+| `sync` | De sync met een grote bibliotheek: versturen na de import, de koude start, en vijf keer een cijfer aanpassen (haperingen, en hoeveel records elke ronde van IndexedDB leest: `recordsGelezen`) |
 
 ## Uitkomsten lezen
 

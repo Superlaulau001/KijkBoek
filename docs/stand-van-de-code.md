@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 11 december 2026, avond, versie 10.40, branch `fase1`)
+# Stand van de code (momentopname 12 december 2026, versie 10.41, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -48,7 +48,8 @@ is per functie opgedeeld.
 | Lokale films bij de eerste keer inloggen overzetten, met eerst een kopie | `core/store/adopt.js`, `kopie.js` (`flags.overzetten`) | ✅ De films van de ontwikkelaar (151) zijn al overgezet. |
 | Uitloggen, Mijn gegevens downloaden, Account verwijderen, Alles wissen (ook op de server) | `core/sessie.js`, `core/store/export.js`, Edge Function `account-verwijderen`, `features/instellingen` + `account` | ✅ |
 | Afronding accounts (10.40): uitloggen hangt niet bij slecht netwerk, records van een ander account en de kopie van vóór het overzetten worden opgeruimd, geweigerde wijzigingen zichtbaar in Instellingen met 'weggooien' | `core/sessie.js`, `core/store/onderhoud.js`, `features/account` | 🧪 Getest met tests; nog op de iPhone proberen. |
-| Database: 5 migraties, RLS per tabel, `updated_at` gezet door de server | `supabase/migrations/` | ✅ Op het testproject en het echte project. |
+| Controle fase 1 (10.41): elk verzoek met een tijdslimiet; de sync leest uit het geheugen in plaats van elke ronde alles van het toestel (WebKit, 3.500 films: 36.760 → 0 gelezen records per ronde, opstarten 48.140 → 7.440); sessiecheck bij het opstarten; overzetten tot een lege pagina; lange reviews heel bij import en backup; twee fouten opgelost (lijst aanvullen bij het terugzetten van een backup werd niet bewaard; opruimen kon een net weer toegevoegde film weghalen). Bewust uitgesteld: zie [later.md](later.md), 'Controle fase 1' | `core/netwerk.js`, `core/store/geheugen.js`, `core/store/sync.js`, `core/sessie.js`, `core/store/adopt.js` | 🧪 Getest met tests, rooktest en WebKit-proef; nog op de iPhone proberen. |
+| Database: 6 migraties, RLS per tabel, `updated_at` gezet door de server | `supabase/migrations/` | ✅ 1–5 op het testproject en het echte project. 🟡 Migratie 6 (index voor het nachtelijke opruimen, 10.41) staat klaar: wacht op akkoord. |
 | TMDB via de server (Edge Function `tmdb`, centrale cache, compact, bundels) | `supabase/functions/tmdb`, `core/tmdb/client.js` + `bundel.js` (`flags.tmdbServer`) | ✅ |
 | Vlaggen op afstand + noodknop (`tmdbUit`, `min_versie`) | `core/opafstand.js`, `core/tmdb/noodknop.js`, tabel `app_vlaggen` | ✅ |
 | Zoeken op titel via de server (films.json weg), slimme volgorde, wekelijkse suggesties | `features/zoeken/titels.js`, `rangorde.js`, `suggesties.js` | ✅ (deel C) |
@@ -137,7 +138,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 329 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 348 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 
