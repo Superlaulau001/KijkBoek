@@ -19,6 +19,8 @@ import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, acce
 import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
 import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER } from './profielvan-logic.js';
 import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
+import { laadActiviteit, meerActiviteit, vergeetActiviteitVan } from './activiteit-logic.js';
+import { zetActiviteit } from './activiteit-screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
@@ -29,7 +31,9 @@ const hertekenSheet = () => { const d = topS(); if (d && (d.k === 'vriend' || d.
 registerTab({
   id: 'sociaal', order: 40, nav: zichtbaar(), enabled: zichtbaar,
   view: m => (echtAan() ? viewEcht(m, herteken) : viewSocial(m)),
-  reset: () => { beginStand(); wisZoek() }
+  reset: () => { beginStand(); wisZoek() },
+  // nieuwe filmgegevens (posters, titels): alleen het blok activiteit bijwerken, zodat typen in het zoekveld doorgaat
+  refresh: () => (echtAan() ? zetActiviteit() : herteken())
 });
 registerSheet('chat', drawChat);
 registerSheet('vriend', desc => drawVriend(desc, hertekenSheet));
@@ -52,7 +56,7 @@ const weergave = naam => persoon(naam).weergavenaam;
 async function doe(werk, klaarTekst, wie) {
   const naam = weergave(wie), r = await werk();
   if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) }
-  else { vergeetProfielVan(wie); if (klaarTekst) toast(t('vrienden.echt.klaar.' + klaarTekst, { naam })) }
+  else { vergeetProfielVan(wie); vergeetActiviteitVan(wie); if (klaarTekst) toast(t('vrienden.echt.klaar.' + klaarTekst, { naam })) }
   herteken(); hertekenSheet();
   return r;
 }
@@ -80,7 +84,8 @@ registerActions({
     if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), ...(APP_LINK ? { url: APP_LINK } : {}) }).catch(() => {});
     else toast(t('vrienden.uitnodigenBinnenkort'));
   },
-  vriendenOpnieuw: () => { laadOpnieuw(herteken); herteken() },
+  vriendenOpnieuw: () => { laadOpnieuw(herteken); laadActiviteit(zetActiviteit, { opnieuw: true }); herteken() },
+  vrActMeer: () => meerActiviteit(zetActiviteit),
   vriendCode: () => show({ k: 'vriendCode' }),
   pvMeer() { const d = topS(); if (d && d.k === 'vriend') { d.n = (d.n || EERST) + MEER; keepTop() } },
   pvReviews() { const d = topS(); if (d && d.k === 'vriend') show({ k: 'reviewsVan', naam: d.naam, weergavenaam: profielVanStand(d.naam).profiel?.weergavenaam }) },
@@ -111,7 +116,7 @@ async function bevestigEnDoe(soort, werk, klaarTekst) {
   d.bezig = false;
   if (topS() !== d) return;
   if (r.fout) { d.bevestig = null; feedback('fout'); toast(foutTekst(r.fout)); keepTop(); return }
-  vergeetProfielVan(d.naam);
+  vergeetProfielVan(d.naam); vergeetActiviteitVan(d.naam);
   toast(t('vrienden.echt.klaar.' + klaarTekst, { naam }));
   back(); herteken();
 }

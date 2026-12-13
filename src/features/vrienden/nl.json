@@ -125,6 +125,19 @@
       "meer": "Meer films ({n})",
       "lijstWeg": "Deze lijst bestaat niet (meer).",
       "lijstLeeg": "Deze lijst is leeg."
+    },
+    "act": {
+      "kop": "Wat je vrienden kijken",
+      "laden": "Laden…",
+      "leeg": "Nog niets te zien. Zodra je vrienden films kijken, op hun kijklijst zetten of een lijst maken, staat het hier.",
+      "meer": "Meer laten zien",
+      "kijkbeurt": "heeft {t} gezien",
+      "kijklijst": "wil {t} zien",
+      "lijst": "maakte de lijst {naam}",
+      "films": {
+        "one": "1 film",
+        "other": "{n} films"
+      }
     }
   }
 }

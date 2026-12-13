@@ -125,6 +125,19 @@
       "meer": "More films ({n})",
       "lijstWeg": "This list doesn't exist (anymore).",
       "lijstLeeg": "This list is empty."
+    },
+    "act": {
+      "kop": "What your friends are watching",
+      "laden": "Loading…",
+      "leeg": "Nothing to see yet. When your friends watch films, add them to their watchlist or make a list, it shows up here.",
+      "meer": "Show more",
+      "kijkbeurt": "watched {t}",
+      "kijklijst": "wants to watch {t}",
+      "lijst": "made the list {naam}",
+      "films": {
+        "one": "1 film",
+        "other": "{n} films"
+      }
     }
   }
 }

@@ -15,3 +15,8 @@
 .vr-twee .btn + .btn { margin-top: 0; }
 #vr-uitkomst:not(:empty) { margin-top: var(--ruimte-2); }
 .vr-bio { margin: var(--ruimte-3) 0 0; line-height: var(--regelhoogte); white-space: pre-line; }
+/* Activiteit van vrienden (S5) */
+.vr-act-wie { flex: none; padding: 0; }
+.vr-act .tx q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.vr-act-ster, .vr-act-extra { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); white-space: nowrap; }
+.vr-act-po { flex: none; }

@@ -1,0 +1,46 @@
+// Activiteit van vrienden (fase 2, blok S5): het blok 'Wat je vrienden kijken' onder je vrienden in de Vrienden-tab.
+// Zelfde opbouw als de demo (.act): avatar, zin, eventueel cijfer en openbare review, wanneer, en rechts de poster.
+// Vormgeving bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; 'Meer' staat in index.js.
+import { esc, fmtR } from '../../core/format.js';
+import { $, zetHtml } from '../../core/dom.js';
+import { t, fmtRelative } from '../../core/i18n/index.js';
+import { avatar } from '../../ui/avatar.js';
+import { starI } from '../../ui/icon.js';
+import { button } from '../../ui/button.js';
+import { poster, phHtml } from '../film/parts.js';
+import { activiteitStand, laadActiviteit, titelVan } from './activiteit-logic.js';
+
+const tk = (k, v) => t('vrienden.echt.act.' + k, v);
+
+/** Rechts: de poster (tik = de film). Een eigen film van een ander kun je niet openen: alleen de plaatshouder. */
+function filmRechts(a, titel) {
+  if (a.custom || !a.filmId) return `<span class="vr-act-po">${phHtml(titel, true)}</span>`;
+  return `<button data-open="${a.filmId}" aria-label="${esc(titel)}">${poster(a.filmId, 'w154', titel) || phHtml(titel, true)}</button>`;
+}
+
+/** Eén regel activiteit. */
+export function itemHtml(a) {
+  const titel = titelVan(a) || t('ui.onbekendeFilm');
+  const zin = a.soort === 'lijst'
+    ? tk('lijst', { naam: `<b>${esc(a.lijstNaam)}</b>` }) + ` <span class="vr-act-extra">${tk('films', { n: a.lijstAantal })}</span>`
+    : tk(a.soort, { t: `<b>${esc(titel)}</b>` });
+  const ster = a.soort === 'kijkbeurt' && a.r ? ` <span class="vr-act-ster">${starI}${fmtR(a.r)}</span>` : '';
+  return `<div class="act vr-act"><button class="vr-act-wie" data-vriend="${esc(a.gebruikersnaam)}" aria-label="${esc(a.weergavenaam)}">${avatar(a.weergavenaam, a.gebruikersnaam)}</button>
+    <div class="tx"><b>${esc(a.weergavenaam)}</b> ${zin}${ster}${a.rev ? `<q>${esc(a.rev)}</q>` : ''}<small>${fmtRelative(a.moment)}</small></div>
+    ${a.soort === 'lijst' ? '' : filmRechts(a, titel)}</div>`;
+}
+
+/** Alleen het blok #vr-act opnieuw tekenen (de rest van de tab, en het toetsenbord bij het zoekveld, blijft staan). */
+export function zetActiviteit() { const el = $('#vr-act'); if (el) zetHtml(el, activiteitHtml()) }
+
+/** De inhoud van het blok onder je vrienden (alleen als je vrienden hebt). */
+export function activiteitHtml() {
+  laadActiviteit(zetActiviteit);
+  const s = activiteitStand(), kop = `<h2 class="sec">${tk('kop')}</h2>`;
+  if (s.stand === 'laden') return `${kop}<p class="small" role="status">${tk('laden')}</p>`;
+  if (s.stand === 'fout') return `${kop}<p class="small">${t('vrienden.echt.fout.' + s.fout)}</p>`;
+  if (!s.items.length) return `${kop}<p class="small">${tk('leeg')}</p>`;
+  return `${kop}${s.items.map(itemHtml).join('')}
+    ${s.fout ? `<p class="small">${t('vrienden.echt.fout.' + s.fout)}</p>` : ''}
+    ${s.meer ? `<div class="acts">${button({ label: tk(s.laadtMeer ? 'laden' : 'meer'), act: 'vrActMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} })}</div>` : ''}`;
+}
