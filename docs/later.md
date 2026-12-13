@@ -177,8 +177,8 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 
 ## Openbare reviews (S4, 12 december)
 
-- **Volgorde bij livegang:** eerst migratie 11 op het echte project, pas daarna `flags.reviews` aan. Staat de vlag eerder
-  aan, dan negeert de oude `sync_kijkbeurten` het veld `openbaar` en staan openbare reviews op de server als privé.
+- ~~**Volgorde bij livegang:** eerst migratie 11 op het echte project, pas daarna `flags.reviews` aan.~~ Migratie 11 staat
+  sinds 13 december op het echte project; `flags.reviews` blijft uit tot melden en het woordfilter er zijn.
 - **Moderatie vóór livegang:** melden, woordfilter en verbergen bij reviews van anderen (blok moderatie). Nu kun je een
   vervelende review alleen ontlopen door iemand te blokkeren.
 - **Wisselen per review:** op het filmscherm kies je openbaar of privé voor je laatste kijkbeurt. Een oudere kijkbeurt
