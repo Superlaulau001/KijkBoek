@@ -40,3 +40,7 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
   eigen review openbaar maken gaat níet hier: dat is een veld (`openbaar`) van je kijkbeurt in `core/store`.
 - `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). Alleen in het geheugen, per account; geen
   opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.
+- `chat.js`: chat 1-op-1 (blok S7): gesprekken, berichten per pagina (terugbladeren en bijwerken), versturen met een
+  eigen id (zelfde id nog eens = nooit dubbel), gelezen, verwijderen en je eigen berichten voor de download.
+- `live.js`: het enige live kanaal: privé `gebruiker:<id>`, alleen zolang de app voorop staat. Er komen alleen
+  seintjes binnen (`{soort, gesprek, volgnr}`, nooit tekst); de app haalt daarna zelf op wat nieuw is.

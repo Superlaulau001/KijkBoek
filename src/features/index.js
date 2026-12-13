@@ -8,6 +8,7 @@ import './dev/index.js';
 import './import/index.js';
 import './film/index.js';
 import './reviews/index.js';   // fase 2 (S4): openbare reviews (flags.reviews + flags.vrienden)
+import './chat/index.js';      // fase 2 (S7): chat 1-op-1 (flags.chat + flags.vrienden)
 import './persoon/index.js';
 import './lijsten/index.js';
 import './kijklijst/index.js';

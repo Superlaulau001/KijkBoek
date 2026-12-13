@@ -10,6 +10,9 @@ import { avatar } from '../../ui/avatar.js';
 import { tabStand, laadAlsNodig, zoekStand, blokStand, laadBlok } from './echt-logic.js';
 import { vraagKaart } from '../reviews/screen.js';
 import { activiteitHtml } from './activiteit-screen.js';
+import { S } from '../../core/shell.js';
+import { chatAan, ongelezenTotaal } from '../chat/logic.js';
+import { chatsHtml } from '../chat/screen.js';
 
 const fout = f => t('vrienden.echt.fout.' + f);
 const knop = (label, attr, naam, variant = '') => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: naam } });
@@ -58,7 +61,11 @@ export function viewEcht(m, herteken) {
   const vrienden = `<h2 class="sec">${t('vrienden.echt.jeVrienden')}${s.vrienden.length ? ` <span class="vr-aantal">${s.vrienden.length}</span>` : ''}</h2>` +
     (s.vrienden.length ? lijst(s.vrienden.map(p => rij(p))) : `<p class="small">${t('vrienden.echt.geenVrienden')}</p>`);
   const act = s.vrienden.length ? `<div id="vr-act">${activiteitHtml()}</div>` : '';   // S5: wat je vrienden kijken
-  zetHtml(m, melding + vraagKaart() + binnen + zoeken + uit + vrienden + act);   // vraagKaart: eenmalige vraag over je oude reviews (S4)
+  if (!chatAan()) return zetHtml(m, melding + vraagKaart() + binnen + zoeken + uit + vrienden + act);   // vraagKaart: eenmalige vraag over je oude reviews (S4)
+  // S7: twee onderdelen, zoals de demo: Activiteit (alles hierboven) en Chats
+  const n = ongelezenTotaal(), opChats = S.soc === 'chat';
+  const seg = `<div class="seg"><button class="${opChats ? '' : 'on'}" data-soc="act">${t('vrienden.activiteit')}</button><button class="${opChats ? 'on' : ''}" data-soc="chat">${t('vrienden.chats')}${n ? ` <span class="vr-aantal">${n}</span>` : ''}</button></div>`;
+  zetHtml(m, melding + seg + (opChats ? `<div id="vr-chats">${chatsHtml()}</div>` : vraagKaart() + binnen + zoeken + uit + vrienden + act));
 }
 
 /** Sheet 'vriendCode': iemands code invullen. desc: {code, fout, bezig} */

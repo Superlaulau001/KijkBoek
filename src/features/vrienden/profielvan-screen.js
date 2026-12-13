@@ -15,6 +15,7 @@ import { persoon, sindsDatum } from './echt-logic.js';
 import { profielVanStand, laadProfielVan, statsVan, filmsVan, lijstenVan, lijstVan, titelVan, reviewsVan, EERST } from './profielvan-logic.js';
 import { reviewsAan } from '../reviews/logic.js';
 import { reviewInProfiel } from '../reviews/screen.js';
+import { chatAan } from '../chat/logic.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
 const knop = (label, attr, naam, variant = '') => button({ label: tk(label), variant, attrs: { ['data-' + attr]: naam } });
@@ -67,7 +68,8 @@ function knoppen(desc, status) {
   if (status === 'jezelf') return '';
   const hoofd = status === 'binnen' ? knop('accepteren', 'vr-ja', n, 'pri') + knop('weigeren', 'vr-nee', n)
     : status === 'verstuurd' ? knop('intrekken', 'vr-in', n)
-    : status === 'vrienden' ? '' : knop('vraag', 'vr-vraag', n, 'pri');
+    : status === 'vrienden' ? (chatAan() ? button({ label: t('chat.chatten'), variant: 'pri', attrs: { 'data-ch-met': n } }) : '')   // S7
+    : knop('vraag', 'vr-vraag', n, 'pri');
   return hoofd ? `<div class="vr-twee">${hoofd}</div>` : '';
 }
 function onderaan(desc, status, naam) {

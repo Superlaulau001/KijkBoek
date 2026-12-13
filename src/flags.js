@@ -22,7 +22,8 @@ export const flags = {
   reviews: false,     // openbare reviews (fase 2, S4): keuze bij het schrijven, reviews van anderen onder de film, eenmalige vraag.
                       // Werkt alleen samen met vrienden (een openbare review vraagt een profiel)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
-  chat: false,        // chat 1-op-1 (fase 2)
+  chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
+                      // samen met vrienden; op het echte project pas aan na S6 (moderatie)
   groepen: false,     // groepen met chat (fase 2)
   push: false,        // pushmeldingen (fase 2)
   festivals: false,   // fase 3

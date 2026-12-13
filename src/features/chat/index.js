@@ -1,0 +1,99 @@
+// Feature chat (fase 2, blok S7, flags.chat samen met flags.vrienden): chat 1-op-1 met vrienden.
+// - 'Chats' in de Vrienden-tab (features/vrienden/echt-screen.js tekent het blok #vr-chats met chatsHtml()).
+// - Sheet 'gesprek' (de berichten), sheet 'chatKies' (een vriend kiezen; ook om een film te delen vanaf het filmscherm).
+// - 'Chatten' op het profiel van een vriend (features/vrienden/profielvan-screen.js, data-ch-met).
+// - Live: één privé kanaal per gebruiker zolang de app voorop staat (core/gedeeld/live.js).
+// Hier: aanmelden en knoppen. Ophalen en versturen: logic.js; tekenen: screen.js.
+import { flags } from '../../flags.js';
+import { registerSheet } from '../../core/router.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
+import { S, buildTab } from '../../core/shell.js';
+import { toast } from '../../core/toast.js';
+import { feedback } from '../../core/feedback/index.js';
+import { addTexts, t } from '../../core/i18n/index.js';
+import { opOnline, opVoorgrond, isVoorgrond } from '../../core/levensloop.js';
+import nl from './nl.json' with { type: 'json' };
+import en from './en.json' with { type: 'json' };
+import { chatAan, opWijziging, laadGesprekken, laadBerichten, meerBerichten, openMet, stuur, opnieuw, verwijder, verstuurWachtende,
+  markeerGelezen, werkBij, startLive, vriendenOmMeeTeChatten, weergavenaamVan, haalVriendenOp } from './logic.js';
+import { drawGesprek, drawChatKies, zetBerichten, zetChats, conceptTekst, leegInvoer, foutTekst } from './screen.js';
+import './style.css';
+
+addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
+
+const openGesprekDesc = () => { const d = topS(); return d && d.k === 'gesprek' ? d : null };
+/** Na elke wijziging: de berichten in het open gesprek en de lijst in de tab bijwerken; open = gelezen. */
+opWijziging(() => {
+  const d = openGesprekDesc();
+  if (d) { zetBerichten(d); if (isVoorgrond()) markeerGelezen(d.id) }
+  if (S.tab === 'sociaal') { zetChats(); if (!d) buildTab('sociaal') }
+});
+
+registerSheet('gesprek', drawGesprek);
+registerSheet('chatKies', desc => {
+  if (vriendenOmMeeTeChatten() === undefined && !desc.laadt) { desc.laadt = true; haalVriendenOp().then(() => { if (topS() === desc) keepTop() }) }
+  drawChatKies(desc, vriendenOmMeeTeChatten());
+});
+registerSheetRefresh('gesprek', () => { const d = openGesprekDesc(); if (d) zetBerichten(d) });   // posters en titels binnen
+registerSheetRefresh('chatKies', keepTop);
+
+/** Het gesprek met deze vriend openen (en eventueel meteen een film sturen). */
+async function chatMet(naam, filmId = null) {
+  const r = await openMet(naam, weergavenaamVan(naam));
+  if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)); return }
+  const vervang = topS()?.k === 'chatKies';
+  show({ k: 'gesprek', id: r.id }, { replace: vervang });
+  if (filmId != null) { const s = await stuur(r.id, { filmId }); if (s.fout) toast(foutTekst(s.fout)); else feedback('bericht-uit') }
+}
+
+async function verstuurInvoer() {
+  const d = openGesprekDesc(); if (!d) return;
+  const tekst = conceptTekst();
+  if (!tekst.trim()) return;
+  leegInvoer(); d.concept = '';
+  const r = stuur(d.id, { tekst });
+  zetBerichten(d, { naarOnder: true });
+  const uit = await r;
+  if (uit.ok) feedback('bericht-uit');
+  else if (uit.fout === 'te-lang' || uit.fout === 'leeg') toast(foutTekst(uit.fout));
+}
+
+registerAttrs({
+  gesprek: (b, e, v) => show({ k: 'gesprek', id: v }),
+  chMet: (b, e, v) => chatMet(v, topS()?.k === 'chatKies' ? topS().filmId ?? null : null),
+  chOpnieuw: (b, e, v) => { const d = openGesprekDesc(); if (d) opnieuw(d.id, v) },
+  chBericht(b, e, v) { const d = openGesprekDesc(); if (d) { d.kies = d.kies === v ? null : v; zetBerichten(d) } },
+  async chWeg(b, e, v) {
+    const d = openGesprekDesc(); if (!d) return;
+    d.kies = null;
+    const r = await verwijder(d.id, v);
+    if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else toast(t('chat.klaarVerwijderd'));
+  }
+});
+
+registerActions({
+  chatNieuw: () => show({ k: 'chatKies' }),
+  chatsOpnieuw: () => { laadGesprekken({ opnieuw: true }); zetChats() },
+  chatOpnieuw: () => { const d = openGesprekDesc(); if (d) laadBerichten(d.id) },
+  chatMeer: () => { const d = openGesprekDesc(); if (d) meerBerichten(d.id) },
+  chatStuur: verstuurInvoer
+});
+
+// Typen: Enter = versturen (Shift+Enter = nieuwe regel); het veld groeit mee tot een paar regels.
+document.addEventListener('keydown', e => {
+  if (e.target?.id !== 'ch-tekst' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  e.preventDefault(); verstuurInvoer();
+});
+document.addEventListener('input', e => {
+  if (e.target?.id !== 'ch-tekst') return;
+  const el = e.target, d = openGesprekDesc(); if (d) d.concept = el.value;
+  el.style.height = ''; el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+});
+
+// Live en bijwerken: alleen als de chat aan kan staan. Even wachten tot de app gestart is.
+if (flags.chat && flags.vrienden && flags.accounts) {
+  setTimeout(() => startLive({ open: () => openGesprekDesc()?.id }), 1500);
+  opVoorgrond(() => { if (chatAan()) werkBij(openGesprekDesc()?.id) });
+  opOnline(() => { if (chatAan()) verstuurWachtende() });
+}

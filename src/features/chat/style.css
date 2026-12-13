@@ -1,0 +1,17 @@
+/* Chat 1-op-1 (fase 2, S7). Bovenop de demo-stijl (.chat, .bub, .cinput in oud.css). Bewust eenvoudig (ontwerpfase
+   volgt). Alleen variabelen uit src/styles/tokens.css. */
+.ch-bericht { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ruimte-1); }
+.ch-bericht.out { align-items: flex-end; }
+.ch-bericht .bub { align-self: auto; }
+.ch-tekst { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; font: inherit; }
+.ch-tijd { display: block; margin-top: var(--ruimte-1); font-size: var(--tekst-xs); opacity: .7; text-align: right; }
+.ch-weg { font-style: italic; opacity: .7; }
+.ch-stand { color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
+.ch-mis { color: var(--kleur-fout); }
+.ch-mis .linkbtn { margin: 0 0 0 var(--ruimte-1); font-size: var(--tekst-xs); }
+.ch-wegknop { margin: 0; color: var(--kleur-fout); font-size: var(--tekst-sm); }
+.linkbtn.ch-opties { margin: 0 0 0 var(--ruimte-3); }
+.ch-dag { align-self: center; margin: var(--ruimte-3) 0 var(--ruimte-1); color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
+.ch-leeg, .ch-dicht { text-align: center; }
+.ch-invoer { position: sticky; bottom: 0; background: inherit; padding: var(--ruimte-2) 0; align-items: flex-end; }
+.ch-invoer textarea { resize: none; min-height: 0; line-height: var(--regelhoogte); max-height: 160px; }

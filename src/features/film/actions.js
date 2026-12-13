@@ -1,7 +1,7 @@
 // Knoppen en invoer van het filmscherm, plus 'film openen' en 'op kijklijst' vanaf elke filmkaart.
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, closeSheet } from '../../core/sheets.js';
+import { show, back, closeSheet } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
@@ -14,6 +14,8 @@ import { setRt, bijCijfer } from './stars.js';
 import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
 import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
+import { chatAan } from '../chat/logic.js';
+import { isTmdb } from '../../core/tmdb/client.js';
 
 /** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
@@ -37,7 +39,9 @@ registerAttrs({
 
 registerActions({
   // de deelkaart (canvas) pas laden bij de eerste keer delen; zit wel in de offline-lijst van de service worker
-  async share() { const c = cur(); if (!c) return; const { shareCard } = await import('./share.js'); shareCard(c) },
+  // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat)
+  share() { const c = cur(); if (!c) return; if (chatAan() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
+  chatDeelAnders() { back(); const c = cur(); if (c) deelKaart(c) },
   reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
@@ -114,3 +118,5 @@ document.addEventListener('input', e => {
 // review klaar (veld verlaten): meteen bewaren, met melding
 document.addEventListener('change', e => { const c = cur(); if (c && e.target.id === 'rev') bewaarStraks(c, 'review', 0) });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });
+
+async function deelKaart(c) { const { shareCard } = await import('./share.js'); shareCard(c) }

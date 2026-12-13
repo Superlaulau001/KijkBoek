@@ -7,6 +7,7 @@ import { onthoudenAccount } from '../auth/index.js';
 import { normaliseerNaam } from './naam.js';
 import { foutVan, of, veilig as veiligMet } from './rpc.js';
 import { laadVrienden, laadGeblokkeerden } from './vrienden.js';
+import { mijnBerichten } from './chat.js';
 
 const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio']);
 const KOLOMMEN = 'gebruikersnaam, weergavenaam, bio, openbaar, code, reviews_gevraagd, naam_gewijzigd_op, created_at';
@@ -57,14 +58,15 @@ export const nieuweCode = () => veilig(async c => {
 });
 
 /**
- * Voor 'Mijn gegevens downloaden' (AVG): je profiel, je vrienden en open verzoeken, en wie je hebt geblokkeerd.
- * → {ok, profiel, vrienden, geblokkeerd} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
+ * Voor 'Mijn gegevens downloaden' (AVG): je profiel, je vrienden en open verzoeken, wie je hebt geblokkeerd, en de
+ * berichten die je zelf stuurde (S7; berichten van anderen zijn van hen).
+ * → {ok, profiel, vrienden, geblokkeerd, berichten} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
  */
 export async function mijnSocialeGegevens(bron) {
-  const [r, v, g] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron)]);
-  const fout = [r, v, g].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
+  const [r, v, g, b] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron)]);
+  const fout = [r, v, g, b].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
   if (fout) return { fout };
-  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [] };
+  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [], berichten: b.berichten ?? [] };
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */

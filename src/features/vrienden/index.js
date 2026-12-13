@@ -21,6 +21,7 @@ import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER } from 
 import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
 import { laadActiviteit, meerActiviteit, vergeetActiviteitVan } from './activiteit-logic.js';
 import { zetActiviteit } from './activiteit-screen.js';
+import { zetChats } from '../chat/screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
@@ -33,7 +34,7 @@ registerTab({
   view: m => (echtAan() ? viewEcht(m, herteken) : viewSocial(m)),
   reset: () => { beginStand(); wisZoek() },
   // nieuwe filmgegevens (posters, titels): alleen het blok activiteit bijwerken, zodat typen in het zoekveld doorgaat
-  refresh: () => (echtAan() ? zetActiviteit() : herteken())
+  refresh: () => (echtAan() ? (zetActiviteit(), zetChats()) : herteken())
 });
 registerSheet('chat', drawChat);
 registerSheet('vriend', desc => drawVriend(desc, hertekenSheet));
