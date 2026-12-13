@@ -31,6 +31,8 @@ select throws_ok($$ insert into public.tmdb_cache (sleutel, data, at, geldig_tot
   '23514', null, 'geldig_tot vóór de ophaaldatum mag niet');
 
 -- ---------- tellen ----------
+-- op het testproject kan vandaag al echt geteld zijn (de app gebruikt TMDB daar ook): vanaf nul beginnen (wordt teruggedraaid)
+delete from public.tmdb_teller where dag = current_date;
 select lives_ok($$ select public.tel_tmdb(5, 3, 2) $$, 'tel_tmdb eerste keer');
 select lives_ok($$ select public.tel_tmdb(1, 0, 1) $$, 'tel_tmdb tweede keer');
 select lives_ok($$ select public.tel_tmdb(4, 2, 2, 3) $$, 'tel_tmdb gebundeld: drie aanroepen tegelijk (migratie 5)');

@@ -84,7 +84,15 @@ const A = await login(env.KB_A_EMAIL, env.KB_A_WW, 'A'), B = await login(env.KB_
 if (A.id === B.id) { console.error('A en B zijn hetzelfde account.'); process.exit(1) }
 
 // Luisteren op een privé kanaal (Realtime Broadcast), zoals de app straks doet. → {status, ontvangen, wacht(ms)}
-async function luister(wie, topic) {
+// Na een stille periode heeft Realtime de partitie van vandaag in realtime.messages nog niet: dan mislukt de eerste
+// poging (CHANNEL_ERROR) en maakt Realtime hem aan. Daarom bij een fout één keer opnieuw, zoals de app ook doet.
+async function luister(wie, topic, opnieuw = true) {
+  const r = await luisterEens(wie, topic);
+  if (r.status === 'SUBSCRIBED' || !opnieuw) return r;
+  await wie.c.removeChannel(r.kanaal); await new Promise(k => setTimeout(k, 3000));
+  return luister(wie, topic, false);
+}
+async function luisterEens(wie, topic) {
   await wie.c.realtime.setAuth();
   const ontvangen = []; let wachter = null;
   const kanaal = wie.c.channel(topic, { config: { private: true } });
@@ -96,7 +104,7 @@ async function luister(wie, topic) {
   const wacht = ms => ontvangen.length ? Promise.resolve(ontvangen[0]) : new Promise(klaar => {
     const t = setTimeout(() => klaar(null), ms); wachter = () => { clearTimeout(t); klaar(ontvangen[0]) };
   });
-  return { status, ontvangen, wacht };
+  return { kanaal, status, ontvangen, wacht };
 }
 
 const KEY = 'm999999' + String(Date.now()).slice(-3);   // TMDB-achtige key die geen echte film is

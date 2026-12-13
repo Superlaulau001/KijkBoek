@@ -8,7 +8,7 @@
 -- Realtime verstuurt alleen wat gecommit is).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(73);
+select plan(74);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -29,6 +29,21 @@ insert into public.vriendschappen (a, b, aangevraagd_door, status, geaccepteerd_
   ('bbbbbbbb-0000-4000-8000-000000000002', 'eeeeeeee-0000-4000-8000-000000000005', 'bbbbbbbb-0000-4000-8000-000000000002', 'vrienden', now());
 create temp table g (naam text primary key, id uuid) on commit drop;
 grant all on g to authenticated, anon;
+-- Kunnen er vandaag seintjes in realtime.messages? Die tabel is per dag opgedeeld, en Supabase Realtime maakt de
+-- partities pas aan als de live dienst gebruikt wordt. Zonder partitie slikt realtime.send het seintje (alleen een
+-- waarschuwing) en slaan we de seintje-tests over ('skip'); het echte live-bewijs geeft tools/rls-test.mjs.
+create temp table rt (kan boolean) on commit drop;
+grant all on rt to authenticated, anon;
+do $$ begin
+  begin
+    insert into realtime.messages (id, topic, extension, payload, event, private)
+    values (gen_random_uuid(), 'kb:proef', 'broadcast', '{}', 'proef', true);
+    delete from realtime.messages where topic = 'kb:proef';
+    insert into rt values (true);
+  exception when others then
+    insert into rt values (false);
+  end;
+end $$;
 
 -- ---------- rechten ----------
 select ok(not has_function_privilege('anon', 'public.stuur(uuid, uuid, text, bigint)', 'execute'), 'anon mag niet sturen');
@@ -43,6 +58,8 @@ select ok(not has_table_privilege('authenticated', 'intern.berichten', 'select')
   and not has_table_privilege('authenticated', 'intern.gesprek_leden', 'select'), 'de tabellen zelf zijn niet te lezen');
 select ok((select count(*) from pg_policies where schemaname = 'realtime' and tablename = 'messages' and policyname = 'gedeeld_eigen_kanaal') = 1,
   'policy voor je eigen kanaal');
+select ok((select count(*) from pg_indexes where schemaname = 'intern' and indexname in ('gesprekken_paar_b', 'gesprekken_gemaakt_door')) = 2,
+  'indexen voor het verwijderen van een account (migratie 14)');
 
 -- ---------- A opent een gesprek ----------
 set local role authenticated;
@@ -79,13 +96,14 @@ select throws_ok($$ select * from public.stuur(gen_random_uuid(), gen_random_uui
 
 -- seintjes: naar A en B, zonder tekst
 reset role;
-select is((select count(*)::int from realtime.messages where event = 'bericht' and topic = 'gebruiker:bbbbbbbb-0000-4000-8000-000000000002'),
-  3, 'B krijgt per bericht een seintje');
-select is((select count(*)::int from realtime.messages where event = 'bericht' and topic = 'gebruiker:aaaaaaaa-0000-4000-8000-000000000001'),
-  3, 'A ook (voor zijn andere toestellen)');
-select ok((select bool_and(private and extension = 'broadcast') from realtime.messages where topic like 'gebruiker:________-0000-4000-8000-00000000000_'), 'alle seintjes zijn privé broadcasts');
-select is((select array_agg(distinct k order by k) from realtime.messages, jsonb_object_keys(payload) k where topic like 'gebruiker:________-0000-4000-8000-00000000000_'), array['g', 'v'],
-  'in een seintje staan alleen gesprek en volgnummer, nooit tekst');
+select case when (select kan from rt) then is((select count(*)::int from realtime.messages where event = 'bericht' and topic = 'gebruiker:bbbbbbbb-0000-4000-8000-000000000002'),
+  3, 'B krijgt per bericht een seintje') else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
+select case when (select kan from rt) then is((select count(*)::int from realtime.messages where event = 'bericht' and topic = 'gebruiker:aaaaaaaa-0000-4000-8000-000000000001'),
+  3, 'A ook (voor zijn andere toestellen)') else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
+select case when (select kan from rt) then ok((select bool_and(private and extension = 'broadcast') from realtime.messages where topic like 'gebruiker:________-0000-4000-8000-00000000000_'),
+  'alle seintjes zijn privé broadcasts') else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
+select case when (select kan from rt) then is((select array_agg(distinct k order by k) from realtime.messages, jsonb_object_keys(payload) k where topic like 'gebruiker:________-0000-4000-8000-00000000000_' and k <> 'id'),
+  array['g', 'v'], 'in een seintje staan alleen gesprek en volgnummer (plus het id dat Supabase toevoegt), nooit tekst') else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
 
 -- ---------- B leest ----------
 set local role authenticated;
@@ -123,7 +141,8 @@ select throws_ok(format($$ select public.gelezen(%L, 1) $$, (select id from g wh
 
 -- ---------- live: alleen je eigen kanaal ----------
 set local realtime.topic = 'gebruiker:aaaaaaaa-0000-4000-8000-000000000001';
-select ok((select count(*) from realtime.messages) > 0, 'A leest de seintjes op zijn eigen kanaal');
+select case when (select kan from rt) then ok((select count(*) from realtime.messages) > 0, 'A leest de seintjes op zijn eigen kanaal')
+  else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
 set local realtime.topic = 'gebruiker:bbbbbbbb-0000-4000-8000-000000000002';
 select is((select count(*)::int from realtime.messages), 0, 'A leest niets op het kanaal van B');
 set local realtime.topic = '';
@@ -174,7 +193,8 @@ select is((select verwijderd || ':' || coalesce(tekst, '-') || ':' || coalesce(f
 reset role;
 select ok((select tekst is null and film_id is null from intern.berichten where id = 'a0000000-0000-4000-8000-000000000003'),
   'ook in de database meteen leeg');
-select is((select count(*)::int from realtime.messages where event = 'verwijderd' and topic like 'gebruiker:________-0000-4000-8000-00000000000_'), 2, 'seintje over het verwijderen naar A en B');
+select case when (select kan from rt) then is((select count(*)::int from realtime.messages where event = 'verwijderd' and topic like 'gebruiker:________-0000-4000-8000-00000000000_'), 2,
+  'seintje over het verwijderen naar A en B') else skip('geen partitie voor vandaag in realtime.messages (Realtime nog niet gebruikt)') end;
 
 -- ---------- mijn berichten (downloaden) ----------
 set local role authenticated;
