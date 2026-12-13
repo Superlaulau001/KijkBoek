@@ -18,6 +18,9 @@
 // privé review nooit.
 // Activiteit (S5): zolang A en B vrienden zijn, ziet B de kijkbeurten van A (de reviewtekst alleen als die openbaar is);
 // tijdens de blokkade niets.
+// Chat (S7): B opent een gesprek met A en stuurt een bericht; A krijgt live een seintje (zonder tekst) op zijn eigen privé
+// kanaal, B kan op dat kanaal niet meeluisteren; tijdens de blokkade kan B niets sturen, maar wel nog lezen. Het gesprek
+// blijft staan (één per paar, account weg = gesprek weg); het testbericht wordt aan het eind verwijderd (leeggemaakt).
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -62,9 +65,11 @@ for (const t of TABELLEN) {
   for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
     ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}],
     ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }],
-    ['reviews_van_film', { film_key: 'm550', vrienden: false }], ['activiteit', {}]]) {
+    ['reviews_van_film', { film_key: 'm550', vrienden: false }], ['activiteit', {}], ['open_gesprek', { naam: 'rls_test_a' }],
+    ['gesprekken', {}], ['berichten', { gesprek: uuid() }], ['stuur', { id: uuid(), gesprek: uuid(), tekst: 'x' }],
+    ['gelezen', { gesprek: uuid(), volgnr: 1 }], ['verwijder_bericht', { id: uuid() }], ['mijn_berichten', {}]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–12 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–13 staat nog niet op de server)' : ''));
   }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
@@ -78,9 +83,26 @@ async function login(email, ww, naam) {
 const A = await login(env.KB_A_EMAIL, env.KB_A_WW, 'A'), B = await login(env.KB_B_EMAIL, env.KB_B_WW, 'B');
 if (A.id === B.id) { console.error('A en B zijn hetzelfde account.'); process.exit(1) }
 
+// Luisteren op een privé kanaal (Realtime Broadcast), zoals de app straks doet. → {status, ontvangen, wacht(ms)}
+async function luister(wie, topic) {
+  await wie.c.realtime.setAuth();
+  const ontvangen = []; let wachter = null;
+  const kanaal = wie.c.channel(topic, { config: { private: true } });
+  kanaal.on('broadcast', { event: '*' }, m => { ontvangen.push(m); if (wachter) wachter() });
+  const status = await new Promise(klaar => {
+    const t = setTimeout(() => klaar('TIMED_OUT'), 10000);
+    kanaal.subscribe(st => { if (st !== 'SUBSCRIBING') { clearTimeout(t); klaar(st) } });
+  });
+  const wacht = ms => ontvangen.length ? Promise.resolve(ontvangen[0]) : new Promise(klaar => {
+    const t = setTimeout(() => klaar(null), ms); wachter = () => { clearTimeout(t); klaar(ontvangen[0]) };
+  });
+  return { status, ontvangen, wacht };
+}
+
 const KEY = 'm999999' + String(Date.now()).slice(-3);   // TMDB-achtige key die geen echte film is
 const filmId = uuid(), logId = uuid(), lijstId = uuid(), openLogId = uuid();
 const opruimen = [];
+const berichtId = uuid();
 try {
   console.log('— A zet testgegevens —');
   const f = await A.c.rpc('sync_films', { rijen: [{ id: filmId, key: KEY, film_id: Number(KEY.slice(1)), rating: 80 }] });
@@ -189,6 +211,31 @@ try {
       'B ziet de kijkbeurten van A in de activiteit, de privé review zonder tekst', JSON.stringify(act.error ?? vanA.slice(0, 3)));
     const vals = await B.c.from('vriendschappen').insert({ a: A.id < B.id ? A.id : B.id, b: A.id < B.id ? B.id : A.id, aangevraagd_door: B.id });
     check(!!vals.error, 'B kan niet rechtstreeks in vriendschappen schrijven');
+
+    console.log('— chat (S7) —');
+    const liveA = await luister(A, 'gebruiker:' + A.id);
+    check(liveA.status === 'SUBSCRIBED', 'A luistert op zijn eigen privé kanaal', liveA.status);
+    const meeluisteren = await luister(B, 'gebruiker:' + A.id);
+    const gs = await B.c.rpc('open_gesprek', { naam: pa });
+    check(!gs.error && typeof gs.data === 'string', 'B opent een gesprek met A', gs.error?.message);
+    const st = await B.c.rpc('stuur', { id: berichtId, gesprek: gs.data, tekst: 'testbericht van B' });
+    check(!st.error && st.data?.[0]?.volgnr > 0, 'B stuurt A een bericht', st.error?.message);
+    const nogEens = await B.c.rpc('stuur', { id: berichtId, gesprek: gs.data, tekst: 'testbericht van B' });
+    check(!nogEens.error && nogEens.data?.[0]?.volgnr === st.data?.[0]?.volgnr, 'nog een keer versturen: geen dubbel bericht', nogEens.error?.message);
+    const sein = await liveA.wacht(8000);
+    check(sein?.event === 'bericht' && sein.payload?.g === gs.data && sein.payload?.v === st.data?.[0]?.volgnr && !('tekst' in (sein.payload || {})),
+      'A krijgt live een seintje, zonder tekst', JSON.stringify(sein));
+    check(meeluisteren.status !== 'SUBSCRIBED' && meeluisteren.ontvangen.length === 0, 'B kan niet meeluisteren op het kanaal van A', meeluisteren.status);
+    const lijstA = await A.c.rpc('gesprekken');
+    const gA = (lijstA.data || []).find(r => r.id === gs.data);
+    check(!lijstA.error && gA?.gebruikersnaam === pb && gA.ongelezen >= 1 && gA.kan_sturen === true, 'A ziet het gesprek met B, met een ongelezen bericht',
+      JSON.stringify(lijstA.error ?? gA));
+    const leesA = await A.c.rpc('berichten', { gesprek: gs.data, aantal: 5 });
+    check(!leesA.error && leesA.data.some(r => r.id === berichtId && r.tekst === 'testbericht van B' && !r.van_mij), 'A leest het bericht', leesA.error?.message);
+    const gl = await A.c.rpc('gelezen', { gesprek: gs.data, volgnr: st.data?.[0]?.volgnr });
+    check(!gl.error, 'A zet het op gelezen', gl.error?.message);
+    const rechtstreeks = await A.c.schema('intern').from('berichten').select('*').limit(1);
+    check(!!rechtstreeks.error, 'de berichtentabel is niet rechtstreeks te lezen');
     const blok = await B.c.rpc('blokkeer', { naam: pa });
     check(!blok.error, 'B blokkeert A', blok.error?.message);
     const naBlok = await A.c.from('vriendschappen').select('*');
@@ -205,7 +252,14 @@ try {
     check(!pv.error && pv.data.length === 0, 'A ziet het profiel van B niet tijdens de blokkade', pv.error?.message);
     const actBlok = await B.c.rpc('activiteit', { aantal: 50 });
     check(!actBlok.error && !actBlok.data.some(r => r.gebruikersnaam === pa), 'B ziet tijdens de blokkade geen activiteit van A', actBlok.error?.message);
+    const gsB = await B.c.rpc('open_gesprek', { naam: pa });
+    const stBlok = await B.c.rpc('stuur', { id: uuid(), gesprek: gsB.data, tekst: 'tijdens de blokkade' });
+    check(stBlok.error?.message === 'kan-niet-sturen', 'B kan tijdens de blokkade niets sturen', stBlok.error?.message ?? 'verstuurd!');
+    const leesBlok = await A.c.rpc('berichten', { gesprek: gsB.data, aantal: 5 });
+    check(!leesBlok.error && leesBlok.data.some(r => r.id === berichtId), 'het oude bericht blijft leesbaar', leesBlok.error?.message);
   } finally {
+    await B.c.rpc('verwijder_bericht', { id: berichtId });
+    await A.c.removeAllChannels(); await B.c.removeAllChannels();
     const d = await B.c.rpc('deblokkeer', { naam: pa }); await A.c.rpc('verwijder_vriend', { naam: pb });
     check(!d.error, 'opgeruimd: blokkade en vriendschap van A en B');
   }
