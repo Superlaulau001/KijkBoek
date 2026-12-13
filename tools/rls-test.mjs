@@ -16,6 +16,8 @@
 // reviewtekst of extra; tijdens de blokkade ziet A het profiel van B niet.
 // Reviews (S4): A zet een tweede kijkbeurt met een openbare review; B ziet die onder de film en in films_van, de
 // privé review nooit.
+// Activiteit (S5): zolang A en B vrienden zijn, ziet B de kijkbeurten van A (de reviewtekst alleen als die openbaar is);
+// tijdens de blokkade niets.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -60,9 +62,9 @@ for (const t of TABELLEN) {
   for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
     ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}],
     ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }],
-    ['reviews_van_film', { film_key: 'm550', vrienden: false }]]) {
+    ['reviews_van_film', { film_key: 'm550', vrienden: false }], ['activiteit', {}]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9/10/11 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–12 staat nog niet op de server)' : ''));
   }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
@@ -181,6 +183,10 @@ try {
     check(!ok.error, 'A accepteert', ok.error?.message);
     const vr = await B.c.rpc('vrienden');
     check(vr.data?.some(r => r.gebruikersnaam === pa && r.status === 'vrienden'), 'B en A zijn vrienden');
+    const act = await B.c.rpc('activiteit', { aantal: 50 });
+    const vanA = (act.data || []).filter(r => r.gebruikersnaam === pa);
+    check(!act.error && vanA.some(r => r.id === logId && r.rev === null) && vanA.some(r => r.id === openLogId && r.rev === 'openbare review van A'),
+      'B ziet de kijkbeurten van A in de activiteit, de privé review zonder tekst', JSON.stringify(act.error ?? vanA.slice(0, 3)));
     const vals = await B.c.from('vriendschappen').insert({ a: A.id < B.id ? A.id : B.id, b: A.id < B.id ? B.id : A.id, aangevraagd_door: B.id });
     check(!!vals.error, 'B kan niet rechtstreeks in vriendschappen schrijven');
     const blok = await B.c.rpc('blokkeer', { naam: pa });
@@ -197,6 +203,8 @@ try {
     check(lijst.data?.some(r => r.gebruikersnaam === pa), 'B ziet A in zijn lijst met geblokkeerden');
     const pv = await A.c.rpc('profiel_van', { naam: pb });
     check(!pv.error && pv.data.length === 0, 'A ziet het profiel van B niet tijdens de blokkade', pv.error?.message);
+    const actBlok = await B.c.rpc('activiteit', { aantal: 50 });
+    check(!actBlok.error && !actBlok.data.some(r => r.gebruikersnaam === pa), 'B ziet tijdens de blokkade geen activiteit van A', actBlok.error?.message);
   } finally {
     const d = await B.c.rpc('deblokkeer', { naam: pa }); await A.c.rpc('verwijder_vriend', { naam: pb });
     check(!d.error, 'opgeruimd: blokkade en vriendschap van A en B');
