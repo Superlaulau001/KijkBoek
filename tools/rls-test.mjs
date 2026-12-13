@@ -67,9 +67,12 @@ for (const t of TABELLEN) {
     ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }],
     ['reviews_van_film', { film_key: 'm550', vrienden: false }], ['activiteit', {}], ['open_gesprek', { naam: 'rls_test_a' }],
     ['gesprekken', {}], ['berichten', { gesprek: uuid() }], ['stuur', { id: uuid(), gesprek: uuid(), tekst: 'x' }],
-    ['gelezen', { gesprek: uuid(), volgnr: 1 }], ['verwijder_bericht', { id: uuid() }], ['mijn_berichten', {}]]) {
+    ['gelezen', { gesprek: uuid(), volgnr: 1 }], ['verwijder_bericht', { id: uuid() }], ['mijn_berichten', {}],
+    ['meld', { soort: 'profiel', doel: 'rls_test_a', reden: 'spam' }], ['mijn_meldingen', {}], ['ben_ik_geschorst', {}],
+    ['verborgen_tmdb_reviews', { ids: ['000000000000000000000000'] }], ['open_meldingen', {}],
+    ['handel_af', { soort: 'profiel', doel: uuid(), besluit: 'laten' }], ['hef_schorsing_op', { naam: 'rls_test_a' }]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–13 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–15 staat nog niet op de server)' : ''));
   }
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
@@ -244,6 +247,19 @@ try {
     check(!gl.error, 'A zet het op gelezen', gl.error?.message);
     const rechtstreeks = await A.c.schema('intern').from('berichten').select('*').limit(1);
     check(!!rechtstreeks.error, 'de berichtentabel is niet rechtstreeks te lezen');
+    // moderatie (migratie 15): alleen weigeringen, zodat er geen testmeldingen in de beheerlijst komen
+    const mEigen = await A.c.rpc('meld', { soort: 'profiel', doel: pa, reden: 'spam' });
+    check(mEigen.error?.message === 'jezelf', 'A kan zijn eigen profiel niet melden', mEigen.error?.message ?? 'gemeld!');
+    const mReden = await A.c.rpc('meld', { soort: 'bericht', doel: berichtId, reden: 'boos' });
+    check(mReden.error?.message === 'ongeldig', 'melden met een onbekende reden wordt geweigerd', mReden.error?.message ?? 'gemeld!');
+    const beheer = await A.c.rpc('open_meldingen');
+    check(beheer.error?.message === 'geen-toegang', 'A kan de meldingen niet inzien (geen beheerder)', beheer.error?.message ?? 'gelukt!');
+    const afh = await B.c.rpc('handel_af', { soort: 'bericht', doel: berichtId, besluit: 'verbergen' });
+    check(afh.error?.message === 'geen-toegang', 'B kan niets afhandelen', afh.error?.message ?? 'gelukt!');
+    const gs2 = await A.c.rpc('ben_ik_geschorst');
+    check(!gs2.error && gs2.data === false, 'A is niet geschorst', gs2.error?.message);
+    const mTabel = await A.c.schema('intern').from('meldingen').select('*').limit(1);
+    check(!!mTabel.error, 'de meldingentabel is niet rechtstreeks te lezen');
     const blok = await B.c.rpc('blokkeer', { naam: pa });
     check(!blok.error, 'B blokkeert A', blok.error?.message);
     const naBlok = await A.c.from('vriendschappen').select('*');
