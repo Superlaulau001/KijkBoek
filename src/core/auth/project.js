@@ -11,5 +11,22 @@ export const PROJECTEN = Object.freeze({
   echt: Object.freeze({ naam: 'kijkboek', ref: 'ksqfctahbxokhbykkuwu', url: 'https://ksqfctahbxokhbykkuwu.supabase.co', key: 'sb_publishable_93OWPHIj-xcOUWzO4myrNA_5inq199i' })
 });
 
+/**
+ * Alleen op de testserver (npm run dev / telefoon, import.meta.env.DEV): het testproject gebruiken om sociale functies
+ * met testaccounts te proberen zonder het echte project te raken. Aan met ?project=test in de adresbalk, uit met
+ * ?project=echt (onthouden in kb-dev-project). In een build is import.meta.env.DEV false: daar kan dit nooit aan.
+ */
+export const DEV_SLEUTEL = 'kb-dev-project';
+function devProject() {
+  if (!(import.meta.env && import.meta.env.DEV) || typeof localStorage === 'undefined') return null;
+  try {
+    const q = new URLSearchParams(globalThis.location?.search || '').get('project');
+    if (q === 'test' || q === 'echt') localStorage.setItem(DEV_SLEUTEL, q);
+    return localStorage.getItem(DEV_SLEUTEL) === 'test' ? PROJECTEN.test : null;
+  } catch (e) { return null }
+}
+
 /** Het project van de app: het echte project (sinds A4, 10 december). Tests (rls:test, db:test) blijven op PROJECTEN.test. */
-export const SUPABASE = PROJECTEN.echt;
+export const SUPABASE = devProject() || PROJECTEN.echt;
+/** Praat de app (op de testserver) met het testproject? */
+export const opTestproject = SUPABASE === PROJECTEN.test;

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
-import { SUPABASE } from '../src/core/auth/project.js';
+import { SUPABASE, PROJECTEN } from '../src/core/auth/project.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -38,7 +38,7 @@ export function csp(dev = false) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://image.tmdb.org",
     "font-src 'self'",
-    "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org " + SUPABASE.url + ' ' + SUPABASE.url.replace(/^https:/, 'wss:') + (dev ? ' ws: wss:' : ''),   // dev: Vite live verversen
+    "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org " + SUPABASE.url + ' ' + SUPABASE.url.replace(/^https:/, 'wss:') + (dev ? ' ws: wss: ' + PROJECTEN.test.url : ''),   // dev: Vite live verversen, en het testproject (?project=test, zie project.js)
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

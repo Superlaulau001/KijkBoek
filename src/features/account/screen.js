@@ -5,7 +5,7 @@ import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
-import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd } from './logic.js';
+import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd, opTestproject } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -96,6 +96,7 @@ export function accountBlok(desc) {
   const n = nietVerstuurd(), w = desc && desc.uitWaarschuwing;
   return `<label class="lab">${t('account.blokKop')}</label>
   <div class="kv"><span>${t('account.ingelogdAls')}</span><b>${esc(a.email)}</b></div>
+  ${opTestproject ? `<div class="kv"><span>${t('account.project')}</span><b>${t('account.testproject')}</b></div>` : ''}
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>
   ${geweigerdHtml(desc)}
   ${w ? `<p class="small poort-let">${t('account.uitWaarschuwing', { n: w })}</p>` : ''}

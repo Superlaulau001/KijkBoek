@@ -84,5 +84,7 @@
     "offline": "No internet: deleting your account only works online. Nothing was deleted.",
     "niet-ingelogd": "Your session has expired. Log in again and try once more.",
     "mislukt": "Deleting didn't work. Nothing was deleted, please try again later."
-  }
+  },
+  "project": "Database",
+  "testproject": "Test project (dev server only)"
 }

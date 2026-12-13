@@ -79,3 +79,6 @@ export async function gegevensBestand() {
     volledig: data.volledig
   };
 }
+
+/** Op de testserver met ?project=test: de app praat met het testproject (alleen te zien in Instellingen). */
+export { opTestproject } from '../../core/auth/project.js';
