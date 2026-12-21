@@ -104,6 +104,7 @@
       "te-veel-vandaag": "You've sent a lot of requests today. Try again tomorrow.",
       "te-veel-open": "You already have a lot of open requests. Wait until a few have been answered.",
       "geen-verzoek": "This request no longer exists.",
+      "geschorst": "Your account is suspended. You can't send or accept friend requests right now.",
       "naam-of-code": "Something went wrong. Please try again.",
       "code-vorm": "A code has 8 characters, for example ABCD-EFGH.",
       "niet-beschikbaar": "Friends aren't available yet.",

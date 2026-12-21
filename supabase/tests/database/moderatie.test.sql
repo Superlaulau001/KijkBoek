@@ -16,13 +16,14 @@ insert into auth.users (id, email) values
   ('dddddddd-0000-4000-8000-000000000004', 'd@test.invalid'),
   ('eeeeeeee-0000-4000-8000-000000000005', 'e@test.invalid'),
   ('ffffffff-0000-4000-8000-000000000006', 'f@test.invalid');
-insert into public.profielen (user_id, gebruikersnaam, weergavenaam, bio, openbaar, code) values
-  ('aaaaaaaa-0000-4000-8000-000000000001', 'film_fan', 'Anna', 'Ik kijk alles', true, 'aaaa5555'),
-  ('bbbbbbbb-0000-4000-8000-000000000002', 'bob_kijkt', 'Bob', null, true, 'bbbb5555'),
-  ('cccccccc-0000-4000-8000-000000000003', 'carla_c', 'Carla', null, true, 'cccc5555'),
-  ('dddddddd-0000-4000-8000-000000000004', 'dirk_d', 'Dirk', null, true, 'dddd5555'),
-  ('eeeeeeee-0000-4000-8000-000000000005', 'els_e', 'Els', null, true, 'eeee5555'),
-  ('ffffffff-0000-4000-8000-000000000006', 'fien_f', 'Fien', null, true, 'ffff5555');
+-- profielen van een maand oud: alleen melders met een profiel van minstens 7 dagen tellen mee voor automatisch verbergen
+insert into public.profielen (user_id, gebruikersnaam, weergavenaam, bio, openbaar, code, created_at) values
+  ('aaaaaaaa-0000-4000-8000-000000000001', 'film_fan', 'Anna', 'Ik kijk alles', true, 'aaaa5555', now() - interval '30 days'),
+  ('bbbbbbbb-0000-4000-8000-000000000002', 'bob_kijkt', 'Bob', null, true, 'bbbb5555', now() - interval '30 days'),
+  ('cccccccc-0000-4000-8000-000000000003', 'carla_c', 'Carla', null, true, 'cccc5555', now() - interval '30 days'),
+  ('dddddddd-0000-4000-8000-000000000004', 'dirk_d', 'Dirk', null, true, 'dddd5555', now() - interval '30 days'),
+  ('eeeeeeee-0000-4000-8000-000000000005', 'els_e', 'Els', null, true, 'eeee5555', now() - interval '30 days'),
+  ('ffffffff-0000-4000-8000-000000000006', 'fien_f', 'Fien', null, true, 'ffff5555', now() - interval '30 days');
 insert into public.vriendschappen (a, b, aangevraagd_door, status, geaccepteerd_at) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'vrienden', now());
 insert into public.films (id, user_id, key, film_id, rating) values

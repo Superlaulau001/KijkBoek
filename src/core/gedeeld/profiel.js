@@ -2,7 +2,7 @@
 // en 8). Online-first: niets op het toestel bewaard, alleen het laatst opgehaalde profiel in het geheugen (per account).
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}; de schermen kiezen de tekst bij de soort.
 // Soorten van de server: naam-vorm, naam-bezet, naam-niet-toegestaan, naam-te-vroeg, al-profiel, geen-profiel,
-// weergavenaam, bio. Verder: niet-beschikbaar (tabel nog niet op dit project), offline, server, onbekend.
+// weergavenaam, bio, verborgen (na meldingen verborgen: even niet te wijzigen). Verder: niet-beschikbaar (tabel nog niet op dit project), offline, server, onbekend.
 import { onthoudenAccount } from '../auth/index.js';
 import { normaliseerNaam } from './naam.js';
 import { foutVan, of, veilig as veiligMet } from './rpc.js';
@@ -10,7 +10,7 @@ import { laadVrienden, laadGeblokkeerden } from './vrienden.js';
 import { mijnBerichten } from './chat.js';
 import { mijnMeldingen } from './moderatie.js';
 
-const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio']);
+const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio', 'verborgen']);
 const KOLOMMEN = 'gebruikersnaam, weergavenaam, bio, openbaar, code, reviews_gevraagd, naam_gewijzigd_op, created_at';
 
 let geheugen = { van: null, profiel: undefined };   // profiel: undefined = nog niet opgehaald, null = geen profiel

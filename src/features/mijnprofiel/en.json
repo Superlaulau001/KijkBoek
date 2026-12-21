@@ -49,6 +49,7 @@
     "geen-profiel": "You don't have a profile yet.",
     "weergavenaam": "Choose a name of 1–40 characters, without offensive words.",
     "bio": "This text isn't allowed: it contains an offensive word.",
+    "verborgen": "Your profile was hidden after reports and is being reviewed. You can change your name, bio and username again once that's done.",
     "niet-beschikbaar": "Profiles aren't available yet.",
     "offline": "No internet. Try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
