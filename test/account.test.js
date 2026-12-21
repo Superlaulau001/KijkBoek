@@ -26,7 +26,8 @@ const nepSb = {
   // alleen wat 'Mijn gegevens downloaden' voor je profiel, vrienden en blokkades vraagt (de sync gebruikt de nep-server)
   geefClient: () => ({
     from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'film_fan', code: 'abcdefgh' }, error: null }) }) }),
-    rpc: async naam => ({ data: naam === 'vrienden' ? [{ gebruikersnaam: 'bob_kijkt', weergavenaam: 'Bob', status: 'vrienden', sinds: '2026-12-12T10:00:00Z' }] : [], error: null })
+    rpc: async naam => ({ data: naam === 'vrienden' ? [{ gebruikersnaam: 'bob_kijkt', weergavenaam: 'Bob', status: 'vrienden', sinds: '2026-12-12T10:00:00Z' }]
+      : naam === 'mijn_moderatie' ? { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] } : [], error: null })
   }),
   bijAfgemeld: fn => { afmelden = fn; return () => {} },
   sessieAccount: async () => null,
@@ -202,6 +203,7 @@ test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alle
   assert.equal(d.profiel.gebruikersnaam, 'film_fan', 'je profiel (fase 2) gaat mee');
   assert.deepEqual(d.vrienden.map(v => v.gebruikersnaam), ['bob_kijkt'], 'je vrienden (fase 2) gaan mee');
   assert.deepEqual(d.geblokkeerd, [], 'en wie je hebt geblokkeerd');
+  assert.deepEqual(d.moderatie, { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] }, 'en wat de moderatie over je bewaart');
 });
 
 test('account verwijderen mislukt (offline): er verandert niets', async () => {

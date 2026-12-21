@@ -32,6 +32,12 @@ export const seinBeheerder = () => veilig(async c => {
 /** Je eigen meldingen, voor 'Mijn gegevens downloaden'. → {ok, meldingen} of {fout} */
 export const mijnMeldingen = bron => veilig(async c => ({ ok: true, meldingen: of(await c.rpc('mijn_meldingen')) || [] }), bron);
 
+/**
+ * Wat de moderatie over jou bewaart, voor 'Mijn gegevens downloaden' (AVG): je schorsing, wat er van jou verborgen is
+ * en meldingen over jouw inhoud (nooit wie meldde). → {ok, moderatie: {geschorst_sinds, verborgen, meldingen_over_jou} | null} of {fout}
+ */
+export const mijnModeratie = bron => veilig(async c => ({ ok: true, moderatie: of(await c.rpc('mijn_moderatie')) ?? null }), bron);
+
 /** Is mijn account geschorst? → {ok, geschorst} of {fout} */
 export const benIkGeschorst = () => veilig(async c => ({ ok: true, geschorst: of(await c.rpc('ben_ik_geschorst')) === true }));
 
