@@ -39,5 +39,18 @@
     "niet-beschikbaar": "Beheer staat nog niet op deze server.",
     "anders": "Dat lukte niet. Probeer het opnieuw."
   },
-  "annuleer": "Annuleren"
+  "annuleer": "Annuleren",
+  "gemeld": "Gemeld:",
+  "nu": "Nu:",
+  "tmdb": {
+    "laden": "Review laden…",
+    "weg": "Deze review staat niet (meer) bij de film op TMDB.",
+    "fout": "Kon de review niet ophalen. Probeer Vernieuwen."
+  },
+  "overzicht": {
+    "kop": "Geschorst en verborgen",
+    "geen": "Niemand geschorst en niets verborgen.",
+    "automatisch": "automatisch verborgen",
+    "beheer": "door jou verborgen"
+  }
 }

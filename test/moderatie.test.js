@@ -27,6 +27,9 @@ function nepServer({ beheerder = false, geschorst = false, verborgenTmdb = [], m
   const db = { aanroepen: [], mails: 0, open: [
     { soort: 'review', doel: 'k1', film_id: null, gebruikersnaam: 'bob_kijkt', aantal: 3, redenen: ['haat'], toelichtingen: ['gemeen'], eerste: '2026-12-20T10:00:00Z', verborgen: true, geschorst: false, inhoud: 'gemene tekst' },
     { soort: 'profiel', doel: 'u2', film_id: null, gebruikersnaam: 'carla_c', aantal: 1, redenen: ['spam'], toelichtingen: [], eerste: '2026-12-21T10:00:00Z', verborgen: false, geschorst: true, inhoud: 'Carla' }
+  ], overzicht: [
+    { soort: 'schorsing', doel: 'u9', gebruikersnaam: 'dirk_d', sinds: '2026-12-21T09:00:00Z', reden: null, inhoud: 'Dirk', film_id: null },
+    { soort: 'review', doel: 'k7', gebruikersnaam: 'els_e', sinds: '2026-12-20T09:00:00Z', reden: 'beheer', inhoud: 'weg ermee', film_id: null }
   ] };
   const rpc = async (naam, a) => {
     db.aanroepen.push([naam, a]);
@@ -37,7 +40,9 @@ function nepServer({ beheerder = false, geschorst = false, verborgenTmdb = [], m
     if (naam === 'verborgen_tmdb_reviews') return ok(a.ids.filter(id => verborgenTmdb.includes(id)));
     if (naam === 'open_meldingen') return beheerder ? ok(db.open) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
     if (naam === 'handel_af') { db.open = db.open.filter(m => !(m.soort === a.soort && m.doel === a.doel)); return ok(1) }
-    if (naam === 'hef_schorsing_op') return ok(true);
+    if (naam === 'hef_schorsing_op') { db.overzicht = db.overzicht.filter(o => o.gebruikersnaam !== a.naam || o.soort !== 'schorsing'); return ok(true) }
+    if (naam === 'moderatie_overzicht') return beheerder ? ok(db.overzicht) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
+    if (naam === 'maak_zichtbaar') { db.overzicht = db.overzicht.filter(o => !(o.soort === a.soort && o.doel === a.doel)); return ok(true) }
     return { data: null, error: { code: 'PGRST202' } };
   };
   const functions = { invoke: async naam => { db.aanroepen.push(['functie:' + naam]); db.mails += 1; return { data: { ok: true }, error: null } } };
@@ -133,13 +138,44 @@ test('beheer: meldingen ophalen, besluit, daarna opnieuw ophalen; schorsing ophe
   const st = B.meldingenStand();
   assert.equal(st.stand, 'ok'); assert.equal(st.lijst.length, 2);
   assert.deepEqual({ ...st.lijst[0], eerste: 0 }, { soort: 'review', doel: 'k1', filmId: null, gebruikersnaam: 'bob_kijkt', aantal: 3, redenen: ['haat'],
-    toelichtingen: ['gemeen'], eerste: 0, verborgen: true, geschorst: false, inhoud: 'gemene tekst' });
+    toelichtingen: ['gemeen'], eerste: 0, verborgen: true, geschorst: false, inhoud: 'gemene tekst', gemeld: null });
   assert.deepEqual(await B.besluit('review:k1', 'laten', () => {}), { ok: true });
   assert.deepEqual(aanroepen(s, 'handel_af')[0][1], { soort: 'review', doel: 'k1', besluit: 'laten' });
   assert.equal(B.meldingenStand().lijst.length, 1, 'opnieuw opgehaald');
   assert.deepEqual(await B.besluit('profiel:u2', 'opheffen', () => {}), { ok: true });
   assert.deepEqual(aanroepen(s, 'hef_schorsing_op')[0][1], { naam: 'carla_c' });
   assert.deepEqual(await B.besluit('bestaat:niet', 'laten', () => {}), { fout: 'ongeldig' });
+});
+
+test('beheer: overzicht van geschorst en verborgen; opheffen en terugzetten', async () => {
+  const s = opnieuw({ beheerder: true });
+  assert.equal(B.overzichtStand().stand, 'laden');
+  await B.laadOverzicht(() => {});
+  const st = B.overzichtStand();
+  assert.equal(st.stand, 'ok'); assert.equal(st.lijst.length, 2);
+  assert.deepEqual({ ...st.lijst[1], sinds: 0 }, { soort: 'review', doel: 'k7', gebruikersnaam: 'els_e', sinds: 0, reden: 'beheer', inhoud: 'weg ermee', filmId: null });
+  assert.deepEqual(await B.besluitOverzicht('schorsing:u9', 'opheffen', () => {}), { ok: true });
+  assert.deepEqual(aanroepen(s, 'hef_schorsing_op')[0][1], { naam: 'dirk_d' });
+  assert.deepEqual(await B.besluitOverzicht('review:k7', 'terugzetten', () => {}), { ok: true });
+  assert.deepEqual(aanroepen(s, 'maak_zichtbaar')[0][1], { soort: 'review', doel: 'k7' });
+  assert.equal(B.overzichtStand().lijst.length, 0, 'opnieuw opgehaald');
+  assert.equal(aanroepen(s, 'open_meldingen').length, 2, 'en de open meldingen ook');
+  assert.deepEqual(await B.besluitOverzicht('bestaat:niet', 'opheffen', () => {}), { fout: 'ongeldig' });
+});
+
+test('beheer: een gemelde TMDB-review opzoeken in de reviews van de film (zonder HTML, ingekort)', async () => {
+  const id = 'a'.repeat(24), paginas = [];
+  const haal = async (pad, { page }) => {
+    paginas.push(page);
+    return page === 1 ? { total_pages: 2, results: [{ id: 'b'.repeat(24), content: 'x' }] }
+      : { total_pages: 2, results: [{ id, author: 'kijker', author_details: { name: 'Kim' }, content: '<b>Goed</b>\n\n' + 'z'.repeat(700) }] };
+  };
+  const r = await B.zoekTmdbReview(550, id, haal);
+  assert.deepEqual(paginas, [1, 2]);
+  assert.equal(r.stand, 'ok'); assert.equal(r.a, 'Kim');
+  assert.ok(r.c.startsWith('Goed zzz')); assert.ok(r.c.endsWith('…')); assert.equal(r.c.length, 601);
+  assert.deepEqual(await B.zoekTmdbReview(550, 'c'.repeat(24), async () => ({ total_pages: 1, results: [] })), { stand: 'weg' });
+  assert.deepEqual(B.tmdbReviewStand({ doel: id, filmId: null }, () => {}), { stand: 'weg' }, 'zonder film: niets op te zoeken');
 });
 
 test('chat: verborgen berichten en het seintje daarvoor', () => {

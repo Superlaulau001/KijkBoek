@@ -49,7 +49,7 @@ export const benIkBeheerder = () => veilig(async c => ({ ok: true, beheerder: of
 export const naarMelding = r => ({
   soort: r.soort, doel: r.doel, filmId: r.film_id ?? null, gebruikersnaam: r.gebruikersnaam ?? null, aantal: r.aantal ?? 0,
   redenen: r.redenen || [], toelichtingen: r.toelichtingen || [], eerste: Date.parse(r.eerste) || 0,
-  verborgen: !!r.verborgen, geschorst: !!r.geschorst, inhoud: r.inhoud ?? null
+  verborgen: !!r.verborgen, geschorst: !!r.geschorst, inhoud: r.inhoud ?? null, gemeld: r.gemeld ?? null
 });
 
 /** De open meldingen, per ding dat gemeld is (oudste eerst). → {ok, lijst} of {fout} */
@@ -57,6 +57,18 @@ export const openMeldingen = () => veilig(async c => ({ ok: true, lijst: (of(awa
 
 /** besluit: 'verbergen' | 'terugzetten' | 'laten' | 'schorsen'. → {ok, n} of {fout} */
 export const handelAf = (soort, doel, besluit) => veilig(async c => ({ ok: true, n: of(await c.rpc('handel_af', { soort, doel, besluit })) ?? 0 }));
+
+/** Een rij van moderatie_overzicht → {soort ('schorsing' of wat verborgen is), doel, gebruikersnaam, sinds, reden, inhoud, filmId}. */
+export const naarOverzicht = r => ({
+  soort: r.soort, doel: r.doel, gebruikersnaam: r.gebruikersnaam ?? null, sinds: Date.parse(r.sinds) || 0,
+  reden: r.reden ?? null, inhoud: r.inhoud ?? null, filmId: r.film_id ?? null
+});
+
+/** Geschorste accounts en verborgen dingen zonder open meldingen (nieuwste eerst). → {ok, lijst} of {fout} */
+export const moderatieOverzicht = () => veilig(async c => ({ ok: true, lijst: (of(await c.rpc('moderatie_overzicht')) || []).map(naarOverzicht) }));
+
+/** Iets wat verborgen is weer zichtbaar maken (ook zonder open meldingen). → {ok} of {fout} */
+export const maakZichtbaar = (soort, doel) => veilig(async c => { of(await c.rpc('maak_zichtbaar', { soort, doel })); return { ok: true } });
 
 /** → {ok, gelukt} of {fout} */
 export const hefSchorsingOp = naam => veilig(async c => ({ ok: true, gelukt: of(await c.rpc('hef_schorsing_op', { naam })) === true }));

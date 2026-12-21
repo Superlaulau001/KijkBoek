@@ -39,5 +39,18 @@
     "niet-beschikbaar": "Moderation isn't on this server yet.",
     "anders": "That didn't work. Please try again."
   },
-  "annuleer": "Cancel"
+  "annuleer": "Cancel",
+  "gemeld": "Reported:",
+  "nu": "Now:",
+  "tmdb": {
+    "laden": "Loading review…",
+    "weg": "This review is no longer listed for the film on TMDB.",
+    "fout": "Couldn't load the review. Try Refresh."
+  },
+  "overzicht": {
+    "kop": "Suspended and hidden",
+    "geen": "Nobody suspended and nothing hidden.",
+    "automatisch": "hidden automatically",
+    "beheer": "hidden by you"
+  }
 }

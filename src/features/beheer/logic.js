@@ -2,10 +2,12 @@
 // (alleen om het blok in Instellingen te tonen); open_meldingen en handel_af controleren dat op de server opnieuw, dus
 // knoeien met de app geeft niemand toegang. Gegevens via core/gedeeld/moderatie.js; niets op het toestel bewaard.
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { benIkBeheerder, openMeldingen, handelAf, hefSchorsingOp } from '../../core/gedeeld/moderatie.js';
+import { benIkBeheerder, openMeldingen, handelAf, hefSchorsingOp, moderatieOverzicht, maakZichtbaar } from '../../core/gedeeld/moderatie.js';
+import { tmdb } from '../../core/tmdb/client.js';
 import { meldenAan } from '../melden/logic.js';
 
-const leeg = van => ({ van, beheerder: undefined, lijst: undefined, laadt: false, fout: null, bezig: null });
+const leeg = van => ({ van, beheerder: undefined, lijst: undefined, laadt: false, fout: null, bezig: null,
+  overzicht: undefined, overzichtLaadt: false, overzichtFout: null, tmdb: new Map() });
 let s = leeg(null);
 function stand() {
   const acc = onthoudenAccount()?.id ?? null;
@@ -40,6 +42,7 @@ export async function laadMeldingen(herteken) {
   if (stand() !== st) return;
   st.laadt = false;
   if (r.fout) st.fout = r.fout; else { st.lijst = r.lijst; st.fout = null }
+  for (const [k, v] of st.tmdb) if (v.stand === 'fout') st.tmdb.delete(k);   // mislukte TMDB-reviews opnieuw proberen
   herteken();
 }
 
@@ -62,6 +65,73 @@ export async function besluit(k, wat, herteken) {
   if (r.fout) { herteken(); return r }
   await laadMeldingen(herteken);
   return { ok: true };
+}
+
+/** → {stand: 'laden' | 'fout' | 'ok', lijst, fout, bezig}: geschorste accounts en verborgen dingen zonder open meldingen. */
+export function overzichtStand() {
+  const st = stand();
+  if (st.overzicht === undefined) return st.overzichtFout ? { stand: 'fout', fout: st.overzichtFout } : { stand: 'laden' };
+  return { stand: 'ok', lijst: st.overzicht, fout: st.overzichtFout, bezig: st.bezig };
+}
+
+/** Het overzicht (opnieuw) ophalen. */
+export async function laadOverzicht(herteken) {
+  const st = stand();
+  if (st.overzichtLaadt) return;
+  st.overzichtLaadt = true;
+  const r = await moderatieOverzicht();
+  if (stand() !== st) return;
+  st.overzichtLaadt = false;
+  if (r.fout) st.overzichtFout = r.fout; else { st.overzicht = r.lijst; st.overzichtFout = null }
+  herteken();
+}
+
+const okSleutel = o => o.soort + ':' + o.doel;
+export { okSleutel };
+
+/** Uit het overzicht: 'opheffen' (een schorsing) of 'terugzetten' (iets verborgens). → {ok} of {fout} */
+export async function besluitOverzicht(k, wat, herteken) {
+  const st = stand(), o = (st.overzicht || []).find(x => okSleutel(x) === k);
+  if (!o || st.bezig) return { fout: 'ongeldig' };
+  st.bezig = k; herteken();
+  const r = wat === 'opheffen' ? await hefSchorsingOp(o.gebruikersnaam) : await maakZichtbaar(o.soort, o.doel);
+  if (stand() !== st) return r;
+  st.bezig = null;
+  if (r.fout) { herteken(); return r }
+  await Promise.all([laadOverzicht(herteken), laadMeldingen(herteken)]);
+  return { ok: true };
+}
+
+// Een gemelde TMDB-review: schrijver en begin van de tekst uit de reviews van de film (dezelfde TMDB-weg en cache als
+// het filmscherm). Alleen in het geheugen, niet in de database.
+const MAX_PAGINAS = 5, MAX_TEKST = 600;
+const platteTekst = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+export async function zoekTmdbReview(filmId, id, haal = tmdb) {
+  for (let page = 1; page <= MAX_PAGINAS; page++) {
+    const j = await haal(`/movie/${filmId}/reviews`, { page });
+    const r = (j.results || []).find(x => x.id === id);
+    if (r) {
+      const a = (r.author_details && (r.author_details.name || r.author_details.username)) || r.author || '';
+      const c = platteTekst(r.content);
+      return { stand: 'ok', a, c: c.length > MAX_TEKST ? c.slice(0, MAX_TEKST) + '…' : c };
+    }
+    if (page >= (j.total_pages || 1)) break;
+  }
+  return { stand: 'weg' };
+}
+
+/** → {stand: 'laden' | 'ok' | 'weg' | 'fout', a?, c?}; haalt hem één keer op en roept dan herteken(). */
+export function tmdbReviewStand(m, herteken) {
+  const st = stand();
+  if (m.filmId == null) return { stand: 'weg' };
+  if (!st.tmdb.has(m.doel)) {
+    st.tmdb.set(m.doel, { stand: 'laden' });
+    zoekTmdbReview(m.filmId, m.doel).catch(() => ({ stand: 'fout' })).then(r => {
+      if (stand() !== st) return;
+      st.tmdb.set(m.doel, r); herteken();
+    });
+  }
+  return st.tmdb.get(m.doel);
 }
 
 /** Alleen voor tests en bij uitloggen. */

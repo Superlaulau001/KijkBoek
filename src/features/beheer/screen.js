@@ -5,7 +5,7 @@ import { esc, fmtDate } from '../../core/format.js';
 import { openSheet, topS, keepTop } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
-import { isBeheerder, meldingenStand, laadMeldingen, sleutel } from './logic.js';
+import { isBeheerder, meldingenStand, laadMeldingen, sleutel, overzichtStand, laadOverzicht, okSleutel, tmdbReviewStand } from './logic.js';
 
 const tk = (k, v) => t('beheer.' + k, v);
 const FOUTEN = ['geen-toegang', 'niet-gevonden', 'offline', 'niet-beschikbaar'];
@@ -22,11 +22,24 @@ export function beheerBlok() {
 const knop = (wat, k, variant = '', uit = false, label = tk(wat)) =>
   button({ label, variant, attrs: { 'data-beheer': wat, 'data-beheer-k': k, ...(uit ? { disabled: 'disabled' } : {}) } });
 
+const blok = tekst => `<p class="bh-inhoud">${tekst ? esc(tekst) : tk('geenInhoud')}</p>`;
+/** Wat er gemeld is (de kopie van toen), en wat er nu staat als dat anders is. */
+function gemeldEnNu(m) {
+  if (!m.gemeld || m.gemeld === m.inhoud) return blok(m.gemeld ?? m.inhoud);
+  return `<p class="small">${tk('gemeld')}</p>${blok(m.gemeld)}<p class="small">${tk('nu')}</p>${blok(m.inhoud)}`;
+}
+/** Een TMDB-review: schrijver en begin van de tekst, opgehaald zoals het filmscherm dat doet. */
+function tmdbInhoud(m) {
+  const r = tmdbReviewStand(m, hertekenBeheer);
+  if (r.stand === 'ok') return `<p class="bh-inhoud" lang="en"><b>${esc(r.a)}</b>: ${esc(r.c)}</p>`;
+  return `<p class="small">${tk('tmdb.' + r.stand)}</p>`;
+}
+
 function item(m, desc, bezig) {
   const k = sleutel(m), uit = !!bezig;
   const wie = m.gebruikersnaam ? tk('van', { naam: esc(m.gebruikersnaam) }) : m.soort === 'tmdb_review' ? '' : tk('verwijderdAccount');
   const labels = [m.verborgen ? tk('verborgen') : '', m.geschorst ? tk('geschorst') : ''].filter(Boolean).map(l => `<b class="bh-label">${l}</b>`).join(' ');
-  const inhoud = m.soort === 'tmdb_review' ? '' : `<p class="bh-inhoud">${m.inhoud ? esc(m.inhoud) : tk('geenInhoud')}</p>`;
+  const inhoud = m.soort === 'tmdb_review' ? tmdbInhoud(m) : gemeldEnNu(m);
   const film = m.filmId != null ? `<button class="linkbtn" data-open="${m.filmId}">${tk('film')}</button>` : '';
   const toel = m.toelichtingen.length ? `<p class="small">${tk('toelichting')}:</p><ul class="bh-toel">${m.toelichtingen.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const redenen = m.redenen.map(r => t('melden.reden.' + r)).join(', ');
@@ -41,6 +54,25 @@ function item(m, desc, bezig) {
     <p class="small">${tk('aantal', { n: m.aantal })} · ${esc(redenen)} ${labels}</p>${inhoud}${film}${toel}${acties}</article>`;
 }
 
+const okKnop = (wat, k, uit) => button({ label: tk(wat), attrs: { 'data-beheer-o': wat, 'data-beheer-k': k, ...(uit ? { disabled: 'disabled' } : {}) } });
+
+/** Het overzicht: geschorste accounts en verborgen dingen zonder open meldingen, met opheffen of terugzetten. */
+function overzicht() {
+  const s = overzichtStand(), kop = `<h4 class="sec">${tk('overzicht.kop')}</h4>`;
+  if (s.stand === 'laden') { laadOverzicht(hertekenBeheer); return `${kop}<p class="small" role="status">${tk('laden')}</p>` }
+  if (s.stand === 'fout') return `${kop}<p class="small">${foutTekst(s.fout)}</p>`;
+  if (!s.lijst.length) return `${kop}<p class="small">${tk('overzicht.geen')}</p>`;
+  return `${kop}<div class="bh-lijst">${s.lijst.map(o => {
+    const k = okSleutel(o), schorsing = o.soort === 'schorsing', uit = !!s.bezig;
+    const wie = o.gebruikersnaam ? tk('van', { naam: esc(o.gebruikersnaam) }) : o.soort === 'tmdb_review' ? '' : tk('verwijderdAccount');
+    const label = schorsing ? tk('geschorst') : `${tk('soort.' + o.soort)} · ${tk('overzicht.' + o.reden)}`;
+    const inhoud = o.soort === 'tmdb_review' ? '' : blok(o.inhoud);
+    const film = o.filmId != null ? `<button class="linkbtn" data-open="${o.filmId}">${tk('film')}</button>` : '';
+    return `<article class="bh-item"><div class="rh"><b>${label}</b><small>${[wie, fmtDate(new Date(o.sinds).toISOString().slice(0, 10))].filter(Boolean).join(' · ')}</small></div>
+      ${inhoud}${film}<div class="acts">${okKnop(schorsing ? 'opheffen' : 'terugzetten', k, uit)}</div></article>`;
+  }).join('')}</div>`;
+}
+
 /** Sheet 'beheer'. desc: {zeker (sleutel van een melding waarbij 'schorsen' bevestigd moet worden)} */
 export function drawBeheer(desc) {
   const s = meldingenStand(), kop = `<h3 class="mq">${tk('titel')}</h3>`;
@@ -48,5 +80,5 @@ export function drawBeheer(desc) {
   if (s.stand === 'fout') { openSheet(`${kop}<p class="small">${foutTekst(s.fout)}</p><div class="acts">${button({ label: tk('opnieuw'), act: 'beheerVernieuw' })}</div>`); return }
   const lijst = s.lijst.length ? s.lijst.map(m => item(m, desc, s.bezig)).join('') : `<p class="small">${tk('geen')}</p>`;
   openSheet(`${kop}${s.fout ? `<p class="small" role="alert">${foutTekst(s.fout)}</p>` : ''}<div class="bh-lijst">${lijst}</div>
-    <div class="acts">${button({ label: tk('vernieuw'), act: 'beheerVernieuw' })}</div>`, true);
+    ${overzicht()}<div class="acts">${button({ label: tk('vernieuw'), act: 'beheerVernieuw' })}</div>`, true);
 }
