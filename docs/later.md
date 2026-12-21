@@ -207,3 +207,34 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
   aan te roepen; dat geeft hooguit één herinnering per 23 uur, nooit meer mail.
 - **Woordfilter app = server:** `test/woordfilter-server.test.js` vergelijkt de lijsten. Een nieuw woord = de lijst in
   `core/moderatie/woordfilter.js` aanpassen én een nieuwe migratie die `intern.tekst_toegestaan` opnieuw maakt.
+
+## Opstartmeting (21 december, versie 10.48)
+
+Gemeten op de iPhone (159 films) met de opstartmeting (`core/meting`, Instellingen → Opstartmeting) en in WebKit met
+3.500 films (scenario `opstart`). Uitkomst: **niet onze code**. Bij elke hapering was de app zelf vrij ('app bezet 0':
+de hartslag kwam op tijd); al ons werk kost een paar ms (tab opbouwen 1–8 ms, maatje ±0,2 ms per beeld).
+
+- Gewoon openen (vanaf het beginscherm): geen haperingen tijdens het openingsscherm, het toetsenbord de eerste keer
+  0,09–0,17 s, elke tik of toets binnen 20–70 ms in beeld.
+- Direct na installeren via Xcode (▶): ±1,2 s stilstand tijdens het openingsscherm en ±2,7 s als het toetsenbord voor
+  het eerst opent, terwijl de app vrij was. Waarschijnlijk de debugger van Xcode (die meldt elk systeemonderdeel dat iOS
+  laadt, bijv. voor het toetsenbord) of de eerste start na installeren. Controle als het ooit nodig is: Xcode → Product
+  → Scheme → Edit Scheme → Run → 'Debug executable' uit, dan ▶ en meten.
+- Een tik op een poster in een horizontale rij wacht 54–67 ms op de 'click' (knoppen 20–30 ms): iOS kijkt eerst of je
+  wilt vegen. Alleen aanpakken als het traag voelt (bijv. openen bij `pointerup` zonder beweging).
+- `flags.meten` mag aan blijven tijdens het testen; uit vóór de release (`RELEASE=1 npm run regels` bewaakt dat).
+
+Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eerst meten met het scenario `opstart`:
+- `prerender` (core/shell) bouwt alle verborgen tabs na de start en na elke wijziging. Die tabs starten ook verzoeken
+  (Ontdek-planken, suggesties van Zoeken, volledige gegevens van de kijklijst) en vragen posters op: 25–37% van alle
+  posters is voor een tab die je niet ziet. Mogelijk: pas bouwen bij het eerste bezoek, of geen posters in een verborgen tab.
+- De TMDB-cache bewaart 12 aanbevelingen per film als losse records: 44.382 records voor 3.500 films, die bij het openen
+  allemaal worden ingelezen (`loadMetaCache`). Mogelijk: aanbevelingen compact in het filmrecord.
+- `opRustigMoment` (core/rust) wacht op iOS een vaste tijd (geen `requestIdleCallback`), dus uitgesteld werk valt net na
+  het openingsscherm.
+- De open tab tekent opnieuw na elke lading TMDB-gegevens (hooguit eens per 800 ms), ook bij gegevens van de achtergrondrij.
+- Start rekent bij elke keer tekenen veel opnieuw (`recentFilms` met `lastDate` in de sorteerfunctie, `allLogs` in
+  `startStemming`, `localeCompare` op datums, een nieuwe `Intl.DateTimeFormat` per `appDay`).
+- Typen: `core/eigenzoeken` normaliseert bij elke toets alle titels opnieuw; de genormaliseerde titel kan bewaard worden.
+- `touchmove`-luisteraars die niet passief zijn (core/viewport, features/film/stars.js) laten iOS bij het vegen op
+  JavaScript wachten.
