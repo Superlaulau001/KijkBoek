@@ -15,6 +15,7 @@ import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
+import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
 export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
@@ -32,7 +33,9 @@ export const markStale = (...ids) => ids.forEach(id => { built[id] = -1 });
 export function buildTab(id) {
   const sec = $('#v-' + id), tb = getTab(id);
   if (!sec || !tb) { built[id] = S.ver; return }
-  tb.view(sec); built[id] = S.ver;
+  const klaar = werk((id === S.tab ? 'tab ' : 'vooraf ') + id);   // opstartmeting: vooraf = een verborgen tab (prerender)
+  try { tb.view(sec) } finally { klaar() }
+  built[id] = S.ver;
 }
 
 
@@ -81,7 +84,7 @@ export function goTab(id) {
 /** De open tab bijwerken na nieuwe gegevens: lichte refresh als de tab die heeft, anders opnieuw tekenen. */
 function refreshTab(force) {
   const tb = getTab(S.tab);
-  if (tb && tb.refresh) { tb.refresh(); built[S.tab] = S.ver; prerender() }
+  if (tb && tb.refresh) { const klaar = werk('ververs ' + S.tab); try { tb.refresh() } finally { klaar() } built[S.tab] = S.ver; prerender() }
   else render(force);
 }
 
@@ -89,16 +92,23 @@ function refreshTab(force) {
 // lange lijst), dan hooguit eens per META_RUST ms opnieuw tekenen: de app blijft vlot en de laatste lading komt altijd in beeld.
 export const META_RUST = 800;
 let metaT = 0, metaLaatst = 0;
-function metaTekenen() { clearTimeout(metaT); metaT = 0; metaLaatst = Date.now(); refreshTab(false); refreshSheet() }
+function metaTekenen() {
+  clearTimeout(metaT); metaT = 0; metaLaatst = Date.now();
+  const klaar = werk('na tmdb'); try { refreshTab(false); refreshSheet() } finally { klaar() }
+}
 onMetaChange(({ meteen } = {}) => {
-  S.ver++;
+  S.ver++; tel('tmdb seintjes');
   if (meteen) return metaTekenen();          // de film die je net opent: meteen
   if (metaT) return;                          // staat al gepland
   const wacht = metaLaatst + META_RUST - Date.now();
   if (wacht <= 0) metaTekenen(); else metaT = setTimeout(metaTekenen, wacht);
 });
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
-store.subscribe(e => { S.ver++; if (e.type === 'sync') { wantAllDocs(); refreshTab(false); refreshSheet() } });   // sync: nieuwe films hebben nog TMDB-gegevens nodig
+store.subscribe(e => {
+  S.ver++; tel('store ' + e.type);
+  if (e.type !== 'sync') return;
+  const klaar = werk('na sync'); try { wantAllDocs(); refreshTab(false); refreshSheet() } finally { klaar() }   // sync: nieuwe films hebben nog TMDB-gegevens nodig
+});
 opOnline(() => {
   clearFailed(); wantAllDocs();
   const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
@@ -110,8 +120,10 @@ document.addEventListener('load', e => { const i = e.target; if (i.matches?.('im
 document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-weg-bij-fout]')) i.remove() }, true);
 /* posters die al geladen zijn meteen tonen (zonder infade) */
 new MutationObserver(ms => {
+  const klaar = werk('kijker geladen');
   for (const mu of ms) for (const n of mu.addedNodes) {
     if (n.nodeType !== 1) continue;
     (n.matches('img.fi') ? [n] : n.querySelectorAll('img.fi')).forEach(i => { if (i.complete && i.naturalWidth) { i.classList.add('ok'); markeerGeladen(i.getAttribute('src')) } })
   }
+  klaar();
 }).observe(document.body, { childList: true, subtree: true });

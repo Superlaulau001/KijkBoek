@@ -10,6 +10,7 @@ import { store } from '../store/index.js';
 import { toast } from '../toast.js';
 import { t, lang } from '../i18n/index.js';
 import { opVoorgrond } from '../levensloop.js';
+import { werk, tel } from '../meting/index.js';
 
 /** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, dir, cast, wp, tr, rec, b, c} */
 export const META = new Map();
@@ -93,7 +94,7 @@ function haal(id, nu = false, rij = 'voor') {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
     recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
-    .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; dirty(b.nu) })
+    .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
     .catch(e => { if (e.tijdelijk) later(id, full); else failed.add(id); if (e.auth) keyBad() })
     .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; loopt[rij]--; pump() });
@@ -129,7 +130,10 @@ function dirty(meteen = false) {   // meteen: de film die je opent (niet 180 ms 
   if (meteen) flush(true); else dirtyT = setTimeout(flush, 180);
 }
 function flush(meteen = false) {
-  if (pend.length) { const vers = pend; pend = []; store.tmdbCache.putMany(vers); eigenTitels(vers); seinen(versL, vers) }
+  if (pend.length) {
+    const vers = pend, klaar = werk('tmdb verwerken'); pend = []; tel('tmdb films binnen', vers.length);
+    store.tmdbCache.putMany(vers); eigenTitels(vers); seinen(versL, vers); klaar();
+  }
   listeners.forEach(f => { try { f({ meteen }) } catch (e) { console.error(e) } });
 }
 
@@ -158,34 +162,46 @@ export const saveMeta = list => store.tmdbCache.putMany(list);
 export function keyBad() { if (T.bad) return; T.bad = true; toast(t('ui.tmdbFout')); }
 
 /** Volledige gegevens van al je eigen films ophalen (bij start en na een import). */
-export function wantAllDocs() { for (const d of store.films.all()) if (!d.custom) want(d.id, true, false, false, true); }
+export function wantAllDocs() {
+  const klaar = werk('alle films vragen');
+  for (const d of store.films.all()) if (!d.custom) want(d.id, true, false, false, true);
+  klaar();
+}
 
 /** Streaming-info van je kijklijst verversen als die ouder is dan een week. */
 export function refreshWatchlist() {
   if (!navigator.onLine) return;
+  const klaar = werk('kijklijst verversen');
   for (const d of store.films.all()) {
     if (!d.watch || d.custom) continue;
     const m = META.get(d.id); if (m && m.full && (Date.now() - (m.at || 0) > 7 * 864e5 || (m.wpr || 'NL') !== tmdbRegion())) want(d.id, true, true);
   }
+  klaar();
 }
 
 /** Bij opstart: de offline cache in META laden; verlopen records (of zonder datum) gaan meteen weg. */
 export async function loadMetaCache(nu = Date.now()) {
   try {
-    const weg = [];
-    for (const m of await store.tmdbCache.all()) { if (!m || !m.id) continue; if (verlopen(m, nu)) weg.push(m.id); else META.set(m.id, m) }
+    const weg = [], alle = await store.tmdbCache.all(), klaar = werk('tmdb-cache inlezen');
+    tel('tmdb-cache records', alle.length);
+    for (const m of alle) { if (!m || !m.id) continue; if (verlopen(m, nu)) weg.push(m.id); else META.set(m.id, m) }
+    klaar();
     await store.tmdbCache.remove(weg);
   } catch (e) {}
 }
 
 /** De 6-maandenregel toepassen: verlopen TMDB-gegevens weg, eigen films en features verversen wat bijna verloopt. */
 export async function bewaarRonde(nu = Date.now()) {
+  let klaar = werk('bewaarronde');
   ruimSleutelsOp(nu);
   const weg = [...META.values()].filter(m => verlopen(m, nu)).map(m => m.id);
   weg.forEach(id => META.delete(id));
+  klaar();
   await store.tmdbCache.remove(weg).catch(() => {});
+  klaar = werk('bewaarronde');
   wantAllDocs();
   seinen(rondeL);
+  klaar();
 }
 let laatsteRonde = 0;
 /** Bij opstart een bewaarronde, en daarna weer als de app zichtbaar wordt en de vorige meer dan een dag geleden was. */

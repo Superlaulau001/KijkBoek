@@ -6,6 +6,7 @@ import { S, render } from '../../core/shell.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
 import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
+import { werk } from '../../core/meting/index.js';
 import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
 import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brLoad, brReset, fSearch, suggestFilm, toggleSugMine } from './logic.js';
@@ -64,9 +65,10 @@ registerActions({
 });
 
 let qT = 0, fqT = 0;
+const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; S.limit = 50; cancelAnimationFrame(qT); qT = requestAnimationFrame(renderResults); onlineSearch(renderResults); return }
+  if (el.id === 'q') { S.q = el.value; S.limit = 50; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     $('#fres').innerHTML = fresHtml(desc); clearTimeout(fqT);

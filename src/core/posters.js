@@ -12,6 +12,7 @@ import { IMG } from './tmdb/images.js';
 import { houdBakken, MAX_PER_BAK, NA_TRIM } from './posterbakken.js';
 import { opRustigMoment } from './rust.js';
 import { haalMetLimiet, LIMIET } from './netwerk.js';
+import { werk, tel, meetAan } from './meting/index.js';
 
 const MAX_URLS = 300;        // zoveel blob-URL's onthouden; de oudste worden vrijgegeven (anders groeit het geheugen)
 const urls = new Map();      // 'w154/pad.jpg' → blob-URL (laatst gebruikt achteraan)
@@ -42,11 +43,13 @@ export function posterSrc(k) {
 export function startPosterCache() {
   if (!posterCacheAan()) return;
   new MutationObserver(lijst => {
+    const klaar = werk('kijker posters');
     for (const m of lijst) for (const n of m.addedNodes) {
       if (n.nodeType !== 1) continue;
       if (n.matches('img[data-pc]:not([src])')) vul(n);
       for (const img of n.querySelectorAll('img[data-pc]:not([src])')) vul(img);
     }
+    klaar();
   }).observe(document.body, { childList: true, subtree: true });
   for (const img of document.querySelectorAll('img[data-pc]:not([src])')) vul(img);
   // laadfouten borrelen niet op: daarom 'capture' (zoals core/shell.js), één luisteraar voor de hele app
@@ -61,6 +64,7 @@ export async function posterUrl(k) {
 
 async function vul(img) {
   const k = img.dataset.pc;
+  if (meetAan()) { tel('posters'); if (img.closest?.('[hidden]')) tel('posters in verborgen tab') }   // opstartmeting
   const u = await posterUrl(k);
   if (img.dataset.pc === k && !img.getAttribute('src')) img.src = u || IMG + k;
 }
@@ -77,6 +81,7 @@ async function haal(k) {
     const [huidig, vorig] = houdBakken(Date.now()), url = IMG + k;
     const c = await caches.open(huidig);
     let res = await c.match(url) || await (await caches.open(vorig)).match(url);
+    tel(res ? 'poster uit cache' : 'poster van internet');
     if (!res) {
       // Eerst gewoon; mislukt dat, dan vers (buiten de HTTP-cache): staat de poster daar al als gewone <img> zonder
       // CORS-kop, dan weigert de browser die kopie voor fetch (gezien in Chrome, en de app laadde posters eerder zo).

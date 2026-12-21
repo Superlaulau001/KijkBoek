@@ -7,6 +7,7 @@ import { fxTick, traan } from './deeltjes.js';
 import { REST, VEER, GLAD, STATEN, ACTIES, sample } from './bewegingen.js';
 import { FIGUREN } from './figuren/index.js';
 import { opVoorgrond, opAchtergrond } from '../../core/levensloop.js';
+import { werk } from '../../core/meting/index.js';
 
 /** Het maatje dat de gebruiker koos (index.js zet het via kiesFiguur). */
 export const keuze = { figuur: 'klapper' };
@@ -158,7 +159,7 @@ const VAKER = 1 / 60, RUSTIG = 1 / 30;
 const druk = m => m.act || m.fx.length || Object.values(m.w).some(w => w > .002 && w < .998) || (m.wijs && performance.now() / 1000 < m.wijs.tot);
 export function wek() { if (!lopend && !pauze) { lopend = true; requestAnimationFrame(klok) } }
 function klok(ms) {
-  const t = ms / 1000; let iemand = false;
+  const t = ms / 1000, klaar = werk('maatje'); let iemand = false;   // werk: opstartmeting
   if (!pauze) for (const m of alle) {
     if (!m.houder.isConnected) { m.stop(); continue }
     if (!m.zichtbaar) continue;
@@ -168,6 +169,7 @@ function klok(ms) {
     const dt = Math.min(.05, t - (m.laatst || t - stap)); m.laatst = t;
     tick(m, t, dt);
   }
+  klaar();
   if (iemand && !pauze) requestAnimationFrame(klok); else lopend = false;
 }
 // app op de achtergrond: klok helemaal stil (iOS pauzeert rAF meestal al, dit is de zekerheid)

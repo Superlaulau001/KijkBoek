@@ -8,6 +8,7 @@
   --font-tekst: Tekst, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-kop: Kop, Georgia, serif;
   --font-cijfer: Marquee, "Arial Narrow", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;   /* vaste breedte: meetrapporten (features/meting) */
 
   /* lettergroottes (1rem = 16px) */
   --tekst-xs: 0.75rem;     /* 12px */

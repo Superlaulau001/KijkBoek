@@ -4,6 +4,7 @@ import { NS } from './hulp.js';
 import { zorgVoorDefs } from './rig.js';
 import { Poppetje, alle, keuze } from './motor.js';
 import { FIGUREN } from './figuren/index.js';
+import { werk } from '../../core/meting/index.js';
 
 const opties = el => { const d = el.dataset; return { staat: d.mascotte, actie: d.mascotteActie, kader: d.mascotteKader, klein: d.mascotteKlein == null ? undefined : d.mascotteKlein === '1', volg: d.mascotteVolg != null, label: d.mascotteLabel, figuur: d.mascotteFiguur } };
 const plaats = el => el._mascotte || (zorgVoorDefs(), new Poppetje(el, opties(el)));
@@ -15,6 +16,7 @@ export function startMascottes() {
   zorgVoorDefs();
   document.querySelectorAll('[data-mascotte]').forEach(plaats);
   new MutationObserver(lijst => {
+    const klaar = werk('kijker maatje');   // opstartmeting
     for (const m of lijst) {
       if (m.type === 'attributes') { const p = m.target._mascotte; if (!p) continue; if (m.attributeName === 'data-mascotte') p.zet(m.target.dataset.mascotte); else herbouw(p); continue }
       for (const n of m.removedNodes) {
@@ -27,6 +29,7 @@ export function startMascottes() {
         n.querySelectorAll('[data-mascotte]').forEach(plaats);
       }
     }
+    klaar();
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-mascotte', 'data-mascotte-figuur'] });
 }
 

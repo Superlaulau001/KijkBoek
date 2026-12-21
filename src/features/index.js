@@ -22,3 +22,4 @@ import './ontdek/index.js';
 import './snelraten/index.js';
 import './clips/index.js';
 import './mascotte/index.js';
+import './meting/index.js';     // opstartmeting bekijken en delen (flags.meten, alleen om te testen): onderaan bij de acties in Instellingen

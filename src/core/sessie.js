@@ -15,6 +15,7 @@ import { opOnline, opVoorgrond } from './levensloop.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
+import { punt } from './meting/index.js';
 
 /** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
 export const UITLOG_WACHT_MS = 10e3;
@@ -80,15 +81,18 @@ async function sessieKlopt(account) {
 export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
   sb = await laad(); if (server) naarServer = server;
+  punt('supabase geladen');   // opstartmeting
   sb.bijAfgemeld(afgemeld);
   const onthouden = onthoudenAccount();
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
+  punt('sessie gecontroleerd');
   const a = onthouden || await sb.sessieAccount();
   if (!a) return toonPoort();
   onthoud(a);
   await koppel(a);
+  punt('sync gestart');
 }
 
 /** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. Daarna: wat er nog van een ánder account op

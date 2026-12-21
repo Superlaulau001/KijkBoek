@@ -1,0 +1,16 @@
+/* Opstartmeting (features/meting): elke meting als platte tekst met vaste breedte, te selecteren. */
+.meting {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--tekst-xs);
+  line-height: var(--regelhoogte);
+  margin: var(--ruimte-3) 0;
+  padding: var(--ruimte-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--kleur-rand);
+  background: var(--kleur-vlak);
+  color: var(--kleur-tekst);
+  -webkit-user-select: text;
+  user-select: text;
+}

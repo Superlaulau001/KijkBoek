@@ -21,6 +21,7 @@ import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud
 import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
+import { punt } from '../meting/index.js';
 import { nu, isUuid, nieuwId, filmWijzigingen, zachtWeg, zelfdeInhoud, lijstRecord, opAangemaakt, aangemaaktLijst, voorkeurRecord } from './records.js';
 // het geheugen (filmdocumenten, lijsten, voorkeuren en hun records) van de ingelogde gebruiker: zie geheugen.js
 import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, logsVan, legen, vul, pasAan, recordsVan } from './geheugen.js';
@@ -267,7 +268,7 @@ export const store = {
       luister, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
       // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
       onKlaar: uit => {
-        if (!actief) return; geweigerd = uit.fouten || [];
+        if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
         laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }

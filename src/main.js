@@ -1,6 +1,7 @@
 // Startpunt van de app: opmaak, alle features registreren (features/index.js), dan opstarten.
 // Met flags.accounts: na het eerste scherm de sessie (core/sessie.js): inlogpoort, of meteen de sync.
 import './core/opafstand.js';   // als eerste: de laatst bekende vlaggen op afstand gelden dan voor alle andere modules
+import { startMeting, punt, werk, wacht, metingen, metingKlaar } from './core/meting/index.js';   // alleen met flags.meten
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
@@ -39,13 +40,21 @@ listen();
 
 applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-taal
 
+// opstartmeting (flags.meten, alleen om te testen): de eerste 30 seconden, te zien in Instellingen → Opstartmeting
+punt('code geladen');
+startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.size, dom: document.getElementsByTagName('*').length, img: document.images.length }) });
+
 (async () => {
+  let klaar = wacht('opslag');
   const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
+  klaar(); klaar = wacht('tmdb-cache');
   if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
   await loadMetaCache();   // laat verlopen TMDB-gegevens meteen weg (6-maandenregel)
+  klaar(); klaar = werk('eerste scherm');
   initSheetSwipe();
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   render(); orient();
+  klaar(); punt('eerste scherm');
   startSessie().catch(e => console.error('Sessie starten mislukt:', e));   // alleen met flags.accounts
   // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
@@ -56,7 +65,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
   });
   // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
   const intro = $('#intro');
-  if (intro) setTimeout(() => { intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
+  if (intro) setTimeout(() => { punt('intro weg'); intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.
@@ -67,4 +76,4 @@ startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
-if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, get SERV() { return SERV } };
+if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, meting: metingen, metingKlaar, get SERV() { return SERV } };

@@ -10,6 +10,7 @@ import { maakGeheugen } from './geheugen.js';
 import { maakRem } from './rem.js';
 import { maakBundel } from './bundel.js';
 import { haalMetLimiet, LIMIET } from '../netwerk.js';
+import { punt, wacht, tel } from '../meting/index.js';
 
 const API = 'https://api.themoviedb.org';
 const FUNCTIE = SUPABASE.url + '/functions/v1/tmdb';
@@ -53,15 +54,19 @@ const fout = (tekst, extra) => Object.assign(new Error(tekst), extra);
 
 /** Eén aanroep van de Edge Function met een bundel verzoeken → lijst antwoorden {status, data, at} of {status, fout}. */
 async function stuurBundel(verzoeken) {
-  let token = null;
+  tel('tmdb bundels'); tel('tmdb verzoeken', verzoeken.length);
+  let token = null, klaar = wacht('token');   // opstartmeting: eerst supabase-js laden en de sessie (soms verversen)
   try { token = await (await supabase()).toegangsToken() } catch (e) { token = null }
+  klaar();
   if (!token) throw fout('niet ingelogd', { tijdelijk: true });
   let r;
+  punt('tmdb verstuurd'); klaar = wacht('tmdb server');
   try {
     // 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers): geen preflight, dus een rondje minder
     // met een tijdslimiet: een verzoek dat blijft hangen, hield anders zijn plek in de rem (en 20 films) voor altijd bezet
     r = await rem(() => haalMetLimiet(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }), headers: { 'Content-Type': 'text/plain' } }, LIMIET.tmdb));
   } catch (e) { e.tijdelijk = true; throw e }
+  klaar(); punt('tmdb antwoord');
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
     if (j.fout === 'tmdb-uit') { import('./noodknop.js').then(n => n.wisTmdbGegevens()).catch(() => {}); throw fout('tmdb uit', { status: r.status, uit: true }) }

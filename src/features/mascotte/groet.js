@@ -7,6 +7,7 @@ import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { stackSize } from '../../core/sheets.js';
 import { opVoorgrond, isVoorgrond } from '../../core/levensloop.js';
+import { punt } from '../../core/meting/index.js';
 import { magGroeten, gegroet, welkomNodig } from './logic.js';
 import { dagGroetHtml } from './screen.js';
 
@@ -18,7 +19,7 @@ const stil = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** koud = net opgestart (dan altijd), anders terug uit de achtergrond (dan alleen op een nieuwe dag). */
 function probeer(koud) {
   if (!magGroeten(koud) || !isVoorgrond() || stackSize() || !$('#poort')?.hidden) return;
-  gegroet();
+  gegroet(); punt('groet');   // opstartmeting
   const plek = $('#toast')?.parentElement || document.body;
   plek.insertAdjacentHTML('beforeend', dagGroetHtml(stil()));
   const el = plek.lastElementChild;

@@ -7,6 +7,7 @@ import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
+import { werk } from './meting/index.js';
 
 let stack = [];
 const refreshers = new Map(), openHooks = [], closeHooks = [];
@@ -61,7 +62,7 @@ export function show(desc, { replace = false, fresh = false } = {}) {
 export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), d.sc || 0); navAnim('navback') }
 
 /** Teken het bovenste sheet opnieuw. */
-export function drawTop() { const d = topS(); getSheet(d.k)(d) }
+export function drawTop() { const d = topS(), klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
 
 /** Teken het bovenste sheet opnieuw en houd de scrollpositie. */
 export function keepTop() { const p = $('#panel'), y = p.scrollTop; drawTop(); p.scrollTop = y }
