@@ -199,8 +199,9 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 - **Oude mailfuncties opruimen:** `meldingen_te_mailen` en `meldingen_gemaild` (migratie 16) zijn vervangen door
   `meldingen_claim` en `meldingen_vrijgeven` (migratie 19). Ze blijven bestaan tot de nieuwe `meldingen-mail` op
   beide projecten is uitgerold; daarna mogen ze weg met een kleine migratie (en hun tests in `beheer.test.sql`).
-- **Lijsten melden** (punt 22): nog niet gebouwd, eerst overleggen (raakt `meld`, de kopie-trigger, `open_meldingen`,
-  `moderatie_overzicht`, de opruim-cron, `lijsten_van`, `activiteit`, melden en beheer in de app, privacy).
+- **Lijsten melden** (punt 22): gebouwd in migratie 23 (met akkoord). Een verborgen lijst ziet alleen de eigenaar nog;
+  de lijst zelf verandert niet. Later eventueel: de eigenaar laten zien dat zijn lijst verborgen is (nu alleen in zijn
+  download).
 - **Dagelijkse herinnering aan de beheerder** (punt 19, vervangt het 'mail als vangnet'-punt hierboven): gebouwd in
   migratie 22 (pg_cron + pg_net, adres zet de functie zelf). Nadeel bewust geaccepteerd: de functie is zonder sessie
   aan te roepen; dat geeft hooguit één herinnering per 23 uur, nooit meer mail.

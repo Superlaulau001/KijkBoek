@@ -13,7 +13,7 @@ const FOUTEN = ['kies-reden', 'te-lang', 'niet-gevonden', 'jezelf', 'te-veel-van
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
 /**
- * Een kleine knop 'Melden' (leeg als melden uit staat). soort: review | bericht | profiel | tmdb_review; doel: het id
+ * Een kleine knop 'Melden' (leeg als melden uit staat). soort: review | bericht | profiel | tmdb_review | lijst; doel: het id
  * (bij een profiel de gebruikersnaam); wie: gebruikersnaam van de schrijver (voor 'ook blokkeren'); filmId: bij TMDB.
  */
 export function meldKnop({ soort, doel, wie = null, filmId = null, klasse = 'linkbtn' }) {

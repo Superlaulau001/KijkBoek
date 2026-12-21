@@ -1,6 +1,6 @@
 {
   "knop": "Melden",
-  "titel": { "review": "Review melden", "bericht": "Bericht melden", "profiel": "Profiel melden", "tmdb_review": "Review melden" },
+  "titel": { "review": "Review melden", "bericht": "Bericht melden", "profiel": "Profiel melden", "tmdb_review": "Review melden", "lijst": "Lijst melden" },
   "kies": "Waarom meld je dit?",
   "reden": { "spam": "Spam of reclame", "haat": "Haat of pesten", "seksueel": "Seksueel of naakt", "geweld": "Geweld of bedreiging", "anders": "Iets anders" },
   "toelichting": "Toelichting (mag leeg)",

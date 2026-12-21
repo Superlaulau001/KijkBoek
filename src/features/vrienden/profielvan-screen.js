@@ -110,5 +110,6 @@ export function drawLijstVan(desc) {
   const items = L.items.map(it => ({ id: Number(it.id), custom: Number(it.id) >= 1e11, t: it.t || '', rating: null }))
     .map(d => ({ ...d, t: titelVan(d) }));
   openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">@${esc(desc.naam)} · ${t('lijsten.aantal', { n: L.items.length })}</div>
+  ${meldKnop({ soort: 'lijst', doel: L.id, wie: desc.naam })}
   ${items.length ? `<div class="g4grid">${items.map(kaart).join('')}</div>` : `<p class="small">${tk('pv.lijstLeeg')}</p>`}`, { tall: true });
 }

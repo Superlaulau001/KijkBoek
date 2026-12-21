@@ -10,11 +10,12 @@ const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 /** De redenen die de server kent, in deze volgorde in beeld. */
 export const REDENEN = ['spam', 'haat', 'seksueel', 'geweld', 'anders'];
 /** Wat je kunt melden. */
-export const SOORTEN = ['review', 'bericht', 'profiel', 'tmdb_review'];
+export const SOORTEN = ['review', 'bericht', 'profiel', 'tmdb_review', 'lijst'];
 export const MAX_TOELICHTING = 500;
 
 /**
- * Iets melden. soort: review (id van de kijkbeurt), bericht (id), profiel (gebruikersnaam), tmdb_review (id + filmId).
+ * Iets melden. soort: review (id van de kijkbeurt), bericht (id), profiel (gebruikersnaam), tmdb_review (id + filmId),
+ * lijst (id van de lijst, migratie 23).
  * → {ok, nieuw} (nieuw false = had je al gemeld) of {fout}
  */
 export const meld = ({ soort, doel, reden, toelichting = null, filmId = null }) => veilig(async c => {

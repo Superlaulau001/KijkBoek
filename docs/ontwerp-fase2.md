@@ -88,7 +88,7 @@ zolang jullie vrienden zijn en niet geblokkeerd (oude berichten blijven leesbaar
 
 ### meldingen en verborgen
 
-**meldingen** (schema `intern`): `id`, `melder`, `soort` (`review`, `bericht`, `profiel`, `tmdb_review`; `groep` komt
+**meldingen** (schema `intern`): `id`, `melder`, `soort` (`review`, `bericht`, `profiel`, `tmdb_review`, `lijst` (migratie 23); `groep` komt
 met de groepen in S8), `doel`, `doel_user`, `film_id` (alleen bij een TMDB-review), `reden` (vaste lijst: spam, haat,
 seksueel, geweld, anders), `toelichting` (hooguit 500 tekens), `inhoud` (kopie van wat er gemeld werd, voor de
 beheerder; sinds migratie 18), `status` (`open`, `afgehandeld`), `besluit`, `gemaild_at`, `created_at`. Lezen alleen
@@ -138,7 +138,7 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 | `berichten(gesprek, voor_volgnr, aantal)` | berichten per pagina (50) |
 | `stuur(id, gesprek, tekst, film_id)` | bericht versturen (grens 60 per minuut) |
 | `gelezen(gesprek, volgnr)`, `verwijder_bericht(id)` | gelezen tot; eigen bericht verwijderen (`demp` komt met de groepen in S8) |
-| `meld(soort, doel, reden, toelichting, film_id)` | melden (review, bericht, profiel of TMDB-review) |
+| `meld(soort, doel, reden, toelichting, film_id)` | melden (review, bericht, profiel, TMDB-review of lijst); een verborgen lijst ziet alleen de eigenaar nog |
 | `ben_ik_geschorst()`, `verborgen_tmdb_reviews(ids)` | je eigen schorsing; welke TMDB-reviews de beheerder verborg |
 | `mijn_berichten`, `mijn_meldingen`, `mijn_moderatie` | voor 'Mijn gegevens downloaden' (AVG), samen met je profiel, vriendschappen en blokkades (`core/gedeeld/profiel.js`, `mijnSocialeGegevens`): je berichten, je meldingen, en wat de moderatie over jou bewaart (schorsing, wat er van jou verborgen is, meldingen over jouw inhoud zonder melder of toelichting) |
 | `ben_ik_beheerder()`, `open_meldingen()`, `handel_af(soort, doel, besluit)`, `hef_schorsing_op(naam)` | alleen voor beheerders: open meldingen met een kopie van wat er gemeld werd; verbergen, terugzetten, laten of schorsen |

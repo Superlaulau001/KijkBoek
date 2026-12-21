@@ -86,6 +86,14 @@ test('melden: eerst een reden, toelichting hooguit 500 tekens; gelukt = seintje 
   assert.equal(s.db.mails, 1, 'de mailfunctie is aangeroepen');
 });
 
+test('melden: een lijst van een ander (migratie 23), met het id van de lijst', async () => {
+  const s = opnieuw();
+  assert.deepEqual(await M.verstuurMelding({ soort: 'lijst', doel: 'a1000000-0000-4000-8000-000000000001', reden: 'haat' }), { ok: true, nieuw: true });
+  assert.deepEqual(aanroepen(s, 'meld')[0][1], { soort: 'lijst', doel: 'a1000000-0000-4000-8000-000000000001', reden: 'haat', toelichting: null, film_id: null });
+  const { SOORTEN } = await import('../src/core/gedeeld/moderatie.js');
+  assert.ok(SOORTEN.includes('lijst'));
+});
+
 test('melden: al gemeld = geen nieuw seintje; fout van de server komt terug; uit zonder vlag', async () => {
   let s = opnieuw({ meldAntwoord: false });
   assert.deepEqual(await M.verstuurMelding({ soort: 'profiel', doel: 'bob_kijkt', reden: 'spam' }), { ok: true, nieuw: false });

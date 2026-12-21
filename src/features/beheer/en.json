@@ -11,7 +11,8 @@
     "review": "Review",
     "bericht": "Chat message",
     "profiel": "Profile",
-    "tmdb_review": "TMDB review"
+    "tmdb_review": "TMDB review",
+    "lijst": "List"
   },
   "aantal": {
     "one": "{n} report",
