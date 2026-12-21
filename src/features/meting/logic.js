@@ -27,8 +27,9 @@ export function metingTekst(m) {
     ...blok(t('meting.momenten'), (m.punten || []).map(([n, ms, k]) => `${ms} ${n}${k > 1 ? ` (${k}×)` : ''}`)),
     `${t('meting.haperOpening')}: ${t('meting.haperRegel', h.opening || {})}`,
     `${t('meting.haperNa')}: ${t('meting.haperRegel', h.daarna || {})}`,
-    ...blok(t('meting.ergste'), (h.ergste || []).map(([b, duur, gemeten, namen]) =>
-      `${b}: ${duur} ms, ${t('meting.gemeten', { ms: gemeten })}${namen.length ? ': ' + namen.map(([n, x]) => `${n} ${x}`).join(', ') : ''}`)),
+    ...(m.bezet ? [`${t('meting.bezetOpening')}: ${t('meting.haperRegel', m.bezet.opening)}`, `${t('meting.bezetNa')}: ${t('meting.haperRegel', m.bezet.daarna)}`] : []),
+    ...blok(t('meting.ergste'), (h.ergste || []).map(([b, duur, gemeten, namen, bezet]) =>
+      `${b}: ${duur} ms, ${t('meting.bezet', { ms: bezet ?? '?' })}, ${t('meting.gemeten', { ms: gemeten })}${namen.length ? ': ' + namen.map(([n, x]) => `${n} ${x}`).join(', ') : ''}`)),
     ...blok(t('meting.werk'), (m.werk || []).map(([n, tot, k, max]) => `${n}: ${tot} · ${k}× · max ${max}`)),
     ...blok(t('meting.wacht'), (m.wacht || []).map(([n, b, eerste, k, max]) => `${n}: @${b} · ${eerste} · ${k}× · max ${max}`)),
     ...blok(t('meting.acties'), (m.acties || []).map(([b, soort, doel, w, werk, beeld]) =>

@@ -7,6 +7,8 @@
 // - wacht(naam): wachten op iets anders (opslag, server); geeft klaar() terug. Houdt de hoofddraad niet bezet.
 // - tel(naam, n): iets tellen (posters, TMDB-verzoeken).
 // Hapering: een beeld dat meer dan MEET.haper ms na het vorige komt, met het werk dat toen liep (reken.js).
+// Hartslag: een klok van MEET.tik ms. Komt hij te laat, dan was de app zelf bezet (code, opmaak, tekenen, geheugen
+// opruimen). Staat het beeld stil terwijl de hartslag op tijd komt, dan ligt het buiten de pagina (iOS).
 // Tikken en typen: van je vinger tot het eerstvolgende beeld.
 // Bewaard op dit toestel (kb-meting, de laatste MEET.bewaar; weg bij 'Alles wissen'); er gaat niets naar een server.
 // Geen titels en geen getypte tekst: alleen tijden, aantallen en namen van knoppen. features/meting toont en deelt het.
@@ -16,12 +18,12 @@ import { cacheGet, cacheSet } from '../cache.js';
 import { opAchtergrond } from '../levensloop.js';
 import { samenvatten } from './reken.js';
 
-export const MEET = { duur: 30e3, haper: 50, klein: 2, maxStukken: 2000, maxPunten: 300, maxActies: 60, bewaar: 5 };
+export const MEET = { duur: 30e3, haper: 50, tik: 20, laat: 30, klein: 2, maxStukken: 2000, maxPunten: 300, maxActies: 60, bewaar: 5 };
 const SLEUTEL = 'kb-meting';
 const nu = () => performance.now();
 const NIETS = () => {};
 
-const ruw = { punten: new Map(), per: new Map(), stukken: [], haperingen: [], acties: [], tel: {}, achtergrond: false };
+const ruw = { punten: new Map(), per: new Map(), stukken: [], haperingen: [], bezet: [], acties: [], tel: {}, achtergrond: false };
 let klaar = false, gestart = false, stop = NIETS, stand = () => null;
 
 /** Meten we nu? (flags lezen pas hier: vlaggen op afstand kunnen hem uitzetten, core/opafstand.js) */
@@ -83,6 +85,14 @@ export function startMeting({ standVan } = {}) {
     vorig = n; requestAnimationFrame(beeld);
   };
   requestAnimationFrame(beeld);
+  // hartslag: meer dan MEET.laat ms te laat = de app was bezet van het geplande moment tot nu
+  let slag = nu();
+  const hart = setInterval(() => {
+    const n = nu();
+    if (n - slag - MEET.tik > MEET.laat && ruw.bezet.length < MEET.maxStukken) ruw.bezet.push([slag + MEET.tik, n]);
+    slag = n;
+  }, MEET.tik);
+  hart.unref?.();   // alleen in Node (tests)
   // tikken en typen: wacht = tot de app eraan begint, werk = de afhandeling, beeld = tot het volgende beeld
   let los = 0, toets = 0, open = null;
   addEventListener('pointerup', e => { los = tijdVan(e) }, opt);
@@ -100,7 +110,7 @@ export function startMeting({ standVan } = {}) {
   const t = setTimeout(rond, Math.max(0, MEET.duur - nu()));
   t.unref?.();   // alleen in Node (tests): houdt het proces niet wakker
   const af = opAchtergrond(() => { if (!klaar) { ruw.achtergrond = true; rond() } }, { eenmalig: true });
-  stop = () => { clearTimeout(t); ac.abort(); af() };
+  stop = () => { clearTimeout(t); clearInterval(hart); ac.abort(); af() };
 }
 
 const samenvatting = loopt => {

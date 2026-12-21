@@ -2,6 +2,10 @@
 // Mechanisch overgenomen uit de oude app.
 import { $ } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
+import { werk } from './meting/index.js';
+
+/** f, maar gemeten als werk (opstartmeting, alleen met flags.meten). */
+const gemeten = (naam, f) => (...a) => { const klaar = werk(naam); try { return f(...a) } finally { klaar() } };
 
 const orientHooks = [];
 /** Laat een functie meelopen als de app zichzelf draait (bijv. Clips). */
@@ -14,7 +18,7 @@ export const getDev = () => DEV;
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 /* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
-function kbFit(){
+const kbFit=gemeten('toetsenbord',function(){
   const vv=window.visualViewport;if(!vv)return;
   const html=document.documentElement;
   const full=document.body.getBoundingClientRect().height;
@@ -23,8 +27,9 @@ function kbFit(){
   if(k<80||!typing||document.querySelector('#panel.tall')||(typeof DEV!=='undefined'&&DEV))k=0;
   html.style.setProperty('--kbd',k+'px');html.classList.toggle('kbd',k>0);
   if(k>0){if(window.scrollY)window.scrollTo(0,0);
-    clearTimeout(kbFit.t);kbFit.t=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
-}
+    clearTimeout(kbFitT);kbFitT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
+});
+let kbFitT=0;
 if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 document.addEventListener('focusin',()=>setTimeout(kbFit,50));
 document.addEventListener('focusout',()=>setTimeout(kbFit,80));
@@ -75,14 +80,14 @@ export function screenInfo(){
   return [`${innerHeight}/${screen.height}`,vv?Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-',Math.round(b.height),
     'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),st?'app':'web'].join(' · ');
 }
-function healViewport(){
+const healViewport=gemeten('scherm herstellen',function(){
   if(typingNow()||DEV)return;
   if(innerHeight>=expectedIH()-4)return;
   const sc=$('#scroller'),p=$('#panel'),y1=sc?sc.scrollTop:0,y2=p?p.scrollTop:0,b=document.body;
   b.style.display='none';void b.offsetHeight;b.style.display='';
   if(sc)sc.scrollTop=y1;if(p)p.scrollTop=y2;
   fullIH=Math.max(fullIH,innerHeight);
-}
+});
 document.addEventListener('focusout',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(healViewport,140)});
 opVoorgrond(()=>setTimeout(healViewport,120));   // ook terug uit de paginacache (pageshow): zie core/levensloop.js
 setTimeout(healViewport,600);

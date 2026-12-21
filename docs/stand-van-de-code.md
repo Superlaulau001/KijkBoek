@@ -136,10 +136,10 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; waar hij in beeld komt, beslissen we in de ontwerpfase. |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
-| Opstartmeting: de eerste 30 s na het openen (momenten, haperingen met het werk dat toen liep, tikken en typen), te bekijken en delen in Instellingen | `core/meting`, `features/meting` (`flags.meten` aan), WebKit-scenario `opstart` | 🧪 Alleen om te testen (10.47); uit bij de release. |
+| Opstartmeting: de eerste 30 s na het openen (momenten, haperingen met het werk dat toen liep, tikken en typen), te bekijken en delen in Instellingen; per hapering of de app zelf bezet was of iOS (hartslag, 10.48) | `core/meting`, `features/meting` (`flags.meten` aan), WebKit-scenario `opstart` | 🧪 Alleen om te testen (10.47); uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 429 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 430 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 

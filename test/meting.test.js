@@ -1,7 +1,12 @@
 // Opstartmeting: het rekenwerk (core/meting/reken.js) en het meten zelf (core/meting/index.js), met een nepklok.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toeschrijven, haperStat, samenvatten } from '../src/core/meting/reken.js';
+import { binnen, toeschrijven, haperStat, samenvatten } from '../src/core/meting/reken.js';
+
+test('binnen: hoeveel van een stuk tijd in andere stukken valt, overlap één keer', () => {
+  assert.equal(binnen(0, 100, [[10, 30], [20, 40], [90, 150]]), 40);   // 10–40 en 90–100
+  assert.equal(binnen(50, 60, [[10, 30]]), 0);
+});
 
 test('toeschrijven: overlap per naam; wat tegelijk liep, telt bij gemeten één keer', () => {
   const stukken = [[0, 50, 'a'], [40, 120, 'b'], [60, 80, 'c'], [300, 400, 'd']];
@@ -27,6 +32,7 @@ test('samenvatten: haperingen vóór en na het openingsscherm, werk en wachten p
     ]),
     stukken: [[3010, 3300.4, 'tab zoek'], [3100, 3200, 'tmdb verwerken']],
     haperingen: [[500, 200], [2500, 80], [3000, 400]],
+    bezet: [[600, 650], [3050, 3250]],
     acties: [[2900.2, 'tik', 'tab:browse', 12.4, 3, 140.6]],
     tel: { posters: 4 }, achtergrond: false
   };
@@ -34,7 +40,9 @@ test('samenvatten: haperingen vóór en na het openingsscherm, werk en wachten p
   assert.deepEqual(s.punten, [['modules', 100, 1], ['intro weg', 2000, 1], ['groet', 2600, 1]]);
   assert.deepEqual(s.haper.opening, { n: 1, b100: 1, b250: 0, max: 200, totaal: 200 });
   assert.deepEqual(s.haper.daarna, { n: 2, b100: 1, b250: 1, max: 400, totaal: 480 });
-  assert.deepEqual(s.haper.ergste, [[500, 200, 0, []], [2500, 80, 0, []], [3000, 400, 290, [['tab zoek', 290], ['tmdb verwerken', 100]]]]);
+  // [begin, duur, gemeten werk, namen, app bezet]: de hapering van 2500 was niet de app zelf
+  assert.deepEqual(s.haper.ergste, [[500, 200, 0, [], 50], [2500, 80, 0, [], 0], [3000, 400, 290, [['tab zoek', 290], ['tmdb verwerken', 100]], 200]]);
+  assert.deepEqual(s.bezet, { opening: { n: 1, b100: 0, b250: 0, max: 50, totaal: 50 }, daarna: { n: 1, b100: 1, b250: 0, max: 200, totaal: 200 } });
   assert.deepEqual(s.werk, [['tab zoek', 290, 1, 290], ['maatje', 30, 60, 2]]);
   assert.deepEqual(s.wacht, [['token', 2100, 600, 2, 600]]);
   assert.deepEqual(s.acties, [[2900, 'tik', 'tab:browse', 12, 3, 141]]);
@@ -69,10 +77,17 @@ test('meten staat uit: alles doet niets', async () => {
 test('meten: momenten, werk, haperingen en een tik; bewaard als de app naar de achtergrond gaat', async () => {
   const m = await import('../src/core/meting/index.js');
   const { VERSION } = await import('../src/app.config.js');
+  // de hartslag (setInterval) zelf besturen
+  let hartslag = null;
+  const echt = [globalThis.setInterval, globalThis.clearInterval];
+  globalThis.setInterval = fn => { hartslag = fn; return 1 };
+  globalThis.clearInterval = () => { hartslag = null };
   klok = 10; m.punt('modules');
   m.startMeting({ standVan: () => ({ films: 3 }) });
   beeld(16); beeld(33);
+  klok = 36; hartslag();                            // op tijd
   klok = 40; const klaar = m.werk('tab zoek'); klok = 240; klaar();
+  klok = 245; hartslag();                           // 189 ms te laat: de app was bezet van 56 tot 245
   beeld(250);                                       // 217 ms na het vorige beeld: een hapering
   klok = 260; m.punt('eerste scherm'); m.punt('eerste scherm');
   m.tel('posters', 2); m.tel('posters');
@@ -91,11 +106,14 @@ test('meten: momenten, werk, haperingen en een tik; bewaard als de app naar de a
   assert.deepEqual([s.versie, s.loopt, s.achtergrond, s.duur, s.stand], [VERSION, false, true, 400, { films: 3 }]);
   assert.deepEqual(s.punten, [['modules', 10, 1], ['eerste scherm', 260, 2]]);
   assert.deepEqual(s.haper.opening, { n: 1, b100: 1, b250: 0, max: 217, totaal: 217 });
-  assert.deepEqual(s.haper.ergste, [[33, 217, 200, [['tab zoek', 200]]]]);
+  assert.deepEqual(s.haper.ergste, [[33, 217, 200, [['tab zoek', 200]], 189]]);
+  assert.deepEqual(s.bezet.opening, { n: 1, b100: 1, b250: 0, max: 189, totaal: 189 });
+  assert.equal(hartslag, null);                     // hartslag gestopt
   assert.deepEqual(s.werk, [['tab zoek', 200, 1, 200]]);
   assert.deepEqual(s.tel, { posters: 3 });
   assert.deepEqual(s.acties, [[300, 'tik', 'tab:browse', 20, 10, 35]]);
   // daarna meet hij niets meer
   m.punt('later'); m.tel('posters'); m.werk('later')();
   assert.deepEqual(m.metingen(), [s]);
+  [globalThis.setInterval, globalThis.clearInterval] = echt;
 });
