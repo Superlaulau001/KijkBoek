@@ -2,8 +2,10 @@
 // zodat hij in Node te testen is (test/meldingen-mail.test.js). index.ts maakt de admin-client en leest de instellingen.
 //
 // - De app roept deze functie aan na elke geslaagde melding (alleen POST, met de sessie van de gebruiker). Wie hem
-//   aanroept maakt niet uit: de functie mailt alleen over meldingen waarover nog geen mail ging, dus vaker aanroepen
-//   geeft nooit meer mails. Gemist (offline)? Dan gaan ze mee met de volgende melding.
+//   aanroept maakt niet uit: de database beslist (meldingen_claim, migratie 19). Hij mailt alleen over meldingen waarover
+//   nog geen mail ging, claimt ze in één stap (twee aanroepen tegelijk mailen nooit hetzelfde), en mailt niet zolang er
+//   nog open meldingen zijn waarover al gemaild is: hooguit één mail per keer dat de beheerder alles afhandelde.
+//   Mislukt de mail, dan geeft hij ze weer vrij (meldingen_vrijgeven) en gaan ze met de volgende aanroep mee.
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
 //   is. Die ziet de beheerder alleen in de app (Instellingen → Meldingen), waar de server controleert of hij beheerder is.
 // - Instellingen (secrets van de functie, nooit in git): BREVO_API_KEY, BEHEER_EMAIL, MAIL_AFZENDER. Ontbreekt er
@@ -45,22 +47,25 @@ export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
   } catch (e) { return antwoord(503, { fout: 'auth' }) }
   if (!cfg || !cfg.brevoKey || !cfg.naar || !cfg.van) return antwoord(200, { ok: true, mail: 'uit' });
 
-  const lijst = await admin.rpc('meldingen_te_mailen');
-  if (lijst.error) { console.error('meldingen_te_mailen:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
+  const lijst = await admin.rpc('meldingen_claim');
+  if (lijst.error) { console.error('meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
   const meldingen = lijst.data || [];
   if (!meldingen.length) return antwoord(200, { ok: true, n: 0 });
 
   const { onderwerp, tekst } = maakMail(meldingen, cfg.appNaam);
+  let gelukt = false;
   try {
     const r = await stuur(BREVO, {
       method: 'POST',
       headers: { 'api-key': cfg.brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ sender: { email: cfg.van, name: cfg.appNaam || cfg.van }, to: [{ email: cfg.naar }], subject: onderwerp, textContent: tekst })
     });
-    if (!r.ok) { console.error('Brevo:', r.status); return antwoord(502, { fout: 'mail' }) }
-  } catch (e) { console.error('Brevo:', e && e.message); return antwoord(502, { fout: 'mail' }) }
-
-  const klaar = await admin.rpc('meldingen_gemaild', { ids: meldingen.map(x => x.id) });
-  if (klaar.error) console.error('meldingen_gemaild:', klaar.error.message);   // dan komt er hooguit nog een mail
+    if (r.ok) gelukt = true; else console.error('Brevo:', r.status);
+  } catch (e) { console.error('Brevo:', e && e.message) }
+  if (!gelukt) {
+    const terug = await admin.rpc('meldingen_vrijgeven', { ids: meldingen.map(x => x.id) });
+    if (terug.error) console.error('meldingen_vrijgeven:', terug.error.message);
+    return antwoord(502, { fout: 'mail' });
+  }
   return antwoord(200, { ok: true, n: meldingen.length });
 }
