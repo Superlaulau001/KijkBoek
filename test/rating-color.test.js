@@ -14,7 +14,6 @@ function oudColorOf(t) {
   for (let i = 1; i < OUD.length; i++) { const [a, ca] = OUD[i - 1], [b, cb] = OUD[i]; if (t <= b) { const f = (t - a) / (b - a); return 'rgb(' + ca.map((c, j) => Math.round(c + (cb[j] - c) * f)).join(',') + ')' } }
   return 'rgb(154,168,255)';
 }
-const OUD_TRACK = 'linear-gradient(90deg,' + OUD.map(([p, c]) => 'rgb(' + c.join(',') + ') ' + Math.max(0, (p - 10) / 90 * 100).toFixed(1) + '%').join(',') + ')';
 
 const stops = PUNTEN.map(p => [p, leesRgb(token('cijfer-' + p))]);
 
@@ -26,12 +25,6 @@ test('tokens.css heeft een rgb-kleur voor elk punt, gelijk aan de oude waarden',
 test('mengKleur geeft voor elk cijfer precies de oude kleur', () => {
   for (let t = 0; t <= 100; t += 2) assert.equal(mengKleur(t, stops, token('cijfer-geen')), oudColorOf(t), 'cijfer ' + t);
   assert.equal(mengKleur(null, stops, 'grijs'), 'grijs');
-});
-
-test('cijferbalk (--track) heeft dezelfde kleuren op dezelfde plekken', () => {
-  const vars = Object.fromEntries(PUNTEN.map(p => ['var(--cijfer-' + p + ')', token('cijfer-' + p)]));
-  const track = token('track').replace(/var\(--cijfer-\d+\)/g, v => vars[v]).replace(/\s+/g, ' ').replace(/, /g, ',').replace(/\( /g, '(');
-  assert.equal(track, OUD_TRACK);
 });
 
 test('leesRgb', () => {

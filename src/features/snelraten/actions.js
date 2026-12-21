@@ -4,6 +4,7 @@ import { registerActions } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
+import { halveBij } from '../../ui/strook.js';
 import { feedback } from '../../core/feedback/index.js';
 
 function swOpen() { openState(); $('#swipe').hidden = false; swDraw(); fill(swDraw) }
@@ -31,7 +32,8 @@ registerActions({
   swretry() { SW.err = ''; fill(swDraw) }
 });
 
-const starAt = (e, st) => { const r = st.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); return Math.max(10, Math.ceil(f * 10) * 10) };
+/** Tikken of vegen over de rij sterren: hele en halve sterren. */
+const starAt = (e, st) => { const r = st.getBoundingClientRect(); return halveBij((e.clientX - r.left) / r.width) };
 let drag = null;
 document.addEventListener('pointerdown', e => {
   if (!SW.open || SW.anim) return;

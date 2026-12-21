@@ -1,7 +1,6 @@
-// Het filmscherm: kop met poster, knoppen, sterren en invoer, eerdere kijkbeurten, streaming, cast en aanraders.
+// Het filmscherm: affiche met de strook, knoppen, invoer, eerdere kijkbeurten, streaming, cast en aanraders.
 import { $ } from '../../core/dom.js';
 import { esc, fmtR, fmtDate, today } from '../../core/format.js';
-import { colorOf } from '../../core/rating-color.js';
 import { t, inLand } from '../../core/i18n/index.js';
 import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
@@ -9,14 +8,14 @@ import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
 import { docOf, byDate } from '../../core/films.js';
 import { SERV } from '../../core/diensten.js';
-import { openSheet } from '../../core/sheets.js';
-import { svg, starI } from '../../ui/icon.js';
-import { starsHtml } from '../../ui/stars.js';
+import { openSheet, stackSize } from '../../core/sheets.js';
+import { svg } from '../../ui/icon.js';
+import { scoreBadge } from '../../ui/stars.js';
+import { affiche, strookHtml, plek, sterrenTekst } from '../../ui/strook.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
 import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
 import { kaartjesLink } from './kaartjes.js';
-import { rollStars } from './stars.js';
 import { sterrenMaatje } from '../mascotte/screen.js';
 import { keuzeHtml, openbaarLabel } from '../reviews/screen.js';
 import { reviewsAan } from '../reviews/logic.js';
@@ -27,7 +26,7 @@ const hertekenAls = c => { const a = document.activeElement; if (cur() === c && 
 
 function toolsHtml() {
   const { f, d } = cur(); const m = META.get(f.id) || {};
-  return `<button class="tool${d.fav ? ' on' : ''}" data-act="fav">${svg('heart', 1.9, d.fav ? 'currentColor' : 'none')}${t('film.favoriet')}</button>
+  return `<button class="tool${d.watch ? ' on' : ''}" data-act="watch" aria-pressed="${!!d.watch}" aria-label="${watchLabel(d)}">${svg(d.watch ? 'check' : 'kijk', 2)}${t('ui.kijklijst')}</button>
   <button class="tool" data-act="share">${svg('share')}${t('film.delen')}</button>
   <a class="tool" ${m.tr ? `href="https://www.youtube.com/watch?v=${esc(m.tr)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${svg('play')}${t('film.trailer')}</a>
   <button class="tool" data-act="reviews"${reviewsMogelijk(d, isTmdb(f.id) && (!!T.key || reviewsAan())) ? '' : ' aria-disabled="true"'}>${svg('quote', 1.9)}${t('film.reviews')}</button>`;
@@ -60,69 +59,68 @@ function detailHtml(f) {
   ${ppl.length ? `<div class="sect"><h4>${t('film.regieEnCast')}</h4><ul class="people">${ppl.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul></div>` : ''}
   ${recs.length ? `<div class="sect"><h4>${t('film.vergelijkbaar')}</h4><div class="hscroll">${recs.map(r => {
     const dd = docOf(r.id);
-    return `<div class="rec"><button data-open="${r.id}" style="text-align:left;width:100%">${r.p ? `<span class="po">${pimg(r.p, 'w185')}</span>` : phHtml(r.t, false)}<b>${esc(r.t)}</b><small>${r.y || ''}${dd && dd.rating ? ' · ' + fmtR(dd.rating) : ''}</small></button>${addwBtn(r.id)}</div>`
+    return `<div class="rec"><button data-open="${r.id}" style="text-align:left;width:100%">${affiche(r.p ? `<span class="po">${pimg(r.p, 'w185')}</span>` : phHtml(r.t, false), dd && dd.rating)}<b>${esc(r.t)}</b><small>${r.y || ''}</small></button>${addwBtn(r.id)}</div>`
   }).join('')}</div></div>` : ''}
   </div>`;
 }
 
 function headHtml(c) {
-  const { f, d } = c;
-  const sub = f.custom ? t('film.zelfToegevoegd') : (d.rating ? t('film.cijferNu', { c: fmtR(d.rating) }) : t('film.geenCijfer'));
+  const { f } = c;
   const ol = f.custom ? '' : origTitle(f), rd = f.custom ? '' : soonDate(f.id);
-  return `<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom ? '' : esc(yearLine(f.id))}</div>${rd ? `<div class="sub rel">${svg('cal', 2)}${t('film.bioscoopVanaf', { datum: fmtDate(rd) })}</div>` : ''}${ol ? `<div class="sub">${esc(t('film.origineel', { t: ol }))}</div>` : ''}<div class="sub">${esc(sub)}</div>`;
+  return `<h3 class="mq">${esc(f.t)}</h3><div class="sub" id="fyr">${f.custom ? t('film.zelfToegevoegd') : esc(yearLine(f.id))}</div>${rd ? `<div class="sub rel">${svg('cal', 2)}${t('film.bioscoopVanaf', { datum: fmtDate(rd) })}</div>` : ''}${ol ? `<div class="sub">${esc(t('film.origineel', { t: ol }))}</div>` : ''}`;
 }
 
-function scoreHtml(c) {
+const favHtml = d => `<button class="rond${d.fav ? ' aan' : ''}" id="ffav" data-act="fav" aria-pressed="${!!d.fav}" aria-label="${t('film.favoriet')}">${svg('heart', 2.2, d.fav ? 'currentColor' : 'none')}</button>`;
+
+/** De strook over het affiche: trekken of tikken = cijfer (stars.js). Alleen als je de film gezien hebt. */
+function trekHtml(c) {
+  return `<div class="trek${c.roll ? ' plak' : ''}" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}" aria-valuetext="${sterrenTekst(c.rt)}" style="--p:${plek(c.rt).toFixed(4)}">${strookHtml(c.rt, { tekst: fmtR(c.rt), id: 'sval' })}${sterrenMaatje(c.rt)}</div>`;
+}
+
+function invoerHtml(c) {
   const { d } = c, auto = automatisch(c);
-  return `${sterrenMaatje(c.rt)}
-  <div class="starbox" id="stars" style="--sc:${colorOf(c.rt)}"><div class="srow" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}">${starsHtml(c.rt)}</div><span class="sval" id="sval">${fmtR(c.rt)}</span></div>
-  <input class="range" id="rng" type="range" min="10" max="100" step="2" value="${c.rt}" aria-label="${t('film.balkLabel')}">
-  <div class="ends"><span>0,5</span><span>5,0</span></div>
-  ${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : ''}
+  return `${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : `<p class="fhint">${t('film.strookHint')}</p>`}
   <label class="lab" for="dt">${auto ? t('film.eerderGezienOp') : t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
   <label class="lab" for="rev">${t('film.review')}</label><textarea class="field" id="rev" maxlength="1000" placeholder="${t('film.reviewPh')}">${esc(c.rev)}</textarea>
   ${keuzeHtml(c, () => hertekenAls(c))}
-  <div class="acts">${auto ? '' : `<button class="btn pri" data-act="save">${d.logs.length ? t('film.nieuweKijkbeurt') : t('film.opslaanLogboek')}</button>`}<button class="btn" data-act="watch">${watchLabel(d)}</button></div>`;
+  ${auto ? '' : `<div class="acts"><button class="btn pri" data-act="save">${d.logs.length ? t('film.nieuweKijkbeurt') : t('film.opslaanLogboek')}</button></div>`}`;
 }
 
 function logsHtml(c) {
   const logs = c.d.logs.map((l, i) => ({ l, i })).sort((a, b) => byDate(b.l, a.l));
   if (!logs.length) return '';
-  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${l.r ? `<span class="sc" style="--sc:${colorOf(l.r)}">${starI}${fmtR(l.r)}</span>` : ''}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}${openbaarLabel(l)}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
+  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${scoreBadge(l.r)}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}${openbaarLabel(l)}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
 }
 
 export function drawFilm() {
   const c = cur(); const { f, d } = c;
-  const m = META.get(f.id), hasHero = T.key && !f.custom;
-  const unlogged = !d.logs.length, showScore = !unlogged || c.seen;
-  const pick = pickHeader(c), head = headHtml(c);
-  const fpo = m && m.p ? `<span class="po" id="fpo">${pimg(m.p, 'w342')}</span>` : m ? `<span class="po pph" id="fpo"><i>${esc(f.t)}</i></span>` : '<span class="po" id="fpo"></span>';
-  const firstActs = unlogged && !c.seen ? `<div class="acts"><button class="btn pri" data-act="seen">${t('film.ikHebHemGezien')}</button><button class="btn" data-act="watch">${watchLabel(d)}</button></div>` : '';
-  openSheet((hasHero ? `<div class="fhead over">${fpo}<div>${head}</div></div>${pick ? '<div style="height:14px"></div>' + pick : ''}` : pick + head) + `
+  const m = META.get(f.id), unlogged = !d.logs.length, showScore = !unlogged || c.seen, dieper = stackSize() > 1;
+  const fpo = m && m.p && T.key && !f.custom ? `<span class="po" id="fpo">${pimg(m.p, 'w500')}</span>` : m || f.custom || !T.key ? `<span class="po pph" id="fpo"><i>${esc(f.t)}</i></span>` : '<span class="po" id="fpo"></span>';
+  openSheet(`<div class="fknop"><button class="rond" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg(dieper ? 'back' : 'x', 2.6)}</button></div>
+  <div class="veld" id="veld">${favHtml(d)}<div class="veldin">${fpo}</div>${showScore ? trekHtml(c) : ''}</div><div class="fband"></div>
+  <div class="ftekst">${pickHeader(c)}${headHtml(c)}</div>
   <div class="tools" id="ftools">${toolsHtml()}</div>
-  ${firstActs}${showScore ? scoreHtml(c) : ''}
+  ${unlogged && !c.seen ? `<div class="acts"><button class="btn pri" data-act="seen">${t('film.ikHebHemGezien')}</button></div>` : ''}${showScore ? invoerHtml(c) : ''}
   ${logsHtml(c)}
   ${detailHtml(f)}
-  ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`,
-    hasHero ? { full: true, hero: m && m.b ? `<img class="bd fi" src="${IMG}w780${m.b}" alt="">` : '' } : { full: true });
-  if (hasHero) applyTint(f.id);
-  if (c.roll && showScore) { c.roll = false; rollStars(Math.max(10, c.rt - 20), c.rt) }
+  ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`, { kaal: true });
+  if (!f.custom) applyTint(f.id);
+  if (showScore) c.roll = false;   // de strook wordt één keer opgeplakt, niet bij elke keer opnieuw tekenen
 }
 
 /** Opnieuw tekenen met dezelfde scrollpositie. */
 export function drawKeep() { const p = $('#panel'), y = p.scrollTop; drawFilm(); p.scrollTop = y }
 
-/** Alleen de knoppenrij opnieuw (na favoriet). */
-export function redrawTools() { const tl = $('#ftools'); if (tl) tl.innerHTML = toolsHtml() }
+/** Alleen de knoppen opnieuw (na favoriet of kijklijst). */
+export function redrawTools() { const tl = $('#ftools'), fv = $('#ffav'); if (tl) tl.innerHTML = toolsHtml(); if (fv) fv.outerHTML = favHtml(cur().d) }
 
 /** Nieuwe TMDB-gegevens terwijl het filmscherm open is: alleen de delen bijwerken die veranderen. */
 export function refreshFilm(desc) {
   const f = desc.cur.f; const m = META.get(f.id);
-  const po = $('#fpo'); if (po && m && m.p && !po.querySelector('img')) { po.className = 'po'; po.innerHTML = pimg(m.p, 'w342') }
+  const po = $('#fpo'); if (po && m && m.p && !po.querySelector('img')) { po.className = 'po'; po.innerHTML = pimg(m.p, 'w500') }
   else if (po && m && !m.p && !po.classList.contains('pph')) { po.className = 'po pph'; po.innerHTML = `<i>${esc(f.t)}</i>` }
-  const hero = $('#panel .fhero'); if (hero && m && m.b && !hero.querySelector('img.bd')) hero.insertAdjacentHTML('afterbegin', `<img class="bd fi" src="${IMG}w780${m.b}" alt="">`);
-  if (hero) applyTint(f.id);
-  const y = $('#fyr'); if (y) y.textContent = yearLine(f.id);
+  if (!f.custom) applyTint(f.id);
+  const y = $('#fyr'); if (y && !f.custom) y.textContent = yearLine(f.id);
   redrawTools();
   const dt = $('#fdet'); if (dt && dt.dataset.full !== String(!!(m && m.full))) dt.outerHTML = detailHtml(f);
 }

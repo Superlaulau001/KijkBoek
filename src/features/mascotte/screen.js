@@ -47,19 +47,19 @@ export function profielMaatje(n) {
   <p class="ballon">${t('mascotte.cijfers', { n })}</p></div>`;
 }
 
-/** Maatje boven de sterren in het filmscherm; zijn stemming volgt het cijfer (reageerOpCijfer). */
+/** Maatje op het eind van de strook in het filmscherm; zijn stemming volgt het cijfer (reageerOpCijfer). */
 export function sterrenMaatje(r) {
-  if (!flags.mascotte || !flags.mascottePlekken) return '';
+  if (!flags.mascotte) return '';
   const s = cijferStemming(r);
-  return `<span class="maatje-ster" id="smaatje" data-groep="${s.groep}">${mascotte({ staat: s.staat, maat: 'var(--mascotte-groet)', label: t('mascotte.stemming.cijfer') })}</span>`;
+  return `<span class="loper" id="smaatje" data-groep="${s.groep}" aria-hidden="true">${mascotte({ staat: s.staat, maat: 'var(--mascotte-strook)' })}</span>`;
 }
 
-/** Bij elk gezet cijfer (ook tijdens vegen): andere stemming; een actie alleen als de groep verandert. */
-export function reageerOpCijfer(r) {
+/** Bij elk gezet cijfer: tijdens het trekken een andere stemming, bij loslaten een beweging (klappen, of juichen bij 5,0). */
+export function reageerOpCijfer(r, los) {
   const w = document.getElementById('smaatje'), el = w?.querySelector('[data-mascotte]'); if (!el) return;
-  const s = cijferStemming(r); if (w.dataset.groep === s.groep) return;
-  w.dataset.groep = s.groep; el.dataset.mascotte = s.staat;
-  if (s.actie) speel(el, s.actie);
+  const s = cijferStemming(r);
+  if (w.dataset.groep !== s.groep) { w.dataset.groep = s.groep; el.dataset.mascotte = s.staat }
+  if (los) speel(el, s.actie || 'klap');
 }
 
 /** Tik op een testmaatje: de volgende beweging of stemming (TIKKEN), daarna terug naar zijn eigen stemming. */

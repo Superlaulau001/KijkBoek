@@ -55,11 +55,11 @@ export function filmRow(f, sub, opts = {}) {
   return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });
 }
 
-/** Posterkaart voor rijen van 4: poster, titel, cijfer en een onderregel. */
-export function card4(id, title, r, custom, sub) {
+/** Posterkaart in een raster: poster met strook, titel en een onderregel. wit = het cijfer is van iemand anders. */
+export function card4(id, title, r, custom, sub, wit = false) {
   const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
   const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, false));
-  return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4' });
+  return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4', wit });
 }
 
 /** Rij met een regisseur of acteur. e = {id, name, ph, sum, n} */

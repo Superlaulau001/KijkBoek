@@ -28,13 +28,13 @@ export const onSheetClose = fn => { closeHooks.push(fn); };
  */
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
-/** Zet html in het sheet en schuif het open als het dicht was. opt: {hero, tall, full}. */
+/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal}. kaal = over het hele scherm en zonder
+ *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). */
 export function openSheet(html, opt = {}) {
   const s = $('#sheet'), p = $('#panel');
   if (!s.classList.contains('open')) feedback('sheet-open');
-  const top = sheetTop(stack.length > 1);
-  p.className = 'panel' + (opt.hero !== undefined ? ' tinted' : '') + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : ''); p.style.removeProperty('--tintsoft');
-  zetHtml(p, (opt.hero !== undefined ? `<div class="fhero">${opt.hero}${top}</div>` : top) + html);
+  p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '');
+  zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
   if (s.hidden) {
     stopScroll(p, 0); stopScroll($('#scroller'), $('#scroller').scrollTop);   // de pagina eronder rolt niet door
     s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
@@ -88,7 +88,7 @@ export function refreshSheet() {
 registerActions({ close: () => closeSheet(), back: () => back() });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
 
-/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */
+/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de strook, features/film/stars.js). */
 export const VEEG_DREMPEL = 8;
 
 /* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
@@ -98,9 +98,9 @@ export function initSheetSwipe() {
   const begin = y => { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
   p.addEventListener('touchstart', e => {
     const el = e.target;
-    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll') || (el.closest('input') && !el.closest('.range'))) { y0 = null; return }
-    // sterren en cijferbalk: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
-    zijwaarts = !!el.closest('.starbox,#srow,.range');
+    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll') || el.closest('input')) { y0 = null; return }
+    // de strook op het filmscherm: daar trek je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
+    zijwaarts = !!el.closest('#srow');
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];
   }, { passive: true });
   p.addEventListener('touchmove', e => {

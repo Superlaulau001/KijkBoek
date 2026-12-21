@@ -35,7 +35,7 @@ if (flags.mascotte) {
   registerSettingsPart('acties', maatjeKiezer);
   registerSheet('maatje-kies', drawKies);
   registerHomeCard(startGroet, -1);   // testplek: helemaal bovenaan Start
-  bijZetten(reageerOpCijfer);          // filmscherm: het maatje naast de sterren leeft mee
+  bijZetten(reageerOpCijfer);          // filmscherm: het maatje op de strook leeft mee
   startDagGroet();                     // hooguit 1× per dag een groet bij het openen (flags.maatjeGroet)
   const uit = store.subscribe(e => { if (e.type === 'init') { uit(); welkomNaIntro() } });
   // trillen op het moment dat het gebeurt (de klep slaat dicht, landing na een sprong), niet aan het begin van de actie

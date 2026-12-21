@@ -1,101 +1,79 @@
-// De sterren op het filmscherm: tikken of vegen = halve sterren, de balk eronder = per 0,1 ster,
-// pijltjestoetsen = halve ster. Het cijfer telt pas als je loslaat (niet als je vinger even stilstaat). Veeg je vooral
-// omhoog of omlaag (sheet dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
+// De strook op het filmscherm: trekken = per 0,1 ster, tikken = halve sterren, pijltjestoetsen = halve ster.
+// Het cijfer telt pas als je loslaat (niet als je vinger even stilstaat). Veeg je vooral omhoog of omlaag
+// (venster dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
 import { $ } from '../../core/dom.js';
 import { fmtR } from '../../core/format.js';
-import { colorOf } from '../../core/rating-color.js';
+import { plek, cijferBij, halveBij, sterrenTekst } from '../../ui/strook.js';
 import { cur, clampRating } from './logic.js';
 import { feedback } from '../../core/feedback/index.js';
 import { VEEG_DREMPEL } from '../../core/sheets.js';
 
 export function paintStars(v) {
-  const box = $('#stars'); if (!box) return;
-  box.style.setProperty('--sc', colorOf(v));
-  box.querySelectorAll('.sf').forEach((el, i) => { el.style.width = (Math.max(0, Math.min(1, v / 20 - i)) * 100).toFixed(1) + '%' });
-  const sv = $('#sval'); if (sv) sv.textContent = fmtR(v);
-  const row = $('#srow'); if (row) row.setAttribute('aria-valuenow', (v / 20).toFixed(1));
+  const row = $('#srow'); if (!row) return;
+  const s = row.querySelector('.strook'); row.style.setProperty('--p', plek(v).toFixed(4)); s.style.setProperty('--p', plek(v).toFixed(4));
+  s.classList.toggle('vol', v >= 100); $('#sval').textContent = fmtR(v);
+  row.setAttribute('aria-valuenow', (v / 20).toFixed(1)); row.setAttribute('aria-valuetext', sterrenTekst(v));
 }
 
 let naCijfer = () => {};
 /** Wordt aangeroepen als de gebruiker het cijfer echt verandert (actions.js bewaart dan automatisch). */
 export const bijCijfer = fn => { naCijfer = fn; };
 let naZetten = () => {};
-/** Seintje bij elk cijfer dat gezet wordt, ook tijdens vegen (niet bij het oprollen bij openen): het maatje naast de sterren. */
+/** Seintje bij elk cijfer dat gezet wordt, ook tijdens trekken: fn(cijfer, losgelaten). Voor het maatje op de strook. */
 export const bijZetten = fn => { naZetten = fn; };
 
-/** Cijfer zetten (from = 'rng' als het van de balk komt, dan de balk niet terugzetten). */
-export function setRt(v, from) {
+/** Cijfer zetten en tekenen; bewaren pas bij loslaten. Trilt elke keer dat je een halve ster passeert. */
+function setRt(v, stil = false) {
   const c = cur(); if (!c) return;
-  const oud = c.rt; c.rt = clampRating(v);
-  if (g && g.richting === 'v' && from) { c.rt = oud; const r = $('#rng'); if (r) r.value = oud; return }   // geen beoordeling
-  // trillen alleen als de waarde echt verandert; bewaren pas bij loslaten (tijdens een aanraking: klaar() doet dat)
-  if (from && c.rt !== oud) { feedback('ster-tik'); if (!g) naCijfer() }
-  const r = $('#rng'); if (r && from !== 'rng') r.value = c.rt;
-  paintStars(c.rt); naZetten(c.rt);
+  const oud = c.rt; c.rt = clampRating(v); if (c.rt === oud) return;
+  if (!stil && Math.floor(c.rt / 10) !== Math.floor(oud / 10)) feedback('ster-tik');
+  paintStars(c.rt); naZetten(c.rt, false);
 }
-
-/** Sterren laten 'oplopen' bij het openen van een film met cijfer. */
-export function rollStars(from, to) {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const t0 = performance.now(), D = 460;
-  const step = t => { if (!$('#stars')) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); paintStars(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else { const c = cur(); paintStars(c ? c.rt : to) } };
-  paintStars(from); requestAnimationFrame(step);
-}
-
-let g = null;   // de aanraking: {bron: 'stars' | 'rng', x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
-
-function starFromX(e) {
-  const row = $('#srow'); if (!row) return; const r = row.getBoundingClientRect();
-  const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); setRt(Math.max(10, Math.ceil(f * 10) * 10), 'stars');
-}
-const terug = () => { const c = cur(); if (c && g && c.rt !== g.start) setRt(g.start) };   // zonder 'from': niets bewaren
-
-let balkStart = null;   // cijfer vóór het schuiven aan de balk (voor 'change' bij loslaten)
-function begin(e, bron) {
+/** Losgelaten: de strook is afgeknipt. */
+function los(oud) {
   const c = cur(); if (!c) return;
-  g = { bron, x0: e.clientX, y0: e.clientY, start: c.rt, richting: null, id: e.pointerId };
-  if (bron === 'rng') balkStart = c.rt;
+  feedback(c.rt === 100 ? 'strook-vol' : 'strook-los'); naZetten(c.rt, true);
+  if (c.rt !== oud) naCijfer();
 }
+
+let g = null;   // de aanraking: {x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
+/** Plek van de vinger, als deel van de breedte van het affiche (links ervan < 0). */
+function plekVan(e) { const r = $('#fpo').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
+const terug = () => { const c = cur(); if (c && g && c.rt !== g.start) setRt(g.start, true) };
+
 function beweeg(e) {
   if (!g || e.pointerId !== g.id) return;
   if (!g.richting) {
     const dx = Math.abs(e.clientX - g.x0), dy = Math.abs(e.clientY - g.y0);
     if (Math.max(dx, dy) <= VEEG_DREMPEL) return;
     g.richting = dx >= dy ? 'h' : 'v';
-    if (g.richting === 'v') { terug(); return }
   }
-  if (g.richting === 'h' && g.bron === 'stars') starFromX(e);
+  if (g.richting === 'h' && $('#fpo')) setRt(cijferBij(plekVan(e)));
 }
 function klaar(e, afgebroken) {
   if (!g || e.pointerId !== g.id) return;
-  if (afgebroken && g.bron === 'rng' && g.richting !== 'v') { g = null; return }   // de balk zelf nam het over: 'change' bewaart
-  const c = cur();
-  if (c) {
-    if (afgebroken || g.richting === 'v') terug();
-    else { if (g.bron === 'stars' && !g.richting) starFromX(e); if (c.rt !== g.start) { g = null; naCijfer() } }   // tik of veeg: nu bewaren
+  const c = cur(), { start, richting } = g;
+  if (c && $('#fpo')) {
+    if (afgebroken || richting === 'v') terug();
+    else if (richting === 'h') los(start);
+    else { const p = plekVan(e); if (p >= 0) { setRt(halveBij(p), true); los(start) } }   // tik op het getal, links van het affiche: niets
   }
   g = null;
 }
 
 export function initStars() {
   document.addEventListener('pointerdown', e => {
-    if (!cur()) return;
-    if (e.target.closest('#srow')) { e.preventDefault(); begin(e, 'stars') } else if (e.target.id === 'rng') begin(e, 'rng');
+    const c = cur(); if (!c || !e.target.closest('#srow')) return;
+    e.preventDefault(); g = { x0: e.clientX, y0: e.clientY, start: c.rt, richting: null, id: e.pointerId };
   });
   document.addEventListener('pointermove', beweeg);
   document.addEventListener('pointerup', e => klaar(e, false));
   document.addEventListener('pointercancel', e => klaar(e, true));   // de browser nam het over (scrollen): geen beoordeling
-  // de balk losgelaten: bewaren als het cijfer anders is dan ervoor (ook als de aanraking hierboven al bewaarde: dat wordt één keer)
-  document.addEventListener('change', e => {
-    if (e.target.id !== 'rng') return;
-    const c = cur(); if (c && !g && balkStart !== null && c.rt !== balkStart) naCijfer();
-    balkStart = null;
-  });
-  /* tijdens het vegen over de sterren schuift het venster niet mee */
-  document.addEventListener('touchmove', e => { if (g && g.bron === 'stars' && g.richting === 'h') e.preventDefault() }, { passive: false });
+  /* tijdens het trekken schuift het venster niet mee */
+  document.addEventListener('touchmove', e => { if (g && g.richting === 'h') e.preventDefault() }, { passive: false });
   document.addEventListener('keydown', e => {
     const c = cur(); if (!c || e.target.id !== 'srow') return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setRt(c.rt + 10, 'stars') }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setRt(c.rt - 10, 'stars') }
+    const stap = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (!stap) return;
+    e.preventDefault(); const oud = c.rt; setRt(c.rt + stap, true); los(oud);
   });
 }

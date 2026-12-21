@@ -238,3 +238,9 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - Typen: `core/eigenzoeken` normaliseert bij elke toets alle titels opnieuw; de genormaliseerde titel kan bewaard worden.
 - `touchmove`-luisteraars die niet passief zijn (core/viewport, features/film/stars.js) laten iOS bij het vegen op
   JavaScript wachten.
+
+## Stijl Aangeplakt: nog te doen (21 december 2026)
+
+- Stap 1 (kleuren, Lalezar, balken) en stap 2 (strook met sterren) zijn gebouwd. Nog niet: het nieuwe Start-scherm (populaire films, laatst gezien, straks in de bioscoop), daarna Vrienden, Profiel, Ontdek, Zoeken, Instellingen, inloggen en snel raten in de nieuwe indeling. Regels: [stijl.md](stijl.md).
+- Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, en de oude letters in `public/fonts/` (marquee, kop, tekst).
+- Appicoon en de startplaatjes van de webapp hebben nog de oude kleuren.

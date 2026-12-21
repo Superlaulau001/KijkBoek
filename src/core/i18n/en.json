@@ -1,5 +1,7 @@
 {
   "ui": {
+    "sluiten": "Close",
+    "sterren": "{c} stars",
     "terug": "Back",
     "kijklijst": "Watchlist",
     "gesponsord": "Sponsored",

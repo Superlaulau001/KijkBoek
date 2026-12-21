@@ -3,13 +3,13 @@ import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { esc, fmtR, cap, maanden } from '../../core/format.js';
 import { zetHtml } from '../../core/dom.js';
-import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
 import { starI } from '../../ui/icon.js';
-import { posterBadge as pbadge, scoreBadge as scoreEl } from '../../ui/stars.js';
+import { affiche } from '../../ui/strook.js';
+import { scoreBadge as scoreEl } from '../../ui/stars.js';
 import { balk, balkKnop } from '../../ui/balk.js';
 import { filmCard } from '../../ui/filmcard.js';
 import { pimg, phHtml, poster, bigPoster, filmRow, addwBtn } from '../film/parts.js';
@@ -33,14 +33,14 @@ function forYouShelf() {
 function becauseShelf() {
   const b = because(); if (!b) return '';
   const { d, m, recs } = b, pp = m.p ? `${IMG}w185${m.p}` : '';
-  return `<button class="bcard" data-open="${d.id}" aria-label="${t('start.omdatLabel', { t: esc(d.t), c: fmtR(d.rating) })}">${pp ? `<img class="bbg" src="${pp}" alt="" aria-hidden="true">` : ''}<span class="bin">${pp ? `<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>` : phHtml(d.t, false)}<span class="btx"><small>${t('start.omdat', { c: `<i style="color:${colorOf(d.rating)}">${fmtR(d.rating)}</i>` })}</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
+  return `<button class="bcard" data-open="${d.id}" aria-label="${t('start.omdatLabel', { t: esc(d.t), c: fmtR(d.rating) })}">${pp ? `<img class="bbg" src="${pp}" alt="" aria-hidden="true">` : ''}<span class="bin">${pp ? `<span class="po bth"><img class="fi ok" src="${pp}" alt=""></span>` : phHtml(d.t, false)}<span class="btx"><small>${t('start.omdat', { c: `<i>${fmtR(d.rating)}</i>` })}</small><b class="mq">${esc(d.t)}</b></span></span></button><div class="hscroll shelf">${recs.map(recCard).join('')}</div>`;
 }
 function monthCard() {
   const s = monthStats(); if (!s) return '';
   const b = s.best;
   return `<h2 class="sec">${t('start.jeMaand')}</h2><div class="monthc">
     <div class="mtile"><span class="num">${s.n}</span><small>${t('start.gekekenIn', { n: s.n, maand: maanden()[s.month] })}</small></div>
-    <div class="mtile"><span class="num" style="color:${s.rated ? colorOf(s.avg) : 'var(--mist)'}">${s.rated ? starI + fmtR(s.avg) : '–'}</span><small>${t('start.gemiddeldMaand')}</small></div>
+    <div class="mtile"><span class="num">${s.rated ? starI + fmtR(s.avg) : '–'}</span><small>${t('start.gemiddeldMaand')}</small></div>
     ${b ? `<button class="mbest" data-open="${b.d.id}">${b.d.custom ? (tmdbOn() ? phHtml(b.d.t, true) : '') : poster(b.d.id, 'w154', b.d.t)}<span class="t"><small>${t('start.besteVanMaand')}</small><b>${esc(b.d.t)}</b></span>${scoreEl(b.l.r)}</button>` : ''}
   </div>`;
 }
@@ -51,12 +51,12 @@ function homeShelf(title, kind) {
 function favGrid() {
   const f = favFilms(); if (!f.length) return '';
   return `<h2 class="sec">${t('start.favorieten')}</h2><div class="favs">${f.map(d => { const m = META.get(d.id);
-    return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${tmdbOn() && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : phHtml(d.t, false)}${pbadge(d.rating)}</button>` }).join('')}</div>`;
+    return `<button class="fav" data-open="${d.id}" aria-label="${esc(d.t)}">${affiche(tmdbOn() && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : phHtml(d.t, false), d.rating)}</button>` }).join('')}</div>`;
 }
 function recentShelf() {
   const r = recentFilms();
   if (!r.length) return `<div class="empty">${mascotte({ staat: 'rust', ...(flags.maatjeGroet ? {} : { actie: 'hallo', eenKeer: 'welkom' }) })}<b>${t('start.welkom', { app: APP_NAME })}</b>${t('start.welkomUitleg')}</div>`;
-  return tmdbOn() ? `<h2 class="sec">${t('start.laatstGezien')}</h2><div class="hscroll shelf">${r.map(d => `<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, d.t)}${pbadge(d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
+  return tmdbOn() ? `<h2 class="sec">${t('start.laatstGezien')}</h2><div class="hscroll shelf">${r.map(d => `<div class="rec"><button data-open="${d.id}" style="text-align:left;width:100%">${affiche(d.custom ? phHtml(d.t, false) : bigPoster(d.id, d.t), d.rating)}<b>${esc(d.t)}</b></button></div>`).join('')}</div>`
     : `<h2 class="sec">${t('start.laatstGezien')}</h2><ul class="list">${r.map(d => filmRow({ id: d.id, t: d.t, custom: d.custom })).join('')}</ul>`;
 }
 function freshShelf() {

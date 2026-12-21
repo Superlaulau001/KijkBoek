@@ -10,7 +10,7 @@ import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, setRewatch, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawFilm, drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
-import { setRt, bijCijfer } from './stars.js';
+import { bijCijfer } from './stars.js';
 import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
 import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
@@ -55,8 +55,8 @@ registerActions({
     feedback(r.soort === 'mijlpaal' ? 'mijlpaal' : 'film-beoordeeld');
     closeSheet(); render(); toast(melding(r), { voor: maatje(r) });
   },
-  seen() { const c = cur(); if (!c) return; c.seen = true; drawKeep(); const sb = $('.scorebox'); if (sb) sb.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
-  async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); drawKeep() } },
+  seen() { const c = cur(); if (!c) return; c.seen = true; drawFilm(); $('#panel').scrollTop = 0 },
+  async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); redrawTools() } },
   async rmfilm() {
     const c = cur(); if (!c) return;
     if (c.confirm !== 'film') { c.confirm = 'film'; drawKeep(); return }
@@ -76,7 +76,8 @@ function bewaarStraks(c, wat, ms) {
     if (!automatisch(c) || !await bewaar(c)) return;   // c blijft geldig, ook als het scherm al dicht is
     render();
     if (wat === 'stil') return;
-    feedback('cijfer-bijgewerkt'); toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
+    if (wat !== 'cijfer') feedback('cijfer-bijgewerkt');   // bij het cijfer trilde het loslaten al
+    toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
     const a = document.activeElement;
     if (cur() === c && !(a && a.id === 'rev')) drawKeep();   // kop ('Je cijfer') bijwerken, niet midden in het typen
   }, ms);
@@ -107,11 +108,10 @@ export function naProfiel(c) {
   if (heeftProfiel()) { c.openbaar = true; if (c.rev.trim()) bewaarStraks(c, 'openbaar', 0) }
 }
 
-// invoer op het filmscherm: balk, schakelaar 'opnieuw gekeken', datum en review
+// invoer op het filmscherm: schakelaar 'opnieuw gekeken', datum en review
 document.addEventListener('input', e => {
   const el = e.target, c = cur(); if (!c) return;
-  if (el.id === 'rng') setRt(+el.value, 'rng');
-  else if (el.id === 'rwt') { clearTimeout(uitstel); setRewatch(c, el.checked); drawKeep() }
+  if (el.id === 'rwt') { clearTimeout(uitstel); setRewatch(c, el.checked); drawKeep() }
   else if (el.id === 'dt') { c.date = el.value; bewaarStraks(c, 'datum', 400) }
   else if (el.id === 'rev') { c.rev = el.value; bewaarStraks(c, 'stil', 1000) }
 });

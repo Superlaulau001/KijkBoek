@@ -1,7 +1,6 @@
 // Profiel-tab: tegels, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht.
 import { esc, fmtR, fmtDate } from '../../core/format.js';
 import { zetHtml } from '../../core/dom.js';
-import { colorOf } from '../../core/rating-color.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { S } from '../../core/shell.js';
 import { vensterHtml } from '../../core/venster.js';
@@ -16,7 +15,7 @@ function profileTop() {
   const s = profileStats(), mk = makers();
   const chev = svg('chev', 2).replace('<svg', '<svg class="chev"');
   return `<div class="wtools"><button class="pill" id="tset" data-act="settings">${svg('gear', 1.9)}${t('profiel.instellingen')}</button></div><div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
-    <div class="ptile"><span class="num" style="color:${s.avg ? colorOf(s.avg) : 'var(--mist)'}">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
+    <div class="ptile"><span class="num">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
     <div class="ptile"><span class="num">${s.inYear}</span><small>${t('profiel.inJaar', { y: s.year })}</small></div></div>
   <button class="plink" data-tab="kijk">${svg('kijk', 1.9)}<span><b>${t('profiel.kijklijst')}</b><small>${t('profiel.films', { n: s.watch })}</small></span>${chev}</button>
   ${listsRow()}

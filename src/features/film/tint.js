@@ -1,12 +1,11 @@
-// Posterkleur: de hoofdkleur van de poster kleurt het filmscherm (rustig gemaakt, gemengd met --tint-basis).
+// Posterkleur: de hoofdkleur van de poster is de kleur van het vlak bovenaan het filmscherm (rustig gemaakt).
 // De kleur wordt één keer berekend en bewaard in de TMDB-cache (m.c).
-import { $, cssVar } from '../../core/dom.js';
+import { $ } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META, saveMeta } from '../../core/tmdb/meta.js';
 import { cur } from './logic.js';
 
 const hexOf = (r, g, b) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-function mixHex(a, b, t) { const A = a.match(/\w\w/g).map(h => parseInt(h, 16)), B = b.match(/\w\w/g).map(h => parseInt(h, 16)); return hexOf(...A.map((v, i) => v * t + B[i] * (1 - t))) }
 
 /** Een kleur rustig maken: verzadiging en helderheid begrenzen. */
 function calmColor(r, g, b) {
@@ -34,10 +33,7 @@ function tintFor(id, cb) {
   img.src = IMG + 'w92' + m.p + '?kleur=1';
 }
 
-/** Kleur het open filmscherm met de posterkleur van film id (zodra die bekend is). */
+/** Kleur het vlak van het open filmscherm met de posterkleur van film id (zodra die bekend is). */
 export function applyTint(id) {
-  tintFor(id, hex => {
-    const c = cur();
-    if (c && c.f.id === id) { const p = $('#panel'); if (p.classList.contains('tinted')) p.style.setProperty('--tintsoft', mixHex(hex, cssVar('--tint-basis'), .34)) }
-  });
+  tintFor(id, hex => { const c = cur(), v = $('#veld'); if (v && c && c.f.id === id) v.style.setProperty('--veldkleur', hex) });
 }

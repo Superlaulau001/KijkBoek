@@ -60,7 +60,7 @@ export function startStemming({ uur = new Date().getHours(), vandaag = appDay(),
   return { staat: 'rust', actie: 'hallo', kop: groet(uur), tekst: 'groet.vraag' };
 }
 
-/** Stemming bij een cijfer (10–100): {groep, staat, actie}. Een actie speelt alleen als de groep verandert. */
+/** Stemming bij een cijfer (10–100): {groep, staat, actie}. De actie speelt bij loslaten (zonder actie: klappen). */
 export function cijferStemming(r) {
   if (r < 32) return { groep: 'laag', staat: 'verdrietig' };          // tot 1,5 ster
   if (r < 60) return { groep: 'twijfel', staat: 'denken' };            // tot 3 sterren

@@ -4,11 +4,10 @@
 import { esc, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
-import { colorOf } from '../../core/rating-color.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
 import { starI } from '../../ui/icon.js';
-import { posterBadge } from '../../ui/stars.js';
+import { affiche } from '../../ui/strook.js';
 import { card4, phHtml } from '../film/parts.js';
 import { listCover } from '../lijsten/screen.js';
 import { persoon, sindsDatum } from './echt-logic.js';
@@ -24,14 +23,14 @@ const knop = (label, attr, naam, variant = '') => button({ label: tk(label), var
 
 /** Een film in het raster. Eigen films van een ander kun je niet openen (die bestaan alleen bij hem); hun titel heeft
  * die ander zelf getypt, dus door het woordfilter (net als reviews en berichten). */
-const kaart = d => { if (!d.custom) return card4(d.id, d.t, d.rating, false); const t2 = maskeer(d.t);
-  return `<div class="g4">${phHtml(t2, false)}${posterBadge(d.rating)}<b>${esc(t2)}</b></div>` };
+const kaart = d => { if (!d.custom) return card4(d.id, d.t, d.rating, false, '', true); const t2 = maskeer(d.t);
+  return `<div class="g4">${affiche(phHtml(t2, false), d.rating, true)}<b>${esc(t2)}</b></div>` };
 /** Een lijst van een ander: de naam en de titels van eigen films (in de omslag) door het woordfilter. */
 const gefilterd = L => ({ ...L, name: maskeer(L.name), items: L.items.map(it => (Number(it.id) >= 1e11 && it.t ? { ...it, t: maskeer(it.t) } : it)) });
 
 function getallen(s, kijklijst) {
   return `<div class="ptiles" style="margin-top:var(--ruimte-4)"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
-    <div class="ptile"><span class="num" style="color:${s.avg ? colorOf(s.avg) : 'var(--kleur-tekst-zacht)'}">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
+    <div class="ptile"><span class="num">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
     <div class="ptile"><span class="num">${s.inYear}</span><small>${t('profiel.inJaar', { y: s.year })}</small></div></div>
     ${kijklijst ? `<p class="small">${tk('pv.kijklijst', { n: s.watch })}</p>` : ''}`;
 }

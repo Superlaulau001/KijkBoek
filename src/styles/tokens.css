@@ -35,6 +35,9 @@
   --radius-xl: 16px;
   --radius-rond: 99px;
 
+  /* de ster op de strook: rond genoeg om op 11px nog een ster te zijn */
+  --ster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='.214 -.236 23.571 23.571'%3E%3Cpath d='M12 3.2l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.8l-5.5 3.1 1.3-6.1L3.2 9.6l6.2-.7z' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   /* animatie */
   --duur-snel: .15s;
   --duur-normaal: .2s;
@@ -51,27 +54,12 @@
   --veilig-boven: env(safe-area-inset-top);
   --veilig-onder: env(safe-area-inset-bottom);
 
-  /* Deelkaartje (afbeelding om te delen): altijd donker, los van het thema */
-  --kaart-boven: #16305A;
-  --kaart-midden: #0D1828;
-  --kaart-onder: #0A1322;
-  --kaart-poster: #1A2C48;
-  --kaart-tekst: #E8EEF7;
-  --kaart-zacht: #8A9DB8;
-  --kaart-review: #C9D4E3;
-  --kaart-merk: #4C9DFF;
   /* Kleur per cijfer (10–100, het getal is het cijfer: 40 = 2 sterren): rood → oranje → geel → groen → blauw.
-     core/rating-color.js mengt hiertussen (ook voor het deelkaartje); de cijferbalk (--track) gebruikt dezelfde punten
-     op positie (cijfer − 10) / 90. Kies hier rgb(): rating-color.js leest de drie getallen. */
+     core/rating-color.js mengt hiertussen. Niet meer in gebruik sinds de strook; mag weg na akkoord (docs/later.md). */
   --cijfer-1: rgb(217,74,69); --cijfer-40: rgb(236,104,85); --cijfer-50: rgb(242,116,95); --cijfer-60: rgb(245,158,74);
   --cijfer-65: rgb(245,194,74); --cijfer-70: rgb(217,214,79); --cijfer-75: rgb(142,219,108); --cijfer-80: rgb(79,214,168);
   --cijfer-85: rgb(82,207,214); --cijfer-90: rgb(92,200,245); --cijfer-95: rgb(122,184,250); --cijfer-100: rgb(154,168,255);
   --cijfer-geen: #8A9DB8;   /* nog geen cijfer */
-  --track: linear-gradient(90deg, var(--cijfer-1) 0.0%, var(--cijfer-40) 33.3%, var(--cijfer-50) 44.4%, var(--cijfer-60) 55.6%,
-    var(--cijfer-65) 61.1%, var(--cijfer-70) 66.7%, var(--cijfer-75) 72.2%, var(--cijfer-80) 77.8%, var(--cijfer-85) 83.3%,
-    var(--cijfer-90) 88.9%, var(--cijfer-95) 94.4%, var(--cijfer-100) 100.0%);
-  /* Filmscherm: posterkleur wordt gemengd met deze basiskleur */
-  --tint-basis: #14233A;
   /* kijkprofielen op Zoeken ('Waar heb je zin in?') */
   --kp-1:#1B3A66; --kp-2:#3A2457; --kp-3:#4A2330; --kp-4:#1F4A47; --kp-5:#4A3A1F; --kp-6:#2B2F66; --kp-7:#123F55; --kp-8:#4A2347;
   --kp-kerst:#5A1E24; --kp-halloween:#55301A; --kp-oudnieuw:#2A2A5C; --kp-pasen:#3A4A1E; --kp-valentijn:#5A1E3E;
@@ -97,6 +85,7 @@
   --mascotte-keuze: 4.5rem;   /* 72px: keuze in Instellingen */
   --mascotte-kies: 7.5rem;    /* 120px: keuzescherm bij de eerste start */
   --laag-groet: 30;           /* dagelijkse groet van het maatje: boven de tabs, gelijk met meldingen */
+  --mascotte-strook: 5.75rem; /* 92px: op het eind van de strook (filmscherm) */
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
   --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
