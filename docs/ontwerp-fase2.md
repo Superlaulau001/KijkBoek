@@ -88,13 +88,18 @@ zolang jullie vrienden zijn en niet geblokkeerd (oude berichten blijven leesbaar
 
 ### meldingen en verborgen
 
-**meldingen:** `id`, `melder`, `soort` (`review`, `bericht`, `profiel`, `groep`), `doel_id`, `doel_user`, `reden`
-(vaste lijst: spam, haat, seksueel, geweld, anders), `toelichting` (hooguit 500 tekens), `status` (`open`,
-`afgehandeld`), `created_at`. Lezen: alleen je eigen meldingen. Maximaal 20 meldingen per dag per account.
+**meldingen** (schema `intern`): `id`, `melder`, `soort` (`review`, `bericht`, `profiel`, `tmdb_review`; `groep` komt
+met de groepen in S8), `doel`, `doel_user`, `film_id` (alleen bij een TMDB-review), `reden` (vaste lijst: spam, haat,
+seksueel, geweld, anders), `toelichting` (hooguit 500 tekens), `inhoud` (kopie van wat er gemeld werd, voor de
+beheerder; sinds migratie 18), `status` (`open`, `afgehandeld`), `besluit`, `gemaild_at`, `created_at`. Lezen alleen
+via functies: je eigen meldingen (`mijn_meldingen`), meldingen over jouw inhoud zonder melder (`mijn_moderatie`).
+Maximaal 20 meldingen per dag per account.
 
-**verborgen:** wat door moderatie verborgen is (`soort`, `doel_id`, `reden`: `automatisch` of `beheer`). Zodra
-**3 verschillende mensen** hetzelfde melden, verbergt een trigger het meteen voor iedereen tot Laurens kijkt.
-Alle leesfuncties slaan verborgen inhoud over.
+**verborgen** (schema `intern`): wat door moderatie verborgen is (`soort`, `doel`, `doel_user`, `reden`: `automatisch`
+of `beheer`, `oud`: de oude naam en bio van een verborgen profiel). Zodra **3 verschillende mensen** met een profiel van
+minstens 7 dagen oud iets melden dat nog open staat, verbergt `meld` het meteen voor iedereen tot Laurens kijkt (geen
+trigger: de functie `intern.verberg` doet het, en stuurt bij een bericht zelf het seintje 'verborgen'). Alle
+leesfuncties slaan verborgen inhoud over.
 
 ### pushtokens (pas in blok S8)
 
@@ -102,8 +107,9 @@ Alle leesfuncties slaan verborgen inhoud over.
 
 ### beheerders
 
-Eén rij: Laurens' user_id. Alleen de functies voor afhandelen van meldingen kijken hiernaar. Geen policies voor
-anderen; vullen alleen via een migratie.
+Eén rij: Laurens' user_id (schema `intern`). Alleen de functies voor afhandelen van meldingen kijken hiernaar. Geen
+policies en geen rechten voor de app. Vullen met de hand (één regel SQL per project, niet in git, want het id is
+persoonlijk).
 
 ## 3. Serverfuncties (wat de app aanroept)
 
@@ -131,15 +137,19 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 | `gesprekken()` | je gesprekken met het laatste bericht en het aantal ongelezen |
 | `berichten(gesprek, voor_volgnr, aantal)` | berichten per pagina (50) |
 | `stuur(id, gesprek, tekst, film_id)` | bericht versturen (grens 60 per minuut) |
-| `gelezen(gesprek, volgnr)`, `verwijder_bericht(id)`, `demp(gesprek, aan)` | |
-| `meld(soort, doel, reden, toelichting)` | melden |
-| `mijn_sociale_gegevens()` | voor 'Mijn gegevens downloaden' (AVG): profiel, vriendschappen, blokkades, eigen berichten, eigen meldingen |
-| `handel_af(melding, besluit)` | alleen voor beheerders: verbergen, terugzetten of account blokkeren |
+| `gelezen(gesprek, volgnr)`, `verwijder_bericht(id)` | gelezen tot; eigen bericht verwijderen (`demp` komt met de groepen in S8) |
+| `meld(soort, doel, reden, toelichting, film_id)` | melden (review, bericht, profiel of TMDB-review) |
+| `ben_ik_geschorst()`, `verborgen_tmdb_reviews(ids)` | je eigen schorsing; welke TMDB-reviews de beheerder verborg |
+| `mijn_berichten`, `mijn_meldingen`, `mijn_moderatie` | voor 'Mijn gegevens downloaden' (AVG), samen met je profiel, vriendschappen en blokkades (`core/gedeeld/profiel.js`, `mijnSocialeGegevens`): je berichten, je meldingen, en wat de moderatie over jou bewaart (schorsing, wat er van jou verborgen is, meldingen over jouw inhoud zonder melder of toelichting) |
+| `ben_ik_beheerder()`, `open_meldingen()`, `handel_af(soort, doel, besluit)`, `hef_schorsing_op(naam)` | alleen voor beheerders: open meldingen met een kopie van wat er gemeld werd; verbergen, terugzetten, laten of schorsen |
+| `moderatie_overzicht()`, `maak_zichtbaar(soort, doel)` | alleen voor beheerders: alles wat nu verborgen of geschorst is (ook zonder open melding), en dat weer zichtbaar maken (migratie 18) |
+| `meldingen_claim()`, `meldingen_vrijgeven(ids)` | alleen voor de Edge Function `meldingen-mail` (service_role): hooguit één mail per open stapel; mislukt de mail, dan weer vrijgeven (migratie 19) |
 
 ## 4. Live (chat)
 
 - **Eén vast privé kanaal per gebruiker** (`gebruiker:<id>`), alleen zolang de app voorop staat (`core/levensloop`).
-  Een trigger op `berichten` stuurt een nieuw bericht met `realtime.send` naar het kanaal van elk lid. In een groep van
+  De functies zelf (`stuur`, `gelezen`, `verwijder_bericht`, verbergen) sturen met `realtime.send` een seintje zonder
+  tekst (gesprek en volgnummer) naar het kanaal van elk lid (`intern.sein`); de app haalt het bericht daarna op. In een groep van
   100 zijn dat 100 berichten; daarom 100 als begin (keuze 8). Bij de lancering
   gaat Laurens over op Supabase Pro (besloten 12 december): dan is 250 ook goed te doen.
 - **'Typt…'** gaat via een tweede kanaal per gesprek (`gesprek:<id>`), alleen zolang dat gesprek open is.
@@ -151,11 +161,14 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 
 - **Melden** kan bij elke review, elk bericht, elk profiel en elke groep (`core/moderatie`, gedeeld door alle features).
 - **Blokkeren** vanaf elk profiel en in elke chat; werkt in de database (RLS en functies).
-- **Woordfilter:** bij het tonen maskeert de app scheldwoorden in reviews en berichten (lijst in `core/moderatie`, nl
-  + en). Gebruikersnamen, weergavenamen en groepsnamen met zulke woorden weigert de server al bij het opslaan.
+- **Woordfilter:** bij het tonen maskeert de app scheldwoorden in reviews, berichten, lijstnamen en eigen filmtitels
+  van anderen (`core/moderatie/woordfilter.js`, nl + en). Een weergavenaam of bio met zulke woorden weigert de server
+  bij het opslaan met dezelfde lijsten (`intern.tekst_toegestaan`, migratie 21; een weergavenaam is iets strenger).
+  Gebruikersnamen controleert de server strenger: een grof woord mag nergens in de naam staan.
 - **Voor Laurens:** bij een nieuwe melding stuurt een Edge Function een mail (via Brevo, dat al de inlogmails
-  verstuurt). Afhandelen gebeurt in een beheerscherm in de app (`features/dev`, alleen zichtbaar voor beheerders,
-  achter een vlag), met één tik: 'verbergen', 'terugzetten' of 'account blokkeren'.
+  verstuurt), met alleen aantallen. Afhandelen gebeurt in Instellingen in de app (`features/beheer`, alleen zichtbaar
+  voor beheerders, achter `flags.melden`): 'verbergen', 'terugzetten', 'laten' of 'schorsen', en in een overzicht
+  alles wat nu verborgen of geschorst is, met 'weer zichtbaar' en 'schorsing opheffen'.
 - **TMDB-reviews:** 'Verberg' (alleen voor jezelf, lokaal) en 'Meld' (naar Laurens).
 
 ## 6. Wat er verandert aan bestaande functies
@@ -172,8 +185,8 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 - **Alles wissen:** raakt profiel, vrienden en chats niet (keuze 7). Je kijkbeurten gaan wel weg, en daarmee ook je
   openbare reviews (een review hoort bij een kijkbeurt).
 - **Account verwijderen:** alles cascade. In gesprekken staat daarna 'verwijderd account'.
-- **Mijn gegevens downloaden:** plus `mijn_sociale_gegevens()`.
-- **Uitloggen:** pushtoken van dit toestel weg; live kanaal dicht.
+- **Mijn gegevens downloaden:** plus je sociale gegevens (`mijnSocialeGegevens` in `core/gedeeld/profiel.js`: profiel, vriendschappen, blokkades, `mijn_berichten`, `mijn_meldingen`, `mijn_moderatie`).
+- **Uitloggen:** pushtoken van dit toestel weg; live kanaal dicht; alle sociale geheugens in de app gewist (`vergeetSociaal` en `bijUitloggen` in `core/sessie.js`).
 - **Vrienden-tab:** de demo (`flags.vriendenDemo`) verdwijnt pas als de echte tab er staat.
 - **privacy.html:** per blok bijwerken (profiel, vriendschappen, blokkades, meldingen, berichten, pushtokens).
 
@@ -202,7 +215,7 @@ rooktest en iPhone → pas daarna (akkoord) het echte project.
 | **S3** | Profiel van een ander: `profiel_van`, `films_van`, `lijsten_van`; Profiel-logica met invoer. **S3a**: migratie 10 (`intern.kijkrecht` op één plek: geen, profiel, films of alles; `films_van` per pagina van 1.000 films, want de API geeft standaard hooguit 1.000 rijen; kijkbeurten alleen datum + cijfer, reviewtekst pas in S4; de getallen rekent de app zelf uit); 41 pgTAP-tests. **S3b**: de sheet 'vriend' is het profiel van iemand (kop, knoppen uit S2, getallen, lijsten, films per 60); het rekenwerk van je eigen Profiel staat in `features/profiel/reken.js` en rekent ook voor een ander; achter `flags.vrienden` | S2 |
 | **S4** | Reviews: kolom `openbaar`, review schrijven met keuze, `reviews_van_film`, eenmalige vraag. **S4a**: migratie 11 (kolom `openbaar` standaard `false`; een sync zonder `openbaar`, van een oudere app, laat de waarde op de server staan; `reviews_van_film(film_key, vrienden, voor_moment, voor_id, aantal)` alleen voor TMDB-films, nieuwste eerst, per pagina met (tijd, id) zodat gelijke tijden niets overslaan; nooit je eigen, geblokkeerden (beide kanten op), mensen zonder profiel, privé of lege tekst; wel van een privé profiel, want de keuze 'openbaar' geldt per review; `films_van` geeft `rev` alleen bij een openbare review); 30 pgTAP-tests. **S4b**: feature `reviews` achter `flags.reviews` (samen met `flags.vrienden`). Standaard 'Openbare review' als je een profiel hebt; zonder profiel opent 'Openbare review' eerst 'Kies je profiel'. Een gekozen review krijgt `openbaarGekozen` (in `extra` op de server), zodat de eenmalige vraag alleen echte oude reviews raakt. De vraag staat als kaart bovenaan de Vrienden-tab. Een Letterboxd-import die een review vervangt, maakt hem privé | S1 |
 | **S5** | Activiteit van vrienden (`activiteit`). **S5a**: migratie 12, geen nieuwe tabel: `activiteit(voor_moment, voor_id, aantal)` geeft van vrienden (ook met een privé profiel; niet bij een blokkade) drie soorten: `kijkbeurt` (moment = `created_at`, dus een import houdt zijn oude data; reviewtekst alleen als hij openbaar is), `kijklijst` (moment = `watch_at`) en `lijst` (nieuwe lijst, met aantal en de eerste vier films). Nieuwste eerst, per pagina op (moment, id); per vriend en soort hooguit één pagina via drie nieuwe indexen; momenten meer dan een dag in de toekomst tellen niet. 27 pgTAP-tests. **S5b**: in de Vrienden-tab onder je vrienden het blok 'Wat je vrienden kijken' (`features/vrienden/activiteit-*.js`, gegevens via `core/gedeeld/activiteit.js`), per 30 met 'Meer'; het blok tekent zichzelf los bij (zodat typen in het zoekveld doorgaat); na ontvrienden of blokkeren is iemands activiteit meteen weg | S2, S4 |
-| **S6** | Moderatie: melden, verborgen (3 meldingen), woordfilter, mail en beheerscherm. **S6a** (13 december): migratie 15. Tabellen `meldingen`, `verborgen`, `geschorst` en `beheerders` in schema `intern`. `meld(soort, doel, reden, toelichting, film_id)` voor een review, bericht, profiel (op gebruikersnaam) of TMDB-review: hooguit één keer per persoon (ook na afhandelen), 20 per 24 uur, niet je eigen spullen, alleen wat je kunt zien. 3 verschillende melders met een open melding = automatisch verborgen (een TMDB-review alleen door een beheerder). Verborgen: review weg onder de film, in de activiteit en in het profiel (cijfer blijft); bericht leeg met `verborgen` (seintje 'verborgen'); profiel krijgt de gebruikersnaam als naam en een lege bio (oude waarden bewaard voor terugzetten). Beheer: `open_meldingen()`, `handel_af(soort, doel, besluit)` met verbergen / terugzetten / laten / schorsen, `hef_schorsing_op(naam)`; de server kijkt in `beheerders` (nog leeg; jezelf toevoegen komt in S6c). Schorsen: `blokkade_tussen` telt een geschorst account als geblokkeerd voor iedereen, dus alle leesfuncties en de chat slaan hem over; hij kan nog inloggen, downloaden en zijn account verwijderen (AVG). `mijn_meldingen()` voor de download, `ben_ik_geschorst()`, `verborgen_tmdb_reviews(ids)`. `films_van` geeft bij een openbare review nu ook het id (om te melden). Afgehandelde meldingen gaan na 180 dagen weg (cron). 80 pgTAP-tests, breuktest 13/13; op het testproject (db:test 449/449, Advisor alleen INFO). **S6b** (21 december): melden en woordfilter in de app (`features/melden`, `core/moderatie`, `core/gedeeld/moderatie.js`, achter `flags.melden`). Het woordfilter maskeert bij het tonen (eerste letter blijft, rest •) in reviews en berichten van anderen; samenstellingen als 'kankerlijer' wel, gewone woorden als 'kankeronderzoek' of 'kleren' niet. Een TMDB-review kun je ook alleen voor jezelf verbergen (op het toestel, 180 dagen). Je meldingen zitten in de download. **S6c** (21 december): migratie 16 en `features/beheer`. Beheerders zien in Instellingen 'Meldingen afhandelen' met de inhoud (onverbloemd) en de toelichtingen, niet wie meldde. Na een nieuwe melding roept de app de Edge Function `meldingen-mail` aan; die mailt (Brevo) alleen de aantallen per soort van nog niet gemailde meldingen en zet daarna `gemaild_at`. Mislukt de mail, dan blijft alles staan voor de volgende keer. 15 pgTAP-tests; op het testproject (db:test 464/464, Advisor niets nieuws, proefmail gelukt) | S1–S5 (vóór chat live gaat) |
+| **S6** | Moderatie: melden, verborgen (3 meldingen), woordfilter, mail en beheerscherm. **S6a** (13 december): migratie 15. Tabellen `meldingen`, `verborgen`, `geschorst` en `beheerders` in schema `intern`. `meld(soort, doel, reden, toelichting, film_id)` voor een review, bericht, profiel (op gebruikersnaam) of TMDB-review: hooguit één keer per persoon (ook na afhandelen), 20 per 24 uur, niet je eigen spullen, alleen wat je kunt zien. 3 verschillende melders met een open melding = automatisch verborgen (een TMDB-review alleen door een beheerder). Verborgen: review weg onder de film, in de activiteit en in het profiel (cijfer blijft); bericht leeg met `verborgen` (seintje 'verborgen'); profiel krijgt de gebruikersnaam als naam en een lege bio (oude waarden bewaard voor terugzetten). Beheer: `open_meldingen()`, `handel_af(soort, doel, besluit)` met verbergen / terugzetten / laten / schorsen, `hef_schorsing_op(naam)`; de server kijkt in `beheerders` (nog leeg; jezelf toevoegen komt in S6c). Schorsen: `blokkade_tussen` telt een geschorst account als geblokkeerd voor iedereen, dus alle leesfuncties en de chat slaan hem over; hij kan nog inloggen, downloaden en zijn account verwijderen (AVG). `mijn_meldingen()` voor de download, `ben_ik_geschorst()`, `verborgen_tmdb_reviews(ids)`. `films_van` geeft bij een openbare review nu ook het id (om te melden). Afgehandelde meldingen gaan na 180 dagen weg (cron). 80 pgTAP-tests, breuktest 13/13; op het testproject (db:test 449/449, Advisor alleen INFO). **S6b** (21 december): melden en woordfilter in de app (`features/melden`, `core/moderatie`, `core/gedeeld/moderatie.js`, achter `flags.melden`). Het woordfilter maskeert bij het tonen (eerste letter blijft, rest •) in reviews en berichten van anderen; samenstellingen als 'kankerlijer' wel, gewone woorden als 'kankeronderzoek' of 'kleren' niet. Een TMDB-review kun je ook alleen voor jezelf verbergen (op het toestel, 180 dagen). Je meldingen zitten in de download. **S6c** (21 december): migratie 16 en `features/beheer`. Beheerders zien in Instellingen 'Meldingen afhandelen' met de inhoud (onverbloemd) en de toelichtingen, niet wie meldde. Na een nieuwe melding roept de app de Edge Function `meldingen-mail` aan; die mailt (Brevo) alleen de aantallen per soort van nog niet gemailde meldingen en zet daarna `gemaild_at`. Mislukt de mail, dan blijft alles staan voor de volgende keer. 15 pgTAP-tests; op het testproject (db:test 464/464, Advisor niets nieuws, proefmail gelukt). **Review ronde 2** (21 december): migratie 17 (verborgen profiel niet zelf terugzetten; geschorst = geen verzoeken; `reviews_van_film` zonder toekomstdatums en sneller; verbergen zonder botsing; 7-dagenregel voor automatisch verbergen), 18 (kopie bij een melding, `moderatie_overzicht`, `maak_zichtbaar`), 19 (`meldingen_claim`/`meldingen_vrijgeven`: één mail per stapel), 20 (`mijn_moderatie` in de download), 21 (woordfilter naam en bio = app). Lokaal getest in PGlite; nog niet op het testproject | S1–S5 (vóór chat live gaat) |
 | **S7** | Chat 1-op-1: gesprekken, berichten, live kanaal, film delen, gelezen. Op verzoek van Laurens (13 december) vóór S6 gebouwd, achter `flags.chat`; S6 komt vóór de chat live gaat. **S7a**: migratie 13. De tabellen staan in schema `intern` (niet via de API, alleen via de functies; strenger dan RLS; de Advisor geeft alleen INFO 'RLS zonder policy', zoals bij `woordfilter`). Migratie 14: indexen op `paar_b` en `gemaakt_door` (Performance Advisor). `open_gesprek(naam)`, `gesprekken()` (alleen met minstens één bericht; laatste bericht, ongelezen, `kan_sturen`, hoe ver de ander las), `berichten(gesprek, voor_volgnr, na_volgnr, aantal)` (altijd oud → nieuw; terugbladeren of bijwerken), `stuur(id, gesprek, tekst, film_id)` (zelfde id nog eens = zelfde antwoord), `gelezen`, `verwijder_bericht` (meteen leeg), `mijn_berichten` (download). De functies sturen zelf het seintje (`realtime.send`, privé): alleen `{g, v}`, nooit tekst, omdat Supabase broadcasts 3 dagen bewaart. Policy op `realtime.messages`: alleen je eigen kanaal `gebruiker:<id>`. Is niemand meer lid, dan gaat het gesprek weg. Zonder partitie van vandaag in `realtime.messages` (Realtime nog niet gebruikt) slikt `realtime.send` het seintje; de seintje-tests worden dan overgeslagen. 74 pgTAP-tests. **S7b**: de app (`features/chat`, `core/gedeeld/chat.js` en `live.js`). Berichten alleen in het geheugen (niet op het toestel); een seintje of 'weer voorop' haalt alleen op wat nieuw is; mislukte berichten door het netwerk gaan vanzelf opnieuw met hetzelfde id; fouten van de server (blokkade, te snel) niet. In de download: je eigen verstuurde berichten | S2, S6 |
 | **S8** | Groepen (vrienden, max 100) en pushmeldingen | S7; push vraagt een Apple Developer-account |
 | **S9** | Filmmaatjes (zie plan-fase2.md) | alles hierboven |

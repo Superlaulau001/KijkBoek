@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 12 december 2026, versie 10.41, branch `fase1`)
+# Stand van de code (momentopname 21 december 2026, versie 10.45, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -63,7 +63,7 @@ is per functie opgedeeld.
 
 ## 3. Fase 2: Sociaal ([plan-fase2.md](plan-fase2.md))
 
-**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en blok S1 (profielen) en S2 (vrienden en blokkeren) achter `flags.vrienden`.
+**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en de blokken S1–S7 (profielen, vrienden en blokkeren, profiel van een ander, openbare reviews, activiteit, moderatie en beheer, chat 1-op-1) achter hun vlaggen (`vrienden`, `reviews`, `melden`, `chat`; allemaal uit). Daarna een review van S1–S6 in twee rondes (hieronder 'Review ronde 2').
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
@@ -91,12 +91,13 @@ is per functie opgedeeld.
 | **S6c Beheer en mail** (blok 'Meldingen afhandelen' in Instellingen, alleen voor beheerders; per melding de inhoud, redenen en toelichtingen, met verbergen / terugzetten / laten / schorsen (eerst 'Zeker?') / schorsing opheffen; bij een nieuwe melding een mail naar de beheerder met alleen aantallen per soort, nooit inhoud of namen) | migratie 16 (`gemaild_at`, `ben_ik_beheerder`, `meldingen_te_mailen`, `meldingen_gemaild`), `beheer.test.sql` (15 tests), Edge Function `meldingen-mail` (Brevo), `features/beheer/`, `test/meldingen-mail.test.js` | 🟡 Op het **testproject** (21 december): migratie 16 (db:test 464/464, Security Advisor niets nieuws, alleen INFO), functie `meldingen-mail` uitgerold met de geheimen (`BREVO_API_KEY`, `BEHEER_EMAIL`, `MAIL_AFZENDER`, `APP_NAAM`; zonder geheimen doet hij niets). Proefmelding als test_anna: mail via Brevo verstuurd, melding als gemaild gemarkeerd, daarna opgeruimd. Laurens is beheerder op het testproject (één regel in `intern.beheerders`, niet in git). |
 | **S7a Chat 1-op-1** (database: gesprekken, leden en berichten in schema `intern`, alleen via functies; chatten alleen met vrienden zonder blokkade, oude berichten blijven leesbaar; 2.000 tekens, 60 per minuut; geen dubbel bericht bij opnieuw versturen; live seintje zonder tekst op je eigen privé kanaal) | migratie 13 + 14 (indexen), `chat.test.sql` (74 tests), chatdeel in `tools/rls-test.mjs` (met echt live kanaal) | 🟡 Migratie 13 op het **testproject** (RLS-test met accounts en live kanaal goed, Advisor alleen INFO 'RLS zonder policy' zoals bij de andere `intern`-tabellen). Migratie 14 ook (db:test 369/369, Performance Advisor alleen INFO ongebruikte nieuwe indexen). Blok S6 (moderatie) komt vóór de chat live gaat. |
 | **S7b Chat in de app** (Vrienden-tab: segment 'Chats' met ongelezen; gesprek met dagen, tekst en filmkaarten; meteen in beeld als 'Wordt verstuurd…', bij storing 'Opnieuw' met hetzelfde id; 'Gelezen'; eigen bericht verwijderen; 'Chatten' op het profiel van een vriend; film delen naar een vriend of 'Delen via…'; live alleen zolang de app voorop staat; na een blokkade gaat het invoerveld dicht; berichten in de download van je gegevens) | `features/chat/`, `core/gedeeld/chat.js`, `core/gedeeld/live.js`, aanpassingen in `features/vrienden` en `features/film`, `test/chat.test.js` | 🟡 Achter `flags.chat` (uit, werkt alleen samen met `flags.vrienden`). Op 13 december in de app getest met testaccounts op het testproject: sturen, live ontvangen, ongelezen, gelezen, verwijderen, film delen, blokkade. `privacy.html` noemt berichten. |
+| **Review ronde 2** (21 december; gaten uit de review van S1–S6). Database: een verborgen profiel kan zijn eigenaar niet zelf terugzetten; geschorst = geen vriendschapsverzoeken; `reviews_van_film` zonder toekomstdatums en sneller voor vrienden; verbergen zonder botsing bij twee melders tegelijk; automatisch verbergen telt alleen melders met een profiel van 7 dagen of ouder; beheer ziet een kopie van wat er gemeld werd, alles wat nu verborgen of geschorst is (`moderatie_overzicht`) en kan het terugzetten (`maak_zichtbaar`); de meldingenmail gaat hooguit één keer per open stapel (`meldingen_claim`, `meldingen_vrijgeven`); 'Mijn gegevens downloaden' bevat wat de moderatie over je bewaart (`mijn_moderatie`); woordfilter voor naam en bio gelijk aan de app (`tekst_toegestaan`). App: uitloggen wist ook alle sociale geheugens (`bijUitloggen`); chat mist geen bericht dat tijdens het laden binnenkomt en haalt de lijst gebundeld op; lijstnamen en eigen filmtitels van anderen door het woordfilter; geschorst/beheerder na een fout later opnieuw gevraagd. | migratie 17–21 (`moderatie_gaten`, `beheer_overzicht`, `meldingen_mail_rem`, `mijn_moderatie`, `woordfilter_tekst`) met pgTAP-tests (33 + 24 + 11 + 10 + 36), `core/sessie.js`, `features/beheer`, `features/chat`, `features/melden`, `features/vrienden`, `supabase/functions/meldingen-mail`, `test/woordfilter-server.test.js` | 🟡 Lokaal getest (PGlite: alle 17 testbestanden groen; 420 unit-tests; rooktest nl en en zonder fouten). Nog **niet** op het testproject en `meldingen-mail` nog niet opnieuw uitgerold (wacht op akkoord). Het echte project heeft tot en met migratie 12. |
 
 **Wat er nog niet is** (geen code, geen tabellen; hooguit een vlag die uit staat):
 - groepen (`flags.groepen`)
 - pushmeldingen (`flags.push`; `@capacitor/push-notifications` is nog niet geïnstalleerd)
-- reviews van andere gebruikers (alleen de volgorde van de bronnen staat klaar in `features/film/reviewbronnen.js`)
-- films delen in de chat (de filmkaart `ui/filmcard.js` bestaat al)
+- lijsten van anderen melden (review-punt 22: groter dan gedacht, eerst overleggen)
+- een dagelijkse herinnering aan de beheerder als er meldingen open blijven staan (review-punt 19: ontwerp ligt bij Laurens)
 
 **Filmmaatjes** (mensen met een vergelijkbare smaak, alleen op je eigen sterren, alleen als je het aanzet): ⬜ gepland
 als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
@@ -139,7 +140,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 348 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 420 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
 
 ---
 
@@ -147,11 +148,11 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
-2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1 (profielen) en S2 (vrienden, blokkeren), op het testproject.
+2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 (zie hierboven); de database daarvan staat tot en met migratie 16 op het testproject, tot en met 12 op het echte project.
 3. **Release-vlaggen staan nog aan:** `devBackup` en `vriendenDemo`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
-4. **Het privacybeleid is een concept** met invulplekken, en chat, groepen en pushtokens staan er nog niet in.
+4. **Het privacybeleid is een concept** met invulplekken. Profielen, vrienden, reviews, activiteit, chat en moderatie staan erin; groepen en pushtokens nog niet.
 5. **Het uiterlijk is voorlopig** (oud.css). De ontwerpfase komt nog.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
-7. **Nog niet besloten:** de 8 keuzes van fase 2, de keuzes voor deel D (backups, foutmeldingen, Apple-inlog,
-   e-maildomein).
+7. **Nog niet besloten:** de keuzes voor deel D (backups, foutmeldingen, Apple-inlog, e-maildomein). De 8 keuzes van
+   fase 2 zijn op 12 december gemaakt.

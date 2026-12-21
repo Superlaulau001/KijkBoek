@@ -237,3 +237,11 @@ Akkoord nodig: migratie, de secret in GitHub (jij), bestanden verwijderen.
 - Eigen domein voor de mails en het contactadres in `privacy.html`.
 - De punten uit `later.md` onder 'Accounts' (time-out bij uitloggen, records van verwijderde accounts, `site_url`,
   melding bij een geweigerde wijziging).
+- **Realtime alleen met privé kanalen** (review ronde 2, punt 25; op beide projecten, eerst het testproject). De app
+  gebruikt al alleen een privé kanaal (`private: true` in `core/gedeeld/live.js`, met RLS op `realtime.messages`), maar
+  zolang de projectinstelling openbare kanalen toestaat, kan iemand met de publishable key zelf een openbaar kanaal
+  openen en daar berichten over sturen. De schakelaar: Dashboard → Realtime → Settings → 'Allow public access' uit
+  (Channel restrictions: alleen privé). Zonder klikken kan het via de Management API: `PATCH
+  /v1/projects/{ref}/config/realtime` (eerst `GET` op dezelfde URL om de veldnaam te zien), met een persoonlijk
+  toegangstoken dat een klein script uit de macOS-sleutelhanger leest (nooit via chat of opdrachtregel). Let op: elke
+  wijziging verbreekt even alle Realtime-verbindingen. Vraagt akkoord van Laurens (projectinstelling).

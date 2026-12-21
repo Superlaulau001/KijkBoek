@@ -9,7 +9,7 @@ is niet live, dus die naam klopte niet.)
 | | Ophalen | Live |
 | --- | --- | --- |
 | Wat | Profielen, vriendschappen (verzoeken), activiteit, reviews van anderen, groepsleden | Alleen chatberichten en 'typt…' |
-| Hoe | Online-first: ophalen bij het openen van een scherm (Supabase-tabellen met RLS of `security definer`-functies), hooguit een kleine leescache | Supabase Realtime **Broadcast**: een trigger op de berichtentabel stuurt (`realtime.broadcast_changes()`) naar een privé kanaal met RLS op `realtime.messages` |
+| Hoe | Online-first: ophalen bij het openen van een scherm (Supabase-tabellen met RLS of `security definer`-functies), hooguit een kleine leescache | Supabase Realtime **Broadcast**: de serverfuncties zelf (`stuur`, `gelezen`, `verwijder_bericht`, verbergen) sturen met `realtime.send` (via `intern.sein`) een seintje zonder tekst naar het privé kanaal van elk lid, met RLS op `realtime.messages`; de app haalt het bericht daarna op (`live.js`) |
 | Verbinding | Geen vaste verbinding | **Eén kanaal per gebruiker** (niet per chat), alleen zolang de app voorop staat: aan/uit via `core/levensloop.js` (`opVoorgrond`/`opAchtergrond`). Op de achtergrond nemen pushmeldingen het over |
 | Offline | Laatst opgehaalde stand tonen (leescache), met 'geen internet' | Een bericht dat nog niet verstuurd is, blijft zichtbaar als 'wordt verstuurd' en gaat mee zodra het internet terugkomt (`opOnline`) |
 

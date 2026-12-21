@@ -193,3 +193,15 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
   Mislukt dat, dan komt de melding pas mee bij de volgende. Later: een dagelijkse cron die de functie ook aanroept.
 - **Woordfilter:** de lijst is bewust kort (nl + en). Uitbreiden als er echte meldingen binnenkomen; geen AI-filter.
 - **Beheerscherm:** bewust eenvoudig (geen zoeken, geen geschiedenis van afgehandelde meldingen). Ontwerpfase.
+
+## Review ronde 2 (21 december)
+
+- **Oude mailfuncties opruimen:** `meldingen_te_mailen` en `meldingen_gemaild` (migratie 16) zijn vervangen door
+  `meldingen_claim` en `meldingen_vrijgeven` (migratie 19). Ze blijven bestaan tot de nieuwe `meldingen-mail` op
+  beide projecten is uitgerold; daarna mogen ze weg met een kleine migratie (en hun tests in `beheer.test.sql`).
+- **Lijsten melden** (punt 22): nog niet gebouwd, eerst overleggen (raakt `meld`, de kopie-trigger, `open_meldingen`,
+  `moderatie_overzicht`, de opruim-cron, `lijsten_van`, `activiteit`, melden en beheer in de app, privacy).
+- **Dagelijkse herinnering aan de beheerder** (punt 19, vervangt het 'mail als vangnet'-punt hierboven): ontwerp ligt
+  bij Laurens; pas bouwen na akkoord.
+- **Woordfilter app = server:** `test/woordfilter-server.test.js` vergelijkt de lijsten. Een nieuw woord = de lijst in
+  `core/moderatie/woordfilter.js` aanpassen én een nieuwe migratie die `intern.tekst_toegestaan` opnieuw maakt.

@@ -63,6 +63,10 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
      database, verhogen = één kleine migratie, geen app-update). Je voegt alleen je eigen vrienden toe; leden hoeven
      niet onderling bevriend te zijn en zien elkaars weergavenaam. Geblokkeerde mensen komen nooit samen in een groep.
      Uitnodigen via een link komt later (eigen domein + Apple Developer-account).
+     **Taak bij het bouwen (S8, uit review ronde 2, punt 24):** `intern.mijn_berichten` (migratie 13,
+     `20261213120000_chat.sql`, r. 328) koppelt elk eigen bericht aan 'de ander' via `gesprek_leden`. In een 1-op-1-gesprek
+     is dat één rij, maar in een groep komt elk bericht één keer per ander lid terug (en telt het mee voor de grens van
+     1.000). Bij de groepen ombouwen: per bericht één rij, met de groepsnaam in plaats van een gebruikersnaam.
    - **Openbare genregroepen** (ná fase 3, samen met de genrequizzen): vrij te joinen, per genre, met **vrije chat én
      een quiz** die Laurens elke dag of week plaatst; na een tijdje valt er iets te winnen. Vraagt zwaardere moderatie
      (melden, verbergen, iemand uit de groep zetten, eventueel moderatoren). Quizvragen vooruit schrijven en de server
@@ -92,8 +96,9 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
 - **Ophalen** (online-first, kleine cache): profielen, vriendschappen, activiteit, reviews van anderen. Ophalen bij
   het openen van een scherm; geen live verbinding nodig.
 - **Live** (Supabase Realtime): alleen chat en 'typt…'. Supabase raadt **Broadcast** aan (schaalt beter en veiliger
-  dan Postgres Changes): een trigger op de berichtentabel stuurt via `realtime.broadcast_changes()` naar een privé
-  kanaal, met RLS op `realtime.messages`. Eén kanaal per gebruiker, alleen zolang de app voorop staat (core/levensloop);
+  dan Postgres Changes): de serverfuncties (`stuur`, `gelezen`, `verwijder_bericht`, verbergen) sturen zelf met
+  `realtime.send` een seintje zonder tekst naar een privé kanaal, met RLS op `realtime.messages` (zo gebouwd in S7a;
+  geen trigger met `broadcast_changes`). Eén kanaal per gebruiker, alleen zolang de app voorop staat (core/levensloop);
   op de achtergrond nemen pushmeldingen het over.
 - Waarom zo zuinig: het gratis plan staat 200 verbindingen tegelijk toe, Pro 500 (10.000 zonder bestedingslimiet);
   100 berichten per seconde gratis, 500 met Pro (Supabase-documentatie, 11 december).
