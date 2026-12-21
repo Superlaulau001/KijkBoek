@@ -6,6 +6,12 @@
 //   nog geen mail ging, claimt ze in één stap (twee aanroepen tegelijk mailen nooit hetzelfde), en mailt niet zolang er
 //   nog open meldingen zijn waarover al gemaild is: hooguit één mail per keer dat de beheerder alles afhandelde.
 //   Mislukt de mail, dan geeft hij ze weer vrij (meldingen_vrijgeven) en gaan ze met de volgende aanroep mee.
+// - Herinnering (migratie 22): elke ochtend belt de database (pg_cron + pg_net) deze functie zonder sessie, maar alleen
+//   als er iets ligt. Zonder sessie doet de functie alleen de herinnering; de database beslist ook dan
+//   (meldingen_herinnering_claim): hooguit één per 23 uur, en nog niet gemailde meldingen gaan mee. Iemand anders die
+//   de functie zonder sessie aanroept, krijgt dus nooit meer mail de deur uit dan dat.
+// - Het eigen adres (cfg.projectUrl, SUPABASE_URL) schrijft de functie één keer per instantie in de database
+//   (zet_project_url): zo weet de cron waarheen, zonder dat iemand per project iets invult.
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
 //   is. Die ziet de beheerder alleen in de app (Instellingen → Meldingen), waar de server controleert of hij beheerder is.
 // - Instellingen (secrets van de functie, nooit in git): BREVO_API_KEY, BEHEER_EMAIL, MAIL_AFZENDER. Ontbreekt er
@@ -35,24 +41,55 @@ export function maakMail(meldingen, appNaam = 'de app') {
   };
 }
 
-/** req: Request; admin: Supabase-client met de secret key; cfg: {brevoKey, naar, van, appNaam}; stuur: fetch. */
+/** De herinnering: alle open meldingen, per soort. meldingen: [{soort}] */
+export function maakHerinnering(meldingen, appNaam = 'de app') {
+  const per = {};
+  for (const m of meldingen) per[m.soort] = (per[m.soort] || 0) + 1;
+  const n = meldingen.length;
+  const regels = Object.entries(per).sort().map(([s, k]) => `- ${k} × ${SOORT[s] || s}`);
+  return {
+    onderwerp: `${appNaam}: nog ${n} open ${n === 1 ? 'melding' : 'meldingen'}`,
+    tekst: [`Herinnering: er ${n === 1 ? 'staat' : 'staan'} nog ${n} ${n === 1 ? 'melding' : 'meldingen'} open:`, ...regels, '',
+      'Bekijk en handel ze af in de app: Instellingen → Meldingen.',
+      'Deze herinnering komt hooguit één keer per dag, zolang er meldingen open blijven staan.'].join('\n')
+  };
+}
+
+let adresGezet = '';
+/** Het eigen adres één keer per instantie in de database zetten (voor de cron). Mislukt het, dan de volgende keer weer. */
+async function zetAdres(admin, url) {
+  if (!url || adresGezet === url) return;
+  try {
+    const r = await admin.rpc('zet_project_url', { url });
+    if (r.error) console.error('zet_project_url:', r.error.message); else adresGezet = url;
+  } catch (e) { console.error('zet_project_url:', e && e.message) }
+}
+/** Alleen voor de tests. */
+export function vergeetAdres() { adresGezet = '' }
+
+/** req: Request; admin: Supabase-client met de secret key; cfg: {brevoKey, naar, van, appNaam, projectUrl}; stuur: fetch. */
 export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return antwoord(405, { fout: 'methode' });
-  const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('Authorization') || '');
-  if (!m) return antwoord(401, { fout: 'niet-ingelogd' });
-  try {
-    const { data, error } = await admin.auth.getUser(m[1]);
-    if (error || !data || !data.user) return antwoord(401, { fout: 'niet-ingelogd' });
-  } catch (e) { return antwoord(503, { fout: 'auth' }) }
+  const kop = req.headers.get('Authorization');
+  const m = /^Bearer\s+(\S+)$/i.exec(kop || '');
+  if (kop && !m) return antwoord(401, { fout: 'niet-ingelogd' });
+  if (m) {   // met sessie: de app, na een melding
+    try {
+      const { data, error } = await admin.auth.getUser(m[1]);
+      if (error || !data || !data.user) return antwoord(401, { fout: 'niet-ingelogd' });
+    } catch (e) { return antwoord(503, { fout: 'auth' }) }
+  }
+  const herinnering = !m;   // zonder sessie: de dagelijkse herinnering (de cron)
+  await zetAdres(admin, cfg && cfg.projectUrl);
   if (!cfg || !cfg.brevoKey || !cfg.naar || !cfg.van) return antwoord(200, { ok: true, mail: 'uit' });
 
-  const lijst = await admin.rpc('meldingen_claim');
-  if (lijst.error) { console.error('meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
+  const lijst = await admin.rpc(herinnering ? 'meldingen_herinnering_claim' : 'meldingen_claim');
+  if (lijst.error) { console.error(herinnering ? 'meldingen_herinnering_claim:' : 'meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
   const meldingen = lijst.data || [];
   if (!meldingen.length) return antwoord(200, { ok: true, n: 0 });
 
-  const { onderwerp, tekst } = maakMail(meldingen, cfg.appNaam);
+  const { onderwerp, tekst } = herinnering ? maakHerinnering(meldingen, cfg.appNaam) : maakMail(meldingen, cfg.appNaam);
   let gelukt = false;
   try {
     const r = await stuur(BREVO, {
@@ -63,9 +100,11 @@ export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
     if (r.ok) gelukt = true; else console.error('Brevo:', r.status);
   } catch (e) { console.error('Brevo:', e && e.message) }
   if (!gelukt) {
-    const terug = await admin.rpc('meldingen_vrijgeven', { ids: meldingen.map(x => x.id) });
-    if (terug.error) console.error('meldingen_vrijgeven:', terug.error.message);
+    const terug = herinnering
+      ? await admin.rpc('meldingen_herinnering_vrijgeven', { ids: meldingen.filter(x => x.nieuw).map(x => x.id) })
+      : await admin.rpc('meldingen_vrijgeven', { ids: meldingen.map(x => x.id) });
+    if (terug.error) console.error('vrijgeven:', terug.error.message);
     return antwoord(502, { fout: 'mail' });
   }
-  return antwoord(200, { ok: true, n: meldingen.length });
+  return antwoord(200, herinnering ? { ok: true, n: meldingen.length, herinnering: true } : { ok: true, n: meldingen.length });
 }

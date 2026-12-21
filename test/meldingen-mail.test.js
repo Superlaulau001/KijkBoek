@@ -1,13 +1,13 @@
 // Edge Function meldingen-mail (supabase/functions/meldingen-mail/mail.js) met een nep-admin-client en nep-Brevo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mailMeldingen, maakMail } from '../supabase/functions/meldingen-mail/mail.js';
+import { mailMeldingen, maakMail, maakHerinnering, vergeetAdres } from '../supabase/functions/meldingen-mail/mail.js';
 
 const CFG = { brevoKey: 'sleutel', naar: 'beheer@test.invalid', van: 'app@test.invalid', appNaam: 'TestApp' };
 function nepAdmin({ meldingen = [], gebruiker = { id: 'acc-1' } } = {}) {
-  const log = [], open = meldingen.map(m => ({ ...m }));
+  const log = [], open = meldingen.map(m => ({ ...m })), stand = { herinnering: null, url: null };
   return {
-    log,
+    log, stand,
     auth: { getUser: async t => (log.push(['getUser', t]), gebruiker ? { data: { user: gebruiker }, error: null } : { data: { user: null }, error: { message: 'x' } }) },
     open,
     // zoals meldingen_claim (migratie 19): niets zolang er gemailde open meldingen zijn, anders de rest in één keer claimen
@@ -19,6 +19,16 @@ function nepAdmin({ meldingen = [], gebruiker = { id: 'acc-1' } } = {}) {
         return { data: nu.map(({ id, soort, reden }) => ({ id, soort, reden })), error: null };
       }
       if (naam === 'meldingen_vrijgeven') { for (const m of open) if (args.ids.includes(m.id)) m.gemaild = false; return { data: args.ids.length, error: null } }
+      // zoals meldingen_herinnering_claim (migratie 22): hooguit één per 23 uur, alleen als er iets ligt (hier: iets open)
+      if (naam === 'meldingen_herinnering_claim') {
+        const nogOpen = open.filter(m => !m.klaar);
+        if (stand.herinnering != null || !nogOpen.length) return { data: [], error: null };
+        stand.herinnering = Date.now();
+        const rij = m => { const nieuw = !m.gemaild; m.gemaild = true; return { id: m.id, soort: m.soort, nieuw } };
+        return { data: nogOpen.map(rij), error: null };
+      }
+      if (naam === 'meldingen_herinnering_vrijgeven') { stand.herinnering = null; for (const m of open) if (args.ids.includes(m.id)) m.gemaild = false; return { data: args.ids.length, error: null } }
+      if (naam === 'zet_project_url') { stand.url = args.url; return { data: null, error: null } }
       return { data: null, error: { message: 'onbekend' } };
     }
   };
@@ -70,12 +80,48 @@ test('rem: geen nieuwe mail zolang er gemailde meldingen open staan; twee aanroe
   assert.equal(b.mails.length, 2); assert.equal(b.mails[1].body.subject, 'TestApp: 1 nieuwe melding');
 });
 
-test('zonder instellingen of zonder sessie: niets', async () => {
+test('zonder instellingen of met een ongeldige sessie: niets', async () => {
   const admin = nepAdmin({ meldingen: M }), b = nepBrevo();
   const uit = await mailMeldingen(verzoek(), { admin, cfg: { ...CFG, brevoKey: '' }, stuur: b.stuur });
   assert.deepEqual(await uit.json(), { ok: true, mail: 'uit' });
-  assert.equal((await mailMeldingen(verzoek(null), { admin, cfg: CFG, stuur: b.stuur })).status, 401);
+  assert.equal((await mailMeldingen(verzoek('Basic xyz'), { admin, cfg: CFG, stuur: b.stuur })).status, 401);
   assert.equal((await mailMeldingen(verzoek(), { admin: nepAdmin({ meldingen: M, gebruiker: null }), cfg: CFG, stuur: b.stuur })).status, 401);
   assert.equal((await mailMeldingen(new Request('https://x/', { method: 'GET' }), { admin, cfg: CFG, stuur: b.stuur })).status, 405);
   assert.equal(b.mails.length, 0); assert.ok(!admin.log.some(([n]) => n === 'meldingen_claim'));
+});
+
+test('herinnering (zonder sessie, van de cron): alle open meldingen, hooguit één keer; met sessie geen herinnering', async () => {
+  const admin = nepAdmin({ meldingen: M }), b = nepBrevo();
+  await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: b.stuur });   // de gewone mail: alle drie gemaild
+  admin.open.push({ id: 'm4', soort: 'profiel', reden: 'spam' });          // komt binnen, maar de mail wacht (rem)
+  assert.deepEqual(await (await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: b.stuur })).json(), { ok: true, n: 0 }, 'met sessie: geen herinnering');
+  assert.ok(!admin.log.some(([n]) => n === 'meldingen_herinnering_claim'));
+  const [r1, r2] = await Promise.all([mailMeldingen(verzoek(null), { admin, cfg: CFG, stuur: b.stuur }), mailMeldingen(verzoek(null), { admin, cfg: CFG, stuur: b.stuur })]);
+  assert.deepEqual([(await r1.json()).n, (await r2.json()).n].sort(), [0, 4], 'twee tegelijk: één herinnering');
+  assert.equal(b.mails.length, 2);
+  assert.equal(b.mails[1].body.subject, 'TestApp: nog 4 open meldingen');
+  assert.match(b.mails[1].body.textContent, /2 × review/); assert.match(b.mails[1].body.textContent, /1 × profiel/);
+  assert.doesNotMatch(b.mails[1].body.textContent, /haat|spam/);
+  assert.ok(admin.open.every(m => m.gemaild), 'de wachtende m4 is meegenomen');
+});
+
+test('herinnering mislukt: alleen de nieuwe weer vrij, en de tijd terug', async () => {
+  const admin = nepAdmin({ meldingen: M }), b = nepBrevo(false);
+  admin.open[0].gemaild = true;   // m1 was al gemaild, m2 en m3 nog niet
+  const r = await mailMeldingen(verzoek(null), { admin, cfg: CFG, stuur: b.stuur });
+  assert.equal(r.status, 502);
+  assert.deepEqual(admin.log.at(-1), ['meldingen_herinnering_vrijgeven', { ids: ['m2', 'm3'] }]);
+  assert.equal(admin.stand.herinnering, null);
+  const goed = nepBrevo();
+  assert.deepEqual(await (await mailMeldingen(verzoek(null), { admin, cfg: CFG, stuur: goed.stuur })).json(), { ok: true, n: 3, herinnering: true });
+});
+
+test('het eigen adres: één keer per instantie in de database (voor de cron)', async () => {
+  vergeetAdres();
+  const admin = nepAdmin({ meldingen: [] }), b = nepBrevo(), cfg = { ...CFG, projectUrl: 'https://voorbeeld.supabase.co' };
+  await mailMeldingen(verzoek(), { admin, cfg, stuur: b.stuur });
+  await mailMeldingen(verzoek(null), { admin, cfg, stuur: b.stuur });
+  assert.equal(admin.stand.url, 'https://voorbeeld.supabase.co');
+  assert.equal(admin.log.filter(([n]) => n === 'zet_project_url').length, 1);
+  assert.equal(maakHerinnering([M[0]]).onderwerp, 'de app: nog 1 open melding');
 });

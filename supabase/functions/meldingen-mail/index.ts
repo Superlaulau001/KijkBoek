@@ -19,7 +19,8 @@ const cfg = {
   brevoKey: Deno.env.get('BREVO_API_KEY') ?? '',
   naar: Deno.env.get('BEHEER_EMAIL') ?? '',
   van: Deno.env.get('MAIL_AFZENDER') ?? '',
-  appNaam: Deno.env.get('APP_NAAM') ?? ''
+  appNaam: Deno.env.get('APP_NAAM') ?? '',
+  projectUrl: Deno.env.get('SUPABASE_URL') ?? ''   // het eigen adres, voor de dagelijkse herinnering (migratie 22)
 };
 
 Deno.serve(req => mailMeldingen(req, { admin, cfg }));

@@ -144,6 +144,7 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 | `ben_ik_beheerder()`, `open_meldingen()`, `handel_af(soort, doel, besluit)`, `hef_schorsing_op(naam)` | alleen voor beheerders: open meldingen met een kopie van wat er gemeld werd; verbergen, terugzetten, laten of schorsen |
 | `moderatie_overzicht()`, `maak_zichtbaar(soort, doel)` | alleen voor beheerders: alles wat nu verborgen of geschorst is (ook zonder open melding), en dat weer zichtbaar maken (migratie 18) |
 | `meldingen_claim()`, `meldingen_vrijgeven(ids)` | alleen voor de Edge Function `meldingen-mail` (service_role): hooguit één mail per open stapel; mislukt de mail, dan weer vrijgeven (migratie 19) |
+| `meldingen_herinnering_claim()`, `meldingen_herinnering_vrijgeven(ids)`, `zet_project_url(url)` | alleen voor `meldingen-mail`: de dagelijkse herinnering (hooguit één per 23 uur, alle open meldingen) en het eigen adres van het project. Elke ochtend roept `intern.herinner_beheerder()` (pg_cron + pg_net) de functie aan, alleen als er iets ligt (migratie 22) |
 
 ## 4. Live (chat)
 

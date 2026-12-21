@@ -201,7 +201,8 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
   beide projecten is uitgerold; daarna mogen ze weg met een kleine migratie (en hun tests in `beheer.test.sql`).
 - **Lijsten melden** (punt 22): nog niet gebouwd, eerst overleggen (raakt `meld`, de kopie-trigger, `open_meldingen`,
   `moderatie_overzicht`, de opruim-cron, `lijsten_van`, `activiteit`, melden en beheer in de app, privacy).
-- **Dagelijkse herinnering aan de beheerder** (punt 19, vervangt het 'mail als vangnet'-punt hierboven): ontwerp ligt
-  bij Laurens; pas bouwen na akkoord.
+- **Dagelijkse herinnering aan de beheerder** (punt 19, vervangt het 'mail als vangnet'-punt hierboven): gebouwd in
+  migratie 22 (pg_cron + pg_net, adres zet de functie zelf). Nadeel bewust geaccepteerd: de functie is zonder sessie
+  aan te roepen; dat geeft hooguit één herinnering per 23 uur, nooit meer mail.
 - **Woordfilter app = server:** `test/woordfilter-server.test.js` vergelijkt de lijsten. Een nieuw woord = de lijst in
   `core/moderatie/woordfilter.js` aanpassen én een nieuwe migratie die `intern.tekst_toegestaan` opnieuw maakt.

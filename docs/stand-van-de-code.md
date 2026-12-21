@@ -97,7 +97,6 @@ is per functie opgedeeld.
 - groepen (`flags.groepen`)
 - pushmeldingen (`flags.push`; `@capacitor/push-notifications` is nog niet geïnstalleerd)
 - lijsten van anderen melden (review-punt 22: groter dan gedacht, eerst overleggen)
-- een dagelijkse herinnering aan de beheerder als er meldingen open blijven staan (review-punt 19: ontwerp ligt bij Laurens)
 
 **Filmmaatjes** (mensen met een vergelijkbare smaak, alleen op je eigen sterren, alleen als je het aanzet): ⬜ gepland
 als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
