@@ -20,7 +20,7 @@ const getal = x => (x == null ? null : Number(x));
 export const naarBericht = r => ({
   id: r.id, volgnr: getal(r.volgnr), vanMij: !!r.van_mij, gebruikersnaam: r.gebruikersnaam ?? null,
   weergavenaam: r.weergavenaam ?? null, tekst: r.tekst ?? '', filmId: getal(r.film_id),
-  moment: Date.parse(r.created_at) || 0, verwijderd: !!r.verwijderd
+  moment: Date.parse(r.created_at) || 0, verwijderd: !!r.verwijderd, verborgen: !!r.verborgen
 });
 
 /** Een rij uit gesprekken() → een gesprek voor de app. gebruikersnaam null = de ander heeft zijn account verwijderd. */
@@ -30,7 +30,7 @@ export const naarGesprek = r => ({
   anderGelezenTot: getal(r.ander_gelezen_tot) ?? 0,
   laatste: {
     volgnr: getal(r.laatste_volgnr), vanMij: !!r.laatste_van_mij, tekst: r.laatste_tekst ?? '', filmId: getal(r.laatste_film_id),
-    verwijderd: !!r.laatste_verwijderd, moment: Date.parse(r.laatste_moment) || 0
+    verwijderd: !!r.laatste_verwijderd, verborgen: !!r.laatste_verborgen, moment: Date.parse(r.laatste_moment) || 0
   }
 });
 

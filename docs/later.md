@@ -179,10 +179,17 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 
 - ~~**Volgorde bij livegang:** eerst migratie 11 op het echte project, pas daarna `flags.reviews` aan.~~ Migratie 11 staat
   sinds 13 december op het echte project; `flags.reviews` blijft uit tot melden en het woordfilter er zijn.
-- **Moderatie vóór livegang:** melden, woordfilter en verbergen bij reviews van anderen (blok moderatie). Nu kun je een
-  vervelende review alleen ontlopen door iemand te blokkeren.
+- ~~**Moderatie vóór livegang:** melden, woordfilter en verbergen bij reviews van anderen.~~ Gebouwd in S6b/S6c (achter
+  `flags.melden`).
 - **Wisselen per review:** op het filmscherm kies je openbaar of privé voor je laatste kijkbeurt. Een oudere kijkbeurt
   met een review kun je nog niet apart wisselen (in de lijst 'Eerder gekeken' staat alleen 'openbaar'). Ontwerpfase.
 - **Van vrienden** toont de sheet de nieuwste 50 reviews onder een film (geen 'meer'); van anderen per 20.
 - **Ontwerpfase:** de keuze, de vraag (nu een kaart bovenaan de Vrienden-tab) en de reviewlijst zijn bewust eenvoudig.
 
+
+## Moderatie (S6, 21 december)
+
+- **Mail als vangnet:** de mail naar de beheerder gaat nu alleen als iemand meldt (de app roept `meldingen-mail` aan).
+  Mislukt dat, dan komt de melding pas mee bij de volgende. Later: een dagelijkse cron die de functie ook aanroept.
+- **Woordfilter:** de lijst is bewust kort (nl + en). Uitbreiden als er echte meldingen binnenkomen; geen AI-filter.
+- **Beheerscherm:** bewust eenvoudig (geen zoeken, geen geschiedenis van afgehandelde meldingen). Ontwerpfase.

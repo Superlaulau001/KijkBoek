@@ -4,6 +4,8 @@
 import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { meldKnop } from '../melden/screen.js';
 import { reviewsAan, heeftProfiel, profielBekend, toonOpenbaar, zorgVoorProfiel, vraagNodig, vraagBezig, aantalOudeReviews } from './logic.js';
 
 /** Onder het reviewveld: 'Openbare review' / 'Alleen voor mij'. c = staat van het filmscherm; herteken na het laden van je profiel. */
@@ -26,14 +28,14 @@ const sterren = r => (r ? t('reviews.sterren', { c: fmtR(r) }) : '');
 /** Een review van iemand anders onder een film: naam (tik = profiel), cijfer, datum en tekst. vriend: 'Vriend' erbij. */
 export function reviewVanAnder(r, { vriend = false } = {}) {
   const meta = [vriend ? t('reviews.vriend') : '@' + esc(r.gebruikersnaam), sterren(r.r), r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ');
-  return `<article class="rev open"><div class="rh"><button class="rv-naam" data-vriend="${esc(r.gebruikersnaam)}"><b>${esc(r.weergavenaam)}</b></button><small>${meta}</small></div><p class="rt">${esc(r.rev)}</p></article>`;
+  return `<article class="rev open"><div class="rh"><button class="rv-naam" data-vriend="${esc(r.gebruikersnaam)}"><b>${esc(r.weergavenaam)}</b></button><small>${meta}</small></div><p class="rt">${esc(maskeer(r.rev))}</p>${meldKnop({ soort: 'review', doel: r.id, wie: r.gebruikersnaam })}</article>`;
 }
 
-/** Een review in het profiel van iemand: filmtitel (tik = film, niet bij eigen films), cijfer, datum en tekst. */
-export function reviewInProfiel(r) {
+/** Een review in het profiel van iemand (naam): filmtitel (tik = film, niet bij eigen films), cijfer, datum, tekst en 'Melden'. */
+export function reviewInProfiel(r, naam = null) {
   const titel = `<b>${esc(r.titel || t('ui.onbekendeFilm'))}</b>`;
   const kop = r.custom ? titel : `<button class="rv-naam" data-open="${r.id}">${titel}</button>`;
-  return `<article class="rev open"><div class="rh">${kop}<small>${[sterren(r.r), r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(r.rev)}</p></article>`;
+  return `<article class="rev open"><div class="rh">${kop}<small>${[sterren(r.r), r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(maskeer(r.rev))}</p>${naam ? meldKnop({ soort: 'review', doel: r.kb, wie: naam }) : ''}</article>`;
 }
 
 /** Kaart met de eenmalige vraag (bovenaan de Vrienden-tab), of '' als die niet (meer) nodig is. */

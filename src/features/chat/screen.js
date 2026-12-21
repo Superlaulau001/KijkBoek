@@ -11,6 +11,9 @@ import { button } from '../../ui/button.js';
 import { poster, phHtml } from '../film/parts.js';
 import { gesprekkenStand, laadGesprekken, berichtenStand, infoVan, laadBerichten } from './logic.js';
 import { MAX_TEKENS } from '../../core/gedeeld/chat.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { meldKnop } from '../melden/screen.js';
+import { meldenAan } from '../melden/logic.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const naamVan = i => (i && i.gebruikersnaam ? i.weergavenaam || i.gebruikersnaam : tk('verwijderdAccount'));
@@ -21,8 +24,9 @@ export const foutTekst = f => tk('fout.' + (['niet-gevonden', 'geen-vriend', 'ka
 function voorproef(l) {
   const x = l.laatste, jij = x.vanMij ? tk('jij') : '';
   if (x.verwijderd) return jij + tk('verwijderd');
+  if (x.verborgen) return jij + tk('verborgen');
   if (x.filmId != null && !x.tekst) return jij + tk('film', { t: titelVan(x.filmId) });
-  return jij + x.tekst;
+  return jij + (x.vanMij ? x.tekst : maskeer(x.tekst));
 }
 
 /** De gesprekken onder 'Chats' in de Vrienden-tab. */
@@ -65,21 +69,25 @@ function onder(b, gelezen) {
   return gelezen ? `<small class="ch-stand">${tk('gelezen')}</small>` : '';
 }
 
-/** Eén bericht. Een eigen bericht kun je aantikken (tekst: de bubbel; film: ⋯) om het te verwijderen. */
+/**
+ * Eén bericht. Aantikken (tekst: de bubbel; film: ⋯): je eigen bericht verwijderen, of dat van de ander melden (S6).
+ */
 function bubbel(b, info, gekozen, gelezen) {
   const kant = b.vanMij ? ' out' : '';
-  const kiesbaar = b.vanMij && !b.verwijderd && b.status !== 'bezig';
+  const kiesbaar = !b.verwijderd && !b.verborgen && b.status !== 'bezig' && (b.vanMij || meldenAan());
   let inhoud;
-  if (b.verwijderd) inhoud = `<div class="bub ch-weg${kant}">${tk('verwijderd')}</div>`;
+  if (b.verwijderd || b.verborgen) inhoud = `<div class="bub ch-weg${kant}">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</div>`;
   else {
     const film = b.filmId != null ? `<div class="bub film${kant}">${filmKaart(b, info, kiesbaar && !b.tekst)}</div>` : '';
-    const binnen = `${esc(b.tekst)}<small class="ch-tijd">${tijd(b.moment)}</small>`;
+    const binnen = `${esc(b.vanMij ? b.tekst : maskeer(b.tekst))}<small class="ch-tijd">${tijd(b.moment)}</small>`;
     const tekst = !b.tekst ? '' : kiesbaar
       ? `<button class="bub ch-tekst${kant}" data-ch-bericht="${esc(b.id)}" aria-expanded="${gekozen === b.id}">${binnen}</button>`
       : `<div class="bub ch-tekst${kant}">${binnen}</div>`;
     inhoud = film + tekst;
   }
-  const weg = gekozen === b.id ? `<button class="linkbtn ch-wegknop" data-ch-weg="${esc(b.id)}">${tk('verwijderen')}</button>` : '';
+  const weg = gekozen !== b.id || !kiesbaar ? ''
+    : b.vanMij ? `<button class="linkbtn ch-wegknop" data-ch-weg="${esc(b.id)}">${tk('verwijderen')}</button>`
+    : meldKnop({ soort: 'bericht', doel: b.id, wie: info?.gebruikersnaam || null, klasse: 'linkbtn ch-wegknop' });
   return `<div class="ch-bericht${kant}">${inhoud}${weg}${b.vanMij ? onder(b, gelezen) : ''}</div>`;
 }
 

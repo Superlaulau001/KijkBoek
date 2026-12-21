@@ -1,0 +1,13 @@
+/* Melden (fase 2, S6b): bewust eenvoudig, de echte vormgeving komt in de ontwerpfase. Alleen variabelen uit tokens.css. */
+.md-redenen { display: flex; flex-direction: column; gap: var(--ruimte-2); margin: var(--ruimte-2) 0 var(--ruimte-3); }
+.md-reden {
+  text-align: left; padding: var(--ruimte-3); border-radius: var(--radius-md);
+  border: 1px solid var(--kleur-rand); background: transparent; color: inherit; font: inherit;
+}
+.md-reden.on { border-color: var(--kleur-accent); box-shadow: inset 0 0 0 1px var(--kleur-accent); }
+.md-fout { color: var(--kleur-fout); }
+.linkbtn.md-knop { margin-left: var(--ruimte-3); }
+.md-geschorst {
+  padding: var(--ruimte-3); border-radius: var(--radius-md); background: var(--kleur-vlak);
+  border: 1px solid var(--kleur-rand); font-size: var(--tekst-sm);
+}

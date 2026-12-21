@@ -1,0 +1,31 @@
+{
+  "knop": "Melden",
+  "titel": { "review": "Review melden", "bericht": "Bericht melden", "profiel": "Profiel melden", "tmdb_review": "Review melden" },
+  "kies": "Waarom meld je dit?",
+  "reden": { "spam": "Spam of reclame", "haat": "Haat of pesten", "seksueel": "Seksueel of naakt", "geweld": "Geweld of bedreiging", "anders": "Iets anders" },
+  "toelichting": "Toelichting (mag leeg)",
+  "uitleg": "Je melding gaat naar de beheerder. {naam} ziet niet wie er meldde.",
+  "uitlegZonderNaam": "Je melding gaat naar de beheerder. De ander ziet niet wie er meldde.",
+  "uitlegTmdb": "Je melding gaat naar de beheerder. Deze review komt van TMDB. Wil je hem zelf niet meer zien? Kies dan Verberg.",
+  "verstuur": "Melden",
+  "bezig": "Bezig…",
+  "klaar": "Bedankt voor je melding",
+  "klaarUitleg": "De beheerder kijkt ernaar. Melden meer mensen hetzelfde, dan verdwijnt het meteen.",
+  "al": "Je had dit al gemeld. De beheerder kijkt ernaar.",
+  "blokkeer": "@{naam} blokkeren",
+  "sluit": "Klaar",
+  "verberg": "Verberg",
+  "verbergLabel": "Deze review verbergen (alleen voor jou)",
+  "verborgen": "Review verborgen. Alleen jij ziet hem niet meer.",
+  "geschorst": "Je account is geschorst na meldingen. Anderen zien je profiel, reviews en berichten niet meer. Je kunt je gegevens nog downloaden of je account verwijderen in Instellingen.",
+  "fout": {
+    "kies-reden": "Kies eerst een reden.",
+    "te-lang": "Hooguit 500 tekens.",
+    "niet-gevonden": "Dit is er niet meer.",
+    "jezelf": "Je eigen bericht, review of profiel kun je niet melden.",
+    "te-veel-vandaag": "Je hebt vandaag al veel gemeld. Probeer het morgen weer.",
+    "geschorst": "Je account is geschorst: melden kan niet.",
+    "offline": "Geen internet. Probeer het zo opnieuw.",
+    "anders": "Melden lukte niet. Probeer het opnieuw."
+  }
+}

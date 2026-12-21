@@ -8,7 +8,7 @@
 import { onthoudenAccount, supabase } from '../auth/index.js';
 import { opVoorgrond, opAchtergrond, isVoorgrond } from '../levensloop.js';
 
-const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd']);
+const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen']);   // verborgen: door moderatie (S6)
 let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit';
 
 /** Hoe staat de verbinding? 'uit' | 'verbinden' | 'verbonden' | 'fout' */

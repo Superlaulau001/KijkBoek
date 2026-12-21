@@ -135,6 +135,7 @@ if (process.env.RELEASE) {
   const { flags } = await import('../src/flags.js');
   if (flags.devBackup) fout('src/flags.js', 0, 'release: devBackup moet uit (backup-export/import en -herinnering zijn alleen voor het bouwen)');
   if (flags.vriendenDemo) fout('src/flags.js', 0, 'release: vriendenDemo moet uit (Apple keurt voorbeeldinhoud af)');
+  if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
   const privacy = readFileSync(join(ROOT, 'public/privacy.html'), 'utf8');
   if (/class="vul"/.test(privacy)) fout('public/privacy.html', 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. [naam dienst] of [e-mailadres])');
 }

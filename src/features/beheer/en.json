@@ -1,0 +1,43 @@
+{
+  "kop": "Moderation",
+  "open": "Handle reports",
+  "uitleg": "Only you see this: you are a moderator.",
+  "titel": "Reports",
+  "laden": "Loading reports…",
+  "geen": "No open reports.",
+  "opnieuw": "Try again",
+  "vernieuw": "Refresh",
+  "soort": {
+    "review": "Review",
+    "bericht": "Chat message",
+    "profiel": "Profile",
+    "tmdb_review": "TMDB review"
+  },
+  "aantal": {
+    "one": "{n} report",
+    "other": "{n} reports"
+  },
+  "van": "by @{naam}",
+  "verwijderdAccount": "account deleted",
+  "geenInhoud": "(no longer visible: deleted)",
+  "verborgen": "Hidden",
+  "geschorst": "Suspended",
+  "film": "View the film",
+  "toelichting": "Details",
+  "verbergen": "Hide",
+  "terugzetten": "Restore",
+  "laten": "Leave as is",
+  "schorsen": "Suspend account",
+  "schorsenZeker": "Sure? Suspend @{naam}",
+  "schorsenUitleg": "Suspended: others no longer see the profile, reviews and messages. The person can still log in, download their data and delete the account.",
+  "opheffen": "Lift suspension",
+  "klaar": "Done",
+  "fout": {
+    "geen-toegang": "You are not (or no longer) a moderator.",
+    "niet-gevonden": "This report no longer exists.",
+    "offline": "No internet connection. Please try again shortly.",
+    "niet-beschikbaar": "Moderation isn't on this server yet.",
+    "anders": "That didn't work. Please try again."
+  },
+  "annuleer": "Cancel"
+}

@@ -20,7 +20,7 @@ export function naarDoc(r) {
   return {
     key: r.key, id: Number(r.film_id), custom: !!r.custom, t: r.custom ? r.t || '' : '',
     rating: r.rating ?? null, fav: r.fav ?? null, watch: !!r.watch,
-    logs: (r.kijkbeurten || []).map(k => ({ d: k.d || '', r: k.r ?? null, at: k.at ?? 0, ...(k.rev ? { rev: k.rev } : {}) }))   // rev: alleen openbare reviews (S4)
+    logs: (r.kijkbeurten || []).map(k => ({ d: k.d || '', r: k.r ?? null, at: k.at ?? 0, ...(k.rev ? { rev: k.rev, kb: k.id ?? null } : {}) }))   // rev: alleen openbare reviews (S4); kb: id van de kijkbeurt, om te melden (S6)
   };
 }
 /** Titel van een film van een ander: eigen film → zijn titel, anders uit de TMDB-cache (kan nog leeg zijn). */
@@ -63,10 +63,10 @@ export function filmsVan(naam, sort = 'cijfer') {
   const { docs } = gegevens(naam); if (!docs) return [];
   return gesorteerd(docs.map(d => ({ ...d, t: titelVan(d) })), sort);
 }
-/** De openbare reviews (de server geeft alleen die tekst mee), nieuwste eerst: [{id, custom, titel, r, d, rev}]. */
+/** De openbare reviews (de server geeft alleen die tekst mee), nieuwste eerst: [{id, custom, titel, r, d, rev, kb}]. */
 export function reviewsVan(naam) {
   const { docs } = gegevens(naam); if (!docs) return [];
-  return docs.flatMap(d => d.logs.filter(l => l.rev).map(l => ({ id: d.id, custom: d.custom, titel: titelVan(d), r: l.r, d: l.d, at: l.at, rev: l.rev })))
+  return docs.flatMap(d => d.logs.filter(l => l.rev).map(l => ({ id: d.id, custom: d.custom, titel: titelVan(d), r: l.r, d: l.d, at: l.at, rev: l.rev, kb: l.kb ?? null })))
     .sort((a, b) => (b.d || '').localeCompare(a.d || '') || (b.at || 0) - (a.at || 0));
 }
 /** De lijsten (nieuwste wijziging maakt niet uit: volgorde van de server). */

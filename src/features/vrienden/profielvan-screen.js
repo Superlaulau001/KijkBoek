@@ -15,6 +15,7 @@ import { persoon, sindsDatum } from './echt-logic.js';
 import { profielVanStand, laadProfielVan, statsVan, filmsVan, lijstenVan, lijstVan, titelVan, reviewsVan, EERST } from './profielvan-logic.js';
 import { reviewsAan } from '../reviews/logic.js';
 import { reviewInProfiel } from '../reviews/screen.js';
+import { meldKnop } from '../melden/screen.js';
 import { chatAan } from '../chat/logic.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
@@ -41,7 +42,7 @@ function lijstenRij(naam) {
 const IN_PROFIEL = 3, PER_KEER = 50;
 function reviewsDeel(naam) {
   const alle = reviewsAan() ? reviewsVan(naam) : []; if (!alle.length) return '';
-  return `<h2 class="sec">${t('reviews.inProfiel')}</h2><div class="revs">${alle.slice(0, IN_PROFIEL).map(reviewInProfiel).join('')}</div>
+  return `<h2 class="sec">${t('reviews.inProfiel')}</h2><div class="revs">${alle.slice(0, IN_PROFIEL).map(r => reviewInProfiel(r, naam)).join('')}</div>
   ${alle.length > IN_PROFIEL ? `<div class="acts">${button({ label: t('reviews.alle', { n: alle.length }), act: 'pvReviews' })}</div>` : ''}`;
 }
 
@@ -49,7 +50,7 @@ function reviewsDeel(naam) {
 export function drawReviewsVan(desc) {
   const alle = reviewsVan(desc.naam), n = desc.n || PER_KEER;
   openSheet(`<h3 class="mq">${esc(t('reviews.vanTitel', { naam: desc.weergavenaam || desc.naam }))}</h3><div class="sub">@${esc(desc.naam)}</div>
-  <div class="revs">${alle.slice(0, n).map(reviewInProfiel).join('')}</div>
+  <div class="revs">${alle.slice(0, n).map(r => reviewInProfiel(r, desc.naam)).join('')}</div>
   ${alle.length > n ? `<button class="more" data-act="pvReviewsMeer">${t('film.revMeer')}</button>` : ''}`, { tall: true });
 }
 
@@ -77,7 +78,7 @@ function onderaan(desc, status, naam) {
   const uit = desc.bezig ? { disabled: 'disabled' } : {};
   if (desc.bevestig === 'blokkeren') return `<p class="small">${tk('blokkerenUitleg', { naam })}</p><div class="acts">${button({ label: tk('blokkerenJa'), act: 'vriendBlokkeer', variant: 'dng', attrs: uit })}</div>`;
   if (desc.bevestig === 'ontvrienden') return `<p class="small">${tk('ontvriendenUitleg', { naam })}</p><div class="acts">${button({ label: tk('ontvriendenJa'), act: 'vriendOntvriend', variant: 'dng', attrs: uit })}</div>`;
-  return `<div class="acts">${status === 'vrienden' ? button({ label: tk('ontvrienden'), act: 'vriendOntvriend' }) : ''}${button({ label: tk('blokkeren'), act: 'vriendBlokkeer', variant: 'dng' })}</div>`;
+  return `<div class="acts">${status === 'vrienden' ? button({ label: tk('ontvrienden'), act: 'vriendOntvriend' }) : ''}${button({ label: tk('blokkeren'), act: 'vriendBlokkeer', variant: 'dng' })}${meldKnop({ soort: 'profiel', doel: desc.naam, wie: desc.naam, klasse: 'btn' })}</div>`;
 }
 
 /** Sheet 'vriend': het profiel van iemand. desc: {naam, bevestig, bezig, n, sort}. herteken: opnieuw tekenen als er iets binnen is. */

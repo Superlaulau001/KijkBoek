@@ -5,7 +5,10 @@
   "opnieuw": "Try again",
   "geen": "No chats yet. Tap 'New chat' or open a friend's profile.",
   "geenVrienden": "You don't have any friends to chat with yet.",
-  "ongelezen": { "one": "1 unread message", "other": "{n} unread messages" },
+  "ongelezen": {
+    "one": "1 unread message",
+    "other": "{n} unread messages"
+  },
   "jij": "You: ",
   "verwijderd": "Message deleted",
   "verwijderdAccount": "Deleted account",
@@ -38,5 +41,6 @@
     "offline": "Not sent: no internet.",
     "niet-beschikbaar": "Chat isn't available yet.",
     "anders": "Not sent."
-  }
+  },
+  "verborgen": "Message hidden"
 }

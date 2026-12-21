@@ -19,5 +19,7 @@ export const FEEDBACK = {
   'maatje-gekozen': { haptic: 'selectie' },  // ander maatje gekozen in Instellingen
   'ingelogd': { haptic: 'gelukt' },          // inlogpoort: ingelogd of account bevestigd
   'bericht-uit': { haptic: 'licht' },        // chat: je bericht is aangekomen op de server
+  'gemeld': { haptic: 'gelukt' },            // melden: je melding is aangekomen
+  'beheer-besluit': { haptic: 'licht' },    // beheer: een melding is afgehandeld
   'fout': { haptic: 'fout' }
 };

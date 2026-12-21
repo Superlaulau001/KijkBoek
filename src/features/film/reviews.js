@@ -12,6 +12,8 @@ import { samenvoegen } from './reviewbronnen.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { onderFilm, meerOnderFilm } from '../reviews/logic.js';
 import { reviewVanAnder } from '../reviews/screen.js';
+import { meldKnop, verbergKnop } from '../melden/screen.js';
+import { tmdbVerborgen } from '../melden/logic.js';
 
 const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, open}
 
@@ -32,6 +34,7 @@ async function loadReviews(id, page) {
     const j = await tmdb(`/movie/${id}/reviews`, { page });
     st.items.push(...(j.results || []).map(r => ({
       a: (r.author_details && r.author_details.name) || r.author || (r.author_details && r.author_details.username) || t('film.revOnbekend'),
+      id: /^[0-9a-f]{24}$/.test(r.id || '') ? r.id : null,   // om te verbergen of te melden (S6)
       u: (r.author_details && r.author_details.username) || '', d: (r.created_at || '').slice(0, 10), c: revText(r.content), url: /^https:\/\//i.test(r.url || '') ? r.url : ''   // alleen echte webadressen (geen javascript:)
     })).filter(r => r.c));
     st.page = j.page || page; st.pages = j.total_pages || 1; st.total = j.total_results || st.items.length;
@@ -52,7 +55,7 @@ function revHtml(r, st) {
   if (r.bron === 'gebruikers') return reviewVanAnder(r, { vriend: r.vriend });
   if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
   const op = st.open && st.open.has(r.i); return `<article class="rev${op ? ' open' : ''}" data-i="${r.i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
-    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}</article>`;
+    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}${verbergKnop(r.id)}${meldKnop({ soort: 'tmdb_review', doel: r.id, filmId: st && st.filmId })}</article>`;
 }
 
 const hertekenVoor = id => () => { const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop() };
@@ -71,7 +74,9 @@ export function drawReviews(desc) {
     if (fout) { openSheet(head + `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
     openSheet(head + `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, true); return;
   }
-  const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })) : [];
+  const weg = st ? tmdbVerborgen(st.items.map(r => r.id).filter(Boolean), hertekenVoor(id)) : new Set();   // verborgen (S6)
+  if (st) st.filmId = id;
+  const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })).filter(r => !weg.has(r.id)) : [];
   const fade = desc.wasLoading; desc.wasLoading = false;
   const lijst = samenvoegen({ eigen, gebruikers, tmdb: tmdbItems });
   const laatsteG = lijst.map(r => r.bron).lastIndexOf('gebruikers');

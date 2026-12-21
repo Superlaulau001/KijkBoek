@@ -1,0 +1,149 @@
+// Fase 2, blok S6b/S6c: woordfilter (maskeren bij het tonen), zelf verborgen TMDB-reviews (6-maandenregel), melden
+// (controle, seintje aan de beheerder alleen bij een nieuwe melding), verborgen TMDB-reviews van de beheerder,
+// geschorst, beheer (één keer vragen, besluit en daarna opnieuw ophalen), verborgen chatberichten.
+// Geen netwerk: een nep-Supabase die de serverfuncties van migratie 15 en 16 nadoet.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+
+const { flags } = await import('../src/flags.js');
+flags.accounts = true; flags.vrienden = true; flags.melden = true;
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+const { maskeer, heeftScheldwoord } = await import('../src/core/moderatie/woordfilter.js');
+const V = await import('../src/core/moderatie/verborgen.js');
+const { DAG } = await import('../src/core/tmdb/bewaar.js');
+const C = await import('../src/core/gedeeld/chat.js');
+const { leesSein } = await import('../src/core/gedeeld/live.js');
+const M = await import('../src/features/melden/logic.js');
+const B = await import('../src/features/beheer/logic.js');
+
+function nepServer({ beheerder = false, geschorst = false, verborgenTmdb = [], meldAntwoord = true, meldFout = null } = {}) {
+  const db = { aanroepen: [], mails: 0, open: [
+    { soort: 'review', doel: 'k1', film_id: null, gebruikersnaam: 'bob_kijkt', aantal: 3, redenen: ['haat'], toelichtingen: ['gemeen'], eerste: '2026-12-20T10:00:00Z', verborgen: true, geschorst: false, inhoud: 'gemene tekst' },
+    { soort: 'profiel', doel: 'u2', film_id: null, gebruikersnaam: 'carla_c', aantal: 1, redenen: ['spam'], toelichtingen: [], eerste: '2026-12-21T10:00:00Z', verborgen: false, geschorst: true, inhoud: 'Carla' }
+  ] };
+  const rpc = async (naam, a) => {
+    db.aanroepen.push([naam, a]);
+    const ok = data => ({ data, error: null });
+    if (naam === 'meld') return meldFout ? { data: null, error: { code: 'P0001', message: meldFout } } : ok(meldAntwoord);
+    if (naam === 'ben_ik_geschorst') return ok(geschorst);
+    if (naam === 'ben_ik_beheerder') return ok(beheerder);
+    if (naam === 'verborgen_tmdb_reviews') return ok(a.ids.filter(id => verborgenTmdb.includes(id)));
+    if (naam === 'open_meldingen') return beheerder ? ok(db.open) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
+    if (naam === 'handel_af') { db.open = db.open.filter(m => !(m.soort === a.soort && m.doel === a.doel)); return ok(1) }
+    if (naam === 'hef_schorsing_op') return ok(true);
+    return { data: null, error: { code: 'PGRST202' } };
+  };
+  const functions = { invoke: async naam => { db.aanroepen.push(['functie:' + naam]); db.mails += 1; return { data: { ok: true }, error: null } } };
+  return { db, client: { rpc, functions } };
+}
+const wacht = (ms = 5) => new Promise(r => setTimeout(r, ms));
+const aanroepen = (s, naam) => s.db.aanroepen.filter(x => x[0] === naam);
+function opnieuw(opts) { const s = nepServer(opts); zetClientVoorTest(s.client); M.vergeetMelden(); B.vergeetBeheer(); return s }
+
+test('woordfilter: scheldwoorden gemaskeerd, gewone filmtekst heel', () => {
+  assert.equal(maskeer('Wat een kankerlijer'), 'Wat een k••••••••••');
+  assert.equal(maskeer('Fucking goed!'), 'F•••••• goed!');
+  assert.equal(maskeer('Die hoeren en die SHIT'), 'Die h••••• en die S•••');
+  assert.equal(maskeer('Kutfilm.'), 'K••••••.');
+  assert.equal(maskeer('die klootzakken'), 'die k••••••••••');
+  for (const heel of ['Een film over kanker en kankeronderzoek', "Hitler en de nazi's in Downfall", 'Mooie kleren', 'Mongol (2007)', 'Shitake en Scunthorpe', 'De kutsu… nee, het kostuum'])
+    assert.equal(maskeer(heel), heel, heel);
+  assert.equal(maskeer(''), ''); assert.equal(maskeer(null), null);
+  assert.ok(heeftScheldwoord('shit')); assert.ok(!heeftScheldwoord('kanker'));
+});
+
+test('zelf verborgen TMDB-reviews: onder kb-t-, en na 180 dagen weer zichtbaar', () => {
+  const nu = Date.UTC(2026, 11, 21);
+  V.verberg('5f1a2b3c4d5e6f7a8b9c0d1e', nu);
+  assert.ok(V.isVerborgen('5f1a2b3c4d5e6f7a8b9c0d1e', nu));
+  assert.ok(!V.isVerborgen('000000000000000000000000', nu));
+  assert.equal(JSON.parse(mem.get('kb-t-verborgen')).at, nu, 'met ophaaldatum: valt onder core/tmdb/bewaar.js');
+  assert.ok(!V.isVerborgen('5f1a2b3c4d5e6f7a8b9c0d1e', nu + 181 * DAG), 'na 6 maanden vergeten');
+  assert.equal(V.aantalVerborgen(nu), 1);
+});
+
+test('melden: eerst een reden, toelichting hooguit 500 tekens; gelukt = seintje aan de beheerder', async () => {
+  const s = opnieuw();
+  assert.deepEqual(await M.verstuurMelding({ soort: 'review', doel: 'k1', reden: null }), { fout: 'kies-reden' });
+  assert.deepEqual(await M.verstuurMelding({ soort: 'review', doel: 'k1', reden: 'haat', toelichting: 'x'.repeat(501) }), { fout: 'te-lang' });
+  assert.equal(aanroepen(s, 'meld').length, 0, 'niets naar de server');
+  assert.deepEqual(await M.verstuurMelding({ soort: 'review', doel: 'k1', reden: 'haat', toelichting: '  gemeen  ' }), { ok: true, nieuw: true });
+  assert.deepEqual(aanroepen(s, 'meld')[0][1], { soort: 'review', doel: 'k1', reden: 'haat', toelichting: 'gemeen', film_id: null });
+  await wacht();
+  assert.equal(s.db.mails, 1, 'de mailfunctie is aangeroepen');
+});
+
+test('melden: al gemeld = geen nieuw seintje; fout van de server komt terug; uit zonder vlag', async () => {
+  let s = opnieuw({ meldAntwoord: false });
+  assert.deepEqual(await M.verstuurMelding({ soort: 'profiel', doel: 'bob_kijkt', reden: 'spam' }), { ok: true, nieuw: false });
+  await wacht(); assert.equal(s.db.mails, 0);
+  s = opnieuw({ meldFout: 'jezelf' });
+  assert.deepEqual(await M.verstuurMelding({ soort: 'profiel', doel: 'anna', reden: 'spam' }), { fout: 'jezelf' });
+  flags.melden = false;
+  assert.equal(M.meldenAan(), false);
+  assert.deepEqual(await M.verstuurMelding({ soort: 'profiel', doel: 'bob', reden: 'spam' }), { fout: 'niet-beschikbaar' });
+  flags.melden = true;
+});
+
+test('TMDB-reviews: zelf verborgen meteen weg, die van de beheerder na één vraag aan de server', async () => {
+  const s = opnieuw({ verborgenTmdb: ['bbbbbbbbbbbbbbbbbbbbbbbb'] });
+  const ids = ['5f1a2b3c4d5e6f7a8b9c0d1e', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc'];
+  let herteken = 0;
+  let weg = M.tmdbVerborgen(ids, () => { herteken += 1 });
+  assert.deepEqual([...weg], ['5f1a2b3c4d5e6f7a8b9c0d1e'], 'je eigen verborgen review meteen');
+  await wacht();
+  assert.equal(herteken, 1);
+  weg = M.tmdbVerborgen(ids, () => { herteken += 1 });
+  assert.deepEqual([...weg].sort(), ['5f1a2b3c4d5e6f7a8b9c0d1e', 'bbbbbbbbbbbbbbbbbbbbbbbb']);
+  assert.equal(aanroepen(s, 'verborgen_tmdb_reviews').length, 1, 'niet nog eens gevraagd');
+});
+
+test('geschorst: één keer gevraagd, hertekenen als het zo is', async () => {
+  const s = opnieuw({ geschorst: true });
+  let herteken = 0;
+  assert.equal(M.isGeschorst(() => { herteken += 1 }), false, 'nog niet bekend');
+  await wacht();
+  assert.equal(herteken, 1);
+  assert.equal(M.isGeschorst(() => {}), true);
+  assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 1);
+});
+
+test('beheer: niets voor wie geen beheerder is', async () => {
+  const s = opnieuw({ beheerder: false });
+  assert.equal(B.isBeheerder(() => {}), false);
+  await wacht();
+  assert.equal(B.isBeheerder(() => {}), false);
+  assert.equal(aanroepen(s, 'ben_ik_beheerder').length, 1, 'één keer gevraagd');
+});
+
+test('beheer: meldingen ophalen, besluit, daarna opnieuw ophalen; schorsing opheffen op gebruikersnaam', async () => {
+  const s = opnieuw({ beheerder: true });
+  let herteken = 0;
+  B.isBeheerder(() => { herteken += 1 }); await wacht();
+  assert.equal(B.isBeheerder(() => {}), true); assert.equal(herteken, 1);
+  assert.equal(B.meldingenStand().stand, 'laden');
+  await B.laadMeldingen(() => {});
+  const st = B.meldingenStand();
+  assert.equal(st.stand, 'ok'); assert.equal(st.lijst.length, 2);
+  assert.deepEqual({ ...st.lijst[0], eerste: 0 }, { soort: 'review', doel: 'k1', filmId: null, gebruikersnaam: 'bob_kijkt', aantal: 3, redenen: ['haat'],
+    toelichtingen: ['gemeen'], eerste: 0, verborgen: true, geschorst: false, inhoud: 'gemene tekst' });
+  assert.deepEqual(await B.besluit('review:k1', 'laten', () => {}), { ok: true });
+  assert.deepEqual(aanroepen(s, 'handel_af')[0][1], { soort: 'review', doel: 'k1', besluit: 'laten' });
+  assert.equal(B.meldingenStand().lijst.length, 1, 'opnieuw opgehaald');
+  assert.deepEqual(await B.besluit('profiel:u2', 'opheffen', () => {}), { ok: true });
+  assert.deepEqual(aanroepen(s, 'hef_schorsing_op')[0][1], { naam: 'carla_c' });
+  assert.deepEqual(await B.besluit('bestaat:niet', 'laten', () => {}), { fout: 'ongeldig' });
+});
+
+test('chat: verborgen berichten en het seintje daarvoor', () => {
+  assert.equal(C.naarBericht({ id: 'x', volgnr: 1, tekst: '', verborgen: true }).verborgen, true);
+  assert.equal(C.naarGesprek({ id: 'g', laatste_verborgen: true }).laatste.verborgen, true);
+  assert.deepEqual(leesSein({ event: 'verborgen', payload: { g: 'g1', v: 4 } }), { soort: 'verborgen', gesprek: 'g1', volgnr: 4 });
+});

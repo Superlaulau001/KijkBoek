@@ -13,6 +13,8 @@ import { activiteitHtml } from './activiteit-screen.js';
 import { S } from '../../core/shell.js';
 import { chatAan, ongelezenTotaal } from '../chat/logic.js';
 import { chatsHtml } from '../chat/screen.js';
+import { isGeschorst } from '../melden/logic.js';
+import { geschorstMelding } from '../melden/screen.js';
 
 const fout = f => t('vrienden.echt.fout.' + f);
 const knop = (label, attr, naam, variant = '') => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: naam } });
@@ -48,7 +50,8 @@ export function viewEcht(m, herteken) {
   if (s.stand === 'geen-profiel') return zetHtml(m, `<h2 class="sec">${t('vrienden.echt.geenProfielKop')}</h2><p class="small">${t('vrienden.echt.geenProfiel')}</p>
     <div class="acts">${button({ label: t('vrienden.echt.profielMaken'), act: 'profielMaken', variant: 'pri' })}</div>`);
   const z = zoekStand();
-  const melding = s.fout ? `<div class="notice"><span>${fout(s.fout)}</span><button data-act="vriendenOpnieuw">${t('vrienden.echt.opnieuw')}</button></div>` : '';
+  const melding = (isGeschorst(herteken) ? geschorstMelding() : '')   // S6: je account is geschorst
+    + (s.fout ? `<div class="notice"><span>${fout(s.fout)}</span><button data-act="vriendenOpnieuw">${t('vrienden.echt.opnieuw')}</button></div>` : '');
   const zoeken = `<h2 class="sec">${t('vrienden.echt.toevoegen')}</h2>
     <input class="field" id="vr-zoek" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
       placeholder="${esc(t('vrienden.echt.zoekPlaats'))}" aria-label="${esc(t('vrienden.echt.zoekLabel'))}" value="${esc(z.tekst || '')}">

@@ -7,6 +7,8 @@ import { t, fmtRelative } from '../../core/i18n/index.js';
 import { avatar } from '../../ui/avatar.js';
 import { starI } from '../../ui/icon.js';
 import { button } from '../../ui/button.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { meldKnop } from '../melden/screen.js';
 import { poster, phHtml } from '../film/parts.js';
 import { activiteitStand, laadActiviteit, titelVan } from './activiteit-logic.js';
 
@@ -26,7 +28,7 @@ export function itemHtml(a) {
     : tk(a.soort, { t: `<b>${esc(titel)}</b>` });
   const ster = a.soort === 'kijkbeurt' && a.r ? ` <span class="vr-act-ster">${starI}${fmtR(a.r)}</span>` : '';
   return `<div class="act vr-act"><button class="vr-act-wie" data-vriend="${esc(a.gebruikersnaam)}" aria-label="${esc(a.weergavenaam)}">${avatar(a.weergavenaam, a.gebruikersnaam)}</button>
-    <div class="tx"><b>${esc(a.weergavenaam)}</b> ${zin}${ster}${a.rev ? `<q>${esc(a.rev)}</q>` : ''}<small>${fmtRelative(a.moment)}</small></div>
+    <div class="tx"><b>${esc(a.weergavenaam)}</b> ${zin}${ster}${a.rev ? `<q>${esc(maskeer(a.rev))}</q>` : ''}<small>${fmtRelative(a.moment)}</small>${a.rev ? meldKnop({ soort: 'review', doel: a.id, wie: a.gebruikersnaam }) : ''}</div>
     ${a.soort === 'lijst' ? '' : filmRechts(a, titel)}</div>`;
 }
 

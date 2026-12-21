@@ -1,0 +1,7 @@
+/* Beheer (fase 2, S6c): bewust eenvoudig. Alleen variabelen uit tokens.css. */
+.bh-lijst { display: flex; flex-direction: column; gap: var(--ruimte-3); margin-top: var(--ruimte-3); }
+.bh-item { padding: var(--ruimte-3); border-radius: var(--radius-md); border: 1px solid var(--kleur-rand); }
+.bh-inhoud { white-space: pre-wrap; padding: var(--ruimte-2) var(--ruimte-3); border-left: 2px solid var(--kleur-rand); }
+.bh-label { font-size: var(--tekst-xs); color: var(--kleur-fout); }
+.bh-toel { margin: 0; padding-left: var(--ruimte-3); font-size: var(--tekst-sm); }
+.bh-item .rh { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--ruimte-2); }

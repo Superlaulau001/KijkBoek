@@ -1,0 +1,31 @@
+{
+  "knop": "Report",
+  "titel": { "review": "Report review", "bericht": "Report message", "profiel": "Report profile", "tmdb_review": "Report review" },
+  "kies": "Why are you reporting this?",
+  "reden": { "spam": "Spam or advertising", "haat": "Hate or bullying", "seksueel": "Sexual content or nudity", "geweld": "Violence or threats", "anders": "Something else" },
+  "toelichting": "Details (optional)",
+  "uitleg": "Your report goes to the moderator. {naam} won't see who reported it.",
+  "uitlegZonderNaam": "Your report goes to the moderator. The other person won't see who reported it.",
+  "uitlegTmdb": "Your report goes to the moderator. This review comes from TMDB. Don't want to see it any more? Choose Hide.",
+  "verstuur": "Report",
+  "bezig": "Sending…",
+  "klaar": "Thanks for your report",
+  "klaarUitleg": "The moderator will look at it. If more people report the same thing, it disappears right away.",
+  "al": "You already reported this. The moderator will look at it.",
+  "blokkeer": "Block @{naam}",
+  "sluit": "Done",
+  "verberg": "Hide",
+  "verbergLabel": "Hide this review (only for you)",
+  "verborgen": "Review hidden. Only you won't see it any more.",
+  "geschorst": "Your account has been suspended after reports. Others no longer see your profile, reviews and messages. You can still download your data or delete your account in Settings.",
+  "fout": {
+    "kies-reden": "Choose a reason first.",
+    "te-lang": "500 characters at most.",
+    "niet-gevonden": "This no longer exists.",
+    "jezelf": "You can't report your own message, review or profile.",
+    "te-veel-vandaag": "You've reported a lot today. Please try again tomorrow.",
+    "geschorst": "Your account has been suspended: you can't report.",
+    "offline": "No internet connection. Please try again shortly.",
+    "anders": "Reporting didn't work. Please try again."
+  }
+}

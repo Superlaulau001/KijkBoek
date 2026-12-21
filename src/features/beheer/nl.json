@@ -1,0 +1,43 @@
+{
+  "kop": "Beheer",
+  "open": "Meldingen afhandelen",
+  "uitleg": "Alleen jij ziet dit: je bent beheerder.",
+  "titel": "Meldingen",
+  "laden": "Meldingen laden…",
+  "geen": "Geen open meldingen.",
+  "opnieuw": "Opnieuw",
+  "vernieuw": "Vernieuwen",
+  "soort": {
+    "review": "Review",
+    "bericht": "Chatbericht",
+    "profiel": "Profiel",
+    "tmdb_review": "TMDB-review"
+  },
+  "aantal": {
+    "one": "{n} melding",
+    "other": "{n} meldingen"
+  },
+  "van": "van @{naam}",
+  "verwijderdAccount": "account verwijderd",
+  "geenInhoud": "(niet meer te zien: verwijderd)",
+  "verborgen": "Verborgen",
+  "geschorst": "Geschorst",
+  "film": "Bekijk de film",
+  "toelichting": "Toelichting",
+  "verbergen": "Verbergen",
+  "terugzetten": "Terugzetten",
+  "laten": "Laten staan",
+  "schorsen": "Account schorsen",
+  "schorsenZeker": "Zeker? @{naam} schorsen",
+  "schorsenUitleg": "Geschorst: anderen zien het profiel, de reviews en de berichten niet meer. Diegene kan nog inloggen, gegevens downloaden en het account verwijderen.",
+  "opheffen": "Schorsing opheffen",
+  "klaar": "Afgehandeld",
+  "fout": {
+    "geen-toegang": "Je bent geen beheerder (meer).",
+    "niet-gevonden": "Deze melding is er niet meer.",
+    "offline": "Geen internet. Probeer het zo opnieuw.",
+    "niet-beschikbaar": "Beheer staat nog niet op deze server.",
+    "anders": "Dat lukte niet. Probeer het opnieuw."
+  },
+  "annuleer": "Annuleren"
+}

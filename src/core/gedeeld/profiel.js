@@ -8,6 +8,7 @@ import { normaliseerNaam } from './naam.js';
 import { foutVan, of, veilig as veiligMet } from './rpc.js';
 import { laadVrienden, laadGeblokkeerden } from './vrienden.js';
 import { mijnBerichten } from './chat.js';
+import { mijnMeldingen } from './moderatie.js';
 
 const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio']);
 const KOLOMMEN = 'gebruikersnaam, weergavenaam, bio, openbaar, code, reviews_gevraagd, naam_gewijzigd_op, created_at';
@@ -63,10 +64,10 @@ export const nieuweCode = () => veilig(async c => {
  * → {ok, profiel, vrienden, geblokkeerd, berichten} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
  */
 export async function mijnSocialeGegevens(bron) {
-  const [r, v, g, b] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron)]);
-  const fout = [r, v, g, b].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
+  const [r, v, g, b, m] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron), mijnMeldingen(bron)]);
+  const fout = [r, v, g, b, m].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
   if (fout) return { fout };
-  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [], berichten: b.berichten ?? [] };
+  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [], berichten: b.berichten ?? [], meldingen: m.meldingen ?? [] };
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */

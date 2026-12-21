@@ -5,7 +5,10 @@
   "opnieuw": "Opnieuw proberen",
   "geen": "Nog geen chats. Tik op 'Nieuwe chat' of open het profiel van een vriend.",
   "geenVrienden": "Je hebt nog geen vrienden om mee te chatten.",
-  "ongelezen": { "one": "1 ongelezen bericht", "other": "{n} ongelezen berichten" },
+  "ongelezen": {
+    "one": "1 ongelezen bericht",
+    "other": "{n} ongelezen berichten"
+  },
   "jij": "Jij: ",
   "verwijderd": "Bericht verwijderd",
   "verwijderdAccount": "Verwijderd account",
@@ -38,5 +41,6 @@
     "offline": "Niet verstuurd: geen internet.",
     "niet-beschikbaar": "Chatten kan nog niet.",
     "anders": "Niet verstuurd."
-  }
+  },
+  "verborgen": "Bericht verborgen"
 }

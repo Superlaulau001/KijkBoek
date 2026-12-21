@@ -24,6 +24,9 @@ export const flags = {
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
                       // samen met vrienden; op het echte project pas aan na S6 (moderatie)
+  melden: false,      // melden en verbergen (fase 2, S6): 'Melden' bij reviews, berichten en profielen van anderen en bij
+                      // TMDB-reviews, 'Verberg' bij TMDB-reviews, en Instellingen → Meldingen voor beheerders. Moet aan zodra
+                      // vrienden, reviews of chat aan staan (Apple 1.2; RELEASE=1 bewaakt dat); eerst migratie 15 + 16 op het project
   groepen: false,     // groepen met chat (fase 2)
   push: false,        // pushmeldingen (fase 2)
   festivals: false,   // fase 3

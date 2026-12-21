@@ -217,12 +217,12 @@ export const startLive = ({ open }) => zetLiveAan({
   opVerbonden: () => { if (chatAan()) werkBij(open()) }
 });
 
-/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd', gesprek, volgnr}. */
+/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
   const g = stand().g.get(id);
-  if (soort === 'verwijderd' && g) {
+  if ((soort === 'verwijderd' || soort === 'verborgen') && g) {
     const b = g.berichten.find(x => x.volgnr === volgnr);
-    if (b) Object.assign(b, { tekst: '', filmId: null, verwijderd: true });
+    if (b) Object.assign(b, { tekst: '', filmId: null }, soort === 'verwijderd' ? { verwijderd: true } : { verborgen: true });
   }
   if (soort === 'bericht' && g && g.geladen && volgnr > laatsteVolgnr(g)) laadBerichten(id);
   laadGesprekken({ opnieuw: true });   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer
