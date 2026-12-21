@@ -1,4 +1,8 @@
 {
+  "lijsten": "Lists",
+  "jaren": "Years",
+  "sorteren": "Sort by",
+  "metGemiddeld": ", average {c}",
   "instellingen": "Settings",
   "gezien": { "one": "film watched", "other": "films watched" },
   "gemiddeld": "average",

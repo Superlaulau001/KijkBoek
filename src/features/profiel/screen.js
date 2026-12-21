@@ -1,45 +1,56 @@
-// Profiel-tab: tegels, kijklijst, lijsten, favoriete makers, en daaronder Films en Jaaroverzicht.
-import { esc, fmtR, fmtDate } from '../../core/format.js';
+// Profiel-tab: je films als een wand van affiches met jouw stroken. Kijklijst, Lijsten en Jaren zitten achter de knoppen
+// bovenaan; Lijsten en Jaren zijn onderdelen van deze tab (S.cv) met een terugknop in de balk.
+import { esc, fmtR, fmtDate, maanden } from '../../core/format.js';
 import { zetHtml } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { S } from '../../core/shell.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
-import { svg, starI } from '../../ui/icon.js';
-import { card4 } from '../film/parts.js';
-import { listsRow } from '../lijsten/screen.js';
+import { svg } from '../../ui/icon.js';
+import { balk, balkRond, balkKnop } from '../../ui/balk.js';
+import { afficheKnop } from '../film/parts.js';
+import { listsGrid } from '../lijsten/screen.js';
+import { monthStats, favFilms } from '../start/foryou.js';
 import { profileStats, makers, myFilms, years, recentMilestones } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
 
-function profileTop() {
-  const s = profileStats(), mk = makers();
-  const chev = svg('chev', 2).replace('<svg', '<svg class="chev"');
-  return `<div class="wtools"><button class="pill" id="tset" data-act="settings">${svg('gear', 1.9)}${t('profiel.instellingen')}</button></div><div class="ptiles"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
-    <div class="ptile"><span class="num">${s.avg ? starI + fmtR(s.avg) : '–'}</span><small>${t('profiel.gemiddeld')}</small></div>
-    <div class="ptile"><span class="num">${s.inYear}</span><small>${t('profiel.inJaar', { y: s.year })}</small></div></div>
-  <button class="plink" data-tab="kijk">${svg('kijk', 1.9)}<span><b>${t('profiel.kijklijst')}</b><small>${t('profiel.films', { n: s.watch })}</small></span>${chev}</button>
-  ${listsRow()}
+const terug = () => balkRond('back', 'data-cv="films"', t('ui.terugNaar', { naam: t('tab.profiel') }));
+const leeg = (kop, uitleg) => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.' + kop)}</b>${t('profiel.' + uitleg)}</div>`;
+
+function filmsDeel() {
+  const s = profileStats(), films = myFilms();
+  const knoppen = `<div class="pknoppen"><button class="pill" data-tab="kijk">${t('profiel.kijklijst')}</button><button class="pill" data-cv="lijsten">${t('profiel.lijsten')}</button><button class="pill" data-cv="jaren">${t('profiel.jaren')}</button>
+  <button class="iconbtn" id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button></div>`;
+  if (!films.length) return knoppen + leeg('nogGeenFilms', 'nogGeenFilmsUitleg');
+  const sorteer = `<label class="psort"><span class="vo">${t('profiel.sorteren')}</span><select id="psort">${['datum', 'cijfer', 'titel'].map(k => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t('profiel.sort.' + k)}</option>`).join('')}</select>${svg('down', 2.4)}</label>`;
+  return `${knoppen}<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>
+  ${vensterHtml('profiel-films', films, d => afficheKnop(d.id, d.t, { custom: d.custom }), { cls: 'drie wand' })}`;
+}
+
+function lijstenDeel() {
+  const fav = favFilms(), mk = makers();
+  return balk(terug() + balkKnop('plus', 'data-act="lmake"', t('lijsten.nieuweLijst'))) + `<h2 class="sec">${t('lijsten.mijnLijsten')}</h2>${listsGrid()}
+  ${fav.length ? `<h2 class="sec">${t('start.favorieten')}</h2><div class="favs">${fav.map(d => afficheKnop(d.id, d.t, { custom: d.custom })).join('')}</div>` : ''}
   ${mk.length ? `<h2 class="sec">${t('profiel.makers')}</h2><div class="hscroll">${mk.map(p => `<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.foto ? `<img src="${IMG}w185${p.foto}" alt="" loading="lazy">` : `<i>${esc(p.init)}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>` : ''}`;
 }
 
-function ratingsFilms() {
-  const r = myFilms();
-  if (!r.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}</div>`;
-  return `<div class="csort">${['cijfer', 'datum', 'titel'].map(k => `<button class="pill${S.sort === k ? ' on' : ''}" data-sort="${k}">${t('profiel.sort.' + k)}</button>`).join('')}</div>
-  ${vensterHtml('profiel-films', r, d => card4(d.id, d.t, d.rating, d.custom), { cls: 'g4grid' })}`;
+/** 'Je maand': hoeveel je keek, je gemiddelde en je beste film. */
+function maandDeel() {
+  const s = monthStats(); if (!s) return '';
+  const b = s.best;
+  return `<h2 class="sec">${t('start.jeMaand')}</h2><div class="maand">${b ? afficheKnop(b.d.id, b.d.t, { custom: b.d.custom }) : ''}<div>
+    <p><b class="num">${s.n}</b> ${t('start.gekekenIn', { n: s.n, maand: maanden()[s.month] })}</p>${s.rated ? `<p><b class="num">${fmtR(s.avg)}</b> ${t('start.gemiddeldMaand')}</p>` : ''}${b ? `<p class="zacht">${t('start.besteVanMaand')}: ${esc(b.d.t)}</p>` : ''}</div></div>`;
 }
-
-function ratingsYears() {
-  const ys = years();
-  if (!ys.length) return `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenJaar')}</b>${t('profiel.nogGeenJaarUitleg')}</div>`;
-  const chev = svg('back', 2.2).replace('<svg', '<svg style="width:22px;height:22px;transform:rotate(180deg);color:var(--mist)"');
-  const ms = recentMilestones();
-  return `<div class="ylist">${ys.map(({ y, n }) => `<button class="yearcard" data-wrapped="${y}"><span class="num">${y}</span><span><b>${t('profiel.jaaroverzicht')}</b>${t('profiel.keerGekeken', { n })}</span>${chev}</button>`).join('')}</div>
+function jarenDeel() {
+  const ys = years(), kop = balk(terug()), ms = recentMilestones();
+  if (!ys.length) return kop + leeg('nogGeenJaar', 'nogGeenJaarUitleg');
+  return `${kop}<h2 class="sec">${t('profiel.jaaroverzicht')}</h2><div class="ylist">${ys.map(({ y, n }) => `<button class="yearcard" data-wrapped="${y}"><span class="num">${y}</span><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>
+  ${maandDeel()}
   ${ms.length ? `<h2 class="sec">${t('profiel.mijlpalen')}</h2>${ms.map(x => `<div class="badge"><i>${x.n}</i><span><b>${esc(x.lbl)}</b><small>${fmtDate(x.d)}</small></span></div>`).join('')}` : ''}`;
 }
 
+const DELEN = { films: filmsDeel, lijsten: lijstenDeel, jaren: jarenDeel };
 export function viewRatings(m) {
-  if (S.cv !== 'jaren') S.cv = 'films';
-  const tabs = `<div class="seg ctabs" role="tablist">${[['films', t('profiel.films0')], ['jaren', t('profiel.jaaroverzicht')]].map(([k, l]) => `<button data-cv="${k}" class="${S.cv === k ? 'on' : ''}" role="tab" aria-selected="${S.cv === k}">${l}</button>`).join('')}</div>`;
-  zetHtml(m, profileTop() + tabs + (S.cv === 'jaren' ? ratingsYears() : ratingsFilms()));
+  if (!DELEN[S.cv]) S.cv = 'films';
+  zetHtml(m, DELEN[S.cv]());
 }

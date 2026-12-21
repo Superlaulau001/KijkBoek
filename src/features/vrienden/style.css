@@ -1,22 +1,30 @@
 /* Vrienden (fase 2, S2): lijsten met mensen. Bewust eenvoudig (ontwerpfase volgt). Alleen tokens uit src/styles/tokens.css. */
 .vr-lijst { list-style: none; margin: 0; padding: 0; }
-.vr-rij { display: flex; align-items: center; gap: var(--ruimte-3); padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-rand); }
+.vr-rij { display: flex; align-items: center; gap: var(--ruimte-3); padding: var(--ruimte-2) 0; }
 .vr-wie { display: flex; align-items: center; gap: var(--ruimte-3); flex: 1; min-width: 0; text-align: left; padding: var(--ruimte-1) 0; }
 .vr-namen { display: flex; flex-direction: column; min-width: 0; }
 .vr-namen b, .vr-namen small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vr-namen small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.vr-namen small { color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .vr-knoppen { display: flex; gap: var(--ruimte-2); flex: none; }
-.vr-knoppen .btn { width: auto; padding: var(--ruimte-2) var(--ruimte-3); font-size: var(--tekst-sm); }
+.vr-knoppen .btn { width: auto; padding: var(--ruimte-2) var(--ruimte-3); font-size: .9375rem; }
 .vr-knoppen .btn + .btn { margin-top: 0; }
-.vr-label { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.vr-label { color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .vr-aantal { color: var(--kleur-tekst-zacht); font-weight: 400; }
 .vr-twee { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); }
-.vr-twee .btn { flex: 1; font-size: var(--tekst-sm); }
+.vr-twee .btn { flex: 1; font-size: .9375rem; }
 .vr-twee .btn + .btn { margin-top: 0; }
 #vr-uitkomst:not(:empty) { margin-top: var(--ruimte-2); }
 .vr-bio { margin: var(--ruimte-3) 0 0; line-height: var(--regelhoogte); white-space: pre-line; }
 /* Activiteit van vrienden (S5) */
 .vr-act-wie { flex: none; padding: 0; }
 .vr-act .tx q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-.vr-act-ster, .vr-act-extra { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); white-space: nowrap; }
+.vr-act-extra { color: var(--kleur-tekst-zacht); font-size: .9375rem; white-space: nowrap; }
 .vr-act-po { flex: none; }
+
+/* Samen gezien: groot affiche met per persoon een strook, de naam staat links van het affiche */
+.samen { --vb: min(224px, 100cqw - 134px); --vv: calc(100cqw - var(--vb) - 62px); position: relative; display: block; width: calc(100% + 2 * var(--zij)); margin: 4px calc(-1 * var(--zij)) 22px; text-align: left; container-type: inline-size; }
+.samenpo .po { width: var(--vb); height: calc(var(--vb) * 1.5); margin-left: var(--vv); }
+.samenrij .strook { --b: var(--vb); --v: var(--vv); --h: 42px; --over: 14px; left: 0; bottom: calc(50px + 50px * var(--rij)); }
+.samenrij .strook b { padding-left: var(--zij); font: 600 var(--tekst-base) / 1.1 var(--font-tekst); }
+.samenrij u { display: block; max-width: calc(var(--vv) - 22px); overflow: hidden; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.samentitel { display: block; margin: 12px var(--zij) 0 var(--vv); font-weight: 600; line-height: 1.25; }

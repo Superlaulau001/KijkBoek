@@ -69,7 +69,8 @@ const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam]
 for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel', 'kijk'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(600);await rustig();return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
 await stap('profiel-jaren', `__kb.navigate('tab',{id:'profiel'});await w(300);click('[data-cv="jaren"]');await w(600);return txt($('#v-profiel'))`);
-await stap('profiel-titel', `click('[data-cv="films"]');await w(300);click('[data-sort="titel"]');await w(600);return txt($('#v-profiel')).slice(0,600)`);
+await stap('profiel-lijsten', `click('[data-cv="films"]');await w(300);click('[data-cv="lijsten"]');await w(600);return txt($('#v-profiel'))`);
+await stap('profiel-titel', `click('[data-cv="films"]');await w(300);const ps=$('#psort');ps.value='titel';ps.dispatchEvent(new Event('change',{bubbles:true}));await w(600);return txt($('#v-profiel')).slice(0,600)`);
 await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
 await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(600);await rustig();const t=txt($('#panel'));click('#panel [data-act="back"]');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
 await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel [data-act="back"]');await w(500);return t`);
@@ -104,7 +105,7 @@ await stap('sluit7', `click('.scrim');await w(600);return $('#sheet').hidden`);
 if(0)await stap('film-toevoegen', `__kb.navigate('tab',{id:'browse'});await w(300);const q=$('#q');q.value='Mijn eigen rookfilm';q.dispatchEvent(new Event('input',{bubbles:true}));await w(800);
   const a=$('[data-act="add"]');if(!a)return'(geen toevoegknop)';a.click();await w(600);click('[data-act="addsave"]');await w(1500);return txt($('#panel')).slice(0,300)`);
 await stap('sluit8', `click('.scrim');await w(600);const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return $('#sheet').hidden`);
-await stap('snel-raten', `__kb.navigate('tab',{id:'zoek'});await w(500);if(!click('[data-act="swipe"]'))return'(geen knop)';await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
+await stap('snel-raten', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!click('[data-act="swipe"]'))return'(geen knop)';await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
 await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);

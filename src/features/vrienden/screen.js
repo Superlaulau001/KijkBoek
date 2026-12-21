@@ -8,7 +8,9 @@ import { svg } from '../../ui/icon.js';
 import { balk, balkKeuze } from '../../ui/balk.js';
 import { avatar } from '../../ui/avatar.js';
 import { poster, phHtml } from '../film/parts.js';
-import { friends, activity, chats, chatOf, tmdbOn } from './logic.js';
+import { affiche } from '../../ui/strook.js';
+import { samenBlok } from './samen-screen.js';
+import { friends, activity, samenItems, chats, chatOf, tmdbOn } from './logic.js';
 
 const av = f => avatar(f.n, f.id);
 const smallPo = (id, ti) => tmdbOn() ? (poster(id, 'w154', ti) || phHtml(ti, true)) : phHtml(ti, true);
@@ -20,11 +22,12 @@ export function viewSocial(m) {
   const seg = balk(balkKeuze([{ attr: 'data-soc="act"', aan: tab === 'act', tekst: t('vrienden.activiteit') }, { attr: 'data-soc="chat"', aan: tab === 'chat', tekst: t('vrienden.chats') }]));
   let body;
   if (tab === 'act') {
-    body = `<h2 class="sec">${t('vrienden.jeVrienden')}</h2><div class="frow"><button class="fr inv" data-act="invite"><span class="av">${svg('plus', 2)}</span>${t('vrienden.uitnodigen')}</button>${friends().map(f => `<div class="fr">${av(f)}${esc(f.n)}</div>`).join('')}</div>
+    const samen = tmdbOn() ? samenBlok(samenItems(), id => samenItems().find(x => x.filmId === id).t).html : '';
+    body = `${samen}<div class="frow"><button class="fr inv" data-act="invite"><span class="av">${svg('plus', 2)}</span>${t('vrienden.uitnodigen')}</button>${friends().map(f => `<div class="fr">${av(f)}${esc(f.n)}</div>`).join('')}</div>
     <h2 class="sec">${t('vrienden.watKijken')}</h2>` + activity().map(a =>
-      `<div class="act">${av(a.fr)}<div class="tx"><b>${esc(a.fr.n)}</b> ${t('vrienden.act.' + a.soort, { t: `<b>${esc(a.t)}</b>` })}${a.q ? `<q>${esc(t('vrienden.q.' + a.q))}</q>` : ''}<small>${fmtRelative(a.at)}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${smallPo(a.id, a.t)}</button></div>`).join('');
+      `<div class="act">${av(a.fr)}<div class="tx"><b>${esc(a.fr.n)}</b> ${t('vrienden.act.' + a.soort, { t: `<b>${esc(a.t)}</b>` })}${a.q ? `<q>${esc(t('vrienden.q.' + a.q))}</q>` : ''}<small>${fmtRelative(a.at)}</small></div><button data-open="${a.id}" aria-label="${esc(a.t)}">${affiche(smallPo(a.id, a.t), a.r, true)}</button></div>`).join('');
   } else {
-    body = `<h2 class="sec">${t('vrienden.chats')}</h2>` + chats().map((c, i) => {
+    body = chats().map((c, i) => {
       const lt = typeof c.last[1] === 'string' ? t('vrienden.bericht.' + c.last[1]) : t('vrienden.filmBericht', { t: c.last[1].t });
       return `<button class="chat" data-chat="${i}">${av(c.fr)}<span class="t"><b>${esc(c.fr.n)}${c.nw ? '<i class="dot"></i>' : ''}</b><small>${c.last[0] === 'out' ? t('vrienden.jij') : ''}${esc(lt)}</small></span><span class="tm">${wanneer(c.tm)}</span></button>`;
     }).join('');

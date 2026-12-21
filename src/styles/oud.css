@@ -36,7 +36,7 @@ body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);dis
 .frow .fr{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mist);white-space:nowrap}.frow .av{width:54px;height:54px;font-size:20px;margin:0 auto 5px}
 .frow .inv .av{background:var(--zaal);color:var(--straal)}.frow .inv .av svg{width:22px;height:22px}.frow .inv{color:var(--straal)}
 .act{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
-.act .tx{flex:1;min-width:0;font-size:15px;line-height:1.4}.act .tx small{display:block;color:var(--mist);font-size:12.5px;margin-top:2px}
+.act .tx{flex:1;min-width:0;font-size:17px;line-height:1.4}.act .tx small{display:block;color:var(--mist);font-size:15px;margin-top:2px}
 .act .tx q{display:block;margin-top:6px;font-size:17px;quotes:none}
 .act>button{flex:none}
 .chat{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0}
@@ -253,7 +253,7 @@ input[type=date].field{min-height:48px;display:block}
 .lcov .e{display:grid;place-items:center}.lcov .e svg{width:38%;height:38%}
 .lcov .pt{display:grid;place-items:center;text-align:center;padding:4px;background:var(--zaal);font-style:normal;font-family:var(--font-kop);font-size:13px;line-height:1;color:var(--doek);overflow:hidden;word-break:break-word}
 .lists .lcard{flex:none;width:124px;text-align:left;scroll-snap-align:start}
-.lcard .lcov{width:124px;height:124px}
+.lcard .lcov{width:124px;height:124px}.lgrid .lcard{min-width:0;text-align:left}.lgrid .lcov{width:100%;height:auto;aspect-ratio:1}
 .lcard b{display:block;font-size:14px;font-weight:600;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcard small{display:block;color:var(--mist);font-size:12.5px;min-height:1.2em}
 .lcard.new .lcov,.lrow.new .lcov{border-radius:22px;color:var(--straal);place-items:center}
@@ -319,7 +319,7 @@ input[type=date].field{min-height:48px;display:block}
 .hscroll::-webkit-scrollbar{display:none}
 .rec{flex:none;width:110px;scroll-snap-align:start;position:relative;text-align:left}
 .rec .po,.rec .aff{width:110px}.rec .po{height:165px}
-.row .aff,.mbest .aff{flex:none;width:58px}
+.row .aff,.act .aff{flex:none;width:58px}
 img.fi{opacity:0;transition:opacity .35s ease}
 img.fi.ok{opacity:1}
 .po.pph{display:grid;place-items:center;text-align:center;padding:6px;background:var(--zaal)}
@@ -348,8 +348,6 @@ img.fi.ok{opacity:1}
 .rec .addw.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}
 .rec .addw svg{width:18px;height:18px}
 .favs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.fav{text-align:center;position:relative;display:block}
-.fav .po{width:100%;height:auto;aspect-ratio:2/3}
 .tools2{display:flex;gap:8px;align-items:center;margin:4px 0 6px;flex-wrap:wrap}
 .tools2 .pill{font-size:15px}
 .pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 16px;border-radius:99px;background:var(--zaal);font-size:16px;font-weight:600;color:var(--doek)}
@@ -362,11 +360,6 @@ img.fi.ok{opacity:1}
 .ptile{min-width:0}
 .ptile .num{display:flex;align-items:center;gap:2px;font-size:32px;line-height:1;white-space:nowrap}
 .ptile small{display:block;color:var(--mist);font-size:12.5px;margin-top:4px}
-.plink{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--zaal);border-radius:22px;padding:12px 16px;margin:10px 0 2px}
-.plink>svg:first-child{width:24px;height:24px;color:var(--straal);flex:none}
-.plink span{flex:1;min-width:0}.plink b{display:block;font-weight:600;font-size:16px}.plink small{color:var(--mist);font-size:13px}
-.plink .chev{width:20px;height:20px;color:var(--mist);flex:none}
-#v-profiel .lists{margin-bottom:2px}
 .mk{flex:none;width:78px;text-align:center;scroll-snap-align:start}
 .mk .ph{width:66px;height:66px;margin:0 auto;display:grid;place-items:center}
 .mk .ph i{font-style:normal;font-weight:700;color:var(--mist);font-size:18px}
@@ -375,7 +368,6 @@ img.fi.ok{opacity:1}
 .ctabs{margin:6px 0 0}.ctabs2{margin:10px 0 0}
 .csort{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .csort .pill{font-size:15px}
-.csort span{margin-left:auto;color:var(--mist);font-size:13px}
 .g4grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
 .g4{text-align:left;min-width:0;display:block;position:relative}
 .g4 .po{width:100%;height:auto;aspect-ratio:2/3}
@@ -384,7 +376,7 @@ img.fi.ok{opacity:1}
 .g4 small{display:block;color:var(--mist);font-size:14px;margin-top:2px}
 .ylist{margin-top:14px}.ylist .yearcard{margin-top:10px}.ylist .yearcard:first-child{margin-top:0}
 .yearcard .num{font-size:46px;line-height:1;color:var(--doek)}
-.yearcard span{flex:1;color:var(--mist);font-size:14.5px}
+.yearcard span{flex:1;color:var(--mist);font-size:16px}.yearcard .num{flex:none;min-width:96px}.yearcard svg{width:22px;height:22px;color:var(--mist)}
 .yearcard span b{display:block;color:var(--doek);font-size:17px}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .statrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 0}
@@ -432,13 +424,6 @@ img.fi.ok{opacity:1}
 .wtools .pill{white-space:nowrap}.wtools .pill svg{width:18px;height:18px}
 .switch.mini{margin:0;padding:4px 0 4px 6px;background:none;gap:10px;position:relative}
 .switch.mini b{font-size:14px;white-space:nowrap}
-.monthc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mtile{min-width:0}
-.mtile .num{display:block;font-size:40px;line-height:1}
-.mtile small{display:block;color:var(--mist);font-size:13px;margin-top:4px}
-.mbest{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
-.mbest .t{flex:1;min-width:0}.mbest small{display:block;color:var(--mist);font-size:12.5px}
-.mbest b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
 .duo .col{min-width:0}
 .duo h4{margin:0 0 4px;font-family:var(--font-kop);font-weight:400;font-size:20px;line-height:1.05}

@@ -24,9 +24,12 @@ export function listCover(L) {
   if (it.length < 4) return `<span class="lcov">${coverCell(it[0])}</span>`;
   return `<span class="lcov q">${it.slice(0, 4).map(coverCell).join('')}</span>`;
 }
-/** Horizontale rij met je lijsten en 'Nieuwe lijst' (Kijklijst en Cijfers). */
+const lijstKaart = L => `<button class="lcard" data-list="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
+/** Al je lijsten in een raster (Profiel, onderdeel Lijsten; 'Nieuwe lijst' staat daar in de balk). */
+export const listsGrid = () => (lists().length ? `<div class="drie lgrid">${lists().map(lijstKaart).join('')}</div>` : `<p class="small">${t('lijsten.voorbeeld')}</p>`);
+/** Horizontale rij met je lijsten en 'Nieuwe lijst' (Kijklijst). */
 export function listsRow() {
-  return `<h2 class="sec" style="margin-top:4px">${t('lijsten.mijnLijsten')}</h2><div class="hscroll lists">${lists().map(L => `<button class="lcard" data-list="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${count(L)}</small></button>`).join('')}
+  return `<h2 class="sec" style="margin-top:4px">${t('lijsten.mijnLijsten')}</h2><div class="hscroll lists">${lists().map(lijstKaart).join('')}
   <button class="lcard new" data-act="lmake">${`<span class="lcov">${svg('plus', 2)}</span>`}<b>${t('lijsten.nieuweLijst')}</b><small></small></button></div>`;
 }
 export function focusLn() { const el = $('#ln'); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) {} } }
