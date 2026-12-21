@@ -14,6 +14,8 @@
 //   sync     zelfde backup; meet de sync: alles versturen na de import, de koude start (haperingen en gelezen records vanaf
 //            het laden, met de eerste sync-ronde) en vijf keer een cijfer aanpassen (hoe lang tot de ronde klaar is, hoe lang
 //            de pagina vastzat, en hoeveel records elke ronde van IndexedDB las).
+//   opstart  zelfde backup; na het herladen meteen tikken en typen (TIKPLAN) en de opstartmeting van de app (core/meting,
+//            flags.meten) uitlezen: momenten, haperingen met het werk dat toen liep, en per tik hoe laat de app eraan toekwam.
 const hulp = `const w=ms=>new Promise(r=>setTimeout(r,ms));const $=s=>document.querySelector(s);const click=s=>{const e=typeof s==='string'?$(s):s;if(e)e.click();return !!e};const M=__meet;
 const rustig=async max=>{const t=performance.now();for(let i=0;i<max/250&&!__kb.tmdbRustig();i++)await w(250);return Math.round(performance.now()-t)};
 const pst=root=>{const l=[...(root||document).querySelectorAll('img.fi')];const zicht=l.filter(i=>{const r=i.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.width>0});return {img:l.length,inBeeld:zicht.length,inBeeldOk:zicht.filter(i=>i.classList.contains('ok')).length,legeVakken:[...(root||document).querySelectorAll('.po:not(.pph)')].filter(s=>!s.querySelector('img')).length,blobs:M.blobs,dom:document.getElementsByTagName('*').length}};
@@ -28,6 +30,11 @@ const lijst1500=()=>[...document.querySelectorAll('[data-list]')].find(b=>/1[.,]
 const scrol=async(el,stap,max)=>{const uit=[];for(let y=0;y<el.scrollHeight&&y<max;y+=stap){el.scrollTop=y;await w(60);const d=dek(el);if(gat(d))uit.push([y,d])}return uit};
 `;
 const meet = code => hulp + 'M.reset();const t0=performance.now();' + code;
+
+// opstart: na het herladen tikt en typt nepserver.js op deze momenten (ms na het openen), zoals iemand die meteen begint
+const TIKPLAN = [[2300, 'tik', "[data-tab='ontdek']"], [3000, 'tik', "[data-tab='browse']"], [3600, 'typ', 'a'], [3900, 'typ', 'al'],
+  [4200, 'typ', 'ali'], [5000, 'tik', "[data-tab='profiel']"], [6500, 'tik', "[data-tab='zoek']"], [9000, 'tik', "[data-tab='browse']"],
+  [12000, 'tik', "[data-tab='profiel']"], [20000, 'tik', "[data-tab='zoek']"]];
 
 const scenarios = {
   groot: [
@@ -63,6 +70,12 @@ const scenarios = {
     // geen meet(): die zet de teller op nul, en het opstarten (de proef wacht 9 s na het herladen) moet juist meetellen
     ['koud', hulp + `const opstart={vast:M.stand(),lees:{...M.lees},sync:!!__kb.store.status().laatsteSync};M.reset();const r0=M.lees.records;const tr=await rustig(120000);await w(2000);return {opstart,daarna:{rustigNa:tr,vast:M.stand(),recordsGelezen:M.lees.records-r0}}`],
     ['beoordeel', meet(`const d=__kb.store.films.all().find(x=>!x.custom&&x.logs.length);const rondes=[],gelezen=[];for(let i=0;i<5;i++){await w(2500);const l0=__kb.store.status().laatsteSync,r0=M.lees.records;const x=JSON.parse(JSON.stringify(__kb.store.films.get(d.key)));x.rating=x.rating===80?60:80;await __kb.store.films.put(x);rondes.push(await wachtOp(()=>__kb.store.status().laatsteSync!==l0,30000));gelezen.push(M.lees.records-r0)}return {rondes,recordsGelezen:gelezen,vast:M.stand(),nietVerstuurd:__kb.store.status().nietVerstuurd}`)]
+  ],
+  opstart: [
+    ['import', meet(`const n=await importeer();const tr=await rustig(240000);const tv=await wachtOp(()=>__kb.store.status().nietVerstuurd===0,240000);localStorage.setItem('wk-proef-tikken',JSON.stringify(${JSON.stringify(TIKPLAN)}));return {films:n,alleGegevensNa:tr,verstuurdNa:tv}`)],
+    ['herlaad', 'return 1'],
+    // geen meet(): het opstarten moet meetellen. Wacht tot de opstartmeting van de app klaar is (30 s na het openen).
+    ['koud', hulp + `const klaar=await wachtOp(()=>__kb.metingKlaar(),45000);return {klaar,meting:__kb.meting()[0],vast:M.stand(),tikken:M.tikken,p:pst()}`]
   ],
   lb: [
     ['lb-import', meet(`const b=JSON.parse(extra);const dt=new DataTransfer();for(const [n,t] of Object.entries(b))dt.items.add(new File([t],n,{type:'text/csv'}));const i=$('#lbfile');i.files=dt.files;i.dispatchEvent(new Event('change'));let klaar=0;const voortgang=[];for(let k=0;k<6000;k++){await w(100);const p=$('#lbprog');if(p&&k%100===0)voortgang.push([Math.round((performance.now()-t0)/1000),p.textContent]);if(!p&&$('#panel .kv')){klaar=performance.now()-t0;break}}const samenvatting=[...document.querySelectorAll('#panel .kv')].map(x=>x.textContent);const vast1=M.stand(),zoek=M.tmdbVerzoeken,aanroepen=M.tmdbAanroepen;M.reset();const tr=await rustig(300000);return {importKlaar:Math.round(klaar),films:__kb.store.films.all().length,eigenFilms:__kb.store.films.all().filter(d=>d.custom).length,samenvatting,voortgang,vastTijdensImport:vast1,zoekVerzoeken:zoek,aanroepen,daarnaGegevensNa:tr,vastDaarna:M.stand(),sync:M.syncAanroepen}`)]

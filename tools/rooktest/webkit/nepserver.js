@@ -8,7 +8,12 @@
     const sk = 'sb-' + REF + '-auth-token';
     if (!localStorage.getItem(sk)) localStorage.setItem(sk, JSON.stringify({ access_token: 'nep.nep.nep', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3e8, refresh_token: 'nep', user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'test@example.com' } }));
   } catch (e) {}
-  window.Capacitor = { isNativePlatform: () => true };
+  // De app denkt dat hij in de iOS-app draait. Vast (niet te overschrijven): zodra de app een plugin laadt (core/levensloop:
+  // @capacitor/app), zet @capacitor/core zelf isNativePlatform, en op de Mac is dat false. Dan stond de postercache uit en
+  // laadde WebKit de (nep)posters rechtstreeks van image.tmdb.org.
+  const cap = {};
+  Object.defineProperty(cap, 'isNativePlatform', { get: () => () => true, set: () => {}, enumerable: true });
+  window.Capacitor = cap;
 
   // ---- meten: hoe lang zit de hoofdthread vast (tikken van 20 ms die te laat komen) ----
   const M = window.__meet = { blokken: [], tmdbAanroepen: 0, tmdbVerzoeken: 0, syncAanroepen: 0, posters: 0, blobs: 0, weg: new Set(), fouten: 0 };
@@ -33,6 +38,21 @@
   // (zet weer online met M.offline = false en dispatchEvent(new Event('online')))
   M.storing = false; M.offline = false;
   try { Object.defineProperty(Navigator.prototype, 'onLine', { get: () => !M.offline, configurable: true }) } catch (e) {}
+  // opstart-proef (scenario opstart): tikken en typen op vaste momenten na het openen, eenmalig (plan in wk-proef-tikken).
+  // Per actie: hoeveel te laat hij aan de beurt kwam (de hoofddraad was bezet), hoe lang de afhandeling duurde en hoe lang
+  // het vanaf het geplande moment duurde tot het volgende beeld.
+  M.tikken = [];
+  try {
+    const plan = JSON.parse(localStorage.getItem('wk-proef-tikken') || 'null');
+    if (plan) localStorage.removeItem('wk-proef-tikken');
+    for (const [ms, soort, doel] of plan || []) setTimeout(() => {
+      const t = performance.now(), r = { ms, soort, doel, teLaat: Math.round(t - ms) };
+      const el = document.querySelector(soort === 'tik' ? doel : '#q'); r.gevonden = !!el;
+      try { if (el && soort === 'tik') el.click(); else if (el) { el.focus(); el.value = doel; el.dispatchEvent(new Event('input', { bubbles: true })) } } catch (x) { r.fout = String(x) }
+      r.afhandelen = Math.round(performance.now() - t);
+      requestAnimationFrame(() => setTimeout(() => { r.totBeeld = Math.round(performance.now() - ms); M.tikken.push(r) }));
+    }, ms);
+  } catch (e) {}
 
   // ---- verzonnen TMDB-gegevens (altijd hetzelfde per id) ----
   const h = s => { let x = 2166136261; for (const c of String(s)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) } return x >>> 0 };

@@ -45,6 +45,7 @@ De scenario's staan bovenaan `stappen.mjs`:
 | `lb` | Letterboxd-import |
 | `pauze` | De import bij een storing (server weg, toestel offline) |
 | `sync` | De sync met een grote bibliotheek: versturen na de import, de koude start, en vijf keer een cijfer aanpassen (haperingen, en hoeveel records elke ronde van IndexedDB leest: `recordsGelezen`) |
+| `opstart` | De eerste 30 seconden na het openen, terwijl je meteen tikt en typt: de opstartmeting van de app (`flags.meten`, zie `core/meting`) met haperingen en het werk dat toen liep, en per tik hoe laat de app eraan toekwam (`tikken`: `teLaat`, `totBeeld`) |
 
 ## Uitkomsten lezen
 
