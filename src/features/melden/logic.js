@@ -4,6 +4,7 @@ import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { meld, seinBeheerder, benIkGeschorst, verborgenTmdbReviews, REDENEN, MAX_TOELICHTING } from '../../core/gedeeld/moderatie.js';
 import { isVerborgen, verberg } from '../../core/moderatie/verborgen.js';
+import { opOnline } from '../../core/levensloop.js';
 
 export { REDENEN, MAX_TOELICHTING };
 
@@ -57,19 +58,28 @@ export function tmdbVerborgen(ids, herteken) {
 export const verbergTmdb = id => verberg(id);
 
 // ---------- geschorst ----------
-let geschorst = { van: null, stand: undefined };   // stand: undefined = nog niet gevraagd, null = bezig, true/false
+/** Ging het vragen mis (offline, server even weg), dan vragen we het opnieuw: zodra het internet terug is, of na zoveel ms. */
+export const NA_FOUT = { ms: 60_000 };
+// stand: undefined = nog niet gevraagd, null = bezig, true/false; fout = wanneer het vragen misging (0 = niet)
+let geschorst = { van: null, stand: undefined, fout: 0 };
+opOnline(() => { if (geschorst.fout) geschorst.fout = -Infinity });   // bij de volgende keer tekenen opnieuw vragen
 
-/** Is je account geschorst? Vraagt het één keer per account; herteken() als het antwoord ja is. */
+/** Is je account geschorst? Vraagt het één keer per account (na een fout later nog eens); herteken() als het antwoord ja is. */
 export function isGeschorst(herteken) {
   if (!meldenAan()) return false;
   const acc = onthoudenAccount()?.id ?? null;
-  if (geschorst.van !== acc) geschorst = { van: acc, stand: undefined };
+  if (geschorst.van !== acc) geschorst = { van: acc, stand: undefined, fout: 0 };
+  if (geschorst.fout && Date.now() - geschorst.fout >= NA_FOUT.ms) { geschorst.stand = undefined; geschorst.fout = 0 }
   if (geschorst.stand === undefined) {
     const mijn = geschorst; mijn.stand = null;
-    benIkGeschorst().then(r => { if (geschorst !== mijn) return; mijn.stand = r.ok && r.geschorst; if (mijn.stand) herteken() });
+    benIkGeschorst().then(r => {
+      if (geschorst !== mijn) return;
+      if (!r.ok) { mijn.stand = false; mijn.fout = Date.now(); return }
+      mijn.stand = r.geschorst; if (mijn.stand) herteken();
+    });
   }
   return geschorst.stand === true;
 }
 
 /** Alleen voor tests. */
-export function vergeetMelden() { doorBeheer.clear(); accountVan = null; geschorst = { van: null, stand: undefined } }
+export function vergeetMelden() { doorBeheer.clear(); accountVan = null; geschorst = { van: null, stand: undefined, fout: 0 } }

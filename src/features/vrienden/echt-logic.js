@@ -122,3 +122,10 @@ export function laadBlok(klaar) {
   blokLaadt = true; blokFout = null;
   laadGeblokkeerden().then(r => { blokLaadt = false; blokFout = r.fout || null; klaar() });
 }
+
+/** Bij uitloggen: zoekopdracht, foutmeldingen en wat er laadt vergeten (de lijsten zelf staan in core/gedeeld/vrienden). */
+export function vergeetEcht() {
+  laadt = false; laadFout = null; standOp = 0;
+  clearTimeout(zoekTimer); zoekNr += 1; zoekUit = { tekst: '', stand: 'leeg' };
+  blokLaadt = false; blokFout = null;
+}

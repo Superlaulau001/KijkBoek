@@ -9,11 +9,13 @@ import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { meldenAan, verstuurMelding, verbergTmdb } from './logic.js';
+import { meldenAan, verstuurMelding, verbergTmdb, vergeetMelden } from './logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
 import { drawMelden, toelichtingTekst } from './screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'melden'); addTexts('en', en, 'melden');
+bijUitloggen(vergeetMelden);
 registerSheet('melden', drawMelden);
 
 const meldSheet = () => { const d = topS(); return d && d.k === 'melden' ? d : null };

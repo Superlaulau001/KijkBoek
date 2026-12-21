@@ -23,8 +23,8 @@ const { leesSein } = await import('../src/core/gedeeld/live.js');
 const M = await import('../src/features/melden/logic.js');
 const B = await import('../src/features/beheer/logic.js');
 
-function nepServer({ beheerder = false, geschorst = false, verborgenTmdb = [], meldAntwoord = true, meldFout = null } = {}) {
-  const db = { aanroepen: [], mails: 0, open: [
+function nepServer({ beheerder = false, geschorst = false, offline = false, verborgenTmdb = [], meldAntwoord = true, meldFout = null } = {}) {
+  const db = { aanroepen: [], mails: 0, offline, open: [
     { soort: 'review', doel: 'k1', film_id: null, gebruikersnaam: 'bob_kijkt', aantal: 3, redenen: ['haat'], toelichtingen: ['gemeen'], eerste: '2026-12-20T10:00:00Z', verborgen: true, geschorst: false, inhoud: 'gemene tekst' },
     { soort: 'profiel', doel: 'u2', film_id: null, gebruikersnaam: 'carla_c', aantal: 1, redenen: ['spam'], toelichtingen: [], eerste: '2026-12-21T10:00:00Z', verborgen: false, geschorst: true, inhoud: 'Carla' }
   ], overzicht: [
@@ -35,6 +35,7 @@ function nepServer({ beheerder = false, geschorst = false, verborgenTmdb = [], m
     db.aanroepen.push([naam, a]);
     const ok = data => ({ data, error: null });
     if (naam === 'meld') return meldFout ? { data: null, error: { code: 'P0001', message: meldFout } } : ok(meldAntwoord);
+    if (db.offline && naam.startsWith('ben_ik_')) throw new TypeError('Failed to fetch');
     if (naam === 'ben_ik_geschorst') return ok(geschorst);
     if (naam === 'ben_ik_beheerder') return ok(beheerder);
     if (naam === 'verborgen_tmdb_reviews') return ok(a.ids.filter(id => verborgenTmdb.includes(id)));
@@ -118,6 +119,25 @@ test('geschorst: één keer gevraagd, hertekenen als het zo is', async () => {
   assert.equal(herteken, 1);
   assert.equal(M.isGeschorst(() => {}), true);
   assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 1);
+});
+
+test('geschorst en beheerder: na een fout (offline) later opnieuw gevraagd, niet bij elke keer tekenen', async () => {
+  const s = opnieuw({ geschorst: true, beheerder: true, offline: true });
+  let herteken = 0;
+  const h = () => { herteken += 1 };
+  M.isGeschorst(h); B.isBeheerder(h); await wacht();
+  assert.equal(M.isGeschorst(h), false); assert.equal(B.isBeheerder(h), false);
+  assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 1, 'na de fout niet meteen nog eens');
+  assert.equal(aanroepen(s, 'ben_ik_beheerder').length, 1);
+  s.db.offline = false;
+  M.NA_FOUT.ms = 0;   // de wachttijd is voorbij
+  M.isGeschorst(h); B.isBeheerder(h); await wacht();
+  assert.equal(M.isGeschorst(h), true); assert.equal(B.isBeheerder(h), true);
+  assert.equal(herteken, 2, 'allebei hertekend toen het antwoord ja was');
+  assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 2); assert.equal(aanroepen(s, 'ben_ik_beheerder').length, 2);
+  M.isGeschorst(h); B.isBeheerder(h);
+  assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 2, 'gelukt: daarna niet meer gevraagd');
+  M.NA_FOUT.ms = 60_000;
 });
 
 test('beheer: niets voor wie geen beheerder is', async () => {

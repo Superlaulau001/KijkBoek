@@ -19,6 +19,10 @@ const { foutSoort, nieuwWachtwoord, zetClientVoorTest } = await import('../src/c
 const { controleer } = await import('../src/features/account/logic.js');
 const { store } = await import('../src/core/store/index.js');
 const sessie = await import('../src/core/sessie.js');
+const verborgenTmdb = await import('../src/core/moderatie/verborgen.js');
+let vergeten = 0;
+sessie.bijUitloggen(() => { vergeten += 1 });
+sessie.bijUitloggen(() => { throw new Error('kapotte haak') });   // mag de rest niet tegenhouden
 
 const server = nepServer({ user_id: 'acc-1' });
 let poorten = 0, afmelden = null, uitgelogd = 0;
@@ -104,8 +108,11 @@ test('bewaren gaat naar de server; uitloggen zonder netwerk waarschuwt eerst', a
 });
 
 test('toch uitloggen: alles van het account van het toestel, de lokale films blijven, de poort komt terug', async () => {
+  verborgenTmdb.verberg('a'.repeat(24));
   const r = await sessie.uitloggen({ toch: true });
   assert.deepEqual(r, { ok: true }); assert.equal(uitgelogd, 1); assert.equal(poorten, 2);
+  assert.equal(vergeten, 1, 'de features vergeten hun sociale geheugen');
+  assert.equal(verborgenTmdb.isVerborgen('a'.repeat(24)), false, 'zelf verborgen TMDB-reviews horen niet bij het volgende account');
   assert.equal(mem.get('kb-account'), undefined); assert.equal(mem.get('kb-sync-acc-1'), undefined);
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'niets van acc-1 meer op het toestel');
   assert.ok(recs().some(r => r.user_id === 'lokaal'), 'lokale films staan er nog');

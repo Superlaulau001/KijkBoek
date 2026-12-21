@@ -92,6 +92,7 @@
   --mascotte-kies: 7.5rem;    /* 120px: keuzescherm bij de eerste start */
   --laag-groet: 30;           /* dagelijkse groet van het maatje: boven de tabs, gelijk met meldingen */
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
+  --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
   /* kleuren: licht (neutraal) */
   --kleur-achtergrond: #F6F7F9;

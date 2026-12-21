@@ -13,10 +13,12 @@ import { shareText } from '../../core/share.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, mijnCode } from './logic.js';
+import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, mijnCode, vergeetMijnProfiel } from './logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
 import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, hertekenInstellingen } from './screen.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
+bijUitloggen(vergeetMijnProfiel);
 registerSheet('profielMaken', drawProfielMaken);
 registerSheet('profielBewerken', drawProfielBewerken);
 registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)

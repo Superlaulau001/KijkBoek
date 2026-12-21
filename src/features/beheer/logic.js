@@ -4,9 +4,10 @@
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { benIkBeheerder, openMeldingen, handelAf, hefSchorsingOp, moderatieOverzicht, maakZichtbaar } from '../../core/gedeeld/moderatie.js';
 import { tmdb } from '../../core/tmdb/client.js';
-import { meldenAan } from '../melden/logic.js';
+import { meldenAan, NA_FOUT } from '../melden/logic.js';
+import { opOnline } from '../../core/levensloop.js';
 
-const leeg = van => ({ van, beheerder: undefined, lijst: undefined, laadt: false, fout: null, bezig: null,
+const leeg = van => ({ van, beheerder: undefined, beheerderFout: 0, lijst: undefined, laadt: false, fout: null, bezig: null,
   overzicht: undefined, overzichtLaadt: false, overzichtFout: null, tmdb: new Map() });
 let s = leeg(null);
 function stand() {
@@ -15,13 +16,23 @@ function stand() {
   return s;
 }
 
-/** Ben je beheerder? Vraagt het één keer per account (undefined = nog niet bekend); herteken() als het ja is. */
+opOnline(() => { if (s.beheerderFout) s.beheerderFout = -Infinity });   // mislukt gevraagd: bij de volgende keer tekenen opnieuw
+
+/**
+ * Ben je beheerder? Vraagt het één keer per account (undefined = nog niet bekend); herteken() als het ja is. Ging het
+ * vragen mis, dan nog eens als het internet terugkomt of na NA_FOUT.ms (anders bleef het blok weg tot je de app herstart).
+ */
 export function isBeheerder(herteken) {
   if (!meldenAan()) return false;
   const st = stand();
+  if (st.beheerderFout && Date.now() - st.beheerderFout >= NA_FOUT.ms) { st.beheerder = undefined; st.beheerderFout = 0 }
   if (st.beheerder === undefined) {
     st.beheerder = null;
-    benIkBeheerder().then(r => { if (stand() !== st) return; st.beheerder = r.ok && r.beheerder; if (st.beheerder) herteken() });
+    benIkBeheerder().then(r => {
+      if (stand() !== st) return;
+      if (!r.ok) { st.beheerder = false; st.beheerderFout = Date.now(); return }
+      st.beheerder = r.beheerder; if (st.beheerder) herteken();
+    });
   }
   return st.beheerder === true;
 }

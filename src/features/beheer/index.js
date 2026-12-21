@@ -10,11 +10,13 @@ import { toast } from '../../core/toast.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { besluit, besluitOverzicht, laadMeldingen, laadOverzicht } from './logic.js';
+import { besluit, besluitOverzicht, laadMeldingen, laadOverzicht, vergeetBeheer } from './logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
 import { beheerBlok, drawBeheer, hertekenBeheer, foutTekst } from './screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'beheer'); addTexts('en', en, 'beheer');
+bijUitloggen(vergeetBeheer);
 registerSheet('beheer', drawBeheer);
 registerSettingsPart('acties', beheerBlok);
 

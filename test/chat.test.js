@@ -61,6 +61,7 @@ function nepServer({ aantal = 0 } = {}) {
   return { db, nieuw, client: { rpc } };
 }
 const wacht = (ms = 5) => new Promise(r => setTimeout(r, ms));
+L.SEIN.bundelMs = 1;   // in de tests niet echt wachten
 let wijzigingen = 0;
 L.opWijziging(() => { wijzigingen += 1 });
 function opnieuw(opts) { const s = nepServer(opts); zetClientVoorTest(s.client); L.vergeetChat(); wijzigingen = 0; return s }
@@ -150,6 +151,30 @@ test('terugbladeren en bijwerken: alles één keer, op volgorde', async () => {
   assert.equal(st.berichten.length, 122);
   assert.equal(new Set(st.berichten.map(b => b.id)).size, 122, 'niets dubbel');
   assert.equal(s.db.aanroepen.filter(x => x[0] === 'berichten').at(-1)[1].na_volgnr, 120, 'alleen wat na het laatste kwam');
+});
+
+test('seintje terwijl het gesprek nog laadt: daarna nog één ronde, het tweede bericht valt niet weg', async () => {
+  const s = opnieuw({ aantal: 3 });
+  await L.laadBerichten(G);
+  s.nieuw('n1', false, 'eerste snelle');
+  const bezig = L.laadBerichten(G);            // haalt nu 'eerste snelle' op
+  s.nieuw('n2', false, 'tweede snelle');        // komt binnen terwijl dat nog loopt
+  L.opSein({ soort: 'bericht', gesprek: G, volgnr: 5 });
+  await bezig; await wacht(10);
+  assert.deepEqual(L.berichtenStand(G).berichten.map(b => b.tekst).slice(-2), ['eerste snelle', 'tweede snelle']);
+});
+
+test('seintjes vlak na elkaar: de gesprekkenlijst één keer ophalen; tijdens het laden onthouden', async () => {
+  const s = opnieuw({ aantal: 2 });
+  L.SEIN.bundelMs = 15;
+  L.opSein({ soort: 'bericht', gesprek: G, volgnr: 3 }); L.opSein({ soort: 'gelezen', gesprek: G, volgnr: 2 }); L.opSein({ soort: 'gelezen', gesprek: G, volgnr: 3 });
+  await wacht(40);
+  assert.equal(aantalAanroepen(s, 'gesprekken'), 1, 'drie seintjes, één keer de lijst');
+  L.SEIN.bundelMs = 1;
+  const bezig = L.laadGesprekken({ opnieuw: true });
+  L.laadGesprekken({ opnieuw: true });          // tijdens het laden: niet kwijt, daarna nog één keer
+  await bezig; await wacht(10);
+  assert.equal(aantalAanroepen(s, 'gesprekken'), 3);
 });
 
 test('gelezen: één keer doorgeven, geen lus; ongelezen naar 0', async () => {

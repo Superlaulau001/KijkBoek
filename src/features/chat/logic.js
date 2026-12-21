@@ -17,7 +17,10 @@ const NETWERK = new Set(['offline', 'server', 'onbekend']);
 
 export const chatAan = () => !!(flags.chat && flags.vrienden && flags.accounts && onthoudenAccount());
 
-const leeg = van => ({ van, lijst: undefined, laadt: false, fout: null, op: 0, g: new Map() });
+/** Seintjes binnen zoveel ms samen: één keer de gesprekkenlijst ophalen (een bericht en de 'gelezen'-seintjes erna). */
+export const SEIN = { bundelMs: 400 };
+
+const leeg = van => ({ van, lijst: undefined, laadt: false, nogEens: false, fout: null, op: 0, g: new Map() });
 let st = leeg(null);
 const wie = () => onthoudenAccount()?.id || null;
 function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
@@ -29,7 +32,7 @@ const wijzig = () => bijWijziging();
 /** Het gesprek in het geheugen (maakt een lege als hij er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen} */
 function gesprek(id) {
   const s = stand();
-  if (!s.g.has(id)) s.g.set(id, { id, berichten: [], geladen: false, laadt: false, meer: false, laadtMeer: false, fout: null, info: null });
+  if (!s.g.has(id)) s.g.set(id, { id, berichten: [], geladen: false, laadt: false, nogEens: false, meer: false, laadtMeer: false, fout: null, info: null });
   return s.g.get(id);
 }
 const opVolgorde = lijst => lijst.sort((a, b) => (a.volgnr ?? Infinity) - (b.volgnr ?? Infinity) || a.moment - b.moment);
@@ -51,18 +54,32 @@ export function gesprekkenStand() {
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
 export const ongelezenTotaal = () => (stand().lijst || []).reduce((n, g) => n + (g.ongelezen || 0), 0);
 
-/** De lijst (opnieuw) ophalen als hij er niet is of ouder is dan VERS_MS (opnieuw: altijd). */
+/**
+ * De lijst (opnieuw) ophalen als hij er niet is of ouder is dan VERS_MS (opnieuw: altijd). Loopt er al een ronde en komt
+ * er intussen iets nieuws (opnieuw), dan volgt na die ronde nog één: wat tijdens het laden binnenkwam, valt niet weg.
+ */
 export async function laadGesprekken({ opnieuw = false } = {}) {
   const s = stand();
-  if (s.laadt || (!opnieuw && s.lijst !== undefined && Date.now() - s.op < VERS_MS)) return;
+  if (s.laadt) { if (opnieuw) s.nogEens = true; return }
+  if (!opnieuw && s.lijst !== undefined && Date.now() - s.op < VERS_MS) return;
   s.laadt = true;
   const r = await haalGesprekken();
   if (stand() !== s) return;
   s.laadt = false; s.op = Date.now();
-  if (r.fout) { s.fout = r.fout; wijzig(); return }
-  s.fout = null; s.lijst = r.lijst;
-  for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot };
+  if (r.fout) s.fout = r.fout;
+  else {
+    s.fout = null; s.lijst = r.lijst;
+    for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot };
+  }
   wijzig();
+  if (s.nogEens) { s.nogEens = false; laadGesprekken({ opnieuw: true }) }
+}
+
+let lijstTimer = 0;
+/** De gesprekkenlijst over SEIN.bundelMs ophalen (komen er intussen meer seintjes, dan blijft het bij één keer). */
+function lijstStraks() {
+  if (lijstTimer) return;
+  lijstTimer = setTimeout(() => { lijstTimer = 0; laadGesprekken({ opnieuw: true }) }, SEIN.bundelMs);
 }
 
 // ---------- één gesprek ----------
@@ -84,10 +101,13 @@ export async function openMet(naam, weergavenaam) {
   return { ok: true, id: r.id };
 }
 
-/** De nieuwste berichten (eerste keer) of alleen wat er nieuw is (daarna). */
+/**
+ * De nieuwste berichten (eerste keer) of alleen wat er nieuw is (daarna). Komt er een seintje terwijl dit gesprek nog
+ * laadt, dan volgt na deze ronde nog één (anders verscheen het tweede van twee snelle berichten pas veel later).
+ */
 export async function laadBerichten(id) {
   const g = gesprek(id), s = stand();
-  if (g.laadt) return;
+  if (g.laadt) { g.nogEens = true; return }
   g.laadt = true;
   let r;
   if (!g.geladen) {
@@ -104,6 +124,7 @@ export async function laadBerichten(id) {
   }
   g.laadt = false; g.fout = r.fout || null;
   wijzig();
+  if (g.nogEens) { g.nogEens = false; if (!r.fout) laadBerichten(id) }
 }
 
 /** Oudere berichten erbij (terugbladeren). */
@@ -225,7 +246,7 @@ export function opSein({ soort, gesprek: id, volgnr }) {
     if (b) Object.assign(b, { tekst: '', filmId: null }, soort === 'verwijderd' ? { verwijderd: true } : { verborgen: true });
   }
   if (soort === 'bericht' && g && g.geladen && volgnr > laatsteVolgnr(g)) laadBerichten(id);
-  laadGesprekken({ opnieuw: true });   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer
+  lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
 }
 
 /** Terug in de app of de verbinding staat weer: bijwerken wat er gemist kan zijn. open = id van het open gesprek. */
@@ -235,4 +256,4 @@ export function werkBij(open) {
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
-export function vergeetChat() { st = leeg(null) }
+export function vergeetChat() { st = leeg(null); clearTimeout(lijstTimer); lijstTimer = 0 }

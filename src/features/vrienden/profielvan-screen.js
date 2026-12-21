@@ -17,14 +17,17 @@ import { reviewsAan } from '../reviews/logic.js';
 import { reviewInProfiel } from '../reviews/screen.js';
 import { meldKnop } from '../melden/screen.js';
 import { chatAan } from '../chat/logic.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
 const knop = (label, attr, naam, variant = '') => button({ label: tk(label), variant, attrs: { ['data-' + attr]: naam } });
 
-/** Een film in het raster. Eigen films van een ander kun je niet openen (die bestaan alleen bij hem). */
-const kaart = d => (d.custom
-  ? `<div class="g4">${phHtml(d.t, false)}${posterBadge(d.rating)}<b>${esc(d.t)}</b></div>`
-  : card4(d.id, d.t, d.rating, false));
+/** Een film in het raster. Eigen films van een ander kun je niet openen (die bestaan alleen bij hem); hun titel heeft
+ * die ander zelf getypt, dus door het woordfilter (net als reviews en berichten). */
+const kaart = d => { if (!d.custom) return card4(d.id, d.t, d.rating, false); const t2 = maskeer(d.t);
+  return `<div class="g4">${phHtml(t2, false)}${posterBadge(d.rating)}<b>${esc(t2)}</b></div>` };
+/** Een lijst van een ander: de naam en de titels van eigen films (in de omslag) door het woordfilter. */
+const gefilterd = L => ({ ...L, name: maskeer(L.name), items: L.items.map(it => (Number(it.id) >= 1e11 && it.t ? { ...it, t: maskeer(it.t) } : it)) });
 
 function getallen(s, kijklijst) {
   return `<div class="ptiles" style="margin-top:var(--ruimte-4)"><div class="ptile"><span class="num">${s.seen}</span><small>${t('profiel.gezien', { n: s.seen })}</small></div>
@@ -34,7 +37,7 @@ function getallen(s, kijklijst) {
 }
 
 function lijstenRij(naam) {
-  const ls = lijstenVan(naam); if (!ls.length) return '';
+  const ls = lijstenVan(naam).map(gefilterd); if (!ls.length) return '';
   return `<h2 class="sec">${tk('pv.lijsten')}</h2><div class="hscroll lists">${ls.map(L => `<button class="lcard" data-pv-lijst="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${t('lijsten.aantal', { n: L.items.length })}</small></button>`).join('')}</div>`;
 }
 
@@ -102,7 +105,7 @@ export function drawVriend(desc, herteken) {
 
 /** Sheet 'lijstVan': een lijst van iemand anders. desc: {naam, id} */
 export function drawLijstVan(desc) {
-  const L = lijstVan(desc.naam, desc.id);
+  const L0 = lijstVan(desc.naam, desc.id), L = L0 && gefilterd(L0);
   if (!L) { openSheet(`<p class="small">${tk('pv.lijstWeg')}</p>`); return }
   const items = L.items.map(it => ({ id: Number(it.id), custom: Number(it.id) >= 1e11, t: it.t || '', rating: null }))
     .map(d => ({ ...d, t: titelVan(d) }));

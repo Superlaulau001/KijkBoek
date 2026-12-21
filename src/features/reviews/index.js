@@ -10,10 +10,12 @@ import { toast } from '../../core/toast.js';
 import { render } from '../../core/shell.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { beantwoordVraag, vraagBezig } from './logic.js';
+import { beantwoordVraag, vraagBezig, vergeetAlles } from './logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
 import './style.css';
 
 addTexts('nl', nl, 'reviews'); addTexts('en', en, 'reviews');
+bijUitloggen(vergeetAlles);
 
 async function antwoord(ja) {
   if (vraagBezig()) return;

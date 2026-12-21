@@ -22,9 +22,9 @@ function filmRechts(a, titel) {
 
 /** Eén regel activiteit. */
 export function itemHtml(a) {
-  const titel = titelVan(a) || t('ui.onbekendeFilm');
+  const titel = (a.custom ? maskeer(titelVan(a)) : titelVan(a)) || t('ui.onbekendeFilm');   // eigen film: titel zelf getypt
   const zin = a.soort === 'lijst'
-    ? tk('lijst', { naam: `<b>${esc(a.lijstNaam)}</b>` }) + ` <span class="vr-act-extra">${tk('films', { n: a.lijstAantal })}</span>`
+    ? tk('lijst', { naam: `<b>${esc(maskeer(a.lijstNaam))}</b>` }) + ` <span class="vr-act-extra">${tk('films', { n: a.lijstAantal })}</span>`
     : tk(a.soort, { t: `<b>${esc(titel)}</b>` });
   const ster = a.soort === 'kijkbeurt' && a.r ? ` <span class="vr-act-ster">${starI}${fmtR(a.r)}</span>` : '';
   return `<div class="act vr-act"><button class="vr-act-wie" data-vriend="${esc(a.gebruikersnaam)}" aria-label="${esc(a.weergavenaam)}">${avatar(a.weergavenaam, a.gebruikersnaam)}</button>

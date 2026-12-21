@@ -11,8 +11,8 @@ import { tabStand, laadAlsNodig, zoekStand, blokStand, laadBlok } from './echt-l
 import { vraagKaart } from '../reviews/screen.js';
 import { activiteitHtml } from './activiteit-screen.js';
 import { S } from '../../core/shell.js';
-import { chatAan, ongelezenTotaal } from '../chat/logic.js';
-import { chatsHtml } from '../chat/screen.js';
+import { chatAan } from '../chat/logic.js';
+import { chatsHtml, chatsTeller } from '../chat/screen.js';
 import { isGeschorst } from '../melden/logic.js';
 import { geschorstMelding } from '../melden/screen.js';
 
@@ -66,8 +66,8 @@ export function viewEcht(m, herteken) {
   const act = s.vrienden.length ? `<div id="vr-act">${activiteitHtml()}</div>` : '';   // S5: wat je vrienden kijken
   if (!chatAan()) return zetHtml(m, melding + vraagKaart() + binnen + zoeken + uit + vrienden + act);   // vraagKaart: eenmalige vraag over je oude reviews (S4)
   // S7: twee onderdelen, zoals de demo: Activiteit (alles hierboven) en Chats
-  const n = ongelezenTotaal(), opChats = S.soc === 'chat';
-  const seg = `<div class="seg"><button class="${opChats ? '' : 'on'}" data-soc="act">${t('vrienden.activiteit')}</button><button class="${opChats ? 'on' : ''}" data-soc="chat">${t('vrienden.chats')}${n ? ` <span class="vr-aantal">${n}</span>` : ''}</button></div>`;
+  const opChats = S.soc === 'chat';
+  const seg = `<div class="seg"><button class="${opChats ? '' : 'on'}" data-soc="act">${t('vrienden.activiteit')}</button><button class="${opChats ? 'on' : ''}" data-soc="chat">${t('vrienden.chats')}${chatsTeller()}</button></div>`;
   zetHtml(m, melding + seg + (opChats ? `<div id="vr-chats">${chatsHtml()}</div>` : vraagKaart() + binnen + zoeken + uit + vrienden + act));
 }
 

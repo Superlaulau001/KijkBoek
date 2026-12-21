@@ -12,7 +12,9 @@ import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
 import { onthoudenAccount, onthoud, vergeet, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond } from './levensloop.js';
-import { mijnSocialeGegevens } from './gedeeld/profiel.js';
+import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
+import { vergeetVrienden } from './gedeeld/vrienden.js';
+import { wisVerborgen } from './moderatie/verborgen.js';
 
 /** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
 export const UITLOG_WACHT_MS = 10e3;
@@ -23,6 +25,18 @@ const poort = [];
 /** De inlogpoort tonen als er niemand is ingelogd. fn() tekent hem (features/account). */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = () => poort.forEach(f => f());
+
+const uitHaken = [];
+/**
+ * Wat een feature bij uitloggen moet vergeten (het geheugen van de sociale functies: zoekopdrachten, foutmeldingen,
+ * lijsten). Aangeroepen bij uitloggen, account verwijderen en als Supabase de sessie kwijt is, zodat een volgend account
+ * op dit toestel niets van het vorige ziet. core/ kent de features niet: die melden zich hier vanuit hun index.js.
+ */
+export const bijUitloggen = fn => { uitHaken.push(fn); };
+function vergeetSociaal() {
+  vergeetProfiel(); vergeetVrienden(); wisVerborgen();
+  for (const f of uitHaken) { try { f() } catch (e) { console.warn('Bij uitloggen:', e) } }
+}
 
 let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServer(c);
 
@@ -48,7 +62,7 @@ async function koppel(account) {
  *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account. */
 function afgemeld() {
   if (zelfUit) return;
-  stopSync(); stopSync = () => {}; vergeet(); toonPoort();
+  stopSync(); stopSync = () => {}; vergeet(); vergeetSociaal(); toonPoort();
 }
 
 /**
@@ -99,7 +113,7 @@ export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) 
   zelfUit = true;
   await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
   await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
-  await store.wisAccount(); vergeet(); toonPoort();
+  await store.wisAccount(); vergeet(); vergeetSociaal(); toonPoort();
   return { ok: true };
 }
 
@@ -130,7 +144,7 @@ export async function verwijderAccount() {
   if (r.fout) { herstartSync(); return r }
   zelfUit = true;
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
-  await store.wisAccount({ ookKopie: true }); vergeet(); toonPoort();
+  await store.wisAccount({ ookKopie: true }); vergeet(); vergeetSociaal(); toonPoort();
   return { ok: true };
 }
 

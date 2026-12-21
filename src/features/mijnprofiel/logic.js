@@ -73,3 +73,6 @@ export const vernieuwCode = () => nieuweCode();
 export const mijnCode = () => toonCode(bekendProfiel()?.code);
 /** Het bekende profiel (of null/undefined), voor het bewerkscherm. */
 export const huidigProfiel = () => bekendProfiel();
+
+/** Bij uitloggen: wat er laadt, foutmeldingen en een lopende naamcontrole vergeten. */
+export function vergeetMijnProfiel() { laadt = false; laadFout = null; clearTimeout(naamTimer); naamNr += 1 }

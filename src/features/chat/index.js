@@ -8,7 +8,7 @@ import { flags } from '../../flags.js';
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
-import { S, buildTab } from '../../core/shell.js';
+import { S } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { addTexts, t } from '../../core/i18n/index.js';
@@ -16,18 +16,20 @@ import { opOnline, opVoorgrond, isVoorgrond } from '../../core/levensloop.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { chatAan, opWijziging, laadGesprekken, laadBerichten, meerBerichten, openMet, stuur, opnieuw, verwijder, verstuurWachtende,
-  markeerGelezen, werkBij, startLive, vriendenOmMeeTeChatten, weergavenaamVan, haalVriendenOp } from './logic.js';
-import { drawGesprek, drawChatKies, zetBerichten, zetChats, conceptTekst, leegInvoer, foutTekst } from './screen.js';
+  markeerGelezen, werkBij, startLive, vriendenOmMeeTeChatten, weergavenaamVan, haalVriendenOp, vergeetChat } from './logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
+import { drawGesprek, drawChatKies, zetBerichten, zetChats, zetChatsTeller, conceptTekst, leegInvoer, foutTekst } from './screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
+bijUitloggen(vergeetChat);
 
 const openGesprekDesc = () => { const d = topS(); return d && d.k === 'gesprek' ? d : null };
-/** Na elke wijziging: de berichten in het open gesprek en de lijst in de tab bijwerken; open = gelezen. */
+/** Na elke wijziging: de berichten in het open gesprek, de lijst en het getal 'ongelezen' in de tab bijwerken; open = gelezen. */
 opWijziging(() => {
   const d = openGesprekDesc();
   if (d) { zetBerichten(d); if (isVoorgrond()) markeerGelezen(d.id) }
-  if (S.tab === 'sociaal') { zetChats(); if (!d) buildTab('sociaal') }
+  if (S.tab === 'sociaal') { zetChats(); zetChatsTeller() }
 });
 
 registerSheet('gesprek', drawGesprek);
@@ -80,7 +82,7 @@ registerActions({
   chatStuur: verstuurInvoer
 });
 
-// Typen: Enter = versturen (Shift+Enter = nieuwe regel); het veld groeit mee tot een paar regels.
+// Typen: Enter = versturen (Shift+Enter = nieuwe regel); het veld groeit mee tot een paar regels (max-height in style.css).
 document.addEventListener('keydown', e => {
   if (e.target?.id !== 'ch-tekst' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   e.preventDefault(); verstuurInvoer();
@@ -88,7 +90,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   if (e.target?.id !== 'ch-tekst') return;
   const el = e.target, d = openGesprekDesc(); if (d) d.concept = el.value;
-  el.style.height = ''; el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+  el.style.height = ''; el.style.height = el.scrollHeight + 'px';   // de grens staat in de stijl (--chat-invoer-max)
 });
 
 // Live en bijwerken: alleen als de chat aan kan staan. Even wachten tot de app gestart is.

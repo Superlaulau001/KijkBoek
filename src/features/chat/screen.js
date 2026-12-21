@@ -9,7 +9,7 @@ import { META } from '../../core/tmdb/meta.js';
 import { avatar } from '../../ui/avatar.js';
 import { button } from '../../ui/button.js';
 import { poster, phHtml } from '../film/parts.js';
-import { gesprekkenStand, laadGesprekken, berichtenStand, infoVan, laadBerichten } from './logic.js';
+import { gesprekkenStand, laadGesprekken, berichtenStand, infoVan, laadBerichten, ongelezenTotaal } from './logic.js';
 import { MAX_TEKENS } from '../../core/gedeeld/chat.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { meldKnop } from '../melden/screen.js';
@@ -44,6 +44,12 @@ export function chatsHtml() {
 
 /** Alleen de lijst #vr-chats in de Vrienden-tab opnieuw tekenen. */
 export function zetChats() { const el = $('#vr-chats'); if (el) zetHtml(el, chatsHtml()) }
+
+/** Het aantal ongelezen berichten naast 'Chats' (in de knop bovenaan de Vrienden-tab). */
+const tellerBinnen = () => { const n = ongelezenTotaal(); return n ? ` <span class="vr-aantal">${n}</span>` : '' };
+export const chatsTeller = () => `<span id="vr-chat-n">${tellerBinnen()}</span>`;
+/** Alleen dat getal bijwerken, niet de hele tab (anders verspringt de tab en verlies je wat je aan het typen was). */
+export function zetChatsTeller() { const el = $('#vr-chat-n'); if (el) zetHtml(el, tellerBinnen()) }
 
 // ---------- het gesprek ----------
 const tijd = ms => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(ms);

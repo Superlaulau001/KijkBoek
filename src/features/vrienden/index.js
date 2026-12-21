@@ -15,16 +15,18 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewSocial, drawChat } from './screen.js';
 import { beginStand } from './logic.js';
-import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, accepteer, verwijder, blokkeerPersoon, deblokkeerPersoon } from './echt-logic.js';
+import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, accepteer, verwijder, blokkeerPersoon, deblokkeerPersoon, vergeetEcht } from './echt-logic.js';
 import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
-import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER } from './profielvan-logic.js';
+import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER, vergeetAlles as vergeetProfielen } from './profielvan-logic.js';
 import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
-import { laadActiviteit, meerActiviteit, vergeetActiviteitVan } from './activiteit-logic.js';
+import { laadActiviteit, meerActiviteit, vergeetActiviteitVan, vergeetActiviteit } from './activiteit-logic.js';
+import { bijUitloggen } from '../../core/sessie.js';
 import { zetActiviteit } from './activiteit-screen.js';
 import { zetChats } from '../chat/screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
+bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen() });
 // alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 const herteken = () => buildTab('sociaal');
