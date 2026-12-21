@@ -243,7 +243,7 @@ input[type=date].field{min-height:48px;display:block}
 .savebar.insheet{bottom:calc(var(--bot) + var(--ruimte-2))}
 .savebar .ok{flex:none;display:grid;place-items:center}
 .savebar .ok svg{width:20px;height:20px}
-.savebar>span:not(.ok){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.savebar>span:not(.ok){flex:1;min-width:0;padding:8px 0;line-height:1.25}
 .savebar button{flex:none;display:flex;align-items:center;gap:1px;font-weight:700;font-size:16px;min-height:44px;padding:0 0 0 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .savebar button svg{width:16px;height:16px}
 /* lijsten */
@@ -270,7 +270,7 @@ input[type=date].field{min-height:48px;display:block}
 .lrow .tg svg{width:17px;height:17px}
 .lrow.on .tg{background:var(--kleur-balk);border-color:var(--kleur-balk);color:var(--kleur-op-balk)}
 .lnew{display:flex;gap:8px;margin-top:14px}.lnew .field{flex:1;min-width:0}.lnew .btn{width:auto;padding:12px 16px}
-.ltools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ltools{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
 .ltools .pill{font-size:15px}
 .ltools .pill.dng{color:var(--rood)}
 .g4 .lx{position:absolute;top:-7px;right:-7px;z-index:3;width:28px;height:28px;border-radius:50%;background:var(--kleur-papier);color:var(--kleur-op-papier);display:grid;place-items:center}
@@ -384,7 +384,7 @@ img.fi.ok{opacity:1}
 .statrow b{display:block;font-weight:600}
 .statrow small{color:var(--mist);font-size:13px}
 .badge{display:flex;align-items:center;gap:12px;padding:8px 0}
-.badge i{flex:none;min-width:64px;text-align:right;font-style:normal;font-family:var(--font-cijfer);font-size:27px;line-height:1;color:var(--straal)}
+.badge i{flex:none;min-width:64px;font-style:normal;font-family:var(--font-cijfer);font-size:27px;line-height:1;color:var(--straal)}
 .badge b{display:block;font-weight:600}
 .badge small{color:var(--mist);font-size:13px}
 .wr .big{font-size:120px;line-height:.85;margin:6px 0 0}
@@ -445,7 +445,7 @@ img.fi.ok{opacity:1}
 .swc{grid-area:1/1;position:relative;width:100%;max-height:100%;width:min(100cqw,66.667cqh);aspect-ratio:2/3;overflow:hidden;background:var(--zaal2);touch-action:none;will-change:transform}
 .swc.nx{transform:scale(.94) translateY(12px);opacity:.55}
 .swc img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
-.swi{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 14px;background:var(--nacht)}
+.swi{position:absolute;left:0;right:0;bottom:0;padding:12px 0 14px;background:var(--nacht)}
 .swi b{display:block;font-family:var(--font-kop);font-weight:400;font-size:26px;line-height:1}
 .swi small{color:var(--mist);font-size:14px}
 .swtag{position:absolute;top:20px;padding:8px 16px;font-family:var(--font-kop);font-size:24px;line-height:1.1;background:var(--kleur-papier);color:var(--kleur-op-papier);opacity:0;pointer-events:none}
@@ -482,7 +482,7 @@ img.fi.ok{opacity:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
 .chip2{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px 4px 16px;border-radius:99px;background:var(--kleur-balk);color:var(--kleur-op-balk);font-size:16px;font-weight:600}
 .chip2 svg{width:14px;height:14px}
-.chip2.add{background:var(--zaal);color:var(--doek);padding:4px 16px 4px 13px}
+.chip2.add{width:auto;background:var(--zaal);color:var(--doek);padding:4px 16px 4px 13px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .gcard{position:relative;text-align:left;min-width:0}
 .gcard .po{width:100%;height:auto;aspect-ratio:2/3}

@@ -25,7 +25,7 @@ export function fresHtml(desc) {
   const k = desc.cat;
   return `<ul class="people" style="margin-top:8px">${r.map(x => {
     let img = '', sub = '';
-    if (k === 'crew' || k === 'cast') { img = x.profile_path ? `<img src="${IMG}w185${x.profile_path}" alt="">` : ''; sub = [afd(x.known_for_department), (x.known_for || []).map(f => f.title || f.name).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(' · ') }
+    if (k === 'crew' || k === 'cast') { img = x.profile_path ? `<img src="${IMG}w185${x.profile_path}" alt="">` : ''; sub = [afd(x.known_for_department), (x.known_for || []).map(f => f.title || f.name).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(', ') }
     else if (k === 'like') { img = x.p ? `<img src="${IMG}w92${x.p}" alt="">` : ''; sub = x.y || '' }
     else if (k === 'coll') { img = x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="">` : '' }
     else if (k === 'studio') { sub = x.origin_country || '' }
@@ -52,5 +52,5 @@ export function drawFPick(desc) {
       + (pre.length ? `<div id="fpre"${desc.q ? ' hidden' : ''}><div class="pills">${pre.map(([q, l]) => `<button class="pill" data-fpre="${k}|${esc(q)}|${esc(l)}">${esc(l)}</button>`).join('')}</div></div>` : '');
   }
   const cur = chipFor(k);
-  openSheet(`<h3 class="mq">${esc(filterName(k))}</h3>${cur ? `<div class="sub">${t('zoeken.gekozen', { l: esc(cur) })} · <button class="linkbtn" style="margin:0" data-frm="${k === 'genre' ? 'genre:*' : k}">${t('zoeken.weghalen')}</button></div>` : ''}${body}`);
+  openSheet(`<h3 class="mq">${esc(filterName(k))}</h3>${cur ? `<div class="sub">${t('zoeken.gekozen', { l: esc(cur) })} <button class="linkbtn" style="margin:0" data-frm="${k === 'genre' ? 'genre:*' : k}">${t('zoeken.weghalen')}</button></div>` : ''}${body}`);
 }

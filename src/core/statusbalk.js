@@ -1,9 +1,9 @@
 // De tekst van de iOS-statusbalk (tijd, batterij) is donker op de lichte balk bovenaan, en licht zodra daar iets donkers
-// staat: het openingsscherm, een open venster, de inlogpoort of snel raten. Alleen in de iOS-app (@capacitor/status-bar).
+// staat: het openingsscherm, een open venster of snel raten. Alleen in de iOS-app (@capacitor/status-bar).
 import { $ } from './dom.js';
 import { isNative } from './platform.js';
 
-const LAGEN = ['#intro', '#sheet', '#poort', '#swipe', '#reels'];
+const LAGEN = ['#intro', '#sheet', '#swipe', '#reels'];
 
 /** Staat er nu iets donkers achter de statusbalk? zichtbaar(selector) → bool (los, zodat de test hem kan nadoen). */
 export const isDonkerBoven = zichtbaar => LAGEN.some(zichtbaar);

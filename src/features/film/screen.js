@@ -36,7 +36,7 @@ function provHtml(m) {
   const w = m.wp || { flat: [], free: [], rent: [], buy: [] };
   const rows = [[t('film.streamen'), w.flat], [t('film.gratis'), w.free], [t('film.huren'), w.rent], [t('film.kopen'), w.buy]].filter(r => r[1] && r[1].length);
   return `<div class="sect"><h4>${t('film.kijkenIn', { inLand: inLand() })}</h4>${rows.length ? rows.map(([n, a]) => `<div class="prov"><span>${n}</span><div class="logos">${a.slice(0, 8).map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" title="${esc(p[1])}" class="${SERV.has(p[0]) ? 'mine' : ''}" loading="lazy">`).join('')}</div></div>`).join('')
-    + `<p class="small">${esc(rows[0][1].slice(0, 4).map(p => p[1]).join(', '))}${rows[0][1].length > 4 ? t('film.enMeer') : ''} · ${t('film.bronJustWatch')}</p>` + (w.link ? `<a class="linkbtn" href="${esc(w.link)}" target="_blank" rel="noopener">${t('film.alleOpties')}</a>` : '')
+    + `<p class="small">${esc(rows[0][1].slice(0, 4).map(p => p[1]).join(', '))}${rows[0][1].length > 4 ? t('film.enMeer') : ''}. ${t('film.bronJustWatch')}</p>` + (w.link ? `<a class="linkbtn" href="${esc(w.link)}" target="_blank" rel="noopener">${t('film.alleOpties')}</a>` : '')
     : `<p class="small" style="margin-top:0">${t('film.nietTeKijken', { inLand: inLand() })}</p>`}</div>`;
 }
 
@@ -89,7 +89,7 @@ function invoerHtml(c) {
 function logsHtml(c) {
   const logs = c.d.logs.map((l, i) => ({ l, i })).sort((a, b) => byDate(b.l, a.l));
   if (!logs.length) return '';
-  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${scoreBadge(l.r)}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ' · ' + t('film.herkeken') : ''}${openbaarLabel(l)}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
+  return `<div class="sect"><h4>${t('film.eerderGekeken')}</h4>` + logs.map(({ l, i }, k) => `<div class="past"><div class="h">${scoreBadge(l.r)}<small>${fmtDate(l.d) || t('film.datumOnbekend')}${k < logs.length - 1 ? ', ' + t('film.herkeken') : ''}${openbaarLabel(l)}</small></div>${l.rev ? `<p>${esc(l.rev)}</p>` : ''}<div class="pa"><button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button></div></div>`).join('') + '</div>';
 }
 
 export function drawFilm() {

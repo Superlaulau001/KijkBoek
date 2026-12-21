@@ -8,8 +8,9 @@ const ROUTES = new Map();        // naam → functie(params)
 
 /**
  * Tab registreren.
- * @param {{id:string, view:(sec:HTMLElement)=>void, reset?:()=>void, icon?:string, nav?:boolean, order?:number}} tab
+ * @param {{id:string, view:(sec:HTMLElement)=>void, reset?:()=>void, thuis?:()=>boolean, icon?:string, nav?:boolean, order?:number}} tab
  *   reset = de begin-stand terugzetten (zoekterm, filters, onderdeel) als je langer dan 2 minuten weg was (core/tabstand.js).
+ *   thuis = nog eens op de open tab getikt: terug naar het eerste onderdeel (geeft true als er iets veranderde).
  *   nav:false = wel een pagina, maar geen knop in de tabbalk (bijv. de kijklijst).
  *   order = plek in de tabbalk (laag = links), zodat de volgorde niet afhangt van welke feature eerst laadt.
  */

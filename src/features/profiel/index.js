@@ -11,7 +11,7 @@ import { viewRatings } from './screen.js';
 import { beginStand } from './logic.js';
 
 addTexts('nl', nl, 'profiel'); addTexts('en', en, 'profiel');
-registerTab({ id: 'profiel', view: viewRatings, reset: beginStand, order: 50 });
+registerTab({ id: 'profiel', view: viewRatings, reset: beginStand, thuis: () => S.cv !== 'films' && !!(S.cv = 'films'), order: 50 });
 registerAttrs({
   cv(b, e, v) { if (S.cv !== v) { S.cv = v; render(); stopScroll($('#scroller'), 0) } }
 });

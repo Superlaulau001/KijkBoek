@@ -70,7 +70,7 @@ export function render(force = true) {
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   if (id === 'kijk' && S.tab !== 'kijk') { const van = S.tab === 'profiel' ? 'profiel' : 'browse'; if (van !== S.kijkFrom) { S.kijkFrom = van; markStale('kijk') } }   // de terugknop in de balk wijst daarheen
-  if (S.tab === id) { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
+  if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
   feedback('tab-wissel');
   const stand = standVan(id), wat = besluit(stand);
   if (wat === 'opnieuw') { vergeetStand(id); if (tb && tb.reset) tb.reset(); markStale(id) }   // te lang weg: als nieuw

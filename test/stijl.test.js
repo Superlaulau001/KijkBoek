@@ -23,5 +23,5 @@ test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {
 test('statusbalk: lichte tekst zodra er iets donkers achter staat', () => {
   assert.equal(isDonkerBoven(() => false), false);
   assert.equal(isDonkerBoven(s => s === '#sheet'), true);
-  assert.equal(isDonkerBoven(s => s === '#poort'), true);
+  assert.equal(isDonkerBoven(s => s === '#swipe'), true);
 });

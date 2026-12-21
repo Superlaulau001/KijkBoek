@@ -53,7 +53,7 @@ const skelet = n => '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i 
 /** Eén review: jouw eigen (label, cijfer, datum, hele tekst), van een andere kijker, of een van TMDB (Engels, inklapbaar). */
 function revHtml(r, st) {
   if (r.bron === 'gebruikers') return reviewVanAnder(r, { vriend: r.vriend });
-  if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(' · ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
+  if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(', ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
   const op = st.open && st.open.has(r.i); return `<article class="rev${op ? ' open' : ''}" data-i="${r.i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
     <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}${verbergKnop(r.id)}${meldKnop({ soort: 'tmdb_review', doel: r.id, filmId: st && st.filmId })}</article>`;
 }
@@ -66,7 +66,7 @@ export function drawReviews(desc) {
   if (metTmdb && !st) loadReviews(id, 1);
   const g = isTmdb(id) ? onderFilm('m' + id, hertekenVoor(id)) : null;   // null: openbare reviews staan uit
   const gebruikers = g ? [...g.vrienden.map(r => ({ ...r, vriend: true })), ...g.anderen] : [];
-  const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ' · ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
+  const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ', ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
   const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
   const tmdbFout = !!(st && st.err && !st.items.length), fout = tmdbFout || !!(g && g.fout && !gebruikers.length);
   if (!eigen.length && !gebruikers.length && !(st && st.items.length)) {

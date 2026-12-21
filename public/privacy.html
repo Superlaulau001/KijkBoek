@@ -4,41 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0D1828">
+<meta name="theme-color" content="#272C8A">
 <title>Privacybeleid – KijkBoek</title>
 <style>
-@font-face{font-family:Kop;src:url(fonts/kop-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Tekst;src:url(fonts/tekst-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Tekst;src:url(fonts/tekst-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--nacht:#0D1828;--zaal:#14233A;--rand:#243856;--doek:#E8EEF7;--mist:#8A9DB8;--straal:#7FB4FF}
+@font-face{font-family:Lalezar;src:url(fonts/lalezar.woff2) format("woff2");font-display:swap}
+:root{--nacht:#272C8A;--zaal:#1C2070;--rand:#343A9E;--doek:#F3F4FF;--mist:#BCC0F5;--straal:#FFA877}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--nacht);color:var(--doek);font:16px/1.6 Tekst,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body{margin:0;background:var(--nacht);color:var(--doek);font:17px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 56px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
-.merk{font-family:Kop,Georgia,serif;font-weight:700;font-size:20px;color:var(--doek);text-decoration:none}
-.taal{display:flex;background:var(--zaal);border:1px solid var(--rand);border-radius:999px;padding:3px}
-.taal button{font:700 14px Tekst,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-.taal button[aria-pressed="true"]{background:var(--doek);color:var(--nacht)}
-h1{font-family:Kop,Georgia,serif;font-weight:700;font-size:34px;line-height:1.1;margin:28px 0 6px;letter-spacing:-.01em}
-h2{font-family:Kop,Georgia,serif;font-weight:700;font-size:22px;line-height:1.2;margin:40px 0 10px;padding-top:22px;border-top:1px solid var(--rand)}
+.merk{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:20px;color:var(--doek);text-decoration:none}
+.taal{display:flex;background:var(--zaal);border-radius:999px;padding:3px}
+.taal button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.taal button[aria-pressed="true"]{background:var(--straal);color:#20246F}
+h1{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:34px;line-height:1.1;margin:28px 0 6px}
+h2{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:22px;line-height:1.2;margin:40px 0 10px}
 h3{font-size:16px;margin:22px 0 6px}
 p,li{color:var(--doek)}
 .datum{color:var(--mist);margin:0}
-.kort{background:var(--zaal);border:1px solid var(--rand);border-radius:16px;padding:6px 20px;margin-top:26px}
+.kort{background:var(--zaal);border-radius:22px;padding:6px 20px;margin-top:26px}
 .kort li{margin:8px 0}
 ul{padding-left:20px}
 a{color:var(--straal)}
 .tabel{overflow-x:auto;margin:14px 0}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rand)}
-th{color:var(--mist);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+th{color:var(--mist);font-weight:700;font-size:13px}
 td:first-child{font-weight:700;width:28%}
 .klein{color:var(--mist);font-size:14px}
 @media (max-width:600px){
   .tabel table,.tabel tbody,.tabel tr,.tabel td{display:block;min-width:0;width:auto}
   .tabel thead{display:none}
-  .tabel tr{background:var(--zaal);border:1px solid var(--rand);border-radius:14px;padding:12px 16px;margin:10px 0}
+  .tabel tr{background:var(--zaal);border-radius:22px;padding:12px 16px;margin:10px 0}
   .tabel td{border:0;padding:2px 0}
   .tabel td:first-child{width:auto;font-size:16px;margin-bottom:4px}
   .tabel td:nth-child(3){color:var(--mist);font-size:13.5px;margin-top:6px}

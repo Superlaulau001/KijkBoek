@@ -51,7 +51,7 @@ export function filmRow(f, sub, opts = {}) {
   const d = docOf(f.id); const r = d && d.rating; const m = META.get(f.id);
   const title = d ? d.t : m && m.t ? m.t : f.t;
   let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? t('film.gezienOp', { datum: fmtDate(lastDate(d)) }) : '');
-  if (m && m.y && !f.custom) s = m.y + (s ? ' · ' + s : '');
+  if (m && m.y && !f.custom) s = m.y + (s ? ', ' + s[0].toLowerCase() + s.slice(1) : '');
   const right = opts.logos ? myLogos(f.id) : (d && d.watch && !r ? chip(t('ui.kijklijst')) : '');
   return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });
 }

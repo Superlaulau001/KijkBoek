@@ -39,10 +39,10 @@ const pickHeaders = new Map();
 export const registerPickHeader = (soort, fn) => { pickHeaders.set(soort, fn); };
 export const pickHeader = c => { const fn = c.pick && pickHeaders.get(c.pick); return fn ? fn(c) : '' };
 
-/** '1999 · 2 u 19 min · Drama, Thriller' */
+/** '1999, 2 u 19 min, Drama, Thriller' */
 export function yearLine(id) {
   const m = META.get(id); if (!m) return '';
-  return [m.y, fmtRun(m.rt), (m.g || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+  return [m.y, fmtRun(m.rt), (m.g || []).slice(0, 2).join(', ')].filter(Boolean).join(', ');
 }
 /** Originele titel als die anders is dan de getoonde titel, anders ''. */
 export function origTitle(f) { const m = META.get(f.id); return m && m.ot && norm(m.ot) !== norm(f.t) ? m.ot : '' }
