@@ -6,6 +6,7 @@ import { $, zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
+import { balk, balkKeuze } from '../../ui/balk.js';
 import { avatar } from '../../ui/avatar.js';
 import { tabStand, laadAlsNodig, zoekStand, blokStand, laadBlok } from './echt-logic.js';
 import { vraagKaart } from '../reviews/screen.js';
@@ -67,8 +68,8 @@ export function viewEcht(m, herteken) {
   if (!chatAan()) return zetHtml(m, melding + vraagKaart() + binnen + zoeken + uit + vrienden + act);   // vraagKaart: eenmalige vraag over je oude reviews (S4)
   // S7: twee onderdelen, zoals de demo: Activiteit (alles hierboven) en Chats
   const opChats = S.soc === 'chat';
-  const seg = `<div class="seg"><button class="${opChats ? '' : 'on'}" data-soc="act">${t('vrienden.activiteit')}</button><button class="${opChats ? 'on' : ''}" data-soc="chat">${t('vrienden.chats')}${chatsTeller()}</button></div>`;
-  zetHtml(m, melding + seg + (opChats ? `<div id="vr-chats">${chatsHtml()}</div>` : vraagKaart() + binnen + zoeken + uit + vrienden + act));
+  const seg = balk(balkKeuze([{ attr: 'data-soc="act"', aan: !opChats, tekst: t('vrienden.activiteit') }, { attr: 'data-soc="chat"', aan: opChats, tekst: t('vrienden.chats') + chatsTeller() }]));
+  zetHtml(m, seg + melding + (opChats ? `<div id="vr-chats">${chatsHtml()}</div>` : vraagKaart() + binnen + zoeken + uit + vrienden + act));
 }
 
 /** Sheet 'vriendCode': iemands code invullen. desc: {code, fout, bezig} */

@@ -2,7 +2,7 @@
 import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, stackSize } from '../../core/sheets.js';
-import { S, render } from '../../core/shell.js';
+import { S, render, goTab } from '../../core/shell.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
 import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
@@ -52,6 +52,7 @@ registerAttrs({
   }
 });
 registerActions({
+  zoekfilm() { goTab('browse'); $('#q').focus({ preventScroll: true }) },   // 'Zoek je film' op Start: meteen typen
   more() { meerZoeken(renderResults); renderResults() },
   zoekopnieuw() { zoekOpnieuw(renderResults) },
   fcats: () => show({ k: 'fcats' }),

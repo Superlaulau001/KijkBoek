@@ -1,4 +1,5 @@
 {
+  "instellingen": "Instellingen",
   "gezien": { "one": "film gezien", "other": "films gezien" },
   "gemiddeld": "gemiddeld",
   "inJaar": "in {y}",

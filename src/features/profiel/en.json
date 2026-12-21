@@ -1,4 +1,5 @@
 {
+  "instellingen": "Settings",
   "gezien": { "one": "film watched", "other": "films watched" },
   "gemiddeld": "average",
   "inJaar": "in {y}",

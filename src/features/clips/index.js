@@ -1,4 +1,4 @@
-// Feature clips: pagina 'clips' (zonder knop in de tabbalk; via #tclips op Start). Staat uit met flags.clips.
+// Feature clips: pagina 'clips' (zonder knop in de tabbalk; de knop erheen moet nog een plek krijgen). Staat uit met flags.clips.
 import { $ } from '../../core/dom.js';
 import { flags } from '../../flags.js';
 import { registerTab } from '../../core/router.js';
@@ -17,7 +17,6 @@ const laad = () => laadt || (laadt = import('./reels.js').then(m => (R = m.Reels
 const alsGeladen = fn => { if (R) fn(R) };
 registerTab({ id: 'clips', view: () => {}, nav: false, enabled: () => flags.clips });
 onRender(() => {
-  $('#tclips').hidden = !flags.clips || S.tab !== 'zoek';
   const rl = flags.clips && S.tab === 'clips'; $('#scroller').hidden = rl; $('#reels').hidden = !rl;
   if (rl) laad().then(r => { if (flags.clips && S.tab === 'clips') r.show() }); else alsGeladen(r => r.hide());
 });

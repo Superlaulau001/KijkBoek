@@ -1,4 +1,29 @@
-/* Opmaak voor nieuwe ui-onderdelen. Alleen tokens uit src/styles/tokens.css. */
+/* Opmaak voor ui-onderdelen. Alleen tokens uit src/styles/tokens.css. */
+
+/* Balk bovenaan een scherm (ui/balk.js): kleurvlak met alleen knoppen, over de volle breedte van het scherm.
+   Op een breed scherm (web) is de inhoud 680px breed; de balk loopt dan door naar de randen. */
+.balk {
+  display: flex; gap: var(--ruimte-2); margin: 0 calc(-1 * var(--zij)) 18px;
+  padding: max(3px, calc(var(--ruimte-3) - var(--top))) var(--zij) 11px;
+  background: var(--kleur-balk); color: var(--kleur-op-balk);
+}
+@media (min-width: 681px) { .balk { box-shadow: 0 0 0 100vmax var(--kleur-balk); clip-path: inset(0 -100vmax); } }
+.rond {
+  flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
+  border-radius: 50%; background: var(--kleur-op-balk); color: var(--kleur-balk);
+}
+.rond[hidden] { display: none; }
+.rond svg { width: 22px; height: 22px; }
+.balkknop {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: var(--knop); padding: 6px 18px 6px 15px;
+  border-radius: var(--radius-rond); background: var(--kleur-op-balk); color: var(--kleur-balk);
+  font-size: var(--tekst-lg); font-weight: 600; text-align: left;
+}
+.balkknop svg { flex: none; width: 20px; height: 20px; }
+.balkkeuze { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: var(--radius-rond); background: var(--kleur-op-balk-waas); }
+.balkkeuze button { min-height: 38px; border-radius: var(--radius-rond); font-weight: 600; }
+.balkkeuze .on { background: var(--kleur-op-balk); color: var(--kleur-balk); }
+.balk button:focus-visible, .balk input:focus-visible { outline-color: var(--kleur-op-balk); }
 .label-gesponsord {
   display: inline-block; margin-left: var(--ruimte-2); padding: 2px var(--ruimte-2);
   border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht);
@@ -21,7 +46,7 @@
 .mascotte { flex: none; }
 .empty .mascotte { width: var(--mascotte-leeg); height: var(--mascotte-leeg); margin: 0 auto var(--ruimte-3); }
 /* in de korte melding: klein naast de tekst; de melding blijft (bijna) even hoog */
-.toast.met-maatje { display: flex; align-items: center; gap: var(--ruimte-2); padding-left: var(--ruimte-3); width: max-content; text-align: left; }
+.toast.met-maatje { display: flex; align-items: center; gap: var(--ruimte-2); width: max-content; }
 .toast .mascotte { width: var(--mascotte-melding); height: var(--mascotte-melding); margin: calc(-1 * var(--ruimte-2)) 0; }
 
 /* Lange lijsten in blokken (core/venster.js). Tussen twee blokken dezelfde ruimte als tussen twee rijen van .g4grid (16px),

@@ -1,20 +1,20 @@
 /* Uiterlijk op één plek. Alle kleuren, lettertypes, lettergroottes (rem), afstanden, radius en animatieduur.
    Componenten en features gebruiken ALLEEN deze variabelen, nooit losse waarden.
-   Donker = de huidige kleuren. Licht = neutrale standaard (wordt in de ontwerpfase gekozen).
-   Tijdens de herbouw staat <html data-theme="dark">, omdat de oude opmaak nog alleen donker kan. */
+   Stijl "Aangeplakt", kleuren "Openlucht" (gekozen op 21 december 2026), uitleg in docs/stijl.md. Er is één set kleuren;
+   elke kleur heeft een rol, dus een tweede stand (bijv. licht) is later een tweede set waarden voor dezelfde rollen. */
 
 :root {
   /* lettertypes */
-  --font-tekst: Tekst, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-kop: Kop, Georgia, serif;
-  --font-cijfer: Marquee, "Arial Narrow", sans-serif;
+  --font-tekst: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;   /* de letter van iOS zelf */
+  --font-kop: Lalezar, "Arial Black", system-ui, sans-serif;               /* titels */
+  --font-cijfer: var(--font-kop);                                           /* getallen */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;   /* vaste breedte: meetrapporten (features/meting) */
 
   /* lettergroottes (1rem = 16px) */
   --tekst-xs: 0.75rem;     /* 12px */
   --tekst-sm: 0.8125rem;   /* 13px */
   --tekst-md: 0.875rem;    /* 14px */
-  --tekst-base: 1rem;      /* 16px */
+  --tekst-base: 1.0625rem; /* 17px, zoals iOS */
   --tekst-lg: 1.0625rem;   /* 17px */
   --tekst-xl: 1.25rem;     /* 20px */
   --tekst-2xl: 1.75rem;    /* 28px */
@@ -41,6 +41,11 @@
   --duur-traag: .35s;
   --duur-puls: 1.1s;        /* plaatshouders tijdens het laden */
   --ease: ease;
+
+  /* schermmaten */
+  --zij: 16px;              /* ruimte links en rechts */
+  --knop: 44px;             /* kleinste raakvlak */
+  --tabbalk-hoog: calc(34px + max(var(--veilig-onder), 12px));
 
   /* veilige zones (notch, thuisbalk) */
   --veilig-boven: env(safe-area-inset-top);
@@ -73,7 +78,7 @@
   /* Avatars (ui/avatar.js): vaste kleur per persoon, uit het id. Licht genoeg voor donkere letters. */
   --avatar-1:#F0766B; --avatar-2:#7FB4FF; --avatar-3:#E7B75F; --avatar-4:#7ED3A5;
   --avatar-5:#C39BF0; --avatar-6:#F29BC4; --avatar-7:#6FD0D6; --avatar-8:#F2A365;
-  --avatar-tekst:#0D1828; --avatar-maat:40px;
+  --avatar-tekst:#20246F; --avatar-maat:40px;
 
   /* Mascotte (het maatje, src/ui/mascotte/): vaste kleuren, los van het thema. Zie docs/mascotte.md ('Kleur'). */
   --mascotte-lijn:#0A0D12; --mascotte-zwart:#000000; --mascotte-wit:#FFFFFF; --mascotte-randlicht:#7FB4FF; --mascotte-accent:#FFC857;
@@ -95,43 +100,24 @@
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
   --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
-  /* kleuren: licht (neutraal) */
-  --kleur-achtergrond: #F6F7F9;
-  --kleur-vlak: #FFFFFF;
-  --kleur-vlak-2: #EEF0F4;
-  --kleur-rand: #D9DEE6;
-  --kleur-tekst: #15191F;
-  --kleur-tekst-zacht: #5B6573;
-  --kleur-accent: #2F6FDB;
-  --kleur-fout: #C8443A;
-  --kleur-op-accent: #FFFFFF;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --kleur-achtergrond: #0D1828;
-    --kleur-vlak: #14233A;
-    --kleur-vlak-2: #1A2C48;
-    --kleur-rand: #243856;
-    --kleur-tekst: #E8EEF7;
-    --kleur-tekst-zacht: #8A9DB8;
-    --kleur-accent: #7FB4FF;
-    --kleur-fout: #F0766B;
-    --kleur-op-accent: #06152A;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --kleur-achtergrond: #0D1828;
-  --kleur-vlak: #14233A;
-  --kleur-vlak-2: #1A2C48;
-  --kleur-rand: #243856;
-  --kleur-tekst: #E8EEF7;
-  --kleur-tekst-zacht: #8A9DB8;
-  --kleur-accent: #7FB4FF;
-  --kleur-fout: #F0766B;
-  --kleur-op-accent: #06152A;
+  /* kleuren: Openlucht. De paren tekst/vlak halen minstens 4,5 (test/stijl.test.js rekent het na). */
+  --kleur-achtergrond: #272C8A;      /* de muur: het hele scherm */
+  --kleur-vlak: #1C2070;             /* knoppen en velden op de muur, en de tabbalk */
+  --kleur-vlak-2: #343A9E;           /* affiche dat nog laadt */
+  --kleur-rand: #8086DE;             /* alleen waar een lijn echt nodig is (bolletje om aan te vinken) */
+  --kleur-tekst: #F3F4FF;
+  --kleur-tekst-zacht: #BCC0F5;
+  --kleur-balk: #FFA877;             /* balk bovenaan, hoofdknoppen, actieve tab */
+  --kleur-op-balk: #20246F;
+  --kleur-op-balk-waas: rgba(32, 36, 111, .12);
+  --kleur-accent: #FFA877;           /* links en wat aan staat */
+  --kleur-op-accent: #20246F;
+  --kleur-accent-zacht: rgba(255, 168, 119, .16);
+  --kleur-strook: #FFE75E;           /* jouw cijfer */
+  --kleur-op-strook: #20246F;
+  --kleur-papier: #FFFFFF;           /* strook van een ander, een datum, een melding van de app */
+  --kleur-op-papier: #20246F;
+  --kleur-fout: #FFA3B1;
+  --kleur-waas: rgba(12, 14, 52, .66); /* over het scherm als er een venster open is */
   color-scheme: dark;
 }

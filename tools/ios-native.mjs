@@ -19,11 +19,10 @@ const pad = p => new URL(p, root);
 const APP = 'ios/App/App/';
 export const MIN_IOS = '16.0';
 
-// De app staat tijdens de herbouw vast op donker (<html data-theme="dark">): neem de donkere achtergrond.
 export const achtergrondUit = css => {
-  const blok = css.match(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/);
+  const blok = css.match(/:root\s*\{([^}]*)\}/);
   const m = blok && blok[1].match(/--kleur-achtergrond:\s*(#[0-9a-fA-F]{6})\b/);
-  if (!m) throw new Error('--kleur-achtergrond in :root[data-theme="dark"] niet gevonden in tokens.css');
+  if (!m) throw new Error('--kleur-achtergrond in :root niet gevonden in tokens.css');
   return m[1].toUpperCase();
 };
 

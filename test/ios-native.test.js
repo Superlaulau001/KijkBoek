@@ -23,7 +23,7 @@ const PLIST = `<plist><dict>
 </dict></plist>`;
 
 test('kleur uit tokens.css, naam en kleur in de Capacitor-config', () => {
-  assert.equal(achtergrondUit(':root{--kleur-achtergrond: #F6F7F9;} :root[data-theme="dark"] { --x: 1; --kleur-achtergrond: #0d1828; }'), '#0D1828');
+  assert.equal(achtergrondUit(':root { --x: 1; --kleur-achtergrond: #0d1828; }'), '#0D1828');
   assert.throws(() => achtergrondUit('a{}'));
   const c = JSON.parse(pasConfigAan('{"appId":"x","appName":"Oud","webDir":"dist"}', 'Nieuw', '#112233'));
   assert.deepEqual(c, { appId: 'x', appName: 'Nieuw', webDir: 'dist', backgroundColor: '#112233' });

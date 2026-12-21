@@ -1,4 +1,4 @@
-// De schil van de app: welke tab open is, de titelbalk, de tabbalk, en het (opnieuw) tekenen van tabs.
+// De schil van de app: welke tab open is, de tabbalk, en het (opnieuw) tekenen van tabs.
 // Tabs worden één keer opgebouwd en bewaard; S.ver gaat omhoog als er gegevens veranderen, en een
 // tab wordt pas opnieuw getekend als hij zichtbaar wordt (of op de achtergrond, via prerender).
 // Features haken in via router.registerTab({id, view, refresh?, enabled?}) en onRender().
@@ -24,7 +24,7 @@ export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'brow
 export const built = {};
 const hooks = [];
 
-/** Extra werk bij elke render (bijv. een knop in de titelbalk tonen/verbergen). */
+/** Extra werk bij elke render. */
 export const onRender = fn => { hooks.push(fn); };
 
 /** Markeer tabs als verouderd: ze worden opnieuw getekend zodra ze zichtbaar zijn. */
@@ -52,13 +52,11 @@ export function prerender(delay = 600) {
 
 let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de volgende wijzen)
 
-/** Titelbalk, tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
+/** De (onzichtbare) kop, de tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
 export function render(force = true) {
   if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
-  const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl; $('#mini').textContent = ttl;
-  $('#tset').hidden = S.tab !== 'zoek'; $('#tkijk').hidden = S.tab !== 'browse'; $('#tkback').hidden = S.tab !== 'kijk';
-  const kf = S.kijkFrom || 'browse', kb = $('#tkback'); kb.dataset.tab = kf; kb.setAttribute('aria-label', t('ui.terugNaar', { naam: t('tab.' + kf) }));
-  const hl = S.tab === 'kijk' ? kf : S.tab; zetHtml($('#tabs'), tabbarHtml(navTabs(), hl));
+  const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
+  const hl = S.tab === 'kijk' ? S.kijkFrom || 'browse' : S.tab; zetHtml($('#tabs'), tabbarHtml(navTabs(), hl));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());
@@ -71,7 +69,7 @@ export function render(force = true) {
  *  (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
-  if (id === 'kijk' && S.tab !== 'kijk') S.kijkFrom = S.tab === 'profiel' ? 'profiel' : 'browse';
+  if (id === 'kijk' && S.tab !== 'kijk') { const van = S.tab === 'profiel' ? 'profiel' : 'browse'; if (van !== S.kijkFrom) { S.kijkFrom = van; markStale('kijk') } }   // de terugknop in de balk wijst daarheen
   if (S.tab === id) { render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
   feedback('tab-wissel');
   const stand = standVan(id), wat = besluit(stand);

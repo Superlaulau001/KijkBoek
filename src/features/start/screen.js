@@ -8,8 +8,9 @@ import { IMG } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
-import { svg, starI } from '../../ui/icon.js';
+import { starI } from '../../ui/icon.js';
 import { posterBadge as pbadge, scoreBadge as scoreEl } from '../../ui/stars.js';
+import { balk, balkKnop } from '../../ui/balk.js';
 import { filmCard } from '../../ui/filmcard.js';
 import { pimg, phHtml, poster, bigPoster, filmRow, addwBtn } from '../film/parts.js';
 import { tmdbOn, hasServices, shelfItems, because } from './logic.js';
@@ -67,6 +68,6 @@ function freshShelf() {
 
 export function viewHome(m) {
   const kaarten = boven => cards.filter(c => (c.order < 0) === boven).map(c => c.fn()).join('');
-  zetHtml(m, kaarten(true) + forYouShelf() + kaarten(false) + favGrid() + recentShelf() + freshShelf()
+  zetHtml(m, balk(balkKnop('browse', 'data-act="zoekfilm"', t('start.zoekFilm'))) + kaarten(true) + forYouShelf() + kaarten(false) + favGrid() + recentShelf() + freshShelf()
     + homeShelf(t('start.inBioscoop'), 'cinema') + homeShelf(t('start.binnenkort'), 'soon') + becauseShelf() + monthCard());
 }

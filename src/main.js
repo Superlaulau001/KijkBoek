@@ -5,7 +5,7 @@ import { startMeting, punt, werk, wacht, metingen, metingKlaar } from './core/me
 import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
-import './styles/oud.css';   // oude opmaak: blijft tot de ontwerpfase (zie docs/later.md)
+import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './features/index.js';
 import { $ } from './core/dom.js';
 import { vulRandomUUID } from './core/uuid.js';
@@ -27,6 +27,7 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
+import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { flags } from './flags.js';
@@ -74,6 +75,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
+startStatusbalk().catch(() => {});   // iOS-app: donkere of lichte tekst in de statusbalk
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
 if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, meting: metingen, metingKlaar, get SERV() { return SERV } };

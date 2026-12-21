@@ -4,7 +4,8 @@ import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
 import { docOf } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
-import { svg } from '../../ui/icon.js';
+import { svg, vol } from '../../ui/icon.js';
+import { balk, balkRond } from '../../ui/balk.js';
 import { skeletRaster, skeletRijen } from '../../ui/skelet.js';
 import { posterCard } from '../../ui/card.js';
 import { pimg, phHtml, filmRow } from '../film/parts.js';
@@ -51,7 +52,7 @@ function zoekHtml(r) {
 
 export function viewSearch(m) {
   if (!$('#q', m)) {
-    m.innerHTML = `<div class="search">${svg('browse')}<input id="q" type="search" placeholder="${t('zoeken.zoekEenFilm')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${t('zoeken.zoekEenFilm')}"><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div><div id="res"></div>`;
+    m.innerHTML = balk(`${balkRond('back', 'id="tback" data-act="fhome" hidden', t('ui.terugFilters'))}<div class="search">${vol('browse')}<input id="q" type="search" placeholder="${t('zoeken.zoekEenFilm')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${t('zoeken.zoekEenFilm')}"><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div>${balkRond('kijk', 'data-tab="kijk"', t('ui.kijklijst'))}`) + '<div id="res"></div>';
     $('#q').value = S.q;
   }
   renderResults();

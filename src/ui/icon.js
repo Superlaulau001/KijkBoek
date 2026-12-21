@@ -2,6 +2,7 @@
 export const STAR_P='M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z';
 export const starI=`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_P}"/></svg>`;
 export const ICON={
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   zoek:'<path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   browse:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>',
@@ -31,4 +32,14 @@ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M
   rw:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'
 };
+// Gevulde symbolen (tabbalk en balk bovenaan). Start = affiche met een strook eroverheen, Ontdek = zaklamp van de ouvreuse.
+const VOL={
+  zoek:'<path d="M6.5 1.5h15v12.8h-15z"/><path d="M1.5 16.2h17l-1.3 6H1.5z"/>',
+  ontdek:'<path d="M2 17.5 9.2 9l5.8 5.8L6.5 22q-2 1.2-3.5-.4T2 17.5z"/><path d="m10.3 7.8 2.9-3.7 6.7 6.7-3.7 2.9z"/><path d="M15.5 2.5 17 1l1.2 3-1.2.9zM20 6.8l3-1-.3 2.3-2 .3zM18.3 4.6 21.3 2l.7.7-2.6 3z"/>',
+  browse:'<path fill-rule="evenodd" d="M10.2 1.8a8.4 8.4 0 1 0 4.9 15.2l5 5 2.4-2.4-5-5a8.4 8.4 0 0 0-7.3-12.8zm0 3.6a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z"/>',
+  sociaal:'<circle cx="6.9" cy="6.2" r="3.9"/><circle cx="17.1" cy="6.2" r="3.9"/><path d="M1.6 22V15.5q0-3.9 3.9-3.9h2.8q3 0 3 3V22zM12.7 22v-7.4q0-3 3-3h2.8q3.9 0 3.9 3.9V22z"/>',
+  profiel:'<circle cx="12" cy="6.3" r="4.5"/><path d="M3.8 22v-5.6q0-4.3 4.3-4.3h7.8q4.3 0 4.3 4.3V22z"/>'
+};
+/** Gevuld symbool, of '' als dat er niet is. */
+export const vol=k=>VOL[k]?`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${VOL[k]}</svg>`:'';
 export const svg=(k,w=1.9,fill='none')=>`<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
