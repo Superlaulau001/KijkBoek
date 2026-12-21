@@ -8,14 +8,15 @@ import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewDiscover, drawTalent } from './screen.js';
-import { loadShelf, setGenre, laadPlanken } from './logic.js';
+import { fetchPlanken } from '../start/logic.js';
+import { loadShelf, setGenre, laadPlanken, meerFilms } from './logic.js';
 
 addTexts('nl', nl, 'ontdek'); addTexts('en', en, 'ontdek');
-registerTab({ id: 'ontdek', view: m => { laadPlanken(); viewDiscover(m) }, order: 20 });
+registerTab({ id: 'ontdek', view: m => { laadPlanken(); viewDiscover(m); fetchPlanken() }, order: 20 });
 registerSheet('talent', drawTalent);
 registerActions({ talent: () => show({ k: 'talent' }) });
 registerAttrs({
   dgen(b, e, v) { const [id, g] = v.split('|'); if (setGenre(id, +g)) buildTab('ontdek') },
-  dmore(b, e, id) { loadShelf(id, true); b.outerHTML = skeletLijst(2) },   // plaatshouders tot de volgende films er zijn
+  dmore(b, e, id) { if (meerFilms(id)) b.outerHTML = skeletLijst(2) },   // plaatshouders tot de volgende films er zijn
   dretry(b, e, id) { loadShelf(id, false); buildTab('ontdek') }
 });

@@ -1,0 +1,10 @@
+/* Start: affiches tegen elkaar, één grote met vier kleine ernaast (samen precies even hoog), daaronder rijen van drie. */
+.etalage {
+  --g: 14px; display: grid; gap: var(--g); margin-bottom: var(--g);
+  grid-template-columns: calc((100% - 37.33px) / 2 + 9.33px) minmax(0, 1fr) minmax(0, 1fr); align-items: start;
+}
+.etalage > :first-child { grid-row: span 2; }
+.drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.affk { display: block; min-width: 0; text-align: left; }
+.affk .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+.affk:active { opacity: .8; }

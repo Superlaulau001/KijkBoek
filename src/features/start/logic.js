@@ -1,5 +1,4 @@
-// Start (tab 'zoek'): planken met films van TMDB (één keer per week ververst), 'Voor jou vandaag',
-// 'Omdat je ... hoog gaf', 'Je maand', favorieten en laatst gezien.
+// Start (tab 'zoek') en de planken op Ontdek (planken.js): films van TMDB, één keer per week ververst.
 import { S, built, buildTab } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, want, keyBad, hasFailed } from '../../core/tmdb/meta.js';
@@ -8,22 +7,23 @@ import { resolveId } from '../../core/tmdb/resolve.js';
 import { cacheSet } from '../../core/cache.js';
 import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { SERV } from '../../core/diensten.js';
-import { docOf } from '../../core/films.js';
+import { docOf, lastDate } from '../../core/films.js';
 import { today, iso } from '../../core/format.js';
 import { appDay, appWeek, dayRng, shuffle } from '../../core/tijd.js';
 import { seasonNow, seasonQuery } from '../../core/seizoenen.js';
+import { kiesPopulair } from './kies.js';
 
 // TMDB-lijsten van de week: kb-t-* met ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js)
-const HKEY = { cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
+const HKEY = { populair: 'kb-t-home-populair', cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
 const HOME = { busy: {} }; for (const k in HKEY) HOME[k] = tmdbCacheGet(HKEY[k]);
-const opgehaald = () => { if (S.tab === 'zoek') buildTab('zoek'); else built.zoek = -1 };
+const opgehaald = () => { for (const id of ['zoek', 'ontdek']) if (S.tab === id) buildTab(id); else built[id] = -1 };
 const kaart = r => { const m = metaOf(r); return { id: m.id, t: m.t, y: m.y, p: m.p } };
 const seen = id => { const d = docOf(id); return !!(d && d.logs.length) };
 
 export const tmdbOn = () => !!T.key;
 export const hasServices = () => SERV.size > 0;
 
-/** Plank ophalen: 'cinema' (nu in de bioscoop), 'soon' (binnenkort), 'fresh' (nieuw op je diensten). */
+/** Plank ophalen: 'populair' (deze week, zonder cijfers van anderen), 'cinema' (nu in de bioscoop), 'soon' (binnenkort), 'fresh' (nieuw op je diensten). */
 export async function homeFetch(kind) {
   if (!T.key || T.bad || !navigator.onLine || HOME.busy[kind]) return;
   const sk = [...SERV].sort().join(','), c = HOME[kind];
@@ -32,7 +32,8 @@ export async function homeFetch(kind) {
   HOME.busy[kind] = true;
   try {
     let j;
-    if (kind === 'cinema') j = await tmdb('/movie/now_playing', { region: tmdbRegion(), page: 1 });
+    if (kind === 'populair') j = await tmdb('/trending/movie/week');
+    else if (kind === 'cinema') j = await tmdb('/movie/now_playing', { region: tmdbRegion(), page: 1 });
     else if (kind === 'soon') {
       // beide pagina's tegelijk (via de server in één aanroep); pagina 2 mag mislukken
       const [a, b] = await Promise.all([tmdb('/movie/upcoming', { region: tmdbRegion(), page: 1 }), tmdb('/movie/upcoming', { region: tmdbRegion(), page: 2 }).catch(() => ({ results: [] }))]);
@@ -58,7 +59,15 @@ export async function seasonFetch() {
   } catch (e) { if (e.auth) keyBad() }
   finally { HOME.busy.season = false }
 }
-export function fetchAll() { homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon'); seasonFetch() }
+/** Wat Start nodig heeft, en wat de planken op Ontdek nodig hebben. */
+export function fetchStart() { homeFetch('populair'); homeFetch('soon') }
+export function fetchPlanken() { homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon'); seasonFetch() }
+
+/** De films op Start: 8 populaire, je laatste 3 en 3 die nog komen. Geen film twee keer. */
+export function startFilms() {
+  const laatst = recentFilms(3), straks = shelfItems('soon').slice(0, 3);
+  return { laatst, straks, populair: kiesPopulair(T.key && HOME.populair?.items || [], [...laatst, ...straks]) };
+}
 
 /** Films op een plank die je nog niet hebt gezien (en bij 'soon' nog niet uit zijn). */
 export function shelfItems(kind) {
@@ -85,3 +94,6 @@ export function because() {
   }
   return null;
 }
+
+/** Laatst gezien, nieuwste eerst. */
+export const recentFilms = n => [...S.docs.values()].filter(d => d.logs.length).sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || (b.upd || 0) - (a.upd || 0)).slice(0, n);

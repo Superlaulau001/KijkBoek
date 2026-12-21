@@ -7,13 +7,14 @@ import { registerReleaseDate } from '../film/logic.js';
 import { backupNotice } from '../dev/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
+import './style.css';
 import { viewHome, registerHomeCard } from './screen.js';
-import { soonDateOf, fetchAll } from './logic.js';
+import { soonDateOf, fetchStart } from './logic.js';
 import { opVoorgrond } from '../../core/levensloop.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
-// tekenen, en daarna de planken ophalen die nog ontbreken (fetchAll tekent zelf opnieuw als er iets binnenkomt)
-registerTab({ id: 'zoek', view: m => { viewHome(m); fetchAll() }, order: 10 });
+// tekenen, en daarna de planken ophalen die nog ontbreken (fetchStart tekent zelf opnieuw als er iets binnenkomt)
+registerTab({ id: 'zoek', view: m => { viewHome(m); fetchStart() }, order: 10 });
 registerReleaseDate(soonDateOf);
 registerHomeCard(backupNotice, 20);
 

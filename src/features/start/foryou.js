@@ -1,8 +1,8 @@
-// 'Voor jou vandaag' en 'Je maand' (Start).
+// 'Voor jou vandaag' (Ontdek), en 'Je maand' en je favorieten (Profiel).
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 import { META, want, tmdbRustig } from '../../core/tmdb/meta.js';
-import { docOf, lastDate, favs } from '../../core/films.js';
+import { docOf, favs } from '../../core/films.js';
 import { pad, mean, daysAgo } from '../../core/format.js';
 import { appDay, dayRng, shuffle } from '../../core/tijd.js';
 import { seasonNow } from '../../core/seizoenen.js';
@@ -61,7 +61,5 @@ export function monthStats() {
   return { month: now.getMonth(), n: ent.length, rated: rs.length, avg: Math.round(mean(rs)), best };
 }
 
-/** Laatst gezien (12 met TMDB, anders 6). */
-export const recentFilms = () => [...S.docs.values()].filter(d => d.logs.length).sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || (b.upd || 0) - (a.upd || 0)).slice(0, T.key ? 12 : 6);
 /** Je 4 favorieten (vraagt de posters op). */
 export function favFilms() { const f = favs(); f.forEach(d => { if (!d.custom) want(d.id, false) }); return f }

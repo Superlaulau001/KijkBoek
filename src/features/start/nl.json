@@ -1,4 +1,7 @@
 {
+  "populair": "Populaire films",
+  "straks": "Straks in de bioscoop",
+  "vanaf": "vanaf {datum}",
   "zoekFilm": "Zoek je film",
   "voorJou": "Voor jou vandaag",
   "lijktOp": "Lijkt op {t}",

@@ -15,6 +15,7 @@ import { scoreBadge } from '../../ui/stars.js';
 import { chip } from '../../ui/chip.js';
 import { filmRow as filmRowHtml } from '../../ui/row.js';
 import { posterCard } from '../../ui/card.js';
+import { affiche, afficheBericht } from '../../ui/strook.js';
 
 export { pimg, phHtml };
 
@@ -60,6 +61,15 @@ export function card4(id, title, r, custom, sub, wit = false) {
   const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
   const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, false));
   return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4', wit });
+}
+
+/**
+ * Alleen het affiche als knop: met jouw strook als je de film een cijfer gaf, of met een witte strook (bericht: tekst,
+ * bijv. een datum). De titel is er voor VoiceOver; heeft de film geen affiche, dan staat hij op het vlak.
+ */
+export function afficheKnop(id, title, { custom = false, maat = 'w185', bericht = '' } = {}) {
+  const d = docOf(id), po = custom ? phHtml(title, false) : bigPoster(id, title, maat);
+  return `<button class="affk" data-open="${id}">${bericht ? afficheBericht(po, esc(bericht)) : affiche(po, d && d.logs.length ? d.rating : null)}<span class="vo">${esc(title)}</span></button>`;
 }
 
 /** Rij met een regisseur of acteur. e = {id, name, ph, sum, n} */

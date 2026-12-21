@@ -11,12 +11,11 @@ import { store } from '../../core/store/index.js';
 import { addTexts } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
-import { registerHomeCard } from '../start/screen.js';
 import { startMascottes, speel } from '../../ui/mascotte.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { kiesMaatje, volgKeuze, welkomNodig, welkomGezien, welkomKlaar } from './logic.js';
-import { maatjeKiezer, drawKies, startGroet, reageerOpCijfer, tikMaatje } from './screen.js';
+import { maatjeKiezer, drawKies, reageerOpCijfer, tikMaatje } from './screen.js';
 import { bijZetten } from '../film/stars.js';
 import { startDagGroet } from './groet.js';
 
@@ -34,7 +33,6 @@ if (flags.mascotte) {
   startMascottes();
   registerSettingsPart('acties', maatjeKiezer);
   registerSheet('maatje-kies', drawKies);
-  registerHomeCard(startGroet, -1);   // testplek: helemaal bovenaan Start
   bijZetten(reageerOpCijfer);          // filmscherm: het maatje op de strook leeft mee
   startDagGroet();                     // hooguit 1× per dag een groet bij het openen (flags.maatjeGroet)
   const uit = store.subscribe(e => { if (e.type === 'init') { uit(); welkomNaIntro() } });

@@ -14,10 +14,8 @@
     "35": "Comedy",
     "878": "Science fiction"
   },
-  "binnenkort": "Coming soon",
-  "netUit": "Just out",
-  "vanaf": "{inLand} from {datum}",
-  "sinds": "{inLand} since {datum}",
+  "vanaf": "from {datum}",
+  "sinds": "since {datum}",
   "meerFilms": "More films",
   "fout": "Couldn't load films",
   "probeerOpnieuw": "Please try again.",

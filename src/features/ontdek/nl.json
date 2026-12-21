@@ -14,10 +14,8 @@
     "35": "Komedie",
     "878": "Sciencefiction"
   },
-  "binnenkort": "Binnenkort",
-  "netUit": "Net uit",
-  "vanaf": "{inLand} vanaf {datum}",
-  "sinds": "Sinds {datum} {inLand}",
+  "vanaf": "vanaf {datum}",
+  "sinds": "sinds {datum}",
   "meerFilms": "Meer films",
   "fout": "Films laden lukte niet",
   "probeerOpnieuw": "Probeer het opnieuw.",

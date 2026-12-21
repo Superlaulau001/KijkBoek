@@ -4,12 +4,14 @@ import { T, tmdbRegion } from '../../core/tmdb/client.js';
 import { keyBad } from '../../core/tmdb/meta.js';
 import { shelvesFor, SOURCES } from './shelves/index.js';
 
-const ST = new Map();   // plank-id → {g, items, page, pages, busy, err, loaded, tok}
+/** Zoveel kleine films staan er eerst; 'Meer films' laat de rest zien en haalt daarna nieuwe op. */
+export const EERST = 5;
+const ST = new Map();   // plank-id → {g, items, toon, page, pages, busy, err, loaded, tok}
 export const tmdbOn = () => !!T.key;
 export const shelves = () => shelvesFor(tmdbRegion());
 /** Planken die nog nooit geladen zijn alvast laden (vóór het tekenen: dan staat 'busy' al aan en zie je plaatshouders). */
 export function laadPlanken() { if (tmdbOn()) for (const sh of shelves()) if (sh && !stateOf(sh.id).loaded) loadShelf(sh.id, false) }
-export function stateOf(id) { if (!ST.has(id)) ST.set(id, { g: 0, items: [], page: 0, pages: 1, busy: false, err: false, loaded: false, tok: 0 }); return ST.get(id) }
+export function stateOf(id) { if (!ST.has(id)) ST.set(id, { g: 0, items: [], toon: EERST, page: 0, pages: 1, busy: false, err: false, loaded: false, tok: 0 }); return ST.get(id) }
 const plankOf = id => shelves().find(s => s.id === id);
 
 /** Films van plank id laden (more: volgende pagina). Tekent Ontdek opnieuw als het klaar is. */
@@ -27,8 +29,14 @@ export async function loadShelf(id, more) {
   } catch (e) { if (tok === D.tok) { if (e.auth) keyBad(); D.err = true } }
   finally { if (tok === D.tok) { D.busy = false; built.ontdek = -1; if (S.tab === 'ontdek') buildTab('ontdek') } }
 }
+/** 'Meer films': eerst wat al geladen is, dan de volgende pagina. Geeft true als er iets wordt opgehaald. */
+export function meerFilms(id) {
+  const D = stateOf(id), ophalen = D.toon >= D.items.length;
+  D.toon = Infinity; if (ophalen) loadShelf(id, true); else buildTab('ontdek');
+  return ophalen;
+}
 /** Ander genre op plank id. Geeft false als het al gekozen was. */
 export function setGenre(id, g) {
   const D = stateOf(id); if (g === D.g) return false;
-  Object.assign(D, { g, items: [], page: 0, pages: 1 }); loadShelf(id, false); return true;
+  Object.assign(D, { g, items: [], toon: EERST, page: 0, pages: 1 }); loadShelf(id, false); return true;
 }
