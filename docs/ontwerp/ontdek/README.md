@@ -14,9 +14,22 @@ Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuize
 
 ## Stand
 
-- [ ] 1. De combinatie als schets op het canvas
+- [x] 1. De combinatie als schets op het canvas (22 december 2026, rij "Ontdek, A en B samen" bij Al gekozen)
 - [ ] 2. Akkoord van Laurens
 - [ ] 3. Plan en bouw in de app (pas na 2)
+
+## Zo is stap 1 gemaakt
+
+`bouw/ontdek.mjs` en `bouw/maker.mjs` leiden hun bord af van B en A. De foto staat één keer, in `bouw/foto.mjs`. Verandert er iets in A of B waardoor een stuk niet meer past, dan stopt de bouw met een melding.
+
+Door Claude ingevuld, nog niet door Laurens bevestigd:
+
+- **Overgang:** onderaan de foto wordt het avond (oranje, paars, donkerblauw), in precies de kleur van de lucht boven de straat.
+- **Pijltje** achter "Maker van de week", zodat je ziet dat je op de foto kunt tikken.
+- **Terug** op Maker: een ronde knop linksboven. Rolt de naam onder de rand, dan wordt het een balk met de naam erin. De Ontdek-tab gaat ook terug.
+- **Agenda:** een tik gaat naar de straat, niet naar de foto.
+
+De Ontdek-tab op de andere gekozen borden (Start, Film en zo) doet nog niets; die borden zijn niet aangepast.
 
 ## Stap 1: de schets
 
@@ -54,12 +67,12 @@ Dat maakt `project/<naam>.dc.html` (voor het canvas), `proef/<naam>.html` (om lo
 | Script in `bouw/` | Wat |
 | --- | --- |
 | `snij.mjs Keuze-Ontdek 1100` | Knipt een lange foto in stukken: `foto/Keuze-Ontdek-stuk.png` |
-| `keur.mjs Keuze-Ontdek` | Overloop, contrast, tikvlakken en tekst buiten zijn vak, op vier breedtes. Zet eerst de tikstappen erbij in `STAND`. |
-| `standen.mjs Keuze-Ontdek` | Foto's na tikken en vegen. Zet eerst de stappen erbij in `P`. |
-| `maten.mjs`, `opbeeld.mjs` | Kleine en grote iPhone; contrast van tekst op een tekening. Nu ingesteld op A tot en met E. |
+| `keur.mjs Keuze-Ontdek` | Overloop, contrast, tikvlakken en tekst buiten zijn vak, op vier breedtes. |
+| `standen.mjs Keuze-Ontdek` | Foto's na echt tikken en vegen; meldt per stap op welke pagina en bij welk filmhuis je staat. |
+| `maten.mjs`, `opbeeld.mjs` | Kleine en grote iPhone; contrast van tekst op een tekening. Allebei met namen erachter, bijvoorbeeld `Keuze-Ontdek Keuze-Maker`. |
 | `canvas.mjs <live canvas.json>` | Zet beide borden als eigen rij onder "Al gekozen" en stopt als er iets anders zou veranderen |
 
-`keur.mjs` meldt bij A altijd: contrast 2,32 en "afgeknipt" bij de grote naam, en een knop op twee regels op 360 breed. Dat klopt niet of telt niet: de naam staat op de blauwe jas (gemeten 3,6 of beter) en de app is er alleen voor iPhone, vanaf 375 breed.
+`keur.mjs` meldt bij A altijd: contrast 2,32 en "afgeknipt" bij de grote naam, en een knop op twee regels op 360 breed. Bij `Keuze-Ontdek` en `Keuze-Maker` meldt hij ook contrast 1,00 bij "Maker van de week" en "nog 5 dagen" (hij ziet het kleurverloop achter de foto niet; `opbeeld.mjs` meet 8,3) en "past niet in knop" bij de naam. Dat klopt niet of telt niet: de naam staat op de blauwe jas (gemeten 3,6 of beter) en de app is er alleen voor iPhone, vanaf 375 breed.
 
 De beelden in `beeld/` staan al op het canvas; `bouw/nieuw.json` koppelt namen aan adressen. Nieuwe beelden: tekenen in `teken/`, `node …/teken/render.mjs <naam>`, uploaden, en het adres in `nieuw.json` zetten. Draai `render.mjs` gerust in delen tegelijk.
 
