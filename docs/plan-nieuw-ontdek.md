@@ -39,7 +39,7 @@ Elke stap eindigt met `npm test`, `npm run regels`, de rooktest (nl en en), een 
 
 ### 3. Database, alleen lokaal (gebouwd op 22 december 2026)
 
-Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontdek.test.sql`. **Nog op geen enkel project.**
+Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontdek.test.sql`. **Alleen op het testproject.**
 
 | Tabel | Wat erin staat |
 | --- | --- |
@@ -60,7 +60,7 @@ Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontd
 
 ### 4. De app leest de echte inhoud (gebouwd op 22 december 2026, versie 13.2)
 
-Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server; nog op geen enkel project.
+Vlag `ontdekNieuw`, **staat uit**. De app zelf is alleen getest met een nagebootste server.
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand (`kb-ontdek`), zodat Ontdek ook zonder internet tekst toont. Hooguit 30 dagen, en weg bij uitloggen. Plaatjes bewaart de app niet zelf.
 - `features/ontdek/echt-bron.js` zet dat om naar de vorm van het voorbeeld, zodat de schermen voor allebei dezelfde zijn. Opnieuw ophalen: bij het openen van Ontdek, na 10 minuten.
@@ -87,11 +87,13 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 ### 6. Uitrollen (elke keer eerst akkoord)
 
-- `tools/rls-test.mjs` uitbreiden met de nieuwe tabellen, `ontdek()` en de bak met beelden.
+**Testproject (22 december 2026, met akkoord):** migratie 24, 25 en 26 en de functie `ontdek-opruimen` staan erop. Alle 851 databasetests goed, Security Advisor zonder nieuwe waarschuwingen, RLS-test zonder inloggen goed, functie aangeroepen (`{"ok":true,"n":0}`). **Nog niet gedaan**, want dat schrijft testgegevens: de RLS-test met accounts, een echt plaatje opslaan en laten opruimen, en Ontdek in de app met echte inhoud.
+
+**Echte project:** nog niets. Dan nodig:
+
 - Edge Function `ontdek-opruimen` neerzetten (`--no-verify-jwt`) en één keer aanroepen: dan kent de database het adres. Daarna controleren dat een verwijderd plaatje echt weg is.
 - Vlag `ontdekNieuw` pas aan als de inhoud er staat. Dat kan op afstand, zonder nieuwe versie.
-- Migratie 24 (groepen) staat ook nog nergens; die gaat dan mee, want migraties gaan op volgorde.
-- Eerst het testproject, dan het echte. Daarna de Security Advisor.
+- Migratie 24 (groepen) gaat mee, want migraties gaan op volgorde. Daarna de Security Advisor.
 - `privacy.html`: naast naam en afbeelding ook foto, leeftijd, woonplaats en antwoorden van makers noemen, en de gegevens van filmhuizen.
 
 ## Wat Laurens zelf moet doen
@@ -109,7 +111,7 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 
 - [x] 1 Voorbeeldversie (13.0), goedgekeurd door Laurens op 22 december 2026
 - [x] 2 Oude Ontdek weggehaald, "Voor jou vandaag" op Start (13.1)
-- [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, nog op geen enkel project)
-- [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 nog op geen enkel project)
+- [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, op het testproject sinds 22 december 2026)
+- [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 op het testproject sinds 22 december 2026)
 - [ ] 5 Kijklijst en cijfers voor makers-films
-- [ ] 6 Uitrollen
+- [ ] 6 Uitrollen (testproject: neergezet, laatste proeven open; echte project: nog niet)

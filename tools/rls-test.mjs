@@ -21,6 +21,7 @@
 // Chat (S7): B opent een gesprek met A en stuurt een bericht; A krijgt live een seintje (zonder tekst) op zijn eigen privé
 // kanaal, B kan op dat kanaal niet meeluisteren; tijdens de blokkade kan B niets sturen, maar wel nog lezen. Het gesprek
 // blijft staan (één per paar, account weg = gesprek weg); het testbericht wordt aan het eind verwijderd (leeggemaakt).
+// Ontdek (migratie 25 en 26): B leest alleen via ontdek(), niet uit de tabellen, en kan geen plaatje in de bak zetten.
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
@@ -38,10 +39,20 @@ const nieuweClient = () => createClient(SUPABASE.url, SUPABASE.key, { auth: { pe
 let fouten = 0;
 const check = (ok, tekst, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${tekst}${!ok && extra ? ' — ' + extra : ''}`); if (!ok) fouten++ };
 const geenToegang = r => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
+// Ontdek (migratie 25): een gewone gebruiker leest alleen via ontdek(), nooit de tabellen zelf
+const ONTDEK = ['makers', 'maker_vragen', 'makers_items', 'filmhuizen', 'vertoningen', 'maker_weken'];
 const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter',
-  'vriendschappen', 'blokkades', 'verzoek_teller'];
+  'vriendschappen', 'blokkades', 'verzoek_teller', ...ONTDEK];
 const uuid = () => crypto.randomUUID();
 const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   // functie (nog) niet op de server (migratie 2)
+
+/** De bak met plaatjes van Ontdek (migratie 26): alleen een beheerder mag erin schrijven of opvragen wat erin staat. */
+async function beelden(c, wie) {
+  const bak = c.storage.from('ontdek'), pad = `makers/rls-test-${uuid()}.webp`;
+  const op = await bak.upload(pad, new Blob(['x'], { type: 'image/webp' }), { contentType: 'image/webp' });
+  check(!!op.error, `${wie} kan geen plaatje in Ontdek zetten`); if (!op.error) await bak.remove([pad]);
+  const l = await bak.list('makers'); check(geenToegang(l), `${wie} kan niet opvragen welke plaatjes er zijn`, JSON.stringify(l.data));
+}
 
 // ---------- niet ingelogd ----------
 console.log('— niet ingelogd —');
@@ -70,10 +81,13 @@ for (const t of TABELLEN) {
     ['gelezen', { gesprek: uuid(), volgnr: 1 }], ['verwijder_bericht', { id: uuid() }], ['mijn_berichten', {}],
     ['meld', { soort: 'profiel', doel: 'rls_test_a', reden: 'spam' }], ['mijn_meldingen', {}], ['ben_ik_geschorst', {}],
     ['verborgen_tmdb_reviews', { ids: ['000000000000000000000000'] }], ['open_meldingen', {}],
-    ['handel_af', { soort: 'profiel', doel: uuid(), besluit: 'laten' }], ['hef_schorsing_op', { naam: 'rls_test_a' }]]) {
+    ['handel_af', { soort: 'profiel', doel: uuid(), besluit: 'laten' }], ['hef_schorsing_op', { naam: 'rls_test_a' }],
+    ['maak_groep', { id: uuid(), naam: 'x', leden: [] }], ['mijn_groepen', {}], ['groep_leden', { gesprek: uuid() }], ['groep_zaal', { gesprek: uuid() }],
+    ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–15 staat nog niet op de server)' : ''));
+    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–26 staat nog niet op de server)' : ''));
   }
+  await beelden(anon, 'anoniem');
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
 
@@ -146,6 +160,13 @@ try {
   const stand = await B.c.from('account_stand').select('*').eq('user_id', A.id);
   check(geenToegang(stand), 'B ziet de account_stand van A niet' + (stand.error?.code === '42P01' || stand.error?.code === 'PGRST205' ? ' (migratie 2 staat nog niet op de server)' : ''));
 
+  console.log('— Ontdek (migratie 25 en 26) —');
+  for (const t of ONTDEK) {
+    const lees = await B.c.from(t).select('*').limit(5); check(geenToegang(lees), `B kan de tabel ${t} niet lezen`, JSON.stringify(lees.data));
+  }
+  const schrijf = await B.c.from('makers').insert({ voornaam: 'x', achternaam: 'y', toestemming_op: '2027-01-01' }); check(!!schrijf.error, 'B kan geen maker toevoegen');
+  const od = await B.c.rpc('ontdek'); check(!od.error && Array.isArray(od.data?.huizen), 'B leest Ontdek via de functie', od.error?.message);
+  await beelden(B.c, 'B');
   console.log('— profielen (S1) —');
   const profiel = async (wie, naam) => {
     const r = await wie.c.rpc('maak_profiel', { gebruikersnaam: naam, weergavenaam: 'RLS-test' });
