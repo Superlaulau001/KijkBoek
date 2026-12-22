@@ -3,7 +3,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(50);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -37,6 +37,7 @@ select is(public.gebruikersnaam_vrij('Film_Fan'), 'ok', 'vrij: hoofdletters tell
 select is(public.gebruikersnaam_vrij('ab'), 'naam-vorm', 'te kort');
 select is(public.gebruikersnaam_vrij('film fan'), 'naam-vorm', 'geen spatie');
 select is(public.gebruikersnaam_vrij('admin_2'), 'naam-niet-toegestaan', 'gereserveerd, ook met _ en cijfer');
+select is(public.gebruikersnaam_vrij('fillem_1'), 'naam-niet-toegestaan', 'de naam van de app is gereserveerd (migratie 27)');
 select is(public.gebruikersnaam_vrij('badminton_fan'), 'ok', 'gereserveerd woord ín een gewone naam mag');
 select is(public.gebruikersnaam_vrij('f_u_c_k_it'), 'naam-niet-toegestaan', 'grof, ook met _ ertussen');
 select is(public.gebruikersnaam_vrij('catering_jan'), 'ok', 'gewone woorden worden niet geweigerd');
