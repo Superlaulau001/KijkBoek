@@ -4,19 +4,21 @@
 // - 'Niets gevonden' pas als het antwoord er echt is; zonder internet of bij een storing een duidelijke stand.
 // - volgorde: bekende films eerst, tenzij je zoekwoord precies een titel is (rangorde.js); per pagina, zodat 'meer'
 //   alleen onderaan aanvult en er niets verspringt.
+// - makers (makers.js): gaat in dezelfde bundel mee; mislukt dat deel, dan staan de films er gewoon.
 // Alleen in het geheugen (weg bij afsluiten), dus de 6-maandenregel speelt niet; de films zelf gaan via META zoals altijd.
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { norm } from '../../core/format.js';
 import { rangschik } from './rangorde.js';
+import { makersVan, nogPassend, VANAF } from './makers.js';
 
 export const PAUZE = 250;          // ms na de laatste toets
 export const MAX_PAGINAS = 5;      // 'Meer resultaten': hooguit 5 pagina's van 20
 export const ONTHOUD = 60;         // zoekopdrachten in het geheugen
 export const OPNIEUW_NA = 3000;    // na een fout pas na 3 s vanzelf opnieuw (bij opnieuw tekenen, bijv. terug online)
 
-const cache = new Map();   // zoekwoord → {films: [{id, t, ot, vc, pop, pos}], pagina, paginas, meerBezig}
+const cache = new Map();   // zoekwoord → {films: [{id, t, ot, vc, pop, pos}], makers, pagina, paginas, meerBezig}
 let timer = 0, wacht = '', bezig = '', fout = null, laatste = '';
 
 /** Het zoekwoord zoals het naar TMDB gaat en in het geheugen staat. */
@@ -33,6 +35,8 @@ async function haal(q, pagina) {
   return { films: rangschik(films, q), paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
 }
 
+const haalMakers = q => (q.length < VANAF ? [] : tmdb('/search/person', { query: q, include_adult: 'false' }).then(j => makersVan(j.results, q)).catch(() => []));
+
 /** Zoek q bij TMDB, na de typpauze (of meteen). klaar() na een antwoord of een fout. Staat het al in het geheugen: niets. */
 export function zoekTitel(qRuw, klaar, meteen = false) {
   const q = schoon(qRuw); clearTimeout(timer); wacht = '';
@@ -41,8 +45,8 @@ export function zoekTitel(qRuw, klaar, meteen = false) {
   timer = setTimeout(async () => {
     wacht = ''; bezig = q;
     try {
-      const r = await haal(q, 1);
-      bewaar(q, { films: r.films, pagina: 1, paginas: r.paginas }); laatste = q;
+      const [r, makers] = await Promise.all([haal(q, 1), haalMakers(q)]);
+      bewaar(q, { films: r.films, makers, pagina: 1, paginas: r.paginas }); laatste = q;
       if (fout && fout.q === q) fout = null;
     } catch (e) { if (e && e.auth) keyBad(); fout = { q, at: Date.now() } }
     finally { if (bezig === q) bezig = '' }
@@ -88,12 +92,13 @@ function voorlopig(q) {
   for (const k of cache.keys()) if (q.startsWith(k) && k.length > beste.length) beste = k;
   const bron = cache.get(beste || laatste); if (!bron) return { films: [] };
   const woorden = norm(q).split(' ').filter(Boolean), passend = woorden.length ? bron.films.filter(f => past(f, woorden)) : [];
-  if (passend.length || !beste) return { films: rangschik(passend, q) };
+  const makers = nogPassend(bron.makers || [], q);
+  if (passend.length || !beste) return { films: rangschik(passend, q), makers };
   return { films: bron.films, oud: true };
 }
 
 /**
- * Wat er nu over q bekend is: {films, klaar, oud?, meer?, meerBezig?, offline?, fout?}.
+ * Wat er nu over q bekend is: {films, makers?, klaar, oud?, meer?, meerBezig?, offline?, fout?}.
  * klaar=false: er wordt nog gezocht (films = de voorlopige treffers; oud = de vorige lijst, gedimd tonen).
  * offline: alleen je eigen films zijn doorzocht.
  */
@@ -101,7 +106,7 @@ export function titelStand(qRuw) {
   const q = schoon(qRuw);
   if (!q) return { films: [], klaar: true };
   const z = cache.get(q);
-  if (z) return { films: z.films, klaar: true, meer: z.pagina < z.paginas, meerBezig: !!z.meerBezig };
+  if (z) return { films: z.films, makers: z.makers, klaar: true, meer: z.pagina < z.paginas, meerBezig: !!z.meerBezig };
   if (navigator.onLine === false) return { films: [], klaar: true, offline: true };
   if (!T.key || T.bad) return { films: [], klaar: true };
   if (fout && fout.q === q && wacht !== q && bezig !== q) { const v = voorlopig(q); return { films: v.oud ? [] : v.films, klaar: true, fout: true } }

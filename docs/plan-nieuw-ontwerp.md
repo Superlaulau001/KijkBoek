@@ -100,7 +100,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 3 Start (12.2, 22 december 2026)
 - [x] 4 Film (12.3, 22 december 2026)
 - [x] 5 Profiel (12.4, 22 december 2026)
-- [ ] 6 Zoeken
+- [x] 6 Zoeken (12.5, 22 december 2026)
 - [ ] 7 Vrienden
 - [ ] 8 Gesprek en Samen
 - [ ] 9 Groepen
@@ -124,6 +124,11 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 5: wissel je van onderdeel terwijl je beeld nog in zicht is, dan blijft het scherm staan. Ben je verder gerold, dan kom je terug waar je in dat onderdeel was.
 - 5: op het eerste onderdeel staan hooguit vier lijsten, met daaronder "Alle … lijsten".
 - 5: gewone knoppen hebben nu overal hoeken van 8 in plaats van helemaal rond, zoals in het ontwerp.
+- 6: op een kleurvak staat de gewone naam ("Lichte komedie"); de foto gebruikt soms de uitleg. Met een feestdag vooraan verschuiven de kleuren zo dat er geen twee bijna gelijke vakken naast elkaar staan.
+- 6: onder een maker staat "maakte …" of "speelde in …" met hooguit twee bekende films. "3 films, zoals …" kan niet: TMDB geeft bij het zoeken het echte aantal niet.
+- 6: de regisseur onder een zoekresultaat verschijnt als je even stopt met typen; tot dan staat alleen het jaar er. Films op je kijklijst houden hun label.
+- 6: de knop naar je kijklijst naast het zoekveld is weg; je kijklijst staat in Profiel.
+- 6: keuzeknoppen (pillen) hebben ook hoeken van 8.
 
 ## Voor Laurens
 

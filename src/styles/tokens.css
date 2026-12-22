@@ -101,6 +101,7 @@
   --kleur-vlak: #0B1450;             /* rustig vlak: verzoek, invoerbalk */
   --kleur-vlak-2: #131F6B;           /* knoppen, velden, berichten van een ander, een affiche dat nog laadt */
   --kleur-helder: #2B3FB0;           /* je eigen berichten, en een vlak dat mag opvallen */
+  --kleur-tekst-op-helder: #D5DCFB;  /* zachte tekst op 'helder' */
   --kleur-lijn: #22327F;             /* dunne lijnen */
   --kleur-rand: #6C7DD0;             /* bolletje om aan te vinken, zwakke tekens */
   --kleur-tekst: #EEF2FF;

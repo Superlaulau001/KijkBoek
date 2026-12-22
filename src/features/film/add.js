@@ -1,5 +1,5 @@
 // Een eigen film toevoegen (voor films die niet bij TMDB staan).
-// Let op: er is nog geen knop naartoe (zie docs/later.md); het sheet heet 'add'.
+// Het sheet heet 'add'; de knop staat in Zoeken als er niets gevonden is.
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';

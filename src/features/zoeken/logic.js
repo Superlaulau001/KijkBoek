@@ -1,7 +1,7 @@
 // Zoeken op titel (TMDB via de server + je eigen films), bladeren op filters, zoeken binnen een filter, en 'Raad een film aan'.
 import { S } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
-import { META, keyBad } from '../../core/tmdb/meta.js';
+import { META, keyBad, want } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { search } from '../../core/eigenzoeken.js';
 import { zoekTitel, zorgVoor, opnieuw, meer, titelStand } from './titels.js';
@@ -11,23 +11,33 @@ import { keyOf, docOf, filmOf } from '../../core/films.js';
 import { norm } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { activeChips, brQuery, kprofs } from './filters.js';
+import { posters, zetPosters } from './tegels.js';
 
-Object.assign(S, { q: '', limit: 50 });
+export const EERST = 8, STAP = 20;   // zoveel films eerst, en zoveel erbij met 'Meer resultaten'
+Object.assign(S, { q: '', limit: EERST });
 export const tmdbOn = () => !!T.key;
 
 /* --- zoeken op titel --- */
 // Eerst TMDB (via de server; bekende films eerst, tenzij je precies een titel typt: rangorde.js), dan je eigen films die
 // TMDB niet gaf (core/eigenzoeken.js). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
 /** Na het typen: zoeken na een korte pauze. done() als er nieuwe resultaten zijn. */
-export const onlineSearch = done => zoekTitel(S.q, done);
+export const onlineSearch = done => { S.limit = EERST; straksRegie(); zoekTitel(S.q, () => { straksRegie(); done() }) };
 /** Na opnieuw tekenen (terug naar Zoeken, terug online): zoeken als dat nog moet. */
 export const zorgVoorZoeken = done => zorgVoor(S.q, done);
 export const zoekOpnieuw = done => opnieuw(S.q, done);
-/** 'Meer resultaten': meer van je eigen lijst tonen en de volgende pagina van TMDB halen. */
-export function meerZoeken(done) { S.limit += 50; meer(S.q, done) }
-export function resetQuery() { S.q = ''; S.limit = 50 }
+/** 'Meer resultaten': meer laten zien, en de volgende pagina van TMDB halen als die nodig is. */
+export function meerZoeken(done) { S.limit += STAP; if (titelStand(S.q).films.length < S.limit) meer(S.q, done) }
+export function resetQuery() { S.q = ''; S.limit = EERST }
+
+// De regisseur onder een titel zit niet in het zoekantwoord. Pas als je even niet typt halen we hem op voor de films die je
+// ziet (in één bundel); tot dan staat er alleen het jaar. Zo kost doortypen niets extra.
+const RUST = 700; let regieT = 0;
+function straksRegie() {
+  clearTimeout(regieT);
+  regieT = setTimeout(() => { if (S.q.trim() && !titelStand(S.q).oud) titelStand(S.q).films.slice(0, EERST).forEach(f => { const m = META.get(f.id); if (!m || !m.full) want(f.id, true) }) }, RUST);
+}
 /**
- * Resultaten voor S.q: {rows:[{f, sub}], oud, meer, meerBezig, zoekt, offline, fout}.
+ * Resultaten voor S.q: {rows:[{f, sub}], makers, oud, meer, meerBezig, zoekt, offline, fout}.
  * zoekt = het antwoord komt nog (rows zijn dan de voorlopige treffers; oud = de vorige lijst, gedimd); offline/fout = alleen je eigen films doorzocht.
  */
 export function results() {
@@ -39,7 +49,7 @@ export function results() {
   shown.forEach(f => { const n = norm(f.t); seen.set(n, (seen.get(n) || 0) + 1) });
   // dezelfde titel twee keer zonder jaartal: toon het TMDB-nummer om ze uit elkaar te houden
   const rows = shown.map(f => ({ f, sub: seen.get(norm(f.t)) > 1 && !f.custom && !S.docs.get(keyOf(f.id)) && !(META.get(f.id) || {}).y ? t('zoeken.tmdbNummer', { id: f.id }) : undefined }));
-  return { rows, oud, meer: !oud && (all.length > S.limit || !!st.meer), meerBezig: !!st.meerBezig, zoekt: !st.klaar, offline: !!st.offline, fout: !!st.fout };
+  return { rows, makers: oud ? [] : st.makers || [], oud, meer: !oud && (all.length > S.limit || !!st.meer), meerBezig: !!st.meerBezig, zoekt: !st.klaar, offline: !!st.offline, fout: !!st.fout };
 }
 
 /* --- bladeren op filters --- */
@@ -73,20 +83,24 @@ export async function brLoad(more, done) {
   } catch (e) { if (BR.key === key) { BR.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'zoeken.ladenMislukt'); if (BR.page === 0) Object.assign(BR, { items: [], oud: false }) } if (e.auth) keyBad() }
   finally { if (BR.key === key) { BR.busy = false; done(true) } }
 }
-/** Alle suggesties onder 'Waar heb je zin in?' alvast ophalen bij het openen van Zoeken (de eerste pagina van elk,
- *  zonder posters): dezelfde vragen als bij een tik, dus elke lijst komt even snel uit het korte geheugen van core/tmdb
+/** Welke vakken er deze week staan, als sleutel voor hun posters. */
+const tegelSleutel = lijst => JSON.stringify(lijst.map(p => p.f));
+export const tegelPosters = lijst => posters(tegelSleutel(lijst));
+/** Alle suggesties onder 'Waar heb je zin in?' alvast ophalen bij het openen van Zoeken (de eerste pagina van elk; daaruit
+ *  komt ook de poster op elk vak, dan volgt klaar()): dezelfde vragen als bij een tik, dus elke lijst komt even snel uit het korte geheugen van core/tmdb
  *  (15 minuten). Ze gaan samen in één bundel naar de server. Opnieuw na VOORLAAD_OPNIEUW of als de suggesties wisselen. */
 export const VOORLAAD_OPNIEUW = 12 * 60e3;
 let voorgeladen = { sleutel: '', at: 0 };
-export async function voorlaadSuggesties() {
+export async function voorlaadSuggesties(klaar) {
   if (!T.key || T.bad || !navigator.onLine) return;
-  const lijst = kprofs(), sleutel = JSON.stringify(lijst.map(p => p.f));
+  const lijst = kprofs(), sleutel = tegelSleutel(lijst);
   if (voorgeladen.sleutel === sleutel && Date.now() - voorgeladen.at < VOORLAAD_OPNIEUW) return;
   voorgeladen = { sleutel, at: Date.now() };
-  await Promise.all(lijst.map(async p => {
-    try { const q = await brQuery(p.f); if (q.mode === 'discover') await tmdb('/discover/movie', { ...q.p, page: 1 }) }
+  const paden = await Promise.all(lijst.map(async p => {
+    try { const q = await brQuery(p.f); if (q.mode === 'discover') return ((await tmdb('/discover/movie', { ...q.p, page: 1 })).results || []).map(r => r.poster_path) }
     catch (e) { voorgeladen.at = 0 }   // mislukt: de volgende keer opnieuw proberen
   }));
+  if (zetPosters(sleutel, paden)) klaar?.();
 }
 /** Bioscoopdatum als je bladert met filter 'Binnenkort' (voor het filmscherm). */
 export function soonDateOf(id) { if (S.flt.time !== 'soon') return ''; const x = BR.items.find(x => String(x.id) === String(id)); return x && x.d || '' }

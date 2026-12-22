@@ -19,11 +19,13 @@ zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access
 const FILMS = ['The Godfather', 'God of War', 'Godzilla', 'Gods and Monsters', 'Godspell', 'Alien', 'Aliens'].map((t, i) => ({ id: i + 1, title: t, original_title: t, release_date: '1990-01-01' }));
 let storing = false;
 const zoekwoorden = [];   // wat er echt naar de server ging
+let mensen = null;        // antwoord van /search/person; null = dat deel mislukt
 globalThis.fetch = async (url, opt = {}) => {
   if (!opt.body) return new Response('nee', { status: 404 });
   const body = JSON.parse(opt.body);
   if (storing) return new Response('{"fout":"druk"}', { status: 503 });
   return new Response(JSON.stringify({ antwoorden: body.verzoeken.map(v => {
+    if (v.pad === '/search/person') return mensen ? { status: 200, data: { results: mensen }, at: Date.now() } : { status: 404, fout: 'nee' };
     const q = v.params.query.toLowerCase(), pagina = +(v.params.page || 1);
     zoekwoorden.push(q + (pagina > 1 ? '#' + pagina : ''));
     const alle = FILMS.filter(f => f.title.toLowerCase().includes(q));
@@ -65,7 +67,7 @@ test('doortypen waarbij niets meer past: de vorige lijst blijft (gedimd) staan i
   const st = titelStand('godfx');
   assert.equal(st.klaar, false); assert.equal(st.oud, true); assert.deepEqual(titels(st), ['The Godfather']);
   await tot(() => klaar === 1);
-  assert.deepEqual(titelStand('godfx'), { films: [], klaar: true, meer: false, meerBezig: false });
+  assert.deepEqual(titelStand('godfx'), { films: [], makers: [], klaar: true, meer: false, meerBezig: false });
   // een nieuw woord (geen voortzetting): geen oude lijst, gewoon plaatshouders
   zoekTitel('xyz', () => {}); assert.equal(titelStand('xyz').oud, undefined); assert.deepEqual(titelStand('xyz').films, []);
   await wacht(PAUZE + 100);
@@ -111,4 +113,18 @@ test('zonder internet: alleen je eigen films, geen verzoek', async () => {
   let klaar = 0; zorgVoor('monsters', () => klaar++);   // terug online: opnieuw tekenen zoekt vanzelf
   await tot(() => klaar === 1);
   assert.deepEqual(titels(titelStand('monsters')), ['Gods and Monsters']);
+});
+
+test('makers: vanaf drie letters, met de films mee; mislukt dat deel, dan staan de films er gewoon', async () => {
+  const film = { title: 'Dubbel zes', vote_count: 900 };
+  mensen = [{ id: 7, name: 'Godfried Pel', known_for_department: 'Directing', known_for: [film] }];
+  _wis(); let klaar = 0;
+  zoekTitel('go', () => klaar++); await tot(() => klaar === 1);
+  assert.deepEqual(titelStand('go').makers, [], 'twee letters: niet zoeken');
+  zoekTitel('god', () => klaar++); await tot(() => klaar === 2);
+  assert.deepEqual(titelStand('god').makers.map(m => m.naam), ['Godfried Pel']);
+  zoekTitel('godf', () => klaar++);
+  assert.equal(titelStand('godf').makers.length, 1, 'past nog: blijft staan tijdens het typen');
+  mensen = null; await tot(() => klaar === 3);
+  assert.deepEqual(titelStand('godf').makers, []); assert.deepEqual(titels(titelStand('godf')), ['The Godfather']);
 });

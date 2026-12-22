@@ -26,7 +26,7 @@ function feed(sh) {
     + (D.busy ? skeletLijst(2) : D.toon < D.items.length || D.page < D.pages ? `<button class="more" data-dmore="${sh.id}">${t('ontdek.meerFilms')}</button>` : '');
   if (D.busy) return skeletLijst(3);
   if (D.err) return `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('ontdek.fout')}</b>${t(navigator.onLine ? 'ontdek.probeerOpnieuw' : 'ontdek.internetNodig')}<br><button class="pill" style="margin-top:12px" data-dretry="${sh.id}">${t('zoeken.opnieuw')}</button></div>`;
-  return `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.nietsGevonden')}</b>${t('ontdek.anderGenre')}</div>`;
+  return `<div class="empty">${mascotte({ staat: 'denken' })}<b>${t('zoeken.geenFilms')}</b>${t('ontdek.anderGenre')}</div>`;
 }
 
 export function viewDiscover(m) {

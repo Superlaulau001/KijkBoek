@@ -11,7 +11,8 @@ import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
 import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brLoad, brReset, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
-import { renderResults, brDone, kprof } from './screen.js';
+import { renderResults, brDone } from './screen.js';
+import { kprof } from './open.js';
 import { fresHtml } from './sheets.js';
 
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
@@ -21,23 +22,21 @@ const zet = f => { S.flt = f; brChanged() };
 let sugBusy = false;
 async function suggest() {
   if (sugBusy) return; sugBusy = true;
-  const btn = $('.suggest'); if (btn) btn.setAttribute('aria-busy', 'true');
+  const btn = $('.raad'); if (btn) btn.setAttribute('aria-busy', 'true');
   try {
     const r = await suggestFilm();
     if (r.id) {
       const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'suggest';
       openFilm(r.id, { pick: 'suggest', replace, fresh: !replace });
     } else if (r.fout !== 'stil') toast(t('zoeken.sug.' + r.fout));
-  } finally { sugBusy = false; const b = $('.suggest'); if (b) b.removeAttribute('aria-busy') }
+  } finally { sugBusy = false; const b = $('.raad'); if (b) b.removeAttribute('aria-busy') }
 }
 
 registerAttrs({
   fcat(b, e, k) { const inSheet = !$('#sheet').hidden; if (toggleF(k)) { if (inSheet) closeSheet(); brChanged(); return } show({ k: 'fpick', cat: k }) },
   kp(b, e, v) { const p = kprof(+v); if (p) zet(JSON.parse(JSON.stringify(p.f))) },
-  qg: (b, e, v) => zet({ genres: [+v] }),
+  qg: (b, e, v) => zet(+v === 16 ? { anim: 'only' } : { genres: [+v] }),   // animatie is een eigen filter
   qt: (b, e, v) => zet(/^\d+$/.test(v) ? { decade: +v } : { time: v }),
-  qr: (b, e, v) => zet({ runtime: v }),
-  qs: () => zet({ serv: true }),
   fset(b, e, v) { const [k, val] = v.split('|'); pickF(k, val); closeSheet(); brChanged() },
   fgen(b, e, v) { toggleGenre(+v); const y = $('#panel').scrollTop; drawTop(); $('#panel').scrollTop = y; brChanged() },
   frm(b, e, v) { removeF(v); if (!$('#sheet').hidden) closeSheet(); brChanged() },
@@ -56,6 +55,7 @@ registerActions({
   zoekopnieuw() { zoekOpnieuw(renderResults) },
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
+  zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
   brmore: () => brLoad(true, brDone),
   bretry() { brReset(); brChanged() },
@@ -68,7 +68,7 @@ let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; S.limit = 50; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     $('#fres').innerHTML = fresHtml(desc); clearTimeout(fqT);

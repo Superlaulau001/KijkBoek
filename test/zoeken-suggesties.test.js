@@ -53,7 +53,7 @@ test('feestdagen: alleen echte momenten, met een filter erachter', () => {
 
 test('kprofs: feestdag vooraan (met eigen kleur), daarna de greep van de week, niets persoonlijks', () => {
   const dec = kprofs(new Date(2026, 11, 11, 12));
-  assert.equal(dec.length, PER_WEEK + 1);
+  assert.equal(dec.length, PER_WEEK, 'de achtste van de week valt weg');
   assert.deepEqual(dec[0].f, { season: 'kerst' }); assert.equal(dec[0].kleur, 'kerst'); assert.equal(dec[0].t, 'Kerst');
   const maart = kprofs(new Date(2027, 2, 10, 12));
   assert.equal(maart.length, PER_WEEK, 'geen feestdag: alleen de greep');

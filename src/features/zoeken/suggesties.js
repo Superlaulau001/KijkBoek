@@ -8,6 +8,7 @@
 import { weekNr, dayRng, shuffle } from '../../core/tijd.js';
 import { feestdagNu } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
+import { kleuren } from './tegels.js';
 
 /** [sleutel (tekst: zoeken.kp.<sleutel>), filter]. theme: een TMDB-trefwoord (naam staat in zoeken.thema.<trefwoord>). */
 export const POT = [
@@ -31,11 +32,12 @@ export function weekKeuze(w, pot = POT, n = PER_WEEK) {
 /** Filter uit de pot zoals S.flt het wil: een thema wordt {kw, name}; het id zoekt query.js zelf op. */
 const filterVan = f => f.theme ? { ...f, theme: { kw: f.theme, name: t('zoeken.thema.' + f.theme) } } : f;
 
-/** Wat er onder 'Waar heb je zin in?' staat: [{t, s, f, kleur?}]. kleur: de feestdag ('kerst', 'pasen', …), anders de
- *  standaardkleur per plek. d: de feestdag volgens de tijd van het toestel; de week volgens Nederlandse tijd. */
+/** Wat er onder 'Waar heb je zin in?' staat: PER_WEEK keer {t, s, f, kleur}. Met een feestdag vooraan valt de laatste van de
+ *  week weg. kleur: de feestdag ('kerst', 'pasen', …) of 1 t/m 8 (tegels.js). d: de feestdag volgens de tijd van het toestel; de week volgens Nederlandse tijd. */
 export function kprofs(d = new Date()) {
   const out = [], fd = feestdagNu(d);
-  if (fd) out.push({ t: fd.t, s: fd.s, f: { season: fd.k }, kleur: fd.kleur });
+  if (fd) out.push({ t: fd.t, s: fd.s, f: { season: fd.k } });
   weekKeuze(weekNr(d.getTime())).forEach(([k, f]) => out.push({ t: t('zoeken.kp.' + k), s: t('zoeken.kp.' + k + 'Sub'), f: filterVan(f) }));
-  return out;
+  const k = kleuren(fd && fd.kleur, PER_WEEK);
+  return out.slice(0, PER_WEEK).map((p, i) => ({ ...p, kleur: k[i] }));
 }

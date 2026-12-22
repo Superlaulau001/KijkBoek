@@ -9,13 +9,14 @@ import { RUNTIMES, maakQuery } from './query.js';
 S.flt = {};
 const GIDS = [28, 12, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37];
 export const genres = () => GIDS.map(id => [id, t('zoeken.genre.' + id)]);
+/** Alle genres met animatie erbij, op naam (de open pagina van Zoeken). */
+export const genresOpNaam = () => [...genres(), [16, t('zoeken.genre.16')]].sort((a, b) => a[1].localeCompare(b[1]));
 export const genreName = id => t('zoeken.genre.' + id);
 /** Genrenaam bij een TMDB-genre-id (ook animatie), of '' als onbekend. */
 export const genreLabel = id => GIDS.includes(id) || id === 16 ? genreName(id) : '';
 const THEMEQ = ['heist', 'time travel', 'outer space', 'revenge', 'sports', 'superhero', 'zombie', 'artificial intelligence', 'serial killer', 'spy', 'mafia', 'dystopia', 'natural disaster', 'survival', 'courtroom', 'coming of age', 'road trip', 'prison'];
 export const themes = () => THEMEQ.map(q => [t('zoeken.thema.' + q), q]);
 export const runtimes = () => RUNTIMES.map(([k]) => [k, t('zoeken.looptijd.' + k)]);
-export const runtimeKeys = RUNTIMES.map(x => x[0]);
 export const certs = () => ['AL', '6', '9', '12', '14', '16'].map(k => [k, t('zoeken.cert.' + k)]);
 const LANGK = ['en', 'nl', 'fr', 'es', 'it', 'de', 'ko', 'ja', 'zh', 'hi', 'da', 'sv', 'no', 'tr', 'pt', 'ru', 'pl', 'th'];
 export const langs = () => LANGK.map(k => [k, t('zoeken.taal.' + k)]);
