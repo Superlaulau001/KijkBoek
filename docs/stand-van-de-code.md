@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.13, branch `fase1`)
+# Stand van de code (momentopname 23 december 2026, versie 13.13, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -150,7 +150,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Opstartmeting: de eerste 30 s na het openen (momenten, haperingen met het werk dat toen liep, tikken en typen), te bekijken en delen in Instellingen; per hapering of de app zelf bezet was of iOS (hartslag, 10.48) | `core/meting`, `features/meting` (`flags.meten` aan), WebKit-scenario `opstart` | 🧪 Alleen om te testen (10.47); uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 542 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| **Website, stap 1: twee tabbladen naast elkaar** raken niets van elkaar kwijt en werken elkaar bij. In- en uitloggen geldt voor allemaal | `core/store/` (`bewaren.js`, `drieweg.js`, `tabbladen.js`, `overnemen.js`), `flags.tabbladen` (aan; doet niets in de iOS-app) | 🧪 Getest op de Mac in Chrome en in de motor van Safari ([plan-website.md](plan-website.md), stap 1). Nog te doen: met een account op het testproject en een telefoon ernaast. De rest van de website is nog niet gebouwd. |
+| Rooktest, regelcontrole, 664 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 

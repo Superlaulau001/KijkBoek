@@ -1,6 +1,6 @@
 # Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Er is nog niets gebouwd.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is gebouwd (23 december 2026). Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -8,7 +8,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
 - **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
-- **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kun je nu een cijfer kwijtraken (stap 1). En TMDB moet het goed vinden (keuze 1).
+- **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kon je een cijfer kwijtraken; dat is opgelost (stap 1). En TMDB moet het goed vinden (keuze 1).
 - **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
 - **Openbare pagina's met films zijn er in twee soorten.** De makers en filmhuizen van Ontdek zijn eigen inhoud, dus daar is TMDB niet voor nodig. Gewone films komen van TMDB en kunnen pas na hun schriftelijke akkoord.
@@ -16,7 +16,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 ## Zo gaan we te werk
 
-**Bouwen begint pas als Laurens het zegt.** Tot die tijd kan blok A gewoon doorgaan, want daarin wordt niets gebouwd.
+**Elke stap begint pas als Laurens het zegt.** Blok A kan gewoon doorgaan, want daarin wordt niets gebouwd.
 
 | Blok | Wat ik doe | Wat jij doet | Wat je daarna hebt |
 | --- | --- | --- | --- |
@@ -56,8 +56,8 @@ Getest op 22 december 2026 in Chrome (versie 13.2), met 50 testfilms en zonder a
 
 | Wat | Uitkomst | Stap |
 | --- | --- | --- |
-| Twee tabbladen, zelfde film | Tabblad A zet het cijfer van 2,0 op 4,5. Zet je de film daarna in tabblad B op je kijklijst, dan staat het cijfer weer op 2,0. | 1 |
-| Twee tabbladen, zelfde nieuwe film | Tabblad B kan hem niet bewaren, maar toont het nieuwe cijfer toch, tot je ververst. | 1 |
+| Twee tabbladen, zelfde film | Tabblad A zet het cijfer van 2,0 op 4,5. Zet je de film daarna in tabblad B op je kijklijst, dan staat het cijfer weer op 2,0. **Opgelost.** | 1 |
+| Twee tabbladen, zelfde nieuwe film | Tabblad B kan hem niet bewaren, maar toont het nieuwe cijfer toch, tot je ververst. **Opgelost.** | 1 |
 | Terugknop met een film open | Je verlaat de site. De app gebruikt de geschiedenis van de browser nergens. | 2 |
 | Verversen met een film open | De film is dicht en je staat weer op Start. | 2 |
 | Een adres als `/film/550` | De app start niet: hij zoekt zijn bestanden in de verkeerde map. | 2 |
@@ -105,16 +105,34 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 1. Twee tabbladen zonder verlies (middel)
 
-Elk tabblad heeft een eigen kopie van je films in het geheugen. Bewaart een tabblad iets, dan schrijft het zijn hele kopie van die film weg, ook als die oud is. In de iOS-app speelt dit niet, want daar is maar één venster. De [doorlichting](doorlichting.md) vond daar dan ook geen verlies.
+**Gebouwd en getest op de Mac (23 december 2026).** Nog te doen: de proef met een account op het testproject en een telefoon ernaast.
 
-Met een account is de kans kleiner, omdat een tabblad nieuwe gegevens ophaalt als je ernaartoe gaat. Maar de tabbladen delen ook het merkteken "tot hier opgehaald" (`kb-sync-<id>`). Zo kan een tabblad een wijziging missen die het andere al ophaalde, en gaat een oud cijfer naar de server en dus ook naar je telefoon. Dit laatste komt uit de code; ik heb het nog niet nagespeeld.
+**Wat er misging.** Elk tabblad heeft een eigen kopie van je films in het geheugen. Bewaarde een tabblad iets, dan schreef het zijn hele kopie van die film weg, ook als die oud was. Met een account kon dat oude cijfer ook naar de server gaan, en dus naar je telefoon. De tabbladen delen namelijk het merkteken "tot hier opgehaald" (`kb-sync-<id>`), en zo miste het ene tabblad wat het andere al had opgehaald. In de iOS-app speelt dit niet, want daar is maar één venster.
 
-- Een tabblad vertelt de andere wat er veranderd is (`BroadcastChannel`). Die lezen alleen dat opnieuw (`pasAan` in `core/store/geheugen.js`).
-- Vóór het bewaren vergelijken met wat er echt op het toestel staat, niet met de eigen kopie.
-- Eén tabblad tegelijk synchroniseert (Web Locks).
-- Uitloggen in één tabblad geldt voor allemaal.
+**Zo werkt het nu:**
+
+- Vóór het bewaren kijkt een tabblad wat er echt op het toestel staat. Alleen wat jij veranderde komt erbij; de rest blijft staan (`bewaren.js` en `drieweg.js` in `core/store`).
+- Een tabblad vertelt de andere wat er veranderd is. Die lezen alleen dat opnieuw en laten het meteen zien, ook als de film al openstaat. Typ je daar net een review, dan blijft je tekst staan.
+- Eén tabblad tegelijk synchroniseert.
+- Inloggen, uitloggen en 'Alles wissen' gelden voor alle tabbladen.
+- Zet de browser een tabblad op de achtergrond stil, dan houdt dat de andere niet op. In de eerste versie ging dit nog mis: het andere tabblad kon dan niets meer bewaren. Dat kwam bij het testen naar boven.
 - Niet gekozen: maar één tabblad toestaan, zoals WhatsApp. Dat is makkelijker, maar films open je juist graag naast elkaar.
-- **Klaar als** de twee proeven uit de tabel goed gaan, ook met een account op het testproject en een telefoon ernaast. Ze worden vaste tests.
+
+**In de iOS-app** zie je één verschil: staat een film open terwijl er iets van een ander toestel binnenkomt, dan werkt het filmscherm zichzelf bij.
+
+**Noodrem:** de vlag `tabbladen` kan op afstand uit. Dan werkt alles zoals eerst.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)):
+
+| Proef | Uitkomst |
+| --- | --- |
+| Vijftien situaties in Chrome, ook met een nagebootst account en een nagebootste telefoon | Alles goed. Met de noodrem aan mislukken er veertien, dus de proeven zien het echt. |
+| Twee tabbladen in de motor van Safari | Alles goed |
+| Foto's van 21 schermen, van ervoor en erna | Geen verschil door deze stap |
+
+**Wat blijft:** verander je op je telefoon en op de website dezelfde film voordat ze gesynchroniseerd hebben, bijvoorbeeld zonder internet, dan wint voor sommige onderdelen het laatste toestel. Je kijkbeurten blijven wel allemaal staan. Zie [later.md](later.md), 'Website'.
+
+- **Klaar als** het ook goed gaat met een account op het testproject en een telefoon ernaast.
 
 ### 2. Adressen en de terugknop (middel)
 
@@ -330,7 +348,7 @@ Bekeken op 22 december 2026.
 
 **B. Voor jou alleen**
 
-- [ ] 1 Twee tabbladen zonder verlies
+- [ ] 1 Twee tabbladen zonder verlies: gebouwd en getest op de Mac (23 december 2026), nog te doen op het testproject met een telefoon ernaast
 - [ ] 2 Adressen en de terugknop
 - [ ] 3 Wat in een browser anders moet
 - [ ] 4 Online, achter een slot

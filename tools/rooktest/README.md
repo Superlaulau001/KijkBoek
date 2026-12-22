@@ -30,6 +30,19 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 
 Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder account: vóór elke pagina zet hij `kb-vlaggen` met `accounts` uit (de vlaggen op afstand, `core/opafstand.js`). Je echte account wordt dus nooit gebruikt.
 
+## Twee tabbladen naast elkaar
+
+`tabbladen.mjs` opent de app in twee tabbladen, soms met een nagebootste telefoon op hetzelfde account, en kijkt in vijftien situaties of er niets verloren gaat. Doe dit na een wijziging in `core/store`, `core/sessie.js` of het filmscherm.
+
+```sh
+node tools/rooktest/tabbladen.mjs http://localhost:5173/
+```
+
+- Het duurt ongeveer een halve minuut. Er is geen backup of account nodig, en er gaat niets naar buiten: Supabase en TMDB zijn nagebootst.
+- `--alleen=Lijst` draait alleen de proeven met dat woord in hun naam. `--samen=2` draait er minder tegelijk, voor als de computer druk is.
+- `--zonder` zet de vlag `tabbladen` uit. Dan horen er veertien van de vijftien te mislukken. Zo zie je dat de proeven het probleem echt zien.
+- Hetzelfde in de motor van Safari, met minder situaties: `node tools/rooktest/webkit/twee.mjs http://localhost:5173/` (zie [webkit/README.md](webkit/README.md)).
+
 ## Losse stappen proberen
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).

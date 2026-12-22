@@ -123,7 +123,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Website (wens, 11 december)
 
-**Uitgewerkt op 22 december 2026 in [plan-website.md](plan-website.md); nog niets gebouwd.** De schatting hieronder was te laag: twee
+**Uitgewerkt op 22 december 2026 in [plan-website.md](plan-website.md). Stap 1, twee tabbladen, is gebouwd (23 december 2026).** De schatting hieronder was te laag: twee
 tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in.
 
 - Laurens wil later misschien ook een website die precies de app is. De app is al een webapp (Capacitor verpakt hem),
@@ -131,6 +131,8 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
 - **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
   meer posters naast elkaar, film en lijst naast elkaar). Dan kost de website achteraf een paar uur in plaats van 1–3 dagen.
 - **Zoeken met een filter** laat steeds 21 films zien, zeven rijen van drie (`PER_KEER` in `features/zoeken/bladeren.js`). Krijgt een breed scherm meer kolommen, laat het aantal dan daarvan afhangen; anders blijven er plekken leeg.
+- **Dezelfde film op twee toestellen veranderen voordat ze gesynchroniseerd hebben** (bijvoorbeeld een van de twee zonder internet). Je kijkbeurten blijven allemaal staan, en het cijfer volgt de laatste kijkbeurt. Maar kijklijst en favoriet, en ook een lijst of voorkeur als geheel, komen van het toestel dat het laatst verstuurt. Dat was altijd al zo; met een website erbij komt het vaker voor. Tussen twee tabbladen speelt het niet.
+  Oplossing: bij het ophalen ook samenvoegen met `drieweg.js`. Dan moet het toestel per record onthouden hoe het was bij de vorige sync.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)
