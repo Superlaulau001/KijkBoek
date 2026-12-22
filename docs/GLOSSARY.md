@@ -74,7 +74,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 ## De app zelf
 
 - **Maatje**: het figuurtje van de app (de klapper of de spoel). Het heet **Mizo**. In teksten in de app heet het
-  "maatje" of bij naam (Mizo), nooit "mascotte".
+  "maatje" of bij naam (Mizo), nooit "mascotte". Staat sinds 13.12 uit (`flags.mascotte`); de code blijft bewaard.
 - **Account**: je inlog met e-mail en wachtwoord. Je films staan daardoor veilig en op elke telefoon.
 - **Alles wissen**: je films, cijfers, lijsten en voorkeuren weg, om opnieuw te beginnen. Je account blijft bestaan.
 - **Account verwijderen**: alles weg, ook het account zelf. Daarna kun je niet meer inloggen.

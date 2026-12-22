@@ -5,9 +5,10 @@ export const flags = {
   venster: true,     // lange lijsten in blokken (core/venster.js): alleen wat rond het scherm staat, ook met duizenden films. Uit = alles in één keer
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
-  mascotte: true,    // het maatje van de app (klapper of spoel, kiezen in Instellingen): aan om te testen, zie docs/mascotte.md
-  maatjeGroet: true,  // het maatje groet bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag (features/mascotte/groet.js); aan om te testen
-  mascottePlekken: true,   // test: maatje op Start en Cijfers (tik = beweging); plekken zijn voorlopig, zie docs/mascotte.md
+  mascotte: false,   // het maatje van de app (klapper of spoel, kiezen in Instellingen): UIT sinds 22 december 2026, Laurens wil hem voor nu niet
+                      // gebruiken. De code blijft bewaard; true = overal terug, met de twee vlaggen hieronder. Zie docs/mascotte.md
+  maatjeGroet: true,  // (alleen als mascotte aan staat) het maatje groet bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag (features/mascotte/groet.js)
+  mascottePlekken: true,   // (alleen als mascotte aan staat) test: maatje op Start en Cijfers (tik = beweging); plekken zijn voorlopig
   devBackup: true,    // backup-export/import: alleen tijdens het bouwen, uit bij de release
   meten: true,        // opstartmeting (core/meting, Instellingen → Opstartmeting): alleen om te testen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   accounts: true,     // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js (sinds A4: het echte)

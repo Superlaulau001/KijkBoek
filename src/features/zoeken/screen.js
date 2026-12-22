@@ -1,5 +1,6 @@
 // Zoeken-tab ('browse'): het zoekveld, de resultaten tijdens het typen, en de films bij een filter.
 // Zonder zoekwoord en zonder filter: open.js.
+import { flags } from '../../flags.js';
 import { $, zetHtml, zetRijen } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { S, markStale } from '../../core/shell.js';
@@ -55,7 +56,7 @@ function filmRij({ f, sub }) {
 
 const makerRij = m => `<li><button class="zrij maker" data-person="${m.id}" data-pname="${esc(m.naam)}">${m.foto ? `<span class="zfoto">${pimg(m.foto, 'w185')}</span>` : avatar(m.naam, m.id, { maat: 46 })}<span class="t"><b>${esc(m.naam)}</b><small>${esc(t('zoeken.maker.' + m.soort, { films: lijstTekst(m.films) }))}</small></span></button></li>`;
 
-/** Het denkende maatje met een korte zin, en eventueel een knop. */
+/** Het denkende maatje (als hij aan staat) met een korte zin, en eventueel een knop. */
 const denkt = (kop, uitleg, onder) => `<div class="zniets">${mascotte({ staat: 'denken' })}<p>${t(kop)}<br><span>${t(uitleg)}</span></p></div>${onder || ''}`;
 const melding = (tekst, act) => `<div class="zfout"><span>${esc(tekst)}</span>${act ? `<button data-act="${act}">${t('zoeken.opnieuw')}</button>` : ''}</div>`;
 
@@ -67,7 +68,8 @@ function zoekHtml(r) {
     if (r.zoekt) return `<div class="zlaadt">${skeletRijen(6)}</div>`;
     if (r.offline) return denkt('zoeken.geenInternet', 'zoeken.alleenEigen');
     if (r.fout) return fout;
-    return denkt('zoeken.nietsGevonden', 'zoeken.nietsGevondenUitleg', `<button class="btn" data-act="zelftoe">${t('zoeken.zelfToevoegen')}</button>`);
+    // 'Die ken ik niet.' zegt het maatje; zonder maatje een gewone zin
+    return denkt(flags.mascotte ? 'zoeken.nietsGevonden' : 'zoeken.nietsGevondenKort', 'zoeken.nietsGevondenUitleg', `<button class="btn" data-act="zelftoe">${t('zoeken.zelfToevoegen')}</button>`);
   }
   return `<ul class="zlijst${r.oud ? ' verouderd' : ''}"${r.oud ? ' aria-busy="true"' : ''}>${r.rows.map(filmRij).join('')}</ul>`
     + (r.offline ? `<p class="hint">${t('zoeken.alleenEigen')}</p>` : r.fout ? fout : '')

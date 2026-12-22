@@ -56,6 +56,9 @@ button.fdag::after { content: ""; position: absolute; inset: -11px -40px -11px -
 /* invoer: vijf sterren, je cijfer en je maatje naast elkaar, ook op een smal scherm */
 .beoordeel { display: flex; align-items: center; justify-content: space-between; container-type: inline-size; }
 .beoordeel .sterren { --b: min(210px, 100cqw - var(--mascotte-sterren) - 66px); touch-action: pan-y; }
+/* zonder maatje (flags.mascotte uit): je cijfer blijft vlak naast de sterren, en op een smal scherm hoeven die geen plaats te maken */
+.beoordeel:not(:has(#smaatje)) { justify-content: flex-start; gap: 7px; }
+.beoordeel:not(:has(#smaatje)) .sterren { --b: min(210px, 100cqw - 73px); }
 .beoordeel .sval { flex: none; min-width: 56px; color: var(--kleur-jij); font: 600 2.375rem/1 var(--font-cijfer); text-align: center; }
 .ftijd .finvoer { margin-top: var(--ruimte-2); }
 .finvoer .citaat { font-family: var(--font-mens); font-style: italic; }

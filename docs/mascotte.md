@@ -1,7 +1,13 @@
 # Mascotte: de klapper en de spoel (stijlgids)
 
+> **Staat uit sinds 22 december 2026 (versie 13.12).** Laurens wil het maatje voor nu niet gebruiken. Hij staat nergens meer in de app, ook niet in Instellingen of bij de eerste start. De code, de tekeningen en de keuze die iemand al maakte, blijven bewaard.
+>
+> - **Weer aan:** zet `mascotte` op `true` in `src/flags.js`. Dan komt hij op alle plekken hieronder terug. De twee vlaggen `maatjeGroet` en `mascottePlekken` staan nog aan, maar doen niets zolang `mascotte` uit staat.
+> - **Zolang hij uit staat:** gebruik hem niet in nieuwe schermen of ontwerpen. Elk scherm moet er zonder maatje goed uitzien. Zonder maatje staat je cijfer vlak naast de sterren (`features/film/style.css`) en zegt Zoeken "Niets gevonden." in plaats van "Die ken ik niet."
+> - **Het app-icoon** (de Praatspoel) hoort niet bij het maatje en blijft.
+
 Twee levende maatjes die bij Fillem horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
-Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen en een keuzescherm bij de eerste start. Om te testen staat hij ook op Start en Cijfers (`flags.mascottePlekken`, voorlopige plekken). Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
+Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (stond aan om te testen, nu uit), met de keuze voor een maatje in Instellingen en een keuzescherm bij de eerste start. Om te testen staat hij ook op Start en Cijfers (`flags.mascottePlekken`, voorlopige plekken). Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
 De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 
 ## Naam: Mizo
