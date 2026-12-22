@@ -2,7 +2,7 @@
 import { esc, fmtR } from '../../core/format.js';
 import { $ } from '../../core/dom.js';
 import { openSheet } from '../../core/sheets.js';
-import { t, locale } from '../../core/i18n/index.js';
+import { t, fmtDatum } from '../../core/i18n/index.js';
 import { avatar, persoonKleur } from '../../ui/avatar.js';
 import { affiche } from '../../ui/affiche.js';
 import { kopBalk, sectieKop } from '../../ui/balk.js';
@@ -20,7 +20,7 @@ import { titelBij } from './alles-screen.js';
 import { standHtml } from './stand.js';
 
 const tk = (k, v) => t('vrienden.sam.' + k, v);
-const maand = d => new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(new Date(d));
+const maand = d => fmtDatum(new Date(d), { month: 'long', year: 'numeric' });
 const p1 = x => Math.round(x * 10) / 10 + '%';
 
 function kop(p, sinds) {

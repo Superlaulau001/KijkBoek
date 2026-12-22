@@ -34,3 +34,10 @@ test('eigen films (custom) doen gewoon mee', () => {
 });
 
 test('niets gevonden: lege lijst', () => assert.deepEqual(search('bestaat niet'), []));
+
+test('een nieuwe titel wordt meteen gevonden, de oude niet meer', async () => {
+  await film(5, 'Oude naam'); assert.equal(search('oude naam')[0].id, 5);
+  await film(5, 'Nieuwe naam');
+  assert.deepEqual(search('oude naam'), []);
+  assert.equal(search('nieuwe naam')[0].id, 5);
+});

@@ -35,5 +35,7 @@ export function fmtDuur(m){
   return[uur,min].filter(Boolean).join(nl?' en ':' and ');
 }
 export const daysAgo=ms=>Math.floor((Date.now()-ms)/864e5);
+/** Volgorde van datums en andere vaste tekst ('2026-12-01'): veel sneller dan localeCompare; dat is voor namen en titels. */
+export const vgl=(a,b)=>a<b?-1:a>b?1:0;
 export const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;

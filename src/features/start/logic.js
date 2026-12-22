@@ -8,6 +8,7 @@ import { cacheSet } from '../../core/cache.js';
 import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { docOf, lastDate } from '../../core/films.js';
 import { appWeek } from '../../core/tijd.js';
+import { vgl } from '../../core/format.js';
 import { kaartVan, topTien, voegToe } from './kies.js';
 
 const SLEUTEL = 'kb-t-home-populair';   // met ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js)
@@ -41,4 +42,5 @@ export function bekend(x) { if (!META.has(x.id)) META.set(x.id, { id: x.id, t: x
 /** Heb je al iets gezien? (Zonder te sorteren: dit vraagt Start bij elke keer tekenen.) */
 export const ietsGezien = () => { for (const d of S.docs.values()) if (d.logs.length) return true; return false };
 /** Laatst gezien, nieuwste eerst. */
-export const recentFilms = n => [...S.docs.values()].filter(d => d.logs.length).sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || (b.upd || 0) - (a.upd || 0)).slice(0, n);
+export const recentFilms = n => [...S.docs.values()].filter(d => d.logs.length).map(d => [lastDate(d), d])
+  .sort(([x, a], [y, b]) => vgl(y, x) || (b.upd || 0) - (a.upd || 0)).slice(0, n).map(([, d]) => d);

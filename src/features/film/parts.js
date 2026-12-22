@@ -51,6 +51,7 @@ export function myLogos(id) {
   return l.length ? `<span class="minilogos">${l.map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" loading="lazy">`).join('')}</span>` : '';
 }
 
+const gezien = dag => (dag ? t('film.gezienOp', { datum: fmtDate(dag) }) : t('film.gezien'));   // een kijkbeurt kan zonder datum zijn (import)
 /**
  * Filmrij in een lijst. f = {id, t, custom}. sub = onderregel (standaard: jaar + 'Gezien op').
  * opts: {logos: diensten rechts tonen, rank: nummer}
@@ -58,7 +59,7 @@ export function myLogos(id) {
 export function filmRow(f, sub, opts = {}) {
   const d = docOf(f.id); const r = d && d.rating; const m = META.get(f.id);
   const title = d ? titelVan(d) : m && m.t ? m.t : f.t;
-  let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? t('film.gezienOp', { datum: fmtDate(lastDate(d)) }) : '');
+  let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? gezien(lastDate(d)) : '');
   if (m && m.y && !f.custom) s = m.y + (s ? ', ' + s[0].toLowerCase() + s.slice(1) : '');
   const right = opts.logos ? myLogos(f.id) : (d && d.watch && !r ? chip(t('ui.kijklijst')) : '');
   return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });

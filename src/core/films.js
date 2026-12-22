@@ -3,7 +3,7 @@
 // Kijkbeurten hebben een eigen id; core/store bewaart ze als losse records (zie core/store/records.js).
 import { store } from './store/index.js';
 import { META, hasFailed } from './tmdb/meta.js';
-import { iso } from './format.js';
+import { iso, vgl } from './format.js';
 import { toast } from './toast.js';
 import { t } from './i18n/index.js';
 import { feedback } from './feedback/index.js';
@@ -36,11 +36,11 @@ export async function removeDoc(d) {
 }
 
 /** Sorteervolgorde van kijkbeurten: op datum, daarna op moment van invoeren. */
-export const byDate = (a, b) => (a.d || '').localeCompare(b.d || '') || (a.at || 0) - (b.at || 0);
+export const byDate = (a, b) => vgl(a.d || '', b.d || '') || (a.at || 0) - (b.at || 0);
 /** De laatste kijkbeurt van een record, of null. */
 export const latest = d => d.logs.length ? [...d.logs].sort(byDate)[d.logs.length - 1] : null;
-/** Datum van de laatste kijkbeurt (of van de laatste wijziging). */
-export const lastDate = d => { const l = latest(d); return l ? l.d : (d.upd ? iso(new Date(d.upd)) : '') };
+/** Datum van de laatste kijkbeurt (of van de laatste wijziging). '' als die kijkbeurt geen datum heeft. */
+export const lastDate = d => { const l = latest(d); return l ? l.d || '' : (d.upd ? iso(new Date(d.upd)) : '') };
 /** Het cijfer van een film is het cijfer van de laatste kijkbeurt. */
 export function recompute(d) { const l = latest(d); d.rating = l ? l.r || null : null }
 
@@ -66,5 +66,5 @@ export function milestones() {
   MT.forEach(n => { if (a.length >= n) out.push({ n, lbl: n === 1 ? t('ui.mijlpaalEerste') : t('ui.mijlpaalTotaal', { n }), d: a[n - 1].d }) });
   const per = {}; a.forEach(l => { const y = (l.d || '').slice(0, 4); if (!y) return; (per[y] = per[y] || []).push(l) });
   for (const y in per) MY.forEach(n => { if (per[y].length >= n) out.push({ n, lbl: t('ui.mijlpaalJaar', { n, y }), d: per[y][n - 1].d, y }) });
-  return out.sort((x, y) => (y.d || '').localeCompare(x.d || '') || y.n - x.n);
+  return out.sort((x, y) => vgl(y.d || '', x.d || '') || y.n - x.n);
 }

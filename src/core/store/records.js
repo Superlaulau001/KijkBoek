@@ -59,7 +59,8 @@ export const logRecord = (l, film_key, m) => ({ ...zonder(l, ['id']), id: l.id, 
 export const logVan = rec => zonder(rec, [...META, 'film_key']);
 
 /** Volgorde van kijkbeurten in een document: op moment van invoeren, daarna op datum. */
-const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || (a.d || '').localeCompare(b.d || '') || a.id.localeCompare(b.id);
+const vgl = (a, b) => (a < b ? -1 : a > b ? 1 : 0);   // veel sneller dan localeCompare, en voor datums en id's hetzelfde
+const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || vgl(a.d || '', b.d || '') || vgl(a.id, b.id);
 
 /** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. */
 export function docVan(rec, logRecs) {
@@ -103,7 +104,7 @@ export function lijstRecord(L, vorig, user_id, ts) {
 }
 export const lijstVan = rec => zonder(rec, META);
 /** Nieuwste lijst eerst (op created_at). */
-export const opAangemaakt = (a, b) => (b.created_at || '').localeCompare(a.created_at || '');
+export const opAangemaakt = (a, b) => vgl(b.created_at || '', a.created_at || '');
 
 export const voorkeurRecord = (name, value, vorig, user_id, ts) =>
   ({ id: vorig ? vorig.id : nieuwId(), name, value: kopie(value), ...meta(user_id, vorig ? vorig.created_at : ts, ts) });

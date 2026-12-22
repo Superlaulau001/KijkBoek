@@ -7,13 +7,17 @@ import { regio } from './settings.js';
 /** Tijdzone van de regio (undefined = die van het toestel). */
 export const appTZ = () => (regio() === 'NL' ? 'Europe/Amsterdam' : undefined);
 
+// Een DateTimeFormat maken is duur, ermee rekenen niet: bewaren. De tijdzone van het toestel kan veranderen (op reis): niet bewaren.
+const bewaard = {};
+const opmaak = (taal, opt) => { const tz = appTZ(), maak = () => new Intl.DateTimeFormat(taal, { ...opt, timeZone: tz }); return tz ? (bewaard[taal + tz] ??= maak()) : maak() };
+
 /** Datum van vandaag in de regio als 'jjjj-mm-dd'. */
-export const appDay = () => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: appTZ(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) } catch (e) { return today() } };
+export const appDay = () => { try { return opmaak('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()) } catch (e) { return today() } };
 
 /** De maandag (jjjj-mm-dd) van de week (in de regio) waarin tijdstip ts valt; een nieuwe week begint zondagnacht 00:00. */
 export function appWeek(ts) {
   try {
-    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: appTZ(), year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value);
+    const p = {}; opmaak('en-US', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).formatToParts(new Date(ts)).forEach(x => p[x.type] = x.value);
     const back = (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) + 6) % 7;
     return new Date(Date.UTC(+p.year, +p.month - 1, +p.day - back)).toISOString().slice(0, 10);
   } catch (e) { return iso(new Date(ts - ((new Date(ts).getDay() + 6) % 7) * 864e5)) }

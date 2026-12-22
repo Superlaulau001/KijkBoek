@@ -1,6 +1,6 @@
 // Berichten in een gesprek of groepschat: tekst, een film, een stemming. Alleen tekenen (rekenen: gesprek-logic.js).
 import { esc } from '../../core/format.js';
-import { t, locale } from '../../core/i18n/index.js';
+import { t, locale, fmtDatum } from '../../core/i18n/index.js';
 import { docOf } from '../../core/films.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { avatar, persoonKleur } from '../../ui/avatar.js';
@@ -10,13 +10,13 @@ import { bigPoster, breedBeeld } from '../film/parts.js';
 import { meldKnop } from '../melden/screen.js';
 
 const tk = (k, v) => t('chat.' + k, v), DAG = 864e5;
-const klok = ms => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(ms);
+const klok = ms => fmtDatum(ms, { hour: '2-digit', minute: '2-digit' });
 const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 /** 'Vandaag', 'Gisteren', 'Zondag', en na een week '12 december'. */
 function dagTekst(ms) {
   const dagen = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(ms).setHours(12, 0, 0, 0)) / DAG);
   if (dagen < 2) return tk(dagen === 1 ? 'gisteren' : 'vandaag');
-  return hoofd(new Intl.DateTimeFormat(locale(), dagen < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }).format(ms));
+  return hoofd(fmtDatum(ms, dagen < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }));
 }
 const tekstVan = b => esc(b.van.jij ? b.tekst : maskeer(b.tekst));
 /** Het stuk van een bericht dat je aantikt voor de tijd en wat je ermee kunt. */

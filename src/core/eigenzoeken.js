@@ -4,6 +4,15 @@
 import { norm } from './format.js';
 import { store } from './store/index.js';
 
+// Elke titel klaargemaakt om in te zoeken ([met spaties, zonder]): dat is het meeste werk, en bij elke letter die je typt is het
+// voor alle films hetzelfde. Op titel, dus een nieuwe titel is vanzelf een nieuwe.
+const klaar = new Map();
+function zoektitel(t) {
+  let k = klaar.get(t);
+  if (!k) { if (klaar.size >= 20000) klaar.clear(); const n = norm(t); klaar.set(t, k = [n, n.replace(/ /g, '')]) }
+  return k;
+}
+
 /** Je eigen films die bij q passen ({id, t, custom}): precies de titel eerst, dan 'begint met', dan woord, dan de rest. */
 export function search(q) {
   const nq = norm(q); if (!nq) return [];
@@ -11,7 +20,7 @@ export function search(q) {
   const tier = (n, c) => n === nq || c === cq ? 0 : n.startsWith(nq) || c.startsWith(cq) ? 1 : (' ' + n).includes(' ' + words[0]) ? 2 : 3;
   const hits = [];
   for (const d of store.films.all()) {
-    const n = norm(d.t), c = n.replace(/ /g, '');
+    const [n, c] = zoektitel(d.t);
     if (words.every(w => n.includes(w)) || c.includes(cq)) hits.push({ f: { id: d.id, t: d.t, custom: !!d.custom }, k: tier(n, c) });
   }
   return hits.sort((a, b) => a.k - b.k).map(h => h.f);   // sort is stabiel: bij gelijke stand de volgorde van je films

@@ -83,3 +83,7 @@ test('vlag uit: alles in één omhulsel, zoals vroeger', () => {
     assert.equal(_staten.size, 0);
   } finally { flags.venster = true }
 });
+
+test('een blok is een veelvoud van 2, 3 en 4 kolommen: geen gat in een rij waar een blok ophoudt', () => {
+  for (const kolommen of [2, 3, 4]) assert.equal(VENSTER.blok % kolommen, 0, kolommen + ' kolommen');
+});
