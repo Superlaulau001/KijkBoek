@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.4, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.5, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,7 +28,7 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, Fillem favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
+| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, Fillem favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen meteen onder de getallen; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**
@@ -54,6 +54,7 @@ is per functie opgedeeld.
 | TMDB via de server (Edge Function `tmdb`, centrale cache, compact, bundels) | `supabase/functions/tmdb`, `core/tmdb/client.js` + `bundel.js` (`flags.tmdbServer`) | ✅ |
 | Vlaggen op afstand + noodknop (`tmdbUit`, `min_versie`) | `core/opafstand.js`, `core/tmdb/noodknop.js`, tabel `app_vlaggen` | ✅ |
 | Zoeken op titel via de server (films.json weg), slimme volgorde, wekelijkse suggesties | `features/zoeken/titels.js`, `rangorde.js`, `suggesties.js` | ✅ (deel C) |
+| Bladeren op genre en andere filters: steeds 21 films, en bij het scrollen vanzelf 21 erbij (13.5) | `features/zoeken/bladeren.js` | 🧪 Getest in de browser en in WebKit; nog op de iPhone voelen |
 | **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `src/core/tmdb/client.js`, `.github/workflows/pages.yml` | ✅ 12 december (eerder dan gepland, akkoord Laurens): de sleutel wordt alleen gelezen achter `import.meta.env.DEV`, dus alleen de testserver op de Mac (rooktest, uitgelogd) gaat nog rechtstreeks. In de build zit hij niet meer; `npm run regels` bewaakt dat. |
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
@@ -138,7 +139,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- | --- |
 | Het maatje (klapper of spoel) | `ui/mascotte/`, `features/mascotte` (`flags.mascotte`, `mascottePlekken`), [mascotte.md](mascotte.md) | 🧪 Aan om te testen; waar hij verschijnt is nog voorlopig. |
 | Groet van het maatje: bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag; stil bij Beweging verminderen | `features/mascotte/groet.js` (`flags.maatjeGroet`) | 🧪 Aan om te testen (10.39). |
-| Naam van de app: **Fillem** (13.4), op één plek; icoon met een F uit `tools/icoon/icoon.svg` | `APP_NAME` in `src/app.config.js`; los daarvan `public/privacy.html` en `supabase/config.jsonc` (`test/config.test.js` vergelijkt ze) | 🟡 In de app klaar. Nog te zetten op beide Supabase-projecten: afzender en onderwerp van de inlogmails, geheim `APP_NAAM`, en migratie 27 (gebruikersnaam 'fillem' gereserveerd; alleen lokaal getest). Merkcheck: zie [later.md](later.md). |
+| Naam van de app: **Fillem** (13.4), op één plek; icoon met een F uit `tools/icoon/icoon.svg` | `APP_NAME` in `src/app.config.js`; los daarvan `public/privacy.html` en `supabase/config.jsonc` (`test/config.test.js` vergelijkt ze) | 🟡 In de app klaar. Op beide Supabase-projecten gezet op 22 december: afzender en onderwerp van de inlogmails, en het geheim `APP_NAAM`. Migratie 27 (gebruikersnaam 'fillem' gereserveerd) staat op het testproject (db:test 852/852); op het echte project komt hij samen met 24–26. Nog te doen: één echte mail bekijken (Wachtwoord vergeten). Merkcheck: zie [later.md](later.md). |
 | Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; de naam staat nog nergens in beeld. |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |

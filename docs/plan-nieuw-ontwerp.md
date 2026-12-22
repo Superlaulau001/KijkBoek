@@ -120,7 +120,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 4: terug, favoriet en delen blijven bovenaan staan als je verder leest, in de kleur van het scherm.
 - 4: een titel met een lang woord (vanaf 9 letters) staat ook kleiner, zodat hij niet midden in een woord breekt. Genres staan bij "Alle makers en acteurs".
 - 4: "Verwijderen" van de nieuwste kijkbeurt staat in de invoer, naast "Klaar".
-- 5: zonder vrienden staat als derde getal je kijklijst. Je naam en zinnetje verschijnen pas als vrienden echt aanstaan; tot dan staan de getallen op de plek van de naam (eerst stond daar "Jouw films", dat wilde Laurens weg).
+- 5: zonder vrienden staat als derde getal je kijklijst. Je naam en zinnetje verschijnen pas als vrienden echt aanstaan; tot dan staan de getallen op de plek van de naam (eerst stond daar "Jouw films", dat wilde Laurens weg), met de onderdelen er meteen onder. De foto is even groot gebleven, maar stopt waar de onderdelen beginnen.
 - 5: wissel je van onderdeel terwijl je beeld nog in zicht is, dan blijft het scherm staan. Ben je verder gerold, dan kom je terug waar je in dat onderdeel was.
 - 5: op het eerste onderdeel staan hooguit vier lijsten, met daaronder "Alle … lijsten".
 - 5: gewone knoppen hebben nu overal hoeken van 8 in plaats van helemaal rond, zoals in het ontwerp.
@@ -129,6 +129,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 6: de regisseur onder een zoekresultaat verschijnt als je even stopt met typen; tot dan staat alleen het jaar er. Films op je kijklijst houden hun label.
 - 6: de knop naar je kijklijst naast het zoekveld is weg; je kijklijst staat in Profiel.
 - 6: keuzeknoppen (pillen) hebben ook hoeken van 8.
+- 6: bij een filter zie je steeds hele rijen: eerst 21 films, en als je naar beneden scrolt komen er vanzelf 21 bij (wens van Laurens; op de foto stond nog een knop "Meer films"). "Alles wissen" staat aan het einde van de lijst, en "Bron: JustWatch" erboven.
 - 7: in Chat staat een vriendverzoek onder de ongelezen gesprekken, zoals op de foto (het stapbestand zei bovenaan).
 - 7: tijden in de lijst zijn 'Gisteren' en 'Zondag', zoals op de foto (de afspraak zei 'gisteren' en 'zo').
 - 7: groepen staan in dezelfde volgorde als bij Chat: waar het laatst iets gezegd is, staat bovenaan.
