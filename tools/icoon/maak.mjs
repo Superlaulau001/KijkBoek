@@ -1,5 +1,6 @@
 // Maakt alle icoonplaatjes uit icoon.svg: node tools/icoon/maak.mjs
 // - icoon-1024.png (het icoon van de iOS-app, gezet door tools/ios-native.mjs) en public/icons/*.png (webapp)
+// - spoel@2x.png en spoel@3x.png: alleen de spoel, zonder het blauw erachter, voor het opstartscherm van de iOS-app (tools/ios-native.mjs)
 // - public/splash/*.png: opstartplaatjes van de webapp op een iPhone, in de achtergrondkleur uit tokens.css
 // - index.html: het plaatje van het openingsscherm (#intro) en het versienummer achter de opstartplaatjes
 // Het blauw van het icoon is altijd dat van de app: dit script geeft het vlak met id="achtergrond" in icoon.svg de kleur --kleur-achtergrond uit tokens.css.
@@ -11,7 +12,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { achtergrondUit } from '../ios-native.mjs';
+import { achtergrondUit, SPOEL } from '../ios-native.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const pad = p => fileURLToPath(new URL('../../' + p, import.meta.url));
@@ -34,6 +35,13 @@ function teken(bestand, w, h, stijl) {
 
 try {
   teken('tools/icoon/icoon-1024.png', 1024, 1024, 'width:100vw');
+  for (const n of SPOEL.schalen) {   // met sips: die houdt de achtergrond doorzichtig, een schermfoto niet
+    const maat = SPOEL.max * n, bron = join(map, 'spoel.svg'), los = svg.replace(/\s*<path id="achtergrond"[^>]*\/>/, '');
+    if (los === svg) throw new Error('icoon.svg: het vlak met id="achtergrond" ontbreekt');
+    writeFileSync(bron, los.replace(/width="\d+" height="\d+"/, `width="${maat}" height="${maat}"`));
+    execFileSync('sips', ['-s', 'format', 'png', bron, '--out', pad(`tools/icoon/spoel@${n}x.png`)], { stdio: 'ignore' });
+    console.log(`  tools/icoon/spoel@${n}x.png`);
+  }
   teken('public/icons/icon-512-maskable.png', 512, 512, 'width:80vw');   // Android knipt er een rondje uit: kleiner, anders valt het puntje eraf
   for (const [naam, maat] of [['icon-512', 512], ['icon-192', 192], ['apple-touch-icon', 180]]) {
     execFileSync('sips', ['-z', maat, maat, pad('tools/icoon/icoon-1024.png'), '--out', pad(`public/icons/${naam}.png`)].map(String), { stdio: 'ignore' });

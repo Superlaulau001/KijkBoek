@@ -35,20 +35,21 @@ function heropen() {
 }
 const isVerbroken = e => !!e && (e.name === 'InvalidStateError' || e.name === 'UnknownError');
 /**
- * Eén transactie. doe(t) zet de verzoeken erin; geeft het een verzoek terug, dan is de uitkomst daarvan het antwoord. Was de
- * verbinding weg, dan opnieuw openen en overdoen (alles gaat op id, dus twee keer uitvoeren geeft hetzelfde als één keer).
+ * Eén transactie: alles of niets. doe(t, uit) zet de verzoeken erin; uit.waarde is het antwoord, met uit.fout (en t.abort()) gooit hij die
+ * fout. Was de verbinding weg, dan opnieuw openen en overdoen: twee keer uitvoeren geeft hetzelfde als één keer (alles gaat op id, en
+ * wijzig kijkt opnieuw wat er staat).
  */
-async function transactie(stores, modus, doe) {
+async function inTransactie(stores, modus, doe) {
   for (let poging = 1; ; poging++) {
     let met = null;
     try {
       if (!db) await heropen();
       met = db;
       return await new Promise((res, rej) => {
-        const t = met.transaction(stores, modus); let vraag;
-        t.oncomplete = () => res(vraag ? vraag.result : undefined);
-        t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-        try { vraag = doe(t) } catch (e) { rej(e); t.abort() }   // iets dat niet te bewaren is: dan niets, nooit de helft
+        const t = met.transaction(stores, modus), uit = { fout: null, waarde: undefined };
+        t.oncomplete = () => res(uit.waarde);
+        t.onerror = t.onabort = e => rej(uit.fout || t.error || e?.target?.error || new Error('abort'));   // bij onerror is t.error nog leeg
+        try { doe(t, uit) } catch (e) { rej(e); t.abort() }   // iets dat niet te bewaren is: dan niets, nooit de helft
       });
     } catch (e) {
       if (poging > 1 || !isVerbroken(e)) throw e;
@@ -56,6 +57,8 @@ async function transactie(stores, modus, doe) {
     }
   }
 }
+/** Eén leesverzoek: vraag(objectStore) → het antwoord. */
+const lees = (store, vraag) => inTransactie(store, 'readonly', (t, uit) => { const r = vraag(t.objectStore(store)); r.onsuccess = () => { uit.waarde = r.result } });
 
 const lsLees = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def } catch (e) { return def } };
 const leesV2 = films => ({ films, ...leesV2Prefs(k => lsLees(k, null), V2_PREFS) });
@@ -136,61 +139,87 @@ function openReserve(user_id) {
 /** true als IndexedDB niet werkt en localStorage als reserve wordt gebruikt. */
 export const isReserve = () => reserve;
 
-const getAll = store => transactie(store, 'readonly', t => t.objectStore(store).getAll());
+const getAll = store => lees(store, st => st.getAll());
 
 // ---------- eigen gegevens (records) ----------
 /** Alle records van een store (van alle gebruikers op dit toestel). */
 export async function alleRecords(store) { return reserve ? [...(mem[store] || new Map()).values()] : getAll(store); }
 
-/** De records van één gebruiker, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen. */
+/** Alle records van één gebruiker in een store, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen.
+ *  prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst). */
+const alleVan = (st, user_id) => (st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []])));
 export async function recordsVan(store, user_id) {
-  if (reserve) return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id);
-  return transactie(store, 'readonly', t => {
-    const st = t.objectStore(store);
-    // prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst)
-    return st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []]));
+  if (reserve) { verversReserve([store]); return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id) }
+  return lees(store, st => alleVan(st, user_id));
+}
+/** Id's van wat er op het toestel nog niet verstuurd is (index 'dirty'), van alle gebruikers samen. → {store: [ids]} */
+export async function vuileIds() {
+  if (reserve) { verversReserve(EIGEN); return Object.fromEntries(EIGEN.map(s => [s, [...mem[s].values()].filter(r => r.dirty).map(r => r.id)])) }
+  return inTransactie(EIGEN, 'readonly', (t, uit) => {
+    uit.waarde = {};
+    for (const s of EIGEN) { const r = t.objectStore(s).index('dirty').getAllKeys(1); r.onsuccess = () => { uit.waarde[s] = r.result } }
   });
 }
 
 /** Records bewaren, alles in één transactie: {films_v3: [...], logs: [...], ...}. */
-export async function schrijf(per) {
-  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
-  if (!stores.length) return;
-  if (reserve) {
-    const nieuw = {};
-    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(x => m.set(x.id, x)); nieuw[s] = m; }
-    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...nieuw[s].values()]));
-    Object.assign(mem, nieuw);
-    return;
-  }
-  await transactie(stores, 'readwrite', t => { for (const s of stores) { const st = t.objectStore(s); per[s].forEach(x => st.put(x)) } });
-}
-
+export const schrijf = per => wissel({ schrijf: per });
 /** Records echt weghalen (sync: zelfde film met een ander id, opgeruimde tombstones): {store: [ids]}. */
-export async function verwijder(per) {
-  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
-  if (!stores.length) return;
-  if (reserve) {
-    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(id => m.delete(id)); localStorage.setItem(RESERVE[s], JSON.stringify([...m.values()])); mem[s] = m; }
-    return;
-  }
-  await transactie(stores, 'readwrite', t => { for (const s of stores) { const st = t.objectStore(s); per[s].forEach(id => st.delete(id)) } });
-}
+export const verwijder = per => wissel({ weg: per });
 
-/** Schrijven en weghalen in één transactie (overzetten naar een account: nooit half). */
+const doeIn = (t, { schrijf: nieuw = {}, weg = {} }) => {
+  for (const [s, ids] of Object.entries(weg)) (ids || []).forEach(id => t.objectStore(s).delete(id));
+  for (const [s, l] of Object.entries(nieuw)) (l || []).forEach(x => t.objectStore(s).put(x));
+};
+
+/** Schrijven en weghalen in één transactie (eerst weg, dan schrijven): nooit half. */
 export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
   const stores = [...new Set([...Object.keys(nieuw), ...Object.keys(weg)])].filter(s => (nieuw[s] || []).length || (weg[s] || []).length);
   if (!stores.length) return;
-  if (reserve) {
-    const m2 = {};
-    for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
-    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
-    Object.assign(mem, m2);
-    return;
+  if (!reserve) return inTransactie(stores, 'readwrite', t => doeIn(t, { schrijf: nieuw, weg }));
+  verversReserve(stores);
+  const m2 = {};
+  for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
+  for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
+  Object.assign(mem, m2);
+}
+
+// ---------- kijken wat er nu echt staat (een ander tabblad kan intussen geschreven hebben) ----------
+/** Reserve-opslag: overnemen wat er nu in localStorage staat. Is de sleutel weg, dan is daar alles gewist. */
+function verversReserve(stores) {
+  for (const s of stores) {
+    try { const ruw = localStorage.getItem(RESERVE[s]); mem[s] = new Map((ruw === null ? [] : JSON.parse(ruw)).map(x => [x.id, x])) } catch (e) { /* onleesbaar: houden wat we hadden */ }
   }
-  await transactie(stores, 'readwrite', t => {
-    for (const s of stores) { const st = t.objectStore(s); (weg[s] || []).forEach(id => st.delete(id)); (nieuw[s] || []).forEach(x => st.put(x)) }
-  });
+}
+const VEEL = 60;   // meer dan dit: in één keer alles van deze gebruiker lezen is sneller dan los opzoeken
+const OP_SLEUTEL = { films_v3: 'user_key', logs: 'film_key', prefs: 'user_name' };
+
+/** Records opzoeken binnen transactie t. vraag = {store: {ids, sleutels}} (sleutel: film-key, bij logs die van de film, bij prefs de naam).
+ *  Daarna klaar({store: Map(id → record)}), alleen van deze gebruiker; soms meer dan gevraagd. Niets awaiten: dan sluit de transactie. */
+function zoekOp(t, vraag, user_id, klaar) {
+  const uit = {}; let open = 1;
+  const af = () => { if (!--open) klaar(uit) };
+  for (const [s, { ids = [], sleutels = [] }] of Object.entries(vraag)) {
+    const st = t.objectStore(s), m = uit[s] = new Map();
+    const neem = r => { open++; r.onsuccess = () => { for (const x of [r.result ?? []].flat()) if (x.user_id === user_id) m.set(x.id, x); af() } };
+    if (ids.length + sleutels.length > VEEL) neem(alleVan(st, user_id));
+    else { ids.forEach(id => neem(st.get(id))); sleutels.forEach(k => neem(st.index(OP_SLEUTEL[s]).getAll(s === 'logs' ? k : [user_id, k]))) }
+  }
+  af();
+}
+const uitReserve = (vraag, user_id) => { verversReserve(Object.keys(vraag)); return Object.fromEntries(Object.keys(vraag).map(s => [s, new Map([...mem[s]].filter(([, r]) => r.user_id === user_id))])) };
+
+/** Wat er nu op het toestel staat voor `vraag` (zie zoekOp). */
+export async function kijk(vraag, user_id) {
+  if (reserve) return uitReserve(vraag, user_id);
+  return inTransactie(Object.keys(vraag), 'readonly', (t, uit) => zoekOp(t, vraag, user_id, stand => { uit.waarde = stand }));
+}
+/** Kijken en schrijven in één transactie: maak(stand) krijgt wat er nu echt staat en geeft {schrijf, weg, …} terug (ook de uitkomst). Geen
+ *  ander tabblad kan er tussen komen. Gooit maak een fout, dan verandert er niets. */
+export async function wijzig(vraag, user_id, maak) {
+  if (reserve) { const uit = maak(uitReserve(vraag, user_id)); await wissel(uit); return uit }
+  return inTransactie(Object.keys(vraag), 'readwrite', (t, uit) => zoekOp(t, vraag, user_id, stand => {
+    try { doeIn(t, uit.waarde = maak(stand)) } catch (e) { uit.fout = e; t.abort() }
+  }));
 }
 
 /**
@@ -200,7 +229,7 @@ export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
 export async function wisAlles() {
   if (!reserve) {
     const namen = [...EIGEN, ...(await heeftOudeStore() ? [OUDE_FILMS] : [])];
-    await transactie(namen, 'readwrite', t => namen.forEach(n => t.objectStore(n).clear()));
+    await inTransactie(namen, 'readwrite', t => namen.forEach(n => t.objectStore(n).clear()));
   }
   for (const s of EIGEN) mem[s] = new Map();
   const weg = [];
@@ -216,7 +245,7 @@ const archiefSleutels = () => {
 };
 async function heeftOudeStore() { if (reserve) return false; if (!db) await heropen(); return db.objectStoreNames.contains(OUDE_FILMS) }
 const oudeFilms = async () => (reserve ? lsLees(RESERVE_V2, []) : await heeftOudeStore() ? getAll(OUDE_FILMS) : []);
-const tel = async s => (reserve ? (mem[s] || new Map()).size : transactie(s, 'readonly', t => t.objectStore(s).count()));
+const tel = async s => (reserve ? (mem[s] || new Map()).size : lees(s, st => st.count()));
 
 /**
  * Bij elke start: 30 dagen na het omzetten het v2-archief opruimen (oude store leegmaken, archiefsleutels en
@@ -238,7 +267,7 @@ export async function onderhoudArchief(nu = Date.now()) {
   const besluit = archiefBesluit(sinds, v3, nu);
   if (besluit === 'te-weinig' || besluit === 'onbekend') console.warn('v2-archief niet opgeruimd (' + besluit + '): omgezet', sinds, 'nu in v3', v3);
   if (besluit !== 'opruimen') return besluit;
-  if (await heeftOudeStore()) await transactie(OUDE_FILMS, 'readwrite', t => { t.objectStore(OUDE_FILMS).clear() });
+  if (await heeftOudeStore()) await inTransactie(OUDE_FILMS, 'readwrite', t => { t.objectStore(OUDE_FILMS).clear() });
   [...archiefSleutels(), V3_SINDS].forEach(k => localStorage.removeItem(k));
   return 'opruimen';
 }
@@ -247,7 +276,7 @@ export async function onderhoudArchief(nu = Date.now()) {
 export async function allMeta() { return reserve ? lsLees('kb-meta', []) : getAll('meta'); }
 // Mislukt het bewaren of weghalen (opslag vol), dan is dat niet erg: de gegevens zijn opnieuw op te halen. Nooit een fout dus.
 const bewaarMeta = alles => { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} };
-const metMeta = doe => transactie('meta', 'readwrite', t => { doe(t.objectStore('meta')) }).catch(() => {});
+const metMeta = doe => inTransactie('meta', 'readwrite', t => { doe(t.objectStore('meta')) }).catch(() => {});
 /** TMDB-cache: records weghalen (6-maandenregel). Raakt alleen de store 'meta'. */
 export async function delMeta(ids, alles) { if (reserve) bewaarMeta(alles); else await metMeta(st => ids.forEach(id => st.delete(id))) }
 export async function putMeta(list, alles) { if (reserve) bewaarMeta(alles); else await metMeta(st => list.forEach(m => st.put(m))) }

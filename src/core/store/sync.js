@@ -5,7 +5,8 @@
 //   lokaal: { alle(store) → records van deze gebruiker (niet aanpassen: in core/store zijn het die uit het geheugen),
 //             wissel({schrijf: {store: [records]}, weg: {store: [ids]}}) → eerst weg, dan schrijven, in één transactie,
 //             verwijder({store: [ids]}), rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een
-//             gebruikerswijziging) }
+//             gebruikerswijziging; kan fn opnieuw doen als een ander tabblad er net tussen schreef),
+//             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
 //   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
@@ -110,7 +111,7 @@ async function omhoog({ lokaal, server }) {
 async function ruimTombstonesOp({ lokaal }, nu) {
   let n = 0;
   await lokaal.rij(async () => {
-    const weg = per();
+    const weg = per(); n = 0;   // een stap kan opnieuw moeten (een ander tabblad schreef er net tussen)
     for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
       if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
     }
@@ -201,15 +202,16 @@ async function wasGewist({ lokaal, server, cursors }) {
  * Eén volledige sync: (gewist elders?), omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
  * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
- * → {omhoog, omlaag, opgeruimd, fouten, gewist}
+ * → {omhoog, omlaag, opgeruimd, fouten, gewist, heel}
  */
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
+  if (ctx.lokaal.begin) await ctx.lokaal.begin();
   const gewist = await wasGewist(ctx);
   const up = await omhoog(ctx);
-  if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist };
+  if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
   const down = await omlaag(ctx, nu);
-  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten, gewist };
+  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten, gewist, heel: true };
 }
 
 // ---------- wanneer: bij starten, kort na een wijziging, als de verbinding terugkomt, als de app weer voor komt ----------
@@ -255,13 +257,13 @@ export const naWijziging = () => planner && planner.seintje();
  * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
-export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister, wacht } = {}) {
+export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister, wacht, beurt = fn => fn() } = {}) {
   if (!ctx) return () => {};
   let laatstHeel = -Infinity;
   const p = planner = maakPlanner(async heel => {
     const nu = Date.now(); heel ||= nu - laatstHeel > VERS_MS;
-    let uit; try { uit = await syncEenKeer(ctx, nu, { heel }) } catch (e) { onFout(e); return false }
-    if (heel) laatstHeel = nu;
+    let uit; try { uit = await beurt(() => syncEenKeer(ctx, nu, { heel })) } catch (e) { onFout(e); return false }   // beurt: één tabblad tegelijk
+    if (uit.heel) laatstHeel = nu;
     onKlaar(uit); return uit;
   }, { wacht });
   const stop = luister ? luister(() => p.nu()) : () => {};

@@ -87,12 +87,13 @@ De tekening is `tools/icoon/icoon.svg`: de spoel van nummer 16, in gebroken wit 
 Waarom effen, en precies die kleur:
 
 - Icoon, openingsscherm en app zijn dan één blauw. Op het openingsscherm zie je geen vierkant om de spoel.
+- In de iOS-app staat de spoel er vanaf je tik op het icoon. Hij groeit mee met het openen, blijft staan tot de app klaar is en lost dan op (13.13). iOS en de webpagina laten daarvoor dezelfde spoel zien, op dezelfde plek en even groot.
 - iOS haalt de spoel zelf los van een effen vlak. De donkere, de getinte en de doorzichtige versie zijn daardoor goed zonder eigen tekening.
 
 Verandert het blauw van de app, of komt er een andere tekening:
 
 1. Pas `icoon.svg` aan. Het vlak met `id="achtergrond"` krijgt vanzelf de kleur uit `src/styles/tokens.css`.
-2. Draai `node tools/icoon/maak.mjs` (alle maten en het openingsscherm) en daarna `node tools/ios-native.mjs` (het Xcode-project).
+2. Draai `node tools/icoon/maak.mjs` (alle maten, het openingsscherm en de losse spoel voor iOS) en daarna `node tools/ios-native.mjs` (het Xcode-project).
 3. Hoog `VERSION` op in `src/app.config.js`.
 
 `test/config.test.js` controleert dat het blauw van het icoon gelijk is aan dat van de app.

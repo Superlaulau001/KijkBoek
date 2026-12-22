@@ -96,7 +96,7 @@ for (const pad of bestanden) {
   // 5d. Voorgrond/achtergrond en internet aan/uit alleen via core/levensloop.js (opVoorgrond, opOnline, …): één plek,
   // zodat de iOS-app (appStateChange) en de browser hetzelfde doen en de live verbinding straks netjes aan/uit kan.
   if (isJs && pad !== 'src/core/levensloop.js') {
-    zoek(pad, /visibilitychange|appStateChange|addEventListener\(\s*['"](online|offline|pageshow|pagehide)['"]/, 'voorgrond/online alleen via core/levensloop.js (opVoorgrond, opOnline, …)');
+    zoek(pad, /visibilitychange|appStateChange|addEventListener\(\s*['"](online|offline|pageshow|pagehide|freeze|resume)['"]/, 'voorgrond/online alleen via core/levensloop.js (opVoorgrond, opOnline, …)');
   }
 
   // 5e. Nooit een TMDB-score laten zien (★ 78 e.d.): sorteren en filteren erop mag (in logic/query), tonen niet.

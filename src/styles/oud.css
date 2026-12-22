@@ -1,6 +1,3 @@
-#intro{position:absolute;inset:0;z-index:100;background:var(--nacht);color:var(--doek);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 min(8vw,40px);transition:opacity .35s ease}
-#intro img{width:min(40vw,190px);height:min(40vw,190px);border-radius:22.4%;display:block}
-#intro.weg{opacity:0;pointer-events:none}
 :root{
   /* oude namen, wijzen naar de tokens in src/styles/tokens.css */
   --nacht:var(--kleur-achtergrond);--zaal:var(--kleur-vlak);--zaal2:var(--kleur-vlak-2);--rand:var(--kleur-rand);

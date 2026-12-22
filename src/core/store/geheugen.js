@@ -2,6 +2,7 @@
 // lijsten, voorkeuren). Het is altijd gelijk aan wat er op het toestel staat: vul() laadt alles, en wie op het toestel
 // schrijft, past het hier ook aan (de store zelf, en de sync via pasAan). Zo hoeft de sync niet elke ronde alles opnieuw
 // van het toestel te lezen. Records worden nooit ter plekke veranderd: wie iets wijzigt, maakt een nieuw record.
+// Een ander tabblad kan op hetzelfde toestel schrijven: dan loopt het geheugen even achter, tot index.js het bijwerkt (tabbladen.js).
 // Alleen core/store gebruikt dit bestand.
 import { docVan, lijstVan, kopie } from './records.js';
 
@@ -12,17 +13,29 @@ export const lijsten = new Map();    // id → lijst (niet verwijderd)
 export const lijstRecs = new Map();  // id → lijst-record
 export const prefs = new Map();      // naam → waarde
 export const prefRecs = new Map();   // naam → voorkeur-record
+export const prefWas = new Map();    // naam → kopie van de waarde zoals hij het laatst geladen of bewaard is (schermen passen een rij soms ter plekke aan)
+
+/** Van welke stand komt een filmdocument of lijst af? Films: {film, logs} (records), lijsten: {lijst} (record), of {doc} (een kopie). Zo ziet
+ *  bewaren.js wat jij veranderde, ook als er intussen iets anders op het toestel is komen te staan. */
+export const basis = new WeakMap();
 
 export const logsVan = key => { let m = logRecs.get(key); if (!m) logRecs.set(key, m = new Map()); return m; };
-export function legen() { [films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs].forEach(m => m.clear()); }
+export function legen() { [films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, prefWas].forEach(m => m.clear()); }
 
 /** Het filmdocument van `key` opnieuw opbouwen uit de records (of weghalen als de film weg is). */
-function filmOpnieuw(key) {
-  const f = filmRecs.get(key);
-  if (f && !f.deleted_at) films.set(key, docVan(f, [...logsVan(key).values()])); else films.delete(key);
+export function filmOpnieuw(key) {
+  const f = filmRecs.get(key); if (!f || f.deleted_at) { films.delete(key); return }
+  const logs = [...logsVan(key).values()], d = docVan(f, logs);
+  basis.set(d, { film: f, logs }); films.set(key, d);
 }
-function lijstZet(r) { lijstRecs.set(r.id, r); if (r.deleted_at) lijsten.delete(r.id); else lijsten.set(r.id, lijstVan(r)); }
-function voorkeurZet(r) { prefRecs.set(r.name, r); if (r.deleted_at) prefs.delete(r.name); else prefs.set(r.name, kopie(r.value)); }
+export function lijstZet(r) {
+  lijstRecs.set(r.id, r); if (r.deleted_at) { lijsten.delete(r.id); return }
+  const L = lijstVan(r); basis.set(L, { lijst: r }); lijsten.set(r.id, L);
+}
+export function voorkeurZet(r) {
+  prefRecs.set(r.name, r); if (r.deleted_at) { prefs.delete(r.name); prefWas.delete(r.name); return }
+  prefs.set(r.name, kopie(r.value)); prefWas.set(r.name, kopie(r.value));
+}
 
 /** Alles opnieuw vullen met de records van het toestel (per store, alleen die van de gebruiker). */
 export function vul({ films_v3 = [], logs = [], lists = [], prefs: pr = [] }) {
@@ -66,6 +79,6 @@ export function pasAan({ schrijf = {}, weg = {} }, user_id) {
   van('lists').forEach(lijstZet);
 
   const pi = ids('prefs');
-  if (pi.size) for (const [n, r] of prefRecs) if (pi.has(r.id)) { prefRecs.delete(n); prefs.delete(n) }
+  if (pi.size) for (const [n, r] of prefRecs) if (pi.has(r.id)) { prefRecs.delete(n); prefs.delete(n); prefWas.delete(n) }
   van('prefs').forEach(voorkeurZet);
 }

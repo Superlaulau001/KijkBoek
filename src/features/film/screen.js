@@ -8,9 +8,10 @@ import { META } from '../../core/tmdb/meta.js';
 import { openSheet, stackSize } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, laadtNog } from './parts.js';
-import { cur, titelBij, soonDate, origTitle, pickHeader } from './logic.js';
+import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij } from './logic.js';
 import { kijkbeurtenHtml, kijklijstKnop } from './kijkbeurten.js';
 import { detailHtml, vriendenHtml } from './details.js';
+import { veegt } from './stars.js';
 
 const knop = (icoon, act, label, { aan, vul = 'none', klasse = '' } = {}) => `<button class="kn ${klasse}${aan ? ' aan' : ''}" data-act="${act}"${aan === undefined ? '' : ` aria-pressed="${!!aan}"`} aria-label="${label}">${svg(icoon, 2, aan ? 'currentColor' : vul)}</button>`;
 /** Rechtsboven: kijklijst (alleen als je de film al zag; anders staat er een knop met tekst), favoriet en delen. */
@@ -37,7 +38,7 @@ function posterHtml(f) {
 }
 
 export function drawFilm() {
-  const c = cur(), { f, d } = c, dieper = stackSize() > 1;
+  const c = cur(); haalBij(c); const { f, d } = c, dieper = stackSize() > 1;
   openSheet(`<header class="fbalk"><button class="kn" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg('back', 2.2)}</button><span id="ftools">${knoppenHtml(d)}</span></header>
   <div class="fkop"><div id="fpo">${posterHtml(f)}</div><div id="ftekst">${kopTekst(f)}</div></div>
   ${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
@@ -57,12 +58,23 @@ export function drawKeep() { const p = $('#panel'), y = p.scrollTop; drawFilm();
 /** Opnieuw tekenen als dit filmscherm nog bovenaan staat, maar niet midden in het typen van een review. */
 const hertekenAls = c => { const a = document.activeElement; if (cur() === c && !(a && a.id === 'rev')) drawKeep() };
 
+/** Ben je nu iets aan het invullen (typen, datum kiezen, over de sterren vegen)? Dan niet onder je vandaan tekenen. */
+const bezig = () => veegt() || (document.hasFocus() && ['rev', 'dt'].includes(document.activeElement?.id));
+/** Opnieuw tekenen, en wat de focus had houdt die: je typte misschien nog iets toen je naar het andere tabblad ging. */
+function drawMetFocus() {
+  const a = document.activeElement, plek = a?.id === 'rev' && [a.selectionStart, a.selectionEnd];
+  drawKeep(); const el = a?.id && !a.isConnected && $('#panel #' + a.id); if (!el) return;
+  el.focus({ preventScroll: true }); if (plek) el.setSelectionRange(...plek);
+}
+
 /** Alleen de knoppen opnieuw (na favoriet of kijklijst). */
 export function redrawTools() { const { d } = cur(), kl = $('#fkl'); zetHtml($('#ftools'), knoppenHtml(d)); if (kl) kl.outerHTML = kijklijstKnop(d) }
 
-/** Nieuwe TMDB-gegevens terwijl het filmscherm open is: alleen de delen bijwerken die veranderen (je invoer blijft staan). */
+/** Nieuwe gegevens terwijl het filmscherm open is. Van TMDB: alleen de delen bijwerken die veranderen (je invoer blijft staan). Veranderde de film
+ *  zelf ergens anders, dan alles; ben je net iets aan het invullen, dan pas daarna (bij de volgende keer tekenen). */
 export function refreshFilm(desc) {
   const c = desc.cur, { f } = c, m = META.get(f.id); titelBij(c, m);
+  if (eldersVeranderd(c) && !bezig()) return drawMetFocus();
   const po = $('#fpo'), dt = $('#fdet');
   if (po && !po.querySelector('img')) zetHtml(po, posterHtml(f));
   if ($('#ftekst')) zetHtml($('#ftekst'), kopTekst(f));

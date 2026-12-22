@@ -55,7 +55,7 @@ export async function act(kind, r) {
     if (!await saveDoc(d)) return false;
     want(d.id, true); if (kind === 'seen') SW.n++;
   }
-  SW.undo.push({ x, kind, snap }); if (SW.undo.length > 40) SW.undo.shift();
+  SW.undo.push({ x, kind, snap, na: kind === 'no' ? null : store.films.kopie(d) }); if (SW.undo.length > 40) SW.undo.shift();
   SW.items.shift(); SW.star = 0; return true;
 }
 /** Laatste keuze terugdraaien. */
@@ -63,8 +63,9 @@ export async function undo() {
   const u = SW.undo.pop(); if (!u) return false;
   if (u.kind === 'no') { SW.nee.delete(u.x.id); saveNee() }
   else {
-    if (u.snap) await saveDoc(u.snap);
-    else { const d = S.docs.get(keyOf(u.x.id)); if (d) { d.logs = []; d.watch = false; d.watchAt = undefined; recompute(d); await saveDoc(d) } }
+    // alleen deze keuze: wat er daarna nog aan de film veranderde (ander tabblad, ander toestel) blijft staan
+    const { logs, watch, watchAt } = u.snap || { logs: [], watch: false };
+    Object.assign(u.na, { logs, watch, watchAt }); recompute(u.na); await saveDoc(u.na);
     if (u.kind === 'seen') SW.n = Math.max(0, SW.n - 1);
   }
   SW.items.unshift(u.x); return true;

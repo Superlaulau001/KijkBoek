@@ -13,6 +13,8 @@ export function onthoudenAccount() {
 }
 export function onthoud(a) { try { localStorage.setItem(SLEUTEL, JSON.stringify({ id: a.id, email: a.email || '' })) } catch (e) {} }
 export function vergeet() { try { localStorage.removeItem(SLEUTEL) } catch (e) {} }
+/** fn() als een ander tabblad het onthouden account verandert (in- of uitlogt). De browser meldt dat alleen aan de andere tabbladen. */
+export const bijAnderAccount = fn => globalThis.addEventListener?.('storage', e => { if (e.key === SLEUTEL || e.key === null) fn() });
 
 /** Huidige gebruiker: {id, lokaal, email?}. Met accounts en nog niemand ingelogd: de lokale gebruiker (de inlogpoort staat dan voor de app). */
 export async function getUser() {

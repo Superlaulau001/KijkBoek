@@ -9,10 +9,11 @@
 //
 // Bewaard worden records (id, user_id, created_at, updated_at, deleted_at, dirty; zie records.js).
 // Schermen krijgen filmdocumenten zoals altijd ({key, id, t, rating, logs: [...]}); de store zet om.
-// Weghalen is zacht (deleted_at), behalve 'Alles wissen'. Schrijven gaat op volgorde (één rij),
-// zodat elke wijziging wordt vergeleken met wat echt op het toestel staat.
+// Weghalen is zacht (deleted_at), behalve 'Alles wissen'. Schrijven gaat op volgorde (één rij), en elke wijziging wordt
+// vergeleken met wat er echt op het toestel staat: een ander tabblad schrijft daar ook (bewaren.js, tabbladen.js).
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
+import { opVoorgrond, opWakker } from '../levensloop.js';
 import { startSync, naWijziging, syncNow, binnenTijd } from './sync.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
@@ -22,9 +23,12 @@ import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
 import { punt } from '../meting/index.js';
-import { nu, isUuid, nieuwId, filmWijzigingen, zachtWeg, zelfdeInhoud, lijstRecord, opAangemaakt, aangemaaktLijst, voorkeurRecord } from './records.js';
+import { nu, isLeeg, opAangemaakt, aangemaaktLijst } from './records.js';
 // het geheugen (filmdocumenten, lijsten, voorkeuren en hun records) van de ingelogde gebruiker: zie geheugen.js
-import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, logsVan, legen, vul, pasAan, recordsVan } from './geheugen.js';
+import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul } from './geheugen.js';
+import { meldAan, kopieVan, isAnders, bewaarFilms, verwijderFilm, bewaarLijsten, verwijderLijst, lijstId, voorkeurAlvast, bewaarVoorkeur, scheveCijfers } from './bewaren.js';
+import { volg, meld, gemist, standNu, bijgewerkt, omDeBeurt } from './tabbladen.js';
+import { maakOvernemen } from './overnemen.js';
 
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
@@ -47,23 +51,17 @@ function inRij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p; 
 /** Records van de gebruiker van het toestel in het geheugen laden. Eerst alles lezen, dan in één keer wisselen: nooit
  *  even een leeg geheugen. Daarna houdt elke schrijfactie het geheugen zelf gelijk aan het toestel. */
 async function laden() {
-  const [films_v3, logs, lists, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.recordsVan(s, user.id)));
-  vul({ films_v3, logs, lists, prefs: pr });
+  const stand = standNu(), [films_v3, logs, lists, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.recordsVan(s, user.id)));
+  vul({ films_v3, logs, lists, prefs: pr }); bijgewerkt(stand);
 }
 
-/** Filmdocumenten bewaren (binnen de rij): vergelijken, schrijven, en pas daarna de records bijwerken.
- *  → true als er iets is dat naar de server moet (anders is een sync-ronde niet nodig). */
-async function bewaarFilms(docs) {
-  const ts = nu(), ws = docs.map(d => filmWijzigingen(d, { film: filmRecs.get(d.key), logs: logsVan(d.key) }, user.id, ts));
-  await local.schrijf({ films_v3: ws.map(w => w.film).filter(Boolean), logs: ws.flatMap(w => w.logs) });
-  for (const w of ws) { if (w.film) filmRecs.set(w.film.key, w.film); for (const l of w.logs) logsVan(l.film_key).set(l.id, l); }
-  return ws.some(w => (w.film && w.film.dirty) || w.logs.length);
-}
-async function bewaarLijsten(Ls) {
-  const ts = nu(), recs = Ls.map(L => lijstRecord(L, lijstRecs.get(L.id), user.id, ts)).filter(r => !lijstRecs.get(r.id) || !zelfdeInhoud(lijstRecs.get(r.id), r));
-  await local.schrijf({ lists: recs });
-  recs.forEach(r => lijstRecs.set(r.id, r));
-}
+/** Er kwam iets van buiten dit tabblad binnen: schermen tekenen opnieuw, net als na een sync. */
+const elders = () => emit({ type: 'sync', tabblad: true });
+const { bijNieuws, bijwerken, voorSync } = maakOvernemen({
+  wie: () => (user && (toestand === 'toestel' || toestand === 'reserve') ? user.id : null), inRij, laden, elders,
+  versturen: () => { if (store.status().nietVerstuurd) naWijziging() }
+});
+
 const lijstAangemaakt = L => (lijstRecs.get(L.id) || {}).created_at || aangemaaktLijst(L, nu());
 
 export const store = {
@@ -75,6 +73,7 @@ export const store = {
     legen();
     if (r === 'migratie-mislukt') { toestand = 'niet-klaar'; emit({ type: 'init' }); return { filmsOk: false, reden: 'migratie' }; }
     toestand = r === 'reserve' ? 'reserve' : 'toestel';
+    volg(bijNieuws);
     let filmsOk = true;
     try { await laden(); } catch (e) { console.error('Gegevens lezen mislukt:', e); filmsOk = false; toestand = 'niet-klaar'; }
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
@@ -90,34 +89,33 @@ export const store = {
     get: key => films.get(key),
     has: key => films.has(key),
     all: alleFilms,
-    /** Eén film bewaren: eerst in de cache, dan op het toestel. Kijkbeurten zonder id krijgen er een. */
-    async put(d) {
-      klaar(); films.set(d.key, d);
-      await inRij(() => bewaarFilms([d])); films.set(d.key, d);   // opnieuw: een sync kan intussen herladen hebben
-    emit({ type: 'films', keys: [d.key] }); naWijziging();
+    /** Een eigen kopie om aan te werken (filmscherm). Bij put() gaat alleen mee wat je daarin veranderde. */
+    kopie: kopieVan,
+    /** Laat document d iets anders zien dan wat er nu bewaard is? (elders veranderd terwijl het scherm open stond) */
+    anders: isAnders,
+    /** Eén film bewaren: eerst in de cache, dan op het toestel. Kijkbeurten zonder id krijgen er een. leegWeg: staat er niets meer in
+     *  (records.js, isLeeg), dan gaat hij weg. */
+    async put(d, { leegWeg = false } = {}) {
+      klaar(); meldAan(d, films.get(d.key));
+      if (leegWeg && isLeeg(d)) films.delete(d.key); else films.set(d.key, d);
+      const { samen } = await inRij(() => bewaarFilms([d], user.id, { leegWeg }));
+      emit({ type: 'films', keys: [d.key] }); if (samen) elders(); naWijziging();
     },
     /** Eén film weghalen (zacht: hij en zijn kijkbeurten krijgen deleted_at). */
     async remove(key) {
       klaar(); films.delete(key);
-      await inRij(async () => {
-        const f = filmRecs.get(key); if (!f || f.deleted_at) return;
-        const ts = nu(), weg = { films_v3: [zachtWeg(f, ts)], logs: [...logsVan(key).values()].filter(l => !l.deleted_at).map(l => zachtWeg(l, ts)) };
-        await local.schrijf(weg);
-        filmRecs.set(key, weg.films_v3[0]); weg.logs.forEach(l => logsVan(key).set(l.id, l));
-      });
-      films.delete(key); emit({ type: 'films', keys: [key] }); naWijziging();
+      await inRij(() => verwijderFilm(key, user.id));
+      emit({ type: 'films', keys: [key] }); naWijziging();
     },
     /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. list mag een functie zijn: die
      *  leest pas als hij aan de beurt is, zodat een sync die er net voor in de rij stond niet wordt teruggedraaid. → aantal */
     async putMany(list) {
-      klaar(); let uniek = [];
-      const versturen = await inRij(() => {
-        uniek = [...new Map((typeof list === 'function' ? list() : list).map(d => [d.key, d])).values()];   // zelfde film twee keer: de laatste telt
-        return uniek.length > 0 && bewaarFilms(uniek);
-      });
+      klaar();
+      const kies = l => { const uniek = [...new Map(l.map(d => [d.key, d])).values()]; uniek.forEach(d => meldAan(d, films.get(d.key))); return uniek };   // zelfde film twee keer: de laatste telt
+      let uniek = typeof list === 'function' ? null : kies(list);
+      const { versturen, samen } = await inRij(() => bewaarFilms(uniek = uniek || kies(list()), user.id));
       if (!uniek.length) return 0;
-      uniek.forEach(d => films.set(d.key, d));
-      emit({ type: 'films', keys: uniek.map(d => d.key) }); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
+      emit({ type: 'films', keys: uniek.map(d => d.key) }); if (samen) elders(); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
       return uniek.length;
     }
   },
@@ -130,18 +128,14 @@ export const store = {
     async put(L) { return store.lists.putMany([L]); },
     async putMany(Ls) {
       klaar();
-      for (const L of Ls) { if (!isUuid(L.id)) L.id = nieuwId(); lijsten.set(L.id, L); }
+      for (const L of Ls) { lijstId(L); meldAan(L, lijsten.get(L.id)); lijsten.set(L.id, L); }
       emit({ type: 'lists' });
-      await inRij(() => bewaarLijsten(Ls)); Ls.forEach(L => lijsten.set(L.id, L)); naWijziging();
+      const { samen } = await inRij(() => bewaarLijsten(Ls, user.id)); if (samen) elders(); naWijziging();
     },
     /** Lijst weghalen (zacht). */
     async remove(id) {
       klaar(); lijsten.delete(id); emit({ type: 'lists' });
-      await inRij(async () => {
-        const r = lijstRecs.get(id); if (!r || r.deleted_at) return;
-        const weg = zachtWeg(r, nu()); await local.schrijf({ lists: [weg] }); lijstRecs.set(id, weg);
-      });
-      lijsten.delete(id); naWijziging();
+      await inRij(() => verwijderLijst(id, user.id)); naWijziging();
     }
   },
 
@@ -153,13 +147,8 @@ export const store = {
     get(name, def) { checkPref(name); const v = prefs.get(name); return v ?? def; },
     /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
     async set(name, value) {
-      checkPref(name); klaar();
-      prefs.set(name, value); emit({ type: 'prefs', name });
-      await inRij(async () => {
-        const r = voorkeurRecord(name, value, prefRecs.get(name), user.id, nu());
-        await local.schrijf({ prefs: [r] }); prefRecs.set(name, r);
-      });
-      prefs.set(name, value); naWijziging();
+      checkPref(name); klaar(); const was = voorkeurAlvast(name, value); emit({ type: 'prefs', name });
+      const { samen } = await inRij(() => bewaarVoorkeur(name, value, was, user.id)); if (samen) elders(); naWijziging();
     }
   },
 
@@ -169,10 +158,11 @@ export const store = {
    */
   async wisAlles() {
     klaar();
-    try { await inRij(() => local.wisAlles()); await wisKopie(); } finally { legen(); emit({ type: 'wis' }); }
+    try { await inRij(() => local.wisAlles()); await wisKopie(); } finally { legen(); bijgewerkt(standNu()); meld(); emit({ type: 'wis' }); }
   },
 
-  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug. */
+  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug.
+   *  'sync' = er kwam iets van elders: van de server, of (met tabblad: true) uit een ander tabblad. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
   /** Al je gegevens in één object (Mijn gegevens downloaden, backup): zie export.js. */
@@ -191,14 +181,15 @@ export const store = {
    */
   async zetOverNaar(account, server) {
     klaar();
-    const uit = await adopteer({
+    const uit = await omDeBeurt(() => adopteer({
       lokaal: { alle: s => local.recordsVan(s, LOKAAL.id), wissel: local.wissel, rij: inRij },
       server,
       kopie: { bewaar: bewaarKopie }
-    }, account);
+    }, account));
     if (uit.fout) return uit;
     // gewoon opstarten (niets over te zetten, het geheugen is al van dit account): niet opnieuw laden en tekenen
-    if (!uit.overgezet && user && user.id === account) return uit;
+    if (!uit.overgezet && user && user.id === account && !gemist()) return uit;
+    if (uit.overgezet) meld();
     user = { id: account, lokaal: false };
     await inRij(laden); emit({ type: 'sync', omlaag: uit.overgezet });
     return uit;
@@ -220,7 +211,7 @@ export const store = {
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
     if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
-    await haalWeg(id); wisCursors(id); if (ookKopie) await wisKopieVan(id);
+    await haalWeg(id); wisCursors(id); meld(); if (ookKopie) await wisKopieVan(id);
     user = LOKAAL; laatsteSync = null; geweigerd = []; legen(); emit({ type: 'wis' });
   },
 
@@ -232,7 +223,7 @@ export const store = {
     klaar();
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
-    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); await wisKopieVan(id);
+    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); meld(); await wisKopieVan(id);
     geweigerd = []; legen(); emit({ type: 'wis' });
   },
 
@@ -244,7 +235,7 @@ export const store = {
     klaar(); const f = geweigerd;
     if (!f.length || !user || user.id === LOKAAL.id) return 0;
     const n = await inRij(async () => { const n = await gooiGeweigerdWeg(local, f, syncCursors(user.id)); await laden(); return n });
-    geweigerd = []; emit({ type: 'sync', omlaag: n }); syncNow();
+    meld(); geweigerd = []; emit({ type: 'sync', omlaag: n }); syncNow();
     return n;
   },
 
@@ -256,33 +247,25 @@ export const store = {
   koppelSync(server, { luister, onFout } = {}) {
     klaar(); stopSync();
     if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
-    const uid = user.id, cursors = syncCursors(uid);
     let actief = true;   // na stoppen schrijft een late ronde (traag netwerk) niets meer
-    const bezig = () => actief && user && user.id === uid;
-    // De sync leest uit het geheugen (dat is gelijk aan het toestel) en schrijft naar het toestel én het geheugen
-    // (geheugen.js, pasAan). Zo leest een ronde niet elke keer alles van het toestel, ook niet met duizenden films.
-    const wissel = async ({ schrijf = {}, weg = {} }) => {
-      if (![...Object.values(schrijf), ...Object.values(weg)].some(l => l && l.length)) return;
-      await local.wissel({ schrijf, weg }); pasAan({ schrijf, weg }, uid);
-    };
-    const lokaal = {
-      alle: async s => (bezig() ? recordsVan(s) : []),   // ander account intussen: niets (nooit diens records versturen)
-      wissel, verwijder: weg => wissel({ weg }),
-      // elke stap van de sync in de schrijfrij: nooit tegelijk met een wijziging van de gebruiker
-      rij: fn => inRij(async () => { if (!bezig()) throw new Error('sync gestopt'); return fn() })
-    };
-    const intern = startSync({ lokaal, server, cursors: { get: cursors.get, set: (t, v) => actief && cursors.set(t, v) } }, {
-      luister, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
+    const intern = startSync(voorSync(user.id, server, () => actief), {
+      luister, beurt: omDeBeurt, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
       // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
       onKlaar: uit => {
         if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
         laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
+        if (uit.heel) store.films.putMany(scheveCijfers).catch(e => console.warn('Cijfers rechtzetten mislukt:', e));   // alleen als er ook is opgehaald
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }
     });
     let gestopt = null;   // twee keer stoppen (sessie en wisAccount): één keer wachten
     return stopSync = () => { actief = false; return gestopt || (gestopt = binnenTijd(intern(), STOP_WACHT.ms)) };
   },
+
+  /** Alles weten wat andere tabbladen bewaarden (vóór uitloggen: ook wat zij nog niet verstuurden telt mee). */
+  bijwerken,
+  /** fn() terwijl geen ander tabblad synchroniseert. */
+  omDeBeurt,
 
   /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
   syncNu: syncNow,
@@ -295,3 +278,5 @@ const telNu = () => tel({ films_v3: [...filmRecs.values()], logs: [...logRecs.va
 
 /** Alle records van één account echt van het toestel (in de schrijfrij). */
 const haalWeg = id => inRij(() => verwijderVan(local, id));
+
+for (const op of [opWakker, opVoorgrond]) op(() => bijwerken().catch(e => console.warn('Bijwerken mislukt:', e)));

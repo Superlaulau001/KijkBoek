@@ -43,6 +43,18 @@ test('terug uit de paginacache: altijd voorgrond, gewone pageshow niet', () => {
   b.pageshow(true); assert.equal(n, 1);
 });
 
+test('de browser zet een tabblad stil: opStil, opWakker, en alsWakker wacht tot het weer loopt', () => {
+  const b = bronnen(), L = maakLevensloop(b), log = [];
+  L.opStil(() => log.push('stil')); L.opWakker(() => log.push('wakker')); L.opVoorgrond(() => log.push('voor'));
+  L.alsWakker(() => log.push('meteen'));
+  b.zicht(false); b.doc.dispatchEvent(new Event('freeze')); b.doc.dispatchEvent(new Event('freeze')); L.alsWakker(() => log.push('straks'));
+  assert.deepEqual(log, ['meteen', 'stil'], 'er loopt nog niets');
+  b.doc.dispatchEvent(new Event('resume')); assert.deepEqual(log.slice(2), ['wakker', 'straks']);
+  b.zicht(true); assert.deepEqual(log.slice(4), ['voor'], 'niet nog een keer wakker');
+  // een browser die 'resume' overslaat: zichtbaar is ook wakker
+  b.zicht(false); b.doc.dispatchEvent(new Event('freeze')); b.zicht(true); assert.deepEqual(log.slice(5), ['stil', 'wakker', 'voor']);
+});
+
 test('online/offline, eenmalig en afmelden', () => {
   const b = bronnen({ online: false }), L = maakLevensloop(b), log = [];
   assert.equal(L.isOnline(), false);

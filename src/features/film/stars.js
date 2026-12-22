@@ -37,6 +37,8 @@ function los(oud) {
 }
 
 let g = null;   // de aanraking: {x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
+/** Gaat er nu een vinger over de sterren? */
+export const veegt = () => !!g;
 /** Plek van de vinger, als deel van de breedte van de sterren. */
 function plekVan(e) { const r = $('#srow').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
 const terug = () => { const c = cur(); if (!c || !g || c.rt === g.start) return; if (g.start) setRt(g.start, true); else { c.rt = null; paintStars(null) } };

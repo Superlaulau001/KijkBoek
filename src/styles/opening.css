@@ -1,0 +1,31 @@
+/* Het openingsscherm (#intro in index.html): de spoel op het blauw van de app, tot het eerste scherm klaar is (core/opening.js).
+   De spoel staat op dezelfde plek en is even groot als op het opstartscherm van iOS (SPOEL in tools/ios-native.mjs) en op de
+   opstartplaatjes van de webapp (tools/icoon/maak.mjs). Verander je hem hier, verander hem dan ook daar: anders verspringt hij.
+   Het blauw is .996 dicht in plaats van 1. Dat zie je niet, maar zo tekent iOS het scherm eronder alvast. Bij 1 slaat iOS dat over,
+   en dan hapert de overgang op het moment dat het scherm tevoorschijn komt. */
+#intro { position: absolute; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--kleur-achtergrond); will-change: opacity; opacity: .996; }
+#intro img { display: block; width: min(40vw, 190px); height: min(40vw, 190px); border-radius: 22.4%; will-change: transform, opacity; }
+
+/* De overgang is één beweging naar voren: de spoel komt iets naar je toe en lost op, en vlak daarna komt het scherm van achteren aan
+   (Start, of het inlogscherm). Na elkaar en niet tegelijk: anders zie je de spoel door de posters heen.
+   De drie animaties beginnen samen en wachten in hun keyframes, niet met animation-delay: zo'n late start kost op iOS een beeld. */
+#intro.weg { pointer-events: none; animation: opening-doek var(--duur-opening) both; }
+#intro.weg img { animation: opening-spoel var(--duur-opening) both; }
+#intro.weg ~ #scroller, #intro.weg ~ .poort .poort-kaart { animation: opening-scherm var(--duur-opening) both; }
+@keyframes opening-spoel {
+  0% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(.4, 0, 1, 1); }
+  38%, 100% { opacity: 0; transform: scale(1.2); }
+}
+@keyframes opening-doek {
+  0%, 30% { opacity: .996; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+  96%, 100% { opacity: 0; }
+}
+@keyframes opening-scherm {
+  0%, 30% { transform: scale(.94); animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes opening-vaag { 38%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {   /* minder beweging: alleen vervagen */
+  #intro.weg img { animation-name: opening-vaag; }
+  #intro.weg ~ #scroller, #intro.weg ~ .poort .poort-kaart { animation: none; }
+}
