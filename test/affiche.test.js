@@ -18,7 +18,7 @@ test('een halve ster eindigt midden op de ster', () => {
   assert.equal(plek(10).toFixed(4), '0.1000');
 });
 test('vegen: loslaten waar het geel ophoudt geeft hetzelfde cijfer terug', () => {
-  for (const r of alle) assert.equal(cijferBij(plek(r)), r);
+  for (const r of alle) { assert.equal(cijferBij(plek(r)), r); assert.equal(cijferBij(plek(r, .263), .263), r, 'ook met meer ruimte rond de ster (de losse zegel)') }
   assert.equal(cijferBij(-1), 10); assert.equal(cijferBij(2), 100);
 });
 test('tikken: hele en halve sterren, nooit lager dan 0,5 of hoger dan 5', () => {

@@ -8,9 +8,11 @@ import { cacheSet } from '../../core/cache.js';
 import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { docOf } from '../../core/films.js';
 import { weekNr } from '../../core/tijd.js';
-import { landKort } from '../../core/i18n/index.js';
+import { landKort, lang } from '../../core/i18n/index.js';
+import { overOf } from '../film/logic.js';
 import { OP_VEL, beginPagina, volgendePagina, voegToe, velFilms, standVan } from './kies.js';
 import { MIS_RUST, bekend, filmsUit, opgehaald } from './logic.js';
+import { eersteZin, regelVan } from './zegel-logic.js';
 
 /** Zoveel weken terug bestaan er vellen. */
 export const TERUG = 8;
@@ -51,6 +53,12 @@ function zegel(x) {
   bekend(x); wantMetLand(x.id);
   const d = docOf(x.id), stand = standVan(d);
   return { ...x, land: landKort(META.get(x.id)?.land), stand, r: stand === 'gezien' ? d.rating : null };
+}
+/** De zegel van film id los van het vel: hetzelfde, met de eerste zin, de regel eronder en of hij op je kijklijst staat. null = staat op geen vel. */
+export function losse(id) {
+  let x; for (const l of lijsten.values()) x ??= l?.items.find(f => f.id === id);
+  if (!x) return null;
+  const m = META.get(id); return { ...zegel(x), watch: !!docOf(id)?.watch, zin: eersteZin(overOf(m), lang()), regel: regelVan(m) };
 }
 /** Het vel van één week: {week, films, laadt}. laadt = er komen nog zegels bij. */
 export const velVan = week => ({ week, films: films(week).map(zegel), laadt: mist(week) });

@@ -11,6 +11,7 @@ export const cijferTekst = (r, { jij = false, groot = false } = {}) => (r ? `<sp
 
 // Rij van vijf sterren om op te tikken of over te vegen. Elke ster heeft een vak van 1/5 van de breedte en vult dat op VRIJ na,
 // links en rechts. Een deel van een ster loopt dus over de ster zelf, niet over de lege ruimte ernaast (hoort bij --ster in ui.css).
+// Een rij met een andere ster (meer lucht eromheen) geeft zijn eigen `vrij` mee.
 const VRIJ = .08;
 /** Tot waar de sterren gevuld zijn bij cijfer r, als deel (0–1) van de breedte. */
 export function plek(r, vrij = VRIJ) {
@@ -19,7 +20,7 @@ export function plek(r, vrij = VRIJ) {
 }
 const CIJFERS = Array.from({ length: 46 }, (_, i) => 10 + i * 2);
 /** Het cijfer dat het dichtst bij plek p hoort (vegen: stappen van 0,1 ster). */
-export const cijferBij = p => CIJFERS.reduce((a, r) => (Math.abs(plek(r) - p) < Math.abs(plek(a) - p) ? r : a));
+export const cijferBij = (p, vrij = VRIJ) => CIJFERS.reduce((a, r) => (Math.abs(plek(r, vrij) - p) < Math.abs(plek(a, vrij) - p) ? r : a));
 /** Het cijfer bij een tik op plek p: hele of halve sterren. */
 export const halveBij = p => Math.min(100, Math.max(10, Math.ceil(p * 10) * 10));
 
@@ -28,4 +29,4 @@ export const sterrenVulling = '<i></i><i></i>';
 export const sterrenStijl = r => `--p:${(r ? plek(r) : 0).toFixed(4)}`;
 /** Vijf sterren om alleen te lezen (tijdlijn): iets meer lucht ertussen (.sterren.lees in ui.css). */
 export const leesSterren = r => `<span class="sterren lees" style="--p:${plek(r, .16).toFixed(4)}" aria-hidden="true">${sterrenVulling}</span>`;
-export const vulSterren = (el, r) => el.style.setProperty('--p', (r ? plek(r) : 0).toFixed(4));
+export const vulSterren = (el, r, vrij = VRIJ) => el.style.setProperty('--p', (r ? plek(r, vrij) : 0).toFixed(4));

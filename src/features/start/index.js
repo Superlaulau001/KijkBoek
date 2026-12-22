@@ -6,6 +6,8 @@ import { appDay, weekNr } from '../../core/tijd.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
+import './zegel.css';
+import './actions.js';
 import { viewHome } from './screen.js';
 import { haalTop } from './logic.js';
 import { haalVel } from './vellen.js';

@@ -10,5 +10,32 @@
   "week": "Week {n}",
   "nieuwVel": "A new sheet on Monday",
   "opKijklijst": ", on your watchlist",
-  "alGezien": ", watched"
+  "alGezien": ", watched",
+  "gezienGeef": "Seen it? Rate it",
+  "geefCijfer": "Rate it",
+  "jouwCijferKop": "Your rating",
+  "geenCijfer": "no rating",
+  "terug": "Put it back",
+  "allesOver": "All about {t}",
+  "soortVan": "{soort} by {wie}",
+  "soort": {
+    "Action": "Action film",
+    "Adventure": "Adventure film",
+    "Animation": "Animated film",
+    "Comedy": "Comedy",
+    "Crime": "Crime film",
+    "Documentary": "Documentary",
+    "Drama": "Drama",
+    "Family": "Family film",
+    "Fantasy": "Fantasy film",
+    "History": "Historical film",
+    "Horror": "Horror film",
+    "Music": "Music film",
+    "Mystery": "Mystery",
+    "Romance": "Romance",
+    "Science Fiction": "Science fiction film",
+    "Thriller": "Thriller",
+    "War": "War film",
+    "Western": "Western"
+  }
 }

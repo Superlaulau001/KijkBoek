@@ -14,7 +14,7 @@ Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te pl
 
 - [x] 0. Ontwerp gekozen en hier neergezet
 - [x] 1. Het vel op Start, de oude rijen weg
-- [ ] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
+- [x] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
 - [ ] 3. Vorige vellen
 - [ ] 4. Nalopen, documenten bijwerken, versie ophogen
 

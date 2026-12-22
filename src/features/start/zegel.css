@@ -1,0 +1,50 @@
+/* De losse zegel (zegel.js): een donkere laag over de app, met daarop de zegel en eronder de tekst, je cijfer en twee knoppen. */
+.los { position: absolute; inset: 0; z-index: 22; container-type: size; outline: none; }
+.los.onder { z-index: 19; }   /* het filmscherm schuift eroverheen */
+.loswaas { position: absolute; inset: 0; background: var(--zegel-waas); }
+.losrol { position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; cursor: pointer; }
+/* in het midden, en te hoog voor het scherm (grote letters): dan kun je scrollen */
+.loskolom { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 430px; margin: auto; padding: calc(16px + var(--veilig-boven)) var(--ruimte-5) calc(24px + var(--veilig-onder)); }
+
+/* De zegel: alle maten zijn die van een zegel van 246 breed, maal --u. Op een laag scherm wordt hij kleiner. */
+.losomhul { --u: calc(min(246px, 29.5cqh) / 246); position: relative; flex: none; width: calc(246 * var(--u)); transform: rotate(-2deg); }
+.loszegel {
+  --r: calc(4 * var(--u)); --stap: calc(3 * var(--r));   /* de tandjes: halve rondjes uit de rand */
+  display: block; box-sizing: border-box; width: 100%; padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u)); background: var(--zegel-papier); color: var(--zegel-inkt); text-align: left;
+  mask: radial-gradient(var(--r), transparent 96%, black) round calc(var(--stap) / -2) calc(var(--stap) / -2) / var(--stap) var(--stap), linear-gradient(black 0 0) no-repeat 50% / calc(100% - var(--stap)) calc(100% - var(--stap));
+}
+.loszegel:focus-visible { outline-color: var(--zegel-inkt); outline-offset: calc(-9 * var(--u)); }
+.loszegel .po { position: relative; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; background: var(--zegel-vlak); }
+.loszegel .po img { position: absolute; inset: 0; }
+.losland { display: block; margin-top: calc(7 * var(--u)); padding: 0 1px; }
+.losland .zo { gap: 8px; height: auto; margin: 0; font-size: min(var(--tekst-lg), calc((216 * var(--u) - 8px) / var(--b, 1))); line-height: 1.3; letter-spacing: 0; }
+.losmerk .stempel { top: 56%; right: calc(46 * var(--u)); left: auto; width: calc(124 * var(--u)); height: calc(124 * var(--u)); pointer-events: none; }
+.losmerk .stempel b { font-size: calc(48 * var(--u)); }
+
+.lostekst { width: 100%; margin-top: 18px; text-align: center; cursor: auto; }
+.lostekst h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.lostekst p { margin: 0; font-size: var(--tekst-md); }
+.lostekst .loszin { margin-top: 7px; font-size: var(--tekst-lg); line-height: 1.35; text-wrap: pretty; }
+.loszin:not([hidden]) { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.lostekst .losregel { margin-top: 5px; color: var(--kleur-tekst-zacht); text-wrap: pretty; }
+.lostekst .losvraag { margin-top: 15px; }
+.losvraag b { color: var(--kleur-jij); font-weight: 600; }
+.los .sterren { --b: 240px; height: 48px; margin: 1px auto 0; touch-action: pan-y; }
+.los .sterren i { -webkit-mask-image: var(--ster-los); mask-image: var(--ster-los); }
+.losknoppen { display: flex; gap: var(--ruimte-2); margin-top: 6px; }
+.losknoppen .btn { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: var(--ruimte-2); margin: 0; padding: 0 6px; background: var(--kleur-vlak-2); line-height: var(--regelhoogte); }
+.losknoppen .btn[aria-pressed] { padding: 0 var(--ruimte-4); }
+.losknoppen .btn[aria-pressed="false"] { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+/* staat op je kijklijst: een rand en een vinkje in plaats van een vol vlak */
+.losknoppen .btn[aria-pressed="true"] { background: none; box-shadow: inset 0 0 0 2px var(--kleur-balk); }
+.losknoppen .btn svg { flex: none; width: 21px; height: 21px; }
+
+/* De zegel komt vanaf zijn plek op het vel naar voren (--dx, --dy en --klein: zegel.js), de tekst komt erna, en de stempel klapt erop. */
+.los.in .loswaas { animation: komop .2s ease; }
+.los.in .losomhul { animation: pak .34s cubic-bezier(.2, .9, .3, 1.15); }
+.los.in .lostekst { animation: komop .3s ease .1s both; }
+.losmerk .stempel { animation: klap .32s ease-out; }
+@keyframes pak { from { transform: translate(var(--dx), var(--dy)) scale(var(--klein)); } to { transform: rotate(-2deg); } }
+@keyframes komop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes klap { 0% { transform: scale(2.3) rotate(-34deg); opacity: 0; } 55% { transform: scale(.92) rotate(-14deg); opacity: 1; } 100% { transform: scale(1) rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .los.in .loswaas, .los.in .losomhul, .los.in .lostekst, .losmerk .stempel { animation: none; } }

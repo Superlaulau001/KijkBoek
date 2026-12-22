@@ -11,7 +11,7 @@ import { naarBesluit } from './stapel.js';
 import { werk } from './meting/index.js';
 
 let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
-const refreshers = new Map(), openHooks = [], closeHooks = [];
+const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
 export const topS = () => stack[stack.length - 1];
@@ -22,6 +22,8 @@ export const stackSize = () => stack.length;
 /** Seintje bij openen/sluiten van de sheet-laag (bijv. om video te pauzeren). */
 export const onSheetOpen = fn => { openHooks.push(fn); };
 export const onSheetClose = fn => { closeHooks.push(fn); };
+/** Seintje vlak voordat er een scherm komt, ook als er al een open is. Voor een eigen laag erboven die dan weg moet (de losse zegel). */
+export const onShow = fn => { showHooks.push(fn); };
 
 /**
  * Wat er moet gebeuren met een open sheet als er nieuwe gegevens binnenkomen.
@@ -63,6 +65,7 @@ const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
 
 /** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
 export function show(desc, { replace = false, fresh = false } = {}) {
+  showHooks.forEach(f => f());
   const push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
   if (replace) stack.pop();

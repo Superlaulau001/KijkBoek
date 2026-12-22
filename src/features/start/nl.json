@@ -10,5 +10,32 @@
   "week": "Week {n}",
   "nieuwVel": "Maandag een nieuw vel",
   "opKijklijst": ", op je kijklijst",
-  "alGezien": ", gezien"
+  "alGezien": ", gezien",
+  "gezienGeef": "Gezien? Geef je cijfer",
+  "geefCijfer": "Geef je cijfer",
+  "jouwCijferKop": "Jouw cijfer",
+  "geenCijfer": "geen cijfer",
+  "terug": "Terug op het vel",
+  "allesOver": "Alles over {t}",
+  "soortVan": "{soort} van {wie}",
+  "soort": {
+    "Action": "Actiefilm",
+    "Adventure": "Avonturenfilm",
+    "Animation": "Animatiefilm",
+    "Comedy": "Komedie",
+    "Crime": "Misdaadfilm",
+    "Documentary": "Documentaire",
+    "Drama": "Drama",
+    "Family": "Familiefilm",
+    "Fantasy": "Fantasyfilm",
+    "History": "Historische film",
+    "Horror": "Horrorfilm",
+    "Music": "Muziekfilm",
+    "Mystery": "Mysteriefilm",
+    "Romance": "Romantische film",
+    "Science Fiction": "Sciencefictionfilm",
+    "Thriller": "Thriller",
+    "War": "Oorlogsfilm",
+    "Western": "Western"
+  }
 }

@@ -9,6 +9,7 @@ import { ietsGezien, recentFilms } from './logic.js';
 import { velNu } from './vellen.js';
 import { topTienHtml } from './top10.js';
 import { velHtml, zetZegels } from './vel.js';
+import { zegelBij } from './zegel.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { sectieKop } from '../../ui/balk.js';
 import { filmRow } from '../film/parts.js';
@@ -29,4 +30,5 @@ export function viewHome(m) {
   const midden = !ietsGezien() ? welkom() : top || vel ? '' : laatstLijst();
   zetRijen(m, kaarten + top + midden + (vel ? favorieten(vel) : ''), {});
   if (vel) zetZegels($('.velrij', m), vel);
+  zegelBij();
 }

@@ -21,7 +21,7 @@ export const zegelNaam = x => [x.t, [x.land, x.y].filter(Boolean).join(' ')].fil
 /** Het vel zonder zegels (die zet zetZegels erin). kop = html bovenaan, voet = html onderaan. */
 export const velHtml = (naam, kop, voet) => `<section class="vel" aria-label="${naam}"><div class="velkop">${kop}</div><div class="velvak"><div class="velrij"></div></div><div class="velvoet">${voet}</div></section>`;
 
-const kaal = x => `<button class="zg" data-open="${x.id}"><span class="po">${pimg(x.p, 'w342')}</span><span class="zi"></span></button>`;
+const kaal = x => `<button class="zg" data-zegel="${x.id}"><span class="po">${pimg(x.p, 'w342')}</span><span class="zi"></span></button>`;
 const plek = '<span class="zg skelet"><span class="po"></span><span class="zi"><span class="zo"></span></span></span>';
 const inhoud = x => onderschrift(x) + (x.stand === 'gezien' ? stempel(x.r) : x.stand === 'weg' ? `<span class="zgat">${svg('kijk', 1.9)}<span>${esc(x.t)}</span></span>` : '');
 /**
@@ -30,11 +30,11 @@ const inhoud = x => onderschrift(x) + (x.stand === 'gezien' ? stempel(x.r) : x.s
  */
 export function zetZegels(vak, { films, laadt }) {
   films.forEach((x, i) => {
-    if (vak.children[i]?.dataset.open !== String(x.id)) { if (vak.children[i]) vak.children[i].outerHTML = kaal(x); else vak.insertAdjacentHTML('beforeend', kaal(x)) }
+    if (vak.children[i]?.dataset.zegel !== String(x.id)) { if (vak.children[i]) vak.children[i].outerHTML = kaal(x); else vak.insertAdjacentHTML('beforeend', kaal(x)) }
     const z = vak.children[i];
     z.className = 'zg ' + x.stand; z.setAttribute('aria-label', zegelNaam(x)); zetHtml(z.lastElementChild, inhoud(x));
   });
   const n = laadt ? OP_VEL : films.length;
   while (vak.children.length > n) vak.lastElementChild.remove();
-  for (let i = films.length; i < n; i++) if (!vak.children[i]) vak.insertAdjacentHTML('beforeend', plek); else if (vak.children[i].dataset.open) vak.children[i].outerHTML = plek;
+  for (let i = films.length; i < n; i++) if (!vak.children[i]) vak.insertAdjacentHTML('beforeend', plek); else if (vak.children[i].dataset.zegel) vak.children[i].outerHTML = plek;
 }
