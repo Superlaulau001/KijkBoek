@@ -1,3 +1,4 @@
+.drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
 /* Profiel: knoppen, één regel met je aantal en de sortering, en de wand met affiches. */
 .pknoppen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-2); padding-top: 18px; }
 .pknoppen .iconbtn { margin-left: auto; }

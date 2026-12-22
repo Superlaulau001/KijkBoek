@@ -97,7 +97,7 @@ Zet per stap een vinkje met versie en datum.
 
 - [x] 1 Stijl (12.0, 22 december 2026)
 - [x] 2 Onderdelen (12.1, 22 december 2026)
-- [ ] 3 Start
+- [x] 3 Start (12.2, 22 december 2026)
 - [ ] 4 Film
 - [ ] 5 Profiel
 - [ ] 6 Zoeken
@@ -115,6 +115,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 1: een datum op een poster (Ontdek, Binnenkort) is een klein wit vlakje linksonder in plaats van een scheve strook.
 - 1: in een rij (niet op een poster) zijn ster en getal van jou allebei geel, van een ander allebei wit.
 - 2: in een groep van drie is het eerste vakje van het groepsteken dubbel breed, zoals op de foto (het stapbestand zei het derde).
+- 3: "jij gaf 5,0" bij Lijkt op … is geel, zoals het stapbestand zegt (op de foto is het grijs).
 
 ## Voor Laurens
 

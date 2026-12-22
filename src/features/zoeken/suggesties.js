@@ -5,7 +5,7 @@
 // Hoe de greep werkt: de pot staat in een vaste volgorde en week w neemt PER_WEEK suggesties vanaf plek w × PER_WEEK
 // (aan het eind weer vooraan verder). Zolang de pot minstens twee keer zo groot is als PER_WEEK, zit er in twee weken
 // na elkaar nooit dezelfde suggestie. Met 25 in de pot en 8 per week duurt het 25 weken voor dezelfde greep terugkomt.
-import { appWeek, dayRng, shuffle } from '../../core/tijd.js';
+import { weekNr, dayRng, shuffle } from '../../core/tijd.js';
 import { feestdagNu } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 
@@ -20,10 +20,6 @@ export const POT = [
   ['epen', { runtime: 'lang' }],
 ];
 export const PER_WEEK = 8;
-
-const WEEK0 = Date.UTC(2026, 0, 5) / 864e5;   // maandag 5 januari 2026 = week 0
-/** Weeknummer op tijdstip ts; een nieuwe week begint zondagnacht 00:00 (appWeek geeft de maandag). */
-export const weekNr = (ts = Date.now()) => Math.round((Date.parse(appWeek(ts)) / 864e5 - WEEK0) / 7);
 
 /** De suggesties van week w: [[sleutel, filter]], in een per week wisselende (vaste) volgorde. */
 export function weekKeuze(w, pot = POT, n = PER_WEEK) {

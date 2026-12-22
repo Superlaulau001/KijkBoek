@@ -3,9 +3,7 @@
 //   genres (keuzechips; 0 = alles), query() (alleen bij bron 'tmdb': extra TMDB-parameters).
 // Fase 3: hier komen eigen curated planken (kleine films, jonge makers, filmhuizen, festivals).
 import { iso } from '../../../core/format.js';
-
-// grote studio's (TMDB-bedrijfsnummers): weggelaten, zodat vooral kleinere films overblijven die weinig promotie krijgen
-export const BIG_CO = '2|3|420|1|6125|174|33|5|4|25|127928|521|6704|923|12|7|34|3172|1632';
+import { BIG_CO } from '../../../core/tmdb/studios.js';
 
 /** Films die net uit zijn of binnenkort uitkomen (bioscoop, digitaal), zonder de grote studio's. */
 export const klein = regios => ({

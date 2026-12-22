@@ -106,9 +106,10 @@
 .aff { position: relative; display: block; }
 .aff > .vo { bottom: 0; }   /* binnen het affiche, anders wordt een schuifrij te hoog */
 .cijfer {
-  position: absolute; top: 4px; left: 4px; z-index: 1; pointer-events: none; padding: 2px 5px; border-radius: 4px;
+  position: absolute; top: 5px; left: 5px; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px;
   background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 600 .8125rem/1.2 var(--font-cijfer); white-space: nowrap;
 }
+.cijfer .si { flex: none; width: 10px; height: 10px; margin: 0; }
 .ander .si { color: inherit; }
 .row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: .75rem; }
 

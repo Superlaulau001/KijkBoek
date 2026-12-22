@@ -19,6 +19,10 @@ export function appWeek(ts) {
   } catch (e) { return iso(new Date(ts - ((new Date(ts).getDay() + 6) % 7) * 864e5)) }
 }
 
+const WEEK0 = Date.UTC(2026, 0, 5) / 864e5;   // maandag 5 januari 2026 = week 0
+/** Weeknummer op tijdstip ts; een nieuwe week begint zondagnacht 00:00 (appWeek geeft de maandag). */
+export const weekNr = (ts = Date.now()) => Math.round((Date.parse(appWeek(ts)) / 864e5 - WEEK0) / 7);
+
 /** Reeks 'willekeurige' getallen (0–1) die alleen van seed afhangt: dezelfde seed geeft dezelfde reeks. */
 export function dayRng(seed) {
   let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) }

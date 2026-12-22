@@ -52,7 +52,6 @@ registerAttrs({
   }
 });
 registerActions({
-  zoekfilm() { goTab('browse'); $('#q').focus({ preventScroll: true }) },   // 'Zoek je film' op Start: meteen typen
   more() { meerZoeken(renderResults); renderResults() },
   zoekopnieuw() { zoekOpnieuw(renderResults) },
   fcats: () => show({ k: 'fcats' }),

@@ -1,28 +1,43 @@
-/* Start: affiches tegen elkaar, één grote met vier kleine ernaast (samen precies even hoog), daaronder rijen van drie. */
-.etalage {
-  --g: 14px; display: grid; gap: var(--g); margin-bottom: var(--g);
-  grid-template-columns: calc((100% - 37.33px) / 2 + 9.33px) minmax(0, 1fr) minmax(0, 1fr); align-items: start;
-}
-.etalage > :first-child { grid-row: span 2; }
-.drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+/* Start: de Top 10 met grote cijfers, en rijen met affiches zonder titel. */
+#main > #v-zoek { padding-top: 18px; padding-bottom: 34px; }
 .affk { position: relative; display: block; width: 100%; min-width: 0; text-align: left; }
 /* binnen het affiche, anders wordt een rij net te hoog en schuift hij ook op en neer */
 .affk > .vo { bottom: 0; }
 .affk .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
-.affk:active { opacity: .8; }
-.drie + .drie { margin-top: 14px; }
-/* Rijen dicht op elkaar: er staan geen titels onder de films */
-#v-zoek h2.sec { margin: 18px 0 var(--ruimte-2); }
-#v-zoek .hscroll { padding-bottom: 0; }
-#v-zoek .src { margin-top: 6px; }
-/* Vak: een deel dat los staat van de planken (aanraders bij een film, je maand) */
-.startvak { margin-top: var(--ruimte-5); padding: var(--ruimte-4) var(--zij); overflow: hidden; border-radius: 22px; background: var(--kleur-vlak); }
-.startvak + .startvak { margin-top: var(--ruimte-3); }
-#v-zoek .startvak h2.sec, .startvak .bcard { margin-top: 0; }
-/* Je maand: twee getallen en je beste film */
-.maand { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.maand .num { display: block; font-size: 2.5rem; line-height: 1; }
-.maand small { display: block; margin-top: 4px; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.3; }
-.maand button { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--ruimte-3); margin-top: var(--ruimte-1); text-align: left; }
-.maand .t { flex: 1; min-width: 0; }
-.maand b { display: block; font-weight: 600; }
+.affk:active, .ttp:active { opacity: .8; }
+
+/* Top 10. Alle maten zijn die van een scherm van 390 (vak van 350 breed) maal --u, zodat het op elk scherm klopt.
+   --b en --h = vak, --f = cijfer, --x en --y = verschuiving van het cijfer, --p = breedte van de poster. */
+.top10 { container-type: inline-size; }
+.top10 ol { --u: calc(min(100cqi, 460px) / 350); margin: 0; padding: 0; list-style: none; }
+.top10 ol:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(18 * var(--u)) 0; }
+.top10 .hscroll { gap: calc(12 * var(--u)); margin: calc(18 * var(--u) - 4px) calc(-1 * var(--zij)) 0; padding: 4px var(--zij); }
+.tt { --b: 144; --h: 126; --f: 177; --x: -13; --y: 2; --p: 84; position: relative; flex: none; width: calc(var(--b) * var(--u)); height: calc(var(--h) * var(--u)); }
+.tt.n1 { --b: 350; --h: 342; --f: 480; --x: -44; --y: 5.5; --p: 228; }
+.tt.n2, .tt.n3 { --b: 168; --h: 153; --f: 215; --x: -12; --y: 2.5; --p: 102; }
+.tt.n3 { --x: -17; } .tt.n4 { --x: -7; } .tt.n5 { --x: -11; } .tt.n7 { --x: -9; } .tt.n10 { --b: 196; --x: -17; }
+.ttn { position: absolute; top: 0; left: calc(var(--x) * var(--u)); color: var(--rang-3); font-weight: 600; font-size: calc(var(--f) * var(--u)); line-height: calc(var(--h) * var(--u)); }
+.ttn i { display: block; font-style: normal; transform: translateY(calc(var(--y) * var(--u))); }
+.n1 .ttn { color: var(--rang-1); } .n2 .ttn, .n3 .ttn { color: var(--rang-2); } .n10 .ttn { letter-spacing: -.09em; }
+.ttp { position: absolute; right: 0; top: 0; width: calc(var(--p) * var(--u)); border-radius: 7px; box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
+.ttp .po { width: 100%; height: calc(var(--h) * var(--u)); }
+.n1 .po { border-radius: 7px; }
+.ttonder { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-2); margin-top: 6px; }
+.ttonder button { flex: none; min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; }
+.ttonder + .skop { margin-top: 14px; }
+
+/* Rij affiches die vrij uitrolt. groot = favorites */
+.hscroll.prij { gap: 8px; padding-bottom: 0; }
+.prij > * { flex: none; width: 104px; }
+.prij.groot { gap: 10px; } .prij.groot > * { width: 128px; } .prij.groot .po { border-radius: 6px; }
+.prij > .metdag { width: max(104px, 6.1rem); }   /* bij grote letters past de datum anders niet */
+.metdag p { margin: 0 0 6px; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.2; white-space: nowrap; }
+.skop .vanjou { color: var(--kleur-jij); }
+
+/* Je maand: een strook van hooguit zeven beelden, met je aantal en je gemiddelde */
+.maand { display: block; width: 100%; text-align: left; }
+.strook { display: flex; gap: 3px; height: 92px; border-radius: var(--radius-md); overflow: hidden; background: var(--kleur-vlak-2); }
+.strook img { display: block; flex: 1; min-width: 0; width: 0; height: 100%; object-fit: cover; }
+.mregel { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin-top: 10px; }
+.mregel > b { font-weight: 500; font-size: var(--tekst-lg); }
+.mregel > span { flex: none; color: var(--kleur-tekst-zacht); } .mregel > span b { color: var(--kleur-jij); }

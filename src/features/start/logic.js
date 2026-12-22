@@ -9,15 +9,17 @@ import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { SERV } from '../../core/diensten.js';
 import { docOf, lastDate } from '../../core/films.js';
 import { today, iso } from '../../core/format.js';
-import { appDay, appWeek, dayRng, shuffle } from '../../core/tijd.js';
+import { appDay, appWeek, weekNr, dayRng, shuffle } from '../../core/tijd.js';
+import { BIG_CO } from '../../core/tmdb/studios.js';
 import { seasonNow, seasonQuery } from '../../core/seizoenen.js';
-import { kiesPopulair, hoeveel, voegToe, opDatum, RIJ } from './kies.js';
+import { kaartVan, ongezien, topTien, beginPagina, volgendePagina, hoeveel, voegToe, opDatum, RIJ } from './kies.js';
 
 // TMDB-lijsten van de week: kb-t-* met ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js)
-const HKEY = { populair: 'kb-t-home-populair', cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
-const HOME = { busy: {} }; for (const k in HKEY) HOME[k] = tmdbCacheGet(HKEY[k]);
+const HKEY = { populair: 'kb-t-home-populair', favorites: 'kb-t-home-favorites', cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
+const HOME = { busy: {}, mis: {} }; for (const k in HKEY) HOME[k] = tmdbCacheGet(HKEY[k]);
+const MIS_RUST = 30000;   // mislukt: niet bij elke keer tekenen opnieuw proberen
 const opgehaald = () => { for (const id of ['zoek', 'ontdek']) if (S.tab === id) buildTab(id); else built[id] = -1 };
-const kaart = r => { const m = metaOf(r); return { id: m.id, t: m.t, y: m.y, p: m.p } };
+const kaart = r => kaartVan(metaOf(r));
 const seen = id => { const d = docOf(id); return !!(d && d.logs.length) };
 
 export const tmdbOn = () => !!T.key;
@@ -33,6 +35,8 @@ function vraag(kind, page) {
   if (kind === 'cinema') return tmdb('/movie/now_playing', { region: tmdbRegion(), page });
   if (kind === 'soon') return page <= SOON ? tmdb('/movie/upcoming', { region: tmdbRegion(), page })
     : tmdb('/discover/movie', { include_adult: 'false', region: tmdbRegion(), 'release_date.gte': today(), with_release_type: '2|3', sort_by: 'popularity.desc', page: page - SOON });
+  // klein maar goed: hoog gewaardeerd, weinig stemmen, geen grote studio, geen muziekfilm, documentaire of tv-film. De score zelf tonen we nooit
+  if (kind === 'favorites') return tmdb('/discover/movie', { include_adult: 'false', sort_by: 'vote_average.desc', 'vote_average.gte': '7', 'vote_count.gte': '150', 'vote_count.lte': '1500', without_companies: BIG_CO, without_genres: '10402,99,10770', page });
   return tmdb('/discover/movie', { include_adult: 'false', watch_region: tmdbRegion(), with_watch_providers: [...SERV].join('|'), with_watch_monetization_types: 'flatrate|free|ads', sort_by: 'popularity.desc', 'primary_release_date.gte': iso(new Date(Date.now() - 365 * 864e5)), 'vote_count.gte': '30', ...(page > 1 ? { page } : {}) });
 }
 /** De films uit die pagina's: alleen met affiche, en bij 'soon' alleen wat nog moet uitkomen, op datum. */
@@ -42,18 +46,25 @@ function films(kind, js) {
   return voegToe([], r.map(x => ({ ...kaart(x), d: kind === 'soon' ? x.release_date : undefined })));
 }
 
-/** Plank ophalen: 'populair' (deze week, zonder cijfers van anderen), 'cinema' (nu in de bioscoop), 'soon' (binnenkort), 'fresh' (nieuw op je diensten). */
+/** De eerste pagina's van een plank. binnenkort: twee tegelijk (via de server in één aanroep), want er valt veel af; pagina 2 mag mislukken. */
+async function eerste(kind) {
+  if (kind === 'soon') return { js: await Promise.all([vraag(kind, 1), vraag(kind, 2).catch(() => ({}))]), pag: SOON };
+  if (kind !== 'favorites') return { js: [await vraag(kind, 1)], pag: 1 };
+  const p = beginPagina(weekNr()), j = await vraag(kind, p), mis = p > (j.total_pages || 1);   // zo veel pagina's zijn er niet: bij 1 beginnen
+  return { js: [mis ? await vraag(kind, 1) : j], pag: mis ? 1 : p };
+}
+
+/** Plank ophalen: 'populair' (de Top 10 van deze week), 'favorites' (klein, maar goed), 'cinema' (nu in de bioscoop), 'soon' (binnenkort), 'fresh' (nieuw op je diensten). */
 export async function homeFetch(kind) {
-  if (!T.key || T.bad || !navigator.onLine || HOME.busy[kind]) return;
+  if (!T.key || T.bad || !navigator.onLine || HOME.busy[kind] || Date.now() - (HOME.mis[kind] || 0) < MIS_RUST) return;
   const sk = [...SERV].sort().join(','), c = HOME[kind];
   if (kind === 'fresh' && !SERV.size) return;
   if (c && appWeek(c.at) === appWeek(Date.now()) && (kind !== 'fresh' || c.k === sk) && (c.r || 'NL') === tmdbRegion()) return;   // andere regio: opnieuw   // één keer per week: vernieuwen vanaf maandag 00:00 (NL)
   HOME.busy[kind] = true;
   try {
-    // binnenkort: twee pagina's tegelijk (via de server in één aanroep), want er valt veel af; pagina 2 mag mislukken
-    const js = await Promise.all(kind === 'soon' ? [vraag(kind, 1), vraag(kind, 2).catch(() => ({}))] : [vraag(kind, 1)]);
-    HOME[kind] = { at: Date.now(), k: sk, r: tmdbRegion(), pag: js.length, pags: kind === 'soon' ? SOON + 1 : laatstePagina(kind, js[0]), items: films(kind, js) }; cacheSet(HKEY[kind], HOME[kind]); opgehaald();
-  } catch (e) { if (e.auth) keyBad() }
+    const { js, pag } = await eerste(kind);
+    HOME[kind] = { at: Date.now(), k: sk, r: tmdbRegion(), pag, begin: pag, pags: kind === 'soon' ? SOON + 1 : laatstePagina(kind, js[0]), items: films(kind, js) }; cacheSet(HKEY[kind], HOME[kind]); delete HOME.mis[kind]; opgehaald();
+  } catch (e) { HOME.mis[kind] = Date.now(); if (e.auth) keyBad(); else if (kind === 'populair' && !c) opgehaald() }   // plaatshouders weg
   finally { HOME.busy[kind] = false }
 }
 /** Films voor het seizoen (kerst, halloween…), één keer per week. */
@@ -71,13 +82,14 @@ export async function seasonFetch() {
   finally { HOME.busy.season = false }
 }
 /** Wat Start nodig heeft (seasonFetch is voor 'Voor jou vandaag' op Ontdek). */
-export function fetchStart() { homeFetch('populair'); homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon') }
+export function fetchStart() { homeFetch('populair'); homeFetch('favorites'); homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon') }
 
-/** De films op Start: 11 populaire en wat je laatst zag (zonder TMDB 6). Wat vooraan bij 'Laatst gezien' staat, staat niet ook bovenaan. */
-export function startFilms() {
-  const laatst = recentFilms(T.key ? toon('laatst') : 6);
-  return { laatst, populair: kiesPopulair(T.key && HOME.populair?.items || [], laatst.slice(0, RIJ.eerst.laatst)) };
-}
+/** De Top 10 van deze week: [{id, t, y, p, r}], r = jouw cijfer, gezien = al gekeken. Leeg als er geen tien zijn. */
+export const topFilms = () => topTien(T.key && HOME.populair?.items || []).map(x => { bekend(x); const d = docOf(x.id), g = !!d && d.logs.length > 0; return { ...x, gezien: g, r: g ? d.rating : null } });
+/** Allereerste start: de Top 10 komt eraan, dus alvast plaatshouders in dezelfde maten. */
+export const topLaadt = () => !!T.key && !T.bad && navigator.onLine && !HOME.populair && !HOME.mis.populair;
+/** Is er niets van TMDB om te laten zien (geen verbinding en niets bewaard)? Dan toont Start je laatst geziene films. */
+export const zonderTmdb = () => !T.key || (!navigator.onLine && !Object.keys(HKEY).some(k => HOME[k]?.items?.length));
 
 /* Aan het einde van een rij verder vegen: er komt een portie films bij, hooguit RIJ.keer keer. Daarna is de rij op, tot Start
    opnieuw begint (app opnieuw geopend, of langer dan 2 minuten op een andere tab). */
@@ -85,10 +97,10 @@ let keer = {}, bezigMeer = {}, omdat = null;   // omdat: {id, pag, pags, items},
 const toon = soort => hoeveel(soort, keer[soort]);
 export const beginOpnieuw = () => { keer = {} };
 /** Alles wat er nu voor een rij klaarstaat, ook wat nog niet te zien is. */
-const klaar = soort => soort === 'laatst' ? recentFilms(Infinity) : soort === 'omdat' ? because(Infinity)?.recs || [] : plankFilms(soort);
+const klaar = soort => soort === 'omdat' ? because(Infinity)?.recs || [] : plankFilms(soort);
 /** Eén pagina erbij halen. → false als er niets meer is. */
 async function haalMeer(soort) {
-  if (soort === 'laatst' || !T.key || T.bad || !navigator.onLine) return false;
+  if (!T.key || T.bad || !navigator.onLine) return false;
   if (soort === 'omdat') {
     const b = because(); if (!b) return false;
     const o = omdat?.id === b.d.id ? omdat : { id: b.d.id, pag: 0, pags: 1, items: [] };
@@ -97,10 +109,12 @@ async function haalMeer(soort) {
     omdat = { id: o.id, pag: o.pag + 1, pags: j.total_pages || 1, items: voegToe(o.items, (j.results || []).filter(r => r.poster_path && !r.adult).map(kaart)) };
     return true;
   }
-  const c = HOME[soort], pag = c?.pag || (soort === 'soon' ? SOON : 1); if (!c || pag >= (c.pags ?? pag + 1)) return false;   // pags ontbreekt: bewaard vóór versie 11.7
-  const j = await vraag(soort, pag + 1); if (HOME[soort] !== c) return false;               // intussen ververst
+  const c = HOME[soort]; if (!c) return false;
+  const pag = c.pag || (soort === 'soon' ? SOON : 1), rond = soort === 'favorites', volgende = rond ? volgendePagina(pag, c.pags, c.begin) : pag < (c.pags ?? pag + 1) ? pag + 1 : 0;   // pags ontbreekt: bewaard vóór versie 11.7
+  if (!volgende) return false;
+  const j = await vraag(soort, volgende); if (HOME[soort] !== c) return false;               // intussen ververst
   let items = voegToe(c.items, films(soort, [j])); if (soort === 'soon') items = opDatum(items, shelfItems('soon').at(-1)?.id);
-  HOME[soort] = { ...c, pag: pag + 1, pags: laatstePagina(soort, j), items }; cacheSet(HKEY[soort], HOME[soort]);
+  HOME[soort] = { ...c, pag: volgende, pags: laatstePagina(soort, j), items }; cacheSet(HKEY[soort], HOME[soort]);
   return true;
 }
 /** Je bent aan het einde van een rij: laat de volgende films zien. */
@@ -119,7 +133,7 @@ export async function meerFilms(soort) {
 export const shelfItems = kind => plankFilms(kind).slice(0, toon(kind)).map(bekend);
 function plankFilms(kind) {
   const c = HOME[kind]; if (!T.key || !c || !c.items) return [];
-  const td = today(); return c.items.filter(x => !seen(x.id) && !(kind === 'soon' && x.d && x.d <= td));
+  const td = today(); return ongezien(c.items, seen).filter(x => !(kind === 'soon' && x.d && x.d <= td));
 }
 /** Titel en affiche alvast onthouden, zodat het filmscherm meteen iets laat zien. */
 function bekend(x) { if (!META.has(x.id)) META.set(x.id, { id: x.id, t: x.t, ot: '', y: x.y, p: x.p }); return x }

@@ -51,14 +51,14 @@ function berekenVoorJou() {
   return out;
 }
 
-/** 'Je maand': aantal kijkbeurten, gemiddelde en beste film van deze maand. → null als je nog niets keek. */
+/** 'Je maand': aantal kijkbeurten, gemiddelde en de films van deze maand (nieuwste eerst). → null als je nog niets keek. */
 export function monthStats() {
   const now = new Date(), key = now.getFullYear() + '-' + pad(now.getMonth() + 1);
   const ent = []; S.docs.forEach(d => d.logs.forEach(l => { if ((l.d || '').startsWith(key)) ent.push({ d, l }) }));
   if (!ent.length) return null;
   const rs = ent.map(e => e.l.r).filter(Boolean);
-  const best = ent.filter(e => e.l.r).sort((a, b) => b.l.r - a.l.r || (b.l.d || '').localeCompare(a.l.d || ''))[0];
-  return { month: now.getMonth(), n: ent.length, rated: rs.length, avg: Math.round(mean(rs)), best };
+  const films = [...new Set(ent.sort((a, b) => b.l.d.localeCompare(a.l.d) || (b.l.at || 0) - (a.l.at || 0)).map(e => e.d))];
+  return { jaar: now.getFullYear(), month: now.getMonth(), n: ent.length, rated: rs.length, avg: Math.round(mean(rs)), films };
 }
 
 /** Je 4 favorieten (vraagt de posters op). */
