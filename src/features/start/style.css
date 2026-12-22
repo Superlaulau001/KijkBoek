@@ -1,4 +1,4 @@
-/* Start: affiches tegen elkaar, één grote met vier kleine ernaast (samen precies even hoog), daaronder een rij van drie. */
+/* Start: affiches tegen elkaar, één grote met vier kleine ernaast (samen precies even hoog), daaronder rijen van drie. */
 .etalage {
   --g: 14px; display: grid; gap: var(--g); margin-bottom: var(--g);
   grid-template-columns: calc((100% - 37.33px) / 2 + 9.33px) minmax(0, 1fr) minmax(0, 1fr); align-items: start;
@@ -8,6 +8,15 @@
 .affk { display: block; min-width: 0; text-align: left; }
 .affk .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
 .affk:active { opacity: .8; }
+.drie + .drie { margin-top: 14px; }
+/* Rijen dicht op elkaar: er staan geen titels onder de films */
+#v-zoek h2.sec { margin: 18px 0 var(--ruimte-2); }
+#v-zoek .hscroll { padding-bottom: 0; }
+#v-zoek .src { margin-top: 6px; }
+/* Vak: een deel dat los staat van de planken (aanraders bij een film, je maand) */
+.startvak { margin-top: var(--ruimte-5); padding: var(--ruimte-4) var(--zij); overflow: hidden; border-radius: 22px; background: var(--kleur-vlak); }
+.startvak + .startvak { margin-top: var(--ruimte-3); }
+#v-zoek .startvak h2.sec, .startvak .bcard { margin-top: 0; }
 /* Je maand: twee getallen en je beste film */
 .maand { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .maand .num { display: block; font-size: 2.5rem; line-height: 1; }

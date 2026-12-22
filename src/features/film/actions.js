@@ -28,7 +28,7 @@ registerAttrs({
   open: (b, e, v) => openFilm(+v || v),
   async wadd(b, e, v) {
     const d = await toggleWatchId(+v); if (!d) return;
-    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'zoek' && S.tab !== 'browse') render();
+    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'browse') render();
   },
   async dl(b, e, v) {
     const c = cur(); if (!c) return; const i = +v;

@@ -48,7 +48,7 @@
   /* schermmaten */
   --zij: 16px;              /* ruimte links en rechts */
   --knop: 44px;             /* kleinste raakvlak */
-  --tabbalk-hoog: calc(34px + max(var(--veilig-onder), 12px));
+  --tabbalk-hoog: calc(36px + max(var(--veilig-onder), 12px));
 
   /* veilige zones (notch, thuisbalk) */
   --veilig-boven: env(safe-area-inset-top);
