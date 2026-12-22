@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Zegel met je cijfer</title>
+<link rel="stylesheet" href="../schermen/stijl.css">
+<style>
+button{border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer;text-align:left;}
+body{margin:0;background:#050A2E}
+a{color:#86A8FF;text-decoration:none}a:hover{color:#EEF2FF}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #86A8FF;outline-offset:3px}
+p{text-wrap:pretty}h2{text-wrap:balance}
+.rol{scrollbar-width:none}.rol::-webkit-scrollbar{display:none}
+.zegel{--r:4px;box-sizing:border-box;padding:14px 14px 9px;background:#EEF2FF;-webkit-mask:radial-gradient(var(--r),#0000 96%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));mask:radial-gradient(var(--r),#0000 96%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+@keyframes pak{from{transform:translate(var(--dx),var(--dy)) scale(.42)}to{transform:rotate(-2deg)}}
+@keyframes komop{from{opacity:0}to{opacity:1}}
+@keyframes klap{0%{transform:scale(2.3) rotate(-34deg);opacity:0}55%{transform:scale(.92) rotate(-14deg);opacity:1}100%{transform:scale(1) rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div data-dc-tpl="3" style="max-width: 430px; margin: 0px auto; min-height: 100vh; display: flex; flex-direction: column; background: rgb(5, 10, 46); color: rgb(238, 242, 255); font-family: Jost, Futura, system-ui, sans-serif; font-size: 17px; line-height: 1.4; -webkit-font-smoothing: antialiased;">
+<main data-dc-tpl="4" style="padding: 0px 20px 34px; overflow: hidden;">
+<h1 data-dc-tpl="5" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);">Populaire films</h1>
+<ol data-dc-tpl="6" style="margin: 18px 0px 0px; padding: 0px; list-style: none;">
+<li data-dc-tpl="7">
+<span data-dc-tpl="8" style="position: relative; flex: 0 0 auto; display: block; width: 350px; height: 342px;">
+<span data-dc-tpl="9" aria-hidden="true" style="position: absolute; left: -44px; top: 0px; height: 342px; font-weight: 600; font-size: 480px; line-height: 342px; letter-spacing: 0px; color: rgb(86, 111, 240);">
+<span data-dc-tpl="10" style="display: block; transform: translateY(5.5px);">1</span>
+</span>
+<button data-dc-tpl="11" type="button" aria-label="Nachtbus 88" style="flex: 0 0 auto; display: block; width: 228px; height: 342px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="12" src="../beeld/a-bus.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px;">
+</button>
+</span>
+</li>
+<li data-dc-tpl="13" style="display: flex; justify-content: space-between; margin-top: 18px;">
+<span data-dc-tpl="14" style="position: relative; flex: 0 0 auto; display: block; width: 168px; height: 153px;">
+<span data-dc-tpl="15" aria-hidden="true" style="position: absolute; left: -12px; top: 0px; height: 153px; font-weight: 600; font-size: 215px; line-height: 153px; letter-spacing: 0px; color: rgb(79, 103, 230);">
+<span data-dc-tpl="16" style="display: block; transform: translateY(2.5px);">2</span>
+</span>
+<button data-dc-tpl="17" type="button" aria-label="De kaasdief" style="flex: 0 0 auto; display: block; width: 102px; height: 153px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="18" src="../beeld/a-kaas.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+</button>
+</span>
+<span data-dc-tpl="19" style="position: relative; flex: 0 0 auto; display: block; width: 168px; height: 153px;">
+<span data-dc-tpl="20" aria-hidden="true" style="position: absolute; left: -17px; top: 0px; height: 153px; font-weight: 600; font-size: 215px; line-height: 153px; letter-spacing: 0px; color: rgb(79, 103, 230);">
+<span data-dc-tpl="21" style="display: block; transform: translateY(2.5px);">3</span>
+</span>
+<button data-dc-tpl="22" type="button" aria-label="Cactusfeest" style="flex: 0 0 auto; display: block; width: 102px; height: 153px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="23" src="../beeld/a-cactus.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+</button>
+</span>
+</li>
+</ol>
+<div data-dc-tpl="24" style="display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 18px -20px 0px; padding: 4px 20px;">
+<span data-dc-tpl="25" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="26" aria-hidden="true" style="position: absolute; left: -7px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="27" style="display: block; transform: translateY(2px);">4</span>
+</span>
+<button data-dc-tpl="28" type="button" aria-label="Walvis op zolder" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="29" src="../beeld/a-walvis.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+</button>
+</span>
+<span data-dc-tpl="30" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="31" aria-hidden="true" style="position: absolute; left: -11px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="32" style="display: block; transform: translateY(2px);">5</span>
+</span>
+<button data-dc-tpl="33" type="button" aria-label="Duif negen, jouw cijfer 4,1" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="34" src="../beeld/a-duif.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+<span data-dc-tpl="35" style="position: absolute; left: 5px; top: 5px; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px; background: rgba(5, 10, 46, 0.6); color: rgb(255, 255, 255); font-weight: 600; font-size: 13px; line-height: 1.2;">
+<svg data-dc-tpl="36" viewBox="0 0 24 24" width="10" height="10" fill="#86A8FF" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="37" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>4,1</span>
+</button>
+</span>
+<span data-dc-tpl="38" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="39" aria-hidden="true" style="position: absolute; left: -13px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="40" style="display: block; transform: translateY(2px);">6</span>
+</span>
+<button data-dc-tpl="41" type="button" aria-label="Hotel Halfweg" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="42" src="../beeld/a-hotel.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+</button>
+</span>
+<span data-dc-tpl="43" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="44" aria-hidden="true" style="position: absolute; left: -9px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="45" style="display: block; transform: translateY(2px);">7</span>
+</span>
+<button data-dc-tpl="46" type="button" aria-label="Tante Tornado" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="47" src="../beeld/a-tornado.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+</button>
+</span>
+<span data-dc-tpl="48" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="49" aria-hidden="true" style="position: absolute; left: -13px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="50" style="display: block; transform: translateY(2px);">8</span>
+</span>
+<button data-dc-tpl="51" type="button" aria-label="Mevrouw Okapi, jouw cijfer 5,0" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="52" src="../beeld/a-okapi.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+<span data-dc-tpl="53" style="position: absolute; left: 5px; top: 5px; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px; background: rgba(5, 10, 46, 0.6); color: rgb(255, 255, 255); font-weight: 600; font-size: 13px; line-height: 1.2;">
+<svg data-dc-tpl="54" viewBox="0 0 24 24" width="10" height="10" fill="#86A8FF" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="55" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>5,0</span>
+</button>
+</span>
+<span data-dc-tpl="56" style="position: relative; flex: 0 0 auto; display: block; width: 144px; height: 126px;">
+<span data-dc-tpl="57" aria-hidden="true" style="position: absolute; left: -13px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: 0px; color: rgb(74, 98, 224);">
+<span data-dc-tpl="58" style="display: block; transform: translateY(2px);">9</span>
+</span>
+<button data-dc-tpl="59" type="button" aria-label="Low Tide Radio, jouw cijfer 3,9" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="60" src="../beeld/a-radio.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+<span data-dc-tpl="61" style="position: absolute; left: 5px; top: 5px; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px; background: rgba(5, 10, 46, 0.6); color: rgb(255, 255, 255); font-weight: 600; font-size: 13px; line-height: 1.2;">
+<svg data-dc-tpl="62" viewBox="0 0 24 24" width="10" height="10" fill="#86A8FF" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="63" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>3,9</span>
+</button>
+</span>
+<span data-dc-tpl="64" style="position: relative; flex: 0 0 auto; display: block; width: 196px; height: 126px;">
+<span data-dc-tpl="65" aria-hidden="true" style="position: absolute; left: -17px; top: 0px; height: 126px; font-weight: 600; font-size: 177px; line-height: 126px; letter-spacing: -0.09em; color: rgb(74, 98, 224);">
+<span data-dc-tpl="66" style="display: block; transform: translateY(2px);">10</span>
+</span>
+<button data-dc-tpl="67" type="button" aria-label="Perron 5a, jouw cijfer 3,6" style="flex: 0 0 auto; display: block; width: 84px; height: 126px; position: absolute; right: 0px; top: 0px; box-shadow: rgb(5, 10, 46) 0px 0px 0px 4px; border-radius: 7px;">
+<img data-dc-tpl="68" src="../beeld/a-perron.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">
+<span data-dc-tpl="69" style="position: absolute; left: 5px; top: 5px; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px; background: rgba(5, 10, 46, 0.6); color: rgb(255, 255, 255); font-weight: 600; font-size: 13px; line-height: 1.2;">
+<svg data-dc-tpl="70" viewBox="0 0 24 24" width="10" height="10" fill="#86A8FF" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="71" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>3,6</span>
+</button>
+</span>
+</div>
+<div data-dc-tpl="72" style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+<button data-dc-tpl="73" type="button" style="min-height: 44px; font-weight: 500; color: rgb(134, 168, 255);">Snel cijfers geven</button>
+</div>
+<section data-dc-tpl="74" aria-label="Fillem favorites" style="position: relative; margin-top: 22px; padding: 0px 13px; background: rgb(238, 242, 255); color: rgb(10, 18, 64);">
+<div data-dc-tpl="75" style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 15px 1px 14px;">
+<h2 data-dc-tpl="76" style="margin: 0px; font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em;">Fillem favorites</h2>
+<span data-dc-tpl="77" style="font-size: 15px; color: rgb(74, 87, 150);">Klein, maar goed</span>
+</div>
+<div data-dc-tpl="78" style="position: relative;">
+<div data-dc-tpl="79" style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr));">
+<button data-dc-tpl="80" type="button" id="z_vos" aria-label="Tot de vos komt, Finland 1987" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="82" src="../beeld/a-vos.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 0.5;">
+<span data-dc-tpl="83" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="84" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Finland</span>
+<span data-dc-tpl="85">1987</span>
+</span>
+<span data-dc-tpl="92" style="position: absolute; display: block; width: 58px; height: 58px; left: 12px; top: 48px; transform: rotate(-14deg);">
+<svg data-dc-tpl="93" viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block; overflow: visible;">
+<g data-dc-tpl="94" fill="none" stroke="#0A1240" stroke-width="5" stroke-linecap="round">
+<path data-dc-tpl="95" d="M88 26q12-9 24 0t24 0M94 42q12-9 24 0t24 0M94 58q12-9 24 0t24 0M88 74q12-9 24 0t24 0">
+</path>
+</g>
+<circle data-dc-tpl="96" cx="50" cy="50" r="47" fill="#0A1240">
+</circle>
+<circle data-dc-tpl="97" cx="50" cy="50" r="40" fill="none" stroke="#FFD45E" stroke-width="2.500">
+</circle>
+</svg>
+<b data-dc-tpl="98" style="position: absolute; inset: 0px; display: grid; place-items: center; font-weight: 600; font-size: 23px; line-height: 1; letter-spacing: -0.02em; color: rgb(255, 212, 94);">
+<span class="sc-interp">4,0</span>
+</b>
+</span>
+</button>
+<button data-dc-tpl="99" type="button" id="z_nonna" aria-label="Nonna speelt vals, Italië 1995" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="101" src="../beeld/a-nonna.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 1;">
+<span data-dc-tpl="102" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="103" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Italië</span>
+<span data-dc-tpl="104">1995</span>
+</span>
+</button>
+<button data-dc-tpl="118" type="button" id="z_lepels" aria-label="Negen lepels, Japan 2003" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="120" src="../beeld/a-lepels.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 0.5;">
+<span data-dc-tpl="121" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="122" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Japan</span>
+<span data-dc-tpl="123">2003</span>
+</span>
+<span data-dc-tpl="130" style="position: absolute; display: block; width: 58px; height: 58px; left: 12px; top: 48px; transform: rotate(-14deg);">
+<svg data-dc-tpl="131" viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block; overflow: visible;">
+<g data-dc-tpl="132" fill="none" stroke="#0A1240" stroke-width="5" stroke-linecap="round">
+<path data-dc-tpl="133" d="M88 26q12-9 24 0t24 0M94 42q12-9 24 0t24 0M94 58q12-9 24 0t24 0M88 74q12-9 24 0t24 0">
+</path>
+</g>
+<circle data-dc-tpl="134" cx="50" cy="50" r="47" fill="#0A1240">
+</circle>
+<circle data-dc-tpl="135" cx="50" cy="50" r="40" fill="none" stroke="#FFD45E" stroke-width="2.500">
+</circle>
+</svg>
+<b data-dc-tpl="136" style="position: absolute; inset: 0px; display: grid; place-items: center; font-weight: 600; font-size: 23px; line-height: 1; letter-spacing: -0.02em; color: rgb(255, 212, 94);">
+<span class="sc-interp">4,3</span>
+</b>
+</span>
+</button>
+<button data-dc-tpl="137" type="button" id="z_goudvis" aria-label="De goudvis zwijgt, Spanje 1962" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="139" src="../beeld/a-goudvis.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 1;">
+<span data-dc-tpl="140" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="141" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Spanje</span>
+<span data-dc-tpl="142">1962</span>
+</span>
+</button>
+<button data-dc-tpl="156" type="button" id="z_meer" aria-label="Het roze meer, Senegal 2009" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: rgb(5, 10, 46);">
+<span data-dc-tpl="163" style="display: grid; place-content: center; justify-items: center; gap: 7px; height: 160px; padding: 0px 6px; text-align: center; font-size: 15px; line-height: 1.25; color: rgb(157, 172, 227);">
+<svg data-dc-tpl="164" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto; color: rgb(134, 168, 255);">
+<path data-dc-tpl="165" d="M6.500 3.500h11a1 1 0 0 1 1 1v16l-6.500-4-6.500 4v-16a1 1 0 0 1 1-1z">
+</path>
+</svg>
+<span data-dc-tpl="166">Het roze meer</span>
+</span>
+</button>
+<button data-dc-tpl="175" type="button" id="z_thee" aria-label="Theepauze, Engeland 1974" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="177" src="../beeld/a-thee.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 0.5;">
+<span data-dc-tpl="178" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="179" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Engeland</span>
+<span data-dc-tpl="180">1974</span>
+</span>
+<span data-dc-tpl="187" style="position: absolute; display: block; width: 58px; height: 58px; left: 12px; top: 48px; transform: rotate(-14deg);">
+<svg data-dc-tpl="188" viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block; overflow: visible;">
+<g data-dc-tpl="189" fill="none" stroke="#0A1240" stroke-width="5" stroke-linecap="round">
+<path data-dc-tpl="190" d="M88 26q12-9 24 0t24 0M94 42q12-9 24 0t24 0M94 58q12-9 24 0t24 0M88 74q12-9 24 0t24 0">
+</path>
+</g>
+<circle data-dc-tpl="191" cx="50" cy="50" r="47" fill="#0A1240">
+</circle>
+<circle data-dc-tpl="192" cx="50" cy="50" r="40" fill="none" stroke="#FFD45E" stroke-width="2.500">
+</circle>
+</svg>
+<b data-dc-tpl="193" style="position: absolute; inset: 0px; display: grid; place-items: center; font-weight: 600; font-size: 23px; line-height: 1; letter-spacing: -0.02em; color: rgb(255, 212, 94);">
+<span class="sc-interp">3,8</span>
+</b>
+</span>
+</button>
+<button data-dc-tpl="194" type="button" id="z_wol" aria-label="Huis van wol, Estland 2016" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="196" src="../beeld/a-wol.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 1;">
+<span data-dc-tpl="197" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="198" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Estland</span>
+<span data-dc-tpl="199">2016</span>
+</span>
+</button>
+<button data-dc-tpl="213" type="button" id="z_kapper" aria-label="De laatste kapper, Turkije 1991" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="215" src="../beeld/a-kapper.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 1;">
+<span data-dc-tpl="216" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="217" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Turkije</span>
+<span data-dc-tpl="218">1991</span>
+</span>
+</button>
+<button data-dc-tpl="232" type="button" id="z_schaap" aria-label="Schaap acht, Schotland 2021" style="position: relative; display: block; padding: 7px 6px 0px; height: 174px; overflow: hidden; background: none;">
+<img data-dc-tpl="234" src="../beeld/a-schaap.webp" alt="" style="display: block; width: 100%; height: 141px; object-fit: cover; opacity: 1;">
+<span data-dc-tpl="235" style="display: flex; justify-content: space-between; gap: 3px; margin-top: 3px; font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: -0.015em; color: rgb(10, 18, 64);">
+<span data-dc-tpl="236" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Schotland</span>
+<span data-dc-tpl="237">2021</span>
+</span>
+</button>
+</div>
+<span data-dc-tpl="251" aria-hidden="true" style="position: absolute; top: -3.75px; bottom: -3.75px; left: 0%; width: 7.5px; margin-left: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px no-repeat round; pointer-events: none;">
+</span>
+<span data-dc-tpl="252" aria-hidden="true" style="position: absolute; top: -3.75px; bottom: -3.75px; left: 33.333%; width: 7.5px; margin-left: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px no-repeat round; pointer-events: none;">
+</span>
+<span data-dc-tpl="253" aria-hidden="true" style="position: absolute; top: -3.75px; bottom: -3.75px; left: 66.667%; width: 7.5px; margin-left: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px no-repeat round; pointer-events: none;">
+</span>
+<span data-dc-tpl="254" aria-hidden="true" style="position: absolute; top: -3.75px; bottom: -3.75px; left: 100%; width: 7.5px; margin-left: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px no-repeat round; pointer-events: none;">
+</span>
+<span data-dc-tpl="255" aria-hidden="true" style="position: absolute; left: -3.75px; right: -3.75px; top: 0%; height: 7.5px; margin-top: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px round no-repeat; pointer-events: none;">
+</span>
+<span data-dc-tpl="256" aria-hidden="true" style="position: absolute; left: -3.75px; right: -3.75px; top: 33.333%; height: 7.5px; margin-top: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px round no-repeat; pointer-events: none;">
+</span>
+<span data-dc-tpl="257" aria-hidden="true" style="position: absolute; left: -3.75px; right: -3.75px; top: 66.667%; height: 7.5px; margin-top: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px round no-repeat; pointer-events: none;">
+</span>
+<span data-dc-tpl="258" aria-hidden="true" style="position: absolute; left: -3.75px; right: -3.75px; top: 100%; height: 7.5px; margin-top: -3.75px; background: radial-gradient(circle, rgb(5, 10, 46) 2.3px, transparent 2.8px) 0px 0px / 7.5px 7.5px round no-repeat; pointer-events: none;">
+</span>
+</div>
+<div data-dc-tpl="259" style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 15px 1px 14px; font-size: 15px; color: rgb(74, 87, 150);">
+<span data-dc-tpl="260">Week 52</span>
+<span data-dc-tpl="261">Maandag een nieuw vel</span>
+</div>
+</section>
+<div data-dc-tpl="262" style="display: flex; align-items: center; justify-content: flex-end; margin-top: 8px;">
+<button data-dc-tpl="263" type="button" style="min-height: 44px; font-weight: 500; color: rgb(134, 168, 255);">Vorige vellen</button>
+</div>
+</main>
+<nav data-dc-tpl="264" aria-label="Tabs" style="position: sticky; bottom: 0px; z-index: 5; flex: 0 0 auto; display: flex; margin-top: auto; padding: 0px 8px 14px; background: rgb(5, 10, 46); border-top: 1px solid rgb(34, 50, 127);">
+<a data-dc-tpl="265" href="#top" aria-label="Start" aria-current="page" style="flex: 1 1 0%; display: grid; place-items: center; height: 50px; box-sizing: border-box; margin-top: -1px; border-top: 3px solid rgb(134, 168, 255); color: rgb(238, 242, 255);">
+<svg data-dc-tpl="266" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="267" d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z">
+</path>
+</svg>
+</a>
+<a data-dc-tpl="268" href="Keuze-Ontdek.dc.html" aria-label="Ontdek" style="flex: 1 1 0%; display: grid; place-items: center; height: 50px; box-sizing: border-box; margin-top: -1px; border-top: 3px solid transparent; color: rgb(157, 172, 227);">
+<svg data-dc-tpl="269" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<circle data-dc-tpl="270" cx="12" cy="12" r="9">
+</circle>
+<path data-dc-tpl="271" d="m15.6 8.4-2.2 5-5 2.2 2.2-5z">
+</path>
+</svg>
+</a>
+<a data-dc-tpl="272" href="Keuze-Zoeken.dc.html" aria-label="Zoeken" style="flex: 1 1 0%; display: grid; place-items: center; height: 50px; box-sizing: border-box; margin-top: -1px; border-top: 3px solid transparent; color: rgb(157, 172, 227);">
+<svg data-dc-tpl="273" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<circle data-dc-tpl="274" cx="11" cy="11" r="7">
+</circle>
+<path data-dc-tpl="275" d="m20 20-3.5-3.5">
+</path>
+</svg>
+</a>
+<a data-dc-tpl="276" href="Keuze-Vrienden.dc.html" aria-label="Vrienden" style="flex: 1 1 0%; display: grid; place-items: center; height: 50px; box-sizing: border-box; margin-top: -1px; border-top: 3px solid transparent; color: rgb(157, 172, 227);">
+<svg data-dc-tpl="277" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<circle data-dc-tpl="278" cx="9" cy="8.5" r="3.5">
+</circle>
+<path data-dc-tpl="279" d="M2.5 20a6.5 6.5 0 0 1 13 0">
+</path>
+<path data-dc-tpl="280" d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.500 5.800">
+</path>
+</svg>
+</a>
+<a data-dc-tpl="281" href="Keuze-Profiel.dc.html" aria-label="Profiel" style="flex: 1 1 0%; display: grid; place-items: center; height: 50px; box-sizing: border-box; margin-top: -1px; border-top: 3px solid transparent; color: rgb(157, 172, 227);">
+<svg data-dc-tpl="282" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<circle data-dc-tpl="283" cx="12" cy="8" r="4">
+</circle>
+<path data-dc-tpl="284" d="M4.500 20.500a7.500 7.500 0 0 1 15 0">
+</path>
+</svg>
+</a>
+</nav>
+<div data-dc-tpl="286" role="dialog" aria-modal="true" aria-label="Tot de vos komt" style="position: fixed; inset: 0px; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; max-width: 430px; margin: 0px auto; padding: 16px 24px 24px;">
+<button data-dc-tpl="287" type="button" aria-label="Terug op het vel" style="position: absolute; inset: 0px; background: rgba(5, 10, 46, 0.965); animation: 0.2s ease 0s 1 normal none running komop;">
+</button>
+<div data-dc-tpl="288" style="position: relative; --dx: -108px; --dy: -42px; transform: rotate(-2deg); animation: 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0s 1 normal none running pak;">
+<div data-dc-tpl="289" class="zegel" style="width: min(246px, 29.5vh);">
+<img data-dc-tpl="290" src="../beeld/a-vos.webp" alt="" style="display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover;">
+<span data-dc-tpl="291" style="display: flex; justify-content: space-between; margin-top: 7px; padding: 0px 1px; font-weight: 500; font-size: 18px; line-height: 1.3; color: rgb(10, 18, 64);">
+<span data-dc-tpl="292">
+<span class="sc-interp">Finland</span>
+</span>
+<span data-dc-tpl="293">
+<span class="sc-interp">1987</span>
+</span>
+</span>
+</div>
+<span data-dc-tpl="295" style="position: absolute; display: block; width: 124px; height: 124px; right: 46px; top: 56%; transform: rotate(-14deg); animation: 0.32s ease-out 0s 1 normal none running klap;">
+<svg data-dc-tpl="296" viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block; overflow: visible;">
+<g data-dc-tpl="297" fill="none" stroke="#0A1240" stroke-width="5" stroke-linecap="round">
+<path data-dc-tpl="298" d="M88 26q12-9 24 0t24 0M94 42q12-9 24 0t24 0M94 58q12-9 24 0t24 0M88 74q12-9 24 0t24 0">
+</path>
+</g>
+<circle data-dc-tpl="299" cx="50" cy="50" r="47" fill="#0A1240">
+</circle>
+<circle data-dc-tpl="300" cx="50" cy="50" r="40" fill="none" stroke="#FFD45E" stroke-width="2.500">
+</circle>
+</svg>
+<b data-dc-tpl="301" style="position: absolute; inset: 0px; display: grid; place-items: center; font-weight: 600; font-size: 48px; line-height: 1; letter-spacing: -0.02em; color: rgb(255, 212, 94);">
+<span class="sc-interp">4,0</span>
+</b>
+</span>
+</div>
+<div data-dc-tpl="302" style="position: relative; width: 100%; margin-top: 18px; text-align: center; animation: 0.3s ease 0.1s 1 normal both running komop;">
+<h3 data-dc-tpl="303" style="margin: 0px; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em;">
+<span class="sc-interp">Tot de vos komt</span>
+</h3>
+<p data-dc-tpl="304" style="margin: 7px 0px 0px; font-size: 18px; line-height: 1.35;">
+<span class="sc-interp">Een oude man zet elke avond het licht aan voor een vos.</span>
+</p>
+<p data-dc-tpl="305" style="margin: 5px 0px 0px; font-size: 16px; color: rgb(157, 172, 227);">
+<span class="sc-interp">Drama van Aino Laine, 1 uur en 36 minuten</span>
+</p>
+<p data-dc-tpl="306" id="s1-cijfer" style="margin: 15px 0px 0px; font-size: 16px;">
+<span class="sc-interp">Jouw cijfer</span>
+</p>
+<div data-dc-tpl="307" role="group" aria-labelledby="s1-cijfer" style="display: flex; justify-content: center; margin-top: 1px;">
+<button data-dc-tpl="308" type="button" aria-label="1 van de 5 sterren" aria-pressed="false" style="display: grid; place-items: center; width: 48px; height: 48px;">
+<svg data-dc-tpl="309" viewBox="0 0 24 24" width="30" height="30" fill="#FFD45E" aria-hidden="true" style="display: block;">
+<path data-dc-tpl="310" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>
+</button>
+<button data-dc-tpl="311" type="button" aria-label="2 van de 5 sterren" aria-pressed="false" style="display: grid; place-items: center; width: 48px; height: 48px;">
+<svg data-dc-tpl="312" viewBox="0 0 24 24" width="30" height="30" fill="#FFD45E" aria-hidden="true" style="display: block;">
+<path data-dc-tpl="313" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>
+</button>
+<button data-dc-tpl="314" type="button" aria-label="3 van de 5 sterren" aria-pressed="false" style="display: grid; place-items: center; width: 48px; height: 48px;">
+<svg data-dc-tpl="315" viewBox="0 0 24 24" width="30" height="30" fill="#FFD45E" aria-hidden="true" style="display: block;">
+<path data-dc-tpl="316" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>
+</button>
+<button data-dc-tpl="317" type="button" aria-label="4 van de 5 sterren" aria-pressed="true" style="display: grid; place-items: center; width: 48px; height: 48px;">
+<svg data-dc-tpl="318" viewBox="0 0 24 24" width="30" height="30" fill="#FFD45E" aria-hidden="true" style="display: block;">
+<path data-dc-tpl="319" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>
+</button>
+<button data-dc-tpl="320" type="button" aria-label="5 van de 5 sterren" aria-pressed="false" style="display: grid; place-items: center; width: 48px; height: 48px;">
+<svg data-dc-tpl="321" viewBox="0 0 24 24" width="30" height="30" fill="#3A4DB0" aria-hidden="true" style="display: block;">
+<path data-dc-tpl="322" d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z">
+</path>
+</svg>
+</button>
+</div>
+<div data-dc-tpl="323" style="display: flex; gap: 8px; margin-top: 6px;">
+<button data-dc-tpl="324" type="button" aria-pressed="false" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; box-sizing: border-box; padding: 0px 16px; border-radius: 8px; font-weight: 600; font-size: 17px; background: rgb(134, 168, 255); color: rgb(5, 10, 46); flex: 1 1 0%;">
+<svg data-dc-tpl="330" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex: 0 0 auto;">
+<path data-dc-tpl="331" d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span data-dc-tpl="332">Kijklijst</span>
+</button>
+<button data-dc-tpl="333" type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; box-sizing: border-box; border-radius: 8px; font-weight: 600; font-size: 17px; background: rgb(19, 31, 107); color: rgb(238, 242, 255); flex: 1 1 0%; padding: 0px 6px; white-space: nowrap;">Terug op het vel</button>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

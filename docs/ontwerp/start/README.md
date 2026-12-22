@@ -1,0 +1,90 @@
+# Start met postzegels: ontwerp en bouwplan
+
+Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te plakken staat in [prompt-start.md](../../prompt-start.md).
+
+## Wat Laurens wil
+
+- De **Top 10** blijft precies zoals hij nu in de app staat.
+- Eronder komt één vel postzegels met **Fillem favorites**. Alle andere rijen met films gaan weg, ook "Je maand".
+- De zinnen "Je zag er 4 uit deze top 10" (ook "Je zag er nog geen…") en "Je zag er 2 van dit vel" komen er **niet** in. De knoppen "Snel cijfers geven" en "Vorige vellen" blijven rechts staan.
+- Verder bouwen zoals getekend.
+
+## Stand
+
+- [x] 0. Ontwerp gekozen en hier neergezet
+- [ ] 1. Het vel op Start, de oude rijen weg
+- [ ] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
+- [ ] 3. Vorige vellen
+- [ ] 4. Nalopen, documenten bijwerken, versie ophogen
+
+## Bestanden
+
+| Bestand | Wat |
+| --- | --- |
+| `foto/1-top10.webp`, `foto/2-vel.webp` | Start bovenaan, en het vel |
+| `foto/3-zegel.webp`, `foto/4-zegel-gezien.webp` | Een zegel los van het vel, zonder en met jouw cijfer |
+| `vel.html`, `zegel.html`, `zegel-gezien.html` | Dezelfde standen als kale HTML, 390 breed: de bron voor maten, kleuren en teksten. De animaties `pak`, `komop` en `klap` en de tandjes (`.zegel`) staan in het `<style>`-blok bovenaan |
+
+De Top 10 in deze HTML is een kopie van de oude schets. Neem daar niets uit over: de app is de bron. De films zijn verzonnen; in de app staan echte posters. Leesregels voor de schetsen: [README van het ontwerp](../README.md).
+
+## Hoe het werkt
+
+**Het vel.** Negen films, 3 bij 3. Elke week een ander vel, vanaf maandag 00:00 (dat doet `homeFetch('favorites')` al). Het vel staat de hele week vast: een film die je deze week een cijfer geeft, blijft staan. Een zegel heeft drie standen:
+
+| Stand | Wanneer | Beeld |
+| --- | --- | --- |
+| Heel | gewoon | poster, land en jaar |
+| Weg | op je kijklijst en nog niet gezien | donker gat met boekenlegger en titel |
+| Gestempeld | gezien | poster op halve sterkte, stempel met jouw cijfer in geel. Gezien zonder cijfer: stempel met een vinkje |
+
+**De zegel los.** Een tik laat de zegel vanaf zijn plek naar voren komen, over een donkere laag. Eronder: titel, eerste zin van de beschrijving, "genre van regisseur, speelduur", sterren, Kijklijst en Terug op het vel.
+
+**Vorige vellen.** De knop in de schets deed nog niets en het scherm is niet getekend. Zie stap 3.
+
+## Keuzes die al gemaakt zijn (door Claude, Laurens mag ze omdraaien)
+
+- **Welke films op het vel:** de eerste negen van de pagina van die week die je nog niet gezien had vóór de maandag van dat vel. Vergelijk daarvoor `at` van de kijkbeurten, niet de datum `d` (die kan leeg zijn of in het verleden liggen). Minder dan negen over: volgende pagina erbij. Zo heeft elk toestel hetzelfde vel en hoeft er niets extra's in het account.
+- **Naar het filmscherm:** een tik op de losse zegel opent de film. Dat stond niet in de schets, maar anders kom je nergens meer bij streaming, cast en trailers.
+- **Sterren:** zoals op het filmscherm: tikken geeft halve sterren, vegen gaat per 0,1. De schets kon alleen hele, maar toont wel 4,3.
+- **Bewaren:** een nieuw cijfer wordt een kijkbeurt **zonder datum**, net als bij Snel raten, want je weet niet wanneer iemand de film zag. Zo blijft het jaaroverzicht kloppen. De film gaat dan van de kijklijst. Heeft de film al een cijfer, dan verandert dat van de laatste kijkbeurt; datum en review blijven staan.
+- **Vergissing:** tik je hetzelfde cijfer nog eens aan, dan gaat het weg, maar alleen als het de enige kijkbeurt is, zonder datum en zonder review. Stond de film op de kijklijst, dan komt hij daar terug.
+- **Land:** korte naam (`Intl.DisplayNames` met `style: 'short'`, dus VS en VK). Geen land bekend: alleen het jaar.
+- **Weeknummer:** het gewone kalendernummer (ISO). `weekNr()` in `core/tijd.js` telt vanaf 5 januari 2026 en is dus niet te tonen.
+
+## Waar het in de code zit
+
+- `src/features/start/`: `screen.js` (volgorde), `top10.js` (zin onder de Top 10), `planken.js` (alle rijen), `logic.js` (ophalen), `kies.js` (pure keuzes, getest in `test/startfilms.test.js`), `foryou.js` ("Voor jou", "Je maand" en `favFilms`), `style.css`, `nl.json`, `en.json`.
+- Hergebruik: `want`/`META` (filmgegevens), `overOf` en `toggleWatch` (`film/logic.js`), `docFor`, `saveDoc`, `recompute` (`core/films.js`), `pimg` (`film/parts.js`), `cijferBij`, `halveBij`, `sterrenVulling`, `vulSterren` (`ui/stars.js`), `fmtR`, `fmtDuur`, `landNaam`, `feedback`. Een kijkbeurt zonder datum: `act()` in `snelraten/logic.js`.
+
+**Valkuilen**
+
+- **Het land komt nog niet binnen.** `fullOf` (`core/tmdb/map.js`) bewaart het niet, en de server filtert het eruit (`supabase/functions/tmdb/compact.js`). Voeg `origin_country` op beide plekken toe; `test/tmdb-functie.test.js` vergelijkt ze. In de iOS-app verschijnt het land pas als de functie `tmdb` opnieuw op de server is gezet. Dat mag alleen met een ja van Laurens. Tot die tijd moet het vel er met alleen het jaar ook goed uitzien. Films die al volledig bewaard zijn, hebben ook nog geen land: laat ze voor het vel één keer verversen, zonder dat het blijft herhalen als de server geen land geeft.
+- `favFilms` in `foryou.js` wordt door Profiel gebruikt: verplaatsen, niet weggooien.
+- `film/stars.js` en `#srow` horen bij het open filmscherm (`cur()`). Gebruik voor de zegel een eigen rij met de gedeelde rekenfuncties, zoals Snel raten.
+- `S.ver`, `buildTab` en `zetHtml`: Start tekent opnieuw als er gegevens binnenkomen. De losse zegel en zijn animatie mogen dan niet opnieuw beginnen, en het vel mag niet knipperen.
+- Donkere tekst op licht papier is nieuw in de app: maak eigen variabelen in `tokens.css` (papier `#EEF2FF`, inkt `#0A1240`, zachte inkt `#4A5796`). `--kleur-papier` bestaat al en is van meldingen.
+- `registerReleaseDate(soonDateOf)`: het filmscherm haalde de bioscoopdatum ook uit de rij "Binnenkort". Zonder die rij blijft alleen het filter in Zoeken over als bron. Schrijf dat in `docs/later.md`.
+
+## Stap 1: het vel op Start
+
+- Het vel onder de Top 10, met de drie standen. Tijdens laden plaatshouders in dezelfde maten; geen verbinding en niets bewaard: het oude gedrag (`laatstLijst`). Welkom voor nieuwe gebruikers blijft.
+- De twee zinnen weg, de knop rechts.
+- De oude rijen weg, met alles wat alleen daarvoor bestond: ophalen, `meerFilms`, `RIJ`, teksten, CSS en tests. Kijk met grep of iets nog ergens anders gebruikt wordt (`seizoenen.js`, `zetRijen`, `data-wrapped`). Diensten kiezen blijft bereikbaar via Kijklijst en Instellingen. De oude bewaarde lijsten (`kb-t-home-new`, `-cinema`, `-soon`, `-season`) kunnen bij `OUDE_SLEUTELS` in `core/tmdb/bewaar.js`. Raak geen andere opslag aan.
+
+## Stap 2: de zegel los
+
+- Zoals `foto/3` en `foto/4`. Dicht met de knop, een tik ernaast en Escape; daarna staat de focus weer op dezelfde zegel, en het vel toont meteen de nieuwe stand.
+- De beschrijving is vaak lang: alleen de eerste zin, hooguit drie regels. Geen beschrijving, regisseur of speelduur: dat deel weglaten.
+- Kijklijst en cijfer bewaren meteen, met de bestaande trillingen. Mislukt bewaren: terug naar de oude stand, met de bestaande melding.
+
+## Stap 3: vorige vellen
+
+- De knop opent een scherm met de vorige vellen onder elkaar, nieuwste eerst, hooguit acht, elk met zijn weeknummer. Een zegel daarin werkt hetzelfde als op Start.
+- Welke pagina bij een week hoort, volgt uit `beginPagina(weekNr(...))`, dus vorige vellen zijn er meteen en niet pas na een week. Haal een vel pas op als het in beeld komt. Bewaren met een eigen `kb-t-…`-sleutel en `at` per vel (6-maandenregel).
+
+## Stap 4: nalopen
+
+- Foto's van de app naast `foto/`, op 360, 375, 390 en 430 breed, met grote letters (`--letters=130`) en in het Engels. Voeg de losse zegel en de vorige vellen toe aan `tools/rooktest/schermen.mjs`.
+- Proberen: cijfer geven, wijzigen en weghalen, kijklijst aan en uit, openen vanaf elke hoek van het vel, zonder internet, met 'Verminder beweging', en een lege bibliotheek.
+- Elk raakvlak minstens 44 bij 44. Elke zegel heeft een naam voor VoiceOver met titel, land, jaar en stand.
+- Bijwerken: `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md` (Fillem favorites, Plank, en Vel, Zegel en Stempel erbij), `docs/stand-van-de-code.md`, `docs/stijl.md`, `docs/ontwerp/README.md` en de alinea over Start in `CLAUDE.md`. `VERSION` naar het volgende nummer.
