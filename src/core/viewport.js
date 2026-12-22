@@ -3,6 +3,7 @@
 import { $ } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
 import { werk } from './meting/index.js';
+import { topS } from './sheets.js';
 
 /** f, maar gemeten als werk (opstartmeting, alleen met flags.meten). */
 const gemeten = (naam, f) => (...a) => { const klaar = werk(naam); try { return f(...a) } finally { klaar() } };
@@ -22,11 +23,16 @@ const kbFit=gemeten('toetsenbord',function(){
   const vv=window.visualViewport;if(!vv)return;
   const html=document.documentElement;
   const full=document.body.getBoundingClientRect().height;
-  let k=Math.round(full-vv.height-vv.offsetTop);
+  const bord=full-vv.height;   // zo hoog is het toetsenbord; offsetTop is hoe ver iOS het scherm omhoog schoof
   const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
-  if(k<80||!typing||document.querySelector('#panel.tall')||(typeof DEV!=='undefined'&&DEV))k=0;
-  html.style.setProperty('--kbd',k+'px');html.classList.toggle('kbd',k>0);
-  if(k>0){if(window.scrollY)window.scrollTo(0,0);
+  const open=bord>=40&&!!typing&&!(typeof DEV!=='undefined'&&DEV);
+  // een gesprek (desc.onder) dat onderaan stond, blijft onderaan: anders verdwijnen de laatste berichten achter het toetsenbord
+  const p=document.querySelector('#panel'),volg=!!topS()?.onder&&p.scrollHeight-p.scrollTop-p.clientHeight<40;
+  html.style.setProperty('--kbd',(open?Math.max(0,Math.round(bord-vv.offsetTop)):0)+'px');html.classList.toggle('kbd',open);
+  // iOS schuift bij het openen het hele scherm omhoog. Terugzetten; lukt dat niet, dan begint het venster lager (.sheet), zodat de kop in beeld blijft.
+  html.style.setProperty('--kbtop',(open?Math.max(0,Math.round(vv.offsetTop)):0)+'px');
+  if(volg)p.scrollTop=p.scrollHeight;
+  if(open){if(window.scrollY||vv.offsetTop>0)window.scrollTo(0,0);
     clearTimeout(kbFitT);kbFitT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
 });
 let kbFitT=0;

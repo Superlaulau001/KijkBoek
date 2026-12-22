@@ -106,7 +106,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 9 Groepen (12.8, 22 december 2026)
 - [x] 10 Echte versie (12.8, 22 december 2026)
 - [x] 11 Echte groepen (12.8, 22 december 2026)
-- [ ] 12 Afronden
+- [x] 12 Afronden (12.9, 22 december 2026)
 
 ## Eigen keuzes
 
@@ -150,6 +150,10 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 11: gaat de laatste beheerder weg, dan wordt wie er het langst in zit beheerder.
 - 11: in een groep kun je op ieders naam tikken, ook als je geen vrienden bent; zo kun je iemand vragen.
 - 11: iemand uit de groep halen of beheerder maken kan de server, maar heeft nog geen knop (`docs/later.md`).
+- 12: Instellingen, je diensten, een lijst, een maker, reviews, het jaaroverzicht en het logboek zijn een heel scherm met een kop en de tabbalk eronder, net als Samen. Een knop "Klaar" of "Sluiten" is daar weg: terug doet hetzelfde.
+- 12: het hart van een maker staat rechtsboven in de kop, net als bij een film.
+- 12: heb je een account, dan staat bij Instellingen "Je films staan veilig op je account."
+- 12: is een venster open, dan slaat VoiceOver het scherm eronder over.
 
 ## Voor Laurens
 
@@ -158,6 +162,8 @@ Wat akkoord of een blik van Laurens vraagt. Vul aan tijdens het bouwen.
 - `git push` van branch `fase1`.
 - Echte groepen uitrollen: migratie 24 en de Edge Function `meldingen-mail` (kent nu ook "groep"), eerst op het testproject en dan op het echte, en pas daarna de vlaggen.
 - Ontdek, Instellingen, inloggen en snel raten hebben alleen de nieuwe kleuren en letters. Wil Laurens daar ook ontwerpen voor?
+- Mogen deze ongebruikte bestanden weg: `src/core/rating-color.js` (met test en de kleuren `--cijfer-*`), `src/ui/filmcard.js` en `src/ui/shelf.js`?
+- Geblokkeerde mensen in dezelfde groep: goed zo, of moet een van de twee de groep uit?
 
 ## Eindverslag
 

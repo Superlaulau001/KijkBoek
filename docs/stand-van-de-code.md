@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 11.10, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 12.9, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,15 +28,15 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| Stijl **Aangeplakt** (11.0–11.10): kleuren Openlucht, letter Lalezar, balk en tabbalk, je cijfer linksboven op het affiche, en de nieuwe indeling van Start, Ontdek, Profiel en Vrienden | [stijl.md](stijl.md), `ui/affiche.js`, `ui/balk.js`, `features/start`, `features/profiel`, `features/vrienden/samen*.js` | 🧪 Getest in de browser (rooktest nl, en, v2) en bekeken in de iOS-simulator; nog op de iPhone voelen |
+| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, KijkBoek favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, zes onderdelen), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**
 - **Profiel** is één begrip (zie GLOSSARY): de tab met je films, je getallen, kijklijst, lijsten, favoriete makers en
   jaaroverzicht, en in fase 2 ook wat anderen van je zien. Intern heet de tab sinds 11 december ook `profiel`
   (was `cijfers`).
-- **Het uiterlijk is nog het oude** (`src/styles/oud.css`, één groot bestand). De ontwerpfase komt nog. Nieuwe
-  onderdelen gebruiken wel al `tokens.css`.
+- **Oude opmaak:** in `src/styles/oud.css` staat nog wat meer schermen delen (knoppen, velden, rijen, vensters). Wat bij
+  één functie hoort, staat in de `style.css` van die functie.
 
 ---
 
@@ -68,10 +68,10 @@ is per functie opgedeeld.
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
-| Tab Vrienden met **nepmensen en nepchats** | `features/vrienden` (`flags.vriendenDemo` aan) | 🧪 Alleen een voorbeeld; niets komt van een server. Uit vóór de App Store; `RELEASE=1 npm run regels` controleert dat. |
+| Tab Vrienden in het nieuwe ontwerp, met **verzonnen mensen**: Activiteiten, Chat, Groepen, Ongelezen, Samen en de zaal | `features/vrienden/demo/` en `demo/bron.js` (`flags.vriendenDemo` aan) | 🧪 Alleen een voorbeeld; niets komt van een server. Uit vóór de App Store; `RELEASE=1 npm run regels` controleert dat. |
 | Uitnodigen via de deelknop, zonder kapotte link (N1) | `features/vrienden/index.js`, `APP_LINK` in `src/app.config.js` (nog leeg) | 🟡 Deelt alleen tekst tot er een App Store-link is. |
 | Activiteitstekst zonder hij/zij (N2) | `features/vrienden/nl.json` ("wil … zien") | ✅ |
-| Avatar met een vaste kleur per persoon (N3) | `ui/avatar.js` | ✅ Nu alleen gebruikt door de demo. |
+| Avatar met een vaste kleur per persoon (N3) | `ui/avatar.js` | ✅ |
 | Eén plek voor voorgrond, achtergrond en internet (N4) | `core/levensloop.js` | ✅ In gebruik (sync, Start, maatje enz.). Later ook om de chatverbinding aan en uit te zetten. Nog te testen op de iPhone. |
 | Afspraken voor gedeelde gegevens (N5) | `core/gedeeld/README.md` | ✅ Sinds S1 ook code: `profiel.js`, `naam.js`. |
 | Regels: Supabase op één plek; eigen en gedeelde gegevens apart (N6) | `tools/check-regels.mjs` (regels 4 en 4b) | ✅ |
@@ -135,13 +135,13 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- | --- |
 | Het maatje (klapper of spoel) | `ui/mascotte/`, `features/mascotte` (`flags.mascotte`, `mascottePlekken`), [mascotte.md](mascotte.md) | 🧪 Aan om te testen; waar hij verschijnt is nog voorlopig. |
 | Groet van het maatje: bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag; stil bij Beweging verminderen | `features/mascotte/groet.js` (`flags.maatjeGroet`) | 🧪 Aan om te testen (10.39). |
-| Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; waar hij in beeld komt, beslissen we in de ontwerpfase. |
+| Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; de naam staat nog nergens in beeld. |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Opstartmeting: de eerste 30 s na het openen (momenten, haperingen met het werk dat toen liep, tikken en typen), te bekijken en delen in Instellingen; per hapering of de app zelf bezet was of iOS (hartslag, 10.48) | `core/meting`, `features/meting` (`flags.meten` aan), WebKit-scenario `opstart` | 🧪 Alleen om te testen (10.47); uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 430 unit-tests, hook na elke bewerking | `tools/rooktest/`, `test/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 509 unit-tests, 754 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 
@@ -149,10 +149,10 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
-2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 (zie hierboven); de database daarvan (migratie 7–23) staat op het testproject én op het echte project; alle vlaggen staan nog uit.
+2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 (zie hierboven); de database daarvan (migratie 7–23) staat op het testproject én op het echte project; alle vlaggen staan nog uit. Groepen (S8a, migratie 24) staan nog op geen enkele database. De echte versie van Vrienden gebruikt dezelfde schermen als het voorbeeld en is getest met een nepserver (`probeer.mjs --echt`), niet met echte accounts.
 3. **Release-vlaggen staan nog aan:** `devBackup`, `vriendenDemo` en `meten`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
 4. **Het privacybeleid is een concept** met invulplekken. Profielen, vrienden, reviews, activiteit, chat, groepen en moderatie staan erin; pushtokens nog niet.
-5. **Het uiterlijk is voorlopig** (oud.css). De ontwerpfase komt nog.
+5. **Vier schermen hebben nog geen eigen ontwerp:** Ontdek, Instellingen, inloggen en snel raten. Ze hebben wel de nieuwe kleuren en letters.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
 7. **Nog niet besloten:** de keuzes voor deel D (backups, foutmeldingen, Apple-inlog, e-maildomein). De 8 keuzes van

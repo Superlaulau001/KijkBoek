@@ -21,8 +21,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.
-- **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. **Strook**: wit papier over een affiche met een datum, of een melding. Zie [stijl.md](stijl.md).
-- **Balk**: het gekleurde vlak bovenaan met alleen de knoppen van het scherm.
+- **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. Een datum op een affiche is een klein wit vlakje linksonder. Zie [stijl.md](stijl.md).
+- **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
 
 ## Ontdekken
@@ -30,6 +30,10 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Ontdek**: één pagina met films die je anders niet snel vindt. In Nederland bepaalt de ontwikkelaar zelf alles
   wat erop staat.
 - **Plank**: een rij op Ontdek of Start met een titel (bijv. "Nieuw talent").
+- **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
+  jij al zag; het cijfer op de poster is dan dat van jou.
+- **KijkBoek favorites**: op Start, goede maar minder bekende films die je nog niet zag. We tonen nooit waarom of met welke
+  score. In teksten staat de naam van de app erin via `{app}`.
 - **Ontdek-item**: één ding op een plank: een TMDB-film óf een makers-item.
 - **Makers-item**: een film van een (jonge) maker die niet op TMDB hoeft te staan. De maker stuurt de gegevens op
   en de ontwikkelaar voert ze zelf in, pas na schriftelijke toestemming van de maker. Je kunt een makers-film op je
@@ -41,10 +45,17 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 
 - **Vriend**: iemand met wie je wederzijds bevriend bent: jullie zeiden allebei ja. Er is nooit eenzijdig volgen.
 - **Vriendschapsverzoek**: de vraag om vrienden te worden; de ander kan ja of nee zeggen.
-- **Activiteit**: wat je vrienden kijken en beoordelen.
+- **Activiteiten**: de eerste knop op Vrienden: wat je vrienden (of de mensen in een groep) kijken, beoordelen en bewaren.
+  Eén regel daarvan is een activiteit.
+- **Samen**: de pagina over jou en één vriend: welke films jullie allebei zagen, hoe jullie sterren verschillen, en wat jullie
+  samen kunnen kijken.
+- **Ongelezen**: de vierde knop op Vrienden: alleen gesprekken met nieuwe berichten.
 - **Chat**: berichten tussen twee vrienden, of in een groep (de **groepschat**).
 - **Groep**: vrienden bij elkaar (hooguit 100 mensen), met een zaal, een groepschat en wat iedereen deed. Wie hem maakt is
   **beheerder**. (Nog niet op een database; in de app alleen als voorbeeld.)
+- **Zaal**: de bioscoopzaal bovenaan een groep, met op elke stoel iemand uit de groep. **Doek**: het scherm voorin de zaal;
+  daar staat de laatste film van wie je aantikt.
+- **Stemming**: een vraag in een groepschat welke film jullie kijken, met twee of drie films. Alleen in het voorbeeld.
 - **Filmmaatje**: iemand met een vergelijkbare smaak, berekend uit alleen jullie eigen sterren. Geen vriend en
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
 - **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.

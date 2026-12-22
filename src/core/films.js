@@ -47,7 +47,7 @@ export function recompute(d) { const l = latest(d); d.rating = l ? l.r || null :
 /** {id, t, custom} voor een film-id: uit je eigen records of TMDB. */
 export function filmOf(id) {
   const d = store.films.get(keyOf(id)), m = META.get(id);
-  return d ? { id, t: d.t, custom: !!d.custom } : m && m.t ? { id, t: m.t } : { id, t: t('ui.onbekendeFilm') };
+  return d ? { id, t: d.t || (m && m.t) || t('ui.onbekendeFilm'), custom: !!d.custom } : m && m.t ? { id, t: m.t } : { id, t: t('ui.onbekendeFilm') };
 }
 
 /** Je favorieten (maximaal 4), in volgorde van toevoegen. */

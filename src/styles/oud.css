@@ -121,7 +121,10 @@ h2.sec{font-family:var(--font-kop);font-weight:600;font-size:var(--tekst-xl);lin
 .sheet[hidden]{display:none}
 /* venster waar de tabbalk bij blijft staan (core/sheets.js, {tabs: true}) */
 .sheet.met-tabs{bottom:var(--tabbalk-hoog);overflow:hidden}
+html.kbd .sheet{top:var(--kbtop,0px)}
 html.kbd .sheet.met-tabs{bottom:0}
+/* het toetsenbord van iOS is een beetje doorzichtig: daarachter hoort niet het scherm onder het venster te staan */
+html.kbd .sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--kbd);background:var(--kleur-achtergrond);pointer-events:none}
 .scrim{position:absolute;inset:0;background:var(--kleur-waas);opacity:0;transition:opacity .25s}
 .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;max-height:calc(100% - var(--top) - 24px);overflow-y:auto;overscroll-behavior:none;
   background:var(--nacht);border-radius:22px 22px 0 0;will-change:transform;padding:8px var(--zij) calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
@@ -130,6 +133,8 @@ html.kbd .sheet.met-tabs{bottom:0}
 .panel.tall{height:calc(100% - var(--top) - 24px)}
 /* filmscherm: meteen op volle hoogte, zodat het niet eerst half en dan pas helemaal omhoog komt als de details binnen zijn */
 .panel.full{height:calc(100% - var(--top) - 24px)}
+/* een hoog venster (zoeken en kiezen) blijft staan; de lijst kan verder rollen, tot boven het toetsenbord */
+html.kbd .panel.tall{padding-bottom:calc(var(--kbd) + 18px)}
 html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
 html.kbd .savebar.insheet{bottom:calc(var(--kbd) + var(--ruimte-2))}

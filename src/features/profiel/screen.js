@@ -30,7 +30,7 @@ function favorieten() {
   const vak = `<button class="pleeg" data-cv="films" aria-label="${t('profiel.favKies')}">${svg('plus', 2)}</button>`;
   return sectieKop(t('profiel.vierFavorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, d.t)}<span class="vo">${esc(d.t)}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
 }
-const cijfer = r => (r ? `<span class="psc">${leesSterren(r)}<span class="vo">${t('ui.sterren', { c: fmtR(r) })}</span><span aria-hidden="true">${fmtR(r)}</span></span>` : '');
+const cijfer = r => (r ? `<span class="psc">${leesSterren(r)}<span class="vo">, ${t('ui.sterren', { c: fmtR(r) })}. </span><span aria-hidden="true">${fmtR(r)}</span></span>` : '');
 function laatst() {
   const [eerste, ...rest] = laatstGezien(5); if (!eerste) return '';
   const { d, l } = eerste;

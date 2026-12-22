@@ -29,6 +29,9 @@ export const onSheetClose = fn => { closeHooks.push(fn); };
  */
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
+/** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. */
+const eronder = (uit, tabs) => { $('#scroller').inert = uit; $('#tabs').inert = uit && !tabs };
+
 /** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs}. kaal = over het hele scherm en zonder
  *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
@@ -38,6 +41,7 @@ export function openSheet(html, opt = {}) {
   s.classList.toggle('met-tabs', !!opt.tabs); p.setAttribute('aria-modal', String(!opt.tabs));
   $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
+  eronder(true, !!opt.tabs);
   if (s.hidden) {
     stopScroll(p, 0); stopScroll($('#scroller'), $('#scroller').scrollTop);   // de pagina eronder rolt niet door
     s.hidden = false; openHooks.forEach(f => f());
@@ -81,6 +85,7 @@ export function closeSheet() {
   const p = $('#panel'), sc = $('.scrim');
   if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
   sc.style.opacity = '';
+  eronder(false);
   s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
   closeHooks.forEach(f => f());
   if (document.activeElement) document.activeElement.blur();

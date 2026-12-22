@@ -1,5 +1,6 @@
 /* Gesprek, Nieuw gesprek en een film uitzoeken. Alleen variabelen uit src/styles/tokens.css. */
 .panel.kaal:has(> .gvoet) { display: flex; flex-direction: column; padding: 0; }
+html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .panel.kaal > .gesprek { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 16px 18px; }
 .kopbalk:has(~ .gvoet) { margin: 0; }
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }

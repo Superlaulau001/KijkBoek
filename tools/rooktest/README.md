@@ -34,7 +34,7 @@ Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder accou
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).
 
-Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `schermen.mjs` is een klaar stappenbestand met alle schermen, onder dezelfde namen als de ontwerpfoto's in `docs/ontwerp/fotos/`. Zo leg je app en ontwerp naast elkaar; de opties voor breedte, lettergrootte, taal en het inlogscherm staan in [docs/ontwerp/README.md](../../docs/ontwerp/README.md).
+Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `schermen.mjs` is een klaar stappenbestand met alle schermen, onder dezelfde namen als de ontwerpfoto's in `docs/ontwerp/fotos/`. Schermen zonder ontwerpfoto (filters, reviews, persoon, lijst, jaaroverzicht, diensten…) draaien alleen mee als je erom vraagt: `ALLEEN=reviews,persoon` (de namen staan in `REST` onderin het bestand). Zo leg je app en ontwerp naast elkaar; de opties voor breedte, lettergrootte, taal en het inlogscherm staan in [docs/ontwerp/README.md](../../docs/ontwerp/README.md).
 
 ### De echte versie van Vrienden bekijken
 
@@ -44,7 +44,7 @@ De vlaggen voor vrienden, chat, groepen en reviews staan uit. Met `--echt` zet `
 node tools/rooktest/probeer.mjs http://localhost:5173/ <backup> <stappen.mjs> --echt --foto=<map>
 ```
 
-Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst` `--echt=zonder-chat` en `--echt=zonder-groepen`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen, of `__nep.groepBericht('Zondagfilm', 'sara_kijkt', 'Hoi')` in een groep.
+Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst`, `--echt=beheerder` (met meldingen om af te handelen), `--echt=zonder-chat` en `--echt=zonder-groepen`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen, of `__nep.groepBericht('Zondagfilm', 'sara_kijkt', 'Hoi')` in een groep.
 
 ## Opstart meten
 
@@ -82,3 +82,9 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref-v2.json backups/rooktes
 
 - De stap `migratie` laat zien wat er na het omzetten staat: versie 3, het archief (oude store), de aantallen records en of de snapshot `kb-voor-v3` er is.
 - Tegenover de gewone run horen alleen deze verschillen: geen `importToast`, de extra stappen `v2klaar` en `migratie`, en in `wissen-opslag` is het archief `0` (leeggemaakt) in plaats van `-` (bestond niet).
+
+## Wat de rooktest niet ziet: het toetsenbord
+
+Een browser zonder venster heeft geen schermtoetsenbord. Heb je iets veranderd aan vensters met een tekstveld of aan `core/viewport.js`,
+kijk dan in de iOS-simulator (`npm run ios:sim`, schermtoetsenbord aan met Cmd+K): in een gesprek blijft de kop staan en zie je het laatste
+bericht, en bij Nieuwe lijst blijft het venster in beeld. iOS schuift het scherm zelf omhoog zodra het veld onder het toetsenbord zou vallen.

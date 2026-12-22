@@ -7,19 +7,19 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Wensen van Laurens (10 december, tijdens de accounttest):**
   - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account'). 'Alles wissen' en 'Account verwijderen' zijn nu twee rode knoppen en daardoor verwarrend: duidelijk scheiden (bijv. 'Opnieuw beginnen' en helemaal onderaan apart 'Account verwijderen').
   - Startpagina bij de eerste keer openen (nog geen films beoordeeld): meteen aanbevelingen tonen, zonder dat je eerst iets hoeft te beoordelen (bijv. populair, nieuw en de curated NL-lijsten; filmgegevens straks via de server, fase 1 stap 7–8).
-  - De knop 'Snel raten' klein rechtsboven.
   - De mascotte wijst bij die eerste keer naar die knop ("hier kun je snel raten"); zie [mascotte.md](mascotte.md).
-- Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (voor tik-op-de-statusbalk, `core/bovenaan.js`); in de ontwerpfase ook de stijl ermee regelen (`StatusBar.style` in `capacitor.config.json`, nu 'default' = volgt het toestel), zodat de tekst bij licht en donker thema leesbaar blijft.
+- Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (altijd lichte tekst, en tik op de statusbalk: `core/bovenaan.js`).
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
 - App-icoon: een scherp bronbestand van 1024 px (nu `icon-512.png` opgeschaald door `tools/ios-native.mjs`).
-- Opstartscherm iOS: meekleuren met licht/donker zodra beide thema's er zijn (nu vast de donkere kleur uit `tokens.css`)
 - Inzoomen staat uit (`maximum-scale=1, user-scalable=no` in `index.html`): niet fijn voor slechtzienden. Bij het nieuwe ontwerp bekijken of het weer aan kan (tekstgrootte via rem volgt dan ook de iOS-tekstgrootte)..
 
 - **Mascotte** (wens van Laurens, 10 december): een eigen poppetje dat beweegt, zoals bij Duolingo (eigen karakter, geen kopie van hun uil). Claude maakt het: SVG in losse delen met een klein eigen 'rig' (geen dependency, past in de CSP). Stappen: (1) drie conceptschetsen om uit te kiezen (**af**: filmklapper, concept A), (2) de gekozen variant A3 uitwerken met alle stemmingen (**af**: zie [mascotte.md](mascotte.md) en `docs/mascotte-concept.html`; juichen hoort bij mijlpalen, `milestones` in `core/films.js`), (2b) een tweede maatje om uit te kiezen en altijd te kunnen wisselen (**af**: de spoel, zelfde code), (3) feature `mascotte` achter een vlag, met de keuze voor een maatje in Instellingen (lokaal en in het account bewaard) (**af**: op lege schermen en in de melding na loggen/mijlpaal; nog te doen: (4) testen op de iPhone, en eventueel denken tijdens lang laden en 1× per dag hallo), via `feedback('naam')`, pas laden als nodig, stil bij 'Verminder beweging'. De app zegt alleen 'toon blij', zodat een illustrator/Rive-versie later de tekening kan vervangen (Rive vraagt dan `'wasm-unsafe-eval'` in de CSP). Eventueel samen met de definitieve app-naam kiezen.
 
 ## Nieuw ontwerp (22 december 2026)
 
+- **Nog geen eigen ontwerp:** Ontdek, Instellingen, inloggen en snel raten. Ze hebben de nieuwe kleuren, letters en koppen, maar dezelfde indeling als eerst. Bij Instellingen speelt ook de wens van 10 december ('Ontwerpfase'): 'Alles wissen' en 'Account verwijderen' duidelijk scheiden.
+- **Persoon:** het werk van een maker als affiches in plaats van rijen. **Logboek:** per maand, zoals het Dagboek op Profiel.
 - **Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al (`haal_weg`, `maak_beheerder`, en `core/gedeeld/groepen.js`), maar er is nog geen knop. Nodig vóór `flags.groepen` aan gaat; er is nog geen ontwerp voor.
 - **Stemmen over een film in een groepschat** staat in het ontwerp en werkt alleen in de demo. Voor echt nodig: een soort bericht met een vraag en twee of drie film-id's, en een tabel met één stem per persoon per bericht.
 - **Stip op het Vrienden-icoon** in de tabbalk als er iets ongelezen is. Niet getekend; bekijken samen met de pushmeldingen.
@@ -61,13 +61,11 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - `privacy.html` spreekt nog van volgen en volgers ('wie je volgt', 'volgers die je goedkeurt' bij een privéprofiel), terwijl vrienden wederzijds worden (CLAUDE.md). Herschrijven als het vriendenmodel vastligt (fase 2), ook wat 'privé' dan betekent.
 
 - `store.exportAll()` ('Mijn gegevens downloaden') bevat sinds fase 1 deel 6 ook de accountgegevens (e-mail, datum aangemaakt, 16+-datum). Voor de AVG moet hij straks ook de swipe-'nee'-lijst en instellingen bevatten, en in fase 2 vrienden, chats en groepen.
-- Thema: `<html data-theme="dark">` staat vast tot de ontwerpfase, omdat de oude opmaak alleen donker kan. Daarna licht/donker volgens het apparaat (tokens zijn er al).
-- De oude CSS (`src/styles/oud.css`) heeft nog veel losse kleuren en px-waarden. Bewuste keuze in stap 5: de CSS blijft in één bestand tot de ontwerpfase, omdat het uiterlijk dan toch opnieuw wordt gemaakt. Dan per feature een `style.css` met alleen tokens.
+- Wat over is van de oude opmaak (`src/styles/oud.css`, ±280 regels: knoppen, velden, rijen, vensters, Clips) gebruikt nog px en losse maten. Omzetten naar tokens en rem als je een onderdeel toch aanraakt.
 - ~~Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.~~ Gedaan in nachtwerk C2 (`--cijfer-*`, `--track`).
 - Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`, `peopleStats`.
 - Zoeken → Studio → 'A24' (snelkeuze) geeft "Geen films gevonden" (was al zo in de oude app). Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf; uitzoeken.
 - Teksten "Koppel je TMDB-sleutel bij Gegevens" (Zoeken, Jaaroverzicht) kloppen niet meer nu gebruikers geen eigen sleutel invullen; in de ontwerpfase vervangen door een melding 'TMDB is nu niet bereikbaar'.
-- `src/ui/shelf.js` wordt nog nergens gebruikt; in de ontwerpfase inzetten voor de planken op Start en Ontdek (met ruimte voor een gesponsord item).
 - Omzetcode v2 → v3 (`core/store/migrate.js`, de v2-tak in `local.js`, `archief.js`, `kb-v3-sinds`) pas weghalen als geen toestel meer de oude app heeft: ruim na stap 11 en na de overstap naar accounts (adopt in fase 1). Ook de rooktest-modus `--v2` kan dan weg.
 - Features passen filmdocumenten nog direct aan (`d.logs.push`, `d.logs[i] = …`) en roepen daarna `store.films.put(d)` aan; de store zoekt zelf uit welke kijkbeurten nieuw, gewijzigd of weg zijn. Later eventueel een eigen API (`store.logs.put/remove`), zodat dat vergelijken niet meer nodig is.
 - Lijsten worden nu gesorteerd op `created_at` (nieuwste eerst). Lijsten uit een backup-import komen daardoor op hun oorspronkelijke datum te staan, niet meer achteraan.
@@ -190,7 +188,6 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 - **Wisselen per review:** op het filmscherm kies je openbaar of privé voor je laatste kijkbeurt. Een oudere kijkbeurt
   met een review kun je nog niet apart wisselen (in de lijst 'Eerder gekeken' staat alleen 'openbaar'). Ontwerpfase.
 - **Van vrienden** toont de sheet de nieuwste 50 reviews onder een film (geen 'meer'); van anderen per 20.
-- **Ontwerpfase:** de keuze, de vraag (nu een kaart bovenaan de Vrienden-tab) en de reviewlijst zijn bewust eenvoudig.
 
 
 ## Moderatie (S6, 21 december)
@@ -198,7 +195,7 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 - **Mail als vangnet:** de mail naar de beheerder gaat nu alleen als iemand meldt (de app roept `meldingen-mail` aan).
   Mislukt dat, dan komt de melding pas mee bij de volgende. Later: een dagelijkse cron die de functie ook aanroept.
 - **Woordfilter:** de lijst is bewust kort (nl + en). Uitbreiden als er echte meldingen binnenkomen; geen AI-filter.
-- **Beheerscherm:** bewust eenvoudig (geen zoeken, geen geschiedenis van afgehandelde meldingen). Ontwerpfase.
+- **Beheerscherm:** bewust eenvoudig (geen zoeken, geen geschiedenis van afgehandelde meldingen).
 
 ## Review ronde 2 (21 december)
 
@@ -245,13 +242,11 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - `touchmove`-luisteraars die niet passief zijn (core/viewport, features/film/stars.js) laten iOS bij het vegen op
   JavaScript wachten.
 
-## Stijl Aangeplakt: nog te doen (21 december 2026)
+## Uiterlijk: nog te doen (21 december 2026)
 
-- Gebouwd in 11.0–11.10. Regels: [stijl.md](stijl.md). Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
+- Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
 - Maatje op Start en Profiel staat niet meer in beeld; `startGroet`, `profielMaatje` en `startStemming` (met test) mogen weg, of krijgen een andere plek.
 - Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel (gezien bij Interstellar in de simulator, 22 december). `filmOf` in `core/films.js` geeft `d.t` terug zonder terugval op TMDB (`META`). Valt nu extra op: geen titel op de filmpagina en geen naam voor VoiceOver in de wand op Profiel.
-- Zoeken zonder resultaat: een knop om de film zelf toe te voegen. Genres op de filmpagina staan in het Engels, op Ontdek in het Nederlands.
-- Voorbeeldchat: het typveld onderaan zetten. Logboek: laten zien dat er tijd voorbijgaat (per maand). Persoon: een oeuvre met affiches in plaats van rijen.
-- `--kp-*` in `tokens.css` en `--kc` in `zoeken/screen.js` worden nog gezet, maar de opmaak gebruikt ze niet meer: opruimen.
-- Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, en de oude letters in `public/fonts/` (marquee, kop, tekst).
-- Appicoon en de startplaatjes van de webapp hebben nog de oude kleuren.
+- Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.
+- Het app-icoon heeft nog de oude kleuren.
+- Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, `src/ui/filmcard.js` en `src/ui/shelf.js`.

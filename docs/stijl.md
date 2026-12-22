@@ -11,7 +11,9 @@ Extreem donkerblauw met verschillende tinten, gekozen op 22 december 2026. De sc
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
-- **Melding**: een wit vlak met donkere letters.
+- **Melding** onderin: een wit vlak met donkere letters. Een vaste mededeling in een scherm (`.notice`) is een rustig vlak.
+- **Vensters**: een korte vraag is een half venster (`openSheet`). Lange inhoud vult het scherm, met een kop met terugknop die blijft staan en de tabbalk eronder (`openScherm` in `ui/scherm.js`).
+- **Knoppen**: `vlak-2`, met hoeken van 8. Hooguit één knop in accentkleur in beeld: wat je hier het liefst doet.
 - **Teksten**: kort, gewoon Nederlands, kleine letters behalve de eerste. Een knop zegt wat er gebeurt. Geen hoofdletterlabels, geen labeltjes boven koppen, geen pijltje in een knoptekst. Alles ook in het Engels.
 - **Aanraken**: elk raakvlak minstens 44 bij 44.
 - **Beweging**: met 'Verminder beweging' beweegt er niets.
@@ -39,3 +41,21 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | alleen de zaal van een groep |
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`.
+
+## Onderdelen
+
+Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit hoort te zien.
+
+| Onderdeel | Code | Voorbeeld |
+| --- | --- | --- |
+| Kop boven een deel, met een link rechts | `sectieKop` in `ui/balk.js` | [start-2](ontwerp/fotos/start-2.webp) |
+| Kop met terugknop | `kopBalk` in `ui/balk.js`, meestal via `openScherm` | [gesprek](ontwerp/fotos/gesprek.webp) |
+| Knoppen of keuzes bovenaan | `balk`, `balkKeuze` in `ui/balk.js` | [vrienden-chat](ontwerp/fotos/vrienden-chat.webp) |
+| Tabbalk | `ui/tabbar.js` | [start-1](ontwerp/fotos/start-1.webp) |
+| Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |
+| Cijfer in een rij | `cijferTekst` in `ui/stars.js` | [vrienden-activiteiten-1](ontwerp/fotos/vrienden-activiteiten-1.webp) |
+| Sterren geven | `ui/stars.js` | [film-1](ontwerp/fotos/film-1.webp) |
+| Avatar en groepsteken | `avatar`, `groepsTeken` in `ui/avatar.js` | [vrienden-groepen](ontwerp/fotos/vrienden-groepen.webp) |
+| Tekst van een mens | klasse `.citaat` in `styles/base.css` | [vrienden-activiteiten-2](ontwerp/fotos/vrienden-activiteiten-2.webp) |
+| Kleurvakken | `features/zoeken/open.js` | [zoeken-1](ontwerp/fotos/zoeken-1.webp) |
+| Zaal van een groep | `features/groepen/zaal.js` | [groep-zaal-1](ontwerp/fotos/groep-zaal-1.webp) |
