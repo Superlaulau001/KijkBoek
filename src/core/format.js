@@ -24,7 +24,12 @@ export const fmtDag=s=>dtf('dm',{day:'numeric',month:'long'}).format(toDate(s));
 export const fmtR=t=>(Math.round(t/2)/10).toFixed(1).replace('.',lang()==='nl'?',':'.');
 export const toStep=r=>r?Math.min(100,Math.max(10,Math.ceil(Math.round(r)/2)*2)):null;   // naar boven afronden op 0,1 ster
 export const parseR=s=>{s=String(s).trim();let n=parseFloat(s.replace(',','.'));if(isNaN(n))return null;if(n<=5)n*=20;return toStep(n)};
-export const fmtRun=m=>m?(m>=60?Math.floor(m/60)+(lang()==='nl'?' u ':' h ')+(m%60?m%60+' min':''):m+' min').trim():'';
+/** Duur voluit: '1 uur en 44 minuten' / '1 hour and 44 minutes'. */
+export function fmtDuur(m){
+  if(!m)return'';const u=Math.floor(m/60),r=m%60,nl=lang()==='nl';
+  const uur=u&&(nl?`${u} uur`:`${u} ${u===1?'hour':'hours'}`),min=r&&(nl?`${r} ${r===1?'minuut':'minuten'}`:`${r} ${r===1?'minute':'minutes'}`);
+  return[uur,min].filter(Boolean).join(nl?' en ':' and ');
+}
 export const daysAgo=ms=>Math.floor((Date.now()-ms)/864e5);
 export const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 export const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;

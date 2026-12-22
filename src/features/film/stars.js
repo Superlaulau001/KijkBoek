@@ -11,8 +11,8 @@ import { VEEG_DREMPEL } from '../../core/sheets.js';
 
 export function paintStars(v) {
   const row = $('#srow'); if (!row) return;
-  vulSterren(row, v); $('#sval').textContent = fmtR(v);
-  row.setAttribute('aria-valuenow', (v / 20).toFixed(1)); row.setAttribute('aria-valuetext', sterrenTekst(v));
+  vulSterren(row, v); $('#sval').textContent = v ? fmtR(v) : '';   // nog geen cijfer (oude kijkbeurt): lege sterren
+  row.setAttribute('aria-valuenow', ((v || 0) / 20).toFixed(1)); row.setAttribute('aria-valuetext', v ? sterrenTekst(v) : '');
 }
 
 let naCijfer = () => {};
@@ -39,7 +39,7 @@ function los(oud) {
 let g = null;   // de aanraking: {x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
 /** Plek van de vinger, als deel van de breedte van de sterren. */
 function plekVan(e) { const r = $('#srow').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
-const terug = () => { const c = cur(); if (c && g && c.rt !== g.start) setRt(g.start, true) };
+const terug = () => { const c = cur(); if (!c || !g || c.rt === g.start) return; if (g.start) setRt(g.start, true); else { c.rt = null; paintStars(null) } };
 
 function beweeg(e) {
   if (!g || e.pointerId !== g.id) return;

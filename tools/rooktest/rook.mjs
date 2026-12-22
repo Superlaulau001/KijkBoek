@@ -77,14 +77,17 @@ await stap('profiel-titel', `click('[data-cv="films"]');await w(300);const ps=$(
 await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
 await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(600);await rustig();const t=txt($('#panel'));click('#panel [data-act="back"]');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
 await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel [data-act="back"]');await w(500);return t`);
-await stap('lpick', `click('#panel [data-act="watch"]');await w(800);const sb=txt($('#savebar'));click('#savebar [data-lpick]');await w(700);return {sb,sheet:txt($('#panel'))}`);
+await stap('lpick', `if($('#panel [data-act="watch"]').getAttribute('aria-pressed')==='true'){click('#panel [data-act="watch"]');await w(600)}click('#panel [data-act="watch"]');await w(800);const sb=txt($('#savebar'));click('#savebar [data-lpick]');await w(700);return {sb,sheet:txt($('#panel'))}`);
 await stap('lijst-maken', `click('[data-act="lnew"]');await w(500);const i=$('#ln');i.value='Rooktest';i.dispatchEvent(new Event('input',{bubbles:true}));click('[data-act="lsave"]');await w(800);return {sheet:txt($('#panel')),toast:txt($('#toast')),lijsten:__kb.store.exportAll().lijsten.map(l=>l.name+':'+l.items.length)}`);
 await stap('sluit1', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('beoordelen', `__kb.navigate('film',{id:603});await w(3000);const z=btn(/gezien/i,$('#panel'));if(z){z.click();await w(700)}
+await stap('beoordelen', `__kb.navigate('film',{id:603});await w(3000);const z=$('#panel [data-act="seen"]');if(z){z.click();await w(700)}
   const st=$('#srow');if(!st)return '(geen sterren)';const r=st.getBoundingClientRect(),a=r;const o={bubbles:true,clientX:a.left+a.width*0.78,clientY:r.top+r.height/2,pointerId:1};
   st.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await w(300);
   const rev=$('#rev');rev.value='rooktest review';rev.dispatchEvent(new Event('input',{bubbles:true}));
   rev.dispatchEvent(new Event('change',{bubbles:true}));if(!click('[data-act="save"]'))await w(1500);else await w(1200);const d=__kb.store.films.get('m603');return {toast:txt($('#toast')),doc:d&&{t:d.t,rating:d.rating,logs:d.logs.map(l=>[l.r,l.rev])},open:!$('#sheet').hidden}`);
+await stap('aanpassen', `const L=()=>__kb.store.films.get('m603').logs.map(l=>[l.d,l.r,l.rev]),voor=L();click('.ftijd [data-kb-pas]');await w(500);const rev=$('#rev');rev.value='rooktest aangepast';rev.dispatchEvent(new Event('input',{bubbles:true}));click('[data-act="kbDicht"]');await w(700);const na=L();
+  if(na.length!==voor.length||na.filter(l=>l[2]==='rooktest aangepast').length!==1)throw new Error('aanpassen: '+JSON.stringify([voor,na]));return {na,tijdlijn:txt($('.fkb'))}`);
+await stap('kijkbeurt-weg', `const n=()=>__kb.store.films.get('m603').logs.length,voor=n();click('.ftijd [data-kb-pas]');await w(400);click('.finvoer [data-dl]');await w(300);if(n()!==voor)throw new Error('weg na één tik');click('.finvoer [data-dl]');await w(700);if(n()!==voor-1)throw new Error('verwijderen lukt niet');return {logs:__kb.store.films.get('m603').logs.map(l=>[l.r,l.rev]),toast:txt($('#toast'))}`);
 await stap('kijklijst-aan', `__kb.navigate('film',{id:680});await w(2500);const b=$('#panel [data-act="watch"]');if(!b)return'(geen knop)';b.click();await w(800);return {savebar:txt($('#savebar')),watch:!!(__kb.store.films.get('m680')||{}).watch,knop:txt($('#panel [data-act="watch"]'))}`);
 await stap('sluit2', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('instellingen', `click('#tset');await w(800);return txt($('#panel'))`);

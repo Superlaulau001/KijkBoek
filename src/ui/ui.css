@@ -121,6 +121,9 @@
   mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
 }
 .sterren i + i { background: var(--kleur-jij); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
+/* alleen om te lezen: geen knop, iets meer lucht tussen de sterren */
+.sterren.lees { height: calc(var(--b) / 5); cursor: auto; }
+.sterren.lees i { -webkit-mask-image: var(--ster-ruim); mask-image: var(--ster-ruim); }
 /* wit vlakje met tekst op een affiche: een datum */
 .bericht {
   position: absolute; left: 5px; bottom: 5px; z-index: 1; max-width: calc(100% - 10px); padding: 3px 7px; border-radius: 4px;

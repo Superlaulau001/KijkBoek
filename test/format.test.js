@@ -1,7 +1,7 @@
 // Cijfers worden bewaard als 10–100 (stappen van 2) en getoond als sterren 0,5–5,0.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtR, toStep, parseR, fmtDate, fmtRun, norm, esc } from '../src/core/format.js';
+import { fmtR, toStep, parseR, fmtDate, fmtDuur, norm, esc } from '../src/core/format.js';
 import { setSetting } from '../src/core/settings.js';
 setSetting('taal', 'nl');   // standaard volgt de taal het toestel; deze tests gaan over het Nederlands
 
@@ -27,9 +27,9 @@ test('parseR leest sterren (≤5) en 100-schaal', () => {
 
 test('datums en duur in het Nederlands', () => {
   assert.equal(fmtDate('2026-12-03'), '3 december 2026');
-  assert.equal(fmtRun(135), '2 u 15 min');
-  assert.equal(fmtRun(60), '1 u');
-  assert.equal(fmtRun(45), '45 min');
+  assert.equal(fmtDuur(135), '2 uur en 15 minuten');
+  assert.equal(fmtDuur(60), '1 uur');
+  assert.equal(fmtDuur(45), '45 minuten');
 });
 
 test('norm en esc', () => {

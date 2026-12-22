@@ -1,9 +1,9 @@
 // Filmscherm: staat van het open filmscherm (cur) en wat je ermee doet (beoordelen, kijklijst,
 // favoriet, kijkbeurten bewerken). Het scherm zelf staat in screen.js.
-import { today, norm, fmtRun, toStep } from '../../core/format.js';
+import { today, norm, toStep } from '../../core/format.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
-import { lang } from '../../core/i18n/index.js';
+import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { filmOf, docFor, latest, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
@@ -13,14 +13,26 @@ import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 export const overOf = m => beschrijving(m, lang());
 
 /**
- * Nieuwe staat voor een filmscherm. d is een kopie van het record: pas bij 'Opslaan' wordt het bewaard.
+ * Nieuwe staat voor een filmscherm. d is een kopie van het record: pas bij bewaren verandert het echte.
  * pick: false | 'suggest' (aanrader) | 'watch' (gekozen uit kijklijst) — zie registerPickHeader.
+ * invoer: null (dicht) | 'nieuw' (een nieuwe kijkbeurt, bewaart pas bij 'Opslaan') | 'aanpas' (kijkbeurt c.log, bewaart zichzelf).
  */
 export function filmState(id, pick = false) {
-  const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), L = latest(d);
+  const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), c = { f, d, pick, confirm: null, net: false };
   if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
-  return { f, d, rt: d.rating || 70, date: L ? L.d : today(), rev: L ? L.rev || '' : '', openbaar: keuzeVan(L), rewatch: false, confirm: null, pick, seen: !!f.custom };
+  sluitInvoer(c); if (f.custom && !d.logs.length) openInvoer(c);
+  return c;
 }
+
+/** De film was bij het openen nog onbekend: de titel overnemen zodra TMDB hem geeft (ook in het record, dat hem bewaart). */
+export function titelBij(c, m) { if (!c.f.custom && m?.t && c.f.t !== m.t && c.f.t === t('ui.onbekendeFilm')) c.f.t = c.d.t = m.t }
+
+/** Invoer openen: voor een nieuwe kijkbeurt (vandaag), of om kijkbeurt `log` aan te passen. */
+export function openInvoer(c, log = null) {
+  Object.assign(c, log ? { rt: log.r || null, date: log.d || '', rev: log.rev || '', openbaar: keuzeVan(log) } : { rt: c.d.rating || 70, date: today(), rev: '', openbaar: undefined },
+    { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null });
+}
+export function sluitInvoer(c) { Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }
 
 /** De staat van het open filmscherm, of null als er geen filmscherm bovenaan staat. */
 export function cur() { const d = topS(); return d && d.k === 'film' ? d.cur : null }
@@ -39,35 +51,28 @@ const pickHeaders = new Map();
 export const registerPickHeader = (soort, fn) => { pickHeaders.set(soort, fn); };
 export const pickHeader = c => { const fn = c.pick && pickHeaders.get(c.pick); return fn ? fn(c) : '' };
 
-/** '1999, 2 u 19 min, Drama, Thriller' */
-export function yearLine(id) {
-  const m = META.get(id); if (!m) return '';
-  return [m.y, fmtRun(m.rt), (m.g || []).slice(0, 2).join(', ')].filter(Boolean).join(', ');
-}
 /** Originele titel als die anders is dan de getoonde titel, anders ''. */
 export function origTitle(f) { const m = META.get(f.id); return m && m.ot && norm(m.ot) !== norm(f.t) ? m.ot : '' }
 
 /** Cijfer begrenzen op 0,5–5 ster in stappen van 0,1 ster (10–100, stap 2). */
 export const clampRating = v => Math.min(100, Math.max(10, Math.round(v / 2) * 2));
 
-/** Al gekeken film (en niet 'opnieuw gekeken'): cijfer, datum en review bewaren zichzelf, zonder knop. */
-export const automatisch = c => c.d.logs.length > 0 && !c.rewatch;
+/** Je past een kijkbeurt aan: cijfer, datum en review bewaren zichzelf, zonder knop. */
+export const automatisch = c => c.invoer === 'aanpas' && c.d.logs.includes(c.log);
 
 /**
- * Kijkbeurt opslaan: een nieuwe, of de laatste bijwerken (automatisch, zie `automatisch`).
+ * Kijkbeurt opslaan: een nieuwe, of de kijkbeurt die je aanpast (automatisch, zie `automatisch`).
  * Geeft null als opslaan mislukte, anders {soort, mijlpaal?} voor de melding:
  * soort = 'bijgewerkt' | 'mijlpaal' | 'vanKijklijst' | 'opgeslagen'.
  */
 export async function bewaar(c) {
-  const { d } = c;
-  c.rt = toStep(c.rt) || 70;
-  const entry = { d: c.date || today(), r: c.rt, rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
-  const wasWatch = d.watch, updating = automatisch(c);
-  const before = milestones().length;
-  if (updating) { const L = latest(d); L.r = entry.r; L.rev = entry.rev; L.d = c.date || (L.d === '' ? '' : entry.d); Object.assign(L, keuzeVelden(c)) }
+  const { d } = c, updating = automatisch(c);
+  const entry = { d: c.date || today(), r: toStep(c.rt) || (updating ? null : 70), rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
+  const wasWatch = d.watch, before = milestones().length;
+  if (updating) Object.assign(c.log, { r: entry.r, rev: entry.rev, d: c.date || c.log.d }, keuzeVelden(c));   // datum leeggemaakt: de oude blijft staan
   else { d.logs.push(entry); d.watch = false }
   recompute(d);
-  if (!await saveDoc(d)) return null;
+  if (!await saveDoc(d)) { if (!updating) { d.logs.splice(d.logs.indexOf(entry), 1); d.watch = wasWatch; recompute(d) } return null }   // mislukt: niet twee keer bij opnieuw proberen
   const ms = milestones();
   if (updating) return { soort: 'bijgewerkt' };
   if (ms.length > before) return { soort: 'mijlpaal', mijlpaal: ms.find(x => x.d === entry.d) || ms[0] };
@@ -87,17 +92,13 @@ export async function toggleFav(d) {
   return await saveDoc(d) ? (d.fav ? 'aan' : 'uit') : null;
 }
 
-/** Invoervelden terug naar de laatste kijkbeurt (na verwijderen van een kijkbeurt). */
-function naarLaatste(c) { const L = latest(c.d); c.rt = c.d.rating || 70; c.rewatch = false; c.date = L ? L.d : today(); c.rev = L ? L.rev || '' : ''; c.openbaar = keuzeVan(L) }
-
-/** Schakelaar 'Opnieuw gekeken'. */
-export function setRewatch(c, on) {
-  c.rewatch = on; const L = latest(c.d);
-  if (on) { c.date = today(); c.rev = ''; c.openbaar = undefined } else if (L) { c.date = L.d; c.rev = L.rev || ''; c.openbaar = keuzeVan(L) }
-}
-
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */
-export function deleteLog(c, i) { c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; naarLaatste(c); return saveDoc(c.d) }
+export function deleteLog(c, i) { const [weg] = c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; if (weg === c.log) sluitInvoer(c); return saveDoc(c.d) }
+
+const vriendenBronnen = [];
+/** Een feature die weet wat je vrienden van een film vonden, meldt zich hier. fn(id) → [{id, naam, r, rev, attr}] (attr = wat een tik doet). */
+export const registerVriendenVanFilm = fn => { vriendenBronnen.push(fn) };
+export const vriendenVanFilm = id => vriendenBronnen.flatMap(fn => fn(id) || []);
 
 /** Jouw reviews bij record d (voor de sheet 'reviews'), nieuwste eerst. */
 export { eigenReviews };

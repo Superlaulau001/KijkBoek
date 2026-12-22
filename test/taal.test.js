@@ -9,7 +9,7 @@ toestel(['nl-NL']);
 
 const { t, addTexts, lang, locale, deviceLang, pluralOf, fmtRelative, applyPageTexts } = await import('../src/core/i18n/index.js');
 const { setSetting, getSetting } = await import('../src/core/settings.js');
-const { fmtDate, fmtShort, maanden, maandenKort, fmtR, fmtRun } = await import('../src/core/format.js');
+const { fmtDate, fmtShort, maanden, maandenKort, fmtR, fmtDuur } = await import('../src/core/format.js');
 
 test('automatisch: de taal van het toestel; andere talen worden Engels', () => {
   assert.equal(getSetting('taal'), 'auto');
@@ -63,8 +63,8 @@ test('datums in nl en en (Nederlands precies zoals altijd: geen punt na de maand
 });
 
 test('getallen en duur volgen de taal', () => {
-  setSetting('taal', 'nl'); assert.equal(fmtR(72), '3,6'); assert.equal(fmtRun(95), '1 u 35 min');
-  setSetting('taal', 'en'); assert.equal(fmtR(72), '3.6'); assert.equal(fmtRun(95), '1 h 35 min'); assert.equal(fmtRun(120), '2 h');
+  setSetting('taal', 'nl'); assert.equal(fmtR(72), '3,6'); assert.equal(fmtDuur(95), '1 uur en 35 minuten');
+  setSetting('taal', 'en'); assert.equal(fmtR(72), '3.6'); assert.equal(fmtDuur(95), '1 hour and 35 minutes'); assert.equal(fmtDuur(120), '2 hours');
   setSetting('taal', 'nl');
 });
 

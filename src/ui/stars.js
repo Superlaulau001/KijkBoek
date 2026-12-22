@@ -13,9 +13,9 @@ export const cijferTekst = (r, { jij = false, groot = false } = {}) => (r ? `<sp
 // links en rechts. Een deel van een ster loopt dus over de ster zelf, niet over de lege ruimte ernaast (hoort bij --ster in ui.css).
 const VRIJ = .08;
 /** Tot waar de sterren gevuld zijn bij cijfer r, als deel (0–1) van de breedte. */
-export function plek(r) {
+export function plek(r, vrij = VRIJ) {
   const s = r / 20, heel = Math.floor(s + 1e-6), deel = s - heel;
-  return (heel + (deel > .001 ? VRIJ + deel * (1 - 2 * VRIJ) : 0)) / 5;
+  return (heel + (deel > .001 ? vrij + deel * (1 - 2 * vrij) : 0)) / 5;
 }
 const CIJFERS = Array.from({ length: 46 }, (_, i) => 10 + i * 2);
 /** Het cijfer dat het dichtst bij plek p hoort (vegen: stappen van 0,1 ster). */
@@ -26,4 +26,6 @@ export const halveBij = p => Math.min(100, Math.max(10, Math.ceil(p * 10) * 10))
 /** De vijf sterren, gevuld tot cijfer r (0 = leeg). Zet hem in een element met class 'sterren'; --p bijwerken met vulSterren. */
 export const sterrenVulling = '<i></i><i></i>';
 export const sterrenStijl = r => `--p:${(r ? plek(r) : 0).toFixed(4)}`;
+/** Vijf sterren om alleen te lezen (tijdlijn): iets meer lucht ertussen (.sterren.lees in ui.css). */
+export const leesSterren = r => `<span class="sterren lees" style="--p:${plek(r, .16).toFixed(4)}" aria-hidden="true">${sterrenVulling}</span>`;
 export const vulSterren = (el, r) => el.style.setProperty('--p', (r ? plek(r) : 0).toFixed(4));

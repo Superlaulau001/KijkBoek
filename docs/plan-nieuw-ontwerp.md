@@ -98,7 +98,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 1 Stijl (12.0, 22 december 2026)
 - [x] 2 Onderdelen (12.1, 22 december 2026)
 - [x] 3 Start (12.2, 22 december 2026)
-- [ ] 4 Film
+- [x] 4 Film (12.3, 22 december 2026)
 - [ ] 5 Profiel
 - [ ] 6 Zoeken
 - [ ] 7 Vrienden
@@ -116,6 +116,10 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 1: in een rij (niet op een poster) zijn ster en getal van jou allebei geel, van een ander allebei wit.
 - 2: in een groep van drie is het eerste vakje van het groepsteken dubbel breed, zoals op de foto (het stapbestand zei het derde).
 - 3: "jij gaf 5,0" bij Lijkt op … is geel, zoals het stapbestand zegt (op de foto is het grijs).
+- 4: een tik op het affiche toont hem groot. Dat bestond nog niet (het stapbestand dacht van wel), dus het is klein nieuw gemaakt.
+- 4: terug, favoriet en delen blijven bovenaan staan als je verder leest, in de kleur van het scherm.
+- 4: een titel met een lang woord (vanaf 9 letters) staat ook kleiner, zodat hij niet midden in een woord breekt. Genres staan bij "Alle makers en acteurs".
+- 4: "Verwijderen" van de nieuwste kijkbeurt staat in de invoer, naast "Klaar".
 
 ## Voor Laurens
 
