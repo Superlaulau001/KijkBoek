@@ -154,9 +154,10 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
 - **Keuze** (features/mascotte): Instellingen → 'Je maatje', twee knoppen met elk hun eigen maatje (`figuur` vast). Bewaard als voorkeur `mascotte` in `core/store`: lokaal (IndexedDB, dus bij het opstarten meteen het goede maatje, vóór het eerste scherm) en straks via sync in het account. Zit ook in 'Mijn gegevens downloaden' (`exportAll().mascotte`). Na 'Alles wissen' weer de klapper.
 - **Keuzescherm bij de eerste start**: sheet `maatje-kies`, opent na het openingsscherm (±2,5 s), één keer per toestel (`kb-maatje-welkom` in `core/cache`). Wegvegen = de klapper blijft; 'Klaar' bewaart de keuze. In fase 1 wordt dit deel van het welkom na het inloggen. De rooktest zet `kb-maatje-welkom` vooraf, zodat het scherm de test niet stoort.
 - **Testplekken** (`flags.mascottePlekken`, voorlopig; Laurens kiest later de echte plekken):
+  - Sinds de stijl Aangeplakt (11.2) staan de twee plekken hieronder op Start en Cijfers niet meer in beeld; de code is er nog (`startGroet`, `profielMaatje`).
   - Bovenaan Start, met een tekstballon, een stemming die bij je situatie past (`startStemming`): 's nachts slapen, vandaag al gelogd = juichen, 7 dagen niets = verdrietig ('Ik mis je!'), anders zwaaien met een groet naar het uur van de dag. De actie 1× per keer dat de app open is.
   - Bovenaan Cijfers: 'N films gezien' (juicht 1×).
-  - Filmscherm, boven de sterren: leeft mee met je cijfer (`cijferStemming`): tot 1,5 ster verdrietig, tot 3 denken, daarna rust; 4,5 = klap, 5 = juich. Alleen als jij het cijfer verandert (`bijZetten` in `film/stars.js`), niet bij het oprollen bij openen; een actie alleen als de groep verandert.
+  - Filmscherm, op het eind van de strook: leeft mee met je cijfer (`cijferStemming`): tot 1,5 ster verdrietig, tot 3 denken, daarna rust; 4,5 = klap, 5 = juich. Alleen als jij het cijfer verandert (`bijZetten` in `film/stars.js`), niet bij het oprollen bij openen; een actie alleen als de groep verandert.
   - Tik op het maatje op Start of Cijfers = de volgende emotie (`TIKKEN`): hallo, klap, juich, denken, slapen, verdrietig, dan terug. Kaarten met `order < 0` in `registerHomeCard` staan boven 'Voor jou vandaag'.
 - **Kleuren en maten** staan in `src/styles/tokens.css` (`--mascotte-*`), los van het thema.
 

@@ -47,8 +47,11 @@ if (v2) {
 } else {
   await send('Page.navigate', { url }); await sleep(4000);
   const doc = await send('DOM.getDocument', {}); const q = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#file' });
-  await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); await sleep(3000);
-  out.importToast = await ev(`document.querySelector('#toast').innerText`);
+  await send('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [file] }); 
+  // de melding staat er maar even: kijken tot hij verschijnt (niet op een vast moment)
+  for (let i = 0; i < 100 && !out.importToast; i++) { await sleep(100); out.importToast = await ev(`document.querySelector('#toast').textContent`) }
+  if (!out.importToast) errs.push('importToast: geen melding na het importeren');
+  await sleep(3000);
 }
 await send('Page.reload', {}); await sleep(+process.env.WACHT || 9000);   // TMDB-gegevens laten binnenkomen
 
@@ -64,7 +67,7 @@ await ev(`window.__attrs=new Set();window.__r={w:ms=>new Promise(r=>setTimeout(r
 out.tmdbKlaarNa = (await ev(`__r.rustig(25000)`)) > 25000 ? 'niet binnen 25 s' : 'ok';
 // na elke stap ook aria-label/title/placeholder/alt verzamelen (staan niet in innerText); niet alt/title van TMDB-plaatjes
 // (namen van streamingdiensten: komen van TMDB, niet uit t(), en wisselen soms per run)
-const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn,rustig}=__r;const u=await (async()=>{${expr}})();__r.attrs();return u})()`) };
+const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn,rustig}=__r;const u=await (async()=>{${expr}})();__r.attrs();return u})()`); if (/^EVAL-FOUT/.test(String(out[naam]))) errs.push(naam + ': ' + out[naam]) };   // een stap die misgaat telt als fout
 
 for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel', 'kijk'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(600);await rustig();return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
@@ -109,7 +112,7 @@ await stap('snel-raten', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!cl
 await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
-await stap('wissen', `click('#tset')||(__kb.navigate('tab',{id:'zoek'}),click('#tset'));await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
+await stap('wissen', `__kb.navigate('tab',{id:'profiel'});await w(400);click('#v-profiel [data-cv="films"]');await w(400);if(!click('#tset'))throw new Error('geen knop Instellingen');await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();if(e.films.length)throw new Error('wissen: er staan nog '+e.films.length+' films');return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
 await stap('wissen-opslag', `const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
   const n=s=>db.objectStoreNames.contains(s)?new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)}):'-';
   const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)).sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);

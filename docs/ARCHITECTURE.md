@@ -23,16 +23,16 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 
 | Feature | Wat | Registreert |
 | --- | --- | --- |
-| `start` | Startpagina (tab `zoek`): Voor jou, planken, Je maand | tab, `registerHomeCard` |
+| `start` | Startpagina (tab `zoek`): populaire films (zonder cijfers van anderen), laatst gezien, straks in de bioscoop. `planken.js` ('Voor jou vandaag', je diensten, bioscoop, 'Omdat je…') staat op Ontdek; 'Je maand' en favorieten (`foryou.js`) op Profiel | tab, `registerHomeCard` |
 | `zoeken` | Zoeken op titel, bladeren op filters, Raad een film aan (tab `browse`) | tab, sheets `fcats` `fpick` |
-| `ontdek` | Planken met kleinere films (`shelves/nl.js`, `us.js`), Nieuw talent | tab, sheet `talent` |
+| `ontdek` | 'Voor jou vandaag' en andere planken uit `start/planken.js`, planken met kleinere films (`shelves/nl.js`, `us.js`), Nieuw talent | tab, sheet `talent` |
 | `vrienden` | Tab Vrienden. Met `flags.vrienden` (S2): echte vrienden zoeken op naam of code, verzoeken, ontvrienden, blokkeren (`echt-logic.js`, `echt-screen.js`; gegevens via `core/gedeeld/vrienden.js`) en 'Geblokkeerde mensen' in Instellingen; het profiel van een ander (S3: `profielvan-logic.js`, `profielvan-screen.js`; gegevens via `core/gedeeld/anderen.js`, getallen met `profiel/reken.js`); activiteit van vrienden (S5: `activiteit-logic.js`, `activiteit-screen.js`; gegevens via `core/gedeeld/activiteit.js`). Zonder de vlag: demo-inhoud (`logic.js`, `screen.js`) | tab `sociaal`, sheets `chat`, `vriend` (profiel van iemand), `lijstVan`, `vriendCode`, `geblokkeerden` |
 | `reviews` | Fase 2 (S4, `flags.reviews` samen met `flags.vrienden`): openbare reviews. De keuze 'Openbare review' / 'Alleen voor mij' onder het reviewveld (in `film`), reviews van vrienden en anderen in de sheet `reviews` (gegevens via `core/gedeeld/reviews.js`), de eenmalige vraag over je oude reviews (kaart in de Vrienden-tab) en openbare reviews in het profiel van een ander. Of een review openbaar is, staat in de kijkbeurt zelf (veld `openbaar`, gaat mee met de sync) | sheet `reviewsVan` (in `vrienden`) |
 | `chat` | Fase 2 (S7, `flags.chat` samen met `flags.vrienden`): chat 1-op-1 met vrienden. Segment 'Chats' in de Vrienden-tab (lijst met ongelezen), gesprek met tekst en filmkaarten, 'Gelezen', eigen bericht verwijderen, 'Chatten' op het profiel van een vriend, film delen naar een vriend. Gegevens via `core/gedeeld/chat.js`, live seintjes via `core/gedeeld/live.js`; berichten alleen in het geheugen | sheets `gesprek`, `chatKies` |
 | `melden` | Fase 2 (S6b, `flags.melden`): melden van reviews, berichten, profielen en TMDB-reviews (`meldKnop`, `verbergKnop` in `screen.js`, gebruikt door `reviews`, `vrienden`, `film` en `chat`), TMDB-review zelf verbergen, melding 'geschorst'. Gegevens via `core/gedeeld/moderatie.js` | sheet `melden` |
 | `beheer` | Fase 2 (S6c, `flags.melden`, alleen voor beheerders): open meldingen afhandelen (verbergen, terugzetten, laten, schorsen, schorsing opheffen); blok in Instellingen | sheet `beheer` |
 | `mijnprofiel` | Fase 2 (S1, `flags.vrienden`): je profiel voor het sociale deel: gebruikersnaam, naam, bio, openbaar/alleen vrienden, uitnodigingscode (blok in Instellingen); gegevens via `core/gedeeld/profiel.js` | sheets `profielMaken`, `profielBewerken` |
-| `profiel` | Tab Profiel: getallen, kijklijst, lijsten, favoriete makers, films, jaren (in fase 2 ook wat vrienden van je zien) | tab `profiel` |
+| `profiel` | Tab Profiel: je films als wand van affiches; Lijsten (met favorieten en favoriete makers) en Jaren (jaaroverzicht, je maand, mijlpalen) als onderdeel (`S.cv`) (in fase 2 ook wat vrienden van je zien) | tab `profiel` |
 | `kijklijst` | Pagina Kijklijst, Wat zal ik kijken? | tab `kijk` (geen knop) |
 | `film` | Filmscherm, sterren, kijkbeurten, reviews, deelkaartje, film toevoegen | sheets `film` `reviews` `add`, route `film` |
 | `persoon` | Regisseur/acteur, favoriete makers | sheet `person`, route `persoon` |
@@ -54,10 +54,10 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 
 - `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
 - `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
-- `registerHomeCard(fn, order)` (start): kaarten op Start (backup-herinnering, groet van het maatje).
+- `registerHomeCard(fn, order)` (start): kaarten op Start (backup-herinnering).
 - `registerSettingsPart(slot, fn)` (instellingen): rijen/knoppen in Instellingen. Wat een feature zelf in het geheugen houdt, maakt hij leeg bij het store-seintje `{type: 'wis'}` ('Alles wissen').
 - `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).
-- `registerTab({id, view, order, nav, refresh, enabled})` (router): `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.
+- `registerTab({id, view, order, nav, refresh, thuis, enabled})` (router): `thuis` = nog eens op de open tab getikt; `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.
 
 ### Schil en sheets
 

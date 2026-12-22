@@ -241,6 +241,11 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 ## Stijl Aangeplakt: nog te doen (21 december 2026)
 
-- Stap 1 (kleuren, Lalezar, balken) en stap 2 (strook met sterren) zijn gebouwd. Nog niet: het nieuwe Start-scherm (populaire films, laatst gezien, straks in de bioscoop), daarna Vrienden, Profiel, Ontdek, Zoeken, Instellingen, inloggen en snel raten in de nieuwe indeling. Regels: [stijl.md](stijl.md).
+- Gebouwd in 11.0–11.4. Regels: [stijl.md](stijl.md). Op de iPhone nog bekijken: valt de strook over de titel onderaan een affiche, en voelen trilling en plakken goed.
+- Maatje op Start en Profiel staat niet meer in beeld; `startGroet`, `profielMaatje` en `startStemming` (met test) mogen weg, of krijgen een andere plek.
+- Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel (gezien bij Interstellar in de simulator, 22 december). `filmOf` in `core/films.js` geeft `d.t` terug zonder terugval op TMDB (`META`). Valt nu extra op: geen titel op de filmpagina en geen naam voor VoiceOver in de wand op Profiel.
+- Zoeken zonder resultaat: een knop om de film zelf toe te voegen. Genres op de filmpagina staan in het Engels, op Ontdek in het Nederlands.
+- Voorbeeldchat: het typveld onderaan zetten. Logboek: laten zien dat er tijd voorbijgaat (per maand). Persoon: een oeuvre met affiches in plaats van rijen.
+- `--kp-*` in `tokens.css` en `--kc` in `zoeken/screen.js` worden nog gezet, maar de opmaak gebruikt ze niet meer: opruimen.
 - Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, en de oude letters in `public/fonts/` (marquee, kop, tekst).
 - Appicoon en de startplaatjes van de webapp hebben nog de oude kleuren.

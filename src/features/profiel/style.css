@@ -5,7 +5,7 @@
 .pregel { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: var(--knop); margin: 6px 0; color: var(--kleur-tekst-zacht); }
 /* de lijst met keuzes is die van iOS zelf */
 .psort { position: relative; flex: none; display: flex; align-items: center; color: var(--kleur-accent); font-weight: 600; }
-.psort select { min-height: var(--knop); padding: 0 22px 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; }
+.psort select { min-height: var(--knop); border-radius: var(--radius-rond); padding: 0 22px 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; }
 .psort option { color: initial; }
 .psort svg { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
 .wand.vblok { margin-bottom: 14px; }
