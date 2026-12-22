@@ -9,8 +9,53 @@ import { migreerV2, leesV2Prefs, snapshotVan, heeftV2, aantallenVan } from './mi
 import { archiefBesluit } from './archief.js';
 import { nu } from './records.js';
 
-let db = null, reserve = false;
+let db = null, reserve = false, bezigOpenen = null;
 const mem = {};   // reserve-modus: records per store (id → record), gespiegeld naar localStorage
+/** Lukt openen niet meteen, dan nog twee keer na een korte pauze: pas daarna de reserve (die is leeg, dus dat zie je). */
+export const HEROPEN = { pogingen: 3, pauze: 250 };
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- de verbinding ----------
+// iOS kan het opslagproces van WebKit beëindigen terwijl de app open blijft (weinig geheugen, app even op de achtergrond). De
+// verbinding is dan weg en elke transactie mislukt: zonder dit bewaarde de app niets meer tot je hem helemaal afsloot.
+function onthoudVerbinding(d) {
+  db = d;
+  const weg = () => { if (db === d) db = null };
+  d.onclose = weg;
+  d.onversionchange = () => { d.close(); weg() };   // een nieuwere versie wil openen: niet in de weg zitten
+}
+/** Opnieuw openen. Bestaat de opslag niet meer (of nog in de oude vorm), dan niets aanmaken: dat doet open() bij de volgende start. */
+function heropen() {
+  return bezigOpenen ||= new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAAM, DB_VERSIE);
+    r.onupgradeneeded = () => r.transaction.abort();
+    r.onsuccess = () => { onthoudVerbinding(r.result); res() };
+    r.onerror = () => rej(r.error);
+  }).finally(() => { bezigOpenen = null });
+}
+const isVerbroken = e => !!e && (e.name === 'InvalidStateError' || e.name === 'UnknownError');
+/**
+ * Eén transactie. doe(t) zet de verzoeken erin; geeft het een verzoek terug, dan is de uitkomst daarvan het antwoord. Was de
+ * verbinding weg, dan opnieuw openen en overdoen (alles gaat op id, dus twee keer uitvoeren geeft hetzelfde als één keer).
+ */
+async function transactie(stores, modus, doe) {
+  for (let poging = 1; ; poging++) {
+    let met = null;
+    try {
+      if (!db) await heropen();
+      met = db;
+      return await new Promise((res, rej) => {
+        const t = met.transaction(stores, modus); let vraag;
+        t.oncomplete = () => res(vraag ? vraag.result : undefined);
+        t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+        try { vraag = doe(t) } catch (e) { rej(e); t.abort() }   // iets dat niet te bewaren is: dan niets, nooit de helft
+      });
+    } catch (e) {
+      if (poging > 1 || !isVerbroken(e)) throw e;
+      if (met && db === met) { db = null; try { met.close() } catch (x) {} }
+    }
+  }
+}
 
 const lsLees = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? def } catch (e) { return def } };
 const leesV2 = films => ({ films, ...leesV2Prefs(k => lsLees(k, null), V2_PREFS) });
@@ -26,9 +71,21 @@ const zetSinds = (aantal, at = Date.now()) => { try { localStorage.setItem(V3_SI
 export async function open({ user_id, onBlocked = () => {} }) {
   if (db) { db.close(); db = null; }
   reserve = false;
+  for (let poging = 1; ; poging++) {
+    const uit = await openEnZetOm(user_id, onBlocked);
+    if (uit) return uit;
+    if (typeof indexedDB === 'undefined' || poging >= HEROPEN.pogingen) break;
+    await slaap(HEROPEN.pauze * poging);
+  }
+  reserve = true;
+  return openReserve(user_id);
+}
+
+/** Eén poging. → 'ok' | 'migratie-mislukt' | '' (IndexedDB doet het nu niet). */
+async function openEnZetOm(user_id, onBlocked) {
   let omzetten = false, aantal = null;
   try {
-    db = await new Promise((res, rej) => {
+    onthoudVerbinding(await new Promise((res, rej) => {
       const r = indexedDB.open(DB_NAAM, DB_VERSIE);
       r.onupgradeneeded = e => {
         const d = r.result, tx = r.transaction;
@@ -49,15 +106,12 @@ export async function open({ user_id, onBlocked = () => {} }) {
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
       r.onblocked = () => onBlocked();   // niet opgeven: wacht tot het andere tabblad dicht is
-    });
-    db.onversionchange = () => db.close();   // een nieuwere versie wil openen: niet in de weg zitten
+    }));
     if (omzetten && aantal) zetSinds(aantal);
     return 'ok';
   } catch (e) {
     db = null;
-    if (omzetten) return 'migratie-mislukt';   // nooit naar de reserve: dan zag je een lege app
-    reserve = true;
-    return openReserve(user_id);
+    return omzetten ? 'migratie-mislukt' : '';   // bij omzetten nooit naar de reserve: dan zag je een lege app
   }
 }
 
@@ -82,9 +136,7 @@ function openReserve(user_id) {
 /** true als IndexedDB niet werkt en localStorage als reserve wordt gebruikt. */
 export const isReserve = () => reserve;
 
-const getAll = store => new Promise((res, rej) => {
-  const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-});
+const getAll = store => transactie(store, 'readonly', t => t.objectStore(store).getAll());
 
 // ---------- eigen gegevens (records) ----------
 /** Alle records van een store (van alle gebruikers op dit toestel). */
@@ -93,11 +145,10 @@ export async function alleRecords(store) { return reserve ? [...(mem[store] || n
 /** De records van één gebruiker, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen. */
 export async function recordsVan(store, user_id) {
   if (reserve) return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id);
-  return new Promise((res, rej) => {
-    const st = db.transaction(store).objectStore(store);
+  return transactie(store, 'readonly', t => {
+    const st = t.objectStore(store);
     // prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst)
-    const r = st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []]));
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    return st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []]));
   });
 }
 
@@ -112,11 +163,7 @@ export async function schrijf(per) {
     Object.assign(mem, nieuw);
     return;
   }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(x => st.put(x)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+  await transactie(stores, 'readwrite', t => { for (const s of stores) { const st = t.objectStore(s); per[s].forEach(x => st.put(x)) } });
 }
 
 /** Records echt weghalen (sync: zelfde film met een ander id, opgeruimde tombstones): {store: [ids]}. */
@@ -127,11 +174,7 @@ export async function verwijder(per) {
     for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(id => m.delete(id)); localStorage.setItem(RESERVE[s], JSON.stringify([...m.values()])); mem[s] = m; }
     return;
   }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(id => st.delete(id)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+  await transactie(stores, 'readwrite', t => { for (const s of stores) { const st = t.objectStore(s); per[s].forEach(id => st.delete(id)) } });
 }
 
 /** Schrijven en weghalen in één transactie (overzetten naar een account: nooit half). */
@@ -145,10 +188,8 @@ export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
     Object.assign(mem, m2);
     return;
   }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); (weg[s] || []).forEach(id => st.delete(id)); (nieuw[s] || []).forEach(x => st.put(x)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+  await transactie(stores, 'readwrite', t => {
+    for (const s of stores) { const st = t.objectStore(s); (weg[s] || []).forEach(id => st.delete(id)); (nieuw[s] || []).forEach(x => st.put(x)) }
   });
 }
 
@@ -157,12 +198,9 @@ export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
  * en alle kb-*-sleutels, behalve BLIJFT_BIJ_WISSEN. De TMDB-cache blijft staan.
  */
 export async function wisAlles() {
-  if (!reserve && db) {
-    await new Promise((res, rej) => {
-      const namen = [...EIGEN, ...(db.objectStoreNames.contains(OUDE_FILMS) ? [OUDE_FILMS] : [])];
-      const t = db.transaction(namen, 'readwrite'); namen.forEach(n => t.objectStore(n).clear());
-      t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-    });
+  if (!reserve) {
+    const namen = [...EIGEN, ...(await heeftOudeStore() ? [OUDE_FILMS] : [])];
+    await transactie(namen, 'readwrite', t => namen.forEach(n => t.objectStore(n).clear()));
   }
   for (const s of EIGEN) mem[s] = new Map();
   const weg = [];
@@ -176,10 +214,9 @@ const archiefSleutels = () => {
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (ARCHIEF_SLEUTELS.includes(k) || ARCHIEF_PREFIXEN.some(p => k.startsWith(p)))) l.push(k); }
   return l;
 };
-const heeftOudeStore = () => !reserve && db && db.objectStoreNames.contains(OUDE_FILMS);
-const oudeFilms = () => (heeftOudeStore() ? getAll(OUDE_FILMS) : Promise.resolve(reserve ? lsLees(RESERVE_V2, []) : []));
-const tel = s => (reserve ? Promise.resolve((mem[s] || new Map()).size)
-  : new Promise((res, rej) => { const r = db.transaction(s).objectStore(s).count(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+async function heeftOudeStore() { if (reserve) return false; if (!db) await heropen(); return db.objectStoreNames.contains(OUDE_FILMS) }
+const oudeFilms = async () => (reserve ? lsLees(RESERVE_V2, []) : await heeftOudeStore() ? getAll(OUDE_FILMS) : []);
+const tel = async s => (reserve ? (mem[s] || new Map()).size : transactie(s, 'readonly', t => t.objectStore(s).count()));
 
 /**
  * Bij elke start: 30 dagen na het omzetten het v2-archief opruimen (oude store leegmaken, archiefsleutels en
@@ -201,31 +238,19 @@ export async function onderhoudArchief(nu = Date.now()) {
   const besluit = archiefBesluit(sinds, v3, nu);
   if (besluit === 'te-weinig' || besluit === 'onbekend') console.warn('v2-archief niet opgeruimd (' + besluit + '): omgezet', sinds, 'nu in v3', v3);
   if (besluit !== 'opruimen') return besluit;
-  if (heeftOudeStore()) await new Promise((res, rej) => {
-    const t = db.transaction(OUDE_FILMS, 'readwrite'); t.objectStore(OUDE_FILMS).clear();
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+  if (await heeftOudeStore()) await transactie(OUDE_FILMS, 'readwrite', t => { t.objectStore(OUDE_FILMS).clear() });
   [...archiefSleutels(), V3_SINDS].forEach(k => localStorage.removeItem(k));
   return 'opruimen';
 }
 
 // ---------- TMDB-cache (geen eigen gegevens, wordt nooit gesynchroniseerd) ----------
 export async function allMeta() { return reserve ? lsLees('kb-meta', []) : getAll('meta'); }
+// Mislukt het bewaren of weghalen (opslag vol), dan is dat niet erg: de gegevens zijn opnieuw op te halen. Nooit een fout dus.
+const bewaarMeta = alles => { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} };
+const metMeta = doe => transactie('meta', 'readwrite', t => { doe(t.objectStore('meta')) }).catch(() => {});
 /** TMDB-cache: records weghalen (6-maandenregel). Raakt alleen de store 'meta'. */
-export function delMeta(ids, alles) {
-  if (reserve) { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} return Promise.resolve(); }
-  return new Promise(res => {
-    const t = db.transaction('meta', 'readwrite'); const st = t.objectStore('meta');
-    ids.forEach(id => st.delete(id)); t.oncomplete = res; t.onerror = res; t.onabort = res;
-  });
-}
-export function putMeta(list, alles) {
-  if (reserve) { try { localStorage.setItem('kb-meta', JSON.stringify(alles())) } catch (e) {} return Promise.resolve(); }
-  return new Promise(res => {
-    const t = db.transaction('meta', 'readwrite'); const st = t.objectStore('meta');
-    list.forEach(m => st.put(m)); t.oncomplete = res; t.onerror = res; t.onabort = res;
-  });
-}
+export async function delMeta(ids, alles) { if (reserve) bewaarMeta(alles); else await metMeta(st => ids.forEach(id => st.delete(id))) }
+export async function putMeta(list, alles) { if (reserve) bewaarMeta(alles); else await metMeta(st => list.forEach(m => st.put(m))) }
 
 /** Vraag de browser de opslag niet zomaar op te ruimen. */
 let persistGevraagd = false;
