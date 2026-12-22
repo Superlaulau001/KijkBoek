@@ -1,0 +1,158 @@
+// De voorbeeldversie van Vrienden (flags.vriendenDemo): verzonnen mensen uit demo.json, samen met je eigen films.
+// Geeft dezelfde vormen als de echte bron (docs/ontwerp/stappen/vrienden-vormen.md). Alles wat je hier doet, staat alleen in
+// het geheugen: er gaat niets naar de server, er wordt niets bewaard, en na opnieuw openen begint het voorbeeld opnieuw.
+import demo from './demo.json' with { type: 'json' };
+import { store } from '../../../core/store/index.js';
+import { docOf } from '../../../core/films.js';
+import { iso, toDate } from '../../../core/format.js';
+import { lang } from '../../../core/i18n/index.js';
+import { META, want } from '../../../core/tmdb/meta.js';
+import { zaalVan } from '../../groepen/logic.js';
+import { ikPersoon } from '../ik.js';
+
+const UUR = 36e5, MIN = 6e4, DAG = 24 * UUR, PER = 10, MIJN_DAGEN = 30, MIJN_AANTAL = 5, FILM_IN_LAATSTE = 12;
+const MENSEN = new Map([...demo.mensen, demo.verzoek].map(p => [p.id, p])), OP_NAAM = new Map([...MENSEN.values()].map(p => [p.naam, p.id]));
+const TITELS = new Map(Object.values(demo.films).map(f => [f.id, f.t]));
+const idVan = naam => (naam === 'ik' || naam === 'jij' ? 'jij' : OP_NAAM.get(naam));
+const film = k => (k ? demo.films[k].id : null);
+/** Tekst van een mens: {nl, en} uit het voorbeeld, of wat je zelf typte. */
+const zeg = x => (!x ? '' : typeof x === 'string' ? x : x[lang()] ?? x.nl ?? '');
+
+let st = null;
+const luisteraars = [];
+/** fn() na elke verandering. */
+export const opWijziging = fn => { luisteraars.push(fn) };
+const klaar = (uit = {}) => { luisteraars.forEach(f => f()); return { ok: true, ...uit } };
+
+/** Berichten met een tijd: het laatste op `eind`, de rest er een paar minuten voor. */
+function berichten(rij, eind) {
+  let t = eind;
+  return rij.map((b, i) => [b, rij[i + 1]]).reverse().map(([b, na]) => {
+    if (na) t -= (na.van === b.van ? 1 : 3) * MIN;
+    return { id: crypto.randomUUID(), van: idVan(b.van), tekst: b.nl ? { nl: b.nl, en: b.en } : '', filmId: film(b.film), moment: t,
+      stem: b.stem ? { vraag: { nl: b.stem.nl, en: b.stem.en }, opties: b.stem.opties.map(([f, wie]) => ({ filmId: film(f), stemmen: wie.map(idVan) })) } : null };
+  }).reverse();
+}
+function begin() {
+  const start = Date.now(), op = uur => start - uur * UUR;
+  return {
+    start, getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
+    doen: demo.doen.map((a, i) => ({ id: 'doen-' + i, soort: a.soort, wie: idVan(a.wie), moment: op(a.uur), filmId: film(a.film), r: a.r || null,
+      citaat: a.soort === 'gezien' ? a : '', lijst: a.soort === 'lijst' ? { naam: a, films: a.films.map(film) } : null })),
+    groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerder: idVan(g.leden[0]) === 'jij', gedempt: false })),
+    gesprekken: demo.gesprekken.map(g => ({ id: g.id, met: g.met ? idVan(g.met) : null, groep: g.groep ? 'groep-' + g.groep : null, nieuw: g.nieuw, gemaakt: 0,
+      b: [...(g.eerder || []).flatMap(e => berichten(e.b, op(e.uur))), ...berichten(g.b, op(g.uur))] }))
+  };
+}
+const nu = () => (st ??= begin());
+/** Het voorbeeld opnieuw beginnen, zoals na het opnieuw openen van de app (ook bij uitloggen en in de tests). */
+export function vergeet() { st = null }
+
+// ---------- omzetten naar de gedeelde vormen ----------
+const persoon = id => {
+  if (id === 'jij') return ikPersoon();
+  const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive };
+};
+/** Titel van een film: van TMDB of uit je eigen films, en tot die er is die uit het voorbeeld. */
+export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || TITELS.get(id) || '' }
+
+const activiteit = a => ({ id: a.id, soort: a.soort, wie: persoon(a.wie), moment: a.moment, filmId: a.filmId, custom: false, titel: a.filmId ? titelVan(a.filmId) : '', r: a.r,
+  citaat: zeg(a.citaat), lijst: a.lijst && { id: a.id, naam: zeg(a.lijst.naam), aantal: a.lijst.films.length, films: a.lijst.films } });
+const nieuwsteEerst = (a, b) => b.moment - a.moment;
+
+/** Jouw laatste kijkbeurten (30 dagen, hooguit vijf), in dezelfde vorm. */
+function mijnActiviteit() {
+  const vanaf = nu().start - MIJN_DAGEN * DAG, ik = ikPersoon();
+  return store.films.all().flatMap(d => d.logs.filter(l => l.d).map((l, i) => {
+    const moment = l.at && iso(new Date(l.at)) === l.d ? l.at : toDate(l.d).getTime() + 12 * UUR;   // op een andere dag ingevuld: het midden van die dag
+    return { id: 'jij-' + d.id + '-' + i, soort: 'gezien', wie: ik, moment, filmId: d.id, custom: !!d.custom, titel: d.t, r: l.r || null, citaat: l.rev || '', lijst: null };
+  })).filter(a => a.moment >= vanaf).sort(nieuwsteEerst).slice(0, MIJN_AANTAL);
+}
+/** Wat deze mensen deden, nieuwste eerst. */
+function doenVan(ids) {
+  const uit = nu().doen.filter(a => ids.has(a.wie) && !MENSEN.get(a.wie)?.prive).map(activiteit);
+  return (ids.has('jij') ? [...uit, ...mijnActiviteit()] : uit).sort(nieuwsteEerst);
+}
+
+const ledenVan = g => g.leden.map(persoon);
+function groepVan(g) {
+  const items = doenVan(new Set(g.leden)).filter(a => a.soort === 'gezien'), zaal = zaalVan(ledenVan(g), p => items.find(a => a.wie.id === p.id));
+  const c = nu().gesprekken.find(x => x.groep === g.id);
+  return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), beheerder: g.beheerder, laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
+}
+const stemVan = s => s && { vraag: zeg(s.vraag), opties: s.opties.map(o => ({ filmId: o.filmId, titel: titelVan(o.filmId), stemmen: o.stemmen.map(persoon) })) };
+const bericht = b => ({ id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false });
+/** De laatste film waar het in dit gesprek over ging: gestuurd, of vooraan bij een stemming. */
+function filmIn(b) {
+  for (const x of b.slice(-FILM_IN_LAATSTE).reverse()) {
+    if (x.filmId) return { id: x.filmId, titel: titelVan(x.filmId) };
+    if (x.stem) { const o = x.stem.opties.reduce((a, c) => (c.stemmen.length > a.stemmen.length ? c : a)); return { id: o.filmId, titel: titelVan(o.filmId) } }
+  }
+  return null;
+}
+function rij(c) {
+  const g = c.groep && nu().groepen.find(x => x.id === c.groep), l = c.b[c.b.length - 1];
+  return { id: c.id, soort: g ? 'groep' : 'twee', met: c.met ? persoon(c.met) : null, groep: g ? groepVan(g).groep : null, moment: l?.moment || c.gemaakt,
+    ongelezen: c.nieuw, gedempt: !!g?.gedempt, laatste: l ? bericht(l) : null, film: filmIn(c.b) };
+}
+
+// ---------- vragen ----------
+export function activiteiten() {
+  const s = nu(), alle = doenVan(new Set(s.vrienden.keys()));
+  return { stand: 'ok', items: alle.slice(0, s.getoond), meer: alle.length > s.getoond, laadtMeer: false, fout: null };
+}
+/** Alle gesprekken met een bericht, en elke groep (ook een lege). */
+export const gesprekken = () => ({ stand: 'ok', lijst: nu().gesprekken.filter(c => c.b.length || c.groep).map(rij).sort(nieuwsteEerst), fout: null });
+export const verzoeken = () => nu().verzoeken.map(persoon);
+export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
+export function gesprek(id) {
+  const c = nu().gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
+  return { stand: 'ok', info: rij(c), kanSturen: true, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
+}
+export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.groep).map(c => c.groep) });   // zelfde volgorde als Chat
+export function groep(id) {
+  const g = nu().groepen.find(x => x.id === id);
+  return g ? { stand: 'ok', ...groepVan(g), items: doenVan(new Set(g.leden)), meer: false } : { stand: 'weg', groep: null, zaal: [], items: [], meer: false };
+}
+/** Wat je vrienden van deze film vonden (filmscherm). */
+export const overFilm = filmId => doenVan(new Set(nu().vrienden.keys())).filter(a => a.soort === 'gezien' && a.filmId === filmId);
+
+// ---------- doen ----------
+const gesprekMet = id => nu().gesprekken.find(c => c.id === id);
+const WEG = { fout: 'niet-gevonden' };
+export function meer() { nu().getoond += PER; return klaar() }
+export function gelezen(id) { const c = gesprekMet(id); if (!c) return WEG; if (!c.nieuw) return { ok: true }; c.nieuw = 0; return klaar() }
+export function stuur(id, { tekst = '', filmId = null }) {
+  const c = gesprekMet(id); if (!c) return WEG;
+  if (!tekst.trim() && filmId == null) return { fout: 'leeg' };
+  c.nieuw = 0; c.b.push({ id: crypto.randomUUID(), van: 'jij', tekst: tekst.trim(), filmId, stem: null, moment: Date.now() });
+  return klaar();
+}
+export function verwijder(id, berichtId) { const c = gesprekMet(id); if (!c) return WEG; c.b = c.b.filter(b => b.id !== berichtId || b.van !== 'jij'); return klaar() }
+/** Het gesprek met deze persoon; bestaat het nog niet, dan begint er een leeg gesprek. */
+export function openMet(persoonId) {
+  if (!nu().vrienden.has(persoonId)) return { fout: 'geen-vriend' };
+  let c = nu().gesprekken.find(x => x.met === persoonId);
+  if (!c) nu().gesprekken.push(c = { id: 'met-' + persoonId, met: persoonId, groep: null, nieuw: 0, gemaakt: Date.now(), b: [] });
+  return { ok: true, id: c.id };
+}
+export function accepteer(id) { const s = nu(); if (!s.verzoeken.includes(id)) return WEG; s.verzoeken = s.verzoeken.filter(x => x !== id); s.vrienden.set(id, iso(new Date())); return klaar() }
+export function weiger(id) { const s = nu(); s.verzoeken = s.verzoeken.filter(x => x !== id); return klaar() }
+export function ontvriend(id) { const s = nu(); if (!s.vrienden.delete(id)) return WEG; s.gesprekken = s.gesprekken.filter(c => c.met !== id); return klaar() }
+/** Jouw stem: nog eens op dezelfde = weg, op een andere = verplaatsen. */
+export function stem(id, berichtId, filmId) {
+  const s = gesprekMet(id)?.b.find(b => b.id === berichtId)?.stem; if (!s) return WEG;
+  for (const o of s.opties) { const had = o.stemmen.includes('jij'); o.stemmen = o.stemmen.filter(x => x !== 'jij'); if (o.filmId === filmId && !had) o.stemmen.push('jij') }
+  return klaar();
+}
+const groepMet = id => nu().groepen.find(g => g.id === id);
+export function maakGroep({ naam, leden }) {
+  const id = crypto.randomUUID(), s = nu();
+  s.groepen.push({ id, naam: naam.trim(), leden: ['jij', ...leden], beheerder: true, gedempt: false });
+  s.gesprekken.push({ id: 'chat-' + id, met: null, groep: id, nieuw: 0, gemaakt: Date.now(), b: [] });
+  return klaar({ id });
+}
+export function voegToe(groepId, ids) { const g = groepMet(groepId); if (!g) return WEG; g.leden = [...new Set([...g.leden, ...ids])]; return klaar() }
+export function hernoem(groepId, naam) { const g = groepMet(groepId); if (!g?.beheerder) return WEG; g.naam = naam.trim(); return klaar() }
+export function demp(groepId, aan) { const g = groepMet(groepId); if (!g) return WEG; g.gedempt = !!aan; return klaar() }
+export function verlaat(groepId) { const s = nu(); s.groepen = s.groepen.filter(g => g.id !== groepId); s.gesprekken = s.gesprekken.filter(c => c.groep !== groepId); return klaar() }

@@ -42,5 +42,16 @@
     "niet-beschikbaar": "Chatten kan nog niet.",
     "anders": "Niet verstuurd."
   },
-  "verborgen": "Bericht verborgen"
+  "verborgen": "Bericht verborgen",
+  "nieuwGesprek": "Nieuw gesprek",
+  "nogLeeg": "Nog geen berichten",
+  "lijstJij": "Jij",
+  "lijstVan": "{naam}: {x}",
+  "naamStuurde": "{naam} stuurde {t}",
+  "stuurdeFilm": "Stuurde {t}",
+  "over": "over {t}",
+  "geenKop": "Nog geen gesprekken",
+  "geenUitleg": "Begin er een met de pen rechtsonder.",
+  "bij": "Je bent helemaal bij",
+  "bijUitleg": "Nieuwe berichten komen vanzelf hier."
 }

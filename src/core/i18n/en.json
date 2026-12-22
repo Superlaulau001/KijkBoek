@@ -58,5 +58,12 @@
     "oudnieuwSub": "Films for the turn of the year",
     "pasen": "Easter",
     "pasenSub": "For the Easter holidays"
+  },
+  "moment": {
+    "vannacht": "last night",
+    "vanochtend": "this morning",
+    "vanmiddag": "this afternoon",
+    "vanavond": "this evening",
+    "op": "on {d}"
   }
 }

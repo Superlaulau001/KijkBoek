@@ -1,0 +1,10 @@
+{
+  "nieuw": "New group",
+  "geen": "No groups yet",
+  "mensen": {
+    "one": "1 person",
+    "other": "{n} people"
+  },
+  "zag": "{n}, {naam} watched {t}",
+  "jijZag": "{n}, you watched {t}"
+}

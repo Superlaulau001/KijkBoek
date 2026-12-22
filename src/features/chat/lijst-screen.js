@@ -1,0 +1,52 @@
+// De lijst met gesprekken: één rij per gesprek (1-op-1 of groep), en de delen Chat en Ongelezen van de Vrienden-tab.
+import { esc } from '../../core/format.js';
+import { t, fmtKort } from '../../core/i18n/index.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { avatar, groepsTeken } from '../../ui/avatar.js';
+import { svg } from '../../ui/icon.js';
+import { poster, phHtml } from '../film/parts.js';
+import { bron } from '../vrienden/bron.js';
+import { leegHtml, standHtml } from '../vrienden/stand.js';
+
+const tk = (k, v) => t('chat.' + k, v);
+const tekst = b => (b.van.jij ? b.tekst : maskeer(b.tekst));
+export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n })}</span><span aria-hidden="true">${n}</span></span>` : '');
+
+/** Eén regel over het laatste bericht: 'Sara: Ik neem popcorn mee', 'Jij: …', 'Stuurde Flow' of de vraag van een stemming. */
+export function voorproef(b, inGroep) {
+  if (!b) return tk('nogLeeg');
+  const wie = b.van.jij ? tk('lijstJij') : inGroep ? b.van.naam : '', met = x => (wie ? tk('lijstVan', { naam: wie, x }) : x);
+  if (b.verwijderd || b.verborgen) return met(tk(b.verwijderd ? 'verwijderd' : 'verborgen'));
+  if (b.stem) return b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag);
+  if (b.filmId != null && !b.tekst) return wie ? tk('naamStuurde', { naam: wie, t: b.titel }) : tk('stuurdeFilm', { t: b.titel });
+  return met(tekst(b));
+}
+
+const naamVan = l => (l.groep ? maskeer(l.groep.naam) : l.met.naam);
+function rijHtml(l) {
+  const f = l.film, nieuw = l.ongelezen && !l.gedempt;
+  return `<li><button class="vrij${nieuw ? ' nieuw' : ''}" data-gesprek="${esc(l.id)}">${l.groep ? groepsTeken(l.groep.leden, 54) : avatar(l.met.naam, l.met.id, { maat: 54 })}
+    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl"><span>${esc(voorproef(l.laatste, !!l.groep))}</span>${teller(l.ongelezen, l.gedempt)}</span></span>
+    ${f ? `<span class="vrp">${poster(f.id, 'w92', f.titel) || phHtml(f.titel, true)}<span class="vo">${esc(tk('over', { t: f.titel }))}</span></span>` : ''}</button></li>`;
+}
+const verzoekHtml = p => `<li class="vverzoek">${avatar(p.naam, p.id, { maat: 54 })}<span><b>${esc(p.naam)}</b><span>${t('vrienden.wilVrienden')}</span></span>
+  <button data-vr-nee="${esc(p.id)}" aria-label="${esc(t('vrienden.weiger', { naam: p.naam }))}">${svg('x', 2.2)}</button><button class="ja" data-vr-ja="${esc(p.id)}" aria-label="${esc(t('vrienden.accepteer', { naam: p.naam }))}">${svg('check', 2.6)}</button></li>`;
+
+/** De rijen: wat ongelezen is, dan open verzoeken, dan de rest (alles nieuwste eerst). */
+function lijstHtml(rest) {
+  const s = bron().gesprekken(), nieuw = s.lijst.filter(l => l.ongelezen), v = bron().verzoeken();
+  if (s.stand !== 'ok') return { ...s, n: 0 };
+  const rijen = [...nieuw.map(rijHtml), ...v.map(verzoekHtml), ...(rest ? s.lijst.filter(l => !l.ongelezen).map(rijHtml) : [])];
+  return { stand: 'ok', n: rijen.length, html: `<ul class="vrijen">${rijen.join('')}</ul>` };
+}
+const fout = f => tk('fout.' + f);
+
+export function chatDeel() {
+  const s = lijstHtml(true);
+  return (standHtml(s, fout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ kop: tk('geenKop'), tekst: tk('geenUitleg') })))
+    + `<button class="vpen" data-act="nieuwGesprek" aria-label="${tk('nieuwGesprek')}">${svg('pen', 2.1)}</button>`;
+}
+export function ongelezenDeel() {
+  const s = lijstHtml(false);
+  return standHtml(s, fout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ staat: 'blij', kop: tk('bij'), tekst: tk('bijUitleg') }));
+}

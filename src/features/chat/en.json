@@ -42,5 +42,16 @@
     "niet-beschikbaar": "Chat isn't available yet.",
     "anders": "Not sent."
   },
-  "verborgen": "Message hidden"
+  "verborgen": "Message hidden",
+  "nieuwGesprek": "New conversation",
+  "nogLeeg": "No messages yet",
+  "lijstJij": "You",
+  "lijstVan": "{naam}: {x}",
+  "naamStuurde": "{naam} sent {t}",
+  "stuurdeFilm": "Sent {t}",
+  "over": "about {t}",
+  "geenKop": "No conversations yet",
+  "geenUitleg": "Start one with the pen at the bottom right.",
+  "bij": "You are all caught up",
+  "bijUitleg": "New messages show up here by themselves."
 }

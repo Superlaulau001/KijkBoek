@@ -101,7 +101,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 4 Film (12.3, 22 december 2026)
 - [x] 5 Profiel (12.4, 22 december 2026)
 - [x] 6 Zoeken (12.5, 22 december 2026)
-- [ ] 7 Vrienden
+- [x] 7 Vrienden (12.6, 22 december 2026)
 - [ ] 8 Gesprek en Samen
 - [ ] 9 Groepen
 - [ ] 10 Echte versie
@@ -129,6 +129,9 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 6: de regisseur onder een zoekresultaat verschijnt als je even stopt met typen; tot dan staat alleen het jaar er. Films op je kijklijst houden hun label.
 - 6: de knop naar je kijklijst naast het zoekveld is weg; je kijklijst staat in Profiel.
 - 6: keuzeknoppen (pillen) hebben ook hoeken van 8.
+- 7: in Chat staat een vriendverzoek onder de ongelezen gesprekken, zoals op de foto (het stapbestand zei bovenaan).
+- 7: tijden in de lijst zijn 'Gisteren' en 'Zondag', zoals op de foto (de afspraak zei 'gisteren' en 'zo').
+- 7: groepen staan in dezelfde volgorde als bij Chat: waar het laatst iets gezegd is, staat bovenaan.
 
 ## Voor Laurens
 

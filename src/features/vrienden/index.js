@@ -1,11 +1,11 @@
 // Feature vrienden: de tab 'sociaal'. Met flags.vrienden: echte vrienden (blok S2: zoeken, verzoeken, code, ontvrienden,
 // blokkeren; sheets 'vriendCode', 'geblokkeerden' en een knop in Instellingen) en het profiel van een ander (blok S3:
-// sheets 'vriend' en 'lijstVan'). Zonder: de demo-inhoud en de voorbeeldchat (sheet 'chat').
+// sheets 'vriend' en 'lijstVan'). Zonder: de voorbeeldversie (demo/bron.js) in vier delen (screen.js).
 import { APP_NAME, APP_LINK } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, back, topS, keepTop, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
+import { show, back, openSheet, topS, keepTop, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
 import { S, buildTab } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -13,33 +13,36 @@ import { addTexts, t } from '../../core/i18n/index.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { viewSocial, drawChat } from './screen.js';
-import { beginStand } from './logic.js';
+import { viewVrienden } from './screen.js';
+import { beginStand } from './delen.js';
+import { kiesDeel, opnieuw, thuis, verzoek } from './actions.js';
+import { vergeet as vergeetDemo } from './demo/bron.js';
 import { echtAan, laadOpnieuw, zoek, wisZoek, persoon, vraag, vraagMetCode, accepteer, verwijder, blokkeerPersoon, deblokkeerPersoon, vergeetEcht } from './echt-logic.js';
 import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './echt-screen.js';
 import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER, vergeetAlles as vergeetProfielen } from './profielvan-logic.js';
 import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
 import { laadActiviteit, meerActiviteit, vergeetActiviteitVan, vergeetActiviteit } from './activiteit-logic.js';
+import { bron } from './bron.js';
+import { esc } from '../../core/format.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { zetActiviteit } from './activiteit-screen.js';
 import { zetChats } from '../chat/screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
-bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen() });
+bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); vergeetDemo() });
 // alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 const herteken = () => buildTab('sociaal');
 const hertekenSheet = () => { const d = topS(); if (d && (d.k === 'vriend' || d.k === 'geblokkeerden' || d.k === 'settings')) keepTop() };
 registerTab({
   id: 'sociaal', order: 40, nav: zichtbaar(), enabled: zichtbaar,
-  view: m => (echtAan() ? viewEcht(m, herteken) : viewSocial(m)),
-  reset: () => { beginStand(); wisZoek() },
+  view: m => (echtAan() ? viewEcht(m, herteken) : viewVrienden(m)),
+  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis,
   // nieuwe filmgegevens (posters, titels): alleen het blok activiteit bijwerken, zodat typen in het zoekveld doorgaat
   refresh: () => (echtAan() ? (zetActiviteit(), zetChats()) : herteken())
 });
-registerSheet('chat', drawChat);
-registerSheet('vriend', desc => drawVriend(desc, hertekenSheet));
+registerSheet('vriend', desc => (echtAan() ? drawVriend(desc, hertekenSheet) : openSheet(`<h3 class="mq">${esc(bron().vrienden().lijst.find(p => p.id === desc.naam)?.naam)}</h3>`)));   // tijdelijk, tot stap 8
 registerSheet('lijstVan', drawLijstVan);
 registerSheet('reviewsVan', drawReviewsVan);
 // TMDB-gegevens (posters, titels) binnen: profiel en lijst opnieuw tekenen
@@ -65,15 +68,14 @@ async function doe(werk, klaarTekst, wie) {
 }
 
 registerAttrs({
-  soc(b, e, v) { S.soc = v; buildTab('sociaal') },
-  chat: (b, e, v) => show({ k: 'chat', i: +v }),
+  soc: (b, e, v) => kiesDeel(v),
   vriend: (b, e, v) => show({ k: 'vriend', naam: v }),
   async vrVraag(b, e, v) {
     const r = await doe(() => vraag(v), null, v);
     if (r.ok) toast(t('vrienden.echt.klaar.' + (r.persoon.status === 'vrienden' ? 'vrienden' : 'verstuurd'), { naam: r.persoon.weergavenaam }));
   },
-  vrJa: (b, e, v) => doe(() => accepteer(v), 'vrienden', v),
-  vrNee: (b, e, v) => doe(() => verwijder(v), 'geweigerd', v),
+  vrJa: (b, e, v) => (echtAan() ? doe(() => accepteer(v), 'vrienden', v) : verzoek(v, true)),
+  vrNee: (b, e, v) => (echtAan() ? doe(() => verwijder(v), 'geweigerd', v) : verzoek(v, false)),
   vrIn: (b, e, v) => doe(() => verwijder(v), 'ingetrokken', v),
   vrDeblok: (b, e, v) => doe(() => deblokkeerPersoon(v), 'gedeblokkeerd', v),
   // profiel van een ander (S3)

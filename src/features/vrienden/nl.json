@@ -1,41 +1,34 @@
 {
+  "voorbeeld": "Voorbeeld: deze mensen bestaan niet.",
+  "deel": {
+    "act": "Activiteiten",
+    "chat": "Chat",
+    "groepen": "Groepen",
+    "nieuw": "Ongelezen"
+  },
+  "ietsNieuws": "er is iets nieuws",
+  "meer": "Meer",
+  "wilVrienden": "wil vrienden worden",
+  "accepteer": "{naam} accepteren",
+  "weiger": "{naam} weigeren",
+  "nuVrienden": "Jij en {naam} zijn nu vrienden",
+  "verzoekWeg": "Verzoek van {naam} geweigerd",
+  "doen": {
+    "gezien": "Zag deze film {w}",
+    "wilZien": "Wil deze film zien",
+    "lijst": "Maakte {w} een lijst",
+    "lijstMet": {
+      "one": "Lijst met 1 film",
+      "other": "Lijst met {n} films"
+    },
+    "schrijf": "Stuur {naam} een bericht",
+    "jij": "jij",
+    "leeg": "Nog niets te zien",
+    "leegUitleg": "Hier komt wat je vrienden kijken."
+  },
   "samenJij": "Jij",
-  "voorbeeld": "Voorbeeld: zo gaat dit eruitzien. Vrienden maken en chatten komt in een latere versie.",
-  "activiteit": "Activiteit",
-  "chats": "Chats",
   "uitnodigen": "Uitnodigen",
-  "watKijken": "Wat je vrienden kijken",
-  "act": {
-    "gezien": "heeft {t} gezien",
-    "wilZien": "wil {t} zien",
-    "review": "schreef een review over {t}",
-    "lijst": "maakte de lijst <b>Films voor een regenachtige zondag</b> met {t} erin"
-  },
-  "q": {
-    "review": "Zo’n rustige film, maar hij bleef dagen in mijn hoofd."
-  },
-  "wanneer": {
-    "gisteren": "gisteren",
-    "ma": "ma"
-  },
-  "bericht": {
-    "m1": "Heb jij Past Lives al gezien?",
-    "m2": "Nog niet! Staat nu op mijn lijst",
-    "m3": "Doen, echt prachtig",
-    "m4": "Deze moeten we in IMAX zien",
-    "m5": "Zaterdagavond?",
-    "m6": "Deze is echt iets voor jou"
-  },
-  "filmBericht": "Film: {t}",
   "ik": "Jij",
-  "jij": "Jij: ",
-  "jijStuurde": "Je stuurde een film",
-  "stuurde": "{naam} stuurde een film",
-  "bekijk": "Bekijk film",
-  "voorbeeldchat": "Voorbeeldchat",
-  "binnenkort": "Berichten sturen kan binnenkort",
-  "bericht0": "Bericht",
-  "stuur": "Stuur",
   "uitnodiging": "Houd samen met mij je films bij in {app}",
   "uitnodigenBinnenkort": "Uitnodigen kan binnenkort",
   "echt": {

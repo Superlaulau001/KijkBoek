@@ -1,41 +1,34 @@
 {
+  "voorbeeld": "Preview: these people do not exist.",
+  "deel": {
+    "act": "Activity",
+    "chat": "Chat",
+    "groepen": "Groups",
+    "nieuw": "Unread"
+  },
+  "ietsNieuws": "there is something new",
+  "meer": "More",
+  "wilVrienden": "wants to be friends",
+  "accepteer": "Accept {naam}",
+  "weiger": "Decline {naam}",
+  "nuVrienden": "You and {naam} are now friends",
+  "verzoekWeg": "Request from {naam} declined",
+  "doen": {
+    "gezien": "Watched this film {w}",
+    "wilZien": "Wants to watch this film",
+    "lijst": "Made a list {w}",
+    "lijstMet": {
+      "one": "List with 1 film",
+      "other": "List with {n} films"
+    },
+    "schrijf": "Send {naam} a message",
+    "jij": "you",
+    "leeg": "Nothing to see yet",
+    "leegUitleg": "What your friends watch will show up here."
+  },
   "samenJij": "You",
-  "voorbeeld": "Preview: this is what it will look like. Adding friends and chatting come in a later version.",
-  "activiteit": "Activity",
-  "chats": "Chats",
   "uitnodigen": "Invite",
-  "watKijken": "What your friends are watching",
-  "act": {
-    "gezien": "watched {t}",
-    "wilZien": "wants to watch {t}",
-    "review": "wrote a review of {t}",
-    "lijst": "made the list <b>Films for a rainy Sunday</b> with {t} in it"
-  },
-  "q": {
-    "review": "Such a quiet film, but it stayed in my head for days."
-  },
-  "wanneer": {
-    "gisteren": "yesterday",
-    "ma": "Mon"
-  },
-  "bericht": {
-    "m1": "Have you seen Past Lives yet?",
-    "m2": "Not yet! It's on my list now",
-    "m3": "Do it, it's beautiful",
-    "m4": "We have to see this in IMAX",
-    "m5": "Saturday night?",
-    "m6": "This one is really your thing"
-  },
-  "filmBericht": "Film: {t}",
   "ik": "You",
-  "jij": "You: ",
-  "jijStuurde": "You sent a film",
-  "stuurde": "{naam} sent a film",
-  "bekijk": "View film",
-  "voorbeeldchat": "Preview chat",
-  "binnenkort": "Sending messages is coming soon",
-  "bericht0": "Message",
-  "stuur": "Send",
   "uitnodiging": "Keep track of your films with me in {app}",
   "uitnodigenBinnenkort": "Inviting is coming soon",
   "echt": {

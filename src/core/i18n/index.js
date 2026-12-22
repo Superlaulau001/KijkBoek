@@ -70,6 +70,27 @@ export function fmtRelative(ms, nu = Date.now()) {
   return new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(0, 'second');
 }
 
+const DAG = 864e5, datum = (ms, opt) => new Intl.DateTimeFormat(locale(), opt).format(ms);
+/** Hoeveel kalenderdagen ms geleden is (0 = vandaag). */
+function dagenGeleden(ms, nu) { const a = new Date(ms), b = new Date(nu); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / DAG) }
+const jaarBij = (ms, nu) => (new Date(ms).getFullYear() === new Date(nu).getFullYear() ? {} : { year: 'numeric' });
+const gisteren = () => new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(-1, 'day');
+/** Een moment midden in een zin: 'vanmiddag', 'gisteren', 'zondag' (on Sunday), '12 december' (on December 12). */
+export function fmtMoment(ms, nu = Date.now()) {
+  const n = dagenGeleden(ms, nu), u = new Date(ms).getHours();
+  if (n <= 0) return t('moment.' + (u < 6 ? 'vannacht' : u < 12 ? 'vanochtend' : u < 18 ? 'vanmiddag' : 'vanavond'));
+  if (n === 1) return gisteren();
+  return t('moment.op', { d: n < 7 ? datum(ms, { weekday: 'long' }) : datum(ms, { day: 'numeric', month: 'long', ...jaarBij(ms, nu) }) });
+}
+/** Een moment in een lijst, met een hoofdletter: '21.14' (9:14 PM), 'Gisteren', 'Zondag', '12 dec'. */
+export function fmtKort(ms, nu = Date.now()) {
+  const n = dagenGeleden(ms, nu);
+  if (n <= 0) return datum(ms, { hour: 'numeric', minute: '2-digit' }).replace(/^(\d+):(\d+)$/, '$1.$2');
+  if (n >= 7) return datum(ms, { day: 'numeric', month: 'short', ...jaarBij(ms, nu) }).replace('.', '');
+  const w = n === 1 ? gisteren() : datum(ms, { weekday: 'long' });
+  return w[0].toLocaleUpperCase() + w.slice(1);
+}
+
 /** Teksten die vast in index.html staan: <html lang> en aria-labels met data-t-aria="sleutel". */
 export function applyPageTexts(doc = document) {
   doc.documentElement.lang = taal;

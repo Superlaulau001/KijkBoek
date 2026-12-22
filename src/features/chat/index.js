@@ -7,7 +7,7 @@
 import { flags } from '../../flags.js';
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
+import { show, openSheet, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
 import { S } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -19,6 +19,9 @@ import { chatAan, opWijziging, laadGesprekken, laadBerichten, meerBerichten, ope
   markeerGelezen, werkBij, startLive, vriendenOmMeeTeChatten, weergavenaamVan, haalVriendenOp, vergeetChat } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { drawGesprek, drawChatKies, zetBerichten, zetChats, zetChatsTeller, conceptTekst, leegInvoer, foutTekst } from './screen.js';
+import { bron } from '../vrienden/bron.js';
+import { echtAan } from '../vrienden/echt-logic.js';
+import { esc } from '../../core/format.js';
 import './style.css';
 
 addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
@@ -32,7 +35,7 @@ opWijziging(() => {
   if (S.tab === 'sociaal') { zetChats(); zetChatsTeller() }
 });
 
-registerSheet('gesprek', drawGesprek);
+registerSheet('gesprek', d => { if (echtAan()) return drawGesprek(d); const i = bron().gesprek(d.id).info; openSheet(`<h3 class="mq">${esc(i.groep?.naam || i.met.naam)}</h3>`); bron().gelezen(d.id) });   // tijdelijk, tot stap 8
 registerSheet('chatKies', desc => {
   if (vriendenOmMeeTeChatten() === undefined && !desc.laadt) { desc.laadt = true; haalVriendenOp().then(() => { if (topS() === desc) keepTop() }) }
   drawChatKies(desc, vriendenOmMeeTeChatten());

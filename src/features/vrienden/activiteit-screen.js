@@ -6,7 +6,6 @@ import { $, zetHtml } from '../../core/dom.js';
 import { t, fmtRelative } from '../../core/i18n/index.js';
 import { avatar } from '../../ui/avatar.js';
 import { affiche } from '../../ui/affiche.js';
-import { samenBlok } from './samen-screen.js';
 import { button } from '../../ui/button.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { meldKnop } from '../melden/screen.js';
@@ -43,11 +42,7 @@ export function activiteitHtml() {
   if (s.stand === 'laden') return `${kop}<p class="small" role="status">${tk('laden')}</p>`;
   if (s.stand === 'fout') return `${kop}<p class="small">${t('vrienden.echt.fout.' + s.fout)}</p>`;
   if (!s.items.length) return `${kop}<p class="small">${tk('leeg')}</p>`;
-  const titel = id => titelVan({ filmId: id }) || t('ui.onbekendeFilm');
-  const samen = samenBlok(s.items.filter(a => a.soort === 'kijkbeurt' && !a.custom).map(a => ({ filmId: a.filmId, naam: a.weergavenaam, r: a.r })), titel);
-  // wat al in het grote affiche staat, komt niet nog eens in de lijst (behalve met een review)
-  const rest = s.items.filter(a => !(a.soort === 'kijkbeurt' && a.filmId === samen.id && !a.rev));
-  return `${samen.html}${kop}${rest.map(itemHtml).join('')}
+  return `${kop}${s.items.map(itemHtml).join('')}
     ${s.fout ? `<p class="small">${t('vrienden.echt.fout.' + s.fout)}</p>` : ''}
     ${s.meer ? `<div class="acts">${button({ label: tk(s.laadtMeer ? 'laden' : 'meer'), act: 'vrActMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} })}</div>` : ''}`;
 }

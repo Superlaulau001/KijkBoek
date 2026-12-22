@@ -107,7 +107,9 @@ await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="cijfers"]');await w(500);click('#v-profiel [data-wrapped]');await w(1200);return txt($('#panel'))`);
 await stap('logboek-jaar', `click('#panel [data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
 await stap('sluit5', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('vrienden-chats', `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="chat"]');await w(500);click('[data-chat="0"]');await w(800);return txt($('#panel'))`);
+for (const [naam, deel] of [['activiteiten', 'act'], ['chat', 'chat'], ['groepen', 'groepen'], ['ongelezen', 'nieuw']])
+  await stap('vrienden-' + naam, `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="${deel}"]');await w(700);if($('[data-soc="${deel}"]').getAttribute('aria-selected')!=='true')throw new Error('deel niet open');return txt($('#v-sociaal .vdeel'))`);
+await stap('vrienden-verzoek', `const n=document.querySelectorAll('.vverzoek').length;click('.vverzoek .ja');await w(500);if(n!==1||$('.vverzoek'))throw new Error('verzoek blijft staan');return n`);
 await stap('sluit6', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('talent', `__kb.navigate('tab',{id:'ontdek'});await w(500);click('[data-act="talent"]');await w(600);return txt($('#panel'))`);
 await stap('sluit7', `click('.scrim');await w(600);return $('#sheet').hidden`);

@@ -9,6 +9,7 @@ import './import/index.js';
 import './film/index.js';
 import './reviews/index.js';   // fase 2 (S4): openbare reviews (flags.reviews + flags.vrienden)
 import './chat/index.js';      // fase 2 (S7): chat 1-op-1 (flags.chat + flags.vrienden)
+import './groepen/index.js';   // groepen met hun bioscoopzaal (deel Groepen in de Vrienden-tab)
 import './melden/index.js';    // fase 2 (S6b): melden en verbergen (flags.melden)
 import './beheer/index.js';    // fase 2 (S6c): meldingen afhandelen, alleen voor beheerders (flags.melden)
 import './persoon/index.js';

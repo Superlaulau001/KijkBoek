@@ -15,3 +15,22 @@
 .ch-leeg, .ch-dicht { text-align: center; }
 .ch-invoer { position: sticky; bottom: 0; background: inherit; padding: var(--ruimte-2) 0; align-items: flex-end; }
 .ch-invoer textarea { resize: none; min-height: 0; line-height: var(--regelhoogte); max-height: var(--chat-invoer-max); overflow-y: auto; }
+
+/* De lijst met gesprekken (lijst-screen.js) */
+.vrijen { margin: 0; padding: 8px 0 0; list-style: none; }
+.vrij, .vverzoek { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 76px; padding: 9px 20px; text-align: left; }
+.vrt { flex: 1; min-width: 0; } .vrk { display: flex; align-items: baseline; gap: 8px; }
+.vrk b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; font-size: 1.125rem; line-height: 1.25; }
+.vrk span { flex: none; font-size: .9375rem; color: var(--kleur-tekst-zacht); }
+.vrl { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-top: 2px; color: var(--kleur-tekst-zacht); }
+.vrl > span:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.0313rem; line-height: 1.35; }
+.vrij.nieuw .vrk span { color: var(--kleur-accent); } .vrij.nieuw .vrl { color: var(--kleur-tekst); }
+.vteller { position: relative; flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; font-size: .9375rem; line-height: 1; }
+.vteller.stil { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
+.vrp { position: relative; flex: none; } .vrp .po { width: 38px; height: 57px; border-radius: 4px; }
+.vverzoek { background: var(--kleur-vlak); } .vverzoek > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; font-size: 1.0313rem; color: var(--kleur-tekst-zacht); }
+.vverzoek b { display: block; font-weight: 600; font-size: 1.125rem; color: var(--kleur-tekst); }
+.vverzoek button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--kleur-vlak-2); } .vverzoek button svg { width: 28px; height: 28px; }
+.vverzoek .ja { margin-left: -5px; background: var(--kleur-accent); color: var(--kleur-achtergrond); } .vverzoek .ja svg { width: 25px; height: 25px; }
+.vpen { position: fixed; z-index: 3; right: max(18px, calc(50vw - 322px)); bottom: calc(var(--tabbalk-hoog) + 16px); display: grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: var(--kleur-accent); color: var(--kleur-achtergrond); box-shadow: 0 0 0 5px var(--kleur-achtergrond); }
+.vpen svg { width: 27px; height: 27px; }

@@ -58,5 +58,12 @@
     "oudnieuwSub": "Films voor de jaarwisseling",
     "pasen": "Pasen",
     "pasenSub": "Voor de paasdagen"
+  },
+  "moment": {
+    "vannacht": "vannacht",
+    "vanochtend": "vanochtend",
+    "vanmiddag": "vanmiddag",
+    "vanavond": "vanavond",
+    "op": "{d}"
   }
 }
