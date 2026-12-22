@@ -6,13 +6,16 @@ import { t, locale } from '../../core/i18n/index.js';
 import { avatar, persoonKleur } from '../../ui/avatar.js';
 import { affiche } from '../../ui/affiche.js';
 import { kopBalk, sectieKop } from '../../ui/balk.js';
+import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { bigPoster } from '../film/parts.js';
 import { bron } from './bron.js';
+import { WEG } from './echt-vormen.js';
 import { ikPersoon } from './ik.js';
 import { opLijn } from './samen-logic.js';
 import { samenStand } from './samen-data.js';
-import { cirkelsHtml } from './cirkels-screen.js';
+import { cirkelsHtml, legeCirkels } from './cirkels-screen.js';
 import { titelBij } from './alles-screen.js';
 import { standHtml } from './stand.js';
 
@@ -22,6 +25,7 @@ const p1 = x => Math.round(x * 10) / 10 + '%';
 
 function kop(p, sinds) {
   const ik = ikPersoon(), naam = esc(p.naam);
+  if (p.id === WEG) return kopBalk({ titel: naam });
   return kopBalk({ teken: `<span class="stwee">${avatar(ik.naam, 'jij', { jij: true })}${avatar(p.naam, p.id)}</span>`, titel: tk('titel', { naam }), onder: sinds ? esc(tk('sinds', { w: maand(sinds) })) : '',
     rechts: { attr: `data-persoon-menu="${esc(p.id)}"`, label: esc(tk('menu', { naam: p.naam })) } });
 }
@@ -43,17 +47,32 @@ function lijnRij(x, p, samen) {
 }
 const lijnen = (kopTekst, rijen, p, samen) => (rijen.length ? `${sectieKop(kopTekst)}<ul class="slijnen" style="--c:${persoonKleur(p)}">${rijen.map(x => lijnRij(x, p, samen)).join('')}</ul>` : '');
 const film = (id, r) => { const titel = titelBij({ id }); return `<button data-open="${id}">${affiche(bigPoster(id, titel), r, true)}<span class="vo">${esc(titel)}</span></button>` };
+/** Wat je kunt doen met iemand die (nog) geen vriend is. */
+function relatieHtml(p) {
+  if (bron().voorbeeld || p.vriend || p.id === WEG) return '';
+  const knop = (label, attr, variant) => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: p.id } });
+  return `<div class="srelatie">${p.status === 'binnen' ? knop('accepteren', 'vr-ja', 'pri') + knop('weigeren', 'vr-nee') : p.status === 'verstuurd' ? `<p>${t('vrienden.echt.status.verstuurd')}</p>` + knop('intrekken', 'vr-in') : knop('wordVrienden', 'vr-vraag', 'pri')}</div>`;
+}
+/** Er is (nog) niets te vergelijken: aan het laden, prive, weg of een fout. */
+function zonderFilms(s, p) {
+  if (!p) return `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`;
+  if (s.stand === 'weg') return `<p class="vstand">${bron().voorbeeld ? esc(tk('geenVriend', { naam: p.naam })) : t('vrienden.echt.pv.weg')}</p>`;
+  if (s.stand === 'laden') return `${legeCirkels}<p class="vo" role="status">${t('ui.laden')}</p>`;
+  return s.stand === 'prive' ? relatieHtml(p) + `<p class="vstand">${esc(tk('prive', { naam: p.naam }))}</p>` : standHtml(s, f => t('vrienden.echt.fout.' + f), 'samenOpnieuw');
+}
+const bioHtml = s => (s.bio ? `<p class="sbio">${esc(maskeer(s.bio))}</p>` : '');
 const alleRij = (soort, n, id) => (n ? `<button data-alles="${soort}|${esc(id)}"><span>${tk(soort)}</span><small>${n}</small>${svg('chev', 2.2)}</button>` : '');
 
 export function drawSamen(d) {
+  bron().laadSamen?.(d.naam);
   const s = samenStand(d.naam), p = s.persoon;
-  if (s.stand !== 'ok') return openSheet(`${p ? kop(p) : kopBalk({ titel: '' })}${p && s.stand === 'weg' ? `<p class="vstand">${esc(tk('geenVriend', { naam: p.naam }))}</p>` : standHtml(s, f => t('vrienden.echt.fout.' + f), 'samenOpnieuw') || `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`}`, { kaal: true, tabs: true });
+  if (s.stand !== 'ok') return openSheet(`${p ? kop(p, s.sinds) : kopBalk({ titel: '' })}${bioHtml(s)}${zonderFilms(s, p)}`, { kaal: true, tabs: true });
   const { som } = s, naam = p.naam, x = $('.swie')?.scrollLeft || 0;
   const alles = alleRij('films', s.ander.length, p.id) + alleRij('reviews', s.reviews.length, p.id) + alleRij('lijsten', s.lijsten.length, p.id);
-  openSheet(`${kop(p, s.sinds)}${cirkelsHtml(som, p)}${wieHtml(d)}
+  openSheet(`${kop(p, s.sinds)}${bioHtml(s)}${relatieHtml(p)}${cirkelsHtml(som, p)}${p.vriend ? wieHtml(d) : ''}
     ${lijnen(tk('botsen'), som.botsen, p, false)}${lijnen(tk('eens'), som.eens, p, true)}
-    ${som.kijken.length ? `${sectieKop(tk('kijken'), `<span>${tk('kijkenBij')}</span>`)}<div class="skijk">${som.kijken.map(id => film(id)).join('')}</div>
-      <button class="btn pri svraag" data-act="samenVraag">${svg('quote', 2.1)}<span>${esc(tk('vraag', { naam }))}</span></button>` : ''}
+    ${p.vriend && som.kijken.length ? `${sectieKop(tk('kijken'), `<span>${tk('kijkenBij')}</span>`)}<div class="skijk">${som.kijken.map(id => film(id)).join('')}</div>
+      ${bron().kan().chat ? `<button class="btn pri svraag" data-act="samenVraag">${svg('quote', 2.1)}<span>${esc(tk('vraag', { naam }))}</span></button>` : ''}` : ''}
     ${som.raadt.length ? `${sectieKop(esc(tk('raadt', { naam })))}<div class="hscroll sraadt">${som.raadt.map(f => film(f.id, f.r)).join('')}</div>` : ''}
     ${alles ? `${sectieKop(esc(tk('alles', { naam })))}<div class="salles">${alles}</div>` : ''}`, { kaal: true, tabs: true });
   const rij = $('.swie'); if (rij) rij.scrollLeft = x;

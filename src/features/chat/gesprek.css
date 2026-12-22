@@ -43,6 +43,8 @@
 
 /* Het invoervak onderaan */
 .gvoet { position: sticky; bottom: 0; z-index: 4; padding: 8px 12px max(20px, calc(var(--bot) - 6px)); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.gomlaag { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; display: flex; align-items: center; gap: 7px; min-height: var(--knop); padding: 0 16px; border-radius: 22px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; white-space: nowrap; }
+.gomlaag[hidden] { display: none; } .gomlaag svg { width: 18px; height: 18px; }
 html.kbd .gvoet { padding-bottom: 8px; }
 .ginvoer { display: flex; align-items: flex-end; gap: 6px; } .gplus { flex: none; display: grid; place-items: center; width: 44px; height: 46px; color: var(--kleur-accent); } .gplus svg { width: 27px; height: 27px; }
 .ginvoer textarea { flex: 1; min-width: 0; min-height: 46px; max-height: calc(7em + 22px); padding: 11px 15px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: 1.0625rem; line-height: 1.4; resize: none; overflow-y: auto; }
@@ -61,3 +63,5 @@ html.kbd .gvoet { padding-bottom: 8px; }
 .nteken { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-accent); } .nteken svg { width: 25px; height: 25px; }
 .nleeg { margin: 26px 0 0; color: var(--kleur-tekst-zacht); text-align: center; }
 .fkgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .fkgrid button { position: relative; font-size: .8125rem; } .fkgrid .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; } #fk-uit .skop { margin: 22px 0 10px; }
+.nander { display: flex; align-items: center; gap: 10px; } .nander > .nrij { flex: 1; min-width: 0; }
+.ndoe { flex: none; min-height: var(--knop); padding: 0 14px; border-radius: 10px; background: var(--kleur-vlak-2); font-weight: 600; } .ndoe.pri { background: var(--kleur-accent); color: var(--kleur-achtergrond); }

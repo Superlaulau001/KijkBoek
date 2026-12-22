@@ -10,7 +10,7 @@ import { svg } from '../../ui/icon.js';
 import { bron } from '../vrienden/bron.js';
 import { standHtml } from '../vrienden/stand.js';
 import { META } from '../../core/tmdb/meta.js';
-import { foutTekst } from './gesprek-screen.js';
+import { norm } from '../../core/format.js';
 import { zoekMensen } from './gesprek-logic.js';
 
 const tk = (k, v) => t('chat.' + k, v), LETTERS_VANAF = 20;
@@ -19,20 +19,41 @@ const doeRij = (icoon, act, tekst) => `<button class="nrij" data-act="${act}"><s
 /** Eén persoon in een lijst. rechts = HTML aan het eind van de rij. */
 export const mensRij = (p, attr, rechts = '') => `<li><button class="nrij" ${attr}="${esc(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b><small>@${esc(p.gebruikersnaam)}</small></span>${rechts}</button></li>`;
 
-function lijstHtml(d) {
-  const s = bron().vrienden(), mis = standHtml(s, foutTekst, 'vriendenOpnieuw'); if (mis) return mis;
-  if (!s.lijst.length) return `<p class="nleeg">${tk('geenVrienden')}</p>`;
-  const lijst = zoekMensen(s.lijst, d.q); if (!lijst.length) return `<p class="nleeg">${tk('niemand')}</p>`;
+const tv = (k, v) => t('vrienden.echt.' + k, v), fout = f => tv('fout.' + f);
+/** Iemand aantikken: praten, of zonder chat (en bij wie nog geen vriend is) zijn profiel bekijken. */
+const opent = p => (p.vriend && bron().kan().chat ? 'data-ch-met' : 'data-vriend');
+/** Een rij met iemand die nog geen vriend is: tik = zijn profiel, met rechts een knop. */
+const anderRij = (p, knop) => `<li class="nander">${mensRij(p, 'data-vriend').slice(4, -5)}${knop}</li>`;
+const doeKnop = (attr, p, tekst, kleur = '') => `<button class="ndoe${kleur}" data-${attr}="${esc(p.id)}" aria-label="${esc(tekst + ': ' + p.naam)}">${tekst}</button>`;
+const metKnop = p => anderRij(p, p.status === 'binnen' ? doeKnop('vr-ja', p, tv('accepteren'), ' pri') : p.status === 'verstuurd' ? doeKnop('vr-in', p, tv('intrekken')) : doeKnop('vr-vraag', p, tk('vraag'), ' pri'));
+
+/** Mensen die je nog niet kent, vanaf drie letters. */
+function anderenHtml(d) {
+  if (d.k !== 'nieuwGesprek' || !bron().anderen || norm(d.q || '').replace(/^@/, '').length < 3) return '';
+  const z = bron().anderen(), regel = z.stand === 'fout' ? fout(z.fout) : z.stand === 'ok' ? tv('zoek.geen') : tv('zoek.bezig');
+  return sectieKop(tk('andereMensen')) + (z.stand === 'ok' && z.lijst.length ? `<ul class="nlijst">${z.lijst.map(metKnop).join('')}</ul>` : `<p class="nleeg" role="status">${regel}</p>`);
+}
+/** Wie jij vroeg en nog niet antwoordde. */
+function verstuurdHtml(d) {
+  const l = d.k === 'nieuwGesprek' && !d.q && bron().verstuurd?.() || [];
+  return l.length ? `${sectieKop(tv('verstuurd'))}<ul class="nlijst">${l.map(metKnop).join('')}</ul>` : '';
+}
+function vriendenHtml(d) {
+  const s = bron().vrienden(), mis = standHtml(s, fout, 'vriendenOpnieuw'); if (mis) return mis;
+  if (!s.lijst.length) return `<p class="nleeg">${d.k === 'nieuwGesprek' && !bron().voorbeeld ? tk('nogGeenVrienden') : tk('geenVrienden')}</p>`;
+  const lijst = zoekMensen(s.lijst, d.q); if (!lijst.length) return d.k === 'nieuwGesprek' && bron().anderen ? '' : `<p class="nleeg">${tk('niemand')}</p>`;
   const letters = !d.q && lijst.length > LETTERS_VANAF; let l = '';
-  const rijen = lijst.map(p => { const n = p.naam.charAt(0).toUpperCase(), kop = letters && n !== l ? `<li class="nletter" aria-hidden="true">${esc(n)}</li>` : ''; l = n; return kop + mensRij(p, 'data-ch-met') });
+  const rijen = lijst.map(p => { const n = p.naam.charAt(0).toUpperCase(), kop = letters && n !== l ? `<li class="nletter" aria-hidden="true">${esc(n)}</li>` : ''; l = n; return kop + mensRij(p, opent(p)) });
   return `${sectieKop(t('vrienden.echt.jeVrienden'), `<span>${lijst.length}</span>`)}<ul class="nlijst">${rijen.join('')}</ul>`;
 }
+const lijstHtml = d => (d.q ? vriendenHtml(d) + anderenHtml(d) : verstuurdHtml(d) + vriendenHtml(d));
 /** Tijdens het typen: alleen de lijst. */
 export function zetNieuw(d) { const el = $('#n-lijst'); if (el) zetHtml(el, lijstHtml(d)) }
 
 export function drawNieuw(d) {
-  openSheet(`${kopBalk({ titel: tk('nieuwGesprek') })}<div class="kiesvak">${zoekVeld('n-zoek', tk('zoekVriend'), d.q)}
-    <div class="ndoen">${doeRij('groepplus', 'nieuweGroep', tk('nieuweGroep'))}${bron().voorbeeld ? doeRij('ikplus', 'invite', tk('uitnodigen')) : doeRij('ikplus', 'vriendCode', tk('metCode'))}</div>
+  const { chat, groepen } = bron().kan(), vb = bron().voorbeeld;
+  openSheet(`${kopBalk({ titel: chat ? tk('nieuwGesprek') : tv('toevoegen') })}<div class="kiesvak">${zoekVeld('n-zoek', tk('zoekVriend'), d.q)}
+    <div class="ndoen">${groepen ? doeRij('groepplus', 'nieuweGroep', tk('nieuweGroep')) : ''}${vb ? doeRij('ikplus', 'invite', tk('uitnodigen')) : doeRij('ikplus', 'vriendCode', tk('metCode')) + doeRij('share', 'profielDeel', tv('deelCode'))}</div>
     <div id="n-lijst">${lijstHtml(d)}</div></div>`, { kaal: true, tabs: true });
 }
 /** desc.filmId = de film die je deelt; onderaan de gewone deelknop van de telefoon. */

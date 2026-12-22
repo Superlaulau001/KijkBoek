@@ -39,7 +39,7 @@ export function drawFilm() {
   openSheet(`<header class="fbalk"><button class="kn" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg('back', 2.2)}</button><span id="ftools">${knoppenHtml(d)}</span></header>
   <div class="fkop"><div id="fpo">${posterHtml(f)}</div><div id="ftekst">${kopTekst(f)}</div></div>
   ${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
-  ${vriendenHtml(f.id)}
+  <div id="fvrienden">${vriendenHtml(f.id)}</div>
   ${detailHtml(c)}
   ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`, { kaal: true, tabs: true });
 }
@@ -64,5 +64,6 @@ export function refreshFilm(desc) {
   const po = $('#fpo'), dt = $('#fdet');
   if (po && !po.querySelector('img')) zetHtml(po, posterHtml(f));
   if ($('#ftekst')) zetHtml($('#ftekst'), kopTekst(f));
+  zetHtml($('#fvrienden'), vriendenHtml(f.id));   // wat je vrienden schreven kan later binnenkomen
   if (dt && dt.dataset.full !== String(!!(m && m.full))) dt.outerHTML = detailHtml(c);
 }

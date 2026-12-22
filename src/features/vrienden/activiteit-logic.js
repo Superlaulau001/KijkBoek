@@ -2,7 +2,7 @@
 // lijsten maken. Bovenop core/gedeeld/activiteit.js. Alleen in het geheugen, per account; na VERS_MS opnieuw ophalen
 // (de eerste pagina), 'Meer' haalt de volgende pagina erbij.
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { META } from '../../core/tmdb/meta.js';
+import { lijstFilms, metPoster } from './echt-vormen.js';
 import { haalActiviteit } from '../../core/gedeeld/activiteit.js';
 
 export const VERS_MS = 60_000;
@@ -18,11 +18,10 @@ export function naarItem(r) {
   return {
     soort: r.soort, id: r.id, gebruikersnaam: r.gebruikersnaam, weergavenaam: r.weergavenaam, moment: Date.parse(r.moment) || 0,
     filmId: r.film_id == null ? null : Number(r.film_id), custom: !!r.custom, t: r.custom ? r.t || '' : '', r: r.r ?? null, d: r.d || '',
-    rev: r.rev || '', lijstNaam: r.lijst_naam || '', lijstAantal: r.lijst_aantal ?? 0, _moment: r.moment
+    rev: r.rev || '', lijstNaam: r.lijst_naam || '', lijstAantal: r.lijst_aantal ?? 0,
+    lijstFilms: metPoster(lijstFilms(r.lijst_items)), _moment: r.moment   // de server geeft de eerste vier films van een lijst mee
   };
 }
-/** Titel van de film van een item: eigen film → zijn titel, anders uit de TMDB-cache (kan nog leeg zijn). */
-export const titelVan = a => (a.custom ? a.t : META.get(a.filmId)?.t || '');
 
 /** → {stand: 'laden' | 'fout' | 'ok', items, meer, laadtMeer, fout} */
 export function activiteitStand() {

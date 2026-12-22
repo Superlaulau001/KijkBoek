@@ -94,7 +94,6 @@
   --mascotte-sterren: 4.25rem; /* 68px: naast de sterren (filmscherm) */
   --mascotte-zin: 5.25rem;     /* 84px: met een ballon onder je kijkbeurten */
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
-  --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
   /* kleuren. De paren tekst/vlak halen minstens 4,5 (test/stijl.test.js rekent het na). */
   --kleur-achtergrond: #050A2E;      /* het hele scherm, de balken en de tabbalk */

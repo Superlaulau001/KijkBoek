@@ -36,6 +36,16 @@ Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder accou
 
 Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `schermen.mjs` is een klaar stappenbestand met alle schermen, onder dezelfde namen als de ontwerpfoto's in `docs/ontwerp/fotos/`. Zo leg je app en ontwerp naast elkaar; de opties voor breedte, lettergrootte, taal en het inlogscherm staan in [docs/ontwerp/README.md](../../docs/ontwerp/README.md).
 
+### De echte versie van Vrienden bekijken
+
+De vlaggen voor vrienden, chat en reviews staan uit. Met `--echt` zet `probeer.mjs` ze aan, alleen in die ene test-Chrome, en antwoordt een nepserver (`webkit/nepserver.js` met `webkit/nepvrienden.js`, mensen en berichten uit `docs/ontwerp/demo.json`). Verzoeken naar Supabase worden geblokkeerd; filmgegevens komen gewoon van TMDB.
+
+```sh
+node tools/rooktest/probeer.mjs http://localhost:5173/ <backup> <stappen.mjs> --echt --foto=<map>
+```
+
+Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst` en `--echt=zonder-chat`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen.
+
 ## Opstart meten
 
 `meet.mjs` meet een koude start (nieuw profiel) en een paar warme starts (na import van de backup, met service worker): tijd tot het eerste scherm, JavaScript- en taaktijd, lange taken (> 50 ms) en wat er geladen wordt. Meet op de gebouwde app, want de dev-server laadt honderden losse bestanden:

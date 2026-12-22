@@ -31,18 +31,11 @@ export function reviewVanAnder(r, { vriend = false } = {}) {
   return `<article class="rev open"><div class="rh"><button class="rv-naam" data-vriend="${esc(r.gebruikersnaam)}"><b>${esc(r.weergavenaam)}</b></button><small>${meta}</small></div><p class="rt">${esc(maskeer(r.rev))}</p>${meldKnop({ soort: 'review', doel: r.id, wie: r.gebruikersnaam })}</article>`;
 }
 
-/** Een review in het profiel van iemand (naam): filmtitel (tik = film, niet bij eigen films), cijfer, datum, tekst en 'Melden'. */
-export function reviewInProfiel(r, naam = null) {
-  const titel = `<b>${esc(r.titel || t('ui.onbekendeFilm'))}</b>`;
-  const kop = r.custom ? titel : `<button class="rv-naam" data-open="${r.id}">${titel}</button>`;
-  return `<article class="rev open"><div class="rh">${kop}<small>${[sterren(r.r), r.d ? fmtDate(r.d) : ''].filter(Boolean).join(', ')}</small></div><p class="rt">${esc(maskeer(r.rev))}</p>${naam ? meldKnop({ soort: 'review', doel: r.kb, wie: naam }) : ''}</article>`;
-}
-
 /** Kaart met de eenmalige vraag (bovenaan de Vrienden-tab), of '' als die niet (meer) nodig is. */
 export function vraagKaart() {
   if (!vraagNodig()) return '';
   const uit = vraagBezig() ? { disabled: 'disabled' } : {};
   return `<div class="rv-vraag"><b>${t('reviews.vraag.kop')}</b><p class="small">${t('reviews.vraag.tekst', { n: aantalOudeReviews() })}</p>
-    <div class="vr-twee">${button({ label: t('reviews.vraag.ja'), act: 'rvVraagJa', variant: 'pri', attrs: uit })}${button({ label: t('reviews.vraag.nee'), act: 'rvVraagNee', attrs: uit })}</div>
+    <div class="rv-twee">${button({ label: t('reviews.vraag.ja'), act: 'rvVraagJa', variant: 'pri', attrs: uit })}${button({ label: t('reviews.vraag.nee'), act: 'rvVraagNee', attrs: uit })}</div>
     <p class="small">${t('reviews.vraag.later')}</p></div>`;
 }

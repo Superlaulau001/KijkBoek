@@ -1,0 +1,133 @@
+// De echte bron van Vrienden (features/vrienden/echt-bron.js en echt-vormen.js): rijen zoals de serverfuncties ze geven worden
+// dezelfde vormen als het voorbeeld (docs/ontwerp/stappen/vrienden-vormen.md). Geen netwerk: een nep-Supabase.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
+  key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
+};
+mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+const { flags } = await import('../src/flags.js');
+Object.assign(flags, { accounts: true, vrienden: true, chat: true, reviews: true });
+const { addTexts } = await import('../src/core/i18n/index.js');
+const json = async f => (await import(f, { with: { type: 'json' } })).default;
+addTexts('nl', await json('../src/features/chat/nl.json'), 'chat'); addTexts('nl', await json('../src/features/vrienden/nl.json'), 'vrienden');
+const { META } = await import('../src/core/tmdb/meta.js');
+META.set(1, { t: 'Paddington 2' }); META.set(2, { t: 'Flow' }); META.set(3, { t: 'Coco' });
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+const V = await import('../src/features/vrienden/echt-vormen.js');
+const B = await import('../src/features/vrienden/echt-bron.js');
+const { bron } = await import('../src/features/vrienden/bron.js');
+const { samenVan } = await import('../src/features/vrienden/samen-logic.js');
+
+const G = '11111111-0000-4000-8000-000000000001', MOMENT = '2026-12-20T10:00:00.000000+00:00', MS = Date.parse(MOMENT);
+const profiel = { gebruikersnaam: 'anna', weergavenaam: 'Anna', bio: '', openbaar: true, code: 'ABCDEFGH', reviews_gevraagd: true };
+const mens = (n, status, sinds = null) => ({ gebruikersnaam: n, weergavenaam: n[0].toUpperCase() + n.slice(1), status, sinds });
+const bericht = (volgnr, van_mij, uit = {}) => ({ id: 'b' + volgnr, volgnr, van_mij, gebruikersnaam: van_mij ? 'anna' : 'milan', weergavenaam: van_mij ? 'Anna' : 'Milan', tekst: 'bericht ' + volgnr, film_id: null,
+  created_at: new Date(MS + volgnr * 60e3).toISOString(), verwijderd: false, verborgen: false, ...uit });
+const gesprekRij = { id: G, soort: 'twee', gebruikersnaam: 'milan', weergavenaam: 'Milan', kan_sturen: true, ongelezen: 2, gelezen_tot: 1, ander_gelezen_tot: 1, laatste_volgnr: 3, laatste_van_mij: false,
+  laatste_tekst: null, laatste_film_id: 1, laatste_verwijderd: false, laatste_verborgen: false, laatste_moment: MOMENT };
+const film = (id, uit = {}) => ({ key: 'm' + id, film_id: id, custom: false, t: null, rating: 80, fav: null, watch: false, watch_at: null, kijkbeurten: [{ d: '2026-12-01', r: 80, at: 5, rev: null, id: 'k' + id }], ...uit });
+const act = (i, uit) => ({ soort: 'kijkbeurt', id: 'a' + i, gebruikersnaam: 'milan', weergavenaam: 'Milan', moment: MOMENT, film_key: 'm1', film_id: 1, custom: false, t: null, r: 88, d: '2026-12-20', rev: null, lijst_naam: null, lijst_aantal: null, lijst_items: null, ...uit });
+
+const antwoord = {
+  vrienden: () => [mens('milan', 'vrienden', '2024-03-09T00:00:00Z'), mens('bo', 'vrienden', '2025-01-01T00:00:00Z'), mens('isa', 'binnen'), mens('omar', 'verstuurd')],
+  activiteit: () => [act(1, { rev: 'Mooi hoor' }), act(2, { soort: 'kijklijst', film_id: 2, film_key: 'm2', r: null, d: null }),
+    act(3, { soort: 'lijst', film_id: null, film_key: null, r: null, lijst_naam: 'Zondag', lijst_aantal: 5, lijst_items: [{ id: 1 }, { id: 2 }] }), act(4, { film_id: 200000000001, custom: true, t: 'Zijn film' })],
+  gesprekken: () => [gesprekRij, { ...gesprekRij, id: 'g2', gebruikersnaam: null, weergavenaam: null, kan_sturen: false, ongelezen: 0, laatste_film_id: null, laatste_tekst: null, laatste_verwijderd: true }],
+  berichten: a => (a.na_volgnr == null ? [bericht(1, true), bericht(2, false), bericht(3, false, { tekst: null, film_id: 1 })] : []),
+  open_gesprek: a => (a.naam === 'milan' ? G : { fout: 'geen-vriend' }), stuur: () => [{ volgnr: 4, created_at: new Date(MS + 9e5).toISOString() }], gelezen: () => true,
+  profiel_van: a => (a.naam === 'niemand' ? [] : [{ gebruikersnaam: a.naam, weergavenaam: a.naam === 'wout' ? 'Wout' : 'Milan', bio: 'Hoi', openbaar: a.naam !== 'wout', relatie: a.naam === 'milan' ? 'vrienden' : 'geen', films_zichtbaar: a.naam !== 'wout', kijklijst_zichtbaar: a.naam === 'milan' }]),
+  films_van: a => (a.na ? [] : [film(1, { rating: 90, kijkbeurten: [{ d: '2026-12-02', r: 90, at: 5, rev: 'Top', id: 'k1' }] }), film(2, { rating: null, watch: true, watch_at: 4, kijkbeurten: [] }), film(200000000001, { key: 'c1', custom: true, t: 'Zijn film', rating: 100 })]),
+  lijsten_van: () => [{ id: 'l1', name: 'Zondag', items: [{ id: 1, at: 1 }, { id: 200000000001, at: 1, t: 'Zijn film' }], at: 1, upd: 1 }],
+  reviews_van_film: a => (a.vrienden ? [{ id: 'r1', gebruikersnaam: 'milan', weergavenaam: 'Milan', r: 88, rev: 'Mooi hoor', d: '2026-12-20', created_at: MOMENT }] : []),
+  accepteer_vriend: () => null, verwijder_vriend: () => true, blokkeer: () => null, zoek_profiel: () => [mens('milan'), mens('mira')].map(({ gebruikersnaam, weergavenaam }) => ({ gebruikersnaam, weergavenaam }))
+};
+const vragen = [];
+zetClientVoorTest({
+  rpc: async (naam, a = {}) => { vragen.push(naam); const r = antwoord[naam] ? antwoord[naam](a) : null; return r?.fout ? { data: null, error: { code: 'P0001', message: r.fout } } : { data: r, error: null } },
+  from: () => ({ select: () => ({ maybeSingle: async () => ({ data: profiel, error: null }) }) })
+});
+const wacht = (ms = 15) => new Promise(r => setTimeout(r, ms));
+
+test('de bron is de echte zodra vrienden aan staat en je bent ingelogd', () => {
+  assert.equal(bron(), B); assert.equal(bron().voorbeeld, false);
+  flags.vrienden = false; assert.equal(bron().voorbeeld, true, 'vlag uit: het voorbeeld'); flags.vrienden = true;
+  assert.deepEqual(B.kan(), { chat: true, groepen: false });
+});
+
+test('vrienden en verzoeken: op naam, met de gebruikersnaam als id', async () => {
+  let n = 0; B.opWijziging(() => n++);
+  assert.equal(B.vrienden().stand, 'laden'); await wacht(); assert.ok(n > 0, 'iets binnen: opnieuw tekenen');
+  assert.deepEqual(B.vrienden().lijst.map(p => p.id), ['bo', 'milan']);
+  assert.deepEqual(B.vrienden().lijst[1], { id: 'milan', naam: 'Milan', gebruikersnaam: 'milan', vriend: true, prive: false, status: 'vrienden' });
+  assert.deepEqual(B.verzoeken().map(p => p.id), ['isa']); assert.deepEqual(B.verstuurd().map(p => p.id), ['omar']);
+  assert.equal(B.ben('anna'), true); assert.equal(B.ben('milan'), false);
+});
+
+test('activiteit: soorten, citaat, lijst met de eerste films, en een eigen film van een ander', async () => {
+  B.activiteiten(); await wacht();
+  const [zag, wil, lijst, eigen] = B.activiteiten().items;
+  assert.equal(zag.soort, 'gezien'); assert.equal(zag.titel, 'Paddington 2'); assert.equal(zag.citaat, 'Mooi hoor'); assert.equal(zag.moment, MS); assert.equal(zag.wie.naam, 'Milan'); assert.equal(zag.r, 88);
+  assert.equal(wil.soort, 'wilZien'); assert.equal(wil.titel, 'Flow');
+  assert.deepEqual(lijst.lijst, { id: 'a3', naam: 'Zondag', aantal: 5, films: [1, 2] });
+  assert.equal(eigen.custom, true); assert.equal(eigen.titel, 'Zijn film');
+});
+
+test('gesprekken: film alleen als het laatste bericht er een is; naam null = verwijderd account', async () => {
+  B.gesprekken(); await wacht();
+  const [m, weg] = B.gesprekken().lijst;
+  assert.equal(m.met.id, 'milan'); assert.equal(m.ongelezen, 2); assert.deepEqual(m.film, { id: 1, titel: 'Paddington 2' }); assert.equal(m.soort, 'twee'); assert.equal(m.groep, null);
+  assert.equal(weg.met.id, V.WEG); assert.equal(weg.met.naam, 'Verwijderd account'); assert.equal(weg.film, null); assert.equal(weg.laatste.verwijderd, true);
+});
+
+test('een gesprek: van wie, gelezen tot in tijd, en geen films ophalen voor het cijfer', async () => {
+  B.laadGesprek(G); await wacht();
+  const g = B.gesprek(G);
+  assert.equal(g.stand, 'ok'); assert.equal(g.kanSturen, true); assert.equal(g.info.met.naam, 'Milan');
+  assert.equal(g.berichten[0].van.jij, true); assert.equal(g.berichten[1].van.id, 'milan'); assert.equal(g.berichten[0].status, 'ok');
+  assert.equal(g.gelezenTot, g.berichten[0].moment, 'volgnummer 1 → de tijd van bericht 1');
+  assert.equal(g.berichten[2].titel, 'Paddington 2'); assert.equal(g.berichten[2].kijk, null); assert.ok(!vragen.includes('films_van'));
+  assert.deepEqual(await B.openMet('milan'), { ok: true, id: G }); assert.equal((await B.openMet('bo')).fout, 'geen-vriend');
+  const s = B.stuur(G, { filmId: 2 }); assert.equal(B.gesprek(G).berichten.at(-1).status, 'bezig'); await s; assert.equal(B.gesprek(G).berichten.at(-1).status, 'ok');
+  assert.equal((await B.stuur(G, { tekst: '  ' })).fout, 'leeg');
+});
+
+test('samen: films, kijklijst, lijsten en reviews; daarna ook het cijfer bij een film in het gesprek', async () => {
+  assert.equal(B.samen('milan').stand, 'laden'); B.laadSamen('milan'); await wacht(30);
+  const s = B.samen('milan');
+  assert.equal(s.stand, 'ok'); assert.equal(s.bio, 'Hoi'); assert.equal(s.sinds, Date.parse('2024-03-09T00:00:00Z'));
+  assert.deepEqual(s.ander.map(f => [f.id, f.r, f.custom, f.citaat]), [[1, 90, false, 'Top'], [200000000001, 100, true, '']]);
+  assert.deepEqual(s.kijklijst, [2]);
+  assert.deepEqual(s.lijsten[0].films, [1], 'alleen films met een poster'); assert.equal(s.lijsten[0].aantal, 2); assert.equal(s.lijsten[0].items[1].titel, 'Zijn film');
+  assert.equal(s.reviews[0].kb, 'k1'); assert.equal(s.reviews[0].filmId, 1);
+  assert.deepEqual(samenVan([], s.ander).raadt, [{ id: 1, r: 90 }], 'een zelf toegevoegde film kan niemand aanraden');
+  assert.deepEqual(B.gesprek(G).berichten[2].kijk, { r: 90, citaat: 'Top' }); assert.equal(B.laatsteFilm('milan').filmId, 1);
+});
+
+test('samen met wie geen vriend is, wie privé is en wie niet bestaat', async () => {
+  for (const n of ['vera', 'wout', 'niemand']) B.laadSamen(n); await wacht(30);
+  const v = B.samen('vera'); assert.equal(v.stand, 'ok'); assert.equal(v.persoon.vriend, false); assert.equal(v.kijklijst, null, 'zijn kijklijst is niet zichtbaar'); assert.equal(v.sinds, null);
+  const w = B.samen('wout'); assert.equal(w.stand, 'prive'); assert.equal(w.persoon.prive, true); assert.equal(w.persoon.naam, 'Wout');
+  assert.equal(B.samen('niemand').stand, 'weg');
+});
+
+test('wat vrienden van een film vonden: alleen met openbare reviews aan', async () => {
+  assert.deepEqual(B.overFilm(1), []); await wacht();
+  assert.equal(B.overFilm(1)[0].wie.id, 'milan'); assert.equal(B.overFilm(1)[0].citaat, 'Mooi hoor');
+  flags.reviews = false; assert.deepEqual(B.overFilm(1), []); flags.reviews = true;
+});
+
+test('zoeken vanaf drie letters, zonder je vrienden erbij', async () => {
+  B.zoekMensen('mi'); assert.equal(B.anderen().stand, 'leeg');
+  B.zoekMensen('@mil'); assert.equal(B.anderen().stand, 'bezig'); await wacht(340);
+  assert.deepEqual(B.anderen().lijst.map(p => p.id), ['mira']);
+});
+
+test('accepteren, blokkeren: relatie bijgewerkt en activiteit weg', async () => {
+  assert.equal((await B.accepteer('isa')).ok, true); assert.equal(B.persoon('isa').vriend, true); assert.deepEqual(B.verzoeken(), []);
+  assert.equal((await B.blokkeer('milan')).ok, true); assert.equal(B.persoon('milan').vriend, false);
+  assert.ok(!B.vrienden().lijst.some(p => p.id === 'milan'));
+});

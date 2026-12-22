@@ -42,4 +42,4 @@ const alle = [
   ['inloggen', `return txt(document.body).slice(0,80)`],
 ];
 const alleen = (process.env.ALLEEN || '').split(',').filter(Boolean);
-export default alle.filter(([n]) => alleen.length ? alleen.includes(n.replace(/^-/, '')) : n !== 'inloggen');
+export default alle.filter(([n]) => alleen.length ? alleen.includes(n.replace(/^[-=]/, '')) : n !== 'inloggen');

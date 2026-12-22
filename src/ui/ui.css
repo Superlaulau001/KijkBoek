@@ -111,7 +111,7 @@
 }
 .cijfer .si { flex: none; width: 10px; height: 10px; margin: 0; }
 .ander .si { color: inherit; }
-.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: .75rem; }
+.row .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: .75rem; }
 
 /* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gekleurde. */
 .sterren { --b: 210px; --p: 0; position: relative; flex: none; width: var(--b); height: 56px; cursor: pointer; }

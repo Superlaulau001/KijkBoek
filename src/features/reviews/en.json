@@ -12,12 +12,10 @@
   "onderFilmFout": "Reviews from other viewers couldn't load.",
   "meer": "More reviews from viewers",
   "laden": "Loading…",
-  "inProfiel": "Reviews",
   "alle": {
     "one": "See 1 review",
     "other": "All {n} reviews"
   },
-  "vanTitel": "Reviews by {naam}",
   "vraag": {
     "kop": "Your existing reviews",
     "tekst": {

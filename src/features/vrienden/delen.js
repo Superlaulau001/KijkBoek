@@ -1,8 +1,9 @@
-// De vier delen van de Vrienden-tab. S.soc is het open deel.
+// De delen van de Vrienden-tab. S.soc is het open deel.
 import { S } from '../../core/shell.js';
 import { bron } from './bron.js';
 
-export const DELEN = ['act', 'chat', 'groepen', 'nieuw'];
+/** Welke delen er zijn: zonder chat alleen Activiteiten, zonder groepen geen Groepen. */
+export function delen() { const k = bron().kan(); return ['act', ...(k.chat ? ['chat'] : []), ...(k.groepen ? ['groepen'] : []), ...(k.chat ? ['nieuw'] : [])] }
 export const EERSTE_DEEL = 'act';
 
 /** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */

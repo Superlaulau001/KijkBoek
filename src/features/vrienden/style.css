@@ -1,26 +1,4 @@
-/* Vrienden (fase 2, S2): lijsten met mensen. Bewust eenvoudig (ontwerpfase volgt). Alleen tokens uit src/styles/tokens.css. */
-.vr-lijst { list-style: none; margin: 0; padding: 0; }
-.vr-rij { display: flex; align-items: center; gap: var(--ruimte-3); padding: var(--ruimte-2) 0; }
-.vr-wie { display: flex; align-items: center; gap: var(--ruimte-3); flex: 1; min-width: 0; text-align: left; padding: var(--ruimte-1) 0; }
-.vr-namen { display: flex; flex-direction: column; min-width: 0; }
-.vr-namen b, .vr-namen small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vr-namen small { color: var(--kleur-tekst-zacht); font-size: .9375rem; }
-.vr-knoppen { display: flex; gap: var(--ruimte-2); flex: none; }
-.vr-knoppen .btn { width: auto; padding: var(--ruimte-2) var(--ruimte-3); font-size: .9375rem; }
-.vr-knoppen .btn + .btn { margin-top: 0; }
-.vr-label { color: var(--kleur-tekst-zacht); font-size: .9375rem; }
-.vr-aantal { color: var(--kleur-tekst-zacht); font-weight: 400; }
-.vr-twee { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); }
-.vr-twee .btn { flex: 1; font-size: .9375rem; }
-.vr-twee .btn + .btn { margin-top: 0; }
-#vr-uitkomst:not(:empty) { margin-top: var(--ruimte-2); }
-.vr-bio { margin: var(--ruimte-3) 0 0; line-height: var(--regelhoogte); white-space: pre-line; }
-/* Activiteit van vrienden (S5) */
-.vr-act-wie { flex: none; padding: 0; }
-.vr-act .tx q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-.vr-act-extra { color: var(--kleur-tekst-zacht); font-size: .9375rem; white-space: nowrap; }
-.vr-act-po { flex: none; }
-
+/* Vrienden: de tab, Activiteiten en de meldingen. Alleen variabelen uit src/styles/tokens.css. */
 /* De tab: vier knoppen die mee wegrollen. Passen de woorden niet, dan rolt de rij opzij. */
 #main > #v-sociaal { padding: 0 0 var(--ruimte-5); }
 .vdelen.hscroll { display: flex; gap: 6px; margin: 0; overflow: auto hidden; scrollbar-width: none; padding: max(8px, calc(14px - var(--top))) 14px 4px; }
@@ -32,6 +10,13 @@
 .vdelen [aria-selected="true"] i { background: var(--kleur-helder); }
 .vdeel:has(.vpen) { padding-bottom: 68px; }   /* de laatste regel blijft vrij van de zwevende knop */
 .vvoorbeeld { margin: 26px var(--zij) 0; color: var(--kleur-tekst-zacht); text-align: center; }
+
+/* Alleen Activiteiten (geen chat): een gewone kop met een knop om iemand toe te voegen */
+.vkop { display: flex; align-items: center; justify-content: space-between; padding: max(8px, calc(14px - var(--top))) 14px 0 var(--zij); }
+.vkop h1 { margin: 0; font-weight: 600; font-size: 1.75rem; line-height: 1.2; } .vkop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .vkop svg { width: 27px; height: 27px; }
+/* Een melding over jou of over de verbinding */
+.vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag { margin: 10px 14px 0; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--kleur-vlak); font-size: 1rem; line-height: 1.35; }
+.vmeld { display: flex; align-items: center; gap: 12px; } .vmeld span { flex: 1; min-width: 0; } .vmeld button { flex: none; min-height: var(--knop); margin: -6px 0; color: var(--kleur-accent); font-weight: 600; }
 
 /* Activiteiten: grote beelden over de volle breedte */
 .vact { margin-top: 22px; } .vact:first-child { margin-top: 12px; }

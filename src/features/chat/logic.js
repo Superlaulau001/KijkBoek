@@ -3,11 +3,10 @@
 // - Versturen: het bericht staat meteen in beeld ('wordt verstuurd'), met een id van de app. Lukt het niet door het
 //   netwerk, dan 'niet verstuurd' en vanzelf opnieuw zodra het internet terugkomt (zelfde id: nooit dubbel).
 // - Een seintje (live) of terugkomen in de app: alleen bijwerken wat nieuw is.
-// Schermen lezen alleen de standen hieronder; na elke wijziging roept de logica wijzig() aan (index.js tekent dan).
+// Schermen lezen alleen de standen hieronder; na elke wijziging roept de logica wijzig() aan (vrienden/echt-bron.js geeft het door aan de schermen).
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { openGesprek, haalGesprekken, haalBerichten, stuurBericht, zetGelezen, verwijderBericht, MAX_TEKENS, PER_PAGINA } from '../../core/gedeeld/chat.js';
-import { bekendeVrienden, laadVrienden } from '../../core/gedeeld/vrienden.js';
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 
 /** Na zoveel ms de lijst met gesprekken opnieuw ophalen bij het openen. */
@@ -25,7 +24,7 @@ let st = leeg(null);
 const wie = () => onthoudenAccount()?.id || null;
 function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
 let bijWijziging = () => {};
-/** index.js: wat er moet gebeuren na een wijziging (tab en sheet bijwerken). */
+/** Wat er moet gebeuren na een wijziging (vrienden/echt-bron.js). */
 export const opWijziging = fn => { bijWijziging = fn };
 const wijzig = () => bijWijziging();
 
@@ -223,13 +222,6 @@ function werkLijstBij(id, b) {
   if (b) { l.laatste = { volgnr: b.volgnr, vanMij: true, tekst: b.tekst, filmId: b.filmId, verwijderd: false, moment: b.moment }; l.gelezenTot = b.volgnr }
   s.lijst = [l, ...s.lijst.filter(x => x !== l)];
 }
-
-// ---------- vrienden (om mee te chatten) ----------
-/** Je vrienden (status 'vrienden'), of undefined als de lijst nog niet is opgehaald. */
-export const vriendenOmMeeTeChatten = () => bekendeVrienden()?.filter(p => p.status === 'vrienden');
-export const weergavenaamVan = naam => (bekendeVrienden() || []).find(p => p.gebruikersnaam === naam)?.weergavenaam || naam;
-/** De vriendenlijst ophalen (voor 'Nieuwe chat'). */
-export const haalVriendenOp = () => laadVrienden();
 
 // ---------- live ----------
 /** De live verbinding aanzetten (core/gedeeld/live.js). opVerbonden: open = id van het open gesprek (of null). */

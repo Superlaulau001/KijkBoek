@@ -1,11 +1,10 @@
 // Echte vrienden (fase 2, blok S2, flags.vrienden): wat de Vrienden-tab en de sheets nodig hebben, bovenop
 // core/gedeeld/vrienden.js en core/gedeeld/profiel.js. Online-first: zonder internet de laatst opgehaalde lijst.
-// Zolang flags.vrienden uit staat, toont de tab de demo (logic.js).
+// Zolang flags.vrienden uit staat, komt alles uit het voorbeeld (demo/bron.js).
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendProfiel, laadProfiel } from '../../core/gedeeld/profiel.js';
 import { leesCode } from '../../core/gedeeld/naam.js';
-import { locale } from '../../core/i18n/index.js';
 import {
   bekendeVrienden, vriendenOpgehaald, laadVrienden, zoekMensen, relatieMet, vraagVriend, accepteerVriend,
   verwijderVriend, blokkeer, deblokkeer, bekendeGeblokkeerden, laadGeblokkeerden
@@ -88,9 +87,6 @@ export function persoon(naam) {
   const z = zoekUit.lijst?.find(x => x.gebruikersnaam === naam) || bekendeGeblokkeerden()?.find(x => x.gebruikersnaam === naam);
   return { gebruikersnaam: naam, weergavenaam: z?.weergavenaam || naam, status: null };
 }
-
-/** 'Vrienden sinds 12 december 2026' (datum in de taal van de app). */
-export const sindsDatum = iso => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
 export const vraag = naam => vraagVriend({ naam });
 /** Verzoek via iemands code (ABCD-EFGH, met of zonder streepje). Een code heeft 8 tekens. */

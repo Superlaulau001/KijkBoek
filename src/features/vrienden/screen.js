@@ -1,20 +1,38 @@
-// De Vrienden-tab: vier knoppen (Activiteiten, Chat, Groepen, Ongelezen) en het gekozen deel.
+// De Vrienden-tab: de knoppen (Activiteiten, Chat, Groepen, Ongelezen), meldingen die over jou gaan, en het gekozen deel. Zonder chat
+// is er alleen Activiteiten, met een gewone kop. Zonder profiel vraagt de hele tab daar eerst om.
 import { zetHtml } from '../../core/dom.js';
-import { S } from '../../core/shell.js';
+import { S, buildTab } from '../../core/shell.js';
 import { t } from '../../core/i18n/index.js';
-import { flags } from '../../flags.js';
-import { DELEN, ietsNieuws } from './delen.js';
+import { button } from '../../ui/button.js';
+import { svg } from '../../ui/icon.js';
+import { delen, EERSTE_DEEL, ietsNieuws } from './delen.js';
+import { bron } from './bron.js';
+import { leegHtml } from './stand.js';
 import { activiteitenHtml } from './activiteiten-screen.js';
-import { chatDeel, ongelezenDeel } from '../chat/lijst-screen.js';
+import { chatDeel, ongelezenDeel, verzoekenHtml } from '../chat/lijst-screen.js';
 import { groepenDeel } from '../groepen/kaart-screen.js';
+import { vraagKaart } from '../reviews/screen.js';
+import { isGeschorst } from '../melden/logic.js';
+import { geschorstMelding } from '../melden/screen.js';
 
 const DEEL = { act: activiteitenHtml, chat: chatDeel, groepen: groepenDeel, nieuw: ongelezenDeel };
+const tk = k => t('vrienden.echt.' + k);
 
-const knop = d => `<button role="tab" data-soc="${d}" aria-selected="${S.soc === d}"><span>${t('vrienden.deel.' + d)}${d === 'nieuw' && ietsNieuws() ? `<i role="img" aria-label="${t('vrienden.ietsNieuws')}"></i>` : ''}</span></button>`;
+const knop = (d, open) => `<button role="tab" data-soc="${d}" aria-selected="${open === d}"><span>${t('vrienden.deel.' + d)}${d === 'nieuw' && ietsNieuws() ? `<i role="img" aria-label="${t('vrienden.ietsNieuws')}"></i>` : ''}</span></button>`;
+const knoppenRij = (lijst, open) => `<h1 class="vo">${t('tab.sociaal')}</h1><div class="vdelen hscroll" role="tablist" aria-label="${t('tab.sociaal')}">${lijst.map(d => knop(d, open)).join('')}</div>`;
+const gewoneKop = () => `<div class="vkop"><h1>${t('tab.sociaal')}</h1><button data-act="nieuwGesprek" aria-label="${tk('toevoegen')}">${svg('ikplus', 2.1)}</button></div>`;
+
+/** Smalle meldingen onder de knoppen, in elk deel: je account is geschorst, bijwerken lukte niet, de vraag over je oude reviews. */
+const meldingen = s => (isGeschorst(() => buildTab('sociaal')) ? geschorstMelding() : '')
+  + (s.fout ? `<div class="vmeld" role="status"><span>${tk('fout.' + s.fout)}</span><button data-act="vriendenOpnieuw">${tk('opnieuw')}</button></div>` : '') + vraagKaart();
+
+const geenProfiel = () => leegHtml({ kop: tk('geenProfielKop'), tekst: tk('geenProfiel'), knop: button({ label: tk('profielMaken'), act: 'profielMaken', variant: 'pri' }) });
 
 export function viewVrienden(m) {
+  const s = bron().toegang(), lijst = delen(), open = lijst.includes(S.soc) ? S.soc : EERSTE_DEEL, alleen = lijst.length === 1;
+  if (s.stand === 'geen-profiel') return zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1>${geenProfiel()}`);
   const rij = m.querySelector('.vdelen'), opzij = rij ? rij.scrollLeft : 0;
-  const nieuw = zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1><div class="vdelen hscroll" role="tablist" aria-label="${t('tab.sociaal')}">${DELEN.map(knop).join('')}</div>
-    <div class="vdeel">${DEEL[S.soc]()}${flags.vrienden ? '' : `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>`}</div>`);
-  if (nieuw && opzij) m.querySelector('.vdelen').scrollLeft = opzij;
+  const nieuw = zetHtml(m, `${alleen ? gewoneKop() : knoppenRij(lijst, open)}${meldingen(s.stand === 'ok' ? s : {})}
+    <div class="vdeel">${alleen ? verzoekenHtml() : ''}${DEEL[open]()}${bron().voorbeeld ? `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>` : ''}</div>`);
+  if (nieuw && opzij && !alleen) m.querySelector('.vdelen').scrollLeft = opzij;
 }

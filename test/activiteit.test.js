@@ -44,10 +44,11 @@ const opnieuw = opts => { const c = nepClient(opts); zetClientVoorTest(c); ACT.v
 test('naarItem: moment in ms, titel alleen bij eigen films, lijst met naam en aantal', () => {
   const a = ACT.naarItem(rij(1, { custom: true, t: 'Bobs film', rev: 'Mooi' }));
   assert.equal(a.moment, Date.UTC(2026, 11, 12) - 60e3);
-  assert.equal(a.t, 'Bobs film'); assert.equal(ACT.titelVan(a), 'Bobs film'); assert.equal(a.rev, 'Mooi');
+  assert.equal(a.t, 'Bobs film'); assert.equal(a.rev, 'Mooi');
   assert.equal(ACT.naarItem(rij(2, { t: 'TMDB-titel hoort hier niet' })).t, '', 'TMDB-film: nooit een titel van de server');
-  const l = ACT.naarItem(rij(3, { soort: 'lijst', film_key: null, film_id: null, lijst_naam: 'Zondag', lijst_aantal: 5 }));
+  const l = ACT.naarItem(rij(3, { soort: 'lijst', film_key: null, film_id: null, lijst_naam: 'Zondag', lijst_aantal: 5, lijst_items: [{ id: 7 }, { id: 200000000001, t: 'Eigen' }, { id: 9 }] }));
   assert.equal(l.filmId, null); assert.equal(l.lijstNaam, 'Zondag'); assert.equal(l.lijstAantal, 5);
+  assert.deepEqual(l.lijstFilms, [7, 9], 'een eigen film van een ander heeft geen poster');
 });
 
 test('eerste pagina, dan Meer: verder na het laatste item, tot de server niets meer heeft', async () => {

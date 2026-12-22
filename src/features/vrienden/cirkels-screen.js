@@ -17,6 +17,9 @@ function gedeeld({ a, b, lens }) {
 }
 const getal = (d, regels) => (d.binnen ? `<text x="${n1(d.x)}" y="7" class="cn">${d.n}</text>${regels.map((r, i) => `<text x="${n1(d.x)}" y="${28 + i * 18}">${esc(r)}</text>`).join('')}` : '');
 
+/** Terwijl de films van een ander laden. */
+export const legeCirkels = `<div class="cirkels leeg" aria-hidden="true"><svg viewBox="0 -112 ${BREED} 224"><circle cx="128" cy="0" r="108"/><circle cx="262" cy="0" r="108"/></svg></div>`;
+
 /** som = {jij, allebei, ander} (samenVan), p = de vriend. */
 export function cirkelsHtml(som, p) {
   const c = cirkels(som), naam = p.naam;

@@ -1,16 +1,11 @@
-// Het profiel van een ander (fase 2, blok S3, flags.vrienden): ophalen, omzetten naar dezelfde vorm als je eigen
-// filmrecords, en rekenen met het rekenwerk van je eigen Profiel (features/profiel/reken.js), zodat de getallen hetzelfde
-// betekenen.
+// Het profiel van een ander (fase 2, blok S3, flags.vrienden): ophalen en omzetten naar dezelfde vorm als je eigen filmrecords.
 // Alleen in het geheugen; na VERS_MS of na een wijziging in jullie relatie opnieuw ophalen.
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { META } from '../../core/tmdb/meta.js';
 import { haalProfiel, haalFilms, haalLijsten } from '../../core/gedeeld/anderen.js';
 import { normaliseerNaam } from '../../core/gedeeld/naam.js';
-import { statsVan as rekenStats, gesorteerd } from '../profiel/reken.js';
 
 export const VERS_MS = 120_000;
-/** Zoveel films tegelijk in het raster; 'Meer films' toont er MEER bij. */
-export const EERST = 60, MEER = 120;
 
 let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, docs, lijsten}
 const sleutel = naam => `${onthoudenAccount()?.id || ''}:${normaliseerNaam(naam)}`;
@@ -56,13 +51,8 @@ export function laadProfielVan(naam, klaar, { opnieuw = false } = {}) {
 export function vergeetProfielVan(naam) { cache.delete(sleutel(naam)) }
 
 const gegevens = naam => cache.get(sleutel(naam)) || {};
-/** Getallen zoals op je eigen Profiel (gezien, gemiddeld, dit jaar, kijklijst). null zolang de films er niet zijn. */
-export function statsVan(naam) { const { docs } = gegevens(naam); return docs ? rekenStats(docs) : null }
-/** De gekeken films in de gekozen sortering ('cijfer' of 'datum'), met titel. */
-export function filmsVan(naam, sort = 'cijfer') {
-  const { docs } = gegevens(naam); if (!docs) return [];
-  return gesorteerd(docs.map(d => ({ ...d, t: titelVan(d) })), sort);
-}
+/** Zijn filmrecords, of null zolang ze er niet zijn. */
+export const docsVan = naam => gegevens(naam).docs || null;
 /** De openbare reviews (de server geeft alleen die tekst mee), nieuwste eerst: [{id, custom, titel, r, d, rev, kb}]. */
 export function reviewsVan(naam) {
   const { docs } = gegevens(naam); if (!docs) return [];
@@ -71,7 +61,6 @@ export function reviewsVan(naam) {
 }
 /** De lijsten (nieuwste wijziging maakt niet uit: volgorde van de server). */
 export const lijstenVan = naam => gegevens(naam).lijsten || [];
-export const lijstVan = (naam, id) => lijstenVan(naam).find(l => l.id === id) || null;
 
 /** Alleen voor tests. */
 export function vergeetAlles() { cache = new Map() }

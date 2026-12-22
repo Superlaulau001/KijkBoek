@@ -99,6 +99,16 @@ export function onderFilm(filmKey, klaar) {
   };
 }
 
+/** Alleen wat je vrienden openbaar schreven, voor het filmscherm zelf. Deelt wat onderFilm al ophaalde. */
+export function vriendenOnder(filmKey, klaar) {
+  if (!reviewsAan() || !isTmdbKey(filmKey)) return [];
+  verversOnder(filmKey);
+  let s = onder.get(sleutel(filmKey));
+  if (!s) { s = { op: Date.now(), vrienden: deel(), anderen: deel() }; onder.set(sleutel(filmKey), s) }
+  if (!s.vrienden.geladen) laadDeel(s.vrienden, filmKey, true, klaar);
+  return s.vrienden.items;
+}
+
 /** De volgende pagina reviews van anderen. */
 export function meerOnderFilm(filmKey, klaar) {
   const s = onder.get(sleutel(filmKey)); if (s) laadDeel(s.anderen, filmKey, false, klaar);

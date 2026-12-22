@@ -59,38 +59,29 @@
     "filmsVan": "Films from {naam}",
     "reviewsVan": "Reviews from {naam}",
     "lijstenVan": "Lists from {naam}",
-    "geenVriend": "{naam} is not a friend of yours."
+    "geenVriend": "{naam} is not a friend of yours.",
+    "prive": "{naam}'s films are private."
   },
   "echt": {
-    "laden": "Loading friends…",
     "opnieuw": "Try again",
     "geenProfielKop": "First, a profile",
     "geenProfiel": "To make friends you need a profile: a username others can find you by.",
     "profielMaken": "Create profile",
     "toevoegen": "Add a friend",
-    "zoekPlaats": "Search by username",
-    "zoekLabel": "Find someone by username",
     "zoek": {
-      "kort": "Type at least 2 characters",
       "bezig": "Searching…",
       "geen": "Nobody found with this name"
     },
     "metCode": "Enter a code",
     "deelCode": "Share your code",
-    "verzoeken": "Requests",
     "verstuurd": "Sent",
     "jeVrienden": "Your friends",
-    "geenVrienden": "No friends yet. Find someone by username, or share your code.",
     "accepteren": "Accept",
     "weigeren": "Decline",
     "intrekken": "Withdraw",
-    "vraag": "Add",
     "status": {
-      "vrienden": "Friends",
-      "verstuurd": "Request sent",
-      "binnen": "Wants to be friends"
+      "verstuurd": "Request sent"
     },
-    "sinds": "Friends since {datum}",
     "ontvrienden": "Unfriend",
     "ontvriendenUitleg": "You will no longer be friends. {naam} won't be notified.",
     "ontvriendenJa": "Yes, unfriend",
@@ -137,32 +128,11 @@
       "onbekend": "Something went wrong. Please try again."
     },
     "pv": {
-      "laden": "Loading profile…",
-      "filmsLaden": "Loading films…",
       "weg": "This profile doesn't exist (anymore).",
-      "prive": "{naam} only shares films and lists with friends.",
-      "kijklijst": {
-        "one": "1 film on the watchlist",
-        "other": "{n} films on the watchlist"
-      },
-      "lijsten": "Lists",
-      "geenFilms": "No films watched yet.",
       "meer": "More films ({n})",
       "lijstWeg": "This list doesn't exist (anymore).",
       "lijstLeeg": "This list is empty."
     },
-    "act": {
-      "kop": "What your friends are watching",
-      "laden": "Loading…",
-      "leeg": "Nothing to see yet. When your friends watch films, add them to their watchlist or make a list, it shows up here.",
-      "meer": "Show more",
-      "kijkbeurt": "watched {t}",
-      "kijklijst": "wants to watch {t}",
-      "lijst": "made the list {naam}",
-      "films": {
-        "one": "1 film",
-        "other": "{n} films"
-      }
-    }
+    "wordVrienden": "Ask to be friends"
   }
 }

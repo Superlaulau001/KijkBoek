@@ -1,30 +1,18 @@
 {
-  "chatten": "Chatten",
-  "nieuw": "Nieuwe chat",
   "laden": "Even laden…",
-  "opnieuw": "Opnieuw proberen",
-  "geen": "Nog geen chats. Tik op 'Nieuwe chat' of open het profiel van een vriend.",
   "geenVrienden": "Je hebt nog geen vrienden om mee te chatten.",
   "ongelezen": {
     "one": "1 ongelezen bericht",
     "other": "{n} ongelezen berichten"
   },
-  "jij": "Jij: ",
   "verwijderd": "Bericht verwijderd",
   "verwijderdAccount": "Verwijderd account",
-  "film": "Film: {t}",
   "vandaag": "Vandaag",
   "gisteren": "Gisteren",
-  "jijStuurde": "Jij stuurde",
-  "stuurde": "{naam} stuurde",
-  "bekijk": "Bekijk",
   "bezig": "Wordt verstuurd…",
   "opnieuwSturen": "Opnieuw sturen",
   "gelezen": "Gelezen",
-  "opties": "Opties voor dit bericht",
-  "verwijderen": "Bericht verwijderen",
   "klaarVerwijderd": "Bericht verwijderd",
-  "begin": "Stuur {naam} een eerste bericht.",
   "ouder": "Oudere berichten",
   "dicht": "Je kunt hier geen berichten meer sturen. De oude berichten blijven staan.",
   "plaats": "Bericht",
@@ -81,5 +69,9 @@
   "niemand": "Niemand gevonden met die naam.",
   "nieuweGroep": "Nieuwe groep",
   "metCode": "Vriend toevoegen met een code",
-  "uitnodigen": "Vrienden uitnodigen"
+  "uitnodigen": "Vrienden uitnodigen",
+  "nieuwBericht": "Nieuw bericht",
+  "andereMensen": "Andere mensen",
+  "vraag": "Vraag",
+  "nogGeenVrienden": "Nog geen vrienden. Zoek iemand op naam, of deel je code."
 }

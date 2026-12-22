@@ -33,12 +33,14 @@ const reviewHtml = (r, p) => { const titel = titelBij({ id: r.filmId, custom: r.
 const lijstHtml = (l, p) => `<li><button data-vlijst="${esc(l.id)}" data-van="${esc(p.id)}"><span class="lposters">${l.films.slice(0, 4).map(id => bigPoster(id, '', 'w154')).join('')}</span><b>${esc(maskeer(l.naam))}</b><small>${t('lijsten.aantal', { n: l.aantal })}</small></button></li>`;
 
 export function drawVanVriend(d) {
+  bron().laadSamen?.(d.naam);
   const s = bron().samen(d.naam), p = s.persoon, naam = p?.naam || '';
   const inhoud = s.stand !== 'ok' ? `<p class="vstand">${t(s.stand === 'laden' ? 'ui.laden' : 'vrienden.echt.pv.weg')}</p>`
     : d.soort === 'films' ? filmsHtml(d, s.ander) : d.soort === 'reviews' ? `<ul class="vreviews">${s.reviews.map(r => reviewHtml(r, p)).join('')}</ul>` : `<ul class="vlijsten">${s.lijsten.map(l => lijstHtml(l, p)).join('')}</ul>`;
   openSheet(`${kopBalk({ titel: esc(tk(d.soort + 'Van', { naam })) })}<div class="vvan">${inhoud}</div>`, { kaal: true, tabs: true });
 }
 export function drawVriendLijst(d) {
+  bron().laadSamen?.(d.naam);
   const s = bron().samen(d.naam), l = s.lijsten?.find(x => x.id === d.id), p = s.persoon;
   if (!l) return openSheet(`${kopBalk({ titel: esc(p?.naam || '') })}<p class="vstand">${t(s.stand === 'laden' ? 'ui.laden' : 'vrienden.echt.pv.lijstWeg')}</p>`, { kaal: true, tabs: true });
   const films = (l.items || l.films.map(id => ({ id }))).map(f => ({ ...f, r: s.ander.find(x => x.id === f.id)?.r }));

@@ -79,12 +79,9 @@ test('openbaar profiel: eerst de kop, dan films en lijsten', async () => {
   await wacht(20);
   const s = PV.profielVanStand('bob_kijkt');
   assert.equal(s.stand, 'ok'); assert.equal(s.compleet, true); assert.equal(klaar, 2, 'kop, en daarna films en lijsten');
-  assert.equal(PV.statsVan('bob_kijkt').seen, 2302);
-  const f = PV.filmsVan('bob_kijkt', 'cijfer');
-  assert.equal(f[0].t, 'Eigen film van Bob', 'hoogste cijfer eerst, met titel');
-  assert.equal(f.at(-1).key, 'm5', 'laagste cijfer laatst');
-  assert.equal(PV.filmsVan('bob_kijkt', 'datum')[0].logs[0].d, '2026-03-09', 'laatst gezien eerst');
-  assert.equal(PV.lijstVan('bob_kijkt', 'l1').name, 'Zondag');
+  assert.equal(profileStats(PV.docsVan('bob_kijkt')).seen, 2302);
+  assert.equal(PV.docsVan('bob_kijkt').find(d => d.custom).t, 'Eigen film van Bob');
+  assert.equal(PV.lijstenVan('bob_kijkt')[0].name, 'Zondag');
   PV.laadProfielVan('bob_kijkt', () => klaar++); await wacht(5);
   assert.equal(klaar, 2, 'net opgehaald: niet nog eens');
   PV.vergeetProfielVan('bob_kijkt');
@@ -98,7 +95,7 @@ test('privé profiel: geen films of lijsten opvragen; onbekend = weg', async () 
   const s = PV.profielVanStand('els_prive');
   assert.equal(s.stand, 'ok'); assert.equal(s.profiel.films_zichtbaar, false);
   assert.ok(!c.db.aanroepen.includes('films_van') && !c.db.aanroepen.includes('lijsten_van'), 'niet vragen wat je niet mag zien');
-  assert.equal(PV.statsVan('els_prive'), null);
+  assert.equal(PV.docsVan('els_prive'), null);
   assert.equal(PV.profielVanStand('weg_weg').stand, 'weg');
 });
 

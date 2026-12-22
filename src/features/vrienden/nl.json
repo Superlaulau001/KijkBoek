@@ -59,38 +59,29 @@
     "filmsVan": "Films van {naam}",
     "reviewsVan": "Reviews van {naam}",
     "lijstenVan": "Lijsten van {naam}",
-    "geenVriend": "{naam} is geen vriend van je."
+    "geenVriend": "{naam} is geen vriend van je.",
+    "prive": "De films van {naam} zijn privé."
   },
   "echt": {
-    "laden": "Vrienden laden…",
     "opnieuw": "Opnieuw proberen",
     "geenProfielKop": "Eerst een profiel",
     "geenProfiel": "Om vrienden te maken heb je een profiel nodig: een gebruikersnaam waarop anderen je kunnen vinden.",
     "profielMaken": "Profiel maken",
     "toevoegen": "Vriend toevoegen",
-    "zoekPlaats": "Zoek op gebruikersnaam",
-    "zoekLabel": "Zoek iemand op gebruikersnaam",
     "zoek": {
-      "kort": "Typ minstens 2 tekens",
       "bezig": "Zoeken…",
       "geen": "Niemand gevonden met deze naam"
     },
     "metCode": "Code invullen",
     "deelCode": "Jouw code delen",
-    "verzoeken": "Verzoeken",
     "verstuurd": "Verstuurd",
     "jeVrienden": "Je vrienden",
-    "geenVrienden": "Nog geen vrienden. Zoek iemand op gebruikersnaam, of deel je code.",
     "accepteren": "Accepteren",
     "weigeren": "Weigeren",
     "intrekken": "Intrekken",
-    "vraag": "Toevoegen",
     "status": {
-      "vrienden": "Vrienden",
-      "verstuurd": "Verzoek verstuurd",
-      "binnen": "Wil vrienden worden"
+      "verstuurd": "Verzoek verstuurd"
     },
-    "sinds": "Vrienden sinds {datum}",
     "ontvrienden": "Ontvrienden",
     "ontvriendenUitleg": "Jullie zijn dan geen vrienden meer. {naam} krijgt hier geen bericht van.",
     "ontvriendenJa": "Ja, ontvrienden",
@@ -137,32 +128,11 @@
       "onbekend": "Er ging iets mis. Probeer het nog eens."
     },
     "pv": {
-      "laden": "Profiel laden…",
-      "filmsLaden": "Films laden…",
       "weg": "Dit profiel bestaat niet (meer).",
-      "prive": "{naam} deelt films en lijsten alleen met vrienden.",
-      "kijklijst": {
-        "one": "1 film op de kijklijst",
-        "other": "{n} films op de kijklijst"
-      },
-      "lijsten": "Lijsten",
-      "geenFilms": "Nog geen films gekeken.",
       "meer": "Meer films ({n})",
       "lijstWeg": "Deze lijst bestaat niet (meer).",
       "lijstLeeg": "Deze lijst is leeg."
     },
-    "act": {
-      "kop": "Wat je vrienden kijken",
-      "laden": "Laden…",
-      "leeg": "Nog niets te zien. Zodra je vrienden films kijken, op hun kijklijst zetten of een lijst maken, staat het hier.",
-      "meer": "Meer laten zien",
-      "kijkbeurt": "heeft {t} gezien",
-      "kijklijst": "wil {t} zien",
-      "lijst": "maakte de lijst {naam}",
-      "films": {
-        "one": "1 film",
-        "other": "{n} films"
-      }
-    }
+    "wordVrienden": "Vraag om vrienden te worden"
   }
 }

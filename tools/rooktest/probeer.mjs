@@ -4,15 +4,17 @@
 // --foto=<map>: na elke stap een foto van het hele scherm (390 breed, dubbele scherpte, stukken van hooguit 1000 hoog), op dezelfde
 // maat als docs/ontwerp/fotos, zodat je ontwerp en app naast elkaar kunt leggen. Een stap met een naam die met '-' begint, krijgt er geen; met '=' alleen wat er in beeld is.
 // --breed=<px> en --letters=<procent>: een smaller of breder scherm, of grotere letters. --inlogscherm: accounts aan en niets importeren.
+// --echt[=stand]: ingelogd op een nagebootste server (webkit/nepserver.js en nepvrienden.js) met de vlaggen vrienden, reviews, chat en melden aan, alleen
+// in deze test-Chrome. stand: geen-profiel, geen-vrienden, geschorst of zonder-chat. Er gaat niets naar een Supabase-project.
 // Zet stappenbestanden, foto's en uitvoer in 'Claude outputs/' of backups/ (niet in git): ze bevatten je eigen gegevens.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const args = process.argv.slice(2), [url, rel, stappenBestand] = args.filter(a => !a.startsWith('--')),
   taal = (args.find(a => a.startsWith('--taal=')) || '--taal=nl').slice(7), fotomap = (args.find(a => a.startsWith('--foto=')) || '').slice(7),
-  breed = +(args.find(a => a.startsWith('--breed=')) || '--breed=390').slice(8), letters = +(args.find(a => a.startsWith('--letters=')) || '').slice(10), inlog = args.includes('--inlogscherm'), port = 9500 + Math.floor(Math.random() * 400);
+  breed = +(args.find(a => a.startsWith('--breed=')) || '--breed=390').slice(8), letters = +(args.find(a => a.startsWith('--letters=')) || '').slice(10), inlog = args.includes('--inlogscherm'), echtArg = args.find(a => a === '--echt' || a.startsWith('--echt=')), port = 9500 + Math.floor(Math.random() * 400);
 const stappen = (await import(pathToFileURL(resolve(stappenBestand)).href)).default;
 const dir = (process.env.S || tmpdir()) + '/chrome-probeer-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -33,7 +35,13 @@ await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'
 const ver = await send('Browser.getVersion');
 await send('Emulation.setUserAgentOverride', { userAgent: ver.userAgent, acceptLanguage: taal === 'en' ? 'en-US,en' : 'nl-NL,nl' });
 // zonder account, net als rook.mjs: accounts uit via de vlaggen op afstand, zodat het inlogscherm er niet overheen ligt
-if (!inlog) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}` });
+if (echtArg) {
+  const lees = p => readFileSync(new URL(p, import.meta.url), 'utf8'), stand = echtArg.slice(7), aan = ['accounts', 'vrienden', 'reviews', 'melden', ...(stand === 'zonder-chat' ? [] : ['chat'])];
+  const vlaggen = [...aan.map(naam => ({ naam, aan: true, waarde: null })), { naam: 'tmdbServer', aan: false, waarde: null }, { naam: 'overzetten', aan: false, waarde: null }];
+  await send('Network.enable'); await send('Network.setBlockedURLs', { urls: ['*supabase.co*'] });   // voor het geval de nepserver iets mist
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__nep=${JSON.stringify({ stand, vlaggen, demo: JSON.parse(lees('../../docs/ontwerp/demo.json')) })};localStorage.setItem('kb-vlaggen',JSON.stringify({at:Date.now(),rijen:window.__nep.vlaggen}));` });
+  for (const p of ['./webkit/nepvrienden.js', './webkit/nepserver.js']) await send('Page.addScriptToEvaluateOnNewDocument', { source: lees(p) });
+} else if (!inlog) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}` });
 if (letters) await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded',()=>{document.documentElement.style.fontSize='${letters}%'})` });
 const maat = (height, deviceScaleFactor = 2) => send('Emulation.setDeviceMetricsOverride', { width: breed, height, deviceScaleFactor, mobile: true });
 if (fotomap) mkdirSync(fotomap, { recursive: true });

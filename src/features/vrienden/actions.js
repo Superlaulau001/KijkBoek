@@ -1,13 +1,14 @@
 // Vrienden: van deel wisselen, een verzoek beantwoorden en iemand schrijven.
 import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show } from '../../core/sheets.js';
+import { refreshSheet } from '../../core/sheets.js';
 import { S, buildTab, markStale } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { registerVriendenVanFilm } from '../film/logic.js';
 import { esc } from '../../core/format.js';
+import { openGesprek } from '../chat/gesprek-actions.js';
 import { bron, opWijziging } from './bron.js';
 import { EERSTE_DEEL } from './delen.js';
 
@@ -23,15 +24,20 @@ export function opnieuw() { plekken = {} }
 /** Nog eens op de tab getikt: terug naar het eerste deel. */
 export function thuis() { plekken = {}; if (S.soc === EERSTE_DEEL) return false; S.soc = EERSTE_DEEL; return true }
 
-/** Een vriendverzoek in het voorbeeld accepteren of weigeren. */
-export function verzoek(id, ja) {
+/** Een vriendverzoek accepteren of weigeren. */
+export async function verzoek(id, ja) {
   const p = bron().verzoeken().find(x => x.id === id); if (!p) return;
-  const r = ja ? bron().accepteer(id) : bron().weiger(id);
-  if (r.ok) { if (ja) feedback('gelukt'); toast(t(ja ? 'vrienden.nuVrienden' : 'vrienden.verzoekWeg', { naam: esc(p.naam) })) }
+  const r = await (ja ? bron().accepteer(id) : bron().weiger(id));
+  if (r.fout) { feedback('fout'); toast(t('vrienden.echt.fout.' + r.fout)) }
+  else { if (ja) feedback('gelukt'); toast(t(ja ? 'vrienden.nuVrienden' : 'vrienden.verzoekWeg', { naam: esc(p.naam) })) }
 }
 
-opWijziging(() => { if (S.tab === 'sociaal') buildTab('sociaal'); else markStale('sociaal') });
+opWijziging(wat => {
+  if (wat === 'film') return refreshSheet();   // wat je vrienden van de open film vonden
+  if (wat === 'zoek') return;                  // alleen Nieuw gesprek (chat/gesprek-actions.js)
+  if (S.tab === 'sociaal') buildTab('sociaal'); else markStale('sociaal');
+});
 registerVriendenVanFilm(id => bron().overFilm(id).map(a => ({ id: a.wie.id, naam: a.wie.naam, r: a.r, rev: a.citaat, attr: `data-vriend="${esc(a.wie.id)}"` })));
 
-registerAttrs({ schrijf: (b, e, v) => { const r = bron().openMet(v); if (r.ok) show({ k: 'gesprek', id: r.id }) } });
+registerAttrs({ schrijf: (b, e, v) => openGesprek(v), soc: (b, e, v) => kiesDeel(v), vrJa: (b, e, v) => verzoek(v, true), vrNee: (b, e, v) => verzoek(v, false) });
 registerActions({ vrMeer: () => bron().meer() });

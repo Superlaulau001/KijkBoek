@@ -1,22 +1,4 @@
-/* Chat 1-op-1 (fase 2, S7). Bovenop de demo-stijl (.chat, .bub, .cinput in oud.css). Bewust eenvoudig (ontwerpfase
-   volgt). Alleen variabelen uit src/styles/tokens.css. */
-.ch-bericht { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ruimte-1); }
-.ch-bericht.out { align-items: flex-end; }
-.ch-bericht .bub { align-self: auto; }
-.ch-tekst { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; font: inherit; }
-.ch-tijd { display: block; margin-top: var(--ruimte-1); font-size: var(--tekst-xs); opacity: .7; text-align: right; }
-.ch-weg { font-style: italic; opacity: .7; }
-.ch-stand { color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
-.ch-mis { color: var(--kleur-fout); }
-.ch-mis .linkbtn { margin: 0 0 0 var(--ruimte-1); font-size: var(--tekst-xs); }
-.ch-wegknop { margin: 0; color: var(--kleur-fout); font-size: var(--tekst-sm); }
-.linkbtn.ch-opties { margin: 0 0 0 var(--ruimte-3); }
-.ch-dag { align-self: center; margin: var(--ruimte-3) 0 var(--ruimte-1); color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
-.ch-leeg, .ch-dicht { text-align: center; }
-.ch-invoer { position: sticky; bottom: 0; background: inherit; padding: var(--ruimte-2) 0; align-items: flex-end; }
-.ch-invoer textarea { resize: none; min-height: 0; line-height: var(--regelhoogte); max-height: var(--chat-invoer-max); overflow-y: auto; }
-
-/* De lijst met gesprekken (lijst-screen.js) */
+/* De lijst met gesprekken (Chat en Ongelezen). Het gesprek zelf: gesprek.css. Alleen variabelen uit src/styles/tokens.css. */
 .vrijen { margin: 0; padding: 8px 0 0; list-style: none; }
 .vrij, .vverzoek { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 76px; padding: 9px 20px; text-align: left; }
 .vrt { flex: 1; min-width: 0; } .vrk { display: flex; align-items: baseline; gap: 8px; }
@@ -28,7 +10,8 @@
 .vteller { position: relative; flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; font-size: .9375rem; line-height: 1; }
 .vteller.stil { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
 .vrp { position: relative; flex: none; } .vrp .po { width: 38px; height: 57px; border-radius: 4px; }
-.vverzoek { background: var(--kleur-vlak); } .vverzoek > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; font-size: 1.0313rem; color: var(--kleur-tekst-zacht); }
+.vverzoek { background: var(--kleur-vlak); } .vverzoek > .vvwie { flex: 1; display: flex; align-items: center; gap: 13px; width: auto; min-width: 0; height: auto; border-radius: 0; background: none; text-align: left; }
+.vverzoek > span:nth-child(2), .vvwie > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; font-size: 1.0313rem; color: var(--kleur-tekst-zacht); }
 .vverzoek b { display: block; font-weight: 600; font-size: 1.125rem; color: var(--kleur-tekst); }
 .vverzoek button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--kleur-vlak-2); } .vverzoek button svg { width: 28px; height: 28px; }
 .vverzoek .ja { margin-left: -5px; background: var(--kleur-accent); color: var(--kleur-achtergrond); } .vverzoek .ja svg { width: 25px; height: 25px; }

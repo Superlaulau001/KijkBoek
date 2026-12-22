@@ -107,6 +107,8 @@ function rij(c) {
 }
 
 // ---------- vragen ----------
+export const kan = () => ({ chat: true, groepen: true });
+export const toegang = () => ({ stand: 'ok' });
 export function activiteiten() {
   const s = nu(), alle = doenVan(new Set(s.vrienden.keys()));
   return { stand: 'ok', items: alle.slice(0, s.getoond), meer: alle.length > s.getoond, laadtMeer: false, fout: null };

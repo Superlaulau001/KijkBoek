@@ -4,7 +4,7 @@
 const BOTST = 20, EENS = 4, AANRADER = 80, PAREN = 2, SAMEN = 3, RAADT = 12;
 
 /**
- * mijn en ander = [{id, r}] (geziene films); kijk = {mijn: [id], ander: [id] of null}.
+ * mijn en ander = [{id, r, custom}] (geziene films; custom = zelf toegevoegd, die raadt niemand aan); kijk = {mijn: [id], ander: [id] of null}.
  * → {jij, allebei, ander} (aantallen, jij en ander = alleen die) en botsen, eens: [{id, jij, ander}], kijken: [id], raadt: [{id, r}]
  */
 export function samenVan(mijn, ander, kijk = {}) {
@@ -16,7 +16,7 @@ export function samenVan(mijn, ander, kijk = {}) {
     botsen: paren.filter(p => verschil(p) >= BOTST).sort((x, y) => verschil(y) - verschil(x) || hoog(y) - hoog(x)).slice(0, PAREN),
     eens: paren.filter(p => verschil(p) <= EENS).sort((x, y) => hoog(y) - hoog(x)).slice(0, PAREN),
     kijken: (kijk.mijn || []).filter(id => van.has(id) && !m.has(id) && !a.has(id)).slice(0, SAMEN),
-    raadt: ander.filter(f => f.r >= AANRADER && !m.has(f.id)).sort((x, y) => y.r - x.r).slice(0, RAADT).map(f => ({ id: f.id, r: f.r }))
+    raadt: ander.filter(f => !f.custom && f.r >= AANRADER && !m.has(f.id)).sort((x, y) => y.r - x.r).slice(0, RAADT).map(f => ({ id: f.id, r: f.r }))
   };
 }
 

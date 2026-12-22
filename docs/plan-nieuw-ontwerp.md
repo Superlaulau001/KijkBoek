@@ -104,7 +104,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 7 Vrienden (12.6, 22 december 2026)
 - [x] 8 Gesprek en Samen (12.7, 22 december 2026)
 - [x] 9 Groepen (12.8, 22 december 2026)
-- [ ] 10 Echte versie
+- [x] 10 Echte versie (12.8, 22 december 2026)
 - [ ] 11 Echte groepen
 - [ ] 12 Afronden
 
@@ -139,6 +139,12 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 8: delen vanaf het filmscherm opent in het voorbeeld meteen het gewone deelvenster van de telefoon, want sturen naar een verzonnen vriend heeft geen zin.
 - 9: jouw stoel laat altijd je laatste film zien, ook als die langer dan 30 dagen geleden is. Anders stond er "Jij hebt nog niets gelogd", en dat klopt dan niet.
 - 9: in het groepsmenu is dempen een gewone regel met een vinkje, en staan de leden onderaan. Daar was geen ontwerpfoto van.
+- 9: iemand blokkeren doet in het voorbeeld hetzelfde als ontvrienden.
+- 10: lukt versturen niet, dan staat "Niet verstuurd" met "Opnieuw sturen" bij het bericht zelf, niet als melding bovenaan.
+- 10: lees je verderop en komt er iets binnen, dan blijft je plek staan en verschijnt de knop "Nieuw bericht".
+- 10: staan vrienden aan maar chat nog niet, dan is de tab alleen Activiteiten, met een knop om een vriend toe te voegen.
+- 10: "Kijkt het liefst op de eerste rij." (iemands zinnetje) staat boven de cirkels van Samen. In het voorbeeld heeft niemand er een.
+- 10: het echte werk is getest met een nepserver (`--echt`), niet met het testproject: dat mocht niet veranderd worden.
 
 ## Voor Laurens
 

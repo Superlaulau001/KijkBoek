@@ -1,7 +1,7 @@
 // Feature reviews (fase 2, blok S4, flags.reviews samen met flags.vrienden): openbare reviews.
 // - De keuze 'Openbare review' / 'Alleen voor mij' staat onder het reviewveld van het filmscherm (features/film).
 // - Reviews van anderen staan in de sheet 'reviews' van de film, na je eigen (features/film/reviews.js).
-// - De eenmalige vraag over je bestaande reviews staat bovenaan de Vrienden-tab (features/vrienden/echt-screen.js).
+// - De eenmalige vraag over je bestaande reviews staat bovenaan de Vrienden-tab (features/vrienden/screen.js).
 // Hier: teksten, stijl en de knoppen van de vraag. Rekenen en ophalen: logic.js; tekenen: screen.js.
 import { registerActions } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';

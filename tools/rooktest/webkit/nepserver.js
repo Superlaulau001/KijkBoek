@@ -11,9 +11,10 @@
   // De app denkt dat hij in de iOS-app draait. Vast (niet te overschrijven): zodra de app een plugin laadt (core/levensloop:
   // @capacitor/app), zet @capacitor/core zelf isNativePlatform, en op de Mac is dat false. Dan stond de postercache uit en
   // laadde WebKit de (nep)posters rechtstreeks van image.tmdb.org.
+  const NV = window.__nep || null;   // probeer.mjs --echt: een gewone browser met echte TMDB-gegevens en nagebootste vrienden (nepvrienden.js)
   const cap = {};
   Object.defineProperty(cap, 'isNativePlatform', { get: () => () => true, set: () => {}, enumerable: true });
-  window.Capacitor = cap;
+  if (!NV) window.Capacitor = cap;
 
   // ---- meten: hoe lang zit de hoofdthread vast (tikken van 20 ms die te laat komen) ----
   const M = window.__meet = { blokken: [], tmdbAanroepen: 0, tmdbVerzoeken: 0, syncAanroepen: 0, posters: 0, blobs: 0, weg: new Set(), fouten: 0 };
@@ -91,10 +92,15 @@
     if (!pngBlob) { const c = document.createElement('canvas'); c.width = 92; c.height = 138; const g = c.getContext('2d'); g.fillStyle = '#865'; g.fillRect(0, 0, 92, 138); pngBlob = await new Promise(r => c.toBlob(r, 'image/png')) }
     return new Response(pngBlob, { status: 200, headers: { 'Content-Type': 'image/png' } });
   }
+  /** Welke films je zelf hebt, zodat de nagebootste vrienden er een deel van zagen: [[id, cijfer, op je kijklijst]]. */
+  function onthoudFilms(rijen) {
+    try { const m = new Map((JSON.parse(localStorage.getItem('nep-films')) || []).map(f => [f[0], f])); for (const r of rijen) if (!r.custom && r.film_id) m.set(Number(r.film_id), [Number(r.film_id), r.rating ?? null, r.watch && !r.rating ? 1 : 0]); localStorage.setItem('nep-films', JSON.stringify([...m.values()])) } catch (e) {}
+  }
   const echt = window.fetch.bind(window);
   window.fetch = async (invoer, opt = {}) => {
     const url = typeof invoer === 'string' ? invoer : invoer.url, u = new URL(url, location.href), methode = (opt.method || (invoer.method) || 'GET').toUpperCase();
     if ((M.storing || M.offline) && /(supabase\.co|themoviedb\.org)$/.test(u.hostname)) { await slaap(M.offline ? 5 : 300); throw new TypeError('Load failed') }
+    if (NV && /tmdb\.org$|themoviedb\.org$/.test(u.hostname)) return echt(invoer, opt);
     if (u.hostname === 'image.tmdb.org') { M.posters++; await slaap(15 + Math.random() * 60); return poster() }
     if (u.hostname === 'api.themoviedb.org') { await slaap(60); const p = Object.fromEntries(u.searchParams); return json(tmdbData(u.pathname.replace(/^\/3/, ''), p)) }
     if (!u.hostname.endsWith('supabase.co')) return echt(invoer, opt);
@@ -110,8 +116,13 @@
       M.syncAanroepen++;
       const rijen = (JSON.parse(opt.body || '{}').rijen) || [];
       await slaap(150 + rijen.length * 0.5);
+      if (NV && pad.endsWith('sync_films')) onthoudFilms(rijen);
       const nu = iso();
       return json(rijen.map(r => ({ ...r, user_id: '00000000-0000-4000-8000-000000000001', created_at: r.created_at || nu, updated_at: nu })));
+    }
+    if (NV && pad.startsWith('/rest/v1/')) {
+      const rpc = pad.startsWith('/rest/v1/rpc/'), naam = pad.split('/').pop(), uit = rpc ? NV.rpc(naam, JSON.parse(opt.body || '{}')) : NV.tabel(naam);
+      if (uit !== undefined) { await slaap(NV.traag || 60); return uit?.__fout ? json(uit.__fout, 400) : json(uit) }
     }
     if (pad.startsWith('/rest/v1/rpc/')) return json(null);
     if (pad.startsWith('/rest/v1/account_stand')) {

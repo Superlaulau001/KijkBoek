@@ -27,3 +27,8 @@
 .vreviews b { display: block; font-weight: 600; font-size: 1.1875rem; line-height: 1.2; } .vreviews div > span { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .vreviews small { color: var(--kleur-tekst-zacht); font-size: 1rem; } .vreviews .citaat { display: block; margin-top: 6px; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; }
 .vlijsten button { display: block; width: 100%; margin-top: 18px; text-align: left; } .vlijsten b { display: block; margin-top: 9px; font-weight: 600; font-size: 1.1875rem; } .vlijsten small { color: var(--kleur-tekst-zacht); font-size: 1rem; }
 .lposters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 6px; overflow: hidden; } .lposters .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
+
+/* Iemand die (nog) geen vriend is, en terwijl zijn films laden */
+.cirkels.leeg circle { fill: var(--kleur-vlak-2); }
+.sbio { margin: 12px 0 14px; line-height: var(--regelhoogte); white-space: pre-line; overflow-wrap: anywhere; }
+.srelatie { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; } .srelatie .btn { flex: 1; } .srelatie .btn + .btn { margin-top: 0; } .srelatie p { flex: 1; margin: 0; color: var(--kleur-tekst-zacht); }

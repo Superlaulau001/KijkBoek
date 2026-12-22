@@ -12,12 +12,10 @@
   "onderFilmFout": "Reviews van andere kijkers konden niet laden.",
   "meer": "Meer reviews van kijkers",
   "laden": "Laden…",
-  "inProfiel": "Reviews",
   "alle": {
     "one": "1 review bekijken",
     "other": "Alle {n} reviews"
   },
-  "vanTitel": "Reviews van {naam}",
   "vraag": {
     "kop": "Je bestaande reviews",
     "tekst": {

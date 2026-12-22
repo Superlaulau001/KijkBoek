@@ -3,3 +3,4 @@
 .rv-naam { padding: 0; min-width: 0; text-align: left; overflow: hidden; }
 .rv-vraag { margin: var(--ruimte-3) 0; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--kleur-rand); border-radius: var(--radius-md); background: var(--kleur-vlak); }
 .rv-vraag .small { margin: var(--ruimte-1) 0 0; }
+.rv-twee { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); } .rv-twee .btn { flex: 1; font-size: .9375rem; } .rv-twee .btn + .btn { margin-top: 0; }
