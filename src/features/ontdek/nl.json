@@ -1,29 +1,7 @@
 {
-  "snelRaten": "Snel films raten",
-  "plank": {
-    "klein": "Net uit en binnenkort"
-  },
-  "genre": {
-    "0": "Alles",
-    "99": "Docu",
-    "27": "Horror",
-    "28": "Actie",
-    "18": "Drama",
-    "16": "Animatie",
-    "53": "Thriller",
-    "35": "Komedie",
-    "878": "Sciencefiction"
-  },
-  "vanaf": "vanaf {datum}",
-  "sinds": "sinds {datum}",
-  "meerFilms": "Meer films",
-  "fout": "Films laden lukte niet",
-  "probeerOpnieuw": "Probeer het opnieuw.",
-  "internetNodig": "Je hebt internet nodig om te ontdekken.",
-  "anderGenre": "Kies een ander genre.",
+  "leeg": "Nog even geduld",
+  "leegUitleg": "Binnenkort vind je hier kleine filmhuizen en films van nieuwe makers.",
   "talent": "Nieuw talent",
-  "talentUitleg": "Net klaar met je filmopleiding of je eerste film gemaakt? Binnenkort laat je hem hier zien.",
-  "tmdbWeg": "Filmgegevens zijn nu niet bereikbaar. Kleine films ontdekken lukt even niet; probeer het later opnieuw.",
   "sluiten": "Sluiten",
   "talentSheet": {
     "sub": "Voor makers die net (of bijna) klaar zijn met een filmopleiding, of die hun eerste film zelf hebben gemaakt.",

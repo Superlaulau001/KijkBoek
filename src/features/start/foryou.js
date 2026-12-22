@@ -1,4 +1,4 @@
-// 'Voor jou vandaag' (Ontdek), 'Je maand' (Start) en je favorieten (Profiel).
+// 'Voor jou vandaag' en 'Je maand' (Start) en je favorieten (Profiel).
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 import { META, want, tmdbRustig } from '../../core/tmdb/meta.js';

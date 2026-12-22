@@ -81,7 +81,9 @@ een makers-film staat.
 
 ## In de app
 
-- `features/ontdek`: de bron `curated` (staat al klaar in `shelves/sources.js`) leest `ontdek_planken` +
+> Bijgewerkt 22 december 2026: de oude Ontdek met planken (`shelves/`) is weggehaald. Wat hieronder over planken in de app staat, geldt niet meer; zie [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md).
+
+- `features/ontdek`: de bron `curated` leest `ontdek_planken` +
   `ontdek_items`. Een makers-item krijgt een eigen kaart (plaatje, titel, maker) en een eigen scherm (beschrijving,
   knop naar de site van de maker, kijklijst en cijfer). De link opent buiten de app.
 - **De automatische plank in NL verdwijnt vanzelf**: zodra er minstens één gepubliceerde NL-plank in de database

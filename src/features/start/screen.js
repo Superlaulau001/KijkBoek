@@ -1,5 +1,5 @@
 // Startpagina (tab 'zoek'): de Top 10 van deze week, daaronder rijen om opzij te schuiven (planken.js): favorites, nieuw op je
-// diensten, de bioscoop, binnenkort, 'Lijkt op …' en je maand.
+// diensten, de bioscoop, binnenkort, 'Lijkt op …', 'Voor jou vandaag' en je maand.
 // Andere features kunnen kaarten toevoegen met registerHomeCard (nu gebruikt niemand dat).
 import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';

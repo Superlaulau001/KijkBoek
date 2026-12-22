@@ -78,7 +78,7 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 | Eigen planken met ontdek-items (TMDB-films én makers-items), met de hand ingevoerd: eerst in de tabeleditor van Supabase, later eventueel een beheerpagina die met een beheerdersrol in de database (RLS) beveiligd is | tabellen `ontdek_planken`, `ontdek_items`, `makers_items`, `beheerders`; bron `curated` in `features/ontdek/shelves/sources.js` |
 | Makers-items: titel, maker, korte beschrijving, één plaatje (Supabase Storage), link naar de site van de maker; geen video. Pas online na schriftelijke toestemming van de maker | `makers_items` (`toestemming_op` verplicht), bucket `makers`; zin in `privacy.html` (staat er) en in de gebruiksvoorwaarden |
 | Makers-film op je kijklijst en beoordelen; later koppelen aan TMDB, cijfers en kijkbeurten gaan mee | `films.maker_id`, functie `koppel_makers_item` (zie plan-ontdek, 'Koppelen') |
-| Overgang: de automatische plank in NL blijft tot de eerste eigen plank gepubliceerd is, daarna verdwijnt hij in NL vanzelf. In de VS blijft de automatische plank met kleinere films | `features/ontdek`, `shelves/nl.js`, `shelves/us.js` |
+| ~~Overgang met de automatische plank~~ Vervallen: de oude Ontdek is op 22 december 2026 weggehaald (versie 13.1) | [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md) |
 | Pagina's voor makers/regisseurs | `features/persoon` |
 | Filmhuizen, festivals | `features/filmhuizen`, `features/festivals`, flags `filmhuizen`/`festivals` |
 
@@ -95,5 +95,5 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 | Genrequizzen: server bepaalt tijd en juiste antwoorden; app verlaten detecteren met `@capacitor/app` | `features/quiz`, Edge Function/RPC, `core/levensloop`, flag `quiz` |
 | Openbare genregroepen: vrij te joinen, vrije chat + quiz (besloten 12 december, zie [plan-fase2.md](plan-fase2.md) keuze 8). De database kent `soort` al vanaf fase 2 | `features/groepen`, moderatie, flag `genregroepen` |
 | Prijsacties (alleen NL), ook als prijs bij de quiz. Eerst uitzoeken: wie betaalt (sponsor = commercieel), Apple-regels voor wedstrijden, Nederlandse regels voor kansspelen | `features/acties`, alleen bij regio NL |
-| Regio US: standaard TMDB-planken | `features/ontdek/shelves/us.js`, flag `regioUS` |
+| Regio US: Ontdek heeft daar nog geen inhoud (de oude planken zijn weg) | flag `regioUS` |
 | Commercieel (gesponsorde planken, donaties): eerst een commerciële TMDB-licentie, KvK, btw en nieuw privacybeleid | flags `gesponsord`/`donaties`; TMDB via de Edge Function |

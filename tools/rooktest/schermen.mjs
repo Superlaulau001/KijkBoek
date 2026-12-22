@@ -41,7 +41,7 @@ const alle = [
   ['film', `__kb.navigate('film',{id:550});await w(4000);return !$('#sheet').hidden`],
   ['film-invoer', `click('#panel [data-act=seen]');await w(900);return !!$('#srow')`],
   ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'profiel'});await w(600);click('#v-profiel [data-act=settings]');await w(1500);return !$('#sheet').hidden`],
-  ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act=swipe]');await w(4000);return !$('#swipe').hidden`],
+  ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'zoek'});await w(800);click('[data-act=swipe]');await w(4000);return !$('#swipe').hidden`],
   // De schermen zonder tekening (stap 12 van het plan). Elk begint zelf op zijn eigen tab.
   ['talent', `${dicht}__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act="talent"]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['zoeken-niets', `${dicht}__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='qqqzzzxy';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2500);const t=txt($('#res')).slice(0,120);return t`],

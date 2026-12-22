@@ -1,29 +1,7 @@
 {
-  "snelRaten": "Rate films quickly",
-  "plank": {
-    "klein": "Just out and coming soon"
-  },
-  "genre": {
-    "0": "All",
-    "99": "Docs",
-    "27": "Horror",
-    "28": "Action",
-    "18": "Drama",
-    "16": "Animation",
-    "53": "Thriller",
-    "35": "Comedy",
-    "878": "Science fiction"
-  },
-  "vanaf": "from {datum}",
-  "sinds": "since {datum}",
-  "meerFilms": "More films",
-  "fout": "Couldn't load films",
-  "probeerOpnieuw": "Please try again.",
-  "internetNodig": "You need internet to discover films.",
-  "anderGenre": "Choose another genre.",
+  "leeg": "Hang on a little longer",
+  "leegUitleg": "Soon you'll find small cinemas and films by new makers here.",
   "talent": "New talent",
-  "talentUitleg": "Just finished film school or made your first film? Soon you can show it here.",
-  "tmdbWeg": "Film data can't be reached right now. Discovering small films isn't available; please try again later.",
   "sluiten": "Close",
   "talentSheet": {
     "sub": "For filmmakers who have (nearly) finished film school, or who made their first film themselves.",

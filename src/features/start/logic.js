@@ -1,4 +1,4 @@
-// Start (tab 'zoek') en 'Voor jou vandaag' op Ontdek (planken.js): films van TMDB, één keer per week ververst.
+// Start (tab 'zoek', planken.js): films van TMDB, één keer per week ververst.
 import { S, built, buildTab } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, want, keyBad, hasFailed } from '../../core/tmdb/meta.js';
@@ -18,7 +18,7 @@ import { kaartVan, ongezien, topTien, beginPagina, volgendePagina, hoeveel, voeg
 const HKEY = { populair: 'kb-t-home-populair', favorites: 'kb-t-home-favorites', cinema: 'kb-t-home-cinema', fresh: 'kb-t-home-new', soon: 'kb-t-home-soon', season: 'kb-t-home-season' };
 const HOME = { busy: {}, mis: {} }; for (const k in HKEY) HOME[k] = tmdbCacheGet(HKEY[k]);
 const MIS_RUST = 30000;   // mislukt: niet bij elke keer tekenen opnieuw proberen
-const opgehaald = () => { for (const id of ['zoek', 'ontdek']) if (S.tab === id) buildTab(id); else built[id] = -1 };
+const opgehaald = () => { if (S.tab === 'zoek') buildTab('zoek'); else built.zoek = -1 };
 const kaart = r => kaartVan(metaOf(r));
 const seen = id => { const d = docOf(id); return !!(d && d.logs.length) };
 
@@ -81,8 +81,8 @@ export async function seasonFetch() {
   } catch (e) { if (e.auth) keyBad() }
   finally { HOME.busy.season = false }
 }
-/** Wat Start nodig heeft (seasonFetch is voor 'Voor jou vandaag' op Ontdek). */
-export function fetchStart() { homeFetch('populair'); homeFetch('favorites'); homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon') }
+/** Wat Start nodig heeft (seasonFetch is voor 'Voor jou vandaag'). */
+export function fetchStart() { homeFetch('populair'); homeFetch('favorites'); homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon'); seasonFetch() }
 
 /** De Top 10 van deze week: [{id, t, y, p, r}], r = jouw cijfer, gezien = al gekeken. Leeg als er geen tien zijn. */
 export const topFilms = () => topTien(T.key && HOME.populair?.items || []).map(x => { bekend(x); const d = docOf(x.id), g = !!d && d.logs.length > 0; return { ...x, gezien: g, r: g ? d.rating : null } });

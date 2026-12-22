@@ -1,5 +1,4 @@
-// Planken met films, van links naar rechts te schuiven. 'Voor jou vandaag' staat op Ontdek, de rest op Start onder de
-// Top 10. De gegevens komen uit logic.js en foryou.js.
+// Planken met films, van links naar rechts te schuiven, op Start onder de Top 10. De gegevens komen uit logic.js en foryou.js.
 import { APP_NAME } from '../../app.config.js';
 import { esc, fmtR, fmtDag, maanden } from '../../core/format.js';
 import { META, want } from '../../core/tmdb/meta.js';
@@ -9,7 +8,6 @@ import { pimg, phHtml, filmRow, addwBtn } from '../film/parts.js';
 import { hasServices, shelfItems, because, recentFilms } from './logic.js';
 import { forYou, monthStats } from './foryou.js';
 
-const kop = tekst => `<h2 class="sec">${tekst}</h2>`;
 const po = (p, titel) => (p ? `<span class="po">${pimg(p, 'w185')}</span>` : phHtml(titel, false));
 // een film die pas over meer dan een jaar komt: alleen het jaartal, anders lijkt het dit jaar
 const wanneer = d => (Date.parse(d) - Date.now() > 365 * 864e5 ? d.slice(0, 4) : fmtDag(d));
@@ -19,13 +17,14 @@ const kaart = ({ id, p, t: titel, d }) => { const k = `<button data-open="${id}"
 // Een rij is een lege <div data-rij>; de kaarten gaan er los in (zetRijen in core/dom.js), zodat hij aan te vullen is (meerFilms).
 const rij = (soort, groot) => `<div class="hscroll prij${groot ? ' groot' : ''}" data-rij="${soort}"></div>`;
 
-/** 'Voor jou vandaag' (Ontdek): elke dag een nieuwe top 10, met titel en waarom. */
-export function voorJouPlank() {
+/** 'Voor jou vandaag': elke dag een nieuwe top 10, met titel en waarom. */
+function voorJouPlank(rijen) {
   const L = forYou(); if (L.length < 4) return '';
-  return kop(t('start.voorJou')) + `<div class="hscroll shelf">${L.map(x => {
+  rijen.voorjou = L.map(x => {
     const m = META.get(x.id) || {}, titel = m.t || x.t || '';
-    return `<div class="rec"><button data-open="${x.id}" style="text-align:left;width:100%">${po(m.p, titel)}<b>${esc(titel)}</b><small>${esc(x.why)}</small></button>${addwBtn(x.id)}</div>`;
-  }).join('')}</div>`;
+    return `<div class="rec"><button data-open="${x.id}">${po(m.p, titel)}<b>${esc(titel)}</b><small>${esc(x.why)}</small></button>${addwBtn(x.id)}</div>`;
+  });
+  return sectieKop(t('start.voorJou')) + rij('voorjou');
 }
 
 /** Een rij met een kop en rechts een rustige tekst. */
@@ -60,6 +59,6 @@ export const laatstLijst = () => sectieKop(t('start.laatstGezien')) + `<ul class
 export function startPlanken() {
   const rijen = {};
   const html = plank(t('start.favorites', { app: APP_NAME }), 'favorites', rijen, { rechts: t('start.kleinGoed'), groot: true }) + dienstenPlank(rijen)
-    + plank(t('start.inBioscoop'), 'cinema', rijen) + plank(t('start.binnenkort'), 'soon', rijen) + omdatPlank(rijen) + maandDeel();
+    + plank(t('start.inBioscoop'), 'cinema', rijen) + plank(t('start.binnenkort'), 'soon', rijen) + omdatPlank(rijen) + voorJouPlank(rijen) + maandDeel();
   return { html, rijen };
 }

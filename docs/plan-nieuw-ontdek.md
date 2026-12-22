@@ -7,7 +7,7 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 
 ## In het kort
 
-Eerst de pagina's met voorbeeldinhoud, zodat Laurens ze op zijn iPhone kan proberen. Daarna pas de database en de echte inhoud. De Ontdek van nu blijft bestaan tot er echte inhoud is.
+Eerst de pagina's met voorbeeldinhoud, zodat Laurens ze op zijn iPhone kan proberen. Daarna pas de database en de echte inhoud. De oude Ontdek is op 22 december 2026 weggehaald, op verzoek van Laurens.
 
 ## Keuzes voor Laurens
 
@@ -33,7 +33,9 @@ Elke stap eindigt met `npm test`, `npm run regels`, de rooktest (nl en en), een 
 
 ### 2. Opruimen van de oude Ontdek
 
-- Keuze 2 uitvoeren. De oude pagina blijft de terugval als er geen inhoud is, en voor regio US.
+- "Voor jou vandaag" staat op Start, net boven "Je maand". De oude pagina is helemaal weg, ook "Net uit en binnenkort" en de planken voor regio US (Laurens: "die ga ik toch niet meer gebruiken"). Hij staat nog in git, tot en met commit `c54224d`.
+- Is er geen inhoud, dan toont Ontdek een korte uitleg met de knop "Stuur je film in" (`insturen.js`).
+- De nieuwe Ontdek is goedgekeurd zoals hij is: niet veranderen zonder dat Laurens erom vraagt.
 
 ### 3. Database (nieuwe migratie), alleen lokaal
 
@@ -55,7 +57,7 @@ Naast de tabellen uit plan-ontdek (`makers_items`, `ontdek_planken`, `ontdek_ite
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand, zodat Ontdek ook zonder internet iets toont.
 - Beelden in Supabase Storage. Het adres daarvan komt in `img-src` in `tools/pwa-plugin.js`.
-- Vlag `ontdekNieuw`. Is er geen maker of zijn er minder dan drie filmhuizen, dan zie je de oude Ontdek.
+- Vlag `ontdekNieuw`. Is er geen maker of zijn er minder dan drie filmhuizen, dan zie je de korte uitleg uit stap 2.
 
 ### 5. Makers-films op je kijklijst en beoordelen
 
@@ -80,8 +82,8 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 
 ## Stand
 
-- [ ] 1 Voorbeeldversie: gebouwd en getest op 22 december 2026 (13.0), wacht op Laurens op zijn iPhone. "Voor jou vandaag" is tot stap 2 even niet te zien.
-- [ ] 2 Oude Ontdek opruimen
+- [x] 1 Voorbeeldversie (13.0), goedgekeurd door Laurens op 22 december 2026
+- [x] 2 Oude Ontdek weggehaald, "Voor jou vandaag" op Start (13.1)
 - [ ] 3 Database, lokaal
 - [ ] 4 Echte inhoud lezen
 - [ ] 5 Kijklijst en cijfers voor makers-films

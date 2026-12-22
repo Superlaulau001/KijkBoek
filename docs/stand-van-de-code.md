@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.0, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.1, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -110,8 +110,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
-| **De nieuwe Ontdek, voorbeeldversie** (13.0): foto van de maker van de week, de filmstraat, het programma en de pagina van de maker, met **verzonnen** makers en filmhuizen | `features/ontdek` (`straat-screen.js`, `maker-screen.js`, `demo/`), `flags.ontdekDemo` | 🧪 Stap 1 van [plan-nieuw-ontdek](plan-nieuw-ontdek.md). Echte inhoud komt in stap 3 tot en met 6. |
-| De oude tab Ontdek (te zien met `ontdekDemo` uit) met de automatische plank 'Net uit en binnenkort' en de uitleg 'Nieuw talent' | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de plank komt **automatisch uit TMDB**. In NL verdwijnt hij zodra de eerste eigen plank er is; in de VS blijft hij. De uitleg voor makers past sinds 10.38 bij het plan (geen trailer). |
+| **De nieuwe Ontdek, voorbeeldversie** (13.0): foto van de maker van de week, de filmstraat, het programma en de pagina van de maker, met **verzonnen** makers en filmhuizen | `features/ontdek` (`straat-screen.js`, `maker-screen.js`, `demo/`), `flags.ontdekDemo` | 🧪 Stap 1 van [plan-nieuw-ontdek](plan-nieuw-ontdek.md). Laurens keurde hem goed op 22 december. De oude pagina is weg (13.1); 'Voor jou vandaag' staat op Start. Echte inhoud komt in stap 3 tot en met 6. |
 | Eigen planken met ontdek-items (TMDB-films én makers-items), beheerdersrol, plaatjes in Storage, koppelen aan TMDB | — | ⬜ Uitgewerkt in plan-ontdek; zin over toestemming van makers staat al in `privacy.html`. |
 | Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | `features/film/kaartjes.js` (`flags.kaartjes` uit) | 🟡 Gebouwd en getest, **geparkeerd** (11 december); vlag uit tot de linkvorm gekozen is (directe Filmladder-links klopten bij 7 van 12 films, zie plan-ontdek). |
 | Pagina's voor makers | `features/persoon` | 🟡 Er is een regisseur-/acteurscherm; nog geen speciale makerspagina. |
@@ -125,7 +124,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- |
 | Genrequizzen (`flags.quiz`) | ⬜ |
 | Prijsacties | ⬜ |
-| Regio US (`flags.regioUS`; de `us.js`-planken bestaan al) | 🟡 Verstopt achter de vlag. |
+| Regio US (`flags.regioUS`; Ontdek heeft voor de VS nog geen inhoud, de oude planken zijn in 13.1 weggehaald) | 🟡 Verstopt achter de vlag. |
 | Commercieel: gesponsorde plank, donaties (`flags.gesponsord`, `flags.donaties`) | ⬜ **Bewust niet gebouwd.** Alleen een plekje in de opmaak (`.label-gesponsord` in `ui.css`); eerst een commerciële TMDB-licentie nodig. |
 
 ---

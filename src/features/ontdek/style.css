@@ -1,19 +1,2 @@
-/* ontdek: kleine films en nieuw talent */
-.dchips{display:flex;gap:8px;overflow:auto hidden;margin:0 calc(-1*var(--zij)) 4px;padding:2px var(--zij) 8px;scrollbar-width:none}
-.dchips::-webkit-scrollbar{display:none}
-.dchips .pill{flex:none;font-size:15px}
-.talent{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--zaal);border-radius:22px;padding:14px 16px;margin:22px 0 6px}
-.talent .tic{flex:none;color:var(--straal);display:grid;place-items:center}
-.talent .tic svg{width:24px;height:24px}
-.talent .tt{flex:1;min-width:0}.talent b{display:block;font-size:17px}.talent small{display:block;color:var(--mist);font-size:15px;line-height:1.35;margin-top:2px}
-.talent>svg{flex:none;width:20px;height:20px;color:var(--mist)}
-.dcard{display:flex;gap:14px;padding:10px 0}
-.dcard .dpo{flex:none;position:relative;width:110px}
-.dcard .aff{width:110px}.dcard .dpo .po{width:110px;height:165px}
-.dcard .addw{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:var(--nacht);color:var(--doek);display:grid;place-items:center}
-.dcard .addw.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}.dcard .addw svg{width:18px;height:18px}
-.dcard .dt{flex:1;min-width:0;text-align:left;display:block}
-.dcard .dt b{display:block;font-size:17px;font-weight:600;line-height:1.25}
-.dcard .meta{display:block;color:var(--mist);font-size:15px;margin-top:3px}
-.dcard .ov{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:15px;line-height:1.4}
+/* ontdek: de uitleg achter 'Stuur je film in' (de rest staat in straat.css en maker.css) */
 .tlist{margin:6px 0 0;padding-left:20px;font-size:15px}.tlist li{margin:5px 0}

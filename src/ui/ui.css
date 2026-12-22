@@ -46,12 +46,6 @@
 }
 .rond[hidden] { display: none; }
 .rond svg { width: 22px; height: 22px; }
-.balkknop {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: var(--knop); padding: 6px 18px 6px 15px;
-  border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst);
-  font-size: var(--tekst-lg); font-weight: 600; text-align: left;
-}
-.balkknop svg { flex: none; width: 20px; height: 20px; }
 .balkkeuze { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: var(--radius-rond); background: var(--kleur-vlak-2); }
 .balkkeuze button { min-height: 38px; border-radius: var(--radius-rond); font-weight: 600; }
 .balkkeuze .on { background: var(--kleur-balk); color: var(--kleur-op-balk); }

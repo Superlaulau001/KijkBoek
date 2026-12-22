@@ -1,6 +1,6 @@
 // Per ongeluk een film openen tijdens het vegen door een rij voorkomen. Begint een aanraking in een schuifrij en beweegt je
 // vinger ook maar een klein stukje, schuift de rij, of rolde hij nog, dan was het vegen: de klik gaat dan niet door.
-const RIJEN = '.hscroll,.dchips,.qch,.frow,.straat';
+const RIJEN = '.hscroll,.qch,.frow,.straat';
 export const TIK = { speling: 6, rolt: 150 };   // px die een vinger bij een gewone tik mag bewegen; ms na het laatste rollen
 
 /** Was dit een tik? weg = grootste afstand (px), geschoven = hoeveel de rij verschoof (px), stil = ms dat de rij stilstond bij het neerzetten. */

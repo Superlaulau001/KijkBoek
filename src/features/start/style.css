@@ -31,6 +31,8 @@
 .prij > * { flex: none; width: 104px; }
 .prij.groot { gap: 10px; } .prij.groot > * { width: 128px; } .prij.groot .po { border-radius: 6px; }
 .prij > .metdag { width: max(104px, 6.1rem); }   /* bij grote letters past de datum anders niet */
+/* Voor jou vandaag: hier staan de titel en waarom er wel bij */
+.prij > .rec { width: 110px; } .rec > button:first-child { display: block; width: 100%; text-align: left; }
 .metdag p { margin: 0 0 6px; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.2; white-space: nowrap; }
 .skop .vanjou { color: var(--kleur-jij); }
 

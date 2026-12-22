@@ -72,10 +72,10 @@ const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam]
 for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(600);await rustig();return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
 // de nieuwe Ontdek (voorbeeld): door de straat lopen, vanuit het programma naar een huis, de pagina van de maker, en terug op dezelfde plek
-await stap('ontdek-straat', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!$('.straat'))return'(oude Ontdek)';const huis=()=>txt($('.huis:not([hidden]) h2')),uit=[huis()];click('[data-straat-stap="1"]');await w(1300);uit.push(huis());
+await stap('ontdek-straat', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!$('.straat'))return'(geen inhoud)';const huis=()=>txt($('.huis:not([hidden]) h2')),uit=[huis()];click('[data-straat-stap="1"]');await w(1300);uit.push(huis());
   $('#scroller').scrollTop=1500;click('[data-agenda-huis="5"]');await w(1500);uit.push(huis());const r=$('.straat').getBoundingClientRect();if(r.top<-5||r.top>5)throw new Error('niet bij de straat: '+r.top);
   click('.huis:not([hidden]) [data-mk-kijk]');await w(300);uit.push(txt($('.huis:not([hidden]) [data-mk-kijk]')),txt($('#toast')));if(__kb.store.exportAll().films.some(f=>/caravan/.test(f.id+f.t)))throw new Error('voorbeeldfilm in je eigen gegevens');return uit`);
-await stap('ontdek-maker', `if(!$('.straat')){__kb.navigate('tab',{id:'profiel'});return'(oude Ontdek)'}const y=$('#scroller').scrollTop;click('.foto');await w(700);click('[data-gezicht="noud"]');const wie=txt($('.mkwie'));$('#panel').scrollTop=800;await w(300);
+await stap('ontdek-maker', `if(!$('.straat')){__kb.navigate('tab',{id:'profiel'});return'(geen inhoud)'}const y=$('#scroller').scrollTop;click('.foto');await w(700);click('[data-gezicht="noud"]');const wie=txt($('.mkwie'));$('#panel').scrollTop=800;await w(300);
   if(!$('.mkbalk').classList.contains('aan'))throw new Error('geen balk met de naam');click('.mkbalk button');await w(700);if(!$('#sheet').hidden||$('#scroller').scrollTop!==y)throw new Error('niet terug op dezelfde plek');
   __kb.navigate('tab',{id:'profiel'});await w(600);return wie`);   // de stappen hierna beginnen op Profiel
 for (const d of ['dagboek', 'films', 'lijsten', 'kijk', 'cijfers'])
@@ -128,7 +128,7 @@ await stap('sluit7', `click('.scrim');await w(600);return $('#sheet').hidden`);
 if(0)await stap('film-toevoegen', `__kb.navigate('tab',{id:'browse'});await w(300);const q=$('#q');q.value='Mijn eigen rookfilm';q.dispatchEvent(new Event('input',{bubbles:true}));await w(800);
   const a=$('[data-act="add"]');if(!a)return'(geen toevoegknop)';a.click();await w(600);click('[data-act="addsave"]');await w(1500);return txt($('#panel')).slice(0,300)`);
 await stap('sluit8', `click('.scrim');await w(600);const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return $('#sheet').hidden`);
-await stap('snel-raten', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!click('[data-act="swipe"]'))return'(geen knop)';await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
+await stap('snel-raten', `__kb.navigate('tab',{id:'zoek'});await w(500);if(!click('[data-act="swipe"]'))return'(geen knop)';await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
 await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
