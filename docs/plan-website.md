@@ -202,6 +202,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
 - [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
+- [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
 - [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
 - [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
