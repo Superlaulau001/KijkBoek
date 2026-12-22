@@ -1,7 +1,7 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEenKeer, maakPlanner, startSync, naWijziging, PAGINA, OPNIEUW, VERS_MS } from '../src/core/store/sync.js';
+import { syncEenKeer, maakPlanner, startSync, naWijziging, PAGINA, OPNIEUW, VERS_MS, HOOGUIT_MS } from '../src/core/store/sync.js';
 import { nepServer, nepToestel } from './hulp/nepserver.js';
 
 let n = 0;
@@ -255,6 +255,23 @@ test('na een eigen wijziging alleen omhoog; ophalen hoort bij een hele ronde', a
   assert.equal(w.gewist, true); assert.ok(gehaald > 0); assert.ok(waarden(a.st.films_v3).some(f => f.key === 'm9'));
 });
 
+test('na een import: kijkt een ronde na vijf minuten nog één keer terug, dan haalt de volgende niets meer op', async () => {
+  const s = nepServer(), M = 60e3; for (let i = 1; i <= 1500; i++) await s.stuur('films', [{ id: uuid(), key: 'm' + i, film_id: i, custom: false, rating: 50, watch: false, upd: 1, created_at: T0, deleted_at: null, extra: {} }]);
+  const a = nepToestel(), haal = s.haal; let rijen = 0; s.haal = async (...x) => { const l = await haal(...x); rijen += l.length; return l };
+  const ronde = async (min, o) => { rijen = 0; await syncEenKeer(ctx(a, s), NU + min * M, o); return rijen };
+  assert.equal(await ronde(0), 1500); assert.equal(a.st.films_v3.size, 1500);
+  assert.equal(await ronde(3), 1500, 'te kort geleden: een trage opdracht kan er nog tussen komen');
+  // zo'n trage opdracht: begonnen vóór de laatste rij, nu pas klaar
+  s.zet('films', { id: uuid(), key: 'm9999', film_id: 9999, custom: false, rating: 50, watch: false, upd: 1, created_at: T0, updated_at: '2026-12-10T12:00:00.700Z', deleted_at: null, user_id: 'acc-1', extra: {} });
+  assert.equal(await ronde(6), 1501); assert.ok(waarden(a.st.films_v3).some(f => f.key === 'm9999'), 'die komt nog mee');
+  assert.equal(await ronde(7), 0); assert.equal(await ronde(60), 0, 'niets nieuws: niets opgehaald');
+  const [nieuw] = await s.stuur('films', [{ id: uuid(), key: 'm2000', film_id: 2000, custom: false, rating: 90, watch: false, upd: 1, created_at: T0, deleted_at: null, extra: {} }]);
+  assert.equal(await ronde(61), 1, 'alleen wat er nieuw is'); assert.equal(a.cursorMap.get('films').at, nieuw.updated_at);
+  assert.ok(await ronde(62) > 1, 'en dan weer even terugkijken'); await ronde(70); assert.equal(await ronde(71), 0);
+  // lang niet geopend: alles, ook als het rustig was
+  assert.ok(await ronde(60 * 24 * 100) > 1500);
+});
+
 /** Planner met een eigen klok: timers = [[fn, ms]] die nog moeten aflopen. */
 const nepKlok = () => { const w = new Map(); let i = 0; return { w, timer: (fn, ms) => { w.set(++i, [fn, ms]); return i }, stopTimer: k => w.delete(k), ms: () => [...w.values()].map(x => x[1]), loop: async () => { const [k, [fn]] = [...w][0]; w.delete(k); fn(); await new Promise(r => setTimeout(r, 0)) } } };
 
@@ -281,6 +298,29 @@ test('planner: stoppen tijdens een ronde die mislukt, plant niets meer; een sein
   assert.deepEqual(k.ms(), [2000], 'nu() tijdens een ronde (bijv. het internet kwam terug): snel nog een keer');
   await k.loop(); p.stop(); los(false); await new Promise(r => setTimeout(r, 0));
   assert.deepEqual(k.ms(), []);
+});
+
+test('planner: ga je steeds door, dan gaat er na tien seconden toch iets omhoog', async () => {
+  const k = nepKlok(), echtNu = Date.now; let nu = 1e6, gedaan = 0; Date.now = () => nu;
+  try {
+    const p = maakPlanner(async () => { gedaan++ }, { ...k, wacht: 2000 });
+    p.seintje(); assert.deepEqual(k.ms(), [2000]);
+    for (nu += 1500; nu < 1e6 + HOOGUIT_MS - 2000; nu += 1500) { p.seintje(); assert.deepEqual(k.ms(), [2000]) }
+    nu = 1e6 + HOOGUIT_MS - 500; p.seintje(); assert.deepEqual(k.ms(), [500], 'niet nog eens twee tellen erbij');
+    nu += 900; p.seintje(); assert.deepEqual(k.ms(), [0]); await k.loop(); assert.equal(gedaan, 1);
+    p.seintje(); assert.deepEqual(k.ms(), [2000], 'daarna weer gewoon');
+  } finally { Date.now = echtNu }
+});
+
+test('planner: de app gaat weg: wat nog wachtte meteen versturen, en wat er dan nog bij komt ook', async () => {
+  const k = nepKlok(), rondes = []; let los;
+  const p = maakPlanner(heel => { rondes.push(heel); return new Promise(r => { los = r }) }, { ...k, wacht: 2000 }), even = () => new Promise(r => setTimeout(r, 0));
+  p.weg(); assert.equal(rondes.length, 0, 'er wachtte niets: geen verzoek'); p.nu(); los(true); await even();
+  p.seintje(); p.weg(); assert.deepEqual(rondes, [true, false], 'meteen, en alleen versturen'); assert.deepEqual(k.ms(), []);
+  p.seintje(); assert.deepEqual(k.ms(), [0], 'bijv. een review die bij het weggaan nog bewaard wordt'); await k.loop(); los(true); await even();
+  assert.deepEqual(k.ms(), [0]); await k.loop(); assert.equal(rondes.length, 3); los(false); await even();
+  assert.deepEqual(k.ms(), [OPNIEUW[0]], 'mislukt: niet meteen weer');
+  p.nu(); los(true); await even(); p.seintje(); assert.deepEqual(k.ms(), [2000], 'terug in de app: weer gewoon wachten');
 });
 
 test('de sync: na een wijziging alleen versturen, maar na vijf minuten ook weer ophalen', async () => {

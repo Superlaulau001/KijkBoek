@@ -27,6 +27,8 @@ export const VOLLEDIG_DAGEN = 80;
 export const OPNIEUW = [10e3, 30e3, 120e3, 300e3];
 /** Na een eigen wijziging gaat die alleen omhoog. Is het langer dan dit geleden dat er ook iets werd opgehaald, dan dat meteen mee. */
 export const VERS_MS = 5 * 60e3;
+/** Blijf je bezig (steeds binnen `wacht` ms iets nieuws), dan gaat er hooguit na zoveel ms toch iets omhoog. */
+export const HOOGUIT_MS = 10e3;
 
 const DAG = 864e5;
 
@@ -126,8 +128,11 @@ async function ruimTombstonesOp({ lokaal }, nu) {
  * ontbreekt weghalen (die tombstones zijn op de server al opgeruimd).
  * Staat er van een tabel niets op het toestel, dan telt de cursor niet en komt alles: de records staan in IndexedDB en de
  * cursor in localStorage, dus het ene kan weg zijn terwijl het andere er nog is. Je films bleven dan voor altijd weg.
- * De cursor: {at, id} = de laatste rij die binnenkwam (servertijd), gesynct = wanneer dit toestel voor het laatst
- * ophaalde (klok van het toestel). Die twee niet mengen: de klok van een toestel kan voor- of achterlopen.
+ * De cursor: {at, id} = de laatste rij die binnenkwam (servertijd). Verder tijden van de klok van het toestel (die kan voor- of achterlopen,
+ * dus niet mengen): gesynct = wanneer dit toestel voor het laatst ophaalde, sinds = wanneer die laatste rij binnenkwam.
+ * De overlap is er voor een trage transactie, die na ons vorige bezoek nog iets met een eerder tijdstip neerzette. Keek een ronde meer dan
+ * vijf minuten na de laatste rij nog eens terug, dan komt daar niets meer bij: `rustig`. Dan verder precies vanaf die rij. Anders haalde na
+ * een import elke ronde al je films opnieuw op, elke keer dat je de app opende.
  * → aantal records dat lokaal veranderde
  */
 async function omlaag({ lokaal, server, cursors }, nu) {
@@ -136,7 +141,8 @@ async function omlaag({ lokaal, server, cursors }, nu) {
     const tabel = TABELLEN[store], c = (await lokaal.alle(store)).length ? cursors.get(tabel) : null;
     // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
-    let vanaf = c && !volledig ? new Date(Date.parse(c.at) - OVERLAP_MS).toISOString() : null, naId = null;
+    const rustig = !!c && !volledig && !!c.rustig;
+    let vanaf = !c || volledig ? null : rustig ? c.at : new Date(Date.parse(c.at) - OVERLAP_MS).toISOString(), naId = rustig ? c.id : null;
     const rijen = [];
     // Door tot een lege pagina, niet tot een korte: geeft de server minder rijen per keer dan gevraagd (max_rows in Supabase
     // lager dan PAGINA), dan zou je anders rijen missen, en bij een volledige ronde zelfs lokale records weghalen.
@@ -170,8 +176,8 @@ async function omlaag({ lokaal, server, cursors }, nu) {
     });
     const laatste = rijen.reduce((m, r) => (!m || r.updated_at > m.updated_at || (r.updated_at === m.updated_at && r.id > m.id) ? r : m), null);
     // na een volledige ronde staat de laatste rij vaak nog steeds lang geleden: gesynct voorkomt dat elke ronde volledig wordt
-    if (laatste) cursors.set(tabel, { at: laatste.updated_at, id: laatste.id, gesynct: nu });
-    else if (c) cursors.set(tabel, { ...c, gesynct: nu });
+    if (laatste && !(c && c.at === laatste.updated_at && c.id === laatste.id)) cursors.set(tabel, { at: laatste.updated_at, id: laatste.id, gesynct: nu, sinds: nu });
+    else if (c) { const sinds = c.sinds ?? nu; cursors.set(tabel, { ...c, gesynct: nu, sinds, rustig: rustig || nu - sinds > OVERLAP_MS }) }
   }
   return aantal;
 }
@@ -219,14 +225,17 @@ export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
 /**
  * Planner: voert `doe(heel)` nooit twee keer tegelijk uit. seintje() = binnenkort versturen (samengevoegd, na `wacht` ms);
  * nu() = meteen een hele ronde. Komt er tijdens een ronde iets bij, dan volgt er direct daarna nog één.
+ * weg() = de app gaat naar de achtergrond: wat nog wachtte meteen versturen, en wat er dan nog net bij komt ook (iOS geeft maar een paar
+ * tellen). Anders stond een film die je net opsloeg pas op de server als je de app weer opende. Tot de volgende nu().
  * Geeft doe() false (mislukt), dan vanzelf nog eens na opnieuw[0] ms, daarna opnieuw[1], enzovoort: anders bleef een wijziging
  * op het toestel tot je weer iets veranderde of de app opnieuw opende.
  */
-export function maakPlanner(doe, { wacht = 2000, opnieuw = OPNIEUW, timer = setTimeout, stopTimer = clearTimeout } = {}) {
-  let bezig = null, nogEens = false, heel = false, t = null, mis = 0, gestopt = false;
+export function maakPlanner(doe, { wacht = 2000, hooguit = HOOGUIT_MS, opnieuw = OPNIEUW, timer = setTimeout, stopTimer = clearTimeout } = {}) {
+  let bezig = null, nogEens = false, heel = false, t = null, mis = 0, gestopt = false, eerste = 0, haast = false;
   function straks(ms) { if (t) stopTimer(t); t = timer(() => { t = null; begin() }, ms); t?.unref?.() }   // unref: alleen Node (tests)
   function begin() {
     if (t) { stopTimer(t); t = null }
+    eerste = 0;
     if (bezig) { nogEens = true; return bezig }
     const h = heel; heel = false;
     return bezig = (async () => {
@@ -235,13 +244,15 @@ export function maakPlanner(doe, { wacht = 2000, opnieuw = OPNIEUW, timer = setT
       finally {
         bezig = null; mis = gelukt ? 0 : mis + 1; heel ||= !gelukt && h;
         // staat er al een seintje klaar, dan is dat eerder: niet uitstellen
-        if (!gestopt && !t) { if (nogEens) straks(wacht); else if (!gelukt) straks(opnieuw[Math.min(mis, opnieuw.length) - 1]) }
+        if (!gestopt && !t) { if (nogEens) straks(haast ? 0 : wacht); else if (!gelukt) straks(opnieuw[Math.min(mis, opnieuw.length) - 1]) }
         nogEens = false;
       }
     })();
   }
   return {
-    nu() { heel = true; return begin() }, seintje: () => straks(wacht),
+    nu() { heel = true; haast = false; return begin() },
+    seintje() { const nu = Date.now(); eerste ||= nu; straks(haast ? 0 : Math.max(0, Math.min(wacht, eerste + hooguit - nu))) },
+    weg() { haast = true; if (t) begin() },
     stop() { gestopt = true; if (t) { stopTimer(t); t = null } },
     bezig: () => !!bezig, lopend: () => (bezig || Promise.resolve()).catch(() => {})
   };
@@ -253,7 +264,7 @@ export const naWijziging = () => planner && planner.seintje();
 
 /**
  * Start de sync (fase 1, na inloggen). ctx = {lokaal, server, cursors}; opties: onKlaar(uitkomst), onFout(err), luister
- * (functie die `nu` aan gebeurtenissen koppelt: online, app weer voor; geeft een stop-functie terug).
+ * (functie die `nu` en `weg` aan gebeurtenissen koppelt: online en app weer voor, app naar de achtergrond; geeft een stop-functie terug).
  * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
@@ -266,7 +277,7 @@ export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn(
     if (uit.heel) laatstHeel = nu;
     onKlaar(uit); return uit;
   }, { wacht });
-  const stop = luister ? luister(() => p.nu()) : () => {};
+  const stop = luister ? luister(() => p.nu(), () => p.weg()) : () => {};
   p.nu();
   // stoppen: geen nieuwe rondes meer; geeft een Promise die klaar is als een lopende ronde af is
   return () => { stop(); p.stop(); if (planner === p) planner = null; return p.lopend() };

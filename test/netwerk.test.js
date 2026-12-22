@@ -2,7 +2,8 @@
 // de sync en de TMDB-rij niet voor altijd vastzitten.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { haalMetLimiet } from '../src/core/netwerk.js';
+import { haalMetLimiet, LIMIET } from '../src/core/netwerk.js';
+import { limietVoor } from '../src/core/auth/supabase.js';
 
 /** Nep-fetch die nooit antwoordt, maar wel stopt als het signaal afbreekt (zoals de echte fetch). */
 const afgebroken = () => Object.assign(new Error('afgebroken'), { name: 'AbortError' });
@@ -40,4 +41,11 @@ test('ook het lezen van het antwoord valt onder de limiet', async () => {
   const traag = async (u, o) => ({ ok: true, json: () => hangt(u, o) });
   const r = await haalMetLimiet('https://x', {}, 30, traag);
   await assert.rejects(r.json(), e => e.name === 'AbortError');
+});
+
+test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen', () => {
+  const u = 'https://x.supabase.co';
+  assert.equal(limietVoor(u + '/rest/v1/films?select=*'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/films', 'GET'), LIMIET.supabaseHaal);
+  assert.equal(limietVoor(u + '/rest/v1/rpc/sync_films', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/auth/v1/token?grant_type=password', 'POST'), LIMIET.supabase);
+  assert.equal(limietVoor(u + '/auth/v1/logout?scope=local', 'POST'), LIMIET.supabaseUit);
 });

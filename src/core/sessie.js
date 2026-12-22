@@ -13,7 +13,7 @@ import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
-import { opOnline, opVoorgrond, alsWakker } from './levensloop.js';
+import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
@@ -57,9 +57,9 @@ function volgAccount() {
   if (a) location.reload(); else afgemeld();
 }
 
-/** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren. */
-function luister(nu) {
-  const af = [opOnline(nu), opVoorgrond(nu)];
+/** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren. En `weg` (versturen wat nog wacht) aan: je doet de app weg. */
+function luister(nu, weg) {
+  const af = [opOnline(nu), opVoorgrond(nu), opAchtergrond(weg)];
   return () => af.forEach(f => f());
 }
 

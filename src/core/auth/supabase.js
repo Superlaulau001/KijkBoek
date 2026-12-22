@@ -6,6 +6,9 @@ import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
 import { haalMetLimiet, LIMIET } from '../netwerk.js';
 
+/** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
+export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : methode === 'GET' ? LIMIET.supabaseHaal : LIMIET.supabase);
+
 let client = null;
 /** Alleen voor tests: een nep-client in plaats van de echte. */
 export function zetClientVoorTest(c) { client = c }
@@ -15,7 +18,7 @@ export function geefClient() {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
     // elk verzoek met een tijdslimiet: supabase-js heeft er zelf geen, en een verzoek dat blijft hangen hield anders de
     // sync (en het verversen van de sessie, dus ook de filmgegevens via de server) voor altijd vast
-    global: { fetch: (invoer, opties) => haalMetLimiet(invoer, opties, LIMIET.supabase) }
+    global: { fetch: (invoer, opties) => haalMetLimiet(invoer, opties, limietVoor(String(invoer?.url || invoer), opties?.method)) }
   });
   return client;
 }
