@@ -459,7 +459,8 @@
   "functions": {
     "account-verwijderen": { "verify_jwt": false },
     "tmdb": { "verify_jwt": false },   // de functie controleert de sessie zelf (supabase/functions/tmdb/index.ts)
-    "meldingen-mail": { "verify_jwt": false }   // idem (supabase/functions/meldingen-mail/mail.js)
+    "meldingen-mail": { "verify_jwt": false },   // idem (supabase/functions/meldingen-mail/mail.js)
+    "ontdek-opruimen": { "verify_jwt": false }   // de cron belt zonder sessie (migratie 26); de functie haalt alleen weg wat in intern.ontdek_weg staat
   },
 
   "edge_runtime": {

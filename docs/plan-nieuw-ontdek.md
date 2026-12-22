@@ -69,7 +69,7 @@ Elke stap eindigt met `npm test`, `npm run regels`, de rooktest (nl en en), een 
 
 ### 3. Database, alleen lokaal (gebouwd op 22 december 2026)
 
-Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontdek.test.sql`. **Alleen op het testproject.**
+Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontdek.test.sql`. Op het testproject en het echte project.
 
 | Tabel | Wat erin staat |
 | --- | --- |
@@ -120,11 +120,10 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 **Testproject (22 december 2026, met akkoord):** migratie 24, 25 en 26 en de functie `ontdek-opruimen` staan erop. Alle 851 databasetests goed, Security Advisor zonder nieuwe waarschuwingen, RLS-test zonder inloggen goed, functie aangeroepen (`{"ok":true,"n":0}`). Daarna, ook met akkoord, met tijdelijke gegevens: de RLS-test met test_anna en test_bob goed; Ontdek in de app als test_anna met 7 makers, 6 filmhuizen en 27 plaatjes uit de database, in nl en en, zonder fouten; een maker verwijderd en een foto vervangen, en precies die 3 plaatjes gingen weg. Het oude adres van een plaatje werkte hooguit een minuut langer (tussenservers van Supabase). Alles is weer opgeruimd, en de app viel terug op het voorbeeld. Nog niet geprobeerd: op de iPhone, en zelf inhoud invoeren in de tabeleditor.
 
-**Echte project:** nog niets. Dan nodig:
+**Echte project (22 december 2026, met akkoord):** migratie 24 tot en met 27 en de functie `ontdek-opruimen` staan erop. De functie is één keer aangeroepen (`{"ok":true,"n":0}`), dus de database kent het adres. Security Advisor zonder nieuwe waarschuwingen. Er staat nog geen inhoud en geen beeld in. Nog nodig:
 
-- Edge Function `ontdek-opruimen` neerzetten (`--no-verify-jwt`) en één keer aanroepen: dan kent de database het adres. Daarna controleren dat een verwijderd plaatje echt weg is.
+- Zodra er beelden zijn: controleren dat een verwijderd plaatje ook hier echt weg is.
 - Vlag `ontdekNieuw` pas aan als de inhoud er staat. Dat kan op afstand, zonder nieuwe versie.
-- Migratie 24 (groepen) gaat mee, want migraties gaan op volgorde. Daarna de Security Advisor.
 - `privacy.html`: naast naam en afbeelding ook foto, leeftijd, woonplaats en antwoorden van makers noemen, en de gegevens van filmhuizen.
 
 ## Wat Laurens zelf moet doen
@@ -142,7 +141,7 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 
 - [x] 1 Voorbeeldversie (13.0), goedgekeurd door Laurens op 22 december 2026
 - [x] 2 Oude Ontdek weggehaald, "Voor jou vandaag" op Start (13.1)
-- [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, op het testproject sinds 22 december 2026)
-- [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 op het testproject sinds 22 december 2026)
+- [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, op beide projecten sinds 22 december 2026)
+- [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 op beide projecten sinds 22 december 2026)
 - [ ] 5 Kijklijst en cijfers voor makers-films
-- [ ] 6 Uitrollen (testproject: klaar en getest op 22 december 2026; echte project: nog niet)
+- [ ] 6 Uitrollen (testproject: klaar en getest op 22 december 2026; echte project: database en functie staan er sinds 22 december 2026, nog geen inhoud en de vlag uit)

@@ -210,8 +210,8 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 ## Review ronde 2 (21 december)
 
 - **Oude mailfuncties opruimen:** `meldingen_te_mailen` en `meldingen_gemaild` (migratie 16) zijn vervangen door
-  `meldingen_claim` en `meldingen_vrijgeven` (migratie 19). Ze blijven bestaan tot de nieuwe `meldingen-mail` op
-  beide projecten is uitgerold; daarna mogen ze weg met een kleine migratie (en hun tests in `beheer.test.sql`).
+  `meldingen_claim` en `meldingen_vrijgeven` (migratie 19). De nieuwe `meldingen-mail` staat sinds 21 december
+  op beide projecten, dus ze mogen weg met een kleine migratie (en hun tests in `beheer.test.sql`).
 - **Lijsten melden** (punt 22): gebouwd in migratie 23 (met akkoord). Een verborgen lijst ziet alleen de eigenaar nog;
   de lijst zelf verandert niet. Later eventueel: de eigenaar laten zien dat zijn lijst verborgen is (nu alleen in zijn
   download).
