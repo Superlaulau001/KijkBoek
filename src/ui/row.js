@@ -1,6 +1,6 @@
-// Filmrij in een lijst: affiche (met jouw strook), titel, onderregel en iets rechts.
+// Filmrij in een lijst: affiche (met jouw cijfer), titel, onderregel en iets rechts.
 import { esc } from '../core/format.js';
-import { affiche } from './strook.js';
+import { affiche } from './affiche.js';
 import { scoreBadge } from './stars.js';
 
 /**

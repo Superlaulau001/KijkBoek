@@ -4,8 +4,6 @@
   "maken": "Make backup",
   "terugzetten": "Restore backup",
   "uitleg": "Restoring adds the films from the backup. If something is already here, the newest version is kept.",
-  "oud": "Your last backup is {n} days old.",
-  "nooit": "You haven't made a backup yet.",
   "gemaakt": "Backup made",
   "nietBewaard": "Backup not saved",
   "makenMislukt": "Couldn't make a backup",

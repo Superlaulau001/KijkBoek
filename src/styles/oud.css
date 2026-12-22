@@ -14,7 +14,7 @@ body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);dis
 .top{position:sticky;top:0;z-index:5;pointer-events:none;height:var(--top);background:var(--kleur-balk)}
 /* ontdek: kleine films en nieuw talent */
 .dintro{color:var(--mist);font-size:15px;line-height:1.4;margin:0 0 14px}
-.dchips{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*var(--zij)) 4px;padding:2px var(--zij) 8px;scrollbar-width:none}
+.dchips{display:flex;gap:8px;overflow:auto hidden;margin:0 calc(-1*var(--zij)) 4px;padding:2px var(--zij) 8px;scrollbar-width:none}
 .dchips::-webkit-scrollbar{display:none}
 .dchips .pill{flex:none;font-size:15px}
 .talent{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--zaal);border-radius:22px;padding:14px 16px;margin:22px 0 6px}
@@ -32,7 +32,7 @@ body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);dis
 .dcard .meta{display:block;color:var(--mist);font-size:15px;margin-top:3px}
 .dcard .ov{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:15px;line-height:1.4}
 
-.frow{display:flex;gap:14px;overflow-x:auto;margin:0 calc(-1*var(--zij));padding:4px var(--zij) 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+.frow{display:flex;gap:14px;overflow:auto hidden;margin:0 calc(-1*var(--zij));padding:4px var(--zij) 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
 .frow .fr{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mist);white-space:nowrap}.frow .av{width:54px;height:54px;font-size:20px;margin:0 auto 5px}
 .frow .inv .av{background:var(--zaal);color:var(--straal)}.frow .inv .av svg{width:22px;height:22px}.frow .inv{color:var(--straal)}
 .act{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
@@ -114,8 +114,7 @@ html.land-90{--top:env(safe-area-inset-right);--bot:0px}
 .rmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 32px;color:rgba(255,255,255,.75);font-size:15.5px;line-height:1.45}
 .rmsg b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
 .rmsg .pill{margin-top:14px}
-/* 4px speling links: daar vouwt de strook om het affiche (content-visibility knipt alles buiten de rij af) */
-.list>li{content-visibility:auto;contain-intrinsic-size:auto 101px;margin:0 -4px;padding:0 4px}
+.list>li{content-visibility:auto;contain-intrinsic-size:auto 101px}
 #main>section{padding:0 var(--zij) 28px;max-width:680px;margin:0 auto}
 
 /* zoeken */
@@ -313,7 +312,7 @@ input[type=date].field{min-height:48px;display:block}
 .person b{display:block;font-weight:600;font-size:15.5px}
 .person small{display:block;color:var(--mist);font-size:13px}
 .person .t{flex:1;min-width:0}
-.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 calc(-1*var(--zij));padding:0 var(--zij) 6px;scroll-padding:0 var(--zij);scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll{display:flex;gap:12px;overflow:auto hidden;margin:0 calc(-1*var(--zij));padding:0 var(--zij) 6px;scroll-padding:0 var(--zij);scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hscroll::-webkit-scrollbar{display:none}
 .rec{flex:none;width:110px;scroll-snap-align:start;position:relative;text-align:left}
 .rec .po,.rec .aff{width:110px}.rec .po{height:165px}
@@ -448,10 +447,7 @@ img.fi.ok{opacity:1}
 .swmsg b{display:block;color:var(--doek);font-size:18px}
 .swrate{flex:none;text-align:center}
 .swrate small{display:block;color:var(--mist);font-size:13px;margin-bottom:4px}
-.swstars{--b:min(100cqw - 32px,300px);position:relative;width:var(--b);height:56px;margin:0 auto;background:var(--zaal);touch-action:none}
-.swstars>i,.swstars .strook i{-webkit-mask:var(--ster) 0 50%/calc(var(--b)/5) calc(var(--b)/5) repeat-x;mask:var(--ster) 0 50%/calc(var(--b)/5) calc(var(--b)/5) repeat-x}
-.swstars>i{position:absolute;inset:0;background:var(--mist)}
-.swstars .strook{--b:inherit;--h:56px;--v:0px;left:0;bottom:0;visibility:hidden}.swstars.aan .strook{visibility:visible}
+#swstars{--b:min(100vw - 36px,300px);margin:0 auto;touch-action:none}
 .swacts{flex:none;display:flex;justify-content:center;gap:26px;margin-top:12px}
 .swb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .swb i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--zaal)}
@@ -462,7 +458,7 @@ img.fi.ok{opacity:1}
 .kp{flex:none;width:158px;min-height:88px;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;border-radius:22px;background:var(--zaal)}
 .kp b{font-family:var(--font-kop);font-weight:400;font-size:20px;line-height:1}
 .kp small{color:var(--mist);font-size:14px;margin-top:3px;line-height:1.25}
-.qch{display:flex;gap:8px;overflow-x:auto;margin:8px calc(-1*var(--zij)) 0;padding:0 var(--zij) 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qch{display:flex;gap:8px;overflow:auto hidden;margin:8px calc(-1*var(--zij)) 0;padding:0 var(--zij) 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .qch::-webkit-scrollbar{display:none}
 .qch .pill{flex:none;padding:8px 13px;font-size:14px}
 .brow.qmore{margin-top:18px}

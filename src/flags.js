@@ -8,7 +8,7 @@ export const flags = {
   mascotte: true,    // het maatje van de app (klapper of spoel, kiezen in Instellingen): aan om te testen, zie docs/mascotte.md
   maatjeGroet: true,  // het maatje groet bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag (features/mascotte/groet.js); aan om te testen
   mascottePlekken: true,   // test: maatje op Start en Cijfers (tik = beweging); plekken zijn voorlopig, zie docs/mascotte.md
-  devBackup: true,    // backup-export/import en backup-herinnering: alleen tijdens het bouwen, uit bij de release
+  devBackup: true,    // backup-export/import: alleen tijdens het bouwen, uit bij de release
   meten: true,        // opstartmeting (core/meting, Instellingen → Opstartmeting): alleen om te testen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   accounts: true,     // verplicht inloggen bij de eerste start (fase 1); praat met het project in core/auth/project.js (sinds A4: het echte)
   overzetten: true,   // bij het eerste inloggen je lokale films naar het account zetten (fase 1; aan sinds A4 met akkoord, 10 december).

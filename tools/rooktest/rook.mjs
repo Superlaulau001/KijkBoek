@@ -81,7 +81,7 @@ await stap('lpick', `click('#panel [data-act="watch"]');await w(800);const sb=tx
 await stap('lijst-maken', `click('[data-act="lnew"]');await w(500);const i=$('#ln');i.value='Rooktest';i.dispatchEvent(new Event('input',{bubbles:true}));click('[data-act="lsave"]');await w(800);return {sheet:txt($('#panel')),toast:txt($('#toast')),lijsten:__kb.store.exportAll().lijsten.map(l=>l.name+':'+l.items.length)}`);
 await stap('sluit1', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('beoordelen', `__kb.navigate('film',{id:603});await w(3000);const z=btn(/gezien/i,$('#panel'));if(z){z.click();await w(700)}
-  const st=$('#srow');if(!st)return '(geen strook)';const r=st.getBoundingClientRect(),a=$('#fpo').getBoundingClientRect();const o={bubbles:true,clientX:a.left+a.width*0.78,clientY:r.top+r.height/2,pointerId:1};
+  const st=$('#srow');if(!st)return '(geen sterren)';const r=st.getBoundingClientRect(),a=r;const o={bubbles:true,clientX:a.left+a.width*0.78,clientY:r.top+r.height/2,pointerId:1};
   st.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await w(300);
   const rev=$('#rev');rev.value='rooktest review';rev.dispatchEvent(new Event('input',{bubbles:true}));
   rev.dispatchEvent(new Event('change',{bubbles:true}));if(!click('[data-act="save"]'))await w(1500);else await w(1200);const d=__kb.store.films.get('m603');return {toast:txt($('#toast')),doc:d&&{t:d.t,rating:d.rating,logs:d.logs.map(l=>[l.r,l.rev])},open:!$('#sheet').hidden}`);

@@ -1,4 +1,4 @@
-// Het filmscherm: affiche met de strook, knoppen, invoer, eerdere kijkbeurten, streaming, cast en aanraders.
+// Het filmscherm: affiche, sterren, knoppen, invoer, eerdere kijkbeurten, streaming, cast en aanraders.
 import { $ } from '../../core/dom.js';
 import { esc, fmtR, fmtDate, today } from '../../core/format.js';
 import { t, inLand } from '../../core/i18n/index.js';
@@ -10,8 +10,8 @@ import { docOf, byDate } from '../../core/films.js';
 import { SERV } from '../../core/diensten.js';
 import { openSheet, stackSize } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
-import { scoreBadge } from '../../ui/stars.js';
-import { affiche, strookHtml, plek, sterrenTekst } from '../../ui/strook.js';
+import { scoreBadge, sterrenVulling, sterrenStijl } from '../../ui/stars.js';
+import { affiche, sterrenTekst } from '../../ui/affiche.js';
 import { pimg, phHtml, addwBtn } from './parts.js';
 import { cur, soonDate, yearLine, origTitle, pickHeader, overOf, automatisch, reviewsMogelijk } from './logic.js';
 import { applyTint } from './tint.js';
@@ -72,14 +72,14 @@ function headHtml(c) {
 
 const favHtml = d => `<button class="rond${d.fav ? ' aan' : ''}" id="ffav" data-act="fav" aria-pressed="${!!d.fav}" aria-label="${t('film.favoriet')}">${svg('heart', 2.2, d.fav ? 'currentColor' : 'none')}</button>`;
 
-/** De strook over het affiche: trekken of tikken = cijfer (stars.js). Alleen als je de film gezien hebt. */
-function trekHtml(c) {
-  return `<div class="trek${c.roll ? ' plak' : ''}" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}" aria-valuetext="${sterrenTekst(c.rt)}" style="--p:${plek(c.rt).toFixed(4)}">${strookHtml(c.rt, { tekst: fmtR(c.rt), id: 'sval' })}${sterrenMaatje(c.rt)}</div>`;
+/** Je maatje, de sterren en je cijfer: tikken of vegen = beoordelen (stars.js). Alleen als je de film gezien hebt. */
+function sterrenHtml(c) {
+  return `<div class="beoordeel">${sterrenMaatje(c.rt)}<div class="sterren" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${c.rt / 20}" aria-valuetext="${sterrenTekst(c.rt)}" style="${sterrenStijl(c.rt)}">${sterrenVulling}</div><span class="sval" id="sval" aria-hidden="true">${fmtR(c.rt)}</span></div>`;
 }
 
 function invoerHtml(c) {
   const { d } = c, auto = automatisch(c);
-  return `${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : `<p class="fhint">${t('film.strookHint')}</p>`}
+  return `${d.logs.length ? `<label class="switch"><input type="checkbox" id="rwt"${c.rewatch ? ' checked' : ''}><span class="sw"></span><span><b>${t('film.opnieuwGekeken')}</b><small>${t('film.opnieuwUitleg')}</small></span></label>` : `<p class="fhint">${t('film.sterrenHint')}</p>`}
   <label class="lab" for="dt">${auto ? t('film.eerderGezienOp') : t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
   <label class="lab" for="rev">${t('film.review')}</label><textarea class="field" id="rev" maxlength="1000" placeholder="${t('film.reviewPh')}">${esc(c.rev)}</textarea>
   ${keuzeHtml(c, () => hertekenAls(c))}
@@ -97,15 +97,14 @@ export function drawFilm() {
   const m = META.get(f.id), unlogged = !d.logs.length, showScore = !unlogged || c.seen, dieper = stackSize() > 1;
   const fpo = m && m.p && T.key && !f.custom ? `<span class="po" id="fpo">${pimg(m.p, 'w500')}</span>` : m || f.custom || !T.key ? `<span class="po pph" id="fpo"><i>${esc(f.t)}</i></span>` : '<span class="po" id="fpo"></span>';
   openSheet(`<div class="fknop"><button class="rond" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg(dieper ? 'back' : 'x', 2.6)}</button></div>
-  <div class="veld" id="veld">${favHtml(d)}<div class="veldin">${fpo}</div>${showScore ? trekHtml(c) : ''}</div><div class="fband"></div>
-  <div class="ftekst">${pickHeader(c)}${headHtml(c)}</div>
+  <div class="veld" id="veld">${favHtml(d)}<div class="veldin">${fpo}</div></div><div class="fband"></div>
+  <div class="ftekst">${pickHeader(c)}${headHtml(c)}</div>${showScore ? sterrenHtml(c) : ''}
   <div class="tools" id="ftools">${toolsHtml()}</div>
   ${unlogged && !c.seen ? `<div class="acts"><button class="btn pri" data-act="seen">${t('film.ikHebHemGezien')}</button></div>` : ''}${showScore ? invoerHtml(c) : ''}
   ${logsHtml(c)}
   ${detailHtml(f)}
   ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`, { kaal: true });
   if (!f.custom) applyTint(f.id);
-  if (showScore) c.roll = false;   // de strook wordt één keer opgeplakt, niet bij elke keer opnieuw tekenen
 }
 
 /** Opnieuw tekenen met dezelfde scrollpositie. */

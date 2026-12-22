@@ -15,7 +15,7 @@ import { scoreBadge } from '../../ui/stars.js';
 import { chip } from '../../ui/chip.js';
 import { filmRow as filmRowHtml } from '../../ui/row.js';
 import { posterCard } from '../../ui/card.js';
-import { affiche, afficheBericht } from '../../ui/strook.js';
+import { affiche, afficheBericht } from '../../ui/affiche.js';
 
 export { pimg, phHtml };
 
@@ -56,15 +56,15 @@ export function filmRow(f, sub, opts = {}) {
   return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });
 }
 
-/** Posterkaart in een raster: poster met strook, titel en een onderregel. wit = het cijfer is van iemand anders. */
-export function card4(id, title, r, custom, sub, wit = false) {
+/** Posterkaart in een raster: poster met cijfer, titel en een onderregel. ander = het cijfer is van iemand anders. */
+export function card4(id, title, r, custom, sub, ander = false) {
   const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
   const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, false));
-  return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4', wit });
+  return posterCard({ id, posterHtml: po, title, rating: r, sub, soort: 'g4', ander });
 }
 
 /**
- * Alleen het affiche als knop: met jouw strook als je de film een cijfer gaf, of met een witte strook (bericht: tekst,
+ * Alleen het affiche als knop: met linksboven jouw cijfer als je dat gaf, of met een witte strook (bericht: tekst,
  * bijv. een datum). De titel is er voor VoiceOver; heeft de film geen affiche, dan staat hij op het vlak.
  */
 export function afficheKnop(id, title, { custom = false, maat = 'w185', bericht = '' } = {}) {

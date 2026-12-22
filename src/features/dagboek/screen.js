@@ -4,7 +4,7 @@ import { openSheet } from '../../core/sheets.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg, starI } from '../../ui/icon.js';
-import { affiche } from '../../ui/strook.js';
+import { affiche } from '../../ui/affiche.js';
 import { pimg, phHtml, card4, personRow } from '../film/parts.js';
 import { yearLogs, yearStats } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';

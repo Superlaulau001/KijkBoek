@@ -1,6 +1,6 @@
 // Deelkaartje: een afbeelding (1080×1920, voor stories) met poster, titel, je cijfer en review.
 // Elke film kan gedeeld worden: zonder kijkbeurt komt er geen cijfer en datum op (wel 'Op mijn kijklijst' als hij daarop staat).
-// Kleuren komen uit tokens.css; het cijfer is de strook over het affiche, met dezelfde rekenregel als in de app (ui/strook.js).
+// Kleuren komen uit tokens.css; het cijfer staat linksboven op het affiche, net als in de app.
 import { APP_NAME } from '../../app.config.js';
 import { cssVar } from '../../core/dom.js';
 import { norm, fmtR, fmtDate } from '../../core/format.js';
@@ -11,7 +11,7 @@ import { META } from '../../core/tmdb/meta.js';
 import { latest } from '../../core/films.js';
 import { shareFile } from '../../core/share.js';
 import { toast } from '../../core/toast.js';
-import { plek } from '../../ui/strook.js';
+import { STAR_P } from '../../ui/icon.js';
 
 function wrapText(x, text, maxW, maxLines) {
   const words = String(text).split(/\s+/); const lines = []; let line = '';
@@ -21,18 +21,13 @@ function wrapText(x, text, maxW, maxLines) {
   return lines;
 }
 
-const laadPlaatje = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src });
-/** De gele strook met jouw cijfer, vanaf de linkerrand van het kaartje over het affiche. */
-async function strook(x, r, { px, pw, y, h, K, kop }) {
-  const eind = px + pw * plek(r) + h * .075 + (r >= 100 ? 40 : 0), ster = await laadPlaatje(cssVar('--ster').replace(/^url\("|"\)$/g, ''));
-  x.save(); x.beginPath(); x.moveTo(0, y); x.lineTo(eind, y); x.lineTo(eind - h * .15, y + h); x.lineTo(0, y + h); x.closePath(); x.clip();
-  x.fillStyle = K('strook'); x.fillRect(0, y, eind, h);
-  if (ster) {   // de sterren in de kleur van de letters: eerst los tekenen, dan inkleuren
-    const b = pw / 5, s = document.createElement('canvas'); s.width = pw; s.height = Math.ceil(b); const z = s.getContext('2d');
-    for (let i = 0; i < 5; i++) z.drawImage(ster, i * b, 0, b, b);
-    z.globalCompositeOperation = 'source-in'; z.fillStyle = K('op-strook'); z.fillRect(0, 0, pw, b); x.drawImage(s, px, y + (h - b) / 2);
-  }
-  x.fillStyle = K('op-strook'); x.font = kop(100); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(fmtR(r), 48, y + h / 2 + 6); x.restore();
+/** Jouw cijfer linksboven op het affiche, zoals in de app. */
+function cijfer(x, r, { px, py, K, kop }) {
+  const tekst = fmtR(r), ster = 84, h = 132; x.save(); x.font = kop(112); x.textAlign = 'left'; x.textBaseline = 'middle';
+  const b = 28 + ster + 14 + x.measureText(tekst).width + 30;
+  x.fillStyle = K('vlak'); x.beginPath(); x.roundRect(px + 28, py + 28, b, h, 24); x.fill();
+  x.fillStyle = K('strook'); x.fillText(tekst, px + 28 + 28 + ster + 14, py + 28 + h / 2 + 8);
+  x.translate(px + 28 + 28, py + 28 + (h - ster) / 2); x.scale(ster / 24, ster / 24); x.fill(new Path2D(STAR_P)); x.restore();
 }
 
 /** Maak en deel het kaartje voor film f met record d (c = staat van het filmscherm). */
@@ -45,10 +40,10 @@ export async function shareCard({ f, d }) {
   x.fillStyle = K('achtergrond'); x.fillRect(0, 0, W, H);
   const m = META.get(f.id);
   const img = T.key && m && m.p ? await posterBitmap(m.p) : null;
-  const pw = 660, ph = 990, px = 250, py = 150;
+  const pw = 660, ph = 990, px = (W - pw) / 2, py = 150;
   if (img) x.drawImage(img, px, py, pw, ph);
   else { x.fillStyle = K('vlak'); x.fillRect(px, py, pw, ph); x.fillStyle = K('tekst'); x.font = kop(76); x.textAlign = 'center'; wrapText(x, f.t, pw - 80, 5).forEach((ln, i) => x.fillText(ln, px + pw / 2, py + 260 + i * 84)) }
-  if (l.r) await strook(x, l.r, { px, pw, y: py + ph - 250, h: 152, K, kop });
+  if (l.r) cijfer(x, l.r, { px, py, K, kop });
   let y = py + ph + 130; x.textAlign = 'center'; x.fillStyle = K('tekst'); x.font = kop(88);
   wrapText(x, f.t, 940, 2).forEach(ln => { x.fillText(ln, W / 2, y); y += 92 });
   const sub = [m && m.y, m && m.dir && m.dir[0] && m.dir[0][1]].filter(Boolean).join(', ');

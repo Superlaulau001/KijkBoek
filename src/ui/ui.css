@@ -62,32 +62,27 @@
   color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
 }
 
-/* Strook met sterren (ui/strook.js). --b = breedte van het affiche, --h = hoogte, --v = stuk links van het affiche,
-   --p = waar hij is afgeknipt (0–1), --over = hoe ver 5,0 voorbij de rand steekt. De schaar knipt schuin: 15% van de hoogte. */
-.aff { position: relative; display: block; container-type: inline-size; }
-.strook {
-  --b: 100cqw; --h: 20cqw; --v: 4px; --over: 3px; --o: 0px;
-  --x: calc(var(--v) + var(--b) * var(--p) + var(--h) * .075 + var(--o));
-  position: absolute; left: calc(var(--v) * -1); bottom: 7.5cqw; z-index: 1; pointer-events: none;
-  height: var(--h); width: calc(var(--v) + var(--b) + var(--h) * .1 + var(--over));
-  background: var(--kleur-strook); color: var(--kleur-op-strook);
-  clip-path: polygon(0 0, var(--x) 0, calc(var(--x) - var(--h) * .15) 100%, 0 100%);
+/* Affiche (ui/affiche.js) met linksboven een cijfer: geel is van jou, wit van iemand anders. */
+.aff { position: relative; display: block; }
+.aff > .vo { bottom: 0; }   /* binnen het affiche, anders wordt een schuifrij te hoog */
+.cijfer {
+  position: absolute; top: 5px; left: 5px; z-index: 1; pointer-events: none; padding: 4px 6px 2px; border-radius: 6px;
+  background: var(--kleur-vlak); color: var(--kleur-strook); font: 400 1rem/1 var(--font-cijfer); white-space: nowrap;
 }
-.strook.vol { --o: var(--over); }
-.strook.wit { background: var(--kleur-papier); color: var(--kleur-op-papier); }
-.strook i {
-  position: absolute; left: var(--v); top: 0; bottom: 0; width: var(--b); background: currentColor;
+.cijfer.ander, .sc.ander { color: var(--kleur-papier); }
+.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 3px 4px 1px; font-size: .8125rem; }
+
+/* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gele. */
+.sterren { --b: 210px; --p: 0; position: relative; flex: none; width: var(--b); height: 56px; cursor: pointer; }
+.sterren i {
+  position: absolute; inset: 0; background: var(--kleur-ster-leeg);
   -webkit-mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
   mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
 }
-.strook b { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); display: flex; align-items: center; font: 400 calc(var(--h) * .62) / 1 var(--font-kop); }
+.sterren i + i { background: var(--kleur-strook); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
 /* witte strook met tekst over een affiche: een datum */
 .bericht {
-  position: absolute; left: -4px; bottom: 7.5cqw; z-index: 1; max-width: calc(100% + 4px); padding: 4px 13px 4px 8px;
+  position: absolute; left: -4px; bottom: 8px; z-index: 1; max-width: calc(100% + 4px); padding: 4px 13px 4px 8px;
   background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: left;
   clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .trek.plak .strook { animation: strook-plak var(--duur-traag) cubic-bezier(.2, .8, .2, 1) both; }
-}
-@keyframes strook-plak { from { transform: translateX(-100%); } }

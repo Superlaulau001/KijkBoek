@@ -1,6 +1,6 @@
 // Startpagina (tab 'zoek'): bovenaan wat nu populair is (één grote en tien kleine affiches), daaronder planken om opzij te
 // schuiven: laatst gezien, nieuw op je diensten, de bioscoop, 'Omdat je…' en je maand (planken.js).
-// Andere features voegen kaarten toe met registerHomeCard (backup-herinnering).
+// Andere features kunnen kaarten toevoegen met registerHomeCard (nu gebruikt niemand dat).
 import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { zetRijen } from '../../core/dom.js';

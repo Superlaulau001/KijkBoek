@@ -88,7 +88,7 @@ export function refreshSheet() {
 registerActions({ close: () => closeSheet(), back: () => back() });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
 
-/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de strook, features/film/stars.js). */
+/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */
 export const VEEG_DREMPEL = 8;
 
 /* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
@@ -99,7 +99,7 @@ export function initSheetSwipe() {
   p.addEventListener('touchstart', e => {
     const el = e.target;
     if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll') || el.closest('input')) { y0 = null; return }
-    // de strook op het filmscherm: daar trek je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
+    // de sterren op het filmscherm: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
     zijwaarts = !!el.closest('#srow');
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];
   }, { passive: true });

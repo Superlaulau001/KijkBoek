@@ -6,7 +6,7 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { balk, balkKnop } from '../../ui/balk.js';
 import { skeletLijst } from '../../ui/skelet.js';
-import { afficheBericht } from '../../ui/strook.js';
+import { afficheBericht } from '../../ui/affiche.js';
 import { pimg, addwBtn } from '../film/parts.js';
 import { voorJouPlank } from '../start/planken.js';
 import { tmdbOn, shelves, stateOf } from './logic.js';

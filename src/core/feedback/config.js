@@ -7,9 +7,9 @@ export const FEEDBACK = {
   'toegevoegd-aan-kijklijst': { haptic: 'licht' },
   'van-kijklijst-gehaald': { haptic: 'licht' },
   'lijst-gewijzigd': { haptic: 'licht' },
-  'ster-tik': { haptic: 'selectie' },        // de strook: elke halve ster die je passeert
-  'strook-los': { haptic: 'middel' },        // losgelaten: de strook is afgeknipt
-  'strook-vol': { haptic: 'gelukt' },        // losgelaten op 5,0
+  'ster-tik': { haptic: 'selectie' },        // vegen over de sterren: elke halve ster die je passeert
+  'cijfer-los': { haptic: 'middel' },        // losgelaten: dit is je cijfer
+  'cijfer-vol': { haptic: 'gelukt' },        // losgelaten op 5,0
   'tab-wissel': {},                          // ontwerpfase: hier aanzetten als je wilt
   'sheet-open': {},
   'mijlpaal': { haptic: 'gelukt' },

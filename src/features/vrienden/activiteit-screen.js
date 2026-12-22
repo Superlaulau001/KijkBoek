@@ -5,7 +5,7 @@ import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { t, fmtRelative } from '../../core/i18n/index.js';
 import { avatar } from '../../ui/avatar.js';
-import { affiche } from '../../ui/strook.js';
+import { affiche } from '../../ui/affiche.js';
 import { samenBlok } from './samen-screen.js';
 import { button } from '../../ui/button.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
@@ -17,7 +17,7 @@ const tk = (k, v) => t('vrienden.echt.act.' + k, v);
 
 /** Rechts: de poster (tik = de film). Een eigen film van een ander kun je niet openen: alleen de plaatshouder. */
 function filmRechts(a, titel) {
-  const r = a.soort === 'kijkbeurt' ? a.r : null;   // het cijfer van je vriend: een witte strook
+  const r = a.soort === 'kijkbeurt' ? a.r : null;   // het cijfer van je vriend (wit)
   if (a.custom || !a.filmId) return `<span class="vr-act-po">${affiche(phHtml(titel, true), r, true)}</span>`;
   return `<button data-open="${a.filmId}">${affiche(poster(a.filmId, 'w154', titel) || phHtml(titel, true), r, true)}<span class="vo">${esc(titel)}</span></button>`;
 }

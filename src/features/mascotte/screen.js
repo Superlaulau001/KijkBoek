@@ -47,14 +47,14 @@ export function profielMaatje(n) {
   <p class="ballon">${t('mascotte.cijfers', { n })}</p></div>`;
 }
 
-/** Maatje op het eind van de strook in het filmscherm; zijn stemming volgt het cijfer (reageerOpCijfer). */
+/** Maatje naast de sterren in het filmscherm; zijn stemming volgt het cijfer (reageerOpCijfer). */
 export function sterrenMaatje(r) {
   if (!flags.mascotte) return '';
   const s = cijferStemming(r);
-  return `<span class="loper" id="smaatje" data-groep="${s.groep}" aria-hidden="true">${mascotte({ staat: s.staat, maat: 'var(--mascotte-strook)' })}</span>`;
+  return `<span id="smaatje" data-groep="${s.groep}" aria-hidden="true">${mascotte({ staat: s.staat, maat: 'var(--mascotte-sterren)' })}</span>`;
 }
 
-/** Bij elk gezet cijfer: tijdens het trekken een andere stemming, bij loslaten een beweging (klappen, of juichen bij 5,0). */
+/** Bij elk gezet cijfer: tijdens het vegen een andere stemming, bij loslaten een beweging (klappen, of juichen bij 5,0). */
 export function reageerOpCijfer(r, los) {
   const w = document.getElementById('smaatje'), el = w?.querySelector('[data-mascotte]'); if (!el) return;
   const s = cijferStemming(r);

@@ -4,7 +4,7 @@ import { esc, fmtR, fmtShort, maanden } from '../../core/format.js';
 import { META } from '../../core/tmdb/meta.js';
 import { t } from '../../core/i18n/index.js';
 import { starI } from '../../ui/icon.js';
-import { afficheBericht } from '../../ui/strook.js';
+import { afficheBericht } from '../../ui/affiche.js';
 import { scoreBadge } from '../../ui/stars.js';
 import { pimg, phHtml, poster, filmRow, afficheKnop, addwBtn } from '../film/parts.js';
 import { tmdbOn, hasServices, shelfItems, because } from './logic.js';
@@ -29,7 +29,7 @@ export function voorJouPlank() {
   }).join('')}</div>`;
 }
 
-/** 'Laatst gezien', met jouw strook. Zonder TMDB: een gewone lijst. */
+/** 'Laatst gezien', met jouw cijfer. Zonder TMDB: een gewone lijst. */
 function laatstPlank(docs, rijen) {
   if (!tmdbOn()) return kop(t('start.laatstGezien')) + `<ul class="list">${docs.map(d => filmRow({ id: d.id, t: d.t, custom: d.custom })).join('')}</ul>`;
   rijen.laatst = docs.map(d => `<div class="rec">${afficheKnop(d.id, d.t, { custom: d.custom })}</div>`);

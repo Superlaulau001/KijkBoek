@@ -1,4 +1,4 @@
-/* Filmscherm: een vlak in de kleur van het affiche, met het affiche en de strook die je erover trekt. */
+/* Filmscherm: een vlak in de kleur van het affiche, met het affiche; daaronder de titel en de sterren. */
 .panel.kaal { height: 100%; max-height: none; border-radius: 0; padding-top: 0; }
 html.kbd .panel.kaal { height: calc(100% - var(--kbd)); }
 
@@ -18,11 +18,10 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); }
 /* de rand achter de statusbalk: zit eerst verstopt achter het vlak en blijft staan zodra dat uit beeld schuift */
 .fband { position: sticky; top: 0; z-index: 3; height: var(--veilig-boven); margin: calc(-1 * var(--veilig-boven)) calc(-1 * var(--zij)) 0; background: var(--kleur-achtergrond); }
 
-/* raakvlak rond de strook, over de hele breedte; het maatje loopt mee op het eind */
-.trek { position: absolute; left: 0; right: 0; bottom: 20px; height: 96px; touch-action: pan-y; cursor: ew-resize; outline-offset: -3px; }
-.trek .strook { --b: var(--vb); --v: var(--vv); --h: 56px; --over: 18px; left: 0; bottom: 20px; }
-.trek .strook b { padding-left: 15px; font-size: 35px; }
-.loper { position: absolute; bottom: 73px; left: calc(var(--vv) + var(--vb) * var(--p) - 72px); width: 92px; height: 92px; pointer-events: none; }
+/* beoordelen: je maatje, vijf sterren en je cijfer. Alles naast elkaar, ook op een smal scherm */
+.beoordeel { display: flex; align-items: center; justify-content: space-between; margin-top: var(--ruimte-3); container-type: inline-size; }
+.beoordeel .sterren { --b: min(210px, 100cqw - var(--mascotte-sterren) - 76px); touch-action: pan-y; }
+.beoordeel .sval { flex: none; min-width: 62px; color: var(--kleur-strook); font: 400 44px/1 var(--font-cijfer); text-align: right; }
 .fhint { margin: 14px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .ftekst { padding-top: 18px; }
 .ftekst .sub { margin-top: 5px; line-height: 1.35; }

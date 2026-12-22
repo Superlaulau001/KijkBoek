@@ -5,7 +5,8 @@ import { IMG } from '../../core/tmdb/images.js';
 import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { svg } from '../../ui/icon.js';
-import { strookHtml, plek, sterrenTekst } from '../../ui/strook.js';
+import { sterrenVulling, vulSterren } from '../../ui/stars.js';
+import { sterrenTekst } from '../../ui/affiche.js';
 import { SW } from './logic.js';
 
 /** Knop op Start. */
@@ -24,14 +25,13 @@ export function swDraw() {
   const vis = x ? '' : ' style="visibility:hidden"';
   el.innerHTML = `<div class="swtop"><button class="iconbtn" data-act="swclose" aria-label="${t('ontdek.sluiten')}">${svg('x', 2.2)}</button><b>${SW.n ? t('snelraten.beoordeeld', { n: SW.n }) : t('snelraten.titel')}</b><button class="iconbtn" data-act="swundo" aria-label="${t('snelraten.ongedaan')}"${SW.undo.length ? '' : ' disabled'}>${svg('undo', 2)}</button></div>
   <div class="swdeck">${deck}</div>
-  <div class="swrate"${vis}><small>${t('snelraten.tikCijfer')}</small><div class="swstars" id="swstars" role="slider" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5"><i></i>${strookHtml(10)}</div></div>
+  <div class="swrate"${vis}><small>${t('snelraten.tikCijfer')}</small><div class="sterren" id="swstars" role="slider" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5">${sterrenVulling}</div></div>
   <div class="swacts"${vis}><button class="swb no" data-act="swno"><i>${svg('x', 2.4)}</i>${t('snelraten.nietGezien')}</button><button class="swb want" data-act="swwant"><i>${svg('kijk', 2.1)}</i>${t('snelraten.wilZien')}</button><button class="swb yes" data-act="swseen"><i>${svg('check', 2.4)}</i>${t('snelraten.gezien')}</button></div>`;
   SW.items.slice(1, 4).forEach(z => { const i = new Image(); i.src = IMG + 'w500' + z.p });
 }
 export function swPaint(v) {
   const st = $('#swstars'); if (!st) return;
-  st.classList.toggle('aan', v > 0); if (!v) return;
-  const s = st.querySelector('.strook'); s.style.setProperty('--p', plek(v).toFixed(4)); s.classList.toggle('vol', v >= 100);
+  vulSterren(st, v); if (!v) return;
   st.setAttribute('aria-valuenow', v / 20); st.setAttribute('aria-valuetext', sterrenTekst(v));
 }
 export function swTags(c, dx, dy) {

@@ -1,17 +1,17 @@
-// De strook op het filmscherm: trekken = per 0,1 ster, tikken = halve sterren, pijltjestoetsen = halve ster.
+// De sterren op het filmscherm: vegen = per 0,1 ster, tikken = halve sterren, pijltjestoetsen = halve ster.
 // Het cijfer telt pas als je loslaat (niet als je vinger even stilstaat). Veeg je vooral omhoog of omlaag
 // (venster dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
 import { $ } from '../../core/dom.js';
 import { fmtR } from '../../core/format.js';
-import { plek, cijferBij, halveBij, sterrenTekst } from '../../ui/strook.js';
+import { cijferBij, halveBij, vulSterren } from '../../ui/stars.js';
+import { sterrenTekst } from '../../ui/affiche.js';
 import { cur, clampRating } from './logic.js';
 import { feedback } from '../../core/feedback/index.js';
 import { VEEG_DREMPEL } from '../../core/sheets.js';
 
 export function paintStars(v) {
   const row = $('#srow'); if (!row) return;
-  const s = row.querySelector('.strook'); row.style.setProperty('--p', plek(v).toFixed(4)); s.style.setProperty('--p', plek(v).toFixed(4));
-  s.classList.toggle('vol', v >= 100); $('#sval').textContent = fmtR(v);
+  vulSterren(row, v); $('#sval').textContent = fmtR(v);
   row.setAttribute('aria-valuenow', (v / 20).toFixed(1)); row.setAttribute('aria-valuetext', sterrenTekst(v));
 }
 
@@ -19,7 +19,7 @@ let naCijfer = () => {};
 /** Wordt aangeroepen als de gebruiker het cijfer echt verandert (actions.js bewaart dan automatisch). */
 export const bijCijfer = fn => { naCijfer = fn; };
 let naZetten = () => {};
-/** Seintje bij elk cijfer dat gezet wordt, ook tijdens trekken: fn(cijfer, losgelaten). Voor het maatje op de strook. */
+/** Seintje bij elk cijfer dat gezet wordt, ook tijdens vegen: fn(cijfer, losgelaten). Voor het maatje naast de sterren. */
 export const bijZetten = fn => { naZetten = fn; };
 
 /** Cijfer zetten en tekenen; bewaren pas bij loslaten. Trilt elke keer dat je een halve ster passeert. */
@@ -29,16 +29,16 @@ function setRt(v, stil = false) {
   if (!stil && Math.floor(c.rt / 10) !== Math.floor(oud / 10)) feedback('ster-tik');
   paintStars(c.rt); naZetten(c.rt, false);
 }
-/** Losgelaten: de strook is afgeknipt. */
+/** Losgelaten: dit is je cijfer. */
 function los(oud) {
   const c = cur(); if (!c) return;
-  feedback(c.rt === 100 ? 'strook-vol' : 'strook-los'); naZetten(c.rt, true);
+  feedback(c.rt === 100 ? 'cijfer-vol' : 'cijfer-los'); naZetten(c.rt, true);
   if (c.rt !== oud) naCijfer();
 }
 
 let g = null;   // de aanraking: {x0, y0, start (cijfer ervoor), richting: null | 'h' | 'v', id}
-/** Plek van de vinger, als deel van de breedte van het affiche (links ervan < 0). */
-function plekVan(e) { const r = $('#fpo').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
+/** Plek van de vinger, als deel van de breedte van de sterren. */
+function plekVan(e) { const r = $('#srow').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
 const terug = () => { const c = cur(); if (c && g && c.rt !== g.start) setRt(g.start, true) };
 
 function beweeg(e) {
@@ -48,15 +48,15 @@ function beweeg(e) {
     if (Math.max(dx, dy) <= VEEG_DREMPEL) return;
     g.richting = dx >= dy ? 'h' : 'v';
   }
-  if (g.richting === 'h' && $('#fpo')) setRt(cijferBij(plekVan(e)));
+  if (g.richting === 'h' && $('#srow')) setRt(cijferBij(plekVan(e)));
 }
 function klaar(e, afgebroken) {
   if (!g || e.pointerId !== g.id) return;
   const c = cur(), { start, richting } = g;
-  if (c && $('#fpo')) {
+  if (c && $('#srow')) {
     if (afgebroken || richting === 'v') terug();
     else if (richting === 'h') los(start);
-    else { const p = plekVan(e); if (p >= 0) { setRt(halveBij(p), true); los(start) } }   // tik op het getal, links van het affiche: niets
+    else { setRt(halveBij(plekVan(e)), true); los(start) }
   }
   g = null;
 }
@@ -69,7 +69,7 @@ export function initStars() {
   document.addEventListener('pointermove', beweeg);
   document.addEventListener('pointerup', e => klaar(e, false));
   document.addEventListener('pointercancel', e => klaar(e, true));   // de browser nam het over (scrollen): geen beoordeling
-  /* tijdens het trekken schuift het venster niet mee */
+  /* tijdens het vegen schuift het venster niet mee */
   document.addEventListener('touchmove', e => { if (g && g.richting === 'h') e.preventDefault() }, { passive: false });
   document.addEventListener('keydown', e => {
     const c = cur(); if (!c || e.target.id !== 'srow') return;

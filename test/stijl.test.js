@@ -12,12 +12,13 @@ const contrast = (a, b) => { const [x, y] = [licht(a), licht(b)].sort((p, q) => 
 test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
   const paren = [['tekst', 'achtergrond'], ['tekst', 'vlak'], ['tekst', 'vlak-2'], ['tekst-zacht', 'achtergrond'], ['tekst-zacht', 'vlak'],
     ['accent', 'achtergrond'], ['accent', 'vlak'], ['fout', 'achtergrond'], ['fout', 'vlak'], ['op-balk', 'balk'], ['balk', 'op-balk'],
-    ['op-accent', 'accent'], ['op-strook', 'strook'], ['op-papier', 'papier']];
+    ['op-accent', 'accent'], ['op-strook', 'strook'], ['strook', 'vlak'], ['strook', 'achtergrond'], ['papier', 'vlak'], ['op-papier', 'papier']];
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
 });
 
 test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {
   assert.ok(contrast(kleur('rand'), kleur('achtergrond')) >= 3);
+  assert.ok(contrast(kleur('ster-leeg'), kleur('achtergrond')) >= 2.5);   // lege ster: zichtbaar, maar duidelijk zwakker dan geel
 });
 
 test('statusbalk: lichte tekst zodra er iets donkers achter staat', () => {

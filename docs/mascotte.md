@@ -157,7 +157,7 @@ kiesFiguur('spoel')                       // ander maatje voor de hele app: 'kla
   - Sinds de stijl Aangeplakt (11.2) staan de twee plekken hieronder op Start en Cijfers niet meer in beeld; de code is er nog (`startGroet`, `profielMaatje`).
   - Bovenaan Start, met een tekstballon, een stemming die bij je situatie past (`startStemming`): 's nachts slapen, vandaag al gelogd = juichen, 7 dagen niets = verdrietig ('Ik mis je!'), anders zwaaien met een groet naar het uur van de dag. De actie 1× per keer dat de app open is.
   - Bovenaan Cijfers: 'N films gezien' (juicht 1×).
-  - Filmscherm, op het eind van de strook: leeft mee met je cijfer (`cijferStemming`): tot 1,5 ster verdrietig, tot 3 denken, daarna rust; 4,5 = klap, 5 = juich. Alleen als jij het cijfer verandert (`bijZetten` in `film/stars.js`), niet bij het oprollen bij openen; een actie alleen als de groep verandert.
+  - Filmscherm, naast de sterren: leeft mee met je cijfer (`cijferStemming`): tot 1,5 ster verdrietig, tot 3 denken, daarna rust; 4,5 = klap, 5 = juich. Alleen als jij het cijfer verandert (`bijZetten` in `film/stars.js`), niet bij het oprollen bij openen; een actie alleen als de groep verandert.
   - Tik op het maatje op Start of Cijfers = de volgende emotie (`TIKKEN`): hallo, klap, juich, denken, slapen, verdrietig, dan terug. Kaarten met `order < 0` in `registerHomeCard` staan boven 'Voor jou vandaag'.
 - **Kleuren en maten** staan in `src/styles/tokens.css` (`--mascotte-*`), los van het thema.
 

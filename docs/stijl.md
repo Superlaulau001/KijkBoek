@@ -1,17 +1,19 @@
 # Stijl: Aangeplakt
 
-Een bioscoop plakt een strook over het affiche als er nieuws is. Hier is die strook je cijfer. Kleuren: **Openlucht**, gekozen op 21 december 2026.
+Een wand vol affiches, zoals bij een bioscoop. Kleuren: **Openlucht**, gekozen op 21 december 2026.
 
 ## Regels
 
 - **Muur**: één effen achtergrond. Geen kaarten, randen, schaduwen of verlopen. Ruimte en grootte maken het verschil. Uitzondering: een **vak** (`.startvak`, kleur `vlak`) voor een deel dat echt los staat van de rest, zoals 'Omdat je…' en 'Je maand' op Start. Gebruik dat spaarzaam.
 - **Papier is recht, wat je indrukt is rond.** Affiches en stroken hebben rechte hoeken; knoppen, velden en keuzes zijn rond.
-- **Strook** (`ui/strook.js`): jouw cijfer, geel, vanaf de linkerrand over het affiche. Hoe langer, hoe meer sterren. Er staat er alleen een op films die je zelf een cijfer gaf. Nooit een score van TMDB of van een onbekende.
-- **Witte strook**: alles wat niet jouw cijfer is: het cijfer van een vriend, een datum, een melding van de app.
+- **Cijfer** (`ui/affiche.js`): linksboven op het affiche, een ster en een getal. Geel is van jou, wit is van een vriend. Er staat er alleen een op films die je zelf een cijfer gaf. Nooit een score van TMDB of van een onbekende. (In 11.0–11.7 was dit een strook met sterren over het affiche; Laurens vond dat niet mooi.)
+- **Beoordelen** (`ui/stars.js`): vijf gewone sterren; tikken = halve sterren, vegen = stapjes van 0,1.
+- **Witte strook**: een datum op een affiche of een melding van de app.
+- **Rijen** (`.hscroll`) schuiven alleen opzij. Begin je op een rij omhoog te vegen, dan schuift de pagina. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`): alleen knoppen, geen tekst en geen maatje. Hij schuift mee weg; de rand achter de statusbalk blijft staan. Een scherm zonder knoppen heeft alleen die rand.
 - **Tabbalk** (`ui/tabbar.js`): gevulde symbolen zonder tekst; de namen zijn het label voor VoiceOver. De actieve tab heeft de kleur van de balk.
 - **Letters**: Lalezar voor titels en getallen, de letter van iOS voor al het andere. Lalezar heeft één gewicht: maak hem niet vet.
-- **Beweging**: alleen plakken (de strook of melding schuift vanaf links). Met 'Verminder beweging' staat alles er meteen.
+- **Beweging**: alleen plakken (een melding schuift vanaf links). Met 'Verminder beweging' staat alles er meteen.
 
 ## Kleuren
 
@@ -23,7 +25,8 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `vlak` | #1C2070 | knoppen en velden, tabbalk, vakken op Start |
 | `balk` / `op-balk` | #FFA877 / #20246F | balk bovenaan, hoofdknop, actieve tab |
 | `strook` / `op-strook` | #FFE75E / #20246F | jouw cijfer |
-| `papier` / `op-papier` | #FFFFFF / #20246F | witte strook |
+| `ster-leeg` | #7479C9 | een ster die nog niet gevuld is |
+| `papier` / `op-papier` | #FFFFFF / #20246F | witte strook, cijfer van een vriend |
 | `tekst` / `tekst-zacht` | #F3F4FF / #BCC0F5 | |
 | `accent` | #FFA877 | links, wat aan staat |
 | `fout` | #FFA3B1 | fouten en verwijderen |

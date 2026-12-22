@@ -54,7 +54,7 @@ Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de feat
 
 - `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
 - `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
-- `registerHomeCard(fn, order)` (start): kaarten op Start (backup-herinnering).
+- `registerHomeCard(fn, order)` (start): kaarten op Start (nu niet gebruikt).
 - `registerSettingsPart(slot, fn)` (instellingen): rijen/knoppen in Instellingen. Wat een feature zelf in het geheugen houdt, maakt hij leeg bij het store-seintje `{type: 'wis'}` ('Alles wissen').
 - `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).
 - `registerTab({id, view, order, nav, refresh, thuis, enabled})` (router): `thuis` = nog eens op de open tab getikt; `order` bepaalt de plek in de tabbalk, los van de laadvolgorde.

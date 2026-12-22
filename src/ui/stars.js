@@ -1,7 +1,25 @@
-// Een cijfer als getal: ster + 3,5. Voor gemiddelden, een eerdere kijkbeurt en een rij zonder affiche;
-// op een affiche staat een cijfer als strook (ui/strook.js).
+// Sterren en cijfers. Een cijfer is 10–100 en wordt getoond als 0,5–5,0 sterren; op een affiche staat het linksboven (ui/affiche.js).
 import { starI } from './icon.js';
 import { fmtR } from '../core/format.js';
 
-/** Cijfer rechts in een rij. Leeg zonder cijfer. */
-export const scoreBadge = r => (r ? `<span class="sc">${starI}${fmtR(r)}</span>` : '');
+/** Cijfer rechts in een rij: ster + 3,5. Leeg zonder cijfer. ander = van iemand anders (wit in plaats van geel). */
+export const scoreBadge = (r, ander = false) => (r ? `<span class="sc${ander ? ' ander' : ''}">${starI}${fmtR(r)}</span>` : '');
+
+// Rij van vijf sterren om op te tikken of over te vegen. Elke ster heeft een vak van 1/5 van de breedte en vult dat op VRIJ na,
+// links en rechts. Een deel van een ster loopt dus over de ster zelf, niet over de lege ruimte ernaast (hoort bij --ster in ui.css).
+const VRIJ = .08;
+/** Tot waar de sterren gevuld zijn bij cijfer r, als deel (0–1) van de breedte. */
+export function plek(r) {
+  const s = r / 20, heel = Math.floor(s + 1e-6), deel = s - heel;
+  return (heel + (deel > .001 ? VRIJ + deel * (1 - 2 * VRIJ) : 0)) / 5;
+}
+const CIJFERS = Array.from({ length: 46 }, (_, i) => 10 + i * 2);
+/** Het cijfer dat het dichtst bij plek p hoort (vegen: stappen van 0,1 ster). */
+export const cijferBij = p => CIJFERS.reduce((a, r) => (Math.abs(plek(r) - p) < Math.abs(plek(a) - p) ? r : a));
+/** Het cijfer bij een tik op plek p: hele of halve sterren. */
+export const halveBij = p => Math.min(100, Math.max(10, Math.ceil(p * 10) * 10));
+
+/** De vijf sterren, gevuld tot cijfer r (0 = leeg). Zet hem in een element met class 'sterren'; --p bijwerken met vulSterren. */
+export const sterrenVulling = '<i></i><i></i>';
+export const sterrenStijl = r => `--p:${(r ? plek(r) : 0).toFixed(4)}`;
+export const vulSterren = (el, r) => el.style.setProperty('--p', (r ? plek(r) : 0).toFixed(4));

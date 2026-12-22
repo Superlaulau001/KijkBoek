@@ -33,7 +33,7 @@ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M
   rw:'<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>'
 };
-// Gevulde symbolen (tabbalk en balk bovenaan). Start = affiche met een strook eroverheen, Ontdek = zaklamp van de ouvreuse.
+// Gevulde symbolen (tabbalk en balk bovenaan). Start = affiche met een strook papier eroverheen, Ontdek = zaklamp van de ouvreuse.
 const VOL={
   zoek:'<path d="M6.5 1.5h15v12.8h-15z"/><path d="M1.5 16.2h17l-1.3 6H1.5z"/>',
   ontdek:'<path d="M2 17.5 9.2 9l5.8 5.8L6.5 22q-2 1.2-3.5-.4T2 17.5z"/><path d="m10.3 7.8 2.9-3.7 6.7 6.7-3.7 2.9z"/><path d="M15.5 2.5 17 1l1.2 3-1.2.9zM20 6.8l3-1-.3 2.3-2 .3zM18.3 4.6 21.3 2l.7.7-2.6 3z"/>',

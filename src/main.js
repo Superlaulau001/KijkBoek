@@ -14,6 +14,7 @@ import { t, applyPageTexts } from './core/i18n/index.js';
 import { toast } from './core/toast.js';
 import { registerRoute, navigate } from './core/router.js';
 import { registerAttrs, listen } from './core/actions.js';
+import { bewaakTikken } from './core/tik.js';
 import { S, render, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
@@ -37,6 +38,7 @@ vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID
 // tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features
 registerAttrs({ tab: (b, e, v) => goTab(v) });
 registerRoute('tab', ({ id }) => goTab(id));
+bewaakTikken();   // vóór listen: een veeg door een rij is geen klik
 listen();
 
 applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-taal

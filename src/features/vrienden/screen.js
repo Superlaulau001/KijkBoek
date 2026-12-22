@@ -8,7 +8,7 @@ import { svg } from '../../ui/icon.js';
 import { balk, balkKeuze } from '../../ui/balk.js';
 import { avatar } from '../../ui/avatar.js';
 import { poster, phHtml } from '../film/parts.js';
-import { affiche } from '../../ui/strook.js';
+import { affiche } from '../../ui/affiche.js';
 import { samenBlok } from './samen-screen.js';
 import { friends, activity, samenItems, chats, chatOf, tmdbOn } from './logic.js';
 

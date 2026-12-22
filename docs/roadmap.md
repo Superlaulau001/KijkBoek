@@ -28,7 +28,7 @@ Uitgewerkt plan (concept, nog niet goedgekeurd): [plan-fase1.md](plan-fase1.md).
 | Zoeken op titel via de server: Supabase-tabel (id + titel) die een cron-job dagelijks vult uit het ID-exportbestand van TMDB. Daarna verdwijnen `public/films.json`, `tools/filmlijst.mjs` en de maandelijkse workflow. **De App Store-versie levert nooit een films.json mee** (anders vraagt elke verversing een nieuwe app-release). Doel: nul handwerk | `supabase/functions/filmlijst` + cron, `core/catalog.js` |
 | Gratis Supabase-project pauzeert na 7 dagen zonder gebruik: tijdens het bouwen rekening mee houden; bij de lancering (echte gebruikers, of Pro) speelt het niet | — |
 | **Vóór de eerste andere tester: server-backups** (niet pas bij de release; besloten 11 december). Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
-| Bij release: `flags.devBackup = false`; de backup-herinnering en backup-import verdwijnen | `src/flags.js`, `features/dev` |
+| Bij release: `flags.devBackup = false`; backup maken en terugzetten verdwijnen | `src/flags.js`, `features/dev` |
 | Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
 | Server zet `updated_at` zelf via een trigger (niet de klok van het toestel), zodat 'laatste `updated_at` wint' eerlijk is | `supabase/migrations/` |
 | Server vertrouwt nooit de `user_id` van de app: RLS-policies met `user_id = auth.uid()` (lezen én schrijven) | `supabase/migrations/` |

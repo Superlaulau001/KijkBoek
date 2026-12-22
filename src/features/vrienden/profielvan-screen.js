@@ -7,7 +7,7 @@ import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
 import { starI } from '../../ui/icon.js';
-import { affiche } from '../../ui/strook.js';
+import { affiche } from '../../ui/affiche.js';
 import { card4, phHtml } from '../film/parts.js';
 import { listCover } from '../lijsten/screen.js';
 import { persoon, sindsDatum } from './echt-logic.js';

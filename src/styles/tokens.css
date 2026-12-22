@@ -35,7 +35,7 @@
   --radius-xl: 16px;
   --radius-rond: 99px;
 
-  /* de ster op de strook: rond genoeg om op 11px nog een ster te zijn */
+  /* de ster om mee te beoordelen: rond genoeg om op 11px nog een ster te zijn */
   --ster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='.214 -.236 23.571 23.571'%3E%3Cpath d='M12 3.2l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.8l-5.5 3.1 1.3-6.1L3.2 9.6l6.2-.7z' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* animatie */
@@ -55,7 +55,7 @@
   --veilig-onder: env(safe-area-inset-bottom);
 
   /* Kleur per cijfer (10–100, het getal is het cijfer: 40 = 2 sterren): rood → oranje → geel → groen → blauw.
-     core/rating-color.js mengt hiertussen. Niet meer in gebruik sinds de strook; mag weg na akkoord (docs/later.md). */
+     core/rating-color.js mengt hiertussen. Niet meer in gebruik (cijfers zijn geel); mag weg na akkoord (docs/later.md). */
   --cijfer-1: rgb(217,74,69); --cijfer-40: rgb(236,104,85); --cijfer-50: rgb(242,116,95); --cijfer-60: rgb(245,158,74);
   --cijfer-65: rgb(245,194,74); --cijfer-70: rgb(217,214,79); --cijfer-75: rgb(142,219,108); --cijfer-80: rgb(79,214,168);
   --cijfer-85: rgb(82,207,214); --cijfer-90: rgb(92,200,245); --cijfer-95: rgb(122,184,250); --cijfer-100: rgb(154,168,255);
@@ -85,7 +85,7 @@
   --mascotte-keuze: 4.5rem;   /* 72px: keuze in Instellingen */
   --mascotte-kies: 7.5rem;    /* 120px: keuzescherm bij de eerste start */
   --laag-groet: 30;           /* dagelijkse groet van het maatje: boven de tabs, gelijk met meldingen */
-  --mascotte-strook: 5.75rem; /* 92px: op het eind van de strook (filmscherm) */
+  --mascotte-sterren: 4.25rem; /* 68px: naast de sterren (filmscherm) */
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
   --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
@@ -104,7 +104,8 @@
   --kleur-accent-zacht: rgba(255, 168, 119, .16);
   --kleur-strook: #FFE75E;           /* jouw cijfer */
   --kleur-op-strook: #20246F;
-  --kleur-papier: #FFFFFF;           /* strook van een ander, een datum, een melding van de app */
+  --kleur-ster-leeg: #7479C9;        /* een ster die nog niet gevuld is */
+  --kleur-papier: #FFFFFF;           /* cijfer van een ander, strook met een datum, melding van de app */
   --kleur-op-papier: #20246F;
   --kleur-fout: #FFA3B1;
   --kleur-waas: rgba(12, 14, 52, .66); /* over het scherm als er een venster open is */

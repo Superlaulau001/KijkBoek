@@ -4,8 +4,6 @@
   "maken": "Backup maken",
   "terugzetten": "Backup terugzetten",
   "uitleg": "Bij terugzetten worden films uit de backup toegevoegd. Staat iets er al, dan blijft de nieuwste versie bewaard.",
-  "oud": "Je laatste backup is {n} dagen oud.",
-  "nooit": "Je hebt nog geen backup gemaakt.",
   "gemaakt": "Backup gemaakt",
   "nietBewaard": "Backup niet bewaard",
   "makenMislukt": "Backup maken is niet gelukt",
