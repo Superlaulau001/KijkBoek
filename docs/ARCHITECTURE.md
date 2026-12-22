@@ -23,7 +23,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 
 | Feature | Wat | Registreert |
 | --- | --- | --- |
-| `start` | Startpagina (tab `zoek`): de Top 10 van TMDB van deze week (`top10.js`, ook films die je al zag), {app} favorites, en planken om opzij te schuiven (`planken.js`): je diensten, bioscoop, binnenkort. Aan het einde van een rij komen er films bij (`meerFilms`, hooguit `RIJ.keer` = 4 keer, `kies.js`). Onderaan 'Voor jou vandaag' (`foryou.js`, elke dag anders) en je maand | tab, `registerHomeCard` |
+| `start` | Startpagina (tab `zoek`): de Top 10 van TMDB van deze week (`top10.js`, ook films die je al zag; ophalen in `logic.js`), en daaronder het vel met {app} favorites: negen films als postzegels (`vel.js`), elke maandag een ander vel. Welke films op een vel staan, regelt `vellen.js` (kiezen in `kies.js`, puur). Een tik haalt een zegel van het vel: een eigen laag boven de app (`zegel.js`), met sterren (`zegel-sterren.js`) en bewaren (`zegel-logic.js`). 'Vorige vellen' toont de acht weken ervoor (`vorige.js`). Ontwerp en keuzes: [start](ontwerp/start/README.md) | tab, sheet `vellen`, `registerHomeCard` |
 | `zoeken` | Zoeken op titel, bladeren op filters, Raad een film aan (tab `browse`) | tab, sheets `fcats` `fpick` |
 | `ontdek` | De maker van de week en de filmstraat (`straat-screen.js`, `maker-screen.js`, stand in `straat-stand.js`, rekenwerk in `agenda.js`), met inhoud uit `bron.js`: echte makers en filmhuizen (`echt-bron.js`, `flags.ontdekNieuw`, nog uit) of het voorbeeld (`demo/`, `flags.ontdekDemo`). Zonder bron een korte uitleg; `insturen.js` heeft ook het venster achter 'Stuur je film in' | tab, sheets `makerWeek` en `talent` |
 | `vrienden` | Tab Vrienden met Activiteiten, Chat, Groepen en Ongelezen (`screen.js`), en Samen met iemand (`samen-screen.js`). De schermen vragen alles aan `bron.js`: dat is `demo/bron.js` (voorbeeld, alleen in het geheugen) of, met `flags.vrienden` en een account, `echt-bron.js`. Die laatste zet via `echt-vormen.js` de logica (`echt-logic.js` vrienden, `activiteit-logic.js`, `profielvan-logic.js`, `chat/logic.js`; server via `core/gedeeld/`) om naar dezelfde vormen. Vormen: [vrienden-vormen.md](ontwerp/stappen/vrienden-vormen.md) | tab `sociaal`, sheets `vriend` (Samen), `lijstVan`, `vanVriend`, `persoonMenu`, `vriendCode`, `geblokkeerden` |
@@ -39,7 +39,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `persoon` | Regisseur/acteur, favoriete makers | sheet `person`, route `persoon` |
 | `lijsten` | Eigen lijsten | sheets `lpick` `lmake` `list` |
 | `dagboek` | Logboek per jaar, jaaroverzicht | sheets `ylog` `wrapped` |
-| `snelraten` | Swipe door bekende films (laag `#swipe`) | knopje rechtsboven op Start (`#tsnel`) |
+| `snelraten` | Swipe door bekende films (laag `#swipe`) | actie `swipe`; sinds 13.6 heeft geen enkel scherm er een knop voor (zie [later.md](later.md)) |
 | `instellingen` | Gegevens, diensten, alles wissen | sheets `settings` `services` |
 | `import` | Letterboxd-import: 20 zoekopdrachten tegelijk (één bundel), zoeken en bewaren per 300 films (`importeer`). Een tijdelijke fout wordt een minuut lang opnieuw geprobeerd; daarna pauzeert de import (nooit eigen films zonder poster door een storing) en gaat hij vanzelf verder als er weer verbinding is, of met Verder. Nog eens importeren geeft geen dubbele kijkbeurten en geen tweede eigen film | onderdeel van Instellingen |
 | `dev` | Backup export/import (alleen `flags.devBackup`) | onderdeel van Instellingen en Start |
@@ -58,7 +58,7 @@ Een feature mag `logic.js`, `parts.js` of `screen.js` van een andere feature imp
 Zo hoeft een basisfeature (film, start, instellingen) niets te weten van de features die erop aanhaken:
 
 - `registerPickHeader(soort, fn)` (film): kop boven een gekozen film ('Aanrader voor jou' uit zoeken, 'Gekozen uit je kijklijst' uit kijklijst).
-- `registerReleaseDate(fn)` (film): bioscoopdatum uit Start ('Binnenkort') en Zoeken (filter 'Binnenkort').
+- `registerReleaseDate(fn)` (film): bioscoopdatum uit Zoeken (filter 'Binnenkort').
 - `registerHomeCard(fn, order)` (start): kaarten op Start (nu niet gebruikt).
 - `registerSettingsPart(slot, fn)` (instellingen): rijen/knoppen in Instellingen. Wat een feature zelf in het geheugen houdt, maakt hij leeg bij het store-seintje `{type: 'wis'}` ('Alles wissen').
 - `onBackupImport(fn)` (dev): wat een feature uit een backup terugzet (lijsten, makers).

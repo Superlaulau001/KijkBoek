@@ -36,14 +36,12 @@
 .vel button:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -5px; }
 .velvak { position: relative; container-type: inline-size; }
 .velrij { --u: calc(100cqi / 324); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-/* de gaatjes: vier lijnen omlaag en vier opzij, in de kleur van de achtergrond */
+/* de gaatjes: vier rijen omlaag en vier opzij, 14 gaatjes per zegel opzij en 23 omlaag, dus altijd een op elk kruispunt. Eén tekening
+   die meerekt met het vel. Niet met een herhaald verloop: WebKit rondt zo'n tegel af op hele beeldpunten, en dan lopen de rijen op een
+   iPhone uit de pas. Dat geldt ook voor de tandjes van de losse zegel (zegel.css). */
 .velvak::after {
-  --gaatje: radial-gradient(circle, var(--kleur-achtergrond) 2.3px, transparent 2.8px);
-  content: ""; position: absolute; inset: -3.75px; pointer-events: none;
-  background-image: var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje);
-  background-size: 7.5px 7.5px;
-  background-position: 0 0, 33.333% 0, 66.667% 0, 100% 0, 0 0, 0 33.333%, 0 66.667%, 0 100%;
-  background-repeat: no-repeat round, no-repeat round, no-repeat round, no-repeat round, round no-repeat, round no-repeat, round no-repeat, round no-repeat;
+  content: ""; position: absolute; inset: calc(-100% / 138) calc(-100% / 84); background: var(--kleur-achtergrond); pointer-events: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 43 70' preserveAspectRatio='none'%3E%3Cpath d='M.5.5h42.1M.5 23.5h42.1M.5 46.5h42.1M.5 69.5h42.1M.5.5v69.1M14.5.5v69.1M28.5.5v69.1M42.5.5v69.1' stroke='black' stroke-width='.66' stroke-linecap='round' stroke-dasharray='0 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 /* onder het vel op Start: naar de vorige vellen (vorige.js). Daar heeft een vel alleen een kop, dus onderaan een smalle rand papier */
 .velonder { display: flex; justify-content: flex-end; margin-top: var(--ruimte-2); }

@@ -55,13 +55,19 @@ let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de vo
 
 /** De (onzichtbare) kop, de tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
 export function render(force = true) {
+  const sc = $('#scroller'), y = S.tab === zichtbaar ? sc.scrollTop : 0;
   if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
   zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());
-  if (built[S.tab] !== S.ver) buildTab(S.tab);
+  if (built[S.tab] !== S.ver) {
+    buildTab(S.tab);
+    // Blijven waar je was. Is de hele pagina vervangen, dan zet een iPhone je anders bovenaan: WebKit meet een vak met container-type
+    // (de Top 10, een vel) eerst leeg, en dan is de pagina heel even te kort.
+    if (y && sc.scrollTop < y) sc.scrollTop = y;
+  }
   nakijken();   // lange lijsten: de blokken op de plek waar je nu bent (ook na het wisselen van tab)
   prerender();
 }

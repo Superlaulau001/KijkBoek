@@ -17,7 +17,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   geen lijst.
 - **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
   terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
-- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien").
+- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Heeft nu geen knop in de app.
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.
@@ -34,11 +34,16 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Vertoning**: een film die op een dag en tijd in een filmhuis draait. Alle vertoningen samen zijn het programma ('Wat draait er wanneer').
 - **Bioscoopavond** (idee, nog niet gebouwd): een vaste avond waarop iedereen op de website tegelijk dezelfde film van een jonge
   maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
-- **Plank**: een rij op Start met een titel (bijv. "Voor jou vandaag").
+- **Plank**: een rij films met een titel, die je opzij schuift. Op Start staan er geen meer: daar staan de Top 10 en een vel.
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.
-- **Fillem favorites**: op Start, goede maar minder bekende films die je nog niet zag. We tonen nooit waarom of met welke
-  score. In teksten staat de naam van de app erin via `{app}`.
+- **Fillem favorites**: op Start, goede maar minder bekende films die je nog niet zag, als postzegels op een vel. We tonen
+  nooit waarom of met welke score. In teksten staat de naam van de app erin via `{app}`.
+- **Vel**: negen Fillem favorites van één week, drie bij drie. Elke maandag een nieuw vel; het staat de hele week vast. De acht
+  weken ervoor heten **vorige vellen**.
+- **Zegel**: één film op een vel, getekend als postzegel met land en jaar. Je haalt een zegel van het vel om hem een cijfer te
+  geven of op je kijklijst te zetten. Op je kijklijst: de zegel is van het vel en er blijft een gat over.
+- **Stempel**: de afdruk op een zegel van een film die je hebt gezien, met jouw cijfer, of met een vinkje als je geen cijfer gaf.
 - **Ontdek-item**: één ding op een plank: een TMDB-film óf een makers-item.
 - **Makers-item**: een film van een (jonge) maker die niet op TMDB hoeft te staan. De maker stuurt de gegevens op
   en de ontwikkelaar voert ze zelf in, pas na schriftelijke toestemming van de maker. Je kunt een makers-film op je

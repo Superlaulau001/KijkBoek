@@ -39,6 +39,8 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `fout` | #FF8F80 | fouten en verwijderen |
 | `rang-1` t/m `rang-3` | #566FF0, #4F67E6, #4A62E0 | alleen de grote cijfers van de Top 10 |
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | alleen de zaal van een groep |
+| `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #EEF2FF, #0A1240, #4A5796 | alleen de postzegels op Start: licht papier met donkere inkt |
+| `zegel-vlak`, `zegel-waas` | zie `tokens.css` | een poster die nog laadt, en de donkere laag achter een losse zegel |
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`.
 
@@ -59,3 +61,5 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Tekst van een mens | klasse `.citaat` in `styles/base.css` | [vrienden-activiteiten-2](ontwerp/fotos/vrienden-activiteiten-2.webp) |
 | Kleurvakken | `features/zoeken/open.js` | [zoeken-1](ontwerp/fotos/zoeken-1.webp) |
 | Zaal van een groep | `features/groepen/zaal.js` | [groep-zaal-1](ontwerp/fotos/groep-zaal-1.webp) |
+| Vel met postzegels, stempel | `velHtml`, `zetZegels`, `stempel` in `features/start/vel.js` | [2-vel](ontwerp/start/foto/2-vel.webp) |
+| Een zegel los van het vel | `features/start/zegel.js` | [3-zegel](ontwerp/start/foto/3-zegel.webp), [4-zegel-gezien](ontwerp/start/foto/4-zegel-gezien.webp) |

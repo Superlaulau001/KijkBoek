@@ -39,7 +39,7 @@
   margin: 0; padding: var(--ruimte-2) var(--ruimte-3); border-radius: var(--radius-lg); white-space: nowrap;
   background: var(--kleur-papier); color: var(--kleur-op-papier); font: 600 var(--tekst-lg) var(--font-tekst);
 }
-.maatje-dag.weg { opacity: 0; }
+.maatje-dag.weg, #scroller[inert] ~ .maatje-dag { opacity: 0; }   /* er ligt iets over de app (een film, een losse zegel): niet over de knoppen heen */
 .maatje-dag.stil, .maatje-dag.stil.weg { animation: none; transition: none; }
 @keyframes maatje-dag-in { from { opacity: 0; transform: translate(-50%, var(--ruimte-4)); } }
 @media (prefers-reduced-motion: reduce) { .maatje-dag { animation: none; transition: none; } }

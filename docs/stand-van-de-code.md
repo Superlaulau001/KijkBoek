@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.5, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.6, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,7 +28,8 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, Fillem favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen er meteen onder; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
+| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10; daaronder sinds 13.6 het vel met postzegels), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen er meteen onder; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
+| **Start met postzegels** (13.6): onder de Top 10 één vel met negen Fillem favorites, elke maandag een nieuw vel. Een zegel van het vel halen geeft een cijfer of zet de film op je kijklijst; daarna een stempel of een leeg plekje. Vorige vellen: de acht weken ervoor. De andere rijen op Start zijn weg, en ook de knop van Snel raten | [ontwerp/start](ontwerp/start/README.md), `features/start/` (`vel.js`, `vellen.js`, `zegel.js`, `vorige.js`) | 🟡 Af in de app. Het land op de zegel wacht op de server: de functie `tmdb` geeft het land pas door als hij opnieuw online is gezet (testproject en echt project). Tot dan staat er alleen het jaar |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**

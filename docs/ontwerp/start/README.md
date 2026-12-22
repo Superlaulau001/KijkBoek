@@ -16,7 +16,7 @@ Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te pl
 - [x] 1. Het vel op Start, de oude rijen weg
 - [x] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
 - [x] 3. Vorige vellen
-- [ ] 4. Nalopen, documenten bijwerken, versie ophogen
+- [x] 4. Nalopen, documenten bijwerken, versie ophogen (13.6)
 
 ## Bestanden
 
@@ -52,12 +52,23 @@ De Top 10 in deze HTML is een kopie van de oude schets. Neem daar niets uit over
 - **Land:** korte naam (`Intl.DisplayNames` met `style: 'short'`, dus VS en VK). Geen land bekend: alleen het jaar.
 - **Weeknummer:** het gewone kalendernummer (ISO). `weekNr()` in `core/tijd.js` telt vanaf 5 januari 2026 en is dus niet te tonen.
 
+## Gekozen tijdens het bouwen (door Claude, Laurens mag ze omdraaien)
+
+- **Engeland en Schotland** uit de schets worden **VK**: TMDB kent alleen het hele land. Een lang land (Denemarken, Nieuw-Zeeland) krijgt iets kleinere letters, zodat het naast het jaar past.
+- **Soort film:** "Misdaadfilm van …" in plaats van het losse woord "Misdaad". Drama en Komedie blijven zo.
+- **Sterren:** tijdens het vegen staat het cijfer in geel boven de sterren; loslaten bewaart meteen.
+- **Kijklijst aan:** de knop wordt een rand met een vinkje. Nog eens tikken haalt de film er weer af.
+- **Nog geen films gezien:** het welkom blijft tussen de Top 10 en het vel staan, tot je eerste film.
+- **Maandag zonder internet:** het laatste vel blijft staan, met zijn eigen weeknummer en zonder "Maandag een nieuw vel".
+- **Vorige vellen:** elk vel heeft alleen zijn weeknummer als kop. Kunnen er vellen niet laden, dan staat er één zin onderaan en komen ze vanzelf zodra dat kan.
+- **De gaatjes** vallen precies op elk kruispunt. In de schets schoven ze daar een beetje over elkaar.
+
 ## Waar het in de code zit
 
-- `src/features/start/`: `screen.js` (volgorde), `top10.js` (zin onder de Top 10), `planken.js` (alle rijen), `logic.js` (ophalen), `kies.js` (pure keuzes, getest in `test/startfilms.test.js`), `foryou.js` ("Voor jou", "Je maand" en `favFilms`), `style.css`, `nl.json`, `en.json`.
-- Hergebruik: `want`/`META` (filmgegevens), `overOf` en `toggleWatch` (`film/logic.js`), `docFor`, `saveDoc`, `recompute` (`core/films.js`), `pimg` (`film/parts.js`), `cijferBij`, `halveBij`, `sterrenVulling`, `vulSterren` (`ui/stars.js`), `fmtR`, `fmtDuur`, `landNaam`, `feedback`. Een kijkbeurt zonder datum: `act()` in `snelraten/logic.js`.
+- `src/features/start/`: `screen.js` (volgorde op Start), `top10.js`, `logic.js` (de Top 10 ophalen), `vel.js` (een vel en zijn zegels tekenen), `vellen.js` (welke films op welk vel, ophalen en bewaren), `kies.js` (pure keuzes, getest in `test/startfilms.test.js`), `zegel.js` (de losse zegel), `zegel-sterren.js`, `zegel-logic.js` (cijfer en kijklijst bewaren, getest in `test/zegel.test.js`), `vorige.js` (het scherm Vorige vellen), `style.css` (Start en het vel), `zegel.css` (de losse zegel).
+- Gaatjes en tandjes zijn één tekening die meerekt. Een herhaald verloop liep op de iPhone uit de pas (in Chrome zie je dat niet).
 
-**Valkuilen**
+**Valkuilen** (opgeschreven vóór het bouwen; de eerste geldt nog, tot de functie `tmdb` op de server is bijgewerkt)
 
 - **Het land komt nog niet binnen.** `fullOf` (`core/tmdb/map.js`) bewaart het niet, en de server filtert het eruit (`supabase/functions/tmdb/compact.js`). Voeg `origin_country` op beide plekken toe; `test/tmdb-functie.test.js` vergelijkt ze. In de iOS-app verschijnt het land pas als de functie `tmdb` opnieuw op de server is gezet. Dat mag alleen met een ja van Laurens. Tot die tijd moet het vel er met alleen het jaar ook goed uitzien. Films die al volledig bewaard zijn, hebben ook nog geen land: laat ze voor het vel één keer verversen, zonder dat het blijft herhalen als de server geen land geeft.
 - `favFilms` in `foryou.js` wordt door Profiel gebruikt: verplaatsen, niet weggooien.

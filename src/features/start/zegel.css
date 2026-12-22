@@ -7,11 +7,13 @@
 .loskolom { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 430px; margin: auto; padding: calc(16px + var(--veilig-boven)) var(--ruimte-5) calc(24px + var(--veilig-onder)); }
 
 /* De zegel: alle maten zijn die van een zegel van 246 breed, maal --u. Op een laag scherm wordt hij kleiner. */
-.losomhul { --u: calc(min(246px, 29.5cqh) / 246); position: relative; flex: none; width: calc(246 * var(--u)); transform: rotate(-2deg); }
+/* will-change en de onzichtbare lijn eromheen: een eigen laag met wat lucht, anders tekent WebKit de schuine randen met trapjes */
+.losomhul { --u: calc(min(246px, 29.5cqh) / 246); position: relative; flex: none; width: calc(246 * var(--u)); outline: 2px solid transparent; transform: rotate(-2deg); will-change: transform; }
 .loszegel {
-  --r: calc(4 * var(--u)); --stap: calc(3 * var(--r));   /* de tandjes: halve rondjes uit de rand */
   display: block; box-sizing: border-box; width: 100%; padding: calc(14 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u)); background: var(--zegel-papier); color: var(--zegel-inkt); text-align: left;
-  mask: radial-gradient(var(--r), transparent 96%, black) round calc(var(--stap) / -2) calc(var(--stap) / -2) / var(--stap) var(--stap), linear-gradient(black 0 0) no-repeat 50% / calc(100% - var(--stap)) calc(100% - var(--stap));
+  /* de tandjes: halve rondjes uit de rand, 21 opzij en 32 omlaag (één tekening, zie .velvak in style.css) */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 32' preserveAspectRatio='none'%3E%3Cpath d='M0 0h21.1M0 32h21.1M0 0v32.1M21 0v32.1' stroke='black' stroke-width='.67' stroke-linecap='round' stroke-dasharray='0 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, linear-gradient(black 0 0);
+  mask-composite: exclude;
 }
 .loszegel:focus-visible { outline-color: var(--zegel-inkt); outline-offset: calc(-9 * var(--u)); }
 .loszegel .po { position: relative; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; background: var(--zegel-vlak); }

@@ -6,6 +6,11 @@ const soc = d => `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-
 const dicht = `if(!$('#swipe').hidden)click('[data-act="swclose"]');for(let i=0;i<4&&!$('#sheet').hidden;i++){$('#sheet .scrim').click();await w(600)}`;
 const alle = [
   ['start', tab('zoek', 3000)],
+  // De postzegels onder de Top 10 (docs/ontwerp/start/foto): het vel, een losse zegel die nog heel is, en de vorige vellen.
+  ['=start-vel', `const s=$('#scroller');s.scrollTop+=$('.vel').getBoundingClientRect().top-119;await w(2500);return txt($('.vel'))`],
+  ['=start-zegel', `($('.zg.heel')||$('.zg')).click();await w(2500);return txt($('.los'))`],
+  ['=start-vorige', `click('.losknoppen [data-act=zegelTerug]');await w(300);click('[data-act=vorigeVellen]');await w(4000);return txt($('#panel')).slice(0,200)`],
+  ['-start-vorige-dicht', `click('.kopbalk .kn');await w(900)`],
   ['ontdek', tab('ontdek', 3000)],
   ['maker', `click('.foto');await w(1200);return txt($('#panel')).slice(0,200)`],
   ['-maker-dicht', `click('.mkbalk button');await w(700)`],
