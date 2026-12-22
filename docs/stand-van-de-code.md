@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.2, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.3, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,7 +28,7 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, KijkBoek favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, zes onderdelen), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
+| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, KijkBoek favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**

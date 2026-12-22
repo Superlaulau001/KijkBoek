@@ -1,6 +1,6 @@
 # Doorlichting van de app (versie 13.2, 22 december 2026)
 
-Er is nog niets aan de code veranderd. Zeg welke nummers je wilt, bijvoorbeeld "doe 1, 3 en 7".
+**Stand (versie 13.3):** punt 1, 2, 3, 4 en 8 zijn gedaan. De rest wacht op jouw keuze: zeg welke nummers je wilt. De tekst hieronder beschrijft versie 13.2, van vóór de aanpassingen.
 
 ## Je vraag: laadt een film langzamer dan vóór het nieuwe ontwerp?
 
@@ -28,26 +28,27 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 
 ## Eerst doen
 
-### 1. Geef de film voorrang bij het laden van plaatjes
+### 1. ✅ Geef de film voorrang bij het laden van plaatjes
 - **Wat er mis is:** `src/core/posters.js:65` (`vul`) haalt elk plaatje meteen op, zonder volgorde. Ook plaatjes buiten beeld en van tabs die je niet ziet.
 - **Wat je merkt:** een film die je vlak na het openen aantikt, laadt traag. Ook Start zelf blijft langer leeg.
 - **Voorstel:** een wachtrij met een paar plaatjes tegelijk. Eerst het open venster, dan wat in beeld is, dan de rest.
 - **Gemeten in een proefversie buiten je project:** zie de tabel hierboven. Ook staat het eerste scherm van Start er sneller: van 2,3 naar 0,7 s (5 Mbit) en van 5,2 naar 1,1 s (2 Mbit). Op je iPhone kan de winst anders zijn.
+- **Gedaan in 13.3** (`src/core/posterrij.js`), zelf gemeten op dezelfde manier. Film vlak na het openen: 1,25 → 0,78 s (5 Mbit) en 5,0 → 2,0 s (2 Mbit). Eerste scherm van Start: 2,3 → 0,5 s en 5,2 → 0,8 s.
 - **Werk:** middel. **Risico voor je gegevens:** geen.
 
-### 2. Soms staat de poster en het verhaal van een ándere film in beeld
+### 2. ✅ Soms staat de poster en het verhaal van een ándere film in beeld
 - **Wat er mis is:** open je na elkaar twee films waarvan de app nog niets weet, dan krijgt de tweede wel de goede titel, maar de poster, het verhaal en de acteurs van de eerste. `openSheet` (`src/core/sheets.js:43`) denkt dat er niets veranderd is, omdat beide schermen beginnen als "Onbekende film". `refreshFilm` (`src/features/film/screen.js:65` en `:68`) vult daarna alleen lege delen in.
 - **Wat je merkt:** nu bijna nooit, want films uit Start of Zoeken zijn al bekend. In de proef ging het daar 6 van de 6 keer goed. Straks, met films uit chats en van vrienden, kan het vaker gebeuren. Het zat ook al in 11.10.
 - **Voorstel:** het filmscherm altijd vers tekenen bij een andere film, en tijdens het laden geen "Onbekende film" tonen maar een grijs vlak.
 - **Gemeten:** ja, elke keer na te doen. **Werk:** klein. **Risico voor je gegevens:** geen. Volgens de code gaat een cijfer wel naar de goede film.
 
-### 3. 'Andere films' van een maker blijft weg na één storing
+### 3. ✅ 'Andere films' van een maker blijft weg na één storing
 - **Wat er mis is:** lukt het ophalen één keer niet, dan onthoudt de app "geen films" tot je hem opnieuw start (`src/features/persoon/logic.js:67`).
 - **Wat je merkt:** je opent een regisseur bij slecht bereik en ziet daarna de hele tijd alleen je eigen films, zonder uitleg.
 - **Voorstel:** een mislukte poging niet onthouden, en een knop 'Opnieuw' tonen.
 - **Gemeten:** ja, nagedaan met een storing. **Werk:** klein. **Risico voor je gegevens:** geen.
 
-### 4. Plaatjes op je Profiel staan scheef
+### 4. ✅ Plaatjes op je Profiel staan scheef
 - **Wat er mis is:** heeft één van twee films naast elkaar een titel van twee regels, dan zakt het plaatje ernaast bijna 10 px. Dat gebeurt bij Laatst gezien (`src/features/profiel/style.css:48`), Kies je beeld (`:93`) en Lijsten (`src/features/lijsten/style.css:33`).
 - **Voorstel:** alles aan de bovenkant uitlijnen, één regel per plek.
 - **Gemeten:** ja, en te zien op de foto's. **Werk:** klein. **Risico voor je gegevens:** geen.
@@ -73,7 +74,8 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 - **Voorstel:** grijze vlakken op de plek van het verhaal en de acteurs, zoals bij Zoeken.
 - **Werk:** klein tot middel. **Risico voor je gegevens:** geen.
 
-### 8. De tab 'Cijfers' op je Profiel is onvindbaar
+### 8. ✅ De tab 'Cijfers' op je Profiel is onvindbaar
+- **Gedaan in 13.3:** de tab is weg en de inhoud staat op Profiel, op de plek van 'Zo geef je sterren'. De vijf andere tabs passen nu op een kleine iPhone; met grotere letters schuif je nog opzij.
 - **Wat er mis is:** op een kleine iPhone valt de zesde tab helemaal buiten beeld en is 'Kijklijst' half afgesneden (`src/features/profiel/style.css:25`). Met grotere letters of in het Engels zie je niet eens dat er meer is.
 - **Voorstel (keuze):** **a)** minder ruimte tussen de tabs en een vervaging aan de rand (mijn advies), of **b)** Cijfers onder Profiel zetten, zodat er vijf tabs overblijven.
 - **Werk:** klein. **Risico voor je gegevens:** geen.

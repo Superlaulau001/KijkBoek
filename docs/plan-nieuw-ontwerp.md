@@ -154,6 +154,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 12: het hart van een maker staat rechtsboven in de kop, net als bij een film.
 - 12: heb je een account, dan staat bij Instellingen "Je films staan veilig op je account."
 - 12: is een venster open, dan slaat VoiceOver het scherm eronder over.
+- na stap 12 (13.3, gekozen door Laurens): Profiel heeft vijf onderdelen in plaats van zes. De inhoud van Cijfers staat op Profiel zelf, met de lage grafiek zonder getallen boven de staafjes.
 
 ## Voor Laurens
 

@@ -78,7 +78,7 @@ await stap('ontdek-straat', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(
 await stap('ontdek-maker', `if(!$('.straat')){__kb.navigate('tab',{id:'profiel'});return'(geen inhoud)'}const y=$('#scroller').scrollTop;click('.foto');await w(700);click('[data-gezicht="noud"]');const wie=txt($('.mkwie'));$('#panel').scrollTop=800;await w(300);
   if(!$('.mkbalk').classList.contains('aan'))throw new Error('geen balk met de naam');click('.mkbalk button');await w(700);if(!$('#sheet').hidden||$('#scroller').scrollTop!==y)throw new Error('niet terug op dezelfde plek');
   __kb.navigate('tab',{id:'profiel'});await w(600);return wie`);   // de stappen hierna beginnen op Profiel
-for (const d of ['dagboek', 'films', 'lijsten', 'kijk', 'cijfers'])
+for (const d of ['dagboek', 'films', 'lijsten', 'kijk'])
   await stap('profiel-' + d, `click('.ptabs [data-cv="${d}"]');await w(600);if($('.ptabs [aria-selected="true"]').dataset.cv!=='${d}')throw new Error('onderdeel ${d} niet open');return txt($('#v-profiel .pdeel')).slice(0,1500)`);
 await stap('kijk-route', `__kb.navigate('tab',{id:'zoek'});await w(300);__kb.navigate('tab',{id:'kijk'});await w(500);if(__kb.S.tab!=='profiel'||__kb.S.cv!=='kijk')throw new Error('tab/kijk gaat niet naar de kijklijst');return $('#title').textContent`);
 await stap('profiel-titel', `click('.ptabs [data-cv="films"]');await w(300);const ps=$('#psort');ps.value='titel';ps.dispatchEvent(new Event('change',{bubbles:true}));await w(600);return txt($('#v-profiel .pdeel')).slice(0,600)`);
@@ -86,6 +86,12 @@ await stap('kop-kiezen', `click('.ptabs [data-cv="profiel"]');await w(300);const
   const id=+k[1].dataset.kop;k[1].click();await w(900);if(gek().join()!==String(id))throw new Error('beeld niet bewaard: '+gek());click('[data-act="kopkeuze"]');await w(700);click('.kauto');await w(800);if(gek().length)throw new Error('automatisch wist de keuze niet');return {keuzes:k.length,dicht:$('#sheet').hidden}`);
 await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
 await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(600);await rustig();const t=txt($('#panel'));click('#panel [data-act="back"]');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
+// twee films na elkaar waarvan de app niets weet: elk zijn eigen titel, verhaal en poster (niet die van de vorige)
+await stap('film-na-film', `const uit=[];for(const id of [264644,329865]){__kb.META.delete(id);__kb.navigate('film',{id});for(let i=0;i<40&&!(__kb.META.get(id)||{}).full;i++)await w(250);await w(600);const m=__kb.META.get(id)||{},ov=($('#ov')||{}).textContent||'',po=$('#fpo img');
+  if(!m.full||$('#ftekst h1').textContent!==m.t||(ov!==m.ovt.nl&&ov!==m.ovt.en)||!po||!po.src.includes(m.p))throw new Error('scherm klopt niet bij film '+id+' ('+m.t+')');uit.push(m.t)}click('.fbalk .kn');await w(600);click('.fbalk .kn');await w(600);return uit`);
+// een maker openen tijdens een storing: melding, en daarna laadt 'Opnieuw proberen' de andere films alsnog
+await stap('persoon-storing', `const echt=window.fetch;window.fetch=(u,o)=>/movie_credits/.test(u&&u.url||u)?Promise.reject(new TypeError('Failed to fetch')):echt(u,o);try{__kb.navigate('persoon',{id:138,naam:'Quentin Tarantino'});for(let i=0;i<40&&!$('[data-act=popnieuw]');i++)await w(250)}finally{window.fetch=echt}
+  if(!$('[data-act=popnieuw]'))throw new Error('geen melding bij een storing');const melding=txt($('#pbody')).split('\\n').slice(-2);click('[data-act=popnieuw]');await rustig();await w(600);if($('#pbody').querySelectorAll('.list').length<1||$('[data-act=popnieuw]'))throw new Error('andere films niet geladen');click('#panel [data-act="back"]');await w(600);return melding`);
 await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel [data-act="back"]');await w(500);return t`);
 await stap('lpick', `if($('#panel [data-act="watch"]').getAttribute('aria-pressed')==='true'){click('#panel [data-act="watch"]');await w(600)}click('#panel [data-act="watch"]');await w(800);const sb=txt($('#savebar'));click('#savebar [data-lpick]');await w(700);return {sb,sheet:txt($('#panel'))}`);
 await stap('lijst-maken', `click('[data-act="lnew"]');await w(500);const i=$('#ln');i.value='Rooktest';i.dispatchEvent(new Event('input',{bubbles:true}));click('[data-act="lsave"]');await w(800);return {sheet:txt($('#panel')),toast:txt($('#toast')),lijsten:__kb.store.exportAll().lijsten.map(l=>l.name+':'+l.items.length)}`);
@@ -111,7 +117,7 @@ await stap('filter-decade', `click('[data-fset="decade|1990"]');await w(2500);re
 await stap('filter-wissen', `click('[data-act="fclear"]');await w(800);return txt($('#v-browse')).slice(0,200)`);
 await stap('lijst-bekijken', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');await w(800);click('#v-profiel [data-list]');await w(1000);return txt($('#panel'))`);
 await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="cijfers"]');await w(500);click('#v-profiel [data-wrapped]');await w(1200);return txt($('#panel'))`);
+await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="profiel"]');await w(500);click('#v-profiel [data-wrapped]');await w(1200);return txt($('#panel'))`);
 await stap('logboek-jaar', `click('#panel [data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
 await stap('sluit5', `click('.scrim');await w(600);return $('#sheet').hidden`);
 for (const [naam, deel] of [['activiteiten', 'act'], ['chat', 'chat'], ['groepen', 'groepen'], ['ongelezen', 'nieuw']])
