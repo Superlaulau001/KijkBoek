@@ -2,7 +2,7 @@
 
 Opgesteld op 22 december 2026. Laurens koos het uiterlijk; dit plan zet het om in de app. Het is geschreven om in één keer door te werken, ook als het gesprek tussendoor automatisch wordt samengevat.
 
-**Gekozen:** extreem donkerblauw, Start met een Top 10 en KijkBoek favorites, film en profiel zoals getekend, Zoeken met kleurvakken, en Vrienden met vier knoppen (Activiteiten, Chat, Groepen, Ongelezen), een pagina Samen per vriend en een bioscoopzaal per groep.
+**Gekozen:** extreem donkerblauw, Start met een Top 10 en Fillem favorites, film en profiel zoals getekend, Zoeken met kleurvakken, en Vrienden met vier knoppen (Activiteiten, Chat, Groepen, Ongelezen), een pagina Samen per vriend en een bioscoopzaal per groep.
 
 Dit plan gaat voor op oudere docs waar die iets anders zeggen over uiterlijk ([stijl.md](stijl.md) tot stap 1 klaar is, [ontwerp-fase2.md](ontwerp-fase2.md) voor de indeling van Vrienden). Voor gegevens, privacy en database blijven die docs gelden.
 
@@ -66,7 +66,7 @@ Deze zijn genomen. Vraag er niet opnieuw naar.
 | Zaal | Hooguit drie rijen van vijf in beeld. Bij meer mensen rolt de zaal binnen zijn eigen vak; de activiteit eronder blijft staan. Eerst wie het laatst keek. |
 | Cijfer op een poster | Klein, doorzichtig, **linksboven**. |
 | Top 10 | De echte volgorde van TMDB deze week, ook films die je al zag. Het cijfer op de poster is dat van jou. |
-| KijkBoek favorites | Gemiddeld minstens 3,5 ster, 150 tot 1.500 stemmen, geen grote studio's, niets dat je al zag. De score zie je nergens. |
+| Fillem favorites | Gemiddeld minstens 3,5 ster, 150 tot 1.500 stemmen, geen grote studio's, niets dat je al zag. De score zie je nergens. |
 | "Laatst gezien" | Weg van Start. Staat op Profiel. |
 | Demo of echt | De tekenfuncties zijn voor allebei dezelfde. De demo (`flags.vriendenDemo`) laat alles zien; de echte versie blijft achter `flags.vrienden`, `flags.chat` en `flags.groepen`. Laurens test in de iOS-app, dus niets alleen in `DEV`. |
 | Stemmen in een groepschat | Alleen in de demo. Voor echt: `docs/later.md`. |

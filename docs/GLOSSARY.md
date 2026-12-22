@@ -1,6 +1,6 @@
 # Begrippen
 
-Wat de woorden in KijkBoek betekenen. Gebruik ze precies zo in teksten in de app, in de docs en in de code.
+Wat de woorden in Fillem betekenen. Gebruik ze precies zo in teksten in de app, in de docs en in de code.
 Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Films en jij
@@ -35,7 +35,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Plank**: een rij op Start met een titel (bijv. "Voor jou vandaag").
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.
-- **KijkBoek favorites**: op Start, goede maar minder bekende films die je nog niet zag. We tonen nooit waarom of met welke
+- **Fillem favorites**: op Start, goede maar minder bekende films die je nog niet zag. We tonen nooit waarom of met welke
   score. In teksten staat de naam van de app erin via `{app}`.
 - **Ontdek-item**: één ding op een plank: een TMDB-film óf een makers-item.
 - **Makers-item**: een film van een (jonge) maker die niet op TMDB hoeft te staan. De maker stuurt de gegevens op

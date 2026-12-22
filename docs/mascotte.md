@@ -1,6 +1,6 @@
 # Mascotte: de klapper en de spoel (stijlgids)
 
-Twee levende maatjes die bij KijkBoek horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
+Twee levende maatjes die bij Fillem horen zoals een uil bij een taalapp: ze reageren op wat je doet, maar staan nooit in de weg. De gebruiker kiest zelf welk maatje hij wil (de klapper of de spoel) en kan altijd wisselen. Dit document legt vast hoe ze eruitzien en bewegen, zodat elke pose, animatie en latere hertekening (bijv. door een illustrator) bij elkaar past.
 Stand: stap 3 af (10 december 2026): ingebouwd in `src/ui/mascotte/` en feature `mascotte`, achter `flags.mascotte` (staat aan om te testen), met de keuze voor een maatje in Instellingen en een keuzescherm bij de eerste start. Om te testen staat hij ook op Start en Cijfers (`flags.mascottePlekken`, voorlopige plekken). Volgende: stap 4, testen op de iPhone. Plan: zie 'Ontwerpfase' in [later.md](later.md).
 De werkende uitwerking staat in [mascotte-concept.html](mascotte-concept.html) (open in een browser; bovenaan wissel je van maatje). De code daarin is één losse module (`Mascottes`) met dezelfde API als straks in de app (zie 'Techniek') en is het startpunt voor stap 3.
 

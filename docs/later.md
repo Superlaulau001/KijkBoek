@@ -11,7 +11,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (altijd lichte tekst, en tik op de statusbalk: `core/bovenaan.js`).
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
-- App-icoon: een scherp bronbestand van 1024 px (nu `icon-512.png` opgeschaald door `tools/ios-native.mjs`).
+- ~~App-icoon: een scherp bronbestand van 1024 px~~ Gedaan (22 december, 13.4): `tools/icoon/icoon.svg`, alle maten met `tools/icoon/maak.mjs`. Het is nog een eenvoudige F in een ring; een echt ontwerp kan later, dan alleen `icoon.svg` vervangen.
 - Inzoomen staat uit (`maximum-scale=1, user-scalable=no` in `index.html`): niet fijn voor slechtzienden. Bij het nieuwe ontwerp bekijken of het weer aan kan (tekstgrootte via rem volgt dan ook de iOS-tekstgrootte)..
 
 - **Mascotte** (wens van Laurens, 10 december): een eigen poppetje dat beweegt, zoals bij Duolingo (eigen karakter, geen kopie van hun uil). Claude maakt het: SVG in losse delen met een klein eigen 'rig' (geen dependency, past in de CSP). Stappen: (1) drie conceptschetsen om uit te kiezen (**af**: filmklapper, concept A), (2) de gekozen variant A3 uitwerken met alle stemmingen (**af**: zie [mascotte.md](mascotte.md) en `docs/mascotte-concept.html`; juichen hoort bij mijlpalen, `milestones` in `core/films.js`), (2b) een tweede maatje om uit te kiezen en altijd te kunnen wisselen (**af**: de spoel, zelfde code), (3) feature `mascotte` achter een vlag, met de keuze voor een maatje in Instellingen (lokaal en in het account bewaard) (**af**: op lege schermen en in de melding na loggen/mijlpaal; nog te doen: (4) testen op de iPhone, en eventueel denken tijdens lang laden en 1× per dag hallo), via `feedback('naam')`, pas laden als nodig, stil bij 'Verminder beweging'. De app zegt alleen 'toon blij', zodat een illustrator/Rive-versie later de tekening kan vervangen (Rive vraagt dan `'wasm-unsafe-eval'` in de CSP). Eventueel samen met de definitieve app-naam kiezen.
@@ -35,7 +35,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Apple Developer-account: als persoon of als organisatie (L.H.O. Enterprise; daarvoor is een gratis D-U-N-S-nummer nodig, en dan staat de bedrijfsnaam als verkoper in de App Store). Kiezen vóór de app in App Store Connect komt. Een bedrijf als uitgever maakt de app niet vanzelf commercieel (geen inkomsten), maar check dan de TMDB-voorwaarden.
 - De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
 - Bundle-ID `nl.lhoenterprise.filmapp` (`capacitor.config.json` en het Xcode-project): ligt vast zodra de app in App Store Connect bestaat. Tot dan nog vrij te veranderen (dan wel opnieuw instellen bij Inloggen met Apple en push).
-- `APP_NAME` definitief kiezen (nu placeholder "KijkBoek").
+- ~~`APP_NAME` definitief kiezen~~ Gedaan (22 december, 13.4): **Fillem**. Een merkcheck moet nog, zie hieronder bij "Naam".
 - ~~`films.json` heeft originele titels~~ Vervallen: films.json is weg (deel C3), zoeken gaat via de server met Engelse titels.
 - ~~Fase 1: `films.json` vervangen door zoeken via de server~~ Gedaan (deel C, 11 december).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
@@ -43,7 +43,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
 - Gebruiksvoorwaarden (wat mag wel/niet in chat en reviews), een contactadres in de app, en checken wat de Europese DSA vraagt van een kleine app met gebruikersinhoud (meldknop, uitleg bij verwijderen).
-- Naam: vóór de definitieve `APP_NAME` een merkcheck (BOIP/EUIPO, App Store) zodat de naam niet al van een ander is.
+- Naam: de app heet Fillem, maar er is nog geen merkcheck gedaan (BOIP, EUIPO, App Store, domein). Doe dat vóór App Store Connect en vóór je een domein koopt, zodat de naam niet al van een ander is.
 - Accounts beveiligen: tweestapsverificatie + herstelcodes (veilig bewaard) voor GitHub, TMDB, Supabase en Apple. Wie daar binnenkomt, kan de app overnemen.
 - Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
 - Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien.
@@ -85,7 +85,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - ~~Rooktest: streaminglogo's in `attributen` wisselen per run.~~ Gedaan: alt/title van TMDB-plaatjes tellen niet mee (10 december).
 - Rooktest: in 'Voor jou vandaag' (stap `tab-zoek`) wisselt soms één aanrader tussen twee runs vlak na elkaar (gezien op plek 8). Eventueel de keuze bij gelijke score vast maken (bijv. op TMDB-id).
 - **Postercache in de iOS-app** (onderzoek nachtwerk E3): gebouwd op 10 december, zie `core/posters` in ARCHITECTURE. Extra gevonden: staat een poster al als gewone `<img>` in de HTTP-cache van de WebView, dan weigert `fetch` met CORS die kopie; daarom een tweede poging met `cache: 'reload'`. Niet getest: of iOS deze opslag wist als de telefoon vol raakt (mag: het is cache).
-- Accounts (fase 1, deel 4): het onderwerp van de mails in `supabase/templates/` en `config.jsonc` noemt 'KijkBoek' los van `APP_NAME`. Bij een nieuwe naam ook daar aanpassen.
+- ~~Accounts (fase 1, deel 4): het onderwerp van de mails in `config.jsonc` noemt de naam los van `APP_NAME`.~~ Gedaan (22 december, 13.4): `test/config.test.js` vergelijkt de naam in de mails en het privacybeleid met `APP_NAME`. Op de Supabase-projecten zelf moet hij nog gezet worden, zie [stand-van-de-code.md](stand-van-de-code.md).
 - ~~Accounts: records van het eerste account blijven onzichtbaar staan als daarna een ander inlogt.~~ Gedaan (11 december, versie 10.40): na inloggen gaan records van andere accounts weg (`core/store/onderhoud.js`), behalve van een account met iets dat nog niet verstuurd is. Blijft over: staat er van zo'n ander account nog een kopie van vóór het overzetten, dan blijft die (hij hoort niet bij wie nu inlogt); in de praktijk alleen bij testers met lokale films.
 - Accounts: de ingebouwde mail van Supabase stuurt alleen naar adressen van het team en maar een paar per uur. Vóór andere testers: een eigen maildienst (zie plan-fase1, 'E-mail via een eigen dienst').
 - Accounts: de inlogsessie staat in localStorage van de WebView. Als iOS dat ooit wist, moet je opnieuw inloggen (je films staan op de server). Eventueel later `@capacitor/preferences` als opslag voor de sessie.
@@ -250,7 +250,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 - Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
 - Maatje op Start en Profiel staat niet meer in beeld; `startGroet`, `profielMaatje` en `startStemming` (met test) mogen weg, of krijgen een andere plek.
-- Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel (gezien bij Interstellar in de simulator, 22 december). `filmOf` in `core/films.js` geeft `d.t` terug zonder terugval op TMDB (`META`). Valt nu extra op: geen titel op de filmpagina en geen naam voor VoiceOver in de wand op Profiel.
+- ~~Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel.~~ Opgelost (22 december, 13.4): de server bewaart geen titels, en de app vulde ze alleen in als hij de film nog moest ophalen. Nu ook na elke sync en bij het openen (`vulTitels` in `core/tmdb/meta.js`), en schermen gebruiken `titelVan` uit `core/films.js`.
 - Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.
-- Het app-icoon heeft nog de oude kleuren.
+- ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
 - Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, `src/ui/filmcard.js` en `src/ui/shelf.js`.

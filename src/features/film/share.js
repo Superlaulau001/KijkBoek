@@ -52,7 +52,7 @@ export async function shareCard({ f, d }) {
   x.font = gewoon(38); x.fillStyle = K('tekst-zacht'); if (l.d) x.fillText(t('film.kaartGezien', { datum: fmtDate(l.d) }), W / 2, H - 150); else if (!latest(d) && d.watch) x.fillText(t('film.kaartKijklijst'), W / 2, H - 150);
   x.font = kop(54); x.fillStyle = K('accent'); x.fillText(APP_NAME, W / 2, H - 80);
   let blob; try { blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('leeg')), 'image/png')) } catch (e) { toast(t('film.kaartMislukt')); return }
-  const name = 'kijkboek-' + norm(f.t).replace(/ /g, '-').slice(0, 40) + '.png';
+  const name = APP_NAME.toLowerCase() + '-' + norm(f.t).replace(/ /g, '-').slice(0, 40) + '.png';
   try { await shareFile(blob, name, 'image/png'); toast(t('film.kaartKlaar')) }
   catch (e) { if (!(e && e.name === 'AbortError')) toast(t('film.delenMislukt')) }
   if (import.meta.env.DEV) window.__lastCard = blob;   // alleen tijdens het bouwen (tests)

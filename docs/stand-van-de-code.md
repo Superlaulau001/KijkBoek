@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.3, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.4, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,7 +28,7 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, KijkBoek favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
+| **Het nieuwe ontwerp** (12.0–12.9): extreem donkerblauw, letters Jost en Literata, en een nieuwe indeling van Start (Top 10, Fillem favorites, diensten, bioscoop), Film (tijdlijn van je kijkbeurten), Profiel (foto bovenaan, vijf onderdelen; sinds 13.3 staat Cijfers op Profiel zelf), Zoeken (kleurvakken) en Vrienden (Activiteiten, Chat, Groepen, Ongelezen) | [stijl.md](stijl.md), [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md), `ui/balk.js`, `ui/scherm.js`, `ui/affiche.js`, `features/*` | 🧪 Getest in de browser (rooktest nl, en, v2), in WebKit en in de iOS-simulator; nog op de iPhone voelen. Ontdek, Instellingen, inloggen en snel raten hebben de nieuwe kleuren en letters, maar geen eigen ontwerp |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**
@@ -138,13 +138,14 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- | --- |
 | Het maatje (klapper of spoel) | `ui/mascotte/`, `features/mascotte` (`flags.mascotte`, `mascottePlekken`), [mascotte.md](mascotte.md) | 🧪 Aan om te testen; waar hij verschijnt is nog voorlopig. |
 | Groet van het maatje: bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag; stil bij Beweging verminderen | `features/mascotte/groet.js` (`flags.maatjeGroet`) | 🧪 Aan om te testen (10.39). |
+| Naam van de app: **Fillem** (13.4), op één plek; icoon met een F uit `tools/icoon/icoon.svg` | `APP_NAME` in `src/app.config.js`; los daarvan `public/privacy.html` en `supabase/config.jsonc` (`test/config.test.js` vergelijkt ze) | 🟡 In de app klaar. Nog te zetten op beide Supabase-projecten: afzender en onderwerp van de inlogmails, geheim `APP_NAAM`, en migratie 27 (gebruikersnaam 'fillem' gereserveerd; alleen lokaal getest). Merkcheck: zie [later.md](later.md). |
 | Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; de naam staat nog nergens in beeld. |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |
 | Opstartmeting: de eerste 30 s na het openen (momenten, haperingen met het werk dat toen liep, tikken en typen), te bekijken en delen in Instellingen; per hapering of de app zelf bezet was of iOS (hartslag, 10.48) | `core/meting`, `features/meting` (`flags.meten` aan), WebKit-scenario `opstart` | 🧪 Alleen om te testen (10.47); uit bij de release. |
 | Nachtwerk (automatische nachtelijke sessies) | `docs/nachtwerk.md` | Afgesloten (11 december): automatische start en script weg; het document blijft als geschiedenis. |
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
-| Rooktest, regelcontrole, 509 unit-tests, 754 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| Rooktest, regelcontrole, 542 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 

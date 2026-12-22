@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "KijkBoek",
+  "project_id": "Fillem",
 
   "api": {
     "enabled": true,
@@ -12,7 +12,7 @@
     "port": 54321,
     // Schemas to expose in your API. Tables, views and stored procedures in this schema will get API
     // endpoints. `public` and `graphql_public` schemas are included by default.
-    "schemas": ["public"],   // KijkBoek: geen GraphQL (minder om te beveiligen)
+    "schemas": ["public"],   // Eigen keuze: geen GraphQL (minder om te beveiligen)
     // Extra schemas to add to the search_path of every request.
     "extra_search_path": ["public", "extensions"],
     // The maximum number of rows returned from a view, table, or stored procedure. Limits payload size
@@ -57,9 +57,9 @@
       // Configure one of the supported pooler modes: `transaction`, `session`.
       "pool_mode": "transaction",
       // How many server connections to allow per user/database pair.
-      "default_pool_size": 15,   // KijkBoek: gelijk aan het testproject (standaard daar)
+      "default_pool_size": 15,   // Eigen keuze: gelijk aan het testproject (standaard daar)
       // Maximum number of client connections allowed.
-      "max_client_conn": 200   // KijkBoek: gelijk aan het testproject
+      "max_client_conn": 200   // Eigen keuze: gelijk aan het testproject
     },
 
     // "vault": {
@@ -171,7 +171,7 @@
 
     // Store vector embeddings in S3 for large and durable datasets
     "vector": {
-      "enabled": false,   // KijkBoek: niet nodig (en alleen op Pro)
+      "enabled": false,   // Eigen keuze: niet nodig (en alleen op Pro)
 
       // Vector Buckets is available to Supabase Pro plan.
       // "buckets": {
@@ -184,7 +184,7 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://localhost:3000",   // KijkBoek: niet gebruikt (mails met codes, geen links); gelijk aan het testproject
+    "site_url": "http://localhost:3000",   // Eigen keuze: niet gebruikt (mails met codes, geen links); gelijk aan het testproject
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
@@ -207,10 +207,10 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 8,   // KijkBoek: minstens 8
+    "minimum_password_length": 8,   // Eigen keuze: minstens 8
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
-    "password_requirements": "letters_digits",   // KijkBoek: letters en cijfers
+    "password_requirements": "letters_digits",   // Eigen keuze: letters en cijfers
 
     // Configure passkey sign-ins.
     // "passkey": {
@@ -226,7 +226,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 30,   // KijkBoek: met eigen maildienst (Brevo gratis: 300 per dag)
+      "email_sent": 30,   // Eigen keuze: met eigen maildienst (Brevo gratis: 300 per dag)
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -256,20 +256,20 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": true,   // KijkBoek: e-mailadres eerst bevestigen (code per mail)
+      "enable_confirmations": true,   // Eigen keuze: e-mailadres eerst bevestigen (code per mail)
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": true,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1m0s",   // KijkBoek: hoogstens één mail per minuut per adres (tegen misbruik)
+      "max_frequency": "1m0s",   // Eigen keuze: hoogstens één mail per minuut per adres (tegen misbruik)
       // Number of characters used in the email OTP.
-      "otp_length": 8,   // KijkBoek: 8 cijfers (standaard bij Supabase; de app accepteert 6 tot 10)
+      "otp_length": 8,   // Eigen keuze: 8 cijfers (standaard bij Supabase; de app accepteert 6 tot 10)
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // KijkBoek: eigen maildienst (Brevo, EU), nodig voor eigen sjablonen op een gratis project (plan-fase1 stap 9).
+      // Eigen keuze: eigen maildienst (Brevo, EU), nodig voor eigen sjablonen op een gratis project (plan-fase1 stap 9).
       // Login, sleutel en afzender staan alleen in supabase/.env (nooit in git); zie docs/fase1-akkoord.md.
       "smtp": {
         "enabled": true,
@@ -278,13 +278,13 @@
         "user": "env(SMTP_LOGIN)",
         "pass": "env(SMTP_SLEUTEL)",
         "admin_email": "env(SMTP_AFZENDER)",
-        "sender_name": "KijkBoek"
+        "sender_name": "Fillem"
       },
 
-      // KijkBoek: mails met alleen een code (de app vraagt de code; geen links of deep links nodig), altijd Engels
+      // Eigen keuze: mails met alleen een code (de app vraagt de code; geen links of deep links nodig), altijd Engels
       "template": {
-        "confirmation": { "subject": "Your KijkBoek code", "content_path": "./supabase/templates/bevestigen.html" },
-        "recovery": { "subject": "Your new KijkBoek password", "content_path": "./supabase/templates/herstellen.html" }
+        "confirmation": { "subject": "Your Fillem code", "content_path": "./supabase/templates/bevestigen.html" },
+        "recovery": { "subject": "Your new Fillem password", "content_path": "./supabase/templates/herstellen.html" }
       },
 
       // Uncomment to customize email template
@@ -310,7 +310,7 @@
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": true,   // KijkBoek: gelijk aan het testproject (sms staat uit)
+      "enable_confirmations": true,   // Eigen keuze: gelijk aan het testproject (sms staat uit)
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
@@ -359,7 +359,7 @@
       "max_enrolled_factors": 10,
 
       // Control MFA via App Authenticator (TOTP)
-      "totp": {   // KijkBoek: gelijk aan het testproject (de app biedt nog geen tweestapsverificatie)
+      "totp": {   // Eigen keuze: gelijk aan het testproject (de app biedt nog geen tweestapsverificatie)
         "enroll_enabled": true,
         "verify_enabled": true
       },
@@ -454,7 +454,7 @@
     }
   },
 
-  // KijkBoek: Edge Functions. verify_jwt uit: met de nieuwe API-sleutels controleert de functie zelf wie het is
+  // Eigen keuze: Edge Functions. verify_jwt uit: met de nieuwe API-sleutels controleert de functie zelf wie het is
   // (verwijder.js, via getUser), zoals de documentatie aanraadt.
   "functions": {
     "account-verwijderen": { "verify_jwt": false },

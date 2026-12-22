@@ -29,7 +29,7 @@ Alle nieuwe tabellen: RLS aan, bewuste policies, `grant` alleen wat nodig is, `o
 | Kolom | Type | Regel |
 | --- | --- | --- |
 | `user_id` | uuid, primaire sleutel | verwijst naar `auth.users`, cascade |
-| `gebruikersnaam` | text, uniek | `^[a-z0-9_]{3,20}$`; niet in de lijst met gereserveerde namen (admin, kijkboek, support…) en niet in het woordfilter |
+| `gebruikersnaam` | text, uniek | `^[a-z0-9_]{3,20}$`; niet in de lijst met gereserveerde namen (admin, fillem, support…) en niet in het woordfilter |
 | `weergavenaam` | text | 1–40 tekens, woordfilter |
 | `bio` | text, mag leeg | hooguit 160 tekens, woordfilter (privacy.html noemt 'een korte tekst') |
 | `openbaar` | boolean | standaard `true` (keuze 1) |

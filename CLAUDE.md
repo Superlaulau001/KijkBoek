@@ -1,11 +1,11 @@
-# KijkBoek – projectinstructies voor Claude Code
+# Fillem – projectinstructies voor Claude Code
 
 Antwoord altijd in het Nederlands. Ik (Laurens) ben AI-student, geen ervaren app-developer: leg keuzes kort uit.
 
 ## Wat de app is
 
 Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, statistieken op je Profiel, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden (wederzijds, geen eenzijdig volgen), chat, groepen en reviews.
-De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `APP_NAME`), nooit verspreid door de code.
+De app heet **Fillem** (gekozen op 22 december 2026). De naam staat op één plek (`APP_NAME` in `src/app.config.js`), nooit verspreid door de code. De oude werknaam "KijkBoek" blijft alleen waar niemand hem ziet: de map en de repo, de Supabase-projecten, en de opslag op het toestel (`kijkboek`, `kb-…`). Hernoem die opslag nooit: dan is iedereen zijn films kwijt.
 
 ## Eerst lezen (tokens besparen)
 
@@ -19,7 +19,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 - We werken op branch `fase1` (Vite + Capacitor, code per functie in `src/`). Wat er gebouwd is, wat half af is en wat nog niet bestaat, per fase: [docs/stand-van-de-code.md](docs/stand-van-de-code.md). Begrippen (Cijfer, Profiel, Vriend, Filmmaatje…): [docs/GLOSSARY.md](docs/GLOSSARY.md).
 - Basis (stappen 0–10) en fase 1 (accounts, sync, TMDB en zoeken via de server) zijn af; de app praat met het échte Supabase-project. Fase 2 is voorbereid ([docs/plan-fase2.md](docs/plan-fase2.md)); het bouwen begint met de 8 open keuzes.
-- Tabs: Start (Top 10, KijkBoek favorites, je diensten, bioscoop), Ontdek (maker van de week en de filmstraat; nu verzonnen makers en filmhuizen, vlag `ontdekDemo`; echte inhoud kan al via `ontdekNieuw`, uit; het werk ligt stil, zie 'Hier verder' in [docs/plan-nieuw-ontdek.md](docs/plan-nieuw-ontdek.md)), Zoeken, Vrienden (Activiteiten, Chat, Groepen, Ongelezen; nu verzonnen mensen), Profiel (je films, dagboek, lijsten, kijklijst, jaaroverzicht; intern tab `profiel`). Uiterlijk: stijl "Donkerblauw", regels en onderdelen in [docs/stijl.md](docs/stijl.md); hoe het gebouwd is en welke keuzes er zijn gemaakt in [docs/plan-nieuw-ontwerp.md](docs/plan-nieuw-ontwerp.md).
+- Tabs: Start (Top 10, Fillem favorites, je diensten, bioscoop), Ontdek (maker van de week en de filmstraat; nu verzonnen makers en filmhuizen, vlag `ontdekDemo`; echte inhoud kan al via `ontdekNieuw`, uit; het werk ligt stil, zie 'Hier verder' in [docs/plan-nieuw-ontdek.md](docs/plan-nieuw-ontdek.md)), Zoeken, Vrienden (Activiteiten, Chat, Groepen, Ongelezen; nu verzonnen mensen), Profiel (je films, dagboek, lijsten, kijklijst, jaaroverzicht; intern tab `profiel`). Uiterlijk: stijl "Donkerblauw", regels en onderdelen in [docs/stijl.md](docs/stijl.md); hoe het gebouwd is en welke keuzes er zijn gemaakt in [docs/plan-nieuw-ontwerp.md](docs/plan-nieuw-ontwerp.md).
 - Een cijfer wordt intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
 - Clips (YouTube-trailers) staat uit (`flags.clips = false`). Laat dat zo: geen YouTube-speler in de app.
 - `public/privacy.html` is een concept-privacybeleid (met invulplekken) voor de versie met accounts.

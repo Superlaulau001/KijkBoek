@@ -5,13 +5,14 @@ import { isUuid } from '../../core/store/records.js';
 import { keyOf } from '../../core/films.js';
 import { toStep, today } from '../../core/format.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
+import { APP_NAME } from '../../app.config.js';
 import { SERV, setServ } from '../../core/diensten.js';
 
 /** Tijdstip van de laatste backup (ms), of 0. */
 export const lastBackup = () => +cacheRaw('kb-lastBackup') || 0;
 export const markBackup = () => cacheSetRaw('kb-lastBackup', Date.now());
 
-export const backupName = () => 'kijkboek-backup-' + today() + '.json';
+export const backupName = () => APP_NAME.toLowerCase() + '-backup-' + today() + '.json';
 export const backupBlob = () => new Blob([JSON.stringify(store.exportAll(), null, 1)], { type: 'application/json' });
 
 /** Is x een bruikbaar filmrecord uit een backup? */

@@ -1,5 +1,6 @@
-// Centrale app-instellingen. De naam is tijdelijk: verander hem alleen hier.
-export const APP_NAME = 'KijkBoek';
+// Centrale app-instellingen. De naam van de app staat hier. Op twee plekken staat hij nog los, omdat die deze code niet lezen:
+// public/privacy.html en supabase/config.jsonc (afzender en onderwerp van de inlogmails); test/config.test.js vergelijkt ze.
+export const APP_NAME = 'Fillem';
 // Naam van het maatje (de klapper of de spoel, welk figuurtje je ook kiest). Alleen hier; in teksten {maatje}
 // schrijven (core/i18n vult het in, net als {app}).
 export const MAATJE_NAAM = 'Mizo';
@@ -7,7 +8,7 @@ export const MAATJE_NAAM = 'Mizo';
 // dan delen we alleen tekst. Niet location.href: in de iOS-app is dat capacitor://localhost/, dat werkt bij niemand.
 export const APP_LINK = '';
 // Verhoog bij elke zichtbare wijziging (wordt getoond in Instellingen).
-export const VERSION = '13.3';
+export const VERSION = '13.4';
 // TMDB-taal: altijd en-US (titels Engels; beschrijvingen in de app-taal via 'translations').
 // De regio staat niet hier maar volgt de instelling (core/settings.js, regio()).
 export const TMDB = { language: 'en-US' };

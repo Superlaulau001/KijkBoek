@@ -1,15 +1,13 @@
 // Zet de native iOS-instellingen gelijk met de web-app, zodat niets dubbel wordt bijgehouden:
 // - app-naam en versie uit src/app.config.js (APP_NAME, VERSION)
 // - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
-// - app-icoon uit public/icons/icon-512.png (opgeschaald naar 1024 px; een scherp icoon komt in de ontwerpfase)
+// - app-icoon uit tools/icoon/icoon-1024.png (gemaakt uit icoon.svg met tools/icoon/maak.mjs)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
-import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { deflateSync, crc32 } from 'node:zlib';
 import { APP_NAME, VERSION } from '../src/app.config.js';
@@ -118,11 +116,7 @@ function main() {
   schrijf(APP + 'Base.lproj/LaunchScreen.storyboard', pasStoryboardAan(lees(APP + 'Base.lproj/LaunchScreen.storyboard'), kleur));
   const splash = effenPng(2732, kleur);
   for (const n of ['', '-1', '-2']) schrijf(`${APP}Assets.xcassets/Splash.imageset/splash-2732x2732${n}.png`, splash);
-  // icoon: sips is ingebouwd in macOS
-  const tmp = join(tmpdir(), `kijkboek-icoon-${process.pid}.png`);
-  execFileSync('sips', ['-z', '1024', '1024', pad('public/icons/icon-512.png').pathname, '--out', tmp], { stdio: 'ignore' });
-  schrijf(APP + 'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', readFileSync(tmp));
-  rmSync(tmp, { force: true });
+  schrijf(APP + 'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', readFileSync(pad('tools/icoon/icoon-1024.png')));
   console.log(`iOS: ${APP_NAME} ${VERSION} (build ${build}), achtergrond ${kleur}`);
 }
 

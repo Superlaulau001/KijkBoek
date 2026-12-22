@@ -53,7 +53,7 @@ Getest op 22 december 2026 in Chrome, met 50 testfilms en zonder account.
 | 1 | Wat zie je zonder in te loggen? | **Besloten op 22 december 2026: ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). Tot die tijd is er alleen een welkomstpagina. |
 | 2 | Wie mag erop, en wanneer? | **Eerst jij, dan een paar testers, dan iedereen.** De eerste twee achter een slot (gratis tot 50 mensen). Testers pas als er server-backups en een eigen maildienst zijn (deel D). Open voor iedereen tegelijk met de App Store-versie, want dan staan de voorbeelden (`vriendenDemo`, `ontdekDemo`) overal uit. |
 | 3 | Waar zetten we hem neer? | **Cloudflare**, gratis. Zie hieronder waarom niet GitHub Pages. |
-| 4 | Welk adres (domein)? | **Nog niet kopen**, want de naam KijkBoek is tijdelijk. Tot dan een gratis testadres. Straks één domein voor de website, de mails en de links naar de app. |
+| 4 | Welk adres (domein)? | De app heet nu **Fillem** (22 december 2026). Kopen na de merkcheck, in deel D. Tot dan een gratis testadres. Straks één domein voor de website, de mails en de links naar de app. |
 | 5 | Hoe ziet hij eruit op een groot scherm? | **Kiezen uit schetsen** (stap 5), net als bij de app. |
 | 6 | Wanneer beginnen we? | **Nu alleen het bericht aan TMDB.** Bouwen na Vrienden, samen met deel D: dat is de volgorde uit `CLAUDE.md`, en deel D heeft hetzelfde domein en dezelfde mail en voorwaarden nodig. Wil je hem eerder zelf gebruiken, dan kunnen stap 1 tot en met 4 los vooruit. Dat wijkt af van je besluit van 11 december (pas online met een eigen domein en maildienst), maar met het slot erop kan alleen jij erin. |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
@@ -161,7 +161,7 @@ Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed
 
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] Deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md) is klaar: server-backups, eigen domein en maildienst, gebruiksvoorwaarden, contactadres.
-- [ ] Welkomstpagina: wat KijkBoek is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
+- [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
 - [ ] `privacy.html` noemt het hostingbedrijf, want dat ziet het IP-adres van bezoekers.
 - [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
 - [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
