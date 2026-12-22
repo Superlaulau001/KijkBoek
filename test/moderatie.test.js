@@ -15,7 +15,7 @@ mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
 const { flags } = await import('../src/flags.js');
 flags.accounts = true; flags.vrienden = true; flags.melden = true;
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
-const { maskeer, heeftScheldwoord } = await import('../src/core/moderatie/woordfilter.js');
+const { maskeer, heeftScheldwoord, LIJSTEN } = await import('../src/core/moderatie/woordfilter.js');
 const V = await import('../src/core/moderatie/verborgen.js');
 const { DAG } = await import('../src/core/tmdb/bewaar.js');
 const C = await import('../src/core/gedeeld/chat.js');
@@ -63,6 +63,18 @@ test('woordfilter: scheldwoorden gemaskeerd, gewone filmtekst heel', () => {
     assert.equal(maskeer(heel), heel, heel);
   assert.equal(maskeer(''), ''); assert.equal(maskeer(null), null);
   assert.ok(heeftScheldwoord('shit')); assert.ok(!heeftScheldwoord('kanker'));
+});
+
+test('woordfilter: per woord vergelijken geeft precies hetzelfde als zoeken met een lookbehind (dat kan niet op iOS 16.0)', () => {
+  const { OVERAL, HEEL, VOOR, ACHTER, UITGANG, UITZONDERING } = LIJSTEN, w = '\\p{L}\\p{N}', lijst = a => [...a].sort((x, y) => y.length - x.length).join('|');
+  const oud = new RegExp(`[${w}]*(?:${lijst(OVERAL)})[${w}]*|(?<![${w}])(?:${lijst(VOOR)})(?:${lijst(ACHTER)})(?![${w}])|(?<![${w}])(?:${lijst(HEEL)})(?:${UITGANG.join('|')})?(?![${w}])`, 'giu');
+  const masker = x => (UITZONDERING.includes(x.toLowerCase()) ? x : [...x][0] + '•'.repeat([...x].length - 1));
+  const stukken = [...OVERAL, ...HEEL, ...VOOR, ...ACHTER, ...UITGANG, ...UITZONDERING, 'film', 'é', 'ß', '7', '-', '_', ' ', ' ', '.', '👍', "'", 'De', 'KUT'];
+  let toeval = 7; const kies = () => stukken[(toeval = (toeval * 1103515245 + 12345) % 2147483648) % stukken.length];
+  for (let i = 0; i < 20000; i++) {
+    const tekst = Array.from({ length: 1 + (i % 7) }, kies).join('');
+    assert.equal(maskeer(tekst), tekst.replace(oud, masker), tekst);
+  }
 });
 
 test('zelf verborgen TMDB-reviews: onder kb-t-, en na 180 dagen weer zichtbaar', () => {

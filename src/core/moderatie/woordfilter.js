@@ -23,14 +23,11 @@ const UITZONDERING = ['flikkeren', 'flikkering'];
 /** Voor de test die de lijsten met de server vergelijkt. */
 export const LIJSTEN = { OVERAL, HEEL, VOOR, ACHTER, UITGANG, UITZONDERING };
 
-const woordTeken = '\\p{L}\\p{N}';
-const uitgang = `(?:${UITGANG.join('|')})?`;
 const lijst = a => [...a].sort((x, y) => y.length - x.length).join('|');
-const PATROON = new RegExp([
-  `[${woordTeken}]*(?:${lijst(OVERAL)})[${woordTeken}]*`,
-  `(?<![${woordTeken}])(?:${lijst(VOOR)})(?:${lijst(ACHTER)})(?![${woordTeken}])`,
-  `(?<![${woordTeken}])(?:${lijst(HEEL)})${uitgang}(?![${woordTeken}])`
-].join('|'), 'giu');
+// Woord voor woord vergelijken, en niet met een 'lookbehind' door de hele tekst: iOS kent dat pas vanaf 16.4. Op een oudere iPhone was dit
+// patroon dan een fout bij het laden, en startte de app helemaal niet (tools/check-regels.mjs, 5g, let daarop).
+const WOORD = /[\p{L}\p{N}]+/gu;
+const FOUT = new RegExp(`${lijst(OVERAL)}|^(?:(?:${lijst(VOOR)})(?:${lijst(ACHTER)})|(?:${lijst(HEEL)})(?:${UITGANG.join('|')})?)$`, 'iu');
 
 /** Een woord maskeren: eerste letter blijft, de rest wordt •. Een uitzondering blijft heel. */
 const maskeerWoord = w => { if (UITZONDERING.includes(w.toLowerCase())) return w; const t = Array.from(w); return t[0] + '•'.repeat(t.length - 1) };
@@ -38,7 +35,7 @@ const maskeerWoord = w => { if (UITZONDERING.includes(w.toLowerCase())) return w
 /** Tekst met scheldwoorden gemaskeerd ('Wat een k••••••••'). Lege of geen tekst: zoals hij was. */
 export function maskeer(tekst) {
   if (typeof tekst !== 'string' || !tekst) return tekst;
-  return tekst.replace(PATROON, maskeerWoord);
+  return tekst.replace(WOORD, w => (FOUT.test(w) ? maskeerWoord(w) : w));
 }
 
 /** Zit er iets in dat gemaskeerd wordt? */

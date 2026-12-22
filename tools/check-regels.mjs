@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync, existsSync, unlinkSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
+import { MIN_IOS } from './ios-native.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -13,6 +14,17 @@ const UITZONDERING = {
   'src/pwa/sw.template.js': ['fetch'], // de service worker zelf
   'src/styles/oud.css': ['hex', 'grootte'], // oude opmaak, blijft in één bestand tot de ontwerpfase (docs/later.md)
 };
+// Te nieuw voor MIN_IOS (regel 5g). Tussen haakjes: vanaf welke iOS het wel kan.
+const TE_NIEUW = [
+  [/\(\?<[=!]/, "een 'lookbehind' in een zoekpatroon (iOS 16.4)"],
+  [/\b(Object|Map)\.groupBy\b/, 'groupBy (iOS 17.4)'],
+  [/\bPromise\.(withResolvers|try)\b/, 'Promise.withResolvers en Promise.try (iOS 17.4 en 18.2)'],
+  [/\bAbortSignal\.any\b/, 'AbortSignal.any (iOS 17.4)'],
+  [/\bArray\.fromAsync\b/, 'Array.fromAsync (iOS 16.4)'],
+  [/\bURL\.(canParse|parse)\b/, 'URL.canParse en URL.parse (iOS 17 en 18)'],
+  [/\bRegExp\.escape\b/, 'RegExp.escape (iOS 18.2)'],
+  [/\.(isSubsetOf|isSupersetOf|isDisjointFrom|symmetricDifference)\(/, 'rekenen met Set (iOS 17)'],
+];
 const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);
 
 function walk(dir) {
@@ -107,6 +119,10 @@ for (const pad of bestanden) {
 
   // 5f. De naam van het maatje staat op één plek (MAATJE_NAAM in src/app.config.js); in teksten {maatje} schrijven.
   if ((isJs || pad.endsWith('.json')) && pad !== 'src/app.config.js') zoek(pad, /\bMizo\b/, 'naam van het maatje alleen in src/app.config.js (MAATJE_NAAM); in teksten {maatje}');
+
+  // 5g. Niets wat de oudste iPhone niet kent (MIN_IOS in tools/ios-native.mjs, nu 16.0). Nieuwe schrijfwijzen zet de build om
+  // (build.target in vite.config.js), maar dit niet: het patroon of de functie bestaat daar gewoon niet.
+  if (isJs) for (const [patroon, wat] of TE_NIEUW) zoek(pad, patroon, `${wat} bestaat nog niet op iOS ${MIN_IOS}: de app start daar dan niet, of dit werkt er niet`);
 
   // 6. Bestandsgrootte
   if ((isJs || isCss) && !mag(pad, 'grootte')) {
