@@ -1,0 +1,60 @@
+// Vensters openen en sluiten (core/sheets.js), ook vlak na elkaar. Nagespeeld in Chrome (dec 2026): kwam er een nieuw scherm terwijl
+// het vorige nog wegglijdt, dan verdween het meteen en bleef de pagina eronder uit staan: de app reageerde niet meer.
+import { test, mock, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove: k => s.delete(k), contains: k => s.has(k), toggle: (k, aan = !s.has(k)) => (aan ? s.add(k) : s.delete(k), aan) } };
+const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, querySelectorAll: () => [] });
+const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s);
+globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
+globalThis.matchMedia = () => ({ matches: false });
+let beelden = []; globalThis.requestAnimationFrame = f => beelden.push(f);
+const beeld = () => { const b = beelden; beelden = []; b.forEach(f => f()) };
+mock.timers.enable({ apis: ['setTimeout'] });
+
+const { registerSheet } = await import('../src/core/router.js');
+const V = await import('../src/core/sheets.js');
+for (const k of ['a', 'b']) registerSheet(k, d => V.openSheet('<p>' + k + '</p>', { tabs: d.tabs }));
+const stand = () => ({ zichtbaar: !el('#sheet').hidden, open: el('#sheet').classList.contains('open'), pagina: !el('#scroller').inert, balk: !el('#tabs').inert });
+const DICHT = { zichtbaar: false, open: false, pagina: true, balk: true }, OPEN = { zichtbaar: true, open: true, pagina: false, balk: false };
+
+beforeEach(() => { V.closeSheet(); mock.timers.tick(1000); beeld(); beeld(); el('#sheet').hidden = true });
+
+test('openen en sluiten: de pagina eronder gaat uit en weer aan', () => {
+  V.show({ k: 'a' }); beeld(); beeld(); assert.deepEqual(stand(), OPEN);
+  V.closeSheet(); assert.equal(stand().pagina, true); assert.equal(stand().zichtbaar, true, 'glijdt nog weg');
+  mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});
+
+test('een nieuw scherm terwijl het vorige nog wegglijdt: het staat er gewoon, en sluiten werkt daarna ook', () => {
+  V.show({ k: 'a' }); beeld(); beeld(); el('#panel').style.transform = 'translate3d(0,300px,0)';   // omlaag geveegd
+  V.closeSheet(); mock.timers.tick(100);
+  V.show({ k: 'b' }); beeld(); beeld();
+  assert.deepEqual(stand(), OPEN); assert.equal(el('#panel').style.transform, '', 'niet blijven hangen waar je hem losliet');
+  mock.timers.tick(1000); assert.deepEqual(stand(), OPEN, 'het oude sluiten verbergt het nieuwe scherm niet');
+  assert.equal(V.stackSize(), 1);
+  V.closeSheet(); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});
+
+test('sluiten nog voor het venster in beeld kwam: dan komt het ook niet meer', () => {
+  V.show({ k: 'a' }); V.closeSheet(); beeld(); beeld();
+  assert.equal(stand().open, false); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});
+
+test('twee keer sluiten telt één keer', () => {
+  let n = 0; V.onSheetClose(() => n++);
+  V.show({ k: 'a' }); beeld(); beeld(); V.closeSheet(); V.closeSheet(); mock.timers.tick(340); V.closeSheet();
+  assert.equal(n, 1);
+});
+
+test('een laag boven alles (losse zegel): gaat het venster eronder intussen dicht, dan werkt de pagina daarna weer', () => {
+  V.show({ k: 'a' }); beeld(); beeld(); V.bovenlaag(true);
+  assert.equal(el('#sheet').inert, true); V.closeSheet(); mock.timers.tick(340);
+  assert.equal(stand().pagina, false, 'zolang de laag er is, blijft alles eronder uit');
+  V.bovenlaag(false); assert.deepEqual(stand(), DICHT); assert.equal(el('#sheet').inert, false);
+});
+
+test('een venster met de tabbalk erbij: de balk blijft werken, ook na de losse zegel', () => {
+  V.show({ k: 'a', tabs: true }); beeld(); beeld(); assert.deepEqual(stand(), { ...OPEN, balk: true });
+  V.bovenlaag(true); assert.equal(stand().balk, false); V.bovenlaag(false); assert.deepEqual(stand(), { ...OPEN, balk: true });
+});

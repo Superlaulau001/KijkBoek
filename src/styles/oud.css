@@ -119,6 +119,8 @@ h2.sec{font-family:var(--font-kop);font-weight:600;font-size:var(--tekst-xl);lin
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
 .sheet[hidden]{display:none}
+/* glijdt nog weg: een tik op wat er net nog stond doet niets meer (de waas eronder vangt hem) */
+.sheet:not(.open) .panel{pointer-events:none}
 /* venster waar de tabbalk bij blijft staan (core/sheets.js, {tabs: true}) */
 .sheet.met-tabs{bottom:var(--tabbalk-hoog);overflow:hidden}
 html.kbd .sheet{top:var(--kbtop,0px)}
