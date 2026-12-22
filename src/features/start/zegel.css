@@ -1,6 +1,6 @@
 /* De losse zegel (zegel.js): een donkere laag over de app, met daarop de zegel en eronder de tekst, je cijfer en twee knoppen. */
 .los { position: absolute; inset: 0; z-index: 22; container-type: size; outline: none; }
-.los.onder { z-index: 19; }   /* het filmscherm schuift eroverheen */
+.los.onder { z-index: 19; opacity: 0; transition: opacity .3s; }   /* het filmscherm schuift eroverheen */
 .loswaas { position: absolute; inset: 0; background: var(--zegel-waas); }
 .losrol { position: absolute; inset: 0; display: flex; overflow-y: auto; overscroll-behavior: contain; cursor: pointer; }
 /* in het midden, en te hoog voor het scherm (grote letters): dan kun je scrollen */
@@ -47,4 +47,4 @@
 @keyframes pak { from { transform: translate(var(--dx), var(--dy)) scale(var(--klein)); } to { transform: rotate(-2deg); } }
 @keyframes komop { from { opacity: 0; } to { opacity: 1; } }
 @keyframes klap { 0% { transform: scale(2.3) rotate(-34deg); opacity: 0; } 55% { transform: scale(.92) rotate(-14deg); opacity: 1; } 100% { transform: scale(1) rotate(-14deg); } }
-@media (prefers-reduced-motion: reduce) { .los.in .loswaas, .los.in .losomhul, .los.in .lostekst, .losmerk .stempel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .los.in .loswaas, .los.in .losomhul, .los.in .lostekst, .losmerk .stempel { animation: none; } .los.onder { transition: none; } }

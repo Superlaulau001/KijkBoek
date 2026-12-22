@@ -45,10 +45,15 @@
   background-position: 0 0, 33.333% 0, 66.667% 0, 100% 0, 0 0, 0 33.333%, 0 66.667%, 0 100%;
   background-repeat: no-repeat round, no-repeat round, no-repeat round, no-repeat round, round no-repeat, round no-repeat, round no-repeat, round no-repeat;
 }
+/* onder het vel op Start: naar de vorige vellen (vorige.js). Daar heeft een vel alleen een kop, dus onderaan een smalle rand papier */
+.velonder { display: flex; justify-content: flex-end; margin-top: var(--ruimte-2); }
+.velonder button { min-height: 44px; color: var(--kleur-accent); font-weight: 500; }
+.velvoet:empty { padding: 13px 0 0; }
+.lang > .vel:first-child { margin-top: 4px; }
 .zg { position: relative; display: block; min-width: 0; padding: calc(9.5 * var(--u)) calc(6 * var(--u)) calc(2.5 * var(--u)); overflow: hidden; text-align: left; }
 button.zg:active { opacity: .75; }
 .zg .po { width: 100%; height: auto; aspect-ratio: 96 / 141; border-radius: 0; background: var(--zegel-vlak); }
-.zo { display: flex; justify-content: space-between; gap: 3px; height: calc(var(--tekst-xs) * 1.385); margin-top: 3px; font-weight: 500; font-size: min(var(--tekst-xs), max(calc(11 * var(--u)), calc((96 * var(--u) - 3px) / var(--b, 1)))); line-height: calc(var(--tekst-xs) * 1.385); letter-spacing: -.015em; white-space: nowrap; }
+.zo { display: flex; justify-content: space-between; gap: 3px; height: calc(var(--tekst-xs) * 1.385); margin-top: 3px; font-weight: 500; font-size: min(var(--tekst-xs), max(calc(10 * var(--u)), calc((96 * var(--u) - 3px) / var(--b, 1)))); line-height: calc(var(--tekst-xs) * 1.385); letter-spacing: -.015em; white-space: nowrap; }
 .zo > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* gezien: gestempeld. Op je kijklijst: van het vel af, met de titel in het gat */
 .zg.gezien .po { opacity: .5; }

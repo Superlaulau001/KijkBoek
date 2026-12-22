@@ -23,7 +23,8 @@ const welkom = () => `<div class="empty">${mascotte({ staat: 'rust', ...(flags.m
 const laatstLijst = () => sectieKop(t('start.laatstGezien')) + `<ul class="list">${recentFilms(6).map(d => filmRow({ id: d.id, t: d.t, custom: d.custom })).join('')}</ul>`;
 /** Het vel van deze week. Zonder verbinding kan het een ouder vel zijn: dan alleen zijn weeknummer. */
 const favorieten = ({ week }) => velHtml(t('start.favorites'), `<h2>${t('start.favorites')}</h2><span>${t('start.kleinGoed')}</span>`,
-  `<span>${t('start.week', { n: kalenderWeek(week) })}</span>${week === weekNr() ? `<span>${t('start.nieuwVel')}</span>` : ''}`);
+  `<span>${t('start.week', { n: kalenderWeek(week) })}</span>${week === weekNr() ? `<span>${t('start.nieuwVel')}</span>` : ''}`)
+  + `<div class="velonder"><button data-act="vorigeVellen">${t('start.vorige')}</button></div>`;
 
 export function viewHome(m) {
   const kaarten = cards.map(c => c.fn()).join(''), top = topTienHtml(), vel = velNu();

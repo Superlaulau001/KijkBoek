@@ -9,6 +9,8 @@
   "kleinGoed": "Small but good",
   "week": "Week {n}",
   "nieuwVel": "A new sheet on Monday",
+  "vorige": "Previous sheets",
+  "andereVellen": "The other sheets can't load right now. They'll appear as soon as you're connected again.",
   "opKijklijst": ", on your watchlist",
   "alGezien": ", watched",
   "gezienGeef": "Seen it? Rate it",
