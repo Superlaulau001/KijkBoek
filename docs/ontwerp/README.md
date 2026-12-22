@@ -1,0 +1,93 @@
+# Ontwerpbestanden
+
+Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat in [plan-nieuw-ontwerp.md](../plan-nieuw-ontwerp.md); hier staat hoe je de bestanden leest en wat voor elk scherm geldt.
+
+| Map | Wat |
+| --- | --- |
+| `schermen/` | Elk scherm als kale HTML zonder scripts, 390 breed. Dit is de bron voor maten, kleuren, teksten en volgorde. |
+| `schermen/stijl.css` | De kleuren en letters als variabelen, met dezelfde namen als `src/styles/tokens.css`, en de zaal. |
+| `fotos/` | Dezelfde schermen als foto (dubbele scherpte). Lange schermen zijn in stukken geknipt: `-1`, `-2`, `-3`. |
+| `beeld/` | Getekende plaatjes van verzonnen films, alleen voor deze schetsen. Ze komen niet in de app: daar staan echte posters. |
+| `demo.json` | Voorbeeldinhoud voor Vrienden: verzonnen mensen, echte film-id's. Voor stap 7 tot en met 9. |
+| `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
+
+## Zo lees je een scherm
+
+1. Bekijk eerst de foto. Lees daarna de HTML; een scherm is 3 tot 44 KB. Is het bestand lang en herhaalt het zich (rijen, stoelen), lees dan het eerste deel en zoek de rest met `grep`.
+2. Maten staan als inline stijl. Neem ze over in CSS-klassen, met variabelen uit `tokens.css`. Schrijf in de app geen inline stijlen en geen losse kleuren.
+3. Alles rekent met `box-sizing: border-box`, net als de app.
+4. Iconen zijn `<use href="#naam">`; de tekeningen staan onderaan elk bestand als `<symbol>`. De meeste namen bestaan al in `src/ui/icon.js`. Nieuw zijn: `punten`, `pen`, `filmplus`, `stuur`, `groepplus`, `ikplus`, `schuiven`.
+5. In een browser bekijken: open het bestand gewoon (`open docs/ontwerp/schermen/start.html`). Vóór stap 1 staan er nog andere letters in, omdat Jost en Literata dan nog niet in het project zitten. De foto's hebben de goede letters.
+
+## Welk bestand hoort waarbij
+
+| Scherm in de app | HTML en foto's | Stap |
+| --- | --- | --- |
+| Start | `start` | 3 |
+| Film | `film` | 4 |
+| Profiel | `profiel` | 5 |
+| Zoeken | `zoeken`, `zoeken-resultaten` (tijdens typen), `zoeken-niets` | 6 |
+| Vrienden, vier knoppen | `vrienden-activiteiten`, `vrienden-chat`, `vrienden-groepen`, `vrienden-ongelezen`, `vrienden-ongelezen-leeg` | 7 |
+| Een gesprek | `gesprek`, `gesprek-leeg`, `nieuw-gesprek` | 8 |
+| Samen (profiel van een vriend) | `samen` | 8 |
+| Een groep | `groep-zaal`, `groep-zaal-klein`; alleen foto's: `groep-zaal-gerold`, `groep-zaal-jij`, `groep-zaal-prive` | 9 |
+| Groepschat en nieuwe groep | `groepschat`, `nieuwe-groep`; alleen foto: `nieuwe-groep-vol` | 9 |
+
+Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen in stap 12 dezelfde kleuren, letters en onderdelen, maar houden hun indeling.
+
+## Wat in de app anders is dan in de schets
+
+- **Bovenrand.** De schetsen hebben geen statusbalk. Tel boven elk scherm `var(--veilig-boven)` op bij de ruimte die er al staat.
+- **Onderrand.** De tabbalk is al getekend. In de app zorgt `--tabbalk-hoog` voor de ruimte bij de thuisbalk.
+- **Breder dan 390.** De schetsen zijn vast 390 breed. In de app rekt alles mee; op een breed scherm blijft de inhoud hooguit 680 breed. Controleer ook 375 en 430.
+- **Grotere letters.** Lettermaten zijn rem. Vakken met tekst krijgen een `min-height`, geen vaste hoogte, zodat grote letters passen.
+- **Plaatjes.** Een staand plaatje is de poster (`p`), een liggend plaatje is het brede filmbeeld (`b`). Geen breed beeld? Neem het midden van de poster. Ook dat er niet? De bestaande plaatshouder `phHtml`.
+- **Mensen.** Noor Visser is verzonnen. In de app staat daar de gebruiker zelf.
+
+## Kleuren en letters
+
+De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
+
+| Rol | Waarvoor |
+| --- | --- |
+| `achtergrond` | Het hele scherm, de balken en de tabbalk. |
+| `vlak`, `vlak-2`, `helder` | Drie tinten blauw: rustig vlak, dan knoppen en velden, dan je eigen berichten. |
+| `accent` | Hoofdknop, links, actieve tab, ster op een poster. |
+| `jij` (geel) | Alles van jou: je cijfer, je sterren, je avatar. Nergens anders. |
+| `ander` (wit) | Het cijfer van iemand anders. |
+| `rang-1` tot `rang-3` | Alleen de grote cijfers van de Top 10. |
+| `zaal-…`, `zaaltje-…` | Alleen de zaal van een groep en het kleine zaaltje op een kaart. |
+
+**Jost** (400, 500, 600) is de letter van de app. **Literata cursief** is er alleen voor wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten in een gesprek.
+
+## Regels voor uiterlijk en tekst
+
+- Jouw cijfer op een poster staat klein **linksboven**, wit op een doorzichtig vlak, met een ster in accent. Bij het cijfer van een ander is ook de ster wit. Buiten een poster is jouw cijfer geel en dat van een ander wit.
+- Nooit een score van TMDB of van onbekenden. Sorteren op die score mag, tonen niet.
+- Op Start staan geen titels onder posters. De titel is er wel voor VoiceOver.
+- Rijen en de zaal rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film.
+- Geen tekst in de tabbalk, geen maatje in een balk.
+- Geen hoofdletterlabels, geen labeltjes boven koppen, geen rijtjes met middelpunten, geen pijltje in een knoptekst.
+- Een vlak heeft een reden. Zet niet elk onderdeel in een eigen kaart met ronde hoeken.
+- Teksten zijn kort, gewoon Nederlands en in kleine letters behalve de eerste. Een knop zegt wat er gebeurt ("Vraag Milan mee"). Alles heeft een Engelse versie.
+- Elk raakvlak is minstens 44 bij 44, ook als de tekening kleiner is.
+- Met 'Verminder beweging' beweegt er niets.
+
+## App en ontwerp naast elkaar
+
+Met de testserver aan maakt dit foto's van de app met dezelfde namen en dezelfde maat als `fotos/`:
+
+```bash
+node tools/rooktest/probeer.mjs http://localhost:5173/ backups/rooktest-groot-50.json tools/rooktest/schermen.mjs --foto="Claude outputs/foto"
+```
+
+Een deel: zet er `ALLEEN=film,profiel` voor. Bekijk daarna `Claude outputs/foto/<naam>` en `fotos/<naam>` na elkaar. Die map gaat nooit in git, dus foto's met echte gegevens blijven op deze Mac.
+
+| Optie | Wat |
+| --- | --- |
+| `--breed=375` | Een smaller of breder scherm (gewoon 390). |
+| `--letters=130` | Grote letters, in procenten. |
+| `--taal=en` | De Engelse versie. |
+| `--inlogscherm` met `ALLEEN=inloggen` | Het inlogscherm, met accounts aan en zonder films. |
+
+Geef elke variant een eigen map, dan kun je er een paar tegelijk draaien. Nieuwe schermen en standen voeg je toe in `tools/rooktest/schermen.mjs`, met dezelfde naam als de ontwerpfoto.

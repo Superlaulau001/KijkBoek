@@ -34,6 +34,8 @@ Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder accou
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).
 
+Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `schermen.mjs` is een klaar stappenbestand met alle schermen, onder dezelfde namen als de ontwerpfoto's in `docs/ontwerp/fotos/`. Zo leg je app en ontwerp naast elkaar; de opties voor breedte, lettergrootte, taal en het inlogscherm staan in [docs/ontwerp/README.md](../../docs/ontwerp/README.md).
+
 ## Opstart meten
 
 `meet.mjs` meet een koude start (nieuw profiel) en een paar warme starts (na import van de backup, met service worker): tijd tot het eerste scherm, JavaScript- en taaktijd, lange taken (> 50 ms) en wat er geladen wordt. Meet op de gebouwde app, want de dev-server laadt honderden losse bestanden:

@@ -1,0 +1,841 @@
+{
+ "uitleg": "Voorbeeldinhoud voor Vrienden (flags.vriendenDemo): verzonnen mensen, echte films (alleen TMDB-id en titel). Hoe te gebruiken: docs/ontwerp/stappen/07-vrienden.md. r = cijfer 10-100, uur = zoveel uur geleden, ik/jij = de gebruiker zelf (echte eigen films uit de store).",
+ "films": {
+  "paddington": {
+   "id": 346648,
+   "t": "Paddington 2"
+  },
+  "budapest": {
+   "id": 120467,
+   "t": "The Grand Budapest Hotel"
+  },
+  "flow": {
+   "id": 823219,
+   "t": "Flow"
+  },
+  "triangle": {
+   "id": 497828,
+   "t": "Triangle of Sadness"
+  },
+  "robot": {
+   "id": 1184918,
+   "t": "The Wild Robot"
+  },
+  "spirited": {
+   "id": 129,
+   "t": "Spirited Away"
+  },
+  "fox": {
+   "id": 10315,
+   "t": "Fantastic Mr. Fox"
+  },
+  "lighthouse": {
+   "id": 503919,
+   "t": "The Lighthouse"
+  },
+  "snow": {
+   "id": 110415,
+   "t": "Snowpiercer"
+  },
+  "up": {
+   "id": 14160,
+   "t": "Up"
+  },
+  "getout": {
+   "id": 419430,
+   "t": "Get Out"
+  },
+  "amelie": {
+   "id": 194,
+   "t": "Amélie"
+  },
+  "tenet": {
+   "id": 577922,
+   "t": "Tenet"
+  },
+  "jaws": {
+   "id": 578,
+   "t": "Jaws"
+  },
+  "shining": {
+   "id": 694,
+   "t": "The Shining"
+  },
+  "coco": {
+   "id": 354912,
+   "t": "Coco"
+  },
+  "whiplash": {
+   "id": 244786,
+   "t": "Whiplash"
+  },
+  "knives": {
+   "id": 546554,
+   "t": "Knives Out"
+  },
+  "truman": {
+   "id": 37165,
+   "t": "The Truman Show"
+  },
+  "speed": {
+   "id": 1637,
+   "t": "Speed"
+  },
+  "ratatouille": {
+   "id": 2062,
+   "t": "Ratatouille"
+  },
+  "quiet": {
+   "id": 447332,
+   "t": "A Quiet Place"
+  },
+  "pastlives": {
+   "id": 666277,
+   "t": "Past Lives"
+  },
+  "eeaao": {
+   "id": 545611,
+   "t": "Everything Everywhere All at Once"
+  },
+  "anatomy": {
+   "id": 915935,
+   "t": "Anatomy of a Fall"
+  },
+  "conclave": {
+   "id": 974576,
+   "t": "Conclave"
+  },
+  "perfect": {
+   "id": 976893,
+   "t": "Perfect Days"
+  },
+  "aftersun": {
+   "id": 965150,
+   "t": "Aftersun"
+  },
+  "holdovers": {
+   "id": 840430,
+   "t": "The Holdovers"
+  }
+ },
+ "mensen": [
+  {
+   "id": "demo-amir",
+   "naam": "Amir",
+   "gebruikersnaam": "amir.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-bo",
+   "naam": "Bo",
+   "gebruikersnaam": "bo.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-daan",
+   "naam": "Daan",
+   "gebruikersnaam": "daan.kijkt",
+   "vriend": true,
+   "sinds": "2026-08-02"
+  },
+  {
+   "id": "demo-elif",
+   "naam": "Elif",
+   "gebruikersnaam": "elif.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-fenna",
+   "naam": "Fenna",
+   "gebruikersnaam": "fenna.kijkt",
+   "vriend": true,
+   "sinds": "2024-05-18"
+  },
+  {
+   "id": "demo-jip",
+   "naam": "Jip",
+   "gebruikersnaam": "jip.kijkt",
+   "vriend": true,
+   "sinds": "2025-10-04"
+  },
+  {
+   "id": "demo-kim",
+   "naam": "Kim",
+   "gebruikersnaam": "kim.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-lotte",
+   "naam": "Lotte",
+   "gebruikersnaam": "lotte.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-milan",
+   "naam": "Milan",
+   "gebruikersnaam": "milan.kijkt",
+   "vriend": true,
+   "sinds": "2024-03-09"
+  },
+  {
+   "id": "demo-omar",
+   "naam": "Omar",
+   "gebruikersnaam": "omar.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-pepijn",
+   "naam": "Pepijn",
+   "gebruikersnaam": "pepijn.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-puck",
+   "naam": "Puck",
+   "gebruikersnaam": "puck.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-ravi",
+   "naam": "Ravi",
+   "gebruikersnaam": "ravi.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-roos",
+   "naam": "Roos",
+   "gebruikersnaam": "roos.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-sara",
+   "naam": "Sara",
+   "gebruikersnaam": "sara.kijkt",
+   "vriend": true,
+   "sinds": "2023-01-21"
+  },
+  {
+   "id": "demo-sem",
+   "naam": "Sem",
+   "gebruikersnaam": "sem.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-tess",
+   "naam": "Tess",
+   "gebruikersnaam": "tess.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-thijs",
+   "naam": "Thijs",
+   "gebruikersnaam": "thijs.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-vera",
+   "naam": "Vera",
+   "gebruikersnaam": "vera.kijkt",
+   "vriend": false
+  },
+  {
+   "id": "demo-wout",
+   "naam": "Wout",
+   "gebruikersnaam": "wout.kijkt",
+   "vriend": false,
+   "prive": true
+  },
+  {
+   "id": "demo-youssef",
+   "naam": "Youssef",
+   "gebruikersnaam": "youssef.kijkt",
+   "vriend": true,
+   "sinds": "2026-02-14"
+  },
+  {
+   "id": "demo-zeynep",
+   "naam": "Zeynep",
+   "gebruikersnaam": "zeynep.kijkt",
+   "vriend": false
+  }
+ ],
+ "verzoek": {
+  "id": "demo-isa",
+  "naam": "Isa",
+  "gebruikersnaam": "isa.kijkt"
+ },
+ "doen": [
+  {
+   "soort": "gezien",
+   "wie": "Puck",
+   "film": "paddington",
+   "r": 96,
+   "uur": 2,
+   "nl": "Ik heb de marmelade al in mijn jas.",
+   "en": "The marmalade is already in my coat."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Milan",
+   "film": "budapest",
+   "r": 88,
+   "uur": 6,
+   "nl": "Vanaf nu reis ik alleen nog met zoveel koffers.",
+   "en": "From now on I only travel with this much luggage."
+  },
+  {
+   "soort": "wilZien",
+   "wie": "Sara",
+   "film": "flow",
+   "uur": 9
+  },
+  {
+   "soort": "gezien",
+   "wie": "Jip",
+   "film": "triangle",
+   "r": 52,
+   "uur": 26,
+   "nl": "Ik ga nooit meer op een cruise.",
+   "en": "I am never going on a cruise again."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Roos",
+   "film": "robot",
+   "r": 92,
+   "uur": 27,
+   "nl": "Mijn stofzuiger kijkt me nu anders aan.",
+   "en": "My vacuum cleaner looks at me differently now."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Milan",
+   "film": "paddington",
+   "r": 80,
+   "uur": 28,
+   "nl": "",
+   "en": ""
+  },
+  {
+   "soort": "lijst",
+   "wie": "Fenna",
+   "films": [
+    "paddington",
+    "fox",
+    "ratatouille",
+    "flow"
+   ],
+   "uur": 50,
+   "nl": "Dieren die de baas zijn",
+   "en": "Animals in charge"
+  },
+  {
+   "soort": "gezien",
+   "wie": "Fenna",
+   "film": "spirited",
+   "r": 82,
+   "uur": 52,
+   "nl": "Ik eet nooit meer in een leeg restaurant.",
+   "en": "I will never eat in an empty restaurant again."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Sara",
+   "film": "fox",
+   "r": 76,
+   "uur": 54,
+   "nl": "Ik wil dat corduroy pak.",
+   "en": "I need that corduroy suit."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Omar",
+   "film": "lighthouse",
+   "r": 70,
+   "uur": 55,
+   "nl": "Muts op, ook op de bank.",
+   "en": "Kept my hat on, even on the couch."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Daan",
+   "film": "snow",
+   "r": 66,
+   "uur": 76,
+   "nl": "Daarna had mijn eigen trein vertraging.",
+   "en": "My own train was delayed afterwards."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Zeynep",
+   "film": "up",
+   "r": 86,
+   "uur": 78,
+   "nl": "Mijn huis blijft gewoon staan. Jammer.",
+   "en": "My house is staying put. Shame."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Bo",
+   "film": "getout",
+   "r": 92,
+   "uur": 100,
+   "nl": "Voorlopig geen thee bij mijn schoonouders.",
+   "en": "No tea at my in-laws for now."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Lotte",
+   "film": "amelie",
+   "r": 94,
+   "uur": 102,
+   "nl": "Meteen crème brûlée gemaakt. Het rookalarm deed mee.",
+   "en": "Made crème brûlée right away. The smoke alarm joined in."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Amir",
+   "film": "tenet",
+   "r": 62,
+   "uur": 124,
+   "nl": "Ik snapte de helft. Welke helft weet ik niet.",
+   "en": "I understood half of it. Not sure which half."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Thijs",
+   "film": "jaws",
+   "r": 54,
+   "uur": 126,
+   "nl": "Ik neem voortaan het zwembad.",
+   "en": "I am sticking to the pool."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Tess",
+   "film": "shining",
+   "r": 80,
+   "uur": 150,
+   "nl": "Nooit meer een hotel buiten het seizoen.",
+   "en": "Never again a hotel out of season."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Ravi",
+   "film": "coco",
+   "r": 98,
+   "uur": 174,
+   "nl": "Ja, ik heb gehuild.",
+   "en": "Yes, I cried."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Kim",
+   "film": "whiplash",
+   "r": 78,
+   "uur": 220,
+   "nl": "Meteen drumstokken gekocht. Sorry, buren.",
+   "en": "Bought drumsticks right away. Sorry, neighbours."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Elif",
+   "film": "knives",
+   "r": 72,
+   "uur": 244,
+   "nl": "Die trui speelt het beste.",
+   "en": "That sweater gives the best performance."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Vera",
+   "film": "truman",
+   "r": 68,
+   "uur": 268,
+   "nl": "Ik zwaai nu elke ochtend naar de lantaarnpaal.",
+   "en": "I now wave at the lamp post every morning."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Pepijn",
+   "film": "speed",
+   "r": 60,
+   "uur": 290,
+   "nl": "Mijn eigen buschauffeur is enger.",
+   "en": "My own bus driver is scarier."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Youssef",
+   "film": "ratatouille",
+   "r": 84,
+   "uur": 312,
+   "nl": "Ik kijk nu anders naar de afwas.",
+   "en": "I look at the dishes differently now."
+  },
+  {
+   "soort": "gezien",
+   "wie": "Sem",
+   "film": "quiet",
+   "r": 76,
+   "uur": 336,
+   "nl": "Ik durfde mijn chips niet te eten.",
+   "en": "I did not dare to eat my crisps."
+  }
+ ],
+ "groepen": [
+  {
+   "id": "zondag",
+   "naam": {
+    "nl": "Zondagfilm",
+    "en": "Sunday film"
+   },
+   "leden": [
+    "Milan",
+    "Jip",
+    "Sara",
+    "jij"
+   ]
+  },
+  {
+   "id": "club",
+   "naam": {
+    "nl": "Filmclub",
+    "en": "Film club"
+   },
+   "leden": [
+    "jij",
+    "Amir",
+    "Bo",
+    "Daan",
+    "Elif",
+    "Fenna",
+    "Jip",
+    "Kim",
+    "Lotte",
+    "Milan",
+    "Omar",
+    "Pepijn",
+    "Puck",
+    "Ravi",
+    "Roos",
+    "Sara",
+    "Sem",
+    "Tess",
+    "Thijs",
+    "Vera",
+    "Wout",
+    "Youssef",
+    "Zeynep"
+   ]
+  },
+  {
+   "id": "huis",
+   "naam": {
+    "nl": "Huis 14",
+    "en": "Number 14"
+   },
+   "leden": [
+    "Fenna",
+    "Daan",
+    "jij"
+   ]
+  }
+ ],
+ "gesprekken": [
+  {
+   "id": "zondag",
+   "groep": "zondag",
+   "uur": 1,
+   "nieuw": 3,
+   "b": [
+    {
+     "van": "Milan",
+     "nl": "Zondag weer bij mij? Ik heb een nieuwe bank.",
+     "en": "Sunday at mine again? I have a new couch."
+    },
+    {
+     "van": "Milan",
+     "stem": {
+      "nl": "Wat kijken we zondag?",
+      "en": "What are we watching on Sunday?",
+      "opties": [
+       [
+        "eeaao",
+        [
+         "Sara",
+         "Jip"
+        ]
+       ],
+       [
+        "anatomy",
+        [
+         "Milan"
+        ]
+       ],
+       [
+        "conclave",
+        []
+       ]
+      ]
+     }
+    },
+    {
+     "van": "ik",
+     "nl": "Die eerste! Een rechtbank komt mijn zondag niet in.",
+     "en": "The first one! No courtrooms on my Sunday."
+    },
+    {
+     "van": "Jip",
+     "nl": "Ik zit op de nieuwe bank.",
+     "en": "I am taking the new couch."
+    },
+    {
+     "van": "Milan",
+     "nl": "Jip, er is er maar één.",
+     "en": "Jip, there is only one."
+    },
+    {
+     "van": "Sara",
+     "nl": "Ik neem popcorn mee",
+     "en": "I will bring popcorn"
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "groep": "club",
+   "uur": 2,
+   "nieuw": 5,
+   "b": [
+    {
+     "van": "Lotte",
+     "nl": "Wie kiest de film van januari?",
+     "en": "Who picks the film for January?"
+    },
+    {
+     "van": "ik",
+     "nl": "Als het maar niets met drums is, Kim oefent nog.",
+     "en": "Anything but drums, Kim is still practising."
+    },
+    {
+     "van": "Kim",
+     "nl": "Die stokken heb ik niet voor niets gekocht!",
+     "en": "I did not buy those sticks for nothing!"
+    },
+    {
+     "van": "Bo",
+     "film": "getout"
+    },
+    {
+     "van": "Bo",
+     "nl": "Deze dan?",
+     "en": "This one, then?"
+    },
+    {
+     "van": "Thijs",
+     "nl": "Prima, als er maar geen haai in zit.",
+     "en": "Fine, as long as there is no shark in it."
+    },
+    {
+     "van": "Roos",
+     "nl": "Neem lampjes mee",
+     "en": "Bring fairy lights"
+    }
+   ]
+  },
+  {
+   "id": "milan",
+   "met": "Milan",
+   "uur": 6,
+   "nieuw": 2,
+   "eerder": [
+    {
+     "uur": 52,
+     "b": [
+      {
+       "van": "ik",
+       "film": "pastlives"
+      },
+      {
+       "van": "Milan",
+       "nl": "Ik heb meteen mijn klassenfoto gezocht",
+       "en": "I went looking for my old class photo"
+      }
+     ]
+    }
+   ],
+   "b": [
+    {
+     "van": "ik",
+     "nl": "Wat kijk jij vanavond?",
+     "en": "What are you watching tonight?"
+    },
+    {
+     "van": "Milan",
+     "film": "budapest"
+    },
+    {
+     "van": "Milan",
+     "nl": "Heb jij hem al gezien?",
+     "en": "Have you seen it yet?"
+    }
+   ]
+  },
+  {
+   "id": "jip",
+   "met": "Jip",
+   "uur": 26,
+   "nieuw": 0,
+   "b": [
+    {
+     "van": "Jip",
+     "film": "triangle"
+    },
+    {
+     "van": "Jip",
+     "nl": "Wie had deze uitgekozen?",
+     "en": "Who picked this one?"
+    },
+    {
+     "van": "ik",
+     "nl": "Jij, Jip.",
+     "en": "You did, Jip."
+    }
+   ]
+  },
+  {
+   "id": "fenna",
+   "met": "Fenna",
+   "uur": 52,
+   "nieuw": 0,
+   "b": [
+    {
+     "van": "Fenna",
+     "film": "spirited"
+    },
+    {
+     "van": "ik",
+     "nl": "Staat op mijn lijst!",
+     "en": "It is on my list!"
+    },
+    {
+     "van": "Fenna",
+     "nl": "Ik hoor iets in de keuken",
+     "en": "I hear something in the kitchen"
+    }
+   ]
+  },
+  {
+   "id": "sara",
+   "met": "Sara",
+   "uur": 54,
+   "nieuw": 0,
+   "b": [
+    {
+     "van": "Sara",
+     "film": "fox"
+    },
+    {
+     "van": "ik",
+     "nl": "Als jij dat pak koopt, neem ik de stropdas",
+     "en": "If you buy that suit, I am taking the tie"
+    }
+   ]
+  },
+  {
+   "id": "huis",
+   "groep": "huis",
+   "uur": 75,
+   "nieuw": 0,
+   "b": [
+    {
+     "van": "Fenna",
+     "nl": "Vanavond film?",
+     "en": "Film tonight?"
+    },
+    {
+     "van": "Daan",
+     "nl": "Wie heeft de afstandsbediening?",
+     "en": "Who has the remote?"
+    }
+   ]
+  },
+  {
+   "id": "daan",
+   "met": "Daan",
+   "uur": 76,
+   "nieuw": 0,
+   "b": [
+    {
+     "van": "Daan",
+     "film": "snow"
+    },
+    {
+     "van": "Daan",
+     "nl": "Ik sta nu op spoor 5 en ik lach niet",
+     "en": "I am on platform 5 and I am not laughing"
+    }
+   ]
+  }
+ ],
+ "samenFilms": [
+  27205,
+  155,
+  603,
+  550,
+  680,
+  13,
+  157336,
+  496243,
+  129,
+  244786,
+  313369,
+  329865,
+  76341,
+  120467,
+  475557,
+  299534,
+  346698,
+  872585,
+  438631,
+  693134,
+  361743,
+  19995,
+  597,
+  862,
+  12,
+  8587,
+  808,
+  120,
+  671,
+  11,
+  105,
+  578,
+  329,
+  694,
+  274,
+  807,
+  1422,
+  68718,
+  106646,
+  16869,
+  37165,
+  419430,
+  546554,
+  545611,
+  530915,
+  14160,
+  150540,
+  354912,
+  2062
+ ]
+}

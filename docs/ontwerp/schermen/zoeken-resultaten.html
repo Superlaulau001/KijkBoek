@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Zoeken: tijdens het typen</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <main style="padding:12px 20px 34px">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Zoeken</h1>
+    <div class="veld" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 4px 0 15px;border-radius:10px;background:var(--kleur-vlak-2);color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="23" height="23" stroke-width="2.2"><use href="#browse"/></svg>
+      <input type="text" inputmode="search" enterkeyhint="search" aria-label="Zoek een film of maker" placeholder="Zoek een film of maker" autocomplete="off" value="an" style="flex:1;min-width:0;height:52px;padding:0;border:0;background:none;color:var(--kleur-tekst);font-style:inherit;font-variant:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;font-family:inherit;font-optical-sizing:inherit;font-size-adjust:inherit;font-kerning:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-language-override:inherit;font-size:1.125rem">
+      <button aria-label="Wissen" style="display:grid;place-items:center;flex:none;width:44px;height:44px">
+        <svg class="ic" width="21" height="21" stroke-width="2.4"><use href="#x"/></svg>
+      </button>
+    </div>
+    <div style="padding-top:10px">
+      <ul style="margin:0;padding:0;list-style:none">
+        <li>
+          <button aria-label="Maanpost" style="display:flex;align-items:center;gap:14px;width:100%;padding:6px 0">
+            <img src="../beeld/a-maan.webp" alt="" style="display:block;flex:none;width:46px;height:69px;object-fit:cover;border-radius:4px">
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Ma<span style="color:var(--kleur-accent)">an</span>post</b>
+              <span style="display:block;margin-top:2px;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">2026, Mira Post</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button aria-label="Baan vier" style="display:flex;align-items:center;gap:14px;width:100%;padding:6px 0">
+            <img src="../beeld/a-baan.webp" alt="" style="display:block;flex:none;width:46px;height:69px;object-fit:cover;border-radius:4px">
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Ba<span style="color:var(--kleur-accent)">an</span> vier</b>
+              <span style="display:block;margin-top:2px;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">2025, Ilse Vermeer</span>
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.125rem;line-height:1;color:var(--kleur-jij)">
+              <svg class="ster" width="15" height="15" style="fill:currentColor"><use href="#ster"/></svg>
+              4,2
+            </span>
+          </button>
+        </li>
+        <li>
+          <button aria-label="Huis van wol" style="display:flex;align-items:center;gap:14px;width:100%;padding:6px 0">
+            <img src="../beeld/a-wol.webp" alt="" style="display:block;flex:none;width:46px;height:69px;object-fit:cover;border-radius:4px">
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Huis v<span style="color:var(--kleur-accent)">an</span> wol</b>
+              <span style="display:block;margin-top:2px;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">2021, Liv Dahl</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button aria-label="Tante Tornado" style="display:flex;align-items:center;gap:14px;width:100%;padding:6px 0">
+            <img src="../beeld/a-tornado.webp" alt="" style="display:block;flex:none;width:46px;height:69px;object-fit:cover;border-radius:4px">
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">T<span style="color:var(--kleur-accent)">an</span>te Tornado</b>
+              <span style="display:block;margin-top:2px;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">2026, Mae Collins</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button aria-label="De lange donderdag" style="display:flex;align-items:center;gap:14px;width:100%;padding:6px 0">
+            <img src="../beeld/a-lange.webp" alt="" style="display:block;flex:none;width:46px;height:69px;object-fit:cover;border-radius:4px">
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">De l<span style="color:var(--kleur-accent)">an</span>ge donderdag</b>
+              <span style="display:block;margin-top:2px;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">2027, Ilse Vermeer</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <ul style="margin:0;padding:0;list-style:none">
+        <li>
+          <button style="display:flex;align-items:center;gap:14px;width:100%;padding:8px 0">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--kleur-helder);font-weight:600;font-size:1.25rem;line-height:1">
+              T
+            </span>
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Tijs van Loon</b>
+              <span style="display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">3 films, zoals Mevrouw Okapi</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button style="display:flex;align-items:center;gap:14px;width:100%;padding:8px 0">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--kleur-helder);font-weight:600;font-size:1.25rem;line-height:1">
+              D
+            </span>
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Dean Ford</b>
+              <span style="display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">maakte Dubbel zes</span>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button style="display:flex;align-items:center;gap:14px;width:100%;padding:8px 0">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--kleur-helder);font-weight:600;font-size:1.25rem;line-height:1">
+              J
+            </span>
+            <span style="flex:1;min-width:0">
+              <b style="display:block;font-weight:500;font-size:1.1875rem;line-height:1.2">Joan Pike</b>
+              <span style="display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1rem;line-height:1.3;color:var(--kleur-tekst-zacht)">maakte Theepauze</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </main>
+  <nav aria-label="Tabs" style="position:sticky;bottom:0;z-index:3;flex:none;display:flex;margin-top:auto;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn)">
+    <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+    </button>
+    <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+    </button>
+    <button aria-label="Zoeken" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+      <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+    </button>
+    <button aria-label="Vrienden" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+    </button>
+    <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+    </button>
+  </nav>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="ster" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

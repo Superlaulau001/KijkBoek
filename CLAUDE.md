@@ -17,6 +17,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 ## Huidige stand
 
+- **Nu bezig:** het nieuwe ontwerp (extreem donkerblauw) bouwen, stap voor stap volgens [docs/plan-nieuw-ontwerp.md](docs/plan-nieuw-ontwerp.md). Voor uiterlijk en indeling gaat dat plan vóór op oudere docs; bij **Stand** zie je wat al klaar is.
 - We werken op branch `fase1` (Vite + Capacitor, code per functie in `src/`). Wat er gebouwd is, wat half af is en wat nog niet bestaat, per fase: [docs/stand-van-de-code.md](docs/stand-van-de-code.md). Begrippen (Cijfer, Profiel, Vriend, Filmmaatje…): [docs/GLOSSARY.md](docs/GLOSSARY.md).
 - Basis (stappen 0–10) en fase 1 (accounts, sync, TMDB en zoeken via de server) zijn af; de app praat met het échte Supabase-project. Fase 2 is voorbereid ([docs/plan-fase2.md](docs/plan-fase2.md)); het bouwen begint met de 8 open keuzes.
 - Tabs: Start (populair, laatst gezien, diensten, bioscoop, je maand), Ontdek, Zoeken, Vrienden (nu demo-inhoud), Profiel (je films, kijklijst, lijsten, favoriete makers, jaaroverzicht; intern tab `profiel`). Uiterlijk: stijl "Aangeplakt", regels in [docs/stijl.md](docs/stijl.md).

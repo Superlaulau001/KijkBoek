@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Een gesprek dat nog leeg is</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <header style="position:sticky;top:0;z-index:5;flex:none;display:flex;align-items:center;gap:2px;padding:5px 6px;background:var(--kleur-achtergrond);border-bottom:1px solid var(--kleur-lijn)">
+    <button aria-label="Terug" style="display:grid;place-items:center;flex:none;width:44px;height:48px">
+      <svg class="ic" width="26" height="26" stroke-width="2.2"><use href="#back"/></svg>
+    </button>
+    <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:48px">
+      <span style="flex:1;min-width:0">
+        <span style="display:flex;align-items:center;gap:3px">
+          <h1 style="margin:0;font-weight:600;font-size:1.25rem;line-height:1.2">Bo</h1>
+        </span>
+      </span>
+    </div>
+  </header>
+  <main style="flex:1;display:grid;place-items:center;padding:20px 34px;text-align:center">
+    <p style="margin:0;font-size:1.125rem;line-height:1.45;color:var(--kleur-tekst-zacht)">Je hebt Bo nog nooit geschreven.<br>Begin over Nachtbus 88.</p>
+  </main>
+  <div style="position:sticky;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 12px 20px;border-top:1px solid var(--kleur-lijn);background:var(--kleur-achtergrond)">
+    <button aria-label="Film sturen" style="display:grid;place-items:center;flex:none;width:44px;height:46px;color:var(--kleur-accent)">
+      <svg class="ic" width="27" height="27" stroke-width="2"><use href="#filmplus"/></svg>
+    </button>
+    <input type="text" aria-label="Bericht aan je vriend" placeholder="Bericht" style="flex:1;min-width:0;height:46px;padding:0 15px;border:0;border-radius:10px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-style:inherit;font-variant:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;font-family:inherit;font-optical-sizing:inherit;font-size-adjust:inherit;font-kerning:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-language-override:inherit;font-size:1.0625rem">
+    <button aria-label="Versturen" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:10px;background:var(--kleur-accent);color:var(--kleur-achtergrond)">
+      <svg class="ic" width="23" height="23" stroke-width="2.6"><use href="#stuur"/></svg>
+    </button>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="filmplus" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.500"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+<symbol id="stuur" viewBox="0 0 24 24"><path d="M12 19.5V5M5.5 11 12 4.5 18.5 11"/></symbol>
+</svg>
+</body>
+</html>

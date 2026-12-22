@@ -1,5 +1,7 @@
 # Stijl: Aangeplakt
 
+> Dit is het uiterlijk tot en met versie 11.10. Laurens koos op 22 december 2026 een nieuw ontwerp: zie [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md) en [ontwerp/README.md](ontwerp/README.md). Stap 1 van dat plan herschrijft dit bestand.
+
 Een wand vol affiches, zoals bij een bioscoop. Kleuren: **Openlucht**, gekozen op 21 december 2026.
 
 ## Regels

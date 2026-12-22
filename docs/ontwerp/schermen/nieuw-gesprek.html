@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Nieuw gesprek</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <header style="position:sticky;top:0;z-index:5;flex:none;display:flex;align-items:center;gap:2px;padding:5px 6px;background:var(--kleur-achtergrond);border-bottom:1px solid var(--kleur-lijn)">
+    <button aria-label="Terug" style="display:grid;place-items:center;flex:none;width:44px;height:48px">
+      <svg class="ic" width="26" height="26" stroke-width="2.2"><use href="#back"/></svg>
+    </button>
+    <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:48px">
+      <span style="flex:1;min-width:0">
+        <span style="display:flex;align-items:center;gap:3px">
+          <h1 style="margin:0;font-weight:600;font-size:1.25rem;line-height:1.2">Nieuw gesprek</h1>
+        </span>
+      </span>
+    </div>
+  </header>
+  <main style="padding:14px 20px 26px">
+    <div class="veld" style="display:flex;align-items:center;gap:10px;height:50px;padding:0 15px;border-radius:10px;background:var(--kleur-vlak-2);color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="22" height="22" stroke-width="2.2"><use href="#browse"/></svg>
+      <input type="text" aria-label="Zoek een vriend of gebruikersnaam" placeholder="Zoek een vriend of gebruikersnaam" autocomplete="off" style="flex:1;min-width:0;height:50px;padding:0;border:0;background:none;color:var(--kleur-tekst);font-style:inherit;font-variant:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;font-family:inherit;font-optical-sizing:inherit;font-size-adjust:inherit;font-kerning:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-language-override:inherit;font-size:1.125rem">
+    </div>
+    <div style="margin-top:8px">
+      <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+        <span style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--kleur-vlak-2);color:var(--kleur-accent)">
+          <svg class="ic" width="25" height="25" stroke-width="2"><use href="#groepplus"/></svg>
+        </span>
+        <b style="font-weight:500;font-size:1.125rem">Nieuwe groep</b>
+      </button>
+      <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+        <span style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--kleur-vlak-2);color:var(--kleur-accent)">
+          <svg class="ic" width="25" height="25" stroke-width="2"><use href="#ikplus"/></svg>
+        </span>
+        <b style="font-weight:500;font-size:1.125rem">Vriend toevoegen met een code</b>
+      </button>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 2px">
+      <h2 style="margin:0;font-weight:600;font-size:1.375rem;line-height:1.2;letter-spacing:-0.01em">Je vrienden</h2>
+      <span style="font-size:0.9375rem;color:var(--kleur-tekst-zacht)">14</span>
+    </div>
+    <ul style="margin:0;padding:0;list-style:none">
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#A8E07F;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">A</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Amir</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@amir</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#C9A6F5;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">B</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Bo</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@bo</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#7FD6E8;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">D</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Daan</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@daan</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#E3A5E0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">E</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Elif</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@elif</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#9DB8FF;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">F</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Fenna</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@fenna</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F29BC4;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">J</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Jip</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@jip</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#D9C2A0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">K</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Kim</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@kim</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F7B7A3;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">L</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Lotte</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@lotte</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F2A365;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">M</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Milan</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@milan</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#B5C7F2;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">P</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Pepijn</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@pepijn</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#8FE0D0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">R</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Ravi</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@ravi</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#7ED3A5;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">S</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Sara</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@sara</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#FF9B8A;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">T</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Tess</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@tess</span></span>
+        </button>
+      </li>
+      <li>
+        <button style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+          <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F0C08A;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">Y</span>
+          <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Youssef</b><span style="font-size:0.9688rem;color:var(--kleur-tekst-zacht)">@youssef</span></span>
+        </button>
+      </li>
+    </ul>
+  </main>
+  <nav aria-label="Tabs" style="position:sticky;bottom:0;z-index:3;flex:none;display:flex;margin-top:auto;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn)">
+    <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+    </button>
+    <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+    </button>
+    <button aria-label="Zoeken" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+    </button>
+    <button aria-label="Vrienden" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+      <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+    </button>
+    <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+    </button>
+  </nav>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="groepplus" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v7M15.5 11.5h7"/></symbol>
+<symbol id="ikplus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2.5 20.5a7.5 7.5 0 0 1 13.5-4.5"/><path d="M19 15v7M15.5 18.5h7"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

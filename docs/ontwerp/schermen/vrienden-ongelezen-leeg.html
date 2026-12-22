@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ongelezen: alles gelezen</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <main style="padding:6px 0 0">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Vrienden</h1>
+    <div role="tablist" aria-label="Vrienden" style="display:flex;gap:6px;padding:8px 14px 4px">
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Activiteiten</span>
+      </button>
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Chat</span>
+      </button>
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Groepen</span>
+      </button>
+      <button role="tab" aria-selected="true" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-tekst);color:var(--kleur-achtergrond);font-weight:500;font-size:1rem;line-height:1.3">Ongelezen</span>
+      </button>
+    </div>
+    <ul style="margin:0;padding:0;list-style:none"></ul>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:74px 40px 0;text-align:center">
+      <img src="../beeld/m-klapper-blij.webp" alt="" width="94" height="132" style="display:block;flex:none;width:94px;height:132px">
+      <p style="margin:18px 0 0;font-weight:600;font-size:1.375rem;line-height:1.2">Je bent helemaal bij</p>
+      <p style="margin:6px 0 0;color:var(--kleur-tekst-zacht)">Nieuwe berichten komen vanzelf hier.</p>
+    </div>
+  </main>
+  <div style="position:sticky;bottom:0;z-index:3;margin-top:auto">
+    <nav aria-label="Tabs" style="bottom:0;z-index:3;flex:none;display:flex;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn);position:static;margin:0">
+      <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+      </button>
+      <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+      </button>
+      <button aria-label="Zoeken" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+      </button>
+      <button aria-label="Vrienden" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+        <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+      </button>
+      <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+      </button>
+    </nav>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

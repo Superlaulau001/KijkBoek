@@ -1,0 +1,62 @@
+# Vrienden: gedeelde vormen (stap 7 tot en met 11)
+
+Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de echte versie dezelfde tekenfuncties gebruiken.
+
+## Eén bron, twee uitvoeringen
+
+`src/features/vrienden/bron.js` kiest: `bron()` geeft de echte bron als `echtAan()` waar is, anders de demo. Een scherm vraagt alleen aan `bron()` en weet niet welke het is.
+
+- **Demo** (`src/features/vrienden/demo/`): leest `demo.json` (kopie van `docs/ontwerp/demo.json`) en je eigen films. Alles wat je doet, een bericht, een stem, een nieuwe groep, staat alleen in het geheugen en is weg na opnieuw openen. Er gaat niets naar de server en er wordt niets bewaard.
+- **Echt** (`echt-bron.js`, stap 10): zet `core/gedeeld` om naar dezelfde vormen.
+
+| Vraag | Geeft |
+| --- | --- |
+| `activiteiten()` | `{ stand, items: [Activiteit], meer, laadtMeer, fout }` |
+| `gesprekken()` | `{ stand, lijst: [GesprekRij], fout }` |
+| `verzoeken()` | `[Persoon]` die vriend willen worden |
+| `vrienden()` | `{ stand, lijst: [Persoon] }` op naam |
+| `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout }` |
+| `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten, reviews }` |
+| `groepen()` | `{ stand, lijst: [Groep] }` |
+| `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer }` |
+| `overFilm(filmId)` | `[Activiteit]` van vrienden, voor het filmscherm |
+
+`stand` is `laden`, `ok`, `fout` of `weg`. Doen: `stuur(gesprekId, { tekst, filmId })`, `gelezen(gesprekId)`, `openMet(persoonId)` (geeft het gesprek-id), `accepteer`, `weiger`, `stem(gesprekId, berichtId, filmId)`, `maakGroep({ naam, leden })`, `voegToe(groepId, ids)`, `demp`, `verlaat`. Alles wat doen is, geeft `{ ok }` of `{ fout }`. Na elke verandering roept de bron `opWijziging` aan; de tab en het open venster tekenen dan alleen hun eigen stuk opnieuw.
+
+## Vormen
+
+```
+Persoon    { id, naam, gebruikersnaam, jij, vriend, prive }
+Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
+             filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
+GesprekRij { id, soort: 'twee'|'groep', met: Persoon, groep: Groep, moment, ongelezen, gedempt,
+             laatste: { van: Persoon, tekst, filmId, stem, verwijderd, verborgen } }
+Bericht    { id, van: Persoon, tekst, filmId, stem, moment, status, fout, verwijderd, verborgen }
+Stem       { vraag, opties: [{ filmId, stemmen: [Persoon] }] }
+Groep      { id, naam, leden: [Persoon], beheerder, laatste: Activiteit, ongelezen, gedempt }
+Stoel      { wie: Persoon, film: Activiteit | null, prive }
+```
+
+- `moment` is altijd een tijd in milliseconden. `r` is 10 tot 100.
+- `Persoon.id` is in de demo `demo-…` en in het echt de gebruikersnaam: de server geeft nooit een account-id. De kleur van de avatar volgt dit id.
+- Jij bent `{ id: 'jij', jij: true, naam }`; de naam komt uit je profiel, en zonder profiel "Jij".
+- De tekst van een ander gaat bij het tonen door `esc` en het woordfilter (`maskeer`), in de demo net zo goed.
+
+## Demo-inhoud omzetten
+
+- Tekst van mensen staat in `demo.json` als `nl` en `en`: dat is inhoud, geen schermtekst, dus niet via `t()`. Kies met `lang()`.
+- `uur` telt terug vanaf het moment dat de demo laadt, zodat tijden niet verschuiven terwijl je kijkt.
+- `ik` en `jij` zijn de gebruiker. Jouw activiteit en jouw stoel komen uit je eigen films (`S.docs`): je laatste kijkbeurten van de afgelopen 30 dagen, hooguit vijf.
+- Titels en posters komen uit `META`; vraag ze op met `want(id)`. Tot ze er zijn, staat de titel uit `demo.json` er.
+- **Films van een vriend** voor Samen. Reken met `z = hash(persoon + ':' + film) % 100` (dezelfde hash als in `avatar.js`), dan is het elke keer hetzelfde:
+  - van jouw eigen films (geen zelf toegevoegde) zag de vriend er een als `z < 40`; zijn cijfer is dan jouw cijfer plus een van `[-44, -30, -14, -6, 0, 0, 2, 6, 14, 26]` (plek `z % 10`), begrensd op 10 tot 100 en even;
+  - van `samenFilms` die jij niet zag: gezien als `z < 70`, met cijfer `60 + (z % 20) * 2`; anders op zijn kijklijst;
+  - van jouw kijklijst staat een film ook op de zijne als `z < 50`;
+  - wat er in `doen` over de vriend staat, gaat voor.
+
+## Tijd in woorden
+
+Twee nieuwe functies naast `fmtRelative` in `core/i18n`, met tests in nl en en:
+
+- `fmtMoment(ms)` in een zin: "vannacht", "vanochtend", "vanmiddag", "vanavond", "gisteren", binnen zeven dagen de weekdag ("zondag", "on Sunday"), daarna "12 december".
+- `fmtKort(ms)` in een lijst: "21.14", "gisteren", "zo", daarna "12 dec".

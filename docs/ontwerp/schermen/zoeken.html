@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Zoeken</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <main style="padding:12px 20px 34px">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Zoeken</h1>
+    <div class="veld" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 4px 0 15px;border-radius:10px;background:var(--kleur-vlak-2);color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="23" height="23" stroke-width="2.2"><use href="#browse"/></svg>
+      <input type="text" inputmode="search" enterkeyhint="search" aria-label="Zoek een film of maker" placeholder="Zoek een film of maker" autocomplete="off" style="flex:1;min-width:0;height:52px;padding:0;border:0;background:none;color:var(--kleur-tekst);font-style:inherit;font-variant:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;font-family:inherit;font-optical-sizing:inherit;font-size-adjust:inherit;font-kerning:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-language-override:inherit;font-size:1.125rem">
+      <button aria-label="Alle filters" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-accent)">
+        <svg class="ic" width="25" height="25" stroke-width="2.1"><use href="#schuiven"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 11px">
+      <h2 style="margin:0;font-weight:600;font-size:1.375rem;line-height:1.2;letter-spacing:-0.01em">Waar heb je zin in?</h2>
+      <span style="font-size:0.9375rem;color:var(--kleur-tekst-zacht)">elke week anders</span>
+    </div>
+    <div style="display:flex;gap:9px">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+        <button style="position:relative;display:block;width:100%;height:168px;border-radius:10px;overflow:hidden;background:#F7D65A;color:var(--avatar-tekst)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Lachen zonder zwaarte</b>
+          <img src="../beeld/a-thee.webp" alt="" style="position:absolute;right:13px;top:66px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:128px;border-radius:10px;overflow:hidden;background:#7C1428;color:var(--kleur-ander)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Licht uit</b>
+          <img src="../beeld/a-kamer.webp" alt="" style="position:absolute;right:13px;top:62px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:128px;border-radius:10px;overflow:hidden;background:#F5A3BB;color:var(--avatar-tekst)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Met het gezin</b>
+          <img src="../beeld/a-hond.webp" alt="" style="position:absolute;right:13px;top:62px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:168px;border-radius:10px;overflow:hidden;background:#3850D8;color:var(--kleur-ander)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">De ruimte in</b>
+          <img src="../beeld/a-saturnus.webp" alt="" style="position:absolute;right:13px;top:66px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+      </div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">
+        <button style="position:relative;display:block;width:100%;height:128px;border-radius:10px;overflow:hidden;background:#BCE0EF;color:var(--avatar-tekst)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Verborgen parels</b>
+          <img src="../beeld/a-nonna.webp" alt="" style="position:absolute;right:13px;top:62px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:168px;border-radius:10px;overflow:hidden;background:#FF8A5C;color:var(--avatar-tekst)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Kort en strak</b>
+          <img src="../beeld/a-bus.webp" alt="" style="position:absolute;right:13px;top:66px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:168px;border-radius:10px;overflow:hidden;background:#8FD3B2;color:var(--avatar-tekst)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Nederlandse films</b>
+          <img src="../beeld/a-baan.webp" alt="" style="position:absolute;right:13px;top:66px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+        <button style="position:relative;display:block;width:100%;height:128px;border-radius:10px;overflow:hidden;background:#5A2F96;color:var(--kleur-ander)">
+          <b style="position:absolute;left:14px;top:12px;right:14px;font-weight:600;font-size:1.3125rem;line-height:1.08;letter-spacing:-0.01em">Raadsels</b>
+          <img src="../beeld/a-hotel.webp" alt="" style="position:absolute;right:13px;top:62px;display:block;width:86px;height:129px;object-fit:cover;border-radius:5px 5px 0 0">
+        </button>
+      </div>
+    </div>
+    <button style="display:flex;align-items:center;gap:16px;width:100%;height:112px;margin-top:9px;padding:0 18px;border-radius:10px;background:var(--kleur-helder)">
+      <img src="../beeld/m-klapper-denken.webp" alt="" width="73" height="86" style="display:block;flex:none;width:73px;height:86px">
+      <span style="flex:1;min-width:0">
+        <b style="display:block;font-weight:600;font-size:1.3125rem;line-height:1.15;letter-spacing:-0.01em">Raad een film aan</b>
+        <span style="display:block;margin-top:4px;font-size:1.0313rem;line-height:1.3;color:#D5DCFB">Een goede film, zonder dat je de score ziet</span>
+      </span>
+    </button>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 2px">
+      <h2 style="margin:0;font-weight:600;font-size:1.375rem;line-height:1.2;letter-spacing:-0.01em">Genre</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(9,48px);column-gap:22px">
+      <button style="display:flex;align-items:center;height:48px;font-size:1.125rem">Actie</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Animatie</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Avontuur</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Documentaire</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Drama</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Familie</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Fantasy</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Geschiedenis</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Horror</button>
+      <button style="display:flex;align-items:center;height:48px;font-size:1.125rem">Komedie</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Misdaad</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Muziek</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Mysterie</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Oorlog</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Romantiek</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Sciencefiction</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Thriller</button>
+      <button style="display:flex;align-items:center;height:48px;border-top:1px solid var(--kleur-lijn);font-size:1.125rem">Western</button>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 11px">
+      <h2 style="margin:0;font-weight:600;font-size:1.375rem;line-height:1.2;letter-spacing:-0.01em">Uit welke tijd?</h2>
+    </div>
+    <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px">
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Net uit</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 2020</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 2010</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 2000</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 90</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 80</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Jaren 70</button>
+      <button style="flex:none;display:grid;place-items:center;height:48px;padding:0 17px;border-radius:8px;background:var(--kleur-vlak-2);font-weight:500;font-size:1.0625rem">Klassiekers</button>
+    </div>
+  </main>
+  <nav aria-label="Tabs" style="position:sticky;bottom:0;z-index:3;flex:none;display:flex;margin-top:auto;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn)">
+    <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+    </button>
+    <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+    </button>
+    <button aria-label="Zoeken" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+      <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+    </button>
+    <button aria-label="Vrienden" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+    </button>
+    <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+    </button>
+  </nav>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="schuiven" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

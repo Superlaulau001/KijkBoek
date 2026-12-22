@@ -1,0 +1,47 @@
+/* Kleuren, letters en vaste stukjes opmaak van het nieuwe ontwerp. De momentopnamen in deze map gebruiken alleen deze namen.
+   De namen zijn die van src/styles/tokens.css: neem de waarden daar over (stap 1 van docs/plan-nieuw-ontwerp.md). */
+@font-face { font-family: Jost; src: url(../../../public/fonts/jost.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Literata; src: url(../../../public/fonts/literata-cursief.woff2) format("woff2"); font-weight: 400; font-style: italic; }
+:root {
+  --font-tekst: Jost, Futura, system-ui, sans-serif;   /* alles van de app zelf: 400, 500, 600 */
+  --font-mens: Literata, Georgia, serif;               /* altijd cursief: alleen wat mensen over een film schrijven */
+
+  --kleur-achtergrond: #050A2E;
+  --kleur-vlak: #0B1450;        /* rustig vlak: verzoek, invoerbalk */
+  --kleur-vlak-2: #131F6B;      /* knoppen, velden, berichten van een ander */
+  --kleur-helder: #2B3FB0;      /* je eigen berichten, en een vlak dat mag opvallen */
+  --kleur-lijn: #22327F;        /* dunne lijnen */
+  --kleur-rand: #6C7DD0;        /* bolletje om aan te vinken, zwakke tekens */
+  --kleur-tekst: #EEF2FF;
+  --kleur-tekst-zacht: #9DACE3;
+  --kleur-accent: #86A8FF;      /* hoofdknop, links, actieve tab, ster op een poster */
+  --kleur-op-accent: #050A2E;
+  --kleur-jij: #FFD45E;         /* alles van jou: je cijfer, je sterren, je avatar */
+  --kleur-ander: #FFFFFF;       /* cijfer van een vriend */
+  --kleur-ster-leeg: #3A4DB0;
+  --kleur-fout: #FF8F80;
+  --kleur-cijfer-vlak: rgba(5,10,46,.6);
+  --avatar-tekst: #0A1240;      /* letters op een avatar en op een lichte kleurtegel */
+
+  --rang-1: #566FF0; --rang-2: #4F67E6; --rang-3: #4A62E0;   /* grote cijfers van de Top 10: 1, 2 en 3, en 4 t/m 10 */
+  --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
+  --zaaltje-wand: #101B5E; --zaaltje-stoel: #2A3DAE;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--kleur-achtergrond); }
+button { border: 0; background: none; color: inherit; font: inherit; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+input::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
+.ic, .ster, .rij5 { display: block; flex: none; }
+.ic { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* De zaal: hooguit drie rijen in beeld. Vanaf vier rijen rol je er binnenin doorheen (.rol); de pagina blijft staan. */
+.zaal { position: relative; overflow: hidden; }
+.zaal.rol {
+  height: 272px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 34px), transparent 100%);
+}
+.zaal.rol::-webkit-scrollbar { display: none; }
+@supports (animation-timeline: view()) { .zaal.rol .zaalrij { animation: naarvoren linear both; animation-timeline: view(block); } }
+@keyframes naarvoren { from { transform: translateY(-4px) scale(1.07); filter: brightness(.78); } to { transform: translateY(16px) scale(.86); filter: brightness(1.2); } }
+@media (prefers-reduced-motion: reduce) { .zaal.rol .zaalrij { animation: none; } }

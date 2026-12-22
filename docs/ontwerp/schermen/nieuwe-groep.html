@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Nieuwe groep</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <header style="position:sticky;top:0;z-index:5;flex:none;display:flex;align-items:center;gap:2px;padding:5px 6px;background:var(--kleur-achtergrond);border-bottom:1px solid var(--kleur-lijn)">
+    <button aria-label="Terug" style="display:grid;place-items:center;flex:none;width:44px;height:48px">
+      <svg class="ic" width="26" height="26" stroke-width="2.2"><use href="#back"/></svg>
+    </button>
+    <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:48px">
+      <span style="flex:1;min-width:0">
+        <span style="display:flex;align-items:center;gap:3px"><h1 style="margin:0;font-weight:600;font-size:1.25rem;line-height:1.2">Nieuwe groep</h1></span>
+      </span>
+    </div>
+    <button style="height:44px;margin-right:6px;padding:0 16px;border-radius:8px;background:var(--kleur-accent);color:var(--kleur-achtergrond);font-weight:600;font-size:1.0625rem">Maken</button>
+  </header>
+  <main style="padding:14px 0 26px">
+    <div style="padding:0 20px">
+      <div class="veld" style="display:flex;align-items:center;gap:10px;height:50px;padding:0 15px;border-radius:10px;background:var(--kleur-vlak-2);color:var(--kleur-tekst-zacht)">
+        <input type="text" aria-label="Naam van de groep" placeholder="Naam van de groep" autocomplete="off" style="flex:1;min-width:0;height:50px;padding:0;border:0;background:none;color:var(--kleur-tekst);font-style:inherit;font-variant:inherit;font-weight:inherit;font-stretch:inherit;line-height:inherit;font-family:inherit;font-optical-sizing:inherit;font-size-adjust:inherit;font-kerning:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-language-override:inherit;font-size:1.125rem">
+      </div>
+    </div>
+    <div aria-live="polite" aria-label="Wie er in de zaal zit" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0 4px;margin-top:14px;min-height:136px;padding:18px 12px 0;overflow:hidden;background:linear-gradient(var(--zaal-wand) 0,var(--kleur-vlak) 118px)">
+      <span style="position:relative;flex:none;display:block;width:66px;height:92px">
+        <span style="position:absolute;left:50%;top:0;display:grid;place-items:center;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--kleur-jij);color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">
+          <span style="margin-top:-8px">N</span>
+        </span>
+        <span style="position:absolute;left:0;right:0;bottom:0;height:61px;padding-top:12px;border-radius:16px 16px 0 0;background:var(--kleur-helder);text-align:center;font-weight:500;font-size:0.9375rem;line-height:1.2">Jij</span>
+      </span>
+      <span style="position:relative;flex:none;display:block;width:66px;height:92px">
+        <span style="position:absolute;left:50%;top:0;display:grid;place-items:center;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#F2A365;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">
+          <span style="margin-top:-8px">M</span>
+        </span>
+        <span style="position:absolute;left:0;right:0;bottom:0;height:61px;padding-top:12px;border-radius:16px 16px 0 0;background:var(--kleur-helder);text-align:center;font-weight:500;font-size:0.9375rem;line-height:1.2">Milan</span>
+      </span>
+      <span style="position:relative;flex:none;display:block;width:66px;height:92px">
+        <span style="position:absolute;left:50%;top:0;display:grid;place-items:center;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#7ED3A5;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">
+          <span style="margin-top:-8px">S</span>
+        </span>
+        <span style="position:absolute;left:0;right:0;bottom:0;height:61px;padding-top:12px;border-radius:16px 16px 0 0;background:var(--kleur-helder);text-align:center;font-weight:500;font-size:0.9375rem;line-height:1.2">Sara</span>
+      </span>
+    </div>
+    <div style="padding:0 20px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 2px">
+        <h2 style="margin:0;font-weight:600;font-size:1.375rem;line-height:1.2;letter-spacing:-0.01em">Wie mag erbij?</h2>
+      </div>
+      <ul style="margin:0;padding:0;list-style:none">
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#A8E07F;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">A</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Amir</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#C9A6F5;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">B</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Bo</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#7FD6E8;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">D</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Daan</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#E3A5E0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">E</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Elif</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#9DB8FF;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">F</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Fenna</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F29BC4;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">J</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Jip</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#D9C2A0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">K</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Kim</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F7B7A3;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">L</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Lotte</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="true" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F2A365;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">M</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Milan</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-accent);border-radius:50%;background:var(--kleur-accent);color:var(--kleur-achtergrond)">
+              <svg class="ic" width="18" height="18" stroke-width="3"><use href="#check"/></svg>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#B5C7F2;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">P</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Pepijn</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#8FE0D0;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">R</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Ravi</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="true" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#7ED3A5;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">S</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Sara</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-accent);border-radius:50%;background:var(--kleur-accent);color:var(--kleur-achtergrond)">
+              <svg class="ic" width="18" height="18" stroke-width="3"><use href="#check"/></svg>
+            </span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#FF9B8A;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">T</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Tess</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+        <li>
+          <button role="checkbox" aria-checked="false" style="display:flex;align-items:center;gap:14px;width:100%;min-height:62px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#F0C08A;color:var(--avatar-tekst);font-weight:600;font-size:1.3125rem;line-height:1">Y</span>
+            <b style="flex:1;min-width:0;font-weight:600;font-size:1.125rem">Youssef</b>
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:28px;height:28px;border:2px solid var(--kleur-rand);border-radius:50%;background:none;color:var(--kleur-achtergrond)"></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </main>
+  <nav aria-label="Tabs" style="position:sticky;bottom:0;z-index:3;flex:none;display:flex;margin-top:auto;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn)">
+    <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+    </button>
+    <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+    </button>
+    <button aria-label="Zoeken" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+    </button>
+    <button aria-label="Vrienden" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+      <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+    </button>
+    <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+      <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+    </button>
+  </nav>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

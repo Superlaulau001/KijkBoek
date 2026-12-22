@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vrienden: Activiteiten</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<div style="max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--kleur-achtergrond);color:var(--kleur-tekst);font-family:var(--font-tekst);font-size:1.0625rem;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh">
+  <main style="padding:6px 0 0">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Vrienden</h1>
+    <div role="tablist" aria-label="Vrienden" style="display:flex;gap:6px;padding:8px 14px 4px">
+      <button role="tab" aria-selected="true" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-tekst);color:var(--kleur-achtergrond);font-weight:500;font-size:1rem;line-height:1.3">Activiteiten</span>
+      </button>
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Chat</span>
+      </button>
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Groepen</span>
+      </button>
+      <button role="tab" aria-selected="false" style="flex:1 1 auto;display:grid;align-items:center;height:44px">
+        <span style="display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px 8px;border-radius:18px;background:var(--kleur-vlak-2);color:var(--kleur-tekst);font-weight:500;font-size:1rem;line-height:1.3">Ongelezen<span role="img" aria-label="er is iets nieuws" style="flex:none;width:8px;height:8px;border-radius:50%;background:var(--kleur-accent)"></span></span>
+      </button>
+    </div>
+    <div style="padding-bottom:30px">
+      <article style="margin-top:12px">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 20px 11px">
+          <button style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:44px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#F2A365;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">M</span>
+            <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Milan</b><span style="font-size:1rem;color:var(--kleur-tekst-zacht)">Zag deze film vanmiddag</span></span>
+          </button>
+          <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.5rem;line-height:1;color:var(--kleur-ander)"><svg class="ster" width="20" height="20" style="fill:currentColor"><use href="#ster"/></svg>4,4</span>
+        </div>
+        <button aria-label="Hotel Halfweg" style="display:block;width:100%">
+          <img src="../beeld/b-hotel.webp" alt="" style="display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;object-position:57% 50%">
+        </button>
+        <div style="display:flex;align-items:flex-start;gap:2px;padding:12px 12px 0 20px">
+          <div style="flex:1;min-width:0">
+            <b style="display:block;font-weight:600;font-size:1.375rem;line-height:1.15;letter-spacing:-0.01em">Hotel Halfweg</b>
+            <p style="font-family:var(--font-mens);font-style:italic;margin:5px 0 0;font-size:1.125rem;line-height:1.35">Kamer 9 vergeet ik nooit meer.</p>
+          </div>
+          <span style="display:flex;margin-top:-8px">
+            <button aria-label="Stuur Milan een bericht" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-tekst-zacht)">
+              <svg class="ic" width="24" height="24"><use href="#quote"/></svg>
+            </button>
+            <button aria-label="Hotel Halfweg op je kijklijst" aria-pressed="true" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-accent)">
+              <svg class="ic" width="26" height="26" stroke-width="2.4"><use href="#check"/></svg>
+            </button>
+          </span>
+        </div>
+      </article>
+      <article style="margin-top:22px">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 20px 11px">
+          <button style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:44px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#7ED3A5;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">S</span>
+            <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Sara</b><span style="font-size:1rem;color:var(--kleur-tekst-zacht)">Wil deze film zien</span></span>
+          </button>
+        </div>
+        <button aria-label="Maanpost" style="display:block;width:100%">
+          <img src="../beeld/b-maan.webp" alt="" style="display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;object-position:50% 50%">
+        </button>
+        <div style="display:flex;align-items:flex-start;gap:2px;padding:12px 12px 0 20px">
+          <div style="flex:1;min-width:0">
+            <b style="display:block;font-weight:600;font-size:1.375rem;line-height:1.15;letter-spacing:-0.01em">Maanpost</b>
+          </div>
+          <span style="display:flex;margin-top:-8px">
+            <button aria-label="Stuur Sara een bericht" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-tekst-zacht)">
+              <svg class="ic" width="24" height="24"><use href="#quote"/></svg>
+            </button>
+            <button aria-label="Maanpost op je kijklijst" aria-pressed="true" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-accent)">
+              <svg class="ic" width="26" height="26" stroke-width="2.4"><use href="#check"/></svg>
+            </button>
+          </span>
+        </div>
+      </article>
+      <article style="margin-top:22px">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 20px 11px">
+          <button style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:44px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#F29BC4;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">J</span>
+            <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Jip</b><span style="font-size:1rem;color:var(--kleur-tekst-zacht)">Zag deze film gisteren</span></span>
+          </button>
+          <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.5rem;line-height:1;color:var(--kleur-ander)"><svg class="ster" width="20" height="20" style="fill:currentColor"><use href="#ster"/></svg>2,6</span>
+        </div>
+        <button aria-label="Kermis in maart" style="display:block;width:100%">
+          <img src="../beeld/b-kermis.webp" alt="" style="display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;object-position:60% 50%">
+        </button>
+        <div style="display:flex;align-items:flex-start;gap:2px;padding:12px 12px 0 20px">
+          <div style="flex:1;min-width:0">
+            <b style="display:block;font-weight:600;font-size:1.375rem;line-height:1.15;letter-spacing:-0.01em">Kermis in maart</b>
+            <p style="font-family:var(--font-mens);font-style:italic;margin:5px 0 0;font-size:1.125rem;line-height:1.35">Te veel suikerspin, te weinig verhaal.</p>
+          </div>
+          <span style="display:flex;margin-top:-8px">
+            <span style="margin-right:4px"><span style="display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;font-size:1.0625rem;color:var(--kleur-jij)">jij <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.125rem;line-height:1;color:var(--kleur-jij)"><svg class="ster" width="15" height="15" style="fill:currentColor"><use href="#ster"/></svg>3,4</span></span></span>
+            <button aria-label="Stuur Jip een bericht" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-tekst-zacht)">
+              <svg class="ic" width="24" height="24"><use href="#quote"/></svg>
+            </button>
+          </span>
+        </div>
+      </article>
+      <article style="margin-top:22px">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 20px 11px">
+          <button style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:44px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#9DB8FF;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">F</span>
+            <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Fenna</b><span style="font-size:1rem;color:var(--kleur-tekst-zacht)">Maakte zondag een lijst</span></span>
+          </button>
+        </div>
+        <div style="display:flex;gap:3px">
+          <button aria-label="Mevrouw Okapi" style="flex:1;min-width:0;display:block">
+            <img src="../beeld/a-okapi.webp" alt="" style="display:block;width:100%;aspect-ratio:2 / 3;object-fit:cover">
+          </button>
+          <button aria-label="Duif negen" style="flex:1;min-width:0;display:block">
+            <img src="../beeld/a-duif.webp" alt="" style="display:block;width:100%;aspect-ratio:2 / 3;object-fit:cover">
+          </button>
+          <button aria-label="Een hond genaamd Dinsdag" style="flex:1;min-width:0;display:block">
+            <img src="../beeld/a-hond.webp" alt="" style="display:block;width:100%;aspect-ratio:2 / 3;object-fit:cover">
+          </button>
+          <button aria-label="Walvis op zolder" style="flex:1;min-width:0;display:block">
+            <img src="../beeld/a-walvis.webp" alt="" style="display:block;width:100%;aspect-ratio:2 / 3;object-fit:cover">
+          </button>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:4px;padding:12px 12px 0 20px">
+          <div style="flex:1;min-width:0">
+            <b style="display:block;font-weight:600;font-size:1.375rem;line-height:1.15;letter-spacing:-0.01em">Dieren die de baas zijn</b>
+            <p style="margin:4px 0 0;font-size:1rem;color:var(--kleur-tekst-zacht)">Lijst met 4 films</p>
+          </div>
+          <span style="margin-top:-8px">
+            <button aria-label="Stuur Fenna een bericht" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-tekst-zacht)">
+              <svg class="ic" width="24" height="24"><use href="#quote"/></svg>
+            </button>
+          </span>
+        </div>
+      </article>
+      <article style="margin-top:22px">
+        <div style="display:flex;align-items:center;gap:11px;padding:0 20px 11px">
+          <button style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;min-height:44px">
+            <span aria-hidden="true" style="display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#7FD6E8;color:var(--avatar-tekst);font-weight:600;font-size:1.125rem;line-height:1">D</span>
+            <span style="flex:1;min-width:0;line-height:1.25"><b style="display:block;font-weight:600;font-size:1.125rem">Daan</b><span style="font-size:1rem;color:var(--kleur-tekst-zacht)">Zag deze film zaterdag</span></span>
+          </button>
+          <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.5rem;line-height:1;color:var(--kleur-ander)"><svg class="ster" width="20" height="20" style="fill:currentColor"><use href="#ster"/></svg>3,3</span>
+        </div>
+        <button aria-label="Perron 5a" style="display:block;width:100%">
+          <img src="../beeld/b-perron.webp" alt="" style="display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;object-position:30% 50%">
+        </button>
+        <div style="display:flex;align-items:flex-start;gap:2px;padding:12px 12px 0 20px">
+          <div style="flex:1;min-width:0">
+            <b style="display:block;font-weight:600;font-size:1.375rem;line-height:1.15;letter-spacing:-0.01em">Perron 5a</b>
+            <p style="font-family:var(--font-mens);font-style:italic;margin:5px 0 0;font-size:1.125rem;line-height:1.35">Ik heb daarna mijn trein gemist.</p>
+          </div>
+          <span style="display:flex;margin-top:-8px">
+            <span style="margin-right:4px"><span style="display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;font-size:1.0625rem;color:var(--kleur-jij)">jij <span style="display:inline-flex;align-items:center;gap:4px;flex:none;font-weight:600;font-size:1.125rem;line-height:1;color:var(--kleur-jij)"><svg class="ster" width="15" height="15" style="fill:currentColor"><use href="#ster"/></svg>3,6</span></span></span>
+            <button aria-label="Stuur Daan een bericht" style="display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--kleur-tekst-zacht)">
+              <svg class="ic" width="24" height="24"><use href="#quote"/></svg>
+            </button>
+          </span>
+        </div>
+      </article>
+    </div>
+  </main>
+  <div style="position:sticky;bottom:0;z-index:3;margin-top:auto">
+    <nav aria-label="Tabs" style="bottom:0;z-index:3;flex:none;display:flex;padding:0 8px 14px;background:var(--kleur-achtergrond);border-top:1px solid var(--kleur-lijn);position:static;margin:0">
+      <button aria-label="Start" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#zoek"/></svg>
+      </button>
+      <button aria-label="Ontdek" style="flex:1;display:grid;place-items:center;height:50px;margin:-1px 0 0;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#ontdek"/></svg>
+      </button>
+      <button aria-label="Zoeken" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#browse"/></svg>
+      </button>
+      <button aria-label="Vrienden" aria-current="page" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid var(--kleur-accent);color:var(--kleur-tekst)">
+        <svg class="ic" width="25" height="25"><use href="#sociaal"/></svg>
+      </button>
+      <button aria-label="Profiel" style="flex:1;display:grid;place-items:center;height:50px;margin-top:-1px;border-top:3px solid transparent;color:var(--kleur-tekst-zacht)">
+        <svg class="ic" width="25" height="25"><use href="#profiel"/></svg>
+      </button>
+    </nav>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="browse" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="ontdek" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></symbol>
+<symbol id="profiel" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></symbol>
+<symbol id="sociaal" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="ster" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z"/></symbol>
+<symbol id="zoek" viewBox="0 0 24 24"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+</body>
+</html>

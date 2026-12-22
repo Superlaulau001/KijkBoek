@@ -1,0 +1,131 @@
+# Plan: het nieuwe ontwerp bouwen
+
+Opgesteld op 22 december 2026. Laurens koos het uiterlijk; dit plan zet het om in de app. Het is geschreven om in één keer door te werken, ook als het gesprek tussendoor automatisch wordt samengevat.
+
+**Gekozen:** extreem donkerblauw, Start met een Top 10 en KijkBoek favorites, film en profiel zoals getekend, Zoeken met kleurvakken, en Vrienden met vier knoppen (Activiteiten, Chat, Groepen, Ongelezen), een pagina Samen per vriend en een bioscoopzaal per groep.
+
+Dit plan gaat voor op oudere docs waar die iets anders zeggen over uiterlijk ([stijl.md](stijl.md) tot stap 1 klaar is, [ontwerp-fase2.md](ontwerp-fase2.md) voor de indeling van Vrienden). Voor gegevens, privacy en database blijven die docs gelden.
+
+## Zo werk je
+
+1. Lees dit bestand en [ontwerp/README.md](ontwerp/README.md). Kijk bij **Stand** welke stap de eerste zonder vinkje is.
+2. Lees van die stap alleen het stapbestand, de foto en HTML van dat scherm, en de code die erin genoemd wordt. Lees geen andere stappen vooruit en nooit `src/styles/oud.css` in zijn geheel.
+3. Bouw de stap. Ruim op wat je vervangt: oude klassen in `oud.css`, ongebruikte teksten, functies zonder gebruiker. Zoek elke klasse eerst op met `grep`; andere schermen gebruiken ze soms ook. Een heel bestand dat niemand meer gebruikt: `git rm` als dat mag (zie hieronder), anders laten staan en bij **Voor Laurens** zetten.
+4. Controleer (zie hieronder), en vergelijk elk scherm met de ontwerpfoto.
+5. Zet het vinkje bij **Stand** met de versie, schrijf eigen keuzes op bij **Eigen keuzes**, en commit.
+6. Begin meteen aan de volgende stap.
+
+Is het gesprek samengevat, of begin je opnieuw? Lees dan dit bestand weer, kijk naar `git log --oneline -15` en `git status --short`, en ga verder bij de eerste stap zonder vinkje. Half werk in `src/` hoort bij die stap.
+
+Wordt een opdracht geweigerd (door Laurens of door de automatische controle), doe hem dan niet op een andere manier: zet hem bij **Voor Laurens** en ga door met de rest.
+
+Loop je vast op iets kleins, kies dan de eenvoudigste oplossing die bij het ontwerp past en schrijf haar op. Lukt een onderdeel echt niet, laat dan de oude werkende versie staan, zet het bij **Voor Laurens** en ga door met de rest. Stop pas na stap 12.
+
+## Mag en mag niet
+
+| Mag zonder te vragen | Mag niet: zet het bij **Voor Laurens** |
+| --- | --- |
+| Lokaal committen op `fase1` | `git push` |
+| De zes lettertypebestanden uit stap 1 downloaden, als Laurens dat in de opdracht goedkeurde | Andere downloads, nieuwe dependencies |
+| Testserver op poort 5173, Chrome zonder venster, de iOS-simulator | `supabase db push`, SQL of functies op het testproject of het echte project |
+| `node tools/ios-native.mjs` | Vlaggen op afstand, of `vrienden`, `chat`, `groepen`, `reviews`, `melden` aanzetten in `src/flags.js` |
+| De twee PGlite-pakketten in de kladmap (stap 11, zie `tools/db-lokaal.mjs`) | Andere bestanden verwijderen, ook niet met een script. Uitzondering: tijdelijke bestanden die je zelf maakte in de kladmap |
+| Vervangen bronbestanden in `src/` en de oude lettertypen in `public/fonts/` weghalen met `git rm`, als Laurens dat in de opdracht goedkeurde. Ze blijven in de git-geschiedenis. | |
+
+Verder gelden alle regels uit [CLAUDE.md](../CLAUDE.md). De belangrijkste hier: gegevens ophalen, bewaren en rekenen nooit in een scherm; tekst altijd via `t()` in nl en en; kleuren en maten alleen in `tokens.css`; hooguit 300 regels per bestand; nooit een TMDB-score tonen; TMDB-logo, de TMDB-zin en "Bron: JustWatch" blijven; geen YouTube-speler; `.env` niet lezen; echte gegevens en foto's daarvan alleen in `backups/` of `Claude outputs/` (allebei niet in git).
+
+## Controleren
+
+Na elke bewerking in `src/`, `test/` of `tools/` met Edit of Write draaien check, tests en regels vanzelf. Na wijzigingen via de shell draai je ze zelf. Vóór elke commit, tegelijk:
+
+```bash
+npm run check & npm test & npm run regels & npm run build & wait
+```
+
+Per scherm:
+
+1. **Naast elkaar.** Maak foto's van de app (zie [ontwerp/README.md](ontwerp/README.md)) en leg ze naast de ontwerpfoto. Let op volgorde, maten, kleuren, lettergewicht en witruimte. Voeg nieuwe schermen toe aan `tools/rooktest/schermen.mjs`.
+2. **Twee talen.** Foto's ook met `--taal=en`: niets valt weg, geen melding "Tekst ontbreekt".
+3. **Randgevallen.** Leeg (nieuwe gebruiker), laden, geen internet, lange titel, film zonder poster, zelf toegevoegde film, `--breed=375`, `--breed=430`, en `--letters=130`.
+4. **Aanraken.** Vegen door een rij opent niets; raakvlakken minstens 44; terug komt uit waar je was, op dezelfde hoogte.
+5. **Rooktest.** Pas in `tools/rooktest/rook.mjs` de stappen aan van het scherm dat je veranderde. Draai hem na stap 4, 6, 9 en 12: 0 fouten en waarschuwingen. Teksten verschillen nu met opzet van de referentie; kijk of elk verschil bij het ontwerp hoort.
+
+Draai losse controles tegelijk en foto's in delen (`ALLEEN=…`), dan blijft een ronde rond een minuut.
+
+**Versie en commit.** Stap 1 is versie `12.0`; elke volgende stap die je in de app ziet één hoger (`12.1`, `12.2` …). Verhoog `VERSION` in `src/app.config.js`, draai `node tools/ios-native.mjs` en neem `ios/` en `capacitor.config.json` mee in de commit, net als bij eerdere versies. (Het projectbestand in `ios/` stond al gewijzigd: alleen een buildnummer van `npm run ios`.) Een grote stap mag meer commits hebben, als elke commit werkt.
+
+## Vaste keuzes
+
+Deze zijn genomen. Vraag er niet opnieuw naar.
+
+| Onderwerp | Keuze |
+| --- | --- |
+| Vrienden openen | Op **Activiteiten**, de eerste van de vier knoppen. Eén constante (`EERSTE_DEEL`) maakt er Chat van. |
+| Weg naar een vriend | Gesprek → tik op de kop → Samen. Ook vanaf een naam bij Activiteiten en in een groep. |
+| Weg naar een groep | Groepen → groep → zaal met daaronder de activiteit van de groep. De knop **Groepschat** opent het gesprek; de kop van dat gesprek leidt terug naar de zaal. |
+| Zaal | Hooguit drie rijen van vijf in beeld. Bij meer mensen rolt de zaal binnen zijn eigen vak; de activiteit eronder blijft staan. Eerst wie het laatst keek. |
+| Cijfer op een poster | Klein, doorzichtig, **linksboven**. |
+| Top 10 | De echte volgorde van TMDB deze week, ook films die je al zag. Het cijfer op de poster is dat van jou. |
+| KijkBoek favorites | Gemiddeld minstens 3,5 ster, 150 tot 1.500 stemmen, geen grote studio's, niets dat je al zag. De score zie je nergens. |
+| "Laatst gezien" | Weg van Start. Staat op Profiel. |
+| Demo of echt | De tekenfuncties zijn voor allebei dezelfde. De demo (`flags.vriendenDemo`) laat alles zien; de echte versie blijft achter `flags.vrienden`, `flags.chat` en `flags.groepen`. Laurens test in de iOS-app, dus niets alleen in `DEV`. |
+| Stemmen in een groepschat | Alleen in de demo. Voor echt: `docs/later.md`. |
+| Echte groepen | Migratie en code worden geschreven en lokaal getest, niet uitgerold. |
+| Openingsplaatjes van de webapp | `public/splash/*.png` blijven zoals ze zijn; opschrijven in `docs/later.md`. |
+| Oude lettertypebestanden | Weg in stap 1 als Laurens dat in de opdracht goedkeurde. Anders blijven ze staan. |
+
+## Stappen
+
+| Stap | Wat | Bestand |
+| --- | --- | --- |
+| 1 | Kleuren, letters, statusbalk, iOS-kleur, `docs/stijl.md` | [01-stijl](ontwerp/stappen/01-stijl.md) |
+| 2 | Tabbalk, balken, iconen, avatars, vensters met tabbalk | [02-onderdelen](ontwerp/stappen/02-onderdelen.md) |
+| 3 | Start | [03-start](ontwerp/stappen/03-start.md) |
+| 4 | Film | [04-film](ontwerp/stappen/04-film.md) |
+| 5 | Profiel | [05-profiel](ontwerp/stappen/05-profiel.md) |
+| 6 | Zoeken | [06-zoeken](ontwerp/stappen/06-zoeken.md) |
+| 7 | Vrienden: vier knoppen, Activiteiten, Chat, Ongelezen | [07-vrienden](ontwerp/stappen/07-vrienden.md) |
+| 8 | Gesprek, nieuw gesprek, Samen | [08-gesprek-en-samen](ontwerp/stappen/08-gesprek-en-samen.md) |
+| 9 | Groepen: zaal, activiteit, groepschat, nieuwe groep | [09-groepen](ontwerp/stappen/09-groepen.md) |
+| 10 | De echte versie achter de vlaggen | [10-echt](ontwerp/stappen/10-echt.md) |
+| 11 | Echte groepen: migratie en code, alleen lokaal getest | [11-groepen-echt](ontwerp/stappen/11-groepen-echt.md) |
+| 12 | Ontdek en de overige schermen, docs, eindcontrole | [12-afronden](ontwerp/stappen/12-afronden.md) |
+
+## Stand
+
+Zet per stap een vinkje met versie en datum.
+
+- [ ] 1 Stijl
+- [ ] 2 Onderdelen
+- [ ] 3 Start
+- [ ] 4 Film
+- [ ] 5 Profiel
+- [ ] 6 Zoeken
+- [ ] 7 Vrienden
+- [ ] 8 Gesprek en Samen
+- [ ] 9 Groepen
+- [ ] 10 Echte versie
+- [ ] 11 Echte groepen
+- [ ] 12 Afronden
+
+## Eigen keuzes
+
+Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, met de stap ervoor.
+
+## Voor Laurens
+
+Wat akkoord of een blik van Laurens vraagt. Vul aan tijdens het bouwen.
+
+- Alleen als het in de opdracht niet mocht: oude lettertypen weghalen (`public/fonts/lalezar*.*`, `kop-700.woff2`, `marquee-800.woff2`, `tekst-400.woff2`, `tekst-700.woff2`) en bronbestanden die niemand meer gebruikt.
+- `git push` van branch `fase1`.
+- Echte groepen uitrollen (migratie 24, eerst test en dan echt) en daarna de vlaggen.
+- Ontdek, Instellingen, inloggen en snel raten hebben alleen de nieuwe kleuren en letters. Wil Laurens daar ook ontwerpen voor?
+
+## Eindverslag
+
+Sluit af met één bericht, kort en in gewone taal:
+
+1. Wat er nu in de app zit, per tab één of twee zinnen, en hoe Laurens het op zijn iPhone bekijkt (`npm run ios`).
+2. Wat niet lukte of niet getest kon worden, eerlijk en met de reden.
+3. De eigen keuzes waar Laurens iets van moet vinden (hooguit vijf).
+4. De lijst **Voor Laurens**, met de eerste stap als vraag aan het eind.
