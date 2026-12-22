@@ -102,7 +102,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 5 Profiel (12.4, 22 december 2026)
 - [x] 6 Zoeken (12.5, 22 december 2026)
 - [x] 7 Vrienden (12.6, 22 december 2026)
-- [ ] 8 Gesprek en Samen
+- [x] 8 Gesprek en Samen (12.7, 22 december 2026)
 - [ ] 9 Groepen
 - [ ] 10 Echte versie
 - [ ] 11 Echte groepen
@@ -132,6 +132,11 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 7: in Chat staat een vriendverzoek onder de ongelezen gesprekken, zoals op de foto (het stapbestand zei bovenaan).
 - 7: tijden in de lijst zijn 'Gisteren' en 'Zondag', zoals op de foto (de afspraak zei 'gisteren' en 'zo').
 - 7: groepen staan in dezelfde volgorde als bij Chat: waar het laatst iets gezegd is, staat bovenaan.
+- 8: letters tussen de vrienden in Nieuw gesprek komen er pas vanaf 21 vrienden; bij minder staan ze er niet, zoals op de foto.
+- 8: bij een film in een gesprek opent het beeld de film; een tik op de titel laat de tijd en "Verwijderen" of "Melden" zien.
+- 8: "Begin over Get Out" zet de film klaar boven het tekstvak. Hij gaat pas weg als je op versturen tikt.
+- 8: de rij met vrienden in Samen begint met wie je koos. Kies je daarna een ander, dan blijft de volgorde staan, zodat de rij niet verspringt.
+- 8: delen vanaf het filmscherm opent in het voorbeeld meteen het gewone deelvenster van de telefoon, want sturen naar een verzonnen vriend heeft geen zin.
 
 ## Voor Laurens
 

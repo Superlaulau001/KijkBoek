@@ -9,7 +9,10 @@ import { lang } from '../../../core/i18n/index.js';
 import { META, want } from '../../../core/tmdb/meta.js';
 import { zaalVan } from '../../groepen/logic.js';
 import { ikPersoon } from '../ik.js';
+import { filmsVan } from './samen.js';
 
+/** Het is een voorbeeld: er gaat niets naar iemand anders. */
+export const voorbeeld = true;
 const UUR = 36e5, MIN = 6e4, DAG = 24 * UUR, PER = 10, MIJN_DAGEN = 30, MIJN_AANTAL = 5, FILM_IN_LAATSTE = 12;
 const MENSEN = new Map([...demo.mensen, demo.verzoek].map(p => [p.id, p])), OP_NAAM = new Map([...MENSEN.values()].map(p => [p.naam, p.id]));
 const TITELS = new Map(Object.values(demo.films).map(f => [f.id, f.t]));
@@ -49,7 +52,7 @@ const nu = () => (st ??= begin());
 export function vergeet() { st = null }
 
 // ---------- omzetten naar de gedeelde vormen ----------
-const persoon = id => {
+export const persoon = id => {
   if (id === 'jij') return ikPersoon();
   const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive };
 };
@@ -81,7 +84,14 @@ function groepVan(g) {
   return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), beheerder: g.beheerder, laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
 }
 const stemVan = s => s && { vraag: zeg(s.vraag), opties: s.opties.map(o => ({ filmId: o.filmId, titel: titelVan(o.filmId), stemmen: o.stemmen.map(persoon) })) };
-const bericht = b => ({ id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false });
+/** Wat deze persoon van een film vond, als dat bekend is (bij een film in een gesprek). */
+function kijkVan(wie, filmId) {
+  if (!filmId) return null;
+  if (wie === 'jij') { const d = docOf(filmId); return d?.logs.length && d.rating ? { r: d.rating, citaat: '' } : null }
+  const a = nu().doen.find(x => x.wie === wie && x.filmId === filmId && x.soort === 'gezien');
+  return a ? { r: a.r, citaat: zeg(a.citaat) } : null;
+}
+const bericht = b => ({ kijk: kijkVan(b.van, b.filmId), id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false });
 /** De laatste film waar het in dit gesprek over ging: gestuurd, of vooraan bij een stemming. */
 function filmIn(b) {
   for (const x of b.slice(-FILM_IN_LAATSTE).reverse()) {
@@ -107,13 +117,22 @@ export const verzoeken = () => nu().verzoeken.map(persoon);
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
   const c = nu().gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
-  return { stand: 'ok', info: rij(c), kanSturen: true, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
+  return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
 export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.groep).map(c => c.groep) });   // zelfde volgorde als Chat
 export function groep(id) {
   const g = nu().groepen.find(x => x.id === id);
   return g ? { stand: 'ok', ...groepVan(g), items: doenVan(new Set(g.leden)), meer: false } : { stand: 'weg', groep: null, zaal: [], items: [], meer: false };
 }
+/** Alles van een vriend, om naast jouw films te leggen. */
+export function samen(id) {
+  const s = nu(), p = persoon(id); if (!p || !p.vriend) return { stand: 'weg', persoon: p || null };
+  const doen = s.doen.filter(a => a.wie === id).map(activiteit);
+  return { stand: 'ok', persoon: p, sinds: s.vrienden.get(id), ...filmsVan(id, store.films.all(), demo.samenFilms, doen, s.start),
+    lijsten: doen.filter(a => a.lijst).map(a => a.lijst), reviews: doen.filter(a => a.soort === 'gezien' && a.citaat).sort(nieuwsteEerst) };
+}
+/** De laatste film die een vriend zag, om een gesprek over te beginnen. */
+export const laatsteFilm = id => doenVan(new Set([id])).find(a => a.soort === 'gezien') || null;
 /** Wat je vrienden van deze film vonden (filmscherm). */
 export const overFilm = filmId => doenVan(new Set(nu().vrienden.keys())).filter(a => a.soort === 'gezien' && a.filmId === filmId);
 
@@ -139,6 +158,8 @@ export function openMet(persoonId) {
 export function accepteer(id) { const s = nu(); if (!s.verzoeken.includes(id)) return WEG; s.verzoeken = s.verzoeken.filter(x => x !== id); s.vrienden.set(id, iso(new Date())); return klaar() }
 export function weiger(id) { const s = nu(); s.verzoeken = s.verzoeken.filter(x => x !== id); return klaar() }
 export function ontvriend(id) { const s = nu(); if (!s.vrienden.delete(id)) return WEG; s.gesprekken = s.gesprekken.filter(c => c.met !== id); return klaar() }
+/** Blokkeren is in het voorbeeld hetzelfde als ontvrienden: je ziet deze persoon niet meer. */
+export const blokkeer = ontvriend;
 /** Jouw stem: nog eens op dezelfde = weg, op een andere = verplaatsen. */
 export function stem(id, berichtId, filmId) {
   const s = gesprekMet(id)?.b.find(b => b.id === berichtId)?.stem; if (!s) return WEG;

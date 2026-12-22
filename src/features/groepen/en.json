@@ -6,5 +6,6 @@
     "other": "{n} people"
   },
   "zag": "{n}, {naam} watched {t}",
-  "jijZag": "{n}, you watched {t}"
+  "jijZag": "{n}, you watched {t}",
+  "meer": "More about {naam}"
 }

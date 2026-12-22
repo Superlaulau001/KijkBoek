@@ -53,5 +53,33 @@
   "geenKop": "No conversations yet",
   "geenUitleg": "Start one with the pen at the bottom right.",
   "bij": "You are all caught up",
-  "bijUitleg": "New messages show up here by themselves."
+  "bijUitleg": "New messages show up here by themselves.",
+  "voorbeeld": "Example: nothing is actually sent.",
+  "allebei": {
+    "one": "1 film you both saw",
+    "other": "{n} films you both saw"
+  },
+  "nieuwStreep": {
+    "one": "1 new",
+    "other": "{n} new"
+  },
+  "gesprek": "Chat",
+  "nooit": "You have never written to {naam}.",
+  "beginOver": "Start with {t}.",
+  "groepLeeg": "Nobody has written anything here yet.",
+  "naarFilm": "{t}, go to the film",
+  "opKijklijst": "On your watchlist",
+  "stemOp": "Vote for {t}",
+  "verwijder": "Delete",
+  "filmSturen": "Send a film",
+  "filmWeg": "Do not send {t}",
+  "laatstGezien": "Recently watched",
+  "zoekFilm": "Search for a film",
+  "zoekEenFilm": "Search for a film to send.",
+  "zoekOffline": "No internet. Only your own films are being searched.",
+  "zoekVriend": "Search a friend or username",
+  "niemand": "Nobody found with that name.",
+  "nieuweGroep": "New group",
+  "metCode": "Add a friend with a code",
+  "uitnodigen": "Invite friends"
 }

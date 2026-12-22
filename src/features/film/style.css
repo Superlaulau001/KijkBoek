@@ -1,6 +1,6 @@
 /* Filmscherm: affiche met titel ernaast, je kijkbeurten als tijdlijn, en daaronder alles over de film. */
 .panel.kaal { height: 100%; max-height: none; border-radius: 0; padding-top: 0; }
-html.kbd .panel.kaal { height: calc(100% - var(--kbd)); }
+html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 
 /* knoppen bovenaan: blijven staan als je verder leest */
 .fbalk { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; margin: 0 calc(-1 * var(--zij)); padding: max(var(--veilig-boven), 8px) 8px 0; background: var(--kleur-achtergrond); }

@@ -7,7 +7,7 @@
 import { flags } from '../../flags.js';
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, openSheet, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
+import { show, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
 import { S } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -21,8 +21,11 @@ import { bijUitloggen } from '../../core/sessie.js';
 import { drawGesprek, drawChatKies, zetBerichten, zetChats, zetChatsTeller, conceptTekst, leegInvoer, foutTekst } from './screen.js';
 import { bron } from '../vrienden/bron.js';
 import { echtAan } from '../vrienden/echt-logic.js';
-import { esc } from '../../core/format.js';
+import { drawGesprek as nieuwGesprek, zetBerichten as nieuweBerichten } from './gesprek-screen.js';
+import { drawChatKies as drawKies, zetNieuw } from './nieuw-screen.js';
+import { openGesprek, verstuur } from './gesprek-actions.js';
 import './style.css';
+import './gesprek.css';
 
 addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
 bijUitloggen(vergeetChat);
@@ -35,16 +38,18 @@ opWijziging(() => {
   if (S.tab === 'sociaal') { zetChats(); zetChatsTeller() }
 });
 
-registerSheet('gesprek', d => { if (echtAan()) return drawGesprek(d); const i = bron().gesprek(d.id).info; openSheet(`<h3 class="mq">${esc(i.groep?.naam || i.met.naam)}</h3>`); bron().gelezen(d.id) });   // tijdelijk, tot stap 8
+registerSheet('gesprek', d => (echtAan() ? drawGesprek(d) : nieuwGesprek(d)));
 registerSheet('chatKies', desc => {
+  if (!echtAan()) return drawKies(desc);
   if (vriendenOmMeeTeChatten() === undefined && !desc.laadt) { desc.laadt = true; haalVriendenOp().then(() => { if (topS() === desc) keepTop() }) }
   drawChatKies(desc, vriendenOmMeeTeChatten());
 });
-registerSheetRefresh('gesprek', () => { const d = openGesprekDesc(); if (d) zetBerichten(d) });   // posters en titels binnen
-registerSheetRefresh('chatKies', keepTop);
+registerSheetRefresh('gesprek', () => { const d = openGesprekDesc(); if (d) (echtAan() ? zetBerichten : nieuweBerichten)(d) });   // posters en titels binnen
+registerSheetRefresh('chatKies', d => (echtAan() ? keepTop() : zetNieuw(d)));
 
 /** Het gesprek met deze vriend openen (en eventueel meteen een film sturen). */
 async function chatMet(naam, filmId = null) {
+  if (!echtAan()) { openGesprek(naam, { vervang: ['nieuwGesprek', 'chatKies'].includes(topS()?.k) }); if (filmId != null) { bron().stuur(topS().id, { filmId }); feedback('bericht-uit') } return }
   const r = await openMet(naam, weergavenaamVan(naam));
   if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)); return }
   const vervang = topS()?.k === 'chatKies';
@@ -88,10 +93,10 @@ registerActions({
 // Typen: Enter = versturen (Shift+Enter = nieuwe regel); het veld groeit mee tot een paar regels (max-height in style.css).
 document.addEventListener('keydown', e => {
   if (e.target?.id !== 'ch-tekst' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-  e.preventDefault(); verstuurInvoer();
+  e.preventDefault(); if (echtAan()) verstuurInvoer(); else verstuur();
 });
 document.addEventListener('input', e => {
-  if (e.target?.id !== 'ch-tekst') return;
+  if (e.target?.id !== 'ch-tekst' || !echtAan()) return;
   const el = e.target, d = openGesprekDesc(); if (d) d.concept = el.value;
   el.style.height = ''; el.style.height = el.scrollHeight + 'px';   // de grens staat in de stijl (--chat-invoer-max)
 });

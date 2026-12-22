@@ -51,18 +51,21 @@ function navAnim(dir) {
   clearTimeout(navAnim.t); navAnim.t = setTimeout(() => p.classList.remove('navin', 'navback'), 460);
 }
 
+/** Waar een scherm begint: bovenaan, of onderaan als het zelf desc.onder zet (een gesprek). */
+const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
+
 /** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
 export function show(desc, { replace = false, fresh = false } = {}) {
   const push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
   if (replace) stack.pop();
   if (push) stack[stack.length - 1].sc = $('#panel').scrollTop;
-  stack.push(desc); drawTop(); stopScroll($('#panel'), 0);
+  stack.push(desc); drawTop(); stopScroll($('#panel'), plek(desc));
   if (push) navAnim('navin');
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), d.sc || 0); navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback') }
 
 /** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }

@@ -53,5 +53,33 @@
   "geenKop": "Nog geen gesprekken",
   "geenUitleg": "Begin er een met de pen rechtsonder.",
   "bij": "Je bent helemaal bij",
-  "bijUitleg": "Nieuwe berichten komen vanzelf hier."
+  "bijUitleg": "Nieuwe berichten komen vanzelf hier.",
+  "voorbeeld": "Voorbeeld: er wordt niets verstuurd.",
+  "allebei": {
+    "one": "1 film allebei gezien",
+    "other": "{n} films allebei gezien"
+  },
+  "nieuwStreep": {
+    "one": "1 nieuw",
+    "other": "{n} nieuw"
+  },
+  "gesprek": "Gesprek",
+  "nooit": "Je hebt {naam} nog nooit geschreven.",
+  "beginOver": "Begin over {t}.",
+  "groepLeeg": "Nog niemand schreef hier iets.",
+  "naarFilm": "{t}, naar de film",
+  "opKijklijst": "Op je kijklijst",
+  "stemOp": "Stem op {t}",
+  "verwijder": "Verwijderen",
+  "filmSturen": "Stuur een film",
+  "filmWeg": "{t} niet meesturen",
+  "laatstGezien": "Laatst gezien",
+  "zoekFilm": "Zoek een film",
+  "zoekEenFilm": "Zoek een film om te sturen.",
+  "zoekOffline": "Geen internet. Je zoekt nu alleen in je eigen films.",
+  "zoekVriend": "Zoek een vriend of gebruikersnaam",
+  "niemand": "Niemand gevonden met die naam.",
+  "nieuweGroep": "Nieuwe groep",
+  "metCode": "Vriend toevoegen met een code",
+  "uitnodigen": "Vrienden uitnodigen"
 }

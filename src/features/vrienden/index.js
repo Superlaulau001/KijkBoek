@@ -5,7 +5,7 @@ import { APP_NAME, APP_LINK } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, back, openSheet, topS, keepTop, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
+import { show, back, naar, topS, keepTop, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
 import { S, buildTab } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -22,12 +22,14 @@ import { viewEcht, zetZoekUitkomst, drawVriendCode, codeWaarde, drawGeblokkeerde
 import { laadProfielVan, vergeetProfielVan, profielVanStand, EERST, MEER, vergeetAlles as vergeetProfielen } from './profielvan-logic.js';
 import { drawVriend, drawLijstVan, drawReviewsVan } from './profielvan-screen.js';
 import { laadActiviteit, meerActiviteit, vergeetActiviteitVan, vergeetActiviteit } from './activiteit-logic.js';
-import { bron } from './bron.js';
-import { esc } from '../../core/format.js';
+import { drawSamen } from './samen-screen.js';
+import { drawVriendLijst } from './alles-screen.js';
+import './samen-actions.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { zetActiviteit } from './activiteit-screen.js';
 import { zetChats } from '../chat/screen.js';
 import './style.css';
+import './samen.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
 bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); vergeetDemo() });
@@ -42,8 +44,8 @@ registerTab({
   // nieuwe filmgegevens (posters, titels): alleen het blok activiteit bijwerken, zodat typen in het zoekveld doorgaat
   refresh: () => (echtAan() ? (zetActiviteit(), zetChats()) : herteken())
 });
-registerSheet('vriend', desc => (echtAan() ? drawVriend(desc, hertekenSheet) : openSheet(`<h3 class="mq">${esc(bron().vrienden().lijst.find(p => p.id === desc.naam)?.naam)}</h3>`)));   // tijdelijk, tot stap 8
-registerSheet('lijstVan', drawLijstVan);
+registerSheet('vriend', desc => (echtAan() ? drawVriend(desc, hertekenSheet) : drawSamen(desc)));
+registerSheet('lijstVan', desc => (echtAan() ? drawLijstVan : drawVriendLijst)(desc));
 registerSheet('reviewsVan', drawReviewsVan);
 // TMDB-gegevens (posters, titels) binnen: profiel en lijst opnieuw tekenen
 ['vriend', 'lijstVan', 'reviewsVan'].forEach(k => registerSheetRefresh(k, keepTop));
@@ -69,7 +71,7 @@ async function doe(werk, klaarTekst, wie) {
 
 registerAttrs({
   soc: (b, e, v) => kiesDeel(v),
-  vriend: (b, e, v) => show({ k: 'vriend', naam: v }),
+  vriend: (b, e, v) => naar({ k: 'vriend', naam: v }),
   async vrVraag(b, e, v) {
     const r = await doe(() => vraag(v), null, v);
     if (r.ok) toast(t('vrienden.echt.klaar.' + (r.persoon.status === 'vrienden' ? 'vrienden' : 'verstuurd'), { naam: r.persoon.weergavenaam }));
@@ -79,7 +81,7 @@ registerAttrs({
   vrIn: (b, e, v) => doe(() => verwijder(v), 'ingetrokken', v),
   vrDeblok: (b, e, v) => doe(() => deblokkeerPersoon(v), 'gedeblokkeerd', v),
   // profiel van een ander (S3)
-  pvSort(b, e, v) { const d = topS(); if (d && d.k === 'vriend') { d.sort = v; d.n = 0; keepTop() } },
+  pvSort(b, e, v) { const d = topS(); if (d && (d.k === 'vriend' || d.k === 'vanVriend')) { d.sort = v; d.n = 0; keepTop() } },
   pvLijst(b, e, v) { const d = topS(); if (d && d.k === 'vriend') show({ k: 'lijstVan', naam: d.naam, id: v }) }
 });
 
@@ -92,7 +94,7 @@ registerActions({
   vriendenOpnieuw: () => { laadOpnieuw(herteken); laadActiviteit(zetActiviteit, { opnieuw: true }); herteken() },
   vrActMeer: () => meerActiviteit(zetActiviteit),
   vriendCode: () => show({ k: 'vriendCode' }),
-  pvMeer() { const d = topS(); if (d && d.k === 'vriend') { d.n = (d.n || EERST) + MEER; keepTop() } },
+  pvMeer() { const d = topS(); if (d && (d.k === 'vriend' || d.k === 'vanVriend')) { d.n = (d.n || EERST) + MEER; keepTop() } },
   pvReviews() { const d = topS(); if (d && d.k === 'vriend') show({ k: 'reviewsVan', naam: d.naam, weergavenaam: profielVanStand(d.naam).profiel?.weergavenaam }) },
   pvReviewsMeer() { const d = topS(); if (d && d.k === 'reviewsVan') { d.n = (d.n || 50) + 50; keepTop() } },
   pvOpnieuw() { const d = topS(); if (d && d.k === 'vriend') { laadProfielVan(d.naam, hertekenSheet, { opnieuw: true }); keepTop() } },

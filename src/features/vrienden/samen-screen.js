@@ -1,18 +1,60 @@
-// 'Samen gezien': affiche met daarnaast jouw cijfer (gekleurde ster) en die van je vrienden (witte ster) (samen.js kiest de film).
-import { esc } from '../../core/format.js';
-import { t } from '../../core/i18n/index.js';
-import { docOf } from '../../core/films.js';
-import { scoreBadge } from '../../ui/stars.js';
-import { sterrenTekst } from '../../ui/affiche.js';
+// Samen: jij en een vriend naast elkaar (het venster 'vriend'). Alleen tekenen; rekenen: samen-logic.js. desc: {naam: id, rij: [id]}
+import { esc, fmtR } from '../../core/format.js';
+import { $ } from '../../core/dom.js';
+import { openSheet } from '../../core/sheets.js';
+import { t, locale } from '../../core/i18n/index.js';
+import { avatar, persoonKleur } from '../../ui/avatar.js';
+import { affiche } from '../../ui/affiche.js';
+import { kopBalk, sectieKop } from '../../ui/balk.js';
+import { svg } from '../../ui/icon.js';
 import { bigPoster } from '../film/parts.js';
-import { samenFilm } from './samen.js';
+import { bron } from './bron.js';
+import { ikPersoon } from './ik.js';
+import { opLijn } from './samen-logic.js';
+import { samenStand } from './samen-data.js';
+import { cirkelsHtml } from './cirkels-screen.js';
+import { titelBij } from './alles-screen.js';
+import { standHtml } from './stand.js';
 
-const mijnCijfer = id => { const d = docOf(id); return d && d.logs.length ? d.rating : null };
+const tk = (k, v) => t('vrienden.sam.' + k, v);
+const maand = d => new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(new Date(d));
+const p1 = x => Math.round(x * 10) / 10 + '%';
 
-/** → {html, id} (html leeg als er nog geen cijfers van vrienden zijn). titel(id) → de titel van de film. */
-export function samenBlok(items, titel) {
-  const s = samenFilm(items, mijnCijfer); if (!s) return { html: '', id: null };
-  const rijen = [...(s.mijn ? [{ naam: t('vrienden.samenJij'), r: s.mijn, jij: true }] : []), ...s.vrienden], ti = titel(s.id);
-  return { id: s.id, html: `<button class="samen" data-open="${s.id}"><span class="samenpo">${bigPoster(s.id, ti, 'w500')}</span>
-    <span class="samentekst"><b>${esc(ti)}</b>${rijen.map(x => `<span class="samenrij"><span>${esc(x.naam)}</span><span aria-hidden="true">${scoreBadge(x.r, !x.jij)}</span><span class="vo">${sterrenTekst(x.r)}</span></span>`).join('')}</span></button>` };
+function kop(p, sinds) {
+  const ik = ikPersoon(), naam = esc(p.naam);
+  return kopBalk({ teken: `<span class="stwee">${avatar(ik.naam, 'jij', { jij: true })}${avatar(p.naam, p.id)}</span>`, titel: tk('titel', { naam }), onder: sinds ? esc(tk('sinds', { w: maand(sinds) })) : '',
+    rechts: { attr: `data-persoon-menu="${esc(p.id)}"`, label: esc(tk('menu', { naam: p.naam })) } });
+}
+/** Al je vrienden naast elkaar. De eerste keer staat de gekozene vooraan; daarna blijft de volgorde staan. */
+function wieHtml(d) {
+  const lijst = bron().vrienden().lijst; if (lijst.length < 2) return '';
+  d.rij ??= [d.naam, ...lijst.map(p => p.id).filter(id => id !== d.naam)];
+  const wie = d.rij.map(id => lijst.find(p => p.id === id)).filter(Boolean);
+  return `<div class="hscroll swie" role="tablist" aria-label="${tk('wie')}">${wie.map(p => `<button role="tab" aria-selected="${p.id === d.naam}" data-samen-met="${esc(p.id)}"><span>${avatar(p.naam, p.id, { maat: 46 })}</span>${esc(p.naam)}</button>`).join('')}</div>`;
+}
+/** Een film met jullie cijfers op één lijn van 0,5 tot 5 sterren. samen = de twee stippen vallen op elkaar. */
+function lijnRij(x, p, samen) {
+  const titel = titelBij(x), a = opLijn(x.jij), b = opLijn(x.ander), laag = Math.min(a, b), hoog = Math.max(a, b), jijLaag = x.jij < x.ander;
+  const cijfer = (r, plek, jij, kant = '') => `<b class="${jij ? 'jij' : ''}${kant}" style="left:${p1(plek)}">${fmtR(r)}</b>`;
+  const stip = samen ? `<i class="stip twee${jijLaag ? ' om' : ''}" style="left:${p1((a + b) / 2)}"></i>` : `<i class="stip jij" style="left:${p1(a)}"></i><i class="stip" style="left:${p1(b)}"></i>`;
+  const gelijk = a === b ? ' gelijk' : '';
+  const cijfers = samen ? cijfer(x.jij, a, true, (jijLaag ? ' links' : ' rechts') + gelijk) + cijfer(x.ander, b, false, (jijLaag ? ' rechts' : ' links') + gelijk) : cijfer(x.jij, a, true) + cijfer(x.ander, b, false);
+  return `<li><button data-open="${x.id}">${bigPoster(x.id, titel, 'w154')}<span class="vo">${esc(titel)}</span></button><div class="slijn" role="img" aria-label="${esc(tk('paar', { t: titel, a: fmtR(x.jij), b: fmtR(x.ander), naam: p.naam }))}"><i class="tussen" style="left:${p1(laag)};width:${p1(hoog - laag)}"></i>${stip}${cijfers}</div></li>`;
+}
+const lijnen = (kopTekst, rijen, p, samen) => (rijen.length ? `${sectieKop(kopTekst)}<ul class="slijnen" style="--c:${persoonKleur(p)}">${rijen.map(x => lijnRij(x, p, samen)).join('')}</ul>` : '');
+const film = (id, r) => { const titel = titelBij({ id }); return `<button data-open="${id}">${affiche(bigPoster(id, titel), r, true)}<span class="vo">${esc(titel)}</span></button>` };
+const alleRij = (soort, n, id) => (n ? `<button data-alles="${soort}|${esc(id)}"><span>${tk(soort)}</span><small>${n}</small>${svg('chev', 2.2)}</button>` : '');
+
+export function drawSamen(d) {
+  const s = samenStand(d.naam), p = s.persoon;
+  if (s.stand !== 'ok') return openSheet(`${p ? kop(p) : kopBalk({ titel: '' })}${p && s.stand === 'weg' ? `<p class="vstand">${esc(tk('geenVriend', { naam: p.naam }))}</p>` : standHtml(s, f => t('vrienden.echt.fout.' + f), 'samenOpnieuw') || `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`}`, { kaal: true, tabs: true });
+  const { som } = s, naam = p.naam, x = $('.swie')?.scrollLeft || 0;
+  const alles = alleRij('films', s.ander.length, p.id) + alleRij('reviews', s.reviews.length, p.id) + alleRij('lijsten', s.lijsten.length, p.id);
+  openSheet(`${kop(p, s.sinds)}${cirkelsHtml(som, p)}${wieHtml(d)}
+    ${lijnen(tk('botsen'), som.botsen, p, false)}${lijnen(tk('eens'), som.eens, p, true)}
+    ${som.kijken.length ? `${sectieKop(tk('kijken'), `<span>${tk('kijkenBij')}</span>`)}<div class="skijk">${som.kijken.map(id => film(id)).join('')}</div>
+      <button class="btn pri svraag" data-act="samenVraag">${svg('quote', 2.1)}<span>${esc(tk('vraag', { naam }))}</span></button>` : ''}
+    ${som.raadt.length ? `${sectieKop(esc(tk('raadt', { naam })))}<div class="hscroll sraadt">${som.raadt.map(f => film(f.id, f.r)).join('')}</div>` : ''}
+    ${alles ? `${sectieKop(esc(tk('alles', { naam })))}<div class="salles">${alles}</div>` : ''}`, { kaal: true, tabs: true });
+  const rij = $('.swie'); if (rij) rij.scrollLeft = x;
 }

@@ -6,12 +6,16 @@ import { esc } from '../core/format.js';
 /** Aantal kleuren: --avatar-1 … --avatar-16 in styles/tokens.css. */
 export const AVATAR_KLEUREN = 16;
 
-/** Vaste kleur (1 … 16) voor een id: altijd dezelfde, op elk toestel (FNV-1a-hash, geen toeval). */
-export function avatarKleur(id) {
+/** Vast getal bij een tekst: altijd hetzelfde, op elk toestel (FNV-1a-hash, geen toeval). */
+export function hashVan(tekst) {
   let h = 0x811c9dc5;
-  for (const c of String(id ?? '')) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
-  return (h % AVATAR_KLEUREN) + 1;
+  for (const c of String(tekst ?? '')) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }
+  return h;
 }
+/** Vaste kleur (1 … 16) voor een id. */
+export const avatarKleur = id => (hashVan(id) % AVATAR_KLEUREN) + 1;
+/** De kleur van een persoon als CSS-waarde: geel voor jou, anders zijn vaste kleur. */
+export const persoonKleur = p => (p.jij ? 'var(--kleur-jij)' : `var(--avatar-${avatarKleur(p.id)})`);
 
 /** Eerste letter als hoofdletter; ook goed bij emoji en andere tekens van twee codes. Leeg → '?'. */
 export const eersteLetter = naam => (Array.from(String(naam ?? '').trim())[0] || '?').toLocaleUpperCase();

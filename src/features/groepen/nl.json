@@ -6,5 +6,6 @@
     "other": "{n} mensen"
   },
   "zag": "{n}, {naam} zag {t}",
-  "jijZag": "{n}, jij zag {t}"
+  "jijZag": "{n}, jij zag {t}",
+  "meer": "Meer over {naam}"
 }

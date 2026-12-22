@@ -1,0 +1,29 @@
+/* Samen: twee cirkels, met wie je vergelijkt, en jullie cijfers op een lijn. Alleen variabelen uit src/styles/tokens.css. */
+.stwee { flex: none; display: flex; } .stwee .av + .av { margin-left: -12px; box-shadow: 0 0 0 3px var(--kleur-achtergrond); }
+.cirkels { margin: 6px calc(-1 * var(--zij)) 0; } .cirkels svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.cirkels text { fill: var(--avatar-tekst); font-size: 16px; font-weight: 500; text-anchor: middle; } .cirkels .cn { font-size: 44px; font-weight: 600; }
+.cjij { fill: var(--kleur-jij); } .cander { fill: var(--c); } .cdeel { fill: var(--kleur-ander); stroke: var(--kleur-achtergrond); stroke-width: 4; }
+.clegenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin: 10px var(--zij) 0; padding: 0; list-style: none; } .clegenda li { display: flex; align-items: center; gap: 7px; } .clegenda i { width: 13px; height: 13px; border-radius: 50%; }
+.cniets { margin: 16px 0 0; color: var(--kleur-tekst-zacht); text-align: center; }
+.swie.hscroll { display: flex; gap: 6px; margin: 0 calc(-1 * var(--zij)); padding: 12px 14px 0; }
+.swie button { flex: none; width: 68px; overflow: hidden; color: var(--kleur-tekst-zacht); font-size: 1rem; line-height: 1.25; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.swie button > span { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 3px; border: 3px solid transparent; border-radius: 50%; } .swie [aria-selected="true"] { color: var(--kleur-tekst); font-weight: 600; } .swie [aria-selected="true"] > span { border-color: var(--kleur-tekst); }
+.slijnen { margin: 0; padding: 0; list-style: none; } .skop:has(+ .slijnen) { margin-bottom: 0; }
+.slijnen li { display: flex; align-items: center; gap: 20px; margin-top: 12px; } .slijnen button { position: relative; flex: none; } .slijnen .po { width: 58px; height: 87px; border-radius: 5px; }
+.slijn { position: relative; flex: 1; height: 46px; margin-right: 12px; } .slijn::before { content: ""; position: absolute; inset: 34px 0 auto; height: 3px; border-radius: 2px; background: var(--kleur-lijn); }
+.tussen { position: absolute; top: 34px; height: 3px; background: var(--kleur-rand); }
+.stip { position: absolute; top: 27px; width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--kleur-achtergrond); } .stip.jij { background: var(--kleur-jij); }
+.stip.twee { background: linear-gradient(90deg, var(--c) 50%, var(--kleur-jij) 50%); } .stip.om { background: linear-gradient(90deg, var(--kleur-jij) 50%, var(--c) 50%); }
+.slijn b { position: absolute; top: 0; transform: translateX(-50%); color: var(--c); font-weight: 600; font-size: 1.125rem; line-height: 1; } .slijn b.jij { color: var(--kleur-jij); }
+.slijn b.links { transform: translateX(calc(-100% + 1px)); } .slijn b.rechts { transform: translateX(2px); } .slijn b.links.gelijk { transform: translateX(calc(-100% - 3px)); } .slijn b.rechts.gelijk { transform: translateX(3px); }
+.skijk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .skijk .po, .sraadt .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; }
+.svraag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; } .svraag svg { width: 23px; height: 23px; }
+.sraadt.hscroll { display: flex; gap: 8px; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); } .sraadt button { flex: none; width: 104px; } .sraadt .po { border-radius: 5px; }
+.salles { margin-top: -7px; } .salles button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; font-size: 1.125rem; text-align: left; } .salles button + button { border-top: 1px solid var(--kleur-lijn); }
+.salles span { flex: 1; } .salles small { color: var(--kleur-tekst-zacht); font-size: 1rem; } .salles svg { width: 20px; height: 20px; margin-right: -6px; color: var(--kleur-rand); }
+/* Alles van een vriend */
+.vvan { padding-top: 4px; } .vvan ul { margin: 0; padding: 0; list-style: none; }
+.vreviews li { display: flex; gap: 14px; margin-top: 18px; } .vreviews .po { width: 58px; height: 87px; border-radius: 5px; } .vreviews li > div:last-child { flex: 1; min-width: 0; }
+.vreviews b { display: block; font-weight: 600; font-size: 1.1875rem; line-height: 1.2; } .vreviews div > span { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .vreviews small { color: var(--kleur-tekst-zacht); font-size: 1rem; } .vreviews .citaat { display: block; margin-top: 6px; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; }
+.vlijsten button { display: block; width: 100%; margin-top: 18px; text-align: left; } .vlijsten b { display: block; margin-top: 9px; font-weight: 600; font-size: 1.1875rem; } .vlijsten small { color: var(--kleur-tekst-zacht); font-size: 1rem; }
+.lposters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 6px; overflow: hidden; } .lposters .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }

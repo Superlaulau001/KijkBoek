@@ -1,0 +1,62 @@
+// Berichten in een gesprek of groepschat: tekst, een film, een stemming. Alleen tekenen (rekenen: gesprek-logic.js).
+import { esc } from '../../core/format.js';
+import { t, locale } from '../../core/i18n/index.js';
+import { docOf } from '../../core/films.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { avatar, persoonKleur } from '../../ui/avatar.js';
+import { cijferTekst } from '../../ui/stars.js';
+import { svg } from '../../ui/icon.js';
+import { bigPoster, breedBeeld } from '../film/parts.js';
+import { meldKnop } from '../melden/screen.js';
+
+const tk = (k, v) => t('chat.' + k, v), DAG = 864e5;
+const klok = ms => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(ms);
+const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
+/** 'Vandaag', 'Gisteren', 'Zondag', en na een week '12 december'. */
+function dagTekst(ms) {
+  const dagen = Math.round((new Date().setHours(12, 0, 0, 0) - new Date(ms).setHours(12, 0, 0, 0)) / DAG);
+  if (dagen < 2) return tk(dagen === 1 ? 'gisteren' : 'vandaag');
+  return hoofd(new Intl.DateTimeFormat(locale(), dagen < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }).format(ms));
+}
+const tekstVan = b => esc(b.van.jij ? b.tekst : maskeer(b.tekst));
+/** Het stuk van een bericht dat je aantikt voor de tijd en wat je ermee kunt. */
+const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${klok(b.moment)}</span></button>`;
+
+function filmHtml(b, open) {
+  const titel = b.titel || t('ui.onbekendeFilm'), k = b.kijk, jij = b.van.jij;
+  const kop = `<b>${esc(titel)}</b>${k?.r ? cijferTekst(k.r, { jij }) : ''}`, naar = `data-open="${b.filmId}" aria-label="${esc(tk('naarFilm', { t: titel }))}"`;
+  if (jij) return `<div class="gmijn"><button ${naar}>${bigPoster(b.filmId, titel, 'w154')}</button>${tik(b, open, 'gtitel', kop)}</div>`;
+  const d = docOf(b.filmId), op = !!d?.watch;
+  return `<div class="gfilm"><button class="gbeeld" ${naar}>${breedBeeld(b.filmId, titel)}</button>${tik(b, open, 'gtitel', `<span>${kop}</span>${k?.citaat ? `<q class="citaat">${esc(maskeer(k.citaat))}</q>` : ''}`)}
+    ${d?.logs.length ? '' : `<button class="gkijk" data-gkijk="${b.filmId}" aria-pressed="${op}">${svg(op ? 'check' : 'plus', 2.4)}<span>${op ? tk('opKijklijst') : t('ui.zetOpKijklijst')}</span></button>`}</div>`;
+}
+
+const stemHtml = b => `<div class="gstem"><b>${esc(b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag))}</b><div>${b.stem.opties.map(o => {
+  const aan = o.stemmen.some(p => p.jij), wie = o.stemmen.map(p => (p.jij ? t('vrienden.doen.jij') : p.naam)).join(', ');
+  return `<button data-stem="${esc(b.id)}|${o.filmId}" aria-pressed="${aan}" aria-label="${esc(tk('stemOp', { t: o.titel }) + (wie ? ': ' + wie : ''))}">${bigPoster(o.filmId, o.titel, 'w185')}<span>${o.stemmen.map(p => avatar(p.naam, p.id, { maat: 28, jij: p.jij })).join('')}</span></button>`;
+}).join('')}</div></div>`;
+
+/** Onder een bericht: de tijd en wat je ermee kunt (na een tik), en bij een eigen bericht hoe het ervoor staat. */
+function onder(b, open, gelezen, foutTekst) {
+  const doen = b.status !== 'ok' ? '' : b.van.jij ? `<button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button>` : meldKnop({ soort: 'bericht', doel: b.id, wie: b.van.gebruikersnaam, klasse: '' });
+  const uit = [];
+  if (open) uit.push(`<p class="bonder"><span aria-hidden="true">${klok(b.moment)}</span>${doen}</p>`);
+  if (b.status === 'bezig') uit.push(`<p class="bonder">${tk('bezig')}</p>`);
+  if (b.status === 'mislukt') uit.push(`<p class="bonder mis"><span>${foutTekst(b.fout)}</span><button data-bericht-opnieuw="${esc(b.id)}">${tk('opnieuwSturen')}</button></p>`);
+  if (gelezen) uit.push(`<p class="bonder">${tk('gelezen')}</p>`);
+  return uit.join('');
+}
+
+function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst }) {
+  const jij = b.van.jij, aan = open === b.id;
+  let html;
+  if (b.verwijderd || b.verborgen) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
+  else html = (b.stem ? stemHtml(b) : '') + (b.filmId != null ? filmHtml(b, aan) : '') + (b.tekst ? tik(b, aan, 'gbub', tekstVan(b)) : '');
+  const wie = jij ? `<span class="vo">${t('vrienden.ik')}</span>` : groep && eerste ? `<b class="gwie" style="--c:${persoonKleur(b.van)}">${esc(b.van.naam)}</b>` : `<span class="vo">${esc(b.van.naam)}</span>`;
+  const teken = !groep || jij ? '' : laatste ? avatar(b.van.naam, b.van.id, { maat: 28 }) : '<span class="gplek"></span>';
+  return `<li class="gb${jij ? ' jij' : ''}${eerste ? ' eerst' : ''}${laatste ? ' eind' : ''}${b.stem || b.filmId != null ? ' breed' : ''}">${teken}<div>${wie}${html}${onder(b, aan, gelezen === b.id, foutTekst)}</div></li>`;
+}
+
+/** regels (gesprek-logic.js) → HTML. opt: {groep, open: id van het aangetikte bericht, gelezen: id, foutTekst} */
+export const regelsHtml = (regels, opt) => `<ol>${regels.map(r => (r.soort === 'dag' ? `<li class="gdag">${esc(dagTekst(r.ms))}</li>`
+  : r.soort === 'nieuw' ? `<li class="gstreep">${tk('nieuwStreep', { n: r.n })}</li>` : berichtHtml(r, opt))).join('')}</ol>`;
