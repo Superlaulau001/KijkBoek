@@ -20,10 +20,12 @@ const VANZELF = new Set(['t', 'upd']);
 const veranderd = (was, mijn, zonder) => [...new Set([...Object.keys(was), ...Object.keys(mijn)])].filter(k => k !== zonder && !zelfdeVeld(was[k], mijn[k]));
 
 const opId = l => l.id;
+/** Zelfde kijkbeurt? Leeg is leeg: de server vult soms `false` of een lege tekst in waar hier niets stond. */
+const zelfdeLog = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => (!a[k] && !b[k]) || gelijk(a[k], b[k]));
 /** Zelfde kijkbeurten, ongeacht de volgorde. */
 function zelfdeLogs(a, b) {
   const m = kaart(b, opId);
-  return a.length === b.length && a.every(l => m.has(l.id) && gelijk(l, m.get(l.id)));
+  return a.length === b.length && a.every(l => m.has(l.id) && zelfdeLog(l, m.get(l.id)));
 }
 /** Kijkbeurten: wat jij toevoegde, aanpaste of weghaalde, bovenop wat daar gebeurde. */
 function logsSamen(was, mijn, hun) {

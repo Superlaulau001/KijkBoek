@@ -5,7 +5,8 @@ import { META, want } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
-import { filmOf, docFor, latest, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
+import { store } from '../../core/store/index.js';
+import { filmOf, docFor, werkkopie, recompute, saveDoc, removeDoc, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 
@@ -18,7 +19,7 @@ export const overOf = m => beschrijving(m, lang());
  * invoer: null (dicht) | 'nieuw' (een nieuwe kijkbeurt, bewaart pas bij 'Opslaan') | 'aanpas' (kijkbeurt c.log, bewaart zichzelf).
  */
 export function filmState(id, pick = false) {
-  const f = filmOf(id), d = JSON.parse(JSON.stringify(docFor(f))), c = { f, d, pick, confirm: null, net: false };
+  const f = filmOf(id), d = werkkopie(f), c = { f, d, pick, confirm: null, net: false };
   if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
   sluitInvoer(c); if (f.custom && !d.logs.length) openInvoer(c);
   return c;
@@ -27,12 +28,33 @@ export function filmState(id, pick = false) {
 /** De film was bij het openen nog onbekend: de titel overnemen zodra TMDB hem geeft (ook in het record, dat hem bewaart). */
 export function titelBij(c, m) { if (!c.f.custom && m?.t && c.f.t !== m.t && c.f.t === t('ui.onbekendeFilm')) c.f.t = c.d.t = m.t }
 
+/** Wat er in de invoer staat als je kijkbeurt `log` aanpast. */
+const invoerVan = log => ({ rt: log.r || null, date: log.d || '', rev: log.rev || '', openbaar: keuzeVan(log) });
 /** Invoer openen: voor een nieuwe kijkbeurt (vandaag), of om kijkbeurt `log` aan te passen. */
 export function openInvoer(c, log = null) {
-  Object.assign(c, log ? { rt: log.r || null, date: log.d || '', rev: log.rev || '', openbaar: keuzeVan(log) } : { rt: c.d.rating || 70, date: today(), rev: '', openbaar: undefined },
+  Object.assign(c, log ? invoerVan(log) : { rt: c.d.rating || 70, date: today(), rev: '', openbaar: undefined },
     { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null });
 }
 export function sluitInvoer(c) { Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }
+
+/** Is deze film intussen ergens anders veranderd: in een ander tabblad, of op een ander toestel? */
+export const eldersVeranderd = c => store.films.anders(c.d);
+/**
+ * Het scherm gelijkmaken aan die nieuwe stand (bij het tekenen). Wat je net invulde maar nog niet bewaard is, blijft staan. Is de kijkbeurt die
+ * je aanpast daar weggehaald, dan gaat de invoer dicht; behalve als je er iets in veranderde, dan komt hij terug.
+ */
+export function haalBij(c) {
+  if (!eldersVeranderd(c)) return;
+  const oud = c.log, d = werkkopie(c.f); let log = oud && d.logs.find(l => l.id === oud.id);
+  if (oud) {
+    const stond = invoerVan(oud), zelf = k => (k === 'rev' ? c.rev.trim() !== stond.rev.trim() : c[k] !== undefined && c[k] !== stond[k]);
+    const velden = Object.keys(stond), over = velden.filter(k => !zelf(k));
+    if (log) { const nu = invoerVan(log); for (const k of over) c[k] = nu[k] }
+    else if (over.length === velden.length) sluitInvoer(c);
+    else d.logs.push(log = oud);
+  }
+  Object.assign(c, { d, log: log || null, open: null, confirm: null });   // open en confirm wijzen een plek in de rij aan: die kan verschoven zijn
+}
 
 /** De staat van het open filmscherm, of null als er geen filmscherm bovenaan staat. */
 export function cur() { const d = topS(); return d && d.k === 'film' ? d.cur : null }

@@ -22,7 +22,7 @@ export const alleInstellingen = () => ({ ...huidig });
 export function setSetting(naam, waarde) {
   if (!(naam in STANDAARD)) throw new Error('Onbekende instelling: ' + naam);
   huidig = { ...huidig, [naam]: waarde };
-  try { localStorage.setItem(SLEUTEL, JSON.stringify(huidig)) } catch (e) {}
+  try { localStorage.setItem(SLEUTEL, JSON.stringify({ ...lees(), [naam]: waarde })) } catch (e) {}   // alleen deze ene: een ander tabblad kan een andere veranderd hebben
   listeners.forEach(f => f(naam, waarde));
 }
 
