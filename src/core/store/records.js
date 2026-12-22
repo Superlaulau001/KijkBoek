@@ -58,28 +58,44 @@ export const logRecord = (l, film_key, m) => ({ ...zonder(l, ['id']), id: l.id, 
 /** Kijkbeurt-record → kijkbeurt zoals de schermen hem kennen ({id, d, r, rev, at}). */
 export const logVan = rec => zonder(rec, [...META, 'film_key']);
 
+/** Sorteervolgorde van kijkbeurten: op datum, daarna op moment van invoeren. */
+export const byDate = (a, b) => (a.d || '').localeCompare(b.d || '') || (a.at || 0) - (b.at || 0);
+/** De laatste kijkbeurt van een record, of null. */
+export const latest = d => (d.logs.length ? [...d.logs].sort(byDate)[d.logs.length - 1] : null);
+/** Het cijfer van een film is het cijfer van de laatste kijkbeurt. */
+export const cijferVan = logs => { const l = latest({ logs }); return l ? l.r || null : null };
+/** Een record waar niets meer in staat: geen cijfer, kijkbeurt, kijklijst of favoriet (een eigen film telt altijd). */
+export const isLeeg = d => !d.custom && !d.watch && !d.fav && !(d.logs || []).length && !d.rating;
+
 /** Volgorde van kijkbeurten in een document: op moment van invoeren, daarna op datum. */
 const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || (a.d || '').localeCompare(b.d || '') || a.id.localeCompare(b.id);
 
-/** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. */
+/** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. Het cijfer op het film-record is een kopie van dat van
+ *  de laatste kijkbeurt, en kan achterlopen als twee toestellen de film tegelijk veranderden: dan telt de kijkbeurt (zie ook scheveCijfers). */
 export function docVan(rec, logRecs) {
   const logs = (logRecs || []).filter(l => !l.deleted_at).map(logVan).sort(opInvoer);
-  return { ...zonder(rec, [...META, 'id', 'film_id']), id: rec.film_id, logs };
+  const doc = { ...zonder(rec, [...META, 'id', 'film_id']), id: rec.film_id, logs };
+  if (logs.length && (doc.rating ?? null) !== cijferVan(logs)) doc.rating = cijferVan(logs);
+  return doc;
+}
+
+/** Kijkbeurten zonder (geldig) id krijgen er een, in `doc` zelf, zodat het volgende vergelijk klopt. */
+export function geefIds(doc) {
+  const gezien = new Set();
+  for (const l of doc.logs || []) { if (!isUuid(l.id) || gezien.has(l.id)) l.id = nieuwId(); gezien.add(l.id) }
+  return gezien;
 }
 
 /**
  * Wat moet er bewaard worden als filmdocument `doc` wordt opgeslagen?
  * `vorig` = {film: record of undefined (ook als hij zacht verwijderd is), logs: Map id → record}.
- * Kijkbeurten zonder id krijgen er een (in `doc` zelf, zodat het volgende vergelijk klopt).
- * Kijkbeurten die uit `doc` verdwenen zijn, worden zacht verwijderd.
+ * Kijkbeurten zonder id krijgen er een (geefIds). Kijkbeurten die uit `doc` verdwenen zijn, worden zacht verwijderd.
  * → {film: record of null (ongewijzigd), logs: [records die veranderd zijn]}
  */
 export function filmWijzigingen(doc, vorig, user_id, ts) {
-  const pf = vorig.film, logs = [], gezien = new Set();
+  const pf = vorig.film, logs = [], gezien = geefIds(doc);
   const film = filmRecord(doc, pf ? pf.id : nieuwId(), meta(user_id, pf ? pf.created_at : aangemaaktFilm(doc, ts), ts));
   for (const l of doc.logs || []) {
-    if (!isUuid(l.id) || gezien.has(l.id)) l.id = nieuwId();
-    gezien.add(l.id);
     const p = vorig.logs.get(l.id);
     const rec = logRecord(l, doc.key, meta(user_id, p ? p.created_at : aangemaaktLog(l, ts), ts));
     if (!p || !zelfdeInhoud(p, rec)) logs.push(rec);
@@ -94,6 +110,11 @@ export function filmWijzigingen(doc, vorig, user_id, ts) {
 
 /** Zacht verwijderen: het record blijft bestaan, met deleted_at. */
 export const zachtWeg = (rec, ts) => ({ ...rec, deleted_at: ts, updated_at: ts, dirty: 1 });
+/** Een film weghalen, met alles wat eraan vastzit: hij en zijn kijkbeurten krijgen deleted_at. Zelfde vorm als filmWijzigingen. */
+export function filmWeg(vorig, ts) {
+  const f = vorig.film; if (!f || f.deleted_at) return { film: null, logs: [] };
+  return { film: zachtWeg(f, ts), logs: [...vorig.logs.values()].filter(l => !l.deleted_at).map(l => zachtWeg(l, ts)) };
+}
 
 // ---------- lijsten en voorkeuren ----------
 /** Lijst → record. Een lijst zonder geldige uuid (oude id's) krijgt er een, in `L` zelf. */

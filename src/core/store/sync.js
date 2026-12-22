@@ -5,7 +5,8 @@
 //   lokaal: { alle(store) → records van deze gebruiker (niet aanpassen: in core/store zijn het die uit het geheugen),
 //             wissel({schrijf: {store: [records]}, weg: {store: [ids]}}) → eerst weg, dan schrijven, in één transactie,
 //             verwijder({store: [ids]}), rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een
-//             gebruikerswijziging) }
+//             gebruikerswijziging; kan fn opnieuw doen als een ander tabblad er net tussen schreef),
+//             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
 //   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
@@ -106,7 +107,7 @@ async function omhoog({ lokaal, server }) {
 async function ruimTombstonesOp({ lokaal }, nu) {
   let n = 0;
   await lokaal.rij(async () => {
-    const weg = per();
+    const weg = per(); n = 0;   // een stap kan opnieuw moeten (een ander tabblad schreef er net tussen)
     for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
       if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
     }
@@ -197,6 +198,7 @@ async function wasGewist({ lokaal, server, cursors }) {
  * → {omhoog, omlaag, opgeruimd, fouten, gewist}
  */
 export async function syncEenKeer(ctx, nu = Date.now()) {
+  if (ctx.lokaal.begin) await ctx.lokaal.begin();
   const gewist = await wasGewist(ctx);
   const up = await omhoog(ctx);
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
@@ -233,9 +235,9 @@ export const naWijziging = () => planner && planner.seintje();
  * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
-export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister } = {}) {
+export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister, beurt = fn => fn() } = {}) {
   if (!ctx) return () => {};
-  const p = planner = maakPlanner(() => syncEenKeer(ctx).then(onKlaar, onFout));
+  const p = planner = maakPlanner(() => beurt(() => syncEenKeer(ctx)).then(onKlaar, onFout));   // beurt: één tabblad tegelijk
   const stop = luister ? luister(() => p.nu()) : () => {};
   p.nu();
   // stoppen: geen nieuwe rondes meer; geeft een Promise die klaar is als een lopende ronde af is

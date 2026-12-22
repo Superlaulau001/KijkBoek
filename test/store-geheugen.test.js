@@ -88,7 +88,7 @@ test('wijzigingen van een ander toestel: nieuw, gewijzigd, verwijderd, nieuwe en
 test('zelfde film met een ander id op de server: het toestel neemt dat id over, zonder dubbele film', async () => {
   const id = uuid();
   await vanElders('films', { id, key: 'm6', film_id: 6, custom: false, rating: 60, watch: false, upd: 1 });
-  await store.films.put(film(6, { rating: 80 }));   // hier ook bewaard, met een eigen id, nog niet verstuurd
+  await store.films.put(film(6, { rating: 80, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 6 }] }));   // hier ook bewaard, met een eigen id, nog niet verstuurd
   await syncNow();
   assert.equal([...server.tabellen.films.values()].filter(r => r.key === 'm6').length, 1);
   assert.equal(opServer('films', r => r.key === 'm6').rating, 80);
@@ -100,6 +100,7 @@ test('een sync-ronde leest niet meer alles van het toestel (ook niet als er iets
   await store.films.put({ ...store.films.get('m1'), rating: 90 });
   await syncNow();
   await vanElders('films', { id: opServer('films', r => r.key === 'm2').id, key: 'm2', film_id: 2, custom: false, rating: 40, watch: false, upd: 10 });
+  await vanElders('kijkbeurten', { ...opServer('kijkbeurten', l => l.film_key === 'm2' && l.r === 100), r: 40 });   // een cijfer verandert altijd op allebei
   await syncNow();
   assert.equal(store.films.get('m2').rating, 40);
   assert.deepEqual(leesTeller(), {}, 'geen enkele store helemaal gelezen');

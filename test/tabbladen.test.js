@@ -1,0 +1,158 @@
+// Twee tabbladen naast elkaar (stap 1 van docs/plan-website.md): wat je in het ene bewaart, raakt in het andere nooit iets kwijt.
+// Elk 'tabblad' is een eigen exemplaar van core/store op dezelfde opslag (test/hulp/tabblad.js). Alles twee keer: met IndexedDB, en met de
+// reserve (alleen localStorage). De proeven in een echte browser staan in tools/rooktest/tabbladen.mjs.
+import { tabblad, tot, rust } from './hulp/tabblad.js';
+import { test, describe, before } from 'node:test';
+import assert from 'node:assert/strict';
+
+let n = 0;
+const log = (r, o = {}) => ({ d: '2026-12-01', r, rev: '', at: ++n, ...o });
+const film = (id, o = {}) => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: null, watch: false, logs: [], ...o });
+const metCijfer = (id, r) => film(id, { rating: r, logs: [log(r)] });
+
+for (const reserve of [false, true]) describe(reserve ? 'reserve (localStorage)' : 'IndexedDB', () => {
+  let a, b, doof, id = reserve ? 5000 : 100;
+  /** Wat er echt bewaard is: een vers tabblad openen en kijken. */
+  const vers = async () => (await tabblad({ reserve })).store;
+  const cijfer = (x, d) => { d.logs[0].r = x; d.rating = x; return d };
+  /** Een film die alle tabbladen kennen. */
+  async function nieuw(o) {
+    const d = { ...metCijfer(++id, 40), ...o }; await a.store.films.put(d);
+    await tot(() => b.store.films.has(d.key), 'tabblad B kent de film'); await doof.store.bijwerken();
+    return d.key;
+  }
+  before(async () => { a = await tabblad({ reserve }); b = await tabblad({ reserve }); doof = await tabblad({ reserve, doof: true }) });
+
+  test('zelfde film: cijfer in A, kijklijst in B, tegelijk', async () => {
+    const k = await nieuw(), da = a.store.films.get(k), db = b.store.films.get(k);
+    db.watch = true; db.watchAt = 7;
+    await Promise.all([a.store.films.put(cijfer(90, da)), b.store.films.put(db)]);
+    const d = (await vers()).films.get(k);
+    assert.deepEqual([d.rating, d.logs[0].r, d.watch, d.watchAt], [90, 90, true, 7]);
+    await tot(() => a.store.films.get(k).watch && b.store.films.get(k).rating === 90, 'allebei laten het zien');
+  });
+
+  test('zelfde film: B wist nog niets van de wijziging in A', async () => {
+    const k = await nieuw();
+    await a.store.films.put(cijfer(90, a.store.films.get(k)));
+    const d = doof.store.films.get(k); assert.equal(d.rating, 40, 'dit tabblad loopt achter');
+    d.watch = true; await doof.store.films.put(d);
+    const e = (await vers()).films.get(k); assert.deepEqual([e.rating, e.watch, e.logs.length], [90, true, 1]);
+    assert.equal(doof.store.films.get(k).rating, 90, 'na het bewaren ziet het ook wat A deed');
+    assert.ok(doof.gebeurtenissen.some(g => g.type === 'sync' && g.tabblad), 'en de schermen tekenen opnieuw');
+  });
+
+  test('zelfde film: een open filmscherm werkt met een eigen kopie, ook na een wijziging in A', async () => {
+    const k = await nieuw(), scherm = b.store.films.kopie(b.store.films.get(k));
+    await a.store.films.put(cijfer(90, a.store.films.get(k)));
+    await tot(() => b.store.films.get(k).rating === 90);
+    assert.ok(b.store.films.anders(scherm), 'het scherm loopt achter');
+    scherm.fav = 5; await b.store.films.put(scherm);
+    const d = (await vers()).films.get(k); assert.deepEqual([d.rating, d.fav], [90, 5]);
+    // nog een keer bewaren met hetzelfde scherm: het oude cijfer dat er nog staat, is geen wijziging van jou
+    scherm.fav = undefined; scherm.watch = true; await b.store.films.put(scherm);
+    const e = (await vers()).films.get(k); assert.deepEqual([e.rating, e.fav, e.watch], [90, undefined, true]);
+  });
+
+  test('zelfde nieuwe film in twee tabbladen: één film, allebei de kijkbeurten', async () => {
+    const x = ++id;
+    await Promise.all([a.store.films.put(metCijfer(x, 60)), b.store.films.put(metCijfer(x, 80)), doof.store.films.put(film(x, { watch: true }))]);
+    const s = await vers(), d = s.films.get('m' + x);
+    assert.deepEqual([d.logs.map(l => l.r).sort(), d.rating, d.watch], [[60, 80], 80, true]);
+    assert.equal(s.films.all().filter(f => f.id === x).length, 1);
+  });
+
+  test('film weggehaald in A: B past hem niet per ongeluk terug, maar een echte wijziging blijft', async () => {
+    const k = await nieuw(), k2 = await nieuw(), d1 = doof.store.films.get(k), d2 = doof.store.films.get(k2);
+    await a.store.films.remove(k); await a.store.films.remove(k2);
+    await tot(() => !b.store.films.has(k) && !b.store.films.has(k2), 'B laat hem ook niet meer zien');
+    d1.upd = 99; await doof.store.films.put(d1);
+    d2.fav = 5; await doof.store.films.put(d2);
+    const s = await vers(); assert.equal(s.films.get(k), undefined);
+    assert.deepEqual([s.films.get(k2).fav, s.films.get(k2).rating, s.films.get(k2).logs], [5, null, []]);
+    assert.ok(!doof.store.films.has(k));
+  });
+
+  test('de laatste kijkbeurt eraf terwijl A de film op de kijklijst zette: de film blijft op de kijklijst', async () => {
+    const k = await nieuw(), da = a.store.films.get(k); da.watch = true; await a.store.films.put(da);
+    const d = doof.store.films.get(k); d.logs = []; d.rating = null; await doof.store.films.put(d, { leegWeg: true });
+    const e = (await vers()).films.get(k); assert.deepEqual([e.watch, e.logs, e.rating], [true, [], null]);
+    assert.equal(doof.store.films.get(k).watch, true);
+  });
+
+  test('de film echt leeg: hij gaat weg, in alle tabbladen', async () => {
+    const k = await nieuw(), d = b.store.films.get(k); d.logs = []; d.rating = null; await b.store.films.put(d, { leegWeg: true });
+    assert.equal((await vers()).films.get(k), undefined);
+    await tot(() => !a.store.films.has(k));
+  });
+
+  test('snel aan en weer uit, met losse kopieën, zonder te wachten: het blijft uit', async () => {
+    const k = await nieuw(), s = b.store;
+    const aan = { ...s.films.get(k), watch: true }, p1 = s.films.put(aan), uit = { ...s.films.get(k), watch: false }, p2 = s.films.put(uit);
+    const k1 = s.films.kopie(s.films.get(k)); k1.fav = 1; const p3 = s.films.put(k1), k2 = s.films.kopie(k1); k2.fav = undefined;
+    await Promise.all([p1, p2, p3, s.films.put(k2)]);
+    const d = (await vers()).films.get(k); assert.deepEqual([d.watch, d.fav, d.rating], [false, undefined, 40]);
+  });
+
+  test('twee keer bewaren vlak na elkaar, met hetzelfde document: niets extra naar de schermen', async () => {
+    const k = await nieuw(), d = b.store.films.get(k), voor = b.gebeurtenissen.length;
+    d.watch = true; const p = b.store.films.put(d); d.fav = 3; await Promise.all([p, b.store.films.put(d)]);
+    assert.deepEqual(b.gebeurtenissen.slice(voor).map(g => g.type), ['films', 'films']);
+    assert.equal(b.store.films.get(k), d, 'het document van het scherm blijft het document');
+    const e = (await vers()).films.get(k); assert.deepEqual([e.watch, e.fav], [true, 3]);
+  });
+
+  test('lijsten: in A een film erbij, in B een andere naam', async () => {
+    const L = { name: 'Lijst', items: [{ id: 1, at: 1 }], at: 1, upd: 1 }; await a.store.lists.put(L);
+    await tot(() => b.store.lists.get(L.id)); await doof.store.bijwerken();
+    L.items.unshift({ id: 2, at: 2 }); await a.store.lists.put(L);
+    const M = doof.store.lists.get(L.id); M.name = 'Nieuw'; await doof.store.lists.put(M);
+    const x = (await vers()).lists.get(L.id); assert.deepEqual([x.name, x.items.map(i => i.id)], ['Nieuw', [2, 1]]);
+    await tot(() => a.store.lists.get(L.id).name === 'Nieuw' && b.store.lists.get(L.id).items.length === 2);
+    assert.equal(doof.store.lists.get(L.id).items.length, 2);
+    // weg in B: ook weg in A
+    await b.store.lists.remove(L.id); await tot(() => !a.store.lists.get(L.id));
+    assert.equal((await vers()).lists.get(L.id), undefined);
+  });
+
+  test('voorkeuren: een maker erbij in A en een andere in B, ook als de rij ter plekke is aangepast', async () => {
+    const p = i => ({ id: i, at: i }); await a.store.prefs.set('mensen', [p(1)]); await doof.store.bijwerken();
+    const mijn = doof.store.prefs.get('mensen'); await a.store.prefs.set('mensen', [p(1), p(2)]);
+    mijn.push(p(3)); await doof.store.prefs.set('mensen', mijn);
+    const ids = l => l.map(x => x.id).sort();
+    assert.deepEqual(ids((await vers()).prefs.get('mensen')), [1, 2, 3]);
+    assert.deepEqual(ids(doof.store.prefs.get('mensen')), [1, 2, 3]);
+    await tot(() => a.store.prefs.get('mensen').length === 3);
+    // snel erbij en weer eraf, zonder te wachten
+    const l = a.store.prefs.get('mensen'), p1 = a.store.prefs.set('mensen', [...l, p(4)]), p2 = a.store.prefs.set('mensen', l);
+    await Promise.all([p1, p2]); assert.deepEqual(ids((await vers()).prefs.get('mensen')), [1, 2, 3]);
+    assert.deepEqual(ids(a.store.prefs.get('mensen')), [1, 2, 3]);
+  });
+
+  test('een import in A terwijl B cijfers geeft: alles blijft', async () => {
+    const begin = id + 1; id += 200; await nieuw();
+    const lijst = Array.from({ length: 200 }, (_, i) => metCijfer(begin + i, 60)), los = [begin + 5, begin + 150].map(i => film(i, { watch: true }));
+    const [aantal] = await Promise.all([a.store.films.putMany(lijst), ...los.map(d => b.store.films.put(d))]);
+    assert.equal(aantal, 200);
+    const s = await vers();
+    for (let i = 0; i < 200; i++) assert.equal(s.films.get('m' + (begin + i)).rating, 60);
+    for (const d of los) assert.deepEqual([s.films.get(d.key).watch, s.films.get(d.key).logs.length], [true, 1]);
+    await tot(() => b.store.films.get('m' + (begin + 199)), 'B ziet de import');
+  });
+
+  test('bijwerken: alleen als er iets gemist is', async () => {
+    await rust(); await doof.store.bijwerken(); const voor = doof.gebeurtenissen.length;
+    await doof.store.bijwerken(); assert.equal(doof.gebeurtenissen.length, voor, 'niets gemist: niets doen');
+    const k = await nieuw(); assert.ok(doof.store.films.has(k));
+    assert.ok(doof.gebeurtenissen.length > voor);
+    await rust(); const vb = b.gebeurtenissen.length; await b.store.bijwerken();
+    assert.equal(b.gebeurtenissen.length, vb, 'B kreeg elk seintje, dus hoeft niets opnieuw te lezen');
+  });
+
+  test('alles wissen in A: ook leeg in B', async () => {
+    await nieuw(); await a.store.wisAlles();
+    await tot(() => b.store.films.all().length === 0, 'B is leeg');
+    await doof.store.bijwerken(); assert.equal(doof.store.films.all().length, 0);
+    assert.equal((await vers()).films.all().length, 0);
+  });
+});

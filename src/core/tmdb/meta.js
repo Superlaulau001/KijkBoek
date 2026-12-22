@@ -168,7 +168,7 @@ function vulTitels() {
   const metas = store.films.all().filter(d => !d.custom && !d.t).map(d => META.get(d.id)).filter(m => m?.t);
   if (metas.length) eigenTitels(metas);
 }
-store.subscribe(e => { if (e.type === 'sync') vulTitels() });
+store.subscribe(e => { if (e.type === 'sync' && !e.tabblad) vulTitels() });   // uit een ander tabblad: dat doet het zelf
 
 /** Bewaar gewijzigde metagegevens (bijv. de posterkleur) in de offline cache. */
 export const saveMeta = list => store.tmdbCache.putMany(list);

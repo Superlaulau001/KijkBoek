@@ -1,0 +1,60 @@
+// Meer tabbladen naast elkaar (de website). Elk tabblad heeft een eigen geheugen (geheugen.js), maar de opslag delen ze. Drie dingen:
+// - meld(ids): "dit heb ik veranderd" aan de andere tabbladen (BroadcastChannel). Die lezen alleen dat opnieuw (index.js).
+// - gemist(): is er iets geschreven dat dit tabblad niet weet? Een tabblad dat stilstond (op de achtergrond, of terug met de vorige-knop)
+//   krijgt niet elk seintje. Daarom staat er ook een merkteken in localStorage, dat bij elke wijziging verandert.
+// - omDeBeurt(fn): één tabblad tegelijk synchroniseert (Web Locks).
+// Niets hiervan is nodig om niets kwijt te raken: dat doet bewaren.js, door in dezelfde stap te kijken en te schrijven. Ontbreekt een van
+// deze dingen in de browser, dan zie je een wijziging hooguit later. In de iOS-app is er maar één venster: daar doet dit bestand niets.
+import { flags } from '../../flags.js';
+import { isNative } from '../platform.js';
+import { nieuwId } from './records.js';
+
+const KANAAL = 'kb-tabbladen', STAND = 'kb-tabbladen', SLOT = 'kb-sync', VEEL = 2000;
+/** Zo lang wacht een sync hooguit op een ander tabblad. Korter dan het wachten bij uitloggen (core/sessie.js), en niet eindeloos: een
+ *  tabblad op de achtergrond kan stil komen te staan terwijl het aan de beurt is. */
+export const BEURT = { ms: 6000 };
+
+/** Kunnen er andere tabbladen zijn? flags.tabbladen uit = noodrem: dan werkt alles als met één tabblad. */
+export const meerTabbladen = () => flags.tabbladen !== false && !isNative();
+
+let kanaal = null, gezien = null;
+const achter = new Set();   // merktekens van een ander tabblad waar wij overheen schreven, en waarvan het seintje nog moet komen
+const lees = () => { try { return localStorage.getItem(STAND) } catch (e) { return null } };
+
+/** Luisteren naar de andere tabbladen: fn({ids, stand}). ids = {store: [ids]}, of null: alles kan anders zijn. */
+export function volg(fn) {
+  if (kanaal || !meerTabbladen() || !globalThis.BroadcastChannel) return;
+  kanaal = new globalThis.BroadcastChannel(KANAAL);
+  kanaal.unref?.();   // alleen in Node (tests): houdt het proces niet wakker
+  kanaal.onmessage = e => { if (e.data && e.data.stand) fn(e.data) };
+}
+
+/** Dit tabblad heeft iets op het toestel veranderd. ids = {store: [ids]}; zonder ids (of heel veel): alles kan anders zijn. */
+export function meld(ids = null) {
+  if (!meerTabbladen()) return;
+  const n = ids ? Object.values(ids).reduce((a, l) => a + l.length, 0) : 1;
+  if (!n) return;
+  const was = lees(); if (was !== gezien) achter.add(was);   // er stond iets nieuws dat wij nog niet kenden: niet vergeten
+  const stand = nieuwId();
+  try { localStorage.setItem(STAND, stand); gezien = stand } catch (e) { gezien = lees() }
+  try { kanaal?.postMessage({ stand, ids: n > VEEL ? null : ids }) } catch (e) {}
+}
+
+/** Is er iets geschreven dat dit tabblad (nog) niet weet? */
+export const gemist = () => meerTabbladen() && (achter.size > 0 || lees() !== gezien);
+/** Vóór het opnieuw lezen van alles: de stand van nu. Geef hem na het lezen aan bijgewerkt(). */
+export const standNu = lees;
+/** Alles is opnieuw gelezen, vanaf `stand`. */
+export function bijgewerkt(stand) { gezien = stand; achter.clear() }
+/** Een seintje met `stand` is verwerkt. Staat er al iets nieuwers van een ander, dan komt daar ook nog een seintje van. */
+export function verwerkt(stand) { achter.delete(stand); if (lees() === stand) gezien = stand }
+
+/** fn() als geen ander tabblad ermee bezig is. Duurt dat te lang, of kent de browser geen Web Locks, dan gewoon doen. */
+export function omDeBeurt(fn, hooguit = BEURT.ms) {
+  const slot = meerTabbladen() && globalThis.navigator?.locks;
+  if (!slot) return fn();
+  const stop = new AbortController(); let bezig = false;
+  const klok = setTimeout(() => stop.abort(), hooguit);
+  return slot.request(SLOT, { signal: stop.signal }, () => { bezig = true; clearTimeout(klok); return fn() })
+    .catch(e => { clearTimeout(klok); if (bezig) throw e; return fn() });
+}

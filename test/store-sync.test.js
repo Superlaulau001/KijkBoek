@@ -36,6 +36,7 @@ test('bewaard → verstuurd, zonder TMDB-titel; daarna niets meer te versturen',
 test('wijziging van een ander toestel komt binnen; titel blijft; schermen krijgen een seintje', async () => {
   const id = [...server.tabellen.films.values()][0].id;
   await ander({ id, key: 'm550', film_id: 550, rating: 100 });
+  await server.stuur('kijkbeurten', [{ ...[...server.tabellen.kijkbeurten.values()][0], r: 100 }]);   // een cijfer verandert altijd op allebei
   await ander({ id: '00000000-0000-4000-8000-000000000013', key: 'm13', film_id: 13, rating: 90 });
   events.length = 0;
   await syncNow();

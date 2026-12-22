@@ -90,66 +90,86 @@ const getAll = store => new Promise((res, rej) => {
 /** Alle records van een store (van alle gebruikers op dit toestel). */
 export async function alleRecords(store) { return reserve ? [...(mem[store] || new Map()).values()] : getAll(store); }
 
-/** De records van één gebruiker, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen. */
+/** Alle records van één gebruiker in een store, via de index: records van anderen (of van 'lokaal') worden dan niet eens gelezen.
+ *  prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst). */
+const alleVan = (st, user_id) => (st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []])));
 export async function recordsVan(store, user_id) {
-  if (reserve) return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id);
-  return new Promise((res, rej) => {
-    const st = db.transaction(store).objectStore(store);
-    // prefs heeft geen index op alleen user_id, wel op [user_id, name]: alle namen van deze gebruiker ([] komt na elke tekst)
-    const r = st.indexNames.contains('user_id') ? st.index('user_id').getAll(user_id) : st.index('user_name').getAll(IDBKeyRange.bound([user_id], [user_id, []]));
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  if (reserve) { verversReserve([store]); return [...(mem[store] || new Map()).values()].filter(r => r.user_id === user_id) }
+  return inTransactie([store], 'readonly', (t, uit) => { const r = alleVan(t.objectStore(store), user_id); r.onsuccess = () => { uit.waarde = r.result } });
+}
+/** Id's van wat er op het toestel nog niet verstuurd is (index 'dirty'), van alle gebruikers samen. → {store: [ids]} */
+export async function vuileIds() {
+  if (reserve) { verversReserve(EIGEN); return Object.fromEntries(EIGEN.map(s => [s, [...mem[s].values()].filter(r => r.dirty).map(r => r.id)])) }
+  return inTransactie(EIGEN, 'readonly', (t, uit) => {
+    uit.waarde = {};
+    for (const s of EIGEN) { const r = t.objectStore(s).index('dirty').getAllKeys(1); r.onsuccess = () => { uit.waarde[s] = r.result } }
   });
 }
 
 /** Records bewaren, alles in één transactie: {films_v3: [...], logs: [...], ...}. */
-export async function schrijf(per) {
-  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
-  if (!stores.length) return;
-  if (reserve) {
-    const nieuw = {};
-    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(x => m.set(x.id, x)); nieuw[s] = m; }
-    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...nieuw[s].values()]));
-    Object.assign(mem, nieuw);
-    return;
-  }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(x => st.put(x)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
-}
-
+export const schrijf = per => wissel({ schrijf: per });
 /** Records echt weghalen (sync: zelfde film met een ander id, opgeruimde tombstones): {store: [ids]}. */
-export async function verwijder(per) {
-  const stores = Object.keys(per).filter(s => per[s] && per[s].length);
-  if (!stores.length) return;
-  if (reserve) {
-    for (const s of stores) { const m = new Map(mem[s]); per[s].forEach(id => m.delete(id)); localStorage.setItem(RESERVE[s], JSON.stringify([...m.values()])); mem[s] = m; }
-    return;
-  }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); per[s].forEach(id => st.delete(id)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
-}
+export const verwijder = per => wissel({ weg: per });
 
-/** Schrijven en weghalen in één transactie (overzetten naar een account: nooit half). */
+const inTransactie = (stores, modus, doe) => new Promise((res, rej) => {
+  const t = db.transaction(stores, modus), uit = { fout: null, waarde: undefined };
+  t.oncomplete = () => res(uit.waarde); t.onerror = () => rej(uit.fout || t.error); t.onabort = () => rej(uit.fout || t.error || new Error('abort'));
+  doe(t, uit);
+});
+const doeIn = (t, { schrijf: nieuw = {}, weg = {} }) => {
+  for (const [s, ids] of Object.entries(weg)) (ids || []).forEach(id => t.objectStore(s).delete(id));
+  for (const [s, l] of Object.entries(nieuw)) (l || []).forEach(x => t.objectStore(s).put(x));
+};
+
+/** Schrijven en weghalen in één transactie (eerst weg, dan schrijven): nooit half. */
 export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
   const stores = [...new Set([...Object.keys(nieuw), ...Object.keys(weg)])].filter(s => (nieuw[s] || []).length || (weg[s] || []).length);
   if (!stores.length) return;
-  if (reserve) {
-    const m2 = {};
-    for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
-    for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
-    Object.assign(mem, m2);
-    return;
+  if (!reserve) return inTransactie(stores, 'readwrite', t => doeIn(t, { schrijf: nieuw, weg }));
+  verversReserve(stores);
+  const m2 = {};
+  for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
+  for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
+  Object.assign(mem, m2);
+}
+
+// ---------- kijken wat er nu echt staat (een ander tabblad kan intussen geschreven hebben) ----------
+/** Reserve-opslag: overnemen wat er nu in localStorage staat. Is de sleutel weg, dan is daar alles gewist. */
+function verversReserve(stores) {
+  for (const s of stores) {
+    try { const ruw = localStorage.getItem(RESERVE[s]); mem[s] = new Map((ruw === null ? [] : JSON.parse(ruw)).map(x => [x.id, x])) } catch (e) { /* onleesbaar: houden wat we hadden */ }
   }
-  await new Promise((res, rej) => {
-    const t = db.transaction(stores, 'readwrite');
-    for (const s of stores) { const st = t.objectStore(s); (weg[s] || []).forEach(id => st.delete(id)); (nieuw[s] || []).forEach(x => st.put(x)); }
-    t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+}
+const VEEL = 60;   // meer dan dit: in één keer alles van deze gebruiker lezen is sneller dan los opzoeken
+const OP_SLEUTEL = { films_v3: 'user_key', logs: 'film_key', prefs: 'user_name' };
+
+/** Records opzoeken binnen transactie t. vraag = {store: {ids, sleutels}} (sleutel: film-key, bij logs die van de film, bij prefs de naam).
+ *  Daarna klaar({store: Map(id → record)}), alleen van deze gebruiker; soms meer dan gevraagd. Niets awaiten: dan sluit de transactie. */
+function zoekOp(t, vraag, user_id, klaar) {
+  const uit = {}; let open = 1;
+  const af = () => { if (!--open) klaar(uit) };
+  for (const [s, { ids = [], sleutels = [] }] of Object.entries(vraag)) {
+    const st = t.objectStore(s), m = uit[s] = new Map();
+    const neem = r => { open++; r.onsuccess = () => { for (const x of [r.result ?? []].flat()) if (x.user_id === user_id) m.set(x.id, x); af() } };
+    if (ids.length + sleutels.length > VEEL) neem(alleVan(st, user_id));
+    else { ids.forEach(id => neem(st.get(id))); sleutels.forEach(k => neem(st.index(OP_SLEUTEL[s]).getAll(s === 'logs' ? k : [user_id, k]))) }
+  }
+  af();
+}
+const uitReserve = (vraag, user_id) => { verversReserve(Object.keys(vraag)); return Object.fromEntries(Object.keys(vraag).map(s => [s, new Map([...mem[s]].filter(([, r]) => r.user_id === user_id))])) };
+
+/** Wat er nu op het toestel staat voor `vraag` (zie zoekOp). */
+export async function kijk(vraag, user_id) {
+  if (reserve) return uitReserve(vraag, user_id);
+  return inTransactie(Object.keys(vraag), 'readonly', (t, uit) => zoekOp(t, vraag, user_id, stand => { uit.waarde = stand }));
+}
+/** Kijken en schrijven in één transactie: maak(stand) krijgt wat er nu echt staat en geeft {schrijf, weg, …} terug (ook de uitkomst). Geen
+ *  ander tabblad kan er tussen komen. Gooit maak een fout, dan verandert er niets. */
+export async function wijzig(vraag, user_id, maak) {
+  if (reserve) { const uit = maak(uitReserve(vraag, user_id)); await wissel(uit); return uit }
+  return inTransactie(Object.keys(vraag), 'readwrite', (t, uit) => zoekOp(t, vraag, user_id, stand => {
+    try { doeIn(t, uit.waarde = maak(stand)) } catch (e) { uit.fout = e; t.abort() }
+  }));
 }
 
 /**
