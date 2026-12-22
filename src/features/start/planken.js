@@ -2,6 +2,7 @@
 import { APP_NAME } from '../../app.config.js';
 import { esc, fmtR, fmtDag, maanden } from '../../core/format.js';
 import { META, want } from '../../core/tmdb/meta.js';
+import { titelVan } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
 import { sectieKop } from '../../ui/balk.js';
 import { pimg, phHtml, filmRow, addwBtn } from '../film/parts.js';
@@ -41,7 +42,7 @@ function dienstenPlank(rijen) {
 function omdatPlank(rijen) {
   const b = because(); if (!b) return '';
   rijen.omdat = b.recs.map(kaart);
-  return sectieKop(t('start.lijktOp', { t: esc(b.d.t) }), `<span class="vanjou">${t('start.jijGaf', { c: fmtR(b.d.rating) })}</span>`) + rij('omdat');
+  return sectieKop(t('start.lijktOp', { t: esc(titelVan(b.d)) }), `<span class="vanjou">${t('start.jijGaf', { c: fmtR(b.d.rating) })}</span>`) + rij('omdat');
 }
 /** 'Je maand': een strook met beelden van de films van deze maand, hoeveel het er zijn en je gemiddelde. Een tik = je jaaroverzicht. */
 function maandDeel() {

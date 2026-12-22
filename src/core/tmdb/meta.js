@@ -150,10 +150,17 @@ export function titelUpdates(vers, getDoc) {
   for (const m of vers) { const d = getDoc(m.id); if (d && !d.custom && m.t && d.t !== m.t) uit.push({ ...d, t: m.t }) }
   return uit;
 }
-function eigenTitels(vers) {
-  const l = titelUpdates(vers, id => store.films.get('m' + id));
-  if (l.length) store.films.putMany(l).catch(() => {});
+/** Titels in je eigen filmrecords bijwerken. Ze staan er pas als het toestel ze bewaard heeft: daarna nog een keer tekenen. */
+function eigenTitels(metas) {
+  store.films.putMany(() => titelUpdates(metas, id => store.films.get('m' + id))).then(n => { if (n) seinen(listeners, {}) }).catch(() => {});
 }
+/** Films zonder titel aanvullen met wat we al weten. De server bewaart geen TMDB-titels (servervorm.js), dus wat via de sync
+ *  binnenkomt heeft er geen. Kennen we de film al, dan haalt want() niets op en kwam de titel er anders nooit. */
+function vulTitels() {
+  const metas = store.films.all().filter(d => !d.custom && !d.t).map(d => META.get(d.id)).filter(m => m?.t);
+  if (metas.length) eigenTitels(metas);
+}
+store.subscribe(e => { if (e.type === 'sync') vulTitels() });
 
 /** Bewaar gewijzigde metagegevens (bijv. de posterkleur) in de offline cache. */
 export const saveMeta = list => store.tmdbCache.putMany(list);
@@ -185,7 +192,7 @@ export async function loadMetaCache(nu = Date.now()) {
     const weg = [], alle = await store.tmdbCache.all(), klaar = werk('tmdb-cache inlezen');
     tel('tmdb-cache records', alle.length);
     for (const m of alle) { if (!m || !m.id) continue; if (verlopen(m, nu)) weg.push(m.id); else META.set(m.id, m) }
-    klaar();
+    klaar(); vulTitels();
     await store.tmdbCache.remove(weg);
   } catch (e) {}
 }

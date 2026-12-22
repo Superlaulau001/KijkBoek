@@ -105,13 +105,18 @@ export const store = {
       });
       films.delete(key); emit({ type: 'films', keys: [key] }); naWijziging();
     },
-    /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. */
+    /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. list mag een functie zijn: die
+     *  leest pas als hij aan de beurt is, zodat een sync die er net voor in de rij stond niet wordt teruggedraaid. → aantal */
     async putMany(list) {
-      klaar();
-      const uniek = [...new Map(list.map(d => [d.key, d])).values()];   // zelfde film twee keer: de laatste telt
-      const versturen = await inRij(() => bewaarFilms(uniek));
+      klaar(); let uniek = [];
+      const versturen = await inRij(() => {
+        uniek = [...new Map((typeof list === 'function' ? list() : list).map(d => [d.key, d])).values()];   // zelfde film twee keer: de laatste telt
+        return uniek.length > 0 && bewaarFilms(uniek);
+      });
+      if (!uniek.length) return 0;
       uniek.forEach(d => films.set(d.key, d));
       emit({ type: 'films', keys: uniek.map(d => d.key) }); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
+      return uniek.length;
     }
   },
 

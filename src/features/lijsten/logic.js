@@ -5,7 +5,7 @@ import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
 import { lijstTitels } from './titels.js';
-import { keyOf, filmOf } from '../../core/films.js';
+import { keyOf, filmOf, titelVan } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -22,7 +22,7 @@ export const inList = (L, id) => L.items.some(x => String(x.id) === String(id));
 export const sameName = (name, not) => lists().find(x => x !== not && x.name.toLowerCase() === name.toLowerCase());
 export const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
-export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get(it.id); return d ? d.t : m && m.t ? m.t : it.t || filmOf(it.id).t }
+export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get(it.id); return d ? titelVan(d) : m && m.t ? m.t : it.t || filmOf(it.id).t }
 /** Wat er in een omslagvakje komt: {p} (poster), {b} (breed beeld), {laden} of {titel}. Vraagt zo nodig de TMDB-gegevens op. */
 export function coverOf(it) {
   const m = META.get(it.id);

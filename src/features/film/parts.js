@@ -5,7 +5,7 @@ import { t } from '../../core/i18n/index.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
-import { docOf, lastDate } from '../../core/films.js';
+import { docOf, lastDate, titelVan } from '../../core/films.js';
 import { onMyServices } from '../../core/diensten.js';
 import { saveBar, hideSaveBar } from '../../core/savebar.js';
 import { toast } from '../../core/toast.js';
@@ -57,7 +57,7 @@ export function myLogos(id) {
  */
 export function filmRow(f, sub, opts = {}) {
   const d = docOf(f.id); const r = d && d.rating; const m = META.get(f.id);
-  const title = d ? d.t : m && m.t ? m.t : f.t;
+  const title = d ? titelVan(d) : m && m.t ? m.t : f.t;
   let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? t('film.gezienOp', { datum: fmtDate(lastDate(d)) }) : '');
   if (m && m.y && !f.custom) s = m.y + (s ? ', ' + s[0].toLowerCase() + s.slice(1) : '');
   const right = opts.logos ? myLogos(f.id) : (d && d.watch && !r ? chip(t('ui.kijklijst')) : '');

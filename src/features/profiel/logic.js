@@ -3,7 +3,7 @@
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
-import { favs, milestones, saveDoc } from '../../core/films.js';
+import { favs, milestones, saveDoc, titelVan } from '../../core/films.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import { bekendeVrienden } from '../../core/gedeeld/vrienden.js';
 import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
@@ -24,7 +24,7 @@ export const profileStats = (docs = eigen(), nu) => statsVan(docs, nu);
 /** Hoe je sterren geeft: per halve ster het aantal films. */
 export const mijnVerdeling = () => verdeling(eigen());
 /** Favoriete makers met foto-pad (alleen als TMDB werkt) en initialen. */
-export const makers = () => likes().map(p => ({ ...p, foto: T.key && p.ph ? p.ph : '', init: String(p.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() }));
+export const makers = () => likes().map(p => ({ ...p, foto: T.key && p.ph ? p.ph : '', init: String(p.name || '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() }));
 
 /** Je gekeken films in de gekozen sortering. */
 export const myFilms = (docs = eigen(), sort = S.sort) => gesorteerd(docs, sort);
@@ -67,7 +67,7 @@ export function kopKeuzes() {
     if (d.custom || ids.has(d.id)) continue; ids.add(d.id);
     want(d.id, false); const m = META.get(d.id);
     if (m && !m.b) continue;
-    uit.push({ id: d.id, t: d.t, b: m?.b || '' }); if (uit.length === KEUZES) break;
+    uit.push({ id: d.id, t: titelVan(d), b: m?.b || '' }); if (uit.length === KEUZES) break;
   }
   return uit;
 }

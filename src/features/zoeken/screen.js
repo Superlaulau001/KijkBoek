@@ -3,7 +3,7 @@
 import { $, zetHtml } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
-import { docOf } from '../../core/films.js';
+import { docOf, titelVan } from '../../core/films.js';
 import { META } from '../../core/tmdb/meta.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -38,7 +38,7 @@ export function renderResults() {
 
 /** Filmrij: titel met wat je typte in kleur, jaar en regisseur, en jouw cijfer. sub = een eigen onderregel. */
 function filmRij({ f, sub }) {
-  const d = docOf(f.id), m = META.get(f.id) || {}, titel = d ? d.t : m.t || f.t;
+  const d = docOf(f.id), m = META.get(f.id) || {}, titel = d ? titelVan(d) : m.t || f.t;
   const onder = sub || (f.custom ? t('film.zelfToegevoegd') : [m.y, ...(m.dir || []).slice(0, 2).map(x => x[1])].filter(Boolean).join(', '));
   const rechts = d && d.rating ? cijferTekst(d.rating, { jij: true }) : d && d.watch ? chip(t('ui.kijklijst')) : '';
   return `<li><button class="zrij" data-open="${f.id}">${f.custom ? phHtml(titel, true) : poster(f.id, 'w154', titel)}<span class="t"><b>${markeer(titel, S.q)}</b><small>${esc(onder)}</small></span>${rechts}</button></li>`;

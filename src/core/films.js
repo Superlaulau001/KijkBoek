@@ -2,7 +2,7 @@
 // en kijkbeurten (logs). Hulpjes bovenop core/store die door bijna elke feature worden gebruikt.
 // Kijkbeurten hebben een eigen id; core/store bewaart ze als losse records (zie core/store/records.js).
 import { store } from './store/index.js';
-import { META } from './tmdb/meta.js';
+import { META, hasFailed } from './tmdb/meta.js';
 import { iso } from './format.js';
 import { toast } from './toast.js';
 import { t } from './i18n/index.js';
@@ -43,6 +43,9 @@ export const latest = d => d.logs.length ? [...d.logs].sort(byDate)[d.logs.lengt
 export const lastDate = d => { const l = latest(d); return l ? l.d : (d.upd ? iso(new Date(d.upd)) : '') };
 /** Het cijfer van een film is het cijfer van de laatste kijkbeurt. */
 export function recompute(d) { const l = latest(d); d.rating = l ? l.r || null : null }
+
+/** Titel van een eigen film om te tonen. Staat hij (nog) niet in je record, dan uit de TMDB-gegevens; '' zolang die laden. */
+export const titelVan = d => d.t || META.get(d.id)?.t || (hasFailed(d.id) ? t('ui.onbekendeFilm') : '');
 
 /** {id, t, custom} voor een film-id: uit je eigen records of TMDB. */
 export function filmOf(id) {

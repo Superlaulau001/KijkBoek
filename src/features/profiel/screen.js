@@ -3,6 +3,7 @@ import { esc, fmtR } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { S } from '../../core/shell.js';
+import { titelVan } from '../../core/films.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -28,21 +29,21 @@ const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${
 function favorieten() {
   const f = favFilms(), uitleg = `<p class="puitleg">${t('profiel.favUitleg')}</p>`;
   const vak = `<button class="pleeg" data-cv="films" aria-label="${t('profiel.favKies')}">${svg('plus', 2)}</button>`;
-  return sectieKop(t('profiel.vierFavorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, d.t)}<span class="vo">${esc(d.t)}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
+  return sectieKop(t('profiel.vierFavorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
 }
 const cijfer = r => (r ? `<span class="psc">${leesSterren(r)}<span class="vo">, ${t('ui.sterren', { c: fmtR(r) })}. </span><span aria-hidden="true">${fmtR(r)}</span></span>` : '');
 function laatst() {
   const [eerste, ...rest] = laatstGezien(5); if (!eerste) return '';
   const { d, l } = eerste;
   return sectieKop(t('profiel.laatstGezien'), link('data-cv="dagboek"', t('profiel.heleDagboek')))
-    + `<button class="pgroot1" data-open="${d.id}">${breedBeeld(d.id, d.t, { custom: d.custom })}<span class="pt1"><b>${esc(d.t)}</b>${cijfer(l.r)}</span>${l.rev ? `<span class="citaat">${esc(l.rev)}</span>` : ''}</button>`
-    + (rest.length ? `<div class="ptwee">${rest.map(x => `<button data-open="${x.d.id}">${breedBeeld(x.d.id, x.d.t, { custom: x.d.custom })}<b>${esc(x.d.t)}</b>${cijfer(x.l.r)}</button>`).join('')}</div>` : '');
+    + `<button class="pgroot1" data-open="${d.id}">${breedBeeld(d.id, titelVan(d), { custom: d.custom })}<span class="pt1"><b>${esc(titelVan(d))}</b>${cijfer(l.r)}</span>${l.rev ? `<span class="citaat">${esc(l.rev)}</span>` : ''}</button>`
+    + (rest.length ? `<div class="ptwee">${rest.map(x => `<button data-open="${x.d.id}">${breedBeeld(x.d.id, titelVan(x.d), { custom: x.d.custom })}<b>${esc(titelVan(x.d))}</b>${cijfer(x.l.r)}</button>`).join('')}</div>` : '');
 }
 function kijkStrook() {
   const L = heleKijklijst(), n = L.length; if (!n) return '';
   const tekst = t('profiel.films', { n }), eerste = L.slice(0, 4);
   return sectieKop(t('profiel.kijklijst'), link('data-cv="kijk"', tekst))
-    + `<button class="pstrook" data-cv="kijk" aria-label="${t('profiel.kijklijstOpen', { films: tekst })}">${eerste.map(d => breedBeeld(d.id, d.t, { custom: d.custom })).join('')}${n > 4 ? `<span class="meer">+${n - 4}</span>` : ''}</button>`;
+    + `<button class="pstrook" data-cv="kijk" aria-label="${t('profiel.kijklijstOpen', { films: tekst })}">${eerste.map(d => breedBeeld(d.id, titelVan(d), { custom: d.custom })).join('')}${n > 4 ? `<span class="meer">+${n - 4}</span>` : ''}</button>`;
 }
 const LIJSTEN = 4;   // zoveel lijsten op het eerste onderdeel; de rest staat bij Lijsten
 function lijstenBlok() {
@@ -58,7 +59,7 @@ function filmsDeel() {
   const s = profileStats();
   const sorteer = `<label class="psort"><span class="vo">${t('profiel.sorteren')}</span><select id="psort">${['datum', 'cijfer', 'titel'].map(k => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t('profiel.sort.' + k)}</option>`).join('')}</select>${svg('down', 2.4)}</label>`;
   return `<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>
-  ${vensterHtml('profiel-films', films, d => afficheKnop(d.id, d.t, { custom: d.custom }), { cls: 'drie wand' })}`;
+  ${vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })}`;
 }
 function lijstenDeel() {
   const mk = makers();

@@ -68,7 +68,7 @@ function mijnActiviteit() {
   const vanaf = nu().start - MIJN_DAGEN * DAG, ik = ikPersoon();
   return store.films.all().flatMap(d => d.logs.filter(l => l.d).map((l, i) => {
     const moment = l.at && iso(new Date(l.at)) === l.d ? l.at : toDate(l.d).getTime() + 12 * UUR;   // op een andere dag ingevuld: het midden van die dag
-    return { id: 'jij-' + d.id + '-' + i, soort: 'gezien', wie: ik, moment, filmId: d.id, custom: !!d.custom, titel: d.t, r: l.r || null, citaat: l.rev || '', lijst: null };
+    return { id: 'jij-' + d.id + '-' + i, soort: 'gezien', wie: ik, moment, filmId: d.id, custom: !!d.custom, titel: d.t || titelVan(d.id), r: l.r || null, citaat: l.rev || '', lijst: null };
   })).sort(nieuwsteEerst).filter((a, i) => !i || a.moment >= vanaf).slice(0, MIJN_AANTAL);
 }
 /** Wat deze mensen deden, nieuwste eerst. */

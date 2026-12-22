@@ -10,11 +10,12 @@ import { affiche } from '../../ui/affiche.js';
 import { pimg, phHtml, poster, card4, personRow } from '../film/parts.js';
 import { kijkbeurten, yearLogs, yearStats } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { titelVan } from '../../core/films.js';
 
 const maandVan = l => (l.d || '').slice(0, 7);
 const maandKop = m => `<h2 class="dmaand">${m ? `${maanden()[+m.slice(5) - 1]} ${m.slice(0, 4)}` : t('dagboek.zonderDatum')}</h2>`;
 /** Eén kijkbeurt: de dag, een kleine poster, titel, eerste regel van je tekst, en je cijfer. */
-const dagRij = ({ d, l, rw }) => `<button class="drij" data-open="${d.id}"><span class="ddag" aria-hidden="true">${l.d ? +l.d.slice(8) : ''}</span>${poster(d.custom ? '' : d.id, 'w154', d.t) || phHtml(d.t, true)}<span class="dt"><b>${esc(d.t)}</b>${l.d ? `<span class="vo">${fmtDate(l.d)}</span>` : ''}${rw ? `<small>${t('film.herkeken')}</small>` : ''}${l.rev ? `<span class="citaat">${esc(l.rev.trim().split('\n')[0])}</span>` : ''}</span>${cijferTekst(l.r, { jij: true })}</button>`;
+const dagRij = ({ d, l, rw }) => `<button class="drij" data-open="${d.id}"><span class="ddag" aria-hidden="true">${l.d ? +l.d.slice(8) : ''}</span>${poster(d.custom ? '' : d.id, 'w154', titelVan(d)) || phHtml(titelVan(d), true)}<span class="dt"><b>${esc(titelVan(d))}</b>${l.d ? `<span class="vo">${fmtDate(l.d)}</span>` : ''}${rw ? `<small>${t('film.herkeken')}</small>` : ''}${l.rev ? `<span class="citaat">${esc(l.rev.trim().split('\n')[0])}</span>` : ''}</span>${cijferTekst(l.r, { jij: true })}</button>`;
 
 /** Onderdeel Dagboek van Profiel. jaren = [{y}], nieuwste eerst. */
 export function dagboekDeel(jaren) {
@@ -25,7 +26,7 @@ export function dagboekDeel(jaren) {
 
 export function drawYLog(desc) {
   const ent = yearLogs(desc.y).reverse();   // eerst gekeken eerst
-  openScherm({ titel: t('dagboek.logboek', { y: desc.y }), onder: t('dagboek.keerGekeken', { n: ent.length }) }, (ent.length ? vensterHtml('logboek-' + desc.y, ent, ({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ', ' + t('film.herkeken') : '')), { cls: 'g4grid' })
+  openScherm({ titel: t('dagboek.logboek', { y: desc.y }), onder: t('dagboek.keerGekeken', { n: ent.length }) }, (ent.length ? vensterHtml('logboek-' + desc.y, ent, ({ d, l, rw }) => card4(d.id, titelVan(d), l.r, d.custom, fmtShort(l.d) + (rw ? ', ' + t('film.herkeken') : '')), { cls: 'g4grid' })
       : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
 }
 
@@ -38,7 +39,7 @@ export function drawWrapped(desc) {
   openScherm({ titel: t('dagboek.jouwJaar', { y }) }, `<div class="wr">
   <p class="wgroot"><b>${s.n}</b><span>${t('dagboek.keerEenFilm', { films: t('dagboek.verschillend', { n: s.films }) })}</span></p>
   <ul class="ctegels drie3">${tegel(s.rated ? fmtR(s.avg) : '–', t('dagboek.gemiddeld'), true)}${tegel(s.hours ?? '–', uren)}${tegel(cap(maandenKort()[s.busy]), t('dagboek.druksteMaand', { films: t('dagboek.films', { n: bm.n }) }))}</ul>
-  ${s.top5.length ? sectieKop(t('dagboek.besteFilms')) + `<div class="hscroll prij">${s.top5.map(x => `<button class="affk" data-open="${x.d.id}">${affiche(x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.d.t, false), x.r)}<span class="vo">${esc(x.d.t)}</span></button>`).join('')}</div>` : ''}
+  ${s.top5.length ? sectieKop(t('dagboek.besteFilms')) + `<div class="hscroll prij">${s.top5.map(x => `<button class="affk" data-open="${x.d.id}">${affiche(x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(titelVan(x.d), false), x.r)}<span class="vo">${esc(titelVan(x.d))}</span></button>`).join('')}</div>` : ''}
   ${sectieKop(t('dagboek.perMaand'))}<div class="months">${s.months.map((x, i) => `<div class="${x.n && i === s.busy ? 'top' : ''}" style="height:${x.h}%">${x.n ? `<em>${x.n}</em>` : ''}</div>`).join('')}</div>
   <div class="monthx" aria-hidden="true">${maanden().map(n => `<span>${n[0].toUpperCase()}</span>`).join('')}</div>
   <button class="fdoe wlog" data-ylog="${y}">${svg('log', 1.9)}<span>${t('dagboek.logboek', { y })}</span>${svg('chev', 2.2)}</button>

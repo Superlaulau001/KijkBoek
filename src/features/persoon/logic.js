@@ -87,3 +87,5 @@ export async function ververMakers() {
   } finally { bezig = false }
 }
 onBewaarRonde(() => { ververMakers() });
+// Van een ander toestel komen alleen de nummers mee (de server bewaart geen namen van TMDB): dan meteen ophalen, niet pas bij de volgende start.
+store.subscribe(e => { if (e.type === 'sync' && likes().some(p => !p.name)) ververMakers() });
