@@ -8,7 +8,7 @@ import { balk, balkKnop } from '../../ui/balk.js';
 import { skeletLijst } from '../../ui/skelet.js';
 import { afficheBericht } from '../../ui/strook.js';
 import { pimg, addwBtn } from '../film/parts.js';
-import { voorJouPlank, meerPlanken } from '../start/planken.js';
+import { voorJouPlank } from '../start/planken.js';
 import { tmdbOn, shelves, stateOf } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
 
@@ -34,8 +34,8 @@ export function viewDiscover(m) {
   if (!tmdbOn()) { zetHtml(m, talent + `<div class="notice"><span>${t('ontdek.tmdbWeg')}</span></div>`); return }
   const snel = balk(balkKnop('cards', 'data-act="swipe"', t('ontdek.snelRaten')));
   const klein = sh => `<h2 class="sec">${t(sh.titel)}</h2>${genreChips(sh)}${feed(sh)}`;
-  // eerst je dagelijkse top 10, dan de kleine films en nieuwe makers, daarna de andere planken
-  zetHtml(m, snel + voorJouPlank() + shelves().map(klein).join('') + talent + meerPlanken());
+  // eerst je dagelijkse top 10, dan de kleine films en nieuwe makers, de andere planken staan op Start
+  zetHtml(m, snel + voorJouPlank() + shelves().map(klein).join('') + talent);
 }
 
 export function drawTalent() {

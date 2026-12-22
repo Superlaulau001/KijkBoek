@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 11.5, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 11.6, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -28,7 +28,7 @@ is per functie opgedeeld.
 | iOS-app | `ios/`, `tools/ios-native.mjs`, `npm run ios` | ✅ |
 | Functies: Start, Zoeken, Ontdek, Film, Persoon, Lijsten, Kijklijst, Dagboek, Profiel, Snel raten, Instellingen, Letterboxd-import | `src/features/*` | ✅ |
 | Nergens een TMDB-score tonen (sorteren/filteren erop mag) | `features/zoeken/screen.js`, regel 5e in `check-regels` | ✅ (10.35) |
-| Stijl **Aangeplakt** (11.0–11.5): kleuren Openlucht, letter Lalezar, balk en tabbalk, je cijfer als strook, en de nieuwe indeling van Start, Ontdek, Profiel en Vrienden | [stijl.md](stijl.md), `ui/strook.js`, `ui/balk.js`, `features/start`, `features/profiel`, `features/vrienden/samen*.js` | 🧪 Getest in de browser (rooktest nl, en, v2) en bekeken in de iOS-simulator; nog op de iPhone voelen |
+| Stijl **Aangeplakt** (11.0–11.6): kleuren Openlucht, letter Lalezar, balk en tabbalk, je cijfer als strook, en de nieuwe indeling van Start, Ontdek, Profiel en Vrienden | [stijl.md](stijl.md), `ui/strook.js`, `ui/balk.js`, `features/start`, `features/profiel`, `features/vrienden/samen*.js` | 🧪 Getest in de browser (rooktest nl, en, v2) en bekeken in de iOS-simulator; nog op de iPhone voelen |
 | **Stap 11: testversie live** (de PWA vervangen) | `.github/workflows/pages.yml` | ⬜ **Opgeschoven naar deel D** (eigen domein en maildienst). De Pages-workflow start alleen nog met de hand (typ `JA`). De oude app gaat van Pages af (besluit 11 december). |
 
 **Om te weten:**

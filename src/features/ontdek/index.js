@@ -8,11 +8,11 @@ import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewDiscover, drawTalent } from './screen.js';
-import { fetchPlanken } from '../start/logic.js';
+import { seasonFetch } from '../start/logic.js';
 import { loadShelf, setGenre, laadPlanken, meerFilms } from './logic.js';
 
 addTexts('nl', nl, 'ontdek'); addTexts('en', en, 'ontdek');
-registerTab({ id: 'ontdek', view: m => { laadPlanken(); viewDiscover(m); fetchPlanken() }, order: 20 });
+registerTab({ id: 'ontdek', view: m => { laadPlanken(); viewDiscover(m); seasonFetch() }, order: 20 });
 registerSheet('talent', drawTalent);
 registerActions({ talent: () => show({ k: 'talent' }) });
 registerAttrs({

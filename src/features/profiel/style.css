@@ -9,8 +9,3 @@
 .psort option { color: initial; }
 .psort svg { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
 .wand.vblok { margin-bottom: 14px; }
-.maand { display: flex; gap: 14px; align-items: center; }
-.maand .affk { flex: none; width: 110px; }
-.maand p { margin: 0 0 6px; }
-.maand .num { font-weight: 400; font-size: var(--tekst-2xl); line-height: 1; }
-.maand .zacht { color: var(--kleur-tekst-zacht); }

@@ -1,4 +1,4 @@
-// Start (tab 'zoek') en de planken op Ontdek (planken.js): films van TMDB, één keer per week ververst.
+// Start (tab 'zoek') en 'Voor jou vandaag' op Ontdek (planken.js): films van TMDB, één keer per week ververst.
 import { S, built, buildTab } from '../../core/shell.js';
 import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
 import { META, want, keyBad, hasFailed } from '../../core/tmdb/meta.js';
@@ -59,14 +59,13 @@ export async function seasonFetch() {
   } catch (e) { if (e.auth) keyBad() }
   finally { HOME.busy.season = false }
 }
-/** Wat Start nodig heeft, en wat de planken op Ontdek nodig hebben. */
-export function fetchStart() { homeFetch('populair'); homeFetch('soon') }
-export function fetchPlanken() { homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon'); seasonFetch() }
+/** Wat Start nodig heeft (seasonFetch is voor 'Voor jou vandaag' op Ontdek). */
+export function fetchStart() { homeFetch('populair'); homeFetch('fresh'); homeFetch('cinema'); homeFetch('soon') }
 
-/** De films op Start: 8 populaire, je laatste 3 en 3 die nog komen. Geen film twee keer. */
+/** De films op Start: 8 populaire en je laatste 12 (zonder TMDB 6). Wat bij 'Laatst gezien' staat, staat niet ook bovenaan. */
 export function startFilms() {
-  const laatst = recentFilms(3), straks = shelfItems('soon').slice(0, 3);
-  return { laatst, straks, populair: kiesPopulair(T.key && HOME.populair?.items || [], [...laatst, ...straks]) };
+  const laatst = recentFilms(T.key ? 12 : 6);
+  return { laatst, populair: kiesPopulair(T.key && HOME.populair?.items || [], laatst) };
 }
 
 /** Films op een plank die je nog niet hebt gezien (en bij 'soon' nog niet uit zijn). */
