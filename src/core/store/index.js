@@ -29,14 +29,16 @@ import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, logsVan,
 const listeners = new Set();
 let user = null, toestand = 'dicht';   // 'toestel' | 'reserve' | 'niet-klaar'
 let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat de server in de laatste ronde weigerde
-export const STOP_WACHT = { ms: 5000 };
-export { REVIEW_MAX } from './servervorm.js';   // langste review (import en backup houden die aan)   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
+export const STOP_WACHT = { ms: 5000 };   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
+export { REVIEW_MAX } from './servervorm.js';   // langste review (import en backup houden die aan)
 
 const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gekozen maatje (features/mascotte)
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
-function klaar() { if (toestand === 'niet-klaar') throw new Error('De opslag is niet klaar: omzetten naar v3 is mislukt.'); }
+// Omzetten of lezen mislukt: het geheugen is leeg, maar je gegevens staan er nog. Dan niets bewaren en niets synchroniseren
+// (dat zou ze overschrijven met een lege app); de volgende start probeert het opnieuw.
+function klaar() { if (toestand === 'niet-klaar') throw new Error('De opslag is niet klaar: omzetten of lezen is mislukt.'); }
 
 // Eén rij voor alle schrijfacties: de volgende begint pas als de vorige klaar is.
 let rij = Promise.resolve();
@@ -74,7 +76,7 @@ export const store = {
     if (r === 'migratie-mislukt') { toestand = 'niet-klaar'; emit({ type: 'init' }); return { filmsOk: false, reden: 'migratie' }; }
     toestand = r === 'reserve' ? 'reserve' : 'toestel';
     let filmsOk = true;
-    try { await laden(); } catch (e) { filmsOk = false; }
+    try { await laden(); } catch (e) { console.error('Gegevens lezen mislukt:', e); filmsOk = false; toestand = 'niet-klaar'; }
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
     if (filmsOk) ruimKopieOp(user.id, telNu()).catch(e => console.warn('Kopie opruimen mislukt:', e));
@@ -252,7 +254,7 @@ export const store = {
    * Geeft een stop-functie terug (uitloggen).
    */
   koppelSync(server, { luister, onFout } = {}) {
-    stopSync();
+    klaar(); stopSync();
     if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
     const uid = user.id, cursors = syncCursors(uid);
     let actief = true;   // na stoppen schrijft een late ronde (traag netwerk) niets meer

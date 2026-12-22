@@ -117,8 +117,15 @@ export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) 
   zelfUit = true;
   await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
   await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
-  await store.wisAccount(); vergeet(); vergeetSociaal(); toonPoort();
+  await ruimToestel();
   return { ok: true };
+}
+
+/** Uitgelogd: alles van het account van het toestel, en de poort. Lukt het weghalen niet (opslag doet het niet), dan toch naar
+ *  de poort: je bent bij Supabase al uitgelogd. Wat bleef staan ziet een ander niet, en gaat weg bij de volgende login. */
+async function ruimToestel(opties) {
+  try { await store.wisAccount(opties) } catch (e) { console.warn('Account van het toestel halen mislukt:', e) }
+  vergeet(); vergeetSociaal(); toonPoort();
 }
 
 /**
@@ -148,7 +155,7 @@ export async function verwijderAccount() {
   if (r.fout) { herstartSync(); return r }
   zelfUit = true;
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
-  await store.wisAccount({ ookKopie: true }); vergeet(); vergeetSociaal(); toonPoort();
+  await ruimToestel({ ookKopie: true });
   return { ok: true };
 }
 

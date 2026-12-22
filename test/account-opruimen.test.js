@@ -55,12 +55,12 @@ test('kopieBijUitloggen: meteen weg als alles verstuurd is en het account genoeg
 test('sessie kwijt, daarna logt een ander in: de records van het eerste account gaan weg (alles was verstuurd)', async () => {
   await login('acc-1');
   await store.films.put(film(13)); await store.syncNu();
-  assert.ok(mem.get('kb-sync-acc-1'));
+  assert.ok(mem.get('kb-sync-acc-1-reserve'));
   afmelden();   // Supabase raakt de sessie kwijt: niets gewist
   assert.ok(recs().some(r => r.user_id === 'acc-1'));
   await login('acc-2');
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'acc-1 is van het toestel');
-  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'ook de cursors');
+  assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined, 'ook de cursors');
 });
 
 test('... maar niet als er van dat account nog iets niet verstuurd is', async () => {
@@ -103,7 +103,7 @@ test('uitloggen bij een server die niet antwoordt: hooguit even wachten, daarna 
   assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'acc-1 is van het toestel');
   los(); await new Promise(r => setTimeout(r, 20));   // nu komt het antwoord alsnog
   assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'de late ronde schreef niets terug');
-  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'en geen cursors');
+  assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined, 'en geen cursors');
   srv.voorStuur(null); STOP_WACHT.ms = 5000;
 });
 

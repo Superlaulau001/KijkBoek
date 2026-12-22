@@ -113,7 +113,7 @@ test('toch uitloggen: alles van het account van het toestel, de lokale films bli
   assert.deepEqual(r, { ok: true }); assert.equal(uitgelogd, 1); assert.equal(poorten, 2);
   assert.equal(vergeten, 1, 'de features vergeten hun sociale geheugen');
   assert.equal(verborgenTmdb.isVerborgen('a'.repeat(24)), false, 'zelf verborgen TMDB-reviews horen niet bij het volgende account');
-  assert.equal(mem.get('kb-account'), undefined); assert.equal(mem.get('kb-sync-acc-1'), undefined);
+  assert.equal(mem.get('kb-account'), undefined); assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined);
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'niets van acc-1 meer op het toestel');
   assert.ok(recs().some(r => r.user_id === 'lokaal'), 'lokale films staan er nog');
   assert.equal(store.status().gebruiker, 'lokaal');
@@ -167,7 +167,7 @@ test('uitloggen terwijl er nog een sync-ronde loopt: daarna staat er niets meer 
   await store.wisAccount();
   await ronde;
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'de ronde schreef niets terug na het wissen');
-  assert.equal(mem.get('kb-sync-acc-1'), undefined, 'geen cursors teruggeschreven');
+  assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined, 'geen cursors teruggeschreven');
   server.voorStuur(null);
 });
 
@@ -183,7 +183,7 @@ test('alles wissen met een account: op de server en hier weg, je blijft ingelogd
   assert.equal(store.films.all().length, 0, 'scherm leeg');
   assert.ok(!recs().some(x => x.user_id === 'acc-1'), 'toestel leeg');
   assert.equal(store.status().gebruiker, 'acc-1', 'nog ingelogd');
-  assert.ok(JSON.parse(mem.get('kb-sync-acc-1')).gewist.at, 'dit toestel onthoudt zijn eigen wissen');
+  assert.ok(JSON.parse(mem.get('kb-sync-acc-1-reserve')).gewist.at, 'dit toestel onthoudt zijn eigen wissen');
   assert.equal(mem.get('kb-adopt-kopie'), undefined, 'ook de kopie van vóór het overzetten is weg');
   await store.films.put({ key: 'm12', id: 12, t: 'Nieuw', custom: false, rating: 80, watch: false, logs: [] });
   await store.syncNu();
@@ -227,7 +227,14 @@ test('account verwijderen: weg van het toestel, uitgelogd, de poort', async () =
   const r = await sessie.verwijderAccount();
   assert.deepEqual(r, { ok: true });
   assert.equal(poorten, p + 1); assert.equal(mem.get('kb-account'), undefined);
-  assert.ok(!recs().some(x => x.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1'), undefined);
+  assert.ok(!recs().some(x => x.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined);
   assert.equal(mem.get('kb-adopt-kopie'), undefined, 'kopie van het verwijderde account ook weg');
   assert.equal(store.status().gebruiker, 'lokaal');
+});
+
+test('uitloggen terwijl de opslag het niet doet: toch uitgelogd en naar de poort, niet half ingelogd blijven staan', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
+  const p = poorten, echt = store.wisAccount; store.wisAccount = async () => { throw new Error('opslag stuk') };
+  try { assert.deepEqual(await sessie.uitloggen({ toch: true }), { ok: true }) } finally { store.wisAccount = echt }
+  assert.equal(poorten, p + 1); assert.equal(mem.get('kb-account'), undefined); assert.equal(sessie.ingelogd(), null);
 });

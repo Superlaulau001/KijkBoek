@@ -4,6 +4,7 @@
 import 'fake-indexeddb/auto';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { nepServer } from './hulp/nepserver.js';
 
 const mem = new Map();
 globalThis.localStorage = {
@@ -100,4 +101,32 @@ test('is de opslag zelf weg, dan geen lege aanmaken: een fout, en de volgende st
   await assert.rejects(local.schrijf({ films_v3: [film(1)] }));
   assert.equal(await local.open({ user_id: 'a' }), 'ok');
   assert.deepEqual(await films(), []);
+});
+
+test('één start in de reserve: daar staat na de sync alles, en IndexedDB mist later niets van wat er intussen binnenkwam', async () => {
+  const server = nepServer({ user_id: 'acc-1' }), rij = (n, r) => server.stuur('films', [{ id: `00000000-0000-4000-8000-00000000000${n}`, key: 'm' + n, film_id: n, rating: r, custom: false, watch: false, upd: 1, extra: {}, created_at: '2026-12-01T00:00:00Z', deleted_at: null }]);
+  const start = async () => { await store.init(); await store.wisselNaar('acc-1'); const stop = store.koppelSync(server); await store.syncNu(); return stop };
+  const keys = () => store.films.all().map(f => f.key).sort();
+  await rij(1, 80);
+  await (await start())(); assert.deepEqual(keys(), ['m1']);
+  openMislukt = 3;                       // IndexedDB doet het deze keer niet
+  const stop = await start(); assert.equal(store.status().opslag, 'reserve');
+  assert.deepEqual(keys(), ['m1'], 'de reserve begint leeg, maar haalt alles op');
+  await rij(2, 60); await store.syncNu(); assert.deepEqual(keys(), ['m1', 'm2']);
+  await stop();
+  await (await start())(); assert.equal(store.status().opslag, 'toestel');
+  assert.deepEqual(keys(), ['m1', 'm2'], 'm2 kwam binnen terwijl IndexedDB dicht was');
+});
+
+test('de films zijn niet te lezen: niets bewaren en niets synchroniseren, en de volgende start is alles er gewoon', async () => {
+  await store.init(); await store.wisselNaar('acc-2');
+  await store.films.put({ key: 'm1', id: 1, t: 'X', custom: false, rating: 80, watch: false, logs: [] });
+  const echt = IDBIndex.prototype.getAll; IDBIndex.prototype.getAll = () => { throw Object.assign(new Error('kapot'), { name: 'DataError' }) };
+  const fout = console.error; console.error = () => {};
+  try { assert.deepEqual(await store.init(), { filmsOk: false }) } finally { IDBIndex.prototype.getAll = echt; console.error = fout }
+  assert.equal(store.status().opslag, 'niet-klaar');
+  await assert.rejects(store.films.put({ key: 'm1', id: 1, t: 'X', custom: false, rating: null, watch: true, logs: [] }));
+  assert.throws(() => store.koppelSync(nepServer()), /niet klaar/);
+  await store.init(); await store.wisselNaar('acc-2');
+  assert.equal(store.films.get('m1').rating, 80);
 });

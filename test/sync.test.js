@@ -1,7 +1,7 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEenKeer, maakPlanner, PAGINA } from '../src/core/store/sync.js';
+import { syncEenKeer, maakPlanner, startSync, naWijziging, PAGINA, OPNIEUW, VERS_MS } from '../src/core/store/sync.js';
 import { nepServer, nepToestel } from './hulp/nepserver.js';
 
 let n = 0;
@@ -230,4 +230,69 @@ test('server geeft minder rijen per keer dan gevraagd (max_rows): toch alles bin
   assert.equal(b.st.films_v3.size, aantal, 'nieuw toestel: alle films, niet alleen de eerste 300');
   await syncEenKeer(ctx(a, s), NU + 91 * 864e5);   // volledige ronde
   assert.equal(a.st.films_v3.size, aantal, 'volledig: geen enkele film lokaal weggehaald');
+});
+
+test('de opslag op het toestel is leeg maar de cursor niet (die staat ergens anders): alles komt gewoon weer binnen', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1'), film('m2')], logs: [log('m1')] });
+  await syncEenKeer(ctx(a, s), NU);
+  a.st.films_v3.clear(); a.st.logs.clear();   // bijv. een beschadigde IndexedDB die iOS opnieuw aanmaakt
+  assert.ok(a.cursorMap.get('films'), 'de cursor staat er nog');
+  await syncEenKeer(ctx(a, s), NU + 60 * 60e3);
+  assert.deepEqual(waarden(a.st.films_v3).map(f => f.key).sort(), ['m1', 'm2']); assert.equal(a.st.logs.size, 1);
+});
+
+test('na een eigen wijziging alleen omhoog; ophalen hoort bij een hele ronde', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }), haal = s.haal; let gehaald = 0;
+  s.haal = (...x) => { gehaald++; return haal(...x) };
+  const uit = await syncEenKeer(ctx(a, s), NU, { heel: false });
+  assert.deepEqual([uit.omhoog, uit.omlaag, uit.fouten, gehaald], [1, 0, [], 0]);
+  assert.equal(waarden(a.st.films_v3)[0].dirty, 0);
+  // elders gewist: dan toch een hele ronde, anders bleef dit toestel leeg tot de volgende
+  s.zet('films', { id: uuid(), key: 'm9', film_id: 9, custom: false, rating: 50, watch: false, upd: 1, created_at: T0, updated_at: '2026-12-10T12:20:00.000Z', deleted_at: null, user_id: 'acc-1', extra: {} });
+  const g = '2026-12-10T12:10:00.000Z', stand = s.stand; s.stand = async () => g;
+  const w = await syncEenKeer(ctx(a, s), NU, { heel: false });
+  s.stand = stand;
+  assert.equal(w.gewist, true); assert.ok(gehaald > 0); assert.ok(waarden(a.st.films_v3).some(f => f.key === 'm9'));
+});
+
+/** Planner met een eigen klok: timers = [[fn, ms]] die nog moeten aflopen. */
+const nepKlok = () => { const w = new Map(); let i = 0; return { w, timer: (fn, ms) => { w.set(++i, [fn, ms]); return i }, stopTimer: k => w.delete(k), ms: () => [...w.values()].map(x => x[1]), loop: async () => { const [k, [fn]] = [...w][0]; w.delete(k); fn(); await new Promise(r => setTimeout(r, 0)) } } };
+
+test('planner: mislukt een ronde, dan vanzelf opnieuw, steeds iets later; na een geslaagde weer van voren af aan', async () => {
+  const k = nepKlok(), rondes = []; let lukt = false;
+  const p = maakPlanner(async heel => { rondes.push(heel); return lukt }, { ...k, wacht: 2000 });
+  await p.nu();
+  for (const ms of [...OPNIEUW, OPNIEUW.at(-1), OPNIEUW.at(-1)]) { assert.deepEqual(k.ms(), [ms]); await k.loop() }
+  assert.ok(rondes.every(Boolean), 'een hele ronde blijft een hele ronde');
+  p.seintje(); assert.deepEqual(k.ms(), [2000], 'een nieuwe wijziging: niet wachten op de volgende poging');
+  lukt = true; await k.loop();
+  assert.deepEqual(k.ms(), [], 'gelukt: klaar');
+  lukt = false; p.seintje(); await k.loop();
+  assert.deepEqual(k.ms(), [OPNIEUW[0]]); assert.equal(rondes.at(-1), false, 'na een wijziging alleen versturen, ook de tweede keer');
+  p.stop(); assert.deepEqual(k.ms(), [], 'gestopt (uitgelogd): niets meer');
+});
+
+test('planner: stoppen tijdens een ronde die mislukt, plant niets meer; een seintje tijdens een ronde wacht niet op de lange pauze', async () => {
+  const k = nepKlok(); let los;
+  const p = maakPlanner(() => new Promise(r => { los = r }), { ...k, wacht: 2000 });
+  p.nu(); p.seintje(); los(false); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(k.ms(), [2000]);
+  await k.loop(); p.nu(); los(false); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(k.ms(), [2000], 'nu() tijdens een ronde (bijv. het internet kwam terug): snel nog een keer');
+  await k.loop(); p.stop(); los(false); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(k.ms(), []);
+});
+
+test('de sync: na een wijziging alleen versturen, maar na vijf minuten ook weer ophalen', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }), haal = s.haal, echtNu = Date.now; let gehaald = 0, nu = echtNu(), klaar;
+  s.haal = (...x) => { gehaald++; return haal(...x) };
+  Date.now = () => nu;
+  const ronde = () => new Promise(r => { klaar = r });
+  const wijzig = async key => { const w = ronde(); await a.lokaal.schrijf({ films_v3: [film(key)] }); naWijziging(); await w };
+  let r = ronde(); const stop = startSync(ctx(a, s), { onKlaar: u => klaar(u), wacht: 5 });
+  try {
+    await r; const eerste = gehaald; assert.ok(eerste >= 4, 'bij het openen: alles ophalen');
+    await wijzig('m2'); assert.equal(gehaald, eerste); assert.equal(s.tabellen.films.size, 2);
+    nu += VERS_MS + 1; await wijzig('m3'); assert.ok(gehaald > eerste); assert.equal(s.tabellen.films.size, 3);
+  } finally { Date.now = echtNu; await stop() }
 });

@@ -22,6 +22,10 @@ export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 da
 // Langer niet gesynchroniseerd: alles vergelijken, want de server ruimt tombstones na 90 dagen op (migratie 1, cron). Iets
 // eerder dan die 90, zodat een klok die achterloopt of een cron die op een ander moment draait, geen verwijdering laat missen.
 export const VOLLEDIG_DAGEN = 80;
+/** Mislukt een ronde (server even weg, slecht netwerk), dan vanzelf opnieuw na zoveel ms; blijft het mislukken, dan steeds de laatste. */
+export const OPNIEUW = [10e3, 30e3, 120e3, 300e3];
+/** Na een eigen wijziging gaat die alleen omhoog. Is het langer dan dit geleden dat er ook iets werd opgehaald, dan dat meteen mee. */
+export const VERS_MS = 5 * 60e3;
 
 const DAG = 864e5;
 
@@ -117,8 +121,10 @@ async function ruimTombstonesOp({ lokaal }, nu) {
 
 /**
  * Omlaag: per tabel alles na de cursor (met 5 minuten overlap), in pagina's. Samenvoegen met samenvoegen.js.
- * Was de laatste sync langer dan 90 dagen geleden, dan alles ophalen en wat lokaal schoon is maar op de server
+ * Was de laatste sync langer dan VOLLEDIG_DAGEN geleden, dan alles ophalen en wat lokaal schoon is maar op de server
  * ontbreekt weghalen (die tombstones zijn op de server al opgeruimd).
+ * Staat er van een tabel niets op het toestel, dan telt de cursor niet en komt alles: de records staan in IndexedDB en de
+ * cursor in localStorage, dus het ene kan weg zijn terwijl het andere er nog is. Je films bleven dan voor altijd weg.
  * De cursor: {at, id} = de laatste rij die binnenkwam (servertijd), gesynct = wanneer dit toestel voor het laatst
  * ophaalde (klok van het toestel). Die twee niet mengen: de klok van een toestel kan voor- of achterlopen.
  * → aantal records dat lokaal veranderde
@@ -126,7 +132,7 @@ async function ruimTombstonesOp({ lokaal }, nu) {
 async function omlaag({ lokaal, server, cursors }, nu) {
   let aantal = 0;
   for (const store of VOLGORDE) {
-    const tabel = TABELLEN[store], c = cursors.get(tabel);
+    const tabel = TABELLEN[store], c = (await lokaal.alle(store)).length ? cursors.get(tabel) : null;
     // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     let vanaf = c && !volledig ? new Date(Date.parse(c.at) - OVERLAP_MS).toISOString() : null, naId = null;
@@ -194,11 +200,13 @@ async function wasGewist({ lokaal, server, cursors }) {
 /**
  * Eén volledige sync: (gewist elders?), omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
+ * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
  * → {omhoog, omlaag, opgeruimd, fouten, gewist}
  */
-export async function syncEenKeer(ctx, nu = Date.now()) {
+export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   const gewist = await wasGewist(ctx);
   const up = await omhoog(ctx);
+  if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
   const down = await omlaag(ctx, nu);
   return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten, gewist };
@@ -207,20 +215,34 @@ export async function syncEenKeer(ctx, nu = Date.now()) {
 // ---------- wanneer: bij starten, kort na een wijziging, als de verbinding terugkomt, als de app weer voor komt ----------
 
 /**
- * Planner: voert `doe()` nooit twee keer tegelijk uit. seintje() = binnenkort (samengevoegd, na `wacht` ms);
- * nu() = meteen. Komt er tijdens een sync een seintje, dan volgt er direct daarna nog één.
+ * Planner: voert `doe(heel)` nooit twee keer tegelijk uit. seintje() = binnenkort versturen (samengevoegd, na `wacht` ms);
+ * nu() = meteen een hele ronde. Komt er tijdens een ronde iets bij, dan volgt er direct daarna nog één.
+ * Geeft doe() false (mislukt), dan vanzelf nog eens na opnieuw[0] ms, daarna opnieuw[1], enzovoort: anders bleef een wijziging
+ * op het toestel tot je weer iets veranderde of de app opnieuw opende.
  */
-export function maakPlanner(doe, { wacht = 2000, timer = setTimeout, stopTimer = clearTimeout } = {}) {
-  let bezig = null, nogEens = false, t = null;
-  function nu() {
+export function maakPlanner(doe, { wacht = 2000, opnieuw = OPNIEUW, timer = setTimeout, stopTimer = clearTimeout } = {}) {
+  let bezig = null, nogEens = false, heel = false, t = null, mis = 0, gestopt = false;
+  function straks(ms) { if (t) stopTimer(t); t = timer(() => { t = null; begin() }, ms); t?.unref?.() }   // unref: alleen Node (tests)
+  function begin() {
     if (t) { stopTimer(t); t = null }
     if (bezig) { nogEens = true; return bezig }
-    bezig = (async () => { try { return await doe() } finally { bezig = null; if (nogEens) { nogEens = false; seintje() } } })();
-    return bezig;
+    const h = heel; heel = false;
+    return bezig = (async () => {
+      let gelukt = false;
+      try { const uit = await doe(h); gelukt = uit !== false; return uit }
+      finally {
+        bezig = null; mis = gelukt ? 0 : mis + 1; heel ||= !gelukt && h;
+        // staat er al een seintje klaar, dan is dat eerder: niet uitstellen
+        if (!gestopt && !t) { if (nogEens) straks(wacht); else if (!gelukt) straks(opnieuw[Math.min(mis, opnieuw.length) - 1]) }
+        nogEens = false;
+      }
+    })();
   }
-  function seintje() { if (t) stopTimer(t); t = timer(() => { t = null; nu() }, wacht) }
-  function stop() { if (t) { stopTimer(t); t = null } nogEens = false }
-  return { nu, seintje, stop, bezig: () => !!bezig, lopend: () => (bezig || Promise.resolve()).catch(() => {}) };
+  return {
+    nu() { heel = true; return begin() }, seintje: () => straks(wacht),
+    stop() { gestopt = true; if (t) { stopTimer(t); t = null } },
+    bezig: () => !!bezig, lopend: () => (bezig || Promise.resolve()).catch(() => {})
+  };
 }
 
 let planner = null;
@@ -233,9 +255,15 @@ export const naWijziging = () => planner && planner.seintje();
  * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
-export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister } = {}) {
+export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister, wacht } = {}) {
   if (!ctx) return () => {};
-  const p = planner = maakPlanner(() => syncEenKeer(ctx).then(onKlaar, onFout));
+  let laatstHeel = -Infinity;
+  const p = planner = maakPlanner(async heel => {
+    const nu = Date.now(); heel ||= nu - laatstHeel > VERS_MS;
+    let uit; try { uit = await syncEenKeer(ctx, nu, { heel }) } catch (e) { onFout(e); return false }
+    if (heel) laatstHeel = nu;
+    onKlaar(uit); return uit;
+  }, { wacht });
   const stop = luister ? luister(() => p.nu()) : () => {};
   p.nu();
   // stoppen: geen nieuwe rondes meer; geeft een Promise die klaar is als een lopende ronde af is

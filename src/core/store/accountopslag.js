@@ -1,7 +1,10 @@
 // Wat core/store per account in localStorage bewaart, naast de records zelf: de sync-cursors (kb-sync-<id>).
 // De kopie van vóór het overzetten staat in kopie.js. Apart gezet zodat store/index.js klein blijft.
+import { isReserve } from './local.js';
 
-const cursorSleutel = id => 'kb-sync-' + id;
+// De reserve-opslag (IndexedDB doet het even niet) heeft een eigen cursor: hij begint leeg en haalt dus alles op, en wat daar
+// binnenkwam, staat niet in IndexedDB. Met één cursor miste IndexedDB dat later.
+const RESERVE = '-reserve', cursorSleutel = id => 'kb-sync-' + id + (isReserve() ? RESERVE : '');
 
 /** Sync-cursors (servertijd per tabel, en 'gewist') voor één account. */
 export function syncCursors(id) {
@@ -13,8 +16,9 @@ export function syncCursors(id) {
  *  dit toestel zijn eigen wissen niet nog eens uitvoert (sync.js, wasGewist). */
 export function wisCursors(id, { gewist } = {}) {
   try {
-    if (gewist) localStorage.setItem(cursorSleutel(id), JSON.stringify({ gewist: { at: gewist } }));
-    else localStorage.removeItem(cursorSleutel(id));
+    for (const k of ['kb-sync-' + id, 'kb-sync-' + id + RESERVE]) {
+      if (gewist && k === cursorSleutel(id)) localStorage.setItem(k, JSON.stringify({ gewist: { at: gewist } })); else localStorage.removeItem(k);
+    }
   } catch (e) {}
 }
 
