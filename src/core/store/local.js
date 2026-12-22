@@ -113,7 +113,7 @@ export const verwijder = per => wissel({ weg: per });
 
 const inTransactie = (stores, modus, doe) => new Promise((res, rej) => {
   const t = db.transaction(stores, modus), uit = { fout: null, waarde: undefined };
-  t.oncomplete = () => res(uit.waarde); t.onerror = () => rej(uit.fout || t.error); t.onabort = () => rej(uit.fout || t.error || new Error('abort'));
+  t.oncomplete = () => res(uit.waarde); t.onerror = e => rej(uit.fout || t.error || e.target.error); t.onabort = () => rej(uit.fout || t.error || new Error('abort'));
   doe(t, uit);
 });
 const doeIn = (t, { schrijf: nieuw = {}, weg = {} }) => {

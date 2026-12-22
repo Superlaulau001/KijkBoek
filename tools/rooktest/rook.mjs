@@ -141,9 +141,10 @@ await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
 await stap('wissen', `__kb.navigate('tab',{id:'profiel'});await w(400);if(!click('#tset'))throw new Error('geen knop Instellingen');await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();if(e.films.length)throw new Error('wissen: er staan nog '+e.films.length+' films');return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
+// kb-tabbladen telt niet mee: dat is geen gegeven, maar een los merkteken waaraan andere tabbladen zien dat er iets veranderde (core/store/tabbladen.js)
 await stap('wissen-opslag', `const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
   const n=s=>db.objectStoreNames.contains(s)?new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)}):'-';
-  const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)).sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);
+  const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)&&k!=='kb-tabbladen').sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);
 out.attributen = await ev(`[...__attrs].sort()`);
 out.fouten = errs;
 writeFileSync(outFile, JSON.stringify(out, null, 1));
