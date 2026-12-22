@@ -46,6 +46,17 @@ test('wijziging van een ander toestel komt binnen; titel blijft; schermen krijge
   assert.ok(events.includes('sync'));
 });
 
+test('een open filmscherm (eigen kopie) terwijl er een cijfer van een ander toestel binnenkomt: bewaren draait dat niet terug', async () => {
+  const scherm = store.films.kopie(store.films.get('m550')); assert.equal(scherm.logs[0].r, 100);
+  const film = [...server.tabellen.films.values()].find(r => r.key === 'm550'), beurt = [...server.tabellen.kijkbeurten.values()].find(r => r.film_key === 'm550');
+  await server.stuur('films', [{ ...film, rating: 60 }]); await server.stuur('kijkbeurten', [{ ...beurt, r: 60 }]); await syncNow();
+  assert.ok(store.films.anders(scherm), 'het scherm loopt achter');
+  events.length = 0; scherm.fav = 5; await store.films.put(scherm); await syncNow();
+  const d = store.films.get('m550'); assert.deepEqual([d.logs[0].r, d.rating, d.fav], [60, 60, 5]); assert.ok(events.includes('sync'), 'het scherm tekent opnieuw');
+  const opServer = [...server.tabellen.films.values()].find(r => r.key === 'm550'); assert.deepEqual([opServer.rating, opServer.fav], [60, 5]);
+  assert.equal([...server.tabellen.kijkbeurten.values()].find(r => r.film_key === 'm550').r, 60);
+});
+
 test('zelfde film met een ander id: het toestel neemt het id van de server over, en blijft dat gebruiken', async () => {
   const serverId = '00000000-0000-4000-8000-000000000603';
   await ander({ id: serverId, key: 'm603', film_id: 603, rating: 60 });
