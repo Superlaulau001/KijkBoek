@@ -96,7 +96,7 @@ function haal(id, nu = false, rij = 'voor') {
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
     .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
-    .catch(e => { if (e.tijdelijk) later(id, full); else failed.add(id); if (e.auth) keyBad() })
+    .catch(e => { if (e.tijdelijk) later(id, full); else { failed.add(id); if (b.nu) dirty(true) } if (e.auth) keyBad() })
     .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; loopt[rij]--; pump() });
 }
 

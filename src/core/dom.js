@@ -13,6 +13,8 @@ export function zetHtml(el, html, sleutel = html) {
   el.__kbHtml = { html: sleutel, eerste: el.firstChild, n: el.childNodes.length };
   return true;
 }
+/** De volgende zetHtml(el) vervangt altijd, ook bij gelijke html: el toont straks iets anders, of er is los in gewijzigd. */
+export const vergeetHtml = el => { el.__kbHtml = null };
 // Een kaart zonder de laadstand van zijn poster (ui/poster.js): die hoort niet mee te tellen als 'veranderd'.
 const kern = h => h.replace(/<img class="fi[^>]*>/g, i => (i.match(/data-pc="([^"]*)"/) || i.match(/src="([^"]*)"/) || ['', ''])[1]);
 function vulRij(rij, kaarten) {

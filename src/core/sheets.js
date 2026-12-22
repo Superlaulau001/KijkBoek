@@ -2,7 +2,7 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $, zetHtml, stopScroll } from './dom.js';
+import { $, zetHtml, vergeetHtml, stopScroll } from './dom.js';
 import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
@@ -10,7 +10,7 @@ import { feedback } from './feedback/index.js';
 import { naarBesluit } from './stapel.js';
 import { werk } from './meting/index.js';
 
-let stack = [];
+let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
 const refreshers = new Map(), openHooks = [], closeHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
@@ -40,6 +40,9 @@ export function openSheet(html, opt = {}) {
   p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '');
   s.classList.toggle('met-tabs', !!opt.tabs); p.setAttribute('aria-modal', String(!opt.tabs));
   $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
+  // Een ander scherm begint altijd vers. Twee films waarvan nog niets bekend is geven dezelfde html, terwijl de eerste intussen
+  // is bijgewerkt (refreshFilm): zonder dit bleven zijn poster en verhaal staan onder de titel van de tweede.
+  if (topS() !== getekend) { vergeetHtml(p); getekend = topS() }
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
   eronder(true, !!opt.tabs);
   if (s.hidden) {

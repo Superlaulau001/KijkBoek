@@ -20,7 +20,7 @@ import { affiche, afficheBericht } from '../../ui/affiche.js';
 export { pimg, phHtml };
 
 // Nog geen gegevens: een leeg vak (laadt nog). Lukt het ophalen echt niet (bijv. niet meer bij TMDB), dan de titel.
-const laadtNog = (id, m) => !m && isTmdb(id) && !hasFailed(id);
+export const laadtNog = (id, m) => !m && isTmdb(id) && !hasFailed(id);
 
 /** Kleine poster (vraagt de gegevens op als ze er nog niet zijn). '' zonder TMDB. */
 export function poster(id, size = 'w154', title = '') {

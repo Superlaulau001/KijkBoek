@@ -7,7 +7,7 @@ import { T } from '../../core/tmdb/client.js';
 import { META } from '../../core/tmdb/meta.js';
 import { openSheet, stackSize } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
-import { pimg } from './parts.js';
+import { pimg, laadtNog } from './parts.js';
 import { cur, titelBij, soonDate, origTitle, pickHeader } from './logic.js';
 import { kijkbeurtenHtml, kijklijstKnop } from './kijkbeurten.js';
 import { detailHtml, vriendenHtml } from './details.js';
@@ -26,6 +26,8 @@ function kopTekst(f) {
   const m = f.custom ? null : META.get(f.id), rd = f.custom ? '' : soonDate(f.id), ol = f.custom ? '' : origTitle(f);
   const regels = f.custom ? [t('film.zelfToegevoegd')] : [m?.y, fmtDuur(m?.rt), m?.dir?.length ? t('film.van', { wie: lijstTekst(m.dir.slice(0, 3).map(persoon)) }) : '',
     ol && esc(t('film.origineel', { t: ol })), rd && t('film.bioscoopVanaf', { datum: fmtDate(rd) })].filter(Boolean);
+  // nog niets van bekend (een film uit een chat of link): een grijs vlak, en pas 'Onbekende film' als het ophalen echt niet lukt
+  if (f.t === t('ui.onbekendeFilm') && laadtNog(f.id, m) && T.key && navigator.onLine) return `<h1 class="flaadt"><span class="skelet-regel"></span><span class="skelet-regel kort"></span><span class="vo">${t('ui.laden')}</span></h1>`;
   return `<h1 class="${titelMaat(f.t)}">${esc(f.t)}</h1><p>${regels.join('<br>')}</p>`;
 }
 function posterHtml(f) {

@@ -12,6 +12,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 #ftools .aan { color: var(--kleur-accent); } #ftools .fav.aan { color: var(--kleur-jij); }
 
 .fkop { display: flex; gap: 18px; padding-top: 4px; }
+:has(> .flaadt) { flex: 1; } .flaadt .skelet-regel { width: 100%; height: .8em; } .flaadt .kort { width: 60%; }   /* titel nog onbekend */
 #fpo { flex: none; } #fpo .po { width: 138px; height: 207px; }
 #ftekst { min-width: 0; align-self: flex-end; }
 #ftekst h1 { margin: 0; font-weight: 600; font-size: min(3rem, 52px); line-height: .96; letter-spacing: -.03em; overflow-wrap: anywhere; hyphens: auto; }
