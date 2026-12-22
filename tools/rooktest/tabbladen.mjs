@@ -1,172 +1,178 @@
 // Twee tabbladen naast elkaar, en een 'telefoon' op hetzelfde account: raak je nooit iets kwijt? (docs/plan-website.md, stap 1)
-// node tools/rooktest/tabbladen.mjs <url> [--alleen=<deel van de naam>] [--uitleg]
-// Verse Chrome met echte tabbladen (die delen hun opslag) en een los profiel als telefoon. Supabase en TMDB zijn nagebootst in dit
-// script (test/hulp/nepserver.js): er gaat niets naar buiten en er is geen backup nodig. Exit 1 als een proef mislukt.
-import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { nepServer } from '../../test/hulp/nepserver.js';
+// node tools/rooktest/tabbladen.mjs <url> [--alleen=<deel van de naam>] [--samen=<hoeveel proeven tegelijk>] [--zonder]
+// --zonder: met de vlag tabbladen uit (de noodrem, zoals op afstand). Dan horen de meeste proeven te mislukken: zo zie je dat ze scherp zijn.
+// De url is die van een dev-server (window.__kb). Verse Chrome, nagebootste Supabase en TMDB: er gaat niets naar buiten en er is geen backup
+// nodig. Duurt ongeveer een halve minuut. Exit 1 als een proef mislukt. De snelle versies van deze proeven staan in test/tabbladen*.test.js.
+import { availableParallelism, loadavg } from 'node:os';
+import { startChrome, sleep, LAURA, SAM } from './tabbladen-chrome.mjs';
 
-const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), alleen = (args.find(a => a.startsWith('--alleen=')) || '').slice(9).toLowerCase(), uitleg = args.includes('--uitleg');
-const poort = 9500 + Math.floor(Math.random() * 400), dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
-const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-setTimeout(() => { console.log('\nTOTALE TIMEOUT (6 min), gestopt'); ch.kill(); process.exit(1) }, 360000).unref();
-let info; for (let i = 0; i < 60; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json(); break } catch { await sleep(250) } }
-const ws = new WebSocket(info.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r });
+const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
+if (!url) { console.log('Gebruik: node tools/rooktest/tabbladen.mjs http://localhost:5173/'); process.exit(1) }
+const { opstelling, sluit } = await startChrome(url, args.includes('--zonder') ? { vlaggen: [{ naam: 'tabbladen', aan: false, waarde: null }] } : {});
+const druk = () => (loadavg()[0] > 3 * availableParallelism() ? ` De computer is erg druk (${Math.round(loadavg()[0])} taken voor ${availableParallelism()} kernen): probeer het straks nog eens.` : '');
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (100 s), gestopt.' + druk()); sluit().then(() => process.exit(1)) }, 100e3).unref();
 
-// ---- Chrome besturen: één verbinding, per tabblad een sessie ----
-let nr = 0; const wacht = new Map(), sessies = new Map();
-const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const id = ++nr; wacht.set(id, { res, rej, method }); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })) });
-ws.onmessage = e => {
-  const m = JSON.parse(e.data), w = m.id && wacht.get(m.id);
-  if (w) { wacht.delete(m.id); return m.error ? w.rej(new Error(w.method + ': ' + m.error.message)) : w.res(m.result) }
-  const t = sessies.get(m.sessionId); if (!t) return;
-  if (m.method === 'Runtime.exceptionThrown') t.fouten.push('FOUT: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n').slice(0, 3).join(' / '));
-  if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) t.fouten.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300));
-  if (m.method === 'Fetch.requestPaused') beantwoord(t, m.params).catch(() => {});
-};
-
-// ---- nagebootste Supabase en TMDB ----
-const ACCOUNT = { id: '00000000-0000-4000-8000-000000000001', email: 'test@example.com' };
-let server = null, geenNet = new Set();   // geenNet: tabbladen zonder internet
-const gebruiker = { ...ACCOUNT, aud: 'authenticated', role: 'authenticated' };
-const sessie = () => ({ access_token: 'nep.nep.nep', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3e8, refresh_token: 'nep', user: gebruiker });
-async function antwoordVan(req) {
-  const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
-  if (!u.hostname.endsWith('supabase.co')) return [404, {}];
-  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => ({ status: 200, at: Date.now(), data: /^\/movie\/\d+$/.test(v.pad) ? { id: +v.pad.split('/')[2], title: 'Film ' + v.pad.split('/')[2], release_date: '2020-01-01', genres: [] } : { results: [], cast: [], crew: [] } })) }];
-  if (pad.startsWith('/rest/v1/rpc/sync_')) return [200, await server.stuur(pad.split('sync_')[1], body.rijen || [])];
-  if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
-  if (pad === '/rest/v1/account_stand') { const g = await server.stand(), rij = { gewist_op: g }; return [200, /pgrst\.object/.test(req.headers.Accept || req.headers.accept || '') ? rij : [rij]] }
-  const tabel = pad.startsWith('/rest/v1/') && pad.split('/')[3];
-  if (tabel && server.tabellen[tabel]) {
-    const vanaf = (u.searchParams.get('updated_at') || '').replace(/^gte?\./, '') || null, naId = (/id\.gt\."([^"]+)"/.exec(u.searchParams.get('or') || '') || [])[1] || null;
-    return [200, await server.haal(tabel, { vanaf, naId, limiet: +(u.searchParams.get('limit') || 1000) })];
-  }
-  if (pad.startsWith('/auth/v1/user')) return [200, gebruiker];
-  if (pad.startsWith('/auth/v1/token')) return [200, sessie()];
-  return [200, pad.startsWith('/auth/') ? {} : []];
-}
-async function beantwoord(t, { requestId, request }) {
-  if (geenNet.has(t)) return send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }, t.sessie);
-  let status = 200, data = {};
-  if (request.method !== 'OPTIONS') { try { [status, data] = await antwoordVan(request) } catch (e) { status = 500; data = { message: String(e.message) } } }
-  const kop = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, authorization', 'Access-Control-Allow-Methods': '*', 'Content-Type': 'application/json' };
-  await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: Buffer.from(JSON.stringify(data)).toString('base64') }, t.sessie);
-}
-
-// ---- een tabblad ----
-const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),click:s=>{const e=document.querySelector(s);if(!e)throw new Error('geen knop: '+s);e.click()},
-  tot:async(f,ms=6000)=>{const t0=Date.now();for(;;){const v=await f();if(v)return v;if(Date.now()-t0>ms)throw new Error('duurde te lang: '+f);await __r.w(40)}},
-  film:id=>{const d=__kb.store.films.get('m'+id);return d?{cijfer:d.rating,kijklijst:!!d.watch,fav:!!d.fav,beurten:d.logs.map(l=>[l.d,l.r,l.rev||''])}:null},
-  open:async id=>{__kb.navigate('film',{id});await __r.w(500)},
-  /* wat er op het filmscherm staat (niet wat er in het geheugen zit) */
-  scherm:()=>({sterren:[...document.querySelectorAll('.ftijd .fster b')].map(e=>e.textContent),kijklijst:(document.querySelector('#panel [data-act="watch"]')||{getAttribute(){return null}}).getAttribute('aria-pressed')}),
-  ster:async v=>{const s=document.querySelector('#srow'),r=s.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width*(v/5)-3,clientY:r.top+r.height/2,pointerId:1};s.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await __r.w(500)},
-  /* wat er echt op het toestel staat, los van het geheugen van het tabblad */
-  toestel:async()=>{const db=await new Promise((g,f)=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>g(q.result);q.onerror=()=>f(q.error)});const alle=s=>new Promise(g=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>g(q.result)});
-    const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
-async function tabblad(naam, { context, account, vensters = true } = {}) {
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: vensters, ...(context ? { browserContextId: context } : {}) });
-  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-  const t = { naam, targetId, sessie: sessionId, fouten: [], context };
-  sessies.set(sessionId, t);
-  const doe = (m, p) => send(m, p, sessionId);
-  t.doe = doe;
-  t.ev = async expr => {
-    const r = await Promise.race([doe('Runtime.evaluate', { awaitPromise: true, returnByValue: true, expression: `(async()=>{const {w,$,click,tot,film,open,scherm,ster,toestel}=window.__r||{};${expr}})()` }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s' } }))]);
-    if (r.exceptionDetails) throw new Error(`${naam}: ${(r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0]}`);
-    return r.result.value;
-  };
-  t.laad = async () => { await doe('Page.navigate', { url }); await t.klaar() };
-  t.herlaad = async () => { await doe('Page.reload'); await sleep(300); await t.klaar() };
-  t.klaar = async () => {
-    for (let i = 0; i < 100; i++) { await sleep(100); try { if (await t.ev(`return !!window.__kb&&window.__kb.store.status().opslag!=='dicht'&&document.readyState==='complete'`)) break } catch (e) {} }
-    await doe('Runtime.evaluate', { expression: HULP }); await sleep(700);
-  };
-  t.voor = () => doe('Page.bringToFront');
-  t.dicht = () => send('Target.closeTarget', { targetId });
-  await doe('Runtime.enable'); await doe('Page.enable');
-  await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }] });
-  // zonder account: accounts uit via de vlaggen op afstand, zoals in rook.mjs. Met account: ingelogd, met een sessie die lang geldig is.
-  const klaarzetten = account
-    ? `if(!sessionStorage.getItem('nep-klaar')&&!localStorage.getItem('kb-account')&&!localStorage.getItem('nep-uit')){localStorage.setItem('kb-account',${JSON.stringify(JSON.stringify(ACCOUNT))});localStorage.setItem('sb-ksqfctahbxokhbykkuwu-auth-token',${JSON.stringify(JSON.stringify(sessie()))})}sessionStorage.setItem('nep-klaar','1');`
-    : `if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}));`;
-  await doe('Page.addScriptToEvaluateOnNewDocument', { source: `try{${klaarzetten}}catch(e){}` });
-  await t.laad();
-  return t;
-}
-
-// ---- de proeven ----
 const D = '2026-12-01', beurt = (r, extra = {}) => ({ d: D, r, rev: '', at: 1000, ...extra });
-const zetFilm = (t, id, velden = {}) => t.ev(`await __kb.store.films.put({key:'m${id}',id:${id},t:'Testfilm ${id}',rating:null,watch:false,logs:[],upd:Date.now(),...${JSON.stringify(velden)}});await w(100)`);
+const zetFilm = (t, id, velden = {}) => t.ev(`await store.films.put({key:'m${id}',id:${id},t:'Testfilm ${id}',rating:null,watch:false,logs:[],upd:Date.now(),...${JSON.stringify(velden)}})`);
 const gelijk = (wat, echt, moet) => { if (JSON.stringify(echt) !== JSON.stringify(moet)) throw new Error(`${wat}: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`) };
-/** Twee tabbladen in een vers profiel. account: ingelogd op de nep-server; telefoon: ook een los toestel op dat account. */
-async function opstelling({ account = false, telefoon = false, vensters = true, begin } = {}) {
-  server = nepServer({ user_id: ACCOUNT.id, start: Date.now() - 3600e3 }); geenNet = new Set();
-  const { browserContextId: laptop } = await send('Target.createBrowserContext');
-  const A = await tabblad('tabblad A', { context: laptop, account, vensters });
-  if (begin) await begin(A);
-  if (account) await A.ev(`await __kb.store.syncNu();await w(100)`);
-  const B = await tabblad('tabblad B', { context: laptop, account, vensters });
-  let T = null, los = null;
-  if (telefoon) { los = (await send('Target.createBrowserContext')).browserContextId; T = await tabblad('telefoon', { context: los, account }) }
-  return { A, B, T, weg: async () => { for (const c of [laptop, los]) if (c) await send('Target.disposeBrowserContext', { browserContextId: c }).catch(() => {}) } };
-}
+const PAS = `click('.ftijd [data-kb-pas]');await tot(()=>$('#srow'));`, KLAAR = `await w(350);click('.finvoer [data-act="kbDicht"]');await w(250);`;
+const kort = f => f && [f.cijfer, f.kijklijst, f.beurten.length];
+const eenFilm = r => A => zetFilm(A, 603, { rating: r, logs: [beurt(r)] });
+
 const proeven = [];
 const proef = (naam, opties, fn) => proeven.push({ naam, opties, fn });
 
-proef('Zelfde film: cijfer in A, kijklijst in B', { begin: A => zetFilm(A, 603, { rating: 40, logs: [beurt(40)] }) }, async ({ A, B }) => {
-  await B.ev(`await open(603)`);
-  await A.ev(`await open(603);click('.ftijd [data-kb-pas]');await w(300);await ster(4.5);await w(400);click('.finvoer [data-act="kbDicht"]');await w(400)`);
-  gelijk('A na het cijfer', (await A.ev(`return film(603).cijfer`)), 90);
-  await B.ev(`click('#panel [data-act="watch"]');await w(800)`);
-  await A.herlaad();
-  const f = await A.ev(`return film(603)`);
-  gelijk('na verversen', [f.cijfer, f.kijklijst, f.beurten.length], [90, true, 1]);
+proef('Zelfde film: cijfer in A, kijklijst in B; B laat het cijfer meteen zien', { begin: eenFilm(40) }, async ({ A, B }) => {
+  await B.ev(`await open(603)`); gelijk('B begint met', await B.ev(`return scherm()`), { sterren: ['2,0'], kijklijst: 'false', fav: 'false' });
+  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.ev(`await tot(()=>scherm().sterren[0]==='4,5')`);
+  await B.ev(`click('#panel [data-act="watch"]')`); await A.ev(`await tot(()=>scherm().kijklijst==='true')`);
+  await Promise.all([A.herlaad(), B.herlaad()]);
+  for (const t of [A, B]) gelijk(t.naam + ' na verversen', kort(await t.ev(`return film(603)`)), [90, true, 1]);
 });
 
-proef('Zelfde nieuwe film in A en B', {}, async ({ A, B }) => {
-  await A.ev(`await open(604)`); await B.ev(`await open(604)`);
-  await A.ev(`click('#panel [data-act="watch"]');await w(700)`);
-  await B.ev(`click('[data-act="seen"]');await w(300);await ster(4);click('[data-act="save"]');await w(1200)`);
-  const nu = await B.ev(`return film(604)`), toast = await B.ev(`return $('#toast').textContent`);
-  await B.herlaad(); await A.herlaad();
-  const b = await B.ev(`return film(604)`), a = await A.ev(`return film(604)`);
-  gelijk('B na verversen (melding: ' + toast + ')', [b?.cijfer, b?.beurten.length], [80, 1]);
-  gelijk('B liet vóór het verversen hetzelfde zien', nu?.cijfer, b?.cijfer);
-  gelijk('A ziet hetzelfde', a, b);
+proef('B stond stil terwijl A het cijfer gaf, en tikt meteen bij het wakker worden', { begin: eenFilm(40) }, async ({ A, B }) => {
+  await B.ev(`await open(603)`); await B.slaap();
+  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.wakker(); await B.ev(`click('#panel [data-act="watch"]');await tot(()=>scherm().sterren[0]==='4,5'&&scherm().kijklijst==='true')`);
+  await A.herlaad(); gelijk('na verversen', kort(await A.ev(`return film(603)`)), [90, true, 1]);
 });
 
-proef('Telefoon verandert het cijfer, A haalt het op, B weet van niets', { account: true, telefoon: true, begin: A => zetFilm(A, 603, { rating: 40, logs: [beurt(40)] }) }, async ({ A, B, T }) => {
-  gelijk('telefoon begint gelijk', await T.ev(`return film(603)?.cijfer`), 40);
-  await T.ev(`const d=__kb.store.films.get('m603');d.logs[0].r=90;d.rating=90;d.upd=Date.now();await __kb.store.films.put(d);await __kb.store.syncNu()`);
-  await A.ev(`await __kb.store.syncNu();await w(200)`);
-  gelijk('A haalde het op', await A.ev(`return film(603).cijfer`), 90);
-  // iets anders, 10 minuten later: het gedeelde merkteken 'tot hier opgehaald' gaat vooruit
-  server.zetKlok(Date.now() + 600e3);
-  await zetFilm(A, 700, { rating: 60, logs: [beurt(60)] }); await A.ev(`await __kb.store.syncNu();await w(200)`);
-  await B.ev(`await __kb.store.syncNu();await open(603);click('#panel [data-act="watch"]');await w(700);await __kb.store.syncNu();await w(200)`);
-  await T.ev(`await __kb.store.syncNu();await w(200)`);
-  const f = await T.ev(`return film(603)`);
-  gelijk('op de telefoon', [f.cijfer, f.kijklijst], [90, true]);
+proef('Zelfde nieuwe film: kijklijst in A, gezien met cijfer in B', {}, async ({ A, B }) => {
+  await Promise.all([A, B].map(t => t.ev(`await open(604)`)));
+  await A.ev(`click('#panel [data-act="watch"]')`);
+  await B.ev(`click('[data-act="seen"]');await tot(()=>$('#srow'));await ster(4);click('[data-act="save"]');await tot(()=>film(604)?.beurten.length)`);
+  const nu = await B.ev(`await w(300);return film(604)`); gelijk('B', kort(nu), [80, false, 1]);
+  await Promise.all([A.herlaad(), B.herlaad()]);
+  for (const t of [A, B]) gelijk(t.naam + ' na verversen', await t.ev(`return film(604)`), nu);
 });
 
-let mis = 0;
-for (const p of proeven) {
-  if (alleen && !p.naam.toLowerCase().includes(alleen)) continue;
-  let o = null;
+proef('Je typt een review in B terwijl A het cijfer verandert', { begin: eenFilm(40) }, async ({ A, B }) => {
+  await B.voor(true); await B.ev(`await open(603);${PAS}$('#rev').focus()`); await B.doe('Input.insertText', { text: 'Prachtig, ' });
+  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`); await sleep(300);
+  gelijk('je tekst en je cursor staan er nog', await B.ev(`return [$('#rev').value,document.activeElement.id]`), ['Prachtig, ', 'rev']);
+  await B.doe('Input.insertText', { text: 'maar lang' }); await B.ev(`$('#rev').blur();${KLAAR}await tot(()=>scherm().sterren[0]==='4,5')`);
+  await A.ev(`await tot(()=>film(603).beurten[0][2])`);
+  for (const t of [A, B]) gelijk(t.naam, (await t.ev(`return film(603)`)).beurten, [[D, 90, 'Prachtig, maar lang']]);
+});
+
+proef('Je typte iets in B en ging toen naar A: het scherm werkt bij, je tekst en cursor blijven', { begin: eenFilm(40) }, async ({ A, B }) => {
+  await B.voor(true); await B.ev(`await open(603);click('[data-act="seen"]');await tot(()=>$('#rev'));$('#rev').focus()`); await B.doe('Input.insertText', { text: 'Tweede keer' });
+  await B.voor(false); await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.ev(`await tot(()=>scherm().sterren[0]==='4,5')`);
+  gelijk('tekst en cursor', await B.ev(`const e=$('#rev');return [e.value,document.activeElement===e,e.selectionStart]`), ['Tweede keer', true, 11]);
+  await B.ev(`click('[data-act="save"]');await tot(()=>film(603).beurten.length===2)`); await A.herlaad();
+  gelijk('beurten (in de invoer stond 2,0, en dat blijft zo)', (await A.ev(`return film(603)`)).beurten.map(b => [b[1], b[2]]), [[90, ''], [40, 'Tweede keer']]);
+});
+
+proef('Lijst: in A een film erbij, in B een andere naam', { begin: A => A.ev(`await store.lists.put({id:crypto.randomUUID(),name:'Avond',items:[{id:1,t:'Een',at:1}],at:1,upd:1})`) }, async ({ A, B }) => {
+  const lid = await A.ev(`return store.lists.all()[0].id`);
+  await B.ev(`await sheet({k:'list',lid:'${lid}'});click('[data-act="lren"]');await tot(()=>$('#ln'));$('#ln').value='Zondag'`);
+  await A.ev(`await sheet({k:'lpick',id:603});click('[data-ltog="${lid}"]')`); await sleep(300);
+  gelijk('wat je typte staat er nog', await B.ev(`return $('#ln').value`), 'Zondag');
+  await B.ev(`click('[data-act="lsave"]')`); await A.ev(`await tot(()=>$('#panel').textContent.includes('Zondag'))`);
+  await Promise.all([A.herlaad(), B.herlaad()]);
+  for (const t of [A, B]) gelijk(t.naam, await t.ev(`return store.lists.all().map(L=>[L.name,L.items.map(x=>x.id)])`), [['Zondag', [603, 1]]]);
+});
+
+proef('Snel raten: ongedaan maken in A laat staan wat B daarna deed', { account: true }, async ({ A, B }) => {
+  await A.ev(`document.body.insertAdjacentHTML('beforeend','<button id="proef" data-act="swipe"></button>');click('#proef');await tot(()=>$('#swipe .swc.swf'));await w(100);click('[data-act="swwant"]');await tot(()=>film(900)?.kijklijst)`);
+  await B.ev(`await tot(()=>film(900));await open(900);click('#panel [data-act="fav"]');await tot(()=>film(900).fav)`); await A.ev(`await tot(()=>film(900).fav)`);
+  await A.ev(`await w(300);click('[data-act="swundo"]');await tot(()=>film(900)&&!film(900).kijklijst)`);
+  await B.ev(`await tot(()=>!film(900).kijklijst)`); await B.herlaad(); gelijk('na verversen', await B.ev(`return film(900)`), { cijfer: null, kijklijst: false, fav: true, beurten: [] });
+});
+
+proef('Telefoon verandert het cijfer, A haalt het op, B weet van niets', { account: true, telefoon: true, begin: eenFilm(40) }, async ({ A, B, T, server }) => {
+  gelijk('telefoon begint gelijk', await T.ev(`await store.syncNu();return film(603)?.cijfer`), 40); await B.slaap();
+  await T.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}await store.syncNu()`);
+  await A.ev(`await store.syncNu();await tot(()=>film(603).cijfer===90)`);
+  server.zetKlok(Date.now() + 600e3);   // iets anders, 10 minuten later: het gedeelde merkteken 'tot hier opgehaald' gaat vooruit
+  await zetFilm(A, 700, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`);
+  await B.wakker(); await B.ev(`await open(603);click('#panel [data-act="watch"]');await w(300);await store.syncNu()`); await T.ev(`await store.syncNu()`);
+  for (const t of [T, A, B]) gelijk(t.naam, kort(await t.ev(`await tot(()=>film(603).kijklijst);return film(603)`)), [90, true, 1]);
+});
+
+proef('A, B en de telefoon veranderen tegelijk van alles: niets kwijt, en overal hetzelfde', { account: true, telefoon: true, begin: async A => { for (let i = 1; i <= 8; i++) await zetFilm(A, i, { rating: 20, logs: [beurt(20)] }) } }, async ({ A, B, T, server }) => {
+  await T.ev(`await store.syncNu()`);
+  // elk onderdeel heeft één schrijver: A geeft cijfers, B zet op de kijklijst en maakt favoriet; de telefoon voegt eigen films toe
+  const door = (t, code) => t.ev(`for(let k=1;k<=6;k++)for(let i=1;i<=8;i++){${code};if(Math.random()<.2)store.syncNu();if(Math.random()<.5)await w(Math.random()*8)}await store.syncNu()`);
+  await Promise.all([
+    door(A, `const d=store.films.get('m'+i);d.logs[0].r=d.rating=20+k*10+(i%2)*2;await store.films.put(d)`),
+    door(B, `const d=store.films.get('m'+i);d.watch=k%2===0;d.watchAt=d.watch?k:undefined;if(i<=4)d.fav=k%3?undefined:k;await store.films.put(d)`),
+    door(T, `if(k===1){await store.films.put({key:'m'+(100+i),id:100+i,t:'Telefoon',rating:50,watch:false,logs:[{d:'',r:50,rev:'',at:i}],upd:1})}`)
+  ]);
+  for (let n = 0; n < 3; n++) for (const t of [A, B, T]) await t.ev(`await store.syncNu();await w(50)`);
+  const beeld = t => t.ev(`return store.films.all().map(d=>[d.key,d.rating,d.logs.map(l=>l.r),!!d.watch,!!d.fav]).sort()`), a = await beeld(A);
+  const moet = [...Array.from({ length: 8 }, (_, x) => { const i = x + 1, r = 80 + (i % 2) * 2; return ['m' + i, r, [r], true, i <= 4] }), ...Array.from({ length: 8 }, (_, x) => ['m' + (101 + x), 50, [50], false, false])].sort((p, q) => (p[0] < q[0] ? -1 : 1));
+  gelijk('A', a, moet); gelijk('B', await beeld(B), moet); gelijk('telefoon', await beeld(T), moet);
+  gelijk('op de server', [...server.tabellen.films.values()].map(r => [r.key, r.rating, !!r.watch, !!r.fav]).sort((p, q) => (p[0] < q[0] ? -1 : 1)), moet.map(([k, r, , w, f]) => [k, r, w, f]));
+  gelijk('niets meer te versturen', await Promise.all([A, B, T].map(t => t.ev(`return store.status().nietVerstuurd`))), [0, 0, 0]);
+  await A.herlaad(); gelijk('A na verversen', await beeld(A), moet);
+});
+
+proef('Zonder internet in A en B iets veranderen, daarna weer online: alles gaat één keer mee', { account: true, begin: eenFilm(40) }, async ({ A, B, server, wereld }) => {
+  await Promise.all([A.net(false), B.net(false)]);
+  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`); await B.ev(`await tot(()=>film(603).cijfer===90)`); await zetFilm(B, 604, { rating: 70, logs: [beurt(70)] });
+  await A.ev(`await tot(()=>film(604))`); wereld.verstuurd.length = 0; await Promise.all([A.net(true), B.net(true)]);
+  for (const t of [A, B]) await t.ev(`await tot(()=>store.status().nietVerstuurd===0)`); await sleep(500);
+  gelijk('films op de server', [...server.tabellen.films.values()].map(r => [r.key, r.rating]).sort(), [['m603', 90], ['m604', 70]]);
+  gelijk('verstuurd', wereld.verstuurd.filter(x => x.startsWith('films')).sort(), ['films:m603', 'films:m604']);
+});
+
+proef('De server antwoordt B niet, midden in een sync: A wacht even en gaat dan gewoon door', { account: true }, async ({ A, B, server }) => {
+  await zetFilm(B, 1, { rating: 40, logs: [beurt(40)] }); await B.ev(`await store.syncNu()`); B.hangt = true;
+  B.ev(`store.syncNu()`); await sleep(200); const begin = Date.now();
+  await zetFilm(A, 2, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`); const duur = Date.now() - begin; B.hangt = false;
+  if (!server.tabellen.films.size || ![...server.tabellen.films.values()].some(r => r.key === 'm2')) throw new Error('A heeft niets verstuurd');
+  if (duur > 9000) throw new Error(`A wachtte ${duur} ms`);
+});
+
+proef('Uitloggen in A: B toont ook de inlogpoort en er staat niets meer op het toestel. Weer inloggen in A: B doet mee', { account: true, begin: eenFilm(90) }, async ({ A, B, server }) => {
+  const poort = `!$('#poort').hidden&&!!$('#p-form')`, n = B.geladen;
+  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>${poort})`); await B.ev(`await tot(()=>${poort}&&!store.films.all().length)`);
+  gelijk('op het toestel', await B.ev(`const o=await toestel();return [o.films.length,o.logs.length,localStorage.getItem('kb-account')]`), [0, 0, null]);
+  gelijk('op de server staat alles nog', [...server.tabellen.films.values()].map(r => [r.key, r.rating, r.deleted_at]), [['m603', 90, null]]);
+  await A.ev(`$('#p-email').value='${LAURA.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden&&film(603))`);
+  for (let i = 0; i < 100 && B.geladen === n; i++) await sleep(50); if (B.geladen === n) throw new Error('B laadde niet opnieuw');
+  await B.klaar(); await B.ev(`await tot(()=>$('#poort').hidden&&film(603)?.cijfer===90)`);
+});
+
+proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij het andere', { account: true, begin: eenFilm(90) }, async ({ A, B, wereld }) => {
+  B.geenNet = true; await zetFilm(B, 604, { rating: 40, logs: [beurt(40)] }); await A.ev(`await tot(()=>film(604))`); await B.slaap(); const n = B.geladen;
+  A.geenNet = true; await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>$('.poort-let'),12000)`); A.geenNet = false;
+  await A.ev(`click('[data-act="uitloggen"]');await tot(()=>!$('#poort').hidden&&$('#p-form'),12000);$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
+  await zetFilm(A, 5, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`); B.geenNet = false; await B.wakker();
+  for (let i = 0; i < 160 && B.geladen === n; i++) await sleep(50); if (B.geladen === n) throw new Error('B laadde niet opnieuw');
+  await B.klaar(); await B.ev(`await tot(()=>film(5));await store.syncNu()`);
+  gelijk('films van Sam', [...wereld.servers[SAM.id].tabellen.films.values()].map(r => r.key), ['m5']);
+  for (const t of [A, B]) gelijk(t.naam, await t.ev(`return [store.status().gebruiker,store.films.all().map(d=>d.key),$('#poort').hidden]`), [SAM.id, ['m5'], true]);
+});
+
+proef('Alles wissen in A: ook weg in B, en B zet niets terug', { account: true, begin: eenFilm(90) }, async ({ A, B, server }) => {
+  await B.ev(`await open(603)`); await A.ev(`await sheet({k:'settings'});click('[data-act="wipe"]');await w(150);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
+  await B.ev(`await tot(()=>!store.films.all().length);await store.syncNu();await w(200)`); await A.ev(`await store.syncNu()`);
+  gelijk('server', server.tabellen.films.size, 0); gelijk('toestel', await B.ev(`const o=await toestel();return o.films.length+o.logs.length`), 0);
+  await B.ev(`click('#panel [data-act="watch"]');await tot(()=>film(603)?.kijklijst)`); await A.ev(`await tot(()=>film(603)?.kijklijst)`);
+  gelijk('daarna werkt alles gewoon', kort(await A.ev(`return film(603)`)), [null, true, 0]);
+});
+
+proef('Terug met de vorige-knop: de pagina klopt met wat er intussen gebeurde', { begin: eenFilm(40) }, async ({ A, B }) => {
+  await B.ev(`location.href='privacy.html'`); await sleep(500); await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.ev(`history.back()`).catch(() => {}); await B.klaar(); await B.ev(`await tot(()=>film(603)?.cijfer===90)`);
+});
+
+// ---- draaien: een paar tegelijk ----
+const alleen = optie('alleen', '').toLowerCase(), rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
+async function doe(p) {
+  let o = null; const begin = Date.now();
   try {
     o = await opstelling(p.opties); await p.fn(o);
-    const f = [o.A, o.B, o.T].filter(Boolean).flatMap(t => t.fouten.map(x => t.naam + ' ' + x));
-    if (f.length && !p.opties.foutenMag) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
-    console.log('goed    ' + p.naam);
-  } catch (e) {
-    mis++; console.log('MIS     ' + p.naam + '\n        ' + e.message);
-    if (uitleg && o) for (const t of [o.A, o.B, o.T].filter(Boolean)) console.log('        ' + t.naam + ': ' + JSON.stringify(t.fouten.slice(0, 6)));
-  }
+    const f = o.tabs.flatMap(t => t.fouten.filter(x => !(p.opties.account && /Sync mislukt|offline|Failed to fetch|AuthRetryable/i.test(x))).map(x => t.naam + ' ' + x));
+    if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
+    console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
+  } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}` + (o ? o.tabs.filter(t => t.fouten.length).map(t => `\n        ${t.naam}: ${t.fouten.slice(0, 3).join(' | ')}`).join('') : '')) }
   if (o) await o.weg();
 }
-console.log(mis ? `\n${mis} proef/proeven mis` : '\nalles goed');
-ws.close(); ch.kill(); process.exit(mis ? 1 : 0);
+await Promise.all(Array.from({ length: +optie('samen', 4) }, async () => { while (rij.length) await doe(rij.shift()) }));
+console.log(`\n${mis ? mis + ' proef/proeven mis.' + druk() : 'alles goed'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+await sluit(); process.exit(mis ? 1 : 0);

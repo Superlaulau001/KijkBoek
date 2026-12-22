@@ -1,0 +1,127 @@
+// Hoort bij tabbladen.mjs: een verse Chrome met echte tabbladen, en een nagebootste Supabase en TMDB. Er gaat niets naar buiten.
+// Elke proef krijgt een eigen 'opstelling' (eigen profielen en eigen servers), zodat ze naast elkaar kunnen draaien.
+import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { nepServer } from '../../test/hulp/nepserver.js';
+
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
+const MENSEN = [LAURA, SAM], SESSIE = 'sb-ksqfctahbxokhbykkuwu-auth-token';
+
+// ---- nagebootste Supabase en TMDB ----
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+const sessieVan = a => ({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: a.id, exp: 4e9 })}.nep`, token_type: 'bearer', expires_in: 3600, expires_at: 4e9, refresh_token: 'nep-' + a.id, user: { ...a, aud: 'authenticated', role: 'authenticated' } });
+/** Wie is het? Uit het token van het verzoek: zo valt het op als een tabblad films onder het verkeerde account verstuurt. */
+function wieIs(kop) { try { const id = JSON.parse(Buffer.from((kop.Authorization || kop.authorization).split('.')[1], 'base64url')).sub; return MENSEN.find(a => a.id === id) } catch (e) { return null } }
+const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genres: [], vote_count: 9, poster_path: `/${id}.jpg` });
+const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
+async function antwoordVan(wereld, req) {
+  const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
+  if (!u.hostname.endsWith('supabase.co')) return [404, {}];
+  if (pad.startsWith('/auth/v1/token')) { const a = MENSEN.find(x => x.email === body.email || 'nep-' + x.id === body.refresh_token); return a ? [200, sessieVan(a)] : [400, { error_code: 'invalid_credentials' }] }
+  const wie = wieIs(req.headers), server = wie && wereld.servers[wie.id];
+  if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
+  if (pad.startsWith('/auth/')) return [200, {}];
+  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => ({ status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
+  if (pad === '/rest/v1/app_vlaggen') return [200, wereld.vlaggen];
+  if (!server) return [401, {}];
+  if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
+  if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
+  if (pad === '/rest/v1/account_stand') { const rij = { gewist_op: await server.stand() }; return [200, /pgrst\.object/.test(req.headers.Accept || req.headers.accept || '') ? rij : [rij]] }
+  const tabel = pad.split('/')[3];
+  if (!server.tabellen[tabel]) return [200, []];
+  const vanaf = (u.searchParams.get('updated_at') || '').replace(/^gte?\./, '') || null, naId = (/id\.gt\."([^"]+)"/.exec(u.searchParams.get('or') || '') || [])[1] || null;
+  return [200, await server.haal(tabel, { vanaf, naId, limiet: +(u.searchParams.get('limit') || 1000) })];
+}
+
+// ---- hulpjes in de pagina ----
+const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),click:s=>{const e=document.querySelector(s);if(!e)throw new Error('geen knop: '+s);e.click()},
+  tot:async(f,ms=6000)=>{const t0=Date.now();for(;;){const v=await f();if(v)return v;if(Date.now()-t0>ms)throw new Error('duurde te lang: '+f);await __r.w(30)}},
+  film:id=>{const d=__kb.store.films.get('m'+id);return d?{cijfer:d.rating,kijklijst:!!d.watch,fav:!!d.fav,beurten:d.logs.map(l=>[l.d,l.r,l.rev||''])}:null},
+  open:async id=>{__kb.navigate('film',{id});await __r.tot(()=>document.querySelector('#panel .fkb'));await __r.w(250)},
+  sheet:async o=>{(await import('/src/core/sheets.js')).show(o);await __r.w(250)},
+  /* wat er op het filmscherm staat (niet wat er in het geheugen zit) */
+  scherm:()=>({sterren:[...document.querySelectorAll('.ftijd .fster b')].map(e=>e.textContent.replace('.',',')),kijklijst:document.querySelector('#panel [data-act="watch"]')?.getAttribute('aria-pressed')??null,fav:document.querySelector('#panel [data-act="fav"]')?.getAttribute('aria-pressed')??null}),
+  ster:async v=>{const s=document.querySelector('#srow'),r=s.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width*(v/5)-3,clientY:r.top+r.height/2,pointerId:1};s.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await __r.w(500)},
+  /* wat er echt op het toestel staat, los van het geheugen van het tabblad */
+  toestel:async()=>{const db=await new Promise((g,f)=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>g(q.result);q.onerror=()=>f(q.error)});const alle=s=>new Promise(g=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>g(q.result)});
+    const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
+
+/** Chrome starten. vlaggen: zo staan ze op afstand ([{naam, aan}], tabel app_vlaggen). → {opstelling, sluit} */
+export async function startChrome(url, { vlaggen = [] } = {}) {
+  const poort = 9500 + Math.floor(Math.random() * 400), dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
+  // de laatste drie: anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop
+  const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844',
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
+  let info; for (let i = 0; i < 60; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json(); break } catch { await sleep(250) } }
+  const ws = new WebSocket(info.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r });
+
+  let nr = 0; const wacht = new Map(), sessies = new Map();   // één verbinding, per tabblad een sessie
+  const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const id = ++nr; wacht.set(id, { res, rej, method }); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })) });
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data), w = m.id && wacht.get(m.id);
+    if (w) { wacht.delete(m.id); return m.error ? w.rej(new Error(w.method + ': ' + m.error.message)) : w.res(m.result) }
+    const t = sessies.get(m.sessionId); if (!t) return;
+    if (m.method === 'Runtime.exceptionThrown') t.fouten.push('FOUT: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n').slice(0, 3).join(' / '));
+    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) t.fouten.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300));
+    if (m.method === 'Fetch.requestPaused') beantwoord(t, m.params).catch(() => {});
+    if (m.method === 'Page.frameNavigated' && !m.params.frame.parentId) t.geladen++;
+    if (m.method === 'Page.loadEventFired') t.doe('Runtime.evaluate', { expression: HULP }).catch(() => {});   // ook als de app zichzelf opnieuw laadt
+  };
+  async function beantwoord(t, { requestId, request }) {
+    if (t.geenNet) return send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }, t.sessie);
+    while (t.hangt) await sleep(50);   // een server die maar niet antwoordt
+    let status = 200, data = {};
+    if (request.method !== 'OPTIONS') { try { [status, data] = await antwoordVan(t.wereld, request) } catch (e) { status = 500; data = { message: String(e.message) } } }
+    const kop = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, authorization', 'Access-Control-Allow-Methods': '*', 'Content-Type': 'application/json' };
+    await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: Buffer.from(JSON.stringify(data)).toString('base64') }, t.sessie);
+  }
+
+  /** Een tabblad openen. account: al ingelogd (een onthouden sessie). ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
+  async function tabblad(naam, { context, account, wereld }) {
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId: context });
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const doe = (m, p) => send(m, p, sessionId), t = { naam, sessie: sessionId, fouten: [], wereld, doe, geladen: 0 }; sessies.set(sessionId, t);
+    t.ev = async expr => {
+      const r = await Promise.race([doe('Runtime.evaluate', { awaitPromise: true, returnByValue: true, userGesture: true, expression: `(async()=>{const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r||{},{store}=window.__kb||{};${expr}})()` }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s: ' + expr.slice(0, 80) } }))]);
+      if (r.exceptionDetails) throw new Error(`${naam}: ${(r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0]}`);
+      return r.result.value;
+    };
+    t.klaar = async () => {
+      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev(`return !!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`)) break } catch (e) {} }
+      await sleep(400);
+    };
+    t.laad = async () => { await doe('Page.navigate', { url }); await t.klaar() };
+    t.herlaad = async () => { await doe('Page.reload'); await sleep(150); await t.klaar() };
+    t.dicht = () => send('Target.closeTarget', { targetId });
+    /** Zit je in dit tabblad, of in het andere? (Chrome zonder scherm denkt dat elk tabblad vooraan staat.) */
+    t.voor = aan => t.ev(`document.hasFocus=()=>${aan}`);
+    /** Stilzetten zoals een browser met een tabblad op de achtergrond doet, en weer wakker maken. Eerst een lopende sync afwachten: een browser zet
+     *  een tabblad dat midden in een IndexedDB-transactie zit of een Web Lock heeft niet stil, maar dit commando wel. */
+    t.slaap = async () => { await t.ev(`await Promise.race([store.syncNu(),w(3000)]);await w(150)`); await doe('Page.setWebLifecycleState', { state: 'frozen' }) }; t.wakker = () => doe('Page.setWebLifecycleState', { state: 'active' });
+    t.net = aan => { t.geenNet = !aan; return doe('Network.emulateNetworkConditions', { offline: !aan, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
+    await doe('Runtime.enable'); await doe('Page.enable'); await doe('Network.enable');
+    await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }] });
+    // zonder account: accounts uit via de vlaggen op afstand, zoals in rook.mjs. Met account: één keer per profiel klaarzetten, daarna is het aan de app
+    const klaarzetten = account ? `if(!localStorage.getItem('nep-klaar')){localStorage.setItem('kb-account',${JSON.stringify(JSON.stringify(account))});localStorage.setItem('${SESSIE}',${JSON.stringify(JSON.stringify(sessieVan(account)))});localStorage.setItem('nep-klaar','1')}`
+      : '', rijen = [...vlaggen, ...(account ? [] : [{ naam: 'accounts', aan: false }])];
+    await doe('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',${JSON.stringify(JSON.stringify({ at: 0, rijen }))});${klaarzetten}}catch(e){}` });
+    await t.laad(); return t;
+  }
+
+  /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging. */
+  async function opstelling({ account = false, telefoon = false, begin } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen };
+    const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
+    const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
+    const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld }); o.tabs.push(t); return t };
+    o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account) await o.A.ev(`await store.syncNu()`);
+    [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
+    o.nog = naam => nieuw(naam, laptop);
+    o.weg = async () => { for (const c of vakken) await send('Target.disposeBrowserContext', { browserContextId: c }).catch(() => {}) };
+    return o;
+  }
+  const sluit = async () => { const dood = new Promise(r => ch.on('exit', r)); ws.close(); ch.kill(); await Promise.race([dood, sleep(3000)]); try { rmSync(dir, { recursive: true, force: true }) } catch (e) {} };
+  return { opstelling, sluit };
+}
