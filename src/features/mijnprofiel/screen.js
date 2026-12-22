@@ -1,9 +1,11 @@
 // Mijn profiel: het blok 'Profiel' in Instellingen en de sheets 'profielMaken' en 'profielBewerken'.
-// Vormgeving is bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen staat in index.js.
+// Alleen tekenen; wat de knoppen doen staat in index.js.
+import { openScherm } from '../../ui/scherm.js';
+import { sectieKop } from '../../ui/balk.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
-import { openSheet, topS, keepTop } from '../../core/sheets.js';
+import { topS, keepTop } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
 
@@ -15,7 +17,7 @@ export const hertekenInstellingen = () => { const d = topS(); if (d && d.k === '
 export function profielBlok(desc) {
   if (!aan()) return '';
   const s = profielStand();
-  const kop = `<label class="lab">${t('mijnprofiel.kop')}</label>`;
+  const kop = sectieKop(t('mijnprofiel.kop'));
   if (s.stand === 'laden') { laadAlsNodig(hertekenInstellingen); return `${kop}<p class="small" role="status">${t('mijnprofiel.laden')}</p>` }
   if (s.stand === 'fout') return `${kop}<p class="small">${t('mijnprofiel.fout.' + s.fout)}</p><div class="acts">${button({ label: t('mijnprofiel.opnieuw'), act: 'profielOpnieuw' })}</div>`;
   if (s.stand === 'geen') return `${kop}<p class="small">${t('mijnprofiel.geenUitleg')}</p><div class="acts">${button({ label: t('mijnprofiel.maken'), act: 'profielMaken', variant: 'pri' })}</div>`;
@@ -42,7 +44,7 @@ const veld = (naam, waarde, extra) =>
 /** Formulier voor maken en bewerken. bewerken: met bio en de uitleg over 30 dagen. */
 function formulier(desc, { titel, sub, p, bewerken }) {
   const naam = desc.naam ?? p?.gebruikersnaam ?? '', weergave = desc.weergave ?? p?.weergavenaam ?? '', bio = desc.bio ?? p?.bio ?? '';
-  openSheet(`<h3 class="mq">${t(titel)}</h3>${sub ? `<div class="sub">${t(sub)}</div>` : ''}
+  openScherm({ titel: t(titel) }, `${sub ? `<p class="small">${t(sub)}</p>` : ''}
   ${veld('gebruikersnaam', naam, `autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="${NAAM_MAX + 1}" aria-describedby="pf-naamstatus"`)}
   <p class="small" id="pf-naamstatus" role="status">${desc.naamStatus ? t('mijnprofiel.status.' + desc.naamStatus) : t('mijnprofiel.naamRegels')}</p>
   ${bewerken ? `<p class="small">${t('mijnprofiel.naamWijzigUitleg')}</p>` : ''}

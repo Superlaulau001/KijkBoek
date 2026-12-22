@@ -1,5 +1,6 @@
 // Mascotte: de keuze in Instellingen, het keuzescherm bij de eerste start en (flags.mascottePlekken, om te testen)
 // het maatje op Start, Profiel en naast de sterren. Tik op een testmaatje = de volgende emotie (data-maatje-tik).
+import { sectieKop } from '../../ui/balk.js';
 import { t } from '../../core/i18n/index.js';
 import { flags } from '../../flags.js';
 import { openSheet } from '../../core/sheets.js';
@@ -10,7 +11,7 @@ import { maatjeKeuzes, startStemming, cijferStemming, groet, TIKKEN } from './lo
 const knoppen = () => maatjeKeuzes().map(o => `<button class="maatje${o.aan ? ' on' : ''}" data-maatje="${o.k}" aria-pressed="${o.aan}">${mascotte({ figuur: o.k })}<span>${t('mascotte.naam.' + o.k)}</span></button>`).join('');
 
 export function maatjeKiezer() {
-  return `<label class="lab">${t('mascotte.kop')}</label>
+  return `${sectieKop(t('mascotte.kop'))}
   <div class="maatjes">${knoppen()}</div>
   <p class="small">${t('mascotte.uitleg')}</p>`;
 }

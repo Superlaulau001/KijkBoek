@@ -19,7 +19,13 @@
 .kopbalk .ktitel { display: flex; align-items: center; gap: 3px; }
 .kopbalk .ktitel > :first-child { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
 .kopbalk .ktitel svg { flex: none; width: 18px; height: 18px; color: var(--kleur-rand); }
+.kopbalk .ph { flex: none; width: 44px; height: 44px; }
+.kopbalk .plike.on { color: var(--kleur-jij); }
 .kopbalk .konder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.25; }
+
+/* Een venster met lange inhoud (ui/scherm.js) */
+.lang { padding-top: 14px; }
+.lang > .small:first-child { margin-top: 0; }
 
 /* Kop boven een deel van een scherm (ui/balk.js, sectieKop), met rechts een rustige tekst of een link */
 .skop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin: 28px 0 11px; }

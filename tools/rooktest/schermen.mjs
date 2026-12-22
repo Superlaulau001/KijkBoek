@@ -3,6 +3,7 @@
 // Alleen bepaalde schermen: zet er ALLEEN=film,profiel voor. Het inlogscherm: ALLEEN=inloggen, met --inlogscherm. Verandert een scherm of een knop, pas dan hier de stap aan.
 const tab = (id, ms = 1500) => `__kb.navigate('tab',{id:'${id}'});await w(${ms});return $('#v-${id}').children.length`;
 const soc = d => `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="${d}"]');await w(1800);return txt($('#v-sociaal')).slice(0,300)`;
+const dicht = `if(!$('#swipe').hidden)click('[data-act="swclose"]');for(let i=0;i<4&&!$('#sheet').hidden;i++){$('#sheet .scrim').click();await w(600)}`;
 const alle = [
   ['start', tab('zoek', 3000)],
   ['ontdek', tab('ontdek', 3000)],
@@ -39,7 +40,26 @@ const alle = [
   ['film-invoer', `click('#panel [data-act=seen]');await w(900);return !!$('#srow')`],
   ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'profiel'});await w(600);click('#v-profiel [data-act=settings]');await w(1500);return !$('#sheet').hidden`],
   ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act=swipe]');await w(4000);return !$('#swipe').hidden`],
+  // De schermen zonder tekening (stap 12 van het plan). Elk begint zelf op zijn eigen tab.
+  ['talent', `${dicht}__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act="talent"]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['zoeken-niets', `${dicht}__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='qqqzzzxy';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2500);const t=txt($('#res')).slice(0,120);return t`],
+  ['zoeken-genre', `const q=$('#q');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));await w(400)}click('[data-qg="27"]');await w(3000);return txt($('#v-browse')).slice(0,120)`],
+  ['filters', `click('[data-act="fcats"]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['filter-decennium', `click('[data-fcat="decade"]');await w(700);return txt($('#panel')).slice(0,200)`],
+  ['film-toevoegen', `${dicht}__kb.navigate('tab',{id:'browse'});await w(400);if($('[data-act="fclear"]')){click('[data-act="fclear"]');await w(500)}const q=$('#q');q.value='qqqzzzxy';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2000);click('[data-act="zelftoe"]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['reviews', `${dicht}__kb.navigate('film',{id:550});await w(3500);click('[data-act="reviews"]');await w(3000);return txt($('#panel')).slice(0,200)`],
+  ['persoon', `${dicht}__kb.navigate('film',{id:550});await w(3500);click('#panel [data-person]');await w(3500);return txt($('#panel')).slice(0,200)`],
+  ['lijst', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="lijsten"]');await w(900);click('#v-profiel [data-list]');await w(2000);return txt($('#panel')).slice(0,200)`],
+  ['lijst-maken', `${dicht}click('.ptabs [data-cv="lijsten"]');await w(600);click('#v-profiel [data-act="lmake"]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['lijst-kiezen', `${dicht}__kb.navigate('film',{id:680});await w(3000);const b=$('#panel [data-act="watch"]');if(b.getAttribute('aria-pressed')==='true'){b.click();await w(700)}click('#panel [data-act="watch"]');await w(800);click('#savebar [data-lpick]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['jaaroverzicht', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="cijfers"]');await w(600);click('#v-profiel [data-wrapped]');await w(2000);return txt($('#panel')).slice(0,200)`],
+  ['jaar-logboek', `click('#panel [data-ylog]');await w(1500);return txt($('#panel')).slice(0,200)`],
+  ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],
+  ['diensten', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,200)`],
+  ['meting', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="meting"]');await w(1200);return txt($('#panel')).slice(0,200)`],
   ['inloggen', `return txt(document.body).slice(0,80)`],
 ];
+/** Alleen als je ernaar vraagt met ALLEEN: de schermen zonder tekening. */
+const REST = ['talent', 'zoeken-niets', 'zoeken-genre', 'filters', 'filter-decennium', 'film-toevoegen', 'reviews', 'persoon', 'lijst', 'lijst-maken', 'lijst-kiezen', 'jaaroverzicht', 'jaar-logboek', 'beeld-kiezen', 'diensten', 'meting'];
 const alleen = (process.env.ALLEEN || '').split(',').filter(Boolean);
-export default alle.filter(([n]) => alleen.length ? alleen.includes(n.replace(/^[-=]/, '')) : n !== 'inloggen');
+export default alle.filter(([n]) => alleen.length ? alleen.includes(n.replace(/^[-=]/, '')) : n !== 'inloggen' && !REST.includes(n));

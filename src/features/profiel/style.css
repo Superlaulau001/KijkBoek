@@ -15,7 +15,7 @@
 .pwie { position: relative; }
 .pwie h1 { margin: 0; font-weight: 600; font-size: min(3.5rem, 64px); line-height: .98; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .pkop:not(.met) h1 { padding-right: 104px; }
-.pwie h1.lang { font-size: min(2.5rem, 46px); }
+.pwie h1.klein { font-size: min(2.5rem, 46px); }
 .pwie p { margin: 10px 0 0; font-size: var(--tekst-lg); }
 .pwie ul { display: flex; flex-wrap: wrap; gap: 0 30px; margin: 8px 0 -8px; padding: 0; list-style: none; }
 .pwie li button { display: flex; align-items: baseline; gap: 6px; min-height: var(--knop); padding-top: 10px; }

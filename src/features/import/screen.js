@@ -1,9 +1,10 @@
 // Schermen van de Letterboxd-import: het blok in Instellingen en het voortgang/klaar-sheet.
+import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 
-export const lbDeel = () => `<label class="lab">${t('import.kop')}</label>
+export const lbDeel = () => `${sectieKop(t('import.kop'))}
   <p class="small" style="margin-top:0">${t('import.uitleg')}</p>
   <div class="acts"><button class="btn" data-act="lbimport">${t('import.knop')}</button></div>`;
 

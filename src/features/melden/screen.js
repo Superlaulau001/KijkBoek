@@ -1,5 +1,5 @@
 // Melden (fase 2, blok S6b): de sheet 'melden' en de kleine knoppen die andere schermen gebruiken (meldKnop,
-// verbergKnop, geschorstMelding). Vormgeving bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de
+// verbergKnop, geschorstMelding). Alleen tekenen; wat de
 // knoppen doen staat in index.js.
 import { esc } from '../../core/format.js';
 import { $ } from '../../core/dom.js';

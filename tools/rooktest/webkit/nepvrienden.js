@@ -1,6 +1,6 @@
 // Nagebootste server voor Vrienden (fase 2): de functies vrienden, activiteit, gesprekken enz., met de verzonnen mensen uit
 // docs/ontwerp/demo.json. Hoort vóór nepserver.js te laden; `probeer.mjs --echt[=stand]` zet eerst window.__nep = {demo, stand}.
-// stand: '' | geen-profiel | geen-vrienden | geschorst. De rijen hebben precies de velden die core/gedeeld verwacht.
+// stand: '' | geen-profiel | geen-vrienden | geschorst | beheerder. De rijen hebben precies de velden die core/gedeeld verwacht.
 // Hulpjes voor stappen: __nep.bericht(gebruikersnaam, tekst) = er komt een bericht binnen; __nep.db = alles wat er staat.
 (() => {
   const N = window.__nep; if (!N) return;
@@ -86,7 +86,10 @@
     stuur({ id, gesprek, tekst, film_id }) { const g = opId(gesprek); if (N.stand === 'geschorst' || (g.p && !vriend(g.p.gebruikersnaam))) return fout('kan-niet-sturen'); if (!g.b.some(b => b.id === id)) { g.ander = g.ander ?? laatste(g)?.volgnr ?? 0; g.b.push({ id, volgnr: ++volgnr, mij: true, tekst, film_id, ms: Date.now() }) } const b = g.b.find(x => x.id === id); return [{ volgnr: b.volgnr, created_at: iso(b.ms) }] },
     gelezen({ gesprek, volgnr: v }) { const gr = opId(gesprek); if (gr.naam) { gr.gezien = Math.max(gr.gezien, v); return true } const n = opId(gesprek).p.gebruikersnaam; gelezen[n] = Math.max(gelezen[n] || 0, v); return true },
     verwijder_bericht({ id }) { for (const g of db.gesprekken) for (const b of g.b) if (b.id === id) b.weg = true; return true },
-    ben_ik_geschorst: () => N.stand === 'geschorst', ben_ik_beheerder: () => false, meld: () => true, mijn_meldingen: () => [], verborgen_tmdb_reviews: () => []
+    ben_ik_geschorst: () => N.stand === 'geschorst', ben_ik_beheerder: () => N.stand === 'beheerder', meld: () => true, mijn_meldingen: () => [], verborgen_tmdb_reviews: () => [],
+    open_meldingen: () => [{ soort: 'review', doel: uuid(1), film_id: 550, gebruikersnaam: 'milan_kijkt', aantal: 2, redenen: ['haat', 'spam'], toelichtingen: ['Verklapt het einde.'], eerste: iso(start - 5 * UUR), verborgen: false, geschorst: false, inhoud: 'De held gaat dood.', gemeld: 'De held gaat dood.' },
+      { soort: 'profiel', doel: 'wout', film_id: null, gebruikersnaam: 'wout', aantal: 1, redenen: ['anders'], toelichtingen: [], eerste: iso(start - 30 * UUR), verborgen: true, geschorst: false, inhoud: 'Nieuwe tekst', gemeld: 'Oude tekst' }],
+    moderatie_overzicht: () => [{ soort: 'schorsing', doel: 'spam_account', gebruikersnaam: 'spam_account', sinds: iso(start - 90 * UUR), reden: 'spam', inhoud: null, film_id: null }]
   };
   const mens = p => (isIk(p) ? 'jezelf' : rel(p.gebruikersnaam)?.status || null), zicht = p => isIk(p) || vriend(p.gebruikersnaam) || p.weergavenaam !== 'Wout';
   const doeIn = (g, wat) => { const x = opId(g); if (!x?.naam) return fout('niet-gevonden'); return N.stand === 'geschorst' ? fout('geschorst') : wat(x) };

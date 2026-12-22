@@ -1,12 +1,13 @@
 // Reviews in een eigen sheet onder het filmscherm: eerst jouw eigen review(s), dan openbare reviews van vrienden en van
 // andere kijkers (fase 2, S4: features/reviews, alleen als dat aan staat), daarna die van TMDB-gebruikers (Engels, zonder
 // cijfers). De volgorde van de bronnen staat in reviewbronnen.js.
+import { openScherm } from '../../ui/scherm.js';
 import { $ } from '../../core/dom.js';
 import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { T, isTmdb, tmdb } from '../../core/tmdb/client.js';
 import { keyBad } from '../../core/tmdb/meta.js';
-import { openSheet, topS, drawTop } from '../../core/sheets.js';
+import { topS, drawTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
 import { samenvoegen } from './reviewbronnen.js';
 import { mascotte } from '../../ui/mascotte.js';
@@ -53,9 +54,9 @@ const skelet = n => '<div class="rsk"><i></i><i></i><i style="width:92%"></i><i 
 /** Eén review: jouw eigen (label, cijfer, datum, hele tekst), van een andere kijker, of een van TMDB (Engels, inklapbaar). */
 function revHtml(r, st) {
   if (r.bron === 'gebruikers') return reviewVanAnder(r, { vriend: r.vriend });
-  if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(', ')}</small></div><p class="rt">${esc(r.c)}</p></article>`;
+  if (r.bron === 'eigen') return `<article class="rev open"><div class="rh"><b>${t('film.revJouw')}</b><small>${[r.r ? t('film.revSterren', { c: fmtR(r.r) }) : '', r.d ? fmtDate(r.d) : ''].filter(Boolean).join(', ')}</small></div><p class="rt citaat">${esc(r.c)}</p></article>`;
   const op = st.open && st.open.has(r.i); return `<article class="rev${op ? ' open' : ''}" data-i="${r.i}"><div class="rh"><b>${esc(r.a)}</b><small>${r.d ? fmtDate(r.d) : ''}</small></div>
-    <p class="rt" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}${verbergKnop(r.id)}${meldKnop({ soort: 'tmdb_review', doel: r.id, filmId: st && st.filmId })}</article>`;
+    <p class="rt citaat" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}${verbergKnop(r.id)}${meldKnop({ soort: 'tmdb_review', doel: r.id, filmId: st && st.filmId })}</article>`;
 }
 
 const hertekenVoor = id => () => { const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop() };
@@ -66,13 +67,13 @@ export function drawReviews(desc) {
   if (metTmdb && !st) loadReviews(id, 1);
   const g = isTmdb(id) ? onderFilm('m' + id, hertekenVoor(id)) : null;   // null: openbare reviews staan uit
   const gebruikers = g ? [...g.vrienden.map(r => ({ ...r, vriend: true })), ...g.anderen] : [];
-  const head = `<h3 class="mq">${t('film.reviews')}</h3><div class="sub">${esc(desc.t)}${st && st.total ? ', ' + t('film.revAantal', { n: st.total }) : ''}</div>`;
+  const head = { titel: t('film.reviews'), onder: esc(desc.t) + (st && st.total ? ', ' + t('film.revAantal', { n: st.total }) : '') };
   const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
   const tmdbFout = !!(st && st.err && !st.items.length), fout = tmdbFout || !!(g && g.fout && !gebruikers.length);
   if (!eigen.length && !gebruikers.length && !(st && st.items.length)) {
-    if (laden) { desc.wasLoading = true; openSheet(head + '<div class="revs">' + skelet(3) + '</div>', true); return }
-    if (fout) { openSheet(head + `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, true); return }
-    openSheet(head + `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, true); return;
+    if (laden) { desc.wasLoading = true; openScherm(head, '<div class="revs">' + skelet(3) + '</div>'); return }
+    if (fout) { openScherm(head, `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`); return }
+    openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`); return;
   }
   const weg = st ? tmdbVerborgen(st.items.map(r => r.id).filter(Boolean), hertekenVoor(id)) : new Set();   // verborgen (S6)
   if (st) st.filmId = id;
@@ -82,11 +83,11 @@ export function drawReviews(desc) {
   const laatsteG = lijst.map(r => r.bron).lastIndexOf('gebruikers');
   const meerG = g && g.meer ? `<button class="more" data-act="rvMeerOnder" data-id="${id}"${g.laadtMeer ? ' disabled' : ''}>${g.laadtMeer ? t('film.laden') : t('reviews.meer')}</button>` : '';
   const items = lijst.map((r, i) => revHtml(r, st) + (i === laatsteG ? meerG : '')).join('');
-  openSheet(head + `<div class="revs${fade ? ' fade' : ''}">${items}${laden ? skelet(2) : ''}</div>
+  openScherm(head, `<div class="revs${fade ? ' fade' : ''}">${items}${laden ? skelet(2) : ''}</div>
     ${g && g.fout ? `<p class="small">${t('reviews.onderFilmFout')}</p>` : ''}
     ${tmdbFout ? `<p class="small">${t('film.revFout')}</p>` : ''}
     ${st && st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
-    ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`, true);
+    ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`);
   // "Lees verder" alleen tonen als de tekst echt is ingekort
   requestAnimationFrame(() => document.querySelectorAll('#panel .rev').forEach(r => { const p = r.querySelector('.rt'), b = r.querySelector('[data-act=revopen]'); if (p && b && p.scrollHeight <= p.clientHeight + 2) b.remove() }));
 }

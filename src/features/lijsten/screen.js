@@ -1,4 +1,5 @@
 // Lijsten: je lijsten naast elkaar, lijst kiezen, nieuwe lijst en een lijst bekijken.
+import { openScherm } from '../../ui/scherm.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
@@ -53,16 +54,15 @@ export function drawLMake(desc) {
 /* sheet: een lijst bekijken */
 export function drawList(desc) {
   const L = listOf(desc.lid);
-  if (!L) { openSheet(`<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`, { tall: true }); return }
+  if (!L) { openScherm({ titel: '' }, `<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`); return }
   const kaart = it => {
     const d = S.docs.get(keyOf(it.id)), m = META.get(it.id);
     let c = card4(it.id, itemTitle(it), d && d.logs.length ? d.rating : null, !!(d && d.custom) || (!isTmdb(it.id)), m && m.y ? String(m.y) : '');
     if (desc.edit) c = c.replace('data-open=', `aria-label="${t('lijsten.uitLijst')}" data-lrm=`).replace('</button>', `<span class="lx">${svg('x', 3)}</span></button>`);
     return c;
   };
-  openSheet(`<h3 class="mq">${esc(L.name)}</h3><div class="sub">${count(L)}</div>
-  ${desc.edit ? `<div class="ltools"><button class="pill on" data-act="ledit">${t('lijsten.klaar')}</button></div>` : ''}
+  openScherm({ titel: esc(L.name), onder: count(L) }, `${desc.edit ? `<div class="ltools"><button class="pill on" data-act="ledit">${t('lijsten.klaar')}</button></div>` : ''}
   ${desc.ren ? lnewHtml(L.name, t('lijsten.bewaren')) : ''}
   ${L.items.length ? vensterHtml('lijst-' + L.id, L.items, kaart, { cls: 'g4grid' + (desc.edit ? ' edit' : '') }) : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}
-  ${desc.edit ? '' : `<div class="ltools"><button class="pill${desc.ren ? ' on' : ''}" data-act="lren">${t('lijsten.naamWijzigen')}</button>${L.items.length ? `<button class="pill" data-act="ledit">${t('lijsten.filmsWeghalen')}</button>` : ''}<button class="pill dng" data-act="ldel">${desc.confirm ? t('lijsten.nogmaals') : t('lijsten.verwijderen')}</button></div>`}`, { tall: true });
+  ${desc.edit ? '' : `<div class="ltools"><button class="pill${desc.ren ? ' on' : ''}" data-act="lren">${t('lijsten.naamWijzigen')}</button>${L.items.length ? `<button class="pill" data-act="ledit">${t('lijsten.filmsWeghalen')}</button>` : ''}<button class="pill dng" data-act="ldel">${desc.confirm ? t('lijsten.nogmaals') : t('lijsten.verwijderen')}</button></div>`}`);
 }

@@ -1,4 +1,4 @@
-/* Openbare reviews (fase 2, S4). Bewust eenvoudig (ontwerpfase volgt). Alleen tokens uit src/styles/tokens.css. */
+/* Openbare reviews (fase 2, S4). Alleen tokens uit src/styles/tokens.css. */
 .rv-keuze { margin: var(--ruimte-3) 0 var(--ruimte-1); }
 .rv-naam { padding: 0; min-width: 0; text-align: left; overflow: hidden; }
 .rv-vraag { margin: var(--ruimte-3) 0; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--kleur-rand); border-radius: var(--radius-md); background: var(--kleur-vlak); }

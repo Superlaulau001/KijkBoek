@@ -1,6 +1,6 @@
 // Dagboek: al je kijkbeurten per maand (onderdeel van Profiel), het logboek van één jaar en het jaaroverzicht.
 import { esc, fmtR, fmtDate, fmtShort, cap, maanden, maandenKort } from '../../core/format.js';
-import { openSheet } from '../../core/sheets.js';
+import { openScherm } from '../../ui/scherm.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -25,8 +25,7 @@ export function dagboekDeel(jaren) {
 
 export function drawYLog(desc) {
   const ent = yearLogs(desc.y).reverse();   // eerst gekeken eerst
-  openSheet(`<h3 class="mq">${t('dagboek.logboek', { y: desc.y })}</h3><div class="sub">${t('dagboek.keerGekeken', { n: ent.length })}</div>`
-    + (ent.length ? vensterHtml('logboek-' + desc.y, ent, ({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ', ' + t('film.herkeken') : '')), { cls: 'g4grid' })
+  openScherm({ titel: t('dagboek.logboek', { y: desc.y }), onder: t('dagboek.keerGekeken', { n: ent.length }) }, (ent.length ? vensterHtml('logboek-' + desc.y, ent, ({ d, l, rw }) => card4(d.id, d.t, l.r, d.custom, fmtShort(l.d) + (rw ? ', ' + t('film.herkeken') : '')), { cls: 'g4grid' })
       : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
 }
 
@@ -36,7 +35,7 @@ const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal
 export function drawWrapped(desc) {
   const y = desc.y, s = yearStats(y), bm = s.months[s.busy];
   const uren = s.known && s.known < s.n ? t('dagboek.urenVan', { n: s.known }) : t('dagboek.uren');
-  openSheet(`<div class="wr"><h3 class="mq">${t('dagboek.jouwJaar', { y })}</h3>
+  openScherm({ titel: t('dagboek.jouwJaar', { y }) }, `<div class="wr">
   <p class="wgroot"><b>${s.n}</b><span>${t('dagboek.keerEenFilm', { films: t('dagboek.verschillend', { n: s.films }) })}</span></p>
   <ul class="ctegels drie3">${tegel(s.rated ? fmtR(s.avg) : '–', t('dagboek.gemiddeld'), true)}${tegel(s.hours ?? '–', uren)}${tegel(cap(maandenKort()[s.busy]), t('dagboek.druksteMaand', { films: t('dagboek.films', { n: bm.n }) }))}</ul>
   ${s.top5.length ? sectieKop(t('dagboek.besteFilms')) + `<div class="hscroll prij">${s.top5.map(x => `<button class="affk" data-open="${x.d.id}">${affiche(x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.d.t, false), x.r)}<span class="vo">${esc(x.d.t)}</span></button>`).join('')}</div>` : ''}

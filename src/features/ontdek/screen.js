@@ -1,10 +1,10 @@
 // Ontdek-tab: genrechips, 'Nieuw talent' en de planken.
 import { esc, today, fmtDate, fmtShort } from '../../core/format.js';
 import { zetHtml } from '../../core/dom.js';
-import { openSheet } from '../../core/sheets.js';
+import { openScherm } from '../../ui/scherm.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
-import { balk, balkKnop } from '../../ui/balk.js';
+import { balk, balkKnop, sectieKop } from '../../ui/balk.js';
 import { skeletLijst } from '../../ui/skelet.js';
 import { afficheBericht } from '../../ui/affiche.js';
 import { pimg, addwBtn } from '../film/parts.js';
@@ -40,9 +40,8 @@ export function viewDiscover(m) {
 
 export function drawTalent() {
   const li = k => `<ul class="tlist">${t('ontdek.talentSheet.' + k).split('|').map(x => `<li>${x}</li>`).join('')}</ul>`;
-  openSheet(`<h3 class="mq">${t('ontdek.talent')}</h3><div class="sub">${t('ontdek.talentSheet.sub')}</div>
-  <div class="sect"><h4>${t('ontdek.talentSheet.krijgKop')}</h4>${li('krijg')}</div>
-  <div class="sect"><h4>${t('ontdek.talentSheet.vraagKop')}</h4>${li('vraag')}</div>
-  <p class="small">${t('ontdek.talentSheet.binnenkort')}</p>
-  <div class="acts"><button class="btn" data-act="back">${t('ontdek.sluiten')}</button></div>`);
+  openScherm({ titel: t('ontdek.talent') }, `<p class="small">${t('ontdek.talentSheet.sub')}</p>
+  ${sectieKop(t('ontdek.talentSheet.krijgKop'))}${li('krijg')}
+  ${sectieKop(t('ontdek.talentSheet.vraagKop'))}${li('vraag')}
+  <p class="small">${t('ontdek.talentSheet.binnenkort')}</p>`);
 }

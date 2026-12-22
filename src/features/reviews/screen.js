@@ -1,5 +1,5 @@
 // Openbare reviews (fase 2, blok S4): de keuze onder het reviewveld, een review van iemand anders, en de kaart met de
-// eenmalige vraag. Vormgeving bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen
+// eenmalige vraag. Alleen tekenen; wat de knoppen doen
 // staat in features/film/actions.js (de keuze) en index.js (de vraag).
 import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
@@ -28,7 +28,7 @@ const sterren = r => (r ? t('reviews.sterren', { c: fmtR(r) }) : '');
 /** Een review van iemand anders onder een film: naam (tik = profiel), cijfer, datum en tekst. vriend: 'Vriend' erbij. */
 export function reviewVanAnder(r, { vriend = false } = {}) {
   const meta = [vriend ? t('reviews.vriend') : '@' + esc(r.gebruikersnaam), sterren(r.r), r.d ? fmtDate(r.d) : ''].filter(Boolean).join(', ');
-  return `<article class="rev open"><div class="rh"><button class="rv-naam" data-vriend="${esc(r.gebruikersnaam)}"><b>${esc(r.weergavenaam)}</b></button><small>${meta}</small></div><p class="rt">${esc(maskeer(r.rev))}</p>${meldKnop({ soort: 'review', doel: r.id, wie: r.gebruikersnaam })}</article>`;
+  return `<article class="rev open"><div class="rh"><button class="rv-naam" data-vriend="${esc(r.gebruikersnaam)}"><b>${esc(r.weergavenaam)}</b></button><small>${meta}</small></div><p class="rt citaat">${esc(maskeer(r.rev))}</p>${meldKnop({ soort: 'review', doel: r.id, wie: r.gebruikersnaam })}</article>`;
 }
 
 /** Kaart met de eenmalige vraag (bovenaan de Vrienden-tab), of '' als die niet (meer) nodig is. */

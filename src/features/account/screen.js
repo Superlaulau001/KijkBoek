@@ -1,5 +1,6 @@
 // Account: de inlogpoort (eigen laag #poort over de hele app, niet weg te vegen) en het stuk in Instellingen.
-// Vormgeving is bewust eenvoudig: de echte komt in de ontwerpfase. Alleen tekenen; wat de knoppen doen staat in logic.js.
+// Alleen tekenen; wat de knoppen doen staat in logic.js.
+import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
@@ -94,7 +95,7 @@ function geweigerdHtml(desc) {
 export function accountBlok(desc) {
   const a = ingelogd(); if (!a) return '';
   const n = nietVerstuurd(), w = desc && desc.uitWaarschuwing;
-  return `<label class="lab">${t('account.blokKop')}</label>
+  return `${sectieKop(t('account.blokKop'))}
   <div class="kv"><span>${t('account.ingelogdAls')}</span><b>${esc(a.email)}</b></div>
   ${opTestproject ? `<div class="kv"><span>${t('account.project')}</span><b>${t('account.testproject')}</b></div>` : ''}
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>

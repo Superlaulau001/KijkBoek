@@ -11,7 +11,6 @@
 .dt .citaat { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tekst-md); }
 
 /* Jaaroverzicht */
-.wr .mq { font-size: 2.25rem; }
 .wgroot { margin: 10px 0 0; }
 .wgroot b { display: block; font-weight: 600; font-size: 7rem; line-height: .9; letter-spacing: -.03em; }
 .wgroot span { display: block; margin-top: var(--ruimte-2); color: var(--kleur-tekst-zacht); }

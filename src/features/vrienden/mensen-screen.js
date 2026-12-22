@@ -1,5 +1,6 @@
 // Twee kleine vensters voor echte vrienden: iemands code invullen ('vriendCode') en wie je blokkeerde ('geblokkeerden', vanuit
 // Instellingen). Alleen tekenen; de knoppen staan in echt-actions.js.
+import { openScherm } from '../../ui/scherm.js';
 import { esc } from '../../core/format.js';
 import { $ } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
@@ -27,7 +28,7 @@ export function drawGeblokkeerden(desc, herteken) {
   const s = blokStand();
   const inhoud = s.stand === 'laden' ? `<p class="small" role="status">${tk('blok.laden')}</p>` : s.stand === 'fout' ? `<p class="small">${tk('fout.' + s.fout)}</p>`
     : s.lijst.length ? `<ul class="nlijst">${s.lijst.map(blokRij).join('')}</ul>` : `<p class="small">${tk('blok.leeg')}</p>`;
-  openSheet(`<h3 class="mq">${tk('blok.kop')}</h3><div class="sub">${tk('blok.uitleg')}</div>${inhoud}`);
+  openScherm({ titel: tk('blok.kop') }, `<p class="small">${tk('blok.uitleg')}</p>${inhoud}`);
 }
 /** Knop in Instellingen (onder 'Profiel'). */
 export const blokInstellingen = () => `<div class="acts">${button({ label: tk('blok.knop'), act: 'geblokkeerden' })}</div>`;
