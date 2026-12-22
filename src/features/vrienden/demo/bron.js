@@ -63,13 +63,13 @@ const activiteit = a => ({ id: a.id, soort: a.soort, wie: persoon(a.wie), moment
   citaat: zeg(a.citaat), lijst: a.lijst && { id: a.id, naam: zeg(a.lijst.naam), aantal: a.lijst.films.length, films: a.lijst.films } });
 const nieuwsteEerst = (a, b) => b.moment - a.moment;
 
-/** Jouw laatste kijkbeurten (30 dagen, hooguit vijf), in dezelfde vorm. */
+/** Jouw laatste kijkbeurten (30 dagen, hooguit vijf; de allerlaatste altijd), in dezelfde vorm. */
 function mijnActiviteit() {
   const vanaf = nu().start - MIJN_DAGEN * DAG, ik = ikPersoon();
   return store.films.all().flatMap(d => d.logs.filter(l => l.d).map((l, i) => {
     const moment = l.at && iso(new Date(l.at)) === l.d ? l.at : toDate(l.d).getTime() + 12 * UUR;   // op een andere dag ingevuld: het midden van die dag
     return { id: 'jij-' + d.id + '-' + i, soort: 'gezien', wie: ik, moment, filmId: d.id, custom: !!d.custom, titel: d.t, r: l.r || null, citaat: l.rev || '', lijst: null };
-  })).filter(a => a.moment >= vanaf).sort(nieuwsteEerst).slice(0, MIJN_AANTAL);
+  })).sort(nieuwsteEerst).filter((a, i) => !i || a.moment >= vanaf).slice(0, MIJN_AANTAL);
 }
 /** Wat deze mensen deden, nieuwste eerst. */
 function doenVan(ids) {

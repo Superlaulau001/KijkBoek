@@ -1,0 +1,60 @@
+// Groepen: een stoel kiezen, de groepschat, een groep maken en het menu. Alles gaat via bron().
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { show, back, naar, closeSheet, topS, keepTop } from '../../core/sheets.js';
+import { toast } from '../../core/toast.js';
+import { feedback } from '../../core/feedback/index.js';
+import { t } from '../../core/i18n/index.js';
+import { $ } from '../../core/dom.js';
+import { bron } from '../vrienden/bron.js';
+import { kiesStoel } from './zaal.js';
+import { zetNieuweGroep } from './nieuw-screen.js';
+import { magMaken, LEDEN_MAX } from './logic.js';
+
+const open = k => { const d = topS(); return d && d.k === k ? d : null };
+const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f)) };
+
+registerAttrs({
+  groep: (b, e, v) => naar({ k: 'groep', id: v }),
+  groepMenu: (b, e, v) => show({ k: 'groepMenu', id: v }),
+  stoel(b, e, v) { const d = open('groep'); if (!d || d.gekozen === v) return; d.gekozen = v; kiesStoel(bron().groep(d.id).zaal, v); feedback('zaal-stoel') },
+  lid(b, e, v) {
+    const d = open('nieuweGroep'); if (!d) return;
+    const al = d.groep ? bron().groep(d.groep).groep.leden.length : 1;
+    if (!d.leden.includes(v) && al + d.leden.length >= LEDEN_MAX) return toast(t('groepen.vol', { n: LEDEN_MAX }));
+    d.leden = d.leden.includes(v) ? d.leden.filter(x => x !== v) : [...d.leden, v]; feedback('zaal-stoel'); zetNieuweGroep(d);
+  }
+});
+registerActions({
+  nieuweGroep: () => show({ k: 'nieuweGroep' }),
+  groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
+  groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
+  groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
+  groepOpnieuw: () => { const d = open('groep'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
+  async groepMaak() {
+    const d = open('nieuweGroep'); if (!d || d.bezig || !(d.groep ? d.leden.length : magMaken(d.naam, d.leden))) return;
+    d.bezig = true; const r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ naam: d.naam.trim(), leden: d.leden })); d.bezig = false;
+    if (r.fout) return mis(r.fout);
+    feedback('gelukt'); if (topS() !== d) return;
+    if (d.groep) back(); else show({ k: 'groep', id: r.id }, { fresh: true });
+  },
+  groepNaam() { const d = open('groepMenu'); if (d) { d.hernoem = true; keepTop(); $('#g-hernoem')?.focus() } },
+  async groepHernoem() {
+    const d = open('groepMenu'), naam = $('#g-hernoem')?.value.trim(); if (!d || !naam) return;
+    const r = await bron().hernoem(d.id, naam); if (r.fout) return mis(r.fout);
+    d.hernoem = false; d.naam = undefined; if (topS() === d) keepTop();
+  },
+  async groepDemp() { const d = open('groepMenu'), g = d && bron().groep(d.id).groep; if (!g) return; const r = await bron().demp(d.id, !g.gedempt); if (r.fout) mis(r.fout); else if (topS() === d) keepTop() },
+  /** Eerste tik: uitleg; tweede tik: echt weg. */
+  async groepVerlaat() {
+    const d = open('groepMenu'); if (!d || d.bezig) return;
+    if (!d.zeker) { d.zeker = true; keepTop(); return }
+    d.bezig = true; const r = await bron().verlaat(d.id); d.bezig = false;
+    if (r.fout) return mis(r.fout);
+    toast(t('groepen.verlaten')); closeSheet();
+  }
+});
+document.addEventListener('input', e => {
+  const d = topS(); if (!d) return;
+  if (e.target?.id === 'g-naam' && d.k === 'nieuweGroep') { d.naam = e.target.value; zetNieuweGroep(d) }
+  if (e.target?.id === 'g-hernoem') d.naam = e.target.value;
+});

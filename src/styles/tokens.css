@@ -129,6 +129,7 @@
   --rang-1: #566FF0; --rang-2: #4F67E6; --rang-3: #4A62E0;
   /* de zaal van een groep, en het kleine zaaltje op een kaart */
   --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
+  --doek-vlak: rgba(5, 10, 46, .8);   /* achter de zin op het doek */
   --zaaltje-wand: #101B5E; --zaaltje-stoel: #2A3DAE;
   color-scheme: dark;
 }

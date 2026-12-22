@@ -1,0 +1,52 @@
+// Een nieuwe groep maken, of iemand toevoegen aan een groep, en het menu van een groep. Alleen tekenen.
+// 'nieuweGroep': {naam, leden: [id], groep: id (dan alleen toevoegen)}; 'groepMenu': {id, zeker, hernoem, naam}
+import { esc } from '../../core/format.js';
+import { $, zetHtml } from '../../core/dom.js';
+import { openSheet } from '../../core/sheets.js';
+import { t } from '../../core/i18n/index.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { avatar, groepsTeken } from '../../ui/avatar.js';
+import { button } from '../../ui/button.js';
+import { kopBalk, sectieKop } from '../../ui/balk.js';
+import { svg } from '../../ui/icon.js';
+import { bron } from '../vrienden/bron.js';
+import { ikPersoon } from '../vrienden/ik.js';
+import { mensRij } from '../chat/nieuw-screen.js';
+import { magMaken, NAAM_MAX } from './logic.js';
+import { naamBij } from './zaal.js';
+
+const tk = (k, v) => t('groepen.' + k, v);
+const naamVeld = (id, waarde) => `<input class="gnaam" id="${id}" type="text" maxlength="${NAAM_MAX}" placeholder="${tk('naam')}" aria-label="${tk('naam')}" value="${esc(waarde || '')}" autocomplete="off" enterkeyhint="done">`;
+const kies = d => { const al = new Set(d.groep ? bron().groep(d.groep).groep?.leden.map(p => p.id) : []); return bron().vrienden().lijst.filter(p => !al.has(p.id)) };
+const kan = d => (d.groep ? d.leden.length > 0 : magMaken(d.naam, d.leden));
+
+function zaalHtml(d) {
+  const alle = bron().vrienden().lijst, wie = [...(d.groep ? [] : [ikPersoon()]), ...d.leden.map(id => alle.find(p => p.id === id)).filter(Boolean)];
+  return wie.map(p => `<span class="nst">${avatar(p.naam, p.id, { maat: 42, jij: p.jij })}<i>${esc(naamBij(p))}</i></span>`).join('') || '<span class="nst leeg"><i></i></span>';
+}
+/** Na een keuze of een letter: alleen het zaaltje, de vinkjes en de knop. */
+export function zetNieuweGroep(d) {
+  const z = $('#g-nieuwzaal'); if (!z) return;
+  zetHtml(z, zaalHtml(d)); $('.gmaak').setAttribute('aria-disabled', String(!kan(d)));
+  document.querySelectorAll('[data-lid]').forEach(b => b.setAttribute('aria-checked', String(d.leden.includes(b.dataset.lid))));
+}
+export function drawNieuweGroep(d) {
+  d.leden ??= [];
+  const lijst = kies(d), rij = p => `<li><button class="nrij" role="checkbox" data-lid="${esc(p.id)}" aria-checked="${d.leden.includes(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b></span><i class="gvink">${svg('check', 3)}</i></button></li>`;
+  openSheet(`${kopBalk({ titel: d.groep ? tk('erbij') : tk('nieuw'), rechts: `<button class="gmaak" data-act="groepMaak" aria-disabled="${!kan(d)}">${tk(d.groep ? 'toevoegen' : 'maken')}</button>` })}
+    <div class="groep gnieuwvak">${d.groep ? '' : `<div class="gnaamvak">${naamVeld('g-naam', d.naam)}</div>`}<div class="gnieuwzaal" id="g-nieuwzaal" role="group" aria-live="polite" aria-label="${tk('inZaal')}">${zaalHtml(d)}</div>
+    <div class="gkies">${d.groep ? '' : sectieKop(tk('erbij'))}${lijst.length ? `<ul class="nlijst">${lijst.map(rij).join('')}</ul>` : `<p class="nleeg">${tk(d.groep ? 'iedereenErin' : 'geenVrienden')}</p>`}</div></div>`, { kaal: true, tabs: true });
+}
+
+const doeRij = (icoon, attr, tekst, rechts = '') => `<button class="nrij" ${attr}><span class="nteken">${svg(icoon, 2)}</span><span><b>${tekst}</b></span>${rechts}</button>`;
+export function drawGroepMenu(d) {
+  const g = bron().groep(d.id).groep; if (!g) return openSheet(`${kopBalk({ titel: tk('groep') })}<p class="vstand">${tk('weg')}</p>`, { kaal: true, tabs: true });
+  const naam = maskeer(g.naam);
+  const lid = p => (p.vriend && !p.jij ? mensRij(p, 'data-vriend', svg('chev', 2.2)) : `<li class="nrij">${avatar(p.naam, p.id, { maat: 46, jij: p.jij })}<span><b>${esc(naamBij(p))}</b></span></li>`);
+  openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: tk('mensen', { n: g.leden.length }) })}<div class="kiesvak">
+    ${d.hernoem ? `${naamVeld('g-hernoem', d.naam ?? g.naam)}<div class="acts">${button({ label: tk('bewaar'), act: 'groepHernoem', variant: 'pri' })}</div>` : ''}
+    <div class="ndoen">${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
+      ${doeRij('quote', `data-act="groepDemp" role="switch" aria-checked="${!!g.gedempt}"`, tk('demp'), `<i class="gvink">${svg('check', 3)}</i>`)}</div>
+    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}</div>`}
+    ${sectieKop(tk('leden'), `<span>${g.leden.length}</span>`)}<ul class="nlijst">${g.leden.map(lid).join('')}</ul></div>`, { kaal: true, tabs: true });
+}

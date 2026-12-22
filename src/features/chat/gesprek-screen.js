@@ -3,7 +3,7 @@
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { openSheet, topS } from '../../core/sheets.js';
-import { t, lijstTekst } from '../../core/i18n/index.js';
+import { t } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { MAX_TEKENS } from '../../core/gedeeld/chat.js';
 import { avatar, groepsTeken } from '../../ui/avatar.js';
@@ -15,15 +15,13 @@ import { bigPoster } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
 import { samenStand } from '../vrienden/samen-data.js';
 import { standHtml } from '../vrienden/stand.js';
+import { ledenTekst } from '../groepen/leden.js';
 import { regels, streepBij, gelezenBij } from './gesprek-logic.js';
 import { regelsHtml } from './bericht-screen.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'offline', 'niet-beschikbaar'];
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
-
-/** 'Milan, Jip, Sara en jij' */
-export const ledenTekst = leden => lijstTekst([...leden.filter(p => !p.jij).map(p => p.naam), ...(leden.some(p => p.jij) ? [t('vrienden.doen.jij')] : [])]);
 
 function kopHtml(info) {
   if (info.groep) return kopBalk({ teken: groepsTeken(info.groep.leden, 44), titel: esc(maskeer(info.groep.naam)), onder: esc(ledenTekst(info.groep.leden)), attr: 'data-act="gesprekKop"', kop: 'h1',

@@ -1,0 +1,54 @@
+/* Een groep: het doek, de zaal en de activiteit eronder, en een nieuwe groep. Alleen variabelen uit src/styles/tokens.css. */
+.groep { margin: 0 calc(-1 * var(--zij)); }
+.gdoek { position: relative; display: block; width: 100%; height: 204px; overflow: hidden; } .gdoek > .po { display: block; width: 100%; height: 204px; border-radius: 0; }
+.gzin { position: absolute; inset: auto 24px 12px; text-align: center; font-size: 1.1875rem; line-height: 1.55; } .gzin q { padding: 3px 9px 5px; background: var(--doek-vlak); color: var(--kleur-ander); -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere; }
+.gdoek.dicht { display: grid; place-items: center; padding: 0 24px; background: repeating-linear-gradient(90deg, var(--zaal-stoel-dicht) 0, var(--zaal-wand) 13px, var(--zaal-stoel-dicht) 26px, var(--kleur-vlak) 34px, var(--zaal-stoel-dicht) 39px); }
+.gdoek.dicht p { margin: 0; padding: 7px 14px 9px; background: var(--kleur-achtergrond); font-size: 1.125rem; text-align: center; }
+.gwand { padding-top: 11px; background: linear-gradient(var(--zaal-wand) 0, var(--kleur-achtergrond) 250px); }
+.gregel { display: flex; align-items: center; gap: 6px; min-height: 50px; padding: 0 20px; }
+.gwat { flex: 1; min-width: 0; line-height: 1.25; } .gwat b { display: block; overflow-wrap: anywhere; font-weight: 600; font-size: 1.25rem; } .gwat span, .gwat button { position: relative; display: block; color: var(--zaal-tekst); font-size: 1rem; line-height: 1.25; text-align: left; } .gwat button::after { content: ""; position: absolute; inset: -10px 0 -14px; }
+.gregel .ct.groot { font-size: 1.6875rem; } .gregel .ct.groot svg { width: 22px; height: 22px; }
+.gjij { flex: none; display: flex; align-items: center; gap: 5px; margin-left: 4px; color: var(--kleur-jij); } .gjij .ct svg { width: 14px; height: 14px; }
+.gregel .addw { position: static; flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin-right: -10px; background: none; color: var(--zaal-tekst); } .gregel .addw svg { width: 26px; height: 26px; }
+
+/* Hooguit drie rijen in beeld. Vanaf vier rijen rol je er binnenin doorheen (.rol); de pagina blijft staan. */
+.zaal { position: relative; margin-top: 4px; overflow: hidden; }
+.zrijen { padding-top: 24px; } .zaal.rol .zrijen { margin-bottom: -10px; }
+.zaal.rol {
+  height: 272px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 34px), transparent 100%);
+}
+.zaal.rol::-webkit-scrollbar { display: none; }
+.zaalrij { position: relative; display: flex; justify-content: center; gap: 4px; padding: 0 2px; } .zaalrij + .zaalrij { margin-top: -42px; }
+.zst { position: relative; flex: 0 1 74px; min-width: 0; height: 114px; }
+.zst .av { position: absolute; left: 50%; top: 0; margin-left: -23px; padding-bottom: 9px; font-size: 1.1875rem; }
+.zst i { position: absolute; inset: 34px 0 0; overflow: hidden; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: 1rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duur-normaal); }
+.zst.dicht i { background: var(--zaal-stoel-dicht); } .zst[aria-pressed="true"] i { background: var(--kleur-accent); color: var(--kleur-achtergrond); }
+.zst.leeg i { display: grid; justify-items: center; align-content: start; padding-top: 11px; background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); color: var(--kleur-accent); } .zst.leeg svg { width: 27px; height: 27px; }
+@supports (animation-timeline: view()) { .zaal.rol .zaalrij { animation: naarvoren linear both; animation-timeline: view(block); } }
+@keyframes naarvoren { from { transform: translateY(-4px) scale(1.07); filter: brightness(.78); } to { transform: translateY(16px) scale(.86); filter: brightness(1.2); } }
+@media (prefers-reduced-motion: reduce) { .zaal.rol .zaalrij { animation: none; } }
+
+.gchatvak { position: relative; z-index: 4; padding: 8px 20px 0; background: var(--kleur-achtergrond); } .zaal.rol { margin-bottom: 0; } .gwand:has(.rol) + .gchatvak { margin-top: -8px; }
+.gchat { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 16px; border-radius: 10px; background: var(--kleur-accent); color: var(--kleur-achtergrond); text-align: left; } .gchat > svg { flex: none; width: 27px; height: 27px; }
+.gchat > span:nth-child(2) { flex: 1; min-width: 0; } .gchat b { display: block; font-weight: 600; font-size: 1.125rem; line-height: 1.25; } .gchat small { display: block; overflow: hidden; font-size: 1rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.gchat .vteller { background: var(--kleur-achtergrond); color: var(--kleur-tekst); } .gchat .vteller.stil { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
+
+.gakopvak { padding: 0 20px; } .gakopvak .skop { margin: 24px 0 4px; } .gact { margin: 0; padding: 0; list-style: none; } .gact li { display: flex; gap: 13px; padding: 11px 20px; } .gact li > div { flex: 1; min-width: 0; } .gact p { margin: 0; }
+.gawie { flex: none; width: 46px; height: 46px; } .gakop { display: flex; align-items: baseline; gap: 8px; line-height: 1.25; } .gakop b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 1.125rem; } .gakop span { flex: none; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
+.gact .gawat { margin-top: 2px; color: var(--kleur-tekst-zacht); font-size: 1.0313rem; line-height: 1.35; } .gawat b { color: var(--kleur-tekst); font-weight: 500; overflow-wrap: anywhere; } .gawat .ct { margin-left: 4px; vertical-align: -1px; } .gawat .ct svg { width: 14px; height: 14px; } .galijst { display: block; }
+.gact .citaat { margin-top: 3px; font-size: 1.0625rem; line-height: 1.35; overflow-wrap: anywhere; }
+.gaposter { flex: none; align-self: flex-start; } .gaposter .po, .gastapel .po { width: 46px; height: 69px; border-radius: 4px; }
+.gastapel { position: relative; flex: none; width: 66px; height: 69px; align-self: flex-start; } .gastapel .po { position: absolute; right: 0; top: 0; box-shadow: 0 0 0 1.5px var(--kleur-achtergrond); } .gastapel .po:nth-last-child(2) { right: 10px; top: 3px; height: 63px; } .gastapel .po:nth-last-child(3) { right: 20px; top: 6px; height: 57px; }
+.gameer { padding: 14px 20px 0; }
+
+/* Een nieuwe groep */
+.gmaak { flex: none; height: var(--knop); margin-right: 6px; padding: 0 16px; border-radius: 8px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; font-size: 1.0625rem; } .gmaak[aria-disabled="true"] { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
+.gnaamvak { padding: 14px 20px 0; } .gnaam { display: block; width: 100%; height: 50px; padding: 0 15px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: 1.125rem; } .gnaam::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
+.gnieuwzaal { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 0 4px; min-height: 136px; margin-top: 14px; padding: 18px 12px 0; overflow: hidden; background: linear-gradient(var(--zaal-wand) 0, var(--kleur-vlak) 118px); }
+.nst { position: relative; flex: none; width: 66px; height: 92px; } .nst .av { position: absolute; left: 50%; top: 0; margin-left: -21px; padding-bottom: 8px; font-size: 1.125rem; }
+.nst i { position: absolute; inset: 31px 0 0; overflow: hidden; padding: 12px 3px 0; border-radius: 16px 16px 0 0; background: var(--kleur-helder); font-style: normal; font-weight: 500; font-size: .9375rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; } .nst.leeg i { background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); }
+.gkies { padding: 0 20px; } .gkies > .nlijst:first-child { margin-top: 12px; } .gkies .skop { margin: 22px 0 2px; }
+.gvink { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--kleur-rand); border-radius: 50%; color: var(--kleur-achtergrond); } .gvink svg { width: 17px; height: 17px; opacity: 0; } [aria-checked="true"] > .gvink { border-color: var(--kleur-accent); background: var(--kleur-accent); } [aria-checked="true"] > .gvink svg { opacity: 1; }
+.nlijst .nrij > svg { flex: none; width: 20px; height: 20px; color: var(--kleur-rand); }

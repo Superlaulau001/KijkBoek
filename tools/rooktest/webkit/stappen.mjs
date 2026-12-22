@@ -11,6 +11,7 @@
 //   lb       Letterboxd-import (rooktest-groot-<n>-letterboxd.json): hoe lang, haperingen, eigen films, daarna TMDB laden.
 //   pauze    zelfde Letterboxd-bestand; halverwege valt de server weg (pauze, dan Verder), daarna het toestel offline (pauze,
 //            vanzelf verder bij 'online'). Telt eigen films (moet 0 blijven) en of alles er aan het eind in staat.
+//   zaal     kleine of grote backup; opent de groep Filmclub (voorbeeld) en rolt vier seconden heen en weer door de zaal: hoe lang een beeldje duurt.
 //   sync     zelfde backup; meet de sync: alles versturen na de import, de koude start (haperingen en gelezen records vanaf
 //            het laden, met de eerste sync-ronde) en vijf keer een cijfer aanpassen (hoe lang tot de ronde klaar is, hoe lang
 //            de pagina vastzat, en hoeveel records elke ronde van IndexedDB las).
@@ -76,6 +77,9 @@ const scenarios = {
     ['herlaad', 'return 1'],
     // geen meet(): het opstarten moet meetellen. Wacht tot de opstartmeting van de app klaar is (30 s na het openen).
     ['koud', hulp + `const klaar=await wachtOp(()=>__kb.metingKlaar(),45000);return {klaar,meting:__kb.meting()[0],vast:M.stand(),tikken:M.tikken,p:pst()}`]
+  ],
+  zaal: [
+    ['zaal', meet(`await importeer();await w(1500);__kb.navigate('tab',{id:'sociaal'});await w(400);click('[data-soc="groepen"]');await w(600);click('[data-groep="groep-club"]');await w(2000);const z=$('#g-zaal'),max=z.scrollHeight-z.clientHeight,t=[];M.reset();let v=performance.now();for(let i=0;i<240;i++){z.scrollTop=max*(1-Math.cos(i/19))/2;await new Promise(r=>requestAnimationFrame(r));const n=performance.now();t.push(n-v);v=n}t.sort((a,b)=>a-b);const r=[...document.querySelectorAll('.zaalrij')];return {max,beeldje:Math.round(t[120]),p95:Math.round(t[228]),langste:Math.round(t[239]),boven34:t.filter(x=>x>34).length,effect:CSS.supports('animation-timeline: view()'),schalen:r.map(e=>getComputedStyle(e).transform.slice(7,12)),vast:M.stand()}`)]
   ],
   lb: [
     ['lb-import', meet(`const b=JSON.parse(extra);const dt=new DataTransfer();for(const [n,t] of Object.entries(b))dt.items.add(new File([t],n,{type:'text/csv'}));const i=$('#lbfile');i.files=dt.files;i.dispatchEvent(new Event('change'));let klaar=0;const voortgang=[];for(let k=0;k<6000;k++){await w(100);const p=$('#lbprog');if(p&&k%100===0)voortgang.push([Math.round((performance.now()-t0)/1000),p.textContent]);if(!p&&$('#panel .kv')){klaar=performance.now()-t0;break}}const samenvatting=[...document.querySelectorAll('#panel .kv')].map(x=>x.textContent);const vast1=M.stand(),zoek=M.tmdbVerzoeken,aanroepen=M.tmdbAanroepen;M.reset();const tr=await rustig(300000);return {importKlaar:Math.round(klaar),films:__kb.store.films.all().length,eigenFilms:__kb.store.films.all().filter(d=>d.custom).length,samenvatting,voortgang,vastTijdensImport:vast1,zoekVerzoeken:zoek,aanroepen,daarnaGegevensNa:tr,vastDaarna:M.stand(),sync:M.syncAanroepen}`)]
