@@ -29,7 +29,7 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 
 **4. Kan later**
 
-- [ ] "Stuur je film in" en "Tip een filmhuis" laten werken, zodra er een mailadres is.
+- [ ] "Stuur je film in" en "Tip een filmhuis" laten werken. Het mailadres is er: hallo@fillem.nl.
 - [ ] Een beheerpagina in de app, zodat invoeren niet meer via de tabeleditor hoeft.
 - [ ] Per echt filmhuis twee tekeningen maken (licht aan en uit), naar een foto.
 
@@ -132,7 +132,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 - Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: één maker en drie filmhuizen. Vraag het meteen voor de app én de website (stap 8 in [plan-website.md](plan-website.md)).
 - Per maker een staande foto van minstens 1170 bij 1740 pixels, met rust bovenin en onderin, want daar staat tekst.
 - Het programma van de filmhuizen en nieuwe makers invoeren, eerst in de tabeleditor van Supabase. Dit handwerk blijft terugkomen. Een beheerpagina in de app kan het later makkelijker maken.
-- Een mailadres kiezen voor "Stuur je film in". Tot die tijd zegt de knop dat insturen binnenkort kan.
+- ~~Een mailadres kiezen voor "Stuur je film in".~~ Gedaan (22 december 2026): hallo@fillem.nl. De knop zegt nog dat insturen binnenkort kan, tot dit gebouwd is.
 
 ## Regels die blijven
 

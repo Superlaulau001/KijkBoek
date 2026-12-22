@@ -20,8 +20,8 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 | Blok | Wat ik doe | Wat jij doet | Wat je daarna hebt |
 | --- | --- | --- | --- |
-| **A. Voorbereiden** (kan nu) | Merkcheck (gedaan), helpen als je vastloopt | Bericht aan TMDB, Squarespace beveiligen, Cloudflare-account maken | Zekerheid over de naam en over wat mag |
-| **B. Voor jou alleen** | Stap 1 tot en met 4 | fillem.nl omzetten en de app uitproberen op je laptop en telefoon | De app op `test.fillem.nl`, achter een slot |
+| **A. Voorbereiden** (kan nu) | Merkcheck (gedaan), helpen als je vastloopt | fillem.nl en hallo@fillem.nl (gedaan), bericht aan TMDB, accounts beveiligen | Zekerheid over de naam en over wat mag |
+| **B. Voor jou alleen** | Stap 1 tot en met 4 | Cloudflare aan GitHub koppelen en de app uitproberen op je laptop en telefoon | De app op `test.fillem.nl`, achter een slot |
 | **C. Groot scherm** | Stap 5 en 6 | Kiezen uit schetsen, elk scherm goedkeuren | Een website die ook op een laptop mooi is |
 | **D. Testers erbij** | Server-backups en mail vanaf fillem.nl | Kiezen hoe we backups maken, en zeggen wie erin mag | Een paar vrienden op de testversie |
 | **E. Open voor iedereen** | Stap 7 | Alles nalopen en akkoord geven | De app op fillem.nl, tegelijk met de App Store |
@@ -147,9 +147,9 @@ Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 
 ### 4. Online, achter een slot (middel)
 
-- **Het domein koppelen.** Voeg fillem.nl toe bij Cloudflare; je krijgt dan twee nameservers. Vul die in bij Squarespace: domains dashboard → fillem.nl → DNS → Domain Nameservers → Use Custom Nameservers. Squarespace vraagt om DNSSEC uit te zetten. Zeg ja, want anders kan het domein onbereikbaar worden. Het kan tot 48 uur duren. Gebruik je al mail op fillem.nl, zeg dat dan eerst: die instellingen moeten mee.
+- **Het domein is gekoppeld** (22 december 2026). fillem.nl gebruikt de nameservers van Cloudflare en DNSSEC staat uit. Er staan nog oude regels van Squarespace in de DNS: vier keer A, en CNAME voor `www` en `_domainconnect`. Haal die in deze stap weg, anders kan de website er niet op. Tot dan toont fillem.nl nog een pagina van Squarespace.
 - **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
-- **Een contactadres**, bijvoorbeeld hallo@fillem.nl. Cloudflare stuurt dat gratis door naar je eigen mailbox. Het is meteen het adres voor `privacy.html` en voor "Stuur je film in" op Ontdek.
+- **Het contactadres is hallo@fillem.nl** (werkt sinds 22 december 2026). Cloudflare stuurt het door naar de mailbox van Laurens. Je kunt er alleen mee ontvangen. Het moet nog in `privacy.html` en bij "Stuur je film in" op Ontdek.
 - Cloudflare haalt de code van GitHub: de testversie van `fase1`, de echte website van `main`. Er komt dus pas iets nieuws online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
 - Twee kleine bestanden erbij: de instellingen (welke map, onbekend adres → app) en `_headers` met de beveiligingsregels. Die regels komen uit `csp()` in `tools/pwa-plugin.js`, zodat ze op één plek blijven. Nieuw: andere sites mogen onze site niet in een kader zetten. Onze eigen site wel (`frame-ancestors 'self'`), want zo toont het inlogscherm het privacybeleid.
 - **Het slot** (Cloudflare Access) komt op alle adressen van de testversie, ook op proefversies: alleen jouw e-mailadres komt erdoor. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
@@ -231,12 +231,12 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 **Nu al (blok A):**
 
 1. Het bericht aan TMDB sturen (tekst hieronder). Het antwoord bepaalt wat er openbaar mag.
-2. Bij Squarespace inloggen in twee stappen aanzetten, en automatisch verlengen. Wie in dat account komt, kan je website en mail overnemen. Neem geen websitepakket.
-3. Een gratis Cloudflare-account maken, ook met inloggen in twee stappen. Voor het slot vragen ze je betaalgegevens, ook al kost het gratis pakket niets.
+2. Bij Squarespace en Cloudflare inloggen in twee stappen aanzetten, en bij Squarespace automatisch verlengen. Wie in die accounts komt, kan je website en mail overnemen. Neem geen websitepakket.
+3. ~~Een gratis Cloudflare-account maken, fillem.nl omzetten en een mailadres maken.~~ Gedaan (22 december 2026).
 
 **Later:**
 
-4. Bij stap 4: de nameservers omzetten en Cloudflare aan GitHub koppelen.
+4. Bij stap 4: Cloudflare aan GitHub koppelen en het slot aanzetten. Voor het slot vragen ze je betaalgegevens, ook al kost het gratis pakket niets.
 5. Vraag je een maker of filmhuis om toestemming, vraag het dan meteen voor de app **en** de website. Anders moet je het later nog een keer vragen.
 6. Akkoord geven bij elke push en bij elke wijziging op de server (de functie `tmdb` in stap 4, de leesfunctie in stap 8).
 
@@ -323,7 +323,8 @@ Bekeken op 22 december 2026.
 
 - [ ] Bericht aan TMDB verstuurd, antwoord binnen
 - [x] Merkcheck gedaan (22 december 2026)
-- [ ] Squarespace beveiligd, Cloudflare-account gemaakt
+- [x] Cloudflare-account gemaakt, fillem.nl omgezet, hallo@fillem.nl werkt (22 december 2026)
+- [ ] Inloggen in twee stappen bij Squarespace en Cloudflare, en automatisch verlengen
 
 **B. Voor jou alleen**
 
