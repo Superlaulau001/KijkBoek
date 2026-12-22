@@ -1,12 +1,96 @@
+/* Profiel. Kop: een breed beeld tot achter de statusbalk, met je naam en je getallen over de onderkant. */
 .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
-/* Profiel: knoppen, één regel met je aantal en de sortering, en de wand met affiches. */
-.pknoppen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-2); padding-top: 18px; }
-.pknoppen .iconbtn { margin-left: auto; }
-.pknoppen .iconbtn svg { width: 22px; height: 22px; }
-.pregel { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: var(--knop); margin: 6px 0; color: var(--kleur-tekst-zacht); }
+.pkop { position: relative; margin: 0 calc(-1 * var(--zij)); padding: 24px var(--zij) 16px; }
+.pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 300px; }   /* over de rand achter de statusbalk heen */
+.pbeeld { position: absolute; inset: 0 0 auto; height: 420px; overflow: hidden; background: var(--kleur-vlak); }
+.pbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pbeeld::after { content: ""; position: absolute; inset: auto 0 0; height: 62%; background: linear-gradient(var(--waas-0) 0, var(--waas-2) 52%, var(--kleur-achtergrond) 100%); }
+/* donkere waas achter de klok, blijft boven in beeld zolang de kop dat is */
+.pklok { position: sticky; top: 0; z-index: 1; display: block; height: calc(var(--veilig-boven) + 24px); margin: -300px calc(-1 * var(--zij)) calc(276px - var(--veilig-boven)); background: linear-gradient(var(--waas-1), var(--waas-0)); pointer-events: none; }
+.pknop { position: absolute; z-index: 1; right: 14px; top: 14px; display: flex; gap: var(--ruimte-2); }
+.met .pknop { top: calc(14px + var(--top)); }
+.pknop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2); }
+.met .pknop button { background: var(--waas-2); color: var(--kleur-ander); }
+.pknop svg { width: 22px; height: 22px; }
+.pwie { position: relative; }
+.pwie h1 { margin: 0; font-weight: 600; font-size: min(3.5rem, 64px); line-height: .98; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.pkop:not(.met) h1 { padding-right: 104px; }
+.pwie h1.lang { font-size: min(2.5rem, 46px); }
+.pwie p { margin: 10px 0 0; font-size: var(--tekst-lg); }
+.pwie ul { display: flex; flex-wrap: wrap; gap: 0 30px; margin: 8px 0 -8px; padding: 0; list-style: none; }
+.pwie li button { display: flex; align-items: baseline; gap: 6px; min-height: var(--knop); padding-top: 10px; }
+.pwie li b { font-weight: 600; font-size: 1.625rem; line-height: 1; } .pwie li span { color: var(--kleur-tekst-zacht); }
+
+/* de onderdelen: blijven staan onder de statusbalk */
+.ptabs { position: sticky; top: var(--top); z-index: 4; display: flex; gap: 24px; overflow: auto hidden; scrollbar-width: none; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn); }
+.ptabs::-webkit-scrollbar { display: none; }
+.ptabs button { flex: none; min-width: var(--knop); min-height: 48px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--kleur-tekst-zacht); font-weight: 500; }
+.ptabs [aria-selected="true"] { border-bottom-color: var(--kleur-accent); color: var(--kleur-tekst); }
+.pdeel { min-height: calc(100vh - var(--top) - 52px - var(--tabbalk-hoog)); }   /* zo hoog dat de rij onderdelen boven kan blijven staan */
+#v-profiel .skop { margin: 32px 0 12px; } #v-profiel .skop h2 { font-size: 1.5rem; } #v-profiel .pdeel > .skop:first-child { margin-top: 26px; }
+#v-profiel .skop > button { font-weight: 500; }
+#v-profiel .empty .btn { margin-top: 20px; }
+.puitleg { margin: 10px 0 0; color: var(--kleur-tekst-zacht); }
+
+/* onderdeel Profiel */
+.pfav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pleeg { display: grid; place-items: center; aspect-ratio: 2 / 3; border: 1.5px dashed var(--kleur-rand); border-radius: var(--radius-sm); color: var(--kleur-rand); }
+.pleeg svg { width: 24px; height: 24px; }
+.pgroot1, .ptwee button { display: block; width: 100%; min-width: 0; text-align: left; }
+.pgroot1 .po, .ptwee .po { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.pgroot1 .po { border-radius: var(--radius-lg); } .ptwee .po { border-radius: 6px; }
+.pt1 { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ruimte-3); margin-top: 11px; }
+.pt1 b { min-width: 0; font-weight: 600; font-size: 1.625rem; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.psc { position: relative; flex: none; display: flex; align-items: center; gap: 7px; margin-top: 5px; color: var(--kleur-jij); font-weight: 600; font-size: var(--tekst-sm); line-height: 1; }
+.psc .sterren { --b: 70px; }
+.pt1 .psc { gap: 9px; margin-top: 3px; font-size: 1.5rem; } .pt1 .sterren { --b: 100px; }
+.pgroot1 .citaat { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; white-space: pre-line; }
+.ptwee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; margin-top: 20px; }
+.ptwee b { display: block; margin-top: 8px; font-weight: 500; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+.pstrook { display: flex; gap: 3px; width: 100%; height: 124px; border-radius: 6px; overflow: hidden; }
+.pstrook > * { flex: 1; width: 0; min-width: 0; height: 100%; border-radius: 0; }
+.pstrook .meer { display: grid; place-items: center; background: var(--kleur-vlak-2); font-weight: 600; font-size: 1.25rem; }
+.palle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--knop); margin-top: var(--ruimte-3); color: var(--kleur-accent); font-weight: 500; }
+.palle svg { width: 18px; height: 18px; }
+
+/* zo geef je sterren: --h = hoe hoog (0-1) */
+.psterren { display: flex; align-items: flex-end; gap: 18px; }
+.psterren p { flex: none; margin: 0; padding-bottom: 20px; text-align: right; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.psterren p b { display: block; color: var(--kleur-jij); font-weight: 600; font-size: 3.25rem; line-height: .95; }
+.pstaaf { --hoog: 104px; flex: 1; min-width: 0; } .pstaaf.groot { --hoog: 168px; padding-top: 22px; }
+.pst { display: flex; align-items: flex-end; gap: 4px; height: var(--hoog); }
+.pst span { position: relative; flex: 1; height: max(4px, var(--h) * 100%); border-radius: 3px 3px 0 0; background: var(--kleur-helder); }
+.pst .top { background: var(--kleur-accent); }
+.pst i { position: absolute; left: -4px; right: -4px; bottom: calc(100% + 3px); color: var(--kleur-tekst-zacht); font-style: normal; font-size: var(--tekst-xs); line-height: 1.2; text-align: center; }
+.psx { display: flex; margin-top: 6px; color: var(--kleur-tekst-zacht); font-size: .875rem; }
+.psx span { flex: 1; text-align: right; padding-right: 9px; } .groot .psx span { padding-right: 13px; }
+
+/* onderdeel Films */
+.pregel { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: var(--knop); margin: 14px 0 8px; color: var(--kleur-tekst-zacht); }
 /* de lijst met keuzes is die van iOS zelf */
-.psort { position: relative; flex: none; display: flex; align-items: center; color: var(--kleur-accent); font-weight: 600; }
-.psort select { min-height: var(--knop); border-radius: var(--radius-rond); padding: 0 22px 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; }
+.psort { position: relative; flex: none; display: flex; align-items: center; color: var(--kleur-accent); font-weight: 500; }
+.psort select { min-height: var(--knop); padding: 0 22px 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; -webkit-appearance: none; appearance: none; }
 .psort option { color: initial; }
 .psort svg { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
 .wand.vblok { margin-bottom: 14px; }
+
+/* onderdeel Cijfers (en het jaaroverzicht) */
+.ctegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-2); margin: 22px 0 0; padding: 0; list-style: none; }
+.ctegels.drie3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ctegels li { min-width: 0; padding: 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.3; }
+.ctegels b { display: block; margin-bottom: 5px; color: var(--kleur-tekst); font-weight: 600; font-size: 2.25rem; line-height: 1; letter-spacing: -.01em; }
+.ctegels .jij b { color: var(--kleur-jij); } .drie3 li { padding: 12px; } .drie3 b { font-size: 1.75rem; }
+.cjaren button { display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 54px; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
+.cjaren b { flex: none; font-weight: 600; font-size: 1.5rem; } .cjaren span { flex: 1; color: var(--kleur-tekst-zacht); } .cjaren svg { flex: none; width: 18px; height: 18px; color: var(--kleur-tekst-zacht); }
+.mijlpalen { margin: 0; padding: 0; list-style: none; }
+.mijlpalen li { display: flex; align-items: center; gap: var(--ruimte-4); padding: 8px 0; }
+.mijlpalen b { flex: none; min-width: 3.5rem; font-weight: 600; font-size: 1.625rem; line-height: 1; }
+.mijlpalen span { min-width: 0; line-height: 1.3; } .mijlpalen small { display: block; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+
+/* venster Kies je beeld */
+.kauto { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 54px; margin-top: 18px; padding: 10px var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-vlak-2); text-align: left; }
+.kauto b { display: block; font-weight: 500; } .kauto small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .kauto svg { flex: none; width: 22px; height: 22px; color: var(--kleur-accent); }
+.kkies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; margin-top: 18px; }
+.kkies button { min-width: 0; text-align: left; } .kkies .po { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; }
+.kkies .aan .po { outline: 3px solid var(--kleur-accent); outline-offset: 2px; }
+.kkies b { display: block; margin-top: 7px; font-weight: 500; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }

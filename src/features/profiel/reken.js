@@ -36,3 +36,12 @@ export function jarenVan(docs) {
   const L = logsVan(docs), ys = [...new Set(L.map(l => (l.d || '').slice(0, 4)).filter(Boolean))].sort().reverse();
   return ys.map(y => ({ y, n: L.filter(l => (l.d || '').startsWith(y)).length }));
 }
+
+/** Hoe iemand sterren geeft. Elk cijfer afgerond op een halve ster (1 tot 10): {n, aantal: [10 getallen], top: [index van de twee
+ *  hoogste], avg}. top staat op volgorde van laag naar hoog en slaat lege staafjes over. */
+export function verdeling(docs) {
+  const rs = docs.filter(d => d.logs.length && d.rating).map(d => d.rating), aantal = Array(10).fill(0);
+  for (const r of rs) aantal[Math.min(10, Math.max(1, Math.round(r / 10))) - 1]++;
+  const top = aantal.map((n, i) => ({ n, i })).filter(x => x.n).sort((a, b) => b.n - a.n || b.i - a.i).slice(0, 2).map(x => x.i).sort((a, b) => a - b);
+  return { n: rs.length, aantal, top, avg: rs.length ? Math.round(mean(rs)) : 0 };
+}

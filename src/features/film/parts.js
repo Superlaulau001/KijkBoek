@@ -37,6 +37,14 @@ export function bigPoster(id, title, size = 'w185') {
   return phHtml(title, false);
 }
 
+/** Breed beeld uit een film; anders het affiche (bijgesneden) of een vlak met de eerste letter. */
+export function breedBeeld(id, title, { custom = false, maat = 'w780' } = {}) {
+  if (custom || !T.key) return phHtml(title, true);
+  const m = META.get(id); want(id, false);
+  if (m?.b || m?.p) return `<span class="po">${pimg(m.b || m.p, maat)}</span>`;
+  return laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, true);
+}
+
 /** Logo's van jouw diensten waarop de film staat (max. 3). */
 export function myLogos(id) {
   const l = onMyServices(META.get(id)).slice(0, 3);

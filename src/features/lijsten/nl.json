@@ -3,6 +3,7 @@
   "aantal": { "one": "1 film", "other": "{n} films" },
   "mijnLijsten": "Mijn lijsten",
   "nieuweLijst": "Nieuwe lijst",
+  "geen": "Maak een lijst voor een filmavond, een thema of een vriend",
   "naamLabel": "Naam van de lijst",
   "opslaanIn": "Opslaan in lijst",
   "nieuweMaken": "Nieuwe lijst maken",

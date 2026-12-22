@@ -12,8 +12,8 @@ import { feedback } from '../../core/feedback/index.js';
 
 /** Bewaren gaat op de achtergrond; mislukt het, dan volgt een melding. */
 const bewaar = p => { p.catch(() => { feedback('fout'); toast(t('lijsten.bewarenMislukt')) }) };
-/** Na elke wijziging: Kijklijst en Cijfers (waar de lijsten staan) opnieuw opbouwen. */
-function touchLists() { built.kijk = -1; built.profiel = -1; if (S.tab === 'kijk' || S.tab === 'profiel') render(false) }
+/** Na elke wijziging: Profiel (waar de lijsten staan) opnieuw opbouwen. */
+function touchLists() { built.profiel = -1; if (S.tab === 'profiel') render(false) }
 
 /** Je lijsten, nieuwste eerst. */
 export const lists = () => store.lists.all();
@@ -23,10 +23,10 @@ export const sameName = (name, not) => lists().find(x => x !== not && x.name.toL
 export const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get(it.id); return d ? d.t : m && m.t ? m.t : it.t || filmOf(it.id).t }
-/** Wat er in een omslagvakje komt: {p} (poster), {laden} of {titel}. Vraagt zo nodig de TMDB-gegevens op. */
+/** Wat er in een omslagvakje komt: {p} (poster), {b} (breed beeld), {laden} of {titel}. Vraagt zo nodig de TMDB-gegevens op. */
 export function coverOf(it) {
   const m = META.get(it.id);
-  if (T.key && m && m.p) return { p: m.p };
+  if (T.key && m && (m.p || m.b)) return { p: m.p, b: m.b };
   if (T.key && isTmdb(it.id) && !m) { want(it.id, false); return { laden: true } }
   return { titel: itemTitle(it) };
 }

@@ -1,4 +1,5 @@
 {
+  "zonderDatum": "No date",
   "logboek": "Diary {y}",
   "keerGekeken": "Watched {n} times, first to last",
   "nietsGelogd": "Nothing logged in {y}",
@@ -11,10 +12,9 @@
   "gemiddeld": "average rating",
   "uren": "hours of film",
   "urenVan": "hours of film (from {n} films)",
-  "druksteMaand": "busiest month: {maand}, {films}",
+  "druksteMaand": "busiest month, {films}",
   "besteFilms": "Your best films",
   "perMaand": "Per month",
-  "maandUitleg": "The taller the bar, the more films you watched that month.",
   "favRegisseur": "Favourite director",
   "meesteActeur": "Most watched actor",
   "meesteGenre": "Most watched genre",

@@ -1,21 +1,28 @@
-// Profiel (tab 'profiel'): je getallen, je films gesorteerd, en je jaren.
-// Het rekenwerk staat in reken.js (puur); hier met je eigen films. Het profiel van een ander rekent met hetzelfde.
+// Profiel (tab 'profiel'): wat de onderdelen laten zien. Het rekenwerk staat in reken.js (puur); hier met je eigen films.
+// Het profiel van een ander rekent met hetzelfde.
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
-import { milestones } from '../../core/films.js';
-import { statsVan, gesorteerd, jarenVan } from './reken.js';
+import { META, want, hasFailed } from '../../core/tmdb/meta.js';
+import { favs, milestones, saveDoc } from '../../core/films.js';
+import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import { bekendeVrienden } from '../../core/gedeeld/vrienden.js';
+import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
+import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
 import { likes } from '../persoon/logic.js';
 
+export const DELEN = ['profiel', 'dagboek', 'films', 'lijsten', 'kijk', 'cijfers'];
 /** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */
 export function beginStand() {
   S.sort = 'datum';    // sortering van je films: datum | cijfer | titel
-  S.cv = 'films';      // onderdeel: films | lijsten | jaren
+  S.cv = 'profiel';    // onderdeel, een uit DELEN
 }
 beginStand();
 
 const eigen = () => [...S.docs.values()];
-/** Tegels bovenaan: aantal gezien, gemiddeld cijfer, aantal kijkbeurten dit jaar, kijklijst. */
+/** Aantal gezien, gemiddeld cijfer, aantal kijkbeurten dit jaar, kijklijst. */
 export const profileStats = (docs = eigen(), nu) => statsVan(docs, nu);
+/** Hoe je sterren geeft: per halve ster het aantal films. */
+export const mijnVerdeling = () => verdeling(eigen());
 /** Favoriete makers met foto-pad (alleen als TMDB werkt) en initialen. */
 export const makers = () => likes().map(p => ({ ...p, foto: T.key && p.ph ? p.ph : '', init: String(p.name).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() }));
 
@@ -24,3 +31,49 @@ export const myFilms = (docs = eigen(), sort = S.sort) => gesorteerd(docs, sort)
 /** Jaren met kijkbeurten, nieuwste eerst: [{y, n}] */
 export const years = (docs = eigen()) => jarenVan(docs);
 export const recentMilestones = () => milestones().slice(0, 5);
+
+/** Wie je bent: {naam, bio, vrienden}. Alleen met een echt profiel; zonder profiel is naam ''. klaar() als er later iets binnenkomt. */
+export function wieBenIk(klaar) {
+  if (!echtAan()) return { naam: '', bio: '', vrienden: 0 };
+  laadAlsNodig(klaar);
+  const p = bekendProfiel();
+  return { naam: p?.weergavenaam || '', bio: p?.bio || '', vrienden: (bekendeVrienden() || []).filter(v => v.status === 'vrienden').length };
+}
+
+/* --- het beeld bovenaan --- */
+/** De film die je zelf koos: die met de nieuwste `kop`. */
+export const gekozenKop = (docs = eigen()) => docs.filter(d => d.kop).sort((a, b) => b.kop - a.kop)[0] || null;
+/** Het eerste brede beeld uit een rijtje films. → {id, b}, {laden: true} zolang de gegevens nog komen, of null. */
+function eersteBeeld(docs) {
+  for (const d of docs) {
+    if (d.custom) continue;
+    want(d.id, false); const m = META.get(d.id);
+    if (m?.b) return { id: d.id, b: m.b };
+    if (!m && !hasFailed(d.id) && !T.bad && navigator.onLine) return { laden: true };
+  }
+  return null;
+}
+/** Je eigen keuze; anders je eerste favoriet, je hoogst beoordeelde film of je laatst geziene film. */
+export function kopBeeld() {
+  if (!T.key) return null;
+  const g = gekozenKop();
+  return eersteBeeld(g ? [g] : []) || eersteBeeld(favs()) || eersteBeeld(gesorteerd(eigen(), 'cijfer').filter(d => d.rating).slice(0, 3)) || eersteBeeld(gesorteerd(eigen(), 'datum').slice(0, 3));
+}
+const KEUZES = 40;
+/** Films om uit te kiezen: je favorieten en alles vanaf 4 sterren, voor zover ze een breed beeld hebben. */
+export function kopKeuzes() {
+  const uit = [], ids = new Set();
+  for (const d of [...favs(), ...gesorteerd(eigen(), 'cijfer').filter(x => x.rating >= 80)]) {
+    if (d.custom || ids.has(d.id)) continue; ids.add(d.id);
+    want(d.id, false); const m = META.get(d.id);
+    if (m && !m.b) continue;
+    uit.push({ id: d.id, t: d.t, b: m?.b || '' }); if (uit.length === KEUZES) break;
+  }
+  return uit;
+}
+/** Kies je beeld (id), of laat het weer vanzelf gaan (null). Staat op de film zelf en gaat dus mee in de sync. */
+export async function zetKop(id) {
+  for (const d of eigen()) if (d.kop && d.id !== id) { delete d.kop; await saveDoc(d) }
+  const d = id != null && eigen().find(x => x.id === id);
+  if (d) { d.kop = Date.now(); await saveDoc(d) }
+}

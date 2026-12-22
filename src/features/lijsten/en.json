@@ -3,6 +3,7 @@
   "aantal": { "one": "1 film", "other": "{n} films" },
   "mijnLijsten": "My lists",
   "nieuweLijst": "New list",
+  "geen": "Make a list for a film night, a theme or a friend",
   "naamLabel": "List name",
   "opslaanIn": "Save to list",
   "nieuweMaken": "Make a new list",

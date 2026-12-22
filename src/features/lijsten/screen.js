@@ -1,4 +1,4 @@
-// Lijsten: rij 'Mijn lijsten', lijst kiezen, nieuwe lijst en een lijst bekijken.
+// Lijsten: je lijsten naast elkaar, lijst kiezen, nieuwe lijst en een lijst bekijken.
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
@@ -24,14 +24,15 @@ export function listCover(L) {
   if (it.length < 4) return `<span class="lcov">${coverCell(it[0])}</span>`;
   return `<span class="lcov q">${it.slice(0, 4).map(coverCell).join('')}</span>`;
 }
-const lijstKaart = L => `<button class="lcard" data-list="${esc(L.id)}">${listCover(L)}<b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
-/** Al je lijsten in een raster (Profiel, onderdeel Lijsten; 'Nieuwe lijst' staat daar in de balk). */
-export const listsGrid = () => (lists().length ? `<div class="drie lgrid">${lists().map(lijstKaart).join('')}</div>` : `<p class="small">${t('lijsten.voorbeeld')}</p>`);
-/** Horizontale rij met je lijsten en 'Nieuwe lijst' (Kijklijst). */
-export function listsRow() {
-  return `<h2 class="sec" style="margin-top:4px">${t('lijsten.mijnLijsten')}</h2><div class="hscroll lists">${lists().map(lijstKaart).join('')}
-  <button class="lcard new" data-act="lmake">${`<span class="lcov">${svg('plus', 2)}</span>`}<b>${t('lijsten.nieuweLijst')}</b><small></small></button></div>`;
+/** Drie beelden naast elkaar; heeft een lijst er minder, dan blijft de rest leeg. */
+function strookCel(it) {
+  if (!it) return '<span></span>';
+  const c = coverOf(it), p = c.b || c.p;
+  return p ? pimg(p, 'w780') : c.laden ? '<span></span>' : `<i class="pt">${esc(c.titel)}</i>`;
 }
+const lijstKaart = L => `<button class="lkaart" data-list="${esc(L.id)}"><span class="lstrook">${[0, 1, 2].map(i => strookCel(L.items[i])).join('')}</span><b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
+/** Je lijsten, twee naast elkaar (Profiel). max = hooguit zoveel. */
+export const listsGrid = (max = Infinity) => (lists().length ? `<div class="lgrid">${lists().slice(0, max).map(lijstKaart).join('')}</div>` : `<p class="puitleg">${t('lijsten.geen')}</p>`);
 export function focusLn() { const el = $('#ln'); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) {} } }
 const lnewHtml = (val, btn) => `<div class="lnew"><input class="field" id="ln" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="${t('lijsten.naamLabel')}" value="${esc(val || '')}" aria-label="${t('lijsten.naamLabel')}"><button class="btn pri" data-act="lsave">${btn}</button></div>`;
 

@@ -1,0 +1,4 @@
+/* Onderdeel Kijklijst van Profiel */
+.kpick { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; }
+.kpick svg { width: 22px; height: 22px; }
+.kregel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--ruimte-3); min-height: var(--knop); margin: 10px 0 6px; color: var(--kleur-tekst-zacht); }

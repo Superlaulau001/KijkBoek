@@ -99,7 +99,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 2 Onderdelen (12.1, 22 december 2026)
 - [x] 3 Start (12.2, 22 december 2026)
 - [x] 4 Film (12.3, 22 december 2026)
-- [ ] 5 Profiel
+- [x] 5 Profiel (12.4, 22 december 2026)
 - [ ] 6 Zoeken
 - [ ] 7 Vrienden
 - [ ] 8 Gesprek en Samen
@@ -120,6 +120,10 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 4: terug, favoriet en delen blijven bovenaan staan als je verder leest, in de kleur van het scherm.
 - 4: een titel met een lang woord (vanaf 9 letters) staat ook kleiner, zodat hij niet midden in een woord breekt. Genres staan bij "Alle makers en acteurs".
 - 4: "Verwijderen" van de nieuwste kijkbeurt staat in de invoer, naast "Klaar".
+- 5: zonder vrienden staat als derde getal je kijklijst. Je naam en zinnetje verschijnen pas als vrienden echt aanstaan; tot dan staat er "Jouw films".
+- 5: wissel je van onderdeel terwijl je beeld nog in zicht is, dan blijft het scherm staan. Ben je verder gerold, dan kom je terug waar je in dat onderdeel was.
+- 5: op het eerste onderdeel staan hooguit vier lijsten, met daaronder "Alle … lijsten".
+- 5: gewone knoppen hebben nu overal hoeken van 8 in plaats van helemaal rond, zoals in het ontwerp.
 
 ## Voor Laurens
 

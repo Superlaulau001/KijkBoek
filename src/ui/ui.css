@@ -98,7 +98,7 @@
 /* Cijfer naast een naam of titel (ui/stars.js, cijferTekst): geel van jou, wit van een ander */
 .ct { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 1.0625rem; line-height: 1; color: var(--kleur-ander); font-variant-numeric: tabular-nums; }
 .ct.jij { color: var(--kleur-jij); }
-.ct svg { width: 16px; height: 16px; fill: currentColor; }
+.ct svg { width: 16px; height: 16px; margin: 0; fill: currentColor; color: inherit; }
 .ct.groot { font-size: 1.5rem; } .ct.groot svg { width: 20px; height: 20px; }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.

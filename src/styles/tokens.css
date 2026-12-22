@@ -117,6 +117,8 @@
   --kleur-cijfer-vlak: rgba(5, 10, 46, .6); /* achter een cijfer op een affiche: de poster schemert erdoor */
   --kleur-ster: #86A8FF;             /* de ster bij jouw cijfer op een affiche; bij dat van een ander is hij wit */
   --kleur-ster-leeg: #3A4DB0;        /* een ster die nog niet gevuld is */
+  --waas-0: rgba(5, 10, 46, 0);       /* waas van de achtergrond over een breed beeld: niets, achter de klok, en onder tekst en knoppen */
+  --waas-1: rgba(5, 10, 46, .55); --waas-2: rgba(5, 10, 46, .62);
   --kleur-papier: #FFFFFF;           /* melding van de app */
   --kleur-op-papier: #050A2E;
   --kleur-fout: #FF8F80;

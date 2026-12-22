@@ -81,3 +81,12 @@ test('tabellen en volgorde: films vóór kijkbeurten', () => {
   assert.deepEqual(VOLGORDE.map(s => TABELLEN[s]), ['films', 'kijkbeurten', 'lijsten', 'voorkeuren']);
   assert.throws(() => naarServer('meta', {}));
 });
+
+test('het beeld bovenaan je profiel (kop) gaat heen en terug, en verdwijnt als je hem weghaalt', () => {
+  const rec = { id: crypto.randomUUID(), key: 'm550', film_id: 550, custom: false, rating: 90, watch: false, upd: 5, kop: 1790000000000, dirty: 1 };
+  const rij = naarServer('films_v3', rec);
+  assert.equal(rij.extra.kop, 1790000000000); assert.ok(!('kop' in rij));
+  assert.equal(vanServer('films_v3', rij).kop, 1790000000000);
+  const { kop, ...zonder } = rec; void kop;
+  assert.ok(!('kop' in vanServer('films_v3', naarServer('films_v3', zonder))));
+});

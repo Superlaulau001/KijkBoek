@@ -5,6 +5,7 @@ import { registerAttrs } from '../../core/actions.js';
 import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
+import './style.css';
 import { drawYLog, drawWrapped } from './screen.js';
 
 addTexts('nl', nl, 'dagboek'); addTexts('en', en, 'dagboek');

@@ -19,7 +19,7 @@ import { opOnline } from './levensloop.js';
 import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
-export const S = { docs: store.films.cache, tab: 'zoek', ver: 0, kijkFrom: 'browse' };
+export const S = { docs: store.films.cache, tab: 'zoek', ver: 0 };
 
 /** per tab: de S.ver waarmee hij het laatst is getekend */
 export const built = {};
@@ -57,7 +57,7 @@ let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de vo
 export function render(force = true) {
   if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
-  const hl = S.tab === 'kijk' ? S.kijkFrom || 'browse' : S.tab; zetHtml($('#tabs'), tabbarHtml(navTabs(), hl));
+  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());
@@ -66,13 +66,17 @@ export function render(force = true) {
   prerender();
 }
 
+const omleidingen = {};
+/** Een pagina die een onderdeel van een tab is: goTab(id) gaat naar `tab` en roept open() aan (bijv. de kijklijst op Profiel). */
+export const registerOmleiding = (id, tab, open) => { omleidingen[id] = { tab, open } };
+
 /** Naar een tab gaan (of naar boven scrollen als hij al open is). Staat er een venster open, dan gaat dat eerst weg; tikte je op
  *  de tab die al open was, dan blijft het daarbij. Binnen 2 minuten terug: alles staat nog zoals je het liet (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
+  const om = omleidingen[id]; if (om) { if (S.tab === om.tab) closeSheet(); else goTab(om.tab); return om.open() }
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   const tik = tikOpTab({ zelfde: S.tab === id, vensterOpen: $('#sheet').classList.contains('open') });
   closeSheet(); if (tik === 'venster') return;
-  if (id === 'kijk' && S.tab !== 'kijk') { const van = S.tab === 'profiel' ? 'profiel' : 'browse'; if (van !== S.kijkFrom) { S.kijkFrom = van; markStale('kijk') } }   // de terugknop in de balk wijst daarheen
   if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
   feedback('tab-wissel');
   const stand = standVan(id), wat = besluit(stand);

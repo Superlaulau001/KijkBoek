@@ -69,11 +69,14 @@ out.tmdbKlaarNa = (await ev(`__r.rustig(25000)`)) > 25000 ? 'niet binnen 25 s' :
 // (namen van streamingdiensten: komen van TMDB, niet uit t(), en wisselen soms per run)
 const stap = async (naam, expr) => { process.stdout.write(naam + ' '); out[naam] = await ev(`(async()=>{const {w,$,txt,click,btn,rustig}=__r;const u=await (async()=>{${expr}})();__r.attrs();return u})()`); if (/^EVAL-FOUT/.test(String(out[naam]))) errs.push(naam + ': ' + out[naam]) };   // een stap die misgaat telt als fout
 
-for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel', 'kijk'])
+for (const t of ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel'])
   await stap('tab-' + t, `__kb.navigate('tab',{id:'${t}'});await w(600);await rustig();return {titel:$('#title').textContent,tabbar:txt($('#tabs')),tekst:txt($('#v-${t}'))}`);
-await stap('profiel-jaren', `__kb.navigate('tab',{id:'profiel'});await w(300);click('[data-cv="jaren"]');await w(600);return txt($('#v-profiel'))`);
-await stap('profiel-lijsten', `click('[data-cv="films"]');await w(300);click('[data-cv="lijsten"]');await w(600);return txt($('#v-profiel'))`);
-await stap('profiel-titel', `click('[data-cv="films"]');await w(300);const ps=$('#psort');ps.value='titel';ps.dispatchEvent(new Event('change',{bubbles:true}));await w(600);return txt($('#v-profiel')).slice(0,600)`);
+for (const d of ['dagboek', 'films', 'lijsten', 'kijk', 'cijfers'])
+  await stap('profiel-' + d, `click('.ptabs [data-cv="${d}"]');await w(600);if($('.ptabs [aria-selected="true"]').dataset.cv!=='${d}')throw new Error('onderdeel ${d} niet open');return txt($('#v-profiel .pdeel')).slice(0,1500)`);
+await stap('kijk-route', `__kb.navigate('tab',{id:'zoek'});await w(300);__kb.navigate('tab',{id:'kijk'});await w(500);if(__kb.S.tab!=='profiel'||__kb.S.cv!=='kijk')throw new Error('tab/kijk gaat niet naar de kijklijst');return $('#title').textContent`);
+await stap('profiel-titel', `click('.ptabs [data-cv="films"]');await w(300);const ps=$('#psort');ps.value='titel';ps.dispatchEvent(new Event('change',{bubbles:true}));await w(600);return txt($('#v-profiel .pdeel')).slice(0,600)`);
+await stap('kop-kiezen', `click('.ptabs [data-cv="profiel"]');await w(300);const gek=()=>[...__kb.S.docs.values()].filter(d=>d.kop).map(d=>d.id);click('[data-act="kopkeuze"]');await w(900);const k=[...document.querySelectorAll('.kkies [data-kop]')];if(k.length<2)return '(te weinig beelden)';
+  const id=+k[1].dataset.kop;k[1].click();await w(900);if(gek().join()!==String(id))throw new Error('beeld niet bewaard: '+gek());click('[data-act="kopkeuze"]');await w(700);click('.kauto');await w(800);if(gek().length)throw new Error('automatisch wist de keuze niet');return {keuzes:k.length,dicht:$('#sheet').hidden}`);
 await stap('film-550', `__kb.navigate('film',{id:550});await w(3500);return txt($('#panel'))`);
 await stap('persoon', `const p=$('#panel [data-person]');if(!p)return'(geen persoon)';p.click();await w(600);await rustig();const t=txt($('#panel'));click('#panel [data-act="back"]');await w(600);return {persoon:t,terug:txt($('#panel')).slice(0,80)}`);
 await stap('reviews', `click('[data-act="reviews"]');await w(3500);const t=txt($('#panel')).slice(0,400);click('#panel [data-act="back"]');await w(500);return t`);
@@ -99,10 +102,10 @@ await stap('filter-genre', `click('[data-qg="27"]');await w(3000);return txt($('
 await stap('filter-sheet', `click('[data-act="fcats"]');await w(600);const t=txt($('#panel'));click('[data-fcat="decade"]');await w(600);return {cats:t.slice(0,500),decade:txt($('#panel')).slice(0,300)}`);
 await stap('filter-decade', `click('[data-fset="decade|1990"]');await w(2500);return txt($('#v-browse')).slice(0,300)`);
 await stap('filter-wissen', `click('[data-act="fclear"]');await w(800);return txt($('#v-browse')).slice(0,200)`);
-await stap('lijst-bekijken', `__kb.navigate('tab',{id:'kijk'});await w(800);click('[data-list]');await w(1000);return txt($('#panel'))`);
+await stap('lijst-bekijken', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');await w(800);click('#v-profiel [data-list]');await w(1000);return txt($('#panel'))`);
 await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('[data-cv="jaren"]');await w(500);click('[data-wrapped]');await w(1200);return txt($('#panel'))`);
-await stap('logboek-jaar', `click('[data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
+await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="cijfers"]');await w(500);click('#v-profiel [data-wrapped]');await w(1200);return txt($('#panel'))`);
+await stap('logboek-jaar', `click('#panel [data-ylog]');await w(1000);return txt($('#panel')).slice(0,600)`);
 await stap('sluit5', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('vrienden-chats', `__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="chat"]');await w(500);click('[data-chat="0"]');await w(800);return txt($('#panel'))`);
 await stap('sluit6', `click('.scrim');await w(600);return $('#sheet').hidden`);
@@ -115,7 +118,7 @@ await stap('snel-raten', `__kb.navigate('tab',{id:'ontdek'});await w(500);if(!cl
 await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
 await stap('kiezen-kijklijst', `__kb.navigate('tab',{id:'kijk'});await w(500);click('[data-act="pick"]');await w(1500);const t=!$('#sheet').hidden&&txt($('#panel .pickhead'));click('.scrim');await w(600);return t`);
 await stap('eind', `const e=__kb.store.exportAll();return {films:e.films.length,logs:e.films.reduce((n,d)=>n+d.logs.length,0),watch:e.films.filter(d=>d.watch).length,lijsten:e.lijsten.map(l=>l.name+':'+l.items.length),diensten:e.diensten.length,mensen:e.mensen.length}`);
-await stap('wissen', `__kb.navigate('tab',{id:'profiel'});await w(400);click('#v-profiel [data-cv="films"]');await w(400);if(!click('#tset'))throw new Error('geen knop Instellingen');await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();if(e.films.length)throw new Error('wissen: er staan nog '+e.films.length+' films');return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
+await stap('wissen', `__kb.navigate('tab',{id:'profiel'});await w(400);if(!click('#tset'))throw new Error('geen knop Instellingen');await w(800);click('[data-act="wipe"]');await w(300);const b=txt($('[data-act="wipe"]'));click('[data-act="wipe"]');await w(1200);const e=__kb.store.exportAll();if(e.films.length)throw new Error('wissen: er staan nog '+e.films.length+' films');return {knop:b,toast:txt($('#toast')),films:e.films.length,lijsten:e.lijsten.length,rijen:txt($('#panel')).slice(0,160)}`);
 await stap('wissen-opslag', `const db=await new Promise(r=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>r(q.result)});
   const n=s=>db.objectStoreNames.contains(s)?new Promise(r=>{const q=db.transaction(s).objectStore(s).count();q.onsuccess=()=>r(q.result)}):'-';
   const o={kb:Object.keys(localStorage).filter(k=>/^kb3?-/.test(k)).sort(),archief:await n('films'),films:await n('films_v3'),logs:await n('logs'),lijsten:await n('lists'),prefs:await n('prefs'),meta:(await n('meta'))>0};db.close();return o`);

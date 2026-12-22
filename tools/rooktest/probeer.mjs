@@ -2,7 +2,7 @@
 // node tools/rooktest/probeer.mjs <url> <backup> <stappen.mjs> [--taal=en] [--geen-import] [--foto=<map>] [--breed=375] [--letters=130] [--inlogscherm]
 // stappen.mjs: `export default [['naam', 'js-code met return …'], …]`; in de code staan w, $, txt, click, btn klaar (zie rook.mjs).
 // --foto=<map>: na elke stap een foto van het hele scherm (390 breed, dubbele scherpte, stukken van hooguit 1000 hoog), op dezelfde
-// maat als docs/ontwerp/fotos, zodat je ontwerp en app naast elkaar kunt leggen. Een stap met een naam die met '-' begint, krijgt er geen.
+// maat als docs/ontwerp/fotos, zodat je ontwerp en app naast elkaar kunt leggen. Een stap met een naam die met '-' begint, krijgt er geen; met '=' alleen wat er in beeld is.
 // --breed=<px> en --letters=<procent>: een smaller of breder scherm, of grotere letters. --inlogscherm: accounts aan en niets importeren.
 // Zet stappenbestanden, foto's en uitvoer in 'Claude outputs/' of backups/ (niet in git): ze bevatten je eigen gegevens.
 import { spawn } from 'node:child_process';
@@ -51,6 +51,10 @@ await ev(`window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.query
 const out = {};
 /** Foto van het hele scherm: het venster zo hoog maken als de inhoud (open venster of tab), hooguit 5000. */
 async function foto(naam) {
+  if (naam.startsWith('=')) {   // precies wat er in beeld is, op de plek waar je gescrold bent
+    const r = await send('Page.captureScreenshot', { format: 'webp', quality: 74 });
+    return writeFileSync(resolve(fotomap, `${naam.slice(1)}.webp`), Buffer.from(r.data, 'base64'));
+  }
   const lees = () => ev(`(()=>{if(!document.querySelector('#swipe').hidden)return 844;const open=!document.querySelector('#sheet').hidden,e=open?document.querySelector('#panel'):document.querySelector('#scroller'),t=document.querySelector('#tabs');return Math.ceil(e.scrollHeight+(open?innerHeight-e.clientHeight:t.offsetHeight))})()`);
   let h = 844; for (let i = 0; i < 2; i++) { h = Math.min(5000, Math.max(844, +(await lees()) || 844)); await maat(h); await sleep(700) }
   const n = Math.ceil(h / 1000), per = Math.ceil(h / n);

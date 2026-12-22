@@ -52,8 +52,8 @@ export function t(key, vars = {}) {
 }
 
 /** Getal in de huidige taal (3,8 / 3.8). */
-/** 'A en B' of 'A, B en C'. De delen mogen HTML zijn (al ge-escaped). */
-export const lijstTekst = delen => new Intl.ListFormat(locale(), { type: 'conjunction' }).format(delen);
+/** 'A en B' of 'A, B en C'; met of = true 'A of B'. De delen mogen HTML zijn (al ge-escaped). */
+export const lijstTekst = (delen, of = false) => new Intl.ListFormat(locale(), { type: of ? 'disjunction' : 'conjunction' }).format(delen);
 export const fmtNumber = (n, opt) => new Intl.NumberFormat(locale(), opt).format(n);
 
 const EENHEDEN = [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];

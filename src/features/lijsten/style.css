@@ -1,0 +1,9 @@
+/* Je lijsten op Profiel: twee naast elkaar, elk met drie beelden */
+.lgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+.lkaart { display: block; min-width: 0; text-align: left; }
+.lkaart:active { opacity: .8; }
+.lstrook { display: flex; gap: 3px; height: 112px; border-radius: 6px; overflow: hidden; }
+.lstrook > * { flex: 1; width: 0; min-width: 0; height: 100%; background: var(--kleur-vlak-2); object-fit: cover; }
+.lstrook .pt { display: grid; place-items: center; padding: 4px; color: var(--kleur-tekst-zacht); font-style: normal; font-weight: 500; font-size: var(--tekst-xs); line-height: 1.1; text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+.lkaart b { display: block; margin-top: 8px; font-weight: 500; font-size: var(--tekst-base); line-height: 1.2; overflow-wrap: anywhere; }
+.lkaart small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
