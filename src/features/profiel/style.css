@@ -2,9 +2,10 @@
 .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .pkop { position: relative; margin: 0 calc(-1 * var(--zij)); padding: 24px var(--zij) 16px; }
 .pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 300px; }   /* over de rand achter de statusbalk heen */
-.pbeeld { position: absolute; inset: 0 0 auto; height: 420px; overflow: hidden; background: var(--kleur-vlak); }
-.pbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pbeeld::after { content: ""; position: absolute; inset: auto 0 0; height: 62%; background: linear-gradient(var(--waas-0) 0, var(--waas-2) 52%, var(--kleur-achtergrond) 100%); }
+/* het beeld is altijd even groot, maar stopt waar de kop stopt: de waas loopt daar vol, zodat er niets over de onderdelen valt */
+.pbeeld { position: absolute; inset: 0 0 auto; height: 420px; max-height: 100%; overflow: hidden; background: var(--kleur-vlak); }
+.pbeeld img { display: block; width: 100%; height: 420px; object-fit: cover; }
+.pbeeld::after { content: ""; position: absolute; inset: 160px 0 0; background: linear-gradient(var(--waas-0) 0, var(--waas-2) 135px, var(--kleur-achtergrond) 100%); }
 /* donkere waas achter de klok, blijft boven in beeld zolang de kop dat is */
 .pklok { position: sticky; top: 0; z-index: 1; display: block; height: calc(var(--veilig-boven) + 24px); margin: -300px calc(-1 * var(--zij)) calc(276px - var(--veilig-boven)); background: linear-gradient(var(--waas-1), var(--waas-0)); pointer-events: none; }
 .pknop { position: absolute; z-index: 1; right: 14px; top: 14px; display: flex; gap: var(--ruimte-2); }
@@ -13,9 +14,9 @@
 .met .pknop button { background: var(--waas-2); color: var(--kleur-ander); }
 .pknop svg { width: 22px; height: 22px; }
 .pwie { --naam: min(3.5rem, 64px); position: relative; }
-/* zonder naam: de getallen staan midden op de plek van de naam, en eronder blijft evenveel ruimte over, zodat de kop en het beeld even hoog blijven */
-.pwie.kaal { padding: 4px 0 calc(.98 * var(--naam) + 4px); } .pwie.kaal ul { margin-top: 0; }
-.pkop:not(.met) .kaal { padding: 42px 0 0; }   /* geen beeld: onder de knoppen */
+/* zonder naam: de getallen staan midden op de plek van de naam, met de onderdelen er meteen onder */
+.pwie.kaal { padding-top: 4px; } .pwie.kaal ul { margin-top: 0; }
+.pkop:not(.met) .kaal { padding-top: 42px; }   /* geen beeld: onder de knoppen */
 .met .kaal ul { text-shadow: 0 0 4px var(--kleur-achtergrond), 0 0 12px var(--kleur-achtergrond); }   /* hier is de waas lichter: zo blijven ze ook op een lichte foto leesbaar */
 .pwie h1 { margin: 0; font-weight: 600; font-size: var(--naam); line-height: .98; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .pkop:not(.met) h1 { padding-right: 104px; }
