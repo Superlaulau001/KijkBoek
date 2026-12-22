@@ -8,6 +8,8 @@
 //   voorkeur:  {id (uuid), user_id, name, value, + metavelden}
 // Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1).
 
+import { naarServer } from './servervorm.js';
+
 const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,6 +49,11 @@ export function zelfdeInhoud(a, b) {
   const norm = o => JSON.stringify(Object.keys(o).filter(k => k !== 'updated_at' && k !== 'dirty' && o[k] !== undefined).sort().map(k => [k, o[k]]));
   return norm(a) === norm(b);
 }
+
+/** Verandert er alleen iets dat niet naar de server gaat (titels, namen en foto's van TMDB: servervorm.js)? Dan wel bewaren, maar niet als
+ *  wijziging. Anders ging de hele lijst opnieuw omhoog, over iets heen wat je intussen op een ander toestel veranderde. */
+export const alsWijziging = (store, vorig, rec) =>
+  (vorig && zelfdeInhoud(naarServer(store, vorig), naarServer(store, rec)) ? { ...rec, updated_at: vorig.updated_at, dirty: vorig.dirty } : rec);
 
 /** Metavelden van een nieuw of gewijzigd record. */
 export const meta = (user_id, created_at, ts) => ({ user_id, created_at, updated_at: ts, deleted_at: null, dirty: 1 });

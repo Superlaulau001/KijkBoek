@@ -83,17 +83,16 @@ test('gezien zonder cijfer: het cijfer komt erbij, en weer weg blijft de film ge
 
 test('mislukt bewaren: alles staat weer zoals het was, ook in het geheugen', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });   // de melding gaat na een paar tellen vanzelf weg: daar niet op wachten
-  const oud = store.films.put, weg = store.films.remove, stuk = async () => { throw new Error('vol') };
+  const oud = IDBObjectStore.prototype.put;
   const op = await film({ watch: true, watchAt: 5 }), met = await film({ rating: 60, logs: [{ d: '2025-01-01', r: 60, rev: 'Toen', at: 2 }] }), zonder = await film();
   const voor = [op, met, zonder].map(kern), direct = [];
-  let echt = 0;   // zoals de echte: eerst in het geheugen, dan mislukt het schrijven
-  store.films.put = async d => { store.films.cache.set(d.key, d); echt++; await stuk() };
-  store.films.remove = async key => { store.films.cache.delete(key); if (key === 'm' + zonder) return; await stuk() };
+  let echt = 0;   // de echte opslag, die vol zit: de store zet het geheugen dan zelf terug
+  IDBObjectStore.prototype.put = () => { echt++; throw new DOMException('vol', 'QuotaExceededError') };
   try {
     assert.equal(await geefCijfer(op, 80, true, w => direct.push(w, docOf(op).rating)), null);
     assert.equal(await geefCijfer(met, 90, true), null); assert.equal(await geefCijfer(zonder, 80, true), null); assert.equal(await wisselKijklijst(op), null);
     assert.deepEqual([op, met, zonder].map(kern), voor); assert.deepEqual(direct, ['nieuw', 80], 'de nieuwe stand stond er wel meteen'); assert.ok(echt > 3); assert.equal(melding.textContent, 'Opslaan is niet gelukt. Probeer het opnieuw.');
-  } finally { store.films.put = oud; store.films.remove = weg; t.mock.timers.reset() }
+  } finally { IDBObjectStore.prototype.put = oud; t.mock.timers.reset() }
   assert.equal(await geefCijfer(op, 80, true), 'nieuw', 'daarna lukt het gewoon'); assert.equal(docOf(op).logs.length, 1);
   assert.equal(await geefCijfer(op, 80, true), 'weg'); assert.equal(docOf(op).watchAt, 5);
 });

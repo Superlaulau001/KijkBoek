@@ -57,6 +57,8 @@ async function laden() {
 
 /** Er kwam iets van buiten dit tabblad binnen: schermen tekenen opnieuw, net als na een sync. */
 const elders = () => emit({ type: 'sync', tabblad: true });
+/** Bewaren mislukte: het geheugen staat weer gelijk aan het toestel (bewaren.js). De schermen pas straks: wie bewaarde, zet eerst zijn eigen kopie terug. */
+const mislukt = e => { setTimeout(elders); throw e };
 const { bijNieuws, bijwerken, voorSync } = maakOvernemen({
   wie: () => (user && (toestand === 'toestel' || toestand === 'reserve') ? user.id : null), inRij, laden, elders,
   versturen: () => { if (store.status().nietVerstuurd) naWijziging() }
@@ -98,13 +100,13 @@ export const store = {
     async put(d, { leegWeg = false } = {}) {
       klaar(); meldAan(d, films.get(d.key));
       if (leegWeg && isLeeg(d)) films.delete(d.key); else films.set(d.key, d);
-      const { samen } = await inRij(() => bewaarFilms([d], user.id, { leegWeg }));
+      const { samen } = await inRij(() => bewaarFilms([d], user.id, { leegWeg })).catch(mislukt);
       emit({ type: 'films', keys: [d.key] }); if (samen) elders(); naWijziging();
     },
     /** Eén film weghalen (zacht: hij en zijn kijkbeurten krijgen deleted_at). */
     async remove(key) {
       klaar(); films.delete(key);
-      await inRij(() => verwijderFilm(key, user.id));
+      await inRij(() => verwijderFilm(key, user.id)).catch(mislukt);
       emit({ type: 'films', keys: [key] }); naWijziging();
     },
     /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. list mag een functie zijn: die
@@ -113,7 +115,7 @@ export const store = {
       klaar();
       const kies = l => { const uniek = [...new Map(l.map(d => [d.key, d])).values()]; uniek.forEach(d => meldAan(d, films.get(d.key))); return uniek };   // zelfde film twee keer: de laatste telt
       let uniek = typeof list === 'function' ? null : kies(list);
-      const { versturen, samen } = await inRij(() => bewaarFilms(uniek = uniek || kies(list()), user.id));
+      const { versturen, samen } = await inRij(() => bewaarFilms(uniek = uniek || kies(list()), user.id)).catch(mislukt);
       if (!uniek.length) return 0;
       emit({ type: 'films', keys: uniek.map(d => d.key) }); if (samen) elders(); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
       return uniek.length;
@@ -130,12 +132,12 @@ export const store = {
       klaar();
       for (const L of Ls) { lijstId(L); meldAan(L, lijsten.get(L.id)); lijsten.set(L.id, L); }
       emit({ type: 'lists' });
-      const { samen } = await inRij(() => bewaarLijsten(Ls, user.id)); if (samen) elders(); naWijziging();
+      const { versturen, samen } = await inRij(() => bewaarLijsten(Ls, user.id)).catch(mislukt); if (samen) elders(); if (versturen) naWijziging();
     },
     /** Lijst weghalen (zacht). */
     async remove(id) {
       klaar(); lijsten.delete(id); emit({ type: 'lists' });
-      await inRij(() => verwijderLijst(id, user.id)); naWijziging();
+      await inRij(() => verwijderLijst(id, user.id)).catch(mislukt); naWijziging();
     }
   },
 
@@ -148,7 +150,7 @@ export const store = {
     /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
     async set(name, value) {
       checkPref(name); klaar(); const was = voorkeurAlvast(name, value); emit({ type: 'prefs', name });
-      const { samen } = await inRij(() => bewaarVoorkeur(name, value, was, user.id)); if (samen) elders(); naWijziging();
+      const { versturen, samen } = await inRij(() => bewaarVoorkeur(name, value, was, user.id)).catch(mislukt); if (samen) elders(); if (versturen) naWijziging();
     }
   },
 

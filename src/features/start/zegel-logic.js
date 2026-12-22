@@ -49,8 +49,7 @@ async function wijzig(id, doe, direct = () => {}) {
     const goed = saveDoc(d); direct(wat);
     if (await goed) { want(id, true); return wat }
     if (was) eerder.set(id, was); else eerder.delete(id);
-    await (oud ? store.films.put(oud) : store.films.remove(d.key)).catch(() => {});   // zet de oude stand meteen terug in het geheugen
-    return null;
+    return null;   // de store liet de oude stand al terugkomen
   } finally { bezig = null; klaar() }
 }
 

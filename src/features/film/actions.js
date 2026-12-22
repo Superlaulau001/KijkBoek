@@ -37,7 +37,8 @@ registerAttrs({
     const c = cur(); if (!c) return; const i = +v;
     if (c.confirm !== 'log' + i) { c.confirm = 'log' + i; drawKeep(); return }
     clearTimeout(uitstel); straks = null; c.open = null; c.net = false;
-    if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')); drawKeep() }
+    if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')) }
+    if (cur() === c) drawKeep();
   }
 });
 
@@ -71,7 +72,7 @@ registerActions({
   async rmfilm() {
     const c = cur(); if (!c) return;
     if (c.confirm !== 'film') { c.confirm = 'film'; drawKeep(); return }
-    const d = c.d; closeSheet(); await deleteFilm(d); render(); toast(t('film.filmWeg'));
+    const d = c.d; closeSheet(); if (await deleteFilm(d)) { render(); toast(t('film.filmWeg')) }
   },
   ovmore(b) { const o = $('#ov'); if (o) o.classList.remove('clamp'); b.remove() },
   addsave: () => addSave(openFilm)

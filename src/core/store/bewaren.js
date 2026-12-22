@@ -5,7 +5,7 @@
 // Alleen index.js gebruikt dit bestand, en altijd binnen zijn schrijfrij.
 import * as local from './local.js';
 import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, prefWas, basis, logsVan, filmOpnieuw, lijstZet, voorkeurZet, pasAan, recordsVan } from './geheugen.js';
-import { nu, isUuid, nieuwId, docVan, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, lijstRecord, voorkeurRecord } from './records.js';
+import { nu, isUuid, nieuwId, docVan, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, alsWijziging, lijstRecord, voorkeurRecord } from './records.js';
 import { gelijk, filmGelijk, filmDrieweg, lijstDrieweg, waardeDrieweg } from './drieweg.js';
 import { meerTabbladen, meld } from './tabbladen.js';
 
@@ -51,6 +51,14 @@ async function opToestel(vraag, user_id, maak) {
   const uit = await local.wijzig(vraag, user_id, maak); meld(idsVan(uit)); return uit;
 }
 
+// ---------- het bewaren mislukte ----------
+// Dan laat het geheugen weer zien wat er echt op het toestel staat. Anders stond een film in beeld die na opnieuw openen weg was. Werkte iemand
+// intussen verder aan dezelfde film (die staat dan nog in de rij), dan beslist die volgende keer.
+const nogVanMij = (kaart, id, x) => !inDeRij.get(x) && (kaart.get(id) === x || !kaart.has(id));
+const filmsTerug = docs => docs.forEach(d => { if (nogVanMij(films, d.key, d)) filmOpnieuw(d.key) });
+function lijstTerug(id) { const r = lijstRecs.get(id); if (r) lijstZet(r); else lijsten.delete(id) }
+function voorkeurTerug(name) { const r = prefRecs.get(name); if (r) voorkeurZet(r); else { prefs.delete(name); prefWas.delete(name) } }
+
 // ---------- films ----------
 const filmVraag = keys => ({ films_v3: { sleutels: keys }, logs: { sleutels: keys } });
 /** Per film-key: {film: record of undefined, logs: Map(id → record)}. */
@@ -90,7 +98,7 @@ export async function bewaarFilms(docs, user_id, { leegWeg = false } = {}) {
   const { plan } = await opToestel(filmVraag(docs.map(d => d.key)), user_id, stand => {
     const ts = nu(), van = perFilm(stand), plan = docs.map(d => filmPlan(d, van(d.key), user_id, ts, leegWeg));
     return { plan, schrijf: { films_v3: plan.map(p => p.film).filter(Boolean), logs: plan.flatMap(p => p.logs) } };
-  }).finally(() => docs.forEach(d => tel(d, -1)));
+  }).finally(() => docs.forEach(d => tel(d, -1))).catch(e => { filmsTerug(docs); throw e });
   plan.forEach(p => filmInGeheugen(p.doc.key, p));
   return { versturen: plan.some(p => (p.film && p.film.dirty) || p.logs.length), samen: plan.some(p => p.uit ? p.uit !== p.doc : !isLeeg(p.doc)) };
 }
@@ -99,7 +107,7 @@ export async function verwijderFilm(key, user_id) {
   const { plan } = await opToestel(filmVraag([key]), user_id, stand => {
     const nuDaar = perFilm(stand)(key), plan = { doc: null, uit: null, nu: nuDaar, ...filmWeg(nuDaar, nu()) };
     return { plan, schrijf: { films_v3: [plan.film].filter(Boolean), logs: plan.logs } };
-  });
+  }).catch(e => { if (!films.has(key)) filmOpnieuw(key); throw e });
   filmInGeheugen(key, plan);
 }
 
@@ -120,30 +128,30 @@ export function scheveCijfers() {
 }
 
 // ---------- lijsten en voorkeuren ----------
-/** Lijsten bewaren. Een lijst zonder geldige uuid (oude id) krijgt er een. → {samen} zoals bij films */
+/** Lijsten bewaren. Een lijst zonder geldige uuid (oude id) krijgt er een. → {versturen, samen} zoals bij films */
 export async function bewaarLijsten(Ls, user_id) {
-  if (!Ls.length) return { samen: false };
+  if (!Ls.length) return { versturen: false, samen: false };
   const { plan } = await opToestel({ lists: { ids: Ls.map(L => L.id) } }, user_id, stand => {
     const ts = nu(), plan = Ls.map(L => {
       const b = basis.get(L), daar = stand.lists.get(L.id), was = b.doc || (leeft(b.lijst) ? lijstVan(b.lijst) : null), hun = leeft(daar) ? lijstVan(daar) : null;
       const uit = (daar && b.lijst === daar) || gelijk(was, hun) ? L : lijstDrieweg(was, L, hun), rec = uit && lijstRecord(uit, daar, user_id, ts);
-      return { L, uit, daar, rec: rec && daar && zelfdeInhoud(daar, rec) ? null : rec };
+      return { L, uit, daar, rec: rec && daar && zelfdeInhoud(daar, rec) ? null : rec && alsWijziging('lists', daar, rec) };
     });
     return { plan, schrijf: { lists: plan.map(p => p.rec).filter(Boolean) } };
-  }).finally(() => Ls.forEach(L => tel(L, -1)));
+  }).finally(() => Ls.forEach(L => tel(L, -1))).catch(e => { Ls.forEach(L => { if (nogVanMij(lijsten, L.id, L)) lijstTerug(L.id) }); throw e });
   for (const { L, uit, daar, rec } of plan) {
     const r = rec || daar;
     if (uit === L) { lijstRecs.set(L.id, r); basis.set(L, { lijst: r }); lijsten.set(L.id, L); continue }
     basis.set(L, { doc: los(L) });
     if (r) lijstZet(r); else { lijstRecs.delete(L.id); lijsten.delete(L.id) }
   }
-  return { samen: plan.some(p => p.uit !== p.L) };
+  return { versturen: plan.some(p => p.rec && p.rec.dirty), samen: plan.some(p => p.uit !== p.L) };
 }
 export async function verwijderLijst(id, user_id) {
   const { rec } = await opToestel({ lists: { ids: [id] } }, user_id, stand => {
     const r = stand.lists.get(id), rec = leeft(r) ? zachtWeg(r, nu()) : r;
     return { rec, schrijf: { lists: leeft(r) ? [rec] : [] } };
-  });
+  }).catch(e => { if (!lijsten.has(id)) lijstTerug(id); throw e });
   if (rec) lijstZet(rec); else { lijstRecs.delete(id); lijsten.delete(id) }
 }
 export const lijstId = L => { if (!isUuid(L.id)) L.id = nieuwId(); return L.id };
@@ -153,16 +161,16 @@ const laatste = new Map();   // naam → de laatst gevraagde waarde (kan nog in 
 export function voorkeurAlvast(name, value) {
   const was = prefWas.get(name); laatste.set(name, value); prefs.set(name, value); prefWas.set(name, kopie(value)); return was;
 }
-/** Een voorkeur bewaren. was = de waarde waar je van uitging. → {samen} */
+/** Een voorkeur bewaren. was = de waarde waar je van uitging. → {versturen, samen} zoals bij films */
 export async function bewaarVoorkeur(name, value, was, user_id) {
   const { rec, v } = await opToestel({ prefs: { sleutels: [name] } }, user_id, stand => {
     const daar = [...stand.prefs.values()].find(r => r.name === name), v = waardeDrieweg(was, value, leeft(daar) ? daar.value : undefined);
-    const rec = voorkeurRecord(name, v, daar, user_id, nu());
+    const rec = alsWijziging('prefs', daar, voorkeurRecord(name, v, daar, user_id, nu()));
     return { rec, v, schrijf: { prefs: [rec] } };
-  }).catch(e => { const r = prefRecs.get(name); prefWas.set(name, leeft(r) ? kopie(r.value) : undefined); throw e });   // mislukt: de volgende keer alsnog mee
+  }).catch(e => { if (laatste.get(name) === value) voorkeurTerug(name); throw e });
   if (v !== value) voorkeurZet(rec);
   else { prefRecs.set(name, rec); if (laatste.get(name) === value) { prefs.set(name, value); prefWas.set(name, rec.value) } }
-  return { samen: v !== value };
+  return { versturen: !!rec.dirty, samen: v !== value };
 }
 
 // ---------- de sync, en wat een ander tabblad schreef ----------

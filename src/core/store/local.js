@@ -8,6 +8,7 @@ import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, R
 import { migreerV2, leesV2Prefs, snapshotVan, heeftV2, aantallenVan } from './migrate.js';
 import { archiefBesluit } from './archief.js';
 import { nu } from './records.js';
+import { maakRuimte } from './ruimte.js';
 
 let db = null, reserve = false, bezigOpenen = null;
 const mem = {};   // reserve-modus: records per store (id → record), gespiegeld naar localStorage
@@ -34,13 +35,15 @@ function heropen() {
   }).finally(() => { bezigOpenen = null });
 }
 const isVerbroken = e => !!e && (e.name === 'InvalidStateError' || e.name === 'UnknownError');
+const isVol = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'UnknownError');   // UnknownError: zo meldt WebKit een schijf die vol is
 /**
  * Eén transactie: alles of niets. doe(t, uit) zet de verzoeken erin; uit.waarde is het antwoord, met uit.fout (en t.abort()) gooit hij die
  * fout. Was de verbinding weg, dan opnieuw openen en overdoen: twee keer uitvoeren geeft hetzelfde als één keer (alles gaat op id, en
- * wijzig kijkt opnieuw wat er staat).
+ * wijzig kijkt opnieuw wat er staat). Is de opslag vol, dan gaan je eigen gegevens voor: eerst posters weg, dan nog een keer (ruimte.js).
  */
 async function inTransactie(stores, modus, doe) {
-  for (let poging = 1; ; poging++) {
+  const eigen = modus === 'readwrite' && [stores].flat().some(s => EIGEN.includes(s));
+  for (let heropend = false, geruimd = !eigen; ;) {
     let met = null;
     try {
       if (!db) await heropen();
@@ -52,8 +55,9 @@ async function inTransactie(stores, modus, doe) {
         try { doe(t, uit) } catch (e) { rej(e); t.abort() }   // iets dat niet te bewaren is: dan niets, nooit de helft
       });
     } catch (e) {
-      if (poging > 1 || !isVerbroken(e)) throw e;
-      if (met && db === met) { db = null; try { met.close() } catch (x) {} }
+      if (isVerbroken(e) && !heropend) { heropend = true; if (met && db === met) { db = null; try { met.close() } catch (x) {} } }
+      else if (isVol(e) && !geruimd) { geruimd = true; if (!await maakRuimte()) throw e }
+      else throw e;
     }
   }
 }

@@ -49,7 +49,7 @@ async function verder(handmatig) {
     st.res = await importeer(imp, stap, () => zet(t('import.wachten')));
     st.imp = null;
   } catch (e) {
-    if (!e.onderbroken) { st.imp = null; stop(t('import.mislukt')) }
+    if (!e?.onderbroken) { console.warn('Import mislukt:', e); st.imp = null; stop(t('import.mislukt')) }
     else {
       st.pauze = true;
       afOnline = opOnline(vanzelf, { eenmalig: true });

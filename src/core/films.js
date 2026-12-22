@@ -23,20 +23,18 @@ export function docFor(f) {
  *  toestel), dan gaat bij het bewaren alleen mee wat jij in de kopie veranderde. */
 export const werkkopie = f => store.films.kopie(docFor(f));
 
-/** Bewaar een filmrecord. Een leeg record (geen cijfer, kijklijst, favoriet of kijkbeurt) wordt weggehaald. */
+/** Bewaar een filmrecord. Een leeg record (geen cijfer, kijklijst, favoriet of kijkbeurt) wordt weggehaald. Geeft true als het bewaard is;
+ *  anders volgt een melding, en zet wie bewaarde zijn eigen kopie terug (de store laat dan weer zien wat er echt staat). */
 export async function saveDoc(d) {
   d.upd = Date.now();
-  const go = () => store.films.put(d, { leegWeg: true });
-  try { await go(); store.askPersist(); return true }
-  catch (e) {
-    // opslag vol? eerst de poster-cache opruimen: je cijfers gaan altijd voor
-    try { if (window.caches) { for (const k of await caches.keys()) if (k.startsWith('kijkboek-posters')) await caches.delete(k) } await go(); store.askPersist(); return true }
-    catch (e2) { feedback('fout'); toast(t('ui.opslaanMislukt')); return false }
-  }
+  try { await store.films.put(d, { leegWeg: true }); store.askPersist(); return true }
+  catch (e) { console.warn('Bewaren mislukt:', e); feedback('fout'); toast(t('ui.opslaanMislukt')); return false }
 }
 
+/** Een film weghalen. Geeft true als het gelukt is (anders volgt een melding). */
 export async function removeDoc(d) {
-  try { await store.films.remove(d.key) } catch (e) { toast(t('ui.verwijderenMislukt')) }
+  try { await store.films.remove(d.key); return true }
+  catch (e) { console.warn('Weghalen mislukt:', e); feedback('fout'); toast(t('ui.verwijderenMislukt')); return false }
 }
 
 export { byDate, latest };

@@ -68,7 +68,7 @@ function drawMetFocus() {
 }
 
 /** Alleen de knoppen opnieuw (na favoriet of kijklijst). */
-export function redrawTools() { const { d } = cur(), kl = $('#fkl'); zetHtml($('#ftools'), knoppenHtml(d)); if (kl) kl.outerHTML = kijklijstKnop(d) }
+export function redrawTools() { const { d } = cur() || {}, kl = $('#fkl'); if (!d) return; zetHtml($('#ftools'), knoppenHtml(d)); if (kl) kl.outerHTML = kijklijstKnop(d) }
 
 /** Nieuwe gegevens terwijl het filmscherm open is. Van TMDB: alleen de delen bijwerken die veranderen (je invoer blijft staan). Veranderde de film
  *  zelf ergens anders, dan alles; ben je net iets aan het invullen, dan pas daarna (bij de volgende keer tekenen). */

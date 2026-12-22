@@ -90,19 +90,28 @@ export const automatisch = c => c.invoer === 'aanpas' && c.d.logs.includes(c.log
 export async function bewaar(c) {
   const { d } = c, updating = automatisch(c);
   const entry = { d: c.date || today(), r: toStep(c.rt) || (updating ? null : 70), rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
-  const wasWatch = d.watch, before = milestones().length;
+  const wasWatch = d.watch, stond = updating && { ...c.log }, had = new Set(milestones().map(m => m.lbl));
   if (updating) Object.assign(c.log, { r: entry.r, rev: entry.rev, d: c.date || c.log.d }, keuzeVelden(c));   // datum leeggemaakt: de oude blijft staan
   else { d.logs.push(entry); d.watch = false }
   recompute(d);
-  if (!await saveDoc(d)) { if (!updating) { d.logs.splice(d.logs.indexOf(entry), 1); d.watch = wasWatch; recompute(d) } return null }   // mislukt: niet twee keer bij opnieuw proberen
-  const ms = milestones();
+  if (!await saveDoc(d)) {   // mislukt: alles terug zoals het was. Wat je invulde staat nog in de invoer, voor een volgende poging
+    if (updating) terug(c.log, stond); else { d.logs.splice(d.logs.indexOf(entry), 1); d.watch = wasWatch }
+    recompute(d); return null;
+  }
   if (updating) return { soort: 'bijgewerkt' };
-  if (ms.length > before) return { soort: 'mijlpaal', mijlpaal: ms.find(x => x.d === entry.d) || ms[0] };
-  return { soort: wasWatch ? 'vanKijklijst' : 'opgeslagen' };
+  const mijlpaal = milestones().find(m => !had.has(m.lbl));   // de mijlpaal die er net bij kwam, niet zomaar een van die dag
+  return mijlpaal ? { soort: 'mijlpaal', mijlpaal } : { soort: wasWatch ? 'vanKijklijst' : 'opgeslagen' };
 }
+/** Object o weer precies zoals `stond` (het bewaren mislukte). */
+function terug(o, stond) { for (const k of Object.keys(o)) if (!(k in stond)) delete o[k]; Object.assign(o, stond) }
 
 /** Kijklijst aan/uit voor record d. Geeft true als het bewaard is. */
-export function toggleWatch(d) { d.watch = !d.watch; d.watchAt = d.watch ? Date.now() : undefined; return saveDoc(d) }
+export async function toggleWatch(d) {
+  const { watch, watchAt } = d;
+  d.watch = !watch; d.watchAt = d.watch ? Date.now() : undefined;
+  if (await saveDoc(d)) return true;
+  Object.assign(d, { watch, watchAt }); return false;
+}
 
 /** Kijklijst aan/uit voor een film-id (knoppen op kaarten). Geeft het record, of null als het mislukte. */
 export async function toggleWatchId(id) { const d = docFor(filmOf(id)); return await toggleWatch(d) ? d : null }
@@ -110,12 +119,18 @@ export async function toggleWatchId(id) { const d = docFor(filmOf(id)); return a
 /** Favoriet aan/uit (max. 4). Geeft 'vol', 'aan', 'uit' of null (mislukt). */
 export async function toggleFav(d) {
   if (!d.fav && favs().filter(x => x.id !== d.id).length >= 4) return 'vol';
-  d.fav = d.fav ? undefined : Date.now();
-  return await saveDoc(d) ? (d.fav ? 'aan' : 'uit') : null;
+  const was = d.fav; d.fav = was ? undefined : Date.now();
+  if (await saveDoc(d)) return was ? 'uit' : 'aan';
+  d.fav = was; return null;
 }
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */
-export function deleteLog(c, i) { const [weg] = c.d.logs.splice(i, 1); recompute(c.d); c.confirm = null; if (weg === c.log) sluitInvoer(c); return saveDoc(c.d) }
+export async function deleteLog(c, i) {
+  const { d } = c, [weg] = d.logs.splice(i, 1); recompute(d); c.confirm = null;
+  if (!await saveDoc(d)) { d.logs.splice(i, 0, weg); recompute(d); return false }
+  if (weg === c.log) sluitInvoer(c);
+  return true;
+}
 
 const vriendenBronnen = [];
 /** Een feature die weet wat je vrienden van een film vonden, meldt zich hier. fn(id) → [{id, naam, r, rev, attr}] (attr = wat een tik doet). */
@@ -127,5 +142,5 @@ export { eigenReviews };
 /** Kan de knop 'Reviews' aan: TMDB-reviews zijn mogelijk (tmdbAan) of je schreef zelf een review. */
 export const reviewsMogelijk = (d, tmdbAan) => tmdbAan || eigenReviews(d).length > 0;
 
-/** Een eigen film met al zijn kijkbeurten verwijderen. */
+/** Een eigen film met al zijn kijkbeurten verwijderen. Geeft true als het gelukt is. */
 export const deleteFilm = d => removeDoc(d);
