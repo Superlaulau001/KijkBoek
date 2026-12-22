@@ -1,7 +1,7 @@
 /* Profiel. Kop: een breed beeld tot achter de statusbalk, met je naam (als die er is) over de onderkant. */
 .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .pkop { position: relative; margin: 0 calc(-1 * var(--zij)); padding: 12px var(--zij) 0; }
-.pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 306px; }   /* over de rand achter de statusbalk heen */
+.pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 318px; }   /* over de rand achter de statusbalk heen */
 /* het beeld is altijd even groot, maar stopt waar de kop stopt: de waas loopt daar vol, zodat er niets over de onderdelen valt */
 .pbeeld { position: absolute; inset: 0 0 auto; height: 420px; max-height: 100%; overflow: hidden; background: var(--kleur-vlak); }
 .pbeeld img { display: block; width: 100%; height: 420px; object-fit: cover; }
