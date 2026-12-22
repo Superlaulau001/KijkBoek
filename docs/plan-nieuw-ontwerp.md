@@ -96,7 +96,7 @@ Deze zijn genomen. Vraag er niet opnieuw naar.
 Zet per stap een vinkje met versie en datum.
 
 - [x] 1 Stijl (12.0, 22 december 2026)
-- [ ] 2 Onderdelen
+- [x] 2 Onderdelen (12.1, 22 december 2026)
 - [ ] 3 Start
 - [ ] 4 Film
 - [ ] 5 Profiel
@@ -114,6 +114,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 
 - 1: een datum op een poster (Ontdek, Binnenkort) is een klein wit vlakje linksonder in plaats van een scheve strook.
 - 1: in een rij (niet op een poster) zijn ster en getal van jou allebei geel, van een ander allebei wit.
+- 2: in een groep van drie is het eerste vakje van het groepsteken dubbel breed, zoals op de foto (het stapbestand zei het derde).
 
 ## Voor Laurens
 

@@ -1,9 +1,13 @@
 // Sterren en cijfers. Een cijfer is 10–100 en wordt getoond als 0,5–5,0 sterren; op een affiche staat het linksboven (ui/affiche.js).
 import { starI } from './icon.js';
 import { fmtR } from '../core/format.js';
+import { sterrenTekst } from './affiche.js';
 
 /** Cijfer rechts in een rij: ster + 3,5. Leeg zonder cijfer. ander = van iemand anders (witte ster in plaats van een gekleurde). */
 export const scoreBadge = (r, ander = false) => (r ? `<span class="sc${ander ? ' ander' : ''}">${starI}${fmtR(r)}</span>` : '');
+
+/** Ster met cijfer naast een naam of titel. jij = jouw cijfer (geel), anders dat van een ander (wit). */
+export const cijferTekst = (r, { jij = false, groot = false } = {}) => (r ? `<span class="ct${jij ? ' jij' : ''}${groot ? ' groot' : ''}"><span class="vo">${sterrenTekst(r)}</span>${starI}<span aria-hidden="true">${fmtR(r)}</span></span>` : '');
 
 // Rij van vijf sterren om op te tikken of over te vegen. Elke ster heeft een vak van 1/5 van de breedte en vult dat op VRIJ na,
 // links en rechts. Een deel van een ster loopt dus over de ster zelf, niet over de lege ruimte ernaast (hoort bij --ster in ui.css).

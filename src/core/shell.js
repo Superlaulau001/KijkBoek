@@ -9,7 +9,8 @@ import { tabs, navTabs, getTab } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
-import { refreshSheet } from './sheets.js';
+import { refreshSheet, closeSheet } from './sheets.js';
+import { tikOpTab } from './stapel.js';
 import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
@@ -65,10 +66,12 @@ export function render(force = true) {
   prerender();
 }
 
-/** Naar een tab gaan (of naar boven scrollen als hij al open is). Binnen 2 minuten terug: alles staat nog zoals je het liet
- *  (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
+/** Naar een tab gaan (of naar boven scrollen als hij al open is). Staat er een venster open, dan gaat dat eerst weg; tikte je op
+ *  de tab die al open was, dan blijft het daarbij. Binnen 2 minuten terug: alles staat nog zoals je het liet (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
+  const tik = tikOpTab({ zelfde: S.tab === id, vensterOpen: $('#sheet').classList.contains('open') });
+  closeSheet(); if (tik === 'venster') return;
   if (id === 'kijk' && S.tab !== 'kijk') { const van = S.tab === 'profiel' ? 'profiel' : 'browse'; if (van !== S.kijkFrom) { S.kijkFrom = van; markStale('kijk') } }   // de terugknop in de balk wijst daarheen
   if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
   feedback('tab-wissel');

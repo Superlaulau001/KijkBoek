@@ -1,5 +1,33 @@
 /* Opmaak voor ui-onderdelen. Alleen tokens uit src/styles/tokens.css. */
 
+/* Tabbalk (ui/tabbar.js): een dunne lijn erboven, en over die lijn een streep boven de open tab */
+.tabs { position: relative; flex: none; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 var(--ruimte-2); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs button.on { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+.tabs svg { width: 25px; height: 25px; }
+
+/* Kop die blijft staan (ui/balk.js, kopBalk): gesprek, Samen, groep en wat daarbij hoort */
+.kopbalk {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 2px; margin: 0 calc(-1 * var(--zij));
+  padding: calc(5px + var(--veilig-boven)) 6px 5px; background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn);
+}
+.kopbalk .kn { flex: none; display: grid; place-items: center; width: var(--knop); height: 48px; }
+.kopbalk .kn svg { width: 26px; height: 26px; }
+.kopbalk .kn + .kn, .kopbalk .kmid + .kn { color: var(--kleur-tekst-zacht); }
+.kopbalk .kmid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 48px; text-align: left; }
+.kopbalk .kt { flex: 1; min-width: 0; display: block; }
+.kopbalk .ktitel { display: flex; align-items: center; gap: 3px; }
+.kopbalk .ktitel > :first-child { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.kopbalk .ktitel svg { flex: none; width: 18px; height: 18px; color: var(--kleur-rand); }
+.kopbalk .konder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.25; }
+
+/* Kop boven een deel van een scherm (ui/balk.js, sectieKop), met rechts een rustige tekst of een link */
+.skop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin: 28px 0 11px; }
+.skop h2 { margin: 0; min-width: 0; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; }
+.skop > :not(h2) { flex: none; color: var(--kleur-tekst-zacht); font-size: 1rem; }
+.skop > button { position: relative; color: var(--kleur-accent); }
+.skop > button::after { content: ""; position: absolute; inset: -11px -10px; }   /* raakvlak minstens 44 */
+
 /* Balk bovenaan een scherm (ui/balk.js): alleen knoppen, in de kleur van het scherm. */
 .balk {
   display: flex; gap: var(--ruimte-2); margin: 0 calc(-1 * var(--zij)) 18px;
@@ -52,12 +80,26 @@
 .venster > .g4grid + .g4grid { margin-top: var(--ruimte-4); }
 .venster > .list > li { content-visibility: visible; }
 
-/* Avatar (ui/avatar.js): letter in de vaste kleur van de persoon (--c). Grotere maten per plek staan in oud.css. */
+/* Avatar (ui/avatar.js): letter in de vaste kleur van de persoon (--c), geel voor jou. --m = maat; de letter schaalt mee. */
 .av {
-  flex: none; width: var(--avatar-maat); height: var(--avatar-maat); border-radius: 50%;
-  display: grid; place-items: center; font-weight: 600; font-size: var(--tekst-base);
+  --m: var(--avatar-maat); flex: none; width: var(--m); height: var(--m); border-radius: 50%;
+  display: grid; place-items: center; font-weight: 600; font-size: calc(var(--m) * .45); line-height: 1;
   color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
 }
+.av.m28 { --m: 28px; } .av.m32 { --m: 32px; } .av.m38 { --m: 38px; } .av.m42 { --m: 42px; } .av.m44 { --m: 44px; } .av.m46 { --m: 46px; } .av.m54 { --m: 54px; } .av.m58 { --m: 58px; }
+.av.jij { background: var(--kleur-jij); }
+/* Teken van een groep: vier vakjes met de eerste drie leden en jij */
+.gteken { --m: 44px; flex: none; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; width: var(--m); height: var(--m); border-radius: 12px; overflow: hidden; }
+.gteken.m54 { --m: 54px; border-radius: 15px; }
+.gteken i { display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: calc(var(--m) * .296); line-height: 1; color: var(--avatar-tekst); background: var(--c); }
+.gteken i.breed { grid-column: span 2; }
+.gteken i.jij { background: var(--kleur-jij); }
+
+/* Cijfer naast een naam of titel (ui/stars.js, cijferTekst): geel van jou, wit van een ander */
+.ct { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 1.0625rem; line-height: 1; color: var(--kleur-ander); font-variant-numeric: tabular-nums; }
+.ct.jij { color: var(--kleur-jij); }
+.ct svg { width: 16px; height: 16px; fill: currentColor; }
+.ct.groot { font-size: 1.5rem; } .ct.groot svg { width: 20px; height: 20px; }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
    De ster is gekleurd bij jouw cijfer en wit bij dat van iemand anders. */

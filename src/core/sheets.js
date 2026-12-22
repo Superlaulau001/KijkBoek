@@ -7,6 +7,7 @@ import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
+import { naarBesluit } from './stapel.js';
 import { werk } from './meting/index.js';
 
 let stack = [];
@@ -28,16 +29,18 @@ export const onSheetClose = fn => { closeHooks.push(fn); };
  */
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
-/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal}. kaal = over het hele scherm en zonder
- *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). */
+/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs}. kaal = over het hele scherm en zonder
+ *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
   const s = $('#sheet'), p = $('#panel');
   if (!s.classList.contains('open')) feedback('sheet-open');
   p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '');
+  s.classList.toggle('met-tabs', !!opt.tabs); p.setAttribute('aria-modal', String(!opt.tabs));
+  $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
   if (s.hidden) {
     stopScroll(p, 0); stopScroll($('#scroller'), $('#scroller').scrollTop);   // de pagina eronder rolt niet door
-    s.hidden = false; $('#savebar').classList.add('insheet'); openHooks.forEach(f => f());
+    s.hidden = false; openHooks.forEach(f => f());
     requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
   }
 }
@@ -60,6 +63,9 @@ export function show(desc, { replace = false, fresh = false } = {}) {
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
 export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), d.sc || 0); navAnim('navback') }
+
+/** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
+export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
 
 /** Teken het bovenste sheet opnieuw. */
 export function drawTop() { const d = topS(), klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
@@ -98,7 +104,7 @@ export function initSheetSwipe() {
   const begin = y => { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
   p.addEventListener('touchstart', e => {
     const el = e.target;
-    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll') || el.closest('input')) { y0 = null; return }
+    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll,.zaal') || el.closest('input')) { y0 = null; return }
     // de sterren op het filmscherm: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
     zijwaarts = !!el.closest('#srow');
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];

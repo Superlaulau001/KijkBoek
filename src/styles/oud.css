@@ -33,18 +33,18 @@ body{margin:0;position:absolute;top:0;left:0;right:0;height:var(--apph,100%);dis
 .dcard .ov{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:15px;line-height:1.4}
 
 .frow{display:flex;gap:14px;overflow:auto hidden;margin:0 calc(-1*var(--zij));padding:4px var(--zij) 6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
-.frow .fr{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mist);white-space:nowrap}.frow .av{width:54px;height:54px;font-size:20px;margin:0 auto 5px}
+.frow .fr{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mist);white-space:nowrap}.frow .av{--m:54px;margin:0 auto 5px}
 .frow .inv .av{background:var(--zaal);color:var(--straal)}.frow .inv .av svg{width:22px;height:22px}.frow .inv{color:var(--straal)}
 .act{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
 .act .tx{flex:1;min-width:0;font-size:17px;line-height:1.4}.act .tx small{display:block;color:var(--mist);font-size:15px;margin-top:2px}
 .act .tx q{display:block;margin-top:6px;font-size:17px;quotes:none}
 .act>button{flex:none}
 .chat{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0}
-.chat .av{width:48px;height:48px;font-size:18px}.chat .t{flex:1;min-width:0}.chat b{display:flex;align-items:center;font-size:16px}
+.chat .av{--m:48px}.chat .t{flex:1;min-width:0}.chat b{display:flex;align-items:center;font-size:16px}
 .chat small{display:block;color:var(--mist);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .chat .tm{flex:none;color:var(--mist);font-size:12.5px;align-self:flex-start;margin-top:4px}
 .chat .dot{width:9px;height:9px;border-radius:50%;background:var(--straal);display:inline-block;margin-left:7px}
-.chead{display:flex;gap:12px;align-items:center}.chead .av{width:46px;height:46px;font-size:18px}
+.chead{display:flex;gap:12px;align-items:center}.chead .av{--m:46px}
 .bubbles{display:flex;flex-direction:column;gap:8px;margin-top:20px}
 .bub{max-width:78%;padding:9px 13px;border-radius:18px 18px 18px 6px;font-size:17px;line-height:1.35;background:var(--zaal);align-self:flex-start}
 .bub.out{align-self:flex-end;background:var(--kleur-balk);color:var(--kleur-op-balk);border-radius:18px 18px 6px 18px}
@@ -174,16 +174,12 @@ h2.sec{font-family:var(--font-kop);font-weight:600;font-size:var(--tekst-xl);lin
 .seg button{flex:1;min-height:38px;padding:4px 10px;border-radius:99px;font-size:16px;font-weight:600}
 .seg button.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}
 
-/* tabbalk */
-.tabs{position:relative;flex:none;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:var(--tabbalk-hoog);background:var(--kleur-vlak)}
-.tabs button{display:flex;justify-content:center;align-items:flex-start;padding-top:7px;color:var(--mist)}
-.tabs svg{display:block;width:27px;height:27px}
-.tabs button>span:not(.ic){display:none}
-.tabs button.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}
-
 /* sheet */
 .sheet{position:absolute;inset:0;z-index:20}
 .sheet[hidden]{display:none}
+/* venster waar de tabbalk bij blijft staan (core/sheets.js, {tabs: true}) */
+.sheet.met-tabs{bottom:var(--tabbalk-hoog);overflow:hidden}
+html.kbd .sheet.met-tabs{bottom:0}
 .scrim{position:absolute;inset:0;background:var(--kleur-waas);opacity:0;transition:opacity .25s}
 .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;max-height:calc(100% - var(--top) - 24px);overflow-y:auto;overscroll-behavior:none;
   background:var(--nacht);border-radius:22px 22px 0 0;will-change:transform;padding:8px var(--zij) calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
