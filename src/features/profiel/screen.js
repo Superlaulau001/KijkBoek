@@ -19,7 +19,7 @@ import { heleKijklijst } from '../kijklijst/logic.js';
 import { favFilms } from '../start/foryou.js';
 import { DELEN, profileStats, makers, myFilms, years } from './logic.js';
 import { kopHtml } from './kop.js';
-import { sterrenBlok, cijfersDeel } from './cijfers.js';
+import { cijfersBlok } from './cijfers.js';
 
 const link = (attr, tekst) => `<button ${attr}>${tekst}</button>`;
 const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}<button class="btn pri" data-tab="browse">${t('profiel.zoekEerste')}</button></div>`;
@@ -50,7 +50,7 @@ function lijstenBlok() {
   return sectieKop(t('profiel.lijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + listsGrid(LIJSTEN)
     + (n > LIJSTEN ? `<button class="palle" data-cv="lijsten">${t('profiel.alleLijsten', { n })}${svg('chev', 2.2)}</button>` : '');
 }
-const profielDeel = () => (profileStats().seen ? favorieten() + laatst() + sterrenBlok() : nogNiets()) + kijkStrook() + lijstenBlok();
+const profielDeel = () => (profileStats().seen ? favorieten() + laatst() + cijfersBlok() : nogNiets()) + kijkStrook() + lijstenBlok();
 
 /* --- onderdelen Films en Lijsten --- */
 function filmsDeel() {
@@ -68,8 +68,7 @@ function lijstenDeel() {
 
 const DEEL = {
   profiel: profielDeel, films: filmsDeel, lijsten: lijstenDeel, kijk: kijklijstDeel,
-  dagboek: () => (profileStats().seen ? dagboekDeel(years()) : nogNiets()),
-  cijfers: () => (profileStats().seen ? cijfersDeel() : nogNiets())
+  dagboek: () => (profileStats().seen ? dagboekDeel(years()) : nogNiets())
 };
 export function viewProfiel(m) {
   if (!DEEL[S.cv]) S.cv = 'profiel';

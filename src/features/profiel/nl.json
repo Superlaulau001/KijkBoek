@@ -13,7 +13,7 @@
   "sort": { "cijfer": "Hoogste cijfer", "datum": "Laatst gezien", "titel": "Titel" },
   "keerGekeken": { "one": "1 keer gekeken", "other": "{n} keer gekeken" },
   "mijlpalen": "Mijlpalen",
-  "deel": { "profiel": "Profiel", "dagboek": "Dagboek", "films": "Films", "lijsten": "Lijsten", "kijk": "Kijklijst", "cijfers": "Cijfers" },
+  "deel": { "profiel": "Profiel", "dagboek": "Dagboek", "films": "Films", "lijsten": "Lijsten", "kijk": "Kijklijst" },
   "jouwFilms": "Jouw films",
   "kopFilms": { "one": "film", "other": "films" },
   "ditJaar": "dit jaar",
@@ -35,7 +35,6 @@
   "alleLijsten": "Alle {n} lijsten",
   "zoGeefJe": "Zo geef je sterren",
   "meesteSterren": "De meeste films geef je {c} sterren",
-  "sterrenAantal": "{c} sterren: {n}",
   "keerIn": "keer gekeken in {y}",
   "opJeKijklijst": "op je kijklijst",
   "perJaar": "Per jaar"

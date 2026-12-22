@@ -22,7 +22,7 @@
 .pwie li b { font-weight: 600; font-size: 1.625rem; line-height: 1; } .pwie li span { color: var(--kleur-tekst-zacht); }
 
 /* de onderdelen: blijven staan onder de statusbalk */
-.ptabs { position: sticky; top: var(--top); z-index: 4; display: flex; gap: 24px; overflow: auto hidden; scrollbar-width: none; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn); }
+.ptabs { position: sticky; top: var(--top); z-index: 4; display: flex; gap: 18px; overflow: auto hidden; scrollbar-width: none; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn); }
 .ptabs::-webkit-scrollbar { display: none; }
 .ptabs button { flex: none; min-width: var(--knop); min-height: 48px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--kleur-tekst-zacht); font-weight: 500; }
 .ptabs [aria-selected="true"] { border-bottom-color: var(--kleur-accent); color: var(--kleur-tekst); }
@@ -45,7 +45,7 @@
 .psc .sterren { --b: 70px; }
 .pt1 .psc { gap: 9px; margin-top: 3px; font-size: 1.5rem; } .pt1 .sterren { --b: 100px; }
 .pgroot1 .citaat { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; white-space: pre-line; }
-.ptwee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; margin-top: 20px; }
+.ptwee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px 10px; margin-top: 20px; }
 .ptwee b { display: block; margin-top: 8px; font-weight: 500; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
 .pstrook { display: flex; gap: 3px; width: 100%; height: 124px; border-radius: 6px; overflow: hidden; }
 .pstrook > * { flex: 1; width: 0; min-width: 0; height: 100%; border-radius: 0; }
@@ -57,13 +57,12 @@
 .psterren { display: flex; align-items: flex-end; gap: 18px; }
 .psterren p { flex: none; margin: 0; padding-bottom: 20px; text-align: right; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
 .psterren p b { display: block; color: var(--kleur-jij); font-weight: 600; font-size: 3.25rem; line-height: .95; }
-.pstaaf { --hoog: 104px; flex: 1; min-width: 0; } .pstaaf.groot { --hoog: 168px; padding-top: 22px; }
+.pstaaf { --hoog: 104px; flex: 1; min-width: 0; }
 .pst { display: flex; align-items: flex-end; gap: 4px; height: var(--hoog); }
 .pst span { position: relative; flex: 1; height: max(4px, var(--h) * 100%); border-radius: 3px 3px 0 0; background: var(--kleur-helder); }
 .pst .top { background: var(--kleur-accent); }
-.pst i { position: absolute; left: -4px; right: -4px; bottom: calc(100% + 3px); color: var(--kleur-tekst-zacht); font-style: normal; font-size: var(--tekst-xs); line-height: 1.2; text-align: center; }
 .psx { display: flex; margin-top: 6px; color: var(--kleur-tekst-zacht); font-size: .875rem; }
-.psx span { flex: 1; text-align: right; padding-right: 9px; } .groot .psx span { padding-right: 13px; }
+.psx span { flex: 1; text-align: right; padding-right: 9px; }
 
 /* onderdeel Films */
 .pregel { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: var(--knop); margin: 14px 0 8px; color: var(--kleur-tekst-zacht); }
@@ -74,8 +73,9 @@
 .psort svg { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
 .wand.vblok { margin-bottom: 14px; }
 
-/* onderdeel Cijfers (en het jaaroverzicht) */
+/* je cijfers (en het jaaroverzicht) */
 .ctegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-2); margin: 22px 0 0; padding: 0; list-style: none; }
+.pdeel > .ctegels { margin-top: 32px; }
 .ctegels.drie3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ctegels li { min-width: 0; padding: 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.3; }
 .ctegels b { display: block; margin-bottom: 5px; color: var(--kleur-tekst); font-weight: 600; font-size: 2.25rem; line-height: 1; letter-spacing: -.01em; }
@@ -90,7 +90,7 @@
 /* venster Kies je beeld */
 .kauto { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 54px; margin-top: 18px; padding: 10px var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-vlak-2); text-align: left; }
 .kauto b { display: block; font-weight: 500; } .kauto small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .kauto svg { flex: none; width: 22px; height: 22px; color: var(--kleur-accent); }
-.kkies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; margin-top: 18px; }
+.kkies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px 10px; margin-top: 18px; }
 .kkies button { min-width: 0; text-align: left; } .kkies .po { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 6px; }
 .kkies .aan .po { outline: 3px solid var(--kleur-accent); outline-offset: 2px; }
 .kkies b { display: block; margin-top: 7px; font-weight: 500; font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }

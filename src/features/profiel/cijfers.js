@@ -1,4 +1,4 @@
-// Profiel: 'Zo geef je sterren' (op het eerste onderdeel) en het onderdeel Cijfers.
+// Profiel: je cijfers op het eerste onderdeel: vier getallen, 'Zo geef je sterren', per jaar en je mijlpalen.
 import { esc, fmtR, fmtDate } from '../../core/format.js';
 import { lijstTekst, t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -6,25 +6,25 @@ import { sectieKop } from '../../ui/balk.js';
 import { profileStats, mijnVerdeling, years, recentMilestones } from './logic.js';
 
 const ster = i => ((i + 1) % 2 ? fmtR((i + 1) * 10) : String((i + 1) / 2));   // staafje 7 = '4', staafje 6 = '3,5'
-/** De tien staafjes van 0,5 tot 5 sterren. met = het aantal erboven. */
-function staafjes(v, met) {
+/** De tien staafjes van 0,5 tot 5 sterren. */
+function staafjes(v) {
   const max = Math.max(...v.aantal);
-  return `<div class="pstaaf${met ? ' groot' : ''}" role="img" aria-label="${met ? v.aantal.map((n, i) => t('profiel.sterrenAantal', { c: ster(i), n })).join(', ') : t('profiel.meesteSterren', { c: lijstTekst(v.top.map(ster), true) })}">
-    <div class="pst">${v.aantal.map((n, i) => `<span class="${v.top.includes(i) ? 'top' : ''}" style="--h:${(n / max).toFixed(3)}">${met && n ? `<i>${n}</i>` : ''}</span>`).join('')}</div>
+  return `<div class="pstaaf" role="img" aria-label="${t('profiel.meesteSterren', { c: lijstTekst(v.top.map(ster), true) })}">
+    <div class="pst">${v.aantal.map((n, i) => `<span class="${v.top.includes(i) ? 'top' : ''}" style="--h:${(n / max).toFixed(3)}"></span>`).join('')}</div>
     <div class="psx" aria-hidden="true">${[1, 2, 3, 4, 5].map(n => `<span>${n}</span>`).join('')}</div></div>`;
 }
 /** Pas vanaf drie cijfers: daarvoor zegt het niets. */
-export function sterrenBlok() {
+function sterrenBlok() {
   const v = mijnVerdeling(); if (v.n < 3) return '';
   return sectieKop(t('profiel.zoGeefJe')) + `<div class="psterren">${staafjes(v)}<p><b>${fmtR(v.avg)}</b><span>${t('profiel.gemiddeld')}</span></p></div>`;
 }
 
 const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal}</b><span>${tekst}</span></li>`;
 export const mijlpaal = x => `<li><b>${x.n}</b><span>${esc(x.lbl)}<small>${fmtDate(x.d)}</small></span></li>`;
-export function cijfersDeel() {
+export function cijfersBlok() {
   const s = profileStats(), v = mijnVerdeling(), ms = recentMilestones();
   return `<ul class="ctegels">${tegel(s.seen, t('profiel.gezien', { n: s.seen }))}${tegel(v.n ? fmtR(v.avg) : '–', t('profiel.gemiddeld'), true)}${tegel(s.inYear, t('profiel.keerIn', { y: s.year }))}${tegel(s.watch, t('profiel.opJeKijklijst'))}</ul>
-  ${v.n ? sectieKop(t('profiel.zoGeefJe')) + staafjes(v, true) : ''}
+  ${sterrenBlok()}
   ${sectieKop(t('profiel.perJaar'))}<div class="cjaren">${years().map(({ y, n }) => `<button data-wrapped="${y}"><b>${y}</b><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>
   ${ms.length ? sectieKop(t('profiel.mijlpalen')) + `<ul class="mijlpalen">${ms.map(mijlpaal).join('')}</ul>` : ''}`;
 }

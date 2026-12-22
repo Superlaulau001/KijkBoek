@@ -1,4 +1,4 @@
-// Feature profiel: de tab 'profiel' met zes onderdelen (S.cv, data-cv). De kijklijst is er één van: route tab/kijk komt hier uit.
+// Feature profiel: de tab 'profiel' met vijf onderdelen (S.cv, data-cv). De kijklijst is er één van: route tab/kijk komt hier uit.
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerSheetRefresh, keepTop } from '../../core/sheets.js';
 import { registerOmleiding } from '../../core/shell.js';

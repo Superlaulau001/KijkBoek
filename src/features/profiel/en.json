@@ -13,7 +13,7 @@
   "sort": { "cijfer": "Highest rated", "datum": "Last watched", "titel": "Title" },
   "keerGekeken": { "one": "Watched once", "other": "Watched {n} times" },
   "mijlpalen": "Milestones",
-  "deel": { "profiel": "Profile", "dagboek": "Diary", "films": "Films", "lijsten": "Lists", "kijk": "Watchlist", "cijfers": "Stats" },
+  "deel": { "profiel": "Profile", "dagboek": "Diary", "films": "Films", "lijsten": "Lists", "kijk": "Watchlist" },
   "jouwFilms": "Your films",
   "kopFilms": { "one": "film", "other": "films" },
   "ditJaar": "this year",
@@ -35,7 +35,6 @@
   "alleLijsten": "All {n} lists",
   "zoGeefJe": "How you rate",
   "meesteSterren": "You give most films {c} stars",
-  "sterrenAantal": "{c} stars: {n}",
   "keerIn": "times watched in {y}",
   "opJeKijklijst": "on your watchlist",
   "perJaar": "By year"

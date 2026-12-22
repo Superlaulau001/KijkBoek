@@ -30,7 +30,7 @@
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Je lijsten op Profiel: twee naast elkaar, elk met drie beelden */
-.lgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+.lgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px 10px; }
 .lkaart { display: block; min-width: 0; text-align: left; }
 .lkaart:active { opacity: .8; }
 .lstrook { display: flex; gap: 3px; height: 112px; border-radius: 6px; overflow: hidden; }
