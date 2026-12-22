@@ -1,4 +1,4 @@
-// Profiel: het brede beeld met je getallen (en je naam, zodra vrienden echt aanstaan), en het venster om een ander beeld te kiezen.
+// Profiel: het brede beeld (met je naam, zodra vrienden echt aanstaan), en het venster om een ander beeld te kiezen.
 import { esc } from '../../core/format.js';
 import { openSheet } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
@@ -8,15 +8,13 @@ import { pimg } from '../film/parts.js';
 import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats } from './logic.js';
 
 const LANG = 14;   // langere naam: kleinere letters
-const getal = (attr, n, tekst) => `<li><button ${attr}><b>${n}</b> <span>${tekst}</span></button></li>`;
 
 export function kopHtml() {
   const ik = wieBenIk(() => { markStale('profiel'); if (S.tab === 'profiel') render(false) });
-  const s = profileStats(), beeld = kopBeeld(), naam = ik.naam;
+  const beeld = kopBeeld(), naam = ik.naam;
   return `<header class="pkop${beeld ? ' met' : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div><i class="pklok"></i>` : ''}
-  <div class="pknop">${s.seen ? `<button data-act="kopkeuze" aria-label="${t('profiel.kiesBeeld')}">${svg('pen', 1.9)}</button>` : ''}<button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button></div>
-  <div class="pwie${naam ? '' : ' kaal'}">${naam ? `<h1${naam.length > LANG ? ' class="klein"' : ''}>${esc(naam)}</h1>` : ''}${ik.bio ? `<p>${esc(ik.bio)}</p>` : ''}
-  <ul>${getal('data-cv="films"', s.seen, t('profiel.kopFilms', { n: s.seen }))}${getal('data-cv="dagboek"', s.inYear, t('profiel.ditJaar'))}${ik.vrienden ? getal('data-tab="sociaal"', ik.vrienden, t('profiel.kopVrienden', { n: ik.vrienden })) : getal('data-cv="kijk"', s.watch, t('profiel.opKijklijst'))}</ul></div></header>`;
+  <div class="pknop">${profileStats().seen ? `<button data-act="kopkeuze" aria-label="${t('profiel.kiesBeeld')}">${svg('pen', 1.9)}</button>` : ''}<button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button></div>
+  ${naam ? `<div class="pwie"><h1${naam.length > LANG ? ' class="klein"' : ''}>${esc(naam)}</h1>${ik.bio ? `<p>${esc(ik.bio)}</p>` : ''}</div>` : ''}</header>`;
 }
 
 /** Venster 'Kies je beeld'. */

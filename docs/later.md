@@ -26,6 +26,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Snel raten heeft geen ingang meer** (13.6): de knop "Snel cijfers geven" onder de Top 10 is weg, op verzoek van Laurens. De functie (`features/snelraten`) staat er nog en zit in de rooktest. Kiezen: een nieuwe plek (bijvoorbeeld Zoeken of Profiel), of weghalen.
 - **Bioscoopdatum op het filmscherm** kwam ook uit de rij "Binnenkort" op Start. Die rij is weg (13.6), dus de datum staat er alleen nog als je de film vond met het filter "Binnenkort" in Zoeken (`registerReleaseDate` in `film/logic.js`). Beter: de Nederlandse datum bij de film zelf ophalen.
 - **Zoeken op titel** heeft nog een knop 'Meer resultaten'. Bij een filter komen er sinds 13.5 vanzelf films bij als je scrolt; eventueel gelijktrekken.
+- **Je naam op Profiel verschijnt te laat** (alleen met `flags.vrienden` aan; gezien met `--echt`): haalt een ander scherm je profiel al op terwijl Profiel vooraf wordt getekend, dan hoort Profiel niet dat het binnen is, want `laadAlsNodig` in `vrienden/echt-logic.js` stopt dan zonder `klaar` te onthouden. De naam staat er pas als Profiel opnieuw wordt getekend. Oplossing: alle wachtende `klaar`-functies onthouden en samen aanroepen. Nodig vóór de vlag aan gaat.
 - **Openingsplaatjes van de webapp** (`public/splash/*.png`) hebben nog de oude kleuren. Opnieuw maken als de webapp live gaat; de iOS-app gebruikt ze niet.
 
 ## Vóór de release

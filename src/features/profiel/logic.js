@@ -5,7 +5,6 @@ import { T } from '../../core/tmdb/client.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { favs, milestones, saveDoc, titelVan } from '../../core/films.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
-import { bekendeVrienden } from '../../core/gedeeld/vrienden.js';
 import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
 import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
 import { likes } from '../persoon/logic.js';
@@ -34,12 +33,12 @@ export const myFilms = (docs = eigen(), sort = S.sort) => gesorteerd(docs, sort)
 export const years = (docs = eigen()) => jarenVan(docs);
 export const recentMilestones = () => milestones().slice(0, 5);
 
-/** Wie je bent: {naam, bio, vrienden}. Alleen met een echt profiel; zonder profiel is naam ''. klaar() als er later iets binnenkomt. */
+/** Wie je bent: {naam, bio}. Alleen met een echt profiel; zonder profiel is naam ''. klaar() als er later iets binnenkomt. */
 export function wieBenIk(klaar) {
-  if (!echtAan()) return { naam: '', bio: '', vrienden: 0 };
+  if (!echtAan()) return { naam: '', bio: '' };
   laadAlsNodig(klaar);
   const p = bekendProfiel();
-  return { naam: p?.weergavenaam || '', bio: p?.bio || '', vrienden: (bekendeVrienden() || []).filter(v => v.status === 'vrienden').length };
+  return { naam: p?.weergavenaam || '', bio: p?.bio || '' };
 }
 
 /* --- het beeld bovenaan --- */
