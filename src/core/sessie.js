@@ -6,11 +6,13 @@
 // - Inloggen: het account onthouden, de lokale gegevens overzetten (alleen met flags.overzetten, zie flags.js)
 //   of gewoon naar het account wisselen, en de sync starten.
 // - Uitloggen: eerst versturen wat nog niet verstuurd is (hooguit UITLOG_WACHT_MS); dan alles van dit account van het toestel.
+// - Meer tabbladen (de website): in- en uitloggen geldt voor allemaal (volgAccount).
 import { flags } from '../flags.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
-import { onthoudenAccount, onthoud, vergeet, supabase } from './auth/index.js';
+import { meerTabbladen } from './store/tabbladen.js';
+import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond } from './levensloop.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
@@ -41,6 +43,20 @@ function vergeetSociaal() {
 
 let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServer(c);
 
+/** Het id van het account waar dit tabblad mee draait, of null (de inlogpoort staat er). */
+let dit = null;
+const onthoudDit = a => { dit = a.id; onthoud(a) };
+/** Niet weghalen als een ander tabblad intussen met een ander account is ingelogd. */
+const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); dit = null };
+
+/** Een ander tabblad logde uit of in. Uit: hier ook de inlogpoort. In (of met een ander account): dit tabblad opnieuw laden, zo blijft er niets
+ *  van het vorige account in het geheugen of op het scherm staan. */
+function volgAccount() {
+  const a = onthoudenAccount();
+  if ((a ? a.id : null) === dit || (zelfUit && dit)) return;   // niets veranderd, of dit tabblad is zelf aan het uitloggen
+  if (a) location.reload(); else afgemeld();
+}
+
 /** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren. */
 function luister(nu) {
   const af = [opOnline(nu), opVoorgrond(nu)];
@@ -62,8 +78,9 @@ async function koppel(account) {
 /** Supabase is de sessie echt kwijt (verlopen of op een ander toestel weggehaald): opnieuw inloggen.
  *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account. */
 function afgemeld() {
-  if (zelfUit) return;
-  stopSync(); stopSync = () => {}; vergeet(); vergeetSociaal(); toonPoort();
+  if (zelfUit || !dit) return;
+  stopSync(); stopSync = () => {}; vergeetDit(); vergeetSociaal(); toonPoort();
+  volgAccount();   // dit seintje kan laat komen: is er in een ander tabblad alweer iemand ingelogd, dan daarheen
 }
 
 /**
@@ -83,14 +100,15 @@ export async function startSessie({ laad = supabase, server } = {}) {
   sb = await laad(); if (server) naarServer = server;
   punt('supabase geladen');   // opstartmeting
   sb.bijAfgemeld(afgemeld);
-  const onthouden = onthoudenAccount();
+  const onthouden = onthoudenAccount(); dit = onthouden ? onthouden.id : null;
+  if (meerTabbladen()) { bijAnderAccount(volgAccount); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
   punt('sessie gecontroleerd');
   const a = onthouden || await sb.sessieAccount();
   if (!a) return toonPoort();
-  onthoud(a);
+  onthoudDit(a);
   await koppel(a);
   punt('sync gestart');
 }
@@ -98,7 +116,7 @@ export async function startSessie({ laad = supabase, server } = {}) {
 /** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. Daarna: wat er nog van een ánder account op
  *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
-  zelfUit = false; onthoud(account);
+  zelfUit = false; onthoudDit(account);
   await koppel(account);
   await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
 }
@@ -112,12 +130,13 @@ export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
  */
 export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) {
   await binnenTijd(store.syncNu(), wacht);   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+  await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
   const n = store.status().nietVerstuurd;
   if (n && !toch) return { nietVerstuurd: n };
   zelfUit = true;
   await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
   await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
-  await store.wisAccount(); vergeet(); vergeetSociaal(); toonPoort();
+  await store.wisAccount(); vergeetDit(); vergeetSociaal(); toonPoort();
   return { ok: true };
 }
 
@@ -148,7 +167,7 @@ export async function verwijderAccount() {
   if (r.fout) { herstartSync(); return r }
   zelfUit = true;
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
-  await store.wisAccount({ ookKopie: true }); vergeet(); vergeetSociaal(); toonPoort();
+  await store.wisAccount({ ookKopie: true }); vergeetDit(); vergeetSociaal(); toonPoort();
   return { ok: true };
 }
 
