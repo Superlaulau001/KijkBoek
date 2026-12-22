@@ -1,4 +1,4 @@
-// Startpagina (tab 'zoek'): de Top 10 van deze week, met daaronder het vel postzegels van Fillem favorites (vel.js).
+// Startpagina (tab 'zoek'): een smalle balk met de naam, de Top 10 van deze week, en het vel postzegels van Fillem favorites (vel.js).
 // Andere features kunnen kaarten toevoegen met registerHomeCard (nu gebruikt niemand dat).
 import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';
@@ -11,11 +11,11 @@ import { topTienHtml } from './top10.js';
 import { velHtml, zetZegels } from './vel.js';
 import { zegelBij } from './zegel.js';
 import { mascotte } from '../../ui/mascotte.js';
-import { sectieKop } from '../../ui/balk.js';
+import { naamBalk, sectieKop } from '../../ui/balk.js';
 import { filmRow } from '../film/parts.js';
 
 const cards = [];
-/** Kaart op de startpagina, bovenaan. order: laag = hoger op de pagina. fn() → html of ''. */
+/** Kaart op de startpagina, onder de naam. order: laag = hoger op de pagina. fn() → html of ''. */
 export const registerHomeCard = (fn, order = 50) => { cards.push({ fn, order }); cards.sort((a, b) => a.order - b.order) };
 
 const welkom = () => `<div class="empty">${mascotte({ staat: 'rust', ...(flags.maatjeGroet ? {} : { actie: 'hallo', eenKeer: 'welkom' }) })}<b>${t('start.welkom', { app: APP_NAME })}</b>${t('start.welkomUitleg')}</div>`;
@@ -29,7 +29,7 @@ const favorieten = ({ week }) => velHtml(t('start.favorites'), `<h2>${t('start.f
 export function viewHome(m) {
   const kaarten = cards.map(c => c.fn()).join(''), top = topTienHtml(), vel = velNu();
   const midden = !ietsGezien() ? welkom() : top || vel ? '' : laatstLijst();
-  zetRijen(m, kaarten + top + midden + (vel ? favorieten(vel) : ''), {});
+  zetRijen(m, naamBalk(APP_NAME) + kaarten + top + midden + (vel ? favorieten(vel) : ''), {});
   if (vel) zetZegels($('.velrij', m), vel);
   zegelBij();
 }

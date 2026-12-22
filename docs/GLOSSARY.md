@@ -23,6 +23,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   begrip, geen twee.
 - **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. Een datum op een affiche is een klein wit vlakje linksonder. Zie [stijl.md](stijl.md).
 - **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.
+- **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
 
 ## Ontdekken

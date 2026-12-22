@@ -11,6 +11,7 @@ Extreem donkerblauw met verschillende tinten, gekozen op 22 december 2026. De sc
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
+- **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in. De twee l'en zijn een pauzeteken in `accent`.
 - **Melding** onderin: een wit vlak met donkere letters. Een vaste mededeling in een scherm (`.notice`) is een rustig vlak.
 - **Vensters**: een korte vraag is een half venster (`openSheet`). Lange inhoud vult het scherm, met een kop met terugknop die blijft staan en de tabbalk eronder (`openScherm` in `ui/scherm.js`).
 - **Knoppen**: `vlak-2`, met hoeken van 8. Hooguit één knop in accentkleur in beeld: wat je hier het liefst doet.
@@ -53,6 +54,7 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Kop boven een deel, met een link rechts | `sectieKop` in `ui/balk.js` | [start-2](ontwerp/fotos/start-2.webp) |
 | Kop met terugknop | `kopBalk` in `ui/balk.js`, meestal via `openScherm` | [gesprek](ontwerp/fotos/gesprek.webp) |
 | Knoppen of keuzes bovenaan | `balk`, `balkKeuze` in `ui/balk.js` | [vrienden-chat](ontwerp/fotos/vrienden-chat.webp) |
+| Naam van de app, alleen op Start | `naamBalk` in `ui/balk.js` | [0-balk](ontwerp/start/foto/0-balk.webp) |
 | Tabbalk | `ui/tabbar.js` | [start-1](ontwerp/fotos/start-1.webp) |
 | Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |
 | Cijfer in een rij | `cijferTekst` in `ui/stars.js` | [vrienden-activiteiten-1](ontwerp/fotos/vrienden-activiteiten-1.webp) |

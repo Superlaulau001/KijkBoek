@@ -17,12 +17,25 @@ Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te pl
 - [x] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
 - [x] 3. Vorige vellen
 - [x] 4. Nalopen, documenten bijwerken, versie ophogen (13.6)
+- [x] De balk met de naam erboven (13.9)
+
+## De balk met de naam
+
+Gekozen door Laurens op 22 december 2026, uit [tien voorstellen](https://claude.ai/artifact/XkzNYxAWXe6Ub8u4R4yU3u): nummer 4, "Pauzeteken". De rest van Start blijft precies hetzelfde en begint 36 punten lager.
+
+- 36 hoog, meteen onder de statusbalk, met een dunne lijn eronder. De balk blijft staan als je rolt.
+- De naam staat in het midden, in Jost 600 van 26 punten. De twee l'en zijn een pauzeteken: blokjes van 6 bij 20 in de accentkleur, 4 uit elkaar.
+- Er staat verder niets in, en een tik erop doet niets.
+- De naam komt uit `APP_NAME`. Een naam zonder dubbele l staat er als gewone tekst.
+- VoiceOver slaat de balk over, want die leest de naam al als kop van de pagina.
+- Code: `naamBalk` in `src/ui/balk.js`, `.naambalk` in `src/ui/ui.css`, getest in `test/balk.test.js`.
 
 ## Bestanden
 
 | Bestand | Wat |
 | --- | --- |
-| `foto/1-top10.webp`, `foto/2-vel.webp` | Start bovenaan, en het vel |
+| `foto/0-balk.webp` | De balk met de naam: een foto uit de app, met verzonnen films |
+| `foto/1-top10.webp`, `foto/2-vel.webp` | Start bovenaan (nog zonder die balk), en het vel |
 | `foto/3-zegel.webp`, `foto/4-zegel-gezien.webp` | Een zegel los van het vel, zonder en met jouw cijfer |
 | `vel.html`, `zegel.html`, `zegel-gezien.html` | Dezelfde standen als kale HTML, 390 breed: de bron voor maten, kleuren en teksten. De animaties `pak`, `komop` en `klap` en de tandjes (`.zegel`) staan in het `<style>`-blok bovenaan |
 

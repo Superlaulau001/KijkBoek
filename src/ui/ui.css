@@ -40,6 +40,15 @@
   padding: max(3px, calc(var(--ruimte-3) - var(--top))) var(--zij) 11px;
   background: var(--kleur-achtergrond); color: var(--kleur-tekst);
 }
+/* De naam van de app bovenaan Start (ui/balk.js, naamBalk): 36 hoog. Het pauzeteken: twee blokjes van 6 breed, 4 uit elkaar. Samen
+   is dat 10, een heel getal; anders rondt een scherm het ene blokje smaller af dan het andere. */
+.naambalk {
+  position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)) 18px; padding: 4px 0 5px;
+  background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn);
+  font-weight: 600; font-size: 1.625rem; line-height: 1; text-align: center; white-space: nowrap; -webkit-user-select: none; user-select: none;
+}
+.naambalk i { display: inline-block; width: .375rem; height: 1.25rem; margin-left: .125rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
+.naambalk i + i { margin: 0 .175rem 0 .25rem; }
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
   border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);

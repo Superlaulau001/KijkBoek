@@ -1,5 +1,5 @@
-/* Start: de Top 10 met grote cijfers, en het vel postzegels van Fillem favorites. */
-#main > #v-zoek { padding-top: 18px; padding-bottom: 34px; }
+/* Start: de Top 10 met grote cijfers, en het vel postzegels van Fillem favorites. De balk met de naam erboven: ui/ui.css. */
+#main > #v-zoek { padding-bottom: 34px; }
 /* een affiche als knop, zonder titel (film/parts.js, afficheKnop); ook op andere schermen */
 .affk { position: relative; display: block; width: 100%; min-width: 0; text-align: left; }
 /* binnen het affiche, anders wordt een rij net te hoog en schuift hij ook op en neer */
