@@ -14,7 +14,6 @@
     "mijlpaalEerste": "Je eerste film gelogd",
     "mijlpaalTotaal": "{n} films gelogd",
     "mijlpaalJaar": "{n} films in {y}",
-    "terugNaar": "Terug naar {naam}",
     "opKijklijstGezet": "Op je kijklijst gezet",
     "aanLijstToevoegen": "Aan lijst toevoegen",
     "gegevensNietGeladen": "Je gegevens konden niet worden geladen",
@@ -23,10 +22,7 @@
     "nieuweVersie": "Er is een nieuwe versie van {app}.",
     "bijwerken": "Bijwerken",
     "laden": "Laden…",
-    "terugZoeken": "Terug naar Zoeken",
     "terugFilters": "Terug naar alle filters",
-    "gegevensBackup": "Gegevens en backup",
-    "clips": "Clips",
     "snelRaten": "Snel raten",
     "inLand": {
       "NL": "in Nederland",

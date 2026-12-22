@@ -1,0 +1,27 @@
+/* snel raten */
+.swipe{position:absolute;inset:0;z-index:25;background:var(--nacht);display:flex;flex-direction:column;padding:calc(var(--top) + 8px) 18px calc(var(--bot) + 14px);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.swipe[hidden]{display:none}
+.swtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.swtop b{font-family:var(--font-kop);font-weight:600;font-size:24px;line-height:1}
+.swtop .iconbtn{color:var(--doek)}.swtop .iconbtn[disabled]{opacity:.3}
+.swdeck{position:relative;flex:1;min-height:0;margin:14px 0 12px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;container-type:size}
+.swc{grid-area:1/1;position:relative;width:100%;max-height:100%;width:min(100cqw,66.667cqh);aspect-ratio:2/3;display:flex;flex-direction:column;background:var(--nacht);touch-action:none;will-change:transform}
+.swc.nx{transform:scale(.94) translateY(12px);opacity:.55}
+.swc img{flex:1;min-height:0;width:100%;border-radius:var(--radius-lg);background:var(--zaal2);object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.swi{flex:none;padding:12px 0 14px}
+.swi b{display:block;font-family:var(--font-kop);font-weight:600;font-size:26px;line-height:1}
+.swi small{color:var(--mist);font-size:14px}
+.swtag{position:absolute;top:20px;padding:8px 16px;font-family:var(--font-kop);font-size:24px;line-height:1.1;background:var(--kleur-papier);color:var(--kleur-op-papier);opacity:0;pointer-events:none}
+.swtag.yes{left:0;transform:rotate(-6deg);background:var(--kleur-balk);color:var(--kleur-op-balk)}
+.swtag.no{right:0;transform:rotate(6deg)}
+.swtag.want{left:50%;top:auto;bottom:110px;transform:translateX(-50%);white-space:nowrap}
+.swmsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:var(--mist);padding:20px}
+.swmsg b{display:block;color:var(--doek);font-size:18px}
+.swrate{flex:none;text-align:center}
+.swrate small{display:block;color:var(--mist);font-size:13px;margin-bottom:4px}
+#swstars{--b:min(100vw - 36px,300px);margin:0 auto;touch-action:none}
+.swacts{flex:none;display:flex;justify-content:center;gap:26px;margin-top:12px}
+.swb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.swb i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--zaal)}
+.swb svg{width:26px;height:26px}
+.swb.yes i{background:var(--kleur-balk);color:var(--kleur-op-balk)}

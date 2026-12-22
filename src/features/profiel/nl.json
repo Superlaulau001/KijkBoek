@@ -5,7 +5,6 @@
   "instellingen": "Instellingen",
   "gezien": { "one": "film gezien", "other": "films gezien" },
   "gemiddeld": "gemiddeld",
-  "inJaar": "in {y}",
   "kijklijst": "Kijklijst",
   "films": { "one": "1 film", "other": "{n} films" },
   "makers": "Favoriete makers",

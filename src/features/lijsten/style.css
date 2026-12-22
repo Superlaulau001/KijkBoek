@@ -1,3 +1,34 @@
+/* lijsten */
+.lcov{flex:none;border-radius:var(--radius-sm);position:relative;display:grid;overflow:hidden;background:var(--zaal);color:var(--mist)}
+.lcov.q{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px}
+.lcov img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.lcov .e{display:grid;place-items:center}.lcov .e svg{width:38%;height:38%}
+.lcov .pt{display:grid;place-items:center;text-align:center;padding:4px;background:var(--zaal);font-style:normal;font-weight:600;font-family:var(--font-kop);font-size:13px;line-height:1;color:var(--doek);overflow:hidden;word-break:break-word}
+.lrow.new .lcov{color:var(--straal);place-items:center}
+.lrow.new .lcov svg{width:22px;height:22px}
+.lrow.new b{color:var(--straal)}
+.lrows{margin-top:12px}
+.lrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 0}
+.lrow:active{opacity:.7}
+.lrow .lcov{width:58px;height:58px}
+.lrow .t{flex:1;min-width:0}
+.lrow b{display:block;font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow small{display:block;color:var(--mist);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .tg{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rand);display:grid;place-items:center;color:var(--doek);transition:background-color .15s,border-color .15s}
+.lrow .tg svg{width:17px;height:17px}
+.lrow.on .tg{background:var(--kleur-balk);border-color:var(--kleur-balk);color:var(--kleur-op-balk)}
+.lnew{display:flex;gap:8px;margin-top:14px}.lnew .field{flex:1;min-width:0}.lnew .btn{width:auto;padding:12px 16px}
+.ltools{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+.ltools .pill{font-size:15px}
+.ltools .pill.dng{color:var(--rood)}
+.g4 .lx{position:absolute;top:-7px;right:-7px;z-index:3;width:28px;height:28px;border-radius:50%;background:var(--kleur-papier);color:var(--kleur-op-papier);display:grid;place-items:center}
+.g4 .lx svg{width:14px;height:14px}
+.g4grid.edit .g4 .po{animation:wig .32s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media (prefers-reduced-motion:reduce){.g4grid.edit .g4 .po{animation:none}}
+.update span{flex:1}.update button{font-weight:600;color:inherit;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
 /* Je lijsten op Profiel: twee naast elkaar, elk met drie beelden */
 .lgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
 .lkaart { display: block; min-width: 0; text-align: left; }

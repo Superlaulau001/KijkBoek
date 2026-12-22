@@ -16,7 +16,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 input, button, textarea, select { font-family: inherit; }
 b, strong { font-weight: 600; }
 .mq { font-family: var(--font-kop); font-weight: 600; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
-.num { font-family: var(--font-cijfer); font-weight: 600; letter-spacing: -.01em; }
 /* wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten */
 .citaat { font-family: var(--font-mens); font-style: italic; font-weight: 400; quotes: none; }
 /* alleen voor VoiceOver */

@@ -1,4 +1,5 @@
 // Feature ontdek: de tab 'ontdek' met planken (shelves/) en 'Nieuw talent'.
+import './style.css';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show } from '../../core/sheets.js';
