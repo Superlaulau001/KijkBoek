@@ -6,7 +6,7 @@
 
 ## Migratie `supabase/migrations/20261223100000_groepen.sql`
 
-Zelfde opzet als eerdere migraties: tabellen in schema `intern` zonder policies, logica in `intern` (`security definer`, `set search_path = ''`), in `public` alleen een doorgeefluik (`security invoker`), rechten expliciet ingetrokken en gegeven. Test de rechten van elke nieuwe functie met `has_function_privilege`, zoals in `vriendschappen.test.sql`.
+Zelfde opzet als eerdere migraties: tabellen in schema `intern` zonder policies, logica in `intern` (`security definer`, `set search_path = ''`), in `public` alleen een doorgeefluik (`security invoker`), rechten expliciet ingetrokken en gegeven. `profielen.test.sql` bewaakt al dat er in `public` geen `security definer` staat; test zelf de rechten van elke nieuwe functie met `has_function_privilege`, zoals in `vriendschappen.test.sql`.
 
 **Tabel.** `intern.gesprekken` krijgt `naam` (1 tot 60 tekens, verplicht bij `groep`, leeg bij `twee`; woordfilter zoals bij een weergavenaam). `rol` en `gedempt` bestaan al.
 

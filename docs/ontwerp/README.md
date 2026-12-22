@@ -75,7 +75,7 @@ De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
 
 ## App en ontwerp naast elkaar
 
-Met de testserver aan maakt dit foto's van de app met dezelfde namen en dezelfde maat als `fotos/`:
+Start de testserver op de achtergrond (`npx vite --port 5173 --strictPort`, of `npm run telefoon` als Laurens wil meekijken). Dit maakt foto's van de app met dezelfde namen en dezelfde maat als `fotos/`:
 
 ```bash
 node tools/rooktest/probeer.mjs http://localhost:5173/ backups/rooktest-groot-50.json tools/rooktest/schermen.mjs --foto="Claude outputs/foto"
