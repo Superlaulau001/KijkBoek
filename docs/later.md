@@ -114,6 +114,9 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Website (wens, 11 december)
 
+**Uitgewerkt op 22 december 2026 in [plan-website.md](plan-website.md); nog niets gebouwd.** De schatting hieronder was te laag: twee
+tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in.
+
 - Laurens wil later misschien ook een website die precies de app is. De app is al een webapp (Capacitor verpakt hem),
   dus online zetten is weinig werk (stap 11 + eigen domein in CORS van de functie `tmdb` en de CSP).
 - **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
@@ -132,6 +135,7 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 - Eigen films hebben geen jaar. Bij nog eens importeren herkent de import een eigen film daarom alleen aan de titel; staan er twee eigen films met dezelfde titel, dan komt er een nieuwe bij. Met een jaarveld (ook in `films_v3` op de server) kan dat netjes.
 - Met 10.000 films (11.667 records) bleef alles vloeiend, op één moment na: in één keer alles opslaan (backup terugzetten) zat één keer 0,24 s vast (Mac; op een iPhone langer). De eerste sync op een nieuw toestel schrijft ook alles in één keer weg (`omlaag` in `core/store/sync.js`), daar is hetzelfde te verwachten. Eventueel: schrijven in brokken met `adem()` (`core/rust`).
 - `core/venster`: de afstand tussen blokken (16 px, gelijk aan de rijafstand van `.g4grid` in `oud.css`) in de ontwerpfase als token voor allebei.
+- **Fout, gevonden op 22 december 2026:** `core/venster` tekent blokken van 32 films, maar een rij heeft er 3. Daardoor blijft na elke 32 films één plek leeg (gezien op Profiel → Films; lijsten gebruiken hetzelfde). Oplossing: `VENSTER.blok` van 32 naar 24 (deelbaar door 3, 4, 6 en 8) en de uitleg erboven aanpassen. Klein, geen risico voor je gegevens.
 
 ## Levensloop (N4, 11 december)
 
