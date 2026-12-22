@@ -9,7 +9,7 @@ Een wand vol affiches, zoals bij een bioscoop. Kleuren: **Openlucht**, gekozen o
 - **Cijfer** (`ui/affiche.js`): linksboven op het affiche, een ster en een getal, klein en op een doorzichtig vlak zodat de poster zichtbaar blijft. Het getal is wit. De ster heeft de kleur van de balk bij jouw cijfer en is wit bij dat van een vriend. Er staat er alleen een op films die je zelf een cijfer gaf. Nooit een score van TMDB of van een onbekende. (In 11.0–11.7 was dit een strook met sterren over het affiche; Laurens vond dat niet mooi.)
 - **Beoordelen** (`ui/stars.js`): vijf gewone sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Witte strook**: een datum op een affiche of een melding van de app.
-- **Rijen** (`.hscroll`) schuiven alleen opzij. Begin je op een rij omhoog te vegen, dan schuift de pagina. Een veeg opent nooit een film (`core/tik.js`).
+- **Rijen** (`.hscroll`) schuiven alleen opzij en rollen vrij uit: geen `scroll-snap`, want dan klikt een rij vast op een film. Begin je op een rij omhoog te vegen, dan schuift de pagina. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`): alleen knoppen, geen tekst en geen maatje. Hij schuift mee weg; de rand achter de statusbalk blijft staan. Een scherm zonder knoppen heeft alleen die rand.
 - **Tabbalk** (`ui/tabbar.js`): gevulde symbolen zonder tekst; de namen zijn het label voor VoiceOver. De actieve tab heeft de kleur van de balk.
 - **Letters**: Lalezar voor titels en getallen, de letter van iOS voor al het andere. Lalezar heeft één gewicht: maak hem niet vet.

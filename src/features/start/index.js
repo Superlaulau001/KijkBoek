@@ -14,9 +14,9 @@ import { opVoorgrond } from '../../core/levensloop.js';
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
 // tekenen, en daarna de planken ophalen die nog ontbreken (fetchStart tekent zelf opnieuw als er iets binnenkomt)
 registerTab({ id: 'zoek', view: m => { viewHome(m); fetchStart() }, reset: beginOpnieuw, order: 10 });
-// bijna aan het einde van een rij (nog ruim twee affiches te gaan): de volgende films erbij, zodat je door kunt vegen
+// bijna aan het einde van een rij (nog zo'n zes affiches te gaan: ruim genoeg om bij een harde veeg niet tegen het einde te botsen): de volgende films erbij, zodat je door kunt vegen
 document.addEventListener('scroll', ({ target: r }) => {
-  if (r.dataset?.rij && r.scrollLeft > 0 && r.scrollWidth - r.clientWidth - r.scrollLeft < 260) meerFilms(r.dataset.rij);
+  if (r.dataset?.rij && r.scrollLeft > 0 && r.scrollWidth - r.clientWidth - r.scrollLeft < 750) meerFilms(r.dataset.rij);
 }, { capture: true, passive: true });
 registerReleaseDate(soonDateOf);
 
