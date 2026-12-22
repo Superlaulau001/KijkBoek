@@ -63,7 +63,7 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
      database, verhogen = één kleine migratie, geen app-update). Je voegt alleen je eigen vrienden toe; leden hoeven
      niet onderling bevriend te zijn en zien elkaars weergavenaam. Geblokkeerde mensen komen nooit samen in een groep.
      Uitnodigen via een link komt later (eigen domein + Apple Developer-account).
-     **Taak bij het bouwen (S8, uit review ronde 2, punt 24):** `intern.mijn_berichten` (migratie 13,
+     **Klaar in migratie 24 (22 december, nog niet op een database).** Taak bij het bouwen (S8, uit review ronde 2, punt 24): `intern.mijn_berichten` (migratie 13,
      `20261213120000_chat.sql`, r. 328) koppelt elk eigen bericht aan 'de ander' via `gesprek_leden`. In een 1-op-1-gesprek
      is dat één rij, maar in een groep komt elk bericht één keer per ander lid terug (en telt het mee voor de grens van
      1.000). Bij de groepen ombouwen: per bericht één rij, met de groepsnaam in plaats van een gebruikersnaam.

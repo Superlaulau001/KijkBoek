@@ -20,6 +20,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Nieuw ontwerp (22 december 2026)
 
+- **Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al (`haal_weg`, `maak_beheerder`, en `core/gedeeld/groepen.js`), maar er is nog geen knop. Nodig vóór `flags.groepen` aan gaat; er is nog geen ontwerp voor.
 - **Stemmen over een film in een groepschat** staat in het ontwerp en werkt alleen in de demo. Voor echt nodig: een soort bericht met een vraag en twee of drie film-id's, en een tabel met één stem per persoon per bericht.
 - **Stip op het Vrienden-icoon** in de tabbalk als er iets ongelezen is. Niet getekend; bekijken samen met de pushmeldingen.
 - **Openingsplaatjes van de webapp** (`public/splash/*.png`) hebben nog de oude kleuren. Opnieuw maken als de webapp live gaat; de iOS-app gebruikt ze niet.

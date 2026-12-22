@@ -23,7 +23,7 @@ export const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 const BREVO = 'https://api.brevo.com/v3/smtp/email';
-const SOORT = { review: 'review', bericht: 'chatbericht', profiel: 'profiel', tmdb_review: 'TMDB-review', lijst: 'lijst' };
+const SOORT = { review: 'review', bericht: 'chatbericht', profiel: 'profiel', tmdb_review: 'TMDB-review', lijst: 'lijst', groep: 'groep' };
 
 const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 

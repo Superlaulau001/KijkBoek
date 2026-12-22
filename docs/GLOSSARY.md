@@ -42,7 +42,9 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Vriend**: iemand met wie je wederzijds bevriend bent: jullie zeiden allebei ja. Er is nooit eenzijdig volgen.
 - **Vriendschapsverzoek**: de vraag om vrienden te worden; de ander kan ja of nee zeggen.
 - **Activiteit**: wat je vrienden kijken en beoordelen.
-- **Chat**: berichten tussen twee vrienden. Een **groep** is een chat met meer mensen.
+- **Chat**: berichten tussen twee vrienden, of in een groep (de **groepschat**).
+- **Groep**: vrienden bij elkaar (hooguit 100 mensen), met een zaal, een groepschat en wat iedereen deed. Wie hem maakt is
+  **beheerder**. (Nog niet op een database; in de app alleen als voorbeeld.)
 - **Filmmaatje**: iemand met een vergelijkbare smaak, berekend uit alleen jullie eigen sterren. Geen vriend en
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
 - **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.

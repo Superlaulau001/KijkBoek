@@ -1,0 +1,123 @@
+// De echte groepen (flags.groepen, samen met chat en een account), in dezelfde vormen als het voorbeeld (vrienden/demo/bron.js).
+// Naam, ongelezen en gedempt komen uit de lijst met gesprekken (chat/logic.js); leden, zaal en activiteit haalt dit bestand op.
+// Alleen in het geheugen, per account. Een vraag start het ophalen als dat nodig is en geeft meteen wat er al is.
+import { flags } from '../../flags.js';
+import { onthoudenAccount } from '../../core/auth/index.js';
+import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import * as G from '../../core/gedeeld/groepen.js';
+import * as C from '../chat/logic.js';
+import { naarItem } from '../vrienden/activiteit-logic.js';
+import { persoonVan, activiteitVan, rijVan } from '../vrienden/echt-vormen.js';
+import { ikPersoon } from '../vrienden/ik.js';
+import { zaalVan } from './logic.js';
+
+export const VERS_MS = 60_000;
+/** Van zoveel groepen (nieuwste eerst) staat de laatste film op de kaart; daarna haalt een groep hem pas op als je hem opent. */
+const KAARTEN_MET_FILM = 20;
+
+const leeg = van => ({ van, kan: undefined, g: new Map() });
+let st = leeg(null), klaar = () => {};
+const wie = () => onthoudenAccount()?.id || null;
+function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
+export const opWijziging = fn => { klaar = fn };
+
+/** Zijn er groepen? Kent de server ze (nog) niet, dan verdwijnt de knop: dat vragen we één keer per account. */
+export function groepenAan() {
+  if (!flags.groepen || !C.chatAan()) return false;
+  const s = stand();
+  if (s.kan === undefined) { s.kan = true; G.mijnGroepen().then(r => { if (stand() === s && r.fout === 'niet-beschikbaar') { s.kan = false; klaar() } }) }
+  return s.kan;
+}
+
+function van(id) {
+  const s = stand();
+  if (!s.g.has(id)) s.g.set(id, { leden: null, zaal: null, items: [], meer: false, fout: null, weg: false, ledenOp: 0, zaalOp: 0, laadt: false, laadtMeer: false });
+  return s.g.get(id);
+}
+const vers = op => Date.now() - op < VERS_MS;
+
+/** De laatste films in een groep (voor de kaart en de zaal). */
+async function laadZaal(id, { opnieuw = false } = {}) {
+  const s = stand(), g = van(id); if (!opnieuw && vers(g.zaalOp)) return null;
+  g.zaalOp = Date.now();
+  const r = await G.haalZaal(id); if (stand() !== s) return null;
+  if (!r.fout) g.zaal = r.zaal.map(naarItem);
+  return r;
+}
+/** Alles van één groep: leden, zaal en de eerste pagina activiteit. */
+export async function laadGroep(id, { opnieuw = true } = {}) {
+  const s = stand(), g = van(id); if (g.laadt || (!opnieuw && vers(g.ledenOp))) return;
+  g.laadt = true; g.ledenOp = Date.now();
+  const [l, z, a] = await Promise.all([G.haalLeden(id), laadZaal(id, { opnieuw: true }), G.haalGroepActiviteit(id)]);
+  if (stand() !== s) return;
+  g.laadt = false; g.fout = [l, z, a].map(r => r?.fout).find(Boolean) || null; g.weg = l.fout === 'niet-gevonden';
+  if (!l.fout) g.leden = l.leden;
+  if (!a.fout) { g.items = a.items.map(naarItem); g.meer = a.meer }
+  klaar();
+}
+/** De volgende pagina activiteit erbij, zodra er n of meer in beeld moeten staan. */
+export async function meerGroep(id, n) {
+  const s = stand(), g = van(id), l = g.items[g.items.length - 1]; if (g.laadtMeer || !g.meer || !l || itemsVan(g).length >= n) return;
+  g.laadtMeer = true;
+  const r = await G.haalGroepActiviteit(id, { na: { id: l.id, moment: l._moment } }); if (stand() !== s) return;
+  g.laadtMeer = false;
+  if (!r.fout) { const al = new Set(g.items.map(a => a.id)); g.items.push(...r.items.map(naarItem).filter(a => !al.has(a.id))); g.meer = r.meer }
+  klaar();
+}
+
+// ---------- vormen ----------
+const lid = p => (p.relatie === 'jezelf' ? { ...ikPersoon(), beheerder: p.rol === 'beheerder' }
+  : { ...persoonVan({ ...p, status: p.relatie || null }), prive: !p.films_zichtbaar, beheerder: p.rol === 'beheerder' });
+const jijBent = naam => !!naam && bekendProfiel()?.gebruikersnaam === naam;
+/** Wie een item deed: het lid zoals het in de lijst staat (met jullie relatie), of alleen de naam. */
+const doener = (g, a) => { const l = g.leden?.find(p => p.gebruikersnaam === a.gebruikersnaam); return l ? lid(l) : jijBent(a.gebruikersnaam) ? ikPersoon() : persoonVan(a) };
+const item = (g, a) => ({ ...activiteitVan(a), wie: doener(g, a) });
+/** Van jezelf alleen wat je zag, zoals in het voorbeeld: je kijklijst en lijsten ken je al. */
+const itemsVan = g => g.items.map(a => item(g, a)).filter(a => !a.wie.jij || a.soort === 'gezien');
+
+/** De gezichten op een rij of kaart, zolang de ledenlijst er nog niet is. */
+const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ? ikPersoon() : persoonVan(p)));
+/** x = een rij uit de lijst met gesprekken. → Groep */
+export function groepVan(x) {
+  const g = van(x.id), leden = g.leden ? g.leden.map(lid) : gezichten(x), film = [...(g.zaal || [])].sort((a, b) => b.moment - a.moment)[0];
+  return { id: x.id, naam: x.naam, leden, aantal: g.leden ? leden.length : x.leden, beheerder: !!g.leden?.some(p => p.relatie === 'jezelf' && p.rol === 'beheerder'),
+    laatste: film ? item(g, film) : null, ongelezen: x.ongelezen, gedempt: x.gedempt, gesprek: x.id };
+}
+const rijen = () => C.gesprekkenStand().lijst.filter(x => x.soort === 'groep');
+
+// ---------- vragen ----------
+export function groepen() {
+  C.laadGesprekken();
+  const s = C.gesprekkenStand(), lijst = rijen();
+  Promise.all(lijst.slice(0, KAARTEN_MET_FILM).map(x => laadZaal(x.id))).then(r => { if (r.some(Boolean)) klaar() });
+  return { ...s, lijst: lijst.map(groepVan) };
+}
+export function groep(id) {
+  C.laadGesprekken(); laadGroep(id, { opnieuw: false });
+  const s = C.gesprekkenStand(), x = rijen().find(r => r.id === id), g = van(id), niets = { groep: null, zaal: [], items: [], meer: false };
+  if (g.weg || (s.stand === 'ok' && !x && !g.laadt)) return { stand: 'weg', ...niets };
+  if (!x || !g.leden) return { stand: !g.laadt && (g.fout || s.stand === 'fout') ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
+  const zaal = zaalVan(g.leden.map(lid), p => { const a = g.zaal?.find(z => doener(g, z).id === p.id); return a ? item(g, a) : null });
+  return { stand: 'ok', groep: groepVan(x), zaal, items: itemsVan(g), meer: g.meer };
+}
+/** De rij van een groep in de lijst met gesprekken; het laatste bericht is van wie de server zegt. */
+export const groepRij = x => rijVan(x, null, { groep: groepVan(x), van: x.laatste && zender(x.laatste) });
+/** Van wie een bericht in een groep is. Zonder naam: iemand van wie je niets ziet (blokkade). */
+export const zender = b => (b.vanMij ? ikPersoon() : persoonVan({ ...b, zonderNaam: 'chat.iemand' }));
+
+// ---------- doen ----------
+/** Na een verandering: de lijst (naam, aantal) en de groep opnieuw, en dan pas klaar. */
+async function daarna(id, werk) {
+  const r = await werk; if (r.fout) { if (r.fout === 'niet-gevonden') klaar(); return r }
+  await Promise.all([C.laadGesprekken({ opnieuw: true }), laadGroep(id)]); klaar(); return r;
+}
+export async function maakGroep({ id, naam, leden }) { const r = await G.maakGroep({ id: id || crypto.randomUUID(), naam: naam.trim(), leden }); return r.fout ? r : daarna(r.id, r) }
+export const voegToe = (id, namen) => daarna(id, G.voegToe(id, namen));
+export const hernoem = (id, naam) => daarna(id, G.hernoemGroep(id, naam.trim()));
+export async function demp(id, aan) { const r = await G.demp(id, aan); if (!r.fout) { const x = rijen().find(g => g.id === id); if (x) x.gedempt = !!aan; klaar() } return r }
+export async function verlaat(id) { const r = await G.verlaatGroep(id); if (r.fout) return r; stand().g.delete(id); C.vergeetGesprek(id); klaar(); return r }
+export function groepenOpnieuw() { for (const g of stand().g.values()) g.zaalOp = 0; C.laadGesprekken({ opnieuw: true }); klaar() }
+/** Een seintje dat er iets aan een groep veranderde (naam, leden). */
+export const groepVeranderd = id => { const g = stand().g.get(id); if (g?.leden) laadGroep(id) };
+/** Alleen voor tests. */
+export function vergeetGroepen() { st = leeg(null) }

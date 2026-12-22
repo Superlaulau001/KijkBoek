@@ -18,7 +18,7 @@
   const ik = N.stand === 'geen-profiel' ? null : { gebruikersnaam: 'jij_kijkt', weergavenaam: 'Jij', bio: '', openbaar: true, code: 'ABCDEFGH', reviews_gevraagd: true, naam_gewijzigd_op: null, created_at: iso(start - 90 * 24 * UUR) };
 
   const doen = D.doen.map((a, i) => ({ a, i, p: opNaam.get(a.wie), ms: start - a.uur * UUR }));
-  const activiteit = () => doen.filter(x => vriend(x.p.gebruikersnaam)).map(({ a, i, p, ms }) => ({
+  const activiteit = (van = vriend) => doen.filter(x => van(x.p.gebruikersnaam)).map(({ a, i, p, ms }) => ({
     soort: a.soort === 'gezien' ? 'kijkbeurt' : a.soort === 'wilZien' ? 'kijklijst' : 'lijst', id: uuid(1000 + i), ...p, moment: iso(ms), film_key: a.film ? 'm' + film(a.film) : null, film_id: a.film ? film(a.film) : null,
     custom: false, t: null, r: a.r ?? null, d: a.soort === 'gezien' ? iso(ms).slice(0, 10) : null, rev: a.soort === 'gezien' ? a.nl || null : null,
     lijst_naam: a.soort === 'lijst' ? a.nl : null, lijst_aantal: a.films ? a.films.length : null, lijst_items: a.films ? a.films.slice(0, 4).map(k => ({ id: film(k) })) : null
@@ -34,18 +34,28 @@
     return [...uit.values()].sort((x, y) => (x.key < y.key ? -1 : 1));
   }
 
-  // ---------- gesprekken: alleen 1-op-1 ----------
+  // ---------- gesprekken met één vriend (groepen: onderaan) ----------
   const db = N.db = { gesprekken: [], relaties, geblokkeerd };
   let volgnr = 0;
   if (!leegStand) for (const g of [...D.gesprekken].reverse()) if (g.met) {
     const p = opNaam.get(g.met), b = g.b.filter(x => !x.stem).map((x, i, l) => ({ id: uuid(5000 + volgnr), volgnr: ++volgnr, mij: x.van === 'ik', tekst: x.nl || null, film_id: x.film ? film(x.film) : null, ms: start - g.uur * UUR - (l.length - 1 - i) * 3 * 60e3 }));
     db.gesprekken.push({ id: uuid(100 + db.gesprekken.length), p, b, kan: true }); gelezen[p.gebruikersnaam] = b.length - (g.nieuw || 0) > 0 ? b[b.length - 1 - (g.nieuw || 0)].volgnr : 0;
   }
-  const berichtRij = (g, b) => ({ id: b.id, volgnr: b.volgnr, van_mij: b.mij, gebruikersnaam: b.mij ? ik?.gebruikersnaam : g.p.gebruikersnaam, weergavenaam: b.mij ? 'Jij' : g.p.weergavenaam, tekst: b.weg ? null : b.tekst, film_id: b.weg ? null : b.film_id, created_at: iso(b.ms), verwijderd: !!b.weg, verborgen: false });
+  const berichtRij = (g, b) => ({ id: b.id, volgnr: b.volgnr, van_mij: b.mij, ...(b.mij ? IK : b.p || g.p), tekst: b.weg ? null : b.tekst, film_id: b.weg ? null : b.film_id, created_at: iso(b.ms), verwijderd: !!b.weg, verborgen: false });
+  // Groepen: leden met een rol; b = berichten met p = wie het stuurde. Alleen met de vlag groepen (niet bij zonder-groepen).
+  const IK = { gebruikersnaam: ik?.gebruikersnaam, weergavenaam: 'Jij' }, isIk = p => p.gebruikersnaam === IK.gebruikersnaam;
+  if (!leegStand && N.vlaggen.some(v => v.naam === 'groepen')) for (const x of D.groepen) {
+    const c = D.gesprekken.find(y => y.groep === x.id), b = c.b.filter(y => !y.stem).map((y, i, l) => ({ id: uuid(7000 + volgnr), volgnr: ++volgnr, mij: y.van === 'ik', p: y.van === 'ik' ? IK : opNaam.get(y.van), tekst: y.nl || null, film_id: y.film ? film(y.film) : null, ms: start - c.uur * UUR - (l.length - 1 - i) * 3 * 60e3 }));
+    db.gesprekken.push({ id: uuid(200 + db.gesprekken.length), naam: x.naam.nl, leden: x.leden.map((n, i) => ({ ...(n === 'jij' ? IK : opNaam.get(n)), rol: n === 'jij' ? 'beheerder' : i ? 'lid' : 'beheerder' })), b, gezien: b.length - c.nieuw > 0 ? b[b.length - 1 - c.nieuw].volgnr : 0, gemaakt: start });
+  }
   const laatste = g => g.b[g.b.length - 1], opId = id => db.gesprekken.find(g => g.id === id);
   const gesprekRij = g => { const l = laatste(g), tot = gelezen[g.p.gebruikersnaam] || 0; return { id: g.id, soort: 'twee', gebruikersnaam: g.p.gebruikersnaam, weergavenaam: g.p.weergavenaam, kan_sturen: g.kan && vriend(g.p.gebruikersnaam),
     ongelezen: g.b.filter(b => !b.mij && b.volgnr > tot).length, gelezen_tot: tot, ander_gelezen_tot: g.ander ?? l.volgnr, laatste_volgnr: l.volgnr, laatste_van_mij: l.mij, laatste_tekst: l.weg ? null : l.tekst, laatste_film_id: l.weg ? null : l.film_id, laatste_verwijderd: !!l.weg, laatste_verborgen: false, laatste_moment: iso(l.ms) } };
-  function gesprekMet(naam) { let g = db.gesprekken.find(x => x.p.gebruikersnaam === naam); if (!g) db.gesprekken.push(g = { id: uuid(100 + db.gesprekken.length), p: rel(naam), b: [], kan: true, ander: 0 }); return g }
+  const groepRij = g => { const l = laatste(g); return { id: g.id, soort: 'groep', gebruikersnaam: null, weergavenaam: null, kan_sturen: N.stand !== 'geschorst', ongelezen: g.b.filter(b => !b.mij && b.volgnr > g.gezien).length, gelezen_tot: g.gezien, ander_gelezen_tot: null,
+    laatste_volgnr: l?.volgnr ?? null, laatste_van_mij: l ? l.mij : null, laatste_tekst: l?.weg ? null : l?.tekst ?? null, laatste_film_id: l?.weg ? null : l?.film_id ?? null, laatste_verwijderd: !!l?.weg, laatste_verborgen: false, laatste_moment: iso(l?.ms ?? g.gemaakt),
+    naam: g.naam, leden: g.leden.length, gezichten: [...g.leden.filter(isIk), ...g.leden.filter(p => !isIk(p))].slice(0, 7).map(({ gebruikersnaam, weergavenaam }) => ({ gebruikersnaam, weergavenaam })), gedempt: !!g.gedempt, laatste_van: l ? (l.mij ? IK : l.p).gebruikersnaam : null, laatste_van_naam: l ? (l.mij ? IK : l.p).weergavenaam : null } };
+  function gesprekMet(naam) { let g = db.gesprekken.find(x => x.p?.gebruikersnaam === naam); if (!g) db.gesprekken.push(g = { id: uuid(100 + db.gesprekken.length), p: rel(naam), b: [], kan: true, ander: 0 }); return g }
+  N.groepBericht = (groep, naam, tekst) => { const g = db.gesprekken.find(x => x.naam === groep); g.b.push({ id: uuid(5000 + volgnr), volgnr: ++volgnr, mij: false, p: ander(naam), tekst, film_id: null, ms: Date.now() }); return { soort: 'bericht', gesprek: g.id, volgnr } };
   N.bericht = (naam, tekst) => { const g = gesprekMet(naam); g.b.push({ id: uuid(5000 + volgnr), volgnr: ++volgnr, mij: false, tekst, film_id: null, ms: Date.now() }); return { soort: 'bericht', gesprek: g.id, volgnr } };
 
   const fout = message => ({ __fout: { code: 'P0001', message } });
@@ -70,14 +80,27 @@
     lijsten_van: ({ naam }) => doen.filter(x => x.a.films && x.p.gebruikersnaam === naam).map(x => ({ id: uuid(1000 + x.i), name: x.a.nl, items: x.a.films.map(k => ({ id: film(k), at: x.ms })), at: x.ms, upd: x.ms })),
     activiteit({ voor_id, aantal }) { const l = activiteit(), i = voor_id ? l.findIndex(a => a.id === voor_id) + 1 : 0; return l.slice(i, i + (N.per || aantal)) },
     reviews_van_film: ({ film_key, vrienden }) => (vrienden ? activiteit().filter(a => a.film_key === film_key && a.rev).map(a => ({ id: a.id, gebruikersnaam: a.gebruikersnaam, weergavenaam: a.weergavenaam, r: a.r, rev: a.rev, d: a.d, created_at: a.moment })) : []),
-    gesprekken: () => db.gesprekken.filter(g => g.b.length).sort((a, b) => laatste(b).ms - laatste(a).ms).map(gesprekRij),
+    gesprekken: () => db.gesprekken.filter(g => g.naam || g.b.length).map(g => (g.naam ? groepRij(g) : gesprekRij(g))).sort((a, b) => (a.laatste_moment < b.laatste_moment ? 1 : -1)),
     berichten({ gesprek, voor_volgnr, na_volgnr, aantal }) { const g = opId(gesprek), n = N.per || aantal; if (!g) return fout('niet-gevonden'); const l = g.b.filter(b => (voor_volgnr == null || b.volgnr < voor_volgnr) && (na_volgnr == null || b.volgnr > na_volgnr)); return (na_volgnr != null ? l.slice(0, n) : l.slice(-n)).map(b => berichtRij(g, b)) },
     open_gesprek: ({ naam }) => (vriend(naam) ? gesprekMet(naam).id : fout('geen-vriend')),
-    stuur({ id, gesprek, tekst, film_id }) { const g = opId(gesprek); if (!vriend(g.p.gebruikersnaam)) return fout('kan-niet-sturen'); if (!g.b.some(b => b.id === id)) { g.ander = g.ander ?? laatste(g)?.volgnr ?? 0; g.b.push({ id, volgnr: ++volgnr, mij: true, tekst, film_id, ms: Date.now() }) } const b = g.b.find(x => x.id === id); return [{ volgnr: b.volgnr, created_at: iso(b.ms) }] },
-    gelezen({ gesprek, volgnr: v }) { const n = opId(gesprek).p.gebruikersnaam; gelezen[n] = Math.max(gelezen[n] || 0, v); return true },
+    stuur({ id, gesprek, tekst, film_id }) { const g = opId(gesprek); if (N.stand === 'geschorst' || (g.p && !vriend(g.p.gebruikersnaam))) return fout('kan-niet-sturen'); if (!g.b.some(b => b.id === id)) { g.ander = g.ander ?? laatste(g)?.volgnr ?? 0; g.b.push({ id, volgnr: ++volgnr, mij: true, tekst, film_id, ms: Date.now() }) } const b = g.b.find(x => x.id === id); return [{ volgnr: b.volgnr, created_at: iso(b.ms) }] },
+    gelezen({ gesprek, volgnr: v }) { const gr = opId(gesprek); if (gr.naam) { gr.gezien = Math.max(gr.gezien, v); return true } const n = opId(gesprek).p.gebruikersnaam; gelezen[n] = Math.max(gelezen[n] || 0, v); return true },
     verwijder_bericht({ id }) { for (const g of db.gesprekken) for (const b of g.b) if (b.id === id) b.weg = true; return true },
     ben_ik_geschorst: () => N.stand === 'geschorst', ben_ik_beheerder: () => false, meld: () => true, mijn_meldingen: () => [], verborgen_tmdb_reviews: () => []
   };
+  const mens = p => (isIk(p) ? 'jezelf' : rel(p.gebruikersnaam)?.status || null), zicht = p => isIk(p) || vriend(p.gebruikersnaam) || p.weergavenaam !== 'Wout';
+  const doeIn = (g, wat) => { const x = opId(g); if (!x?.naam) return fout('niet-gevonden'); return N.stand === 'geschorst' ? fout('geschorst') : wat(x) };
+  if (N.vlaggen.some(v => v.naam === 'groepen')) Object.assign(F, {
+    mijn_groepen: () => db.gesprekken.filter(g => g.naam).map(g => ({ id: g.id, naam: g.naam, rol: 'lid', gedempt: !!g.gedempt, zelf_gemaakt: false, lid_sinds: iso(g.gemaakt) })),
+    groep_leden: ({ gesprek }) => { const g = opId(gesprek); return g ? g.leden.map(p => ({ ...p, relatie: mens(p), films_zichtbaar: zicht(p) })) : fout('niet-gevonden') },
+    groep_zaal: ({ gesprek }) => { const l = opId(gesprek).leden, al = new Set(); return activiteit(n => l.some(p => p.gebruikersnaam === n && zicht(p))).filter(a => a.soort === 'kijkbeurt' && !al.has(a.gebruikersnaam) && al.add(a.gebruikersnaam)) },
+    groep_activiteit({ gesprek, voor_id, aantal }) { const g = opId(gesprek).leden, l = activiteit(n => g.some(p => p.gebruikersnaam === n && zicht(p))).filter(a => a.soort !== 'kijklijst' || vriend(a.gebruikersnaam)), i = voor_id ? l.findIndex(a => a.id === voor_id) + 1 : 0; return l.slice(i, i + (N.per || aantal)) },
+    maak_groep({ id, naam, leden }) { if (N.stand === 'geschorst') return fout('geschorst'); if (!leden.every(vriend)) return fout('geen-vriend'); if (!opId(id)) db.gesprekken.push({ id, naam, leden: [{ ...IK, rol: 'beheerder' }, ...leden.map(n => ({ ...ander(n), rol: 'lid' }))], b: [], gezien: 0, gemaakt: Date.now() }); return id },
+    voeg_toe: ({ gesprek, namen }) => doeIn(gesprek, g => { if (namen.includes('tess_kijkt')) return fout('niet-samen'); g.leden.push(...namen.map(n => ({ ...ander(n), rol: 'lid' }))); return namen.length }),
+    hernoem_groep: ({ gesprek, naam }) => doeIn(gesprek, g => { g.naam = naam; return true }),
+    demp: ({ gesprek, aan }) => { opId(gesprek).gedempt = aan; return true },
+    verlaat_groep: ({ gesprek }) => { db.gesprekken.splice(db.gesprekken.findIndex(g => g.id === gesprek), 1); return true }
+  });
   /** Het antwoord op /rest/v1/rpc/<naam>, of undefined als deze functie hier niet bestaat. */
   N.rpc = (naam, args) => (F[naam] ? F[naam](args) : undefined);
   /** Het antwoord op /rest/v1/<tabel>, of undefined. */

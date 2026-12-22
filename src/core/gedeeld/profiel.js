@@ -3,6 +3,7 @@
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}; de schermen kiezen de tekst bij de soort.
 // Soorten van de server: naam-vorm, naam-bezet, naam-niet-toegestaan, naam-te-vroeg, al-profiel, geen-profiel,
 // weergavenaam, bio, verborgen (na meldingen verborgen: even niet te wijzigen). Verder: niet-beschikbaar (tabel nog niet op dit project), offline, server, onbekend.
+import { mijnGroepen } from './groepen.js';
 import { onthoudenAccount } from '../auth/index.js';
 import { normaliseerNaam } from './naam.js';
 import { foutVan, of, veilig as veiligMet } from './rpc.js';
@@ -64,12 +65,12 @@ export const nieuweCode = () => veilig(async c => {
  * → {ok, profiel, vrienden, geblokkeerd, berichten} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
  */
 export async function mijnSocialeGegevens(bron) {
-  const [r, v, g, b, m, mo] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron),
-    mijnMeldingen(bron), mijnModeratie(bron)]);
-  const fout = [r, v, g, b, m, mo].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
+  const [r, v, g, b, m, mo, gr] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron),
+    mijnMeldingen(bron), mijnModeratie(bron), mijnGroepen(bron)]);
+  const fout = [r, v, g, b, m, mo, gr].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
   if (fout) return { fout };
   return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [], berichten: b.berichten ?? [],
-    meldingen: m.meldingen ?? [], moderatie: mo.moderatie ?? null };
+    meldingen: m.meldingen ?? [], moderatie: mo.moderatie ?? null, groepen: gr.groepen ?? [] };
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */

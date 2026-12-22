@@ -47,6 +47,18 @@
     "niet-gevonden": "This group no longer exists.",
     "offline": "No internet. Please try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
-    "onbekend": "Something went wrong. Please try again."
+    "onbekend": "Something went wrong. Please try again.",
+    "geen-vriend": "You can only add your own friends.",
+    "geen-beheerder": "Only a group admin can do this.",
+    "naam": "This name isn't possible. Pick another one.",
+    "leeg": "Pick at least one friend.",
+    "vol": "A group fits 100 people.",
+    "te-veel-groepen": "You have reached the maximum number of groups.",
+    "niet-samen": "These people can't be in a group together.",
+    "geschorst": "Your account is suspended. You can't do this right now.",
+    "verborgen": "The name of this group has been hidden by the moderator.",
+    "niet-beschikbaar": "Groups aren't available yet.",
+    "jezelf": "That's you.",
+    "ongeldig": "Something went wrong. Please try again."
   }
 }

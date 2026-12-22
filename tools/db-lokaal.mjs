@@ -19,6 +19,8 @@ const MIGRATIES = 'supabase/migrations', TESTS = 'supabase/tests/database';
 const NAGEBOOTST = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 grant usage on schema public to anon, authenticated, service_role;
+-- zoals Supabase: nieuwe functies in public zijn vanzelf voor iedereen, dus een vergeten 'revoke … from anon' valt hier ook op
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 create schema auth; create schema extensions; create schema cron;
 grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema extensions to anon, authenticated, service_role;

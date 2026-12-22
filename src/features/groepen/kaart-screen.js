@@ -17,7 +17,7 @@ export const zaaltje = (leden, film, leeg = 0) => `<span class="gzaaltje" aria-h
 const tk = (k, v) => t('groepen.' + k, v);
 /** '23 mensen, Puck zag Paddington 2' */
 const onder = g => {
-  const n = tk('mensen', { n: g.leden.length }), a = g.laatste; if (!a) return n;
+  const n = tk('mensen', { n: g.aantal }), a = g.laatste; if (!a) return n;
   const titel = esc(a.custom && !a.wie.jij ? maskeer(a.titel) : a.titel);
   return a.wie.jij ? tk('jijZag', { n, t: titel }) : tk('zag', { n, naam: esc(a.wie.naam), t: titel });
 };

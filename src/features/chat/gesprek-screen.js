@@ -26,7 +26,7 @@ export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
 function kopHtml(info) {
   if (!info) return kopBalk({ titel: tk('gesprek') });
-  if (info.groep) return kopBalk({ teken: groepsTeken(info.groep.leden, 44), titel: esc(maskeer(info.groep.naam)), onder: esc(ledenTekst(info.groep.leden)), attr: 'data-act="gesprekKop"', kop: 'h1',
+  if (info.groep) return kopBalk({ teken: groepsTeken(info.groep.leden, 44), titel: esc(maskeer(info.groep.naam)), onder: esc(ledenTekst(info.groep.leden, info.groep.aantal)), attr: 'data-act="gesprekKop"', kop: 'h1',
     rechts: { attr: `data-groep-menu="${esc(info.groep.id)}"`, label: esc(t('groepen.meer', { naam: maskeer(info.groep.naam) })) } });
   const p = info.met; if (p.id === WEG) return kopBalk({ teken: avatar(p.naam, p.id, { maat: 44 }), titel: esc(p.naam) });
   const s = samenStand(p.id);   // haalt niets op: hoeveel films jullie allebei zagen staat er alleen als dat al bekend is

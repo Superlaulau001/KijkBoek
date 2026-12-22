@@ -42,6 +42,8 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
   opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.
 - `chat.js`: chat 1-op-1 (blok S7): gesprekken, berichten per pagina (terugbladeren en bijwerken), versturen met een
   eigen id (zelfde id nog eens = nooit dubbel), gelezen, verwijderen en je eigen berichten voor de download.
+- `groepen.js`: groepen (blok S8a, migratie 24, nog niet op een database): maken, leden, zaal, activiteit, dempen, verlaten.
+  Een groep is een gesprek van soort `groep`; berichten gaan via `chat.js`.
 - `moderatie.js`: melden (blok S6), je eigen meldingen voor de download, 'ben ik geschorst', door de beheerder verborgen
   TMDB-reviews, en voor beheerders de open meldingen, `handelAf` en `hefSchorsingOp`. `seinBeheerder` roept de Edge
   Function `meldingen-mail` aan (mail zonder inhoud).

@@ -26,6 +26,9 @@ function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
 let bijWijziging = () => {};
 /** Wat er moet gebeuren na een wijziging (vrienden/echt-bron.js). */
 export const opWijziging = fn => { bijWijziging = fn };
+let bijGroep = () => {};
+/** Een groep kreeg een andere naam of andere leden (groepen/echt-bron.js). */
+export const opGroep = fn => { bijGroep = fn };
 const wijzig = () => bijWijziging();
 
 /** Het gesprek in het geheugen (maakt een lege als hij er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen} */
@@ -68,7 +71,7 @@ export async function laadGesprekken({ opnieuw = false } = {}) {
   if (r.fout) s.fout = r.fout;
   else {
     s.fout = null; s.lijst = r.lijst;
-    for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot };
+    for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort };
   }
   wijzig();
   if (s.nogEens) { s.nogEens = false; laadGesprekken({ opnieuw: true }) }
@@ -219,7 +222,7 @@ export async function markeerGelezen(id) {
 function werkLijstBij(id, b) {
   const s = stand(), l = (s.lijst || []).find(x => x.id === id);
   if (!l) { s.op = 0; return }   // nieuw gesprek: de lijst bij de volgende keer opnieuw
-  if (b) { l.laatste = { volgnr: b.volgnr, vanMij: true, tekst: b.tekst, filmId: b.filmId, verwijderd: false, moment: b.moment }; l.gelezenTot = b.volgnr }
+  if (b) { l.laatste = { volgnr: b.volgnr, vanMij: true, tekst: b.tekst, filmId: b.filmId, verwijderd: false, moment: b.moment }; l.gelezenTot = b.volgnr; l.moment = b.moment }
   s.lijst = [l, ...s.lijst.filter(x => x !== l)];
 }
 
@@ -230,13 +233,14 @@ export const startLive = ({ open }) => zetLiveAan({
   opVerbonden: () => { if (chatAan()) werkBij(open()) }
 });
 
-/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen', gesprek, volgnr}. */
+/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
   const g = stand().g.get(id);
   if ((soort === 'verwijderd' || soort === 'verborgen') && g) {
     const b = g.berichten.find(x => x.volgnr === volgnr);
     if (b) Object.assign(b, { tekst: '', filmId: null }, soort === 'verwijderd' ? { verwijderd: true } : { verborgen: true });
   }
+  if (soort === 'groep') bijGroep(id);
   if (soort === 'bericht' && g && g.geladen && volgnr > laatsteVolgnr(g)) laadBerichten(id);
   lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
 }
@@ -246,6 +250,9 @@ export function werkBij(open) {
   laadGesprekken({ opnieuw: true });
   if (open && gesprek(open).geladen) laadBerichten(open);
 }
+
+/** Een groep die je verliet: meteen uit de lijst. */
+export function vergeetGesprek(id) { const s = stand(); s.g.delete(id); if (s.lijst) s.lijst = s.lijst.filter(x => x.id !== id) }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
 export function vergeetChat() { st = leeg(null); clearTimeout(lijstTimer); lijstTimer = 0 }

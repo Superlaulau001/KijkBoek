@@ -65,7 +65,7 @@ select is(public.meld('review', (select id::text from public.reviews_van_film('m
 select throws_ok($$ select public.meld('review', 'a0000000-0000-4000-8000-000000000002', 'spam') $$, 'P0001', 'niet-gevonden', 'een review die alleen voor A is: niet te melden');
 select throws_ok($$ select public.meld('review', 'a0000000-0000-4000-8000-000000000002', 'boos') $$, 'P0001', 'ongeldig', 'onbekende reden');
 select throws_ok($$ select public.meld('review', 'a0000000-0000-4000-8000-000000000002', 'spam', repeat('x', 501)) $$, 'P0001', 'te-lang', 'toelichting hooguit 500 tekens');
-select throws_ok($$ select public.meld('groep', 'a0000000-0000-4000-8000-000000000002', 'spam') $$, 'P0001', 'ongeldig', 'onbekende soort');
+select throws_ok($$ select public.meld('stoel', 'a0000000-0000-4000-8000-000000000002', 'spam') $$, 'P0001', 'ongeldig', 'onbekende soort');
 select is(public.meld('bericht', 'a1000000-0000-4000-8000-000000000001', 'haat'), true, 'B meldt het bericht van A');
 select throws_ok($$ select public.meld('bericht', 'b1000000-0000-4000-8000-000000000001', 'spam') $$, 'P0001', 'jezelf', 'zijn eigen bericht niet');
 select is(public.meld('profiel', '@Film_Fan', 'anders', 'Rare bio'), true, 'B meldt het profiel van A (naam als in de app)');

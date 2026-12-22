@@ -1,6 +1,6 @@
 {
   "knop": "Report",
-  "titel": { "review": "Report review", "bericht": "Report message", "profiel": "Report profile", "tmdb_review": "Report review", "lijst": "Report list" },
+  "titel": { "review": "Report review", "bericht": "Report message", "profiel": "Report profile", "tmdb_review": "Report review", "lijst": "Report list", "groep": "Report group" },
   "kies": "Why are you reporting this?",
   "reden": { "spam": "Spam or advertising", "haat": "Hate or bullying", "seksueel": "Sexual content or nudity", "geweld": "Violence or threats", "anders": "Something else" },
   "toelichting": "Details (optional)",

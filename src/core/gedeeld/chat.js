@@ -1,4 +1,4 @@
-// Chat 1-op-1 (fase 2, blok S7): via de serverfuncties van migratie 13. Online-first: niets op het toestel bewaard
+// Chat (fase 2, blok S7), ook in groepen (S8; de rest van een groep: groepen.js): via de serverfuncties van migratie 13. Online-first: niets op het toestel bewaard
 // (alleen in het geheugen, in features/chat). De server beslist alles: alleen met vrienden, niet bij een blokkade,
 // grenzen (2.000 tekens, 60 per minuut). Anderen zijn er alleen als gebruikersnaam + weergavenaam.
 // Een bericht-id maakt de app (crypto.randomUUID(), via core/uuid.js): hetzelfde bericht nog een keer versturen (slecht
@@ -23,13 +23,15 @@ export const naarBericht = r => ({
   moment: Date.parse(r.created_at) || 0, verwijderd: !!r.verwijderd, verborgen: !!r.verborgen
 });
 
-/** Een rij uit gesprekken() → een gesprek voor de app. gebruikersnaam null = de ander heeft zijn account verwijderd. */
+/** Een rij uit gesprekken() → een gesprek voor de app. gebruikersnaam null = de ander heeft zijn account verwijderd, of het is een
+ *  groep (soort 'groep', migratie 24): die heeft een naam, en kan nog leeg zijn (laatste null). */
 export const naarGesprek = r => ({
   id: r.id, soort: r.soort, gebruikersnaam: r.gebruikersnaam ?? null, weergavenaam: r.weergavenaam ?? null,
   kanSturen: !!r.kan_sturen, ongelezen: r.ongelezen ?? 0, gelezenTot: getal(r.gelezen_tot) ?? 0,
-  anderGelezenTot: getal(r.ander_gelezen_tot) ?? 0,
-  laatste: {
-    volgnr: getal(r.laatste_volgnr), vanMij: !!r.laatste_van_mij, tekst: r.laatste_tekst ?? '', filmId: getal(r.laatste_film_id),
+  anderGelezenTot: getal(r.ander_gelezen_tot) ?? 0, gedempt: !!r.gedempt, moment: Date.parse(r.laatste_moment) || 0,
+  naam: r.naam ?? null, leden: r.leden ?? 0, gezichten: r.gezichten || [],   // alleen bij een groep
+  laatste: r.laatste_volgnr == null ? null : {
+    volgnr: getal(r.laatste_volgnr), vanMij: !!r.laatste_van_mij, gebruikersnaam: r.laatste_van ?? null, weergavenaam: r.laatste_van_naam ?? null, tekst: r.laatste_tekst ?? '', filmId: getal(r.laatste_film_id),
     verwijderd: !!r.laatste_verwijderd, verborgen: !!r.laatste_verborgen, moment: Date.parse(r.laatste_moment) || 0
   }
 });
@@ -37,7 +39,7 @@ export const naarGesprek = r => ({
 /** Het gesprek met een vriend (maakt het als het er nog niet is). → {ok, id} of {fout} */
 export const openGesprek = naam => veilig(async c => ({ ok: true, id: of(await c.rpc('open_gesprek', { naam })) }));
 
-/** Je gesprekken met minstens één bericht, nieuwste eerst. → {ok, lijst} of {fout} */
+/** Je gesprekken met minstens één bericht en al je groepen, nieuwste eerst. → {ok, lijst} of {fout} */
 export const haalGesprekken = () => veilig(async c => ({ ok: true, lijst: (of(await c.rpc('gesprekken')) || []).map(naarGesprek) }));
 
 /**

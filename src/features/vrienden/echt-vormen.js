@@ -15,8 +15,8 @@ const EIGEN_VANAF = 1e11;
 export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || '' }
 
 /** p = {gebruikersnaam, weergavenaam, status}; status = 'vrienden' | 'verstuurd' | 'binnen' | null (geen relatie). */
-export function persoonVan({ gebruikersnaam, weergavenaam, status = null }) {
-  if (!gebruikersnaam) return { id: WEG, naam: t('chat.verwijderdAccount'), gebruikersnaam: '', vriend: false, prive: false, status: null };
+export function persoonVan({ gebruikersnaam, weergavenaam, status = null, zonderNaam = 'chat.verwijderdAccount' }) {
+  if (!gebruikersnaam) return { id: WEG, naam: t(zonderNaam), gebruikersnaam: '', vriend: false, prive: false, status: null };
   return { id: gebruikersnaam, naam: weergavenaam || gebruikersnaam, gebruikersnaam, vriend: status === 'vrienden', prive: false, status };
 }
 
@@ -51,16 +51,16 @@ export const kijklijstVan = docs => docs.filter(d => d.watch && !d.custom && !d.
 export const reviewUitProfiel = v => ({ id: v.kb || v.id + '-' + v.at, filmId: v.id, custom: v.custom, titel: v.titel, r: v.r, moment: opDag(v.d, v.at), citaat: v.rev, kb: v.kb });
 
 /** De vaste kant van een bericht dat nog niet of niet meer bestaat, valt weg: verwijderd en verborgen hebben geen tekst.
- *  met = Persoon (de ander), kijkVan(persoonId, filmId) → {r, citaat} of null. */
+ *  met = Persoon (de ander, of in een groep wie het stuurde), kijkVan(persoonId, filmId) → {r, citaat} of null. */
 export const berichtVan = (b, met, kijkVan) => ({
   id: b.id, van: b.vanMij ? ikPersoon() : met, tekst: b.tekst, filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: null, moment: b.moment,
   status: b.status || 'ok', fout: b.fout || null, verwijderd: !!b.verwijderd, verborgen: !!b.verborgen, kijk: b.filmId ? kijkVan(b.vanMij ? 'jij' : met.id, b.filmId) : null
 });
-/** g = een gesprek uit chat/logic (gesprekkenStand). De film in de rij: alleen als het laatste bericht er een is, meer stuurt de server niet. */
-export function rijVan(g, met) {
+/** g = een gesprek uit chat/logic (gesprekkenStand); groep = Groep bij een groepschat, van = wie het laatste bericht stuurde. De film in de rij: alleen als het laatste bericht er een is, meer stuurt de server niet. */
+export function rijVan(g, met, { groep = null, van = met } = {}) {
   const l = g.laatste, filmId = l && !l.verwijderd && !l.verborgen ? l.filmId : null;
-  return { id: g.id, soort: 'twee', met, groep: null, moment: l?.moment || 0, ongelezen: g.ongelezen || 0, gedempt: false,
-    laatste: l ? berichtVan(l, met, () => null) : null, film: filmId ? { id: filmId, titel: titelVan(filmId) } : null };
+  return { id: g.id, soort: groep ? 'groep' : 'twee', met, groep, moment: l?.moment || g.moment || 0, ongelezen: g.ongelezen || 0, gedempt: !!g.gedempt,
+    laatste: l ? berichtVan(l, van, () => null) : null, film: filmId ? { id: filmId, titel: titelVan(filmId) } : null };
 }
 /** Tot welk moment de ander las. De server geeft een volgnummer, het scherm rekent in tijd. */
 export const gelezenMoment = (berichten, volgnr) => berichten.reduce((m, b) => (b.volgnr != null && b.volgnr <= volgnr ? Math.max(m, b.moment) : m), 0);

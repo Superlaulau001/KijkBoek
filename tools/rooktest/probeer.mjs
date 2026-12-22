@@ -36,7 +36,7 @@ const ver = await send('Browser.getVersion');
 await send('Emulation.setUserAgentOverride', { userAgent: ver.userAgent, acceptLanguage: taal === 'en' ? 'en-US,en' : 'nl-NL,nl' });
 // zonder account, net als rook.mjs: accounts uit via de vlaggen op afstand, zodat het inlogscherm er niet overheen ligt
 if (echtArg) {
-  const lees = p => readFileSync(new URL(p, import.meta.url), 'utf8'), stand = echtArg.slice(7), aan = ['accounts', 'vrienden', 'reviews', 'melden', ...(stand === 'zonder-chat' ? [] : ['chat'])];
+  const lees = p => readFileSync(new URL(p, import.meta.url), 'utf8'), stand = echtArg.slice(7), aan = ['accounts', 'vrienden', 'reviews', 'melden', ...(stand === 'zonder-chat' ? [] : ['chat']), ...(['zonder-chat', 'zonder-groepen'].includes(stand) ? [] : ['groepen'])];
   const vlaggen = [...aan.map(naam => ({ naam, aan: true, waarde: null })), { naam: 'tmdbServer', aan: false, waarde: null }, { naam: 'overzetten', aan: false, waarde: null }];
   await send('Network.enable'); await send('Network.setBlockedURLs', { urls: ['*supabase.co*'] });   // voor het geval de nepserver iets mist
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__nep=${JSON.stringify({ stand, vlaggen, demo: JSON.parse(lees('../../docs/ontwerp/demo.json')) })};localStorage.setItem('kb-vlaggen',JSON.stringify({at:Date.now(),rijen:window.__nep.vlaggen}));` });

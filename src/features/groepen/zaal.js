@@ -8,9 +8,12 @@ import { avatar } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { breedBeeld, addwBtn } from '../film/parts.js';
+import { bron } from '../vrienden/bron.js';
 import { zaalRijen, zaalHoogte } from './logic.js';
 
 const tk = (k, v) => t('groepen.' + k, v);
+/** Kun je naar iemand toe? In het echt naar elk lid (zo kun je vrienden worden), in het voorbeeld alleen naar je vrienden. */
+export const teOpenen = p => !p.jij && (p.vriend || !bron().voorbeeld);
 export const naamBij = p => (p.jij ? tk('Jij') : p.naam);
 /** De titel; een zelf toegevoegde film van een ander heeft die zelf getypt, dus door het woordfilter. */
 export const titelBij = a => a.titel ? (a.custom && !a.wie.jij ? maskeer(a.titel) : a.titel) : t('ui.onbekendeFilm');
@@ -28,7 +31,7 @@ function regel(s) {
   const f = s?.film; if (!f) return '';
   const p = s.wie, wie = esc(tk('wieWanneer', { naam: naamBij(p), w: fmtMoment(f.moment) })), d = !p.jij && !f.custom ? docOf(f.filmId) : null, mijn = d?.logs.length ? d.rating : null;
   const rechts = p.jij || f.custom ? '' : d?.logs.length ? (mijn ? `<span class="gjij">${tk('jij')} ${cijferTekst(mijn, { jij: true })}</span>` : '') : addwBtn(f.filmId);
-  return `<div class="gwat"><b>${esc(titelBij(f))}</b>${p.vriend && !p.jij ? `<button data-vriend="${esc(p.id)}">${wie}</button>` : `<span>${wie}</span>`}</div>${cijferTekst(f.r, { jij: p.jij, groot: true })}${rechts}`;
+  return `<div class="gwat"><b>${esc(titelBij(f))}</b>${teOpenen(p) ? `<button data-vriend="${esc(p.id)}">${wie}</button>` : `<span>${wie}</span>`}</div>${cijferTekst(f.r, { jij: p.jij, groot: true })}${rechts}`;
 }
 
 const stoel = (s, gekozen) => (s === null ? '<span class="zst leeg" aria-hidden="true"><i></i></span>'

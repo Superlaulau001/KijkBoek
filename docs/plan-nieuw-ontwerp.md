@@ -105,7 +105,7 @@ Zet per stap een vinkje met versie en datum.
 - [x] 8 Gesprek en Samen (12.7, 22 december 2026)
 - [x] 9 Groepen (12.8, 22 december 2026)
 - [x] 10 Echte versie (12.8, 22 december 2026)
-- [ ] 11 Echte groepen
+- [x] 11 Echte groepen (12.8, 22 december 2026)
 - [ ] 12 Afronden
 
 ## Eigen keuzes
@@ -145,13 +145,18 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 10: staan vrienden aan maar chat nog niet, dan is de tab alleen Activiteiten, met een knop om een vriend toe te voegen.
 - 10: "Kijkt het liefst op de eerste rij." (iemands zinnetje) staat boven de cirkels van Samen. In het voorbeeld heeft niemand er een.
 - 10: het echte werk is getest met een nepserver (`--echt`), niet met het testproject: dat mocht niet veranderd worden.
+- 11: geblokkeerde mensen die al samen in een groep zaten, blijven lid maar zien niets van elkaar.
+- 11: wie later bij een groep komt, ziet de eerdere berichten niet.
+- 11: gaat de laatste beheerder weg, dan wordt wie er het langst in zit beheerder.
+- 11: in een groep kun je op ieders naam tikken, ook als je geen vrienden bent; zo kun je iemand vragen.
+- 11: iemand uit de groep halen of beheerder maken kan de server, maar heeft nog geen knop (`docs/later.md`).
 
 ## Voor Laurens
 
 Wat akkoord of een blik van Laurens vraagt. Vul aan tijdens het bouwen.
 
 - `git push` van branch `fase1`.
-- Echte groepen uitrollen (migratie 24, eerst test en dan echt) en daarna de vlaggen.
+- Echte groepen uitrollen: migratie 24 en de Edge Function `meldingen-mail` (kent nu ook "groep"), eerst op het testproject en dan op het echte, en pas daarna de vlaggen.
 - Ontdek, Instellingen, inloggen en snel raten hebben alleen de nieuwe kleuren en letters. Wil Laurens daar ook ontwerpen voor?
 
 ## Eindverslag

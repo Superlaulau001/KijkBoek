@@ -5,13 +5,19 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { $ } from '../../core/dom.js';
-import { bron } from '../vrienden/bron.js';
+import { bron, opWijziging } from '../vrienden/bron.js';
 import { kiesStoel } from './zaal.js';
 import { zetNieuweGroep } from './nieuw-screen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
 const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f)) };
+
+// In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen (niet terwijl je een naam typt).
+opWijziging(wat => {
+  const d = topS(); if (wat || !d || bron().voorbeeld) return;
+  if (d.k === 'groep' || (d.k === 'groepMenu' && !d.hernoem)) keepTop();
+});
 
 registerAttrs({
   groep: (b, e, v) => naar({ k: 'groep', id: v }),
@@ -32,7 +38,8 @@ registerActions({
   groepOpnieuw: () => { const d = open('groep'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
   async groepMaak() {
     const d = open('nieuweGroep'); if (!d || d.bezig || !(d.groep ? d.leden.length : magMaken(d.naam, d.leden))) return;
-    d.bezig = true; const r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ naam: d.naam.trim(), leden: d.leden })); d.bezig = false;
+    d.bezig = true; d.nieuwId ??= crypto.randomUUID();   // nog eens proberen maakt geen tweede groep
+    const r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ id: d.nieuwId, naam: d.naam.trim(), leden: d.leden })); d.bezig = false;
     if (r.fout) return mis(r.fout);
     feedback('gelukt'); if (topS() !== d) return;
     if (d.groep) back(); else show({ k: 'groep', id: r.id }, { fresh: true });

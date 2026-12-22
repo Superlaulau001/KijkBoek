@@ -12,7 +12,8 @@
     "bericht": "Chatbericht",
     "profiel": "Profiel",
     "tmdb_review": "TMDB-review",
-    "lijst": "Lijst"
+    "lijst": "Lijst",
+    "groep": "Groep"
   },
   "aantal": {
     "one": "{n} melding",

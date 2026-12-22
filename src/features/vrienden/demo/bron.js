@@ -81,7 +81,7 @@ const ledenVan = g => g.leden.map(persoon);
 function groepVan(g) {
   const items = doenVan(new Set(g.leden)).filter(a => a.soort === 'gezien'), zaal = zaalVan(ledenVan(g), p => items.find(a => a.wie.id === p.id));
   const c = nu().gesprekken.find(x => x.groep === g.id);
-  return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), beheerder: g.beheerder, laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
+  return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), aantal: zaal.length, beheerder: g.beheerder, laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
 }
 const stemVan = s => s && { vraag: zeg(s.vraag), opties: s.opties.map(o => ({ filmId: o.filmId, titel: titelVan(o.filmId), stemmen: o.stemmen.map(persoon) })) };
 /** Wat deze persoon van een film vond, als dat bekend is (bij een film in een gesprek). */

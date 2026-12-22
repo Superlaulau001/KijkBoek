@@ -208,6 +208,6 @@ test('beheer: een gemelde TMDB-review opzoeken in de reviews van de film (zonder
 
 test('chat: verborgen berichten en het seintje daarvoor', () => {
   assert.equal(C.naarBericht({ id: 'x', volgnr: 1, tekst: '', verborgen: true }).verborgen, true);
-  assert.equal(C.naarGesprek({ id: 'g', laatste_verborgen: true }).laatste.verborgen, true);
+  assert.equal(C.naarGesprek({ id: 'g', laatste_volgnr: 4, laatste_verborgen: true }).laatste.verborgen, true);
   assert.deepEqual(leesSein({ event: 'verborgen', payload: { g: 'g1', v: 4 } }), { soort: 'verborgen', gesprek: 'g1', volgnr: 4 });
 });

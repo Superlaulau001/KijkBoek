@@ -47,6 +47,18 @@
     "niet-gevonden": "Deze groep bestaat niet (meer).",
     "offline": "Geen internet. Probeer het zo nog eens.",
     "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
-    "onbekend": "Er ging iets mis. Probeer het nog eens."
+    "onbekend": "Er ging iets mis. Probeer het nog eens.",
+    "geen-vriend": "Je kunt alleen je eigen vrienden erbij zetten.",
+    "geen-beheerder": "Alleen een beheerder van de groep kan dit.",
+    "naam": "Deze naam kan niet. Kies een andere.",
+    "leeg": "Kies minstens één vriend.",
+    "vol": "In een groep passen 100 mensen.",
+    "te-veel-groepen": "Je hebt het hoogste aantal groepen bereikt.",
+    "niet-samen": "Deze mensen kunnen niet samen in een groep.",
+    "geschorst": "Je account is geschorst. Je kunt dit nu niet doen.",
+    "verborgen": "De naam van deze groep is verborgen door de moderatie.",
+    "niet-beschikbaar": "Groepen zijn nog niet beschikbaar.",
+    "jezelf": "Dat ben je zelf.",
+    "ongeldig": "Er ging iets mis. Probeer het nog eens."
   }
 }

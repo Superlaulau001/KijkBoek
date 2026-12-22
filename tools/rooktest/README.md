@@ -38,13 +38,13 @@ Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `scherme
 
 ### De echte versie van Vrienden bekijken
 
-De vlaggen voor vrienden, chat en reviews staan uit. Met `--echt` zet `probeer.mjs` ze aan, alleen in die ene test-Chrome, en antwoordt een nepserver (`webkit/nepserver.js` met `webkit/nepvrienden.js`, mensen en berichten uit `docs/ontwerp/demo.json`). Verzoeken naar Supabase worden geblokkeerd; filmgegevens komen gewoon van TMDB.
+De vlaggen voor vrienden, chat, groepen en reviews staan uit. Met `--echt` zet `probeer.mjs` ze aan, alleen in die ene test-Chrome, en antwoordt een nepserver (`webkit/nepserver.js` met `webkit/nepvrienden.js`, mensen en berichten uit `docs/ontwerp/demo.json`). Verzoeken naar Supabase worden geblokkeerd; filmgegevens komen gewoon van TMDB.
 
 ```sh
 node tools/rooktest/probeer.mjs http://localhost:5173/ <backup> <stappen.mjs> --echt --foto=<map>
 ```
 
-Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst` en `--echt=zonder-chat`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen.
+Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst` `--echt=zonder-chat` en `--echt=zonder-groepen`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen, of `__nep.groepBericht('Zondagfilm', 'sara_kijkt', 'Hoi')` in een groep.
 
 ## Opstart meten
 

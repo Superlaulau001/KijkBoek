@@ -1,7 +1,6 @@
 // De echte bron van Vrienden (flags.vrienden en een account): zet wat de server geeft om naar dezelfde vormen als het voorbeeld
 // (demo/bron.js), zodat de schermen niet weten welke van de twee het is. Ophalen en onthouden gebeurt in de logica hieronder; een vraag
 // start het ophalen als dat nodig is en geeft meteen wat er al is. Komt er iets binnen, dan hoort opWijziging dat.
-import { flags } from '../../flags.js';
 import { docOf } from '../../core/films.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import * as L from './echt-logic.js';
@@ -9,18 +8,19 @@ import * as A from './activiteit-logic.js';
 import * as P from './profielvan-logic.js';
 import * as C from '../chat/logic.js';
 import { vriendenOnder } from '../reviews/logic.js';
+import * as G from '../groepen/echt-bron.js';
 import { WEG, persoonVan, activiteitVan, reviewVan, lijstVorm, gezienVan, kijklijstVan, reviewUitProfiel, berichtVan, rijVan, gelezenMoment } from './echt-vormen.js';
 
 export const voorbeeld = false;
 /** Welke delen er zijn. */
-export const kan = () => ({ chat: C.chatAan(), groepen: C.chatAan() && flags.groepen });
+export const kan = () => ({ chat: C.chatAan(), groepen: G.groepenAan() });
 
 const luisteraars = [];
 export const opWijziging = fn => { luisteraars.push(fn) };
 /** wat: 'film' = reviews onder een film, 'zoek' = zoeken naar mensen, 'persoon' = iemands profiel of jullie relatie, anders de rest. */
 const meld = wat => luisteraars.forEach(f => f(wat));
 const klaar = () => meld(), film = () => meld('film'), zoekKlaar = () => meld('zoek'), wie = () => meld('persoon');
-C.opWijziging(klaar);
+C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
 
 // ---------- vragen ----------
 /** Mag je erin: 'geen-profiel' vult de hele tab. fout = de lijst is er, maar bijwerken lukte niet. */
@@ -45,11 +45,12 @@ export function activiteiten() {
   const s = A.activiteitStand(); return { ...s, items: s.items.map(activiteitVan) };
 }
 
+const rij = g => (g.soort === 'groep' ? G.groepRij(g) : rijVan(g, met(g)));
 const met = g => persoonVan({ ...g, status: g.gebruikersnaam ? L.persoon(g.gebruikersnaam).status : null });
 export function gesprekken() {
   if (!C.chatAan()) return { stand: 'ok', lijst: [], fout: null };
   C.laadGesprekken();
-  const s = C.gesprekkenStand(); return { ...s, lijst: s.lijst.map(g => rijVan(g, met(g))) };
+  const s = C.gesprekkenStand(), aan = G.groepenAan(); return { ...s, lijst: s.lijst.filter(g => aan || g.soort !== 'groep').map(rij) };
 }
 /** Wat deze persoon van een film vond: alleen als zijn films al geladen zijn (daar halen we ze niet voor op). */
 function kijkVan(wie, filmId) {
@@ -60,8 +61,8 @@ function kijkVan(wie, filmId) {
 export function gesprek(id) {
   const s = C.berichtenStand(id), i = C.infoVan(id), g = C.gesprekkenStand().lijst.find(x => x.id === id);
   if (s.stand === 'fout' && s.fout === 'niet-gevonden') return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
-  const ander = i && met(i), info = g ? rijVan(g, met(g)) : ander ? { id, soort: 'twee', met: ander, groep: null, moment: 0, ongelezen: 0, gedempt: false, laatste: null, film: null } : null;
-  return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, ander || persoonVan({}), kijkVan)) };
+  const inGroep = i?.soort === 'groep', ander = i && !inGroep && met(i), info = g ? rij(g) : ander ? { id, soort: 'twee', met: ander, groep: null, moment: 0, ongelezen: 0, gedempt: false, laatste: null, film: null } : null;
+  return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? G.zender(b) : ander || persoonVan({}), kijkVan)) };
 }
 /** Een gesprek ophalen of bijwerken (het scherm vraagt dit bij het openen). */
 export const laadGesprek = id => { C.laadGesprekken(); return C.laadBerichten(id) };
@@ -84,9 +85,7 @@ export function laatsteFilm(id) {
   return d ? { filmId: d.id, titel: d.titel || activiteitVan({ soort: 'kijkbeurt', filmId: d.id }).titel } : null;
 }
 export const overFilm = filmId => vriendenOnder('m' + filmId, film).map(r => reviewVan(r, filmId));
-// Groepen: stap 11.
-export const groepen = () => ({ stand: 'ok', lijst: [] });
-export const groep = () => ({ stand: 'weg', groep: null, zaal: [], items: [], meer: false });
+export { groepen, groep, laadGroep, meerGroep, maakGroep, voegToe, hernoem, demp, verlaat, groepenOpnieuw } from '../groepen/echt-bron.js';
 
 // ---------- mensen zoeken ----------
 export const ZOEK_VANAF = 3;
@@ -120,4 +119,5 @@ export const stuur = (id, { tekst = '', filmId = null }) => C.stuur(id, { tekst:
 export const opnieuwSturen = (id, berichtId) => C.opnieuw(id, berichtId);
 export const verwijder = (id, berichtId) => C.verwijder(id, berichtId);
 export const gelezen = id => C.markeerGelezen(id);
+// Stemmen over een film kan in het echt nog niet (docs/later.md).
 export const stem = () => Promise.resolve({ fout: 'niet-beschikbaar' });

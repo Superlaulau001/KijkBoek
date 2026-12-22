@@ -12,8 +12,9 @@ import { svg } from '../../ui/icon.js';
 import { bron } from '../vrienden/bron.js';
 import { ikPersoon } from '../vrienden/ik.js';
 import { mensRij } from '../chat/nieuw-screen.js';
+import { meldKnop } from '../melden/screen.js';
 import { magMaken, NAAM_MAX } from './logic.js';
-import { naamBij } from './zaal.js';
+import { naamBij, teOpenen } from './zaal.js';
 
 const tk = (k, v) => t('groepen.' + k, v);
 const naamVeld = (id, waarde) => `<input class="gnaam" id="${id}" type="text" maxlength="${NAAM_MAX}" placeholder="${tk('naam')}" aria-label="${tk('naam')}" value="${esc(waarde || '')}" autocomplete="off" enterkeyhint="done">`;
@@ -42,11 +43,11 @@ const doeRij = (icoon, attr, tekst, rechts = '') => `<button class="nrij" ${attr
 export function drawGroepMenu(d) {
   const g = bron().groep(d.id).groep; if (!g) return openSheet(`${kopBalk({ titel: tk('groep') })}<p class="vstand">${tk('weg')}</p>`, { kaal: true, tabs: true });
   const naam = maskeer(g.naam);
-  const lid = p => (p.vriend && !p.jij ? mensRij(p, 'data-vriend', svg('chev', 2.2)) : `<li class="nrij">${avatar(p.naam, p.id, { maat: 46, jij: p.jij })}<span><b>${esc(naamBij(p))}</b></span></li>`);
+  const lid = p => (teOpenen(p) ? mensRij(p, 'data-vriend', svg('chev', 2.2)) : `<li class="nrij">${avatar(p.naam, p.id, { maat: 46, jij: p.jij })}<span><b>${esc(naamBij(p))}</b></span></li>`);
   openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: tk('mensen', { n: g.leden.length }) })}<div class="kiesvak">
     ${d.hernoem ? `${naamVeld('g-hernoem', d.naam ?? g.naam)}<div class="acts">${button({ label: tk('bewaar'), act: 'groepHernoem', variant: 'pri' })}</div>` : ''}
     <div class="ndoen">${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
       ${doeRij('quote', `data-act="groepDemp" role="switch" aria-checked="${!!g.gedempt}"`, tk('demp'), `<i class="gvink">${svg('check', 3)}</i>`)}</div>
-    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}</div>`}
+    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}
     ${sectieKop(tk('leden'), `<span>${g.leden.length}</span>`)}<ul class="nlijst">${g.leden.map(lid).join('')}</ul></div>`, { kaal: true, tabs: true });
 }
