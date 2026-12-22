@@ -23,6 +23,6 @@ export function kopHtml() {
 export function drawKopKeuze() {
   const nu = gekozenKop()?.id, L = kopKeuzes();
   openSheet(`<h3 class="mq">${t('profiel.kiesJeBeeld')}</h3><div class="sub">${t(L.length ? 'profiel.kiesUitleg' : 'profiel.kiesLeeg')}</div>
-  <button class="kauto${nu ? '' : ' aan'}" data-kop="" aria-pressed="${!nu}"><span><b>${t('profiel.automatisch')}</b><small>${t('profiel.automatischUitleg')}</small></span>${nu ? '' : svg('check', 2.4)}</button>
+  <button class="kauto${nu ? '' : ' aan'}" data-kop="auto" aria-pressed="${!nu}"><span><b>${t('profiel.automatisch')}</b><small>${t('profiel.automatischUitleg')}</small></span>${nu ? '' : svg('check', 2.4)}</button>
   <div class="kkies">${L.map(x => `<button class="${x.id === nu ? 'aan' : ''}" data-kop="${x.id}" aria-pressed="${x.id === nu}"><span class="po">${x.b ? pimg(x.b, 'w780') : ''}</span><b>${esc(x.t)}</b></button>`).join('')}</div>`, { tall: true });
 }
