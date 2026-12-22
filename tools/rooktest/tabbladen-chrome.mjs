@@ -36,7 +36,7 @@ async function antwoordVan(wereld, req) {
 }
 
 // ---- hulpjes in de pagina ----
-const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),click:s=>{const e=document.querySelector(s);if(!e)throw new Error('geen knop: '+s);e.click()},
+export const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.querySelector(s),click:s=>{const e=document.querySelector(s);if(!e)throw new Error('geen knop: '+s);e.click()},
   tot:async(f,ms=6000)=>{const t0=Date.now();for(;;){const v=await f();if(v)return v;if(Date.now()-t0>ms)throw new Error('duurde te lang: '+f);await __r.w(30)}},
   film:id=>{const d=__kb.store.films.get('m'+id);return d?{cijfer:d.rating,kijklijst:!!d.watch,fav:!!d.fav,beurten:d.logs.map(l=>[l.d,l.r,l.rev||''])}:null},
   open:async id=>{__kb.navigate('film',{id});await __r.tot(()=>document.querySelector('#panel .fkb'));await __r.w(250)},
