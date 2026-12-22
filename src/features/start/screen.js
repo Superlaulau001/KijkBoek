@@ -1,24 +1,32 @@
-// Startpagina (tab 'zoek'): de Top 10 van deze week, daaronder rijen om opzij te schuiven (planken.js): favorites, nieuw op je
-// diensten, de bioscoop, binnenkort, 'Lijkt op …', 'Voor jou vandaag' en je maand.
+// Startpagina (tab 'zoek'): de Top 10 van deze week, met daaronder het vel postzegels van Fillem favorites (vel.js).
 // Andere features kunnen kaarten toevoegen met registerHomeCard (nu gebruikt niemand dat).
 import { APP_NAME } from '../../app.config.js';
 import { flags } from '../../flags.js';
-import { zetRijen } from '../../core/dom.js';
+import { $, zetRijen } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
-import { recentFilms, zonderTmdb } from './logic.js';
-import { startPlanken, laatstLijst } from './planken.js';
+import { kalenderWeek, weekNr } from '../../core/tijd.js';
+import { ietsGezien, recentFilms } from './logic.js';
+import { velNu } from './vellen.js';
 import { topTienHtml } from './top10.js';
+import { velHtml, zetZegels } from './vel.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { sectieKop } from '../../ui/balk.js';
+import { filmRow } from '../film/parts.js';
 
 const cards = [];
 /** Kaart op de startpagina, bovenaan. order: laag = hoger op de pagina. fn() → html of ''. */
 export const registerHomeCard = (fn, order = 50) => { cards.push({ fn, order }); cards.sort((a, b) => a.order - b.order) };
 
 const welkom = () => `<div class="empty">${mascotte({ staat: 'rust', ...(flags.maatjeGroet ? {} : { actie: 'hallo', eenKeer: 'welkom' }) })}<b>${t('start.welkom', { app: APP_NAME })}</b>${t('start.welkomUitleg')}</div>`;
+/** Zonder TMDB of zonder internet met niets bewaard: een gewone lijst met wat je laatst zag. */
+const laatstLijst = () => sectieKop(t('start.laatstGezien')) + `<ul class="list">${recentFilms(6).map(d => filmRow({ id: d.id, t: d.t, custom: d.custom })).join('')}</ul>`;
+/** Het vel van deze week. Zonder verbinding kan het een ouder vel zijn: dan alleen zijn weeknummer. */
+const favorieten = ({ week }) => velHtml(t('start.favorites'), `<h2>${t('start.favorites')}</h2><span>${t('start.kleinGoed')}</span>`,
+  `<span>${t('start.week', { n: kalenderWeek(week) })}</span>${week === weekNr() ? `<span>${t('start.nieuwVel')}</span>` : ''}`);
 
 export function viewHome(m) {
-  const kaarten = cards.map(c => c.fn()).join(''), nieuw = !recentFilms(1).length;
-  if (zonderTmdb()) return zetRijen(m, kaarten + (nieuw ? welkom() : laatstLijst()), {});
-  const planken = startPlanken();
-  zetRijen(m, kaarten + topTienHtml() + (nieuw ? welkom() : '') + planken.html, planken.rijen);
+  const kaarten = cards.map(c => c.fn()).join(''), top = topTienHtml(), vel = velNu();
+  const midden = !ietsGezien() ? welkom() : top || vel ? '' : laatstLijst();
+  zetRijen(m, kaarten + top + midden + (vel ? favorieten(vel) : ''), {});
+  if (vel) zetZegels($('.velrij', m), vel);
 }

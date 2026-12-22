@@ -17,8 +17,7 @@ import { laatstGezien } from '../dagboek/logic.js';
 import { dagboekDeel } from '../dagboek/screen.js';
 import { kijklijstDeel } from '../kijklijst/screen.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
-import { favFilms } from '../start/foryou.js';
-import { DELEN, profileStats, makers, myFilms, years } from './logic.js';
+import { DELEN, favFilms, profileStats, makers, myFilms, years } from './logic.js';
 import { kopHtml } from './kop.js';
 import { cijfersBlok } from './cijfers.js';
 

@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, isImportZoek, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
-import { compactFilm, compactZoek } from '../supabase/functions/tmdb/compact.js';
+import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, isImportZoek, isVolleFilm, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
+import { compactFilm, compactZoek, compleet } from '../supabase/functions/tmdb/compact.js';
 import { maakTmdbFunctie, cors } from '../supabase/functions/tmdb/functie.js';
 import { maakInstantiegeheugen } from '../supabase/functions/tmdb/instantiegeheugen.js';
 import { verversNa as appVerversNa, DAG, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
@@ -54,7 +54,7 @@ const persoon = (id, naam, extra) => ({ id, name: naam, profile_path: '/p' + id 
 const aanbieder = (id, naam, prio) => ({ provider_id: id, provider_name: naam, logo_path: '/l' + id + '.png', display_priority: prio });
 const ruw = {
   id: 4242, title: 'De Verzonnen Film', original_title: 'The Made-up Film', release_date: '2019-04-01', poster_path: '/a.jpg',
-  backdrop_path: '/b.jpg', vote_average: 7.36, vote_count: 1234, runtime: 101, overview: 'Made-up overview.', adult: false,
+  backdrop_path: '/b.jpg', vote_average: 7.36, vote_count: 1234, runtime: 101, overview: 'Made-up overview.', adult: false, origin_country: ['FI', 'SE'],
   budget: 1e6, revenue: 2e6, tagline: 'x', homepage: 'https://example.invalid', production_companies: [{ id: 1, name: 'X' }],
   genres: [{ id: 18, name: 'Drama' }, { id: 35, name: 'Comedy' }],
   translations: { translations: [
@@ -78,11 +78,20 @@ const zonderAt = ({ m, recs }) => { const z = x => { const { at, ...rest } = x; 
 test('compact: de app haalt er precies hetzelfde uit als uit het volledige antwoord', () => {
   assert.deepEqual(zonderAt(fullOf(compactFilm(ruw))), zonderAt(fullOf(ruw)));
   const { m } = fullOf(ruw);   // de vergelijking zegt niets als fullOf zelf iets mist
-  assert.equal(m.rec.length, 12); assert.equal(m.dir.length, 2); assert.equal(m.cast.length, 10); assert.equal(m.ovt.nl, 'Verzonnen beschrijving.');
+  assert.equal(m.rec.length, 12); assert.equal(m.dir.length, 2); assert.equal(m.cast.length, 10); assert.equal(m.ovt.nl, 'Verzonnen beschrijving.'); assert.equal(m.land, 'FI', 'het eerste land');
   assert.deepEqual(m.wp.flat.map(p => p[0]), [119, 8]); assert.deepEqual(m.wp.free.map(p => p[0]), [300]); assert.equal(m.tr, 'k', 'een trailer gaat voor een teaser');
   const kort = { ...ruw }; for (const k of ['translations', 'credits', 'watch/providers', 'videos', 'recommendations']) delete kort[k];
   const { at, ...a } = metaOf(compactFilm(kort)), { at: at2, ...b } = metaOf(kort); void at; void at2;
   assert.deepEqual(a, b, 'zonder extra\'s: metaOf gelijk');
+});
+
+test('land: TMDB weet het niet = leeg, en een antwoord van vóór het land erbij kwam = nog niet bekend', () => {
+  const zonder = { ...ruw }; delete zonder.origin_country;
+  assert.equal('land' in fullOf(zonder).m, false, 'oude server: de app weet dat het nog kan komen');
+  assert.equal(fullOf(compactFilm(zonder)).m.land, '', 'nieuwe server: er is geen land');
+  assert.equal(compleet(compactFilm(zonder)), true); assert.equal(compleet(zonder), false); assert.equal(compleet(null), false);
+  assert.equal(isVolleFilm('/movie/550?append_to_response=credits&language=en-US'), true);
+  assert.equal(isVolleFilm('/movie/550?language=en-US'), false); assert.equal(isVolleFilm('/discover/movie?page=1'), false);
 });
 
 test('compact: alleen nl + en, alleen NL + US, kleiner', () => {
@@ -237,6 +246,20 @@ test('bundel: cache, TMDB, dubbele en verboden verzoeken; token in de header, ni
   assert.equal(db.log.geschreven.length, 1);
   assert.equal(db.log.geschreven[0].geldig_tot - db.log.geschreven[0].at, 6 * DAG);
   assert.deepEqual(db.log.geteld, [{ aanroepen: 1, verzoeken: 4, uitCache: 1, naarTmdb: 1 }]);
+});
+
+test('een volledige film die bewaard is zonder land: opnieuw bij TMDB, daarna weer gewoon uit de cache', async () => {
+  const pad = '/movie/4242', params = { append_to_response: 'credits', language: 'en-US' }, k = sleutelVan(controleer({ pad, params }));
+  const oud = compactFilm(ruw); delete oud.origin_country;
+  const db = nepDb({ cache: new Map([[k, { data: oud, at: 9e11, geldig_tot: 2e12 }], ['/movie/4242?language=en-US', { data: { id: 4242 }, at: 9e11, geldig_tot: 2e12 }]]) });
+  const { f, tmdb, klussen } = maak({ db });
+  const { antwoorden: a } = await (await f(vraag({ verzoeken: [{ pad, params }, { pad, params: { language: 'en-US' } }] }))).json();
+  assert.deepEqual(a[0].data.origin_country, ['FI']); assert.equal(a[0].at, 1e12);
+  assert.equal(a[1].at, 9e11, 'zonder extra\'s: gewoon uit de cache'); assert.equal(tmdb.urls.length, 1);
+  await Promise.all(klussen);
+  assert.deepEqual(db.cache.get(k).data.origin_country, ['FI'], 'en zo bewaard');
+  const twee = maak({ db }); await twee.f(vraag({ verzoeken: [{ pad, params }] }));
+  assert.equal(twee.tmdb.urls.length, 0);
 });
 
 test('TMDB-fouten gaan per verzoek terug en komen niet in de cache', async () => {

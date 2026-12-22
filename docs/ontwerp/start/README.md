@@ -6,13 +6,14 @@ Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te pl
 
 - De **Top 10** blijft precies zoals hij nu in de app staat.
 - Eronder komt één vel postzegels met **Fillem favorites**. Alle andere rijen met films gaan weg, ook "Je maand".
-- De zinnen "Je zag er 4 uit deze top 10" (ook "Je zag er nog geen…") en "Je zag er 2 van dit vel" komen er **niet** in. De knoppen "Snel cijfers geven" en "Vorige vellen" blijven rechts staan.
+- De zinnen "Je zag er 4 uit deze top 10" (ook "Je zag er nog geen…") en "Je zag er 2 van dit vel" komen er **niet** in.
+- De knop "Snel cijfers geven" onder de Top 10 gaat ook weg (dat besloot Laurens bij de opdracht, na de schetsen). Alleen **"Vorige vellen"** blijft rechts staan.
 - Verder bouwen zoals getekend.
 
 ## Stand
 
 - [x] 0. Ontwerp gekozen en hier neergezet
-- [ ] 1. Het vel op Start, de oude rijen weg
+- [x] 1. Het vel op Start, de oude rijen weg
 - [ ] 2. De zegel los van het vel: lezen, cijfer geven, kijklijst
 - [ ] 3. Vorige vellen
 - [ ] 4. Nalopen, documenten bijwerken, versie ophogen
@@ -68,7 +69,7 @@ De Top 10 in deze HTML is een kopie van de oude schets. Neem daar niets uit over
 ## Stap 1: het vel op Start
 
 - Het vel onder de Top 10, met de drie standen. Tijdens laden plaatshouders in dezelfde maten; geen verbinding en niets bewaard: het oude gedrag (`laatstLijst`). Welkom voor nieuwe gebruikers blijft.
-- De twee zinnen weg, de knop rechts.
+- De twee zinnen weg, en ook de knop "Snel cijfers geven".
 - De oude rijen weg, met alles wat alleen daarvoor bestond: ophalen, `meerFilms`, `RIJ`, teksten, CSS en tests. Kijk met grep of iets nog ergens anders gebruikt wordt (`seizoenen.js`, `zetRijen`, `data-wrapped`). Diensten kiezen blijft bereikbaar via Kijklijst en Instellingen. De oude bewaarde lijsten (`kb-t-home-new`, `-cinema`, `-soon`, `-season`) kunnen bij `OUDE_SLEUTELS` in `core/tmdb/bewaar.js`. Raak geen andere opslag aan.
 
 ## Stap 2: de zegel los

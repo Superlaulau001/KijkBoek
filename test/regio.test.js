@@ -13,7 +13,7 @@ const { setSetting, regio } = await import('../src/core/settings.js');
 const { tmdbRegion } = await import('../src/core/tmdb/client.js');
 const { appTZ, appWeek } = await import('../src/core/tijd.js');
 const { isGenoeg } = await import('../src/core/tmdb/map.js');
-const { t, inLand, landNaam } = await import('../src/core/i18n/index.js');
+const { t, inLand, landNaam, landKort } = await import('../src/core/i18n/index.js');
 const { certParams } = await import('../src/features/zoeken/cert.js');
 const { provList, provKey } = await import('../src/core/diensten.js');
 
@@ -59,6 +59,15 @@ test('teksten met het land, met lidwoord waar nodig', () => {
   setSetting('taal', 'en');
   assert.equal(inLand(), 'in the Netherlands'); assert.equal(landNaam('US'), 'United States');
   metUS(() => assert.equal(inLand(), 'in the United States'));
+  setSetting('taal', 'nl');
+});
+
+test('korte landnamen voor op een postzegel, ook van landen die er niet meer zijn', () => {
+  setSetting('taal', 'nl');
+  assert.deepEqual(['US', 'GB', 'JP', 'SU', 'YU', 'XG', 'XC'].map(landKort), ['VS', 'VK', 'Japan', 'USSR', 'Joegoslavië', 'DDR', 'Tsjecho-Slowakije']);
+  setSetting('taal', 'en');
+  assert.deepEqual(['US', 'GB', 'JP', 'XC', 'BA'].map(landKort), ['US', 'UK', 'Japan', 'Czechoslovakia', 'Bosnia']);
+  assert.deepEqual([undefined, '', 'QQ', 'onzin'].map(landKort), ['', '', '', ''], 'onbekend: niets');
   setSetting('taal', 'nl');
 });
 

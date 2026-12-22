@@ -13,8 +13,8 @@
 // - Inpakken (gzip) doet Supabase zelf al voor elk antwoord als de app erom vraagt (gemeten op 11 december).
 // - Tellen (tmdb_teller) per instantie bij elkaar: hooguit eens per 10 s één databasevraag, niet één per aanroep.
 // - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'}, het geheugen leeg en geen verzoek naar TMDB.
-import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isImportZoek, inDatabase, MAX_VERZOEKEN } from './regels.js';
-import { compactFilm, compactZoek } from './compact.js';
+import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isVolleFilm, isImportZoek, inDatabase, MAX_VERZOEKEN } from './regels.js';
+import { compactFilm, compactZoek, compleet } from './compact.js';
 import { maakRem } from './rem.js';
 import { maakInstantiegeheugen } from './instantiegeheugen.js';
 
@@ -125,6 +125,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     if (uit.status === 'fulfilled' && uit.value) { geheugen.wis(); return antwoord(503, { fout: 'tmdb-uit' }) }
     if (cacheUit.status === 'fulfilled') {
       for (const [k, r] of cacheUit.value) {
+        if (isVolleFilm(k) && !compleet(r.data)) continue;   // bewaard toen er nog een veld ontbrak: opnieuw ophalen
         const tekst = JSON.stringify(r.data);
         klaar.set(k, { status: 200, tekst, at: r.at });
         geheugen.zet(k, tekst, r.at, r.tot);

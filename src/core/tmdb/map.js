@@ -7,6 +7,7 @@ const ophaal=j=>(Number.isFinite(j._at)&&j._at>0&&j._at<=Date.now()?j._at:Date.n
 export const metaOf=j=>({id:j.id,t:j.title||j.original_title||'',ot:j.original_title||'',y:(j.release_date||'').slice(0,4),p:j.poster_path||'',b:j.backdrop_path||'',va:Math.round((j.vote_average||0)*10)/10,vc:j.vote_count||0,at:ophaal(j)});
 export function fullOf(j){
   const m=metaOf(j);m.full=1;m.rt=j.runtime||0;m.g=(j.genres||[]).map(g=>g.name);m.ov=j.overview||'';
+  if(j.origin_country)m.land=j.origin_country[0]||'';   // land van herkomst ('NL'), '' = TMDB weet het niet; ontbreekt = opgehaald toen de server het nog niet meegaf
   if(j.translations)m.ovt={en:j.overview||'',nl:nlBeschrijving(j.translations)};   // beide talen: wisselen haalt niets opnieuw op
   const cr=j.credits||{};
   m.dir=(cr.crew||[]).filter(c=>c.job==='Director').map(c=>[c.id,c.name,c.profile_path||'']);

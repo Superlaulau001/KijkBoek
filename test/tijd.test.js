@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appWeek, dayRng, shuffle } from '../src/core/tijd.js';
-import { seasonNow } from '../src/core/seizoenen.js';
+import { appWeek, weekNr, kalenderWeek, dayRng, shuffle } from '../src/core/tijd.js';
 import { setSetting } from '../src/core/settings.js';
 setSetting('taal', 'nl');
 
@@ -20,11 +19,11 @@ test('dayRng: zelfde seed geeft dezelfde reeks', () => {
   assert.deepEqual(shuffle([1, 2, 3, 4, 5], dayRng('x')).sort(), [1, 2, 3, 4, 5]);
 });
 
-test('seasonNow kiest het seizoen bij de datum', () => {
-  assert.equal(seasonNow(new Date(2026, 11, 20)).k, 'kerst');
-  assert.equal(seasonNow(new Date(2026, 11, 27)), null);
-  assert.equal(seasonNow(new Date(2026, 9, 15)).k, 'halloween');
-  assert.equal(seasonNow(new Date(2026, 1, 10)).k, 'date');
-  assert.equal(seasonNow(new Date(2026, 6, 1)).kw, 'summer');
-  assert.equal(seasonNow(new Date(2026, 6, 1)).t, 'Zomer');
+test('kalenderWeek: het gewone weeknummer, ook rond de jaarwisseling', () => {
+  const op = (j, m, d) => kalenderWeek(weekNr(Date.UTC(j, m - 1, d, 12)));
+  assert.equal(op(2026, 1, 5), 2);
+  assert.equal(op(2026, 12, 21), 52); assert.equal(op(2026, 12, 27), 52, 'zondag hoort bij de week die maandag begon');
+  assert.equal(op(2026, 12, 28), 53); assert.equal(op(2027, 1, 3), 53);
+  assert.equal(op(2027, 1, 4), 1); assert.equal(op(2027, 12, 27), 52);
+  assert.equal(op(2025, 12, 29), 1); assert.equal(op(2025, 12, 28), 52);
 });

@@ -28,6 +28,15 @@
       "NL": "in Nederland",
       "US": "in de Verenigde Staten"
     },
+    "land": {
+      "AE": "VAE",
+      "BA": "Bosnië",
+      "DO": "Dom. Rep.",
+      "SU": "USSR",
+      "XC": "Tsjecho-Slowakije",
+      "XG": "DDR",
+      "YU": "Joegoslavië"
+    },
     "tmdbUit": "Filmgegevens zijn op dit moment niet beschikbaar. Je eigen films en cijfers blijven gewoon staan.",
     "werkBij": "Er is een nieuwe versie. Werk de app bij om alles te kunnen blijven gebruiken."
   },
@@ -49,7 +58,6 @@
     "kerstSub": "Films voor de feestdagen",
     "halloweenSub": "Griezelen in oktober",
     "valentijnSub": "Romantisch en luchtig",
-    "zomerSub": "Zon, vakantie en avontuur",
     "oudnieuw": "Oud en nieuw",
     "oudnieuwSub": "Films voor de jaarwisseling",
     "pasen": "Pasen",

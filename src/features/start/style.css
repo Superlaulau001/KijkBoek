@@ -1,5 +1,6 @@
-/* Start: de Top 10 met grote cijfers, en rijen met affiches zonder titel. */
+/* Start: de Top 10 met grote cijfers, en het vel postzegels van Fillem favorites. */
 #main > #v-zoek { padding-top: 18px; padding-bottom: 34px; }
+/* een affiche als knop, zonder titel (film/parts.js, afficheKnop); ook op andere schermen */
 .affk { position: relative; display: block; width: 100%; min-width: 0; text-align: left; }
 /* binnen het affiche, anders wordt een rij net te hoog en schuift hij ook op en neer */
 .affk > .vo { bottom: 0; }
@@ -22,24 +23,41 @@
 .ttp { position: absolute; right: 0; top: 0; width: calc(var(--p) * var(--u)); border-radius: 7px; box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
 .ttp .po { width: 100%; height: calc(var(--h) * var(--u)); }
 .n1 .po { border-radius: 7px; }
-.ttonder { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-2); margin-top: 6px; }
-.ttonder button { flex: none; min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; }
-.ttonder + .skop { margin-top: 14px; }
 
-/* Rij affiches die vrij uitrolt. groot = favorites */
+/* Rij affiches die vrij uitrolt (jaaroverzicht) */
 .hscroll.prij { gap: 8px; padding-bottom: 0; }
 .prij > * { flex: none; width: 104px; }
-.prij.groot { gap: 10px; } .prij.groot > * { width: 128px; } .prij.groot .po { border-radius: 6px; }
-.prij > .metdag { width: max(104px, 6.1rem); }   /* bij grote letters past de datum anders niet */
-/* Voor jou vandaag: hier staan de titel en waarom er wel bij */
-.prij > .rec { width: 110px; } .rec > button:first-child { display: block; width: 100%; text-align: left; }
-.metdag p { margin: 0 0 6px; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.2; white-space: nowrap; }
-.skop .vanjou { color: var(--kleur-jij); }
 
-/* Je maand: een strook van hooguit zeven beelden, met je aantal en je gemiddelde */
-.maand { display: block; width: 100%; text-align: left; }
-.strook { display: flex; gap: 3px; height: 92px; border-radius: var(--radius-md); overflow: hidden; background: var(--kleur-vlak-2); }
-.strook img { display: block; flex: 1; min-width: 0; width: 0; height: 100%; object-fit: cover; }
-.mregel { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin-top: 10px; }
-.mregel > b { font-weight: 500; font-size: var(--tekst-lg); }
-.mregel > span { flex: none; color: var(--kleur-tekst-zacht); } .mregel > span b { color: var(--kleur-jij); }
+/* Een vel met drie bij drie postzegels (vel.js): licht papier, donkere inkt, rechte hoeken. --u = de maten van een scherm van 390
+   (vak van 324 breed) omgerekend naar dit scherm; alleen de letters onder een poster en in een gat volgen de letterinstelling. */
+.vel { margin-top: 28px; padding: 0 13px; background: var(--zegel-papier); color: var(--zegel-inkt); }
+.velkop, .velvoet { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--ruimte-3); padding: 15px 1px 14px; color: var(--zegel-inkt-zacht); font-size: var(--tekst-sm); }
+.velkop h2 { margin: 0; color: var(--zegel-inkt); font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; }
+.vel button:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -5px; }
+.velvak { position: relative; container-type: inline-size; }
+.velrij { --u: calc(100cqi / 324); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* de gaatjes: vier lijnen omlaag en vier opzij, in de kleur van de achtergrond */
+.velvak::after {
+  --gaatje: radial-gradient(circle, var(--kleur-achtergrond) 2.3px, transparent 2.8px);
+  content: ""; position: absolute; inset: -3.75px; pointer-events: none;
+  background-image: var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje), var(--gaatje);
+  background-size: 7.5px 7.5px;
+  background-position: 0 0, 33.333% 0, 66.667% 0, 100% 0, 0 0, 0 33.333%, 0 66.667%, 0 100%;
+  background-repeat: no-repeat round, no-repeat round, no-repeat round, no-repeat round, round no-repeat, round no-repeat, round no-repeat, round no-repeat;
+}
+.zg { position: relative; display: block; min-width: 0; padding: calc(9.5 * var(--u)) calc(6 * var(--u)) calc(2.5 * var(--u)); overflow: hidden; text-align: left; }
+button.zg:active { opacity: .75; }
+.zg .po { width: 100%; height: auto; aspect-ratio: 96 / 141; border-radius: 0; background: var(--zegel-vlak); }
+.zo { display: flex; justify-content: space-between; gap: 3px; height: calc(var(--tekst-xs) * 1.385); margin-top: 3px; font-weight: 500; font-size: min(var(--tekst-xs), max(calc(11 * var(--u)), calc((96 * var(--u) - 3px) / var(--b, 1)))); line-height: calc(var(--tekst-xs) * 1.385); letter-spacing: -.015em; white-space: nowrap; }
+.zo > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* gezien: gestempeld. Op je kijklijst: van het vel af, met de titel in het gat */
+.zg.gezien .po { opacity: .5; }
+.zg.weg { background: var(--kleur-achtergrond); } .zg.weg > .po, .zg.weg .zo { visibility: hidden; }
+.zgat { position: absolute; inset: calc(7 * var(--u)) 0 0; display: grid; place-content: center; justify-items: center; gap: 7px; padding: 0 calc(12 * var(--u)); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.25; text-align: center; }
+.zgat svg { width: 24px; height: 24px; color: var(--kleur-accent); }
+.zgat span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.stempel { position: absolute; left: calc(12 * var(--u)); top: calc(48 * var(--u)); display: block; width: calc(58 * var(--u)); height: calc(58 * var(--u)); transform: rotate(-14deg); }
+.stempel > svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--zegel-inkt); }
+.stempel > svg path { fill: none; stroke: var(--zegel-inkt); stroke-width: 5; stroke-linecap: round; } .stempel .ring { fill: none; stroke: var(--kleur-jij); stroke-width: 2.5; }
+.stempel b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kleur-jij); font-size: calc(23 * var(--u)); line-height: 1; letter-spacing: -.02em; }
+.stempel b svg { width: 1.3em; height: 1.3em; }

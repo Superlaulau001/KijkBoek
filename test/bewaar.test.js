@@ -51,21 +51,22 @@ test('isGenoeg: gespreid verversen, ook voor korte records', () => {
   assert.equal(isGenoeg({ id, t: 'x', at: NU - grens - DAG }, { full: false, taal: 'nl', nu: NU }), false, 'kort record ook');
 });
 
-test('kleine caches: alleen verlopen kb-t-* en de oude sleutels gaan weg', () => {
+test('kleine caches: alleen verlopen kb-t-* en de oude sleutels gaan weg (ook die van de oude rijen op Start)', () => {
   mem.clear();
   const zet = (k, v) => mem.set(k, JSON.stringify(v));
-  zet('kb-t-home-cinema', { at: NU - 10 * DAG, items: [] });
-  zet('kb-t-home-new', { at: NU - 181 * DAG, items: [] });
+  zet('kb-t-home-populair', { at: NU - 10 * DAG, items: [] });
+  zet('kb-t-vel-50', { at: NU - 181 * DAG, items: [] }); zet('kb-t-vel-51', { at: NU - 20 * DAG, items: [] });
+  zet('kb-t-home-cinema', { at: NU - 10 * DAG, items: [] }); zet('kb-t-home-new', { at: NU - 181 * DAG, items: [] });
   zet('kb-t-resolve', { ids: { 'company:a24': 41077 } });   // geen datum
   zet('kb-home-soon', { at: NU }); zet('kb-provlist', [[8, 'Netflix']]); zet('kb-resolve', {});
   const blijft = { 'kb-docs': '[]', 'kb3-films': '[]', 'kb-fix-lb1': '1', 'kb-meta': '[]', 'kb-lastBackup': '1', 'kb-voor-v3': '{}', 'kb-sugmine': '1' };
   for (const [k, v] of Object.entries(blijft)) mem.set(k, v);
   const weg = B.ruimSleutelsOp(NU);
-  assert.deepEqual(weg.sort(), ['kb-home-soon', 'kb-provlist', 'kb-resolve', 'kb-t-home-new', 'kb-t-resolve']);
-  assert.ok(mem.has('kb-t-home-cinema'));
+  assert.deepEqual(weg.sort(), ['kb-home-soon', 'kb-provlist', 'kb-resolve', 'kb-t-home-cinema', 'kb-t-home-new', 'kb-t-resolve', 'kb-t-vel-50']);
+  assert.ok(mem.has('kb-t-home-populair') && mem.has('kb-t-vel-51'));
   for (const k of Object.keys(blijft)) assert.equal(mem.get(k), blijft[k], `${k} blijft staan`);
-  assert.equal(B.tmdbCacheGet('kb-t-home-cinema', NU).at, NU - 10 * DAG);
-  assert.equal(B.tmdbCacheGet('kb-t-home-cinema', NU + 171 * DAG), null, 'na 180 dagen niet meer lezen');
+  assert.equal(B.tmdbCacheGet('kb-t-home-populair', NU).at, NU - 10 * DAG);
+  assert.equal(B.tmdbCacheGet('kb-t-home-populair', NU + 171 * DAG), null, 'na 180 dagen niet meer lezen');
 });
 
 test('posterbakken: een poster is nooit ouder dan 180 dagen', async () => {

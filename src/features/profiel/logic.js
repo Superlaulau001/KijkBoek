@@ -19,6 +19,8 @@ export function beginStand() {
 beginStand();
 
 const eigen = () => [...S.docs.values()];
+/** Je 4 favorieten (vraagt de posters op). */
+export function favFilms() { const f = favs(); f.forEach(d => { if (!d.custom) want(d.id, false) }); return f }
 /** Aantal gezien, gemiddeld cijfer, aantal kijkbeurten dit jaar, kijklijst. */
 export const profileStats = (docs = eigen(), nu) => statsVan(docs, nu);
 /** Hoe je sterren geeft: per halve ster het aantal films. */

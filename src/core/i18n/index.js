@@ -99,5 +99,13 @@ export function applyPageTexts(doc = document) {
 
 /** Losse landnaam in de app-taal: landNaam('NL') → 'Nederland' / 'Netherlands'. */
 export const landNaam = code => { try { return new Intl.DisplayNames(locale(), { type: 'region' }).of(code) } catch (e) { return code } };
+const landen = {};
+/** Korte landnaam: 'VS', 'VK', 'Japan', of '' als de code niets is. Een eigen tekst (ui.land) gaat voor: voor landen die er niet meer
+ *  zijn (van de Sovjet-Unie maakt Intl Rusland) en voor namen die anders veel te lang zijn. */
+export function landKort(code) {
+  if (!code) return '';
+  if (TEKSTEN.nl['ui.land.' + code]) return t('ui.land.' + code);
+  try { return (landen[taal] ??= new Intl.DisplayNames(locale(), { type: 'region', style: 'short', fallback: 'none' })).of(code) || '' } catch (e) { return '' }
+}
 /** 'in Nederland' / 'in the Netherlands' voor de huidige regio (met lidwoord waar de taal dat vraagt). */
 export const inLand = () => t('ui.inLand.' + regio());

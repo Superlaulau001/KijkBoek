@@ -28,6 +28,15 @@
       "NL": "in the Netherlands",
       "US": "in the United States"
     },
+    "land": {
+      "AE": "UAE",
+      "BA": "Bosnia",
+      "DO": "Dom. Rep.",
+      "SU": "USSR",
+      "XC": "Czechoslovakia",
+      "XG": "East Germany",
+      "YU": "Yugoslavia"
+    },
     "tmdbUit": "Film details aren't available right now. Your own films and ratings are still here.",
     "werkBij": "A new version is available. Please update the app to keep using everything."
   },
@@ -49,7 +58,6 @@
     "kerstSub": "Films for the holidays",
     "halloweenSub": "Scares in October",
     "valentijnSub": "Romantic and light",
-    "zomerSub": "Sun, holidays and adventure",
     "oudnieuw": "New Year's Eve",
     "oudnieuwSub": "Films for the turn of the year",
     "pasen": "Easter",

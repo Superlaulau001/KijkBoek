@@ -12,7 +12,7 @@ import { t, lang } from '../i18n/index.js';
 import { opVoorgrond } from '../levensloop.js';
 import { werk, tel } from '../meting/index.js';
 
-/** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, dir, cast, wp, tr, rec, b, c} */
+/** tmdb-id → {id,t,ot,y,p, full?, at, rt, g, ov, ovt: {en, nl}, land?, dir, cast, wp, tr, rec, b, c} */
 export const META = new Map();
 
 // Twee rijen: de voorrij (wat een scherm nu laat zien) en de achtergrondrij (al je films, wantAllDocs). Elk heeft eigen
@@ -39,13 +39,13 @@ export const clearFailed = () => { failed.clear(); pogingen.clear() };   // weer
  * Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij en niet ouder dan een
  * week; nu = meteen ophalen en meteen tekenen, niet achter de rij aan (alleen voor de film die je opent, niet voor lijsten);
  * achtergrond = in de achtergrondrij (alles van je films tegelijk, zie wantAllDocs). Vraagt een scherm daarna om dezelfde
- * film, dan gaat hij naar de voorrij.
+ * film, dan gaat hij naar de voorrij. opnieuw = ook ophalen als wat er bewaard is goed genoeg is (zie wantMetLand).
  */
-export function want(id, full, urgent, nu = false, achtergrond = false) {
+export function want(id, full, urgent, nu = false, achtergrond = false, opnieuw = false) {
   if (!T.key || T.bad || !isTmdb(id) || failed.has(id)) return;
   const m = META.get(id), ctx = { taal: lang(), regio: tmdbRegion() };
   if (!full && m && m.full && !isGenoeg(m, ctx)) full = true;   // verouderd volledig record: volledig verversen
-  if (isGenoeg(m, { full, urgent, ...ctx })) return;
+  if (!opnieuw && isGenoeg(m, { full, urgent, ...ctx })) return;
   const b = bezig.get(id);
   if (b && (b.full || !full)) { if (nu) b.nu = true; return }   // wordt al opgehaald: niet nog een keer
   if (netOpgehaald(id, full, ctx.regio)) return;
@@ -58,6 +58,14 @@ export function want(id, full, urgent, nu = false, achtergrond = false) {
   if (nu) haal(id, true);
   else if (achtergrond) { QA.push(id); achter.add(id); straks() }
   else { if (urgent) Q.unshift(id); else Q.push(id); straks() }
+}
+/**
+ * Alles van een film, met het land erbij (de postzegels op Start). Wat vóór versie 13.6 is bewaard heeft nog geen land en gaat
+ * één keer opnieuw. Komt het dan nog niet (de server kent het nog niet), dan blijft het daarbij tot de app opnieuw opent.
+ */
+export function wantMetLand(id) {
+  const m = META.get(id);
+  want(id, true, false, false, false, !!m?.full && m.land === undefined && !recent.get(id)?.full);
 }
 const straks = () => { if (!pumpT) pumpT = setTimeout(() => { pumpT = 0; pump() }, 0) };
 

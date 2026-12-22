@@ -23,6 +23,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al (`haal_weg`, `maak_beheerder`, en `core/gedeeld/groepen.js`), maar er is nog geen knop. Nodig vóór `flags.groepen` aan gaat; er is nog geen ontwerp voor.
 - **Stemmen over een film in een groepschat** staat in het ontwerp en werkt alleen in de demo. Voor echt nodig: een soort bericht met een vraag en twee of drie film-id's, en een tabel met één stem per persoon per bericht.
 - **Stip op het Vrienden-icoon** in de tabbalk als er iets ongelezen is. Niet getekend; bekijken samen met de pushmeldingen.
+- **Snel raten heeft geen ingang meer** (13.6): de knop "Snel cijfers geven" onder de Top 10 is weg, op verzoek van Laurens. De functie (`features/snelraten`) staat er nog en zit in de rooktest. Kiezen: een nieuwe plek (bijvoorbeeld Zoeken of Profiel), of weghalen.
+- **Bioscoopdatum op het filmscherm** kwam ook uit de rij "Binnenkort" op Start. Die rij is weg (13.6), dus de datum staat er alleen nog als je de film vond met het filter "Binnenkort" in Zoeken (`registerReleaseDate` in `film/logic.js`). Beter: de Nederlandse datum bij de film zelf ophalen.
 - **Zoeken op titel** heeft nog een knop 'Meer resultaten'. Bij een filter komen er sinds 13.5 vanzelf films bij als je scrolt; eventueel gelijktrekken.
 - **Openingsplaatjes van de webapp** (`public/splash/*.png`) hebben nog de oude kleuren. Opnieuw maken als de webapp live gaat; de iOS-app gebruikt ze niet.
 
@@ -84,7 +86,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Bij het verversen van titels krijgen eigen filmrecords `dirty = 1`. Straks bij de sync: titelwijzigingen van TMDB niet als 'wijziging door de gebruiker' behandelen (of de titel op de server uit de TMDB-cache halen).
 - ~~'Raad een film aan' opent Instellingen; Clips zegt 'Vul je sleutel in'.~~ Gedaan (10 december).
 - ~~Rooktest: streaminglogo's in `attributen` wisselen per run.~~ Gedaan: alt/title van TMDB-plaatjes tellen niet mee (10 december).
-- Rooktest: in 'Voor jou vandaag' (stap `tab-zoek`) wisselt soms één aanrader tussen twee runs vlak na elkaar (gezien op plek 8). Eventueel de keuze bij gelijke score vast maken (bijv. op TMDB-id).
+- ~~Rooktest: in 'Voor jou vandaag' wisselt soms één aanrader.~~ Vervallen (13.6): die rij is weg van Start.
 - **Postercache in de iOS-app** (onderzoek nachtwerk E3): gebouwd op 10 december, zie `core/posters` in ARCHITECTURE. Extra gevonden: staat een poster al als gewone `<img>` in de HTTP-cache van de WebView, dan weigert `fetch` met CORS die kopie; daarom een tweede poging met `cache: 'reload'`. Niet getest: of iOS deze opslag wist als de telefoon vol raakt (mag: het is cache).
 - ~~Accounts (fase 1, deel 4): het onderwerp van de mails in `config.jsonc` noemt de naam los van `APP_NAME`.~~ Gedaan (22 december, 13.4): `test/config.test.js` vergelijkt de naam in de mails en het privacybeleid met `APP_NAME`. Op beide Supabase-projecten staat hij ook (22 december).
 - ~~Accounts: records van het eerste account blijven onzichtbaar staan als daarna een ander inlogt.~~ Gedaan (11 december, versie 10.40): na inloggen gaan records van andere accounts weg (`core/store/onderhoud.js`), behalve van een account met iets dat nog niet verstuurd is. Blijft over: staat er van zo'n ander account nog een kopie van vóór het overzetten, dan blijft die (hij hoort niet bij wie nu inlogt); in de praktijk alleen bij testers met lokale films.
@@ -242,8 +244,8 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - `opRustigMoment` (core/rust) wacht op iOS een vaste tijd (geen `requestIdleCallback`), dus uitgesteld werk valt net na
   het openingsscherm.
 - De open tab tekent opnieuw na elke lading TMDB-gegevens (hooguit eens per 800 ms), ook bij gegevens van de achtergrondrij.
-- Start rekent bij elke keer tekenen veel opnieuw (`recentFilms` met `lastDate` in de sorteerfunctie, `allLogs` in
-  `startStemming`, `localeCompare` op datums, een nieuwe `Intl.DateTimeFormat` per `appDay`).
+- ~~Start rekent bij elke keer tekenen veel opnieuw (`recentFilms`, `allLogs`).~~ Vervallen (13.6): de rijen die dat deden zijn weg.
+  Blijft over: een nieuwe `Intl.DateTimeFormat` per `appDay`.
 - Typen: `core/eigenzoeken` normaliseert bij elke toets alle titels opnieuw; de genormaliseerde titel kan bewaard worden.
 - `touchmove`-luisteraars die niet passief zijn (core/viewport, features/film/stars.js) laten iOS bij het vegen op
   JavaScript wachten.

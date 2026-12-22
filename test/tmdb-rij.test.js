@@ -20,6 +20,7 @@ const DAG = 864e5;
 let serverAt = () => Date.now();   // ophaaldatum die de nep-server meegeeft
 let ophouden = null;               // zolang dit een Promise is, wacht de nep-server met antwoorden
 let tAntwoord = 0;
+let landen = false;                // geeft de nep-server het land mee? (de oude serverfunctie niet)
 let afbreken = 0;                  // zoveel volgende antwoorden breken halverwege af (iOS: app even weg, ander netwerk)
 const aanroepen = [];              // per aanroep de paden; '+' = met extra's (volledig)
 globalThis.fetch = async (url, opt = {}) => {
@@ -30,14 +31,14 @@ globalThis.fetch = async (url, opt = {}) => {
   tAntwoord = Date.now();
   return new Response(JSON.stringify({ antwoorden: body.verzoeken.map(v => {
     const id = +v.pad.split('/')[2], data = { id, title: 'Verzonnen ' + id, backdrop_path: null };
-    if (v.params.append_to_response) data.translations = { translations: [] };
+    if (v.params.append_to_response) { data.translations = { translations: [] }; if (landen) data.origin_country = ['FI'] }
     return { status: 200, data, at: serverAt() };
   }) }), { status: 200 });
 };
 
 const { store } = await import('../src/core/store/index.js');
 await store.init();   // meta.js bewaart binnengekomen gegevens in store.tmdbCache
-const { want, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW } = await import('../src/core/tmdb/meta.js');
+const { want, wantMetLand, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW } = await import('../src/core/tmdb/meta.js');
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 async function wachtTot(f, ms = 3000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('te lang gewacht'); await slaap(3) } }
 const rustig = () => wachtTot(() => tmdbRustig());
@@ -136,4 +137,20 @@ test('import van duizenden films (achtergrondrij): een poster die je nu ziet gaa
   await rustig();
   for (let id = 8001; id <= 8200; id++) assert.equal(keer(id), 1, `${id} één keer`);
   assert.ok(Math.max(...aanroepen.map(a => a.length)) <= 20, 'hooguit 20 per aanroep');
+});
+
+test('wantMetLand: een volledig bewaarde film zonder land gaat één keer opnieuw, ook als de server het land niet geeft', async () => {
+  const oud = id => META.set(id, { id, t: 'Bewaard ' + id, full: 1, b: '', wpr: 'NL', at: Date.now() - 20 * DAG });
+  landen = false; oud(7001);
+  want(7001, true); await slaap(20); assert.equal(keer(7001), 0, 'gewoon vragen: goed genoeg');
+  for (let i = 0; i < 3; i++) { wantMetLand(7001); await rustig() }
+  assert.equal(keer(7001), 1, 'oude server: één keer, daarna niet meer');
+  assert.equal(META.get(7001).land, undefined);
+
+  landen = true; oud(7002);
+  for (let i = 0; i < 3; i++) { wantMetLand(7002); await rustig() }
+  assert.equal(keer(7002), 1); assert.equal(META.get(7002).land, 'FI');
+  META.set(7003, { ...META.get(7002), id: 7003, land: '' }); wantMetLand(7003); await slaap(20);
+  assert.equal(keer(7003), 0, 'TMDB weet geen land: niet blijven vragen');
+  landen = false;
 });

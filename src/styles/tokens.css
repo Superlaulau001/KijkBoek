@@ -124,6 +124,9 @@
 
   /* grote cijfers van de Top 10 op Start: 1, dan 2 en 3, dan 4 t/m 10 */
   --rang-1: #566FF0; --rang-2: #4F67E6; --rang-3: #4A62E0;
+  /* het vel met postzegels op Start (Fillem favorites): licht papier met donkere inkt, het vak van een poster die nog laadt, en de
+     donkere laag achter een zegel die je van het vel haalt */
+  --zegel-papier: #EEF2FF; --zegel-inkt: #0A1240; --zegel-inkt-zacht: #4A5796; --zegel-vlak: #CDD6F6; --zegel-waas: rgba(5, 10, 46, .965);
   /* de zaal van een groep, en het kleine zaaltje op een kaart */
   --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
   --doek-vlak: rgba(5, 10, 46, .8);   /* achter de zin op het doek */

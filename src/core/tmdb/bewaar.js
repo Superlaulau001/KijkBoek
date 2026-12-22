@@ -23,15 +23,16 @@ export const moetVerversen = (x, id, nu = Date.now()) => !datum(x) || nu - datum
 
 // Kleine TMDB-caches in localStorage beginnen met dit voorvoegsel en hebben de vorm {at, …}.
 export const TMDB_PREFIX = 'kb-t-';
-// Oude sleutels van vóór stap 8 (zonder datum): worden één keer verwijderd.
-export const OUDE_SLEUTELS = ['kb-home-cinema', 'kb-home-new', 'kb-home-soon', 'kb-home-season', 'kb-provlist', 'kb-provlist-NL', 'kb-provlist-US', 'kb-resolve'];
+// Oude sleutels: worden één keer verwijderd. Van vóór stap 8 (zonder datum), en van de rijen die in versie 13.6 van Start gingen.
+export const OUDE_SLEUTELS = ['kb-home-cinema', 'kb-home-new', 'kb-home-soon', 'kb-home-season', 'kb-provlist', 'kb-provlist-NL', 'kb-provlist-US', 'kb-resolve',
+  'kb-t-home-cinema', 'kb-t-home-new', 'kb-t-home-soon', 'kb-t-home-season'];
 
 /** TMDB-cache uit localStorage lezen: null als hij ontbreekt of verlopen is. */
 export const tmdbCacheGet = (key, nu = Date.now()) => { const v = cacheGet(key, null); return verlopen(v, nu) ? null : v };
 
 /** Verlopen kleine TMDB-caches en de oude sleutels weghalen. Raakt geen andere sleutels. Geeft de verwijderde sleutels. */
 export function ruimSleutelsOp(nu = Date.now()) {
-  const weg = [...OUDE_SLEUTELS.filter(k => cacheRaw(k) !== null), ...cacheKeys(TMDB_PREFIX).filter(k => verlopen(cacheGet(k, null), nu))];
+  const weg = [...new Set([...OUDE_SLEUTELS.filter(k => cacheRaw(k) !== null), ...cacheKeys(TMDB_PREFIX).filter(k => verlopen(cacheGet(k, null), nu))])];
   weg.forEach(cacheDel);
   return weg;
 }

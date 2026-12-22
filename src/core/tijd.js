@@ -1,6 +1,6 @@
 // Dag en week volgens de tijd van de regio, en een vaste 'toeval'-reeks per dag.
-// NL: Nederlandse tijd, zodat iedereen in NL om 00:00 een nieuwe 'Voor jou vandaag' krijgt en de
-// startpagina op maandag vernieuwt. US: de tijdzone van het toestel (de VS hebben er meerdere).
+// NL: Nederlandse tijd, zodat iedereen in NL op maandag om 00:00 een nieuwe Top 10 en een nieuw vel op de
+// startpagina krijgt. US: de tijdzone van het toestel (de VS hebben er meerdere).
 import { iso, today } from './format.js';
 import { regio } from './settings.js';
 
@@ -22,6 +22,11 @@ export function appWeek(ts) {
 const WEEK0 = Date.UTC(2026, 0, 5) / 864e5;   // maandag 5 januari 2026 = week 0
 /** Weeknummer op tijdstip ts; een nieuwe week begint zondagnacht 00:00 (appWeek geeft de maandag). */
 export const weekNr = (ts = Date.now()) => Math.round((Date.parse(appWeek(ts)) / 864e5 - WEEK0) / 7);
+/** Het weeknummer om te laten zien (ISO, 1 t/m 53) bij een weekNr: week 1 is de week met de eerste donderdag van het jaar. */
+export function kalenderWeek(week) {
+  const donderdag = WEEK0 + week * 7 + 3, jaar = new Date(donderdag * 864e5).getUTCFullYear();
+  return 1 + Math.floor((donderdag - Date.UTC(jaar, 0, 1) / 864e5) / 7);
+}
 
 /** Reeks 'willekeurige' getallen (0–1) die alleen van seed afhangt: dezelfde seed geeft dezelfde reeks. */
 export function dayRng(seed) {

@@ -118,3 +118,5 @@ export const bewaarbaar = (status, tekst) => status === 200 && typeof tekst === 
 
 /** Is dit een filmdetail-antwoord dat compact moet? */
 export const isFilm = pad => FILM.test(pad);
+/** Is dit de sleutel van een film met extra's (cast, streaming, …)? */
+export const isVolleFilm = sleutel => { const [pad, q = ''] = sleutel.split('?'); return isFilm(pad) && new URLSearchParams(q).has('append_to_response') };

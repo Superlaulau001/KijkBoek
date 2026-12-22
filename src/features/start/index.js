@@ -2,25 +2,21 @@
 import { registerTab } from '../../core/router.js';
 import { S, render } from '../../core/shell.js';
 import { addTexts } from '../../core/i18n/index.js';
-import { appDay } from '../../core/tijd.js';
-import { registerReleaseDate } from '../film/logic.js';
+import { appDay, weekNr } from '../../core/tijd.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
 import { viewHome } from './screen.js';
-import { soonDateOf, fetchStart, meerFilms, beginOpnieuw } from './logic.js';
+import { haalTop } from './logic.js';
+import { haalVel } from './vellen.js';
 import { opVoorgrond } from '../../core/levensloop.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
-// tekenen, en daarna de planken ophalen die nog ontbreken (fetchStart tekent zelf opnieuw als er iets binnenkomt)
-registerTab({ id: 'zoek', view: m => { viewHome(m); fetchStart() }, reset: beginOpnieuw, order: 10 });
-// bijna aan het einde van een rij (nog zo'n zes affiches te gaan: ruim genoeg om bij een harde veeg niet tegen het einde te botsen): de volgende films erbij, zodat je door kunt vegen
-document.addEventListener('scroll', ({ target: r }) => {
-  if (r.dataset?.rij && r.scrollLeft > 0 && r.scrollWidth - r.clientWidth - r.scrollLeft < 750) meerFilms(r.dataset.rij);
-}, { capture: true, passive: true });
-registerReleaseDate(soonDateOf);
+// tekenen, en daarna ophalen wat er nog ontbreekt (haalTop en haalVel tekenen zelf opnieuw als er iets binnenkomt)
+registerTab({ id: 'zoek', view: m => { viewHome(m); haalTop(); haalVel(weekNr()) }, order: 10 });
 
-/* om middernacht (NL) de startpagina opnieuw opbouwen, ook als de app open bleef of uit de slaapstand komt */
+/* om middernacht (NL) de startpagina opnieuw opbouwen, ook als de app open bleef of uit de slaapstand komt: op maandag is er een
+   nieuwe Top 10 en een nieuw vel */
 let shownDay = appDay();
 function dayCheck() { const d = appDay(); if (d !== shownDay) { shownDay = d; S.ver++; render(false) } }
 setInterval(dayCheck, 30000);

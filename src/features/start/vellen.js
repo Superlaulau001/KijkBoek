@@ -1,0 +1,62 @@
+// De vellen van Fillem favorites: elke week negen goede, maar minder bekende films van TMDB, als postzegels (kies.js: welke).
+// `week` is steeds het doorlopende nummer van weekNr() (core/tijd.js). Elk vel heeft zijn eigen lijst in 'kb-t-vel-<week>', met
+// ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js). Er hoeft niets in je account: elk toestel rekent hetzelfde vel uit.
+import { T, tmdb } from '../../core/tmdb/client.js';
+import { META, wantMetLand, keyBad } from '../../core/tmdb/meta.js';
+import { BIG_CO } from '../../core/tmdb/studios.js';
+import { cacheSet } from '../../core/cache.js';
+import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
+import { docOf } from '../../core/films.js';
+import { weekNr } from '../../core/tijd.js';
+import { landKort } from '../../core/i18n/index.js';
+import { OP_VEL, beginPagina, volgendePagina, voegToe, velFilms, standVan } from './kies.js';
+import { MIS_RUST, bekend, filmsUit, opgehaald } from './logic.js';
+
+/** Zoveel weken terug bestaan er vellen. */
+export const TERUG = 8;
+const sleutel = week => 'kb-t-vel-' + week;
+const lijsten = new Map(), bezig = new Set(), mis = new Map();   // week → {at, begin, pag, pags, items}; week → moment waarop ophalen mislukte
+const lijst = week => { if (!lijsten.has(week)) lijsten.set(week, tmdbCacheGet(sleutel(week))); return lijsten.get(week) };
+const films = week => velFilms(T.key && lijst(week)?.items || [], week, id => docOf(id)?.logs || [], weekNr);
+
+/** Klein maar goed: hoog gewaardeerd, weinig stemmen, geen grote studio, geen muziekfilm, documentaire of tv-film. De score zelf tonen we nooit. */
+const vraag = page => tmdb('/discover/movie', { include_adult: 'false', sort_by: 'vote_average.desc', 'vote_average.gte': '7', 'vote_count.gte': '150', 'vote_count.lte': '1500', without_companies: BIG_CO, without_genres: '10402,99,10770', page });
+/** Kan er voor het vel van die week nu (nog) iets binnenkomen? */
+const kanKomen = week => !!T.key && !T.bad && navigator.onLine && Date.now() - (mis.get(week) || 0) >= MIS_RUST;
+/** Welke pagina is er nu aan de beurt? 0 = alles al gehad. */
+const pagina = week => { const l = lijst(week); return l ? volgendePagina(l.pag, l.pags, l.begin) : beginPagina(week) };
+/** Er ontbreken nog zegels, en ze kunnen nog komen. */
+const mist = week => films(week).length < OP_VEL && kanKomen(week) && pagina(week) > 0;
+
+/** Het vel van die week ophalen als het er nog niet (helemaal) is: zijn eigen pagina, en de volgende erbij zolang er geen negen films op staan. */
+export async function haalVel(week) {
+  if (bezig.has(week) || !mist(week)) return;
+  bezig.add(week);
+  try {
+    while (mist(week)) {
+      const l = lijst(week); let pag = pagina(week), j = await vraag(pag);
+      if (!l && pag > (j.total_pages || 1)) j = await vraag(pag = 1);   // zo veel pagina's zijn er niet: bij 1 beginnen
+      const erbij = filmsUit(j); if (!l && !erbij.length) throw new Error('geen films');
+      const nieuw = { at: l?.at || Date.now(), begin: l?.begin || pag, pag, pags: j.total_pages || 1, items: voegToe(l?.items || [], erbij) };
+      lijsten.set(week, nieuw); cacheSet(sleutel(week), nieuw);
+    }
+    mis.delete(week);
+  } catch (e) { mis.set(week, Date.now()); if (e.auth) keyBad(); setTimeout(opgehaald, MIS_RUST + 100) }   // straks nog eens
+  finally { bezig.delete(week) }
+  opgehaald();
+}
+
+/** Een film als zegel: {id, t, y, p, land, stand, r}. Vraagt meteen de rest van de film op (land, regisseur, beschrijving). */
+function zegel(x) {
+  bekend(x); wantMetLand(x.id);
+  const d = docOf(x.id), stand = standVan(d);
+  return { ...x, land: landKort(META.get(x.id)?.land), stand, r: stand === 'gezien' ? d.rating : null };
+}
+/** Het vel van één week: {week, films, laadt}. laadt = er komen nog zegels bij. */
+export const velVan = week => ({ week, films: films(week).map(zegel), laadt: mist(week) });
+/** Het vel op Start: dat van deze week. Lukt dat niet (geen verbinding), dan het laatste dat er al was. null = niets te laten zien. */
+export function velNu() {
+  const nu = weekNr(); if (films(nu).length || mist(nu)) return velVan(nu);
+  for (let w = nu - 1; w >= nu - TERUG; w--) if (films(w).length) return velVan(w);
+  return null;
+}

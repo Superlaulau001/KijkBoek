@@ -30,6 +30,7 @@ export function compactFilm(j, { kort = false } = {}) {
   if (!j || typeof j !== 'object' || !j.id) return j;
   if (kort) return kies(j, [...KORT, 'adult']);
   const c = kies(j, [...KORT, 'adult', 'runtime', 'overview']);
+  c.origin_country = lijst(j.origin_country).slice(0, 1);   // de app toont één land
   if (j.genres) c.genres = lijst(j.genres).map(g => ({ name: g.name }));
   if (j.translations) c.translations = { translations: lijst(j.translations.translations)
     .filter(x => TALEN.includes(x.iso_639_1) && x.data && x.data.overview)
@@ -43,6 +44,9 @@ export function compactFilm(j, { kort = false } = {}) {
   if (j.recommendations) c.recommendations = { results: lijst(j.recommendations.results).filter(r => !r.adult).slice(0, 12).map(r => kies(r, KORT)) };
   return c;
 }
+
+/** Heeft een bewaard volledig antwoord alles wat de app nu leest? Van vóór december 2026 mist het land: dan vers bij TMDB halen. */
+export const compleet = data => !!data && Array.isArray(data.origin_country);
 
 /** Zoekresultaat van de import → alleen wat de import leest (metaOf: titel, jaar, poster …). Een pagina is zo ~4 KB in plaats van ~15 KB. */
 export function compactZoek(j) {

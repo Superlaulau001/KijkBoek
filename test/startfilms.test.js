@@ -1,8 +1,11 @@
-// Start: de Top 10, favorites en de schuifrijen.
+// Start: de Top 10 en het vel van Fillem favorites.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kaartVan, ongezien, topTien, beginPagina, volgendePagina, FAV_PAGINAS, hoeveel, voegToe, opDatum, RIJ } from '../src/features/start/kies.js';
+import { kaartVan, topTien, beginPagina, volgendePagina, FAV_PAGINAS, voegToe, velFilms, standVan, OP_VEL } from '../src/features/start/kies.js';
 import { metaOf } from '../src/core/tmdb/map.js';
+import { weekNr } from '../src/core/tijd.js';
+import { setSetting } from '../src/core/settings.js';
+setSetting('regio', 'NL');
 
 test('Top 10: de volgorde van TMDB, zonder films zonder affiche, en alleen als er tien zijn', () => {
   const items = Array.from({ length: 13 }, (_, i) => ({ id: i + 1, p: i === 2 ? '' : '/a.jpg' }));
@@ -22,8 +25,32 @@ test('favorites: na de laatste pagina verder bij 1, tot je rond bent', () => {
   assert.equal(loop(FAV_PAGINAS, 30).length, 30);
 });
 
-test('wat je al zag staat niet bij favorites', () => {
-  assert.deepEqual(ongezien([{ id: 1 }, { id: 2 }, { id: 3 }], id => id === 2).map(x => x.id), [1, 3]);
+const MA = Date.UTC(2026, 11, 20, 23), WEEK = weekNr(MA), UUR = 36e5;   // maandag 21 december 2026, 00:00 in Nederland
+const items = Array.from({ length: 20 }, (_, i) => ({ id: i + 1 }));
+const vel = (logs, week = WEEK) => velFilms(items, week, id => logs[id] || [], weekNr).map(x => x.id);
+
+test('het vel: de eerste negen films die je nog niet had gezien toen het vel begon', () => {
+  assert.equal(OP_VEL, 9);
+  assert.deepEqual(vel({}), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(vel({ 2: [{ d: '2020-01-01', at: MA - UUR }], 5: [{ d: '', at: 1 }] }), [1, 3, 4, 6, 7, 8, 9, 10, 11]);
+});
+
+test('het vel staat de hele week vast: wat je deze week invoert blijft staan, ook met een oude of lege datum', () => {
+  assert.deepEqual(vel({ 2: [{ d: '', at: MA + UUR }], 3: [{ d: '2019-05-01', at: MA }], 4: [{ d: '2026-12-27', at: MA + 6 * 24 * UUR }] }), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(vel({ 2: [{ d: '', at: MA + UUR }, { d: '2024-01-01', at: MA - UUR }] }), [1, 3, 4, 5, 6, 7, 8, 9, 10], 'opnieuw gekeken: je kende hem al');
+  assert.deepEqual(vel({ 2: [{ d: '2020-01-01' }] }), [1, 3, 4, 5, 6, 7, 8, 9, 10], 'zonder moment van invoeren: telt als van vroeger');
+});
+
+test('een vorig vel: wat je sindsdien zag staat er nog op, wat je daarvoor zag niet', () => {
+  assert.deepEqual(vel({ 1: [{ d: '', at: MA - UUR }] }, WEEK - 1), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(vel({ 1: [{ d: '', at: MA - 8 * 24 * UUR }] }, WEEK - 1), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+test('hoe een zegel erbij staat: heel, weg (kijklijst) of gestempeld (gezien, ook als hij op de kijklijst staat)', () => {
+  assert.equal(standVan(null), 'heel');
+  assert.equal(standVan({ watch: false, logs: [] }), 'heel');
+  assert.equal(standVan({ watch: true, logs: [] }), 'weg');
+  assert.equal(standVan({ watch: true, logs: [{ d: '', r: null }] }), 'gezien');
 });
 
 test('een kaart op Start bevat nooit de score van TMDB', () => {
@@ -32,18 +59,6 @@ test('een kaart op Start bevat nooit de score van TMDB', () => {
   assert.ok(!JSON.stringify(k).includes('7.7'));
 });
 
-test('schuifrijen: vier keer aanvullen, daarna komt er niets meer bij', () => {
-  assert.equal(RIJ.keer, 4);
-  assert.deepEqual([0, 1, 4, 5, 99].map(k => hoeveel('cinema', k)), [15, 30, 75, 75, 75]);
-  assert.equal(hoeveel('favorites'), 15);
-});
-
 test('een nieuwe pagina films: achteraan en zonder dubbele', () => {
   assert.deepEqual(voegToe([{ id: 1 }, { id: 2 }], [{ id: '2' }, { id: 3 }, { id: 3 }]).map(x => x.id), [1, 2, 3]);
-});
-
-test('binnenkort: nieuwe films op datum, wat al in beeld staat blijft staan', () => {
-  const items = [{ id: 1, d: '2027-01-07' }, { id: 2, d: '2027-02-01' }, { id: 3, d: '2027-06-01' }, { id: 4, d: '2027-01-14' }];
-  assert.deepEqual(opDatum(items, 2).map(x => x.id), [1, 2, 4, 3]);
-  assert.deepEqual(opDatum(items, undefined).map(x => x.id), [1, 4, 2, 3]);
 });
