@@ -23,6 +23,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al (`haal_weg`, `maak_beheerder`, en `core/gedeeld/groepen.js`), maar er is nog geen knop. Nodig vóór `flags.groepen` aan gaat; er is nog geen ontwerp voor.
 - **Stemmen over een film in een groepschat** staat in het ontwerp en werkt alleen in de demo. Voor echt nodig: een soort bericht met een vraag en twee of drie film-id's, en een tabel met één stem per persoon per bericht.
 - **Stip op het Vrienden-icoon** in de tabbalk als er iets ongelezen is. Niet getekend; bekijken samen met de pushmeldingen.
+- **Zoeken op titel** heeft nog een knop 'Meer resultaten'. Bij een filter komen er sinds 13.5 vanzelf films bij als je scrolt; eventueel gelijktrekken.
 - **Openingsplaatjes van de webapp** (`public/splash/*.png`) hebben nog de oude kleuren. Opnieuw maken als de webapp live gaat; de iOS-app gebruikt ze niet.
 
 ## Vóór de release
@@ -85,7 +86,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - ~~Rooktest: streaminglogo's in `attributen` wisselen per run.~~ Gedaan: alt/title van TMDB-plaatjes tellen niet mee (10 december).
 - Rooktest: in 'Voor jou vandaag' (stap `tab-zoek`) wisselt soms één aanrader tussen twee runs vlak na elkaar (gezien op plek 8). Eventueel de keuze bij gelijke score vast maken (bijv. op TMDB-id).
 - **Postercache in de iOS-app** (onderzoek nachtwerk E3): gebouwd op 10 december, zie `core/posters` in ARCHITECTURE. Extra gevonden: staat een poster al als gewone `<img>` in de HTTP-cache van de WebView, dan weigert `fetch` met CORS die kopie; daarom een tweede poging met `cache: 'reload'`. Niet getest: of iOS deze opslag wist als de telefoon vol raakt (mag: het is cache).
-- ~~Accounts (fase 1, deel 4): het onderwerp van de mails in `config.jsonc` noemt de naam los van `APP_NAME`.~~ Gedaan (22 december, 13.4): `test/config.test.js` vergelijkt de naam in de mails en het privacybeleid met `APP_NAME`. Op de Supabase-projecten zelf moet hij nog gezet worden, zie [stand-van-de-code.md](stand-van-de-code.md).
+- ~~Accounts (fase 1, deel 4): het onderwerp van de mails in `config.jsonc` noemt de naam los van `APP_NAME`.~~ Gedaan (22 december, 13.4): `test/config.test.js` vergelijkt de naam in de mails en het privacybeleid met `APP_NAME`. Op beide Supabase-projecten staat hij ook (22 december).
 - ~~Accounts: records van het eerste account blijven onzichtbaar staan als daarna een ander inlogt.~~ Gedaan (11 december, versie 10.40): na inloggen gaan records van andere accounts weg (`core/store/onderhoud.js`), behalve van een account met iets dat nog niet verstuurd is. Blijft over: staat er van zo'n ander account nog een kopie van vóór het overzetten, dan blijft die (hij hoort niet bij wie nu inlogt); in de praktijk alleen bij testers met lokale films.
 - Accounts: de ingebouwde mail van Supabase stuurt alleen naar adressen van het team en maar een paar per uur. Vóór andere testers: een eigen maildienst (zie plan-fase1, 'E-mail via een eigen dienst').
 - Accounts: de inlogsessie staat in localStorage van de WebView. Als iOS dat ooit wist, moet je opnieuw inloggen (je films staan op de server). Eventueel later `@capacitor/preferences` als opslag voor de sessie.
@@ -121,6 +122,7 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
   dus online zetten is weinig werk (stap 11 + eigen domein in CORS van de functie `tmdb` en de CSP).
 - **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
   meer posters naast elkaar, film en lijst naast elkaar). Dan kost de website achteraf een paar uur in plaats van 1–3 dagen.
+- **Zoeken met een filter** laat steeds 21 films zien, zeven rijen van drie (`PER_KEER` in `features/zoeken/bladeren.js`). Krijgt een breed scherm meer kolommen, laat het aantal dan daarvan afhangen; anders blijven er plekken leeg.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)

@@ -9,7 +9,7 @@ import { toast } from '../../core/toast.js';
 import { werk } from '../../core/meting/index.js';
 import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
-import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brLoad, brReset, fSearch, suggestFilm, toggleSugMine } from './logic.js';
+import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brErbij, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
 import { renderResults, brDone } from './screen.js';
 import { kprof } from './open.js';
@@ -57,8 +57,7 @@ registerActions({
   fclear: () => zet({}),
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
-  brmore: () => brLoad(true, brDone),
-  bretry() { brReset(); brChanged() },
+  bretry: () => brErbij(brDone),
   clearq() { resetQuery(); $('#q').value = ''; renderResults(); $('#q').focus() },
   suggest,
   sugmine() { toggleSugMine(); suggest() }

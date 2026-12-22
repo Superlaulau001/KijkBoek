@@ -47,7 +47,7 @@ const alle = [
   ['zoeken-genre', `const q=$('#q');if(q&&q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));await w(400)}click('[data-qg="27"]');await w(3000);return txt($('#v-browse')).slice(0,120)`],
   ['filters', `click('[data-act="fcats"]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['filter-decennium', `click('[data-fcat="decade"]');await w(700);return txt($('#panel')).slice(0,200)`],
-  ['film-toevoegen', `${dicht}__kb.navigate('tab',{id:'browse'});await w(400);if($('[data-act="fclear"]')){click('[data-act="fclear"]');await w(500)}const q=$('#q');q.value='qqqzzzxy';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2000);click('[data-act="zelftoe"]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['film-toevoegen', `${dicht}__kb.navigate('tab',{id:'browse'});await w(400);if(!$('#tback').hidden){click('#tback');await w(500)}const q=$('#q');q.value='qqqzzzxy';q.dispatchEvent(new Event('input',{bubbles:true}));await w(2000);click('[data-act="zelftoe"]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['reviews', `${dicht}__kb.navigate('film',{id:550});await w(3500);click('[data-act="reviews"]');await w(3000);return txt($('#panel')).slice(0,200)`],
   ['persoon', `${dicht}__kb.navigate('film',{id:550});await w(3500);click('#panel [data-person]');await w(3500);return txt($('#panel')).slice(0,200)`],
   ['lijst', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="lijsten"]');await w(900);click('#v-profiel [data-list]');await w(2000);return txt($('#panel')).slice(0,200)`],

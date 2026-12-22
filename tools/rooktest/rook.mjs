@@ -112,9 +112,11 @@ await stap('sluit3', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('zoeken', `__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='matrix';q.dispatchEvent(new Event('input',{bubbles:true}));await w(600);await rustig();return txt($('#res')).slice(0,800)`);
 await stap('zoeken-leeg', `click('[data-act="clearq"]');await w(500);return txt($('#res')).slice(0,300)`);
 await stap('filter-genre', `click('[data-qg="27"]');await w(3000);return txt($('#v-browse')).slice(0,500)`);
+await stap('filter-scroll', `const s=$('#scroller'),n=()=>document.querySelectorAll('#res .gcard:not(.skelet)').length,eerste=$('#res .gcard'),uit=[n()];for(let i=0;i<2;i++){s.scrollTop=s.scrollHeight;await w(300);await rustig();uit.push(n())}
+  s.scrollTop=0;if(uit.some((x,i)=>x!==21*(i+1)))throw new Error('steeds 21 films erbij: '+uit);if(!eerste.isConnected)throw new Error('de eerste films zijn opnieuw getekend');return uit`);
 await stap('filter-sheet', `click('[data-act="fcats"]');await w(600);const t=txt($('#panel'));click('[data-fcat="decade"]');await w(600);return {cats:t.slice(0,500),decade:txt($('#panel')).slice(0,300)}`);
 await stap('filter-decade', `click('[data-fset="decade|1990"]');await w(2500);return txt($('#v-browse')).slice(0,300)`);
-await stap('filter-wissen', `click('[data-act="fclear"]');await w(800);return txt($('#v-browse')).slice(0,200)`);
+await stap('filter-wissen', `click('#tback');await w(800);return txt($('#v-browse')).slice(0,200)`);
 await stap('lijst-bekijken', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');await w(800);click('#v-profiel [data-list]');await w(1000);return txt($('#panel'))`);
 await stap('sluit4', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('jaaroverzicht', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="profiel"]');await w(500);click('#v-profiel [data-wrapped]');await w(1200);return txt($('#panel'))`);

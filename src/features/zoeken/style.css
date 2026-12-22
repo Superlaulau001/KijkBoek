@@ -80,3 +80,4 @@
 .zchips button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 14px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; }
 .zchips .aan { background: var(--kleur-balk); color: var(--kleur-op-balk); }
 .zchips svg { width: 14px; height: 14px; }
+.zchips + .src { margin: -6px 0 12px; }   /* boven de films: onderaan kom je niet, want er komen er steeds bij */

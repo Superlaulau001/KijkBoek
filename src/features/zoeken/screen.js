@@ -1,8 +1,8 @@
 // Zoeken-tab ('browse'): het zoekveld, de resultaten tijdens het typen, en de films bij een filter.
 // Zonder zoekwoord en zonder filter: open.js.
-import { $, zetHtml } from '../../core/dom.js';
+import { $, zetHtml, zetRijen } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
-import { S } from '../../core/shell.js';
+import { S, markStale } from '../../core/shell.js';
 import { docOf, titelVan } from '../../core/films.js';
 import { META } from '../../core/tmdb/meta.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
@@ -10,26 +10,35 @@ import { svg } from '../../ui/icon.js';
 import { chip } from '../../ui/chip.js';
 import { avatar } from '../../ui/avatar.js';
 import { cijferTekst } from '../../ui/stars.js';
-import { skeletRaster, skeletRijen } from '../../ui/skelet.js';
+import { skeletKaart, skeletRijen } from '../../ui/skelet.js';
 import { posterCard } from '../../ui/card.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { pimg, phHtml, poster } from '../film/parts.js';
-import { tmdbOn, results, zorgVoorZoeken, BR, brFresh, brMaybeLoad } from './logic.js';
+import { tmdbOn, results, zorgVoorZoeken, brFresh, brMaybeLoad, brErbij } from './logic.js';
+import { BR, PER_KEER, brFilms, brMeer, brOnderweg } from './bladeren.js';
 import { activeChips, anyFree } from './filters.js';
 import { markeer } from './markeer.js';
 import { openHtml, raadAan } from './open.js';
 
 export function syncBack() { const b = $('#tback'); if (b) b.hidden = !(S.tab === 'browse' && tmdbOn() && activeChips().length) }
 
-/** Na bladeren: opnieuw tekenen (fin = klaar met laden: alleen als je nog op Zoeken zonder zoekwoord staat). */
-export const brDone = fin => { if (!fin || (S.tab === 'browse' && !S.q.trim())) renderResults() };
+/** Na bladeren: opnieuw tekenen (klaar = er kwam iets binnen: alleen als je nog op Zoeken zonder zoekwoord staat, anders zodra je terugkomt). */
+export function brDone(klaar) {
+  if (klaar && (S.tab !== 'browse' || S.q.trim())) return markStale('browse');
+  renderResults(); if (klaar) kijkOnderaan();
+}
+/** Bijna onderaan de films bij je filter (minder dan een scherm te gaan)? Dan komen er vanzelf bij. Pas als je zelf scrolt: eerst zie je er PER_KEER. */
+export function kijkOnderaan() {
+  const sc = $('#scroller'); if (S.tab !== 'browse' || !BR.key || S.q.trim() || !sc.scrollTop) return;
+  if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < sc.clientHeight) brErbij(brDone, true);
+}
 
 export function renderResults() {
   syncBack();
   const res = $('#res'); if (!res) return;
   const veld = $('.search', $('#v-browse')), typt = !!S.q;
   $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || !tmdbOn();
-  if (!S.q.trim()) { veld.classList.remove('bezig'); zetHtml(res, bladerHtml()); brMaybeLoad(brDone); return }
+  if (!S.q.trim()) { veld.classList.remove('bezig'); tekenBladeren(res); brMaybeLoad(brDone); return }
   zorgVoorZoeken(renderResults);   // bijv. terug naar Zoeken of terug online: zoeken als dat nog moet
   const r = results();
   veld.classList.toggle('bezig', r.zoekt || r.meerBezig);   // dun balkje onder het zoekveld: de lijst verspringt niet
@@ -79,17 +88,20 @@ function gridCard(x) {
   return posterCard({ id: x.id, posterHtml: x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(x.t, false), title: x.t, rating: r });   // nooit een TMDB-score tonen (ook niet bij Top): sorteren erop mag, laten zien niet
 }
 
-/** Zonder zoekwoord: de open pagina, of de films bij je filters. */
-function bladerHtml() {
-  if (!tmdbOn()) return melding(t('zoeken.tmdbWeg')) + raadAan();
-  const ch = activeChips();
-  if (!ch.length) return openHtml();
-  const state = BR.busy ? (BR.items.length && !BR.oud ? skeletRaster(3) : '')
-    : BR.err ? melding(BR.err, 'bretry')
-      : !BR.items.length && brFresh() ? denkt('zoeken.geenFilms', 'zoeken.geenFilmsUitleg')
-        : BR.page < BR.total ? `<button class="more" data-act="brmore">${t('zoeken.meerFilms')}</button>` : '';
-  return `<div class="zchips">${ch.map(c => `<button class="aan" data-frm="${c.k}" aria-label="${t('zoeken.weghalenLabel', { l: esc(c.l) })}">${esc(c.l)}${svg('x', 2.6)}</button>`).join('')}${anyFree() ? `<button data-act="fcats">${svg('plus', 2.6)}${t('zoeken.filterKnop')}</button>` : ''}</div>
-  ${BR.items.length ? `<div class="grid3${BR.oud ? ' verouderd' : ''}"${BR.oud ? ' aria-busy="true"' : ''}>${BR.items.map(gridCard).join('')}</div>` : BR.busy ? skeletRaster(9) : ''}
-  ${state}${BR.items.length && ch.some(c => c.k === 'serv') ? `<p class="src">${t('kijklijst.bron')}</p>` : ''}
-  <button class="add" data-act="fclear">${svg('x')}${t('zoeken.allesWissen')}</button>`;
+/**
+ * Zonder zoekwoord: de open pagina, of de films bij je filters. De films en wat eronder staat gaan los in hun eigen rij
+ * (zetRijen): wat er al staat blijft staan als er films bijkomen, dus er knippert of verspringt niets terwijl je scrolt.
+ */
+function tekenBladeren(res) {
+  const ch = tmdbOn() ? activeChips() : [];
+  if (!ch.length) return zetHtml(res, tmdbOn() ? openHtml() : melding(t('zoeken.tmdbWeg')) + raadAan());
+  const oud = BR.oud || !brFresh(), films = brFilms().slice(0, oud ? PER_KEER : undefined);
+  const wissen = `<button class="add" data-act="fclear">${svg('x')}${t('zoeken.allesWissen')}</button>`;
+  const onder = oud || BR.busy ? [`<p class="vo" role="status">${t('ui.laden')}</p>`]
+    : BR.err ? [melding(t(BR.err), 'bretry'), wissen]
+      : brMeer() ? [] : films.length ? [wissen] : [denkt('zoeken.geenFilms', 'zoeken.geenFilmsUitleg'), wissen];
+  zetRijen(res, `<div class="zchips">${ch.map(c => `<button class="aan" data-frm="${c.k}" aria-label="${t('zoeken.weghalenLabel', { l: esc(c.l) })}">${esc(c.l)}${svg('x', 2.6)}</button>`).join('')}${anyFree() ? `<button data-act="fcats">${svg('plus', 2.6)}${t('zoeken.filterKnop')}</button>` : ''}</div>
+  ${ch.some(c => c.k === 'serv') ? `<p class="src">${t('kijklijst.bron')}</p>` : ''}
+  <div class="grid3${oud ? ' verouderd' : ''}" data-rij="films"${oud ? ' aria-busy="true"' : ''}></div>
+  <div data-rij="onder"></div>`, { films: [...films.map(gridCard), ...Array(brOnderweg()).fill(skeletKaart)], onder });
 }

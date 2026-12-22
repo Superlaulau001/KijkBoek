@@ -8,7 +8,7 @@ import { t } from '../../core/i18n/index.js';
 import { registerPickHeader, registerReleaseDate } from '../film/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { viewSearch, renderResults, syncBack, brDone } from './screen.js';
+import { viewSearch, renderResults, syncBack, brDone, kijkOnderaan } from './screen.js';
 import { drawFCats, drawFPick } from './sheets.js';
 import { soonDateOf, hasServices, voorlaadSuggesties, resetQuery } from './logic.js';
 import { $ } from '../../core/dom.js';
@@ -19,6 +19,8 @@ addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
 // reset: na 2 minuten weg begint Zoeken leeg (geen filter, geen zoekterm), zie core/tabstand.js
 const beginStand = () => { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = '' };
 registerTab({ id: 'browse', view: (...a) => { voorlaadSuggesties(brDone); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30 });
+// bijna onderaan de films bij een filter: de volgende komen er vanzelf bij
+document.addEventListener('scroll', e => { if (e.target.id === 'scroller') kijkOnderaan() }, { capture: true, passive: true });
 registerSheet('fcats', drawFCats);
 registerSheet('fpick', drawFPick);
 registerReleaseDate(soonDateOf);
