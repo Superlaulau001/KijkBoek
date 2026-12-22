@@ -15,14 +15,14 @@ Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuize
 ## Stand
 
 - [x] 1. De combinatie als schets op het canvas (22 december 2026, rij "Ontdek, A en B samen" bij Al gekozen)
-- [ ] 2. Akkoord van Laurens
-- [ ] 3. Plan en bouw in de app (pas na 2)
+- [x] 2. Akkoord van Laurens (22 december 2026)
+- [ ] 3. Plan en bouw in de app: het plan staat in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md), bouwen pas na akkoord daarop
 
 ## Zo is stap 1 gemaakt
 
 `bouw/ontdek.mjs` en `bouw/maker.mjs` leiden hun bord af van B en A. De foto staat één keer, in `bouw/foto.mjs`. Verandert er iets in A of B waardoor een stuk niet meer past, dan stopt de bouw met een melding.
 
-Door Claude ingevuld, nog niet door Laurens bevestigd:
+Door Claude ingevuld, en met het ontwerp goedgekeurd:
 
 - **Overgang:** onderaan de foto wordt het avond (oranje, paars, donkerblauw), in precies de kleur van de lucht boven de straat.
 - **Pijltje** achter "Maker van de week", zodat je ziet dat je op de foto kunt tikken.
@@ -90,9 +90,9 @@ Canvas: "Vier ontwerpen voor de film-app", `d8757872-c74a-4b6b-be92-e458b0f41b7b
 
 De ingebouwde browser is niet ingelogd bij claude.ai. Lokaal testen is genoeg: `support.js` is dezelfde motor.
 
-## Stap 3: bouwen in de app, pas na akkoord
+## Stap 3: bouwen in de app
 
-Dan eerst een kort plan. Dit moet erin:
+Uitgewerkt in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md). Dit waren de aandachtspunten:
 
 - **Wat er nu op Ontdek staat en niet in het ontwerp:** snel raten, "Voor jou" (dagelijkse top 10), "Net uit en binnenkort" en "Nieuw talent". Vraag Laurens of die verhuizen of verdwijnen.
 - **Waar de inhoud vandaan komt.** [plan-ontdek.md](../../plan-ontdek.md) heeft al tabellen voor makers-items, maar nog niets voor filmhuizen, hun programma en de maker van de week.
