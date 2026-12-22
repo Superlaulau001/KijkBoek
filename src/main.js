@@ -6,8 +6,9 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
+import './styles/opening.css';
 import './features/index.js';
-import { $ } from './core/dom.js';
+import { meldSpoel, sluitOpening } from './core/opening.js';
 import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
@@ -33,6 +34,7 @@ import { startSessie } from './core/sessie.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { flags } from './flags.js';
 
+meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
 // tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features
@@ -66,9 +68,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
     bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
     bijBijwerken: () => toast(t('ui.werkBij'))
   });
-  // openingsscherm: blijft staan tot ongeveer 2 seconden na het openen, en vervaagt dan
-  const intro = $('#intro');
-  if (intro) setTimeout(() => { punt('intro weg'); intro.classList.add('weg'); setTimeout(() => intro.remove(), 400) }, Math.max(0, 2000 - performance.now()));
+  sluitOpening();   // de spoel blijft nog even staan en gaat dan zacht over in de app
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.

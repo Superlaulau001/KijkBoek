@@ -137,7 +137,7 @@ Met een account is de kans kleiner, omdat een tabblad nieuwe gegevens ophaalt al
 
 Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 
-- Het openingsscherm verdwijnt zodra de app klaar is (`main.js`, nu vast 2 seconden).
+- Het openingsscherm verdwijnt zodra de app klaar is (`core/opening.js`, nu na een vaste tijd: 1,6 seconden, plus 0,8 voor de overgang).
 - De geïnstalleerde website neemt de hoogte van het venster, niet van het hele scherm (`fitApp` in `core/viewport.js`). Dan is de tabbalk er weer.
 - Inzoomen mag. En houd je een telefoon liggend, dan draait de pagina niet meer een kwartslag: dat past bij een app, niet bij een website.
 - De service worker geeft alleen op adressen van de app de app terug. Daarmee werkt het privacybeleid weer, ook in het inlogscherm, waar het in een kader staat.

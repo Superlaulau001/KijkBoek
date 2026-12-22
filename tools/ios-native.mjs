@@ -1,6 +1,7 @@
 // Zet de native iOS-instellingen gelijk met de web-app, zodat niets dubbel wordt bijgehouden:
 // - app-naam en versie uit src/app.config.js (APP_NAME, VERSION)
-// - achtergrondkleur (opstartscherm: alleen die kleur, geen plaatje; WebView vóór het laden) uit src/styles/tokens.css
+// - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
+// - opstartscherm: die kleur met de spoel (tools/icoon/spoel@2x.png en @3x.png), precies zoals #intro van de webpagina (src/styles/opening.css)
 // - app-icoon uit tools/icoon/icoon-1024.png (gemaakt uit icoon.svg met tools/icoon/maak.mjs)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
@@ -71,14 +72,63 @@ export function telCommits() {
 }
 
 /**
- * Het opstartscherm: alleen de kleur van de app, zonder plaatje. Met Capacitors plaatje (2732 × 2732, uitgepakt 29,9 MB) keurde
- * iOS het opstartscherm af (de grens is 25 MB) en zag je bij elke start eerst zwart.
+ * De spoel op het opstartscherm: in het midden, even groot als #intro img in src/styles/opening.css (min(40vw, 190px)).
+ * De plaatjes maakt tools/icoon/maak.mjs. Ze staan los in de app en niet in Assets.xcassets: iOS onthoudt die verzameling per app, ook na
+ * een update. Een nieuw plaatje daarin miste het opstartscherm dan tot de volgende herstart; een los bestand vindt het meteen
+ * (gemeten in de simulator, iOS 27.2).
  */
-export function pasStoryboardAan(xml, kleur) {
+export const SPOEL = { deel: 0.4, max: 190, schalen: [2, 3] };
+
+/**
+ * Het opstartscherm (LaunchScreen.storyboard): wat iOS laat zien vanaf je tik op het icoon. OpeningViewController (CapacitorView.swift)
+ * houdt het vast tot de webpagina haar eigen spoel getekend heeft; daarom moeten die twee precies gelijk zijn.
+ * Zet er nooit een groot plaatje in: uitgepakt meer dan 25 MB (zoals Capacitors 2732 × 2732) keurt iOS af, en dan zie je eerst zwart.
+ */
+export function opstartscherm(kleur) {
   const [r, g, b] = rgb(kleur).map(v => (v / 255).toFixed(4));
-  xml = xml.replace(/(<imageView\b[^>]*?)\s+image="[^"]*"/, '$1').replace(/\n\s*<image name="[^"]*"[^>]*\/>/g, '');
-  return xml.replace(/<color key="backgroundColor"[^>]*\/>/,
-    `<color key="backgroundColor" red="${r}" green="${g}" blue="${b}" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17132" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <device id="retina4_7" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17105"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--View Controller-->
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="snD-IY-ifK">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="Spoel" translatesAutoresizingMaskIntoConstraints="NO" id="Spo-eL-img">
+                                <rect key="frame" x="112.5" y="258.5" width="150" height="150"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" secondItem="Spo-eL-img" secondAttribute="height" id="Spo-eL-vrk"/>
+                                    <constraint firstAttribute="width" relation="lessThanOrEqual" constant="${SPOEL.max}" id="Spo-eL-max"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <color key="backgroundColor" red="${r}" green="${g}" blue="${b}" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="Spo-eL-img" firstAttribute="centerX" secondItem="snD-IY-ifK" secondAttribute="centerX" id="Spo-eL-hor"/>
+                            <constraint firstItem="Spo-eL-img" firstAttribute="centerY" secondItem="snD-IY-ifK" secondAttribute="centerY" id="Spo-eL-ver"/>
+                            <constraint firstItem="Spo-eL-img" firstAttribute="width" secondItem="snD-IY-ifK" secondAttribute="width" multiplier="${SPOEL.deel}" priority="999" id="Spo-eL-brd"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="Spoel" width="${SPOEL.max}" height="${SPOEL.max}"/>
+    </resources>
+</document>
+`;
 }
 
 function schrijf(p, inhoud) {
@@ -100,7 +150,8 @@ function main() {
   const commits = telCommits(), build = kiesBuild(huidigBuild(pbx), commits);
   if (commits == null) console.log('  let op: aantal commits onbekend (geen git of ondiepe kopie), buildnummer blijft', build);
   schrijf('ios/App/App.xcodeproj/project.pbxproj', pasProjectAan(pbx, VERSION, build));
-  schrijf(APP + 'Base.lproj/LaunchScreen.storyboard', pasStoryboardAan(lees(APP + 'Base.lproj/LaunchScreen.storyboard'), kleur));
+  schrijf(APP + 'Base.lproj/LaunchScreen.storyboard', opstartscherm(kleur));
+  for (const n of SPOEL.schalen) schrijf(`${APP}Spoel@${n}x.png`, readFileSync(pad(`tools/icoon/spoel@${n}x.png`)));
   schrijf(APP + 'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', readFileSync(pad('tools/icoon/icoon-1024.png')));
   console.log(`iOS: ${APP_NAME} ${VERSION} (build ${build}), achtergrond ${kleur}`);
 }

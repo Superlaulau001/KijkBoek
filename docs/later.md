@@ -8,7 +8,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
   - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account'). 'Alles wissen' en 'Account verwijderen' zijn nu twee rode knoppen en daardoor verwarrend: duidelijk scheiden (bijv. 'Opnieuw beginnen' en helemaal onderaan apart 'Account verwijderen').
   - Startpagina bij de eerste keer openen (nog geen films beoordeeld): meteen aanbevelingen tonen, zonder dat je eerst iets hoeft te beoordelen (bijv. populair, nieuw en de curated NL-lijsten; filmgegevens straks via de server, fase 1 stap 7–8).
   - De mascotte wijst bij die eerste keer naar die knop ("hier kun je snel raten"); zie [mascotte.md](mascotte.md).
-- Capacitor-plugins: `@capacitor/splash-screen`, `@capacitor/keyboard`. `@capacitor/status-bar` staat er al (altijd lichte tekst, en tik op de statusbalk: `core/bovenaan.js`).
+- Capacitor-plugins: `@capacitor/keyboard`. `@capacitor/splash-screen` is niet nodig: `OpeningViewController` houdt het opstartscherm vast (13.13). `@capacitor/status-bar` staat er al (altijd lichte tekst, en tik op de statusbalk: `core/bovenaan.js`).
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
 - ~~App-icoon: een scherp bronbestand van 1024 px~~ Gedaan (22 december, 13.4): `tools/icoon/icoon.svg`, alle maten met `tools/icoon/maak.mjs`. Sinds 13.10 is het de Praatspoel (een filmspoel die ook een tekstballon is) op het blauw van de app: zie [ontwerp/icoon/README.md](ontwerp/icoon/README.md).
@@ -31,10 +31,11 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Vóór de release
 
-- ~~iOS: bij het openen is het scherm eerst even zwart.~~ Gedaan (22 december, 13.12). iOS keurde het opstartscherm af, omdat Capacitors plaatje (2732 × 2732) uitgepakt 29,9 MB is en de grens 25 MB. Het plaatje is eruit: het opstartscherm is nu alleen het blauw van de app (`pasStoryboardAan` in `tools/ios-native.mjs`). In de simulator nagemeten: vanaf het eerste beeld blauw, ook in de donkere stand. Alleen een kleiner plaatje hielp daar niet: iOS bleef 29,9 MB melden, waarschijnlijk omdat hij het oude plaatje onthield.
-  - Nog bekijken op de iPhone.
+- ~~iOS: bij het openen is het scherm eerst even zwart.~~ Gedaan (22 december, 13.12). iOS keurde het opstartscherm af, omdat Capacitors plaatje (2732 × 2732) uitgepakt 29,9 MB is en de grens 25 MB. Het plaatje is eruit (`opstartscherm` in `tools/ios-native.mjs`). In de simulator nagemeten: vanaf het eerste beeld blauw, ook in de donkere stand.
   - De drie plaatjes in `ios/App/App/Assets.xcassets/Splash.imageset` worden niet meer gebruikt en mogen weg, als Laurens dat goedvindt.
-  - Idee: zet de spoel van het icoon ook in het opstartscherm, op de plek en in de maat van `#intro` in `index.html`. Dan zie je hem vanaf het eerste moment. Neem een klein plaatje (ruim onder 25 MB uitgepakt) met een nieuwe naam, en kijk daarna in het logboek van `splashboardd` of iOS het goedkeurt.
+- ~~iOS: de spoel springt bij het openen ineens in beeld.~~ Gedaan (22 december, 13.13). Het scherm was leeg blauw tot de webpagina iets getekend had (in de simulator 1,5 tot 3,4 s). Nu staat de spoel al op het opstartscherm van iOS, en blijft dat staan tot de pagina zover is. Ook als iOS de pagina op de achtergrond gestopt had, en na het kiezen van een andere taal.
+  - Nog bekijken op de iPhone.
+  - Voor een volgende wijziging: iOS onthoudt `Assets.car` per app zolang het onderdeel `splashboardd` draait, dus ook na een nieuwe installatie. Een plaatje daarin dat nieuw of kleiner is, ziet het opstartscherm dan niet (het logboek van `splashboardd` meldt dat). Daarom staan `Spoel@2x.png` en `Spoel@3x.png` los in de app.
 - iOS: `InfoPlist.strings` (nl + en) voor toestemmingsteksten, zodra de app een toestemming vraagt (push, foto's). De talen zelf staan al in `Info.plist`.
 - iOS: het buildnummer (`CURRENT_PROJECT_VERSION`, nu 1) moet bij elke upload naar TestFlight omhoog: automatisch laten doen (bijv. in `tools/ios-native.mjs` of de upload-workflow).
 - iOS: `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor); vóór de App Store controleren of `arm64` hoort.

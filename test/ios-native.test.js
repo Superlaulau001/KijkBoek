@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MIN_IOS, achtergrondUit, pasConfigAan, pasPlistAan, pasProjectAan, pasStoryboardAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
+import { MIN_IOS, SPOEL, achtergrondUit, opstartscherm, pasConfigAan, pasPlistAan, pasProjectAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
 import { isNative } from '../src/core/platform.js';
 import { APP_NAME } from '../src/app.config.js';
 
-const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const bytes = p => readFileSync(new URL('../' + p, import.meta.url));
+const lees = p => bytes(p).toString('utf8');
 const PLIST = `<plist><dict>
 \t<key>CFBundleDisplayName</key>
         <string>Oud</string>
@@ -38,12 +39,9 @@ test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien v
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);
 });
 
-test('versie en opstartkleur in het Xcode-project', () => {
+test('versie en minimale iOS-versie in het Xcode-project', () => {
   assert.equal(pasProjectAan('A MARKETING_VERSION = 1.0; B MARKETING_VERSION = 1.0;', '10.9'), 'A MARKETING_VERSION = 10.9; B MARKETING_VERSION = 10.9;');
   assert.equal(pasProjectAan('IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";', '1'), `IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`);
-  const sb = pasStoryboardAan('<imageView><color key="backgroundColor" systemColor="systemBackgroundColor"/></imageView>', '#FF8000');
-  assert.match(sb, /red="1\.0000" green="0\.5020" blue="0\.0000"/);
-  assert.equal(pasStoryboardAan(sb, '#FF8000'), sb);
 });
 
 test('buildnummer: aantal commits, nooit omlaag', () => {
@@ -62,10 +60,13 @@ test('buildnummer: aantal commits, nooit omlaag', () => {
   assert.ok(n === null || (Number.isInteger(n) && n > 0), 'telCommits geeft een getal of null');
 });
 
-test('opstartscherm: alleen de kleur, het plaatje van Capacitor gaat eruit (te groot voor iOS: dan zie je eerst zwart)', () => {
-  const sb = pasStoryboardAan('<imageView key="view" verticalHuggingPriority="251" image="Splash" id="x"><color key="backgroundColor" white="1"/></imageView>\n<resources>\n    <image name="Splash" width="1366" height="1366"/>\n    <systemColor name="y"/>\n</resources>', '#050A2E');
-  assert.equal(sb, '<imageView key="view" verticalHuggingPriority="251" id="x"><color key="backgroundColor" red="0.0196" green="0.0392" blue="0.1804" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></imageView>\n<resources>\n    <systemColor name="y"/>\n</resources>');
-  assert.equal(pasStoryboardAan(sb, '#050A2E'), sb, 'twee keer draaien verandert niets');
+test('opstartscherm: het blauw van de app, met alleen de spoel, precies even groot als die van de webpagina', () => {
+  const sb = opstartscherm('#FF8000');
+  assert.match(sb, /red="1\.0000" green="0\.5020" blue="0\.0000"/);
+  assert.deepEqual([...sb.matchAll(/\bimage(?: name)?="([^"]*)"/g)].map(m => m[1]), ['Spoel', 'Spoel'], 'geen ander plaatje: een te groot plaatje keurt iOS af, en dan zie je eerst zwart');
+  assert.ok(sb.includes(`multiplier="${SPOEL.deel}"`) && sb.includes(`constant="${SPOEL.max}"`));
+  const maat = `min(${SPOEL.deel * 100}vw, ${SPOEL.max}px)`;
+  assert.ok(lees('src/styles/opening.css').includes(`#intro img { display: block; width: ${maat}; height: ${maat};`), 'anders verspringt de spoel als de pagina het overneemt');
 });
 
 test('het iOS-project in git volgt APP_NAME en tokens.css', () => {
@@ -74,11 +75,15 @@ test('het iOS-project in git volgt APP_NAME en tokens.css', () => {
   assert.equal(cfg.appName, APP_NAME, 'draai: node tools/ios-native.mjs');
   assert.equal(cfg.backgroundColor, kleur, 'draai: node tools/ios-native.mjs');
   assert.equal(pasPlistAan(lees('ios/App/App/Info.plist'), APP_NAME), lees('ios/App/App/Info.plist'), 'draai: node tools/ios-native.mjs');
-  const opstart = lees('ios/App/App/Base.lproj/LaunchScreen.storyboard');
-  assert.equal(pasStoryboardAan(opstart, kleur), opstart, 'draai: node tools/ios-native.mjs');
-  assert.doesNotMatch(opstart, /<image |\bimage=/, 'geen plaatje in het opstartscherm: iOS keurt het anders af en toont eerst zwart');
+  assert.equal(lees('ios/App/App/Base.lproj/LaunchScreen.storyboard'), opstartscherm(kleur), 'draai: node tools/ios-native.mjs');
   const pbx = lees('ios/App/App.xcodeproj/project.pbxproj');
   assert.deepEqual([...new Set(pbx.match(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g))], [`IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`], 'draai: node tools/ios-native.mjs');
+  for (const n of SPOEL.schalen) {
+    const naam = `Spoel@${n}x.png`, png = bytes('ios/App/App/' + naam);
+    assert.ok(png.equals(bytes(`tools/icoon/spoel@${n}x.png`)), 'draai: node tools/ios-native.mjs');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [SPOEL.max * n, SPOEL.max * n, 6], naam + ': scherp genoeg, en doorzichtig (soort 6)');
+    assert.ok(pbx.includes(`/* ${naam} in Resources */,`), naam + ' moet mee in de app, anders is het opstartscherm leeg');
+  }
 });
 
 test('isNative: alleen waar in de iOS-app', () => {
