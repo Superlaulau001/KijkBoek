@@ -1,6 +1,6 @@
 // Zet de native iOS-instellingen gelijk met de web-app, zodat niets dubbel wordt bijgehouden:
 // - app-naam en versie uit src/app.config.js (APP_NAME, VERSION)
-// - achtergrondkleur (opstartscherm, WebView vóór het laden) uit src/styles/tokens.css
+// - achtergrondkleur (opstartscherm: alleen die kleur, geen plaatje; WebView vóór het laden) uit src/styles/tokens.css
 // - app-icoon uit tools/icoon/icoon-1024.png (gemaakt uit icoon.svg met tools/icoon/maak.mjs)
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
@@ -9,7 +9,6 @@
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { deflateSync, crc32 } from 'node:zlib';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 
 const root = new URL('../', import.meta.url);
@@ -71,27 +70,15 @@ export function telCommits() {
   } catch (e) { return null; }
 }
 
+/**
+ * Het opstartscherm: alleen de kleur van de app, zonder plaatje. Met Capacitors plaatje (2732 × 2732, uitgepakt 29,9 MB) keurde
+ * iOS het opstartscherm af (de grens is 25 MB) en zag je bij elke start eerst zwart.
+ */
 export function pasStoryboardAan(xml, kleur) {
   const [r, g, b] = rgb(kleur).map(v => (v / 255).toFixed(4));
+  xml = xml.replace(/(<imageView\b[^>]*?)\s+image="[^"]*"/, '$1').replace(/\n\s*<image name="[^"]*"[^>]*\/>/g, '');
   return xml.replace(/<color key="backgroundColor"[^>]*\/>/,
     `<color key="backgroundColor" red="${r}" green="${g}" blue="${b}" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>`);
-}
-
-/** Een effen PNG (opstartscherm), zonder extra pakketten. */
-export function effenPng(maat, kleur) {
-  const rij = Buffer.alloc(1 + maat * 3);
-  const [r, g, b] = rgb(kleur);
-  for (let x = 0; x < maat; x++) rij.set([r, g, b], 1 + x * 3);
-  const brok = (type, data) => {
-    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-    const td = Buffer.concat([Buffer.from(type), data]);
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
-    return Buffer.concat([len, td, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(maat, 0); ihdr.writeUInt32BE(maat, 4); ihdr.set([8, 2, 0, 0, 0], 8);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), brok('IHDR', ihdr),
-    brok('IDAT', deflateSync(Buffer.concat(Array(maat).fill(rij)), { level: 9 })), brok('IEND', Buffer.alloc(0))]);
 }
 
 function schrijf(p, inhoud) {
@@ -114,8 +101,6 @@ function main() {
   if (commits == null) console.log('  let op: aantal commits onbekend (geen git of ondiepe kopie), buildnummer blijft', build);
   schrijf('ios/App/App.xcodeproj/project.pbxproj', pasProjectAan(pbx, VERSION, build));
   schrijf(APP + 'Base.lproj/LaunchScreen.storyboard', pasStoryboardAan(lees(APP + 'Base.lproj/LaunchScreen.storyboard'), kleur));
-  const splash = effenPng(2732, kleur);
-  for (const n of ['', '-1', '-2']) schrijf(`${APP}Assets.xcassets/Splash.imageset/splash-2732x2732${n}.png`, splash);
   schrijf(APP + 'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', readFileSync(pad('tools/icoon/icoon-1024.png')));
   console.log(`iOS: ${APP_NAME} ${VERSION} (build ${build}), achtergrond ${kleur}`);
 }
