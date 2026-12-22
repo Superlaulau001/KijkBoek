@@ -1,0 +1,5 @@
+// snij.mjs naam [hoogte] [van] : knipt een lange foto in stukken naast elkaar op één beeld
+import { chrome } from './chrome.mjs'; import { writeFileSync } from 'node:fs'; import { execSync } from 'node:child_process';
+const S = new URL('..', import.meta.url).pathname, [n, dh = 1100, van = 0, max = 4] = process.argv.slice(2), f = `${S}foto/${n}.png`, H = +execSync(`sips -g pixelHeight ${f}`).toString().match(/pixelHeight: (\d+)/)[1] / 2, k = Math.min(+max, Math.ceil((H - van) / dh));
+const p = `${S}proef/_snij_${n}.html`; writeFileSync(p, `<body style="margin:0;background:#555;display:flex;gap:14px">${Array.from({ length: k }, (_, i) => `<div style="width:390px;height:${dh}px;overflow:hidden;flex:none"><img src="file://${f}" style="width:390px;margin-top:${-(+van) - i * dh}px;display:block"></div>`).join('')}</body>`);
+const c = await chrome({ breed: k * 404 - 14, hoog: +dh, schaal: 1.250, mobiel: false }); await c.ga('file://' + p, 250); await c.foto(`${S}foto/${n}-stuk.png`); c.sluit(); process.exit(0);

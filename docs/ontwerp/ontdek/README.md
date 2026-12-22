@@ -1,0 +1,89 @@
+# Ontdek: ontwerp A en B samenvoegen
+
+Gemaakt op 22 december 2026 als startpunt voor een nieuwe chat. De opdracht om te plakken staat in [prompt-ontdek.md](../../prompt-ontdek.md).
+
+## Wat Laurens koos
+
+Uit vijf schetsen (A tot en met E) koos hij een combinatie van **A Maker van de week** en **B De filmstraat**:
+
+1. Bovenaan Ontdek staat de foto van de maker van de week, **even groot als bij A**.
+2. Tik je op die foto, dan opent de **hele pagina** die nu "A Maker van de week" is.
+3. Direct onder de foto begint **de hele pagina B**, op dezelfde pagina. Je ziet dus eerst de foto en rolt zo de filmstraat in.
+
+Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuizen promoten.
+
+## Stand
+
+- [ ] 1. De combinatie als schets op het canvas
+- [ ] 2. Akkoord van Laurens
+- [ ] 3. Plan en bouw in de app (pas na 2)
+
+## Stap 1: de schets
+
+Twee borden:
+
+| Bestand | Wat |
+| --- | --- |
+| `Keuze-Ontdek` | Foto uit A, daaronder heel B |
+| `Keuze-Maker` | Heel A, met bovenaan een knop terug naar `Keuze-Ontdek` |
+
+Zo zien A en B er nu uit: `voorbeeld/a.png` en `voorbeeld/b.png` (lange pagina's, in stukken naast elkaar). De bron is `bouw/a.mjs` en `bouw/b.mjs`; samen 14 KB, lees ze allebei helemaal.
+
+**Aanpak.** Maak `bouw/ontdek.mjs` en `bouw/maker.mjs` met dezelfde vorm als `a.mjs` (`{ naam, titel, extra, html(), logica() }`, met als `naam` `Keuze-Ontdek` en `Keuze-Maker`). Haal de foto uit A naar één gedeelde functie, zodat hij op beide borden gelijk is. Laat `a.mjs` en `b.mjs` zelf staan: die horen bij de vijf schetsen.
+
+**Let hierop:**
+
+- De foto is het `<section>` met `aspect-ratio:390/580` bovenin A: 580 hoog op 390 breed, met "Maker van de week", "nog 5 dagen" en de grote naam erop.
+- De hele foto is één link: `link('Keuze-Maker', …)`. Geen knop in die link.
+- In B springt een tik in de agenda naar boven met `window.scrollTo({ top: 0 })` (in `naar()`). Met de foto erboven moet dat **naar de straat** zijn, anders kom je bij de foto uit.
+- A en B hebben allebei een `<h1>`. Op Ontdek mag er maar één zijn.
+- Beide gebruiken `state.lijst` voor de kijklijst. `KIJKLOGICA` hoort maar één keer in de klasse.
+- De straat begint nu bij De Fuik (`START = 1`). Dat past goed: Yara van de foto draait in De Wasserette, het huis ernaast.
+- De overgang van de oranje foto naar de donkerblauwe lucht moet er bedoeld uitzien. Laurens wil dat de straat **gelijk** na de foto begint, dus geen tussenkop en geen lege ruimte.
+
+## Bouwen en nakijken
+
+Vanuit de hoofdmap van het project. Alles draait zonder extra pakketten; alleen Google Chrome is nodig.
+
+```bash
+node docs/ontwerp/ontdek/bouw/bouw.mjs ontdek maker
+```
+
+Dat maakt `project/<naam>.dc.html` (voor het canvas), `proef/<naam>.html` (om lokaal te openen), `foto/<naam>.png` en `maat/<naam>.txt` (de hoogte).
+
+| Script in `bouw/` | Wat |
+| --- | --- |
+| `snij.mjs Keuze-Ontdek 1100` | Knipt een lange foto in stukken: `foto/Keuze-Ontdek-stuk.png` |
+| `keur.mjs Keuze-Ontdek` | Overloop, contrast, tikvlakken en tekst buiten zijn vak, op vier breedtes. Zet eerst de tikstappen erbij in `STAND`. |
+| `standen.mjs Keuze-Ontdek` | Foto's na tikken en vegen. Zet eerst de stappen erbij in `P`. |
+| `maten.mjs`, `opbeeld.mjs` | Kleine en grote iPhone; contrast van tekst op een tekening. Nu ingesteld op A tot en met E. |
+| `canvas.mjs <live canvas.json>` | Zet beide borden als eigen rij onder "Al gekozen" en stopt als er iets anders zou veranderen |
+
+`keur.mjs` meldt bij A altijd: contrast 2,32 en "afgeknipt" bij de grote naam, en een knop op twee regels op 360 breed. Dat klopt niet of telt niet: de naam staat op de blauwe jas (gemeten 3,6 of beter) en de app is er alleen voor iPhone, vanaf 375 breed.
+
+De beelden in `beeld/` staan al op het canvas; `bouw/nieuw.json` koppelt namen aan adressen. Nieuwe beelden: tekenen in `teken/`, `node …/teken/render.mjs <naam>`, uploaden, en het adres in `nieuw.json` zetten. Draai `render.mjs` gerust in delen tegelijk.
+
+Ontbreekt `proef/support.js` (staat niet in git)? Dat is `artifact-type/dc-runtime.js` van het canvas.
+
+## Op het canvas zetten
+
+Canvas: "Vier ontwerpen voor de film-app", `d8757872-c74a-4b6b-be92-e458b0f41b7b`, https://claude.ai/artifact/TjJF9sCqy3hD2zdqQ5uvKt
+
+1. Lees `SKILL.md` van het canvas en roep `list_files` aan (nodig vóór `publish_files`).
+2. Haal vlak voor het verzenden `project/canvas.json` op met `read_file` en `paths`. Geef dat pad aan `canvas.mjs`.
+3. Verstuur met `publish_files`, `mode: "patch"`: de twee borden en `canvas.json`, met de nieuwste `base_version`.
+4. Lees ze terug en vergelijk met `cmp`.
+5. Geef Laurens de link met `#page-gekozen` erachter. Zeg "bijgewerkt", niet "gepubliceerd".
+
+De ingebouwde browser is niet ingelogd bij claude.ai. Lokaal testen is genoeg: `support.js` is dezelfde motor.
+
+## Stap 3: bouwen in de app, pas na akkoord
+
+Dan eerst een kort plan. Dit moet erin:
+
+- **Wat er nu op Ontdek staat en niet in het ontwerp:** snel raten, "Voor jou" (dagelijkse top 10), "Net uit en binnenkort" en "Nieuw talent". Vraag Laurens of die verhuizen of verdwijnen.
+- **Waar de inhoud vandaan komt.** [plan-ontdek.md](../../plan-ontdek.md) heeft al tabellen voor makers-items, maar nog niets voor filmhuizen, hun programma en de maker van de week.
+- **Regels die blijven:** één beeld per film en geen video, pas online na schriftelijke toestemming, geen verdienlinks ("Kaartjes" gaat gewoon naar de site van het filmhuis), nl en en.
+- **Privacy:** foto, leeftijd en woonplaats van een maker zijn persoonsgegevens; `privacy.html` moet mee.
+- **Tekeningen:** elk filmhuis in de straat heeft een eigen tekening nodig (licht aan en uit), zie `teken/straat.mjs`.
+- Alle makers, films en filmhuizen in de schets zijn verzonnen en mogen niet in de echte app.

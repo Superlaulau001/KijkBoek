@@ -3,6 +3,9 @@
 Opgesteld 11 december 2026 op basis van de keuzes van Laurens. **Nog niet bouwen**: Ontdek hoort bij fase 3. De
 kaartjesknop is gebouwd maar **geparkeerd** (onderaan). Begrippen: zie [GLOSSARY.md](GLOSSARY.md).
 
+**Ontwerp (22 december 2026):** Laurens koos een combinatie van 'Maker van de week' en 'De filmstraat'. Zie
+[ontwerp/ontdek/README.md](ontwerp/ontdek/README.md). Filmhuizen en hun programma staan nog niet in de tabellen hieronder.
+
 ## Uitgangspunten (besloten)
 
 - Er is **één Ontdek-pagina**. In Nederland bepaalt Laurens zelf alles wat erop staat: TMDB-films én makers-items
