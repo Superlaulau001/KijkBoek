@@ -67,10 +67,11 @@ De Top 10 in deze HTML is een kopie van de oude schets. Neem daar niets uit over
 
 - `src/features/start/`: `screen.js` (volgorde op Start), `top10.js`, `logic.js` (de Top 10 ophalen), `vel.js` (een vel en zijn zegels tekenen), `vellen.js` (welke films op welk vel, ophalen en bewaren), `kies.js` (pure keuzes, getest in `test/startfilms.test.js`), `zegel.js` (de losse zegel), `zegel-sterren.js`, `zegel-logic.js` (cijfer en kijklijst bewaren, getest in `test/zegel.test.js`), `vorige.js` (het scherm Vorige vellen), `style.css` (Start en het vel), `zegel.css` (de losse zegel).
 - Gaatjes en tandjes zijn één tekening die meerekt. Een herhaald verloop liep op de iPhone uit de pas (in Chrome zie je dat niet).
+- **Het land komt van de server.** De functie `tmdb` geeft `origin_country` door (`supabase/functions/tmdb/compact.js`) en de app bewaart het als `land` (`fullOf` in `core/tmdb/map.js`); `test/tmdb-functie.test.js` vergelijkt ze. Die versie staat sinds 22 december 2026 op het testproject en het echte project, met een ja van Laurens. Films die al bewaard waren, hadden nog geen land. De server haalt ze dan één keer opnieuw op (`compleet`), en de app vraagt er hooguit één keer per start om (`wantMetLand`).
 
-**Valkuilen** (opgeschreven vóór het bouwen; de eerste geldt nog, tot de functie `tmdb` op de server is bijgewerkt)
+**Valkuilen** (opgeschreven vóór het bouwen)
 
-- **Het land komt nog niet binnen.** `fullOf` (`core/tmdb/map.js`) bewaart het niet, en de server filtert het eruit (`supabase/functions/tmdb/compact.js`). Voeg `origin_country` op beide plekken toe; `test/tmdb-functie.test.js` vergelijkt ze. In de iOS-app verschijnt het land pas als de functie `tmdb` opnieuw op de server is gezet. Dat mag alleen met een ja van Laurens. Tot die tijd moet het vel er met alleen het jaar ook goed uitzien. Films die al volledig bewaard zijn, hebben ook nog geen land: laat ze voor het vel één keer verversen, zonder dat het blijft herhalen als de server geen land geeft.
+- Zonder land moet een zegel er ook goed uitzien, met alleen het jaar: TMDB weet het niet van elke film.
 - `favFilms` in `foryou.js` wordt door Profiel gebruikt: verplaatsen, niet weggooien.
 - `film/stars.js` en `#srow` horen bij het open filmscherm (`cur()`). Gebruik voor de zegel een eigen rij met de gedeelde rekenfuncties, zoals Snel raten.
 - `S.ver`, `buildTab` en `zetHtml`: Start tekent opnieuw als er gegevens binnenkomen. De losse zegel en zijn animatie mogen dan niet opnieuw beginnen, en het vel mag niet knipperen.

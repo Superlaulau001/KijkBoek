@@ -1,5 +1,5 @@
 // npm run tmdb:test: de Edge Function tmdb op het TESTPROJECT echt aanroepen, met testaccount A (zoals rls:test).
-// Controleert: niet ingelogd geweigerd, een bundel (film, lijst, verboden pad), de tweede keer uit de cache, de grens van
+// Controleert: niet ingelogd geweigerd, een bundel (film met land, lijst, verboden pad), de tweede keer uit de cache, de grens van
 // 20, zoeken, een zoekopdracht zoals de import (compact, uit de cache), het verzoek zoals de app het stuurt (text/plain, sessie in de body), gzip, en dat app_vlaggen wel en
 // tmdb_cache niet te lezen is. Print alleen statussen, ja/nee en tijden (Server-Timing), geen TMDB-inhoud.
 // Gebruik (bash; wachtwoord verborgen):
@@ -48,6 +48,8 @@ check(a.status === 200, 'bundel: 200', JSON.stringify(a.body));
 check(a.cors === 'capacitor://localhost', 'CORS voor de iOS-app');
 const [film, lijst, verboden] = (a.body && a.body.antwoorden) || [];
 check(film && film.status === 200 && film.data && film.data.id === 550 && film.data.budget === undefined && !!film.data.credits, 'filmdetails: 200, compact', film && film.fout);
+// ook als de film al in tmdb_cache stond van vóór het land erbij kwam (functie.js, compleet): dan haalt de server hem opnieuw op
+check(!!(film && film.data && Array.isArray(film.data.origin_country) && film.data.origin_country.length < 2), 'filmdetails: het land erbij (postzegels op Start)');
 check(lijst && lijst.status === 200 && Array.isArray(lijst.data && lijst.data.results), 'lijst: 200', lijst && lijst.fout);
 check(verboden && verboden.status === 400, 'verboden pad: 400');
 check(film && Number.isFinite(film.at) && film.at > 0, 'ophaaldatum (at) meegegeven');
