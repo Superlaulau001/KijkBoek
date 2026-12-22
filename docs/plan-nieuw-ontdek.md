@@ -129,7 +129,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 ## Wat Laurens zelf moet doen
 
-- Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: één maker en drie filmhuizen.
+- Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: één maker en drie filmhuizen. Vraag het meteen voor de app én de website (stap 8 in [plan-website.md](plan-website.md)).
 - Per maker een staande foto van minstens 1170 bij 1740 pixels, met rust bovenin en onderin, want daar staat tekst.
 - Het programma van de filmhuizen en nieuwe makers invoeren, eerst in de tabeleditor van Supabase. Dit handwerk blijft terugkomen. Een beheerpagina in de app kan het later makkelijker maken.
 - Een mailadres kiezen voor "Stuur je film in". Tot die tijd zegt de knop dat insturen binnenkort kan.
