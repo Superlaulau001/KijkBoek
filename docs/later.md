@@ -43,7 +43,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
 - Gebruiksvoorwaarden (wat mag wel/niet in chat en reviews), een contactadres in de app, en checken wat de Europese DSA vraagt van een kleine app met gebruikersinhoud (meldknop, uitleg bij verwijderen).
-- Naam: de app heet Fillem, maar er is nog geen merkcheck gedaan (BOIP, EUIPO, App Store, domein). Doe dat vóór App Store Connect en vóór je een domein koopt, zodat de naam niet al van een ander is.
+- Naam: de app heet Fillem, maar er is nog geen merkcheck gedaan (BOIP, EUIPO, App Store, domein). Het domein fillem.nl is al gekocht (22 december 2026, bij Squarespace). Doe de merkcheck dus vóór App Store Connect en vóór de naam op een openbare website komt, zodat hij niet al van een ander is.
 - Accounts beveiligen: tweestapsverificatie + herstelcodes (veilig bewaard) voor GitHub, TMDB, Supabase en Apple. Wie daar binnenkomt, kan de app overnemen.
 - Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
 - Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien.

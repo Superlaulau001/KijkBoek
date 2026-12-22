@@ -1,6 +1,6 @@
-# Plan: de website
+# Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8). **Dit is alleen een plan. Er is nog niets gebouwd.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Er is nog niets gebouwd.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -9,9 +9,32 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
 - **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
 - **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kun je nu een cijfer kwijtraken (stap 1). En TMDB moet het goed vinden (keuze 1).
+- **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace. Dit plan gaat ervan uit dat de website zelf op Cloudflare draait, want Squarespace kan de app niet draaien. Daar moet Laurens nog ja op zeggen (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
 - **Openbare pagina's met films zijn er in twee soorten.** De makers en filmhuizen van Ontdek zijn eigen inhoud, dus daar is TMDB niet voor nodig. Gewone films komen van TMDB en kunnen pas na hun schriftelijke akkoord.
 - **Wat het oplevert:** vrienden met Android of alleen een laptop kunnen meedoen met Vrienden. En de App Store vraagt een openbaar adres voor je privacybeleid en voor hulp; dat heb je dan meteen.
+
+## Zo gaan we te werk
+
+**Bouwen begint pas als Laurens het zegt.** Tot die tijd kan blok A gewoon doorgaan, want daarin wordt niets gebouwd.
+
+| Blok | Wat ik doe | Wat jij doet | Wat je daarna hebt |
+| --- | --- | --- | --- |
+| **A. Voorbereiden** (kan nu) | Helpen als je vastloopt | Bericht aan TMDB, merkcheck, Squarespace beveiligen, Cloudflare-account maken | Zekerheid over de naam en over wat mag |
+| **B. Voor jou alleen** | Stap 1 tot en met 4 | fillem.nl omzetten en de app uitproberen op je laptop en telefoon | De app op `test.fillem.nl`, achter een slot |
+| **C. Groot scherm** | Stap 5 en 6 | Kiezen uit schetsen, elk scherm goedkeuren | Een website die ook op een laptop mooi is |
+| **D. Testers erbij** | Server-backups en mail vanaf fillem.nl | Kiezen hoe we backups maken, en zeggen wie erin mag | Een paar vrienden op de testversie |
+| **E. Open voor iedereen** | Stap 7 | Alles nalopen en akkoord geven | De app op fillem.nl, tegelijk met de App Store |
+| **F. Openbare pagina's** | Stap 8 | Makers en filmhuizen vragen, kiezen uit schetsen | Een film delen met iedereen, ook zonder account |
+
+Blok B, C en D kunnen zonder antwoord van TMDB, omdat alles dan nog achter het slot zit. Blok E en de gewone films in blok F niet.
+
+Elke stap gaat hetzelfde:
+
+1. Jij zegt welke stap ik mag doen.
+2. Ik bouw en test hem op je Mac. Er gaat niets online.
+3. Jij probeert het uit: eerst via je eigen wifi (`npm run telefoon`), vanaf stap 4 op `test.fillem.nl`.
+4. Vind je het goed, dan leg ik het vast. Pushen en wijzigingen op de server doe ik alleen na jouw ja.
 
 ## Wat "precies de app" betekent
 
@@ -29,7 +52,7 @@ Een paar dingen gaan in een browser anders:
 
 ## Wat ik heb nagekeken
 
-Getest op 22 december 2026 in Chrome, met 50 testfilms en zonder account.
+Getest op 22 december 2026 in Chrome (versie 13.2), met 50 testfilms en zonder account.
 
 | Wat | Uitkomst | Stap |
 | --- | --- | --- |
@@ -46,26 +69,29 @@ Getest op 22 december 2026 in Chrome, met 50 testfilms en zonder account.
 | Laptop (1440 × 900) | Alles werkt, maar de inhoud is 680 breed. Een gesprek bedekt het midden van de tabbalk. | 5, 6 |
 | Toetsenbord | Esc sluit een venster. Page Down doet niets zolang je niet eerst klikt. | 6 |
 
-## Keuzes voor Laurens
+## Keuzes van Laurens
 
-| # | Vraag | Voorstel |
+Gemaakt op 22 december 2026.
+
+| # | Vraag | Keuze |
 | --- | --- | --- |
-| 1 | Wat zie je zonder in te loggen? | **Besloten op 22 december 2026: ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). Tot die tijd is er alleen een welkomstpagina. |
-| 2 | Wie mag erop, en wanneer? | **Eerst jij, dan een paar testers, dan iedereen.** De eerste twee achter een slot (gratis tot 50 mensen). Testers pas als er server-backups en een eigen maildienst zijn (deel D). Open voor iedereen tegelijk met de App Store-versie, want dan staan de voorbeelden (`vriendenDemo`, `ontdekDemo`) overal uit. |
-| 3 | Waar zetten we hem neer? | **Cloudflare**, gratis. Zie hieronder waarom niet GitHub Pages. |
-| 4 | Welk adres (domein)? | De app heet nu **Fillem** (22 december 2026). Kopen na de merkcheck, in deel D. Tot dan een gratis testadres. Straks één domein voor de website, de mails en de links naar de app. |
-| 5 | Hoe ziet hij eruit op een groot scherm? | **Kiezen uit schetsen** (stap 5), net als bij de app. |
-| 6 | Wanneer beginnen we? | **Nu alleen het bericht aan TMDB.** Bouwen na Vrienden, samen met deel D: dat is de volgorde uit `CLAUDE.md`, en deel D heeft hetzelfde domein en dezelfde mail en voorwaarden nodig. Wil je hem eerder zelf gebruiken, dan kunnen stap 1 tot en met 4 los vooruit. Dat wijkt af van je besluit van 11 december (pas online met een eigen domein en maildienst), maar met het slot erop kan alleen jij erin. |
+| 1 | Wat zie je zonder in te loggen? | **Ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). |
+| 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
+| 3 | Waar draait hij? | **Nog open.** Laurens koos Squarespace, maar dat kan alleen voor het domein (zie hieronder). Voorstel: het domein blijft daar, de website draait op Cloudflare. |
+| 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
+| 5 | Hoe ziet hij eruit op een groot scherm? | **Later kiezen uit schetsen** (stap 5). |
+| 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
 
 **Bij keuze 1: waarom TMDB eerst.** Hun voorwaarden gelden voor apps én websites. Openbare pagina's worden niet verboden, maar ook nergens toegestaan. Wel noemen ze een "destination website", en bezoekers naar zo'n site trekken, als voorbeeld van *commercieel* gebruik. Daarvoor is een schriftelijke afspraak nodig, misschien tegen betaling. Wat ze met die term bedoelen staat er niet bij, en TMDB beslist zelf. Hun FAQ is milder: commercieel is een project dat vooral geld moet opleveren.
 
-Een openbare filmpagina lijkt meer op zo'n website dan een app achter een inlog. Daarom vraagt het bericht beide dingen apart: zegt TMDB nee tegen de openbare pagina's, dan kan de app in de browser misschien nog wel. Begin niet zonder antwoord. Trekt TMDB de sleutel in, dan heeft de app ook geen filmgegevens meer. Zegt TMDB overal nee op, of niets, dan blijft de website achter het slot en maken we alleen de pagina's zonder TMDB openbaar (makers, filmhuizen, privacy, voorwaarden, contact).
+Een openbare filmpagina lijkt meer op zo'n website dan een app achter een inlog. Daarom vraagt het bericht beide dingen apart: zegt TMDB nee tegen de openbare pagina's, dan kan de app in de browser misschien nog wel. Ga niet open voor iedereen zonder antwoord. Trekt TMDB de sleutel in, dan heeft de app ook geen filmgegevens meer. Zegt TMDB overal nee op, of niets, dan blijft de website achter het slot en maken we alleen de pagina's zonder TMDB openbaar (makers, filmhuizen, privacy, voorwaarden, contact).
 
-**Bij keuze 3: waarom Cloudflare.**
+**Bij keuze 3: waarom niet op Squarespace.** Een domein is het naambordje, hosting is het huis. Squarespace is een websitebouwer: je maakt er pagina's met hun eigen editor. Fillem is zelfgebouwd, en zo'n app kun je daar niet op zetten. Ook servercode ondersteunen ze niet, en die is nodig voor de openbare filmpagina's. Het naambordje mag wel naar een ander huis wijzen. Dus: fillem.nl blijft bij Squarespace, en daar betaal je de verlenging. De website draait bij Cloudflare. Bezoekers zien alleen fillem.nl. Een websitepakket van Squarespace is niet nodig, en je kunt het domein altijd weer terugzetten.
 
 | Host | Uitkomst |
 | --- | --- |
+| Squarespace | Alleen voor het domein. Kan geen zelfgebouwde app of servercode draaien. |
 | **Cloudflare** | Onbeperkt bezoek gratis, eigen beveiligingsregels, elk adres kan de app openen, een slot, en terug naar de vorige versie als er iets misgaat. Nadeel: je domein moet via Cloudflare lopen (nameservers), en het is een Amerikaans bedrijf dat we in `privacy.html` moeten noemen. |
 | GitHub Pages | Raadt zelf af om er wachtwoorden te laten invullen. Eigen beveiligingsregels lijken er niet te kunnen: de uitleg noemt ze niet, en gebruikers melden dat het niet kan. |
 | Netlify | Gratis tot ongeveer 15 GB bezoek óf 20 keer publiceren per maand. Dat is krap. |
@@ -116,18 +142,21 @@ Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 - Inzoomen mag. En houd je een telefoon liggend, dan draait de pagina niet meer een kwartslag: dat past bij een app, niet bij een website.
 - De service worker geeft alleen op adressen van de app de app terug. Daarmee werkt het privacybeleid weer, ook in het inlogscherm, waar het in een kader staat.
 - Uitnodigen zonder deelmenu (sommige browsers): de tekst kopiëren. Nu staat er dat het binnenkort kan (`features/vrienden/index.js`).
-- Icoon en openingsplaatjes in de nieuwe kleuren (stond al in [later.md](later.md)). In het `manifest` vervalt 'altijd rechtop', want een tablet houd je ook liggend.
+- In het `manifest` vervalt 'altijd rechtop', want een tablet houd je ook liggend. Het icoon en de openingsplaatjes zijn al vernieuwd (13.4).
 - **Klaar als** de website geïnstalleerd goed werkt op een laptop en op Android (geleend of nagebootst).
 
-### 4. Online, achter een slot (klein)
+### 4. Online, achter een slot (middel)
 
-- Cloudflare haalt de code van GitHub en bouwt hem zodra `main` verandert. Er komt dus pas een nieuwe versie online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
+- **Het domein koppelen.** Voeg fillem.nl toe bij Cloudflare; je krijgt dan twee nameservers. Vul die in bij Squarespace: domains dashboard → fillem.nl → DNS → Domain Nameservers → Use Custom Nameservers. Squarespace vraagt om DNSSEC uit te zetten. Zeg ja, want anders kan het domein onbereikbaar worden. Het kan tot 48 uur duren. Gebruik je al mail op fillem.nl, zeg dat dan eerst: die instellingen moeten mee.
+- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt na de merkcheck één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
+- **Een contactadres**, bijvoorbeeld hallo@fillem.nl. Cloudflare stuurt dat gratis door naar je eigen mailbox. Het is meteen het adres voor `privacy.html` en voor "Stuur je film in" op Ontdek.
+- Cloudflare haalt de code van GitHub: de testversie van `fase1`, de echte website van `main`. Er komt dus pas iets nieuws online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
 - Twee kleine bestanden erbij: de instellingen (welke map, onbekend adres → app) en `_headers` met de beveiligingsregels. Die regels komen uit `csp()` in `tools/pwa-plugin.js`, zodat ze op één plek blijven. Nieuw: andere sites mogen onze site niet in een kader zetten. Onze eigen site wel (`frame-ancestors 'self'`), want zo toont het inlogscherm het privacybeleid.
-- **Het slot** (Cloudflare Access) komt op alle adressen, ook op proefversies: alleen jouw e-mailadres komt erdoor. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
+- **Het slot** (Cloudflare Access) komt op alle adressen van de testversie, ook op proefversies: alleen jouw e-mailadres komt erdoor. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
 - Achter het slot heeft de regel voor het `manifest` in `index.html` `crossorigin="use-credentials"` nodig. Anders kun je de website daar niet installeren.
-- Het nieuwe adres moet in de functie `tmdb` (`HERKOMST` in `functie.js`), en het oude GitHub-adres eruit. De functie gaat dan opnieuw online, met jouw akkoord.
+- `https://fillem.nl` en `https://test.fillem.nl` moeten in de functie `tmdb` (`HERKOMST` in `functie.js`), en het oude GitHub-adres eruit. De functie gaat dan opnieuw online, met jouw akkoord.
 - Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). `pages.yml` kan dan weg; dat vraag ik eerst.
-- **Klaar als** jij op je laptop en telefoon inlogt en je eigen films ziet, en iemand anders alleen het slot.
+- **Klaar als** jij op `test.fillem.nl` inlogt op je laptop en telefoon en je eigen films ziet, en iemand anders alleen het slot.
 
 ### 5. Schetsen voor een groot scherm (middel)
 
@@ -154,22 +183,32 @@ Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed
 - Lange lijsten worden getekend in blokken van 32 (`core/venster.js`). Dat wordt 24, deelbaar door 3, 4, 6 en 8. Anders vallen er gaten in het rooster. Dat gebeurt nu al op je telefoon, na elke 32 films op Profiel (zie [later.md](later.md)), dus dit verandert daar ook iets.
 - Muis en toetsenbord: zien waar je muis op staat, pijlen bij rijen (die hebben nu geen schuifbalk), en meteen kunnen rollen zonder eerst te klikken.
 - Posters ophalen in de maat waarin je ze ziet (`ui/poster.js`): scherper waar ze groot staan, kleiner waar ze klein staan.
-- Drie punten uit de [doorlichting](doorlichting.md) raken dezelfde code en kunnen beter eerst: 1 (de film krijgt voorrang bij het laden; hier nog belangrijker, want er staan meer posters tegelijk in beeld), 5 (kleinere plaatjes) en 11 (vaste maten eruit, anders kijken we elk scherm twee keer na).
+- Twee punten uit de [doorlichting](doorlichting.md) raken dezelfde code en kunnen beter eerst: 5 (kleinere plaatjes) en 11 (vaste maten eruit, anders kijken we elk scherm twee keer na). Punt 1, voorrang bij het laden, is al gedaan (13.3).
 - **Klaar als** jij elk scherm op het testadres hebt goedgekeurd.
+
+### Testers erbij (blok D, tussen stap 6 en 7)
+
+Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar kan nu met het eigen domein.
+
+- **Server-backups:** eerst samen kiezen hoe.
+- **Mail vanaf fillem.nl:** Brevo verstuurt de codes dan niet meer vanaf een Gmail-adres. Dat vraagt een paar regels in de DNS bij Cloudflare.
+- **Testers** komen met hun e-mailadres in het slot (gratis tot 50 mensen).
+- **Klaar als** een tester een account maakt met een mail vanaf fillem.nl, en we een backup hebben teruggezet op het testproject.
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
-- [ ] Deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md) is klaar: server-backups, eigen domein en maildienst, gebruiksvoorwaarden, contactadres.
+- [ ] De merkcheck van de naam is gedaan.
+- [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
 - [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
-- [ ] `privacy.html` noemt het hostingbedrijf, want dat ziet het IP-adres van bezoekers.
+- [ ] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door.
 - [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
 - [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
 - [ ] Noodknop: een vlag op afstand waarmee de website alleen nog de welkomstpagina toont.
 - [ ] Nagekeken in Safari, Chrome, Firefox en Edge, met alleen het toetsenbord en met VoiceOver.
-- [ ] `APP_LINK` ingevuld: uitnodigingen krijgen een link, die de app opent als je hem hebt.
+- [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link, die de app opent als je hem hebt.
 - [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (`min_versie`).
-- [ ] Dan pas het slot eraf.
+- [ ] Dan pas komt de app op `fillem.nl`, in plaats van de pagina 'Fillem komt eraan'. De testversie houdt zijn slot.
 
 ### 8. Openbare pagina's met films (groot)
 
@@ -189,12 +228,18 @@ Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed
 
 ## Wat Laurens zelf moet doen
 
-1. De keuzes hierboven.
-2. Het bericht aan TMDB sturen (tekst hieronder). Dat kan nu al, en het antwoord bepaalt wat er openbaar mag.
-3. Vraag je een maker of filmhuis om toestemming, vraag het dan meteen voor de app **en** de website. Anders moet je het later nog een keer vragen.
-4. Bij stap 4: een Cloudflare-account maken, met inloggen in twee stappen, en het koppelen aan GitHub. Voor het slot vraagt Cloudflare je betaalgegevens, ook al kost het gratis pakket niets.
-5. Bij deel D: een domein kopen, als de naam vaststaat.
-6. Akkoord geven bij elke push en bij elke wijziging op de server (de functie `tmdb` in stap 4, de leesfunctie in stap 8).
+**Nu al (blok A):**
+
+1. Het bericht aan TMDB sturen (tekst hieronder). Het antwoord bepaalt wat er openbaar mag.
+2. De merkcheck: bestaat Fillem al bij BOIP, EUIPO of in de App Store? Het domein is al gekocht, dus doe dit vóór de naam op een openbare website of in de App Store komt.
+3. Bij Squarespace inloggen in twee stappen aanzetten, en automatisch verlengen. Wie in dat account komt, kan je website en mail overnemen. Neem geen websitepakket.
+4. Een gratis Cloudflare-account maken, ook met inloggen in twee stappen. Voor het slot vragen ze je betaalgegevens, ook al kost het gratis pakket niets.
+
+**Later:**
+
+5. Bij stap 4: de nameservers omzetten en Cloudflare aan GitHub koppelen.
+6. Vraag je een maker of filmhuis om toestemming, vraag het dan meteen voor de app **en** de website. Anders moet je het later nog een keer vragen.
+7. Akkoord geven bij elke push en bij elke wijziging op de server (de functie `tmdb` in stap 4, de leesfunctie in stap 8).
 
 ## Kosten
 
@@ -202,7 +247,8 @@ Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed
 | --- | --- |
 | Hosting en slot | € 0 |
 | Openbare pagina's (stap 8) | € 0 tot 100.000 pagina's per dag. Meer kan vanaf $ 5 per maand. |
-| Domein | Een `.nl` vanaf ongeveer € 5 per jaar zonder btw. Is voor deel D toch al nodig. |
+| fillem.nl | Al gekocht. Je betaalt elk jaar de verlenging bij Squarespace. |
+| Mail doorsturen naar je eigen mailbox | € 0 |
 | Supabase en maildienst | Niets extra door de website. De betaalde pakketten horen al bij de lancering. |
 | TMDB | € 0 zolang het niet commercieel is. Vindt TMDB van wel, dan is het bedrag onbekend. |
 
@@ -228,9 +274,9 @@ Laurens stuurt dit zelf naar sales@themoviedb.org, het adres uit de [FAQ van TMD
 
 Onderwerp: *API terms: website for a free film diary app*
 
-> Hi, I'm a student in the Netherlands. I'm building a free film diary app for iOS with the TMDB API. It is non-commercial: no ads, no payments and no affiliate links. The app shows the TMDB logo and the required notice.
+> Hi, I'm a student in the Netherlands. I'm building Fillem, a free film diary app for iOS, with the TMDB API. It is non-commercial: no ads, no payments and no affiliate links. The app shows the TMDB logo and the required notice.
 >
-> I would like to add a website. Your API terms mention a "destination website" as an example of commercial use, so I want to ask before I publish anything:
+> I would like to add a website at fillem.nl. Your API terms mention a "destination website" as an example of commercial use, so I want to ask before I publish anything:
 >
 > 1. May I offer the same app in a web browser, for people who log in?
 > 2. May I also publish one public page per film, which people can open without an account? It would show the title, year, poster, director and overview, with the TMDB logo and notice, a link to the film on TMDB and a button to open it in my app. May search engines list these pages?
@@ -244,19 +290,36 @@ Bekeken op 22 december 2026.
 - TMDB: [API-voorwaarden](https://www.themoviedb.org/api-terms-of-use) (versie 20 oktober 2023, punt 2.A) en [FAQ](https://developer.themoviedb.org/docs/faq)
 - Cloudflare: [kosten](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [beveiligingsregels](https://developers.cloudflare.com/workers/static-assets/headers/), [adressen](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/), [domein](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/), [slot](https://developers.cloudflare.com/workers/configuration/cloudflare-access/), [betaalgegevens](https://developers.cloudflare.com/cloudflare-one/setup/), [servercode](https://developers.cloudflare.com/workers/platform/limits/) en [AI-bots weren](https://developers.cloudflare.com/ai-crawl-control/)
 - Apple: [privacybeleid](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) en [hulpadres](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information). MDN: [manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest)
+- Squarespace: [eigen code](https://support.squarespace.com/hc/en-us/articles/205815928-Ways-to-add-custom-code-to-your-site), [nameservers](https://support.squarespace.com/hc/en-us/articles/4404183898125-Review-change-or-reset-your-domain-s-nameservers) en [.nl-domeinen](https://support.squarespace.com/hc/en-us/articles/360061572111--nl-domains)
+- Cloudflare: [domein toevoegen](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) en [mail doorsturen](https://developers.cloudflare.com/email-routing/)
 - [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Netlify](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/), [Vercel](https://vercel.com/legal/terms)
-- [WebKit over de zeven dagen](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/) en [SIDN over de prijs van .nl](https://www.sidn.nl/en/our-prices)
+- [WebKit over de zeven dagen](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)
 
 ## Stand
 
-- [x] Keuze 1: openbare pagina's over makers, filmhuizen én gewone films (22 december 2026)
-- [ ] Keuze 2 tot en met 7
+- [x] Keuze 1, 2, 4, 6 en 7 (22 december 2026)
+- [ ] Keuze 3: akkoord op Cloudflare, met het domein bij Squarespace
+
+**A. Voorbereiden**
+
 - [ ] Bericht aan TMDB verstuurd, antwoord binnen
+- [ ] Merkcheck gedaan
+- [ ] Squarespace beveiligd, Cloudflare-account gemaakt
+
+**B. Voor jou alleen**
+
 - [ ] 1 Twee tabbladen zonder verlies
 - [ ] 2 Adressen en de terugknop
 - [ ] 3 Wat in een browser anders moet
 - [ ] 4 Online, achter een slot
-- [ ] 5 Schetsen voor een groot scherm
+
+**C. Groot scherm**
+
+- [ ] 5 Schetsen (keuze 5)
 - [ ] 6 De indeling bouwen
-- [ ] 7 Open voor iedereen, samen met deel D
+
+**D, E en F**
+
+- [ ] Testers erbij
+- [ ] 7 Open voor iedereen
 - [ ] 8 Openbare pagina's met films
