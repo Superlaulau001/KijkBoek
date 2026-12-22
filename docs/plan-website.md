@@ -20,7 +20,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 | Blok | Wat ik doe | Wat jij doet | Wat je daarna hebt |
 | --- | --- | --- | --- |
-| **A. Voorbereiden** (kan nu) | Helpen als je vastloopt | Bericht aan TMDB, merkcheck, Squarespace beveiligen, Cloudflare-account maken | Zekerheid over de naam en over wat mag |
+| **A. Voorbereiden** (kan nu) | Merkcheck (gedaan), helpen als je vastloopt | Bericht aan TMDB, Squarespace beveiligen, Cloudflare-account maken | Zekerheid over de naam en over wat mag |
 | **B. Voor jou alleen** | Stap 1 tot en met 4 | fillem.nl omzetten en de app uitproberen op je laptop en telefoon | De app op `test.fillem.nl`, achter een slot |
 | **C. Groot scherm** | Stap 5 en 6 | Kiezen uit schetsen, elk scherm goedkeuren | Een website die ook op een laptop mooi is |
 | **D. Testers erbij** | Server-backups en mail vanaf fillem.nl | Kiezen hoe we backups maken, en zeggen wie erin mag | Een paar vrienden op de testversie |
@@ -148,7 +148,7 @@ Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 ### 4. Online, achter een slot (middel)
 
 - **Het domein koppelen.** Voeg fillem.nl toe bij Cloudflare; je krijgt dan twee nameservers. Vul die in bij Squarespace: domains dashboard → fillem.nl → DNS → Domain Nameservers → Use Custom Nameservers. Squarespace vraagt om DNSSEC uit te zetten. Zeg ja, want anders kan het domein onbereikbaar worden. Het kan tot 48 uur duren. Gebruik je al mail op fillem.nl, zeg dat dan eerst: die instellingen moeten mee.
-- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt na de merkcheck één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
+- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
 - **Een contactadres**, bijvoorbeeld hallo@fillem.nl. Cloudflare stuurt dat gratis door naar je eigen mailbox. Het is meteen het adres voor `privacy.html` en voor "Stuur je film in" op Ontdek.
 - Cloudflare haalt de code van GitHub: de testversie van `fase1`, de echte website van `main`. Er komt dus pas iets nieuws online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
 - Twee kleine bestanden erbij: de instellingen (welke map, onbekend adres → app) en `_headers` met de beveiligingsregels. Die regels komen uit `csp()` in `tools/pwa-plugin.js`, zodat ze op één plek blijven. Nieuw: andere sites mogen onze site niet in een kader zetten. Onze eigen site wel (`frame-ancestors 'self'`), want zo toont het inlogscherm het privacybeleid.
@@ -198,7 +198,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 ### 7. Open voor iedereen, samen met deel D (middel)
 
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
-- [ ] De merkcheck van de naam is gedaan.
+- [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
 - [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
 - [ ] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door.
@@ -231,15 +231,33 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 **Nu al (blok A):**
 
 1. Het bericht aan TMDB sturen (tekst hieronder). Het antwoord bepaalt wat er openbaar mag.
-2. De merkcheck: bestaat Fillem al bij BOIP, EUIPO of in de App Store? Het domein is al gekocht, dus doe dit vóór de naam op een openbare website of in de App Store komt.
-3. Bij Squarespace inloggen in twee stappen aanzetten, en automatisch verlengen. Wie in dat account komt, kan je website en mail overnemen. Neem geen websitepakket.
-4. Een gratis Cloudflare-account maken, ook met inloggen in twee stappen. Voor het slot vragen ze je betaalgegevens, ook al kost het gratis pakket niets.
+2. Bij Squarespace inloggen in twee stappen aanzetten, en automatisch verlengen. Wie in dat account komt, kan je website en mail overnemen. Neem geen websitepakket.
+3. Een gratis Cloudflare-account maken, ook met inloggen in twee stappen. Voor het slot vragen ze je betaalgegevens, ook al kost het gratis pakket niets.
 
 **Later:**
 
-5. Bij stap 4: de nameservers omzetten en Cloudflare aan GitHub koppelen.
-6. Vraag je een maker of filmhuis om toestemming, vraag het dan meteen voor de app **en** de website. Anders moet je het later nog een keer vragen.
-7. Akkoord geven bij elke push en bij elke wijziging op de server (de functie `tmdb` in stap 4, de leesfunctie in stap 8).
+4. Bij stap 4: de nameservers omzetten en Cloudflare aan GitHub koppelen.
+5. Vraag je een maker of filmhuis om toestemming, vraag het dan meteen voor de app **en** de website. Anders moet je het later nog een keer vragen.
+6. Akkoord geven bij elke push en bij elke wijziging op de server (de functie `tmdb` in stap 4, de leesfunctie in stap 8).
+
+## Merkcheck van de naam
+
+Gedaan op 22 december 2026, op verzoek van Laurens. **Er is geen merk, app of bedrijf gevonden dat Fillem heet.** Dit is een eerste controle, geen juridisch advies.
+
+| Waar | Uitkomst |
+| --- | --- |
+| De merkenregisters van BOIP (Benelux) en EUIPO (EU) | 0 merken met "fillem" |
+| TMview (merkenbureaus wereldwijd) | 13 merken met "fillem" erin, zoals FILLEMACARON en fillemar. Geen ervan heet precies Fillem of komt uit de Benelux of de EU. |
+| Namen die erop lijken, zoals Willem, Filles, FileMaker en Filmmy | Geen ervan lijkt van een film-app te zijn |
+| App Store en Google Play in Nederland | Geen app met deze naam |
+| Handelsregister van de KvK, en het Belgische bedrijvenregister | Geen bedrijf met deze naam |
+| Domeinen | fillem.com en fillem.be zijn van iemand anders. Van wie is niet bekend, en er is geen website te zien. fillem.app is nog vrij. |
+
+Wat nog open is:
+
+- **De naam in de App Store.** Je kunt alleen namen zien van apps die al uit zijn. Zeker weet je het pas als je de app aanmaakt in App Store Connect.
+- **De Verenigde Staten.** Daar staat een app FYLM in de App Store, om films te rangschikken en met vrienden te delen. In Nederland is hij niet te krijgen. Kijk hier opnieuw naar als Fillem ooit naar de VS gaat.
+- **Fillem zelf als merk vastleggen** is een andere vraag. BOIP let ook op hoe een woord klinkt, en kan een woord weigeren dat klinkt als wat je aanbiedt (richtlijnen, punt 113 tot en met 115). Vraag daarover advies voordat je iets aanvraagt.
 
 ## Kosten
 
@@ -292,6 +310,7 @@ Bekeken op 22 december 2026.
 - Apple: [privacybeleid](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) en [hulpadres](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information). MDN: [manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest)
 - Squarespace: [eigen code](https://support.squarespace.com/hc/en-us/articles/205815928-Ways-to-add-custom-code-to-your-site), [nameservers](https://support.squarespace.com/hc/en-us/articles/4404183898125-Review-change-or-reset-your-domain-s-nameservers) en [.nl-domeinen](https://support.squarespace.com/hc/en-us/articles/360061572111--nl-domains)
 - Cloudflare: [domein toevoegen](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) en [mail doorsturen](https://developers.cloudflare.com/email-routing/)
+- Merkcheck: [BOIP-register](https://www.boip.int/nl/merkenregister), [EUIPO-register](https://euipo.europa.eu/eSearch/), [TMview](https://www.tmdn.org/tmview/), [KvK](https://www.kvk.nl/zoeken/), [Belgisch bedrijvenregister](https://kbopub.economie.fgov.be/kbopub/zoeknaamfonetischform.html?lang=nl), [FYLM](https://apps.apple.com/us/app/fylm/id6782536366), [BOIP over klank en spelling](https://www.boip.int/uploads/inline/21218%20230718%20BOIP%20Richtlijnen%20weigering%20EN.pdf) en [Apple over app-namen](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
 - [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Netlify](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/), [Vercel](https://vercel.com/legal/terms)
 - [WebKit over de zeven dagen](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)
 
@@ -302,7 +321,7 @@ Bekeken op 22 december 2026.
 **A. Voorbereiden**
 
 - [ ] Bericht aan TMDB verstuurd, antwoord binnen
-- [ ] Merkcheck gedaan
+- [x] Merkcheck gedaan (22 december 2026)
 - [ ] Squarespace beveiligd, Cloudflare-account gemaakt
 
 **B. Voor jou alleen**

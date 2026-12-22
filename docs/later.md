@@ -36,7 +36,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Apple Developer-account: als persoon of als organisatie (L.H.O. Enterprise; daarvoor is een gratis D-U-N-S-nummer nodig, en dan staat de bedrijfsnaam als verkoper in de App Store). Kiezen vóór de app in App Store Connect komt. Een bedrijf als uitgever maakt de app niet vanzelf commercieel (geen inkomsten), maar check dan de TMDB-voorwaarden.
 - De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
 - Bundle-ID `nl.lhoenterprise.filmapp` (`capacitor.config.json` en het Xcode-project): ligt vast zodra de app in App Store Connect bestaat. Tot dan nog vrij te veranderen (dan wel opnieuw instellen bij Inloggen met Apple en push).
-- ~~`APP_NAME` definitief kiezen~~ Gedaan (22 december, 13.4): **Fillem**. Een merkcheck moet nog, zie hieronder bij "Naam".
+- ~~`APP_NAME` definitief kiezen~~ Gedaan (22 december, 13.4): **Fillem**. De merkcheck is ook gedaan, zie hieronder bij "Naam".
 - ~~`films.json` heeft originele titels~~ Vervallen: films.json is weg (deel C3), zoeken gaat via de server met Engelse titels.
 - ~~Fase 1: `films.json` vervangen door zoeken via de server~~ Gedaan (deel C, 11 december).
 - De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
@@ -44,7 +44,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
 - Gebruiksvoorwaarden (wat mag wel/niet in chat en reviews), een contactadres in de app, en checken wat de Europese DSA vraagt van een kleine app met gebruikersinhoud (meldknop, uitleg bij verwijderen).
-- Naam: de app heet Fillem, maar er is nog geen merkcheck gedaan (BOIP, EUIPO, App Store, domein). Het domein fillem.nl is al gekocht (22 december 2026, bij Squarespace). Doe de merkcheck dus vóór App Store Connect en vóór de naam op een openbare website komt, zodat hij niet al van een ander is.
+- Naam: de merkcheck van Fillem is gedaan (22 december 2026). Er is geen merk, app of bedrijf met die naam gevonden; zie 'Merkcheck van de naam' in [plan-website.md](plan-website.md). Nog te doen: de naam vastleggen in App Store Connect, want pas dan weet je zeker dat hij daar vrij is, en de check herhalen vlak voor de lancering.
 - Accounts beveiligen: tweestapsverificatie + herstelcodes (veilig bewaard) voor GitHub, TMDB, Supabase en Apple. Wie daar binnenkomt, kan de app overnemen.
 - Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
 - Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien.
