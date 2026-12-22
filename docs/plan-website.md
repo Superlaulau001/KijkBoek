@@ -9,7 +9,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
 - **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
 - **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kun je nu een cijfer kwijtraken (stap 1). En TMDB moet het goed vinden (keuze 1).
-- **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace. Dit plan gaat ervan uit dat de website zelf op Cloudflare draait, want Squarespace kan de app niet draaien. Daar moet Laurens nog ja op zeggen (keuze 3).
+- **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
 - **Openbare pagina's met films zijn er in twee soorten.** De makers en filmhuizen van Ontdek zijn eigen inhoud, dus daar is TMDB niet voor nodig. Gewone films komen van TMDB en kunnen pas na hun schriftelijke akkoord.
 - **Wat het oplevert:** vrienden met Android of alleen een laptop kunnen meedoen met Vrienden. En de App Store vraagt een openbaar adres voor je privacybeleid en voor hulp; dat heb je dan meteen.
@@ -77,7 +77,7 @@ Gemaakt op 22 december 2026.
 | --- | --- | --- |
 | 1 | Wat zie je zonder in te loggen? | **Ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). |
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
-| 3 | Waar draait hij? | **Nog open.** Laurens koos Squarespace, maar dat kan alleen voor het domein (zie hieronder). Voorstel: het domein blijft daar, de website draait op Cloudflare. |
+| 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
 | 5 | Hoe ziet hij eruit op een groot scherm? | **Later kiezen uit schetsen** (stap 5). |
 | 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
@@ -297,8 +297,7 @@ Bekeken op 22 december 2026.
 
 ## Stand
 
-- [x] Keuze 1, 2, 4, 6 en 7 (22 december 2026)
-- [ ] Keuze 3: akkoord op Cloudflare, met het domein bij Squarespace
+- [x] Keuze 1, 2, 3, 4, 6 en 7 (22 december 2026)
 
 **A. Voorbereiden**
 
