@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 13.9, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.10, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -141,7 +141,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | --- | --- | --- |
 | Het maatje (klapper of spoel) | `ui/mascotte/`, `features/mascotte` (`flags.mascotte`, `mascottePlekken`), [mascotte.md](mascotte.md) | 🧪 Aan om te testen; waar hij verschijnt is nog voorlopig. |
 | Groet van het maatje: bij elke volledige start, en bij terugkomen de eerste keer op een nieuwe dag; stil bij Beweging verminderen | `features/mascotte/groet.js` (`flags.maatjeGroet`) | 🧪 Aan om te testen (10.39). |
-| Naam van de app: **Fillem** (13.4), op één plek; icoon met een F uit `tools/icoon/icoon.svg` | `APP_NAME` in `src/app.config.js`; los daarvan `public/privacy.html` en `supabase/config.jsonc` (`test/config.test.js` vergelijkt ze) | 🟡 In de app klaar. Op beide Supabase-projecten gezet op 22 december: afzender en onderwerp van de inlogmails, en het geheim `APP_NAAM`. Migratie 27 (gebruikersnaam 'fillem' gereserveerd) staat op het testproject (db:test 852/852); op het echte project komt hij samen met 24–26. Nog te doen: één echte mail bekijken (Wachtwoord vergeten). Merkcheck: zie [later.md](later.md). |
+| Naam van de app: **Fillem** (13.4), op één plek | `APP_NAME` in `src/app.config.js`; los daarvan `public/privacy.html` en `supabase/config.jsonc` (`test/config.test.js` vergelijkt ze) | 🟡 In de app klaar. Op beide Supabase-projecten gezet op 22 december: afzender en onderwerp van de inlogmails, en het geheim `APP_NAAM`. Migratie 27 (gebruikersnaam 'fillem' gereserveerd) staat op het testproject (db:test 852/852); op het echte project komt hij samen met 24–26. Nog te doen: één echte mail bekijken (Wachtwoord vergeten). Merkcheck: zie [later.md](later.md). |
+| App-icoon: de **Praatspoel** (13.10), een filmspoel die ook een tekstballon is, op het blauw van de app; ook op het openingsscherm | `tools/icoon/icoon.svg`; `tools/icoon/maak.mjs` maakt alle maten en neemt het blauw over uit `tokens.css` (`test/config.test.js` controleert dat). Keuze en de andere opties: [ontwerp/icoon](ontwerp/icoon/README.md) | ✅ |
 | Naam van het maatje: **Mizo**, op één plek, in teksten `{maatje}` | `MAATJE_NAAM` in `src/app.config.js`, `core/i18n` | 🟡 Klaargezet; de naam staat nog nergens in beeld. |
 | Clips (trailers via YouTube) | `features/clips` (`flags.clips` uit) | 🧪 De code blijft bewaard, maar staat uit; geen YouTube-speler. |
 | Backup exporteren en importeren + herinnering (elke week) | `features/dev` (`flags.devBackup` aan) | 🧪 Alleen voor de ontwikkelaar tijdens het bouwen; uit bij de release. |

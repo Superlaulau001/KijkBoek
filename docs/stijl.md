@@ -12,6 +12,7 @@ Extreem donkerblauw met verschillende tinten, gekozen op 22 december 2026. De sc
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
 - **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in. De twee l'en zijn een pauzeteken in `accent`.
+- **App-icoon** (`tools/icoon/icoon.svg`): een filmspoel die ook een tekstballon is, gebroken wit (#FFF1D8, alleen hier) op `achtergrond`. Het blauw is altijd dat van de app. Verandert `achtergrond`, draai dan `node tools/icoon/maak.mjs` en daarna `node tools/ios-native.mjs`.
 - **Melding** onderin: een wit vlak met donkere letters. Een vaste mededeling in een scherm (`.notice`) is een rustig vlak.
 - **Vensters**: een korte vraag is een half venster (`openSheet`). Lange inhoud vult het scherm, met een kop met terugknop die blijft staan en de tabbalk eronder (`openScherm` in `ui/scherm.js`).
 - **Knoppen**: `vlak-2`, met hoeken van 8. Hooguit één knop in accentkleur in beeld: wat je hier het liefst doet.

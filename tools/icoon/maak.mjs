@@ -2,6 +2,7 @@
 // - icoon-1024.png (het icoon van de iOS-app, gezet door tools/ios-native.mjs) en public/icons/*.png (webapp)
 // - public/splash/*.png: opstartplaatjes van de webapp op een iPhone, in de achtergrondkleur uit tokens.css
 // - index.html: het plaatje van het openingsscherm (#intro) en het versienummer achter de opstartplaatjes
+// Het blauw van het icoon is altijd dat van de app: dit script geeft het vlak met id="achtergrond" in icoon.svg de kleur --kleur-achtergrond uit tokens.css.
 // Nieuw icoon? Vervang icoon.svg (512 bij 512, letters als vorm en niet als tekst) en draai dit opnieuw, en daarna tools/ios-native.mjs.
 // Tekent met Google Chrome, net als de rooktest: een schermfoto heeft geen doorzichtigheid, en die mag Apple niet in een icoon.
 import { execFileSync } from 'node:child_process';
@@ -14,8 +15,9 @@ import { achtergrondUit } from '../ios-native.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const pad = p => fileURLToPath(new URL('../../' + p, import.meta.url));
-const svg = readFileSync(pad('tools/icoon/icoon.svg')), src = 'data:image/svg+xml;base64,' + svg.toString('base64');
 const kleur = achtergrondUit(readFileSync(pad('src/styles/tokens.css'), 'utf8'));
+const svg = readFileSync(pad('tools/icoon/icoon.svg'), 'utf8').replace(/(id="achtergrond" fill=")#\w+/, `$1${kleur}`), src = 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+writeFileSync(pad('tools/icoon/icoon.svg'), svg);
 const html = readFileSync(pad('index.html'), 'utf8');
 const map = mkdtempSync(join(tmpdir(), 'icoon-'));
 
@@ -32,7 +34,8 @@ function teken(bestand, w, h, stijl) {
 
 try {
   teken('tools/icoon/icoon-1024.png', 1024, 1024, 'width:100vw');
-  for (const [naam, maat] of [['icon-512', 512], ['icon-512-maskable', 512], ['icon-192', 192], ['apple-touch-icon', 180]]) {
+  teken('public/icons/icon-512-maskable.png', 512, 512, 'width:80vw');   // Android knipt er een rondje uit: kleiner, anders valt het puntje eraf
+  for (const [naam, maat] of [['icon-512', 512], ['icon-192', 192], ['apple-touch-icon', 180]]) {
     execFileSync('sips', ['-z', maat, maat, pad('tools/icoon/icoon-1024.png'), '--out', pad(`public/icons/${naam}.png`)].map(String), { stdio: 'ignore' });
     console.log(`  public/icons/${naam}.png`);
   }

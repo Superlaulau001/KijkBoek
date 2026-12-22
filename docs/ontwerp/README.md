@@ -11,6 +11,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `demo.json` | Voorbeeldinhoud voor Vrienden: verzonnen mensen, echte film-id's. Voor stap 7 tot en met 9. |
 | `ontdek/` | De gekozen Ontdek-pagina (A en B samen): eigen [README](ontdek/README.md), bronnen en bouwscripts. Nog niet in de app. |
 | `start/` | De Start met postzegels (gekozen op 22 december 2026, in de app sinds 13.6): eigen [README](start/README.md) met bouwplan, HTML en foto's. Alles onder de Top 10 komt hieruit; van `schermen/start.html` en `fotos/start-…` gelden alleen de balk en de Top 10 nog. |
+| `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 
 ## Zo lees je een scherm
