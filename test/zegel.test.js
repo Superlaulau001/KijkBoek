@@ -103,3 +103,9 @@ test('snel achter elkaar tikken: nooit twee kijkbeurten, de laatste tik telt', a
   await Promise.all([geefCijfer(id, 60, true), geefCijfer(id, 70, true), wisselKijklijst(id), geefCijfer(id, 80, true)]);
   assert.deepEqual(kern(id).logs, [['', 80, '']]); assert.equal(docOf(id).watch, true);
 });
+
+test('de losse zegel pak je overal op de poster vast, en net erboven, maar niet ernaast of eronder', async () => {
+  const { opGreep } = await import('../src/features/start/zegel-veeg.js'), vak = { left: 70, right: 320, top: 100, bottom: 500, height: 400 };
+  for (const y of [80, 100, 300, 500]) assert.equal(opGreep(195, y, vak), true, 'y = ' + y);
+  for (const [x, y] of [[195, 70], [195, 510], [60, 300], [330, 300]]) assert.equal(opGreep(x, y, vak), false, `${x}, ${y}`);
+});

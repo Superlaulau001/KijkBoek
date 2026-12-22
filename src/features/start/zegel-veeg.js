@@ -1,13 +1,12 @@
-// De losse zegel wegslepen: pak hem bij de bovenste rand van de poster en trek hem omlaag, dan kom je weer op het vel.
+// De losse zegel wegslepen: pak hem ergens op de poster en trek hem omlaag, dan kom je weer op het vel.
 // Alles gaat met je vinger mee. Ver genoeg of snel genoeg losgelaten: hij glijdt het scherm uit. Anders veert hij terug.
 import { VEEG_DREMPEL } from '../../core/sheets.js';
 
-const GREEP = .2;      // het bovenste deel van de zegel waar je hem vastpakt
-const ERBOVEN = 24;    // en zoveel pixels erboven, want je mikt niet precies
+const ERBOVEN = 24;    // je pakt hem overal op de zegel vast, en tot zoveel pixels erboven, want je mikt niet precies
 const VER = 110, SNEL = .35, KORT = 24;   // zoals een venster omlaag vegen (core/sheets.js)
 
 /** Pak je hier de zegel vast? vak = waar de zegel staat. */
-export const opGreep = (x, y, vak) => x >= vak.left && x <= vak.right && y >= vak.top - ERBOVEN && y <= vak.top + vak.height * GREEP;
+export const opGreep = (x, y, vak) => x >= vak.left && x <= vak.right && y >= vak.top - ERBOVEN && y <= vak.bottom;
 /** Losgelaten na dy pixels met snelheid v (pixels per ms): is hij weg? */
 export const isWeg = (dy, v) => dy > VER || (v > SNEL && dy > KORT);
 
