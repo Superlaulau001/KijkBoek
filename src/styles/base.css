@@ -1,7 +1,11 @@
 /* Basisopmaak voor de hele app. Alleen tokens uit tokens.css. */
-/* Lalezar (Google Fonts, SIL Open Font License: public/fonts/lalezar-OFL.txt). Eén gewicht: geen nagemaakt vet (font-synthesis). */
-@font-face { font-family: Lalezar; src: url(/fonts/lalezar.woff2) format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: Lalezar; src: url(/fonts/lalezar-ext.woff2) format("woff2"); font-weight: 400; font-display: swap;
+/* Jost en Literata (Google Fonts via Fontsource, SIL Open Font License: public/fonts/jost-OFL.txt en literata-OFL.txt).
+   Geen nagemaakt vet of cursief (font-synthesis). Bij -ext de letters met accenten die niet in het gewone bestand zitten. */
+@font-face { font-family: Jost; src: url(/fonts/jost.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: Jost; src: url(/fonts/jost-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: Literata; src: url(/fonts/literata-cursief.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Literata; src: url(/fonts/literata-cursief-ext.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -10,7 +14,10 @@ img, a { -webkit-user-drag: none; }   /* lang indrukken: een affiche niet 'oppak
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
 input, button, textarea, select { font-family: inherit; }
-.mq { font-family: var(--font-kop); font-weight: 400; line-height: 1; text-wrap: balance; }
-.num { font-family: var(--font-cijfer); font-weight: 400; }
+b, strong { font-weight: 600; }
+.mq { font-family: var(--font-kop); font-weight: 600; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.num { font-family: var(--font-cijfer); font-weight: 600; letter-spacing: -.01em; }
+/* wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten */
+.citaat { font-family: var(--font-mens); font-style: italic; font-weight: 400; }
 /* alleen voor VoiceOver */
 .vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

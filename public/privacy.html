@@ -4,46 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#272C8A">
+<meta name="theme-color" content="#050A2E">
 <title>Privacybeleid – KijkBoek</title>
 <style>
-@font-face{font-family:Lalezar;src:url(fonts/lalezar.woff2) format("woff2");font-display:swap}
-:root{--nacht:#272C8A;--zaal:#1C2070;--rand:#343A9E;--doek:#F3F4FF;--mist:#BCC0F5;--straal:#FFA877}
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--nacht:#050A2E;--zaal:#0B1450;--rand:#22327F;--doek:#EEF2FF;--mist:#9DACE3;--straal:#86A8FF}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--nacht);color:var(--doek);font:17px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body{margin:0;background:var(--nacht);color:var(--doek);font:17px/1.6 Jost,Futura,system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 56px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
-.merk{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:20px;color:var(--doek);text-decoration:none}
+.merk{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:20px;color:var(--doek);text-decoration:none}
 .taal{display:flex;background:var(--zaal);border-radius:999px;padding:3px}
-.taal button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-.taal button[aria-pressed="true"]{background:var(--straal);color:#20246F}
-h1{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:34px;line-height:1.1;margin:28px 0 6px}
-h2{font-family:Lalezar,"Arial Black",system-ui,sans-serif;font-weight:400;font-size:22px;line-height:1.2;margin:40px 0 10px}
+.taal button{font:600 15px Jost,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.taal button[aria-pressed="true"]{background:var(--straal);color:#050A2E}
+h1{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:28px 0 6px}
+h2{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2;margin:40px 0 10px}
 h3{font-size:16px;margin:22px 0 6px}
 p,li{color:var(--doek)}
 .datum{color:var(--mist);margin:0}
-.kort{background:var(--zaal);border-radius:22px;padding:6px 20px;margin-top:26px}
+.kort{background:var(--zaal);border-radius:10px;padding:6px 20px;margin-top:26px}
 .kort li{margin:8px 0}
 ul{padding-left:20px}
 a{color:var(--straal)}
 .tabel{overflow-x:auto;margin:14px 0}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rand)}
-th{color:var(--mist);font-weight:700;font-size:13px}
-td:first-child{font-weight:700;width:28%}
+th{color:var(--mist);font-weight:600;font-size:13px}
+td:first-child{font-weight:600;width:28%}
 .klein{color:var(--mist);font-size:14px}
 @media (max-width:600px){
   .tabel table,.tabel tbody,.tabel tr,.tabel td{display:block;min-width:0;width:auto}
   .tabel thead{display:none}
-  .tabel tr{background:var(--zaal);border-radius:22px;padding:12px 16px;margin:10px 0}
+  .tabel tr{background:var(--zaal);border-radius:10px;padding:12px 16px;margin:10px 0}
   .tabel td{border:0;padding:2px 0}
   .tabel td:first-child{width:auto;font-size:16px;margin-bottom:4px}
   .tabel td:nth-child(3){color:var(--mist);font-size:13.5px;margin-top:6px}
   [data-lang="nl"] .tabel td:nth-child(3)::before{content:"Grondslag: "}
   [data-lang="en"] .tabel td:nth-child(3)::before{content:"Legal basis: "}
 }
-.vul{background:#FFE36E;color:#1a1400;border-radius:4px;padding:0 5px;font-weight:700}
+.vul{background:#FFE36E;color:#1a1400;border-radius:4px;padding:0 5px;font-weight:600}
 .concept{background:#3a3214;border:1px solid #6b5a1c;color:#FFE9A3;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:20px}
 [data-lang]{display:none}
 html[lang="nl"] [data-lang="nl"],html[lang="en"] [data-lang="en"]{display:block}

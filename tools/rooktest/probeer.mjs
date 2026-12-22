@@ -51,7 +51,7 @@ await ev(`window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>document.query
 const out = {};
 /** Foto van het hele scherm: het venster zo hoog maken als de inhoud (open venster of tab), hooguit 5000. */
 async function foto(naam) {
-  const lees = () => ev(`(()=>{const open=!document.querySelector('#sheet').hidden,e=open?document.querySelector('#panel'):document.querySelector('#scroller'),t=document.querySelector('#tabs');return Math.ceil(e.scrollHeight+(open?innerHeight-e.clientHeight:t.offsetHeight))})()`);
+  const lees = () => ev(`(()=>{if(!document.querySelector('#swipe').hidden)return 844;const open=!document.querySelector('#sheet').hidden,e=open?document.querySelector('#panel'):document.querySelector('#scroller'),t=document.querySelector('#tabs');return Math.ceil(e.scrollHeight+(open?innerHeight-e.clientHeight:t.offsetHeight))})()`);
   let h = 844; for (let i = 0; i < 2; i++) { h = Math.min(5000, Math.max(844, +(await lees()) || 844)); await maat(h); await sleep(700) }
   const n = Math.ceil(h / 1000), per = Math.ceil(h / n);
   for (let i = 0; i < n; i++) {

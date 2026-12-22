@@ -21,7 +21,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); }
 /* beoordelen: je maatje, vijf sterren en je cijfer. Alles naast elkaar, ook op een smal scherm */
 .beoordeel { display: flex; align-items: center; justify-content: space-between; margin-top: var(--ruimte-3); container-type: inline-size; }
 .beoordeel .sterren { --b: min(210px, 100cqw - var(--mascotte-sterren) - 76px); touch-action: pan-y; }
-.beoordeel .sval { flex: none; min-width: 62px; color: var(--kleur-cijfer); font: 400 44px/1 var(--font-cijfer); text-align: right; }
+.beoordeel .sval { flex: none; min-width: 62px; color: var(--kleur-jij); font: 600 44px/1 var(--font-cijfer); text-align: right; }
 .fhint { margin: 14px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .ftekst { padding-top: 18px; }
 .ftekst .sub { margin-top: 5px; line-height: 1.35; }

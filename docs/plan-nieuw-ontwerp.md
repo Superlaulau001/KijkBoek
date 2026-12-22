@@ -95,7 +95,7 @@ Deze zijn genomen. Vraag er niet opnieuw naar.
 
 Zet per stap een vinkje met versie en datum.
 
-- [ ] 1 Stijl
+- [x] 1 Stijl (12.0, 22 december 2026)
 - [ ] 2 Onderdelen
 - [ ] 3 Start
 - [ ] 4 Film
@@ -112,11 +112,13 @@ Zet per stap een vinkje met versie en datum.
 
 Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, met de stap ervoor.
 
+- 1: een datum op een poster (Ontdek, Binnenkort) is een klein wit vlakje linksonder in plaats van een scheve strook.
+- 1: in een rij (niet op een poster) zijn ster en getal van jou allebei geel, van een ander allebei wit.
+
 ## Voor Laurens
 
 Wat akkoord of een blik van Laurens vraagt. Vul aan tijdens het bouwen.
 
-- Alleen als het in de opdracht niet mocht: oude lettertypen weghalen (`public/fonts/lalezar*.*`, `kop-700.woff2`, `marquee-800.woff2`, `tekst-400.woff2`, `tekst-700.woff2`) en bronbestanden die niemand meer gebruikt.
 - `git push` van branch `fase1`.
 - Echte groepen uitrollen (migratie 24, eerst test en dan echt) en daarna de vlaggen.
 - Ontdek, Instellingen, inloggen en snel raten hebben alleen de nieuwe kleuren en letters. Wil Laurens daar ook ontwerpen voor?

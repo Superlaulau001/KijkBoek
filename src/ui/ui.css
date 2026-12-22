@@ -1,29 +1,26 @@
 /* Opmaak voor ui-onderdelen. Alleen tokens uit src/styles/tokens.css. */
 
-/* Balk bovenaan een scherm (ui/balk.js): kleurvlak met alleen knoppen, over de volle breedte van het scherm.
-   Op een breed scherm (web) is de inhoud 680px breed; de balk loopt dan door naar de randen. */
+/* Balk bovenaan een scherm (ui/balk.js): alleen knoppen, in de kleur van het scherm. */
 .balk {
   display: flex; gap: var(--ruimte-2); margin: 0 calc(-1 * var(--zij)) 18px;
   padding: max(3px, calc(var(--ruimte-3) - var(--top))) var(--zij) 11px;
-  background: var(--kleur-balk); color: var(--kleur-op-balk);
+  background: var(--kleur-achtergrond); color: var(--kleur-tekst);
 }
-@media (min-width: 681px) { .balk { box-shadow: 0 0 0 100vmax var(--kleur-balk); clip-path: inset(0 -100vmax); } }
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
-  border-radius: 50%; background: var(--kleur-op-balk); color: var(--kleur-balk);
+  border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);
 }
 .rond[hidden] { display: none; }
 .rond svg { width: 22px; height: 22px; }
 .balkknop {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: var(--knop); padding: 6px 18px 6px 15px;
-  border-radius: var(--radius-rond); background: var(--kleur-op-balk); color: var(--kleur-balk);
+  border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst);
   font-size: var(--tekst-lg); font-weight: 600; text-align: left;
 }
 .balkknop svg { flex: none; width: 20px; height: 20px; }
-.balkkeuze { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: var(--radius-rond); background: var(--kleur-op-balk-waas); }
+.balkkeuze { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 3px; border-radius: var(--radius-rond); background: var(--kleur-vlak-2); }
 .balkkeuze button { min-height: 38px; border-radius: var(--radius-rond); font-weight: 600; }
-.balkkeuze .on { background: var(--kleur-op-balk); color: var(--kleur-balk); }
-.balk button:focus-visible, .balk input:focus-visible { outline-color: var(--kleur-op-balk); }
+.balkkeuze .on { background: var(--kleur-balk); color: var(--kleur-op-balk); }
 .label-gesponsord {
   display: inline-block; margin-left: var(--ruimte-2); padding: 2px var(--ruimte-2);
   border-radius: var(--radius-rond); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht);
@@ -58,7 +55,7 @@
 /* Avatar (ui/avatar.js): letter in de vaste kleur van de persoon (--c). Grotere maten per plek staan in oud.css. */
 .av {
   flex: none; width: var(--avatar-maat); height: var(--avatar-maat); border-radius: 50%;
-  display: grid; place-items: center; font-weight: 700; font-size: var(--tekst-base);
+  display: grid; place-items: center; font-weight: 600; font-size: var(--tekst-base);
   color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
 }
 
@@ -67,11 +64,11 @@
 .aff { position: relative; display: block; }
 .aff > .vo { bottom: 0; }   /* binnen het affiche, anders wordt een schuifrij te hoog */
 .cijfer {
-  position: absolute; top: 4px; left: 4px; z-index: 1; pointer-events: none; padding: 3px 5px 1px; border-radius: 5px;
-  background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 400 .8125rem/1 var(--font-cijfer); white-space: nowrap;
+  position: absolute; top: 4px; left: 4px; z-index: 1; pointer-events: none; padding: 2px 5px; border-radius: 4px;
+  background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 600 .8125rem/1.2 var(--font-cijfer); white-space: nowrap;
 }
 .ander .si { color: inherit; }
-.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 2px 4px 0; font-size: .75rem; }
+.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: .75rem; }
 
 /* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gekleurde. */
 .sterren { --b: 210px; --p: 0; position: relative; flex: none; width: var(--b); height: 56px; cursor: pointer; }
@@ -80,10 +77,9 @@
   -webkit-mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
   mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
 }
-.sterren i + i { background: var(--kleur-ster); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
-/* witte strook met tekst over een affiche: een datum */
+.sterren i + i { background: var(--kleur-jij); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
+/* wit vlakje met tekst op een affiche: een datum */
 .bericht {
-  position: absolute; left: -4px; bottom: 8px; z-index: 1; max-width: calc(100% + 4px); padding: 4px 13px 4px 8px;
-  background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: .875rem; font-weight: 600; line-height: 1.2; text-align: left;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  position: absolute; left: 5px; bottom: 5px; z-index: 1; max-width: calc(100% - 10px); padding: 3px 7px; border-radius: 4px;
+  background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: .8125rem; font-weight: 600; line-height: 1.2; text-align: left;
 }

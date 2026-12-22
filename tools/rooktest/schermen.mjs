@@ -11,6 +11,8 @@ const alle = [
   ['vrienden-activiteiten', tab('sociaal')],
   ['profiel', tab('profiel')],
   ['film', `__kb.navigate('film',{id:550});await w(4000);return !$('#sheet').hidden`],
+  ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'profiel'});await w(600);click('#v-profiel [data-act=settings]');await w(1500);return !$('#sheet').hidden`],
+  ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act=swipe]');await w(4000);return !$('#swipe').hidden`],
   ['inloggen', `return txt(document.body).slice(0,80)`],
 ];
 const alleen = (process.env.ALLEEN || '').split(',').filter(Boolean);

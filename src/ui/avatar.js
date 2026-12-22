@@ -3,10 +3,10 @@
 // Alleen versiering: de naam staat er altijd naast, dus aria-hidden (anders leest VoiceOver de letter voor).
 import { esc } from '../core/format.js';
 
-/** Aantal kleuren: --avatar-1 … --avatar-8 in styles/tokens.css. */
-export const AVATAR_KLEUREN = 8;
+/** Aantal kleuren: --avatar-1 … --avatar-16 in styles/tokens.css. */
+export const AVATAR_KLEUREN = 16;
 
-/** Vaste kleur (1 … 8) voor een id: altijd dezelfde, op elk toestel (FNV-1a-hash, geen toeval). */
+/** Vaste kleur (1 … 16) voor een id: altijd dezelfde, op elk toestel (FNV-1a-hash, geen toeval). */
 export function avatarKleur(id) {
   let h = 0x811c9dc5;
   for (const c of String(id ?? '')) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 }

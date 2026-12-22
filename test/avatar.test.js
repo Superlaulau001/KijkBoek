@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { avatar, avatarKleur, eersteLetter, AVATAR_KLEUREN } from '../src/ui/avatar.js';
 
-test('kleur: altijd 1 … 8 en steeds dezelfde voor hetzelfde id', () => {
+test('kleur: altijd 1 … 16 en steeds dezelfde voor hetzelfde id', () => {
   for (const id of ['a', 'demo-tom', crypto.randomUUID(), '', undefined, 42]) {
     const k = avatarKleur(id);
     assert.ok(Number.isInteger(k) && k >= 1 && k <= AVATAR_KLEUREN, `${id} → ${k}`);
     assert.equal(avatarKleur(id), k);
   }
   // vaste waarden: verandert de berekening, dan krijgt iedereen een andere kleur (dat merk je hier)
-  assert.equal(avatarKleur('demo-sanne'), 1);
+  assert.equal(avatarKleur('demo-sanne'), 9);
   assert.equal(avatarKleur('demo-tom'), 8);
 });
 

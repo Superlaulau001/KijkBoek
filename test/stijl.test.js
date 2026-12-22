@@ -1,18 +1,20 @@
-// De kleuren uit tokens.css: tekst op elk vlak is goed leesbaar (WCAG: contrast minstens 4,5), en de statusbalk kiest de juiste tekst.
+// De kleuren uit tokens.css: tekst op elk vlak is goed leesbaar (WCAG: contrast minstens 4,5), ook op de kleurtegels en de avatars.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isDonkerBoven } from '../src/core/statusbalk.js';
+import { AVATAR_KLEUREN } from '../src/ui/avatar.js';
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
-const kleur = naam => { const m = css.match(new RegExp(`--kleur-${naam}:\\s*(#[0-9A-Fa-f]{6})`)); assert.ok(m, '--kleur-' + naam); return m[1] };
+const waarde = naam => { const m = css.match(new RegExp(`--${naam}:\\s*(#[0-9A-Fa-f]{6})`)); assert.ok(m, '--' + naam); return m[1] };
+const kleur = naam => waarde('kleur-' + naam);
 const licht = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b };
 const contrast = (a, b) => { const [x, y] = [licht(a), licht(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) };
 
 test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
   const paren = [['tekst', 'achtergrond'], ['tekst', 'vlak'], ['tekst', 'vlak-2'], ['tekst-zacht', 'achtergrond'], ['tekst-zacht', 'vlak'],
     ['accent', 'achtergrond'], ['accent', 'vlak'], ['fout', 'achtergrond'], ['fout', 'vlak'], ['op-balk', 'balk'], ['balk', 'op-balk'],
-    ['op-accent', 'accent'], ['cijfer', 'achtergrond'], ['ster', 'achtergrond'], ['op-papier', 'papier']];
+    ['op-accent', 'accent'], ['cijfer', 'achtergrond'], ['ster', 'achtergrond'], ['op-papier', 'papier'],
+    ['jij', 'achtergrond'], ['jij', 'vlak'], ['jij', 'vlak-2'], ['ander', 'achtergrond'], ['tekst-zacht', 'vlak-2'], ['tekst', 'helder']];
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
 });
 
@@ -28,8 +30,9 @@ test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {
   assert.ok(contrast(kleur('ster-leeg'), kleur('achtergrond')) >= 2.5);   // lege ster: zichtbaar, maar duidelijk zwakker dan geel
 });
 
-test('statusbalk: lichte tekst zodra er iets donkers achter staat', () => {
-  assert.equal(isDonkerBoven(() => false), false);
-  assert.equal(isDonkerBoven(s => s === '#sheet'), true);
-  assert.equal(isDonkerBoven(s => s === '#swipe'), true);
+test('tekst op een kleurtegel en een letter op een avatar zijn leesbaar', () => {
+  for (const k of [1, 2, 3, 4, 5, 6, 7, 8, 'kerst', 'halloween', 'oudnieuw', 'pasen', 'valentijn'])
+    assert.ok(contrast(waarde('kp-tekst-' + k), waarde('kp-' + k)) >= 4.5, 'tegel ' + k);
+  for (let k = 1; k <= AVATAR_KLEUREN; k++) assert.ok(contrast(waarde('avatar-tekst'), waarde('avatar-' + k)) >= 4.5, 'avatar ' + k);
+  assert.ok(contrast(waarde('avatar-tekst'), kleur('jij')) >= 4.5);
 });

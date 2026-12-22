@@ -11,7 +11,7 @@
 
 /* keuzescherm bij de eerste start */
 .maatje-kies { text-align: center; padding: 0 var(--ruimte-2) var(--ruimte-5); }
-.maatje-kies h2 { font: 700 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
+.maatje-kies h2 { font: 600 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
 .maatje-kies p { color: var(--kleur-tekst-zacht); margin: 0 0 var(--ruimte-4); }
 .maatjes.groot .mascotte { width: var(--mascotte-kies); height: var(--mascotte-kies); }
 .maatje-kies .btn { width: 100%; margin-top: var(--ruimte-4); }

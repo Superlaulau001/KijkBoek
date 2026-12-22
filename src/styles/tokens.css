@@ -1,24 +1,25 @@
 /* Uiterlijk op één plek. Alle kleuren, lettertypes, lettergroottes (rem), afstanden, radius en animatieduur.
    Componenten en features gebruiken ALLEEN deze variabelen, nooit losse waarden.
-   Stijl "Aangeplakt", kleuren "Openlucht" (gekozen op 21 december 2026), uitleg in docs/stijl.md. Er is één set kleuren;
-   elke kleur heeft een rol, dus een tweede stand (bijv. licht) is later een tweede set waarden voor dezelfde rollen. */
+   Stijl "Donkerblauw" (gekozen op 22 december 2026), uitleg in docs/stijl.md. Er is één set kleuren; elke kleur heeft een
+   rol, dus een tweede stand (bijv. licht) is later een tweede set waarden voor dezelfde rollen. */
 
 :root {
   /* lettertypes */
-  --font-tekst: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;   /* de letter van iOS zelf */
-  --font-kop: Lalezar, "Arial Black", system-ui, sans-serif;               /* titels */
-  --font-cijfer: var(--font-kop);                                           /* getallen */
+  --font-tekst: Jost, Futura, system-ui, sans-serif;   /* alles van de app zelf: 400, 500 en 600 */
+  --font-kop: var(--font-tekst);                       /* titels */
+  --font-cijfer: var(--font-tekst);                    /* getallen */
+  --font-mens: Literata, Georgia, serif;               /* altijd cursief (.citaat): alleen wat mensen over een film schrijven */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;   /* vaste breedte: meetrapporten (features/meting) */
 
   /* lettergroottes (1rem = 16px) */
-  --tekst-xs: 0.75rem;     /* 12px */
-  --tekst-sm: 0.8125rem;   /* 13px */
-  --tekst-md: 0.875rem;    /* 14px */
+  --tekst-xs: 0.8125rem;   /* 13px */
+  --tekst-sm: 0.9375rem;   /* 15px */
+  --tekst-md: 1rem;        /* 16px */
   --tekst-base: 1.0625rem; /* 17px, zoals iOS */
-  --tekst-lg: 1.0625rem;   /* 17px */
-  --tekst-xl: 1.25rem;     /* 20px */
+  --tekst-lg: 1.125rem;    /* 18px */
+  --tekst-xl: 1.375rem;    /* 22px: kop boven een rij */
   --tekst-2xl: 1.75rem;    /* 28px */
-  --regelhoogte: 1.45;
+  --regelhoogte: 1.4;
 
   /* afstanden */
   --ruimte-1: 4px;
@@ -29,10 +30,10 @@
   --ruimte-6: 32px;
 
   /* hoeken */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+  --radius-sm: 5px;   /* affiche */
+  --radius-md: 8px;
+  --radius-lg: 10px;   /* veld, tegel, melding */
+  --radius-xl: 16px;   /* bericht in een gesprek */
   --radius-rond: 99px;
 
   /* de ster om mee te beoordelen: rond genoeg om op 11px nog een ster te zijn */
@@ -46,7 +47,7 @@
   --ease: ease;
 
   /* schermmaten */
-  --zij: 16px;              /* ruimte links en rechts */
+  --zij: 20px;              /* ruimte links en rechts */
   --knop: 44px;             /* kleinste raakvlak */
   --tabbalk-hoog: calc(36px + max(var(--veilig-onder), 12px));
 
@@ -60,13 +61,17 @@
   --cijfer-65: rgb(245,194,74); --cijfer-70: rgb(217,214,79); --cijfer-75: rgb(142,219,108); --cijfer-80: rgb(79,214,168);
   --cijfer-85: rgb(82,207,214); --cijfer-90: rgb(92,200,245); --cijfer-95: rgb(122,184,250); --cijfer-100: rgb(154,168,255);
   --cijfer-geen: #8A9DB8;   /* nog geen cijfer */
-  /* kijkprofielen op Zoeken ('Waar heb je zin in?') */
-  --kp-1:#1B3A66; --kp-2:#3A2457; --kp-3:#4A2330; --kp-4:#1F4A47; --kp-5:#4A3A1F; --kp-6:#2B2F66; --kp-7:#123F55; --kp-8:#4A2347;
-  --kp-kerst:#5A1E24; --kp-halloween:#55301A; --kp-oudnieuw:#2A2A5C; --kp-pasen:#3A4A1E; --kp-valentijn:#5A1E3E;
-  /* Avatars (ui/avatar.js): vaste kleur per persoon, uit het id. Licht genoeg voor donkere letters. */
-  --avatar-1:#F0766B; --avatar-2:#7FB4FF; --avatar-3:#E7B75F; --avatar-4:#7ED3A5;
-  --avatar-5:#C39BF0; --avatar-6:#F29BC4; --avatar-7:#6FD0D6; --avatar-8:#F2A365;
-  --avatar-tekst:#20246F; --avatar-maat:40px;
+  /* kleurtegels op Zoeken ('Waar heb je zin in?'): de tegel en de tekst erop */
+  --kp-1:#F7D65A; --kp-tekst-1:#050A2E; --kp-2:#7C1428; --kp-tekst-2:#FFFFFF; --kp-3:#F5A3BB; --kp-tekst-3:#050A2E; --kp-4:#3850D8; --kp-tekst-4:#FFFFFF;
+  --kp-5:#BCE0EF; --kp-tekst-5:#050A2E; --kp-6:#FF8A5C; --kp-tekst-6:#050A2E; --kp-7:#8FD3B2; --kp-tekst-7:#050A2E; --kp-8:#5A2F96; --kp-tekst-8:#FFFFFF;
+  --kp-kerst:#B3202E; --kp-tekst-kerst:#FFFFFF; --kp-halloween:#F2801E; --kp-tekst-halloween:#050A2E; --kp-oudnieuw:#3A2FA8; --kp-tekst-oudnieuw:#FFFFFF;
+  --kp-pasen:#CDE58A; --kp-tekst-pasen:#050A2E; --kp-valentijn:#F07A9E; --kp-tekst-valentijn:#050A2E;
+  /* Avatars (ui/avatar.js): vaste kleur per persoon, uit het id. Licht genoeg voor donkere letters. Geel ontbreekt met opzet: dat ben jij. */
+  --avatar-1:#F2A365; --avatar-2:#9DB8FF; --avatar-3:#7ED3A5; --avatar-4:#F29BC4;
+  --avatar-5:#7FD6E8; --avatar-6:#C9A6F5; --avatar-7:#F7B7A3; --avatar-8:#A8E07F;
+  --avatar-9:#FF9B8A; --avatar-10:#8FE0D0; --avatar-11:#D9C2A0; --avatar-12:#E3A5E0;
+  --avatar-13:#B5C7F2; --avatar-14:#F0C08A; --avatar-15:#D6B0F0; --avatar-16:#B9C0D8;
+  --avatar-tekst:#0A1240; --avatar-maat:40px;
 
   /* Mascotte (het maatje, src/ui/mascotte/): vaste kleuren, los van het thema. Zie docs/mascotte.md ('Kleur'). */
   --mascotte-lijn:#0A0D12; --mascotte-zwart:#000000; --mascotte-wit:#FFFFFF; --mascotte-randlicht:#7FB4FF; --mascotte-accent:#FFC857;
@@ -89,26 +94,36 @@
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
   --chat-invoer-max: 10rem;   /* 160px: zo hoog groeit het typveld in een gesprek, daarna schuift het */
 
-  /* kleuren: Openlucht. De paren tekst/vlak halen minstens 4,5 (test/stijl.test.js rekent het na). */
-  --kleur-achtergrond: #272C8A;      /* de muur: het hele scherm */
-  --kleur-vlak: #1C2070;             /* knoppen en velden op de muur, en de tabbalk */
-  --kleur-vlak-2: #343A9E;           /* affiche dat nog laadt */
-  --kleur-rand: #8086DE;             /* alleen waar een lijn echt nodig is (bolletje om aan te vinken) */
-  --kleur-tekst: #F3F4FF;
-  --kleur-tekst-zacht: #BCC0F5;
-  --kleur-balk: #FFA877;             /* balk bovenaan, hoofdknoppen, actieve tab */
-  --kleur-op-balk: #20246F;
-  --kleur-op-balk-waas: rgba(32, 36, 111, .12);
-  --kleur-accent: #FFA877;           /* links en wat aan staat */
-  --kleur-op-accent: #20246F;
-  --kleur-accent-zacht: rgba(255, 168, 119, .16);
-  --kleur-cijfer: #FFFFFF;           /* het getal van een cijfer */
-  --kleur-cijfer-vlak: rgba(14, 16, 60, .6); /* achter een cijfer op een affiche: de poster schemert erdoor */
-  --kleur-ster: #FFA877;             /* een gevulde ster; bij het cijfer van een ander is hij wit */
-  --kleur-ster-leeg: #7479C9;        /* een ster die nog niet gevuld is */
-  --kleur-papier: #FFFFFF;           /* strook met een datum, melding van de app */
-  --kleur-op-papier: #20246F;
-  --kleur-fout: #FFA3B1;
-  --kleur-waas: rgba(12, 14, 52, .66); /* over het scherm als er een venster open is */
+  /* kleuren. De paren tekst/vlak halen minstens 4,5 (test/stijl.test.js rekent het na). */
+  --kleur-achtergrond: #050A2E;      /* het hele scherm, de balken en de tabbalk */
+  --kleur-vlak: #0B1450;             /* rustig vlak: verzoek, invoerbalk */
+  --kleur-vlak-2: #131F6B;           /* knoppen, velden, berichten van een ander, een affiche dat nog laadt */
+  --kleur-helder: #2B3FB0;           /* je eigen berichten, en een vlak dat mag opvallen */
+  --kleur-lijn: #22327F;             /* dunne lijnen */
+  --kleur-rand: #6C7DD0;             /* bolletje om aan te vinken, zwakke tekens */
+  --kleur-tekst: #EEF2FF;
+  --kleur-tekst-zacht: #9DACE3;
+  --kleur-balk: #86A8FF;             /* hoofdknop en wat aan staat */
+  --kleur-op-balk: #050A2E;
+  --kleur-op-balk-waas: rgba(238, 242, 255, .12);
+  --kleur-accent: #86A8FF;           /* links, actieve tab */
+  --kleur-op-accent: #050A2E;
+  --kleur-accent-zacht: rgba(134, 168, 255, .16);
+  --kleur-jij: #FFD45E;              /* alles van jou: je cijfer, je sterren, je avatar. Nergens anders */
+  --kleur-ander: #FFFFFF;            /* het cijfer van iemand anders */
+  --kleur-cijfer: #FFFFFF;           /* het getal van een cijfer op een affiche */
+  --kleur-cijfer-vlak: rgba(5, 10, 46, .6); /* achter een cijfer op een affiche: de poster schemert erdoor */
+  --kleur-ster: #86A8FF;             /* de ster bij jouw cijfer op een affiche; bij dat van een ander is hij wit */
+  --kleur-ster-leeg: #3A4DB0;        /* een ster die nog niet gevuld is */
+  --kleur-papier: #FFFFFF;           /* melding van de app */
+  --kleur-op-papier: #050A2E;
+  --kleur-fout: #FF8F80;
+  --kleur-waas: rgba(3, 6, 28, .7);  /* over het scherm als er een venster open is */
+
+  /* grote cijfers van de Top 10 op Start: 1, dan 2 en 3, dan 4 t/m 10 */
+  --rang-1: #566FF0; --rang-2: #4F67E6; --rang-3: #4A62E0;
+  /* de zaal van een groep, en het kleine zaaltje op een kaart */
+  --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
+  --zaaltje-wand: #101B5E; --zaaltje-stoel: #2A3DAE;
   color-scheme: dark;
 }

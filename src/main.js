@@ -77,7 +77,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
-startStatusbalk().catch(() => {});   // iOS-app: donkere of lichte tekst in de statusbalk
+startStatusbalk().catch(() => {});   // iOS-app: lichte tekst in de statusbalk
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)
 if (import.meta.env.DEV) window.__kb = { navigate, S, parseR, fmtR, search, store, META, T, milestones, tmdbRustig, meting: metingen, metingKlaar, get SERV() { return SERV } };

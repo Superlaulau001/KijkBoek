@@ -1,4 +1,4 @@
-// Balk bovenaan een scherm: een gekleurd vlak met alleen knoppen, zonder tekst erin (stijl "Aangeplakt", docs/stijl.md).
+// Balk bovenaan een scherm: alleen knoppen, zonder tekst erin (docs/stijl.md).
 // Hij hoort bij het scherm en schuift dus mee weg; de rand achter de statusbalk (header.top in index.html) blijft staan.
 // Een scherm zonder knoppen (Profiel) heeft geen balk, alleen die rand.
 import { svg, vol } from './icon.js';

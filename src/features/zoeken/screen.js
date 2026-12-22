@@ -66,8 +66,8 @@ function gridCard(x) {
 function quickHtml() {
   kp = kprofs();
   const chips = (arr, attr) => `<div class="qch">${arr.map(([v, l]) => `<button class="pill" ${attr}="${v}">${esc(l)}</button>`).join('')}</div>`;
-  const kleur = (p, i) => p.kleur ? `var(--kp-${p.kleur})` : `var(--kp-${i % 8 + 1})`;
-  return `<h2 class="sec">${t('zoeken.waarZin')}</h2><div class="hscroll kps">${kp.map((p, i) => `<button class="kp" data-kp="${i}" style="--kc:${kleur(p, i)}"><b>${esc(p.t)}</b><small>${esc(p.s)}</small></button>`).join('')}</div>
+  const kleur = (p, i) => { const k = p.kleur || i % 8 + 1; return `--kc:var(--kp-${k});--kt:var(--kp-tekst-${k})` };
+  return `<h2 class="sec">${t('zoeken.waarZin')}</h2><div class="hscroll kps">${kp.map((p, i) => `<button class="kp" data-kp="${i}" style="${kleur(p, i)}"><b>${esc(p.t)}</b><small>${esc(p.s)}</small></button>`).join('')}</div>
   <div class="bgrp">${t('zoeken.filter.genre')}</div>${chips(genres(), 'data-qg')}
   <div class="bgrp">${t('zoeken.groep.tijd')}</div>${chips([['recent', t('zoeken.netUit')], ...[2020, 2010, 2000, 1990, 1980].map(d => [String(d), t('zoeken.jaren', { d: d < 2000 ? String(d).slice(2) : d })]), ['classic', t('zoeken.chip.classic')]], 'data-qt')}
   <div class="bgrp">${t('zoeken.duur')}</div>${chips(runtimeKeys.map(k => [k, t('zoeken.duurKort.' + k)]), 'data-qr')}

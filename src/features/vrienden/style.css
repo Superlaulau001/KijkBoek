@@ -26,6 +26,6 @@
 .samenpo { flex: none; }
 .samenpo .po { width: 132px; height: 198px; }
 .samentekst { flex: 1; min-width: 0; }
-.samentekst > b { display: block; margin-bottom: var(--ruimte-2); font: 400 var(--tekst-xl)/1.05 var(--font-kop); }
+.samentekst > b { display: block; margin-bottom: var(--ruimte-2); font: 600 var(--tekst-xl)/1.2 var(--font-kop); }
 .samenrij { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-2); min-height: 40px; }
 .samenrij > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
