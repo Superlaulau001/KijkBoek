@@ -49,22 +49,26 @@ export function photoOf(pid) {
 }
 
 // andere films van deze persoon (TMDB), per persoon één keer per sessie
-const PCRED = new Map();
+const PCRED = new Map(), mislukt = new Set(), bezigMet = new Set();
 /** [{id, role}] of undefined als nog niet geladen. */
 export const credits = pid => PCRED.get(pid);
-export const canLoad = () => !!T.key && navigator.onLine;
+export const canLoad = () => !!T.key && !T.bad;
+/** Lukte het laden niet (storing of geen internet)? Dan een melding met 'Opnieuw'; de volgende keer openen probeert het ook. */
+export const creditsMislukt = pid => mislukt.has(pid);
 export const showPhoto = () => !!T.key;
 /** Laad de filmografie; roept done() aan als er iets veranderd is. */
 export function loadCredits(pid, done) {
-  if (!T.key || PCRED.has(pid) || !navigator.onLine) return;
+  if (!canLoad() || PCRED.has(pid) || bezigMet.has(pid)) return;
+  if (!navigator.onLine) { mislukt.add(pid); return done() }
+  bezigMet.add(pid); if (mislukt.delete(pid)) done();   // de melding weg, 'laden' ervoor in de plaats
   tmdb('/person/' + pid + '/movie_credits', {}).then(j => {
     const map = new Map();
     (j.crew || []).filter(c => c.job === 'Director' && !c.adult).forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
     (j.cast || []).filter(c => !c.adult).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur') }) });
     const list = [...map.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     list.forEach(c => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
-    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role }))); done();
-  }).catch(e => { PCRED.set(pid, []); if (e.auth) keyBad(); done() });
+    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role })));
+  }).catch(e => { mislukt.add(pid); if (e.auth) keyBad() }).finally(() => { bezigMet.delete(pid); done() });
 }
 
 /* --- 6-maandenregel (core/tmdb/bewaar.js): naam en foto van je favoriete makers komen van TMDB --- */

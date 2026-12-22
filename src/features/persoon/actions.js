@@ -11,6 +11,7 @@ export function openPerson(id, name) { show({ k: 'person', id, name }); loadCred
 
 registerAttrs({ person: (b, e, v) => openPerson(+v, b.dataset.pname || '') });
 registerActions({
+  popnieuw() { const d = topS(); if (!d || d.k !== 'person') return; loadCredits(d.id, refreshSheet) },
   plike() {
     const d = topS(); if (!d || d.k !== 'person') return;
     const on = likeToggle(d); keepTop(); if (S.tab === 'profiel') render(false);

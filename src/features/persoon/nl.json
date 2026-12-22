@@ -3,6 +3,8 @@
   "nogGeen": "Je hebt nog geen films van deze persoon gelogd.",
   "andereFilms": "Andere films",
   "laden": "Andere films laden…",
+  "mislukt": "De andere films laden lukt nu niet.",
+  "opnieuw": "Opnieuw proberen",
   "likeAan": "{naam} staat nu bij je favoriete makers",
   "likeUit": "Uit je favoriete makers gehaald"
 }
