@@ -58,11 +58,27 @@ Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontd
 - **Toestemming ingetrokken:** `gepubliceerd` uit, dan is alles van die maker of dat filmhuis weg. Verwijderen neemt ook films, vertoningen en weken mee.
 - Anders dan eerst gepland: geen `ontdek_planken` en `ontdek_items`, want de planken hoorden bij de oude pagina. Het koppelen aan TMDB (`tmdb_id` bij een film) komt in stap 5.
 
-### 4. De app leest de echte inhoud
+### 4. De app leest de echte inhoud (gebouwd op 22 december 2026, versie 13.2)
 
-- `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand, zodat Ontdek ook zonder internet iets toont.
-- Beelden in Supabase Storage: een bucket met rechten in een nieuwe migratie (de tabellen bewaren nu al alleen het pad). Verwijder je een maker, dan moeten zijn plaatjes ook weg. Het adres daarvan komt in `img-src` in `tools/pwa-plugin.js`.
-- Vlag `ontdekNieuw`. Is er geen maker of zijn er minder dan drie filmhuizen, dan zie je de korte uitleg uit stap 2.
+Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server; nog op geen enkel project.
+
+- `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand (`kb-ontdek`), zodat Ontdek ook zonder internet tekst toont. Hooguit 30 dagen, en weg bij uitloggen. Plaatjes bewaart de app niet zelf.
+- `features/ontdek/echt-bron.js` zet dat om naar de vorm van het voorbeeld, zodat de schermen voor allebei dezelfde zijn. Opnieuw ophalen: bij het openen van Ontdek, na 10 minuten.
+- **Wat je ziet:** echt gaat vóór het voorbeeld, zodra er een maker van de week en drie filmhuizen zijn. Anders het voorbeeld (`ontdekDemo`), en zonder voorbeeld de korte uitleg.
+- **Anders dan het voorbeeld:** per filmhuis een eigen tekening met licht aan en uit; de klas is een raster van hun eigen foto's (vanaf twee makers); witte letters met een schaduw bovenaan de foto, omdat we de kleuren niet kennen; geen knop Kijklijst (stap 5). Knoppen openen de echte site; zonder link is er geen knop.
+- Een filmhuis zonder vertoning blijft in de straat staan, met "Hier staat nu niets op het programma".
+- Noemt een maker een film, dan haalt de app de poster zelf bij TMDB.
+
+**Beelden** (migratie 26, `20261223120000_ontdek_beelden.sql`, 29 tests): de bak `ontdek` in Supabase Storage.
+
+- Bekijken kan iedereen die het adres kent, ook vóór publiceren. Zet een foto er dus pas in als de toestemming er is. Erin zetten kan alleen een beheerder. Hooguit 2 MB, alleen webp, jpg en png.
+- Mappen: `makers/`, `films/` en `huizen/`. In de tabel staat het pad, bijvoorbeeld `makers/yara.webp`.
+- **Een nieuw beeld krijgt een nieuwe naam** (`yara-2.webp`), anders blijft het oude nog een tijd op telefoons staan.
+- **Oude beelden gaan vanzelf weg.** Verwijder je een maker, film of filmhuis, of geef je hem een ander beeld, dan haalt de Edge Function `ontdek-opruimen` het bestand binnen een uur weg. Alleen `gepubliceerd` uitzetten verbergt de maker, maar laat het bestand staan.
+- Nieuw veld `makers.foto_klein`: het gezicht, 360 bij 459, voor de kleine plekken. Mag leeg, dan laadt daar de grote foto.
+- Tekening van een filmhuis: 380 bij 530 (dubbel zo groot opgeslagen), het huis in de middelste 300. Voorbeelden met licht uit: `ontwerp/ontdek/beeld/uit-*.webp`.
+
+Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek` (zie `tools/rooktest/README.md`).
 
 ### 5. Makers-films op je kijklijst en beoordelen
 
@@ -71,7 +87,9 @@ Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontd
 
 ### 6. Uitrollen (elke keer eerst akkoord)
 
-- `tools/rls-test.mjs` uitbreiden met de nieuwe tabellen en `ontdek()`.
+- `tools/rls-test.mjs` uitbreiden met de nieuwe tabellen, `ontdek()` en de bak met beelden.
+- Edge Function `ontdek-opruimen` neerzetten (`--no-verify-jwt`) en één keer aanroepen: dan kent de database het adres. Daarna controleren dat een verwijderd plaatje echt weg is.
+- Vlag `ontdekNieuw` pas aan als de inhoud er staat. Dat kan op afstand, zonder nieuwe versie.
 - Migratie 24 (groepen) staat ook nog nergens; die gaat dan mee, want migraties gaan op volgorde.
 - Eerst het testproject, dan het echte. Daarna de Security Advisor.
 - `privacy.html`: naast naam en afbeelding ook foto, leeftijd, woonplaats en antwoorden van makers noemen, en de gegevens van filmhuizen.
@@ -92,6 +110,6 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 - [x] 1 Voorbeeldversie (13.0), goedgekeurd door Laurens op 22 december 2026
 - [x] 2 Oude Ontdek weggehaald, "Voor jou vandaag" op Start (13.1)
 - [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, nog op geen enkel project)
-- [ ] 4 Echte inhoud lezen
+- [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 nog op geen enkel project)
 - [ ] 5 Kijklijst en cijfers voor makers-films
 - [ ] 6 Uitrollen

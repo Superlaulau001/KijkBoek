@@ -2,12 +2,20 @@
 import { esc, fmtWeekdag, fmtTijd, cap, maanden } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { VOORBEELD } from './agenda.js';
 
 /** Knop Kijklijst. De html begint altijd op 'uit'; actions.js zet hem daarna goed (zo verandert de pagina niet bij een tik). */
 export const kijkInhoud = op => `${svg(op ? 'check' : 'plus', 2.6)}<span>${t(op ? 'ui.opKijklijst' : 'ui.kijklijst')}</span>`;
-export const kijkKnop = f => `<button class="btn pri" data-mk-kijk="${esc(f.id)}" aria-pressed="false">${kijkInhoud(false)}</button>`;
-/** Knop naar een site. In het voorbeeld bestaat die nog niet. */
-export const siteKnop = tekst => `<button class="btn" data-act="geenSite">${esc(tekst)}</button>`;
+/** Alleen bij films die op je kijklijst kunnen. Films van echte makers nog niet (plan-nieuw-ontdek, stap 5). */
+export const kijkKnop = f => !f.kijk ? '' : `<button class="btn pri" data-mk-kijk="${esc(f.id)}" aria-pressed="false">${kijkInhoud(false)}</button>`;
+/** Naar een site buiten de app. Zonder link niets; in het voorbeeld bestaat de site nog niet. */
+export const naarBuiten = (tekst, link, klasse) => !link ? '' : link === VOORBEELD ? `<button class="${klasse}" data-act="geenSite">${esc(tekst)}</button>`
+  : `<a class="${klasse}" href="${esc(link)}" target="_blank" rel="noopener">${esc(tekst)}</a>`;
+/** De rij knoppen bij een film. Is de site de enige knop, dan krijgt die de volle kleur. */
+export function knoppen(f, tekst, link) {
+  const html = kijkKnop(f) + naarBuiten(tekst, link, f.kijk ? 'btn' : 'btn pri');
+  return html && `<div class="mkknop">${html}</div>`;
+}
 export const filmBeeld = f => `<img class="mkbeeld" src="${f.beeld}" alt="${esc(t('ontdek.beeldUit', { titel: f.titel }))}" loading="lazy">`;
 export const dagTekst = h => cap(fmtWeekdag(h.datum));
 export const tijdTekst = h => fmtTijd(h.tijd);

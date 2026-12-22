@@ -62,6 +62,7 @@
   const weg = naam => { const i = relaties.findIndex(r => r.gebruikersnaam === naam); if (i >= 0) relaties.splice(i, 1) };
   const ander = naam => [...opNaam.values()].find(p => p.gebruikersnaam === naam);
   const F = {
+    ontdek: () => N.ontdek,   // alleen met --echt=ontdek (nepontdek.mjs)
     vrienden: () => relaties,
     zoek_profiel: ({ tekst }) => [...opNaam.values()].filter(p => p.gebruikersnaam.startsWith(tekst.toLowerCase()) && !geblokkeerd.some(b => b.gebruikersnaam === p.gebruikersnaam)),
     vraag_vriend({ naam, code }) { const p = naam ? ander(naam) : ander('vera_kijkt'); if (N.stand === 'geschorst') return fout('geschorst'); if (!p) return fout('niet-gevonden'); const r = rel(p.gebruikersnaam); if (r) r.status = 'vrienden'; else relaties.push({ ...p, status: 'verstuurd', sinds: null }); return [{ ...p, status: rel(p.gebruikersnaam).status, code }] },

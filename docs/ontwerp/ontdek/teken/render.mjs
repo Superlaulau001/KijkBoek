@@ -7,6 +7,8 @@ for (const k of ['yara', 'teun', 'ayla', 'bo', 'ravi', 'fleur', 'kofi']) add(`p-
 add('m-omslag', 390, 580, 2, omslag, 90); add('m-klas', 390, 372, 2, klassenfoto, 88);
 const H = 530, uit = straat(false, { h: H }), aan = straat(true, { h: H }); add('s-uit', uit.W, H, 1.600, uit.svg, 84);
 ORDE.forEach((k, i) => add(`s-${k}`, 380, H, 2, aan.svg, 86, `${45 + i * 300 - 40} 0 380 ${H}`));
+// hetzelfde huis met het licht uit, los (de echte straat heeft per filmhuis een tekening aan en uit)
+ORDE.forEach((k, i) => add(`uit-${k}`, 380, H, 2, uit.svg, 86, `${45 + i * 300 - 40} 0 380 ${H}`));
 const HB = { was: [.8], boot: [.6], toren: [.54], trap: [.62], kas: [.88], bad: [.9] };
 for (const [k, [s]] of Object.entries(HB)) add(`w-${k}`, 480, 270, 2.200, huisbeeld(k, 480, 270, { s, g: 238 }), 86);
 add('h-kas', 390, 844, 2, huisbeeld('kas', 390, 844, { s: 1.220, g: 522, x: 12, st: 90 }), 84);

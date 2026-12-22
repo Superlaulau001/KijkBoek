@@ -56,5 +56,10 @@
   "jijMaandag": "Volgende maandag jij?",
   "jijMaandagSub": "Heb je net je eerste film af? Stuur hem in. We bekijken alles, ook als het geluid nog niet goed is.",
   "voorbeeldSite": "Voorbeeld: deze site bestaat nog niet",
-  "voorbeeldLijst": "Voorbeeld: dit blijft niet bewaard"
+  "voorbeeldLijst": "Voorbeeld: dit blijft niet bewaard",
+  "weekLabelVorige": "Maker van de week: {naam}",
+  "draaitNiets": "Hier staat nu niets op het programma.",
+  "naarSite": "Naar de site van {huis}",
+  "vragenKort": "Vragen aan {naam}",
+  "klasKop": "{n} nieuwe makers, {n} eerste films"
 }

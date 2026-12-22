@@ -31,12 +31,14 @@ export const posterbakken = () => read('src/core/posterbakken.js').replace(/^exp
 // Inline JavaScript (onload="…") mag niet: tools/check-regels.mjs (regel 5c) bewaakt dat. Inline style mag wel (veel style="…").
 // Supabase (fase 1): het project uit src/core/auth/project.js, https voor inloggen/sync en wss voor Realtime (later).
 // Clips (staat uit) zou YouTube nodig hebben in script-src/frame-src: bewust niet toegestaan.
+// Plaatjes van Supabase alleen uit de bak van Ontdek (migratie 26): foto's van makers, filmbeelden en tekeningen van filmhuizen.
+const beelden = p => p.url + '/storage/v1/object/public/ontdek/';
 export function csp(dev = false) {
   return [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://image.tmdb.org",
+    "img-src 'self' data: blob: https://image.tmdb.org " + beelden(SUPABASE) + (dev ? ' ' + beelden(PROJECTEN.test) : ''),
     "font-src 'self'",
     "connect-src 'self' https://api.themoviedb.org https://image.tmdb.org " + SUPABASE.url + ' ' + SUPABASE.url.replace(/^https:/, 'wss:') + (dev ? ' ws: wss: ' + PROJECTEN.test.url : ''),   // dev: Vite live verversen, en het testproject (?project=test, zie project.js)
     "worker-src 'self'",

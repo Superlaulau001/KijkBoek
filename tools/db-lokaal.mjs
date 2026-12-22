@@ -1,5 +1,5 @@
 // Alle migraties en pgTAP-tests lokaal draaien, zonder Docker en zonder server: Postgres in WASM (PGlite), met de
-// onderdelen van Supabase nagebootst die onze migraties gebruiken (auth, cron, net, realtime). Raakt geen enkel project.
+// onderdelen van Supabase nagebootst die onze migraties gebruiken (auth, cron, net, realtime, storage). Raakt geen enkel project.
 //
 // De twee pakketten horen niet in dit project. Zet ze eenmalig in een map erbuiten (bijvoorbeeld de kladmap):
 //   mkdir -p <map> && cd <map> && npm init -y && npm install --prefer-offline @electric-sql/pglite@0.6.3 @electric-sql/pglite-pgtap@0.1.3
@@ -49,6 +49,12 @@ create function realtime.topic() returns text language sql stable as $$ select n
 grant execute on function realtime.topic() to anon, authenticated;
 create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as $$
   insert into realtime.messages (payload, event, topic, private, extension) values (payload, event, topic, private, 'broadcast') $$;
+create schema storage; grant usage on schema storage to anon, authenticated, service_role;
+create table storage.buckets (id text primary key, name text not null unique, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id), name text, owner_id text,
+  created_at timestamptz default now(), updated_at timestamptz default now(), metadata jsonb, unique (bucket_id, name));
+alter table storage.buckets enable row level security; alter table storage.objects enable row level security;
+grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
 `;
 
 /** Een lege database met alle migraties erin (elke test krijgt zijn eigen). */

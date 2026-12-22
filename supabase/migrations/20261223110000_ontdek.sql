@@ -14,7 +14,7 @@
 --     vertoning als het filmhuis en de film zichtbaar zijn;
 --   - trekt iemand de toestemming in: gepubliceerd uit. Een maker of filmhuis verwijderen neemt alles mee wat erbij hoort;
 --   - geen teksten of posters van TMDB: alleen een TMDB-nummer (maker_vragen.tmdb_id);
---   - plaatjes staan straks in Supabase Storage (stap 4); hier staat alleen het pad.
+--   - plaatjes staan in Supabase Storage (migratie 26, bak 'ontdek'); hier staat alleen het pad.
 --
 -- Gaat vanzelf: de maker wisselt op maandag, een voorbije vertoning verdwijnt, en is er geen nieuwe maker, dan blijft de
 -- laatste staan (week.loopt = false, dus zonder aftellen). Alles in Nederlandse tijd.
@@ -48,6 +48,7 @@ create table public.makers (
   leeftijd       smallint,
   woonplaats     text,
   foto           text,
+  foto_klein     text,
   citaat_nl      text,
   citaat_en      text,
   over_nl        text,
@@ -60,13 +61,14 @@ create table public.makers (
   constraint makers_lengte check (char_length(voornaam) <= 40 and char_length(achternaam) <= 60 and char_length(woonplaats) <= 60
     and char_length(citaat_nl) <= 240 and char_length(citaat_en) <= 240 and char_length(over_nl) <= 400 and char_length(over_en) <= 400),
   constraint makers_leeftijd check (leeftijd between 16 and 120),
-  constraint makers_foto check (foto ~ '^[a-z0-9][a-z0-9/_-]*\.(webp|jpg|png)$'),
+  constraint makers_foto check (foto ~ '^[a-z0-9][a-z0-9/_-]*\.(webp|jpg|png)$' and foto_klein ~ '^[a-z0-9][a-z0-9/_-]*\.(webp|jpg|png)$'),
   constraint makers_link check (link ~ '^https://[^\s]+$' and char_length(link) <= 500),
   constraint makers_compleet check (not gepubliceerd or (foto is not null and citaat_nl is not null))
 );
 comment on table public.makers is 'Makers op Ontdek. Alleen met schriftelijke toestemming (toestemming_op). Zichtbaar zodra gepubliceerd aan staat en er een gepubliceerde film is.';
 comment on column public.makers.leeftijd is 'Mag leeg. Vanaf 16: is een maker jonger, laat dit dan leeg en vraag toestemming aan de ouders.';
 comment on column public.makers.foto is 'Pad in Storage, bijv. makers/yara.webp. Staande foto, minstens 1170 bij 1740.';
+comment on column public.makers.foto_klein is 'Pad in Storage: het gezicht, 360 bij 459, voor de kleine plekken. Leeg: dan staat daar de grote foto (dat laadt trager).';
 comment on column public.makers.over_nl is 'Eén zin voor de eigen pagina, onder het citaat.';
 
 create table public.maker_vragen (
@@ -231,7 +233,7 @@ begin
     'klas', case when w.maandag is not null then pg_catalog.jsonb_build_object(
       'jaar', extract(year from w.maandag)::int, 'maker_ids', pg_catalog.to_jsonb(klas)) end,
     'makers', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', m.id, 'voornaam', m.voornaam,
-        'achternaam', m.achternaam, 'leeftijd', m.leeftijd, 'woonplaats', m.woonplaats, 'foto', m.foto, 'link', m.link,
+        'achternaam', m.achternaam, 'leeftijd', m.leeftijd, 'woonplaats', m.woonplaats, 'foto', m.foto, 'foto_klein', m.foto_klein, 'link', m.link,
         'citaat', intern.tweetalig(m.citaat_nl, m.citaat_en), 'over', intern.tweetalig(m.over_nl, m.over_en),
         'vragen', (select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('vraag', intern.tweetalig(q.vraag_nl, q.vraag_en),
             'antwoord', intern.tweetalig(q.antwoord_nl, q.antwoord_en), 'tmdb_id', q.tmdb_id) order by q.nr), '[]')

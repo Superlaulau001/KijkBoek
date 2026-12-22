@@ -44,6 +44,8 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
   eigen id (zelfde id nog eens = nooit dubbel), gelezen, verwijderen en je eigen berichten voor de download.
 - `groepen.js`: groepen (blok S8a, migratie 24, nog niet op een database): maken, leden, zaal, activiteit, dempen, verlaten.
   Een groep is een gesprek van soort `groep`; berichten gaan via `chat.js`.
+- `ontdek.js`: makers, filmhuizen en programma voor Ontdek (migratie 25 en 26, nog niet op een database), in één keer.
+  Voor iedereen hetzelfde, dus dit is de enige met een leescache op het toestel (`kb-ontdek`, hooguit 30 dagen).
 - `moderatie.js`: melden (blok S6), je eigen meldingen voor de download, 'ben ik geschorst', door de beheerder verborgen
   TMDB-reviews, en voor beheerders de open meldingen, `handelAf` en `hefSchorsingOp`. `seinBeheerder` roept de Edge
   Function `meldingen-mail` aan (mail zonder inhoud).

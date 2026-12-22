@@ -44,7 +44,7 @@ De vlaggen voor vrienden, chat, groepen en reviews staan uit. Met `--echt` zet `
 node tools/rooktest/probeer.mjs http://localhost:5173/ <backup> <stappen.mjs> --echt --foto=<map>
 ```
 
-Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst`, `--echt=beheerder` (met meldingen om af te handelen), `--echt=zonder-chat` en `--echt=zonder-groepen`. In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen, of `__nep.groepBericht('Zondagfilm', 'sara_kijkt', 'Hoi')` in een groep.
+Andere standen: `--echt=geen-profiel`, `--echt=geen-vrienden`, `--echt=geschorst`, `--echt=beheerder` (met meldingen om af te handelen), `--echt=zonder-chat`, `--echt=zonder-groepen` en `--echt=ontdek` (Ontdek met nagebootste inhoud van de server, uit `webkit/nepontdek.mjs`; de plaatjes komen van de schijf). In een stap kun je `__nep.bericht('milan_kijkt', 'Hoi')` gebruiken om iets binnen te laten komen, of `__nep.groepBericht('Zondagfilm', 'sara_kijkt', 'Hoi')` in een groep.
 
 ## Opstart meten
 

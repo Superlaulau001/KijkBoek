@@ -56,5 +56,10 @@
   "jijMaandag": "You, next Monday?",
   "jijMaandagSub": "Just finished your first film? Send it in. We watch everything, even if the sound isn’t right yet.",
   "voorbeeldSite": "Preview: this site does not exist yet",
-  "voorbeeldLijst": "Preview: this is not saved"
+  "voorbeeldLijst": "Preview: this is not saved",
+  "weekLabelVorige": "Maker of the week: {naam}",
+  "draaitNiets": "Nothing is on here right now.",
+  "naarSite": "Go to the {huis} website",
+  "vragenKort": "Questions for {naam}",
+  "klasKop": "{n} new makers, {n} first films"
 }

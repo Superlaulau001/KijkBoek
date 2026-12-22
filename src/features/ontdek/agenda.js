@@ -15,8 +15,11 @@ export const plekBij = (rol, breed, n) => binnen(Math.round((rol + breed / 2 - m
 /** Hoeveel dagen de maker nog te zien is: op maandag komt de volgende, dus op zondag 0. */
 export const dagenOver = dag => (7 - toDate(dag).getDay()) % 7;
 
-/** Het programma: vanaf vandaag, vroegste eerst. plek = waar het huis in de straat staat. */
-export const programma = (huizen, vandaag) => huizen.map((h, plek) => ({ ...h, plek })).filter(h => h.datum >= vandaag)
+/** Een link in het voorbeeld: de knop staat er, maar er is nog geen site. */
+export const VOORBEELD = 'voorbeeld';
+
+/** Het programma: vanaf vandaag, vroegste eerst. plek = waar het huis in de straat staat (staat er al een plek bij, dan geldt die). */
+export const programma = (huizen, vandaag) => huizen.map((h, plek) => ({ plek, ...h })).filter(h => h.datum >= vandaag)
   .sort((a, b) => (a.datum + a.tijd < b.datum + b.tijd ? -1 : 1));
 
 /** 'Yara’s', 'Teuns', 'Joris’' / 'Teun’s': van wie iets is, in de app-taal. */

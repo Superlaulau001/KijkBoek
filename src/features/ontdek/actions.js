@@ -1,17 +1,20 @@
 // Knoppen en rollen op de nieuwe Ontdek (straat-screen.js en maker-screen.js).
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
-import { show, topS } from '../../core/sheets.js';
-import { S, onRender } from '../../core/shell.js';
+import { show, topS, registerSheetRefresh } from '../../core/sheets.js';
+import { S, onRender, buildTab, markStale } from '../../core/shell.js';
+import { opVoorgrond, opOnline } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
 import { vergeet } from './demo/bron.js';
-import { drawMaker, zetGezicht, zetBalk } from './maker-screen.js';
+import { laadAlsNodig, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
+import { drawMaker, zetGezicht, zetPosters, zetBalk } from './maker-screen.js';
 import { loopNaar, stap, gerold, vastgepakt, zetGoed, zetKijk, beginOpnieuw } from './straat-stand.js';
 
 registerSheet('makerWeek', drawMaker);
+registerSheetRefresh('makerWeek', zetPosters);   // de poster van een genoemde film is binnen
 registerActions({
   makerWeek: () => show({ k: 'makerWeek' }),
   geenSite: () => toast(t('ontdek.voorbeeldSite')),
@@ -21,7 +24,7 @@ registerAttrs({
   straat(b, e, i) { loopNaar(+i) },
   straatStap(b, e, n) { stap(+n) },
   agendaHuis(b, e, i) { loopNaar(+i, { boven: true }) },
-  mkKijk(b, e, id) { if (bron().wissel(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk() },
+  mkKijk(b, e, id) { if (bron()?.wissel?.(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk() },
   gezicht(b, e, id) { const d = topS(); d.wie = d.wie === id ? '' : id; zetGezicht(d) }
 });
 // rollen borrelt niet op, daarom 'capture'
@@ -32,5 +35,11 @@ document.addEventListener('scroll', e => {
 }, opt);
 for (const soort of ['pointerdown', 'wheel']) document.addEventListener(soort, e => { if (e.target.closest?.('.straat')) vastgepakt() }, opt);
 // een verborgen tab onthoudt niet hoe ver de straat gerold was
-onRender(() => { if (S.tab === 'ontdek') zetGoed() });
-bijUitloggen(() => { vergeet(); beginOpnieuw() });
+onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } });
+
+// echte inhoud: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
+const teken = () => { if (S.tab === 'ontdek') buildTab('ontdek'); else markStale('ontdek') };
+export const ververs = () => laadAlsNodig(teken);
+opVoorgrond(() => { if (!echtAan()) return; teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
+opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
+bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });

@@ -22,7 +22,7 @@ function toon(i) {
 /** De knoppen Kijklijst onder `root` laten zien wat er op de lijst staat. */
 export function zetKijk(root = document) {
   root.querySelectorAll('[data-mk-kijk]').forEach(b => {
-    const op = bron().opLijst(b.dataset.mkKijk); if ((b.getAttribute('aria-pressed') === 'true') === op) return;
+    const op = !!bron()?.opLijst?.(b.dataset.mkKijk); if ((b.getAttribute('aria-pressed') === 'true') === op) return;
     b.setAttribute('aria-pressed', String(op)); b.innerHTML = kijkInhoud(op);
   });
 }

@@ -1,6 +1,7 @@
-// Waar de inhoud van de nieuwe Ontdek vandaan komt. Nu alleen het voorbeeld; straks ook echte makers en filmhuizen
-// (docs/plan-nieuw-ontdek.md, stap 4). Zonder bron staat er een korte uitleg (insturen.js).
+// Waar de inhoud van Ontdek vandaan komt: echte makers en filmhuizen (flags.ontdekNieuw) zodra er genoeg zijn, anders het
+// voorbeeld (flags.ontdekDemo). Zonder allebei staat er een korte uitleg (insturen.js).
 import { flags } from '../../flags.js';
 import * as demo from './demo/bron.js';
+import * as echt from './echt-bron.js';
 
-export const bron = () => (flags.ontdekDemo ? demo : null);
+export const bron = () => (echt.klaar() ? echt : flags.ontdekDemo ? demo : null);

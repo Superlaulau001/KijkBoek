@@ -13,9 +13,9 @@ import { bron } from './bron.js';
 import { viewStraat } from './straat-screen.js';
 import { viewLeeg, drawTalent } from './insturen.js';
 import { beginOpnieuw } from './straat-stand.js';
-import './actions.js';
+import { ververs } from './actions.js';
 
 addTexts('nl', nl, 'ontdek'); addTexts('en', en, 'ontdek');
-registerTab({ id: 'ontdek', view: m => (bron() ? viewStraat : viewLeeg)(m), reset: beginOpnieuw, order: 20 });
+registerTab({ id: 'ontdek', view: m => { ververs(); (bron() ? viewStraat : viewLeeg)(m) }, reset: beginOpnieuw, order: 20 });
 registerSheet('talent', drawTalent);
 registerActions({ talent: () => show({ k: 'talent' }) });

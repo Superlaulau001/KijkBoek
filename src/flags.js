@@ -25,6 +25,8 @@ export const flags = {
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   ontdekDemo: true,   // de nieuwe Ontdek met verzonnen makers en filmhuizen (features/ontdek/demo): aan zolang Laurens test (ook in de iOS-app),
                       // uit vóór de App Store (RELEASE=1 bewaakt dat). Uit = een korte uitleg. Zie docs/plan-nieuw-ontdek.md
+  ontdekNieuw: false, // Ontdek met echte makers en filmhuizen uit de database (migratie 25 en 26, nog op geen enkel project). Gaat vóór het voorbeeld
+                      // zodra er een maker van de week en drie filmhuizen zijn. Zie docs/plan-nieuw-ontdek.md, stap 4
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
                       // samen met vrienden; op het echte project pas aan na S6 (moderatie)
   melden: false,      // melden en verbergen (fase 2, S6): 'Melden' bij reviews, berichten en profielen van anderen en bij

@@ -14,6 +14,9 @@ button.foto:active img { transform: scale(1.025); }
 button.foto:focus-visible { outline-offset: -3px; }
 .fotokop { position: absolute; left: var(--zij); right: var(--zij); top: 13px; display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-2); color: var(--foto-inkt); white-space: nowrap; }
 .fotokop.pagina { left: 62px; right: var(--ruimte-4); top: 17px; }
+/* op een echte foto weten we de kleur bovenaan niet: witte letters op een schaduw */
+.fotokop.wit { isolation: isolate; color: var(--foto-naam); }
+.fotokop.wit::before { content: ""; position: absolute; z-index: -1; inset: -24px calc(-1 * var(--ruimte-6)) -64px -64px; background: linear-gradient(var(--foto-schaduw), transparent); }
 .fotokop > :first-child { display: flex; align-items: center; gap: 3px; min-width: 0; margin: 0; font-weight: 600; font-size: min(var(--tekst-xl), 5.9cqw); line-height: 1.2; letter-spacing: -.01em; }
 .fotokop svg { flex: none; width: 21px; height: 21px; }
 .fotokop > span { font-weight: 500; font-size: min(1rem, 4.4cqw); }
@@ -27,8 +30,12 @@ button.foto:focus-visible { outline-offset: -3px; }
 .straatkop p { margin: 4px 0 0; color: var(--lucht-tekst); }
 .straat { overflow: auto hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .straat::-webkit-scrollbar { display: none; }
+.straat:has(.gevel) { background: var(--straat-nacht); }
 .straat > div { position: relative; height: 100%; }
 .straat img { display: block; max-width: none; }
+/* echte straat: per huis een tekening van 380 breed, waarvan de middelste 300 het huis is. Alleen de eerste en de laatste steken uit */
+.straat .gevel { position: absolute; top: 0; width: 380px; height: 100%; margin-left: -40px; clip-path: inset(0 40px); }
+.straat .gevel:first-child { clip-path: inset(0 40px 0 0); }
 .straat .lamp {
   position: absolute; top: 0; width: 380px; height: 100%; margin-left: -40px; opacity: 0; pointer-events: none; transition: opacity .45s;
   -webkit-mask-image: linear-gradient(90deg, transparent, currentColor 40px, currentColor 340px, transparent); mask-image: linear-gradient(90deg, transparent, currentColor 40px, currentColor 340px, transparent);
@@ -60,6 +67,7 @@ button.foto:focus-visible { outline-offset: -3px; }
 .mkknop svg { flex: none; width: 21px; height: 21px; }
 .mkin { margin-top: 15px; }
 .mkslot { margin: -4px 0 0; }
+.huis .mkniets { margin-top: var(--ruimte-4); }
 
 /* wat draait er wanneer */
 .mkagenda { margin: -7px 0 0; padding: 0; list-style: none; }
