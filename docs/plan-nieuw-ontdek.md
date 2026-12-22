@@ -5,6 +5,36 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 - Ontwerp: [ontwerp/ontdek/README.md](ontwerp/ontdek/README.md) (borden `Keuze-Ontdek` en `Keuze-Maker`).
 - Makers-items, koppelen aan TMDB en toestemming: [plan-ontdek.md](plan-ontdek.md). Dat blijft gelden; dit plan voegt filmhuizen, hun programma en de maker van de week toe.
 
+## Hier verder
+
+**Gepauzeerd op 22 december 2026, op verzoek van Laurens.** Stap 1 tot en met 4 zijn af (versie 13.2). Alles is lokaal gecommit op `fase1`, niet gepusht. De app toont nog het voorbeeld; `ontdekNieuw` staat uit. Begin pas weer als Laurens het zegt.
+
+**1. Stap 5 bouwen: makers-films op je kijklijst en een cijfer geven.** Eerst lezen: [plan-ontdek.md](plan-ontdek.md), 'Koppelen'. Lokaal bouwen en testen.
+
+- [ ] Nieuwe migratie: `films_key_vorm` en `kijkbeurten_key_vorm` laten ook `mk<uuid>` toe (nu alleen `m123`), kolom `films.maker_id`, en `sync_films` en `sync_kijkbeurten` nemen dit mee.
+- [ ] Nieuwe migratie: `koppel_makers_item(item, tmdb_id)`, zodat cijfers en kijkbeurten meegaan als de film op TMDB komt. Ook als een telefoon daarna nog een oude wijziging stuurt.
+- [ ] App: dezelfde sleutelregel in `core/store/servervorm.js` (`FILM_KEY`). Nalopen waar de app `'m' + id` aanneemt: `core/films.js`, `core/tmdb/meta.js`, `core/store/tmdbcache.js`, `features/film/`, `features/reviews/logic.js`.
+- [ ] Kijklijstknop en cijfer bij echte makers-films (`features/ontdek/delen.js`). Titel en beeld moeten ook in je logboek, lijsten, statistieken en download goed staan, en blijven kloppen als de maker weggaat.
+- [ ] Beslissen wat vrienden ervan zien (activiteit, profiel) en of er openbare reviews onder mogen. De serverfunctie daarvoor kent nu alleen TMDB-films.
+- [ ] Verzonnen films uit het voorbeeld mogen nooit in echte gegevens komen.
+- [ ] Testen: sync met twee toestellen, offline, koppelen, en een echte backup in de rooktest. Daarna met akkoord op het testproject.
+
+**2. Nog te proberen**
+
+- [ ] Ontdek met echte inhoud op de iPhone. In de iOS-app kan dat pas als er inhoud op het echte project staat; op het testproject alleen via `npm run telefoon` met `?project=test`.
+- [ ] Laurens voert zelf een maker, film en filmhuis in met de tabeleditor van het testproject, en zet een foto in de bak `ontdek`. Daarna een korte handleiding schrijven.
+- [ ] Het uurlijkse opruimen vanzelf zien lopen (tot nu toe met de hand gestart).
+
+**3. Voordat het live gaat:** stap 6 hieronder, inclusief `privacy.html`, en 'Wat Laurens zelf moet doen'. Elke stap naar het echte project eerst vragen.
+
+**4. Kan later**
+
+- [ ] "Stuur je film in" en "Tip een filmhuis" laten werken, zodra er een mailadres is.
+- [ ] Een beheerpagina in de app, zodat invoeren niet meer via de tabeleditor hoeft.
+- [ ] Per echt filmhuis twee tekeningen maken (licht aan en uit), naar een foto.
+
+**Zo is er getest op het testproject:** verzonnen inhoud uit `tools/rooktest/webkit/nepontdek.mjs` in de tabellen gezet met vaste id's, plaatjes in een eigen map in de bak, en de app geopend als test_anna met `?project=test`, zonder backup te importeren. Daarna alles verwijderd en `intern.ontdek_ruim_op()` gestart. De scripts stonden in een tijdelijke map; alleen het nagebootste antwoord staat in het project.
+
 ## In het kort
 
 Eerst de pagina's met voorbeeldinhoud, zodat Laurens ze op zijn iPhone kan proberen. Daarna pas de database en de echte inhoud. De oude Ontdek is op 22 december 2026 weggehaald, op verzoek van Laurens.
