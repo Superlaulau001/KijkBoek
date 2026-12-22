@@ -201,7 +201,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
 - [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
-- [ ] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door.
+- [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
+- [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
 - [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
 - [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
 - [ ] Noodknop: een vlag op afstand waarmee de website alleen nog de welkomstpagina toont.
