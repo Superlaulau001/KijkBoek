@@ -111,10 +111,11 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
 | **De nieuwe Ontdek, voorbeeldversie** (13.0): foto van de maker van de week, de filmstraat, het programma en de pagina van de maker, met **verzonnen** makers en filmhuizen | `features/ontdek` (`straat-screen.js`, `maker-screen.js`, `demo/`), `flags.ontdekDemo` | 🧪 Stap 1 van [plan-nieuw-ontdek](plan-nieuw-ontdek.md). Laurens keurde hem goed op 22 december. De oude pagina is weg (13.1); 'Voor jou vandaag' staat op Start. Echte inhoud komt in stap 3 tot en met 6. |
-| Eigen planken met ontdek-items (TMDB-films én makers-items), beheerdersrol, plaatjes in Storage, koppelen aan TMDB | — | ⬜ Uitgewerkt in plan-ontdek; zin over toestemming van makers staat al in `privacy.html`. |
+| **Database voor Ontdek**: makers, vragen, films, filmhuizen, programma en maker van de week; de app leest alles met `ontdek()` | migratie 25 (`20261223110000_ontdek.sql`), `ontdek.test.sql` (68 tests) | 🟡 **Nog niet op een database.** Lokaal getest met `tools/db-lokaal.mjs` (alle 822 databasetests goed). De app gebruikt het nog niet: stap 4 van [plan-nieuw-ontdek](plan-nieuw-ontdek.md). |
+| Plaatjes in Storage, makers-films op je kijklijst, koppelen aan TMDB | — | ⬜ Stap 4 en 5 van plan-nieuw-ontdek. |
 | Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | `features/film/kaartjes.js` (`flags.kaartjes` uit) | 🟡 Gebouwd en getest, **geparkeerd** (11 december); vlag uit tot de linkvorm gekozen is (directe Filmladder-links klopten bij 7 van 12 films, zie plan-ontdek). |
 | Pagina's voor makers | `features/persoon` | 🟡 Er is een regisseur-/acteurscherm; nog geen speciale makerspagina. |
-| Filmhuizen, festivals | — | ⬜ (`flags.filmhuizen` en `flags.festivals` uit) |
+| Festivals | — | ⬜ (`flags.festivals` uit) |
 
 ---
 

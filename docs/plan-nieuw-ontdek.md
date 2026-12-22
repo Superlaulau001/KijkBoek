@@ -37,26 +37,31 @@ Elke stap eindigt met `npm test`, `npm run regels`, de rooktest (nl en en), een 
 - Is er geen inhoud, dan toont Ontdek een korte uitleg met de knop "Stuur je film in" (`insturen.js`).
 - De nieuwe Ontdek is goedgekeurd zoals hij is: niet veranderen zonder dat Laurens erom vraagt.
 
-### 3. Database (nieuwe migratie), alleen lokaal
+### 3. Database, alleen lokaal (gebouwd op 22 december 2026)
 
-Naast de tabellen uit plan-ontdek (`makers_items`, `ontdek_planken`, `ontdek_items`):
+Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontdek.test.sql`. **Nog op geen enkel project.**
 
 | Tabel | Wat erin staat |
 | --- | --- |
-| `makers` | Naam, foto, leeftijd en woonplaats (allebei mag leeg), citaat, drie vragen met antwoord, link, `toestemming_op` (verplicht) |
-| `filmhuizen` | Naam, plaats, aantal stoelen, zin, tekening aan en uit, plek in de straat, link, `toestemming_op` (verplicht) |
-| `vertoningen` | Filmhuis, film, datum en tijd, link naar kaartjes, "maker is erbij" |
-| `maker_weken` | Maker en de maandag waarop de week begint |
+| `makers` | Naam, foto, leeftijd en woonplaats (allebei mag leeg), citaat, zin over de maker, link, toestemming |
+| `maker_vragen` | De drie vragen met antwoord, elk een eigen rij. Gaat een antwoord over een bekende film, dan alleen het TMDB-nummer |
+| `makers_items` | De films van een maker: titel, minuten, zin, beeld, link, toestemming |
+| `filmhuizen` | Naam, plaats, stoelen, zin, tekening aan en uit, plek in de straat, link, toestemming |
+| `vertoningen` | Filmhuis, film, datum en tijd, link naar kaartjes, "Yara is erbij" |
+| `maker_weken` | De maandag waarop de week begint, en de maker |
 
-- Lezen: alleen wat gepubliceerd is. Schrijven: alleen de beheerder (`intern.is_beheerder()` bestaat al).
-- Teksten die de lezer ziet, hebben een nl- en een en-veld. Is en leeg, dan toont de app nl.
-- **Gaat vanzelf:** de maker wisselt op maandag, "nog 5 dagen" telt af, en een voorbije vertoning verdwijnt. Laurens kan weken vooruit klaarzetten. Staat er niets klaar, dan blijft de laatste maker staan, zonder aftellen.
-- Lokaal testen met `tools/db-lokaal.mjs` en pgTAP, ook: een gewone gebruiker kan niets schrijven en ziet geen concepten.
+- **Lezen** kan alleen met één functie, `ontdek()`. Die geeft de hele pagina in één keer, en alleen wat gepubliceerd is. Concepten, de datum van de toestemming en makers van komende weken krijgt niemand te zien.
+- **Schrijven** kan alleen een beheerder, of Laurens in de tabeleditor van Supabase.
+- **Publiceren kan pas als het af is:** een maker met foto en citaat, een film met beeld en minuten, een filmhuis met twee tekeningen, stoelen en een zin. Zonder datum van toestemming kan een rij niet bestaan.
+- Teksten die de lezer ziet, hebben een nl- en een en-veld. Is er één leeg, dan staat daar de andere.
+- **Gaat vanzelf:** de maker wisselt op maandag, een voorbije vertoning verdwijnt (vandaag telt nog mee) en in januari begint een nieuwe klas. Laurens kan weken vooruit klaarzetten. Staat er niets klaar, dan blijft de laatste maker staan, zonder aftellen (`week.loopt` is dan `false`).
+- **Toestemming ingetrokken:** `gepubliceerd` uit, dan is alles van die maker of dat filmhuis weg. Verwijderen neemt ook films, vertoningen en weken mee.
+- Anders dan eerst gepland: geen `ontdek_planken` en `ontdek_items`, want de planken hoorden bij de oude pagina. Het koppelen aan TMDB (`tmdb_id` bij een film) komt in stap 5.
 
 ### 4. De app leest de echte inhoud
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand, zodat Ontdek ook zonder internet iets toont.
-- Beelden in Supabase Storage. Het adres daarvan komt in `img-src` in `tools/pwa-plugin.js`.
+- Beelden in Supabase Storage: een bucket met rechten in een nieuwe migratie (de tabellen bewaren nu al alleen het pad). Verwijder je een maker, dan moeten zijn plaatjes ook weg. Het adres daarvan komt in `img-src` in `tools/pwa-plugin.js`.
 - Vlag `ontdekNieuw`. Is er geen maker of zijn er minder dan drie filmhuizen, dan zie je de korte uitleg uit stap 2.
 
 ### 5. Makers-films op je kijklijst en beoordelen
@@ -66,6 +71,8 @@ Naast de tabellen uit plan-ontdek (`makers_items`, `ontdek_planken`, `ontdek_ite
 
 ### 6. Uitrollen (elke keer eerst akkoord)
 
+- `tools/rls-test.mjs` uitbreiden met de nieuwe tabellen en `ontdek()`.
+- Migratie 24 (groepen) staat ook nog nergens; die gaat dan mee, want migraties gaan op volgorde.
 - Eerst het testproject, dan het echte. Daarna de Security Advisor.
 - `privacy.html`: naast naam en afbeelding ook foto, leeftijd, woonplaats en antwoorden van makers noemen, en de gegevens van filmhuizen.
 
@@ -84,7 +91,7 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 
 - [x] 1 Voorbeeldversie (13.0), goedgekeurd door Laurens op 22 december 2026
 - [x] 2 Oude Ontdek weggehaald, "Voor jou vandaag" op Start (13.1)
-- [ ] 3 Database, lokaal
+- [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, nog op geen enkel project)
 - [ ] 4 Echte inhoud lezen
 - [ ] 5 Kijklijst en cijfers voor makers-films
 - [ ] 6 Uitrollen

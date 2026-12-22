@@ -29,6 +29,8 @@ programma, staat in [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md).
 
 ### Tabellen (fase 3, via een migratie; eerst op het testproject)
 
+> Bijgewerkt 22 december 2026: gebouwd in migratie 25, met een andere indeling. Wat er echt is, staat in [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md) (stap 3). De planken zijn vervallen.
+
 | Tabel | Kolommen (voorlopig) | Toegang (RLS) |
 | --- | --- | --- |
 | `beheerders` | `user_id` | Niemand via de API; alleen te lezen via de functie `is_beheerder()` (security definer) |
