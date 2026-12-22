@@ -32,6 +32,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Maker van de week**: de maker die bovenaan Ontdek staat, met een eigen pagina. Elke maandag een andere.
 - **Filmstraat**: de getekende straat op Ontdek waar je langs kleine **filmhuizen** loopt. Waar je voor staat, gaat het licht aan.
 - **Vertoning**: een film die op een dag en tijd in een filmhuis draait. Alle vertoningen samen zijn het programma ('Wat draait er wanneer').
+- **Bioscoopavond** (idee, nog niet gebouwd): een vaste avond waarop iedereen op de website tegelijk dezelfde film van een jonge
+  maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
 - **Plank**: een rij op Start met een titel (bijv. "Voor jou vandaag").
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.

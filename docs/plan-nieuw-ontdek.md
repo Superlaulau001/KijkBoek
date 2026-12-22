@@ -136,7 +136,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 ## Regels die blijven
 
-Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naar de site van het filmhuis), geen TMDB-teksten of -posters in deze tabellen, en niets online zonder toestemming.
+Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naar de site van het filmhuis), geen TMDB-teksten of -posters in deze tabellen, en niets online zonder toestemming. Films kijken kan later misschien wel op de website, zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
 
 ## Stand
 

@@ -15,7 +15,8 @@ programma, staat in [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md).
   eventueel een beheerpagina in de app. Die is beveiligd met een **beheerdersrol in de database (RLS)**, niet
   alleen met een verborgen knop.
 - Een **makers-item** heeft: titel, naam van de maker, korte beschrijving, één plaatje (Supabase Storage) en een
-  link naar de eigen pagina van de maker (website, Vimeo). **Geen video in de app** (nog niet).
+  link naar de eigen pagina van de maker (website, Vimeo). **Geen video in de app** (nog niet). Een idee voor films
+  kijken op de website staat in [plan-bioscoopavond.md](plan-bioscoopavond.md).
 - Een makers-item gaat **pas online na schriftelijke toestemming** van de maker. Laurens bewaart die mail zelf.
   In `privacy.html` staat hier een zin over (sinds 11 december); in de (toekomstige) gebruiksvoorwaarden ook.
 - Een makers-film kun je **op je kijklijst zetten en beoordelen**, net als een eigen film. Komt hij later op TMDB,

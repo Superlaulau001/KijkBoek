@@ -276,6 +276,7 @@ Wat nog open is:
 - Ze staan op hetzelfde domein, dus wie is ingelogd, is dat daar ook.
 - Vanaf stap 8 draait er servercode bij Cloudflare. Die kan later ook een formulier verwerken.
 - Al bekend voor later: webpush, Inloggen met Apple op het web, en "Stuur je film in" als formulier.
+- Eén idee is al uitgewerkt: de **Bioscoopavond**, een pagina met een videospeler waar iedereen tegelijk dezelfde film kijkt. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md). Die pagina krijgt eigen beveiligingsregels, want de videodienst moet erbij.
 
 Twee dingen veranderen dit plan nog, dus die hoor ik graag zodra je ze weet:
 
