@@ -9,13 +9,15 @@ import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { docOf, lastDate } from '../../core/films.js';
 import { appWeek } from '../../core/tijd.js';
 import { vgl } from '../../core/format.js';
+import { zodraLos } from '../../core/vinger.js';
 import { kaartVan, topTien, voegToe } from './kies.js';
 
 const SLEUTEL = 'kb-t-home-populair';   // met ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js)
 let top = tmdbCacheGet(SLEUTEL), bezig = false, mis = 0;
 export const MIS_RUST = 30000;   // mislukt: niet bij elke keer tekenen opnieuw proberen
 /** Er is iets binnen: Start opnieuw tekenen, of zodra je er weer komt. En 'Vorige vellen' als dat open staat (vorige.js). */
-export const opgehaald = () => { if (S.tab === 'zoek') buildTab('zoek'); else built.zoek = -1; if (topS()?.k === 'vellen') refreshSheet() };
+const tekenen = () => { if (S.tab === 'zoek') buildTab('zoek'); else built.zoek = -1; if (topS()?.k === 'vellen') refreshSheet() };
+export const opgehaald = () => zodraLos(tekenen);
 /** De films met affiche uit een antwoord van TMDB, zonder dubbele. */
 export const filmsUit = j => voegToe([], (j.results || []).filter(x => x.poster_path).map(r => kaartVan(metaOf(r))));
 

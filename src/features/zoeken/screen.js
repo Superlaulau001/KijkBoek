@@ -6,6 +6,7 @@ import { esc } from '../../core/format.js';
 import { S, markStale } from '../../core/shell.js';
 import { docOf, titelVan } from '../../core/films.js';
 import { META } from '../../core/tmdb/meta.js';
+import { zodraLos } from '../../core/vinger.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { chip } from '../../ui/chip.js';
@@ -24,10 +25,13 @@ import { openHtml, raadAan } from './open.js';
 export function syncBack() { const b = $('#tback'); if (b) b.hidden = !(S.tab === 'browse' && tmdbOn() && activeChips().length) }
 
 /** Na bladeren: opnieuw tekenen (klaar = er kwam iets binnen: alleen als je nog op Zoeken zonder zoekwoord staat, anders zodra je terugkomt). */
-export function brDone(klaar) {
-  if (klaar && (S.tab !== 'browse' || S.q.trim())) return markStale('browse');
-  renderResults(); if (klaar) kijkOnderaan();
+export function brDone(klaar) { if (klaar) zodraLos(brBinnen); else renderResults() }
+function brBinnen() {
+  if (S.tab !== 'browse' || S.q.trim()) return markStale('browse');
+  renderResults(); kijkOnderaan();
 }
+/** Er zijn zoekresultaten binnen. Niet tekenen onder je vinger: dan verspringt de lijst net als je een film aantikt. */
+export const zoekBinnen = () => zodraLos(renderResults);
 /** Bijna onderaan de films bij je filter (minder dan een scherm te gaan)? Dan komen er vanzelf bij. Pas als je zelf scrolt: eerst zie je er PER_KEER. */
 export function kijkOnderaan() {
   const sc = $('#scroller'); if (S.tab !== 'browse' || !BR.key || S.q.trim() || !sc.scrollTop) return;
@@ -40,7 +44,7 @@ export function renderResults() {
   const veld = $('.search', $('#v-browse')), typt = !!S.q;
   $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || !tmdbOn();
   if (!S.q.trim()) { veld.classList.remove('bezig'); tekenBladeren(res); brMaybeLoad(brDone); return }
-  zorgVoorZoeken(renderResults);   // bijv. terug naar Zoeken of terug online: zoeken als dat nog moet
+  zorgVoorZoeken(zoekBinnen);   // bijv. terug naar Zoeken of terug online: zoeken als dat nog moet
   const r = results();
   veld.classList.toggle('bezig', r.zoekt || r.meerBezig);   // dun balkje onder het zoekveld: de lijst verspringt niet
   zetHtml(res, zoekHtml(r));

@@ -4,6 +4,7 @@ import { $ } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
 import { werk } from './meting/index.js';
 import { topS } from './sheets.js';
+import { isNative } from './platform.js';
 
 /** f, maar gemeten als werk (opstartmeting, alleen met flags.meten). */
 const gemeten = (naam, f) => (...a) => { const klaar = werk(naam); try { return f(...a) } finally { klaar() } };
@@ -15,8 +16,12 @@ export const onOrient = f => { orientHooks.push(f); };
 export const getDev = () => DEV;
 
 /* ============ niet inzoomen, net als een gewone app ============ */
-['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// Alleen in de browser. In de iOS-app kan inzoomen al niet (viewport in index.html), en deze luisteraars laten elke scroll wachten
+// tot de app klaar is met wat hij aan het doen is (22 dec 2026 gemeten in de simulator: app 0,7 s bezig = scrollen begint 0,7 s later).
+if(!isNative()){
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+}
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 /* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
 const kbFit=gemeten('toetsenbord',function(){

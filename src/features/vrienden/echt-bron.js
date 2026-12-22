@@ -2,6 +2,7 @@
 // (demo/bron.js), zodat de schermen niet weten welke van de twee het is. Ophalen en onthouden gebeurt in de logica hieronder; een vraag
 // start het ophalen als dat nodig is en geeft meteen wat er al is. Komt er iets binnen, dan hoort opWijziging dat.
 import { docOf } from '../../core/films.js';
+import { zodraLos } from '../../core/vinger.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import * as L from './echt-logic.js';
 import * as A from './activiteit-logic.js';
@@ -19,7 +20,8 @@ const luisteraars = [];
 export const opWijziging = fn => { luisteraars.push(fn) };
 /** wat: 'film' = reviews onder een film, 'zoek' = zoeken naar mensen, 'persoon' = iemands profiel of jullie relatie, anders de rest. */
 const meld = wat => luisteraars.forEach(f => f(wat));
-const klaar = () => meld(), film = () => meld('film'), zoekKlaar = () => meld('zoek'), wie = () => meld('persoon');
+const seintje = wat => { const f = () => meld(wat); return () => zodraLos(f) };   // niet opnieuw tekenen onder je vinger (core/vinger.js)
+const klaar = seintje(), film = seintje('film'), zoekKlaar = seintje('zoek'), wie = seintje('persoon');
 C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
 
 // ---------- vragen ----------

@@ -16,6 +16,7 @@ import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
+import { bewaakVinger, zodraLos } from './vinger.js';
 import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
@@ -103,10 +104,12 @@ function refreshTab(force) {
 // lange lijst), dan hooguit eens per META_RUST ms opnieuw tekenen: de app blijft vlot en de laatste lading komt altijd in beeld.
 export const META_RUST = 800;
 let metaT = 0, metaLaatst = 0;
-function metaTekenen() {
+bewaakVinger();   // tekenen wacht zolang er een vinger op het scherm ligt, anders gaat je tik verloren
+function bijwerken() {
   clearTimeout(metaT); metaT = 0; metaLaatst = Date.now();
-  const klaar = werk('na tmdb'); try { refreshTab(false); refreshSheet() } finally { klaar() }
+  const klaar = werk('na nieuwe gegevens'); try { refreshTab(false); refreshSheet() } finally { klaar() }
 }
+const metaTekenen = () => zodraLos(bijwerken);
 onMetaChange(({ meteen } = {}) => {
   S.ver++; tel('tmdb seintjes');
   if (meteen) return metaTekenen();          // de film die je net opent: meteen
@@ -118,7 +121,7 @@ onMetaChange(({ meteen } = {}) => {
 store.subscribe(e => {
   S.ver++; tel('store ' + e.type);
   if (e.type !== 'sync') return;
-  const klaar = werk('na sync'); try { wantAllDocs(); refreshTab(false); refreshSheet() } finally { klaar() }   // sync: nieuwe films hebben nog TMDB-gegevens nodig
+  wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 });
 opOnline(() => {
   clearFailed(); wantAllDocs();

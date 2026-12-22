@@ -69,8 +69,9 @@ export function initStars() {
   document.addEventListener('pointermove', beweeg);
   document.addEventListener('pointerup', e => klaar(e, false));
   document.addEventListener('pointercancel', e => klaar(e, true));   // de browser nam het over (scrollen): geen beoordeling
-  /* tijdens het vegen schuift het venster niet mee */
-  document.addEventListener('touchmove', e => { if (g && g.richting === 'h') e.preventDefault() }, { passive: false });
+  // Tijdens het vegen schuift het venster niet mee. Op het venster zelf, niet op de hele pagina: een touchmove die het scrollen kan
+  // tegenhouden laat op een iPhone elke scroll wachten tot de app klaar is met wat hij aan het doen is (zie core/viewport.js).
+  $('#panel').addEventListener('touchmove', e => { if (g && g.richting === 'h') e.preventDefault() }, { passive: false });
   document.addEventListener('keydown', e => {
     const c = cur(); if (!c || e.target.id !== 'srow') return;
     const stap = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (!stap) return;

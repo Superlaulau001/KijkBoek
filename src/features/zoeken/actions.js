@@ -11,9 +11,10 @@ import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
 import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brErbij, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
-import { renderResults, brDone } from './screen.js';
+import { renderResults, brDone, zoekBinnen } from './screen.js';
 import { kprof } from './open.js';
 import { fresHtml } from './sheets.js';
+import { zodraLos } from '../../core/vinger.js';
 
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
 function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0) }
@@ -51,8 +52,8 @@ registerAttrs({
   }
 });
 registerActions({
-  more() { meerZoeken(renderResults); renderResults() },
-  zoekopnieuw() { zoekOpnieuw(renderResults) },
+  more() { meerZoeken(zoekBinnen); renderResults() },
+  zoekopnieuw() { zoekOpnieuw(zoekBinnen) },
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
@@ -67,7 +68,7 @@ let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(() => zodraLos(zoekTekenen)); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     $('#fres').innerHTML = fresHtml(desc); clearTimeout(fqT);

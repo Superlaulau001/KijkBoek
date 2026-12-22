@@ -8,6 +8,7 @@ import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { refreshSheet } from '../../core/sheets.js';
+import { zodraLos } from '../../core/vinger.js';
 import { toast } from '../../core/toast.js';
 import { metAccount, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes } from './logic.js';
 
@@ -54,7 +55,7 @@ export function drawSettings(desc) {
 }
 
 export function drawServices() {
-  const st = laadDiensten({ klaar: refreshSheet, fout: () => toast(t('instellingen.dienstenMislukt')) });
+  const st = laadDiensten({ klaar: () => zodraLos(refreshSheet), fout: () => toast(t('instellingen.dienstenMislukt')) });
   const lijst = dienstKeuzes();
   const leeg = st === 'uit' ? t('instellingen.tmdbUit') : st === 'offline' ? t('instellingen.dienstenOffline') : t('instellingen.dienstenLaden');
   openScherm({ titel: t('instellingen.dienstenTitel') }, `<p class="small">${t('instellingen.dienstenSub')}</p>
