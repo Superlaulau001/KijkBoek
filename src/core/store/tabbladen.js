@@ -7,6 +7,7 @@
 // deze dingen in de browser, dan zie je een wijziging hooguit later. In de iOS-app is er maar één venster: daar doet dit bestand niets.
 import { flags } from '../../flags.js';
 import { isNative } from '../platform.js';
+import { opStil, opWakker, isStil, alsWakker } from '../levensloop.js';
 import { nieuwId } from './records.js';
 
 const KANAAL = 'kb-tabbladen', STAND = 'kb-tabbladen', SLOT = 'kb-sync', VEEL = 2000;
@@ -17,16 +18,22 @@ export const BEURT = { ms: 6000 };
 /** Kunnen er andere tabbladen zijn? flags.tabbladen uit = noodrem: dan werkt alles als met één tabblad. */
 export const meerTabbladen = () => flags.tabbladen !== false && !isNative();
 
-let kanaal = null, gezien = null;
+let kanaal = null, luisteraar = null, gezien = null;
 const achter = new Set();   // merktekens van een ander tabblad waar wij overheen schreven, en waarvan het seintje nog moet komen
 const lees = () => { try { return localStorage.getItem(STAND) } catch (e) { return null } };
 
-/** Luisteren naar de andere tabbladen: fn({ids, stand}). ids = {store: [ids]}, of null: alles kan anders zijn. */
-export function volg(fn) {
-  if (kanaal || !meerTabbladen() || !globalThis.BroadcastChannel) return;
+function open() {
+  if (kanaal) return;
   kanaal = new globalThis.BroadcastChannel(KANAAL);
   kanaal.unref?.();   // alleen in Node (tests): houdt het proces niet wakker
-  kanaal.onmessage = e => { if (e.data && e.data.stand) fn(e.data) };
+  kanaal.onmessage = e => { if (e.data && e.data.stand) luisteraar(e.data) };
+}
+/** Luisteren naar de andere tabbladen: fn({ids, stand}). ids = {store: [ids]}, of null: alles kan anders zijn. Zet de browser dit tabblad stil,
+ *  dan niet (waarom: levensloop.js); loopt het weer, dan ziet het aan gemist() dat er iets te lezen is. */
+export function volg(fn) {
+  if (luisteraar || !meerTabbladen() || !globalThis.BroadcastChannel) return;
+  luisteraar = fn; open();
+  opStil(() => { kanaal.close(); kanaal = null }); opWakker(open);
 }
 
 /** Dit tabblad heeft iets op het toestel veranderd. ids = {store: [ids]}; zonder ids (of heel veel): alles kan anders zijn. */
@@ -49,12 +56,13 @@ export function bijgewerkt(stand) { gezien = stand; achter.clear() }
 /** Een seintje met `stand` is verwerkt. Staat er al iets nieuwers van een ander, dan komt daar ook nog een seintje van. */
 export function verwerkt(stand) { achter.delete(stand); if (lees() === stand) gezien = stand }
 
+/** Het slot vasthouden tot `werk` klaar is, of tot de browser dit tabblad stilzet: anders wachten de andere daarop zolang het stilstaat. */
+const vast = werk => (isStil() ? null : new Promise(los => { const af = opStil(los, { eenmalig: true }); werk.then(los, los).finally(af) }));
 /** fn() als geen ander tabblad ermee bezig is. Duurt dat te lang, of kent de browser geen Web Locks, dan gewoon doen. */
 export function omDeBeurt(fn, hooguit = BEURT.ms) {
   const slot = meerTabbladen() && globalThis.navigator?.locks;
   if (!slot) return fn();
-  const stop = new AbortController(); let bezig = false;
-  const klok = setTimeout(() => stop.abort(), hooguit);
-  return slot.request(SLOT, { signal: stop.signal }, () => { bezig = true; clearTimeout(klok); return fn() })
-    .catch(e => { clearTimeout(klok); if (bezig) throw e; return fn() });
+  const stop = new AbortController(), klok = setTimeout(() => stop.abort(), hooguit); let werk = null;
+  return slot.request(SLOT, { signal: stop.signal }, () => { clearTimeout(klok); werk = new Promise(alsWakker).then(fn); return vast(werk) })
+    .catch(() => { clearTimeout(klok); werk = werk || fn() }).then(() => werk);
 }

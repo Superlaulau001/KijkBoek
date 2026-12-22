@@ -104,6 +104,18 @@ test('de kijkbeurt van de telefoon is nog onderweg: niet het nieuwe cijfer terug
   assert.equal(server.keerGestuurd, voor + 1, 'A stuurde zelf niets'); assert.equal(a.store.films.get('m1').rating, 90);
 });
 
+test('een film die dit toestel niet zelf verstuurde: nooit rechtzetten, ook niet als hij twee ronden lang niet klopt', async () => {
+  const a = await open(); await a.store.films.putMany([film(1), film(999)]); await a.store.syncNu(); a.stop();
+  // een los toestel (andere opslag zou hier niets toevoegen): een vers tabblad dat zelf nog niets verstuurde
+  const b = await open(); server.zetKlok(Date.parse('2026-12-11T12:00:00Z'));
+  await server.stuur('films', [{ ...opServer('films', r => r.key === 'm1'), rating: 90 }]);   // de kijkbeurt met 90 laat op zich wachten
+  await b.store.syncNu(); await b.store.syncNu(); const voor = server.keerGestuurd;
+  // intussen zet iemand anders de film op de kijklijst: dat mag niet overschreven worden
+  await server.stuur('films', [{ ...opServer('films', r => r.key === 'm1'), watch: true }]);
+  await b.store.syncNu(); await b.store.syncNu(); await b.store.syncNu();
+  assert.equal(server.keerGestuurd, voor + 1, 'dit tabblad stuurde niets'); assert.deepEqual([opServer('films', r => r.key === 'm1').rating, opServer('films', r => r.key === 'm1').watch], [90, true]);
+});
+
 test('de film bestond al op de server, met een ander id: allebei de tabbladen nemen dat over', async () => {
   const a = await open(), b = await open(), doof = await open({ doof: true });
   const rij = { id: uuid(), key: 'm7', film_id: 7, watch: false, fav: 9, rating: null, extra: {}, created_at: '2026-12-01T00:00:00Z', deleted_at: null };

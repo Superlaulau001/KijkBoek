@@ -103,12 +103,20 @@ export async function verwijderFilm(key, user_id) {
   filmInGeheugen(key, plan);
 }
 
-let scheef = new Set();
+const verstuurd = new Set();   // films die dit tabblad zelf naar de server stuurde (key)
+const onthoudVerstuurd = l => l.forEach(r => { if (!r.dirty && filmRecs.get(r.key)?.dirty) verstuurd.add(r.key) });
+let scheef = new Map();        // key → de versies van de film en zijn kijkbeurten, in de vorige ronde
 /** Na een sync-ronde: films waarvan het bewaarde cijfer niet dat van de laatste kijkbeurt is. Dat gebeurt als je telefoon het cijfer verandert, en
- *  de website iets anders aan dezelfde film voordat hij dat wist. Pas als het een ronde later nog zo is: anders is de kijkbeurt nog onderweg. */
+ *  de website iets anders aan dezelfde film voordat hij dat wist: de film gaat in zijn geheel naar de server, met het oude cijfer. Rechtzetten
+ *  stuurt ook weer de hele film, dus alleen als wij hem zelf verstuurden, en pas als er een ronde lang niets aan veranderde (anders is er nog
+ *  iets onderweg, en zouden we een nieuwere wijziging overschrijven). */
 export function scheveCijfers() {
-  const nu = [...films.values()].filter(d => { const r = filmRecs.get(d.key); return r && (r.rating ?? null) !== (d.rating ?? null) });
-  const weer = nu.filter(d => scheef.has(d.key)); scheef = new Set(nu.map(d => d.key)); return weer;
+  const nu = new Map();
+  for (const key of verstuurd) {
+    const d = films.get(key), r = filmRecs.get(key); if (!d || !r || r.dirty || (r.rating ?? null) === (d.rating ?? null)) continue;
+    nu.set(key, [r, ...logsVan(key).values()].map(x => x.updated_at).join());
+  }
+  const weer = [...nu].filter(([key, versies]) => scheef.get(key) === versies).map(([key]) => films.get(key)); scheef = nu; return weer;
 }
 
 // ---------- lijsten en voorkeuren ----------
@@ -193,7 +201,7 @@ export class Verouderd extends Error { constructor() { super('Een ander tabblad 
 export async function schrijfSync({ schrijf = {}, weg = {} }, user_id) {
   const ids = idsVan({ schrijf, weg }), vraag = vraagVan(ids);
   if (!Object.keys(vraag).length) return;
-  if (!meerTabbladen()) { await local.wissel({ schrijf, weg }); pasAan({ schrijf, weg }, user_id); return }
+  if (!meerTabbladen()) { await local.wissel({ schrijf, weg }); onthoudVerstuurd(schrijf.films_v3 || []); pasAan({ schrijf, weg }, user_id); return }
   // ook op sleutel: een ander tabblad kan dezelfde film net met een ander id hebben toegevoegd
   if (vraag.films_v3) vraag.films_v3.sleutels = (schrijf.films_v3 || []).map(r => r.key);
   if (vraag.prefs) vraag.prefs.sleutels = (schrijf.prefs || []).map(r => r.name);
@@ -206,5 +214,5 @@ export async function schrijfSync({ schrijf = {}, weg = {} }, user_id) {
     return anders ? { anders } : { schrijf, weg };
   });
   if (anders) { pasAan(anders, user_id); throw new Verouderd() }
-  meld(ids); pasAan({ schrijf, weg }, user_id);
+  meld(ids); onthoudVerstuurd(schrijf.films_v3 || []); pasAan({ schrijf, weg }, user_id);
 }

@@ -149,6 +149,29 @@ for (const reserve of [false, true]) describe(reserve ? 'reserve (localStorage)'
     assert.equal(b.gebeurtenissen.length, vb, 'B kreeg elk seintje, dus hoeft niets opnieuw te lezen');
   });
 
+  test('de browser zet een tabblad stil: het begint nergens aan, en haalt alles in zodra het weer loopt', async () => {
+    const doc = globalThis.document = Object.assign(new EventTarget(), { visibilityState: 'visible' });
+    const c = await tabblad({ reserve }); delete globalThis.document;
+    const { omDeBeurt } = await c.module('core/store/tabbladen.js'), k1 = await nieuw(), k2 = await nieuw(), stand = k => c.store.films.get(k)?.rating;
+    await tot(() => stand(k1) === 40 && stand(k2) === 40);
+    doc.dispatchEvent(new Event('freeze')); let beurt = false;
+    // een leesactie van een stilstaand tabblad blijft openstaan, en houdt dan alle andere tabbladen tegen
+    const echt = globalThis.IDBDatabase.prototype.transaction; let gelezen = 0;
+    const sloten = globalThis.navigator?.locks, wacht = sloten ? omDeBeurt(async () => { beurt = true }) : null;
+    await a.store.films.put(cijfer(90, a.store.films.get(k1))); await tot(() => b.store.films.get(k1).rating === 90); await rust();
+    globalThis.IDBDatabase.prototype.transaction = function (...x) { gelezen++; return echt.apply(this, x) }; await rust(); globalThis.IDBDatabase.prototype.transaction = echt;
+    assert.deepEqual([stand(k1), beurt, gelezen], [40, false, 0], 'stil is stil');
+    if (sloten) assert.deepEqual((await sloten.query()).held.map(l => l.name), [], 'en de andere hoeven niet op hem te wachten');
+    // weer wakker, en meteen een seintje over iets anders: ook wat het miste komt binnen
+    doc.dispatchEvent(new Event('resume')); await a.store.films.put(cijfer(70, a.store.films.get(k2)));
+    await tot(() => stand(k1) === 90 && stand(k2) === 70, 'alles ingehaald'); await wacht; if (wacht) assert.equal(beurt, true);
+    // stilgezet midden in zijn beurt: het slot gaat los, het werk maakt hij later af
+    if (!sloten) return; let verder; const half = omDeBeurt(() => new Promise(r => { verder = r })); await tot(() => verder);
+    assert.equal((await sloten.query()).held.length, 1); doc.dispatchEvent(new Event('freeze')); await rust(5);
+    assert.equal((await sloten.query()).held.length, 0); doc.dispatchEvent(new Event('resume')); verder('af'); assert.equal(await half, 'af');
+    await assert.rejects(omDeBeurt(async () => { throw new Error('mis') }), /mis/); assert.equal((await sloten.query()).held.length, 0);
+  });
+
   test('alles wissen in A: ook leeg in B', async () => {
     await nieuw(); await a.store.wisAlles();
     await tot(() => b.store.films.all().length === 0, 'B is leeg');

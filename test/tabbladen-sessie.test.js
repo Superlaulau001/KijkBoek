@@ -89,3 +89,13 @@ test('B miste elk seintje: zodra het weer voor komt, doet het mee', async () => 
 });
 /** Het tabblad gaat naar de achtergrond en komt weer voor. */
 async function wakker(t) { t.doc.visibilityState = 'hidden'; t.zicht(); t.doc.visibilityState = 'visible'; t.zicht(); await rust(5) }
+
+test('alles wissen in A terwijl B net iets verstuurt: het komt niet terug', { skip: !globalThis.navigator?.locks && 'deze Node kent geen Web Locks' }, async () => {
+  const a = await open(); await logIn(a, LAURA); await a.store.films.put(film(1)); await a.store.syncNu();
+  const b = await open(), server = servers[LAURA.id]; await b.store.films.put(film(2));
+  let wissen = null;
+  server.voorStuur(async () => { if (!wissen) { wissen = a.sessie.wisAllesAccount(); await rust(60) } });   // de film van B is al onderweg
+  await b.store.syncNu(); server.voorStuur(null); assert.deepEqual(await wissen, { ok: true });
+  for (const t of [a, b, a, b]) await t.store.syncNu();
+  assert.deepEqual(films(LAURA), []); assert.deepEqual([a.store.films.all().length, b.store.films.all().length], [0, 0]);
+});

@@ -13,7 +13,7 @@
 // vergeleken met wat er echt op het toestel staat: een ander tabblad schrijft daar ook (bewaren.js, tabbladen.js).
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
-import { opVoorgrond } from '../levensloop.js';
+import { opVoorgrond, opWakker } from '../levensloop.js';
 import { startSync, naWijziging, syncNow, binnenTijd } from './sync.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
@@ -277,4 +277,4 @@ const telNu = () => tel({ films_v3: [...filmRecs.values()], logs: [...logRecs.va
 /** Alle records van één account echt van het toestel (in de schrijfrij). */
 const haalWeg = id => inRij(() => verwijderVan(local, id));
 
-opVoorgrond(() => bijwerken().catch(e => console.warn('Bijwerken mislukt:', e)));
+for (const op of [opWakker, opVoorgrond]) op(() => bijwerken().catch(e => console.warn('Bijwerken mislukt:', e)));

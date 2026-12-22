@@ -6,26 +6,33 @@
 // In de iOS-app komt daar 'appStateChange' van @capacitor/app bij: betrouwbaarder in de iOS-app, en ook bij het
 // Bedieningspaneel of de appkiezer. Komen beide bronnen, dan sein je toch maar één keer (we kijken of de stand
 // echt verandert).
+// Chrome zet een tabblad dat lang op de achtergrond staat helemaal stil ('freeze', 'resume'). Er loopt dan niets meer, behalve een seintje
+// van een ander tabblad. Begin je daarop aan IndexedDB, dan komt dat nooit af, en kan geen enkel ander tabblad nog iets bewaren (nagespeeld,
+// tools/rooktest/tabbladen.mjs). Daarom: opStil, opWakker, isStil en alsWakker.
 import { isNative } from './platform.js';
 
 /** Maakt een levensloop op deze bronnen. Los te maken voor de tests; de app gebruikt de vaste hieronder. */
 export function maakLevensloop({ doc = globalThis.document, win = globalThis, nav = globalThis.navigator } = {}) {
-  const lijsten = { voorgrond: new Set(), achtergrond: new Set(), online: new Set(), offline: new Set() };
+  const lijsten = { voorgrond: new Set(), achtergrond: new Set(), online: new Set(), offline: new Set(), stil: new Set(), wakker: new Set() };
   let voor = !doc || doc.visibilityState !== 'hidden';
-  let online = nav?.onLine !== false;
+  let online = nav?.onLine !== false, stil = false;
 
   const sein = soort => {
     for (const fn of [...lijsten[soort]]) {
       try { fn() } catch (e) { console.error(`Levensloop (${soort}):`, e) }   // één fout houdt de rest niet tegen
     }
   };
+  const zetStil = nu => { if (nu === stil) return; stil = nu; sein(nu ? 'stil' : 'wakker') };
   const zetVoor = (nu, altijd = false) => {
+    if (nu) zetStil(false);   // je ziet hem: dan loopt hij ook
     if (nu === voor && !altijd) return;
     voor = nu; sein(nu ? 'voorgrond' : 'achtergrond');
   };
   const zetOnline = nu => { if (nu === online) return; online = nu; sein(nu ? 'online' : 'offline') };
 
   doc?.addEventListener?.('visibilitychange', () => zetVoor(doc.visibilityState !== 'hidden'));
+  doc?.addEventListener?.('freeze', () => zetStil(true));
+  doc?.addEventListener?.('resume', () => zetStil(false));
   // terug uit de paginacache (Safari 'vorige pagina'): de pagina was weg, ook al zegt de zichtbaarheid niets nieuws
   win?.addEventListener?.('pageshow', e => { if (e.persisted) zetVoor(true, true) });
   win?.addEventListener?.('online', () => zetOnline(true));
@@ -46,6 +53,12 @@ export function maakLevensloop({ doc = globalThis.document, win = globalThis, na
     opOnline: aanmelden('online'),
     /** fn() als het internet wegvalt. */
     opOffline: aanmelden('offline'),
+    /** fn() als de browser dit tabblad stilzet, en als het weer loopt (nog vóór opVoorgrond). */
+    opStil: aanmelden('stil'),
+    opWakker: aanmelden('wakker'),
+    /** fn() nu meteen; staat dit tabblad stil, dan zodra het weer loopt. */
+    alsWakker: fn => { if (stil) aanmelden('wakker')(fn, { eenmalig: true }); else fn() },
+    isStil: () => stil,
     isVoorgrond: () => voor,
     isOnline: () => nav?.onLine !== false,   // altijd de echte stand van nu
     /** Voor de iOS-bron (en de tests): de app is actief of niet. */
@@ -54,7 +67,7 @@ export function maakLevensloop({ doc = globalThis.document, win = globalThis, na
 }
 
 const L = maakLevensloop();
-export const { opVoorgrond, opAchtergrond, opOnline, opOffline, isVoorgrond, isOnline } = L;
+export const { opVoorgrond, opAchtergrond, opOnline, opOffline, opStil, opWakker, isStil, alsWakker, isVoorgrond, isOnline } = L;
 
 // iOS-app: de stand van de app zelf. Pas laden als we echt in de app draaien (op het web is de plugin overbodig).
 if (isNative()) {

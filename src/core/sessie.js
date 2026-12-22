@@ -13,7 +13,7 @@ import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
-import { opOnline, opVoorgrond } from './levensloop.js';
+import { opOnline, opVoorgrond, alsWakker } from './levensloop.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
@@ -99,9 +99,9 @@ export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
   sb = await laad(); if (server) naarServer = server;
   punt('supabase geladen');   // opstartmeting
-  sb.bijAfgemeld(afgemeld);
+  sb.bijAfgemeld(() => alsWakker(afgemeld));
   const onthouden = onthoudenAccount(); dit = onthouden ? onthouden.id : null;
-  if (meerTabbladen()) { bijAnderAccount(volgAccount); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
+  if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
@@ -148,12 +148,13 @@ export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) 
 export async function wisAllesAccount() {
   if (!ingelogd() || !sb) return { fout: 'mislukt' };
   await stopSync(); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
-  let op;
-  try { op = await naarServer(sb.geefClient()).wisAlles() }
-  catch (e) { herstartSync(); return { fout: globalThis.navigator?.onLine === false ? 'offline' : 'mislukt' } }
-  await store.leegAccount(op);
+  const uit = await store.omDeBeurt(async () => {   // ook niet van een ander tabblad
+    let op;
+    try { op = await naarServer(sb.geefClient()).wisAlles() } catch (e) { return { fout: globalThis.navigator?.onLine === false ? 'offline' : 'mislukt' } }
+    await store.leegAccount(op); return { ok: true };
+  });
   herstartSync();
-  return { ok: true };
+  return uit;
 }
 
 /**
