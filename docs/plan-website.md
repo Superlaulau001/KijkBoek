@@ -50,7 +50,7 @@ Getest op 22 december 2026 in Chrome, met 50 testfilms en zonder account.
 
 | # | Vraag | Voorstel |
 | --- | --- | --- |
-| 1 | Wat zie je zonder in te loggen? | **Besloten op 22 december 2026: ook pagina's met films.** Voorstel: begin met de makers en filmhuizen van Ontdek, en doe gewone films pas na akkoord van TMDB (zie hieronder). Tot die tijd is er alleen een welkomstpagina. |
+| 1 | Wat zie je zonder in te loggen? | **Besloten op 22 december 2026: ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). Tot die tijd is er alleen een welkomstpagina. |
 | 2 | Wie mag erop, en wanneer? | **Eerst jij, dan een paar testers, dan iedereen.** De eerste twee achter een slot (gratis tot 50 mensen). Testers pas als er server-backups en een eigen maildienst zijn (deel D). Open voor iedereen tegelijk met de App Store-versie, want dan staan de voorbeelden (`vriendenDemo`, `ontdekDemo`) overal uit. |
 | 3 | Waar zetten we hem neer? | **Cloudflare**, gratis. Zie hieronder waarom niet GitHub Pages. |
 | 4 | Welk adres (domein)? | **Nog niet kopen**, want de naam KijkBoek is tijdelijk. Tot dan een gratis testadres. Straks één domein voor de website, de mails en de links naar de app. |
@@ -224,7 +224,9 @@ Geen TMDB-gegevens zonder inloggen zolang TMDB daar geen schriftelijk akkoord vo
 
 ## Bericht aan TMDB (concept)
 
-Laurens stuurt dit zelf, via het adres in de [FAQ van TMDB](https://developer.themoviedb.org/docs/faq). Je land staat erin omdat ze daarom vragen. Gaan je openbare pagina's alleen over makers en filmhuizen, laat vraag 2 dan weg.
+Laurens stuurt dit zelf naar sales@themoviedb.org, het adres uit de [FAQ van TMDB](https://developer.themoviedb.org/docs/faq). Je land staat erin omdat ze daarom vragen. Bewaar het antwoord, want dat is je bewijs.
+
+Onderwerp: *API terms: website for a free film diary app*
 
 > Hi, I'm a student in the Netherlands. I'm building a free film diary app for iOS with the TMDB API. It is non-commercial: no ads, no payments and no affiliate links. The app shows the TMDB logo and the required notice.
 >
@@ -247,7 +249,7 @@ Bekeken op 22 december 2026.
 
 ## Stand
 
-- [x] Keuze 1: ook openbare pagina's met films (22 december 2026)
+- [x] Keuze 1: openbare pagina's over makers, filmhuizen én gewone films (22 december 2026)
 - [ ] Keuze 2 tot en met 7
 - [ ] Bericht aan TMDB verstuurd, antwoord binnen
 - [ ] 1 Twee tabbladen zonder verlies
