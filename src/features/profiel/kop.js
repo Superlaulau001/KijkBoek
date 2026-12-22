@@ -1,5 +1,6 @@
-// Profiel: het brede beeld (met je naam, zodra vrienden echt aanstaan), en het venster om een ander beeld te kiezen.
+// Profiel: het brede beeld (met je naam, zodra vrienden echt aanstaan), en het venster om een ander beeld te kiezen (via Instellingen).
 import { esc } from '../../core/format.js';
+import { titelVan } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
 import { t } from '../../core/i18n/index.js';
@@ -13,8 +14,14 @@ export function kopHtml() {
   const ik = wieBenIk(() => { markStale('profiel'); if (S.tab === 'profiel') render(false) });
   const beeld = kopBeeld(), naam = ik.naam;
   return `<header class="pkop${beeld ? ' met' : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div><i class="pklok"></i>` : ''}
-  <div class="pknop">${profileStats().seen ? `<button data-act="kopkeuze" aria-label="${t('profiel.kiesBeeld')}">${svg('pen', 1.9)}</button>` : ''}<button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button></div>
   ${naam ? `<div class="pwie"><h1${naam.length > LANG ? ' class="klein"' : ''}>${esc(naam)}</h1>${ik.bio ? `<p>${esc(ik.bio)}</p>` : ''}</div>` : ''}</header>`;
+}
+
+/** De regel in Instellingen waarmee je een ander beeld kiest. */
+export function beeldRij() {
+  if (!profileStats().seen) return '';
+  const nu = gekozenKop();
+  return `<button class="kv pbeeldrij" data-act="kopkeuze"><span>${t('profiel.beeldRij')}</span><b>${nu ? esc(titelVan(nu)) : t('profiel.automatisch')} ›</b></button>`;
 }
 
 /** Venster 'Kies je beeld'. */

@@ -38,7 +38,7 @@ De Top 10 in deze HTML is een kopie van de oude schets. Neem daar niets uit over
 | Weg | op je kijklijst en nog niet gezien | donker gat met boekenlegger en titel |
 | Gestempeld | gezien | poster op halve sterkte, stempel met jouw cijfer in geel. Gezien zonder cijfer: stempel met een vinkje |
 
-**De zegel los.** Een tik laat de zegel vanaf zijn plek naar voren komen, over een donkere laag. Eronder: titel, eerste zin van de beschrijving, "genre van regisseur, speelduur", sterren, Kijklijst en Terug op het vel.
+**De zegel los.** Een tik laat de zegel vanaf zijn plek naar voren komen, over een donkere laag. Eronder: titel, eerste zin van de beschrijving, "genre van regisseur, speelduur", sterren en Kijklijst. Terug op het vel (sinds 13.7, gekozen door Laurens): pak de poster bij de bovenste 20% en sleep hem omlaag het scherm uit. Ernaast tikken kan ook; een zichtbare knop is er niet meer.
 
 **Vorige vellen.** De knop in de schets deed nog niets en het scherm is niet getekend. Zie stap 3.
 

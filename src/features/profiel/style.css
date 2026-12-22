@@ -1,7 +1,7 @@
 /* Profiel. Kop: een breed beeld tot achter de statusbalk, met je naam (als die er is) over de onderkant. */
 .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.pkop { position: relative; min-height: 66px; margin: 0 calc(-1 * var(--zij)); padding: 24px var(--zij) 0; }   /* zonder beeld en naam: net onder de knoppen */
-.pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 304px; }   /* over de rand achter de statusbalk heen */
+.pkop { position: relative; margin: 0 calc(-1 * var(--zij)); padding: 12px var(--zij) 0; }
+.pkop.met { z-index: 6; margin-top: calc(-1 * var(--top)); padding-top: 306px; }   /* over de rand achter de statusbalk heen */
 /* het beeld is altijd even groot, maar stopt waar de kop stopt: de waas loopt daar vol, zodat er niets over de onderdelen valt */
 .pbeeld { position: absolute; inset: 0 0 auto; height: 420px; max-height: 100%; overflow: hidden; background: var(--kleur-vlak); }
 .pbeeld img { display: block; width: 100%; height: 420px; object-fit: cover; }
@@ -9,22 +9,20 @@
 /* donkere waas achter de klok, blijft boven in beeld zolang de kop dat is */
 .pklok { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .pklok::before { content: ""; position: sticky; top: 0; display: block; height: calc(var(--veilig-boven) + 24px); background: linear-gradient(var(--waas-1), var(--waas-0)); }
-.pknop { position: absolute; z-index: 1; right: 14px; top: 14px; display: flex; gap: var(--ruimte-2); }
-.met .pknop { top: calc(14px + var(--top)); }
-.pknop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2); }
-.met .pknop button { background: var(--waas-2); color: var(--kleur-ander); }
-.pknop svg { width: 22px; height: 22px; }
 .pwie { position: relative; padding-bottom: 8px; }
 .pwie h1 { margin: 0; font-weight: 600; font-size: min(3.5rem, 64px); line-height: .98; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.pkop:not(.met) h1 { padding-right: 104px; }
 .pwie h1.klein { font-size: min(2.5rem, 46px); }
 .pwie p { margin: 10px 0 0; font-size: var(--tekst-lg); }
 
-/* de onderdelen: blijven staan onder de statusbalk */
-.ptabs { position: sticky; top: var(--top); z-index: 4; display: flex; gap: 18px; overflow: auto hidden; scrollbar-width: none; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn); }
-.ptabs::-webkit-scrollbar { display: none; }
-.ptabs button { flex: none; min-width: var(--knop); min-height: 48px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--kleur-tekst-zacht); font-weight: 500; }
+/* de balk met de onderdelen en Instellingen: blijft staan onder de statusbalk. Alles past naast elkaar, dus hij schuift niet opzij;
+   op een smal scherm of met grote letters worden de woorden daarom niet groter dan er plek is (vw) */
+.pbalk { position: sticky; top: var(--top); z-index: 4; display: flex; align-items: center; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn); }
+.ptabs { flex: 1; min-width: 0; display: flex; justify-content: space-between; }
+.ptabs button { position: relative; flex: none; min-height: 48px; border-top: 3px solid transparent; border-bottom: 3px solid transparent; color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--tekst-base), 4.1vw); white-space: nowrap; }
+.ptabs button::after { content: ""; position: absolute; inset: 0 -5px; }   /* ook tussen de woorden raak */
 .ptabs [aria-selected="true"] { border-bottom-color: var(--kleur-accent); color: var(--kleur-tekst); }
+.pinst { flex: none; display: grid; place-items: center; width: var(--knop); min-height: 54px; margin: 0 -11px 0 5px; color: var(--kleur-tekst-zacht); }   /* het icoon zelf eindigt op de zijkant */
+.pinst svg { width: 22px; height: 22px; }
 .pdeel { min-height: calc(100vh - var(--top) - 52px - var(--tabbalk-hoog)); }   /* zo hoog dat de rij onderdelen boven kan blijven staan */
 #v-profiel .skop { margin: 32px 0 12px; } #v-profiel .skop h2 { font-size: 1.5rem; } #v-profiel .pdeel > .skop:first-child { margin-top: 26px; }
 #v-profiel .skop > button { font-weight: 500; }
@@ -86,7 +84,8 @@
 .mijlpalen b { flex: none; min-width: 3.5rem; font-weight: 600; font-size: 1.625rem; line-height: 1; }
 .mijlpalen span { min-width: 0; line-height: 1.3; } .mijlpalen small { display: block; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
 
-/* venster Kies je beeld */
+/* de regel in Instellingen, en het venster Kies je beeld */
+.pbeeldrij { width: 100%; text-align: left; } .pbeeldrij span { flex: none; } .pbeeldrij b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kauto { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 54px; margin-top: 18px; padding: 10px var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-vlak-2); text-align: left; }
 .kauto b { display: block; font-weight: 500; } .kauto small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .kauto svg { flex: none; width: 22px; height: 22px; color: var(--kleur-accent); }
 .kkies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px 10px; margin-top: 18px; }

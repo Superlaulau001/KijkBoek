@@ -1,6 +1,7 @@
 // De losse zegel: een tik op het vel haalt hem eraf, groot over een donkere laag, met de titel, de eerste zin, je cijfer en je kijklijst.
 // Het is een eigen laag over de app, ook over 'Vorige vellen'. Komen er gegevens binnen, dan wordt alleen vervangen wat verandert
 // (zetHtml), zodat de animaties niet opnieuw beginnen. Wat erop staat en bewaren: zegel-logic.js. De sterren: zegel-sterren.js.
+// Terug op het vel: omlaag slepen (zegel-veeg.js) of ernaast tikken. De knop daarvoor is er alleen voor VoiceOver en het toetsenbord.
 import { $, zetHtml, stopScroll } from '../../core/dom.js';
 import { esc, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
@@ -13,6 +14,7 @@ import { onderschrift, stempel } from './vel.js';
 import { losse } from './vellen.js';
 import { haalNu, geefCijfer, wisselKijklijst } from './zegel-logic.js';
 import { maakSterren, sterrenHtml } from './zegel-sterren.js';
+import { maakSleepbaar } from './zegel-veeg.js';
 
 let los = null;   // wat er los is: {id, el, vak (waar het vel in staat), onder (wat er zolang uit staat), zet (sterren), vegen, opTekst}
 
@@ -20,7 +22,7 @@ let los = null;   // wat er los is: {id, el, vak (waar het vel in staat), onder 
 const html = x => `<div class="los" role="dialog" aria-modal="true" aria-label="${esc(x.t)}" tabindex="-1"><div class="loswaas"></div><div class="losrol" data-act="zegelTerug"><div class="loskolom">
   <div class="losomhul"><button class="loszegel" data-act="zegelFilm" aria-label="${esc(t('start.allesOver', { t: x.t }))}"><span class="po">${pimg(x.p, 'w342')}${pimg(x.p, 'w500')}</span><span class="losland"></span></button><span class="losmerk"></span></div>
   <div class="lostekst"><h2>${esc(x.t)}</h2><p class="loszin"></p><p class="losregel"></p><p class="losvraag"></p>${sterrenHtml()}
-    <div class="losknoppen"><button class="btn" data-act="zegelLijst"></button><button class="btn" data-act="zegelTerug">${t('start.terug')}</button></div></div>
+    <div class="losknoppen"><button class="btn" data-act="zegelLijst"></button></div><button class="vo" data-act="zegelTerug">${t('start.terug')}</button></div>
 </div></div></div>`;
 
 const zet = (kies, inhoud) => { const el = $(kies, los.el); zetHtml(el, inhoud); el.hidden = !inhoud };
@@ -58,6 +60,7 @@ export function openZegel(id, knop) {
   const onder = ['#scroller', '#tabs', '#sheet'].map(s => $(s)).map(e => [e, e.inert]); onder.forEach(([e]) => { e.inert = true });
   los = { id, el, vak, onder, vegen: 0, opTekst: false };
   los.zet = maakSterren($('.sterren', el), { kies, bijVegen: r => { los.vegen = r; zet('.losvraag', r ? `<b>${fmtR(r)}</b>` : vraag(losse(id))) } });
+  maakSleepbaar({ laag: $('.losrol', el), zegel: $('.losomhul', el), waas: $('.loswaas', el), weg: glij => sluitZegel({ glij }) });
   zegelBij();
   const van = knop.getBoundingClientRect(), z = $('.losomhul', el);   // offset…: de plek zonder de draaiing
   z.style.setProperty('--dx', van.left + van.width / 2 - z.offsetLeft - z.offsetWidth / 2 + 'px');
@@ -67,11 +70,13 @@ export function openZegel(id, knop) {
   el.addEventListener('pointerdown', e => { if (los) los.opTekst = !!e.target.closest('.lostekst') });
 }
 
-/** Terug op het vel. focus = weer op dezelfde zegel; onder = er komt een scherm overheen: pas weghalen als dat er staat. */
-export function sluitZegel({ focus = true, onder = false } = {}) {
+/** Terug op het vel. focus = weer op dezelfde zegel; onder = er komt een scherm overheen: pas weghalen als dat er staat.
+ *  glij = hij is weggesleept en is over zoveel ms uit beeld; het vel werkt dan al. */
+export function sluitZegel({ focus = true, onder = false, glij = 0 } = {}) {
   if (!los) return;
   const { el, vak, id } = los; los.onder.forEach(([e, was]) => { e.inert = was }); los = null;
-  if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) } else el.remove();
+  if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) }
+  else if (glij) { el.classList.add('glijdt'); el.inert = true; setTimeout(() => el.remove(), glij) } else el.remove();
   if (focus) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });
 }
 /** De film van de losse zegel. */

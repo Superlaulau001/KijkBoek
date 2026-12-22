@@ -9,7 +9,7 @@ const alle = [
   // De postzegels onder de Top 10 (docs/ontwerp/start/foto): het vel, een losse zegel die nog heel is, en de vorige vellen.
   ['=start-vel', `const s=$('#scroller');s.scrollTop+=$('.vel').getBoundingClientRect().top-119;await w(2500);return txt($('.vel'))`],
   ['=start-zegel', `($('.zg.heel')||$('.zg')).click();await w(2500);return txt($('.los'))`],
-  ['=start-vorige', `click('.losknoppen [data-act=zegelTerug]');await w(300);click('[data-act=vorigeVellen]');await w(4000);return txt($('#panel')).slice(0,200)`],
+  ['=start-vorige', `click('.lostekst [data-act=zegelTerug]');await w(300);click('[data-act=vorigeVellen]');await w(4000);return txt($('#panel')).slice(0,200)`],
   ['-start-vorige-dicht', `click('.kopbalk .kn');await w(900)`],
   ['ontdek', tab('ontdek', 3000)],
   ['maker', `click('.foto');await w(1200);return txt($('#panel')).slice(0,200)`],
@@ -60,7 +60,7 @@ const alle = [
   ['lijst-kiezen', `${dicht}__kb.navigate('film',{id:680});await w(3000);const b=$('#panel [data-act="watch"]');if(b.getAttribute('aria-pressed')==='true'){b.click();await w(700)}click('#panel [data-act="watch"]');await w(800);click('#savebar [data-lpick]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['jaaroverzicht', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(600);click('#v-profiel [data-wrapped]');await w(2000);return txt($('#panel')).slice(0,200)`],
   ['jaar-logboek', `click('#panel [data-ylog]');await w(1500);return txt($('#panel')).slice(0,200)`],
-  ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],
+  ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('#tset');await w(900);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],
   ['diensten', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,200)`],
   ['meting', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="meting"]');await w(1200);return txt($('#panel')).slice(0,200)`],
   ['inloggen', `return txt(document.body).slice(0,80)`],

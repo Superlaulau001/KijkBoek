@@ -1,4 +1,4 @@
-// Profiel-tab: kop met je beeld (kop.js), een rij onderdelen die blijft staan, en het gekozen onderdeel (S.cv).
+// Profiel-tab: kop met je beeld (kop.js), een balk met de onderdelen en Instellingen die blijft staan, en het gekozen onderdeel (S.cv).
 import { esc, fmtR } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
@@ -72,14 +72,9 @@ const DEEL = {
 };
 export function viewProfiel(m) {
   if (!DEEL[S.cv]) S.cv = 'profiel';
-  if (!$('.pdeel', m)) m.innerHTML = `<div class="phouder"></div><div class="ptabs" role="tablist"></div><div class="pdeel" role="tabpanel"></div>`;
+  if (!$('.pdeel', m)) m.innerHTML = `<div class="phouder"></div><div class="pbalk"></div><div class="pdeel" role="tabpanel"></div>`;
   zetHtml($('.phouder', m), kopHtml());
-  const rij = $('.ptabs', m), x = rij.scrollLeft;
-  if (zetHtml(rij, DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join(''))) {
-    rij.scrollLeft = x;   // en het gekozen onderdeel helemaal in beeld
-    const b = $('[aria-selected="true"]', rij), rand = 20;
-    if (b.offsetLeft - rand < rij.scrollLeft) rij.scrollLeft = b.offsetLeft - rand;
-    else if (b.offsetLeft + b.offsetWidth + rand > rij.scrollLeft + rij.clientWidth) rij.scrollLeft = b.offsetLeft + b.offsetWidth + rand - rij.clientWidth;
-  }
+  zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>
+  <button class="pinst" id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button>`);
   zetHtml($('.pdeel', m), DEEL[S.cv]());
 }

@@ -10,7 +10,7 @@
 - **Welk beeld:** jouw keuze; anders het brede beeld van je eerste favoriet, je hoogst beoordeelde film, je laatst geziene film, in die volgorde. Is er niets, dan geen beeld: de kop begint dan 24 onder de statusbalk op de achtergrondkleur.
 - **Pen** opent een venster "Kies je beeld": brede beelden van je favorieten en je films met 4 sterren of meer, twee naast elkaar, tot 40, en "Automatisch" om je keuze te wissen.
 - **Bewaren** doe je op de film zelf: `doc.kop = Date.now()` en `saveDoc(doc)`; haal `kop` weg bij de vorige keuze. Je beeld is de film met de nieuwste `kop`. Zo'n extra veld gaat vanzelf mee in de sync (kolom `extra`). Gebruik er geen nieuwe voorkeur voor: `voorkeuren_naam` in de database laat alleen vier vaste namen toe. Test heen en terug via `naarServer` en `vanServer`.
-- **Tandwiel** (`#tset`) opent Instellingen.
+- **Tandwiel** (`#tset`) opent Instellingen. Sinds 13.7 staat het in de balk naast Kijklijst; een ander beeld kiezen gaat via Instellingen.
 - **Naam en zinnetje** komen uit `huidigProfiel()` van `mijnprofiel`: weergavenaam (3.5rem, kleiner bij meer dan 14 tekens) en bio. Alleen met `flags.vrienden` en een account. Zonder profiel staat er "Jouw films" en geen zinnetje. Verzin nooit een naam.
 - **Getallen:** films, dit jaar, en vrienden als er echte vrienden zijn. Zonder echte vrienden staat daar het aantal op je kijklijst. Elk getal is een knop: Films, Dagboek, en Vrienden of Kijklijst.
 

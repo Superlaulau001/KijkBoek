@@ -7,7 +7,8 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
 import { viewProfiel } from './screen.js';
-import { drawKopKeuze } from './kop.js';
+import { drawKopKeuze, beeldRij } from './kop.js';
+import { registerSettingsPart } from '../instellingen/logic.js';
 import { kiesDeel, opnieuw, thuis } from './actions.js';
 
 addTexts('nl', nl, 'profiel'); addTexts('en', en, 'profiel');
@@ -15,3 +16,4 @@ registerTab({ id: 'profiel', view: viewProfiel, reset: opnieuw, thuis, order: 50
 registerOmleiding('kijk', 'profiel', () => kiesDeel('kijk'));
 registerSheet('kopkeuze', drawKopKeuze);
 registerSheetRefresh('kopkeuze', keepTop);
+registerSettingsPart('rijen', beeldRij);
