@@ -12,8 +12,15 @@ const contrast = (a, b) => { const [x, y] = [licht(a), licht(b)].sort((p, q) => 
 test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
   const paren = [['tekst', 'achtergrond'], ['tekst', 'vlak'], ['tekst', 'vlak-2'], ['tekst-zacht', 'achtergrond'], ['tekst-zacht', 'vlak'],
     ['accent', 'achtergrond'], ['accent', 'vlak'], ['fout', 'achtergrond'], ['fout', 'vlak'], ['op-balk', 'balk'], ['balk', 'op-balk'],
-    ['op-accent', 'accent'], ['op-strook', 'strook'], ['strook', 'vlak'], ['strook', 'achtergrond'], ['papier', 'vlak'], ['op-papier', 'papier']];
+    ['op-accent', 'accent'], ['cijfer', 'achtergrond'], ['ster', 'achtergrond'], ['op-papier', 'papier']];
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
+});
+
+test('een cijfer op een affiche is leesbaar, ook op een witte poster', () => {
+  const [r, g, b, a] = css.match(/--kleur-cijfer-vlak:\s*rgba\(([^)]+)\)/)[1].split(',').map(Number);
+  assert.ok(a <= .7, 'de poster moet erdoorheen schemeren');
+  const opWit = '#' + [r, g, b].map(x => Math.round(x * a + 255 * (1 - a)).toString(16).padStart(2, '0')).join('');
+  assert.ok(contrast(kleur('cijfer'), opWit) >= 4.5, contrast(kleur('cijfer'), opWit).toFixed(1));
 });
 
 test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {

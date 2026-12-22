@@ -241,7 +241,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 ## Stijl Aangeplakt: nog te doen (21 december 2026)
 
-- Gebouwd in 11.0–11.8. Regels: [stijl.md](stijl.md). Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
+- Gebouwd in 11.0–11.9. Regels: [stijl.md](stijl.md). Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
 - Maatje op Start en Profiel staat niet meer in beeld; `startGroet`, `profielMaatje` en `startStemming` (met test) mogen weg, of krijgen een andere plek.
 - Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel (gezien bij Interstellar in de simulator, 22 december). `filmOf` in `core/films.js` geeft `d.t` terug zonder terugval op TMDB (`META`). Valt nu extra op: geen titel op de filmpagina en geen naam voor VoiceOver in de wand op Profiel.
 - Zoeken zonder resultaat: een knop om de film zelf toe te voegen. Genres op de filmpagina staan in het Engels, op Ontdek in het Nederlands.

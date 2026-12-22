@@ -2,7 +2,7 @@
 import { starI } from './icon.js';
 import { fmtR } from '../core/format.js';
 
-/** Cijfer rechts in een rij: ster + 3,5. Leeg zonder cijfer. ander = van iemand anders (wit in plaats van geel). */
+/** Cijfer rechts in een rij: ster + 3,5. Leeg zonder cijfer. ander = van iemand anders (witte ster in plaats van een gekleurde). */
 export const scoreBadge = (r, ander = false) => (r ? `<span class="sc${ander ? ' ander' : ''}">${starI}${fmtR(r)}</span>` : '');
 
 // Rij van vijf sterren om op te tikken of over te vegen. Elke ster heeft een vak van 1/5 van de breedte en vult dat op VRIJ na,

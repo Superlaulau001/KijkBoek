@@ -21,7 +21,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.
-- **Cijfer op een affiche**: linksboven, een ster en een getal: geel is van jou, wit van een vriend. **Strook**: wit papier over een affiche met een datum, of een melding. Zie [stijl.md](stijl.md).
+- **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. **Strook**: wit papier over een affiche met een datum, of een melding. Zie [stijl.md](stijl.md).
 - **Balk**: het gekleurde vlak bovenaan met alleen de knoppen van het scherm.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
 

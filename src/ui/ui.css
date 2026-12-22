@@ -62,24 +62,25 @@
   color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
 }
 
-/* Affiche (ui/affiche.js) met linksboven een cijfer: geel is van jou, wit van iemand anders. */
+/* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
+   De ster is gekleurd bij jouw cijfer en wit bij dat van iemand anders. */
 .aff { position: relative; display: block; }
 .aff > .vo { bottom: 0; }   /* binnen het affiche, anders wordt een schuifrij te hoog */
 .cijfer {
-  position: absolute; top: 5px; left: 5px; z-index: 1; pointer-events: none; padding: 4px 6px 2px; border-radius: 6px;
-  background: var(--kleur-vlak); color: var(--kleur-strook); font: 400 1rem/1 var(--font-cijfer); white-space: nowrap;
+  position: absolute; top: 4px; left: 4px; z-index: 1; pointer-events: none; padding: 3px 5px 1px; border-radius: 5px;
+  background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 400 .8125rem/1 var(--font-cijfer); white-space: nowrap;
 }
-.cijfer.ander, .sc.ander { color: var(--kleur-papier); }
-.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 3px 4px 1px; font-size: .8125rem; }
+.ander .si { color: inherit; }
+.row .cijfer, .act .cijfer, .vr-act .cijfer { top: 3px; left: 3px; padding: 2px 4px 0; font-size: .75rem; }
 
-/* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gele. */
+/* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gekleurde. */
 .sterren { --b: 210px; --p: 0; position: relative; flex: none; width: var(--b); height: 56px; cursor: pointer; }
 .sterren i {
   position: absolute; inset: 0; background: var(--kleur-ster-leeg);
   -webkit-mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
   mask: var(--ster) 0 50% / calc(var(--b) / 5) calc(var(--b) / 5) repeat-x;
 }
-.sterren i + i { background: var(--kleur-strook); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
+.sterren i + i { background: var(--kleur-ster); clip-path: inset(0 calc(100% - 100% * var(--p)) 0 0); }
 /* witte strook met tekst over een affiche: een datum */
 .bericht {
   position: absolute; left: -4px; bottom: 8px; z-index: 1; max-width: calc(100% + 4px); padding: 4px 13px 4px 8px;

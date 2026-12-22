@@ -6,7 +6,7 @@ import { starI } from './icon.js';
 /** Een cijfer (10–100) voor VoiceOver: '4,2 van 5 sterren'. */
 export const sterrenTekst = r => t('ui.sterren', { c: fmtR(r) });
 
-/** Affiche met linksboven jouw cijfer. Zonder cijfer: alleen het affiche. ander = het cijfer van iemand anders (wit in plaats van geel). */
+/** Affiche met linksboven jouw cijfer. Zonder cijfer: alleen het affiche. ander = het cijfer van iemand anders (witte ster in plaats van een gekleurde). */
 export const affiche = (posterHtml, r, ander = false) => (posterHtml ? `<span class="aff">${posterHtml}${r ? `<span class="cijfer${ander ? ' ander' : ''}" aria-hidden="true">${starI}${fmtR(r)}</span><span class="vo">${sterrenTekst(r)}</span>` : ''}</span>` : '');
 
 /** Affiche met een witte strook met tekst, bijvoorbeeld een datum (tekst al ge-escaped). */

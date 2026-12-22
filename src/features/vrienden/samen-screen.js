@@ -1,4 +1,4 @@
-// 'Samen gezien': affiche met daarnaast jouw cijfer (geel) en die van je vrienden (wit) (samen.js kiest de film).
+// 'Samen gezien': affiche met daarnaast jouw cijfer (gekleurde ster) en die van je vrienden (witte ster) (samen.js kiest de film).
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { docOf } from '../../core/films.js';

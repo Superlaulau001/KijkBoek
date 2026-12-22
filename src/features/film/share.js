@@ -23,11 +23,11 @@ function wrapText(x, text, maxW, maxLines) {
 
 /** Jouw cijfer linksboven op het affiche, zoals in de app. */
 function cijfer(x, r, { px, py, K, kop }) {
-  const tekst = fmtR(r), ster = 84, h = 132; x.save(); x.font = kop(112); x.textAlign = 'left'; x.textBaseline = 'middle';
-  const b = 28 + ster + 14 + x.measureText(tekst).width + 30;
-  x.fillStyle = K('vlak'); x.beginPath(); x.roundRect(px + 28, py + 28, b, h, 24); x.fill();
-  x.fillStyle = K('strook'); x.fillText(tekst, px + 28 + 28 + ster + 14, py + 28 + h / 2 + 8);
-  x.translate(px + 28 + 28, py + 28 + (h - ster) / 2); x.scale(ster / 24, ster / 24); x.fill(new Path2D(STAR_P)); x.restore();
+  const tekst = fmtR(r), ster = 56, h = 88; x.save(); x.font = kop(76); x.textAlign = 'left'; x.textBaseline = 'middle';
+  const b = 20 + ster + 10 + x.measureText(tekst).width + 22;
+  x.fillStyle = K('cijfer-vlak'); x.beginPath(); x.roundRect(px + 24, py + 24, b, h, 20); x.fill();
+  x.fillStyle = K('cijfer'); x.fillText(tekst, px + 24 + 20 + ster + 10, py + 24 + h / 2 + 6);
+  x.fillStyle = K('ster'); x.translate(px + 24 + 20, py + 24 + (h - ster) / 2); x.scale(ster / 24, ster / 24); x.fill(new Path2D(STAR_P)); x.restore();
 }
 
 /** Maak en deel het kaartje voor film f met record d (c = staat van het filmscherm). */
