@@ -60,7 +60,7 @@ Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontd
 
 ### 4. De app leest de echte inhoud (gebouwd op 22 december 2026, versie 13.2)
 
-Vlag `ontdekNieuw`, **staat uit**. De app zelf is alleen getest met een nagebootste server.
+Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server en met het testproject.
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand (`kb-ontdek`), zodat Ontdek ook zonder internet tekst toont. Hooguit 30 dagen, en weg bij uitloggen. Plaatjes bewaart de app niet zelf.
 - `features/ontdek/echt-bron.js` zet dat om naar de vorm van het voorbeeld, zodat de schermen voor allebei dezelfde zijn. Opnieuw ophalen: bij het openen van Ontdek, na 10 minuten.
@@ -73,6 +73,7 @@ Vlag `ontdekNieuw`, **staat uit**. De app zelf is alleen getest met een nageboot
 
 - Bekijken kan iedereen die het adres kent, ook vóór publiceren. Zet een foto er dus pas in als de toestemming er is. Erin zetten kan alleen een beheerder. Hooguit 2 MB, alleen webp, jpg en png.
 - Mappen: `makers/`, `films/` en `huizen/`. In de tabel staat het pad, bijvoorbeeld `makers/yara.webp`.
+- **Bewaartijd op telefoons: een week** (`cacheControl` 604800 bij het uploaden). Langer laadt niet merkbaar sneller, en een foto die weg moet, blijft anders nog lang op telefoons staan die hem al hadden.
 - **Een nieuw beeld krijgt een nieuwe naam** (`yara-2.webp`), anders blijft het oude nog een tijd op telefoons staan.
 - **Oude beelden gaan vanzelf weg.** Verwijder je een maker, film of filmhuis, of geef je hem een ander beeld, dan haalt de Edge Function `ontdek-opruimen` het bestand binnen een uur weg. Alleen `gepubliceerd` uitzetten verbergt de maker, maar laat het bestand staan.
 - Nieuw veld `makers.foto_klein`: het gezicht, 360 bij 459, voor de kleine plekken. Mag leeg, dan laadt daar de grote foto.
@@ -87,7 +88,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 ### 6. Uitrollen (elke keer eerst akkoord)
 
-**Testproject (22 december 2026, met akkoord):** migratie 24, 25 en 26 en de functie `ontdek-opruimen` staan erop. Alle 851 databasetests goed, Security Advisor zonder nieuwe waarschuwingen, RLS-test zonder inloggen goed, functie aangeroepen (`{"ok":true,"n":0}`). **Nog niet gedaan**, want dat schrijft testgegevens: de RLS-test met accounts, een echt plaatje opslaan en laten opruimen, en Ontdek in de app met echte inhoud.
+**Testproject (22 december 2026, met akkoord):** migratie 24, 25 en 26 en de functie `ontdek-opruimen` staan erop. Alle 851 databasetests goed, Security Advisor zonder nieuwe waarschuwingen, RLS-test zonder inloggen goed, functie aangeroepen (`{"ok":true,"n":0}`). Daarna, ook met akkoord, met tijdelijke gegevens: de RLS-test met test_anna en test_bob goed; Ontdek in de app als test_anna met 7 makers, 6 filmhuizen en 27 plaatjes uit de database, in nl en en, zonder fouten; een maker verwijderd en een foto vervangen, en precies die 3 plaatjes gingen weg. Het oude adres van een plaatje werkte hooguit een minuut langer (tussenservers van Supabase). Alles is weer opgeruimd, en de app viel terug op het voorbeeld. Nog niet geprobeerd: op de iPhone, en zelf inhoud invoeren in de tabeleditor.
 
 **Echte project:** nog niets. Dan nodig:
 
@@ -114,4 +115,4 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 - [x] 3 Database, lokaal gebouwd en getest op 22 december 2026 (migratie 25, op het testproject sinds 22 december 2026)
 - [x] 4 Echte inhoud lezen, gebouwd en lokaal getest op 22 december 2026 (13.2, vlag `ontdekNieuw` uit, migratie 26 op het testproject sinds 22 december 2026)
 - [ ] 5 Kijklijst en cijfers voor makers-films
-- [ ] 6 Uitrollen (testproject: neergezet, laatste proeven open; echte project: nog niet)
+- [ ] 6 Uitrollen (testproject: klaar en getest op 22 december 2026; echte project: nog niet)
