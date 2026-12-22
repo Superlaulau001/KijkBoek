@@ -6,6 +6,7 @@
 // posters verschijnen (MutationObserver) en vult de src in met een blob-URL: uit de cache, of eerst opgehaald en
 // bewaard. Lukt de cache niet, dan gewoon het adres van TMDB (zoals zonder vlag). De cache mag altijd verdwijnen
 // (bijv. als iOS ruimte vrijmaakt): de app haalt de poster dan opnieuw op.
+// Van internet gaan er een paar tegelijk, en wat je ziet gaat voor (core/posterrij.js).
 import { flags } from '../flags.js';
 import { isNative } from './platform.js';
 import { IMG } from './tmdb/images.js';
@@ -13,11 +14,15 @@ import { houdBakken, MAX_PER_BAK, NA_TRIM } from './posterbakken.js';
 import { opRustigMoment } from './rust.js';
 import { haalMetLimiet, LIMIET } from './netwerk.js';
 import { werk, tel, meetAan } from './meting/index.js';
+import { maakRij, rangVan, RANG } from './posterrij.js';
 
 const MAX_URLS = 300;        // zoveel blob-URL's onthouden; de oudste worden vrijgegeven (anders groeit het geheugen)
 const urls = new Map();      // 'w154/pad.jpg' → blob-URL (laatst gebruikt achteraan)
 const bezig = new Map();     // sleutel → Promise<blob-URL | null>: dezelfde poster maar één keer tegelijk ophalen
 let puts = 0;
+const wie = new Map();       // sleutel → Set van <img> die erop wachten: die bepalen welke poster voorgaat
+/** De rang van de belangrijkste <img> die erop wacht. Vraagt iets anders erom (geen <img>), dan gaat hij voor. */
+const inRij = maakRij(k => { const l = wie.get(k); return l ? Math.min(...[...l].map(i => rangVan(i))) : RANG.beeld });
 
 /** true als de postercache werkt: alleen in de iOS-app, met de vlag aan. */
 export const posterCacheAan = (g = globalThis) =>
@@ -65,7 +70,10 @@ export async function posterUrl(k) {
 async function vul(img) {
   const k = img.dataset.pc;
   if (meetAan()) { tel('posters'); if (img.closest?.('[hidden]')) tel('posters in verborgen tab') }   // opstartmeting
+  if (!wie.has(k)) wie.set(k, new Set());
+  const l = wie.get(k); l.add(img);
   const u = await posterUrl(k);
+  l.delete(img); if (!l.size && wie.get(k) === l) wie.delete(k);
   if (img.dataset.pc === k && !img.getAttribute('src')) img.src = u || IMG + k;
 }
 
@@ -80,16 +88,18 @@ async function haal(k) {
   try {
     const [huidig, vorig] = houdBakken(Date.now()), url = IMG + k;
     const c = await caches.open(huidig);
-    let res = await c.match(url) || await (await caches.open(vorig)).match(url);
+    const res = await c.match(url) || await (await caches.open(vorig)).match(url);
     tel(res ? 'poster uit cache' : 'poster van internet');
-    if (!res) {
+    const blob = res ? await res.blob() : await inRij(k, async () => {
       // Eerst gewoon; mislukt dat, dan vers (buiten de HTTP-cache): staat de poster daar al als gewone <img> zonder
       // CORS-kop, dan weigert de browser die kopie voor fetch (gezien in Chrome, en de app laadde posters eerder zo).
-      res = await ophalen(url).catch(() => ophalen(url, 'reload'));
-      if (!res.ok) return null;
-      c.put(url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => krimp(c, huidig));
-    }
-    const u = URL.createObjectURL(await res.blob());
+      const vers = await ophalen(url).catch(e => { if (e.tijdelijk) throw e; return ophalen(url, 'reload') });   // te laat: plek vrijgeven
+      if (!vers.ok) return null;
+      c.put(url, vers.clone()).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => krimp(c, huidig));
+      return vers.blob();   // hierop wachten: zijn plek in de rij komt pas vrij als hij helemaal binnen is
+    });
+    if (!blob) return null;
+    const u = URL.createObjectURL(blob);
     onthoud(k, u);
     return u;
   } catch (e) { return null }   // offline en niet bewaard, of geen CORS: dan het gewone adres
