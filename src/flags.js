@@ -23,6 +23,8 @@ export const flags = {
   reviews: false,     // openbare reviews (fase 2, S4): keuze bij het schrijven, reviews van anderen onder de film, eenmalige vraag.
                       // Werkt alleen samen met vrienden (een openbare review vraagt een profiel)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
+  ontdekDemo: true,   // de nieuwe Ontdek met verzonnen makers en filmhuizen (features/ontdek/demo): aan zolang Laurens test (ook in de iOS-app),
+                      // uit vóór de App Store (RELEASE=1 bewaakt dat). Uit = de oude Ontdek. Zie docs/plan-nieuw-ontdek.md
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
                       // samen met vrienden; op het echte project pas aan na S6 (moderatie)
   melden: false,      // melden en verbergen (fase 2, S6): 'Melden' bij reviews, berichten en profielen van anderen en bij

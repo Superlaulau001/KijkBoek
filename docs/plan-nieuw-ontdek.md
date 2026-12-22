@@ -1,6 +1,6 @@
 # Plan: de nieuwe Ontdek-pagina in de app
 
-Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. **Nog niet begonnen:** bouwen start pas als hij ja zegt op dit plan.
+Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde dag akkoord op dit plan en de vier voorstellen; stap 1 is gebouwd (versie 13.0).
 
 - Ontwerp: [ontwerp/ontdek/README.md](ontwerp/ontdek/README.md) (borden `Keuze-Ontdek` en `Keuze-Maker`).
 - Makers-items, koppelen aan TMDB en toestemming: [plan-ontdek.md](plan-ontdek.md). Dat blijft gelden; dit plan voegt filmhuizen, hun programma en de maker van de week toe.
@@ -25,7 +25,7 @@ Elke stap eindigt met `npm test`, `npm run regels`, de rooktest (nl en en), een 
 ### 1. Ontdek met voorbeeldinhoud (vlag `ontdekDemo`)
 
 - `features/ontdek` krijgt losse bestanden: `foto.js` (de foto, één keer), `straat-screen.js`, `maker-screen.js`, `agenda.js`, plus `demo/` met de inhoud en de beelden uit het ontwerp.
-- De foto opent de makerpagina met `openScherm`, dus met een kop met terugknop en de tabbalk eronder. Terug brengt je op dezelfde plek in Ontdek.
+- De foto opent de makerpagina als venster over het hele scherm, met de tabbalk eronder. De terugknop staat op de foto en wordt verderop een balk met de naam, zoals in het ontwerp (dus niet `openScherm`). Terug brengt je op dezelfde plek in Ontdek.
 - De straat: vegen, pijlen, licht aan bij het huis waar je voor staat. Een tik in de agenda rolt naar de straat.
 - Alle teksten in nl en en; nieuwe kleuren (de avondlucht onder de foto) in `tokens.css`.
 - De knop Kijklijst werkt in het voorbeeld alleen zolang de app open is. Verzonnen films mogen nooit in je echte gegevens komen.
@@ -80,7 +80,7 @@ Eén beeld per film en geen video, geen verdienlinks ("Kaartjes" gaat gewoon naa
 
 ## Stand
 
-- [ ] 1 Voorbeeldversie
+- [ ] 1 Voorbeeldversie: gebouwd en getest op 22 december 2026 (13.0), wacht op Laurens op zijn iPhone. "Voor jou vandaag" is tot stap 2 even niet te zien.
 - [ ] 2 Oude Ontdek opruimen
 - [ ] 3 Database, lokaal
 - [ ] 4 Echte inhoud lezen

@@ -15,6 +15,7 @@ test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
     ['accent', 'achtergrond'], ['accent', 'vlak'], ['fout', 'achtergrond'], ['fout', 'vlak'], ['op-balk', 'balk'], ['balk', 'op-balk'],
     ['op-accent', 'accent'], ['cijfer', 'achtergrond'], ['ster', 'achtergrond'], ['op-papier', 'papier'],
     ['jij', 'achtergrond'], ['jij', 'vlak'], ['jij', 'vlak-2'], ['ander', 'achtergrond'], ['tekst-zacht', 'vlak-2'], ['tekst', 'helder']];
+  assert.ok(contrast(waarde('foto-inkt'), waarde('foto-vlak')) >= 4.5); assert.ok(contrast(waarde('lucht-tekst'), kleur('achtergrond')) >= 4.5);
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
 });
 

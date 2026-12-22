@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 22 december 2026, versie 12.9, branch `fase1`)
+# Stand van de code (momentopname 22 december 2026, versie 13.0, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -110,7 +110,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
-| Tab Ontdek met de automatische plank 'Net uit en binnenkort' en de uitleg 'Nieuw talent' | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de plank komt **automatisch uit TMDB**. In NL verdwijnt hij zodra de eerste eigen plank er is; in de VS blijft hij. De uitleg voor makers past sinds 10.38 bij het plan (geen trailer). |
+| **De nieuwe Ontdek, voorbeeldversie** (13.0): foto van de maker van de week, de filmstraat, het programma en de pagina van de maker, met **verzonnen** makers en filmhuizen | `features/ontdek` (`straat-screen.js`, `maker-screen.js`, `demo/`), `flags.ontdekDemo` | 🧪 Stap 1 van [plan-nieuw-ontdek](plan-nieuw-ontdek.md). Echte inhoud komt in stap 3 tot en met 6. |
+| De oude tab Ontdek (te zien met `ontdekDemo` uit) met de automatische plank 'Net uit en binnenkort' en de uitleg 'Nieuw talent' | `features/ontdek` (`shelves/nl.js`, `us.js`) | 🟡 Werkt, maar de plank komt **automatisch uit TMDB**. In NL verdwijnt hij zodra de eerste eigen plank er is; in de VS blijft hij. De uitleg voor makers past sinds 10.38 bij het plan (geen trailer). |
 | Eigen planken met ontdek-items (TMDB-films én makers-items), beheerdersrol, plaatjes in Storage, koppelen aan TMDB | — | ⬜ Uitgewerkt in plan-ontdek; zin over toestemming van makers staat al in `privacy.html`. |
 | Kaartjesknop op het filmscherm (alleen als de film nu in de bioscoop draait) | `features/film/kaartjes.js` (`flags.kaartjes` uit) | 🟡 Gebouwd en getest, **geparkeerd** (11 december); vlag uit tot de linkvorm gekozen is (directe Filmladder-links klopten bij 7 van 12 films, zie plan-ontdek). |
 | Pagina's voor makers | `features/persoon` | 🟡 Er is een regisseur-/acteurscherm; nog geen speciale makerspagina. |
@@ -150,9 +151,9 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
 2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 (zie hierboven); de database daarvan (migratie 7–23) staat op het testproject én op het echte project; alle vlaggen staan nog uit. Groepen (S8a, migratie 24) staan nog op geen enkele database. De echte versie van Vrienden gebruikt dezelfde schermen als het voorbeeld en is getest met een nepserver (`probeer.mjs --echt`), niet met echte accounts.
-3. **Release-vlaggen staan nog aan:** `devBackup`, `vriendenDemo` en `meten`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
+3. **Release-vlaggen staan nog aan:** `devBackup`, `vriendenDemo`, `ontdekDemo` en `meten`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
 4. **Het privacybeleid is een concept** met invulplekken. Profielen, vrienden, reviews, activiteit, chat, groepen en moderatie staan erin; pushtokens nog niet.
-5. **Vier schermen hebben nog geen eigen ontwerp:** Ontdek, Instellingen, inloggen en snel raten. Ze hebben wel de nieuwe kleuren en letters.
+5. **Drie schermen hebben nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben wel de nieuwe kleuren en letters.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
 7. **Nog niet besloten:** de keuzes voor deel D (backups, foutmeldingen, Apple-inlog, e-maildomein). De 8 keuzes van

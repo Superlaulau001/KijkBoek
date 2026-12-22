@@ -29,6 +29,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 
 - **Ontdek**: één pagina met films die je anders niet snel vindt. In Nederland bepaalt de ontwikkelaar zelf alles
   wat erop staat.
+- **Maker van de week**: de maker die bovenaan Ontdek staat, met een eigen pagina. Elke maandag een andere.
+- **Filmstraat**: de getekende straat op Ontdek waar je langs kleine **filmhuizen** loopt. Waar je voor staat, gaat het licht aan.
 - **Plank**: een rij op Ontdek of Start met een titel (bijv. "Nieuw talent").
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.

@@ -1,0 +1,47 @@
+/* De pagina van de maker van de week (maker-screen.js). Wat de straat ook gebruikt, staat in straat.css. */
+
+/* bovenaan: de rand achter de klok, en daaronder de terugknop over de foto. Verderop een balk met de naam */
+.mkbalk { position: sticky; top: 0; z-index: 5; height: var(--veilig-boven); margin: 0 calc(-1 * var(--zij)); background: var(--kleur-achtergrond); }
+.mkbalk > * { position: absolute; top: 100%; }
+.mktitel {
+  left: 0; right: 0; display: flex; align-items: center; height: 60px; padding: 0 var(--zij) 0 62px; background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn);
+  font-weight: 600; font-size: 1.25rem; line-height: 1.2; opacity: 0; pointer-events: none; transition: opacity var(--duur-normaal);
+}
+.mkbalk.aan .mktitel { opacity: 1; }
+.mkbalk button { left: 10px; margin-top: 8px; display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2); }
+.mkbalk svg { width: 24px; height: 24px; margin-left: -2px; }
+
+.makerpagina p { margin: 0; }
+.makerpagina .mkzegt { margin: var(--ruimte-5) 0 var(--ruimte-3); font-size: 1.5rem; line-height: 1.36; }
+.makerpagina > .mkbeeld { margin-top: 26px; }
+.mkfilmkop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin-top: 14px; }
+.mkfilmkop .zacht { flex: none; }
+.makerpagina .mkzin { margin-top: 7px; }
+
+.mkhuis { display: block; width: 100%; height: 276px; object-fit: cover; object-position: 50% 88%; border-radius: var(--radius-md); }
+.mkdraait { display: flex; align-items: flex-start; gap: var(--ruimte-4); margin-top: 14px; }
+.mkdraait > div { flex: 1; min-width: 0; }
+.mkdraait .mkdatum b { font-size: 2.75rem; letter-spacing: -.03em; } .mkdraait .mkdatum span { margin-top: 4px; }
+.makerpagina h3 { margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.mkdraait p { margin-top: 5px; }
+.mklink { min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; text-align: left; }
+
+.mkvragen { margin: -3px 0 0; padding: 0; list-style: none; }
+.mkvragen li { display: flex; gap: var(--ruimte-4); padding: 15px 0; border-top: 1px solid var(--kleur-lijn); }
+.mkvragen div { flex: 1; min-width: 0; }
+.mkvragen h3 { font-weight: 500; font-size: var(--tekst-base); line-height: 1.3; color: var(--kleur-tekst-zacht); }
+.mkvragen .citaat { margin-top: 5px; font-size: 1.1875rem; line-height: 1.42; }
+.mkvragen img { flex: none; width: 72px; height: 108px; object-fit: cover; border-radius: var(--radius-sm); }
+
+/* de klassenfoto: een gezicht is een knop; kies je er een, dan wordt de rest donkerder */
+.makerpagina .mkklassub { margin: -8px 0 13px; }
+.mkklas { position: relative; margin: 0 calc(-1 * var(--zij)); aspect-ratio: 390 / 372; overflow: hidden; container-type: inline-size; }
+.mkklas img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mkklas button { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+.spot { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--duur-normaal); background: radial-gradient(circle at var(--kx, 50%) var(--ky, 50%), transparent 14.9cqw, var(--spot-waas) 15.9cqw); }
+.kiest .spot { opacity: 1; }
+.mkwie { min-height: 5rem; margin-top: 14px; }
+.mkwie b { display: block; margin-bottom: 3px; font-size: 1.25rem; line-height: 1.2; }
+.mkwie span { display: block; }
+
+@media (prefers-reduced-motion: reduce) { .foto img, .straat .lamp, .pijlen .rond, .mktitel, .spot { transition: none; } button.foto:active img { transform: none; } }

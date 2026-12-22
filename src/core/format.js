@@ -20,6 +20,10 @@ export const fmtDate=s=>s?dtf('d',{day:'numeric',month:'long',year:'numeric'}).f
 export const fmtShort=s=>zonderPunt(dtf('s',{day:'numeric',month:'short'}).format(toDate(s)));
 /** Dag en maand voluit, zonder jaar: '25 december' / 'December 25'. */
 export const fmtDag=s=>dtf('dm',{day:'numeric',month:'long'}).format(toDate(s));
+/** Weekdag voluit: 'woensdag' / 'Wednesday'. */
+export const fmtWeekdag=s=>dtf('w',{weekday:'long'}).format(toDate(s));
+/** Kloktijd uit '20:30': '20.30' / '8:30 PM'. */
+export const fmtTijd=s=>{const [u,m]=s.split(':').map(Number);return lang()==='nl'?`${pad(u)}.${pad(m)}`:dtf('u',{hour:'numeric',minute:'2-digit'}).format(new Date(2026,0,1,u,m))};
 // Cijfers worden intern bewaard van 10 tot 100 in stappen van 2, en getoond als sterren van 0,5 tot 5,0 (stappen van 0,1).
 export const fmtR=t=>(Math.round(t/2)/10).toFixed(1).replace('.',lang()==='nl'?',':'.');
 export const toStep=r=>r?Math.min(100,Math.max(10,Math.ceil(Math.round(r)/2)*2)):null;   // naar boven afronden op 0,1 ster

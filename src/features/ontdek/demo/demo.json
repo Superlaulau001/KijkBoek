@@ -1,0 +1,76 @@
+{
+  "makers": {
+    "yara": { "v": "Yara", "a": "Boumans", "oud": 23, "plaats": "Heerlen", "film": "frituur",
+      "zegt": { "nl": "Ik mocht de snackbar lenen tot vijf uur ’s ochtends. Om half zes stond de eerste klant er alweer.", "en": "I could borrow the snack bar until five in the morning. The first customer was back at half past." } },
+    "bo": { "v": "Bo", "a": "Tan", "oud": 19, "plaats": "Den Helder", "film": "zee",
+      "zegt": { "nl": "Opa wilde eerst niet meedoen. Nu vraagt hij elke dag wanneer deel twee komt.", "en": "At first Grandpa didn’t want to be in it. Now he asks every day when part two is coming." } },
+    "teun": { "v": "Teun", "a": "Akkerhuis", "oud": 21, "plaats": "Assen", "film": "groen",
+      "zegt": { "nl": "Dat stoplicht bestaat echt. Het springt nooit op groen, ik heb het de gemeente gevraagd.", "en": "That traffic light is real. It never turns green, I asked the council." } },
+    "ravi": { "v": "Ravi", "a": "Kanhai", "oud": 24, "plaats": "Den Haag", "film": "lift",
+      "zegt": { "nl": "De lift is van karton. De taart was echt, en die is op.", "en": "The lift is made of cardboard. The cake was real, and it’s gone." } },
+    "fleur": { "v": "Fleur", "a": "Hoekzema", "oud": 22, "plaats": "Leeuwarden", "film": "gras",
+      "zegt": { "nl": "We hadden het veld tot tien uur. Om vijf over tien ging het licht uit, en dat zie je.", "en": "We had the pitch until ten. At five past ten the lights went out, and you can tell." } },
+    "ayla": { "v": "Ayla", "a": "Demirci", "oud": 26, "plaats": "Tilburg", "film": "caravan",
+      "zegt": { "nl": "Mijn broer speelt zichzelf. De caravan ook.", "en": "My brother plays himself. So does the caravan." } },
+    "kofi": { "v": "Kofi", "a": "Bakker", "oud": 25, "plaats": "Almere", "film": "karton",
+      "zegt": { "nl": "Er zitten 61 dozen in. Mijn huisgenoten konden drie maanden niet bij de koelkast.", "en": "There are 61 boxes in it. My housemates couldn’t reach the fridge for three months." } }
+  },
+  "films": {
+    "frituur": { "t": "Frituur", "min": 14, "zin": { "nl": "Om vier uur ’s nachts bestelt iemand honderd kroketten.", "en": "At four in the morning, someone orders a hundred croquettes." } },
+    "zee": { "t": "Opa belt de zee", "min": 11 },
+    "groen": { "t": "Wacht op groen", "min": 9 },
+    "lift": { "t": "Derde verdieping", "min": 7 },
+    "gras": { "t": "Kunstgras", "min": 16 },
+    "caravan": { "t": "Mijn broer is een caravan", "min": 19 },
+    "karton": { "t": "Zondag, alles dicht", "min": 8 }
+  },
+  "huizen": [
+    { "id": "was", "naam": "De Wasserette", "plaats": "Tilburg", "maker": "yara", "over": 1, "tijd": "20:30",
+      "stoelen": { "nl": "24 stoelen", "en": "24 seats" }, "erbij": { "nl": "Yara is erbij", "en": "Yara will be there" },
+      "zin": { "nl": "Je zit tussen de wasmachines. Je was doen mag gewoon.", "en": "You sit between the washing machines. Feel free to do your laundry." },
+      "kort": { "nl": "Er zijn 24 stoelen, tussen de wasmachines.", "en": "There are 24 seats, between the washing machines." } },
+    { "id": "boot", "naam": "De Fuik", "plaats": "Den Helder", "maker": "bo", "over": 5, "tijd": "19:00",
+      "stoelen": { "nl": "31 plekken", "en": "31 spots" }, "erbij": { "nl": "Bo komt, en opa ook", "en": "Bo is coming, and so is Grandpa" },
+      "zin": { "nl": "Een oude garnalenboot met een zeil als doek. Waait het, dan beweegt het beeld mee.", "en": "An old shrimp boat with a sail for a screen. When it’s windy, the picture moves along." } },
+    { "id": "toren", "naam": "Onder de Toren", "plaats": "Kampen", "maker": "teun", "over": 0, "tijd": "20:00",
+      "stoelen": { "nl": "80 stoelen", "en": "80 seats" }, "erbij": { "nl": "Vanavond al", "en": "That’s tonight" },
+      "zin": { "nl": "Een kerk met een filmdoek. Neem een kussentje mee, de banken zijn van hout.", "en": "A church with a film screen. Bring a cushion, the pews are wooden." } },
+    { "id": "trap", "naam": "Het Trapgat", "plaats": "Middelburg", "maker": "ravi", "over": 7, "tijd": "20:00",
+      "stoelen": { "nl": "19 treden", "en": "19 steps" }, "erbij": { "nl": "Ravi neemt taart mee", "en": "Ravi is bringing cake" },
+      "zin": { "nl": "Iedereen krijgt een eigen trede. Vol is vol.", "en": "Everyone gets their own step. Full is full." } },
+    { "id": "kas", "naam": "De Kas", "plaats": "Venlo", "maker": "fleur", "over": 8, "tijd": "21:00",
+      "stoelen": { "nl": "45 stoelen", "en": "45 seats" }, "erbij": { "nl": "Fleur is erbij", "en": "Fleur will be there" },
+      "zin": { "nl": "Begint pas als het donker is. Je zit tussen de tomaten.", "en": "Only starts once it’s dark. You sit among the tomatoes." } },
+    { "id": "bad", "naam": "Bad Noord", "plaats": "Winschoten", "maker": "ayla", "over": 11, "tijd": "20:00",
+      "stoelen": { "nl": "62 stoelen", "en": "62 seats" }, "erbij": { "nl": "Ayla komt met haar broer", "en": "Ayla is bringing her brother" },
+      "zin": { "nl": "Een oud zwembad zonder water. De beste plekken zijn in het diepe.", "en": "An old swimming pool without water. The best seats are at the deep end." } }
+  ],
+  "week": {
+    "maker": "yara",
+    "over": { "nl": "Yara is 23, komt uit Heerlen en maakte deze eerste film naast een baan bij de bakker.", "en": "Yara is 23, comes from Heerlen and made this first film while working at a bakery." },
+    "vragen": [
+      { "v": { "nl": "Wat kostte je film?", "en": "What did your film cost?" }, "a": { "nl": "340 euro. Het meeste ging op aan kroketten.", "en": "340 euros. Most of it went on croquettes." } },
+      { "v": { "nl": "Wat ging er mis?", "en": "What went wrong?" }, "a": { "nl": "De afzuigkap wilde niet uit. Je hoort hem in elke scène, dus hij staat nu in de aftiteling.", "en": "The extractor fan wouldn’t turn off. You hear it in every scene, so now it’s in the credits." } },
+      { "v": { "nl": "Welke film moeten wij zien?", "en": "Which film should we see?" }, "a": { "nl": "Nachtbus 88. Daarna durfde ik ook ’s nachts te filmen.", "en": "Nachtbus 88. After that I dared to film at night too." }, "beeld": "a-bus", "alt": "Nachtbus 88" }
+    ]
+  },
+  "klas": {
+    "kop": { "nl": "Veertien makers, veertien eerste films", "en": "Fourteen makers, fourteen first films" },
+    "mensen": [
+      { "id": "tycho", "x": 50, "y": 92, "m": 72, "naam": "Tycho Wolters", "film": "Stil, opname", "zin": { "nl": "Over iemand die nooit stil is.", "en": "About someone who is never quiet." } },
+      { "id": "selma", "x": 122, "y": 80, "m": 72, "naam": "Selma Karaca", "film": "Kassa zes", "zin": { "nl": "Er is altijd één rij die sneller gaat.", "en": "There is always one queue that moves faster." } },
+      { "id": "noud", "x": 195, "y": 86, "m": 76, "naam": "Noud van Eck", "film": "Kip in de gang", "zin": { "nl": "De kip doet al haar eigen stunts.", "en": "The chicken does all her own stunts." } },
+      { "id": "wies", "x": 268, "y": 82, "m": 72, "naam": "Wies Hamelink", "film": "Niks aan de hand", "zin": { "nl": "Zes minuten lang gaat alles goed. Dat is het enge.", "en": "For six minutes everything goes well. That’s the scary part." } },
+      { "id": "idris", "x": 340, "y": 90, "m": 72, "naam": "Idris Haddou", "film": "Weer te laat", "zin": { "nl": "Gefilmd in een echte trein met echte vertraging.", "en": "Filmed on a real train with a real delay." } },
+      { "id": "pleun", "x": 42, "y": 184, "m": 76, "naam": "Pleun Boersma", "film": "Zwemles voor vaders", "zin": { "nl": "Documentaire over acht mannen en één kurk.", "en": "A documentary about eight men and one float." } },
+      { "id": "kofi", "x": 118, "y": 178, "m": 76, "naam": "Kofi Bakker", "film": "Zondag, alles dicht", "zin": { "nl": "Een hele stad van 61 dozen.", "en": "A whole city made of 61 boxes." } },
+      { "id": "ayla", "x": 196, "y": 182, "m": 76, "naam": "Ayla Demirci", "film": "Mijn broer is een caravan", "zin": { "nl": "De broer speelt zichzelf. De caravan ook.", "en": "The brother plays himself. So does the caravan." } },
+      { "id": "ravi", "x": 272, "y": 176, "m": 76, "naam": "Ravi Kanhai", "film": "Derde verdieping", "zin": { "nl": "De lift is van karton, de taart was echt.", "en": "The lift is cardboard, the cake was real." } },
+      { "id": "mina", "x": 348, "y": 186, "m": 76, "naam": "Mina Petrović", "film": "De laatste tompouce", "zin": { "nl": "Twee zussen, één gebakje, geen vork.", "en": "Two sisters, one pastry, no fork." } },
+      { "id": "bo", "x": 58, "y": 284, "m": 81, "naam": "Bo Tan", "film": "Opa belt de zee", "zin": { "nl": "Opa wil graag een deel twee.", "en": "Grandpa would like a part two." } },
+      { "id": "fleur", "x": 146, "y": 280, "m": 81, "naam": "Fleur Hoekzema", "film": "Kunstgras", "zin": { "nl": "Na de wedstrijd blijft de keeper liggen.", "en": "After the match, the goalkeeper stays on the ground." } },
+      { "id": "yara", "x": 240, "y": 276, "m": 81, "naam": "Yara Boumans", "film": "Frituur", "zin": { "nl": "Deze week in het zonnetje.", "en": "In the spotlight this week." } },
+      { "id": "teun", "x": 330, "y": 284, "m": 81, "naam": "Teun Akkerhuis", "film": "Wacht op groen", "zin": { "nl": "Het stoplicht bestaat echt.", "en": "The traffic light is real." } }
+    ]
+  }
+}

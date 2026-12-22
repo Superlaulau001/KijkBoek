@@ -16,7 +16,7 @@ Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuize
 
 - [x] 1. De combinatie als schets op het canvas (22 december 2026, rij "Ontdek, A en B samen" bij Al gekozen)
 - [x] 2. Akkoord van Laurens (22 december 2026)
-- [ ] 3. Plan en bouw in de app: het plan staat in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md), bouwen pas na akkoord daarop
+- [ ] 3. Plan en bouw in de app: het plan staat in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md), stap 1 daarvan (voorbeeldversie) staat in de app
 
 ## Zo is stap 1 gemaakt
 

@@ -11,7 +11,7 @@ import { supabase } from './auth/index.js';
 
 const SLEUTEL = 'kb-vlaggen';
 const STANDAARD = { ...flags };
-export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'meten', 'gesponsord', 'donaties']);
+export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'ontdekDemo', 'meten', 'gesponsord', 'donaties']);
 
 /** Rijen [{naam, aan, waarde}] toepassen op doel (de flags). Onbekende namen en rare waarden tellen niet. */
 export function pasToe(rijen, doel = flags, standaard = STANDAARD) {

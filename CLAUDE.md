@@ -19,7 +19,7 @@ De naam "KijkBoek" is tijdelijk. Zet de app-naam op één plek (een constante `A
 
 - We werken op branch `fase1` (Vite + Capacitor, code per functie in `src/`). Wat er gebouwd is, wat half af is en wat nog niet bestaat, per fase: [docs/stand-van-de-code.md](docs/stand-van-de-code.md). Begrippen (Cijfer, Profiel, Vriend, Filmmaatje…): [docs/GLOSSARY.md](docs/GLOSSARY.md).
 - Basis (stappen 0–10) en fase 1 (accounts, sync, TMDB en zoeken via de server) zijn af; de app praat met het échte Supabase-project. Fase 2 is voorbereid ([docs/plan-fase2.md](docs/plan-fase2.md)); het bouwen begint met de 8 open keuzes.
-- Tabs: Start (Top 10, KijkBoek favorites, je diensten, bioscoop), Ontdek, Zoeken, Vrienden (Activiteiten, Chat, Groepen, Ongelezen; nu verzonnen mensen), Profiel (je films, dagboek, lijsten, kijklijst, jaaroverzicht; intern tab `profiel`). Uiterlijk: stijl "Donkerblauw", regels en onderdelen in [docs/stijl.md](docs/stijl.md); hoe het gebouwd is en welke keuzes er zijn gemaakt in [docs/plan-nieuw-ontwerp.md](docs/plan-nieuw-ontwerp.md).
+- Tabs: Start (Top 10, KijkBoek favorites, je diensten, bioscoop), Ontdek (maker van de week en de filmstraat; nu verzonnen makers en filmhuizen, vlag `ontdekDemo`), Zoeken, Vrienden (Activiteiten, Chat, Groepen, Ongelezen; nu verzonnen mensen), Profiel (je films, dagboek, lijsten, kijklijst, jaaroverzicht; intern tab `profiel`). Uiterlijk: stijl "Donkerblauw", regels en onderdelen in [docs/stijl.md](docs/stijl.md); hoe het gebouwd is en welke keuzes er zijn gemaakt in [docs/plan-nieuw-ontwerp.md](docs/plan-nieuw-ontwerp.md).
 - Een cijfer wordt intern opgeslagen als 10–100 in stappen van 2 en getoond als sterren (`fmtR`, `toStep`).
 - Clips (YouTube-trailers) staat uit (`flags.clips = false`). Laat dat zo: geen YouTube-speler in de app.
 - `public/privacy.html` is een concept-privacybeleid (met invulplekken) voor de versie met accounts.
@@ -75,7 +75,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - TMDB-logo + de zin "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB." en de JustWatch-vermelding bij streaminggegevens moeten blijven.
 - TMDB-gegevens (ook in caches, IndexedDB en straks Supabase) maximaal 6 maanden bewaren; daarna verversen of verwijderen. De regels staan in `src/core/tmdb/bewaar.js`: nieuwe TMDB-opslag krijgt een ophaaldatum `at` (localStorage: `kb-t-…`) en valt daaronder.
 - TMDB-gegevens nooit gebruiken voor AI of machine learning (niet om modellen te trainen, niet als invoer voor een AI-model). Dus: de app stuurt TMDB-gegevens nooit naar een AI (geen AI-aanbevelingen of -samenvattingen op basis van TMDB). Bij het ontwikkelen ziet Claude TMDB-gegevens alleen terloops, bij testen en debuggen; vraag Claude nooit om TMDB-gegevens te verwerken, te verzamelen of te analyseren.
-- Vóór een App Store-build: `RELEASE=1 npm run regels` (controleert o.a. `devBackup`, `vriendenDemo` en `privacy.html`).
+- Vóór een App Store-build: `RELEASE=1 npm run regels` (controleert o.a. `devBackup`, `vriendenDemo`, `ontdekDemo` en `privacy.html`).
 - Letterboxd alleen in tekst noemen, geen logo.
 - Sla je nieuwe persoonsgegevens op, zeg het dan, zodat `privacy.html` wordt bijgewerkt.
 

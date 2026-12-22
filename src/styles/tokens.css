@@ -128,5 +128,10 @@
   --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
   --doek-vlak: rgba(5, 10, 46, .8);   /* achter de zin op het doek */
   --zaaltje-wand: #101B5E; --zaaltje-stoel: #2A3DAE;
+  /* Ontdek: de foto van de maker van de week. Onderaan wordt het avond, tot precies de lucht boven de filmstraat */
+  --foto-vlak: #FF8A5C; --foto-inkt: #050A2E; --foto-naam: #FFFFFF;
+  --avond-0: rgba(150, 34, 110, 0); --avond-1: rgba(122, 30, 116, .3); --avond-2: rgba(52, 20, 98, .68); --avond-3: rgba(12, 12, 56, .94);
+  --lucht-tekst: #C3CDF8;            /* zachte tekst op de lucht boven de straat */
+  --spot-waas: rgba(5, 10, 46, .6);  /* over de klassenfoto, rond het gezicht dat je koos */
   color-scheme: dark;
 }

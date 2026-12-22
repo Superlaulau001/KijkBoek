@@ -7,6 +7,8 @@ const dicht = `if(!$('#swipe').hidden)click('[data-act="swclose"]');for(let i=0;
 const alle = [
   ['start', tab('zoek', 3000)],
   ['ontdek', tab('ontdek', 3000)],
+  ['maker', `click('.foto');await w(1200);return txt($('#panel')).slice(0,200)`],
+  ['-maker-dicht', `click('.mkbalk button');await w(700)`],
   ['zoeken', tab('browse', 2500)],
   ['zoeken-resultaten', `const q=$('#q');q.value='an';q.dispatchEvent(new Event('input',{bubbles:true}));await w(3000);return txt($('#res')).length`],
   ['-zoekveld-leeg', `const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));await w(400)`],
