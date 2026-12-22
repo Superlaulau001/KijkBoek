@@ -17,6 +17,8 @@ import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
+import { storingHtml } from './storing.js';
+import { registerActions } from './actions.js';
 import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
@@ -32,14 +34,17 @@ export const onRender = fn => { hooks.push(fn); };
 /** Markeer tabs als verouderd: ze worden opnieuw getekend zodra ze zichtbaar zijn. */
 export const markStale = (...ids) => ids.forEach(id => { built[id] = -1 });
 
+const stuk = new Set();   // tabs die niet getekend konden worden: daar staat een melding met een knop, de rest werkt gewoon door
 export function buildTab(id) {
   const sec = $('#v-' + id), tb = getTab(id);
   if (!sec || !tb) { built[id] = S.ver; return }
   const klaar = werk((id === S.tab ? 'tab ' : 'vooraf ') + id);   // opstartmeting: vooraf = een verborgen tab (prerender)
-  try { tb.view(sec) } finally { klaar() }
+  try { tb.view(sec); stuk.delete(id) }
+  catch (e) { console.error(`Tab '${id}' tekenen mislukt:`, e); stuk.add(id); zetHtml(sec, storingHtml('scherm', 'hertekenen')) }
+  finally { klaar() }
   built[id] = S.ver;
 }
-
+registerActions({ hertekenen: () => { markStale(S.tab); render(false) } });
 
 let preT = 0;
 /** Bouw de andere tabs alvast op de achtergrond, zodat wisselen direct is. Niet zolang er nog TMDB-gegevens binnenstromen
@@ -62,7 +67,7 @@ export function render(force = true) {
   zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
-  hooks.forEach(f => f());
+  for (const f of hooks) { try { f() } catch (e) { console.error('Bij het tekenen:', e) } }
   if (built[S.tab] !== S.ver) {
     buildTab(S.tab);
     // Blijven waar je was. Is de hele pagina vervangen, dan zet een iPhone je anders bovenaan: WebKit meet een vak met container-type
@@ -93,11 +98,16 @@ export function goTab(id) {
   if (wat === 'herstel') herstelRijen(stand, $('#v-' + id));
 }
 
-/** De open tab bijwerken na nieuwe gegevens: lichte refresh als de tab die heeft, anders opnieuw tekenen. */
+/** De open tab bijwerken na nieuwe gegevens: lichte refresh als de tab die heeft (en die lukt), anders opnieuw tekenen. */
 function refreshTab(force) {
   const tb = getTab(S.tab);
-  if (tb && tb.refresh) { const klaar = werk('ververs ' + S.tab); try { tb.refresh() } finally { klaar() } built[S.tab] = S.ver; prerender() }
-  else render(force);
+  if (tb && tb.refresh && !stuk.has(S.tab)) {
+    const klaar = werk('ververs ' + S.tab);
+    try { tb.refresh(); built[S.tab] = S.ver; prerender(); return }
+    catch (e) { console.error(`Tab '${S.tab}' bijwerken mislukt:`, e); markStale(S.tab) }
+    finally { klaar() }
+  }
+  render(force);
 }
 
 // nieuwe TMDB-gegevens: alles verouderd, open tab en open sheet bijwerken. Komen er veel achter elkaar binnen (een import, een
@@ -124,8 +134,7 @@ store.subscribe(e => {
   wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 });
 opOnline(() => {
-  clearFailed(); wantAllDocs();
-  const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
+  clearFailed(); wantAllDocs(); refreshTab(true);
 });
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de

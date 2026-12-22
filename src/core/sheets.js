@@ -9,6 +9,8 @@ import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
 import { naarBesluit } from './stapel.js';
 import { werk } from './meting/index.js';
+import { toast } from './toast.js';
+import { t } from './i18n/index.js';
 
 let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
 let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: telt openen en sluiten, voor de beelden die nog komen
@@ -76,22 +78,30 @@ const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
 /** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
 export function show(desc, { replace = false, fresh = false } = {}) {
   showHooks.forEach(f => f());
-  const push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
+  const was = [...stack], push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
   if (replace) stack.pop();
   if (push) stack[stack.length - 1].sc = $('#panel').scrollTop;
-  stack.push(desc); drawTop(); stopScroll($('#panel'), plek(desc));
+  stack.push(desc);
+  if (!lukt(desc)) { stack = was; return }   // dan blijft staan wat er stond
+  stopScroll($('#panel'), plek(desc));
   if (push) navAnim('navin');
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return closeSheet(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback') }
 
 /** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
 
 /** Teken het bovenste sheet opnieuw. */
 export function drawTop() { const d = topS(), klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
+
+/** Tekenen, met een melding als dat misgaat: anders lijkt een knop gewoon niets te doen. */
+function lukt(d) {
+  try { drawTop(); return true }
+  catch (e) { console.error(`Scherm '${d.k}' tekenen mislukt:`, e); if (getekend === d) return true; toast(t('ui.storing.scherm.titel')); return false }
+}
 
 /** Teken het bovenste sheet opnieuw en houd de scrollpositie. */
 export function keepTop() { const p = $('#panel'), y = p.scrollTop; drawTop(); p.scrollTop = y }

@@ -58,3 +58,27 @@ test('een venster met de tabbalk erbij: de balk blijft werken, ook na de losse z
   V.show({ k: 'a', tabs: true }); beeld(); beeld(); assert.deepEqual(stand(), { ...OPEN, balk: true });
   V.bovenlaag(true); assert.equal(stand().balk, false); V.bovenlaag(false); assert.deepEqual(stand(), { ...OPEN, balk: true });
 });
+
+test('een scherm dat niet getekend kan worden: een melding, en wat er stond blijft staan', t => {
+  t.mock.method(console, 'error', () => {});
+  registerSheet('kapot', () => { throw new Error('raar gegeven') });
+  V.show({ k: 'kapot' }); beeld(); beeld();
+  assert.deepEqual(stand(), DICHT); assert.ok(el('#toast').textContent, 'je ziet dat er iets misging');
+  V.show({ k: 'a' }); beeld(); beeld(); V.show({ k: 'kapot' });
+  assert.equal(V.stackSize(), 1); assert.equal(V.topS().k, 'a'); assert.deepEqual(stand(), OPEN);
+  V.closeSheet(); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});
+
+test('misgaan nadat het venster al getekend is: het blijft gewoon open', t => {
+  t.mock.method(console, 'error', () => {});
+  registerSheet('half', () => { V.openSheet('<p>half</p>'); throw new Error('bij het koppelen') });
+  V.show({ k: 'half' }); beeld(); beeld();
+  assert.deepEqual(stand(), OPEN); assert.equal(V.stackSize(), 1);
+});
+
+test('terug naar een scherm dat niet meer getekend kan worden: het venster gaat dicht', t => {
+  t.mock.method(console, 'error', () => {}); let stuk = false;
+  registerSheet('soms', () => { if (stuk) throw new Error('nu wel'); V.openSheet('<p>soms</p>') });
+  V.show({ k: 'soms' }); beeld(); beeld(); V.show({ k: 'a' }); stuk = true;
+  V.back(); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});

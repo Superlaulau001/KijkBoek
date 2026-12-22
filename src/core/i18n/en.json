@@ -16,9 +16,33 @@
     "mijlpaalJaar": "{n} films in {y}",
     "opKijklijstGezet": "Added to your watchlist",
     "aanLijstToevoegen": "Add to list",
-    "gegevensNietGeladen": "Your data couldn't be loaded",
-    "sluitAndereTabs": "Close the app in other tabs or windows to continue",
-    "omzettenMislukt": "Your data couldn't be converted (storage full?). Nothing was changed.",
+    "opnieuwProberen": "Try again",
+    "storing": {
+      "traag": {
+        "titel": "Opening is taking a while",
+        "uitleg": "If it stays like this, try again. Your films are safe."
+      },
+      "tabbladen": {
+        "titel": "{app} is already open",
+        "uitleg": "Close the app in other tabs or windows to continue."
+      },
+      "gegevens": {
+        "titel": "Your films couldn't be loaded",
+        "uitleg": "They're still safe on this device. Try again."
+      },
+      "omzetten": {
+        "titel": "Your films couldn't be loaded",
+        "uitleg": "Nothing was changed: they're still safe on this device. Your device's storage may be full."
+      },
+      "openen": {
+        "titel": "Opening didn't work",
+        "uitleg": "Your films are still safe on this device. Try again."
+      },
+      "scherm": {
+        "titel": "This screen isn't working right now",
+        "uitleg": "The rest of the app works as usual."
+      }
+    },
     "nieuweVersie": "A new version of {app} is available.",
     "bijwerken": "Update",
     "laden": "Loading…",

@@ -16,9 +16,33 @@
     "mijlpaalJaar": "{n} films in {y}",
     "opKijklijstGezet": "Op je kijklijst gezet",
     "aanLijstToevoegen": "Aan lijst toevoegen",
-    "gegevensNietGeladen": "Je gegevens konden niet worden geladen",
-    "sluitAndereTabs": "Sluit de app in andere tabbladen of vensters om verder te gaan",
-    "omzettenMislukt": "Je gegevens konden niet worden omgezet (opslag vol?). Er is niets veranderd.",
+    "opnieuwProberen": "Opnieuw proberen",
+    "storing": {
+      "traag": {
+        "titel": "Openen duurt lang",
+        "uitleg": "Blijft dit zo, probeer het dan opnieuw. Je films blijven gewoon bewaard."
+      },
+      "tabbladen": {
+        "titel": "{app} staat al open",
+        "uitleg": "Sluit de app in andere tabbladen of vensters om verder te gaan."
+      },
+      "gegevens": {
+        "titel": "Je films laden lukte niet",
+        "uitleg": "Ze staan nog gewoon op dit toestel. Probeer het opnieuw."
+      },
+      "omzetten": {
+        "titel": "Je films laden lukte niet",
+        "uitleg": "Er is niets veranderd: ze staan nog gewoon op dit toestel. Misschien is de opslag van je toestel vol."
+      },
+      "openen": {
+        "titel": "Openen lukte niet",
+        "uitleg": "Je films staan nog gewoon op dit toestel. Probeer het opnieuw."
+      },
+      "scherm": {
+        "titel": "Dit scherm lukt even niet",
+        "uitleg": "De rest van de app werkt gewoon."
+      }
+    },
     "nieuweVersie": "Er is een nieuwe versie van {app}.",
     "bijwerken": "Bijwerken",
     "laden": "Laden…",

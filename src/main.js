@@ -9,6 +9,7 @@ import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie
 import './styles/opening.css';
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
+import { bewaakOpenen, toonStoring } from './core/storing.js';
 import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
@@ -49,11 +50,11 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 punt('code geladen');
 startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.size, dom: document.getElementsByTagName('*').length, img: document.images.length }) });
 
-(async () => {
+/** → '' als alles er staat, of wat er misging (core/storing.js). */
+async function open() {
   let klaar = wacht('opslag');
-  const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
+  const st = await store.init({ onBlocked: () => toonStoring('tabbladen') });
   klaar(); klaar = wacht('tmdb-cache');
-  if (!st.filmsOk) toast(t(st.reden === 'migratie' ? 'ui.omzettenMislukt' : 'ui.gegevensNietGeladen'));
   await loadMetaCache();   // laat verlopen TMDB-gegevens meteen weg (6-maandenregel)
   klaar(); klaar = werk('eerste scherm');
   initSheetSwipe();
@@ -68,12 +69,15 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
     bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
     bijBijwerken: () => toast(t('ui.werkBij'))
   });
-  sluitOpening();   // de spoel blijft nog even staan en gaat dan zacht over in de app
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.
   opRustigMoment(() => { startBewaarRegel(); refreshWatchlist() }, 2200);
-})();
+  return st.filmsOk ? '' : st.reden === 'migratie' ? 'omzetten' : 'gegevens';
+}
+const geopend = bewaakOpenen();   // duurt het te lang of gaat het mis: uitleg en een knop, nooit een spoel die blijft staan
+open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
+  .then(mis => { geopend(mis); sluitOpening() });   // de spoel blijft nog even staan en gaat dan zacht over in de app
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven

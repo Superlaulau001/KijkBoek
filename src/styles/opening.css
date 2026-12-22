@@ -25,6 +25,11 @@
   100% { transform: scale(1); }
 }
 @keyframes opening-vaag { 38%, 100% { opacity: 0; } }
+
+/* Openen lukt niet of duurt te lang (core/storing.js): uitleg en een knop, over alles heen. */
+#storing { position: fixed; inset: 0; z-index: 101; display: grid; place-content: center; padding: var(--veilig-boven) var(--zij) var(--bot); background: var(--kleur-achtergrond); }
+.storing .btn { margin-top: var(--ruimte-5); }
+
 @media (prefers-reduced-motion: reduce) {   /* minder beweging: alleen vervagen */
   #intro.weg img { animation-name: opening-vaag; }
   #intro.weg ~ #scroller, #intro.weg ~ .poort .poort-kaart { animation: none; }
