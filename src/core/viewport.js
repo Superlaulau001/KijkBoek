@@ -92,7 +92,7 @@ export function screenInfo(){
   const vv=window.visualViewport,b=document.body.getBoundingClientRect();
   const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   return [`${innerHeight}/${screen.height}`,vv?Math.round(vv.height)+'+'+Math.round(vv.offsetTop):'-',Math.round(b.height),
-    'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),st?'app':'web'].join(' · ');
+    'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),app?'iOS-app':st?'app':'web'].join(' · ');
 }
 const healViewport=gemeten('scherm herstellen',function(){
   if(!telefoon||typingNow()||DEV)return;   // op een laptop of tablet is een kleiner venster gewoon een kleiner venster

@@ -94,7 +94,6 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - `zoeken/screen.js` start zelf het laden (`brMaybeLoad` in `renderResults`); volgens de regels hoort dat in logic/index. Niet verplaatst in nachtwerk C1: `renderResults` wordt op 8 plekken aangeroepen en `brDone` roept hem na elk laadstapje opnieuw aan (dan start hij zo nodig de volgende pagina); verplaatsen kan alleen als die hele lus anders wordt opgezet. Bij de ontwerpfase rechtzetten. Zelfde voor `instellingen/screen.js` (`laadDiensten` geeft de staat terug die het scherm tekent en haalt de lijst op als die er nog niet is): splitsen in 'staat lezen' (scherm) en 'laden' (index/actions).
 - ~~Rooktest: timing-ruis in Start, persoon, zoeken.~~ Gedaan in nachtwerk C4 (wachten op `tmdbRustig()`).
 - 6-maandenregel, randgeval: lukt het verversen van een eigen film maandenlang niet (film verwijderd bij TMDB, of lang offline), dan blijft de titel in je eigen record staan (anders verdwijnt hij uit je dagboek). De meta zelf gaat wel weg na 180 dagen. Eventueel later een datum per eigen record (`tmdb_at`) en dan een melding.
-- Bij het verversen van titels krijgen eigen filmrecords `dirty = 1`. Straks bij de sync: titelwijzigingen van TMDB niet als 'wijziging door de gebruiker' behandelen (of de titel op de server uit de TMDB-cache halen).
 - ~~'Raad een film aan' opent Instellingen; Clips zegt 'Vul je sleutel in'.~~ Gedaan (10 december).
 - ~~Rooktest: streaminglogo's in `attributen` wisselen per run.~~ Gedaan: alt/title van TMDB-plaatjes tellen niet mee (10 december).
 - ~~Rooktest: in 'Voor jou vandaag' wisselt soms één aanrader.~~ Vervallen (13.6): die rij is weg van Start.
@@ -151,7 +150,6 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
   - De foto is 1280 breed (`w1280`), en wordt op een scherp laptopscherm bijna twee keer vergroot. Dat was altijd al zo. Het enige grotere formaat van TMDB is het origineel, een veel groter bestand: kijken of dat het waard is.
 - **Ontdek met echte inhoud:** de knoppen 'Kaartjes' en 'Kijk op Yara's site' zijn dan links, en krijgen een streep onder de tekst. Ook op de telefoon. In het voorbeeld zie je het niet, want daar zijn het gewone knoppen. Oplossing: `text-decoration: none` op `.btn`. Doen zodra `flags.ontdekNieuw` aangaat.
 - **Tekstveld in een venster op je telefoon** (webapp): na het typen staat alles 2 punten hoger tot je de pagina ververst (`body.scrollTop` blijft 2). Je ziet het bijna niet, en het was altijd al zo. Oplossing: in `core/viewport.js` de pagina na het typen weer op 0 zetten.
-- **Een tik kan verloren gaan** als een lijst zich precies op dat moment opnieuw tekent. Voor de muis is dat opgelost (`core/muis.js`). Met een vinger is het nooit gezien, maar het zou daar ook kunnen.
 - **Melden zonder account** gaat nu per mail (hallo@fillem.nl). Een bezoeker ziet niets van andere gebruikers, dus dat is genoeg. Komen openbare reviews ooit ook zonder account in beeld, dan moet een bezoeker ze in de app kunnen melden (Europese DSA).
 - **Rondkijken in de iOS-app** kan ook, als Apple ernaar vraagt: een app die weinig met een account doet, hoort zonder inlog te werken (richtlijn 5.1.1(v)). Fillem draait om je eigen films, dus verplicht inloggen mag. In `core/bezoek.js` houdt alleen `isNative()` het tegen; ook dan is eerst het akkoord van TMDB nodig.
 - ~~**Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.~~ Gedaan (23 december, 13.24): de test-Chrome van de proeven kan niet meer bij het internet (`tools/rooktest/tabbladen-chrome.mjs`). Alleen `rook.mjs`, `probeer.mjs` en `meet.mjs` mogen dat nog.
@@ -176,22 +174,6 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 
 - Nog ±25 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
 - In de iOS-app telt het Bedieningspaneel of de appkiezer ook als 'achtergrond': bij terugkomen synchroniseert de app meteen. Dat is goedkoop (alleen wat er veranderd is), maar wordt het ooit te vaak, dan een korte rem in `core/sessie.js`.
-
-## ~~Voorstel: interne naam van de Profiel-tab `cijfers` → `profiel`~~ Gedaan (11 december, met akkoord)
-
-De tab heet in de app al "Profiel", maar intern nog `cijfers`. Dat botst met het begrip *cijfer* (de sterren, zie
-[GLOSSARY.md](GLOSSARY.md)). Voorstel, in één commit:
-
-- Tab-id `cijfers` → `profiel`: `registerTab` in `features/profiel/index.js`, `core/shell.js` (`kijkFrom`),
-  `features/persoon/actions.js`, `features/lijsten/logic.js` (`built.cijfers`), de sectie `#v-cijfers` in
-  `index.html` en vier selectors in `oud.css`, de tekstsleutel `tab.cijfers` (nl + en), het icoon `cijfers` in
-  `ui/icon.js`, de opmerkingen in `features/profiel/*`, en de rooktest (`rook.mjs`, `webkit/stappen.mjs`).
-- **Veilig:** de tabstand (scrollplek, laatst geopende tab) staat alleen in het geheugen (`core/tabstand.js`, 2
-  minuten), niet in opslag of in het account; er zijn geen links of routes met `cijfers`. Na een update begint de
-  app dus gewoon op Start, zonder iets om te zetten.
-- Niet hernoemen: `mascotte.cijfers` (een tekst over je aantal films) en de opslag van cijfers zelf (`rating`).
-- Gevolg: de stapnamen in de rooktest veranderen (`tab-cijfers` → `tab-profiel`), dus de eerstvolgende vergelijking
-  met een oude referentie toont die namen als verschil.
 
 ## Controle fase 1 (11 december, avond, versie 10.41)
 
@@ -269,14 +251,10 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - `prerender` (core/shell) bouwt alle verborgen tabs na de start en na elke wijziging. Die tabs starten ook verzoeken
   (Ontdek-planken, suggesties van Zoeken, volledige gegevens van de kijklijst) en vragen posters op: 25–37% van alle
   posters is voor een tab die je niet ziet. Mogelijk: pas bouwen bij het eerste bezoek, of geen posters in een verborgen tab.
-- De TMDB-cache bewaart 12 aanbevelingen per film als losse records: 44.382 records voor 3.500 films, die bij het openen
-  allemaal worden ingelezen (`loadMetaCache`). Mogelijk: aanbevelingen compact in het filmrecord.
 - `opRustigMoment` (core/rust) wacht op iOS een vaste tijd (geen `requestIdleCallback`), dus uitgesteld werk valt net na
   het openingsscherm.
 - De open tab tekent opnieuw na elke lading TMDB-gegevens (hooguit eens per 800 ms), ook bij gegevens van de achtergrondrij.
 - ~~Start rekent bij elke keer tekenen veel opnieuw (`recentFilms`, `allLogs`).~~ Vervallen (13.6): de rijen die dat deden zijn weg.
-  Blijft over: een nieuwe `Intl.DateTimeFormat` per `appDay`.
-- Typen: `core/eigenzoeken` normaliseert bij elke toets alle titels opnieuw; de genormaliseerde titel kan bewaard worden.
 - `touchmove`-luisteraars die niet passief zijn laten iOS bij het vegen op JavaScript wachten. Ze staan nu alleen nog op het
   venster zelf (`film/stars.js`) en op een losse zegel (`start/zegel-*.js`), niet meer op de hele pagina.
 
