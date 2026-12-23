@@ -476,7 +476,7 @@ Bekeken op 22 december 2026.
 **C. Groot scherm**
 
 - [x] 5 Schetsen. Film openen: A, en Ontdek: A (23 december 2026). Alle andere schermen zijn goed: [ontwerp/website](ontwerp/website/README.md)
-- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20); alles goedgekeurd, alleen de grotere [foto op Profiel](ontwerp/website/README.md#profiel) (13.21) moet Laurens nog bekijken
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20); alles goedgekeurd, ook de grotere [foto op Profiel](ontwerp/website/README.md#profiel) (13.21)
 
 **D, E en F**
 

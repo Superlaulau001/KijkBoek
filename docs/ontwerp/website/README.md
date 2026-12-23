@@ -19,7 +19,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] **Een film openen: A**, als hele pagina (gekozen op 23 december 2026). Zo zat het al in de app.
 - [x] Start
 - [x] Zoeken
-- [ ] Profiel: goed, en op jouw verzoek is de foto bovenaan groter sinds versie 13.21. Kijk nog even of het [zo](#profiel) goed is.
+- [x] Profiel, met de [grotere foto bovenaan](#profiel) (sinds versie 13.21, goedgekeurd op 23 december 2026)
 - [x] Vrienden: Activiteiten, Chat en Groepen
 - [x] **Ontdek: A**, de avond valt (gekozen op 23 december 2026). Zit in de app sinds versie 13.20, en daar ook goedgekeurd.
 - [x] Vensters, Instellingen en inloggen
