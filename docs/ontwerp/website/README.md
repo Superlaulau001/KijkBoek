@@ -19,9 +19,9 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] **Een film openen: A**, als hele pagina (gekozen op 23 december 2026). Zo zat het al in de app.
 - [x] Start
 - [x] Zoeken
-- [x] Profiel
+- [x] Profiel (goed, alleen mag de foto bovenaan groter: [opdracht](../../prompt-profiel.md))
 - [x] Vrienden: Activiteiten, Chat en Groepen
-- [x] **Ontdek: A**, de avond valt (gekozen op 23 december 2026). Zit in de app sinds versie 13.20.
+- [x] **Ontdek: A**, de avond valt (gekozen op 23 december 2026). Zit in de app sinds versie 13.20, en daar ook goedgekeurd.
 - [x] Vensters, Instellingen en inloggen
 - [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Staat aan sinds versie 13.18.
 

@@ -14,9 +14,10 @@ Bijvoorbeeld: iets veranderen aan Ontdek op een laptop, het testadres online zet
 
 ## Stand op 23 december 2026
 
+- **Eerst nog doen:** de foto bovenaan Profiel groter, gevraagd door Laurens. Eigen opdracht: [prompt-profiel.md](prompt-profiel.md).
 - Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.20, branch `fase1`.
 - De welkomstpagina (A) staat aan sinds 13.18.
-- **Ontdek op een tablet en een laptop** heeft een eigen ontwerp sinds 13.20: A, 'de avond valt', gekozen door Laurens. Of het in de app ook bevalt, moet Laurens nog zeggen. Foto's: [ontwerp/website/README.md](ontwerp/website/README.md#ontdek).
+- **Ontdek op een tablet en een laptop** heeft een eigen ontwerp sinds 13.20: A, 'de avond valt', gekozen door Laurens. Goedgekeurd door Laurens in de app. Foto's: [ontwerp/website/README.md](ontwerp/website/README.md#ontdek).
 - **Rondkijken zonder account** is gebouwd (13.19), op verzoek van Laurens: alles bekijken mag, behalve je profiel en de sociale functies. Dat werkt op de testserver; in een gebouwde website blijft het dicht tot TMDB schriftelijk ja zegt. Wat vrij is en wat er nog nodig is: [plan-website.md](plan-website.md#rondkijken-zonder-account).
 - Bekijken kan dus zonder in te loggen: `npm run dev`, en dan `http://localhost:5173/ontdek`.
 - Gekozen op 23 december 2026: een film opent als hele pagina (A), welkomstpagina A, Ontdek A, en alle andere schermen op tablet en laptop zijn goed.
@@ -63,7 +64,6 @@ Uitleg: [tools/rooktest/README.md](../tools/rooktest/README.md).
 
 Niet zelf doen, wel noemen als het aan de beurt is:
 
-- [ ] Ontdek op een laptop en een tablet in de app bekijken: is het zo goed?
 - [ ] Ja voor de functie `tmdb` opnieuw online (testproject, dan echt project). Er verandert één regel: `fillem.nl` en `test.fillem.nl` erbij, GitHub Pages eruit. Zonder dit vind je op de website geen films.
 - [ ] De stappen bij Cloudflare: [website/README.md](../website/README.md), vanaf 2. Eerst het slot, dan de app.
 - [ ] Ja voor het weghalen van `.github/workflows/pages.yml`.
