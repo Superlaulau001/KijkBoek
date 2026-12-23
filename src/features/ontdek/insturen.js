@@ -14,5 +14,5 @@ export function drawTalent() {
   openScherm({ titel: t('ontdek.talent') }, `<p class="small">${t('ontdek.talentSheet.sub')}</p>
   ${sectieKop(t('ontdek.talentSheet.krijgKop'))}${li('krijg')}
   ${sectieKop(t('ontdek.talentSheet.vraagKop'))}${li('vraag')}
-  <p class="small">${t('ontdek.talentSheet.binnenkort')}</p>`);
+  <p class="small">${t('ontdek.talentSheet.binnenkort')}</p>`, { smal: true });
 }

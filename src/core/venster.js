@@ -7,8 +7,8 @@
 import { flags } from '../flags.js';
 import { esc } from './format.js';
 
-/** blok: items per blok (veelvoud van 12: elk blok is een eigen raster, dus rijen van 2, 3 of 4 posters blijven heel; met 32
- *  stond er na elke 32 films een gat in de rijen van drie). marge: zoveel schermhoogtes boven en onder
+/** blok: items per blok. Een veelvoud van 3, 4, 6 en 8: zoveel posters staan er op een telefoon, tablet en laptop naast elkaar, en zo blijft elke
+ *  rij heel (met 32 stond er na elke 32 films een gat in de rijen van drie). marge: zoveel schermhoogtes boven en onder
  *  het scherm staan de blokken klaar. perKeer: zoveel nieuwe blokken per keer onderaan (de rest het volgende beeld). */
 export const VENSTER = { blok: 24, marge: 1.5, perKeer: 2 };
 

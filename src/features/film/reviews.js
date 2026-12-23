@@ -74,9 +74,9 @@ export function drawReviews(desc) {
   const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
   const tmdbFout = !!(st && st.err && !st.items.length), fout = tmdbFout || !!(g && g.fout && !gebruikers.length);
   if (!eigen.length && !gebruikers.length && !(st && st.items.length)) {
-    if (laden) { desc.wasLoading = true; openScherm(head, '<div class="revs">' + skelet(3) + '</div>'); return }
-    if (fout) { openScherm(head, `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`); return }
-    openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`); return;
+    if (laden) { desc.wasLoading = true; openScherm(head, '<div class="revs">' + skelet(3) + '</div>', { smal: true }); return }
+    if (fout) { openScherm(head, `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, { smal: true }); return }
+    openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, { smal: true }); return;
   }
   const weg = st ? tmdbVerborgen(st.items.map(r => r.id).filter(Boolean), hertekenVoor(id)) : new Set();   // verborgen (S6)
   if (st) st.filmId = id;
@@ -90,7 +90,7 @@ export function drawReviews(desc) {
     ${g && g.fout ? `<p class="small">${t('reviews.onderFilmFout')}</p>` : ''}
     ${tmdbFout ? `<p class="small">${t('film.revFout')}</p>` : ''}
     ${st && st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
-    ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`);
+    ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`, { smal: true });
   // "Lees verder" alleen tonen als de tekst echt is ingekort
   requestAnimationFrame(() => document.querySelectorAll('#panel .rev').forEach(r => { const p = r.querySelector('.rt'), b = r.querySelector('[data-act=revopen]'); if (p && b && p.scrollHeight <= p.clientHeight + 2) b.remove() }));
 }

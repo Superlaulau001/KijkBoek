@@ -60,6 +60,9 @@ account en een telefoon, staan in `../tabbladen.mjs` (Chrome).
 
 `adressen.mjs` werkt net zo, en kijkt naar de adressen en de terugknop (alle situaties: `../adressen.mjs`). Het gedeelde deel staat in `draai.mjs`.
 
+`foto.mjs` (met `foto.swift`) maakt foto's van alle schermen; uitleg in de [rooktest](../README.md). Hij zet een doorgeefluik voor de dev-server, dat Supabase en de
+posters nabootst. Daarom gaat er niets naar buiten.
+
 ## Uitkomsten lezen
 
 - `vast` geeft aan hoe lang de pagina vastzat. Elke 20 ms tikt er een klok; een tik die meer dan 50 ms te laat komt, is een hapering.

@@ -1,0 +1,10 @@
+// De app op fillem.nl, vanaf de lancering (docs/plan-website.md, stap 7). Tot dan staat daar 'Fillem komt eraan' (website/komt-eraan): dezelfde
+// site bij Cloudflare, dus omzetten is alleen de instellingen van het bouwen veranderen. Hoe dat gaat: website/README.md, 'De lancering'.
+{
+  "name": "fillem",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../../dist", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "fillem.nl", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

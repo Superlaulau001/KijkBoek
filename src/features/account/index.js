@@ -1,11 +1,13 @@
 // Feature account (fase 1, flags.accounts): de inlogpoort (#poort) en het stuk 'Account' in Instellingen.
 // De sessie zelf (inloggen, sync, uitloggen) staat in core/sessie.js; deze feature is alleen het gezicht ervan.
 import './style.css';
+import './groot.css';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker, vraagZeker } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { opPoort, poortDicht, bijUitloggen } from '../../core/sessie.js';
+import { isNative } from '../../core/platform.js';
 import { registerLaag, genavigeerd } from '../../core/router.js';
 import { topS, keepTop, closeSheet, sluitLagen } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -17,7 +19,7 @@ import { hertekenInstellingen } from '../instellingen/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
-import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPrivacy, sluitPrivacy } from './screen.js';
+import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPagina, sluitPrivacy } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -42,10 +44,11 @@ async function opVersturen(e) {
 }
 
 if (flags.accounts) {
-  opPoort(() => { sluitLagen(); closeSheet(); beginPoort(); tekenPoort() });
+  // op de website eerst de welkomstpagina (flags.welkom), behalve als je al was ingelogd en alleen je sessie kwijt bent
+  opPoort(({ kwijt } = {}) => { sluitLagen(); closeSheet(); beginPoort(flags.welkom && !isNative() && !kwijt ? 'welkom' : 'inloggen'); tekenPoort() });
   bijUitloggen(() => legKlaar(null));
-  // de terugknop van de browser: van 'Account maken' terug naar inloggen, en het privacybeleid dicht (op de poort of in Instellingen)
-  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== 'inloggen', sluit: () => naarScherm('inloggen') });
+  // de terugknop van de browser: van 'Account maken' terug naar waar je begon, en het privacybeleid dicht (op de poort of in Instellingen)
+  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== P.basis, sluit: () => naarScherm(P.basis) });
   registerLaag('poort-privacy', { poort: true, open: () => P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
   registerLaag('privacy', { open: () => !P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
@@ -85,7 +88,8 @@ if (flags.accounts) {
       await gooiGeweigerdWeg();
       hertekenInstellingen(); toast(t('account.geweigerdWeggegooid'));
     },
-    poortPrivacy() { toonPrivacy(); genavigeerd() },
+    poortPrivacy() { toonPagina('privacy', t('account.privacyLink')); genavigeerd() },
+    poortVoorwaarden() { toonPagina('voorwaarden', t('welkom.voorwaarden')); genavigeerd() },
     poortPrivacyDicht: dicht,
     async uitloggen() {
       if (watLoopt()) return;   // twee keer tikken: één keer uitloggen

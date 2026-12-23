@@ -81,3 +81,10 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Mijn gegevens downloaden**: een bestand met alles wat de app over je bewaart (AVG).
 - **Backup**: alleen voor de ontwikkelaar tijdens het bouwen. Gebruikers maken nooit zelf een backup; hun gegevens
   staan automatisch in hun account.
+
+## De website
+
+- **Testversie**: de app op `test.fillem.nl`, met altijd een **slot** ervoor. Dat is de inlog van Cloudflare; pas daarna zie je Fillem.
+- **Welkomstpagina**: wat je op de website ziet als je nog niet bent ingelogd. Bestaat niet in de iOS-app.
+- **Noodknop**: een schakelaar op afstand die meteen werkt. Er zijn er twee: `websiteDicht` (de website toont alleen nog 'Fillem is even dicht') en
+  `tmdbUit` (alle gegevens van TMDB weg).

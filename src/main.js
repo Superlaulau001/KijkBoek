@@ -7,6 +7,7 @@ import './styles/base.css';
 import './ui/ui.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './styles/opening.css';
+import './styles/groot.css';   // tablet en laptop; per onderdeel staat de rest in zijn eigen groot.css
 import { eersteScherm } from './core/adres.js';   // vóór de features: hij wil weten waar je was voordat de inlogpoort alles sluit
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
@@ -19,7 +20,7 @@ import { registerRoute, navigate, genavigeerd } from './core/router.js';
 import { registerAttrs, listen } from './core/actions.js';
 import { bewaakTikken } from './core/tik.js';
 import { S, goTab } from './core/shell.js';
-import { initSheetSwipe } from './core/sheets.js';
+import { initSheetSwipe } from './core/sheet-veeg.js';
 import { orient } from './core/viewport.js';
 import { T } from './core/tmdb/client.js';
 import { META, loadMetaCache, startBewaarRegel, refreshWatchlist, tmdbRustig } from './core/tmdb/meta.js';
@@ -31,10 +32,12 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
+import { startMuis } from './core/muis.js';
 import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
 import { haalVlaggen } from './core/opafstand.js';
+import { isDicht, blijfDicht, gaDicht, bewaakVlaggen } from './core/dicht.js';
 import { flags } from './flags.js';
 
 meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
@@ -55,6 +58,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
 let eerst = null;   // op de website wacht de spoel hier nog even op: het inlogscherm
 /** → '' als alles er staat, of wat er misging (core/storing.js). */
 async function open() {
+  if (isDicht()) { eerst = Promise.resolve(); blijfDicht().catch(e => console.warn('Kijken of de website weer open is mislukt:', e)); return '' }   // website: de noodknop staat aan
   let klaar = wacht('opslag');
   const st = await store.init({ onBlocked: () => toonStoring('tabbladen') });
   klaar(); klaar = wacht('tmdb-cache');
@@ -65,13 +69,11 @@ async function open() {
   eersteScherm(); orient();
   klaar(); punt('eerste scherm');
   const sessie = startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
-  // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
+  // vlaggen op afstand (alleen met flags.accounts): de noodknoppen meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});
-  haalVlaggen({
-    bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
-    bijBijwerken: () => toast(t('ui.werkBij'))
-  });
+  const seintjes = { bijDicht: gaDicht, bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) } };
+  haalVlaggen({ ...seintjes, bijBijwerken: () => toast(t('ui.werkBij')) }); bewaakVlaggen(seintjes);
   if (flags.accounts && !onthoudenAccount()) eerst = sessie;
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
@@ -85,6 +87,7 @@ open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
+startMuis();   // website: pijlen bij rijen, en de pagina rollen met het toetsenbord
 startStatusbalk().catch(() => {});   // iOS-app: lichte tekst in de statusbalk
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)

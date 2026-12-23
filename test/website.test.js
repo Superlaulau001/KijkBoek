@@ -10,12 +10,15 @@ const lees = (p, soort = 'utf8') => readFileSync(new URL('../' + p, import.meta.
 const jsonc = p => JSON.parse(lees(p).replace(/("(?:[^"\\]|\\.)*")|\/\/.*$/gm, '$1'));
 const PAGINA = 'website/komt-eraan/pagina/';
 
-test('twee losse sites, en geen adres zonder slot', () => {
-  const testversie = jsonc('wrangler.jsonc'), straks = jsonc('website/komt-eraan/wrangler.jsonc');
+test('de testversie, de pagina van nu en die van de lancering: elk hun eigen plek, en geen extra adressen', () => {
+  const testversie = jsonc('wrangler.jsonc'), straks = jsonc('website/komt-eraan/wrangler.jsonc'), live = jsonc('website/live/wrangler.jsonc');
   assert.equal(testversie.name, 'fillem-test'); assert.equal(testversie.assets.directory, './dist');
   assert.equal(straks.name, 'fillem'); assert.equal(straks.assets.directory, './pagina');
   assert.deepEqual([testversie, straks].map(s => s.routes), [[{ pattern: 'test.fillem.nl', custom_domain: true }], [{ pattern: 'fillem.nl', custom_domain: true }]]);
-  for (const s of [testversie, straks]) { assert.equal(s.workers_dev, false, 'workers.dev heeft geen slot'); assert.equal(s.preview_urls, false, 'proefversies ook niet'); assert.equal(s.main, undefined, 'er draait geen code'); assert.equal(s.assets.not_found_handling, 'single-page-application') }
+  // de lancering vervangt 'Fillem komt eraan' op dezelfde plek, met de gebouwde app (het pad geldt vanaf de map van dat bestand)
+  assert.deepEqual([live.name, live.routes], [straks.name, straks.routes]); assert.equal(new URL(live.assets.directory, 'file:///website/live/').pathname, '/dist');
+  assert.match(JSON.parse(lees('package.json')).scripts['website:live'], /RELEASE=website/, 'zonder voorbeelden en testknoppen');
+  for (const s of [testversie, straks, live]) { assert.equal(s.workers_dev, false, 'workers.dev heeft geen slot'); assert.equal(s.preview_urls, false, 'proefversies ook niet'); assert.equal(s.main, undefined, 'er draait geen code'); assert.equal(s.assets.not_found_handling, 'single-page-application') }
 });
 
 test('de functie tmdb laat beide adressen toe', () => {
@@ -31,7 +34,7 @@ test('regels voor de host: dezelfde beveiliging als in de app, en niet in een ka
 });
 
 test('pagina\'s zonder script erin: dat laten de beveiligingsregels niet toe', () => {
-  assert.doesNotMatch(lees('public/privacy.html'), /<script(?![^>]*src=)|\son[a-z]+="/);
+  for (const p of ['public/privacy.html', 'public/voorwaarden.html']) assert.doesNotMatch(lees(p), /<script(?![^>]*src=)|\son[a-z]+="/, p);
   assert.doesNotMatch(lees(PAGINA + 'index.html'), /<script|<style|\sstyle=|\son[a-z]+="/);
 });
 

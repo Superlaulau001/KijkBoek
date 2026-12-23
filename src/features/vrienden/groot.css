@@ -1,0 +1,30 @@
+/* Vrienden op een groot scherm (styles/groot.css). Activiteiten: kaarten naast elkaar, met alle beelden even hoog. Op een laptop staan je gesprekken
+   en groepen links (--lijst breed), en wat je opent staat ernaast (naast.js). */
+@media (min-width: 700px) {
+  html.groot #main > #v-sociaal { --zij: 32px; }
+  html.groot .vdelen.hscroll { gap: 8px; padding: 18px var(--zij) 6px; }
+  html.groot .vdelen button { flex: none; } html.groot .vdelen button > span { padding-inline: 13px; }
+  html.groot .vkop { padding: 22px var(--zij) 0; }
+  html.groot :is(.vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag) { max-width: 680px; margin: 12px var(--zij) 0; }
+
+  html.groot .vdeel:has(> .vact) { display: grid; grid-template-columns: repeat(auto-fill, minmax(312px, 1fr)); align-items: start; gap: 34px 26px; padding: 14px var(--zij) 0; }
+  html.groot .vdeel > :is(.vmeer, .vvoorbeeld) { grid-column: 1 / -1; } html.groot .vmeer { padding: 0; }
+  html.groot .vact { margin: 0; } html.groot .vakop { padding: 0 0 11px; } html.groot .vaonder { padding: 12px 0 0; }
+  html.groot .vabeeld .po, html.groot .vabeeld.laag .po { aspect-ratio: 16 / 10; border-radius: 10px; }
+  html.groot .vastrook { display: flex; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; } html.groot .vastrook .po { flex: none; width: auto; height: 100%; }
+  html.groot .vleeg { padding-top: 110px; }
+
+  /* Samen: een kolom, dus niets loopt nog door tot de rand */
+  html.groot .cirkels { margin-inline: 0; }
+  html.groot :is(.swie, .sraadt).hscroll { margin-inline: 0; padding-inline: 0; }
+  html.groot .cirkels svg { max-width: 560px; margin: 0 auto; }
+  html.groot .srelatie .btn { flex: none; min-width: 180px; }
+}
+@media (min-width: 1100px) {
+  html.groot #main > #v-sociaal { --zij: 24px; }
+  html.groot #v-sociaal:has(> .vkies) > :not(.vkies, .vo) { width: var(--lijst); } html.groot #v-sociaal:has(> .vkies) > :is(.vmeld, .md-geschorst, .rv-vraag) { width: auto; max-width: calc(var(--lijst) - 2 * var(--zij)); }
+  html.groot .vdelen.hscroll { gap: 4px; } html.groot .vdelen button > span { padding-inline: 10px; }   /* zo passen ze precies boven de lijst, en blijven ze in elk deel op hun plek */
+  html.groot .vkies { position: fixed; inset: 0 0 0 calc(var(--menu) + var(--lijst)); display: grid; place-content: center; justify-items: center; border-left: 1px solid var(--kleur-lijn); color: var(--kleur-tekst-zacht); font-size: 1.125rem; }
+  html.groot .vkies svg { width: 56px; height: 56px; color: var(--kleur-rand); } html.groot .vkies p { margin: 14px 0 0; }
+  html.naast .vkies { visibility: hidden; }
+}

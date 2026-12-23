@@ -1,6 +1,6 @@
 // De losse zegel wegslepen: pak hem ergens op de poster en trek hem omlaag, dan kom je weer op het vel.
 // Alles gaat met je vinger mee. Ver genoeg of snel genoeg losgelaten: hij glijdt het scherm uit. Anders veert hij terug.
-import { VEEG_DREMPEL } from '../../core/sheets.js';
+import { VEEG_DREMPEL } from '../../core/sheet-veeg.js';
 
 const ERBOVEN = 24;    // je pakt hem overal op de zegel vast, en tot zoveel pixels erboven, want je mikt niet precies
 const VER = 110, SNEL = .35, KORT = 24;   // zoals een venster omlaag vegen (core/sheets.js)

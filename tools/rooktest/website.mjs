@@ -7,7 +7,7 @@ import { startChrome, sleep } from './tabbladen-chrome.mjs';
 
 const alleen = (process.argv.find(a => a.startsWith('--alleen=')) || '').split('=')[1]?.toLowerCase() || '';
 const host = await startHost(), { opstelling, sluit } = await startChrome(host.url);
-setTimeout(() => { console.log('\nTOTALE TIMEOUT (90 s), gestopt.'); sluit().then(() => process.exit(1)) }, 90e3).unref();
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (110 s), gestopt.'); sluit().then(() => process.exit(1)) }, 110e3).unref();
 const gelijk = (wat, echt, moet) => { if (JSON.stringify(echt) !== JSON.stringify(moet)) throw new Error(`${wat}: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`) };
 
 // [breed, hoog] van het venster en van het scherm eromheen, en of het een telefoon is
@@ -60,7 +60,7 @@ proef('Service worker: zonder internet opent elk adres van de app, en het privac
   host.uit(true);
   await A.laad('film/603'); gelijk('zonder internet: een film', await A.ev(`return [location.pathname,!$('#sheet').hidden]`), ['/film/603', true]);
   await A.laad('profiel/films'); gelijk('zonder internet: je films', await A.ev(`return [location.pathname,!$('#v-profiel').hidden]`), ['/profiel/films', true]);
-  for (const p of ['privacy', 'privacy.html']) { await A.laad(p, true); gelijk('zonder internet: het privacybeleid op /' + p, await A.ev(wat), ['Privacy Policy – Fillem', false]) }
+  for (const [p, titel] of [['privacy', 'Privacy Policy'], ['privacy.html', 'Privacy Policy'], ['voorwaarden', 'Terms of Use']]) { await A.laad(p, true); gelijk('zonder internet: de pagina op /' + p, await A.ev(wat), [titel + ' – Fillem', false]) }
   await A.laad('bestaat/niet'); gelijk('zonder internet: een onbekend adres', await A.ev(`return !!$('#panel [data-act="naarStart"]')`), true); host.uit(false);
 });
 
@@ -82,6 +82,17 @@ proef('De testversie: is het slot verlopen, dan zie je het slot en daarna de nie
   await A.laad(test); await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller)`); gelijk('gewoon open', await A.ev(`return document.title`), 'Fillem');
   host.slot(true); await A.laad(test); for (let i = 0; i < 40 && await A.ev(`return document.title`).catch(() => '') !== 'Het slot'; i++) await sleep(100); gelijk('het slot', await A.ev(`return document.title`), 'Het slot');
   host.slot(false); await A.laad(test); gelijk('weer open', await A.ev(`return [document.title,!!$('#tabs')]`), ['Fillem', true]);
+});
+
+proef('De noodknop: de website gaat dicht, ook in een tabblad dat open stond, en daarna gewoon weer open', { account: true }, async ({ A, wereld }) => {
+  const aan = zet => { wereld.vlaggen = wereld.vlaggen.filter(v => v.naam !== 'websiteDicht').concat({ naam: 'websiteDicht', aan: zet, waarde: null }) };
+  const dicht = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#intro'))`, terugKomen = `for(const s of ['hidden','visible']){Object.defineProperty(document,'visibilityState',{value:s,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}`;
+  aan(true); await A.ev(`const t=Date.now;Date.now=()=>t()+11*60e3;${terugKomen}`); await sleep(500); await A.klaar(); await A.ev(dicht);
+  gelijk('het blad', await A.ev(`return [$('#poort h1').textContent,!!$('#poort .btn'),$('#tabs').inert,location.pathname]`), ['Fillem is closed for a moment', false, true, '/']);
+  // de app is echt niet opgestart: er gaat alleen een vraag naar de vlaggen uit
+  await A.ev(`window.__net=[];const f=window.fetch;window.fetch=(...a)=>{window.__net.push(String(a[0]?.url||a[0]).replace(/^.*\\/v1\\//,''));return f(...a)}`); await A.ev(terugKomen); await sleep(400); gelijk('verzoeken', await A.ev(`return window.__net.map(x=>x.split('?')[0])`), ['app_vlaggen']);
+  await A.ev(`click('#poort [data-act="poortVoorwaarden"]')`); gelijk('de voorwaarden zijn te lezen', await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe')?.contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Terms of Use – Fillem'); await A.ev(`click('.poort-privacy [data-act="poortPrivacyDicht"]')`);
+  await A.herlaad(); await A.ev(dicht); aan(false); await A.ev(terugKomen); await sleep(500); await A.klaar(); gelijk('weer open', await A.ev(`await tot(()=>$('#poort').hidden&&!$('#v-zoek').hidden);return $('#tabs').inert`), false);
 });
 
 proef('Installeren kan: het manifest klopt', {}, async ({ A }) => {

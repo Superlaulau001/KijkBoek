@@ -7,6 +7,7 @@ import { svg } from '../../ui/icon.js';
 import { poster, phHtml } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
 import { leegHtml, standHtml, laadFout } from '../vrienden/stand.js';
+import { bovenaan } from '../vrienden/naast.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const tekst = b => (b.van.jij ? b.tekst : maskeer(b.tekst));
@@ -42,9 +43,9 @@ export const verzoekenHtml = () => { const v = bron().verzoeken(); return v.leng
 
 /** De rijen: wat ongelezen is, dan open verzoeken, dan de rest (alles nieuwste eerst). */
 function lijstHtml(rest) {
-  const s = bron().gesprekken(), nieuw = s.lijst.filter(l => l.ongelezen), v = bron().verzoeken();
+  const s = bron().gesprekken(), nieuw = s.lijst.filter(bovenaan), v = bron().verzoeken();
   if (s.stand !== 'ok') return { ...s, n: 0 };
-  const rijen = [...nieuw.map(rijHtml), ...v.map(verzoekHtml), ...(rest ? s.lijst.filter(l => !l.ongelezen).map(rijHtml) : [])];
+  const rijen = [...nieuw.map(rijHtml), ...v.map(verzoekHtml), ...(rest ? s.lijst.filter(l => !bovenaan(l)).map(rijHtml) : [])];
   return { stand: 'ok', n: rijen.length, html: `<ul class="vrijen">${rijen.join('')}</ul>` };
 }
 

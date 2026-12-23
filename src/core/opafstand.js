@@ -2,7 +2,8 @@
 // - Bij het laden van deze module gelden de laatst bekende waarden (kb-vlaggen). main.js importeert dit bestand als
 //   eerste, zodat alle andere modules de bijgewerkte flags al zien (veel modules lezen flags bij het laden).
 // - Na het eerste scherm haalt haalVlaggen() de nieuwe waarden op en bewaart ze: die gelden vanaf de volgende start.
-//   Twee uitzonderingen gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js) en min_versie ('Werk de app bij').
+//   Drie uitzonderingen gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js), websiteDicht (noodknop van de website, core/dicht.js) en
+//   min_versie ('Werk de app bij').
 // - Alleen vlaggen die in src/flags.js staan. Wat commercieel is of alleen voor tijdens het bouwen, kan op afstand
 //   alleen uit, nooit aan (ALLEEN_UIT).
 import { flags } from '../flags.js';
@@ -52,9 +53,9 @@ pasToe(bewaardeRijen());
 
 /**
  * Nieuwe waarden ophalen (alleen met accounts: dan is er een Supabase-client; app_vlaggen mag ook zonder inloggen).
- * bijTmdbUit(): de noodknop staat (nu) aan. bijBijwerken(): deze versie is te oud. → de rijen, of null (offline e.d.)
+ * bijTmdbUit(), bijDicht(): die noodknop staat (nu) aan. bijBijwerken(): deze versie is te oud. → de rijen, of null (offline e.d.)
  */
-export async function haalVlaggen({ bijTmdbUit, bijBijwerken } = {}) {
+export async function haalVlaggen({ bijTmdbUit, bijDicht, bijBijwerken } = {}) {
   if (!flags.accounts) return null;
   let rijen;
   try { rijen = await (await supabase()).leesVlaggen() } catch (e) { rijen = null }
@@ -62,8 +63,9 @@ export async function haalVlaggen({ bijTmdbUit, bijBijwerken } = {}) {
   // `accounts` kan op afstand niet uit: dan had iedereen een lege app, en was hij ook niet meer aan te zetten (deze functie doet dan niets)
   rijen = rijen.filter(r => !r || r.naam !== 'accounts');
   bewaar(rijen);
-  const uit = rijen.find(r => r && r.naam === 'tmdbUit');
-  if (uit && uit.aan === true && bijTmdbUit) bijTmdbUit();
+  const aan = naam => rijen.some(r => r && r.naam === naam && r.aan === true);
+  if (aan('tmdbUit') && bijTmdbUit) bijTmdbUit();
+  if (aan('websiteDicht') && bijDicht) bijDicht();
   if (moetBijwerken(rijen) && bijBijwerken) bijBijwerken();
   return rijen;
 }

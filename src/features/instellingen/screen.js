@@ -39,7 +39,7 @@ export function drawSettings(desc) {
   ${kv(t('instellingen.lijsten'), o.lijsten)}
   ${settingsParts('rijen', desc)}
   ${kv(t('instellingen.opslag'), o.reserve ? t('instellingen.opslagReserve') : t('instellingen.opslagToestel'), ' id="pers"')}
-  ${kv(t('instellingen.scherm'), o.scherm, ' style="font-weight:500;font-size:13px"')}
+  ${kv(t('instellingen.scherm'), o.scherm, ' style="font-weight:500;font-size:var(--tekst-xs)"')}
   </div>
   ${settingsParts('acties', desc)}
   ${sectieKop(t('instellingen.taalKop'))}
@@ -57,7 +57,7 @@ export function drawSettings(desc) {
   ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
   <div class="acts">${button({ label: wisTekst(desc), act: 'wipe', variant: 'dng', attrs: bezigAttrs('wissen') })}</div>
   ${metAccount() ? `<p class="small">${t('instellingen.wissenAccountUitleg')}</p>` : ''}
-  <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`);
+  <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`, { smal: true });
   isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
 }
 
@@ -66,5 +66,5 @@ export function drawServices() {
   const lijst = dienstKeuzes();
   const leeg = st === 'uit' ? t('instellingen.tmdbUit') : st === 'offline' ? t('instellingen.dienstenOffline') : t('instellingen.dienstenLaden');
   openScherm({ titel: t('instellingen.dienstenTitel') }, `<p class="small">${t('instellingen.dienstenSub')}</p>
-  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}" aria-pressed="${p.aan}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small">${leeg}</p>`}`);
+  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}" aria-pressed="${p.aan}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small">${leeg}</p>`}`, { smal: true });
 }

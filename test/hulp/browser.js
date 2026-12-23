@@ -18,7 +18,7 @@ const element = () => ({
 const elementen = new Map();
 globalThis.document = {
   querySelector: s => elementen.get(s) || elementen.set(s, element()).get(s), querySelectorAll: () => [], addEventListener() {},
-  body: element(), documentElement: { lang: 'nl', dataset: {}, style: {} }, visibilityState: 'visible', activeElement: null
+  body: element(), documentElement: { lang: 'nl', dataset: {}, style: {}, classList: element().classList }, visibilityState: 'visible', activeElement: null
 };
 globalThis.MutationObserver = class { observe() {} };
 globalThis.requestAnimationFrame = () => 0;

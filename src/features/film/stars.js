@@ -7,7 +7,7 @@ import { cijferBij, halveBij, vulSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 import { cur, clampRating } from './logic.js';
 import { feedback } from '../../core/feedback/index.js';
-import { VEEG_DREMPEL } from '../../core/sheets.js';
+import { VEEG_DREMPEL } from '../../core/sheet-veeg.js';
 
 export function paintStars(v) {
   const row = $('#srow'); if (!row) return;

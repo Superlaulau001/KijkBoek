@@ -66,10 +66,10 @@ function lijktHtml(m) {
 
 /** Welke gegevens van TMDB er in beeld staan: het moment van ophalen, 'mis' (ophalen lukt echt niet) of '' (nog bezig). */
 export function detailStaat(id) { const m = META.get(id); return m?.full ? String(m.at || 0) : hasFailed(id) ? 'mis' : '' }
-/** Alles onder je kijkbeurten. data-full: detailStaat (verandert die, dan tekent refreshFilm dit deel opnieuw) */
+/** Alles onder je kijkbeurten; op een groot scherm staan de twee delen ergens anders (groot.css). data-full: detailStaat (verandert die, dan tekent refreshFilm dit deel opnieuw) */
 export function detailHtml(c) {
   const { f } = c, m = f.custom ? null : META.get(f.id), full = !!(m && m.full), staat = detailStaat(f.id);
-  if (f.custom) return `<div id="fdet">${doeHtml(c, null)}</div>`;
-  if (full && T.key) return `<div id="fdet" data-full="${staat}">${overHtml(c, m)}${doeHtml(c, m)}${lijktHtml(m)}</div>`;
-  return `<div id="fdet" data-full="${staat}">${doeHtml(c, m)}<p class="small">${!T.key ? t('film.tmdbUit') : staat === 'mis' ? t('film.geenGegevens') : navigator.onLine ? t('film.detailsLaden') : t('film.detailsOffline')}</p></div>`;
+  if (f.custom) return `<div id="fdet"><div class="fover">${doeHtml(c, null)}</div></div>`;
+  if (full && T.key) return `<div id="fdet" data-full="${staat}"><div class="fover">${overHtml(c, m)}${doeHtml(c, m)}</div><div class="flijk">${lijktHtml(m)}</div></div>`;
+  return `<div id="fdet" data-full="${staat}"><div class="fover">${doeHtml(c, m)}<p class="small">${!T.key ? t('film.tmdbUit') : staat === 'mis' ? t('film.geenGegevens') : navigator.onLine ? t('film.detailsLaden') : t('film.detailsOffline')}</p></div></div>`;
 }

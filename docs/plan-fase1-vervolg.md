@@ -107,7 +107,7 @@ Uitgewerkt in `plan-fase1.md` ('TMDB via de server' en 'Uit de TMDB-check').
 - **B2** Edge Function `supabase/functions/tmdb` (logica in `functie.js`, `regels.js`, `compact.js`): alleen ingelogd
   (`getClaims`), vaste lijst paden en parameters, token als `Authorization: Bearer`, bundel tot 20, eerst de cache.
   Filmdetails compact; geldigheid: zonder extra's precies `verversNa(id)` (120–150 dagen, gelijk met de app), met
-  extra's (streaming, cast) 6 dagen, de rest 6 uur. CORS alleen voor de iOS-app, de dev-server en GitHub Pages.
+  extra's (streaming, cast) 6 dagen, de rest 6 uur. CORS alleen voor de iOS-app, de dev-server en de website (fillem.nl en test.fillem.nl; het GitHub-adres is eruit).
   `config.jsonc`: `verify_jwt` uit voor `tmdb` (de functie controleert zelf). 14 tests.
 - **B3** `core/tmdb/client.js` achter `flags.tmdbServer` (uit): ingelogd → gebundeld naar de functie
   (`core/tmdb/bundel.js`), anders rechtstreeks zoals nu. De app neemt de ophaaldatum van de server over (`_at` →

@@ -7,6 +7,7 @@ import { IMG } from '../../core/tmdb/images.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { docOf, lastDate, titelVan } from '../../core/films.js';
 import { onMyServices } from '../../core/diensten.js';
+import { isGroot } from '../../core/groot.js';
 import { saveBar, hideSaveBar } from '../../core/savebar.js';
 import { toast } from '../../core/toast.js';
 import { svg } from '../../ui/icon.js';
@@ -37,11 +38,11 @@ export function bigPoster(id, title, size = 'w185') {
   return phHtml(title, false);
 }
 
-/** Breed beeld uit een film; anders het affiche (bijgesneden) of een vlak met de eerste letter. */
-export function breedBeeld(id, title, { custom = false, maat = 'w780' } = {}) {
+/** Breed beeld uit een film; anders het affiche (bijgesneden) of een vlak met de eerste letter. doek = op een groot scherm staat het heel breed in beeld. */
+export function breedBeeld(id, title, { custom = false, maat = 'w780', doek = false } = {}) {
   if (custom || !T.key) return phHtml(title, true);
   const m = META.get(id); want(id, false);
-  if (m?.b || m?.p) return `<span class="po">${pimg(m.b || m.p, maat)}</span>`;
+  if (m?.b || m?.p) return `<span class="po">${pimg(m.b || m.p, doek && m.b && isGroot() ? 'w1280' : maat)}</span>`;
   return laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, true);
 }
 

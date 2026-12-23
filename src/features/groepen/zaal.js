@@ -24,7 +24,7 @@ function doek(s) {
   const f = s?.film, tekst = s?.prive ? tk('prive', { naam: s.wie.naam }) : s && !f ? tk(s.wie.jij ? 'jijNiets' : 'niets', { naam: s.wie.naam }) : '';
   if (!f) return `<div class="gdoek dicht"><p>${esc(tekst)}</p></div>`;
   const zin = f.citaat && (s.wie.jij ? f.citaat : maskeer(f.citaat)), titel = titelBij(f);
-  const binnen = `${breedBeeld(f.filmId, titel, { custom: f.custom })}${zin ? `<span class="gzin"><q class="citaat">${esc(zin)}</q></span>` : ''}`;
+  const binnen = `${breedBeeld(f.filmId, titel, { custom: f.custom, doek: true })}${zin ? `<span class="gzin"><q class="citaat">${esc(zin)}</q></span>` : ''}`;
   return opent(f) ? `<button class="gdoek" data-open="${f.filmId}" aria-label="${esc(t('chat.naarFilm', { t: titel }))}">${binnen}</button>` : `<div class="gdoek">${binnen}</div>`;
 }
 function regel(s) {

@@ -16,6 +16,7 @@ import { nakijken } from './venster.js';
 import { markeerGeladen, laadOpnieuw, posterMislukt } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen, rijStanden, zetRijen } from './tabstand.js';
 import { opOnline, opVoorgrond, isOnline } from './levensloop.js';
+import { opGroot } from './groot.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
 import { storingHtml } from './storing.js';
 import { registerActions } from './actions.js';
@@ -149,6 +150,8 @@ opOnline(() => {
   clearFailed(); wantAllDocs(); laadOpnieuw(); refreshTab(true); refreshSheet();
 });
 opVoorgrond(() => { if (isOnline()) laadOpnieuw() });   // iOS breekt af wat nog liep toen je wegging
+// venster groter of kleiner gemaakt, tablet gedraaid: er passen meer of minder kolommen
+opGroot(() => { if (zichtbaar) { markStale(...tabs().map(x => x.id)); render(false) } });
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de
    HTML: zo mag de Content-Security-Policy (tools/pwa-plugin.js) inline JavaScript helemaal verbieden. */

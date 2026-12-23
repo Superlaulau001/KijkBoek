@@ -8,6 +8,7 @@ import { t, lang } from '../../core/i18n/index.js';
 import { bovenlaag } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
+import { welkomHtml } from '../welkom/screen.js';
 import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd, opTestproject, bestandKlaar } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
@@ -46,26 +47,28 @@ const SCHERM = {
 
 /** De poort tekenen (of opnieuw, bij een ander scherm). */
 export function tekenPoort() {
-  const el = $('#poort'); el.hidden = false; P.open = true;
+  const el = $('#poort'), welkom = P.scherm === 'welkom'; el.hidden = false; P.open = true;
+  bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
+  el.setAttribute('aria-label', t(welkom ? 'welkom.label' : 'account.poortLabel')); el.scrollTop = 0;
+  if (welkom) { el.innerHTML = welkomHtml(); return }
   el.innerHTML = `<form class="poort-kaart" id="p-form" novalidate>
-    <h1 class="mq">${esc(APP_NAME)}</h1>
+    <h1 class="mq">${P.basis === 'welkom' ? `<button type="button" data-poort="welkom">${esc(APP_NAME)}</button>` : esc(APP_NAME)}</h1>
     <h2>${t('account.kop.' + P.scherm)}</h2>
     ${P.scherm === 'inloggen' ? `<p class="poort-uitleg">${t('account.waarom')}</p>` : ''}
     ${SCHERM[P.scherm]()}
   </form>`;
-  bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
   const eerste = el.querySelector(P.email && P.scherm !== 'registreren' ? 'input:not([name=email])' : 'input');
   if (eerste && !matchMedia('(pointer:coarse)').matches) eerste.focus();   // op de telefoon geen toetsenbord ongevraagd
 }
 
-/** Het privacybeleid binnen de app, over alles heen (in de iOS-app opent een link naar privacy.html geen Safari: dat adres bestaat alleen in
- *  de app). Vanaf de poort en vanuit Instellingen. */
-export function toonPrivacy() {
+/** Het privacybeleid of de voorwaarden binnen de app, over alles heen (in de iOS-app opent een link naar privacy.html geen Safari: dat adres
+ *  bestaat alleen in de app). Vanaf de poort en vanuit Instellingen. */
+export function toonPagina(pagina, naam) {
   if ($('.poort-privacy')) return;
   const terug = focusKnop();
-  document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(t('account.privacyLink'))}">
+  document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(naam)}">
     <div class="poort-privacy-balk">${button({ label: t('account.sluiten'), act: 'poortPrivacyDicht' })}</div>
-    <iframe src="/privacy.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(t('account.privacyLink'))}"></iframe></div>`);
+    <iframe src="/${pagina}.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(naam)}"></iframe></div>`);
   $('.poort-privacy').__terug = terug; bovenlaag(true, 'privacy', sluitPrivacy); $('#poort').inert = true;
   if (terug) $('.poort-privacy button').focus();
 }

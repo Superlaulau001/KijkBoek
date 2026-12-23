@@ -8,8 +8,9 @@ import { getSheet, genavigeerd } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
-import { naarBesluit } from './stapel.js';
+import { naarBesluit, zelfdeScherm } from './stapel.js';
 import { werk } from './meting/index.js';
+import { isGroot, isLaptop, opGroot } from './groot.js';
 import { toast } from './toast.js';
 import { t } from './i18n/index.js';
 
@@ -47,8 +48,8 @@ export const bovenlaag = (aan, wie, sluit) => { if (aan) lagen.set(wie, sluit); 
 /** Alle eigen lagen dicht die zichzelf kunnen sluiten: de inlogpoort komt eroverheen, en na het inloggen moeten ze er niet nog staan. */
 export const sluitLagen = () => [...lagen.values()].forEach(sluit => sluit && sluit());
 
-/** De titel van het scherm is de naam van het venster (VoiceOver leest die voor). Ook aanroepen als alleen de titel verandert. */
-export function noemVenster() { const p = $('#panel'), k = p.querySelector('h1,h2,h3'); p.setAttribute('aria-label', k ? k.textContent.trim() : '') }
+/** Een schermlezer noemt een venster bij zijn kop. Zonder kop: 'dialoogvenster', en verder niets. Ook aanroepen als alleen de titel verandert. */
+export function noemVenster() { const p = $('#panel'), kop = p.querySelector('h1,h2,h3')?.textContent.trim(); if (kop) p.setAttribute('aria-label', kop); else p.removeAttribute('aria-label') }
 /** De focus het venster in: naar de titel. Gaf het scherm zelf al iets de focus, dan blijft dat zo. */
 function focusErin(p) {
   if (p.contains(document.activeElement)) return;
@@ -57,21 +58,56 @@ function focusErin(p) {
   k.focus({ preventScroll: true });
 }
 
-/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs}. kaal = over het hele scherm en zonder
+/* Een laptop heeft plek voor twee dingen. mag(desc) → true = dit scherm mag naast de lijst staan waar je het koos (een gesprek naast je gesprekken).
+   De lijst blijft dan gewoon werken, en wat je daar kiest komt in de plaats van wat er openstond. toon(desc) = dit staat er nu naast (of null). */
+const naasten = [], wortel = () => document.documentElement?.classList;
+export const registerNaast = (mag, toon) => { naasten.push({ mag, toon }); };
+const naastLijst = d => isLaptop() && !!d && naasten.some(n => n.mag(d));
+/** Staat er nu een scherm naast de lijst? */
+export const isNaast = () => stack.length > 0 && $('#sheet').classList.contains('naast');   // bij het sluiten houdt hij de klasse nog even, om op zijn plek te vervagen
+let uitLijst = false;   // was de laatste klik in de pagina zelf, en niet in het venster?
+document.addEventListener('click', e => { uitLijst = !!e.target.closest?.('#scroller') }, true);
+
+/* Op een groot scherm ligt een korte vraag als klein venster over de pagina waar je was (een film, een gesprek). Er is maar één #panel, dus die pagina zelf
+   schuift zolang in een tweede vak (.achter). Zo blijft ze te zien, en staat ze er na het sluiten weer precies zo, ook met wat je er net typte. */
+const paginas = new WeakSet();       // de schermen die de hele pagina vullen; de rest is een klein venster
+let achter = null, overgang = '';    // achter: {el, d, html}. overgang: hoe het nieuwe scherm in beeld komt (zie navAnim)
+const paginaIn = rij => rij.filter(d => paginas.has(d)).pop();
+function ruimAchter() { achter?.el.remove(); achter = null }
+
+/** Er komt een ander scherm in #panel. Twee films waarvan nog niets bekend is geven dezelfde html, terwijl de eerste intussen is bijgewerkt
+ *  (refreshFilm). Daarom begint een ander scherm altijd vers; anders bleven zijn poster en verhaal staan onder de titel van de tweede. */
+function wissel(p, d, klein) {
+  const html = p.__kbHtml; vergeetHtml(p); overgang = '';
+  if (achter?.d === d && !klein) { p.replaceChildren(...achter.el.childNodes); p.__kbHtml = achter.html; overgang = 'geen' }
+  else if (klein && paginas.has(getekend) && stack.includes(getekend)) {
+    ruimAchter(); const el = document.createElement('div'), y = p.scrollTop;
+    el.className = p.className + ' achter'; el.inert = true; el.append(...p.childNodes); $('#sheet').prepend(el); el.scrollTop = y;
+    achter = { el, d: getekend, html }; overgang = 'opkomst';
+  }
+  getekend = d;
+}
+
+/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs, smal}. kaal = over het hele scherm en zonder
  *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
-  const s = $('#sheet'), p = $('#panel');
+  const s = $('#sheet'), p = $('#panel'), d = topS(), klein = isGroot() && !opt.kaal, tabs = !!opt.tabs || (!!opt.kaal && isGroot());   // links is er altijd plek voor het menu
+  if (!d) return;   // intussen gesloten
+  if (opt.kaal) paginas.add(d); else paginas.delete(d);
+  const pagina = opt.kaal ? d : klein ? paginaIn(stack) : null, naast = naastLijst(pagina);
+  const ander = d !== getekend, a = focusKnop();   // a: alleen als je VoiceOver of een toetsenbord gebruikt
+  if (a && !p.contains(a)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
+  if (ander) { wissel(p, d, klein); a?.blur() }   // blur: de focus hoort bij het oude scherm
+  if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
-  p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '');
-  s.classList.toggle('met-tabs', !!opt.tabs); p.setAttribute('aria-modal', String(!opt.tabs));
-  $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
-  // Een ander scherm begint altijd vers. Twee films waarvan nog niets bekend is geven dezelfde html, terwijl de eerste intussen
-  // is bijgewerkt (refreshFilm): zonder dit bleven zijn poster en verhaal staan onder de titel van de tweede.
-  const ander = topS() !== getekend, a = focusKnop();   // a: alleen als je VoiceOver of een toetsenbord gebruikt
-  if (a && (s.hidden || sluitT)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
-  if (ander) { vergeetHtml(p); getekend = topS(); a?.blur() }   // blur: de focus hoort bij het oude scherm
-  if (zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html)) noemVenster();
-  eronder(true, !!opt.tabs);
+  p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '') + (opt.smal ? ' smal' : '');
+  s.classList.toggle('met-tabs', tabs); p.setAttribute('aria-modal', String(!tabs));
+  s.classList.toggle('naast', naast); s.classList.toggle('eerste', stack[0] === (pagina || d)); wortel()?.toggle('naast', naast);
+  naasten.forEach(n => n.toon(naast ? stack[0] : null));
+  $('#savebar').classList.toggle('insheet', !tabs);   // met tabbalk staat de melding gewoon daarboven
+  zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1 && !(klein && paginas.has(belowTop())))) + html);   // boven een pagina is het kruisje genoeg
+  noemVenster();
+  eronder(!naast || klein, tabs);
   if (s.hidden || sluitT) {
     // Ook als het vorige venster nog wegglijdt: dan komt het weer omhoog. Zonder dat verdween het nieuwe scherm meteen, terwijl
     // de pagina eronder uit bleef staan: niets reageerde meer tot je de app opnieuw startte.
@@ -84,10 +120,12 @@ export function openSheet(html, opt = {}) {
   if (ander && a) focusErin(p);
 }
 
+const NAV = ['navin', 'navback', 'opkomst'];
+/** Verder schuift van rechts in beeld, terug van links. Een klein venster over een pagina komt op, en de pagina erachter stond er al. */
 function navAnim(dir) {
-  const p = $('#panel'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  p.classList.remove('navin', 'navback'); void p.offsetWidth; p.classList.add(dir);
-  clearTimeout(navAnim.t); navAnim.t = setTimeout(() => p.classList.remove('navin', 'navback'), 460);
+  const p = $('#panel'); p.classList.remove(...NAV); if (overgang === 'geen' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  void p.offsetWidth; p.classList.add(overgang || dir);
+  clearTimeout(navAnim.t); navAnim.t = setTimeout(() => p.classList.remove(...NAV), 460);
 }
 
 /** Waar een scherm begint: bovenaan, of onderaan als het zelf desc.onder zet (een gesprek). */
@@ -95,6 +133,7 @@ const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
 
 /** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
 export function show(desc, { replace = false, fresh = false } = {}) {
+  if (uitLijst && topS() && isNaast() && naastLijst(desc)) { if (zelfdeScherm(topS(), desc)) return; fresh = true }
   showHooks.forEach(f => f());
   const was = [...stack], push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
@@ -113,7 +152,13 @@ export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
 
 /** Teken het bovenste sheet opnieuw. Is het intussen gesloten (een antwoord dat laat komt), dan is er niets te tekenen. */
-export function drawTop() { const d = topS(); if (!d) return; const klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
+export function drawTop() {
+  const d = topS(), heel = stack; if (!d) return;
+  // terug bij een klein venster: de pagina eronder is intussen weg, dus die eerst weer neerzetten
+  const onder = isGroot() && d !== getekend && !paginas.has(d) && paginaIn(stack);
+  if (onder && onder !== getekend && onder !== achter?.d) { stack = heel.slice(0, heel.indexOf(onder) + 1); try { drawTop(); $('#panel').scrollTop = onder.sc || 0 } finally { stack = heel } }
+  const klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() }
+}
 
 /** Tekenen, met een melding als dat misgaat: anders lijkt een knop gewoon niets te doen. */
 function lukt(d) {
@@ -143,77 +188,43 @@ export function closeSheet() {
   if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
   sc.style.opacity = '';
   eronder(false);
-  s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
+  s.classList.remove('open'); wortel()?.remove('naast'); stack = []; naasten.forEach(n => n.toon(null)); $('#savebar').classList.remove('insheet');
   closeHooks.forEach(f => f());
   const a = document.activeElement;
   if (a && (a === document.body || p.contains(a))) { a.blur(); terugFocus?.() }   // het toetsenbord weg; VoiceOver terug naar de knop van eerst
   terugFocus = null;
   keer++;
   // leeg als het weg is: plaatjes en teksten van een dicht scherm hoeven niet in het geheugen te blijven, ook niet na uitloggen
-  sluitT = setTimeout(() => { s.hidden = true; weggegleden(); zetHtml(p, ''); getekend = null }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
+  sluitT = setTimeout(() => { s.hidden = true; weggegleden(); ruimAchter(); zetHtml(p, ''); getekend = null }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
+}
+
+/** Het kruisje, 'Klaar' of ernaast klikken, of het venster wegvegen. Op een groot scherm sluit een klein venster alleen zichzelf: de pagina waar het overheen lag blijft open. */
+export function sluit() {
+  const onder = isGroot() && !paginas.has(topS()) && paginaIn(stack); if (!onder) return closeSheet();
+  weggegleden(); zetStapel(stack.slice(0, stack.indexOf(onder) + 1));
+}
+
+/** Escape: één ding terug. Wat je aan het typen bent gaat daar niet mee weg: dan gaat eerst alleen de cursor eruit. */
+function escape(e) {
+  if (e.key !== 'Escape' || e.isComposing || lagen.size || $('#sheet').hidden) return;
+  if (!isGroot()) return closeSheet();
+  const veld = e.target.matches?.('textarea, input[type="search"]') && e.target.value.trim() ? e.target : null;
+  if (veld?.type === 'search') { e.preventDefault(); veld.value = ''; veld.dispatchEvent(new window.Event('input', { bubbles: true })) }
+  else if (veld) veld.blur();
+  else if (paginas.has(topS())) back();
+  else sluit();
 }
 
 /** Na nieuwe gegevens: het open sheet bijwerken (zie registerSheetRefresh). */
 export function refreshSheet() {
   if ($('#sheet').hidden || !stack.length) return;
-  if (sleept) { verversNa = true; return }   // niet onder je vinger vandaan: dan bleef het venster halverwege hangen
+  if (sleept) { verversNa = true; return }
   const d = topS(), fn = refreshers.get(d.k);
   if (fn) fn(d);
 }
+/** Je veegt het venster omlaag (core/sheet-veeg.js). Zolang niet opnieuw tekenen: dan bleef het halverwege hangen onder je vinger. */
+export function houdVast(aan) { sleept = aan; if (!aan && verversNa) { verversNa = false; refreshSheet() } }
 
-registerActions({ close: () => closeSheet(), back: () => back() });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lagen.size && !$('#sheet').hidden) closeSheet() });
-
-/** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */
-export const VEEG_DREMPEL = 8;
-
-/* sheet omlaag vegen om te sluiten: alleen het venster beweegt, vloeiend, en glijdt bij loslaten verder weg */
-export function initSheetSwipe() {
-  const p = $('#panel'), sc = $('.scrim'); let y0 = null, x0 = 0, zijwaarts = false, dy = 0, drag = false, pts = [], ph = 0, raf = 0;
-  const paint = () => { raf = 0; p.style.transform = `translate3d(0,${dy}px,0)`; sc.style.opacity = String(Math.max(0, 1 - dy / ph)) };
-  const klaar = () => { y0 = null; drag = sleept = false; if (verversNa) { verversNa = false; refreshSheet() } };
-  const veerTerug = () => {
-    p.style.transition = 'transform .36s cubic-bezier(.2,.85,.25,1)'; sc.style.transition = ''; p.style.transform = ''; sc.style.opacity = '';
-    setTimeout(() => { if (!drag) p.style.transition = '' }, 380);
-  };
-  const begin = y => { drag = sleept = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
-  p.addEventListener('touchstart', e => {
-    const el = e.target;
-    if (drag) { cancelAnimationFrame(raf); raf = 0; veerTerug(); klaar(); return }   // een tweede vinger erbij: niet halverwege blijven hangen
-    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll,.zaal') || el.closest('input')) { y0 = null; return }
-    // de sterren op het filmscherm: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
-    zijwaarts = !!el.closest('#srow');
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];
-  }, { passive: true });
-  p.addEventListener('touchmove', e => {
-    if (y0 === null) return;
-    const y = e.touches[0].clientY, d = y - y0;
-    if (!drag && zijwaarts) {
-      const dx = Math.abs(e.touches[0].clientX - x0);
-      if (Math.max(dx, Math.abs(d)) <= VEEG_DREMPEL) return;                    // richting nog niet duidelijk
-      if (dx >= Math.abs(d) || d < 0 || p.scrollTop > 0) { y0 = null; return }  // beoordelen of omhoog: niet het sheet
-      begin(y);
-    }
-    if (!drag) {
-      if (d > 3 && p.scrollTop <= 0) begin(y)
-      else if (d < -3 || p.scrollTop > 0) { y0 = null; return }
-      else { if (p.scrollTop <= 0 && d > 0) e.preventDefault(); return }
-    }
-    e.preventDefault();
-    dy = Math.max(0, y - y0);
-    const now = performance.now(); pts.push([now, y]); while (pts.length > 2 && now - pts[0][0] > 100) pts.shift();
-    if (!raf) raf = requestAnimationFrame(paint);
-  }, { passive: false });
-  const end = () => {
-    if (y0 === null || !drag) { y0 = null; return }
-    if (raf) { cancelAnimationFrame(raf); paint() }
-    const a = pts[0], z = pts[pts.length - 1], vel = (z[1] - a[1]) / Math.max(16, z[0] - a[0]);
-    if (dy > 110 || (vel > .35 && dy > 24)) {
-      // glijdt weg met ongeveer de snelheid van je vinger
-      const ms = Math.round(Math.min(340, Math.max(180, (ph - dy) / Math.max(vel, .9))));
-      p.style.transition = `transform ${ms}ms cubic-bezier(.25,.8,.35,1)`; sc.style.transition = `opacity ${ms}ms ease-out`; closeSheet();
-    } else veerTerug();
-    klaar();
-  };
-  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
-}
+registerActions({ close: () => sluit(), back: () => back() });
+opGroot(() => { if (!$('#sheet').hidden && stack.length) keepTop() });   // een venster van een andere maat kan ergens anders horen te staan
+document.addEventListener('keydown', escape);

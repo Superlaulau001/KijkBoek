@@ -1,0 +1,22 @@
+{
+  "label": "Welkom",
+  "kop": "Vergeet nooit meer een film",
+  "uitleg": "Geef sterren aan wat je zag, schrijf op wat je ervan vond en bewaar wat je nog wilt zien. Je hebt alles bij je, op je telefoon en op je laptop.",
+  "maken": "Account maken",
+  "inloggen": "Inloggen",
+  "appStore": "Download de app in de App Store",
+  "privacy": "Privacybeleid",
+  "voorwaarden": "Voorwaarden",
+  "opKijklijst": "Op je kijklijst",
+  "dichtKop": "{app} is even dicht",
+  "dichtUitleg": "We zijn iets aan het repareren. Je films blijven gewoon bewaard. Probeer het later nog eens.",
+  "land": {
+    "nl": "Nederland",
+    "be": "België",
+    "no": "Noorwegen",
+    "dk": "Denemarken",
+    "fr": "Frankrijk",
+    "de": "Duitsland",
+    "jp": "Japan"
+  }
+}

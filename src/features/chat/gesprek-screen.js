@@ -4,6 +4,7 @@
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { openSheet, topS } from '../../core/sheets.js';
+import { metMuis } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { MAX_TEKENS } from '../../core/gedeeld/chat.js';
@@ -110,7 +111,9 @@ export function drawGesprek(d) {
   const s = bron().gesprek(d.id), laatste = d.laatste; telNieuw(d, s);
   d.onder = true; d.volgt ??= true; if (d.volgt) delete d.sc;   // stond je onderaan, dan daar weer: er kan intussen iets bij gekomen zijn
   const berichten = berichtenHtml(d); onthoud(d); d.kop = kopHtml(s.info); d.kan = kanVan(s);
-  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan)}`, { kaal: true });
+  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan)}`, { kaal: true, smal: true });
   blijfOnder(); zetVoet(d); if (!d.volgt && laatste && laatste !== d.laatste) zetNieuwKnop(true);
+  if (!d.gezien && metMuis()) $('#ch-tekst')?.focus({ preventScroll: true });   // meteen kunnen typen
+  d.gezien = true;
   if (s.info?.ongelezen) bron().gelezen(d.id);
 }

@@ -2,7 +2,7 @@
 // pijltjes = een halve ster, omhoog of omlaag vegen = niets. Verschil: loslaten bewaart meteen.
 import { t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
-import { VEEG_DREMPEL } from '../../core/sheets.js';
+import { VEEG_DREMPEL } from '../../core/sheet-veeg.js';
 import { cijferBij, halveBij, sterrenVulling, vulSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 

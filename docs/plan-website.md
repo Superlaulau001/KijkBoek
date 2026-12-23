@@ -1,13 +1,15 @@
 # Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is klaar (23 december 2026). Er staat nog niets online.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens.
+
+**Stand op 23 december 2026:** stap 1 tot en met 6 zijn gebouwd. Van stap 7 staat klaar wat zonder Laurens kon. **Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
 ## In het kort
 
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
-- **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
+- **Hij draaide al in een browser, maar het was nog geen goede website.** Op een laptop zag je een telefoon in het midden van het scherm. De terugknop verliet de site, en een link naar een film bestond niet. Dat is nu gebouwd (stap 2 en 6).
 - **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kon je een cijfer kwijtraken; dat is opgelost (stap 1). En TMDB moet het goed vinden (keuze 1).
 - **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
@@ -79,7 +81,7 @@ Gemaakt op 22 december 2026.
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
 | 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
-| 5 | Hoe ziet hij eruit op een groot scherm? | **Later kiezen uit schetsen** (stap 5). |
+| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). De schermen zelf keurt Laurens nog goed (stap 5). |
 | 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
 
@@ -168,7 +170,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 **Onderweg gevonden, en ook in de iOS-app opgelost:** sloot je een venster en opende je binnen een derde seconde een ander, dan verdween dat nieuwe venster. De pagina eronder reageerde daarna niet meer, tot je de app opnieuw startte.
 
-**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): vijftien situaties in Chrome (`adressen.mjs`), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): zestien situaties in Chrome (`adressen.mjs`), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
 
 - **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft. ✅
 
@@ -212,56 +214,108 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 5. Schetsen voor een groot scherm (middel)
 
-Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed (laptop) en 820 (tablet), jij kiest per scherm. In allebei staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was.
+**Klaar om te kiezen (23 december 2026).** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
 
-| Scherm | Voorstel voor de schets |
+In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. **Laurens koos A** (23 december 2026), en die zit in de app. Van B is er alleen een foto.
+
+| Scherm | Zo is het nu |
 | --- | --- |
 | Menu | Links, met de namen erbij. Op een tablet alleen de symbolen. |
-| Start | De Top 10 in één keer in beeld; nu vult nummer 1 de helft van het venster. Rijen over de hele breedte, met pijlen. |
-| Zoeken | Vier kleurtegels naast elkaar in plaats van twee, en zes of acht posters per rij. |
+| Start | De Top 10 in één keer in beeld, met het vel postzegels als strook eronder. |
+| Zoeken | Vier kleurtegels naast elkaar, en zes of acht posters per rij. |
 | Film | Grote poster links, met ernaast je kijkbeurten en alles over de film. |
-| Profiel | Zes of acht films per rij in plaats van drie. |
-| Vrienden | Links je gesprekken, rechts het gesprek, zoals WhatsApp op een laptop. |
-| Ontdek | Blijft zoals hij is, want die is goedgekeurd. We kiezen alleen waar hij op het scherm staat. |
-| Korte vragen en filters | Een klein venster in het midden in plaats van onderaan. |
+| Profiel | Zes of acht films per rij. |
+| Vrienden | Links je gesprekken, rechts het gesprek. Activiteiten in twee tot vier kolommen. |
+| Ontdek | Zoals op je telefoon, in het midden. |
+| Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
-- **Klaar als** jij per scherm hebt gekozen en dat in `docs/ontwerp/website/README.md` staat.
+- **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
 
 ### 6. De indeling bouwen (groot)
 
-- Bijna alles is opmaak. Onder ongeveer 700 breed blijft alles zoals het is, daarboven gelden extra regels. Er komen geen aparte schermen voor de website.
-- Eerst de gedeelde onderdelen: de tabbalk (`ui/tabbar.js`), het venster en de posterroosters. Dan per scherm: Start en Film, Profiel, Zoeken, Vrienden, de rest.
-- Lange lijsten worden getekend in blokken van 32 (`core/venster.js`). Dat wordt 24, deelbaar door 3, 4, 6 en 8. Anders vallen er gaten in het rooster. Dat gebeurt nu al op je telefoon, na elke 32 films op Profiel (zie [later.md](later.md)), dus dit verandert daar ook iets.
-- Muis en toetsenbord: zien waar je muis op staat, pijlen bij rijen (die hebben nu geen schuifbalk), en meteen kunnen rollen zonder eerst te klikken.
-- Posters ophalen in de maat waarin je ze ziet (`ui/poster.js`): scherper waar ze groot staan, kleiner waar ze klein staan.
-- Twee punten uit de [doorlichting](doorlichting.md) raken dezelfde code en kunnen beter eerst: 5 (kleinere plaatjes) en 11 (vaste maten eruit, anders kijken we elk scherm twee keer na). Punt 1, voorrang bij het laden, is al gedaan (13.3).
+**Gebouwd (23 december 2026, versie 13.16), nog niet goedgekeurd.** Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
+
+- **Op een telefoon en in de iOS-app verandert er niets.** Nagemeten: 38 schermen op drie telefoonmaten zijn gelijk aan de vorige versie. Eén ding is ook daar beter: de lege plek na elke 32 films op Profiel is weg, want lange lijsten worden nu in blokken van 24 getekend.
+- **Muis en toetsenbord:** je ziet waar je muis op staat, rijen hebben pijlen, en je kunt meteen rollen zonder eerst te klikken. Alles werkt ook met alleen het toetsenbord.
+- **Posters** worden opgehaald in de maat waarin je ze ziet: op een groot scherm één maat groter.
+- **Uit de [doorlichting](doorlichting.md):** de vaste lettermaten zijn eruit (de eerste helft van punt 11), dus alles groeit mee met grotere letters. Punt 5, kleinere plaatjes in kleine vakjes, wacht op jouw oordeel over de scherpte op je iPhone.
+- **Noodrem:** `grootScherm: false` in `src/flags.js`.
+
+**Techniek:** `core/groot.js`, `core/muis.js`, `styles/groot.css` en een `groot.css` per onderdeel, zie [ARCHITECTURE.md](ARCHITECTURE.md). **Vaste proef:** `breed-proef.mjs`; foto's maken met `breed.mjs` (uitleg in de [rooktest](../tools/rooktest/README.md)).
+
 - **Klaar als** jij elk scherm op het testadres hebt goedgekeurd.
 
 ### Testers erbij (blok D, tussen stap 6 en 7)
 
 Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar kan nu met het eigen domein.
 
-- **Server-backups:** eerst samen kiezen hoe.
-- **Mail vanaf fillem.nl:** Brevo verstuurt de codes dan niet meer vanaf een Gmail-adres. Dat vraagt een paar regels in de DNS bij Cloudflare.
-- **Testers** komen met hun e-mailadres in het slot (gratis tot 50 mensen).
+**Uitgezocht op 23 december 2026. Jij kiest nog.**
+
+**1. Server-backups.** Het gratis pakket van Supabase heeft geen backups. Er zijn twee manieren:
+
+| | A: een eigen kopie, elke nacht | B: nu al Supabase Pro |
+| --- | --- | --- |
+| Kosten | € 0 | $ 25 per maand, en ongeveer $ 10 erbij voor het testproject als dat in dezelfde organisatie zit |
+| Hoe | GitHub maakt elke nacht een kopie, versleutelt die en zet hem bij Cloudflare in de EU. Na 30 dagen gaat hij weg. | Supabase maakt elke dag een kopie en bewaart die 7 dagen. |
+| Terugzetten | Met een script, op een leeg project | Met een knop. De app ligt er dan even uit. |
+| Wat jij doet | Eén keer een opslagplek en een sleutel maken, en de sleutel goed bewaren | Betaalgegevens invullen |
+| Nadeel | Meer onderdelen, en de kopie bevat persoonsgegevens (daarom versleuteld) | Kost geld vanaf dag één |
+
+**Ik raad A aan**, want jij koos ervoor om tot de lancering gratis te blijven. En na de lancering blijft A nuttig als tweede kopie, los van Supabase. Bouwen kan pas na jouw keuze: het gaat om gegevens van anderen, en het komt in `privacy.html`.
+
+**2. Mail vanaf fillem.nl.** Nu komen de codes van een Gmail-adres, en dan belanden ze sneller in de spam.
+
+- In Brevo voeg je bij **Senders, Domains & Dedicated IPs → Domains** het domein `fillem.nl` toe. Je krijgt dan vier regels voor de DNS bij Cloudflare: twee keer `TXT` en twee keer `CNAME`. Zet bij de `CNAME`-regels het wolkje op grijs. Ze zitten hallo@fillem.nl niet in de weg.
+- Daarna verander ik de afzender bij Supabase, op beide projecten.
+- **Kijk in Brevo ook naar de instelling voor tracking.** Brevo kan bijhouden of iemand een mail opent. Ons privacybeleid belooft dat we dat niet doen, dus het moet uit.
+
+**3. Testers in het slot.** Hun e-mailadressen komen bij de regel `Allow` (gratis tot 50 mensen). Vertel ze dat hun adres dan ook bij Cloudflare staat.
+
 - **Klaar als** een tester een account maakt met een mail vanaf fillem.nl, en we een backup hebben teruggezet op het testproject.
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
+**Klaargezet (23 december 2026).** Alles hieronder staat nog uit, dus de app doet nog precies wat hij deed.
+
+- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Er zijn drie ontwerpen; het eerste is gebouwd. Kies in [ontwerp/website](ontwerp/website/README.md).
+- **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
+- **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
+- **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
+- **Terug naar een oudere versie** kan met een knop bij Cloudflare, zie dezelfde handleiding.
+
+**Nagekeken:**
+
+| Wat | Uitkomst |
+| --- | --- |
+| Safari (dezelfde motor, op de Mac) | Alle schermen goed op laptop en tablet. Eén fout gevonden en opgelost: op de welkomstpagina stonden de gaatjes van het vel verkeerd. |
+| Alleen het toetsenbord | Je komt overal, en je ziet waar je bent. |
+| Schermlezer | Elke knop, elk veld en elk plaatje heeft een naam. Opgelost: open vensters hadden geen naam, en de grote poster had geen kop. Zelf luisteren met VoiceOver moet nog. |
+| Leesbaarheid | Alle tekst steekt genoeg af tegen de achtergrond. |
+| Firefox en Edge | Staan niet op deze Mac. In de code is nagekeken wat Firefox niet kent, en alles heeft een terugvalroute. Opgelost: Firefox liet een nieuwe bezoeker meteen een vraag over opslag zien. Edge gebruikt dezelfde motor als Chrome. |
+
+**Rem op nepaccounts.** Supabase laat per internetadres 30 aanmeldingen per vijf minuten toe. De zwakke plek is de mail: alle accounts samen mogen 30 mails per uur versturen, dus een bot kan die opmaken. Bij de lancering gaat dat getal omhoog, samen met het betaalde pakket van Brevo. Gebeurt het toch, dan zet je nieuwe accounts even dicht met één schakelaar; de app legt dat netjes uit. Een puzzeltje vóór het aanmelden (captcha) kan ook, maar geldt dan ook voor de iOS-app. Dat doen we pas als het nodig is.
+
+**Voorstel voor databasewijzigingen.** De website is meteen nieuw, maar een iPhone kan weken achterlopen. Daarom gaat elke wijziging voortaan in twee stappen:
+
+1. Eerst komt het nieuwe erbij. Het oude blijft werken.
+2. Pas als bijna niemand de oude versie nog heeft, gaat het oude weg. Eerst zet ik dan `min_versie` op de versie die het nieuwe kent, en wachten we acht weken.
+
+**Regels voor inhoud van gebruikers** (de Europese DSA). De meldknop is er, net als het verbergen en schorsen. Wat nog mist voordat vrienden, reviews of chat aangaan: iemand van wie iets verborgen is, moet te zien krijgen dát het zo is en waarom, en hoe hij bezwaar maakt. En wie iets meldt, moet horen wat ermee gebeurd is. Zie [later.md](later.md).
+
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
-- [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
-- [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
+- [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
+- [ ] Welkomstpagina: gebouwd (23 december 2026), Laurens kiest nog. De knop naar de App Store komt erbij zodra de app daar staat.
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
-- [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
-- [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
-- [ ] Noodknop: een vlag op afstand waarmee de website alleen nog de welkomstpagina toont.
-- [ ] Nagekeken in Safari, Chrome, Firefox en Edge, met alleen het toetsenbord en met VoiceOver.
+- [x] De controle hoort bij het bouwen: geen voorbeelden en geen testknoppen (`npm run website:live`).
+- [x] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken (zie hierboven). Bij de lancering nog: het aantal mails per uur omhoog.
+- [x] Noodknop: een vlag op afstand (`websiteDicht`) waarmee de website alleen nog 'Fillem is even dicht' toont.
+- [ ] Nagekeken in Safari, Chrome en met alleen het toetsenbord (gedaan). Nog te doen: Firefox, Edge en luisteren met VoiceOver.
 - [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link, die de app opent als je hem hebt.
-- [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (`min_versie`).
+- [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (het voorstel hierboven).
 - [ ] Dan pas komt de app op `fillem.nl`, in plaats van de pagina 'Fillem komt eraan'. De testversie houdt zijn slot.
 
 ### 8. Openbare pagina's met films (groot)
@@ -389,8 +443,8 @@ Bekeken op 22 december 2026.
 
 **C. Groot scherm**
 
-- [ ] 5 Schetsen (keuze 5)
-- [ ] 6 De indeling bouwen
+- [ ] 5 Schetsen. Film openen: A gekozen (23 december 2026). Per scherm nog te kiezen: [ontwerp/website](ontwerp/website/README.md)
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); wacht op jouw keuze per scherm
 
 **D, E en F**
 

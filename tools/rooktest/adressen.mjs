@@ -101,12 +101,29 @@ proef('Een film en een maker die TMDB niet kent (ingelogd)', { account: true, ee
   await A.laad('persoon/6384'); await op(A, '/persoon/6384', 'person:6384', 'Maker 6384 – Fillem');
 });
 
-const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`;
+const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`, poortOpen = `await tot(()=>!$('#poort').hidden&&$('#p-wachtwoord')&&!$('[name=leeftijd16]'),12000)`;
 
 proef('Een link terwijl je bent uitgelogd: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603' }, async ({ A }) => {
   await A.ev(poort); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>history.length===${n + 1})`); await op(A, '/film/603');
   await terug(A); await A.ev(`await tot(()=>$('#p-form')&&!$('#p-naam')&&$('#p-wachtwoord'))`); await op(A, '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603', 'Film 603 – Fillem');
+});
+
+const WELKOM = [{ naam: 'welkom', aan: true, waarde: null }], opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`;
+
+proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603', vlaggen: WELKOM }, async ({ A }) => {
+  await A.ev(opWelkom); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
+  gelijk('erachter kom je niet', await A.ev(`return [$('#scroller').inert,$('#tabs').inert]`), [true, true]);
+  await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`); await terug(A); await A.ev(opWelkom);
+  await klik(A, '#poort [data-poort="inloggen"]'); await A.ev(poortOpen); await klik(A, '#poort h1 [data-poort="welkom"]'); await A.ev(opWelkom); await A.ev(`await w(200)`); gelijk('geschiedenis', [await regels(A), await A.ev(`return history.state.n`)], [n + 1, 0]);
+  for (const [knop, titel] of [['poortPrivacy', 'Privacy Policy'], ['poortVoorwaarden', 'Terms of Use']]) {
+    await klik(A, `#poort [data-act="${knop}"]`); gelijk(knop, await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe')?.contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), titel + ' – Fillem'); await terug(A); await A.ev(`await tot(()=>!$('.poort-privacy iframe'))`); await A.ev(opWelkom);
+  }
+  await klik(A, '#poort [data-poort="inloggen"]'); await A.ev(poortOpen); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603', 'Film 603 – Fillem'); await dicht(A); await op(A, '/'); gelijk('de app doet het weer', await A.ev(`return [$('#scroller').inert,$('#tabs').inert]`), [false, false]); await terug(A); await op(A, '/film/603', 'film:603');
+  // je sessie is weg terwijl je bezig was: meteen het inlogscherm. Zelf uitgelogd: de welkomstpagina
+  await A.ev(`(await import('/src/core/sessie.js')).afgemeld?.()`); if (await A.ev(`return $('#poort').hidden`)) await A.ev(`localStorage.removeItem('sb-ksqfctahbxokhbykkuwu-auth-token');location.reload()`).catch(() => {}); await sleep(300); await A.klaar();
+  await A.ev(poortOpen); await sleep(500); gelijk('geen weg terug naar de welkomstpagina, en ook niet naar de app eronder', await A.ev(`return [!!$('#poort [data-poort="welkom"]'),$('#scroller').inert,$('#tabs').inert]`), [false, true, true]); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603');
+  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]')`); await A.ev(opWelkom);
 });
 
 proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf uitgelogd, en iemand anders logt in: niets van de vorige', { account: true, een: true, begin: films(2) }, async ({ A }) => {

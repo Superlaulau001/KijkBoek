@@ -8,6 +8,7 @@ De namen van de knoppen komen uit de uitleg van Cloudflare van 23 december 2026.
 | --- | --- | --- |
 | `test.fillem.nl` | De app, achter het slot | `wrangler.jsonc`, branch `fase1` |
 | `fillem.nl` | 'Fillem komt eraan', tot de lancering | `website/komt-eraan/`, branch `fase1` |
+| `fillem.nl` na de lancering | De app, zonder slot | `website/live/`, branch `main` |
 | `www.fillem.nl` | Stuurt door naar `fillem.nl` | Een regel bij Cloudflare |
 
 ## 1. De code naar GitHub
@@ -87,4 +88,62 @@ Ook hier **Enable Preview Builds** uit.
 - **Bijwerken gaat vanzelf:** elke push naar `fase1` zet een nieuwe testversie klaar. In de app zie je dan 'Er is een nieuwe versie'.
 - **Is het slot na een maand verlopen**, dan merkt de testversie dat zelf en laat hij het slot weer zien. Je films blijven staan.
 - **Gratis:** 3.000 minuten bouwen per maand en 20.000 bestanden per site. We gebruiken er ongeveer zeventig.
-- **Bij de lancering** (stap 7 van het [plan](../docs/plan-website.md)) komt de app op `fillem.nl`, vanaf `main`.
+
+## De lancering (stap 7, later)
+
+Pas doen als alles in stap 7 van het [plan](../docs/plan-website.md) is afgevinkt.
+
+**Eerst in de code.** Dit doe ik, na jouw ja:
+
+1. `welkom` aan, en `vriendenDemo`, `ontdekDemo`, `devBackup` en `meten` uit, in `src/flags.js`.
+2. `APP_LINK` wordt `https://fillem.nl` en `APP_STORE` krijgt de link naar de App Store, in `src/app.config.js`.
+3. De gele plekken in `public/privacy.html` en `public/voorwaarden.html` invullen.
+4. Alles naar `main` en pushen.
+
+Met `RELEASE=website npm run regels` zie je wat er nog mist. Cloudflare draait die controle zelf ook, vóór elke nieuwe versie. Is er iets niet klaar, dan komt de app er niet op.
+
+**Dan bij Cloudflare**, bij de site `fillem` → **Settings → Build**:
+
+| Veld | Was | Wordt |
+| --- | --- | --- |
+| Git branch | `fase1` | `main` |
+| Root directory | `website/komt-eraan` | leeg |
+| Build command | leeg | `npm run website:live` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy --config website/live/wrangler.jsonc` |
+
+**Daarna nakijken:**
+
+- [ ] `fillem.nl` toont de welkomstpagina, ook in een privévenster.
+- [ ] Inloggen, een film zoeken en een cijfer geven werkt.
+- [ ] `test.fillem.nl` vraagt nog steeds om het slot.
+- [ ] De noodknop hieronder werkt: één keer aan en weer uit.
+
+## De noodknop
+
+Voor als er iets goed mis is, bijvoorbeeld als films kwijtraken. De website laat dan alleen nog 'Fillem is even dicht' zien. De app start niet, dus er kan ook niets meer stuk. Ieders films blijven staan. De iOS-app merkt er niets van.
+
+**Aan:** ga naar Supabase, open het echte project (`kijkboek`), kies **SQL Editor** en voer uit:
+
+```sql
+insert into public.app_vlaggen (naam, aan) values ('websiteDicht', true)
+on conflict (naam) do update set aan = excluded.aan;
+```
+
+**Uit:** hetzelfde, met `false` in plaats van `true`.
+
+- Wie de website opent, ziet het meteen. Staat hij al ergens open, dan merkt dat tabblad het als je er na tien minuten of langer weer naartoe gaat.
+- Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek.
+- Het geldt voor `test.fillem.nl` ook, want die praat met hetzelfde project.
+
+## Terug naar de vorige versie
+
+Werkt een nieuwe versie niet goed? Dan kan de vorige terug zonder dat er code verandert:
+
+**Workers & Pages → `fillem` → Deployments →** de drie puntjes achter een oudere versie **→ Rollback.** Je kunt terug naar een van de laatste honderd versies.
+
+Dit zet alleen de website terug, niet de database. De volgende push zet er weer een nieuwe versie op, dus laat mij daarna meteen de fout oplossen.
+
+## Bots
+
+- **Nepaccounts:** maakt een bot massaal accounts, zet nieuwe accounts dan even uit. Dat kan bij Supabase: **Authentication → Sign In / Providers → Allow new users to sign up**. Wie al een account heeft, merkt niets. Nieuwe mensen zien 'Nieuwe accounts maken kan nu even niet'.
+- **AI-bots:** kies bij Cloudflare **Security → Settings**, filter op **Bot traffic**, en zet bij **AI Crawler and Agent access policies** de regel **Training** op **Block**. Dit hoeft pas bij de openbare filmpagina's (stap 8): gegevens van TMDB mogen niet voor AI gebruikt worden.

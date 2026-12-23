@@ -146,7 +146,7 @@ for (const [map, patroon] of TESTBESTANDEN) {
   }
 }
 
-// 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build): dingen die alleen tijdens het bouwen mogen.
+// 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build, en in `npm run website:live`): dingen die alleen tijdens het bouwen mogen.
 if (process.env.RELEASE) {
   const { flags } = await import('../src/flags.js');
   if (flags.devBackup) fout('src/flags.js', 0, 'release: devBackup moet uit (backup-export/import en -herinnering zijn alleen voor het bouwen)');
@@ -154,8 +154,13 @@ if (process.env.RELEASE) {
   if (flags.ontdekDemo) fout('src/flags.js', 0, 'release: ontdekDemo moet uit (verzonnen makers en filmhuizen; Apple keurt voorbeeldinhoud af)');
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
-  const privacy = readFileSync(join(ROOT, 'public/privacy.html'), 'utf8');
-  if (/class="vul"/.test(privacy)) fout('public/privacy.html', 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. [naam dienst] of [e-mailadres])');
+  for (const p of ['public/privacy.html', 'public/voorwaarden.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
+  // alleen voor de app op fillem.nl (npm run website:live)
+  if (process.env.RELEASE === 'website') {
+    const { APP_LINK } = await import('../src/app.config.js');
+    if (!flags.welkom) fout('src/flags.js', 0, 'release: welkom staat uit; zonder welkomstpagina ziet een nieuwe bezoeker alleen een inlogscherm');
+    if (!/^https:\/\/fillem\.nl\/?$/.test(APP_LINK)) fout('src/app.config.js', 0, "release: APP_LINK hoort 'https://fillem.nl' te zijn, anders gaat er geen link mee met een uitnodiging");
+  }
 }
 
 if (fouten.length) {

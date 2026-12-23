@@ -28,6 +28,7 @@ import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { zetKijkt } from './kijkt.js';
 import './style.css';
 import './samen.css';
+import './groot.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
 bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); vergeetDemo() });

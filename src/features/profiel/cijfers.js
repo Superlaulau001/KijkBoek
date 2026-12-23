@@ -22,9 +22,13 @@ function sterrenBlok() {
 const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal}</b><span>${tekst}</span></li>`;
 export const mijlpaal = x => `<li><b>${x.n}</b><span>${esc(x.lbl)}<small>${fmtDate(x.d)}</small></span></li>`;
 export function cijfersBlok() {
-  const s = profileStats(), v = mijnVerdeling(), ms = recentMilestones(), jaren = years();   // geen jaren: je gaf alleen cijfers zonder datum
+  const s = profileStats(), v = mijnVerdeling();
   return `<ul class="ctegels">${tegel(s.seen, t('profiel.gezien', { n: s.seen }))}${tegel(v.n ? fmtR(v.avg) : '–', t('profiel.gemiddeld'), true)}${tegel(s.inYear, t('profiel.keerIn', { n: s.inYear, y: s.year }))}${tegel(s.watch, t('profiel.opJeKijklijst'))}</ul>
-  ${sterrenBlok()}
-  ${jaren.length ? sectieKop(t('profiel.perJaar')) : ''}<div class="cjaren">${jaren.map(({ y, n }) => `<button data-wrapped="${y}"><b>${y}</b><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>
-  ${ms.length ? sectieKop(t('profiel.mijlpalen')) + `<ul class="mijlpalen">${ms.map(mijlpaal).join('')}</ul>` : ''}`;
+  ${sterrenBlok()}`;
 }
+/** Per jaar hoe vaak je keek. Geen jaren als je alleen cijfers zonder datum gaf. */
+export function jarenBlok() {
+  const jaren = years(); if (!jaren.length) return '';
+  return sectieKop(t('profiel.perJaar')) + `<div class="cjaren">${jaren.map(({ y, n }) => `<button data-wrapped="${y}"><b>${y}</b><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>`;
+}
+export function mijlpalenBlok() { const ms = recentMilestones(); return ms.length ? sectieKop(t('profiel.mijlpalen')) + `<ul class="mijlpalen">${ms.map(mijlpaal).join('')}</ul>` : '' }

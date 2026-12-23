@@ -48,5 +48,5 @@ export function drawWrapped(desc) {
   ${s.genre ? sectieKop(t('dagboek.meesteGenre'), `<span>${t('dagboek.films', { n: s.genre[1] })}</span>`) + `<p class="wgenre">${esc(s.genre[0])}</p>` : ''}
   ${s.tmdb ? '' : `<p class="small">${t('dagboek.tmdbWeg')}</p>`}
   ${s.milestones.length ? sectieKop(t('dagboek.mijlpalen')) + `<ul class="mijlpalen">${s.milestones.map(x => `<li><b>${x.n}</b><span>${esc(x.lbl)}<small>${fmtDate(x.d)}</small></span></li>`).join('')}</ul>` : ''}
-  </div>`);
+  </div>`, { smal: true });
 }

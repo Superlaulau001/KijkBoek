@@ -4,7 +4,7 @@ import { test, mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove: k => s.delete(k), contains: k => s.has(k), toggle: (k, aan = !s.has(k)) => (aan ? s.add(k) : s.delete(k), aan) } };
-const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false });
+const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false });
 const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s);
 globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
 globalThis.matchMedia = () => ({ matches: false });

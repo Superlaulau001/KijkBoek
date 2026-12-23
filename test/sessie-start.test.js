@@ -20,7 +20,7 @@ const { store } = await import('../src/core/store/index.js');
 const sessie = await import('../src/core/sessie.js');
 
 const server = nepServer({ user_id: 'acc-1' });
-let poorten = 0; sessie.opPoort(() => poorten++);
+let poorten = 0, wat = null; sessie.opPoort(w => { poorten++; wat = w });
 const onthoud = () => mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: 'a@voorbeeld.nl' }));
 const nepSb = sessieVan => ({ geefClient: () => ({}), bijAfgemeld: () => () => {}, sessieAccount: async () => null, sessieVan, logUit: async () => ({ ok: true }) });
 const start = sessieVan => sessie.startSessie({ laad: async () => nepSb(sessieVan), server: () => server });
@@ -34,7 +34,7 @@ before(async () => {
 test('geen sessie meer (app gesloten midden in het uitloggen): de poort, niets gewist en niets verstuurd', async () => {
   const p = poorten;
   await start(async () => false);
-  assert.equal(poorten, p + 1);
+  assert.equal(poorten, p + 1); assert.equal(wat.kwijt, true, 'meteen het inlogscherm, geen welkomstpagina');
   assert.equal(mem.get('kb-account'), undefined, 'opnieuw inloggen');
   assert.ok(store.films.get('m550'), 'de film staat er nog');
   assert.equal(store.status().nietVerstuurd, 1, 'en gaat mee als hetzelfde account weer inlogt');

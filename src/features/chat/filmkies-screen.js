@@ -23,5 +23,5 @@ function inhoud(d) {
 }
 export function zetFilmKies(d) { const el = $('#fk-uit'); if (el) zetHtml(el, inhoud(d)) }
 export function drawFilmKies(d) {
-  openSheet(`${kopBalk({ titel: tk('filmSturen') })}<div class="kiesvak">${zoekVeld('fk-zoek', tk('zoekFilm'), d.q)}<div id="fk-uit">${inhoud(d)}</div></div>`, { kaal: true });
+  openSheet(`${kopBalk({ titel: tk('filmSturen') })}<div class="kiesvak">${zoekVeld('fk-zoek', tk('zoekFilm'), d.q)}<div id="fk-uit">${inhoud(d)}</div></div>`, { kaal: true, smal: true });
 }

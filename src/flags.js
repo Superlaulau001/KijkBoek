@@ -7,6 +7,10 @@ export const flags = {
                       // Doet niets in de iOS-app: daar is maar één venster. Uit = noodrem, dan werkt elk tabblad alsof het alleen is
   adressen: true,    // website: elk scherm een eigen adres, en de terugknop van de browser gaat één stap terug (core/adres.js).
                       // Doet niets in de iOS-app: daar is geen adresbalk. Uit = noodrem, dan opent elk adres gewoon Start
+  grootScherm: true, // website: op een tablet of laptop het menu links en elk scherm over de hele breedte (core/groot.js en groot.css per onderdeel).
+                      // Doet niets op een telefoon en niet in de iOS-app. Uit = noodrem, dan staat alles in een smalle strook in het midden
+  welkom: false,     // website: een welkomstpagina vóór het inloggen (features/welkom). UIT tot Laurens er een kiest: docs/ontwerp/website/README.md. Doet niets in de iOS-app
+  websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: false,   // het maatje van de app (klapper of spoel, kiezen in Instellingen): UIT sinds 22 december 2026, Laurens wil hem voor nu niet

@@ -1,0 +1,5 @@
+/* De inlogpoort op een groot scherm: dezelfde kaart, in het midden. Past hij niet (een aanmeldformulier op een laag scherm), dan begint hij gewoon bovenaan. */
+@media (min-width: 700px) {
+  html.groot .poort:not([hidden]) { display: flex; }
+  html.groot .poort-kaart { width: 100%; margin: auto; }
+}

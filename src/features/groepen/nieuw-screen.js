@@ -37,13 +37,13 @@ export function drawNieuweGroep(d) {
   const lijst = kies(d), rij = p => `<li><button class="nrij" role="checkbox" data-lid="${esc(p.id)}" aria-checked="${d.leden.includes(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b></span><i class="gvink">${svg('check', 3)}</i></button></li>`;
   openSheet(`${kopBalk({ titel: d.groep ? tk('erbij') : tk('nieuw'), rechts: `<button class="gmaak" data-act="groepMaak" aria-disabled="${!kan(d)}">${tk(d.groep ? 'toevoegen' : 'maken')}</button>` })}
     <div class="groep gnieuwvak">${d.groep ? '' : `<div class="gnaamvak">${naamVeld('g-naam', d.naam)}</div>`}<div class="gnieuwzaal" id="g-nieuwzaal" role="group" aria-live="polite" aria-label="${tk('inZaal')}">${zaalHtml(d)}</div>
-    <div class="gkies">${d.groep ? '' : sectieKop(tk('erbij'))}${lijst.length ? `<ul class="nlijst">${lijst.map(rij).join('')}</ul>` : `<p class="nleeg">${tk(d.groep ? 'iedereenErin' : 'geenVrienden')}</p>`}</div></div>`, { kaal: true, tabs: true });
+    <div class="gkies">${d.groep ? '' : sectieKop(tk('erbij'))}${lijst.length ? `<ul class="nlijst">${lijst.map(rij).join('')}</ul>` : `<p class="nleeg">${tk(d.groep ? 'iedereenErin' : 'geenVrienden')}</p>`}</div></div>`, { kaal: true, tabs: true, smal: true });
 }
 
 const doeRij = (icoon, attr, tekst, rechts = '') => `<button class="nrij" ${attr}><span class="nteken">${svg(icoon, 2)}</span><span><b>${tekst}</b></span>${rechts}</button>`;
 export function drawGroepMenu(d) {
   const s = bron().groep(d.id), g = s.groep;
-  if (!g) return openSheet(`${kopBalk({ titel: tk('groep') })}${standHtml(s, f => tk('fout.' + f), 'groepOpnieuw') || `<p class="vstand">${tk('weg')}</p>`}`, { kaal: true, tabs: true });
+  if (!g) return openSheet(`${kopBalk({ titel: tk('groep') })}${standHtml(s, f => tk('fout.' + f), 'groepOpnieuw') || `<p class="vstand">${tk('weg')}</p>`}`, { kaal: true, tabs: true, smal: true });
   const naam = maskeer(g.naam);
   const lid = p => (teOpenen(p) ? mensRij(p, 'data-vriend', svg('chev', 2.2)) : `<li class="nrij">${avatar(p.naam, p.id, { maat: 46, jij: p.jij })}<span><b>${esc(naamBij(p))}</b></span></li>`);
   openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: tk('mensen', { n: g.leden.length }) })}<div class="kiesvak">
@@ -51,5 +51,5 @@ export function drawGroepMenu(d) {
     <div class="ndoen">${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
       ${doeRij('quote', `data-act="groepDemp" role="switch" aria-checked="${!!g.gedempt}"`, tk('demp'), `<i class="gvink">${svg('check', 3)}</i>`)}</div>
     ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}
-    ${sectieKop(tk('leden'), `<span>${g.leden.length}</span>`)}<ul class="nlijst">${g.leden.map(lid).join('')}</ul></div>`, { kaal: true, tabs: true });
+    ${sectieKop(tk('leden'), `<span>${g.leden.length}</span>`)}<ul class="nlijst">${g.leden.map(lid).join('')}</ul></div>`, { kaal: true, tabs: true, smal: true });
 }

@@ -28,6 +28,10 @@
   },
   "uitnodigen": "Invite",
   "ik": "You",
+  "kies": {
+    "gesprek": "Pick a conversation on the left",
+    "groep": "Pick a group on the left"
+  },
   "uitnodiging": "Keep track of your films with me in {app}",
   "uitnodigingGekopieerd": "Invitation copied. Paste it in a message",
   "uitnodigingMislukt": "Copying failed",

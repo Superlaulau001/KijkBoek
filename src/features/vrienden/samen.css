@@ -18,7 +18,7 @@
 .slijn b.links { transform: translateX(calc(-100% + 1px)); } .slijn b.rechts { transform: translateX(2px); } .slijn b.links.gelijk { transform: translateX(calc(-100% - 3px)); } .slijn b.rechts.gelijk { transform: translateX(3px); }
 .skijk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .skijk .po, .sraadt .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; }
 .svraag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; } .svraag svg { width: 23px; height: 23px; }
-.sraadt.hscroll { display: flex; gap: 8px; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); } .sraadt button { flex: none; width: 104px; } .sraadt .po { border-radius: 5px; }
+.sraadt.hscroll { display: flex; gap: 8px; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); } .sraadt button { position: relative; flex: none; width: 104px; } .sraadt .po { border-radius: 5px; }
 .salles { margin-top: -7px; } .salles button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; font-size: 1.125rem; text-align: left; } .salles button + button { border-top: 1px solid var(--kleur-lijn); }
 .salles span { flex: 1; } .salles small { color: var(--kleur-tekst-zacht); font-size: 1rem; } .salles svg { width: 20px; height: 20px; margin-right: -6px; color: var(--kleur-rand); }
 /* Alles van een vriend */

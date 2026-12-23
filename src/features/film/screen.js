@@ -41,8 +41,8 @@ export function drawFilm() {
   const c = cur(); titelBij(c, META.get(c.f.id)); haalBij(c); halfTerug(c); const { f, d } = c, dieper = stackSize() > 1;
   openSheet(`<header class="fbalk"><button class="kn" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg('back', 2.2)}</button><span id="ftools">${knoppenHtml(d)}</span></header>
   <div class="fkop"><div id="fpo">${posterHtml(f)}</div><div id="ftekst">${kopTekst(f)}</div></div>
-  ${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
-  <div id="fvrienden">${vriendenHtml(f.id)}</div>
+  <div class="fjij">${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
+  <div id="fvrienden">${vriendenHtml(f.id)}</div></div>
   ${detailHtml(c)}
   ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`, { kaal: true, tabs: true });
 }
@@ -50,7 +50,7 @@ export function drawFilm() {
 /** Het affiche groot (tik op het affiche); nog een tik = terug. */
 export function drawPoster({ id, t: titel }) {
   const m = META.get(id);
-  openSheet(`<button class="pgroot" data-act="back" aria-label="${t('ui.sluiten')}">${m && m.p ? pimg(m.p, 'w780') : ''}<span class="vo">${esc(titel)}</span></button>`, { kaal: true });
+  openSheet(`<h2 class="vo">${esc(titel)}</h2><button class="pgroot" data-act="back" aria-label="${t('ui.sluiten')}">${m && m.p ? pimg(m.p, 'w780') : ''}</button>`, { kaal: true });
 }
 
 /** Opnieuw tekenen met dezelfde scrollpositie. naar: waar VoiceOver verdergaat als de knop waar je op tikte daarna weg is. */

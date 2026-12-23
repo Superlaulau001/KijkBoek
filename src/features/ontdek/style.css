@@ -1,2 +1,2 @@
 /* ontdek: de uitleg achter 'Stuur je film in' (de rest staat in straat.css en maker.css) */
-.tlist{margin:6px 0 0;padding-left:20px;font-size:15px}.tlist li{margin:5px 0}
+.tlist{margin:6px 0 0;padding-left:20px;font-size:var(--tekst-sm)}.tlist li{margin:5px 0}
