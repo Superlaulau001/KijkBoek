@@ -227,7 +227,7 @@ export const store = {
     const id = user.id; if (id === LOKAAL.id) return;
     if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
     try { await haalWeg(() => verwijderVan(local, id), LOKAAL); }
-    finally { laatsteSync = null; geweigerd = []; wisCursors(id); meld(); emit({ type: 'wis' }); if (ookKopie) await wisKopieVan(id); }
+    finally { laatsteSync = null; geweigerd = []; wisCursors(id, { helemaal: ookKopie }); meld(); emit({ type: 'wis' }); if (ookKopie) await wisKopieVan(id); }
   },
 
   /**

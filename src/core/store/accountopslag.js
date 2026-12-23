@@ -13,14 +13,20 @@ export function syncCursors(id) {
   return { get: t => lees()[t] || null, set: (t, v) => { cacheSet(k, { ...lees(), [t]: v }) } };   // opslag vol: cacheSet gooit eerst oude TMDB-gegevens weg
 }
 
+/** Tot waar er is opgehaald, klopt niet meer. Wanneer er voor het laatst gewist is, blijft staan. */
+function alleenGewist(k) {
+  const { gewist } = JSON.parse(localStorage.getItem(k)) || {};
+  if (gewist) localStorage.setItem(k, JSON.stringify({ gewist })); else localStorage.removeItem(k);
+}
+
 /** Cursors van een account weg. Met gewist (servertijd van 'Alles wissen'): alleen dat moment blijft staan, zodat dit toestel zijn eigen wissen niet nog eens
- *  uitvoert (sync.js, wasGewist). De andere opslag (reserve, of juist IndexedDB) is dan niet leeggemaakt: die houdt zijn cursors, en wist zelf zodra hij weer
- *  in gebruik is. Zonder cursors leek hij een nieuw toestel, en kwam terug wat daar nog niet verstuurd was. */
-export function wisCursors(id, { gewist } = {}) {
+ *  uitvoert (sync.js, wasGewist). De andere opslag (reserve, of juist IndexedDB) is niet leeggemaakt: die onthoudt welk wissen hij het laatst kende, en wist
+ *  zelf zodra hij weer in gebruik is. Anders leek hij een nieuw toestel, en kwam terug wat daar nog niet verstuurd was. helemaal: het account bestaat niet meer. */
+export function wisCursors(id, { gewist, helemaal = false } = {}) {
+  const hier = cursorSleutel(id), daar = 'kb-sync-' + id + (isReserve() ? '' : RESERVE);
   try {
-    for (const k of ['kb-sync-' + id, 'kb-sync-' + id + RESERVE]) {
-      if (!gewist) localStorage.removeItem(k); else if (k === cursorSleutel(id)) localStorage.setItem(k, JSON.stringify({ gewist: { at: gewist } }));
-    }
+    if (gewist) return localStorage.setItem(hier, JSON.stringify({ gewist: { at: gewist } }));
+    localStorage.removeItem(hier); if (helemaal) localStorage.removeItem(daar); else alleenGewist(daar);
   } catch (e) {}
 }
 
@@ -28,10 +34,7 @@ const alleCursors = () => Array.from({ length: localStorage.length }, (_, i) => 
 /** De database is nieuw, dus leeg: van geen enkel account klopt nog tot waar er is opgehaald. Wanneer er gewist is, blijft staan. */
 export function vergeetCursors() {
   try {
-    for (const k of alleCursors()) if (!k.endsWith(RESERVE)) {
-      const { gewist } = JSON.parse(localStorage.getItem(k)) || {};
-      if (gewist) localStorage.setItem(k, JSON.stringify({ gewist })); else localStorage.removeItem(k);
-    }
+    for (const k of alleCursors()) if (!k.endsWith(RESERVE)) alleenGewist(k);
   } catch (e) {}
 }
 /** Had de reserve-opslag een eigen cursor? Tot en met versie 13.18 deelde hij die met IndexedDB. */
