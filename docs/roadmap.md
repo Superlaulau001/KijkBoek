@@ -80,7 +80,7 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 | Makers-film op je kijklijst en beoordelen; later koppelen aan TMDB, cijfers en kijkbeurten gaan mee | `films.maker_id`, functie `koppel_makers_item` (zie plan-ontdek, 'Koppelen') |
 | ~~Overgang met de automatische plank~~ Vervallen: de oude Ontdek is op 22 december 2026 weggehaald (versie 13.1) | [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md) |
 | Pagina's voor makers/regisseurs | `features/persoon` |
-| Filmhuizen, festivals | `features/filmhuizen`, `features/festivals`, flags `filmhuizen`/`festivals` |
+| Filmhuizen (gebouwd als filmstraat op Ontdek, uit sinds 23 december 2026), festivals | `features/ontdek` (vlag `filmhuizen`), `features/festivals` (vlag `festivals`) |
 
 ## Tussendoor (klein, eerst akkoord)
 

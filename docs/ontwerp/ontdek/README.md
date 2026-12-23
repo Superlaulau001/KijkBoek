@@ -19,6 +19,30 @@ Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuize
 - [ ] 3. Plan en bouw in de app: het plan staat in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md), stap 1 daarvan (voorbeeldversie) staat in de app
 - [x] 4. Tablet en laptop (de website): een eigen ontwerp, 'de avond valt', gekozen op 23 december 2026 en in de app sinds 13.20. Alles daarover staat in [website/README.md](../website/README.md#ontdek-a). Het portret staat er scherper in: `m-omslag-groot`, uit `teken/render.mjs`
 
+## Nieuwe richting: alleen filmmakers (23 december 2026)
+
+Laurens vond dat de filmstraat de nadruk te veel op de filmhuizen legde. Ontdek is vooral voor jonge filmmakers. Zijn wensen:
+
+- Bovenaan de maker van de week met alleen een foto om op te tikken, zoals nu.
+- Daaronder meerdere, verschillende filmmakers met hun project(en).
+- Voor nu geen filmhuizen in de app.
+- 'De klas van 2026' wordt 'wie aan de film heeft meegewerkt', en mag in elk ontwerp.
+
+**Ronde 2** (`bouw/1.mjs` tot en met `5.mjs`) viel af: daar stond alleen Yara op. **Ronde 3** staat op het canvas (https://claude.ai/artifact/TjJF9sCqy3hD2zdqQ5uvKt#page-ontdek3). Laurens moet nog kiezen:
+
+| Bord | Bron | Wat er onder de foto staat |
+| --- | --- | --- |
+| `Makers-1` Kleurbanen | `r1.mjs` | Elke maker een baan over de hele breedte in een eigen kleur; een tik klapt hem open |
+| `Makers-2` De flat | `r2.mjs` | Een flat met op elke verdieping één maker en de crew aan het werk; tik op iemand om te zien wie het is |
+| `Makers-3` Filmstroken | `r3.mjs` | Per maker een strook die je opzij schuift: portret, film, crew en de films waar die maker aan meehielp |
+| `Makers-4` De groepsfoto's | `r4.mjs` | Van elke film een groepsfoto van de crew, met gezichten om op te tikken |
+| `Makers-5` De line-up | `r5.mjs` | Grote namen onder elkaar, zoals op een festivalposter |
+| `Makers-Yara` | `r6.mjs` | Na een tik op de foto: de pagina van de maker zonder filmhuis, met de crew in plaats van de klas |
+
+De veertien makers, hun films en wie waaraan meewerkte staan in `bouw/meer.mjs`; de tekeningen in `teken/crew.mjs`, `films2.mjs` en `flat.mjs`. Bouwen: `node bouw/bouw.mjs r1 r2 r3 r4 r5 r6`. Nakijken: `keur.mjs Makers-1`, met `BREED=360,390` ervoor als één keer te lang duurt. Op het canvas: `canvas3.mjs`. Alles is alleen voor de telefoon getekend; tablet en laptop komen na de keuze.
+
+**Voor echte makers nodig:** een portret, één beeld uit de film, een groepsfoto met wie waar staat, en een paar antwoorden. De flat kan dat niet vanzelf vullen: echte gezichten tekenen gaat niet automatisch.
+
 ## Zo is stap 1 gemaakt
 
 `bouw/ontdek.mjs` en `bouw/maker.mjs` leiden hun bord af van B en A. De foto staat één keer, in `bouw/foto.mjs`. Verandert er iets in A of B waardoor een stuk niet meer past, dan stopt de bouw met een melding.
