@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek**: die krijgt nog een eigen ontwerp voor een groot scherm ([opdracht](../../prompt-website.md)).
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek.** Daarvoor staan er drie nieuwe ontwerpen klaar: [Ontdek: A, B of C](#ontdek-a-b-of-c).
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -21,7 +21,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] Zoeken
 - [x] Profiel
 - [x] Vrienden: Activiteiten, Chat en Groepen
-- [ ] **Ontdek: nog niet goed.** Laurens: "ik denk dat je die nog wel beter kan ontwerpen"
+- [ ] **Ontdek: A, B of C?** Mijn advies is C, zie [hieronder](#ontdek-a-b-of-c). Het ontwerp dat nu in de app zit is niet goed: "ik denk dat je die nog wel beter kan ontwerpen"
 - [x] Vensters, Instellingen en inloggen
 - [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Staat aan sinds versie 13.18.
 
@@ -36,6 +36,48 @@ Zet per regel een kruisje, of zeg het me gewoon.
 | | De film krijgt net zo weinig plek als op een telefoon, en je lijst wordt smaller: vier posters in plaats van zes. |
 
 **Waarom A:** bij Fillem gaat het om de film zelf: je sterren, je tekst, het verhaal. En B past niet op een tablet: daar is het scherm te smal voor twee dingen naast elkaar. Dan zou een film op elk toestel anders opengaan.
+
+## Ontdek: A, B of C
+
+Nu is Ontdek op een groot scherm de kolom van de telefoon in het midden, met links en rechts niets: [laptop](foto/laptop-ontdek.webp), [tablet](foto/tablet-ontdek.webp). Dit zijn drie nieuwe ontwerpen, elk met de pagina van de maker erbij. **Er is nog niets in de app gebouwd.** Op je telefoon blijft Ontdek zoals hij is, wat je ook kiest.
+
+| A: de avond valt | B: het portret blijft staan | C: één straat (mijn advies) |
+| --- | --- | --- |
+| ![Ontdek A op een laptop](foto/laptop-ontdek-a.webp) | ![Ontdek B op een laptop](foto/laptop-ontdek-b.webp) | ![Ontdek C op een laptop](foto/laptop-ontdek-c.webp) |
+| ![Ontdek A op een tablet](foto/tablet-ontdek-a.webp) | ![Ontdek B op een tablet](foto/tablet-ontdek-b.webp) | ![Ontdek C op een tablet](foto/tablet-ontdek-c.webp) |
+| ![De maker in A op een laptop](foto/laptop-maker-a.webp) | ![De maker in B op een laptop](foto/laptop-maker-b.webp) | ![De maker in C op een laptop](foto/laptop-maker-c.webp) |
+| ![De maker in A op een tablet](foto/tablet-maker-a.webp) | ![De maker in B op een tablet](foto/tablet-maker-b.webp) | ![De maker in C op een tablet](foto/tablet-maker-c.webp) |
+| Eén groot titelbeeld: een avondlucht, het portret en de naam over de volle breedte. Daaronder loop je de straat in. | Zoals een tijdschrift. Links staat het portret, en op een laptop blijft dat staan terwijl je rechts verder rolt. | De maker van de week is een muurschildering op het eerste huis. Daarnaast staan de filmhuizen, op volgorde van datum. |
+| **Sterk:** de maker krijgt de meeste aandacht. | **Sterk:** maker, straat en film staan op een laptop samen in beeld. | **Sterk:** maker en filmhuizen horen bij elkaar. Wat vanavond draait staat vooraan, en de straat is meteen de agenda. |
+| **Minder:** de film zie je pas als je verder rolt. En een echte foto moet iemand elke week uitknippen, anders staat er een los blok in de lucht. | **Minder:** het verrast het minst, en op een tablet past er maar één filmhuis in beeld. | **Minder:** het meeste werk om te bouwen. En elk nieuw filmhuis heeft een losse tekening nodig, zonder lucht erachter. |
+
+**Waarom C:**
+
+- Ontdek is er voor makers en kleine filmhuizen. In A en B staan die boven of naast elkaar, in C staan ze samen in één beeld.
+- Je ziet meteen wat er vanavond draait. Nu begint de straat bij een film die pas over een paar dagen draait. De losse lijst 'Wat draait er wanneer' is dan niet meer nodig.
+- De schilder op de ladder laat zonder uitleg zien dat er elke maandag een nieuwe maker komt.
+- Op de pagina van de maker sta je voor dezelfde muur, met ernaast het filmhuis waar de film draait.
+
+**B is de veilige tweede keus:** minder werk, en een echte foto past er zonder aanpassing in.
+
+**Een afspraak die bij C verandert:** tot nu toe kregen brede schermen alleen extra opmaakregels. Voor C krijgt de straat daar een eigen indeling. De telefoon merkt er niets van. Verderop in de straat ziet C er [zo](foto/laptop-ontdek-c-verder.webp) uit.
+
+**Nagekeken (23 december 2026):**
+
+- Telefoon: Ontdek en de pagina van de maker zijn bij alle drie tot op de beeldpunt gelijk aan de app, op drie telefoonmaten.
+- Op 820, 1024, 1440 en 1920 breed, in het Nederlands en het Engels: niets schuift opzij, er is geen tekst afgekapt en elke knop is groot genoeg.
+- Toetsenbord en leesbaarheid: C is goed. In B verspringt het gekozen filmhuis soms als je met Tab door de straat loopt; dat komt doordat de straat meerolt. De naam in A steekt net genoeg af (3,1, nodig is 3).
+- Een foto met een eigen achtergrond, zoals straks een echte portretfoto: goed in B en C, niet in A.
+- C tekent vanzelf opnieuw als je het venster smaller of breder maakt.
+- C is ook bekeken in de motor van Safari. A en B nog niet, en geen van de drie op een echte iPad.
+
+**Zelf doorheen klikken:** stop eerst je eigen testserver en start dan een ontwerp. Voor A of B verander je alleen de letter.
+
+```bash
+ONTWERP=c npx vite --config docs/ontwerp/website/ontdek-proef/proef.vite.mjs
+```
+
+Open daarna `http://localhost:5173/ontdek` in een breed venster. Het is de gewone app; alleen Ontdek is anders. De bestanden staan in [ontdek-proef](ontdek-proef), en in `teken/` de scripts die de tekeningen maken.
 
 ## Per scherm
 
@@ -84,7 +126,7 @@ Links, met de namen erbij. Op een tablet alleen de symbolen. Het blijft staan al
 
 ![Ontdek op een laptop](foto/laptop-ontdek.webp)
 
-Precies zoals op je telefoon, want dat ontwerp is goedgekeurd. Hij staat in het midden, iets breder dan op een telefoon. Hier mis je op een laptop dus veel ruimte; een eigen indeling kan altijd nog.
+Nu nog precies zoals op je telefoon, in het midden. Dat verandert zodra je hierboven een ontwerp hebt gekozen.
 
 ### Vensters, Instellingen en inloggen
 

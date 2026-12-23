@@ -230,7 +230,7 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 | Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
-- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. De opdracht staat in [prompt-website.md](prompt-website.md).
+- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. Er staan drie ontwerpen klaar; Laurens kiest: [A, B of C](ontwerp/website/README.md#ontdek-a-b-of-c). Wat er na de keuze gebeurt staat in [prompt-website.md](prompt-website.md).
 - **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
 
 ### 6. De indeling bouwen (groot)

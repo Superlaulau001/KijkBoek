@@ -5,14 +5,9 @@ Plak dit na `/clear` in een lege chat.
 ```text
 Ga verder met de website van Fillem. Lees eerst docs/prompt-website.md, daar staat de stand, wat ik gekozen heb en hoe je test.
 
-Mijn keuzes van 23 december 2026:
-- Een film opent als hele pagina (A). Dat zit al in de app.
-- Welkomstpagina: A, het vel postzegels.
-- Alle pagina's op tablet en laptop zijn goed, behalve de Ontdek-pagina. Die kun je nog beter ontwerpen.
+Mijn keuze voor Ontdek op een groot scherm: ontwerp … (vul in: A, B of C).
 
-Doe dit, in deze volgorde:
-1. Zet welkomstpagina A aan, test hem en commit lokaal.
-2. Ontwerp de Ontdek-pagina opnieuw voor tablet en laptop. Op de telefoon blijft hij zoals hij is. Laat me drie echt verschillende ontwerpen zien als foto's, op een laptop en een tablet, en zeg welke jij aanraadt. Bouw de rest pas als ik gekozen heb.
+Bouw dat ontwerp in de app, voor tablet en laptop. Op de telefoon blijft Ontdek tot op de pixel gelijk. Test het en commit lokaal.
 
 Push niet, en zet niets online zonder mijn ja.
 ```
@@ -21,6 +16,8 @@ Push niet, en zet niets online zonder mijn ja.
 
 - Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.18, branch `fase1`.
 - Opdracht 1 is af: de welkomstpagina (A) staat aan sinds 13.18, met alle proeven bijgewerkt.
+- Opdracht 2 wacht op de keuze van Laurens: er staan drie ontwerpen voor Ontdek klaar, met foto's en advies (C) in [ontwerp/website/README.md](ontwerp/website/README.md#ontdek-a-b-of-c). In de app is nog niets gebouwd.
+- Gekozen op 23 december 2026: een film opent als hele pagina (A), welkomstpagina A, en alle schermen op tablet en laptop zijn goed behalve Ontdek.
 - Er staat niets online. Laurens heeft `fase1` op 23 december om 11:30 gepusht; commits van daarna staan alleen op de Mac.
 - `ios/App/App.xcodeproj/project.pbxproj` staat gewijzigd in de werkmap. Dat hoort niet bij de website: laat het staan en neem het niet mee in een commit.
 - De branch `controle` is van een andere sessie en niet goedgekeurd: niet samenvoegen.
@@ -46,6 +43,14 @@ Push niet, en zet niets online zonder mijn ja.
 - Alleen opmaak voor een breed venster (`html.groot`, vanaf 700, 1100 en 1700). Telefoon en iOS-app blijven tot op de pixel gelijk.
 - Donkerblauw, geen maatje, geen cijfers van anderen, hooguit één opvallende knop in beeld, bediening met muis en toetsenbord, en animatie uit bij verminderde beweging.
 - Het werk aan echte inhoud ([plan-nieuw-ontdek.md](plan-nieuw-ontdek.md), 'Hier verder') blijft stilliggen.
+
+**Na de keuze:**
+
+- De proef staat in `ontwerp/website/ontdek-proef/<a|b|c>/`: precies de bestanden die in de plaats komen van die in `src/features/ontdek/`. Starten: zie bovenin `proef.vite.mjs`. Het is een proef, dus bij het overzetten nog netjes maken: kleuren als variabele in `tokens.css`, en `npm run regels` moet goed zijn.
+- Het grote portret (`samen/`) laadt alleen op een breed scherm. De telefoon houdt zijn eigen foto, anders is hij niet meer gelijk.
+- Met Tab door de straat lopen mag het gekozen filmhuis niet laten verspringen (A en B). `toegankelijk.mjs` meldt dat soms ook bij de huidige app; draai hem dus een paar keer.
+- C en echte inhoud: de donkere straat is nu één tekening van de zeven voorbeeldhuizen. Echte filmhuizen moeten straks los getekend zijn, zonder lucht erachter. Regel dat pas als het werk aan echte inhoud weer begint.
+- De twee ontwerpen die het niet worden: vraag Laurens of ze weg mogen.
 
 ## Testen
 

@@ -1,0 +1,103 @@
+/* Ontdek op een groot scherm, ontwerp C: één straat. De maker van de week is een muurschildering op het eerste huis, en de filmhuizen staan op volgorde van datum. */
+.mkdeel { display: contents; }
+.foto picture { display: contents; }
+.mkfilmdeel > .mkbeeld { margin-top: 26px; }   /* de telefoon: precies zoals in de app */
+@media (min-width: 700px) { html.groot .mkfilmdeel > .mkbeeld { margin-top: 0; } }
+.makerpagina :is(.cnacht, .cvoor) { display: none; }
+@media (min-width: 700px) {
+  html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { padding-top: 0; padding-bottom: 80px; }
+
+  html.groot .een { --e: .94px; }
+  html.groot .een .straat { height: calc(530 * var(--e) + 128px); background: #080F3E; }
+  html.groot .cvlak { position: relative; height: 100%; background: var(--kleur-achtergrond); }
+  html.groot .cvlak > .cnacht { width: 100%; height: calc(530 * var(--e)); }
+  html.groot .cvlak > .cvoor { position: absolute; left: 0; top: 0; width: calc(470 * var(--e)); height: calc(530 * var(--e)); pointer-events: none; }
+  html.groot .een .straatkop { left: calc(442 * var(--e)); right: 16px; top: 14px; } html.groot .een .straatkop p { font-size: 1rem; white-space: nowrap; } html.groot .een .straatkop h2 { font-size: 1.625rem; }
+  html.groot .een .pijlen { top: calc(482 * var(--e)); right: 20px; } html.groot .een .pijlen [aria-disabled="true"] { opacity: 0; }
+
+  /* de muurschildering: dezelfde foto, op het geschilderde vlak van de muur */
+  html.groot .cvlak > .foto { position: absolute; left: calc(18 * var(--e)); top: calc(52 * var(--e)); width: calc(344 * var(--e)); height: calc(394 * var(--e)); aspect-ratio: auto; margin: 0; background: var(--foto-vlak); }
+  html.groot .cvlak > .foto img { width: 88%; height: auto; margin: 10px 0 0 9%; }
+  html.groot .foto > :is(.fotokop, .fotonaam) { z-index: 2; }
+  html.groot .cvlak > .foto::before, html.groot .cwand .foto::before { z-index: 1; content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(34% 62% at 18% 0, #FFF, transparent), radial-gradient(34% 62% at 51% 0, #FFF, transparent), radial-gradient(34% 62% at 84% 0, #FFF, transparent); }
+  html.groot .fotokop { left: 18px; right: 16px; top: 13px; } html.groot .fotokop > :first-child { font-size: 1.1875rem; } html.groot .fotokop > span { font-size: 1rem; }
+  html.groot .fotonaam { left: 14px; bottom: 12px; font-size: min(18.5cqw, 136cqw / var(--n)); }
+  html.groot .czegt { position: absolute; left: var(--zij); bottom: 0; width: calc(400 * var(--e) - var(--zij)); height: 112px; margin: 0; font-size: 1.0625rem; line-height: 1.42; }
+
+  /* een huis: overal op te tikken, met eronder wat er draait en wanneer */
+  html.groot .een .lamp { width: calc(380 * var(--e)); height: calc(530 * var(--e)); margin-left: calc(-40 * var(--e)); -webkit-mask-image: none; mask-image: none; }
+  html.groot .een .cdeur { top: calc(90 * var(--e)); bottom: 0; width: calc(300 * var(--e)); }
+  html.groot .cbij { position: absolute; left: 0; right: 0; bottom: 0; height: 116px; padding: 12px 10px 0 12px; display: flex; align-items: flex-start; gap: 14px; text-align: left; color: var(--lucht-tekst); }
+  html.groot .cbij::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 3px; border-radius: 2px; background: transparent; }
+  html.groot .cdeur[aria-pressed="true"] .cbij::before { background: var(--kleur-accent); }
+  html.groot .cdeur[aria-pressed="true"] .cbij { color: var(--kleur-tekst); }
+  html.groot .cbij .mkdatum { min-width: 0; text-align: left; } html.groot .cbij .mkdatum b { font-size: 2.25rem; line-height: .9; } html.groot .cbij .mkwat span { color: inherit; } html.groot .cbij .mkwat b { font-size: 1.25rem; } html.groot .cbij .mkdatum span { color: inherit; }
+
+  /* de film in het huis dat je koos */
+  html.groot .huizen { padding-top: 24px; }
+  html.groot .huis:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 30px; align-content: start; }
+  html.groot .huis > * { grid-column: 2; } 
+  html.groot .huis > .mkfilm { grid-column: 1; grid-row: 1 / span 5; align-self: start; margin: 0 0 42px; }
+  html.groot .huis:not([hidden]) { grid-template-rows: auto auto auto auto 1fr; }
+  html.groot .huis > h2 { grid-column: 1; grid-row: 6; } html.groot .huis > h2 + .zacht { grid-column: 1; grid-row: 7; } html.groot .huis > .mkzin { grid-column: 1; grid-row: 8; }
+  html.groot .huis > h3 { grid-row: 1; margin: 0; font-size: 2rem; } html.groot .huis > .mkvan { grid-row: 2; } html.groot .huis > .citaat { grid-row: 3; } html.groot .huis > .mkwanneer { grid-row: 4; } html.groot .huis > .mkknop { grid-row: 6 / span 3; align-self: end; }
+  html.groot .huis .mkgroot { padding: 0; font-size: 1.5rem; } html.groot .huis .mkvan { margin-right: 0; }
+  html.groot .mkfilm img + img { right: auto; left: 16px; bottom: -26px; }
+
+  html.groot .skop { margin: 60px 0 20px; } html.groot .skop h2 { font-size: 1.625rem; }
+  html.groot .mkslotdeel { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: center; }
+  html.groot .mkslotdeel .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; min-width: 240px; margin: 34px 0 0; }
+
+  /* de pagina van de maker: je staat voor de muur */
+  html.groot .cwand, html.groot .mkbalk { --e: .93px; }
+  html.groot .cwand { position: relative; display: block; height: calc(530 * var(--e)); margin: 0 calc(-1 * var(--zij)); overflow: hidden; }
+  html.groot .makerpagina .cnacht { display: block; position: absolute; left: 0; top: 0; width: calc(1760 * var(--e)); max-width: none; height: 100%; }
+  html.groot .makerpagina .cvoor { display: block; position: absolute; left: 0; top: 0; width: calc(820 * var(--e)); height: 100%; max-width: none; pointer-events: none; }
+  html.groot .cwand .foto { position: absolute; left: 0; top: calc(52 * var(--e)); width: calc(712 * var(--e)); height: calc(394 * var(--e)); margin: 0; aspect-ratio: auto; background: var(--foto-vlak); }
+  html.groot .cwand .foto::after { content: none; }
+  html.groot .cwand .foto::before { background: radial-gradient(24% 62% at 13% 0, #FFF, transparent), radial-gradient(24% 62% at 35% 0, #FFF, transparent), radial-gradient(24% 62% at 58% 0, #FFF, transparent), radial-gradient(24% 62% at 81% 0, #FFF, transparent); }
+  html.groot .cwand .foto img { position: absolute; right: 0; top: 0; width: calc(370 * var(--e)); height: auto; }
+  html.groot .mkbalk { height: 0; } html.groot .mkbalk button { left: calc(var(--zij) - 10px); margin-top: calc(52 * var(--e, 1px) + 12px); } html.groot .mkbalk.aan button { margin-top: 10px; } html.groot .mktitel { padding-left: calc(var(--zij) + 50px); height: 64px; }
+  html.groot .fotokop.pagina { left: calc(var(--zij) + 50px); right: auto; top: 22px; gap: 20px; }
+  html.groot .cwand .fotonaam { left: calc(var(--zij) - 4px); bottom: 22px; color: var(--foto-inkt); font-size: min(6.5rem, 72cqw / var(--n)); }
+  html.groot .mkopen { display: block; padding-top: 30px; } html.groot .makerpagina .mkzegt { margin: 0 0 12px; font-size: 1.75rem; }
+  html.groot .mkfilmdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; margin-top: 44px; }
+  html.groot .mkfilmtekst { display: block; } html.groot .mkfilmkop { margin-top: 0; }
+  html.groot .mkhuisdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; } html.groot .mkhuisdeel .skop { grid-column: 1 / -1; } html.groot .mkhuisdeel .mkdraait { margin: 0; }
+  html.groot .mkklasdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; grid-template-rows: auto auto 1fr; margin-top: 60px; }
+  html.groot .mkklasdeel .mkklas { grid-column: 1; grid-row: 1 / span 3; margin: 0; border-radius: var(--radius-md); } html.groot .mkklasdeel > :not(.mkklas) { grid-column: 2; } html.groot .mkklasdeel .skop { margin-top: 0; }
+  html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }   /* smalle kolom: onder elkaar, dan breekt er niets af */
+}
+@media (min-width: 1100px) {
+  html.groot .een { --e: clamp(.94px, (100dvh - 150px) / 530, 1.16px); }
+  html.groot .een .straatkop { top: 20px; } html.groot .een .straatkop h2 { font-size: 2rem; } html.groot .een .straatkop p { font-size: 1.125rem; } html.groot .een .pijlen { top: 26px; right: var(--zij); }
+  html.groot .czegt { font-size: 1.25rem; }
+  html.groot .cbij { padding-top: 16px; }
+  html.groot .huis:not([hidden]) { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; }
+  html.groot .huis > * { grid-column: 2; } html.groot .huis > .mkfilm { grid-column: 1; grid-row: 1 / span 7; margin: 0; } html.groot .huis:not([hidden]) { grid-template-rows: repeat(5, auto) 1fr; }
+  html.groot .huis > :is(h2, h2 + .zacht, .mkzin, .mkniets) { grid-column: 3; }
+  html.groot .huis > h3 { grid-row: 1; margin: 0; font-size: 2rem; } html.groot .huis > .mkvan { grid-row: 2; } html.groot .huis > .citaat { grid-row: 3; font-size: 1.375rem; } html.groot .huis > .mkwanneer { grid-row: 4; } html.groot .huis > .mkknop { grid-row: 5; align-self: start; }
+  html.groot .huis > h2 { grid-column: 3; grid-row: 1; } html.groot .huis > h2 + .zacht { grid-column: 3; grid-row: 2; } html.groot .huis > .mkzin { grid-column: 3; grid-row: 3; }
+  html.groot .mkmakers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 0; }
+  html.groot .mkmakers figure { width: auto; } html.groot .mkmakers img { width: 100%; height: auto; aspect-ratio: 120 / 153; border-radius: 0; } html.groot .mkmakers figcaption { padding: 0 12px; }
+
+  html.groot .cwand, html.groot .mkbalk, html.groot .makerpagina { --e: min(1.25px, (100vw - 220px) / 1120); }
+  html.groot .cwand .fotonaam { font-size: min(8rem, 76cqw / var(--n)); bottom: 28px; }
+  html.groot .makerpagina { display: grid; grid-template-columns: calc(832 * var(--e) - var(--zij)) minmax(0, 1fr); }
+  html.groot .makerpagina > * { grid-column: 1 / -1; } html.groot .makerpagina > .mkvraagdeel { display: block; }
+  html.groot .makerpagina > .mkopen { grid-column: 1; grid-row: 2; padding-right: 90px; } html.groot .makerpagina .mkzegt { font-size: 2.125rem; line-height: 1.3; }
+  html.groot .makerpagina > .mkhuisdeel { grid-column: 2; grid-row: 2; display: block; padding-top: 30px; } html.groot .mkhuisdeel .mkdatum { min-width: 0; text-align: left; } html.groot .mkhuisdeel .mkdatum b { font-size: 2.5rem; } html.groot .mkhuisdeel .mkdraait { display: block; } html.groot .mkhuisdeel .mkdatum { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; } html.groot .mkhuisdeel .mkdatum span { margin: 0; font-size: 1.125rem; } html.groot .mkhuisdeel :is(.skop, .mkhuis) { display: none; }
+  html.groot .mkfilmdeel { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: 56px; margin-top: 56px; align-items: end; } html.groot .mkfilmdeel .mkgroot { font-size: 3.5rem; } html.groot .mkfilmkop { display: block; }
+  html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }
+  html.groot .mkvragen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; } html.groot .mkvragen .citaat { font-size: 1.375rem; } html.groot .mkvragen li { padding-top: 18px; }
+  html.groot .mkklasdeel { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); column-gap: 56px; }
+}
+/* wijs je een huis aan met de muis, dan gaat het licht daar vast aan */
+@media (hover: hover) and (min-width: 700px) { html.groot .straat .lamp:has(+ button:hover) { opacity: 1; } }
+@media (min-width: 1700px) { html.groot .cwand .fotonaam { font-size: min(8rem, 64cqw / var(--n)); } }   /* anders loopt de naam over het haar */
+/* een echte portretfoto (straks) heeft een eigen achtergrond: die vult het hele geschilderde vlak */
+@media (min-width: 700px) {
+  html.groot .cvlak > .foto:has(.wit) img { width: 100%; height: 100%; margin: 0; object-fit: cover; }
+  html.groot .cwand .foto:has(.wit) img { height: 100%; object-fit: cover; }
+  html.groot .cwand .fotokop.wit { color: var(--foto-inkt); } html.groot .cwand .fotokop.wit::before { content: none; }
+}
