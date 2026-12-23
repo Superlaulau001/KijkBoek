@@ -1,8 +1,11 @@
-// Werk dat niet nodig is voor het eerste scherm: pas doen op een rustig moment kort daarna.
-// Zo reageert de app bij het openen meteen op tikken. Werkt ook waar requestIdleCallback ontbreekt (Safari).
+// Twee soorten 'straks':
+// - opRustigMoment: werk dat niet nodig is voor het eerste scherm. Zo reageert de app bij het openen meteen op tikken.
+// - zodraVrij: iets dat je zou onderbreken, zoals de app opnieuw laden. Dat wacht tot je even niets aan het doen bent.
+import { $ } from './dom.js';
+import { lagen } from './router.js';
 
 /**
- * fn uitvoeren als de app even rustig is, maar uiterlijk na `wacht` + 2 s.
+ * fn uitvoeren als de app even rustig is, maar uiterlijk na `wacht` + 2 s. Werkt ook waar requestIdleCallback ontbreekt (Safari).
  * wacht = minimaal aantal ms na nu (standaard 1500: na het eerste scherm en het openingsscherm).
  */
 export function opRustigMoment(fn, wacht = 1500) {
@@ -12,4 +15,26 @@ export function opRustigMoment(fn, wacht = 1500) {
     if (typeof ric === 'function') ric(doe, { timeout: 2000 });
     else setTimeout(doe, 0);
   }, wacht);
+}
+
+/** Zo lang (ms) na je laatste letter en je laatste tik ben je even niets aan het doen. Wat je net typte of aantikte, staat dan ook op het toestel. */
+export const VRIJ = { letter: 10e3, tik: 3e3 };
+let letter = -Infinity, tik = -Infinity;
+for (const soort of ['input', 'pointerdown', 'wheel', 'keydown']) {
+  globalThis.document?.addEventListener?.(soort, () => { if (soort === 'input') letter = Date.now(); else tik = Date.now() }, { capture: true, passive: true });
+}
+
+const werk = [];
+/** fn() → true zolang er iets loopt dat niet halverwege mag stoppen, zoals een import. */
+export const bezigMet = fn => { werk.push(fn) };
+const vensterOpen = () => !$('#sheet').hidden || [...lagen().values()].some(l => l.open());
+
+/**
+ * fn() zodra je niets aan het doen bent: niet aan het typen, geen venster open en er loopt niets. Is dat nu al zo, dan meteen.
+ * haast = voor een noodgeval: wachten tot je niet meer typt is genoeg. (Het scherm waar je was, komt na het laden terug: core/adres.js.)
+ */
+export function zodraVrij(fn, { haast = false } = {}) {
+  const vrij = () => Date.now() - letter >= VRIJ.letter && Date.now() - tik >= VRIJ.tik && (haast || !(vensterOpen() || werk.some(f => f())));
+  if (vrij()) return fn();
+  const klok = setInterval(() => { if (vrij()) { clearInterval(klok); fn() } }, 1000);
 }

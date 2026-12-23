@@ -131,8 +131,8 @@ on conflict (naam) do update set aan = excluded.aan;
 
 **Uit:** hetzelfde, met `false` in plaats van `true`.
 
-- Wie de website opent, ziet het meteen. Staat hij al ergens open, dan merkt dat tabblad het als je er na tien minuten of langer weer naartoe gaat.
-- Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek.
+- Wie de website opent, ziet het meteen. Staat hij al ergens open, dan merkt dat tabblad het binnen ongeveer tien minuten, of anders zodra je er weer naartoe gaat. Ben je net aan het typen, dan wacht hij tot je even stopt.
+- Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek. Een tabblad dat nog dicht staat, merkt het ook binnen ongeveer tien minuten.
 - Het geldt voor `test.fillem.nl` ook, want die praat met hetzelfde project.
 
 ## Een functie aan- of uitzetten zonder nieuwe versie
