@@ -58,6 +58,8 @@
   /* veilige zones (notch, thuisbalk) */
   --veilig-boven: env(safe-area-inset-top);
   --veilig-onder: env(safe-area-inset-bottom);
+  --veilig-links: env(safe-area-inset-left, 0px);
+  --veilig-rechts: env(safe-area-inset-right, 0px);
 
   /* Kleur per cijfer (10–100, het getal is het cijfer: 40 = 2 sterren): rood → oranje → geel → groen → blauw.
      core/rating-color.js mengt hiertussen. Niet meer in gebruik (cijfers zijn wit); mag weg na akkoord (docs/later.md). */

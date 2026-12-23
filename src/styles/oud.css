@@ -110,7 +110,8 @@ h2.sec{font-family:var(--font-kop);font-weight:600;font-size:var(--tekst-xl);lin
 .avg p{margin:0 0 2px;color:var(--mist);font-size:.90625rem;line-height:1.35}
 .avg p b{color:var(--doek);font-weight:600}
 .seg{display:flex;background:var(--zaal);border-radius:99px;padding:3px;margin:22px 0 4px}
-.seg button{flex:1;min-height:38px;padding:4px 10px;border-radius:99px;font-size:var(--tekst-md);font-weight:600}
+.seg button{position:relative;flex:1;min-height:38px;padding:4px 10px;border-radius:99px;font-size:var(--tekst-md);font-weight:600}
+.seg button::after{content:'';position:absolute;inset:-3px 0}   /* ook de rand eromheen telt mee: samen 44 hoog */
 .seg button.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}
 
 /* sheet */
@@ -156,6 +157,7 @@ input[type=date].field{min-height:48px;display:block}
 .acts{margin-top:22px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:var(--tekst-md)}
 .kv span{color:var(--mist)}
+button.kv{position:relative}button.kv::after{content:'';position:absolute;inset:-2px 0}   /* samen 44 hoog */
 /* past het langste woord van een waarde niet naast de naam (een lang e-mailadres), dan komt de waarde eronder */
 div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-width:0;max-width:max-content;margin-left:auto}
 .small{color:var(--mist);font-size:.84375rem;margin:10px 0 0}
@@ -175,17 +177,18 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 .update .usluit{flex:none;display:grid;place-items:center;width:44px;height:44px;color:inherit}
 .update .usluit svg{width:18px;height:18px}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
-.savebar{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:31;max-width:520px;display:flex;align-items:center;gap:10px;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 16px;font-size:var(--tekst-md);font-weight:600;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.savebar{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:31;max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 16px;font-size:var(--tekst-md);font-weight:600;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 .savebar.show{transform:none;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .savebar.insheet{bottom:calc(var(--bot) + var(--ruimte-2))}
 .savebar .ok{flex:none;display:grid;place-items:center}
 .savebar .ok svg{width:20px;height:20px}
-.savebar>span:not(.ok){flex:1;min-width:0;padding:8px 0;line-height:1.25}
-.savebar button{flex:none;display:flex;align-items:center;gap:1px;font-weight:600;font-size:var(--tekst-md);min-height:44px;padding:0 0 0 8px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.savebar>span:not(.ok){flex:1 1 5em;min-width:0;padding:8px 0;line-height:1.25}   /* past de tekst niet naast de knop (grote letters), dan zakt de knop eronder */
+.savebar button{flex:none;margin-left:auto;display:flex;align-items:center;gap:1px;font-weight:600;font-size:var(--tekst-md);max-width:100%;min-height:44px;padding:0 0 0 8px;text-decoration:underline;text-underline-offset:3px}
 .savebar button svg{width:16px;height:16px}
 /* ---- versie 2 ---- */
-.back{display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:var(--tekst-sm);margin:0 0 10px -4px;padding:4px}
+.back{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--straal);font-weight:600;font-size:var(--tekst-sm);margin:0 0 10px -4px;padding:4px}
 .back svg{width:20px;height:20px}
+.back::after{content:'';position:absolute;inset:-8px -10px -8px -6px}
 .revs{margin-top:10px}
 .rev{padding:14px 0;contain:layout paint}
 .rev .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -202,7 +205,10 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 .logos img.mine{box-shadow:0 0 0 2px var(--straal)}
 .ov{margin:0;font-size:var(--tekst-sm);line-height:1.5;color:var(--doek)}
 .ov.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.linkbtn{color:var(--straal);font-weight:600;font-size:var(--tekst-md);text-decoration:none;display:inline-block;margin-top:8px}
+/* een tekstknop is ongeveer 22 hoog; het raakvlak is 44: naar boven zijn eigen marge, en eronder de rest */
+.linkbtn{position:relative;color:var(--straal);font-weight:600;font-size:var(--tekst-md);text-decoration:none;display:inline-block;margin-top:8px}
+.linkbtn::after{content:'';position:absolute;inset:-8px -8px -14px}
+.pickhead .linkbtn::after{inset:0 -8px -22px}.pickhead+.pill{position:relative}   /* er vlak boven staat de naam van de maker */
 .people{list-style:none;margin:0;padding:0}
 .person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0}
 .ph{flex:none;width:40px;height:40px;border-radius:50%;background:var(--zaal2) center/cover no-repeat;overflow:hidden}
@@ -273,6 +279,7 @@ img.fi.ok{opacity:1}
 .switch b{display:block;font-weight:600;font-size:.96875rem}
 .switch small{display:block;color:var(--mist);font-size:var(--tekst-xs)}
 .switch.mini{margin:0;padding:4px 0 4px 6px;background:none;gap:10px;position:relative}
+.switch.mini::after{content:'';position:absolute;inset:-4px 0}
 .switch.mini b{font-size:.875rem;white-space:nowrap}
 .ylog{margin-top:16px}.ylog .l,.ylog .r{display:flex;align-items:center;gap:10px}.ylog .r{gap:4px;color:var(--mist);font-weight:500}.ylog svg{width:20px;height:20px;flex:none}
 .bgrp{color:var(--mist);font-size:var(--tekst-sm);font-weight:600;margin:20px 0 0}

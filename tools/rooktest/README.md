@@ -81,6 +81,17 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+## Een kleine telefoon, lange woorden en een echte vinger
+
+`smal.mjs` kijkt op drie telefoons (390, 375 en 320 breed) naar wat je op een gewone foto niet ziet. Breekt een lang woord of een lang e-mailadres af? Past alles met grote letters? Is elke knop hoog genoeg, en opent hij wat je aanraakt? Zakt het toetsenbord als je door de resultaten rolt? En staat er niets achter de uitsparing van een iPhone op zijn kant? Doe dit na een wijziging in `oud.css`, `groot.css`, of aan een knop of een veld.
+
+```sh
+node tools/rooktest/smal.mjs http://localhost:5173/
+```
+
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- Een nieuwe kleine knop? Zet hem erbij met `goedTeRaken(A, 'wat het is', 'de selector')`.
+
 ## Kun je erbij zonder muis en zonder te kijken?
 
 `toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet), ook de welkomstpagina, het inlogscherm en wat je ziet als je rondkijkt zonder account (`bezoek-…`). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.

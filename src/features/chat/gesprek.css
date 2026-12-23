@@ -21,7 +21,8 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .bonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .bonder button { min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; } .bonder.mis { color: var(--kleur-fout); }
 
-/* Een film in het gesprek */
+/* Een film in het gesprek. Een kaart is nooit breder dan de plek ernaast (een kleine telefoon) */
+.gfilm, .gstem { max-width: 100%; }
 .gmijn { display: flex; align-items: stretch; gap: 13px; width: 236px; padding: 8px; border-radius: var(--radius-xl); background: var(--kleur-helder); }
 .gmijn .po { width: 58px; height: 87px; border-radius: 9px; }
 .gtitel { flex: 1; min-width: 0; text-align: left; } .gtitel b { font-weight: 600; font-size: 1.1875rem; line-height: 1.2; overflow-wrap: anywhere; }

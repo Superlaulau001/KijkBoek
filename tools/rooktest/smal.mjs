@@ -19,8 +19,8 @@ async function maat(t, [width, height], letters = 100) {
   await t.doe('Emulation.setTouchEmulationEnabled', { enabled: true }); await t.ev(`document.documentElement.style.fontSize='${letters}%';await w(150)`);
 }
 const naar = (t, naam) => naarScherm({ A: t }, SCHERMEN.find(s => s[0] === naam));
-/** Wacht tot er niets meer beweegt: een venster schuift van opzij binnen, en zolang klopt geen enkele plek. */
-const STIL = `await tot(()=>!document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity));`;
+/** Wacht tot er niets meer beweegt: een venster schuift van opzij binnen, en zolang klopt geen enkele plek. De stoelen in een zaal bewegen met het rollen mee, en die staan dus stil. */
+const STIL = `await tot(()=>!document.getAnimations().some(a=>a.timeline===document.timeline&&a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity));`;
 
 const proeven = [], proef = (naam, fn, opties = {}) => proeven.push({ naam, fn, opties });
 
@@ -61,6 +61,99 @@ proef('Het codescherm van de inlogpoort past, ook met een lang e-mailadres', asy
     gelijk(`adres in de uitleg op ${m[0]} breed`, await buiten(A, '#poort .poort-uitleg b', 'wilhelmina.vandenheuvel@studentenmail.example.org'), 0);
   }
 }, { account: false, uitgelogd: true });
+
+// ---- een echte vinger ----
+/** Voor elke knop die past bij sel: hoe hoog is het vlak dat reageert (langs het midden), en opent elk punt van de knop zelf ook die knop? → [[tekst, hoogte, mis]] */
+const raak = (t, sel) => t.ev(`${STIL}const uit=[];for(const e of document.querySelectorAll(${JSON.stringify(sel)})){if(!e.checkVisibility())continue;e.scrollIntoView({block:'center'});await w(30);
+  const q=e.getBoundingClientRect(),is=(x,y)=>{const o=document.elementFromPoint(x,y);return !!o&&(o===e||e.contains(o))},x=q.left+Math.min(q.width/2,40),y=q.top+q.height/2;let hoog=1,mis=0;for(let i=1;i<60&&is(x,y-i);i++)hoog++;for(let i=1;i<60&&is(x,y+i);i++)hoog++;
+  for(let a=q.left+1;a<q.right-1;a+=4)for(let b=q.top+1;b<q.bottom-1;b+=2)if(!is(a,b))mis++;uit.push([e.textContent.trim().slice(0,30),hoog,mis])}return uit`);
+/** Minstens `hoog` punten om op te tikken, en geen punt van de knop opent iets anders. De eigen regel is 44 (docs/stijl.md); 43 = een half punt afronding. */
+async function goedTeRaken(t, wat, sel, hoog = 43) {
+  const l = await raak(t, sel); if (!l.length) throw new Error(`${wat}: niet gevonden (${sel})`);
+  const mis = l.filter(([, h, m]) => h < hoog || m); if (mis.length) throw new Error(`${wat}: [tekst, hoogte, punten die iets anders openen] ${JSON.stringify(mis)}, verwacht minstens ${hoog} hoog en 0 mis`);
+}
+/** Vegen met één vinger, in stapjes. */
+async function veeg(t, [x, y], [dx, dy]) {
+  const punt = (type, a, b) => t.doe('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: a, y: b }] });
+  await punt('touchStart', x, y); for (let i = 1; i <= 6; i++) { await sleep(16); await punt('touchMove', x + dx * i / 6, y + dy * i / 6) } await punt('touchEnd'); await sleep(120);
+}
+
+proef('Namen en knoppen op het filmscherm: je opent wat je aanraakt', async ({ A }) => {
+  for (const m of TELEFOONS) {
+    await maat(A, m); await naar(A, 'film'); await goedTeRaken(A, `de maker naast het affiche op ${m[0]} breed`, '#ftekst .flink'); await A.ev(`$('#ftekst .flink').insertAdjacentHTML('afterend',' en <button class="flink" data-person="1">Daniel Schouten</button>')`);
+    await goedTeRaken(A, `twee makers naast het affiche op ${m[0]} breed`, '#ftekst .flink', 23); await goedTeRaken(A, `namen bij 'Over de film' op ${m[0]} breed`, '.fmet .flink', 23); await goedTeRaken(A, `de datum van een eerdere kijkbeurt op ${m[0]} breed`, '#panel button.fdag');
+    await goedTeRaken(A, `alle makers op ${m[0]} breed`, '[aria-controls="fmensen"]'); await A.ev(`click('[aria-controls="fmensen"]');click('[aria-controls="fwaar"]')`);
+    await goedTeRaken(A, `de lijst met makers op ${m[0]} breed`, '#fmensen .person'); await goedTeRaken(A, `alle opties op ${m[0]} breed`, '#fwaar .linkbtn');
+    await A.ev(`$('#ov').insertAdjacentHTML('afterend','<button class="linkbtn" id="meer">Meer lezen</button>')`); await goedTeRaken(A, `meer lezen op ${m[0]} breed`, '#meer', 33); await goedTeRaken(A, `namen onder 'Meer lezen' op ${m[0]} breed`, '.fmet .flink', 23);
+    await A.ev(`click('#panel [data-act="reviews"]')`); await A.ev(`(await tot(()=>$('#panel .rev'))).insertAdjacentHTML('beforeend','<button class="linkbtn">Lees verder</button><a class="linkbtn rl">Op TMDB</a><button class="linkbtn md-knop">Verbergen</button><button class="linkbtn md-knop">Melden</button>')`); await goedTeRaken(A, `onder een review op ${m[0]} breed`, '#panel .rev .linkbtn', 30);   // op twee regels staan ze 30 uit elkaar
+  }
+});
+
+proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn goed te raken', async ({ A }) => {
+  for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
+    await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel .seg button'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.kv'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel .linkbtn[data-act="poortPrivacy"]');
+    await naar(A, 'profiel-kijk'); await goedTeRaken(A, `Mijn diensten op ${m[0]} breed`, '#v-profiel .switch.mini');
+    await A.ev(`click('#v-profiel [data-act="pick"]');await tot(()=>$('#panel .pickhead'))`); await goedTeRaken(A, `andere kiezen op ${m[0]} breed`, '#panel .pickhead .linkbtn'); await goedTeRaken(A, `de maker erboven op ${m[0]} breed`, '#ftekst .flink', 23);
+    await naar(A, 'film-lijst'); await goedTeRaken(A, `Terug op ${m[0]} breed`, '#panel .back');
+  }
+});
+
+proef('De knoppen van de inlogpoort zijn goed te raken', async ({ A }) => {
+  await A.ev(NAAR_INLOGGEN);
+  for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
+    await maat(A, m);
+    for (const s of ['inloggen', 'registreren', 'code', 'vergeten', 'nieuw']) {
+      await A.ev(`Object.assign((await import('/src/features/account/logic.js')).P,{scherm:'${s}',email:'x@y.nl'});(await import('/src/features/account/screen.js')).tekenPoort()`);
+      await goedTeRaken(A, `${s} op ${m[0]} breed`, '#poort :is(.linkbtn, .poort-vink):not(.small .linkbtn)'); if (s === 'registreren') await goedTeRaken(A, `privacybeleid in de zin op ${m[0]} breed`, '#poort .small .linkbtn', 36);
+    }
+  }
+}, { account: false, uitgelogd: true });
+
+proef('Zoeken: rol je door de resultaten, dan zakt het toetsenbord en blijft je zoekwoord staan', async ({ A }) => {
+  const stand = `return [document.activeElement.id,$('#q').value]`; await maat(A, TELEFOONS[0]); await naar(A, 'zoeken'); await A.ev(`$('.ztijd').scrollIntoView({block:'center'});$('#q').focus({preventScroll:true});await w(100)`);
+  const midden = sel => A.ev(`const r=$('${sel}').getBoundingClientRect();return [Math.min(r.left+200,innerWidth-40),r.top+r.height/2]`);
+  await veeg(A, await midden('.ztijd'), [-120, 4]); gelijk('een rij opzij: het toetsenbord blijft', await A.ev(stand), ['q', '']); gelijk('en de rij rolt', await A.ev(`return $('.ztijd').scrollLeft>40`), true);
+  await naar(A, 'zoeken-typen'); await A.ev(`$('#q').focus()`); await veeg(A, await midden('.search'), [0, 60]); gelijk('vegen in het zoekveld zelf', await A.ev(stand), ['q', 'e']);
+  await veeg(A, await midden('#res [data-open]'), [0, 5]); await A.ev(`await tot(()=>$('#panel #ftekst'))`); await naar(A, 'zoeken-typen'); await A.ev(`$('#q').focus()`);   // een tik die een beetje schuift opent gewoon de film
+  await veeg(A, [200, 420], [6, -150]); gelijk('door de resultaten', await A.ev(stand), ['', 'e']); gelijk('de resultaten staan er nog', await A.ev(`return document.querySelectorAll('#res [data-open]').length>2`), true);
+});
+
+// ---- grote letters, een klein scherm, en een telefoon op zijn kant ----
+proef("De balk 'Op je kijklijst gezet': met grote letters staat de knop eronder, niet eroverheen", async ({ A }) => {
+  await naar(A, 'start');
+  for (const [b, h, letters] of [[390, 844, 100], [375, 667, 100], [320, 568, 100], [390, 844, 130], [320, 568, 130], [390, 844, 200], [320, 568, 200]]) {
+    await maat(A, [b, h], letters); await A.ev(`(await import('/src/core/savebar.js')).saveBar('m1');${STIL}`);
+    const [over, buiten, regels] = await A.ev(`const [, t, k]=$('#savebar').children,vak=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},a=vak(t),b=vak(k),s=$('#savebar').getBoundingClientRect();return [a.right>b.left+1&&a.left<b.right&&a.bottom>b.top+1&&a.top<b.bottom,b.right>s.right||a.right>s.right,k.getBoundingClientRect().top>=t.getBoundingClientRect().bottom-1?2:1]`);
+    gelijk(`${b} breed, letters ${letters}%: over elkaar, buiten de balk`, [over, buiten], [false, false]); if (b > 320 && letters === 100) gelijk('met gewone letters staat hij ernaast', regels, 1);
+  }
+});
+
+proef('Elk gesprek past op de kleinste telefoon, ook een stemming en een film in een groep', async ({ A }) => {
+  await maat(A, TELEFOONS[2]); await naar(A, 'vrienden-chat'); const ids = await A.ev(`return [...document.querySelectorAll('[data-gesprek]')].map(e=>e.dataset.gesprek)`); let kaarten = 0, gehad = false;
+  for (const id of ids) {
+    await naar(A, 'vrienden-chat'); const [over, n] = await A.ev(`click('[data-gesprek="${id}"]');await tot(()=>$('#panel .gesprek'));${STIL}const p=$('#panel');return [p.scrollWidth-p.clientWidth,p.querySelectorAll('.gstem,.gfilm').length]`); gelijk(`${id}: te breed`, over, 0); kaarten += n; if (gehad) continue;
+    // de drie soorten kaarten, in een bericht van jou en in dat van een ander in een groep (daar staat zijn beeld naast)
+    const mis = await A.ev(`const p=$('#panel'),li=[p.querySelector('.gb.jij'),[...p.querySelectorAll('.gb:not(.jij)')].find(e=>e.querySelector(':scope > .av'))];if(!li[0]||!li[1])return null;const mis=[];
+      for(const e of li)for(const s of ['gmijn','gfilm','gstem']){const k=e.cloneNode(true);k.classList.add('breed');k.querySelector(':scope > div').innerHTML='<div class="'+s+'" style="min-height:60px"></div>';e.after(k);await w(30);const r=k.querySelector('.'+s).getBoundingClientRect(),q=e.parentElement.getBoundingClientRect(),x=Math.round(Math.max(q.left-r.left,r.right-q.right,p.scrollWidth-p.clientWidth));k.remove();if(x>0)mis.push(s+' van '+(e===li[0]?'jou':'een ander')+': '+x)}return mis`);
+    if (mis) { gehad = true; gelijk(`kaarten in ${id}, punten buiten het gesprek`, mis, []) }
+  }
+  if (!kaarten || !gehad) throw new Error('geen film, stemming of groep gezien in een gesprek');
+});
+
+/** Een iPhone op zijn kant in Safari: links en rechts 59 punten waar de uitsparing en de ronde hoeken zitten. Daar mag geen tekst en geen knop staan, wel een foto. */
+const LIGGEND = { breed: 852, hoog: 343, rand: 59 }, DELEN = [['start', 'ontdek', 'zoeken', 'zoeken-typen', 'film', 'film-invoer', 'persoon'], ['profiel', 'profiel-films', 'profiel-dagboek', 'lijst', 'instellingen', 'vrienden', 'vrienden-chat', 'gesprek', 'groep']];
+for (const namen of DELEN) proef(`Een iPhone op zijn kant: niets achter de uitsparing (${namen[0]} en verder)`, async ({ A }) => {
+  const { breed, hoog, rand } = LIGGEND; await maat(A, [breed, hoog]); await A.doe('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 21, left: rand, right: rand } });
+  for (const naam of namen) {
+    await naar(A, naam);
+    const mis = await A.ev(`${STIL}const mis=[],zicht=e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&!e.closest('.vo,[inert]');
+      const dicht=(r,wat)=>{if(r.width&&r.bottom>0&&r.top<innerHeight&&(r.left<${rand - 6}||r.right>innerWidth-${rand - 6}))mis.push(wat+' '+Math.round(r.left)+'-'+Math.round(r.right))};
+      const l=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(l.nextNode()){const n=l.currentNode,p=n.parentElement;if(!n.nodeValue.trim()||p.closest('.hscroll,.ztijd,.straat,script,style')||!zicht(p))continue;const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())dicht(q,'tekst "'+n.nodeValue.trim().slice(0,20)+'"')}
+      for(const e of document.querySelectorAll('button svg,a svg'))if(!e.closest('.hscroll,.ztijd,.straat')&&zicht(e))dicht(e.getBoundingClientRect(),'knop '+(e.closest('button,a').getAttribute('aria-label')||e.closest('button,a').textContent.trim().slice(0,20)));return [...new Set(mis)].slice(0,6)`);
+    gelijk(`${naam}: achter de uitsparing`, mis, []);
+  }
+  gelijk('het menu blijft even breed naast de uitsparing', await A.ev(`return [...document.querySelectorAll('#tabs button')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left)>=${rand},Math.round(r.width)>=70]}).flat().every(Boolean)`), true);
+});
 
 // ---- draaien: een paar tegelijk ----
 const alleen = optie('alleen', '').toLowerCase(), rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
