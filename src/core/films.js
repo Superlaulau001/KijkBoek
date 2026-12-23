@@ -37,6 +37,12 @@ export async function removeDoc(d) {
   catch (e) { console.warn('Weghalen mislukt:', e); feedback('fout'); toast(t('ui.verwijderenMislukt')); return false }
 }
 
+const wegL = [];
+/** Luister naar een eigen film die helemaal verwijderd is (lijsten: hem er ook uit halen). fn(id) */
+export const onFilmWeg = fn => { wegL.push(fn) };
+/** Een eigen film met al zijn kijkbeurten verwijderen. Geeft true als het gelukt is. */
+export async function verwijderFilm(d) { if (!await removeDoc(d)) return false; wegL.forEach(fn => fn(d.id)); return true }
+
 export { byDate, latest };
 /** Datum van de laatste kijkbeurt (of van de laatste wijziging). '' als die kijkbeurt geen datum heeft. */
 export const lastDate = d => { const l = latest(d); return l ? l.d || '' : (d.upd ? iso(new Date(d.upd)) : '') };

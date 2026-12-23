@@ -3,9 +3,9 @@
 import { store } from '../../core/store/index.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
-import { META, want, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
+import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
 import { lijstTitels } from './titels.js';
-import { keyOf, filmOf, titelVan } from '../../core/films.js';
+import { keyOf, filmOf, titelVan, onFilmWeg } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -27,7 +27,7 @@ export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get
 export function coverOf(it) {
   const m = META.get(it.id);
   if (T.key && m && (m.p || m.b)) return { p: m.p, b: m.b };
-  if (T.key && isTmdb(it.id) && !m) { want(it.id, false); return { laden: true } }
+  if (T.key && isTmdb(it.id) && !m && !hasFailed(it.id)) { want(it.id, false); return { laden: true } }   // TMDB kent hem niet (meer): de titel
   return { titel: itemTitle(it) };
 }
 
@@ -45,6 +45,12 @@ export function createList(name, filmId) {
 }
 export function renameList(L, name) { L.name = name; L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists() }
 export function deleteList(L) { bewaar(store.lists.remove(L.id)); touchLists() }
+/** Een eigen film die je verwijdert, gaat ook uit je lijsten: anders blijft hij daar staan als 'Onbekende film'. */
+onFilmWeg(id => {
+  const ls = lists().filter(L => inList(L, id)); if (!ls.length) return;
+  for (const L of ls) { L.items = L.items.filter(x => String(x.id) !== String(id)); L.upd = Date.now() }
+  bewaar(store.lists.putMany(ls)); touchLists();
+});
 
 /* lijsten uit een backup of uit de oude opslag terugzetten */
 function normList(L) {
@@ -72,5 +78,5 @@ export function mergeLists(ls) {
 
 /* --- 6-maandenregel (core/tmdb/bewaar.js): de titels in je lijsten komen van TMDB --- */
 onMetaVers(l => { const ch = lijstTitels(lists(), new Map(l.map(m => [String(m.id), m]))); if (ch.length) bewaar(store.lists.putMany(ch)) });
-// bewaarronde: films uit je lijsten op tijd verversen (want() kijkt zelf of het nodig is)
-onBewaarRonde(() => { for (const L of lists()) for (const it of L.items) if (isTmdb(it.id)) want(it.id, false) });
+// bewaarronde: films uit je lijsten op tijd verversen, op de achtergrond (want() kijkt zelf of het nodig is)
+onBewaarRonde(() => { for (const L of lists()) for (const it of L.items) if (isTmdb(it.id)) want(it.id, false, false, false, true) });

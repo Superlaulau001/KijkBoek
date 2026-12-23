@@ -1,7 +1,8 @@
 // Persoon: favoriete makers (hartje) en de films van een regisseur of acteur.
 // Mensen geef je geen cijfer: met een hartje zet je ze bij je favoriete makers in je profiel.
 import { store } from '../../core/store/index.js';
-import { S, built } from '../../core/shell.js';
+import { S, built, render } from '../../core/shell.js';
+import { zodraLos } from '../../core/vinger.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, onBewaarRonde } from '../../core/tmdb/meta.js';
 import { makersTeVerversen } from './makers.js';
@@ -73,19 +74,23 @@ export function loadCredits(pid, done) {
 
 /* --- 6-maandenregel (core/tmdb/bewaar.js): naam en foto van je favoriete makers komen van TMDB --- */
 let bezig = false;
-/** Naam en foto verversen bij TMDB (hooguit 25 per keer; de rest bij een volgende ronde). */
+const PER_KEER = 20;   // samen in één aanroep naar de server (core/tmdb/bundel.js)
+/** Naam en foto verversen bij TMDB, in groepjes: na elk groepje bewaren en laten zien. Stopt als er even niets meer binnenkomt. */
 export async function ververMakers() {
   if (bezig || !T.key || T.bad || !navigator.onLine) return;
-  const oud = makersTeVerversen(likes()).slice(0, 25); if (!oud.length) return;
-  bezig = true; const vers = new Map();
+  bezig = true; const gehad = new Set();
   try {
-    for (const p of oud) {
-      try { const j = await tmdb('/person/' + p.id, {}); vers.set(p.id, { name: j.name || p.name, ph: j.profile_path || '', opgehaald: Date.now() }) }
-      catch (e) { if (e.auth) { keyBad(); break } }
+    for (;;) {
+      const groep = makersTeVerversen(likes()).filter(p => !gehad.has(p.id)).slice(0, PER_KEER), vers = new Map(); let mis = 0;
+      groep.forEach(p => gehad.add(p.id));
+      await Promise.all(groep.map(p => tmdb('/person/' + p.id, {}).then(j => { vers.set(p.id, { name: j.name || p.name, ph: j.profile_path || '', opgehaald: Date.now() }) },
+        e => { if (e.auth) keyBad(); if (e.tijdelijk) mis++ })));
+      if (vers.size) { saveLikes(likes().map(p => vers.has(p.id) ? { ...p, ...vers.get(p.id) } : p)); built.profiel = -1; if (S.tab === 'profiel') zodraLos(tekenProfiel) }
+      if (T.bad || mis === groep.length) break;   // storing, of niets meer te doen (een lege groep)
     }
-    if (vers.size) { saveLikes(likes().map(p => vers.has(p.id) ? { ...p, ...vers.get(p.id) } : p)); built.profiel = -1 }
   } finally { bezig = false }
 }
+const tekenProfiel = () => render(false);
 onBewaarRonde(() => { ververMakers() });
 // Van een ander toestel komen alleen de nummers mee (de server bewaart geen namen van TMDB): dan meteen ophalen, niet pas bij de volgende start.
 store.subscribe(e => { if (e.type === 'sync' && !e.tabblad && likes().some(p => !p.name)) ververMakers() });

@@ -52,7 +52,7 @@ export function want(id, full, urgent, nu = false, achtergrond = false, opnieuw 
   if (qmode.has(id)) {   // staat al in een rij (nog niet gestart)
     if (full) qmode.set(id, true);
     const inAchter = achter.has(id);
-    if (!urgent && !nu && (achtergrond || !inAchter)) return;   // blijft waar hij staat
+    if (achtergrond || (!urgent && !nu && !inAchter)) return;   // blijft waar hij staat: van de voorrij nooit terug naar achteren
     if (inAchter) achter.delete(id); else Q.splice(Q.indexOf(id), 1);
   } else qmode.set(id, !!full);
   if (nu) haal(id, true);
@@ -88,7 +88,7 @@ function onthoudRecent(id, full) {
 function pump() {
   const max = viaServer() ? 20 : 5;
   while (loopt.voor < max && Q.length) haal(Q.shift());
-  while (loopt.achter < max && achter.size) {
+  while (!opnieuwT && loopt.achter < max && achter.size) {
     if (qaI >= QA.length) { QA = [...achter]; qaI = 0 }   // kan niet gebeuren; veiligheidsnet: rij opnieuw opbouwen
     const id = QA[qaI++]; if (achter.delete(id)) haal(id, false, 'achter');
   }
@@ -104,7 +104,7 @@ function haal(id, nu = false, rij = 'voor') {
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
     .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
-    .catch(e => { if (e.tijdelijk) later(id, full); else { failed.add(id); if (b.nu) dirty(true) } if (e.auth) keyBad() })
+    .catch(e => { if (e.tijdelijk) later(id, full, rij === 'achter'); else { failed.add(id); if (b.nu) dirty(true) } if (e.auth) keyBad() })
     .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; loopt[rij]--; pump() });
 }
 
@@ -112,23 +112,26 @@ function haal(id, nu = false, rij = 'voor') {
  * Tijdelijk mislukt: na een poos vanzelf opnieuw, ook als er niets opnieuw tekent (anders blijft een poster leeg tot je
  * ergens anders heen gaat). De wachttijd verdubbelt (min … max ms) en is weer kort na de eerstvolgende film die wel lukt.
  * Per film hooguit `keer` automatische pogingen (daarna weer alleen bij opnieuw tekenen), zodat een film die blijft
- * mislukken de server niet eindeloos aanroept.
+ * mislukken de server niet eindeloos aanroept. Een film uit de achtergrondrij gaat daar ook weer in: na een storing hoort
+ * een poster op je scherm niet achter duizenden films van een import te staan. En zolang er een nieuwe poging gepland staat
+ * wacht de achtergrondrij (pump): tijdens een storing loopt er dan één bundel per poging, niet honderden achter elkaar.
  */
 export const OPNIEUW = { min: 3e3, max: 120e3, keer: 6, na: 0 };
-const opnieuw = new Map(), pogingen = new Map();   // id → full; id → aantal automatische pogingen
+const opnieuw = new Map(), pogingen = new Map();   // id → {full, achter}; id → aantal automatische pogingen
 let opnieuwT = 0;
-function later(id, full) {
+function later(id, full, achter) {
   const n = (pogingen.get(id) || 0) + 1;
   if (n > OPNIEUW.keer) return;
   if (pogingen.size > 5000) pogingen.clear();
   pogingen.set(id, n);
-  opnieuw.set(id, !!(opnieuw.get(id) || full));
+  const o = opnieuw.get(id); opnieuw.set(id, { full: !!(o?.full || full), achter: !!(achter && (!o || o.achter)) });
   if (opnieuwT) return;
   OPNIEUW.na = Math.min(OPNIEUW.na ? OPNIEUW.na * 2 : OPNIEUW.min, OPNIEUW.max);
   opnieuwT = setTimeout(() => {
     opnieuwT = 0;
     const l = [...opnieuw]; opnieuw.clear();
-    for (const [id, full] of l) want(id, full);
+    for (const [id, o] of l) want(id, o.full, false, false, o.achter);
+    straks();   // de achtergrondrij stond stil
   }, OPNIEUW.na);
   opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
 }
@@ -183,13 +186,13 @@ export function wantAllDocs() {
   klaar();
 }
 
-/** Streaming-info van je kijklijst verversen als die ouder is dan een week. */
+/** Streaming-info van je kijklijst verversen als die ouder is dan een week. In de achtergrondrij: wat je nu ziet gaat voor. */
 export function refreshWatchlist() {
   if (!navigator.onLine) return;
   const klaar = werk('kijklijst verversen');
   for (const d of store.films.all()) {
     if (!d.watch || d.custom) continue;
-    const m = META.get(d.id); if (m && m.full && (Date.now() - (m.at || 0) > 7 * 864e5 || (m.wpr || 'NL') !== tmdbRegion())) want(d.id, true, true);
+    const m = META.get(d.id); if (m && m.full && (Date.now() - (m.at || 0) > 7 * 864e5 || (m.wpr || 'NL') !== tmdbRegion())) want(d.id, true, true, false, true);
   }
   klaar();
 }
@@ -205,11 +208,12 @@ export async function loadMetaCache(nu = Date.now()) {
   } catch (e) {}
 }
 
-/** De 6-maandenregel toepassen: verlopen TMDB-gegevens weg, eigen films en features verversen wat bijna verloopt. */
+/** De 6-maandenregel toepassen: verlopen TMDB-gegevens weg, eigen films en features verversen wat bijna verloopt. Een film zonder
+ *  ophaaldatum staat alleen in het geheugen (uit de Top 10 of het vel, die hun eigen datum hebben): die blijft tot je de app afsluit. */
 export async function bewaarRonde(nu = Date.now()) {
   let klaar = werk('bewaarronde');
   ruimSleutelsOp(nu);
-  const weg = [...META.values()].filter(m => verlopen(m, nu)).map(m => m.id);
+  const weg = [...META.values()].filter(m => m.at && verlopen(m, nu)).map(m => m.id);
   weg.forEach(id => META.delete(id));
   klaar();
   await store.tmdbCache.remove(weg).catch(() => {});
