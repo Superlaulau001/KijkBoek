@@ -190,15 +190,24 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 4. Online, achter een slot (middel)
 
-- **Het domein is gekoppeld** (22 december 2026). fillem.nl gebruikt de nameservers van Cloudflare en DNSSEC staat uit. Er staan nog oude regels van Squarespace in de DNS: vier keer A, en CNAME voor `www` en `_domainconnect`. Haal die in deze stap weg, anders kan de website er niet op. Tot dan toont fillem.nl nog een pagina van Squarespace.
-- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
-- **Het contactadres is hallo@fillem.nl** (werkt sinds 22 december 2026). Cloudflare stuurt het door naar de mailbox van Laurens. Je kunt er alleen mee ontvangen. Het staat in `privacy.html`, maar nog niet bij "Stuur je film in" op Ontdek.
-- Cloudflare haalt de code van GitHub: de testversie van `fase1`, de echte website van `main`. Er komt dus pas iets nieuws online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
-- Twee kleine bestanden erbij: de instellingen (welke map, onbekend adres → app) en `_headers` met de beveiligingsregels. Die regels komen uit `csp()` in `tools/pwa-plugin.js`, zodat ze op één plek blijven. Nieuw: andere sites mogen onze site niet in een kader zetten. Onze eigen site wel (`frame-ancestors 'self'`), want zo toont het inlogscherm het privacybeleid.
-- **Het slot** (Cloudflare Access) komt op alle adressen van de testversie, ook op proefversies: alleen jouw e-mailadres komt erdoor. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
-- Achter het slot heeft de regel voor het `manifest` in `index.html` `crossorigin="use-credentials"` nodig. Anders kun je de website daar niet installeren.
-- `https://fillem.nl` en `https://test.fillem.nl` moeten in de functie `tmdb` (`HERKOMST` in `functie.js`), en het oude GitHub-adres eruit. De functie gaat dan opnieuw online, met jouw akkoord.
-- Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). `pages.yml` kan dan weg; dat vraag ik eerst.
+**De code is klaar (23 december 2026). Online zetten kan alleen Laurens:** de stappen staan in [website/README.md](../website/README.md).
+
+**Klaargezet:**
+
+- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot (`wrangler.jsonc`). Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met hallo@fillem.nl erop (`website/komt-eraan/`). Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
+- **Cloudflare haalt de code van GitHub**, allebei vanaf `fase1`. Er komt dus pas iets nieuws online na een push. Eerst draaien de tests en de regels (`npm run website`); gaat er iets mis, dan komt de nieuwe versie er niet op. Bij de lancering gaat `fillem.nl` over naar `main`. Het project krijgt er geen nieuwe pakketten bij.
+- **Beveiligingsregels** in `_headers`, die de bouw zelf maakt uit `csp()` in `tools/pwa-plugin.js`. Nieuw: andere sites mogen onze site niet in een kader zetten, en Cloudflare mag niets aan een pagina toevoegen, zoals een bezoekersteller. Het script van het privacybeleid staat daarvoor nu in een eigen bestand.
+- **Geen adressen zonder slot:** de extra adressen die Cloudflare anders uitdeelt (`workers.dev` en proefversies) staan uit.
+- **Is het slot verlopen**, dan merkt de testversie dat zelf. Anders bleef de bewaarde app openen, zonder ooit nog een nieuwe versie te krijgen.
+- De regel voor het `manifest` in `index.html` werkt ook achter het slot (`crossorigin="use-credentials"`). Anders kun je de website daar niet installeren.
+- De functie `tmdb` kent `https://fillem.nl` en `https://test.fillem.nl`; het oude GitHub-adres is eruit (`HERKOMST` in `functie.js`). **Dit staat nog niet online.** Zonder deze nieuwe versie kun je op de website geen films zoeken.
+
+**Nog te doen, met Laurens:**
+
+- [ ] `fase1` pushen.
+- [ ] De functie `tmdb` opnieuw online, op het test- en het echte project.
+- [ ] De stappen in [website/README.md](../website/README.md): de zes oude regels van Squarespace weg, het slot, en de twee sites koppelen. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
+- [ ] `pages.yml` weghalen. Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). In een submap werkt de website sinds stap 2 niet meer.
 - **Klaar als** jij op `test.fillem.nl` inlogt op je laptop en telefoon en je eigen films ziet, en iemand anders alleen het slot.
 
 ### 5. Schetsen voor een groot scherm (middel)
@@ -376,7 +385,7 @@ Bekeken op 22 december 2026.
 - [x] 1 Twee tabbladen zonder verlies (23 december 2026)
 - [x] 2 Adressen en de terugknop (23 december 2026)
 - [x] 3 Wat in een browser anders moet (23 december 2026)
-- [ ] 4 Online, achter een slot
+- [ ] 4 Online, achter een slot. De code is klaar (23 december 2026); online zetten doet Laurens met [website/README.md](../website/README.md)
 
 **C. Groot scherm**
 

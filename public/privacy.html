@@ -280,21 +280,6 @@ footer{margin-top:48px;color:var(--mist);font-size:14px}
   <p data-lang="en">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
 </footer>
 </main>
-<script>
-(function(){
-  var root=document.documentElement;
-  function zet(l){
-    root.lang=l;
-    document.title=l==='en'?'Privacy Policy – Fillem':'Privacybeleid – Fillem';
-    document.querySelectorAll('[data-zet]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.zet===l?'true':'false')});
-    try{history.replaceState(null,'',l==='en'?'?lang=en':location.pathname)}catch(e){}
-  }
-  var q=new URLSearchParams(location.search).get('lang');
-  var start=q==='en'||q==='nl'?q:((navigator.language||'nl').toLowerCase().indexOf('nl')===0?'nl':'en');
-  zet(start);
-  document.querySelectorAll('[data-zet]').forEach(function(b){b.addEventListener('click',function(){zet(b.dataset.zet)})});
-  if(!document.querySelector('.vul'))document.getElementById('concept').remove();
-})();
-</script>
+<script src="privacy.js"></script>
 </body>
 </html>

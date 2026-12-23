@@ -153,7 +153,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | **Website, stap 1: twee tabbladen naast elkaar** raken niets van elkaar kwijt en werken elkaar bij. In- en uitloggen geldt voor allemaal | `core/store/` (`bewaren.js`, `drieweg.js`, `tabbladen.js`, `overnemen.js`), `flags.tabbladen` (aan; doet niets in de iOS-app) | ✅ Getest in Chrome en in de motor van Safari, ook met een echt account op het testproject en een nagebootste telefoon ernaast ([plan-website.md](plan-website.md), stap 1) |
 | **Website, stap 2: adressen en de terugknop.** Elk scherm heeft zijn eigen adres en titel; terug, vooruit en verversen brengen je op de goede plek | `core/adres.js`, `core/adressen.js`, `flags.adressen` (aan; doet niets in de iOS-app) | ✅ Getest in Chrome en in de motor van Safari ([plan-website.md](plan-website.md), stap 2) |
 | **Website, stap 3: wat in een browser anders moet.** Snel open, goede hoogte als je hem installeert, inzoomen mag, en het privacybeleid is een gewone pagina | `core/opening.js`, `core/viewport.js`, `src/pwa/sw.template.js` | ✅ Getest op een nagebootste laptop, Android-telefoon en iPhone. De iOS-app verandert niet ([plan-website.md](plan-website.md), stap 3) |
-| Rooktest, regelcontrole, 683 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| **Website, stap 4: klaargezet voor Cloudflare.** De testversie op test.fillem.nl achter een slot, en 'Fillem komt eraan' op fillem.nl | `wrangler.jsonc`, `website/`, `hostRegels()` in `tools/pwa-plugin.js` | 🟡 Getest met een nagebootste host. Nog niet online: dat doet Laurens met [website/README.md](../website/README.md). De functie `tmdb` moet eerst opnieuw online |
+| Rooktest, regelcontrole, 689 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 

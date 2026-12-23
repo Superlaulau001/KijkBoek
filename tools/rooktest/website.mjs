@@ -70,6 +70,20 @@ proef('Het inlogscherm: het privacybeleid staat erin, ook met de service worker'
   gelijk('in het kader', await A.ev(`return await tot(()=>{const d=$('#poort iframe').contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Privacy Policy – Fillem');
 });
 
+proef('Beveiligingsregels van de host: alles werkt er nog mee, en het privacybeleid wisselt van taal', {}, async ({ A }) => {
+  const kop = await A.ev(`const h=async p=>{const r=await fetch(p,{method:'HEAD'});return ['content-security-policy','cache-control','x-content-type-options'].map(k=>r.headers.get(k)||'')};return [await h('/'),await h('/film/603'),await h('/privacy'),await h(document.querySelector('script[src]').getAttribute('src'))]`);
+  for (const [csp, bewaar, soort] of kop) { if (!csp.endsWith("frame-ancestors 'self'")) throw new Error('beveiligingsregels ontbreken: ' + csp); gelijk('nosniff', soort, 'nosniff'); if (!bewaar.includes('must-revalidate')) throw new Error('cache: ' + bewaar) }
+  gelijk('inpakken: de pagina niet, het script wel', kop.map(k => k[1].includes('no-transform')), [true, true, true, false]);
+  await A.laad('privacy', true); await A.ev(`click('[data-zet="nl"]')`); gelijk('Nederlands', await A.ev(`return [document.title,document.documentElement.lang]`), ['Privacybeleid – Fillem', 'nl']);
+});
+
+proef('De testversie: is het slot verlopen, dan zie je het slot en daarna de nieuwste versie', {}, async ({ A }) => {
+  const test = host.url.replace('localhost', 'test.localhost');
+  await A.laad(test); await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller)`); gelijk('gewoon open', await A.ev(`return document.title`), 'Fillem');
+  host.slot(true); await A.laad(test); for (let i = 0; i < 40 && await A.ev(`return document.title`).catch(() => '') !== 'Het slot'; i++) await sleep(100); gelijk('het slot', await A.ev(`return document.title`), 'Het slot');
+  host.slot(false); await A.laad(test); gelijk('weer open', await A.ev(`return [document.title,!!$('#tabs')]`), ['Fillem', true]);
+});
+
 proef('Installeren kan: het manifest klopt', {}, async ({ A }) => {
   const m = await A.doe('Page.getAppManifest'); gelijk('fouten in het manifest', m.errors, []); const j = JSON.parse(m.data); gelijk('manifest', [j.start_url, j.scope, j.display, j.orientation], ['/', '/', 'standalone', undefined]);
   await A.ev(`await navigator.serviceWorker.ready`); const fouten = (await A.doe('Page.getInstallabilityErrors')).installabilityErrors.map(e => e.errorId).filter(e => e !== 'in-incognito'); gelijk('installeren', fouten, []);
@@ -89,7 +103,7 @@ for (const p of rij) {
     const f = o.tabs.flatMap(t => t.fouten.filter(x => !/Failed to fetch|ERR_|offline|vibrate/i.test(x))); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
     console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
   } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}`); if (o) for (const t of o.tabs) if (t.fouten.length) console.log('        ' + t.fouten.slice(0, 3).join(' | ')) }
-  host.uit(false); if (o) await o.weg();
+  host.uit(false); host.slot(false); if (o) await o.weg();
 }
 console.log(`\n${mis ? mis + ' proef/proeven mis.' : 'alles goed'} (${Math.round((Date.now() - t0) / 1000)} s)`);
 await sluit(); host.stop(); process.exit(mis ? 1 : 0);

@@ -7,6 +7,7 @@
     "dev": "vite",
     "telefoon": "echo \"\\n  Op je iPhone: http://$(scutil --get LocalHostName).local:5173\\n\" && vite",
     "build": "vite build",
+    "website": "npm run check && npm test && npm run regels && npm run build",
     "ios": "npm run build && node tools/ios-native.mjs && cap sync ios && cap open ios",
     "ios:sim": "npm run build && node tools/ios-native.mjs && cap run ios --target-name 'iPhone 17'",
     "preview": "vite preview --host",

@@ -1,0 +1,7 @@
+# Deze pagina laadt alleen zijn eigen bestanden. no-transform: Cloudflare mag er niets aan toevoegen (zoals een bezoekersteller).
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

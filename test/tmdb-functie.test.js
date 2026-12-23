@@ -206,14 +206,14 @@ test('niet ingelogd of een anon-token: 401, niets naar TMDB', async () => {
   assert.equal(tmdb.urls.length, 0);
 });
 
-test('OPTIONS en CORS: alleen de app, de dev-server en GitHub Pages', async () => {
+test('OPTIONS en CORS: alleen de app, de dev-server en de website', async () => {
   const { f } = maak();
   const r = await f(vraag(undefined, { methode: 'OPTIONS' }));
   assert.equal(r.status, 200); assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
   assert.equal(r.headers.get('Access-Control-Max-Age'), '86400', 'preflight onthouden');
   assert.equal(cors('http://mijn-mac.local:5173')['Access-Control-Allow-Origin'], 'http://mijn-mac.local:5173');
-  assert.equal(cors('https://superlaulau001.github.io')['Access-Control-Allow-Origin'], 'https://superlaulau001.github.io');
-  assert.equal(cors('https://evil.example')['Access-Control-Allow-Origin'], undefined);
+  for (const goed of ['https://fillem.nl', 'https://test.fillem.nl']) assert.equal(cors(goed)['Access-Control-Allow-Origin'], goed);
+  for (const fout of ['https://evil.example', 'http://fillem.nl', 'https://fillem.nl.evil.example', 'https://xfillem.nl', 'https://superlaulau001.github.io']) assert.equal(cors(fout)['Access-Control-Allow-Origin'], undefined, fout);
   assert.equal((await f(vraag(undefined, { methode: 'GET' }))).status, 405);
 });
 

@@ -62,7 +62,7 @@ node tools/rooktest/adressen.mjs http://localhost:5173/
 npm run build && node tools/rooktest/website.mjs && node tools/rooktest/webkit/app.mjs
 ```
 
-- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet, en duurt ongeveer 20 seconden. Er gaat niets naar buiten.
+- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet: met de regels uit `_headers`, en `/privacy.html` stuurt door naar `/privacy`. Ook het slot van de testversie wordt nagebootst. Het duurt ongeveer 20 seconden. Er gaat niets naar buiten.
 - `webkit/app.mjs` opent dezelfde bouw zoals de iOS-app dat doet, en bewaakt dat daar niets verandert. Het duurt ongeveer 10 seconden en heeft Xcode nodig.
 
 ## Losse stappen proberen

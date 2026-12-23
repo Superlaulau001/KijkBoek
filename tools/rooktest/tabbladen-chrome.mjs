@@ -95,7 +95,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
       for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev('return ' + KLAAR)) break } catch (e) {} }
       await sleep(400);
     };
-    t.laad = async (pad = '') => { await doe('Page.navigate', { url: url + pad }); await sleep(150); await t.klaar() };
+    t.laad = async (pad = '') => { await doe('Page.navigate', { url: new URL(pad, url).href }); await sleep(150); await t.klaar() };
     t.herlaad = async () => { await doe('Page.reload'); await sleep(150); await t.klaar() };
     t.dicht = () => send('Target.closeTarget', { targetId });
     /** Zit je in dit tabblad, of in het andere? (Chrome zonder scherm denkt dat elk tabblad vooraan staat.) */
