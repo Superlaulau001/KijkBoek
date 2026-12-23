@@ -6,6 +6,12 @@ import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i] ?? null, get length() { return mem.size } };
 
+const credits = [{ id: 11, job: 'Director' }, { id: 12, job: 'Producer' }, { id: 13, job: 'Writer' }, { id: 13, job: 'Director' }];
+const { flags } = await import('../src/flags.js'); flags.accounts = true; flags.tmdbServer = true;
+mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
+(await import('../src/core/auth/supabase.js')).zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) } });
+globalThis.fetch = async (url, opt) => new Response(JSON.stringify({ antwoorden: JSON.parse(opt.body).verzoeken.map(v => (v.pad === '/person/1/movie_credits' ? { status: 200, data: { crew: credits }, at: Date.now() } : { status: 404, fout: 'nee' })) }), { status: 200 });
+
 const { maakQuery, RUNTIMES } = await import('../src/features/zoeken/query.js');
 const { SERV } = await import('../src/core/diensten.js');
 
@@ -34,6 +40,8 @@ test('tijd: recent, binnenkort, klassiek', async () => {
   assert.ok(r['primary_release_date.gte'] < r['primary_release_date.lte']);
   const s = await p({ time: 'soon' });
   assert.equal(s['vote_count.gte'], undefined, 'nog niet uit: geen stemmen nodig');
+  assert.deepEqual([s.region, s.with_release_type, s['primary_release_date.gte']], ['NL', '2|3', undefined], 'de Nederlandse bioscoopdatum, niet de wereldpremière');
+  assert.ok(s['release_date.gte'] > r['primary_release_date.lte'], 'vanaf morgen');
   assert.deepEqual(await p({ time: 'classic' }), { ...BASIS, 'primary_release_date.lte': '1979-12-31', 'vote_count.gte': '800', sort_by: 'vote_count.desc' });
 });
 
@@ -55,6 +63,12 @@ test('looptijd, leeftijd (Kijkwijzer), taal, studio en mensen', async () => {
   assert.deepEqual([c.certification_country, c['certification.lte']], ['NL', '12']);
   const x = await p({ lang: 'ko', studio: { id: 41077 }, crew: { id: 1 }, cast: { id: 2 } });
   assert.deepEqual([x.with_original_language, x.with_companies, x.with_crew, x.with_cast], ['ko', 41077, 1, 2]);
+  assert.equal((await p({ lang: 'zh' })).with_original_language, 'zh|cn', 'Chinees: ook Kantonees');
+});
+
+test('regisseur: alleen wat iemand regisseerde, niet wat hij produceerde of schreef', async () => {
+  assert.deepEqual([...(await maakQuery({ crew: { id: 1 } })).alleen], [11, 13]);
+  assert.equal((await maakQuery({ cast: { id: 1 } })).alleen, undefined);
 });
 
 test('lijsten: top, parels, populair', async () => {

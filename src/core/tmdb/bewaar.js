@@ -7,6 +7,7 @@ import { cacheKeys, cacheGet, cacheRaw, cacheDel } from '../cache.js';
 export const DAG = 864e5;
 export const MAX_DAGEN = 180;                       // daarna weg
 export const VERVERS_VAN = 120, VERVERS_TOT = 150;  // per record ergens hiertussen opnieuw ophalen
+export const LOS_DAGEN = 30;                        // films die niet van jou zijn (opgezocht of aangeraden) korter: anders groeit de cache bij elke zoekopdracht
 export const WAARSCHUW_DAGEN = 150;                 // testbestanden met TMDB-gegevens: npm run regels waarschuwt
 
 /** FNV-1a: vast getal per id, om het verversmoment te spreiden. */

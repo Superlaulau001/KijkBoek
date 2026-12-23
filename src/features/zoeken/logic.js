@@ -1,10 +1,12 @@
 // Zoeken op titel (TMDB via de server + je eigen films), bladeren op filters, zoeken binnen een filter, en 'Raad een film aan'.
 import { S } from '../../core/shell.js';
-import { T, tmdb, tmdbRegion } from '../../core/tmdb/client.js';
-import { META, keyBad, want } from '../../core/tmdb/meta.js';
+import { T, tmdb, tmdbRegion, kanTmdb } from '../../core/tmdb/client.js';
+import { META, keyBad, want, remember } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
+import { DUUR } from '../../core/tmdb/geheugen.js';
 import { search } from '../../core/eigenzoeken.js';
 import { zoekTitel, zorgVoor, opnieuw, meer, titelStand } from './titels.js';
+import { rangschik } from './rangorde.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
 import { SERV } from '../../core/diensten.js';
 import { keyOf, docOf, filmOf } from '../../core/films.js';
@@ -15,19 +17,25 @@ import { posters, zetPosters } from './tegels.js';
 import { BR, laadFilms, wisFilms, magVanzelf } from './bladeren.js';
 
 export const EERST = 8, STAP = 20;   // zoveel films eerst, en zoveel erbij met 'Meer resultaten'
+const VOORAAN = 3;                    // zoveel zelf toegevoegde films hooguit bovenaan
 Object.assign(S, { q: '', limit: EERST });
 export const tmdbOn = () => !!T.key;
 
 /* --- zoeken op titel --- */
 // Eerst TMDB (via de server; bekende films eerst, tenzij je precies een titel typt: rangorde.js), dan je eigen films die
 // TMDB niet gaf (core/eigenzoeken.js). Een film die je al zag krijgt geen voorrang. Het zoeken zelf: titels.js.
+const metRegie = done => () => { straksRegie(); done() };
 /** Na het typen: zoeken na een korte pauze. done() als er nieuwe resultaten zijn. */
-export const onlineSearch = done => { S.limit = EERST; straksRegie(); zoekTitel(S.q, () => { straksRegie(); done() }) };
+export const onlineSearch = done => { S.limit = EERST; straksRegie(); zoekTitel(S.q, metRegie(done)) };
 /** Na opnieuw tekenen (terug naar Zoeken, terug online): zoeken als dat nog moet. */
-export const zorgVoorZoeken = done => zorgVoor(S.q, done);
-export const zoekOpnieuw = done => opnieuw(S.q, done);
-/** 'Meer resultaten': meer laten zien, en de volgende pagina van TMDB halen als die nodig is. */
-export function meerZoeken(done) { S.limit += STAP; if (titelStand(S.q).films.length < S.limit) meer(S.q, done) }
+export const zorgVoorZoeken = done => zorgVoor(S.q, metRegie(done));
+export const zoekOpnieuw = done => opnieuw(S.q, metRegie(done));
+/** 'Meer resultaten': meer laten zien, en de volgende pagina van TMDB halen als die nodig is. Mislukte dat de vorige keer, dan is er al plek. */
+export function meerZoeken(done) {
+  if (titelStand(S.q).meerBezig) return;
+  if (results().rows.length >= S.limit) S.limit += STAP;
+  if (titelStand(S.q).films.length < S.limit) meer(S.q, metRegie(done)); else straksRegie();
+}
 export function resetQuery() { S.q = ''; S.limit = EERST }
 
 // De regisseur onder een titel zit niet in het zoekantwoord. Pas als je even niet typt halen we hem op voor de films die je
@@ -35,30 +43,33 @@ export function resetQuery() { S.q = ''; S.limit = EERST }
 const RUST = 700; let regieT = 0;
 function straksRegie() {
   clearTimeout(regieT);
-  regieT = setTimeout(() => { if (S.q.trim() && !titelStand(S.q).oud) titelStand(S.q).films.slice(0, EERST).forEach(f => { const m = META.get(f.id); if (!m || !m.full) want(f.id, true) }) }, RUST);
+  regieT = setTimeout(() => { if (S.q.trim() && !titelStand(S.q).oud) titelStand(S.q).films.slice(0, S.limit).forEach(f => { const m = META.get(f.id); if (!m || !m.full) want(f.id, true) }) }, RUST);
 }
 /**
- * Resultaten voor S.q: {rows:[{f, sub}], makers, oud, meer, meerBezig, zoekt, offline, fout}.
- * zoekt = het antwoord komt nog (rows zijn dan de voorlopige treffers; oud = de vorige lijst, gedimd); offline/fout = alleen je eigen films doorzocht.
+ * Resultaten voor S.q: {rows:[{f, sub}], makers, oud, meer, meerBezig, meerMis, zoekt, offline, uit, fout}.
+ * zoekt = het antwoord komt nog (rows zijn dan de voorlopige treffers; oud = de vorige lijst, gedimd); offline/uit/fout = alleen je eigen films doorzocht.
  */
 export function results() {
   const st = titelStand(S.q), ids = new Set(st.films.map(f => f.id)), eigen = search(S.q);
   // vorige lijst (gedimd) alleen als er niets anders is: passen je eigen films, dan die (scherp)
   const oud = !!st.oud && !eigen.length;
-  const all = st.oud ? (oud ? st.films : eigen) : [...st.films, ...eigen.filter(f => !ids.has(f.id))];
+  // een film die je zelf toevoegde kan TMDB nooit geven: die staat vooraan. Je andere films pas onder de laatste pagina, anders verspringen ze bij 'Meer resultaten'
+  const zelf = eigen.filter(f => f.custom).slice(0, VOORAAN), rest = st.meer ? [] : eigen.filter(f => !ids.has(f.id) && !zelf.includes(f));
+  const all = st.oud ? (oud ? st.films : eigen) : [...zelf, ...st.films, ...rest];
   const shown = all.slice(0, S.limit), seen = new Map();
   shown.forEach(f => { const n = norm(f.t); seen.set(n, (seen.get(n) || 0) + 1) });
   // dezelfde titel twee keer zonder jaartal: toon het TMDB-nummer om ze uit elkaar te houden
   const rows = shown.map(f => ({ f, sub: seen.get(norm(f.t)) > 1 && !f.custom && !S.docs.get(keyOf(f.id)) && !(META.get(f.id) || {}).y ? t('zoeken.tmdbNummer', { id: f.id }) : undefined }));
-  return { rows, makers: oud ? [] : st.makers || [], oud, meer: !oud && (all.length > S.limit || !!st.meer), meerBezig: !!st.meerBezig, zoekt: !st.klaar, offline: !!st.offline, fout: !!st.fout };
+  return { rows, makers: oud ? [] : st.makers || [], oud, meer: !oud && (all.length > S.limit || !!st.meer), meerBezig: !!st.meerBezig, meerMis: !!st.meerMis, zoekt: !st.klaar, offline: !!st.offline, uit: !!st.uit, fout: !!st.fout };
 }
 
 /* --- bladeren op filters (het ophalen zelf: bladeren.js) --- */
-const fkey = () => JSON.stringify(S.flt);
+const fkey = () => JSON.stringify(S.flt) + (S.flt.serv ? [...SERV].sort().join() : '');   // andere diensten gekozen: andere films
 export const brFresh = () => BR.key === fkey();
 export function brMaybeLoad(done) {
   if (!activeChips().length) wisFilms();   // geen filter: oude resultaten vergeten
   else if (!brFresh()) laadFilms(fkey(), brQuery, false, done);
+  else if (BR.err === 'zoeken.internetNodig' && navigator.onLine !== false) brErbij(done);   // weer internet: vanzelf verder
 }
 /** Er films bij: vanzelf als je bijna onderaan bent, of met de knop Opnieuw na een fout. */
 export function brErbij(done, vanzelf = false) { if (brFresh() && (!vanzelf || magVanzelf())) laadFilms(fkey(), brQuery, true, done) }
@@ -67,32 +78,35 @@ const tegelSleutel = lijst => JSON.stringify(lijst.map(p => p.f));
 export const tegelPosters = lijst => posters(tegelSleutel(lijst));
 /** Alle suggesties onder 'Waar heb je zin in?' alvast ophalen bij het openen van Zoeken (de eerste pagina van elk; daaruit
  *  komt ook de poster op elk vak, dan volgt klaar()): dezelfde vragen als bij een tik, dus elke lijst komt even snel uit het korte geheugen van core/tmdb
- *  (15 minuten). Ze gaan samen in één bundel naar de server. Opnieuw na VOORLAAD_OPNIEUW of als de suggesties wisselen. */
-export const VOORLAAD_OPNIEUW = 12 * 60e3;
+ *  (DUUR). Ze gaan samen in één bundel naar de server. Opnieuw als dat geheugen verlopen is (eerder doet niets) of als de suggesties wisselen. */
 let voorgeladen = { sleutel: '', at: 0 };
 export async function voorlaadSuggesties(klaar) {
-  if (!T.key || T.bad || !navigator.onLine) return;
+  if (!kanTmdb() || !navigator.onLine) return;
   const lijst = kprofs(), sleutel = tegelSleutel(lijst);
-  if (voorgeladen.sleutel === sleutel && Date.now() - voorgeladen.at < VOORLAAD_OPNIEUW) return;
-  voorgeladen = { sleutel, at: Date.now() };
+  if (voorgeladen.sleutel === sleutel && Date.now() - voorgeladen.at < DUUR) return;
+  const deze = voorgeladen = { sleutel, at: Date.now() }; let mis = false;
   const paden = await Promise.all(lijst.map(async p => {
     try { const q = await brQuery(p.f); if (q.mode === 'discover') return ((await tmdb('/discover/movie', { ...q.p, page: 1 })).results || []).map(r => r.poster_path) }
-    catch (e) { voorgeladen.at = 0 }   // mislukt: de volgende keer opnieuw proberen
+    catch (e) { mis = true }
   }));
+  deze.at = mis ? 0 : Date.now();   // mislukt: de volgende keer opnieuw proberen
   if (zetPosters(sleutel, paden)) klaar?.();
 }
 /** Bioscoopdatum als je bladert met filter 'Binnenkort' (voor het filmscherm). */
 export function soonDateOf(id) { if (S.flt.time !== 'soon') return ''; const x = BR.items.find(x => String(x.id) === String(id)); return x && x.d || '' }
 
 /* --- zoeken binnen een filter (thema, studio, reeks, regisseur, acteur, lijkt op) --- */
+/** Zet desc.res: een lijst, of 'offline' of 'fout'. */
 export async function fSearch(desc) {
   const q = desc.q.trim(), k = desc.cat; if (!q) { desc.res = null; return }
   try {
     let r = [];
-    if (k === 'like') {
-      const loc = search(q).slice(0, 6).map(f => { const m = META.get(f.id) || {}; return { id: f.id, t: filmOf(f.id).t, y: m.y || '', p: m.p || '' } });
-      let on = []; try { const j = await tmdb('/search/movie', { query: q, include_adult: 'false' }); on = (j.results || []).slice(0, 10).map(x => { const m = metaOf(x); if (!META.has(m.id)) META.set(m.id, m); return { id: m.id, t: m.t, y: m.y, p: m.p } }) } catch (e) {}
+    if (k === 'like') {   // alleen films die TMDB kent: bij een zelf toegevoegde film zijn er geen aanraders
+      const loc = search(q).filter(f => !f.custom).slice(0, 6).map(f => { const m = META.get(f.id) || {}; return { id: f.id, t: filmOf(f.id).t, y: m.y || '', p: m.p || '' } });
+      let on = [], mis = null;
+      try { on = rangschik(((await tmdb('/search/movie', { query: q, include_adult: 'false' })).results || []).map((x, pos) => ({ ...remember(x), pop: x.popularity || 0, pos })), q).slice(0, 10) } catch (e) { mis = e }
       const seen = new Set(); r = [...on, ...loc].filter(x => !seen.has(x.id) && seen.add(x.id)).slice(0, 12);
+      if (mis && !r.length) throw mis;
     } else {
       const type = { theme: 'keyword', studio: 'company', coll: 'collection', crew: 'person', cast: 'person' }[k];
       const j = await tmdb('/search/' + type, { query: q, include_adult: 'false' }); r = (j.results || []).slice(0, 15);
@@ -100,7 +114,7 @@ export async function fSearch(desc) {
       if (k === 'cast') r.sort((a, b) => (b.known_for_department === 'Acting') - (a.known_for_department === 'Acting'));
     }
     if (desc.q.trim() === q) desc.res = r;
-  } catch (e) { desc.res = []; if (e.auth) keyBad() }
+  } catch (e) { if (desc.q.trim() === q) desc.res = navigator.onLine === false ? 'offline' : 'fout'; if (e.auth) keyBad() }   // typte je intussen door, dan telt dit niet meer
 }
 
 /* --- 'Raad een film aan': een willekeurige goede film die je nog niet zag --- */

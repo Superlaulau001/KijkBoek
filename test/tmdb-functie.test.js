@@ -40,8 +40,9 @@ test('controleer: verzonnen parameters geven geen nieuwe rij in de cache, en all
   const { maakQuery, RUNTIMES } = await import('../src/features/zoeken/query.js'), { SERV } = await import('../src/core/diensten.js');
   for (let i = 1; i <= 120; i++) SERV.add(1000 + i);   // iemand met alle diensten
   const los = [{ year: 2001 }, { decade: 1990 }, { time: 'recent' }, { time: 'soon' }, { time: 'classic' }, { genres: [18], anim: 'none' }, { theme: { id: 9 } }, ...RUNTIMES.map(([runtime]) => ({ runtime })),
-    { cert: '12' }, { lang: 'fr' }, { studio: { id: 1 } }, { crew: { id: 2 } }, { cast: { id: 3 } }, { list: 'top' }, { list: 'gems' }, { list: 'pop' }, { serv: true }];
+    { cert: '12' }, { lang: 'fr' }, { studio: { id: 1 } }, { cast: { id: 3 } }, { list: 'top' }, { list: 'gems' }, { list: 'pop' }, { serv: true }];
   for (const F of los) assert.ok(controleer({ pad: '/discover/movie', params: { language: 'en-US', page: 3, ...(await maakQuery(F)).p } }), JSON.stringify(F));
+  for (const [pad, params] of [['/person/2/movie_credits', {}], ['/discover/movie', { with_crew: 2 }], ['/search/movie', { query: 'dune', year: '2021', page: 2 }]]) assert.ok(controleer({ pad, params }), pad);   // regisseur, en een jaartal achter de titel
   // de andere aanroepen staan letterlijk in de code: elke parameter daarvan moet mogen
   const { globSync } = await import('node:fs'); let n = 0;
   for (const f of globSync('src/**/*.js')) for (const [, pad, eind = '', params] of readFileSync(f, 'utf8').matchAll(/tmdb\('(\/[^']+)'(?: \+ [\w.]+(?: \+ '([^']*)')?)?, \{([^}]*)\}/g)) {

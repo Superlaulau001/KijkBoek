@@ -13,6 +13,9 @@ test('markeren: accenten, leestekens en hoofdletters tellen niet mee, de tekst b
   assert.equal(markeer('Maanpost', 'an'), `Ma${r('an')}post`);
   assert.equal(markeer('Banaan Anders', 'an'), `Banaan ${r('An')}ders`, 'liefst het begin van een woord');
   assert.equal(markeer('Spider-Man: Ver', 'spider man'), `${r('Spider-Man')}: Ver`);
+  assert.equal(markeer('Spider-Man: Ver', 'spiderman'), `${r('Spider-Man')}: Ver`, 'streepje weggelaten');
+  assert.equal(markeer("Ocean's Eleven", 'oceans el'), `${r('Ocean&#39;s El')}even`, 'apostrof weggelaten');
+  assert.equal(markeer("Ocean's Eleven", 'eleven oceans'), `${r('Ocean&#39;s')} ${r('Eleven')}`);
 });
 
 test('markeren: onveilige tekens onschadelijk, en niets als het er niet in staat', () => {
@@ -32,7 +35,9 @@ test('makers: hooguit drie regisseurs of acteurs met een bekende film', () => {
   const m = makersVan(lijst, 'mira');
   assert.deepEqual(m.map(x => x.id), [1, 4, 6]); assert.deepEqual(m[0].films, ['Maanpost', 'Dubbel zes']); assert.equal(m[0].soort, 'regie'); assert.deepEqual(m[1].films, ['Theepauze']);
   assert.deepEqual(makersVan(undefined, 'mira'), []); assert.deepEqual(makersVan(lijst, ''), []);
-  assert.deepEqual(nogPassend(m, 'mira po').map(x => x.id), [1]);
+  assert.deepEqual(nogPassend(m, 'mira po').map(x => x.id), [1]); assert.deepEqual(nogPassend(m, '!!!'), [], 'alleen leestekens: niet de vorige makers');
+  const brien = [p(8, "Mira O'Brien-Post", 'Acting', film('Maanpost'))];
+  for (const q of ['mira obrien', "mira o'brien", 'obrienpost', 'post']) assert.equal(makersVan(brien, q).length, 1, q);
 });
 
 test('kleurvakken: per vak de eerste poster die nog nergens staat, en wat er al stond blijft', () => {

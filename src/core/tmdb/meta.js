@@ -5,7 +5,7 @@
 // 6-maandenregel (core/tmdb/bewaar.js): verlopen records gaan weg, eigen films worden op tijd ververst.
 import { T, isTmdb, tmdb, tmdbRegion, tmdbBezig, viaServer } from './client.js';
 import { metaOf, fullOf, isGenoeg } from './map.js';
-import { verlopen, ruimSleutelsOp, DAG } from './bewaar.js';
+import { verlopen, ruimSleutelsOp, DAG, LOS_DAGEN } from './bewaar.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
 import { t, lang } from '../i18n/index.js';
@@ -197,12 +197,22 @@ export function refreshWatchlist() {
   klaar();
 }
 
-/** Bij opstart: de offline cache in META laden; verlopen records (of zonder datum) gaan meteen weg. */
+/** Films die van jou zijn (gezien, kijklijst, in een lijst) en wat daarbij wordt aangeraden: Set van id's als tekst. null = je hebt nog niets, of het is er nog niet. */
+function vanJou(alle) {
+  const uit = new Set(store.films.all().map(d => String(d.id)));
+  for (const L of store.lists.all()) for (const x of L.items || []) uit.add(String(x.id));
+  if (!uit.size) return null;
+  const eigen = new Set(uit);
+  for (const m of alle) if (m?.rec && eigen.has(String(m.id))) m.rec.forEach(id => uit.add(String(id)));
+  return uit;
+}
+/** Bij opstart: de offline cache in META laden; verlopen records (of zonder datum) gaan meteen weg, en films die niet van jou zijn na LOS_DAGEN. */
 export async function loadMetaCache(nu = Date.now()) {
   try {
-    const weg = [], alle = await store.tmdbCache.all(), klaar = werk('tmdb-cache inlezen');
+    const weg = [], alle = await store.tmdbCache.all(), klaar = werk('tmdb-cache inlezen'), houd = vanJou(alle);
+    const los = m => houd && nu - m.at > LOS_DAGEN * DAG && !houd.has(String(m.id));
     tel('tmdb-cache records', alle.length);
-    for (const m of alle) { if (!m || !m.id) continue; if (verlopen(m, nu)) weg.push(m.id); else META.set(m.id, m) }
+    for (const m of alle) { if (!m || !m.id) continue; if (verlopen(m, nu) || los(m)) weg.push(m.id); else META.set(m.id, m) }
     klaar(); vulTitels();
     await store.tmdbCache.remove(weg);
   } catch (e) {}

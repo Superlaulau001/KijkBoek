@@ -36,7 +36,7 @@ async function haal(q, pagina) {
   if (q.mode === 'coll') { const j = await tmdb('/collection/' + q.id, {}); return { films: (j.parts || []).slice().sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999')), paginas: 1 } }
   if (q.mode === 'like') { const j = await tmdb('/movie/' + q.id + '/recommendations', { page: pagina }); return { films: (j.results || []).filter(r => !r.adult), paginas: Math.min(j.total_pages || 1, 5) } }
   const j = await tmdb('/discover/movie', { ...q.p, page: pagina });
-  return { films: j.results || [], paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
+  return { films: (j.results || []).filter(r => !q.alleen || q.alleen.has(r.id)), paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
 }
 
 function voegToe(films) {
@@ -68,6 +68,8 @@ export async function laadFilms(key, maakQuery, meer, done) {
     while (!genoeg()) {
       const r = await haal(q, BR.page + 1); if (mijn !== beurt) return;
       voegToe(r.films); BR.page++; BR.total = r.paginas;
+      // valt er veel af (iemand die vooral produceert), dan de volgende pagina's samen in één bundel in plaats van na elkaar
+      if (q.alleen && BR.page === 1 && BR.items.length * 2 < BR.toon) for (let n = 3; n <= Math.min(BR.total, 8); n++) haal(q, n).catch(() => {});
       if (!genoeg()) done(true);
     }
     BR.busy = false; done(true);

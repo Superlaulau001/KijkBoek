@@ -16,8 +16,10 @@ mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) } });
 
+let jaren = [];           // met welk jaar er gezocht werd
 const FILMS = ['The Godfather', 'God of War', 'Godzilla', 'Gods and Monsters', 'Godspell', 'Alien', 'Aliens'].map((t, i) => ({ id: i + 1, title: t, original_title: t, release_date: '1990-01-01' }));
 let storing = false;
+const kapot = new Set();  // 'woord#pagina' die mislukt
 const zoekwoorden = [];   // wat er echt naar de server ging
 let mensen = null;        // antwoord van /search/person; null = dat deel mislukt
 globalThis.fetch = async (url, opt = {}) => {
@@ -28,7 +30,9 @@ globalThis.fetch = async (url, opt = {}) => {
     if (v.pad === '/search/person') return mensen ? { status: 200, data: { results: mensen }, at: Date.now() } : { status: 404, fout: 'nee' };
     const q = v.params.query.toLowerCase(), pagina = +(v.params.page || 1);
     zoekwoorden.push(q + (pagina > 1 ? '#' + pagina : ''));
-    const alle = FILMS.filter(f => f.title.toLowerCase().includes(q));
+    if (v.params.year) jaren.push(v.params.year);
+    if (kapot.has(q + '#' + pagina)) return { status: 500, fout: 'stuk' };
+    const alle = FILMS.filter(f => f.title.toLowerCase().includes(q) && (!v.params.year || f.release_date.startsWith(v.params.year)));
     // twee per pagina, zodat 'meer' iets te doen heeft
     return { status: 200, data: { page: pagina, results: alle.slice((pagina - 1) * 2, pagina * 2), total_pages: Math.ceil(alle.length / 2) }, at: Date.now() };
   }) }), { status: 200 });
@@ -67,7 +71,7 @@ test('doortypen waarbij niets meer past: de vorige lijst blijft (gedimd) staan i
   const st = titelStand('godfx');
   assert.equal(st.klaar, false); assert.equal(st.oud, true); assert.deepEqual(titels(st), ['The Godfather']);
   await tot(() => klaar === 1);
-  assert.deepEqual(titelStand('godfx'), { films: [], makers: [], klaar: true, meer: false, meerBezig: false });
+  assert.deepEqual(titelStand('godfx'), { films: [], makers: [], klaar: true, meer: false, meerBezig: false, meerMis: false });
   // een nieuw woord (geen voortzetting): geen oude lijst, gewoon plaatshouders
   zoekTitel('xyz', () => {}); assert.equal(titelStand('xyz').oud, undefined); assert.deepEqual(titelStand('xyz').films, []);
   await wacht(PAUZE + 100);
@@ -127,4 +131,31 @@ test('makers: vanaf drie letters, met de films mee; mislukt dat deel, dan staan 
   assert.equal(titelStand('godf').makers.length, 1, 'past nog: blijft staan tijdens het typen');
   mensen = null; await tot(() => klaar === 3);
   assert.deepEqual(titelStand('godf').makers, []); assert.deepEqual(titels(titelStand('godf')), ['The Godfather']);
+});
+
+test('meer resultaten mislukt: dat zegt hij, en opnieuw proberen lukt', async () => {
+  _wis(); mensen = []; let klaar = 0;
+  zoekTitel('go', () => klaar++); await tot(() => klaar === 1);
+  kapot.add('go#2'); await meer('go', () => klaar++);
+  assert.deepEqual([titelStand('go').meerMis, titelStand('go').meer, titelStand('go').films.length], [true, true, 2]);
+  navigator.onLine = false; await meer('go', () => klaar++); assert.equal(titelStand('go').meerMis, true, 'zonder internet ook'); navigator.onLine = true;
+  kapot.clear(); await meer('go', () => klaar++);
+  assert.deepEqual([titelStand('go').meerMis, titelStand('go').films.length], [false, 4]);
+});
+
+test('een jaartal achter de titel: past er niets, dan de titel in dat jaar; een titel die zo heet blijft gewoon', async () => {
+  _wis(); jaren = []; zoekwoorden.length = 0; let klaar = 0;
+  zoekTitel('Alien 1990', () => klaar++); await tot(() => klaar === 1);
+  assert.deepEqual(titels(titelStand('alien 1990')), ['Alien', 'Aliens']); assert.deepEqual(jaren, ['1990']); assert.deepEqual(zoekwoorden, ['alien 1990', 'alien']);
+  zoekTitel('alien (1985)', () => klaar++); await tot(() => klaar === 2);
+  assert.deepEqual(titelStand('alien (1985)').films, [], 'niet uit dat jaar');
+  FILMS.push({ id: 99, title: 'Alien 2049', original_title: 'Alien 2049', release_date: '2017-01-01' });
+  jaren = []; zoekTitel('alien 2049', () => klaar++); await tot(() => klaar === 3); FILMS.pop();
+  assert.deepEqual(titels(titelStand('alien 2049')), ['Alien 2049']); assert.deepEqual(jaren, []);
+});
+
+test('noodknop of geweigerde sleutel: niet "niets gevonden", maar niet bereikbaar', async () => {
+  const { T } = await import('../src/core/tmdb/client.js');
+  _wis(); T.bad = true;
+  try { assert.deepEqual(titelStand('alien'), { films: [], klaar: true, uit: true }) } finally { T.bad = false }
 });

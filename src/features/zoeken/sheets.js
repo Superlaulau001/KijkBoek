@@ -6,6 +6,7 @@ import { openSheet } from '../../core/sheets.js';
 import { seasons } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { melding } from './screen.js';
 import { genres, themes, runtimes, certs, langs, STUDIOS, COLLS, FGROUPS, TOGGLES, filterName, decLabel, chipFor, fAvail } from './filters.js';
 
 function catRows() {
@@ -13,15 +14,17 @@ function catRows() {
     const ks = all.filter(fAvail); if (!ks.length) return '';
     return `<div class="bgrp">${t('zoeken.groep.' + g)}</div>` + ks.map(k => {
       const v = k === 'genre' ? chipFor(k) : TOGGLES[k] ? '' : chipFor(k), on = TOGGLES[k] && chipFor(k);
-      return `<button class="brow${on ? ' on' : ''}" data-fcat="${k}"><span>${esc(filterName(k))}</span>${v ? `<small>${esc(v)}</small>` : ''}${on ? svg('check', 2.4) : TOGGLES[k] ? '' : svg('chev', 2)}</button>`;
+      return `<button class="brow${on ? ' on' : ''}" data-fcat="${k}"${TOGGLES[k] ? ` aria-pressed="${!!on}"` : ''}><span>${esc(filterName(k))}</span>${v ? `<small>${esc(v)}</small>` : ''}${on ? svg('check', 2.4) : TOGGLES[k] ? '' : svg('chev', 2)}</button>`;
     }).join('');
   }).join('');
 }
 export function drawFCats() { openSheet(`<h3 class="mq">${t('zoeken.filterToevoegen')}</h3>${catRows()}`) }
 
-const afd = d => d === 'Directing' ? t('zoeken.regisseur') : d === 'Acting' ? t('film.acteur') : d;
+const afd = d => d === 'Directing' ? t('zoeken.regisseur') : d === 'Acting' ? t('film.acteur') : '';   // de rest geeft TMDB alleen in het Engels
 export function fresHtml(desc) {
-  const r = desc.res; if (!desc.q) return ''; if (!r) return `<p class="small">${t('zoeken.zoeken')}</p>`; if (!r.length) return `<p class="small">${t('zoeken.nietsGevondenKort')}</p>`;
+  const r = desc.res; if (!desc.q) return ''; if (!r) return `<p class="small">${t('zoeken.zoeken')}</p>`;
+  if (r === 'offline' || r === 'fout') return melding(t(r === 'offline' ? 'zoeken.geenInternet' : 'zoeken.zoekFout'), 'fopnieuw');
+  if (!r.length) return `<p class="small">${t('zoeken.nietsGevondenKort')}</p>`;
   const k = desc.cat;
   return `<ul class="people" style="margin-top:8px">${r.map(x => {
     let img = '', sub = '';
@@ -36,11 +39,11 @@ export function fresHtml(desc) {
 
 export function drawFPick(desc) {
   const k = desc.cat, F = S.flt; let body = '';
-  const pills = (arr, cur, key) => `<div class="pills">${arr.map(([v, l]) => `<button class="pill${String(cur) === String(v) ? ' on' : ''}" data-fset="${key}|${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+  const pills = (arr, cur, key) => `<div class="pills">${arr.map(([v, l]) => `<button class="pill${String(cur) === String(v) ? ' on' : ''}" aria-pressed="${String(cur) === String(v)}" data-fset="${key}|${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
   const uitleg = s => `<p class="small">${t('zoeken.uitleg.' + s)}</p>`;
   if (k === 'year') { const y = new Date().getFullYear() + 1; body = pills(Array.from({ length: y - 1929 }, (_, i) => [y - i, y - i]), F.year, 'year') }
   else if (k === 'decade') body = pills([2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920].map(d => [d, decLabel(d)]), F.decade, 'decade');
-  else if (k === 'genre') body = `<div class="pills">${genres().map(([id, l]) => `<button class="pill${(F.genres || []).includes(id) ? ' on' : ''}" data-fgen="${id}">${l}</button>`).join('')}</div>${uitleg('genre')}<div class="acts"><button class="btn pri" data-act="close">${t('lijsten.klaar')}</button></div>`;
+  else if (k === 'genre') body = `<div class="pills">${genres().map(([id, l]) => `<button class="pill${(F.genres || []).includes(id) ? ' on' : ''}" aria-pressed="${(F.genres || []).includes(id)}" data-fgen="${id}">${l}</button>`).join('')}</div>${uitleg('genre')}<div class="acts"><button class="btn pri" data-act="close">${t('lijsten.klaar')}</button></div>`;
   else if (k === 'anim') body = pills([['only', t('zoeken.chip.anim.only')], ['none', t('zoeken.chip.anim.none')]], F.anim, 'anim') + uitleg('anim');
   else if (k === 'season') body = pills(seasons().map(x => [x[0], x[1]]), F.season, 'season');
   else if (k === 'runtime') body = pills(runtimes(), F.runtime, 'runtime');

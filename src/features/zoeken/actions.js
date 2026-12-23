@@ -1,5 +1,5 @@
 // Zoeken: typen, filters kiezen en weghalen, bladeren, en 'Raad een film aan'.
-import { $, stopScroll } from '../../core/dom.js';
+import { $, stopScroll, focusKnop } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, stackSize } from '../../core/sheets.js';
 import { S, render, goTab } from '../../core/shell.js';
@@ -16,6 +16,8 @@ import { kprof } from './open.js';
 import { fresHtml } from './sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 
+/** Ander zoekwoord terwijl je naar beneden gerold was: de beste resultaten staan bovenaan. */
+const naarBoven = () => { const sc = $('#scroller'); if (sc.scrollTop) stopScroll(sc, 0) };
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
 function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0) }
 const zet = f => { S.flt = f; brChanged() };
@@ -44,36 +46,47 @@ registerAttrs({
   frm(b, e, v) { removeF(v); if (!$('#sheet').hidden) closeSheet(); brChanged() },
   fpick(b, e, v) { const [k, id, ...rest] = v.split('|'); setF(k, { id: +id, name: rest.join('|') }); closeSheet(); brChanged() },
   async fpre(b, e, v) {
-    const [k, q, l] = v.split('|'); b.disabled = true;
+    const [k, q, l] = v.split('|'), scherm = topS(); b.disabled = true;
     try {
       const type = { theme: 'keyword', studio: 'company', coll: 'collection' }[k], id = vasteId(q) || (type ? await resolveId(type, q) : null);
+      if (topS() !== scherm) return;   // je sloot het venster al: dan geen filter meer zetten, en niet sluiten wat er nu open is
       if (!id) { toast(t('zoeken.nietBijTmdb')); b.disabled = false; return }
       setF(k, { id, name: l }); closeSheet(); brChanged();
     } catch (err) { toast(navigator.onLine ? t('zoeken.lukteNiet') : t('zoeken.internetNodig')); b.disabled = false }
   }
 });
 registerActions({
-  more() { meerZoeken(zoekBinnen); renderResults() },
+  more() {
+    const rijen = () => document.querySelectorAll('#res [data-open]'), n = rijen().length; let vo = !!focusKnop();
+    const verder = () => {   // stond VoiceOver op de knop, dan gaat het verder bij de eerste nieuwe film
+      renderResults(); const op = focusKnop(), rij = rijen()[n];
+      if (vo && rij && (!op || op.dataset.act === 'more')) { vo = false; rij.focus({ preventScroll: true }) }
+    };
+    meerZoeken(() => zodraLos(verder)); verder();
+  },
   zoekopnieuw() { zoekOpnieuw(zoekBinnen) },
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
   bretry: () => brErbij(brDone),
-  clearq() { resetQuery(); $('#q').value = ''; renderResults(); $('#q').focus() },
+  clearq() { resetQuery(); $('#q').value = ''; renderResults(); naarBoven(); $('#q').focus() },
+  fopnieuw: () => zoekInFilter(topS()),
   suggest,
-  sugmine() { toggleSugMine(); suggest() }
+  sugmine(b) { if (sugBusy) return; toggleSugMine(); b.classList.toggle('on', S.sugMine); b.setAttribute('aria-pressed', S.sugMine); suggest() }
 });
 
 let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(() => zodraLos(zoekTekenen)); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(() => { zoekTekenen(); naarBoven() }); onlineSearch(() => zodraLos(zoekTekenen)); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
-    $('#fres').innerHTML = fresHtml(desc); clearTimeout(fqT);
-    fqT = setTimeout(async () => { await fSearch(desc); if (topS() === desc) { const fr = $('#fres'); if (fr) fr.innerHTML = fresHtml(desc) } }, 350);
+    tekenF(desc); clearTimeout(fqT); fqT = setTimeout(() => zoekInFilter(desc), 350);
   }
 });
+/** De resultaten in het venster van één filter (desc), als dat nog open is. */
+const tekenF = desc => { const fr = topS() === desc && $('#fres'); if (fr) fr.innerHTML = fresHtml(desc) };
+async function zoekInFilter(desc) { if (desc?.k !== 'fpick') return; desc.res = null; tekenF(desc); await fSearch(desc); zodraLos(() => tekenF(desc)) }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'q' || e.target.id === 'fq')) e.target.blur() });

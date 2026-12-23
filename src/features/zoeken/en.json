@@ -199,6 +199,11 @@
   "nietsGevonden": "I don't know that one.",
   "nietsGevondenUitleg": "Try fewer letters.",
   "zoekFout": "Search didn't work just now.",
+  "gevonden": {
+    "one": "1 result",
+    "other": "{n} results"
+  },
+  "nietErbij": "Can't find your film?",
   "geenInternet": "No internet.",
   "alleenEigen": "Without internet you can only search your own films.",
   "meerResultaten": "More results",

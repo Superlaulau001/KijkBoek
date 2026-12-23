@@ -8,13 +8,14 @@
 // - overeenkomst: zoekwoord = de hele titel → +2 ('alien' → Alien), titel begint ermee → +1 ('harr' → Harry Potter),
 //   elk woord begint een woord in de titel → +0,5 ('harr' → Seri & Harr), anders −1 (TMDB vond het via een andere
 //   titel, bijv. 'dune' → Anatomy of a Fall: niet weg, wel onder films die echt zo heten).
-//   'The', 'A', 'De', 'Het' en 'Een' vooraan tellen niet mee ('godfather' = The Godfather).
+//   'The', 'A', 'De', 'Het' en 'Een' vooraan tellen niet mee ('godfather' = The Godfather), en een apostrof, streepje of
+//   punt mag je weglaten ('oceans' = Ocean's, 'xmen' = X-Men).
 // - TMDB-volgorde: +0,5 voor de eerste, aflopend tot 0 voor de twintigste (bij gelijke stand wint TMDB).
 // Gevolg: bekende films staan bovenaan zolang ze bij je zoekwoord passen. Hoe meer je typt, hoe minder films er nog
 // passen ('seri & harr' past niet meer bij Harry Potter), zodat de film die je bedoelt vanzelf bovenaan komt. Een precieze
 // titel wint van een ongeveer 100× bekendere film die alleen zo begint: 'her' → Her, maar 'star' → Star Wars, niet The Star.
 // (Eerst groeide de bonus met de lengte van het zoekwoord; toen kwamen onbekende 'Godfather'-films boven The Godfather Part II.)
-import { norm } from '../../core/format.js';
+import { norm, zoekVormen } from '../../core/format.js';
 
 export const GEWICHT = { precies: 2, begin: 1, woord: 0.5, geen: -1, volgorde: 0.5, populariteit: 0.5 };
 const LIDWOORD = /^(the|a|an|de|het|een) /;
@@ -29,9 +30,8 @@ function past(f, q) {
   if (!q) return 0;
   const woorden = q.split(' ');
   let beste = GEWICHT.geen;
-  for (const titel of [f.t, f.ot]) {
-    if (!titel) continue;
-    const n = norm(titel), kaal = n.replace(LIDWOORD, '');
+  for (const n of [f.t, f.ot].filter(Boolean).flatMap(zoekVormen)) {
+    const kaal = n.replace(LIDWOORD, '');
     if (n === q || kaal === q) return GEWICHT.precies;
     if (n.startsWith(q) || kaal.startsWith(q)) beste = Math.max(beste, GEWICHT.begin);
     else { const tw = n.split(' '); if (woorden.every(w => tw.some(x => x.startsWith(w)))) beste = Math.max(beste, GEWICHT.woord) }

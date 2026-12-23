@@ -33,7 +33,7 @@ export const decLabel = d => t('zoeken.jaren', { d: d < 2000 ? String(d).slice(2
 export function chipFor(k) {
   const F = S.flt, c = s => t('zoeken.chip.' + s);
   switch (k) {
-    case 'serv': return F.serv ? c('serv') : '';
+    case 'serv': return F.serv && SERV.size ? c('serv') : '';   // geen diensten (meer): dan doet het filter niets
     case 'year': return F.year ? String(F.year) : ''; case 'decade': return F.decade ? decLabel(F.decade) : '';
     case 'recent': case 'soon': case 'classic': return F.time === k ? c(k) : '';
     case 'genre': return (F.genres || []).map(genreName).join(', ');

@@ -130,3 +130,19 @@ test('opruimen raakt nooit films_v3, logs, lists of prefs', async () => {
 
   for (const s of ['films_v3', 'logs', 'lists', 'prefs']) assert.deepEqual(await tel(s), voor[s], `${s} onaangeroerd`);
 });
+
+test('films die niet van jou zijn blijven 30 dagen bewaard; je eigen films, je lijsten en wat daarbij hoort langer', async () => {
+  const nu = Date.now(), oud = nu - 31 * DAG, over = async () => (await tel('meta')).map(m => m.id).sort((a, b) => a - b);
+  await store.tmdbCache.remove(await over()); META.clear();
+  await store.films.put({ key: 'm51', id: 51, t: 'Gezien', rating: 80, watch: false, logs: [{ d: '2026-01-01', r: 80, rev: '', at: 1 }], upd: 1 });
+  await store.lists.put({ id: crypto.randomUUID(), name: 'Later', items: [{ id: '52', t: 'In een lijst', at: 1 }], at: 1, upd: 1 });
+  await store.tmdbCache.putMany([{ id: 50, t: 'Opgezocht, lang geleden', at: oud }, { id: 51, t: 'Gezien', at: oud, rec: [53] }, { id: 52, t: 'In een lijst', at: oud, rec: [54] },
+    { id: 53, t: 'Aanrader bij gezien', at: oud }, { id: 54, t: 'Aanrader bij lijst', at: oud }, { id: 55, t: 'Opgezocht, vorige week', at: nu - 7 * DAG, rec: [50] }]);
+  await loadMetaCache(nu);
+  assert.deepEqual(await over(), [51, 52, 53, 54, 55]); assert.equal(META.has(50), false); assert.equal(META.has(53), true);
+
+  // geen eigen films (net opnieuw ingelogd, alles komt nog van de server): dan niets weg, anders moet het straks allemaal opnieuw
+  for (const d of store.films.all()) await store.films.remove(d.key);
+  for (const L of store.lists.all()) await store.lists.remove(L.id);
+  await loadMetaCache(nu); assert.deepEqual(await over(), [51, 52, 53, 54, 55]);
+});

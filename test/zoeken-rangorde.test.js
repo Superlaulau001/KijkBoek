@@ -63,3 +63,10 @@ test('rangschik geeft een nieuwe lijst en laat de oude staan', () => {
   const r = rangschik(lijst, 'harr');
   assert.notEqual(r, lijst); assert.equal(lijst[0].t, 'Seri & Harr');
 });
+
+test('apostrof, streepje of punt weggelaten: de bekende film staat toch bovenaan', () => {
+  assert.deepEqual(titels([f('Oceans', 40, 3), f('Oceans of Fire', 60, 4), f("Ocean's Eleven", 12000, 60)], 'oceans'), ["Ocean's Eleven", 'Oceans', 'Oceans of Fire']);
+  for (const [titel, q] of [['X-Men', 'xmen'], ['WALL·E', 'walle'], ['E.T.', 'et'], ["Schindler's List", 'schindlers list'], ['Spider-Man', 'spider man'], ['Spider‑Man'.replace('‑', '-'), 'spiderman']])
+    assert.equal(overeenkomst(f(titel, 1), q), GEWICHT.precies, q);
+  assert.equal(overeenkomst(f('The Ring', 1), 'ther'), GEWICHT.geen, 'spaties tellen wel');
+});

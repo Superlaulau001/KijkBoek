@@ -3,6 +3,10 @@
 import { locale, lang } from './i18n/index.js';
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+/** Tekens binnen een woord die bijna niemand typt op een telefoon: apostrof, streepje en punt (Ocean's, X-Men, E.T., WALL·E). */
+export const BINNENTEKEN=/['’‘`´.·-]/g;
+/** De vormen waarin een naam of titel te vinden is: 'ocean s eleven' en 'oceans eleven'. */
+export const zoekVormen=s=>[...new Set([norm(s),norm(String(s).replace(BINNENTEKEN,''))])];
 export const pad=n=>String(n).padStart(2,'0');
 export const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 export const today=()=>iso(new Date());

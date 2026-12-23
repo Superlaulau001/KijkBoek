@@ -43,12 +43,19 @@ export function renderResults() {
   const res = $('#res'); if (!res) return;
   const veld = $('.search', $('#v-browse')), typt = !!S.q;
   $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || !tmdbOn();
-  if (!S.q.trim()) { veld.classList.remove('bezig'); tekenBladeren(res); brMaybeLoad(brDone); return }
+  if (!S.q.trim()) { veld.classList.remove('bezig'); zegStand(null); tekenBladeren(res); brMaybeLoad(brDone); return }
   zorgVoorZoeken(zoekBinnen);   // bijv. terug naar Zoeken of terug online: zoeken als dat nog moet
   const r = results();
   veld.classList.toggle('bezig', r.zoekt || r.meerBezig);   // dun balkje onder het zoekveld: de lijst verspringt niet
-  zetHtml(res, zoekHtml(r));
+  zetHtml(res, zoekHtml(r)); zegStand(r);
 }
+/** Wat er gevonden is, voor VoiceOver: pas als het antwoord er is. */
+function zegStand(r) {
+  const n = r ? r.rows.length + r.makers.length : 0, el = $('#zstand'), tekst = !r || r.zoekt ? '' : n ? t('zoeken.gevonden', { n }) : t(leeg(r));
+  if (el && el.textContent !== tekst) el.textContent = tekst;
+}
+/** Waarom er niets staat. */
+const leeg = r => (r.offline ? 'zoeken.geenInternet' : r.uit ? 'zoeken.sleutelWerktNiet' : r.fout ? 'zoeken.zoekFout' : 'zoeken.nietsGevondenKort');
 
 /** Filmrij: titel met wat je typte in kleur, jaar en regisseur, en jouw cijfer. sub = een eigen onderregel. */
 function filmRij({ f, sub }) {
@@ -62,28 +69,31 @@ const makerRij = m => `<li><button class="zrij maker" data-person="${m.id}" data
 
 /** Het denkende maatje (als hij aan staat) met een korte zin, en eventueel een knop. */
 const denkt = (kop, uitleg, onder) => `<div class="zniets">${mascotte({ staat: 'denken' })}<p>${t(kop)}<br><span>${t(uitleg)}</span></p></div>${onder || ''}`;
-const melding = (tekst, act) => `<div class="zfout"><span>${esc(tekst)}</span>${act ? `<button data-act="${act}">${t('zoeken.opnieuw')}</button>` : ''}</div>`;
+export const melding = (tekst, act, knop = 'zoeken.opnieuw') => `<div class="zfout"><span>${esc(tekst)}</span>${act ? `<button data-act="${act}">${t(knop)}</button>` : ''}</div>`;
 
 /** De lijst bij een zoekwoord. 'Die ken ik niet' pas als het antwoord er echt is; tot dan plaatshouders of de vorige treffers. */
 function zoekHtml(r) {
-  const fout = melding(t('zoeken.zoekFout'), 'zoekopnieuw'), makers = r.makers.length ? `<ul class="zlijst">${r.makers.map(makerRij).join('')}</ul>` : '';
+  const fout = melding(t('zoeken.zoekFout'), 'zoekopnieuw'), weg = melding(t('zoeken.sleutelWerktNiet')), makers = r.makers.length ? `<ul class="zlijst">${r.makers.map(makerRij).join('')}</ul>` : '';
+  // alles gezien en toch niet gevonden (een studentenfilm met een gewone titel): zelf toevoegen kan hier ook
+  const erniet = r.zoekt || r.oud || r.meer || r.offline || r.uit || r.fout ? '' : melding(t('zoeken.nietErbij'), 'zelftoe', 'zoeken.zelfToevoegen');
   if (!r.rows.length) {
-    if (makers) return makers;
+    if (makers) return makers + erniet;
     if (r.zoekt) return `<div class="zlaadt">${skeletRijen(6)}</div>`;
     if (r.offline) return denkt('zoeken.geenInternet', 'zoeken.alleenEigen');
+    if (r.uit) return weg;
     if (r.fout) return fout;
     // 'Die ken ik niet.' zegt het maatje; zonder maatje een gewone zin
     return denkt(flags.mascotte ? 'zoeken.nietsGevonden' : 'zoeken.nietsGevondenKort', 'zoeken.nietsGevondenUitleg', `<button class="btn" data-act="zelftoe">${t('zoeken.zelfToevoegen')}</button>`);
   }
   return `<ul class="zlijst${r.oud ? ' verouderd' : ''}"${r.oud ? ' aria-busy="true"' : ''}>${r.rows.map(filmRij).join('')}</ul>`
-    + (r.offline ? `<p class="hint">${t('zoeken.alleenEigen')}</p>` : r.fout ? fout : '')
-    + (r.meer ? `<button class="more" data-act="more"${r.meerBezig ? ' disabled' : ''}>${t(r.meerBezig ? 'ui.laden' : 'zoeken.meerResultaten')}</button>` : '') + makers;
+    + (r.offline ? `<p class="hint">${t('zoeken.alleenEigen')}</p>` : r.uit ? weg : r.fout ? fout : '')
+    + (r.meer ? (r.meerMis ? melding(t('zoeken.ladenMislukt'), 'more') : `<button class="more" data-act="more"${r.meerBezig ? ' aria-disabled="true"' : ''}>${t(r.meerBezig ? 'ui.laden' : 'zoeken.meerResultaten')}</button>`) : '') + makers + erniet;
 }
 
 export function viewSearch(m) {
   if (!$('#q', m)) {
     const l = t('zoeken.zoekEenFilm');
-    m.innerHTML = `<div class="zkop"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button><div class="search">${svg('browse', 2)}<input id="q" type="search" placeholder="${l}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${l}"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div></div><div id="res"></div>`;
+    m.innerHTML = `<div class="zkop"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button><div class="search">${svg('browse', 2)}<input id="q" type="search" placeholder="${l}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${l}"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div></div><p class="vo" id="zstand" role="status"></p><div id="res"></div>`;
     $('#q').value = S.q;
   }
   renderResults();
