@@ -28,7 +28,7 @@ Laurens vond dat de filmstraat de nadruk te veel op de filmhuizen legde. Ontdek 
 - Voor nu geen filmhuizen in de app.
 - 'De klas van 2026' wordt 'wie aan de film heeft meegewerkt', en mag in elk ontwerp.
 
-**Ronde 2** (`bouw/1.mjs` tot en met `5.mjs`) viel af: daar stond alleen Yara op. **Ronde 3** staat op het canvas (https://claude.ai/artifact/TjJF9sCqy3hD2zdqQ5uvKt#page-ontdek3). Laurens moet nog kiezen:
+**Ronde 2** (`bouw/1.mjs` tot en met `5.mjs`) viel af: daar stond alleen Yara op. **Ronde 3** staat op het canvas (https://claude.ai/artifact/TjJF9sCqy3hD2zdqQ5uvKt#page-ontdek3). **Laurens koos op 23 december 2026 `Makers-1`, Kleurbanen**, ook voor de website. In de app sinds 13.23:
 
 | Bord | Bron | Wat er onder de foto staat |
 | --- | --- | --- |
@@ -39,7 +39,9 @@ Laurens vond dat de filmstraat de nadruk te veel op de filmhuizen legde. Ontdek 
 | `Makers-5` De line-up | `r5.mjs` | Grote namen onder elkaar, zoals op een festivalposter |
 | `Makers-Yara` | `r6.mjs` | Na een tik op de foto: de pagina van de maker zonder filmhuis, met de crew in plaats van de klas |
 
-De veertien makers, hun films en wie waaraan meewerkte staan in `bouw/meer.mjs`; de tekeningen in `teken/crew.mjs`, `films2.mjs` en `flat.mjs`. Bouwen: `node bouw/bouw.mjs r1 r2 r3 r4 r5 r6`. Nakijken: `keur.mjs Makers-1`, met `BREED=360,390` ervoor als één keer te lang duurt. Op het canvas: `canvas3.mjs`. Alles is alleen voor de telefoon getekend; tablet en laptop komen na de keuze.
+De veertien makers, hun films en wie waaraan meewerkte staan in `bouw/meer.mjs`; de tekeningen in `teken/crew.mjs`, `films2.mjs` en `flat.mjs`. Bouwen: `node bouw/bouw.mjs r1 r2 r3 r4 r5 r6`. Nakijken: `keur.mjs Makers-1`, met `BREED=360,390` ervoor als één keer te lang duurt. Op het canvas: `canvas3.mjs`. Alles is alleen voor de telefoon getekend; de indeling voor tablet en laptop is meteen in de app gemaakt, zie [website/README.md](../website/README.md#kleurbanen).
+
+**Zo zit het in de app** (`src/features/ontdek/`): `makers.js` tekent de banen, `banen.js` onthoudt welke open staan, `crew.js` tekent de crewfoto of de hoofden, en `banen.css` doet de opmaak. De inhoud staat in `demo/demo.json` en `demo/crew.json`. De dertien kleuren zijn `--baan-1` tot en met `--baan-13` in `tokens.css`; een test meet of de tekst erop leesbaar is. Een maker krijgt de kleur van zijn plek in de rij, dus bij echte makers gaat dat vanzelf. Heeft een maker geen uitgeknipt portret, dan vult de gewone foto de helft van de baan.
 
 **Voor echte makers nodig:** een portret, één beeld uit de film, een groepsfoto met wie waar staat, en een paar antwoorden. De flat kan dat niet vanzelf vullen: echte gezichten tekenen gaat niet automatisch.
 

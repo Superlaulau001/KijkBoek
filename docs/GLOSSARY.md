@@ -33,7 +33,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Maker van de week**: de maker die bovenaan Ontdek staat, met een eigen pagina. Elke maandag een andere.
 - **Filmstraat**: de getekende straat op Ontdek waar je langs kleine **filmhuizen** loopt. Waar je voor staat, gaat het licht aan.
   Staat uit sinds 23 december 2026 (vlag `filmhuizen`): Ontdek is nu alleen voor filmmakers.
-- **Crew**: iedereen die aan een film heeft meegewerkt. In de app heet dat 'Wie werkten eraan mee'. Nog alleen in de ontwerpen.
+- **Crew**: iedereen die aan een film heeft meegewerkt. In de app heet dat 'Wie deden er mee?'. Nu alleen bij de verzonnen makers.
+- **Kleurbaan**: het stuk van één maker op Ontdek, over de hele breedte in een eigen kleur. Een tik klapt hem open.
 - **Vertoning**: een film die op een dag en tijd in een filmhuis draait. Alle vertoningen samen zijn het programma ('Wat draait er wanneer').
 - **Bioscoopavond** (idee, nog niet gebouwd): een vaste avond waarop iedereen op de website tegelijk dezelfde film van een jonge
   maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).

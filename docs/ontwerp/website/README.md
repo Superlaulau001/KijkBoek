@@ -71,6 +71,19 @@ Zet per regel een kruisje, of zeg het me gewoon.
 
 **De proefbestanden van A, B en C** zijn weg, met akkoord van Laurens (23 december 2026). Ze staan nog in de git-geschiedenis, in commit `8eff30c`.
 
+### Kleurbanen
+
+Sinds versie 13.23 staan onder het titelbeeld geen straat en filmhuizen meer, maar andere makers. Laurens koos daarvoor [Kleurbanen](../ontdek/README.md#nieuwe-richting-alleen-filmmakers-23-december-2026), "ook op de webpagina in een mooie manier". De indeling voor tablet en laptop is door Claude gemaakt en nog niet door Laurens bekeken.
+
+| Laptop | Opengeklapt | Tablet |
+| --- | --- | --- |
+| ![Kleurbanen op een laptop](foto/laptop-ontdek-banen.webp) | ![Een open baan op een laptop](foto/laptop-ontdek-baan-open.webp) | ![Kleurbanen op een tablet](foto/tablet-ontdek-banen.webp) |
+
+- De banen lopen van rand tot rand, in rijen van één, twee, één, twee. Een baan alleen is een brede strook met een heel grote naam, om en om gespiegeld.
+- Een tik (of Enter) klapt open onder de hele rij: links de crewfoto, rechts het citaat, wie je koos en de andere films. Van twee banen naast elkaar is er hooguit één open.
+- De naam wordt zo groot als hij past, ook als hij lang is of in hoofdletters staat.
+- Op de pagina van de maker staan de namen van de crew naast de foto; je kunt een gezicht of een naam kiezen ([foto](foto/laptop-maker-crew.webp)).
+
 ## Rondkijken zonder account
 
 Gebouwd op 23 december 2026 (versie 13.19), op verzoek van Laurens. Wat vrij is, en waarom het online nog dicht is, staat in het [plan](../../plan-website.md#rondkijken-zonder-account).

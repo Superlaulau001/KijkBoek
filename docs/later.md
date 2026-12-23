@@ -285,3 +285,4 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.
 - ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
 - Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, `src/ui/filmcard.js` en `src/ui/shelf.js`.
+- Niet meer in gebruik sinds de Kleurbanen (23 december, 13.23), mag weg na akkoord van Laurens: de klassenfoto `src/features/ontdek/demo/beeld/m-klas.webp`.
