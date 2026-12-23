@@ -1,7 +1,8 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEenKeer, startSync, naWijziging, BROK, PAGINA, VERS_MS } from '../src/core/store/sync.js';
+import { syncEenKeer, startSync, naWijziging, BROK, VERS_MS } from '../src/core/store/sync.js';
+import { PAGINA } from '../src/core/store/ophalen.js';
 import { maakPlanner, OPNIEUW, HOOGUIT_MS } from '../src/core/store/planner.js';
 import { nepServer, nepToestel } from './hulp/nepserver.js';
 
@@ -238,6 +239,21 @@ test('alles gewist op een ander toestel, en daarna log je hier nog iets zonder i
   const sleutels = m => waarden(m).map(r => r.key || r.film_key).sort();
   assert.deepEqual([sleutels(a.st.films_v3), sleutels(a.st.logs)], [['m2', 'm3'], ['m2']], 'op het toestel: alleen wat van na het wissen is');
   assert.deepEqual([sleutels(s.tabellen.films), sleutels(s.tabellen.kijkbeurten)], [['m2', 'm3'], ['m2']], 'en op de server ook');
+});
+
+test('alles gewist op een ander toestel, en hier tikte je net op het hartje: zonder kijkbeurten ook geen cijfer meer', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1'), film('m2'), film('m3', { rating: null, watch: true })], logs: [log('m1'), log('m2')] }); await syncEenKeer(ctx(a, s), NU);
+  await s.wisAlles(); a.cursorMap.delete('gewist');   // dit toestel wist nog van geen enkel wissen
+  const [f1, f2] = waarden(a.st.films_v3); await a.lokaal.schrijf({ films_v3: [{ ...f1, fav: 5, dirty: 1 }, { ...f2, upd: 9, dirty: 1 }] }); await syncEenKeer(ctx(a, s), NU);
+  const beeld = m => waarden(m).map(r => [r.key, r.rating, r.fav]); assert.deepEqual([beeld(a.st.films_v3), a.st.logs.size], [[['m1', null, 5]], 0], 'm2 had alleen zijn cijfer');
+  assert.deepEqual([beeld(s.tabellen.films), s.tabellen.kijkbeurten.size], [[['m1', null, 5]], 0]);
+});
+
+test('alles gewist op een ander toestel: wat je hier daarna maakte en alweer weghaalde, hoort de server ook', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }); await syncEenKeer(ctx(a, s), NU); await s.wisAlles(); const na = new Date(Date.parse(await s.stand()) + 60e3).toISOString();
+  const l = log('m1', { created_at: na, updated_at: na }), oud = log('m2', { deleted_at: na }); await s.stuur('kijkbeurten', [{ ...l, extra: {} }]);   // verstuurd vanuit de reserve-opslag
+  await a.lokaal.schrijf({ logs: [{ ...l, deleted_at: na }, oud] }); assert.equal((await syncEenKeer(ctx(a, s), NU)).gewist, true);
+  assert.deepEqual(waarden(s.tabellen.kijkbeurten).map(r => [r.id, r.deleted_at]), [[l.id, na]]); assert.deepEqual([a.st.films_v3.size, s.tabellen.films.size], [0, 0], 'de film van vóór het wissen blijft daar niet voor staan');
 });
 
 /** Een toestel dat al eens synchroniseerde, met daarna zoveel nieuwe films. */

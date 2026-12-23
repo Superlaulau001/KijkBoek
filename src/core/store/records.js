@@ -79,20 +79,22 @@ export const isLeeg = d => !d.custom && !d.watch && !d.fav && !(d.logs || []).le
 const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || vgl(a.d || '', b.d || '') || vgl(a.id, b.id);
 
 /** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. Het cijfer op het film-record is een kopie van dat van
- *  de laatste kijkbeurt, en kan achterlopen als twee toestellen de film tegelijk veranderden: dan telt de kijkbeurt (zie ook teHerstellen). */
+ *  de laatste kijkbeurt, en kan achterlopen als twee toestellen de film tegelijk veranderden: dan telt de kijkbeurt (zie ook teHerstellen). Zijn ze
+ *  allemaal weggehaald, dan is er geen cijfer meer. Zonder één record van een kijkbeurt weten we het niet: dan blijft staan wat er staat. */
 export function docVan(rec, logRecs) {
   const logs = (logRecs || []).filter(l => !l.deleted_at).map(logVan).sort(opInvoer);
   const doc = { ...zonder(rec, [...META, 'id', 'film_id']), id: rec.film_id, logs };
-  if (logs.length && (doc.rating ?? null) !== cijferVan(logs)) doc.rating = cijferVan(logs);
+  if ((logRecs || []).length && (doc.rating ?? null) !== cijferVan(logs)) doc.rating = cijferVan(logs);
   return doc;
 }
 
 /** Het filmdocument, of null als de film weg is. Staat er bij een weggehaalde film nog een kijkbeurt, dan is de film er toch, met die kijkbeurt. Wie een film
  *  weghaalt, haalt ook alle kijkbeurten weg die hij kent. Deze kwam dus net van een ander toestel: je logde de film op je telefoon, en haalde hem op je
- *  laptop, die dat nog niet wist, van je kijklijst. Anders was die kijkbeurt nergens meer te zien. */
+ *  laptop, die dat nog niet wist, van je kijklijst. Anders was die kijkbeurt nergens meer te zien. Andersom: zijn al zijn kijkbeurten weg en staat er verder
+ *  niets in, dan is de film ook weg. */
 export function levendDoc(rec, logRecs) {
   if (!rec) return null;
-  if (!rec.deleted_at) return docVan(rec, logRecs);
+  if (!rec.deleted_at) { const d = docVan(rec, logRecs); return (logRecs || []).length && isLeeg(d) ? null : d }
   return logRecs.some(l => !l.deleted_at) ? docVan({ ...rec, watch: false, watchAt: undefined, fav: undefined }, logRecs) : null;
 }
 
@@ -139,15 +141,19 @@ export function lijstRecord(L, vorig, user_id, ts) {
 }
 export const lijstVan = rec => zonder(rec, META);
 /**
- * Op een ander toestel is alles gewist (op: servertijd). Wat blijft er hier staan? Alleen wat je hier daarná nog maakte en wat nog niet verstuurd is,
- * met de film die bij zo'n kijkbeurt hoort: dat kan niemand bedoeld hebben met dat wissen. alles: records per store. → {schrijf, weg} voor local.js wissel()
+ * Op een ander toestel is alles gewist (op: servertijd). Wat blijft er hier staan? Alleen wat je hier daarná nog maakte (of alweer weghaalde) en wat nog
+ * niet verstuurd is, met de film die bij zo'n kijkbeurt hoort: dat kan niemand bedoeld hebben met dat wissen. alles: records per store. → {schrijf, weg} voor local.js wissel()
  * eerste = dit toestel wist nog van geen enkel wissen. Dan gaat alleen weg wat zeker van ervoor is: verstuurd, met een servertijd tot en met `op`.
+ * Blijft een film staan (je tikte net op het hartje) terwijl al zijn kijkbeurten gewist zijn, dan is er ook geen cijfer meer. Blijft er zo niets over, dan gaat hij ook.
  */
 export function naWissen(alles, op, { eerste = false } = {}) {
-  const later = eerste ? r => !!r.dirty || r.updated_at > op : r => !!r.dirty && !r.deleted_at && r.created_at > op, films = new Set(alles.logs.filter(later).map(l => l.film_key));
-  const blijft = (s, r) => later(r) || (s === 'films_v3' && films.has(r.key));
+  const later = eerste ? r => !!r.dirty || r.updated_at > op : r => !!r.dirty && r.created_at > op;
+  const gelogd = l => new Set(l.map(x => x.film_key)), had = gelogd(alles.logs), heeft = gelogd(alles.logs.filter(l => later(l) && !l.deleted_at));
+  const cijferloos = new Map(alles.films_v3.filter(r => later(r) && !r.deleted_at && r.rating && had.has(r.key) && !heeft.has(r.key)).map(r => [r.id, { ...r, rating: null, dirty: 1 }]));
+  const blijft = (s, r) => (later(r) && !(cijferloos.has(r.id) && isLeeg(cijferloos.get(r.id)))) || (s === 'films_v3' && heeft.has(r.key));
   const weg = Object.fromEntries(Object.entries(alles).map(([s, rijen]) => [s, rijen.filter(r => !blijft(s, r)).map(r => r.id)]));
-  return { weg, schrijf: { films_v3: alles.films_v3.filter(r => !later(r) && !r.dirty && films.has(r.key)).map(r => ({ ...r, dirty: 1 })) } };
+  const opnieuw = alles.films_v3.filter(r => !later(r) && !r.dirty && heeft.has(r.key)).map(r => ({ ...r, dirty: 1 }));
+  return { weg, schrijf: { films_v3: [...opnieuw, ...[...cijferloos.values()].filter(r => blijft('films_v3', r))] } };
 }
 
 /** Nieuwste lijst eerst (op created_at). */

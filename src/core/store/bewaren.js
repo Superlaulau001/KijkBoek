@@ -5,7 +5,7 @@
 // Alleen index.js gebruikt dit bestand, en altijd binnen zijn schrijfrij.
 import * as local from './local.js';
 import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, prefWas, basis, logsVan, filmOpnieuw, lijstZet, voorkeurZet, pasAan, recordsVan } from './geheugen.js';
-import { nu, isUuid, nieuwId, levendDoc, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, alsWijziging, lijstRecord, voorkeurRecord } from './records.js';
+import { nu, isUuid, nieuwId, docVan, levendDoc, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, alsWijziging, lijstRecord, voorkeurRecord } from './records.js';
 import { gelijk, filmGelijk, filmDrieweg, lijstDrieweg, waardeDrieweg } from './drieweg.js';
 import { meerTabbladen, meld } from './tabbladen.js';
 
@@ -121,20 +121,23 @@ export async function verwijderFilm(key, user_id) {
 
 const verstuurd = new Map();   // film-key → id van het record dat dit tabblad zelf naar de server stuurde (een ander account heeft een ander id)
 const onthoudVerstuurd = l => l.forEach(r => { if (!r.dirty && filmRecs.get(r.key)?.dirty) verstuurd.set(r.key, r.id) });
-let scheef = new Map();        // key → de versies van de film en zijn kijkbeurten, in de vorige ronde
+let scheef = new Map();        // key → {versies}: die van de film en zijn kijkbeurten, in de vorige ronde
 /** Na een sync-ronde: films waarvan het record niet klopt met je kijkbeurten, omdat twee toestellen er tegelijk iets aan veranderden.
  *  - Het bewaarde cijfer is niet dat van de laatste kijkbeurt: je telefoon veranderde het cijfer, en de website iets anders aan dezelfde film voordat hij
  *    dat wist. De film ging in zijn geheel naar de server, met het oude cijfer. Alleen rechtzetten als wij hem zelf verstuurden.
  *  - De film is weg, maar er staat nog een kijkbeurt (records.js, levendDoc). Hij moet echt terug: anders weet een nieuw toestel niet welke film het is.
+ *  - Al zijn kijkbeurten zijn weg, maar het record heeft nog een cijfer. Je haalde de film weg op je laptop, en tikte op je telefoon, die dat nog niet wist,
+ *    op het hartje: hij ging weer in zijn geheel naar de server. Staat er verder niets meer in, dan gaat de film alsnog weg.
  *  Rechtzetten stuurt weer de hele film, dus pas als er een ronde lang niets aan veranderde: anders is er nog iets onderweg, en zouden we een nieuwere
  *  wijziging overschrijven. */
 export function teHerstellen() {
   const nu = new Map();
   for (const [key, r] of filmRecs) {
-    const d = films.get(key); if (!d || r.dirty || !(r.deleted_at || (verstuurd.get(key) === r.id && (r.rating ?? null) !== (d.rating ?? null)))) continue;
-    nu.set(key, [r, ...logsVan(key).values()].map(x => x.updated_at).join());
+    const logs = [...logsVan(key).values()], d = films.get(key) || (!r.deleted_at && docVan(r, logs)); if (!d || r.dirty) continue;
+    const anders = (r.rating ?? null) !== (d.rating ?? null); if (!(r.deleted_at || (anders && (verstuurd.get(key) === r.id || !d.logs.length)))) continue;
+    nu.set(key, { d, versies: [r, ...logs].map(x => x.updated_at).join() });
   }
-  const weer = [...nu].filter(([key, versies]) => scheef.get(key) === versies).map(([key]) => films.get(key)); scheef = nu; return weer;
+  const weer = [...nu].filter(([key, x]) => scheef.get(key)?.versies === x.versies).map(([, x]) => x.d); scheef = nu; return weer;
 }
 
 // ---------- lijsten en voorkeuren ----------

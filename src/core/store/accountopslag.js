@@ -13,12 +13,13 @@ export function syncCursors(id) {
   return { get: t => lees()[t] || null, set: (t, v) => { cacheSet(k, { ...lees(), [t]: v }) } };   // opslag vol: cacheSet gooit eerst oude TMDB-gegevens weg
 }
 
-/** Cursors van een account weg. Met gewist (servertijd van 'Alles wissen'): alleen dat moment blijft staan, zodat
- *  dit toestel zijn eigen wissen niet nog eens uitvoert (sync.js, wasGewist). */
+/** Cursors van een account weg. Met gewist (servertijd van 'Alles wissen'): alleen dat moment blijft staan, zodat dit toestel zijn eigen wissen niet nog eens
+ *  uitvoert (sync.js, wasGewist). De andere opslag (reserve, of juist IndexedDB) is dan niet leeggemaakt: die houdt zijn cursors, en wist zelf zodra hij weer
+ *  in gebruik is. Zonder cursors leek hij een nieuw toestel, en kwam terug wat daar nog niet verstuurd was. */
 export function wisCursors(id, { gewist } = {}) {
   try {
     for (const k of ['kb-sync-' + id, 'kb-sync-' + id + RESERVE]) {
-      if (gewist && k === cursorSleutel(id)) localStorage.setItem(k, JSON.stringify({ gewist: { at: gewist } })); else localStorage.removeItem(k);
+      if (!gewist) localStorage.removeItem(k); else if (k === cursorSleutel(id)) localStorage.setItem(k, JSON.stringify({ gewist: { at: gewist } }));
     }
   } catch (e) {}
 }

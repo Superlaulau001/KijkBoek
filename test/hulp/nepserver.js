@@ -4,12 +4,13 @@
 /**
  * Server met een eigen klok (servertijd). films en voorkeuren zijn uniek op key/name per account: bij een botsing
  * wordt de bestaande rij bijgewerkt en blijft haar id (zoals sync_films in de database).
+ * De klok begint bij `start` en telt per wijziging een milliseconde door. loopt: hij loopt met de echte tijd mee, voor tests waarin dat uitmaakt.
  */
-export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity } = {}) {
+export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity, loopt = false } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
   let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null;
-  const tik = () => new Date(++klok).toISOString();
+  const begin = Date.now(), tik = () => new Date(klok = Math.max(klok + 1, loopt ? start + Date.now() - begin : 0)).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
     tabellen,

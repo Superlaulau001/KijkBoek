@@ -70,6 +70,7 @@ test('wijzigingen van een ander toestel: nieuw, gewijzigd, verwijderd, nieuwe en
   await vanElders('kijkbeurten', { ...opServer('kijkbeurten', r => r.film_key === 'm4'), deleted_at: '2026-12-10T00:00:00Z' });   // die gaan altijd mee
   await vanElders('films', { id: uuid(), key: 'm5', film_id: 5, custom: false, rating: 50, watch: false, upd: 9 });
   await vanElders('kijkbeurten', { id: uuid(), film_key: 'm5', d: '2026-12-09', r: 50, rev: 'nieuw', at: 9 });
+  await vanElders('films', { ...opServer('films', r => r.key === 'm1'), rating: null, watch: true, watch_at: 9, upd: 9 });   // de kijkbeurt weg en op de kijklijst
   await vanElders('kijkbeurten', { ...l1, deleted_at: '2026-12-10T00:00:00Z' });
   await vanElders('kijkbeurten', { id: uuid(), film_key: 'm2', d: '2026-12-08', r: 100, rev: '', at: 8 });
   const L = opServer('lijsten', () => true);
@@ -80,7 +81,7 @@ test('wijzigingen van een ander toestel: nieuw, gewijzigd, verwijderd, nieuwe en
   assert.equal(store.films.get('m2').logs.length, 2);
   assert.equal(store.films.has('m4'), false, 'verwijderd op het andere toestel');
   assert.equal(store.films.get('m5').logs[0].rev, 'nieuw');
-  assert.equal(store.films.get('m1').logs.length, 0, 'kijkbeurt weggehaald op het andere toestel');
+  assert.deepEqual([store.films.get('m1').logs.length, store.films.get('m1').rating, store.films.get('m1').watch], [0, null, true], 'kijkbeurt weggehaald op het andere toestel');
   assert.equal(store.lists.all()[0].name, 'Andere naam');
   assert.deepEqual(store.prefs.get('swipeNee'), [77]);
   await klopt('ophalen');
@@ -98,7 +99,7 @@ test('zelfde film met een ander id op de server: het toestel neemt dat id over, 
 
 test('een sync-ronde leest niet meer alles van het toestel (ook niet als er iets veranderde)', async () => {
   gelezen.clear();
-  await store.films.put({ ...store.films.get('m1'), rating: 90 });
+  await store.films.put({ ...store.films.get('m1'), fav: 3 });
   await syncNow();
   await vanElders('films', { id: opServer('films', r => r.key === 'm2').id, key: 'm2', film_id: 2, custom: false, rating: 40, watch: false, upd: 10 });
   await vanElders('kijkbeurten', { ...opServer('kijkbeurten', l => l.film_key === 'm2' && l.r === 100), r: 40 });   // een cijfer verandert altijd op allebei

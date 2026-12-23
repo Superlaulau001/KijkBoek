@@ -9,19 +9,21 @@
 //             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
 //   server: { stuur(tabel, rijen, {gewist}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist,
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
-//   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
+//   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder, 'onderweg': onderweg.js)
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
 //   server.teruggezet() (optioneel) → is de database teruggezet naar een backup? Zie teruggezet.js
 //
-// Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint.
+// Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint. Iets nog eens versturen omdat het antwoord
+// wegviel, is geen nieuwe aankomst: zie onderweg.js.
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
 import { bijOphalen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
 import { gat, inGat, hierLater, opnieuwVersturen } from './teruggezet.js';
+import { alleRijen } from './ophalen.js';
+import { gaatWeg, zekerWeten } from './onderweg.js';
 import { maakPlanner } from './planner.js';
 
 export const BROK = 500;              // records per keer omhoog
-export const PAGINA = 1000;           // rijen per keer omlaag
 export const OVERLAP_MS = 5 * 60e3;   // 5 minuten terug, zodat een trage transactie op de server niet gemist wordt
 export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 dagen ook lokaal weg
 // Langer niet gesynchroniseerd: alles vergelijken, want de server ruimt tombstones na 90 dagen op (migratie 1, cron). Iets
@@ -66,7 +68,8 @@ async function stuurVeilig(stuur, brok, afwijzen) {
  * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
  * Wat ongeldig is of door de database geweigerd wordt, blijft dirty en staat in fouten; de rest gaat wel mee.
  * Een weggehaalde film gaat als laatste, na zijn kijkbeurten. Viel de verbinding er net tussen weg, dan leek het voor je andere toestellen alsof er nog een
- * kijkbeurt bij kwam, en zetten die de film terug (records.js, levendDoc).
+ * kijkbeurt bij kwam, en zetten die de film terug (records.js, levendDoc). Haal je hem weg terwijl deze ronde al bezig is, dan wacht hij op de volgende:
+ * zijn kijkbeurten gingen dan nog niet mee.
  * Veel films zijn veel brokken. Wordt er intussen op een ander toestel alles gewist, dan stopt het daar: anders kwam de rest alsnog terug.
  * → {aantal, fouten: [{store, id, updated_at, velden}], gewist}  (updated_at: de versie die geweigerd werd)
  */
@@ -75,7 +78,9 @@ async function omhoog(ctx) {
   let aantal = 0, brokkenWeg = 0; const fouten = [];
   const eigenIds = eigenIdsVan(await lokaal.alle('films_v3'));
   for (const [store, laatst] of [...VOLGORDE.map(s => [s, false]), ['films_v3', true]]) {
-    const vuil = (await lokaal.alle(store)).filter(r => r.dirty && (store !== 'films_v3' || !!r.deleted_at === laatst));
+    const mis = new Set(fouten.map(f => f.store + f.id + f.updated_at));   // een kijkbeurt die de server niet wil, houdt zijn film niet tegen
+    const wacht = new Set(laatst ? (await lokaal.alle('logs')).filter(l => l.dirty && !mis.has('logs' + l.id + l.updated_at)).map(l => l.film_key) : []);
+    const vuil = (await lokaal.alle(store)).filter(r => r.dirty && (store !== 'films_v3' || !!r.deleted_at === laatst) && !(laatst && wacht.has(r.key)));
     const goed = [];
     for (const r of vuil) {
       const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);
@@ -86,6 +91,7 @@ async function omhoog(ctx) {
     const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: ['server:' + code] }) };
     for (const brok of brokken(goed, BROK)) {
       if (brokkenWeg++ && await wasGewist(ctx)) return { aantal, fouten: [], gewist: true };
+      const klaar = gaatWeg(cursors, store, brok.map(([r]) => r));
       const terug = await stuurVeilig(rijen => server.stuur(TABELLEN[store], rijen, { gewist }), brok, afwijzen);
       const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
       await lokaal.rij(async () => {
@@ -101,19 +107,21 @@ async function omhoog(ctx) {
         await lokaal.wissel({ schrijf: { [store]: schrijf }, weg: { [store]: weg } });   // ander id: oud weg en nieuw erin, nooit half
         aantal += schrijf.length;
       });
+      klaar(terug);
     }
   }
   return { aantal, fouten, gewist: false };
 }
 
 /** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. Zoeken en weghalen in één stap van de rij: een
- *  film die je net opnieuw toevoegde (zelfde record, nu weer levend), mag niet alsnog verdwijnen. */
+ *  film die je net opnieuw toevoegde (zelfde record, nu weer levend), mag niet alsnog verdwijnen. Ook niet als er nog een kijkbeurt bij hoort: je logde
+ *  hem hier, en had hem lang geleden op een ander toestel weggehaald. Zonder die film was de kijkbeurt nergens meer te zien (bewaren.js, teHerstellen). */
 async function ruimTombstonesOp({ lokaal }, nu) {
   let n = 0;
   await lokaal.rij(async () => {
-    const weg = per(); n = 0;   // een stap kan opnieuw moeten (een ander tabblad schreef er net tussen)
+    const weg = per(), gelogd = new Set((await lokaal.alle('logs')).filter(l => !l.deleted_at).map(l => l.film_key)); n = 0;   // een stap kan opnieuw moeten (een ander tabblad schreef er net tussen)
     for (const s of VOLGORDE) for (const r of await lokaal.alle(s)) {
-      if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG) { weg[s].push(r.id); n++ }
+      if (r.deleted_at && !r.dirty && nu - Date.parse(r.deleted_at) > TOMBSTONE_DAGEN * DAG && !(s === 'films_v3' && gelogd.has(r.key))) { weg[s].push(r.id); n++ }
     }
     if (n) await lokaal.verwijder(weg);
   });
@@ -141,18 +149,8 @@ async function omlaag({ lokaal, server, cursors }, nu, g) {
     // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     const rustig = !!c && !volledig && !!c.rustig;
-    let vanaf = !c || volledig ? null : rustig ? c.at : new Date(Date.parse(c.at) - OVERLAP_MS).toISOString(), naId = rustig ? c.id : null;
-    const rijen = [];
-    // Door tot een lege pagina, niet tot een korte: geeft de server minder rijen per keer dan gevraagd (max_rows in Supabase
-    // lager dan PAGINA), dan zou je anders rijen missen, en bij een volledige ronde zelfs lokale records weghalen.
-    for (;;) {
-      const p = await server.haal(tabel, { vanaf, naId, limiet: PAGINA });
-      if (!p.length) break;
-      rijen.push(...p);
-      const z = p[p.length - 1];
-      if (z.updated_at === vanaf && z.id === naId) break;   // geen voortgang (kan niet): niet eindeloos blijven vragen
-      vanaf = z.updated_at; naId = z.id;
-    }
+    const vanaf = !c || volledig ? null : rustig ? c.at : new Date(Date.parse(c.at) - OVERLAP_MS).toISOString();
+    const rijen = await alleRijen(server, tabel, vanaf, rustig ? c.id : null);
     // niets binnen (de meeste rondes): geen stap in de schrijfrij nodig
     if (rijen.length || volledig) await lokaal.rij(async () => {
       const lokale = await lokaal.alle(store), sl = SLEUTEL[store];
@@ -207,16 +205,16 @@ async function wasGewist({ lokaal, server, cursors }) {
 }
 
 /**
- * Eén volledige sync: (gewist elders?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * Eén volledige sync: (gewist elders?), (nog iets onderweg?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
  * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
  * → {omhoog, omlaag, opgeruimd, fouten, gewist, heel}
  */
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
-  const [vooraf, g] = await Promise.all([wasGewist(ctx), heel ? gat(ctx) : null]), up = await omhoog(ctx), gewist = vooraf || up.gewist;
-  if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
-  const down = await omlaag(ctx, nu, g);
+  const [vooraf, g] = await Promise.all([wasGewist(ctx), heel ? gat(ctx) : null]), daar = await zekerWeten(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
+  if (!heel && !gewist) return { omhoog: up.aantal, omlaag: daar, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
+  const down = daar + await omlaag(ctx, nu, g);
   // de server is teruggezet: wat hij kwijt is nog een keer omhoog, en pas daarna opruimen (ook iets weghalen moet hij opnieuw horen)
   const nog = g && await opnieuwVersturen(ctx, g) ? await omhoog(ctx) : { aantal: 0, fouten: up.fouten, gewist };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);

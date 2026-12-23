@@ -125,12 +125,12 @@ export const store = {
       emit({ type: 'films', keys: [key] }); naWijziging();
     },
     /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. list mag een functie zijn: die
-     *  leest pas als hij aan de beurt is, zodat een sync die er net voor in de rij stond niet wordt teruggedraaid. → aantal */
-    async putMany(list) {
+     *  leest pas als hij aan de beurt is, zodat een sync die er net voor in de rij stond niet wordt teruggedraaid. leegWeg: zie put. → aantal */
+    async putMany(list, opties) {
       klaar();
       const kies = l => { const uniek = [...new Map(l.map(d => [d.key, d])).values()]; uniek.forEach(d => meldAan(d, films.get(d.key))); return uniek };   // zelfde film twee keer: de laatste telt
       let uniek = typeof list === 'function' ? null : kies(list);
-      const { versturen, samen } = await schrijf(() => bewaarFilms(uniek = uniek || kies(list()), user.id), uniek || []);
+      const { versturen, samen } = await schrijf(() => bewaarFilms(uniek = uniek || kies(list()), user.id, opties), uniek || []);
       if (!uniek.length) return 0;
       emit({ type: 'films', keys: uniek.map(d => d.key) }); if (samen) elders(); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
       return uniek.length;
@@ -268,7 +268,7 @@ export const store = {
       onKlaar: uit => {
         if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
         laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }); else if (uit.omhoog || geweigerd.length) emit({ type: 'verstuurd' });
-        if (uit.heel) store.films.putMany(teHerstellen).catch(e => console.warn('Films herstellen mislukt:', e));   // alleen als er ook is opgehaald
+        if (uit.heel) store.films.putMany(teHerstellen, { leegWeg: true }).catch(e => console.warn('Films herstellen mislukt:', e));   // alleen als er ook is opgehaald
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }
     });

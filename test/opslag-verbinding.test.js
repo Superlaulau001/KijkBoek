@@ -154,6 +154,15 @@ test('wat je in de reserve invulde en nog niet verstuurd was, staat er bij de vo
   await stop(); await (await start(true))(); assert.equal(store.films.all().length, 2, 'en het gebeurt maar één keer');
 });
 
+test('alles gewist terwijl de app in de reserve draaide: wat in IndexedDB nog niet verstuurd was, komt daarna niet terug', async () => {
+  const server = nepServer({ user_id: 'acc-7', start: Date.now(), loopt: true }), start = async sync => { await store.init(); await store.wisselNaar('acc-7'); if (!sync) return async () => {}; const s = store.koppelSync(server); await store.syncNu(); return s };
+  let stop = await start(true); await store.films.put(nieuweFilm(1, { watch: true, watchAt: Date.now() })); await store.syncNu(); await stop();
+  await start(false); await store.films.put(nieuweFilm(2, { watch: true, watchAt: Date.now() }));   // zonder internet
+  openMislukt = 3; stop = await start(true); assert.deepEqual([store.status().opslag, store.films.all().length], ['reserve', 1]); await new Promise(r => setTimeout(r, 5));
+  await store.leegAccount(await server.wisAlles()); assert.equal(store.films.all().length, 0); await stop();
+  stop = await start(true); assert.deepEqual([store.status().opslag, store.films.all().length, server.tabellen.films.size], ['toestel', 0, 0], 'gewist is gewist'); await stop();
+});
+
 test('uitReserve: dezelfde kijkbeurt opnieuw ingevuld telt één keer; een ander account blijft apart', async () => {
   const { uitReserve } = await import('../src/core/store/naopenen.js'), l = (id, extra) => ({ id, user_id: 'a', film_key: 'm1', d: '2026-01-01', r: 80, rev: '', dirty: 1, updated_at: '2', ...extra });
   const uit = uitReserve({ logs: [l('n1'), l('n2', { r: 60 }), l('n3', { user_id: 'b' }), l('n4', { rev: 'Nu met review' }), l('n5', { dirty: 0, r: 40 }), l('oud', { r: 100, updated_at: '3' })], films_v3: [{ id: 'x', user_id: 'b', key: 'm1', dirty: 1 }] },

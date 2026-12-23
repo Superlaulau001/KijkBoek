@@ -67,3 +67,49 @@ test('valt de verbinding weg tussen de kijkbeurten en de film, dan denkt je ande
   await ronde(); server.voorStuur(null); assert.deepEqual(volgorde, ['kijkbeurten', 'films'], 'eerst de kijkbeurt, dan de film');
   assert.deepEqual([filmOp('m5').deleted_at, logsOp('m5').length], [null, 0]); await ronde(); assert.ok(filmOp('m5').deleted_at); await klopt();
 });
+
+const gelogd = (id, rev, o = {}) => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-02', r: 80, rev, at: id }], ...o });
+/** Op de laptop weggehaald: alleen de kijkbeurten, of ook de film. */
+const laptopHaaltWeg = async (id, { film = true, op = T } = {}) => {
+  await server.stuur('kijkbeurten', logsOp('m' + id).map(l => ({ ...l, deleted_at: op }))); if (film) await server.stuur('films', [{ ...filmOp('m' + id), deleted_at: op }]);
+};
+const hartje = async (id, fav) => { const d = store.films.kopie(store.films.get('m' + id)); if (fav) d.fav = fav; else delete d.fav; await store.films.put(d, { leegWeg: true }) };
+
+test('op je laptop weggehaald, en hier tik je nog op het hartje: geen cijfer zonder kijkbeurt, en gaat het hartje uit, dan is hij weg', async () => {
+  await store.films.put(gelogd(6, 'mooi')); await ronde(); await laptopHaaltWeg(6); await hartje(6, 5); await ronde();
+  const beeld = () => { const d = store.films.get('m6'); return [d.rating, d.logs.length, d.fav] };
+  assert.deepEqual(beeld(), [null, 0, 5]); await klopt(); await ronde(3); assert.deepEqual([filmOp('m6').rating, filmOp('m6').deleted_at], [null, null], 'ook op de server'); assert.deepEqual(beeld(), [null, 0, 5]);
+  await hartje(6); assert.equal(store.films.has('m6'), false); await ronde(3); assert.ok(filmOp('m6').deleted_at); assert.equal(store.films.has('m6'), false); await klopt();
+});
+
+test('al zijn kijkbeurten zijn weg en er staat verder niets in: niet in beeld, en de film gaat ook op de server weg', async () => {
+  await store.films.put(gelogd(7, 'weg')); await store.films.put(gelogd(8, 'weg', { watch: true, watchAt: 3 })); await ronde();
+  await laptopHaaltWeg(7, { film: false }); await laptopHaaltWeg(8, { film: false }); await ronde();
+  assert.equal(store.films.has('m7'), false); assert.deepEqual([store.films.get('m8').rating, store.films.get('m8').watch], [null, true], 'op je kijklijst blijft hij staan'); await klopt();
+  await telefoonLogt(14, 'van de telefoon'); await ronde(); assert.ok(store.films.has('m14')); await laptopHaaltWeg(14, { film: false }); await ronde(); assert.equal(store.films.has('m14'), false);
+  await ronde(3); assert.ok(filmOp('m7').deleted_at); assert.ok(filmOp('m14').deleted_at, 'ook een film die dit toestel nooit zelf verstuurde'); assert.deepEqual([filmOp('m8').rating, filmOp('m8').watch, filmOp('m8').deleted_at], [null, true, null]); assert.equal(store.status().nietVerstuurd, 0);
+});
+
+test('een cijfer zonder dat er ooit een kijkbeurt was (oude gegevens) blijft gewoon staan', async () => {
+  await store.films.put(gelogd(9, '', { rating: 70, logs: [] })); await ronde(4); assert.deepEqual([store.films.get('m9').rating, filmOp('m9').rating, filmOp('m9').deleted_at], [70, 70, null]); await klopt();
+});
+
+test('hier gelogd, en op je iPad al een maand geleden weggehaald (dat komt nu pas binnen): je kijkbeurt blijft in beeld, en de film komt terug', async () => {
+  await store.films.put(gelogd(10, 'twee uur aan geschreven')); await ronde();
+  await server.stuur('films', [{ ...filmOp('m10'), rating: null, deleted_at: new Date(Date.now() - 35 * 864e5).toISOString() }]);
+  await ronde(); assert.equal(store.films.get('m10')?.logs[0].rev, 'twee uur aan geschreven'); await klopt();
+  await ronde(3); assert.deepEqual([filmOp('m10').deleted_at, filmOp('m10').rating], [null, 80]); assert.equal(store.films.get('m10').logs.length, 1); await klopt();
+});
+
+test('een film weghalen terwijl er net iets anders wordt verstuurd: hij gaat samen met zijn kijkbeurt, nooit alleen', async () => {
+  await store.films.put(gelogd(11, 'eerste')); await ronde(); await store.films.put(gelogd(12, 'onderweg'));
+  const weg = []; let een = true;
+  server.voorStuur(async (tabel, rijen) => { rijen.filter(r => r.deleted_at).forEach(r => weg.push(tabel + ' ' + (r.key || r.film_key))); if (tabel === 'kijkbeurten' && een) { een = false; await store.films.remove('m11') } });
+  await ronde(); assert.deepEqual([een, weg, filmOp('m11').deleted_at], [false, [], null], 'de film wacht: anders dacht je andere toestel dat er een kijkbeurt bij kwam');
+  await ronde(); server.voorStuur(null); assert.deepEqual(weg, ['kijkbeurten m11', 'films m11']); assert.equal(store.films.has('m11'), false); await klopt();
+});
+
+test('een kijkbeurt die de server niet wil hebben, houdt zijn film niet tegen', async () => {
+  server.weiger((tabel, r) => (tabel === 'kijkbeurten' && r.film_key === 'm13' ? '23514' : null)); await store.films.put(gelogd(13, 'geweigerd')); await ronde();
+  assert.equal(filmOp('m13').deleted_at, null); await store.films.remove('m13'); await ronde(); assert.ok(filmOp('m13').deleted_at); server.weiger(null);
+});
