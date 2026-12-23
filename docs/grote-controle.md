@@ -20,9 +20,9 @@ De hele app is van begin tot eind nagelopen: niet op uiterlijk, maar op wat er m
 
 In deze volgorde. Bij elke stap vraag ik het je eerst.
 
-1. **`controle` in `fase1` zetten.** Doe dit snel: in `fase1` start de app nu niet op iOS 16.0 tot en met 16.3, door drie zoekpatronen die zo'n iPhone niet kent (in het woordfilter en op Ontdek). In `controle` is dat opgelost. Het samenvoegen is uitgeprobeerd in een losse kopie: dat gaat zonder botsingen en alle tests slagen, ook met wat er op 23 december in de hoofdmap nog open stond (de proef met de bioscoopavond).
-2. **Pushen.**
-3. **Supabase:** migratie 28 tot en met 32 en de vier serverfuncties (`tmdb`, `account-verwijderen`, `meldingen-mail`, `ontdek-opruimen`). Op het testproject staat alles sinds 24 december 2026 en zijn de tests goed; nu nog het echte project, en daarna de Security Advisor. De app werkt ook zonder deze stap; het gaat om grenzen, melden en opruimen.
+1. **`controle` in `fase1` zetten.** ✅ Gedaan op 24 december 2026. Daarvóór startte de app in `fase1` niet op iOS 16.0 tot en met 16.3, door drie zoekpatronen die zo'n iPhone niet kent (in het woordfilter en op Ontdek). In `controle` is dat opgelost. Het samenvoegen is uitgeprobeerd in een losse kopie: dat gaat zonder botsingen en alle tests slagen, ook met wat er op 23 december in de hoofdmap nog open stond (de proef met de bioscoopavond).
+2. **Pushen.** ✅ Gedaan op 24 december 2026.
+3. **Supabase:** migratie 28 tot en met 32 en de vier serverfuncties (`tmdb`, `account-verwijderen`, `meldingen-mail`, `ontdek-opruimen`). ✅ Staat sinds 24 december 2026 op het testproject en op het echte project; Security Advisor nagekeken. De app werkt ook zonder deze stap; het gaat om grenzen, melden en opruimen.
 4. **Twee keer een account maken met hetzelfde adres en een ander wachtwoord:** ✅ door Laurens nagekeken op het testproject (24 december 2026). Alleen het tweede wachtwoord werkt.
 
 ## Jouw keuzes
