@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APP_NAME, CONTACT } from '../src/app.config.js';
 import { achtergrondUit } from '../tools/ios-native.mjs';
+import { SERVER_VOORKEUREN } from '../src/core/store/servervorm.js';
 
 const lees = (p, soort = 'utf8') => readFileSync(new URL('../' + p, import.meta.url), soort);
 
@@ -18,9 +19,17 @@ test('het privacybeleid, de voorwaarden en de inlogmails noemen dezelfde naam, e
     const html = lees(p); assert.ok(html.includes(`<title>${titel} – ${APP_NAME}</title>`) && html.includes(`>${APP_NAME}</a>`), p);
     assert.deepEqual([...new Set(html.match(/[\w.]+@[\w.]+\w/g))], [CONTACT], p);
     // elke taal heeft dezelfde kopjes
-    const kopjes = taal => html.split(`<article data-lang="${taal}">`)[1].split('</article>')[0].match(/<h[123]>|<li>/g).join(''); assert.equal(kopjes('nl'), kopjes('en'), p);
+    const kopjes = taal => html.split(`<article data-lang="${taal}">`)[1].split('</article>')[0].match(/<h[123]>|<li>|<tr>/g).join(''); assert.equal(kopjes('nl'), kopjes('en'), p);
   }
   for (const s of [`"sender_name": "${APP_NAME}"`, `"subject": "Your ${APP_NAME} code"`, `"subject": "Your new ${APP_NAME} password"`]) assert.ok(mail.includes(s), s);
+});
+
+test('het privacybeleid noemt elke voorkeur die naar de server gaat', () => {
+  // Komt er een soort voorkeur bij, zet hem dan ook in public/privacy.html (nl en en) en in deze lijst. Het maatje staat uit (flags.mascotte).
+  const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''] };
+  assert.deepEqual(Object.keys(woord).sort(), [...SERVER_VOORKEUREN].sort());
+  const taal = t => lees('public/privacy.html').split(`<article data-lang="${t}">`)[1].split('</article>')[0];
+  for (const [nl, en] of Object.values(woord)) { assert.ok(taal('nl').split(nl).length > 2, nl + ': bij Voorkeuren of Films, en bij de download'); assert.ok(taal('en').split(en).length > 2, en) }
 });
 
 test('icoon: het openingsscherm en de iOS-app gebruiken icoon.svg, zonder doorzichtigheid (eis van Apple)', () => {
