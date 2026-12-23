@@ -69,14 +69,13 @@ return {mis,beeld}`;
 /** Met Tab langs alles: kom je overal, en zie je waar je bent? (In een datumveld kleurt de browser zelf de dag, de maand of het jaar.) */
 const TE_BEREIKEN = `${WIE}const inert=e=>!!e.closest('[inert]');window.__tab=[...document.querySelectorAll('button,a[href],input,select,textarea,[tabindex]')].filter(e=>!inert(e)&&!e.disabled&&e.tabIndex>=0&&ziet(e));window.__tab[0]?.focus();return window.__tab.length`;
 const STAP = `const e=document.activeElement;if(!e||e===document.body)return null;const s=getComputedStyle(e),v=e.type==='range'||e.type==='checkbox'||e.type==='radio'?getComputedStyle(e.nextElementSibling||e):s,r=e.getBoundingClientRect(),i=window.__tab.indexOf(e);
-const ring=x=>x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0;return {i,ring:ring(s)||ring(v)||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
+const ring=x=>x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0;return {i,ring:ring(s)||ring(v)||[...e.children].some(k=>[k,...k.children].some(x=>ring(getComputedStyle(x))))||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
 async function toetsen({ A }, nog = 2) {
   const n = await A.ev(TE_BEREIKEN), mis = [], geweest = new Set([0]), zonder = new Set(), buiten = new Set();
   const tab = async () => { for (const type of ['rawKeyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }) };
   for (let k = 0, leeg = 0; k < n * 2 + 12 && geweest.size < n && leeg < 4; k++) { await tab(); const nu = await A.ev(STAP); if (!nu) { leeg++; continue } if (nu.i >= 0) geweest.add(nu.i); if (!nu.ring && nu.i >= 0) zonder.add(nu.i); if (!nu.beeld && nu.i >= 0) buiten.add(nu.i) }
   const noem = set => A.ev(`${WIE}return ${JSON.stringify([...set].slice(0, 6))}.map(i=>window.__tab[i]&&wie(window.__tab[i]))`);
-  // Tekende het scherm zich intussen opnieuw, dan zijn het andere knoppen geworden: opnieuw beginnen. Op Ontdek blijft dat zo: ga je met Tab langs de
-  // deuren, dan schuift de straat mee en staan er andere knoppen onder.
+  // Tekende het scherm zich intussen opnieuw, dan zijn het andere knoppen geworden: opnieuw beginnen.
   const gemist = Array.from({ length: n }, (_, i) => i).filter(i => !geweest.has(i)), niet = await A.ev(`return ${JSON.stringify(gemist)}.filter(i=>window.__tab[i].isConnected)`);
   if (gemist.length && nog) return toetsen({ A }, nog - 1);
   if (niet.length) mis.push(`Tab komt er niet (${niet.length} van ${n}): ${(await noem(niet)).join(' | ')}`);

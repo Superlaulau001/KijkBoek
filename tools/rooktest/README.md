@@ -70,16 +70,25 @@ node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/   # korter, in de m
 
 ## Tablet en laptop (website)
 
-`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
+`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, lopen door de filmstraat op Ontdek, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
 
 ```sh
 node tools/rooktest/breed-proef.mjs http://localhost:5173/
 ```
 
-- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ruim een minuut. `--alleen=` en `--samen=` werken hetzelfde. Draai er niet meer dan één zware proef naast: heeft de Mac het te druk, dan mislukt er soms iets dat gewoon goed is.
 - **Oud naast nieuw:** maak met `breed.mjs … --soort=png` foto's van twee versies in twee mappen, en tel met `node tools/rooktest/pixels.mjs <map oud> <map nieuw>` per foto hoeveel beeldpunten er verschillen.
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
+
+### Het titelbeeld van Ontdek
+
+Op een groot scherm staat de naam van de maker over een foto heen. `titelbeeld.mjs` meet op tien maten of de letters genoeg afsteken en of alles past: met het voorbeeld, en met het moeilijkste geval, een spierwitte foto met korte, lange en staartige namen en een te lang citaat. `toegankelijk.mjs` slaat zulke tekst over, want er ligt een plaatje onder. Doe dit na een wijziging in `foto.js` of `groot.css` van Ontdek, of in de kleuren van de foto (`--avond-…` en `--foto-…` in `tokens.css`).
+
+```sh
+node tools/rooktest/titelbeeld.mjs http://localhost:5173/          # ongeveer 40 seconden
+node tools/rooktest/titelbeeld.mjs http://localhost:5173/ --alles  # met alle getallen
+```
 
 ## Kun je erbij zonder muis en zonder te kijken?
 

@@ -4,7 +4,8 @@ const S = new URL('..', import.meta.url).pathname, wil = process.argv.slice(2), 
 const add = (n, w, h, s, svg, q = 86, vb) => { if (!wil.length || wil.some(x => n.startsWith(x))) A.push([n, w, h, s, typeof svg === 'function' ? svg() : svg, q, vb || `0 0 ${w} ${h}`]) };
 for (const [k, f] of Object.entries(FILMS)) { if (f.breed) add(`n-${k}`, 480, 270, 2.500, f.breed); if (f.hoog) add(`h-${k}`, 390, 844, 2, f.hoog, k === 'caravan' ? 70 : 84) }
 for (const k of ['yara', 'teun', 'ayla', 'bo', 'ravi', 'fleur', 'kofi']) add(`p-${k}`, 120, 153, 3, `<rect x="-60" y="-64" width="120" height="153" fill="${M[k].bg}"/>` + mens(M[k]), 90, '-60 -64 120 153');
-add('m-omslag', 390, 580, 2, omslag, 90); add('m-klas', 390, 372, 2, klassenfoto, 88);
+add('m-omslag', 390, 580, 2, omslag, 90); add('m-omslag-groot', 390, 580, 3.2, omslag, 88);   // -groot: voor een laptop, waar het portret veel hoger is
+add('m-klas', 390, 372, 2, klassenfoto, 88);
 const H = 530, uit = straat(false, { h: H }), aan = straat(true, { h: H }); add('s-uit', uit.W, H, 1.600, uit.svg, 84);
 ORDE.forEach((k, i) => add(`s-${k}`, 380, H, 2, aan.svg, 86, `${45 + i * 300 - 40} 0 380 ${H}`));
 // hetzelfde huis met het licht uit, los (de echte straat heeft per filmhuis een tekening aan en uit)

@@ -81,7 +81,7 @@ Gemaakt op 22 december 2026. Keuze 1 is op 23 december ruimer geworden.
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
 | 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
-| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). Alle schermen zijn goedgekeurd, behalve Ontdek: die krijgt een beter ontwerp. |
+| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). Alle schermen zijn goedgekeurd. Ontdek kreeg daarna een eigen ontwerp: [A, de avond valt](ontwerp/website/README.md#ontdek-a). |
 | 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
 
@@ -214,7 +214,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 5. Schetsen voor een groot scherm (middel)
 
-**Goedgekeurd op 23 december 2026, behalve Ontdek.** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
+**Goedgekeurd op 23 december 2026.** Voor Ontdek koos Laurens daarna een van drie nieuwe ontwerpen: [A, de avond valt](ontwerp/website/README.md#ontdek-a). In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
 
 In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. **Laurens koos A** (23 december 2026), en die zit in de app. Van B is er alleen een foto.
 
@@ -226,16 +226,15 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 | Film | Grote poster links, met ernaast je kijkbeurten en alles over de film. |
 | Profiel | Zes of acht films per rij. |
 | Vrienden | Links je gesprekken, rechts het gesprek. Activiteiten in twee tot vier kolommen. |
-| Ontdek | Zoals op je telefoon, in het midden. |
+| Ontdek | De maker van de week als titelbeeld over de volle breedte. Daaronder de straat, met het filmhuis, het beeld en de film naast elkaar. |
 | Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
-- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. Er staan drie ontwerpen klaar; Laurens kiest: [A, B of C](ontwerp/website/README.md#ontdek-a-b-of-c). Wat er na de keuze gebeurt staat in [prompt-website.md](prompt-website.md).
-- **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
+- **Klaar:** Laurens heeft per scherm gekozen, en dat staat in [ontwerp/website](ontwerp/website/README.md).
 
 ### 6. De indeling bouwen (groot)
 
-**Gebouwd (23 december 2026, versie 13.16) en goedgekeurd, behalve Ontdek.** Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
+**Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20).** Goedgekeurd, alleen moet Laurens Ontdek nog in de app bekijken. Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
 
 - **Op een telefoon en in de iOS-app verandert er niets.** Nagemeten: 38 schermen op drie telefoonmaten zijn gelijk aan de vorige versie. Eén ding is ook daar beter: de lege plek na elke 32 films op Profiel is weg, want lange lijsten worden nu in blokken van 24 getekend.
 - **Muis en toetsenbord:** je ziet waar je muis op staat, rijen hebben pijlen, en je kunt meteen rollen zonder eerst te klikken. Alles werkt ook met alleen het toetsenbord.
@@ -243,7 +242,7 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 - **Uit de [doorlichting](doorlichting.md):** de vaste lettermaten zijn eruit (de eerste helft van punt 11), dus alles groeit mee met grotere letters. Punt 5, kleinere plaatjes in kleine vakjes, wacht op jouw oordeel over de scherpte op je iPhone.
 - **Noodrem:** `grootScherm: false` in `src/flags.js`.
 
-**Techniek:** `core/groot.js`, `core/muis.js`, `styles/groot.css` en een `groot.css` per onderdeel, zie [ARCHITECTURE.md](ARCHITECTURE.md). **Vaste proef:** `breed-proef.mjs`; foto's maken met `breed.mjs` (uitleg in de [rooktest](../tools/rooktest/README.md)).
+**Techniek:** `core/groot.js`, `core/muis.js`, `styles/groot.css` en een `groot.css` per onderdeel, zie [ARCHITECTURE.md](ARCHITECTURE.md). **Vaste proeven:** `breed-proef.mjs`, en `titelbeeld.mjs` voor Ontdek; foto's maken met `breed.mjs` (uitleg in de [rooktest](../tools/rooktest/README.md)).
 
 - **Klaar als** jij elk scherm op het testadres hebt goedgekeurd.
 
@@ -476,8 +475,8 @@ Bekeken op 22 december 2026.
 
 **C. Groot scherm**
 
-- [ ] 5 Schetsen. Film openen: A gekozen (23 december 2026). Alle schermen goed, behalve Ontdek: [ontwerp/website](ontwerp/website/README.md)
-- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); goedgekeurd, behalve Ontdek
+- [x] 5 Schetsen. Film openen: A, en Ontdek: A (23 december 2026). Alle andere schermen zijn goed: [ontwerp/website](ontwerp/website/README.md)
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20); Laurens bekijkt Ontdek nog in de app
 
 **D, E en F**
 

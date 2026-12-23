@@ -152,6 +152,52 @@ proef('Zoeken: hele rijen posters, en genoeg om te kunnen rollen', 'groot', asyn
   gelijk('acht naast elkaar', kolommen, 8); klopt('hele rijen, of alles wat er is', n > 0 && (n % 8 === 0 || alles), [n, alles]);
 });
 
+/** Ontdek: [bij welk huis sta je, bij welk huis brandt het licht] */
+const HUIS = `return ['.huis','.lamp'].map(k=>[...document.querySelectorAll('#v-ontdek '+k)].findIndex(e=>k==='.huis'?!e.hidden:e.classList.contains('aan')))`;
+const bijHuis = async (t, wat, i) => { await tot(t, wat, HUIS, [i, i]); await t.ev(`const s=$('#v-ontdek .straat');for(let i=0,was=-1;i<30&&was!==s.scrollLeft;i++){was=s.scrollLeft;await w(90)}`) };   // en de straat staat weer stil
+const naarOntdek = async t => { await klik(t, '#tabs [data-tab="ontdek"]:not(.merk)'); await bijHuis(t, 'de straat, bij huis 1', 1) };
+/** Rollen met een muiswiel of trackpad, met de muis op de straat. */
+const rolStraat = async (t, deltaX, deltaY = 0) => { const [x, y] = await t.ev(`const r=$('#v-ontdek .straat').getBoundingClientRect();return [r.left+r.width/2,Math.min(innerHeight-20,r.top+200)]`); await muis(t, 'mouseWheel', x, y, { deltaX, deltaY }); await sleep(450) };
+
+proef('Ontdek: elk huis, de pijlen en het programma brengen je naar de goede deur, en de rest van de pagina blijft staan', 'laptop', async ({ A }) => {
+  await naarOntdek(A); const plekken = `const a=$('#v-ontdek').getBoundingClientRect().top;return ['.pijlen','.mkagenda'].map(k=>Math.round($('#v-ontdek '+k).getBoundingClientRect().top-a))`, voor = await A.ev(plekken);
+  for (const i of [0, 1, 2, 3, 4, 5, 6]) { await klik(A, `[data-straat="${i}"]`); await bijHuis(A, `huis ${i}`, i); gelijk(`bij huis ${i} staan de pijlen en het programma op hun plek`, await A.ev(plekken), voor) }
+  gelijk('de laatste deur: verder kan niet', await A.ev(`return $('[data-straat-stap="1"]').getAttribute('aria-disabled')`), 'true'); await klik(A, '[data-straat-stap="-1"]'); await bijHuis(A, 'een deur terug', 5);
+  await klik(A, '[data-agenda-huis="2"]'); await bijHuis(A, 'uit het programma', 2); await sleep(400); klopt('de straat is in beeld', await A.ev(`const r=$('#v-ontdek .straat').getBoundingClientRect();return r.top>=-2&&r.top<innerHeight/2`));
+});
+
+proef('Ontdek met het toetsenbord: met Tab langs de deuren blijft het licht waar het was, Enter kiest', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await A.ev(`$('#v-ontdek .foto').focus()`); const hier = `return document.activeElement.dataset.straat??null`;
+  for (const i of [0, 1, 2, 3, 4, 5]) { await toets(A, 'Tab'); await sleep(150); gelijk('Tab', await A.ev(hier), String(i)); gelijk('nog steeds bij huis 1', await A.ev(HUIS), [1, 1]) }
+  klopt('de deur is in beeld', await A.ev(`const r=document.activeElement.getBoundingClientRect();return r.left>=$('#v-ontdek').getBoundingClientRect().left-1&&r.right<=innerWidth+1`)); await toets(A, 'Enter'); await bijHuis(A, 'Enter: naar huis 5', 5);
+});
+
+proef('Ontdek met een trackpad: een tikje of naar beneden rollen kiest niets, doorrollen brengt je langs elk huis', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await rolStraat(A, 0, 240); klopt('de pagina rolt', await A.ev(`return $('#scroller').scrollTop>100`)); gelijk('naar beneden: zelfde huis', await A.ev(HUIS), [1, 1]);
+  await rolStraat(A, 30); gelijk('een tikje opzij: zelfde huis', await A.ev(HUIS), [1, 1]); const langs = new Set([1]);
+  for (let i = 0; i < 14; i++) { await rolStraat(A, 80); langs.add((await A.ev(HUIS))[0]) } gelijk('langs alle deuren', [...langs], [1, 2, 3, 4, 5, 6]); await rolStraat(A, -3000); await bijHuis(A, 'helemaal terug', 0);
+});
+
+proef('Ontdek op een heel breed scherm: de straat staat in het midden, en elke deur doet het', 'groot', async ({ A }) => {
+  await naarOntdek(A); await klik(A, '[data-straat="2"]'); await bijHuis(A, 'huis 2', 2); await sleep(700); await rolStraat(A, 100); klopt('naar rechts rollen: nooit naar links', (await A.ev(HUIS))[0] >= 2);
+  await A.doe('Emulation.setDeviceMetricsOverride', { width: 2560, height: 1300, deviceScaleFactor: 1, mobile: false }); await sleep(400);
+  gelijk('in het midden, niets te rollen', await A.ev(`const s=$('#v-ontdek .straat'),d=s.firstElementChild.getBoundingClientRect(),r=s.getBoundingClientRect();return [Math.abs((d.left-r.left)-(r.right-d.right))<2,s.scrollWidth<=s.clientWidth]`), [true, true]);
+  for (const i of [6, 0]) { await klik(A, `[data-straat="${i}"]`); await bijHuis(A, `huis ${i}`, i) }
+});
+
+proef('Ontdek: maak je het venster breder of smaller, dan blijf je bij hetzelfde huis', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await klik(A, '[data-agenda-huis="5"]'); await bijHuis(A, 'huis 5', 5); await sleep(700);
+  for (const width of [1110, 1690, 1180, 1500]) { await A.doe('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(350); gelijk(`op ${width} breed`, await A.ev(HUIS), [5, 5]);
+    klopt(`de deur is op ${width} in beeld`, await A.ev(`const r=$('[data-straat="5"]').getBoundingClientRect();return r.left>=$('#v-ontdek').getBoundingClientRect().left-60&&r.right<=innerWidth+1`)) }
+});
+
+proef('Ontdek: van een laptop naar een telefoon en terug krijg je steeds het goede titelbeeld', 'laptop', async ({ A }) => {
+  const beeld = bak => `const f=$('${bak} .foto'),r=f.getBoundingClientRect();return [!!f.querySelector('.fotozegt'),/groot/.test(f.querySelector('img:last-of-type').src),getComputedStyle(f.querySelector('br')).display!=='none',Math.abs(r.height/r.width-580/390)<.01]`;
+  await naarOntdek(A); await tot(A, 'laptop: breed beeld met citaat', beeld('#v-ontdek'), [true, true, false, false]); await maat(A, 'telefoon'); await tot(A, 'telefoon: staande foto', beeld('#v-ontdek'), [false, false, true, true]);
+  await klik(A, '#v-ontdek .foto'); await tot(A, 'de makerpagina op een telefoon', beeld('#panel'), [false, false, true, true]); await maat(A, 'tablet'); await tot(A, 'op een tablet', beeld('#panel'), [false, true, false, false]);
+  await toets(A, 'Escape'); await tot(A, 'en Ontdek erachter ook', `return $('#sheet').hidden`, true); await tot(A, 'tablet: breed beeld', beeld('#v-ontdek'), [true, true, false, false]);
+});
+
 proef('Op een telefoon verandert er niets', 'telefoon', async ({ A }) => {
   gelijk('menu onderaan, zonder namen', await A.ev(`const r=$('#tabs').getBoundingClientRect();return [Math.round(r.bottom),r.width,getComputedStyle($('.merk')).display,getComputedStyle($('#tabs [data-tab="profiel"] span')).display,$('#tabs').nextElementSibling.id]`), [844, 390, 'none', 'none', 'swipe']);
   await A.ev(`click('#tabs [data-tab="sociaal"]:not(.merk)');await w(200);click('[data-soc="chat"]');await w(200)`); klopt('geen lege kolom', await A.ev(`return !$('.vkies')`)); await A.ev(`click('[data-gesprek="milan"]');await w(400)`);

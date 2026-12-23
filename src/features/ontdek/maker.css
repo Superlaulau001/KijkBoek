@@ -13,7 +13,7 @@
 
 .makerpagina p { margin: 0; }
 .makerpagina .mkzegt { margin: var(--ruimte-5) 0 var(--ruimte-3); font-size: 1.5rem; line-height: 1.36; }
-.makerpagina > .mkbeeld { margin-top: 26px; }
+.mkfilmdeel > .mkbeeld { margin-top: 26px; }
 .mkfilmkop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin-top: 14px; }
 .mkfilmkop .zacht { flex: none; }
 .makerpagina .mkzin { margin-top: 7px; }

@@ -21,17 +21,18 @@ function straat({ straat: s, huizen }) {
     `<img class="lamp" src="${v.licht}" alt="" style="${links(i)}"><button data-straat="${i}" style="${links(i)}" aria-label="${esc(v.naam)}"></button>`).join('')}</div></div></section>`;
 }
 
+// mkdeel: een groepje dat op een telefoon niets doet, en op een breed scherm een kolom is (groot.css)
 const draait = h => `<div class="mkfilm">${filmBeeld(h.maker.film)}<img src="${h.maker.foto}" alt="" loading="lazy"></div>
-  <h3>${esc(h.maker.film.titel)}</h3><p class="mkvan">${t('ontdek.van', { naam: esc(h.maker.naam) })}</p>
+  <div class="mkdeel huisfilm"><h3>${esc(h.maker.film.titel)}</h3><p class="mkvan">${t('ontdek.van', { naam: esc(h.maker.naam) })}</p>
   <p class="citaat">${esc(h.maker.zegt)}</p>
   <p class="mkwanneer"><b>${t('ontdek.wanneer', { dag: dagTekst(h), datum: fmtDag(h.datum), tijd: tijdTekst(h) })}</b>${h.erbij ? `<span class="zacht">${esc(h.erbij)}.</span>` : ''}</p>
-  ${knoppen(h.maker.film, t('ontdek.kaartjes'), h.kaartjes)}`;
-const draaitNiets = h => `<p class="zacht mkniets">${t('ontdek.draaitNiets')}</p>${knoppen({}, t('ontdek.naarSite', { huis: h.naam }), h.link)}`;
-const huisInfo = h => `<div class="huis" hidden><h2 class="mkgroot">${esc(h.naam)}</h2><p class="zacht">${esc(h.plaats)}, ${esc(h.stoelen)}</p>
-  <p class="mkzin">${esc(h.zin)}</p>
+  ${knoppen(h.maker.film, t('ontdek.kaartjes'), h.kaartjes)}</div>`;
+const draaitNiets = h => `<div class="mkdeel huisfilm"><p class="zacht mkniets">${t('ontdek.draaitNiets')}</p>${knoppen({}, t('ontdek.naarSite', { huis: h.naam }), h.link)}</div>`;
+const huisInfo = h => `<div class="huis" hidden><div class="mkdeel huiswat"><h2 class="mkgroot">${esc(h.naam)}</h2><p class="zacht">${esc(h.plaats)}, ${esc(h.stoelen)}</p>
+  <p class="mkzin">${esc(h.zin)}</p></div>
   ${h.maker ? draait(h) : draaitNiets(h)}</div>`;
-const leegInfo = () => `<div class="huis" hidden><h2 class="mkgroot">${t('ontdek.nogPlek')}</h2><p class="mkzin">${t('ontdek.nogPlekUitleg')}</p>
-  <button class="btn pri mkin" data-act="tipHuis">${t('ontdek.tipHuis')}</button></div>`;
+const leegInfo = () => `<div class="huis" hidden><div class="mkdeel huiswat"><h2 class="mkgroot">${t('ontdek.nogPlek')}</h2><p class="mkzin">${t('ontdek.nogPlekUitleg')}</p>
+  <button class="btn pri mkin" data-act="tipHuis">${t('ontdek.tipHuis')}</button></div></div>`;
 const pijl = (stap, icoon, label) => `<button class="rond" data-straat-stap="${stap}" aria-label="${label}">${svg(icoon, 2.4)}</button>`;
 const huizenInfo = huizen => `<section class="huizen"><div class="pijlen">${pijl(-1, 'back', t('ontdek.vorigeDeur'))}${pijl(1, 'chev', t('ontdek.volgendeDeur'))}</div>
   <div aria-live="polite">${huizen.map(huisInfo).join('')}${leegInfo()}</div></section>`;
@@ -49,6 +50,6 @@ export function viewStraat(sec) {
   const d = bron().haal(), w = d.week, over = nogTekst(w);
   zetHtml(sec, `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
   ${straat(d)}${huizenInfo(d.huizen)}${agenda(d.agenda || d.huizen)}${makers(d.makers)}
-  ${sectieKop(t('ontdek.zelfFilm'))}<p class="mkslot">${t('ontdek.zelfFilmSub')}</p>${stuurIn()}`);
+  <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.zelfFilm'))}<p class="mkslot">${t('ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
   zetGoed();
 }
