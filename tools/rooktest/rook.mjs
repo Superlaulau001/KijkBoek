@@ -7,7 +7,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 const args = process.argv.slice(2), [url, rel, outFile] = args.filter(a => !a.startsWith('--')), v2 = args.includes('--v2'),
-  taal = (args.find(a => a.startsWith('--taal=')) || '--taal=nl').slice(7), file = resolve(rel), port = 9500 + Math.floor(Math.random() * 400);
+  taal = (args.find(a => a.startsWith('--taal=')) || '--taal=nl').slice(7), file = resolve(rel), port = 20000 + process.pid % 20000;
 const dir = (process.env.S || tmpdir()) + '/chrome-rook-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });

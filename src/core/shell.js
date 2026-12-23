@@ -137,7 +137,7 @@ store.subscribe(e => {
   wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 });
 opOnline(() => {
-  clearFailed(); wantAllDocs(); refreshTab(true);
+  clearFailed(); wantAllDocs(); refreshTab(true); refreshSheet();
 });
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de

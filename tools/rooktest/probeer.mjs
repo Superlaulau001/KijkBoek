@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { nepOntdek, nepBeeld } from './webkit/nepontdek.mjs';
 const args = process.argv.slice(2), [url, rel, stappenBestand] = args.filter(a => !a.startsWith('--')),
   taal = (args.find(a => a.startsWith('--taal=')) || '--taal=nl').slice(7), fotomap = (args.find(a => a.startsWith('--foto=')) || '').slice(7),
-  breed = +(args.find(a => a.startsWith('--breed=')) || '--breed=390').slice(8), letters = +(args.find(a => a.startsWith('--letters=')) || '').slice(10), inlog = args.includes('--inlogscherm'), echtArg = args.find(a => a === '--echt' || a.startsWith('--echt=')), port = 9500 + Math.floor(Math.random() * 400);
+  breed = +(args.find(a => a.startsWith('--breed=')) || '--breed=390').slice(8), letters = +(args.find(a => a.startsWith('--letters=')) || '').slice(10), inlog = args.includes('--inlogscherm'), echtArg = args.find(a => a === '--echt' || a.startsWith('--echt=')), port = 20000 + process.pid % 20000;
 const stappen = (await import(pathToFileURL(resolve(stappenBestand)).href)).default;
 const dir = (process.env.S || tmpdir()) + '/chrome-probeer-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

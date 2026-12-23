@@ -28,30 +28,30 @@ export function mergeLikes(arr) {
   saveLikes(L);
 }
 
-/** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role}] */
+/** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role, naam}] (naam: role is de naam van een rol) */
 export function myFilmsWith(pid) {
   const out = [];
   for (const d of S.docs.values()) {
     if (d.custom) continue; const m = META.get(d.id); if (!m || !m.full) continue;
     const dr = m.dir.find(p => p[0] === pid), ca = m.cast.find(p => p[0] === pid);
-    if (dr || ca) out.push({ d, role: dr ? t('film.regie') : (ca[2] || t('film.acteur')) });
+    if (dr || ca) out.push({ d, role: dr ? t('film.regie') : (ca[2] || t('film.acteur')), naam: !dr && !!ca[2] });
   }
   return out.sort((a, b) => (b.d.rating || 0) - (a.d.rating || 0));
 }
 
-/** Pasfoto uit de cast/regie van films die we al kennen ('' als onbekend). */
+/** Pasfoto uit de cast/regie van films die we al kennen, anders die bij je favoriete makers ('' als onbekend). */
 export function photoOf(pid) {
   for (const m of META.values()) {
     if (!m.full) continue;
     const p = m.dir.find(x => x[0] === pid); if (p && p[2]) return p[2];
     const c = m.cast.find(x => x[0] === pid); if (c && c[3]) return c[3];
   }
-  return '';
+  return likes().find(x => x.id === pid)?.ph || '';
 }
 
 // andere films van deze persoon (TMDB), per persoon één keer per sessie
 const PCRED = new Map(), mislukt = new Set(), bezigMet = new Set();
-/** [{id, role}] of undefined als nog niet geladen. */
+/** [{id, role, naam}] of undefined als nog niet geladen. */
 export const credits = pid => PCRED.get(pid);
 export const canLoad = () => !!T.key && !T.bad;
 /** Lukte het laden niet (storing of geen internet)? Dan een melding met 'Opnieuw'; de volgende keer openen probeert het ook. */
@@ -65,10 +65,10 @@ export function loadCredits(pid, done) {
   tmdb('/person/' + pid + '/movie_credits', {}).then(j => {
     const map = new Map();
     (j.crew || []).filter(c => c.job === 'Director' && !c.adult).forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
-    (j.cast || []).filter(c => !c.adult).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur') }) });
+    (j.cast || []).filter(c => !c.adult).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur'), naam: !!c.character }) });
     const list = [...map.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
     list.forEach(c => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
-    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role })));
+    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role, naam: c.naam })));
   }).catch(e => { mislukt.add(pid); if (e.auth) keyBad() }).finally(() => { bezigMet.delete(pid); done() });
 }
 

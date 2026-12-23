@@ -9,7 +9,7 @@ import { T } from '../../core/tmdb/client.js';
 import { posterBitmap } from '../../core/tmdb/images.js';
 import { META } from '../../core/tmdb/meta.js';
 import { latest } from '../../core/films.js';
-import { shareFile } from '../../core/share.js';
+import { shareFile, teLaat } from '../../core/share.js';
 import { toast } from '../../core/toast.js';
 import { STAR_P } from '../../ui/icon.js';
 
@@ -54,6 +54,6 @@ export async function shareCard({ f, d }) {
   let blob; try { blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('leeg')), 'image/png')) } catch (e) { toast(t('film.kaartMislukt')); return }
   const name = APP_NAME.toLowerCase() + '-' + norm(f.t).replace(/ /g, '-').slice(0, 40) + '.png';
   try { await shareFile(blob, name, 'image/png'); toast(t('film.kaartKlaar')) }
-  catch (e) { if (!(e && e.name === 'AbortError')) toast(t('film.delenMislukt')) }
+  catch (e) { if (e?.name !== 'AbortError') toast(t(teLaat(e) ? 'film.kaartNogEens' : 'film.delenMislukt')) }   // te laat: de poster is er nu, dus de volgende tik lukt meteen
   if (import.meta.env.DEV) window.__lastCard = blob;   // alleen tijdens het bouwen (tests)
 }

@@ -168,7 +168,7 @@ function eigenTitels(metas) {
 /** Films zonder titel aanvullen met wat we al weten. De server bewaart geen TMDB-titels (servervorm.js), dus wat via de sync
  *  binnenkomt heeft er geen. Kennen we de film al, dan haalt want() niets op en kwam de titel er anders nooit. */
 function vulTitels() {
-  const metas = store.films.all().filter(d => !d.custom && !d.t).map(d => META.get(d.id)).filter(m => m?.t);
+  const metas = store.films.all().filter(d => !d.custom && (!d.t || d.t === t('ui.onbekendeFilm'))).map(d => META.get(d.id)).filter(m => m?.t);
   if (metas.length) eigenTitels(metas);
 }
 store.subscribe(e => { if (e.type === 'sync' && !e.tabblad) vulTitels() });   // uit een ander tabblad: dat doet het zelf

@@ -9,14 +9,14 @@ const kenmerk = e => e.tagName + (e.id ? '#' + e.id : [...e.attributes].filter(a
 /**
  * Vervang je de knop waar VoiceOver op staat, dan begint VoiceOver weer bovenaan. Vraag dit vóór het vervangen: je krijgt een
  * functie die de focus daarna aan dezelfde knop in de nieuwe inhoud geeft (true = gelukt), of null als er niets te onthouden is.
- * Tekstvelden doen niet mee: anders springt het toetsenbord open.
+ * naar: waar het verdergaat als die knop er dan niet meer is (selector). Tekstvelden doen niet mee: anders springt het toetsenbord open.
  */
-export function onthoudFocus(el) {
+export function onthoudFocus(el, naar) {
   const a = focusKnop(); if (!a || a === el || !el.contains?.(a)) return null;
   const k = kenmerk(a), zelfde = () => [...el.querySelectorAll(a.tagName)].filter(e => kenmerk(e) === k), nr = zelfde().indexOf(a);
   return () => {
-    const l = a.isConnected ? [a] : zelfde(), e = l[nr] || l[0]; if (!e) return false;
-    if (a.hasAttribute('tabindex')) e.setAttribute('tabindex', '-1');
+    const l = a.isConnected ? [a] : zelfde(), e = l[nr] || l[0] || (naar && el.querySelector(naar)); if (!e) return false;
+    if (!e.matches('button,a,[tabindex]')) e.setAttribute('tabindex', '-1');
     e.focus({ preventScroll: true }); return document.activeElement === e;
   };
 }

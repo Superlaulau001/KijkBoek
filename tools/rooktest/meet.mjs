@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 const args = process.argv.slice(2), [url, rel] = args.filter(a => !a.startsWith('--')),
-  keer = +((args.find(a => a.startsWith('--keer=')) || '--keer=3').slice(7)), port = 9100 + Math.floor(Math.random() * 300);
+  keer = +((args.find(a => a.startsWith('--keer=')) || '--keer=3').slice(7)), port = 20000 + process.pid % 20000;
 const dir = (process.env.S || tmpdir()) + '/chrome-meet-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });

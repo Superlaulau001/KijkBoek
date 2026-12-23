@@ -180,7 +180,7 @@ async function bewaarDeel(list, eigen) {
     const custom = x.id == null; if (custom) { own++; x.id = eigen.get(norm(x.name)) ?? eigenId() }
     const key = keyOf(x.id);
     let d = out.get(key);
-    if (!d) { const ex = store.films.get(key); d = ex ? JSON.parse(JSON.stringify(ex)) : { key, id: x.id, t: x.name, custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
+    if (!d) { const ex = store.films.get(key); d = ex ? JSON.parse(JSON.stringify(ex)) : { key, id: x.id, t: String(x.name).slice(0, 300), custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
     // een review uit de import is altijd eerst privé (fase 2, S4), ook als hij een openbare review vervangt
     for (const l of x.logs) { const same = d.logs.find(o => o.d === l.d); if (same) { if (l.r) same.r = l.r; if (l.rev && l.rev !== same.rev) { same.rev = l.rev; same.openbaar = false } } else d.logs.push({ d: l.d, r: l.r, rev: l.rev, at: l.at }) }
     if (d.logs.length) { d.watch = false; delete d.watchAt } else if (x.wl) { d.watch = true; d.watchAt = d.watchAt || x.wl }

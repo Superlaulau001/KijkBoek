@@ -23,9 +23,10 @@ const zet = f => { S.flt = f; brChanged() };
 let sugBusy = false;
 async function suggest() {
   if (sugBusy) return; sugBusy = true;
-  const btn = $('.raad'); if (btn) btn.setAttribute('aria-busy', 'true');
+  const btn = $('.raad'), tab = S.tab, scherm = topS(); if (btn) btn.setAttribute('aria-busy', 'true');
   try {
     const r = await suggestFilm();
+    if (S.tab !== tab || topS() !== scherm) return;   // je bent intussen ergens anders mee bezig
     if (r.id) {
       const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'suggest';
       openFilm(r.id, { pick: 'suggest', replace, fresh: !replace });

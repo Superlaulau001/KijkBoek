@@ -48,9 +48,10 @@ export const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>doc
   toestel:async()=>{const db=await new Promise((g,f)=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>g(q.result);q.onerror=()=>f(q.error)});const alle=s=>new Promise(g=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>g(q.result)});
     const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
 
+let gestart = 0;   // elke Chrome een eigen poort, ook als er meer proeven tegelijk lopen
 /** Chrome starten. vlaggen: zo staan ze op afstand ([{naam, aan}], tabel app_vlaggen). → {opstelling, sluit} */
 export async function startChrome(url, { vlaggen = [] } = {}) {
-  const poort = 9500 + Math.floor(Math.random() * 400), dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
+  const poort = 20000 + (process.pid + 997 * gestart++) % 20000, dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
   // de laatste drie: anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop
   const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844',
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });

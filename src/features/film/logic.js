@@ -1,6 +1,6 @@
 // Filmscherm: staat van het open filmscherm (cur) en wat je ermee doet (beoordelen, kijklijst,
 // favoriet, kijkbeurten bewerken). Het scherm zelf staat in screen.js.
-import { today, norm, toStep } from '../../core/format.js';
+import { today, geldigeDag, norm, toStep } from '../../core/format.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
@@ -8,6 +8,7 @@ import { topS } from '../../core/sheets.js';
 import { store } from '../../core/store/index.js';
 import { filmOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
+import { volgConcept, parkeerConcept, vergeetConcept, conceptVan } from './concept.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 
 /** Beschrijving van de film in de app-taal (Engels als terugval). */
@@ -21,8 +22,15 @@ export const overOf = m => beschrijving(m, lang());
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = werkkopie(f), c = { f, d, pick, confirm: null, net: false };
   if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
-  sluitInvoer(c); if (f.custom && !d.logs.length) openInvoer(c);
+  sluitInvoer(c); if (!halfTerug(c) && f.custom && !d.logs.length) openInvoer(c);
   return c;
+}
+
+/** Vulde je voor deze film al een nieuwe kijkbeurt half in (concept.js), dan staat die invoer weer open. → true als dat zo is */
+export function halfTerug(c) {
+  const h = !c.invoer && conceptVan(c); if (!h) return false;
+  const { rt, date, rev, openbaar, begin } = h; if (h.invoer) sluitInvoer(h);   // hij stond nog open op een scherm eronder
+  Object.assign(c, { invoer: 'nieuw', log: null, rt, date, rev, openbaar, begin }); volgConcept(c); return true;
 }
 
 /** De film was bij het openen nog onbekend: de titel overnemen zodra TMDB hem geeft (ook in het record, dat hem bewaart). */
@@ -32,10 +40,12 @@ export function titelBij(c, m) { if (!c.f.custom && m?.t && c.f.t !== m.t && c.f
 const invoerVan = log => ({ rt: log.r || null, date: log.d || '', rev: log.rev || '', openbaar: keuzeVan(log) });
 /** Invoer openen: voor een nieuwe kijkbeurt (vandaag), of om kijkbeurt `log` aan te passen. */
 export function openInvoer(c, log = null) {
+  if (log) parkeerConcept(c); else volgConcept(c);
   Object.assign(c, log ? invoerVan(log) : { rt: c.d.rating || 70, date: today(), rev: '', openbaar: undefined },
     { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null });
+  c.begin = { rt: c.rt, date: c.date };
 }
-export function sluitInvoer(c) { Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }
+export function sluitInvoer(c) { vergeetConcept(c); Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }
 
 /** Is deze film intussen ergens anders veranderd: in een ander tabblad, of op een ander toestel? */
 export const eldersVeranderd = c => store.films.anders(c.d);
@@ -88,10 +98,10 @@ export const automatisch = c => c.invoer === 'aanpas' && c.d.logs.includes(c.log
  * soort = 'bijgewerkt' | 'mijlpaal' | 'vanKijklijst' | 'opgeslagen'.
  */
 export async function bewaar(c) {
-  const { d } = c, updating = automatisch(c);
-  const entry = { d: c.date || today(), r: toStep(c.rt) || (updating ? null : 70), rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
+  const { d } = c, updating = automatisch(c), dag = geldigeDag(c.date) ? c.date : '';
+  const entry = { d: dag || today(), r: toStep(c.rt) || (updating ? null : 70), rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
   const wasWatch = d.watch, stond = updating && { ...c.log }, had = new Set(milestones().map(m => m.lbl));
-  if (updating) Object.assign(c.log, { r: entry.r, rev: entry.rev, d: c.date || c.log.d }, keuzeVelden(c));   // datum leeggemaakt: de oude blijft staan
+  if (updating) Object.assign(c.log, { r: entry.r, rev: entry.rev, d: dag || c.log.d }, keuzeVelden(c));   // datum leeggemaakt: de oude blijft staan
   else { d.logs.push(entry); d.watch = false }
   recompute(d);
   if (!await saveDoc(d)) {   // mislukt: alles terug zoals het was. Wat je invulde staat nog in de invoer, voor een volgende poging

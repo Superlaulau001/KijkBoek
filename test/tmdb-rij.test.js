@@ -10,6 +10,7 @@ globalThis.localStorage = {
   getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k),
   key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }
 };
+if (!('onLine' in navigator)) Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
 const { flags } = await import('../src/flags.js');
 flags.accounts = true; flags.tmdbServer = true;
 mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
@@ -38,7 +39,7 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const { store } = await import('../src/core/store/index.js');
 await store.init();   // meta.js bewaart binnengekomen gegevens in store.tmdbCache
-const { want, wantMetLand, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW } = await import('../src/core/tmdb/meta.js');
+const { want, wantMetLand, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW, refreshWatchlist, bewaarRonde } = await import('../src/core/tmdb/meta.js');
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 async function wachtTot(f, ms = 3000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('te lang gewacht'); await slaap(3) } }
 const rustig = () => wachtTot(() => tmdbRustig());
@@ -153,4 +154,28 @@ test('wantMetLand: een volledig bewaarde film zonder land gaat één keer opnieu
   META.set(7003, { ...META.get(7002), id: 7003, land: '' }); wantMetLand(7003); await slaap(20);
   assert.equal(keer(7003), 0, 'TMDB weet geen land: niet blijven vragen');
   landen = false;
+});
+
+test('kijklijst verversen en een storing: films op je scherm komen altijd eerst, en tijdens de storing blijft het stil', async () => {
+  await rustig(); aanroepen.length = 0;
+  const oudOp = Date.now() - 9 * DAG, ids = Array.from({ length: 120 }, (_, i) => 11001 + i), oud = { ...OPNIEUW };
+  for (const id of ids) META.set(id, { id, t: 'Kijklijst ' + id, full: 1, b: '', wpr: 'NL', at: oudOp, wp: { flat: [], free: [], rent: [], buy: [] } });
+  await store.films.putMany(ids.map(id => ({ key: 'm' + id, id, t: 'Kijklijst ' + id, custom: false, rating: null, watch: true, watchAt: 1, logs: [] })));
+  refreshWatchlist(); want(12001, false);   // en ondertussen staat er een nieuwe poster in beeld
+  await wachtTot(() => META.get(12001)); assert.ok(aanroepen.slice(0, 2).flat().includes('/movie/12001'), 'in de eerste ronde');
+  await rustig(); assert.equal(aanroepen.flat().filter(p => p.startsWith('/movie/110')).length, 99); aanroepen.length = 0;
+
+  OPNIEUW.min = 60; OPNIEUW.max = 60; afbreken = 1e9;   // niets komt nog heel binnen
+  try {
+    for (let id = 13001; id <= 13200; id++) want(id, true, false, false, true);
+    await slaap(200); const n = aanroepen.length; assert.ok(n <= 6, `hooguit één bundel per poging, niet alle tien achter elkaar (${n})`);
+    want(12002, false); await slaap(5); afbreken = 0; const vanaf = aanroepen.length;   // de storing is voorbij
+    await wachtTot(() => META.get(12002)); assert.ok(aanroepen.slice(vanaf, vanaf + 2).flat().includes('/movie/12002'), 'wat je ziet gaat voor de 200 andere');
+    await rustig(); await wachtTot(() => META.get(13200)?.full, 5000);
+  } finally { Object.assign(OPNIEUW, oud); afbreken = 0 }
+});
+
+test('bewaarronde: een film zonder ophaaldatum (uit de Top 10) wordt niet vergeten, een verlopen film wel', async () => {
+  await rustig(); META.set(14001, { id: 14001, t: 'Uit de Top 10', p: '/a.jpg' }); META.set(14002, { id: 14002, t: 'Heel oud', at: Date.now() - 200 * DAG });
+  await bewaarRonde(); assert.ok(META.has(14001)); assert.equal(META.has(14002), false);
 });

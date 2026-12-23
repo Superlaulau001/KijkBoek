@@ -1,5 +1,5 @@
 // 'Jouw kijkbeurten' op het filmscherm: de tijdlijn, de invoer (nieuw of aanpassen) en je maatje. Wat de knoppen doen staat in actions.js.
-import { esc, fmtR, fmtDate, today } from '../../core/format.js';
+import { esc, fmtR, fmtDate, today, EERSTE_DAG } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { mascotte } from '../../ui/mascotte.js';
@@ -23,7 +23,7 @@ const verwijder = (c, i) => `<button class="dng" data-dl="${i}">${c.confirm === 
 function invoerHtml(c, herteken, i = null) {
   const nieuw = i === null;
   return `<div class="finvoer">${sterrenHtml(c)}
-  <label class="lab" for="dt">${t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" max="${today()}">
+  <label class="lab" for="dt">${t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" min="${EERSTE_DAG}" max="${today()}">
   <label class="lab" for="rev">${t('film.reviewPh')}</label><textarea class="field citaat" id="rev" maxlength="1000">${esc(c.rev)}</textarea>
   ${keuzeHtml(c, herteken)}
   <div class="fklaar"><button class="btn pri" data-act="${nieuw ? 'save' : 'kbDicht'}">${nieuw ? t('film.opslaan') : t('film.klaar')}</button>

@@ -14,9 +14,10 @@ export const keyOf = id => 'm' + id;
 /** Het record van een film, of null. */
 export const docOf = id => store.films.get(keyOf(id));
 
-/** Het record van film f, of een nieuw leeg record (nog niet bewaard). */
+/** Het record van film f, of een nieuw leeg record (nog niet bewaard). 'Onbekende film' is geen titel: die komt van TMDB zodra hij er is. */
 export function docFor(f) {
-  return store.films.get(keyOf(f.id)) || { key: keyOf(f.id), id: f.id, t: f.t, custom: !!f.custom, rating: null, watch: false, logs: [] };
+  const naam = !f.custom && f.t === t('ui.onbekendeFilm') ? '' : f.t;
+  return store.films.get(keyOf(f.id)) || { key: keyOf(f.id), id: f.id, t: naam, custom: !!f.custom, rating: null, watch: false, logs: [] };
 }
 
 /** Een eigen kopie van het record van film f, om in een scherm aan te werken. Verandert de film intussen ergens anders (ander tabblad, ander

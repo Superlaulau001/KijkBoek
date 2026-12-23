@@ -1,16 +1,16 @@
 // Het filmscherm: de knoppen bovenaan, affiche met titel, en de volgorde van de rest. Je kijkbeurten staan in kijkbeurten.js,
 // alles over de film zelf in details.js.
-import { $, zetHtml } from '../../core/dom.js';
+import { $, zetHtml, onthoudFocus } from '../../core/dom.js';
 import { esc, fmtDate, fmtDuur } from '../../core/format.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { T } from '../../core/tmdb/client.js';
-import { META } from '../../core/tmdb/meta.js';
+import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { openSheet, stackSize, noemVenster } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, laadtNog } from './parts.js';
-import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij } from './logic.js';
+import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij, halfTerug } from './logic.js';
 import { kijkbeurtenHtml, kijklijstKnop } from './kijkbeurten.js';
-import { detailHtml, vriendenHtml } from './details.js';
+import { detailHtml, detailStaat, vriendenHtml } from './details.js';
 import { veegt } from './stars.js';
 
 const knop = (icoon, act, label, { aan, vul = 'none', klasse = '' } = {}) => `<button class="kn ${klasse}${aan ? ' aan' : ''}" data-act="${act}"${aan === undefined ? '' : ` aria-pressed="${!!aan}"`} aria-label="${label}">${svg(icoon, 2, aan ? 'currentColor' : vul)}</button>`;
@@ -34,11 +34,11 @@ function kopTekst(f) {
 function posterHtml(f) {
   const m = META.get(f.id);
   if (m && m.p && T.key && !f.custom) return `<button data-act="posterGroot" aria-label="${t('film.posterGroot')}"><span class="po">${pimg(m.p, 'w500')}</span></button>`;
-  return m || f.custom || !T.key ? `<span class="po pph"><i>${esc(f.t)}</i></span>` : '<span class="po"></span>';
+  return m || f.custom || !T.key || hasFailed(f.id) ? `<span class="po pph"><i>${esc(f.t)}</i></span>` : '<span class="po"></span>';
 }
 
 export function drawFilm() {
-  const c = cur(); haalBij(c); const { f, d } = c, dieper = stackSize() > 1;
+  const c = cur(); titelBij(c, META.get(c.f.id)); haalBij(c); halfTerug(c); const { f, d } = c, dieper = stackSize() > 1;
   openSheet(`<header class="fbalk"><button class="kn" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg('back', 2.2)}</button><span id="ftools">${knoppenHtml(d)}</span></header>
   <div class="fkop"><div id="fpo">${posterHtml(f)}</div><div id="ftekst">${kopTekst(f)}</div></div>
   ${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
@@ -53,8 +53,8 @@ export function drawPoster({ id, t: titel }) {
   openSheet(`<button class="pgroot" data-act="back" aria-label="${t('ui.sluiten')}">${m && m.p ? pimg(m.p, 'w780') : ''}<span class="vo">${esc(titel)}</span></button>`, { kaal: true });
 }
 
-/** Opnieuw tekenen met dezelfde scrollpositie. */
-export function drawKeep() { const p = $('#panel'), y = p.scrollTop; drawFilm(); p.scrollTop = y }
+/** Opnieuw tekenen met dezelfde scrollpositie. naar: waar VoiceOver verdergaat als de knop waar je op tikte daarna weg is. */
+export function drawKeep(naar) { const p = $('#panel'), y = p.scrollTop, focus = onthoudFocus(p, naar); drawFilm(); p.scrollTop = y; focus?.() }
 /** Opnieuw tekenen als dit filmscherm nog bovenaan staat, maar niet midden in het typen van een review. */
 const hertekenAls = c => { const a = document.activeElement; if (cur() === c && !(a && a.id === 'rev')) drawKeep() };
 
@@ -68,7 +68,10 @@ function drawMetFocus() {
 }
 
 /** Alleen de knoppen opnieuw (na favoriet of kijklijst). */
-export function redrawTools() { const { d } = cur() || {}, kl = $('#fkl'); if (!d) return; zetHtml($('#ftools'), knoppenHtml(d)); if (kl) kl.outerHTML = kijklijstKnop(d) }
+export function redrawTools() {
+  const { d } = cur() || {}, kl = $('#fkl'), focus = onthoudFocus($('#panel')); if (!d) return;
+  zetHtml($('#ftools'), knoppenHtml(d)); if (kl) kl.outerHTML = kijklijstKnop(d); focus?.();
+}
 
 /** Nieuwe gegevens terwijl het filmscherm open is. Van TMDB: alleen de delen bijwerken die veranderen (je invoer blijft staan). Veranderde de film
  *  zelf ergens anders, dan alles; ben je net iets aan het invullen, dan pas daarna (bij de volgende keer tekenen). */
@@ -79,5 +82,7 @@ export function refreshFilm(desc) {
   if (po && !po.querySelector('img')) zetHtml(po, posterHtml(f));
   if ($('#ftekst') && zetHtml($('#ftekst'), kopTekst(f))) noemVenster();
   zetHtml($('#fvrienden'), vriendenHtml(f.id));   // wat je vrienden schreven kan later binnenkomen
-  if (dt && dt.dataset.full !== String(!!(m && m.full))) dt.outerHTML = detailHtml(c);
+  if (dt && !f.custom && dt.dataset.full !== detailStaat(f.id)) dt.outerHTML = detailHtml(c);
+  // geopend zonder internet: zodra het er weer is. Hooguit eens per 2 s: tijdens een import komt hier elke tel iets binnen
+  if (!f.custom && !m?.full && !(performance.now() - c.vroeg < 2000)) { c.vroeg = performance.now(); want(f.id, true, true, true) }
 }

@@ -1,5 +1,5 @@
 // Knoppen en invoer van het filmscherm, plus 'film openen' en 'op kijklijst' vanaf elke filmkaart.
-import { $ } from '../../core/dom.js';
+import { $, onthoudFocus } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, back, closeSheet } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
@@ -10,8 +10,11 @@ import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawKeep, redrawTools } from './screen.js';
 import { watchMsg } from './parts.js';
+import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
 import { addSave } from './add.js';
+import { reviewsOpnieuw } from './reviews.js';
+import { geldigeDag } from '../../core/format.js';
 import { feedback } from '../../core/feedback/index.js';
 import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
 import { chatAan } from '../chat/logic.js';
@@ -21,8 +24,8 @@ import { isTmdb } from '../../core/tmdb/client.js';
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
 
 const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
-/** Invoer open of dicht; wat je net veranderde wordt eerst bewaard. */
-function wissel(c, doe) { nuBewaren(); doe(c); drawKeep() }
+/** Invoer open of dicht; wat je net veranderde wordt eerst bewaard. naar: waar VoiceOver verdergaat. */
+function wissel(c, doe, naar = '[data-act="seen"]') { nuBewaren(); doe(c); drawKeep(naar) }
 
 registerAttrs({
   open: (b, e, v) => openFilm(+v || v),
@@ -32,13 +35,13 @@ registerAttrs({
   },
   // een oudere kijkbeurt: tik op de datum toont of verbergt 'Aanpassen' en 'Verwijderen'
   kbOpen(b, e, v) { const c = cur(); if (!c) return; c.open = c.open === +v ? null : +v; c.confirm = null; drawKeep() },
-  kbPas(b, e, v) { const c = cur(), l = c && c.d.logs[+v]; if (l) wissel(c, () => { c.open = null; openInvoer(c, l) }) },
+  kbPas(b, e, v) { const c = cur(), l = c && c.d.logs[+v]; if (l) wissel(c, () => { c.open = null; openInvoer(c, l) }, '#srow') },
   async dl(b, e, v) {
     const c = cur(); if (!c) return; const i = +v;
     if (!zeker(c, 'confirm', 'log' + i)) { drawKeep(); return }
     clearTimeout(uitstel); straks = null; c.open = null; c.net = false;
     if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')) }
-    if (cur() === c) drawKeep();
+    if (cur() === c) drawKeep('[data-act="seen"]');
   }
 });
 
@@ -47,7 +50,7 @@ registerActions({
   // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat)
   share() { const c = cur(); if (!c) return; if (chatAan() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
   chatDeelAnders() { back(); const c = cur(); if (c) deelKaart(c) },
-  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
+  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); reviewsOpnieuw(c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
     const r = await toggleFav(c.d);
@@ -59,12 +62,12 @@ registerActions({
     const c = cur(); if (!c || c.invoer !== 'nieuw' || c.bezig) return;
     c.bezig = true; const r = await bewaar(c); c.bezig = false; if (!r) return;
     feedback(r.soort === 'mijlpaal' ? 'mijlpaal' : 'film-beoordeeld');
-    sluitInvoer(c); c.net = true; render(); if (cur() === c) drawKeep();
+    sluitInvoer(c); c.net = true; render(); if (cur() === c) drawKeep('.ftijd .fdag');
     if (r.soort === 'mijlpaal') toast(t('film.mijlpaal', { m: klein(r.mijlpaal.lbl) }), { voor: mascotte({ actie: 'juich' }) });
   },
-  seen() { const c = cur(); if (c) wissel(c, () => openInvoer(c)) },
+  seen() { const c = cur(); if (c) wissel(c, () => openInvoer(c), '#srow') },
   kbDicht() { const c = cur(); if (c) wissel(c, sluitInvoer) },
-  kbAlle() { const c = cur(); if (c) { c.alle = true; drawKeep() } },
+  kbAlle() { const c = cur(); if (c) { c.alle = true; drawKeep(`.ftijd li:nth-child(${EERST + 1}) .fdag`) } },
   posterGroot() { const c = cur(); if (c) show({ k: 'filmPoster', id: c.f.id, t: c.f.t }) },
   // openklappen zonder opnieuw te tekenen; c onthoudt het voor de volgende keer
   fklap(b) { const c = cur(), el = $('#' + b.getAttribute('aria-controls')); if (!c || !el) return; const open = el.hidden; el.hidden = !open; b.setAttribute('aria-expanded', open); c['open_' + el.id] = open },
@@ -72,9 +75,10 @@ registerActions({
   async rmfilm() {
     const c = cur(); if (!c) return;
     if (!zeker(c, 'confirm', 'film')) { drawKeep(); return }
+    clearTimeout(uitstel); straks = null; sluitInvoer(c);
     const d = c.d; closeSheet(); if (await deleteFilm(d)) { render(); toast(t('film.filmWeg')) }
   },
-  ovmore(b) { const o = $('#ov'), c = cur(); if (c) c.meer = true; if (o) o.classList.remove('clamp'); b.remove() },
+  ovmore(b) { const o = $('#ov'), c = cur(), focus = onthoudFocus($('#panel'), '#ov'); if (c) c.meer = true; if (o) o.classList.remove('clamp'); b.remove(); focus?.() },
   addsave: () => addSave(openFilm)
 });
 
@@ -120,14 +124,16 @@ export function naProfiel(c) {
   if (heeftProfiel()) { c.openbaar = true; if (c.rev.trim()) bewaarStraks(c, 'openbaar', 0) }
 }
 
-// invoer op het filmscherm: datum en review
+// invoer op het filmscherm: datum en review. Een datum in de toekomst (de kiezer laat hem soms toch toe) of een half getypt jaartal
+// (0202) telt niet: de vorige blijft staan.
 document.addEventListener('input', e => {
   const el = e.target, c = cur(); if (!c) return;
-  if (el.id === 'dt') { c.date = el.value; bewaarStraks(c, 'datum', 400) }
+  if (el.id === 'dt') { if (el.value && !geldigeDag(el.value)) return; c.date = el.value; bewaarStraks(c, 'datum', 400) }
   else if (el.id === 'rev') { c.rev = el.value; bewaarStraks(c, 'stil', 1000) }
 });
 // review klaar (veld verlaten): meteen bewaren, met melding
 document.addEventListener('change', e => { const c = cur(); if (c && e.target.id === 'rev') bewaarStraks(c, 'review', 0) });
+document.addEventListener('focusout', e => { const c = cur(); if (c && e.target.id === 'dt' && e.target.value !== c.date) e.target.value = c.date });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });
 
 async function deelKaart(c) { const { shareCard } = await import('./share.js'); shareCard(c) }

@@ -44,6 +44,9 @@ async function loadReviews(id, page) {
   const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop();
 }
 
+/** Tik op 'Alle reviews': lukte het laden de vorige keer niet, dan nu opnieuw. */
+export function reviewsOpnieuw(id) { const st = REV.get(id); if (st?.err && !st.busy && !st.items.length) REV.delete(id) }
+
 /** Bij het openen van een film alvast de eerste reviews ophalen (zodat de knop direct werkt). */
 export function preloadReviews(id) {
   if (isTmdb(id) && T.key && !REV.has(id)) setTimeout(() => { if (!REV.has(id) && navigator.onLine) loadReviews(id, 1) }, 600);

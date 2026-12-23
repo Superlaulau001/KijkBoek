@@ -4,7 +4,7 @@ import { t, inLand, lijstTekst } from '../../core/i18n/index.js';
 import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { META } from '../../core/tmdb/meta.js';
+import { META, hasFailed } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { svg } from '../../ui/icon.js';
@@ -64,10 +64,12 @@ function lijktHtml(m) {
   return sectieKop(t('film.lijktHierop')) + `<div class="hscroll flijkt">${recs.map(r => `<button class="affk" data-open="${r.id}">${affiche(r.p ? `<span class="po">${pimg(r.p, 'w185')}</span>` : phHtml(r.t, false), docOf(r.id)?.rating)}<span class="vo">${esc(r.t)}</span></button>`).join('')}</div>`;
 }
 
-/** Alles onder je kijkbeurten. data-full: zijn de gegevens van TMDB binnen? (refreshFilm tekent dit deel dan opnieuw) */
+/** Welke gegevens van TMDB er in beeld staan: het moment van ophalen, 'mis' (ophalen lukt echt niet) of '' (nog bezig). */
+export function detailStaat(id) { const m = META.get(id); return m?.full ? String(m.at || 0) : hasFailed(id) ? 'mis' : '' }
+/** Alles onder je kijkbeurten. data-full: detailStaat (verandert die, dan tekent refreshFilm dit deel opnieuw) */
 export function detailHtml(c) {
-  const { f } = c, m = f.custom ? null : META.get(f.id), full = !!(m && m.full);
+  const { f } = c, m = f.custom ? null : META.get(f.id), full = !!(m && m.full), staat = detailStaat(f.id);
   if (f.custom) return `<div id="fdet">${doeHtml(c, null)}</div>`;
-  if (full && T.key) return `<div id="fdet" data-full="true">${overHtml(c, m)}${doeHtml(c, m)}${lijktHtml(m)}</div>`;
-  return `<div id="fdet" data-full="false">${doeHtml(c, m)}<p class="small">${!T.key ? t('film.tmdbUit') : navigator.onLine ? t('film.detailsLaden') : t('film.detailsOffline')}</p></div>`;
+  if (full && T.key) return `<div id="fdet" data-full="${staat}">${overHtml(c, m)}${doeHtml(c, m)}${lijktHtml(m)}</div>`;
+  return `<div id="fdet" data-full="${staat}">${doeHtml(c, m)}<p class="small">${!T.key ? t('film.tmdbUit') : staat === 'mis' ? t('film.geenGegevens') : navigator.onLine ? t('film.detailsLaden') : t('film.detailsOffline')}</p></div>`;
 }

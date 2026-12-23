@@ -9,6 +9,9 @@ export async function shareText(text, title) {
   try { await navigator.clipboard.writeText(text); return 'gekopieerd' } catch (e) { return 'mislukt' }
 }
 
+/** Het deelmenu mag alleen open vlak na een tik. Duurde het klaarmaken te lang (traag internet), dan is een nieuwe tik nodig. */
+export const teLaat = e => e?.name === 'NotAllowedError';
+
 /** Gooit een AbortError als de gebruiker het deelmenu sluit zonder te kiezen. */
 export async function shareFile(blob, name, type, title) {
   let file = null; try { file = new File([blob], name, { type }) } catch (e) {}
