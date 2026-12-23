@@ -9,6 +9,8 @@
 // De store zelf blijft bestaan: het omzetten leest hem nog op toestellen die later van v2 komen.
 
 export const DB_NAAM = 'kijkboek';
+/** Verhogen mag alleen om iets toe te voegen (een store, een index). Een nieuwe vorm krijgt een nieuwe store, de oude blijft staan: een oudere versie
+ *  van de app moet er ook mee verder kunnen (openen.js), want de website kan teruggezet worden en een oud tabblad blijft soms dagen open. */
 export const DB_VERSIE = 3;
 export const OUDE_FILMS = 'films';
 

@@ -47,7 +47,7 @@ export function maakOvernemen({ wie, inRij, laden, elders, versturen }) {
     const let_op = () => { if (!bezig()) throw new Error('sync gestopt') };
     const alsHetMag = naam => server[naam] && (async (...a) => { let_op(); return server[naam](...a) });
     return {
-      server: { ...server, stand: alsHetMag('stand'), stuur: alsHetMag('stuur'), haal: alsHetMag('haal') },
+      server: { ...server, stand: alsHetMag('stand'), teruggezet: alsHetMag('teruggezet'), stuur: alsHetMag('stuur'), haal: alsHetMag('haal') },
       cursors: { get: cursors.get, set: (t, v) => bezig() && cursors.set(t, v) },
       lokaal: {
         alle: async s => (bezig() ? recordsVan(s) : []),

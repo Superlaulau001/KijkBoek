@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MIN_IOS, SPOEL, achtergrondUit, opstartscherm, pasConfigAan, pasPlistAan, pasProjectAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
+import { MIN_IOS, SPOEL, FOTOS, achtergrondUit, opstartscherm, plistTaal, pasConfigAan, pasPlistAan, pasProjectAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
 import { isNative } from '../src/core/platform.js';
 import { APP_NAME } from '../src/app.config.js';
 
@@ -82,6 +82,11 @@ test('het iOS-project in git volgt APP_NAME en tokens.css', () => {
   assert.equal(pasPlistAan(lees('ios/App/App/Info.plist'), APP_NAME), lees('ios/App/App/Info.plist'), 'draai: node tools/ios-native.mjs');
   assert.equal(lees('ios/App/App/Base.lproj/LaunchScreen.storyboard'), opstartscherm(kleur), 'draai: node tools/ios-native.mjs');
   const pbx = lees('ios/App/App.xcodeproj/project.pbxproj');
+  for (const taal of ['nl', 'en']) {
+    assert.equal(lees(`ios/App/App/${taal}.lproj/InfoPlist.strings`), plistTaal(APP_NAME, taal), 'draai: node tools/ios-native.mjs');
+    assert.ok(pbx.includes(`path = ${taal}.lproj/InfoPlist.strings;`) && pbx.includes('/* InfoPlist.strings in Resources */,'), taal + ': moet mee in de app, anders vraagt iOS altijd in het Nederlands');
+  }
+  assert.notEqual(FOTOS.nl('X'), FOTOS.en('X'));
   assert.deepEqual([...new Set(pbx.match(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g))], [`IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`], 'draai: node tools/ios-native.mjs');
   for (const n of SPOEL.schalen) {
     const naam = `Spoel@${n}x.png`, png = bytes('ios/App/App/' + naam);

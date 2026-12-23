@@ -125,6 +125,15 @@ test('één start in de reserve: daar staat na de sync alles, en IndexedDB mist 
   assert.deepEqual(keys(), ['m1', 'm2'], 'm2 kwam binnen terwijl IndexedDB dicht was');
 });
 
+test('een reserve van versie 13.18 of ouder deelde zijn cursor met IndexedDB: wat daar toen binnenkwam, komt alsnog', async () => {
+  const server = nepServer({ user_id: 'acc-6' }), rij = (n, r) => server.stuur('films', [{ id: `00000000-0000-4000-8000-00000000006${n}`, key: 'm' + n, film_id: n, rating: r, custom: false, watch: false, upd: 1, extra: {}, created_at: '2026-12-01T00:00:00Z', deleted_at: null }]);
+  const start = async () => { await store.init(); await store.wisselNaar('acc-6'); const stop = store.koppelSync(server); await store.syncNu(); return stop };
+  await rij(1, 80); await (await start())();
+  server.zetKlok(Date.parse('2026-12-11T12:00:00Z')); await rij(2, 60);           // kwam binnen in de reserve van de oude versie
+  mem.set('kb3-films', '[]'); const c = JSON.parse(mem.get('kb-sync-acc-6')); c.films = { at: '2026-12-12T12:00:00.000Z', id: 'z', gesynct: Date.now(), sinds: 0, rustig: true }; mem.set('kb-sync-acc-6', JSON.stringify(c));
+  const stop = await start(); assert.deepEqual(store.films.all().map(f => f.key).sort(), ['m1', 'm2']); await stop();
+});
+
 const nieuweFilm = (n, extra) => ({ key: 'm' + n, id: n, t: 'Film ' + n, custom: false, rating: null, watch: false, logs: [], ...extra });
 test('wat je in de reserve invulde en nog niet verstuurd was, staat er bij de volgende start gewoon bij', async () => {
   const server = nepServer({ user_id: 'acc-3' }), start = async sync => { await store.init(); await store.wisselNaar('acc-3'); if (!sync) return async () => {}; const s = store.koppelSync(server); await store.syncNu(); return s };

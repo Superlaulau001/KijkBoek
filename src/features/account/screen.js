@@ -53,7 +53,8 @@ const SCHERM = {
 export function tekenPoort() {
   const el = $('#poort'), welkom = P.scherm === 'welkom'; el.hidden = false; P.open = true;
   bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
-  el.setAttribute('aria-label', t(welkom ? 'welkom.label' : 'account.poortLabel')); el.scrollTop = 0;
+  // voor VoiceOver heet het venster net als het scherm dat erin staat
+  el.setAttribute('aria-label', t(welkom ? 'welkom.label' : P.scherm === 'bezig' ? 'account.loopt.' + P.loopt : 'account.kop.' + P.scherm)); el.scrollTop = 0;
   if (welkom) { el.innerHTML = welkomHtml(); return }
   if (P.scherm === 'bezig') { el.innerHTML = `<div class="poort-kaart"><h1 class="mq">${esc(APP_NAME)}</h1><p class="poort-uitleg" role="status">${t('account.loopt.' + P.loopt)}</p></div>`; return }
   el.innerHTML = `<form class="poort-kaart" id="p-form" novalidate>
@@ -97,7 +98,14 @@ export function formulier() {
 /** Fout of melding tonen zonder opnieuw te tekenen (dan blijft wat je typte staan). soort null = weg. */
 export function zetFout(soort) { zet('#p-fout', soort && t('account.fout.' + soort, { n: soort === 'lang' ? MAX_WACHTWOORD : MIN_WACHTWOORD })); if (soort) zet('#p-melding', null) }
 export function zetMelding(tekst) { zet('#p-melding', tekst); if (tekst) zet('#p-fout', null) }
-function zet(sel, tekst) { const e = $(sel); if (!e) return; e.hidden = !tekst; e.textContent = tekst || '' }
+function zet(sel, tekst) {
+  const e = $(sel), vv = window.visualViewport; if (!e) return;
+  e.hidden = !tekst; e.textContent = tekst || '';
+  // Komt de regel achter het toetsenbord of onder de rand terecht, dan lijkt het of er niets gebeurt: toetsenbord dicht en de regel in beeld.
+  if (!tekst || e.getBoundingClientRect().bottom <= (vv ? vv.offsetTop + vv.height : innerHeight)) return;
+  if (matchMedia('(pointer:coarse)').matches) document.activeElement?.blur();
+  e.scrollIntoView({ block: 'nearest' });
+}
 
 export function zetBezig(aan) {
   P.bezig = aan; const k = $('#p-knop'); if (!k) return;
