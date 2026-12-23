@@ -31,6 +31,7 @@ create function auth.role() returns text language sql stable as $$
   select nullif(current_setting('request.jwt.claims', true), '')::json->>'role' $$;
 grant execute on function auth.uid(), auth.role() to anon, authenticated, service_role;
 create table cron.job (jobid bigserial, jobname text unique, schedule text, command text);
+create table cron.job_run_details (runid bigserial, jobid bigint, command text, status text, start_time timestamptz, end_time timestamptz);
 create function cron.schedule(a text, b text, c text) returns bigint language sql as $$
   insert into cron.job (jobname, schedule, command) values (a, b, c)
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command returning jobid $$;

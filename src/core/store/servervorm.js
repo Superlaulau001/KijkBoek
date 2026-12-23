@@ -87,6 +87,8 @@ const FILM_KEY = /^m[0-9]+$/;   // zelfde als films_key_vorm en kijkbeurten_key_
 const echteDatum = d => { const t = Date.parse(d + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(t) && new Date(t).toISOString().slice(0, 10) === d };
 /** Langste review die de database aanneemt (kijkbeurten_rev, migratie 1). Import en backup houden zich hieraan. */
 export const REVIEW_MAX = 20000;
+/** Zoveel mag er hooguit in `extra` (…_extra, migratie 28). De app zet er zelf een paar woorden in. */
+const EXTRA_MAX = 2000;
 /** Zelfde grenzen als de checks in de database. Geeft een lijst met problemen (leeg = goed). */
 export function controleer(store, rij) {
   const f = [];
@@ -114,6 +116,6 @@ export function controleer(store, rij) {
     if (lengte(rij.value) > 1e6) f.push('value');
   }
   for (const k of HELE_GETALLEN[store] || []) if (rij[k] != null && !Number.isSafeInteger(rij[k])) f.push(k);
-  if (lengte(rij.extra) > 1e5) f.push('extra');
+  if (lengte(rij.extra) > EXTRA_MAX) f.push('extra');
   return f;
 }
