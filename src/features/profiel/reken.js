@@ -7,12 +7,13 @@ import { mean } from '../../core/format.js';
 /** Alle kijkbeurten van deze films, op datum. */
 export const logsVan = docs => { const a = []; docs.forEach(d => d.logs.forEach(l => a.push(l))); return a.sort(byDate) };
 
-/** Tegels: aantal gezien (films met een kijkbeurt), gemiddeld cijfer, kijkbeurten dit jaar, kijklijst. */
+/** Tegels: aantal gezien (films met een kijkbeurt), gemiddeld cijfer, kijkbeurten dit jaar, kijklijst. Een gemiddelde wordt hier niet
+ *  afgerond: dat doet fmtR bij het tonen. Twee keer afronden gaf bij één op de vier mensen 0,1 ster te veel. */
 export function statsVan(docs, nu = new Date()) {
   const seen = docs.filter(d => d.logs.length), rated = seen.filter(d => d.rating);
   const y = String(nu.getFullYear());
   return {
-    seen: seen.length, avg: rated.length ? Math.round(mean(rated.map(d => d.rating))) : 0,
+    seen: seen.length, avg: mean(rated.map(d => d.rating)),
     year: y, inYear: logsVan(docs).filter(l => (l.d || '').startsWith(y)).length, watch: docs.filter(d => d.watch).length
   };
 }
@@ -43,5 +44,5 @@ export function verdeling(docs) {
   const rs = docs.filter(d => d.logs.length && d.rating).map(d => d.rating), aantal = Array(10).fill(0);
   for (const r of rs) aantal[Math.min(10, Math.max(1, Math.round(r / 10))) - 1]++;
   const top = aantal.map((n, i) => ({ n, i })).filter(x => x.n).sort((a, b) => b.n - a.n || b.i - a.i).slice(0, 2).map(x => x.i).sort((a, b) => a - b);
-  return { n: rs.length, aantal, top, avg: rs.length ? Math.round(mean(rs)) : 0 };
+  return { n: rs.length, aantal, top, avg: mean(rs) };
 }

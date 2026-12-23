@@ -25,7 +25,7 @@ export function yearStats(y) {
   const ent = [];
   S.docs.forEach(d => d.logs.forEach(l => { if ((l.d || '').startsWith(y)) ent.push({ d, l }) }));
   const films = new Map(); ent.forEach(({ d, l }) => { const e = films.get(d.id); if (!e || (l.r || 0) > (e.r || 0)) films.set(d.id, { d, r: l.r }) });
-  const rs = ent.map(e => e.l.r).filter(Boolean), avg = Math.round(mean(rs));
+  const rs = ent.map(e => e.l.r).filter(Boolean), avg = mean(rs);
   let mins = 0, known = 0; ent.forEach(({ d }) => { const m = META.get(d.id); if (m && m.rt) { mins += m.rt; known++ } });
   const mo = Array.from({ length: 12 }, () => ({ n: 0, r: [] })); ent.forEach(({ l }) => { const k = toDate(l.d).getMonth(); mo[k].n++; if (l.r) mo[k].r.push(l.r) });
   const mx = Math.max(1, ...mo.map(x => x.n)), busy = mo.reduce((b, x, i) => x.n > mo[b].n ? i : b, 0);
@@ -40,7 +40,7 @@ export function yearStats(y) {
   const best = map => [...map.values()].sort((a, b) => b.n - a.n || (b.c ? b.sum / b.c : 0) - (a.c ? a.sum / a.c : 0))[0];
   return {
     n: ent.length, films: films.size, rated: rs.length, avg, hours: known ? Math.round(mins / 60) : null, known,
-    months: mo.map(x => ({ n: x.n, h: x.n ? Math.max(6, x.n / mx * 100) : 3, avg: x.r.length ? Math.round(mean(x.r)) : null })), busy,
+    months: mo.map(x => ({ n: x.n, h: x.n ? Math.max(6, x.n / mx * 100) : 3, avg: x.r.length ? mean(x.r) : null })), busy,
     top5, dir: best(dir), act: best(act), genre: [...gen.entries()].sort((a, b) => b[1] - a[1])[0],
     milestones: milestones().filter(x => (x.d || '').startsWith(y)), tmdb: !!T.key
   };

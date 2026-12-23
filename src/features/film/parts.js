@@ -83,7 +83,7 @@ export function afficheKnop(id, title, { custom = false, maat = 'w185', bericht 
 
 /** Rij met een regisseur of acteur. e = {id, name, ph, sum, n} */
 export function personRow(e, sub) {
-  return `<li><button class="person" data-person="${e.id}" data-pname="${esc(e.name)}"><span class="ph">${e.ph ? `<img src="${IMG}w185${e.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small></span>${e.sum ? scoreBadge(Math.round(e.sum / e.n)) : ''}</button></li>`;
+  return `<li><button class="person" data-person="${e.id}" data-pname="${esc(e.name)}"><span class="ph">${e.ph ? `<img src="${IMG}w185${e.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(e.name)}</b><small>${esc(sub)}</small></span>${e.sum ? scoreBadge(e.sum / e.n) : ''}</button></li>`;
 }
 
 /** Ronde knop + / ✓ op een filmkaart (data-wadd). */

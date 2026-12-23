@@ -120,7 +120,7 @@ test('zo geef je sterren: afgerond op halve sterren, en de twee hoogste staafjes
   const docs = [10, 14, 64, 66, 70, 74, 76, 80, 84, 100, null].map((r, i) => ({ id: i, rating: r, logs: [{ d: '2026-01-01', r }] })).concat({ id: 99, rating: 90, logs: [] });
   const v = verdeling(docs);
   assert.deepEqual(v.aantal, [2, 0, 0, 0, 0, 1, 3, 3, 0, 1]);
-  assert.deepEqual(v.top, [6, 7]); assert.equal(v.n, 10); assert.equal(v.avg, 64);
+  assert.deepEqual(v.top, [6, 7]); assert.equal(v.n, 10); assert.equal(v.avg, 63.8, 'niet vast afgerond: dat doet fmtR');
   assert.deepEqual(verdeling([]), { n: 0, aantal: Array(10).fill(0), top: [], avg: 0 });
   assert.deepEqual(verdeling(docs.slice(-3, -1)).top, [9]);
 });
