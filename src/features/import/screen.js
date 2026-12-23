@@ -5,7 +5,7 @@ import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 
 export const lbDeel = () => `${sectieKop(t('import.kop'))}
-  <p class="small" style="margin-top:0">${t('import.uitleg')}</p>
+  <p class="small" style="margin-top:0">${t('import.uitleg', { app: APP_NAME })}</p>
   <div class="acts"><button class="btn" data-act="lbimport">${t('import.knop')}</button></div>`;
 
 export const voortgang = (done, total) => total ? t('import.koppelen', { done, total }) : t('import.lezen');

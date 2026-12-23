@@ -19,15 +19,17 @@ const idVan = q => 1000 + [...q].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9
 let druk = 0;                 // zoveel volgende aanroepen: de server is even te druk (503)
 let storing = false;          // de server blijft weg (503), tot de test hem weer aanzet
 const aanroepen = [];
+let zoekNep = null, tmdbUit = false;   // eigen zoekresultaten; de noodknop op de server
 globalThis.fetch = async (url, opt = {}) => {
   if (!opt.body) return new Response('nee', { status: 404 });   // alleen de Edge Function (POST) hoort te antwoorden
   const body = JSON.parse(opt.body);
   aanroepen.push(body.verzoeken.length);
   if (storing) return new Response('{"fout":"druk"}', { status: 503 });
+  if (tmdbUit) return new Response('{"fout":"tmdb-uit"}', { status: 503 });
   if (druk > 0) { druk--; return new Response('{"fout":"druk"}', { status: 503 }) }
   return new Response(JSON.stringify({ antwoorden: body.verzoeken.map(v => {
     const q = v.params.query || '', jaar = v.params.primary_release_year || '2000';
-    const results = q.startsWith('Nergens') ? [] : [{ id: idVan(q), title: q, original_title: q, release_date: jaar + '-05-05', poster_path: '/p.jpg' }];
+    const results = zoekNep ? zoekNep(v.params) : q.startsWith('Nergens') ? [] : [{ id: idVan(q), title: q, original_title: q, release_date: jaar + '-05-05', poster_path: '/p.jpg' }];
     return { status: 200, data: { page: 1, results }, at: Date.now() };
   }) }), { status: 200 });
 };
@@ -35,6 +37,7 @@ Object.defineProperty(globalThis.navigator, 'onLine', { value: true, configurabl
 
 const { store } = await import('../src/core/store/index.js');
 await store.init();
+const { T } = await import('../src/core/tmdb/client.js');
 const { importeer, nieuweImport, IMPORT, collectFilms } = await import('../src/features/import/logic.js');
 IMPORT.wacht = 5; IMPORT.deel = 4;
 
@@ -84,14 +87,78 @@ test('nog eens importeren: geen tweede eigen film en geen dubbele kijkbeurten', 
   assert.equal(store.films.get('m' + idVan('Film Z')).logs.length, 1);
 });
 
-test('reviews uit de import zijn privé, ook als ze een openbare review vervangen (S4)', async () => {
+const RKOP = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n', WKOP = 'Date,Name,Year,Letterboxd URI\n';
+const doe = async bestanden => importeer(nieuweImport(collectFilms(bestanden)), () => {});
+const logs = n => store.films.get('m' + idVan(n)).logs.map(l => [l.d, l.r, l.rev]);
+const eigen = (n, o) => store.films.put({ key: 'm' + idVan(n), id: idVan(n), t: n, custom: false, rating: 80, watch: false, logs: [], ...o });
+
+test('nog eens importeren zet niets terug wat je in Fillem hebt aangepast; lege velden vult hij wel', async () => {
+  const bestand = { 'diary.csv': csv([['2024-06-02', 'Film K', '1979', '', '3', '', '', '2024-06-01'], ['2024-06-03', 'Film L', '1979', '', '4', '', '', '2024-06-03']]), 'reviews.csv': RKOP + '2024-06-02,Film K,1979,,3,,Oude tekst,,2024-06-01\n' };
+  await doe(bestand); assert.deepEqual(logs('Film K'), [['2024-06-01', 60, 'Oude tekst']]);
+  const d = store.films.kopie(store.films.get('m' + idVan('Film K'))); d.logs[0].r = d.rating = 96; d.logs[0].rev = 'Mijn nieuwe tekst'; await store.films.put(d);
+  await doe({ ...bestand, 'reviews.csv': bestand['reviews.csv'] + '2024-06-03,Film L,1979,,4,,Later geschreven,,2024-06-03\n' });
+  assert.deepEqual(logs('Film K'), [['2024-06-01', 96, 'Mijn nieuwe tekst']]); assert.equal(store.films.get('m' + idVan('Film K')).rating, 96);
+  assert.deepEqual(logs('Film L'), [['2024-06-03', 80, 'Later geschreven']]);
+});
+
+test('twee keer dezelfde film op één dag blijven twee kijkbeurten, ook na nog eens importeren', async () => {
+  const bestand = { 'diary.csv': csv([['2024-07-01', 'Film M', '1995', '', '4', '', '', '2024-07-01'], ['2024-07-01', 'Film M', '1995', '', '5', 'Yes', '', '2024-07-01']]), 'reviews.csv': RKOP + '2024-07-01,Film M,1995,,4,,Middag,,2024-07-01\n2024-07-01,Film M,1995,,5,Yes,Avond,,2024-07-01\n' };
+  await doe(bestand); await doe(bestand);
+  assert.deepEqual(logs('Film M'), [['2024-07-01', 80, 'Middag'], ['2024-07-01', 100, 'Avond']]);
+});
+
+test('een cijfer zonder datum (Start, Snel raten) krijgt de laatste kijkdatum: geen dubbele kijkbeurt', async () => {
+  await eigen('Film N', { rating: 90, logs: [{ d: '', r: 90, rev: '', at: Date.now() }] });
+  await doe({ 'diary.csv': csv([['2019-01-01', 'Film N', '1995', '', '3', '', '', '2019-01-01'], ['2020-01-01', 'Film N', '1995', '', '4', '', '', '2020-01-01']]) });
+  assert.deepEqual(logs('Film N').sort(), [['2019-01-01', 60, ''], ['2020-01-01', 90, '']]);
+});
+
+test("alleen 'gezien' op Letterboxd (niet in het dagboek) is geen extra kijkbeurt als je hem al gezien had", async () => {
+  await eigen('Film O', { logs: [{ d: '2010-05-05', r: 80, rev: '', at: 1 }] });
+  await doe({ 'watched.csv': WKOP + '2024-01-01,Film O,1995,\n2024-01-01,Film P,1995,\n' });
+  assert.deepEqual(logs('Film O'), [['2010-05-05', 80, '']]); assert.deepEqual(logs('Film P'), [['2024-01-01', null, '']]);
+});
+
+test('kijklijst zoals op Letterboxd: ook een film die je nog eens wilt zien, maar niet als je hem daarna in Fillem al zag', async () => {
+  const lijst = { 'watchlist.csv': WKOP + ['Film Q', 'Film T', 'Film U'].map(n => `2024-01-01,${n},1995,`).join('\n') };
+  await eigen('Film T', { logs: [{ d: '2024-02-02', r: 80, rev: '', at: 1 }] });   // na het toevoegen op Letterboxd gezien
+  await eigen('Film V', { watch: true, watchAt: 5 }); await eigen('Film W', { watch: true, watchAt: 5, logs: [{ d: '2020-01-01', r: 80, rev: '', at: 1 }] });
+  const r = await doe({ ...lijst, 'diary.csv': csv(['Film Q', 'Film V', 'Film W'].map(n => ['2021-10-01', n, '1995', '', '4', '', '', '2021-10-01'])) });
+  const op = n => store.films.get('m' + idVan(n)).watch;
+  assert.deepEqual({ Q: op('Film Q'), T: op('Film T'), U: op('Film U'), V: op('Film V'), W: op('Film W') }, { Q: true, T: false, U: true, V: false, W: true });
+  assert.equal(r.watch, 3, 'Q, U en W');
+});
+
+test('Letterboxd en TMDB schelen een jaar: dezelfde titel gaat voor een andere film uit het goede jaar', async () => {
+  zoekNep = p => (p.query === 'Niet precies' ? [{ id: 333, title: 'Iets anders', release_date: '2001-01-01' }] : p.primary_release_year ? [{ id: 111, title: 'The Raid on Something Else', release_date: '2011-02-02' }] : [{ id: 222, title: 'The Raid', release_date: '2012-03-08' }]);
+  try { await doe({ 'watched.csv': WKOP + '2024-01-01,The Raid,2011,\n2024-01-01,Niet precies,2001,\n' }) } finally { zoekNep = null }
+  assert.ok(store.films.get('m222')); assert.equal(store.films.get('m111'), undefined); assert.ok(store.films.get('m333'), 'geen precieze titel: het beste resultaat uit dat jaar');
+});
+
+test('de noodknop gaat om tijdens het importeren: pauze, geen eigen films', async () => {
+  tmdbUit = true; const imp = nieuweImport(collectFilms({ 'watched.csv': WKOP + '2024-01-01,Film Noodknop,1995,\n' }));
+  await assert.rejects(importeer(imp, () => {}), e => e.onderbroken); await new Promise(r => setTimeout(r, 50));
+  assert.equal(flags.tmdbUit, true); await assert.rejects(importeer(imp, () => {}), e => e.onderbroken, 'ook als hij vanzelf verder wil');
+  tmdbUit = flags.tmdbUit = false; T.key = 'server';
+  assert.ok(!store.films.all().some(d => d.t === 'Film Noodknop'));
+});
+
+test('gestopt (uitgelogd, alles gewist) of iemand anders ingelogd: er komt niets meer bij', async () => {
+  const lijst = t => collectFilms({ 'watched.csv': WKOP + Array.from({ length: 9 }, (_, i) => `2024-01-01,${t} ${i},1995,`).join('\n') }), n = t => store.films.all().filter(d => d.t.startsWith(t)).length;
+  const imp = nieuweImport(lijst('Stop')); let k = 0;
+  assert.equal(await importeer(imp, () => { if (++k === 6) imp.stop = true }), null); assert.equal(n('Stop'), 4, 'alleen het deel dat al bewaard was');
+  const b = nieuweImport(lijst('Ander')); await store.wisselNaar('acc-2'); assert.equal(await importeer(b, () => {}), null); assert.equal(n('Ander'), 0);
+  await store.wisselNaar('acc-1'); assert.equal(n('Ander'), 0); assert.equal(n('Stop'), 4);
+});
+
+test('reviews uit de import zijn privé; een review die er al stond, openbaar of niet, blijft staan (S4)', async () => {
   const key = 'm' + idVan('Film R');
   await store.films.put({ key, id: idVan('Film R'), t: 'Film R', rating: 80, logs: [{ d: '2024-08-01', r: 80, rev: 'Mijn openbare review', at: 1, openbaar: true, openbaarGekozen: true }] });
   const kop = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n';
   const dagboek = csv([['2024-08-01', 'Film R', '1970', '', '4', '', '', '2024-08-01'], ['2024-08-02', 'Film S', '1970', '', '3', '', '', '2024-08-02']]);
   await importeer(nieuweImport(collectFilms({ 'diary.csv': dagboek, 'reviews.csv': kop + '2024-08-01,Film R,1970,,4,,Tekst van Letterboxd,,2024-08-01\n2024-08-02,Film S,1970,,3,,Nieuwe review,,2024-08-02' })), () => {});
   const l = store.films.get(key).logs[0];
-  assert.equal(l.rev, 'Tekst van Letterboxd'); assert.equal(l.openbaar, false, 'nieuwe tekst uit de import: privé');
+  assert.equal(l.rev, 'Mijn openbare review'); assert.equal(l.openbaar, true);
   const s = store.films.get('m' + idVan('Film S')).logs[0];
   assert.equal(s.rev, 'Nieuwe review'); assert.notEqual(s.openbaar, true, 'nieuwe kijkbeurt uit de import: privé');
 });

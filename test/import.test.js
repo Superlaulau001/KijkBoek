@@ -1,7 +1,7 @@
 // Tests voor de Letterboxd-import (lezen van CSV en samenvoegen tot films met kijkbeurten).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCSV, collectFilms } from '../src/features/import/logic.js';
+import { parseCSV, collectFilms, readFiles, zonderOpmaak } from '../src/features/import/logic.js';
 import { REVIEW_MAX } from '../src/core/store/servervorm.js';
 
 test('parseCSV: aanhalingstekens, komma\'s en regeleinden in velden', () => {
@@ -37,6 +37,28 @@ test('collectFilms: een lange review blijft heel; alleen boven de grens van de s
   assert.equal(list.find(x => x.name === 'Heat').logs[0].rev.length, REVIEW_MAX);
 });
 
+test('een bestand dat door Excel ging: puntkomma\'s, komma\'s in cijfers en datums als 1-3-2024', () => {
+  const [a, b] = collectFilms({ 'diary.csv': 'Date;Name;Year;Rating;Watched Date\n2-3-2024;Alien, de film;1979;4,5;1-3-2024\n3-3-2024;Heat;1995;4;kapot\n' });
+  assert.deepEqual([a.name, a.logs.map(l => [l.d, l.r])], ['Alien, de film', [['2024-03-01', 90]]]);
+  assert.deepEqual(b.logs.map(l => [l.d, l.r]), [['2024-03-03', 80]], 'de kijkdatum is niet te lezen: dan de dag van invoeren');
+  const [c] = collectFilms({ 'watched.csv': 'Date\tName\tYear\n3/14/2024\tDune\t2021\n' }); assert.deepEqual(c.logs.map(l => l.d), [''], 'onbekende dag, maar de film gaat niet verloren');
+});
+
+test('opmaak uit een Letterboxd-review: weg, en regeleinden blijven', () => {
+  assert.equal(zonderOpmaak('Beter dan <i>Aliens</i>.<br /><br>Tom &amp; Jerry <3 <a href="https://x.nl">hier</a>&#39;s'), "Beter dan Aliens.\n\nTom & Jerry <3 hier's");
+  assert.equal(zonderOpmaak('5 < 6 en a > b, <onbekend> blijft'), '5 < 6 en a > b, <onbekend> blijft'); assert.equal(zonderOpmaak(undefined), '');
+});
+
+test('titels met alleen leestekens zijn verschillende films', () => {
+  assert.deepEqual(collectFilms({ 'watched.csv': 'Date,Name,Year\n2024-01-01,...,2005\n2024-01-02,!!!,2005\n' }).map(x => x.name), ['...', '!!!']);
+});
+
+test('readFiles: de tweede download van een bestand telt ook (diary 2.csv, diary (1).csv)', async () => {
+  const f = (name, inhoud) => ({ name, type: 'text/csv', text: async () => inhoud });
+  assert.deepEqual(Object.keys(await readFiles([f('diary 2.csv', 'a'), f('Ratings (1).csv', 'b'), f('watched-3.csv', 'c'), f('reviews.csv', 'd'), f('foto.png', '')])), ['diary.csv', 'ratings.csv', 'watched.csv', 'reviews.csv']);
+});
+
 test('collectFilms: zonder bruikbare bestanden → null', () => {
   assert.equal(collectFilms({ 'profile.csv': 'Username\nx\n' }), null);
+  assert.equal(collectFilms({ 'diary.csv': 'iets heel anders\nregel\n' }), null, 'wel rijen, geen films');
 });

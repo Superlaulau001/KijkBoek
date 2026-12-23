@@ -1,21 +1,25 @@
-// Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de
-// echte kijkdatum uit diary.csv, met het cijfer, de review en 'herkeken' zoals op Letterboxd. Films die
-// wel als gezien of beoordeeld staan maar niet in het dagboek, krijgen één kijkbeurt op de datum uit Letterboxd.
+// Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de echte kijkdatum uit
+// diary.csv, met het cijfer en de review van Letterboxd. Films die wel als gezien of beoordeeld staan maar niet in het dagboek,
+// krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (voegToe).
+import { flags } from '../../flags.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate, recompute } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
 
+/** Het scheidingsteken: een komma, of een puntkomma of tab als iemand het bestand in Excel opnieuw bewaarde. */
+const scheiding = text => { const kop = text.slice(0, (text + '\n').search(/[\r\n]/)); return [',', ';', '\t'].find(c => kop.includes(c)) || ',' };
+
 /** CSV-tekst → lijst van objecten (kolomnaam → waarde). Kan aanhalingstekens en regeleinden in velden aan. */
 export function parseCSV(text) {
   const rows = []; let row = [], f = '', q = false;
-  text = String(text).replace(/^﻿/, '');
+  text = String(text).replace(/^﻿/, ''); const tussen = scheiding(text);
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++ } else q = false } else f += c }
     else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = '' }
+    else if (c === tussen) { row.push(f); f = '' }
     else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = '' }
     else f += c
   }
@@ -55,9 +59,20 @@ export async function readFiles(fileList) {
     if (/\.zip$/i.test(f.name) || f.type.includes('zip')) {
       const all = await unzipCsv(await f.arrayBuffer());
       for (const n in all) { const parts = n.split('/'), base = parts.pop().toLowerCase(); if (parts.some(x => /^(lists|likes|deleted|orphaned)$/i.test(x))) continue; files[base] = all[n] }
-    } else if (/\.csv$/i.test(f.name)) files[f.name.toLowerCase().replace(/ ?\(\d+\)(?=\.csv$)/, '')] = await f.text();
+    } else if (/\.csv$/i.test(f.name)) files[f.name.toLowerCase().replace(/[ -]?\(?\d+\)?(?=\.csv$)/, '')] = await f.text();   // 'diary 2.csv', 'diary (1).csv'
   }
   return files;
+}
+
+const TEKENS = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' };
+/** In een review op Letterboxd mag opmaak staan (html). Die gaat weg en een regeleinde wordt een echt regeleinde; '<3' blijft gewoon staan. */
+export const zonderOpmaak = s => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*/gi, '\n\n').replace(/<\/?(p|i|b|em|strong|a|blockquote)(\s[^>]*)?>/gi, '')
+  .replace(/&(amp|lt|gt|quot|nbsp|#0?39);/g, (h, k) => TEKENS[k] || "'").replace(/\n{3,}/g, '\n\n').trim();
+
+/** Een datum uit het bestand: 2024-03-01, of 1-3-2024 als Excel hem veranderde. Anders ''. */
+function dagUit(v) {
+  const s = String(v || '').trim(), m = /^(\d\d?)-(\d\d?)-(\d{4})$/.exec(s), dag = m ? [m[3], m[2].padStart(2, '0'), m[1].padStart(2, '0')].join('-') : s;
+  return /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(dag) ? dag : '';
 }
 
 /** CSV-bestanden → films met kijkbeurten [{name, year, logs, rating, seen, wl}], of null als er niets bruikbaars in staat. */
@@ -65,28 +80,28 @@ export function collectFilms(files) {
   const get = n => files[n] ? parseCSV(files[n]) : [];
   const diary = get('diary.csv'), ratings = get('ratings.csv'), watched = get('watched.csv'), reviews = get('reviews.csv'), wl = get('watchlist.csv');
   if (!diary.length && !ratings.length && !watched.length && !wl.length) return null;
-  const F = new Map(), K = r => norm(r.Name) + '|' + (r.Year || '');
+  const F = new Map(), K = r => (norm(r.Name) || r.Name) + '|' + (r.Year || '');   // norm is leeg bij een titel met alleen leestekens
   const film = r => { const k = K(r); let x = F.get(k); if (!x) { x = { name: String(r.Name || '').trim(), year: String(r.Year || '').trim(), logs: [], rating: null, seen: false, wl: 0 }; F.set(k, x) } return x };
   const stars = v => { const n = parseFloat(String(v || '').replace(',', '.')); return n > 0 ? toStep(n * 20) : null };
-  const okD = v => /^\d{4}-\d\d-\d\d$/.test(String(v || '').trim()) ? String(v).trim() : '';
-  const atOf = (v, i) => (Date.parse(okD(v) || '2000-01-01') || 0) + i;
-  diary.forEach((r, i) => { if (!r.Name) return; const d = okD(r['Watched Date']) || okD(r.Date); if (!d) return; film(r).logs.push({ d, r: stars(r.Rating), rev: '', at: atOf(r.Date, i) }) });
+  const atOf = (v, i) => (Date.parse(dagUit(v) || '2000-01-01') || 0) + i;
+  diary.forEach((r, i) => { if (r.Name) film(r).logs.push({ d: dagUit(r['Watched Date']) || dagUit(r.Date), r: stars(r.Rating), rev: '', at: atOf(r.Date, i) }) });   // onleesbare datum: gezien, dag onbekend
   reviews.forEach((r, i) => {
-    if (!r.Name) return; const x = film(r), d = okD(r['Watched Date']), txt = String(r.Review || '').trim(); if (!txt) return;
+    const txt = r.Name ? zonderOpmaak(r.Review) : ''; if (!txt) return; const x = film(r), d = dagUit(r['Watched Date']);
     let l = d ? x.logs.find(o => o.d === d && !o.rev) : null;
     if (!l && !d && x.logs.length) l = [...x.logs].sort(byDate)[x.logs.length - 1];
-    if (!l) { const dd = d || okD(r.Date); if (!dd) return; l = { d: dd, r: stars(r.Rating), rev: '', at: atOf(r.Date, 1e6 + i) }; x.logs.push(l) }
+    if (!l) { l = { d: d || dagUit(r.Date), r: stars(r.Rating), rev: '', at: atOf(r.Date, 1e6 + i) }; x.logs.push(l) }
     l.rev = txt.slice(0, REVIEW_MAX)   // het typveld houdt 1.000 tekens aan, maar een import mag niets afknippen
   });
-  ratings.forEach(r => { if (!r.Name) return; const x = film(r); x.rating = stars(r.Rating); x.rd = okD(r.Date) });
-  watched.forEach(r => { if (!r.Name) return; const x = film(r); x.seen = true; x.wd = okD(r.Date) });
-  wl.forEach(r => { if (!r.Name) return; film(r).wl = Date.parse(okD(r.Date)) || Date.now() });
+  ratings.forEach(r => { if (!r.Name) return; const x = film(r); x.rating = stars(r.Rating); x.rd = dagUit(r.Date) });
+  watched.forEach(r => { if (!r.Name) return; const x = film(r); x.seen = true; x.wd = dagUit(r.Date) });
+  wl.forEach(r => { if (!r.Name) return; film(r).wl = Date.parse(dagUit(r.Date)) || Date.now() });
   let n = 0;
   for (const x of F.values()) {
-    if (!x.logs.length && (x.seen || x.rating)) { const d = x.wd || x.rd; if (d) x.logs.push({ d, r: x.rating, rev: '', at: atOf(d, 2e6 + n++) }) }
+    if (!x.logs.length && (x.seen || x.rating)) { const d = x.wd || x.rd || ''; x.logs.push({ d, r: x.rating, rev: '', at: atOf(d, 2e6 + n++), geenDagboek: true }) }
     if (x.logs.length && x.rating) { x.logs.sort(byDate); x.logs[x.logs.length - 1].r = x.rating }   // je huidige cijfer op Letterboxd
   }
-  return [...F.values()].filter(x => x.name);
+  const uit = [...F.values()].filter(x => x.name);
+  return uit.length ? uit : null;
 }
 
 /** tegelijk: zoekopdrachten tegelijk (via de server precies één bundel van 20: zo min mogelijk aanroepen); pogingen/wacht/maxWacht:
@@ -100,7 +115,7 @@ const onderbroken = () => Object.assign(new Error('onderbroken'), { onderbroken:
 
 async function zoek(params, stop) {
   for (let poging = 1; ; poging++) {
-    if (stop.nu) throw onderbroken();
+    if (stop.nu || stop.weg()) throw onderbroken();
     try {
       // via de server: de ophaaldatum bij TMDB (_at) ook op elke film, zodat de 6-maandenregel daar telt (cache tot 30 dagen)
       const j = await tmdb('/search/movie', params), r = j.results || [];
@@ -108,6 +123,7 @@ async function zoek(params, stop) {
       return r;
     }
     catch (e) {
+      if (e.uit) { stop.nu = true; throw onderbroken() }   // de noodknop ging net om (zie importeer)
       if (e.auth || !e.tijdelijk) throw e;
       // offline (volgens het toestel): na 3 pogingen al pauzeren; de import gaat vanzelf verder als het weer online is
       if (poging >= IMPORT.pogingen || (poging >= 3 && navigator.onLine === false)) { stop.nu = true; throw onderbroken() }
@@ -117,22 +133,28 @@ async function zoek(params, stop) {
   }
 }
 
+/** De film bij TMDB: liefst precies deze titel in dit jaar. Letterboxd en TMDB schelen soms een jaar, dus dan dezelfde titel een jaar
+ *  eerder of later. Pas daarna wat TMDB in dit jaar het beste vindt passen. */
+async function zoekFilm({ name, year }, stop) {
+  const q = { query: name, include_adult: 'false' }, n = norm(name), zelfde = l => n && l.find(m => norm(m.title) === n || norm(m.original_title) === n);
+  const ditJaar = year ? await zoek({ ...q, primary_release_year: year }, stop) : [], raak = zelfde(ditJaar); if (raak) return raak;
+  const rond = (await zoek(q, stop)).filter(m => !year || Math.abs(+(m.release_date || '0').slice(0, 4) - +year) <= 1);
+  return zelfde(rond) || ditJaar[0] || rond[0];
+}
+
 /**
  * Zoek bij elke film het TMDB-id (zonder TMDB: geen id, dan wordt het een eigen film). onStep() na elke film. Een tijdelijke fout wordt
  * eerst opnieuw geprobeerd (onWacht() bij elke nieuwe poging); lukt het een minuut lang niet, dan gooit dit {onderbroken}
- * (zie importeer). Een film die al gekoppeld was (vóór een pauze), wordt niet nog eens gezocht.
+ * (zie importeer). Een film die al gekoppeld was (vóór een pauze), wordt niet nog eens gezocht. weg(): de import hoeft niet meer.
  */
-export async function matchFilms(list, onStep, onWacht) {
-  const useT = T.key && !T.bad, stop = { nu: false, wacht: onWacht };
+export async function matchFilms(list, onStep, onWacht, weg = () => false) {
+  const useT = T.key && !T.bad, stop = { nu: false, wacht: onWacht, weg };
   const match = async x => {
     if (x.id !== undefined) { onStep(); return }
     let id = null;
     if (useT && !T.bad) {
       try {
-        const q = { query: x.name, include_adult: 'false' };
-        let r = x.year ? await zoek({ ...q, primary_release_year: x.year }, stop) : [];
-        if (!r.length) r = (await zoek(q, stop)).filter(m => !x.year || Math.abs(+(m.release_date || '0').slice(0, 4) - +x.year) <= 1);
-        const m = r.find(m => norm(m.title) === norm(x.name) || norm(m.original_title) === norm(x.name)) || r[0];
+        const m = await zoekFilm(x, stop);
         if (m) { id = m.id; if (!META.has(m.id)) remember(m) }
       } catch (e) { if (e.onderbroken) throw e; if (e.auth) keyBad() }
     }
@@ -146,8 +168,10 @@ export async function matchFilms(list, onStep, onWacht) {
 let laatsteEigen = 0;
 const eigenId = () => (laatsteEigen = Math.max(Date.now(), laatsteEigen + 1));   // uniek, ook over meerdere delen heen
 
-/** Een import: de films uit het bestand, hoeveel er al bewaard zijn en wat elk deel opleverde (zo gaat hij na een pauze verder). */
-export const nieuweImport = list => ({ list, klaar: 0, delen: [], eigen: null });
+const wie = () => store.status().gebruiker;
+/** Een import: de films uit het bestand, voor wie, hoeveel er al bewaard zijn en wat elk deel opleverde (zo gaat hij na een pauze verder).
+ *  stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
+export const nieuweImport = list => ({ list, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
 
 /**
  * Zoeken en bewaren, deel voor deel (een film zonder TMDB-id wordt een eigen film); geeft de samenvatting voor het scherm.
@@ -155,13 +179,17 @@ export const nieuweImport = list => ({ list, klaar: 0, delen: [], eigen: null })
  * Gooit {onderbroken} als er ook na een minuut geen verbinding is: wat bewaard is, blijft staan en importeer(imp) gaat later
  * verder waar hij was. Wordt de app halverwege gesloten, dan staat wat al bewaard was gewoon in je films, en nog eens
  * importeren voegt de rest toe (geen dubbele kijkbeurten, geen tweede eigen film). Gooit ook als bewaren mislukt.
+ * → null als de import gestopt is of er intussen iemand anders is ingelogd: dan wordt er niets meer bewaard.
  */
 export async function importeer(imp, onStep, onWacht) {
+  const weg = () => imp.stop || wie() !== imp.voor;
   imp.eigen = imp.eigen || eigenFilms();
   while (imp.klaar < imp.list.length) {
+    if (flags.tmdbUit) throw onderbroken();   // noodknop: wachten, geen eigen films maken van wat we nu niet kunnen opzoeken
     const deel = imp.list.slice(imp.klaar, imp.klaar + IMPORT.deel);
-    await matchFilms(deel, onStep, onWacht);
-    imp.delen.push(await bewaarDeel(deel, imp.eigen));
+    try { await matchFilms(deel, onStep, onWacht, weg) } catch (e) { if (!weg()) throw e }
+    const uit = weg() ? null : await bewaarDeel(deel, imp.eigen, weg); if (!uit) return null;
+    imp.delen.push(uit);
     imp.klaar += deel.length;
   }
   return samenvatting(imp.list, imp.delen);
@@ -174,29 +202,52 @@ function eigenFilms() {
   return m;
 }
 
-async function bewaarDeel(list, eigen) {
-  const out = new Map(); let own = 0;
-  for (const x of list) {
-    const custom = x.id == null; if (custom) { own++; x.id = eigen.get(norm(x.name)) ?? eigenId() }
-    const key = keyOf(x.id);
-    let d = out.get(key);
-    if (!d) { const ex = store.films.get(key); d = ex ? JSON.parse(JSON.stringify(ex)) : { key, id: x.id, t: String(x.name).slice(0, 300), custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
-    // een review uit de import is altijd eerst privé (fase 2, S4), ook als hij een openbare review vervangt
-    for (const l of x.logs) { const same = d.logs.find(o => o.d === l.d); if (same) { if (l.r) same.r = l.r; if (l.rev && l.rev !== same.rev) { same.rev = l.rev; same.openbaar = false } } else d.logs.push({ d: l.d, r: l.r, rev: l.rev, at: l.at }) }
-    if (d.logs.length) { d.watch = false; delete d.watchAt } else if (x.wl) { d.watch = true; d.watchAt = d.watchAt || x.wl }
-    recompute(d); d.upd = Date.now();
+/**
+ * Film x uit het bestand bij document d zetten. Wat er al stond blijft staan: een cijfer of review uit het bestand komt alleen waar nog niets
+ * stond (nog eens importeren zou anders je eigen aanpassingen terugzetten). Elke kijkbeurt die er al was telt hooguit één keer mee: twee keer
+ * dezelfde film op één dag blijven er twee. Stond er alleen een cijfer zonder datum (Start, Snel raten), dan krijgt dat de laatste kijkdatum.
+ * Alleen 'gezien' op Letterboxd (niet in het dagboek) is geen extra kijkbeurt als je hem in Fillem al gezien had.
+ */
+function voegToe(d, x) {
+  const vrij = new Set(d.logs), nieuw = !d.logs.length, uitBestand = new Set(), kies = f => [...vrij].find(f), laatst = [...x.logs].sort(byDate).at(-1);
+  for (const l of x.logs) {
+    let o = kies(o => o.d === l.d) || (l === laatst && kies(o => !o.d && !o.rev)) || (l.geenDagboek && [...vrij].sort(byDate).at(-1));
+    if (o) vrij.delete(o); else d.logs.push(o = { d: l.d, r: l.r, rev: l.rev, at: l.at });
+    uitBestand.add(o); o.d = o.d || l.d;
+    if (l.r && !o.r) o.r = l.r;
+    if (l.rev && !o.rev) { o.rev = l.rev; o.openbaar = false }   // een review uit de import is altijd eerst privé (fase 2, S4)
   }
-  const docs = [...out.values()].filter(d => d.logs.length || d.watch);
-  await store.films.putMany(docs); store.askPersist();
+  // Kijklijst: zoals op Letterboxd, ook een film die je nog eens wilt zien. Niet als je hem daarna in Fillem al zag.
+  const alGezien = d.logs.some(o => !uitBestand.has(o) && (o.d ? Date.parse(o.d) : o.at || 0) >= x.wl);
+  if (x.wl && !alGezien) { d.watchAt = (d.watch && d.watchAt) || x.wl; d.watch = true } else if (nieuw && d.logs.length) { d.watch = false; delete d.watchAt }
+  recompute(d); d.upd = Date.now();
+}
+
+/** Een deel bewaren. Opbouwen gebeurt pas als het bewaren aan de beurt is, dus met de nieuwste stand (de sync kan net iets binnengehaald hebben). */
+async function bewaarDeel(list, eigen, weg) {
+  let docs = null, own = 0;
+  await store.films.putMany(() => {
+    if (weg()) return [];
+    const out = new Map();
+    for (const x of list) {
+      const custom = x.id == null; if (custom) { own++; x.id = eigen.get(norm(x.name)) ?? eigenId() }
+      const key = keyOf(x.id); let d = out.get(key);
+      if (!d) { const er = store.films.get(key); d = er ? store.films.kopie(er) : { key, id: x.id, t: String(x.name).slice(0, 300), custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
+      voegToe(d, x);
+    }
+    return docs = [...out.values()].filter(d => d.logs.length || d.watch);
+  });
+  if (!docs) return null;
+  store.askPersist();
   return { gezien: docs.filter(d => d.logs.length).map(d => d.key), kijk: docs.filter(d => d.watch).map(d => d.key), own };
 }
 
 /** Samenvatting voor het scherm (over alle delen; een film die in twee delen zat, telt één keer). */
 function samenvatting(list, delen) {
-  const lg = list.flatMap(x => x.logs).map(l => l.d).sort();
-  const gezien = new Set(delen.flatMap(d => d.gezien)), kijk = new Set(delen.flatMap(d => d.kijk).filter(k => !gezien.has(k)));
+  const lg = list.flatMap(x => x.logs), dag = lg.map(l => l.d).filter(Boolean).sort();
+  const gezien = new Set(delen.flatMap(d => d.gezien)), kijk = new Set(delen.flatMap(d => d.kijk).filter(k => store.films.get(k)?.watch));
   return {
-    films: gezien.size, logs: lg.length, from: (lg[0] || '').slice(0, 4), to: (lg[lg.length - 1] || '').slice(0, 4),
+    films: gezien.size, logs: lg.length, from: (dag[0] || '').slice(0, 4), to: (dag[dag.length - 1] || '').slice(0, 4),
     revs: list.reduce((s, x) => s + x.logs.filter(l => l.rev).length, 0), watch: kijk.size, own: delen.reduce((s, d) => s + d.own, 0)
   };
 }

@@ -1,6 +1,6 @@
 {
   "kop": "Switching from Letterboxd",
-  "uitleg": "Export your data on letterboxd.com (Settings, Data, Export your data) and choose the ZIP file or the separate CSV files here. Your watch dates, ratings, reviews, rewatches and watchlist come over exactly as they are on Letterboxd.",
+  "uitleg": "Export your data on letterboxd.com (Settings, Data, Export your data) and choose the ZIP file or the separate CSV files here. Your watch dates, ratings, reviews and watchlist come over exactly as they are on Letterboxd. Anything you already filled in on {app} stays as it is.",
   "knop": "Import from Letterboxd",
   "titel": "Importing from Letterboxd",
   "koppelen": "Matching films: {done} of {total}",
@@ -17,6 +17,7 @@
   "eigen": { "one": "1 film wasn't found. It was added as your own film.", "other": "{n} films weren't found. They were added as your own films." },
   "klaar": "Done",
   "bezig": "An import is already running",
+  "nuNiet": "Importing isn't possible right now. Please try again later.",
   "zipInflate": "Unzip the file first and choose the CSV files",
   "zipLezen": "I can't read this ZIP file",
   "geenGegevens": "No Letterboxd data found. Choose the ZIP file or diary.csv.",

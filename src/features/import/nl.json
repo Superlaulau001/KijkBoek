@@ -1,6 +1,6 @@
 {
   "kop": "Overstappen van Letterboxd",
-  "uitleg": "Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews, herkeken films en kijklijst komen erin zoals ze op Letterboxd staan.",
+  "uitleg": "Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews en kijklijst komen erin zoals ze op Letterboxd staan. Wat je in {app} al had ingevuld, blijft staan.",
   "knop": "Importeren uit Letterboxd",
   "titel": "Letterboxd importeren",
   "koppelen": "Films koppelen: {done} van {total}",
@@ -17,6 +17,7 @@
   "eigen": { "one": "1 film werd niet gevonden. Die staat erin als eigen film.", "other": "{n} films werden niet gevonden. Die staan erin als eigen film." },
   "klaar": "Klaar",
   "bezig": "Er loopt al een import",
+  "nuNiet": "Importeren kan nu even niet. Probeer het later nog eens.",
   "zipInflate": "Pak het ZIP-bestand eerst uit en kies de CSV-bestanden",
   "zipLezen": "Dit ZIP-bestand kan ik niet lezen",
   "geenGegevens": "Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.",
