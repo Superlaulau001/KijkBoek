@@ -38,7 +38,7 @@
   "favAan": "Toegevoegd aan je favorieten",
   "favUit": "Uit je favorieten gehaald",
   "mijlpaal": "Mijlpaal: {m}",
-  "melding": { "bijgewerkt": "Cijfer bijgewerkt", "vanKijklijst": "Opgeslagen, en van je kijklijst gehaald", "opgeslagen": "Opgeslagen in logboek", "datum": "Datum bijgewerkt", "review": "Review opgeslagen", "openbaar": "Je review is nu openbaar", "prive": "Je review is nu alleen voor jou" },
+  "melding": { "bijgewerkt": "Cijfer bijgewerkt", "vanKijklijst": "Opgeslagen, en van je kijklijst gehaald", "opgeslagen": "Opgeslagen in je dagboek", "datum": "Datum bijgewerkt", "review": "Review opgeslagen", "openbaar": "Je review is nu openbaar", "prive": "Je review is nu alleen voor jou" },
   "kijkbeurtWeg": "Kijkbeurt verwijderd",
   "filmWeg": "Film verwijderd",
   "toevoegenTitel": "Film toevoegen",

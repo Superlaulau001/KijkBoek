@@ -43,7 +43,7 @@
     "nl": "Nederlands",
     "en": "English"
   },
-  "taalUitleg": "Automatisch volgt de taal van je telefoon (nu: {taal}).",
+  "taalUitleg": "Automatisch volgt de taal van je toestel (nu: {taal}).",
   "aantalGekozen": {
     "one": "1 gekozen",
     "other": "{n} gekozen"

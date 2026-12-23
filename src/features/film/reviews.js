@@ -9,7 +9,7 @@ import { T, isTmdb, tmdb } from '../../core/tmdb/client.js';
 import { keyBad } from '../../core/tmdb/meta.js';
 import { topS, drawTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
-import { samenvoegen } from './reviewbronnen.js';
+import { samenvoegen, zonderOpmaak } from './reviewbronnen.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { onderFilm, meerOnderFilm } from '../reviews/logic.js';
 import { reviewVanAnder } from '../reviews/screen.js';
@@ -26,7 +26,7 @@ const REV = new Map();   // film-id -> {items, page, pages, total, busy, err, op
 function revText(s) {
   const doc = new globalThis.DOMParser().parseFromString(String(s || '').replace(/<br\s*\/?>/gi, '\n'), 'text/html');
   doc.querySelectorAll('script, style').forEach(e => e.remove());
-  return (doc.body.textContent || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return zonderOpmaak((doc.body.textContent || '').replace(/\r/g, '')).replace(/\n{3,}/g, '\n\n').trim();
 }
 
 async function loadReviews(id, page) {

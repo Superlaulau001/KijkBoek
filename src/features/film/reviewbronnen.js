@@ -1,6 +1,15 @@
-// Reviews uit meerdere bronnen, in een vaste volgorde: eerst van gebruikers van de app, daarna van TMDB.
-// Nu: jouw eigen reviews (uit je kijkbeurten) en TMDB. Fase 2 zet hier 'gebruikers' tussen (reviews van anderen,
-// met melden/blokkeren/filter; zie docs/roadmap.md). Puur: geen DOM en geen opslag, zodat het te testen is.
+// Reviews uit meerdere bronnen, in een vaste volgorde: jouw eigen (uit je kijkbeurten), dan die van andere gebruikers (vlag `reviews`), daarna TMDB.
+// Puur: geen DOM en geen opslag, zodat het te testen is.
+
+// Schrijvers op TMDB maken hun tekst op met sterretjes en streepjes (Markdown). Zonder lookbehind: iOS 16.0 tot 16.3 kent dat niet, en laadt dan het hele bestand niet.
+const paar = (teken, ander) => new RegExp(`(^|[\\s(\\["'“‘>${ander}-])(\\${teken}{1,3})([^\\s${teken}](?:[^\\n${teken}]*[^\\s${teken}])?)\\2(?=$|[\\s)\\]"'”’.,:;!?${ander}-])`, 'gm');
+const STER = paar('*', '_'), STREEP = paar('_', '*');
+/** Tekst zonder opmaaktekens: '_**Mooi**_' → 'Mooi', en geen '#' of '>' vooraan een regel. '5 * 3', 'F**k' en 'naam_met_streepjes' blijven zoals ze zijn. */
+export function zonderOpmaak(tekst) {
+  let t = tekst, oud;
+  do { oud = t; t = t.replace(STER, '$1$3').replace(STREEP, '$1$3') } while (t !== oud);
+  return t.replace(/^(?:#{1,6}\s+|>\s?)/gm, '');
+}
 
 /** De vaste volgorde van de bronnen. */
 export const BRONNEN = ['eigen', 'gebruikers', 'tmdb'];

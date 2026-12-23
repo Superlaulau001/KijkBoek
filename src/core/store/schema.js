@@ -22,7 +22,7 @@ export const STORES = {
   prefs: { keyPath: 'id', indexes: [['user_name', ['user_id', 'name'], { unique: true }], ['dirty', 'dirty']] },
   meta: { keyPath: 'id', indexes: [] }   // TMDB-cache: geen eigen gegevens, nooit gesynchroniseerd
 };
-/** De stores met eigen gegevens (worden later gesynchroniseerd). */
+/** De stores met eigen gegevens (gaan met de sync naar je account). */
 export const EIGEN = ['films_v3', 'logs', 'lists', 'prefs'];
 
 /** Maakt ontbrekende stores en indexen aan (alleen binnen een upgrade-transactie). */

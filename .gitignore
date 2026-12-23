@@ -34,6 +34,6 @@ ios/App/App/public/
 # snapshots van de Playwright-browsertool (kunnen persoonsgegevens bevatten)
 .playwright-mcp/
 
-# gemaakt door tools/filmlijst.mjs (vóór dev/build en maandelijks in GitHub Actions), niet bewaren
+# filmlijst van vóór december 2026 (zoeken gaat nu via de server); een oude kopie hoort niet in git
 public/films.json
 public/films.json.tmp

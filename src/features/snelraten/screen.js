@@ -1,4 +1,4 @@
-// Snel raten: de kaartenstapel (eigen laag #swipe over de app) en de knop op Start.
+// Snel raten: de kaartenstapel (eigen laag #swipe over de app).
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { IMG } from '../../core/tmdb/images.js';

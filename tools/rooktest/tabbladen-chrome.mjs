@@ -64,9 +64,11 @@ export const NAAR_INLOGGEN = `await tot(()=>!$('#poort').hidden&&$('#poort .welk
 /** Chrome starten. vlaggen: zo staan ze op afstand ([{naam, aan}], tabel app_vlaggen). → {opstelling, sluit} */
 export async function startChrome(url, { vlaggen = [] } = {}) {
   const poort = 20000 + (process.pid + 997 * gestart++) % 20000, dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
-  // de laatste drie: anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop
+  // de drie met 'disable-back…' en 'disable-render…': anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop.
+  // host-resolver-rules: Chrome kan alleen bij deze computer. Glipt er een verzoek langs de nabootsing (de service worker, Chrome zelf), dan gaat het niet naar TMDB of Supabase.
   const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844',
-    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' }); sluitMee(ch);
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE *.localhost, EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' }); sluitMee(ch);
   let info; for (let i = 0; i < 240 && !info; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json() } catch { await sleep(250) } }   // tot een minuut: op een drukke computer start Chrome traag
   if (!info) { ch.kill(); throw new Error('Chrome kwam niet op gang') }
   const ws = new WebSocket(info.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r });

@@ -1,7 +1,7 @@
-// Reviews uit meerdere bronnen: eerst jouw eigen (uit je kijkbeurten), straks andere gebruikers, daarna TMDB.
+// Reviews uit meerdere bronnen: eerst jouw eigen (uit je kijkbeurten), dan andere gebruikers, daarna TMDB.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BRONNEN, eigenReviews, samenvoegen } from '../src/features/film/reviewbronnen.js';
+import { BRONNEN, eigenReviews, samenvoegen, zonderOpmaak } from '../src/features/film/reviewbronnen.js';
 
 test('vaste volgorde van de bronnen: app-gebruikers eerst, TMDB als laatste', () => {
   assert.deepEqual(BRONNEN, ['eigen', 'gebruikers', 'tmdb']);
@@ -43,4 +43,13 @@ test('samenvoegen: lege of ontbrekende bronnen', () => {
   assert.deepEqual(samenvoegen({}), []);
   assert.deepEqual(samenvoegen(null), []);
   assert.deepEqual(samenvoegen({ eigen: [], tmdb: [{ c: 't' }] }).map(r => r.bron), ['tmdb']);
+});
+
+test('reviews van TMDB: opmaaktekens weg, gewone sterretjes en streepjes blijven', () => {
+  const proef = [
+    ['_**Finding enlightenment…**_', 'Finding enlightenment…'], ['Dit is **heel** goed.', 'Dit is heel goed.'], ['Een *mooie* film, echt *waar*!', 'Een mooie film, echt waar!'], ['***alles***', 'alles'],
+    ['**vet met *schuin* erin**', 'vet met schuin erin'], ['Cijfer: 56/100', 'Cijfer: 56/100'], ['5 * 3 * 2 = 30', '5 * 3 * 2 = 30'], ['naam_met_streepjes en a*b*c', 'naam_met_streepjes en a*b*c'],
+    ['https://voorbeeld.test/een_twee_drie', 'https://voorbeeld.test/een_twee_drie'], ['****', '****'], ['## Kop\ntekst', 'Kop\ntekst'], ['> citaat', 'citaat'], ['*** drie sterren', '*** drie sterren'], ['F**k dit', 'F**k dit'], ['F**k en sh**', 'F**k en sh**'], ['**** van de *****', '**** van de *****'] ];
+  for (const [van, naar] of proef) assert.equal(zonderOpmaak(van), naar, van);
+  const begin = performance.now(); zonderOpmaak('Een *woord* en _nog een_ **stuk** tekst. '.repeat(2000)); assert.ok(performance.now() - begin < 1000, 'ook bij een heel lange review vlot');
 });

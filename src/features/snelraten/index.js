@@ -1,4 +1,4 @@
-// Feature snel raten: swipe door bekende films (knop in de balk van Ontdek, eigen laag #swipe).
+// Feature snel raten: swipe door bekende films (eigen laag #swipe; sinds 13.6 zonder eigen knop, zie docs/later.md).
 import './style.css';
 import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };

@@ -2,7 +2,7 @@
 // - Hooguit `max` aanvragen tegelijk, voor de hele app (import, filmrij, planken samen).
 // - Antwoordt TMDB met 429 ('te veel aanvragen'), dan wachten alle aanvragen even (Retry-After, anders
 //   1, 2, 4 s) en probeert hij het opnieuw, hooguit `pogingen` keer. TMDB vraagt dat expliciet:
-//   "respect the 429" (limiet ±40 per seconde; straks via de Edge Function gedeeld door alle gebruikers).
+//   "respect the 429" (limiet ±40 per seconde; via de Edge Function gedeeld door alle gebruikers).
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 

@@ -29,6 +29,11 @@ test('een lijst hernoemen: komen er intussen titels of posters binnen, dan staat
   dispatch('lren'); dispatch('lren'); assert.match(html(), /id="ln"[^>]*value="Zomer"/, 'dicht en weer open: opnieuw beginnen');
 });
 
+test('Instellingen: de technische regel over het scherm staat er alleen tijdens het testen (flags.meten)', () => {
+  const was = flags.meten, regel = />Scherm</; flags.meten = true; show({ k: 'settings' }); assert.match(html(), regel); closeSheet();
+  flags.meten = false; show({ k: 'settings' }); assert.doesNotMatch(html(), regel); assert.match(html(), />Opslag</); flags.meten = was;
+});
+
 test('een nieuwe lijst: ook dan blijft de naam staan', () => {
   show({ k: 'lmake' }); typ('ln', 'Met opa & oma'); keepTop(); assert.match(html(), /id="ln"[^>]*value="Met opa &amp; oma"/);
 });

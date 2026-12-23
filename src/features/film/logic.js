@@ -82,7 +82,7 @@ export function haalBij(c) {
 export function cur() { const d = topS(); return d && d.k === 'film' ? d.cur : null }
 
 const releaseSources = [];
-/** Een feature die bioscoopdatums kent (Start: 'Binnenkort', Zoeken: filter 'Binnenkort') meldt zich hier. */
+/** Een feature die bioscoopdatums kent (Zoeken: filter 'Binnenkort') meldt zich hier. */
 export const registerReleaseDate = fn => { releaseSources.push(fn); };
 /** Nederlandse bioscoopdatum als de film nog moet uitkomen, anders ''. */
 export function soonDate(id) {

@@ -1,5 +1,5 @@
 // Alleen voor de ontwikkelaar (flags.devBackup): backup maken en terugzetten, om gegevens tussen
-// testversies over te zetten. Gebruikers maken nooit zelf een backup (alles gaat straks via je account).
+// testversies over te zetten. Gebruikers maken nooit zelf een backup (alles staat op hun account).
 import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { keyOf } from '../../core/films.js';
 import { toStep, today } from '../../core/format.js';

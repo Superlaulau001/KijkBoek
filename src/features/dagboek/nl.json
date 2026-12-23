@@ -1,6 +1,6 @@
 {
   "zonderDatum": "Zonder datum",
-  "logboek": "Logboek {y}",
+  "logboek": "Dagboek {y}",
   "keerGekeken": { "one": "1 keer gekeken", "other": "{n} keer gekeken, van eerst naar laatst" },
   "nietsGelogd": "Niets gelogd in {y}",
   "nietsGelogdUitleg": "Films die je in dit jaar hebt gezien, verschijnen hier.",
