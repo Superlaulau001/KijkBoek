@@ -48,7 +48,7 @@
     "naam-te-vroeg": "You changed your username recently. You can change it again 30 days after the last time.",
     "al-profiel": "You already have a profile.",
     "geen-profiel": "You don't have a profile yet.",
-    "weergavenaam": "Choose a name of 1–40 characters, without offensive words.",
+    "weergavenaam": "Choose a name of 1–40 characters, without offensive words and not the name of the app.",
     "bio": "This text isn't allowed: it contains an offensive word.",
     "verborgen": "Your profile was hidden after reports and is being reviewed. You can change your name, bio and username again once that's done.",
     "niet-beschikbaar": "Profiles aren't available yet.",

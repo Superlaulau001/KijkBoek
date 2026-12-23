@@ -18,7 +18,7 @@ function lijstUitSql(naam) {
 }
 
 test('woordfilter: app en server hebben dezelfde lijsten', () => {
-  const paren = { overal: 'OVERAL', heel: 'HEEL', voor: 'VOOR', achter: 'ACHTER', uitgang: 'UITGANG', uitzondering: 'UITZONDERING' };
+  const paren = { overal: 'OVERAL', heel: 'HEEL', voor: 'VOOR', achter: 'ACHTER', uitgang: 'UITGANG', uitzondering: 'UITZONDERING', gewoon: 'GEWOON' };
   for (const [sqlNaam, jsNaam] of Object.entries(paren)) {
     assert.deepEqual([...lijstUitSql(sqlNaam)].sort(), [...LIJSTEN[jsNaam]].sort(), `${sqlNaam} (${laatste}) = ${jsNaam}`);
   }
@@ -26,7 +26,8 @@ test('woordfilter: app en server hebben dezelfde lijsten', () => {
 
 test('woordfilter: gewone tekst heel, ook wat op een scheldwoord lijkt', () => {
   for (const t of ['Hoera, weekend!', 'Kankeronderzoek is mijn werk', 'Lichtjes flikkeren', 'Flikkering in beeld', 'Nazir', 'Yoshitaka',
-    'Ik heb kanker overleefd', 'Shitake-paddenstoel']) {
+    'Ik heb kanker overleefd', 'Shitake-paddenstoel', 'Knikkers', 'Een knikkerbaan', 'verknikkerd', 'Mongools restaurant', 'De Mongoolse steppe',
+    'They sniggered']) {
     assert.equal(maskeer(t), t, t); assert.equal(heeftScheldwoord(t), false, t);
   }
 });
@@ -36,4 +37,7 @@ test('woordfilter: echte scheldwoorden gemaskeerd', () => {
   assert.equal(maskeer('teringzooi!'), 't•••••••••!');
   assert.equal(maskeer('shit_happens'), 's•••_happens');
   assert.equal(maskeer('motherfucker'), 'm•••••••••••');
+  assert.equal(maskeer('Wat een kút-film, KÚT'), 'Wat een k••-film, K••', 'een accent helpt niet');
+  assert.equal(maskeer('ku\u0301t'), 'k••', 'ook niet als los teken achter de letter');
+  assert.equal(maskeer('knikkers en nikkers'), 'knikkers en n••••••', 'naast een gewoon woord telt het gewoon');
 });
