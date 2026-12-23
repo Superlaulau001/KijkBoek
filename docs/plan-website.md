@@ -81,7 +81,7 @@ Gemaakt op 22 december 2026.
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
 | 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
-| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). De schermen zelf keurt Laurens nog goed (stap 5). |
+| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). Alle schermen zijn goedgekeurd, behalve Ontdek: die krijgt een beter ontwerp. |
 | 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
 
@@ -214,7 +214,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 5. Schetsen voor een groot scherm (middel)
 
-**Klaar om te kiezen (23 december 2026).** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
+**Goedgekeurd op 23 december 2026, behalve Ontdek.** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
 
 In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. **Laurens koos A** (23 december 2026), en die zit in de app. Van B is er alleen een foto.
 
@@ -230,11 +230,12 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 | Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
+- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. De opdracht staat in [prompt-website.md](prompt-website.md).
 - **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
 
 ### 6. De indeling bouwen (groot)
 
-**Gebouwd (23 december 2026, versie 13.16), nog niet goedgekeurd.** Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
+**Gebouwd (23 december 2026, versie 13.16) en goedgekeurd, behalve Ontdek.** Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
 
 - **Op een telefoon en in de iOS-app verandert er niets.** Nagemeten: 38 schermen op drie telefoonmaten zijn gelijk aan de vorige versie. Eén ding is ook daar beter: de lege plek na elke 32 films op Profiel is weg, want lange lijsten worden nu in blokken van 24 getekend.
 - **Muis en toetsenbord:** je ziet waar je muis op staat, rijen hebben pijlen, en je kunt meteen rollen zonder eerst te klikken. Alles werkt ook met alleen het toetsenbord.
@@ -278,7 +279,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 
 **Klaargezet (23 december 2026).** Alles hieronder staat nog uit, dus de app doet nog precies wat hij deed.
 
-- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Er zijn drie ontwerpen; het eerste is gebouwd. Kies in [ontwerp/website](ontwerp/website/README.md).
+- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Laurens koos A, het vel postzegels (23 december 2026). Gebouwd, maar de vlag staat nog uit.
 - **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
 - **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
 - **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
@@ -306,7 +307,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
-- [ ] Welkomstpagina: gebouwd (23 december 2026), Laurens kiest nog. De knop naar de App Store komt erbij zodra de app daar staat.
+- [ ] Welkomstpagina: A gekozen en gebouwd (23 december 2026); `welkom` moet nog aan. De knop naar de App Store komt erbij zodra de app daar staat.
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
@@ -332,6 +333,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - **Een eigen weg naar de gegevens.** De functie `tmdb` werkt alleen met een account, en `ontdek()` ook. Dat blijft zo. Er komt een kleine leesfunctie bij, voor gepubliceerde makers en filmhuizen en voor films die al in onze cache staan. Anders kan een bot via ons heel TMDB opvragen. Dit gaat eerst naar het testproject, met jouw akkoord.
 - **Regels van TMDB:** niets langer dan 6 maanden bewaren, en de noodknop `tmdbUit` zet ook de pagina's met gewone films uit. AI-bots weren we, want hun gegevens mogen niet voor AI gebruikt worden. Google mag gewone films pas vinden als TMDB dat goed vindt.
 - Eerst weer schetsen, voor telefoon en laptop. Jij kiest.
+- **Uitgezocht bij Cloudflare (uit hun uitleg, 23 december 2026; nog niet geprobeerd):** `assets.run_worker_first` in `wrangler.jsonc` mag een lijst adressen zijn (`["/film/*", "/persoon/*"]`, met `!` voor uitzonderingen), dus servercode draait alleen daar. Met `HTMLRewriter` zet je titel, omschrijving en voorbeeldbeeld in de pagina. `caches.default` bewaart antwoorden per datacentrum. Gratis: 100.000 verzoeken per dag en 10 ms rekentijd per verzoek.
+- **Universal links** (een link opent de iPhone-app) vragen een bestand `apple-app-site-association` en een betaald Apple-account. Dat kan later.
 - **Klaar als** een link in WhatsApp een voorbeeld met titel en beeld geeft, iemand zonder account de pagina ziet, en jij er ingelogd meteen de app mee opent.
 
 ## Wat Laurens zelf moet doen
@@ -443,8 +446,8 @@ Bekeken op 22 december 2026.
 
 **C. Groot scherm**
 
-- [ ] 5 Schetsen. Film openen: A gekozen (23 december 2026). Per scherm nog te kiezen: [ontwerp/website](ontwerp/website/README.md)
-- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); wacht op jouw keuze per scherm
+- [ ] 5 Schetsen. Film openen: A gekozen (23 december 2026). Alle schermen goed, behalve Ontdek: [ontwerp/website](ontwerp/website/README.md)
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); goedgekeurd, behalve Ontdek
 
 **D, E en F**
 

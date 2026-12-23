@@ -63,6 +63,7 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 ```
 
 - Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- **Oud naast nieuw:** maak met `breed.mjs … --soort=png` foto's van twee versies in twee mappen, en tel met `node tools/rooktest/pixels.mjs <map oud> <map nieuw>` per foto hoeveel beeldpunten er verschillen.
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
