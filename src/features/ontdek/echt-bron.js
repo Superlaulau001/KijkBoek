@@ -10,20 +10,21 @@ import { maakGeduld } from '../../core/geduld.js';
 import { lang, t } from '../../core/i18n/index.js';
 import { META, want } from '../../core/tmdb/meta.js';
 
-/** Minder filmhuizen dan dit is geen straat: dan nog niet tonen. */
-export const MIN_HUIZEN = 3;
+/** Minder filmhuizen dan dit is geen straat, en minder makers met een film geen pagina (de maker van de week telt mee): dan nog niet tonen. */
+export const MIN_HUIZEN = 3, MIN_MAKERS = 4;
 /** Na zo lang (ms) opnieuw ophalen als je Ontdek opent. Na een fout eerder, en steeds een beetje later (core/geduld.js). */
 export const VERS_MS = 10 * 60e3, FOUT_MS = 60e3;
 
 export const echtAan = () => !!(flags.ontdekNieuw && flags.accounts && onthoudenAccount());
 const data = () => (echtAan() ? bekendOntdek()?.data : null);
-/** Is er genoeg om te laten zien: een maker van de week en een straat? */
-export const klaar = () => { const d = data(); return !!d && !!weekVan(d) && d.huizen.length >= MIN_HUIZEN };
+/** Is er genoeg om te laten zien: een maker van de week, en daaronder andere makers (of met flags.filmhuizen een straat)? */
+export const klaar = () => { const d = data(); return !!d && !!weekVan(d) && (flags.filmhuizen ? d.huizen.length >= MIN_HUIZEN : metFilm(d).length >= MIN_MAKERS) };
 
 const zeg = x => (x ? x[lang()] ?? x.nl ?? '' : '');
 const maandagVan = dag => { const d = toDate(dag); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) };
 const straks = (d, vandaag) => d.vertoningen.filter(v => v.datum >= vandaag);   // staan al op volgorde
 const filmsVan = (d, id) => d.films.filter(f => f.maker_id === id);
+const metFilm = d => d.makers.filter(m => filmsVan(d, m.id).length);
 const weekVan = d => (d.week && d.makers.some(m => m.id === d.week.maker_id) && filmsVan(d, d.week.maker_id).length ? d.week : null);
 
 const filmVorm = f => ({ id: f.id, titel: f.titel, min: f.minuten, zin: zeg(f.zin), beeld: beeldAdres(f.beeld), link: f.link || '' });
@@ -46,7 +47,7 @@ export function haal(vandaag = appDay()) {
   const klas = (d.klas?.maker_ids || []).map(mens).filter(x => x && filmsVan(d, x.id).length);
   return {
     echt: true, straat: { leeg: new URL('./beeld/leeg-aan.webp', import.meta.url).href, leegDonker: new URL('./beeld/leeg-uit.webp', import.meta.url).href }, huizen, agenda,
-    makers: agenda.map(h => h.maker).filter((x, i, l) => l.findIndex(y => y.id === x.id) === i),
+    makers: flags.filmhuizen ? agenda.map(h => h.maker).filter((x, i, l) => l.findIndex(y => y.id === x.id) === i) : metFilm(d).map(x => makerVorm(x, filmsVan(d, x.id)[0])),
     week: { maker, omslag: beeldAdres(m.foto), over: zeg(m.over), huis: eerst, loopt: w.maandag === maandagVan(vandaag), echt: true,
       vragen: (m.vragen || []).map(q => ({ vraag: zeg(q.vraag), antwoord: zeg(q.antwoord), tmdb: q.tmdb_id || 0 })) },
     klas: { jaar: d.klas?.jaar, kop: t('ontdek.klasKop', { n: klas.length }), mensen: klas.map(x => { const f = filmsVan(d, x.id)[0]; return { id: x.id, naam: `${x.voornaam} ${x.achternaam}`, film: f.titel, zin: zeg(f.zin), foto: beeldAdres(x.foto_klein || x.foto) } }) }

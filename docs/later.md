@@ -83,7 +83,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Omzetcode v2 → v3 (`core/store/migrate.js`, de v2-tak in `local.js`, `archief.js`, `kb-v3-sinds`) pas weghalen als geen toestel meer de oude app heeft: ruim na stap 11 en na de overstap naar accounts (adopt in fase 1). Ook de rooktest-modus `--v2` kan dan weg.
 - Features passen filmdocumenten nog direct aan (`d.logs.push`, `d.logs[i] = …`) en roepen daarna `store.films.put(d)` aan; de store zoekt zelf uit welke kijkbeurten nieuw, gewijzigd of weg zijn. Later eventueel een eigen API (`store.logs.put/remove`), zodat dat vergelijken niet meer nodig is.
 - Lijsten worden nu gesorteerd op `created_at` (nieuwste eerst). Lijsten uit een backup-import komen daardoor op hun oorspronkelijke datum te staan, niet meer achteraan.
-- ~~Reserve-opslag (localStorage, alleen als IndexedDB niet werkt): een schrijfactie over meerdere stores kan halverwege mislukken (opslag vol), zonder transactie zoals in IndexedDB. Zeldzaam; bij de sync opnieuw bekijken.~~ Gedaan (23 december, 13.22): alles of niets (`core/store/ruimte.js`).
+- ~~Reserve-opslag (localStorage, alleen als IndexedDB niet werkt): een schrijfactie over meerdere stores kan halverwege mislukken (opslag vol), zonder transactie zoals in IndexedDB. Zeldzaam; bij de sync opnieuw bekijken.~~ Gedaan (23 december, 13.23): alles of niets (`core/store/ruimte.js`).
 - Na een mislukte migratie ('opslag vol') zie je alleen een korte melding en een lege app. Beter: een blijvende melding met uitleg, en de oude gegevens alleen-lezen tonen.
 - ~~`node --test` geeft een ExperimentalWarning over `localStorage`.~~ Gedaan in nachtwerk C4 (`tools/test.mjs`).
 - Bij films die niet Engelstalig zijn: de originele titel klein onder de Engelse titel tonen (stap 7 koos voor altijd Engelse titels).
@@ -154,8 +154,8 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
 - **Een tik kan verloren gaan** als een lijst zich precies op dat moment opnieuw tekent. Voor de muis is dat opgelost (`core/muis.js`). Met een vinger is het nooit gezien, maar het zou daar ook kunnen.
 - **Melden zonder account** gaat nu per mail (hallo@fillem.nl). Een bezoeker ziet niets van andere gebruikers, dus dat is genoeg. Komen openbare reviews ooit ook zonder account in beeld, dan moet een bezoeker ze in de app kunnen melden (Europese DSA).
 - **Rondkijken in de iOS-app** kan ook, als Apple ernaar vraagt: een app die weinig met een account doet, hoort zonder inlog te werken (richtlijn 5.1.1(v)). Fillem draait om je eigen films, dus verplicht inloggen mag. In `core/bezoek.js` houdt alleen `isNative()` het tegen; ook dan is eerst het akkoord van TMDB nodig.
-- ~~**Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.~~ Gedaan (23 december, 13.22): de test-Chrome van de proeven kan niet meer bij het internet (`tools/rooktest/tabbladen-chrome.mjs`). Alleen `rook.mjs`, `probeer.mjs` en `meet.mjs` mogen dat nog.
-- ~~**'Automatisch volgt de taal van je telefoon'** in Instellingen staat er ook op een laptop.~~ Gedaan (23 december, 13.22): 'je toestel'.
+- ~~**Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.~~ Gedaan (23 december, 13.23): de test-Chrome van de proeven kan niet meer bij het internet (`tools/rooktest/tabbladen-chrome.mjs`). Alleen `rook.mjs`, `probeer.mjs` en `meet.mjs` mogen dat nog.
+- ~~**'Automatisch volgt de taal van je telefoon'** in Instellingen staat er ook op een laptop.~~ Gedaan (23 december, 13.23): 'je toestel'.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)
@@ -199,7 +199,7 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 [stand-van-de-code.md](stand-van-de-code.md). Bewust nog niet gedaan:
 
 - ~~**Klok van het toestel:** staat die uren verkeerd, dan ververst supabase-js de sessie te laat en volgen er 401-fouten.~~
-  Gedaan (23 december, 13.22): na een 401 één keer verversen en opnieuw proberen
+  Gedaan (23 december, 13.23): na een 401 één keer verversen en opnieuw proberen
   (`core/auth/supabase.js` en `core/tmdb/client.js`).
 - **CORS van de functie `tmdb`** staat ook `.local`-adressen toe (voor `npm run telefoon`). Bij de release beperken tot de
   app en het eigen domein, net als `account-verwijderen` (zie 'Gevonden tijdens de herbouw').

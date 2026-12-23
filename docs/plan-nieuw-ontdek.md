@@ -7,6 +7,13 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 
 ## Hier verder
 
+**Nieuwe richting (23 december 2026).** Laurens wil dat Ontdek vooral voor **jonge filmmakers** is: bovenaan de foto van de maker van de week zoals nu, en daaronder meer makers met hun films. De filmhuizen zijn voor nu uit de app.
+
+- [x] De filmhuizen uit de app (13.22, vlag `filmhuizen` uit). De filmstraat, het programma en 'Zie hem in een filmhuis' komen terug met die vlag. Zolang hij uit staat, toont `ontdekNieuw` echte inhoud vanaf vier makers met een film; filmhuizen zijn dan niet nodig.
+- [x] Vijf ontwerpen voor de makers onder de foto: [ontwerp/ontdek](ontwerp/ontdek/README.md#nieuwe-richting-alleen-filmmakers-23-december-2026). Tot de keuze staat er een eenvoudige lijst (`features/ontdek/makers.js`).
+- [ ] Laurens kiest een ontwerp. Daarna de gekozen pagina bouwen, ook voor tablet en laptop.
+- [ ] 'De klas van 2026' op de pagina van de maker wordt 'Wie werkten eraan mee': de crew van de film op één foto, met gezichten om op te tikken. In het voorbeeld kan dat meteen; voor echte makers is een nieuwe tabel nodig (naam, rol en plek op de foto), **toestemming van iedereen op de foto**, en een regel in `privacy.html`.
+
 **Gepauzeerd op 22 december 2026, op verzoek van Laurens.** Stap 1 tot en met 4 zijn af (versie 13.2). Alles is lokaal gecommit op `fase1`, niet gepusht. De app toont nog het voorbeeld; `ontdekNieuw` staat uit. Begin pas weer als Laurens het zegt.
 
 **1. Stap 5 bouwen: makers-films op je kijklijst en een cijfer geven.** Eerst lezen: [plan-ontdek.md](plan-ontdek.md), 'Koppelen'. Lokaal bouwen en testen.
@@ -128,7 +135,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 
 ## Wat Laurens zelf moet doen
 
-- Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: één maker en drie filmhuizen. Vraag het meteen voor de app én de website (stap 8 in [plan-website.md](plan-website.md)).
+- Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: vier makers met een film (staan de filmhuizen weer aan: één maker en drie filmhuizen). Vraag het meteen voor de app én de website (stap 8 in [plan-website.md](plan-website.md)).
 - Per maker een staande foto van minstens 1170 bij 1740 pixels, met het gezicht in het midden en rust bovenin en onderin, want daar staat tekst. Uitknippen hoeft niet: op een laptop vult de app de ruimte naast de foto zelf ([zo ziet dat eruit](ontwerp/website/foto/laptop-ontdek-foto.webp)).
 - Het programma van de filmhuizen en nieuwe makers invoeren, eerst in de tabeleditor van Supabase. Dit handwerk blijft terugkomen. Een beheerpagina in de app kan het later makkelijker maken.
 - ~~Een mailadres kiezen voor "Stuur je film in".~~ Gedaan (22 december 2026): hallo@fillem.nl. De knop zegt nog dat insturen binnenkort kan, tot dit gebouwd is.

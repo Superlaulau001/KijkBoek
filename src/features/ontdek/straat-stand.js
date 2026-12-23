@@ -32,8 +32,8 @@ export function zetKijk(root = document) {
 }
 /** Na het tekenen, en als de tab in beeld komt: alles terug op de plek waar je was. Een verborgen tab kan nog niet rollen. */
 export function zetGoed() {
-  const s = el(); if (!s) return;
-  const n = aantal(), breed = s.clientWidth, rol = s.scrollLeft; toon(binnen(plek, n)); zetKijk($('#v-ontdek'));
+  zetKijk($('#v-ontdek')); const s = el(); if (!s) return;   // zonder filmhuizen is er geen straat
+  const n = aantal(), breed = s.clientWidth, rol = s.scrollLeft; toon(binnen(plek, n));
   // staat hij al bij dit huis (of rol je er net langs): niet terugtrekken, er komen steeds nieuwe filmgegevens binnen
   const hier = rol && anker?.breed === breed && ((anker.plek === plek && Math.abs(rol - anker.rol) < SPELING) || plekBij(rol, breed, n, anker) === plek);
   if (breed && !hier) { s.scrollLeft = rolVoor(plek, breed); zetAnker(s.scrollLeft, breed) }

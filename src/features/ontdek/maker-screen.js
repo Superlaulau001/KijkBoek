@@ -1,5 +1,6 @@
 // De pagina van de maker van de week. De foto loopt door tot bovenaan, met een ronde terugknop erop; rolt de naam uit beeld,
 // dan komt er een balk met de naam (daarom niet openScherm, dat een vaste kop heeft).
+import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { isGroot } from '../../core/groot.js';
@@ -38,7 +39,7 @@ export function drawMaker(desc) {
   <div class="mkdeel mkopen"><p class="citaat mkzegt">${esc(isGroot() ? bijElkaar(m.zegt) : m.zegt)}</p>${w.over ? `<p class="zacht">${esc(w.over)}</p>` : ''}</div>
   <div class="mkdeel mkfilmdeel">${filmBeeld(f)}<div class="mkdeel mkfilmtekst"><div class="mkfilmkop"><h2 class="mkgroot">${esc(f.titel)}</h2><span class="zacht">${t('ontdek.minuten', { n: f.min })}</span></div>${f.zin ? `<p class="mkzin">${esc(f.zin)}</p>` : ''}
   ${knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}</div></div>
-  <div class="mkdeel mkhuisdeel">${huisDeel(w.huis)}</div>
+  <div class="mkdeel mkhuisdeel">${huisDeel(flags.filmhuizen && w.huis)}</div>
   ${w.vragen.length ? `${sectieKop(esc(t(w.vragen.length === 3 ? 'ontdek.vragenAan' : 'ontdek.vragenKort', { naam: m.voornaam })))}<ul class="mkvragen">${w.vragen.map(vraag).join('')}</ul>` : ''}
   <div class="mkdeel mkklasdeel">${klasDeel(d.klas)}</div>
   <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.jijMaandag'))}<p class="mkslot">${t('ontdek.jijMaandagSub')}</p>${stuurIn()}</div></div>`, { kaal: true, tabs: true });

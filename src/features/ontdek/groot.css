@@ -64,6 +64,12 @@
   html.groot .huiswat + .huisfilm .mkknop, html.groot .huiswat .mkin { max-width: 340px; }
   html.groot .mkwanneer b { display: block; } html.groot :is(#v-ontdek, .makerpagina) { text-wrap: pretty; }   /* geen los woord op de laatste regel */
 
+  /* ---- zonder filmhuizen: de andere makers naast elkaar. De knoppen staan onderaan, dus op één lijn ---- */
+  html.groot #v-ontdek .mkmeer .skop { margin-top: 14px; }
+  html.groot .mkmeer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 52px 24px; }
+  html.groot .mkmeer li { display: flex; flex-direction: column; margin: 0; } html.groot .mkmeer .mkknop { margin-top: auto; padding-top: var(--ruimte-4); }
+  html.groot .mkmeer h3 { margin: 38px 0 0; } html.groot .mkmeer .mkvan { margin-right: 0; }
+
   /* ---- wat draait er wanneer, wie maakten dit, stuur je film in ---- */
   html.groot :is(#v-ontdek, .makerpagina) .skop { margin: 60px 0 20px; } html.groot :is(#v-ontdek, .makerpagina) .skop h2 { font-size: 1.625rem; }
   html.groot .mkagenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 18px; margin: 0; }
@@ -112,6 +118,7 @@
   html.groot .pijlen { inset: auto auto 0 0; }
   html.groot .huis .mkgroot { padding: 0; font-size: clamp(1.875rem, 2.78vw, 2.5rem); } html.groot .huis h3 { font-size: var(--tekst-2xl); }
 
+  html.groot .mkmeer ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 32px; }
   html.groot .mkagenda { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   /* zeven gezichten of meer: een strook van rand tot rand (bij meer dan zeven rolt hij opzij). Bij minder blijven het losse kaartjes */
   html.groot .mkmakers:has(figure:nth-child(7)) { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 7); gap: 0; padding: 0; }

@@ -1,6 +1,6 @@
 {
   "leeg": "Hang on a little longer",
-  "leegUitleg": "Soon you'll find small cinemas and films by new makers here.",
+  "leegUitleg": "Soon you’ll find young filmmakers and their films here.",
   "talent": "New talent",
   "sluiten": "Close",
   "talentSheet": {
@@ -40,7 +40,9 @@
   "vandaag": "today",
   "wieMaakten": "Who made these?",
   "zelfFilm": "Made a film yourself?",
-  "zelfFilmSub": "Send it in and we’ll find a small cinema for it.",
+  "zelfFilmSub": "Send it in. We watch everything, even if the sound isn’t right yet.",
+  "zelfFilmHuis": "Send it in and we’ll find a small cinema for it.",
+  "meerMakers": "More new makers",
   "stuurIn": "Send in your film",
   "minuten": {
     "one": "{n} minute",

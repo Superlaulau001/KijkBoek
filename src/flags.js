@@ -40,7 +40,7 @@ export const flags = {
   ontdekDemo: true,   // de nieuwe Ontdek met verzonnen makers en filmhuizen (features/ontdek/demo): aan zolang Laurens test (ook in de iOS-app),
                       // uit vóór de App Store (RELEASE=1 bewaakt dat). Uit = een korte uitleg. Zie docs/plan-nieuw-ontdek.md
   ontdekNieuw: false, // Ontdek met echte makers en filmhuizen uit de database (migratie 25 en 26, op beide projecten; op het echte nog zonder inhoud). Gaat vóór het voorbeeld
-                      // zodra er een maker van de week en drie filmhuizen zijn. Zie docs/plan-nieuw-ontdek.md, stap 4
+                      // zodra er een maker van de week en drie andere makers zijn (met filmhuizen aan: drie filmhuizen). Zie docs/plan-nieuw-ontdek.md, stap 4
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
                       // samen met vrienden; op het echte project pas aan na S6 (moderatie)
   melden: false,      // melden en verbergen (fase 2, S6): 'Melden' bij reviews, berichten en profielen van anderen en bij
@@ -49,7 +49,8 @@ export const flags = {
   groepen: false,     // groepen met chat (fase 2)
   push: false,        // pushmeldingen (fase 2)
   festivals: false,   // fase 3
-  filmhuizen: false,  // fase 3
+  filmhuizen: false,  // Ontdek: de filmstraat met filmhuizen, het programma en 'Zie hem in een filmhuis' bij de maker. UIT sinds 23 december 2026: Laurens wil
+                      // op Ontdek voor nu alleen jonge filmmakers. De code blijft bewaard; true = de straat is terug
   quiz: false,        // genrequizzen (later)
   regioUS: false,     // regio-keuze US (later)
   gesponsord: false,  // gesponsorde plank op Ontdek: commercieel, eerst TMDB-licentie nodig

@@ -2,6 +2,7 @@
 // nagebootste server; geen netwerk.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { nepOntdek } from '../tools/rooktest/webkit/nepontdek.mjs';
 
 const mem = new Map();
@@ -18,6 +19,9 @@ const { bron } = await import('../src/features/ontdek/bron.js');
 const demo = await import('../src/features/ontdek/demo/bron.js');
 const { programma } = await import('../src/features/ontdek/agenda.js');
 const { knoppen, naarBuiten } = await import('../src/features/ontdek/delen.js');
+const { addTexts } = await import('../src/core/i18n/index.js');
+addTexts('nl', JSON.parse(readFileSync(new URL('../src/features/ontdek/nl.json', import.meta.url), 'utf8')), 'ontdek');
+const { meerMakers } = await import('../src/features/ontdek/makers.js');
 const { nogTekst } = await import('../src/features/ontdek/foto.js');
 const { csp } = await import('../tools/pwa-plugin.js');
 
@@ -26,7 +30,7 @@ let antwoord, vragen;
 /** Ophalen met dit antwoord van de server. */
 const met = async data => { antwoord = { data, error: null }; return G.haalOntdek() };
 beforeEach(() => {
-  flags.accounts = true; flags.ontdekNieuw = true; flags.ontdekDemo = true; setSetting('taal', 'nl');
+  flags.accounts = true; flags.ontdekNieuw = true; flags.ontdekDemo = true; flags.filmhuizen = true; setSetting('taal', 'nl');
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' })); vragen = 0; E.vergeetEcht();
   zetClientVoorTest({ rpc: async naam => { assert.equal(naam, 'ontdek'); vragen++; return antwoord } });
 });
@@ -38,6 +42,21 @@ test('echt gaat vóór het voorbeeld, maar pas als er genoeg is', async () => {
   await met({ ...d, week: null }); assert.equal(bron(), demo, 'geen maker van de week');
   await met(d); assert.equal(bron(), E);
   flags.ontdekNieuw = false; assert.equal(bron(), demo, 'vlag uit'); flags.ontdekDemo = false; assert.equal(bron(), null, 'dan de uitleg');
+});
+test('zonder filmhuizen: genoeg makers met een film telt, en iedereen met een film staat erop, ook zonder vertoning', async () => {
+  flags.filmhuizen = false; const d = nepOntdek(DAG);
+  await met({ ...d, huizen: [], vertoningen: [] }); assert.equal(bron(), E, 'huizen zijn niet nodig');
+  assert.deepEqual(E.haal(DAG).makers.map(m => m.id).sort(), d.makers.map(m => m.id).sort()); assert.ok(E.haal(DAG).makers.every(m => m.film.titel && m.foto));
+  const over = d.films.filter(f => f.maker_id === d.week.maker_id).concat(d.films.filter(f => f.maker_id !== d.week.maker_id).slice(0, 2));
+  await met({ ...d, films: over }); assert.equal(bron(), demo, 'twee makers onder de foto is te weinig');
+  await met({ ...d, week: null }); assert.equal(bron(), demo, 'geen maker van de week');
+});
+test('onder de maker van de week: elke andere maker één keer, met naam, film en veilige tekst', async () => {
+  flags.filmhuizen = false; const d = nepOntdek(DAG), bo = d.makers.find(m => m.id === 'bo'); Object.assign(bo, { achternaam: '<b>Tan', leeftijd: null, citaat: null }); await met(d);
+  const html = meerMakers(E.haal(DAG)); assert.equal(html.match(/<li>/g).length, d.makers.length - 1); assert.ok(!html.includes('Frituur'), 'Yara staat al op de foto');
+  assert.match(html, /van Bo &lt;b&gt;Tan, Den Helder</); assert.ok(!/undefined|null|mk-kijk|btn pri/.test(html));
+  const v = meerMakers(demo.haal(DAG)); assert.equal(v.match(/data-mk-kijk/g).length, 6); assert.ok(!v.includes('btn pri'), 'rustige knoppen');
+  assert.equal(meerMakers({ makers: [], week: E.haal(DAG).week }), '');
 });
 test('dezelfde vorm als het voorbeeld, zonder kijklijstknop', async () => {
   await met(nepOntdek(DAG));

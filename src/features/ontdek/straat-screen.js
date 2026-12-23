@@ -1,4 +1,6 @@
-// De nieuwe Ontdek: de foto van de maker van de week, en daaronder de filmstraat met wat er draait.
+// De nieuwe Ontdek: de foto van de maker van de week, en daaronder de andere makers met hun film (makers.js). Met
+// flags.filmhuizen staat daar de filmstraat met wat er draait.
+import { flags } from '../../flags.js';
 import { esc, fmtDag } from '../../core/format.js';
 import { appDay } from '../../core/tijd.js';
 import { zetHtml } from '../../core/dom.js';
@@ -9,6 +11,7 @@ import { bron } from './bron.js';
 import { STRAAT, straatBreed, programma } from './agenda.js';
 import { fotoHtml, nogTekst } from './foto.js';
 import { knoppen, filmBeeld, dagTekst, tijdTekst, datumBlok, stuurIn } from './delen.js';
+import { meerMakers } from './makers.js';
 import { zetGoed } from './straat-stand.js';
 
 const links = i => `left:${STRAAT.rand + i * STRAAT.vak}px`;
@@ -48,10 +51,12 @@ function agenda(huizen) {
 const makers = lijst => !lijst.length ? '' : `${sectieKop(t('ontdek.wieMaakten'))}<div class="hscroll mkmakers">${lijst.map(m => `<figure><img src="${m.foto}" alt="" loading="lazy">
   <figcaption><b>${esc(m.naam)}</b><span>${esc([m.oud, m.plaats].filter(Boolean).join(', '))}</span></figcaption></figure>`).join('')}</div>`;
 
+const metStraat = d => `${straat(d)}${huizenInfo(d.huizen)}${agenda(d.agenda || d.huizen)}${makers(d.makers)}`;
+
 export function viewStraat(sec) {
-  const d = bron().haal(), w = d.week, over = nogTekst(w);
+  const d = bron().haal(), w = d.week, over = nogTekst(w), huizen = flags.filmhuizen;
   zetHtml(sec, `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
-  ${straat(d)}${huizenInfo(d.huizen)}${agenda(d.agenda || d.huizen)}${makers(d.makers)}
-  <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.zelfFilm'))}<p class="mkslot">${t('ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
+  ${huizen ? metStraat(d) : meerMakers(d)}
+  <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.zelfFilm'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
   zetGoed();
 }
