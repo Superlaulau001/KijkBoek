@@ -37,9 +37,10 @@ export const lang = () => taal;
 export const locale = () => (taal === 'nl' ? 'nl-NL' : 'en-US');
 
 const gemaakt = new Map();
-/** Een Intl-hulpje (bijv. 'DateTimeFormat') in de huidige taal. Maken is duur, gebruiken niet: per soort en opties één keer. */
+/** Een Intl-hulpje (bijv. 'DateTimeFormat') in de huidige taal. Maken is duur, gebruiken niet: per soort en opties één keer. Voor een
+ *  tijdstip ook per tijdzone: op reis verandert die terwijl de app openstaat. */
 function intl(soort, opt = {}) {
-  const k = soort + locale() + JSON.stringify(opt); let f = gemaakt.get(k);
+  const k = soort + locale() + JSON.stringify(opt) + (soort === 'DateTimeFormat' ? new Date().getTimezoneOffset() : ''); let f = gemaakt.get(k);
   if (!f) gemaakt.set(k, f = new Intl[soort](locale(), opt));
   return f;
 }

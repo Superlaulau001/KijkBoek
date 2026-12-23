@@ -57,8 +57,8 @@ function filmsDeel() {
   const films = myFilms(); if (!films.length) return nogNiets();
   const s = profileStats();
   const sorteer = `<label class="psort"><span class="vo">${t('profiel.sorteren')}</span><select id="psort">${['datum', 'cijfer', 'titel'].map(k => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t('profiel.sort.' + k)}</option>`).join('')}</select>${svg('down', 2.4)}</label>`;
-  return `<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>
-  ${vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })}`;
+  return [`<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>`,
+    vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })];
 }
 function lijstenDeel() {
   const mk = makers();
@@ -76,5 +76,8 @@ export function viewProfiel(m) {
   zetHtml($('.phouder', m), kopHtml());
   zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>
   <button class="pinst" id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button>`);
-  zetHtml($('.pdeel', m), DEEL[S.cv]());
+  const deel = DEEL[S.cv](), vak = $('.pdeel', m);
+  if (typeof deel === 'string') { zetHtml(vak, deel); return }
+  zetHtml(vak, '<div></div><div></div>');   // twee stukken: het keuzemenu 'Sorteren' blijft open als er intussen affiches binnenkomen
+  deel.forEach((h, i) => zetHtml(vak.children[i], h));
 }

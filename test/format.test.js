@@ -1,7 +1,7 @@
 // Cijfers worden bewaard als 10–100 (stappen van 2) en getoond als sterren 0,5–5,0.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtR, toStep, parseR, fmtDate, fmtDuur, norm, esc } from '../src/core/format.js';
+import { fmtR, toStep, parseR, fmtDate, fmtShort, fmtDag, fmtWeekdag, maanden, maandenKort, fmtDuur, norm, esc } from '../src/core/format.js';
 import { setSetting } from '../src/core/settings.js';
 setSetting('taal', 'nl');   // standaard volgt de taal het toestel; deze tests gaan over het Nederlands
 
@@ -30,6 +30,12 @@ test('datums en duur in het Nederlands', () => {
   assert.equal(fmtDuur(135), '2 uur en 15 minuten');
   assert.equal(fmtDuur(60), '1 uur');
   assert.equal(fmtDuur(45), '45 minuten');
+});
+
+test('een datum blijft dezelfde dag als je met de app open naar een andere tijdzone reist', () => {
+  const was = process.env.TZ, zones = ['Europe/London', 'Pacific/Auckland', 'America/New_York', 'Pacific/Kiritimati'];
+  try { for (const tz of zones) { process.env.TZ = tz; assert.deepEqual([fmtDate('2026-12-22'), fmtShort('2026-12-22'), fmtDag('2026-12-22'), fmtWeekdag('2026-12-22'), maanden()[0], maandenKort()[11]], ['22 december 2026', '22 dec', '22 december', 'dinsdag', 'januari', 'dec'], tz) } }
+  finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was }
 });
 
 test('norm en esc', () => {

@@ -10,7 +10,7 @@ import { pickRandom, dienstenOnbekend } from './logic.js';
 
 function pick() {
   const id = pickRandom();
-  if (id == null) { toast(t(dienstenOnbekend() ? 'ui.laden' : S.onMine ? 'kijklijst.nietsOpDienstenKort' : 'kijklijst.leeg')); return }
+  if (id == null) { toast(t(dienstenOnbekend() || (S.onMine ? 'kijklijst.nietsOpDienstenKort' : 'kijklijst.leeg'))); return }
   const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'watch';
   openFilm(id, { pick: 'watch', replace, fresh: !replace });
 }

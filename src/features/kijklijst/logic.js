@@ -4,6 +4,7 @@ import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { T } from '../../core/tmdb/client.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { iso } from '../../core/format.js';
+import { isOnline } from '../../core/levensloop.js';
 
 S.onMine = false;   // schakelaar 'Op mijn diensten' (niet bewaard)
 
@@ -22,8 +23,12 @@ export const addedOn = d => iso(new Date(d.watchAt || d.upd));
 /** Streaminggegevens van alle films op de kijklijst ophalen (voor de logo's en 'Mijn diensten'). Op de achtergrond: de affiches in
  *  beeld gaan voor. Met 'Mijn diensten' aan zijn ze allemaal nodig om te weten wat er op de pagina hoort. */
 export function haalOp() { if (S.tab !== 'profiel' || S.cv !== 'kijk') return; S.docs.forEach(d => { if (d.watch && !d.custom) want(d.id, true, false, false, !S.onMine) }) }
-/** Met 'Mijn diensten' aan: zijn er nog films waarvan we niet weten waar ze staan? Dan is een lege pagina nog geen antwoord. */
-export const dienstenOnbekend = () => S.onMine && !!T.key && !T.bad && heleKijklijst().some(d => !d.custom && !META.get(d.id)?.full && !hasFailed(d.id));
+/** Met 'Mijn diensten' aan: zijn er nog films waarvan we niet weten waar ze staan? Dan is een lege pagina nog geen antwoord. → de sleutel van
+ *  de tekst die er dan hoort, of '' */
+export function dienstenOnbekend() {
+  if (!S.onMine || !T.key || T.bad || !heleKijklijst().some(d => !d.custom && !META.get(d.id)?.full && !hasFailed(d.id))) return '';
+  return isOnline() ? 'ui.laden' : 'kijklijst.dienstenOffline';
+}
 
 let lastPick = null;
 /** Willekeurige film van de kijklijst, niet twee keer dezelfde achter elkaar. → id of null. */

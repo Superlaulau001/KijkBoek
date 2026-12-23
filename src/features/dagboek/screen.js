@@ -34,14 +34,14 @@ const pr = e => `<ul class="people">${personRow({ id: e.id, name: e.name, ph: e.
 const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal}</b><span>${tekst}</span></li>`;
 /** 'Jouw 2026': alles over één jaar. */
 export function drawWrapped(desc) {
-  const y = desc.y, s = yearStats(y), bm = s.months[s.busy];
+  const y = desc.y, s = yearStats(y), bm = s.months[s.busy], maand = maanden();
   const uren = s.known && s.known < s.n ? t('dagboek.urenVan', { n: s.known }) : t('dagboek.uren');
   openScherm({ titel: t('dagboek.jouwJaar', { y }) }, `<div class="wr">
-  <p class="wgroot"><b>${s.n}</b><span>${t('dagboek.keerEenFilm', { films: t('dagboek.verschillend', { n: s.films }) })}</span></p>
-  <ul class="ctegels drie3">${tegel(s.rated ? fmtR(s.avg) : '–', t('dagboek.gemiddeld'), true)}${tegel(s.hours ?? '–', uren)}${tegel(cap(maandenKort()[s.busy]), t('dagboek.druksteMaand', { films: t('dagboek.films', { n: bm.n }) }))}</ul>
+  <p class="wgroot"><b>${s.n}</b><span>${t('dagboek.keerEenFilm', { n: s.n, films: t('dagboek.verschillend', { n: s.films }) })}</span></p>
+  <ul class="ctegels drie3">${tegel(s.rated ? fmtR(s.avg) : '–', t('dagboek.gemiddeld'), true)}${tegel(s.hours ?? '–', uren)}${tegel(cap(maandenKort()[s.busy]), t('dagboek.druksteMaand', { n: bm.n }))}</ul>
   ${s.top5.length ? sectieKop(t('dagboek.besteFilms')) + `<div class="hscroll prij">${s.top5.map(x => `<button class="affk" data-open="${x.d.id}">${affiche(x.p ? `<span class="po">${pimg(x.p, 'w185')}</span>` : phHtml(titelVan(x.d), false), x.r)}<span class="vo">${esc(titelVan(x.d))}</span></button>`).join('')}</div>` : ''}
-  ${sectieKop(t('dagboek.perMaand'))}<div class="months">${s.months.map((x, i) => `<div class="${x.n && i === s.busy ? 'top' : ''}" style="height:${x.h}%">${x.n ? `<em>${x.n}</em>` : ''}</div>`).join('')}</div>
-  <div class="monthx" aria-hidden="true">${maanden().map(n => `<span>${n[0].toUpperCase()}</span>`).join('')}</div>
+  ${sectieKop(t('dagboek.perMaand'))}<div class="months">${s.months.map((x, i) => `<div class="${x.n && i === s.busy ? 'top' : ''}" style="height:${x.h}%">${x.n ? `<em><span class="vo">${maand[i]} </span>${x.n}</em>` : ''}</div>`).join('')}</div>
+  <div class="monthx" aria-hidden="true">${maand.map(n => `<span>${n[0].toUpperCase()}</span>`).join('')}</div>
   <button class="fdoe wlog" data-ylog="${y}">${svg('log', 1.9)}<span>${t('dagboek.logboek', { y })}</span>${svg('chev', 2.2)}</button>
   ${s.dir ? sectieKop(t('dagboek.favRegisseur')) + pr(s.dir) : ''}
   ${s.act ? sectieKop(t('dagboek.meesteActeur')) + pr(s.act) : ''}

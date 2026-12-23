@@ -39,6 +39,8 @@ export async function fill(redraw) {
     }
   } catch (e) { SW.err = t(e.auth ? 'zoeken.sleutelWerktNiet' : 'snelraten.ladenMislukt'); if (e.auth) keyBad() }
   finally { SW.busy = false; if (SW.open) redraw() }
+  // zes pagina's met alleen films die je al kent: verder zoeken, anders blijft er 'Laden…' staan
+  if (SW.open && !SW.items.length && !SW.done && !SW.err) setTimeout(() => fill(redraw), 0);
 }
 /** Beginnen waar je de vorige keer was. */
 export function openState() { Object.assign(SW, { open: true, items: [], page: Math.max(0, (+cacheRaw('kb-swipe-p') || 1) - 1), done: false, err: '', n: 0, undo: [], anim: false, star: 0, sdrag: false }) }

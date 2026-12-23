@@ -30,7 +30,7 @@
   "alleLijsten": "All {n} lists",
   "zoGeefJe": "How you rate",
   "meesteSterren": "You give most films {c} stars",
-  "keerIn": "times watched in {y}",
+  "keerIn": { "one": "time watched in {y}", "other": "times watched in {y}" },
   "opJeKijklijst": "on your watchlist",
   "perJaar": "By year"
 }
