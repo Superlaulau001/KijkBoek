@@ -18,7 +18,7 @@ const vlaggen = optie('vlaggen').split(',').filter(Boolean).map(naam => ({ naam:
 mkdirSync(uit, { recursive: true });
 
 // Een doorgeefluik voor de dev-server. In alle code staan Supabase en de posterserver op dit adres, zodat er niets naar buiten kan.
-const maakWereld = () => ({ servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start: Date.now() - 3600e3 })])), verstuurd: [], vlaggen, films: true });
+const maakWereld = () => ({ servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start: Date.now() - 3600e3 })])), verstuurd: [], gevraagd: [], vlaggen, films: true });
 async function luik() {
   const wereld = maakWereld(); let hier = '';
   const s = createServer(async (vraag, antwoord) => {
