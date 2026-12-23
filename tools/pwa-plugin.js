@@ -3,7 +3,7 @@
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 import { SUPABASE, PROJECTEN } from '../src/core/auth/project.js';
@@ -20,7 +20,8 @@ const PUBLIEK = [
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/tmdb.svg'
+  'icons/tmdb.svg',
+  'privacy.html'
 ];
 
 // de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)
@@ -49,6 +50,11 @@ export function csp(dev = false) {
   ].join('; ');
 }
 
+/** Het eerste woord van elk adres van de app, uit de registraties van de schermen (adres: { pad: 'film' }, zie src/core/router.js). */
+export function appPaden(map = new URL('src/features/', root)) {
+  const js = readdirSync(map, { recursive: true }).filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(f, map), 'utf8')).join('\n');
+  return [...new Set(['', 'index.html', ...[...js.matchAll(/\bpad: '([a-z-]*)'/g)].map(m => m[1])])].sort();
+}
 const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
 
 export default function pwaPlugin() {
@@ -78,6 +84,7 @@ export default function pwaPlugin() {
       const sw = read('src/pwa/sw.template.js')
         .replace('__VERSIE__', JSON.stringify(versie))
         .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2))
+        .replace('__PADEN__', JSON.stringify(appPaden()))
         .replace('__POSTERBAKKEN__', posterbakken());
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
     }

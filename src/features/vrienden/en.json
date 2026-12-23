@@ -29,7 +29,8 @@
   "uitnodigen": "Invite",
   "ik": "You",
   "uitnodiging": "Keep track of your films with me in {app}",
-  "uitnodigenBinnenkort": "Inviting is coming soon",
+  "uitnodigingGekopieerd": "Invitation copied. Paste it in a message",
+  "uitnodigingMislukt": "Copying failed",
   "sam": {
     "titel": "You and {naam}",
     "sinds": "friends since {w}",

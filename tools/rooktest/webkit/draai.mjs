@@ -5,12 +5,12 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { HULP } from '../tabbladen-chrome.mjs';
 
-const NAV = /^(laad|herlaad|terug|vooruit)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb;';
+const NAV = /^(laad|herlaad|terug|vooruit)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
 const init = `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}
 window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventListener('unhandledrejection',e=>__fout.push('belofte: '+e.reason));for(const k of ['warn','error']){const was=console[k];console[k]=(...x)=>{__fout.push(k+': '+x.join(' '));was(...x)}}\n${HULP}`;
 
-/** Een nieuwe proef: {s, draai}. */
-export function maakProef(url) {
+/** Een nieuwe proef: {s, draai}. map: serveer die map op capacitor://localhost, zoals de iOS-app (app.mjs). extra: javascript dat vóór de app draait. */
+export function maakProef(url, { map: appMap = '', extra = '' } = {}) {
   const stappen = [], moet = new Map();
   return {
     /** Een stap in tabblad A of B. code: javascript, of 'laad [pad]', 'herlaad', 'terug', 'vooruit'. uitkomst: wat eruit moet komen (weglaten = maakt niet uit). */
@@ -18,10 +18,10 @@ export function maakProef(url) {
     /** Alles uitvoeren en laten zien; stopt met exit 1 als er iets mis is. */
     draai() {
       const map = mkdtempSync((process.env.S || tmpdir()) + '/webkit-proef-'); let mis = 0;
-      writeFileSync(map + '/init.js', init); writeFileSync(map + '/stappen.json', JSON.stringify(stappen));
+      writeFileSync(map + '/init.js', init + extra); writeFileSync(map + '/stappen.json', JSON.stringify(stappen));
       try {
         execFileSync('swiftc', ['-O', new URL('twee.swift', import.meta.url).pathname, '-o', map + '/twee'], { stdio: ['ignore', 'ignore', 'pipe'] });
-        const r = spawnSync(map + '/twee', [url, map + '/init.js', map + '/stappen.json'], { encoding: 'utf8' }), uit = {};
+        const r = spawnSync(map + '/twee', [url, map + '/init.js', map + '/stappen.json', appMap], { encoding: 'utf8' }), uit = {};
         for (const regel of r.stdout.split('\n').filter(Boolean)) { const o = JSON.parse(regel); if (typeof o[''] === 'string') { mis++; console.log('MIS     een tussenstap: ' + o['']) } Object.assign(uit, o) }
         if (uit.fout) { mis++; console.log('MIS     ' + uit.fout) }
         if (r.status) { mis++; console.log('MIS     de proef stopte te vroeg: ' + (r.stderr.trim().split('\n')[0] || r.signal || r.status)) }

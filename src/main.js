@@ -32,6 +32,7 @@ import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
 import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
+import { onthoudenAccount } from './core/auth/index.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { flags } from './flags.js';
 
@@ -61,7 +62,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   eersteScherm(); orient();
   klaar(); punt('eerste scherm');
-  startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
+  const sessie = startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
   // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});
@@ -69,7 +70,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
     bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
     bijBijwerken: () => toast(t('ui.werkBij'))
   });
-  sluitOpening();   // de spoel blijft nog even staan en gaat dan zacht over in de app
+  sluitOpening(flags.accounts && !onthoudenAccount() ? sessie : null);   // de spoel gaat zacht over in de app, of in het inlogscherm
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.

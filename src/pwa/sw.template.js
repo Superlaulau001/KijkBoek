@@ -1,11 +1,20 @@
 // Service worker: bewaart de app (en posters) op de telefoon, zodat hij ook offline opent.
 // Sjabloon: tools/pwa-plugin.js vult VERSIE, BESTANDEN en de posterbakken bij elke build automatisch in.
 // Een nieuwe build geeft een nieuwe VERSIE, dan haalt de app de nieuwe bestanden op.
+// PADEN = het eerste woord van elk adres van de app ('' = Start, 'film', 'profiel', …).
 const VERSIE = __VERSIE__;
 const BESTANDEN = __BESTANDEN__;
+const PADEN = __PADEN__;
 
+// De host stuurt /index.html door naar / en /privacy.html naar /privacy. Een doorgestuurd antwoord uit de cache weigert de browser als pagina: dan
+// opent de website na het eerste bezoek niet meer. Daarom bewaren we er een schone kopie van (nagespeeld in tools/rooktest/website.mjs).
+const schoon = r => (r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSIE).then(c => c.addAll(BESTANDEN.map(u => new Request(u, { cache: 'reload' })))));
+  e.waitUntil(caches.open(VERSIE).then(c => Promise.all(BESTANDEN.map(async u => {
+    const r = await fetch(new Request(u, { cache: 'reload' }));
+    if (!r.ok) throw new Error(`${u}: ${r.status}`);   // één bestand mist: dan blijft de vorige versie gewoon werken
+    await c.put(u, schoon(r));
+  }))));
 });
 
 self.addEventListener('activate', e => {
@@ -28,7 +37,12 @@ self.addEventListener('fetch', e => {
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(caches.match('index.html').then(r => r || fetch(req)));
+    // Adressen van de app: meteen de bewaarde app. Al het andere (het privacybeleid, ook in een kader) komt gewoon van de server; zonder
+    // internet de bewaarde pagina als we die hebben, en anders de app, die zegt dat hij dat adres niet kent.
+    const app = () => caches.match('index.html');
+    e.respondWith(PADEN.includes(url.pathname.split('/')[1])
+      ? app().then(r => r || fetch(req))
+      : fetch(req).catch(async err => await caches.match(url.pathname) || await caches.match(url.pathname + '.html') || await app() || Promise.reject(err)));
     return;
   }
   e.respondWith(

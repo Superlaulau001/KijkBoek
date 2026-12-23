@@ -80,7 +80,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   }
 
   /** Een tabblad openen. account: al ingelogd (een onthouden sessie). uitgelogd: accounts aan, maar er is nog niemand. ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
-  async function tabblad(naam, { context, account, wereld, uitgelogd, pad }) {
+  async function tabblad(naam, { context, account, wereld, uitgelogd, pad, gebouwd }) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId: context });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const doe = (m, p) => send(m, p, sessionId), t = { naam, sessie: sessionId, fouten: [], wereld, doe, geladen: 0 }; sessies.set(sessionId, t);
@@ -89,8 +89,10 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
       if (r.exceptionDetails) throw new Error(`${naam}: ${(r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0]}`);
       return r.result.value;
     };
+    // gebouwd: daar is geen window.__kb; dan is hij klaar als het openingsscherm weggaat
+    const KLAAR = gebouwd ? `!!window.__r&&document.readyState==='complete'&&(!$('#intro')||$('#intro').classList.contains('weg'))` : `!!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`;
     t.klaar = async () => {
-      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev(`return !!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`)) break } catch (e) {} }
+      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev('return ' + KLAAR)) break } catch (e) {} }
       await sleep(400);
     };
     t.laad = async (pad = '') => { await doe('Page.navigate', { url: url + pad }); await sleep(150); await t.klaar() };
@@ -112,12 +114,12 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   }
 
   /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging.
-   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [] } = {}) {
+   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server. */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [], gebouwd = false } = {}) {
     const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen: [...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
-    const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad }); o.tabs.push(t); return t };
+    const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };
     o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account) await o.A.ev(`await store.syncNu()`);
     if (!een) [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
     o.nog = naam => nieuw(naam, laptop);

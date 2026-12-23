@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 23 december 2026, versie 13.14, branch `fase1`)
+# Stand van de code (momentopname 23 december 2026, versie 13.15, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -152,7 +152,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | Postercache in de iOS-app, lange lijsten in blokken, Content-Security-Policy | `core/posters.js`, `core/venster.js`, `tools/pwa-plugin.js` | ✅ |
 | **Website, stap 1: twee tabbladen naast elkaar** raken niets van elkaar kwijt en werken elkaar bij. In- en uitloggen geldt voor allemaal | `core/store/` (`bewaren.js`, `drieweg.js`, `tabbladen.js`, `overnemen.js`), `flags.tabbladen` (aan; doet niets in de iOS-app) | ✅ Getest in Chrome en in de motor van Safari, ook met een echt account op het testproject en een nagebootste telefoon ernaast ([plan-website.md](plan-website.md), stap 1) |
 | **Website, stap 2: adressen en de terugknop.** Elk scherm heeft zijn eigen adres en titel; terug, vooruit en verversen brengen je op de goede plek | `core/adres.js`, `core/adressen.js`, `flags.adressen` (aan; doet niets in de iOS-app) | ✅ Getest in Chrome en in de motor van Safari ([plan-website.md](plan-website.md), stap 2) |
-| Rooktest, regelcontrole, 664 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| **Website, stap 3: wat in een browser anders moet.** Snel open, goede hoogte als je hem installeert, inzoomen mag, en het privacybeleid is een gewone pagina | `core/opening.js`, `core/viewport.js`, `src/pwa/sw.template.js` | ✅ Getest op een nagebootste laptop, Android-telefoon en iPhone. De iOS-app verandert niet ([plan-website.md](plan-website.md), stap 3) |
+| Rooktest, regelcontrole, 683 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 

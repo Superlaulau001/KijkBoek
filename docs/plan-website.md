@@ -58,13 +58,13 @@ Getest op 22 december 2026 in Chrome (versie 13.2), met 50 testfilms en zonder a
 | --- | --- | --- |
 | Twee tabbladen, zelfde film | Tabblad A zet het cijfer van 2,0 op 4,5. Zet je de film daarna in tabblad B op je kijklijst, dan staat het cijfer weer op 2,0. **Opgelost.** | 1 |
 | Twee tabbladen, zelfde nieuwe film | Tabblad B kan hem niet bewaren, maar toont het nieuwe cijfer toch, tot je ververst. **Opgelost.** | 1 |
-| Terugknop met een film open | Je verlaat de site. De app gebruikt de geschiedenis van de browser nergens. | 2 |
-| Verversen met een film open | De film is dicht en je staat weer op Start. | 2 |
-| Een adres als `/film/550` | De app start niet: hij zoekt zijn bestanden in de verkeerde map. | 2 |
+| Terugknop met een film open | Je verlaat de site. De app gebruikt de geschiedenis van de browser nergens. **Opgelost.** | 2 |
+| Verversen met een film open | De film is dicht en je staat weer op Start. **Opgelost.** | 2 |
+| Een adres als `/film/550` | De app start niet: hij zoekt zijn bestanden in de verkeerde map. **Opgelost.** | 2 |
 | Links | 0 van de 89 filmkaarten op Start zijn een echte link. | 2 |
-| Openingsscherm | Blijft bij elke keer verversen 2 seconden staan. | 3 |
-| Geïnstalleerd op Android of een laptop (nagebootst) | De tabbalk valt helemaal buiten beeld. | 3 |
-| Privacybeleid | Opent alleen bij het eerste bezoek. Daarna zie je op die plek de app, ook als je bij 'Account maken' op de link tikt. | 3 |
+| Openingsscherm | Blijft bij elke keer verversen 2 seconden staan. **Opgelost.** | 3 |
+| Geïnstalleerd op Android of een laptop (nagebootst) | De tabbalk valt helemaal buiten beeld. **Opgelost.** | 3 |
+| Privacybeleid | Opent alleen bij het eerste bezoek. Daarna zie je op die plek de app, ook als je bij 'Account maken' op de link tikt. **Opgelost.** | 3 |
 | Grootte van de app | 68 bestanden, samen 2,7 MB. Dat past ruim in een gratis pakket. | 4 |
 | Laptop (1440 × 900) | Alles werkt, maar de inhoud is 680 breed. Een gesprek bedekt het midden van de tabbalk. | 5, 6 |
 | Toetsenbord | Esc sluit een venster. Page Down doet niets zolang je niet eerst klikt. | 6 |
@@ -174,15 +174,19 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 3. Wat in een browser anders moet (klein)
 
-Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
+**Klaar (23 december 2026).** Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 
-- Het openingsscherm verdwijnt zodra de app klaar is (`core/opening.js`, nu na een vaste tijd: 1,6 seconden, plus 0,8 voor de overgang).
-- De geïnstalleerde website neemt de hoogte van het venster, niet van het hele scherm (`fitApp` in `core/viewport.js`). Dan is de tabbalk er weer.
-- Inzoomen mag. En houd je een telefoon liggend, dan draait de pagina niet meer een kwartslag: dat past bij een app, niet bij een website.
-- De service worker geeft alleen op adressen van de app de app terug. Daarmee werkt het privacybeleid weer, ook in het inlogscherm, waar het in een kader staat.
-- Uitnodigen zonder deelmenu (sommige browsers): de tekst kopiëren. Nu staat er dat het binnenkort kan (`features/vrienden/index.js`).
-- In het `manifest` vervalt 'altijd rechtop', want een tablet houd je ook liggend. Het icoon en de openingsplaatjes zijn al vernieuwd (13.4).
-- **Klaar als** de website geïnstalleerd goed werkt op een laptop en op Android (geleend of nagebootst).
+- **Het openingsscherm verdwijnt zodra de app klaar is**, met een korte overgang van 0,4 seconden. Eerst stond de spoel er altijd 1,6 seconden. Moet je nog inloggen, dan wacht hij tot het inlogscherm er staat.
+- **Geïnstalleerd neemt de website de hoogte van het venster**, niet van het hele scherm. De tabbalk is er dus weer, ook als je het venster kleiner maakt. Op het beginscherm van een iPhone blijft het zoals het was, want daar klopt de hoogte die iOS doorgeeft niet altijd.
+- **Inzoomen met twee vingers mag.** Houd je een telefoon liggend, dan draait de pagina gewoon mee in plaats van een kwartslag gekanteld te blijven. In het manifest staat niet meer 'altijd rechtop'.
+- **Het privacybeleid is weer een gewone pagina**, ook in het inlogscherm. De service worker geeft alleen op adressen van de app de app terug. Die lijst maakt de bouw zelf, uit de schermen die zich aanmelden. Zonder internet doen de app en het privacybeleid het nog.
+- **Ook na het eerste bezoek blijft de website openen.** Cloudflare stuurt `/index.html` door naar `/`, en zo'n doorgestuurd antwoord weigert de browser als het uit de offline-opslag komt. De service worker bewaart daarom een schone kopie. Zonder dat was de website bij het tweede bezoek stuk geweest.
+- **Uitnodigen zonder deelmenu** kopieert de tekst. Eerst stond er dat het binnenkort kon.
+- **Trillen** probeert Safari niet meer: dat kan daar niet, en gaf elke keer een fout.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): `website.mjs` opent de gebouwde website als laptop, Android-telefoon en iPhone, met en zonder internet. `webkit/app.mjs` bewaakt dat de iOS-app niet mee verandert.
+
+- **Klaar als** de website geïnstalleerd goed werkt op een laptop en op Android (geleend of nagebootst). ✅ Nagebootst.
 
 ### 4. Online, achter een slot (middel)
 
@@ -371,7 +375,7 @@ Bekeken op 22 december 2026.
 
 - [x] 1 Twee tabbladen zonder verlies (23 december 2026)
 - [x] 2 Adressen en de terugknop (23 december 2026)
-- [ ] 3 Wat in een browser anders moet
+- [x] 3 Wat in een browser anders moet (23 december 2026)
 - [ ] 4 Online, achter een slot
 
 **C. Groot scherm**

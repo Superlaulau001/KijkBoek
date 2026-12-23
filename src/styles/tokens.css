@@ -46,6 +46,7 @@
   --duur-normaal: .2s;
   --duur-traag: .35s;
   --duur-opening: .8s;      /* van de spoel naar het eerste scherm (opening.css) */
+  --duur-opening-kort: .4s; /* idem, op de website */
   --duur-puls: 1.1s;        /* plaatshouders tijdens het laden */
   --ease: ease;
 

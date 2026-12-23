@@ -54,6 +54,17 @@ node tools/rooktest/adressen.mjs http://localhost:5173/
 - Net als bij `tabbladen.mjs` is er geen backup of account nodig, en gaat er niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
 - In de motor van Safari: `node tools/rooktest/webkit/adressen.mjs http://localhost:5173/`.
 
+## De gebouwde website
+
+`website.mjs` opent de gebouwde website zoals hij straks online staat, op een nagebootste laptop en Android-telefoon: hoe snel hij opent, of de tabbalk in beeld staat, of je kunt inzoomen, en wat er gebeurt zonder internet. Doe dit na een wijziging in `core/opening.js`, `core/viewport.js`, `core/pwa.js`, `src/pwa/` of `tools/pwa-plugin.js`.
+
+```sh
+npm run build && node tools/rooktest/website.mjs && node tools/rooktest/webkit/app.mjs
+```
+
+- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet, en duurt ongeveer 20 seconden. Er gaat niets naar buiten.
+- `webkit/app.mjs` opent dezelfde bouw zoals de iOS-app dat doet, en bewaakt dat daar niets verandert. Het duurt ongeveer 10 seconden en heeft Xcode nodig.
+
 ## Losse stappen proberen
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).

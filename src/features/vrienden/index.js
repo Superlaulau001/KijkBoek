@@ -7,6 +7,7 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { naar, topS, keepTop, closeSheet, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
 import { S, buildTab, goTab } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
+import { shareText } from '../../core/share.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
@@ -51,10 +52,9 @@ registerAttrs({
   pvSort(b, e, v) { const d = topS(); if (d?.k === 'vanVriend') { d.sort = v; d.n = 0; keepTop() } }
 });
 registerActions({
-  invite() {
-    // alleen een link als er een echte is (APP_LINK); anders alleen de tekst
-    if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), ...(APP_LINK ? { url: APP_LINK } : {}) }).catch(() => {});
-    else toast(t('vrienden.uitnodigenBinnenkort'));
+  async invite() {
+    const tekst = t('vrienden.uitnodiging', { app: APP_NAME }) + (APP_LINK ? ' ' + APP_LINK : '');   // alleen een link als er een echte is
+    const r = await shareText(tekst, APP_NAME); if (r === 'gekopieerd' || r === 'mislukt') toast(t('vrienden.uitnodiging' + (r === 'mislukt' ? 'Mislukt' : 'Gekopieerd')));
   },
   pvMeer() { const d = topS(); if (d?.k === 'vanVriend') { d.n = (d.n || EERST) + MEER; keepTop() } }
 });

@@ -9,6 +9,7 @@
 /* De overgang is één beweging naar voren: de spoel komt iets naar je toe en lost op, en vlak daarna komt het scherm van achteren aan
    (Start, of het inlogscherm). Na elkaar en niet tegelijk: anders zie je de spoel door de posters heen.
    De drie animaties beginnen samen en wachten in hun keyframes, niet met animation-delay: zo'n late start kost op iOS een beeld. */
+#intro.kort, #intro.kort ~ * { --duur-opening: var(--duur-opening-kort); }   /* de website: niet wachten */
 #intro.weg { pointer-events: none; animation: opening-doek var(--duur-opening) both; }
 #intro.weg img { animation: opening-spoel var(--duur-opening) both; }
 #intro.weg ~ #scroller, #intro.weg ~ .poort .poort-kaart { animation: opening-scherm var(--duur-opening) both; }

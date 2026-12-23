@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { OPENING, meldSpoel } from '../src/core/opening.js';
+import { OPENING, meldSpoel, sluitOpening } from '../src/core/opening.js';
 
 const tel = () => new Promise(r => setTimeout(r));
 const nepIos = (berichten, beelden) => ({
@@ -42,4 +42,23 @@ test('meldSpoel: buiten de iOS-app gebeurt er niets', async () => {
 test('#intro verdwijnt pas als de overgang klaar is', () => {
   const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
   assert.ok(OPENING.weg > parseFloat(css.match(/--duur-opening:\s*([\d.]+)s/)[1]) * 1000);
+  assert.ok(OPENING.wegKort > parseFloat(css.match(/--duur-opening-kort:\s*([\d.]+)s/)[1]) * 1000);
+});
+
+/** Een nagebootste #intro; geeft de klassen terug die hij krijgt. */
+function metIntro() {
+  const klassen = []; globalThis.document = { querySelector: s => (s === '#intro' ? { classList: { add: k => klassen.push(k) }, remove() {} } : null) }; return klassen;
+}
+test('website: de spoel gaat weg zodra het eerste scherm er staat, of het inlogscherm; niet pas na een vaste tijd', async () => {
+  const direct = metIntro(); await sluitOpening(null); assert.deepEqual(direct, ['kort', 'weg']);
+  let poort; const wacht = metIntro(), klaar = sluitOpening(new Promise(r => { poort = r }));
+  await tel(); assert.deepEqual(wacht, ['kort'], 'je moet inloggen: eerst dat scherm'); poort(); await klaar; assert.deepEqual(wacht, ['kort', 'weg']);
+});
+test('website: komt het inlogscherm maar niet, dan toch weg na OPENING.staat', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); const k = metIntro(), klaar = sluitOpening(new Promise(() => {}));
+  t.mock.timers.tick(OPENING.staat); await klaar; assert.deepEqual(k, ['kort', 'weg']);
+});
+test('iOS-app: de spoel blijft gewoon even staan', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); globalThis.Capacitor = { isNativePlatform: () => true };
+  const k = metIntro(), klaar = sluitOpening(null); await Promise.resolve(); assert.deepEqual(k, []); t.mock.timers.tick(OPENING.staat); await klaar; assert.deepEqual(k, ['weg']); delete globalThis.Capacitor;
 });
