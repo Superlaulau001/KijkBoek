@@ -1,14 +1,29 @@
-/* Profiel op een groot scherm (styles/groot.css): een lagere kop, de onderdelen links bij elkaar, en op een laptop staan de stukken van het eerste
-   onderdeel in twee kolommen. */
+/* Profiel op een groot scherm (styles/groot.css): de onderdelen staan links bij elkaar, onderin de foto, en op een laptop staan de stukken van het
+   eerste onderdeel in twee kolommen. */
 @media (min-width: 700px) {
+  /* een lagere kop; zo blijft het op een telefoon op zijn kant */
   html.groot .pkop.met { padding-top: 250px; }
-  html.groot :is(.pbeeld, .pbeeld img) { height: 350px; } html.groot .pbeeld img { object-position: 50% 28%; }
+  html.groot .pbeeld, html.groot .pbeeld img { height: 350px; } html.groot .pbeeld img { object-position: 50% 28%; }
   html.groot .pbeeld::after { inset: 110px 0 0; }
   html.groot .ptabs { justify-content: flex-start; gap: 36px; }
   html.groot .ctegels:not(.drie3) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html.groot .ptwee { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html.groot .pfav { gap: 10px; }
   html.groot .kpick { width: auto; padding: 0 var(--ruimte-5); }
+}
+/* Tablet en laptop: de foto loopt door tot de streep onder de onderdelen, dus die knoppen staan ín de foto. De balk is daarvoor doorzichtig en ligt
+   bovenop. Zijn donkere vlak is een losse strook, onder de foto en boven je films: scrol je de foto weg, dan komt die strook vanzelf tevoorschijn en
+   schuiven je films niet door de knoppen heen. Zonder foto verandert er niets. */
+@media (min-width: 700px) and (min-height: 441px) {
+  html.groot #v-profiel { --foto: clamp(250px, 37vh, max(320px, 18.75vw)); }   /* de foto boven de knoppen: mee met hoe hoog het venster is */
+  html.groot .phouder:has(.met) { --balk: 55px; display: contents; }   /* --balk = hoe hoog .pbalk is, met de streep. 'contents': anders blijft de strook niet staan */
+  html.groot .pkop.met { padding-top: var(--foto); }
+  html.groot .pbeeld { bottom: calc(-1 * var(--balk, 0px)); height: auto; max-height: none; } html.groot .pbeeld img { height: 100%; }
+  /* helder tot kort boven de knoppen; erachter donker genoeg om ze ook op een witte foto te lezen; bij de streep is de foto nog net te zien */
+  html.groot .pbeeld::after { inset: 0; background: linear-gradient(var(--waas-0) calc(var(--foto) - 160px), calc(var(--foto) - 55px), var(--waas-2) var(--foto), var(--kleur-achtergrond) calc(100% + 100px)); }
+  html.groot .phouder:has(.met)::after { content: ""; position: sticky; top: var(--top); z-index: 5; display: block; height: var(--balk); margin: 0 calc(-1 * var(--zij)) calc(-1 * var(--balk)); background: var(--kleur-achtergrond); }
+  html.groot .phouder:has(.met) + .pbalk { --kleur-tekst-zacht: var(--kleur-tekst-op-helder); z-index: 7; background: none; }
+  html.groot .phouder:has(.met) + .pbalk button:focus-visible { outline-color: var(--kleur-tekst); }
 }
 @media (min-width: 1100px) {
   html.groot .pwie h1 { font-size: 4.5rem; } html.groot .pwie h1.klein { font-size: 3.25rem; } html.groot .pwie p { max-width: 40em; }

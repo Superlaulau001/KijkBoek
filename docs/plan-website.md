@@ -234,7 +234,7 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 
 ### 6. De indeling bouwen (groot)
 
-**Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20).** Alles is goedgekeurd, ook Ontdek. Op Profiel wil Laurens nog een grotere foto: [prompt-profiel.md](prompt-profiel.md). Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
+**Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20).** Alles is goedgekeurd, ook Ontdek. Op verzoek van Laurens is daarna de foto bovenaan [Profiel](ontwerp/website/README.md#profiel) groter geworden (13.21). Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
 
 - **Op een telefoon en in de iOS-app verandert er niets.** Nagemeten: 38 schermen op drie telefoonmaten zijn gelijk aan de vorige versie. Eén ding is ook daar beter: de lege plek na elke 32 films op Profiel is weg, want lange lijsten worden nu in blokken van 24 getekend.
 - **Muis en toetsenbord:** je ziet waar je muis op staat, rijen hebben pijlen, en je kunt meteen rollen zonder eerst te klikken. Alles werkt ook met alleen het toetsenbord.
@@ -476,7 +476,7 @@ Bekeken op 22 december 2026.
 **C. Groot scherm**
 
 - [x] 5 Schetsen. Film openen: A, en Ontdek: A (23 december 2026). Alle andere schermen zijn goed: [ontwerp/website](ontwerp/website/README.md)
-- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20); alles goedgekeurd, alleen wordt de foto op Profiel nog groter ([prompt](prompt-profiel.md))
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16, en Ontdek in 13.20); alles goedgekeurd, alleen de grotere [foto op Profiel](ontwerp/website/README.md#profiel) (13.21) moet Laurens nog bekijken
 
 **D, E en F**
 

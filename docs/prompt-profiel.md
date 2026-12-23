@@ -1,5 +1,7 @@
 # Prompt: de foto bovenaan Profiel groter
 
+> **Gedaan op 23 december 2026 (versie 13.21).** Zo is het geworden: [Profiel](ontwerp/website/README.md#profiel). Hieronder staat de opdracht, en hoe het dáárvoor werkte.
+
 Plak dit na `/clear` in een lege chat.
 
 ```text

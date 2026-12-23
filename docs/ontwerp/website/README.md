@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek.** Daarvoor koos Laurens daarna een nieuw ontwerp, en dat zit in de app sinds versie 13.20: [Ontdek: A](#ontdek-a).
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek.** Daarvoor koos Laurens daarna een nieuw ontwerp, en dat zit in de app sinds versie 13.20: [Ontdek: A](#ontdek-a). Op verzoek van Laurens is daarna de foto bovenaan [Profiel](#profiel) groter geworden (13.21).
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -19,7 +19,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] **Een film openen: A**, als hele pagina (gekozen op 23 december 2026). Zo zat het al in de app.
 - [x] Start
 - [x] Zoeken
-- [x] Profiel (goed, alleen mag de foto bovenaan groter: [opdracht](../../prompt-profiel.md))
+- [ ] Profiel: goed, en op jouw verzoek is de foto bovenaan groter sinds versie 13.21. Kijk nog even of het [zo](#profiel) goed is.
 - [x] Vrienden: Activiteiten, Chat en Groepen
 - [x] **Ontdek: A**, de avond valt (gekozen op 23 december 2026). Zit in de app sinds versie 13.20, en daar ook goedgekeurd.
 - [x] Vensters, Instellingen en inloggen
@@ -117,6 +117,10 @@ Links, met de namen erbij. Op een tablet alleen de symbolen. Het blijft staan al
 
 ![Profiel op een laptop](foto/laptop-profiel.webp)
 
+- **De foto bovenaan loopt door tot de streep onder Profiel, Dagboek, Films, Lijsten en Kijklijst** (13.21, op verzoek van Laurens). Die knoppen en het tandwiel staan dus in de foto, ook op een [tablet](foto/tablet-profiel.webp).
+- De balk met alles eronder is een stukje gezakt: 70 punten op een laptop en een tablet, 110 op een scherm van 1920 breed. In een laag venster is het minder, zodat er genoeg van je films in beeld blijft.
+- De foto blijft langer helder dan eerst, en is bij de streep nog net te zien. Achter de knoppen is hij donker genoeg om ze ook op een spierwitte foto te lezen: nagemeten, minstens 4,6 op 1.
+- Rol je verder, dan schuift de foto weg en blijft de balk bovenaan staan, met een donkere achtergrond.
 - Je favorieten en 'Zo geef je sterren' staan naast elkaar.
 - Zes films per rij in plaats van drie: [Films](foto/laptop-profiel-films.webp). Het [Dagboek](foto/laptop-profiel-dagboek.webp) blijft een lijst, want die lees je van boven naar beneden.
 

@@ -14,8 +14,8 @@ Bijvoorbeeld: iets veranderen aan Ontdek op een laptop, het testadres online zet
 
 ## Stand op 23 december 2026
 
-- **Eerst nog doen:** de foto bovenaan Profiel groter, gevraagd door Laurens. Eigen opdracht: [prompt-profiel.md](prompt-profiel.md).
-- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.20, branch `fase1`.
+- **De foto bovenaan Profiel** is groter sinds 13.21, op verzoek van Laurens: hij loopt door tot de streep onder de knoppen, alleen op een tablet en een laptop. Laurens kijkt nog of het zo goed is. Foto's: [ontwerp/website/README.md](ontwerp/website/README.md#profiel).
+- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.21, branch `fase1`.
 - De welkomstpagina (A) staat aan sinds 13.18.
 - **Ontdek op een tablet en een laptop** heeft een eigen ontwerp sinds 13.20: A, 'de avond valt', gekozen door Laurens. Goedgekeurd door Laurens in de app. Foto's: [ontwerp/website/README.md](ontwerp/website/README.md#ontdek).
 - **Rondkijken zonder account** is gebouwd (13.19), op verzoek van Laurens: alles bekijken mag, behalve je profiel en de sociale functies. Dat werkt op de testserver; in een gebouwde website blijft het dicht tot TMDB schriftelijk ja zegt. Wat vrij is en wat er nog nodig is: [plan-website.md](plan-website.md#rondkijken-zonder-account).
