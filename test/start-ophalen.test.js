@@ -7,8 +7,9 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i] ?? null, get length() { return mem.size } };
 const element = () => ({ textContent: '', innerHTML: '', childNodes: [], firstChild: null, hidden: true, inert: false, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null });
 const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s), venster = {};
-globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: element(), visibilityState: 'visible' };
-globalThis.addEventListener = (soort, f) => { (venster[soort] ??= []).push(f) };
+globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener: (soort, f) => { (venster[soort] ??= []).push(f) }, body: element(), visibilityState: 'visible' };
+globalThis.addEventListener = document.addEventListener;
+const zicht = stand => { document.visibilityState = stand; venster.visibilitychange.forEach(f => f()) };
 globalThis.MutationObserver = class { observe() {} };
 globalThis.requestAnimationFrame = () => 0;
 Object.defineProperty(navigator, 'onLine', { value: true, writable: true, configurable: true });
@@ -65,6 +66,13 @@ test('na de bewaarronde kent de app de films van de Top 10 nog', async () => {
 test('weer internet na een misser: meteen opnieuw, niet pas na een halve minuut', async () => {
   stuk = '/trending'; await nieuweWeek(); await wacht(1000); const oud = beeld.top[0]; stuk = '';
   for (const s of ['offline', 'online']) { navigator.onLine = s === 'online'; (venster[s] || []).forEach(f => f()) } await wacht(1000); assert.notEqual(beeld.top[0], oud);
+});
+test('een lange storing: steeds minder vaak vragen, op de achtergrond niet, en terug in de app meteen', async () => {
+  const oud = beeld.top[0], tel = async (min, stap = 100) => { const n = gevraagd.length; await wacht(min * 60e3, stap); return gevraagd.length - n };
+  stuk = '/'; await nieuweWeek(); assert.ok(await tel(10) <= 12, 'de eerste tien minuten: hooguit zes keer, voor de Top 10 en het vel (was twintig)');
+  const uur = await tel(60, 500); assert.ok(uur <= 26 && uur >= 20, `daarna elke vijf minuten: ${uur} per uur (was 230)`);
+  zicht('hidden'); assert.ok(await tel(30, 500) <= 2, 'in een verborgen tabblad niet');
+  zicht('visible'); await wacht(200); stuk = ''; const n = gevraagd.length; zicht('hidden'); zicht('visible'); await wacht(1000); assert.ok(gevraagd.length > n); assert.notEqual(beeld.top[0], oud, 'terug in de app: meteen'); assert.deepEqual([beeld.week, beeld.zegels], [weekNr(), 9], 'en het vel van deze week ook');
 });
 test('op de inlogpoort blijft Start niet eindeloos proberen', async () => {
   binnen = false; mem.delete('kb-account'); await nieuweWeek(); const n = gevraagd.length; let keer = 0; const s = S.ver; await wacht(1000); keer = gevraagd.length - n;

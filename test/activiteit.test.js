@@ -26,7 +26,7 @@ const rij = (i, extra = {}) => ({
 // nep-Supabase met 70 items; overlap: de server geeft er een paar opnieuw (zoals bij gelijke momenten zou kunnen)
 function nepClient({ fout = null, overlap = 0, aantal = 70 } = {}) {
   const alle = Array.from({ length: aantal }, (_, i) => rij(i));
-  const db = { aanroepen: [] };
+  const db = { aanroepen: [], alle };
   return {
     db,
     rpc: async (naam, a) => {
@@ -71,15 +71,31 @@ test('eerste pagina, dan Meer: verder na het laatste item, tot de server niets m
   ACT.laadActiviteit(klaar); await wacht();
   assert.equal(c.db.aanroepen.length, 3, 'binnen VERS_MS niet opnieuw');
   ACT.laadActiviteit(klaar, { opnieuw: true }); await wacht();
-  assert.equal(c.db.aanroepen.length, 4); assert.equal(ACT.activiteitStand().items.length, 70, 'verversen: de lijst valt niet terug tot de eerste pagina');
+  assert.equal(c.db.aanroepen.length, 5); assert.equal(ACT.activiteitStand().items.length, 70, 'verversen: de lijst valt niet terug tot de eerste pagina');
 });
 
+test('een vriend haalt verderop iets weg of verbetert zijn cijfer: na het verversen zie je dat ook daar', async () => {
+  const c = opnieuw(), alle = c.db.alle, ids = () => ACT.activiteitStand().items.map(a => a.id), stand = () => ACT.activiteitStand();
+  ACT.laadActiviteit(() => {}); await wacht(); ACT.meerActiviteit(() => {}); await wacht(); assert.equal(stand().items.length, 60);
+  const weg = alle.splice(45, 1)[0]; alle[50] = { ...alle[50], r: 20 }; ACT.laadActiviteit(() => {}, { opnieuw: true }); await wacht();
+  assert.ok(!ids().includes(weg.id)); assert.equal(stand().items[50].r, 20); assert.ok(stand().items.length >= 60, 'de lijst valt niet terug'); assert.equal(new Set(ids()).size, ids().length);
+  assert.equal(c.db.aanroepen.length, 4, 'met vijftig tegelijk: twee aanroepen voor zestig items');
+  assert.equal(stand().meer, false); const n = stand().items.length, eind = alle.splice(-2); ACT.laadActiviteit(() => {}, { opnieuw: true }); await wacht();
+  assert.equal(stand().items.length, n - 2, 'ook de allerlaatste twee'); assert.ok(eind.every(x => !ids().includes(x.id))); assert.equal(stand().meer, false);
+});
+test('lukt het verversen maar half, dan blijft de rest staan zoals hij was; en wat je intussen met Meer ophaalt ook', async () => {
+  const c = opnieuw(), alle = c.db.alle, echt = c.rpc, stand = () => ACT.activiteitStand(); let keer = 0;
+  ACT.laadActiviteit(() => {}); await wacht(); ACT.meerActiviteit(() => {}); await wacht(); alle.unshift(rij(-1));
+  c.rpc = (n, a) => (++keer === 2 ? { data: null, error: { code: '500', message: 'stuk' } } : echt(n, a)); ACT.laadActiviteit(() => {}, { opnieuw: true }); await wacht();
+  assert.equal(stand().items.length, 61); assert.equal(stand().items[0].id, rij(-1).id, 'het nieuwe staat er wel'); assert.equal(stand().fout, null); assert.equal(stand().meer, true);
+});
 test('dubbele items van de server: één keer', async () => {
   opnieuw({ overlap: 3 });
   ACT.laadActiviteit(() => {}); await wacht();
   ACT.meerActiviteit(() => {}); await wacht();
   const ids = ACT.activiteitStand().items.map(a => a.id);
   assert.equal(ids.length, 57); assert.equal(new Set(ids).size, 57);
+  ACT.laadActiviteit(() => {}, { opnieuw: true }); await wacht(); const na = ACT.activiteitStand().items.map(a => a.id); assert.equal(na.length, 70); assert.equal(new Set(na).size, 70, 'ook na het verversen');
 });
 
 test('fouten: offline = fout; functie nog niet op de server = gewoon leeg', async () => {
@@ -108,7 +124,8 @@ test('verversen: de verse pagina vooraan, en wat je met Meer had opgehaald erach
   const oud = { items: maak([1, 2, 3, 4, 5]), meer: true };
   assert.deepEqual(ids(ACT.metRest(maak([0, 1, 2]), true, oud)), [0, 1, 2, 3, 4, 5], 'één erbij');
   assert.deepEqual(ids(ACT.metRest(maak([1, 3, 4]), true, oud)), [1, 3, 4, 5], 'nummer 2 is weg');
-  assert.equal(ACT.metRest(maak([0, 1, 2]), false, oud).meer, true, 'of er nog meer is, weet de oude staart');
+  assert.deepEqual([ids(ACT.metRest(maak([0, 1, 2]), false, oud)), ACT.metRest(maak([0, 1, 2]), false, oud).meer], [[0, 1, 2], false], 'de server zegt dat er niets meer is: dan ook de staart weg');
+  assert.deepEqual(ids(ACT.metRest(maak([-1, 0, 1, 2, 3].map(i => i + 100)), true, { items: maak([101, 102, 103, 104, 105]), meer: true })), [99, 100, 101, 102, 103], 'net zo ver als je was: alleen het verse, geen oude staart');
   const veel = ACT.metRest(maak([-3, -2, -1].map(i => i + 100)), true, oud); assert.deepEqual([veel.items.length, veel.meer], [3, true], 'sluit niet aan: alleen de verse');
   assert.deepEqual(ACT.metRest([], false, oud).items, [], 'niets meer te zien: ook de staart weg');
 });

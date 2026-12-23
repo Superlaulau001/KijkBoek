@@ -8,18 +8,19 @@ import { cacheSet } from '../../core/cache.js';
 import { tmdbCacheGet } from '../../core/tmdb/bewaar.js';
 import { docOf } from '../../core/films.js';
 import { opOnline } from '../../core/levensloop.js';
+import { maakGeduld } from '../../core/geduld.js';
 import { weekNr } from '../../core/tijd.js';
 import { landKort, lang } from '../../core/i18n/index.js';
 import { overOf } from '../film/logic.js';
 import { OP_VEL, beginPagina, volgendePagina, voegToe, velFilms, standVan } from './kies.js';
-import { MIS_RUST, bekend, filmsUit, opgehaald, laterWeer } from './logic.js';
+import { bekend, filmsUit, opgehaald, laterWeer, bijTerugkomst } from './logic.js';
 import { eersteZin, regelVan } from './zegel-logic.js';
 
 /** Zoveel weken terug bestaan er vellen. */
 export const TERUG = 8;
 const sleutel = week => 'kb-t-vel-' + week;
 const lijsten = new Map(), bezig = new Set();   // week → {at, begin, pag, pags, items}; de weken die nu worden opgehaald
-let mis = 0, straks = 0;   // moment waarop ophalen mislukte: dat ligt aan de verbinding en niet aan dat ene vel, dus dan wachten ze allemaal even
+const geduld = maakGeduld(); let straks = 0;   // mislukt: dat ligt aan de verbinding en niet aan dat ene vel, dus dan wachten ze allemaal even
 const lijst = week => { if (!lijsten.has(week)) lijsten.set(week, tmdbCacheGet(sleutel(week))); return lijsten.get(week) };
 const films = week => velFilms(T.key && lijst(week)?.items || [], week, id => docOf(id)?.logs || [], weekNr);
 
@@ -30,14 +31,14 @@ const pagina = week => { const l = lijst(week); return l ? volgendePagina(l.pag,
 /** Er ontbreken nog zegels, en ze zijn nog op te halen. */
 const mist = week => films(week).length < OP_VEL && kanTmdb() && navigator.onLine && pagina(week) > 0;
 /** Er komen nog zegels bij. Na een misser beloven we dat pas weer als het gelukt is: dan staan er niet steeds even lege plekken. */
-const laadt = week => !mis && mist(week);
+const laadt = week => !geduld.stuk() && mist(week);
 /** Na een misser meteen weer proberen in plaats van straks. */
-export const probeerWeer = () => { mis = 0 };
-opOnline(() => { probeerWeer(); opgehaald() });
+export const probeerWeer = () => geduld.goed();
+opOnline(() => { probeerWeer(); opgehaald() }); bijTerugkomst(geduld);
 
 /** Het vel van die week ophalen als het er nog niet (helemaal) is: zijn eigen pagina, en de volgende erbij zolang er geen negen films op staan. */
 export async function haalVel(week) {
-  if (bezig.has(week) || Date.now() - mis < MIS_RUST || !mist(week)) return;
+  if (bezig.has(week) || geduld.nog() || !mist(week)) return;
   bezig.add(week);
   try {
     while (mist(week)) {
@@ -47,8 +48,8 @@ export async function haalVel(week) {
       const nieuw = { at: l?.at || Date.now(), begin: l?.begin || pag, pag, pags: j.total_pages || 1, items: voegToe(l?.items || [], erbij) };
       lijsten.set(week, nieuw); cacheSet(sleutel(week), nieuw);
     }
-    mis = 0;
-  } catch (e) { mis = Date.now(); if (e.auth) keyBad(); straks = laterWeer(straks) }   // dan nog eens
+    geduld.goed();
+  } catch (e) { straks = laterWeer(straks, geduld.mis()); if (e.auth) keyBad() }   // dan nog eens
   finally { bezig.delete(week) }
   opgehaald();
 }

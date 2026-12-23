@@ -101,7 +101,8 @@ test('fout of raar antwoord: de oude stand blijft, en niet meteen opnieuw vragen
   E.vergeetEcht(); vragen = 0; antwoord = { data: null, error: { code: '500', message: 'stuk' } }; const nu = Date.now();
   await E.laadAlsNodig(() => {}, nu); await E.laadAlsNodig(() => {}, nu + 5000); assert.equal(vragen, 1); assert.equal(E.misGing(), true, 'actions.js probeert het straks nog eens');
   E.probeerWeer(); await E.laadAlsNodig(() => {}, nu + 6000); assert.equal(vragen, 2, 'weer internet: meteen');
-  antwoord = { data: nepOntdek(DAG), error: null }; await E.laadAlsNodig(() => {}, nu + 6000 + E.FOUT_MS); assert.equal(E.misGing(), false);
+  const weer = nu + 6000 + E.FOUT_MS; await E.laadAlsNodig(() => {}, weer); assert.equal(vragen, 3, 'na een minuut nog eens'); await E.laadAlsNodig(() => {}, weer + E.FOUT_MS); assert.equal(vragen, 3, 'en dan duurt het twee keer zo lang');
+  antwoord = { data: nepOntdek(DAG), error: null }; await E.laadAlsNodig(() => {}, weer + 2 * E.FOUT_MS); assert.equal(E.misGing(), false);
 });
 test('uitgelogd tijdens het ophalen: niets bewaren', async () => {
   zetClientVoorTest({ rpc: async () => { mem.delete('kb-account'); return { data: nepOntdek(DAG), error: null } } });

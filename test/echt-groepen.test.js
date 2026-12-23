@@ -35,12 +35,13 @@ const kijk = (id, wie, n, film = 1, uit = {}) => ({ soort: 'kijkbeurt', id, ...m
 let lijst = [{ ...basis, id: G, naam: 'Filmclub', ongelezen: 2, laatste_volgnr: 9, laatste_van_mij: false, laatste_tekst: 'Hoi', laatste_verwijderd: false, laatste_verborgen: false, laatste_van: 'milan', laatste_van_naam: 'Milan', laatste_moment: dag(20) },
   { ...basis, id: LEEG, naam: 'Nieuw', leden: 2, gezichten: gezicht.slice(0, 2), laatste_moment: dag(19) }];
 let kent = true, stuk = null; const vragen = [];
+const gedaan = [kijk('k2', 'milan', 12, 2), { ...kijk('w1', 'anna', 11), soort: 'kijklijst' }, kijk('k1', 'anna', 10), ...Array.from({ length: 27 }, (_, i) => kijk('v' + i, 'vera', 5)), kijk('oud', 'vera', 2)];
 const antwoord = {
   gesprekken: () => lijst, vrienden: () => [{ ...m('milan'), status: 'vrienden', sinds: dag(1) }],
   mijn_groepen: () => (kent ? [] : { code: 'PGRST202', fout: 'onbekend' }),
   groep_leden: a => (a.gesprek === G ? [lid('anna', 'jezelf', true, 'beheerder'), lid('milan', 'vrienden'), lid('wout', null, false), lid('vera', null)] : [lid('anna', 'jezelf'), lid('milan', 'vrienden', true, 'beheerder')]),
   groep_zaal: a => (a.gesprek === G ? [kijk('k1', 'anna', 10), kijk('k2', 'milan', 12, 2, { rev: 'Mooi' })] : []),
-  groep_activiteit: a => (a.gesprek !== G ? [] : a.voor_id ? [kijk('oud', 'vera', 2)] : [kijk('k2', 'milan', 12, 2), { ...kijk('w1', 'anna', 11), soort: 'kijklijst' }, kijk('k1', 'anna', 10), ...Array.from({ length: 27 }, (_, i) => kijk('v' + i, 'vera', 5))]),
+  groep_activiteit: a => { if (a.gesprek !== G) return []; const na = a.voor_id ? gedaan.findIndex(x => x.id === a.voor_id) + 1 : 0; return gedaan.slice(na, na + a.aantal) },
   berichten: () => [{ id: 'b1', volgnr: 7, van_mij: true, ...m('anna'), tekst: 'ik', film_id: null, created_at: dag(19), verwijderd: false, verborgen: false }, { id: 'b2', volgnr: 8, van_mij: false, gebruikersnaam: null, weergavenaam: null, tekst: null, film_id: null, created_at: dag(19), verwijderd: false, verborgen: true },
     { id: 'b3', volgnr: 9, van_mij: false, ...m('vera'), tekst: 'Hoi', film_id: null, created_at: dag(20), verwijderd: false, verborgen: false }],
   maak_groep: a => a.id, voeg_toe: () => 1, hernoem_groep: () => true, demp: () => true, verlaat_groep: () => true, gelezen: () => true
@@ -109,6 +110,7 @@ test('verandert er iets terwijl de groep nog laadt, dan daarna nog eens; en verv
   vragen.length = 0; const een = B.laadGroep(G), twee = B.laadGroep(G); await Promise.all([een, twee]);
   assert.equal(vragen.filter(([n]) => n === 'groep_leden').length, 2, 'de tweede vraag viel weg: een nieuwe naam bleef oud');
   await B.meerGroep(G, 40); assert.equal(B.groep(G).items.length, 30); await B.laadGroep(G); assert.equal(B.groep(G).items.length, 30, 'wat je met Meer al had');
+  gedaan.pop(); await B.laadGroep(G); assert.equal(B.groep(G).items.length, 29); assert.ok(!B.groep(G).items.some(a => a.id === 'oud'), 'wat iemand verderop weghaalde is ook hier weg');
 });
 
 test('geen internet bij het openen: een fout met een knop, en zodra het terug is meteen opnieuw', async () => {

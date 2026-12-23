@@ -312,6 +312,19 @@ test('een bericht dat niet verstuurd leek weghalen: ook op de server, want het k
   assert.equal(L.berichtenStand(G).berichten.length, 0); assert.equal(s.db.berichten[0].verwijderd, true);
 });
 
+test('haal je het offline weg, dan gaat dat weghalen ook mee zodra het internet terug is, en komt de tekst intussen niet terug', async () => {
+  const s = opnieuw({ aantal: 1 }); await L.laadBerichten(G); await L.laadGesprekken(); const echt = s.client.rpc; let net = false;
+  s.client.rpc = async (n, a) => { if (n === 'stuur') await echt(n, a); if (!net) throw new TypeError('Load failed'); return echt(n, a) };   // het bericht komt aan, het antwoord niet
+  await L.stuur(G, { tekst: 'Oeps, verkeerde persoon' }); const b = L.berichtenStand(G).berichten.at(-1);
+  assert.deepEqual(await L.verwijder(G, b.id), { ok: true }); await wacht(); assert.equal(s.db.berichten.at(-1).verwijderd, false, 'nog bij de ander');
+  assert.equal(L.misteIets(), true, 'het vangnet probeert het ook'); net = true;
+  const vast = houdVast(s, 'verwijder_bericht'); L.werkBij(G); L.verstuurWachtende(); await wacht(20);
+  assert.deepEqual(L.berichtenStand(G).berichten.map(x => [x.volgnr, x.tekst, x.verwijderd]), [[1, 'bericht 1', false], [2, '', true]], 'het antwoord van de server kan nog van vóór het weghalen zijn');
+  vast.los(); await wacht(); assert.equal(s.db.berichten.at(-1).verwijderd, true); assert.equal(L.misteIets(), false);
+  const n = aantalAanroepen(s, 'verwijder_bericht'); L.verstuurWachtende(); await wacht(); assert.equal(aantalAanroepen(s, 'verwijder_bericht'), n, 'één keer is genoeg');
+  const m = aantalAanroepen(s, 'gesprekken'); await L.laadGesprekken(); assert.equal(aantalAanroepen(s, 'gesprekken'), m + 1, 'de lijst met gesprekken kan de tekst nog hebben');
+});
+
 test("een 'gelezen' die niet aankwam, gaat alsnog zodra het internet terug is", async () => {
   const s = opnieuw({ aantal: 3 }); await L.laadGesprekken(); await L.laadBerichten(G);
   s.db.storing = 1; await L.markeerGelezen(G); assert.equal(s.db.gelezen, 0);

@@ -29,7 +29,7 @@ export function stuur(id, { tekst = null, filmId = null }) {
 }
 
 /** Eigen berichten die door het netwerk bleven liggen, in de volgorde waarin je ze typte. */
-const wachtend = g => g.berichten.filter(b => b.volgnr == null && b.status === 'mislukt' && NETWERK.has(b.fout));
+export const wachtend = g => g.berichten.filter(b => b.volgnr == null && b.status === 'mislukt' && NETWERK.has(b.fout));
 
 /** Achteraan in de rij van dit gesprek. → {ok} of {fout} zodra dit bericht aan de beurt was. */
 function inDeRij(g, b) {
@@ -70,15 +70,25 @@ export function opnieuw(id, berichtId) {
   wijzig(); return uit;
 }
 /** Alles wat in dit gesprek door het netwerk bleef liggen alsnog. */
-export const stuurWachtende = g => wachtend(g).forEach(b => inDeRij(g, b));
+export function stuurWachtende(g) {
+  for (const [id, nog] of g.weg) if (nog) ookDaarWeg(g, id);
+  wachtend(g).forEach(b => inDeRij(g, b));
+}
+/** Een bericht dat niet verstuurd leek, kan toch zijn aangekomen. Haal je het weg, dan ook op de server; lukt dat nu niet, dan gaat het mee met wat er nog ligt. */
+async function ookDaarWeg(g, id) {
+  g.weg.set(id, true);
+  const s = stand(), r = await verwijderBericht(id); if (stand() !== s) return;
+  g.weg.set(id, NETWERK.has(r.fout));
+  if (r.weg) { s.op = 0; wijzig() }   // stond er toch: dan klopt de lijst met gesprekken ook niet meer
+}
 
 /** Je eigen bericht verwijderen. → {ok} of {fout} */
 export async function verwijder(id, berichtId) {
   const g = gesprek(id), b = g.berichten.find(x => x.id === berichtId);
   if (!b || !b.vanMij) return { fout: 'ongeldig' };
-  if (b.volgnr == null) {   // niet verstuurd. Lag het aan het netwerk, dan kan het toch zijn aangekomen: dus daar ook weg
+  if (b.volgnr == null) {   // niet verstuurd
     if (b.status !== 'mislukt') return { fout: 'ongeldig' };   // is net onderweg
-    if (NETWERK.has(b.fout)) verwijderBericht(berichtId);
+    if (NETWERK.has(b.fout)) ookDaarWeg(g, berichtId);
     g.berichten = g.berichten.filter(x => x !== b); wijzig(); return { ok: true };
   }
   const r = await verwijderBericht(berichtId);
