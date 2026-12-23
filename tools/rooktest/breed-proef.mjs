@@ -206,7 +206,7 @@ proef('Ontdek met een trackpad: een tikje of naar beneden rollen kiest niets, do
 });
 
 for (const m of ['laptop', 'telefoon']) proef(`Ontdek op een ${m}: komen er filmgegevens binnen terwijl je langs de straat loopt, dan blijft hij staan`, m, async ({ A }) => {
-  const opnieuw = `(await import('/src/core/shell.js')).render();await w(120)`, rol = `return Math.round($('#v-ontdek .straat').scrollLeft)`; await naarOntdek(A);
+  const opnieuw = `(await import('/src/core/shell.js')).render();await w(120)`, rol = `return Math.round($('#v-ontdek .straat').scrollLeft)`; await naarStraat(A);
   for (const px of [40, 90, 260]) {
     await A.ev(`const s=$('#v-ontdek .straat');s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));s.scrollLeft+=${px};await w(200)`); const voor = await A.ev(rol), huis = await A.ev(HUIS); await A.ev(opnieuw);
     gelijk(`${px} punten verder: zelfde plek en zelfde huis`, [await A.ev(rol), await A.ev(HUIS)], [voor, huis]);
