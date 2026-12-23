@@ -29,6 +29,9 @@ export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, o
 export function filmVan(id) { const n = /^\d+$/.test(id) ? +id : id; return isTmdb(n) || docOf(n) ? { k: 'film', cur: Object.assign(filmState(n), { uitAdres: true }) } : null }
 
 const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
+/** Waar VoiceOver of het toetsenbord verdergaat als de invoer opengaat: op de sterren. Klikte je met de muis, dan niet: pijl omlaag moet dan de pagina rollen en
+ *  niet je cijfer veranderen. */
+const naarInvoer = e => (e?.pointerType === 'mouse' ? '.finvoer' : '#srow');
 /** Invoer open of dicht; wat je net veranderde wordt eerst bewaard. naar: waar VoiceOver verdergaat. */
 function wissel(c, doe, naar = '[data-act="seen"]') { nuBewaren(); doe(c); drawKeep(naar) }
 
@@ -40,7 +43,7 @@ registerAttrs({
   },
   // een oudere kijkbeurt: tik op de datum toont of verbergt 'Aanpassen' en 'Verwijderen'
   kbOpen(b, e, v) { const c = cur(); if (!c) return; c.open = c.open === +v ? null : +v; c.confirm = null; drawKeep() },
-  kbPas(b, e, v) { const c = cur(), l = c && c.d.logs[+v]; if (l) wissel(c, () => { c.open = null; openInvoer(c, l) }, '#srow') },
+  kbPas(b, e, v) { const c = cur(), l = c && c.d.logs[+v]; if (l) wissel(c, () => { c.open = null; openInvoer(c, l) }, naarInvoer(e)) },
   async dl(b, e, v) {
     const c = cur(); if (!c) return; const i = +v;
     if (!zeker(c, 'confirm', 'log' + i)) { drawKeep(); return }
@@ -70,7 +73,7 @@ registerActions({
     sluitInvoer(c); c.net = true; render(); if (cur() === c) drawKeep('.ftijd .fdag');
     if (r.soort === 'mijlpaal') toast(t('film.mijlpaal', { m: klein(r.mijlpaal.lbl) }), { voor: mascotte({ actie: 'juich' }) });
   },
-  seen() { const c = cur(); if (c) wissel(c, () => openInvoer(c), '#srow') },
+  seen(b, e) { const c = cur(); if (c) wissel(c, () => openInvoer(c), naarInvoer(e)) },
   kbDicht() { const c = cur(); if (c) wissel(c, sluitInvoer) },
   kbAlle() { const c = cur(); if (c) { c.alle = true; drawKeep(`.ftijd li:nth-child(${EERST + 1}) .fdag`) } },
   posterGroot() { const c = cur(); if (c) show({ k: 'filmPoster', id: c.f.id, t: c.f.t }) },

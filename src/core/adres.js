@@ -61,6 +61,11 @@ function schrijf(hoe = 'replaceState') {
 }
 /** Hoe ver je hier gescrold was, voordat we verder gaan. */
 function onthoudPlek() { hier.y = y; const g = geheugen.get(hier.n), top = g?.vensters.at(-1); if (top && top === paneelVan) top.sc = paneelY; if (g) g.y = y }
+/** Er kwamen gegevens binnen. Zei het scherm 'Deze pagina bestaat niet' en is hij er nu wel (een film die je zelf toevoegde, op een nieuw apparaat), dan gaat hij alsnog open. */
+function bijGegevens() {
+  const alle = stapel(), top = alle.at(-1), nieuw = top?.k === ONBEKEND && !poortOpen() && vensters(plekVan(top.pad)).at(-1);
+  if (nieuw && nieuw.k !== ONBEKEND) zetStapel([...alle.slice(0, -1), nieuw], { stil: true }); else toonTitel();
+}
 function toonTitel() { const titel = poortOpen() ? '' : titelVan(hier.plek, stapel()); document.title = titel ? `${titel} – ${APP_NAME}` : APP_NAME }
 
 /** Er veranderde iets in de app: zodra alles getekend is de geschiedenis goed zetten (één keer, ook bij meer stappen tegelijk). */
@@ -179,7 +184,7 @@ export function eersteScherm() {
   if (flags.accounts && !onthoudenAccount() && !hervatBezoek(location.pathname !== '/' && !vraagtAccount(hier.plek))) { straks = zonderPoort(hier.plek); render() }
   else pasToe(hier.plek, { y: hier.y, sc: s?.sc, eerste: true, stil: true });
   opNavigatie(bij); onRender(bij); onShow(bij); onSheetClose(bij); opKomtTerug(() => stapel().every(d => sheetAdressen().has(d.k)));
-  onMetaChange(toonTitel); store.subscribe(toonTitel);   // de titel van een film komt soms pas later
+  onMetaChange(toonTitel); store.subscribe(bijGegevens);   // de titel van een film komt soms pas later
   opAchtergrond(() => { onthoudPlek(); schrijf() });      // ook bij verversen: dan staat straks alles weer op dezelfde hoogte
   addEventListener('popstate', opPop);
   addEventListener('scroll', e => { if (e.target.id === 'scroller') y = e.target.scrollTop; else if (e.target.id === 'panel') { paneelY = e.target.scrollTop; paneelVan = stapel().at(-1) } }, { capture: true, passive: true });

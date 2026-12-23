@@ -31,7 +31,9 @@ export function vergeetConcept(c) {
 /** Wat je eerder half invulde voor de film van scherm c, of null. */
 export function conceptVan(c) {
   const k = sleutel(c.f.id), op = lees().get(k);
-  if (!op && stond.has(k)) { open.delete(k); stond.delete(k) }   // in een ander tabblad opgeslagen of geannuleerd
+  if (!op && stond.get(k)) {   // in een ander tabblad opgeslagen of geannuleerd. Typte je hier sindsdien verder, dan blijft dat
+    if (open.has(k) && JSON.stringify(kopie(open.get(k))) === stond.get(k)) open.delete(k); stond.delete(k);
+  }
   const h = open.get(k) || op; if (op && !stond.has(k)) stond.set(k, JSON.stringify(op));
   return h && h !== c && !h.bezig && gevuld(h) ? h : null;
 }

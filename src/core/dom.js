@@ -22,6 +22,19 @@ export function onthoudFocus(el, naar) {
   };
 }
 /**
+ * Tekent de app uit zichzelf opnieuw terwijl je typt (je draait je tablet, of versleept het venster), dan blijft wat je typte staan, met de cursor op dezelfde
+ * plek. Vraag dit vóór het tekenen; de functie die je krijgt, zet het erna terug.
+ */
+export function onthoudTypen(el) {
+  const velden = [...el.querySelectorAll(TYPVELD)].filter(v => v.id), a = document.activeElement, zoek = id => el.querySelector('#' + CSS.escape(id));
+  const getypt = velden.filter(v => v.value !== v.defaultValue).map(v => [v.id, v.value]), cursor = velden.includes(a) && [a.selectionStart, a.selectionEnd];
+  return () => {
+    for (const [id, tekst] of getypt) { const v = zoek(id); if (v && v.value !== tekst) v.value = tekst }
+    const v = cursor && zoek(a.id); if (!v) return;
+    if (v !== document.activeElement) v.focus({ preventScroll: true }); try { v.setSelectionRange(...cursor) } catch (e) { /* een datum heeft geen cursor */ }
+  };
+}
+/**
  * HTML in een element zetten, maar niets aanraken als die gelijk is aan de vorige keer (en er sindsdien niets anders in is
  * gezet). Zo knipperen posters niet, loopt het maatje gewoon door en blijft alles staan als er gegevens binnenkomen die dit
  * scherm niet veranderen (bijv. tijdens het laden van duizenden films). Geeft true als er echt iets is vervangen.

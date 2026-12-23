@@ -6,6 +6,7 @@ globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) =>
 globalThis.document = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], documentElement: { lang: 'nl', dataset: {}, style: {} } };
 const { store, REVIEW_MAX } = await import('../src/core/store/index.js');
 const { filmState, openInvoer, sluitInvoer, automatisch, bewaar, deleteLog, revMax, REV_TYP } = await import('../src/features/film/logic.js');
+const { kijkbeurtenHtml } = await import('../src/features/film/kijkbeurten.js');
 const logs = () => store.films.get('m7').logs.map(l => [l.d, l.r, l.rev]);
 
 before(async () => {
@@ -31,6 +32,13 @@ test('nieuwe kijkbeurt: pas bewaard bij bewaar(), en verwijderen haalt alleen di
   const c = filmState(7); openInvoer(c); c.rt = 90; c.rev = 'weer'; assert.equal(automatisch(c), false); assert.equal(logs().length, 3);
   assert.ok(await bewaar(c)); sluitInvoer(c); assert.equal(logs().length, 4);
   await deleteLog(c, c.d.logs.findIndex(l => l.rev === 'weer')); assert.deepEqual(logs().map(l => l[2]).sort(), ['nieuw en langer', 'ooit gezien', 'oud']);
+});
+
+test('een eigen film die je nog niet zag: staat hij op je kijklijst, dan zie je dat en krijg je hem eraf; anders staat de invoer open, met Annuleren', async () => {
+  const eigen = (id, watch) => store.films.put({ key: 'm' + id, id, t: 'Eigen ' + id, custom: true, rating: null, watch, logs: [] }), html = c => kijkbeurtenHtml(c, '', () => {});
+  await eigen(1766000000001, true); const c = filmState(1766000000001); assert.equal(c.invoer, null); assert.match(html(c), /data-act="watch" aria-pressed="true"/);
+  await eigen(1766000000002, false); const d = filmState(1766000000002); assert.equal(d.invoer, 'nieuw'); assert.match(html(d), /data-act="save"[\s\S]*data-act="kbDicht"/);
+  sluitInvoer(d); assert.match(html(d), /data-act="seen"/); assert.match(html(d), /data-act="watch" aria-pressed="false"/, 'na Annuleren kan hij op je kijklijst, net als elke film');
 });
 
 test('een lange review uit een import kun je gewoon aanpassen; een nieuwe houdt 1.000 tekens aan', () => {

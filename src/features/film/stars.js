@@ -76,7 +76,7 @@ export function initStars() {
   // tegenhouden laat op een iPhone elke scroll wachten tot de app klaar is met wat hij aan het doen is (zie core/viewport.js).
   $('#panel').addEventListener('touchmove', e => { if (g && g.richting === 'h') e.preventDefault() }, { passive: false });
   document.addEventListener('keydown', e => {
-    const c = cur(); if (!c || e.target.id !== 'srow') return;
+    const c = cur(); if (!c || e.target.id !== 'srow' || e.altKey || e.ctrlKey || e.metaKey) return;   // Alt+pijl (op een Mac Cmd+pijl) is 'vorige pagina'
     const stap = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (!stap) return;
     e.preventDefault(); const oud = c.rt; setRt(c.rt + stap, true); los(oud);
   });

@@ -12,6 +12,8 @@ import { isNative } from '../../core/platform.js';
 import { registerLaag, genavigeerd, getTab } from '../../core/router.js';
 import { EERSTE_TAB } from '../../core/adressen.js';
 import { S, render } from '../../core/shell.js';
+import { store } from '../../core/store/index.js';
+import { zodraLos } from '../../core/vinger.js';
 import { topS, keepTop, closeSheet, sluitLagen } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
@@ -22,7 +24,7 @@ import { hertekenInstellingen } from '../instellingen/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
-import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPagina, sluitPrivacy } from './screen.js';
+import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPagina, sluitPrivacy, syncStand } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -133,5 +135,6 @@ if (flags.accounts) {
     }
   }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' } });
   document.addEventListener('keydown', escape, true);
+  store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && topS()?.k === 'settings' && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
   registerSettingsPart('acties', accountBlok); registerSettingsPart('over', privacyRegel);
 }

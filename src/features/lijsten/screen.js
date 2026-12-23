@@ -49,7 +49,7 @@ export function drawLPick(desc) {
 /* sheet: nieuwe lijst maken (eventueel meteen met film desc.id) */
 export function drawLMake(desc) {
   const f = desc && desc.id != null ? filmOf(desc.id) : null;
-  openSheet(`<h3 class="mq">${t('lijsten.nieuweLijst')}</h3><div class="sub">${f ? t('lijsten.komtErIn', { t: esc(f.t) }) : t('lijsten.voorbeeld')}</div>${lnewHtml('', t('lijsten.maken'))}`, { tall: true });
+  openSheet(`<h3 class="mq">${t('lijsten.nieuweLijst')}</h3><div class="sub">${f ? t('lijsten.komtErIn', { t: esc(f.t) }) : t('lijsten.voorbeeld')}</div>${lnewHtml(desc?.naam, t('lijsten.maken'))}`, { tall: true });
   focusLn();
 }
 /* sheet: een lijst bekijken */
@@ -63,7 +63,7 @@ export function drawList(desc) {
     return c;
   };
   openScherm({ titel: esc(L.name), onder: count(L) }, `${desc.edit ? `<div class="ltools"><button class="pill on" data-act="ledit">${t('lijsten.klaar')}</button></div>` : ''}
-  ${desc.ren ? lnewHtml(L.name, t('lijsten.bewaren')) : ''}
+  ${desc.ren ? lnewHtml(desc.naam ?? L.name, t('lijsten.bewaren')) : ''}
   ${L.items.length ? vensterHtml('lijst-' + L.id, L.items, kaart, { cls: 'g4grid' + (desc.edit ? ' edit' : '') }) : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('lijsten.leeg')}</b>${t('lijsten.leegUitleg')}</div>`}
   ${desc.edit ? '' : `<div class="ltools"><button class="pill${desc.ren ? ' on' : ''}" data-act="lren">${t('lijsten.naamWijzigen')}</button>${L.items.length ? `<button class="pill" data-act="ledit">${t('lijsten.filmsWeghalen')}</button>` : ''}<button class="pill dng" data-act="ldel">${desc.confirm ? t('lijsten.nogmaals') : t('lijsten.verwijderen')}</button></div>`}`);
 }

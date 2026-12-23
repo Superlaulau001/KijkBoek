@@ -75,6 +75,13 @@ test('twee tabbladen: wat in het andere tabblad is opgeslagen of geannuleerd, ze
   const c = filmState(7); assert.equal(c.rev, 'van daar'); elders(); bewaarConcepten(); assert.equal(mem.has('kb-concept'), false);
 });
 
+test('binnen een seconde verder getypt en dan weg en terug naar de film: ook dat laatste blijft', () => {
+  const a = filmState(7); openInvoer(a); a.rev = 'eerst dit'; bewaarConcepten(); a.rev = ''; bewaarConcepten(); assert.equal(mem.has('kb-concept'), false);
+  a.rev = 'toch iets anders'; const b = filmState(7); assert.equal(b.rev, 'toch iets anders', 'leeggemaakt en opnieuw begonnen');
+  bewaarConcepten(); mem.delete('kb-concept'); b.rev = 'toch iets anders, en verder'; const c = filmState(7); assert.equal(c.rev, 'toch iets anders, en verder', 'in het andere tabblad opgeslagen, maar jij typte hier door');
+  bewaarConcepten(); assert.match(mem.get('kb-concept'), /en verder/); sluitInvoer(c);
+});
+
 test('opgeslagen in het andere tabblad: het formulier dat hier nog openstaat gaat dicht. Dezelfde tekst als een oudere review mag gewoon', async () => {
   const c = filmState(7); openInvoer(c); c.rev = ' Weer mooi '; await film(7, [{ id: 'daar', d: '2026-05-05', r: 80, rev: 'Weer mooi', at: 5 }]); haalBij(c); assert.equal(c.invoer, null); assert.equal(c.d.logs.length, 1);
   const d = filmState(7); openInvoer(d); d.rev = 'Weer mooi'; await film(7, [{ id: 'daar', d: '2026-05-05', r: 90, rev: 'Weer mooi', at: 5 }]); haalBij(d); assert.equal(d.invoer, 'nieuw', 'er kwam geen kijkbeurt bij');

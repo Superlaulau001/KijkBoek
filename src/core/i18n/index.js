@@ -75,10 +75,12 @@ export function fmtMoment(ms, nu = Date.now()) {
   if (n === 1) return gisteren();
   return t('moment.op', { d: n < 7 ? datum(ms, { weekday: 'long' }) : datum(ms, { day: 'numeric', month: 'long', ...jaarBij(ms, nu) }) });
 }
+/** Hoe laat het was: '6.19' (6:19 AM). */
+export const fmtKlok = ms => datum(ms, { hour: 'numeric', minute: '2-digit' }).replace(/^(\d+):(\d+)$/, '$1.$2');
 /** Een moment in een lijst, met een hoofdletter: '21.14' (9:14 PM), 'Gisteren', 'Zondag', '12 dec'. */
 export function fmtKort(ms, nu = Date.now()) {
   const n = dagenGeleden(ms, nu);
-  if (n <= 0) return datum(ms, { hour: 'numeric', minute: '2-digit' }).replace(/^(\d+):(\d+)$/, '$1.$2');
+  if (n <= 0) return fmtKlok(ms);
   if (n >= 7) return datum(ms, { day: 'numeric', month: 'short', ...jaarBij(ms, nu) }).replace('.', '');
   const w = n === 1 ? gisteren() : datum(ms, { weekday: 'long' });
   return w[0].toLocaleUpperCase() + w.slice(1);

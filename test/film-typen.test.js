@@ -52,6 +52,13 @@ test('de pagina was weg voordat de aanpassing bij je films stond: bij het openen
   assert.deepEqual(store.films.get('m10').logs.map(l => l.id), [K2]); assert.equal(concept().length, 1);
 });
 
+test('pijltjes op de sterren: een halve ster erbij of eraf, maar met Alt, Ctrl of Cmd zijn ze van de browser', async () => {
+  await film(13, beurt()); openFilm(13); openInvoer(cur(), cur().d.logs[0]); let tegen = 0;
+  const toets = (key, extra) => luister.keydown.forEach(fn => fn({ type: 'keydown', key, target: { id: 'srow', matches: () => false, closest: () => null }, preventDefault() { tegen++ }, ...extra }));
+  for (const k of ['altKey', 'ctrlKey', 'metaKey']) toets('ArrowLeft', { [k]: true }); assert.deepEqual([cur().rt, tegen], [60, 0]);
+  toets('ArrowLeft'); assert.deepEqual([cur().rt, tegen], [50, 1]); toets('ArrowUp'); assert.equal(cur().rt, 60);
+});
+
 test('de datum leegmaken: weer die van toen je begon, ook Datum onbekend, en het veld laat dat zien', async () => {
   await film(11, beurt()); openFilm(11); openInvoer(cur(), cur().d.logs[0]); typ('2026-03-03', 'dt'); await verder(400); assert.equal(op(11).d, '2026-03-03');
   typ('', 'dt'); await verder(400); assert.equal(op(11).d, '2026-01-01'); const veld = { id: 'dt', value: '' }; luister.focusout.forEach(fn => fn({ target: veld })); assert.equal(veld.value, '2026-01-01');

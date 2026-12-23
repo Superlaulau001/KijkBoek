@@ -142,6 +142,7 @@ function schoonBeginnen() {
 }
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
 store.subscribe(e => {
+  if (e.type === 'verstuurd') return;   // aan je films veranderde niets
   S.ver++; tel('store ' + e.type);
   if (e.type === 'wis') return schoonBeginnen();
   if (e.type !== 'sync') return;

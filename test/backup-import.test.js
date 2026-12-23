@@ -14,7 +14,7 @@ globalThis.localStorage = {
 mem.set('kb-docs', JSON.stringify([{ key: 'm1', id: 1, t: 'Iron Man', logs: [{ d: '2026-12-01', r: 80, at: 1 }], rating: 80, upd: 5 }]));
 
 const { store } = await import('../src/core/store/index.js');
-const { importBackup, onBackupImport, validDoc, cleanDoc, MAX_BACKUP } = await import('../src/features/dev/logic.js');
+const { importBackup, onBackupImport, validDoc, cleanDoc, MAX_BACKUP, backupBlob } = await import('../src/features/dev/logic.js');
 
 // alles wat een import kan veranderen (zonder 'gemaakt', dat is de tijd van nu)
 const stand = () => { const { gemaakt, ...rest } = store.exportAll(); return JSON.stringify(rest) };
@@ -57,6 +57,16 @@ test('cleanDoc: rommel in getallen wordt geen NaN', () => {
   assert.equal(d.logs[0].r, null); assert.equal(d.logs[0].at, 0);
   assert.match(d.logs[0].d, /^\d{4}-\d\d-\d\d$/);
   assert.equal(cleanDoc({ id: 1, t: 'x', rating: 73 }).rating, 74, 'gewone cijfers zoals altijd');
+});
+
+test('een review die openbaar stond is dat na het terugzetten ook, maar alleen uit een backup van je eigen account', async () => {
+  const film = (id, l) => ({ id, t: 'Film ' + id, upd: Date.now() + id, logs: [{ d: '2026-01-01', r: 80, rev: 'Mooi', at: 1, ...l }] }), stand = id => { const l = store.films.get('m' + id).logs[0]; return [l.openbaar, l.openbaarGekozen] };
+  const zet = (films, account) => importBackup(JSON.stringify({ films, ...(account ? { account } : {}) })), wie = store.status().gebruiker, open = { openbaar: true, openbaarGekozen: true };
+  await zet([film(501, open), film(502, { openbaar: false, openbaarGekozen: true }), film(503, { openbaar: 'ja' })], wie);
+  assert.deepEqual([501, 502, 503].map(stand), [[true, true], [false, true], [undefined, undefined]]);
+  await zet([film(504, open)], 'iemand-anders'); await zet([film(505, open)]); assert.deepEqual([504, 505].map(stand), [[undefined, undefined], [undefined, undefined]], 'van een ander, of onbekend van wie: nooit vanzelf openbaar');
+  const { id } = store.films.get('m504').logs[0]; await zet([{ ...film(504, { ...open, id }), upd: Date.now() + 9999 }]); assert.deepEqual(stand(504), [true, true], 'een kijkbeurt van jezelf, ook uit een oudere backup');
+  assert.equal(JSON.parse(await backupBlob().text()).account, wie);
 });
 
 test('cleanDoc: een lange review blijft heel bij het terugzetten (vroeger na 1.000 tekens afgeknipt)', () => {

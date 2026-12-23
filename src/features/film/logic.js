@@ -26,7 +26,7 @@ export const overOf = m => beschrijving(m, lang());
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = werkkopie(f), c = { f, d, pick, confirm: null, net: false };
   if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
-  sluitInvoer(c); if (!halfTerug(c) && f.custom && !d.logs.length) openInvoer(c);
+  sluitInvoer(c); if (!halfTerug(c) && f.custom && !d.logs.length && !d.watch) openInvoer(c);   // net zelf toegevoegd: meestal omdat je hem zag
   return c;
 }
 

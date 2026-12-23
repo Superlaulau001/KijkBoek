@@ -81,6 +81,12 @@ proef('Een adres dat niet bestaat: een nette melding, en van daar naar Start', {
   for (const pad of ['film', 'film/abc', 'persoon/abc', 'jaar/99', 'vriend/laura']) { await A.laad(pad); await op(A, '/' + pad, 'onbekend'); gelijk(pad, await A.ev(melding), goed) }
 });
 
+const EIGEN = 1766000000000;
+proef('Een link naar een film die je zelf toevoegde, op een nieuw apparaat: komen je films binnen, dan gaat hij alsnog open', { account: true, een: false, telefoon: true, pad: 'film/' + EIGEN, begin: A => A.ev(`await store.films.put({key:'m${EIGEN}',id:${EIGEN},t:'Vakantiefilm',custom:true,rating:80,watch:false,logs:[{d:'2026-01-01',r:80,rev:'',at:1}]})`) }, async ({ A, T }) => {
+  await op(A, '/film/' + EIGEN, 'film:' + EIGEN, 'Vakantiefilm – Fillem'); await op(T, '/film/' + EIGEN, 'film:' + EIGEN, 'Vakantiefilm – Fillem'); gelijk('de film zelf', await T.ev(`return $('#panel h1').textContent`), 'Vakantiefilm');
+  const n = await regels(T); await dicht(T); await op(T, '/', '', 'Fillem'); await T.herlaad(); await op(T, '/', ''); await terug(T); await op(T, '/film/' + EIGEN, 'film:' + EIGEN); gelijk('geschiedenis', await regels(T), n + 1);
+});
+
 proef('Een film en een maker die TMDB niet kent (ingelogd)', { account: true, een: true, pad: 'film/9999999' }, async ({ A }) => {
   for (const pad of ['film/9999999', 'persoon/9999999']) {
     await A.laad(pad); await A.ev(`await tot(()=>$('#panel [data-act="naarStart"]'))`); gelijk('titel', await A.ev(`await w(50);return document.title`), "This page doesn't exist – Fillem"); await klik(A, '#panel [data-act="naarStart"]'); await op(A, '/');

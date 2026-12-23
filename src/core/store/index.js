@@ -264,10 +264,10 @@ export const store = {
     let actief = true;   // na stoppen schrijft een late ronde (traag netwerk) niets meer
     const intern = startSync(voorSync(user.id, server, () => actief), {
       luister, beurt: omDeBeurt, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
-      // seintje alleen bij wat van elders kwam: omhoog verandert niets zichtbaars (anders tekent het filmscherm opnieuw)
+      // 'sync' alleen bij wat van elders kwam (anders tekent het filmscherm opnieuw); 'verstuurd' is alleen voor hoe de sync ervoor staat (Instellingen)
       onKlaar: uit => {
         if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
-        laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
+        laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }); else if (uit.omhoog || geweigerd.length) emit({ type: 'verstuurd' });
         if (uit.heel) store.films.putMany(teHerstellen).catch(e => console.warn('Films herstellen mislukt:', e));   // alleen als er ook is opgehaald
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }

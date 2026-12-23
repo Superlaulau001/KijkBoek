@@ -29,7 +29,7 @@ function invoerHtml(c, herteken, i = null) {
   <label class="lab" for="rev">${t('film.reviewPh')}</label><textarea class="field citaat" id="rev" maxlength="${revMax(c)}">${esc(c.rev)}</textarea>
   ${keuzeHtml(c, herteken)}
   <div class="fklaar"><button class="btn pri" data-act="${nieuw ? 'save' : 'kbDicht'}">${nieuw ? t('film.opslaan') : t('film.klaar')}</button>
-  ${nieuw ? (c.f.custom && !c.d.logs.length ? '' : `<button class="btn ghost" data-act="kbDicht">${t('film.annulerenKort')}</button>`) : verwijder(c, i)}</div></div>`;
+  ${nieuw ? `<button class="btn ghost" data-act="kbDicht">${t('film.annulerenKort')}</button>` : verwijder(c, i)}</div></div>`;
 }
 
 /** Eén kijkbeurt. De nieuwste is groot, met 'Aanpassen'; bij een oudere staan de knoppen er na een tik op de datum. */

@@ -50,7 +50,7 @@ export function maakSterren(rij, { kies, bijVegen }) {
   rij.addEventListener('pointercancel', e => los(e, true));
   rij.addEventListener('touchmove', e => { if (g?.richting === 'h') e.preventDefault() }, { passive: false });   // tijdens het vegen schuift er niets mee
   rij.addEventListener('keydown', e => {
-    const stap = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (!stap) return;
+    const stap = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (!stap || e.altKey || e.ctrlKey || e.metaKey) return;   // die zijn van de browser
     e.preventDefault(); const r = Math.min(100, Math.max(10, staat + stap));
     if (r !== staat && (staat || stap > 0)) kies(r, false); else if (staat === 10) kies(10, true);   // lager dan een halve ster: het cijfer weer weg
   });
