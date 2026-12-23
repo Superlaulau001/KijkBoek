@@ -11,7 +11,9 @@ import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
 import { vergeet } from './demo/bron.js';
 import { laadAlsNodig, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
-import { drawMaker, zetGezicht, zetPosters, zetBalk } from './maker-screen.js';
+import { drawMaker, zetPosters, zetBalk } from './maker-screen.js';
+import { zetGezicht } from './crew.js';
+import { klap } from './banen.js';
 import { loopNaar, stap, gerold, vastgepakt, zetGoed, zetKijk, beginOpnieuw } from './straat-stand.js';
 
 registerSheet('makerWeek', drawMaker, { pad: 'maker-van-de-week', onder: ['ontdek'], titel: () => bron()?.haal().week.maker.naam });
@@ -26,7 +28,8 @@ registerAttrs({
   straatStap(b, e, n) { stap(+n) },
   agendaHuis(b, e, i) { loopNaar(+i, { boven: true }) },
   mkKijk(b, e, id) { if (bron()?.wissel?.(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk() },
-  gezicht(b, e, id) { const d = topS(); d.wie = d.wie === id ? '' : id; zetGezicht(d) }
+  baan(b, e, id) { klap(id) },
+  gezicht(b, e, id) { const wie = b.getAttribute('aria-pressed') === 'true' ? '' : id; if (b.closest('#panel')) topS().wie = wie; zetGezicht(b.closest('.mkmee'), wie) }
 }, { account: { mkKijk: 'kijklijst' } });
 // rollen borrelt niet op, daarom 'capture'
 const opt = { capture: true, passive: true };

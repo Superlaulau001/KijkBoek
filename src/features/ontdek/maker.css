@@ -35,19 +35,4 @@ a.mklink { display: inline-flex; align-items: center; }
 .mkposter { flex: none; } .mkposter:empty { display: none; }
 .mkvragen img { flex: none; width: 72px; height: 108px; object-fit: cover; border-radius: var(--radius-sm); }
 
-/* de klassenfoto: een gezicht is een knop; kies je er een, dan wordt de rest donkerder */
-.makerpagina .mkklassub { margin: -8px 0 13px; }
-.mkklas { position: relative; margin: 0 calc(-1 * var(--zij)); aspect-ratio: 390 / 372; overflow: hidden; container-type: inline-size; }
-.mkklas img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.mkklas button { position: absolute; aspect-ratio: 1; border-radius: 50%; }
-.spot { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--duur-normaal); background: radial-gradient(circle at var(--kx, 50%) var(--ky, 50%), transparent 14.9cqw, var(--spot-waas) 15.9cqw); }
-.kiest .spot { opacity: 1; }
-/* de echte klas: foto's in rijen van vier */
-.mkklas.raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ruimte-1); aspect-ratio: auto; }
-.raster button { position: static; aspect-ratio: 120 / 153; border-radius: 0; overflow: hidden; transition: opacity var(--duur-normaal); }
-.raster.kiest [aria-pressed="false"] { opacity: .35; }
-.mkwie { min-height: 5rem; margin-top: 14px; }
-.mkwie b { display: block; margin-bottom: 3px; font-size: 1.25rem; line-height: 1.2; }
-.mkwie span { display: block; }
-
-@media (prefers-reduced-motion: reduce) { .foto img, .straat .lamp, .pijlen .rond, .mktitel, .spot, .raster button { transition: none; } button.foto:active img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .foto img, .straat .lamp, .pijlen .rond, .mktitel { transition: none; } button.foto:active img { transform: none; } }

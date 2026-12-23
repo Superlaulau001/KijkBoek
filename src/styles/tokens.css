@@ -139,6 +139,20 @@
   --avond-0: rgba(150, 34, 110, 0); --avond-1: rgba(122, 30, 116, .3); --avond-2: rgba(52, 20, 98, .68); --avond-3: rgba(12, 12, 56, .94);
   --straat-nacht: linear-gradient(#050A2E, #0A1452 49%, #16267C 89%, #1B2C8C 89% 90.4%, #080F3E 90.4%);   /* achter de getekende huizen: lucht, stoeprand en straat */
   --lucht-tekst: #C3CDF8;            /* zachte tekst op de lucht boven de straat */
-  --spot-waas: rgba(5, 10, 46, .6);  /* over de klassenfoto, rond het gezicht dat je koos */
+  --spot-waas: rgba(5, 10, 46, .6);  /* over de crewfoto, rond het gezicht dat je koos */
+  /* Ontdek, kleurbanen: per maker de baan, de tekst erop en de knop eronder. Naast elkaar nooit twee die op elkaar lijken */
+  --baan-1: #3459CF; --baan-tekst-1: #FFFFFF; --baan-balk-1: #26419F;
+  --baan-2: #BFE6D6; --baan-tekst-2: #050A2E; --baan-balk-2: #A9CCC2;
+  --baan-3: #F3B0B0; --baan-tekst-3: #050A2E; --baan-balk-3: #D69CA0;
+  --baan-4: #B62B38; --baan-tekst-4: #FFFFFF; --baan-balk-4: #812135;
+  --baan-5: #FF9A78; --baan-tekst-5: #050A2E; --baan-balk-5: #E1896F;
+  --baan-6: #A5DBF2; --baan-tekst-6: #050A2E; --baan-balk-6: #92C2DA;
+  --baan-7: #FF7AA2; --baan-tekst-7: #050A2E; --baan-balk-7: #E16D94;
+  --baan-8: #DDA764; --baan-tekst-8: #050A2E; --baan-balk-8: #C3945E;
+  --baan-9: #7E3F86; --baan-tekst-9: #FFFFFF; --baan-balk-9: #5A2F6C;
+  --baan-10: #4CC47C; --baan-tekst-10: #050A2E; --baan-balk-10: #43AE73;
+  --baan-11: #45C3DC; --baan-tekst-11: #050A2E; --baan-balk-11: #3DADC7;
+  --baan-12: #FAD0D9; --baan-tekst-12: #050A2E; --baan-balk-12: #DDB8C4;
+  --baan-13: #5636A6; --baan-tekst-13: #FFFFFF; --baan-balk-13: #3E2982;
   color-scheme: dark;
 }

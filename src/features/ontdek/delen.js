@@ -11,9 +11,9 @@ export const kijkKnop = (f, klasse = 'btn pri') => !f.kijk ? '' : `<button class
 /** Naar een site buiten de app. Zonder link niets; in het voorbeeld bestaat de site nog niet. */
 export const naarBuiten = (tekst, link, klasse) => !link ? '' : link === VOORBEELD ? `<button class="${klasse}" data-act="geenSite">${esc(tekst)}</button>`
   : `<a class="${klasse}" href="${esc(link)}" target="_blank" rel="noopener">${esc(tekst)}</a>`;
-/** De rij knoppen bij een film. Is de site de enige knop, dan krijgt die de volle kleur. rustig: geen volle kleur (in een lijst met veel films). */
-export function knoppen(f, tekst, link, { rustig = false } = {}) {
-  const vol = rustig ? 'btn' : 'btn pri', html = kijkKnop(f, vol) + naarBuiten(tekst, link, f.kijk ? 'btn' : vol);
+/** De rij knoppen bij een film. Is de site de enige knop, dan krijgt die de volle kleur. */
+export function knoppen(f, tekst, link) {
+  const html = kijkKnop(f) + naarBuiten(tekst, link, f.kijk ? 'btn' : 'btn pri');
   return html && `<div class="mkknop">${html}</div>`;
 }
 export const filmBeeld = f => `<img class="mkbeeld" src="${f.beeld}" alt="${esc(t('ontdek.beeldUit', { titel: f.titel }))}" loading="lazy">`;

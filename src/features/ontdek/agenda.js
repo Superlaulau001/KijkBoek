@@ -1,6 +1,6 @@
 // Rekenwerk voor de nieuwe Ontdek, zonder scherm: de week van de maker, het programma en waar je in de straat staat.
 import { toDate } from '../../core/format.js';
-import { lang } from '../../core/i18n/index.js';
+import { lang, t } from '../../core/i18n/index.js';
 
 /** Maten van de straat in px, gelijk aan de tekening: een rand aan beide kanten, en per huis een vak. */
 export const STRAAT = { rand: 45, vak: 300, hoog: 530, start: 1 };
@@ -43,5 +43,7 @@ export function kortCitaat(tekst, max = 100) {
 /** ’s, ’t, ’n en ’k horen bij het woord erna: met een harde spatie staan ze nooit los aan het eind van een regel. */
 export const bijElkaar = tekst => tekst.replace(/(^|\s)([’'][stnk])\s/gu, '$1$2\u00a0');
 
+/** 13 = dertien. Boven de twintig gewoon het getal. */
+export const telwoord = n => t('ontdek.telwoorden').split('|')[n] ?? String(n);
 /** 'Yara’s', 'Teuns', 'Joris’' / 'Teun’s': van wie iets is, in de app-taal. */
 export const bezit = naam => naam + (lang() !== 'nl' ? '’s' : /[sxz]$/i.test(naam) ? '’' : /([aiou]|[^aeou]y)$/i.test(naam) ? '’s' : 's');

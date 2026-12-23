@@ -4,6 +4,7 @@ import { $ } from '../../core/dom.js';
 import { bron } from './bron.js';
 import { STRAAT, binnen, rolVoor, plekBij } from './agenda.js';
 import { kijkInhoud } from './delen.js';
+import { zetBanen, allesDicht } from './banen.js';
 
 const ZOEK = 1200;     // ms: zolang rolt de straat uit zichzelf en telt alleen het huis waar hij heen gaat
 const SPELING = 60;    // px: zoveel mag de straat verschuiven voordat het gekozen huis verandert
@@ -32,7 +33,7 @@ export function zetKijk(root = document) {
 }
 /** Na het tekenen, en als de tab in beeld komt: alles terug op de plek waar je was. Een verborgen tab kan nog niet rollen. */
 export function zetGoed() {
-  zetKijk($('#v-ontdek')); const s = el(); if (!s) return;   // zonder filmhuizen is er geen straat
+  zetKijk($('#v-ontdek')); zetBanen(); const s = el(); if (!s) return;   // zonder filmhuizen is er geen straat
   toon(binnen(plek, aantal()));
   if (s.clientWidth) { s.scrollLeft = rolVoor(plek, s.clientWidth); zetAnker(s.scrollLeft) }
 }
@@ -56,4 +57,4 @@ export function gerold(s) {
 /** Een vinger of trackpad op de straat: vanaf nu bepaalt je hand waar je bent. hand = false: de straat rolt doordat je er met Tab doorheen loopt. */
 export const vastgepakt = (hand = true) => { onderweg = 0; toetsen = !hand };
 /** Weer vooraan beginnen (langer dan 2 minuten weg, of uitgelogd). */
-export const beginOpnieuw = () => { plek = STRAAT.start; onderweg = 0 };
+export const beginOpnieuw = () => { plek = STRAAT.start; onderweg = 0; allesDicht(); zetBanen() };

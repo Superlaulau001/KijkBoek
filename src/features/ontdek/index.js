@@ -3,6 +3,7 @@
 import './style.css';
 import './straat.css';
 import './maker.css';
+import './banen.css';
 import './groot.css';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { registerActions } from '../../core/actions.js';

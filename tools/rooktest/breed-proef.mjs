@@ -193,12 +193,18 @@ proef('Ontdek: maak je het venster breder of smaller, dan blijf je bij hetzelfde
     klopt(`de deur is op ${width} in beeld`, await A.ev(`const r=$('[data-straat="5"]').getBoundingClientRect();return r.left>=$('#v-ontdek').getBoundingClientRect().left-60&&r.right<=innerWidth+1`)) }
 });
 
-proef('Ontdek zonder filmhuizen: de andere makers naast elkaar, met de knoppen op één lijn, en Kijklijst blijft aan na een andere tab', 'laptop', async ({ A }) => {
-  /** per rij: hoeveel makers, en op hoeveel verschillende hoogtes hun knoppen staan */
-  const rijen = `const r=new Map;for(const l of document.querySelectorAll('#v-ontdek .mkmeer li')){const y=Math.round(l.getBoundingClientRect().top),k=Math.round(l.querySelector('.mkknop .btn').getBoundingClientRect().top);r.set(y,[...(r.get(y)||[]),k])}return [...r.values()].map(k=>[k.length,new Set(k).size])`;
-  await klik(A, ONTDEK); await tot(A, 'drie naast elkaar', rijen, [[3, 1], [3, 1]]); gelijk('geen straat', await A.ev(`return !!$('#v-ontdek .straat,#v-ontdek .huizen')`), false);
-  const knop = '#v-ontdek .mkmeer [data-mk-kijk="groen"]', aan = `return $('${knop}').getAttribute('aria-pressed')`; await klik(A, knop); await tot(A, 'op je kijklijst', aan, 'true');
-  await klik(A, '#tabs [data-tab="browse"]'); await klik(A, ONTDEK); await tot(A, 'nog steeds', aan, 'true'); await maat(A, 'tablet'); await tot(A, 'twee naast elkaar', rijen, [[2, 1], [2, 1], [2, 1]]);
+proef('Ontdek: de kleurbanen staan in rijen van één en twee, een baan klapt onder de hele rij open, en Kijklijst en open banen blijven na een andere tab', 'laptop', async ({ A }) => {
+  /** per rij: hoeveel banen, en of ze samen van rand tot rand lopen */
+  const rijen = `const r=new Map,b=$('#main').getBoundingClientRect();for(const l of document.querySelectorAll('#v-ontdek .baan')){const q=l.getBoundingClientRect(),y=Math.round(q.top);r.set(y,[...(r.get(y)||[]),q])}return [...r.values()].map(k=>[k.length,Math.abs(k[0].left-b.left)<2&&Math.abs(k.at(-1).right-b.right)<18])`;
+  const R = [...Array(4).fill([[1, true], [2, true]]).flat(), [1, true]];
+  /** welke banen open zijn, en of wat eronder staat de hele breedte vult */
+  const open = `return [...document.querySelectorAll('#v-ontdek .baanmeer:not([hidden])')].map(e=>[e.id,e.getBoundingClientRect().width>=$('#v-ontdek .mkbanen ul').getBoundingClientRect().width-1])`, past = `return [...document.querySelectorAll('#v-ontdek .baan h3')].filter(h=>h.scrollWidth>h.clientWidth+1).map(h=>h.textContent)`;
+  await klik(A, ONTDEK); await tot(A, 'rijen van één en twee', rijen, R); gelijk('geen straat', await A.ev(`return !!$('#v-ontdek .straat,#v-ontdek .huizen')`), false); gelijk('elke naam past', await A.ev(past), []);
+  await klik(A, '[data-baan="bo"]'); await tot(A, 'open', open, [['baan-bo', true]]); await klik(A, '#baan-bo [data-gezicht="opa"]'); await tot(A, 'wie is dit', `return $('#baan-bo .mkwie b').textContent`, 'Wim Tan');
+  await klik(A, '[data-baan="selma"]'); await tot(A, 'twee rijen open', open, [['baan-bo', true], ['baan-selma', true]]); await klik(A, '[data-baan="ravi"]'); await tot(A, 'naast elkaar: de buur gaat dicht', open, [['baan-bo', true], ['baan-ravi', true]]);
+  const knop = '#v-ontdek [data-mk-kijk="lift"]', aan = `return $('${knop}').getAttribute('aria-pressed')`; await klik(A, knop); await tot(A, 'op je kijklijst', aan, 'true');
+  await klik(A, '#tabs [data-tab="browse"]'); await klik(A, ONTDEK); await tot(A, 'nog steeds', aan, 'true'); await tot(A, 'nog open', open, [['baan-bo', true], ['baan-ravi', true]]); await maat(A, 'tablet'); await tot(A, 'tablet: dezelfde rijen', rijen, R); gelijk('ook daar past elke naam', await A.ev(past), []);
+  await maat(A, 'telefoon'); await tot(A, 'telefoon: onder elkaar', rijen, Array(13).fill([1, true])); gelijk('en op een telefoon', await A.ev(past), []);
 });
 
 proef('Ontdek: van een laptop naar een telefoon en terug krijg je steeds het goede titelbeeld', 'laptop', async ({ A }) => {

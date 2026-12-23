@@ -42,13 +42,11 @@ export function haal(vandaag = today()) {
 
   const w = weekVan(d), m = mens(w.maker_id), eerst = agenda.find(h => h.maker.id === m.id);   // de film die nog ergens draait, anders de nieuwste
   const maker = eerst ? eerst.maker : makerVorm(m, filmsVan(d, m.id)[0]);
-  const klas = (d.klas?.maker_ids || []).map(mens).filter(x => x && filmsVan(d, x.id).length);
   return {
     echt: true, straat: { leeg: new URL('./beeld/leeg-aan.webp', import.meta.url).href, leegDonker: new URL('./beeld/leeg-uit.webp', import.meta.url).href }, huizen, agenda,
     makers: flags.filmhuizen ? agenda.map(h => h.maker).filter((x, i, l) => l.findIndex(y => y.id === x.id) === i) : metFilm(d).map(x => makerVorm(x, filmsVan(d, x.id)[0])),
     week: { maker, omslag: beeldAdres(m.foto), over: zeg(m.over), huis: eerst, loopt: w.maandag === maandagVan(vandaag), echt: true,
-      vragen: (m.vragen || []).map(q => ({ vraag: zeg(q.vraag), antwoord: zeg(q.antwoord), tmdb: q.tmdb_id || 0 })) },
-    klas: { jaar: d.klas?.jaar, kop: t('ontdek.klasKop', { n: klas.length }), mensen: klas.map(x => { const f = filmsVan(d, x.id)[0]; return { id: x.id, naam: `${x.voornaam} ${x.achternaam}`, film: f.titel, zin: zeg(f.zin), foto: beeldAdres(x.foto_klein || x.foto) } }) }
+      vragen: (m.vragen || []).map(q => ({ vraag: zeg(q.vraag), antwoord: zeg(q.antwoord), tmdb: q.tmdb_id || 0 })) }
   };
 }
 /** Een film die een maker noemt: de titel en het posterpad van TMDB, zodra die er zijn. */

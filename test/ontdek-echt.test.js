@@ -53,9 +53,9 @@ test('zonder filmhuizen: genoeg makers met een film telt, en iedereen met een fi
 });
 test('onder de maker van de week: elke andere maker één keer, met naam, film en veilige tekst', async () => {
   flags.filmhuizen = false; const d = nepOntdek(DAG), bo = d.makers.find(m => m.id === 'bo'); Object.assign(bo, { achternaam: '<b>Tan', leeftijd: null, citaat: null }); await met(d);
-  const html = meerMakers(E.haal(DAG)); assert.equal(html.match(/<li>/g).length, d.makers.length - 1); assert.ok(!html.includes('Frituur'), 'Yara staat al op de foto');
-  assert.match(html, /van Bo &lt;b&gt;Tan, Den Helder</); assert.ok(!/undefined|null|mk-kijk|btn pri/.test(html));
-  const v = meerMakers(demo.haal(DAG)); assert.equal(v.match(/data-mk-kijk/g).length, 6); assert.ok(!v.includes('btn pri'), 'rustige knoppen');
+  const html = meerMakers(E.haal(DAG)); assert.equal(html.match(/<li class=/g).length, d.makers.length - 1); assert.ok(!html.includes('Frituur'), 'Yara staat al op de foto');
+  assert.match(html, />Bo<br>&lt;b&gt;Tan</); assert.match(html, /Nog dertien makers/); assert.ok(!/undefined|null|mk-kijk|mkmee|mkook|Wie deden/.test(html), 'zonder crew geen vraag naar de crew'); assert.match(html, /Meer over Bo/);
+  const v = meerMakers(demo.haal(DAG)); assert.equal(v.match(/data-mk-kijk/g).length, 13); assert.equal(v.match(/class="baanmeer" id="[\w-]+" hidden/g).length, 13, 'alles begint dicht'); assert.equal(v.match(/class="mkgroep"/g).length, 6);
   assert.equal(meerMakers({ makers: [], week: E.haal(DAG).week }), '');
 });
 test('dezelfde vorm als het voorbeeld, zonder kijklijstknop', async () => {
@@ -65,7 +65,7 @@ test('dezelfde vorm als het voorbeeld, zonder kijklijstknop', async () => {
   assert.deepEqual(programma(e.agenda, DAG).map(h => [h.plek, h.datum]), programma(v.huizen, DAG).map(h => [h.plek, h.datum]));
   assert.equal(e.week.maker.naam, 'Yara Boumans'); assert.equal(e.week.huis.id, 'was'); assert.equal(e.week.vragen.length, 3); assert.equal(e.week.vragen[2].tmdb, 603);
   assert.match(e.week.omslag, /\/storage\/v1\/object\/public\/ontdek\/makers\/omslag\.webp$/); assert.match(e.week.maker.foto, /makers\/yara\.webp$/);
-  assert.equal(e.klas.mensen.length, 7); assert.ok(!e.klas.foto);
+  assert.ok(e.makers.every(m => !m.crew && !m.ook && !m.portret), 'crew van echte makers is er nog niet');
   assert.ok(!e.huizen[0].maker.film.kijk);
   setSetting('taal', 'en'); assert.match(E.haal(DAG).huizen[0].zin, /washing/);
 });
