@@ -65,20 +65,6 @@ export const lijstTekst = (delen, of = false) => intl('ListFormat', { type: of ?
 /** Getal in de huidige taal (3,8 / 3.8). */
 export const fmtNumber = (n, opt) => intl('NumberFormat', opt).format(n);
 
-const EENHEDEN = [['year', 31536e3], ['month', 2592e3], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
-/**
- * Relatieve tijd in de huidige taal: '2 dagen geleden', 'gisteren', 'in 3 days', 'nu'.
- * Bij precies 1 eenheid een woord ('gisteren', 'vorige week'), anders een getal ('2 dagen geleden').
- */
-export function fmtRelative(ms, nu = Date.now()) {
-  const s = (ms - nu) / 1000;
-  for (const [eenheid, sec] of EENHEDEN) {
-    const n = Math.round(s / sec);
-    if (Math.abs(n) >= 1) return intl('RelativeTimeFormat', { numeric: Math.abs(n) === 1 ? 'auto' : 'always' }).format(n, eenheid);
-  }
-  return intl('RelativeTimeFormat', { numeric: 'auto' }).format(0, 'second');
-}
-
 const DAG = 864e5, datum = fmtDatum;
 /** Hoeveel kalenderdagen ms geleden is (0 = vandaag). */
 function dagenGeleden(ms, nu) { const a = new Date(ms), b = new Date(nu); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / DAG) }

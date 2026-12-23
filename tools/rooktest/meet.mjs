@@ -5,13 +5,14 @@
 // en wat er geladen is (aantal bestanden, KB over het netwerk of uit de service worker). Eerst een koude start
 // (nieuw profiel), daarna --keer warme starts (na import, met service worker en IndexedDB gevuld).
 import { spawn } from 'node:child_process';
+import { sluitMee } from './sluit-mee.mjs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 const args = process.argv.slice(2), [url, rel] = args.filter(a => !a.startsWith('--')),
   keer = +((args.find(a => a.startsWith('--keer=')) || '--keer=3').slice(7)), port = 20000 + process.pid % 20000;
 const dir = (process.env.S || tmpdir()) + '/chrome-meet-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' }); sluitMee(ch);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(() => { console.log('\nTOTALE TIMEOUT (5 min), gestopt'); ch.kill(); process.exit(1) }, 300000).unref();
 let tabs; for (let i = 0; i < 40; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break } catch { await sleep(250) } }

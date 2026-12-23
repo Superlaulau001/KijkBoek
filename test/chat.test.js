@@ -65,6 +65,15 @@ L.SEIN.bundelMs = 1;   // in de tests niet echt wachten
 let wijzigingen = 0;
 L.opWijziging(() => { wijzigingen += 1 });
 function opnieuw(opts) { const s = nepServer(opts); zetClientVoorTest(s.client); L.vergeetChat(); wijzigingen = 0; return s }
+/** Het eerstvolgende antwoord op `naam` blijft hangen tot los(); klaar = de server heeft geantwoord (met hoe het er toen uitzag). */
+function houdVast(s, naam) {
+  const echt = s.client.rpc; let los, gevraagd;
+  const poort = new Promise(r => { los = r }), klaar = new Promise(r => { gevraagd = r });
+  s.client.rpc = async (n, a) => { const r = await echt(n, a); if (n === naam && gevraagd) { gevraagd(); gevraagd = null; await poort } return r };
+  return { los, klaar };
+}
+const nummers = () => L.berichtenStand(G).berichten.map(b => b.volgnr);
+const sein = (volgnr, soort = 'bericht') => L.opSein({ soort, gesprek: G, volgnr });
 const aantalAanroepen = (s, naam) => s.db.aanroepen.filter(x => x[0] === naam).length;
 
 test('rijen van de server → berichten en gesprekken voor de app', () => {
@@ -220,4 +229,105 @@ test('per account: een ander account begint leeg; chat alleen met de vlaggen en 
   flags.chat = false; assert.equal(L.chatAan(), false);
   flags.chat = true; mem.delete('kb-account'); assert.equal(L.chatAan(), false);
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});
+
+// ---------- de grote controle van december 2026 ----------
+test('tegelijk typen: het bericht van de ander van vlak vóór dat van jou valt niet weg, en wordt niet ongezien gelezen', async () => {
+  const s = opnieuw({ aantal: 3 });
+  await L.laadBerichten(G);
+  s.nieuw('n4', false, 'van Bob, net eerder');   // nummer 4: het seintje is nog onderweg
+  await L.stuur(G, { tekst: 'van mij' });         // nummer 5
+  assert.deepEqual(nummers(), [1, 2, 3, 5]);
+  await L.markeerGelezen(G);
+  assert.equal(s.db.gelezen, 3, 'gelezen tot wat je echt hebt, niet tot je eigen bericht');
+  sein(4); await wacht(10);
+  assert.deepEqual(nummers(), [1, 2, 3, 4, 5]);
+  await L.markeerGelezen(G); assert.equal(s.db.gelezen, 5);
+});
+
+test('seintjes in omgekeerde volgorde: allebei de berichten staan er', async () => {
+  const s = opnieuw({ aantal: 3 });
+  await L.laadBerichten(G);
+  s.nieuw('n4', false, 'vier'); const vier = s.db.berichten.pop(); s.nieuw('n5', false, 'vijf');   // 5 is op de server eerder klaar dan 4
+  sein(5); await wacht(10); assert.deepEqual(nummers(), [1, 2, 3, 5]);
+  s.db.berichten.splice(3, 0, vier); sein(4); await wacht(10);
+  assert.deepEqual(nummers(), [1, 2, 3, 4, 5]);
+});
+
+test('een seintje tijdens de allereerste lading: ook dat bericht komt erbij, en wie wacht krijgt alles', async () => {
+  const s = opnieuw({ aantal: 3 }), vast = houdVast(s, 'berichten'), bezig = L.laadBerichten(G);
+  await vast.klaar; s.nieuw('n4', false, 'net te laat'); sein(4);
+  assert.equal(L.berichtenStand(G).stand, 'laden');
+  vast.los(); await bezig;
+  assert.deepEqual(nummers(), [1, 2, 3, 4]); assert.equal(L.berichtenStand(G).laadt, false, 'klaar: nu mag de streep erbij');
+});
+
+test('terug in de app: wat intussen verwijderd is staat er niet meer, en er zit nooit een gat in het gesprek', async () => {
+  const s = opnieuw({ aantal: 10 });
+  await L.laadBerichten(G);
+  s.db.berichten[8].verwijderd = true;
+  L.werkBij(G); await wacht(10);
+  const b = L.berichtenStand(G).berichten.find(x => x.volgnr === 9); assert.deepEqual([b.verwijderd, b.tekst], [true, '']);
+  const n = 10 + 2 * C.PER_PAGINA + 5; for (let i = 11; i <= n; i++) s.nieuw('x' + i, false, 'x' + i);   // meer dan twee pagina's gemist
+  L.werkBij(G); await wacht(20);
+  assert.deepEqual(nummers(), Array.from({ length: n }, (_, i) => i + 1));
+});
+
+test('verwijderd terwijl het gesprek nog laadt: de tekst die al onderweg was, blijft niet staan', async () => {
+  const s = opnieuw({ aantal: 3 }), vast = houdVast(s, 'berichten'), bezig = L.laadBerichten(G); await vast.klaar;
+  s.db.berichten[2].verwijderd = true; sein(3, 'verwijderd'); vast.los(); await bezig;
+  const b = L.berichtenStand(G).berichten[2]; assert.deepEqual([b.verwijderd, b.tekst], [true, '']);
+});
+
+test('drie berichten in de tunnel: ze gaan in de volgorde waarin je ze typte, en een nieuw bericht gaat niet voor', async () => {
+  const s = opnieuw(); await L.laadBerichten(G);
+  s.db.storing = 3; await Promise.all(['een', 'twee', 'drie'].map(tekst => L.stuur(G, { tekst })));
+  assert.ok(L.berichtenStand(G).berichten.every(b => b.status === 'mislukt'));
+  s.db.storing = 0; assert.deepEqual(await L.stuur(G, { tekst: 'vier' }), { ok: true });
+  assert.deepEqual(s.db.berichten.map(b => b.tekst), ['een', 'twee', 'drie', 'vier']);
+  assert.deepEqual(L.berichtenStand(G).berichten.map(b => b.tekst), ['een', 'twee', 'drie', 'vier']);
+});
+
+test('een bericht dat steeds strandt, houdt de rest niet voor altijd tegen', async () => {
+  const s = opnieuw(); await L.laadBerichten(G); const echt = s.client.rpc;
+  s.client.rpc = async (n, a) => { if (n === 'stuur' && a.tekst === 'stuk') throw new TypeError('Load failed'); return echt(n, a) };
+  for (const tekst of ['stuk', 'a', 'b', 'c']) await L.stuur(G, { tekst });
+  assert.deepEqual(s.db.berichten.map(b => b.tekst), ['a', 'b', 'c']);
+});
+
+test('uitgelogd of een ander account terwijl er een bericht wacht: het gaat nooit onder die naam weg', async () => {
+  const s = opnieuw(); await L.laadBerichten(G);
+  const vast = houdVast(s, 'stuur'), een = L.stuur(G, { tekst: 'een' }), twee = L.stuur(G, { tekst: 'twee' }); await vast.klaar;
+  mem.set('kb-account', JSON.stringify({ id: 'acc-b' })); vast.los(); await een; await twee;
+  assert.deepEqual(s.db.berichten.map(b => b.tekst), ['een']); assert.equal(L.berichtenStand(G).stand, 'laden', 'het andere account begint leeg');
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});
+
+test('een bericht dat niet verstuurd leek weghalen: ook op de server, want het kan toch zijn aangekomen', async () => {
+  const s = opnieuw(); await L.laadBerichten(G); const echt = s.client.rpc;
+  s.client.rpc = async (n, a) => { const r = await echt(n, a); if (n === 'stuur') throw new TypeError('Load failed'); return r };   // aangekomen, antwoord kwijt
+  await L.stuur(G, { tekst: 'toch niet' }); s.client.rpc = echt;
+  const b = L.berichtenStand(G).berichten[0]; assert.equal(b.status, 'mislukt');
+  assert.deepEqual(await L.verwijder(G, b.id), { ok: true }); await wacht();
+  assert.equal(L.berichtenStand(G).berichten.length, 0); assert.equal(s.db.berichten[0].verwijderd, true);
+});
+
+test("een 'gelezen' die niet aankwam, gaat alsnog zodra het internet terug is", async () => {
+  const s = opnieuw({ aantal: 3 }); await L.laadGesprekken(); await L.laadBerichten(G);
+  s.db.storing = 1; await L.markeerGelezen(G); assert.equal(s.db.gelezen, 0);
+  L.verstuurWachtende(); await wacht(); assert.equal(s.db.gelezen, 3);
+});
+
+test('geen internet: niet bij elke keer tekenen opnieuw vragen, wel als je erom vraagt', async () => {
+  const s = opnieuw({ aantal: 2 }); s.db.storing = 1;
+  await L.laadGesprekken(); assert.equal(L.gesprekkenStand().stand, 'fout');
+  await L.laadGesprekken(); await L.laadGesprekken({ eerste: true }); assert.equal(aantalAanroepen(s, 'gesprekken'), 1);
+  await L.laadGesprekken({ opnieuw: true }); assert.equal(L.gesprekkenStand().stand, 'ok');
+});
+
+test('wat je nog niet stuurde blijft per gesprek staan; een zin erbij komt erachter, en niet twee keer', async () => {
+  const K = await import('../src/features/chat/concept.js');
+  K.zetConcept('g1', 'Zullen we'); assert.equal(K.conceptVan('g1'), 'Zullen we'); assert.equal(K.conceptVan('g2'), '');
+  assert.equal(K.voegConceptToe('g1', 'Flow kijken?'), 'Zullen we Flow kijken?'); assert.equal(K.voegConceptToe('g1', 'Flow kijken?'), 'Zullen we Flow kijken?');
+  K.zetConcept('g1', ''); assert.equal(K.conceptVan('g1'), ''); K.zetConcept('g2', 'x'); K.vergeetConcepten(); assert.equal(K.conceptVan('g2'), '');
 });

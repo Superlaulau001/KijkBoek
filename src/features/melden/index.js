@@ -2,7 +2,7 @@
 // en een TMDB-review verbergen (alleen voor jou). De knoppen staan in andere schermen (meldKnop, verbergKnop uit
 // screen.js); hier: teksten, de sheet en wat de knoppen doen. Rekenen en versturen: logic.js.
 import { registerSheet } from '../../core/router.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, vraagZeker } from '../../core/actions.js';
 import { show, back, topS, keepTop } from '../../core/sheets.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -49,6 +49,7 @@ registerActions({
   meldKlaar: () => back(),
   meldBlokkeer() {
     const d = meldSheet(); if (!d || !d.wie) return;
-    show({ k: 'vriend', naam: d.wie, bevestig: 'blokkeren' }, { replace: true });   // het profiel, met de vraag 'blokkeren?'
+    const menu = { k: 'persoonMenu', naam: d.wie }; vraagZeker(menu, 'bevestig', 'blokkeren');   // het menu van deze persoon, met de vraag 'blokkeren?' al gesteld
+    show(menu, { replace: true });
   }
 });

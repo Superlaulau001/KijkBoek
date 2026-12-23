@@ -1,6 +1,6 @@
 // Vrienden: van deel wisselen, een verzoek beantwoorden en iemand schrijven.
 import { $, stopScroll } from '../../core/dom.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, eenKeer } from '../../core/actions.js';
 import { refreshSheet } from '../../core/sheets.js';
 import { S, buildTab, markStale } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
@@ -24,13 +24,12 @@ export function opnieuw() { plekken = {} }
 /** Nog eens op de tab getikt: terug naar het eerste deel. */
 export function thuis() { plekken = {}; if (S.soc === EERSTE_DEEL) return false; S.soc = EERSTE_DEEL; return true }
 
-/** Een vriendverzoek accepteren of weigeren. */
-export async function verzoek(id, ja) {
-  const p = bron().verzoeken().find(x => x.id === id); if (!p) return;
-  const r = await (ja ? bron().accepteer(id) : bron().weiger(id));
+/** Een vriendverzoek accepteren of weigeren. Ook van iemand die nog niet in de lijst staat: zijn profiel wist het eerder. */
+export const verzoek = (id, ja) => eenKeer('persoon:' + id, async () => {
+  const naam = bron().persoon(id)?.naam || id, r = await (ja ? bron().accepteer(id) : bron().weiger(id));
   if (r.fout) { feedback('fout'); toast(t('vrienden.echt.fout.' + r.fout)) }
-  else { if (ja) feedback('gelukt'); toast(t(ja ? 'vrienden.nuVrienden' : 'vrienden.verzoekWeg', { naam: esc(p.naam) })) }
-}
+  else { if (ja) feedback('gelukt'); toast(t(ja ? 'vrienden.nuVrienden' : 'vrienden.verzoekWeg', { naam })) }
+});
 
 opWijziging(wat => {
   if (wat === 'film') return refreshSheet();   // wat je vrienden van de open film vonden

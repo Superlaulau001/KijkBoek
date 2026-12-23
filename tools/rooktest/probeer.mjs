@@ -8,6 +8,7 @@
 // in deze test-Chrome. stand: geen-profiel, geen-vrienden, geschorst, zonder-chat of ontdek (echte Ontdek, met nagebootste inhoud en plaatjes). Er gaat niets naar een Supabase-project.
 // Zet stappenbestanden, foto's en uitvoer in 'Claude outputs/' of backups/ (niet in git): ze bevatten je eigen gegevens.
 import { spawn } from 'node:child_process';
+import { sluitMee } from './sluit-mee.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -19,7 +20,7 @@ const args = process.argv.slice(2), [url, rel, stappenBestand] = args.filter(a =
 const stappen = (await import(pathToFileURL(resolve(stappenBestand)).href)).default;
 const dir = (process.env.S || tmpdir()) + '/chrome-probeer-' + port + '-' + Date.now();
 const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+  ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + port, '--window-size=390,844', 'about:blank'], { stdio: 'ignore' }); sluitMee(ch);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(() => { console.log('\nTOTALE TIMEOUT (5 min), gestopt'); ch.kill(); process.exit(1) }, 300000).unref();
 let tabs; for (let i = 0; i < 40; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); break } catch { await sleep(250) } }

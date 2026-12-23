@@ -124,3 +124,24 @@ test('zo geef je sterren: afgerond op halve sterren, en de twee hoogste staafjes
   assert.deepEqual(verdeling([]), { n: 0, aantal: Array(10).fill(0), top: [], avg: 0 });
   assert.deepEqual(verdeling(docs.slice(-3, -1)).top, [9]);
 });
+
+test('na twee minuten alleen zijn profiel opnieuw; zijn films (soms duizenden) pas na tien minuten, of als je iets anders mag zien', async t => {
+  const c = nepClient(); opnieuw(c); const echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  const tel = n => c.db.aanroepen.filter(a => a === n).length, laad = async () => { PV.laadProfielVan('bob_kijkt', () => {}); await wacht(20) };
+  await laad(); assert.deepEqual([tel('profiel_van'), tel('films_van')], [1, 4]);
+  extra = PV.VERS_MS + 1000; await laad(); assert.deepEqual([tel('profiel_van'), tel('films_van')], [2, 4]); assert.equal(PV.docsVan('bob_kijkt').length, 2303);
+  extra = PV.FILMS_VERS_MS + 5000; await laad(); assert.equal(tel('films_van'), 8);
+  const rpc = c.rpc; c.rpc = async (n, a) => { const r = await rpc(n, a); return n === 'profiel_van' ? { data: [{ ...r.data[0], relatie: 'vrienden', kijklijst_zichtbaar: true }], error: null } : r };
+  extra += PV.VERS_MS + 1000; await laad(); assert.equal(tel('films_van'), 12, 'nu zie je ook zijn kijklijst');
+  c.rpc = async (n, a) => { const r = await rpc(n, a); return n === 'profiel_van' ? { data: [{ ...r.data[0], films_zichtbaar: false }], error: null } : r };
+  extra += PV.VERS_MS + 1000; await laad(); assert.equal(PV.docsVan('bob_kijkt'), null, 'privé geworden: zijn films meteen uit het geheugen');
+});
+
+test('geen internet: wat je al had blijft staan, en zodra het terug is mag het meteen opnieuw', async t => {
+  const c = nepClient(); opnieuw(c); PV.laadProfielVan('bob_kijkt', () => {}); await wacht(20);
+  const echt = Date.now; let extra = PV.VERS_MS + 1000; t.mock.method(Date, 'now', () => echt() + extra);
+  zetClientVoorTest({ rpc: async () => { throw new TypeError('Load failed') } }); PV.laadProfielVan('bob_kijkt', () => {}); await wacht(5);
+  const s = PV.profielVanStand('bob_kijkt'); assert.equal(s.stand, 'ok'); assert.ok(s.fout); assert.ok(s.compleet);
+  zetClientVoorTest(c); const voor = c.db.aanroepen.length; PV.laadProfielVan('bob_kijkt', () => {}); await wacht(5); assert.equal(c.db.aanroepen.length, voor);
+  PV.naFout(); PV.laadProfielVan('bob_kijkt', () => {}); await wacht(20); assert.equal(PV.profielVanStand('bob_kijkt').fout, null);
+});

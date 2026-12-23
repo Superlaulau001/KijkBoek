@@ -38,17 +38,17 @@ export const groepen = lijst => ({
 });
 
 /**
- * Profiel en lijst ophalen als ze er nog niet zijn of ouder zijn dan VERS_MS; klaar() als het antwoord er is.
+ * Profiel en lijst ophalen als ze er nog niet zijn of ouder zijn dan VERS_MS (eerste: alleen als ze er nog niet zijn); klaar() als het antwoord er is.
  * Na een fout pas weer na VERS_MS of bij 'Opnieuw proberen' (laadOpnieuw), zodat een tab zonder internet niet blijft vragen.
  */
-export function laadAlsNodig(klaar, { opnieuw = false } = {}) {
+export function laadAlsNodig(klaar, { opnieuw = false, eerste = false } = {}) {
   if (laadt || !echtAan()) return;
   const p = bekendProfiel();
-  const nodig = opnieuw || p === undefined || (p && !bekendeVrienden()) || Date.now() - Math.max(standOp, vriendenOpgehaald()) > VERS_MS;
+  const nodig = opnieuw || p === undefined || (p && !bekendeVrienden()) || (!eerste && Date.now() - Math.max(standOp, vriendenOpgehaald()) > VERS_MS);
   if (!nodig || (laadFout && !opnieuw && Date.now() - standOp < VERS_MS)) return;
   laadt = true;
   (async () => {
-    const pr = bekendProfiel() === undefined || opnieuw ? await laadProfiel() : { ok: true };
+    const pr = !bekendProfiel() || opnieuw ? await laadProfiel() : { ok: true };   // ook zonder profiel: misschien maakte je het op een ander toestel
     const r = pr.fout ? pr : bekendProfiel() ? await laadVrienden() : { ok: true };
     laadt = false; laadFout = r.fout || null; standOp = Date.now(); klaar();
   })();

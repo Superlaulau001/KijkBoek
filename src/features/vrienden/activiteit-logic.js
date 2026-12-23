@@ -31,18 +31,29 @@ export function activiteitStand() {
 }
 
 /**
- * De eerste pagina ophalen als die er nog niet is of ouder is dan VERS_MS (opnieuw: altijd). klaar() als het antwoord er is.
- * Na een fout pas weer na VERS_MS of bij opnieuw, zodat een tab zonder internet niet blijft vragen.
+ * Een verse eerste pagina, met daarachter wat je met 'Meer' al had opgehaald: anders viel de lijst onder je vinger terug tot tien items.
+ * Sluiten ze niet op elkaar aan (er kwam meer dan een pagina bij), dan alleen de verse. Ook voor groepen. → {items, meer}
  */
-export function laadActiviteit(klaar, { opnieuw = false } = {}) {
+export function metRest(vers, meer, oud) {
+  const l = vers[vers.length - 1], i = l ? oud.items.findIndex(a => a.id === l.id && a._moment === l._moment) : -1;
+  if (i < 0 || i === oud.items.length - 1) return { items: vers, meer };
+  const al = new Set(vers.map(a => a.id));
+  return { items: [...vers, ...oud.items.slice(i + 1).filter(a => !al.has(a.id))], meer: oud.meer };
+}
+
+/**
+ * De eerste pagina ophalen als die er nog niet is of ouder is dan VERS_MS (opnieuw: altijd; eerste: alleen als er nog niets is).
+ * klaar() als het antwoord er is. Na een fout pas weer na VERS_MS of bij opnieuw, zodat een tab zonder internet niet blijft vragen.
+ */
+export function laadActiviteit(klaar, { opnieuw = false, eerste = false } = {}) {
   const s = stand();
-  if (s.laadt || (!opnieuw && Date.now() - s.op < VERS_MS)) return;
+  if (s.laadt || (!opnieuw && s.op && (eerste || Date.now() - s.op < VERS_MS))) return;
   s.laadt = true; s.op = Date.now();
   haalActiviteit().then(r => {
     if (stand() !== s) return;   // intussen een ander account
     s.laadt = false;
     if (r.fout) s.fout = r.fout === 'niet-beschikbaar' ? null : r.fout;
-    else Object.assign(s, { items: r.items.map(naarItem), meer: r.meer, fout: null });
+    else Object.assign(s, metRest(r.items.map(naarItem), r.meer, s), { fout: null });
     if (!r.fout || r.fout === 'niet-beschikbaar') s.geladen = true;
     klaar();
   });

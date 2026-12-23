@@ -1,6 +1,7 @@
 // Hoort bij tabbladen.mjs: een verse Chrome met echte tabbladen, en een nagebootste Supabase en TMDB. Er gaat niets naar buiten.
 // Elke proef krijgt een eigen 'opstelling' (eigen profielen en eigen servers), zodat ze naast elkaar kunnen draaien.
 import { spawn } from 'node:child_process';
+import { sluitMee } from './sluit-mee.mjs';
 import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { nepServer } from '../../test/hulp/nepserver.js';
@@ -54,7 +55,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   const poort = 20000 + (process.pid + 997 * gestart++) % 20000, dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
   // de laatste drie: anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop
   const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844',
-    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
+    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' }); sluitMee(ch);
   let info; for (let i = 0; i < 60; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json(); break } catch { await sleep(250) } }
   const ws = new WebSocket(info.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r });
 

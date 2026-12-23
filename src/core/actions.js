@@ -18,6 +18,14 @@ export function zeker(o, naam, wat = true) {
   return performance.now() - (gevraagd.get(o)?.[naam] ?? 0) >= BEDENKTIJD;
 }
 
+const bezig = new Set();
+/** Eén keer tegelijk: loopt `naam` nog (een dubbeltik op een knop die op de server wacht), dan gebeurt er niets. */
+export async function eenKeer(naam, werk) {
+  if (bezig.has(naam)) return undefined;
+  bezig.add(naam);
+  try { return await werk() } finally { bezig.delete(naam) }
+}
+
 const ACTIONS = new Map();
 const ATTRS = new Map();
 

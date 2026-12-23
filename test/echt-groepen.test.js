@@ -22,8 +22,9 @@ const { laadProfiel } = await import('../src/core/gedeeld/profiel.js');
 const { leesSein } = await import('../src/core/gedeeld/live.js');
 const C = await import('../src/features/chat/logic.js');
 const B = await import('../src/features/vrienden/echt-bron.js');
-const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js');
+const { vergeetGroepen, naFout } = await import('../src/features/groepen/echt-bron.js');
 const { ledenTekst } = await import('../src/features/groepen/leden.js');
+const { JIJ } = await import('../src/features/vrienden/ik.js');
 
 const G = '22222222-0000-4000-8000-000000000001', LEEG = '22222222-0000-4000-8000-000000000002', dag = n => `2026-12-${String(n).padStart(2, '0')}T10:00:00.000000+00:00`;
 const m = n => ({ gebruikersnaam: n, weergavenaam: n[0].toUpperCase() + n.slice(1) }), gezicht = ['anna', 'milan', 'wout', 'vera'].map(m);
@@ -55,7 +56,7 @@ test('groepen: naam, aantal, gezichten en de laatste film; een groep zonder beri
   assert.equal(B.groepen().stand, 'laden'); await wacht(); B.groepen(); await wacht();
   const [club, nieuw] = B.groepen().lijst;
   assert.deepEqual([club.naam, club.aantal, club.ongelezen, club.gesprek], ['Filmclub', 4, 2, G]);
-  assert.deepEqual(club.leden.map(p => p.id), ['jij', 'milan', 'wout', 'vera']);
+  assert.deepEqual(club.leden.map(p => p.id), [JIJ, 'milan', 'wout', 'vera']);
   assert.deepEqual([club.laatste.titel, club.laatste.wie.naam, club.laatste.citaat], ['Flow', 'Milan', 'Mooi'], 'de nieuwste kijkbeurt');
   assert.equal(nieuw.laatste, null); assert.equal(ledenTekst(nieuw.leden, nieuw.aantal), 'Milan en jij');
 });
@@ -69,7 +70,7 @@ test('de lijst met gesprekken: van wie het laatste bericht is, en een lege groep
 test('één groep: de zaal op volgorde, privé achteraan, en van jezelf alleen wat je zag', async () => {
   assert.equal(B.groep(G).stand, 'laden'); await wacht();
   const g = B.groep(G); assert.equal(g.stand, 'ok');
-  assert.deepEqual(g.zaal.map(s => [s.wie.id, s.prive, s.film?.titel ?? null]), [['milan', false, 'Flow'], ['jij', false, 'Paddington 2'], ['vera', false, null], ['wout', true, null]]);
+  assert.deepEqual(g.zaal.map(s => [s.wie.id, s.prive, s.film?.titel ?? null]), [['milan', false, 'Flow'], [JIJ, false, 'Paddington 2'], ['vera', false, null], ['wout', true, null]]);
   assert.equal(g.groep.beheerder, true); assert.equal(g.zaal[0].wie.vriend, true); assert.equal(g.zaal[2].wie.vriend, false);
   assert.equal(g.items.some(a => a.id === 'w1'), false); assert.equal(g.items.length, 29); assert.equal(g.meer, true);
   await B.meerGroep(G, 40); const na = B.groep(G); assert.equal(na.items.length, 30); assert.equal(na.meer, false);
@@ -102,6 +103,25 @@ test('een seintje over de groep haalt naam en leden opnieuw op', async () => {
   assert.deepEqual(leesSein({ event: 'groep', payload: { g: G, v: 0 } }), { soort: 'groep', gesprek: G, volgnr: 0 });
   vragen.length = 0; C.opSein({ soort: 'groep', gesprek: G, volgnr: 0 }); await wacht();
   assert.ok(vragen.some(([n, a]) => n === 'groep_leden' && a.gesprek === G));
+});
+
+test('verandert er iets terwijl de groep nog laadt, dan daarna nog eens; en verversen laat de lijst niet terugvallen', async () => {
+  vragen.length = 0; const een = B.laadGroep(G), twee = B.laadGroep(G); await Promise.all([een, twee]);
+  assert.equal(vragen.filter(([n]) => n === 'groep_leden').length, 2, 'de tweede vraag viel weg: een nieuwe naam bleef oud');
+  await B.meerGroep(G, 40); assert.equal(B.groep(G).items.length, 30); await B.laadGroep(G); assert.equal(B.groep(G).items.length, 30, 'wat je met Meer al had');
+});
+
+test('geen internet bij het openen: een fout met een knop, en zodra het terug is meteen opnieuw', async () => {
+  vergeetGroepen(); B.groep(G); await wacht(); stuk = { groep_leden: 'stuk', groep_zaal: 'stuk', groep_activiteit: 'stuk' };
+  await B.laadGroep(G); assert.equal(B.groep(G).stand, 'ok', 'wat je al had blijft staan');
+  vergeetGroepen(); B.groep(G); await wacht(); assert.equal(B.groep(G).stand, 'fout'); vragen.length = 0; B.groep(G); await wacht(); assert.equal(vragen.some(([n]) => n === 'groep_leden'), false, 'niet blijven vragen');
+  stuk = null; naFout(); B.groep(G); await wacht(); assert.equal(B.groep(G).stand, 'ok');
+});
+
+test('uit een groep gezet terwijl het gesprek nog openstaat: dan is het weg, en geen gesprek met een verwijderd account', async () => {
+  const was = lijst; assert.equal(B.gesprek(G).stand, 'ok'); lijst = []; await C.laadGesprekken({ opnieuw: true });
+  const s = B.gesprek(G); assert.equal(s.stand, 'weg'); assert.equal(s.info, null); assert.equal(s.kanSturen, false);
+  lijst = was; await C.laadGesprekken({ opnieuw: true }); assert.equal(B.gesprek(G).stand, 'ok');
 });
 
 test('vlag uit, of een server die groepen niet kent: geen knop en geen groepen in de lijst', async () => {

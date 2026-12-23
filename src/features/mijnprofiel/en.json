@@ -1,7 +1,7 @@
 {
   "kop": "Profile",
   "laden": "Loading profile…",
-  "geenUitleg": "With a profile, friends can find you and see what you watch. Without a profile, nobody sees anything of yours.",
+  "geenUitleg": "With a profile, others can find you and see what you watch. Without a profile, nobody sees anything of yours.",
   "maken": "Create profile",
   "opnieuw": "Try again",
   "gebruikersnaam": "Username",
@@ -26,6 +26,7 @@
   "bewerken": "Edit profile",
   "makenTitel": "Choose your profile",
   "makenSub": "Your username is unique and visible to everyone. Your name can be anything you like.",
+  "makenKan": "Friends only? You can choose that afterwards in Settings.",
   "bewerkenTitel": "Edit profile",
   "naamRegels": "3–20 characters: lowercase letters, numbers and _",
   "naamWijzigUitleg": "You can change your username once every 30 days.",

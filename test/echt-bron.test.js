@@ -131,3 +131,54 @@ test('accepteren, blokkeren: relatie bijgewerkt en activiteit weg', async () => 
   assert.equal((await B.blokkeer('milan')).ok, true); assert.equal(B.persoon('milan').vriend, false);
   assert.ok(!B.vrienden().lijst.some(p => p.id === 'milan'));
 });
+
+// ---------- de grote controle van december 2026 ----------
+const keer = n => vragen.filter(v => v === n).length;
+test('gaat er één scherm mis bij het bijwerken, dan horen de andere het gewoon', async t => {
+  t.mock.method(console, 'error', () => {}); let n = 0; const stuk = () => { if (n >= 0) throw new Error('scherm stuk') };
+  B.opWijziging(stuk); B.opWijziging(() => { n++ }); n = 0; B.chatsOpnieuw(); await wacht(); assert.ok(n > 0); n = -1e9;
+});
+
+test('een gesprek openen terwijl de lijst er niet is (storing): geen kapot scherm, en opnieuw proberen helpt', async () => {
+  const C = await import('../src/features/chat/logic.js'), was = antwoord.gesprekken; antwoord.gesprekken = () => ({ fout: 'stuk' }); C.vergeetChat();
+  B.laadGesprek(G); assert.equal(B.gesprek(G).stand, 'laden'); await wacht(); const s = B.gesprek(G); assert.deepEqual([s.stand, s.info, s.berichten], ['fout', null, []]); assert.ok(s.fout);
+  antwoord.gesprekken = was; B.laadGesprek(G, true); assert.equal(B.gesprek(G).stand, 'laden', 'je ziet dat hij bezig is'); await wacht(); assert.equal(B.gesprek(G).stand, 'ok'); assert.equal(B.gesprek(G).info.met.naam, 'Milan');
+  await B.laadGesprek('bestaat-niet-meer'); assert.equal(B.gesprek('bestaat-niet-meer').stand, 'weg', 'niet in de lijst en met niemand');
+});
+
+test('een verzoek sturen: niets van die persoon of je gesprekken opnieuw; zijn jullie meteen vrienden, dan wel', async () => {
+  const echt = antwoord.vraag_vriend; antwoord.vraag_vriend = a => [{ ...mens(a.naam, a.naam === 'isa' ? 'vrienden' : 'verstuurd') }];
+  B.laadSamen('vera'); await wacht(30); vragen.length = 0;
+  assert.equal((await B.vraag('vera')).persoon.status, 'verstuurd'); await wacht(); assert.equal(keer('gesprekken'), 0); assert.equal(B.samen('vera').stand, 'ok', 'zijn profiel blijft staan');
+  await B.vraag('isa'); await wacht(); assert.equal(keer('gesprekken'), 1, 'nu mag je sturen'); antwoord.vraag_vriend = echt;
+});
+
+test('een verzoek dat de ander intussen introk: de lijst opnieuw, zodat de knop verdwijnt', async () => {
+  const was = [antwoord.accepteer_vriend, antwoord.vrienden]; antwoord.accepteer_vriend = () => ({ fout: 'geen-verzoek' }); antwoord.vrienden = () => [mens('bo', 'vrienden')];
+  vragen.length = 0; assert.equal((await B.accepteer('omar')).fout, 'geen-verzoek'); await wacht(); assert.equal(keer('vrienden'), 1); assert.deepEqual(B.verstuurd(), []);
+  [antwoord.accepteer_vriend, antwoord.vrienden] = was;
+});
+
+test('activiteit: alleen van wie nu je vriend is, ook als er van iemand anders nog iets in het geheugen staat', async () => {
+  B.opnieuw(); await wacht(); assert.ok(B.activiteiten().items.length > 0 && B.activiteiten().items.every(a => a.wie.id === 'milan'));
+  const was = antwoord.vrienden; antwoord.vrienden = () => [mens('bo', 'vrienden')]; B.weerInternet(); B.chatsOpnieuw(); await wacht();
+  const L = await import('../src/features/vrienden/echt-logic.js'); L.laadOpnieuw(() => {}); await wacht();   // Milan ontvriendde jou
+  assert.deepEqual(B.activiteiten().items, []); antwoord.vrienden = was; L.laadOpnieuw(() => {}); await wacht();
+});
+
+test('het internet is terug: wat niet lukte meteen opnieuw, en wat goed was niet', async () => {
+  const was = antwoord.activiteit; antwoord.activiteit = () => ({ fout: 'stuk' }); B.opnieuw(); await wacht(); assert.ok(B.activiteiten().fout);
+  antwoord.activiteit = was; vragen.length = 0; B.weerInternet(); await wacht(); assert.equal(B.activiteiten().fout, null); assert.equal(keer('activiteit'), 1); assert.equal(keer('vrienden'), 0);
+});
+
+test('je kijkt niet naar Vrienden: na een minuut niets ophalen; terug op de tab wel', async t => {
+  const { zetKijkt } = await import('../src/features/vrienden/kijkt.js'), echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  const teken = () => { B.vrienden(); B.activiteiten(); B.gesprekken() }; teken(); await wacht(); extra = 300_000; vragen.length = 0;
+  zetKijkt(() => false); teken(); B.terug(); await wacht(); assert.deepEqual(vragen, []);
+  zetKijkt(() => true); teken(); await wacht(); assert.deepEqual([...new Set(vragen)].sort(), ['activiteit', 'gesprekken', 'vrienden']);
+});
+
+test("jouw eigen id kan nooit een gebruikersnaam zijn", async () => {
+  const { JIJ } = await import('../src/features/vrienden/ik.js'), { naamVormGoed } = await import('../src/core/gedeeld/naam.js');
+  assert.equal(naamVormGoed(JIJ), false); assert.equal(naamVormGoed(V.WEG), false); assert.equal(naamVormGoed('jij'), true, 'iemand mag gewoon jij heten');
+});

@@ -12,12 +12,12 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { bigPoster } from '../film/parts.js';
 import { bron } from './bron.js';
 import { WEG } from './echt-vormen.js';
-import { ikPersoon } from './ik.js';
+import { ikPersoon, JIJ } from './ik.js';
 import { opLijn } from './samen-logic.js';
 import { samenStand } from './samen-data.js';
 import { cirkelsHtml, legeCirkels } from './cirkels-screen.js';
 import { titelBij } from './alles-screen.js';
-import { standHtml } from './stand.js';
+import { standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.sam.' + k, v);
 const maand = d => fmtDatum(new Date(d), { month: 'long', year: 'numeric' });
@@ -26,7 +26,7 @@ const p1 = x => Math.round(x * 10) / 10 + '%';
 function kop(p, sinds) {
   const ik = ikPersoon(), naam = esc(p.naam);
   if (p.id === WEG) return kopBalk({ titel: naam });
-  return kopBalk({ teken: `<span class="stwee">${avatar(ik.naam, 'jij', { jij: true })}${avatar(p.naam, p.id)}</span>`, titel: tk('titel', { naam }), onder: sinds ? esc(tk('sinds', { w: maand(sinds) })) : '',
+  return kopBalk({ teken: `<span class="stwee">${avatar(ik.naam, JIJ, { jij: true })}${avatar(p.naam, p.id)}</span>`, titel: tk('titel', { naam }), onder: sinds ? esc(tk('sinds', { w: maand(sinds) })) : '',
     rechts: { attr: `data-persoon-menu="${esc(p.id)}"`, label: esc(tk('menu', { naam: p.naam })) } });
 }
 /** Al je vrienden naast elkaar. De eerste keer staat de gekozene vooraan; daarna blijft de volgorde staan. */
@@ -58,7 +58,7 @@ function zonderFilms(s, p) {
   if (!p) return `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`;
   if (s.stand === 'weg') return `<p class="vstand">${bron().voorbeeld ? esc(tk('geenVriend', { naam: p.naam })) : t('vrienden.echt.pv.weg')}</p>`;
   if (s.stand === 'laden') return `${legeCirkels}<p class="vo" role="status">${t('ui.laden')}</p>`;
-  return s.stand === 'prive' ? relatieHtml(p) + `<p class="vstand">${esc(tk('prive', { naam: p.naam }))}</p>` : standHtml(s, f => t('vrienden.echt.fout.' + f), 'samenOpnieuw');
+  return s.stand === 'prive' ? relatieHtml(p) + `<p class="vstand">${esc(tk('prive', { naam: p.naam }))}</p>` : standHtml(s, laadFout, 'samenOpnieuw');
 }
 const bioHtml = s => (s.bio ? `<p class="sbio">${esc(maskeer(s.bio))}</p>` : '');
 const alleRij = (soort, n, id) => (n ? `<button data-alles="${soort}|${esc(id)}"><span>${tk(soort)}</span><small>${n}</small>${svg('chev', 2.2)}</button>` : '');

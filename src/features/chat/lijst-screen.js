@@ -6,7 +6,7 @@ import { avatar, groepsTeken } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
 import { poster, phHtml } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
-import { leegHtml, standHtml } from '../vrienden/stand.js';
+import { leegHtml, standHtml, laadFout } from '../vrienden/stand.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const tekst = b => (b.van.jij ? b.tekst : maskeer(b.tekst));
@@ -47,14 +47,13 @@ function lijstHtml(rest) {
   const rijen = [...nieuw.map(rijHtml), ...v.map(verzoekHtml), ...(rest ? s.lijst.filter(l => !l.ongelezen).map(rijHtml) : [])];
   return { stand: 'ok', n: rijen.length, html: `<ul class="vrijen">${rijen.join('')}</ul>` };
 }
-const fout = f => tk('fout.' + f);
 
 export function chatDeel() {
   const s = lijstHtml(true);
-  return (standHtml(s, fout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ kop: tk('geenKop'), tekst: tk('geenUitleg') })))
+  return (standHtml(s, laadFout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ kop: tk('geenKop'), tekst: tk('geenUitleg') })))
     + `<button class="vpen" data-act="nieuwGesprek" aria-label="${tk('nieuwGesprek')}">${svg('pen', 2.1)}</button>`;
 }
 export function ongelezenDeel() {
   const s = lijstHtml(false);
-  return standHtml(s, fout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ staat: 'blij', kop: tk('bij'), tekst: tk('bijUitleg') }));
+  return standHtml(s, laadFout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ staat: 'blij', kop: tk('bij'), tekst: tk('bijUitleg') }));
 }

@@ -1,17 +1,16 @@
 // Knoppen die alleen bij echte vrienden bestaan: iemand vragen, een verzoek intrekken, een code invullen, deblokkeren.
 import { registerSheet } from '../../core/router.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, eenKeer } from '../../core/actions.js';
 import { show, back, topS, keepTop } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
-import { esc } from '../../core/format.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { bron, opWijziging } from './bron.js';
 import { echtAan } from './echt-logic.js';
 import { drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './mensen-screen.js';
 
-const klaar = (k, naam) => toast(t('vrienden.echt.klaar.' + k, { naam: esc(naam) }));
+const klaar = (k, naam) => toast(t('vrienden.echt.klaar.' + k, { naam }));
 const mis = f => { feedback('fout'); toast(t('vrienden.echt.fout.' + f)) };
 /** r = het antwoord op een verzoek; vroeg de ander jou al, dan zijn jullie meteen vrienden. */
 const gevraagd = r => { feedback('gelukt'); klaar(r.persoon.status === 'vrienden' ? 'vrienden' : 'verstuurd', r.persoon.weergavenaam) };
@@ -24,10 +23,13 @@ registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
 const OVER_IEMAND = ['vriend', 'vanVriend', 'lijstVan', 'geblokkeerden', 'settings'];
 opWijziging(wat => { if (wat === 'persoon' && OVER_IEMAND.includes(topS()?.k)) keepTop() });
 
+/** Eén ding tegelijk met dezelfde persoon: een dubbeltik gaf 'Verzoek gestuurd' met daarna een fout. */
+const met = (id, werk) => eenKeer('persoon:' + id, async () => { const naam = bron().persoon(id).naam, r = await werk(); return { naam, r } });
+async function doe(id, werk, tekst) { const uit = await met(id, werk); if (uit) { if (uit.r.fout) mis(uit.r.fout); else klaar(tekst, uit.naam) } }
 registerAttrs({
-  async vrVraag(b, e, v) { const r = await bron().vraag(v); if (r.fout) mis(r.fout); else gevraagd(r) },
-  async vrIn(b, e, v) { const naam = bron().persoon(v).naam, r = await bron().intrekken(v); if (r.fout) mis(r.fout); else klaar('ingetrokken', naam) },
-  async vrDeblok(b, e, v) { const naam = bron().persoon(v).naam, r = await bron().deblokkeer(v); if (r.fout) mis(r.fout); else klaar('gedeblokkeerd', naam) }
+  async vrVraag(b, e, v) { const uit = await met(v, () => bron().vraag(v)); if (uit) { if (uit.r.fout) mis(uit.r.fout); else gevraagd(uit.r) } },
+  vrIn: (b, e, v) => doe(v, () => bron().intrekken(v), 'ingetrokken'),
+  vrDeblok: (b, e, v) => doe(v, () => bron().deblokkeer(v), 'gedeblokkeerd')
 });
 registerActions({
   vriendenOpnieuw: () => bron().opnieuw?.(),

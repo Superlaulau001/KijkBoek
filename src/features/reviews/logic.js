@@ -109,6 +109,11 @@ export function vriendenOnder(filmKey, klaar) {
   return s.vrienden.items;
 }
 
+/** Na blokkeren of een nieuwe vriend: wat er onder films staat opnieuw ophalen. */
+export function vergeetOnder() { onder = new Map() }
+/** Het internet is terug: wat niet lukte opnieuw. → was er iets? */
+export function vergeetMislukt() { const was = onder.size; for (const [k, s] of onder) if (s.vrienden.fout || s.anderen.fout) onder.delete(k); return onder.size < was }
+
 /** De volgende pagina reviews van anderen. */
 export function meerOnderFilm(filmKey, klaar) {
   const s = onder.get(sleutel(filmKey)); if (s) laadDeel(s.anderen, filmKey, false, klaar);

@@ -8,7 +8,7 @@ import { iso, toDate } from '../../../core/format.js';
 import { lang } from '../../../core/i18n/index.js';
 import { META, want } from '../../../core/tmdb/meta.js';
 import { zaalVan } from '../../groepen/logic.js';
-import { ikPersoon } from '../ik.js';
+import { ikPersoon, JIJ } from '../ik.js';
 import { filmsVan } from './samen.js';
 
 /** Het is een voorbeeld: er gaat niets naar iemand anders. */
@@ -16,7 +16,7 @@ export const voorbeeld = true;
 const UUR = 36e5, MIN = 6e4, DAG = 24 * UUR, PER = 10, MIJN_DAGEN = 30, MIJN_AANTAL = 5, FILM_IN_LAATSTE = 12;
 const MENSEN = new Map([...demo.mensen, demo.verzoek].map(p => [p.id, p])), OP_NAAM = new Map([...MENSEN.values()].map(p => [p.naam, p.id]));
 const TITELS = new Map(Object.values(demo.films).map(f => [f.id, f.t]));
-const idVan = naam => (naam === 'ik' || naam === 'jij' ? 'jij' : OP_NAAM.get(naam));
+const idVan = naam => (naam === 'ik' || naam === 'jij' ? JIJ : OP_NAAM.get(naam));
 const film = k => (k ? demo.films[k].id : null);
 /** Tekst van een mens: {nl, en} uit het voorbeeld, of wat je zelf typte. */
 const zeg = x => (!x ? '' : typeof x === 'string' ? x : x[lang()] ?? x.nl ?? '');
@@ -42,7 +42,7 @@ function begin() {
     start, getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
     doen: demo.doen.map((a, i) => ({ id: 'doen-' + i, soort: a.soort, wie: idVan(a.wie), moment: op(a.uur), filmId: film(a.film), r: a.r || null,
       citaat: a.soort === 'gezien' ? a : '', lijst: a.soort === 'lijst' ? { naam: a, films: a.films.map(film) } : null })),
-    groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerder: idVan(g.leden[0]) === 'jij', gedempt: false })),
+    groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerder: idVan(g.leden[0]) === JIJ, gedempt: false })),
     gesprekken: demo.gesprekken.map(g => ({ id: g.id, met: g.met ? idVan(g.met) : null, groep: g.groep ? 'groep-' + g.groep : null, nieuw: g.nieuw, gemaakt: 0,
       b: [...(g.eerder || []).flatMap(e => berichten(e.b, op(e.uur))), ...berichten(g.b, op(g.uur))] }))
   };
@@ -53,7 +53,7 @@ export function vergeet() { st = null }
 
 // ---------- omzetten naar de gedeelde vormen ----------
 export const persoon = id => {
-  if (id === 'jij') return ikPersoon();
+  if (id === JIJ) return ikPersoon();
   const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive };
 };
 /** Titel van een film: van TMDB of uit je eigen films, en tot die er is die uit het voorbeeld. */
@@ -74,7 +74,7 @@ function mijnActiviteit() {
 /** Wat deze mensen deden, nieuwste eerst. */
 function doenVan(ids) {
   const uit = nu().doen.filter(a => ids.has(a.wie) && !MENSEN.get(a.wie)?.prive).map(activiteit);
-  return (ids.has('jij') ? [...uit, ...mijnActiviteit()] : uit).sort(nieuwsteEerst);
+  return (ids.has(JIJ) ? [...uit, ...mijnActiviteit()] : uit).sort(nieuwsteEerst);
 }
 
 const ledenVan = g => g.leden.map(persoon);
@@ -87,7 +87,7 @@ const stemVan = s => s && { vraag: zeg(s.vraag), opties: s.opties.map(o => ({ fi
 /** Wat deze persoon van een film vond, als dat bekend is (bij een film in een gesprek). */
 function kijkVan(wie, filmId) {
   if (!filmId) return null;
-  if (wie === 'jij') { const d = docOf(filmId); return d?.logs.length && d.rating ? { r: d.rating, citaat: '' } : null }
+  if (wie === JIJ) { const d = docOf(filmId); return d?.logs.length && d.rating ? { r: d.rating, citaat: '' } : null }
   const a = nu().doen.find(x => x.wie === wie && x.filmId === filmId && x.soort === 'gezien');
   return a ? { r: a.r, citaat: zeg(a.citaat) } : null;
 }
@@ -146,10 +146,10 @@ export function gelezen(id) { const c = gesprekMet(id); if (!c) return WEG; if (
 export function stuur(id, { tekst = '', filmId = null }) {
   const c = gesprekMet(id); if (!c) return WEG;
   if (!tekst.trim() && filmId == null) return { fout: 'leeg' };
-  c.nieuw = 0; c.b.push({ id: crypto.randomUUID(), van: 'jij', tekst: tekst.trim(), filmId, stem: null, moment: Date.now() });
+  c.nieuw = 0; c.b.push({ id: crypto.randomUUID(), van: JIJ, tekst: tekst.trim(), filmId, stem: null, moment: Date.now() });
   return klaar();
 }
-export function verwijder(id, berichtId) { const c = gesprekMet(id); if (!c) return WEG; c.b = c.b.filter(b => b.id !== berichtId || b.van !== 'jij'); return klaar() }
+export function verwijder(id, berichtId) { const c = gesprekMet(id); if (!c) return WEG; c.b = c.b.filter(b => b.id !== berichtId || b.van !== JIJ); return klaar() }
 /** Het gesprek met deze persoon; bestaat het nog niet, dan begint er een leeg gesprek. */
 export function openMet(persoonId) {
   if (!nu().vrienden.has(persoonId)) return { fout: 'geen-vriend' };
@@ -165,13 +165,13 @@ export const blokkeer = ontvriend;
 /** Jouw stem: nog eens op dezelfde = weg, op een andere = verplaatsen. */
 export function stem(id, berichtId, filmId) {
   const s = gesprekMet(id)?.b.find(b => b.id === berichtId)?.stem; if (!s) return WEG;
-  for (const o of s.opties) { const had = o.stemmen.includes('jij'); o.stemmen = o.stemmen.filter(x => x !== 'jij'); if (o.filmId === filmId && !had) o.stemmen.push('jij') }
+  for (const o of s.opties) { const had = o.stemmen.includes(JIJ); o.stemmen = o.stemmen.filter(x => x !== JIJ); if (o.filmId === filmId && !had) o.stemmen.push(JIJ) }
   return klaar();
 }
 const groepMet = id => nu().groepen.find(g => g.id === id);
 export function maakGroep({ naam, leden }) {
   const id = crypto.randomUUID(), s = nu();
-  s.groepen.push({ id, naam: naam.trim(), leden: ['jij', ...leden], beheerder: true, gedempt: false });
+  s.groepen.push({ id, naam: naam.trim(), leden: [JIJ, ...leden], beheerder: true, gedempt: false });
   s.gesprekken.push({ id: 'chat-' + id, met: null, groep: id, nieuw: 0, gemaakt: Date.now(), b: [] });
   return klaar({ id });
 }

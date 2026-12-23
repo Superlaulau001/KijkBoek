@@ -4,7 +4,7 @@
 import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
-import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker, eenKeer } from '../../core/actions.js';
 import { show, back, topS, keepTop } from '../../core/sheets.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -13,7 +13,7 @@ import { shareText } from '../../core/share.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, mijnCode, vergeetMijnProfiel } from './logic.js';
+import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus } from './screen.js';
 import { hertekenInstellingen } from '../instellingen/screen.js';
@@ -42,12 +42,12 @@ registerActions({
     toast(t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();
   },
-  async profielDeel() {
-    const code = mijnCode(); if (!code) return;
+  profielDeel: () => eenKeer('profielDeel', async () => {
+    const { code, fout } = await haalCode(); if (fout) { feedback('fout'); return toast(foutTekst(fout)) }
     const r = await shareText(t('mijnprofiel.deelTekst', { app: APP_NAME, code }), APP_NAME);
     if (r === 'gekopieerd') toast(t('mijnprofiel.codeGekopieerd'));
     else if (r === 'mislukt') toast(t('mijnprofiel.deelMislukt', { code }));
-  },
+  }),
   async profielCode() {
     const d = topS(); if (!d) return;
     if (!zeker(d, 'codeBevestig')) { keepTop(); return }

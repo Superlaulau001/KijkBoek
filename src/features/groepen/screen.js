@@ -28,7 +28,7 @@ function activiteit(a) {
   const wat = a.lijst ? `${tk('doen.lijst')}<b class="galijst">${esc(p.jij ? a.lijst.naam : maskeer(a.lijst.naam))}</b>`
     : `${tk('doen.' + a.soort, { t: `<b>${esc(titelBij(a))}</b>` })}${a.r ? ` ${cijferTekst(a.r, { jij: p.jij })}` : ''}`;
   return `<li>${teOpenen(p) ? `<button class="gawie" data-vriend="${esc(p.id)}" aria-label="${naam}">${teken}</button>` : teken}
-    <div><p class="gakop"><b>${naam}</b><span>${fmtMoment(a.moment)}</span></p><p class="gawat">${wat}</p>${a.citaat ? `<p class="citaat">${esc(p.jij ? a.citaat : maskeer(a.citaat))}</p>` : ''}</div>${posters(a)}</li>`;
+    <div><p class="gakop"><b>${naam}</b><span>${fmtMoment(a.gezienOp ?? a.moment)}</span></p><p class="gawat">${wat}</p>${a.citaat ? `<p class="citaat">${esc(p.jij ? a.citaat : maskeer(a.citaat))}</p>` : ''}</div>${posters(a)}</li>`;
 }
 
 export function drawGroep(d) {

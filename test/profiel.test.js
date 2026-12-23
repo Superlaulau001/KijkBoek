@@ -131,3 +131,32 @@ test('mijnprofiel: maken en bewaren controleren eerst zelf', async () => {
   assert.equal(P.bekendProfiel().bio, 'Ik kijk graag');
   assert.equal(L.mijnCode(), 'ABCD-EFGH');
 });
+
+test('mijnprofiel: op een ander toestel al gemaakt? Dan heb je hem gewoon, zonder foutmelding', async () => {
+  const c = nepClient(); zetClientVoorTest(c); P.vergeetProfiel(); await P.laadProfiel(); assert.equal(P.bekendProfiel(), null);
+  c.db.profiel = { gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: null, openbaar: true, code: 'abcdefgh' };
+  assert.deepEqual(await L.maak({ gebruikersnaam: 'anna_2', weergavenaam: 'Anna' }), { ok: true }); assert.equal(P.bekendProfiel().gebruikersnaam, 'anna_k');
+});
+
+test('mijnprofiel: je code delen haalt het profiel zo nodig eerst op, en geeft anders de fout', async () => {
+  const c = nepClient(); zetClientVoorTest(c); P.vergeetProfiel();
+  assert.deepEqual(await L.haalCode(), { fout: 'geen-profiel' });
+  c.db.profiel = { gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: null, openbaar: true, code: 'abcdefgh' }; P.vergeetProfiel();
+  assert.deepEqual(await L.haalCode(), { code: 'ABCD-EFGH' });
+  zetClientVoorTest({ from: () => { throw new TypeError('Load failed') } }); P.vergeetProfiel(); assert.ok((await L.haalCode()).fout);
+});
+
+test('mijnprofiel: snel openbaar en weer alleen vrienden: de laatste tik geldt, ook als de eerste traag is', async () => {
+  const c = nepClient(); zetClientVoorTest(c); P.vergeetProfiel(); await L.maak({ gebruikersnaam: 'anna_k', weergavenaam: 'Anna' });
+  const echt = c.from; let keer = 0;
+  c.from = () => { const f = echt(); return { ...f, update: w => ({ eq: () => ({ select: () => ({ maybeSingle: async () => { if (keer++ === 0) await new Promise(r => setTimeout(r, 15)); return f.update(w).eq().select().maybeSingle() } }) }) }) } };
+  const uit = await Promise.all([L.zetOpenbaar(true), L.zetOpenbaar(false)]);
+  assert.ok(uit.every(r => r.ok)); assert.equal(c.db.profiel.openbaar, false); assert.equal(P.bekendProfiel().openbaar, false);
+});
+
+test('een ander account terwijl je profiel onderweg is: het wordt niet het profiel van dat account', async () => {
+  const c = nepClient(); c.db.profiel = { gebruikersnaam: 'anna_k', weergavenaam: 'Anna', openbaar: true, code: 'abcdefgh' }; zetClientVoorTest(c); P.vergeetProfiel();
+  const echt = c.from; c.from = () => ({ select: () => ({ maybeSingle: async () => { await new Promise(r => setTimeout(r, 10)); return echt().select().maybeSingle() } }) });
+  const bezig = P.laadProfiel(); await new Promise(r => setTimeout(r, 3)); mem.set('kb-account', JSON.stringify({ id: 'acc-b' })); await bezig;   // het verzoek is al weg
+  assert.equal(P.bekendProfiel(), undefined); mem.set('kb-account', JSON.stringify({ id: 'acc-a' })); assert.equal(P.bekendProfiel(), undefined);
+});

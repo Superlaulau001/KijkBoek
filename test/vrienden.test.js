@@ -182,3 +182,38 @@ test('echt aan alleen met de vlag en een account', () => {
   mem.delete('kb-account'); assert.equal(L.echtAan(), false);
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
 });
+
+// ---------- de grote controle van december 2026 ----------
+/** Het eerstvolgende antwoord op `fn` blijft hangen tot los(), met hoe het er toen uitzag. */
+function houdVast(c, fn) {
+  const echt = c.rpc; let los, gevraagd; const poort = new Promise(r => { los = r }), klaar = new Promise(r => { gevraagd = r });
+  c.rpc = async (n, a) => { const r = await echt(n, a); if (n === fn && gevraagd) { gevraagd(); gevraagd = null; await poort } return r };
+  return { los, klaar };
+}
+test('accepteer of blokkeer je iemand terwijl de lijst nog onderweg is, dan wint wat jij deed', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden();
+  let vast = houdVast(c, 'vrienden'), bezig = V.laadVrienden(); await vast.klaar;
+  await V.accepteerVriend('carla_c'); vast.los(); await bezig;
+  assert.equal(V.relatieMet('carla_c').status, 'vrienden', 'niet terug naar een open verzoek');
+  vast = houdVast(c, 'vrienden'); bezig = V.laadVrienden(); await vast.klaar;
+  await V.blokkeer('bob_kijkt', 'Bob'); vast.los(); await bezig; assert.equal(V.relatieMet('bob_kijkt'), undefined, 'geblokkeerd blijft weg');
+  await V.laadGeblokkeerden(); vast = houdVast(c, 'geblokkeerden'); bezig = V.laadGeblokkeerden(); await vast.klaar;
+  await V.deblokkeer('bob_kijkt'); vast.los(); await bezig; assert.deepEqual(V.bekendeGeblokkeerden(), []);
+});
+
+test('uitgelogd en een ander ingelogd terwijl er iets onderweg is: niets van de vorige onthouden', async () => {
+  const c = nepClient(); opnieuw(c);
+  for (const [fn, doe, lees] of [['vrienden', V.laadVrienden, V.bekendeVrienden], ['geblokkeerden', V.laadGeblokkeerden, V.bekendeGeblokkeerden]]) {
+    const vast = houdVast(c, fn), bezig = doe(); await vast.klaar;
+    mem.set('kb-account', JSON.stringify({ id: 'acc-b' })); vast.los(); assert.deepEqual((await bezig).lijst, []);
+    assert.equal(lees(), undefined, fn); mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+  }
+});
+
+test('profiel op een ander toestel gemaakt: ook zonder profiel kijkt de tab na een minuut weer', async t => {
+  const c = nepClient({ profiel: false }); opnieuw(c); L.vergeetEcht();
+  const echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  L.laadAlsNodig(() => {}); await wacht(5); assert.equal(L.tabStand().stand, 'geen-profiel');
+  zetClientVoorTest(nepClient()); L.laadAlsNodig(() => {}); await wacht(5); assert.equal(L.tabStand().stand, 'geen-profiel', 'niet bij elke keer tekenen');
+  extra = L.VERS_MS + 1000; L.laadAlsNodig(() => {}); await wacht(5); assert.equal(L.tabStand().stand, 'ok');
+});

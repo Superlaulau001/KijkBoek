@@ -28,9 +28,28 @@ export const vriendenOpgehaald = () => mijn().op;
 /** De laatst opgehaalde lijst met geblokkeerden (undefined = nog niet opgehaald). */
 export const bekendeGeblokkeerden = () => mijn().geblokkeerd;
 
+let versie = 0;   // gaat omhoog bij elke eigen actie (vragen, accepteren, blokkeren…)
+/** Een lijst van de server. Deed jij intussen iets, dan kan dit het antwoord van ervóór zijn: dan nog eens vragen. */
+const haalLijst = (fn, deel, maak, bron) => veilig(async c => {
+  const van = wie();
+  for (;;) {
+    const v = versie, lijst = maak(of(await c.rpc(fn)) || []);
+    if (wie() !== van) return { ok: true, lijst: [] };   // intussen een ander account: niets onthouden
+    if (v === versie) return { ok: true, lijst: zet(deel, lijst) };
+  }
+}, bron);
+/** Iets doen met één persoon; bij(n) werkt daarna de lijsten in het geheugen bij. → {ok} of {fout} */
+const actie = (naam, fn, bij) => veilig(async c => {
+  const n = normaliseerNaam(naam), van = wie();
+  of(await c.rpc(fn, { naam: n }));
+  if (van === wie()) { versie++; bij(n) }
+  return { ok: true };
+});
+
 /** Je vrienden en open verzoeken ophalen. → {ok, lijst} of {fout} */
-export const laadVrienden = bron => veilig(async c =>
-  ({ ok: true, lijst: zet('vrienden', sorteer(of(await c.rpc('vrienden')) || [])) }), bron);
+export const laadVrienden = bron => haalLijst('vrienden', 'vrienden', sorteer, bron);
+/** Wie je hebt geblokkeerd (nieuwste eerst). → {ok, lijst} of {fout} */
+export const laadGeblokkeerden = bron => haalLijst('geblokkeerden', 'geblokkeerd', x => x, bron);
 
 /** Mensen zoeken op gebruikersnaam (begint met…, minstens 2 tekens). → {ok, lijst: [{gebruikersnaam, weergavenaam}]} of {fout} */
 export function zoekMensen(tekst) {
@@ -46,6 +65,7 @@ function werkBij(persoon) {
   const lijst = bekendeVrienden(); if (!lijst) return;
   zet('vrienden', sorteer([...zonder(lijst, persoon.gebruikersnaam), persoon]));
 }
+const uitDeLijst = n => { if (bekendeVrienden()) zet('vrienden', zonder(bekendeVrienden(), n)) };
 
 /**
  * Een verzoek sturen, op gebruikersnaam ({naam}) of persoonlijke code ({code}). Had de ander jou al gevraagd, dan zijn
@@ -54,51 +74,29 @@ function werkBij(persoon) {
 export function vraagVriend({ naam, code } = {}) {
   const args = code != null ? { code: leesCode(code) } : { naam: normaliseerNaam(naam) };
   return veilig(async c => {
-    const rij = (of(await c.rpc('vraag_vriend', args)) || [])[0];
+    const van = wie(), rij = (of(await c.rpc('vraag_vriend', args)) || [])[0];
     if (!rij) return { fout: 'niet-gevonden' };
     const persoon = { ...rij, sinds: new Date().toISOString() };
-    werkBij(persoon);
+    if (van === wie()) { versie++; werkBij(persoon) }
     return { ok: true, persoon };
   });
 }
 
 /** Een binnengekomen verzoek accepteren. → {ok} of {fout} */
-export const accepteerVriend = naam => veilig(async c => {
-  const n = normaliseerNaam(naam);
-  of(await c.rpc('accepteer_vriend', { naam: n }));
-  const p = relatieMet(n); if (p) werkBij({ ...p, status: 'vrienden', sinds: new Date().toISOString() });
-  return { ok: true };
-});
+export const accepteerVriend = naam => actie(naam, 'accepteer_vriend', n => { const p = relatieMet(n); if (p) werkBij({ ...p, status: 'vrienden', sinds: new Date().toISOString() }) });
 
 /** Weigeren, intrekken of ontvrienden: wat er ook is tussen jullie, het is weg. → {ok} of {fout} */
-export const verwijderVriend = naam => veilig(async c => {
-  const n = normaliseerNaam(naam);
-  of(await c.rpc('verwijder_vriend', { naam: n }));
-  if (bekendeVrienden()) zet('vrienden', zonder(bekendeVrienden(), n));
-  return { ok: true };
-});
+export const verwijderVriend = naam => actie(naam, 'verwijder_vriend', uitDeLijst);
 
 /** Blokkeren: ook de vriendschap of het verzoek tussen jullie verdwijnt. → {ok} of {fout} */
-export const blokkeer = (naam, weergavenaam) => veilig(async c => {
-  const n = normaliseerNaam(naam);
-  of(await c.rpc('blokkeer', { naam: n }));
-  if (bekendeVrienden()) zet('vrienden', zonder(bekendeVrienden(), n));
+export const blokkeer = (naam, weergavenaam) => actie(naam, 'blokkeer', n => {
+  uitDeLijst(n);
   const g = bekendeGeblokkeerden();
   if (g) zet('geblokkeerd', [{ gebruikersnaam: n, weergavenaam: weergavenaam || n, sinds: new Date().toISOString() }, ...zonder(g, n)]);
-  return { ok: true };
 });
 
 /** Blokkade opheffen (jullie zijn daarna geen vrienden; opnieuw vragen kan). → {ok} of {fout} */
-export const deblokkeer = naam => veilig(async c => {
-  const n = normaliseerNaam(naam);
-  of(await c.rpc('deblokkeer', { naam: n }));
-  if (bekendeGeblokkeerden()) zet('geblokkeerd', zonder(bekendeGeblokkeerden(), n));
-  return { ok: true };
-});
-
-/** Wie je hebt geblokkeerd (nieuwste eerst). → {ok, lijst} of {fout} */
-export const laadGeblokkeerden = bron => veilig(async c =>
-  ({ ok: true, lijst: zet('geblokkeerd', of(await c.rpc('geblokkeerden')) || []) }), bron);
+export const deblokkeer = naam => actie(naam, 'deblokkeer', n => { if (bekendeGeblokkeerden()) zet('geblokkeerd', zonder(bekendeGeblokkeerden(), n)) });
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
 export function vergeetVrienden() { geheugen = { van: null, vrienden: undefined, op: 0, geblokkeerd: undefined } }

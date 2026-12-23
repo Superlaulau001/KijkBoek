@@ -39,7 +39,7 @@ Stoel      { wie: Persoon, film: Activiteit | null, prive }
 
 - `moment` is altijd een tijd in milliseconden. `r` is 10 tot 100.
 - `Persoon.id` is in de demo `demo-…` en in het echt de gebruikersnaam: de server geeft nooit een account-id. De kleur van de avatar volgt dit id.
-- Jij bent `{ id: 'jij', jij: true, naam }`; de naam komt uit je profiel, en zonder profiel "Jij".
+- Jij bent `{ id: ':jij', jij: true, naam }` (`JIJ` in `vrienden/ik.js`; de dubbele punt kan nooit in een gebruikersnaam); de naam komt uit je profiel, en zonder profiel "Jij".
 - De tekst van een ander gaat bij het tonen door `esc` en het woordfilter (`maskeer`), in de demo net zo goed.
 
 ## Demo-inhoud omzetten
@@ -56,7 +56,7 @@ Stoel      { wie: Persoon, film: Activiteit | null, prive }
 
 ## Tijd in woorden
 
-Twee nieuwe functies naast `fmtRelative` in `core/i18n`, met tests in nl en en:
+Twee functies in `core/i18n`, met tests in nl en en:
 
 - `fmtMoment(ms)` in een zin: "vannacht", "vanochtend", "vanmiddag", "vanavond", "gisteren", binnen zeven dagen de weekdag ("zondag", "on Sunday"), daarna "12 december".
 - `fmtKort(ms)` in een lijst: "21.14", "gisteren", "zo", daarna "12 dec".

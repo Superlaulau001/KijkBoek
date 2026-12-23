@@ -9,7 +9,9 @@ import { onthoudenAccount, supabase } from '../auth/index.js';
 import { opVoorgrond, opAchtergrond, isVoorgrond } from '../levensloop.js';
 
 const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep']);   // verborgen: door moderatie (S6); groep: naam of leden (S8)
-let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit';
+/** Sluit de server het kanaal zelf, dan na zoveel ms opnieuw proberen, en elke keer dat het weer misgaat twee keer zo laat (tot maxMs). */
+export const LIVE = { opnieuwMs: 5000, maxMs: 60_000 };
+let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit', wacht = 0, timer = 0;
 
 /** Hoe staat de verbinding? 'uit' | 'verbinden' | 'verbonden' | 'fout' */
 export const liveStand = () => stand;
@@ -22,28 +24,38 @@ export function leesSein(m) {
   return Number.isFinite(v) ? { soort: m.event, gesprek: p.g, volgnr: v } : null;
 }
 
-async function start() {
+// Starten en stoppen gaan na elkaar. Anders luisterden twee starts vlak na elkaar (terug in de app en SIGNED_IN) allebei op hetzelfde
+// kanaal, en haalde elk bericht alles twee keer op.
+let rij = Promise.resolve();
+const naElkaar = fn => (rij = rij.then(fn, fn));
+const start = () => naElkaar(beginnen), stop = () => naElkaar(stoppen);
+
+async function beginnen() {
   const a = onthoudenAccount();
-  if (!aan || !a || !isVoorgrond()) return stop();
+  if (!aan || !a || !isVoorgrond()) return stoppen();
   if (kanaal && van === a.id) return;
-  await stop();
+  await stoppen();
   let sb;
   try { sb = await supabase() } catch (e) { return }
   client = sb.geefClient(); van = a.id; stand = 'verbinden';
   try { await client.realtime.setAuth() } catch (e) { /* zonder sessie lukt verbinden niet; dan 'fout' */ }
-  if (van !== a.id) return;   // intussen ander account of gestopt
+  if (onthoudenAccount()?.id !== a.id) return stoppen();   // intussen een ander account of uitgelogd
   const k = client.channel('gebruiker:' + a.id, { config: { private: true } });
   k.on('broadcast', { event: '*' }, m => { const s = leesSein(m); if (s && bijSein) bijSein(s) });
   k.subscribe(st => {
     if (kanaal !== k) return;
-    if (st === 'SUBSCRIBED') { const was = stand; stand = 'verbonden'; if (was !== 'verbonden' && bijVerbonden) bijVerbonden() }
+    if (st === 'SUBSCRIBED') { const was = stand; stand = 'verbonden'; wacht = 0; if (was !== 'verbonden' && bijVerbonden) bijVerbonden() }
     else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') stand = 'fout';   // supabase-js probeert het zelf opnieuw
+    else if (st === 'CLOSED') {   // de server sloot het: dan doet supabase-js niets meer
+      kanaal = null; stand = 'fout'; clearTimeout(timer);
+      timer = setTimeout(start, wacht = Math.min(wacht * 2 || LIVE.opnieuwMs, LIVE.maxMs));
+    }
   });
   kanaal = k;
 }
 
-async function stop() {
-  const k = kanaal; kanaal = null; van = null; stand = 'uit';
+async function stoppen() {
+  const k = kanaal; kanaal = null; van = null; stand = 'uit'; clearTimeout(timer);
   if (k && client) { try { await client.removeChannel(k) } catch (e) { /* al dicht */ } }
 }
 

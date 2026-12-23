@@ -29,7 +29,7 @@ function doek(s) {
 }
 function regel(s) {
   const f = s?.film; if (!f) return '';
-  const p = s.wie, wie = esc(tk('wieWanneer', { naam: naamBij(p), w: fmtMoment(f.moment) })), d = !p.jij && !f.custom ? docOf(f.filmId) : null, mijn = d?.logs.length ? d.rating : null;
+  const p = s.wie, wie = esc(tk('wieWanneer', { naam: naamBij(p), w: fmtMoment(f.gezienOp ?? f.moment) })), d = !p.jij && !f.custom ? docOf(f.filmId) : null, mijn = d?.logs.length ? d.rating : null;
   const rechts = p.jij || f.custom ? '' : d?.logs.length ? (mijn ? `<span class="gjij">${tk('jij')} ${cijferTekst(mijn, { jij: true })}</span>` : '') : addwBtn(f.filmId);
   return `<div class="gwat"><b>${esc(titelBij(f))}</b>${teOpenen(p) ? `<button data-vriend="${esc(p.id)}">${wie}</button>` : `<span>${wie}</span>`}</div>${cijferTekst(f.r, { jij: p.jij, groot: true })}${rechts}`;
 }

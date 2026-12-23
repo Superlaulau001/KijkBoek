@@ -3,6 +3,10 @@ import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { mascotte } from '../../ui/mascotte.js';
 
+const LAADFOUTEN = ['offline', 'server', 'niet-beschikbaar', 'geen-profiel'];
+/** Waarom ophalen (of weghalen) niet lukte, in een zin. */
+export const laadFout = f => t('vrienden.echt.fout.' + (LAADFOUTEN.includes(f) ? f : 'onbekend'));
+
 /** Een leeg deel: het maatje, een korte zin, een uitleg en een knop. */
 export const leegHtml = ({ staat = 'rust', kop: k, tekst = '', knop = '' }) => `<div class="vleeg">${mascotte({ staat, maat: 132, klasse: 'vmaatje' })}<p><b>${k}</b></p>${tekst ? `<p>${tekst}</p>` : ''}${knop}</div>`;
 /** Laden of een fout, voor elk deel hetzelfde. act = wat 'Opnieuw' doet. Leeg als er niets aan de hand is. */

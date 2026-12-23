@@ -6,8 +6,10 @@ import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
 import { haalMetLimiet, LIMIET, binnenTijd, zekerOffline } from '../netwerk.js';
 
+/** Serverfuncties die alleen iets lezen: ook ophalen, al is het een POST. En 'stuur': hetzelfde bericht nog eens versturen geeft nooit een dubbel. */
+const LEEST = /\/rpc\/(vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|stuur|groep_leden|groep_zaal|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek)$/;
 /** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
-export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : methode === 'GET' ? LIMIET.supabaseHaal : LIMIET.supabase);
+export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : methode === 'GET' || LEEST.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
 
 /** Waar supabase-js de sessie bewaart (zijn eigen standaardnaam; anders was iedereen uitgelogd). */
 const SESSIE = `sb-${new URL(SUPABASE.url).hostname.split('.')[0]}-auth-token`;
@@ -29,7 +31,10 @@ export function geefClient() {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: SESSIE },
     // elk verzoek met een tijdslimiet: supabase-js heeft er zelf geen, en een verzoek dat blijft hangen hield anders de
     // sync (en het verversen van de sessie, dus ook de filmgegevens via de server) voor altijd vast
-    global: { fetch: haal }
+    global: { fetch: haal },
+    // supabase-js haalt iets wat mislukt zelf nog drie keer op (na 1, 2 en 4 s). Zonder internet zag je dan zeven seconden 'Laden…', en een verzoek
+    // dat bleef hangen duurde vier keer de tijdslimiet. Opnieuw proberen doen we zelf: de sync na een paar tellen, de schermen met een knop
+    db: { retry: false }
   });
   return client;
 }

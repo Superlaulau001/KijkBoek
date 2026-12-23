@@ -47,6 +47,7 @@ function formulier(desc, { titel, sub, p, bewerken }) {
   <p class="small" id="pf-naamstatus" role="status">${desc.naamStatus ? t('mijnprofiel.status.' + desc.naamStatus) : t('mijnprofiel.naamRegels')}</p>
   ${bewerken ? `<p class="small">${t('mijnprofiel.naamWijzigUitleg')}</p>` : ''}
   ${veld('weergavenaam', weergave, `autocomplete="nickname" maxlength="${WEERGAVE_MAX}"`)}
+  ${bewerken ? '' : `<p class="small">${t('mijnprofiel.openbaarUitleg')} ${t('mijnprofiel.makenKan')}</p>`}
   ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
   <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? t('mijnprofiel.fout.' + desc.fout) : ''}</p>
   <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`);

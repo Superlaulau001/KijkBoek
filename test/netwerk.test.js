@@ -48,4 +48,15 @@ test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen',
   assert.equal(limietVoor(u + '/rest/v1/films?select=*'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/films', 'GET'), LIMIET.supabaseHaal);
   assert.equal(limietVoor(u + '/rest/v1/rpc/sync_films', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/auth/v1/token?grant_type=password', 'POST'), LIMIET.supabase);
   assert.equal(limietVoor(u + '/auth/v1/logout?scope=local', 'POST'), LIMIET.supabaseUit);
+  for (const f of ['vrienden', 'gesprekken', 'berichten', 'stuur', 'activiteit', 'films_van']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);
+  for (const f of ['vraag_vriend', 'maak_groep', 'blokkeer', 'verwijder_bericht']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
+});
+
+test('supabase-js herhaalt een mislukte ophaalactie niet zelf: dat doen de sync en de schermen', async t => {
+  const { geefClient, zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest(null);
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  let n = 0; t.mock.method(globalThis, 'fetch', async () => { n++; throw new TypeError('Load failed') });
+  const c = geefClient(), begin = Date.now(), r = await c.from('app_vlaggen').select('naam'); c.auth.stopAutoRefresh();
+  assert.ok(r.error); assert.equal(n, 1); assert.ok(Date.now() - begin < 900, 'meteen een fout, niet na 7 seconden');
+  t.mock.method(globalThis, 'fetch', async () => { n++; return new Response('', { status: 503 }) }); n = 0; assert.ok((await c.from('app_vlaggen').select('naam')).error); assert.equal(n, 1); zetClientVoorTest(null);
 });

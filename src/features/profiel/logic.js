@@ -6,6 +6,7 @@ import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { favs, milestones, saveDoc, titelVan } from '../../core/films.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
+import { ververs } from '../vrienden/kijkt.js';
 import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
 import { likes } from '../persoon/logic.js';
 
@@ -36,7 +37,7 @@ export const recentMilestones = () => milestones().slice(0, 5);
 /** Wie je bent: {naam, bio}. Alleen met een echt profiel; zonder profiel is naam ''. klaar() als er later iets binnenkomt. */
 export function wieBenIk(klaar) {
   if (!echtAan()) return { naam: '', bio: '' };
-  laadAlsNodig(klaar);
+  laadAlsNodig(klaar, ververs());
   const p = bekendProfiel();
   return { naam: p?.weergavenaam || '', bio: p?.bio || '' };
 }

@@ -1,5 +1,5 @@
 // Groepen: een stoel kiezen, de groepschat, een groep maken en het menu. Alles gaat via bron().
-import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker, eenKeer } from '../../core/actions.js';
 import { show, back, naar, closeSheet, topS, keepTop } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -25,7 +25,7 @@ registerAttrs({
   stoel(b, e, v) { const d = open('groep'); if (!d || d.gekozen === v) return; d.gekozen = v; kiesStoel(bron().groep(d.id).zaal, v); feedback('zaal-stoel') },
   lid(b, e, v) {
     const d = open('nieuweGroep'); if (!d) return;
-    const al = d.groep ? bron().groep(d.groep).groep.leden.length : 1;
+    const al = d.groep ? bron().groep(d.groep).groep?.leden.length ?? 1 : 1;
     if (!d.leden.includes(v) && al + d.leden.length >= LEDEN_MAX) return toast(t('groepen.vol', { n: LEDEN_MAX }));
     d.leden = d.leden.includes(v) ? d.leden.filter(x => x !== v) : [...d.leden, v]; feedback('zaal-stoel'); zetNieuweGroep(d);
   }
@@ -35,7 +35,7 @@ registerActions({
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
   groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
   groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
-  groepOpnieuw: () => { const d = open('groep'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
+  groepOpnieuw: () => { const d = open('groep') || open('groepMenu'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
   async groepMaak() {
     const d = open('nieuweGroep'); if (!d || d.bezig || !(d.groep ? d.leden.length : magMaken(d.naam, d.leden))) return;
     d.bezig = true; d.nieuwId ??= crypto.randomUUID();   // nog eens proberen maakt geen tweede groep
@@ -45,19 +45,27 @@ registerActions({
     if (d.groep) back(); else show({ k: 'groep', id: r.id }, { fresh: true });
   },
   groepNaam() { const d = open('groepMenu'); if (d) { d.hernoem = true; keepTop(); $('#g-hernoem')?.focus() } },
-  async groepHernoem() {
+  groepHernoem() {
     const d = open('groepMenu'), naam = $('#g-hernoem')?.value.trim(); if (!d || !naam) return;
-    const r = await bron().hernoem(d.id, naam); if (r.fout) return mis(r.fout);
-    d.hernoem = false; d.naam = undefined; if (topS() === d) keepTop();
+    return eenKeer('groep:' + d.id, async () => {
+      const r = await bron().hernoem(d.id, naam); if (r.fout) return mis(r.fout);
+      d.hernoem = false; d.naam = undefined; if (topS() === d) keepTop();
+    });
   },
-  async groepDemp() { const d = open('groepMenu'), g = d && bron().groep(d.id).groep; if (!g) return; const r = await bron().demp(d.id, !g.gedempt); if (r.fout) mis(r.fout); else if (topS() === d) keepTop() },
+  groepDemp() {
+    const d = open('groepMenu'); if (!d) return;
+    return eenKeer('groep:' + d.id, async () => {
+      const g = bron().groep(d.id).groep; if (!g) return;
+      const r = await bron().demp(d.id, !g.gedempt); if (r.fout) mis(r.fout); else if (topS() === d) keepTop();
+    });
+  },
   /** Eerste tik: uitleg; tweede tik: echt weg. */
   async groepVerlaat() {
     const d = open('groepMenu'); if (!d || d.bezig) return;
     if (!zeker(d, 'zeker')) { keepTop(); return }
     d.bezig = true; const r = await bron().verlaat(d.id); d.bezig = false;
     if (r.fout) return mis(r.fout);
-    toast(t('groepen.verlaten')); closeSheet();
+    toast(t('groepen.verlaten')); if (topS() === d) closeSheet();
   }
 });
 document.addEventListener('input', e => {

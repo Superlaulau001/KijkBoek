@@ -71,7 +71,7 @@ test('eerste pagina, dan Meer: verder na het laatste item, tot de server niets m
   ACT.laadActiviteit(klaar); await wacht();
   assert.equal(c.db.aanroepen.length, 3, 'binnen VERS_MS niet opnieuw');
   ACT.laadActiviteit(klaar, { opnieuw: true }); await wacht();
-  assert.equal(c.db.aanroepen.length, 4); assert.equal(ACT.activiteitStand().items.length, 30, 'opnieuw = weer de eerste pagina');
+  assert.equal(c.db.aanroepen.length, 4); assert.equal(ACT.activiteitStand().items.length, 70, 'verversen: de lijst valt niet terug tot de eerste pagina');
 });
 
 test('dubbele items van de server: één keer', async () => {
@@ -101,4 +101,24 @@ test('ontvrienden of blokkeren: zijn activiteit meteen weg; ander account begint
   mem.set('kb-account', JSON.stringify({ id: 'acc-b' }));
   assert.equal(ACT.activiteitStand().stand, 'laden', 'ander account: niets van de vorige');
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
+});
+
+test('verversen: de verse pagina vooraan, en wat je met Meer had opgehaald erachter; alleen als die op elkaar aansluiten', () => {
+  const maak = nrs => nrs.map(i => ACT.naarItem(rij(i))), ids = x => x.items.map(a => +a.id.slice(-3));
+  const oud = { items: maak([1, 2, 3, 4, 5]), meer: true };
+  assert.deepEqual(ids(ACT.metRest(maak([0, 1, 2]), true, oud)), [0, 1, 2, 3, 4, 5], 'één erbij');
+  assert.deepEqual(ids(ACT.metRest(maak([1, 3, 4]), true, oud)), [1, 3, 4, 5], 'nummer 2 is weg');
+  assert.equal(ACT.metRest(maak([0, 1, 2]), false, oud).meer, true, 'of er nog meer is, weet de oude staart');
+  const veel = ACT.metRest(maak([-3, -2, -1].map(i => i + 100)), true, oud); assert.deepEqual([veel.items.length, veel.meer], [3, true], 'sluit niet aan: alleen de verse');
+  assert.deepEqual(ACT.metRest([], false, oud).items, [], 'niets meer te zien: ook de staart weg');
+});
+
+test('kijk je niet naar Vrienden, dan alleen ophalen wat er nog helemaal niet is; na een fout niet blijven vragen', async t => {
+  const c = opnieuw(), echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  ACT.laadActiviteit(() => {}, { eerste: true }); await wacht(); assert.equal(c.db.aanroepen.length, 1);
+  extra = 10 * ACT.VERS_MS; ACT.laadActiviteit(() => {}, { eerste: true }); await wacht(); assert.equal(c.db.aanroepen.length, 1, 'oud, maar je kijkt niet');
+  ACT.laadActiviteit(() => {}); await wacht(); assert.equal(c.db.aanroepen.length, 2);
+  const f = opnieuw({ fout: { code: '500', message: 'stuk' } });
+  for (let i = 0; i < 5; i++) { ACT.laadActiviteit(() => ACT.laadActiviteit(() => {})); await wacht() }
+  assert.equal(f.db.aanroepen.length, 1, 'elke keer tekenen vroeg opnieuw: een lus zonder internet');
 });

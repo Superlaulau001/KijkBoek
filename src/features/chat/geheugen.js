@@ -1,0 +1,50 @@
+// Het geheugen van de chat: de lijst met gesprekken en per gesprek de berichten. Alleen zolang de app draait, en per account: een ander
+// account begint leeg. Ophalen en bijwerken: logic.js. Versturen: versturen.js.
+import { onthoudenAccount } from '../../core/auth/index.js';
+
+/** Fouten waarbij opnieuw proberen zin heeft (netwerk); de rest zegt de server zelf (te-snel, kan-niet-sturen…). */
+export const NETWERK = new Set(['offline', 'server', 'onbekend']);
+
+const leeg = van => ({ van, lijst: undefined, laadt: false, loopt: null, nogEens: false, fout: null, op: 0, g: new Map() });
+let st = leeg(null);
+const wie = () => onthoudenAccount()?.id || null;
+export function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
+/** Alles vergeten (bij uitloggen en in de tests). */
+export function wisStand() { st = leeg(null) }
+
+let bijWijziging = () => {};
+/** Wat er moet gebeuren na een wijziging (vrienden/echt-bron.js). */
+export const opWijziging = fn => { bijWijziging = fn };
+export const wijzig = () => bijWijziging();
+
+/**
+ * Het gesprek in het geheugen (maakt een leeg als het er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen}
+ * tot = tot welk volgnummer je alles van de server hebt. Je eigen net verstuurde bericht telt niet mee: daar kan er een van een ander vóór zitten.
+ * sein = het laagste nummer waarvan een seintje kwam en dat je nog niet hebt. oud = de app was weg: ook wat er al stond opnieuw ophalen.
+ * loopt = de ronde die nu ophaalt, nogEens = daarna nog één. rij = het versturen, na elkaar. gelezenGemeld = tot waar je 'gelezen' doorgaf; gelezenWacht = tot waar dat nog moet.
+ */
+export function gesprek(id) {
+  const s = stand();
+  if (!s.g.has(id)) s.g.set(id, { id, berichten: [], geladen: false, laadt: false, loopt: null, nogEens: false, meer: false, laadtMeer: false, fout: null, info: null,
+    tot: 0, sein: 0, oud: false, rij: Promise.resolve(), gelezenGemeld: 0, gelezenWacht: 0 });
+  return s.g.get(id);
+}
+
+/** Op volgnummer; wat nog niet verstuurd is onderaan, in de volgorde waarin je het typte. */
+export const opVolgorde = lijst => lijst.sort((a, b) => (a.volgnr ?? Infinity) - (b.volgnr ?? Infinity) || a.moment - b.moment);
+/** Berichten van de server erbij: bestaande (zelfde id) vervangen, wachtende eigen berichten blijven onderaan. */
+export function voegToe(g, nieuw) {
+  const opId = new Map(g.berichten.map(b => [b.id, b]));
+  for (const b of nieuw) opId.set(b.id, b);
+  g.berichten = opVolgorde([...opId.values()]);
+}
+/** Het hoogste volgnummer in deze berichten, en minstens min. */
+export const hoogste = (berichten, min) => berichten.reduce((m, b) => Math.max(m, b.volgnr || 0), min);
+
+/** Het laatste bericht in de lijst bijwerken na versturen of verwijderen (de volgende keer haalt de lijst het echt op). */
+export function werkLijstBij(id, b) {
+  const s = stand(), l = (s.lijst || []).find(x => x.id === id);
+  if (!l) { s.op = 0; return }   // nieuw gesprek: de lijst bij de volgende keer opnieuw
+  if (b) { l.laatste = { volgnr: b.volgnr, vanMij: true, tekst: b.tekst, filmId: b.filmId, verwijderd: false, moment: b.moment }; l.gelezenTot = b.volgnr; l.moment = b.moment }
+  s.lijst = [l, ...s.lijst.filter(x => x !== l)];
+}

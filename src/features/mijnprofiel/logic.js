@@ -49,7 +49,8 @@ export function controleerNaam(naam, klaar, { wacht = 400 } = {}) {
 export async function maak({ gebruikersnaam, weergavenaam }) {
   if (!naamVormGoed(gebruikersnaam)) return { fout: 'naam-vorm' };
   if (!weergaveGoed(weergavenaam)) return { fout: 'weergavenaam' };
-  return maakProfiel(gebruikersnaam, weergavenaam);
+  const r = await maakProfiel(gebruikersnaam, weergavenaam);
+  return r.fout === 'al-profiel' && (await laadProfiel()).profiel ? { ok: true } : r;   // op een ander toestel gemaakt: dan heb je hem gewoon
 }
 
 /** Bewerken: eerst de gebruikersnaam (alleen als die anders is), dan naam en bio. → {ok} of {fout} */
@@ -65,12 +66,18 @@ export async function bewaar({ gebruikersnaam, weergavenaam, bio }) {
   return { ok: true };
 }
 
-/** Openbaar (true) of alleen vrienden (false). → {ok} of {fout} */
-export const zetOpenbaar = openbaar => zetProfiel({ openbaar: !!openbaar });
+let keuzes = Promise.resolve();
+/** Openbaar (true) of alleen vrienden (false). Na elkaar: tik je er snel twee aan, dan geldt altijd de laatste. → {ok} of {fout} */
+export const zetOpenbaar = openbaar => (keuzes = keuzes.then(() => zetProfiel({ openbaar: !!openbaar })));
 /** Nieuwe code. → {ok, code} of {fout} */
 export const vernieuwCode = () => nieuweCode();
 /** Je code zoals je hem doorgeeft (ABCD-EFGH), of ''. */
 export const mijnCode = () => toonCode(bekendProfiel()?.code);
+/** Je code om te delen; is je profiel nog niet opgehaald, dan eerst dat. → {code} of {fout} */
+export async function haalCode() {
+  const r = mijnCode() ? {} : await laadProfiel(), code = mijnCode();
+  return code ? { code } : { fout: r.fout || 'geen-profiel' };
+}
 /** Het bekende profiel (of null/undefined), voor het bewerkscherm. */
 export const huidigProfiel = () => bekendProfiel();
 

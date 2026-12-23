@@ -1,13 +1,14 @@
 // Het profiel van een ander (fase 2, blok S3, flags.vrienden): ophalen en omzetten naar dezelfde vorm als je eigen filmrecords.
-// Alleen in het geheugen; na VERS_MS of na een wijziging in jullie relatie opnieuw ophalen.
+// Alleen in het geheugen. Zijn profiel (klein) na VERS_MS opnieuw; zijn films en lijsten (soms duizenden rijen) pas na FILMS_VERS_MS, of als
+// er aan het profiel of jullie relatie iets veranderde.
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { META } from '../../core/tmdb/meta.js';
 import { haalProfiel, haalFilms, haalLijsten } from '../../core/gedeeld/anderen.js';
 import { normaliseerNaam } from '../../core/gedeeld/naam.js';
 
-export const VERS_MS = 120_000;
+export const VERS_MS = 120_000, FILMS_VERS_MS = 600_000;
 
-let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, docs, lijsten}
+let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, docs, lijsten, filmsOp}
 const sleutel = naam => `${onthoudenAccount()?.id || ''}:${normaliseerNaam(naam)}`;
 
 /** Een rij van films_van → een filmrecord zoals in je eigen opslag (key, id, t, custom, rating, fav, watch, logs met rev). */
@@ -30,25 +31,32 @@ export function profielVanStand(naam) {
   return { stand: 'ok', profiel: c.profiel, fout: c.fout, compleet: !!c.docs };
 }
 
+/** Mag je nog precies hetzelfde van hem zien? */
+const zelfde = (a, b) => !!a && !!b && ['gebruikersnaam', 'relatie', 'films_zichtbaar', 'kijklijst_zichtbaar'].every(k => a[k] === b[k]);
+
 /** Ophalen als het er nog niet is of ouder is dan VERS_MS; klaar() als er iets binnen is. */
 export function laadProfielVan(naam, klaar, { opnieuw = false } = {}) {
   const k = sleutel(naam), oud = cache.get(k);
   if (oud && (oud.laadt || (!opnieuw && Date.now() - oud.op < VERS_MS))) return;
-  const c = { op: Date.now(), laadt: true, fout: null, profiel: oud?.profiel, docs: oud?.docs, lijsten: oud?.lijsten };
+  const c = { ...oud, op: Date.now(), laadt: true, fout: null };
   cache.set(k, c);
   (async () => {
     const p = await haalProfiel(naam);
     if (p.fout) { Object.assign(c, { laadt: false, fout: p.fout }); return klaar() }
+    const nogGoed = !opnieuw && c.docs && Date.now() - (c.filmsOp || 0) < FILMS_VERS_MS && zelfde(c.profiel, p.profiel);
     c.profiel = p.profiel;
+    if (nogGoed) { c.laadt = false; return klaar() }
     if (!p.profiel || !p.profiel.films_zichtbaar) { Object.assign(c, { laadt: false, docs: null, lijsten: null }); return klaar() }
     klaar();   // kop en knoppen al tonen; films en lijsten volgen
     const [f, l] = await Promise.all([haalFilms(naam), haalLijsten(naam)]);
-    Object.assign(c, { laadt: false, fout: f.fout || l.fout || null, docs: f.ok ? f.films.map(naarDoc) : c.docs, lijsten: l.ok ? l.lijsten : c.lijsten });
+    Object.assign(c, { laadt: false, fout: f.fout || l.fout || null, filmsOp: f.fout || l.fout ? 0 : Date.now(), docs: f.ok ? f.films.map(naarDoc) : c.docs, lijsten: l.ok ? l.lijsten : c.lijsten });
     klaar();
   })();
 }
 /** Na accepteren, ontvrienden of blokkeren: wat je mag zien verandert, dus de volgende keer opnieuw ophalen. */
 export function vergeetProfielVan(naam) { cache.delete(sleutel(naam)) }
+/** Het internet is terug: wat niet lukte, mag de volgende keer meteen opnieuw. */
+export function naFout() { for (const c of cache.values()) if (c.fout && !c.laadt) c.op = 0 }
 
 const gegevens = naam => cache.get(sleutel(naam)) || {};
 /** Zijn filmrecords, of null zolang ze er niet zijn. */

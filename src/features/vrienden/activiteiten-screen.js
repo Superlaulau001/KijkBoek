@@ -9,12 +9,12 @@ import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { bigPoster, breedBeeld } from '../film/parts.js';
 import { bron } from './bron.js';
-import { leegHtml, standHtml } from './stand.js';
+import { leegHtml, standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.doen.' + k, v);
 
 /** Kop: wie, wat en wanneer, met rechts het cijfer. Eén knop naar Samen. */
-const kop = a => `<button class="vakop" data-vriend="${esc(a.wie.id)}">${avatar(a.wie.naam, a.wie.id)}<span class="vawie"><b>${esc(a.wie.naam)}</b><span>${tk(a.soort, { w: fmtMoment(a.moment) })}</span></span>${cijferTekst(a.r, { groot: true })}</button>`;
+const kop = a => `<button class="vakop" data-vriend="${esc(a.wie.id)}">${avatar(a.wie.naam, a.wie.id)}<span class="vawie"><b>${esc(a.wie.naam)}</b><span>${tk(a.soort, { w: fmtMoment(a.gezienOp ?? a.moment) })}</span></span>${cijferTekst(a.r, { groot: true })}</button>`;
 const schrijf = a => (!bron().kan().chat ? '' : `<button data-schrijf="${esc(a.wie.id)}" aria-label="${esc(tk('schrijf', { naam: a.wie.naam }))}">${svg('quote', 2)}</button>`);
 
 /** Rechts onder het beeld: jouw cijfer als je hem zag, anders een plus of vinkje voor je kijklijst. */
@@ -42,7 +42,7 @@ const itemHtml = (a, i, alle) => `<article class="vact">${kop(a)}${a.soort === '
 
 export function activiteitenHtml() {
   const s = bron().activiteiten();
-  return standHtml(s, f => t('vrienden.echt.fout.' + f), 'vriendenOpnieuw')
-    || (s.items.length ? s.items.map(itemHtml).join('') + (s.meer ? `<div class="vmeer">${button({ label: t(s.laadtMeer ? 'ui.laden' : 'vrienden.meer'), act: 'vrMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} })}</div>` : '')
+  return standHtml(s, laadFout, 'vriendenOpnieuw')
+    || (s.items.length ? s.items.map(itemHtml).join('') + (s.fout ? `<p class="vstand" role="status">${laadFout(s.fout)}</p>` : '') + (s.meer ? `<div class="vmeer">${button({ label: t(s.laadtMeer ? 'ui.laden' : 'vrienden.meer'), act: 'vrMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} })}</div>` : '')
       : leegHtml({ kop: tk('leeg'), tekst: tk('leegUitleg'), knop: button({ label: t(bron().vrienden().lijst.length ? 'chat.nieuwGesprek' : 'vrienden.echt.toevoegen'), act: 'nieuwGesprek', variant: 'pri' }) }));
 }

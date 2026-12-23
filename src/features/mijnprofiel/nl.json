@@ -1,7 +1,7 @@
 {
   "kop": "Profiel",
   "laden": "Profiel laden…",
-  "geenUitleg": "Met een profiel kunnen vrienden je vinden en zien wat je kijkt. Zonder profiel ziet niemand iets van je.",
+  "geenUitleg": "Met een profiel kunnen anderen je vinden en zien wat je kijkt. Zonder profiel ziet niemand iets van je.",
   "maken": "Profiel maken",
   "opnieuw": "Opnieuw proberen",
   "gebruikersnaam": "Gebruikersnaam",
@@ -26,6 +26,7 @@
   "bewerken": "Profiel bewerken",
   "makenTitel": "Kies je profiel",
   "makenSub": "Je gebruikersnaam is uniek en voor iedereen zichtbaar. Je naam mag je vrij kiezen.",
+  "makenKan": "Liever alleen vrienden? Dat kies je daarna in Instellingen.",
   "bewerkenTitel": "Profiel bewerken",
   "naamRegels": "3–20 tekens: kleine letters, cijfers en _",
   "naamWijzigUitleg": "Je gebruikersnaam kun je één keer per 30 dagen wijzigen.",

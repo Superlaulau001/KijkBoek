@@ -1,8 +1,8 @@
 // Een gesprek: wat de knoppen doen. Alles gaat via bron(), dus hetzelfde voor het voorbeeld en het echte.
 import { $ } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, back, naar, belowTop, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
+import { registerActions, registerAttrs, eenKeer } from '../../core/actions.js';
+import { show, back, naar, belowTop, topS, registerSheetRefresh } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
@@ -11,21 +11,26 @@ import { toggleWatchId } from '../film/logic.js';
 import { watchMsg } from '../film/parts.js';
 import { zoekTitel } from '../zoeken/titels.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
+import { laadFout } from '../vrienden/stand.js';
+import { zetConcept, voegConceptToe } from './concept.js';
 import { drawGesprek, zetBerichten, zetVoet, naarOnder, foutTekst } from './gesprek-screen.js';
 import { drawNieuw, drawChatKies, zetNieuw } from './nieuw-screen.js';
 import { drawFilmKies, zetFilmKies } from './filmkies-screen.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
 const mis = f => { feedback('fout'); toast(foutTekst(f)) };
+/** Ophalen, weghalen of stemmen lukte niet (de teksten van foutTekst gaan over versturen). */
+const misAnders = f => { feedback('fout'); toast(f === 'niet-gevonden' ? foutTekst(f) : laadFout(f)) };
 
 /** Het gesprek met deze vriend openen. opt: {vervang: dit venster weg, tekst: alvast in het tekstvak}. Staat dat gesprek al onder
  *  dit venster, dan terug daarheen. */
 export async function openGesprek(persoonId, { vervang = false, tekst = '' } = {}) {
   const van = topS(), r = await bron().openMet(persoonId); if (r.fout) return mis(r.fout);
   if (topS() !== van) return;   // intussen iets anders geopend of gesloten
+  if (tekst) voegConceptToe(r.id, tekst);
   const onder = belowTop();
-  if (!vervang && onder?.k === 'gesprek' && onder.id === r.id) { if (tekst) onder.concept = tekst; delete onder.sc; back(); return r.id }
-  show({ k: 'gesprek', id: r.id, ...(tekst ? { concept: tekst } : {}) }, { replace: vervang });
+  if (!vervang && onder?.k === 'gesprek' && onder.id === r.id) { onder.volgt = true; back(); return r.id }
+  show({ k: 'gesprek', id: r.id }, { replace: vervang });
   return r.id;
 }
 /** Fouten bij versturen staan al bij het bericht zelf, met 'Opnieuw sturen'; alleen wat er niet eens komt te staan melden we los. */
@@ -35,14 +40,14 @@ const misStuur = f => { if (bron().opnieuwSturen && !['leeg', 'te-lang'].include
 async function verstuur() {
   const d = open('gesprek'), el = $('#ch-tekst'); if (!d || !el) return;
   const tekst = el.value.trim(), film = d.film; if (!tekst && !film) return;
-  el.value = d.concept = ''; d.film = null; d.open = null;
+  el.value = zetConcept(d.id, ''); d.film = null; d.open = null;
   const r = bron().stuur(d.id, { tekst, filmId: film?.id ?? null });
   zetBerichten(d, { onder: true }); zetVoet(d);
   const uit = await r; if (uit.ok) feedback('bericht-uit'); else misStuur(uit.fout);
 }
 async function stuurFilm(id) {
   const onder = belowTop(); if (!open('filmKies') || onder?.k !== 'gesprek') return;
-  const r = bron().stuur(onder.id, { filmId: id }); onder.open = null; delete onder.sc; back();
+  const r = bron().stuur(onder.id, { filmId: id }); onder.open = null; onder.volgt = true; back();
   const uit = await r; if (uit.ok) feedback('bericht-uit'); else misStuur(uit.fout);
 }
 
@@ -66,9 +71,12 @@ registerAttrs({
     const uit = await bron().stuur(id, { filmId }); if (uit.ok) feedback('bericht-uit'); else misStuur(uit.fout);
   },
   bericht(b, e, v) { const d = open('gesprek'); if (d) { d.open = d.open === v ? null : v; zetBerichten(d) } },
-  async berichtWeg(b, e, v) { const d = open('gesprek'); if (!d) return; d.open = null; const r = await bron().verwijder(d.id, v); if (r.fout) mis(r.fout); else toast(t('chat.klaarVerwijderd')) },
+  berichtWeg(b, e, v) {
+    const d = open('gesprek'); if (!d) return;
+    return eenKeer('bericht:' + v, async () => { d.open = null; const r = await bron().verwijder(d.id, v); if (r.fout) misAnders(r.fout); else toast(t('chat.klaarVerwijderd')) });
+  },
   berichtOpnieuw: (b, e, v) => { const d = open('gesprek'); if (d) bron().opnieuwSturen?.(d.id, v) },
-  async stem(b, e, v) { const d = open('gesprek'), i = v.lastIndexOf('|'); if (!d) return; const r = await bron().stem(d.id, v.slice(0, i), +v.slice(i + 1)); if (r.fout) mis(r.fout); else feedback('gestemd') },
+  async stem(b, e, v) { const d = open('gesprek'), i = v.lastIndexOf('|'); if (!d) return; const r = await bron().stem(d.id, v.slice(0, i), +v.slice(i + 1)); if (r.fout) misAnders(r.fout); else feedback('gestemd') },
   async gkijk(b, e, v) {
     const f = await toggleWatchId(+v); if (!f) return;
     feedback(f.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(f); const d = open('gesprek'); if (d) zetBerichten(d);
@@ -85,13 +93,13 @@ registerActions({
     d.film = { id: f.filmId, titel: f.titel }; zetVoet(d); $('#ch-tekst')?.focus();
   },
   gesprekKop() { const i = open('gesprek') && bron().gesprek(topS().id).info; if (i) naar(i.groep ? { k: 'groep', id: i.groep.id } : { k: 'vriend', naam: i.met.id }) },
-  gesprekOpnieuw: () => { const d = open('gesprek'); if (d) { bron().laadGesprek?.(d.id); keepTop() } },
-  gesprekMeer: () => { const d = open('gesprek'); if (d) bron().meerBerichten?.(d.id) }
+  gesprekOpnieuw: () => { const d = open('gesprek'); if (d) { bron().laadGesprek?.(d.id, true); zetBerichten(d) } },
+  async gesprekMeer() { const d = open('gesprek'), r = d && await bron().meerBerichten?.(d.id); if (r?.fout && topS() === d) misAnders(r.fout) }
 });
 
 document.addEventListener('input', e => {
   const id = e.target?.id, d = topS(); if (!d) return;
-  if (id === 'ch-tekst' && d.k === 'gesprek') { d.concept = e.target.value; zetVoet(d) }
+  if (id === 'ch-tekst' && d.k === 'gesprek') { zetConcept(d.id, e.target.value); zetVoet(d) }
   if (id === 'n-zoek') { d.q = e.target.value; if (d.k === 'nieuwGesprek') bron().zoekMensen?.(d.q); zetNieuw(d) }
   if (id === 'fk-zoek') { d.q = e.target.value; zoekTitel(d.q, () => { if (topS() === d) zetFilmKies(d) }); zetFilmKies(d) }
 });

@@ -76,7 +76,7 @@ import './quiz/index.js';
 - Alle zichtbare tekst en (aria-)labels via `t('quiz.sleutel')`, in `nl.json` én `en.json`.
 - Meervoud: geef `{n}` mee en schrijf `{ "one": "1 vraag", "other": "{n} vragen" }`.
 - Variabelen: `t('quiz.score', { n, totaal })` met `"{n} van {totaal} goed"`.
-- Datums, getallen en relatieve tijd via `src/core/format.js` en `fmtRelative` (volgen de app-taal).
+- Datums en getallen via `src/core/format.js`; een moment in woorden via `fmtMoment` (in een zin) of `fmtKort` (in een lijst) uit `core/i18n` (volgen de app-taal).
 - Land in een zin: `inLand()` ('in Nederland').
 
 ## 5. Gegevens

@@ -7,7 +7,7 @@ globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) =>
 const toestel = talen => Object.defineProperty(globalThis, 'navigator', { value: { languages: talen, language: talen[0] }, configurable: true });
 toestel(['nl-NL']);
 
-const { t, addTexts, lang, locale, deviceLang, pluralOf, fmtRelative, applyPageTexts } = await import('../src/core/i18n/index.js');
+const { t, addTexts, lang, locale, deviceLang, pluralOf, applyPageTexts } = await import('../src/core/i18n/index.js');
 const { setSetting, getSetting } = await import('../src/core/settings.js');
 const { fmtDate, fmtShort, maanden, maandenKort, fmtR, fmtDuur } = await import('../src/core/format.js');
 
@@ -33,22 +33,6 @@ test('meervoud via Intl.PluralRules', () => {
   setSetting('taal', 'nl');
   assert.equal(t('mv.alleen', { n: 1 }), '1 keer', 'alleen other: altijd other');
   assert.equal(t('mv.films'), '{n} films', 'zonder n: other');
-});
-
-test('relatieve tijd: woord bij 1, anders een getal', () => {
-  const nu = Date.UTC(2026, 11, 9, 12), uur = 36e5;
-  setSetting('taal', 'nl');
-  assert.equal(fmtRelative(nu - 24 * uur, nu), 'gisteren');
-  assert.equal(fmtRelative(nu - 48 * uur, nu), '2 dagen geleden');
-  assert.equal(fmtRelative(nu - 2 * uur, nu), '2 uur geleden');
-  assert.equal(fmtRelative(nu - 5 * 6e4, nu), '5 minuten geleden');
-  assert.equal(fmtRelative(nu - 7 * 24 * uur, nu), 'vorige week');
-  assert.equal(fmtRelative(nu - 10e3, nu), 'nu');
-  setSetting('taal', 'en');
-  assert.equal(fmtRelative(nu - 24 * uur, nu), 'yesterday');
-  assert.equal(fmtRelative(nu + 3 * 24 * uur, nu), 'in 3 days');
-  assert.equal(fmtRelative(nu - 400 * 24 * uur, nu), 'last year');
-  setSetting('taal', 'nl');
 });
 
 test('datums in nl en en (Nederlands precies zoals altijd: geen punt na de maand)', () => {

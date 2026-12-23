@@ -4,10 +4,11 @@
 import { t } from '../../core/i18n/index.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
-import { ikPersoon } from './ik.js';
+import { iso } from '../../core/format.js';
+import { ikPersoon, JIJ } from './ik.js';
 
-/** Id van iemand die zijn account verwijderde: daar valt niets te openen. */
-export const WEG = 'weg';
+/** Id van iemand die zijn account verwijderde: daar valt niets te openen. Een gebruikersnaam kan dit niet zijn (zie ik.js). */
+export const WEG = ':weg';
 /** Een zelf toegevoegde film heeft een id vanaf hier; die bestaat alleen bij die persoon. */
 const EIGEN_VANAF = 1e11;
 
@@ -21,9 +22,10 @@ export function persoonVan({ gebruikersnaam, weergavenaam, status = null, zonder
 }
 
 const SOORT = { kijkbeurt: 'gezien', kijklijst: 'wilZien', lijst: 'lijst' };
-/** a = een item van activiteit-logic (naarItem). */
+/** a = een item van activiteit-logic (naarItem). moment = wanneer hij het invulde (de volgorde), gezienOp = wanneer hij keek (wat er staat). */
 export const activiteitVan = a => ({
-  id: a.id, soort: SOORT[a.soort] || a.soort, wie: persoonVan({ ...a, status: 'vrienden' }), moment: a.moment, filmId: a.filmId, custom: a.custom,
+  id: a.id, soort: SOORT[a.soort] || a.soort, wie: persoonVan({ ...a, status: 'vrienden' }), moment: a.moment, gezienOp: a.soort === 'kijkbeurt' ? opDag(a.d, a.moment) : a.moment,
+  filmId: a.filmId, custom: a.custom,
   titel: a.custom ? a.t : a.filmId ? titelVan(a.filmId) : '', r: a.r, citaat: a.rev,
   lijst: a.soort === 'lijst' ? { id: a.id, naam: a.lijstNaam, aantal: a.lijstAantal, films: a.lijstFilms } : null
 });
@@ -34,17 +36,18 @@ export const reviewVan = (r, filmId) => ({
   r: r.r ?? null, citaat: r.rev || '', lijst: null
 });
 
-/** De films van een filmlijst (items [{id, t}]) → [{id, custom, titel}]. */
-export const lijstFilms = items => (items || []).map(i => ({ id: Number(i.id), custom: Number(i.id) >= EIGEN_VANAF, titel: i.t || '' }));
+/** De films van een filmlijst (items [{id, t}]) → [{id, custom, titel}]. Een item zonder film (kapot opgeslagen) telt niet mee. */
+export const lijstFilms = items => (Array.isArray(items) ? items : []).filter(i => i && i.id != null).map(i => ({ id: Number(i.id), custom: Number(i.id) >= EIGEN_VANAF, titel: i.t || '' }));
 /** Alleen wat iedereen kan openen (voor de posters op een lijst). */
 export const metPoster = films => films.filter(f => !f.custom).map(f => f.id);
 /** L = een rij van lijsten_van. */
 export function lijstVorm(L) { const items = lijstFilms(L.items); return { id: L.id, naam: L.name, aantal: items.length, films: metPoster(items), items } }
 
-const opDag = (d, at) => (d ? Date.parse(d + 'T12:00:00') : at || 0);
+/** Een kijkdag en het moment van invullen samen: op die dag zelf ingevuld = dat moment, anders het midden van die dag. */
+const opDag = (d, at) => (!d ? at || 0 : at && iso(new Date(at)) === d ? at : Date.parse(d + 'T12:00:00'));
 /** docs = de filmrecords van een ander (naarDoc) → zijn geziene films [{id, custom, titel, r, moment, citaat}]. moment 0 = zonder datum. */
 export const gezienVan = docs => docs.filter(d => d.logs.length).map(d => ({
-  id: d.id, custom: d.custom, titel: d.t, r: d.rating, moment: Math.max(...d.logs.map(l => opDag(l.d, 0))), citaat: d.logs.find(l => l.rev)?.rev || ''
+  id: d.id, custom: d.custom, titel: d.t, r: d.rating, moment: Math.max(...d.logs.map(l => (l.d ? opDag(l.d, l.at) : 0))), citaat: d.logs.find(l => l.rev)?.rev || ''
 }));
 export const kijklijstVan = docs => docs.filter(d => d.watch && !d.custom && !d.logs.length).map(d => d.id);
 /** v = een item van reviewsVan (profielvan-logic): kb = de kijkbeurt, om te melden. */
@@ -54,7 +57,7 @@ export const reviewUitProfiel = v => ({ id: v.kb || v.id + '-' + v.at, filmId: v
  *  met = Persoon (de ander, of in een groep wie het stuurde), kijkVan(persoonId, filmId) → {r, citaat} of null. */
 export const berichtVan = (b, met, kijkVan) => ({
   id: b.id, van: b.vanMij ? ikPersoon() : met, tekst: b.tekst, filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: null, moment: b.moment,
-  status: b.status || 'ok', fout: b.fout || null, verwijderd: !!b.verwijderd, verborgen: !!b.verborgen, kijk: b.filmId ? kijkVan(b.vanMij ? 'jij' : met.id, b.filmId) : null
+  status: b.status || 'ok', fout: b.fout || null, verwijderd: !!b.verwijderd, verborgen: !!b.verborgen, kijk: b.filmId ? kijkVan(b.vanMij ? JIJ : met.id, b.filmId) : null
 });
 /** g = een gesprek uit chat/logic (gesprekkenStand); groep = Groep bij een groepschat, van = wie het laatste bericht stuurde. De film in de rij: alleen als het laatste bericht er een is, meer stuurt de server niet. */
 export function rijVan(g, met, { groep = null, van = met } = {}) {

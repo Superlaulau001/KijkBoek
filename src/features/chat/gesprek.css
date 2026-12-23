@@ -18,7 +18,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gbub { padding: 9px 14px 10px; border-radius: var(--radius-xl); background: var(--kleur-vlak-2); font-size: 1.0625rem; line-height: 1.32; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
 .gb.jij .gbub { background: var(--kleur-helder); } .gbub.weg { margin: 0; color: var(--kleur-tekst-zacht); }
 .gb.eind .gbub { border-bottom-left-radius: 5px; } .gb.jij.eind .gbub { border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: 5px; }
-.bonder { display: flex; align-items: center; gap: 14px; margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
+.bonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .bonder button { min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; } .bonder.mis { color: var(--kleur-fout); }
 
 /* Een film in het gesprek */

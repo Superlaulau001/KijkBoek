@@ -42,7 +42,7 @@ function onder(b, open, gelezen, foutTekst) {
   const uit = [];
   if (open) uit.push(`<p class="bonder"><span aria-hidden="true">${klok(b.moment)}</span>${doen}</p>`);
   if (b.status === 'bezig') uit.push(`<p class="bonder">${tk('bezig')}</p>`);
-  if (b.status === 'mislukt') uit.push(`<p class="bonder mis"><span>${foutTekst(b.fout)}</span><button data-bericht-opnieuw="${esc(b.id)}">${tk('opnieuwSturen')}</button></p>`);
+  if (b.status === 'mislukt') uit.push(`<p class="bonder mis"><span>${foutTekst(b.fout)}</span><button data-bericht-opnieuw="${esc(b.id)}">${tk('opnieuwSturen')}</button><button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button></p>`);
   if (gelezen) uit.push(`<p class="bonder">${tk('gelezen')}</p>`);
   return uit.join('');
 }
