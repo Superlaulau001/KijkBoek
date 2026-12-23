@@ -1,0 +1,42 @@
+// crew.mjs: wie er aan elke film meewerkte (allemaal verzonnen), plus wat elke maker erbij vertelt. Voor ronde 2: Ontdek voor jonge makers.
+import { FOTO } from '../teken/crew.mjs'; import { MAKERS } from './data.mjs';
+/** Volledige namen van iedereen. */
+export const NAAM = { ...Object.fromEntries(Object.entries(MAKERS).map(([k, m]) => [k, m.naam])), selma: 'Selma Karaca', noud: 'Noud van Eck', wies: 'Wies Hamelink', idris: 'Idris Haddou', pleun: 'Pleun Boersma', tycho: 'Tycho Wolters', mina: 'Mina Petrović', sem: 'Sem Holband', nel: 'Nel Boumans', opa: 'Wim Tan', harm: 'Harm Eising', loes: 'Loes van der Meij', cem: 'Cem Demirci', koe: 'Klaske 12', teckel: 'Frits' };
+export const ROEP = Object.fromEntries(Object.entries(NAAM).map(([k, n]) => [k, k === 'koe' ? 'Klaske' : n.split(' ')[0]]));
+/** Per film: [wie, wat diegene deed (volgt op de naam), één zin]. De maker staat eerst. */
+export const CREW = {
+  frituur: [['yara', 'schreef en regisseerde', 'Kreeg de sleutel van de snackbar, tot vijf uur ’s ochtends.'], ['kofi', 'deed de camera', 'Zat voor één beeld twintig minuten in de vriezer.'], ['bo', 'deed het geluid', 'De afzuigkap wilde niet uit. Nu staat hij in de aftiteling.'], ['selma', 'deed het licht', 'Eén bouwlamp, en verder alles wat in de vitrine al brandde.'], ['noud', 'speelt de klant', 'Zegt in de hele film één woord: mayonaise.'], ['nel', 'speelt de vrouw achter de balie', 'Is de tante van Yara. Had nog nooit geacteerd.'], ['idris', 'bakte de kroketten', 'Er waren er honderd nodig. Idris bakte er 212.']],
+  zee: [['bo', 'schreef en regisseerde', 'Belt opa elke avond om zeven uur. Zo kwam het idee.'], ['opa', 'speelt opa', 'Is ook echt de opa van Bo. Wil graag een deel twee.'], ['teun', 'deed het licht', 'De maan is een bouwlamp achter bakpapier.'], ['fleur', 'deed de camera', 'Eén uur per avond. Daarna stond het statief onder water.'], ['wies', 'deed het geluid', 'Stond tot haar knieën in zee. In februari.'], ['pleun', 'deed de kleren', 'Opa heeft drie truien aan. Je ziet er geen een.']],
+  groen: [['teun', 'schreef en regisseerde', 'Stond zelf ooit elf minuten voor dit stoplicht.'], ['mina', 'deed de camera', 'Filmde tegen de zon in. Daarom zie je alleen schaduwen.'], ['bo', 'deed het geluid', 'Nam een uur stilte op. Er komt één eend langs.'], ['sem', 'speelt de man met de fiets', 'Heeft zes uur naar rood gekeken.'], ['ravi', 'deed de montage', 'Knipte zes uur wachten terug naar negen minuten.'], ['harm', 'bracht een trekker mee', 'Kwam kijken wat er aan de hand was, en bleef de hele dag.'], ['koe', 'speelt de koe', 'Deed alles in één keer goed.']],
+  lift: [['ravi', 'regisseerde, en speelt de buurman', 'Wilde alleen regisseren. Toen werd de buurman ziek.'], ['loes', 'speelt de buurvrouw', 'Woont echt op de derde verdieping. Neemt altijd de trap.'], ['ayla', 'bouwde de lift', 'Van karton, in een woonkamer. De deur kon daarna niet meer open.'], ['kofi', 'deed de camera', 'Paste niet meer in de lift. De camera wel.'], ['tycho', 'maakte de liftmuziek', 'Het zijn vier noten. Je raakt ze nooit meer kwijt.'], ['selma', 'deed het licht, en bakte de taart', 'Bakte er drie. Ze zijn alle drie op.'], ['teckel', 'speelt de hond', 'Werkt alleen voor leverworst.']],
+  gras: [['fleur', 'schreef en regisseerde', 'Stond zelf tien jaar op doel.'], ['mina', 'speelt de keeper', 'Lag vier avonden stil op het gras. In november.'], ['wies', 'deed de camera', 'Filmde recht van boven, vanaf de ladder van de brandweer.'], ['noud', 'regelde het licht', 'Vroeg om een uur extra. Kreeg vijf minuten.'], ['idris', 'deed het geluid', 'Heeft nu veertig minuten wind door een doelnet.'], ['yara', 'deed de montage', 'Kwam soep brengen, en bleef tot de film af was.']],
+  caravan: [['ayla', 'schreef en regisseerde', 'Filmde haar broer eerst stiekem. Hij had het meteen door.'], ['cem', 'speelt zichzelf', 'Woont er nog steeds. Voor even, zegt hij.'], ['ravi', 'deed de camera', 'Sliep een week in de voortent.'], ['sem', 'deed het geluid', 'Het piepende trapje is echt. Olie was verboden.'], ['pleun', 'deed de kleuren', 'Drukte elk beeld af in roze en blauw. Met de hand.'], ['tycho', 'maakte de muziek', 'Speelde alles op een keyboard met één kapotte toets.']],
+  karton: [['kofi', 'schreef, bouwde en regisseerde', 'De hele stad stond in de keuken: 61 dozen.'], ['sem', 'is de hand', 'Die grote hand in beeld? Dat is Sem.'], ['mina', 'maakte de pop', 'Hij heeft veertien gezichten. Eén ervan lacht.'], ['selma', 'deed het licht', 'De zon is een bureaulamp.'], ['yara', 'doet de stem', 'Zegt alleen: hallo, is hier iemand?'], ['fleur', 'zocht de dozen', 'Haalde ze op bij de schoenenwinkel. Op de fiets.']],
+};
+/** Wat elke maker erbij vertelt. */
+export const VERTELT = {
+  yara: { kost: '340 euro. Het meeste ging op aan kroketten.', mis: 'De afzuigkap wilde niet uit. Je hoort hem in elke scène, dus hij staat nu in de aftiteling.' },
+  bo: { kost: '95 euro. De telefoon was vier euro, de rest was benzine en chocolademelk.', mis: 'Op dag twee nam de zee het statief mee. Het spoelde een dorp verder weer aan.' },
+  teun: { kost: 'Nul euro. Harm had zelfs broodjes bij zich.', mis: 'De koe liep weg. Dat zit in de film, en het is de spannendste minuut.' },
+  ravi: { kost: '210 euro. Honderdvijftig voor karton, zestig voor taart.', mis: 'De lift viel om, met mij erin. Gelukkig was hij van karton.' },
+  fleur: { kost: '130 euro. Daar zit een doos gebak voor de terreinknecht bij.', mis: 'Om vijf over tien ging het licht uit. De laatste scène is verlicht met zes telefoons.' },
+  ayla: { kost: '480 euro. Vooral inkt, en één band voor de caravan.', mis: 'Cem wilde niet meer naar buiten. Toen zijn we bij hem binnen gaan filmen.' },
+  kofi: { kost: '60 euro aan lijm. De dozen waren gratis.', mis: 'De kat ging op het stadhuis zitten. Dat was drie weken werk.' },
+};
+/** De volgorde van de makers op Ontdek, en welke film bij wie hoort. */
+export const VOLG = ['yara', 'bo', 'teun', 'ravi', 'ayla', 'kofi', 'fleur'], FILMVAN = Object.fromEntries(Object.entries(MAKERS).map(([k, m]) => [k, m.film])), MAKERVAN = Object.fromEntries(Object.entries(MAKERS).map(([k, m]) => [m.film, k]));
+/** Plek van elk gezicht op de crewfoto (390 x 580), in de volgorde van de foto. */
+export const PLEK = Object.fromEntries(Object.entries(FOTO).map(([f, F]) => [f, F.wie]));
+const TEL = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven']; export const tel = n => TEL[n] || String(n);
+/** Alle films waar iemand aan meewerkte: [film, wat]. */
+export const FILMSVAN = Object.fromEntries(Object.keys(NAAM).map(k => [k, Object.entries(CREW).flatMap(([f, c]) => c.filter(([w]) => w === k).map(([, wat]) => [f, wat]))]));
+/* controle: staat iedereen uit de lijst ook op de foto, en andersom? */
+for (const [f, c] of Object.entries(CREW)) { const a = c.map(x => x[0]).sort().join(), b = Object.keys(PLEK[f]).sort().join(); if (a !== b) throw new Error(`${f}: lijst (${a}) en foto (${b}) verschillen`); if (c[0][0] !== MAKERVAN[f]) throw new Error(f + ': maker staat niet eerst'); for (const [k] of c) if (!NAAM[k]) throw new Error('geen naam: ' + k) }
+/** Voor de muur: het bonnetje (telt altijd op tot wat de maker zegt), wat er onder de crewfoto staat, en het ding dat bleef liggen. */
+export const BON = {
+  yara: [['212 kroketten', 212], ['parkeerboete', 60], ['koffie', 31.5], ['benzine', 24], ['bouwlamp', 12.5], ['snackbar', 0]], bo: [['benzine', 52], ['chocolademelk', 39], ['telefoon', 4], ['opa', 0], ['zee', 0]], teun: [['stoplicht', 0], ['koe', 0], ['trekker', 0], ['broodjes', 0], ['geduld', 0]],
+  ravi: [['karton', 150], ['drie taarten', 60], ['trap', 0]], fleur: [['veld, 4 avonden', 85], ['doos gebak', 22.5], ['ballen', 22.5]], ayla: [['inkt', 310], ['papier', 95], ['één band', 75], ['voortuin', 0]], kofi: [['lijm', 60], ['61 dozen', 0], ['kattenvoer', 0]],
+};
+export const TOTAAL = { yara: 340, bo: 95, teun: 0, ravi: 210, fleur: 130, ayla: 480, kofi: 60 };
+export const ONDER = { yara: 'Half zes. Niemand wil nog een kroket.', bo: 'Zes mensen, twaalf natte sokken.', teun: 'Zes uur gewacht. Nog steeds rood.', ravi: 'De taart was toen nog heel.', fleur: 'Tien voor tien. Snel dan.', ayla: 'Cem wilde niet naar buiten.', kofi: '61 dozen, en nergens brood.' };
+for (const k of Object.keys(TOTAAL)) { const s = BON[k].reduce((a, [, b]) => a + b, 0); if (s !== TOTAAL[k]) throw new Error(`bon van ${k}: ${s}, niet ${TOTAAL[k]}`); if (TOTAAL[k] && !VERTELT[k].kost.startsWith(String(TOTAAL[k]))) throw new Error(`${k}: antwoord en bon verschillen`) }
