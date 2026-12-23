@@ -65,6 +65,25 @@ proef('Je typte iets in B en ging toen naar A: het scherm werkt bij, je tekst en
   gelijk('beurten (in de invoer stond 2,0, en dat blijft zo)', (await A.ev(`return film(603)`)).beurten.map(b => [b[1], b[2]]), [[90, ''], [40, 'Tweede keer']]);
 });
 
+proef('Een half ingevulde kijkbeurt in A, die je in B afmaakt en opslaat: A zet hem niet terug, en er komt geen tweede', { begin: eenFilm(40) }, async ({ A, B }) => {
+  const concept = t => t.ev(`return JSON.parse(localStorage.getItem('kb-concept')||'[]').map(x=>x[1].rev)`), weg = t => t.ev(`Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));await w(100)`);
+  await A.voor(true); await A.ev(`await open(603);click('[data-act="seen"]');await tot(()=>$('#rev'));$('#rev').focus()`);
+  for (const text of ['Wat ', 'een ', 'film']) { await A.doe('Input.insertText', { text }); await sleep(450) }   // doortypen, zonder pauze van een seconde
+  gelijk('al op het toestel terwijl je typt, zonder de app te verlaten', (await concept(A)).length, 1); await A.voor(false); await weg(A);
+  await B.ev(`await open(603);await tot(()=>$('#rev')?.value==='Wat een film');click('#panel [data-act="save"]');await tot(()=>film(603).beurten.length===2);await w(200)`); gelijk('opgeruimd', await concept(B), []);
+  await A.ev(`await tot(()=>film(603).beurten.length===2)`); await weg(A); gelijk('A zet hem niet terug', await concept(A), []);
+  await A.ev(`$('#rev')?.blur();await w(300);const d=await import('/src/core/sheets.js');d.closeSheet();await w(400);await open(603);await w(200)`);
+  gelijk('A toont geen half formulier meer', await A.ev(`return !!$('#panel [data-act="save"]')`), false);
+  await B.herlaad(); await B.ev(`await open(603);await w(200)`); gelijk('B ook niet, en er staan er twee', await B.ev(`return [!!$('#panel [data-act="save"]'),film(603).beurten.length]`), [false, 2]);
+});
+
+proef('Een review aanpassen en meteen verversen, ook als je aan één stuk doortypt: niets kwijt', { begin: eenFilm(40), een: true }, async ({ A }) => {
+  await A.voor(true); await A.ev(`await open(603);${PAS}$('#rev').focus()`); await A.doe('Input.insertText', { text: 'Net getypt' }); await A.herlaad();
+  gelijk('meteen ververst', await A.ev(`return film(603).beurten[0][2]`), 'Net getypt');
+  await A.voor(true); await A.ev(`await open(603);${PAS}$('#rev').focus();$('#rev').value='';`); for (let i = 0; i < 12; i++) { await A.doe('Input.insertText', { text: 'woord ' }); await sleep(320) }
+  gelijk('al bewaard terwijl je nog typt', (await A.ev(`return (await toestel()).logs[0].rev.split(' ').length`)) > 6, true);
+});
+
 proef('Lijst: in A een film erbij, in B een andere naam', { begin: A => A.ev(`await store.lists.put({id:crypto.randomUUID(),name:'Avond',items:[{id:1,t:'Een',at:1}],at:1,upd:1})`) }, async ({ A, B }) => {
   const lid = await A.ev(`return store.lists.all()[0].id`);
   await B.ev(`await sheet({k:'list',lid:'${lid}'});click('[data-act="lren"]');await tot(()=>$('#ln'));$('#ln').value='Zondag'`);

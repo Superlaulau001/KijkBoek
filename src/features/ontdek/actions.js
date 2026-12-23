@@ -3,13 +3,13 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
 import { show, topS, registerSheetRefresh } from '../../core/sheets.js';
 import { S, onRender, buildTab, markStale } from '../../core/shell.js';
-import { opVoorgrond, opOnline } from '../../core/levensloop.js';
+import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
 import { vergeet } from './demo/bron.js';
-import { laadAlsNodig, misGing, FOUT_MS, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
+import { laadAlsNodig, misGing, nogWachten, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
 import { drawMaker, zetGezicht, zetPosters, zetBalk } from './maker-screen.js';
 import { loopNaar, stap, gerold, vastgepakt, zetGoed, zetKijk, beginOpnieuw } from './straat-stand.js';
 
@@ -42,8 +42,8 @@ const teken = () => { if (S.tab === 'ontdek') buildTab('ontdek'); else markStale
 let weer = 0;
 export async function ververs() {
   await laadAlsNodig(teken); if (!misGing()) return;
-  clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek') ververs() }, FOUT_MS + 100);   // mislukt: zolang je hier bent nog eens
+  clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek' && isVoorgrond()) ververs() }, nogWachten() + 100);   // mislukt: zolang je hier bent nog eens
 }
-opVoorgrond(() => { if (!echtAan()) return; teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
+opVoorgrond(() => { if (!echtAan()) return; probeerWeer(); teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
 opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
 bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });

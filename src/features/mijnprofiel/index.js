@@ -15,7 +15,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
-import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus } from './screen.js';
+import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
 import { hertekenInstellingen } from '../instellingen/screen.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
@@ -69,6 +69,7 @@ registerAttrs({
 // Typen in het formulier: onthouden (voor opnieuw tekenen) en de gebruikersnaam meteen laten controleren.
 $('#panel').addEventListener('input', e => {
   const d = topS(), el = e.target; if (!isFormulier(d) || !el || !el.id) return;
+  if (d.fout) { d.fout = null; zetFoutWeg() }   // die ging over wat er eerst stond
   if (el.id === 'pf-weergavenaam') d.weergave = el.value;
   else if (el.id === 'pf-bio') d.bio = el.value;
   else if (el.id === 'pf-gebruikersnaam') {

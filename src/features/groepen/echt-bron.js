@@ -6,7 +6,7 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import * as G from '../../core/gedeeld/groepen.js';
 import * as C from '../chat/logic.js';
-import { naarItem, metRest } from '../vrienden/activiteit-logic.js';
+import { naarItem, metRest, vanafBoven } from '../vrienden/activiteit-logic.js';
 import { kijkt, ververs } from '../vrienden/kijkt.js';
 import { persoonVan, activiteitVan, rijVan } from '../vrienden/echt-vormen.js';
 import { ikPersoon } from '../vrienden/ik.js';
@@ -45,7 +45,7 @@ async function laadZaal(id, { opnieuw = false } = {}) {
   if (!r.fout) g.zaal = r.zaal.map(naarItem);
   return r;
 }
-/** Alles van één groep: leden, zaal en de eerste pagina activiteit. Verandert er iets terwijl hij laadt, dan daarna nog eens. Klaar (await) als alles er is. */
+/** Alles van één groep: leden, zaal en activiteit (zo ver als je al was). Verandert er iets terwijl hij laadt, dan daarna nog eens. Klaar (await) als alles er is. */
 export function laadGroep(id, { opnieuw = true } = {}) {
   const g = van(id);
   if (g.loopt) { if (opnieuw) g.nogEens = true; return g.loopt }
@@ -56,11 +56,11 @@ async function haalGroep(id, g, s) {
   try {
     do {
       g.nogEens = false; g.laadt = true; g.ledenOp = Date.now();
-      const [l, z, a] = await Promise.all([G.haalLeden(id), laadZaal(id, { opnieuw: true }), G.haalGroepActiviteit(id)]);
+      const [l, z, a] = await Promise.all([G.haalLeden(id), laadZaal(id, { opnieuw: true }), vanafBoven(o => G.haalGroepActiviteit(id, o), g.items.length)]);
       if (stand() !== s) return;
       g.fout = [l, z, a].map(r => r?.fout).find(Boolean) || null; g.weg = l.fout === 'niet-gevonden';
       if (!l.fout) g.leden = l.leden;
-      if (!a.fout) Object.assign(g, metRest(a.items.map(naarItem), a.meer, g));
+      if (!a.fout) Object.assign(g, metRest(a.items, a.meer, g));
       g.laadt = g.nogEens; klaar();
     } while (g.nogEens);
   } finally { g.loopt = null; g.laadt = false }

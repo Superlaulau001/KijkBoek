@@ -15,7 +15,7 @@ for (const f of ['start', 'film']) for (const l of ['nl', 'en']) addTexts(l, (aw
 const { store } = await import('../src/core/store/index.js');
 const { META } = await import('../src/core/tmdb/meta.js');
 const { docOf } = await import('../src/core/films.js');
-const { eersteZin, regelVan, geefCijfer, wisselKijklijst, vergeetEerder } = await import('../src/features/start/zegel-logic.js');
+const { eersteZin, regelVan, geefCijfer, wisselKijklijst, vergeetEerder } = await import('../src/features/start/zegel-logic.js'), { maakSterren } = await import('../src/features/start/zegel-sterren.js');
 await store.init();
 
 let nr = 1000;
@@ -42,6 +42,14 @@ test('de regel eronder: soort, maker en duur, en wat ontbreekt valt weg', () => 
   assert.equal(regelVan({ ...m, g: [] }), 'Van Aino Laine, 1 uur en 36 minuten');
   assert.equal(regelVan({ ...m, dir: [[1, 'A'], [2, 'B']] }), 'Drama van A en B, 1 uur en 36 minuten');
   assert.equal(regelVan({ id: 5, t: 'Nog niets bekend' }), ''); assert.equal(regelVan(undefined), '');
+});
+
+test('pijltjes op de sterren onder een zegel: een halve ster, maar met Alt, Ctrl of Cmd zijn ze van de browser', () => {
+  const luister = {}, gekozen = []; let tegen = 0;
+  const rij = { style: { setProperty() {} }, classList: { toggle() {}, add() {}, remove() {} }, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, addEventListener: (s, f) => { luister[s] = f } };
+  const zet = maakSterren(rij, { kies: r => gekozen.push(r), bijVegen() {} }), toets = (key, extra) => luister.keydown({ key, preventDefault() { tegen++ }, ...extra });
+  zet(60); for (const k of ['altKey', 'ctrlKey', 'metaKey']) toets('ArrowLeft', { [k]: true }); assert.deepEqual([gekozen, tegen], [[], 0]);
+  toets('ArrowLeft'); toets('ArrowUp'); assert.deepEqual([gekozen, tegen], [[50, 70], 2]);
 });
 
 test('een nieuw cijfer is een kijkbeurt zonder datum, en de film gaat van je kijklijst', async () => {

@@ -123,10 +123,13 @@ function geweigerdHtml(desc) {
 /** Een knop die even kan duren: 'Bezig…' erop zolang hij loopt, en de andere wachten zolang. */
 const knopMet = (wat, act, label, variant = '') => `<div class="acts">${button({ label: watLoopt() === wat ? t('account.loopt.' + wat) : label, act, variant, attrs: bezigAttrs(wat) })}</div>`;
 
+/** Wat Instellingen over de sync laat zien. Verandert dat terwijl het open staat, dan tekent index.js opnieuw. */
+export const syncStand = () => nietVerstuurd() + '|' + geweigerd();
 /** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync (en wat de server weigert), uitloggen (met een tweede tik als er iets niet verstuurd is). */
 export function accountBlok(desc) {
   const a = ingelogd(); if (!a) return '';
-  const n = nietVerstuurd(), w = desc && desc.uitWaarschuwing;
+  const n = nietVerstuurd(); P.syncStand = syncStand(); if (desc && !n) desc.uitWaarschuwing = 0;   // intussen toch verstuurd: niets meer om voor te waarschuwen
+  const w = desc?.uitWaarschuwing && n;
   return `${sectieKop(t('account.blokKop'))}
   <div class="kv"><span>${t('account.ingelogdAls')}</span><b>${esc(a.email)}</b></div>
   ${opTestproject ? `<div class="kv"><span>${t('account.project')}</span><b>${t('account.testproject')}</b></div>` : ''}

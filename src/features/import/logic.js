@@ -1,13 +1,14 @@
 // Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de echte kijkdatum uit
 // diary.csv, met het cijfer en de review van Letterboxd. Films die wel als gezien of beoordeeld staan maar niet in het dagboek,
-// krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (voegToe).
+// krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (koppelen.js).
 import { flags } from '../../flags.js';
 import { LOKAAL } from '../../core/auth/local.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
-import { keyOf, byDate, recompute } from '../../core/films.js';
+import { keyOf, byDate } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
+import { voegToe, zelfdeMoment } from './koppelen.js';
 
 /** Het scheidingsteken: een komma, of een puntkomma of tab als iemand het bestand in Excel opnieuw bewaarde. */
 const scheiding = text => { const kop = text.slice(0, (text + '\n').search(/[\r\n]/)); return [',', ';', '\t'].find(c => kop.includes(c)) || ',' };
@@ -86,13 +87,16 @@ export function collectFilms(files) {
   const stars = v => { const n = parseFloat(String(v || '').replace(',', '.')); return n > 0 ? toStep(n * 20) : null };
   const atOf = (v, i) => (Date.parse(dagUit(v) || '2000-01-01') || 0) + i;
   diary.forEach((r, i) => { if (r.Name) film(r).logs.push({ d: dagUit(r['Watched Date']) || dagUit(r.Date), r: stars(r.Rating), rev: '', at: atOf(r.Date, i) }) });   // onleesbare datum: gezien, dag onbekend
-  reviews.forEach((r, i) => {
-    const txt = r.Name ? zonderOpmaak(r.Review) : ''; if (!txt) return; const x = film(r), d = dagUit(r['Watched Date']);
-    let l = d ? x.logs.find(o => o.d === d && !o.rev) : null;
-    if (!l && !d && x.logs.length) l = [...x.logs].sort(byDate)[x.logs.length - 1];
-    if (!l) { l = { d: d || dagUit(r.Date), r: stars(r.Rating), rev: '', at: atOf(r.Date, 1e6 + i) }; x.logs.push(l) }
-    l.rev = txt.slice(0, REVIEW_MAX)   // het typveld houdt 1.000 tekens aan, maar een import mag niets afknippen
-  });
+  // Eerst de reviews met een kijkdatum, en nooit twee op één kijkbeurt: dan was je er een kwijt. Een review zonder datum (los) hoort bij de laatste kijkbeurt
+  // van vóór je hem schreef waar nog niets bij staat. Is die er niet, dan zag je hem op zijn laatst op de dag van de review. Afknippen alleen op wat de server
+  // aankan, niet op de 1.000 tekens van het typveld.
+  const metTekst = reviews.map((r, i) => ({ r, i, d: dagUit(r['Watched Date']), dag: dagUit(r.Date), rev: r.Name ? zonderOpmaak(r.Review).slice(0, REVIEW_MAX) : '' })).filter(v => v.rev);
+  for (const { r, i, d, dag, rev } of [...metTekst.filter(v => v.d), ...metTekst.filter(v => !v.d)]) {
+    const x = film(r), vrij = x.logs.filter(l => !l.rev);
+    let l = d ? vrij.find(o => o.d === d) : vrij.filter(o => !dag || o.d <= dag).sort(byDate).at(-1);
+    if (!l) x.logs.push(l = { d: d || dag, r: stars(r.Rating), at: atOf(r.Date, 1e6 + i), geenDagboek: !d });
+    l.rev = rev; l.los = !d;
+  }
   ratings.forEach(r => { if (!r.Name) return; const x = film(r); x.rating = stars(r.Rating); x.rd = dagUit(r.Date) });
   watched.forEach(r => { if (!r.Name) return; const x = film(r); x.seen = true; x.wd = dagUit(r.Date) });
   wl.forEach(r => { if (!r.Name) return; film(r).wl = Date.parse(dagUit(r.Date)) || Date.now() });
@@ -205,51 +209,43 @@ export async function importeer(imp, onStep, onWacht) {
   return samenvatting(imp.list, imp.delen);
 }
 
-/** Eigen films die er al waren, op titel; een titel die twee keer voorkomt telt niet (dan weten we niet welke). */
+/** Eigen films die er al waren, per titel. */
 function eigenFilms() {
   const m = new Map();
-  for (const d of store.films.all()) if (d.custom) { const k = norm(d.t); m.set(k, m.has(k) ? null : d.id) }
+  for (const d of store.films.all()) if (d.custom) { const k = norm(d.t); m.set(k, [...(m.get(k) || []), d.id]) }
   return m;
 }
-
-/**
- * Film x uit het bestand bij document d zetten. Wat er al stond blijft staan: een cijfer of review uit het bestand komt alleen waar nog niets
- * stond (nog eens importeren zou anders je eigen aanpassingen terugzetten). Elke kijkbeurt die er al was telt hooguit één keer mee: twee keer
- * dezelfde film op één dag blijven er twee. Stond er alleen een cijfer zonder datum (Start, Snel raten), dan krijgt dat de laatste kijkdatum.
- * Alleen 'gezien' op Letterboxd (niet in het dagboek) is geen extra kijkbeurt als je hem in Fillem al gezien had.
- */
-function voegToe(d, x) {
-  const vrij = new Set(d.logs), nieuw = !d.logs.length, uitBestand = new Set(), kies = f => [...vrij].find(f), laatst = [...x.logs].sort(byDate).at(-1);
-  for (const l of x.logs) {
-    let o = kies(o => o.d === l.d) || (l === laatst && kies(o => !o.d && !o.rev)) || (l.geenDagboek && [...vrij].sort(byDate).at(-1));
-    if (o) vrij.delete(o); else d.logs.push(o = { d: l.d, r: l.r, rev: l.rev, at: l.at });
-    uitBestand.add(o); o.d = o.d || l.d;
-    if (l.r && !o.r) o.r = l.r;
-    if (l.rev && !o.rev) { o.rev = l.rev; o.openbaar = false }   // een review uit de import is altijd eerst privé (fase 2, S4)
-  }
-  // Kijklijst: zoals op Letterboxd, ook een film die je nog eens wilt zien. Niet als je hem daarna in Fillem al zag.
-  const alGezien = d.logs.some(o => !uitBestand.has(o) && (o.d ? Date.parse(o.d) : o.at || 0) >= x.wl);
-  if (x.wl && !alGezien) { d.watchAt = (d.watch && d.watchAt) || x.wl; d.watch = true } else if (nieuw && d.logs.length) { d.watch = false; delete d.watchAt }
-  recompute(d); d.upd = Date.now();
+/** Welke eigen film (ids: die met deze titel) is film x uit het bestand? Eerst die van een eerdere import, te herkennen aan het moment (at) van een kijkbeurt of
+ *  van de kijklijst. Dat telt ook als TMDB hem intussen wel kent: anders stond hij er twee keer. Anders de enige met deze titel, als TMDB hem niet kent. */
+function eigenVan(x, ids = []) {
+  const zelfde = ids.length > 1 ? (a, b) => a === b : zelfdeMoment;
+  const eerder = ids.find(id => { const d = store.films.get(keyOf(id)); return d && (d.logs.some(o => x.logs.some(l => zelfde(o.at, l.at))) || (x.wl && d.watchAt === x.wl)) });
+  if (x.id == null) return eerder ?? (ids.length === 1 ? ids[0] : undefined);
+  return store.films.has(keyOf(x.id)) ? undefined : eerder;
 }
 
-/** Een deel bewaren. Opbouwen gebeurt pas als het bewaren aan de beurt is, dus met de nieuwste stand (de sync kan net iets binnengehaald hebben). */
+/** Een deel bewaren. Opbouwen gebeurt pas als het bewaren aan de beurt is, dus met de nieuwste stand (de sync kan net iets binnengehaald hebben).
+ *  Alleen wat echt verandert: anders ging bij nog eens importeren alles opnieuw naar de server, en naar je andere toestellen. */
 async function bewaarDeel(list, eigen, weg) {
   let docs = null, own = 0;
   await store.films.putMany(() => {
     if (weg()) return [];
     const out = new Map();
     for (const x of list) {
-      const custom = x.id == null; if (custom) { own++; x.id = eigen.get(norm(x.name)) ?? eigenId() }
+      const custom = x.id == null; if (custom) own++;
+      x.id = eigenVan(x, eigen.get(norm(x.name))) ?? x.id ?? eigenId();
       const key = keyOf(x.id); let d = out.get(key);
       if (!d) { const er = store.films.get(key); d = er ? store.films.kopie(er) : { key, id: x.id, t: String(x.name).slice(0, 300), custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
       voegToe(d, x);
     }
-    return docs = [...out.values()].filter(d => d.logs.length || d.watch);
+    docs = [...out.values()].filter(d => d.logs.length || d.watch);
+    const anders = docs.filter(d => store.films.anders(d)); anders.forEach(d => { d.upd = Date.now() });
+    return anders;
   });
   if (!docs) return null;
   store.askPersist();
-  return { gezien: docs.filter(d => d.logs.length).map(d => d.key), kijk: docs.filter(d => d.watch).map(d => d.key), own };
+  // gezien: alleen wat het bestand zelf als gezien noemt, niet wat je in Fillem al gezien had en daar op je kijklijst staat
+  return { gezien: list.filter(x => x.logs.length).map(x => keyOf(x.id)), kijk: docs.filter(d => d.watch).map(d => d.key), own };
 }
 
 /** Samenvatting voor het scherm (over alle delen; een film die in twee delen zat, telt één keer). */

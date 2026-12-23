@@ -1,0 +1,61 @@
+// Vensters waarin je iets typt of waar een melding staat (lijst, profiel, Instellingen): wat je typte blijft staan als het venster opnieuw getekend wordt, en een
+// melding gaat weg zodra hij niet meer klopt.
+import { mem } from './hulp/browser.js';
+import { test, before, beforeEach, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { nepServer } from './hulp/nepserver.js';
+mock.timers.enable({ apis: ['setInterval'] });   // anders houdt de klok van Start het proces open
+
+Object.assign(globalThis, { screen: { width: 390, height: 844 }, window: globalThis, addEventListener() {}, innerWidth: 390, innerHeight: 844, CSS: { escape: s => s }, getComputedStyle: () => ({ getPropertyValue: () => '' }) });
+const luister = {}, $ = s => document.querySelector(s); document.addEventListener = (soort, fn) => { (luister[soort] ||= []).push(fn) };
+const paneel = {}; $('#panel').addEventListener = (soort, fn) => { (paneel[soort] ||= []).push(fn) };
+$('#sheet').hidden = true; $('#poort').hidden = true; $('#ln').value = '';
+globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test') };
+const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, vrienden: true });
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async () => ({ data: [], error: null }) });
+const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
+const { show, topS, keepTop, closeSheet } = await import('../src/core/sheets.js'), { dispatch } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
+const { S } = await import('../src/core/shell.js');
+await import('../src/features/lijsten/index.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
+const html = () => $('#panel').innerHTML, wacht = (ms = 20) => new Promise(r => setTimeout(r, ms));
+const typ = (id, value) => { const e = { type: 'input', target: { id, value, matches: () => false, closest: () => null } }; [...(paneel.input || []), ...(luister.input || [])].forEach(fn => fn(e)) };
+
+before(async () => { await store.init(); mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: 'laura@test.invalid' })); await store.wisselNaar('acc-1') });
+beforeEach(() => closeSheet());
+
+test('een lijst hernoemen: komen er intussen titels of posters binnen, dan staat er nog wat je typte', async () => {
+  const lid = crypto.randomUUID(); await store.lists.put({ id: lid, name: 'Zomer', items: [], upd: 1 }); show({ k: 'list', lid });
+  dispatch('lren'); assert.match(html(), /id="ln"[^>]*value="Zomer"/); typ('ln', 'Zomer 2026'); keepTop(); assert.match(html(), /id="ln"[^>]*value="Zomer 2026"/);
+  dispatch('lren'); dispatch('lren'); assert.match(html(), /id="ln"[^>]*value="Zomer"/, 'dicht en weer open: opnieuw beginnen');
+});
+
+test('een nieuwe lijst: ook dan blijft de naam staan', () => {
+  show({ k: 'lmake' }); typ('ln', 'Met opa & oma'); keepTop(); assert.match(html(), /id="ln"[^>]*value="Met opa &amp; oma"/);
+});
+
+test('profiel maken: "al bezet" gaat weg zodra je een andere naam typt, ook als het venster daarna opnieuw getekend wordt', () => {
+  show({ k: 'profielMaken', naam: 'film_fan', fout: 'bezet' }); assert.match(html(), /id="pf-fout" role="alert">\S/);
+  $('#pf-fout').hidden = false; $('#pf-fout').textContent = 'Al bezet'; typ('pf-gebruikersnaam', 'film_fan2');
+  assert.deepEqual([$('#pf-fout').hidden, $('#pf-fout').textContent], [true, '']); keepTop(); assert.match(html(), /id="pf-fout" role="alert" hidden><\/p>/); assert.match(html(), /film_fan2/);
+});
+
+test('Instellingen: is wat wachtte verstuurd, dan staat dat er ook, en is de waarschuwing bij Uitloggen weg', async () => {
+  const server = nepServer({ user_id: 'acc-1' }), stop = store.koppelSync(server); await syncNow(); server.zetOffline(true);
+  await store.films.put({ key: 'm7', id: 7, t: 'Film 7', custom: false, rating: 80, watch: false, logs: [{ d: '2026-01-01', r: 80, rev: '', at: 1 }] }); await syncNow().catch(() => {});
+  try {
+    show({ k: 'settings', uitWaarschuwing: 2 }); assert.match(html(), /2 wijzigingen wachten/); assert.match(html(), /Toch uitloggen/);
+    const ver = S.ver; server.zetOffline(false); await syncNow(); await wacht();
+    assert.match(html(), /Alles bijgewerkt/); assert.doesNotMatch(html(), /Toch uitloggen|wijziging/); assert.equal(S.ver, ver, 'je films veranderden niet: de andere schermen blijven zoals ze zijn');
+    // daarna iets nieuws zonder internet: uitloggen vraagt het weer gewoon opnieuw
+    server.zetOffline(true); await store.prefs.set('diensten', [8]); await syncNow().catch(() => {}); keepTop(); assert.match(html(), /1 wijziging wacht/); assert.doesNotMatch(html(), /Toch uitloggen/);
+  } finally { await stop() }
+});
+
+test('een venster van een andere maat: wat je typte en de cursor blijven, ook in een veld dat het venster zelf niet onthoudt', () => {
+  const veld = (id, defaultValue, value = defaultValue) => ({ id, defaultValue, value, selectionStart: 0, selectionEnd: 0, focus() { document.activeElement = this }, setSelectionRange(a, b) { Object.assign(this, { selectionStart: a, selectionEnd: b }) } });
+  let velden = [veld('ln', '', 'Met opa'), veld('dt', '2026-01-01'), veld('', 'zonder id', 'x')]; const el = { querySelectorAll: () => velden, querySelector: s => velden.find(v => '#' + v.id === s) || null };
+  velden[0].focus(); velden[0].setSelectionRange(3, 5); let terug = onthoudTypen(el);
+  velden = [veld('ln', ''), veld('dt', '2026-05-05')]; terug();
+  assert.deepEqual([velden[0].value, velden[0].selectionStart, velden[0].selectionEnd, document.activeElement === velden[0]], ['Met opa', 3, 5, true]); assert.equal(velden[1].value, '2026-05-05', 'niet in getypt: gewoon wat er nu hoort te staan');
+  terug = onthoudTypen(el); velden = [veld('dt', '')]; document.activeElement = null; terug(); assert.equal(document.activeElement, null, 'het veld is er niet meer');
+});

@@ -12,7 +12,7 @@ export const lastBackup = () => +cacheRaw('kb-lastBackup') || 0;
 export const markBackup = () => cacheSetRaw('kb-lastBackup', Date.now());
 
 export const backupName = () => APP_NAME.toLowerCase() + '-backup-' + today() + '.json';
-export const backupBlob = () => new Blob([JSON.stringify(store.exportAll(), null, 1)], { type: 'application/json' });
+export const backupBlob = () => new Blob([JSON.stringify({ ...store.exportAll(), account: store.status().gebruiker }, null, 1)], { type: 'application/json' });
 
 /** Is x een bruikbaar filmrecord uit een backup? */
 export function validDoc(x) {
@@ -23,11 +23,14 @@ export function validDoc(x) {
 /** Getal > 0 (tijdstip, cijfer), anders de reserve. Backups van buiten kunnen tekst of rommel bevatten. */
 const pos = (v, reserve) => (Number.isFinite(+v) && +v > 0 ? +v : reserve);
 
+/** Of een review openbaar is. Alleen uit een backup van dit account zelf: die van een ander account komt nooit vanzelf openbaar te staan. */
+const openbaarVan = l => Object.fromEntries(['openbaar', 'openbaarGekozen'].filter(k => typeof l[k] === 'boolean').map(k => [k, l[k]]));
+
 /** Filmrecord uit een backup netjes maken (datums, sterren-stappen, lengtes). Een kijkbeurt houdt zijn id alleen als dit account hem al kent.
- *  Een id uit het account van iemand anders weigert de server, en dan stopte de hele sync; zonder id maakt de store een nieuw. */
-export function cleanDoc(x) {
+ *  Een id uit het account van iemand anders weigert de server, en dan stopte de hele sync; zonder id maakt de store een nieuw. eigen = van dit account */
+export function cleanDoc(x, eigen = false) {
   const id = typeof x.id === 'string' && /^\d+$/.test(x.id) ? +x.id : x.id, bekend = new Set((store.films.get(keyOf(id))?.logs || []).map(l => l.id));
-  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ ...(bekend.has(l.id) ? { id: l.id } : {}), d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, REVIEW_MAX), at: pos(l.at, 0) })) : [];
+  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ ...(bekend.has(l.id) ? { id: l.id } : {}), d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, REVIEW_MAX), at: pos(l.at, 0), ...(eigen || bekend.has(l.id) ? openbaarVan(l) : {}) })) : [];
   const rating = pos(x.rating, 0) ? toStep(+x.rating) : null;
   const upd = pos(x.upd, Date.now());
   const o = { key: keyOf(id), id, t: x.t.slice(0, 300), custom: !!x.custom, rating, watch: !!x.watch, watchAt: x.watch ? pos(x.watchAt, upd) : (pos(x.watchAt, 0) || undefined), logs, upd };
@@ -57,8 +60,8 @@ export async function importBackup(text) {
   try { data = JSON.parse(text) } catch (e) { return { ok: false, reden: 'geenBackup' } }
   if (!data || typeof data !== 'object') return { ok: false, reden: 'geenBackup' };
   const list = (Array.isArray(data) ? data : data.films || data.items || data.docs) || [];
-  const perKey = new Map();   // dezelfde film twee keer in het bestand: de nieuwste telt
-  for (const d of Array.isArray(list) ? list.filter(validDoc).map(cleanDoc) : []) { const p = perKey.get(d.key); if (!p || d.upd > p.upd) perKey.set(d.key, d) }
+  const perKey = new Map(), eigen = !!data.account && data.account === store.status().gebruiker;   // dezelfde film twee keer in het bestand: de nieuwste telt
+  for (const d of Array.isArray(list) ? list.filter(validDoc).map(x => cleanDoc(x, eigen)) : []) { const p = perKey.get(d.key); if (!p || d.upd > p.upd) perKey.set(d.key, d) }
   const ls = Array.isArray(data.lijsten) ? data.lijsten.filter(l => l && l.id && l.name && Array.isArray(l.items)) : [];
   if (!perKey.size && !ls.length) return { ok: false, reden: 'geenFilms' };
   const write = []; let added = 0, updated = 0;

@@ -33,6 +33,11 @@ test('bewaard → verstuurd, zonder TMDB-titel; daarna niets meer te versturen',
   assert.equal(store.status().nietVerstuurd, 0); assert.ok(store.status().laatsteSync);
 });
 
+test('alleen iets verstuurd: geen seintje dat er nieuwe gegevens zijn, wel een licht seintje dat het verstuurd is', async () => {
+  events.length = 0; const d = store.films.kopie(store.films.get('m550')); d.fav = 3; await store.films.put(d); await syncNow(); await syncNow();
+  assert.deepEqual(events.filter(e => e !== 'films'), ['verstuurd'], 'één keer, en niet na een ronde waarin niets gebeurde'); d.fav = 0; await store.films.put(d); await syncNow();
+});
+
 test('wijziging van een ander toestel komt binnen; titel blijft; schermen krijgen een seintje', async () => {
   const id = [...server.tabellen.films.values()][0].id;
   await ander({ id, key: 'm550', film_id: 550, rating: 100 });

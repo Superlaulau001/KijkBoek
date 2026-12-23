@@ -8,7 +8,7 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { openGesprek, haalGesprekken, haalBerichten, zetGelezen, PER_PAGINA } from '../../core/gedeeld/chat.js';
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, hoogste } from './geheugen.js';
-import { stuurWachtende } from './versturen.js';
+import { stuurWachtende, wachtend } from './versturen.js';
 
 export { opWijziging } from './geheugen.js';
 export { controleer, stuur, opnieuw, verwijder } from './versturen.js';
@@ -141,6 +141,11 @@ export async function meerBerichten(id) {
   wijzig(); return r;
 }
 
+/** Mislukte er iets door het netwerk of de server: de lijst, het open gesprek, of iets van jou dat nog weg moet? (vangnet.js) */
+export function misteIets(open) {
+  const s = stand();
+  return NETWERK.has(s.fout) || NETWERK.has(s.g.get(open)?.fout) || [...s.g.values()].some(g => g.gelezenWacht || wachtend(g).length || [...g.weg.values()].includes(true));
+}
 /** Het internet is terug, of de app: alles wat door het netwerk bleef liggen alsnog (berichten, en een 'gelezen' die niet aankwam). */
 export function verstuurWachtende() {
   for (const g of stand().g.values()) { if (g.gelezenWacht) haalGelezenIn(g); stuurWachtende(g) }

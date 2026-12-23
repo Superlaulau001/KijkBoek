@@ -109,6 +109,92 @@ test('twee keer dezelfde film op één dag blijven twee kijkbeurten, ook na nog 
   assert.deepEqual(logs('Film M'), [['2024-07-01', 80, 'Middag'], ['2024-07-01', 100, 'Avond']]);
 });
 
+const wijzig = async (n, f) => { const d = store.films.kopie(store.films.get('m' + idVan(n))); f(d); await store.films.put(d) };
+const DAGBOEK = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n';
+
+test('de datum in Fillem verbeterd en nog eens importeren: geen tweede kijkbeurt, ook niet de derde keer', async () => {
+  const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Datum A,1979,,3,,,2024-06-01\n' };
+  await doe(bestand); await wijzig('Datum A', d => { d.logs[0].d = '2024-05-28' });
+  await doe(bestand); await doe(bestand); assert.deepEqual(logs('Datum A'), [['2024-05-28', 60, '']]);
+  // een nieuwer bestand, waarin je hem nog eens zag
+  await doe({ 'diary.csv': bestand['diary.csv'] + '2024-07-02,Datum A,1979,,4,Yes,,2024-07-01\n' });
+  assert.deepEqual(logs('Datum A').sort(), [['2024-05-28', 60, ''], ['2024-07-01', 80, '']]);
+});
+
+test('op Letterboxd iets weggehaald, waardoor de rijen verschuiven: een verbeterde datum wordt nog steeds herkend', async () => {
+  const rij = '2024-06-02,Datum E,1979,,3,,,2024-06-01\n', samen = '2024-06-02,Datum F,1979,,3,,,2019-01-01\n2024-06-02,Datum F,1979,,5,Yes,,2020-01-01\n';
+  await doe({ 'diary.csv': DAGBOEK + '2024-01-01,Datum Weg,1979,,3,,,2024-01-01\n' + rij + samen }); await wijzig('Datum E', d => { d.logs[0].d = '2024-05-28' }); await wijzig('Datum F', d => { d.logs.find(l => l.r === 100).d = '2021-05-05' });
+  await doe({ 'diary.csv': DAGBOEK + rij + samen }); assert.deepEqual(logs('Datum E'), [['2024-05-28', 60, '']]);
+  assert.deepEqual(logs('Datum F').sort(), [['2019-01-01', 60, ''], ['2021-05-05', 100, '']], 'op één dag ingevoerd: elk bij zijn eigen');
+});
+
+test('je gaf een kijkbeurt de datum van een andere, en die andere ook een nieuwe: er komt er geen bij', async () => {
+  const rij = '2019-01-03,Datum G,1979,,4,,,2019-01-01\n2021-05-06,Datum G,1979,,2,Yes,,2021-05-05\n', bestand = { 'diary.csv': DAGBOEK + '2018-01-01,Datum Weg,1979,,3,,,2018-01-01\n' + rij };
+  await doe(bestand); await wijzig('Datum G', d => { const [a, b] = [...d.logs].sort((x, y) => (x.d < y.d ? -1 : 1)); a.d = '2021-05-05'; b.d = '2020-02-02' });
+  await doe(bestand); assert.deepEqual(logs('Datum G').sort(), [['2020-02-02', 40, ''], ['2021-05-05', 80, '']]);
+  await doe({ 'diary.csv': DAGBOEK + rij }); assert.deepEqual(logs('Datum G').sort(), [['2020-02-02', 40, ''], ['2021-05-05', 80, '']], 'ook niet als de rijen verschoven');
+});
+
+test('de datums van twee kijkbeurten omgewisseld in Fillem: een review uit een nieuwer bestand komt bij de goede', async () => {
+  const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Datum I,1979,,3,,,2024-06-01\n2024-07-02,Datum I,1979,,5,Yes,,2024-07-01\n' };
+  await doe(bestand); await wijzig('Datum I', d => { const [a, b] = d.logs.sort((x, y) => x.at - y.at); [a.d, b.d] = [b.d, a.d] });
+  await doe({ ...bestand, 'reviews.csv': RKOP + '2024-06-02,Datum I,1979,,3,,Eerste keer,,2024-06-01\n' }); assert.deepEqual(logs('Datum I').sort(), [['2024-06-01', 100, ''], ['2024-07-01', 60, 'Eerste keer']]);
+});
+
+test('twee keer op één dag in Fillem en één keer op Letterboxd: het cijfer van de film blijft dat van je laatste kijkbeurt', async () => {
+  const nu = Date.now(); await eigen('Datum J', { rating: 90, logs: [{ d: '2024-07-01', r: 90, rev: '', at: nu + 1 }, { d: '2024-07-01', r: 60, rev: '', at: nu }] });
+  await doe({ 'diary.csv': DAGBOEK + '2024-07-02,Datum J,1979,,1,,,2024-07-01\n' }); assert.equal(store.films.get('m' + idVan('Datum J')).rating, 90); assert.equal(logs('Datum J').length, 2);
+});
+
+test('twee kijkbeurten, en in Fillem kreeg de ene de datum van de andere: het blijven er twee, elk met zijn eigen cijfer en review', async () => {
+  const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Datum B,1979,,3,,,2024-06-01\n2024-07-02,Datum B,1979,,5,Yes,,2024-07-01\n' };
+  await doe(bestand); await wijzig('Datum B', d => { d.logs.find(l => l.d === '2024-06-01').d = '2024-07-01' });
+  await doe({ ...bestand, 'reviews.csv': RKOP + '2024-06-02,Datum B,1979,,3,,Eerste keer,,2024-06-01\n2024-07-02,Datum B,1979,,5,Yes,Tweede keer,,2024-07-01\n' });
+  assert.deepEqual(logs('Datum B').sort(), [['2024-07-01', 100, 'Tweede keer'], ['2024-07-01', 60, 'Eerste keer']]);
+});
+
+test('zelf ingevuld in Fillem, daarna geïmporteerd en pas toen de datum verbeterd: nog eens importeren maakt geen tweede', async () => {
+  const bestand = { 'diary.csv': DAGBOEK + ['Datum C', 'Datum D'].map(n => `2024-06-02,${n},1979,,3,,,2024-06-01`).join('\n') + '\n' };
+  await eigen('Datum C', { rating: 90, logs: [{ d: '', r: 90, rev: '', at: Date.now() }] });            // op Start gekozen
+  await eigen('Datum D', { rating: 90, logs: [{ d: '2024-06-01', r: 90, rev: '', at: Date.now() }] });  // zelf op dezelfde dag gezet
+  await doe(bestand); for (const n of ['Datum C', 'Datum D']) await wijzig(n, d => { d.logs[0].d = '2024-05-28' });
+  await doe(bestand); for (const n of ['Datum C', 'Datum D']) assert.deepEqual(logs(n), [['2024-05-28', 90, '']]);
+});
+
+test('nog eens hetzelfde bestand: niets verandert, dus er gaat niets opnieuw naar de server', async () => {
+  const rijen = Array.from({ length: 30 }, (_, i) => `2024-01-0${i % 9 + 1},Zelfde ${i},1990,,4,,,2024-01-0${i % 9 + 1}`).join('\n') + '\n';
+  const bestand = { 'diary.csv': DAGBOEK + rijen, 'watched.csv': WKOP + '2024-01-01,Zelfde gezien,1990,\n', 'watchlist.csv': WKOP + '2024-01-01,Zelfde lijst,1990,\n', 'reviews.csv': RKOP + '2024-01-01,Zelfde 0,1990,,4,,Mooi,,2024-01-01\n2024-03-01,Zelfde 1,1990,,4,,Zonder datum,,\n' };
+  await doe(bestand); await store.syncNu(); assert.equal(store.status().nietVerstuurd, 0);
+  const stand = () => JSON.stringify(store.films.all().filter(d => d.t.startsWith('Zelfde'))), voor = stand();
+  const r = await doe(bestand); assert.equal(store.status().nietVerstuurd, 0); assert.equal(stand(), voor);
+  assert.deepEqual([r.films, r.logs, r.revs, r.watch], [31, 31, 2, 1], 'de samenvatting vertelt gewoon wat er in het bestand staat');
+  await doe({ ...bestand, 'reviews.csv': bestand['reviews.csv'] + '2024-01-03,Zelfde 2,1990,,4,,Later erbij,,2024-01-03\n' });
+  assert.equal(store.status().nietVerstuurd, 2, 'alleen de film en de kijkbeurt die echt veranderden'); await store.syncNu();
+  await doe({ ...bestand, 'diary.csv': DAGBOEK + rijen.slice(rijen.indexOf('\n') + 1) }); assert.equal(store.status().nietVerstuurd, 0, 'ook als op Letterboxd iets weg is, en alles erna een rij opschoof');
+});
+
+test('een review zonder kijkdatum komt er in een nieuwer bestand niet nog eens bij', async () => {
+  const review = RKOP + '2023-03-10,Los A,1990,,3,,Zonder datum,,\n2024-03-10,Los B,1990,,3,,Ook zonder,,\n';
+  await doe({ 'watched.csv': WKOP + '2023-03-10,Los A,1990,\n', 'diary.csv': DAGBOEK + '2020-01-01,Los B,1990,,3,,,2020-01-01\n', 'reviews.csv': review });
+  const oud = [logs('Los A'), logs('Los B')]; assert.deepEqual(oud, [[['2023-03-10', 60, 'Zonder datum']], [['2020-01-01', 60, 'Ook zonder']]]);
+  // daarna op Letterboxd: Los A nog eens gezien, en bij Los B een oudere kijkbeurt ingevuld
+  await doe({ 'diary.csv': DAGBOEK + '2020-01-01,Los B,1990,,3,,,2020-01-01\n2024-05-05,Los A,1990,,3,,,2024-05-05\n2024-05-06,Los B,1990,,3,,,2022-02-02\n', 'reviews.csv': review });
+  assert.deepEqual(logs('Los A'), [...oud[0], ['2024-05-05', 60, '']]); assert.deepEqual(logs('Los B'), [...oud[1], ['2022-02-02', 60, '']]);
+  // staat die review er al, dan blijft een andere kijkbeurt zonder cijfer zonder cijfer
+  await eigen('Los F', { logs: [{ d: '2010-05-05', r: null, rev: '', at: 1 }, { d: '2011-05-05', r: 80, rev: 'Al in Fillem', at: 2 }] });
+  await doe({ 'reviews.csv': RKOP + '2023-03-10,Los F,1990,,3,,Al in Fillem,,\n', 'watched.csv': WKOP + '2023-03-10,Los F,1990,\n' }); assert.deepEqual(logs('Los F'), [['2010-05-05', null, ''], ['2011-05-05', 80, 'Al in Fillem']]);
+});
+
+test('een review zonder kijkdatum komt bij de kijkbeurt die je in Fillem al had, tenzij daar al een review staat', async () => {
+  const bestand = { 'watched.csv': WKOP + ['Los C', 'Los D', 'Los E'].map(n => `2023-03-10,${n},1990,`).join('\n') + '\n', 'reviews.csv': RKOP + ['Los C', 'Los D', 'Los E'].map(n => `2023-03-10,${n},1990,,3,,Van Letterboxd,,`).join('\n') + '\n' };
+  await eigen('Los C', { logs: [{ d: '2010-05-05', r: 80, rev: '', at: 1 }] }); await eigen('Los D', { logs: [{ d: '2010-05-05', r: 80, rev: 'Van mij', at: 1 }] });
+  await eigen('Los E', { logs: [{ d: '2025-05-05', r: 80, rev: '', at: 1 }] });   // pas later in Fillem gezien: daar ging die review niet over
+  await doe(bestand); await wijzig('Los C', d => { d.logs[0].rev = 'Verbeterd' }); await doe(bestand);
+  assert.deepEqual(logs('Los C'), [['2010-05-05', 80, 'Verbeterd']]);
+  assert.deepEqual(logs('Los D').sort(), [['2010-05-05', 80, 'Van mij'], ['2023-03-10', 60, 'Van Letterboxd']]);
+  assert.deepEqual(logs('Los E').sort(), [['2023-03-10', 60, 'Van Letterboxd'], ['2025-05-05', 80, '']]);
+});
+
 test('een cijfer zonder datum (Start, Snel raten) krijgt de laatste kijkdatum: geen dubbele kijkbeurt', async () => {
   await eigen('Film N', { rating: 90, logs: [{ d: '', r: 90, rev: '', at: Date.now() }] });
   await doe({ 'diary.csv': csv([['2019-01-01', 'Film N', '1995', '', '3', '', '', '2019-01-01'], ['2020-01-01', 'Film N', '1995', '', '4', '', '', '2020-01-01']]) });
@@ -121,14 +207,64 @@ test("alleen 'gezien' op Letterboxd (niet in het dagboek) is geen extra kijkbeur
   assert.deepEqual(logs('Film O'), [['2010-05-05', 80, '']]); assert.deepEqual(logs('Film P'), [['2024-01-01', null, '']]);
 });
 
+test('cijfer zonder datum én een eigen kijkbeurt met datum: de kijkbeurt van Letterboxd die over is hoort bij dat cijfer, maar een latere niet', async () => {
+  await eigen('Dag A', { logs: [{ d: '', r: 90, rev: '', at: Date.now() }, { d: '2024-08-08', r: 70, rev: '', at: Date.now() + 1 }] });
+  await doe({ 'diary.csv': DAGBOEK + '2019-01-01,Dag A,1995,,3,,,2019-01-01\n' }); assert.deepEqual(logs('Dag A').sort(), [['2019-01-01', 90, ''], ['2024-08-08', 70, '']]);
+  // hier hoorde alles al ergens bij: het cijfer zonder datum blijft over. Een nieuwe kijkbeurt in een nieuwer bestand is een andere.
+  const een = DAGBOEK + '2019-01-01,Dag B,1995,,3,,,2019-01-01\n'; await eigen('Dag B', { logs: [{ d: '', r: 90, rev: '', at: Date.now() }, { d: '2019-01-01', r: 70, rev: '', at: Date.now() + 1 }] });
+  await doe({ 'diary.csv': een }); await doe({ 'diary.csv': een + '2025-01-04,Dag B,1995,,4,Yes,,2025-01-04\n' });
+  assert.deepEqual(logs('Dag B').sort(), [['', 90, ''], ['2019-01-01', 70, ''], ['2025-01-04', 80, '']]);
+});
+
 test('kijklijst zoals op Letterboxd: ook een film die je nog eens wilt zien, maar niet als je hem daarna in Fillem al zag', async () => {
   const lijst = { 'watchlist.csv': WKOP + ['Film Q', 'Film T', 'Film U'].map(n => `2024-01-01,${n},1995,`).join('\n') };
   await eigen('Film T', { logs: [{ d: '2024-02-02', r: 80, rev: '', at: 1 }] });   // na het toevoegen op Letterboxd gezien
-  await eigen('Film V', { watch: true, watchAt: 5 }); await eigen('Film W', { watch: true, watchAt: 5, logs: [{ d: '2020-01-01', r: 80, rev: '', at: 1 }] });
+  await eigen('Film V', { watch: true, watchAt: 5 }); await eigen('Film W', { watch: true, watchAt: Date.parse('2022-01-01'), logs: [{ d: '2020-01-01', r: 80, rev: '', at: 1 }] });   // W: om nog eens te zien
   const r = await doe({ ...lijst, 'diary.csv': csv(['Film Q', 'Film V', 'Film W'].map(n => ['2021-10-01', n, '1995', '', '4', '', '', '2021-10-01'])) });
   const op = n => store.films.get('m' + idVan(n)).watch;
   assert.deepEqual({ Q: op('Film Q'), T: op('Film T'), U: op('Film U'), V: op('Film V'), W: op('Film W') }, { Q: true, T: false, U: true, V: false, W: true });
   assert.equal(r.watch, 3, 'Q, U en W');
+});
+
+test('zelf op je kijklijst gezet om nog eens te zien: hij blijft staan als je hem volgens Letterboxd jaren geleden al zag', async () => {
+  for (const n of ['Lijst A', 'Lijst B', 'Lijst C']) await eigen(n, { rating: null, watch: true, watchAt: Date.parse('2024-06-01T18:00') });
+  await doe({ 'diary.csv': DAGBOEK + '2019-03-02,Lijst A,1979,,4,,,2019-03-01\n2024-06-09,Lijst B,1979,,4,,,2024-06-08\n', 'watched.csv': WKOP + '2019-03-01,Lijst C,1979,\n' });
+  const op = n => { const d = store.films.get('m' + idVan(n)); return [d.logs.length, d.watch, !!d.watchAt] };
+  assert.deepEqual([op('Lijst A'), op('Lijst B'), op('Lijst C')], [[1, true, true], [1, false, false], [1, true, true]], 'B zag je ná het toevoegen');
+  // al gezien, daarna op je kijklijst gezet, en volgens een nieuwer bestand zag je hem toen nog eens: dezelfde dag telt ook
+  const rij = '2019-03-02,Lijst D,1979,,4,,,2019-03-01\n2019-03-02,Lijst E,1979,,4,,,2019-03-01\n'; await doe({ 'diary.csv': DAGBOEK + rij });
+  for (const n of ['Lijst D', 'Lijst E']) await wijzig(n, d => { d.watch = true; d.watchAt = new Date(2024, 5, 1, 18).getTime() });
+  await doe({ 'diary.csv': DAGBOEK + rij + '2024-06-02,Lijst D,1979,,4,Yes,,2024-06-01\n' }); assert.deepEqual([op('Lijst D'), op('Lijst E')], [[2, false, false], [1, true, true]]);
+  // in Fillem gezien en dezelfde avond op je kijklijst gezet, voor nog een keer: een oude kijkbeurt uit het bestand verandert daar niets aan
+  await eigen('Lijst F', { watch: true, watchAt: new Date(2024, 5, 1, 23).getTime(), logs: [{ d: '2024-06-01', r: 80, rev: '', at: 1 }] });
+  await doe({ 'diary.csv': DAGBOEK + rij.replace('Lijst D', 'Lijst F') }); assert.deepEqual(op('Lijst F'), [2, true, true]);
+});
+
+test('de samenvatting telt als gezien alleen wat het bestand zelf als gezien noemt', async () => {
+  await eigen('Telling A', { logs: [{ d: '2020-01-01', r: 80, rev: '', at: 1 }] });
+  const r = await doe({ 'diary.csv': DAGBOEK + ['Telling B', 'Telling C', 'Telling D'].map(n => `2024-01-01,${n},1990,,4,,,2024-01-01`).join('\n') + '\n', 'watchlist.csv': WKOP + '2024-01-01,Telling A,1990,\n' });
+  assert.deepEqual([r.films, r.logs, r.watch], [3, 3, 1]);
+});
+
+test('vond TMDB een film eerst niet en later wel, dan staat hij er bij nog eens importeren niet twee keer', async () => {
+  // steeds een ander jaar: een zoekopdracht die al eens gedaan is, komt een kwartier lang uit het geheugen (core/tmdb/geheugen.js)
+  const bestand = (jaar, eerst = '') => ({ 'diary.csv': DAGBOEK + eerst + `2024-06-02,Eerst Onbekend,${jaar},,3,,,2024-06-01\n`, 'watchlist.csv': WKOP + `2024-06-02,Eerst Onbekend Ook,${jaar},\n` });
+  const van = () => store.films.all().filter(d => d.t.startsWith('Eerst Onbekend')).map(d => [d.t, d.custom, d.logs.length, d.watch]).sort();
+  zoekNep = () => []; try { await doe(bestand(1979)) } finally { zoekNep = null }
+  const eerst = van(); assert.deepEqual(eerst, [['Eerst Onbekend Ook', true, 0, true], ['Eerst Onbekend', true, 1, false]]);
+  const d = store.films.kopie(store.films.all().find(x => x.t === 'Eerst Onbekend')); d.logs[0].d = '2024-05-28'; await store.films.put(d);
+  await doe(bestand(1980)); assert.deepEqual(van(), eerst, 'ook niet als je de datum intussen verbeterde');
+  await doe(bestand(1981, '2024-01-01,Eerder,1979,,3,,,2024-01-01\n')); assert.deepEqual(van(), eerst, 'ook niet als de rijen verschoven');
+  // een eigen film die toevallig zo heet, is een andere film
+  await store.films.put({ key: 'm1800000000001', id: 1800000000001, t: 'Zelfde naam', custom: true, rating: null, watch: false, logs: [{ d: '2020-01-01', r: 80, rev: '', at: 1 }] });
+  await doe({ 'diary.csv': DAGBOEK + '2024-06-02,Zelfde naam,1979,,3,,,2020-01-01\n' }); assert.equal(store.films.get('m' + idVan('Zelfde naam')).logs.length, 1); assert.equal(store.films.get('m1800000000001').logs.length, 1);
+});
+
+test('twee eigen films met dezelfde titel: nog eens importeren maakt er geen vier van', async () => {
+  const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Nergens Tweeling,1950,,3,,,2024-06-01\n2024-06-02,Nergens Tweeling,2015,,4,,,2024-06-02\n' };
+  const van = () => store.films.all().filter(d => d.t === 'Nergens Tweeling').map(d => d.logs.map(l => [l.d, l.r, l.rev])).sort();
+  await doe(bestand); assert.deepEqual(van(), [[['2024-06-01', 60, '']], [['2024-06-02', 80, '']]]);
+  await doe({ ...bestand, 'reviews.csv': RKOP + '2024-06-02,Nergens Tweeling,2015,,4,,Van 2015,,2024-06-02\n' }); assert.deepEqual(van(), [[['2024-06-01', 60, '']], [['2024-06-02', 80, 'Van 2015']]]);
 });
 
 test('Letterboxd en TMDB schelen een jaar: dezelfde titel gaat voor een andere film uit het goede jaar', async () => {

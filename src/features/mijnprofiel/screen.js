@@ -61,6 +61,9 @@ export const formulierWaarden = () => ({
   gebruikersnaam: $('#pf-gebruikersnaam')?.value ?? '', weergavenaam: $('#pf-weergavenaam')?.value ?? '', bio: $('#pf-bio')?.value ?? ''
 });
 
+/** De rode melding onderaan weg, zonder opnieuw te tekenen. */
+export function zetFoutWeg() { const el = $('#pf-fout'); if (el) { el.hidden = true; el.textContent = '' } }
+
 /** Alleen de regel onder de gebruikersnaam bijwerken (niet het hele sheet: dan blijft het toetsenbord staan). */
 export function zetNaamStatus(status) {
   const el = $('#pf-naamstatus'); if (el) el.textContent = status ? t('mijnprofiel.status.' + status) : t('mijnprofiel.naamRegels');

@@ -1,6 +1,6 @@
 // Berichten in een gesprek of groepschat: tekst, een film, een stemming. Alleen tekenen (rekenen: gesprek-logic.js).
 import { esc } from '../../core/format.js';
-import { t, locale, fmtDatum } from '../../core/i18n/index.js';
+import { t, locale, fmtDatum, fmtKlok } from '../../core/i18n/index.js';
 import { docOf } from '../../core/films.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { avatar, persoonKleur } from '../../ui/avatar.js';
@@ -10,7 +10,6 @@ import { bigPoster, breedBeeld } from '../film/parts.js';
 import { meldKnop } from '../melden/screen.js';
 
 const tk = (k, v) => t('chat.' + k, v), DAG = 864e5;
-const klok = ms => fmtDatum(ms, { hour: '2-digit', minute: '2-digit' });
 const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 /** 'Vandaag', 'Gisteren', 'Zondag', en na een week '12 december' (in een ander jaar met het jaar erbij). */
 function dagTekst(ms) {
@@ -20,7 +19,7 @@ function dagTekst(ms) {
 }
 const tekstVan = b => esc(b.van.jij ? b.tekst : maskeer(b.tekst));
 /** Het stuk van een bericht dat je aantikt voor de tijd en wat je ermee kunt. */
-const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${klok(b.moment)}</span></button>`;
+const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${fmtKlok(b.moment)}</span></button>`;
 
 function filmHtml(b, open) {
   const titel = b.titel || t('ui.onbekendeFilm'), k = b.kijk, jij = b.van.jij;
@@ -40,7 +39,7 @@ const stemHtml = b => `<div class="gstem"><b>${esc(b.van.jij ? b.stem.vraag : ma
 function onder(b, open, gelezen, foutTekst) {
   const doen = b.status !== 'ok' ? '' : b.van.jij ? `<button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button>` : meldKnop({ soort: 'bericht', doel: b.id, wie: b.van.gebruikersnaam, klasse: '' });
   const uit = [];
-  if (open) uit.push(`<p class="bonder"><span aria-hidden="true">${klok(b.moment)}</span>${doen}</p>`);
+  if (open) uit.push(`<p class="bonder"><span aria-hidden="true">${fmtKlok(b.moment)}</span>${doen}</p>`);
   if (b.status === 'bezig') uit.push(`<p class="bonder">${tk('bezig')}</p>`);
   if (b.status === 'mislukt') uit.push(`<p class="bonder mis"><span>${foutTekst(b.fout)}</span><button data-bericht-opnieuw="${esc(b.id)}">${tk('opnieuwSturen')}</button><button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button></p>`);
   if (gelezen) uit.push(`<p class="bonder">${tk('gelezen')}</p>`);

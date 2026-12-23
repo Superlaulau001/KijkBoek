@@ -43,7 +43,7 @@ registerActions({
   lmake: () => show({ k: 'lmake' }),
   lnew: () => show({ k: 'lmake', id: topS().id }),
   lsave: listSave,
-  lren() { const d = topS(); d.ren = !d.ren; d.confirm = false; keepTop(); if (d.ren) focusLn() },
+  lren() { const d = topS(); d.ren = !d.ren; d.naam = undefined; d.confirm = false; keepTop(); if (d.ren) focusLn() },
   ledit() { const d = topS(); d.edit = !d.edit; d.confirm = false; keepTop() },
   ldel() {
     const d = topS(), L = listOf(d.lid); if (!L) return;
@@ -51,4 +51,6 @@ registerActions({
     deleteList(L); feedback('lijst-gewijzigd'); toast(t('lijsten.verwijderd', { naam: L.name })); back();
   }
 }, { account: 'lijst' });
+// wat je typt onthouden: komen er titels of posters binnen, dan tekent het venster opnieuw
+document.addEventListener('input', e => { const d = topS(); if (d && e.target?.id === 'ln') d.naam = e.target.value });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ln') { e.preventDefault(); listSave() } });

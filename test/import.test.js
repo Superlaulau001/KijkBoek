@@ -49,6 +49,26 @@ test('opmaak uit een Letterboxd-review: weg, en regeleinden blijven', () => {
   assert.equal(zonderOpmaak('5 < 6 en a > b, <onbekend> blijft'), '5 < 6 en a > b, <onbekend> blijft'); assert.equal(zonderOpmaak(undefined), '');
 });
 
+test('twee reviews bij dezelfde film: geen van beide raakt weg, in welke volgorde ze ook in het bestand staan', () => {
+  const dagboek = 'Date,Name,Year,Rating,Watched Date\n2024-01-06,Film,2020,4,2024-01-05\n', kop = 'Date,Name,Year,Rating,Review,Watched Date\n';
+  const los = '2024-03-10,Film,2020,3,Zonder datum,\n', met = '2024-01-06,Film,2020,4,Met datum,2024-01-05\n', van = f => collectFilms(f)[0].logs.map(l => [l.d, l.r, l.rev]);
+  const goed = [['2024-01-05', 80, 'Met datum'], ['2024-03-10', 60, 'Zonder datum']];
+  assert.deepEqual(van({ 'diary.csv': dagboek, 'reviews.csv': kop + met + los }), goed);
+  assert.deepEqual(van({ 'diary.csv': dagboek, 'reviews.csv': kop + los + met }), goed, 'vroeger kwamen er dan twee kijkbeurten op 5 januari');
+  // twee keer zonder datum, en alleen als gezien aangevinkt
+  assert.deepEqual(van({ 'watched.csv': 'Date,Name,Year\n2023-03-10,Film,2020\n', 'reviews.csv': kop + '2023-03-10,Film,2020,3,Review een,\n2024-01-06,Film,2020,4,Review twee,\n' }),
+    [['2023-03-10', 60, 'Review een'], ['2024-01-06', 80, 'Review twee']]);
+});
+
+test('een review zonder kijkdatum hoort bij de laatste kijkbeurt van vóór je hem schreef', () => {
+  const dagboek = 'Date,Name,Year,Rating,Watched Date\n2020-01-02,Film,2019,4,2020-01-01\n2024-05-06,Film,2019,5,2024-05-05\n', kop = 'Date,Name,Year,Rating,Review,Watched Date\n';
+  const van = reviews => collectFilms({ 'diary.csv': dagboek, 'reviews.csv': kop + reviews })[0].logs.map(l => [l.d, l.rev]);
+  assert.deepEqual(van('2024-06-01,Film,2019,5,Na de tweede keer,\n'), [['2020-01-01', ''], ['2024-05-05', 'Na de tweede keer']]);
+  assert.deepEqual(van('2020-02-01,Film,2019,4,Na de eerste keer,\n'), [['2020-01-01', 'Na de eerste keer'], ['2024-05-05', '']]);
+  assert.deepEqual(van('2024-05-06,Film,2019,5,Met datum,2024-05-05\n2024-06-01,Film,2019,5,Nog een,\n'), [['2020-01-01', 'Nog een'], ['2024-05-05', 'Met datum']], 'waar nog niets bij staat');
+  assert.deepEqual(van('2019-12-01,Film,2019,4,Voor de eerste keer,\n'), [['2020-01-01', ''], ['2024-05-05', ''], ['2019-12-01', 'Voor de eerste keer']], 'toen had je hem dus al gezien');
+});
+
 test('titels met alleen leestekens zijn verschillende films', () => {
   assert.deepEqual(collectFilms({ 'watched.csv': 'Date,Name,Year\n2024-01-01,...,2005\n2024-01-02,!!!,2005\n' }).map(x => x.name), ['...', '!!!']);
 });

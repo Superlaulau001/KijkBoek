@@ -6,12 +6,13 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendOntdek, haalOntdek, vergeetOntdek, beeldAdres } from '../../core/gedeeld/ontdek.js';
 import { iso, toDate } from '../../core/format.js';
 import { appDay } from '../../core/tijd.js';
+import { maakGeduld } from '../../core/geduld.js';
 import { lang, t } from '../../core/i18n/index.js';
 import { META, want } from '../../core/tmdb/meta.js';
 
 /** Minder filmhuizen dan dit is geen straat: dan nog niet tonen. */
 export const MIN_HUIZEN = 3;
-/** Na zo lang (ms) opnieuw ophalen als je Ontdek opent. Na een fout eerder. */
+/** Na zo lang (ms) opnieuw ophalen als je Ontdek opent. Na een fout eerder, en steeds een beetje later (core/geduld.js). */
 export const VERS_MS = 10 * 60e3, FOUT_MS = 60e3;
 
 export const echtAan = () => !!(flags.ontdekNieuw && flags.accounts && onthoudenAccount());
@@ -54,18 +55,18 @@ export function haal(vandaag = appDay()) {
 /** Een film die een maker noemt: de titel en het posterpad van TMDB, zodra die er zijn. */
 export function genoemd(id) { want(id, false); const m = META.get(id); return { titel: m?.t || '', pad: m?.p || '' } }
 
-let bezig = false, fout = 0;
+let bezig = false; const geduld = maakGeduld(FOUT_MS);
 /** Ophalen als er nog niets is of als het te oud is. anders() alleen als er iets veranderde. */
 export async function laadAlsNodig(anders, nu = Date.now()) {
-  if (bezig || !echtAan() || nu - (bekendOntdek()?.at || 0) < VERS_MS || nu - fout < FOUT_MS) return;
+  if (bezig || !echtAan() || nu - (bekendOntdek()?.at || 0) < VERS_MS || geduld.nog(nu)) return;
   bezig = true;
   const wie = onthoudenAccount()?.id, r = await haalOntdek();
-  bezig = false; fout = r.fout ? nu : 0;
+  bezig = false; if (r.fout) geduld.mis(nu); else geduld.goed();
   if (onthoudenAccount()?.id !== wie) return vergeetEcht();   // intussen uitgelogd
   if (r.anders) anders();
 }
-/** Mislukte de laatste keer? Dan straks nog eens (actions.js). */
-export const misGing = () => fout > 0;
-/** Weer internet: na een fout niet wachten. */
-export const probeerWeer = () => { fout = 0 };
-export function vergeetEcht() { fout = 0; vergeetOntdek() }
+/** Mislukte de laatste keer? Dan straks nog eens (actions.js), over nogWachten ms. */
+export const misGing = geduld.stuk, nogWachten = geduld.nog;
+/** Weer internet of terug in de app: na een fout niet wachten. */
+export const probeerWeer = geduld.goed;
+export function vergeetEcht() { geduld.goed(); vergeetOntdek() }

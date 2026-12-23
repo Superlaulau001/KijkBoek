@@ -14,7 +14,7 @@ export function drawAdd(desc) {
   openSheet(`<h3 class="mq">${t('film.toevoegenTitel')}</h3><div class="sub">${t('film.toevoegenSub')}</div>
   <label class="lab" for="nt">${t('film.titel')}</label><input class="field" id="nt" type="text" autocomplete="off" maxlength="${MAX_TITEL}" value="${esc((desc.titel || '').slice(0, MAX_TITEL))}" enterkeyhint="done">
   <div class="acts"><button class="btn pri" data-act="addsave">${t('film.toevoegen')}</button><button class="btn ghost" data-act="close">${t('film.annulerenKort')}</button></div>`);
-  setTimeout(() => { const i = $('#nt'); if (i) { i.focus({ preventScroll: true }); i.select() } }, 60);
+  setTimeout(() => { const i = $('#nt'); if (i && document.activeElement !== i) { i.focus({ preventScroll: true }); i.select() } }, 60);   // typte je al (het venster kreeg een andere maat), dan niet
 }
 
 /** Bewaar de nieuwe film en open hem. openFilm wordt meegegeven om een kringverwijzing te voorkomen. Een dubbeltik terwijl het bewaren loopt: één film. */

@@ -21,21 +21,22 @@ export const wijzig = () => bijWijziging();
  * Het gesprek in het geheugen (maakt een leeg als het er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen}
  * tot = tot welk volgnummer je alles van de server hebt. Je eigen net verstuurde bericht telt niet mee: daar kan er een van een ander vóór zitten.
  * sein = het laagste nummer waarvan een seintje kwam en dat je nog niet hebt. oud = de app was weg: ook wat er al stond opnieuw ophalen.
+ * weg = berichten die niet verstuurd leken en die je weghaalde: id → moet dat nog op de server.
  * loopt = de ronde die nu ophaalt, nogEens = daarna nog één. rij = het versturen, na elkaar. gelezenGemeld = tot waar je 'gelezen' doorgaf; gelezenWacht = tot waar dat nog moet.
  */
 export function gesprek(id) {
   const s = stand();
   if (!s.g.has(id)) s.g.set(id, { id, berichten: [], geladen: false, laadt: false, loopt: null, nogEens: false, meer: false, laadtMeer: false, fout: null, info: null,
-    tot: 0, sein: 0, oud: false, rij: Promise.resolve(), gelezenGemeld: 0, gelezenWacht: 0 });
+    tot: 0, sein: 0, oud: false, weg: new Map(), rij: Promise.resolve(), gelezenGemeld: 0, gelezenWacht: 0 });
   return s.g.get(id);
 }
 
 /** Op volgnummer; wat nog niet verstuurd is onderaan, in de volgorde waarin je het typte. */
 export const opVolgorde = lijst => lijst.sort((a, b) => (a.volgnr ?? Infinity) - (b.volgnr ?? Infinity) || a.moment - b.moment);
-/** Berichten van de server erbij: bestaande (zelfde id) vervangen, wachtende eigen berichten blijven onderaan. */
+/** Berichten van de server erbij: bestaande (zelfde id) vervangen, wachtende eigen berichten blijven onderaan. Wat jij al weghaalde komt niet terug met tekst en al. */
 export function voegToe(g, nieuw) {
   const opId = new Map(g.berichten.map(b => [b.id, b]));
-  for (const b of nieuw) opId.set(b.id, b);
+  for (const b of nieuw) opId.set(b.id, g.weg.has(b.id) ? { ...b, tekst: '', filmId: null, verwijderd: true } : b);
   g.berichten = opVolgorde([...opId.values()]);
 }
 /** Het hoogste volgnummer in deze berichten, en minstens min. */

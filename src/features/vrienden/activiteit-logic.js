@@ -1,11 +1,13 @@
 // Activiteit van vrienden (fase 2, blok S5, flags.vrienden): wat je vrienden kijken, op hun kijklijst zetten en aan
 // lijsten maken. Bovenop core/gedeeld/activiteit.js. Alleen in het geheugen, per account; na VERS_MS opnieuw ophalen
-// (de eerste pagina), 'Meer' haalt de volgende pagina erbij.
+// (zo ver als je al was), 'Meer' haalt de volgende pagina erbij.
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { lijstFilms, metPoster } from './echt-vormen.js';
-import { haalActiviteit } from '../../core/gedeeld/activiteit.js';
+import { haalActiviteit, PER_PAGINA } from '../../core/gedeeld/activiteit.js';
 
 export const VERS_MS = 60_000;
+/** Verversen gaat met zoveel tegelijk (meer geeft de server niet), en hooguit zoveel keer. */
+const VEEL = 50, KEREN = 10;
 
 const leeg = () => ({ van: null, items: [], meer: false, geladen: false, laadt: false, fout: null, op: 0 });
 let st = leeg();
@@ -31,10 +33,27 @@ export function activiteitStand() {
 }
 
 /**
- * Een verse eerste pagina, met daarachter wat je met 'Meer' al had opgehaald: anders viel de lijst onder je vinger terug tot tien items.
- * Sluiten ze niet op elkaar aan (er kwam meer dan een pagina bij), dan alleen de verse. Ook voor groepen. → {items, meer}
+ * Verversen gaat even ver terug als je met 'Meer' al was (zoveel items): ook verderop kan een vriend iets hebben weggehaald of verbeterd, en dat bleef anders staan
+ * zolang de app open was. haal({na, aantal}) geeft één pagina van de server. Ook voor groepen. → {ok, items, meer} of {fout}
+ */
+export async function vanafBoven(haal, zoveel) {
+  const items = [], al = new Set(); let r;
+  for (let keer = 0; keer < KEREN; keer++) {
+    const l = items[items.length - 1];
+    r = await haal({ na: l ? { id: l.id, moment: l._moment } : null, aantal: zoveel > PER_PAGINA ? VEEL : PER_PAGINA });
+    if (r.fout) return items.length ? { ok: true, items, meer: true } : r;   // halverwege mis: metRest houdt de rest zoals hij was
+    for (const a of r.items.map(naarItem)) if (!al.has(a.id)) { al.add(a.id); items.push(a) }
+    if (!r.meer || items.length >= zoveel) break;
+  }
+  return { ok: true, items, meer: r.meer };
+}
+
+/**
+ * Lukte het verversen maar half, of haalde je intussen nog een pagina op, dan komt achter het verse wat je al had: anders viel de lijst onder je vinger terug.
+ * Sluiten ze niet op elkaar aan (er kwam veel bij) of is er niets meer, dan alleen het verse. Ook voor groepen. → {items, meer}
  */
 export function metRest(vers, meer, oud) {
+  if (!meer || vers.length >= oud.items.length) return { items: vers, meer };
   const l = vers[vers.length - 1], i = l ? oud.items.findIndex(a => a.id === l.id && a._moment === l._moment) : -1;
   if (i < 0 || i === oud.items.length - 1) return { items: vers, meer };
   const al = new Set(vers.map(a => a.id));
@@ -42,18 +61,18 @@ export function metRest(vers, meer, oud) {
 }
 
 /**
- * De eerste pagina ophalen als die er nog niet is of ouder is dan VERS_MS (opnieuw: altijd; eerste: alleen als er nog niets is).
+ * Ophalen of verversen als dat langer geleden is dan VERS_MS (opnieuw: altijd; eerste: alleen als er nog niets is).
  * klaar() als het antwoord er is. Na een fout pas weer na VERS_MS of bij opnieuw, zodat een tab zonder internet niet blijft vragen.
  */
 export function laadActiviteit(klaar, { opnieuw = false, eerste = false } = {}) {
   const s = stand();
   if (s.laadt || (!opnieuw && s.op && (eerste || Date.now() - s.op < VERS_MS))) return;
   s.laadt = true; s.op = Date.now();
-  haalActiviteit().then(r => {
+  vanafBoven(haalActiviteit, s.items.length).then(r => {
     if (stand() !== s) return;   // intussen een ander account
     s.laadt = false;
     if (r.fout) s.fout = r.fout === 'niet-beschikbaar' ? null : r.fout;
-    else Object.assign(s, metRest(r.items.map(naarItem), r.meer, s), { fout: null });
+    else Object.assign(s, metRest(r.items, r.meer, s), { fout: null });
     if (!r.fout || r.fout === 'niet-beschikbaar') s.geladen = true;
     klaar();
   });
