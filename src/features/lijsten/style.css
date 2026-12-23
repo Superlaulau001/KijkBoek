@@ -14,7 +14,7 @@
 .lrow .t{flex:1;min-width:0}
 .lrow b{display:block;font-weight:600;font-size:var(--tekst-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow small{display:block;color:var(--mist);font-size:var(--tekst-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lrow .tg{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rand);display:grid;place-items:center;color:var(--doek);transition:background-color .15s,border-color .15s}
+.lrow .tg{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--kleur-rand);display:grid;place-items:center;color:var(--doek);transition:background-color .15s,border-color .15s}
 .lrow .tg svg{width:17px;height:17px}
 .lrow.on .tg{background:var(--kleur-balk);border-color:var(--kleur-balk);color:var(--kleur-op-balk)}
 .lnew{display:flex;gap:8px;margin-top:14px}.lnew .field{flex:1;min-width:0}.lnew .btn{width:auto;padding:12px 16px}

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync, existsSync, unlinkSync } from 'nod
 import { join, relative, sep } from 'node:path';
 import { WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { MIN_IOS } from './ios-native.mjs';
+import { dubbelGebruikt } from './css-variabelen.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -163,6 +164,12 @@ for (const p of walk(join(ROOT, 'supabase/functions')).filter(p => /\.(ts|js)$/.
     if (!/^\d+\.\d+\.\d+$/.test(versie || '')) fout(kort, 0, `${naam} heeft geen vaste versie (nu '${versie || 'geen'}'${hoort ? `, hoort ${hoort} te zijn` : ''})`);
     else if (hoort && versie !== hoort) fout(kort, 0, `${naam} staat op ${versie}, de app gebruikt ${hoort} (package-lock.json)`);
   }
+}
+
+// 10. Eén css-variabele is overal een kleur, of overal een maat. Anders verdwijnt er stil iets uit beeld (zie css-variabelen.mjs).
+for (const { naam, plekken } of dubbelGebruikt(bestanden.filter((p) => p.endsWith('.css')).map((p) => [p, readFileSync(join(ROOT, p), 'utf8')]))) {
+  const [kleur, maat] = ['kleur', 'maat'].map((soort) => plekken.find((p) => p.soort === soort));
+  fout(maat.pad, maat.regel, `${naam} is hier een maat, maar in ${kleur.pad}:${kleur.regel} een kleur: geef één van de twee een andere naam`);
 }
 
 // 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build, en in `npm run website:live`): dingen die alleen tijdens het bouwen mogen.
