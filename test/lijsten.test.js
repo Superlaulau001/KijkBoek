@@ -22,6 +22,18 @@ test('een eigen film die je verwijdert gaat uit alle lijsten; de rest blijft sta
   assert.deepEqual(L.lists().map(l => [l.name, inhoud(l)]).sort(), [['A', [1]], ['B', [2]]]);
 });
 
+test('lijsten uit een backup: je eigen lijst groeit, een onbekende krijgt een nieuw id (het oude kan van een ander account zijn)', async () => {
+  await store.films.putMany([film(1), film(2), film(3)]);
+  const eigen = crypto.randomUUID(), vreemd = crypto.randomUUID();
+  await store.lists.put({ id: eigen, name: 'Zomer', items: [{ id: 1, t: 'Film 1' }], upd: 1 });
+  const backup = [{ id: eigen, name: 'Zomer', items: [{ id: 1, t: 'Film 1' }, { id: 2, t: 'Film 2' }] }, { id: vreemd, name: 'Winter', items: [{ id: 3, t: 'Film 3' }] }];
+  assert.equal(L.mergeLists(structuredClone(backup)), 2); await rust();
+  const na = () => L.lists().map(l => [l.name, inhoud(l)]).sort(), id = n => L.lists().find(l => l.name === n).id;
+  assert.deepEqual(na(), [['Winter', [3]], ['Zomer', [1, 2]]]);
+  assert.equal(id('Zomer'), eigen); assert.notEqual(id('Winter'), vreemd);
+  L.mergeLists(structuredClone(backup)); await rust(); assert.deepEqual(na(), [['Winter', [3]], ['Zomer', [1, 2]]], 'nog eens terugzetten geeft niets dubbel');
+});
+
 test("'Mijn diensten' zegt pas 'niets' als van alle films bekend is waar ze staan", async () => {
   await store.films.putMany([film(1, { watch: true, logs: [] }), film(2, { watch: true, logs: [] }), film(3, { watch: true, logs: [], custom: true })]);
   const { T } = await import('../src/core/tmdb/client.js'); if (!T.key) T.key = 'proef';

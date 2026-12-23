@@ -1,7 +1,6 @@
 // Alleen voor de ontwikkelaar (flags.devBackup): backup maken en terugzetten, om gegevens tussen
 // testversies over te zetten. Gebruikers maken nooit zelf een backup (alles gaat straks via je account).
 import { store, REVIEW_MAX } from '../../core/store/index.js';
-import { isUuid } from '../../core/store/records.js';
 import { keyOf } from '../../core/films.js';
 import { toStep, today } from '../../core/format.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
@@ -24,10 +23,11 @@ export function validDoc(x) {
 /** Getal > 0 (tijdstip, cijfer), anders de reserve. Backups van buiten kunnen tekst of rommel bevatten. */
 const pos = (v, reserve) => (Number.isFinite(+v) && +v > 0 ? +v : reserve);
 
-/** Filmrecord uit een backup netjes maken (datums, sterren-stappen, lengtes). */
+/** Filmrecord uit een backup netjes maken (datums, sterren-stappen, lengtes). Een kijkbeurt houdt zijn id alleen als dit account hem al kent.
+ *  Een id uit het account van iemand anders weigert de server, en dan stopte de hele sync; zonder id maakt de store een nieuw. */
 export function cleanDoc(x) {
-  const id = typeof x.id === 'string' && /^\d+$/.test(x.id) ? +x.id : x.id;
-  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ ...(isUuid(l.id) ? { id: l.id } : {}), d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, REVIEW_MAX), at: pos(l.at, 0) })) : [];
+  const id = typeof x.id === 'string' && /^\d+$/.test(x.id) ? +x.id : x.id, bekend = new Set((store.films.get(keyOf(id))?.logs || []).map(l => l.id));
+  const logs = Array.isArray(x.logs) ? x.logs.filter(l => l && typeof l === 'object').map(l => ({ ...(bekend.has(l.id) ? { id: l.id } : {}), d: /^\d{4}-\d\d-\d\d$/.test(l.d) ? l.d : l.d === '' ? '' : today(), r: +l.r > 0 ? toStep(+l.r) : null, rev: String(l.rev || '').slice(0, REVIEW_MAX), at: pos(l.at, 0) })) : [];
   const rating = pos(x.rating, 0) ? toStep(+x.rating) : null;
   const upd = pos(x.upd, Date.now());
   const o = { key: keyOf(id), id, t: x.t.slice(0, 300), custom: !!x.custom, rating, watch: !!x.watch, watchAt: x.watch ? pos(x.watchAt, upd) : (pos(x.watchAt, 0) || undefined), logs, upd };

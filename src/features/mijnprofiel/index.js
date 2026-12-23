@@ -4,7 +4,7 @@
 import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, back, topS, keepTop } from '../../core/sheets.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -49,7 +49,7 @@ registerActions({
   },
   async profielCode() {
     const d = topS(); if (!d) return;
-    if (!d.codeBevestig) { d.codeBevestig = true; keepTop(); return }
+    if (!zeker(d, 'codeBevestig')) { keepTop(); return }
     d.codeBevestig = false;
     const r = await vernieuwCode();
     hertekenInstellingen();

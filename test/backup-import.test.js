@@ -64,6 +64,19 @@ test('cleanDoc: een lange review blijft heel bij het terugzetten (vroeger na 1.0
   assert.equal(cleanDoc({ id: 1, t: 'x', logs: [{ d: '2024-01-01', r: 80, rev, at: 1 }] }).logs[0].rev, rev);
 });
 
+test('kijkbeurten uit een backup: die van jou houden hun id, die van een ander account krijgen er een nieuw', async () => {
+  const eigen = store.films.get('m1').logs[0].id, vreemd = crypto.randomUUID(), upd = Date.now();
+  const films = [
+    { id: 1, t: 'Iron Man', upd: 8, logs: [{ id: eigen, d: '2026-12-01', r: 90, at: 1 }, { id: vreemd, d: '2026-12-02', r: 60, at: 2 }] },
+    { id: 77, t: 'Alleen bij de ander', upd, logs: [{ id: crypto.randomUUID(), d: '2026-11-01', r: 40, rev: 'Tja', at: 3 }] }
+  ];
+  assert.deepEqual(await importBackup(JSON.stringify({ films })), { ok: true, added: 1, updated: 1, lijsten: 0 });
+  const [a, b] = store.films.get('m1').logs, c = store.films.get('m77').logs[0];
+  assert.deepEqual([a.id, a.r, b.r], [eigen, 90, 60]); assert.notEqual(b.id, vreemd, 'de server weigert een id van een ander');
+  assert.notEqual(c.id, films[1].logs[0].id); assert.equal(c.rev, 'Tja');
+  await store.films.remove('m77');
+});
+
 test('goede backup: nieuwste wint, dubbele film één keer, fout in een onderdeel houdt de rest niet tegen', async () => {
   let gezien = 0;
   onBackupImport(() => { gezien++; throw new Error('kapot onderdeel') });

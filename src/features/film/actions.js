@@ -5,11 +5,10 @@ import { show, back, closeSheet } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { svg } from '../../ui/icon.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawKeep, redrawTools } from './screen.js';
-import { watchMsg } from './parts.js';
+import { watchMsg, zetWadd } from './parts.js';
 import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
 import { addSave } from './add.js';
@@ -31,7 +30,7 @@ registerAttrs({
   open: (b, e, v) => openFilm(+v || v),
   async wadd(b, e, v) {
     const d = await toggleWatchId(+v); if (!d) return;
-    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); b.classList.toggle('on', d.watch); b.innerHTML = svg(d.watch ? 'check' : 'plus', 2.4); if (S.tab !== 'browse') render();
+    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); zetWadd(b, !!d.watch); if (S.tab !== 'browse') render();
   },
   // een oudere kijkbeurt: tik op de datum toont of verbergt 'Aanpassen' en 'Verwijderen'
   kbOpen(b, e, v) { const c = cur(); if (!c) return; c.open = c.open === +v ? null : +v; c.confirm = null; drawKeep() },

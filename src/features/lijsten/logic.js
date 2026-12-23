@@ -63,14 +63,14 @@ function normList(L) {
   }
   return { id: String(L.id), name: String(L.name).slice(0, 60), items, at: L.at || Date.now(), upd: L.upd || Date.now() };
 }
-/** Lijsten samenvoegen (zelfde id of naam: films erbij). Geeft het aantal verwerkte lijsten. */
+/** Lijsten uit een backup erbij (zelfde id of naam: films erbij). Een lijst die dit account niet kent krijgt een nieuw id: het oude kan van een
+ *  ander account zijn, en dat weigert de server (zie cleanDoc in features/dev). Geeft het aantal verwerkte lijsten. */
 export function mergeLists(ls) {
   let n = 0; const changed = new Set();
   for (const raw of ls || []) {
     if (!raw || !raw.id || !raw.name || !Array.isArray(raw.items)) continue;
-    const L = normList(raw), zelfde = x => x.id === L.id || x.name.toLowerCase() === L.name.toLowerCase();
-    const ex = listOf(L.id) || sameName(L.name) || [...changed].find(zelfde);
-    if (ex) { for (const it of L.items) if (!inList(ex, it.id)) ex.items.push(it); changed.add(ex) } else changed.add(L); n++;
+    const L = normList(raw), ex = listOf(L.id) || sameName(L.name) || [...changed].find(x => x.name.toLowerCase() === L.name.toLowerCase());
+    if (ex) { for (const it of L.items) if (!inList(ex, it.id)) ex.items.push(it); changed.add(ex) } else { L.id = crypto.randomUUID(); changed.add(L) } n++;
   }
   if (n) { bewaar(store.lists.putMany([...changed])); touchLists() }
   return n;

@@ -89,7 +89,13 @@ export function personRow(e, sub) {
 /** Ronde knop + / ✓ op een filmkaart (data-wadd). */
 export function addwBtn(id) {
   const d = docOf(id), on = d && d.watch;
-  return `<button class="addw${on ? ' on' : ''}" data-wadd="${id}" aria-label="${on ? t('ui.opKijklijst') : t('ui.zetOpKijklijst')}">${svg(on ? 'check' : 'plus', 2.4)}</button>`;
+  return `<button class="addw${on ? ' on' : ''}" data-wadd="${id}" aria-label="${waddLabel(on)}">${svg(on ? 'check' : 'plus', 2.4)}</button>`;
+}
+const waddLabel = on => (on ? t('ui.opKijklijst') : t('ui.zetOpKijklijst'));
+/** De knop staat er al en de film ging op of van je kijklijst: teken en label mee (een filmtitel vóór het label blijft staan). */
+export function zetWadd(b, on) {
+  b.classList.toggle('on', on); b.innerHTML = svg(on ? 'check' : 'plus', 2.4);
+  b.setAttribute('aria-label', (b.getAttribute('aria-label') || '').replace(waddLabel(!on), waddLabel(on)));
 }
 
 /** Melding na kijklijst aan/uit: balk met 'Aan lijst toevoegen', of 'Van je kijklijst gehaald'. */

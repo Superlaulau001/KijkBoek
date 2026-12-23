@@ -1,5 +1,5 @@
 // Groepen: een stoel kiezen, de groepschat, een groep maken en het menu. Alles gaat via bron().
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, back, naar, closeSheet, topS, keepTop } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -54,7 +54,7 @@ registerActions({
   /** Eerste tik: uitleg; tweede tik: echt weg. */
   async groepVerlaat() {
     const d = open('groepMenu'); if (!d || d.bezig) return;
-    if (!d.zeker) { d.zeker = true; keepTop(); return }
+    if (!zeker(d, 'zeker')) { keepTop(); return }
     d.bezig = true; const r = await bron().verlaat(d.id); d.bezig = false;
     if (r.fout) return mis(r.fout);
     toast(t('groepen.verlaten')); closeSheet();

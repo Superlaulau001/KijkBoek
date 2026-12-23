@@ -98,7 +98,7 @@
   }
   const echt = window.fetch.bind(window);
   window.fetch = async (invoer, opt = {}) => {
-    const url = typeof invoer === 'string' ? invoer : invoer.url, u = new URL(url, location.href), methode = (opt.method || (invoer.method) || 'GET').toUpperCase();
+    const url = typeof invoer === 'string' ? invoer : invoer instanceof URL ? invoer.href : invoer.url, u = new URL(url, location.href), methode = (opt.method || (invoer.method) || 'GET').toUpperCase();
     if ((M.storing || M.offline) && /(supabase\.co|themoviedb\.org)$/.test(u.hostname)) { await slaap(M.offline ? 5 : 300); throw new TypeError('Load failed') }
     if (NV && /tmdb\.org$|themoviedb\.org$/.test(u.hostname)) return echt(invoer, opt);
     if (u.hostname === 'image.tmdb.org') { M.posters++; await slaap(15 + Math.random() * 60); return poster() }
