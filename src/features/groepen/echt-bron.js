@@ -8,7 +8,7 @@ import * as G from '../../core/gedeeld/groepen.js';
 import * as C from '../chat/logic.js';
 import { naarItem, metRest, vanafBoven } from '../vrienden/activiteit-logic.js';
 import { kijkt, ververs } from '../vrienden/kijkt.js';
-import { persoonVan, activiteitVan, rijVan } from '../vrienden/echt-vormen.js';
+import { persoonVan, activiteitVan, kent, rijVan } from '../vrienden/echt-vormen.js';
 import { ikPersoon } from '../vrienden/ik.js';
 import { zaalVan } from './logic.js';
 
@@ -83,7 +83,7 @@ const jijBent = naam => !!naam && bekendProfiel()?.gebruikersnaam === naam;
 const doener = (g, a) => { const l = g.leden?.find(p => p.gebruikersnaam === a.gebruikersnaam); return l ? lid(l) : jijBent(a.gebruikersnaam) ? ikPersoon() : persoonVan(a) };
 const item = (g, a) => ({ ...activiteitVan(a), wie: doener(g, a) });
 /** Van jezelf alleen wat je zag, zoals in het voorbeeld: je kijklijst en lijsten ken je al. */
-const itemsVan = g => g.items.map(a => item(g, a)).filter(a => !a.wie.jij || a.soort === 'gezien');
+const itemsVan = g => g.items.filter(kent).map(a => item(g, a)).filter(a => !a.wie.jij || a.soort === 'gezien');
 
 /** De gezichten op een rij of kaart, zolang de ledenlijst er nog niet is. */
 const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ? ikPersoon() : persoonVan(p)));

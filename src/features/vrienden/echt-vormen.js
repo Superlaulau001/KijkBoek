@@ -22,6 +22,8 @@ export function persoonVan({ gebruikersnaam, weergavenaam, status = null, zonder
 }
 
 const SOORT = { kijkbeurt: 'gezien', kijklijst: 'wilZien', lijst: 'lijst' };
+/** Kan deze versie van de app dit item laten zien? Een nieuwere versie kan er soorten bij hebben: die slaan we over. */
+export const kent = a => a.soort in SOORT;
 /** a = een item van activiteit-logic (naarItem). moment = wanneer hij het invulde (de volgorde), gezienOp = wanneer hij keek (wat er staat). */
 export const activiteitVan = a => ({
   id: a.id, soort: SOORT[a.soort] || a.soort, wie: persoonVan({ ...a, status: 'vrienden' }), moment: a.moment, gezienOp: a.soort === 'kijkbeurt' ? opDag(a.d, a.moment) : a.moment,

@@ -20,7 +20,7 @@ export function voorproef(b, inGroep) {
   if (b.verwijderd || b.verborgen) return met(tk(b.verwijderd ? 'verwijderd' : 'verborgen'));
   if (b.stem) return b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag);
   if (b.filmId != null && !b.tekst) return wie ? tk('naamStuurde', { naam: wie, t: b.titel }) : tk('stuurdeFilm', { t: b.titel });
-  return met(tekst(b));
+  return met(b.tekst ? tekst(b) : tk('onbekend'));   // onbekend: een soort bericht van een nieuwere versie van de app
 }
 
 const naamVan = l => (l.groep ? maskeer(l.groep.naam) : l.met.naam);

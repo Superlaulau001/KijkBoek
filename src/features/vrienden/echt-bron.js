@@ -12,7 +12,7 @@ import { vriendenOnder, vergeetOnder, vergeetMislukt } from '../reviews/logic.js
 import * as G from '../groepen/echt-bron.js';
 import { kijkt, ververs } from './kijkt.js';
 import { JIJ } from './ik.js';
-import { WEG, persoonVan, activiteitVan, reviewVan, lijstVorm, gezienVan, kijklijstVan, reviewUitProfiel, berichtVan, rijVan, gelezenMoment } from './echt-vormen.js';
+import { WEG, persoonVan, activiteitVan, kent, reviewVan, lijstVorm, gezienVan, kijklijstVan, reviewUitProfiel, berichtVan, rijVan, gelezenMoment } from './echt-vormen.js';
 
 export const voorbeeld = false;
 /** Welke delen er zijn. */
@@ -48,7 +48,7 @@ export function activiteiten() {
   A.laadActiviteit(klaar, ververs());
   // alleen van wie nu je vriend is: van iemand die je blokkeerde of die jou ontvriendde, kan er nog iets in het geheugen staan
   const s = A.activiteitStand(), ids = new Set(v.lijst.map(p => p.id));
-  return { ...s, items: s.items.filter(a => ids.has(a.gebruikersnaam)).map(activiteitVan) };
+  return { ...s, items: s.items.filter(a => ids.has(a.gebruikersnaam) && kent(a)).map(activiteitVan) };
 }
 
 const rij = g => (g.soort === 'groep' ? G.groepRij(g) : rijVan(g, met(g)));

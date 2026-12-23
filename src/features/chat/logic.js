@@ -105,6 +105,11 @@ async function haalRondes(g, s) {
     } while (g.nogEens);
   } finally { g.loopt = null; g.laadt = false }
 }
+/** Alles wat van de server kwam vergeten, zodat het opnieuw geladen wordt. Wat je nog niet verstuurde, blijft. */
+const vergeetGeladen = g => Object.assign(g, { berichten: g.berichten.filter(b => b.volgnr == null), geladen: false, tot: 0, gelezenGemeld: 0 });
+/** Heeft de server minder dan wij, of een ander bericht met hetzelfde nummer? Dan is hij teruggezet naar een backup, of verwijderde iemand zijn account. */
+const klopt = (g, rijen) => { const nr = new Map(g.berichten.map(b => [b.volgnr, b.id])); return hoogste(rijen, 0) >= g.tot && rijen.every(b => (nr.get(b.volgnr) ?? b.id) === b.id) };
+
 /** Eén ronde. → false als er intussen een ander account is */
 async function haalRonde(g, s) {
   const id = g.id;
@@ -114,6 +119,7 @@ async function haalRonde(g, s) {
   if (!g.geladen || oud) {
     r = await haalBerichten(id); if (stand() !== s) return false;
     if (!r.fout) {
+      if (g.geladen && !klopt(g, r.berichten)) { vergeetGeladen(g); g.nogEens = true }   // anders bleef staan wat er niet meer is, en zag je het nieuwe niet
       bij = !g.geladen || !r.meer || r.berichten[0].volgnr <= g.tot;   // anders kwam er meer dan een pagina bij: hieronder de rest
       if (!g.geladen) { g.meer = r.meer; g.geladen = true }
       voegToe(g, r.berichten); if (bij) g.tot = hoogste(r.berichten, g.tot);
@@ -198,7 +204,7 @@ export function werkBij(open) {
 }
 /** Na (de)blokkeren zie je in een groep iets anders van die persoon: berichten en lijst opnieuw van de server (wat je nog niet verstuurde blijft). */
 export function groepenVers() {
-  for (const g of stand().g.values()) if (g.info?.soort === 'groep') Object.assign(g, { berichten: g.berichten.filter(b => b.volgnr == null), geladen: false, tot: 0, gelezenGemeld: 0 });
+  for (const g of stand().g.values()) if (g.info?.soort === 'groep') vergeetGeladen(g);
   laadGesprekken({ opnieuw: true });
 }
 

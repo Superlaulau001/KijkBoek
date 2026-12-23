@@ -273,6 +273,17 @@ test('terug in de app: wat intussen verwijderd is staat er niet meer, en er zit 
   assert.deepEqual(nummers(), Array.from({ length: n }, (_, i) => i + 1));
 });
 
+test('de server is teruggezet naar een backup terwijl het gesprek openstaat: wat er niet meer is verdwijnt, en nieuwe berichten zie je gewoon', async () => {
+  const teksten = () => L.berichtenStand(G).berichten.map(b => (b.volgnr ?? '-') + ':' + b.tekst), terug = (s, n) => { s.db.berichten = s.db.berichten.slice(0, n); s.db.volgnr = n; s.db.gelezen = Math.min(s.db.gelezen, n) };
+  const s = opnieuw({ aantal: 10 }); await L.laadGesprekken(); await L.laadBerichten(G); await L.markeerGelezen(G); assert.equal(s.db.gelezen, 10);
+  s.db.storing = 1; await L.stuur(G, { tekst: 'nog niet weg' });   // staat klaar om te versturen
+  terug(s, 5); L.werkBij(G); await wacht(10); assert.deepEqual(teksten(), ['1:bericht 1', '2:bericht 2', '3:bericht 3', '4:bericht 4', '5:bericht 5', '-:nog niet weg']);
+  s.nieuw('n6', false, 'nieuw na de backup'); L.opSein({ soort: 'bericht', gesprek: G, volgnr: 6 }); await wacht(10);
+  assert.ok(teksten().includes('6:nieuw na de backup')); await L.markeerGelezen(G); assert.equal(s.db.gelezen, 6, 'en als gelezen gemeld');
+  terug(s, 4); for (const i of [5, 6, 7]) s.nieuw('t' + i, false, 'anders ' + i);   // er kwam meteen weer evenveel bij: dezelfde nummers, andere berichten
+  L.werkBij(G); await wacht(10); assert.deepEqual(teksten().slice(3, 7), ['4:bericht 4', '5:anders 5', '6:anders 6', '7:anders 7']);
+});
+
 test('verwijderd terwijl het gesprek nog laadt: de tekst die al onderweg was, blijft niet staan', async () => {
   const s = opnieuw({ aantal: 3 }), vast = houdVast(s, 'berichten'), bezig = L.laadBerichten(G); await vast.klaar;
   s.db.berichten[2].verwijderd = true; sein(3, 'verwijderd'); vast.los(); await bezig;

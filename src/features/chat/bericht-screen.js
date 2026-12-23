@@ -51,6 +51,7 @@ function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst }
   let html;
   if (b.verwijderd || b.verborgen) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
   else html = (b.stem ? stemHtml(b) : '') + (b.filmId != null ? filmHtml(b, aan) : '') + (b.tekst ? tik(b, aan, 'gbub', tekstVan(b)) : '');
+  html ||= `<p class="gbub weg">${tk('onbekend')}</p>`;   // een soort bericht van een nieuwere versie van de app
   const wie = jij ? `<span class="vo">${t('vrienden.ik')}</span>` : groep && eerste ? `<b class="gwie" style="--c:${persoonKleur(b.van)}">${esc(b.van.naam)}</b>` : `<span class="vo">${esc(b.van.naam)}</span>`;
   const teken = !groep || jij ? '' : laatste ? avatar(b.van.naam, b.van.id, { maat: 28 }) : '<span class="gplek"></span>';
   return `<li class="gb${jij ? ' jij' : ''}${eerste ? ' eerst' : ''}${laatste ? ' eind' : ''}${b.stem || b.filmId != null ? ' breed' : ''}">${teken}<div>${wie}${html}${onder(b, aan, gelezen === b.id, foutTekst)}</div></li>`;

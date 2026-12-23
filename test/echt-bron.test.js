@@ -34,7 +34,8 @@ const act = (i, uit) => ({ soort: 'kijkbeurt', id: 'a' + i, gebruikersnaam: 'mil
 
 const antwoord = {
   vrienden: () => [mens('milan', 'vrienden', '2024-03-09T00:00:00Z'), mens('bo', 'vrienden', '2025-01-01T00:00:00Z'), mens('isa', 'binnen'), mens('omar', 'verstuurd')],
-  activiteit: () => [act(1, { rev: 'Mooi hoor' }), act(2, { soort: 'kijklijst', film_id: 2, film_key: 'm2', r: null, d: null }),
+  activiteit: () => [act(0, { soort: 'festival', film_id: null, r: null }), act(1, { rev: 'Mooi hoor' }),   // de eerste: van een nieuwere versie van de app
+     act(2, { soort: 'kijklijst', film_id: 2, film_key: 'm2', r: null, d: null }),
     act(3, { soort: 'lijst', film_id: null, film_key: null, r: null, lijst_naam: 'Zondag', lijst_aantal: 5, lijst_items: [{ id: 1 }, { id: 2 }] }), act(4, { film_id: 200000000001, custom: true, t: 'Zijn film' })],
   gesprekken: () => [gesprekRij, { ...gesprekRij, id: 'g2', gebruikersnaam: null, weergavenaam: null, kan_sturen: false, ongelezen: 0, laatste_film_id: null, laatste_tekst: null, laatste_verwijderd: true }],
   berichten: a => (a.na_volgnr == null ? [bericht(1, true), bericht(2, false), bericht(3, false, { tekst: null, film_id: 1 })] : []),

@@ -35,7 +35,8 @@ const kijk = (id, wie, n, film = 1, uit = {}) => ({ soort: 'kijkbeurt', id, ...m
 let lijst = [{ ...basis, id: G, naam: 'Filmclub', ongelezen: 2, laatste_volgnr: 9, laatste_van_mij: false, laatste_tekst: 'Hoi', laatste_verwijderd: false, laatste_verborgen: false, laatste_van: 'milan', laatste_van_naam: 'Milan', laatste_moment: dag(20) },
   { ...basis, id: LEEG, naam: 'Nieuw', leden: 2, gezichten: gezicht.slice(0, 2), laatste_moment: dag(19) }];
 let kent = true, stuk = null; const vragen = [];
-const gedaan = [kijk('k2', 'milan', 12, 2), { ...kijk('w1', 'anna', 11), soort: 'kijklijst' }, kijk('k1', 'anna', 10), ...Array.from({ length: 27 }, (_, i) => kijk('v' + i, 'vera', 5)), kijk('oud', 'vera', 2)];
+const gedaan = [kijk('k2', 'milan', 12, 2), { ...kijk('w1', 'anna', 11), soort: 'kijklijst' }, kijk('k1', 'anna', 10), ...Array.from({ length: 27 }, (_, i) => kijk('v' + i, 'vera', 5)), 
+  { ...kijk('nieuw', 'milan', 3), soort: 'festival' }, kijk('oud', 'vera', 2)];   // festival: van een nieuwere versie van de app, die slaan we over
 const antwoord = {
   gesprekken: () => lijst, vrienden: () => [{ ...m('milan'), status: 'vrienden', sinds: dag(1) }],
   mijn_groepen: () => (kent ? [] : { code: 'PGRST202', fout: 'onbekend' }),
