@@ -28,8 +28,8 @@ export function maakOvernemen({ wie, inRij, laden, elders, versturen }) {
       if (await neemOver(n.ids, wie())) elders();
       n.standen.forEach(verwerkt);
     }).catch(e => console.warn('Overnemen uit een ander tabblad mislukt:', e));
-    // dat tabblad verstuurt het zelf; is het intussen gesloten, dan doen wij het
-    clearTimeout(vangnet); vangnet = setTimeout(versturen, VANGNET.ms); vangnet.unref?.();
+    // dat tabblad verstuurt het zelf; is het intussen gesloten, dan doen wij het. In de rij: pas kijken als het overnemen klaar is
+    clearTimeout(vangnet); vangnet = setTimeout(() => inRij(async () => versturen()).catch(() => {}), VANGNET.ms); vangnet.unref?.();
   }
 
   /** Stond dit tabblad stil (op de achtergrond, of terug met de vorige-knop) terwijl een ander schreef? Dan alles opnieuw lezen. */

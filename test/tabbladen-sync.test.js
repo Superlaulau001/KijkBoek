@@ -145,8 +145,19 @@ test('duurt het in het andere tabblad te lang, dan niet eeuwig wachten', async (
   los(); await pa; assert.equal(a.store.status().nietVerstuurd, 0);
 });
 
+test('het vangnet kijkt pas of er iets te versturen is als het overnemen klaar is', async () => {
+  const { maakOvernemen, VANGNET } = await import('../src/core/store/overnemen.js'), was = VANGNET.ms, gebeurd = []; let rij = Promise.resolve(), klaar;
+  const { bijNieuws } = maakOvernemen({
+    wie: () => 'ik', inRij: fn => (rij = rij.then(fn)), elders() { }, versturen: () => gebeurd.push('gekeken'),
+    laden: () => new Promise(r => { klaar = () => { gebeurd.push('overgenomen'); r() } })   // een druk toestel: lezen duurt langer dan het vangnet
+  });
+  VANGNET.ms = 0; bijNieuws({ ids: null, stand: 1 }); await rust(); VANGNET.ms = was;
+  assert.deepEqual(gebeurd, [], 'nog niet gekeken: dan was er niets te zien, en bleef de wijziging liggen');
+  klaar(); await tot(() => gebeurd.length === 2); assert.deepEqual(gebeurd, ['overgenomen', 'gekeken']);
+});
+
 test('A gaat dicht vlak na het bewaren: B verstuurt het', async () => {
-  const b = await open(), a = await open(); (await b.module('core/store/overnemen.js')).VANGNET.ms = 20;
+  const b = await open(), a = await open(); (await b.module('core/store/overnemen.js')).VANGNET.ms = 0;
   a.stop(); await a.store.films.put(film(4));
   await tot(() => b.store.films.has('m4')); assert.equal(b.store.status().nietVerstuurd, 2, 'film en kijkbeurt staan nog klaar');
   await tot(() => opServer('films', r => r.key === 'm4'), 'B verstuurt het', 4000);
