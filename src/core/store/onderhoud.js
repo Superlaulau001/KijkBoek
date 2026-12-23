@@ -1,37 +1,52 @@
 // Opruimwerk van core/store rond accounts (apart gezet zodat store/index.js klein blijft). Alleen index.js gebruikt dit.
 // - Records van andere accounts op dit toestel (sessie kwijt, daarna logde een ander in): weg als alles verstuurd is. Hun kopie dan ook.
+//   Logt er niemand in, dan pas na 30 dagen: wie zijn account op een ander toestel verwijderde, komt hier niet meer terug.
 // - De kopie van vóór het overzetten (kopie.js): na 30 dagen, of bij uitloggen meteen, als het account genoeg heeft.
 // - Wijzigingen die de server blijvend weigert: op verzoek weggooien, daarna haalt de sync de serverversie op.
 import { VOLGORDE, TABELLEN } from './servervorm.js';
 import { LOKAAL } from '../auth/local.js';
-import { wisCursors } from './accountopslag.js';
+import { onthoudenAccount } from '../auth/index.js';
+import { wisCursors, syncCursors } from './accountopslag.js';
 import { leesKopie, wisKopie } from './kopie.js';
 import { kopieBesluit, kopieBijUitloggen, tel } from './adopt.js';
+import { nogOpen, inGat } from './teruggezet.js';
+
+export const VERLATEN_DAGEN = 30;
 
 /**
  * Welke records van andere accounts (niet `huidig`, niet de lokale films) mogen weg? Een account met iets dat nog niet
  * verstuurd is (dirty), blijft helemaal staan: dat gaat mee als dat account weer inlogt. Puur.
- * per = {store: [records]} → {weg: {store: [ids]}, accounts: [ids die weg gaan], blijft: [ids die blijven]}
+ * per = {store: [records]}, houd(record) = nog een reden om te blijven → {weg: {store: [ids]}, accounts: [ids die weg gaan], blijft: [ids die blijven]}
  */
-export function andereAccounts(per, huidig) {
+export function andereAccounts(per, huidig, houd = () => false) {
   const ander = r => r.user_id !== huidig && r.user_id !== LOKAAL.id;
   const vuil = new Set(), alle = new Set();
-  for (const s of VOLGORDE) for (const r of per[s] || []) if (ander(r)) { alle.add(r.user_id); if (r.dirty) vuil.add(r.user_id) }
+  for (const s of VOLGORDE) for (const r of per[s] || []) if (ander(r)) { alle.add(r.user_id); if (r.dirty || houd(r)) vuil.add(r.user_id) }
   const weg = Object.fromEntries(VOLGORDE.map(s => [s, (per[s] || []).filter(r => ander(r) && !vuil.has(r.user_id)).map(r => r.id)]));
   return { weg, accounts: [...alle].filter(id => !vuil.has(id)), blijft: [...vuil] };
 }
 
-/** andereAccounts op het toestel uitvoeren (local = store/local.js), ook hun sync-cursors. In de schrijfrij aanroepen. */
-export async function ruimAndereAccountsOp(local, huidig) {
-  if (!huidig || huidig === LOKAAL.id) return { accounts: [], blijft: [] };
-  const per = {};
+/**
+ * andereAccounts op het toestel uitvoeren (local = store/local.js), ook hun sync-cursors. In de schrijfrij aanroepen. Is er niemand ingelogd (huidig is de
+ * lokale gebruiker), dan blijft een account waar dit toestel de laatste 30 dagen nog iets van ophaalde. merk = de rij 'teruggezet' (server.js): is de
+ * server iets kwijt dat hier nog staat, dan blijft dat account ook, want dit kan de enige kopie zijn.
+ */
+export async function ruimAndereAccountsOp(local, huidig, merk = null, nu = Date.now()) {
+  const niemand = !huidig || huidig === LOKAAL.id, per = {}, stand = new Map(), elders = (onthoudenAccount() || {}).id;   // elders: net ingelogd in een ander tabblad
+  const van1 = id => {
+    if (!stand.has(id)) {
+      const c = syncCursors(id), gezien = Math.max(0, ...VOLGORDE.map(s => c.get(TABELLEN[s])).map(x => (x && (x.gesynct || Date.parse(x.at))) || 0));
+      stand.set(id, { g: nogOpen(merk, c), recent: niemand && nu - gezien < VERLATEN_DAGEN * 864e5 });
+    }
+    return stand.get(id);
+  };
   for (const s of VOLGORDE) per[s] = await local.alleRecords(s);
-  const { weg, accounts, blijft } = andereAccounts(per, huidig);
+  const { weg, accounts, blijft } = andereAccounts(per, huidig, r => r.user_id === elders || van1(r.user_id).recent || inGat(r, van1(r.user_id).g));
   const van = id => Object.fromEntries(VOLGORDE.map(s => [s, per[s].filter(r => r.user_id === id)]));
   for (const id of accounts) await ruimKopieOp(id, tel(van(id)), { uitloggen: true });
-  await local.verwijder(weg);
+  if (accounts.length) await local.verwijder(weg);
   accounts.forEach(id => wisCursors(id));
-  if (blijft.length) console.warn('Records van een ander account blijven staan: nog niet verstuurd.', blijft.length);
+  if (blijft.length && !niemand) console.warn('Records van een ander account blijven staan: nog niet (allemaal) verstuurd.', blijft.length);
   return { accounts, blijft };
 }
 

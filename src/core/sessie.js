@@ -121,6 +121,12 @@ async function sessieKlopt(account) {
   return !(s && typeof s === 'object' && s.id && s.id !== account.id);
 }
 
+/** Wat er van andere accounts nog op dit toestel staat, weg (store/onderhoud.js). Eerst vragen of de server is teruggezet naar een backup: dan is dit misschien
+ *  de enige kopie. Lukt dat niet (geen internet), dan een volgende keer. */
+async function ruimAnderen() {
+  try { await store.ruimAndereAccountsOp(await naarServer(sb.geefClient()).teruggezet?.()) } catch (e) { console.warn('Andere accounts opruimen mislukt:', e) }
+}
+
 /** Bij het opstarten, na store.init(). Zonder flags.accounts: niets. Tests geven een nep-Supabase en nep-server mee. */
 export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
@@ -132,7 +138,7 @@ export async function startSessie({ laad = supabase, server } = {}) {
   sb.bijAfgemeld(() => alsWakker(afgemeld));
   if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
   for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
-  if (!a) return isBezoeker() ? undefined : toonPoort({ bericht: neemBericht() });
+  if (!a) { ruimAnderen(); return isBezoeker() ? undefined : toonPoort({ bericht: neemBericht() }) }
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (!(await sessieKlopt(a))) return afgemeld();
@@ -149,7 +155,7 @@ export async function naInloggen(account) {
   zelfUit = false; sb ||= await supabase();   // je keek rond en was eerst offline: dan lukte dat bij het opstarten niet
   onthoudDit(account);
   await koppel(account);
-  await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
+  await ruimAnderen();
   if (ander) await beginOpnieuw();
 }
 
@@ -163,7 +169,8 @@ export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
 export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : UITLOG_WACHT_MS } = {}) {
   await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
   let hangt = zekerOffline();
-  if (store.status().nietVerstuurd && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+  // Is de laatste hele ronde al even geleden, dan ook als alles verstuurd lijkt: is de server teruggezet naar een backup, dan staat het laatste alleen nog hier.
+  if ((store.status().nietVerstuurd || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
     hangt = await binnenTijd(store.syncNu(), wacht) === 'te-laat'; await store.bijwerken();
   }
   const n = store.status().nietVerstuurd;

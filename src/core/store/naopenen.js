@@ -5,7 +5,7 @@
 //   dit haalde de sync alleen op wat nieuwer is, en bleven je andere films weg.
 import { VOLGORDE, SLEUTEL } from './servervorm.js';
 import { voorkeurSamen } from './samenvoegen.js';
-import { vergeetCursors, wisReserveCursors } from './accountopslag.js';
+import { vergeetCursors, heeftReserveCursors, wisReserveCursors } from './accountopslag.js';
 import { nu } from './records.js';
 
 const nieuwste = (a, b) => ((a.updated_at || '') > (b.updated_at || '') ? a : b);
@@ -39,6 +39,8 @@ export function uitReserve(reserve, toestel, ts = nu()) {
 export async function naOpenen(local) {
   if (local.isNieuw()) vergeetCursors();
   const reserve = local.leesReserve(); if (!reserve) return;
+  // Een reserve van versie 13.18 of ouder schoof de cursor van IndexedDB mee op: wat daar toen binnenkwam, mist hier. Dan één keer alles ophalen.
+  if (!heeftReserveCursors()) vergeetCursors();
   if (VOLGORDE.some(s => reserve[s].some(r => r.dirty))) {
     const toestel = {}; for (const s of VOLGORDE) toestel[s] = await local.alleRecords(s);
     await local.schrijf(uitReserve(reserve, toestel));

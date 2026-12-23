@@ -116,6 +116,30 @@ test('onblocked: melding en wachten tot het oude tabblad dicht is', async () => 
   assert.equal((await local.alleRecords('films_v3')).length, 2);
 });
 
+/** Zoals een nieuwere versie van de app: de database een versie hoger. weg = een store die hij weggooit. */
+async function nieuwereApp(weg) {
+  const r = indexedDB.open('kijkboek', 9);
+  r.onupgradeneeded = () => { r.result.createObjectStore('iets_nieuws', { keyPath: 'id' }); if (weg) r.result.deleteObjectStore(weg) };
+  (await req(r)).close();
+}
+test('de database is al van een nieuwere versie (de website is teruggezet): je films staan er gewoon, ook als de verbinding wegvalt', async () => {
+  assert.equal(await local.open({ user_id: 'lokaal' }), 'ok');
+  await nieuwereApp();
+  assert.equal(await local.open({ user_id: 'lokaal' }), 'ok', 'niet de lege reserve');
+  assert.equal((await local.alleRecords('films_v3')).length, 2);
+  await nieuwereAppNogEens();   // onze verbinding gaat dicht; daarna opent hij zelf weer
+  await local.schrijf({ films_v3: [{ id: 'n', user_id: 'lokaal', key: 'm9', film_id: 9, dirty: 1 }] });
+  assert.equal((await local.alleRecords('films_v3')).length, 3);
+  assert.equal(await local.open({ user_id: 'lokaal' }), 'ok'); assert.equal((await local.alleRecords('films_v3')).length, 3, 'niet nog eens omgezet');
+});
+async function nieuwereAppNogEens() { (await req(indexedDB.open('kijkboek', 10))).close() }
+
+test('mist er in die nieuwere database iets dat deze versie nodig heeft, dan niet openen', async () => {
+  assert.equal(await local.open({ user_id: 'lokaal' }), 'ok');
+  await nieuwereApp('lists');
+  assert.notEqual(await local.open({ user_id: 'lokaal' }), 'ok');
+});
+
 test('onversionchange: de eigen verbinding gaat dicht als een nieuwere versie wil openen', async () => {
   await local.open({ user_id: 'lokaal' });
   let geblokkeerd = false;

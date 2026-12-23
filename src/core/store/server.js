@@ -13,7 +13,7 @@ function gooi(error, wat) {
   e.code = error.code; e.status = error.status; throw e;
 }
 
-/** client = createClient(…) van @supabase/supabase-js. → { stuur, haal, stand, wisAlles } zoals sync.js en core/sessie ze verwachten. */
+/** client = createClient(…) van @supabase/supabase-js. → { stuur, haal, stand, teruggezet, wisAlles } zoals sync.js en core/sessie ze verwachten. */
 export function maakServer(client) {
   return {
     /** gewist_op van dit account (migratie 2), of null. */
@@ -21,6 +21,12 @@ export function maakServer(client) {
       const { data, error } = await client.from('account_stand').select('gewist_op').maybeSingle();
       if (error) gooi(error, 'Ophalen van account_stand');
       return (data && data.gewist_op) || null;
+    },
+    /** Is de database teruggezet naar een backup? → de rij 'teruggezet' uit app_vlaggen, of null (teruggezet.js). */
+    async teruggezet() {
+      const { data, error } = await client.from('app_vlaggen').select('aan,waarde,at').eq('naam', 'teruggezet').maybeSingle();
+      if (error) gooi(error, 'Ophalen van app_vlaggen');
+      return data || null;
     },
     /** Alles van dit account op de server wissen (wis_alles). → het moment van wissen (servertijd) */
     async wisAlles() {

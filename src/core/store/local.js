@@ -4,9 +4,10 @@
 // Omzetten v2 → v3 gebeurt in de upgrade-transactie van IndexedDB: die is alles-of-niets.
 // Eerst wordt de snapshot 'kb-voor-v3' bewaard; lukt dat niet, dan wordt er niets omgezet.
 // De oude store 'films' en de oude kb-*-sleutels blijven daarna nog 30 dagen staan als archief (onderhoudArchief).
-import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, RESERVE_V2, SNAPSHOT, BLIJFT_BIJ_WISSEN, V3_SINDS, ARCHIEF_SLEUTELS, ARCHIEF_PREFIXEN } from './schema.js';
+import { OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, RESERVE_V2, SNAPSHOT, BLIJFT_BIJ_WISSEN, V3_SINDS, ARCHIEF_SLEUTELS, ARCHIEF_PREFIXEN } from './schema.js';
 import { migreerV2, leesV2Prefs, snapshotVan, heeftV2, aantallenVan } from './migrate.js';
 import { archiefBesluit } from './archief.js';
+import { openDb } from './openen.js';
 import { nu } from './records.js';
 import { maakRuimte, bewaarSamen } from './ruimte.js';
 
@@ -27,12 +28,7 @@ function onthoudVerbinding(d) {
 }
 /** Opnieuw openen. Bestaat de opslag niet meer (of nog in de oude vorm), dan niets aanmaken: dat doet open() bij de volgende start. */
 function heropen() {
-  return bezigOpenen ||= new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAAM, DB_VERSIE);
-    r.onupgradeneeded = () => r.transaction.abort();
-    r.onsuccess = () => { onthoudVerbinding(r.result); res() };
-    r.onerror = () => rej(r.error);
-  }).finally(() => { bezigOpenen = null });
+  return bezigOpenen ||= openDb(r => r.transaction.abort()).then(onthoudVerbinding).finally(() => { bezigOpenen = null });
 }
 const isVerbroken = e => !!e && (e.name === 'InvalidStateError' || e.name === 'UnknownError');
 const isVol = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'UnknownError');   // UnknownError: zo meldt WebKit een schijf die vol is
@@ -72,7 +68,6 @@ const zetSinds = (aantal, at = Date.now()) => { try { localStorage.setItem(V3_SI
 /**
  * Opent de opslag en zet zo nodig de oude gegevens (v2) om.
  * → 'ok' | 'reserve' (IndexedDB werkt niet, dus localStorage) | 'migratie-mislukt' (er is niets veranderd).
- * onBlocked(): een ander tabblad of venster houdt de oude versie open; het openen wacht tot dat dicht is.
  * Let op: binnen de upgrade-transactie niets awaiten, anders sluit IndexedDB hem.
  */
 export async function open({ user_id, onBlocked = () => {} }) {
@@ -92,28 +87,22 @@ export async function open({ user_id, onBlocked = () => {} }) {
 async function openEnZetOm(user_id, onBlocked) {
   let omzetten = false, aantal = null;
   try {
-    onthoudVerbinding(await new Promise((res, rej) => {
-      const r = indexedDB.open(DB_NAAM, DB_VERSIE);
-      r.onupgradeneeded = e => {
-        const d = r.result, tx = r.transaction; nieuw = !e.oldVersion;
-        omzetten = e.oldVersion >= 1 && d.objectStoreNames.contains(OUDE_FILMS);
-        maakStores(d, tx);
-        if (!omzetten) return;
-        const q = tx.objectStore(OUDE_FILMS).getAll();
-        q.onsuccess = () => {
-          try {
-            const ts = nu(), v2 = leesV2(q.result);
-            localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts));   // gooit bij een volle opslag → niets omzetten
-            const recs = migreerV2(v2, { user_id, ts });
-            for (const s of EIGEN) { const st = tx.objectStore(s); recs[s].forEach(x => st.put(x)); }
-            aantal = aantallenVan(recs);
-          } catch (err) { console.error('Omzetten naar v3 mislukt:', err); tx.abort(); }
-        };
+    onthoudVerbinding(await openDb((r, e) => {
+      const d = r.result, tx = r.transaction; nieuw = !e.oldVersion;
+      omzetten = e.oldVersion >= 1 && e.oldVersion < 3 && d.objectStoreNames.contains(OUDE_FILMS);   // vanaf 3 is de oude store alleen nog het archief
+      maakStores(d, tx);
+      if (!omzetten) return;
+      const q = tx.objectStore(OUDE_FILMS).getAll();
+      q.onsuccess = () => {
+        try {
+          const ts = nu(), v2 = leesV2(q.result);
+          localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts));   // gooit bij een volle opslag → niets omzetten
+          const recs = migreerV2(v2, { user_id, ts });
+          for (const s of EIGEN) { const st = tx.objectStore(s); recs[s].forEach(x => st.put(x)); }
+          aantal = aantallenVan(recs);
+        } catch (err) { console.error('Omzetten naar v3 mislukt:', err); tx.abort(); }
       };
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-      r.onblocked = () => onBlocked();   // niet opgeven: wacht tot het andere tabblad dicht is
-    }));
+    }, onBlocked));
     if (omzetten && aantal) zetSinds(aantal);
     return 'ok';
   } catch (e) {
