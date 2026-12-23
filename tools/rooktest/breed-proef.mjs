@@ -3,7 +3,7 @@
 // node tools/rooktest/breed-proef.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel proeven tegelijk>]
 // Nagebootste Supabase en TMDB met verzonnen films: er gaat niets naar buiten. Duurt ongeveer een halve minuut. Exit 1 als een proef mislukt.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
-import { MATEN, klaarzetten } from './breed-schermen.mjs';
+import { MATEN, SCHERMEN, klaarzetten, naarScherm } from './breed-schermen.mjs';
 import { idVan } from './nepfilms.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
@@ -16,7 +16,8 @@ const klopt = (wat, ja, echt = '') => { if (!ja) throw new Error(wat + (echt ===
 const maat = (t, naam) => { const [width, height, vinger] = MATEN[naam]; return t.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: vinger, screenWidth: width, screenHeight: height }).then(() => t.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger })).then(() => sleep(250)) };
 /** Wacht tot de code hetzelfde teruggeeft als verwacht (hooguit 2,5 s). */
 async function tot(t, wat, code, moet) { let nu; for (let i = 0; i < 50; i++) { nu = await t.ev(code); if (JSON.stringify(nu) === JSON.stringify(moet)) return; await sleep(50) } gelijk(wat, nu, moet) }
-const plek = (t, sel) => t.ev(`await tot(()=>!$('#intro'));const e=$(${JSON.stringify(sel)});if(!e)throw new Error('niet gevonden: '+${JSON.stringify(sel)});e.scrollIntoView({block:'nearest'});await w(80);const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`);
+/** Het midden van een knop. Na het wachten opnieuw opzoeken: intussen kan de lijst opnieuw getekend zijn. */
+const plek = (t, sel) => t.ev(`await tot(()=>!$('#intro'));const zoek=()=>{const e=$(${JSON.stringify(sel)});if(!e)throw new Error('niet gevonden: '+${JSON.stringify(sel)});return e};zoek().scrollIntoView({block:'nearest'});await w(80);const r=zoek().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`);
 const muis = (t, type, x, y, extra = {}) => t.doe('Input.dispatchMouseEvent', { type, x, y, ...extra });
 /** Klikken zoals een mens, met de muis op die plek: ligt er iets overheen, dan raakt hij dat. */
 async function klik(t, sel) { const [x, y] = await plek(t, sel); await muis(t, 'mouseMoved', x, y); for (const type of ['mousePressed', 'mouseReleased']) await muis(t, type, x, y, { button: 'left', clickCount: 1 }); await sleep(120) }
@@ -128,6 +129,21 @@ proef('Op een telefoon verandert er niets', 'telefoon', async ({ A }) => {
 proef('Noodrem: met de vlag uit is het op een laptop weer één smalle strook', 'laptop', async ({ A }) => {
   gelijk('geen groot scherm', await A.ev(`return [document.documentElement.classList.contains('groot'),$('#tabs').nextElementSibling.id,Math.round($('#v-zoek').getBoundingClientRect().width)]`), [false, 'swipe', 680]);
 }, { vlaggen: [{ naam: 'grootScherm', aan: false, waarde: null }] });
+
+// Elk scherm op een paar breedtes: alleen een rij mag opzij rollen, nooit de pagina zelf. En het etiket op het vel past altijd.
+const DELEN = [['Start, Ontdek en Zoeken', 'start', 'ontdek', 'maker', 'zoeken', 'zoeken-typen', '-zoekveld-leeg', 'zoeken-genre', 'filters', '-filters-weg'], ['Film en vensters', 'film', 'film-nieuw', 'film-invoer', 'persoon', 'streaming', 'toevoegen', 'lijst-kiezen', 'kies-beeld'],
+  ['Profiel', 'profiel', 'profiel-films', 'profiel-dagboek', 'profiel-lijsten', 'profiel-kijk', '-profiel-terug', 'lijst', 'jaaroverzicht', 'instellingen'], ['Vrienden', 'vrienden', 'vrienden-chat', 'vrienden-groepen', 'gesprek', 'samen', 'groep', 'nieuw-gesprek', 'film-sturen', 'nieuwe-groep', 'films-van-vriend']];
+for (const [deel, ...namen] of DELEN) proef(`Van smal tot breed loopt er niets zijwaarts uit beeld: ${deel}`, 'laptop', async ({ A }) => {
+  for (const s of SCHERMEN.filter(x => namen.includes(x[0]))) {
+    if (!await naarScherm({ A }, s)) continue;
+    for (const width of [390, 700, 1024, 1366, 1440, 1920]) {
+      await A.doe('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(150);
+      const mis = await A.ev(`const v=$('#sheet').hidden?$('#scroller'):$('#panel'),h=$('.velkop')?.lastElementChild.getBoundingClientRect(),o=$('.velvoet')?.firstElementChild?.getBoundingClientRect();return v.scrollWidth>v.clientWidth+1?'rolt '+(v.scrollWidth-v.clientWidth)+' px opzij':h?.width&&o?.width&&innerWidth>=700&&o.top<h.bottom-1?'etiket loopt in elkaar':''`);
+      if (mis) throw new Error(`${s[0]} op ${width} breed: ${mis}`);
+    }
+    await maat(A, 'laptop');
+  }
+});
 
 // ---- draaien: een paar tegelijk ----
 const alleen = optie('alleen', '').toLowerCase(), rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
