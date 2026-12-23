@@ -5,7 +5,7 @@
 // - De server zet updated_at zelf (trigger) en user_id zelf (default auth.uid(), RLS controleert): die sturen we niet mee.
 // - dirty bestaat alleen op het toestel.
 // - Velden die deze versie niet kent, gaan in `extra` (jsonb) én onder hun eigen naam mee. Wordt zo'n veld later een kolom, dan maakt een oude app die
-//   kolom niet leeg zodra hij iets aan de film verandert. De database slaat een naam over die hij niet kent. Regels: docs/nieuwe-functie.md, stap 6.
+//   kolom niet leeg zodra hij iets aan de film verandert. De database slaat een naam over die hij niet kent. Regels: docs/nieuwe-functie.md, stap 5.
 // - TMDB-gegevens gaan niet naar de server (6-maandenregel): geen titel bij TMDB-films en in lijsten alleen bij eigen
 //   films, bij favoriete makers alleen het id. Na het ophalen vult samenvoegen.js ze aan uit de lokale versie.
 
