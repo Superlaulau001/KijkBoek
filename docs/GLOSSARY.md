@@ -38,6 +38,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Vertoning**: een film die op een dag en tijd in een filmhuis draait. Alle vertoningen samen zijn het programma ('Wat draait er wanneer').
 - **Bioscoopavond** (idee; alleen van de speler is er een proef): een vaste avond waarop iedereen op de website tegelijk dezelfde
   film van een jonge maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
+- **Fillem's Cinema** (proef): de bioscoopzaal van de website, dus de pagina waar je op een Bioscoopavond kijkt. Op een laptop en tablet
+  staat hij in het menu links, onder Profiel. Nu alleen op de testserver, met één testfilm. Niet de **zaal** van een groep.
 - **Plank**: een rij films met een titel, die je opzij schuift. Op Start staan er geen meer: daar staan de Top 10 en een vel.
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.

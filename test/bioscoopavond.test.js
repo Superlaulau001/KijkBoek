@@ -2,12 +2,14 @@
 // Hoe hij in Chrome speelt (met hls.js) is los hiervan getest; dat staat in het plan.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { flags } from '../src/flags.js';
+import { ZAAL, zaalOpen } from '../src/core/bioscoop.js';
 import { setSetting } from '../src/core/settings.js';
 import { addTexts } from '../src/core/i18n/index.js';
 import { gekozenOndertitel, kiesManier, midden, minutenOver, ondertitels, spoorSleutel, zetOndertitel } from '../src/features/bioscoopavond/logic.js';
 import { TESTFILM } from '../src/features/bioscoopavond/testfilm.js';
-import { paginaHtml } from '../src/features/bioscoopavond/screen.js';
+import { MENU, paginaHtml } from '../src/features/bioscoopavond/screen.js';
 import { maakSpeler, volScherm } from '../src/features/bioscoopavond/speler.js';
 import { csp, filmCsp } from '../tools/pwa-plugin.js';
 
@@ -73,6 +75,18 @@ test('beveiligingsregels: alleen de proefpagina mag bij de film, de app niet', (
 test('de proefpagina: eigen beveiligingsregels, niet te vinden via Google, en alles begint met /', () => {
   const html = lees('bioscoopavond.html'); assert.ok(html.includes('content="%CSP_FILM%"')); assert.match(html, /name="robots" content="noindex"/);
   for (const [, pad] of html.matchAll(/(?:href|src)="([^"]*)"/g)) assert.ok(pad.startsWith('/'), pad);
+});
+
+test('de knop in het menu: in een build pas met de vlag, anders gaat hij nergens heen', () => {
+  assert.equal(zaalOpen(), false); flags.bioscoopavond = true; assert.equal(zaalOpen(), true); flags.bioscoopavond = false;
+  assert.ok(existsSync(new URL('..' + ZAAL + '.html', import.meta.url)), 'het adres van de knop hoort bij een pagina die bestaat');
+});
+
+test('het menu op de pagina zelf: dezelfde tabs en adressen als in de app, en daaronder de bioscoopzaal', () => {
+  const map = new URL('../src/features/', import.meta.url), los = (r, wat) => wat.exec(r)?.[1];
+  const tabs = readdirSync(map).filter(naam => existsSync(new URL(naam + '/index.js', map))).flatMap(naam => lees(`src/features/${naam}/index.js`).split('registerTab({').slice(1).map(r => r.split('});')[0]))
+    .filter(r => !/nav: false/.test(r)).sort((a, b) => los(a, /order: (\d+)/) - los(b, /order: (\d+)/)).map(r => ({ id: los(r, /\bid: '(\w+)'/), href: '/' + los(r, /\bpad: '(\w*)'/) }));
+  assert.equal(tabs[0].id, 'zoek'); assert.deepEqual(MENU, [...tabs, { id: 'bioscoop', href: ZAAL }], 'is er een tab bij gekomen of veranderd? Zet hem dan ook in MENU (features/bioscoopavond/screen.js)');
 });
 
 /** Een <video> van Safari, zonder browser: onthoudt wat de speler ermee doet. */

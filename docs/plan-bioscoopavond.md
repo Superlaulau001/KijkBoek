@@ -117,20 +117,23 @@ Afgevallen:
 
 Op 24 december 2026 is er een kleine proef gebouwd: één testfilm met onze eigen knoppen. Er zit nog geen klok, wachtruimte, account of database bij. De proef is er om te beoordelen of een eigen speler goed genoeg is. Hij staat **alleen op de testserver** en zit in geen enkele build.
 
-**Bekijken:** start `npm run telefoon`. Op de Mac is het adres `http://localhost:5173/bioscoopavond`, op een iPhone (Safari, hetzelfde wifi) `http://<naam-van-de-Mac>.local:5173/bioscoopavond`.
+**Bekijken:** start `npm run telefoon` en open op de Mac `http://localhost:5173`. Klik in het menu links, onder Profiel, op **Fillem's Cinema** (sinds 24 december 2026, versie 13.25). Hetzelfde menu staat op de pagina zelf, dus je kunt meteen weer ergens anders heen. De film stopt dan.
+
+Op een telefoon is er geen menu links. Open daar het adres zelf: `http://<naam-van-de-Mac>.local:5173/bioscoopavond` (iPhone, Safari, hetzelfde wifi).
 
 **De testfilm** is Tears of Steel (2012) van de Blender Foundation, met licentie CC BY 3.0. Hij komt van een testserver van Unified Streaming. Die ziet het IP-adres van wie kijkt, maar pas na de klik op Neem plaats. De tekst linksboven in beeld en het logo rechtsboven horen bij de testfilm.
 
 | Waar | Wat er goed ging |
 | --- | --- |
-| Chrome 159 op de Mac, ook op de maat van een tablet en een telefoon | Spelen, pauze, geluid, ondertitels, volledig scherm, einde en opnieuw, het toetsenbord, en alles in het Engels. Ook als het misgaat: internet weg en weer terug, een server die niet antwoordt, beschadigde stukjes film en een heel oude browser |
-| Safari in een iPhone-simulator (iOS 27.2) | Spelen, pauze, ondertitels, volledig scherm, liggend, einde en opnieuw |
+| Chrome 159 op de Mac, ook op de maat van een tablet en een telefoon | Spelen, pauze, geluid, ondertitels, volledig scherm, einde en opnieuw, het toetsenbord, via het menu weg en weer terug, en alles in het Engels. Ook als het misgaat: internet weg en weer terug, een server die niet antwoordt, beschadigde stukjes film en een heel oude browser |
+| Safari in een iPhone-simulator (iOS 27.2) | Spelen, pauze, ondertitels, volledig scherm, liggend, einde en opnieuw. Op zijn kant ook het menu links |
 
 **Nog niet getest:** een echte iPhone, iPad en Android, Firefox en Edge, AirPlay naar een tv, een gecast tabblad, en Safari zonder internet.
 
 **Wat we ervan leerden:**
 
-- **Zwart beeld na verversen: kijk dit na op een echte iPhone.** Ververs je in de simulator de pagina terwijl de film loopt, en neem je dan weer plaats, dan hoor je de film wel, maar blijft het beeld zwart tot je Safari opnieuw start. Een kale testpagina met alleen een `<video>` doet hetzelfde, dus het ligt niet aan onze speler. Of een echte iPhone dit ook heeft, weten we nog niet.
+- **Zwart beeld na verversen: kijk dit na op een echte iPhone, en in Safari op de Mac.** Ververs je in de simulator de pagina terwijl de film loopt, en neem je dan weer plaats, dan hoor je de film wel, maar blijft het beeld zwart tot je Safari opnieuw start. Hetzelfde gebeurt als je tijdens de film via het menu weggaat en met de terugknop van Safari terugkomt. Een kale testpagina met alleen een `<video>` doet hetzelfde, dus het ligt niet aan onze speler. Of een echte iPhone dit ook heeft, weten we nog niet.
+- **Weg en weer terug verschilt per browser.** Ga je tijdens de film naar een andere pagina en met de terugknop weer terug, dan staat de film in Chrome op pauze waar je was, of begin je opnieuw bij Neem plaats. In Safari loopt hij vanzelf verder. Bij samen kijken (stap 3) moet de pagina bij terugkomen dus altijd zelf het goede moment opzoeken.
 - **De speler van Apple** (volledig scherm op een iPhone) heeft een tijdbalk, knoppen voor 10 seconden terug en vooruit, en een snelheid. Sluit je hem, dan staat de film op pauze. Bij samen kijken (stap 3) moet de pagina de film dus terugzetten naar het moment, op gewone snelheid, en weer laten lopen. Na de film sluit onze pagina hem zelf, anders blijft er een zwart beeld staan.
 - **Zonder internet** blijft `hls.js` proberen zonder iets te melden. De pagina zegt het daarom zelf, en gaat vanzelf verder als het internet terug is.
 
@@ -138,6 +141,9 @@ Op 24 december 2026 is er een kleine proef gebouwd: één testfilm met onze eige
 
 - Eerst de schetsen. Het uiterlijk van de proef is nog geen keuze.
 - De pagina wel in de build van de website, niet in die van de iOS-app. Regel 11 in `tools/check-regels.mjs` houdt hem nu overal uit. Houd `hls.js` ook uit de lijst van de service worker.
+- De knop in het menu volgt de vlag `bioscoopavond` (`zaalOpen()` in `core/bioscoop.js`). Zet die vlag pas aan als de pagina in de build zit, anders gaat de knop nergens heen.
+- Kies hoe je er op een telefoon komt: de vijf plekken onderin zijn vol.
+- Het menu op de pagina weet nog niet wie er is ingelogd. Kijk je rond zonder account, dan mist daar de knop Inloggen.
 - De proeven in Chrome waren losse scripts die niet in het project staan. Maak ze dan in `tools/rooktest/`.
 - Uitleg bij casten en de kabel, en op Android het beeld laten draaien in volledig scherm.
 

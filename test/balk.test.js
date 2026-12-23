@@ -22,6 +22,12 @@ test('kijk je rond zonder account, dan staat Inloggen in de balk: die knop hoor 
   assert.ok(!/^<div[^>]*aria-hidden/.test(html), 'de balk zelf mag niet verborgen zijn, anders is de knop dat ook');
   assert.match(html, /<span aria-hidden="true">Fi<i>l<\/i><i>l<\/i>em<\/span><button/);
 });
+test('het menu: een andere pagina van de website is een echte link. Ben je daar al, dan begint een klik hem niet opnieuw', () => {
+  const tabs = [{ id: 'zoek' }, { id: 'bioscoop', href: '/bioscoopavond' }], app = tabbarHtml(tabs, 'zoek'), zaal = tabbarHtml(tabs.map(x => ({ href: '/', ...x })), 'bioscoop');
+  assert.match(app, /<a href="\/bioscoopavond" class="" aria-label="Fillem's Cinema">.*<\/a>$/); assert.equal(app.split('data-tab="zoek"').length - 1, 2, 'de naam en Start');
+  assert.ok(!zaal.includes('data-tab'), 'op die pagina is alles een link, ook de naam'); assert.equal(zaal.split('<a href="/"').length - 1, 2);
+  assert.match(zaal, /<a role="link" aria-disabled="true" class="on" aria-label="Fillem's Cinema" aria-current="page">/);
+});
 test('het menu: alleen met Inloggen erin als er iemand rondkijkt', () => {
   const tabs = [{ id: 'zoek' }, { id: 'profiel' }], knoppen = html => html.split('<button').length - 1;
   assert.equal(knoppen(tabbarHtml(tabs, 'zoek')), 3); assert.ok(!tabbarHtml(tabs, 'zoek').includes('naar-poort'));   // de naam, en twee tabs

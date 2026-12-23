@@ -44,6 +44,26 @@ proef('Het menu staat links en werkt ook met een film open', 'laptop', async ({ 
   await klik(A, '#tabs [data-tab="profiel"]'); await tot(A, 'profiel, film dicht', `return [$('#sheet').hidden,$('#v-profiel').hidden]`, [true, false]);
 });
 
+/** Een klik die naar een andere pagina van de website gaat, en wachten tot die er staat. */
+async function naarPagina(t, doe, pad) {
+  await doe();
+  for (let i = 0; i < 100; i++) { await sleep(50); try { if (await t.ev(`return !!window.__r&&document.readyState==='complete'&&location.pathname===${JSON.stringify(pad)}`)) return } catch (e) { /* hij wisselt net van pagina */ } }
+  throw new Error('kwam niet op ' + pad);
+}
+proef("Fillem's Cinema staat onder Profiel, en het menu brengt je ook weer terug", 'laptop', async ({ A }) => {
+  const knoppen = `return [...document.querySelectorAll('.tabs > :not(.merk)')].map(e=>e.getAttribute('aria-label'))`, plekken = `return [...document.querySelectorAll('.tabs > *')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join(' ')})`;
+  const alle = ['Start', 'Ontdek', 'Zoeken', 'Vrienden', 'Profiel', "Fillem's Cinema"], zaal = '#tabs a[href="/bioscoopavond"]', nu = `return $('.tabs [aria-current]').getAttribute('aria-label')`;
+  gelijk('onder Profiel', await A.ev(knoppen), alle); const waar = await A.ev(plekken); await klik(A, '#tabs [data-tab="profiel"]'); await tot(A, 'op Profiel', nu, 'Profiel');
+  await naarPagina(A, () => klik(A, zaal), '/bioscoopavond'); gelijk('de zaal', await A.ev(`return [document.title,$('#b-midden button').textContent]`), ["Fillem's Cinema", 'Neem plaats']);
+  gelijk('hetzelfde menu, en deze pagina licht op', [await A.ev(knoppen), await A.ev(nu)], [alle, "Fillem's Cinema"]); gelijk('het menu verspringt niet', await A.ev(plekken), waar);
+  await A.ev('window.__zelfde=1'); await klik(A, '.tabs [aria-current]'); await sleep(300); gelijk('nog een klik: de film begint niet opnieuw', await A.ev('return window.__zelfde'), 1);
+  await naarPagina(A, () => A.ev('history.back()').catch(() => {}), '/profiel'); await A.klaar(); await tot(A, 'de terugknop van de browser', nu, 'Profiel');
+  await naarPagina(A, () => klik(A, zaal), '/bioscoopavond'); await naarPagina(A, () => klik(A, '.tabs a[href="/zoeken"]'), '/zoeken'); await A.klaar(); await tot(A, 'via het menu', nu, 'Zoeken');
+  const past = `const l=$('#tabs').lastElementChild.getBoundingClientRect();return [l.height>=44,l.bottom<=innerHeight]`, dwars = height => A.doe('Emulation.setDeviceMetricsOverride', { width: 844, height, deviceScaleFactor: 1, mobile: true });
+  await dwars(340); await tot(A, 'telefoon op zijn kant: alles in beeld', past, [true, true]);
+  await maat(A, 'telefoon'); gelijk('op een telefoon staat hij er niet: daar is geen menu links', await A.ev(`return [getComputedStyle($('${zaal}')).display,[...document.querySelectorAll('#tabs > *')].filter(e=>e.offsetParent).length]`), ['none', 5]);
+});
+
 proef('Een gesprek staat naast je gesprekken; een ander gesprek komt ervoor in de plaats', 'laptop', async ({ A }) => {
   await naarChat(A); klopt('rechts staat wat je kunt doen', await A.ev(`return !!$('.vkies p')`));
   await gesprek(A, 'milan'); gelijk('je kunt meteen typen', await A.ev('return document.activeElement.id'), 'ch-tekst');

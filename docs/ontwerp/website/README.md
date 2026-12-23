@@ -106,6 +106,8 @@ Gebouwd op 23 december 2026 (versie 13.19), op verzoek van Laurens. Wat vrij is,
 
 Links, met de namen erbij. Op een tablet alleen de symbolen. Het blijft staan als je een film opent, dus je kunt altijd meteen ergens anders heen.
 
+Op de testserver staat onder Profiel ook 'Fillem's Cinema', de proef met onze eigen filmspeler ([plan-bioscoopavond.md](../../plan-bioscoopavond.md)). Op de foto's hier nog niet.
+
 ### Start
 
 ![Start op een laptop](foto/laptop-start.webp)

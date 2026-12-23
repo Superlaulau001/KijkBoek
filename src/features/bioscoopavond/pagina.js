@@ -3,9 +3,10 @@
 import '../../styles/tokens.css';
 import '../../styles/base.css';
 import '../../ui/ui.css';
+import '../../styles/groot.css';
 import './style.css';
-import { APP_NAME } from '../../app.config.js';
-import { flags } from '../../flags.js';
+import '../../core/groot.js';   // zet 'groot' op <html>: op een tablet of laptop staat het menu links, zoals in de app
+import { zaalOpen } from '../../core/bioscoop.js';
 import { listen } from '../../core/actions.js';
 import { addTexts, applyPageTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
@@ -16,9 +17,9 @@ import { TESTFILM } from './testfilm.js';
 
 addTexts('nl', nl, 'bioscoopavond'); addTexts('en', en, 'bioscoopavond');
 
-if (import.meta.env.DEV || flags.bioscoopavond) {
+if (zaalOpen()) {
   applyPageTexts();
-  document.title = t('bioscoopavond.titel') + ' · ' + APP_NAME;
+  document.title = t('tab.bioscoop');
   document.body.innerHTML = paginaHtml(TESTFILM);
   listen();
   bedien(TESTFILM);

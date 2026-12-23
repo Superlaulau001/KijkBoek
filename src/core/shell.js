@@ -18,6 +18,7 @@ import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen, rijStanden,
 import { opOnline, opVoorgrond, isOnline } from './levensloop.js';
 import { opGroot } from './groot.js';
 import { isBezoeker } from './bezoek.js';
+import { ZAAL, zaalOpen } from './bioscoop.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
 import { storingHtml } from './storing.js';
 import { registerActions } from './actions.js';
@@ -68,13 +69,15 @@ export function prerender(delay = 600) {
 }
 
 let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de volgende wijzen)
+/** Wat er in het menu staat: de tabs, en op een groot scherm ook de bioscoopzaal. */
+const menu = () => (zaalOpen() ? [...navTabs(), { id: 'bioscoop', href: ZAAL }] : navTabs());
 
 /** De (onzichtbare) kop, de tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
 export function render(force = true) {
   const blijf = S.tab === zichtbaar;
   if (!blijf) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
-  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab, { inloggen: isBezoeker() }));
+  zetHtml($('#tabs'), tabbarHtml(menu(), S.tab, { inloggen: isBezoeker() }));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   for (const f of hooks) { try { f() } catch (e) { console.error('Bij het tekenen:', e) } }

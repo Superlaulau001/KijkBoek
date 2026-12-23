@@ -1,10 +1,12 @@
 // De pagina en de speler op het scherm. Wat er moet staan, bepaalt actions.js.
 import { APP_NAME } from '../../app.config.js';
+import { ZAAL } from '../../core/bioscoop.js';
 import { t } from '../../core/i18n/index.js';
 import { esc } from '../../core/format.js';
 import { ICON, svg } from '../../ui/icon.js';
 import { balkRond, naamBalk } from '../../ui/balk.js';
 import { button } from '../../ui/button.js';
+import { tabbarHtml } from '../../ui/tabbar.js';
 
 // Iconen die alleen de speler heeft. Ze staan hier zodat de app niet verandert door de proef; gaat de speler door, dan horen ze in ui/icon.js.
 Object.assign(ICON, {
@@ -18,7 +20,14 @@ const T = (sleutel, vars) => t('bioscoopavond.' + sleutel, vars);
 const $ = id => document.getElementById(id);
 const link = (adres, tekst) => `<a href="${esc(adres)}" target="_blank" rel="noopener">${esc(tekst)}</a>`;
 
-export const paginaHtml = film => `${naamBalk(APP_NAME)}
+/** Het menu van de app, voor op een groot scherm. Hier zijn het links, want de app is een andere pagina. test/bioscoopavond.test.js vergelijkt dit met de tabs. */
+export const MENU = [
+  { id: 'zoek', href: '/' }, { id: 'ontdek', href: '/ontdek' }, { id: 'browse', href: '/zoeken' }, { id: 'sociaal', href: '/vrienden' }, { id: 'profiel', href: '/profiel' },
+  { id: 'bioscoop', href: ZAAL }
+];
+
+export const paginaHtml = film => `<nav class="tabs">${tabbarHtml(MENU, 'bioscoop')}</nav>
+${naamBalk(APP_NAME)}
 <main>
   <div class="bspeler" id="b-speler" role="group" aria-label="${T('speler')}">
     <video id="b-film" data-act="bioBeeld" playsinline preload="none" aria-label="${esc(film.titel)}"></video>

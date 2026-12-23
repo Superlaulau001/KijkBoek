@@ -2,10 +2,10 @@
 
 /* Tabbalk (ui/tabbar.js): een dunne lijn erboven, en over die lijn een streep boven de open tab */
 .tabs { position: relative; flex: none; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 var(--ruimte-2); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
-.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
-.tabs button.on { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+.tabs :is(button, a) { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); text-decoration: none; }
+.tabs :is(button, a).on { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
 .tabs svg { width: 25px; height: 25px; }
-.tabs .merk, .tabs .tinlog, .tabs span, .vsluit { display: none; }   /* alleen op een groot scherm (styles/groot.css) */
+.tabs a, .tabs .merk, .tabs .tinlog, .tabs span, .vsluit { display: none; }   /* alleen op een groot scherm (styles/groot.css) */
 
 /* Kop die blijft staan (ui/balk.js, kopBalk): gesprek, Samen, groep en wat daarbij hoort */
 .kopbalk {
