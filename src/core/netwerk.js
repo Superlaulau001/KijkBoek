@@ -13,6 +13,15 @@ export const LIMIET = {
   plaatje: 30e3      // een poster voor de postercache of het deelkaartje
 };
 
+/** Wacht op p, maar hooguit ms milliseconden (heel slecht netwerk). → de uitkomst van p, of 'te-laat'. p loopt daarna gewoon door. */
+export function binnenTijd(p, ms) {
+  let t;
+  const klok = new Promise(res => { t = setTimeout(res, ms, 'te-laat'); if (t && t.unref) t.unref() });
+  return Promise.race([Promise.resolve(p).finally(() => clearTimeout(t)), klok]);
+}
+/** Zegt het toestel zelf dat er geen internet is? */
+export const zekerOffline = () => globalThis.navigator?.onLine === false;
+
 /**
  * Zoals fetch(invoer, opties), maar na `ms` milliseconden wordt het verzoek afgebroken. Ook het lezen van het antwoord
  * (r.json()) valt eronder: de klok stopt pas als het verzoek mislukt, en afbreken na een volledig antwoord doet niets.

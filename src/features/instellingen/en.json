@@ -26,6 +26,7 @@
   "wissen": "Erase everything",
   "wissenBevestigAccount": "Tap again: erase everything, also on your account",
   "wissenAccountUitleg": "You're logged in: this also erases everything on your account and your other devices. Your account itself stays.",
+  "wissenBezig": "Erasing…",
   "wissenOffline": "No internet: erasing everything only works online. Nothing was erased.",
   "wissenMislukt": "Erasing didn't work. Please try again.",
   "wissenBevestig": "Tap again: erase everything",

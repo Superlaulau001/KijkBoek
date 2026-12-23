@@ -14,7 +14,8 @@
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { opVoorgrond, opWakker } from '../levensloop.js';
-import { startSync, naWijziging, syncNow, binnenTijd } from './sync.js';
+import { startSync, naWijziging, syncNow } from './sync.js';
+import { binnenTijd } from '../netwerk.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
 import { bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
@@ -244,7 +245,7 @@ export const store = {
   /**
    * Sync met de server starten (fase 1, na inloggen; core/sessie.js roept dit aan). server = adapter (zie sync.js),
    * luister = koppelt 'nu synchroniseren' aan online/app weer voor. Na een sync met wijzigingen: seintje {type:'sync'}.
-   * Geeft een stop-functie terug (uitloggen).
+   * Geeft een stop-functie terug: stop(ms) wacht hooguit ms op een ronde die nog loopt.
    */
   koppelSync(server, { luister, onFout } = {}) {
     klaar(); stopSync();
@@ -261,7 +262,7 @@ export const store = {
       }
     });
     let gestopt = null;   // twee keer stoppen (sessie en wisAccount): één keer wachten
-    return stopSync = () => { actief = false; return gestopt || (gestopt = binnenTijd(intern(), STOP_WACHT.ms)) };
+    return stopSync = (ms = STOP_WACHT.ms) => { actief = false; return gestopt || (gestopt = binnenTijd(intern(), ms)) };
   },
 
   /** Alles weten wat andere tabbladen bewaarden (vóór uitloggen: ook wat zij nog niet verstuurden telt mee). */

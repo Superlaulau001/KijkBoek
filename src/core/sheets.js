@@ -38,12 +38,14 @@ export const onShow = fn => { showHooks.push(fn); };
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
 /** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. */
-let onder = [false, false], laag = false;
-const zetUit = () => { $('#scroller').inert = laag || onder[0]; $('#tabs').inert = laag || onder[1]; $('#sheet').inert = laag };
+let onder = [false, false]; const lagen = new Map();
+const zetUit = () => { const laag = lagen.size > 0; $('#scroller').inert = laag || onder[0]; $('#tabs').inert = laag || onder[1]; $('#sheet').inert = laag };
 const eronder = (uit, tabs) => { onder = [uit, uit && !tabs]; zetUit() };
-/** Een eigen laag boven alles (de losse zegel): alles eronder uit zolang hij er is. Gaat er intussen een venster open of dicht,
- *  dan klopt het daarna nog steeds. */
-export const bovenlaag = aan => { laag = aan; zetUit() };
+/** Een eigen laag boven alles (de losse zegel, de inlogpoort, het privacybeleid): alles eronder uit zolang hij er is. Gaat er intussen
+ *  een venster open of dicht, of ligt er nog een laag, dan klopt het daarna nog steeds. */
+export const bovenlaag = (aan, wie, sluit) => { if (aan) lagen.set(wie, sluit); else lagen.delete(wie); zetUit() };
+/** Alle eigen lagen dicht die zichzelf kunnen sluiten: de inlogpoort komt eroverheen, en na het inloggen moeten ze er niet nog staan. */
+export const sluitLagen = () => [...lagen.values()].forEach(sluit => sluit && sluit());
 
 /** De titel van het scherm is de naam van het venster (VoiceOver leest die voor). Ook aanroepen als alleen de titel verandert. */
 export function noemVenster() { const p = $('#panel'), k = p.querySelector('h1,h2,h3'); p.setAttribute('aria-label', k ? k.textContent.trim() : '') }
@@ -137,7 +139,8 @@ export function closeSheet() {
   if (a && (a === document.body || p.contains(a))) { a.blur(); terugFocus?.() }   // het toetsenbord weg; VoiceOver terug naar de knop van eerst
   terugFocus = null;
   keer++;
-  sluitT = setTimeout(() => { s.hidden = true; weggegleden() }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
+  // leeg als het weg is: plaatjes en teksten van een dicht scherm hoeven niet in het geheugen te blijven, ook niet na uitloggen
+  sluitT = setTimeout(() => { s.hidden = true; weggegleden(); zetHtml(p, ''); getekend = null }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
 }
 
 /** Na nieuwe gegevens: het open sheet bijwerken (zie registerSheetRefresh). */
@@ -149,7 +152,7 @@ export function refreshSheet() {
 }
 
 registerActions({ close: () => closeSheet(), back: () => back() });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lagen.size && !$('#sheet').hidden) closeSheet() });
 
 /** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */
 export const VEEG_DREMPEL = 8;

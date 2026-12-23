@@ -1,16 +1,17 @@
 // Schermen van Instellingen: 'Gegevens' en 'Mijn diensten'.
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
+import { button } from '../../ui/button.js';
 import { APP_NAME, VERSION } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { refreshSheet } from '../../core/sheets.js';
+import { refreshSheet, topS, keepTop } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 import { toast } from '../../core/toast.js';
-import { metAccount, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes } from './logic.js';
+import { metAccount, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes, watLoopt, bezigAttrs } from './logic.js';
 
 const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
 const link = (href, tekst) => `<a class="linkbtn" style="margin:0" href="${href}" target="_blank" rel="noopener">${tekst}</a>`;
@@ -22,6 +23,11 @@ function tmdbBlok() {
   return kv(t('instellingen.tmdb'), st === 'fout' ? t('instellingen.tmdbFout') : t('instellingen.tmdbOk'))
     + `<button class="kv" style="width:100%;text-align:left" data-act="services"><span>${t('instellingen.mijnDiensten')}</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(namen)} ›</b></button>`;
 }
+
+/** Opnieuw tekenen als dit scherm nog boven staat (je kunt het intussen gesloten hebben). */
+export const hertekenInstellingen = () => { if (topS()?.k === 'settings') keepTop() };
+
+const wisTekst = desc => t('instellingen.' + (watLoopt() === 'wissen' ? 'wissenBezig' : !desc?.confirm ? 'wissen' : metAccount() ? 'wissenBevestigAccount' : 'wissenBevestig'));
 
 export function drawSettings(desc) {
   const o = overzicht();
@@ -47,8 +53,9 @@ export function drawSettings(desc) {
   ${sectieKop(t('instellingen.overKop', { app: APP_NAME }))}
   <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">${t('instellingen.bronnen')}</p>
+  ${settingsParts('over', desc)}
   ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
-  <div class="acts"><button class="btn dng" data-act="wipe">${desc && desc.confirm ? t(metAccount() ? 'instellingen.wissenBevestigAccount' : 'instellingen.wissenBevestig') : t('instellingen.wissen')}</button></div>
+  <div class="acts">${button({ label: wisTekst(desc), act: 'wipe', variant: 'dng', attrs: bezigAttrs('wissen') })}</div>
   ${metAccount() ? `<p class="small">${t('instellingen.wissenAccountUitleg')}</p>` : ''}
   <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`);
   isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
@@ -59,5 +66,5 @@ export function drawServices() {
   const lijst = dienstKeuzes();
   const leeg = st === 'uit' ? t('instellingen.tmdbUit') : st === 'offline' ? t('instellingen.dienstenOffline') : t('instellingen.dienstenLaden');
   openScherm({ titel: t('instellingen.dienstenTitel') }, `<p class="small">${t('instellingen.dienstenSub')}</p>
-  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small">${leeg}</p>`}`);
+  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}" aria-pressed="${p.aan}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small">${leeg}</p>`}`);
 }

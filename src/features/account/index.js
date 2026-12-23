@@ -5,22 +5,26 @@ import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker, vraagZeker } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
-import { opPoort } from '../../core/sessie.js';
-import { topS, drawTop, closeSheet } from '../../core/sheets.js';
+import { opPoort, bijUitloggen } from '../../core/sessie.js';
+import { topS, keepTop, closeSheet, sluitLagen } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
-import { shareFile } from '../../core/share.js';
+import { shareFile, teLaat } from '../../core/share.js';
 import { APP_NAME } from '../../app.config.js';
-import { registerSettingsPart } from '../instellingen/logic.js';
+import { registerSettingsPart, metBezig, watLoopt } from '../instellingen/logic.js';
+import { hertekenInstellingen } from '../instellingen/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, gooiGeweigerdWeg } from './logic.js';
-import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, toonPrivacy, sluitPrivacy } from './screen.js';
+import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
+import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPrivacy, sluitPrivacy } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
-let bezigUit = false;   // uitloggen, downloaden of verwijderen bezig: niet twee keer tegelijk
-function naarScherm(s) { if (SCHERMEN.includes(s)) { P.scherm = s; tekenPoort() } }
+function naarScherm(s) {
+  if (!SCHERMEN.includes(s)) return;
+  const { email } = formulier(); if (email !== undefined) P.email = email.trim();   // al getypt: niet nog een keer hoeven doen
+  kiesScherm(s); tekenPoort();
+}
 
 async function opVersturen(e) {
   e.preventDefault();
@@ -32,64 +36,62 @@ async function opVersturen(e) {
   if (r.herteken) tekenPoort();
   if (r.fout) { feedback('fout'); return zetFout(r.fout) }
   if (r.naar) return naarScherm(r.naar);
-  if (r.klaar) { feedback('ingelogd'); P.scherm = 'inloggen'; sluitPoort() }
+  if (r.klaar) { feedback('ingelogd'); kiesScherm('inloggen'); sluitPoort() }
 }
 
 if (flags.accounts) {
-  opPoort(() => { closeSheet(); P.scherm = 'inloggen'; tekenPoort() });
+  opPoort(() => { sluitLagen(); closeSheet(); beginPoort(); tekenPoort() });
+  bijUitloggen(() => legKlaar(null));
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
   $('#poort').addEventListener('submit', opVersturen);
   registerAttrs({ poort: (b, e, v) => naarScherm(v) });
   registerActions({
     async poortOpnieuw() {
-      const r = await stuurOpnieuw(P.scherm);
+      if (P.bezig) return;
+      zetBezig(true); let r; try { r = await stuurOpnieuw(P.scherm) } catch (e) { r = { fout: 'onbekend' } } zetBezig(false);
       if (r.fout) zetFout(r.fout); else zetMelding(t('account.opnieuwGestuurd'));
     },
     async mijnGegevens() {
-      if (bezigUit) return;
-      bezigUit = true;
+      if (watLoopt()) return;
+      let b = bestandKlaar();
       try {
-        const b = await gegevensBestand();
+        if (!b) b = await metBezig('downloaden', hertekenInstellingen, gegevensBestand);
         await shareFile(b.blob, b.naam, 'application/json', APP_NAME);
-        toast(t(b.volledig ? 'account.gedownload' : 'account.gedownloadOnvolledig'));
-      } catch (e) { toast(t(e && e.name === 'AbortError' ? 'account.nietBewaard' : 'account.downloadMislukt')) }
-      finally { bezigUit = false }
+        legKlaar(null); toast(t(b.volledig ? 'account.gedownload' : 'account.gedownloadOnvolledig'));
+      } catch (e) {
+        const nogEens = b && teLaat(e); legKlaar(nogEens ? b : null);   // het ophalen duurde te lang voor het deelmenu: de volgende tik deelt meteen
+        toast(t(nogEens ? 'account.downloadNogEens' : e && e.name === 'AbortError' ? 'account.nietBewaard' : 'account.downloadMislukt'));
+      }
+      hertekenInstellingen();
     },
     async accountVerwijderen() {
-      const desc = topS(); if (!desc || bezigUit) return;
-      if (!zeker(desc, 'verwijderBevestig')) { drawTop(); return }
-      bezigUit = true;
-      try {
-        P.email = '';
-        const r = await verwijderAccount();
-        if (r.fout) { desc.verwijderBevestig = false; drawTop(); feedback('fout'); toast(t('account.verwijderFout.' + r.fout)); return }
-        zetMelding(t('account.verwijderd'));   // de poort staat nu open (core/sessie toonPoort)
-      } finally { bezigUit = false }
+      const desc = topS(); if (!desc || watLoopt()) return;
+      if (!zeker(desc, 'verwijderBevestig')) { keepTop(); return }
+      desc.verwijderBevestig = false; P.email = '';
+      const r = await metBezig('verwijderen', hertekenInstellingen, verwijderAccount);
+      if (r.fout) { feedback('fout'); toast(t('account.verwijderFout.' + r.fout)) }
+      else zetMelding(t('account.verwijderd'));   // de poort staat nu open (core/sessie toonPoort)
     },
     async geweigerdWeg() {
       const desc = topS(); if (!desc) return;
-      if (!zeker(desc, 'geweigerdBevestig')) { drawTop(); return }
+      if (!zeker(desc, 'geweigerdBevestig')) { keepTop(); return }
       desc.geweigerdBevestig = false;
       await gooiGeweigerdWeg();
-      drawTop(); toast(t('account.geweigerdWeggegooid'));
+      hertekenInstellingen(); toast(t('account.geweigerdWeggegooid'));
     },
     poortPrivacy: toonPrivacy,
     poortPrivacyDicht: sluitPrivacy,
     async uitloggen() {
-      if (bezigUit) return;   // twee keer tikken: één keer uitloggen
+      if (watLoopt()) return;   // twee keer tikken: één keer uitloggen
       const desc = topS(), toch = !!(desc && desc.uitWaarschuwing);
       if (toch && !zeker(desc, 'uitWaarschuwing', desc.uitWaarschuwing)) return;   // de waarschuwing staat er nog maar net
-      bezigUit = true;
-      try {
-        P.email = '';   // gedeelde telefoon: het adres niet laten staan in de poort
-        const r = await uitloggen({ toch });
-        if (r.nietVerstuurd) {
-          if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); drawTop() } else toast(t('account.uitWaarschuwing', { n: r.nietVerstuurd }));
-          return;
-        }
-        if (desc) desc.uitWaarschuwing = 0;
-      } finally { bezigUit = false }
+      P.email = '';   // gedeelde telefoon: het adres niet laten staan in de poort
+      const r = await metBezig('uitloggen', hertekenInstellingen, () => uitloggen({ toch }));
+      if (!r.nietVerstuurd) return;
+      if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); keepTop() } else toast(t('account.uitWaarschuwing', { n: r.nietVerstuurd }));
     }
   });
-  registerSettingsPart('acties', accountBlok);
+  // het privacybeleid ligt over alles heen: Escape sluit dat, en niet het venster eronder
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sluitPrivacy()) { e.preventDefault(); e.stopPropagation() } }, true);
+  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', privacyRegel);
 }

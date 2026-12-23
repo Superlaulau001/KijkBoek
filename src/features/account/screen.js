@@ -2,11 +2,13 @@
 // Alleen tekenen; wat de knoppen doen staat in logic.js.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
-import { $ } from '../../core/dom.js';
-import { esc } from '../../core/format.js';
+import { $, focusKnop } from '../../core/dom.js';
+import { esc, cap } from '../../core/format.js';
 import { t, lang } from '../../core/i18n/index.js';
+import { bovenlaag } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
-import { P, MIN_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd, opTestproject } from './logic.js';
+import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
+import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd, opTestproject, bestandKlaar } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -51,20 +53,31 @@ export function tekenPoort() {
     ${P.scherm === 'inloggen' ? `<p class="poort-uitleg">${t('account.waarom')}</p>` : ''}
     ${SCHERM[P.scherm]()}
   </form>`;
+  bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
   const eerste = el.querySelector(P.email && P.scherm !== 'registreren' ? 'input:not([name=email])' : 'input');
   if (eerste && !matchMedia('(pointer:coarse)').matches) eerste.focus();   // op de telefoon geen toetsenbord ongevraagd
 }
 
-/** Het privacybeleid binnen de app (in de iOS-app opent een link naar privacy.html geen Safari: dat adres bestaat alleen in de app). */
+/** Het privacybeleid binnen de app, over alles heen (in de iOS-app opent een link naar privacy.html geen Safari: dat adres bestaat alleen in
+ *  de app). Vanaf de poort en vanuit Instellingen. */
 export function toonPrivacy() {
-  const el = $('#poort'); if (!el || el.querySelector('.poort-privacy')) return;
-  el.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(t('account.privacyLink'))}">
+  if ($('.poort-privacy')) return;
+  const terug = focusKnop();
+  document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(t('account.privacyLink'))}">
     <div class="poort-privacy-balk">${button({ label: t('account.sluiten'), act: 'poortPrivacyDicht' })}</div>
     <iframe src="privacy.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(t('account.privacyLink'))}"></iframe></div>`);
+  $('.poort-privacy').__terug = terug; bovenlaag(true, 'privacy', sluitPrivacy); $('#poort').inert = true;
+  if (terug) $('.poort-privacy button').focus();
 }
-export function sluitPrivacy() { $('#poort .poort-privacy')?.remove() }
+/** → true als het open stond. */
+export function sluitPrivacy() {
+  const el = $('.poort-privacy'); if (!el) return false;
+  el.remove(); bovenlaag(false, 'privacy'); $('#poort').inert = false; el.__terug?.focus({ preventScroll: true }); return true;
+}
+/** Onder 'Over Fillem' in Instellingen: het privacybeleid moet ook na het inloggen te vinden zijn (regel van Apple). */
+export const privacyRegel = () => `<button class="linkbtn" data-act="poortPrivacy">${esc(cap(t('account.privacyLink')))}</button>`;
 
-export function sluitPoort() { const el = $('#poort'); el.hidden = true; el.innerHTML = ''; P.open = false; }
+export function sluitPoort() { const el = $('#poort'); el.hidden = true; el.innerHTML = ''; P.open = false; bovenlaag(false, 'poort') }
 
 /** Wat er in het formulier staat. */
 export function formulier() {
@@ -74,7 +87,7 @@ export function formulier() {
 }
 
 /** Fout of melding tonen zonder opnieuw te tekenen (dan blijft wat je typte staan). soort null = weg. */
-export function zetFout(soort) { zet('#p-fout', soort && t('account.fout.' + soort, { n: MIN_WACHTWOORD })); if (soort) zet('#p-melding', null) }
+export function zetFout(soort) { zet('#p-fout', soort && t('account.fout.' + soort, { n: soort === 'lang' ? MAX_WACHTWOORD : MIN_WACHTWOORD })); if (soort) zet('#p-melding', null) }
 export function zetMelding(tekst) { zet('#p-melding', tekst); if (tekst) zet('#p-fout', null) }
 function zet(sel, tekst) { const e = $(sel); if (!e) return; e.hidden = !tekst; e.textContent = tekst || '' }
 
@@ -91,6 +104,9 @@ function geweigerdHtml(desc) {
   <div class="acts">${button({ label: t(zeker ? 'account.geweigerdBevestig' : 'account.geweigerdWeg', { n: g }), act: 'geweigerdWeg', variant: zeker ? 'dng' : '' })}</div>`;
 }
 
+/** Een knop die even kan duren: 'Bezig…' erop zolang hij loopt, en de andere wachten zolang. */
+const knopMet = (wat, act, label, variant = '') => `<div class="acts">${button({ label: watLoopt() === wat ? t('account.loopt.' + wat) : label, act, variant, attrs: bezigAttrs(wat) })}</div>`;
+
 /** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync (en wat de server weigert), uitloggen (met een tweede tik als er iets niet verstuurd is). */
 export function accountBlok(desc) {
   const a = ingelogd(); if (!a) return '';
@@ -101,8 +117,8 @@ export function accountBlok(desc) {
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>
   ${geweigerdHtml(desc)}
   ${w ? `<p class="small poort-let">${t('account.uitWaarschuwing', { n: w })}</p>` : ''}
-  <div class="acts">${button({ label: w ? t('account.uitTochKnop') : t('account.uitloggen'), act: 'uitloggen', variant: w ? 'dng' : '' })}</div>
-  <div class="acts">${button({ label: t('account.downloaden'), act: 'mijnGegevens' })}</div>
+  ${knopMet('uitloggen', 'uitloggen', t(w ? 'account.uitTochKnop' : 'account.uitloggen'), w ? 'dng' : '')}
+  ${knopMet('downloaden', 'mijnGegevens', t(bestandKlaar() ? 'account.downloadKlaar' : 'account.downloaden'), bestandKlaar() ? 'pri' : '')}
   ${desc && desc.verwijderBevestig ? `<p class="small poort-let">${t('account.verwijderUitleg')}</p>` : ''}
-  <div class="acts">${button({ label: desc && desc.verwijderBevestig ? t('account.verwijderBevestig') : t('account.verwijderen'), act: 'accountVerwijderen', variant: 'dng' })}</div>`;
+  ${knopMet('verwijderen', 'accountVerwijderen', t(desc && desc.verwijderBevestig ? 'account.verwijderBevestig' : 'account.verwijderen'), 'dng')}`;
 }

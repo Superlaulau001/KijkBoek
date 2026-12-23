@@ -4,10 +4,21 @@
 // Codes in plaats van links: geen deep links of universal links nodig (zie docs/plan-fase1.md, 'Inloggen').
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
-import { haalMetLimiet, LIMIET } from '../netwerk.js';
+import { haalMetLimiet, LIMIET, binnenTijd, zekerOffline } from '../netwerk.js';
 
 /** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
 export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : methode === 'GET' ? LIMIET.supabaseHaal : LIMIET.supabase);
+
+/** Waar supabase-js de sessie bewaart (zijn eigen standaardnaam; anders was iedereen uitgelogd). */
+const SESSIE = `sb-${new URL(SUPABASE.url).hostname.split('.')[0]}-auth-token`;
+const uitgelogd = new Set();   // ververscodes van sessies die hier zijn uitgelogd terwijl supabase-js er nog mee bezig was (logUit)
+/** Elk verzoek van supabase-js. Een uitgelogde sessie verversen: hetzelfde antwoord als van de server bij een sessie die niet meer bestaat. */
+function haal(invoer, opties) {
+  const url = String(invoer?.url || invoer);
+  if (uitgelogd.size && url.includes('grant_type=refresh_token') && [...uitgelogd].some(c => String(opties?.body || '').includes(c)))
+    return Promise.resolve(new Response('{"code":"refresh_token_not_found","error_code":"refresh_token_not_found","message":"uitgelogd"}', { status: 400, headers: { 'Content-Type': 'application/json' } }));
+  return haalMetLimiet(invoer, opties, limietVoor(url, opties?.method));
+}
 
 let client = null;
 /** Alleen voor tests: een nep-client in plaats van de echte. */
@@ -15,31 +26,31 @@ export function zetClientVoorTest(c) { client = c }
 /** De ene Supabase-client van de app (sessie in localStorage, ververst zichzelf). Ook voor core/store/server.js. */
 export function geefClient() {
   if (!client) client = createClient(SUPABASE.url, SUPABASE.key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: SESSIE },
     // elk verzoek met een tijdslimiet: supabase-js heeft er zelf geen, en een verzoek dat blijft hangen hield anders de
     // sync (en het verversen van de sessie, dus ook de filmgegevens via de server) voor altijd vast
-    global: { fetch: (invoer, opties) => haalMetLimiet(invoer, opties, limietVoor(String(invoer?.url || invoer), opties?.method)) }
+    global: { fetch: haal }
   });
   return client;
 }
 
 /** Supabase-fout → een korte soort voor het scherm. */
-const opToestelOffline = () => globalThis.navigator?.onLine === false;
-
 export function foutSoort(e) {
   if (!e) return null;
   const code = e.code || '', bericht = String(e.message || '').toLowerCase();
   // Verzoek kwam niet (leesbaar) terug. Dat is lang niet altijd 'geen internet': de iPhone blokkeert ook een foutantwoord
   // van de server zonder CORS-kop (getest: mailserver weigerde → 500 → 'Load failed'). Alleen offline als het toestel dat zegt.
-  if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return opToestelOffline() ? 'offline' : 'server';
+  if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return zekerOffline() ? 'offline' : 'server';
   if (e.status >= 500) return 'server';
   if (code === 'invalid_credentials') return 'gegevens';
   if (code === 'email_not_confirmed') return 'niet-bevestigd';
   if (code === 'weak_password') return 'zwak';
   if (code === 'otp_expired' || code === 'otp_disabled' || code === 'bad_code_verifier') return 'code';
+  if (code === 'validation_failed' && /password/.test(bericht)) return 'lang';   // boven de 72 tekens
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'email';
   if (code === 'signup_disabled') return 'gesloten';
   if (code === 'same_password') return 'zelfde';
+  if (/only request this after/.test(bericht)) return 'net-gestuurd';   // hooguit één mail per minuut: er is er net een onderweg
   if (e.status === 429 || /^over_/.test(code)) return 'te-vaak';
   return 'onbekend';
 }
@@ -95,8 +106,19 @@ export const nieuwWachtwoord = (email, code, wachtwoord, { codeAlGoed = false } 
   return { ok: true, account: wie({ user: u.data?.user }) };
 });
 
-/** Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. */
-export const logUit = () => veilig(async () => uit(await geefClient().auth.signOut({ scope: 'local' })));
+/**
+ * Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. Is de sessie verlopen en
+ * is er geen internet, dan probeert supabase-js hem eerst een halve minuut te verversen. Daar wachten we niet op: dan halen we hem zelf weg.
+ */
+export const logUit = ({ wacht = zekerOffline() ? 500 : 3000 } = {}) => veilig(async () => {
+  const r = await binnenTijd(geefClient().auth.signOut({ scope: 'local' }), wacht);
+  if (r !== 'te-laat') return uit(r);
+  try {
+    const code = JSON.parse(localStorage.getItem(SESSIE))?.refresh_token; if (code) uitgelogd.add(code);   // eerst: wat nog loopt, stopt dan vanzelf
+    [SESSIE, SESSIE + '-user', SESSIE + '-code-verifier'].forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  return { ok: true };
+});
 
 /**
  * Account verwijderen via de Edge Function account-verwijderen (alleen je eigen account; de functie haalt het id uit
@@ -105,7 +127,7 @@ export const logUit = () => veilig(async () => uit(await geefClient().auth.signO
 export const verwijderAccount = () => veilig(async () => {
   const { error } = await geefClient().functions.invoke('account-verwijderen', { method: 'POST' });
   if (!error) return { ok: true };
-  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') return { fout: opToestelOffline() ? 'offline' : 'mislukt' };
+  if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') return { fout: zekerOffline() ? 'offline' : 'mislukt' };
   const status = error.context && error.context.status;
   return { fout: status === 401 ? 'niet-ingelogd' : 'mislukt' };
 });

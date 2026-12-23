@@ -15,7 +15,8 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, mijnCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
-import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, hertekenInstellingen } from './screen.js';
+import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus } from './screen.js';
+import { hertekenInstellingen } from '../instellingen/screen.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
 bijUitloggen(vergeetMijnProfiel);

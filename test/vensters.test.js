@@ -46,6 +46,13 @@ test('een antwoord dat pas komt als het venster al dicht is: opnieuw tekenen doe
   assert.doesNotThrow(() => { V.drawTop(); V.keepTop() }); assert.deepEqual(stand(), DICHT);
 });
 
+test('na het sluiten blijft er niets van het scherm in de pagina, ook niet als je het meteen weer opent', () => {
+  V.show({ k: 'a' }); beeld(); beeld(); assert.match(el('#panel').innerHTML, /<p>a/);
+  V.closeSheet(); assert.match(el('#panel').innerHTML, /<p>a/, 'nog in beeld terwijl het wegglijdt'); mock.timers.tick(340); assert.equal(el('#panel').innerHTML, '');
+  V.show({ k: 'a' }); beeld(); beeld(); assert.match(el('#panel').innerHTML, /<p>a/);
+  V.closeSheet(); mock.timers.tick(100); V.show({ k: 'b' }); mock.timers.tick(1000); assert.match(el('#panel').innerHTML, /<p>b/);
+});
+
 test('twee keer sluiten telt één keer', () => {
   let n = 0; V.onSheetClose(() => n++);
   V.show({ k: 'a' }); beeld(); beeld(); V.closeSheet(); V.closeSheet(); mock.timers.tick(340); V.closeSheet();
@@ -53,15 +60,24 @@ test('twee keer sluiten telt één keer', () => {
 });
 
 test('een laag boven alles (losse zegel): gaat het venster eronder intussen dicht, dan werkt de pagina daarna weer', () => {
-  V.show({ k: 'a' }); beeld(); beeld(); V.bovenlaag(true);
+  V.show({ k: 'a' }); beeld(); beeld(); V.bovenlaag(true, 'zegel');
   assert.equal(el('#sheet').inert, true); V.closeSheet(); mock.timers.tick(340);
   assert.equal(stand().pagina, false, 'zolang de laag er is, blijft alles eronder uit');
-  V.bovenlaag(false); assert.deepEqual(stand(), DICHT); assert.equal(el('#sheet').inert, false);
+  V.bovenlaag(false, 'zegel'); assert.deepEqual(stand(), DICHT); assert.equal(el('#sheet').inert, false);
+});
+
+test('de inlogpoort komt over een losse zegel boven een venster: die gaan dicht, en na het inloggen werkt de pagina weer', () => {
+  let zegel = 0; V.show({ k: 'a' }); beeld(); beeld();
+  V.bovenlaag(true, 'zegel', () => { zegel++; V.bovenlaag(false, 'zegel') });
+  V.sluitLagen(); V.closeSheet(); V.bovenlaag(true, 'poort'); mock.timers.tick(340);
+  assert.equal(zegel, 1); assert.deepEqual([stand().pagina, stand().balk], [false, false], 'achter de poort is alles uit');
+  V.sluitLagen(); assert.equal(stand().pagina, false, 'de poort zelf blijft');
+  V.bovenlaag(false, 'poort'); assert.deepEqual(stand(), DICHT);
 });
 
 test('een venster met de tabbalk erbij: de balk blijft werken, ook na de losse zegel', () => {
   V.show({ k: 'a', tabs: true }); beeld(); beeld(); assert.deepEqual(stand(), { ...OPEN, balk: true });
-  V.bovenlaag(true); assert.equal(stand().balk, false); V.bovenlaag(false); assert.deepEqual(stand(), { ...OPEN, balk: true });
+  V.bovenlaag(true, 'zegel'); assert.equal(stand().balk, false); V.bovenlaag(false, 'zegel'); assert.deepEqual(stand(), { ...OPEN, balk: true });
 });
 
 test('een scherm dat niet getekend kan worden: een melding, en wat er stond blijft staan', t => {

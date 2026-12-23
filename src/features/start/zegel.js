@@ -57,7 +57,7 @@ export function openZegel(id, knop) {
   haalNu(id); document.body.insertAdjacentHTML('beforeend', html(x));
   const el = document.body.lastElementChild, vak = knop.closest('#panel') || $('#scroller');
   stopScroll(vak, vak.scrollTop);   // het vel eronder rolt niet door
-  bovenlaag(true);
+  bovenlaag(true, 'zegel', () => sluitZegel({ focus: false }));
   los = { id, el, vak, vegen: 0, opTekst: false };
   los.zet = maakSterren($('.sterren', el), { kies, bijVegen: r => { los.vegen = r; zet('.losvraag', r ? `<b>${fmtR(r)}</b>` : vraag(losse(id))) } });
   maakSleepbaar({ laag: $('.losrol', el), zegel: $('.losomhul', el), waas: $('.loswaas', el), weg: glij => sluitZegel({ glij }) });
@@ -74,7 +74,7 @@ export function openZegel(id, knop) {
  *  glij = hij is weggesleept en is over zoveel ms uit beeld; het vel werkt dan al. */
 export function sluitZegel({ focus = true, onder = false, glij = 0 } = {}) {
   if (!los) return;
-  const { el, vak, id } = los; bovenlaag(false); los = null;
+  const { el, vak, id } = los; bovenlaag(false, 'zegel'); los = null;
   if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) }
   else if (glij) { el.classList.add('glijdt'); el.inert = true; setTimeout(() => el.remove(), glij) } else el.remove();
   if (focus) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });

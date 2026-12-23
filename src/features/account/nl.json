@@ -43,6 +43,8 @@
     "zelfde": "Kies een ander wachtwoord dan je oude.",
     "gesloten": "Nieuwe accounts maken kan nu even niet.",
     "te-vaak": "Even te vaak geprobeerd. Wacht een paar minuten.",
+    "net-gestuurd": "Er is net een code gestuurd. Over een minuut kun je een nieuwe vragen.",
+    "lang": "Dat wachtwoord is te lang. Kies er een van hooguit {n} tekens.",
     "offline": "Geen internet. Probeer het zo nog eens.",
     "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
     "onbekend": "Er ging iets mis. Probeer het nog eens."
@@ -76,6 +78,13 @@
   "gedownloadOnvolledig": "Bewaard. Zonder internet is het misschien niet alles: probeer het later nog eens.",
   "nietBewaard": "Niet bewaard.",
   "downloadMislukt": "Downloaden is niet gelukt. Probeer het nog eens.",
+  "downloadNogEens": "Je gegevens staan klaar. Tik nog eens om ze te bewaren.",
+  "downloadKlaar": "Klaar: tik om te bewaren",
+  "loopt": {
+    "uitloggen": "Bezig met uitloggen…",
+    "downloaden": "Gegevens ophalen…",
+    "verwijderen": "Bezig met verwijderen…"
+  },
   "verwijderen": "Account verwijderen",
   "verwijderBevestig": "Tik nogmaals: account verwijderen",
   "verwijderUitleg": "Dit verwijdert je account en al je films, cijfers, kijkbeurten en lijsten, op alle toestellen. Dit kan niet ongedaan worden. Wil je ze bewaren? Download eerst je gegevens.",

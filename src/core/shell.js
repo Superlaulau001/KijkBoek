@@ -130,9 +130,18 @@ onMetaChange(({ meteen } = {}) => {
   const wacht = metaLaatst + META_RUST - Date.now();
   if (wacht <= 0) metaTekenen(); else metaT = setTimeout(metaTekenen, wacht);
 });
+/** Uitgelogd of alles gewist: elke tab begint opnieuw, en er blijft niets van de vorige stand in de pagina (ook niet in de tabs die je niet ziet). */
+function schoonBeginnen() {
+  for (const tb of tabs()) {
+    vergeetStand(tb.id); try { tb.reset?.() } catch (e) { console.error(`Tab '${tb.id}' opnieuw beginnen mislukt:`, e) }
+    markStale(tb.id); const sec = $('#v-' + tb.id); if (sec && tb.id !== S.tab) zetHtml(sec, '');
+  }
+  render(false);
+}
 // eigen gegevens veranderd (ook straks door sync): tabs verouderd
 store.subscribe(e => {
   S.ver++; tel('store ' + e.type);
+  if (e.type === 'wis') return schoonBeginnen();
   if (e.type !== 'sync') return;
   wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 });

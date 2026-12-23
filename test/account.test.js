@@ -232,6 +232,24 @@ test('account verwijderen: weg van het toestel, uitgelogd, de poort', async () =
   assert.equal(store.status().gebruiker, 'lokaal');
 });
 
+test('uitloggen met alles al verstuurd: niet wachten op de server, ook niet als die blijft hangen', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); await store.syncNu(); assert.equal(store.status().nietVerstuurd, 0);
+  const t = Date.now(), n = server.keerGestuurd;
+  assert.deepEqual(await sessie.uitloggen(), { ok: true }); assert.equal(server.keerGestuurd, n); assert.ok(Date.now() - t < 1000);
+});
+
+test('uitloggen terwijl versturen blijft hangen: eerst de waarschuwing, en na de tweede tik niet nog eens lang wachten', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); await store.syncNu();
+  await store.films.put({ key: 'm99', id: 99, t: 'Hangt', custom: false, rating: 70, watch: false, logs: [] });
+  let los; server.voorStuur(() => new Promise(r => { los = r }));
+  try {
+    assert.deepEqual(await sessie.uitloggen({ wacht: 50 }), { nietVerstuurd: 1 }); assert.equal(store.status().gebruiker, 'acc-1');
+    const t = Date.now(); assert.deepEqual(await sessie.uitloggen({ toch: true, wacht: 50 }), { ok: true }); assert.ok(Date.now() - t < 1000, 'de ronde die hangt, houdt niets op');
+  } finally { server.voorStuur(null); los() }
+  await new Promise(r => setTimeout(r, 20));
+  assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'ook niet als hij later toch nog klaar is');
+});
+
 test('uitloggen terwijl de opslag het niet doet: toch uitgelogd en naar de poort, niet half ingelogd blijven staan', async () => {
   await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' });
   const p = poorten, echt = store.wisAccount; store.wisAccount = async () => { throw new Error('opslag stuk') };

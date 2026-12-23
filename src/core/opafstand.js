@@ -59,6 +59,8 @@ export async function haalVlaggen({ bijTmdbUit, bijBijwerken } = {}) {
   let rijen;
   try { rijen = await (await supabase()).leesVlaggen() } catch (e) { rijen = null }
   if (!Array.isArray(rijen)) return null;
+  // `accounts` kan op afstand niet uit: dan had iedereen een lege app, en was hij ook niet meer aan te zetten (deze functie doet dan niets)
+  rijen = rijen.filter(r => !r || r.naam !== 'accounts');
   bewaar(rijen);
   const uit = rijen.find(r => r && r.naam === 'tmdbUit');
   if (uit && uit.aan === true && bijTmdbUit) bijTmdbUit();

@@ -10,7 +10,7 @@
 import { flags } from '../flags.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
-import { binnenTijd } from './store/sync.js';
+import { binnenTijd, zekerOffline } from './netwerk.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
@@ -19,8 +19,8 @@ import { vergeetVrienden } from './gedeeld/vrienden.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
 import { punt } from './meting/index.js';
 
-/** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. */
-export const UITLOG_WACHT_MS = 10e3;
+/** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. TOCH: na de waarschuwing. */
+export const UITLOG_WACHT_MS = 10e3, TOCH_WACHT_MS = 3e3;
 /** Zo lang wacht het opstarten hooguit op Supabase om te zien of de sessie er nog is; daarna gewoon verder. */
 export const SESSIE_WACHT = { ms: 5000 };
 
@@ -125,17 +125,21 @@ export async function naInloggen(account) {
 export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
 
 /**
- * Uitloggen. Eerst synchroniseren; staat er daarna nog iets dat niet verstuurd is (offline), dan zonder `toch`
+ * Uitloggen. Staat er nog iets dat niet verstuurd is, dan eerst synchroniseren; lukt dat niet (offline), dan zonder `toch`
  * → {nietVerstuurd: n} (het scherm waarschuwt). Anders: uitloggen, het account van het toestel, de poort. → {ok}
  */
-export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) {
-  await binnenTijd(store.syncNu(), wacht);   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : UITLOG_WACHT_MS } = {}) {
   await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
+  let hangt = zekerOffline();
+  if (store.status().nietVerstuurd && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+    hangt = await binnenTijd(store.syncNu(), wacht) === 'te-laat'; await store.bijwerken();
+  }
   const n = store.status().nietVerstuurd;
   if (n && !toch) return { nietVerstuurd: n };
   zelfUit = true;
-  await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
-  await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
+  // een lopende ronde even afwachten; hangt hij, dan niet: na stoppen verstuurt en bewaart hij niets meer (overnemen.js voorSync)
+  await stopSync(hangt ? 0 : 1500); stopSync = () => {};
+  await sb.logUit();                       // de sessie van het toestel: ook offline, en binnen een paar tellen
   await ruimToestel();
   return { ok: true };
 }
@@ -157,7 +161,7 @@ export async function wisAllesAccount() {
   await stopSync(); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
   const uit = await store.omDeBeurt(async () => {   // ook niet van een ander tabblad
     let op;
-    try { op = await naarServer(sb.geefClient()).wisAlles() } catch (e) { return { fout: globalThis.navigator?.onLine === false ? 'offline' : 'mislukt' } }
+    try { op = await naarServer(sb.geefClient()).wisAlles() } catch (e) { return { fout: zekerOffline() ? 'offline' : 'mislukt' } }
     await store.leegAccount(op); return { ok: true };
   });
   herstartSync();
@@ -184,7 +188,7 @@ export async function verwijderAccount() {
  * account weet. Offline of met wijzigingen die nog niet verstuurd zijn: volledig = false (het scherm zegt dat erbij).
  */
 export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
-  await binnenTijd(store.syncNu(), wacht);
+  if (!zekerOffline()) await binnenTijd(store.syncNu(), wacht);
   const info = sb ? await sb.accountInfo() : null;
   // je profiel, vrienden, blokkades, eigen berichten, groepen, meldingen en wat de moderatie over je bewaart (fase 2): leeg als je
   // niets hebt; lukt ophalen niet, dan is de download niet volledig (maar hij gaat wel door)

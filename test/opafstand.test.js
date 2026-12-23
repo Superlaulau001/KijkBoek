@@ -63,6 +63,12 @@ test('haalVlaggen: bewaart, en meldt noodknop en te oude versie; zonder accounts
   assert.deepEqual(O.bewaardeRijen(), rijen, 'offline: de vorige waarden blijven');
 });
 
+test("accounts kan op afstand niet uit: dan was de app leeg, en ook niet meer aan te zetten", async () => {
+  flags.accounts = true; const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'), min = { naam: 'min_versie', aan: false, waarde: null };
+  zetClientVoorTest({ from: () => ({ select: async () => ({ data: [{ naam: 'accounts', aan: false, waarde: null }, min], error: null }) }) });
+  assert.deepEqual(await O.haalVlaggen(), [min]); assert.equal(flags.accounts, true); assert.deepEqual(O.bewaardeRijen(), [min], 'ook niet bij de volgende start');
+});
+
 test('noodknop: alle TMDB-gegevens op het toestel weg, eigen gegevens blijven, daarna geen TMDB meer', async () => {
   mem.set('kb-t-home-cinema', JSON.stringify({ at: Date.now(), l: [1] }));
   mem.set('kb-t-resolve', JSON.stringify({ at: Date.now(), ids: {} }));

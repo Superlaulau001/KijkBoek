@@ -5,13 +5,11 @@ import { sectieKop } from '../../ui/balk.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
-import { topS, keepTop } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
+import { hertekenInstellingen } from '../instellingen/screen.js';
 import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
 
 const kv = (label, waarde) => `<div class="kv"><span>${label}</span><b>${waarde}</b></div>`;
-/** Instellingen opnieuw tekenen als die nog open staat (na het laden van het profiel). */
-export const hertekenInstellingen = () => { const d = topS(); if (d && d.k === 'settings') keepTop() };
 
 /** Het blok 'Profiel' in Instellingen (slot 'acties'). */
 export function profielBlok(desc) {

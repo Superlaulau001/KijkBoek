@@ -9,14 +9,26 @@ import { screenInfo } from '../../core/viewport.js';
 import { getSetting, setSetting, regio } from '../../core/settings.js';
 import { t, deviceLang, locale, landNaam } from '../../core/i18n/index.js';
 
-const parts = { rijen: [], acties: [] };
+const parts = { rijen: [], acties: [], over: [] };
 /**
  * Een stuk van het instellingen-scherm toevoegen.
- * slot 'rijen': extra regel(s) in het overzicht; 'acties': een blok onder het overzicht.
+ * slot 'rijen': extra regel(s) in het overzicht; 'acties': een blok onder het overzicht; 'over': onder 'Over …' (onderaan).
  * fn(desc) geeft html terug ('' = niets tonen).
  */
 export const registerSettingsPart = (slot, fn) => { parts[slot].push(fn); };
 export const settingsParts = (slot, desc) => parts[slot].map(f => f(desc)).join('');
+
+let loopt = '';
+/** Wat er nu loopt en even kan duren ('wissen', 'uitloggen', 'downloaden', 'verwijderen'), of ''. Zo lang doen die knoppen niets (dubbel). */
+export const watLoopt = () => loopt;
+/** doe() uitvoeren met 'Bezig…' op de knop. teken() maakt het scherm opnieuw, ervoor en erna. Loopt er al iets: niets doen (undefined). */
+export async function metBezig(wat, teken, doe) {
+  if (loopt) return;
+  loopt = wat; teken();
+  try { return await doe() } finally { loopt = ''; teken() }
+}
+/** De attributen voor zo'n knop. Niet echt uitgeschakeld (disabled): dan raakte VoiceOver zijn plek kwijt. */
+export const bezigAttrs = wat => (loopt ? { 'aria-disabled': 'true', ...(loopt === wat ? { 'aria-busy': 'true' } : {}) } : undefined);
 
 /** Getallen voor het overzicht. */
 export function overzicht() {

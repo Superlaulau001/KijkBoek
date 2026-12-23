@@ -15,7 +15,7 @@ globalThis.MutationObserver ??= class { observe() {} };
 globalThis.requestAnimationFrame ??= () => 0;
 mock.timers.enable({ apis: ['setTimeout'] });   // het vooraf tekenen van andere tabs hoort hier niet bij
 
-const { registerTab } = await import('../src/core/router.js');
+const { registerTab, getTab } = await import('../src/core/router.js');
 const { S, render, onRender } = await import('../src/core/shell.js');
 const { dispatch } = await import('../src/core/actions.js');
 const { zetHtml } = await import('../src/core/dom.js');
@@ -60,4 +60,14 @@ test('een tab die niet getekend kan worden: een melding met een knop op die plek
   // nieuwe gegevens: weer proberen, en dan helemaal (de losse onderdelen om bij te werken staan er niet)
   kapot = false; weerOnline(); assert.equal(ververst, 1); assert.equal(el('#v-ontdek').innerHTML, 'goed');
   weerOnline(); assert.equal(ververst, 2, 'en daarna gewoon weer alleen bijwerken');
+});
+
+test('uitgelogd of alles gewist: elke tab begint opnieuw en er blijft niets van de vorige in de pagina staan', async t => {
+  t.mock.method(console, 'error', () => {}); const { store } = await import('../src/core/store/index.js'); await store.init(); const gereset = [];
+  for (const id of ['zoek', 'profiel']) Object.assign(getTab(id), { view: sec => zetHtml(sec, store.films.all().map(d => d.t).join() || 'leeg'), reset: () => gereset.push(id) });
+  await store.films.put({ key: 'm1', id: 1, t: 'Film van Anna', custom: false, rating: 80, watch: false, logs: [] });
+  S.tab = 'profiel'; render(); S.tab = 'zoek'; render(); assert.equal(el('#v-profiel').innerHTML, 'Film van Anna');
+  await store.wisAlles();
+  assert.deepEqual([el('#v-zoek').innerHTML, el('#v-profiel').innerHTML], ['leeg', ''], 'de open tab meteen, de andere als je erheen gaat');
+  assert.deepEqual(gereset.sort(), ['profiel', 'zoek']);
 });

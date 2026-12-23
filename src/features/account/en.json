@@ -43,6 +43,8 @@
     "zelfde": "Choose a different password than your old one.",
     "gesloten": "Creating new accounts isn't possible right now.",
     "te-vaak": "Too many tries. Wait a few minutes.",
+    "net-gestuurd": "A code was just sent. You can ask for a new one in a minute.",
+    "lang": "That password is too long. Choose one of at most {n} characters.",
     "offline": "No internet. Try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
     "onbekend": "Something went wrong. Please try again."
@@ -76,6 +78,13 @@
   "gedownloadOnvolledig": "Saved. Without internet it may not be everything: try again later.",
   "nietBewaard": "Not saved.",
   "downloadMislukt": "Downloading didn't work. Please try again.",
+  "downloadNogEens": "Your data is ready. Tap again to save it.",
+  "downloadKlaar": "Ready: tap to save",
+  "loopt": {
+    "uitloggen": "Logging out…",
+    "downloaden": "Getting your data…",
+    "verwijderen": "Deleting…"
+  },
   "verwijderen": "Delete account",
   "verwijderBevestig": "Tap again: delete account",
   "verwijderUitleg": "This deletes your account and all your films, ratings, diary entries and lists, on all devices. This can't be undone. Want to keep them? Download your data first.",

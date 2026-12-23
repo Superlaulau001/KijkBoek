@@ -32,13 +32,6 @@ export const HOOGUIT_MS = 10e3;
 
 const DAG = 864e5;
 
-/** Wacht op p, maar hooguit ms milliseconden (heel slecht netwerk: supabase-js heeft geen eigen time-out).
- *  → de uitkomst van p, of 'te-laat'. p loopt daarna gewoon door. */
-export function binnenTijd(p, ms) {
-  let t;
-  const klok = new Promise(res => { t = setTimeout(res, ms, 'te-laat'); if (t && t.unref) t.unref() });
-  return Promise.race([Promise.resolve(p).finally(() => clearTimeout(t)), klok]);
-}
 const brokken = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out };
 const per = () => Object.fromEntries(VOLGORDE.map(s => [s, []]));
 

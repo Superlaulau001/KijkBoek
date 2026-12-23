@@ -1,26 +1,27 @@
 // Knoppen van Instellingen.
 import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
-import { show, topS, drawTop } from '../../core/sheets.js';
+import { show, topS, keepTop } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { wisAlles, kiesDienst, kiesTaal, kiesRegio } from './logic.js';
+import { wisAlles, kiesDienst, kiesTaal, kiesRegio, metBezig, watLoopt } from './logic.js';
+import { hertekenInstellingen } from './screen.js';
 
 registerActions({
   settings: () => show({ k: 'settings' }, { fresh: true }),
   services: () => show({ k: 'services' }),
   async wipe() {
-    const desc = topS();
-    if (!zeker(desc, 'confirm')) { drawTop(); return }
+    const desc = topS(); if (watLoopt()) return;
+    if (!zeker(desc, 'confirm')) { keepTop(); return }
     desc.confirm = false;
-    const r = await wisAlles();
-    render(); drawTop();
+    const r = await metBezig('wissen', hertekenInstellingen, wisAlles);
+    render();
     toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
   }
 });
 
 registerAttrs({
-  svc: (b, e, v) => { kiesDienst(+v); b.classList.toggle('on'); render(); },
+  svc: (b, e, v) => { kiesDienst(+v); b.setAttribute('aria-pressed', b.classList.toggle('on')); render(); },
   // andere taal: herladen, zodat echt alle teksten (ook wat al getekend was) in de nieuwe taal staan
   taal: (b, e, v) => { if (kiesTaal(v)) location.reload(); },
   // andere regio: herladen, zodat planken, bioscoop en streaming opnieuw worden opgebouwd
