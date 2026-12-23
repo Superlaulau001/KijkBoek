@@ -91,6 +91,7 @@
   "verwijderUitleg": "This deletes your account and all your films, ratings, diary entries and lists. This can't be undone. On your other devices they disappear when you open the app there after 30 days. Want to keep them? Download your data first.",
   "verwijderd": "Your account has been deleted, with all your data.",
   "misschienVerwijderd": "Your data has been removed from this device. Can you still log in? Then your account still exists: delete it again.",
+  "onzekerVerwijderd": "We're not sure your account has been deleted. Can you still log in? Then it still exists, and everything will be back.",
   "verwijderFout": {
     "offline": "No internet: deleting your account only works online. Nothing was deleted.",
     "niet-ingelogd": "Your session has expired. Log in again and try once more.",

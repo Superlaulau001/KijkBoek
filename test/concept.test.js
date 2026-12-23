@@ -105,6 +105,12 @@ test('per account, en weg bij alles wissen', async () => {
   await store.wisAlles(); assert.equal(mem.has('kb-concept'), false); await film(7); assert.equal(filmState(7).invoer, null);
 });
 
+test('uitgelogd in een ander venster terwijl je hier net typte: er komt niets van je terug op deze computer', async () => {
+  account('anna'); const a = filmState(7); openInvoer(a); a.rev = 'geheim van Anna'; mem.delete('kb-concept'); account(null);   // het andere venster haalde alles van Anna weg
+  bewaarConcepten(); assert.equal(mem.has('kb-concept'), false); account('bob'); bewaarConcepten(); assert.equal(mem.has('kb-concept'), false, 'ook niet als er een ander inlogt');
+  account('anna'); bewaarConcepten(); assert.match(mem.get('kb-concept'), /geheim van Anna/, 'logde ze hier zelf weer in, dan staat hij er nog');
+});
+
 test('kapotte inhoud op het toestel houdt het filmscherm niet tegen', () => {
   for (const v of ['niet eens json', '{"a":1}', '[1,2]', '[[":7",null]]', '[[":7",{"rev":5}]]']) { mem.set('kb-concept', v); assert.doesNotThrow(() => filmState(7), v) }
 });

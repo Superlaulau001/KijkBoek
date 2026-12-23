@@ -91,6 +91,7 @@
   "verwijderUitleg": "Dit verwijdert je account en al je films, cijfers, kijkbeurten en lijsten. Dit kan niet ongedaan worden. Op je andere toestellen verdwijnen ze als je de app daar na 30 dagen opent. Wil je ze bewaren? Download eerst je gegevens.",
   "verwijderd": "Je account is verwijderd, met al je gegevens.",
   "misschienVerwijderd": "Je gegevens zijn van dit toestel gehaald. Kun je nog inloggen? Dan bestaat je account nog: verwijder het dan opnieuw.",
+  "onzekerVerwijderd": "We weten niet zeker of je account verwijderd is. Kun je nog inloggen? Dan bestaat het nog, en staat alles er weer.",
   "verwijderFout": {
     "offline": "Geen internet: account verwijderen kan alleen online. Er is niets verwijderd.",
     "niet-ingelogd": "Je sessie is verlopen. Log opnieuw in en probeer het nog eens.",

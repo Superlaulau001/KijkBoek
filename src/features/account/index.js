@@ -71,7 +71,7 @@ if (flags.accounts) {
     if (scherm) { beginPoort(null, '', scherm); tekenPoort(); return genavigeerd() }   // je kijkt rond: de app blijft eronder staan
     const basis = flags.welkom && !isNative() && !kwijt ? 'welkom' : 'inloggen';
     sluitLagen(); closeSheet(); beginPoort(basis, bezig, bericht ? 'inloggen' : basis); tekenPoort();
-    if (bericht) zetMelding(t('account.' + bericht));   // 'verwijderd' of 'misschienVerwijderd'; op de welkomstpagina is daar geen plek voor
+    if (bericht) zetMelding(t('account.' + bericht));   // 'verwijderd', 'misschienVerwijderd', …; op de welkomstpagina is daar geen plek voor
   });
   bijUitloggen(() => legKlaar(null));
   // de terugknop van de browser: van 'Account maken' terug naar waar je begon (of naar de app, als je rondkeek), en het privacybeleid dicht (op de poort of in Instellingen)
@@ -111,7 +111,7 @@ if (flags.accounts) {
       if (!zeker(desc, 'verwijderBevestig')) { keepTop(); return }
       desc.verwijderBevestig = false; P.email = '';
       const r = await metBezig('verwijderen', hertekenInstellingen, verwijderAccount);
-      if (r.fout) { feedback('fout'); toast(t('account.verwijderFout.' + r.fout)) }   // gelukt: dan staat de poort er, met een bericht (core/sessie toonPoort)
+      if (r.fout) { feedback('fout'); if (!P.open) toast(t('account.verwijderFout.' + r.fout)) }   // staat de poort er, dan staat het daar al bij (core/sessie toonPoort)
     },
     async geweigerdWeg() {
       const desc = topS(); if (!desc) return;

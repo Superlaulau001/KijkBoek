@@ -36,7 +36,8 @@ export const HERLAAD = { ms: 5000 };
 
 const poort = []; let poortStaat = false;
 /** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, bezig, bericht, scherm}) tekent hem (features/account). bewust = je logde zelf uit; kwijt =
- *  je was ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd' of 'misschienVerwijderd';
+ *  je was ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd', 'misschienVerwijderd' of
+ *  een andere tekst van features/account die erbij moet staan;
  *  scherm = je kijkt rond zonder account en koos zelf voor dit scherm: je kunt ook weer terug. */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = (wat = {}) => { poortStaat = true; poort.forEach(f => f(wat)) };
@@ -62,9 +63,9 @@ let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServe
 
 /** Het id van het account waar dit tabblad mee draait, of null (de inlogpoort staat er). */
 let dit = null;
-const onthoudDit = a => { dit = a.id; onthoud(a); stopBezoek() };
+const onthoudDit = a => { dit = a.id; onthoud(a); stopBezoek(); if (verwijderSpoor() === dit) wisSpoor() };   // je kunt inloggen: het account bestaat dus nog
 /** Niet weghalen als een ander tabblad intussen met een ander account is ingelogd. */
-const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); if (verwijderSpoor() === dit) wisSpoor(); dit = null };
+const vergeetDit = (metSpoor = true) => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); if (metSpoor && verwijderSpoor() === dit) wisSpoor(); dit = null };
 /** Van welk account er gegevens in het geheugen van deze pagina zitten (ook nadat de sessie weg is). */
 let geladen = null;
 
@@ -103,11 +104,14 @@ async function koppel(account) {
 }
 
 /** Supabase is de sessie echt kwijt (verlopen of op een ander toestel weggehaald): opnieuw inloggen.
- *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account. */
-function afgemeld() {
+ *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account.
+ *  Was je je account aan het verwijderen en weten we niet of dat lukte, dan gaat hier wel alles weg. Behalve als er iets bij staat dat nog niet verstuurd is:
+ *  bestaat het account toch nog, dan is dit de enige kopie. Kom je niet meer terug, dan gaat het na 30 dagen weg (store/onderhoud.js). */
+function afgemeld({ bericht } = {}) {
   if (zelfUit || !dit) return;
-  if (verwijderSpoor() === dit) return void verwijderd('misschienVerwijderd');   // je was je account aan het verwijderen
-  stopSync(); stopSync = () => {}; vergeetDit(); vergeetSociaal(); toonPoort({ kwijt: true });
+  const onzeker = verwijderSpoor() === dit;
+  if (onzeker && !store.status().nietVerstuurd) return void verwijderd('misschienVerwijderd');
+  stopSync(); stopSync = () => {}; vergeetDit(!onzeker); vergeetSociaal(); toonPoort({ kwijt: true, bericht: onzeker ? 'onzekerVerwijderd' : bericht });
   volgAccount();   // dit seintje kan laat komen: is er in een ander tabblad alweer iemand ingelogd, dan daarheen
 }
 
@@ -146,7 +150,7 @@ export async function startSessie({ laad = supabase, server } = {}) {
 }
 /** De inlogcode is er: luisteren of de sessie wegvalt, en of een ander tabblad in- of uitlogt. */
 function luisterMee() {
-  sb.bijAfgemeld(() => alsWakker(afgemeld));
+  sb.bijAfgemeld(() => alsWakker(() => afgemeld()));
   if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
   for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
 }
@@ -235,18 +239,22 @@ export async function wisAllesAccount() {
 /**
  * Account verwijderen (Apple-eis): via de Edge Function, daarna alles van dit account van het toestel en de poort. Komt er geen duidelijk antwoord, dan
  * kijken we of het account nog bestaat: verwijderen kan gelukt zijn terwijl het antwoord kwijtraakte. → {ok} of {fout}: 'offline' en 'mislukt' = er is
- * niets veranderd, 'niet-ingelogd', of 'onzeker' (de app kijkt het later na, kijkVerwijderd).
+ * niets veranderd, 'niet-ingelogd' (ook niets veranderd; meestal staat de poort er dan, met deze uitleg), of 'onzeker' (de app kijkt het later na, kijkVerwijderd).
  */
 export async function verwijderAccount() {
   if (!ingelogd() || !sb) return { fout: 'mislukt' };
   if (zekerOffline()) return { fout: 'offline' };   // er is dan niets verstuurd
+  const eerder = verwijderSpoor() === dit;   // de vorige keer kwam er geen antwoord: misschien lukte het toen al
   zelfUit = true; zetSpoor(dit);
   await stopSync(); stopSync = () => {};
   const r = await sb.verwijderAccount(), nog = r.fout ? await binnenTijd(sb.bestaatNog(), UITLOG_WACHT_MS) : false;
   if (nog === false) { await verwijderd(); return { ok: true } }
-  if (nog === true) wisSpoor();
+  const nee = r.fout === 'niet-ingelogd' && !eerder;   // je koos bijv. op je laptop een nieuw wachtwoord: de server weigerde, dus er is niets verwijderd
+  if (nog === true || nee) wisSpoor();
   zelfUit = false;
-  if (!(await sessieKlopt({ id: dit }))) { afgemeld(); return { ok: true } }   // de sessie is intussen ook weg: dan is je account dat waarschijnlijk ook
+  if (!(await sessieKlopt({ id: dit }))) {   // de sessie is intussen ook weg: dan is je account dat waarschijnlijk ook, tenzij de server weigerde
+    afgemeld({ bericht: nee ? 'verwijderFout.niet-ingelogd' : '' }); return nee ? { fout: r.fout } : { ok: true };
+  }
   herstartSync(); volgAccount();
   return { fout: nog === true ? 'mislukt' : r.fout === 'niet-ingelogd' ? r.fout : 'onzeker' };
 }

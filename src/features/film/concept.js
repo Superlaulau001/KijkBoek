@@ -43,10 +43,11 @@ export function alOpgeslagen({ rev, begin, d }) {
   const tekst = rev.trim(); return d.logs.length > (begin?.n || 0) && (!tekst || d.logs.some(l => l.rev === tekst));
 }
 
-/** Op het toestel zetten wat er veranderde. De rest niet: een ander tabblad kan het intussen opgeslagen of geannuleerd hebben, en dan kwam het terug. */
+/** Op het toestel zetten wat er veranderde. De rest niet: een ander tabblad kan het intussen opgeslagen of geannuleerd hebben, en dan kwam het terug.
+ *  En alleen van wie nu is ingelogd: logde je in een ander venster net uit, dan hoort er op deze computer niets meer van je te blijven staan. */
 export function bewaarConcepten() {
-  clearTimeout(klok); klok = null; const m = lees(), nieuw = [];
-  for (const [k, h] of open) { const s = gevuld(h) ? JSON.stringify(kopie(h)) : ''; if (s !== (stond.get(k) || '')) { m.delete(k); if (s) m.set(k, kopie(h)); nieuw.push([k, s]) } }
+  clearTimeout(klok); klok = null; const m = lees(), nieuw = [], mijn = sleutel('');
+  for (const [k, h] of open) { if (!k.startsWith(mijn)) continue; const s = gevuld(h) ? JSON.stringify(kopie(h)) : ''; if (s !== (stond.get(k) || '')) { m.delete(k); if (s) m.set(k, kopie(h)); nieuw.push([k, s]) } }
   if (nieuw.length && schrijf(m) !== false) for (const [k, s] of nieuw) stond.set(k, s);
 }
 /** Er veranderde iets: hooguit een seconde later staat het op het toestel, ook als je doortypt. iOS kan de app ook stoppen terwijl je hem voor je hebt. */
