@@ -4,6 +4,7 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { refreshSheet, closeSheet, isNaast } from '../../core/sheets.js';
 import { S, buildTab, markStale } from '../../core/shell.js';
 import { genavigeerd } from '../../core/router.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
@@ -40,7 +41,7 @@ opWijziging(wat => {
   if (wat === 'zoek') return;                  // alleen Nieuw gesprek (chat/gesprek-actions.js)
   if (S.tab === 'sociaal') buildTab('sociaal'); else markStale('sociaal');
 });
-registerVriendenVanFilm(id => bron().overFilm(id).map(a => ({ id: a.wie.id, naam: a.wie.naam, r: a.r, rev: a.citaat, attr: `data-vriend="${esc(a.wie.id)}"` })));
+registerVriendenVanFilm(id => (isBezoeker() ? [] : bron().overFilm(id)).map(a => ({ id: a.wie.id, naam: a.wie.naam, r: a.r, rev: a.citaat, attr: `data-vriend="${esc(a.wie.id)}"` })));
 
-registerAttrs({ schrijf: (b, e, v) => openGesprek(v), soc: (b, e, v) => kiesDeel(v), vrJa: (b, e, v) => verzoek(v, true), vrNee: (b, e, v) => verzoek(v, false) });
-registerActions({ vrMeer: () => bron().meer() });
+registerAttrs({ schrijf: (b, e, v) => openGesprek(v), soc: (b, e, v) => kiesDeel(v), vrJa: (b, e, v) => verzoek(v, true), vrNee: (b, e, v) => verzoek(v, false) }, { account: 'vrienden' });
+registerActions({ vrMeer: () => bron().meer() }, { account: 'vrienden' });

@@ -34,7 +34,7 @@ registerAttrs({
     verbergTmdb(id); feedback('lijst-gewijzigd'); toast(t('melden.verborgen'));
     keepTop();   // de reviews-sheet tekent zich opnieuw, zonder deze review
   }
-});
+}, { account: 'melden' });
 
 registerActions({
   async meldVerstuur() {
@@ -51,4 +51,4 @@ registerActions({
     const d = meldSheet(); if (!d || !d.wie) return;
     show({ k: 'vriend', naam: d.wie, bevestig: 'blokkeren' }, { replace: true });   // het profiel, met de vraag 'blokkeren?'
   }
-});
+}, { account: 'melden' });

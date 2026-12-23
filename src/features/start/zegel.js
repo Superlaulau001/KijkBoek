@@ -2,7 +2,9 @@
 // Het is een eigen laag over de app, ook over 'Vorige vellen'. Komen er gegevens binnen, dan wordt alleen vervangen wat verandert
 // (zetHtml), zodat de animaties niet opnieuw beginnen. Wat erop staat en bewaren: zegel-logic.js. De sterren: zegel-sterren.js.
 // Terug op het vel: omlaag slepen (zegel-veeg.js) of ernaast tikken. De knop daarvoor is er alleen voor VoiceOver en het toetsenbord.
-import { $, zetHtml, stopScroll } from '../../core/dom.js';
+import { $, zetHtml, zetUit, stopScroll } from '../../core/dom.js';
+import { accountNodig } from '../../core/actions.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { esc, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { S, render, onRender } from '../../core/shell.js';
@@ -17,7 +19,8 @@ import { haalNu, geefCijfer, wisselKijklijst } from './zegel-logic.js';
 import { maakSterren, sterrenHtml } from './zegel-sterren.js';
 import { maakSleepbaar } from './zegel-veeg.js';
 
-let los = null;   // wat er los is: {id, el, vak (waar het vel in staat), onder (wat er zolang uit staat), zet (sterren), vegen, opTekst}
+let los = null;   // wat er los is: {id, el, vak (waar het vel in staat), zet (sterren), vegen, opTekst}
+const eronder = uit => { for (const s of ['#scroller', '#tabs', '#sheet']) zetUit($(s), 'zegel', uit) };
 
 // twee keer dezelfde poster: de kleine van het vel is er meteen, de scherpe komt er vanzelf overheen
 const html = x => `<div class="los" role="dialog" aria-modal="true" aria-label="${esc(x.t)}" tabindex="-1"><div class="loswaas"></div><div class="losrol" data-act="zegelTerug"><div class="loskolom">
@@ -27,7 +30,7 @@ const html = x => `<div class="los" role="dialog" aria-modal="true" aria-label="
 </div></div></div>`;
 
 const zet = (kies, inhoud) => { const el = $(kies, los.el); zetHtml(el, inhoud); el.hidden = !inhoud };
-const vraag = x => t(x.r ? 'start.jouwCijferKop' : x.stand === 'gezien' ? 'start.geefCijfer' : 'start.gezienGeef');
+const vraag = x => t(isBezoeker() ? 'bezoek.kop.cijfer' : x.r ? 'start.jouwCijferKop' : x.stand === 'gezien' ? 'start.geefCijfer' : 'start.gezienGeef');
 
 /** De losse zegel bijwerken: na een cijfer, of als er gegevens binnenkomen. */
 export function zegelBij() {
@@ -47,6 +50,7 @@ const tril = {
 const overal = () => { render(); refreshSheet() };
 /** Je liet los op cijfer r. */
 async function kies(r, tik) {
+  if (accountNodig('cijfer')) return;
   const wat = await geefCijfer(los.id, r, tik, w => { tril[w](r); overal() });
   if (!wat) overal();   // niets veranderd of niet gelukt: de sterren weer zoals het was
 }
@@ -58,8 +62,8 @@ export function openZegel(id, knop) {
   haalNu(id); document.body.insertAdjacentHTML('beforeend', html(x));
   const el = document.body.lastElementChild, vak = knop.closest('#panel') || $('#scroller');
   stopScroll(vak, vak.scrollTop);   // het vel eronder rolt niet door
-  const onder = ['#scroller', '#tabs', '#sheet'].map(s => $(s)).map(e => [e, e.inert]); onder.forEach(([e]) => { e.inert = true });
-  los = { id, el, vak, onder, vegen: 0, opTekst: false };
+  eronder(true);
+  los = { id, el, vak, vegen: 0, opTekst: false };
   los.zet = maakSterren($('.sterren', el), { kies, bijVegen: r => { los.vegen = r; zet('.losvraag', r ? `<b>${fmtR(r)}</b>` : vraag(losse(id))) } });
   maakSleepbaar({ laag: $('.losrol', el), zegel: $('.losomhul', el), waas: $('.loswaas', el), weg: glij => sluitZegel({ glij }) });
   zegelBij();
@@ -76,7 +80,7 @@ export function openZegel(id, knop) {
  *  glij = hij is weggesleept en is over zoveel ms uit beeld; het vel werkt dan al. */
 export function sluitZegel({ focus = true, onder = false, glij = 0 } = {}) {
   if (!los) return;
-  const { el, vak, id } = los; los.onder.forEach(([e, was]) => { e.inert = was }); los = null;
+  const { el, vak, id } = los; eronder(false); los = null;
   if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) }
   else if (glij) { el.classList.add('glijdt'); el.inert = true; setTimeout(() => el.remove(), glij) } else el.remove();
   if (focus) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });

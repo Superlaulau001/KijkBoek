@@ -1,11 +1,12 @@
 // Is elk scherm te gebruiken met alleen een toetsenbord of met een schermlezer (VoiceOver)? docs/plan-website.md, stap 7. In een echte Chrome, met verzonnen
-// films, ingelogd op een nagebootste server; er gaat niets naar buiten. Nodig: een dev-server (npm run dev).
+// films, ingelogd op een nagebootste server, uitgelogd, en als je rondkijkt zonder account; er gaat niets naar buiten. Nodig: een dev-server (npm run dev).
 //   node tools/rooktest/toegankelijk.mjs http://localhost:5173/ [--maat=laptop,telefoon] [--alleen=start,film] [--taal=en] [--letters]
 // Per scherm: heeft elke knop, elk veld en elk plaatje een naam? Is er een kop? Kun je met Tab overal komen waar je ook kunt klikken, en zie je dan waar je
 // bent? Is tekst leesbaar op zijn achtergrond (contrast 4,5, of 3 bij grote letters)? --letters toont ook tekst op een plaatje: dat kan hij niet meten.
 // Exit 1 als er iets mis is. Wat deze proef niet kan: horen of het ook prettig klinkt. Loop daarom vóór de lancering zelf een keer met VoiceOver door de app.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { SCHERMEN, klaarzetten, naarScherm, zetMaat } from './breed-schermen.mjs';
+import { idVan } from './nepfilms.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || `--${n}=${anders}`).slice(n.length + 3);
 if (!url) { console.log('Gebruik: node tools/rooktest/toegankelijk.mjs http://localhost:5173/'); process.exit(1) }
@@ -14,6 +15,14 @@ const kies = lijst => lijst.filter(([n]) => !alleen.length || alleen.includes(n.
 /** Wat je ziet als je niet bent ingelogd. */
 const uitgelogd = kies([['welkom', `await w(1700)`], ['inloggen', `click('#poort [data-poort="inloggen"]');await w(300)`], ['registreren', `click('#poort [data-poort="registreren"]');await w(300)`]]);
 const naarPoort = ({ A }, [, code]) => A.ev(`await tot(()=>$('#poort .welkom,#p-form')&&!$('#intro'));${code};return 1`);
+/** Wat je ziet als je rondkijkt zonder account (core/bezoek.js). Elk scherm begint in de app, met alles dicht. */
+const BINNEN = `await tot(()=>!$('#intro'));const knop=$('#poort [data-act="rondkijken"]');if(!$('#poort').hidden){if(!knop)throw new Error('rondkijken staat uit');click('#poort [data-act="rondkijken"]')}
+  const sh=await import('/src/core/sheets.js');(await import('/src/features/start/zegel.js')).sluitZegel();for(let i=0;i<5&&!$('#sheet').hidden;i++){sh.closeSheet();await w(400)}`;
+const tab = id => `${BINNEN};__kb.navigate('tab',{id:'${id}'});await w(700)`, FILM = `${BINNEN};__kb.navigate('film',{id:${idVan(10)}});await tot(()=>$('#panel .fkb'));await w(800)`;
+const rondkijken = kies([['bezoek-welkom', `await w(1700)`], ['bezoek-start', `${tab('zoek')};await tot(()=>$('#v-zoek [data-zegel]'))`], ['bezoek-zegel', `${tab('zoek')};await tot(()=>$('#v-zoek [data-zegel]'));click('[data-zegel]');await w(1100)`],
+  ['bezoek-film', FILM], ['bezoek-vraag', `${FILM};click('#panel [data-act="watch"]');await w(700)`], ['bezoek-inloggen', `${FILM};click('#panel [data-act="watch"]');await w(500);click('#panel [data-naar-poort="inloggen"]');await w(500)`],
+  ['bezoek-vrienden', tab('sociaal')], ['bezoek-profiel', tab('profiel')], ['bezoek-instellingen', `${tab('profiel')};click('#v-profiel [data-act="settings"]');await w(800)`]]);
+const naarBezoek = ({ A }, [, code]) => A.ev(`${code};return 1`);
 
 const NAAM_NODIG = new Set(['button', 'link', 'textbox', 'searchbox', 'checkbox', 'radio', 'switch', 'slider', 'combobox', 'listbox', 'option', 'tab', 'menuitem', 'spinbutton', 'image', 'img', 'dialog', 'heading', 'Iframe']);
 /** Korte omschrijving van een element, om het terug te vinden. */
@@ -35,11 +44,11 @@ async function namen({ A }) {
   return mis;
 }
 
-/** Klikken kan, maar het toetsenbord komt er niet; en tekst die te weinig afsteekt. Niet: naast een venster klikken (daar zijn het kruisje en Escape voor) en de
+/** Klikken kan, maar het toetsenbord komt er niet; en tekst die te weinig afsteekt. Niet: naast een venster of een losse zegel klikken (daar zijn het kruisje, 'Terug' en Escape voor) en de
  *  twee blokjes in de naam (dat zijn letters die je niet hoort te zien). */
 const KIJK = `${WIE}
 const inert=e=>!!e.closest('[inert]'),mis=[],beeld=[];
-for(const e of document.querySelectorAll('[data-act]:not(button):not(a[href]):not(input):not(select):not(textarea)'))if(!inert(e)&&ziet(e)&&e.tabIndex<0&&!e.matches('.scrim'))mis.push('alleen met de muis: '+wie(e));
+for(const e of document.querySelectorAll('[data-act]:not(button):not(a[href]):not(input):not(select):not(textarea)'))if(!inert(e)&&ziet(e)&&e.tabIndex<0&&!e.matches('.scrim,.losrol'))mis.push('alleen met de muis: '+wie(e));
 const kleur=s=>{const m=s.match(/[\\d.]+/g).map(Number);return s.startsWith('color(')?[m[0]*255,m[1]*255,m[2]*255,m[3]??1]:[m[0],m[1],m[2],m[3]??1]},over=(a,b)=>{const k=a[3];return [0,1,2].map(i=>a[i]*k+b[i]*(1-k)).concat(1)};
 const licht=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},verschil=(a,b)=>{const [x,y]=[licht(a),licht(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
 const gezien=new Set(),loop=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -78,13 +87,14 @@ async function toetsen({ A }, nog = 2) {
 
 const { opstelling, sluit } = await startChrome(url, {}), t0 = Date.now(); let fout = 0;
 const lijn = (s, regels) => console.log(`${regels.length ? 'MIS ' : 'goed'}  ${s}${regels.map(r => '\n        ' + r).join('')}`);
-await Promise.all(maten.flatMap(maat => [[true, schermen], [false, uitgelogd]].map(async ([ingelogd, rij]) => {
+const GROEPEN = [[{ account: true }, schermen, naarScherm], [{ uitgelogd: true }, uitgelogd, naarPoort], [{ bezoeker: true }, rondkijken, naarBezoek]];
+await Promise.all(maten.flatMap(maat => GROEPEN.map(async ([wie, rij, naar]) => {
   if (!rij.length) return;
-  const o = await opstelling({ account: ingelogd, uitgelogd: !ingelogd, een: true, films: true }); await o.A.doe('Accessibility.enable'); await o.A.doe('DOM.enable');
-  if (ingelogd) await klaarzetten(o, maat, taal); else { await zetMaat(o, maat); await o.A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}')`); await o.A.herlaad() }
+  const o = await opstelling({ ...wie, een: true, films: true }); await o.A.doe('Accessibility.enable'); await o.A.doe('DOM.enable');
+  if (wie.account) await klaarzetten(o, maat, taal); else { await zetMaat(o, maat); await o.A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}')`); await o.A.herlaad() }
   for (const s of rij) {
     try {
-      if (!await (ingelogd ? naarScherm : naarPoort)(o, s)) continue;
+      if (!await naar(o, s)) continue;
       const { mis, beeld } = await o.A.ev(KIJK), alles = [...await namen(o), ...mis, ...(maat.startsWith('telefoon') ? [] : await toetsen(o)), ...(metLetters ? beeld : [])]; await sleep(50);
       fout += alles.length ? 1 : 0; lijn(`${maat} ${s[0]}`, [...new Set(alles)]);
     } catch (e) { fout++; lijn(`${maat} ${s[0]}`, ['liep vast: ' + e.message]) }

@@ -30,6 +30,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 /* je kijkbeurten */
 .fgezien { display: flex; align-items: center; gap: var(--ruimte-3); width: 100%; min-height: 54px; padding: 0 var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; text-align: left; }
 .fgezien svg { width: 22px; height: 22px; }
+.fzonder { margin: var(--ruimte-3) 0 0; }
 .btn.stil { display: flex; align-items: center; justify-content: flex-start; gap: var(--ruimte-3); margin-top: var(--ruimte-2); min-height: 54px; padding: 0 var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-vlak); font-weight: 500; font-size: var(--tekst-base); }
 .btn.stil svg { width: 22px; height: 22px; color: var(--kleur-accent); }
 .ftijd { margin: 22px 0 0; padding: 0; list-style: none; }

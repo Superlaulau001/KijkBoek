@@ -36,7 +36,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Backend: Supabase, project in regio Frankfurt (EU). Inloggen met e-mail (+ later Inloggen met Apple).
 - Verplicht voor de lancering (Apple/AVG): account verwijderen in de app, gegevens downloaden, melden + blokkeren + filter voor gebruikersinhoud, minimumleeftijd 16 (vinkje bij registratie), profielen standaard openbaar met optie privé.
 - Bestaande lokale gegevens moeten bij de eerste keer inloggen naar het account worden overgezet, zonder verlies.
-- Doelmodel: iedereen heeft een account (verplicht bij de eerste start). Alle eigen gegevens synchroniseren automatisch met Supabase; de lokale opslag is alleen een offline-cache. Gebruikers maken nooit zelf een backup. Backup-export/import is alleen voor mij (`features/dev`, achter `flags.devBackup`).
+- Doelmodel: iedereen heeft een account (verplicht bij de eerste start; alleen op de website mag je ook rondkijken zonder, en dan wordt er niets bewaard). Alle eigen gegevens synchroniseren automatisch met Supabase; de lokale opslag is alleen een offline-cache. Gebruikers maken nooit zelf een backup. Backup-export/import is alleen voor mij (`features/dev`, achter `flags.devBackup`).
 
 ## Architectuurregels (nieuwe basis)
 

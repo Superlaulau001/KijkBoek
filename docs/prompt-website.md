@@ -14,9 +14,11 @@ Push niet, en zet niets online zonder mijn ja.
 
 ## Stand op 23 december 2026
 
-- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.18, branch `fase1`.
+- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.19, branch `fase1`.
 - Opdracht 1 is af: de welkomstpagina (A) staat aan sinds 13.18, met alle proeven bijgewerkt.
 - Opdracht 2 wacht op de keuze van Laurens: er staan drie ontwerpen voor Ontdek klaar, met foto's en advies (C) in [ontwerp/website/README.md](ontwerp/website/README.md#ontdek-a-b-of-c). In de app is nog niets gebouwd.
+- **Rondkijken zonder account** is gebouwd (13.19), op verzoek van Laurens: alles bekijken mag, behalve je profiel en de sociale functies. Dat werkt op de testserver; in een gebouwde website blijft het dicht tot TMDB schriftelijk ja zegt. Wat vrij is en wat er nog nodig is: [plan-website.md](plan-website.md#rondkijken-zonder-account).
+- De ontwerpen bekijken kan dus zonder in te loggen: open `http://localhost:5173/ontdek`.
 - Gekozen op 23 december 2026: een film opent als hele pagina (A), welkomstpagina A, en alle schermen op tablet en laptop zijn goed behalve Ontdek.
 - Er staat niets online. Laurens heeft `fase1` op 23 december om 11:30 gepusht; commits van daarna staan alleen op de Mac.
 - `ios/App/App.xcodeproj/project.pbxproj` staat gewijzigd in de werkmap. Dat hoort niet bij de website: laat het staan en neem het niet mee in een commit.
@@ -57,7 +59,7 @@ Push niet, en zet niets online zonder mijn ja.
 1. `npm run website` draait controle, tests, regels en de bouw.
 2. Start een testserver met `npm run dev` en stop hem daarna weer. Hierna `U` = `http://localhost:5173/`.
 3. Foto's met verzonnen films: `node tools/rooktest/breed.mjs U --uit=<map> --maat=laptop,tablet --alleen=ontdek,maker`. Nooit echte posters in git.
-4. Proeven in `tools/rooktest/`: `breed-proef.mjs U`, `toegankelijk.mjs U`, `adressen.mjs U`, `tabbladen.mjs U`, en in de motor van Safari `webkit/app.mjs`, `webkit/adressen.mjs U` en `webkit/foto.mjs U --uit=<map>`. `website.mjs` en `webkit/app.mjs` testen de gebouwde versie, dus eerst bouwen.
+4. Proeven in `tools/rooktest/`: `breed-proef.mjs U`, `toegankelijk.mjs U`, `adressen.mjs U`, `tabbladen.mjs U`, `bezoek.mjs U` (zonder account), en in de motor van Safari `webkit/app.mjs`, `webkit/adressen.mjs U`, `webkit/bezoek.mjs U` en `webkit/foto.mjs U --uit=<map>`. `website.mjs` en `webkit/app.mjs` testen de gebouwde versie, dus eerst bouwen.
 5. Telefoon gelijk gebleven? `breed.mjs` met `--soort=png` en maat `telefoon`, `telefoon-klein` en `telefoon-groot`, vóór en na de wijziging, en dan `pixels.mjs`.
 
 Bekend: 'kies-beeld', 'lijst-kiezen' en 'toevoegen' schuiven soms 2 punten tussen twee keer draaien, ook zonder wijziging. De rooktest geeft zonder TMDB-gegevens een fout bij `filter-scroll`.
@@ -72,7 +74,8 @@ Niet zelf doen, wel noemen als het aan de beurt is:
 - [ ] De stappen bij Cloudflare: [website/README.md](../website/README.md), vanaf 2. Eerst het slot, dan de app.
 - [ ] Ja voor het weghalen van `.github/workflows/pages.yml`.
 - [ ] Server-backups kiezen vóór er testers komen: 'Testers erbij' in het plan.
-- [ ] Het bericht aan TMDB sturen, en de voorwaarden laten nalezen.
+- [ ] Het bericht aan TMDB sturen (vraag 2 gaat sinds 23 december over rondkijken zonder account), en de voorwaarden laten nalezen.
+- [ ] Zegt TMDB ja: akkoord om de functie `tmdb` ook voor bezoekers open te zetten, met een limiet per internetadres.
 - [ ] Inloggen in twee stappen bij Cloudflare en Squarespace, en automatisch verlengen.
 - [ ] Akkoord op databasewijzigingen in twee stappen (stap 7 in het plan).
 - [ ] De noodknop een keer proberen op het echte project.

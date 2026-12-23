@@ -14,6 +14,7 @@
 .poort-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ruimte-2); margin-top: var(--ruimte-2); }
 .poort-wissel { color: var(--kleur-tekst-zacht); margin-top: var(--ruimte-6); }
 .poort-wissel .linkbtn { margin-top: 0; }
+.poort-zonder { margin: var(--ruimte-2) 0 0; } .poort-zonder .linkbtn { min-height: var(--knop); margin: 0; }
 .poort-vink { display: flex; align-items: center; gap: var(--ruimte-3); margin-top: var(--ruimte-4); font-weight: 600; }
 .poort-vink input { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; margin: 0; border-radius: var(--radius-sm); background: var(--kleur-vlak-2); border: 1px solid var(--kleur-rand); }
 .poort-vink input:checked { background: var(--kleur-accent); border-color: var(--kleur-accent); }

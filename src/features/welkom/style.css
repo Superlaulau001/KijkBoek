@@ -9,8 +9,11 @@
 .wknoppen { display: grid; gap: 10px; margin-top: var(--ruimte-5); }
 .wknoppen .btn { margin: 0; }
 .wtekst > .wstore { margin-top: var(--ruimte-2); }
+.wtekst > .wrond { margin-top: var(--ruimte-2); font-size: var(--tekst-md); } .wrond .linkbtn { display: flex; align-items: center; min-height: var(--knop); margin: 0; font-size: var(--tekst-base); } .wrond span { display: block; }
 
 .wvel { --u: calc(112vw / 324); order: -1; align-self: center; max-height: min(42vh, 23rem); margin-top: -6px; padding: 13px; overflow: hidden; -webkit-mask-image: linear-gradient(black 62%, transparent); mask-image: linear-gradient(black 62%, transparent); }
+/* op een laag scherm (een iPhone in Safari) een lager vel: dan staan alle drie de keuzes meteen in beeld */
+.welkom:has(.wrond) .wvel { max-height: min(42vh, 23rem, max(7rem, 100svh - 26.25rem)); }
 .welkom .naambalk { order: -2; }
 .wvak { position: relative; padding: 13px; background: var(--zegel-papier); color: var(--zegel-inkt); transform: rotate(-2.5deg); outline: 2px solid transparent; will-change: transform; }
 .wrij { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(324 * var(--u)); }
@@ -34,7 +37,7 @@
   html.groot .welkom { width: calc(100% + 2 * var(--zij)); }
   html.groot .welkom .naambalk { display: block; font-size: 2rem; } html.groot .welkom .naambalk i { width: .45rem; height: 1.5rem; }
   /* het vel ligt schuin: rechtsboven steekt het hoger uit dan op een telefoon, en mag daar niet recht afgesneden worden */
-  html.groot .wvel { --u: calc(104vw / 324); max-height: calc(50dvh + 2.4vw - 13px); margin-top: calc(7px - 2.4vw); padding-top: 2.4vw; }
+  html.groot .welkom .wvel { --u: calc(104vw / 324); max-height: calc(50dvh + 2.4vw - 13px); margin-top: calc(7px - 2.4vw); padding-top: 2.4vw; }
   html.groot .wtekst { max-width: 36rem; } html.groot .wtekst h1 { font-size: clamp(2.5rem, 6.4vw, 4.25rem); }
   html.groot .wtekst > p { margin-top: 18px; font-size: var(--tekst-lg); }
   html.groot .wknoppen { grid-template-columns: auto auto; justify-content: start; margin-top: 30px; } html.groot .wknoppen .btn { min-width: 10.5rem; padding-inline: 28px; }
@@ -46,7 +49,7 @@
   html.groot .welkom .naambalk { position: static; order: 0; margin: 0; padding: 0; text-align: left; }
   html.groot .wtekst { align-self: center; padding: 32px 0; } html.groot .wtekst h1 { font-size: clamp(2.25rem, 4.7vw, 5rem); }
   /* zo hoog als het scherm toelaat; op een heel laag scherm (telefoon op zijn kant) loopt hij onder uit beeld */
-  html.groot .wvel { --u: min(2px, max(.9px, (100dvh - 200px) / 459), 37vw / 324); order: 0; grid-area: 1 / 2 / -1 / 3; align-self: center; max-height: none; margin: 0; padding: 0 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  html.groot .welkom .wvel { --u: min(2px, max(.9px, (100dvh - 200px) / 459), 37vw / 324); order: 0; grid-area: 1 / 2 / -1 / 3; align-self: center; max-height: none; margin: 0; padding: 0 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
   html.groot .wvak { transform: rotate(2.5deg); }
   html.groot .wvoet { padding-top: 0; }
 }

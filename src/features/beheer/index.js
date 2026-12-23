@@ -24,7 +24,7 @@ registerActions({
   beheerOpen: () => show({ k: 'beheer' }),
   beheerVernieuw() { laadMeldingen(hertekenBeheer); laadOverzicht(hertekenBeheer); keepTop() },
   beheerAnnuleer() { const d = topS(); if (d && d.k === 'beheer') { d.zeker = null; keepTop() } }
-});
+}, { account: 'profiel' });
 
 registerAttrs({
   async beheer(b, e, wat) {
@@ -43,4 +43,4 @@ registerAttrs({
     if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)); return }
     feedback('beheer-besluit'); toast(t('beheer.klaar'));
   }
-});
+}, { account: 'profiel' });

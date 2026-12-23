@@ -25,4 +25,4 @@ async function antwoord(ja) {
   toast(ja ? t('reviews.vraag.klaarJa', { n: r.n }) : t('reviews.vraag.klaarNee'));
 }
 
-registerActions({ rvVraagJa: () => antwoord(true), rvVraagNee: () => antwoord(false) });
+registerActions({ rvVraagJa: () => antwoord(true), rvVraagNee: () => antwoord(false) }, { account: 'vrienden' });

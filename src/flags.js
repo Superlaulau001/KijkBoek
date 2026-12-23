@@ -11,6 +11,9 @@ export const flags = {
                       // Doet niets op een telefoon en niet in de iOS-app. Uit = noodrem, dan staat alles in een smalle strook in het midden
   welkom: true,      // website: een welkomstpagina vóór het inloggen, met het vel postzegels (features/welkom). Aan sinds 23 december 2026 (keuze A van Laurens).
                       // Doet niets in de iOS-app: die begint bij inloggen. Uit = noodrem, dan begint de website daar ook
+  zonderAccount: true, // website: rondkijken zonder account (core/bezoek.js). Alles bekijken mag; voor je eigen films, je profiel en je vrienden vraagt de
+                      // app om een account. Werkt alleen waar TMDB zonder account kan, en dat is nu alleen de testserver op de Mac. In een build staat de
+                      // inlogpoort er gewoon voor, tot TMDB schriftelijk ja zegt (docs/plan-website.md). Doet niets in de iOS-app. Uit = noodrem
   websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)

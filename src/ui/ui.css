@@ -5,7 +5,7 @@
 .tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
 .tabs button.on { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
 .tabs svg { width: 25px; height: 25px; }
-.tabs .merk, .tabs span, .vsluit { display: none; }   /* alleen op een groot scherm (styles/groot.css) */
+.tabs .merk, .tabs .tinlog, .tabs span, .vsluit { display: none; }   /* alleen op een groot scherm (styles/groot.css) */
 
 /* Kop die blijft staan (ui/balk.js, kopBalk): gesprek, Samen, groep en wat daarbij hoort */
 .kopbalk {
@@ -50,6 +50,7 @@
 }
 .naambalk i { display: inline-block; width: .375rem; height: 1.25rem; margin-left: .125rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
 .naambalk i + i { margin: 0 .175rem 0 .25rem; }
+.naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: 1rem; }   /* 'Inloggen', als je rondkijkt zonder account */
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
   border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);

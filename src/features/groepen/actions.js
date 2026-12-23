@@ -29,7 +29,7 @@ registerAttrs({
     if (!d.leden.includes(v) && al + d.leden.length >= LEDEN_MAX) return toast(t('groepen.vol', { n: LEDEN_MAX }));
     d.leden = d.leden.includes(v) ? d.leden.filter(x => x !== v) : [...d.leden, v]; feedback('zaal-stoel'); zetNieuweGroep(d);
   }
-});
+}, { account: 'vrienden' });
 registerActions({
   nieuweGroep: () => show({ k: 'nieuweGroep' }),
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
@@ -59,7 +59,7 @@ registerActions({
     if (r.fout) return mis(r.fout);
     toast(t('groepen.verlaten')); closeSheet();
   }
-});
+}, { account: 'vrienden' });
 document.addEventListener('input', e => {
   const d = topS(); if (!d) return;
   if (e.target?.id === 'g-naam' && d.k === 'nieuweGroep') { d.naam = e.target.value; zetNieuweGroep(d) }

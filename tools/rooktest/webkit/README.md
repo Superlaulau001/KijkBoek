@@ -58,7 +58,8 @@ Dit opent twee pagina's die dezelfde opslag delen, zoals twee tabbladen in Safar
 bijwerken. Het duurt ongeveer 15 seconden en bouwt het programma (`twee.swift`) zelf; daar is Xcode voor nodig. Alle situaties, ook met een
 account en een telefoon, staan in `../tabbladen.mjs` (Chrome).
 
-`adressen.mjs` werkt net zo, en kijkt naar de adressen en de terugknop (alle situaties: `../adressen.mjs`). Het gedeelde deel staat in `draai.mjs`.
+`adressen.mjs` werkt net zo, en kijkt naar de adressen en de terugknop (alle situaties: `../adressen.mjs`). `bezoek.mjs` ook, voor rondkijken zonder
+account (alle situaties: `../bezoek.mjs`). Het gedeelde deel staat in `draai.mjs`.
 
 `foto.mjs` (met `foto.swift`) maakt foto's van alle schermen; uitleg in de [rooktest](../README.md). Hij zet een doorgeefluik voor de dev-server, dat Supabase en de
 posters nabootst. Daarom gaat er niets naar buiten.

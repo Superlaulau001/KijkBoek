@@ -13,6 +13,7 @@ import { maakServer } from './store/server.js';
 import { binnenTijd } from './store/sync.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
+import { isBezoeker, stopBezoek } from './bezoek.js';
 import { opOnline, opVoorgrond, alsWakker } from './levensloop.js';
 import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
@@ -26,10 +27,13 @@ export const UITLOG_WACHT_MS = 10e3;
 export const SESSIE_WACHT = { ms: 5000 };
 
 const poort = []; let poortStaat = false;
-/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt}) tekent hem (features/account). bewust = je logde zelf uit; kwijt = je was ingelogd, maar de sessie is weg. */
+/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, scherm}) tekent hem (features/account). bewust = je logde zelf uit; kwijt = je was
+ *  ingelogd, maar de sessie is weg; scherm = je kijkt rond zonder account en koos zelf voor dit scherm: je kunt ook weer terug. */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = (wat = {}) => { poortStaat = true; poort.forEach(f => f(wat)) };
-/** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd (features/account). */
+/** Iemand die rondkijkt wil inloggen of een account maken: 'inloggen' of 'registreren'. */
+export const naarPoort = scherm => toonPoort({ scherm });
+/** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd, of je kijkt verder rond zonder account (features/account). */
 export const poortOpen = () => poortStaat;
 export const poortDicht = () => { poortStaat = false; genavigeerd() };
 
@@ -49,7 +53,7 @@ let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServe
 
 /** Het id van het account waar dit tabblad mee draait, of null (de inlogpoort staat er). */
 let dit = null;
-const onthoudDit = a => { dit = a.id; onthoud(a) };
+const onthoudDit = a => { dit = a.id; onthoud(a); stopBezoek() };
 /** Niet weghalen als een ander tabblad intussen met een ander account is ingelogd. */
 const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); dit = null };
 
@@ -111,8 +115,9 @@ export async function startSessie({ laad = supabase, server } = {}) {
   if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
   punt('sessie gecontroleerd');
   const a = onthouden || await sb.sessieAccount();
-  if (!a) return toonPoort();
+  const rond = isBezoeker(); if (!a) return rond ? undefined : toonPoort();
   onthoudDit(a);
+  if (rond) return location.reload();   // je keek rond, maar er was toch nog iemand ingelogd: opnieuw beginnen, als die persoon
   await koppel(a);
   punt('sync gestart');
 }
@@ -120,7 +125,8 @@ export async function startSessie({ laad = supabase, server } = {}) {
 /** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. Daarna: wat er nog van een ánder account op
  *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
-  zelfUit = false; onthoudDit(account);
+  zelfUit = false; sb ||= await supabase();   // je keek rond en was eerst offline: dan lukte dat bij het opstarten niet
+  onthoudDit(account);
   await koppel(account);
   await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
 }

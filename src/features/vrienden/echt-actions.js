@@ -28,7 +28,7 @@ registerAttrs({
   async vrVraag(b, e, v) { const r = await bron().vraag(v); if (r.fout) mis(r.fout); else gevraagd(r) },
   async vrIn(b, e, v) { const naam = bron().persoon(v).naam, r = await bron().intrekken(v); if (r.fout) mis(r.fout); else klaar('ingetrokken', naam) },
   async vrDeblok(b, e, v) { const naam = bron().persoon(v).naam, r = await bron().deblokkeer(v); if (r.fout) mis(r.fout); else klaar('gedeblokkeerd', naam) }
-});
+}, { account: 'vrienden' });
 registerActions({
   vriendenOpnieuw: () => bron().opnieuw?.(),
   chatsOpnieuw: () => bron().chatsOpnieuw?.(),
@@ -45,4 +45,4 @@ registerActions({
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     gevraagd(r); back();
   }
-});
+}, { account: 'vrienden' });

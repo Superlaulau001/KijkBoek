@@ -143,6 +143,10 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
 - **Ontdek op een laptop** is nu de telefoon in het midden, omdat dat ontwerp zo is goedgekeurd. Een eigen brede indeling (de maker links, de straat rechts) kan later, samen met de echte inhoud.
 - **Tekstveld in een venster op je telefoon** (webapp): na het typen staat alles 2 punten hoger tot je de pagina ververst (`body.scrollTop` blijft 2). Je ziet het bijna niet, en het was altijd al zo. Oplossing: in `core/viewport.js` de pagina na het typen weer op 0 zetten.
 - **Een tik kan verloren gaan** als een lijst zich precies op dat moment opnieuw tekent. Voor de muis is dat opgelost (`core/muis.js`). Met een vinger is het nooit gezien, maar het zou daar ook kunnen.
+- **Melden zonder account** gaat nu per mail (hallo@fillem.nl). Een bezoeker ziet niets van andere gebruikers, dus dat is genoeg. Komen openbare reviews ooit ook zonder account in beeld, dan moet een bezoeker ze in de app kunnen melden (Europese DSA).
+- **Rondkijken in de iOS-app** kan ook, als Apple ernaar vraagt: een app die weinig met een account doet, hoort zonder inlog te werken (richtlijn 5.1.1(v)). Fillem draait om je eigen films, dus verplicht inloggen mag. In `core/bezoek.js` houdt alleen `isNative()` het tegen; ook dan is eerst het akkoord van TMDB nodig.
+- **Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.
+- **'Automatisch volgt de taal van je telefoon'** in Instellingen staat er ook op een laptop.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)

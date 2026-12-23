@@ -15,7 +15,7 @@ mem.set('kb-docs', JSON.stringify([{ key: 'm550', id: 550, t: 'Fight Club', rati
 
 const { flags } = await import('../src/flags.js');
 flags.accounts = true; flags.overzetten = false;
-const { foutSoort, nieuwWachtwoord, zetClientVoorTest } = await import('../src/core/auth/supabase.js');
+const { foutSoort, logIn, nieuwWachtwoord, stuurOpnieuw, vraagCode, zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { controleer } = await import('../src/features/account/logic.js');
 const { store } = await import('../src/core/store/index.js');
 const sessie = await import('../src/core/sessie.js');
@@ -63,8 +63,26 @@ test('foutSoort: Supabase-fouten → korte soorten voor het scherm', () => {
     assert.equal(foutSoort({ name: 'AuthRetryableFetchError', status: 503 }), 'server');
   } finally { if (echt) Object.defineProperty(globalThis, 'navigator', echt); else delete globalThis.navigator }
   assert.equal(foutSoort({ code: 'unexpected_failure', status: 500 }), 'server');
+  // de maildienst lag eruit (23 december 2026, Brevo): dan is er niets mis met wat je invulde, en helpt een kwartier wachten
+  assert.equal(foutSoort({ code: 'unexpected_failure', status: 500, message: 'Error sending recovery email' }), 'mail');
+  assert.equal(foutSoort({ code: 'unexpected_failure', status: 500, message: 'Error sending confirmation email' }), 'mail');
   assert.equal(foutSoort({ code: 'iets_nieuws', status: 400 }), 'onbekend');
   assert.equal(foutSoort(null), null);
+});
+
+test('wachtwoord vergeten en de code opnieuw: gaat er bij de server iets mis, dan is het de mail', async () => {
+  let antwoord; const auth = { resetPasswordForEmail: async () => antwoord(), resend: async () => antwoord(), signInWithPassword: async () => antwoord() };
+  zetClientVoorTest({ auth });
+  try {
+    antwoord = () => ({ error: { status: 500, message: 'x' } });
+    assert.deepEqual([await vraagCode('a@b.nl'), await stuurOpnieuw('a@b.nl'), await logIn('a@b.nl', 'x')], [{ fout: 'mail' }, { fout: 'mail' }, { fout: 'server' }]);
+    antwoord = () => { throw new TypeError('Load failed') };   // Safari: het antwoord van de server is niet te lezen
+    assert.deepEqual(await vraagCode('a@b.nl'), { fout: 'mail' });
+    antwoord = () => ({ error: { status: 429, code: 'over_email_send_rate_limit' } });
+    assert.deepEqual(await vraagCode('a@b.nl'), { fout: 'te-vaak' });
+    antwoord = () => ({ data: {}, error: null });
+    assert.deepEqual(await vraagCode('a@b.nl'), { ok: true });
+  } finally { zetClientVoorTest(null) }
 });
 
 test('controleer: vóór versturen (e-mail, wachtwoord 8+ met letters en cijfers, 16+, code)', () => {

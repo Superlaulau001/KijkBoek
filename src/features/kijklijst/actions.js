@@ -15,5 +15,5 @@ function pick() {
   openFilm(id, { pick: 'watch', replace, fresh: !replace });
 }
 
-registerActions({ pick, onmine() { S.onMine = !S.onMine; render() } });
+registerActions({ pick, onmine() { S.onMine = !S.onMine; render() } }, { account: 'kijklijst' });
 document.addEventListener('change', e => { if (e.target.id === 'onmine') { S.onMine = e.target.checked; render() } });

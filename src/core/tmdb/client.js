@@ -22,6 +22,10 @@ const envKey = (import.meta.env && import.meta.env.DEV && import.meta.env.VITE_T
  *  T.bad: TMDB weigert de sleutel (meta.js keyBad). */
 export const T = { key: flags.tmdbUit ? '' : envKey || (flags.tmdbServer ? 'server' : ''), bad: false };
 
+/** Kan iemand zonder account filmgegevens zien? Alleen op de testserver. Online niet: de Edge Function wil een sessie, en dat blijft zo tot TMDB
+ *  schriftelijk ja zegt tegen filmgegevens zonder inloggen (docs/plan-website.md). Rondkijken zonder account hangt hieraan (core/bezoek.js). */
+export const tmdbZonderAccount = () => !!envKey;
+
 /** Taal voor TMDB: altijd en-US, zodat titels Engels blijven. Beschrijvingen in de app-taal komen uit 'translations'. */
 export const tmdbLang = () => TMDB.language;
 /** Regio voor TMDB (bioscoop, streaming, planken): volgt de instelling, zie regio() in core/settings. */

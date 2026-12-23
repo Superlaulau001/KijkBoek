@@ -29,6 +29,6 @@ export function thuis() { plekken = {}; if (S.cv === 'profiel') return false; S.
 registerAttrs({
   cv: (b, e, v) => kiesDeel(v),
   async kop(b, e, v) { await zetKop(v === 'auto' ? null : +v); back(); teken() }
-});
-registerActions({ kopkeuze: () => show({ k: 'kopkeuze' }) });
+}, { account: 'profiel' });
+registerActions({ kopkeuze: () => show({ k: 'kopkeuze' }) }, { account: 'profiel' });
 document.addEventListener('change', e => { if (e.target.id === 'psort') { S.sort = e.target.value; teken() } });

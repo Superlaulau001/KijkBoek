@@ -10,4 +10,4 @@ registerActions({
   zegelTerug: (b, e) => { if (b.tagName === 'BUTTON' || ernaast(e)) sluitZegel() },
   zegelLijst: () => wisselLijst(),
   vorigeVellen: () => openVorige()
-});
+}, { account: { zegelLijst: 'kijklijst' } });

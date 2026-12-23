@@ -4,6 +4,7 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { flags } from '../../flags.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { sectieKop } from '../../ui/balk.js';
 import { sterrenVulling, sterrenStijl, leesSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
@@ -50,7 +51,7 @@ function zinHtml(c) {
 /** Het hele blok. pick = kop 'Aanrader voor jou' enz., herteken = na het laden van je profiel. */
 export function kijkbeurtenHtml(c, pick, herteken) {
   const { d } = c, lijst = opVolgorde(d.logs), gezien = lijst.length > 0, zicht = c.alle ? lijst : lijst.slice(0, EERST);
-  const boven = c.invoer === 'nieuw' ? invoerHtml(c, herteken) : `<button class="fgezien" data-act="seen">${svg(gezien ? 'rw' : 'check', 2.2)}${gezien ? t('film.weerGezien') : t('film.ikHebHemGezien')}</button>${gezien ? '' : kijklijstKnop(d)}`;
+  const boven = c.invoer === 'nieuw' ? invoerHtml(c, herteken) : `<button class="fgezien" data-act="seen">${svg(gezien ? 'rw' : 'check', 2.2)}${gezien ? t('film.weerGezien') : t('film.ikHebHemGezien')}</button>${gezien ? '' : kijklijstKnop(d)}${isBezoeker() ? `<p class="small fzonder">${t('bezoek.film')}</p>` : ''}`;
   return `<section class="fkb">${pick}${sectieKop(t('film.jouwKijkbeurten'))}${boven}
   ${gezien ? `<ol class="ftijd">${zicht.map((x, k) => beurtHtml(c, x, k, herteken)).join('')}</ol>` : ''}${zicht.length < lijst.length ? `<button class="linkbtn" data-act="kbAlle">${t('film.toonAlle', { n: lijst.length })}</button>` : ''}
   ${c.invoer ? '' : zinHtml(c)}</section>`;

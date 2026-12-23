@@ -62,7 +62,7 @@ registerActions({
   clearq() { resetQuery(); $('#q').value = ''; renderResults(); $('#q').focus(); genavigeerd() },
   suggest,
   sugmine() { toggleSugMine(); suggest() }
-});
+}, { account: { zelftoe: 'eigen', sugmine: 'diensten' } });
 
 let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting

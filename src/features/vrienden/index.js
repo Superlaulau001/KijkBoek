@@ -33,7 +33,7 @@ bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); ver
 // alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 registerTab({
-  id: 'sociaal', order: 40, nav: zichtbaar(), enabled: zichtbaar, view: viewVrienden,
+  id: 'sociaal', account: 'vrienden', order: 40, nav: zichtbaar(), enabled: zichtbaar, view: viewVrienden,
   reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal'),
   adres: {
     pad: 'vrienden', veld: 'soc', delen: { act: '', chat: 'chat', groepen: 'groepen', nieuw: 'ongelezen' }, heeft: d => delen().includes(d),
@@ -41,7 +41,7 @@ registerTab({
   }
 });
 // een vriend staat niet in het adres van de website: zijn id is zijn gebruikersnaam (echt-vormen.js)
-registerSheet('vriend', drawSamen, { id: d => d.naam, van: naam => ({ k: 'vriend', naam }) }); registerSheet('lijstVan', drawVriendLijst);
+registerSheet('vriend', drawSamen, { account: 'vrienden', id: d => d.naam, van: naam => ({ k: 'vriend', naam }) }); registerSheet('lijstVan', drawVriendLijst);
 // TMDB-gegevens (posters, titels) binnen: opnieuw tekenen
 ['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
 // na een venster (profiel gemaakt, iemand geblokkeerd…) de tab bijwerken
@@ -51,11 +51,11 @@ registerAttrs({
   /** Iemand aangetikt: Samen, of je eigen tab Profiel als jij het zelf bent. */
   vriend(b, e, v) { if (bron().ben?.(v)) { closeSheet(); goTab('profiel') } else naar({ k: 'vriend', naam: v }) },
   pvSort(b, e, v) { const d = topS(); if (d?.k === 'vanVriend') { d.sort = v; d.n = 0; keepTop() } }
-});
+}, { account: 'vrienden' });
 registerActions({
   async invite() {
     const tekst = t('vrienden.uitnodiging', { app: APP_NAME }) + (APP_LINK ? ' ' + APP_LINK : '');   // alleen een link als er een echte is
     const r = await shareText(tekst, APP_NAME); if (r === 'gekopieerd' || r === 'mislukt') toast(t('vrienden.uitnodiging' + (r === 'mislukt' ? 'Mislukt' : 'Gekopieerd')));
   },
   pvMeer() { const d = topS(); if (d?.k === 'vanVriend') { d.n = (d.n || EERST) + MEER; keepTop() } }
-});
+}, { account: 'vrienden' });

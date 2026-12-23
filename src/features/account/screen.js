@@ -4,6 +4,7 @@ import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
 import { $, zetAchterPoort } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
+import { magRondkijken } from '../../core/bezoek.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { welkomHtml } from '../welkom/screen.js';
@@ -17,18 +18,20 @@ const naar = (scherm, tekst) => `<button type="button" class="linkbtn" data-poor
 // de hoofdknop, met direct daaronder de plek voor een fout of melding
 const knop = tekst => `<button type="submit" class="btn pri" id="p-knop">${esc(tekst)}</button>
     <p class="poort-fout" id="p-fout" role="alert" hidden></p><p class="poort-melding" id="p-melding" role="status" hidden></p>`;
+/** Op de website kun je ook verder zonder account (core/bezoek.js). Zonder P.basis deed je dat al. */
+const zonder = () => (magRondkijken() ? `<p class="poort-zonder"><button type="button" class="linkbtn" data-act="rondkijken">${t(P.basis ? 'bezoek.rondkijken' : 'bezoek.verder')}</button></p>` : '');
 
 const SCHERM = {
   inloggen: () => `${emailVeld()}${veld('wachtwoord', 'password', 'current-password')}
     ${knop(t('account.inloggen'))}
     <div class="poort-links">${naar('vergeten', t('account.vergeten'))}</div>
-    <p class="poort-wissel">${t('account.nogGeen')} ${naar('registreren', t('account.maken'))}</p>`,
+    <p class="poort-wissel">${t('account.nogGeen')} ${naar('registreren', t('account.maken'))}</p>${zonder()}`,
   registreren: () => `${emailVeld()}${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}
     <p class="small">${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })}</p>
     <label class="poort-vink"><input type="checkbox" name="leeftijd16"><span>${t('account.leeftijd16')}</span></label>
     <p class="small">${t('account.privacy', { link: `<button type="button" class="linkbtn" data-act="poortPrivacy">${t('account.privacyLink')}</button>` })}</p>
     ${knop(t('account.maken'))}
-    <p class="poort-wissel">${t('account.alWel')} ${naar('inloggen', t('account.inloggen'))}</p>`,
+    <p class="poort-wissel">${t('account.alWel')} ${naar('inloggen', t('account.inloggen'))}</p>${zonder()}`,
   code: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>
     <p class="small">${t('account.codeAlAccount')}</p>${codeVeld()}
     ${knop(t('account.bevestigen'))}
@@ -49,7 +52,7 @@ export function tekenPoort() {
   el.setAttribute('aria-label', t(welkom ? 'welkom.label' : 'account.poortLabel')); el.scrollTop = 0;
   if (welkom) { el.innerHTML = welkomHtml(); return }
   el.innerHTML = `<form class="poort-kaart" id="p-form" novalidate>
-    <h1 class="mq">${P.basis === 'welkom' ? `<button type="button" data-poort="welkom">${esc(APP_NAME)}</button>` : esc(APP_NAME)}</h1>
+    <h1 class="mq">${P.basis === 'inloggen' ? esc(APP_NAME) : `<button type="button" ${P.basis ? 'data-poort="welkom"' : 'data-act="rondkijken"'}>${esc(APP_NAME)}</button>`}</h1>
     <h2>${t('account.kop.' + P.scherm)}</h2>
     ${P.scherm === 'inloggen' ? `<p class="poort-uitleg">${t('account.waarom')}</p>` : ''}
     ${SCHERM[P.scherm]()}

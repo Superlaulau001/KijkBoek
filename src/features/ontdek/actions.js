@@ -26,7 +26,7 @@ registerAttrs({
   agendaHuis(b, e, i) { loopNaar(+i, { boven: true }) },
   mkKijk(b, e, id) { if (bron()?.wissel?.(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk() },
   gezicht(b, e, id) { const d = topS(); d.wie = d.wie === id ? '' : id; zetGezicht(d) }
-});
+}, { account: { mkKijk: 'kijklijst' } });
 // rollen borrelt niet op, daarom 'capture'
 const opt = { capture: true, passive: true };
 document.addEventListener('scroll', e => {

@@ -6,8 +6,9 @@ import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
 
-/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat. */
-export const P = { scherm: 'inloggen', basis: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
+/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat;
+ *  null = je keek rond zonder account, dus dan is terug: verder in de app. kwijt = je was ingelogd, maar de sessie is weg. */
+export const P = { scherm: 'inloggen', basis: 'inloggen', kwijt: false, email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
 
 export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8;

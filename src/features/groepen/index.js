@@ -12,6 +12,6 @@ import './zaal.css';
 import './groot.css';
 
 addTexts('nl', nl, 'groepen'); addTexts('en', en, 'groepen');
-registerSheet('groep', drawGroep, { pad: 'groep', id: d => d.id, van: id => ({ k: 'groep', id }), onder: ['sociaal', 'groepen'], titel: () => t('groepen.groep'), attr: 'groep' });
+registerSheet('groep', drawGroep, { account: 'vrienden', pad: 'groep', id: d => d.id, van: id => ({ k: 'groep', id }), onder: ['sociaal', 'groepen'], titel: () => t('groepen.groep'), attr: 'groep' });
 registerSheet('nieuweGroep', drawNieuweGroep); registerSheet('groepMenu', drawGroepMenu);
 registerSheetRefresh('groep', keepTop);

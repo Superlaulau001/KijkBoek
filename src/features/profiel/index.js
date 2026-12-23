@@ -13,7 +13,7 @@ import { registerSettingsPart } from '../instellingen/logic.js';
 import { kiesDeel, opnieuw, thuis } from './actions.js';
 
 addTexts('nl', nl, 'profiel'); addTexts('en', en, 'profiel');
-registerTab({ id: 'profiel', view: viewProfiel, reset: opnieuw, thuis, order: 50,
+registerTab({ id: 'profiel', account: 'profiel', view: viewProfiel, reset: opnieuw, thuis, order: 50,
   adres: { pad: 'profiel', veld: 'cv', delen: { profiel: '', dagboek: 'dagboek', films: 'films', lijsten: 'lijsten', kijk: 'kijklijst' }, titel: d => t('profiel.deel.' + d) } });
 registerOmleiding('kijk', 'profiel', () => kiesDeel('kijk'));
 registerSheet('kopkeuze', drawKopKeuze);

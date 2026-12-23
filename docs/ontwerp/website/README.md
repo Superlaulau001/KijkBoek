@@ -8,7 +8,7 @@ In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders
 
 ## Zelf kijken
 
-1. Start de testserver met `npm run dev` en open de link die er staat op je laptop.
+1. Start de testserver met `npm run dev` en open de link die er staat op je laptop. Inloggen hoeft niet: kies 'Rondkijken zonder account'.
 2. Maak het venster smaller en breder. Onder 700 breed zie je de telefoon, vanaf 700 de tablet, vanaf 1100 de laptop.
 3. De noodrem: `grootScherm: false` in `src/flags.js`. Dan is alles weer één smalle strook in het midden, zoals eerst.
 
@@ -77,7 +77,23 @@ Nu is Ontdek op een groot scherm de kolom van de telefoon in het midden, met lin
 ONTWERP=c npx vite --config docs/ontwerp/website/ontdek-proef/proef.vite.mjs
 ```
 
-Open daarna `http://localhost:5173/ontdek` in een breed venster. Het is de gewone app; alleen Ontdek is anders. De bestanden staan in [ontdek-proef](ontdek-proef), en in `teken/` de scripts die de tekeningen maken.
+Open daarna `http://localhost:5173/ontdek` in een breed venster. Inloggen hoeft niet. Het is de gewone app; alleen Ontdek is anders. De bestanden staan in [ontdek-proef](ontdek-proef), en in `teken/` de scripts die de tekeningen maken.
+
+## Rondkijken zonder account
+
+Gebouwd op 23 december 2026 (versie 13.19), op verzoek van Laurens. Wat vrij is, en waarom het online nog dicht is, staat in het [plan](../../plan-website.md#rondkijken-zonder-account).
+
+| De welkomstpagina | Een film | Tik je toch | Profiel |
+| --- | --- | --- | --- |
+| ![Welkomstpagina](foto/telefoon-bezoek-welkom.webp) | ![Film](foto/telefoon-bezoek-film.webp) | ![De vraag](foto/telefoon-bezoek-vraag.webp) | ![Profiel](foto/telefoon-bezoek-profiel.webp) |
+
+| Start op een laptop | De vraag op een laptop |
+| --- | --- |
+| ![Start](foto/laptop-bezoek-start.webp) | ![De vraag](foto/laptop-bezoek-vraag.webp) |
+
+- 'Rondkijken zonder account' is een link en geen derde knop. Een account maken blijft de hoofdweg.
+- Alle drie de keuzes staan op elke telefoon meteen in beeld, ook met de balken van Safari erbij. Op een laag scherm wordt het vel daarvoor wat lager.
+- 'Inloggen' blijft altijd bereikbaar: op een telefoon rechtsboven op Start, op een groot scherm onderin het menu.
 
 ## Per scherm
 

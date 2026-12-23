@@ -32,7 +32,7 @@ registerActions({
   swipe: swOpen, swclose: swClose, swundo: swUndo,
   swno: () => swGo('no'), swseen: () => swGo('seen'), swwant: () => swGo('want'),
   swretry() { SW.err = ''; fill(swDraw) }
-});
+}, { account: 'cijfer' });
 
 /** Tikken of vegen over de rij sterren: hele en halve sterren. */
 const starAt = (e, st) => { const r = st.getBoundingClientRect(); return halveBij((e.clientX - r.left) / r.width) };

@@ -5,7 +5,7 @@
 import { APP_NAME } from '../app.config.js';
 import { $, zetHtml, stopScroll } from './dom.js';
 import { t } from './i18n/index.js';
-import { tabs, navTabs, getTab } from './router.js';
+import { tabs, navTabs, getTab, accountUitleg } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
@@ -17,6 +17,7 @@ import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
 import { opGroot } from './groot.js';
+import { isBezoeker } from './bezoek.js';
 import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
@@ -36,7 +37,7 @@ export function buildTab(id) {
   const sec = $('#v-' + id), tb = getTab(id);
   if (!sec || !tb) { built[id] = S.ver; return }
   const klaar = werk((id === S.tab ? 'tab ' : 'vooraf ') + id);   // opstartmeting: vooraf = een verborgen tab (prerender)
-  try { tb.view(sec) } finally { klaar() }
+  try { (accountUitleg(tb.account, 'tab') || tb.view)(sec) } finally { klaar() }
   built[id] = S.ver;
 }
 
@@ -59,7 +60,7 @@ export function render(force = true) {
   const sc = $('#scroller'), y = S.tab === zichtbaar ? sc.scrollTop : 0;
   if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
-  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
+  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab, { inloggen: isBezoeker() }));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   hooks.forEach(f => f());

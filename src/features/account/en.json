@@ -45,6 +45,7 @@
     "te-vaak": "Too many tries. Wait a few minutes.",
     "offline": "No internet. Try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
+    "mail": "We couldn't send the email right now. Please try again in 15 minutes.",
     "onbekend": "Something went wrong. Please try again."
   },
   "blokKop": "Account",

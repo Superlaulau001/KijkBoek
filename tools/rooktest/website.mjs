@@ -70,6 +70,14 @@ proef('Niet ingelogd: de welkomstpagina, en bij het aanmelden staat het privacyb
   gelijk('in het kader', await A.ev(`return await tot(()=>{const d=$('#poort iframe').contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Privacy Policy – Fillem');
 });
 
+proef('Rondkijken zonder account kan online nog niet, ook niet met de vlag aan: eerst moet TMDB dat schriftelijk goedvinden', { uitgelogd: true, vlaggen: [{ naam: 'zonderAccount', aan: true, waarde: null }] }, async ({ A, wereld }) => {
+  const poort = `await tot(()=>$('#poort .welkom')&&!$('#intro'));return [!!$('#poort [data-act="rondkijken"]'),$('#tabs').inert,$('#sheet').hidden,performance.getEntriesByType('resource').filter(e=>e.name.includes('themoviedb')).length]`;
+  await A.ev(`localStorage.setItem('kb-rondkijken','1');sessionStorage.setItem('kb-rondkijken','1')`);   // alsof je dat hier al eens koos
+  for (const p of ['', 'film/603', 'ontdek', 'profiel']) { await A.laad(p); gelijk('op /' + p, await A.ev(poort), [false, true, true, 0]) }
+  gelijk('verzoeken', [...new Set(wereld.gevraagd)].filter(x => !x.startsWith('OPTIONS')), ['GET /rest/v1/app_vlaggen']);
+  await A.ev(`click('#poort [data-poort="inloggen"]')`); gelijk('inlogscherm', await A.ev(`await tot(()=>$('#p-form'));return !!$('#poort [data-act="rondkijken"]')`), false);
+});
+
 proef('Beveiligingsregels van de host: alles werkt er nog mee, en het privacybeleid wisselt van taal', {}, async ({ A }) => {
   const kop = await A.ev(`const h=async p=>{const r=await fetch(p,{method:'HEAD'});return ['content-security-policy','cache-control','x-content-type-options'].map(k=>r.headers.get(k)||'')};return [await h('/'),await h('/film/603'),await h('/privacy'),await h(document.querySelector('script[src]').getAttribute('src'))]`);
   for (const [csp, bewaar, soort] of kop) { if (!csp.endsWith("frame-ancestors 'self'")) throw new Error('beveiligingsregels ontbreken: ' + csp); gelijk('nosniff', soort, 'nosniff'); if (!bewaar.includes('must-revalidate')) throw new Error('cache: ' + bewaar) }

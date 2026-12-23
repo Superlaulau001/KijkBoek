@@ -15,6 +15,7 @@ import { addSave } from './add.js';
 import { feedback } from '../../core/feedback/index.js';
 import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
 import { chatAan } from '../chat/logic.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { isTmdb } from '../../core/tmdb/client.js';
 import { docOf } from '../../core/films.js';
 
@@ -42,12 +43,12 @@ registerAttrs({
     clearTimeout(uitstel); straks = null; c.open = null; c.net = false;
     if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')); drawKeep() }
   }
-});
+}, { account: { wadd: 'kijklijst', kbOpen: 'cijfer', kbPas: 'cijfer', dl: 'cijfer' } });
 
 registerActions({
   // de deelkaart (canvas) pas laden bij de eerste keer delen; zit wel in de offline-lijst van de service worker
-  // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat)
-  share() { const c = cur(); if (!c) return; if (chatAan() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
+  // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat of zonder account)
+  share() { const c = cur(); if (!c) return; if (chatAan() && !isBezoeker() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
   chatDeelAnders() { back(); const c = cur(); if (c) deelKaart(c) },
   reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
@@ -78,7 +79,7 @@ registerActions({
   },
   ovmore(b) { const o = $('#ov'); if (o) o.classList.remove('clamp'); b.remove() },
   addsave: () => addSave(openFilm)
-});
+}, { account: { chatDeelAnders: 'vrienden', fav: 'favoriet', save: 'cijfer', seen: 'cijfer', kbDicht: 'cijfer', kbAlle: 'cijfer', watch: 'kijklijst', rmfilm: 'eigen', addsave: 'eigen' } });
 
 // Een kijkbeurt aanpassen: wijzigingen bewaren zichzelf, even na de laatste verandering (de knop heet dan 'Klaar').
 // wat = 'cijfer' | 'datum' | 'review' (melding) of 'stil' (tijdens het typen van een review).
@@ -114,7 +115,7 @@ registerAttrs({
     if (k !== 'ja') { feedback('fout'); toast(t('reviews.profielFout')); return }
     zetKeuze(c, true);
   }
-});
+}, { account: 'cijfer' });
 /** Het filmscherm wordt weer getekend: kwam je net terug van 'profiel maken', bewaar dan de keuze 'openbaar'. */
 export function naProfiel(c) {
   if (!c || !c.wachtOpProfiel) return;

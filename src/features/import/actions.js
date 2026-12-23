@@ -65,5 +65,5 @@ async function verder(handmatig) {
 registerActions({
   lbimport: () => { $('#lbfile').value = ''; $('#lbfile').click() },
   lbverder: () => verder(true)
-});
+}, { account: 'profiel' });
 $('#lbfile').addEventListener('change', e => { const f = [...(e.target.files || [])]; if (f.length) importLetterboxd(f) });

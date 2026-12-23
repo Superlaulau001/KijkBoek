@@ -18,10 +18,11 @@ import { onMetaChange } from './tmdb/meta.js';
 import { store } from './store/index.js';
 import { onthoudenAccount } from './auth/index.js';
 import { opPoort, poortOpen } from './sessie.js';
+import { hervatBezoek, isBezoeker } from './bezoek.js';
 import { opAchtergrond } from './levensloop.js';
 import { registerActions } from './actions.js';
 import { openOnbekend } from '../ui/onbekend.js';
-import { FILTER, ONBEKEND, EERSTE_TAB, adresVan, adresVanKnop, echt, isLos, laagVan, plekVan, sleutel, sleutels, stapVoor, titelVan } from './adressen.js';
+import { FILTER, ONBEKEND, EERSTE_TAB, adresVan, adresVanKnop, echt, isLos, laagVan, plekVan, sleutel, sleutels, stapVoor, titelVan, vraagtAccount } from './adressen.js';
 
 const AANKOMST_MS = 1000, SCHRIJF_MS = 400, ONTHOUD = 60;
 let hier = null;                       // waar de browser staat: {n, van, plek, rij, y, wie}. n en van: zie stapVoor; wie: van wie die plek is
@@ -66,10 +67,13 @@ function bij() { if (hier && !gepland) { gepland = true; queueMicrotask(() => { 
 
 function zet() {
   if (doel) return;   // eerst aankomen, dan verder (opPop)
-  if (!poortOpen() && (!flags.accounts || onthoudenAccount())) {
+  if (!poortOpen() && (!flags.accounts || onthoudenAccount() || isBezoeker())) {
     if (hier.wie && hier.wie !== wie()) { hier = regel(null, hier.n); straks &&= hier.plek }   // iemand anders dan eerst: alleen het adres telt nog
     hier.wie = wie();
-    if (straks) { const p = straks; straks = null; pasToe(p) }   // ingelogd: naar de plek van eerst
+    if (straks) {   // ingelogd, of verder zonder account: naar de plek van eerst. Is daar een account voor nodig, dan blijf je zonder gewoon waar je bent
+      const p = straks, rond = isBezoeker(); straks = null; if (!rond) geheugen.clear();
+      if (!rond || !vraagtAccount(p)) pasToe(p, { terug: rond });
+    }
   }
   const plek = nu(), rij = sleutels(plek), s = stapVoor({ n: hier.n, van: hier.van, oud: hier.rij, nieuw: rij, los: isLos(hier.plek.lagen.at(-1)) });
   if (s.doe === 'ga') {
@@ -135,13 +139,13 @@ function opPop(e) {
   if (!(eigen && eigen.n === hier.n)) {
     for (const [naam, l] of lagen()) if (l.poort && l.open() && !hier.plek.lagen.includes(naam)) l.sluit();
     if (poortOpen()) straks = zonderPoort(hier.plek);
-    else { const g = geheugen.get(hier.n); pasToe(hier.plek, { bewaard: g?.vensters, y: g?.y ?? s.y, sc: s.sc, terug: hier.n < vorige, stil: !!e.hasUAVisualTransition }) }
+    else { straks = null; const g = geheugen.get(hier.n); pasToe(hier.plek, { bewaard: g?.vensters, y: g?.y ?? s.y, sc: s.sc, terug: hier.n < vorige, stil: !!e.hasUAVisualTransition }) }
   }
   geschreven = ''; zet();   // kon er iets niet terugkomen, dan zet dit het recht
 }
-/** Wat de browser onthield, of (nieuw, of van een ander account) wat er in het adres staat. */
+/** Wat de browser onthield, of (nieuw, of van een ander account) wat er in het adres staat. wie = 0: je keek toen rond zonder account, en dat telt gewoon mee. */
 function regel(s, n = s?.n || 0) {
-  const mijn = s?.fillem === 1 && s.wie === wie(), plek = mijn ? s.plek : plekVan(location.pathname);
+  const mijn = s?.fillem === 1 && (!s.wie || s.wie === wie()), plek = mijn ? s.plek : plekVan(location.pathname);
   return { n, van: mijn ? s.van : plek.lagen.map(() => -1), plek, rij: sleutels(plek), y: mijn ? s.y : 0, wie: mijn ? s.wie : wie() };
 }
 const zonderPoort = p => ({ ...p, lagen: p.lagen.filter(l => !lagen().get(l)?.poort) });
@@ -161,15 +165,17 @@ registerSheet(ONBEKEND, openOnbekend, { id: d => d.pad, van: pad => ({ k: ONBEKE
 registerActions({ naarStart() { closeSheet(); if (S.tab !== EERSTE_TAB) goTab(EERSTE_TAB) } });
 
 // Vóór de poort er staat (main.js laadt dit bestand vóór de features). Werd je uitgelogd terwijl je bezig was, dan kom je na het inloggen
-// terug waar je was; logde je zelf uit, dan niet. De vensters zelf vergeten we: die horen bij dit account.
-opPoort(({ bewust } = {}) => { if (!hier) return; straks = bewust ? null : straks || appPlek(); geheugen.clear() });
+// terug waar je was; logde je zelf uit, dan niet. De vensters zelf vergeten we: die horen bij dit account. Kijk je rond zonder account (scherm), dan
+// blijven ze: misschien kom je zo weer terug. Log je dan in, dan sluit features/account alles en komt het hier vers terug, met jouw films.
+opPoort(({ bewust, scherm } = {}) => { if (!hier) return; straks = bewust ? null : straks || appPlek(); if (!scherm) geheugen.clear() });
 
 /** Het eerste scherm: op de website dat van het adres (na verversen precies waar je was), in de iOS-app Start. */
 export function eersteScherm() {
-  if (isNative() || !flags.adressen) return render();
+  if (isNative() || !flags.adressen) { hervatBezoek(); return render() }
   history.scrollRestoration = 'manual';
   const s = history.state; hier = regel(s);
-  if (flags.accounts && !onthoudenAccount()) { straks = zonderPoort(hier.plek); render() }   // eerst inloggen
+  // niet ingelogd en ook niet aan het rondkijken: eerst de inlogpoort. Een link naar iets dat zonder account mag, gaat meteen open
+  if (flags.accounts && !onthoudenAccount() && !hervatBezoek(location.pathname !== '/' && !vraagtAccount(hier.plek))) { straks = zonderPoort(hier.plek); render() }
   else pasToe(hier.plek, { y: hier.y, sc: s?.sc, eerste: true, stil: true });
   opNavigatie(bij); onRender(bij); onShow(bij); onSheetClose(bij);
   onMetaChange(toonTitel); store.subscribe(toonTitel);   // de titel van een film komt soms pas later

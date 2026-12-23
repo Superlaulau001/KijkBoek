@@ -36,6 +36,6 @@ export function initDevActions() {
   registerActions({
     export: () => exportBackup(),
     import: () => { $('#file').value = ''; $('#file').click() }
-  });
+  }, { account: 'profiel' });
   $('#file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) terugzetten(f) });
 }
