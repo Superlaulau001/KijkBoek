@@ -54,7 +54,7 @@ test('zonder filmhuizen: genoeg makers met een film telt, en iedereen met een fi
 test('onder de maker van de week: elke andere maker één keer, met naam, film en veilige tekst', async () => {
   flags.filmhuizen = false; const d = nepOntdek(DAG), bo = d.makers.find(m => m.id === 'bo'); Object.assign(bo, { achternaam: '<b>Tan', leeftijd: null, citaat: null }); await met(d);
   const html = meerMakers(E.haal(DAG)); assert.equal(html.match(/<li class=/g).length, d.makers.length - 1); assert.ok(!html.includes('Frituur'), 'Yara staat al op de foto');
-  assert.match(html, />Bo<br>&lt;b&gt;Tan</); assert.match(html, /Nog dertien makers/); assert.ok(!/undefined|null|mk-kijk|mkmee|mkook|Wie deden/.test(html), 'zonder crew geen vraag naar de crew'); assert.match(html, /Meer over Bo/);
+  assert.match(html, />Bo <br>&lt;b&gt;Tan</, 'met een spatie: anders leest de voorleeshulp de naam als een woord'); assert.match(html, /Nog dertien makers/); assert.ok(!/undefined|null|mk-kijk|mkmee|mkook|Wie deden/.test(html), 'zonder crew geen vraag naar de crew'); assert.match(html, /Meer over Bo/);
   const v = meerMakers(demo.haal(DAG)); assert.equal(v.match(/data-mk-kijk/g).length, 13); assert.equal(v.match(/class="baanmeer" id="[\w-]+" hidden/g).length, 13, 'alles begint dicht'); assert.equal(v.match(/class="mkgroep"/g).length, 6);
   assert.equal(meerMakers({ makers: [], week: E.haal(DAG).week }), '');
   // hoe breed de naam minstens moet passen: een dubbele naam mag na het streepje breken, een woord nooit

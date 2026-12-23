@@ -18,7 +18,7 @@ const breedte = m => { const regels = [m.voornaam, m.achternaam], breedst = dele
 const baan = (m, i, alle) => { const k = i % BANEN + 1, vraag = m.crew ? t('ontdek.wieMee') : t('ontdek.meerOver', { naam: esc(m.voornaam) });
   return `<li class="${plaats(i, alle.length)}" style="--bk:var(--baan-${k});--bt:var(--baan-tekst-${k});--bb:var(--baan-balk-${k})"><article class="baan">
   <div class="baanin"><div><div class="baanik ${m.portret ? 'baanlos' : 'baanvol'}"><img src="${m.portret || m.foto}" alt="${esc(t('ontdek.portret', { naam: m.naam }))}" loading="lazy"></div>
-  <div class="baantekst"><h3 style="--m:${breedte(m)}">${esc(m.voornaam)}<br>${esc(m.achternaam)}</h3>
+  <div class="baantekst"><h3 style="--m:${breedte(m)}">${esc(m.voornaam)} <br>${esc(m.achternaam)}</h3>
   <div class="baanfilm">${filmBeeld(m.film)}<b>${esc(m.film.titel)}</b>${m.film.zin ? `<p>${esc(m.film.zin)}</p>` : ''}</div></div></div></div>
   <button class="baanknop" data-baan="${esc(m.id)}" aria-expanded="false" aria-controls="baan-${esc(m.id)}" aria-label="${vraag} ${esc(m.film.titel)}"><span class="dicht">${vraag}</span><span class="open">${t('ontdek.inklappen')}</span>${svg('chev', 2.6)}</button></article>
   <div class="baanmeer${m.crew ? '' : ' kort'}" id="baan-${esc(m.id)}" hidden><div class="baanzegt">${m.zegt ? `<p class="citaat">${esc(m.zegt)}</p>` : ''}
