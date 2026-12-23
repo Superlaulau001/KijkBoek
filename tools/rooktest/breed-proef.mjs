@@ -114,6 +114,12 @@ proef('Een korte vraag is een venster in het midden, met een kruisje, en ernaast
   await A.ev(open); await muis(A, 'mousePressed', 60, 500, { button: 'left', clickCount: 1 }); await muis(A, 'mouseReleased', 60, 500, { button: 'left', clickCount: 1 }); await tot(A, 'dicht door ernaast te klikken', `return $('#sheet').hidden`, true);
 });
 
+proef('Een schakelaar en een rondje om aan te vinken zijn ook op een groot scherm te zien', 'laptop', async ({ A }) => {
+  const naar = naam => naarScherm({ A }, SCHERMEN.find(s => s[0] === naam));
+  await naar('profiel-kijk'); klopt('de schakelaar heeft een vlak', await A.ev(`return getComputedStyle($('.switch .sw')).backgroundColor`) !== 'rgba(0, 0, 0, 0)');
+  await naar('lijst-kiezen'); gelijk('het rondje heeft een rand', await A.ev(`return getComputedStyle($('.lrow:not(.on) .tg')).borderTopStyle`), 'solid');
+});
+
 /** [welke schermen open zijn, ligt er een pagina achter, hoe ver is die gerold, is het bovenste scherm een hele pagina] */
 const STAPEL = `const m=await import('/src/core/sheets.js'),a=$('.achter'),p=$('#panel');return [m.stapel().map(d=>d.k).join(' '),!!a&&!!a.firstElementChild,Math.round((a||p).scrollTop),p.classList.contains('kaal')]`;
 proef('Een klein venster ligt over de film; sluit je het, dan sta je weer in de film', 'laptop', async ({ A }) => {

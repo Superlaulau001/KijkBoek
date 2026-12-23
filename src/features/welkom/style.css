@@ -10,6 +10,7 @@
 .wknoppen .btn { margin: 0; }
 .wtekst > .wstore { margin-top: var(--ruimte-2); }
 .wtekst > .wrond { margin-top: var(--ruimte-2); font-size: var(--tekst-md); } .wrond .linkbtn { display: flex; align-items: center; min-height: var(--knop); margin: 0; font-size: var(--tekst-base); } .wrond span { display: block; }
+:is(.wrond, .wvoet) .linkbtn::after { content: none; }   /* die zijn zelf al 44 hoog */
 
 .wvel { --u: calc(112vw / 324); order: -1; align-self: center; max-height: min(42vh, 23rem); margin-top: -6px; padding: 13px; overflow: hidden; -webkit-mask-image: linear-gradient(black 62%, transparent); mask-image: linear-gradient(black 62%, transparent); }
 /* op een laag scherm (een iPhone in Safari) een lager vel: dan staan alle drie de keuzes meteen in beeld */

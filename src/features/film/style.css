@@ -18,9 +18,10 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 #ftekst h1 { margin: 0; font-weight: 600; font-size: min(3rem, 52px); line-height: .96; letter-spacing: -.03em; overflow-wrap: anywhere; hyphens: auto; }
 #ftekst h1.m { font-size: min(2.25rem, 42px); line-height: 1; } #ftekst h1.s { font-size: min(1.75rem, 34px); line-height: 1.05; letter-spacing: -.02em; }
 #ftekst p { margin: 10px 0 0; color: var(--kleur-tekst-zacht); font-size: 1.0313rem; line-height: 1.45; }
-/* naam van een maker of acteur in een zin: het raakvlak is groter dan de tekst */
-.flink { display: inline; position: relative; color: inherit; text-align: left; }
-.flink::after { content: ""; position: absolute; inset: -11px -4px; }
+/* naam van een maker of acteur in een zin: het raakvlak is groter dan de tekst, maar nooit over een naam op de regel erboven of eronder heen */
+.flink { display: inline; position: relative; max-width: 100%; color: inherit; text-align: left; }
+.flink::after { content: ""; position: absolute; inset: 0 -4px; }
+.flink:first-of-type::after { top: -11px; } .flink:last-of-type::after { bottom: -11px; }
 .pgroot { display: grid; place-items: center; width: 100%; min-height: 100%; }
 .pgroot img { display: block; max-width: 100%; max-height: 92vh; border-radius: var(--radius-md); }
 
@@ -41,7 +42,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 .ftijd li::after { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--kleur-achtergrond); border: 2px solid var(--kleur-tekst-zacht); }
 .ftijd li:first-child::after { left: -2px; top: 3px; width: 16px; height: 16px; background: var(--kleur-jij); border-color: var(--kleur-jij); }
 .fdag { position: relative; display: block; font-weight: 500; font-size: var(--tekst-lg); line-height: 1.3; text-align: left; }
-button.fdag::after { content: ""; position: absolute; inset: -11px -40px -11px -34px; }
+button.fdag::after { content: ""; position: absolute; inset: -14px -40px -11px -34px; }   /* eronder begint na 7 punten de rij sterren */
 .fdag small { color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); }
 .ftijd li:first-child .fdag { font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
 .fster { display: flex; align-items: center; gap: 8px; margin-top: 7px; color: var(--kleur-jij); }
@@ -80,6 +81,7 @@ button.fdag::after { content: ""; position: absolute; inset: -11px -40px -11px -
 /* over de film, kijken en lijkt hierop */
 .panel.kaal .ov { font-size: var(--tekst-lg); }
 .fmet { margin: 12px 0 0; line-height: 1.5; } .fmet .flink { color: var(--kleur-accent); }
+.fmet .flink:first-of-type::after { top: -4px; } .fmet .flink:last-of-type::after { bottom: 0; }   /* erboven en eronder staat een tekstknop */
 .fklap svg { width: 16px; height: 16px; margin-left: 4px; vertical-align: -2px; transition: transform var(--duur-normaal) var(--ease); }
 [aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 .fdoen { display: grid; gap: var(--ruimte-2); margin-top: 18px; }

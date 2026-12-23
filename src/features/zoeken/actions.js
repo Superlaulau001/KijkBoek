@@ -91,3 +91,13 @@ document.addEventListener('input', e => {
 const tekenF = desc => { const fr = topS() === desc && $('#fres'); if (fr) fr.innerHTML = fresHtml(desc) };
 async function zoekInFilter(desc) { if (desc?.k !== 'fpick') return; desc.res = null; tekenF(desc); await fSearch(desc); zodraLos(() => tekenF(desc)) }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'q' || e.target.id === 'fq')) e.target.blur() });
+// Rol je met je vinger door de resultaten, dan zakt het toetsenbord. Anders liggen de laatste films erachter, en daar kun je niet naartoe rollen.
+// Alleen omhoog of omlaag: veeg je een rij opzij of tik je iets aan, dan blijft het toetsenbord staan.
+let van = null;
+const vinger = e => { const v = e.touches[0]; return { x: v.clientX, y: v.clientY } };
+document.addEventListener('touchstart', e => { van = document.activeElement?.id === 'q' && !e.target.closest?.('.search') ? vinger(e) : null }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!van) return; const nu = vinger(e), hoog = Math.abs(nu.y - van.y), breed = Math.abs(nu.x - van.x);
+  if (Math.max(hoog, breed) < 10) return;   // nog geen veeg
+  van = null; if (hoog > breed) $('#q')?.blur();
+}, { passive: true });

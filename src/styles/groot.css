@@ -4,14 +4,15 @@
 @media (min-width: 700px) {
   /* --vak = zo breed wordt wat er op een scherm staat, --zij = wat er dan links en rechts overblijft. Omdat elk onderdeel zijn zijkant al van --zij
      haalt (ook een balk of een rij die tot de rand loopt), klopt de rest vanzelf. */
-  html.groot { --menu: 76px; --vak: 1120px; --rand: 32px; --tabbalk-hoog: 0px; }
+  /* ligt een iPhone op zijn kant, dan zit links of rechts de uitsparing van de camera (--veilig-links en -rechts; overal elders is dat 0) */
+  html.groot { --menu: calc(76px + var(--veilig-links)); --vak: 1120px; --rand: max(32px, var(--veilig-rechts)); --tabbalk-hoog: 0px; }
   html.groot #main > section, html.groot .panel { --zij: max(var(--rand), calc((100vw - var(--menu) - var(--vak)) / 2)); }
   html.groot #main > section { max-width: none; padding-bottom: 56px; }
   html.groot body { flex-direction: row; }
   html.groot #scroller { min-width: 0; }
 
   /* het menu: links, met de streep van de open tab op de lijn ernaast. Op een tablet alleen de symbolen */
-  html.groot .tabs { order: -1; flex-direction: column; width: var(--menu); height: auto; padding: 18px 0; overflow: hidden auto; scrollbar-width: none; border-top: 0; border-right: 1px solid var(--kleur-lijn); }
+  html.groot .tabs { order: -1; flex-direction: column; width: var(--menu); height: auto; padding: 18px 0 18px var(--veilig-links); overflow: hidden auto; scrollbar-width: none; border-top: 0; border-right: 1px solid var(--kleur-lijn); }
   html.groot .tabs button { flex: none; height: 58px; margin: 0 -1px 0 0; border-top: 0; border-right: 3px solid transparent; }
   html.groot .tabs button.on { border-right-color: var(--kleur-accent); }
   html.groot .tabs .merk { display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--kleur-tekst); }
@@ -62,12 +63,12 @@
 
 @media (min-width: 700px) and (max-height: 440px) {
   /* een telefoon op zijn kant: alle vijf de knoppen in beeld */
-  html.groot .tabs { padding: 6px 0; } html.groot .tabs button { height: 52px; } html.groot .tabs .merk { margin-bottom: 4px; }
+  html.groot .tabs { padding-block: 6px; } html.groot .tabs button { height: 52px; } html.groot .tabs .merk { margin-bottom: 4px; }
 }
 
 @media (min-width: 1100px) {
-  html.groot { --menu: 220px; --rand: 48px; }
-  html.groot .tabs { padding: 26px 0; }
+  html.groot { --menu: calc(220px + var(--veilig-links)); --rand: max(48px, var(--veilig-rechts)); }
+  html.groot .tabs { padding-block: 26px; }
   html.groot .tabs button { display: flex; align-items: center; gap: 15px; padding: 0 0 0 26px; font-weight: 500; font-size: var(--tekst-base); text-align: left; }
   html.groot .tabs button.on { font-weight: 600; }
   html.groot .tabs .tinlog { margin-inline: 22px; font-size: var(--tekst-base); }
@@ -88,7 +89,7 @@
   html.groot .sheet.naast.eerste .kopbalk { padding-left: var(--zij); } html.groot .sheet.naast.eerste .kopbalk > .kn:first-child { display: none; }   /* de lijst staat ernaast: niets om naar terug te gaan */
 }
 @media (min-width: 1700px) {
-  html.groot { --menu: 260px; --vak: 1360px; }
+  html.groot { --menu: calc(260px + var(--veilig-links)); --vak: 1360px; }
   html.groot :is(.drie, .grid3, .g4grid) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 

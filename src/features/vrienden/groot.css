@@ -1,7 +1,7 @@
 /* Vrienden op een groot scherm (styles/groot.css). Activiteiten: kaarten naast elkaar, met alle beelden even hoog. Op een laptop staan je gesprekken
    en groepen links (--lijst breed), en wat je opent staat ernaast (naast.js). */
 @media (min-width: 700px) {
-  html.groot #main > #v-sociaal { --zij: 32px; }
+  html.groot #main > #v-sociaal { --zij: var(--rand); }
   html.groot .vdelen.hscroll { gap: 8px; padding: 18px var(--zij) 6px; }
   html.groot .vdelen button { flex: none; } html.groot .vdelen button > span { padding-inline: 13px; }
   html.groot .vkop { padding: 22px var(--zij) 0; }

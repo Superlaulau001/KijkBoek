@@ -85,11 +85,12 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 - **Opslaan in lijst:** "Bewaar films per thema, stemming of gelege…" (`src/features/lijsten/nl.json:10`). Voorstel: de zin over twee regels laten lopen.
 - **Werk:** klein. **Risico voor je gegevens:** geen.
 
-### 10. Te kleine knoppen
+### 10. ✅ Te kleine knoppen
 - **Wat er mis is:** onze eigen regel is minstens 44 px. Kleiner zijn: het plusje op posters op Start (34), 'Terug' in vensters (29 hoog) en tekstknoppen zoals 'Meer lezen' en 'Alle makers en acteurs' (22 hoog). Zie `src/styles/oud.css:180`, `:198` en `:229`.
 - **Wat je merkt:** je tikt er soms naast, of opent de film in plaats van hem op je kijklijst te zetten.
 - **Voorstel:** het vlak om op te tikken groter maken; het uiterlijk blijft gelijk.
 - **Gemeten:** de maten wel, het mistikken is een vermoeden. **Werk:** klein. **Risico voor je gegevens:** geen.
+- **Gedaan in 13.22:** elke knop is minstens 43 tot 44 punten hoog om op te tikken; aan het uiterlijk is niets veranderd. Alleen een naam in een zin (een maker, een acteur) is lager, want daar staat een andere naam vlak onder. `tools/rooktest/smal.mjs` meet het na, ook of je niet per ongeluk de knop ernaast raakt.
 
 ### 11. Grotere letters werken niet
 - **Wat er mis is:** de app luistert niet naar de tekstgrootte van je iPhone. En in mijn test met grotere letters groeiden de koppen wel, maar veel kleine tekst niet (kijklijst, knoppen, Instellingen). Die maten staan nog vast in `src/styles/oud.css`.

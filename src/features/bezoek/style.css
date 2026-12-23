@@ -17,7 +17,7 @@
 .bznodig > svg { width: 56px; height: 56px; color: var(--kleur-rand); }
 .bznodig h2 { margin: 16px 0 0; font-weight: 600; font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
 .bznodig > p { margin: var(--ruimte-2) 0 0; color: var(--kleur-tekst-zacht); line-height: var(--regelhoogte); text-wrap: pretty; }
-.bznodig > .linkbtn { min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 500; }
+.bznodig > .linkbtn::after { content: none; } .bznodig > .linkbtn { min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 500; }
 @media (min-width: 700px) { html.groot .bznodig { padding-top: 14vh; } }
 /* onderaan Instellingen, zoals op de welkomstpagina */
 .bzlinks { display: flex; flex-wrap: wrap; gap: 0 var(--ruimte-5); margin: var(--ruimte-3) 0 0; }
