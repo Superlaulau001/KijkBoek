@@ -2,7 +2,7 @@
 import { idVan, nepBibliotheek } from './nepfilms.mjs';
 
 /** breed, hoog, vinger (telefoon of tablet) */
-export const MATEN = { telefoon: [390, 844, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
+export const MATEN = { telefoon: [390, 844, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
 
 const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
@@ -57,7 +57,10 @@ export async function klaarzetten(o, maat, taal = 'nl') {
 }
 /** Eén scherm openen. → false als dit alleen een tussenstap was (naam begint met -) */
 export async function naarScherm({ A }, [naam, code]) { await A.ev(`${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};return 1`); return !naam.startsWith('-') }
+/** Wachten tot alles stilstaat (hooguit 4 s): geen beweging meer die ooit ophoudt, en alle plaatjes in beeld zijn er. Anders hangt een foto af van hoe druk de computer is. */
+const STIL = `for(let i=0,goed=0;i<80&&goed<3;i++){await w(50);const druk=document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity),leeg=[...document.images].some(p=>{const r=p.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&(!p.complete||(p.matches('.fi')&&!p.matches('.ok')))});goed=druk||leeg?0:goed+1}`;
 export async function foto({ A }, soort = 'webp') {
+  await A.ev(STIL);
   const { data } = await A.doe('Page.captureScreenshot', soort === 'webp' ? { format: 'webp', quality: 72 } : { format: 'png' });
   return Buffer.from(data, 'base64');
 }

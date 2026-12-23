@@ -20,6 +20,12 @@
   html.groot .velvoet { align-self: end; }
 }
 
+@media (min-width: 700px) and (max-width: 999px) and (max-height: 560px) {
+  /* een telefoon op zijn kant: 1, 2 en 3 naast elkaar */
+  html.groot .top10 ol { --u: min(100cqi / 780, 74vh / 342); }
+  html.groot .top10 ol:first-child { display: flex; align-items: flex-end; }
+}
+
 @media (min-width: 1000px) {
   /* nummer 1 links, 2 tot en met 10 ernaast in drie rijen van drie. --hoog = nummer 1; de rest is er een derde van, met lucht ertussen */
   html.groot .top10 { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; }

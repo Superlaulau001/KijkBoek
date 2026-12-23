@@ -55,6 +55,11 @@
   html.groot .ov { max-width: 40em; }
 }
 
+@media (min-width: 700px) and (max-height: 440px) {
+  /* een telefoon op zijn kant: alle vijf de knoppen in beeld */
+  html.groot .tabs { padding: 6px 0; } html.groot .tabs button { height: 52px; } html.groot .tabs .merk { margin-bottom: 4px; }
+}
+
 @media (min-width: 1100px) {
   html.groot { --menu: 220px; --rand: 48px; }
   html.groot .tabs { padding: 26px 0; }
