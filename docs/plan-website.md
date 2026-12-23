@@ -7,7 +7,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 ## In het kort
 
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
-- **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
+- **Hij draaide al in een browser, maar het was nog geen goede website.** Op een laptop zag je een telefoon in het midden van het scherm. De terugknop verliet de site, en een link naar een film bestond niet. Dat is nu gebouwd (stap 2 en 6).
 - **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kon je een cijfer kwijtraken; dat is opgelost (stap 1). En TMDB moet het goed vinden (keuze 1).
 - **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
@@ -212,30 +212,36 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 5. Schetsen voor een groot scherm (middel)
 
-Kan ook eerder, want dit raakt geen code. Ik teken twee richtingen op 1440 breed (laptop) en 820 (tablet), jij kiest per scherm. In allebei staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was.
+**Klaar om te kiezen (23 december 2026).** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
 
-| Scherm | Voorstel voor de schets |
+In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. A zit in de app; van B is er een foto.
+
+| Scherm | Zo is het nu |
 | --- | --- |
 | Menu | Links, met de namen erbij. Op een tablet alleen de symbolen. |
-| Start | De Top 10 in één keer in beeld; nu vult nummer 1 de helft van het venster. Rijen over de hele breedte, met pijlen. |
-| Zoeken | Vier kleurtegels naast elkaar in plaats van twee, en zes of acht posters per rij. |
+| Start | De Top 10 in één keer in beeld, met het vel postzegels als strook eronder. |
+| Zoeken | Vier kleurtegels naast elkaar, en zes of acht posters per rij. |
 | Film | Grote poster links, met ernaast je kijkbeurten en alles over de film. |
-| Profiel | Zes of acht films per rij in plaats van drie. |
-| Vrienden | Links je gesprekken, rechts het gesprek, zoals WhatsApp op een laptop. |
-| Ontdek | Blijft zoals hij is, want die is goedgekeurd. We kiezen alleen waar hij op het scherm staat. |
-| Korte vragen en filters | Een klein venster in het midden in plaats van onderaan. |
+| Profiel | Zes of acht films per rij. |
+| Vrienden | Links je gesprekken, rechts het gesprek. Activiteiten in twee tot vier kolommen. |
+| Ontdek | Zoals op je telefoon, in het midden. |
+| Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
-- **Klaar als** jij per scherm hebt gekozen en dat in `docs/ontwerp/website/README.md` staat.
+- **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
 
 ### 6. De indeling bouwen (groot)
 
-- Bijna alles is opmaak. Onder ongeveer 700 breed blijft alles zoals het is, daarboven gelden extra regels. Er komen geen aparte schermen voor de website.
-- Eerst de gedeelde onderdelen: de tabbalk (`ui/tabbar.js`), het venster en de posterroosters. Dan per scherm: Start en Film, Profiel, Zoeken, Vrienden, de rest.
-- Lange lijsten worden getekend in blokken van 32 (`core/venster.js`). Dat wordt 24, deelbaar door 3, 4, 6 en 8. Anders vallen er gaten in het rooster. Dat gebeurt nu al op je telefoon, na elke 32 films op Profiel (zie [later.md](later.md)), dus dit verandert daar ook iets.
-- Muis en toetsenbord: zien waar je muis op staat, pijlen bij rijen (die hebben nu geen schuifbalk), en meteen kunnen rollen zonder eerst te klikken.
-- Posters ophalen in de maat waarin je ze ziet (`ui/poster.js`): scherper waar ze groot staan, kleiner waar ze klein staan.
-- Twee punten uit de [doorlichting](doorlichting.md) raken dezelfde code en kunnen beter eerst: 5 (kleinere plaatjes) en 11 (vaste maten eruit, anders kijken we elk scherm twee keer na). Punt 1, voorrang bij het laden, is al gedaan (13.3).
+**Gebouwd (23 december 2026, versie 13.16), nog niet goedgekeurd.** Bijna alles is opmaak: dezelfde schermen krijgen vanaf 700 breed extra regels. Er zijn geen aparte schermen voor de website.
+
+- **Op een telefoon en in de iOS-app verandert er niets.** Nagemeten: 38 schermen op drie telefoonmaten zijn gelijk aan de vorige versie. Eén ding is ook daar beter: de lege plek na elke 32 films op Profiel is weg, want lange lijsten worden nu in blokken van 24 getekend.
+- **Muis en toetsenbord:** je ziet waar je muis op staat, rijen hebben pijlen, en je kunt meteen rollen zonder eerst te klikken. Alles werkt ook met alleen het toetsenbord.
+- **Posters** worden opgehaald in de maat waarin je ze ziet: op een groot scherm één maat groter.
+- **Uit de [doorlichting](doorlichting.md):** de vaste lettermaten zijn eruit (de eerste helft van punt 11), dus alles groeit mee met grotere letters. Punt 5, kleinere plaatjes in kleine vakjes, wacht op jouw oordeel over de scherpte op je iPhone.
+- **Noodrem:** `grootScherm: false` in `src/flags.js`.
+
+**Techniek:** `core/groot.js`, `core/muis.js`, `styles/groot.css` en een `groot.css` per onderdeel, zie [ARCHITECTURE.md](ARCHITECTURE.md). **Vaste proef:** `breed-proef.mjs`; foto's maken met `breed.mjs` (uitleg in de [rooktest](../tools/rooktest/README.md)).
+
 - **Klaar als** jij elk scherm op het testadres hebt goedgekeurd.
 
 ### Testers erbij (blok D, tussen stap 6 en 7)
@@ -389,8 +395,8 @@ Bekeken op 22 december 2026.
 
 **C. Groot scherm**
 
-- [ ] 5 Schetsen (keuze 5)
-- [ ] 6 De indeling bouwen
+- [ ] 5 Schetsen. Klaar om te kiezen (23 december 2026): [ontwerp/website](ontwerp/website/README.md)
+- [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); wacht op jouw keuze per scherm
 
 **D, E en F**
 

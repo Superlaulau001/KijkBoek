@@ -42,7 +42,7 @@ export const SCHERMEN = [
   ['nieuwe-groep', `${soc('groepen')};click('[data-act="nieuweGroep"]');await w(800)`],
   ['persoon-menu', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-persoon-menu]');await w(700)`],
   ['films-van-vriend', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-alles]');await w(900)`],
-  ['toevoegen', toon(`{k:'add'}`)], ['lijst-kiezen', toon(`{k:'lpick',id:${FILM}}`)], ['kies-beeld', toon(`{k:'kopkeuze'}`)],
+  ['toevoegen', toon(`{k:'add'}`)], ['lijst-kiezen', toon(`{k:'lpick',id:${FILM}}`)], ['film-lijst', `__kb.navigate('film',{id:${FILM}});await w(900);(await import('/src/core/sheets.js')).show({k:'lpick',id:${FILM}});await w(700)`], ['kies-beeld', toon(`{k:'kopkeuze'}`)],
   ['poster-groot', `__kb.navigate('film',{id:${FILM}});await w(900);click('[data-act="posterGroot"]');await w(900)`],
   ['streaming', toon(`{k:'services'}`)]
 ];

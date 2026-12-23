@@ -19,6 +19,7 @@ Extreem donkerblauw met verschillende tinten, gekozen op 22 december 2026. De sc
 - **Teksten**: kort, gewoon Nederlands, kleine letters behalve de eerste. Een knop zegt wat er gebeurt. Geen hoofdletterlabels, geen labeltjes boven koppen, geen pijltje in een knoptekst. Alles ook in het Engels.
 - **Aanraken**: elk raakvlak minstens 44 bij 44.
 - **Beweging**: met 'Verminder beweging' beweegt er niets.
+- **Groot scherm** (website, vanaf 700 breed): dezelfde schermen met extra opmaak, nooit een eigen scherm. Het menu staat links, een rooster heeft 4, 6 of 8 posters per rij, en een korte vraag is een klein venster in het midden over de pagina waar je was. Lopende tekst en lijsten worden niet breder dan prettig leest. Foto's en maten: [ontwerp/website](ontwerp/website/README.md).
 - **Statusbalk**: altijd lichte tekst. Een scherm met een foto bovenaan legt daar een donker verloop overheen.
 
 ## Kleuren

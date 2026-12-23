@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 23 december 2026, versie 13.15, branch `fase1`)
+# Stand van de code (momentopname 23 december 2026, versie 13.16, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -154,6 +154,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | **Website, stap 2: adressen en de terugknop.** Elk scherm heeft zijn eigen adres en titel; terug, vooruit en verversen brengen je op de goede plek | `core/adres.js`, `core/adressen.js`, `flags.adressen` (aan; doet niets in de iOS-app) | ✅ Getest in Chrome en in de motor van Safari ([plan-website.md](plan-website.md), stap 2) |
 | **Website, stap 3: wat in een browser anders moet.** Snel open, goede hoogte als je hem installeert, inzoomen mag, en het privacybeleid is een gewone pagina | `core/opening.js`, `core/viewport.js`, `src/pwa/sw.template.js` | ✅ Getest op een nagebootste laptop, Android-telefoon en iPhone. De iOS-app verandert niet ([plan-website.md](plan-website.md), stap 3) |
 | **Website, stap 4: klaargezet voor Cloudflare.** De testversie op test.fillem.nl achter een slot, en 'Fillem komt eraan' op fillem.nl | `wrangler.jsonc`, `website/`, `hostRegels()` in `tools/pwa-plugin.js` | 🟡 Getest met een nagebootste host. Nog niet online: dat doet Laurens met [website/README.md](../website/README.md). De functie `tmdb` moet eerst opnieuw online |
+| **Website, stap 5 en 6: indeling voor tablet en laptop** (13.16). Het menu links, elk scherm over de hele breedte, een gesprek naast je gesprekken, korte vragen als klein venster, en alles met muis en toetsenbord | `core/groot.js`, `core/muis.js`, `groot.css` in `src/styles/` en per onderdeel, `flags.grootScherm` (aan; doet niets op een telefoon en in de iOS-app) | 🟡 Getest in Chrome. Laurens kiest nog per scherm: [ontwerp/website](ontwerp/website/README.md) |
 | Rooktest, regelcontrole, 689 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---

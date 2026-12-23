@@ -28,7 +28,7 @@ let hier = null;                       // waar de browser staat: {n, van, plek, 
 let doel = null;                       // we vroegen de browser terug te gaan; tot hij er is wachten we: {n, t}
 let straks = null;                     // een plek voor na het inloggen
 let gepland = false, schrijfT = 0, geschreven = '';
-let y = 0, paneelY = 0, rol = 0;       // hoe ver de tab en het venster nu gescrold zijn; rol: zie naarHoogte
+let y = 0, paneelY = 0, paneelVan = null, rol = 0;   // hoe ver de tab en het venster nu gescrold zijn, en welk venster dat was; rol: zie naarHoogte
 const geheugen = new Map();            // regel → {vensters, y}: de vensters zelf, met wat je er invulde en hoe ver je was
 
 const gelijk = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null), kopie = o => (o ? JSON.parse(JSON.stringify(o)) : null);
@@ -58,7 +58,7 @@ function schrijf(hoe = 'replaceState') {
   }
 }
 /** Hoe ver je hier gescrold was, voordat we verder gaan. */
-function onthoudPlek() { hier.y = y; const g = geheugen.get(hier.n), top = g?.vensters.at(-1); if (top) top.sc = paneelY; if (g) g.y = y }
+function onthoudPlek() { hier.y = y; const g = geheugen.get(hier.n), top = g?.vensters.at(-1); if (top && top === paneelVan) top.sc = paneelY; if (g) g.y = y }
 function toonTitel() { const titel = poortOpen() ? '' : titelVan(hier.plek, stapel()); document.title = titel ? `${titel} – ${APP_NAME}` : APP_NAME }
 
 /** Er veranderde iets in de app: zodra alles getekend is de geschiedenis goed zetten (één keer, ook bij meer stappen tegelijk). */
@@ -175,7 +175,7 @@ export function eersteScherm() {
   onMetaChange(toonTitel); store.subscribe(toonTitel);   // de titel van een film komt soms pas later
   opAchtergrond(() => { onthoudPlek(); schrijf() });      // ook bij verversen: dan staat straks alles weer op dezelfde hoogte
   addEventListener('popstate', opPop);
-  addEventListener('scroll', e => { if (e.target.id === 'scroller') y = e.target.scrollTop; else if (e.target.id === 'panel') paneelY = e.target.scrollTop }, { capture: true, passive: true });
+  addEventListener('scroll', e => { if (e.target.id === 'scroller') y = e.target.scrollTop; else if (e.target.id === 'panel') { paneelY = e.target.scrollTop; paneelVan = stapel().at(-1) } }, { capture: true, passive: true });
   for (const soort of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(soort, () => { rol++ }, { capture: true, passive: true });
   for (const soort of ['click', 'auxclick', 'mousedown']) addEventListener(soort, nieuwTabblad, true);
   schrijf(); zet();

@@ -130,11 +130,14 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
   dus online zetten is weinig werk (stap 11 + eigen domein in CORS van de functie `tmdb` en de CSP).
 - **In de ontwerpfase meenemen:** elk scherm ook voor een breed scherm ontwerpen (bijv. zijbalk i.p.v. tabs onderin,
   meer posters naast elkaar, film en lijst naast elkaar). Dan kost de website achteraf een paar uur in plaats van 1–3 dagen.
-- **Zoeken met een filter** laat steeds 21 films zien, zeven rijen van drie (`PER_KEER` in `features/zoeken/bladeren.js`). Krijgt een breed scherm meer kolommen, laat het aantal dan daarvan afhangen; anders blijven er plekken leeg.
+- ~~**Zoeken met een filter** laat steeds 21 films zien, zeven rijen van drie.~~ Gedaan (13.16): altijd zeven hele rijen, hoe breed het ook is.
 - **Dezelfde film op twee toestellen veranderen voordat ze gesynchroniseerd hebben** (bijvoorbeeld een van de twee zonder internet). Je kijkbeurten blijven allemaal staan, en het cijfer volgt de laatste kijkbeurt. Maar kijklijst en favoriet, en ook een lijst of voorkeur als geheel, komen van het toestel dat het laatst verstuurt. Dat was altijd al zo; met een website erbij komt het vaker voor. Tussen twee tabbladen speelt het niet.
   Oplossing: bij het ophalen ook samenvoegen met `drieweg.js`. Dan moet het toestel per record onthouden hoe het was bij de vorige sync.
 - **De schakelaar Trillen** in Instellingen staat er ook op de website, terwijl een laptop en Safari niet kunnen trillen. Verbergen als `navigator.vibrate` ontbreekt helpt in Safari; Chrome op een laptop zegt dat hij het kan, maar doet niets.
 - **Het grootste JavaScript-bestand is 504 kB** (182 kB ingepakt). Voor een eerste bezoek aan de website kan dat kleiner: schermen die je niet meteen ziet (Snel raten, de import, de deelkaart, Instellingen) pas laden als je ze opent. In de iOS-app maakt het niets uit.
+- **Ontdek op een laptop** is nu de telefoon in het midden, omdat dat ontwerp zo is goedgekeurd. Een eigen brede indeling (de maker links, de straat rechts) kan later, samen met de echte inhoud.
+- **Tekstveld in een venster op je telefoon** (webapp): na het typen staat alles 2 punten hoger tot je de pagina ververst (`body.scrollTop` blijft 2). Je ziet het bijna niet, en het was altijd al zo. Oplossing: in `core/viewport.js` de pagina na het typen weer op 0 zetten.
+- **Een tik kan verloren gaan** als een lijst zich precies op dat moment opnieuw tekent. Voor de muis is dat opgelost (`core/muis.js`). Met een vinger is het nooit gezien, maar het zou daar ook kunnen.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)
@@ -149,7 +152,7 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 - Eigen films hebben geen jaar. Bij nog eens importeren herkent de import een eigen film daarom alleen aan de titel; staan er twee eigen films met dezelfde titel, dan komt er een nieuwe bij. Met een jaarveld (ook in `films_v3` op de server) kan dat netjes.
 - Met 10.000 films (11.667 records) bleef alles vloeiend, op één moment na: in één keer alles opslaan (backup terugzetten) zat één keer 0,24 s vast (Mac; op een iPhone langer). De eerste sync op een nieuw toestel schrijft ook alles in één keer weg (`omlaag` in `core/store/sync.js`), daar is hetzelfde te verwachten. Eventueel: schrijven in brokken met `adem()` (`core/rust`).
 - `core/venster`: de afstand tussen blokken (16 px, gelijk aan de rijafstand van `.g4grid` in `oud.css`) in de ontwerpfase als token voor allebei.
-- **Fout, gevonden op 22 december 2026:** `core/venster` tekent blokken van 32 films, maar een rij heeft er 3. Daardoor blijft na elke 32 films één plek leeg (gezien op Profiel → Films; lijsten gebruiken hetzelfde). Oplossing: `VENSTER.blok` van 32 naar 24 (deelbaar door 3, 4, 6 en 8) en de uitleg erboven aanpassen. Klein, geen risico voor je gegevens.
+- ~~**Fout, gevonden op 22 december 2026:** `core/venster` tekent blokken van 32 films, maar een rij heeft er 3. Daardoor blijft na elke 32 films één plek leeg.~~ Gedaan (13.16): blokken van 24, deelbaar door 3, 4, 6 en 8.
 
 ## Levensloop (N4, 11 december)
 

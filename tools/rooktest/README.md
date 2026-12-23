@@ -54,6 +54,18 @@ node tools/rooktest/adressen.mjs http://localhost:5173/
 - Net als bij `tabbladen.mjs` is er geen backup of account nodig, en gaat er niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
 - In de motor van Safari: `node tools/rooktest/webkit/adressen.mjs http://localhost:5173/`.
 
+## Tablet en laptop (website)
+
+`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
+
+```sh
+node tools/rooktest/breed-proef.mjs http://localhost:5173/
+```
+
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
+- Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
+
 ## De gebouwde website
 
 `website.mjs` opent de gebouwde website zoals hij straks online staat, op een nagebootste laptop en Android-telefoon: hoe snel hij opent, of de tabbalk in beeld staat, of je kunt inzoomen, en wat er gebeurt zonder internet. Doe dit na een wijziging in `core/opening.js`, `core/viewport.js`, `core/pwa.js`, `src/pwa/` of `tools/pwa-plugin.js`.

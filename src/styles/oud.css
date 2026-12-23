@@ -200,7 +200,7 @@ input[type=date].field{min-height:48px;display:block}
 .person b{display:block;font-weight:600;font-size:.96875rem}
 .person small{display:block;color:var(--mist);font-size:var(--tekst-xs)}
 .person .t{flex:1;min-width:0}
-.hscroll{position:relative;display:flex;gap:12px;overflow:auto hidden;margin:0 calc(-1*var(--zij));padding:0 var(--zij) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll{display:flex;gap:12px;overflow:auto hidden;margin:0 calc(-1*var(--zij));padding:0 var(--zij) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hscroll::-webkit-scrollbar{display:none}
 .rec{flex:none;width:110px;position:relative;text-align:left}
 .rec .po,.rec .aff{width:110px}.rec .po{height:165px}

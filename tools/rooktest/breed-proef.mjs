@@ -114,6 +114,38 @@ proef('Een korte vraag is een venster in het midden, met een kruisje, en ernaast
   await A.ev(open); await muis(A, 'mousePressed', 60, 500, { button: 'left', clickCount: 1 }); await muis(A, 'mouseReleased', 60, 500, { button: 'left', clickCount: 1 }); await tot(A, 'dicht door ernaast te klikken', `return $('#sheet').hidden`, true);
 });
 
+/** [welke schermen open zijn, ligt er een pagina achter, hoe ver is die gerold, is het bovenste scherm een hele pagina] */
+const STAPEL = `const m=await import('/src/core/sheets.js'),a=$('.achter'),p=$('#panel');return [m.stapel().map(d=>d.k).join(' '),!!a&&!!a.firstElementChild,Math.round((a||p).scrollTop),p.classList.contains('kaal')]`;
+proef('Een klein venster ligt over de film; sluit je het, dan sta je weer in de film', 'laptop', async ({ A }) => {
+  const id = idVan(10), film = ['film', false, 60, true], erop = ['film lpick', true, 60, false];
+  await A.ev(`await open(${id})`); await tot(A, 'de film', STAPEL, ['film', false, 0, true]); await sleep(500); await A.ev(`$('#panel').scrollTop=60`); await sleep(100); await tot(A, 'iets gerold', STAPEL, film);
+  const kies = async () => { await A.ev(`(await import('/src/core/sheets.js')).show({k:'lpick',id:${id}})`); await tot(A, 'het venster over de film', STAPEL, erop); await sleep(250) };
+  await kies(); klopt('de film is erachter te zien, en doet niets', await A.ev(`const a=$('.achter');return a.inert&&!!a.querySelector('.fkop')&&getComputedStyle(a).opacity==='1'`)); await toets(A, 'Escape'); await tot(A, 'Escape: weer in de film', STAPEL, film);
+  await kies(); await muis(A, 'mousePressed', 60, 700, { button: 'left', clickCount: 1 }); await muis(A, 'mouseReleased', 60, 700, { button: 'left', clickCount: 1 }); await tot(A, 'ernaast klikken: weer in de film', STAPEL, film);
+  await kies(); await klik(A, '#panel .vsluit'); await tot(A, 'het kruisje: weer in de film', STAPEL, film);
+  await kies(); await A.ev('history.back()'); await tot(A, 'de terugknop van de browser: weer in de film', STAPEL, film);
+  await kies(); await A.ev(`(await import('/src/core/sheets.js')).show({k:'list',lid:(await import('/src/core/store/index.js')).store.lists.all()[0].id})`); await tot(A, 'een lijst erbovenop', STAPEL, ['film lpick list', false, 0, true]); await A.ev(`(await import('/src/core/sheets.js')).back()`); await tot(A, 'terug van een pagina naar het venster: de film ligt er weer achter', STAPEL, erop); await toets(A, 'Escape'); await tot(A, 'terug in de film', STAPEL, film);
+  await toets(A, 'Escape'); await tot(A, 'nog eens Escape: de film dicht', `return $('#sheet').hidden`, true); klopt('er blijft niets achter', await A.ev(`return !$('.achter')`));
+});
+
+proef('Een klein venster over wat naast de lijst staat; Escape gaat steeds één stap terug', 'laptop', async ({ A }) => {
+  await naarChat(A); await gesprek(A, 'milan'); await klik(A, '#panel .kopbalk .kmid'); await tot(A, 'Samen', NAAST, ['gesprek:milan vriend:demo-milan', true, true, 'milan']); await klik(A, '#panel [data-persoon-menu]');
+  await tot(A, 'het menu erover, de lijst doet even niets', NAAST, ['gesprek:milan vriend:demo-milan persoonMenu:demo-milan', true, false, 'milan']);
+  gelijk('Samen staat nog op zijn plek', await A.ev(`const a=$('.achter').getBoundingClientRect(),l=$('#scroller').getBoundingClientRect();return [a.left===l.right,a.right===innerWidth]`), [true, true]);
+  await toets(A, 'Escape'); await tot(A, 'terug in Samen', NAAST, ['gesprek:milan vriend:demo-milan', true, true, 'milan']); await toets(A, 'Escape'); await tot(A, 'terug in het gesprek', NAAST, ['gesprek:milan', true, true, 'milan']);
+  await klik(A, '#ch-tekst'); await A.doe('Input.insertText', { text: 'tot zo' }); await toets(A, 'Escape'); await tot(A, 'Escape tijdens het typen: het gesprek en je tekst blijven', `const m=await import('/src/core/sheets.js');return [m.topS()?.k,$('#ch-tekst').value,document.activeElement.id==='ch-tekst']`, ['gesprek', 'tot zo', false]);
+  await toets(A, 'Escape'); await tot(A, 'nog eens Escape: dicht', NAAST, ['', false, true, null]);
+});
+
+proef('Alleen het toetsenbord: van film naar maker en terug sta je steeds op de knop waar je was', 'laptop', async ({ A }) => {
+  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'profiel', `return !!$('#v-profiel [data-open]')`, true); await toets(A, 'Tab');
+  const poster = await A.ev(`const b=$('#v-profiel [data-open]');b.focus();return b.dataset.open`), hier = `return document.activeElement.dataset.open||null`;
+  await A.ev(`window.__was=document.activeElement;const v=$('#v-profiel');v.innerHTML=v.innerHTML`); gelijk('opnieuw getekend', await A.ev('return window.__was.isConnected'), false); await tot(A, 'en nog steeds op dezelfde poster', hier, poster); await toets(A, 'Enter'); await tot(A, 'de film, met het toetsenbord erin', `return [$('#sheet').hidden,$('#panel').contains(document.activeElement)]`, [false, true]);
+  await tot(A, 'de makers zijn er', `return !!$('#panel [data-person]')`, true); const wie = await A.ev(`const b=$('#panel [data-person]');b.focus();return b.dataset.person`); await toets(A, 'Enter');
+  await tot(A, 'de maker, met het toetsenbord erin', `const m=await import('/src/core/sheets.js');return [m.stapel().map(d=>d.k).join(' '),$('#panel').contains(document.activeElement)]`, ['film person', true]);
+  await toets(A, 'Escape'); await tot(A, 'terug op de naam van de maker', `return document.activeElement.dataset.person||null`, wie); await toets(A, 'Escape'); await tot(A, 'terug op de poster', `return [$('#sheet').hidden,document.activeElement.dataset.open||null]`, [true, poster]);
+});
+
 proef('Zoeken: hele rijen posters, en genoeg om te kunnen rollen', 'groot', async ({ A }) => {
   await klik(A, '#tabs [data-tab="browse"]'); await klik(A, '[data-qg="35"]'); await tot(A, 'er zijn posters', `return !!$('#v-browse .gcard')`, true); await sleep(300);
   const [n, kolommen, alles] = await A.ev(`const {BR,brFilms}=await import('/src/features/zoeken/bladeren.js'),g=$('#v-browse .gcard').parentElement;return [g.children.length,getComputedStyle(g).gridTemplateColumns.split(' ').length,BR.page>=BR.total&&!brFilms().slice(BR.toon).length]`);
@@ -131,7 +163,7 @@ proef('Noodrem: met de vlag uit is het op een laptop weer één smalle strook', 
 }, { vlaggen: [{ naam: 'grootScherm', aan: false, waarde: null }] });
 
 // Elk scherm op een paar breedtes: alleen een rij mag opzij rollen, nooit de pagina zelf. En het etiket op het vel past altijd.
-const DELEN = [['Start, Ontdek en Zoeken', 'start', 'ontdek', 'maker', 'zoeken', 'zoeken-typen', '-zoekveld-leeg', 'zoeken-genre', 'filters', '-filters-weg'], ['Film en vensters', 'film', 'film-nieuw', 'film-invoer', 'persoon', 'streaming', 'toevoegen', 'lijst-kiezen', 'kies-beeld'],
+const DELEN = [['Start, Ontdek en Zoeken', 'start', 'ontdek', 'maker', 'zoeken', 'zoeken-typen', '-zoekveld-leeg', 'zoeken-genre', 'filters', '-filters-weg'], ['Film en vensters', 'film', 'film-nieuw', 'film-invoer', 'persoon', 'streaming', 'toevoegen', 'lijst-kiezen', 'film-lijst', 'kies-beeld'],
   ['Profiel', 'profiel', 'profiel-films', 'profiel-dagboek', 'profiel-lijsten', 'profiel-kijk', '-profiel-terug', 'lijst', 'jaaroverzicht', 'instellingen'], ['Vrienden', 'vrienden', 'vrienden-chat', 'vrienden-groepen', 'gesprek', 'samen', 'groep', 'nieuw-gesprek', 'film-sturen', 'nieuwe-groep', 'films-van-vriend']];
 for (const [deel, ...namen] of DELEN) proef(`Van smal tot breed loopt er niets zijwaarts uit beeld: ${deel}`, 'laptop', async ({ A }) => {
   for (const s of SCHERMEN.filter(x => namen.includes(x[0]))) {

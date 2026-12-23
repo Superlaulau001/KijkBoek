@@ -2,13 +2,15 @@
 // - krijgt een rij die opzij rolt een pijl links en rechts, zodra je eroverheen gaat (één stel pijlen voor de hele app);
 // - rollen Page Down, spatie en de pijltjestoetsen de pagina, ook als je nog nergens op klikte;
 // - gaat een klik niet verloren als de pagina zich net opnieuw tekent;
-// - staat het menu ook met Tab vooraan als het links staat, en brengt een venster dat je met het toetsenbord opende je bij het sluiten terug.
+// - staat het menu ook met Tab vooraan als het links staat, en sta je na het sluiten van een scherm weer op de knop waarmee je het opende;
+// - blijf je met Tab staan waar je was, ook als de pagina zich intussen opnieuw tekent.
 // In de iOS-app en met een vinger gebeurt hier niets.
 import { $ } from './dom.js';
 import { flags } from '../flags.js';
 import { isNative } from './platform.js';
 import { isGroot, opGroot } from './groot.js';
-import { onShow, onSheetOpen, onSheetClose } from './sheets.js';
+import { opNavigatie } from './router.js';
+import { onShow, onSheetOpen, onSheetClose, topS } from './sheets.js';
 import { svg } from '../ui/icon.js';
 
 const PIJL = 44;
@@ -80,18 +82,43 @@ function bijToets(e) {
   }
   if (!met) toets = true;
 }
-const terugNaar = el => (el?.isConnected ? el : el?.dataset?.open ? $(`#scroller [data-open="${CSS.escape(el.dataset.open)}"]`) : null);
+/** Dezelfde knop, ook als de pagina intussen opnieuw getekend is. Alleen als je hem ziet: een film kan ook op een andere tab staan. */
+const terugIn = (vak, el) => (!el ? null : vak.contains(el) ? el : [...vak.querySelectorAll(KNOP)].find(b => zelfdeKnop(el, b) && b.getClientRects().length) || null);
+const stond = new WeakMap();   // scherm → de knop waar je op stond toen je vandaar verder ging
+/** Er staat een ander scherm (verder of terug). Met het toetsenbord sta je dan in dat scherm, en na teruggaan op de knop van toen. */
+function naWissel() {
+  const p = $('#panel'), a = document.activeElement; if (!toets || $('#sheet').hidden || (a !== p && p.contains(a))) return;
+  const el = terugIn(p, stond.get(topS())); if (el) el.focus({ preventScroll: true }); else if (a !== p) zetIn(p);
+}
+
+/* De knop waar je op stond is weg omdat de pagina zich opnieuw tekende: dan begon Tab weer van voren af aan. Staat dezelfde knop er weer, dan sta je daar.
+   Dit kijkt pas mee vanaf de eerste keer dat je Tab gebruikt. */
+let laatst = null, volger = null;
+function volg() {
+  volger ||= new window.MutationObserver(() => {
+    if (!toets || !laatst || laatst.isConnected || document.activeElement !== document.body) return;
+    const vak = rolvak(), el = vak && terugIn(vak, laatst); if (el) el.focus({ preventScroll: true });
+  });
+  for (const vak of [$('#main'), $('#panel')]) volger.observe(vak, { childList: true, subtree: true });
+}
 
 export function startMuis() {
   if (isNative() || !flags.grootScherm) return;
   document.addEventListener('pointerover', overRij);
   document.addEventListener('scroll', e => { if (rij) { if (e.target === rij) plaats(); else verberg() } }, { capture: true, passive: true });
   document.addEventListener('keydown', bijToets, true);
+  document.addEventListener('keydown', function eerste(e) { if (e.key === 'Tab') { document.removeEventListener('keydown', eerste, true); volg() } }, true);
+  document.addEventListener('focusin', e => { laatst = toets ? e.target : null });
   document.addEventListener('pointerdown', e => { toets = false; ingedrukt = e.pointerType === 'mouse' && e.button === 0 ? e.target.closest?.(KNOP) : null }, true);
   document.addEventListener('pointerup', laatLos, true);
-  onShow(() => { verberg(); if ($('#sheet').hidden) van = toets ? document.activeElement : null });
+  onShow(() => {
+    verberg(); const a = toets ? document.activeElement : null;
+    if ($('#sheet').hidden) van = a; else if (a && $('#panel').contains(a) && a !== $('#panel')) stond.set(topS(), a);
+    queueMicrotask(naWissel);
+  });
+  opNavigatie(() => queueMicrotask(naWissel));
   onSheetOpen(() => { if (toets) zetIn($('#panel')) });
-  onSheetClose(() => { const el = van; van = null; if (toets && el) setTimeout(() => terugNaar(el)?.focus({ preventScroll: true })) });
+  onSheetClose(() => { const el = van; van = null; if (toets && el) setTimeout(() => terugIn($('#scroller'), el)?.focus({ preventScroll: true })) });
   // het menu staat links en dus ook met Tab vooraan; op een telefoon onderaan
   const menu = () => {
     const tabs = $('#tabs'), sc = $('#scroller'), vooraan = tabs.nextElementSibling === sc;

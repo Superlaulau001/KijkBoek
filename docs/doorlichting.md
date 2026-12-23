@@ -95,6 +95,7 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 - **Wat er mis is:** de app luistert niet naar de tekstgrootte van je iPhone. En in mijn test met grotere letters groeiden de koppen wel, maar veel kleine tekst niet (kijklijst, knoppen, Instellingen). Die maten staan nog vast in `src/styles/oud.css`.
 - **Wat je merkt:** jij misschien niets, maar mensen die slechter zien wel.
 - **Voorstel:** eerst de vaste maten omzetten, daarna de iPhone-instelling volgen tot een maximum.
+- **De eerste helft is gedaan (13.16):** 73 vaste maten zijn omgezet. Bij gewone letters is alles precies even groot gebleven. Op de website groeit nu alles mee met de letterinstelling van je browser; nagekeken met letters van 130%, op een telefoon en een laptop. De app zelf volgt de iPhone nog niet.
 - **Werk:** groot, want elk scherm moet opnieuw bekeken worden. Doe dit vóór de App Store. **Risico voor je gegevens:** geen.
 
 ### 12. Keuze: cijfer 3,5 zonder dat je iets koos

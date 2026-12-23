@@ -11,6 +11,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `demo.json` | Voorbeeldinhoud voor Vrienden: verzonnen mensen, echte film-id's. Voor stap 7 tot en met 9. |
 | `ontdek/` | De gekozen Ontdek-pagina (A en B samen): eigen [README](ontdek/README.md), bronnen en bouwscripts. Nog niet in de app. |
 | `start/` | De Start met postzegels (gekozen op 22 december 2026, in de app sinds 13.6): eigen [README](start/README.md) met bouwplan, HTML en foto's. Alles onder de Top 10 komt hieruit; van `schermen/start.html` en `fotos/start-…` gelden alleen de balk en de Top 10 nog. |
+| `website/` | De app op een tablet en een laptop (in de app sinds 13.16, Laurens kiest nog per scherm): eigen [README](website/README.md) met foto's uit de app. |
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 
@@ -42,7 +43,7 @@ Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen i
 
 - **Bovenrand.** De schetsen hebben geen statusbalk. Tel boven elk scherm `var(--veilig-boven)` op bij de ruimte die er al staat.
 - **Onderrand.** De tabbalk is al getekend. In de app zorgt `--tabbalk-hoog` voor de ruimte bij de thuisbalk.
-- **Breder dan 390.** De schetsen zijn vast 390 breed. In de app rekt alles mee; op een breed scherm blijft de inhoud hooguit 680 breed. Controleer ook 375 en 430.
+- **Breder dan 390.** De schetsen zijn vast 390 breed. In de app rekt alles mee; controleer ook 375 en 430. Vanaf 700 breed (alleen de website) geldt de indeling uit [website/](website/README.md).
 - **Grotere letters.** Lettermaten zijn rem. Vakken met tekst krijgen een `min-height`, geen vaste hoogte, zodat grote letters passen.
 - **Plaatjes.** Een staand plaatje is de poster (`p`), een liggend plaatje is het brede filmbeeld (`b`). Geen breed beeld? Neem het midden van de poster. Ook dat er niet? De bestaande plaatshouder `phHtml`.
 - **Mensen.** Noor Visser is verzonnen. In de app staat daar de gebruiker zelf.

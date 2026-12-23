@@ -24,7 +24,7 @@
   html.groot .panel { max-width: none; }
   html.groot .sheet .panel.kaal { opacity: 0; transform: translateY(14px); transition: transform .22s cubic-bezier(.2, .85, .25, 1), opacity .18s; }
   html.groot .sheet.open .panel.kaal { opacity: 1; transform: none; }
-  html.groot .sheet:has(> .panel.kaal) .scrim { background: var(--kleur-achtergrond); }
+  html.groot .sheet:has(> #panel.kaal) .scrim { background: var(--kleur-achtergrond); }
   html.groot .panel.smal { --vak: 720px; }
   /* de knoppen in een balk bovenaan beginnen waar de tekst begint */
   html.groot .kopbalk { padding-left: calc(var(--zij) - 13px); padding-right: calc(var(--zij) - 13px); }
@@ -36,6 +36,9 @@
     border-radius: var(--radius-xl); opacity: 0; transform: translateY(14px) scale(.985); transition: transform .2s cubic-bezier(.2, .85, .25, 1), opacity .16s;
   }
   html.groot .sheet.open .panel:not(.kaal) { opacity: 1; transform: none; }
+  html.groot .panel.opkomst { animation: venster-op .2s cubic-bezier(.2, .85, .25, 1); }
+  /* de pagina waar het overheen ligt (core/sheets.js) blijft gedimd te zien */
+  html.groot .panel.achter { left: var(--menu); overflow: hidden; } html.groot .sheet:has(> .achter) .scrim { animation: waas-op .2s; }
   html.groot .grab { display: none; }
   html.groot .vsluit { position: sticky; top: 0; z-index: 3; float: right; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin: -10px -14px 0 0; border-radius: 50%; background: var(--nacht); color: var(--kleur-tekst-zacht); }
   html.groot .vsluit svg { width: 24px; height: 24px; }
@@ -77,7 +80,8 @@
   html.groot { --lijst: 420px; }
   html.groot.naast #scroller { flex: none; width: var(--lijst); }
   html.groot .sheet.naast { left: calc(var(--menu) + var(--lijst)); border-left: 1px solid var(--kleur-lijn); }
-  html.groot .sheet.naast .panel { --zij: max(28px, calc((100vw - var(--menu) - var(--lijst) - var(--vak)) / 2)); }
+  html.groot .sheet.naast:has(> .achter) { border-left: 0; } html.groot .sheet.naast .panel.achter { left: calc(var(--menu) + var(--lijst)); border-left: 1px solid var(--kleur-lijn); }
+  html.groot .sheet.naast .panel.kaal { --zij: max(28px, calc((100vw - var(--menu) - var(--lijst) - var(--vak)) / 2)); }
   html.groot .sheet.naast.eerste .kopbalk { padding-left: var(--zij); } html.groot .sheet.naast.eerste .kopbalk > .kn:first-child { display: none; }   /* de lijst staat ernaast: niets om naar terug te gaan */
 }
 @media (min-width: 1700px) {
@@ -99,4 +103,6 @@ html.web :is(#scroller, .panel):focus { outline: none; }
   html.web :is(.btn, .pill, .fdoe, .fgezien, .more, .raad, .kvak, .rond):hover { filter: brightness(1.12); }
   html.web :is(.linkbtn, .flink, .skop > button):hover { text-decoration: underline; text-underline-offset: 3px; }
 }
-@media (prefers-reduced-motion: reduce) { html.groot .panel { transform: none; } }
+@keyframes venster-op { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes waas-op { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.groot .panel { transform: none; } html.groot .sheet .scrim { animation: none; } }
