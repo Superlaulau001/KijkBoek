@@ -1,13 +1,14 @@
 // Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de echte kijkdatum uit
 // diary.csv, met het cijfer en de review van Letterboxd. Films die wel als gezien of beoordeeld staan maar niet in het dagboek,
-// krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (voegToe).
+// krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (koppelen.js).
 import { flags } from '../../flags.js';
 import { LOKAAL } from '../../core/auth/local.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
-import { keyOf, byDate, recompute } from '../../core/films.js';
+import { keyOf, byDate } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
+import { voegToe, zelfdeMoment } from './koppelen.js';
 
 /** Het scheidingsteken: een komma, of een puntkomma of tab als iemand het bestand in Excel opnieuw bewaarde. */
 const scheiding = text => { const kop = text.slice(0, (text + '\n').search(/[\r\n]/)); return [',', ';', '\t'].find(c => kop.includes(c)) || ',' };
@@ -217,46 +218,10 @@ function eigenFilms() {
 /** Welke eigen film (ids: die met deze titel) is film x uit het bestand? Eerst die van een eerdere import, te herkennen aan het moment (at) van een kijkbeurt of
  *  van de kijklijst. Dat telt ook als TMDB hem intussen wel kent: anders stond hij er twee keer. Anders de enige met deze titel, als TMDB hem niet kent. */
 function eigenVan(x, ids = []) {
-  const eerder = ids.find(id => { const d = store.films.get(keyOf(id)); return d && (d.logs.some(o => x.logs.some(l => o.at === l.at)) || (x.wl && d.watchAt === x.wl)) });
+  const zelfde = ids.length > 1 ? (a, b) => a === b : zelfdeMoment;
+  const eerder = ids.find(id => { const d = store.films.get(keyOf(id)); return d && (d.logs.some(o => x.logs.some(l => zelfde(o.at, l.at))) || (x.wl && d.watchAt === x.wl)) });
   if (x.id == null) return eerder ?? (ids.length === 1 ? ids[0] : undefined);
   return store.films.has(keyOf(x.id)) ? undefined : eerder;
-}
-
-/** Is kijkbeurt o in Fillem dezelfde als l uit het bestand? In drie rondes, de zekerste eerst. `at` is het moment van invoeren: op Letterboxd die dag plus het
- *  rijnummer. Dat blijft gelijk als je in Fillem de datum verbetert. */
-const ZELFDE = [(o, l) => o.d === l.d && o.at === l.at, (o, l) => o.d === l.d, (o, l) => o.at === l.at];
-/** Staat er al (bijna) hetzelfde moment? In een nieuwer bestand kan het rijnummer iets verschoven zijn: dan is er niets veranderd. */
-const zelfdeMoment = (a, b) => Math.abs((a || 0) - b) < 36e5;
-/**
- * Film x uit het bestand bij document d zetten. Wat er al stond blijft staan: een cijfer of review uit het bestand komt alleen waar nog niets
- * stond (nog eens importeren zou anders je eigen aanpassingen terugzetten). Elke kijkbeurt die er al was telt hooguit één keer mee: twee keer
- * dezelfde film op één dag blijven er twee. Stond er alleen een cijfer zonder datum (Start, Snel raten), dan krijgt dat de laatste kijkdatum.
- * Niet in het dagboek van Letterboxd ('gezien', of een review zonder datum) is geen extra kijkbeurt als je hem in Fillem al gezien had.
- */
-function voegToe(d, x) {
-  const vrij = new Set(d.logs), nieuw = !d.logs.length, hadden = new Set(d.logs.map(o => o.rev)), logs = [...x.logs].sort(byDate), bij = new Map();
-  const koppel = (l, o) => { if (o) { vrij.delete(o); bij.set(l, o) } }, laatste = f => [...vrij].filter(f).sort(byDate).at(-1);
-  for (const zelfde of ZELFDE) for (const l of logs) if (!bij.has(l)) koppel(l, [...vrij].find(o => zelfde(o, l)));
-  if (logs.length && !bij.has(logs.at(-1))) koppel(logs.at(-1), laatste(o => !o.d && !o.rev));
-  for (const l of logs) {
-    const rev = l.los && hadden.has(l.rev) ? '' : l.rev;   // die staat er al: in een nieuwer bestand kan een losse review bij een andere kijkbeurt horen
-    if (!bij.has(l) && l.geenDagboek) koppel(l, laatste(o => !l.rev || (!o.rev && (!l.d || o.d <= l.d))));
-    let o = bij.get(l);
-    if (!o) { if (l.geenDagboek && l.rev && !rev) continue; d.logs.push(o = { d: l.d, r: l.r, rev, at: l.at }); bij.set(l, o) }
-    o.d = o.d || l.d;
-    if (l.r && !o.r) o.r = l.r;
-    if (rev && !o.rev) { o.rev = rev; o.openbaar = false }   // een review uit de import is altijd eerst privé (fase 2, S4)
-    // Zelf ingevuld en nu gekoppeld: hij krijgt het moment uit het bestand. Zo herkent een volgende import hem ook als je hier de datum of de tekst verandert.
-    // Niet als hij daardoor voor of achter een andere van dezelfde dag komt: het moment bepaalt welke de laatste is, en dus het cijfer van de film.
-    const blijft = d.logs.every(z => z === o || z.d !== o.d || (z.at || 0) < (o.at || 0) === (z.at || 0) < l.at);
-    if ((l.rev || !l.geenDagboek) && blijft && !zelfdeMoment(o.at, l.at)) o.at = l.at;
-  }
-  // Kijklijst: zoals op Letterboxd, ook een film die je nog eens wilt zien. Niet als je hem daarna in Fillem al zag.
-  const uitBestand = new Set(bij.values()), alGezien = d.logs.some(o => !uitBestand.has(o) && (o.d ? Date.parse(o.d) : o.at || 0) >= x.wl);
-  if (x.wl && !alGezien) { d.watchAt = (d.watch && d.watchAt) || x.wl; d.watch = true }
-  // Stond hij in Fillem op je kijklijst, dan gaat hij er alleen af als je hem daarna zag. Zag je hem jaren geleden al, dan wil je hem nog eens zien.
-  else if (nieuw && d.logs.some(o => Date.parse(o.d) >= d.watchAt)) { d.watch = false; delete d.watchAt }
-  if (d.logs.length) recompute(d);
 }
 
 /** Een deel bewaren. Opbouwen gebeurt pas als het bewaren aan de beurt is, dus met de nieuwste stand (de sync kan net iets binnengehaald hebben).
