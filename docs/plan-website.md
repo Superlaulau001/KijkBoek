@@ -144,7 +144,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 | Adres | Scherm |
 | --- | --- |
-| `/` | Start (straks de welkomstpagina als je niet bent ingelogd, stap 7) |
+| `/` | Start (of de welkomstpagina als je niet bent ingelogd, stap 7) |
 | `/ontdek`, `/zoeken`, `/vrienden`, `/profiel` | de tabs |
 | `/profiel/dagboek`, `/films`, `/lijsten`, `/kijklijst` | de onderdelen van Profiel |
 | `/vrienden/chat`, `/groepen`, `/ongelezen` | de onderdelen van Vrienden |
@@ -277,9 +277,9 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
-**Klaargezet (23 december 2026).** Alles hieronder staat nog uit, dus de app doet nog precies wat hij deed.
+**Klaargezet (23 december 2026).** De welkomstpagina staat aan sinds versie 13.18. De rest wacht op de lancering.
 
-- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Laurens koos A, het vel postzegels (23 december 2026). Gebouwd, maar de vlag staat nog uit.
+- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Laurens koos A, het vel postzegels (23 december 2026), en die staat aan. De iOS-app begint gewoon bij inloggen. Raak je je sessie kwijt terwijl je bezig was, dan zie je ook op de website meteen het inlogscherm.
 - **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
 - **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
 - **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
@@ -307,7 +307,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
-- [ ] Welkomstpagina: A gekozen en gebouwd (23 december 2026); `welkom` moet nog aan. De knop naar de App Store komt erbij zodra de app daar staat.
+- [x] Welkomstpagina: A staat aan (23 december 2026, versie 13.18).
+- [ ] De knop naar de App Store op de welkomstpagina, zodra de app daar staat (`APP_STORE` in `src/app.config.js`).
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?

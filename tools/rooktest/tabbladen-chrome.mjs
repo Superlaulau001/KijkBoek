@@ -53,6 +53,9 @@ export const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>doc
   toestel:async()=>{const db=await new Promise((g,f)=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>g(q.result);q.onerror=()=>f(q.error)});const alle=s=>new Promise(g=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>g(q.result)});
     const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
 
+/** Zelf uitgelogd, of nog nooit ingelogd: op de website staat eerst de welkomstpagina er (flags.welkom). Wacht daarop, en ga door naar het inlogscherm. */
+export const NAAR_INLOGGEN = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom'),12000);click('#poort [data-poort="inloggen"]');await tot(()=>$('#p-form')&&$('#p-wachtwoord'));`;
+
 /** Chrome starten. vlaggen: zo staan ze op afstand ([{naam, aan}], tabel app_vlaggen). → {opstelling, sluit} */
 export async function startChrome(url, { vlaggen = [] } = {}) {
   const poort = 9500 + Math.floor(Math.random() * 400), dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();

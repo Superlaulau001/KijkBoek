@@ -2,7 +2,7 @@
 // node tools/rooktest/adressen.mjs <url> [--alleen=<deel van de naam>] [--samen=<hoeveel proeven tegelijk>]
 // De url is die van een dev-server (window.__kb). Nagebootste Supabase en TMDB: er gaat niets naar buiten en er is geen backup nodig. Duurt
 // ongeveer een halve minuut. Exit 1 als een proef mislukt. Het rekenwerk (welk adres, welke stap) staat in test/adressen.test.js.
-import { startChrome, sleep, LAURA, SAM } from './tabbladen-chrome.mjs';
+import { startChrome, sleep, LAURA, SAM, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/adressen.mjs http://localhost:5173/'); process.exit(1) }
@@ -102,15 +102,15 @@ proef('Een film en een maker die TMDB niet kent (ingelogd)', { account: true, ee
 
 const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`, poortOpen = `await tot(()=>!$('#poort').hidden&&$('#p-wachtwoord')&&!$('[name=leeftijd16]'),12000)`;
 
-proef('Een link terwijl je bent uitgelogd: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603' }, async ({ A }) => {
+proef('Een link terwijl je bent uitgelogd, met de welkomstpagina uit: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603', vlaggen: [{ naam: 'welkom', aan: false, waarde: null }] }, async ({ A }) => {
   await A.ev(poort); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>history.length===${n + 1})`); await op(A, '/film/603');
   await terug(A); await A.ev(`await tot(()=>$('#p-form')&&!$('#p-naam')&&$('#p-wachtwoord'))`); await op(A, '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603', 'Film 603 – Fillem');
 });
 
-const WELKOM = [{ naam: 'welkom', aan: true, waarde: null }], opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`;
+const opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`;
 
-proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603', vlaggen: WELKOM }, async ({ A }) => {
+proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603' }, async ({ A }) => {
   await A.ev(opWelkom); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   gelijk('erachter kom je niet', await A.ev(`return [$('#scroller').inert,$('#tabs').inert]`), [true, true]);
   await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`); await terug(A); await A.ev(opWelkom);
@@ -130,7 +130,7 @@ proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf u
   await A.ev(`(await import('/src/core/sessie.js')).afgemeld?.()`); if (await A.ev(`return $('#poort').hidden`)) await A.ev(`localStorage.removeItem('sb-ksqfctahbxokhbykkuwu-auth-token');location.reload()`).catch(() => {}); await sleep(300); await A.klaar();
   await A.ev(poort); gelijk('adres blijft', await A.ev(`return location.pathname`), '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603');
   await dicht(A); await naarTab(A, 'browse'); await A.ev(`const e=$('#q');e.value='geheim';e.dispatchEvent(new Event('input',{bubbles:true}));await w(700)`);
-  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');${poort}`); await inloggen(A, SAM); await A.klaar(); await sleep(300);
+  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');${NAAR_INLOGGEN}`); await inloggen(A, SAM); await A.klaar(); await sleep(300);
   for (let i = 0; i < 6 && (await A.ev(`return history.state?.n`)) > 0; i++) { await terug(A); await sleep(450); gelijk('zoekwoord', await A.ev(`return [$('#q').value,$('#poort').hidden]`), ['', true]) }
 });
 

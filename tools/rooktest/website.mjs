@@ -64,8 +64,8 @@ proef('Service worker: zonder internet opent elk adres van de app, en het privac
   await A.laad('bestaat/niet'); gelijk('zonder internet: een onbekend adres', await A.ev(`return !!$('#panel [data-act="naarStart"]')`), true); host.uit(false);
 });
 
-proef('Het inlogscherm: het privacybeleid staat erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
-  await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#p-form'))`);
+proef('Niet ingelogd: de welkomstpagina, en bij het aanmelden staat het privacybeleid erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
+  await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`);
   await A.ev(`click('#poort [data-poort="registreren"]');await tot(()=>$('#poort [data-act="poortPrivacy"]'));click('#poort [data-act="poortPrivacy"]');await tot(()=>$('#poort iframe'))`);
   gelijk('in het kader', await A.ev(`return await tot(()=>{const d=$('#poort iframe').contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Privacy Policy – Fillem');
 });

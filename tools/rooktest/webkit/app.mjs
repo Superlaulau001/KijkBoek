@@ -1,5 +1,5 @@
 // De gebouwde app zoals hij in de iOS-app draait: op capacitor://localhost, in WebKit (docs/plan-website.md, stap 2 en 3). Bewaakt dat wat voor de
-// website is gemaakt, de iOS-app met rust laat: vaste opening, geen adressen, niet inzoomen, geen service worker.
+// website is gemaakt, de iOS-app met rust laat: vaste opening, geen adressen, niet inzoomen, geen service worker, geen welkomstpagina.
 // npm run build && node tools/rooktest/webkit/app.mjs     duurt ongeveer 10 seconden; heeft Xcode nodig (swiftc). Exit 1 als er iets mis is.
 // De native kant is nagebootst en antwoordt niet: trillen, statusbalk en de opstartspoel test je op een echte iPhone.
 import { maakProef } from './draai.mjs';
@@ -17,5 +17,10 @@ A('geen adressen: tabs', `return [location.pathname,history.length,history.state
 A('', `click('#tabs [data-tab="profiel"]');await w(200);click('.ptabs [data-cv="lijsten"]');await w(200);click('[data-act="lmake"]');await w(500)`);
 A('een venster opent en sluit', `const was=!$('#sheet').hidden;click('#sheet .scrim');await w(600);return [was,$('#sheet').hidden,location.pathname,history.length]`, [true, true, '/', 1]);
 A('geen service worker', `return navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations().catch(()=>[])).length:0`, 0);
-A('geen fouten', `return __fout.filter(x=>!/not implemented|niet beschikbaar|TMDB|Load failed|access control/i.test(x)).slice(0,5)`, []);
+const FOUTEN = `return __fout.filter(x=>!/not implemented|niet beschikbaar|TMDB|Load failed|access control/i.test(x)).slice(0,5)`;
+A('geen fouten', FOUTEN, []);
+// alle proeven hierboven draaien zonder accounts; nu met, en er is nog niemand ingelogd
+A('', `localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[]}))`); A('', 'herlaad');
+A('niet ingelogd: meteen het inlogscherm, geen welkomstpagina', `await tot(()=>!$('#poort').hidden&&$('#poort h1'));return [!!$('#p-form'),!!$('#p-wachtwoord'),!!$('#poort .welkom'),!!$('#poort [data-poort="welkom"]')]`, [true, true, false, false]);
+A('geen fouten bij het inloggen', FOUTEN, []);
 draai();

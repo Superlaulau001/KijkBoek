@@ -23,7 +23,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] Vrienden: Activiteiten, Chat en Groepen
 - [ ] **Ontdek: nog niet goed.** Laurens: "ik denk dat je die nog wel beter kan ontwerpen"
 - [x] Vensters, Instellingen en inloggen
-- [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Gebouwd, maar staat nog uit.
+- [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Staat aan sinds versie 13.18.
 
 ## Een film openen: A
 
@@ -106,7 +106,8 @@ Dit ziet iemand die nog niet is ingelogd (stap 7). Op een telefoon en een laptop
 
 **Laurens koos A op 23 december 2026.** Het vel postzegels is het beeld dat bij Fillem hoort, en het hoeft nooit bijgewerkt te worden.
 
-- **Gebouwd is A**, achter `welkom: false` in `src/flags.js`. Zet hem op `true` om hem zelf te zien. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
+- **A staat aan** sinds versie 13.18. Zelf kijken: open de link van de testserver in een privévenster, of log uit. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
+- De noodrem: `welkom: false` in `src/flags.js`. Dan begint de website weer bij inloggen, net als de iOS-app.
 - De cijfers op de zegels laten zien dat jij sterren geeft. Het zijn geen cijfers van TMDB.
 - Onderaan staan het privacybeleid, de voorwaarden, hallo@fillem.nl en de vermelding van TMDB. Een knop naar de App Store komt erbij zodra de app daar staat.
 - De noodknop laat dezelfde pagina zien, met ['Fillem is even dicht'](foto/laptop-dicht.webp).

@@ -5,12 +5,15 @@
 // bent? Is tekst leesbaar op zijn achtergrond (contrast 4,5, of 3 bij grote letters)? --letters toont ook tekst op een plaatje: dat kan hij niet meten.
 // Exit 1 als er iets mis is. Wat deze proef niet kan: horen of het ook prettig klinkt. Loop daarom vóór de lancering zelf een keer met VoiceOver door de app.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
-import { SCHERMEN, klaarzetten, naarScherm } from './breed-schermen.mjs';
+import { SCHERMEN, klaarzetten, naarScherm, zetMaat } from './breed-schermen.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || `--${n}=${anders}`).slice(n.length + 3);
 if (!url) { console.log('Gebruik: node tools/rooktest/toegankelijk.mjs http://localhost:5173/'); process.exit(1) }
 const maten = optie('maat', 'laptop,telefoon').split(','), alleen = optie('alleen').split(',').filter(Boolean), taal = optie('taal', 'nl'), metLetters = args.includes('--letters');
-const schermen = SCHERMEN.filter(([n]) => !alleen.length || alleen.includes(n.replace(/^-/, '')));
+const kies = lijst => lijst.filter(([n]) => !alleen.length || alleen.includes(n.replace(/^-/, ''))), schermen = kies(SCHERMEN);
+/** Wat je ziet als je niet bent ingelogd. */
+const uitgelogd = kies([['welkom', `await w(1700)`], ['inloggen', `click('#poort [data-poort="inloggen"]');await w(300)`], ['registreren', `click('#poort [data-poort="registreren"]');await w(300)`]]);
+const naarPoort = ({ A }, [, code]) => A.ev(`await tot(()=>$('#poort .welkom,#p-form')&&!$('#intro'));${code};return 1`);
 
 const NAAM_NODIG = new Set(['button', 'link', 'textbox', 'searchbox', 'checkbox', 'radio', 'switch', 'slider', 'combobox', 'listbox', 'option', 'tab', 'menuitem', 'spinbutton', 'image', 'img', 'dialog', 'heading', 'Iframe']);
 /** Korte omschrijving van een element, om het terug te vinden. */
@@ -75,16 +78,18 @@ async function toetsen({ A }, nog = 2) {
 
 const { opstelling, sluit } = await startChrome(url, {}), t0 = Date.now(); let fout = 0;
 const lijn = (s, regels) => console.log(`${regels.length ? 'MIS ' : 'goed'}  ${s}${regels.map(r => '\n        ' + r).join('')}`);
-await Promise.all(maten.map(async maat => {
-  const o = await opstelling({ account: true, een: true, films: true }); await klaarzetten(o, maat, taal); await o.A.doe('Accessibility.enable'); await o.A.doe('DOM.enable');
-  for (const s of schermen) {
+await Promise.all(maten.flatMap(maat => [[true, schermen], [false, uitgelogd]].map(async ([ingelogd, rij]) => {
+  if (!rij.length) return;
+  const o = await opstelling({ account: ingelogd, uitgelogd: !ingelogd, een: true, films: true }); await o.A.doe('Accessibility.enable'); await o.A.doe('DOM.enable');
+  if (ingelogd) await klaarzetten(o, maat, taal); else { await zetMaat(o, maat); await o.A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}')`); await o.A.herlaad() }
+  for (const s of rij) {
     try {
-      if (!(await naarScherm(o, s))) continue;
+      if (!await (ingelogd ? naarScherm : naarPoort)(o, s)) continue;
       const { mis, beeld } = await o.A.ev(KIJK), alles = [...await namen(o), ...mis, ...(maat.startsWith('telefoon') ? [] : await toetsen(o)), ...(metLetters ? beeld : [])]; await sleep(50);
       fout += alles.length ? 1 : 0; lijn(`${maat} ${s[0]}`, [...new Set(alles)]);
     } catch (e) { fout++; lijn(`${maat} ${s[0]}`, ['liep vast: ' + e.message]) }
   }
   await o.weg();
-}));
+})));
 console.log(`\n${fout ? fout + ' scherm(en) met iets erop aan te merken.' : 'alles goed'} (${Math.round((Date.now() - t0) / 1000)} s)`);
 await sluit(); process.exit(fout ? 1 : 0);

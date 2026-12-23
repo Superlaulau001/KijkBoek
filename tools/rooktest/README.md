@@ -56,7 +56,7 @@ node tools/rooktest/adressen.mjs http://localhost:5173/
 
 ## Tablet en laptop (website)
 
-`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
+`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
 
 ```sh
 node tools/rooktest/breed-proef.mjs http://localhost:5173/
@@ -69,7 +69,7 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 
 ## Kun je erbij zonder muis en zonder te kijken?
 
-`toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
+`toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet), ook de welkomstpagina en het inlogscherm. Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
 
 ```sh
 node tools/rooktest/toegankelijk.mjs http://localhost:5173/                              # ongeveer 80 seconden
@@ -84,7 +84,7 @@ Dit vervangt niet zelf luisteren met VoiceOver: de proef weet of er een naam is,
 
 ```sh
 node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet
-node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --uitgelogd --vlaggen=welkom   # de welkomstpagina
+node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --uitgelogd   # de welkomstpagina
 ```
 
 ## De gebouwde website

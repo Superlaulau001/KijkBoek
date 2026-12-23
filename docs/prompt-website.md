@@ -19,16 +19,17 @@ Push niet, en zet niets online zonder mijn ja.
 
 ## Stand op 23 december 2026
 
-- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.17, branch `fase1`.
+- Stap 1 tot en met 6 van [plan-website.md](plan-website.md) zijn gebouwd, stap 7 is voorbereid, stap 8 (openbare filmpagina's) nog niet begonnen. Versie 13.18, branch `fase1`.
+- Opdracht 1 is af: de welkomstpagina (A) staat aan sinds 13.18, met alle proeven bijgewerkt.
 - Er staat niets online. Laurens heeft `fase1` op 23 december om 11:30 gepusht; commits van daarna staan alleen op de Mac.
 - `ios/App/App.xcodeproj/project.pbxproj` staat gewijzigd in de werkmap. Dat hoort niet bij de website: laat het staan en neem het niet mee in een commit.
 - De branch `controle` is van een andere sessie en niet goedgekeurd: niet samenvoegen.
 
-## Opdracht 1: welkomstpagina A aan
+## Opdracht 1: welkomstpagina A aan (af)
 
-- `welkom: true` in `src/flags.js`, met een nieuwe uitleg erachter. Werk ook [ontwerp/website](ontwerp/website/README.md), [plan-website.md](plan-website.md) (stap 7), [stand-van-de-code.md](stand-van-de-code.md) en [website/README.md](../website/README.md) ('De lancering') bij.
-- De iOS-app begint gewoon bij inloggen. Controleer dat met `webkit/app.mjs`.
-- Sommige proeven verwachten misschien nog het inlogscherm. Pas dan de proef aan, niet de app.
+- `welkom: true` in `src/flags.js`. Uit is de noodrem: dan begint de website weer bij het inlogscherm.
+- De iOS-app begint gewoon bij inloggen; `webkit/app.mjs` controleert dat.
+- Een proef die het inlogscherm nodig heeft, gaat er vanaf de welkomstpagina heen (`NAAR_INLOGGEN` in `tabbladen-chrome.mjs`).
 
 ## Opdracht 2: Ontdek op een groot scherm
 

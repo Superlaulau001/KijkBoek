@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 23 december 2026, versie 13.16, branch `fase1`)
+# Stand van de code (momentopname 23 december 2026, versie 13.18, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -155,8 +155,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | **Website, stap 3: wat in een browser anders moet.** Snel open, goede hoogte als je hem installeert, inzoomen mag, en het privacybeleid is een gewone pagina | `core/opening.js`, `core/viewport.js`, `src/pwa/sw.template.js` | ✅ Getest op een nagebootste laptop, Android-telefoon en iPhone. De iOS-app verandert niet ([plan-website.md](plan-website.md), stap 3) |
 | **Website, stap 4: klaargezet voor Cloudflare.** De testversie op test.fillem.nl achter een slot, en 'Fillem komt eraan' op fillem.nl | `wrangler.jsonc`, `website/`, `hostRegels()` in `tools/pwa-plugin.js` | 🟡 Getest met een nagebootste host. Nog niet online: dat doet Laurens met [website/README.md](../website/README.md). De functie `tmdb` moet eerst opnieuw online |
 | **Website, stap 5 en 6: indeling voor tablet en laptop** (13.16). Het menu links, elk scherm over de hele breedte, een gesprek naast je gesprekken, korte vragen als klein venster, en alles met muis en toetsenbord | `core/groot.js`, `core/muis.js`, `groot.css` in `src/styles/` en per onderdeel, `flags.grootScherm` (aan; doet niets op een telefoon en in de iOS-app) | 🟡 Getest in Chrome. Goedgekeurd, behalve Ontdek: [ontwerp/website](ontwerp/website/README.md) |
-| **Website, stap 7: klaargezet voor iedereen.** Een welkomstpagina, een noodknop op afstand ('Fillem is even dicht'), de gebruiksvoorwaarden als concept, en een controle vóór elke versie op fillem.nl | `features/welkom/`, `core/dicht.js`, `public/voorwaarden.html`, `website/live/`, `npm run website:live`; `flags.welkom` en `flags.websiteDicht` (allebei uit) | 🟡 Getest in Chrome en in de motor van Safari. Welkomstpagina A is gekozen maar staat nog uit; de voorwaarden moeten nagelezen worden ([plan-website.md](plan-website.md), stap 7) |
-| Rooktest, regelcontrole, 689 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| **Website, stap 7: klaargezet voor iedereen.** Een welkomstpagina, een noodknop op afstand ('Fillem is even dicht'), de gebruiksvoorwaarden als concept, en een controle vóór elke versie op fillem.nl | `features/welkom/`, `core/dicht.js`, `public/voorwaarden.html`, `website/live/`, `npm run website:live`; `flags.welkom` (aan sinds 13.18) en `flags.websiteDicht` (uit); allebei doen ze niets in de iOS-app | 🟡 Getest in Chrome en in de motor van Safari. De voorwaarden moeten nagelezen worden ([plan-website.md](plan-website.md), stap 7) |
+| Rooktest, regelcontrole, 697 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 

@@ -9,7 +9,8 @@ export const flags = {
                       // Doet niets in de iOS-app: daar is geen adresbalk. Uit = noodrem, dan opent elk adres gewoon Start
   grootScherm: true, // website: op een tablet of laptop het menu links en elk scherm over de hele breedte (core/groot.js en groot.css per onderdeel).
                       // Doet niets op een telefoon en niet in de iOS-app. Uit = noodrem, dan staat alles in een smalle strook in het midden
-  welkom: false,     // website: een welkomstpagina vóór het inloggen (features/welkom). A gekozen (23 december 2026), moet nog aan: docs/prompt-website.md. Doet niets in de iOS-app
+  welkom: true,      // website: een welkomstpagina vóór het inloggen, met het vel postzegels (features/welkom). Aan sinds 23 december 2026 (keuze A van Laurens).
+                      // Doet niets in de iOS-app: die begint bij inloggen. Uit = noodrem, dan begint de website daar ook
   websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)

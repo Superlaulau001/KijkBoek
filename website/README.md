@@ -75,7 +75,7 @@ Ook hier **Enable Preview Builds** uit.
 
 ## 7. Nakijken
 
-- [ ] `test.fillem.nl` op je laptop: eerst het slot, dan het inlogscherm van Fillem, dan je eigen films.
+- [ ] `test.fillem.nl` op je laptop: eerst het slot, dan de welkomstpagina van Fillem, en na het inloggen je eigen films.
 - [ ] Hetzelfde op je telefoon. Zet hem ook op je beginscherm.
 - [ ] Zoek een film. Lukt dat niet, dan staat de functie `tmdb` nog niet opnieuw online (die moet het nieuwe adres kennen).
 - [ ] Iemand anders ziet op `test.fillem.nl` alleen het slot.
@@ -95,7 +95,7 @@ Pas doen als alles in stap 7 van het [plan](../docs/plan-website.md) is afgevink
 
 **Eerst in de code.** Dit doe ik, na jouw ja:
 
-1. `welkom` aan, en `vriendenDemo`, `ontdekDemo`, `devBackup` en `meten` uit, in `src/flags.js`.
+1. `vriendenDemo`, `ontdekDemo`, `devBackup` en `meten` uit, in `src/flags.js`. (De welkomstpagina staat al aan.)
 2. `APP_LINK` wordt `https://fillem.nl` en `APP_STORE` krijgt de link naar de App Store, in `src/app.config.js`.
 3. De gele plekken in `public/privacy.html` en `public/voorwaarden.html` invullen.
 4. Alles naar `main` en pushen.
