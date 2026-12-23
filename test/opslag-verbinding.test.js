@@ -86,6 +86,13 @@ test('de TMDB-cache geeft nooit een fout, ook niet zonder verbinding', async () 
   assert.deepEqual(await local.allMeta(), [{ id: 1, t: 'X' }]);
 });
 
+test('de kopie van vóór het overzetten: ook na het wegvallen van de verbinding te bewaren, te lezen en te wissen', async () => {
+  const K = await import('../src/core/store/kopie.js');
+  await K.bewaarKopie({ account: 'a', at: 1 }); valWeg(); assert.equal((await K.leesKopie()).at, 1);
+  valWeg(); await K.bewaarKopie({ account: 'a', at: 2 }); assert.equal((await K.leesKopie()).at, 2);
+  valWeg(); await K.wisKopieVan('a'); assert.equal(await K.leesKopie(), null);
+});
+
 test('openen bij de start lukt pas de derde keer: geen lege reserve', async () => {
   await local.schrijf({ films_v3: [film(1)] });
   openMislukt = 2;
@@ -116,6 +123,42 @@ test('één start in de reserve: daar staat na de sync alles, en IndexedDB mist 
   await stop();
   await (await start())(); assert.equal(store.status().opslag, 'toestel');
   assert.deepEqual(keys(), ['m1', 'm2'], 'm2 kwam binnen terwijl IndexedDB dicht was');
+});
+
+const nieuweFilm = (n, extra) => ({ key: 'm' + n, id: n, t: 'Film ' + n, custom: false, rating: null, watch: false, logs: [], ...extra });
+test('wat je in de reserve invulde en nog niet verstuurd was, staat er bij de volgende start gewoon bij', async () => {
+  const server = nepServer({ user_id: 'acc-3' }), start = async sync => { await store.init(); await store.wisselNaar('acc-3'); if (!sync) return async () => {}; const s = store.koppelSync(server); await store.syncNu(); return s };
+  const log = (d, r, rev = '') => ({ d, r, rev, at: Date.parse(d) });
+  let stop = await start(true);
+  await store.films.put(nieuweFilm(5, { rating: 70, fav: 9, logs: [log('2026-12-01', 70, 'Mooi')] })); await store.prefs.set('diensten', [8]); await store.syncNu(); await stop();
+  openMislukt = 3; await start(false); assert.equal(store.status().opslag, 'reserve'); assert.equal(store.films.all().length, 0);   // zonder internet: een lege app
+  await store.films.put(nieuweFilm(5, { watch: true, watchAt: 5 }));                                       // die had je al, met een cijfer
+  await store.films.put(nieuweFilm(6, { rating: 90, logs: [log('2026-12-20', 90, 'Nieuw')] }));
+  await store.films.put(nieuweFilm(7, { rating: 60, logs: [log('2026-12-21', 60)] })); await store.films.remove('m7');
+  await store.prefs.set('diensten', [337]); await store.lists.put({ name: 'Uit de reserve', items: [], at: 1 });
+  stop = await start(true);
+  const f = store.films.get('m5'); assert.deepEqual([f.rating, f.watch, f.fav, f.logs.map(l => l.rev)], [70, true, 9, ['Mooi']], 'niets kwijt van wat er stond');
+  assert.equal(store.films.get('m6').logs[0].rev, 'Nieuw'); assert.equal(store.films.has('m7'), false);
+  assert.deepEqual(store.prefs.get('diensten').sort(), [337, 8]); assert.deepEqual(store.lists.all().map(l => l.name), ['Uit de reserve']);
+  assert.equal(store.status().nietVerstuurd, 0); assert.deepEqual([...server.tabellen.films.values()].filter(r => !r.deleted_at).map(r => r.key).sort(), ['m5', 'm6']);
+  assert.deepEqual([...mem.keys()].filter(k => /^kb3-|-reserve$/.test(k)), [], 'de reserve is weer leeg');
+  await stop(); await (await start(true))(); assert.equal(store.films.all().length, 2, 'en het gebeurt maar één keer');
+});
+
+test('uitReserve: dezelfde kijkbeurt opnieuw ingevuld telt één keer; een ander account blijft apart', async () => {
+  const { uitReserve } = await import('../src/core/store/naopenen.js'), l = (id, extra) => ({ id, user_id: 'a', film_key: 'm1', d: '2026-01-01', r: 80, rev: '', dirty: 1, updated_at: '2', ...extra });
+  const uit = uitReserve({ logs: [l('n1'), l('n2', { r: 60 }), l('n3', { user_id: 'b' }), l('n4', { rev: 'Nu met review' }), l('n5', { dirty: 0, r: 40 }), l('oud', { r: 100, updated_at: '3' })], films_v3: [{ id: 'x', user_id: 'b', key: 'm1', dirty: 1 }] },
+    { logs: [l('t1', { dirty: 0 }), l('oud', { r: 20 })], films_v3: [{ id: 'y', user_id: 'a', key: 'm1' }] });
+  assert.deepEqual(uit.logs.map(x => x.id), ['n2', 'n3', 'n4', 'oud']); assert.deepEqual(uit.films_v3.map(x => x.id), ['x']);
+});
+
+test('de database is weg en opnieuw gemaakt: ook als je meteen iets toevoegt, komen al je films terug van de server', async () => {
+  const server = nepServer({ user_id: 'acc-4' }); await store.init(); await store.wisselNaar('acc-4'); let stop = store.koppelSync(server);
+  for (const n of [1, 2, 3]) { server.zetKlok(Date.parse(`2026-12-0${n}T12:00:00Z`)); await store.films.put(nieuweFilm(n, { watch: true })); await store.syncNu() }
+  await stop(); valWeg(); await new Promise((res, rej) => { const r = indexedDB.deleteDatabase('kijkboek'); r.onsuccess = () => res(); r.onerror = () => rej(r.error) });
+  await store.init(); await store.wisselNaar('acc-4'); assert.equal(store.films.all().length, 0);
+  await store.films.put(nieuweFilm(9, { watch: true })); stop = store.koppelSync(server); await store.syncNu(); await stop();
+  assert.deepEqual(store.films.all().map(f => f.key).sort(), ['m1', 'm2', 'm3', 'm9']);
 });
 
 test('de films zijn niet te lezen: niets bewaren en niets synchroniseren, en de volgende start is alles er gewoon', async () => {

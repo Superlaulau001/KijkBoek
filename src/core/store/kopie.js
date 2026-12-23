@@ -16,18 +16,25 @@ function openDb() {
     dbBelofte = new Promise((res, rej) => {
       const r = indexedDB.open(DB, 1);
       r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('kopie-database geblokkeerd'));
+      r.onsuccess = () => { const d = r.result; d.onclose = () => { dbBelofte = null }; d.onversionchange = () => { d.close(); dbBelofte = null }; res(d) }; r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('kopie-database geblokkeerd'));
     });
     dbBelofte.catch(() => { dbBelofte = null });
   }
   return dbBelofte;
 }
-async function metStore(modus, fn) {
+/** Mislukt het, dan één keer opnieuw openen: iOS kan de verbinding verbreken terwijl de app open blijft (zie local.js). */
+async function metStore(modus, fn, nogEens = true) {
   const db = await openDb();
-  return new Promise((res, rej) => {
-    const t = db.transaction(STORE, modus), req = fn(t.objectStore(STORE));
-    t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+  try {
+    return await new Promise((res, rej) => {
+      const t = db.transaction(STORE, modus), req = fn(t.objectStore(STORE));
+      t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  } catch (e) {
+    if (!nogEens) throw e;
+    dbBelofte = null; try { db.close() } catch (x) {}
+    return metStore(modus, fn, false);
+  }
 }
 const lsLees = () => { try { return JSON.parse(localStorage.getItem(KOPIE_LS)) } catch (e) { return null } };
 const lsWeg = () => { try { localStorage.removeItem(KOPIE_LS) } catch (e) {} };

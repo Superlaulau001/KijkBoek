@@ -20,6 +20,7 @@ import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
 import { bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
 import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud.js';
+import { naOpenen } from './naopenen.js';
 import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
@@ -76,6 +77,7 @@ export const store = {
     legen();
     if (r === 'migratie-mislukt') { toestand = 'niet-klaar'; emit({ type: 'init' }); return { filmsOk: false, reden: 'migratie' }; }
     toestand = r === 'reserve' ? 'reserve' : 'toestel';
+    if (r === 'ok') await naOpenen(local).catch(e => console.warn('Overnemen uit de reserve mislukt, volgende start opnieuw:', e));
     volg(bijNieuws);
     let filmsOk = true;
     try { await laden(); } catch (e) { console.error('Gegevens lezen mislukt:', e); filmsOk = false; toestand = 'niet-klaar'; }

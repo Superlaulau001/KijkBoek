@@ -10,7 +10,7 @@ import { archiefBesluit } from './archief.js';
 import { nu } from './records.js';
 import { maakRuimte } from './ruimte.js';
 
-let db = null, reserve = false, bezigOpenen = null;
+let db = null, reserve = false, nieuw = false, bezigOpenen = null;
 const mem = {};   // reserve-modus: records per store (id → record), gespiegeld naar localStorage
 /** Lukt openen niet meteen, dan nog twee keer na een korte pauze: pas daarna de reserve (die is leeg, dus dat zie je). */
 export const HEROPEN = { pogingen: 3, pauze: 250 };
@@ -77,7 +77,7 @@ const zetSinds = (aantal, at = Date.now()) => { try { localStorage.setItem(V3_SI
  */
 export async function open({ user_id, onBlocked = () => {} }) {
   if (db) { db.close(); db = null; }
-  reserve = false;
+  reserve = nieuw = false;
   for (let poging = 1; ; poging++) {
     const uit = await openEnZetOm(user_id, onBlocked);
     if (uit) return uit;
@@ -95,7 +95,7 @@ async function openEnZetOm(user_id, onBlocked) {
     onthoudVerbinding(await new Promise((res, rej) => {
       const r = indexedDB.open(DB_NAAM, DB_VERSIE);
       r.onupgradeneeded = e => {
-        const d = r.result, tx = r.transaction;
+        const d = r.result, tx = r.transaction; nieuw = !e.oldVersion;
         omzetten = e.oldVersion >= 1 && d.objectStoreNames.contains(OUDE_FILMS);
         maakStores(d, tx);
         if (!omzetten) return;
@@ -127,7 +127,8 @@ function openReserve(user_id) {
   for (const s of EIGEN) mem[s] = new Map();
   try {
     if (localStorage.getItem(RESERVE.films_v3) === null) {
-      const v2 = leesV2(lsLees(RESERVE_V2, [])), ts = nu();
+      // al omgezet in IndexedDB: niet nog een keer (dan stond alles er later dubbel, met andere id's)
+      const v2 = lsLees(V3_SINDS, null) ? { films: [] } : leesV2(lsLees(RESERVE_V2, [])), ts = nu();
       let recs = { films_v3: [], logs: [], lists: [], prefs: [] };
       try {
         if (heeftV2(v2)) { localStorage.setItem(SNAPSHOT, snapshotVan(v2, ts)); recs = migreerV2(v2, { user_id, ts }); }
@@ -142,6 +143,11 @@ function openReserve(user_id) {
 
 /** true als IndexedDB niet werkt en localStorage als reserve wordt gebruikt. */
 export const isReserve = () => reserve;
+/** true als de database bij dit openen nieuw is gemaakt. */
+export const isNieuw = () => nieuw;
+/** Wat er van een eerdere start nog in de reserve staat ({store: [records]}), of null (naopenen.js). */
+export const leesReserve = () => (reserve || lsLees(RESERVE.films_v3, null) === null ? null : Object.fromEntries(EIGEN.map(s => [s, lsLees(RESERVE[s], [])])));
+export const wisReserve = () => EIGEN.forEach(s => localStorage.removeItem(RESERVE[s]));
 
 const getAll = store => lees(store, st => st.getAll());
 

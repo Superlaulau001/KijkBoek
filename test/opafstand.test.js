@@ -73,7 +73,6 @@ test('noodknop: alle TMDB-gegevens op het toestel weg, eigen gegevens blijven, d
   mem.set('kb-t-home-cinema', JSON.stringify({ at: Date.now(), l: [1] }));
   mem.set('kb-t-resolve', JSON.stringify({ at: Date.now(), ids: {} }));
   mem.set('kb-home-new', '[]');
-  mem.set('kb3-films', '[{"id":"eigen"}]');
   const weg = [];
   const nepCaches = { keys: async () => ['kijkboek-posters-1', 'kijkboek-v9', 'kijkboek-posters-2'], delete: async k => { weg.push(k); return true }, open: async () => ({ delete: async () => true }) };
   globalThis.caches = nepCaches;
@@ -83,13 +82,14 @@ test('noodknop: alle TMDB-gegevens op het toestel weg, eigen gegevens blijven, d
   const { T, tmdb } = await import('../src/core/tmdb/client.js');
   const { store } = await import('../src/core/store/index.js');
   await store.init();
+  await store.films.put({ key: 'm550', id: 550, t: 'x', custom: false, rating: 80, watch: false, logs: [] });
   await store.tmdbCache.putMany([{ id: 550, t: 'x', at: Date.now() }, { id: 13, t: 'y', at: Date.now() }]);
   assert.equal((await store.tmdbCache.all()).length, 2);
   const { wisTmdbGegevens } = await import('../src/core/tmdb/noodknop.js');
   await wisTmdbGegevens();
   assert.equal((await store.tmdbCache.all()).length, 0, 'store.tmdbCache leeg');
   assert.equal(mem.has('kb-t-home-cinema') || mem.has('kb-t-resolve') || mem.has('kb-home-new'), false, 'kleine TMDB-caches weg');
-  assert.equal(mem.get('kb3-films'), '[{"id":"eigen"}]', 'eigen films blijven');
+  await store.init(); assert.equal(store.films.get('m550').rating, 80, 'eigen films blijven');
   assert.equal(META.size, 0);
   assert.deepEqual(weg, ['kijkboek-posters-1', 'kijkboek-posters-2'], 'alleen de posterbakken');
   assert.equal(flags.tmdbUit, true); assert.equal(T.key, '');

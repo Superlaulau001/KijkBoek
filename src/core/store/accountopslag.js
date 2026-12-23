@@ -22,6 +22,19 @@ export function wisCursors(id, { gewist } = {}) {
   } catch (e) {}
 }
 
+const alleCursors = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(k => k.startsWith('kb-sync-'));
+/** De database is nieuw, dus leeg: van geen enkel account klopt nog tot waar er is opgehaald. Wanneer er gewist is, blijft staan. */
+export function vergeetCursors() {
+  try {
+    for (const k of alleCursors()) if (!k.endsWith(RESERVE)) {
+      const { gewist } = JSON.parse(localStorage.getItem(k)) || {};
+      if (gewist) localStorage.setItem(k, JSON.stringify({ gewist })); else localStorage.removeItem(k);
+    }
+  } catch (e) {}
+}
+/** De reserve-opslag is leeggemaakt (naopenen.js): zijn cursors ook. */
+export function wisReserveCursors() { try { alleCursors().filter(k => k.endsWith(RESERVE)).forEach(k => localStorage.removeItem(k)) } catch (e) {} }
+
 /** Alle records van één account echt weghalen (local = store/local.js). Aanroepen binnen de schrijfrij van de store. */
 export async function verwijderVan(local, id) {
   const per = {};
