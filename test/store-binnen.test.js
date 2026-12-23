@@ -50,6 +50,14 @@ test('nieuwe telefoon: eerst bezig, bij een fout een knop, en daarna je films', 
   s.stuk = true; await syncNow(); assert.equal(store.nogOphalen(), '', 'later een keer geen internet: je films staan er al');
 });
 
+test('zeker geen internet: niet "komen eraan", ook niet na een tik op de knop; weer internet: wel', async () => {
+  stop(); await store.wisselNaar('acc-offline'); const s = await server('acc-offline'), lijn = aan => Object.defineProperty(navigator, 'onLine', { value: aan, configurable: true });
+  lijn(false); try {
+    assert.match(start(), /Je films zijn er nog niet/); s.stuk = true; koppel(s); await syncNow(); dispatch('haalfilms'); assert.match(start(), /Je films zijn er nog niet/); await syncNow();
+  } finally { lijn(true) }
+  s.stuk = false; await syncNow(); assert.equal(store.nogOphalen(), ''); assert.equal(store.films.all().length, 1);
+});
+
 test('een nieuw account zonder films: na de eerste ronde gewoon Welkom, ook als er niets binnenkwam', async () => {
   stop(); await store.wisselNaar('acc-leeg'); const s = await server('acc-leeg', { films: false });
   assert.match(start(), /komen eraan/); events.length = 0; koppel(s); await syncNow(); assert.ok(events.includes('sync')); assert.match(start(), /Welkom bij/);
