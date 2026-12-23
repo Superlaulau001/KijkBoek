@@ -57,7 +57,7 @@ select jsonb_build_object(
 
 - **Database → Backups**, kies de backup en bevestig. Het project ligt er dan even uit.
 - Zet meteen daarna de noodknop weer aan: die stand is ook teruggegaan.
-- Voer `npx supabase db push` uit: migraties van na de backup zijn ook weg.
+- Migraties van na de backup zijn ook weg. Kijk eerst welke dat zijn met `npx supabase db push --remote=ksqfctahbxokhbykkuwu --dry-run`, en voer hetzelfde dan uit zonder `--dry-run`. (Bij het oefenen: het id van het testproject.)
 
 ### 4. Nieuwe accounts opnieuw maken
 
