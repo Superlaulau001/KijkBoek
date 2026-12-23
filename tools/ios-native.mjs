@@ -6,6 +6,7 @@
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
+// - lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -30,11 +31,14 @@ export function pasConfigAan(json, naam, kleur) {
   const c = JSON.parse(json);
   c.appName = naam;
   c.backgroundColor = kleur;
+  // De statusbalk (tijd, batterij) meteen licht op ons blauw. Zonder dit volgt hij de lichte of donkere stand van de iPhone tot de webpagina draait
+  // (src/core/statusbalk.js), en zet Capacitor hem na een scherm van iOS zelf weer zo terug. 'DARK' = lichte tekst op een donkere achtergrond.
+  c.plugins = { ...c.plugins, SystemBars: { ...c.plugins?.SystemBars, style: 'DARK' }, StatusBar: { ...c.plugins?.StatusBar, style: 'DARK' } };
   return JSON.stringify(c, null, 2) + '\n';
 }
 
 const sleutel = (xml, k, waarde) => {
-  const re = new RegExp(`(<key>${k}</key>\\s*)(<string>[^<]*</string>|<array>[\\s\\S]*?</array>)`);
+  const re = new RegExp(`(<key>${k}</key>\\s*)(<string>[^<]*</string>|<array>[\\s\\S]*?</array>|<true/>|<false/>)`);
   if (re.test(xml)) return xml.replace(re, `$1${waarde}`);
   return xml.replace(/<dict>/, `<dict>\n\t<key>${k}</key>\n\t${waarde}`);
 };
@@ -42,6 +46,9 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'CFBundleDisplayName', `<string>${esc(naam)}</string>`);
+  // Zonder deze zin sluit iOS de app af bij 'Bewaar in Foto's' (lang drukken op een affiche), en staat 'Bewaar afbeelding' niet in het deelmenu
+  xml = sleutel(xml, 'NSPhotoLibraryAddUsageDescription', `<string>${esc(naam)} bewaart een afbeelding alleen in Foto's als jij dat kiest.</string>`);
+  xml = sleutel(xml, 'UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');   // op het opstartscherm; daarna: plugins in pasConfigAan
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
   // iOS 16+ draait alleen op 64-bit toestellen; Capacitors sjabloon zegt nog armv7 (32-bit)
   xml = sleutel(xml, 'UIRequiredDeviceCapabilities', '<array>\n\t\t<string>arm64</string>\n\t</array>');

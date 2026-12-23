@@ -23,7 +23,13 @@ const TE_NIEUW = [
   [/\bArray\.fromAsync\b/, 'Array.fromAsync (iOS 16.4)'],
   [/\bURL\.(canParse|parse)\b/, 'URL.canParse en URL.parse (iOS 17 en 18)'],
   [/\bRegExp\.escape\b/, 'RegExp.escape (iOS 18.2)'],
-  [/\.(isSubsetOf|isSupersetOf|isDisjointFrom|symmetricDifference)\(/, 'rekenen met Set (iOS 17)'],
+  [/\.(isSubsetOf|isSupersetOf|isDisjointFrom|symmetricDifference|union|intersection|difference)\(/, 'rekenen met Set (iOS 17)'],
+  [/\.(values|keys|entries)\(\)\s*\.(map|filter|find|some|every|reduce|flatMap|take|drop|toArray|forEach)\(/, 'meteen verder rekenen met .values(), .keys() of .entries() (iOS 18.4): zet er [...] omheen'],
+  [/\bIntl\.DurationFormat\b/, 'Intl.DurationFormat (iOS 16.4)'],
+  [/\.(is|to)WellFormed\(/, 'isWellFormed en toWellFormed (iOS 16.4)'],
+  [/\.(show|hide|toggle)Popover\(/, 'popovers (iOS 17)'],
+  [/\bstartViewTransition\b/, 'startViewTransition (iOS 18)'],
+  [/['"]scrollend['"]/, "de gebeurtenis 'scrollend' (iOS 26.2)"],
 ];
 const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);
 

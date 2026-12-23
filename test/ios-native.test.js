@@ -26,7 +26,10 @@ test('kleur uit tokens.css, naam en kleur in de Capacitor-config', () => {
   assert.equal(achtergrondUit(':root { --x: 1; --kleur-achtergrond: #0d1828; }'), '#0D1828');
   assert.throws(() => achtergrondUit('a{}'));
   const c = JSON.parse(pasConfigAan('{"appId":"x","appName":"Oud","webDir":"dist"}', 'Nieuw', '#112233'));
-  assert.deepEqual(c, { appId: 'x', appName: 'Nieuw', webDir: 'dist', backgroundColor: '#112233' });
+  const plugins = { SystemBars: { style: 'DARK' }, StatusBar: { style: 'DARK' } };   // lichte statusbalk, ook voordat de webpagina draait
+  assert.deepEqual(c, { appId: 'x', appName: 'Nieuw', webDir: 'dist', backgroundColor: '#112233', plugins });
+  const met = JSON.parse(pasConfigAan('{"plugins":{"Anders":{"a":1},"StatusBar":{"overlaysWebView":true}}}', 'N', '#112233'));
+  assert.deepEqual(met.plugins, { Anders: { a: 1 }, StatusBar: { overlaysWebView: true, style: 'DARK' }, SystemBars: { style: 'DARK' } }, 'andere instellingen blijven staan');
 });
 
 test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien verandert niets', () => {
@@ -36,6 +39,8 @@ test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien v
   assert.doesNotMatch(een, /Landscape/);
   assert.match(een, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>\s*<\/array>/);
   assert.doesNotMatch(een, /armv7/);
+  assert.match(een, /<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>Film &amp; Zo bewaart een afbeelding alleen in Foto's als jij dat kiest\.<\/string>/, "anders sluit iOS de app bij 'Bewaar in Foto's'");
+  assert.match(een, /<key>UIStatusBarStyle<\/key>\s*<string>UIStatusBarStyleLightContent<\/string>/);
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);
 });
 
