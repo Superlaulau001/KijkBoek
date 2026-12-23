@@ -36,8 +36,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Crew**: iedereen die aan een film heeft meegewerkt. In de app heet dat 'Wie deden er mee?'. Nu alleen bij de verzonnen makers.
 - **Kleurbaan**: het stuk van één maker op Ontdek, over de hele breedte in een eigen kleur. Een tik klapt hem open.
 - **Vertoning**: een film die op een dag en tijd in een filmhuis draait. Alle vertoningen samen zijn het programma ('Wat draait er wanneer').
-- **Bioscoopavond** (idee, nog niet gebouwd): een vaste avond waarop iedereen op de website tegelijk dezelfde film van een jonge
-  maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
+- **Bioscoopavond** (idee; alleen van de speler is er een proef): een vaste avond waarop iedereen op de website tegelijk dezelfde
+  film van een jonge maker kijkt. Geen vertoning, want die is in een filmhuis. Zie [plan-bioscoopavond.md](plan-bioscoopavond.md).
 - **Plank**: een rij films met een titel, die je opzij schuift. Op Start staan er geen meer: daar staan de Top 10 en een vel.
 - **Top 10**: op Start, de tien films die deze week het meest bekeken worden op TMDB, in hun echte volgorde. Ook films die
   jij al zag; het cijfer op de poster is dan dat van jou.

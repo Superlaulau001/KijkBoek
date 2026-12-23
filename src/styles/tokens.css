@@ -135,6 +135,7 @@
   /* de zaal van een groep, en het kleine zaaltje op een kaart */
   --zaal-wand: #1B2C8C; --zaal-stoel: #2235A0; --zaal-stoel-dicht: #141F63; --zaal-tekst: #C3CDF8;
   --doek-vlak: rgba(5, 10, 46, .8);   /* achter de zin op het doek */
+  --film-zwart: #000000;              /* rond de film, op de pagina van de bioscoopavond */
   --zaaltje-wand: #101B5E; --zaaltje-stoel: #2A3DAE;
   /* Ontdek: de foto van de maker van de week. Onderaan wordt het avond, tot precies de lucht boven de filmstraat */
   --foto-vlak: #FF8A5C; --foto-inkt: #050A2E; --foto-naam: #FFFFFF; --foto-schaduw: rgba(5, 10, 46, .72);

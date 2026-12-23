@@ -51,6 +51,8 @@ export const flags = {
   festivals: false,   // fase 3
   filmhuizen: false,  // Ontdek: de filmstraat met filmhuizen, het programma en 'Zie hem in een filmhuis' bij de maker. UIT sinds 23 december 2026: Laurens wil
                       // op Ontdek voor nu alleen jonge filmmakers. De code blijft bewaard; true = de straat is terug
+  bioscoopavond: false, // de losse pagina /bioscoopavond met onze eigen filmspeler: een proef (docs/plan-bioscoopavond.md). Op de testserver op de Mac doet hij het
+                      // altijd. Hij zit in geen enkele build; komt hij daar later wel in, dan blijft hij dicht tot deze vlag aan staat
   quiz: false,        // genrequizzen (later)
   regioUS: false,     // regio-keuze US (later)
   gesponsord: false,  // gesponsorde plank op Ontdek: commercieel, eerst TMDB-licentie nodig

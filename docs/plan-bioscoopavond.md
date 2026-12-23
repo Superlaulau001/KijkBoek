@@ -2,7 +2,7 @@
 
 Opgesteld 22 december 2026, op verzoek van Laurens: op een vaste avond een film van een jonge maker, die iedereen tegelijk bekijkt op de website van Fillem. De speler komt **alleen op de website**, niet in de app. Dit plan gaat ervan uit dat makers hun film van tevoren bij Laurens aanleveren.
 
-**Dit is een idee om later op terug te komen. Er is nog niets besloten of gebouwd.** Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
+**Dit is een idee om later op terug te komen. Er is nog niets besloten.** Wel is er een kleine [proef met de speler](#de-proef-met-de-speler), alleen op de testserver. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
 
 ## In het kort
 
@@ -98,7 +98,7 @@ Afgevallen:
 | Waar je kijkt | Hoe het beeld binnenkomt |
 | --- | --- |
 | Safari op iPhone, iPad en Mac | Safari kan HLS zelf afspelen. AirPlay blijft dan ook werken. |
-| Chrome, Edge, Firefox en Android | Met `hls.js`, een gratis bibliotheek (Apache 2.0). Die laden we alleen op deze pagina. Het is een nieuw pakket, dus eerst akkoord van Laurens. |
+| Chrome, Edge, Firefox en Android | Met `hls.js`, een gratis bibliotheek (Apache 2.0). Die laden we alleen op deze pagina. Laurens gaf akkoord voor dit pakket bij de proef. |
 
 - **Volledig scherm op een iPhone** gaat via de speler van Apple, en die heeft wel een tijdbalk. Wie daar spoelt, wordt teruggezet naar het moment.
 - **Het scherm blijft aan** in de wachtruimte (Wake Lock).
@@ -109,9 +109,37 @@ Afgevallen:
 
 - De code komt in `src/features/bioscoopavond/`, met een eigen HTML-bestand. Alleen de build van de website neemt hem mee, die van de iOS-app niet. Een regel in `tools/check-regels.mjs` bewaakt dat.
 - Volgorde bij het afspelen: eerst native als `ManagedMediaSource` bestaat én de browser HLS kan (moderne Safari), dan `hls.js` als `Hls.isSupported()`, en anders weer native (oudere iPhones). Neem de volledige versie van `hls.js`, want de lichte kan geen ondertitels.
-- De pagina krijgt eigen beveiligingsregels (`csp()` in `tools/pwa-plugin.js`): het adres van de videodienst bij `connect-src` en `media-src`, en `blob:` bij `media-src` en `worker-src`. De regels van de app zelf blijven zoals ze zijn.
+- De pagina krijgt eigen beveiligingsregels (`csp()` in `tools/pwa-plugin.js`): het adres van de videodienst bij `connect-src` en `media-src`, en ook `blob:` en `data:` bij `media-src` (`data:` is voor de ondertitels). Voor de testfilm staat dat klaar in `filmCsp()`. De regels van de app zelf blijven zoals ze zijn.
 - De service worker laat deze pagina met rust (stap 3 van [plan-website.md](plan-website.md)).
 - Het meetpakket van de videodienst (bij Mux heet dat Mux Data) komt er niet in, want dat volgt kijkers.
+
+## De proef met de speler
+
+Op 24 december 2026 is er een kleine proef gebouwd: één testfilm met onze eigen knoppen. Er zit nog geen klok, wachtruimte, account of database bij. De proef is er om te beoordelen of een eigen speler goed genoeg is. Hij staat **alleen op de testserver** en zit in geen enkele build.
+
+**Bekijken:** start `npm run telefoon`. Op de Mac is het adres `http://localhost:5173/bioscoopavond`, op een iPhone (Safari, hetzelfde wifi) `http://<naam-van-de-Mac>.local:5173/bioscoopavond`.
+
+**De testfilm** is Tears of Steel (2012) van de Blender Foundation, met licentie CC BY 3.0. Hij komt van een testserver van Unified Streaming. Die ziet het IP-adres van wie kijkt, maar pas na de klik op Neem plaats. De tekst linksboven in beeld en het logo rechtsboven horen bij de testfilm.
+
+| Waar | Wat er goed ging |
+| --- | --- |
+| Chrome 159 op de Mac, ook op de maat van een tablet en een telefoon | Spelen, pauze, geluid, ondertitels, volledig scherm, einde en opnieuw, het toetsenbord, en alles in het Engels. Ook als het misgaat: internet weg en weer terug, een server die niet antwoordt, beschadigde stukjes film en een heel oude browser |
+| Safari in een iPhone-simulator (iOS 27.2) | Spelen, pauze, ondertitels, volledig scherm, liggend, einde en opnieuw |
+
+**Nog niet getest:** een echte iPhone, iPad en Android, Firefox en Edge, AirPlay naar een tv, een gecast tabblad, en Safari zonder internet.
+
+**Wat we ervan leerden:**
+
+- **Zwart beeld na verversen: kijk dit na op een echte iPhone.** Ververs je in de simulator de pagina terwijl de film loopt, en neem je dan weer plaats, dan hoor je de film wel, maar blijft het beeld zwart tot je Safari opnieuw start. Een kale testpagina met alleen een `<video>` doet hetzelfde, dus het ligt niet aan onze speler. Of een echte iPhone dit ook heeft, weten we nog niet.
+- **De speler van Apple** (volledig scherm op een iPhone) heeft een tijdbalk, knoppen voor 10 seconden terug en vooruit, en een snelheid. Sluit je hem, dan staat de film op pauze. Bij samen kijken (stap 3) moet de pagina de film dus terugzetten naar het moment, op gewone snelheid, en weer laten lopen. Na de film sluit onze pagina hem zelf, anders blijft er een zwart beeld staan.
+- **Zonder internet** blijft `hls.js` proberen zonder iets te melden. De pagina zegt het daarom zelf, en gaat vanzelf verder als het internet terug is.
+
+**Als de speler doorgaat (stap 2):**
+
+- Eerst de schetsen. Het uiterlijk van de proef is nog geen keuze.
+- De pagina wel in de build van de website, niet in die van de iOS-app. Regel 11 in `tools/check-regels.mjs` houdt hem nu overal uit. Houd `hls.js` ook uit de lijst van de service worker.
+- De proeven in Chrome waren losse scripts die niet in het project staan. Maak ze dan in `tools/rooktest/`.
+- Uitleg bij casten en de kabel, en op Android het beeld laten draaien in volledig scherm.
 
 ## Op tv
 
@@ -326,7 +354,7 @@ Is er toestemming als omroep nodig, dan komen er toezichtskosten bij. Dat bedrag
 
 ## Wat nog onzeker is
 
-- Er is niets gebouwd of gemeten. De bedragen zijn berekend, niet getest.
+- Alleen de speler is uitgeprobeerd, met één testfilm (zie [De proef met de speler](#de-proef-met-de-speler)). De bedragen zijn berekend, niet getest.
 - Bij Mux: of het gratis pakket stopt bij 100.000 minuten, of dat er dan een rekening komt. Neem voor een echte avond het pakket waarbij je per gebruik betaalt, zodat de film niet halverwege kan stoppen. Mux stuurt wel een waarschuwing bij een bedrag, maar stopt dan niet vanzelf.
 - Of AirPlay goed samengaat met een link die verloopt en met het bijsturen van de klok. Dat blijkt in stap 2 en 3.
 - De wettekst op wetten.overheid.nl kon ik niet openen. Artikel 45da las ik op een andere site.
@@ -350,6 +378,7 @@ Bekeken op 22 december 2026.
 ## Stand
 
 - [x] Uitgezocht en opgeschreven (22 december 2026)
+- [x] Kleine proef met onze eigen speler, los van de stappen hieronder (24 december 2026)
 - [ ] Berichten verstuurd, antwoorden binnen
 - [ ] Keuzes gemaakt
 - [ ] 1 Proef met de videodienst

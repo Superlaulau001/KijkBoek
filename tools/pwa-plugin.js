@@ -1,5 +1,5 @@
 // Vite-plugin voor de webversie (PWA):
-// - zet APP_NAME en de Content-Security-Policy in index.html (%APP_NAME%, %CSP%)
+// - zet APP_NAME en de Content-Security-Policy in index.html (%APP_NAME%, %CSP%), en in de proef bioscoopavond.html (%CSP_FILM%)
 // - maakt manifest.webmanifest uit src/pwa/manifest.template.json, en _headers met de regels voor de host (Cloudflare)
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 import { SUPABASE, PROJECTEN } from '../src/core/auth/project.js';
+import { TESTFILM } from '../src/features/bioscoopavond/testfilm.js';
 
 const root = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, root), 'utf8');
@@ -54,6 +55,25 @@ export function csp(dev = false) {
 }
 
 /**
+ * De regels van de losse pagina bioscoopavond.html (%CSP_FILM%): alleen die pagina zelf en het adres van de film. Bij media-src staat blob:, want zo
+ * geeft hls.js de film aan de browser, en data: voor het lege bestandje dat hls.js bij elke ondertitel zet. De app houdt haar eigen regels hierboven,
+ * en die laten geen film toe.
+ */
+export function filmCsp(dev = false, film = new URL(TESTFILM.src).origin) {
+  return [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self' ${film}` + (dev ? ' ws: wss:' : ''),   // dev: Vite live verversen
+    `media-src blob: data: ${film}`,
+    "base-uri 'none'",
+    "form-action 'none'"
+  ].join('; ');
+}
+
+/**
  * _headers: regels die Cloudflare bij elk bestand meestuurt (docs/plan-website.md, stap 4). Dezelfde beveiligingsregels als in index.html, plus wat in
  * een meta-tag niet kan: andere sites mogen ons niet in een kader zetten (onze eigen site wel: het inlogscherm toont zo het privacybeleid).
  * no-transform: Cloudflare mag niets aan een pagina toevoegen, zoals een bezoekersteller. Het zet ook inpakken uit; daarom geldt het niet voor
@@ -92,7 +112,7 @@ export function versieVan(gebouwd, bundle, regels = hostRegels()) {
 export default function pwaPlugin() {
   return {
     name: 'kijkboek-pwa',
-    transformIndexHtml: (html, ctx) => html.replaceAll('%APP_NAME%', APP_NAME).replace('%CSP%', csp(!!ctx.server)),
+    transformIndexHtml: (html, ctx) => html.replaceAll('%APP_NAME%', APP_NAME).replace('%CSP%', csp(!!ctx.server)).replace('%CSP_FILM%', filmCsp(!!ctx.server)),
     // tijdens `npm run dev` het manifest gewoon serveren
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

@@ -1,0 +1,104 @@
+// De filmspeler van de bioscoopavond (een proef, docs/plan-bioscoopavond.md): het rekenwerk, de teksten, de beveiligingsregels en het spelen in Safari.
+// Hoe hij in Chrome speelt (met hls.js) is los hiervan getest; dat staat in het plan.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { setSetting } from '../src/core/settings.js';
+import { addTexts } from '../src/core/i18n/index.js';
+import { gekozenOndertitel, kiesManier, midden, minutenOver, ondertitels, spoorSleutel, zetOndertitel } from '../src/features/bioscoopavond/logic.js';
+import { TESTFILM } from '../src/features/bioscoopavond/testfilm.js';
+import { paginaHtml } from '../src/features/bioscoopavond/screen.js';
+import { maakSpeler, volScherm } from '../src/features/bioscoopavond/speler.js';
+import { csp, filmCsp } from '../tools/pwa-plugin.js';
+
+const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const [nl, en] = ['nl', 'en'].map(taal => JSON.parse(lees(`src/features/bioscoopavond/${taal}.json`)));
+addTexts('nl', nl, 'bioscoopavond'); addTexts('en', en, 'bioscoopavond');
+setSetting('taal', 'nl');
+
+test('Safari speelt de film zelf, andere browsers met hls.js, en een heel oude browser niet', () => {
+  assert.equal(kiesManier({ kanZelf: true, managed: true, kanMse: true }), 'zelf', 'Safari');
+  assert.equal(kiesManier({ kanZelf: true, managed: false, kanMse: true }), 'hls', 'nieuwe Chrome: zegt dat hij HLS kan, maar met hls.js gaat het beter');
+  assert.equal(kiesManier({ kanZelf: false, managed: false, kanMse: true }), 'hls', 'Firefox');
+  assert.equal(kiesManier({ kanZelf: true, managed: false, kanMse: false }), 'zelf', 'oude iPhone');
+  assert.equal(kiesManier({ kanZelf: false, managed: false, kanMse: false }), null);
+});
+
+test('de tijd die nog over is: hele minuten, minstens 1, en niets als de lengte nog niet bekend is', () => {
+  assert.equal(minutenOver(734, 0), 12); assert.equal(minutenOver(734, 60), 11); assert.equal(minutenOver(734, 733), 1);
+  for (const leeg of [NaN, Infinity, 0, undefined]) assert.equal(minutenOver(leeg, 0), null);
+});
+
+test('wat er midden in beeld staat: een melding pas als de film echt stilstaat', () => {
+  const s = { manier: 'hls', begonnen: true, einde: false, laadt: false, online: true, kapot: false, lang: false };
+  assert.equal(midden({ ...s, manier: null, begonnen: false }), 'kanNiet'); assert.equal(midden({ ...s, begonnen: false }), 'start');
+  assert.equal(midden(s), ''); assert.equal(midden({ ...s, einde: true }), 'einde'); assert.equal(midden({ ...s, laadt: true }), 'laden');
+  assert.equal(midden({ ...s, online: false }), '', 'internet weg, maar er staat nog film klaar'); assert.equal(midden({ ...s, kapot: true }), '', 'laden mislukt, maar er staat nog film klaar');
+  assert.equal(midden({ ...s, laadt: true, online: false, kapot: true }), 'offline', 'geen internet zegt meer dan "laadt niet"');
+  assert.equal(midden({ ...s, laadt: true, kapot: true }), 'fout'); assert.equal(midden({ ...s, laadt: true, lang: true }), 'fout');
+});
+
+const sporen = () => [['de', 'Deutsch', 'subtitles', 'showing'], ['en', 'English', 'subtitles'], ['xx-onzin', 'Eigen naam', 'captions'], ['', 'tijdcodes', 'metadata', 'hidden']]
+  .map(([language, label, kind, mode = 'disabled']) => ({ language, label, kind, mode }));
+
+test('ondertitels: het menu in de taal van de app, op alfabet, zonder wat geen ondertitel is', () => {
+  assert.deepEqual(ondertitels(sporen()).map(o => o.naam), ['Duits', 'Eigen naam', 'Engels']);
+  setSetting('taal', 'en'); assert.deepEqual(ondertitels(sporen()).map(o => o.naam), ['Eigen naam', 'English', 'German']); setSetting('taal', 'nl');
+});
+
+test('ondertitels: precies één aan, of geen. Ook als de film zelf Duits aanzet, en ook na opnieuw laden', () => {
+  const lijst = sporen(), engels = spoorSleutel(lijst[1]), standen = l => l.map(s => s.mode).join(' ');
+  zetOndertitel(lijst, ''); assert.equal(standen(lijst), 'disabled disabled disabled hidden'); assert.equal(gekozenOndertitel(lijst), '');
+  zetOndertitel(lijst, engels); assert.equal(standen(lijst), 'disabled showing disabled hidden'); assert.equal(gekozenOndertitel(lijst), engels);
+  const nieuw = sporen(); zetOndertitel(nieuw, engels); assert.equal(gekozenOndertitel(nieuw), engels);
+});
+
+test('de pagina noemt van wie de film is en met welke licentie: dat moet van de maker', () => {
+  const html = paginaHtml(TESTFILM);
+  for (const iets of [TESTFILM.titel, TESTFILM.maker, TESTFILM.van, TESTFILM.licentie, TESTFILM.licentieSite]) assert.ok(html.includes(iets), iets);
+});
+
+test('dezelfde teksten in het Nederlands en het Engels', () => {
+  assert.deepEqual(Object.keys(nl), Object.keys(en));
+  for (const [taal, teksten] of [['nl', nl], ['en', en]]) for (const [sleutel, tekst] of Object.entries(teksten)) assert.ok(tekst.trim(), taal + ' ' + sleutel);
+});
+
+test('beveiligingsregels: alleen de proefpagina mag bij de film, de app niet', () => {
+  const server = new URL(TESTFILM.src).origin, regel = (regels, naam) => regels.split('; ').find(r => r.startsWith(naam + ' '));
+  for (const app of [csp(), csp(true)]) assert.ok(!app.includes(server) && !/media-src[^;]*blob:/.test(app));
+  assert.equal(regel(filmCsp(), 'connect-src'), `connect-src 'self' ${server}`); assert.equal(regel(filmCsp(), 'media-src'), `media-src blob: data: ${server}`);
+  assert.equal(regel(filmCsp(), 'script-src'), "script-src 'self'"); assert.equal(regel(filmCsp(), 'default-src'), "default-src 'none'");
+});
+
+test('de proefpagina: eigen beveiligingsregels, niet te vinden via Google, en alles begint met /', () => {
+  const html = lees('bioscoopavond.html'); assert.ok(html.includes('content="%CSP_FILM%"')); assert.match(html, /name="robots" content="noindex"/);
+  for (const [, pad] of html.matchAll(/(?:href|src)="([^"]*)"/g)) assert.ok(pad.startsWith('/'), pad);
+});
+
+/** Een <video> van Safari, zonder browser: onthoudt wat de speler ermee doet. */
+class Film extends EventTarget {
+  paused = true; muted = false; currentTime = 0; src = ''; gespeeld = 0;
+  canPlayType() { return 'maybe' }
+  play() { this.gespeeld++; this.paused = false; return Promise.resolve() }
+  pause() { this.paused = true }
+  webkitDisplayingFullscreen = false;   // de speler van Apple op een iPhone
+  webkitEnterFullscreen() { this.webkitDisplayingFullscreen = true }
+  webkitExitFullscreen() { this.webkitDisplayingFullscreen = false }
+  meld(naam) { this.dispatchEvent(new Event(naam)) }
+}
+
+test('Safari: beginnen, pauze, geluid, en na een fout verder waar je was', () => {
+  const film = new Film(); let fouten = 0; const speler = maakSpeler(film, 'film.m3u8', () => fouten++);
+  assert.equal(speler.manier, 'zelf'); assert.equal(film.src, '', 'voor je klik wordt er niets opgehaald');
+  speler.start(); assert.equal(film.src, 'film.m3u8'); assert.equal(film.gespeeld, 1); film.meld('loadedmetadata'); assert.equal(film.currentTime, 0);
+  speler.pauze(); assert.ok(film.paused); speler.pauze(); assert.ok(!film.paused); speler.geluid(); assert.ok(film.muted); speler.geluid(); assert.ok(!film.muted);
+  film.currentTime = 312; film.meld('timeupdate'); film.meld('error'); assert.equal(fouten, 1);
+  film.currentTime = 0; film.meld('timeupdate');   // zo doet Safari het na een fout: terug naar 0
+  speler.opnieuw(); film.meld('loadedmetadata'); assert.equal(film.currentTime, 312);
+});
+
+test('iPhone: volledig scherm is de speler van Apple, en na de film gaat die vanzelf dicht', () => {
+  const film = new Film(), echt = globalThis.document; globalThis.document = { fullscreenElement: null };
+  try { maakSpeler(film, 'film.m3u8', () => {}).start(); volScherm({}, film) } finally { if (echt) globalThis.document = echt; else delete globalThis.document }
+  assert.ok(film.webkitDisplayingFullscreen); film.meld('ended'); assert.ok(!film.webkitDisplayingFullscreen);
+});

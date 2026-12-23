@@ -189,6 +189,12 @@ if (process.env.RELEASE) {
   }
 }
 
+// 11. De bioscoopavond (docs/plan-bioscoopavond.md) is een proef: alleen op de testserver, nooit in de app of in een build. Dus gebruikt niets buiten zijn
+// eigen map die map of hls.js, en neemt vite.config.js de pagina niet mee. Wordt het echt (stap 2 van het plan), dan gaat deze regel weg.
+for (const pad of [...bestanden, 'index.html', 'vite.config.js']) {
+  if (!pad.startsWith('src/features/bioscoopavond/')) zoek(pad, /['"`][^'"`]*(\bhls\.js\b|bioscoopavond(\/|\.html))/, 'de bioscoopavond is een proef voor de testserver: nooit in de app of in een build');
+}
+
 if (fouten.length) {
   console.error(`Regels: ${fouten.length} overtreding(en)\n` + fouten.map((f) => '  ' + f).join('\n'));
   process.exit(1);

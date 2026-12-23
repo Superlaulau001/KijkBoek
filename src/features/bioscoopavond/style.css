@@ -1,0 +1,67 @@
+/* De losse pagina /bioscoopavond (pagina.js). Hier zit geen oud.css bij: wat we daarvan nodig hebben (de pagina zelf en de knop) staat bovenaan. */
+html.bios { height: auto; min-height: 100%; overflow: auto; touch-action: manipulation; }
+html.bios body {
+  margin: 0; padding-bottom: calc(var(--ruimte-6) + var(--veilig-onder)); background: var(--kleur-achtergrond); color: var(--kleur-tekst);
+  font: var(--tekst-base)/var(--regelhoogte) var(--font-tekst); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+.bios .btn { min-height: 50px; padding: 8px 24px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: var(--kleur-tekst); font-weight: 600; line-height: 1.2; }
+.bios .btn.pri { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+.bios .naambalk { position: static; margin: 0; padding: calc(10px + var(--veilig-boven)) 0 11px; border-bottom: 0; }
+
+/* Het beeld: altijd 16:9. Een film in een andere vorm krijgt zwarte randen. Nooit hoger dan het scherm; op een laptop zie je de titel er meteen onder. */
+.bspeler { --letters: 1rem; position: relative; aspect-ratio: 16 / 9; max-width: calc(100dvh * 16 / 9); margin: 0 auto; overflow: hidden; background: var(--film-zwart); }
+.bspeler video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bspeler:has(.bbalk:not([hidden])) video { cursor: pointer; }   /* zonder deze regel geeft Safari op een iPhone een tik op het beeld niet door */
+.bspeler:fullscreen { --letters: max(1rem, 4.2vh); aspect-ratio: auto; max-width: none; width: 100%; height: 100%; border-radius: 0; }
+.bspeler.stil, .bspeler.stil:has(.bbalk) video { cursor: none; }
+
+/* Midden in beeld: Neem plaats, Laden…, of wat er mis is */
+.bmidden { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--ruimte-3); padding: 0 var(--zij); text-align: center; text-wrap: balance; pointer-events: none; }
+.bmidden[data-nu="start"] { background: radial-gradient(90% 120% at 50% 0, var(--kleur-vlak-2), var(--film-zwart)); }
+.bmidden:is([data-nu="fout"], [data-nu="offline"], [data-nu="kanNiet"], [data-nu="einde"]) { background: var(--doek-vlak); }
+.bmidden .btn { pointer-events: auto; }
+.bmidden p { margin: 0; }
+.bladen { padding: 6px 14px; border-radius: var(--radius-md); background: var(--doek-vlak); animation: b-op var(--duur-normaal) .4s both; }   /* pas als het even duurt */
+@keyframes b-op { from { opacity: 0; } }
+
+/* De knoppen, onderaan over het beeld. Ze gaan weg als je alleen kijkt (.stil), behalve als je er met het toetsenbord op staat. */
+.bbalk { position: absolute; inset: auto 0 0; display: flex; align-items: center; padding: 20px 6px 4px; background: linear-gradient(var(--waas-0), var(--doek-vlak)); transition: opacity var(--duur-normaal); }
+.bbalk[hidden] { display: none; }
+.bspeler:fullscreen .bbalk { padding: 28px calc(var(--ruimte-4) + env(safe-area-inset-right)) calc(var(--ruimte-3) + var(--veilig-onder)) calc(var(--ruimte-4) + env(safe-area-inset-left)); }
+.stil .bbalk:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+.bbalk .rond { background: none; }
+.bbalk .rond svg { width: 25px; height: 25px; }
+.btijd { margin: 0 auto 0 6px; font-size: var(--tekst-sm); white-space: nowrap; }
+/* Ondertitels: het icoon, met daaroverheen een gewoon keuzemenu van de browser */
+.bkeuze { position: relative; }
+.bkeuze select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: var(--tekst-md); cursor: pointer; }
+.bkeuze:has(:focus-visible) { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
+.bkeuze.aan { color: var(--kleur-accent); }
+
+/* De ondertitels zelf. Ze staan net boven de rand (--op); staan de knoppen in beeld, dan schuiven ze daarboven */
+.bspeler { --op: 6px; }
+.bspeler:not(.stil) { --op: 56px; }
+.bspeler:fullscreen { --op: 2vh; }
+.bspeler:fullscreen:not(.stil) { --op: calc(72px + var(--veilig-onder)); }
+.bspeler video::cue { background: var(--doek-vlak); color: var(--kleur-tekst); font-family: var(--font-tekst); font-size: var(--letters); }
+.bspeler video::-webkit-media-text-track-display-backdrop { background-color: transparent !important; }   /* Safari legt anders nog een grijs vlak achter het onze */
+.bspeler video::-webkit-media-text-track-container { transform: translateY(calc(-1 * var(--op))); }
+
+.bover { max-width: 36rem; padding: var(--ruimte-5) var(--zij) 0; }
+.bover h1 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.bover p { margin: var(--ruimte-2) 0 0; text-wrap: pretty; }
+.bover h1 + p, .bover .bklein { color: var(--kleur-tekst-zacht); }
+.bover .bklein { margin-top: var(--ruimte-4); font-size: var(--tekst-sm); }
+.bover .bklein + .bklein { margin-top: var(--ruimte-1); }
+.bover a { color: var(--kleur-accent); white-space: nowrap; }
+
+@media (min-width: 700px) {
+  .bspeler { --letters: 1.375rem; }
+  .bbalk { padding-inline: var(--ruimte-3); }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .bios main { width: calc(100% - 2 * var(--zij)); max-width: min(78rem, (100dvh - 15rem) * 16 / 9); margin: 0 auto; }
+  .bspeler:not(:fullscreen) { max-width: none; border-radius: var(--radius-lg); }
+  .bover { padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bbalk { transition: none; } .bladen { animation-duration: 0s; } }

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark" class="web bios">
+<head>
+<meta charset="utf-8">
+<!-- De proef met onze eigen filmspeler (docs/plan-bioscoopavond.md, stap 2). Alleen op de testserver: http://localhost:5173/bioscoopavond.
+     Een build neemt alleen index.html mee, dus deze pagina niet. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="%CSP_FILM%">
+<title>%APP_NAME%</title>
+<meta name="theme-color" content="#050A2E">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="preload" href="/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<script type="module" src="/src/features/bioscoopavond/pagina.js"></script>
+</body>
+</html>
