@@ -5,7 +5,7 @@
 // offline, server, onbekend.
 import { of, veilig as veiligMet } from './rpc.js';
 
-const VAN_SERVER = new Set(['niet-gevonden', 'geen-vriend', 'geen-beheerder', 'naam', 'leeg', 'vol', 'te-veel-groepen', 'niet-samen', 'geschorst', 'verborgen', 'jezelf', 'ongeldig']);
+const VAN_SERVER = new Set(['niet-gevonden', 'geen-vriend', 'geen-beheerder', 'naam', 'leeg', 'vol', 'te-veel-groepen', 'te-veel-vandaag', 'niet-samen', 'geschorst', 'verborgen', 'jezelf', 'ongeldig']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 /** Zoveel activiteit per pagina (de server staat 1–50 toe). */
 export const PER_PAGINA = 30;

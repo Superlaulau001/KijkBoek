@@ -139,7 +139,7 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 | `mijn_groepen()` | voor 'Mijn gegevens downloaden' (AVG). Migratie 24 |
 | `gesprekken()` | je gesprekken met het laatste bericht en het aantal ongelezen; sinds migratie 24 ook je groepen (één rij, ook zonder bericht) |
 | `berichten(gesprek, voor_volgnr, aantal)` | berichten per pagina (50) |
-| `stuur(id, gesprek, tekst, film_id)` | bericht versturen (grens 60 per minuut) |
+| `stuur(id, gesprek, tekst, film_id)` | bericht versturen (grens 60 per minuut en 2.000 per 24 uur) |
 | `gelezen(gesprek, volgnr)`, `verwijder_bericht(id)` | gelezen tot; eigen bericht verwijderen |
 | `meld(soort, doel, reden, toelichting, film_id)` | melden (review, bericht, profiel, TMDB-review, lijst of de naam van een groep); een verborgen lijst ziet alleen de eigenaar nog |
 | `ben_ik_geschorst()`, `verborgen_tmdb_reviews(ids)` | je eigen schorsing; welke TMDB-reviews de beheerder verborg |
@@ -265,7 +265,8 @@ Vóór de App Store: belastingstest chat op het testproject.
       installeert en meteen 60 of 200 vrienden toevoegt, merkt nergens een grens. Alleen een vangnet tegen
       spam-accounts: hooguit 1.000 verzoeken per dag en hooguit 500 verzoeken tegelijk die nog niet beantwoord zijn.
       Verzoeken via iemands persoonlijke code tellen niet mee (die heb je van de ander zelf gekregen).
-    - **Groepen: hooguit 50 die je zelf maakt** (besloten door Laurens, 12 december). Lid zijn van groepen die
+    - **Groepen: hooguit 50 die je zelf maakt** (besloten door Laurens, 12 december; een groep die je verliet telt niet meer mee, migratie 30). Lid zijn van groepen die
       anderen maakten: geen grens die je merkt (vangnet 500). Dat kost niets extra, want de app heeft één live kanaal
       per gebruiker, niet per groep.
-    - 60 berichten per minuut, 20 meldingen per dag.
+    - 60 berichten per minuut en 2.000 per 24 uur, 200 wijzigingen aan groepen per dag (een vangnet tegen scripts: elk bericht en elke
+      wijziging geeft alle leden een seintje, en die tellen mee voor het maandtegoed bij Supabase), 20 meldingen per dag.

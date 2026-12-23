@@ -27,6 +27,7 @@
     "leeg": "Type a message first.",
     "te-lang": "This message is too long (2,000 characters at most).",
     "te-snel": "Slow down a little: you sent a lot of messages in a row.",
+    "te-veel-vandaag": "You already sent a lot of messages today. Try again tomorrow.",
     "offline": "Not sent: no internet.",
     "niet-beschikbaar": "Chat isn't available yet.",
     "anders": "Not sent."

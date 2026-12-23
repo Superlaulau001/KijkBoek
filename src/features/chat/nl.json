@@ -27,6 +27,7 @@
     "leeg": "Typ eerst een bericht.",
     "te-lang": "Dit bericht is te lang (hooguit 2.000 tekens).",
     "te-snel": "Even rustig aan: je stuurde veel berichten achter elkaar.",
+    "te-veel-vandaag": "Je stuurde vandaag al heel veel berichten. Probeer het morgen weer.",
     "offline": "Niet verstuurd: geen internet.",
     "niet-beschikbaar": "Chatten kan nog niet.",
     "anders": "Niet verstuurd."

@@ -287,13 +287,13 @@ select lives_ok($$ select public.maak_groep('b0000000-0000-4000-8000-00000000000
 select throws_ok($$ select public.voeg_toe('b0000000-0000-4000-8000-000000000002', pg_temp.namen(199, 199)) $$, 'P0001', 'vol', 'nog een erbij past niet');
 reset role;
 insert into intern.gesprekken (id, soort, naam, gemaakt_door) select pg_temp.nr(5000 + n), 'groep', 'G' || n, pg_temp.nr(7) from generate_series(1, 49) n;
+insert into intern.gesprek_leden (gesprek_id, user_id) select pg_temp.nr(5000 + n), pg_temp.nr(7) from generate_series(1, 49) n;
 set local role authenticated;
 select throws_ok($$ select public.maak_groep('b0000000-0000-4000-8000-000000000004', 'Nr 51', pg_temp.namen(100, 100)) $$, 'P0001', 'te-veel-groepen', '50 zelf gemaakt is genoeg');
 reset role;
 insert into intern.gesprekken (id, soort, naam) select pg_temp.nr(6000 + n), 'groep', 'L' || n from generate_series(1, 499) n;
 insert into intern.gesprek_leden (gesprek_id, user_id) select pg_temp.nr(6000 + n), pg_temp.nr(100) from generate_series(1, 499) n;
 delete from intern.gesprek_leden where gesprek_id = 'b0000000-0000-4000-8000-000000000002' and user_id = pg_temp.nr(101);
-insert into intern.gesprek_leden (gesprek_id, user_id) values (pg_temp.nr(5001), pg_temp.nr(7));
 set local role authenticated;
 select throws_ok($$ select public.voeg_toe(pg_temp.nr(5001), pg_temp.namen(100, 100)) $$, 'P0001', 'niet-samen', 'wie al in 500 groepen zit, kan er niet bij');
 select is(public.voeg_toe(pg_temp.nr(5001), pg_temp.namen(101, 101)), 1, 'een ander wel');

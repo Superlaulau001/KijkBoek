@@ -54,6 +54,7 @@
     "leeg": "Pick at least one friend.",
     "vol": "A group fits 100 people.",
     "te-veel-groepen": "You have reached the maximum number of groups.",
+    "te-veel-vandaag": "You already changed a lot in groups today. Try again tomorrow.",
     "niet-samen": "These people can't be in a group together.",
     "geschorst": "Your account is suspended. You can't do this right now.",
     "verborgen": "The name of this group has been hidden by the moderator.",

@@ -25,7 +25,7 @@ import { voorproef } from './lijst-screen.js';
 import { conceptVan } from './concept.js';
 
 const tk = (k, v) => t('chat.' + k, v);
-const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'offline', 'niet-beschikbaar'];
+const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'offline', 'niet-beschikbaar'];
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
 function kopHtml(info) {

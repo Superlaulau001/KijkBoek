@@ -4,10 +4,10 @@
 // Een bericht-id maakt de app (crypto.randomUUID(), via core/uuid.js): hetzelfde bericht nog een keer versturen (slecht
 // bereik) geeft geen dubbel bericht. Tijd en volgorde (volgnr) bepaalt de server.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: niet-gevonden, jezelf, geen-vriend,
-// kan-niet-sturen, leeg, te-lang, te-snel, ongeldig. Verder: niet-beschikbaar, offline, server, onbekend.
+// kan-niet-sturen, leeg, te-lang, te-snel, te-veel-vandaag, ongeldig. Verder: niet-beschikbaar, offline, server, onbekend.
 import { of, veilig as veiligMet } from './rpc.js';
 
-const VAN_SERVER = new Set(['niet-gevonden', 'jezelf', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'ongeldig']);
+const VAN_SERVER = new Set(['niet-gevonden', 'jezelf', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'ongeldig']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 /** Zoveel berichten per pagina (de server staat 1–100 toe). */
 export const PER_PAGINA = 50;
