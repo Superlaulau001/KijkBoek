@@ -27,6 +27,10 @@ STAND['2'] = [['begin', ''], ...[1, 2, 3, 4, 5, 6].map(i => ['frituur ' + i, GEZ
 STAND['3'] = [['begin', ''], ...[0, 1, 2, 3, 4, 5, 6].map(i => ['gezicht ' + i, GEZICHT(i)]), ['kijklijst', T('Kijklijst')]];
 STAND['4'] = ['Yara', 'Bo', 'Teun', 'Ravi', 'Ayla', 'Kofi', 'Fleur'].flatMap(k => [[k, T(k)], ...[0, 1, 2, 3, 4, 5, 6].map(i => [k + ' ' + i, GEZICHT(i)]), [k + ' film', T('Zo had')]]);
 STAND['5'] = [['begin', ''], ...['Kofi Bakker', 'Selma Karaca', 'Nel Boumans', 'Noud van Eck', 'Idris Haddou', 'Yara Boumans', 'Bo Tan'].map(n => [n, K(`button[aria-label="${n}"]`)]), ['kijklijst', K('button[aria-label$="op je kijklijst"]')]];
+/* Ronde 3: dicht, alles open, en dan op elke crewfoto elk gezicht. */
+const OPEN = `document.querySelectorAll('[aria-expanded="false"]').forEach(b => b.click())`, IEDER = i => `new Set([...document.querySelectorAll('.gezicht')].map(b => b.parentElement)).forEach(p => p.querySelectorAll('.gezicht')[${i}]?.click())`;
+for (const n of [1, 2, 3, 4, 5]) STAND['Makers-' + n] = [['begin', ''], ['open', OPEN], ...[0, 1, 2, 3, 4, 5, 6].map(i => ['gezicht ' + i, IEDER(i)]), ['kijklijst', `document.querySelectorAll('[aria-pressed]:not(.gezicht)').forEach(b => b.click())`]];
+STAND['Makers-Yara'] = [['begin', ''], ...[0, 1, 2, 3, 4, 5, 6].map(i => ['gezicht ' + i, IEDER(i)]), ['kijklijst', T('Kijklijst')]];
 STAND['Keuze-Ontdek'] = STAND.B; STAND['Keuze-Maker'] = STAND.A;
 const res = await Promise.all((wil.length ? wil : Object.keys(STAND)).map(async l => { const r = [], c = await chrome({ breed: 390, hoog: 844, schaal: 1, mobiel: false, max: 90000 }); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   for (const b of [360, 375, 390, 430]) { await c.maat(b, b === 360 ? 700 : b === 430 ? 932 : 844, 1); await c.ga(`file://${S}proef/${l.length > 1 ? l : 'Ontdek-' + l}.html`, 200); for (const [n, doe] of STAND[l]) { if (doe) { await c.ev(doe); await c.sleep(l === 'B' || l === 'Keuze-Ontdek' ? 420 : 70) } const u = await c.ev(TOETS); let m; try { m = JSON.parse(u) } catch { m = [u] } for (const x of m) r.push([x, `${b} ${n}`]) } }
