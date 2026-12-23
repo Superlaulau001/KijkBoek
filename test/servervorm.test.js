@@ -82,10 +82,25 @@ test('tabellen en volgorde: films vóór kijkbeurten', () => {
   assert.throws(() => naarServer('meta', {}));
 });
 
+test('een veld dat deze versie niet kent (de database en een nieuwere app wel), gaat onder zijn eigen naam mee: anders zette een oude app die kolom terug op leeg', () => {
+  // zo komt een film binnen als de tabel er een kolom bij heeft
+  const vanBoven = { id: ID, key: 'm1', film_id: 1, custom: false, t: null, rating: 80, watch: false, watch_at: null, upd: 1, fav: null, extra: {}, jaar: 1999, bios: true, user_id: 'acc-1', created_at: '2026-12-01T00:00:00+00:00', updated_at: '2026-12-02T00:00:00+00:00', deleted_at: null };
+  const rij = naarServer('films_v3', { ...vanServer('films_v3', vanBoven), rating: 90 });
+  assert.equal(rij.jaar, 1999); assert.equal(rij.bios, true); assert.equal(rij.rating, 90);
+  assert.ok(!('user_id' in rij) && !('updated_at' in rij) && !('dirty' in rij) && !('dirty' in rij.extra), 'wat de server zelf zet, blijft hier');
+});
+
+test('films in een lijst en favoriete makers: het vak eigen blijft bewaard, gegevens van TMDB niet', () => {
+  const lijst = naarServer('lists', { id: ID, name: 'L', items: [{ id: 1, t: 'Titel', at: 5, eigen: { noot: 'x' }, poster: '/p.jpg' }, { id: 2, t: 'T', at: 6 }], ...META });
+  assert.deepEqual(lijst.items, [{ id: 1, at: 5, eigen: { noot: 'x' } }, { id: 2, at: 6 }]);
+  const makers = naarServer('prefs', { id: ID, name: 'mensen', value: [{ id: 7, at: 1, name: 'Naam', profile: '/f.jpg', eigen: { ster: true } }], ...META });
+  assert.deepEqual(makers.value, [{ id: 7, at: 1, eigen: { ster: true } }]);
+});
+
 test('het beeld bovenaan je profiel (kop) gaat heen en terug, en verdwijnt als je hem weghaalt', () => {
   const rec = { id: crypto.randomUUID(), key: 'm550', film_id: 550, custom: false, rating: 90, watch: false, upd: 5, kop: 1790000000000, dirty: 1 };
   const rij = naarServer('films_v3', rec);
-  assert.equal(rij.extra.kop, 1790000000000); assert.ok(!('kop' in rij));
+  assert.equal(rij.extra.kop, 1790000000000);
   assert.equal(vanServer('films_v3', rij).kop, 1790000000000);
   const { kop, ...zonder } = rec; void kop;
   assert.ok(!('kop' in vanServer('films_v3', naarServer('films_v3', zonder))));

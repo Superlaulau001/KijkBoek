@@ -8,6 +8,7 @@ import { wantAllDocs } from '../../core/tmdb/meta.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { opOnline } from '../../core/levensloop.js';
+import { bezigMet } from '../../core/rust.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
 import { voortgang } from './screen.js';
@@ -17,6 +18,7 @@ const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false 
 /** Gepauzeerd: na zoveel ms vanzelf opnieuw proberen (en meteen als het toestel weer online komt), hooguit zo vaak. */
 export const PAUZE = { opnieuw: 30e3, keer: 30 };
 let pauzeT = 0, pauzes = 0, beurt = 0, afOnline = () => {};   // afOnline: weer afmelden bij 'internet terug'; beurt: welke import de laatste is
+bezigMet(() => st.busy || !!st.imp);
 const lbBoven = () => topS() && topS().k === 'lb';
 const klaarMetFout = msg => { toast(msg); if (lbBoven()) closeSheet() };
 const zet = tekst => { const pe = $('#lbprog'); if (pe) pe.textContent = tekst };

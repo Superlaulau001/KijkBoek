@@ -94,6 +94,19 @@ import './quiz/index.js';
 - Nieuwe persoonsgegevens? Zeg het, zodat `privacy.html` wordt bijgewerkt.
 - Trilling/geluid/animatie: `feedback('quiz-goed')` en de naam toevoegen in `core/feedback/config.js` (de test eist dat beide bestaan).
 
+### Een veld erbij bij eigen gegevens
+
+Er lopen altijd oude en nieuwe versies van de app door elkaar: iemand werkt zijn telefoon pas weken later bij. Een oude app mag dan nooit leegmaken wat een nieuwe invulde.
+
+- **Hoeft de database er niets mee?** Zet het veld dan gewoon op het record. Het gaat vanzelf mee in het vak `extra`, zonder migratie.
+- **Wordt het een kolom?** Eerst de migratie op de server, dan pas de app. En:
+  1. De kolom heet precies zoals het veld in de app. Een oude app stuurt een veld dat hij niet kent namelijk onder zijn eigen naam terug (`naarServer` in `core/store/servervorm.js`).
+  2. Mist de naam in wat de app stuurt, dan laat de functie `sync_<tabel>` staan wat er stond. Voorbeeld: `openbaar` in `sync_kijkbeurten`. Mag het veld ook leeg zijn, kijk dan of de naam er staat (`rij ? 'veld'`), want met `coalesce` kan een nieuwe app hem niet meer leegmaken.
+  3. Een kolom die niet leeg mag zijn, krijgt een standaardwaarde, ook in de functie.
+  4. Zet in `supabase/tests/database/` een test met een rij zoals een oude app hem stuurt: zonder het nieuwe veld.
+- **Een veld bij één film in een lijst, of bij één favoriete maker?** Zet het in het vak `eigen` (`{ id, at, eigen: { noot: '…' } }`). Alleen dat vak blijft bewaard als een oude app de lijst aanpast.
+- **De database op het toestel** (`DB_VERSIE` in `core/store/schema.js`) mag alleen omhoog om iets toe te voegen, nooit om iets weg te halen of te veranderen. De website kan teruggezet worden naar een oudere versie, en die moet er dan nog mee verder kunnen.
+
 ## 6. Tests
 
 - Zet pure functies (zonder DOM) in een eigen bestand, bijv. `src/features/quiz/score.js`, en test ze in `test/quiz.test.js` met `node:test`.

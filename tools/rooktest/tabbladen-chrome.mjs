@@ -32,7 +32,7 @@ export async function antwoordVan(wereld, req) {
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
   if (pad.startsWith('/auth/')) return [200, {}];
   if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (wereld.films ? { status: 200, at: Date.now(), data: nepTmdb(v.pad, v.params)[1] } : /\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
-  if (pad === '/rest/v1/app_vlaggen') return [200, wereld.vlaggen];
+  if (pad === '/rest/v1/app_vlaggen') { const naam = (u.searchParams.get('naam') || '').replace(/^eq\./, ''); return [200, wereld.vlaggen.filter(v => !naam || v.naam === naam)] }
   if (pad === '/functions/v1/account-verwijderen') return wie ? [200, { ok: true }] : [401, {}];
   if (!server) return [401, {}];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }

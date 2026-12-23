@@ -38,4 +38,7 @@ export function bewaarConcepten() {
   schrijf(m);
 }
 opAchtergrond(bewaarConcepten);
-store.subscribe(e => { if (e.type === 'wis') { open.clear(); cacheDel(SLEUTEL) } });
+store.subscribe(e => {
+  if (e.type === 'wis') { open.clear(); cacheDel(SLEUTEL) }
+  if (e.type === 'weg') schrijf(new Map([...lees()].filter(([k]) => !e.accounts.includes(k.split(':')[0]))));   // hun films zijn van dit toestel gehaald
+});

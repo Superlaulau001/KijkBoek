@@ -14,7 +14,7 @@
 import * as local from './local.js';
 import { getUser } from '../auth/index.js';
 import { opVoorgrond, opWakker } from '../levensloop.js';
-import { startSync, naWijziging, syncNow } from './sync.js';
+import { startSync, naWijziging, syncNow, isVers } from './sync.js';
 import { binnenTijd } from '../netwerk.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
@@ -178,7 +178,7 @@ export const store = {
     try { await haalWeg(() => local.wisAlles()); await wisKopie(); } finally { legen(); bijgewerkt(standNu()); meld(); emit({ type: 'wis' }); }
   },
 
-  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug.
+  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'weg'|'sync', ...}). Geeft een stop-functie terug.
    *  'sync' = er kwam iets van elders: van de server, of (met tabblad: true) uit een ander tabblad. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
@@ -242,8 +242,8 @@ export const store = {
     geweigerd = []; emit({ type: 'wis' });
   },
 
-  /** Na inloggen: records van andere accounts op dit toestel weg, als alles van dat account verstuurd is (onderhoud.js). */
-  ruimAndereAccountsOp: () => inRij(() => ruimAndereAccountsOp(local, user && user.id)),
+  /** Records van andere accounts op dit toestel weg, als alles van dat account verstuurd is (onderhoud.js). Daarna het seintje {type:'weg', accounts}. */
+  ruimAndereAccountsOp: merk => inRij(async () => { const r = await ruimAndereAccountsOp(local, user && user.id, merk); if (r.accounts.length) emit({ type: 'weg', ...r }) }),
 
   /** Wat de server blijvend weigert weggooien (Instellingen); de sync haalt daarna de versie van de server. → aantal */
   async gooiGeweigerdWeg() {
@@ -282,7 +282,7 @@ export const store = {
   omDeBeurt,
 
   /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
-  syncNu: syncNow,
+  syncNu: syncNow, isVers,
 
   askPersist: local.askPersist
 };

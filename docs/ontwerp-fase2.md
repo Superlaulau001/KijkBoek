@@ -17,8 +17,9 @@ Kleine keuzes die Claude zelf heeft ingevuld, staan onderaan bij 'Ingevuld door 
 - **Alleen TMDB-id's** in alles wat gedeeld wordt (berichten, activiteit, reviews, meldingen). De app tekent titels en
   posters zelf uit zijn eigen TMDB-cache.
 - **Grenzen en toegang in de database**, niet alleen in de app (RLS, triggers, grenzen per account).
-- **Alles achter vlaggen** (`vrienden`, `reviews`, `chat`, `groepen`, `push`), ook op afstand uit te zetten via
-  `app_vlaggen`. Bij de lancering van een blok: `min_versie` ophogen, zodat oude app-versies niet halfslachtig meedoen.
+- **Alles achter vlaggen** (`vrienden`, `reviews`, `chat`, `groepen`, `push`), ook op afstand aan en uit te zetten via
+  `app_vlaggen`. Bij de lancering van een blok krijgt de rij de versie mee waarin het af is (`aan`, met in `waarde`
+  bijvoorbeeld `14.0`): in oudere apps blijft het dan uit. `min_versie` is alleen een melding en houdt niets tegen.
 
 ## 2. Tabellen
 

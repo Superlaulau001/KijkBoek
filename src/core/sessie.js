@@ -18,6 +18,7 @@ import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from '.
 import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
 import { isBezoeker, stopBezoek } from './bezoek.js';
 import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
+import { laterNogEens } from './inlogcode.js';
 import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
@@ -121,18 +122,41 @@ async function sessieKlopt(account) {
   return !(s && typeof s === 'object' && s.id && s.id !== account.id);
 }
 
-/** Bij het opstarten, na store.init(). Zonder flags.accounts: niets. Tests geven een nep-Supabase en nep-server mee. */
+/** Wat er van andere accounts nog op dit toestel staat, weg (store/onderhoud.js). Eerst vragen of de server is teruggezet naar een backup: dan is dit misschien
+ *  de enige kopie. Lukt dat niet (geen internet), dan een volgende keer. */
+async function ruimAnderen() {
+  try { await store.ruimAndereAccountsOp(await naarServer(sb.geefClient()).teruggezet?.()) } catch (e) { console.warn('Andere accounts opruimen mislukt:', e) }
+}
+
+/**
+ * Bij het opstarten, na store.init(). Zonder flags.accounts: niets. Tests geven een nep-Supabase en nep-server mee.
+ * De inlogcode (sb) is een los bestand, en op de website kan dat bij haperend internet niet aankomen. Met een account werkt de app dan gewoon door op dit
+ * toestel, en proberen we het later nog eens. Kijk je rond, dan is hij pas nodig als je inlogt. Anders → een fout: main.js legt het uit.
+ */
 export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
-  sb = await laad(); if (server) naarServer = server;
+  if (server) naarServer = server;
+  sb = null;
+  try { sb = await laad() } catch (e) {
+    if (onthoudenAccount()) return laterNogEens(laad, m => { sb = m; begin().catch(f => console.error('Sessie starten mislukt:', f)) });
+    if (isBezoeker()) return;
+    throw e;
+  }
+  return begin();
+}
+/** De inlogcode is er: luisteren of de sessie wegvalt, en of een ander tabblad in- of uitlogt. */
+function luisterMee() {
+  sb.bijAfgemeld(() => alsWakker(afgemeld));
+  if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
+  for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
+}
+async function begin() {
   punt('supabase geladen');   // opstartmeting
   const a = onthoudenAccount(); dit = a ? a.id : null; geladen = dit;
   // Wel een sessie, maar geen account onthouden: uitloggen kwam niet af. Weg ermee, vóór Supabase hem leest: wie het inlogscherm zag, is niet ingelogd.
   if (!a) sb.ruimSessie();
-  sb.bijAfgemeld(() => alsWakker(afgemeld));
-  if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
-  for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
-  if (!a) return isBezoeker() ? undefined : toonPoort({ bericht: neemBericht() });
+  luisterMee();
+  if (!a) { ruimAnderen(); return isBezoeker() ? undefined : toonPoort({ bericht: neemBericht() }) }
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (!(await sessieKlopt(a))) return afgemeld();
@@ -146,10 +170,10 @@ export async function startSessie({ laad = supabase, server } = {}) {
  *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
   const ander = geladen && geladen !== account.id;   // wie er eerder in deze pagina zat, raakte zijn sessie kwijt
-  zelfUit = false; sb ||= await supabase();   // je keek rond en was eerst offline: dan lukte dat bij het opstarten niet
+  zelfUit = false; if (!sb) { sb = await supabase(); luisterMee() }   // je keek rond, en de inlogcode kwam bij het opstarten niet aan
   onthoudDit(account);
   await koppel(account);
-  await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
+  await ruimAnderen();
   if (ander) await beginOpnieuw();
 }
 
@@ -159,11 +183,14 @@ export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
 /**
  * Uitloggen. Staat er nog iets dat niet verstuurd is, dan eerst synchroniseren; lukt dat niet (offline), dan zonder `toch`
  * → {nietVerstuurd: n} (het scherm waarschuwt). Anders: uitloggen, het account van het toestel, de poort. → {ok}
+ * {fout: 'offline'}: de inlogcode is er nog niet, dus de sessie kan niet weg.
  */
 export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : UITLOG_WACHT_MS } = {}) {
+  if (!sb) return { fout: 'offline' };
   await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
   let hangt = zekerOffline();
-  if (store.status().nietVerstuurd && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+  // Is de laatste hele ronde al even geleden, dan ook als alles verstuurd lijkt: is de server teruggezet naar een backup, dan staat het laatste alleen nog hier.
+  if ((store.status().nietVerstuurd || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
     hangt = await binnenTijd(store.syncNu(), wacht) === 'te-laat'; await store.bijwerken();
   }
   const n = store.status().nietVerstuurd;

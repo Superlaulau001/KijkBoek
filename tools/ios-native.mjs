@@ -6,10 +6,10 @@
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
-// - lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt
+// - lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt (nl.lproj en en.lproj)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 
@@ -44,10 +44,18 @@ const sleutel = (xml, k, waarde) => {
 };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+/** Waarom de app bij je foto's wil, in de taal van de iPhone. In Info.plist zelf staat de Nederlandse zin. */
+export const FOTOS = {
+  nl: naam => `${naam} bewaart een afbeelding alleen in Foto's als jij dat kiest.`,
+  en: naam => `${naam} only saves an image to Photos when you choose to.`,
+};
+/** De inhoud van <taal>.lproj/InfoPlist.strings. */
+export const plistTaal = (naam, taal) => `NSPhotoLibraryAddUsageDescription = ${JSON.stringify(FOTOS[taal](naam))};\n`;
+
 export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'CFBundleDisplayName', `<string>${esc(naam)}</string>`);
   // Zonder deze zin sluit iOS de app af bij 'Bewaar in Foto's' (lang drukken op een affiche), en staat 'Bewaar afbeelding' niet in het deelmenu
-  xml = sleutel(xml, 'NSPhotoLibraryAddUsageDescription', `<string>${esc(naam)} bewaart een afbeelding alleen in Foto's als jij dat kiest.</string>`);
+  xml = sleutel(xml, 'NSPhotoLibraryAddUsageDescription', `<string>${esc(FOTOS.nl(naam))}</string>`);
   xml = sleutel(xml, 'UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');   // op het opstartscherm; daarna: plugins in pasConfigAan
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
   // iOS 16+ draait alleen op 64-bit toestellen; Capacitors sjabloon zegt nog armv7 (32-bit)
@@ -153,6 +161,7 @@ function main() {
   const lees = p => readFileSync(pad(p), 'utf8');
   schrijf('capacitor.config.json', pasConfigAan(lees('capacitor.config.json'), APP_NAME, kleur));
   schrijf(APP + 'Info.plist', pasPlistAan(lees(APP + 'Info.plist'), APP_NAME));
+  for (const taal of Object.keys(FOTOS)) { mkdirSync(pad(`${APP}${taal}.lproj`), { recursive: true }); schrijf(`${APP}${taal}.lproj/InfoPlist.strings`, plistTaal(APP_NAME, taal)) }
   const pbx = lees('ios/App/App.xcodeproj/project.pbxproj');
   const commits = telCommits(), build = kiesBuild(huidigBuild(pbx), commits);
   if (commits == null) console.log('  let op: aantal commits onbekend (geen git of ondiepe kopie), buildnummer blijft', build);

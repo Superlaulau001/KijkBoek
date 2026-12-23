@@ -1,10 +1,11 @@
-// De voorkant van de website: wat je ziet als je nog niet bent ingelogd (flags.welkom), en hetzelfde blad zonder knoppen als de noodknop
-// websiteDicht aan staat (core/dicht.js). Rechts een vel postzegels, zoals op Start: twee gestempeld met jouw cijfer, één op je kijklijst.
+// De voorkant van de website: wat je ziet als je nog niet bent ingelogd (flags.welkom), en hetzelfde blad zonder die knoppen als de noodknop
+// aan staat (core/dicht.js). Rechts een vel postzegels, zoals op Start: twee gestempeld met jouw cijfer, één op je kijklijst.
 // De films zijn verzonnen en getekend: zonder account laten we niets van TMDB zien.
 import { APP_NAME, APP_STORE, CONTACT } from '../../app.config.js';
 import { t } from '../../core/i18n/index.js';
 import { esc } from '../../core/format.js';
 import { magRondkijken } from '../../core/bezoek.js';
+import { isNative } from '../../core/platform.js';
 import { svg } from '../../ui/icon.js';
 import { naamBalk } from '../../ui/balk.js';
 import { onderschrift, stempel } from '../start/vel.js';
@@ -26,14 +27,16 @@ const knoppen = () => `<div class="wknoppen"><button type="button" class="btn pr
     ${magRondkijken() ? `<p class="wrond">${link('rondkijken', t('bezoek.rondkijken'))}<span>${t('bezoek.welkom')}</span></p>` : ''}
     ${APP_STORE ? `<p class="wstore"><a class="linkbtn" href="${esc(APP_STORE)}">${t('welkom.appStore')}</a></p>` : ''}`;
 
-/** Het hele blad. dicht = de noodknop staat aan. p-melding: hier komt bijvoorbeeld dat je account is verwijderd (features/account). */
-export const welkomHtml = ({ dicht = false } = {}) => `<div class="welkom">
+/** De iOS-app kun je bijwerken; de website haalt zelf de nieuwste. */
+const naarStore = store => `<div class="wknoppen"><a class="btn pri" href="${esc(store)}">${t('welkom.naarStore')}</a></div>`;
+/** Het hele blad. dicht = de noodknop staat aan (app: in de iOS-app). p-melding: hier komt bijvoorbeeld dat je account is verwijderd (features/account). */
+export const welkomHtml = ({ dicht = false, app = isNative(), store = APP_STORE } = {}) => `<div class="welkom">
     ${naamBalk(APP_NAME)}
     <div class="wtekst">
       <h1>${t(dicht ? 'welkom.dichtKop' : 'welkom.kop', { app: APP_NAME })}</h1>
-      <p>${t(dicht ? 'welkom.dichtUitleg' : 'welkom.uitleg')}</p>
+      <p>${t(!dicht ? 'welkom.uitleg' : app ? 'welkom.dichtApp' : 'welkom.dichtUitleg')}</p>
       <p class="poort-melding" id="p-melding" role="status" hidden></p>
-      ${dicht ? '' : knoppen()}
+      ${!dicht ? knoppen() : app && store ? naarStore(store) : ''}
     </div>
     <div class="wvel" aria-hidden="true"><div class="wvak"><div class="wrij">${ZEGELS.map(zegel).join('')}</div></div></div>
     ${voet()}

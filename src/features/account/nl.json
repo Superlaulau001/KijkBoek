@@ -1,5 +1,4 @@
 {
-  "poortLabel": "Inloggen",
   "kop": {
     "inloggen": "Inloggen",
     "registreren": "Account maken",
@@ -89,7 +88,7 @@
   },
   "verwijderen": "Account verwijderen",
   "verwijderBevestig": "Tik nogmaals: account verwijderen",
-  "verwijderUitleg": "Dit verwijdert je account en al je films, cijfers, kijkbeurten en lijsten, op alle toestellen. Dit kan niet ongedaan worden. Wil je ze bewaren? Download eerst je gegevens.",
+  "verwijderUitleg": "Dit verwijdert je account en al je films, cijfers, kijkbeurten en lijsten. Dit kan niet ongedaan worden. Op je andere toestellen verdwijnen ze als je de app daar na 30 dagen opent. Wil je ze bewaren? Download eerst je gegevens.",
   "verwijderd": "Je account is verwijderd, met al je gegevens.",
   "misschienVerwijderd": "Je gegevens zijn van dit toestel gehaald. Kun je nog inloggen? Dan bestaat je account nog: verwijder het dan opnieuw.",
   "verwijderFout": {

@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { HULP } from '../tabbladen-chrome.mjs';
 
-const NAV = /^(laad|herlaad|terug|vooruit)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
+const NAV = /^(laad|herlaad|terug|vooruit|wacht)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
 const init = `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}
 window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventListener('unhandledrejection',e=>__fout.push('belofte: '+e.reason));for(const k of ['warn','error']){const was=console[k];console[k]=(...x)=>{__fout.push(k+': '+x.join(' '));was(...x)}}
 /* niets naar buiten: anders hangt de uitkomst af van wat TMDB vandaag antwoordt */
@@ -15,7 +15,7 @@ window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventLis
 export function maakProef(url, { map: appMap = '', extra = '' } = {}) {
   const stappen = [], moet = new Map();
   return {
-    /** Een stap in tabblad A of B. code: javascript, of 'laad [pad]', 'herlaad', 'terug', 'vooruit'. uitkomst: wat eruit moet komen (weglaten = maakt niet uit). */
+    /** Een stap in tabblad A of B. code: javascript, of 'laad [pad]', 'herlaad', 'terug', 'vooruit', 'wacht' (de app laadt zichzelf opnieuw). uitkomst: wat eruit moet komen (weglaten = maakt niet uit). */
     s(wie, naam, code, uitkomst) { stappen.push([wie, naam, NAV.test(code) ? code : pre + code]); if (uitkomst !== undefined) moet.set(naam, uitkomst) },
     /** Alles uitvoeren en laten zien; stopt met exit 1 als er iets mis is. */
     draai() {

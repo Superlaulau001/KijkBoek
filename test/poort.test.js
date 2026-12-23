@@ -125,3 +125,30 @@ test('gegevens die klaarliggen om te delen zijn alleen voor wie ze ophaalde, en 
   onthoud({ id: 'acc-1', email: 'anna@x.nl' }); mock.timers.enable({ apis: ['Date'], now: Date.now() + 6 * 60e3 }); assert.equal(L.bestandKlaar(), null);
   mem.delete('kb-account');
 });
+
+test('een fout die achter het toetsenbord terechtkomt: het toetsenbord gaat dicht en de regel komt in beeld', async () => {
+  const regel = vind('#p-fout'), oud = regel.getBoundingClientRect, mm = globalThis.matchMedia; let bodem = 0, dicht = 0, beeld = 0, vinger = true;
+  regel.getBoundingClientRect = () => ({ bottom: bodem }); regel.scrollIntoView = () => { beeld++ };
+  globalThis.matchMedia = () => ({ matches: vinger }); globalThis.visualViewport = { offsetTop: 40, height: 500 };   // iOS schoof het scherm al 40 omhoog
+  document.activeElement = { blur() { dicht++ } };
+  const maak = async plek => { bodem = plek; dicht = beeld = 0; L.kiesScherm('registreren'); await druk({ email: 'anna@x.nl', wachtwoord: 'film1234' }); return [fout() !== '', dicht, beeld] };
+  assert.deepEqual(await maak(530), [true, 0, 0], 'gewoon te zien: niets doen, je kunt doortypen');
+  assert.deepEqual(await maak(620), [true, 1, 1], 'achter het toetsenbord');
+  vinger = false; assert.deepEqual(await maak(620), [true, 0, 1], 'laptop met een laag venster: alleen in beeld schuiven, de cursor blijft');
+  regel.getBoundingClientRect = oud; delete regel.scrollIntoView; globalThis.matchMedia = mm; delete globalThis.visualViewport; document.activeElement = null;
+});
+
+test('voor VoiceOver heet het inlogvenster naar het scherm dat erin staat, in beide talen', async () => {
+  const { tekenPoort } = await import('../src/features/account/screen.js'), { setSetting } = await import('../src/core/settings.js');
+  const el = vind('#poort'), zet = el.setAttribute, namen = {}; let naam = '';
+  el.setAttribute = (k, v) => { if (k === 'aria-label') naam = v };
+  for (const taal of ['nl', 'en']) {
+    setSetting('taal', taal);
+    namen[taal] = ['inloggen', 'registreren', 'code', 'vergeten', 'nieuw'].map(scherm => { P.scherm = scherm; tekenPoort(); return naam })
+      .concat(['uitloggen', 'downloaden', 'verwijderen'].map(loopt => { Object.assign(P, { scherm: 'bezig', loopt }); tekenPoort(); return naam }));
+    assert.equal(new Set(namen[taal]).size, 8, 'elk scherm een eigen naam: ' + namen[taal]);
+    assert.ok(!namen[taal].some(n => /^account\./.test(n)), 'geen kale sleutel: ' + namen[taal]);
+  }
+  assert.deepEqual(namen.nl.slice(0, 3), ['Inloggen', 'Account maken', 'Check je mail']);
+  setSetting('taal', 'nl'); el.setAttribute = zet; Object.assign(P, { scherm: 'inloggen', loopt: null });
+});

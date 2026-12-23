@@ -11,7 +11,7 @@ globalThis.localStorage = {
 globalThis.addEventListener ??= () => {}; globalThis.removeEventListener ??= () => {};
 globalThis.document ??= { addEventListener() {}, removeEventListener() {}, visibilityState: 'visible' };
 // laatst bekende vlaggen staan al op het toestel: gelden zodra de module laadt
-mem.set('kb-vlaggen', JSON.stringify({ at: 1, rijen: [{ naam: 'chat', aan: true }, { naam: 'devBackup', aan: false }] }));
+mem.set('kb-vlaggen', JSON.stringify({ at: 1, rijen: [{ naam: 'chat', aan: true }, { naam: 'devBackup', aan: false }, { naam: 'groepen', aan: true, waarde: '999.0' }] }));
 
 const { flags } = await import('../src/flags.js');
 const standaardDev = true;
@@ -20,6 +20,7 @@ const O = await import('../src/core/opafstand.js');
 test('bij het laden gelden de bewaarde vlaggen al', () => {
   assert.equal(flags.chat, true);
   assert.equal(flags.devBackup, false);
+  assert.equal(flags.groepen, false, 'pas vanaf een versie die er nog niet is');
 });
 
 test('pasToe: alleen bekende vlaggen, alleen true/false; commercieel en bouwvlaggen alleen uit', () => {
@@ -32,6 +33,34 @@ test('pasToe: alleen bekende vlaggen, alleen true/false; commercieel en bouwvlag
   assert.deepEqual(d, { a: true, b: false, devBackup: false, gesponsord: false, vriendenDemo: false });
   assert.deepEqual(O.pasToe('kapot', { a: 1 }, { a: 1 }), { a: 1 });
   void standaardDev;
+});
+
+test('een vlag met een versie: aan = pas vanaf die versie, uit = alleen in versies ervoor. Een oude app krijgt zo nooit een functie die daar nog niet af is', () => {
+  const standaard = { chat: false, adressen: true, tmdbUit: false, websiteDicht: false }, rij = (naam, aan, waarde) => ({ naam, aan, waarde }), na = (versie, r) => O.pasToe([r], { ...standaard }, standaard, versie)[r.naam];
+  for (const [versie, aan] of [['13.9', false], ['13.20', false], ['14.0', true], ['14', true], ['14.1', true], ['100.0', true]]) assert.equal(na(versie, rij('chat', true, '14.0')), aan, 'aan vanaf 14.0: ' + versie);
+  for (const [versie, aan] of [['13.20', false], ['14.0', false], ['14.1', true], ['15.0', true]]) assert.equal(na(versie, rij('adressen', false, '14.1')), aan, 'uit tot 14.1: ' + versie);
+  for (const leeg of [null, undefined, '', ' ']) assert.deepEqual([na('13.20', rij('chat', true, leeg)), na('13.20', rij('adressen', false, leeg))], [true, false], 'zonder versie: voor iedereen');
+  for (const raar of ['14,0', 'v14.0', '14.x', 'straks']) assert.deepEqual([na('13.20', rij('chat', true, raar)), na('13.20', rij('adressen', false, raar))], [false, false], 'een typefout zet nooit iets aan: ' + raar);
+  // bij een noodknop telt alleen aan of uit: in waarde kan iets anders staan (website/README.md)
+  for (const knop of ['tmdbUit', 'websiteDicht']) for (const waarde of [null, '1.0', '99.0', 'x']) assert.deepEqual([na('13.20', rij(knop, true, waarde)), na('13.20', rij(knop, false, waarde))], [true, false], knop + ' ' + waarde);
+});
+
+test('appDicht, de noodknop van de iOS-app: met een versie alleen voor apps die ouder zijn, zonder versie voor allemaal', () => {
+  globalThis.Capacitor = { isNativePlatform: () => true };
+  const dicht = (versie, aan, waarde) => O.moetDicht([{ naam: 'appDicht', aan, waarde }], versie);
+  for (const [versie, moet] of [['1.0', true], ['13.20', true], ['14.0', false], ['14.1', false]]) assert.equal(dicht(versie, true, ' 14.0 '), moet, versie);
+  for (const leeg of [null, '', ' ']) assert.equal(dicht('13.20', true, leeg), true, 'zonder versie');
+  for (const raar of ['14,0', 'v14', 'alles']) assert.equal(dicht('13.20', true, raar), false, 'een typefout zet niemands app dicht: ' + raar);
+  for (const waarde of [null, '14.0']) assert.equal(dicht('13.20', false, waarde), false, 'uit is uit');
+  assert.equal(O.moetDicht([], '13.20'), false); delete globalThis.Capacitor; assert.equal(dicht('13.20', true, null), false, 'de website merkt er niets van');
+});
+
+test('de noodknop van de website is weer uit, met de goede versie erbij: alleen een oudere website moet de nieuwste ophalen', () => {
+  const goed = (versie, aan, waarde) => O.goedeVersie([{ naam: 'websiteDicht', aan, waarde }], versie);
+  assert.deepEqual([goed('13.17', false, ' 13.20 '), goed('13.20', false, '13.20'), goed('14.0', false, '13.20')], ['13.20', '', '']);
+  assert.equal(goed('13.17', true, '13.20'), '', 'nog dicht: dan het blad'); for (const raar of [null, '', '13,20', 'nieuwste']) assert.equal(goed('13.17', false, raar), '', 'een typefout doet niets: ' + raar);
+  for (const rijen of [null, [], [null], [{ naam: 'min_versie', aan: false, waarde: '99.0' }]]) assert.equal(O.goedeVersie(rijen, '13.17'), '');
+  globalThis.Capacitor = { isNativePlatform: () => true }; assert.equal(goed('13.17', false, '13.20'), '', 'de iOS-app haalt zijn versie uit de App Store'); delete globalThis.Capacitor;
 });
 
 test('verouderd en moetBijwerken', () => {

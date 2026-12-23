@@ -1,6 +1,7 @@
 // Wat core/store per account in localStorage bewaart, naast de records zelf: de sync-cursors (kb-sync-<id>).
 // De kopie van vóór het overzetten staat in kopie.js. Apart gezet zodat store/index.js klein blijft.
 import { isReserve } from './local.js';
+import { cacheSet } from '../cache.js';
 
 // De reserve-opslag (IndexedDB doet het even niet) heeft een eigen cursor: hij begint leeg en haalt dus alles op, en wat daar
 // binnenkwam, staat niet in IndexedDB. Met één cursor miste IndexedDB dat later.
@@ -9,7 +10,7 @@ const RESERVE = '-reserve', cursorSleutel = id => 'kb-sync-' + id + (isReserve()
 /** Sync-cursors (servertijd per tabel, en 'gewist') voor één account. */
 export function syncCursors(id) {
   const k = cursorSleutel(id), lees = () => { try { return JSON.parse(localStorage.getItem(k)) || {} } catch (e) { return {} } };
-  return { get: t => lees()[t] || null, set: (t, v) => { try { localStorage.setItem(k, JSON.stringify({ ...lees(), [t]: v })) } catch (e) {} } };
+  return { get: t => lees()[t] || null, set: (t, v) => { cacheSet(k, { ...lees(), [t]: v }) } };   // opslag vol: cacheSet gooit eerst oude TMDB-gegevens weg
 }
 
 /** Cursors van een account weg. Met gewist (servertijd van 'Alles wissen'): alleen dat moment blijft staan, zodat
@@ -32,6 +33,8 @@ export function vergeetCursors() {
     }
   } catch (e) {}
 }
+/** Had de reserve-opslag een eigen cursor? Tot en met versie 13.18 deelde hij die met IndexedDB. */
+export const heeftReserveCursors = () => { try { return alleCursors().some(k => k.endsWith(RESERVE)) } catch (e) { return false } };
 /** De reserve-opslag is leeggemaakt (naopenen.js): zijn cursors ook. */
 export function wisReserveCursors() { try { alleCursors().filter(k => k.endsWith(RESERVE)).forEach(k => localStorage.removeItem(k)) } catch (e) {} }
 
