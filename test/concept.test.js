@@ -4,7 +4,7 @@ import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 const { store } = await import('../src/core/store/index.js');
 const local = await import('../src/core/store/local.js');
-const { filmState, openInvoer, sluitInvoer, halfTerug, bewaar } = await import('../src/features/film/logic.js');
+const { filmState, openInvoer, sluitInvoer, halfTerug, haalBij, bewaar } = await import('../src/features/film/logic.js');
 const { bewaarConcepten } = await import('../src/features/film/concept.js');
 const { today, geldigeDag } = await import('../src/core/format.js');
 const { docFor, filmOf, titelVan } = await import('../src/core/films.js');
@@ -58,6 +58,37 @@ test('iOS sluit de app op de achtergrond af: na de herstart staat de tekst er no
   assert.match(mem.get('kb-concept'), /bewaar mij/);
   const b = filmState(7); assert.equal(b.rev, 'bewaar mij'); await bewaar(b); sluitInvoer(b);
   assert.equal(mem.has('kb-concept'), false);
+});
+
+test('intussen gaf je de film op Start een cijfer: alleen sterren komen niet terug (dat werd een tweede kijkbeurt), een getypte review wel', async () => {
+  const cijfer = () => film(7, [{ id: 'start', d: '', r: 90, rev: '', at: 5 }]), a = filmState(7); openInvoer(a); a.rt = 60; bewaarConcepten();
+  await cijfer(); assert.equal(filmState(7).invoer, null); assert.equal(mem.has('kb-concept'), false);
+  await film(9); const b = filmState(9); openInvoer(b); b.rt = 60; b.rev = 'getypt'; await film(9, [{ id: 'start9', d: '', r: 90, rev: '', at: 5 }]); assert.deepEqual(invoer(filmState(9)), ['nieuw', 60, today(), 'getypt']);
+});
+
+test('twee tabbladen: wat in het andere tabblad is opgeslagen of geannuleerd, zet dit tabblad niet terug, tenzij je hier verder typt', async () => {
+  const elders = () => mem.delete('kb-concept'), a = filmState(7); openInvoer(a); a.rev = 'half'; bewaarConcepten(); assert.match(mem.get('kb-concept'), /half/);
+  elders(); bewaarConcepten(); assert.equal(mem.has('kb-concept'), false); assert.equal(filmState(7).invoer, null, 'ook niet als je de film hier opnieuw opent');
+  const b = filmState(7); openInvoer(b); b.rev = 'half'; bewaarConcepten(); elders(); b.rev = 'half, en verder'; bewaarConcepten(); assert.match(mem.get('kb-concept'), /en verder/); sluitInvoer(b);
+  // gevonden op het toestel (van het andere tabblad), hier niets veranderd, en daar opgeslagen
+  mem.set('kb-concept', JSON.stringify([[':7', { rt: 80, date: today(), rev: 'van daar', begin: { rt: 70, date: today(), n: 0 } }]]));
+  const c = filmState(7); assert.equal(c.rev, 'van daar'); elders(); bewaarConcepten(); assert.equal(mem.has('kb-concept'), false);
+});
+
+test('opgeslagen in het andere tabblad: het formulier dat hier nog openstaat gaat dicht. Dezelfde tekst als een oudere review mag gewoon', async () => {
+  const c = filmState(7); openInvoer(c); c.rev = ' Weer mooi '; await film(7, [{ id: 'daar', d: '2026-05-05', r: 80, rev: 'Weer mooi', at: 5 }]); haalBij(c); assert.equal(c.invoer, null); assert.equal(c.d.logs.length, 1);
+  const d = filmState(7); openInvoer(d); d.rev = 'Weer mooi'; await film(7, [{ id: 'daar', d: '2026-05-05', r: 90, rev: 'Weer mooi', at: 5 }]); haalBij(d); assert.equal(d.invoer, 'nieuw', 'er kwam geen kijkbeurt bij');
+});
+
+test('kwam er intussen een andere datum van je telefoon, dan geeft leegmaken die, en niet die van daarvoor', async () => {
+  const c = filmState(8); openInvoer(c, c.d.logs[0]); const d = store.films.kopie(store.films.get('m8')); d.logs[0].d = '2026-02-02'; await store.films.put(d); haalBij(c); assert.equal(c.date, '2026-02-02');
+  c.date = ''; await bewaar(c); assert.equal(store.films.get('m8').logs[0].d, '2026-02-02');
+});
+
+test('lukt het schrijven op het toestel niet, dan staat wat je typte nog wel in dit scherm', () => {
+  const echt = localStorage.setItem, a = filmState(7); openInvoer(a); a.rev = 'opslag vol'; localStorage.setItem = () => { throw new Error('vol') };
+  try { bewaarConcepten() } finally { localStorage.setItem = echt }
+  assert.equal(filmState(7).rev, 'opslag vol');
 });
 
 test('per account, en weg bij alles wissen', async () => {

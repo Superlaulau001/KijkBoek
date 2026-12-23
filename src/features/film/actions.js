@@ -6,12 +6,14 @@ import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
-import { cur, filmState, bewaar, automatisch, toggleWatch, toggleWatchId, toggleFav, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
+import { cur, filmState, bewaar, automatisch, aanpasVelden, toggleWatch, toggleWatchId, toggleFav, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawKeep, redrawTools } from './screen.js';
 import { watchMsg, zetWadd } from './parts.js';
 import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
 import { addSave } from './add.js';
+import { conceptStraks, noteerAanpassing } from './concept.js';
+import { opAchtergrond } from '../../core/levensloop.js';
 import { reviewsOpnieuw } from './reviews.js';
 import { geldigeDag } from '../../core/format.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -85,23 +87,27 @@ registerActions({
   addsave: () => addSave(openFilm)
 }, { account: { chatDeelAnders: 'vrienden', fav: 'favoriet', save: 'cijfer', seen: 'cijfer', kbDicht: 'cijfer', kbAlle: 'cijfer', watch: 'kijklijst', rmfilm: 'eigen', addsave: 'eigen' } });
 
-// Een kijkbeurt aanpassen: wijzigingen bewaren zichzelf, even na de laatste verandering (de knop heet dan 'Klaar').
+// Een kijkbeurt aanpassen: wijzigingen bewaren zichzelf, even na de laatste verandering (de knop heet dan 'Klaar'). Wie aan één stuk doortypt, raakt hooguit
+// DOORTYPEN kwijt, en gaat de app weg, dan gebeurt het meteen. Een nieuwe kijkbeurt bewaart pas bij Opslaan; tot die tijd staat hij als concept op het toestel.
 // wat = 'cijfer' | 'datum' | 'review' (melding) of 'stil' (tijdens het typen van een review).
-let uitstel = null, straks = null;
+const DOORTYPEN = 3000;
+let uitstel = null, straks = null, sinds = 0;
 function bewaarStraks(c, wat, ms) {
-  if (!automatisch(c)) return;
-  clearTimeout(uitstel); straks = { c, wat }; uitstel = setTimeout(nuBewaren, ms);
+  if (c.invoer === 'nieuw') conceptStraks(); if (!automatisch(c)) return;
+  if (!straks) sinds = Date.now();
+  clearTimeout(uitstel); straks = { c, wat }; uitstel = setTimeout(() => nuBewaren(), Math.min(ms, Math.max(0, sinds + DOORTYPEN - Date.now())));
 }
-/** Bewaar wat nog wachtte. c blijft geldig, ook als het scherm al dicht is; de velden worden meteen gelezen, dus daarna mag de invoer dicht. */
-async function nuBewaren() {
+/** Bewaar wat nog wachtte. c blijft geldig, ook als het scherm al dicht is; de velden worden meteen gelezen, dus daarna mag de invoer dicht. klaar(): gelukt */
+async function nuBewaren(klaar) {
   clearTimeout(uitstel); if (!straks) return;
   const { c, wat } = straks; straks = null;
   if (!automatisch(c) || !await bewaar(c)) return;
-  render(); if (wat === 'stil') return;
+  klaar?.(); render(); if (wat === 'stil') return;
   if (wat !== 'cijfer') feedback('cijfer-bijgewerkt');   // bij het cijfer trilde het loslaten al
   toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
 }
 bijCijfer(() => { const c = cur(); if (c) bewaarStraks(c, 'cijfer', 250) });   // pas na loslaten (stars.js)
+opAchtergrond(() => { const c = straks?.c; if (c && automatisch(c)) nuBewaren(noteerAanpassing(c.d, c.log, aanpasVelden(c))) });
 
 // Openbare review of alleen voor mij (S4). Openbaar zonder profiel: eerst een gebruikersnaam kiezen (sheet profielMaken);
 // terug op het filmscherm bewaart naProfiel() de keuze. Bestaat de review al, dan meteen bewaren.
@@ -136,7 +142,8 @@ document.addEventListener('input', e => {
 });
 // review klaar (veld verlaten): meteen bewaren, met melding
 document.addEventListener('change', e => { const c = cur(); if (c && e.target.id === 'rev') bewaarStraks(c, 'review', 0) });
-document.addEventListener('focusout', e => { const c = cur(); if (c && e.target.id === 'dt' && e.target.value !== c.date) e.target.value = c.date });
+// leeggemaakt: dan geldt de datum van toen je begon weer (logic.js bewaar), dus laat het veld die ook zien
+document.addEventListener('focusout', e => { const c = cur(); if (!c?.invoer || e.target.id !== 'dt') return; c.date ||= c.begin.date; if (e.target.value !== c.date) e.target.value = c.date });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });
 
 async function deelKaart(c) {
