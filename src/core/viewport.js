@@ -1,10 +1,15 @@
 // iOS-schermfixes: niet inzoomen, schermhoogte, toetsenbord, alleen staand, en herstel na het toetsenbord.
-// Mechanisch overgenomen uit de oude app.
+// Op de website mag je wel inzoomen en draait de pagina gewoon mee met je telefoon of tablet.
 import { $ } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
 import { werk } from './meting/index.js';
 import { topS } from './sheets.js';
 import { isNative } from './platform.js';
+
+const app = isNative(), telefoon = Math.min(screen.width, screen.height) < 600;
+/** Een app die iOS zelf een vast scherm geeft: de iOS-app, of de website op het beginscherm van een iPhone. Op een laptop, een tablet en Android
+ *  is een geïnstalleerde website gewoon zo groot als zijn venster. */
+const vastScherm = () => (app ? matchMedia('(display-mode: standalone)').matches || navigator.standalone === true : telefoon && navigator.standalone === true);
 
 /** f, maar gemeten als werk (opstartmeting, alleen met flags.meten). */
 const gemeten = (naam, f) => (...a) => { const klaar = werk(naam); try { return f(...a) } finally { klaar() } };
@@ -15,12 +20,12 @@ export const onOrient = f => { orientHooks.push(f); };
 /** Hoe ver de telefoon gedraaid is: 0, 90 of -90. */
 export const getDev = () => DEV;
 
-/* ============ niet inzoomen, net als een gewone app ============ */
-// Alleen in de browser. In de iOS-app kan inzoomen al niet (viewport in index.html), en deze luisteraars laten elke scroll wachten
+/* ============ inzoomen: in de iOS-app niet, op de website wel ============ */
+// In de iOS-app houdt de viewport in index.html inzoomen al tegen. Luisteraars die hetzelfde doen, zoals hier eerst, laten elke scroll wachten
 // tot de app klaar is met wat hij aan het doen is (22 dec 2026 gemeten in de simulator: app 0,7 s bezig = scrollen begint 0,7 s later).
-if(!isNative()){
-  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+if(!app){
+  document.documentElement.classList.add('web');   // voor de opmaak: dit is de website, niet de iOS-app (base.css)
+  document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
 }
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 /* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
@@ -28,7 +33,7 @@ const kbFit=gemeten('toetsenbord',function(){
   const vv=window.visualViewport;if(!vv)return;
   const html=document.documentElement;
   const full=document.body.getBoundingClientRect().height;
-  const bord=full-vv.height;   // zo hoog is het toetsenbord; offsetTop is hoe ver iOS het scherm omhoog schoof
+  const bord=full-vv.height*(vv.scale||1);   // zo hoog is het toetsenbord (ingezoomd telt niet mee); offsetTop is hoe ver iOS het scherm omhoog schoof
   const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
   const open=bord>=40&&!!typing&&!(typeof DEV!=='undefined'&&DEV);
   // een gesprek (desc.onder) dat onderaan stond, blijft onderaan: anders verdwijnen de laatste berichten achter het toetsenbord
@@ -45,8 +50,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visual
 document.addEventListener('focusin',()=>setTimeout(kbFit,50));
 document.addEventListener('focusout',()=>setTimeout(kbFit,80));
 function fitApp(){
-  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(!st)return;
+  if(!vastScherm())return;
   const land=matchMedia('(orientation: landscape)').matches;
   const h=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
   document.documentElement.style.setProperty('--apph',h+'px');
@@ -56,7 +60,7 @@ function fitApp(){
 // terug als de telefoon liggend gaat: alles blijft rechtop ten opzichte van de telefoon, ook als je op je zij ligt.
 let DEV=0;   // hoe ver de telefoon gedraaid is: 0, 90 of -90
 function devAngle(){
-  if(!(innerWidth>innerHeight&&Math.min(screen.width,screen.height)<600))return 0;   // alleen telefoons die echt liggen
+  if(!(app&&telefoon&&innerWidth>innerHeight))return 0;   // alleen de iOS-app, op een telefoon die echt ligt
   let a=typeof window.orientation==='number'?window.orientation:screen.orientation?screen.orientation.angle:90;
   if(a===270)a=-90;return a===-90?-90:90;
 }
@@ -79,8 +83,7 @@ fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',
 let fullIH=innerHeight;
 const typingNow=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))};
 function expectedIH(){
-  const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  if(st&&!DEV&&innerHeight>=innerWidth)return Math.max(fullIH,screen.height);
+  if(vastScherm()&&!DEV&&innerHeight>=innerWidth)return Math.max(fullIH,screen.height);
   return fullIH;
 }
 addEventListener('resize',()=>{if(!typingNow())fullIH=Math.max(fullIH,innerHeight)});
@@ -92,7 +95,7 @@ export function screenInfo(){
     'balk '+getComputedStyle($('#tabs')).paddingBottom+' tot '+Math.round($('#tabs').getBoundingClientRect().bottom),st?'app':'web'].join(' · ');
 }
 const healViewport=gemeten('scherm herstellen',function(){
-  if(typingNow()||DEV)return;
+  if(!telefoon||typingNow()||DEV)return;   // op een laptop of tablet is een kleiner venster gewoon een kleiner venster
   if(innerHeight>=expectedIH()-4)return;
   const sc=$('#scroller'),p=$('#panel'),y1=sc?sc.scrollTop:0,y2=p?p.scrollTop:0,b=document.body;
   b.style.display='none';void b.offsetHeight;b.style.display='';

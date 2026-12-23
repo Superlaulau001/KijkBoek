@@ -111,8 +111,8 @@ export async function verwijderFilm(key, user_id) {
   filmInGeheugen(key, plan);
 }
 
-const verstuurd = new Set();   // films die dit tabblad zelf naar de server stuurde (key)
-const onthoudVerstuurd = l => l.forEach(r => { if (!r.dirty && filmRecs.get(r.key)?.dirty) verstuurd.add(r.key) });
+const verstuurd = new Map();   // film-key → id van het record dat dit tabblad zelf naar de server stuurde (een ander account heeft een ander id)
+const onthoudVerstuurd = l => l.forEach(r => { if (!r.dirty && filmRecs.get(r.key)?.dirty) verstuurd.set(r.key, r.id) });
 let scheef = new Map();        // key → de versies van de film en zijn kijkbeurten, in de vorige ronde
 /** Na een sync-ronde: films waarvan het bewaarde cijfer niet dat van de laatste kijkbeurt is. Dat gebeurt als je telefoon het cijfer verandert, en
  *  de website iets anders aan dezelfde film voordat hij dat wist: de film gaat in zijn geheel naar de server, met het oude cijfer. Rechtzetten
@@ -120,8 +120,8 @@ let scheef = new Map();        // key → de versies van de film en zijn kijkbeu
  *  iets onderweg, en zouden we een nieuwere wijziging overschrijven). */
 export function scheveCijfers() {
   const nu = new Map();
-  for (const key of verstuurd) {
-    const d = films.get(key), r = filmRecs.get(key); if (!d || !r || r.dirty || (r.rating ?? null) === (d.rating ?? null)) continue;
+  for (const [key, id] of verstuurd) {
+    const d = films.get(key), r = filmRecs.get(key); if (!d || !r || r.id !== id || r.dirty || (r.rating ?? null) === (d.rating ?? null)) continue;
     nu.set(key, [r, ...logsVan(key).values()].map(x => x.updated_at).join());
   }
   const weer = [...nu].filter(([key, versies]) => scheef.get(key) === versies).map(([key]) => films.get(key)); scheef = nu; return weer;

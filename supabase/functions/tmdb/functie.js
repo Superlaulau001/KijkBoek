@@ -24,8 +24,8 @@ export const TMDB_API = 'https://api.themoviedb.org/3';
 export const TMDB_WACHT = { ms: 8000 };
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 
-// De iOS-app, de dev-server (ook op de iPhone via <naam>.local) en de testversie op GitHub Pages.
-const HERKOMST = [/^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:[0-9]+)?$/, /^http:\/\/[a-z0-9-]+\.local(:[0-9]+)?$/i, /^https:\/\/superlaulau001\.github\.io$/];
+// De iOS-app, de dev-server (ook op de iPhone via <naam>.local), de website en de testversie van de website.
+const HERKOMST = [/^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:[0-9]+)?$/, /^http:\/\/[a-z0-9-]+\.local(:[0-9]+)?$/i, /^https:\/\/(test\.)?fillem\.nl$/];
 export function cors(origin) {
   const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   if (origin && HERKOMST.some(r => r.test(origin))) h['Access-Control-Allow-Origin'] = origin;

@@ -15,7 +15,8 @@ const vellen = () => [...document.querySelectorAll('#panel .vel')];
 const vel = week => { const naam = t('start.week', { n: kalenderWeek(week) }); return velHtml(naam, `<h2>${naam}</h2>`, '') };
 
 /** desc = {weken: de vellen op dit scherm, gezien: de weken die in beeld zijn geweest}. Blijft bewaard als je een film opent en teruggaat. */
-export function openVorige() { probeerWeer(); show({ k: SOORT, weken: Array.from({ length: TERUG }, (_, i) => weekNr() - 1 - i), gezien: new Set() }) }
+const nieuw = () => ({ k: SOORT, weken: Array.from({ length: TERUG }, (_, i) => weekNr() - 1 - i), gezien: new Set() });
+export function openVorige() { probeerWeer(); show(nieuw()) }
 
 function teken(desc) {
   openScherm({ titel: t('start.vorige') }, desc.weken.map(vel).join('') + `<p class="empty">${t('start.andereVellen')}</p>`);
@@ -40,5 +41,5 @@ function bij(desc) {
   $('#panel .empty').hidden = !mis;
 }
 
-registerSheet(SOORT, teken); registerSheetRefresh(SOORT, bij);
+registerSheet(SOORT, teken, { pad: 'vellen', van: nieuw, titel: () => t('start.vorige') }); registerSheetRefresh(SOORT, bij);
 onSheetClose(() => kijker?.disconnect());

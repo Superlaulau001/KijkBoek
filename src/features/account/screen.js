@@ -65,7 +65,7 @@ export function toonPrivacy() {
   const terug = focusKnop();
   document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(t('account.privacyLink'))}">
     <div class="poort-privacy-balk">${button({ label: t('account.sluiten'), act: 'poortPrivacyDicht' })}</div>
-    <iframe src="privacy.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(t('account.privacyLink'))}"></iframe></div>`);
+    <iframe src="/privacy.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(t('account.privacyLink'))}"></iframe></div>`);
   $('.poort-privacy').__terug = terug; bovenlaag(true, 'privacy', sluitPrivacy); $('#poort').inert = true;
   if (terug) $('.poort-privacy button').focus();
 }

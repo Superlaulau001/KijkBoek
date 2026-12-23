@@ -1,12 +1,12 @@
 // Filmscherm: staat van het open filmscherm (cur) en wat je ermee doet (beoordelen, kijklijst,
 // favoriet, kijkbeurten bewerken). Het scherm zelf staat in screen.js.
 import { today, geldigeDag, norm, toStep } from '../../core/format.js';
-import { META, want } from '../../core/tmdb/meta.js';
+import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { store } from '../../core/store/index.js';
-import { filmOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, milestones } from '../../core/films.js';
+import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { volgConcept, parkeerConcept, vergeetConcept, conceptVan } from './concept.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
@@ -32,6 +32,11 @@ export function halfTerug(c) {
   const { rt, date, rev, openbaar, begin } = h; if (h.invoer) sluitInvoer(h);   // hij stond nog open op een scherm eronder
   Object.assign(c, { invoer: 'nieuw', log: null, rt, date, rev, openbaar, begin }); volgConcept(c); return true;
 }
+
+/** Openging via een adres (link, verversen), maar TMDB kent hem niet en je hebt hem ook niet zelf: dan bestaat die pagina niet. */
+export const bestaatNiet = c => !!c.uitAdres && hasFailed(c.f.id) && !docOf(c.f.id);
+/** De titel als we die kennen, anders '' (een link naar een film die nog moet binnenkomen). */
+export const titelBekend = id => { const naam = filmOf(id).t; return naam === t('ui.onbekendeFilm') ? '' : naam };
 
 /** De film was bij het openen nog onbekend: de titel overnemen zodra TMDB hem geeft (ook in het record, dat hem bewaart). */
 export function titelBij(c, m) { if (!c.f.custom && m?.t && c.f.t !== m.t && c.f.t === t('ui.onbekendeFilm')) c.f.t = c.d.t = m.t }

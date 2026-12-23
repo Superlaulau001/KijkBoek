@@ -5,6 +5,9 @@
 const TABS = [];                 // in volgorde van de tabbalk
 const SHEETS = new Map();        // soort → functie die het sheet tekent
 const ROUTES = new Map();        // naam → functie(params)
+const ADRESSEN = new Map();      // soort sheet → zijn adres op de website
+const LAGEN = new Map();         // naam → een laag die geen sheet is, zoals de losse zegel
+const luisteraars = [];
 
 /**
  * Tab registreren.
@@ -13,6 +16,10 @@ const ROUTES = new Map();        // naam → functie(params)
  *   thuis = nog eens op de open tab getikt: terug naar het eerste onderdeel (geeft true als er iets veranderde).
  *   nav:false = wel een pagina, maar geen knop in de tabbalk (bijv. de kijklijst).
  *   order = plek in de tabbalk (laag = links), zodat de volgorde niet afhangt van welke feature eerst laadt.
+ *   adres = het adres op de website (core/adressen.js): {pad: 'profiel', veld: 'cv', delen: {profiel: '', films: 'films'}, heeft, titel, stand}.
+ *     veld = waar S het open onderdeel bewaart (ook de naam van het data-attribuut op de knop); delen = per onderdeel wat er achter pad komt;
+ *     heeft(deel) = bestaat dat onderdeel nu (anders het eerste); titel(deel) = de titel van het tabblad; stand = {neem, zet}: wat je verder
+ *     instelde (een filter), zodat 'terug' dat weghaalt.
  */
 export function registerTab(tab) {
   if (TABS.some(t => t.id === tab.id)) throw new Error('Tab bestaat al: ' + tab.id);
@@ -23,16 +30,37 @@ export const tabs = () => TABS;
 export const navTabs = () => TABS.filter(t => t.nav);
 export const getTab = id => TABS.find(t => t.id === id);
 
-/** Sheet registreren: registerSheet('film', desc => ...). */
-export function registerSheet(soort, draw) {
+/**
+ * Sheet registreren: registerSheet('film', desc => ...). Een scherm dat het hele venster vult krijgt ook een adres voor de website
+ * (core/adressen.js); een korte vraag of een filter niet. adres = {pad, id, van, onder, titel, attr}:
+ *   pad = het woord in het adres ('film'). Zonder pad staat dit scherm niet in het adres, maar komt het na verversen wel terug;
+ *   id(desc) = wat erachter komt (alleen een id, nooit een naam of zoekwoord); van(id) = de desc bij dat id, of null als het niet kan kloppen;
+ *   onder = [tab, deel] die eronder ligt als je via een link binnenkomt; titel(desc) = de titel van het tabblad;
+ *   weg(desc) = bestaat het intussen niet meer (dan komt het niet terug);
+ *   attr = het data-attribuut van knoppen die dit scherm openen (cmd-klik = nieuw tabblad).
+ */
+export function registerSheet(soort, draw, adres) {
   if (SHEETS.has(soort)) throw new Error('Sheet bestaat al: ' + soort);
-  SHEETS.set(soort, draw);
+  if (adres?.pad && [...ADRESSEN.values()].some(a => a.pad === adres.pad)) throw new Error('Adres bestaat al: ' + adres.pad);
+  SHEETS.set(soort, draw); if (adres) ADRESSEN.set(soort, adres);
 }
 export function getSheet(soort) {
   const s = SHEETS.get(soort);
   if (!s) throw new Error('Onbekend sheet: ' + soort);
   return s;
 }
+
+export const sheetAdressen = () => ADRESSEN;
+
+/** Een laag die geen sheet is, maar die de terugknop van de browser wel moet sluiten: {open: () => boolean, sluit}. poort = hij hoort bij het
+ *  inlogscherm, dat over de hele app heen ligt. */
+export const registerLaag = (naam, laag) => { LAGEN.set(naam, laag) };
+export const lagen = () => LAGEN;
+
+/** fn() na elke stap die je zet (core/adres.js houdt zo het adres in de browser bij). */
+export const opNavigatie = fn => { luisteraars.push(fn) };
+/** 'Je bent ergens anders.' Openen en sluiten van een sheet en render() vertellen dit zelf; alleen nodig als er iets anders wisselt. */
+export const genavigeerd = () => { luisteraars.forEach(f => f()) };
 
 /** Route registreren: registerRoute('film', ({id}) => ...). */
 export function registerRoute(naam, fn) {

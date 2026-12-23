@@ -30,6 +30,41 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref.json backups/rooktest-u
 
 Sinds fase 1 vraagt de app om in te loggen. De rooktest test de app zonder account: vóór elke pagina zet hij `kb-vlaggen` met `accounts` uit (de vlaggen op afstand, `core/opafstand.js`). Je echte account wordt dus nooit gebruikt.
 
+## Twee tabbladen naast elkaar
+
+`tabbladen.mjs` opent de app in twee tabbladen, soms met een nagebootste telefoon op hetzelfde account, en kijkt in vijftien situaties of er niets verloren gaat. Doe dit na een wijziging in `core/store`, `core/sessie.js` of het filmscherm.
+
+```sh
+node tools/rooktest/tabbladen.mjs http://localhost:5173/
+```
+
+- Het duurt ongeveer een halve minuut. Er is geen backup of account nodig, en er gaat niets naar buiten: Supabase en TMDB zijn nagebootst.
+- `--alleen=Lijst` draait alleen de proeven met dat woord in hun naam. `--samen=2` draait er minder tegelijk, voor als de computer druk is.
+- `--zonder` zet de vlag `tabbladen` uit. Dan horen er veertien van de vijftien te mislukken. Zo zie je dat de proeven het probleem echt zien.
+- Hetzelfde in de motor van Safari, met minder situaties: `node tools/rooktest/webkit/twee.mjs http://localhost:5173/` (zie [webkit/README.md](webkit/README.md)).
+
+## Adressen en de terugknop (website)
+
+`adressen.mjs` kijkt in vijftien situaties of elk scherm zijn eigen adres heeft, en of terug, vooruit, verversen, een link en cmd-klik doen wat je verwacht. Doe dit na een wijziging in `core/adres.js`, `core/adressen.js`, `core/router.js`, `core/sheets.js` of `core/shell.js`, en als een nieuw scherm een adres krijgt.
+
+```sh
+node tools/rooktest/adressen.mjs http://localhost:5173/
+```
+
+- Net als bij `tabbladen.mjs` is er geen backup of account nodig, en gaat er niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- In de motor van Safari: `node tools/rooktest/webkit/adressen.mjs http://localhost:5173/`.
+
+## De gebouwde website
+
+`website.mjs` opent de gebouwde website zoals hij straks online staat, op een nagebootste laptop en Android-telefoon: hoe snel hij opent, of de tabbalk in beeld staat, of je kunt inzoomen, en wat er gebeurt zonder internet. Doe dit na een wijziging in `core/opening.js`, `core/viewport.js`, `core/pwa.js`, `src/pwa/` of `tools/pwa-plugin.js`.
+
+```sh
+npm run build && node tools/rooktest/website.mjs && node tools/rooktest/webkit/app.mjs
+```
+
+- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet: met de regels uit `_headers`, en `/privacy.html` stuurt door naar `/privacy`. Ook het slot van de testversie wordt nagebootst. Het duurt ongeveer 20 seconden. Er gaat niets naar buiten.
+- `webkit/app.mjs` opent dezelfde bouw zoals de iOS-app dat doet, en bewaakt dat daar niets verandert. Het duurt ongeveer 10 seconden en heeft Xcode nodig.
+
 ## Losse stappen proberen
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).

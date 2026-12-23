@@ -5,6 +5,8 @@ export const flags = {
   venster: true,     // lange lijsten in blokken (core/venster.js): alleen wat rond het scherm staat, ook met duizenden films. Uit = alles in één keer
   tabbladen: true,   // website: meer tabbladen naast elkaar raken niets van elkaar kwijt en werken elkaar bij (core/store/tabbladen.js en bewaren.js).
                       // Doet niets in de iOS-app: daar is maar één venster. Uit = noodrem, dan werkt elk tabblad alsof het alleen is
+  adressen: true,    // website: elk scherm een eigen adres, en de terugknop van de browser gaat één stap terug (core/adres.js).
+                      // Doet niets in de iOS-app: daar is geen adresbalk. Uit = noodrem, dan opent elk adres gewoon Start
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: false,   // het maatje van de app (klapper of spoel, kiezen in Instellingen): UIT sinds 22 december 2026, Laurens wil hem voor nu niet

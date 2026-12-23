@@ -29,7 +29,8 @@
   "uitnodigen": "Uitnodigen",
   "ik": "Jij",
   "uitnodiging": "Houd samen met mij je films bij in {app}",
-  "uitnodigenBinnenkort": "Uitnodigen kan binnenkort",
+  "uitnodigingGekopieerd": "Uitnodiging gekopieerd. Plak hem in een bericht",
+  "uitnodigingMislukt": "Kopiëren lukte niet",
   "sam": {
     "titel": "Jij en {naam}",
     "sinds": "vrienden sinds {w}",

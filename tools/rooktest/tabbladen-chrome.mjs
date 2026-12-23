@@ -16,7 +16,8 @@ const sessieVan = a => ({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: a.
 /** Wie is het? Uit het token van het verzoek: zo valt het op als een tabblad films onder het verkeerde account verstuurt. */
 function wieIs(kop) { try { const id = JSON.parse(Buffer.from((kop.Authorization || kop.authorization).split('.')[1], 'base64url')).sub; return MENSEN.find(a => a.id === id) } catch (e) { return null } }
 const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genres: [], vote_count: 9, poster_path: `/${id}.jpg` });
-const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
+/** Alles bestaat, behalve id 9999999. */
+const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\/person\/\d+$/.test(pad) ? { id: +pad.split('/')[2], name: 'Maker ' + pad.split('/')[2], profile_path: null } : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
 async function antwoordVan(wereld, req) {
   const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
@@ -24,7 +25,7 @@ async function antwoordVan(wereld, req) {
   const wie = wieIs(req.headers), server = wie && wereld.servers[wie.id];
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
   if (pad.startsWith('/auth/')) return [200, {}];
-  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => ({ status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
+  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (/\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
   if (pad === '/rest/v1/app_vlaggen') return [200, wereld.vlaggen];
   if (!server) return [401, {}];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
@@ -80,8 +81,8 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: Buffer.from(JSON.stringify(data)).toString('base64') }, t.sessie);
   }
 
-  /** Een tabblad openen. account: al ingelogd (een onthouden sessie). ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
-  async function tabblad(naam, { context, account, wereld }) {
+  /** Een tabblad openen. account: al ingelogd (een onthouden sessie). uitgelogd: accounts aan, maar er is nog niemand. ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
+  async function tabblad(naam, { context, account, wereld, uitgelogd, pad, gebouwd }) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId: context });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const doe = (m, p) => send(m, p, sessionId), t = { naam, sessie: sessionId, fouten: [], wereld, doe, geladen: 0 }; sessies.set(sessionId, t);
@@ -90,37 +91,45 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
       if (r.exceptionDetails) throw new Error(`${naam}: ${(r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0]}`);
       return r.result.value;
     };
+    // gebouwd: daar is geen window.__kb; dan is hij klaar als het openingsscherm weggaat
+    const KLAAR = gebouwd ? `!!window.__r&&document.readyState==='complete'&&(!$('#intro')||$('#intro').classList.contains('weg'))` : `!!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`;
     t.klaar = async () => {
-      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev(`return !!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`)) break } catch (e) {} }
+      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev('return ' + KLAAR)) break } catch (e) {} }
       await sleep(400);
     };
-    t.laad = async () => { await doe('Page.navigate', { url }); await t.klaar() };
+    t.laad = async (pad = '') => { await doe('Page.navigate', { url: new URL(pad, url).href }); await sleep(150); await t.klaar() };
     t.herlaad = async () => { await doe('Page.reload'); await sleep(150); await t.klaar() };
     t.dicht = () => send('Target.closeTarget', { targetId });
     /** Zit je in dit tabblad, of in het andere? (Chrome zonder scherm denkt dat elk tabblad vooraan staat.) */
     t.voor = aan => t.ev(`document.hasFocus=()=>${aan}`);
-    /** Stilzetten zoals een browser met een tabblad op de achtergrond doet, en weer wakker maken. Eerst een lopende sync afwachten: een browser zet
-     *  een tabblad dat midden in een IndexedDB-transactie zit of een Web Lock heeft niet stil, maar dit commando wel. */
-    t.slaap = async () => { await t.ev(`await Promise.race([store.syncNu(),w(3000)]);await w(150)`); await doe('Page.setWebLifecycleState', { state: 'frozen' }) }; t.wakker = () => doe('Page.setWebLifecycleState', { state: 'active' });
+    /** Stilzetten zoals een browser met een tabblad op de achtergrond doet, en weer wakker maken. Eerst gaat het naar de achtergrond (dan verstuurt de
+     *  app wat nog wacht) en pas als dat klaar is stil: een browser zet een tabblad dat midden in een IndexedDB-transactie zit of een Web Lock heeft
+     *  niet stil, maar dit commando wel. */
+    const zicht = code => `${code};document.dispatchEvent(new Event('visibilitychange'))`;
+    t.slaap = async () => { await t.ev(zicht(`Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true})`) + `;await Promise.race([store.syncNu(),w(3000)]);await w(150)`); await doe('Page.setWebLifecycleState', { state: 'frozen' }) };
+    t.wakker = async () => { await doe('Page.setWebLifecycleState', { state: 'active' }); await t.ev(zicht('delete document.visibilityState')) };
     t.net = aan => { t.geenNet = !aan; return doe('Network.emulateNetworkConditions', { offline: !aan, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
     await doe('Runtime.enable'); await doe('Page.enable'); await doe('Network.enable');
     await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }] });
     // zonder account: accounts uit via de vlaggen op afstand, zoals in rook.mjs. Met account: één keer per profiel klaarzetten, daarna is het aan de app
     const klaarzetten = account ? `if(!localStorage.getItem('nep-klaar')){localStorage.setItem('kb-account',${JSON.stringify(JSON.stringify(account))});localStorage.setItem('${SESSIE}',${JSON.stringify(JSON.stringify(sessieVan(account)))});localStorage.setItem('nep-klaar','1')}`
-      : '', rijen = [...vlaggen, ...(account ? [] : [{ naam: 'accounts', aan: false }])];
+      : '', rijen = [...wereld.vlaggen, ...(account || uitgelogd ? [] : [{ naam: 'accounts', aan: false }])];
     await doe('Page.addScriptToEvaluateOnNewDocument', { source: `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',${JSON.stringify(JSON.stringify({ at: 0, rijen }))});${klaarzetten}}catch(e){}` });
-    await t.laad(); return t;
+    await t.laad(pad); return t;
   }
 
-  /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging. */
-  async function opstelling({ account = false, telefoon = false, begin } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen };
+  /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging.
+   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server. */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [], gebouwd = false } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen: [...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
-    const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld }); o.tabs.push(t); return t };
+    const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };
     o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account) await o.A.ev(`await store.syncNu()`);
-    [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
+    if (!een) [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
     o.nog = naam => nieuw(naam, laptop);
+    /** De adressen van alle tabbladen in dit profiel (ook een dat de app zelf opende). */
+    o.adressen = async () => (await send('Target.getTargets')).targetInfos.filter(x => x.type === 'page' && x.browserContextId === laptop).map(x => x.url.replace(url, '/'));
     o.weg = async () => { for (const c of vakken) await send('Target.disposeBrowserContext', { browserContextId: c }).catch(() => {}) };
     return o;
   }

@@ -1,6 +1,6 @@
 # Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Er is nog niets gebouwd.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is klaar (23 december 2026). Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -8,7 +8,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 - **De website wordt geen tweede app.** Het is dezelfde code. De iOS-app is een webpagina in een jasje (Capacitor); de website is die pagina zonder jasje. Wat je in de app verandert, verandert dus ook op de website.
 - **Hij draait al in een browser, maar het is nog geen goede website.** Op een laptop zie je een telefoon in het midden van het scherm. De terugknop verlaat de site, en een link naar een film bestaat niet.
-- **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kun je nu een cijfer kwijtraken (stap 1). En TMDB moet het goed vinden (keuze 1).
+- **Twee dingen moeten vooraf goed zijn.** Met twee tabbladen open kon je een cijfer kwijtraken; dat is opgelost (stap 1). En TMDB moet het goed vinden (keuze 1).
 - **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
 - **Openbare pagina's met films zijn er in twee soorten.** De makers en filmhuizen van Ontdek zijn eigen inhoud, dus daar is TMDB niet voor nodig. Gewone films komen van TMDB en kunnen pas na hun schriftelijke akkoord.
@@ -16,7 +16,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 
 ## Zo gaan we te werk
 
-**Bouwen begint pas als Laurens het zegt.** Tot die tijd kan blok A gewoon doorgaan, want daarin wordt niets gebouwd.
+**Elke stap begint pas als Laurens het zegt.** Blok A kan gewoon doorgaan, want daarin wordt niets gebouwd.
 
 | Blok | Wat ik doe | Wat jij doet | Wat je daarna hebt |
 | --- | --- | --- | --- |
@@ -56,15 +56,15 @@ Getest op 22 december 2026 in Chrome (versie 13.2), met 50 testfilms en zonder a
 
 | Wat | Uitkomst | Stap |
 | --- | --- | --- |
-| Twee tabbladen, zelfde film | Tabblad A zet het cijfer van 2,0 op 4,5. Zet je de film daarna in tabblad B op je kijklijst, dan staat het cijfer weer op 2,0. | 1 |
-| Twee tabbladen, zelfde nieuwe film | Tabblad B kan hem niet bewaren, maar toont het nieuwe cijfer toch, tot je ververst. | 1 |
-| Terugknop met een film open | Je verlaat de site. De app gebruikt de geschiedenis van de browser nergens. | 2 |
-| Verversen met een film open | De film is dicht en je staat weer op Start. | 2 |
-| Een adres als `/film/550` | De app start niet: hij zoekt zijn bestanden in de verkeerde map. | 2 |
+| Twee tabbladen, zelfde film | Tabblad A zet het cijfer van 2,0 op 4,5. Zet je de film daarna in tabblad B op je kijklijst, dan staat het cijfer weer op 2,0. **Opgelost.** | 1 |
+| Twee tabbladen, zelfde nieuwe film | Tabblad B kan hem niet bewaren, maar toont het nieuwe cijfer toch, tot je ververst. **Opgelost.** | 1 |
+| Terugknop met een film open | Je verlaat de site. De app gebruikt de geschiedenis van de browser nergens. **Opgelost.** | 2 |
+| Verversen met een film open | De film is dicht en je staat weer op Start. **Opgelost.** | 2 |
+| Een adres als `/film/550` | De app start niet: hij zoekt zijn bestanden in de verkeerde map. **Opgelost.** | 2 |
 | Links | 0 van de 89 filmkaarten op Start zijn een echte link. | 2 |
-| Openingsscherm | Blijft bij elke keer verversen 2 seconden staan. | 3 |
-| Geïnstalleerd op Android of een laptop (nagebootst) | De tabbalk valt helemaal buiten beeld. | 3 |
-| Privacybeleid | Opent alleen bij het eerste bezoek. Daarna zie je op die plek de app, ook als je bij 'Account maken' op de link tikt. | 3 |
+| Openingsscherm | Blijft bij elke keer verversen 2 seconden staan. **Opgelost.** | 3 |
+| Geïnstalleerd op Android of een laptop (nagebootst) | De tabbalk valt helemaal buiten beeld. **Opgelost.** | 3 |
+| Privacybeleid | Opent alleen bij het eerste bezoek. Daarna zie je op die plek de app, ook als je bij 'Account maken' op de link tikt. **Opgelost.** | 3 |
 | Grootte van de app | 68 bestanden, samen 2,7 MB. Dat past ruim in een gratis pakket. | 4 |
 | Laptop (1440 × 900) | Alles werkt, maar de inhoud is 680 breed. Een gesprek bedekt het midden van de tabbalk. | 5, 6 |
 | Toetsenbord | Esc sluit een venster. Page Down doet niets zolang je niet eerst klikt. | 6 |
@@ -105,57 +105,109 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 1. Twee tabbladen zonder verlies (middel)
 
-Elk tabblad heeft een eigen kopie van je films in het geheugen. Bewaart een tabblad iets, dan schrijft het zijn hele kopie van die film weg, ook als die oud is. In de iOS-app speelt dit niet, want daar is maar één venster. De [doorlichting](doorlichting.md) vond daar dan ook geen verlies.
+**Klaar (23 december 2026)**, ook met een echt account op het testproject.
 
-Met een account is de kans kleiner, omdat een tabblad nieuwe gegevens ophaalt als je ernaartoe gaat. Maar de tabbladen delen ook het merkteken "tot hier opgehaald" (`kb-sync-<id>`). Zo kan een tabblad een wijziging missen die het andere al ophaalde, en gaat een oud cijfer naar de server en dus ook naar je telefoon. Dit laatste komt uit de code; ik heb het nog niet nagespeeld.
+**Wat er misging.** Elk tabblad heeft een eigen kopie van je films in het geheugen. Bewaarde een tabblad iets, dan schreef het zijn hele kopie van die film weg, ook als die oud was. Met een account kon dat oude cijfer ook naar de server gaan, en dus naar je telefoon. De tabbladen delen namelijk het merkteken "tot hier opgehaald" (`kb-sync-<id>`), en zo miste het ene tabblad wat het andere al had opgehaald. In de iOS-app speelt dit niet, want daar is maar één venster.
 
-- Een tabblad vertelt de andere wat er veranderd is (`BroadcastChannel`). Die lezen alleen dat opnieuw (`pasAan` in `core/store/geheugen.js`).
-- Vóór het bewaren vergelijken met wat er echt op het toestel staat, niet met de eigen kopie.
-- Eén tabblad tegelijk synchroniseert (Web Locks).
-- Uitloggen in één tabblad geldt voor allemaal.
+**Zo werkt het nu:**
+
+- Vóór het bewaren kijkt een tabblad wat er echt op het toestel staat. Alleen wat jij veranderde komt erbij; de rest blijft staan (`bewaren.js` en `drieweg.js` in `core/store`).
+- Een tabblad vertelt de andere wat er veranderd is. Die lezen alleen dat opnieuw en laten het meteen zien, ook als de film al openstaat. Typ je daar net een review, dan blijft je tekst staan.
+- Eén tabblad tegelijk synchroniseert.
+- Inloggen, uitloggen en 'Alles wissen' gelden voor alle tabbladen.
+- Zet de browser een tabblad op de achtergrond stil, dan houdt dat de andere niet op. In de eerste versie ging dit nog mis: het andere tabblad kon dan niets meer bewaren. Dat kwam bij het testen naar boven.
 - Niet gekozen: maar één tabblad toestaan, zoals WhatsApp. Dat is makkelijker, maar films open je juist graag naast elkaar.
-- **Klaar als** de twee proeven uit de tabel goed gaan, ook met een account op het testproject en een telefoon ernaast. Ze worden vaste tests.
+
+**In de iOS-app** zie je één verschil: staat een film open terwijl er iets van een ander toestel binnenkomt, dan werkt het filmscherm zichzelf bij.
+
+**Noodrem:** de vlag `tabbladen` kan op afstand uit. Dan werkt alles zoals eerst.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)):
+
+| Proef | Uitkomst |
+| --- | --- |
+| Vijftien situaties in Chrome, ook met een nagebootst account en een nagebootste telefoon | Alles goed. Met de noodrem aan mislukken er veertien, dus de proeven zien het echt. |
+| Twee tabbladen in de motor van Safari | Alles goed |
+| Foto's van 21 schermen, van ervoor en erna | Geen verschil door deze stap |
+
+**Wat blijft:** verander je op je telefoon en op de website dezelfde film voordat ze gesynchroniseerd hebben, bijvoorbeeld zonder internet, dan wint voor sommige onderdelen het laatste toestel. Je kijkbeurten blijven wel allemaal staan. Zie [later.md](later.md), 'Website'.
+
+**Met een echt account** (testproject, testaccount Anna, 23 december 2026): elf situaties achter elkaar, met twee tabbladen in Chrome en een nagebootste telefoon ernaast. Alles stond daarna goed op de server, in beide tabbladen en op de telefoon. In de motor van Safari ging het ook goed. Ter controle dezelfde handeling in de oude versie (13.13): daar verdween het cijfer echt, op de server en op de telefoon. De testfilms zijn weer weg.
+
+- **Klaar als** het ook goed gaat met een account op het testproject en een telefoon ernaast. ✅ De telefoon was nagebootst; met een echte iPhone is dit niet geprobeerd.
 
 ### 2. Adressen en de terugknop (middel)
 
+**Klaar (23 december 2026).**
+
 | Adres | Scherm |
 | --- | --- |
-| `/` | Start, of de welkomstpagina als je niet bent ingelogd |
+| `/` | Start (straks de welkomstpagina als je niet bent ingelogd, stap 7) |
 | `/ontdek`, `/zoeken`, `/vrienden`, `/profiel` | de tabs |
-| `/profiel/films`, `/profiel/dagboek`, enzovoort | de onderdelen van Profiel |
+| `/profiel/dagboek`, `/films`, `/lijsten`, `/kijklijst` | de onderdelen van Profiel |
+| `/vrienden/chat`, `/groepen`, `/ongelezen` | de onderdelen van Vrienden |
 | `/film/550`, `/persoon/525`, `/lijst/…`, `/gesprek/…`, `/groep/…` | één film, maker, lijst, gesprek of groep |
-| `/privacy`, `/voorwaarden`, `/contact`, later jouw extra pagina's | gewone pagina's, zonder de app |
+| `/instellingen`, `/logboek/2026`, `/jaar/2026`, `/vellen`, `/maker-van-de-week` | instellingen, je logboek en jaaroverzicht, vorige vellen postzegels, de maker van de week |
+| `/privacy`, `/voorwaarden`, `/contact`, later jouw extra pagina's | gewone pagina's, zonder de app (stap 4 en 7) |
 
-- In een adres staan alleen id's, nooit een naam of een zoekwoord. Adressen komen in je browsergeschiedenis en in de logboeken van de host.
-- Filters en korte vragen krijgen geen eigen adres, maar de terugknop sluit ze wel.
-- Open je een link zonder ingelogd te zijn, dan log je eerst in en kom je daarna op de goede plek. Na stap 8 zie je bij een film eerst de openbare pagina.
-- Elk scherm krijgt een eigen titel in het tabblad. Cmd-klik op een film opent hem in een nieuw tabblad (`core/actions.js`).
-- Techniek: een nieuw bestand `core/adres.js`, aangesloten op `core/router.js`, `core/sheets.js` en `core/shell.js`, want daar loopt alle navigatie al langs. Achter een vlag, en uit in de iOS-app. `base` in `vite.config.js` wordt `/`; daarna in de simulator kijken of de iOS-app nog start.
-- **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft.
+**Zo werkt het:**
+
+- De terugknop van de browser doet hetzelfde als terug in de app: één venster dicht, of naar de vorige tab. Je komt terug op dezelfde hoogte. Vooruit werkt ook.
+- Sluit je iets in de app, dan gaat de browser ook een stap terug. Zo brengt de terugknop je nooit terug in iets dat je net sloot.
+- Verversen brengt je terug op hetzelfde scherm, met wat eronder lag en even ver gescrold.
+- Filters en korte vragen hebben geen eigen adres, maar de terugknop sluit ze wel. Wat je in Zoeken typte of koos, is samen één stap.
+- **In een adres staan alleen id's, nooit een naam of een zoekwoord.** Adressen komen in je browsergeschiedenis en in de logboeken van de host. Daarom heeft **een vriend geen eigen adres**: zijn id is zijn gebruikersnaam. De terugknop en verversen werken daar wel.
+- Open je een link zonder ingelogd te zijn, dan log je eerst in en kom je daarna op de goede plek. Logt er iemand anders in, dan ziet die niets van wat jij had openstaan. Na stap 8 zie je bij een film eerst de openbare pagina.
+- Een adres dat niet bestaat, of een film die TMDB niet kent, geeft 'Deze pagina bestaat niet' met een knop naar Start.
+- Elk scherm heeft een eigen titel in het tabblad, zoals 'Fight Club – Fillem'. Cmd-klik, Shift-klik of het middelste muisknopje op een film opent hem in een nieuw tabblad.
+- **Verandert er iets op je telefoon?** In de iOS-app niet: die heeft geen adresbalk. Open je Fillem in de browser van je telefoon, dan werkt vegen om terug te gaan nu ook.
+
+**Techniek:** `core/adres.js` (de browser) en `core/adressen.js` (het rekenwerk). Een scherm krijgt zijn adres waar het zich aanmeldt (`registerTab` en `registerSheet`), zie [ARCHITECTURE.md](ARCHITECTURE.md). `base` in `vite.config.js` is nu `/`. De website werkt dus niet meer in een submap, zoals op het oude adres van GitHub Pages.
+
+**Noodrem:** de vlag `adressen` kan op afstand uit. Dan opent elk adres gewoon Start.
+
+**Onderweg gevonden, en ook in de iOS-app opgelost:** sloot je een venster en opende je binnen een derde seconde een ander, dan verdween dat nieuwe venster. De pagina eronder reageerde daarna niet meer, tot je de app opnieuw startte.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): vijftien situaties in Chrome (`adressen.mjs`), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
+
+- **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft. ✅
 
 ### 3. Wat in een browser anders moet (klein)
 
-Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
+**Klaar (23 december 2026).** Dit geldt alleen voor de website. De iOS-app blijft zoals hij is.
 
-- Het openingsscherm verdwijnt zodra de app klaar is (`core/opening.js`, nu na een vaste tijd: 1,6 seconden, plus 0,8 voor de overgang).
-- De geïnstalleerde website neemt de hoogte van het venster, niet van het hele scherm (`fitApp` in `core/viewport.js`). Dan is de tabbalk er weer.
-- Inzoomen mag. En houd je een telefoon liggend, dan draait de pagina niet meer een kwartslag: dat past bij een app, niet bij een website.
-- De service worker geeft alleen op adressen van de app de app terug. Daarmee werkt het privacybeleid weer, ook in het inlogscherm, waar het in een kader staat.
-- Uitnodigen zonder deelmenu (sommige browsers): de tekst kopiëren. Nu staat er dat het binnenkort kan (`features/vrienden/index.js`).
-- In het `manifest` vervalt 'altijd rechtop', want een tablet houd je ook liggend. Het icoon en de openingsplaatjes zijn al vernieuwd (13.4).
-- **Klaar als** de website geïnstalleerd goed werkt op een laptop en op Android (geleend of nagebootst).
+- **Het openingsscherm verdwijnt zodra de app klaar is**, met een korte overgang van 0,4 seconden. Eerst stond de spoel er altijd 1,6 seconden. Moet je nog inloggen, dan wacht hij tot het inlogscherm er staat.
+- **Geïnstalleerd neemt de website de hoogte van het venster**, niet van het hele scherm. De tabbalk is er dus weer, ook als je het venster kleiner maakt. Op het beginscherm van een iPhone blijft het zoals het was, want daar klopt de hoogte die iOS doorgeeft niet altijd.
+- **Inzoomen met twee vingers mag.** Houd je een telefoon liggend, dan draait de pagina gewoon mee in plaats van een kwartslag gekanteld te blijven. In het manifest staat niet meer 'altijd rechtop'.
+- **Het privacybeleid is weer een gewone pagina**, ook in het inlogscherm. De service worker geeft alleen op adressen van de app de app terug. Die lijst maakt de bouw zelf, uit de schermen die zich aanmelden. Zonder internet doen de app en het privacybeleid het nog.
+- **Ook na het eerste bezoek blijft de website openen.** Cloudflare stuurt `/index.html` door naar `/`, en zo'n doorgestuurd antwoord weigert de browser als het uit de offline-opslag komt. De service worker bewaart daarom een schone kopie. Zonder dat was de website bij het tweede bezoek stuk geweest.
+- **Uitnodigen zonder deelmenu** kopieert de tekst. Eerst stond er dat het binnenkort kon.
+- **Trillen** probeert Safari niet meer: dat kan daar niet, en gaf elke keer een fout.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): `website.mjs` opent de gebouwde website als laptop, Android-telefoon en iPhone, met en zonder internet. `webkit/app.mjs` bewaakt dat de iOS-app niet mee verandert.
+
+- **Klaar als** de website geïnstalleerd goed werkt op een laptop en op Android (geleend of nagebootst). ✅ Nagebootst.
 
 ### 4. Online, achter een slot (middel)
 
-- **Het domein is gekoppeld** (22 december 2026). fillem.nl gebruikt de nameservers van Cloudflare en DNSSEC staat uit. Er staan nog oude regels van Squarespace in de DNS: vier keer A, en CNAME voor `www` en `_domainconnect`. Haal die in deze stap weg, anders kan de website er niet op. Tot dan toont fillem.nl nog een pagina van Squarespace.
-- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot. Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met een contactadres. Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
-- **Het contactadres is hallo@fillem.nl** (werkt sinds 22 december 2026). Cloudflare stuurt het door naar de mailbox van Laurens. Je kunt er alleen mee ontvangen. Het staat in `privacy.html`, maar nog niet bij "Stuur je film in" op Ontdek.
-- Cloudflare haalt de code van GitHub: de testversie van `fase1`, de echte website van `main`. Er komt dus pas iets nieuws online als jij akkoord geeft op een push. Eerst draaien de tests en de regels; gaat er iets mis, dan blijft de vorige versie staan. Het project krijgt er geen nieuwe pakketten bij.
-- Twee kleine bestanden erbij: de instellingen (welke map, onbekend adres → app) en `_headers` met de beveiligingsregels. Die regels komen uit `csp()` in `tools/pwa-plugin.js`, zodat ze op één plek blijven. Nieuw: andere sites mogen onze site niet in een kader zetten. Onze eigen site wel (`frame-ancestors 'self'`), want zo toont het inlogscherm het privacybeleid.
-- **Het slot** (Cloudflare Access) komt op alle adressen van de testversie, ook op proefversies: alleen jouw e-mailadres komt erdoor. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
-- Achter het slot heeft de regel voor het `manifest` in `index.html` `crossorigin="use-credentials"` nodig. Anders kun je de website daar niet installeren.
-- `https://fillem.nl` en `https://test.fillem.nl` moeten in de functie `tmdb` (`HERKOMST` in `functie.js`), en het oude GitHub-adres eruit. De functie gaat dan opnieuw online, met jouw akkoord.
-- Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). `pages.yml` kan dan weg; dat vraag ik eerst.
+**De code is klaar (23 december 2026). Online zetten kan alleen Laurens:** de stappen staan in [website/README.md](../website/README.md).
+
+**Klaargezet:**
+
+- **Twee losse sites.** `test.fillem.nl` is de testversie en zit altijd achter het slot (`wrangler.jsonc`). Op `fillem.nl` komt één simpele pagina, 'Fillem komt eraan', met hallo@fillem.nl erop (`website/komt-eraan/`). Die blijft staan tot de lancering. `www.fillem.nl` stuurt door naar `fillem.nl`.
+- **Cloudflare haalt de code van GitHub**, allebei vanaf `fase1`. Er komt dus pas iets nieuws online na een push. Eerst draaien de tests en de regels (`npm run website`); gaat er iets mis, dan komt de nieuwe versie er niet op. Bij de lancering gaat `fillem.nl` over naar `main`. Het project krijgt er geen nieuwe pakketten bij.
+- **Beveiligingsregels** in `_headers`, die de bouw zelf maakt uit `csp()` in `tools/pwa-plugin.js`. Nieuw: andere sites mogen onze site niet in een kader zetten, en Cloudflare mag niets aan een pagina toevoegen, zoals een bezoekersteller. Het script van het privacybeleid staat daarvoor nu in een eigen bestand.
+- **Geen adressen zonder slot:** de extra adressen die Cloudflare anders uitdeelt (`workers.dev` en proefversies) staan uit.
+- **Is het slot verlopen**, dan merkt de testversie dat zelf. Anders bleef de bewaarde app openen, zonder ooit nog een nieuwe versie te krijgen.
+- De regel voor het `manifest` in `index.html` werkt ook achter het slot (`crossorigin="use-credentials"`). Anders kun je de website daar niet installeren.
+- De functie `tmdb` kent `https://fillem.nl` en `https://test.fillem.nl`; het oude GitHub-adres is eruit (`HERKOMST` in `functie.js`). **Dit staat nog niet online.** Zonder deze nieuwe versie kun je op de website geen films zoeken.
+
+**Nog te doen, met Laurens:**
+
+- [ ] `fase1` pushen.
+- [ ] De functie `tmdb` opnieuw online, op het test- en het echte project.
+- [ ] De stappen in [website/README.md](../website/README.md): de zes oude regels van Squarespace weg, het slot, en de twee sites koppelen. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
+- [ ] `pages.yml` weghalen. Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). In een submap werkt de website sinds stap 2 niet meer.
 - **Klaar als** jij op `test.fillem.nl` inlogt op je laptop en telefoon en je eigen films ziet, en iemand anders alleen het slot.
 
 ### 5. Schetsen voor een groot scherm (middel)
@@ -330,10 +382,10 @@ Bekeken op 22 december 2026.
 
 **B. Voor jou alleen**
 
-- [ ] 1 Twee tabbladen zonder verlies
-- [ ] 2 Adressen en de terugknop
-- [ ] 3 Wat in een browser anders moet
-- [ ] 4 Online, achter een slot
+- [x] 1 Twee tabbladen zonder verlies (23 december 2026)
+- [x] 2 Adressen en de terugknop (23 december 2026)
+- [x] 3 Wat in een browser anders moet (23 december 2026)
+- [ ] 4 Online, achter een slot. De code is klaar (23 december 2026); online zetten doet Laurens met [website/README.md](../website/README.md)
 
 **C. Groot scherm**
 

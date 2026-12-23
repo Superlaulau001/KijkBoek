@@ -1,5 +1,5 @@
 // Twee tabbladen in WebKit (de motor van Safari): twee WKWebViews met samen één opslag. Stappen: [[wie, naam, code], ...], om de beurt.
-// Hoort bij twee.mjs, dat dit bestand bouwt en start.
+// Hoort bij draai.mjs, dat dit bestand bouwt en start.
 import Cocoa
 import WebKit
 
@@ -13,10 +13,24 @@ func zetBool(_ o: NSObject, _ sel: String, _ v: Bool) {
   typealias F = @convention(c) (AnyObject, Selector, Bool) -> Void
   unsafeBitCast(method_getImplementation(m), to: F.self)(o, s, v)
 }
+/// Een map op capacitor://localhost, zoals Capacitor dat in de iOS-app doet: een pad zonder extensie is de app zelf. Voor app.mjs.
+final class AppMap: NSObject, WKURLSchemeHandler, WKScriptMessageHandler {
+  let map: URL; init(_ pad: String) { map = URL(fileURLWithPath: pad) }
+  static let soort = ["html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "woff2": "font/woff2"]
+  func webView(_ w: WKWebView, start t: WKURLSchemeTask) {
+    let u = t.request.url!, f = u.pathExtension.isEmpty ? map.appendingPathComponent("index.html") : map.appendingPathComponent(u.path), d = try? Data(contentsOf: f)
+    if d == nil { zeg(["ontbreekt": u.path]) }
+    t.didReceive(HTTPURLResponse(url: u, statusCode: d == nil ? 404 : 200, httpVersion: nil, headerFields: ["Content-Type": AppMap.soort[f.pathExtension] ?? "application/octet-stream"])!); t.didReceive(d ?? Data()); t.didFinish()
+  }
+  func webView(_ w: WKWebView, stop t: WKURLSchemeTask) {}
+  func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {}   // de native kant antwoordt niet
+}
+let appMap = url.scheme == "capacitor" ? AppMap(a[4]) : nil
 var vensters: [NSWindow] = []
 @MainActor func tabblad(_ x: CGFloat) -> WKWebView {
   let cfg = WKWebViewConfiguration()
   cfg.userContentController.addUserScript(WKUserScript(source: initJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+  if let m = appMap { cfg.setURLSchemeHandler(m, forURLScheme: "capacitor"); cfg.userContentController.add(m, name: "bridge") }
   cfg.websiteDataStore = opslag; cfg.preferences.inactiveSchedulingPolicy = .none
   for k in ["_setHiddenPageDOMTimerThrottlingEnabled:", "_setHiddenPageDOMTimerThrottlingAutoIncreases:", "_setPageVisibilityBasedProcessSuppressionEnabled:"] { zetBool(cfg.preferences, k, false) }
   let wv = WKWebView(frame: NSRect(x: 0, y: 0, width: 390, height: 844), configuration: cfg); zetBool(wv, "_setWindowOcclusionDetectionEnabled:", false)
@@ -26,7 +40,7 @@ var vensters: [NSWindow] = []
 @MainActor func klaar(_ w: WKWebView) async {
   for _ in 0..<200 {
     try? await Task.sleep(nanoseconds: 60_000_000)
-    if let r = try? await w.callAsyncJavaScript("return !!window.__kb && __kb.store.status().opslag !== 'dicht' && document.readyState === 'complete'", arguments: [:], contentWorld: .page) as? Bool, r { break }
+    if let r = try? await w.callAsyncJavaScript("return document.readyState === 'complete' && (window.__kb ? __kb.store.status().opslag !== 'dicht' : \(appMap != nil) && !!document.querySelector('#tabs') && !document.querySelector('#intro'))", arguments: [:], contentWorld: .page) as? Bool, r { break }
   }
   try? await Task.sleep(nanoseconds: 400_000_000)
 }
@@ -36,9 +50,9 @@ Task { @MainActor in
   A.load(URLRequest(url: url)); await klaar(A)
   for s in stappen {
     let w = s[0] == "A" ? A : B
-    if s[2] == "laad" { w.load(URLRequest(url: url)); await klaar(w); continue }
+    if s[2] == "laad" || s[2].hasPrefix("laad ") { w.load(URLRequest(url: URL(string: s[2] == "laad" ? a[1] : String(s[2].dropFirst(5)), relativeTo: url)!)); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
     if s[2] == "herlaad" { w.reload(); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
-    if s[2] == "terug" { w.goBack(); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
+    if s[2] == "terug" || s[2] == "vooruit" { _ = s[2] == "terug" ? w.goBack() : w.goForward(); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
     do { zeg([s[1]: try await w.callAsyncJavaScript(s[2], arguments: [:], contentWorld: .page) ?? NSNull()]) } catch { zeg([s[1]: "FOUT: \((error as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? error)"]) }
   }
   exit(0)

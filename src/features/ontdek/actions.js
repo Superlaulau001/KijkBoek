@@ -13,7 +13,7 @@ import { laadAlsNodig, misGing, FOUT_MS, probeerWeer, vergeetEcht, echtAan } fro
 import { drawMaker, zetGezicht, zetPosters, zetBalk } from './maker-screen.js';
 import { loopNaar, stap, gerold, vastgepakt, zetGoed, zetKijk, beginOpnieuw } from './straat-stand.js';
 
-registerSheet('makerWeek', drawMaker);
+registerSheet('makerWeek', drawMaker, { pad: 'maker-van-de-week', onder: ['ontdek'], titel: () => bron()?.haal().week.maker.naam });
 registerSheetRefresh('makerWeek', zetPosters);   // de poster van een genoemde film is binnen
 registerActions({
   makerWeek: () => show({ k: 'makerWeek' }),

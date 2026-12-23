@@ -2,6 +2,7 @@
 // Houdt rekening met de schakelaars in Instellingen en met 'Beweging verminderen'.
 import { FEEDBACK } from './config.js';
 import { getSetting } from '../settings.js';
+import { isNative } from '../platform.js';
 
 const anims = new Map();
 const geluiden = new Map();
@@ -12,24 +13,27 @@ export const onAnim = (naam, fn) => { anims.set(naam, fn); };
 
 const minderBeweging = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Safari op het web kan niet trillen: daar mislukte het elke keer, met een fout in de console. */
+const kanTrillen = () => isNative() || 'vibrate' in navigator;
 async function tril(soort) {
+  if (!kanTrillen()) return;
   try {
     if (!haptics) haptics = await import('@capacitor/haptics');
     const { Haptics, ImpactStyle, NotificationType } = haptics;
     // selectionChanged doet (web én iOS) niets zonder eerst selectionStart: één keer starten, daarna blijft hij klaar
-    if (soort === 'selectie') { if (!selectieKlaar) { await Haptics.selectionStart(); selectieKlaar = true; } return Haptics.selectionChanged(); }
-    if (soort === 'gelukt') return Haptics.notification({ type: NotificationType.Success });
-    if (soort === 'waarschuwing') return Haptics.notification({ type: NotificationType.Warning });
-    if (soort === 'fout') return Haptics.notification({ type: NotificationType.Error });
+    if (soort === 'selectie') { if (!selectieKlaar) { await Haptics.selectionStart(); selectieKlaar = true; } return await Haptics.selectionChanged(); }
+    if (soort === 'gelukt') return await Haptics.notification({ type: NotificationType.Success });
+    if (soort === 'waarschuwing') return await Haptics.notification({ type: NotificationType.Warning });
+    if (soort === 'fout') return await Haptics.notification({ type: NotificationType.Error });
     const stijl = { licht: ImpactStyle.Light, middel: ImpactStyle.Medium, zwaar: ImpactStyle.Heavy }[soort] || ImpactStyle.Light;
-    return Haptics.impact({ style: stijl });
+    return await Haptics.impact({ style: stijl });
   } catch (e) { /* trillen kan niet op dit toestel */ }
 }
 
 function speel(bestand) {
   try {
     let a = geluiden.get(bestand);
-    if (!a) { a = new Audio('sounds/' + bestand); geluiden.set(bestand, a); }
+    if (!a) { a = new Audio('/sounds/' + bestand); geluiden.set(bestand, a); }
     a.currentTime = 0; a.play().catch(() => {});
   } catch (e) {}
 }

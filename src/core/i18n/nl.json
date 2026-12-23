@@ -62,7 +62,11 @@
       "YU": "Joegoslavië"
     },
     "tmdbUit": "Filmgegevens zijn op dit moment niet beschikbaar. Je eigen films en cijfers blijven gewoon staan.",
-    "werkBij": "Er is een nieuwe versie. Werk de app bij om alles te kunnen blijven gebruiken."
+    "werkBij": "Er is een nieuwe versie. Werk de app bij om alles te kunnen blijven gebruiken.",
+    "geenPagina": "Niet gevonden",
+    "geenPaginaKop": "Deze pagina bestaat niet",
+    "geenPaginaUitleg": "Misschien klopt de link niet, of is de pagina weggehaald.",
+    "naarStart": "Naar Start"
   },
   "tab": {
     "zoek": "Start",

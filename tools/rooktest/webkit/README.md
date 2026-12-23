@@ -48,6 +48,18 @@ De scenario's staan bovenaan `stappen.mjs`:
 | `sync` | De sync met een grote bibliotheek: versturen na de import, de koude start, en vijf keer een cijfer aanpassen (haperingen, en hoeveel records elke ronde van IndexedDB leest: `recordsGelezen`) |
 | `opstart` | De eerste 30 seconden na het openen, terwijl je meteen tikt en typt: de opstartmeting van de app (`flags.meten`, zie `core/meting`) met haperingen en het werk dat toen liep, en per tik hoe laat de app eraan toekwam (`tikken`: `teLaat`, `totBeeld`) |
 
+## Twee tabbladen in de motor van Safari
+
+```bash
+node tools/rooktest/webkit/twee.mjs http://localhost:5173/
+```
+
+Dit opent twee pagina's die dezelfde opslag delen, zoals twee tabbladen in Safari, en kijkt of ze niets van elkaar kwijtraken en elkaar
+bijwerken. Het duurt ongeveer 15 seconden en bouwt het programma (`twee.swift`) zelf; daar is Xcode voor nodig. Alle situaties, ook met een
+account en een telefoon, staan in `../tabbladen.mjs` (Chrome).
+
+`adressen.mjs` werkt net zo, en kijkt naar de adressen en de terugknop (alle situaties: `../adressen.mjs`). Het gedeelde deel staat in `draai.mjs`.
+
 ## Uitkomsten lezen
 
 - `vast` geeft aan hoe lang de pagina vastzat. Elke 20 ms tikt er een klok; een tik die meer dan 50 ms te laat komt, is een hapering.

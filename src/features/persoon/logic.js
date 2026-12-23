@@ -39,14 +39,24 @@ export function myFilmsWith(pid) {
   return out.sort((a, b) => (b.d.rating || 0) - (a.d.rating || 0));
 }
 
-/** Pasfoto uit de cast/regie van films die we al kennen, anders die bij je favoriete makers ('' als onbekend). */
-export function photoOf(pid) {
+/** Zoek iets over deze persoon in de films die we al kennen: uit de regie (veld r) of de cast (veld c). '' als het nergens staat. */
+function uitFilms(pid, r, c) {
   for (const m of META.values()) {
     if (!m.full) continue;
-    const p = m.dir.find(x => x[0] === pid); if (p && p[2]) return p[2];
-    const c = m.cast.find(x => x[0] === pid); if (c && c[3]) return c[3];
+    const v = m.dir.find(x => x[0] === pid)?.[r] || m.cast.find(x => x[0] === pid)?.[c]; if (v) return v;
   }
-  return likes().find(x => x.id === pid)?.ph || '';
+  return '';
+}
+/** Pasfoto uit films die we al kennen, anders die bij je favoriete makers ('' als onbekend). */
+export const photoOf = pid => uitFilms(pid, 2, 3) || likes().find(x => x.id === pid)?.ph || '';
+/** De naam bij een id ('' als onbekend: dan haalt laadNaam hem op). */
+export const naamVan = pid => likes().find(x => x.id === pid)?.name || uitFilms(pid, 1, 1);
+/** Naam en foto bij TMDB halen voor een scherm dat via een link openging. klaar() als er iets te tekenen is. */
+export async function laadNaam(desc, klaar) {
+  if (!T.key || T.bad) return;
+  try { const j = await tmdb('/person/' + desc.id, {}); desc.name = j.name || ''; desc.ph ||= j.profile_path || '' }
+  catch (e) { if (e.auth) return keyBad(); if (e.tijdelijk || e.uit) return; desc.onbekend = true }   // tijdelijk: later opnieuw openen kan altijd
+  klaar();
 }
 
 // andere films van deze persoon (TMDB), per persoon één keer per sessie

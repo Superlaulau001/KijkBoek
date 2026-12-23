@@ -3,10 +3,9 @@
   "short_name": "__APP_NAME__",
   "description": "Je eigen filmlogboek met cijfers, reviews en kijklijst.",
   "lang": "nl",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#050A2E",
   "theme_color": "#050A2E",
   "icons": [

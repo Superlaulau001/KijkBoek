@@ -11,14 +11,19 @@ import en from './en.json' with { type: 'json' };
 import { viewSearch, renderResults, syncBack, brDone, kijkOnderaan } from './screen.js';
 import { drawFCats, drawFPick } from './sheets.js';
 import { soonDateOf, hasServices, voorlaadSuggesties, resetQuery } from './logic.js';
+import { activeChips } from './filters.js';
 import { $ } from '../../core/dom.js';
 import './actions.js';
 
 addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
 // bij openen van Zoeken alle suggesties alvast ophalen, zodat elke tik direct is
 // reset: na 2 minuten weg begint Zoeken leeg (geen filter, geen zoekterm), zie core/tabstand.js
-const beginStand = () => { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = '' };
-registerTab({ id: 'browse', view: (...a) => { voorlaadSuggesties(brDone); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30 });
+const zetStand = s => { S.flt = s?.flt || {}; resetQuery(); S.q = s?.q || ''; const q = $('#q'); if (q) q.value = S.q };
+const beginStand = () => zetStand(null);
+// website: wat je typte of koos hoort bij de geschiedenis, maar staat nooit in het adres. De terugknop haalt het weg
+const neemStand = () => (S.q || activeChips().length ? { q: S.q, flt: S.flt } : null);
+registerTab({ id: 'browse', view: (...a) => { voorlaadSuggesties(brDone); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30,
+  adres: { pad: 'zoeken', titel: () => t('tab.browse'), stand: { neem: neemStand, zet: zetStand } } });
 // bijna onderaan de films bij een filter: de volgende komen er vanzelf bij
 document.addEventListener('scroll', e => { if (e.target.id === 'scroller') kijkOnderaan() }, { capture: true, passive: true });
 registerSheet('fcats', drawFCats);

@@ -58,11 +58,20 @@ export function verwerkt(stand) { achter.delete(stand); if (lees() === stand) ge
 
 /** Het slot vasthouden tot `werk` klaar is, of tot de browser dit tabblad stilzet: anders wachten de andere daarop zolang het stilstaat. */
 const vast = werk => (isStil() ? null : new Promise(los => { const af = opStil(los, { eenmalig: true }); werk.then(los, los).finally(af) }));
-/** fn() als geen ander tabblad ermee bezig is. Duurt dat te lang, of kent de browser geen Web Locks, dan gewoon doen. */
-export function omDeBeurt(fn, hooguit = BEURT.ms) {
+/**
+ * fn() als geen ander tabblad ermee bezig is. Duurt dat te lang, of kent de browser geen Web Locks, dan gewoon doen.
+ * Zet de browser dit tabblad stil terwijl het nog in de rij staat, dan gaat het eruit, en weer erin als het loopt: anders kreeg het de beurt
+ * zonder er iets mee te kunnen doen, en wachtten de andere tabbladen daar bij elke sync en bij het inloggen op (zo lang als `hooguit`).
+ */
+export async function omDeBeurt(fn, hooguit = BEURT.ms) {
   const slot = meerTabbladen() && globalThis.navigator?.locks;
   if (!slot) return fn();
-  const stop = new AbortController(), klok = setTimeout(() => stop.abort(), hooguit); let werk = null;
-  return slot.request(SLOT, { signal: stop.signal }, () => { clearTimeout(klok); werk = new Promise(alsWakker).then(fn); return vast(werk) })
-    .catch(() => { clearTimeout(klok); werk = werk || fn() }).then(() => werk);
+  let werk = null, eruit;
+  do {
+    await new Promise(alsWakker); eruit = false;
+    const stop = new AbortController(), klok = setTimeout(() => stop.abort(), hooguit), af = opStil(() => { eruit = true; stop.abort() }, { eenmalig: true });
+    await slot.request(SLOT, { signal: stop.signal }, () => { clearTimeout(klok); af(); werk = new Promise(alsWakker).then(fn); return vast(werk) }).catch(() => {});
+    clearTimeout(klok); af();
+  } while (eruit && !werk);
+  return werk || fn();
 }

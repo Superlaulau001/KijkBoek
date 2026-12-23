@@ -5,7 +5,8 @@ import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker, vraagZeker } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
-import { opPoort, bijUitloggen } from '../../core/sessie.js';
+import { opPoort, poortDicht, bijUitloggen } from '../../core/sessie.js';
+import { registerLaag, genavigeerd } from '../../core/router.js';
 import { topS, keepTop, closeSheet, sluitLagen } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
@@ -23,8 +24,9 @@ addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 function naarScherm(s) {
   if (!SCHERMEN.includes(s)) return;
   const { email } = formulier(); if (email !== undefined) P.email = email.trim();   // al getypt: niet nog een keer hoeven doen
-  kiesScherm(s); tekenPoort();
+  kiesScherm(s); tekenPoort(); genavigeerd();
 }
+const dicht = () => { const was = sluitPrivacy(); if (was) genavigeerd(); return was };
 
 async function opVersturen(e) {
   e.preventDefault();
@@ -36,12 +38,16 @@ async function opVersturen(e) {
   if (r.herteken) tekenPoort();
   if (r.fout) { feedback('fout'); return zetFout(r.fout) }
   if (r.naar) return naarScherm(r.naar);
-  if (r.klaar) { feedback('ingelogd'); kiesScherm('inloggen'); sluitPoort() }
+  if (r.klaar) { feedback('ingelogd'); kiesScherm('inloggen'); sluitPoort(); poortDicht() }
 }
 
 if (flags.accounts) {
   opPoort(() => { sluitLagen(); closeSheet(); beginPoort(); tekenPoort() });
   bijUitloggen(() => legKlaar(null));
+  // de terugknop van de browser: van 'Account maken' terug naar inloggen, en het privacybeleid dicht (op de poort of in Instellingen)
+  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== 'inloggen', sluit: () => naarScherm('inloggen') });
+  registerLaag('poort-privacy', { poort: true, open: () => P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
+  registerLaag('privacy', { open: () => !P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
   $('#poort').addEventListener('submit', opVersturen);
   registerAttrs({ poort: (b, e, v) => naarScherm(v) });
@@ -79,8 +85,8 @@ if (flags.accounts) {
       await gooiGeweigerdWeg();
       hertekenInstellingen(); toast(t('account.geweigerdWeggegooid'));
     },
-    poortPrivacy: toonPrivacy,
-    poortPrivacyDicht: sluitPrivacy,
+    poortPrivacy() { toonPrivacy(); genavigeerd() },
+    poortPrivacyDicht: dicht,
     async uitloggen() {
       if (watLoopt()) return;   // twee keer tikken: één keer uitloggen
       const desc = topS(), toch = !!(desc && desc.uitWaarschuwing);
@@ -92,6 +98,6 @@ if (flags.accounts) {
     }
   });
   // het privacybeleid ligt over alles heen: Escape sluit dat, en niet het venster eronder
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sluitPrivacy()) { e.preventDefault(); e.stopPropagation() } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dicht()) { e.preventDefault(); e.stopPropagation() } }, true);
   registerSettingsPart('acties', accountBlok); registerSettingsPart('over', privacyRegel);
 }

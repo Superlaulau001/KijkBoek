@@ -7,6 +7,7 @@ import './styles/base.css';
 import './ui/ui.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './styles/opening.css';
+import { eersteScherm } from './core/adres.js';   // vóór de features: hij wil weten waar je was voordat de inlogpoort alles sluit
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
 import { bewaakOpenen, toonStoring } from './core/storing.js';
@@ -14,10 +15,10 @@ import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
 import { toast } from './core/toast.js';
-import { registerRoute, navigate } from './core/router.js';
+import { registerRoute, navigate, genavigeerd } from './core/router.js';
 import { registerAttrs, listen } from './core/actions.js';
 import { bewaakTikken } from './core/tik.js';
-import { S, render, goTab } from './core/shell.js';
+import { S, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
 import { T } from './core/tmdb/client.js';
@@ -32,6 +33,7 @@ import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
 import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
+import { onthoudenAccount } from './core/auth/index.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { flags } from './flags.js';
 
@@ -50,6 +52,7 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 punt('code geladen');
 startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.size, dom: document.getElementsByTagName('*').length, img: document.images.length }) });
 
+let eerst = null;   // op de website wacht de spoel hier nog even op: het inlogscherm
 /** → '' als alles er staat, of wat er misging (core/storing.js). */
 async function open() {
   let klaar = wacht('opslag');
@@ -59,9 +62,9 @@ async function open() {
   klaar(); klaar = werk('eerste scherm');
   initSheetSwipe();
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
-  render(); orient();
+  eersteScherm(); orient();
   klaar(); punt('eerste scherm');
-  startSessie().catch(e => console.error('Sessie starten mislukt:', e));   // alleen met flags.accounts
+  const sessie = startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
   // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});
@@ -69,6 +72,7 @@ async function open() {
     bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
     bijBijwerken: () => toast(t('ui.werkBij'))
   });
+  if (flags.accounts && !onthoudenAccount()) eerst = sessie;
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.
@@ -77,7 +81,7 @@ async function open() {
 }
 const geopend = bewaakOpenen();   // duurt het te lang of gaat het mis: uitleg en een knop, nooit een spoel die blijft staan
 open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
-  .then(mis => { geopend(mis); sluitOpening() });   // de spoel blijft nog even staan en gaat dan zacht over in de app
+  .then(mis => { geopend(mis); sluitOpening(eerst) });   // de spoel gaat zacht over in de app, of in het inlogscherm
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven

@@ -4,7 +4,7 @@
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
 import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus } from './dom.js';
 import { rijStanden, zetRijen } from './tabstand.js';
-import { getSheet } from './router.js';
+import { getSheet, genavigeerd } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
@@ -107,7 +107,7 @@ export function show(desc, { replace = false, fresh = false } = {}) {
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return closeSheet(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); d.focus?.(); navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return closeSheet(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); d.focus?.(); navAnim('navback'); genavigeerd() }
 
 /** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
@@ -123,6 +123,16 @@ function lukt(d) {
 
 /** Teken het bovenste sheet opnieuw en houd de scrollpositie, ook van de rijen die je opzij schoof. */
 export function keepTop() { const p = $('#panel'), y = p.scrollTop, rijen = rijStanden(p); drawTop(); p.scrollTop = y; zetRijen(rijen, p) }
+
+/** De open vensters van onder naar boven, en ze in één keer goed zetten: de terugknop van de browser (core/adres.js) kan meer stappen tegelijk doen. */
+export const stapel = () => [...stack];
+export function zetStapel(nieuw, { stil = false } = {}) {
+  const d = nieuw[nieuw.length - 1], was = topS(); if (!d) return closeSheet();
+  showHooks.forEach(f => f());
+  const terug = stack.includes(d); if (was) Object.assign(was, { sc: $('#panel').scrollTop, focus: onthoudFocus($('#panel')) });
+  stack = [...nieuw]; drawTop(); stopScroll($('#panel'), plek(d, d.sc)); if (terug) d.focus?.();
+  if (was && was !== d && !stil) navAnim(terug ? 'navback' : 'navin');
+}
 
 /** Na het wegglijden: wat het vegen op het venster zette, weer weg. */
 function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = '' } }

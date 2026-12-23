@@ -1,0 +1,9 @@
+// De pagina 'Fillem komt eraan' op fillem.nl, tot de lancering (docs/plan-website.md, stap 4 en 7). Gewone bestanden: er valt niets te bouwen.
+{
+  "name": "fillem",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./pagina", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "fillem.nl", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

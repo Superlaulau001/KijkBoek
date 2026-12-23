@@ -170,6 +170,11 @@ for (const reserve of [false, true]) describe(reserve ? 'reserve (localStorage)'
     assert.equal((await sloten.query()).held.length, 1); doc.dispatchEvent(new Event('freeze')); await rust(5);
     assert.equal((await sloten.query()).held.length, 0); doc.dispatchEvent(new Event('resume')); verder('af'); assert.equal(await half, 'af');
     await assert.rejects(omDeBeurt(async () => { throw new Error('mis') }), /mis/); assert.equal((await sloten.query()).held.length, 0);
+    // stilgezet terwijl een ander aan de beurt is: uit de rij, anders krijgt hij straks een beurt waar hij niets mee kan
+    let los, gedaan = 0; const ander = sloten.request('kb-sync', () => new Promise(r => { los = r })); await tot(() => los); const rij = omDeBeurt(async () => ++gedaan); await rust(5);
+    assert.equal((await sloten.query()).pending.length, 1); doc.dispatchEvent(new Event('freeze')); await rust(5); los(); await ander; await rust(5);
+    assert.deepEqual([(await sloten.query()).held.length, (await sloten.query()).pending.length, gedaan], [0, 0, 0], 'niet meer in de rij');
+    doc.dispatchEvent(new Event('resume')); assert.equal(await rij, 1, 'weer wakker: één keer');
   });
 
   test('alles wissen in A: ook leeg in B', async () => {

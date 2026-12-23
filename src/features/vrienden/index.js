@@ -7,11 +7,12 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { naar, topS, keepTop, closeSheet, onSheetClose, registerSheetRefresh } from '../../core/sheets.js';
 import { S, buildTab, goTab } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
+import { shareText } from '../../core/share.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewVrienden } from './screen.js';
-import { beginStand } from './delen.js';
+import { beginStand, delen, EERSTE_DEEL } from './delen.js';
 import { bron } from './bron.js';
 import { opnieuw, thuis } from './actions.js';
 import { vergeet as vergeetDemo } from './demo/bron.js';
@@ -34,9 +35,14 @@ bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); ver
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 registerTab({
   id: 'sociaal', order: 40, nav: zichtbaar(), enabled: zichtbaar, view: viewVrienden,
-  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal')
+  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal'),
+  adres: {
+    pad: 'vrienden', veld: 'soc', delen: { act: '', chat: 'chat', groepen: 'groepen', nieuw: 'ongelezen' }, heeft: d => delen().includes(d),
+    titel: d => t(d === EERSTE_DEEL ? 'tab.sociaal' : 'vrienden.deel.' + d)
+  }
 });
-registerSheet('vriend', drawSamen); registerSheet('lijstVan', drawVriendLijst);
+// een vriend staat niet in het adres van de website: zijn id is zijn gebruikersnaam (echt-vormen.js)
+registerSheet('vriend', drawSamen, { id: d => d.naam, van: naam => ({ k: 'vriend', naam }) }); registerSheet('lijstVan', drawVriendLijst);
 // TMDB-gegevens (posters, titels) binnen: opnieuw tekenen
 ['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
 zetKijkt(() => S.tab === 'sociaal' || S.tab === 'profiel' || !!topS());   // je Profiel toont je naam en bio
@@ -51,10 +57,9 @@ registerAttrs({
   pvSort(b, e, v) { const d = topS(); if (d?.k === 'vanVriend') { d.sort = v; d.n = 0; keepTop() } }
 });
 registerActions({
-  invite() {
-    // alleen een link als er een echte is (APP_LINK); anders alleen de tekst
-    if (navigator.share) navigator.share({ title: APP_NAME, text: t('vrienden.uitnodiging', { app: APP_NAME }), ...(APP_LINK ? { url: APP_LINK } : {}) }).catch(() => {});
-    else toast(t('vrienden.uitnodigenBinnenkort'));
+  async invite() {
+    const tekst = t('vrienden.uitnodiging', { app: APP_NAME }) + (APP_LINK ? ' ' + APP_LINK : '');   // alleen een link als er een echte is
+    const r = await shareText(tekst, APP_NAME); if (r === 'gekopieerd' || r === 'mislukt') toast(t('vrienden.uitnodiging' + (r === 'mislukt' ? 'Mislukt' : 'Gekopieerd')));
   },
   pvMeer() { const d = topS(); if (d?.k === 'vanVriend') { d.n = (d.n || EERST) + MEER; keepTop() } }
 });

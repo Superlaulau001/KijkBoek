@@ -157,7 +157,7 @@ proef('Alles wissen in A: ook weg in B, en B zet niets terug', { account: true, 
 });
 
 proef('Terug met de vorige-knop: de pagina klopt met wat er intussen gebeurde', { begin: eenFilm(40) }, async ({ A, B }) => {
-  await B.ev(`location.href='privacy.html'`); await sleep(500); await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.ev(`location.href='/privacy.html'`); await sleep(500); await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
   await B.ev(`history.back()`).catch(() => {}); await B.klaar(); await B.ev(`await tot(()=>film(603)?.cijfer===90)`);
 });
 

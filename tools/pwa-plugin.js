@@ -1,9 +1,9 @@
 // Vite-plugin voor de webversie (PWA):
 // - zet APP_NAME en de Content-Security-Policy in index.html (%APP_NAME%, %CSP%)
-// - maakt manifest.webmanifest uit src/pwa/manifest.template.json
+// - maakt manifest.webmanifest uit src/pwa/manifest.template.json, en _headers met de regels voor de host (Cloudflare)
 // - maakt sw.js uit src/pwa/sw.template.js, met de lijst van gebouwde bestanden
 //   en een VERSIE die automatisch verandert als de inhoud verandert
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { APP_NAME, VERSION } from '../src/app.config.js';
 import { SUPABASE, PROJECTEN } from '../src/core/auth/project.js';
@@ -21,7 +21,8 @@ const PUBLIEK = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/tmdb.svg',
-  'privacy.html'   // te lezen vóór het inloggen en in Instellingen
+  'privacy.html',   // te lezen vóór het inloggen en in Instellingen
+  'privacy.js'
 ];
 
 // de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)
@@ -50,6 +51,30 @@ export function csp(dev = false) {
   ].join('; ');
 }
 
+/**
+ * _headers: regels die Cloudflare bij elk bestand meestuurt (docs/plan-website.md, stap 4). Dezelfde beveiligingsregels als in index.html, plus wat in
+ * een meta-tag niet kan: andere sites mogen ons niet in een kader zetten (onze eigen site wel: het inlogscherm toont zo het privacybeleid).
+ * no-transform: Cloudflare mag niets aan een pagina toevoegen, zoals een bezoekersteller. Het zet ook inpakken uit; daarom geldt het niet voor
+ * /assets, waar de grote bestanden staan.
+ */
+export const hostRegels = () => `# Gemaakt door tools/pwa-plugin.js: pas het daar aan.
+/*
+  Content-Security-Policy: ${csp()}; frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+`;
+
+/** Het eerste woord van elk adres van de app, uit de registraties van de schermen (adres: { pad: 'film' }, zie src/core/router.js). */
+export function appPaden(map = new URL('src/features/', root)) {
+  const js = readdirSync(map, { recursive: true }).filter(f => f.endsWith('.js')).map(f => readFileSync(new URL(f, map), 'utf8')).join('\n');
+  return [...new Set(['', 'index.html', ...[...js.matchAll(/\bpad: '([a-z-]*)'/g)].map(m => m[1])])].sort();
+}
 const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
 
 export default function pwaPlugin() {
@@ -68,6 +93,7 @@ export default function pwaPlugin() {
       const publiek = PUBLIEK;
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
+      this.emitFile({ type: 'asset', fileName: '_headers', source: hostRegels() });   // na de lijst: de host serveert hem niet, dus de service worker mag hem niet zoeken
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)
       const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...publiek])];
       // hash over de inhoud van alle gebouwde bestanden: andere inhoud = nieuwe versie
@@ -79,6 +105,7 @@ export default function pwaPlugin() {
       const sw = read('src/pwa/sw.template.js')
         .replace('__VERSIE__', JSON.stringify(versie))
         .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2))
+        .replace('__PADEN__', JSON.stringify(appPaden()))
         .replace('__POSTERBAKKEN__', posterbakken());
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
     }

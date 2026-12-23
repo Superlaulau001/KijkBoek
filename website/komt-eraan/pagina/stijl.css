@@ -1,0 +1,17 @@
+/* Dezelfde kleuren als de app (src/styles/tokens.css); test/website.test.js vergelijkt ze. */
+@font-face { font-family: Jost; src: url(/jost.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --kleur-achtergrond: #050A2E; --kleur-tekst: #EEF2FF; --kleur-tekst-zacht: #9DACE3; --kleur-accent: #86A8FF; }
+* { box-sizing: border-box; }
+html { background: var(--kleur-achtergrond); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; color: var(--kleur-tekst); font: 1.125rem/1.5 Jost, Futura, system-ui, sans-serif; }
+main { max-width: 30rem; padding: 2rem 1.25rem; text-align: center; }
+img { display: block; margin: 0 auto 1.5rem; border-radius: 22%; }
+h1 { margin: 0 0 .75rem; font-weight: 600; font-size: clamp(1.875rem, 8vw, 2.5rem); line-height: 1.15; text-wrap: balance; }
+p { margin: 0 0 .75rem; text-wrap: balance; }
+.zacht { color: var(--kleur-tekst-zacht); }
+a { display: inline-block; padding: .625rem 1rem; color: var(--kleur-accent); }
+a:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 2px; border-radius: 8px; }
+/* de naam zoals in de app: de twee l'en zijn een pauzeteken (.naambalk in src/ui/ui.css) */
+.naam { white-space: nowrap; }
+.naam i { display: inline-block; width: .23em; height: .77em; margin-left: .08em; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
+.naam i + i { margin: 0 .11em 0 .15em; }
