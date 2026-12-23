@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 const sheet = { hidden: true }, doc = globalThis.document = Object.assign(new EventTarget(), { querySelector: () => sheet });
 mock.timers.enable({ apis: ['setInterval', 'Date'], now: 1e12 });
-const { zodraVrij, bezigMet, VRIJ } = await import('../src/core/rust.js'), { registerLaag } = await import('../src/core/router.js');
+const { zodraVrij, bezigMet, opKomtTerug, VRIJ } = await import('../src/core/rust.js'), { registerLaag } = await import('../src/core/router.js');
 const doe = soort => doc.dispatchEvent(new Event(soort)), tel = opties => { const uit = { n: 0 }; zodraVrij(() => { uit.n++ }, opties); return uit };
 const wacht = ms => mock.timers.tick(ms);
 
@@ -14,6 +14,17 @@ test('je typt: pas als je even stopt, en dan maar één keer', () => {
   doe('input'); const a = tel(), haast = tel({ haast: true });
   wacht(VRIJ.letter - 1000); doe('input'); wacht(VRIJ.letter - 1000); assert.deepEqual([a.n, haast.n], [0, 0], 'ook met haast: anders is weg wat je typte');
   wacht(2000); assert.deepEqual([a.n, haast.n], [1, 1]); wacht(60e3); assert.equal(a.n, 1);
+});
+
+test('er staat nog iets half getypt, en je denkt na of zoekt je code op: wachten, behalve met haast', () => {
+  doc.activeElement = { tagName: 'TEXTAREA', value: 'Mooi, maar' }; const a = tel(); assert.equal(tel({ haast: true }).n, 1); wacht(60 * 60e3); assert.equal(a.n, 0);
+  doc.activeElement.value = ''; wacht(1000); assert.equal(a.n, 1); doc.activeElement = { tagName: 'BUTTON', value: 'x' }; assert.equal(tel().n, 1, 'een knop is geen tekst');
+  doc.activeElement = { tagName: 'INPUT', type: 'search', value: 'jaws' }; assert.equal(tel().n, 1, 'een zoekwoord staat er na het laden weer');
+});
+
+test('een film staat open: die komt na het laden vanzelf terug, dus wachten hoeft niet. Wel als je er iets in invulde', () => {
+  const veld = { value: '', defaultValue: '' }; let terug = false; doc.querySelectorAll = () => [veld]; opKomtTerug(() => terug); sheet.hidden = false;
+  const a = tel(); wacht(1000); assert.equal(a.n, 0, 'een venster dat niet terugkomt'); terug = true; veld.value = 'half'; wacht(1000); assert.equal(a.n, 0); veld.value = ''; wacht(1000); assert.equal(a.n, 1); sheet.hidden = true; terug = false;
 });
 
 test('een tik, een toets of scrollen: heel even wachten, dan staat wat je deed ook op het toestel', () => {

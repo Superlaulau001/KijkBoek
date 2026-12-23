@@ -37,4 +37,8 @@ A('', 'herlaad'); A('ook als je hem opnieuw opent', BLAD, ['Fillem is closed for
 A('', vlag({ naam: 'appDicht', aan: true, waarde: '1.0' }) + ';' + terugKomen); A('', 'wacht');
 A('is deze versie wel goed, dan gaat hij vanzelf weer open', `await tot(()=>$('#p-form'));return [!!$('#poort .welkom'),__open>0]`, [false, true]);
 A('geen fouten bij de noodknop', FOUTEN, []);
+// Een te oude app (min_versie): wie nog moet inloggen, moet het ook zien, en lang genoeg om het te lezen
+A('', vlag({ naam: 'min_versie', aan: true, waarde: '999.0' })); A('', 'herlaad');
+A('een te oude app: de balk staat over het inlogscherm heen en blijft staan', `await tot(()=>$('.update')&&$('#p-form')&&!$('#intro'));await w(4500);const k=$('.usluit'),r=k.getBoundingClientRect();return [$('.update span').textContent,k.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))]`, ['A new version is available. Please update the app to keep using everything.', true]);
+A('wegklikken kan, en dan blijft hij weg, ook als je later terugkomt', `click('.usluit');const t=Date.now;Date.now=()=>t()+11*60e3;${terugKomen};await w(700);return !!$('.update')`, false);
 draai();

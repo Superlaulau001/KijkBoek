@@ -123,7 +123,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Lijsten (discover, trending) met een `Cache-Control`-header vanaf de functie, zodat de app ze zelf ook even bewaart (nu: 15 minuten in het geheugen van de app, 6 uur in `tmdb_cache`). Pas zinvol als we meten dat het nodig is (`tmdb_teller`).
 - Noodknop: eigen records houden hun TMDB-titels (`films.t`, lijstfilms, namen van makers). Staat de noodknop lang aan, dan die ook leegmaken of vervangen door 'Onbekende film'. Nu bewust niet: de knop is voor een noodgeval, en eigen gegevens wissen is lastig terug te draaien.
 - Na de noodknop blijven posters die al op het scherm staan zichtbaar tot het volgende scherm; eventueel meteen opnieuw tekenen.
-- `min_versie` toont nu alleen een melding (toast). In de ontwerpfase een echt scherm met een knop naar de App Store.
+- `min_versie` toont een balk die je kunt wegklikken (`core/nieuweversie.js`). De knop naar de App Store komt erin zodra `APP_STORE` is ingevuld. Mag een te oude app echt niet meer open, dan is er `appDicht`.
 
 
 ## Website (wens, 11 december)

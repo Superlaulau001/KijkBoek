@@ -55,6 +55,14 @@ test('appDicht, de noodknop van de iOS-app: met een versie alleen voor apps die 
   assert.equal(O.moetDicht([], '13.20'), false); delete globalThis.Capacitor; assert.equal(dicht('13.20', true, null), false, 'de website merkt er niets van');
 });
 
+test('de noodknop van de website is weer uit, met de goede versie erbij: alleen een oudere website moet de nieuwste ophalen', () => {
+  const goed = (versie, aan, waarde) => O.goedeVersie([{ naam: 'websiteDicht', aan, waarde }], versie);
+  assert.deepEqual([goed('13.17', false, ' 13.20 '), goed('13.20', false, '13.20'), goed('14.0', false, '13.20')], ['13.20', '', '']);
+  assert.equal(goed('13.17', true, '13.20'), '', 'nog dicht: dan het blad'); for (const raar of [null, '', '13,20', 'nieuwste']) assert.equal(goed('13.17', false, raar), '', 'een typefout doet niets: ' + raar);
+  for (const rijen of [null, [], [null], [{ naam: 'min_versie', aan: false, waarde: '99.0' }]]) assert.equal(O.goedeVersie(rijen, '13.17'), '');
+  globalThis.Capacitor = { isNativePlatform: () => true }; assert.equal(goed('13.17', false, '13.20'), '', 'de iOS-app haalt zijn versie uit de App Store'); delete globalThis.Capacitor;
+});
+
 test('verouderd en moetBijwerken', () => {
   assert.equal(O.verouderd('10.21', '10.3'), false);
   assert.equal(O.verouderd('10.21', '10.22'), true);

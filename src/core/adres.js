@@ -20,6 +20,7 @@ import { onthoudenAccount } from './auth/index.js';
 import { opPoort, poortOpen } from './sessie.js';
 import { hervatBezoek, isBezoeker } from './bezoek.js';
 import { opAchtergrond } from './levensloop.js';
+import { opKomtTerug } from './rust.js';
 import { registerActions } from './actions.js';
 import { openOnbekend } from '../ui/onbekend.js';
 import { FILTER, ONBEKEND, EERSTE_TAB, adresVan, adresVanKnop, echt, isLos, laagVan, plekVan, sleutel, sleutels, stapVoor, titelVan, vraagtAccount } from './adressen.js';
@@ -177,7 +178,7 @@ export function eersteScherm() {
   // niet ingelogd en ook niet aan het rondkijken: eerst de inlogpoort. Een link naar iets dat zonder account mag, gaat meteen open
   if (flags.accounts && !onthoudenAccount() && !hervatBezoek(location.pathname !== '/' && !vraagtAccount(hier.plek))) { straks = zonderPoort(hier.plek); render() }
   else pasToe(hier.plek, { y: hier.y, sc: s?.sc, eerste: true, stil: true });
-  opNavigatie(bij); onRender(bij); onShow(bij); onSheetClose(bij);
+  opNavigatie(bij); onRender(bij); onShow(bij); onSheetClose(bij); opKomtTerug(() => stapel().every(d => sheetAdressen().has(d.k)));
   onMetaChange(toonTitel); store.subscribe(toonTitel);   // de titel van een film komt soms pas later
   opAchtergrond(() => { onthoudPlek(); schrijf() });      // ook bij verversen: dan staat straks alles weer op dezelfde hoogte
   addEventListener('popstate', opPop);

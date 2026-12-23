@@ -47,6 +47,14 @@ test('dicht: het blad staat er meteen, en zodra de knop weer uit is laadt de web
   vol = false; await terugInBeeld(); assert.equal(geladen, 1); assert.deepEqual(bewaardeRijen(), [rij(false)]);
 });
 
+test('de knop is weer uit met de goede versie erbij: wie nog een oudere heeft, haalt één keer de nieuwste op. Staat die nog niet online, dan geen kringetje', async () => {
+  const echt = globalThis.fetch; globalThis.fetch = async () => ({ ok: true });
+  try {
+    server = [rij(false, '999.0')]; await haalVlaggen({ bijOud: D.gaVerversen }); await na(5e3); assert.equal(geladen, 1);
+    await haalVlaggen({ bijOud: D.gaVerversen }); await na(5e3); assert.equal(geladen, 1, 'na het laden is het nog steeds de oude'); server = [rij(false, '1.0')]; await haalVlaggen({ bijOud: D.gaVerversen }); await na(5e3); assert.equal(geladen, 1, 'deze is nieuw genoeg');
+  } finally { globalThis.fetch = echt }
+});
+
 test('iOS-app: een te oude app gaat dicht, ook tijdens het gebruik, en vanzelf weer open als de rij weg is', async () => {
   iosApp(); server = [appRij(true, '999.0')]; await haalVlaggen({ bijDicht: D.gaDicht }); assert.deepEqual([geladen, getekend], [1, 0]);
   await D.blijfDicht(); assert.deepEqual([geladen, getekend, D.isDicht()], [1, 1, true], 'na het laden: het blad');

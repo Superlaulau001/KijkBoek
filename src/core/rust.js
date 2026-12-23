@@ -27,14 +27,21 @@ for (const soort of ['input', 'pointerdown', 'wheel', 'keydown']) {
 const werk = [];
 /** fn() → true zolang er iets loopt dat niet halverwege mag stoppen, zoals een import. */
 export const bezigMet = fn => { werk.push(fn) };
-const vensterOpen = () => !$('#sheet').hidden || [...lagen().values()].some(l => l.open());
+let komtTerug = () => false;
+/** fn() → komen de open vensters na het laden vanzelf terug? Dat kan alleen op de website (core/adres.js). */
+export const opKomtTerug = fn => { komtTerug = fn };
+const ingevuld = () => [...document.querySelectorAll('#panel input,#panel textarea')].some(e => e.value !== e.defaultValue);
+/** Een venster dat na het laden weg zou zijn, of waar je iets in hebt ingevuld. Een film of een maker komt gewoon terug: die mag open blijven staan. */
+const vensterOpen = () => (!$('#sheet').hidden && (!komtTerug() || ingevuld())) || [...lagen().values()].some(l => l.open());
+/** Er staat nog iets in het vak waar je in typt: ook als je even nadenkt, of je code in je mail opzoekt. Een zoekwoord komt na het laden terug. */
+const halfGetypt = () => { const a = document.activeElement; return !!a?.value && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'search' };
 
 /**
- * fn() zodra je niets aan het doen bent: niet aan het typen, geen venster open en er loopt niets. Is dat nu al zo, dan meteen.
+ * fn() zodra je niets aan het doen bent: niet aan het typen, geen venster open dat je kwijt zou zijn, en er loopt niets. Is dat nu al zo, dan meteen.
  * haast = voor een noodgeval: wachten tot je niet meer typt is genoeg. (Het scherm waar je was, komt na het laden terug: core/adres.js.)
  */
 export function zodraVrij(fn, { haast = false } = {}) {
-  const vrij = () => Date.now() - letter >= VRIJ.letter && Date.now() - tik >= VRIJ.tik && (haast || !(vensterOpen() || werk.some(f => f())));
+  const vrij = () => Date.now() - letter >= VRIJ.letter && Date.now() - tik >= VRIJ.tik && (haast || !(vensterOpen() || halfGetypt() || werk.some(f => f())));
   if (vrij()) return fn();
   const klok = setInterval(() => { if (vrij()) { clearInterval(klok); fn() } }, 1000);
 }

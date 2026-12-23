@@ -51,6 +51,13 @@ export const moetBijwerken = (rijen, versie = VERSION) => {
   return !!(r && r.aan === true && verouderd(versie, r.waarde));
 };
 
+/** Na een reparatie staat websiteDicht weer uit, met in waarde de eerste goede versie. Is deze website ouder (de browser had hem nog bewaard), dan moet hij de
+ *  nieuwste ophalen (core/dicht.js). → die goede versie, of '' */
+export function goedeVersie(rijen, versie = VERSION) {
+  const r = isNative() || !Array.isArray(rijen) ? null : rijen.find(x => x?.naam === 'websiteDicht' && x.aan === false), grens = String(r?.waarde ?? '').trim();
+  return verouderd(versie, grens) ? grens : '';
+}
+
 /** Moet Fillem hier dicht? websiteDicht voor de website, appDicht voor de iOS-app (core/dicht.js). */
 export const moetDicht = (rijen, versie = VERSION) => pasToe(rijen, {}, STANDAARD, versie)[isNative() ? 'appDicht' : 'websiteDicht'] === true;
 
@@ -69,9 +76,9 @@ pasToe(bewaardeRijen());
 
 /**
  * Nieuwe waarden ophalen (alleen met accounts: dan is er een Supabase-client; app_vlaggen mag ook zonder inloggen).
- * bijTmdbUit(), bijDicht(): die noodknop staat (nu) aan. bijBijwerken(): deze versie is te oud. → de rijen, of null (offline e.d.)
+ * bijTmdbUit(), bijDicht(): die noodknop staat (nu) aan. bijBijwerken(): deze versie is te oud. bijOud(versie): zie goedeVersie. → de rijen, of null (offline e.d.)
  */
-export async function haalVlaggen({ bijTmdbUit, bijDicht, bijBijwerken } = {}) {
+export async function haalVlaggen({ bijTmdbUit, bijDicht, bijBijwerken, bijOud } = {}) {
   if (!flags.accounts) return null;
   let rijen;
   try { rijen = await (await supabase()).leesVlaggen() } catch (e) { rijen = null }
@@ -83,5 +90,6 @@ export async function haalVlaggen({ bijTmdbUit, bijDicht, bijBijwerken } = {}) {
   if (aan('tmdbUit') && bijTmdbUit) bijTmdbUit();
   if (moetDicht(rijen) && bijDicht) bijDicht();
   if (moetBijwerken(rijen) && bijBijwerken) bijBijwerken();
+  if (goedeVersie(rijen) && bijOud) bijOud(goedeVersie(rijen));
   return rijen;
 }

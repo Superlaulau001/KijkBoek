@@ -37,8 +37,10 @@ import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
 import { isBezoeker } from './core/bezoek.js';
+import { isNative } from './core/platform.js';
 import { haalVlaggen } from './core/opafstand.js';
-import { isDicht, blijfDicht, gaDicht, bewaakVlaggen } from './core/dicht.js';
+import { isDicht, blijfDicht, gaDicht, gaVerversen, bewaakVlaggen } from './core/dicht.js';
+import { toonWerkBij } from './core/nieuweversie.js';
 import { flags } from './flags.js';
 
 meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
@@ -69,12 +71,13 @@ async function open() {
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   eersteScherm(); orient();
   klaar(); punt('eerste scherm');
-  const sessie = startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
+  // alleen met flags.accounts. Zonder account kun je zonder de inlogcode niets: dan → 'openen', met uitleg en een knop
+  const sessie = startSessie().catch(e => { console.error('Sessie starten mislukt:', e); return onthoudenAccount() || isBezoeker() ? '' : 'openen' }).then(mis => { genavigeerd(); return mis });
   // vlaggen op afstand (alleen met flags.accounts): de noodknoppen meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});
-  const seintjes = { bijDicht: gaDicht, bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) } };
-  haalVlaggen({ ...seintjes, bijBijwerken: () => toast(t('ui.werkBij')) }); bewaakVlaggen(seintjes);
+  const seintjes = { bijDicht: gaDicht, bijOud: gaVerversen, ...(isNative() && { bijBijwerken: toonWerkBij }), bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) } };
+  haalVlaggen({ bijBijwerken: () => toast(t('ui.werkBij')), ...seintjes }); bewaakVlaggen(seintjes);   // op de website is het bij het openen genoeg
   if (flags.accounts && !onthoudenAccount() && !isBezoeker()) eerst = sessie;
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
@@ -84,7 +87,7 @@ async function open() {
 }
 const geopend = bewaakOpenen();   // duurt het te lang of gaat het mis: uitleg en een knop, nooit een spoel die blijft staan
 open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
-  .then(mis => { geopend(mis); sluitOpening(eerst) });   // de spoel gaat zacht over in de app, of in het inlogscherm
+  .then(mis => { geopend(mis); sluitOpening(eerst); return eerst }).then(mis => { if (mis) toonStoring(mis) });   // de spoel gaat zacht over in de app, of in het inlogscherm
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven

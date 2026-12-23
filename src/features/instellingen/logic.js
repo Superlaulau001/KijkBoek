@@ -7,6 +7,7 @@ import { SERV, provList, provKey, toggleServ } from '../../core/diensten.js';
 import { cacheSet } from '../../core/cache.js';
 import { screenInfo } from '../../core/viewport.js';
 import { getSetting, setSetting, regio } from '../../core/settings.js';
+import { bezigMet } from '../../core/rust.js';
 import { t, deviceLang, locale, landNaam } from '../../core/i18n/index.js';
 
 const parts = { rijen: [], acties: [], over: [] };
@@ -21,6 +22,7 @@ export const settingsParts = (slot, desc) => parts[slot].map(f => f(desc)).join(
 let loopt = '';
 /** Wat er nu loopt en even kan duren ('wissen', 'uitloggen', 'downloaden', 'verwijderen'), of ''. Zo lang doen die knoppen niets (dubbel). */
 export const watLoopt = () => loopt;
+bezigMet(watLoopt);
 /** doe() uitvoeren met 'Bezig…' op de knop. teken() maakt het scherm opnieuw, ervoor en erna. Loopt er al iets: niets doen (undefined). */
 export async function metBezig(wat, teken, doe) {
   if (loopt) return;
