@@ -52,18 +52,19 @@ button.foto:focus-visible { outline-offset: -3px; }
 .pijlen { position: absolute; z-index: 1; top: 18px; right: 0; display: flex; gap: var(--ruimte-2); }
 .pijlen .rond { transition: opacity var(--duur-normaal); } .pijlen [aria-disabled="true"] { opacity: .35; }
 .huis .mkgroot { padding-right: 104px; }
-:is(.huis, .mkmeer) p { margin: 0; } .huis .zacht { margin-top: 4px; }
+.huis p { margin: 0; } .huis .zacht { margin-top: 4px; }
 .mkgroot { margin: 0; font-weight: 600; font-size: 2.125rem; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .huis .mkzin, .makerpagina .mkzin { margin-top: var(--ruimte-3); font-size: var(--tekst-lg); }
 .zacht { color: var(--kleur-tekst-zacht); }
 .mkbeeld { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: var(--kleur-vlak-2); }
 .mkfilm { position: relative; margin-top: 20px; }
 .mkfilm img + img { position: absolute; right: 14px; bottom: -30px; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
-:is(.huis, .mkmeer) h3 { margin: 14px 100px 0 0; font-weight: 600; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.01em; }
-:is(.huis, .mkmeer) .mkvan { margin: 3px 100px 0 0; }
-:is(.huis, .mkmeer) .citaat { margin-top: var(--ruimte-3); font-size: 1.1875rem; line-height: 1.42; }
+.huis h3 { margin: 14px 100px 0 0; font-weight: 600; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.01em; }
+.huis .mkvan { margin: 3px 100px 0 0; }
+.huis .citaat { margin-top: var(--ruimte-3); font-size: 1.1875rem; line-height: 1.42; }
 .huis .mkwanneer { margin-top: var(--ruimte-3); } .mkwanneer .zacht { display: block; margin: 0; }
 .mkknop { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-4); }
+a:is(.btn, .mklink) { text-decoration: none; }
 .mkknop .btn { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; }
 .mkknop .btn:not(.pri), .mkin:not(.pri) { background: var(--kleur-vlak-2); }
 .mkknop :is(.pri, [data-mk-kijk]) { display: flex; align-items: center; justify-content: center; gap: var(--ruimte-2); }
@@ -71,10 +72,6 @@ button.foto:focus-visible { outline-offset: -3px; }
 .mkin { margin-top: 15px; }
 .mkslot { margin: -4px 0 0; }
 .huis .mkniets { margin-top: var(--ruimte-4); }
-
-/* zonder filmhuizen: de andere makers, elk met hun film */
-.mkmeer ul { margin: 0; padding: 0; list-style: none; }
-.mkmeer .mkfilm { margin-top: 0; } .mkmeer li + li { margin-top: 44px; }
 
 /* wat draait er wanneer */
 .mkagenda { margin: -7px 0 0; padding: 0; list-style: none; }

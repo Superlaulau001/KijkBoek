@@ -40,9 +40,8 @@
   "vandaag": "vandaag",
   "wieMaakten": "Wie maakten dit?",
   "zelfFilm": "Zelf een film gemaakt?",
-  "zelfFilmSub": "Stuur hem in. We bekijken alles, ook als het geluid nog niet goed is.",
+  "zelfFilmSub": "Heb je net je eerste film af? Stuur hem in. We bekijken alles, ook als het geluid nog niet goed is.",
   "zelfFilmHuis": "Stuur hem in, dan zoeken we er een zaaltje bij.",
-  "meerMakers": "Meer nieuwe makers",
   "stuurIn": "Stuur je film in",
   "minuten": {
     "one": "{n} minuut",
@@ -51,11 +50,6 @@
   "site": "Kijk op {wie} site",
   "inFilmhuis": "Zie hem in een filmhuis",
   "vragenAan": "Drie vragen aan {naam}",
-  "klas": "De klas van {jaar}",
-  "klasSub": "Elke maandag komt er iemand bij.",
-  "klasFoto": "Klassenfoto van {n} nieuwe makers",
-  "klasTik": "Tik op een gezicht om te zien wie het is.",
-  "maakte": "maakte {film}",
   "jijMaandag": "Volgende maandag jij?",
   "jijMaandagSub": "Heb je net je eerste film af? Stuur hem in. We bekijken alles, ook als het geluid nog niet goed is.",
   "voorbeeldSite": "Voorbeeld: deze site bestaat nog niet",
@@ -64,5 +58,16 @@
   "draaitNiets": "Hier staat nu niets op het programma.",
   "naarSite": "Naar de site van {huis}",
   "vragenKort": "Vragen aan {naam}",
-  "klasKop": "{n} nieuwe makers, {n} eerste films"
+  "wieMee": "Wie deden er mee?",
+  "meerOver": "Meer over {naam}",
+  "inklappen": "Inklappen",
+  "meeTik": "Tik op een gezicht, dan zie je het.",
+  "meeFoto": "Crewfoto van {titel}",
+  "werkteOok": "{naam} werkte ook mee aan",
+  "straksJij": "Sta jij hier straks ook?",
+  "nogMakers": {
+    "one": "Nog één maker",
+    "other": "Nog {telwoord} makers"
+  },
+  "telwoorden": "nul|één|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|dertien|veertien|vijftien|zestien|zeventien|achttien|negentien|twintig"
 }

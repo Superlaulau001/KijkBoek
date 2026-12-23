@@ -23,9 +23,9 @@ add('x-begin', 390, 470, 2, opening, 86); add('x-daken', 390, 170, 2, daken, 88)
 for (const k of Object.keys(DING)) { add(`z-${k}`, 480, 270, 2, () => schets(k), 80); add(`o-${k}`, DING[k].w, DING[k].h, 2.500, DING[k].svg, 90) }
 for (const k of ['noud', 'selma', 'wies', 'idris', 'pleun', 'tycho', 'mina', 'nel', 'opa', 'harm', 'loes', 'cem', 'sem']) add(`p-${k}`, 120, 153, 2.400, `<rect x="-60" y="-64" width="120" height="153" fill="${M[k].bg}"/>` + mens({ ...M[k], op: k === 'nel' ? P.koksmuts : '' }), 90, '-60 -64 120 153');
 add('p-koe', 120, 153, 2.400, `<rect x="-60" y="-64" width="120" height="153" fill="#8FD3B2"/><g transform="translate(-4 4) scale(.8)">${P.koekop}</g>`, 90, '-60 -64 120 153'); add('p-teckel', 120, 153, 2.400, `<rect x="-60" y="-64" width="120" height="153" fill="#F3B8B4"/><g transform="translate(0 -8) scale(1.300)">${P.teckelkop}</g>`, 90, '-60 -64 120 153');
-/* Ronde 3 (23 december 2026): meer makers op één pagina. n = de zeven andere films, q = een maker zonder achtergrond. */
+/* Ronde 3 (23 december 2026): meer makers op één pagina. n = de zeven andere films, q = een maker zonder achtergrond (scherp genoeg voor een laptop). */
 for (const [k, v] of Object.entries(MEER)) add(`n-${k}`, 480, 270, 2.200, v, 86);
-for (const k of ['yara', 'bo', 'teun', 'ravi', 'fleur', 'ayla', 'kofi', 'selma', 'noud', 'wies', 'idris', 'pleun', 'tycho', 'mina']) add(`q-${k}`, 128, 157, 3, mens(M[k]), 90, '-64 -68 128 157');
+for (const k of ['yara', 'bo', 'teun', 'ravi', 'fleur', 'ayla', 'kofi', 'selma', 'noud', 'wies', 'idris', 'pleun', 'tycho', 'mina']) add(`q-${k}`, 128, 157, 6, mens(M[k]), 88, '-64 -68 128 157');
 add('f-dak', 390, 170, 2, dak, 86); add('f-beneden', 390, 200, 2, () => `<defs><radialGradient id="fl-licht"><stop offset="0" stop-color="#FFF0C0" stop-opacity=".6"/><stop offset="1" stop-color="#FFF0C0" stop-opacity="0"/></radialGradient></defs>` + beneden, 86);
 for (const v of VOLGORDE) v.length === 1 ? add(`f-${v[0]}`, 390, FLAT_VH, 2.400, () => verdieping(v[0]), 86) : v.forEach((k, i) => add(`f-${k}`, FLAT_HB, FLAT_HH, 2.400, () => halve(k, !i), 86));
 const glas = n => n === 'k-kaart' || n.startsWith('q-') || n === 'f-dak' || n.startsWith('o-') || (n.startsWith('x-') && n !== 'x-begin');

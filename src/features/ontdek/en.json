@@ -40,9 +40,8 @@
   "vandaag": "today",
   "wieMaakten": "Who made these?",
   "zelfFilm": "Made a film yourself?",
-  "zelfFilmSub": "Send it in. We watch everything, even if the sound isn’t right yet.",
+  "zelfFilmSub": "Just finished your first film? Send it in. We watch everything, even if the sound isn’t right yet.",
   "zelfFilmHuis": "Send it in and we’ll find a small cinema for it.",
-  "meerMakers": "More new makers",
   "stuurIn": "Send in your film",
   "minuten": {
     "one": "{n} minute",
@@ -51,11 +50,6 @@
   "site": "Visit {wie} site",
   "inFilmhuis": "See it in a small cinema",
   "vragenAan": "Three questions for {naam}",
-  "klas": "The class of {jaar}",
-  "klasSub": "Someone new joins every Monday.",
-  "klasFoto": "Class photo of {n} new makers",
-  "klasTik": "Tap a face to see who it is.",
-  "maakte": "made {film}",
   "jijMaandag": "You, next Monday?",
   "jijMaandagSub": "Just finished your first film? Send it in. We watch everything, even if the sound isn’t right yet.",
   "voorbeeldSite": "Preview: this site does not exist yet",
@@ -64,5 +58,16 @@
   "draaitNiets": "Nothing is on here right now.",
   "naarSite": "Go to the {huis} website",
   "vragenKort": "Questions for {naam}",
-  "klasKop": "{n} new makers, {n} first films"
+  "wieMee": "Who worked on it?",
+  "meerOver": "More about {naam}",
+  "inklappen": "Close",
+  "meeTik": "Tap a face to find out.",
+  "meeFoto": "Crew photo of {titel}",
+  "werkteOok": "{naam} also worked on",
+  "straksJij": "Will you be here soon too?",
+  "nogMakers": {
+    "one": "One more maker",
+    "other": "{telwoord} more makers"
+  },
+  "telwoorden": "Zero|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty"
 }

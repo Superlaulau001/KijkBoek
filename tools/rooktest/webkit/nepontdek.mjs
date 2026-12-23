@@ -8,7 +8,7 @@ const tweetalig = x => (!x ? null : typeof x === 'string' ? { nl: x, en: x } : x
 export function nepOntdek(dag) {
   const ids = Object.keys(demo.makers), w = demo.week, maandag = plus(dag, -((new Date(dag + 'T12:00:00Z').getUTCDay() + 6) % 7));
   return {
-    dag, week: { maandag, maker_id: w.maker, loopt: true }, klas: { jaar: +dag.slice(0, 4), maker_ids: [...ids].reverse() },
+    dag, week: { maandag, maker_id: w.maker, loopt: true }, klas: { jaar: +dag.slice(0, 4), maker_ids: [...ids].reverse() },   // de klas stuurt de server nog mee; de app gebruikt hem niet meer
     makers: ids.map(id => { const m = demo.makers[id]; return { id, voornaam: m.v, achternaam: m.a, leeftijd: m.oud, woonplaats: m.plaats, foto: id === w.maker ? 'makers/omslag.webp' : `makers/${id}.webp`, foto_klein: `makers/${id}.webp`,
       link: `https://${id}.example`, citaat: tweetalig(m.zegt), over: id === w.maker ? tweetalig(w.over) : null,
       vragen: id === w.maker ? w.vragen.map((q, i) => ({ vraag: tweetalig(q.v), antwoord: tweetalig(q.a), tmdb_id: i === 2 ? 603 : null })) : [] } }),

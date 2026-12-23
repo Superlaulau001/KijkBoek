@@ -66,12 +66,12 @@ test('de foto op een telefoon: alleen de foto, de kop en de naam op twee regels'
 test('voorbeeld: elk huis en elke maker is compleet, en elk beeld bestaat', () => {
   for (const taal of ['nl', 'en']) {
     setSetting('taal', taal); const d = D.haal('2026-12-22');
-    const beelden = [d.straat.donker, d.straat.leeg, d.week.omslag, d.week.omslagGroot, d.klas.foto, ...d.huizen.flatMap(h => [h.licht, h.maker.foto, h.maker.film.beeld]), ...d.makers.map(m => m.foto), ...d.week.vragen.map(q => q.beeld).filter(Boolean)];
+    const beelden = [d.straat.donker, d.straat.leeg, d.week.omslag, d.week.omslagGroot, ...[d.week.maker, ...d.makers].flatMap(m => [m.crew.foto, ...m.crew.mensen.map(p => p.foto), ...m.ook.map(o => o.beeld)]).filter(Boolean), ...d.huizen.flatMap(h => [h.licht, h.maker.foto, h.maker.film.beeld]), ...d.makers.flatMap(m => [m.foto, m.portret, m.film.beeld]).filter(Boolean), ...d.week.vragen.map(q => q.beeld).filter(Boolean)];
     for (const b of beelden) assert.ok(existsSync(new URL(b)), b);
     for (const h of d.huizen) for (const k of ['naam', 'plaats', 'stoelen', 'zin', 'erbij', 'tijd']) assert.ok(h[k], `${taal} ${h.id} ${k}`);
-    for (const m of d.makers) assert.ok(m.zegt && m.plaats && m.film.titel, m.id);
+    for (const m of d.makers) { assert.ok(m.zegt && m.plaats && m.film.titel && m.film.zin && m.crew.mensen.length > 1 && m.ook.length, m.id); assert.ok(!m.crew.foto || m.crew.mensen.some(p => p.id === m.id), 'de maker staat zelf ook op de foto'); for (const p of m.crew.mensen) assert.ok(p.naam && p.wat && (m.crew.foto ? p.zin && p.x && p.y && p.m : p.foto), `${taal} ${m.id} ${p.id}`) }
     assert.equal(d.week.huis.id, 'was'); assert.ok(d.week.huis.kort && d.week.over && d.week.maker.film.zin);
-    assert.equal(d.klas.mensen.length, 14); assert.ok(d.klas.mensen.every(p => p.zin && p.film));
+    assert.equal(d.makers.length, 14); assert.equal(d.makers.filter(m => m.crew.foto).length, 7);
   }
   assert.match(D.haal().huizen[0].zin, /washing/);
 });

@@ -10,9 +10,10 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 **Nieuwe richting (23 december 2026).** Laurens wil dat Ontdek vooral voor **jonge filmmakers** is: bovenaan de foto van de maker van de week zoals nu, en daaronder meer makers met hun films. De filmhuizen zijn voor nu uit de app.
 
 - [x] De filmhuizen uit de app (13.22, vlag `filmhuizen` uit). De filmstraat, het programma en 'Zie hem in een filmhuis' komen terug met die vlag. Zolang hij uit staat, toont `ontdekNieuw` echte inhoud vanaf vier makers met een film; filmhuizen zijn dan niet nodig.
-- [x] Vijf ontwerpen voor de makers onder de foto: [ontwerp/ontdek](ontwerp/ontdek/README.md#nieuwe-richting-alleen-filmmakers-23-december-2026). Tot de keuze staat er een eenvoudige lijst (`features/ontdek/makers.js`).
-- [ ] Laurens kiest een ontwerp. Daarna de gekozen pagina bouwen, ook voor tablet en laptop.
-- [ ] 'De klas van 2026' op de pagina van de maker wordt 'Wie werkten eraan mee': de crew van de film op één foto, met gezichten om op te tikken. In het voorbeeld kan dat meteen; voor echte makers is een nieuwe tabel nodig (naam, rol en plek op de foto), **toestemming van iedereen op de foto**, en een regel in `privacy.html`.
+- [x] Vijf ontwerpen voor de makers onder de foto: [ontwerp/ontdek](ontwerp/ontdek/README.md#nieuwe-richting-alleen-filmmakers-23-december-2026). Laurens koos **Kleurbanen**.
+- [x] Kleurbanen gebouwd voor telefoon, tablet en laptop (13.23): `makers.js`, `banen.js` en `banen.css`.
+- [x] 'De klas van 2026' is in het voorbeeld 'Wie deden er mee?' geworden: de crew van de film op één foto, met gezichten om op te tikken (`crew.js`, `demo/crew.json`). De server stuurt de klas nog mee, maar de app gebruikt hem niet.
+- [ ] De crew van echte makers. Tot die er is, staat er in hun baan alleen het citaat en de link. Nodig: een nieuwe tabel (naam, rol en plek op de foto), **toestemming van iedereen op de foto**, en een regel in `privacy.html`.
 
 **Gepauzeerd op 22 december 2026, op verzoek van Laurens.** Stap 1 tot en met 4 zijn af (versie 13.2). Alles is lokaal gecommit op `fase1`, niet gepusht. De app toont nog het voorbeeld; `ontdekNieuw` staat uit. Begin pas weer als Laurens het zegt.
 

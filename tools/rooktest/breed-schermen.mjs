@@ -7,14 +7,19 @@ export const MATEN = { telefoon: [390, 844, true], 'telefoon-klein': [375, 667, 
 const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
 export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
+const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
 const FILM = idVan(10), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** [naam, code]. Elk scherm begint met een dicht venster. */
 export const SCHERMEN = [
   ['start', tab('zoek', 1500)],
   ['start-onder', `${tab('zoek', 500)};$('#scroller').scrollTop=9999;await w(900)`],
   ['ontdek', tab('ontdek', 1200)],
-  ['ontdek-onder', `${tab('ontdek', 900)};$('#scroller').scrollTop=$('.huizen,.mkmeer').offsetTop-40;await w(900)`],
+  ['ontdek-onder', `${tab('ontdek', 900)};$('#scroller').scrollTop=$('.huizen,.mkbanen').offsetTop-40;await w(900)`],
+  ['ontdek-midden', `${tab('ontdek', 900)};$('#scroller').scrollTop+=$('[data-baan="noud"]').closest('.baan').getBoundingClientRect().top;await w(900)`],
+  ['ontdek-open', `${tab('ontdek', 900)};${baan('bo')};click('#baan-bo [data-gezicht="opa"]');await w(600)`],
+  ['ontdek-hoofden', `${tab('ontdek', 900)};${baan('selma')}`],
   ['maker', `${tab('ontdek', 600)};click('.foto');await w(1000)`],
+  ['maker-crew', `${tab('ontdek', 600)};click('.foto');await w(900);$('#panel').scrollTop+=$('#panel .mkmee').getBoundingClientRect().top-90;click('#panel [data-gezicht="noud"]');await w(900)`],
   ['maker-onder', `${tab('ontdek', 600)};click('.foto');await w(900);$('#panel').scrollTop+=$('.mkhuis,.mkvragen').getBoundingClientRect().top-150;await w(900)`],
   ['zoeken', tab('browse', 1200)],
   ['zoeken-typen', `${tab('browse', 300)};const q=$('#q');q.value='e';q.dispatchEvent(new Event('input',{bubbles:true}));await w(1300)`],

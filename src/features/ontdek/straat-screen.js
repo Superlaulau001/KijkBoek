@@ -57,6 +57,6 @@ export function viewStraat(sec) {
   const d = bron().haal(), w = d.week, over = nogTekst(w), huizen = flags.filmhuizen;
   zetHtml(sec, `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
   ${huizen ? metStraat(d) : meerMakers(d)}
-  <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.zelfFilm'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
+  <div class="mkdeel mkslotdeel">${sectieKop(t(huizen ? 'ontdek.zelfFilm' : 'ontdek.straksJij'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
   zetGoed();
 }
