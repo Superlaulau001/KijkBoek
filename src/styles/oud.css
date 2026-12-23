@@ -156,6 +156,8 @@ input[type=date].field{min-height:48px;display:block}
 .acts{margin-top:22px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:var(--tekst-md)}
 .kv span{color:var(--mist)}
+/* past het langste woord van een waarde niet naast de naam (een lang e-mailadres), dan komt de waarde eronder */
+div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-width:0;max-width:max-content;margin-left:auto}
 .small{color:var(--mist);font-size:.84375rem;margin:10px 0 0}
 .src{color:var(--mist);font-size:var(--tekst-xs);margin:10px 0 0}
 .credit{display:flex;align-items:center;gap:12px;margin-top:4px}.credit img{height:22px;width:auto;flex:none}.credit p{margin:0}

@@ -11,6 +11,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { font-synthesis: none; background: var(--kleur-achtergrond); height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
 html.web { touch-action: manipulation; }   /* op de website mag je met twee vingers inzoomen */
+body { overflow-wrap: break-word; }   /* een woord of link breekt alleen af als hij anders buiten zijn vak valt; dit geldt voor alles wat erin staat */
 img, a { -webkit-user-drag: none; }   /* lang indrukken: een affiche niet 'oppakken' */
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :is(h1, h2, h3):focus { outline: none; }   /* de titel van een venster krijgt de focus voor VoiceOver (core/sheets.js): geen rand */

@@ -19,7 +19,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 #ftekst h1.m { font-size: min(2.25rem, 42px); line-height: 1; } #ftekst h1.s { font-size: min(1.75rem, 34px); line-height: 1.05; letter-spacing: -.02em; }
 #ftekst p { margin: 10px 0 0; color: var(--kleur-tekst-zacht); font-size: 1.0313rem; line-height: 1.45; }
 /* naam van een maker of acteur in een zin: het raakvlak is groter dan de tekst */
-.flink { display: inline; position: relative; color: inherit; text-align: left; }
+.flink { display: inline; position: relative; max-width: 100%; color: inherit; text-align: left; }
 .flink::after { content: ""; position: absolute; inset: -11px -4px; }
 .pgroot { display: grid; place-items: center; width: 100%; min-height: 100%; }
 .pgroot img { display: block; max-width: 100%; max-height: 92vh; border-radius: var(--radius-md); }
