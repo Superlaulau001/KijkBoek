@@ -4,7 +4,6 @@
   "keerGekeken": { "one": "1 keer gekeken", "other": "{n} keer gekeken, van eerst naar laatst" },
   "nietsGelogd": "Niets gelogd in {y}",
   "nietsGelogdUitleg": "Films die je in dit jaar hebt gezien, verschijnen hier.",
-  "filmsDitJaar": { "one": "1 film dit jaar", "other": "{n} films dit jaar" },
   "jouwJaar": "Jouw {y}",
   "keerEenFilm": "keer een film gekeken, {films}",
   "verschillend": { "one": "1 film", "other": "{n} verschillende films" },

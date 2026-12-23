@@ -67,7 +67,7 @@
     "one": "1 change can't be saved to your account. If you discard it, you'll see what's on your account again.",
     "other": "{n} changes can't be saved to your account. If you discard them, you'll see what's on your account again."
   },
-  "geweigerdWeg": "Discard change",
+  "geweigerdWeg": { "one": "Discard change", "other": "Discard {n} changes" },
   "geweigerdBevestig": "Yes, discard",
   "geweigerdWeggegooid": "Discarded.",
   "codeAlAccount": "Already have an account with this address? Then you won't get an email: just log in.",

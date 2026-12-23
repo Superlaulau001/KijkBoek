@@ -137,7 +137,7 @@ html.kbd .panel.tall{padding-bottom:calc(var(--kbd) + 18px)}
 html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
 html.kbd .savebar.insheet{bottom:calc(var(--kbd) + var(--ruimte-2))}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--mist);margin:2px auto 14px}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--mist);margin:2px auto 14px}
 .panel h3{margin:0;font-size:2.125rem;line-height:1}
 .panel .sub{color:var(--mist);font-size:var(--tekst-sm);margin-top:4px}
 .lab{display:block;font-size:var(--tekst-sm);font-weight:600;margin:20px 0 8px}
@@ -222,6 +222,7 @@ img.fi.ok{opacity:1}
 .rsk{padding:14px 0}
 .rsk i{display:block;height:12px;border-radius:6px;background:var(--zaal2);animation:skelet-puls 1.2s ease-in-out infinite alternate;margin-top:10px}
 .rsk i:first-child{width:40%;height:14px;margin-top:0}
+@media (prefers-reduced-motion:reduce){.rsk i{animation:none}}
 .rec b{font-size:var(--tekst-sm);font-weight:600;margin-top:7px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .rec small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mist);font-size:.875rem;line-height:1.3;margin-top:2px}
 .fy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}

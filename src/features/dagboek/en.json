@@ -4,7 +4,6 @@
   "keerGekeken": { "one": "Watched once", "other": "Watched {n} times, first to last" },
   "nietsGelogd": "Nothing logged in {y}",
   "nietsGelogdUitleg": "Films you watched this year will show up here.",
-  "filmsDitJaar": { "one": "1 film this year", "other": "{n} films this year" },
   "jouwJaar": "Your {y}",
   "keerEenFilm": { "one": "time you watched a film, {films}", "other": "times you watched a film, {films}" },
   "verschillend": { "one": "1 film", "other": "{n} different films" },

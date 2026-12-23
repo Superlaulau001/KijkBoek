@@ -10,12 +10,13 @@ import { sterrenTekst } from '../../ui/affiche.js';
 import { sterrenMaatje } from '../mascotte/screen.js';
 import { keuzeHtml, openbaarLabel } from '../reviews/screen.js';
 import { opVolgorde, zinVan, EERST } from './tijdlijn.js';
+import { revMax } from './logic.js';
 
 /** Nog niet gezien: op je kijklijst zetten of eraf halen. */
 export const kijklijstKnop = d => `<button class="btn stil" id="fkl" data-act="watch" aria-pressed="${!!d.watch}">${svg(d.watch ? 'check' : 'kijk', 2)}${d.watch ? t('film.opKijklijst') : t('film.zetOpKijklijst')}</button>`;
 
 /** Je maatje, de sterren en je cijfer: tikken of vegen = beoordelen (stars.js). */
-const sterrenHtml = c => `<div class="beoordeel"><div class="sterren" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${(c.rt || 0) / 20}" aria-valuetext="${c.rt ? sterrenTekst(c.rt) : ''}" style="${sterrenStijl(c.rt)}">${sterrenVulling}</div><span class="sval" id="sval" aria-hidden="true">${c.rt ? fmtR(c.rt) : ''}</span>${sterrenMaatje(c.rt || 70)}</div>`;
+const sterrenHtml = c => `<div class="beoordeel"><div class="sterren" id="srow" role="slider" tabindex="0" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${(c.rt || 0) / 20}" aria-valuetext="${c.rt ? sterrenTekst(c.rt) : t('film.nogGeenCijfer')}" style="${sterrenStijl(c.rt)}">${sterrenVulling}</div><span class="sval" id="sval" aria-hidden="true">${c.rt ? fmtR(c.rt) : ''}</span>${sterrenMaatje(c.rt || 70)}</div>`;
 
 const verwijder = (c, i) => `<button class="dng" data-dl="${i}">${c.confirm === 'log' + i ? t('film.nogmaalsVerwijderen') : t('film.verwijderen')}</button>`;
 
@@ -24,7 +25,7 @@ function invoerHtml(c, herteken, i = null) {
   const nieuw = i === null;
   return `<div class="finvoer">${sterrenHtml(c)}
   <label class="lab" for="dt">${t('film.gezienOpLabel')}</label><input class="field" id="dt" type="date" value="${c.date}" min="${EERSTE_DAG}" max="${today()}">
-  <label class="lab" for="rev">${t('film.reviewPh')}</label><textarea class="field citaat" id="rev" maxlength="1000">${esc(c.rev)}</textarea>
+  <label class="lab" for="rev">${t('film.reviewPh')}</label><textarea class="field citaat" id="rev" maxlength="${revMax(c)}">${esc(c.rev)}</textarea>
   ${keuzeHtml(c, herteken)}
   <div class="fklaar"><button class="btn pri" data-act="${nieuw ? 'save' : 'kbDicht'}">${nieuw ? t('film.opslaan') : t('film.klaar')}</button>
   ${nieuw ? (c.f.custom && !c.d.logs.length ? '' : `<button class="btn ghost" data-act="kbDicht">${t('film.annulerenKort')}</button>`) : verwijder(c, i)}</div></div>`;

@@ -1,9 +1,10 @@
 // Kort hulpje om één element te vinden.
 export const $ = (s, r = document) => r.querySelector(s);
 
-const TYPVELD = 'input,textarea,select';
-/** De knop waar VoiceOver of het toetsenbord nu op staat, of null. Bij gewoon tikken op een iPhone is dat er nooit een. */
-export const focusKnop = () => { const a = document.activeElement; return a && a !== document.body && a.matches && !a.matches(TYPVELD) ? a : null };
+const TYPVELD = 'input:not([type="checkbox"]),textarea', metMuis = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+/** De knop waar VoiceOver of het toetsenbord nu op staat, of null. Bij gewoon tikken op een iPhone is dat er nooit een. Een keuzelijst telt alleen
+ *  mee op een computer: op een telefoon springt hij open als je hem de focus geeft. */
+export const focusKnop = () => { const a = document.activeElement; return a && a !== document.body && a.matches && !a.matches(TYPVELD) && (!a.matches('select') || metMuis()) ? a : null };
 /** Waaraan je een knop herkent nadat alles opnieuw is getekend: zijn id, of wat hij doet (data-act, data-open, …). */
 const kenmerk = e => e.tagName + (e.id ? '#' + e.id : [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `|${a.name}=${a.value}`).join(''));
 /**
@@ -16,7 +17,7 @@ export function onthoudFocus(el, naar) {
   const k = kenmerk(a), zelfde = () => [...el.querySelectorAll(a.tagName)].filter(e => kenmerk(e) === k), nr = zelfde().indexOf(a);
   return () => {
     const l = a.isConnected ? [a] : zelfde(), e = l[nr] || l[0] || (naar && el.querySelector(naar)); if (!e) return false;
-    if (!e.matches('button,a,[tabindex]')) e.setAttribute('tabindex', '-1');
+    if (!e.matches('button,a,input,select,[tabindex]')) e.setAttribute('tabindex', '-1');   // een kop: die kan van zichzelf geen focus krijgen
     e.focus({ preventScroll: true }); return document.activeElement === e;
   };
 }

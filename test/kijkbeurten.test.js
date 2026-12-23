@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i] ?? null, get length() { return mem.size } };
 globalThis.document = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], documentElement: { lang: 'nl', dataset: {}, style: {} } };
-const { store } = await import('../src/core/store/index.js');
-const { filmState, openInvoer, sluitInvoer, automatisch, bewaar, deleteLog } = await import('../src/features/film/logic.js');
+const { store, REVIEW_MAX } = await import('../src/core/store/index.js');
+const { filmState, openInvoer, sluitInvoer, automatisch, bewaar, deleteLog, revMax, REV_TYP } = await import('../src/features/film/logic.js');
 const logs = () => store.films.get('m7').logs.map(l => [l.d, l.r, l.rev]);
 
 before(async () => {
@@ -31,4 +31,10 @@ test('nieuwe kijkbeurt: pas bewaard bij bewaar(), en verwijderen haalt alleen di
   const c = filmState(7); openInvoer(c); c.rt = 90; c.rev = 'weer'; assert.equal(automatisch(c), false); assert.equal(logs().length, 3);
   assert.ok(await bewaar(c)); sluitInvoer(c); assert.equal(logs().length, 4);
   await deleteLog(c, c.d.logs.findIndex(l => l.rev === 'weer')); assert.deepEqual(logs().map(l => l[2]).sort(), ['nieuw en langer', 'ooit gezien', 'oud']);
+});
+
+test('een lange review uit een import kun je gewoon aanpassen; een nieuwe houdt 1.000 tekens aan', () => {
+  assert.equal(revMax({ rev: '' }), REV_TYP); assert.equal(revMax({ rev: 'a'.repeat(REV_TYP) }), REV_TYP);
+  const c = { rev: 'a'.repeat(1400) }; assert.equal(revMax(c), REVIEW_MAX, 'anders doet typen niets, en haalt een woord vervangen alleen het oude woord weg');
+  c.rev = 'kort'; assert.equal(revMax(c), REVIEW_MAX, 'blijft zo zolang de film openstaat');
 });

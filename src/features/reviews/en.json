@@ -11,11 +11,6 @@
   "vriend": "Friend",
   "onderFilmFout": "Reviews from other viewers couldn't load.",
   "meer": "More reviews from viewers",
-  "laden": "Loading…",
-  "alle": {
-    "one": "See 1 review",
-    "other": "All {n} reviews"
-  },
   "vraag": {
     "kop": "Your existing reviews",
     "tekst": {

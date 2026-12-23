@@ -30,7 +30,7 @@ export function drawYLog(desc) {
       : `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('dagboek.nietsGelogd', { y: desc.y })}</b>${t('dagboek.nietsGelogdUitleg')}</div>`));
 }
 
-const pr = e => `<ul class="people">${personRow({ id: e.id, name: e.name, ph: e.ph, sum: e.sum, n: e.c || 1 }, t('dagboek.filmsDitJaar', { n: e.n }))}</ul>`;
+const pr = e => `<ul class="people">${personRow({ id: e.id, name: e.name, ph: e.ph, sum: e.sum, n: e.c || 1 }, t('dagboek.films', { n: e.n }))}</ul>`;
 const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal}</b><span>${tekst}</span></li>`;
 /** 'Jouw 2026': alles over één jaar. */
 export function drawWrapped(desc) {

@@ -5,12 +5,16 @@ import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
-import { store } from '../../core/store/index.js';
+import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { volgConcept, parkeerConcept, vergeetConcept, conceptVan } from './concept.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 
+/** Het reviewvak houdt REV_TYP tekens aan. Was de review al langer (uit een import), dan mag hij dat blijven: anders deed typen niets, en haalde
+ *  een woord vervangen alleen het oude woord weg. Blijft zo zolang deze film openstaat, ook als je er intussen in knipt. */
+export const REV_TYP = 1000;
+export const revMax = c => ((c.langeRev ||= (c.rev || '').length > REV_TYP) ? REVIEW_MAX : REV_TYP);
 /** Beschrijving van de film in de app-taal (Engels als terugval). */
 export const overOf = m => beschrijving(m, lang());
 
@@ -105,7 +109,7 @@ export const automatisch = c => c.invoer === 'aanpas' && c.d.logs.includes(c.log
 export async function bewaar(c) {
   const { d } = c, updating = automatisch(c), dag = geldigeDag(c.date) ? c.date : '';
   const entry = { d: dag || today(), r: toStep(c.rt) || (updating ? null : 70), rev: c.rev.trim(), at: Date.now(), ...keuzeVelden(c) };   // keuzeVelden: openbaar (S4)
-  const wasWatch = d.watch, stond = updating && { ...c.log }, had = new Set(milestones().map(m => m.lbl));
+  const wasWatch = d.watch, stond = updating && { ...c.log }, had = updating ? null : new Set(milestones().map(m => m.lbl));   // aanpassen geeft nooit een mijlpaal
   if (updating) Object.assign(c.log, { r: entry.r, rev: entry.rev, d: dag || c.log.d }, keuzeVelden(c));   // datum leeggemaakt: de oude blijft staan
   else { d.logs.push(entry); d.watch = false }
   recompute(d);

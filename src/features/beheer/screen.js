@@ -2,7 +2,7 @@
 // open meldingen. De gemelde tekst staat er ongefilterd (de beheerder moet zien wat er echt staat). Alleen tekenen; wat
 // de knoppen doen staat in index.js.
 import { sectieKop } from '../../ui/balk.js';
-import { esc, fmtDate } from '../../core/format.js';
+import { esc, fmtDate, iso } from '../../core/format.js';
 import { openScherm } from '../../ui/scherm.js';
 import { topS, keepTop } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
@@ -52,7 +52,7 @@ function item(m, desc, bezig) {
     const schors = m.soort === 'tmdb_review' || !m.gebruikersnaam ? '' : m.geschorst ? knop('opheffen', k, '', uit) : knop('schorsen', k, 'dng', uit);
     acties = `<div class="acts">${eerst}${knop('laten', k, '', uit)}${schors}</div>`;
   }
-  return `<article class="bh-item"><div class="rh"><b>${tk('soort.' + m.soort)}</b><small>${[wie, fmtDate(new Date(m.eerste).toISOString().slice(0, 10))].filter(Boolean).join(' · ')}</small></div>
+  return `<article class="bh-item"><div class="rh"><b>${tk('soort.' + m.soort)}</b><small>${[wie, fmtDate(iso(new Date(m.eerste)))].filter(Boolean).join(' · ')}</small></div>
     <p class="small">${tk('aantal', { n: m.aantal })} · ${esc(redenen)} ${labels}</p>${inhoud}${film}${toel}${acties}</article>`;
 }
 
@@ -70,7 +70,7 @@ function overzicht() {
     const label = schorsing ? tk('geschorst') : `${tk('soort.' + o.soort)} · ${tk('overzicht.' + o.reden)}`;
     const inhoud = o.soort === 'tmdb_review' ? '' : blok(o.inhoud);
     const film = o.filmId != null ? `<button class="linkbtn" data-open="${o.filmId}">${tk('film')}</button>` : '';
-    return `<article class="bh-item"><div class="rh"><b>${label}</b><small>${[wie, fmtDate(new Date(o.sinds).toISOString().slice(0, 10))].filter(Boolean).join(' · ')}</small></div>
+    return `<article class="bh-item"><div class="rh"><b>${label}</b><small>${[wie, fmtDate(iso(new Date(o.sinds)))].filter(Boolean).join(' · ')}</small></div>
       ${inhoud}${film}<div class="acts">${okKnop(schorsing ? 'opheffen' : 'terugzetten', k, uit)}</div></article>`;
   }).join('')}</div>`;
 }

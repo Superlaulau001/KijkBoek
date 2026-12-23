@@ -68,7 +68,7 @@ export function tekenPoort() {
 export function toonPagina(pagina, naam) {
   if ($('.poort-privacy')) return;
   const terug = focusKnop();
-  document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="true" aria-label="${esc(naam)}">
+  document.body.insertAdjacentHTML('beforeend', `<div class="poort-privacy" role="dialog" aria-modal="false" aria-label="${esc(naam)}">
     <div class="poort-privacy-balk">${button({ label: t('account.sluiten'), act: 'poortPrivacyDicht' })}</div>
     <iframe src="/${pagina}.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(naam)}"></iframe></div>`);
   $('.poort-privacy').__terug = terug; bovenlaag(true, 'privacy', sluitPrivacy); $('#poort').inert = true;

@@ -26,7 +26,6 @@
     "leeg": "Nothing to see yet",
     "leegUitleg": "What your friends watch will show up here."
   },
-  "uitnodigen": "Invite",
   "ik": "You",
   "kies": {
     "gesprek": "Pick a conversation on the left",
@@ -39,7 +38,7 @@
     "titel": "You and {naam}",
     "sinds": "friends since {w}",
     "menu": "More about {naam}",
-    "cirkels": "You both saw {a} films. Only you saw {j}, only {naam} saw {n}.",
+    "cirkels": { "one": "You both saw 1 film. Only you saw {j}, only {naam} saw {a}.", "other": "You both saw {n} films. Only you saw {j}, only {naam} saw {a}." },
     "alleenJij": "only you",
     "allebei": "both",
     "alleen": "only",
@@ -77,7 +76,6 @@
       "bezig": "Searching…",
       "geen": "Nobody found with this name"
     },
-    "metCode": "Enter a code",
     "deelCode": "Share your code",
     "verstuurd": "Sent",
     "jeVrienden": "Your friends",

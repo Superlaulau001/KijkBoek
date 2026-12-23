@@ -14,7 +14,7 @@ export const storingHtml = (soort, act) => `<div class="empty storing"><b>${t(`u
 /** Over het hele scherm, ook over het openingsscherm. De knop laadt de app opnieuw. */
 export function toonStoring(soort) {
   const el = $('#storing') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'storing' }));
-  el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t(`ui.storing.${soort}.titel`));
   el.innerHTML = storingHtml(soort, 'opnieuwladen');
 }
 

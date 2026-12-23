@@ -20,7 +20,7 @@ import { maakSleepbaar } from './zegel-veeg.js';
 let los = null;   // wat er los is: {id, el, vak (waar het vel in staat), zet (sterren), vegen, opTekst}
 
 // twee keer dezelfde poster: de kleine van het vel is er meteen, de scherpe komt er vanzelf overheen
-const html = x => `<div class="los" role="dialog" aria-modal="true" aria-label="${esc(x.t)}" tabindex="-1"><div class="loswaas"></div><div class="losrol" data-act="zegelTerug"><div class="loskolom">
+const html = x => `<div class="los" role="dialog" aria-modal="false" aria-label="${esc(x.t)}" tabindex="-1"><div class="loswaas"></div><div class="losrol" data-act="zegelTerug"><div class="loskolom">
   <div class="losomhul"><button class="loszegel" data-act="zegelFilm" aria-label="${esc(t('start.allesOver', { t: x.t }))}"><span class="po">${pimg(x.p, 'w342')}${pimg(x.p, 'w500')}</span><span class="losland"></span></button><span class="losmerk"></span></div>
   <div class="lostekst"><h2>${esc(x.t)}</h2><p class="loszin"></p><p class="losregel"></p><p class="losvraag"></p>${sterrenHtml()}
     <div class="losknoppen"><button class="btn" data-act="zegelLijst"></button></div><button class="vo" data-act="zegelTerug">${t('start.terug')}</button></div>
@@ -76,10 +76,10 @@ export function openZegel(id, knop) {
  *  glij = hij is weggesleept en is over zoveel ms uit beeld; het vel werkt dan al. */
 export function sluitZegel({ focus = true, onder = false, glij = 0 } = {}) {
   if (!los) return;
-  const { el, vak, id } = los; bovenlaag(false, 'zegel'); los = null;
+  const { el, vak, id } = los, erin = el.contains(document.activeElement); bovenlaag(false, 'zegel'); los = null;
   if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) }
   else if (glij) { el.classList.add('glijdt'); el.inert = true; setTimeout(() => el.remove(), glij) } else el.remove();
-  if (focus) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });
+  if (focus || (onder && erin)) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });   // onder: dan weet het venster waar het straks naar terug moet
   genavigeerd();
 }
 /** De film van de losse zegel. */

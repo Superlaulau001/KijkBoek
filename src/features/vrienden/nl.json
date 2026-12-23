@@ -26,7 +26,6 @@
     "leeg": "Nog niets te zien",
     "leegUitleg": "Hier komt wat je vrienden kijken."
   },
-  "uitnodigen": "Uitnodigen",
   "ik": "Jij",
   "kies": {
     "gesprek": "Kies links een gesprek",
@@ -39,7 +38,7 @@
     "titel": "Jij en {naam}",
     "sinds": "vrienden sinds {w}",
     "menu": "Meer over {naam}",
-    "cirkels": "Jullie zagen {a} films allebei. Alleen jij zag er {j}, alleen {naam} zag er {n}.",
+    "cirkels": { "one": "Jullie zagen 1 film allebei. Alleen jij zag er {j}, alleen {naam} zag er {a}.", "other": "Jullie zagen {n} films allebei. Alleen jij zag er {j}, alleen {naam} zag er {a}." },
     "alleenJij": "alleen jij",
     "allebei": "allebei",
     "alleen": "alleen",
@@ -77,7 +76,6 @@
       "bezig": "Zoeken…",
       "geen": "Niemand gevonden met deze naam"
     },
-    "metCode": "Code invullen",
     "deelCode": "Jouw code delen",
     "verstuurd": "Verstuurd",
     "jeVrienden": "Je vrienden",

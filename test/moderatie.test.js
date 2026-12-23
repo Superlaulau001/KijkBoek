@@ -120,6 +120,7 @@ test('melden: al gemeld = geen nieuw seintje; fout van de server komt terug; uit
 
 test('TMDB-reviews: zelf verborgen meteen weg, die van de beheerder na één vraag aan de server', async () => {
   const s = opnieuw({ verborgenTmdb: ['bbbbbbbbbbbbbbbbbbbbbbbb'] });
+  V.verberg('5f1a2b3c4d5e6f7a8b9c0d1e');   // hier zelf verbergen: anders hangt deze test af van de vorige
   const ids = ['5f1a2b3c4d5e6f7a8b9c0d1e', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc'];
   let herteken = 0;
   let weg = M.tmdbVerborgen(ids, () => { herteken += 1 });

@@ -38,7 +38,8 @@ export const onShow = fn => { showHooks.push(fn); };
  */
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
-/** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. */
+/** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. Geen aria-modal="true" op een venster:
+ *  dan leest een schermlezer de meldingen (#toast en #savebar staan erbuiten) niet voor. */
 let onder = [false, false]; const lagen = new Map();
 const zetUit = () => { const laag = lagen.size > 0; $('#scroller').inert = laag || onder[0]; $('#tabs').inert = laag || onder[1]; $('#sheet').inert = laag };
 const eronder = (uit, tabs) => { onder = [uit, uit && !tabs]; zetUit() };
@@ -101,7 +102,7 @@ export function openSheet(html, opt = {}) {
   if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
   p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '') + (opt.smal ? ' smal' : '');
-  s.classList.toggle('met-tabs', tabs); p.setAttribute('aria-modal', String(!tabs));
+  s.classList.toggle('met-tabs', tabs);
   s.classList.toggle('naast', naast); s.classList.toggle('eerste', stack[0] === (pagina || d)); wortel()?.toggle('naast', naast);
   naasten.forEach(n => n.toon(naast ? stack[0] : null));
   $('#savebar').classList.toggle('insheet', !tabs);   // met tabbalk staat de melding gewoon daarboven

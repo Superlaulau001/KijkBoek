@@ -26,7 +26,7 @@ export function cirkelsHtml(som, p) {
   if (!c) return `<p class="cniets">${som.jij + som.allebei ? esc(tk('anderNiets', { naam })) : tk('jijNiets')}</p>`;
   const y = c.hoog / 2, D = c.delen, lens = c.lens && c.lens.x != null ? { ...c.lens, y1: c.lens.y1 - y, y2: c.lens.y2 - y } : c.lens;
   const los = [[D.jij, 'var(--kleur-jij)', tk('alleenJij')], [D.allebei, 'var(--kleur-ander)', tk('allebei')], [D.ander, persoonKleur(p), tk('alleenWie', { naam })]].filter(([d]) => d.n && !d.binnen);
-  return `<div class="cirkels" style="--c:${persoonKleur(p)}"><svg viewBox="0 ${-y} ${BREED} ${c.hoog}" role="img" aria-label="${esc(tk('cirkels', { a: som.allebei, j: som.jij, n: som.ander, naam }))}">
+  return `<div class="cirkels" style="--c:${persoonKleur(p)}"><svg viewBox="0 ${-y} ${BREED} ${c.hoog}" role="img" aria-label="${esc(tk('cirkels', { n: som.allebei, j: som.jij, a: som.ander, naam }))}">
     <circle cx="${n1(c.a.x)}" cy="0" r="${n1(c.a.r)}" class="cjij"/><circle cx="${n1(c.b.x)}" cy="0" r="${n1(c.b.r)}" class="cander"/>${c.lens === 'a' ? `<circle cx="${n1(c.a.x)}" cy="0" r="${n1(c.a.r)}" class="cjij"/>` : ''}${gedeeld({ ...c, lens })}
     ${getal(D.jij, [tk('alleenJij')])}${getal(D.allebei, [tk('allebei')])}${getal(D.ander, [tk('alleen'), kort(naam, D.ander.breed - 16)])}</svg>
     ${los.length ? `<ul class="clegenda" aria-hidden="true">${los.map(([d, kleur, wie]) => `<li><i style="background:${kleur}"></i>${esc(tk('legenda', { n: d.n, wie }))}</li>`).join('')}</ul>` : ''}</div>

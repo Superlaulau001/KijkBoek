@@ -1,5 +1,5 @@
 // Profiel: van onderdeel wisselen, sorteren en je beeld bovenaan kiezen.
-import { $, stopScroll } from '../../core/dom.js';
+import { $, stopScroll, focusKnop } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, back } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
@@ -16,9 +16,10 @@ function grens(sc) {
 /** Naar een onderdeel. Staat de kop nog in beeld, dan blijft hij staan; anders kom je terug waar je in dat onderdeel was. */
 export function kiesDeel(v) {
   if (S.cv === v) return;
-  const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1;
+  const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1, knop = focusKnop();
   if (vast) plekken[S.cv] = y;
   S.cv = v; teken();
+  if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // 'Hele dagboek' staat niet op het nieuwe onderdeel
   stopScroll(sc, vast ? Math.max(g, plekken[v] || 0) : y);
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */

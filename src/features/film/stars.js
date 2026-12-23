@@ -3,6 +3,7 @@
 // (venster dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
 import { $ } from '../../core/dom.js';
 import { fmtR } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
 import { cijferBij, halveBij, vulSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 import { cur, clampRating } from './logic.js';
@@ -12,7 +13,7 @@ import { VEEG_DREMPEL } from '../../core/sheet-veeg.js';
 export function paintStars(v) {
   const row = $('#srow'); if (!row) return;
   vulSterren(row, v); $('#sval').textContent = v ? fmtR(v) : '';   // nog geen cijfer (oude kijkbeurt): lege sterren
-  row.setAttribute('aria-valuenow', ((v || 0) / 20).toFixed(1)); row.setAttribute('aria-valuetext', v ? sterrenTekst(v) : '');
+  row.setAttribute('aria-valuenow', ((v || 0) / 20).toFixed(1)); row.setAttribute('aria-valuetext', v ? sterrenTekst(v) : t('film.nogGeenCijfer'));
 }
 
 let naCijfer = () => {};
