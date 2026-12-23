@@ -29,9 +29,10 @@
   "verbergen": "Hide",
   "terugzetten": "Restore",
   "laten": "Leave as is",
+  "latenVerborgen": "Keep hidden",
   "schorsen": "Suspend account",
   "schorsenZeker": "Sure? Suspend @{naam}",
-  "schorsenUitleg": "Suspended: others no longer see the profile, reviews and messages. The person can still log in, download their data and delete the account.",
+  "schorsenUitleg": "Suspended: others no longer see the profile and reviews, and the person can no longer send messages. Old one-to-one chats stay readable for the other person. The person can still log in, download their data and delete the account.",
   "opheffen": "Lift suspension",
   "klaar": "Done",
   "fout": {

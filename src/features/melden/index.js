@@ -11,7 +11,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { meldenAan, verstuurMelding, verbergTmdb, vergeetMelden } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
-import { drawMelden, toelichtingTekst } from './screen.js';
+import { drawMelden, toelichtingTekst, foutTekst } from './screen.js';
 import './style.css';
 
 addTexts('nl', nl, 'melden'); addTexts('en', en, 'melden');
@@ -42,7 +42,7 @@ registerActions({
     Object.assign(d, { toel: toelichtingTekst(), fout: null, bezig: true }); keepTop();
     const r = await verstuurMelding({ soort: d.soort, doel: d.doel, filmId: d.filmId, reden: d.reden, toelichting: d.toel });
     d.bezig = false;
-    if (topS() !== d) return;   // intussen weggeveegd
+    if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     Object.assign(d, { klaar: true, nieuw: r.nieuw }); feedback('gemeld'); keepTop();
   },

@@ -41,7 +41,7 @@ function nepServer({ beheerder = false, geschorst = false, offline = false, verb
     if (naam === 'verborgen_tmdb_reviews') return ok(a.ids.filter(id => verborgenTmdb.includes(id)));
     if (naam === 'open_meldingen') return beheerder ? ok(db.open) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
     if (naam === 'handel_af') { db.open = db.open.filter(m => !(m.soort === a.soort && m.doel === a.doel)); return ok(1) }
-    if (naam === 'hef_schorsing_op') { db.overzicht = db.overzicht.filter(o => o.gebruikersnaam !== a.naam || o.soort !== 'schorsing'); return ok(true) }
+    if (naam === 'hef_schorsing_op') { db.overzicht = db.overzicht.filter(o => o.gebruikersnaam !== a.naam || o.soort !== 'schorsing'); return ok(!db.nietGelukt) }
     if (naam === 'moderatie_overzicht') return beheerder ? ok(db.overzicht) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
     if (naam === 'maak_zichtbaar') { db.overzicht = db.overzicht.filter(o => !(o.soort === a.soort && o.doel === a.doel)); return ok(true) }
     return { data: null, error: { code: 'PGRST202' } };
@@ -202,6 +202,21 @@ test('beheer: overzicht van geschorst en verborgen; opheffen en terugzetten', as
   assert.equal(B.overzichtStand().lijst.length, 0, 'opnieuw opgehaald');
   assert.equal(aanroepen(s, 'open_meldingen').length, 2, 'en de open meldingen ook');
   assert.deepEqual(await B.besluitOverzicht('bestaat:niet', 'opheffen', () => {}), { fout: 'ongeldig' });
+});
+
+test('beheer: een besluit terwijl de lijst nog laadt: daarna toch opnieuw; een schorsing die er niet meer is, is niet Afgehandeld', async () => {
+  const s = opnieuw({ beheerder: true });
+  await B.ververs(() => {}); assert.deepEqual([aanroepen(s, 'open_meldingen').length, aanroepen(s, 'moderatie_overzicht').length], [1, 1]);
+  const a = B.laadMeldingen(() => {}), b = B.laadMeldingen(() => {}); await Promise.all([a, b]); assert.equal(aanroepen(s, 'open_meldingen').length, 2, 'tekenen vraagt niet dubbel');
+  const c = B.laadMeldingen(() => {}), d = B.ververs(() => {}); await Promise.all([c, d]); assert.equal(aanroepen(s, 'open_meldingen').length, 4, 'na een besluit wel');
+  s.db.nietGelukt = true;
+  assert.deepEqual(await B.besluit('profiel:u2', 'opheffen', () => {}), { fout: 'niet-gevonden' }); assert.equal(aanroepen(s, 'open_meldingen').length, 5);
+  assert.equal(B.meldingenStand().bezig, null);
+});
+
+test('toelichting: een geplakte tab wordt een spatie, een nieuwe regel blijft', () => {
+  assert.deepEqual(M.controleerToelichting(' een\ttwee\r\ndrie\u0000 '), { tekst: 'een twee\ndrie' });
+  assert.deepEqual(M.controleerToelichting('\t'), { tekst: null }); assert.deepEqual(M.controleerToelichting('x'.repeat(501)), { fout: 'te-lang' });
 });
 
 test('beheer: een gemelde TMDB-review opzoeken in de reviews van de film (zonder HTML, ingekort)', async () => {

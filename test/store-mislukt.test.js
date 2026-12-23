@@ -66,3 +66,16 @@ test('je werkte intussen verder aan dezelfde film: dan beslist de volgende keer'
   } finally { proto.put = nu }
   await store.init(); assert.deepEqual(beeld().films[0], ['m1', 80, true, 1]);
 });
+
+test('reserve-opslag vol: alles of niets, en eerst de filmgegevens van TMDB weg', async () => {
+  const { bewaarSamen } = await import('../src/core/store/ruimte.js'), echteSet = localStorage.setItem; let max = Infinity;
+  localStorage.setItem = (k, v) => { let n = v.length; for (const [x, y] of mem) if (x !== k) n += y.length; if (n > max) throw new DOMException('vol', 'QuotaExceededError'); mem.set(k, v) };
+  try {
+    mem.clear(); mem.set('a', 'x'.repeat(40)); mem.set('b', 'y'.repeat(10)); mem.set('kb-meta', 'z'.repeat(30)); max = 80;
+    bewaarSamen([['a', 'x'.repeat(50)], ['b', 'y'.repeat(20)]]);
+    assert.deepEqual([mem.get('a').length, mem.get('b').length, mem.has('kb-meta')], [50, 20, false], 'je eigen films gaan voor');
+    const voor = JSON.stringify([...mem]);
+    assert.throws(() => bewaarSamen([['a', 'x'.repeat(5)], ['c', 'nieuw'], ['b', 'y'.repeat(90)]]), { name: 'QuotaExceededError' });
+    assert.equal(JSON.stringify([...mem].sort()), JSON.stringify(JSON.parse(voor).sort()), 'alles weer zoals het was');
+  } finally { localStorage.setItem = echteSet }
+});

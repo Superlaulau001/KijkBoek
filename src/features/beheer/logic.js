@@ -7,8 +7,8 @@ import { tmdb } from '../../core/tmdb/client.js';
 import { meldenAan, NA_FOUT } from '../melden/logic.js';
 import { opOnline } from '../../core/levensloop.js';
 
-const leeg = van => ({ van, beheerder: undefined, beheerderFout: 0, lijst: undefined, laadt: false, fout: null, bezig: null,
-  overzicht: undefined, overzichtLaadt: false, overzichtFout: null, tmdb: new Map() });
+const leeg = van => ({ van, beheerder: undefined, beheerderFout: 0, lijst: undefined, fout: null, bezig: null,
+  overzicht: undefined, overzichtFout: null, tmdb: new Map(), loopt: {}, nogEens: {} });
 let s = leeg(null);
 function stand() {
   const acc = onthoudenAccount()?.id ?? null;
@@ -44,23 +44,41 @@ export function meldingenStand() {
   return { stand: 'ok', lijst: st.lijst, fout: st.fout, bezig: st.bezig };
 }
 
-/** De open meldingen (opnieuw) ophalen. */
-export async function laadMeldingen(herteken) {
+/**
+ * Een lijst (opnieuw) ophalen. Wordt hij al opgehaald, dan wacht je daarop mee. vers: daarna toch nog een keer, want dat antwoord kan van vóór
+ * je besluit zijn (dan stond het net afgehandelde ding er nog).
+ */
+function haalOp(veld, fout, haal, herteken, vers) {
   const st = stand();
-  if (st.laadt) return;
-  st.laadt = true;
-  const r = await openMeldingen();
-  if (stand() !== st) return;
-  st.laadt = false;
-  if (r.fout) st.fout = r.fout; else { st.lijst = r.lijst; st.fout = null }
-  for (const [k, v] of st.tmdb) if (v.stand === 'fout') st.tmdb.delete(k);   // mislukte TMDB-reviews opnieuw proberen
-  herteken();
+  if (st.loopt[veld]) { if (vers) st.nogEens[veld] = true; return st.loopt[veld] }
+  return st.loopt[veld] = (async () => {
+    let r; do { st.nogEens[veld] = false; r = await haal() } while (st.nogEens[veld]);
+    st.loopt[veld] = null; if (stand() !== st) return;
+    if (r.fout) st[fout] = r.fout; else { st[veld] = r.lijst; st[fout] = null }
+    if (veld === 'lijst') for (const [k, v] of st.tmdb) if (v.stand === 'fout') st.tmdb.delete(k);   // mislukte TMDB-reviews opnieuw proberen
+    herteken();
+  })();
 }
+/** De open meldingen (opnieuw) ophalen. */
+export const laadMeldingen = (herteken, vers) => haalOp('lijst', 'fout', openMeldingen, herteken, vers);
+/** Alles opnieuw: bij het openen van het scherm (er kan een mail over een nieuwe melding zijn) en na een besluit. */
+export const ververs = herteken => Promise.all([laadMeldingen(herteken, true), laadOverzicht(herteken, true)]);
+/** De schorsing opheffen. Bestaat de naam niet (meer) of was die al opgeheven, dan is dat geen 'Afgehandeld'. */
+const hefOp = async naam => { const r = await hefSchorsingOp(naam); return r.ok && !r.gelukt ? { fout: 'niet-gevonden' } : r };
 
 const sleutel = m => m.soort + ':' + m.doel;
 /** De melding met deze sleutel (soort:doel). */
 export const meldingMet = k => (stand().lijst || []).find(m => sleutel(m) === k) || null;
 export { sleutel };
+
+/** Na een besluit: knoppen weer aan en de lijsten opnieuw, ook als het ding er niet meer was. */
+async function na(st, r, herteken) {
+  if (stand() !== st) return r;
+  st.bezig = null;
+  if (r.fout && r.fout !== 'niet-gevonden') { herteken(); return r }
+  await ververs(herteken);
+  return r.fout ? r : { ok: true };
+}
 
 /**
  * Een besluit over een gemeld ding: 'verbergen' | 'terugzetten' | 'laten' | 'schorsen' | 'opheffen' (schorsing
@@ -70,12 +88,8 @@ export async function besluit(k, wat, herteken) {
   const st = stand(), m = meldingMet(k);
   if (!m || st.bezig) return { fout: 'ongeldig' };
   st.bezig = k; herteken();
-  const r = wat === 'opheffen' ? await hefSchorsingOp(m.gebruikersnaam) : await handelAf(m.soort, m.doel, wat);
-  if (stand() !== st) return r;
-  st.bezig = null;
-  if (r.fout) { herteken(); return r }
-  await laadMeldingen(herteken);
-  return { ok: true };
+  const r = wat === 'opheffen' ? await hefOp(m.gebruikersnaam) : await handelAf(m.soort, m.doel, wat);
+  return na(st, r, herteken);
 }
 
 /** → {stand: 'laden' | 'fout' | 'ok', lijst, fout, bezig}: geschorste accounts en verborgen dingen zonder open meldingen. */
@@ -86,16 +100,7 @@ export function overzichtStand() {
 }
 
 /** Het overzicht (opnieuw) ophalen. */
-export async function laadOverzicht(herteken) {
-  const st = stand();
-  if (st.overzichtLaadt) return;
-  st.overzichtLaadt = true;
-  const r = await moderatieOverzicht();
-  if (stand() !== st) return;
-  st.overzichtLaadt = false;
-  if (r.fout) st.overzichtFout = r.fout; else { st.overzicht = r.lijst; st.overzichtFout = null }
-  herteken();
-}
+export const laadOverzicht = (herteken, vers) => haalOp('overzicht', 'overzichtFout', moderatieOverzicht, herteken, vers);
 
 const okSleutel = o => o.soort + ':' + o.doel;
 export { okSleutel };
@@ -105,12 +110,8 @@ export async function besluitOverzicht(k, wat, herteken) {
   const st = stand(), o = (st.overzicht || []).find(x => okSleutel(x) === k);
   if (!o || st.bezig) return { fout: 'ongeldig' };
   st.bezig = k; herteken();
-  const r = wat === 'opheffen' ? await hefSchorsingOp(o.gebruikersnaam) : await maakZichtbaar(o.soort, o.doel);
-  if (stand() !== st) return r;
-  st.bezig = null;
-  if (r.fout) { herteken(); return r }
-  await Promise.all([laadOverzicht(herteken), laadMeldingen(herteken)]);
-  return { ok: true };
+  const r = wat === 'opheffen' ? await hefOp(o.gebruikersnaam) : await maakZichtbaar(o.soort, o.doel);
+  return na(st, r, herteken);
 }
 
 // Een gemelde TMDB-review: schrijver en begin van de tekst uit de reviews van de film (dezelfde TMDB-weg en cache als

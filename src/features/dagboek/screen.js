@@ -11,6 +11,7 @@ import { pimg, phHtml, poster, card4, personRow } from '../film/parts.js';
 import { kijkbeurten, yearLogs, yearStats } from './logic.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { titelVan } from '../../core/films.js';
+import { genreNaam } from '../zoeken/filters.js';
 
 const maandVan = l => (l.d || '').slice(0, 7);
 const maandKop = m => `<h2 class="dmaand">${m ? `${maanden()[+m.slice(5) - 1]} ${m.slice(0, 4)}` : t('dagboek.zonderDatum')}</h2>`;
@@ -45,7 +46,7 @@ export function drawWrapped(desc) {
   <button class="fdoe wlog" data-ylog="${y}">${svg('log', 1.9)}<span>${t('dagboek.logboek', { y })}</span>${svg('chev', 2.2)}</button>
   ${s.dir ? sectieKop(t('dagboek.favRegisseur')) + pr(s.dir) : ''}
   ${s.act ? sectieKop(t('dagboek.meesteActeur')) + pr(s.act) : ''}
-  ${s.genre ? sectieKop(t('dagboek.meesteGenre'), `<span>${t('dagboek.films', { n: s.genre[1] })}</span>`) + `<p class="wgenre">${esc(s.genre[0])}</p>` : ''}
+  ${s.genre ? sectieKop(t('dagboek.meesteGenre'), `<span>${t('dagboek.films', { n: s.genre[1] })}</span>`) + `<p class="wgenre">${esc(genreNaam(s.genre[0]))}</p>` : ''}
   ${s.tmdb ? '' : `<p class="small">${t('dagboek.tmdbWeg')}</p>`}
   ${s.milestones.length ? sectieKop(t('dagboek.mijlpalen')) + `<ul class="mijlpalen">${s.milestones.map(x => `<li><b>${x.n}</b><span>${esc(x.lbl)}<small>${fmtDate(x.d)}</small></span></li>`).join('')}</ul>` : ''}
   </div>`, { smal: true });

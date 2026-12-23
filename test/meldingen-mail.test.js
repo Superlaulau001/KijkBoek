@@ -1,7 +1,7 @@
 // Edge Function meldingen-mail (supabase/functions/meldingen-mail/mail.js) met een nep-admin-client en nep-Brevo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mailMeldingen, maakMail, maakHerinnering, vergeetAdres } from '../supabase/functions/meldingen-mail/mail.js';
+import { mailMeldingen, maakMail, maakHerinnering, vergeetAdres, MAIL_WACHT } from '../supabase/functions/meldingen-mail/mail.js';
 
 const CFG = { brevoKey: 'sleutel', naar: 'beheer@test.invalid', van: 'app@test.invalid', appNaam: 'TestApp' };
 function nepAdmin({ meldingen = [], gebruiker = { id: 'acc-1' } } = {}) {
@@ -66,6 +66,14 @@ test('mail mislukt: weer vrijgeven, dan gaan ze de volgende keer mee', async () 
   const goed = nepBrevo();
   const r2 = await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: goed.stuur });
   assert.deepEqual(await r2.json(), { ok: true, n: 3 }); assert.equal(goed.mails.length, 1);
+});
+
+test('de maildienst antwoordt niet: na een tijdje opgeven en de meldingen vrijgeven, anders blijft het een dag stil', async () => {
+  const admin = nepAdmin({ meldingen: M }), ms = MAIL_WACHT.ms; MAIL_WACHT.ms = 30;
+  const levend = setTimeout(() => {}, 5000);   // AbortSignal.timeout houdt Node niet wakker
+  const r = await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: (url, o) => new Promise((ja, nee) => o.signal.addEventListener('abort', () => nee(o.signal.reason))) });
+  clearTimeout(levend); MAIL_WACHT.ms = ms;
+  assert.equal(r.status, 502); assert.ok(admin.open.every(m => !m.gemaild), 'de volgende melding probeert het weer');
 });
 
 test('rem: geen nieuwe mail zolang er gemailde meldingen open staan; twee aanroepen tegelijk = één mail', async () => {

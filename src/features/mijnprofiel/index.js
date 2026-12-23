@@ -37,7 +37,7 @@ registerActions({
     Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); keepTop();
     const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
     d.bezig = false;
-    if (topS() !== d) return;   // intussen weggeveegd
+    if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     toast(t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();

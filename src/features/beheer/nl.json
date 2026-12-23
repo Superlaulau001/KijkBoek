@@ -29,9 +29,10 @@
   "verbergen": "Verbergen",
   "terugzetten": "Terugzetten",
   "laten": "Laten staan",
+  "latenVerborgen": "Verborgen houden",
   "schorsen": "Account schorsen",
   "schorsenZeker": "Zeker? @{naam} schorsen",
-  "schorsenUitleg": "Geschorst: anderen zien het profiel, de reviews en de berichten niet meer. Diegene kan nog inloggen, gegevens downloaden en het account verwijderen.",
+  "schorsenUitleg": "Geschorst: anderen zien het profiel en de reviews niet meer, en berichten sturen kan niet meer. Oude gesprekken met één ander blijven voor die ander leesbaar. Diegene kan nog inloggen, gegevens downloaden en het account verwijderen.",
   "opheffen": "Schorsing opheffen",
   "klaar": "Afgehandeld",
   "fout": {

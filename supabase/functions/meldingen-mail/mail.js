@@ -13,7 +13,7 @@
 // - Het eigen adres (cfg.projectUrl, SUPABASE_URL) schrijft de functie één keer per instantie in de database
 //   (zet_project_url): zo weet de cron waarheen, zonder dat iemand per project iets invult.
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
-//   is. Die ziet de beheerder alleen in de app (Instellingen → Meldingen), waar de server controleert of hij beheerder is.
+//   is. Die ziet de beheerder alleen in de app (Instellingen → Beheer → Meldingen afhandelen), waar de server controleert of hij beheerder is.
 // - Instellingen (secrets van de functie, nooit in git): BREVO_API_KEY, BEHEER_EMAIL, MAIL_AFZENDER. Ontbreekt er
 //   een, dan doet de functie niets (en blijven de meldingen 'nog te mailen').
 
@@ -36,7 +36,7 @@ export function maakMail(meldingen, appNaam = 'de app') {
   return {
     onderwerp: `${appNaam}: ${n} nieuwe ${n === 1 ? 'melding' : 'meldingen'}`,
     tekst: [`Er ${n === 1 ? 'is' : 'zijn'} ${n} nieuwe ${n === 1 ? 'melding' : 'meldingen'}:`, ...regels, '',
-      `Bekijk en handel ze af in de app: Instellingen → Meldingen.`,
+      `Bekijk en handel ze af in de app: Instellingen → Beheer → Meldingen afhandelen.`,
       'Apple verwacht dat meldingen binnen ongeveer een dag worden bekeken. Na 3 meldingen van verschillende mensen is iets al automatisch verborgen.'].join('\n')
   };
 }
@@ -50,7 +50,7 @@ export function maakHerinnering(meldingen, appNaam = 'de app') {
   return {
     onderwerp: `${appNaam}: nog ${n} open ${n === 1 ? 'melding' : 'meldingen'}`,
     tekst: [`Herinnering: er ${n === 1 ? 'staat' : 'staan'} nog ${n} ${n === 1 ? 'melding' : 'meldingen'} open:`, ...regels, '',
-      'Bekijk en handel ze af in de app: Instellingen → Meldingen.',
+      'Bekijk en handel ze af in de app: Instellingen → Beheer → Meldingen afhandelen.',
       'Deze herinnering komt hooguit één keer per dag, zolang er meldingen open blijven staan.'].join('\n')
   };
 }
@@ -64,6 +64,9 @@ async function zetAdres(admin, url) {
     if (r.error) console.error('zet_project_url:', r.error.message); else adresGezet = url;
   } catch (e) { console.error('zet_project_url:', e && e.message) }
 }
+/** Zo lang mag de maildienst erover doen. Zonder grens stopte Supabase de functie zelf, en bleven de meldingen op 'gemaild' staan: dan kwam er
+ *  ook voor de meldingen daarna geen mail, tot de herinnering een dag later. */
+export const MAIL_WACHT = { ms: 15e3 };
 /** Alleen voor de tests. */
 export function vergeetAdres() { adresGezet = '' }
 
@@ -95,6 +98,7 @@ export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
     const r = await stuur(BREVO, {
       method: 'POST',
       headers: { 'api-key': cfg.brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+      signal: AbortSignal.timeout(MAIL_WACHT.ms),
       body: JSON.stringify({ sender: { email: cfg.van, name: cfg.appNaam || cfg.van }, to: [{ email: cfg.naar }], subject: onderwerp, textContent: tekst })
     });
     if (r.ok) gelukt = true; else console.error('Brevo:', r.status);

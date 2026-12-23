@@ -50,7 +50,7 @@ function item(m, desc, bezig) {
   else {
     const eerst = m.verborgen ? knop('terugzetten', k, '', uit) : knop('verbergen', k, 'pri', uit);
     const schors = m.soort === 'tmdb_review' || !m.gebruikersnaam ? '' : m.geschorst ? knop('opheffen', k, '', uit) : knop('schorsen', k, 'dng', uit);
-    acties = `<div class="acts">${eerst}${knop('laten', k, '', uit)}${schors}</div>`;
+    acties = `<div class="acts">${eerst}${knop('laten', k, '', uit, tk(m.verborgen ? 'latenVerborgen' : 'laten'))}${schors}</div>`;
   }
   return `<article class="bh-item"><div class="rh"><b>${tk('soort.' + m.soort)}</b><small>${[wie, fmtDate(iso(new Date(m.eerste)))].filter(Boolean).join(' · ')}</small></div>
     <p class="small">${tk('aantal', { n: m.aantal })} · ${esc(redenen)} ${labels}</p>${inhoud}${film}${toel}${acties}</article>`;

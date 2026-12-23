@@ -14,6 +14,11 @@ export const genresOpNaam = () => [...genres(), [16, t('zoeken.genre.16')]].sort
 export const genreName = id => t('zoeken.genre.' + id);
 /** Genrenaam bij een TMDB-genre-id (ook animatie), of '' als onbekend. */
 export const genreLabel = id => GIDS.includes(id) || id === 16 ? genreName(id) : '';
+/** Zo noemt TMDB een genre bij een film: altijd in het Engels, en zonder id erbij. */
+const TMDB_NAAM = { Action: 28, Adventure: 12, Animation: 16, Comedy: 35, Crime: 80, Documentary: 99, Drama: 18, Family: 10751, Fantasy: 14, History: 36,
+  Horror: 27, Music: 10402, Mystery: 9648, Romance: 10749, 'Science Fiction': 878, Thriller: 53, War: 10752, Western: 37 };
+/** De genrenaam van TMDB in de taal van de app. Kennen we hem niet (TV Movie), dan blijft hij zoals hij is. */
+export const genreNaam = en => genreLabel(TMDB_NAAM[en]) || en;
 const THEMEQ = ['heist', 'time travel', 'outer space', 'revenge', 'sports', 'superhero', 'zombie', 'artificial intelligence', 'serial killer', 'spy', 'mafia', 'dystopia', 'natural disaster', 'survival', 'courtroom', 'coming of age', 'road trip', 'prison'];
 export const themes = () => THEMEQ.map(q => [t('zoeken.thema.' + q), q]);
 export const runtimes = () => RUNTIMES.map(([k]) => [k, t('zoeken.looptijd.' + k)]);

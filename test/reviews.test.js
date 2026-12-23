@@ -32,7 +32,7 @@ const review = (i, extra = {}) => ({ id: `00000000-0000-4000-8000-${String(i).pa
 
 // nep-Supabase: een profiel (of niet), en reviews_van_film met 3 van vrienden en 45 van anderen onder m550
 function nepClient({ profiel = { gebruikersnaam: 'film_fan', weergavenaam: 'Anna', openbaar: true, reviews_gevraagd: false }, reviewsFout = null, overlap = 0 } = {}) {
-  const db = { profiel, aanroepen: [] };
+  const db = { profiel, reviewsFout, aanroepen: [] };
   const vrienden = [1, 2, 3].map(i => review(i)), anderen = Array.from({ length: 45 }, (_, i) => review(100 + i));
   return {
     db,
@@ -46,7 +46,7 @@ function nepClient({ profiel = { gebruikersnaam: 'film_fan', weergavenaam: 'Anna
     rpc: async (naam, a) => {
       db.aanroepen.push(naam + ':' + JSON.stringify(a));
       if (naam !== 'reviews_van_film') return { data: null, error: { code: 'PGRST202' } };
-      if (reviewsFout) return { data: null, error: reviewsFout };
+      if (db.reviewsFout) return { data: null, error: db.reviewsFout };
       const bron = a.film_key === 'm550' ? (a.vrienden ? vrienden : anderen) : [];
       const na = a.voor_id ? Math.max(0, bron.findIndex(x => x.id === a.voor_id) + 1 - overlap) : 0;   // overlap: server geeft er een paar opnieuw
       return { data: bron.slice(na, na + a.aantal), error: null };
@@ -164,4 +164,33 @@ test('eenmalige vraag: nee verandert geen reviews', async () => {
   assert.equal(store.films.get('m4').logs[0].openbaar, undefined);
   assert.equal(c.db.profiel.reviews_gevraagd, true);
   assert.equal(R.vraagNodig(), false);
+});
+
+test('eenmalige vraag: ja terwijl de server hapert: je reviews zijn dan al openbaar, dus niet zeggen dat het niet lukte', async () => {
+  const c = opnieuw(), van = c.from;
+  const oud = (key, at) => store.films.put({ key, id: +key.slice(1), t: 'Film ' + key, rating: 50, logs: [{ d: '2026-01-05', r: 50, rev: 'Nog een oude', at }] });
+  await oud('m5', 5); await laadProfiel(); const n = R.aantalOudeReviews();
+  c.from = () => ({ ...van(), update: () => ({ eq: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: { message: 'Failed to fetch' } }) }) }) }) });
+  assert.deepEqual(await R.beantwoordVraag(true), { ok: true, n }); assert.equal(store.films.get('m5').logs[0].openbaar, true);
+  await oud('m6', 6); assert.ok((await R.beantwoordVraag(false)).fout, 'bij nee is er nog niets gebeurd: dan wel');
+});
+
+test('gestart zonder internet: een openbare review blijft openbaar als je alleen je cijfer aanpast, en een nieuwe is voorlopig privé', async () => {
+  opnieuw(); assert.equal(R.profielBekend(), false);
+  assert.equal(R.toonOpenbaar({ openbaar: true }), true);
+  assert.deepEqual(R.keuzeVelden({ rev: 'Mooi', openbaar: true }), { openbaar: true, openbaarGekozen: true });
+  assert.deepEqual(R.keuzeVelden({ rev: 'Mooi' }), { openbaar: false }, 'niet gekozen: de eenmalige vraag komt nog');
+  assert.deepEqual(R.keuzeVelden({ rev: 'Mooi', openbaar: false }), { openbaar: false, openbaarGekozen: true });
+});
+
+test('onder een film na een fout: opnieuw openen vraagt het opnieuw, en na een mislukte Meer blijft de knop', async () => {
+  const c = opnieuw({ reviewsFout: { code: '500', message: 'stuk' } }), aantal = () => c.db.aanroepen.length;
+  R.onderFilm('m550'); await wacht(); assert.ok(R.onderFilm('m550').fout);
+  const n = aantal(); R.verversOnder('m550'); R.vriendenOnder('m550'); await wacht(); assert.equal(aantal(), n, 'het filmscherm blijft niet vragen');
+  c.db.reviewsFout = null; R.verversOnder('m550', { naFout: true }); R.onderFilm('m550'); await wacht();
+  let s = R.onderFilm('m550'); assert.deepEqual([s.fout, s.anderen.length, s.meer], [null, 20, true]);
+  c.db.reviewsFout = { code: '500', message: 'stuk' }; R.meerOnderFilm('m550'); await wacht();
+  s = R.onderFilm('m550'); assert.ok(s.fout); assert.deepEqual([s.anderen.length, s.meer], [20, true]);
+  c.db.reviewsFout = null; R.meerOnderFilm('m550'); await wacht();
+  s = R.onderFilm('m550'); assert.deepEqual([s.fout, s.anderen.length], [null, 40]);
 });

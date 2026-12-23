@@ -8,6 +8,7 @@ import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
 import { blokStand, laadBlok } from './echt-logic.js';
+import { standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
 
@@ -26,7 +27,7 @@ const blokRij = p => `<li class="nrij">${avatar(p.weergavenaam, p.gebruikersnaam
 export function drawGeblokkeerden(desc, herteken) {
   if (!desc.geladen) { desc.geladen = true; laadBlok(herteken) }
   const s = blokStand();
-  const inhoud = s.stand === 'laden' ? `<p class="small" role="status">${tk('blok.laden')}</p>` : s.stand === 'fout' ? `<p class="small">${tk('fout.' + s.fout)}</p>`
+  const inhoud = s.stand === 'laden' ? `<p class="small" role="status">${tk('blok.laden')}</p>` : s.stand === 'fout' ? standHtml(s, laadFout, 'blokOpnieuw')
     : s.lijst.length ? `<ul class="nlijst">${s.lijst.map(blokRij).join('')}</ul>` : `<p class="small">${tk('blok.leeg')}</p>`;
   openScherm({ titel: tk('blok.kop') }, `<p class="small">${tk('blok.uitleg')}</p>${inhoud}`, { smal: true });
 }

@@ -10,6 +10,7 @@ import { hertekenInstellingen } from './screen.js';
 registerActions({
   settings: () => show({ k: 'settings' }, { fresh: true }),
   services: () => show({ k: 'services' }),
+  dienstenOpnieuw() { const d = topS(); if (d?.k === 'services') { d.fout = false; keepTop() } },
   async wipe() {
     const desc = topS(); if (watLoopt()) return;
     if (!zeker(desc, 'confirm')) { keepTop(); return }

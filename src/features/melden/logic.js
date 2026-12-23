@@ -11,9 +11,9 @@ export { REDENEN, MAX_TOELICHTING };
 /** Melden staat aan (vlag, en je bent ingelogd: melden gaat altijd via je account). */
 export const meldenAan = () => !!(flags.melden && flags.accounts && onthoudenAccount());
 
-/** Toelichting klaarmaken: spaties eromheen weg, leeg = geen. → {tekst} of {fout: 'te-lang'} */
+/** Toelichting klaarmaken: spaties eromheen weg, leeg = geen. Een tab en ander onzichtbaars (geplakt) wordt een spatie: de server weigert die. → {tekst} of {fout: 'te-lang'} */
 export function controleerToelichting(t) {
-  const s = String(t ?? '').trim();
+  const s = String(t ?? '').replace(/\r\n?/g, '\n').replace(/[\x00-\x09\x0b-\x1f\x7f]/g, ' ').trim();
   if (Array.from(s).length > MAX_TOELICHTING) return { fout: 'te-lang' };
   return { tekst: s || null };
 }

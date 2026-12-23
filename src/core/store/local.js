@@ -8,7 +8,7 @@ import { DB_NAAM, DB_VERSIE, OUDE_FILMS, EIGEN, maakStores, V2_PREFS, RESERVE, R
 import { migreerV2, leesV2Prefs, snapshotVan, heeftV2, aantallenVan } from './migrate.js';
 import { archiefBesluit } from './archief.js';
 import { nu } from './records.js';
-import { maakRuimte } from './ruimte.js';
+import { maakRuimte, bewaarSamen } from './ruimte.js';
 
 let db = null, reserve = false, nieuw = false, bezigOpenen = null;
 const mem = {};   // reserve-modus: records per store (id → record), gespiegeld naar localStorage
@@ -189,7 +189,7 @@ export async function wissel({ schrijf: nieuw = {}, weg = {} }) {
   verversReserve(stores);
   const m2 = {};
   for (const s of stores) { const m = new Map(mem[s]); (weg[s] || []).forEach(id => m.delete(id)); (nieuw[s] || []).forEach(x => m.set(x.id, x)); m2[s] = m; }
-  for (const s of stores) localStorage.setItem(RESERVE[s], JSON.stringify([...m2[s].values()]));
+  bewaarSamen(stores.map(s => [RESERVE[s], JSON.stringify([...m2[s].values()])]));   // alles of niets
   Object.assign(mem, m2);
 }
 

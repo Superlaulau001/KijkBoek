@@ -16,11 +16,13 @@ import { pimg, phHtml } from './parts.js';
 import { overOf, reviewsMogelijk, vriendenVanFilm } from './logic.js';
 import { kaartjesLink } from './kaartjes.js';
 import { reviewsAan } from '../reviews/logic.js';
+import { genreNaam } from '../zoeken/filters.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
 
 /** 'Je vrienden schreven': cijfer en tekst per vriend. Weg als niemand de film zag. */
 export function vriendenHtml(id) {
   const l = vriendenVanFilm(id); if (!l.length) return '';
-  return sectieKop(t('film.vriendenSchreven')) + `<ul class="fvr">${l.map(v => `<li><button ${v.attr || 'disabled'}>${avatar(v.naam, v.id, { maat: 38 })}<span class="fvt"><span class="fvk"><b>${esc(v.naam)}</b>${cijferTekst(v.r)}</span>${v.rev ? `<span class="citaat">${esc(v.rev)}</span>` : ''}</span></button></li>`).join('')}</ul>`;
+  return sectieKop(t('film.vriendenSchreven')) + `<ul class="fvr">${l.map(v => `<li><button ${v.attr || 'disabled'}>${avatar(v.naam, v.id, { maat: 38 })}<span class="fvt"><span class="fvk"><b>${esc(v.naam)}</b>${cijferTekst(v.r)}</span>${v.rev ? `<span class="citaat">${esc(maskeer(v.rev))}</span>` : ''}</span></button></li>`).join('')}</ul>`;
 }
 
 const link = p => `<button class="flink" data-person="${p[0]}" data-pname="${esc(p[1])}">${esc(p[1])}</button>`;
@@ -30,7 +32,7 @@ const vak = (c, id, html) => `<div id="${id}"${c['open_' + id] ? '' : ' hidden'}
 
 function mensenHtml(m) {
   const l = [...m.dir.map(p => ({ id: p[0], name: p[1], ph: p[2], sub: t('film.regie') })), ...m.cast.slice(0, 8).map(p => ({ id: p[0], name: p[1], ph: p[3], sub: p[2] || t('film.acteur') }))];
-  return `${m.g?.length ? `<p class="small">${esc(m.g.join(', '))}</p>` : ''}<ul class="people">${l.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul>`;
+  return `${m.g?.length ? `<p class="small">${esc(m.g.map(genreNaam).join(', '))}</p>` : ''}<ul class="people">${l.map(p => `<li><button class="person" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.ph ? `<img src="${IMG}w185${p.ph}" alt="" loading="lazy">` : ''}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>${isLiked(p.id) ? `<span class="plk">${svg('heart', 2, 'currentColor')}</span>` : ''}</button></li>`).join('')}</ul>`;
 }
 function overHtml(c, m) {
   const ov = overOf(m), met = m.cast.slice(0, 2), mensen = m.dir.length + m.cast.length;

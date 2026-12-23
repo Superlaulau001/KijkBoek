@@ -10,7 +10,6 @@ import { t } from '../../core/i18n/index.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { refreshSheet, topS, keepTop } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
-import { toast } from '../../core/toast.js';
 import { metAccount, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes, watLoopt, bezigAttrs } from './logic.js';
 
 const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
@@ -61,10 +60,11 @@ export function drawSettings(desc) {
   isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
 }
 
-export function drawServices() {
-  const st = laadDiensten({ klaar: () => zodraLos(refreshSheet), fout: () => toast(t('instellingen.dienstenMislukt')) });
+/** desc: {fout: laden lukte niet (dan vraagt hij pas opnieuw als je op de knop tikt)} */
+export function drawServices(desc) {
+  const st = desc.fout && !dienstKeuzes().length ? 'mislukt' : laadDiensten({ klaar: () => zodraLos(refreshSheet), fout: () => { desc.fout = true; zodraLos(refreshSheet) } });
   const lijst = dienstKeuzes();
-  const leeg = st === 'uit' ? t('instellingen.tmdbUit') : st === 'offline' ? t('instellingen.dienstenOffline') : t('instellingen.dienstenLaden');
+  const leeg = st === 'uit' ? t('instellingen.tmdbUit') : st === 'offline' ? t('instellingen.dienstenOffline') : st === 'mislukt' ? t('instellingen.dienstenMislukt') : t('instellingen.dienstenLaden');
   openScherm({ titel: t('instellingen.dienstenTitel') }, `<p class="small">${t('instellingen.dienstenSub')}</p>
-  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}" aria-pressed="${p.aan}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small">${leeg}</p>`}`, { smal: true });
+  ${lijst.length ? `<div class="svcgrid">${lijst.map(p => `<button class="svc${p.aan ? ' on' : ''}" data-svc="${p.id}" aria-pressed="${p.aan}"><img src="${IMG}w92${p.logo}" alt="">${esc(p.naam)}</button>`).join('')}</div>` : `<p class="small" role="status">${leeg}</p>${st === 'mislukt' ? `<div class="acts">${button({ label: t('ui.opnieuwProberen'), act: 'dienstenOpnieuw' })}</div>` : ''}`}`, { smal: true });
 }

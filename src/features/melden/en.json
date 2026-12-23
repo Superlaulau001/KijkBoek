@@ -17,7 +17,7 @@
   "verberg": "Hide",
   "verbergLabel": "Hide this review (only for you)",
   "verborgen": "Review hidden. Only you won't see it any more.",
-  "geschorst": "Your account has been suspended after reports. Others no longer see your profile, reviews and messages. You can still download your data or delete your account in Settings.",
+  "geschorst": "Your account has been suspended after reports. Others no longer see your profile and reviews, and you can't send messages. You can still download your data or delete your account in Settings.",
   "fout": {
     "kies-reden": "Choose a reason first.",
     "te-lang": "500 characters at most.",

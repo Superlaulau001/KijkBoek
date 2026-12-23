@@ -52,7 +52,7 @@ registerActions({
   // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat)
   share() { const c = cur(); if (!c) return; if (chatAan() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
   chatDeelAnders() { back(); const c = cur(); if (c) deelKaart(c) },
-  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id); reviewsOpnieuw(c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
+  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id, { naFout: true }); reviewsOpnieuw(c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
     const r = await toggleFav(c.d);
@@ -138,4 +138,7 @@ document.addEventListener('change', e => { const c = cur(); if (c && e.target.id
 document.addEventListener('focusout', e => { const c = cur(); if (c && e.target.id === 'dt' && e.target.value !== c.date) e.target.value = c.date });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nt') { e.preventDefault(); addSave(openFilm) } });
 
-async function deelKaart(c) { const { shareCard } = await import('./share.js'); shareCard(c) }
+async function deelKaart(c) {
+  try { const { shareCard } = await import('./share.js'); await shareCard(c) }
+  catch (e) { console.warn('Deelkaart mislukt:', e); toast(t('film.kaartMislukt')) }   // bijv. het losse bestand is er niet meer (website, na een nieuwe versie)
+}

@@ -10,7 +10,7 @@ import { toast } from '../../core/toast.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { besluit, besluitOverzicht, laadMeldingen, laadOverzicht, vergeetBeheer } from './logic.js';
+import { besluit, besluitOverzicht, ververs, vergeetBeheer } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { beheerBlok, drawBeheer, hertekenBeheer, foutTekst } from './screen.js';
 import './style.css';
@@ -21,8 +21,8 @@ registerSheet('beheer', drawBeheer);
 registerSettingsPart('acties', beheerBlok);
 
 registerActions({
-  beheerOpen: () => show({ k: 'beheer' }),
-  beheerVernieuw() { laadMeldingen(hertekenBeheer); laadOverzicht(hertekenBeheer); keepTop() },
+  beheerOpen() { show({ k: 'beheer' }); ververs(hertekenBeheer) },
+  beheerVernieuw() { ververs(hertekenBeheer); keepTop() },
   beheerAnnuleer() { const d = topS(); if (d && d.k === 'beheer') { d.zeker = null; keepTop() } }
 });
 

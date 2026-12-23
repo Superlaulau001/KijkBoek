@@ -35,8 +35,11 @@ export function zorgVoorProfiel(klaar) {
  */
 export const keuzeVan = l => (l && typeof l.rev === 'string' && l.rev.trim() ? l.openbaar === true : undefined);
 
-/** Wat het scherm toont: openbaar alleen als je een profiel hebt. c = staat van het filmscherm (c.openbaar). */
-export const toonOpenbaar = c => heeftProfiel() && (c.openbaar === undefined ? true : !!c.openbaar);
+/**
+ * Wat het scherm toont: openbaar alleen als je een profiel hebt. c = staat van het filmscherm (c.openbaar). Weet de app nog niet of je een profiel
+ * hebt (gestart zonder internet), dan blijft een openbare review openbaar: anders verdween hij bij iedereen als je alleen je cijfer aanpaste.
+ */
+export const toonOpenbaar = c => (profielBekend() ? heeftProfiel() && (c.openbaar === undefined ? true : !!c.openbaar) : c.openbaar === true);
 
 /**
  * Wat er bij het bewaren in de kijkbeurt komt: {openbaar, openbaarGekozen} of {} (reviews uit of geen tekst).
@@ -44,6 +47,7 @@ export const toonOpenbaar = c => heeftProfiel() && (c.openbaar === undefined ? t
  */
 export function keuzeVelden(c) {
   if (!reviewsAan() || !String(c.rev || '').trim()) return {};
+  if (!profielBekend() && c.openbaar === undefined) return { openbaar: false };   // je kon nog niet kiezen: voorlopig privé, en de vraag komt later nog
   return { openbaar: toonOpenbaar(c), openbaarGekozen: true };
 }
 
@@ -79,10 +83,10 @@ function laadDeel(st, filmKey, vrienden, klaar) {
   });
 }
 
-/** Bij het openen van de reviews: wat ouder is dan VERS_MS opnieuw ophalen. */
-export function verversOnder(filmKey) {
-  const s = onder.get(sleutel(filmKey));
-  if (s && Date.now() - s.op > VERS_MS && !s.vrienden.laadt && !s.anderen.laadt) onder.delete(sleutel(filmKey));
+/** Wat ouder is dan VERS_MS opnieuw ophalen. naFout: ook als het de vorige keer niet lukte (alleen als jij de reviews zelf opent, niet bij elke tekening). */
+export function verversOnder(filmKey, { naFout = false } = {}) {
+  const s = onder.get(sleutel(filmKey)); if (!s || s.vrienden.laadt || s.anderen.laadt) return;
+  if (Date.now() - s.op > VERS_MS || (naFout && (s.vrienden.fout || s.anderen.fout))) onder.delete(sleutel(filmKey));
 }
 
 /**
@@ -100,7 +104,7 @@ export function onderFilm(filmKey, klaar) {
     vrienden: s.vrienden.items, anderen: s.anderen.items,
     laadt: !s.vrienden.geladen || !s.anderen.geladen,
     fout: echteFout(s.anderen.fout) || echteFout(s.vrienden.fout),
-    meer: s.anderen.geladen && s.anderen.meer && !s.anderen.fout, laadtMeer: s.anderen.geladen && s.anderen.laadt
+    meer: s.anderen.geladen && s.anderen.meer && (!s.anderen.fout || s.anderen.items.length > 0), laadtMeer: s.anderen.geladen && s.anderen.laadt
   };
 }
 
@@ -158,7 +162,8 @@ async function beantwoord(ja) {
     try { if (docs.length) await store.films.putMany(docs) } catch (e) { return { fout: 'opslaan' } }
   }
   const r = await zetProfiel({ reviews_gevraagd: true });
-  return r.fout ? { fout: r.fout } : { ok: true, n };
+  // Bij 'ja' zijn je reviews hierboven al openbaar gezet. Dan geen 'Dat lukte niet': je zou denken dat ze privé bleven.
+  return r.fout && !ja ? { fout: r.fout } : { ok: true, n };
 }
 
 /** Alleen voor tests. */

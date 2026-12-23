@@ -38,12 +38,13 @@ registerActions({
   samenOpnieuw() { const d = topS(); if (d) { bron().laadSamen?.(d.naam, { opnieuw: true }); keepTop() } },
   vriendCode: () => show({ k: 'vriendCode' }),
   geblokkeerden: () => show({ k: 'geblokkeerden' }),
+  blokOpnieuw() { const d = topS(); if (d?.k === 'geblokkeerden') { d.geladen = false; keepTop() } },
   async vriendCodeStuur() {
     const d = topS(); if (!d || d.k !== 'vriendCode' || d.bezig) return;
     Object.assign(d, { code: codeWaarde(), fout: null, bezig: true }); keepTop();
     const r = await bron().vraagMetCode(d.code);
     d.bezig = false;
-    if (topS() !== d) return;   // intussen weggeveegd
+    if (topS() !== d) { if (r.fout) mis(r.fout); else gevraagd(r); return }   // weggeveegd: hoe het afliep moet je wel weten
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     gevraagd(r); back();
   }
