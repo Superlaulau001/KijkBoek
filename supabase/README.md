@@ -1,9 +1,17 @@
 # Supabase
 
-This directory holds the local configuration for your Supabase project, along with the migrations, functions, and seed data you add over time. Commit it to version control, but leave out local CLI state such as `.temp/` and any file with secrets, like `functions/.env`.
+De database en de serverfuncties van Fillem. Achtergrond: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) ('Server').
 
-Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
+| Map of bestand | Wat |
+| --- | --- |
+| `migrations/` | Alle wijzigingen aan de database, op volgorde. Alleen zo verandert hij, nooit door te klikken in het dashboard. |
+| `tests/database/` | Tests van de database (pgTAP): wie mag wat zien en veranderen. |
+| `functions/` | De serverfuncties: `tmdb` (filmgegevens), `account-verwijderen`, `meldingen-mail` en `ontdek-opruimen`. |
+| `templates/` | De mails met een code. |
+| `config.jsonc` | De instellingen van het project. |
 
-Is de database stuk of is er iets kwijt? Zie [docs/terugzetten.md](../docs/terugzetten.md) voor het terugzetten van een backup, stap voor stap.
-
-[Supabase](https://supabase.com) is an open source Postgres development platform.
+- **Eerst op je eigen Mac proberen:** `node tools/db-lokaal.mjs <map>` draait alle migraties en databasetests, zonder iets online te veranderen (welke map: zie bovenin dat bestand).
+- **Dan het testproject, dan pas het echte project**, en alleen met akkoord van Laurens. Daarna de Security Advisor nakijken.
+- **De volgorde:** eerst de database, dan de functies, dan de website, als laatste de app ([website/README.md](../website/README.md)).
+- **Is de database stuk of is er iets kwijt?** [docs/terugzetten.md](../docs/terugzetten.md): een backup terugzetten, stap voor stap.
+- **Geheimen** (de secret key, het wachtwoord van de database) staan nooit in deze map in git.

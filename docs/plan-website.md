@@ -170,7 +170,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 **Onderweg gevonden, en ook in de iOS-app opgelost:** sloot je een venster en opende je binnen een derde seconde een ander, dan verdween dat nieuwe venster. De pagina eronder reageerde daarna niet meer, tot je de app opnieuw startte.
 
-**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): zestien situaties in Chrome (`adressen.mjs`), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): zestien situaties in Chrome (`adressen.mjs`, er kwamen er later bij), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
 
 - **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft. ✅
 
@@ -272,7 +272,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 
 **3. Testers in het slot.** Hun e-mailadressen komen bij de regel `Allow` (gratis tot 50 mensen). Vertel ze dat hun adres dan ook bij Cloudflare staat.
 
-- **Klaar als** een tester een account maakt met een mail vanaf fillem.nl, en we een backup hebben teruggezet op het testproject.
+- **Klaar als** een tester een account maakt met een mail vanaf fillem.nl, en we een backup hebben teruggezet op het testproject (het draaiboek: [terugzetten.md](terugzetten.md)).
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
@@ -282,7 +282,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
 - **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
 - **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
-- **Terug naar een oudere versie** kan met een knop bij Cloudflare, zie dezelfde handleiding.
+- **Terug naar een oudere versie** kan met een knop bij Cloudflare, zie dezelfde handleiding. Is de database zelf stuk of iets kwijt, dan helpt dat niet: daarvoor is er het draaiboek [terugzetten.md](terugzetten.md).
 
 **Nagekeken:**
 
@@ -312,7 +312,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
 - [x] De controle hoort bij het bouwen: geen voorbeelden en geen testknoppen (`npm run website:live`).
-- [x] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken (zie hierboven). Bij de lancering nog: het aantal mails per uur omhoog.
+- [x] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken (zie hierboven). Bij de lancering nog: het aantal mails per uur omhoog, van 30 naar bijvoorbeeld 200 (`email_sent` in `supabase/config.jsonc`). Zolang het 30 is, kunnen er per uur maar 30 mensen een account maken. Kies er een pakket van Brevo bij dat dat aankan.
+- [ ] Na de overstap op Supabase Pro: 'Leaked password protection' aan (Authentication → Sign In / Providers → Email). Dan weigert Supabase wachtwoorden die al eens gelekt zijn.
 - [x] Noodknop: een vlag op afstand (`websiteDicht`) waarmee de website alleen nog 'Fillem is even dicht' toont.
 - [ ] Nagekeken in Safari, Chrome en met alleen het toetsenbord (gedaan). Nog te doen: Firefox, Edge en luisteren met VoiceOver.
 - [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link, die de app opent als je hem hebt.

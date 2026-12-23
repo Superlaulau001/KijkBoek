@@ -30,6 +30,7 @@ Rechts naast de kop: "elke week anders". Twee kolommen met tegels, gap 9, radius
 - **Films**, eerst acht: poster 46 × 69, titel met het geraakte stuk in accent, "2026, Mira Post" eronder, rechts jouw cijfer in geel. De volgorde blijft die van `rangorde.js`. "Meer resultaten" blijft eronder.
 - **Makers**, hooguit drie, onder de films en alleen vanaf drie letters: rond beeld 46, naam, en "maakte Dubbel zes" of "3 films, zoals Mevrouw Okapi". Nieuw: `/search/person` in dezelfde bundel als het zoeken op titel. Neem alleen regisseurs en acteurs met een bekende film. Tik = venster `person`. Mislukt deze vraag, dan staan de films er gewoon.
 - Het geraakte stuk markeren gebeurt in een pure functie die accenten negeert (`norm`) en de tekst eerst onschadelijk maakt (`esc`), met tests voor `é`, `&` en een zoekwoord dat er niet in staat.
+- **Wel resultaten, maar niet die ene film** (13.22): onder de laatste resultaten staat een bescheiden regel met dezelfde knop "Zelf toevoegen".
 - **Niets**: het denkende maatje met "Die ken ik niet." en "Probeer minder letters.", en daaronder "Zelf toevoegen". Die opent het bestaande venster `add` met de getypte titel al ingevuld; dat venster had nog geen knop (`docs/later.md`, haal de regel daar weg).
 - Laden, geen internet en fouten: dezelfde standen als nu, in de nieuwe stijl.
 

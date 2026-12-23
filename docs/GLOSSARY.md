@@ -63,7 +63,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Ongelezen**: de vierde knop op Vrienden: alleen gesprekken met nieuwe berichten.
 - **Chat**: berichten tussen twee vrienden, of in een groep (de **groepschat**).
 - **Groep**: vrienden bij elkaar (hooguit 100 mensen), met een zaal, een groepschat en wat iedereen deed. Wie hem maakt is
-  **beheerder**. (Nog niet op een database; in de app alleen als voorbeeld.)
+  **beheerder**. (De echte versie staat klaar achter `flags.groepen`; nu zie je het voorbeeld.)
 - **Zaal**: de bioscoopzaal bovenaan een groep, met op elke stoel iemand uit de groep. **Doek**: het scherm voorin de zaal;
   daar staat de laatste film van wie je aantikt.
 - **Stemming**: een vraag in een groepschat welke film jullie kijken, met twee of drie films. Alleen in het voorbeeld.

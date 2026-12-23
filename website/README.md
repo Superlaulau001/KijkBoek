@@ -200,7 +200,7 @@ Werkt een nieuwe versie niet goed? Dan kan de vorige terug zonder dat er code ve
 
 **Workers & Pages → `fillem` → Deployments →** de drie puntjes achter een oudere versie **→ Rollback.** Je kunt terug naar een van de laatste honderd versies.
 
-Dit zet alleen de website terug, niet de database. De volgende push zet er weer een nieuwe versie op, dus laat mij daarna meteen de fout oplossen.
+Dit zet alleen de website terug, niet de database. Is de database stuk of zijn er gegevens kwijt, gebruik dan [terugzetten.md](../docs/terugzetten.md). De volgende push zet er weer een nieuwe versie op, dus laat mij daarna meteen de fout oplossen.
 
 ## Bots
 

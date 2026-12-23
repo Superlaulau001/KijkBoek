@@ -12,7 +12,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Safe areas netjes afhandelen in de native app.
 - Terugvegen (swipe back) in sheets en schermen.
 - ~~App-icoon: een scherp bronbestand van 1024 px~~ Gedaan (22 december, 13.4): `tools/icoon/icoon.svg`, alle maten met `tools/icoon/maak.mjs`. Sinds 13.10 is het de Praatspoel (een filmspoel die ook een tekstballon is) op het blauw van de app: zie [ontwerp/icoon/README.md](ontwerp/icoon/README.md).
-- Inzoomen staat uit (`maximum-scale=1, user-scalable=no` in `index.html`): niet fijn voor slechtzienden. Bij het nieuwe ontwerp bekijken of het weer aan kan (tekstgrootte via rem volgt dan ook de iOS-tekstgrootte)..
+- **Inzoomen en grotere letters in de iOS-app.** Op de website kan inzoomen (stap 3 van [plan-website.md](plan-website.md)); in de iOS-app staat het uit (`maximum-scale=1, user-scalable=no` in `index.html`). En de app volgt de tekstgrootte van iOS níét, ook al staan de maten in rem: nagemeten op 23 december met de grootste letters blijft de basis 16 px, terwijl iOS zelf 53 px wil. Oplossing: `<html>` de grootte van `font: -apple-system-body` geven, met een maximum, en daarna elk scherm nakijken. Laurens kiest tot hoe groot.
 
 - **Mascotte: staat uit sinds 13.12** (22 december): Laurens wil hem voor nu niet gebruiken, de code blijft bewaard (`flags.mascotte`, zie [mascotte.md](mascotte.md)). Wat hierna staat, geldt pas als hij terugkomt. Oorspronkelijke wens van Laurens (10 december): een eigen poppetje dat beweegt, zoals bij Duolingo (eigen karakter, geen kopie van hun uil). Claude maakt het: SVG in losse delen met een klein eigen 'rig' (geen dependency, past in de CSP). Stappen: (1) drie conceptschetsen om uit te kiezen (**af**: filmklapper, concept A), (2) de gekozen variant A3 uitwerken met alle stemmingen (**af**: zie [mascotte.md](mascotte.md) en `docs/mascotte-concept.html`; juichen hoort bij mijlpalen, `milestones` in `core/films.js`), (2b) een tweede maatje om uit te kiezen en altijd te kunnen wisselen (**af**: de spoel, zelfde code), (3) feature `mascotte` achter een vlag, met de keuze voor een maatje in Instellingen (lokaal en in het account bewaard) (**af**: op lege schermen en in de melding na loggen/mijlpaal; nog te doen: (4) testen op de iPhone, en eventueel denken tijdens lang laden en 1× per dag hallo), via `feedback('naam')`, pas laden als nodig, stil bij 'Verminder beweging'. De app zegt alleen 'toon blij', zodat een illustrator/Rive-versie later de tekening kan vervangen (Rive vraagt dan `'wasm-unsafe-eval'` in de CSP). Eventueel samen met de definitieve app-naam kiezen.
 
@@ -26,7 +26,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Snel raten heeft geen ingang meer** (13.6): de knop "Snel cijfers geven" onder de Top 10 is weg, op verzoek van Laurens. De functie (`features/snelraten`) staat er nog en zit in de rooktest. Kiezen: een nieuwe plek (bijvoorbeeld Zoeken of Profiel), of weghalen.
 - **Bioscoopdatum op het filmscherm** kwam ook uit de rij "Binnenkort" op Start. Die rij is weg (13.6), dus de datum staat er alleen nog als je de film vond met het filter "Binnenkort" in Zoeken (`registerReleaseDate` in `film/logic.js`). Beter: de Nederlandse datum bij de film zelf ophalen.
 - **Zoeken op titel** heeft nog een knop 'Meer resultaten'. Bij een filter komen er sinds 13.5 vanzelf films bij als je scrolt; eventueel gelijktrekken.
-- **Je naam op Profiel verschijnt te laat** (alleen met `flags.vrienden` aan; gezien met `--echt`): haalt een ander scherm je profiel al op terwijl Profiel vooraf wordt getekend, dan hoort Profiel niet dat het binnen is, want `laadAlsNodig` in `vrienden/echt-logic.js` stopt dan zonder `klaar` te onthouden. De naam staat er pas als Profiel opnieuw wordt getekend. Oplossing: alle wachtende `klaar`-functies onthouden en samen aanroepen. Nodig vóór de vlag aan gaat.
+- ~~**Je naam op Profiel verschijnt te laat** (alleen met `flags.vrienden` aan; gezien met `--echt`): haalt een ander scherm je profiel al op terwijl Profiel vooraf wordt getekend, dan hoort Profiel niet dat het binnen is, want `laadAlsNodig` in `vrienden/echt-logic.js` stopt dan zonder `klaar` te onthouden. De naam staat er pas als Profiel opnieuw wordt getekend. Oplossing: alle wachtende `klaar`-functies onthouden en samen aanroepen. Nodig vóór de vlag aan gaat.~~ Gedaan (`core/gedeeld/wachtend.js`: iedereen die wacht krijgt het te horen).
 - ~~Openingsplaatjes van de webapp (`public/splash/*.png`) hebben nog de oude kleuren.~~ Gedaan (13.4, en opnieuw met het nieuwe icoon in 13.10): `tools/icoon/maak.mjs` maakt ze.
 
 ## Vóór de release
@@ -37,18 +37,18 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
   - Nog bekijken op de iPhone.
   - Voor een volgende wijziging: iOS onthoudt `Assets.car` per app zolang het onderdeel `splashboardd` draait, dus ook na een nieuwe installatie. Een plaatje daarin dat nieuw of kleiner is, ziet het opstartscherm dan niet (het logboek van `splashboardd` meldt dat). Daarom staan `Spoel@2x.png` en `Spoel@3x.png` los in de app.
 - iOS: `InfoPlist.strings` (nl + en) voor toestemmingsteksten, zodra de app een toestemming vraagt (push, foto's). De talen zelf staan al in `Info.plist`.
-- iOS: het buildnummer (`CURRENT_PROJECT_VERSION`, nu 1) moet bij elke upload naar TestFlight omhoog: automatisch laten doen (bijv. in `tools/ios-native.mjs` of de upload-workflow).
-- iOS: `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor); vóór de App Store controleren of `arm64` hoort.
+- ~~iOS: het buildnummer (`CURRENT_PROJECT_VERSION`, nu 1) moet bij elke upload naar TestFlight omhoog: automatisch laten doen (bijv. in `tools/ios-native.mjs` of de upload-workflow).~~ Gedaan: het buildnummer is het aantal commits (`tools/ios-native.mjs`).
+- ~~iOS: `UIRequiredDeviceCapabilities` staat op `armv7` (standaard van Capacitor); vóór de App Store controleren of `arm64` hoort.~~ Gedaan: `arm64` (`tools/ios-native.mjs`).
 - iOS: bij een vol toestel kan iOS de opslag van de WebView wissen. Met de sync van fase 1 is dat geen verlies (lokaal is dan alleen cache); tot die tijd alleen testgebruik.
 - iOS: de simulator logt veel `WEBP ... failed`-meldingen bij het laden van afbeeldingen, terwijl de posters wel zichtbaar zijn. Op de iPhone controleren of er ergens een plaatje ontbreekt.
 - Apple Developer-account: als persoon of als organisatie (L.H.O. Enterprise; daarvoor is een gratis D-U-N-S-nummer nodig, en dan staat de bedrijfsnaam als verkoper in de App Store). Kiezen vóór de app in App Store Connect komt. Een bedrijf als uitgever maakt de app niet vanzelf commercieel (geen inkomsten), maar check dan de TMDB-voorwaarden.
-- De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.
+- ~~De Edge Function voor TMDB (zie roadmap) kan `translations` op de server inkorten tot alleen en + nl: het antwoord is nu ca. 30 KB groter per film.~~ Gedaan (`supabase/functions/tmdb/compact.js`).
 - Bundle-ID `nl.lhoenterprise.filmapp` (`capacitor.config.json` en het Xcode-project): ligt vast zodra de app in App Store Connect bestaat. Tot dan nog vrij te veranderen (dan wel opnieuw instellen bij Inloggen met Apple en push).
 - ~~`APP_NAME` definitief kiezen~~ Gedaan (22 december, 13.4): **Fillem**. De merkcheck is ook gedaan, zie hieronder bij "Naam".
 - ~~`films.json` heeft originele titels~~ Vervallen: films.json is weg (deel C3), zoeken gaat via de server met Engelse titels.
 - ~~Fase 1: `films.json` vervangen door zoeken via de server~~ Gedaan (deel C, 11 december).
-- De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).
-- iOS: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), zodat App Store Connect niet bij elke upload vraagt naar versleuteling. Plus een privacy manifest (`PrivacyInfo.xcprivacy`) controleren: welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide automatisch laten zetten door `tools/ios-native.mjs`.
+- ~~De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).~~ Gedaan: `tmdb_cache`, met de ophaaldatum van de server (`_at`).
+- iOS, vóór de App Store: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), anders vraagt App Store Connect het bij elke upload. Het is een verklaring aan Apple, dus Laurens beslist. En een privacy manifest (`PrivacyInfo.xcprivacy`) ontbreekt nog: nagaan welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide laten zetten door `tools/ios-native.mjs`.
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
 - Gebruiksvoorwaarden: het concept staat klaar (`public/voorwaarden.html`, 23 december 2026). Nog te doen: laten nalezen, en datum en adres invullen.
@@ -72,25 +72,25 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Gevonden tijdens de herbouw
 
-- `privacy.html` spreekt nog van volgen en volgers ('wie je volgt', 'volgers die je goedkeurt' bij een privéprofiel), terwijl vrienden wederzijds worden (CLAUDE.md). Herschrijven als het vriendenmodel vastligt (fase 2), ook wat 'privé' dan betekent.
+- ~~`privacy.html` spreekt nog van volgen en volgers ('wie je volgt', 'volgers die je goedkeurt' bij een privéprofiel), terwijl vrienden wederzijds worden (CLAUDE.md). Herschrijven als het vriendenmodel vastligt (fase 2), ook wat 'privé' dan betekent.~~ Gedaan: het beleid spreekt van vrienden, en zegt wat privé betekent.
 
-- `store.exportAll()` ('Mijn gegevens downloaden') bevat sinds fase 1 deel 6 ook de accountgegevens (e-mail, datum aangemaakt, 16+-datum). Voor de AVG moet hij straks ook de swipe-'nee'-lijst en instellingen bevatten, en in fase 2 vrienden, chats en groepen.
+- ~~`store.exportAll()` ('Mijn gegevens downloaden') bevat sinds fase 1 deel 6 ook de accountgegevens (e-mail, datum aangemaakt, 16+-datum). Voor de AVG moet hij straks ook de swipe-'nee'-lijst en instellingen bevatten, en in fase 2 vrienden, chats en groepen.~~ Gedaan: alles zit erin (`core/store/export.js` en `core/sessie.js`).
 - Wat over is van de oude opmaak (`src/styles/oud.css`, ±280 regels: knoppen, velden, rijen, vensters, Clips) gebruikt nog px en losse maten. Omzetten naar tokens en rem als je een onderdeel toch aanraakt.
 - ~~Kleuren per cijfer (`core/rating-color.js`) naar tokens.css verplaatsen.~~ Gedaan in nachtwerk C2 (`--cijfer-*`, `--track`).
-- Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`, `peopleStats`.
-- Zoeken → Studio → 'A24' (snelkeuze) geeft "Geen films gevonden" (was al zo in de oude app). Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf; uitzoeken.
-- Teksten "Koppel je TMDB-sleutel bij Gegevens" (Zoeken, Jaaroverzicht) kloppen niet meer nu gebruikers geen eigen sleutel invullen; in de ontwerpfase vervangen door een melding 'TMDB is nu niet bereikbaar'.
+- ~~Onbereikbare code uit de oude app niet meegenomen in stap 5: plus/min-knoppen bij het cijfer (`data-step`), 'Regisseurs en acteurs' (`drawPeople`, `ratingsPeople`), `miniPerson`, `personScore`, `logHtml`, `peopleStats`.~~ Vervallen: die code bestaat niet meer.
+- ~~Zoeken → Studio → 'A24' (snelkeuze) geeft "Geen films gevonden" (was al zo in de oude app). Waarschijnlijk kiest `resolveId('company', 'A24')` een verkeerd bedrijf; uitzoeken.~~ Gedaan: vaste id's (`features/zoeken/snelkeuzes.js`).
+- ~~Teksten "Koppel je TMDB-sleutel bij Gegevens" (Zoeken, Jaaroverzicht) kloppen niet meer nu gebruikers geen eigen sleutel invullen; in de ontwerpfase vervangen door een melding 'TMDB is nu niet bereikbaar'.~~ Gedaan.
 - Omzetcode v2 → v3 (`core/store/migrate.js`, de v2-tak in `local.js`, `archief.js`, `kb-v3-sinds`) pas weghalen als geen toestel meer de oude app heeft: ruim na stap 11 en na de overstap naar accounts (adopt in fase 1). Ook de rooktest-modus `--v2` kan dan weg.
 - Features passen filmdocumenten nog direct aan (`d.logs.push`, `d.logs[i] = …`) en roepen daarna `store.films.put(d)` aan; de store zoekt zelf uit welke kijkbeurten nieuw, gewijzigd of weg zijn. Later eventueel een eigen API (`store.logs.put/remove`), zodat dat vergelijken niet meer nodig is.
 - Lijsten worden nu gesorteerd op `created_at` (nieuwste eerst). Lijsten uit een backup-import komen daardoor op hun oorspronkelijke datum te staan, niet meer achteraan.
-- Reserve-opslag (localStorage, alleen als IndexedDB niet werkt): een schrijfactie over meerdere stores kan halverwege mislukken (opslag vol), zonder transactie zoals in IndexedDB. Zeldzaam; bij de sync opnieuw bekijken.
+- ~~Reserve-opslag (localStorage, alleen als IndexedDB niet werkt): een schrijfactie over meerdere stores kan halverwege mislukken (opslag vol), zonder transactie zoals in IndexedDB. Zeldzaam; bij de sync opnieuw bekijken.~~ Gedaan (23 december, 13.22): alles of niets (`core/store/ruimte.js`).
 - Na een mislukte migratie ('opslag vol') zie je alleen een korte melding en een lege app. Beter: een blijvende melding met uitleg, en de oude gegevens alleen-lezen tonen.
 - ~~`node --test` geeft een ExperimentalWarning over `localStorage`.~~ Gedaan in nachtwerk C4 (`tools/test.mjs`).
 - Bij films die niet Engelstalig zijn: de originele titel klein onder de Engelse titel tonen (stap 7 koos voor altijd Engelse titels).
 - Als regio US aangaat (`flags.regioUS`): de standaardregio afleiden van de regio van het toestel, in plaats van altijd NL.
 - Leeftijdsfilter bij Zoeken gebruikt altijd Kijkwijzer (`certification_country=NL`, `zoeken/cert.js`), ook bij regio US. Bij een echte US-lancering eventueel de Amerikaanse leeftijdsclassificatie (MPAA) per regio.
 - Gekozen streamingdiensten per regio onthouden (nu één selectie; Instellingen toont alleen de diensten die in de huidige regio bestaan).
-- Laden met alleen tekst ('Laden…') staat nog bij het filmscherm (details), Persoon ('Andere films laden…') en Snel raten: in de ontwerpfase ook plaatshouders (`ui/skelet.js`).
+- Laden met alleen tekst ('Laden…') staat nog bij Persoon ('Andere films laden…') en Snel raten: ook plaatshouders geven (`ui/skelet.js`). Het filmscherm heeft ze al.
 - `zoeken/screen.js` start zelf het laden (`brMaybeLoad` in `renderResults`); volgens de regels hoort dat in logic/index. Niet verplaatst in nachtwerk C1: `renderResults` wordt op 8 plekken aangeroepen en `brDone` roept hem na elk laadstapje opnieuw aan (dan start hij zo nodig de volgende pagina); verplaatsen kan alleen als die hele lus anders wordt opgezet. Bij de ontwerpfase rechtzetten. Zelfde voor `instellingen/screen.js` (`laadDiensten` geeft de staat terug die het scherm tekent en haalt de lijst op als die er nog niet is): splitsen in 'staat lezen' (scherm) en 'laden' (index/actions).
 - ~~Rooktest: timing-ruis in Start, persoon, zoeken.~~ Gedaan in nachtwerk C4 (wachten op `tmdbRustig()`).
 - 6-maandenregel, randgeval: lukt het verversen van een eigen film maandenlang niet (film verwijderd bij TMDB, of lang offline), dan blijft de titel in je eigen record staan (anders verdwijnt hij uit je dagboek). De meta zelf gaat wel weg na 180 dagen. Eventueel later een datum per eigen record (`tmdb_at`) en dan een melding.
@@ -101,21 +101,24 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - **Postercache in de iOS-app** (onderzoek nachtwerk E3): gebouwd op 10 december, zie `core/posters` in ARCHITECTURE. Extra gevonden: staat een poster al als gewone `<img>` in de HTTP-cache van de WebView, dan weigert `fetch` met CORS die kopie; daarom een tweede poging met `cache: 'reload'`. Niet getest: of iOS deze opslag wist als de telefoon vol raakt (mag: het is cache).
 - ~~Accounts (fase 1, deel 4): het onderwerp van de mails in `config.jsonc` noemt de naam los van `APP_NAME`.~~ Gedaan (22 december, 13.4): `test/config.test.js` vergelijkt de naam in de mails en het privacybeleid met `APP_NAME`. Op beide Supabase-projecten staat hij ook (22 december).
 - ~~Accounts: records van het eerste account blijven onzichtbaar staan als daarna een ander inlogt.~~ Gedaan (11 december, versie 10.40): na inloggen gaan records van andere accounts weg (`core/store/onderhoud.js`), behalve van een account met iets dat nog niet verstuurd is. Blijft over: staat er van zo'n ander account nog een kopie van vóór het overzetten, dan blijft die (hij hoort niet bij wie nu inlogt); in de praktijk alleen bij testers met lokale films.
-- Accounts: de ingebouwde mail van Supabase stuurt alleen naar adressen van het team en maar een paar per uur. Vóór andere testers: een eigen maildienst (zie plan-fase1, 'E-mail via een eigen dienst').
+- ~~Accounts: de ingebouwde mail van Supabase stuurt alleen naar adressen van het team en maar een paar per uur. Vóór andere testers: een eigen maildienst (zie plan-fase1, 'E-mail via een eigen dienst').~~ Gedaan: Brevo, op beide projecten.
 - Accounts: de inlogsessie staat in localStorage van de WebView. Als iOS dat ooit wist, moet je opnieuw inloggen (je films staan op de server). Eventueel later `@capacitor/preferences` als opslag voor de sessie.
 - ~~Accounts: na uitloggen blijft de kopie van vóór het overzetten tot 30 dagen staan.~~ Gedaan (11 december, versie 10.40): bij uitloggen meteen weg als alles verstuurd is en het account minstens zoveel heeft (`kopieBijUitloggen` in `adopt.js`).
-- Accounts: 'Alles wissen' is verborgen zolang je bent ingelogd (wiste ook de lokale films die apart staan, en de sync haalde het account terug). Terug in deel 6, als wissen ook op de server gebeurt.
+- ~~Accounts: 'Alles wissen' is verborgen zolang je bent ingelogd (wiste ook de lokale films die apart staan, en de sync haalde het account terug). Terug in deel 6, als wissen ook op de server gebeurt.~~ Gedaan (deel 6): eerst op de server, dan op het toestel.
 - Accounts (fase 1, deel 6): 'Alles wissen' zonder internet lukt met een account niet (de server moet eerst wissen, anders komt alles terug bij de volgende sync). Kan later met een 'wis-wachtrij' die bij de volgende verbinding eerst wist.
 - Accounts (fase 1, deel 6): de Edge Function `account-verwijderen` staat CORS `*` toe. Dat is veilig (zonder geldige sessie gebeurt er niets), maar kan bij de release beperkt worden tot de app (`capacitor://localhost`) en de testversie.
 - Accounts (fase 1, deel 6): 'Alles wissen' met een account wist alles van het account (server, dit toestel, andere toestellen), maar niet de instellingen van het toestel (`kb-*`, zoals taal en diensten) en niet de films die niet zijn overgezet. Bewust: zolang `flags.overzetten` uit staat, zijn dat Laurens' echte films. Zodra overzetten aan staat, kan het ook de toestelinstellingen wissen, net als zonder account (`local.wisAlles`, maar zonder de records van andere accounts).
 - Accounts (fase 1, deel 6): 'Alles wissen' op je ene toestel, en op je andere toestel had je offline nog iets gedaan: wat je daar ná het wissen máákte, blijft (`naWissen` in `core/store/records.js`); een aanpassing aan iets van ervoor gaat mee weg. Dat is de bedoeling: gewist is gewist.
 - Accounts (nagekeken op 23 december 2026): had je films van vóór de accounts, en brak het overzetten af (geen internet) terwijl je met een ánder account inlogde, dan gaan ze daarna niet mee met je eigen account (`adopt.js`, `van-ander`): dat is met opzet, want de app kan niet weten van wie ze zijn. Ze staan nog wel op het toestel, en je ziet ze niet. Zulke films bestaan alleen bij wie de app al vóór 10 december had. Komt het toch voor: opnieuw inloggen met dat eerste account zet ze alsnog over.
+- Sync, bekende beperking (gevonden met een toevalsproef, 23 december 2026): haal je op het ene toestel een film weg terwijl een ander toestel, dat net in de reserve-opslag werkt, iets aan die film verandert en meteen daarna opnieuw opent of uitlogt, dan kan er een cijfer zonder kijkbeurt blijven staan. Je haalt de film dan nog een keer weg. Er gaat niets verloren, en het is zo zeldzaam dat een oplossing meer risico geeft dan het probleem.
+- Import: had je op één dag twee keer dezelfde film gelogd en op Letterboxd alleen de review veranderd, dan geeft nog eens importeren één kijkbeurt te veel. En wat je in Fillem weghaalde, komt bij nog eens importeren terug.
+- Chat: haal je zonder internet een bericht weg en sluit je de app, dan staat het er daarna weer (dat wachten staat alleen in het geheugen).
 - ~~Accounts (wens van Laurens, 10 december): alle mails in het Engels.~~ Gedaan in de code (plan-fase1-vervolg A2): sjablonen en onderwerp alleen Engels; de app-taal wordt niet meer in de metadata van het account bewaard (werd alleen voor de mailtaal gebruikt). Gaat mee met de `config push` naar het echte project (A3); het testproject heeft nog de tweetalige versie.
 - **Vóór stap 5/12 (echt overzetten), uit de controle van 10 december:** de kopie van vóór het overzetten (`kb-adopt-kopie`, `core/store/accountopslag.js`) staat in localStorage, samen met de TMDB-caches (`kb-t-…`). iOS geeft ±5 MB: bij een grote bibliotheek (duizenden films en kijkbeurten) lukt die kopie niet, en dan weigert het overzetten (veilig: er gaat niets verloren, maar het account blijft leeg en de lokale films staan apart). Alleen van belang voor de huidige testers met lokale films (nieuwe gebruikers maken meteen een account). Oplossing: de kopie in IndexedDB (eigen store, DB-versie 4) of de 'lokaal'-records zelf 30 dagen laten staan met nieuwe id's voor de account-versie. Eerst meten met de echte backup hoe groot de kopie is.
 - ~~Accounts: wijzigingen die de database blijvend weigert, alleen in de console.~~ Gedaan (11 december, versie 10.40): Instellingen → Account toont 'n wijziging(en) kan niet worden opgeslagen' met 'Wijziging weggooien' (tweede tik = zeker); daarna haalt de sync de versie van de server weer op.
 - ~~Accounts: uitloggen kan lang hangen bij heel slecht netwerk.~~ Gedaan (11 december, versie 10.40): hooguit 10 s wachten op de sync (`UITLOG_WACHT_MS`, daarna de waarschuwing 'niet verstuurd'), en stoppen hooguit 5 s; een ronde die daarna nog antwoord krijgt, schrijft niets meer.
 - ~~Accounts: records van een verwijderd account of verlopen sessie blijven staan.~~ Gedaan: zie het punt hierboven (opruimen bij inloggen).
-- Accounts, vóór de release: `site_url` in `supabase/config.jsonc` staat nog op `http://localhost:3000` (standaard). De mails gebruiken geen links, dus nu geen probleem; bij het echte project op een eigen adres zetten.
+- ~~Accounts, vóór de release: `site_url` in `supabase/config.jsonc` staat nog op `http://localhost:3000` (standaard). De mails gebruiken geen links, dus nu geen probleem; bij het echte project op een eigen adres zetten.~~ Besloten: blijft zo, want er staan geen links in de mails (staat erbij in `supabase/config.jsonc`).
 
 ## Uit deel B (TMDB via de server, 10 december)
 
@@ -139,8 +142,8 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
 - ~~**Zoeken met een filter** laat steeds 21 films zien, zeven rijen van drie.~~ Gedaan (13.16): altijd zeven hele rijen, hoe breed het ook is.
 - **Dezelfde film op twee toestellen veranderen voordat ze gesynchroniseerd hebben** (bijvoorbeeld een van de twee zonder internet). Je kijkbeurten blijven allemaal staan, en het cijfer volgt de laatste kijkbeurt. Maar kijklijst en favoriet, en ook een lijst of voorkeur als geheel, komen van het toestel dat het laatst verstuurt. Dat was altijd al zo; met een website erbij komt het vaker voor. Tussen twee tabbladen speelt het niet.
   Oplossing: bij het ophalen ook samenvoegen met `drieweg.js`. Dan moet het toestel per record onthouden hoe het was bij de vorige sync.
-- **De schakelaar Trillen** in Instellingen staat er ook op de website, terwijl een laptop en Safari niet kunnen trillen. Verbergen als `navigator.vibrate` ontbreekt helpt in Safari; Chrome op een laptop zegt dat hij het kan, maar doet niets.
-- **Het grootste JavaScript-bestand is 504 kB** (182 kB ingepakt). Voor een eerste bezoek aan de website kan dat kleiner: schermen die je niet meteen ziet (Snel raten, de import, de deelkaart, Instellingen) pas laden als je ze opent. In de iOS-app maakt het niets uit.
+- ~~**De schakelaar Trillen** in Instellingen staat er ook op de website, terwijl een laptop en Safari niet kunnen trillen. Verbergen als `navigator.vibrate` ontbreekt helpt in Safari; Chrome op een laptop zegt dat hij het kan, maar doet niets.~~ Vervallen: die schakelaar staat niet meer in Instellingen, en Safari wordt niet meer om trillen gevraagd.
+- **Het grootste JavaScript-bestand is 575 kB** (208 kB ingepakt, op 23 december). Voor een eerste bezoek aan de website kan dat kleiner: schermen die je niet meteen ziet (Snel raten, de import, de deelkaart, Instellingen) pas laden als je ze opent. In de iOS-app maakt het niets uit.
 - ~~**Ontdek op een laptop** is nu de telefoon in het midden.~~ Gedaan (13.20): een eigen ontwerp voor tablet en laptop, zie [ontwerp/website](ontwerp/website/README.md#ontdek-a).
 - **De foto bovenaan Profiel op een groot scherm** (13.21), drie kleine dingen:
   - Komt je naam erin te staan (`flags.vrienden`), dan wordt de foto op een laptop ongeveer 490 punten hoog, in een venster van 900. Dan kijken of hij iets lager mag (`--foto` in `features/profiel/groot.css`).
@@ -151,8 +154,8 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
 - **Een tik kan verloren gaan** als een lijst zich precies op dat moment opnieuw tekent. Voor de muis is dat opgelost (`core/muis.js`). Met een vinger is het nooit gezien, maar het zou daar ook kunnen.
 - **Melden zonder account** gaat nu per mail (hallo@fillem.nl). Een bezoeker ziet niets van andere gebruikers, dus dat is genoeg. Komen openbare reviews ooit ook zonder account in beeld, dan moet een bezoeker ze in de app kunnen melden (Europese DSA).
 - **Rondkijken in de iOS-app** kan ook, als Apple ernaar vraagt: een app die weinig met een account doet, hoort zonder inlog te werken (richtlijn 5.1.1(v)). Fillem draait om je eigen films, dus verplicht inloggen mag. In `core/bezoek.js` houdt alleen `isNative()` het tegen; ook dan is eerst het akkoord van TMDB nodig.
-- **Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.
-- **'Automatisch volgt de taal van je telefoon'** in Instellingen staat er ook op een laptop.
+- ~~**Een proef vraagt iets aan het echte Supabase-project.** In het logboek van 23 december 2026 staan ongeveer 80 verzoeken van de test-Chrome met een verzonnen sessie, allemaal geweigerd (401). Er kan niets mis mee gaan, maar het hoort niet. Uitzoeken welke proef het is, en die verzoeken ook nabootsen.~~ Gedaan (23 december, 13.22): de test-Chrome van de proeven kan niet meer bij het internet (`tools/rooktest/tabbladen-chrome.mjs`). Alleen `rook.mjs`, `probeer.mjs` en `meet.mjs` mogen dat nog.
+- ~~**'Automatisch volgt de taal van je telefoon'** in Instellingen staat er ook op een laptop.~~ Gedaan (23 december, 13.22): 'je toestel'.
 - Extra bij de website: web push (fase 2, ± 1 dag), Inloggen met Apple op het web (Services ID), één zin in `privacy.html`.
 
 ## Grote bibliotheken (nacht van 11 december)
@@ -171,7 +174,7 @@ Gemeten in WebKit met 3.500 films (`tools/rooktest/webkit/`). Wat nog kan, met w
 
 ## Levensloop (N4, 11 december)
 
-- Nog ±20 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
+- Nog ±25 plekken lezen zelf `navigator.onLine` (zoeken, film, persoon, start, import, clips…). Werkt goed, maar `isOnline()` uit `core/levensloop.js` is de nette plek; omzetten als je die bestanden toch aanraakt. Wil je ooit `@capacitor/network` (betrouwbaarder op iOS), dan hoeft alleen `core/levensloop.js` te veranderen (nieuwe dependency: eerst vragen).
 - In de iOS-app telt het Bedieningspaneel of de appkiezer ook als 'achtergrond': bij terugkomen synchroniseert de app meteen. Dat is goedkoop (alleen wat er veranderd is), maar wordt het ooit te vaak, dan een korte rem in `core/sessie.js`.
 
 ## ~~Voorstel: interne naam van de Profiel-tab `cijfers` → `profiel`~~ Gedaan (11 december, met akkoord)
@@ -195,10 +198,9 @@ De tab heet in de app al "Profiel", maar intern nog `cijfers`. Dat botst met het
 Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost is, staat in
 [stand-van-de-code.md](stand-van-de-code.md). Bewust nog niet gedaan:
 
-- **Klok van het toestel:** supabase-js ververst de sessie op het tijdstip dat de server meegeeft (`expires_at`). Loopt de
-  klok van een toestel uren voor of achter, dan ververst hij te vroeg of te laat; te laat geeft even 401-fouten (de sync
-  probeert het later opnieuw). Op een iPhone staat de tijd bijna altijd automatisch goed. Eventueel: bij een 401 één keer
-  `refreshSession()` en opnieuw proberen.
+- ~~**Klok van het toestel:** staat die uren verkeerd, dan ververst supabase-js de sessie te laat en volgen er 401-fouten.~~
+  Gedaan (23 december, 13.22): na een 401 één keer verversen en opnieuw proberen
+  (`core/auth/supabase.js` en `core/tmdb/client.js`).
 - **CORS van de functie `tmdb`** staat ook `.local`-adressen toe (voor `npm run telefoon`). Bij de release beperken tot de
   app en het eigen domein, net als `account-verwijderen` (zie 'Gevonden tijdens de herbouw').
 - **`account_stand`:** ingelogde gebruikers mogen hun eigen rij ook rechtstreeks maken en wijzigen (nodig omdat
@@ -228,8 +230,8 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 
 ## Moderatie (S6, 21 december)
 
-- **Mail als vangnet:** de mail naar de beheerder gaat nu alleen als iemand meldt (de app roept `meldingen-mail` aan).
-  Mislukt dat, dan komt de melding pas mee bij de volgende. Later: een dagelijkse cron die de functie ook aanroept.
+- ~~**Mail als vangnet:** de mail naar de beheerder gaat alleen als iemand meldt.~~ Vervangen door de dagelijkse herinnering
+  (zie 'Review ronde 2' hieronder).
 - **Woordfilter:** de lijst is bewust kort (nl + en). Uitbreiden als er echte meldingen binnenkomen; geen AI-filter.
 - **Beheerscherm:** bewust eenvoudig (geen zoeken, geen geschiedenis van afgehandelde meldingen).
 
@@ -275,14 +277,14 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - ~~Start rekent bij elke keer tekenen veel opnieuw (`recentFilms`, `allLogs`).~~ Vervallen (13.6): de rijen die dat deden zijn weg.
   Blijft over: een nieuwe `Intl.DateTimeFormat` per `appDay`.
 - Typen: `core/eigenzoeken` normaliseert bij elke toets alle titels opnieuw; de genormaliseerde titel kan bewaard worden.
-- `touchmove`-luisteraars die niet passief zijn (core/viewport, features/film/stars.js) laten iOS bij het vegen op
-  JavaScript wachten.
+- `touchmove`-luisteraars die niet passief zijn laten iOS bij het vegen op JavaScript wachten. Ze staan nu alleen nog op het
+  venster zelf (`film/stars.js`) en op een losse zegel (`start/zegel-*.js`), niet meer op de hele pagina.
 
 ## Uiterlijk: nog te doen (21 december 2026)
 
 - Op de iPhone nog bekijken: voelen de trilling bij de sterren en het vegen door de rijen goed.
 - Maatje op Start en Profiel staat niet meer in beeld; `startGroet`, `profielMaatje` en `startStemming` (met test) worden niet gebruikt. Laat ze staan: Laurens wil de code van het maatje bewaren (22 december).
 - ~~Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel.~~ Opgelost (22 december, 13.4): de server bewaart geen titels, en de app vulde ze alleen in als hij de film nog moest ophalen. Nu ook na elke sync en bij het openen (`vulTitels` in `core/tmdb/meta.js`), en schermen gebruiken `titelVan` uit `core/films.js`.
-- Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.
+- ~~Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.~~ Gedaan (`genreNaam` in `features/zoeken/filters.js`).
 - ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
 - Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, `src/ui/filmcard.js` en `src/ui/shelf.js`.

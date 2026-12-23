@@ -96,6 +96,7 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 - **Wat er mis is:** de app luistert niet naar de tekstgrootte van je iPhone. En in mijn test met grotere letters groeiden de koppen wel, maar veel kleine tekst niet (kijklijst, knoppen, Instellingen). Die maten staan nog vast in `src/styles/oud.css`.
 - **Wat je merkt:** jij misschien niets, maar mensen die slechter zien wel.
 - **Voorstel:** eerst de vaste maten omzetten, daarna de iPhone-instelling volgen tot een maximum.
+- **Stand (13.22):** nagemeten dat de app de iPhone nog niet volgt. Hoe het kan, en de keuze die jij dan moet maken, staat bij 'Inzoomen en grotere letters' in [later.md](later.md).
 - **De eerste helft is gedaan (13.16):** 73 vaste maten zijn omgezet. Bij gewone letters is alles precies even groot gebleven. Op de website groeit nu alles mee met de letterinstelling van je browser; nagekeken met letters van 130%, op een telefoon en een laptop. De app zelf volgt de iPhone nog niet.
 - **Werk:** groot, want elk scherm moet opnieuw bekeken worden. Doe dit vóór de App Store. **Risico voor je gegevens:** geen.
 
@@ -109,19 +110,25 @@ De titel staat er altijd meteen (rond 0,02 s). Het verschil zit in de poster en 
 
 ## Kan wachten
 
-### 13. Reviews van TMDB netter tonen
+### 13. ✅ Reviews van TMDB netter tonen
+**Gedaan in 13.22** (`zonderOpmaak` in `src/features/film/reviewbronnen.js`). Een cijfer in de tekst van de schrijver blijft staan.
+
 Soms zie je losse tekens zoals `_**Finding enlightenment…**` (`src/features/film/reviews.js:26`). Voorstel: die weghalen. **Keuze:** sommige schrijvers zetten een cijfer in hun tekst ("56/100"). Dat kan ik laten staan of weghalen. Werk: klein. Risico voor je gegevens: geen.
 
 ### 14. Profiel sneller openen met heel veel films
 Met 3000 films kost de eerste keer openen 73 ms rekenwerk op de Mac; dat was 10 ms. Daarna is het 5 tot 8 ms. De app rekent dezelfde cijfers een paar keer uit (`src/features/profiel/`). Voorstel: één keer uitrekenen en onthouden. Op een iPhone kan het meer opvallen, maar dat heb ik niet gemeten. Werk: klein. Risico voor je gegevens: geen.
 
-### 15. Technische regel weg uit Instellingen
+### 15. ✅ Technische regel weg uit Instellingen
+**Gedaan in 13.22:** je ziet hem alleen nog zolang de testmeting aanstaat (`flags.meten`), en die moet uit vóór de App Store.
+
 Bij Gegevens staat "Scherm 844/844 · 844+0 · balk 0px…". Handig voor ons, niet voor gebruikers. Voorstel: alleen tonen in de ontwikkelversie en dit laten bewaken door de controle vóór een App Store-build. Werk: klein. Risico voor je gegevens: geen.
 
 ### 16. Ongebruikte code opruimen
 Onder andere `src/core/rating-color.js`, `src/ui/filmcard.js` en `src/ui/shelf.js` worden door de app nergens meer gebruikt (de eerste heeft alleen nog een test, die gaat dan mee). Je merkt er niets van, maar de code wordt overzichtelijker. Dit verwijdert bestanden, dus ik doe het alleen als jij ja zegt. Werk: klein. Risico voor je gegevens: geen.
 
-### 17. Woorden gelijktrekken
+### 17. ✅ Woorden gelijktrekken
+**Gedaan in 13.22:** overal 'Dagboek'. De Engelse woorden waren al gelijk.
+
 In het Engels staan "favorites" en "favourites" door elkaar, en ook "Quick rate" en "Rate quickly". In het welkomstbericht staat "logboek", terwijl het in de app Dagboek heet. Werk: klein. Risico voor je gegevens: geen.
 
 ---
@@ -129,7 +136,7 @@ In het Engels staan "favorites" en "favourites" door elkaar, en ook "Quick rate"
 ## Wat goed is
 
 - **Soepelheid, ook met 3000 films:** wisselen van tab kost meestal 5 tot 25 ms, scrollen blijft rond 60 beelden per seconde, en een hart of de kijklijst reageert in 0 tot 2 ms. Zoeken is sneller dan vroeger: 10 tot 19 ms tot je iets ziet, dat was 26 tot 38.
-- **Je gegevens:** in het opslaan, synchroniseren, inloggen en importeren vond ik geen fouten waardoor je films kwijt kunt raken.
+- **Je gegevens:** in het opslaan, synchroniseren, inloggen en importeren vond ik toen geen fouten waardoor je films kwijt kunt raken. Achteraf klopte dat niet: de grote controle van 23 december vond er wel een paar, zoals twee toestellen tegelijk en internet dat halverwege wegvalt. Die zijn opgelost in 13.22.
 - **Uiterlijk:** Start, Film, Profiel, Vrienden en Zoeken lijken heel sterk op de ontwerpfoto's. Op de foto's stonden geen ontbrekende teksten in het Engels.
 - **Ontdek:** geen fouten of traagheid gevonden.
 - **Vrienden, chat en groepen (echte versie, met nagebootste server):** alles laadt zonder foutmeldingen, ook zonder profiel, zonder vrienden en met een geschorst account.

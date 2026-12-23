@@ -42,9 +42,9 @@ per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
   opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.
 - `chat.js`: chat 1-op-1 (blok S7): gesprekken, berichten per pagina (terugbladeren en bijwerken), versturen met een
   eigen id (zelfde id nog eens = nooit dubbel), gelezen, verwijderen en je eigen berichten voor de download.
-- `groepen.js`: groepen (blok S8a, migratie 24, alleen op het testproject): maken, leden, zaal, activiteit, dempen, verlaten.
+- `groepen.js`: groepen (blok S8a, migratie 24; op beide projecten, vlag uit): maken, leden, zaal, activiteit, dempen, verlaten.
   Een groep is een gesprek van soort `groep`; berichten gaan via `chat.js`.
-- `ontdek.js`: makers, filmhuizen en programma voor Ontdek (migratie 25 en 26, alleen op het testproject), in één keer.
+- `ontdek.js`: makers, filmhuizen en programma voor Ontdek (migratie 25 en 26; op beide projecten, vlag uit), in één keer.
   Voor iedereen hetzelfde, dus dit is de enige met een leescache op het toestel (`kb-ontdek`, hooguit 30 dagen).
 - `moderatie.js`: melden (blok S6), je eigen meldingen voor de download, 'ben ik geschorst', door de beheerder verborgen
   TMDB-reviews, en voor beheerders de open meldingen, `handelAf` en `hefSchorsingOp`. `seinBeheerder` roept de Edge

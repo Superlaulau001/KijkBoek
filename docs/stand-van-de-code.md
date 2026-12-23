@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 23 december 2026, versie 13.21, branch `fase1`)
+# Stand van de code (momentopname 23 december 2026, versie 13.22, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -67,7 +67,7 @@ is per functie opgedeeld.
 
 ## 3. Fase 2: Sociaal ([plan-fase2.md](plan-fase2.md))
 
-**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en de blokken S1–S7 (profielen, vrienden en blokkeren, profiel van een ander, openbare reviews, activiteit, moderatie en beheer, chat 1-op-1) achter hun vlaggen (`vrienden`, `reviews`, `melden`, `chat`; allemaal uit). Daarna een review van S1–S6 in twee rondes (hieronder 'Review ronde 2').
+**Wat er wél is:** de voorbereiding (N1–N9), de keuzes en het ontwerp ([ontwerp-fase2.md](ontwerp-fase2.md)), een demo, en de blokken S1–S7 en S8a (profielen, vrienden en blokkeren, profiel van een ander, openbare reviews, activiteit, moderatie en beheer, chat 1-op-1, groepen) achter hun vlaggen (`vrienden`, `reviews`, `melden`, `chat`, `groepen`; allemaal uit). Daarna een review van S1–S6 in twee rondes (hieronder 'Review ronde 2').
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
@@ -157,7 +157,8 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 | **Website, stap 5 en 6: indeling voor tablet en laptop** (13.16). Het menu links, elk scherm over de hele breedte, een gesprek naast je gesprekken, korte vragen als klein venster, en alles met muis en toetsenbord. Ontdek heeft er een eigen ontwerp (13.20): de maker van de week als titelbeeld, met daaronder de straat | `core/groot.js`, `core/muis.js`, `groot.css` in `src/styles/` en per onderdeel, `flags.grootScherm` (aan; doet niets op een telefoon en in de iOS-app) | 🟡 Getest in Chrome en in de motor van Safari. Goedgekeurd, ook de grotere foto bovenaan Profiel (13.21): [ontwerp/website](ontwerp/website/README.md#profiel) |
 | **Website, stap 7: klaargezet voor iedereen.** Een welkomstpagina, een noodknop op afstand ('Fillem is even dicht'), de gebruiksvoorwaarden als concept, en een controle vóór elke versie op fillem.nl | `features/welkom/`, `core/dicht.js`, `public/voorwaarden.html`, `website/live/`, `npm run website:live`; `flags.welkom` (aan sinds 13.18) en `flags.websiteDicht` (uit); allebei doen ze niets in de iOS-app | 🟡 Getest in Chrome en in de motor van Safari. De voorwaarden moeten nagelezen worden ([plan-website.md](plan-website.md), stap 7) |
 | **Website: rondkijken zonder account** (13.19). Films, makers, Zoeken en Ontdek zijn vrij. Voor alles wat van jou is en voor Vrienden komt er een korte vraag, en op Profiel en Vrienden staat de uitleg op de plek zelf. Van een bezoeker wordt niets bewaard | `core/bezoek.js`, `features/bezoek/`, de optie `account` bij knoppen, tabs en vensters; `flags.zonderAccount` (aan; doet niets in de iOS-app) | 🟡 Getest in Chrome en in de motor van Safari. **Werkt alleen op de testserver:** online blijft het dicht tot TMDB schriftelijk ja zegt en de functie `tmdb` bezoekers toelaat ([plan-website.md](plan-website.md#rondkijken-zonder-account)) |
-| Rooktest, regelcontrole, 714 unit-tests, 852 databasetests (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
+| **De grote controle** (13.22): de hele app van begin tot eind nagelopen op wat er niet goed werkt. Vooral: niets kwijt als internet wegvalt, als je twee toestellen tegelijk gebruikt of als de opslag vol of weg is; schermen die vanzelf herstellen na een storing; importeren zonder dubbele films; knoppen die goed te raken zijn. Bijna elke oplossing heeft een test die zonder de oplossing mislukt | bijna overal; database: migratie 28–32 (grenzen per account, melden en namen, chat en groepen, plaatjes van Ontdek, nooit bevestigde accounts) en alle vier de Edge Functions | 🟡 In de code klaar. **Migratie 28–32 en de vernieuwde functies staan nog niet op Supabase**, ook niet op het testproject: eerst akkoord van Laurens. De app werkt met en zonder die migraties. |
+| Rooktest en proeven in Chrome en in de motor van Safari, regelcontrole, tests van de code (`npm test`, ongeveer 9 seconden) en van de database (`tools/db-lokaal.mjs`), hook na elke bewerking | `tools/rooktest/`, `test/`, `supabase/tests/`, `.claude/hooks/` | ✅ |
 
 ---
 
@@ -165,11 +166,11 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).
-2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 en S8a (zie hierboven); de database daarvan (migratie 7–24) staat op het testproject én op het echte project; alle vlaggen staan nog uit. De echte versie van Vrienden gebruikt dezelfde schermen als het voorbeeld en is getest met een nepserver (`probeer.mjs --echt`), niet met echte accounts.
+2. **Vrienden is nep** zolang `flags.vrienden` uit staat: dan is alles in die tab demo-inhoud. Van fase 2 bestaan S1–S7 en S8a (zie hierboven); de database daarvan (migratie 7–24) staat op het testproject én op het echte project, op de verbeteringen uit migratie 29 en 30 na; alle vlaggen staan nog uit. De echte versie van Vrienden gebruikt dezelfde schermen als het voorbeeld en is getest met een nepserver (`probeer.mjs --echt`), niet met echte accounts.
 3. **Release-vlaggen staan nog aan:** `devBackup`, `vriendenDemo`, `ontdekDemo` en `meten`. Dat is allemaal bewust tijdens het bouwen, en `RELEASE=1 npm run regels` bewaakt het.
 4. **Het privacybeleid is een concept** met invulplekken. Profielen, vrienden, reviews, activiteit, chat, groepen en moderatie staan erin; pushtokens nog niet.
 5. **Drie schermen hebben nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben wel de nieuwe kleuren en letters.
-6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±20 plekken die nog zelf
+6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±25 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
 7. **Nog niet besloten:** de keuzes voor deel D (backups, foutmeldingen, Apple-inlog, e-maildomein). De 8 keuzes van
    fase 2 zijn op 12 december gemaakt.

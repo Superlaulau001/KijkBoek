@@ -84,7 +84,7 @@ create policy films_wissen   on public.films for delete to authenticated using (
 - `anon` (niet ingelogd) krijgt niets. Er zijn geen openbare eigen gegevens in fase 1. Openbare profielen komen in fase 2, in eigen tabellen.
 - Triggerfuncties krijgen `set search_path = ''` (anders waarschuwt de Security Advisor).
 - **Tests:** pgTAP-tests in `supabase/tests/` (`supabase test db`). Account A maakt films; account B ziet ze niet, kan ze niet wijzigen of wissen, en kan geen record met de `user_id` van A maken. Niet ingelogd ziet niemand iets. Draaien op een lokale Supabase (`supabase start`, vraagt Docker) of op een apart testproject, **nooit eerst op de echte database**.
-- Misbruik: een grens per account (bijvoorbeeld max 50.000 films en 200 lijsten) via een trigger, zodat één account de gratis database niet kan vullen. Klein; meenemen in dezelfde migratie.
+- Misbruik: een grens per account (bijvoorbeeld max 50.000 films en 200 lijsten) via een trigger, zodat één account de gratis database niet kan vullen. Klein; meenemen in dezelfde migratie. Sinds migratie 28 telt ook hoeveel tekst erin staat, en ook bij wijzigen: alleen rijen tellen hield één groot verzoek niet tegen.
 
 ## Sync (`core/store/sync.js`)
 

@@ -15,19 +15,19 @@ Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vla
 
 ## Fase 1 – Supabase (accounts, sync, backups)
 
-Uitgewerkt plan (concept, nog niet goedgekeurd): [plan-fase1.md](plan-fase1.md).
+Gebouwd (december 2026). Uitgewerkt plan: [plan-fase1.md](plan-fase1.md); wat er staat en wat nog mist: [stand-van-de-code.md](stand-van-de-code.md).
 
 | Onderdeel | Waar |
 | --- | --- |
 | Verplicht account bij de eerste start: Sign in with Apple + e-mail, vinkje 16+ | `core/auth/supabase.js`, `features/account` (inlogpoort), flag `accounts` |
-| Automatische achtergrond-sync van de eigen gegevens; lokale opslag is alleen cache | `core/store/supabase.js`, `core/store/sync.js` (push `dirty`, pull `updated_at` > cursor; laatste `updated_at` wint) |
+| Automatische achtergrond-sync van de eigen gegevens; lokale opslag is alleen cache | `core/store/server.js`, `core/store/sync.js` (push `dirty`, pull `updated_at` > cursor; wat het laatst bij de server aankomt, wint) |
 | Lokale gegevens bij de eerste login overzetten, zonder verlies | `core/store/adopt.js` |
 | 'Mijn gegevens downloaden' (AVG) | `features/instellingen` via `store.exportAll()` |
 | 'Account verwijderen' (Apple-eis), inclusief alle gegevens | `features/instellingen`, `core/auth.deleteAccount()`, Edge Function |
 | Alle TMDB-aanroepen via een Supabase Edge Function: sleutel verborgen, centrale cache, 6-maandenregel, klaar voor commerciële licentie | `supabase/functions/tmdb`, `core/tmdb/client.js` blijft de enige plek die TMDB aanroept |
-| Zoeken op titel via de server: Supabase-tabel (id + titel) die een cron-job dagelijks vult uit het ID-exportbestand van TMDB. Daarna verdwijnen `public/films.json`, `tools/filmlijst.mjs` en de maandelijkse workflow. **De App Store-versie levert nooit een films.json mee** (anders vraagt elke verversing een nieuwe app-release). Doel: nul handwerk | `supabase/functions/filmlijst` + cron, `core/catalog.js` |
+| Zoeken op titel via de server: gebouwd (11 december), anders dan eerst bedacht. Zoeken gaat rechtstreeks via de Edge Function `tmdb`, zonder eigen filmlijst; `films.json` en de maandelijkse workflow zijn weg. Nul handwerk | `features/zoeken/titels.js`, `supabase/functions/tmdb` |
 | Gratis Supabase-project pauzeert na 7 dagen zonder gebruik: tijdens het bouwen rekening mee houden; bij de lancering (echte gebruikers, of Pro) speelt het niet | — |
-| **Vóór de eerste andere tester: server-backups** (niet pas bij de release; besloten 11 december). Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
+| **Vóór de eerste andere tester: server-backups** (niet pas bij de release; besloten 11 december). Hoe je er een terugzet: [terugzetten.md](terugzetten.md); eerst één keer oefenen op het testproject. Het gratis plan heeft geen backups: Supabase Pro, of een dagelijkse `pg_dump` via GitHub Actions. Een dump bevat persoonsgegevens: versleuteld en in de EU opslaan, niet als gewoon GitHub-artifact. Daarna `privacy.html` bijwerken. | `.github/workflows/`, `privacy.html` |
 | Bij release: `flags.devBackup = false`; backup maken en terugzetten verdwijnen | `src/flags.js`, `features/dev` |
 | Databasewijzigingen alleen via migraties, RLS per tabel, Security Advisor na elke wijziging | `supabase/migrations/` |
 | Server zet `updated_at` zelf via een trigger (niet de klok van het toestel), zodat 'laatste `updated_at` wint' eerlijk is | `supabase/migrations/` |
@@ -75,7 +75,7 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 
 | Onderdeel | Waar |
 | --- | --- |
-| Eigen planken met ontdek-items (TMDB-films én makers-items), met de hand ingevoerd: eerst in de tabeleditor van Supabase, later eventueel een beheerpagina die met een beheerdersrol in de database (RLS) beveiligd is | tabellen `ontdek_planken`, `ontdek_items`, `makers_items`, `beheerders`; bron `curated` in `features/ontdek/shelves/sources.js` |
+| Eigen planken met ontdek-items (TMDB-films én makers-items), met de hand ingevoerd: eerst in de tabeleditor van Supabase, later eventueel een beheerpagina die met een beheerdersrol in de database (RLS) beveiligd is | gebouwd als makers, filmhuizen en een programma (migratie 25): tabellen `makers`, `makers_items`, `filmhuizen`, `vertoningen`, `maker_weken`; `features/ontdek/echt-bron.js`. Zie [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md) |
 | Makers-items: titel, maker, korte beschrijving, één plaatje (Supabase Storage), link naar de site van de maker; geen video. Pas online na schriftelijke toestemming van de maker | `makers_items` (`toestemming_op` verplicht), bucket `makers`; zin in `privacy.html` (staat er) en in de gebruiksvoorwaarden |
 | Makers-film op je kijklijst en beoordelen; later koppelen aan TMDB, cijfers en kijkbeurten gaan mee | `films.maker_id`, functie `koppel_makers_item` (zie plan-ontdek, 'Koppelen') |
 | ~~Overgang met de automatische plank~~ Vervallen: de oude Ontdek is op 22 december 2026 weggehaald (versie 13.1) | [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md) |
