@@ -1,0 +1,29 @@
+/* Profiel op een groot scherm (styles/groot.css): een lagere kop, de onderdelen links bij elkaar, en op een laptop staan de stukken van het eerste
+   onderdeel in twee kolommen. */
+@media (min-width: 700px) {
+  html.groot .pkop.met { padding-top: 250px; }
+  html.groot :is(.pbeeld, .pbeeld img) { height: 350px; } html.groot .pbeeld img { object-position: 50% 28%; }
+  html.groot .pbeeld::after { inset: 110px 0 0; }
+  html.groot .ptabs { justify-content: flex-start; gap: 36px; }
+  html.groot .ctegels:not(.drie3) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.groot .ptwee { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.groot .pfav { gap: 10px; }
+  html.groot .kpick { width: auto; padding: 0 var(--ruimte-5); }
+}
+@media (min-width: 1100px) {
+  html.groot .pwie h1 { font-size: 4.5rem; } html.groot .pwie h1.klein { font-size: 3.25rem; } html.groot .pwie p { max-width: 40em; }
+  html.groot .pdeel:has(> .pblok) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 56px; }
+  html.groot .pdeel > .empty { grid-column: 1 / -1; }
+  /* zo gaan de vakken twee aan twee; is er een leeg (geen kijklijst), dan schuift de rest op */
+  html.groot .plaatst { grid-column: 1 / -1; order: 1; } html.groot .pkijk { order: 2; } html.groot .plijst { order: 3; } html.groot .pjaren { order: 4; } html.groot .pmijl { order: 5; }
+  html.groot #v-profiel .pvier ~ .pcijfers > .skop { margin-top: 26px; }
+  /* je sterren naast je favorieten, met de vier getallen eronder */
+  html.groot .pcijfers { display: flex; flex-direction: column; } html.groot .pcijfers > .ctegels { order: 1; margin-top: 20px; }
+  html.groot .pcijfers .ctegels b { font-size: 1.75rem; } html.groot .pcijfers .ctegels li { padding: 12px; }
+  html.groot .pcijfers .psterren { flex: 1; }
+  /* wat je het laatst zag groot, de vier daarvoor ernaast */
+  html.groot .plaatst { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 56px; } html.groot .plaatst > .skop { grid-column: 1 / -1; }
+  html.groot .ptwee { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  html.groot .dlijst { max-width: 760px; }
+  html.groot #v-profiel .pdeel > .lgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
+}

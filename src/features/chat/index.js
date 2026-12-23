@@ -12,6 +12,7 @@ import { chatAan, verstuurWachtende, werkBij, startLive, vergeetChat } from './l
 import './gesprek-actions.js';
 import './style.css';
 import './gesprek.css';
+import './groot.css';
 
 addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
 bijUitloggen(vergeetChat);

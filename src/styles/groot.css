@@ -1,0 +1,97 @@
+/* Groot scherm: de website op een tablet (vanaf 700 breed) of laptop (vanaf 1100). Alleen met de klasse 'groot' op <html> (core/groot.js), dus nooit
+   in de iOS-app; op een telefoon geldt hier niets van. Dit bestand gaat over wat elk scherm deelt: het menu links, hoe breed een scherm is, waar een
+   venster staat, en de muis. Wat bij één onderdeel hoort staat in features/<naam>/groot.css. Uitleg en foto's: docs/ontwerp/website/README.md. */
+@media (min-width: 700px) {
+  /* --vak = zo breed wordt wat er op een scherm staat, --zij = wat er dan links en rechts overblijft. Omdat elk onderdeel zijn zijkant al van --zij
+     haalt (ook een balk of een rij die tot de rand loopt), klopt de rest vanzelf. */
+  html.groot { --menu: 76px; --vak: 1120px; --rand: 32px; --tabbalk-hoog: 0px; }
+  html.groot #main > section, html.groot .panel { --zij: max(var(--rand), calc((100vw - var(--menu) - var(--vak)) / 2)); }
+  html.groot #main > section { max-width: none; padding-bottom: 56px; }
+  html.groot body { flex-direction: row; }
+  html.groot #scroller { min-width: 0; }
+
+  /* het menu: links, met de streep van de open tab op de lijn ernaast. Op een tablet alleen de symbolen */
+  html.groot .tabs { order: -1; flex-direction: column; width: var(--menu); height: auto; padding: 18px 0; overflow: hidden auto; scrollbar-width: none; border-top: 0; border-right: 1px solid var(--kleur-lijn); }
+  html.groot .tabs button { flex: none; height: 58px; margin: 0 -1px 0 0; border-top: 0; border-right: 3px solid transparent; }
+  html.groot .tabs button.on { border-right-color: var(--kleur-accent); }
+  html.groot .tabs .merk { display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--kleur-tekst); }
+  .tabs .merk i { display: block; width: 8px; height: 27px; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
+  .tabs .merk i + i { margin-left: 5px; }
+
+  /* een scherm (film, lijst, instellingen): vult alles naast het menu, en komt rustig tevoorschijn in plaats van omhoog te schuiven */
+  html.groot .sheet { left: var(--menu); }
+  html.groot .sheet.met-tabs { bottom: 0; }
+  html.groot .panel { max-width: none; }
+  html.groot .sheet .panel.kaal { opacity: 0; transform: translateY(14px); transition: transform .22s cubic-bezier(.2, .85, .25, 1), opacity .18s; }
+  html.groot .sheet.open .panel.kaal { opacity: 1; transform: none; }
+  html.groot .sheet:has(> .panel.kaal) .scrim { background: var(--kleur-achtergrond); }
+  html.groot .panel.smal { --vak: 720px; }
+  /* de knoppen in een balk bovenaan beginnen waar de tekst begint */
+  html.groot .kopbalk { padding-left: calc(var(--zij) - 13px); padding-right: calc(var(--zij) - 13px); }
+
+  /* een korte vraag of een filter: een klein venster in het midden, over alles heen */
+  html.groot .sheet:has(> .panel:not(.kaal)) { left: 0; z-index: 21; }
+  html.groot .panel:not(.kaal) {
+    --zij: 28px; inset: 0; width: min(480px, 100% - 48px); height: fit-content; max-height: min(760px, 100% - 64px); margin: auto; padding-top: 26px; padding-bottom: 28px;
+    border-radius: var(--radius-xl); opacity: 0; transform: translateY(14px) scale(.985); transition: transform .2s cubic-bezier(.2, .85, .25, 1), opacity .16s;
+  }
+  html.groot .sheet.open .panel:not(.kaal) { opacity: 1; transform: none; }
+  html.groot .grab { display: none; }
+  html.groot .vsluit { position: sticky; top: 0; z-index: 3; float: right; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin: -10px -14px 0 0; border-radius: 50%; background: var(--nacht); color: var(--kleur-tekst-zacht); }
+  html.groot .vsluit svg { width: 24px; height: 24px; }
+
+  html.groot .naambalk { display: none; }   /* de naam staat al boven het menu */
+
+  /* meldingen: linksonder naast het menu */
+  html.groot .toast { left: calc(var(--menu) + var(--rand)); bottom: 24px; max-width: 460px; transform: translateY(calc(100% + 40px)); }
+  html.groot .toast.attop { top: auto; bottom: 24px; }
+  html.groot .toast.show { transform: none; }
+  html.groot .savebar { left: calc(var(--menu) + var(--rand)); right: auto; bottom: 24px; }
+  html.groot .update { left: calc(var(--menu) + var(--rand)); right: auto; top: 16px; max-width: 520px; }
+
+  /* roosters en rijen */
+  html.groot :is(.drie, .grid3, .g4grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.groot .empty { padding-top: 90px; }
+  html.groot .ov { max-width: 40em; }
+}
+
+@media (min-width: 1100px) {
+  html.groot { --menu: 220px; --rand: 48px; }
+  html.groot .tabs { padding: 26px 0; }
+  html.groot .tabs button { display: flex; align-items: center; gap: 15px; padding: 0 0 0 26px; font-weight: 500; font-size: var(--tekst-base); text-align: left; }
+  html.groot .tabs button.on { font-weight: 600; }
+  html.groot .tabs button > span { display: block; }
+  html.groot .tabs .merk { justify-content: flex-start; gap: 0; margin-bottom: 18px; font-weight: 600; font-size: 1.75rem; line-height: 1; }
+  .tabs .merk i { width: 6px; height: 21px; margin-left: 2px; } .tabs .merk i + i { margin: 0 3px 0 4px; }
+  html.groot :is(.drie, .grid3, .g4grid) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  /* films en mensen onder elkaar: twee kolommen */
+  html.groot :is(#main > section, .panel.kaal:not(.smal)) :is(.list, .people) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+
+  /* naast de lijst (core/sheets.js, registerNaast): de lijst houdt zijn eigen breedte, het scherm vult de rest */
+  html.groot { --lijst: 420px; }
+  html.groot.naast #scroller { flex: none; width: var(--lijst); }
+  html.groot .sheet.naast { left: calc(var(--menu) + var(--lijst)); border-left: 1px solid var(--kleur-lijn); }
+  html.groot .sheet.naast .panel { --zij: max(28px, calc((100vw - var(--menu) - var(--lijst) - var(--vak)) / 2)); }
+  html.groot .sheet.naast.eerste .kopbalk { padding-left: var(--zij); } html.groot .sheet.naast.eerste .kopbalk > .kn:first-child { display: none; }   /* de lijst staat ernaast: niets om naar terug te gaan */
+}
+@media (min-width: 1700px) {
+  html.groot { --menu: 260px; --vak: 1360px; }
+  html.groot :is(.drie, .grid3, .g4grid) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+/* de pijlen bij een rij die opzij rolt (core/muis.js): boven een venster, onder een melding */
+.rijpijl { position: fixed; z-index: 22; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst); box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
+.rijpijl[hidden] { display: none; } .rijpijl svg { width: 24px; height: 24px; margin-left: 2px; } .rijpijl.links svg { transform: scaleX(-1); margin: 0 2px 0 0; }
+.rijpijl:hover { filter: brightness(1.2); }
+html.web :is(#scroller, .panel):focus { outline: none; }
+
+/* Met een muis: zien waar je op staat. Een poster licht op, een titel krijgt de kleur van een link. */
+@media (hover: hover) and (pointer: fine) {
+  html.web .po { transition: filter var(--duur-snel); }
+  html.web button:hover > .po, html.web button:hover > .aff > .po { filter: brightness(1.14); }
+  html.web .tabs button:not(.merk):hover { color: var(--kleur-tekst); background: var(--kleur-vlak); }
+  html.web :is(.btn, .pill, .fdoe, .fgezien, .more, .raad, .kvak, .rond):hover { filter: brightness(1.12); }
+  html.web :is(.linkbtn, .flink, .skop > button):hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { html.groot .panel { transform: none; } }

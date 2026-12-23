@@ -9,6 +9,7 @@ import { drawNieuweGroep, drawGroepMenu } from './nieuw-screen.js';
 import './actions.js';
 import './style.css';
 import './zaal.css';
+import './groot.css';
 
 addTexts('nl', nl, 'groepen'); addTexts('en', en, 'groepen');
 registerSheet('groep', drawGroep, { pad: 'groep', id: d => d.id, van: id => ({ k: 'groep', id }), onder: ['sociaal', 'groepen'], titel: () => t('groepen.groep'), attr: 'groep' });

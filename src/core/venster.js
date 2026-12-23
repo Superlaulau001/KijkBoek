@@ -7,9 +7,9 @@
 import { flags } from '../flags.js';
 import { esc } from './format.js';
 
-/** blok: items per blok (veelvoud van 4, dan blijven rijen van 4 heel). marge: zoveel schermhoogtes boven en onder
+/** blok: items per blok. Een veelvoud van 3, 4, 6 en 8: zoveel posters staan er op een telefoon, tablet en laptop naast elkaar, en zo blijft elke rij heel. marge: zoveel schermhoogtes boven en onder
  *  het scherm staan de blokken klaar. perKeer: zoveel nieuwe blokken per keer onderaan (de rest het volgende beeld). */
-export const VENSTER = { blok: 32, marge: 1.5, perKeer: 2 };
+export const VENSTER = { blok: 24, marge: 1.5, perKeer: 2 };
 
 const SCROLLERS = '#scroller,#panel';
 const MAX_STATEN = 30;

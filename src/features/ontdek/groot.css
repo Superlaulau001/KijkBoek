@@ -1,0 +1,7 @@
+/* Ontdek op een groot scherm (styles/groot.css). Het ontwerp van Ontdek ligt stil, dus het blijft de kolom van de telefoon, in het midden en zo smal
+   dat de hele foto in beeld past. Binnen de kolom is --zij gewoon weer 20: een rij die tot de rand loopt, loopt tot de rand van de kolom. */
+@media (min-width: 700px) {
+  html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { --vak: clamp(420px, 60vh, 680px); padding-inline: calc(var(--zij) + 20px); }
+  html.groot :is(#v-ontdek, .panel:has(> .makerpagina)) > * { --zij: 20px; }
+  html.groot #v-ontdek > .foto { margin-top: 24px; border-radius: 14px 14px 0 0; }
+}

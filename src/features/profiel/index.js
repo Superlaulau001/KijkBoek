@@ -6,6 +6,7 @@ import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
+import './groot.css';
 import { viewProfiel } from './screen.js';
 import { drawKopKeuze, beeldRij } from './kop.js';
 import { registerSettingsPart } from '../instellingen/logic.js';

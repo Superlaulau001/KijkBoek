@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { nepServer } from '../../test/hulp/nepserver.js';
+import { nepTmdb, nepPlaat } from './nepfilms.mjs';
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
@@ -19,12 +20,13 @@ const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genre
 const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\/person\/\d+$/.test(pad) ? { id: +pad.split('/')[2], name: 'Maker ' + pad.split('/')[2], profile_path: null } : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
 async function antwoordVan(wereld, req) {
   const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
+  if (wereld.films && u.hostname === 'image.tmdb.org') { const p = nepPlaat(pad.split('/').pop()); return p ? [200, p] : [404, {}] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
   if (pad.startsWith('/auth/v1/token')) { const a = MENSEN.find(x => x.email === body.email || 'nep-' + x.id === body.refresh_token); return a ? [200, sessieVan(a)] : [400, { error_code: 'invalid_credentials' }] }
   const wie = wieIs(req.headers), server = wie && wereld.servers[wie.id];
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
   if (pad.startsWith('/auth/')) return [200, {}];
-  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (/\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
+  if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (wereld.films ? { status: 200, at: Date.now(), data: nepTmdb(v.pad, v.params)[1] } : /\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
   if (pad === '/rest/v1/app_vlaggen') return [200, wereld.vlaggen];
   if (!server) return [401, {}];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
@@ -55,7 +57,8 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   // de laatste drie: anders zet Chrome tabbladen die niet vooraan staan op een laag pitje, en meet je vooral het wachten daarop
   const ch = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-port=' + poort, '--window-size=390,844',
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
-  let info; for (let i = 0; i < 60; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json(); break } catch { await sleep(250) } }
+  let info; for (let i = 0; i < 240 && !info; i++) { try { info = await (await fetch(`http://127.0.0.1:${poort}/json/version`)).json() } catch { await sleep(250) } }   // tot een minuut: op een drukke computer start Chrome traag
+  if (!info) { ch.kill(); throw new Error('Chrome kwam niet op gang') }
   const ws = new WebSocket(info.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r });
 
   let nr = 0; const wacht = new Map(), sessies = new Map();   // één verbinding, per tabblad een sessie
@@ -75,8 +78,8 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     while (t.hangt) await sleep(50);   // een server die maar niet antwoordt
     let status = 200, data = {};
     if (request.method !== 'OPTIONS') { try { [status, data] = await antwoordVan(t.wereld, request) } catch (e) { status = 500; data = { message: String(e.message) } } }
-    const kop = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, authorization', 'Access-Control-Allow-Methods': '*', 'Content-Type': 'application/json' };
-    await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: Buffer.from(JSON.stringify(data)).toString('base64') }, t.sessie);
+    const kop = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*, authorization', 'Access-Control-Allow-Methods': '*', 'Content-Type': data.type || 'application/json' };
+    await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: (data.type ? data.body : Buffer.from(JSON.stringify(data))).toString('base64') }, t.sessie);
   }
 
   /** Een tabblad openen. account: al ingelogd (een onthouden sessie). uitgelogd: accounts aan, maar er is nog niemand. ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
@@ -114,9 +117,10 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   }
 
   /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging.
-   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server. */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [], gebouwd = false } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen: [...vlaggen, ...eigen] };
+   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
+   *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [], gebouwd = false, films = false } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen: [...vlaggen, ...eigen], films };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
     const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };

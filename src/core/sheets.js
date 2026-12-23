@@ -7,8 +7,9 @@ import { getSheet, genavigeerd } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
-import { naarBesluit } from './stapel.js';
+import { naarBesluit, zelfdeScherm } from './stapel.js';
 import { werk } from './meting/index.js';
+import { isGroot, isLaptop, opGroot } from './groot.js';
 
 let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
 let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: telt openen en sluiten, voor de beelden die nog komen
@@ -35,19 +36,31 @@ export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); 
 /** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. */
 const eronder = (uit, tabs) => { $('#scroller').inert = uit; $('#tabs').inert = uit && !tabs };
 
-/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs}. kaal = over het hele scherm en zonder
+/* Een laptop heeft plek voor twee dingen. mag(desc) → true = dit scherm mag naast de lijst staan waar je het koos (een gesprek naast je gesprekken).
+   De lijst blijft dan gewoon werken, en wat je daar kiest komt in de plaats van wat er openstond. toon(desc) = dit staat er nu naast (of null). */
+const naasten = [], wortel = () => document.documentElement?.classList;
+export const registerNaast = (mag, toon) => { naasten.push({ mag, toon }); };
+const naastLijst = d => isLaptop() && !!d && naasten.some(n => n.mag(d));
+/** Staat er nu een scherm naast de lijst? */
+export const isNaast = () => stack.length > 0 && $('#sheet').classList.contains('naast');   // bij het sluiten houdt hij de klasse nog even, om op zijn plek te vervagen
+let uitLijst = false;   // was de laatste klik in de pagina zelf, en niet in het venster?
+document.addEventListener('click', e => { uitLijst = !!e.target.closest?.('#scroller') }, true);
+
+/** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs, smal}. kaal = over het hele scherm en zonder
  *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
-  const s = $('#sheet'), p = $('#panel');
+  const s = $('#sheet'), p = $('#panel'), naast = !!opt.kaal && naastLijst(topS()), tabs = !!opt.tabs || (!!opt.kaal && isGroot());   // links is er altijd plek voor het menu
   if (!s.classList.contains('open')) feedback('sheet-open');
-  p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '');
-  s.classList.toggle('met-tabs', !!opt.tabs); p.setAttribute('aria-modal', String(!opt.tabs));
-  $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
+  p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '') + (opt.smal ? ' smal' : '');
+  s.classList.toggle('met-tabs', tabs); p.setAttribute('aria-modal', String(!tabs));
+  s.classList.toggle('naast', naast); s.classList.toggle('eerste', stack.length === 1); wortel()?.toggle('naast', naast);
+  naasten.forEach(n => n.toon(naast ? stack[0] : null));
+  $('#savebar').classList.toggle('insheet', !tabs);   // met tabbalk staat de melding gewoon daarboven
   // Een ander scherm begint altijd vers. Twee films waarvan nog niets bekend is geven dezelfde html, terwijl de eerste intussen
   // is bijgewerkt (refreshFilm): zonder dit bleven zijn poster en verhaal staan onder de titel van de tweede.
   if (topS() !== getekend) { vergeetHtml(p); getekend = topS() }
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
-  eronder(true, !!opt.tabs);
+  eronder(!naast, tabs);
   if (s.hidden || sluitT) {
     // Ook als het vorige venster nog wegglijdt: dan komt het weer omhoog. Zonder dat verdween het nieuwe scherm meteen, terwijl
     // de pagina eronder uit bleef staan: niets reageerde meer tot je de app opnieuw startte.
@@ -70,6 +83,7 @@ const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
 
 /** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
 export function show(desc, { replace = false, fresh = false } = {}) {
+  if (uitLijst && topS() && isNaast() && naastLijst(desc)) { if (zelfdeScherm(topS(), desc)) return; fresh = true }
   showHooks.forEach(f => f());
   const push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
@@ -110,7 +124,7 @@ export function closeSheet() {
   if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
   sc.style.opacity = '';
   eronder(false);
-  s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
+  s.classList.remove('open'); wortel()?.remove('naast'); stack = []; naasten.forEach(n => n.toon(null)); $('#savebar').classList.remove('insheet');
   closeHooks.forEach(f => f());
   if (document.activeElement) document.activeElement.blur();
   keer++;
@@ -125,6 +139,7 @@ export function refreshSheet() {
 }
 
 registerActions({ close: () => closeSheet(), back: () => back() });
+opGroot(() => { if (!$('#sheet').hidden && stack.length) keepTop() });   // een venster van een andere maat kan ergens anders horen te staan
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet() });
 
 /** Hoeveel pixels een vinger beweegt voordat de richting vaststaat (ook voor de sterren, features/film/stars.js). */

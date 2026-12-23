@@ -2,10 +2,12 @@
 // is er alleen Activiteiten, met een gewone kop. Zonder profiel vraagt de hele tab daar eerst om.
 import { zetHtml } from '../../core/dom.js';
 import { S, buildTab } from '../../core/shell.js';
+import { isLaptop } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
 import { delen, EERSTE_DEEL, ietsNieuws } from './delen.js';
+import { bovenaan, markeer } from './naast.js';
 import { bron } from './bron.js';
 import { leegHtml } from './stand.js';
 import { activiteitenHtml } from './activiteiten-screen.js';
@@ -28,11 +30,16 @@ const meldingen = s => (isGeschorst(() => buildTab('sociaal')) ? geschorstMeldin
 
 const geenProfiel = () => leegHtml({ kop: tk('geenProfielKop'), tekst: tk('geenProfiel'), knop: button({ label: tk('profielMaken'), act: 'profielMaken', variant: 'pri' }) });
 
+/** Op een laptop staan je gesprekken en groepen links, en wat je kiest rechts (naast.js). Is er niets open, dan staat daar wat je kunt doen. */
+const KIES = { chat: () => bron().gesprekken().lijst?.length, nieuw: () => bron().gesprekken().lijst?.some(bovenaan), groepen: () => bron().groepen().lijst?.length };
+const kiesHtml = deel => (!isLaptop() || !KIES[deel] ? '' : `<div class="vkies">${KIES[deel]() ? `${svg(deel === 'groepen' ? 'sociaal' : 'quote', 1.4)}<p>${t('vrienden.kies.' + (deel === 'groepen' ? 'groep' : 'gesprek'))}</p>` : ''}</div>`);
+
 export function viewVrienden(m) {
   const s = bron().toegang(), lijst = delen(), open = lijst.includes(S.soc) ? S.soc : EERSTE_DEEL, alleen = lijst.length === 1;
   if (s.stand === 'geen-profiel') return zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1>${geenProfiel()}`);
   const rij = m.querySelector('.vdelen'), opzij = rij ? rij.scrollLeft : 0;
   const nieuw = zetHtml(m, `${alleen ? gewoneKop() : knoppenRij(lijst, open)}${meldingen(s.stand === 'ok' ? s : {})}
-    <div class="vdeel">${alleen ? verzoekenHtml() : ''}${DEEL[open]()}${bron().voorbeeld ? `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>` : ''}</div>`);
+    <div class="vdeel">${alleen ? verzoekenHtml() : ''}${DEEL[open]()}${bron().voorbeeld ? `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>` : ''}</div>${kiesHtml(open)}`);
+  markeer();
   if (nieuw && opzij && !alleen) m.querySelector('.vdelen').scrollLeft = opzij;
 }

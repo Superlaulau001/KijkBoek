@@ -41,8 +41,8 @@ export function drawFilm() {
   const c = cur(); haalBij(c); const { f, d } = c, dieper = stackSize() > 1;
   openSheet(`<header class="fbalk"><button class="kn" data-act="back" aria-label="${t(dieper ? 'ui.terug' : 'ui.sluiten')}">${svg('back', 2.2)}</button><span id="ftools">${knoppenHtml(d)}</span></header>
   <div class="fkop"><div id="fpo">${posterHtml(f)}</div><div id="ftekst">${kopTekst(f)}</div></div>
-  ${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
-  <div id="fvrienden">${vriendenHtml(f.id)}</div>
+  <div class="fjij">${kijkbeurtenHtml(c, pickHeader(c), () => hertekenAls(c))}
+  <div id="fvrienden">${vriendenHtml(f.id)}</div></div>
   ${detailHtml(c)}
   ${f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : ''}`, { kaal: true, tabs: true });
 }

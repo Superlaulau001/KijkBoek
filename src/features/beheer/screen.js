@@ -78,9 +78,9 @@ function overzicht() {
 /** Sheet 'beheer'. desc: {zeker (sleutel van een melding waarbij 'schorsen' bevestigd moet worden)} */
 export function drawBeheer(desc) {
   const s = meldingenStand(), kop = { titel: tk('titel') };
-  if (s.stand === 'laden') { laadMeldingen(hertekenBeheer); openScherm(kop, `<p class="small" role="status">${tk('laden')}</p>`); return }
-  if (s.stand === 'fout') { openScherm(kop, `<p class="small">${foutTekst(s.fout)}</p><div class="acts">${button({ label: tk('opnieuw'), act: 'beheerVernieuw' })}</div>`); return }
+  if (s.stand === 'laden') { laadMeldingen(hertekenBeheer); openScherm(kop, `<p class="small" role="status">${tk('laden')}</p>`, { smal: true }); return }
+  if (s.stand === 'fout') { openScherm(kop, `<p class="small">${foutTekst(s.fout)}</p><div class="acts">${button({ label: tk('opnieuw'), act: 'beheerVernieuw' })}</div>`, { smal: true }); return }
   const lijst = s.lijst.length ? s.lijst.map(m => item(m, desc, s.bezig)).join('') : `<p class="small">${tk('geen')}</p>`;
   openScherm(kop, `${s.fout ? `<p class="small" role="alert">${foutTekst(s.fout)}</p>` : ''}<div class="bh-lijst">${lijst}</div>
-    ${overzicht()}<div class="acts">${button({ label: tk('vernieuw'), act: 'beheerVernieuw' })}</div>`);
+    ${overzicht()}<div class="acts">${button({ label: tk('vernieuw'), act: 'beheerVernieuw' })}</div>`, { smal: true });
 }

@@ -22,9 +22,9 @@ function sterrenBlok() {
 const tegel = (getal, tekst, jij) => `<li${jij ? ' class="jij"' : ''}><b>${getal}</b><span>${tekst}</span></li>`;
 export const mijlpaal = x => `<li><b>${x.n}</b><span>${esc(x.lbl)}<small>${fmtDate(x.d)}</small></span></li>`;
 export function cijfersBlok() {
-  const s = profileStats(), v = mijnVerdeling(), ms = recentMilestones();
+  const s = profileStats(), v = mijnVerdeling();
   return `<ul class="ctegels">${tegel(s.seen, t('profiel.gezien', { n: s.seen }))}${tegel(v.n ? fmtR(v.avg) : '–', t('profiel.gemiddeld'), true)}${tegel(s.inYear, t('profiel.keerIn', { y: s.year }))}${tegel(s.watch, t('profiel.opJeKijklijst'))}</ul>
-  ${sterrenBlok()}
-  ${sectieKop(t('profiel.perJaar'))}<div class="cjaren">${years().map(({ y, n }) => `<button data-wrapped="${y}"><b>${y}</b><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>
-  ${ms.length ? sectieKop(t('profiel.mijlpalen')) + `<ul class="mijlpalen">${ms.map(mijlpaal).join('')}</ul>` : ''}`;
+  ${sterrenBlok()}`;
 }
+export const jarenBlok = () => sectieKop(t('profiel.perJaar')) + `<div class="cjaren">${years().map(({ y, n }) => `<button data-wrapped="${y}"><b>${y}</b><span>${t('profiel.keerGekeken', { n })}</span>${svg('chev', 2.2)}</button>`).join('')}</div>`;
+export function mijlpalenBlok() { const ms = recentMilestones(); return ms.length ? sectieKop(t('profiel.mijlpalen')) + `<ul class="mijlpalen">${ms.map(mijlpaal).join('')}</ul>` : '' }

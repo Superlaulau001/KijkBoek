@@ -1,5 +1,5 @@
 // Films bij een filter (bladeren in Zoeken), steeds PER_KEER erbij.
-// - TMDB geeft 20 films per pagina, wij laten er 21 zien (hele rijen van drie): wat overblijft ligt klaar voor de volgende keer.
+// - TMDB geeft 20 films per pagina, wij laten er 21 zien (hele rijen van drie; op een groot scherm 24): wat overblijft ligt klaar voor de volgende keer.
 // - Wat al binnen is staat er meteen; wat nog onderweg is krijgt een plaatshouder.
 // - Nieuw filter: de vorige films blijven gedimd staan (oud) tot de nieuwe er zijn, dan geen leeg scherm.
 // - Mislukt een pagina, dan blijft staan wat er stond. Scroll je na OPNIEUW_NA weer, dan gaat het vanzelf verder.
@@ -7,8 +7,10 @@
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
+import { isGroot, kolommen } from '../../core/groot.js';
 
 export const PER_KEER = 21;        // zeven rijen van drie
+export const perKeer = () => (isGroot() ? 24 : PER_KEER);   // hele rijen van vier, zes of acht
 export const MAX_PAGINAS = 40;     // hooguit 40 pagina's van TMDB per filter (bij 'lijkt op' 5)
 export const OPNIEUW_NA = 3000;    // ms
 
@@ -21,7 +23,7 @@ export const brMeer = () => BR.page < BR.total || BR.items.length > BR.toon;
 /** De films die je ziet. Ging het mis en komt er nog meer, dan alleen hele rijen: geen lege plek midden in de lijst. */
 export function brFilms() {
   const n = Math.min(BR.toon, BR.items.length);
-  return BR.items.slice(0, BR.err && BR.page < BR.total ? n - n % 3 : n);
+  return BR.items.slice(0, BR.err && BR.page < BR.total ? n - n % kolommen() : n);
 }
 /** Zoveel films zijn nog onderweg: die krijgen een plaatshouder. */
 export const brOnderweg = () => (BR.busy && !BR.oud ? Math.max(0, BR.toon - BR.items.length) : 0);
@@ -53,9 +55,9 @@ function voegToe(films) {
  * bij, of verder waar het misging. done(klaar) na elke wijziging; klaar = er kwam iets binnen, of het lukte niet.
  */
 export async function laadFilms(key, maakQuery, meer, done) {
-  if (!meer) { beurt++; Object.assign(BR, { key, toon: PER_KEER, page: 0, total: 1, busy: false, err: '', oud: BR.items.length > 0 }) }
+  if (!meer) { beurt++; Object.assign(BR, { key, toon: perKeer(), page: 0, total: 1, busy: false, err: '', oud: BR.items.length > 0 }) }
   if (BR.busy || !T.key || !brMeer()) return;
-  if (meer && BR.items.length >= BR.toon) BR.toon += PER_KEER;   // ontbrak er nog iets van de vorige keer, dan eerst dat
+  if (meer && BR.items.length >= BR.toon) BR.toon = (Math.floor(BR.toon / perKeer()) + 1) * perKeer();   // ontbrak er nog iets van de vorige keer, dan eerst dat
   const mijn = beurt, genoeg = () => (BR.page > 0 && BR.items.length >= BR.toon) || BR.page >= BR.total;
   const mis = err => { rustTot = Date.now() + OPNIEUW_NA; Object.assign(BR, { busy: false, err }, BR.page ? {} : { items: [], oud: false }); done(true) };
   BR.err = ''; rustTot = 0;

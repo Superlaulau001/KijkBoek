@@ -26,6 +26,7 @@ import './echt-actions.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import './style.css';
 import './samen.css';
+import './groot.css';
 
 addTexts('nl', nl, 'vrienden'); addTexts('en', en, 'vrienden');
 bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); vergeetDemo() });

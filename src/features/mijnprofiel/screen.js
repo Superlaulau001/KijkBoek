@@ -51,7 +51,7 @@ function formulier(desc, { titel, sub, p, bewerken }) {
   ${veld('weergavenaam', weergave, `autocomplete="nickname" maxlength="${WEERGAVE_MAX}"`)}
   ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
   <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? t('mijnprofiel.fout.' + desc.fout) : ''}</p>
-  <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`);
+  <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`, { smal: true });
 }
 
 export const drawProfielMaken = desc => formulier(desc, { titel: 'mijnprofiel.makenTitel', sub: 'mijnprofiel.makenSub' });

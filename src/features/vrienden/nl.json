@@ -28,6 +28,10 @@
   },
   "uitnodigen": "Uitnodigen",
   "ik": "Jij",
+  "kies": {
+    "gesprek": "Kies links een gesprek",
+    "groep": "Kies links een groep"
+  },
   "uitnodiging": "Houd samen met mij je films bij in {app}",
   "uitnodigingGekopieerd": "Uitnodiging gekopieerd. Plak hem in een bericht",
   "uitnodigingMislukt": "Kopiëren lukte niet",

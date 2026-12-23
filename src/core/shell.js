@@ -16,6 +16,7 @@ import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
+import { opGroot } from './groot.js';
 import { werk, tel } from './meting/index.js';
 
 /** Gedeelde schermstand. docs = je filmrecords (alleen lezen; voor de console en tests). */
@@ -124,6 +125,8 @@ opOnline(() => {
   clearFailed(); wantAllDocs();
   const tb = getTab(S.tab); if (tb && tb.refresh) tb.refresh(); else render();
 });
+// venster groter of kleiner gemaakt, tablet gedraaid: er passen meer of minder kolommen
+opGroot(() => { if (zichtbaar) { markStale(...tabs().map(x => x.id)); render(false) } });
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de
    HTML: zo mag de Content-Security-Policy (tools/pwa-plugin.js) inline JavaScript helemaal verbieden. */

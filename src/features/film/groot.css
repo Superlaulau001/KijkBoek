@@ -1,0 +1,32 @@
+/* Het filmscherm op een groot scherm (styles/groot.css): links het affiche, dat in beeld blijft als je verder leest. Rechts de titel met daaronder
+   jouw kijkbeurten (.fjij), alles over de film (.fover) en wat erop lijkt (.flijk). Vanaf 1280 staan jouw kijkbeurten en de film naast elkaar. */
+@media (min-width: 700px) {
+  html.groot .fbalk { padding: 12px calc(var(--zij) - 10px) 4px; }
+  html.groot .panel.kaal:has(> .fkop) {
+    --affiche: 220px; --lucht: 36px;
+    display: grid; grid-template-columns: var(--affiche) repeat(2, minmax(0, 1fr)); grid-template-rows: 64px; grid-auto-rows: auto; align-content: start; column-gap: var(--lucht);
+  }
+  /* de balk en het affiche beslaan alle rijen, anders blijven ze niet staan: een vak in een raster kan niet buiten zijn eigen rijen */
+  html.groot .panel:has(> .fkop) > .fbalk { grid-area: 1 / 1 / span 6 / -1; align-self: start; }
+  html.groot .fkop, html.groot #fdet { display: contents; }
+  html.groot #fpo { position: sticky; top: 64px; grid-area: 2 / 1 / span 5; align-self: start; height: 0; }   /* 0 hoog: zo rekt een hoog affiche de rijen ernaast niet op */
+  html.groot #fpo > button { display: block; width: 100%; }
+  html.groot #fpo .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  html.groot #ftekst { grid-area: 2 / 2 / auto / -1; align-self: start; padding-top: 2px; }
+  html.groot #ftekst h1 { font-size: 3.5rem; } html.groot #ftekst h1.m { font-size: 3rem; } html.groot #ftekst h1.s { font-size: 2.25rem; }
+  html.groot #ftekst p { margin-top: 14px; }
+  html.groot .fjij { grid-area: 3 / 2 / auto / -1; } html.groot .fover { grid-area: 4 / 2 / auto / -1; } html.groot .flijk { grid-area: 5 / 2 / auto / -1; } html.groot .panel:has(> .fkop) > .acts { grid-area: 6 / 2 / auto / -1; }
+  html.groot .flijkt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+  html.groot .flijkt > button { width: auto; }
+}
+@media (min-width: 1100px) {
+  html.groot .panel.kaal:has(> .fkop) { --affiche: 270px; --lucht: 48px; }
+  html.groot #ftekst h1 { font-size: 4rem; letter-spacing: -.035em; } html.groot #ftekst h1.m { font-size: 3.25rem; } html.groot #ftekst h1.s { font-size: 2.5rem; }
+  html.groot .flijkt { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  html.groot .panel.kaal:has(> .fkop) { --affiche: 300px; }
+  html.groot .fjij { grid-column: 2; } html.groot .fover { grid-area: 3 / 3; }
+}
+@media (min-width: 1700px) { html.groot .panel.kaal:has(> .fkop) { --affiche: 360px; --lucht: 64px; } }
+html.groot .pgroot { cursor: zoom-out; }

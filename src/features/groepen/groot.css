@@ -1,0 +1,14 @@
+/* Groepen op een groot scherm (styles/groot.css): de kaarten naast elkaar op een tablet, links op een laptop; het doek van de zaal is een echt breed doek. */
+@media (min-width: 700px) {
+  html.groot .gkaarten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin-top: 14px; padding: 0 var(--zij); }
+  html.groot .gnieuw { width: auto; margin: 20px var(--zij) 0; padding: 0 24px; }
+  html.groot .groep { margin-inline: 0; }
+  html.groot .gdoek { height: auto; margin-top: 16px; aspect-ratio: 21 / 9; border-radius: 12px; } html.groot .gdoek > .po { height: 100%; }
+  html.groot .zst { flex-basis: 104px; }
+  html.groot .gwand { background: none; } html.groot :is(.gregel, .gakopvak, .gact li, .gchatvak, .gameer, .gkies, .gnaamvak) { padding-inline: 0; }
+  html.groot .gnieuwzaal { border-radius: 12px; }
+}
+@media (min-width: 1100px) {
+  html.groot .gkaarten { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  html.groot .gkaart[aria-current="true"] .gzaaltje { box-shadow: 0 0 0 3px var(--kleur-accent); }
+}

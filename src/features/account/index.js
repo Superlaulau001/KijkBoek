@@ -1,6 +1,7 @@
 // Feature account (fase 1, flags.accounts): de inlogpoort (#poort) en het stuk 'Account' in Instellingen.
 // De sessie zelf (inloggen, sync, uitloggen) staat in core/sessie.js; deze feature is alleen het gezicht ervan.
 import './style.css';
+import './groot.css';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';

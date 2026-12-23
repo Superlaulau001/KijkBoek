@@ -37,12 +37,12 @@ export function drawVanVriend(d) {
   const s = bron().samen(d.naam), p = s.persoon, naam = p?.naam || '';
   const inhoud = s.stand !== 'ok' ? `<p class="vstand">${t(s.stand === 'laden' ? 'ui.laden' : 'vrienden.echt.pv.weg')}</p>`
     : d.soort === 'films' ? filmsHtml(d, s.ander) : d.soort === 'reviews' ? `<ul class="vreviews">${s.reviews.map(r => reviewHtml(r, p)).join('')}</ul>` : `<ul class="vlijsten">${s.lijsten.map(l => lijstHtml(l, p)).join('')}</ul>`;
-  openSheet(`${kopBalk({ titel: esc(tk(d.soort + 'Van', { naam })) })}<div class="vvan">${inhoud}</div>`, { kaal: true, tabs: true });
+  openSheet(`${kopBalk({ titel: esc(tk(d.soort + 'Van', { naam })) })}<div class="vvan">${inhoud}</div>`, { kaal: true, tabs: true, smal: d.soort !== 'films' });
 }
 export function drawVriendLijst(d) {
   bron().laadSamen?.(d.naam);
   const s = bron().samen(d.naam), l = s.lijsten?.find(x => x.id === d.id), p = s.persoon;
-  if (!l) return openSheet(`${kopBalk({ titel: esc(p?.naam || '') })}<p class="vstand">${t(s.stand === 'laden' ? 'ui.laden' : 'vrienden.echt.pv.lijstWeg')}</p>`, { kaal: true, tabs: true });
+  if (!l) return openSheet(`${kopBalk({ titel: esc(p?.naam || '') })}<p class="vstand">${t(s.stand === 'laden' ? 'ui.laden' : 'vrienden.echt.pv.lijstWeg')}</p>`, { kaal: true, tabs: true, smal: true });
   const films = (l.items || l.films.map(id => ({ id }))).map(f => ({ ...f, r: s.ander.find(x => x.id === f.id)?.r }));
   openSheet(`${kopBalk({ titel: esc(maskeer(l.naam)), onder: esc(`${p.naam}, ${t('lijsten.aantal', { n: l.aantal })}`) })}<div class="vvan">${films.length ? `<div class="g4grid">${films.map(kaart).join('')}</div>` : `<p class="vstand">${t('vrienden.echt.pv.lijstLeeg')}</p>`}
     ${bron().voorbeeld ? '' : meldKnop({ soort: 'lijst', doel: l.id, wie: p.gebruikersnaam })}</div>`, { kaal: true, tabs: true });

@@ -7,6 +7,7 @@ import { openOnbekend } from '../../ui/onbekend.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
+import './groot.css';
 import { drawFilm, drawPoster, refreshFilm } from './screen.js';
 import { drawReviews, preloadReviews } from './reviews.js';
 import { cur, titelBekend, bestaatNiet } from './logic.js';

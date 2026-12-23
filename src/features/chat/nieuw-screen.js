@@ -54,11 +54,11 @@ export function drawNieuw(d) {
   const { chat, groepen } = bron().kan(), vb = bron().voorbeeld;
   openSheet(`${kopBalk({ titel: chat ? tk('nieuwGesprek') : tv('toevoegen') })}<div class="kiesvak">${zoekVeld('n-zoek', tk('zoekVriend'), d.q)}
     <div class="ndoen">${groepen ? doeRij('groepplus', 'nieuweGroep', tk('nieuweGroep')) : ''}${vb ? doeRij('ikplus', 'invite', tk('uitnodigen')) : doeRij('ikplus', 'vriendCode', tk('metCode')) + doeRij('share', 'profielDeel', tv('deelCode'))}</div>
-    <div id="n-lijst">${lijstHtml(d)}</div></div>`, { kaal: true, tabs: true });
+    <div id="n-lijst">${lijstHtml(d)}</div></div>`, { kaal: true, tabs: true, smal: true });
 }
 /** desc.filmId = de film die je deelt; onderaan de gewone deelknop van de telefoon. */
 export function drawChatKies(d) {
   const titel = META.get(d.filmId)?.t || t('ui.onbekendeFilm');
   openSheet(`${kopBalk({ titel: esc(tk('stuurNaar', { t: titel })) })}<div class="kiesvak">${zoekVeld('n-zoek', tk('zoekVriend'), d.q)}<div id="n-lijst">${lijstHtml(d)}</div>
-    <div class="acts">${button({ label: tk('anders'), act: 'chatDeelAnders' })}</div></div>`, { kaal: true, tabs: true });
+    <div class="acts">${button({ label: tk('anders'), act: 'chatDeelAnders' })}</div></div>`, { kaal: true, tabs: true, smal: true });
 }

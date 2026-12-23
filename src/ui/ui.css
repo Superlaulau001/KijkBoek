@@ -5,6 +5,7 @@
 .tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
 .tabs button.on { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
 .tabs svg { width: 25px; height: 25px; }
+.tabs .merk, .tabs span, .vsluit { display: none; }   /* alleen op een groot scherm (styles/groot.css) */
 
 /* Kop die blijft staan (ui/balk.js, kopBalk): gesprek, Samen, groep en wat daarbij hoort */
 .kopbalk {

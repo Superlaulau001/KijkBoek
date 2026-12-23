@@ -1,0 +1,63 @@
+// Welke schermen en welke maten breed.mjs op de foto zet.
+import { idVan, nepBibliotheek } from './nepfilms.mjs';
+
+/** breed, hoog, vinger (telefoon of tablet) */
+export const MATEN = { telefoon: [390, 844, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
+
+const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
+const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
+export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
+const FILM = idVan(10), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
+/** [naam, code]. Elk scherm begint met een dicht venster. */
+export const SCHERMEN = [
+  ['start', tab('zoek', 1500)],
+  ['start-onder', `${tab('zoek', 500)};$('#scroller').scrollTop=9999;await w(900)`],
+  ['ontdek', tab('ontdek', 1200)],
+  ['maker', `${tab('ontdek', 600)};click('.foto');await w(1000)`],
+  ['zoeken', tab('browse', 1200)],
+  ['zoeken-typen', `${tab('browse', 300)};const q=$('#q');q.value='e';q.dispatchEvent(new Event('input',{bubbles:true}));await w(1300)`],
+  ['-zoekveld-leeg', `const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));await w(300)`],
+  ['zoeken-genre', `${tab('browse', 300)};click('[data-qg="35"]');await w(1300)`],
+  ['filters', `click('[data-act="fcats"]');await w(700)`],
+  ['-filters-weg', `${dicht};click('#tback');await w(300)`],
+  ['film', `__kb.navigate('film',{id:${FILM}});await w(1400)`],
+  ['film-onder', `__kb.navigate('film',{id:${FILM}});await w(1000);$('#panel').scrollTop=9999;await w(600)`],
+  ['film-nieuw', `__kb.navigate('film',{id:${idVan(23)}});await w(1200)`],
+  ['film-invoer', `__kb.navigate('film',{id:${FILM}});await w(900);click('#panel [data-act=seen]');await w(700)`],
+  ['persoon', `__kb.navigate('film',{id:${FILM}});await w(800);click('#panel [data-person]');await w(1200)`],
+  ['profiel', tab('profiel', 1300)],
+  ['profiel-onder', `${tab('profiel', 300)};$('#scroller').scrollTop=820;await w(900)`],
+  ['profiel-films', deel('films')], ['profiel-dagboek', deel('dagboek')], ['profiel-lijsten', deel('lijsten')], ['profiel-kijk', deel('kijk')],
+  ['-profiel-terug', deel('profiel')],
+  ['lijst', `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`],
+  ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
+  ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`],
+  ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],
+  ['gesprek', `${soc('chat')};click('[data-gesprek="milan"]');await w(1200)`],
+  ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
+  ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
+  // vensters en kleinere schermen
+  ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
+  ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],
+  ['nieuwe-groep', `${soc('groepen')};click('[data-act="nieuweGroep"]');await w(800)`],
+  ['persoon-menu', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-persoon-menu]');await w(700)`],
+  ['films-van-vriend', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-alles]');await w(900)`],
+  ['toevoegen', toon(`{k:'add'}`)], ['lijst-kiezen', toon(`{k:'lpick',id:${FILM}}`)], ['kies-beeld', toon(`{k:'kopkeuze'}`)],
+  ['poster-groot', `__kb.navigate('film',{id:${FILM}});await w(900);click('[data-act="posterGroot"]');await w(900)`],
+  ['streaming', toon(`{k:'services'}`)]
+];
+
+/** Een tabblad in een maat zetten, met de verzonnen films erin. o = uit opstelling() (tabbladen-chrome.mjs). */
+export async function klaarzetten(o, maat, taal = 'nl') {
+  const [breed, hoog, vinger] = MATEN[maat], { A } = o, dag = new Date().toLocaleDateString('sv-SE');
+  await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: hoog, deviceScaleFactor: maat === 'groot' ? 1 : 2, mobile: vinger, screenWidth: breed, screenHeight: hoog });
+  await A.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger });
+  await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)`);
+  await A.herlaad(); await new Promise(r => setTimeout(r, 1800));
+}
+/** Eén scherm openen. → false als dit alleen een tussenstap was (naam begint met -) */
+export async function naarScherm({ A }, [naam, code]) { await A.ev(`${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};return 1`); return !naam.startsWith('-') }
+export async function foto({ A }, soort = 'webp') {
+  const { data } = await A.doe('Page.captureScreenshot', soort === 'webp' ? { format: 'webp', quality: 72 } : { format: 'png' });
+  return Buffer.from(data, 'base64');
+}

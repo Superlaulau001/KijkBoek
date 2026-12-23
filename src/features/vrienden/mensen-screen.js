@@ -28,7 +28,7 @@ export function drawGeblokkeerden(desc, herteken) {
   const s = blokStand();
   const inhoud = s.stand === 'laden' ? `<p class="small" role="status">${tk('blok.laden')}</p>` : s.stand === 'fout' ? `<p class="small">${tk('fout.' + s.fout)}</p>`
     : s.lijst.length ? `<ul class="nlijst">${s.lijst.map(blokRij).join('')}</ul>` : `<p class="small">${tk('blok.leeg')}</p>`;
-  openScherm({ titel: tk('blok.kop') }, `<p class="small">${tk('blok.uitleg')}</p>${inhoud}`);
+  openScherm({ titel: tk('blok.kop') }, `<p class="small">${tk('blok.uitleg')}</p>${inhoud}`, { smal: true });
 }
 /** Knop in Instellingen (onder 'Profiel'). */
 export const blokInstellingen = () => `<div class="acts">${button({ label: tk('blok.knop'), act: 'geblokkeerden' })}</div>`;

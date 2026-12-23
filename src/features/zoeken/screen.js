@@ -16,7 +16,7 @@ import { posterCard } from '../../ui/card.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { pimg, phHtml, poster } from '../film/parts.js';
 import { tmdbOn, results, zorgVoorZoeken, brFresh, brMaybeLoad, brErbij } from './logic.js';
-import { BR, PER_KEER, brFilms, brMeer, brOnderweg } from './bladeren.js';
+import { BR, perKeer, brFilms, brMeer, brOnderweg } from './bladeren.js';
 import { activeChips, anyFree } from './filters.js';
 import { markeer } from './markeer.js';
 import { openHtml, raadAan } from './open.js';
@@ -28,9 +28,10 @@ export function brDone(klaar) {
   if (klaar && (S.tab !== 'browse' || S.q.trim())) return markStale('browse');
   renderResults(); if (klaar) kijkOnderaan();
 }
-/** Bijna onderaan de films bij je filter (minder dan een scherm te gaan)? Dan komen er vanzelf bij. Pas als je zelf scrolt: eerst zie je er PER_KEER. */
+/** Bijna onderaan de films bij je filter (minder dan een scherm te gaan)? Dan komen er vanzelf bij. Pas als je zelf scrolt: eerst zie je er PER_KEER.
+ *  Vullen die een heel groot scherm nog niet, dan valt er niets te scrollen en komen de volgende er meteen bij. */
 export function kijkOnderaan() {
-  const sc = $('#scroller'); if (S.tab !== 'browse' || !BR.key || S.q.trim() || !sc.scrollTop) return;
+  const sc = $('#scroller'); if (S.tab !== 'browse' || !BR.key || S.q.trim() || (!sc.scrollTop && sc.scrollHeight > sc.clientHeight)) return;
   if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < sc.clientHeight) brErbij(brDone, true);
 }
 
@@ -97,7 +98,7 @@ function gridCard(x) {
 function tekenBladeren(res) {
   const ch = tmdbOn() ? activeChips() : [];
   if (!ch.length) return zetHtml(res, tmdbOn() ? openHtml() : melding(t('zoeken.tmdbWeg')) + raadAan());
-  const oud = BR.oud || !brFresh(), films = brFilms().slice(0, oud ? PER_KEER : undefined);
+  const oud = BR.oud || !brFresh(), films = brFilms().slice(0, oud ? perKeer() : undefined);
   const wissen = `<button class="add" data-act="fclear">${svg('x')}${t('zoeken.allesWissen')}</button>`;
   const onder = oud || BR.busy ? [`<p class="vo" role="status">${t('ui.laden')}</p>`]
     : BR.err ? [melding(t(BR.err), 'bretry'), wissen]

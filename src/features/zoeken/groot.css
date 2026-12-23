@@ -1,0 +1,19 @@
+/* Zoeken op een groot scherm (styles/groot.css): de acht kleurvakken en de genres in vier kolommen, wat je zoekt in twee. */
+@media (min-width: 700px) {
+  html.groot .zkop { padding-top: 26px; padding-bottom: 14px; } html.groot .zkop .search { max-width: 680px; }
+  /* alle vakken even hoog, twee rijen van vier. De twee kolommen van de telefoon vallen weg */
+  html.groot .kvakken { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } html.groot .kvakken > div { display: contents; }
+  html.groot .kvakken > div > .kvak { --z: 104px; min-height: 176px; }
+  html.groot .raad { min-height: 84px; margin-top: 12px; }
+  html.groot .zgenres { grid-template: repeat(6, minmax(48px, auto)) / repeat(3, minmax(0, 1fr)); }
+  html.groot .zgenres button:nth-child(n) { border-top-color: var(--kleur-lijn); } html.groot .zgenres button:nth-child(6n + 1) { border-top-color: transparent; }
+  html.groot .ztijd { flex-wrap: wrap; }
+}
+@media (min-width: 1100px) {
+  html.groot .kvakken { gap: 14px; } html.groot .kvakken > div > .kvak { --z: 128px; min-height: 196px; padding: 16px 12px calc(var(--z) + 4px) 18px; }
+  html.groot .kvak b { font-size: 1.5rem; } html.groot .kvak i { right: 18px; width: 104px; height: 156px; }
+  html.groot .raad { margin-top: 14px; }
+  html.groot .zgenres { grid-template: repeat(5, minmax(48px, auto)) / repeat(4, minmax(0, 1fr)); column-gap: 32px; }
+  html.groot .zgenres button:nth-child(n) { border-top-color: var(--kleur-lijn); } html.groot .zgenres button:nth-child(5n + 1) { border-top-color: transparent; }
+  html.groot .zlijst { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+}

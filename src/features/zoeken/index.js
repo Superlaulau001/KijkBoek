@@ -1,5 +1,6 @@
 // Feature zoeken: de tab 'browse' (zoeken op titel, bladeren op filters) en 'Raad een film aan'.
 import './style.css';
+import './groot.css';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { S, onRender } from '../../core/shell.js';
 import { addTexts } from '../../core/i18n/index.js';

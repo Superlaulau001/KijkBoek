@@ -3,6 +3,7 @@
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { openSheet, topS } from '../../core/sheets.js';
+import { metMuis } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { MAX_TEKENS } from '../../core/gedeeld/chat.js';
@@ -97,7 +98,9 @@ export function drawGesprek(d) {
   bron().laadGesprek?.(d.id);
   const s = bron().gesprek(d.id); d.onder = true; volgt = true;
   const berichten = berichtenHtml(d); onthoud(d); d.kop = kopHtml(s.info); d.kan = s.kanSturen;
-  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten" aria-live="polite">${berichten}</div>${voetHtml(d, d.kan)}`, { kaal: true });
+  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten" aria-live="polite">${berichten}</div>${voetHtml(d, d.kan)}`, { kaal: true, smal: true });
   blijfOnder(); zetVoet(d);
+  if (!d.gezien && metMuis()) $('#ch-tekst')?.focus({ preventScroll: true });   // meteen kunnen typen
+  d.gezien = true;
   if (s.info?.ongelezen) bron().gelezen(d.id);
 }

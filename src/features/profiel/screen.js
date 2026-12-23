@@ -19,7 +19,7 @@ import { kijklijstDeel } from '../kijklijst/screen.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
 import { DELEN, favFilms, profileStats, makers, myFilms, years } from './logic.js';
 import { kopHtml } from './kop.js';
-import { cijfersBlok } from './cijfers.js';
+import { cijfersBlok, jarenBlok, mijlpalenBlok } from './cijfers.js';
 
 const link = (attr, tekst) => `<button ${attr}>${tekst}</button>`;
 const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}<button class="btn pri" data-tab="browse">${t('profiel.zoekEerste')}</button></div>`;
@@ -50,7 +50,10 @@ function lijstenBlok() {
   return sectieKop(t('profiel.lijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + listsGrid(LIJSTEN)
     + (n > LIJSTEN ? `<button class="palle" data-cv="lijsten">${t('profiel.alleLijsten', { n })}${svg('chev', 2.2)}</button>` : '');
 }
-const profielDeel = () => (profileStats().seen ? favorieten() + laatst() + cijfersBlok() : nogNiets()) + kijkStrook() + lijstenBlok();
+/** Elk stuk in een eigen vak: op een telefoon staan ze onder elkaar, op een laptop naast elkaar (groot.css). */
+const blok = (naam, html) => (html ? `<section class="pblok ${naam}">${html}</section>` : '');
+const profielDeel = () => (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', laatst()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
+  + blok('pkijk', kijkStrook()) + blok('plijst', lijstenBlok());
 
 /* --- onderdelen Films en Lijsten --- */
 function filmsDeel() {

@@ -7,6 +7,7 @@ import './styles/base.css';
 import './ui/ui.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './styles/opening.css';
+import './styles/groot.css';   // tablet en laptop; per onderdeel staat de rest in zijn eigen groot.css
 import { eersteScherm } from './core/adres.js';   // vóór de features: hij wil weten waar je was voordat de inlogpoort alles sluit
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
@@ -30,6 +31,7 @@ import { fmtR, parseR } from './core/format.js';
 import { startPwa } from './core/pwa.js';
 import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
+import { startMuis } from './core/muis.js';
 import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
@@ -79,6 +81,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
 
 startPwa();
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
+startMuis();   // website: pijlen bij rijen, en de pagina rollen met het toetsenbord
 startStatusbalk().catch(() => {});   // iOS-app: lichte tekst in de statusbalk
 
 // alleen tijdens het bouwen: handvat voor tests in de browser (niet in de gebouwde app)

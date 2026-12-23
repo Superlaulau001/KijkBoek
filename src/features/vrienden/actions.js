@@ -1,7 +1,7 @@
 // Vrienden: van deel wisselen, een verzoek beantwoorden en iemand schrijven.
 import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { refreshSheet } from '../../core/sheets.js';
+import { refreshSheet, closeSheet, isNaast } from '../../core/sheets.js';
 import { S, buildTab, markStale } from '../../core/shell.js';
 import { genavigeerd } from '../../core/router.js';
 import { toast } from '../../core/toast.js';
@@ -12,18 +12,20 @@ import { esc } from '../../core/format.js';
 import { openGesprek } from '../chat/gesprek-actions.js';
 import { bron, opWijziging } from './bron.js';
 import { EERSTE_DEEL } from './delen.js';
+import { maakLos } from './naast.js';
 
 let plekken = {};   // per deel: hoe ver je was, zolang je op deze tab bent
 
 export function kiesDeel(v) {
   if (S.soc === v) return;
   const sc = $('#scroller'); plekken[S.soc] = sc.scrollTop;
-  S.soc = v; buildTab('sociaal'); stopScroll(sc, plekken[v] || 0); genavigeerd();
+  S.soc = v; maakLos(); if (isNaast()) closeSheet();   // wat ernaast stond hoorde bij het vorige deel
+  buildTab('sociaal'); stopScroll(sc, plekken[v] || 0); genavigeerd();
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
-export function opnieuw() { plekken = {} }
+export function opnieuw() { plekken = {}; maakLos() }
 /** Nog eens op de tab getikt: terug naar het eerste deel. */
-export function thuis() { plekken = {}; if (S.soc === EERSTE_DEEL) return false; S.soc = EERSTE_DEEL; return true }
+export function thuis() { opnieuw(); if (S.soc === EERSTE_DEEL) return false; S.soc = EERSTE_DEEL; return true }
 
 /** Een vriendverzoek accepteren of weigeren. */
 export async function verzoek(id, ja) {

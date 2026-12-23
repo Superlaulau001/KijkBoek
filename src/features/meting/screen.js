@@ -16,5 +16,5 @@ export function drawMeting() {
   const l = alleMetingen();
   openScherm({ titel: t('meting.titel') }, `<p class="small">${t('meting.sub')}</p>
   ${l.length ? l.map(m => `<pre class="meting">${esc(metingTekst(m))}</pre>`).join('') : `<p class="small">${t('meting.nogGeen')}</p>`}
-  ${l.length ? `<div class="acts">${button({ label: t('meting.delen'), act: 'metingDelen', variant: 'pri' })}</div>` : ''}`);
+  ${l.length ? `<div class="acts">${button({ label: t('meting.delen'), act: 'metingDelen', variant: 'pri' })}</div>` : ''}`, { smal: true });
 }

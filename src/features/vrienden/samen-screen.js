@@ -66,7 +66,7 @@ const alleRij = (soort, n, id) => (n ? `<button data-alles="${soort}|${esc(id)}"
 export function drawSamen(d) {
   bron().laadSamen?.(d.naam);
   const s = samenStand(d.naam), p = s.persoon;
-  if (s.stand !== 'ok') return openSheet(`${p ? kop(p, s.sinds) : kopBalk({ titel: '' })}${bioHtml(s)}${zonderFilms(s, p)}`, { kaal: true, tabs: true });
+  if (s.stand !== 'ok') return openSheet(`${p ? kop(p, s.sinds) : kopBalk({ titel: '' })}${bioHtml(s)}${zonderFilms(s, p)}`, { kaal: true, tabs: true, smal: true });
   const { som } = s, naam = p.naam, x = $('.swie')?.scrollLeft || 0;
   const alles = alleRij('films', s.ander.length, p.id) + alleRij('reviews', s.reviews.length, p.id) + alleRij('lijsten', s.lijsten.length, p.id);
   openSheet(`${kop(p, s.sinds)}${bioHtml(s)}${relatieHtml(p)}${cirkelsHtml(som, p)}${p.vriend ? wieHtml(d) : ''}
@@ -74,6 +74,6 @@ export function drawSamen(d) {
     ${p.vriend && som.kijken.length ? `${sectieKop(tk('kijken'), `<span>${tk('kijkenBij')}</span>`)}<div class="skijk">${som.kijken.map(id => film(id)).join('')}</div>
       ${bron().kan().chat ? `<button class="btn pri svraag" data-act="samenVraag">${svg('quote', 2.1)}<span>${esc(tk('vraag', { naam }))}</span></button>` : ''}` : ''}
     ${som.raadt.length ? `${sectieKop(esc(tk('raadt', { naam })))}<div class="hscroll sraadt">${som.raadt.map(f => film(f.id, f.r)).join('')}</div>` : ''}
-    ${alles ? `${sectieKop(esc(tk('alles', { naam })))}<div class="salles">${alles}</div>` : ''}`, { kaal: true, tabs: true });
+    ${alles ? `${sectieKop(esc(tk('alles', { naam })))}<div class="salles">${alles}</div>` : ''}`, { kaal: true, tabs: true, smal: true });
   const rij = $('.swie'); if (rij) rij.scrollLeft = x;
 }
