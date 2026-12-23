@@ -59,7 +59,7 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
 let eerst = null;   // op de website wacht de spoel hier nog even op: het inlogscherm
 /** → '' als alles er staat, of wat er misging (core/storing.js). */
 async function open() {
-  if (isDicht()) { eerst = Promise.resolve(); blijfDicht().catch(e => console.warn('Kijken of de website weer open is mislukt:', e)); return '' }   // website: de noodknop staat aan
+  if (isDicht()) { eerst = Promise.resolve(); blijfDicht().catch(e => console.warn('Kijken of Fillem weer open mag mislukt:', e)); return '' }   // de noodknop staat aan
   let klaar = wacht('opslag');
   const st = await store.init({ onBlocked: () => toonStoring('tabbladen') });
   klaar(); klaar = wacht('tmdb-cache');

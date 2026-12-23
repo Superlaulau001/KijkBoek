@@ -10,6 +10,8 @@
   "opKijklijst": "Op je kijklijst",
   "dichtKop": "{app} is even dicht",
   "dichtUitleg": "We zijn iets aan het repareren. Je films blijven gewoon bewaard. Probeer het later nog eens.",
+  "dichtApp": "Deze versie van de app werkt niet goed. Kijk in de App Store of er een nieuwe is, of probeer het later nog eens. Je films blijven gewoon bewaard.",
+  "naarStore": "Naar de App Store",
   "land": {
     "nl": "Nederland",
     "be": "België",

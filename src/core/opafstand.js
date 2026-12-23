@@ -2,14 +2,16 @@
 // - Bij het laden van deze module gelden de laatst bekende waarden (kb-vlaggen). main.js importeert dit bestand als
 //   eerste, zodat alle andere modules de bijgewerkte flags al zien (veel modules lezen flags bij het laden).
 // - Na het eerste scherm haalt haalVlaggen() de nieuwe waarden op en bewaart ze: die gelden vanaf de volgende start.
-//   Drie uitzonderingen gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js), websiteDicht (noodknop van de website, core/dicht.js) en
-//   min_versie ('Werk de app bij').
+//   Een paar gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js), websiteDicht en appDicht (de noodknop van de website en die van de iOS-app,
+//   core/dicht.js) en min_versie ('Werk de app bij').
 // - In de kolom waarde kan een versie staan, bijvoorbeeld '14.0'. Dan geldt 'aan' pas vanaf die versie, en 'uit' alleen in versies ervoor. Zonder dat
 //   ging een nieuwe functie ook aan in een oude app op iemands iPhone, en die heeft er alleen de onaffe code van toen van.
 // - Alleen vlaggen die in src/flags.js staan. Wat commercieel is of alleen voor tijdens het bouwen, kan op afstand
 //   alleen uit, nooit aan (ALLEEN_UIT).
 import { flags } from '../flags.js';
 import { VERSION } from '../app.config.js';
+import { cacheSet } from './cache.js';
+import { isNative } from './platform.js';
 import { supabase } from './auth/index.js';
 
 const SLEUTEL = 'kb-vlaggen';
@@ -21,6 +23,7 @@ const NOODKNOP = new Set(['tmdbUit', 'websiteDicht']);   // daar telt alleen aan
 function geldt({ naam, aan, waarde }, versie) {
   const grens = NOODKNOP.has(naam) ? '' : String(waarde ?? '').trim();
   if (!grens) return true;
+  if (naam === 'appDicht') return !aan || verouderd(versie, grens);   // de noodknop van de iOS-app is juist voor alles vóór die versie
   return /^\d+(\.\d+)*$/.test(grens) ? aan !== verouderd(versie, grens) : !aan;   // een typefout ('14,0') zet nooit iets aan
 }
 
@@ -48,10 +51,13 @@ export const moetBijwerken = (rijen, versie = VERSION) => {
   return !!(r && r.aan === true && verouderd(versie, r.waarde));
 };
 
+/** Moet Fillem hier dicht? websiteDicht voor de website, appDicht voor de iOS-app (core/dicht.js). */
+export const moetDicht = (rijen, versie = VERSION) => pasToe(rijen, {}, STANDAARD, versie)[isNative() ? 'appDicht' : 'websiteDicht'] === true;
+
 export function bewaardeRijen() {
   try { const v = JSON.parse(localStorage.getItem(SLEUTEL)); return Array.isArray(v && v.rijen) ? v.rijen : [] } catch (e) { return [] }
 }
-function bewaar(rijen) { try { localStorage.setItem(SLEUTEL, JSON.stringify({ at: Date.now(), rijen })) } catch (e) {} }
+const bewaar = rijen => cacheSet(SLEUTEL, { at: Date.now(), rijen });   // is de opslag vol, dan maakt cacheSet eerst ruimte: een noodknop moet ook dan aan en uit kunnen
 
 /** Eén vlag op dit toestel onthouden (de noodknop zet zo tmdbUit, ook als het seintje van de Edge Function kwam). */
 export function onthoudVlag(naam, aan) {
@@ -75,7 +81,7 @@ export async function haalVlaggen({ bijTmdbUit, bijDicht, bijBijwerken } = {}) {
   bewaar(rijen);
   const aan = naam => rijen.some(r => r && r.naam === naam && r.aan === true);
   if (aan('tmdbUit') && bijTmdbUit) bijTmdbUit();
-  if (aan('websiteDicht') && bijDicht) bijDicht();
+  if (moetDicht(rijen) && bijDicht) bijDicht();
   if (moetBijwerken(rijen) && bijBijwerken) bijBijwerken();
   return rijen;
 }

@@ -1,12 +1,16 @@
 // De gebouwde app zoals hij in de iOS-app draait: op capacitor://localhost, in WebKit (docs/plan-website.md, stap 2 en 3). Bewaakt dat wat voor de
-// website is gemaakt, de iOS-app met rust laat: vaste opening, geen adressen, niet inzoomen, geen service worker, geen welkomstpagina.
-// npm run build && node tools/rooktest/webkit/app.mjs     duurt ongeveer 10 seconden; heeft Xcode nodig (swiftc). Exit 1 als er iets mis is.
+// website is gemaakt, de iOS-app met rust laat: vaste opening, geen adressen, niet inzoomen, geen service worker, geen welkomstpagina. En de noodknop
+// van de iOS-app (core/dicht.js).
+// npm run build && node tools/rooktest/webkit/app.mjs     duurt ongeveer 20 seconden; heeft Xcode nodig (swiftc). Exit 1 als er iets mis is.
 // De native kant is nagebootst en antwoordt niet: trillen, statusbalk en de opstartspoel test je op een echte iPhone.
 import { maakProef } from './draai.mjs';
 
 const { s, draai } = maakProef('capacitor://localhost/', {
   map: new URL('../../../dist', import.meta.url).pathname,
-  extra: `;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};new MutationObserver((_,o)=>{const i=document.querySelector('#intro');if(i&&i.classList.contains('weg')){window.__weg=[performance.now(),i.classList.contains('kort')];o.disconnect()}}).observe(document,{subtree:true,childList:true,attributes:true});`
+  extra: `;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'};new MutationObserver((_,o)=>{const i=document.querySelector('#intro');if(i&&i.classList.contains('weg')){window.__weg=[performance.now(),i.classList.contains('kort')];o.disconnect()}}).observe(document,{subtree:true,childList:true,attributes:true});
+/* de vlaggen op afstand: wat er in proef-vlaggen staat; en tellen of de eigen opslag open is gegaan */
+{const haal=window.fetch;window.fetch=(v,...r)=>{const l=localStorage.getItem('proef-vlaggen');return l&&String(v?.url||v).includes('/app_vlaggen')?Promise.resolve(new Response(l,{headers:{'Content-Type':'application/json'}})):haal(v,...r)}}
+window.__open=0;{const was=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...x){window.__open++;return was.apply(this,x)}}`
 }), A = (naam, code, uitkomst) => s('A', naam, code, uitkomst);
 
 A('de app start', `return [location.href,document.title,$('#tabs').children.length>0,!$('#v-zoek').hidden,document.fonts.check('16px Jost')]`, ['capacitor://localhost/', 'Fillem', true, true, true]);
@@ -24,4 +28,13 @@ A('geen fouten', FOUTEN, []);
 A('', `localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[]}))`); A('', 'herlaad');
 A('niet ingelogd: meteen het inlogscherm, geen welkomstpagina', `await tot(()=>!$('#poort').hidden&&$('#poort h1'));return [!!$('#p-form'),!!$('#p-wachtwoord'),!!$('#poort .welkom'),!!$('#poort [data-poort="welkom"]')]`, [true, true, false, false]);
 A('geen fouten bij het inloggen', FOUTEN, []);
+// De noodknop appDicht, voor apps ouder dan 999.0. De eerste keer weet de app het nog niet: hij gaat gewoon open, ziet de rij, en begint opnieuw.
+const vlag = (...rijen) => `localStorage.setItem('proef-vlaggen',${JSON.stringify(JSON.stringify(rijen))})`, terugKomen = `for(const s of ['hidden','visible']){Object.defineProperty(document,'visibilityState',{value:s,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}`;
+const BLAD = `await tot(()=>$('#poort .welkom')&&!$('#intro'));return [$('#poort h1').textContent,$('#poort .wtekst p').textContent.includes('App Store'),!!$('#poort .btn'),$('#tabs').inert,__open]`;
+A('', vlag({ naam: 'appDicht', aan: true, waarde: '999.0' })); A('', 'herlaad'); A('', 'wacht');
+A('een te oude app gaat vanzelf dicht, met uitleg, en de eigen opslag blijft dicht', BLAD, ['Fillem is closed for a moment', true, false, true, 0]);
+A('', 'herlaad'); A('ook als je hem opnieuw opent', BLAD, ['Fillem is closed for a moment', true, false, true, 0]);
+A('', vlag({ naam: 'appDicht', aan: true, waarde: '1.0' }) + ';' + terugKomen); A('', 'wacht');
+A('is deze versie wel goed, dan gaat hij vanzelf weer open', `await tot(()=>$('#p-form'));return [!!$('#poort .welkom'),__open>0]`, [false, true]);
+A('geen fouten bij de noodknop', FOUTEN, []);
 draai();

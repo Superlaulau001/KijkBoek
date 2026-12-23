@@ -15,6 +15,7 @@ export const flags = {
                       // app om een account. Werkt alleen waar TMDB zonder account kan, en dat is nu alleen de testserver op de Mac. In een build staat de
                       // inlogpoort er gewoon voor, tot TMDB schriftelijk ja zegt (docs/plan-website.md). Doet niets in de iOS-app. Uit = noodrem
   websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
+  appDicht: false,   // hetzelfde voor de iOS-app. Staat er een versie bij, dan alleen voor apps die ouder zijn. Doet niets op de website
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: false,   // het maatje van de app (klapper of spoel, kiezen in Instellingen): UIT sinds 22 december 2026, Laurens wil hem voor nu niet

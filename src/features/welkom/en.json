@@ -10,6 +10,8 @@
   "opKijklijst": "On your watchlist",
   "dichtKop": "{app} is closed for a moment",
   "dichtUitleg": "We're fixing something. Your films stay safely stored. Please try again later.",
+  "dichtApp": "This version of the app isn't working properly. Look for a new one in the App Store, or try again later. Your films stay safely stored.",
+  "naarStore": "Go to the App Store",
   "land": {
     "nl": "Netherlands",
     "be": "Belgium",
