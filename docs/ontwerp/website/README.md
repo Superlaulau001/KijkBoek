@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). Hoe een film opent is gekozen; **de rest kiest Laurens nog**.
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek**: die krijgt nog een eigen ontwerp voor een groot scherm ([opdracht](../../prompt-website.md)).
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -17,13 +17,13 @@ In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders
 Zet per regel een kruisje, of zeg het me gewoon.
 
 - [x] **Een film openen: A**, als hele pagina (gekozen op 23 december 2026). Zo zat het al in de app.
-- [ ] Start
-- [ ] Zoeken
-- [ ] Profiel
-- [ ] Vrienden: Activiteiten, Chat en Groepen
-- [ ] Ontdek
-- [ ] Vensters, Instellingen en inloggen
-- [ ] **De welkomstpagina: A, B of C?** Zie onderaan. Mijn voorstel is **A**; die is gebouwd, maar staat nog uit.
+- [x] Start
+- [x] Zoeken
+- [x] Profiel
+- [x] Vrienden: Activiteiten, Chat en Groepen
+- [ ] **Ontdek: nog niet goed.** Laurens: "ik denk dat je die nog wel beter kan ontwerpen"
+- [x] Vensters, Instellingen en inloggen
+- [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Gebouwd, maar staat nog uit.
 
 ## Een film openen: A
 
@@ -104,7 +104,7 @@ Dit ziet iemand die nog niet is ingelogd (stap 7). Op een telefoon en een laptop
 | Je ziet in één keer waar Fillem over gaat, en het lijkt op niets anders. | Je ziet wat je krijgt. | Er is niets dat afleidt. |
 | De films zijn verzonnen, want echte posters mogen hier niet zonder akkoord van TMDB. | De foto's van de app moeten mee veranderen als de app verandert. | Je ziet niet wat Fillem is. |
 
-**Ik raad A aan.** Het vel postzegels is het beeld dat bij Fillem hoort, en het hoeft nooit bijgewerkt te worden.
+**Laurens koos A op 23 december 2026.** Het vel postzegels is het beeld dat bij Fillem hoort, en het hoeft nooit bijgewerkt te worden.
 
 - **Gebouwd is A**, achter `welkom: false` in `src/flags.js`. Zet hem op `true` om hem zelf te zien. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
 - De cijfers op de zegels laten zien dat jij sterren geeft. Het zijn geen cijfers van TMDB.
