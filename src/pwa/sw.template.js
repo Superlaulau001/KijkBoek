@@ -9,10 +9,20 @@ const PADEN = __PADEN__;
 // De host stuurt /index.html door naar / en /privacy.html naar /privacy. Een doorgestuurd antwoord uit de cache weigert de browser als pagina: dan
 // opent de website na het eerste bezoek niet meer. Daarom bewaren we er een schone kopie van (nagespeeld in tools/rooktest/website.mjs).
 const schoon = r => (r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r);
+
+// Is een bestand er niet (meer), dan stuurt de host index.html, met status 200 (website/live/wrangler.jsonc). Dat gebeurt als er een andere versie online
+// komt terwijl een browser deze nog aan het bewaren is. Bewaren we die pagina onder de naam van een script, dan opent de website daarna niet meer.
+const html = r => (r.headers.get('content-type') || '').includes('text/html');
+/** Is dit antwoord echt bestand u van deze versie? */
+async function klopt(u, r) {
+  if (!r.ok) return false;
+  if (u !== './' && !u.endsWith('.html')) return !html(r);
+  return [...(await r.clone().text()).matchAll(/"\/(assets\/[^"]+)"/g)].every(m => BESTANDEN.includes(m[1]));   // de pagina van een andere versie vraagt om scripts die wij niet hebben
+}
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => Promise.all(BESTANDEN.map(async u => {
     const r = await fetch(new Request(u, { cache: 'reload' }));
-    if (!r.ok) throw new Error(`${u}: ${r.status}`);   // één bestand mist: dan blijft de vorige versie gewoon werken
+    if (!await klopt(u, r)) throw new Error(`${u}: ${r.status}`);   // één bestand mist: dan blijft de vorige versie gewoon werken, en probeert de browser het later nog eens
     await c.put(u, schoon(r));
   }))));
 });
@@ -47,7 +57,7 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSIE).then(c => c.put(req, copy)); }
+      if (res.ok && !html(res)) { const copy = res.clone(); caches.open(VERSIE).then(c => c.put(req, copy)); }
       return res;
     }))
   );

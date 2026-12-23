@@ -27,7 +27,9 @@ export async function tabblad({ account = null, doof = false, reserve = false } 
   const { store } = await module('core/store/index.js');
   const { BroadcastChannel: kanaal, indexedDB: idb } = globalThis, gebeurtenissen = [];
   if (doof) globalThis.BroadcastChannel = class extends kanaal { set onmessage(f) { /* hoort niets, praat wel */ } };
-  if (reserve) globalThis.indexedDB = { open() { throw new Error('IndexedDB werkt hier niet') } };
+  if (reserve) {   // net zo vaak opnieuw proberen als in het echt, maar zonder de pauzes: IndexedDB komt hier toch niet terug
+    globalThis.indexedDB = { open() { throw new Error('IndexedDB werkt hier niet') } }; (await module('core/store/local.js')).HEROPEN.pauze = 0;
+  }
   try { await store.init() } finally { globalThis.BroadcastChannel = kanaal; globalThis.indexedDB = idb }
   if (account && store.status().gebruiker !== account) await store.wisselNaar(account);
   store.subscribe(e => gebeurtenissen.push(e));

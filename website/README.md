@@ -120,7 +120,7 @@ Met `RELEASE=website npm run regels` zie je wat er nog mist. Cloudflare draait d
 
 ## De noodknop
 
-Voor als er iets goed mis is, bijvoorbeeld als films kwijtraken. De website laat dan alleen nog 'Fillem is even dicht' zien. De app start niet, dus er kan ook niets meer stuk. Ieders films blijven staan. De iOS-app merkt er niets van.
+Voor als er iets goed mis is, bijvoorbeeld als films kwijtraken. De website laat dan alleen nog 'Fillem is even dicht' zien. De app start niet, dus er kan ook niets meer stuk. Ieders films blijven staan. De iPhone-app heeft een eigen noodknop: zie hieronder.
 
 **Aan:** ga naar Supabase, open het echte project (`kijkboek`), kies **SQL Editor** en voer uit:
 
@@ -129,11 +129,70 @@ insert into public.app_vlaggen (naam, aan) values ('websiteDicht', true)
 on conflict (naam) do update set aan = excluded.aan;
 ```
 
-**Uit:** hetzelfde, met `false` in plaats van `true`.
+**Uit, na een reparatie.** Zet eerst de goede versie online. Hij staat er als hij bij Cloudflare bovenaan staat bij **Deployments**. Dan pas gaat de knop uit, met het versienummer van die goede versie erbij (`VERSION` in `src/app.config.js`):
 
-- Wie de website opent, ziet het meteen. Staat hij al ergens open, dan merkt dat tabblad het als je er na tien minuten of langer weer naartoe gaat.
-- Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek.
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('websiteDicht', false, '13.30')
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+Vergeet dat nummer niet. Een browser bewaart de website, zodat hij ook zonder internet opent. Wie pas later terugkomt, krijgt daardoor eerst nog één keer de kapotte versie. Met het nummer erbij merkt die versie dat hij te oud is, en haalt hij meteen de nieuwe op. Was er niets te repareren (je probeerde de knop alleen), dan mag `waarde` `null` zijn.
+
+- Wie de website opent, ziet het meteen. Staat hij al ergens open, dan merkt dat tabblad het binnen ongeveer tien minuten, of anders zodra je er weer naartoe gaat. Ben je net aan het typen, dan wacht hij tot je even stopt.
+- Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek. Een tabblad dat nog dicht staat, merkt het ook binnen ongeveer tien minuten.
 - Het geldt voor `test.fillem.nl` ook, want die praat met hetzelfde project.
+
+### Voor de iPhone-app
+
+De iPhone-app heeft zijn eigen knop: `appDicht`. Gebruik hem alleen als een versie echt films kwijtmaakt. Wie die versie heeft, kan er dan niet meer in tot hij de app heeft bijgewerkt, en een nieuwe versie moet eerst langs de controle van Apple. Dat duurt meestal een dag.
+
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('appDicht', true, '14.2')
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+| `aan` | `waarde` | Wat er gebeurt |
+| --- | --- | --- |
+| `true` | `'14.2'` | Apps ouder dan 14.2 gaan dicht. Versie 14.2 en nieuwer merken er niets van. |
+| `true` | `null` | Alle iPhone-apps gaan dicht. |
+| `false` | `null` | Weer open. |
+
+Wie de app dan opent, leest dat hij hem moet bijwerken in de App Store, en dat zijn films gewoon bewaard zijn. Zodra de app nieuw genoeg is, gaat hij vanzelf weer open.
+
+### Alleen vragen om bij te werken
+
+Is een oude app niet gevaarlijk, maar werkt er iets niet meer goed in? Gebruik dan `min_versie`:
+
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('min_versie', true, '14.2')
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+In apps ouder dan 14.2 staat dan bovenaan een balk 'Werk de app bij'. De app blijft gewoon werken, en je kunt de balk wegklikken. De knop naar de App Store staat erin zodra `APP_STORE` is ingevuld.
+
+## Een functie aan- of uitzetten zonder nieuwe versie
+
+Elke vlag uit `src/flags.js` kan ook op afstand aan of uit. Dat geldt voor de website én voor de iPhone-app, vanaf de volgende keer dat iemand Fillem opent. Zet er een versie bij:
+
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('chat', true, '14.0')
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+| `aan` | `waarde` | Wat er gebeurt |
+| --- | --- | --- |
+| `true` | `'14.0'` | Aan vanaf versie 14.0. In oudere apps verandert er niets. |
+| `false` | `'14.1'` | Uit in elke versie vóór 14.1, bijvoorbeeld omdat er in 14.0 een fout zit. |
+| `false` | `null` | Uit voor iedereen. |
+| `true` | `null` | Aan voor iedereen, ook in oude apps. |
+
+**Zet een nieuwe functie nooit aan zonder versie.** Op iemands iPhone kan nog een app van een half jaar oud staan. Die heeft alleen de onaffe code van toen, en doet dan ineens half mee.
+
+## In welke volgorde iets nieuws online gaat
+
+Komt er iets bij, dan altijd in deze volgorde: **eerst de database, dan de functies van Supabase, dan de website, en als laatste de app.** Wat later komt, heeft nodig wat eerder kwam. Andersom vraagt de website om iets dat er nog niet is.
+
+Gaat er iets weg, dan is het precies andersom: eerst gebruikt geen enkele app het meer, en dan pas gaat het uit de database. Op iemands iPhone kan nog maanden een oude app staan. Daarom zet ik eerst `min_versie` hoger, en wachten we acht weken (zie [plan-website.md](../docs/plan-website.md)).
 
 ## Terug naar de vorige versie
 

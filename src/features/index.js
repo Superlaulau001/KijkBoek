@@ -3,7 +3,7 @@
 import './instellingen/index.js';
 import './mijnprofiel/index.js';   // fase 2 (S1): 'Profiel' in Instellingen (flags.vrienden), boven 'Account'
 import './vrienden/index.js';      // tab Vrienden; hier zodat 'Geblokkeerde mensen' in Instellingen onder 'Profiel' staat (S2)
-import './welkom/index.js';    // website: de voorkant als je niet bent ingelogd (flags.welkom), en 'Fillem is even dicht' (flags.websiteDicht)
+import './welkom/index.js';    // website: de voorkant als je niet bent ingelogd (flags.welkom), en 'Fillem is even dicht' (de noodknop, core/dicht.js), ook in de iOS-app
 import './account/index.js';   // fase 1: inlogpoort en 'Account' in Instellingen (flags.accounts)
 import './bezoek/index.js';    // website: rondkijken zonder account (flags.zonderAccount)
 import './dev/index.js';

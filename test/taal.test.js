@@ -1,6 +1,7 @@
 // Stap 7a: taal (automatisch/nl/en), meervoud via Intl.PluralRules, relatieve tijd, datums en getallen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
@@ -59,4 +60,16 @@ test('paginateksten: <html lang> en aria-labels uit index.html', () => {
   assert.equal(doc.documentElement.lang, 'en'); assert.equal(el.attrs['aria-label'], 'Watchlist');
   setSetting('taal', 'nl'); applyPageTexts(doc);
   assert.equal(doc.documentElement.lang, 'nl'); assert.equal(el.attrs['aria-label'], 'Kijklijst');
+});
+
+test('elke tekst waar index.html naar verwijst, bestaat in het Nederlands en het Engels', async () => {
+  // die sleutels staan in een attribuut en niet in t('…'), dus bij het weghalen van een tekst zie je ze makkelijk over het hoofd
+  const lees = async pad => readFile(new URL('../' + pad, import.meta.url), 'utf8');
+  const sleutels = [...(await lees('index.html')).matchAll(/data-t-aria="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(sleutels.length > 0);
+  for (const s of sleutels) for (const l of ['nl', 'en']) {
+    const [groep, ...pad] = s.split('.'), kern = JSON.parse(await lees(`src/core/i18n/${l}.json`));   // algemene teksten; de rest staat bij de feature
+    const teksten = kern[groep] || JSON.parse(await lees(`src/features/${groep}/${l}.json`));
+    assert.equal(typeof pad.reduce((o, k) => o?.[k], teksten), 'string', `${s} ontbreekt in ${l}`);
+  }
 });

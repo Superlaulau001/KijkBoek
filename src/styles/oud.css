@@ -167,7 +167,13 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 .toast{position:absolute;left:var(--zij);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:30;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;background:var(--kleur-papier);color:var(--kleur-op-papier);border-radius:var(--radius-lg);font-weight:600;font-size:var(--tekst-md);line-height:1.25;padding:13px 16px;max-width:calc(100% - 2*var(--zij));transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s}
 .toast.show{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .toast.attop{top:calc(var(--top) + 10px);bottom:auto}
-.update{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);top:calc(var(--top) + 8px);z-index:40;display:flex;gap:10px;align-items:center;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:13px 16px;font-size:var(--tekst-md);font-weight:600;max-width:520px}
+/* 'er is een nieuwe versie' (core/nieuweversie.js): onder de melding, en in de iOS-app ook over het inlogscherm */
+.update{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);top:calc(var(--top) + 8px);z-index:29;display:flex;gap:8px;align-items:center;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 4px 3px 16px;font-size:var(--tekst-md);font-weight:600;max-width:520px}
+.update.app{z-index:62}
+.update span{flex:1;min-width:0;padding:8px 0;line-height:1.25}
+.update .uknop{flex:none;display:grid;place-items:center;min-height:44px;font-weight:600;color:inherit;text-decoration:underline}
+.update .usluit{flex:none;display:grid;place-items:center;width:44px;height:44px;color:inherit}
+.update .usluit svg{width:18px;height:18px}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
 .savebar{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:31;max-width:520px;display:flex;align-items:center;gap:10px;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 16px;font-size:var(--tekst-md);font-weight:600;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 .savebar.show{transform:none;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}

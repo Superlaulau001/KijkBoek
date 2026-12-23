@@ -8,7 +8,7 @@
 export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
-  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0;
+  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null;
   const tik = () => new Date(++klok).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
@@ -43,6 +43,13 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     /** Zoals wis_alles (migratie 2): alles weg, gewist_op = nu. */
     async wisAlles() { if (offline) throw new Error('offline'); Object.values(tabellen).forEach(t => t.clear()); return gewistOp = tik() },
     async stand() { if (offline) throw new Error('offline'); return gewistOp },
+    /** De nachtelijke backup, en later de database daarnaar terugzetten. Zijn klok loopt gewoon door. */
+    backup: () => kopie({ rijen: Object.fromEntries(Object.entries(tabellen).map(([n, t]) => [n, [...t]])), gewistOp }),
+    zetTerug(b) { for (const [n, t] of Object.entries(tabellen)) { t.clear(); for (const [id, r] of kopie(b.rijen[n])) t.set(id, r) } gewistOp = b.gewistOp },
+    /** De laatste stap van het draaiboek (docs/terugzetten.md): de rij 'teruggezet' in app_vlaggen. van = de tijd van de backup. */
+    zetMerk(van, aan = true) { merk = { aan, waarde: van, at: tik() } },
+    async teruggezet() { if (offline) throw new Error('offline'); return merk },
+    nu: () => new Date(klok).toISOString(),
     async haal(tabel, { vanaf, naId, limiet }) {
       if (offline) throw new Error('offline');
       const na = r => !vanaf || r.updated_at > vanaf || (r.updated_at === vanaf && naId != null && r.id > naId);

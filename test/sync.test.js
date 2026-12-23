@@ -1,7 +1,8 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEenKeer, maakPlanner, startSync, naWijziging, BROK, PAGINA, OPNIEUW, VERS_MS, HOOGUIT_MS } from '../src/core/store/sync.js';
+import { syncEenKeer, startSync, naWijziging, BROK, PAGINA, VERS_MS } from '../src/core/store/sync.js';
+import { maakPlanner, OPNIEUW, HOOGUIT_MS } from '../src/core/store/planner.js';
 import { nepServer, nepToestel } from './hulp/nepserver.js';
 
 let n = 0;

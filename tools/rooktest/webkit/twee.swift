@@ -52,6 +52,7 @@ Task { @MainActor in
     let w = s[0] == "A" ? A : B
     if s[2] == "laad" || s[2].hasPrefix("laad ") { w.load(URLRequest(url: URL(string: s[2] == "laad" ? a[1] : String(s[2].dropFirst(5)), relativeTo: url)!)); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
     if s[2] == "herlaad" { w.reload(); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
+    if s[2] == "wacht" { try? await Task.sleep(nanoseconds: 700_000_000); await klaar(w); continue }   // de app laadt zichzelf opnieuw
     if s[2] == "terug" || s[2] == "vooruit" { _ = s[2] == "terug" ? w.goBack() : w.goForward(); try? await Task.sleep(nanoseconds: 200_000_000); await klaar(w); continue }
     do { zeg([s[1]: try await w.callAsyncJavaScript(s[2], arguments: [:], contentWorld: .page) ?? NSNull()]) } catch { zeg([s[1]: "FOUT: \((error as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? error)"]) }
   }

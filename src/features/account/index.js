@@ -127,6 +127,7 @@ if (flags.accounts) {
       if (toch && !zeker(desc, 'uitWaarschuwing', desc.uitWaarschuwing)) return;   // de waarschuwing staat er nog maar net
       P.email = '';   // gedeelde telefoon: het adres niet laten staan in de poort
       const r = await metBezig('uitloggen', hertekenInstellingen, () => uitloggen({ toch }));
+      if (r.fout) { feedback('fout'); return toast(t('account.fout.' + r.fout)) }
       if (!r.nietVerstuurd) return;
       if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); keepTop() } else toast(t('account.uitWaarschuwing', { n: r.nietVerstuurd }));
     }

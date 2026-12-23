@@ -26,7 +26,6 @@
 .g4grid.edit .g4 .po{animation:wig .32s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
 @media (prefers-reduced-motion:reduce){.g4grid.edit .g4 .po{animation:none}}
-.update span{flex:1}.update button{font-weight:600;color:inherit;text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Je lijsten op Profiel: twee naast elkaar, elk met drie beelden */

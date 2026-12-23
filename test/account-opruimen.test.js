@@ -78,6 +78,39 @@ test('... maar niet als er van dat account nog iets niet verstuurd is', async ()
   assert.ok([...servers['acc-1'].tabellen.films.values()].some(f => f.key === 'm14'));
 });
 
+/** Zoals de app opnieuw openen terwijl er niemand is ingelogd (het inlogscherm). */
+const open = async () => { await store.init(); await sessie.startSessie({ laad: async () => nepSb, server: () => servers[nu] }); await new Promise(r => setTimeout(r, 20)) };
+const cursor = (id, dagen) => { const k = `kb-sync-${id}-reserve`, c = JSON.parse(mem.get(k)); for (const x of Object.values(c)) if (x.gesynct) x.gesynct = Date.now() - dagen * 864e5; mem.set(k, JSON.stringify(c)) };
+test('account op een ander toestel verwijderd: hier gaat alles weg als je de app na 30 dagen opent', async () => {
+  await sessie.uitloggen({ toch: true }); await login('acc-1'); await store.films.put(film(21)); await store.syncNu();
+  afmelden(); cursor('acc-1', 29); await open();
+  assert.ok(recs().some(r => r.user_id === 'acc-1'), 'na 29 dagen nog niet: misschien log je gewoon weer in');
+  cursor('acc-1', 31); servers['acc-1'].zetOffline(true); await open();
+  assert.ok(recs().some(r => r.user_id === 'acc-1'), 'zonder internet niet: dan weten we niet of de server is teruggezet'); servers['acc-1'].zetOffline(false);
+  await open();
+  assert.ok(!recs().some(r => r.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined);
+});
+
+test('is de server teruggezet en staat hier iets dat hij kwijt is, dan blijft dat account staan, ook als er een ander inlogt', async () => {
+  await login('acc-1'); const van = servers['acc-1'].nu(); await store.films.put(film(22)); await store.syncNu(); afmelden();
+  for (const s of Object.values(servers)) { s.zetKlok(Date.parse('2026-12-20T12:00:00Z')); s.zetMerk(van) }   // in het echt is het één server, met één klok
+  cursor('acc-1', 40); await open(); assert.ok(recs().some(r => r.user_id === 'acc-1' && r.key === 'm22'));
+  await login('acc-2'); assert.ok(recs().some(r => r.user_id === 'acc-1' && r.key === 'm22'));
+  await sessie.uitloggen({ toch: true }); await login('acc-1'); await store.syncNu();   // weer ingelogd: het gaat opnieuw omhoog
+  afmelden(); await login('acc-2'); assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'nu kan het weg');
+  for (const s of Object.values(servers)) s.zetMerk(null, false);
+});
+
+test('uitloggen vlak nadat de server is teruggezet: eerst gaat alles van na de backup opnieuw omhoog', async () => {
+  await sessie.uitloggen({ toch: true }); await login('acc-1'); await store.syncNu(); const srv = servers['acc-1'], b = srv.backup(), van = srv.nu();
+  await store.films.put(film(23, 90)); await store.syncNu();
+  srv.zetTerug(b); srv.zetMerk(van);
+  const echt = Date.now; Date.now = () => echt() + 6 * 60e3;   // de laatste hele ronde is zes minuten geleden
+  try { assert.deepEqual(await sessie.uitloggen(), { ok: true }) } finally { Date.now = echt }
+  assert.ok([...srv.tabellen.films.values()].some(f => f.key === 'm23' && f.rating === 90)); srv.zetMerk(null, false);
+  await login('acc-1');
+});
+
 test('uitloggen ruimt de kopie van vóór het overzetten op als het account genoeg heeft, anders blijft hij', async () => {
   assert.equal(store.status().gebruiker, 'acc-1');
   mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 99, logs: 0, lists: 0 }, records: {} }));

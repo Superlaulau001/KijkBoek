@@ -1,5 +1,5 @@
-// Feature welkom (alleen de website): de voorkant als je niet bent ingelogd (flags.welkom; features/account zet hem in de inlogpoort), en het blad
-// 'Fillem is even dicht' bij de noodknop (core/dicht.js).
+// Feature welkom: de voorkant van de website als je niet bent ingelogd (flags.welkom; features/account zet hem in de inlogpoort), en het blad
+// 'Fillem is even dicht' bij de noodknop (core/dicht.js), ook in de iOS-app.
 import './style.css';
 import { $ } from '../../core/dom.js';
 import { bovenlaag } from '../../core/sheets.js';

@@ -11,11 +11,14 @@
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
+//   server.teruggezet() (optioneel) → is de database teruggezet naar een backup? Zie teruggezet.js
 //
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint.
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
 import { bijOphalen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
+import { gat, inGat, hierLater, opnieuwVersturen } from './teruggezet.js';
+import { maakPlanner } from './planner.js';
 
 export const BROK = 500;              // records per keer omhoog
 export const PAGINA = 1000;           // rijen per keer omlaag
@@ -24,12 +27,8 @@ export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 da
 // Langer niet gesynchroniseerd: alles vergelijken, want de server ruimt tombstones na 90 dagen op (migratie 1, cron). Iets
 // eerder dan die 90, zodat een klok die achterloopt of een cron die op een ander moment draait, geen verwijdering laat missen.
 export const VOLLEDIG_DAGEN = 80;
-/** Mislukt een ronde (server even weg, slecht netwerk), dan vanzelf opnieuw na zoveel ms; blijft het mislukken, dan steeds de laatste. */
-export const OPNIEUW = [10e3, 30e3, 120e3, 300e3];
 /** Na een eigen wijziging gaat die alleen omhoog. Is het langer dan dit geleden dat er ook iets werd opgehaald, dan dat meteen mee. */
 export const VERS_MS = 5 * 60e3;
-/** Blijf je bezig (steeds binnen `wacht` ms iets nieuws), dan gaat er hooguit na zoveel ms toch iets omhoog. */
-export const HOOGUIT_MS = 10e3;
 
 const DAG = 864e5;
 
@@ -132,9 +131,10 @@ async function ruimTombstonesOp({ lokaal }, nu) {
  * De overlap is er voor een trage transactie, die na ons vorige bezoek nog iets met een eerder tijdstip neerzette. Keek een ronde meer dan
  * vijf minuten na de laatste rij nog eens terug, dan komt daar niets meer bij: `rustig`. Dan verder precies vanaf die rij. Anders haalde na
  * een import elke ronde al je films opnieuw op, elke keer dat je de app opende.
+ * g = de server is teruggezet (teruggezet.js): wat hier uit dat stuk staat en later is dan wat er binnenkomt, blijft.
  * → aantal records dat lokaal veranderde
  */
-async function omlaag({ lokaal, server, cursors }, nu) {
+async function omlaag({ lokaal, server, cursors }, nu, g) {
   let aantal = 0;
   for (const store of VOLGORDE) {
     const tabel = TABELLEN[store], c = (await lokaal.alle(store)).length ? cursors.get(tabel) : null;
@@ -160,14 +160,15 @@ async function omlaag({ lokaal, server, cursors }, nu) {
       const schrijf = new Map(), weg = new Set();
       for (const rij of rijen) {
         const binnen = vanServer(store, rij), l = zoekLokaal(store, binnen, opId, opSleutel);
-        if (l && !l.dirty && l.id === binnen.id && l.updated_at === binnen.updated_at) continue;   // eigen wijziging, al bekend
+        // al bekend (eigen wijziging). Ouder dan wat hier staat, kan alleen na het terugzetten van de server
+        if (l && !l.dirty && l.id === binnen.id && (l.updated_at >= binnen.updated_at || hierLater(l, binnen, g))) continue;
         const { record, weg: w } = bijOphalen(store, l, binnen);
         if (w) { weg.add(w); opId.delete(w) }
         if (record) { schrijf.set(record.id, record); opId.set(record.id, record); if (sl) opSleutel.set(record[sl], record) }
       }
       if (volledig) {
         const opServer = new Set(rijen.map(r => r.id));
-        for (const r of lokale) if (!r.dirty && !opServer.has(r.id) && !schrijf.has(r.id)) weg.add(r.id);
+        for (const r of lokale) if (!r.dirty && !opServer.has(r.id) && !schrijf.has(r.id) && !inGat(r, g)) weg.add(r.id);
       }
       for (const id of schrijf.keys()) weg.delete(id);
       await lokaal.wissel({ schrijf: { [store]: [...schrijf.values()] }, weg: { [store]: [...weg] } });
@@ -186,78 +187,47 @@ async function omlaag({ lokaal, server, cursors }, nu) {
  * gewist_op dan dit toestel kent: alles van dit account hier weg (ook wat nog niet verstuurd was: alles wissen is
  * alles wissen; alleen wat je hier daarna nog maakte blijft, records.js naWissen), cursors terug, en daarna gewoon
  * verder (omlaag haalt op wat er sindsdien op de server staat).
- * De eerste keer op een toestel wordt gewist_op alleen onthouden: wat hier staat, is nieuwer dan dat wissen.
+ * De eerste keer op een toestel (of als de cursors weg zijn) gaat alleen weg wat hier van vóór dat wissen is en al verstuurd was. De rest is nieuwer.
  * Elk brok zegt erbij welk wissen dit toestel kent, zodat de server een brok kan weigeren dat nog onderweg was toen er gewist werd.
  * → true als er gewist is
  */
 async function wasGewist({ lokaal, server, cursors }) {
   if (!server.stand) return false;
   const op = (await server.stand()) || '', bekend = cursors.get('gewist');
-  if (!bekend) { cursors.set('gewist', { at: op }); return false }
-  if (!op || op <= bekend.at) return false;   // servertijden van PostgREST zijn als tekst te vergelijken
-  await lokaal.rij(async () => {
+  if (bekend && (!op || op <= bekend.at)) return false;   // servertijden van PostgREST zijn als tekst te vergelijken
+  let gewist = !!bekend;
+  if (op) await lokaal.rij(async () => {
     const alles = per(); for (const s of VOLGORDE) alles[s] = await lokaal.alle(s);
-    await lokaal.wissel(naWissen(alles, op));
+    const uit = naWissen(alles, op, { eerste: !bekend });
+    if (gewist ||= VOLGORDE.some(s => uit.weg[s].length)) await lokaal.wissel(uit);
   });
-  for (const s of VOLGORDE) cursors.set(TABELLEN[s], null);
+  if (gewist) for (const s of VOLGORDE) cursors.set(TABELLEN[s], null);
   cursors.set('gewist', { at: op });
-  return true;
+  return gewist;
 }
 
 /**
- * Eén volledige sync: (gewist elders?), omhoog, opruimen, omlaag. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * Eén volledige sync: (gewist elders?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
  * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
  * → {omhoog, omlaag, opgeruimd, fouten, gewist, heel}
  */
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
-  const vooraf = await wasGewist(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
+  const [vooraf, g] = await Promise.all([wasGewist(ctx), heel ? gat(ctx) : null]), up = await omhoog(ctx), gewist = vooraf || up.gewist;
   if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
+  const down = await omlaag(ctx, nu, g);
+  // de server is teruggezet: wat hij kwijt is nog een keer omhoog, en pas daarna opruimen (ook iets weghalen moet hij opnieuw horen)
+  const nog = g && await opnieuwVersturen(ctx, g) ? await omhoog(ctx) : { aantal: 0, fouten: up.fouten, gewist };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
-  const down = await omlaag(ctx, nu);
-  return { omhoog: up.aantal, omlaag: down, opgeruimd, fouten: up.fouten, gewist, heel: true };
+  return { omhoog: up.aantal + nog.aantal, omlaag: down, opgeruimd, fouten: nog.fouten, gewist: gewist || nog.gewist, heel: true };
 }
 
 // ---------- wanneer: bij starten, kort na een wijziging, als de verbinding terugkomt, als de app weer voor komt ----------
 
-/**
- * Planner: voert `doe(heel)` nooit twee keer tegelijk uit. seintje() = binnenkort versturen (samengevoegd, na `wacht` ms);
- * nu() = meteen een hele ronde. Komt er tijdens een ronde iets bij, dan volgt er direct daarna nog één.
- * weg() = de app gaat naar de achtergrond: wat nog wachtte meteen versturen, en wat er dan nog net bij komt ook (iOS geeft maar een paar
- * tellen). Anders stond een film die je net opsloeg pas op de server als je de app weer opende. Tot de volgende nu().
- * Geeft doe() false (mislukt), dan vanzelf nog eens na opnieuw[0] ms, daarna opnieuw[1], enzovoort: anders bleef een wijziging
- * op het toestel tot je weer iets veranderde of de app opnieuw opende.
- */
-export function maakPlanner(doe, { wacht = 2000, hooguit = HOOGUIT_MS, opnieuw = OPNIEUW, timer = setTimeout, stopTimer = clearTimeout } = {}) {
-  let bezig = null, nogEens = false, heel = false, t = null, mis = 0, gestopt = false, eerste = 0, haast = false;
-  function straks(ms) { if (t) stopTimer(t); t = timer(() => { t = null; begin() }, ms); t?.unref?.() }   // unref: alleen Node (tests)
-  function begin() {
-    if (t) { stopTimer(t); t = null }
-    eerste = 0;
-    if (bezig) { nogEens = true; return bezig }
-    const h = heel; heel = false;
-    return bezig = (async () => {
-      let gelukt = false;
-      try { const uit = await doe(h); gelukt = uit !== false; return uit }
-      finally {
-        bezig = null; mis = gelukt ? 0 : mis + 1; heel ||= !gelukt && h;
-        // staat er al een seintje klaar, dan is dat eerder: niet uitstellen
-        if (!gestopt && !t) { if (nogEens) straks(haast ? 0 : wacht); else if (!gelukt) straks(opnieuw[Math.min(mis, opnieuw.length) - 1]) }
-        nogEens = false;
-      }
-    })();
-  }
-  return {
-    nu() { heel = true; haast = false; return begin() },
-    seintje() { const nu = Date.now(); eerste ||= nu; straks(haast ? 0 : Math.max(0, Math.min(wacht, eerste + hooguit - nu))) },
-    weg() { haast = true; if (t) begin() },
-    stop() { gestopt = true; if (t) { stopTimer(t); t = null } },
-    bezig: () => !!bezig, lopend: () => (bezig || Promise.resolve()).catch(() => {})
-  };
-}
-
-let planner = null;
+let planner = null, laatstHeel = -Infinity;
+/** Lukte er net nog een hele ronde? Zo niet, dan eerst kijken of de server echt alles heeft (vóór uitloggen). */
+export const isVers = () => Date.now() - laatstHeel <= VERS_MS;
 /** Seintje na een wijziging in core/store (doet niets zolang er geen sync gestart is, dus zonder account). */
 export const naWijziging = () => planner && planner.seintje();
 
@@ -269,7 +239,7 @@ export const naWijziging = () => planner && planner.seintje();
  */
 export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn('Sync mislukt:', e), luister, wacht, beurt = fn => fn() } = {}) {
   if (!ctx) return () => {};
-  let laatstHeel = -Infinity;
+  laatstHeel = -Infinity;
   const p = planner = maakPlanner(async heel => {
     const nu = Date.now(); heel ||= nu - laatstHeel > VERS_MS;
     let uit; try { uit = await beurt(() => syncEenKeer(ctx, nu, { heel })) } catch (e) { onFout(e); return false }   // beurt: één tabblad tegelijk

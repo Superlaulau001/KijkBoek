@@ -4,7 +4,8 @@
 //
 // - De server zet updated_at zelf (trigger) en user_id zelf (default auth.uid(), RLS controleert): die sturen we niet mee.
 // - dirty bestaat alleen op het toestel.
-// - Velden die (nog) geen kolom zijn, gaan in `extra` (jsonb), zodat er niets verloren gaat.
+// - Velden die deze versie niet kent, gaan in `extra` (jsonb) én onder hun eigen naam mee. Wordt zo'n veld later een kolom, dan maakt een oude app die
+//   kolom niet leeg zodra hij iets aan de film verandert. De database slaat een naam over die hij niet kent. Regels: docs/nieuwe-functie.md, stap 5.
 // - TMDB-gegevens gaan niet naar de server (6-maandenregel): geen titel bij TMDB-films en in lijsten alleen bij eigen
 //   films, bij favoriete makers alleen het id. Na het ophalen vult samenvoegen.js ze aan uit de lokale versie.
 
@@ -14,7 +15,7 @@ export const TABELLEN = { films_v3: 'films', logs: 'kijkbeurten', lists: 'lijste
 export const VOLGORDE = ['films_v3', 'logs', 'lists', 'prefs'];
 
 const VAST = ['id', 'created_at', 'deleted_at'];
-const NIET_STUREN = ['user_id', 'updated_at', 'dirty'];
+const NIET_STUREN = ['user_id', 'updated_at', 'dirty', 'extra'];
 /** Per store: lokaal veld → kolom op de server. */
 const KOLOMMEN = {
   films_v3: { key: 'key', film_id: 'film_id', custom: 'custom', t: 't', rating: 'rating', watch: 'watch', watchAt: 'watch_at', upd: 'upd', fav: 'fav' },
@@ -34,14 +35,17 @@ const HELE_GETALLEN = { films_v3: ['watch_at', 'upd', 'fav'], logs: ['at'], list
 
 const isEigenId = (id, eigenIds) => (eigenIds && eigenIds.has(Number(id))) || Number(id) >= EIGEN_ID_VANAF;
 
+/** Wat van een film in een lijst of van een favoriete maker mee mag. `eigen` is het vak voor latere eigen velden (een notitie, een vinkje): zo haalt
+ *  een app die ze nog niet kent ze niet weg bij de hele lijst. */
+const kaal = x => ({ id: x.id, at: x.at, ...(x.eigen && { eigen: x.eigen }) });
 /** TMDB-velden weghalen vóór het versturen. eigenIds = Set met id's van eigen films (voor lijsten). */
 function zonderTmdb(store, rec, eigenIds) {
   if (store === 'films_v3' && !rec.custom) { const { t, ...rest } = rec; void t; return rest }
   if (store === 'lists' && Array.isArray(rec.items)) {
-    return { ...rec, items: rec.items.map(x => isEigenId(x.id, eigenIds) ? { id: x.id, t: x.t, at: x.at } : { id: x.id, at: x.at }) };
+    return { ...rec, items: rec.items.map(x => (isEigenId(x.id, eigenIds) ? { ...kaal(x), t: x.t } : kaal(x))) };
   }
   if (store === 'prefs' && rec.name === 'mensen' && Array.isArray(rec.value)) {
-    return { ...rec, value: rec.value.map(p => ({ id: p.id, at: p.at })) };
+    return { ...rec, value: rec.value.map(kaal) };
   }
   return rec;
 }
@@ -54,7 +58,7 @@ export function naarServer(store, rec, { eigenIds } = {}) {
     if (v === undefined || NIET_STUREN.includes(k)) continue;
     if (VAST.includes(k)) rij[k] = v;
     else if (k in kol) rij[kol[k]] = v;
-    else rij.extra[k] = v;
+    else rij.extra[k] = rij[k] = v;
   }
   if (store === 'logs') rij.d = rij.d || null;   // date-kolom: geen lege tekst
   // bigint: een tijdstempel met een fractie (oude of geïmporteerde gegevens) afronden, anders weigert de database hem

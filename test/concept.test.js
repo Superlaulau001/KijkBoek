@@ -3,6 +3,7 @@ import { mem } from './hulp/browser.js';
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 const { store } = await import('../src/core/store/index.js');
+const local = await import('../src/core/store/local.js');
 const { filmState, openInvoer, sluitInvoer, halfTerug, bewaar } = await import('../src/features/film/logic.js');
 const { bewaarConcepten } = await import('../src/features/film/concept.js');
 const { today, geldigeDag } = await import('../src/core/format.js');
@@ -21,6 +22,13 @@ test('scherm dicht terwijl je een review typt: de volgende keer staat hij er wee
   assert.equal(filmState(8).invoer, null, 'alleen bij deze film');
   const c = filmState(7); assert.equal(c.invoer, 'nieuw'); assert.ok(await bewaar(c)); sluitInvoer(c);
   assert.equal(filmState(7).invoer, null, 'opgeslagen: klaar'); assert.equal(store.films.get('m7').logs.length, 1);
+});
+
+test('gaan de films van een ander account van dit toestel, dan ook wat die ander half schreef', async () => {
+  await local.schrijf({ films_v3: [{ id: 'x', user_id: 'a1', key: 'm9', film_id: 9, rating: 70, dirty: 0, updated_at: '2026-01-01T00:00:00+00:00' }] });
+  mem.set('kb-concept', JSON.stringify([['a1:9', { rev: 'van a1' }], ['a2:9', { rev: 'van a2' }]]));
+  await store.ruimAndereAccountsOp();
+  assert.ok(!(await local.alleRecords('films_v3')).some(r => r.user_id === 'a1')); assert.deepEqual(JSON.parse(mem.get('kb-concept')).map(x => x[0]), ['a2:9']);
 });
 
 test('annuleren, of niets ingevuld: er blijft niets staan', () => {

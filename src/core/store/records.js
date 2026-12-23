@@ -141,12 +141,13 @@ export const lijstVan = rec => zonder(rec, META);
 /**
  * Op een ander toestel is alles gewist (op: servertijd). Wat blijft er hier staan? Alleen wat je hier daarná nog maakte en wat nog niet verstuurd is,
  * met de film die bij zo'n kijkbeurt hoort: dat kan niemand bedoeld hebben met dat wissen. alles: records per store. → {schrijf, weg} voor local.js wissel()
+ * eerste = dit toestel wist nog van geen enkel wissen. Dan gaat alleen weg wat zeker van ervoor is: verstuurd, met een servertijd tot en met `op`.
  */
-export function naWissen(alles, op) {
-  const later = r => !!r.dirty && !r.deleted_at && r.created_at > op, films = new Set(alles.logs.filter(later).map(l => l.film_key));
+export function naWissen(alles, op, { eerste = false } = {}) {
+  const later = eerste ? r => !!r.dirty || r.updated_at > op : r => !!r.dirty && !r.deleted_at && r.created_at > op, films = new Set(alles.logs.filter(later).map(l => l.film_key));
   const blijft = (s, r) => later(r) || (s === 'films_v3' && films.has(r.key));
   const weg = Object.fromEntries(Object.entries(alles).map(([s, rijen]) => [s, rijen.filter(r => !blijft(s, r)).map(r => r.id)]));
-  return { weg, schrijf: { films_v3: alles.films_v3.filter(r => blijft('films_v3', r) && !r.dirty).map(r => ({ ...r, dirty: 1 })) } };
+  return { weg, schrijf: { films_v3: alles.films_v3.filter(r => !later(r) && !r.dirty && films.has(r.key)).map(r => ({ ...r, dirty: 1 })) } };
 }
 
 /** Nieuwste lijst eerst (op created_at). */
