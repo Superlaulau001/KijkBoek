@@ -1,7 +1,7 @@
 // Edge Function ontdek-opruimen: zie ruim.js. Hier alleen de admin-client (secret key uit de omgeving van Supabase, nooit
 // in git of in de app) en Deno.serve. Deploy alleen met akkoord van Laurens (eerst het testproject), met --no-verify-jwt:
 // de cron belt zonder sessie.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';   // vaste versie, gelijk aan die van de app (regel 9 in tools/check-regels.mjs)
 import { ruimOp } from './ruim.js';
 
 function geheimeSleutel(): string {

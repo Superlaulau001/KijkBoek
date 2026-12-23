@@ -152,6 +152,17 @@ for (const [map, patroon] of TESTBESTANDEN) {
   }
 }
 
+// 9. De serverfuncties werken met de geheime sleutel: hun pakketten hebben een vaste versie, gelijk aan die van de app. Anders pakt een deploy
+// vanzelf de nieuwste, die nog niet getest is. Nieuwe versie in package-lock.json? Zet hem dan ook in supabase/functions/*/index.ts.
+const slot = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')).packages;
+for (const p of walk(join(ROOT, 'supabase/functions')).filter(p => /\.(ts|js)$/.test(p))) {
+  for (const [, naam, versie] of readFileSync(p, 'utf8').matchAll(/['"](?:npm|jsr):(@?[^'"@]+)(?:@([^'"]*))?['"]/g)) {
+    const hoort = slot[`node_modules/${naam}`]?.version, kort = relative(ROOT, p);
+    if (!/^\d+\.\d+\.\d+$/.test(versie || '')) fout(kort, 0, `${naam} heeft geen vaste versie (nu '${versie || 'geen'}'${hoort ? `, hoort ${hoort} te zijn` : ''})`);
+    else if (hoort && versie !== hoort) fout(kort, 0, `${naam} staat op ${versie}, de app gebruikt ${hoort} (package-lock.json)`);
+  }
+}
+
 // 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build, en in `npm run website:live`): dingen die alleen tijdens het bouwen mogen.
 if (process.env.RELEASE) {
   const { flags } = await import('../src/flags.js');

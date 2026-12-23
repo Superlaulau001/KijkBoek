@@ -3,7 +3,7 @@
 // Secrets: TMDB_TOKEN (de 'API Read Access Token' van TMDB) zet Laurens zelf met `supabase secrets set`.
 // Deploy alleen met akkoord van Laurens (eerst het testproject), en pas als migratie 5 (tel_tmdb met p_aanroepen) op
 // dat project staat; zonder die migratie lukt alleen het tellen niet (de rest werkt gewoon).
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';   // vaste versie, gelijk aan die van de app (regel 9 in tools/check-regels.mjs)
 import { maakTmdbFunctie, cors } from './functie.js';
 import { inGroepjes } from './regels.js';
 

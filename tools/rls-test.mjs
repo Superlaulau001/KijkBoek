@@ -38,7 +38,9 @@ if (!anoniem && !(env.KB_A_EMAIL && env.KB_A_WW && env.KB_B_EMAIL && env.KB_B_WW
 const nieuweClient = () => createClient(SUPABASE.url, SUPABASE.key, { auth: { persistSession: false, autoRefreshToken: false } });
 let fouten = 0;
 const check = (ok, tekst, extra = '') => { console.log(`${ok ? '✓' : '✗'} ${tekst}${!ok && extra ? ' — ' + extra : ''}`); if (!ok) fouten++ };
-const geenToegang = r => !!r.error || (Array.isArray(r.data) && r.data.length === 0);
+// alleen een antwoord van de server zelf telt als weigering: geen internet of een project op pauze is geen bewijs
+const geweigerd = e => !!(e && (e.code || e.statusCode || e.status || e.context?.status));
+const geenToegang = r => geweigerd(r.error) || (!r.error && Array.isArray(r.data) && r.data.length === 0);
 // Ontdek (migratie 25): een gewone gebruiker leest alleen via ontdek(), nooit de tabellen zelf
 const ONTDEK = ['makers', 'maker_vragen', 'makers_items', 'filmhuizen', 'vertoningen', 'maker_weken'];
 const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter',
@@ -50,29 +52,33 @@ const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   /
 async function beelden(c, wie) {
   const bak = c.storage.from('ontdek'), pad = `makers/rls-test-${uuid()}.webp`;
   const op = await bak.upload(pad, new Blob(['x'], { type: 'image/webp' }), { contentType: 'image/webp' });
-  check(!!op.error, `${wie} kan geen plaatje in Ontdek zetten`); if (!op.error) await bak.remove([pad]);
+  check(geweigerd(op.error), `${wie} kan geen plaatje in Ontdek zetten`); if (!op.error) await bak.remove([pad]);
   const l = await bak.list('makers'); check(geenToegang(l), `${wie} kan niet opvragen welke plaatjes er zijn`, JSON.stringify(l.data));
 }
 
 // ---------- niet ingelogd ----------
 console.log('— niet ingelogd —');
 const anon = nieuweClient();
+{   // app_vlaggen mag iedereen lezen: lukt dat niet, dan zegt de rest hieronder niets
+  const v = await anon.from('app_vlaggen').select('naam').limit(1);
+  if (v.error) { console.error(`Het testproject antwoordt niet (${v.error.message}). Er is niets gecontroleerd. Staat het project op pauze?`); process.exit(1) }
+}
 for (const t of TABELLEN) {
   const r = await anon.from(t).select('*').limit(5);
   check(geenToegang(r), `anoniem ziet niets in ${t}`, JSON.stringify(r.data ?? r.error));
 }
 {
   const r = await anon.rpc('sync_films', { rijen: [{ id: uuid(), key: 'm999999001', film_id: 999999001, rating: 50 }] });
-  check(!!r.error, 'anoniem kan sync_films niet gebruiken', JSON.stringify(r.data));
+  check(geweigerd(r.error), 'anoniem kan sync_films niet gebruiken', JSON.stringify(r.data));
   const w = await anon.rpc('wis_alles');
-  check(!!w.error, 'anoniem kan wis_alles niet gebruiken' + (bestaatNiet(w.error) ? ' (migratie 2 staat nog niet op de server)' : ''));
+  check(geweigerd(w.error), 'anoniem kan wis_alles niet gebruiken' + (bestaatNiet(w.error) ? ' (migratie 2 staat nog niet op de server)' : ''));
   const f = await anon.functions.invoke('account-verwijderen', { method: 'POST' });
   const status = f.error && f.error.context && f.error.context.status;
-  check(!!f.error, `anoniem kan geen account verwijderen (status ${status ?? '?'}${status === 404 ? ': functie nog niet gedeployd' : ''})`);
+  check(geweigerd(f.error), `anoniem kan geen account verwijderen (status ${status ?? '?'}${status === 404 ? ': functie nog niet gedeployd' : ''})`);
   const z = await anon.rpc('zoek_profiel', { tekst: 'rl' });
-  check(!!z.error, 'anoniem kan niet zoeken naar profielen');
+  check(geweigerd(z.error), 'anoniem kan niet zoeken naar profielen');
   const m = await anon.rpc('maak_profiel', { gebruikersnaam: 'anon_test', weergavenaam: 'x' });
-  check(!!m.error, 'anoniem kan geen profiel maken');
+  check(geweigerd(m.error), 'anoniem kan geen profiel maken');
   for (const [fn, args] of [['vraag_vriend', { naam: 'rls_test_a' }], ['vrienden', {}], ['accepteer_vriend', { naam: 'rls_test_a' }],
     ['verwijder_vriend', { naam: 'rls_test_a' }], ['blokkeer', { naam: 'rls_test_a' }], ['deblokkeer', { naam: 'rls_test_a' }], ['geblokkeerden', {}],
     ['profiel_van', { naam: 'rls_test_a' }], ['films_van', { naam: 'rls_test_a' }], ['lijsten_van', { naam: 'rls_test_a' }],
@@ -85,7 +91,7 @@ for (const t of TABELLEN) {
     ['maak_groep', { id: uuid(), naam: 'x', leden: [] }], ['mijn_groepen', {}], ['groep_leden', { gesprek: uuid() }], ['groep_zaal', { gesprek: uuid() }],
     ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }]]) {
     const r = await anon.rpc(fn, args);
-    check(!!r.error && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–26 staat nog niet op de server)' : ''));
+    check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–26 staat nog niet op de server)' : ''));
   }
   await beelden(anon, 'anoniem');
 }
@@ -148,12 +154,14 @@ try {
     const wis = await B.c.from(t).delete().eq('id', id).select();
     check(geenToegang(wis), `B kan ${t} van A niet wissen`);
   }
+  const vk = await B.c.from('voorkeuren').select('user_id');
+  check(!vk.error && vk.data.every(r => r.user_id === B.id), 'B ziet in voorkeuren alleen eigen rijen', vk.error?.message);
   const vals = await B.c.from('films').insert({ id: uuid(), user_id: A.id, key: 'm999999999', film_id: 999999999 });
-  check(!!vals.error, 'B kan geen film maken met de user_id van A');
+  check(geweigerd(vals.error), 'B kan geen film maken met de user_id van A');
   const kOver = await B.c.rpc('sync_kijkbeurten', { rijen: [{ id: logId, film_key: KEY, d: '2026-12-10', r: 10, rev: 'overschreven', at: 2 }] });
-  check(!!kOver.error, 'B kan de kijkbeurt van A niet overschrijven via sync (zelfde id)');
+  check(geweigerd(kOver.error), 'B kan de kijkbeurt van A niet overschrijven via sync (zelfde id)');
   const lOver = await B.c.rpc('sync_lijsten', { rijen: [{ id: lijstId, name: 'Gekaapt', items: [] }] });
-  check(!!lOver.error, 'B kan de lijst van A niet overschrijven via sync (zelfde id)');
+  check(geweigerd(lOver.error), 'B kan de lijst van A niet overschrijven via sync (zelfde id)');
   const zelfdeKey = await B.c.rpc('sync_films', { rijen: [{ id: uuid(), key: KEY, film_id: Number(KEY.slice(1)), rating: 10 }] });
   check(!zelfdeKey.error && zelfdeKey.data[0]?.user_id === B.id, 'B met dezelfde film-key krijgt een eigen rij, niet die van A');
   if (zelfdeKey.data?.[0]) opruimen.push([B, 'films', zelfdeKey.data[0].id]);
@@ -164,7 +172,7 @@ try {
   for (const t of ONTDEK) {
     const lees = await B.c.from(t).select('*').limit(5); check(geenToegang(lees), `B kan de tabel ${t} niet lezen`, JSON.stringify(lees.data));
   }
-  const schrijf = await B.c.from('makers').insert({ voornaam: 'x', achternaam: 'y', toestemming_op: '2027-01-01' }); check(!!schrijf.error, 'B kan geen maker toevoegen');
+  const schrijf = await B.c.from('makers').insert({ voornaam: 'x', achternaam: 'y', toestemming_op: '2027-01-01' }); check(geweigerd(schrijf.error), 'B kan geen maker toevoegen');
   const od = await B.c.rpc('ontdek'); check(!od.error && Array.isArray(od.data?.huizen), 'B leest Ontdek via de functie', od.error?.message);
   await beelden(B.c, 'B');
   console.log('— profielen (S1) —');
@@ -183,13 +191,13 @@ try {
   const pWijzig = await B.c.from('profielen').update({ openbaar: false }).eq('user_id', A.id).select();
   check(geenToegang(pWijzig), 'B kan het profiel van A niet wijzigen');
   const naam = await B.c.from('profielen').update({ gebruikersnaam: pa }).eq('user_id', B.id).select();
-  check(!!naam.error, 'B kan zijn gebruikersnaam niet rechtstreeks wijzigen (alleen via de functie)');
+  check(geweigerd(naam.error), 'B kan zijn gebruikersnaam niet rechtstreeks wijzigen (alleen via de functie)');
   const code = await B.c.from('profielen').update({ code: 'aaaaaaaa' }).eq('user_id', B.id).select();
-  check(!!code.error, 'B kan zijn code niet zelf kiezen');
+  check(geweigerd(code.error), 'B kan zijn code niet zelf kiezen');
   const filter = await B.c.from('woordfilter').select('*').limit(1);
-  check(!!filter.error, 'B kan het woordfilter niet lezen');
+  check(geweigerd(filter.error), 'B kan het woordfilter niet lezen');
   const intern = await B.c.rpc('naam_toegestaan', { tekst: 'x' });
-  check(!!intern.error, 'B kan interne functies niet aanroepen');
+  check(geweigerd(intern.error), 'B kan interne functies niet aanroepen');
 
   console.log('— profiel van een ander (S3) —');
   {
@@ -230,7 +238,7 @@ try {
     const vraag = await B.c.rpc('vraag_vriend', { naam: pa });
     check(!vraag.error && vraag.data?.[0]?.status === 'verstuurd', 'B stuurt A een verzoek', vraag.error?.message);
     const zelf = await B.c.rpc('accepteer_vriend', { naam: pa });
-    check(!!zelf.error, 'B kan zijn eigen verzoek niet accepteren');
+    check(geweigerd(zelf.error), 'B kan zijn eigen verzoek niet accepteren');
     const binnen = await A.c.rpc('vrienden');
     check(binnen.data?.some(r => r.gebruikersnaam === pb && r.status === 'binnen'), 'A ziet het verzoek van B binnenkomen');
     const ok = await A.c.rpc('accepteer_vriend', { naam: pb });
@@ -242,7 +250,7 @@ try {
     check(!act.error && vanA.some(r => r.id === logId && r.rev === null) && vanA.some(r => r.id === openLogId && r.rev === 'openbare review van A'),
       'B ziet de kijkbeurten van A in de activiteit, de privé review zonder tekst', JSON.stringify(act.error ?? vanA.slice(0, 3)));
     const vals = await B.c.from('vriendschappen').insert({ a: A.id < B.id ? A.id : B.id, b: A.id < B.id ? B.id : A.id, aangevraagd_door: B.id });
-    check(!!vals.error, 'B kan niet rechtstreeks in vriendschappen schrijven');
+    check(geweigerd(vals.error), 'B kan niet rechtstreeks in vriendschappen schrijven');
 
     console.log('— chat (S7) —');
     const liveA = await luister(A, 'gebruiker:' + A.id);
@@ -267,7 +275,7 @@ try {
     const gl = await A.c.rpc('gelezen', { gesprek: gs.data, volgnr: st.data?.[0]?.volgnr });
     check(!gl.error, 'A zet het op gelezen', gl.error?.message);
     const rechtstreeks = await A.c.schema('intern').from('berichten').select('*').limit(1);
-    check(!!rechtstreeks.error, 'de berichtentabel is niet rechtstreeks te lezen');
+    check(geweigerd(rechtstreeks.error), 'de berichtentabel is niet rechtstreeks te lezen');
     // moderatie (migratie 15): alleen weigeringen, zodat er geen testmeldingen in de beheerlijst komen
     const mEigen = await A.c.rpc('meld', { soort: 'profiel', doel: pa, reden: 'spam' });
     check(mEigen.error?.message === 'jezelf', 'A kan zijn eigen profiel niet melden', mEigen.error?.message ?? 'gemeld!');
@@ -280,7 +288,7 @@ try {
     const gs2 = await A.c.rpc('ben_ik_geschorst');
     check(!gs2.error && gs2.data === false, 'A is niet geschorst', gs2.error?.message);
     const mTabel = await A.c.schema('intern').from('meldingen').select('*').limit(1);
-    check(!!mTabel.error, 'de meldingentabel is niet rechtstreeks te lezen');
+    check(geweigerd(mTabel.error), 'de meldingentabel is niet rechtstreeks te lezen');
     const blok = await B.c.rpc('blokkeer', { naam: pa });
     check(!blok.error, 'B blokkeert A', blok.error?.message);
     const naBlok = await A.c.from('vriendschappen').select('*');

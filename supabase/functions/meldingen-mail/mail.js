@@ -15,7 +15,7 @@
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
 //   is. Die ziet de beheerder alleen in de app (Instellingen → Beheer → Meldingen afhandelen), waar de server controleert of hij beheerder is.
 // - Instellingen (secrets van de functie, nooit in git): BREVO_API_KEY, BEHEER_EMAIL, MAIL_AFZENDER. Ontbreekt er
-//   een, dan doet de functie niets (en blijven de meldingen 'nog te mailen').
+//   een, dan doet de functie niets (en blijven de meldingen 'nog te mailen'); in het log staat dan welke.
 
 export const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -25,16 +25,18 @@ export const CORS = {
 const BREVO = 'https://api.brevo.com/v3/smtp/email';
 const SOORT = { review: 'review', bericht: 'chatbericht', profiel: 'profiel', tmdb_review: 'TMDB-review', lijst: 'lijst', groep: 'groep' };
 
+const NODIG = { brevoKey: 'BREVO_API_KEY', naar: 'BEHEER_EMAIL', van: 'MAIL_AFZENDER' };
+
 const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 /** Onderwerp en tekst van de mail. meldingen: [{soort, reden}] */
-export function maakMail(meldingen, appNaam = 'de app') {
+export function maakMail(meldingen, appNaam) {
   const per = {};
   for (const m of meldingen) per[m.soort] = (per[m.soort] || 0) + 1;
   const n = meldingen.length;
   const regels = Object.entries(per).sort().map(([s, k]) => `- ${k} × ${SOORT[s] || s}`);
   return {
-    onderwerp: `${appNaam}: ${n} nieuwe ${n === 1 ? 'melding' : 'meldingen'}`,
+    onderwerp: `${appNaam || 'de app'}: ${n} nieuwe ${n === 1 ? 'melding' : 'meldingen'}`,
     tekst: [`Er ${n === 1 ? 'is' : 'zijn'} ${n} nieuwe ${n === 1 ? 'melding' : 'meldingen'}:`, ...regels, '',
       `Bekijk en handel ze af in de app: Instellingen → Beheer → Meldingen afhandelen.`,
       'Apple verwacht dat meldingen binnen ongeveer een dag worden bekeken. Na 3 meldingen van verschillende mensen is iets al automatisch verborgen.'].join('\n')
@@ -42,13 +44,13 @@ export function maakMail(meldingen, appNaam = 'de app') {
 }
 
 /** De herinnering: alle open meldingen, per soort. meldingen: [{soort}] */
-export function maakHerinnering(meldingen, appNaam = 'de app') {
+export function maakHerinnering(meldingen, appNaam) {
   const per = {};
   for (const m of meldingen) per[m.soort] = (per[m.soort] || 0) + 1;
   const n = meldingen.length;
   const regels = Object.entries(per).sort().map(([s, k]) => `- ${k} × ${SOORT[s] || s}`);
   return {
-    onderwerp: `${appNaam}: nog ${n} open ${n === 1 ? 'melding' : 'meldingen'}`,
+    onderwerp: `${appNaam || 'de app'}: nog ${n} open ${n === 1 ? 'melding' : 'meldingen'}`,
     tekst: [`Herinnering: er ${n === 1 ? 'staat' : 'staan'} nog ${n} ${n === 1 ? 'melding' : 'meldingen'} open:`, ...regels, '',
       'Bekijk en handel ze af in de app: Instellingen → Beheer → Meldingen afhandelen.',
       'Deze herinnering komt hooguit één keer per dag, zolang er meldingen open blijven staan.'].join('\n')
@@ -80,12 +82,14 @@ export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
   if (m) {   // met sessie: de app, na een melding
     try {
       const { data, error } = await admin.auth.getUser(m[1]);
+      if (error && (error.status === 0 || error.status === 429 || error.status >= 500)) return antwoord(503, { fout: 'auth' });   // een storing is geen verlopen sessie
       if (error || !data || !data.user) return antwoord(401, { fout: 'niet-ingelogd' });
     } catch (e) { return antwoord(503, { fout: 'auth' }) }
   }
   const herinnering = !m;   // zonder sessie: de dagelijkse herinnering (de cron)
   await zetAdres(admin, cfg && cfg.projectUrl);
-  if (!cfg || !cfg.brevoKey || !cfg.naar || !cfg.van) return antwoord(200, { ok: true, mail: 'uit' });
+  const mist = Object.keys(NODIG).filter(k => !cfg?.[k]).map(k => NODIG[k]);
+  if (mist.length) { console.error('Geen mail: dit geheim ontbreekt:', mist.join(', ')); return antwoord(200, { ok: true, mail: 'uit' }) }
 
   const lijst = await admin.rpc(herinnering ? 'meldingen_herinnering_claim' : 'meldingen_claim');
   if (lijst.error) { console.error(herinnering ? 'meldingen_herinnering_claim:' : 'meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }

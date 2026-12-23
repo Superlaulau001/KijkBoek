@@ -76,6 +76,32 @@ test('de maildienst antwoordt niet: na een tijdje opgeven en de meldingen vrijge
   assert.equal(r.status, 502); assert.ok(admin.open.every(m => !m.gemaild), 'de volgende melding probeert het weer');
 });
 
+test('storing bij het inloggen: 503, geen verlopen sessie; er wordt niets geclaimd', async () => {
+  for (const status of [0, 429, 500, 504]) {
+    const admin = nepAdmin({ meldingen: M }), b = nepBrevo();
+    admin.auth.getUser = async () => ({ data: { user: null }, error: { name: 'AuthRetryableFetchError', status, message: 'x' } });
+    const r = await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: b.stuur });
+    assert.equal(r.status, 503, String(status)); assert.deepEqual(admin.log, []); assert.equal(b.mails.length, 0);
+  }
+  const admin = nepAdmin({ meldingen: M });
+  admin.auth.getUser = async () => ({ data: { user: null }, error: { name: 'AuthApiError', status: 403, message: 'x' } });
+  assert.equal((await mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: nepBrevo().stuur })).status, 401, 'een verlopen sessie blijft 401');
+});
+
+test('ontbreekt er een geheim, dan staat in het log welk (nooit de waarde); zonder naam heet hij de app', async () => {
+  const admin = nepAdmin({ meldingen: M }), b = nepBrevo(), log = [], oud = console.error;
+  console.error = (...a) => log.push(a.join(' '));
+  try {
+    const r = await mailMeldingen(verzoek(), { admin, cfg: { ...CFG, naar: '', van: '' }, stuur: b.stuur });
+    assert.deepEqual(await r.json(), { ok: true, mail: 'uit' });
+  } finally { console.error = oud }
+  assert.deepEqual(log, ['Geen mail: dit geheim ontbreekt: BEHEER_EMAIL, MAIL_AFZENDER']);
+  assert.ok(admin.open.every(m => !m.gemaild), 'ze blijven nog te mailen');
+  await mailMeldingen(verzoek(), { admin, cfg: { ...CFG, appNaam: '' }, stuur: b.stuur });
+  assert.equal(b.mails[0].body.subject, 'de app: 3 nieuwe meldingen');
+  assert.equal(maakHerinnering([M[0]], '').onderwerp, 'de app: nog 1 open melding');
+});
+
 test('rem: geen nieuwe mail zolang er gemailde meldingen open staan; twee aanroepen tegelijk = één mail', async () => {
   const admin = nepAdmin({ meldingen: M }), b = nepBrevo();
   const [r1, r2] = await Promise.all([mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: b.stuur }), mailMeldingen(verzoek(), { admin, cfg: CFG, stuur: b.stuur })]);
