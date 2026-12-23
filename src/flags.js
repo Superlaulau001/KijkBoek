@@ -1,5 +1,5 @@
 // Alle vlaggen op één plek. Nieuwe functies staan uit tot ze af zijn.
-// Later kunnen deze waarden vanuit Supabase worden overschreven (remote config); dit zijn de standaardwaarden.
+// Dit zijn de standaardwaarden. Op afstand kan een vlag aan of uit (tabel app_vlaggen), voor iedereen of vanaf een versie: core/opafstand.js.
 export const flags = {
   clips: false,       // trailers via YouTube: uit, geen YouTube-speler in de app (code blijft bewaard)
   venster: true,     // lange lijsten in blokken (core/venster.js): alleen wat rond het scherm staat, ook met duizenden films. Uit = alles in één keer

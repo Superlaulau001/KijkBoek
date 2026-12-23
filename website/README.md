@@ -135,6 +135,24 @@ on conflict (naam) do update set aan = excluded.aan;
 - Gaat hij weer uit, dan opent de app vanzelf bij het volgende bezoek.
 - Het geldt voor `test.fillem.nl` ook, want die praat met hetzelfde project.
 
+## Een functie aan- of uitzetten zonder nieuwe versie
+
+Elke vlag uit `src/flags.js` kan ook op afstand aan of uit. Dat geldt voor de website én voor de iPhone-app, vanaf de volgende keer dat iemand Fillem opent. Zet er een versie bij:
+
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('chat', true, '14.0')
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+| `aan` | `waarde` | Wat er gebeurt |
+| --- | --- | --- |
+| `true` | `'14.0'` | Aan vanaf versie 14.0. In oudere apps verandert er niets. |
+| `false` | `'14.1'` | Uit in elke versie vóór 14.1, bijvoorbeeld omdat er in 14.0 een fout zit. |
+| `false` | `null` | Uit voor iedereen. |
+| `true` | `null` | Aan voor iedereen, ook in oude apps. |
+
+**Zet een nieuwe functie nooit aan zonder versie.** Op iemands iPhone kan nog een app van een half jaar oud staan. Die heeft alleen de onaffe code van toen, en doet dan ineens half mee.
+
 ## Terug naar de vorige versie
 
 Werkt een nieuwe versie niet goed? Dan kan de vorige terug zonder dat er code verandert:

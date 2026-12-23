@@ -4,6 +4,8 @@
 // - Na het eerste scherm haalt haalVlaggen() de nieuwe waarden op en bewaart ze: die gelden vanaf de volgende start.
 //   Drie uitzonderingen gelden meteen: tmdbUit (noodknop, core/tmdb/noodknop.js), websiteDicht (noodknop van de website, core/dicht.js) en
 //   min_versie ('Werk de app bij').
+// - In de kolom waarde kan een versie staan, bijvoorbeeld '14.0'. Dan geldt 'aan' pas vanaf die versie, en 'uit' alleen in versies ervoor. Zonder dat
+//   ging een nieuwe functie ook aan in een oude app op iemands iPhone, en die heeft er alleen de onaffe code van toen van.
 // - Alleen vlaggen die in src/flags.js staan. Wat commercieel is of alleen voor tijdens het bouwen, kan op afstand
 //   alleen uit, nooit aan (ALLEEN_UIT).
 import { flags } from '../flags.js';
@@ -13,11 +15,19 @@ import { supabase } from './auth/index.js';
 const SLEUTEL = 'kb-vlaggen';
 const STANDAARD = { ...flags };
 export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'ontdekDemo', 'meten', 'gesponsord', 'donaties']);
+const NOODKNOP = new Set(['tmdbUit', 'websiteDicht']);   // daar telt alleen aan of uit, voor elke versie
+
+/** Geldt deze rij in deze versie van de app? */
+function geldt({ naam, aan, waarde }, versie) {
+  const grens = NOODKNOP.has(naam) ? '' : String(waarde ?? '').trim();
+  if (!grens) return true;
+  return /^\d+(\.\d+)*$/.test(grens) ? aan !== verouderd(versie, grens) : !aan;   // een typefout ('14,0') zet nooit iets aan
+}
 
 /** Rijen [{naam, aan, waarde}] toepassen op doel (de flags). Onbekende namen en rare waarden tellen niet. */
-export function pasToe(rijen, doel = flags, standaard = STANDAARD) {
+export function pasToe(rijen, doel = flags, standaard = STANDAARD, versie = VERSION) {
   for (const r of Array.isArray(rijen) ? rijen : []) {
-    if (!r || typeof r.naam !== 'string' || !Object.hasOwn(standaard, r.naam) || typeof r.aan !== 'boolean') continue;
+    if (!r || typeof r.naam !== 'string' || !Object.hasOwn(standaard, r.naam) || typeof r.aan !== 'boolean' || !geldt(r, versie)) continue;
     doel[r.naam] = ALLEEN_UIT.has(r.naam) ? standaard[r.naam] && r.aan : r.aan;
   }
   return doel;
