@@ -39,7 +39,7 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const { store } = await import('../src/core/store/index.js');
 await store.init();   // meta.js bewaart binnengekomen gegevens in store.tmdbCache
-const { want, wantMetLand, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW, refreshWatchlist, bewaarRonde } = await import('../src/core/tmdb/meta.js');
+const { want, wantMetLand, META, onMetaChange, tmdbRustig, hasFailed, OPNIEUW, refreshWatchlist, bewaarRonde, aanraders, loadMetaCache } = await import('../src/core/tmdb/meta.js');
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 async function wachtTot(f, ms = 3000) { const t0 = Date.now(); while (!f()) { if (Date.now() - t0 > ms) throw new Error('te lang gewacht'); await slaap(3) } }
 const rustig = () => wachtTot(() => tmdbRustig());
@@ -178,4 +178,27 @@ test('kijklijst verversen en een storing: films op je scherm komen altijd eerst,
 test('bewaarronde: een film zonder ophaaldatum (uit de Top 10) wordt niet vergeten, een verlopen film wel', async () => {
   await rustig(); META.set(14001, { id: 14001, t: 'Uit de Top 10', p: '/a.jpg' }); META.set(14002, { id: 14002, t: 'Heel oud', at: Date.now() - 200 * DAG });
   await bewaarRonde(); assert.ok(META.has(14001)); assert.equal(META.has(14002), false);
+});
+
+test('een lange stroom snelle antwoorden: er wordt tussendoor getekend en bewaard, niet pas als alles binnen is', async () => {
+  await rustig(); await slaap(250);
+  let seintjes = 0; const uit = onMetaChange(() => { seintjes++ });
+  for (let i = 0; i < 10; i++) { want(5001 + i, false); await slaap(100) }   // steeds binnen 180 ms weer een film erbij
+  const bewaard = (await store.tmdbCache.all()).filter(m => m.id >= 5001 && m.id <= 5010).length;
+  uit();
+  assert.ok(seintjes >= 3, `${seintjes} keer getekend`); assert.ok(bewaard >= 5, `${bewaard} al bewaard`);
+  await rustig(); await slaap(250);
+});
+
+test('aanraders staan klein in de film zelf, niet als losse records op het toestel; oude films houden hun losse records', async () => {
+  const { fullOf } = await import('../src/core/tmdb/map.js');
+  const { m, recs } = fullOf({ id: 6001, title: 'Met aanraders', recommendations: { results: [{ id: 6002, title: 'Lijkt erop', release_date: '2020-01-01', poster_path: '/p.jpg' }] } });
+  assert.deepEqual([m.rec, m.recs], [[6002], [{ id: 6002, t: 'Lijkt erop', y: '2020', p: '/p.jpg' }]]); assert.equal(recs.length, 1);
+  await store.tmdbCache.putMany([m, { id: 6003, t: 'Oud', full: 1, at: Date.now(), rec: [6004, 6005] }, { id: 6004, t: 'Los bewaard', at: Date.now() }]);
+  META.clear(); await loadMetaCache();
+  assert.equal(META.has(6002), false);
+  assert.deepEqual(aanraders(META.get(6001)).map(r => [r.t, r.p, r.at === m.at]), [['Lijkt erop', '/p.jpg', true]]);
+  assert.equal(META.get(6002).t, 'Lijkt erop', 'een tik heeft meteen een titel');
+  assert.deepEqual(aanraders(META.get(6003)).map(r => r.t), ['Los bewaard']);
+  assert.deepEqual(aanraders({ id: 6009 }), []);
 });

@@ -48,6 +48,10 @@ test('Jaaroverzicht: elk jaar klopt met de losse kijkbeurten', () => {
 test('Dagboek: alles staat er één keer in, zonder datum achteraan, en per film is precies één kijkbeurt niet herkeken', () => {
   const k = D.kijkbeurten(), leeg = k.findIndex(x => !x.l.d); assert.equal(k.length, alle.length); assert.equal(k.filter(x => x.rw).length, alle.length - gezien.length);
   assert.ok(k.slice(leeg).every(x => !x.l.d)); assert.equal(new Set(D.laatstGezien(5).map(x => x.d.id)).size, 5);
+  for (const n of [1, 5, 40]) {   // zo ging het eerst: alles op volgorde, en dan de eerste n verschillende films
+    const ids = new Set(), eerst = k.filter(x => !ids.has(x.d.id) && ids.add(x.d.id)).slice(0, n);
+    assert.deepEqual(D.laatstGezien(n).map(x => [x.d.id, x.l.at]), eerst.map(x => [x.d.id, x.l.at]));
+  }
   const op = (srt, f) => { const l = R.gesorteerd(docs, srt); assert.equal(l.length, gezien.length); for (let i = 1; i < l.length; i++) assert.ok(f(l[i - 1]) >= f(l[i]), srt) };
   op('datum', lastDate); op('cijfer', d => d.rating || 0);
 });

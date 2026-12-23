@@ -75,7 +75,7 @@ async function vul(img) {
   const l = wie.get(k); l.add(img);
   const u = await posterUrl(k);
   l.delete(img); if (!l.size && wie.get(k) === l) wie.delete(k);
-  if (img.dataset.pc === k && !img.getAttribute('src')) img.src = u || IMG + k;
+  if (img.dataset.pc === k && !img.getAttribute('src') && (u || img.isConnected)) img.src = u || IMG + k;   // van de pagina: komt hij terug, dan opnieuw
 }
 
 function haalOnce(k) {
@@ -85,6 +85,9 @@ function haalOnce(k) {
 
 const ophalen = (url, cache = 'default') => haalMetLimiet(url, { mode: 'cors', credentials: 'omit', cache }, LIMIET.plaatje);
 
+/** Wacht er alleen nog een <img> op die niet meer op de pagina staat? Na snel rollen haalde de app anders nog honderden posters op waar je al voorbij was. */
+const voorbij = k => { const l = wie.get(k); return !!l?.size && [...l].every(i => i.isConnected === false) };
+
 async function haal(k) {
   try {
     const [huidig, vorig] = houdBakken(Date.now()), url = IMG + k;
@@ -92,6 +95,7 @@ async function haal(k) {
     const res = await c.match(url) || await (await caches.open(vorig)).match(url);
     tel(res ? 'poster uit cache' : 'poster van internet');
     const blob = res ? await res.blob() : await inRij(k, async () => {
+      if (voorbij(k)) return null;
       // Eerst gewoon; mislukt dat, dan vers (buiten de HTTP-cache): staat de poster daar al als gewone <img> zonder
       // CORS-kop, dan weigert de browser die kopie voor fetch (gezien in Chrome, en de app laadde posters eerder zo).
       const vers = await ophalen(url).catch(e => { if (e.tijdelijk) throw e; return ophalen(url, 'reload') });   // te laat: plek vrijgeven

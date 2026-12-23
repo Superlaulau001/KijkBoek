@@ -18,6 +18,7 @@ export function fullOf(j){
   const v=((j.videos||{}).results||[]).filter(v=>v.site==='YouTube');
   const tr=v.find(v=>v.type==='Trailer'&&v.official)||v.find(v=>v.type==='Trailer')||v.find(v=>v.type==='Teaser');m.tr=tr?tr.key:'';
   const recs=((j.recommendations||{}).results||[]).filter(r=>!r.adult).slice(0,12).map(r=>metaOf({...r,_at:j._at}));m.rec=recs.map(r=>r.id);   // aanraders: zelfde ophaaldatum als het antwoord
+  m.recs=recs.map(r=>({id:r.id,t:r.t,y:r.y,p:r.p}));   // klein, om ze zonder internet te tonen (meta.js aanraders)
   return {m,recs};
 }
 

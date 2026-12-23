@@ -1,11 +1,15 @@
 // Profiel: het rekenwerk, puur (geen scherm, geen opslag). Krijgt een lijst filmrecords ({id, t, rating, watch, logs})
 // mee: je eigen films (logic.js) of die van een ander (fase 2, S3: features/vrienden/profielvan-logic.js). Zo betekenen
 // de getallen op elk profiel precies hetzelfde.
-import { lastDate, byDate } from '../../core/films.js';
+import { lastDate } from '../../core/films.js';
 import { mean } from '../../core/format.js';
 
-/** Alle kijkbeurten van deze films, op datum. */
-export const logsVan = docs => { const a = []; docs.forEach(d => d.logs.forEach(l => a.push(l))); return a.sort(byDate) };
+/** Kijkbeurten per jaar: Map jaar → aantal. Alleen tellen: dit gebeurt bij elke wijziging, en duizenden kijkbeurten sorteren kost dan tijd. */
+function perJaar(docs) {
+  const m = new Map();
+  for (const d of docs) for (const l of d.logs) { const y = (l.d || '').slice(0, 4); if (y) m.set(y, (m.get(y) || 0) + 1) }
+  return m;
+}
 
 /** Tegels: aantal gezien (films met een kijkbeurt), gemiddeld cijfer, kijkbeurten dit jaar, kijklijst. Een gemiddelde wordt hier niet
  *  afgerond: dat doet fmtR bij het tonen. Twee keer afronden gaf bij één op de vier mensen 0,1 ster te veel. */
@@ -14,7 +18,7 @@ export function statsVan(docs, nu = new Date()) {
   const y = String(nu.getFullYear());
   return {
     seen: seen.length, avg: mean(rated.map(d => d.rating)),
-    year: y, inYear: logsVan(docs).filter(l => (l.d || '').startsWith(y)).length, watch: docs.filter(d => d.watch).length
+    year: y, inYear: perJaar(docs).get(y) || 0, watch: docs.filter(d => d.watch).length
   };
 }
 
@@ -33,10 +37,7 @@ export function gesorteerd(docs, sort) {
 }
 
 /** Jaren met kijkbeurten, nieuwste eerst: [{y, n}] */
-export function jarenVan(docs) {
-  const L = logsVan(docs), ys = [...new Set(L.map(l => (l.d || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-  return ys.map(y => ({ y, n: L.filter(l => (l.d || '').startsWith(y)).length }));
-}
+export const jarenVan = docs => [...perJaar(docs)].sort(([a], [b]) => (a < b ? 1 : -1)).map(([y, n]) => ({ y, n }));
 
 /** Hoe iemand sterren geeft. Elk cijfer afgerond op een halve ster (1 tot 10): {n, aantal: [10 getallen], top: [index van de twee
  *  hoogste], avg}. top staat op volgorde van laag naar hoog en slaat lege staafjes over. */

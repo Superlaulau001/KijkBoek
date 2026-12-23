@@ -2,7 +2,7 @@
 // CORS-fout, oude bakken opruimen, het geheugen begrenzen (zonder posters in gebruik) en een poster die niet laadt. Cache API en fetch zijn hier nagebootst.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { posterCacheAan, posterUrl, posterSrc, ruimOp, geefVrij, bijLaadfout, laadOpnieuw, posterMislukt, markeerGeladen, WEER } from '../src/core/posters.js';
+import { startPosterCache, posterCacheAan, posterUrl, posterSrc, ruimOp, geefVrij, bijLaadfout, laadOpnieuw, posterMislukt, markeerGeladen, WEER } from '../src/core/posters.js';
 import { BAK, bakVan, houdBakken } from '../src/core/posterbakken.js';
 import { IMG } from '../src/core/tmdb/images.js';
 
@@ -143,4 +143,21 @@ test('een poster laadt niet terwijl er internet is: na een poos vanzelf nog eens
     assert.equal(stuk.gezet.length, WEER.keer + 1, 'lukt er weer een poster, dan mag het weer');
     posterMislukt(plaatje('blob:x', 'stuk', 'k')); await new Promise(r => setTimeout(r, 4)); assert.equal(stuk.gezet.length, WEER.keer + 1, 'een blob-adres heeft zijn eigen tweede kans');
   } finally { WEER.ms = ms; delete globalThis.document }
+});
+
+test('postercache: een poster waar je al voorbij rolde wordt niet meer opgehaald, en komt hij terug dan alsnog', async () => {
+  net = []; gedrag = () => 'ok';
+  const plaatje = (k, opPagina) => ({ dataset: { pc: k }, isConnected: opPagina, src: '', closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 1, left: 0, right: 1 }),
+    getAttribute() { return this.src || null }, removeAttribute() { this.src = '' } });
+  const kijker = []; globalThis.MutationObserver = class { constructor(f) { kijker.push(f) } observe() {} };
+  globalThis.document = { body: {}, addEventListener() {}, querySelectorAll: () => [], querySelector: () => null };
+  globalThis.innerHeight = 800; globalThis.innerWidth = 400;
+  startPosterCache();
+  const erbij = i => kijker[0]([{ addedNodes: [{ nodeType: 1, matches: () => false, querySelectorAll: () => [i] }] }]);
+  const weg = plaatje('w154/voorbij.jpg', false), hier = plaatje('w154/hier.jpg', true);
+  erbij(weg); erbij(hier); await new Promise(r => setTimeout(r, 60));
+  assert.deepEqual(net.map(n => n[0]), [IMG + 'w154/hier.jpg']); assert.match(hier.src, /^blob:/);
+  assert.equal(weg.src, '', 'geen adres: anders laadt hij alsnog');
+  weg.isConnected = true; erbij(weg); await new Promise(r => setTimeout(r, 60));
+  assert.match(weg.src, /^blob:/); delete globalThis.document;
 });

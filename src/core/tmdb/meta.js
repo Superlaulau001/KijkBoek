@@ -100,7 +100,7 @@ function haal(id, nu = false, rij = 'voor') {
   qmode.delete(id); bezig.set(id, b); inflight++; loopt[rij]++;
   (full ? tmdb('/movie/' + id, { append_to_response: 'credits,watch/providers,videos,recommendations,translations' }, { geheugen: false }).then(j => {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
-    recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) { META.set(r.id, r); pend.push(r) } });
+    recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) META.set(r.id, r) });   // niet los bewaren: zie aanraders
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
     .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
@@ -136,9 +136,10 @@ function later(id, full, achter) {
   opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
 }
 
-function dirty(meteen = false) {   // meteen: de film die je opent (niet 180 ms wachten)
-  clearTimeout(dirtyT);
-  if (meteen) flush(true); else dirtyT = setTimeout(flush, 180);
+// Gebundeld per 180 ms: bewaren en tekenen. De klok schuift niet op als er intussen nog een film binnenkomt: bij een lange stroom snelle antwoorden
+// (een nieuw toestel met duizenden films) kwam er anders al die tijd geen poster, en stond er niets op het toestel als je de app sloot.
+function dirty(meteen = false) {   // meteen: de film die je opent (niet wachten)
+  if (meteen) { clearTimeout(dirtyT); dirtyT = 0; flush(true) } else dirtyT ||= setTimeout(() => { dirtyT = 0; flush() }, 180);
 }
 function flush(meteen = false) {
   if (pend.length) {
@@ -203,7 +204,7 @@ function vanJou(alle) {
   for (const L of store.lists.all()) for (const x of L.items || []) uit.add(String(x.id));
   if (!uit.size) return null;
   const eigen = new Set(uit);
-  for (const m of alle) if (m?.rec && eigen.has(String(m.id))) m.rec.forEach(id => uit.add(String(id)));
+  for (const m of alle) if (m?.rec && !m.recs && eigen.has(String(m.id))) m.rec.forEach(id => uit.add(String(id)));
   return uit;
 }
 /** Bij opstart: de offline cache in META laden; verlopen records (of zonder datum) gaan meteen weg, en films die niet van jou zijn na LOS_DAGEN. */
@@ -238,6 +239,15 @@ export function startBewaarRegel() {
   const ronde = () => { laatsteRonde = Date.now(); bewaarRonde() };
   ronde();
   opVoorgrond(() => { if (Date.now() - laatsteRonde > DAG) ronde() });
+}
+
+/**
+ * De films die op m lijken. Ze staan klein in m zelf (m.recs). Vroeger stonden ze als losse records op het toestel, en las de app bij het openen
+ * ruim twaalf keer zoveel records in als je films hebt. Een film die sindsdien niet is ververst heeft alleen de id's (m.rec).
+ */
+export function aanraders(m) {
+  for (const r of m.recs || []) if (!META.has(r.id)) META.set(r.id, { ...r, at: m.at });   // dan heeft ook het filmscherm meteen een titel en een poster
+  return (m.rec || []).map(id => META.get(id)).filter(Boolean);
 }
 
 /** Zet een los TMDB-resultaat in META als de film er nog niet in staat. Geeft de meta terug. */

@@ -5,18 +5,26 @@ import { META } from '../../core/tmdb/meta.js';
 import { byDate, milestones } from '../../core/films.js';
 import { toDate, mean } from '../../core/format.js';
 
-/** Al je kijkbeurten, nieuwste eerst: [{d, l, rw}] (rw = herkeken). Zonder datum: achteraan. */
+/** Nieuwste kijkbeurt eerst; op dezelfde dag telt wat je het laatst invoerde. Zonder datum: achteraan. a en b zijn {l}. */
+const nieuwste = (a, b) => { const x = a.l.d || '', y = b.l.d || ''; return (x < y ? 1 : x > y ? -1 : 0) || (b.l.at || 0) - (a.l.at || 0) };
+/** Al je kijkbeurten, nieuwste eerst: [{d, l, rw}] (rw = herkeken). */
 export function kijkbeurten() {
   const ent = [];
   for (const d of S.docs.values()) { const first = d.logs.length > 1 ? [...d.logs].sort(byDate)[0] : d.logs[0]; d.logs.forEach(l => ent.push({ d, l, rw: l !== first })) }
-  return ent.sort((a, b) => { const x = a.l.d || '', y = b.l.d || ''; return (x < y ? 1 : x > y ? -1 : 0) || (b.l.at || 0) - (a.l.at || 0) });
+  return ent.sort(nieuwste);
 }
 /** Kijkbeurten in jaar y, nieuwste eerst. */
 export const yearLogs = y => kijkbeurten().filter(x => (x.l.d || '').startsWith(y));
-/** De laatste n verschillende films die je zag, elk met de nieuwste kijkbeurt. */
+/** De laatste n verschillende films die je zag, elk met de nieuwste kijkbeurt: [{d, l}]. Alleen de beste n bijhouden: dit staat op je Profiel en
+ *  gebeurt dus bij elke wijziging. */
 export function laatstGezien(n) {
-  const ids = new Set(), uit = [];
-  for (const x of kijkbeurten()) { if (ids.has(x.d.id)) continue; ids.add(x.d.id); uit.push(x); if (uit.length === n) break }
+  const uit = [];
+  for (const d of S.docs.values()) {
+    if (!d.logs.length) continue;
+    const x = { d, l: d.logs.reduce((b, l) => (nieuwste({ l: b }, { l }) > 0 ? l : b)) };
+    let i = uit.length; while (i && nieuwste(uit[i - 1], x) > 0) i--;
+    if (i < n) { uit.splice(i, 0, x); if (uit.length > n) uit.pop() }
+  }
   return uit;
 }
 

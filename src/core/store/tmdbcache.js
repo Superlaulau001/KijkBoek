@@ -6,7 +6,8 @@ import * as local from './local.js';
 /** heeftFilm(key) → staat die film in de bibliotheek? */
 export function maakTmdbCache(heeftFilm) {
   const metaReserve = new Map();
-  const vanBibliotheek = () => [...metaReserve.values()].filter(m => heeftFilm('m' + m.id));
+  // zonder de aanraders: in localStorage is weinig plek, en een eigen film met zijn poster is belangrijker
+  const vanBibliotheek = () => [...metaReserve.values()].filter(m => heeftFilm('m' + m.id)).map(({ recs, ...m }) => m);
   return {
     async all() { const l = await local.allMeta(); if (local.isReserve()) l.forEach(m => metaReserve.set(m.id, m)); return l; },
     putMany(list) {

@@ -4,7 +4,7 @@ import { t, inLand, lijstTekst } from '../../core/i18n/index.js';
 import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { META, hasFailed } from '../../core/tmdb/meta.js';
+import { META, hasFailed, aanraders } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { svg } from '../../ui/icon.js';
@@ -60,7 +60,7 @@ function doeHtml(c, m) {
   return h && `<div class="fdoen">${h}</div>`;
 }
 function lijktHtml(m) {
-  const recs = (m.rec || []).map(id => META.get(id)).filter(Boolean); if (!recs.length) return '';
+  const recs = aanraders(m); if (!recs.length) return '';
   return sectieKop(t('film.lijktHierop')) + `<div class="hscroll flijkt">${recs.map(r => `<button class="affk" data-open="${r.id}">${affiche(r.p ? `<span class="po">${pimg(r.p, 'w185')}</span>` : phHtml(r.t, false), docOf(r.id)?.rating)}<span class="vo">${esc(r.t)}</span></button>`).join('')}</div>`;
 }
 
