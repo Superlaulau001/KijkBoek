@@ -80,5 +80,5 @@ store.subscribe(e => { if (e.type === 'wis') weg() });
 registerActions({
   lbimport: () => { $('#lbfile').value = ''; $('#lbfile').click() },
   lbverder: () => verder(true)
-});
+}, { account: 'profiel' });
 $('#lbfile').addEventListener('change', e => { const f = [...(e.target.files || [])]; if (f.length) importLetterboxd(f) });

@@ -1,0 +1,24 @@
+/* Rondkijken zonder account (screen.js): de korte vraag, en de uitleg op de plek van een tab of een venster. */
+.panel .bzkop { font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
+.bzuitleg { margin: var(--ruimte-2) 0 0; color: var(--kleur-tekst-zacht); line-height: var(--regelhoogte); text-wrap: pretty; }
+.bzknoppen { display: grid; gap: 10px; width: 100%; margin-top: var(--ruimte-5); }
+.bzknoppen .btn { margin: 0; }
+.bzniet { display: flex; align-items: center; min-height: var(--knop); margin: 6px auto -8px; padding: 0 16px; font-weight: 500; }
+/* op een telefoon ligt de vraag over de film heen (desc.over in core/sheets.js): die blijft erachter staan, boven de tabbalk. Een groot scherm heeft
+   daar in styles/groot.css zijn eigen regels voor */
+.sheet > .panel.achter { bottom: var(--tabbalk-hoog); height: calc(100% - var(--tabbalk-hoog)); overflow: hidden; }
+.panel.opkomst { animation: vraag-op .32s cubic-bezier(.2, .85, .25, 1); }
+.sheet:has(> .achter) .scrim { animation: waas-op .25s; }
+@keyframes vraag-op { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .sheet:has(> .achter) .scrim { animation: none; } }
+
+.bznodig { display: flex; flex-direction: column; align-items: center; box-sizing: border-box; max-width: 24rem; margin: 0 auto; padding: 74px 0 var(--ruimte-5); text-align: center; }
+#v-sociaal > .bznodig { max-width: calc(24rem + 2 * var(--zij)); padding-inline: var(--zij); }
+.bznodig > svg { width: 56px; height: 56px; color: var(--kleur-rand); }
+.bznodig h2 { margin: 16px 0 0; font-weight: 600; font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
+.bznodig > p { margin: var(--ruimte-2) 0 0; color: var(--kleur-tekst-zacht); line-height: var(--regelhoogte); text-wrap: pretty; }
+.bznodig > .linkbtn { min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 500; }
+@media (min-width: 700px) { html.groot .bznodig { padding-top: 14vh; } }
+/* onderaan Instellingen, zoals op de welkomstpagina */
+.bzlinks { display: flex; flex-wrap: wrap; gap: 0 var(--ruimte-5); margin: var(--ruimte-3) 0 0; }
+.bzlinks a { display: inline-flex; align-items: center; min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; font-size: var(--tekst-sm); text-decoration: none; }

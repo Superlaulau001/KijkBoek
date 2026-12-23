@@ -1,6 +1,6 @@
 // Foto's van de app in WebKit, dus zoals Safari hem tekent. Chrome en Safari verschillen soms: de gaatjes van een vel postzegels stonden in Safari een keer
 // verkeerd terwijl Chrome ze goed zette. Met verzonnen films, net als breed.mjs; er gaat niets naar buiten. Nodig: een dev-server en Xcode (swiftc).
-//   node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> [--maat=laptop,tablet] [--alleen=start,film] [--taal=en] [--vlaggen=welkom] [--uitgelogd]
+//   node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> [--maat=laptop,tablet] [--alleen=start,film] [--taal=en] [--vlaggen=naam] [--uitgelogd]
 import { createServer } from 'node:http';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

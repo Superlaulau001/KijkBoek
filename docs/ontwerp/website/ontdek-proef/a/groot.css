@@ -1,0 +1,83 @@
+/* Ontdek op een groot scherm, ontwerp A: het portret als titelbeeld, en daaronder de straat over de hele breedte. */
+.fotozegt { display: none; }
+.mkdeel { display: contents; }
+.foto picture { display: contents; }
+.mkfilmdeel > .mkbeeld { margin-top: 26px; }   /* de telefoon: precies zoals in de app */
+@media (min-width: 700px) { html.groot .mkfilmdeel > .mkbeeld { margin-top: 0; } }
+@media (min-width: 700px) {
+  html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { padding-bottom: 80px; }
+
+  /* het titelbeeld: het portret in een oranje avondlucht, met de naam in één regel ervoor. Onderaan wordt het nacht, en daar begint de straat */
+  html.groot .foto { --over: 86px; aspect-ratio: auto; height: clamp(430px, 100dvh - 300px, 600px); background: var(--foto-vlak); }
+  html.groot .foto img { position: absolute; left: 61%; top: -2.5%; width: auto; height: 109%; translate: -50% 0; }
+  html.groot .foto::after { height: 54%; background: linear-gradient(var(--avond-0) 0, var(--avond-1) 24%, var(--avond-2) 52%, var(--avond-3) 80%, var(--kleur-achtergrond) 100%); }
+  html.groot .fotokop { left: var(--zij); right: var(--zij); top: 26px; }
+  html.groot .fotokop > :first-child { font-size: var(--tekst-xl); } html.groot .fotokop > span { font-size: 1.125rem; }
+  html.groot .fotonaam { left: calc(var(--zij) - .03em); bottom: calc(var(--over) - 6px); font-size: min(16rem, calc((100cqw - 2 * var(--zij)) / (var(--m) * .505))); line-height: .8; white-space: nowrap; }
+  html.groot .fotonaam br { display: none; }
+  html.groot .fotozegt { display: block; position: absolute; left: var(--zij); top: 78px; width: 212px; font-size: 1.1875rem; line-height: 1.42; color: var(--foto-inkt); }
+
+  html.groot .straatvak { margin-top: -86px; }
+  html.groot .straat { -webkit-mask-image: linear-gradient(transparent, currentColor 84px); mask-image: linear-gradient(transparent, currentColor 84px); }
+  html.groot .straatkop { top: 24px; }
+
+  /* wat er draait: het beeld links, de film rechts */
+  html.groot .huizen { padding-top: 34px; } html.groot .pijlen { top: 34px; }
+  html.groot .huis:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 30px; align-content: start; }
+  html.groot .huis > :is(h2, h2 + .zacht, .mkzin, .mkniets) { grid-column: 1 / -1; }
+  html.groot .huis > * { grid-column: 2; }
+  html.groot .huis > .mkfilm { grid-column: 1; grid-row: 4 / span 6; align-self: start; margin-top: 24px; }
+  html.groot .huis h3 { margin: 22px 0 0; } html.groot .huis .mkvan { margin-right: 0; }
+  html.groot .mkfilm img + img { right: auto; left: 16px; bottom: -26px; }
+
+  html.groot .skop { margin: 60px 0 20px; } html.groot .skop h2 { font-size: 1.625rem; }
+  html.groot .mkagenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 18px; margin: 0; }
+  html.groot .mkagenda li + li { border-top: 0; }
+  html.groot .mkagenda button { display: grid; gap: 10px; align-content: start; height: 100%; padding: 0; }
+  html.groot .mkagenda img { grid-row: 2; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-md); }
+  html.groot .mkagenda .mkdatum { display: flex; align-items: baseline; gap: 8px; min-width: 0; text-align: left; } html.groot .mkagenda .mkdatum span { margin: 0; font-size: 1rem; }
+  html.groot .mkslotdeel { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: center; }
+  html.groot .mkslotdeel .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; min-width: 240px; margin: 34px 0 0; }
+
+  /* de pagina van de maker */
+  html.groot .mkbalk { height: 0; } html.groot .mkbalk button { left: calc(var(--zij) - 10px); margin-top: 18px; } html.groot .mktitel { padding-left: calc(var(--zij) + 50px); height: 64px; }
+  html.groot .fotokop.pagina { left: calc(var(--zij) + 50px); right: var(--zij); top: 27px; } html.groot .makerpagina .fotozegt { display: none; }
+  html.groot .makerpagina .foto { height: clamp(430px, 100dvh - 300px, 560px); }
+  html.groot .mkopen { display: block; max-width: 40em; margin-top: -30px; position: relative; }
+  html.groot .makerpagina .mkzegt { margin: 0 0 14px; font-size: 1.875rem; }
+  html.groot .mkfilmdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; margin-top: 48px; }
+  html.groot .mkfilmtekst { display: block; } html.groot .mkfilmkop { margin-top: 0; }
+  html.groot .mkhuisdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; } html.groot .mkhuisdeel .skop { grid-column: 1 / -1; } html.groot .mkhuisdeel .mkdraait { margin: 0; }
+  html.groot .mkklasdeel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; grid-template-rows: auto auto 1fr; margin-top: 60px; }
+  html.groot .mkklasdeel .mkklas { grid-column: 1; grid-row: 1 / span 3; margin: 0; border-radius: var(--radius-md); } html.groot .mkklasdeel > :not(.mkklas) { grid-column: 2; } html.groot .mkklasdeel .skop { margin-top: 0; }
+  html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }   /* smalle kolom: onder elkaar, dan breekt er niets af */
+}
+@media (min-width: 1100px) {
+  html.groot .foto { height: clamp(430px, 100dvh - 410px, 640px); }
+  html.groot .foto img { left: 52%; top: -5%; height: 119%; }
+  html.groot .foto::after { height: 52%; }
+  html.groot .fotonaam { bottom: calc(var(--over) - 18px); }
+  html.groot .fotozegt { width: min(330px, 28cqw); top: 82px; font-size: min(1.4375rem, 2.05cqw); }
+  html.groot .huizen { padding-top: 44px; }
+  html.groot .huis:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr) minmax(0, 1.12fr); column-gap: 44px; grid-template-rows: repeat(5, auto) 1fr; min-height: 300px; }
+  html.groot .huis > * { grid-column: 3; } html.groot .huis > :is(h2, h2 + .zacht, .mkzin, .mkniets) { grid-column: 1; }
+  html.groot .huis > .mkfilm { grid-column: 2; grid-row: 1 / span 7; margin: 0; }
+  html.groot .huis > h3 { grid-row: 1; margin: 0; font-size: var(--tekst-2xl); } html.groot .huis > .mkvan { grid-row: 2; } html.groot .huis > .citaat { grid-row: 3 / span 2; } html.groot .huis > .mkwanneer { grid-row: 5; } html.groot .huis > .mkknop { grid-row: 6; align-self: start; }
+  html.groot .pijlen { top: auto; bottom: 0; right: auto; left: 0; }
+  html.groot .huis .mkgroot { padding: 0; font-size: 2.5rem; }
+  html.groot .mkagenda { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html.groot .mkmakers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; padding: 0; }
+  html.groot .mkmakers figure { width: auto; } html.groot .mkmakers img { width: 100%; height: auto; aspect-ratio: 120 / 153; border-radius: 0; }
+  html.groot .mkmakers figcaption { padding: 0 12px; }
+
+  html.groot .makerpagina .foto { height: clamp(430px, 100dvh - 380px, 640px); }
+  html.groot .mkopen { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); column-gap: 56px; align-items: end; max-width: none; }
+  html.groot .makerpagina .mkzegt { margin: 0; font-size: 2.25rem; line-height: 1.3; }
+  html.groot .mkfilmdeel { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: 56px; margin-top: 56px; align-items: end; } html.groot .mkfilmdeel .mkgroot { font-size: 3.5rem; } html.groot .mkfilmkop { display: block; }
+  html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }
+  html.groot .mkhuisdeel { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); column-gap: 56px; } html.groot .mkhuis { height: 340px; object-position: 50% 92%; } html.groot .mkhuisdeel .mkdraait { display: block; align-self: end; } html.groot .mkhuisdeel .mkdatum { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; } html.groot .mkhuisdeel .mkdatum b { font-size: 4rem; line-height: .8; } html.groot .mkhuisdeel .mkdatum span { font-size: 1.125rem; }
+  html.groot .mkvragen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; } html.groot .mkvragen .citaat { font-size: 1.375rem; } html.groot .mkvragen li { padding-top: 18px; }
+  html.groot .mkklasdeel { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); column-gap: 56px; }
+}
+/* wijs je een huis aan met de muis, dan gaat het licht daar vast aan */
+@media (hover: hover) and (min-width: 700px) { html.groot .straat .lamp:has(+ button:hover) { opacity: 1; } }

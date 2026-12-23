@@ -47,6 +47,7 @@
     "lang": "Dat wachtwoord is te lang. Kies er een van hooguit {n} tekens.",
     "offline": "Geen internet. Probeer het zo nog eens.",
     "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
+    "mail": "De mail kon nu niet worden verstuurd. Probeer het over een kwartier nog eens.",
     "onbekend": "Er ging iets mis. Probeer het nog eens."
   },
   "blokKop": "Account",

@@ -8,6 +8,7 @@ const ROUTES = new Map();        // naam → functie(params)
 const ADRESSEN = new Map();      // soort sheet → zijn adres op de website
 const LAGEN = new Map();         // naam → een laag die geen sheet is, zoals de losse zegel
 const luisteraars = [];
+let uitleg = () => null;         // zie opAccountNodig
 
 /**
  * Tab registreren.
@@ -20,6 +21,7 @@ const luisteraars = [];
  *     veld = waar S het open onderdeel bewaart (ook de naam van het data-attribuut op de knop); delen = per onderdeel wat er achter pad komt;
  *     heeft(deel) = bestaat dat onderdeel nu (anders het eerste); titel(deel) = de titel van het tabblad; stand = {neem, zet}: wat je verder
  *     instelde (een filter), zodat 'terug' dat weghaalt.
+ *   account = waarvoor je hier een account nodig hebt ('profiel'): kijkt iemand rond zonder, dan staat hier de uitleg (features/bezoek).
  */
 export function registerTab(tab) {
   if (TABS.some(t => t.id === tab.id)) throw new Error('Tab bestaat al: ' + tab.id);
@@ -37,7 +39,8 @@ export const getTab = id => TABS.find(t => t.id === id);
  *   id(desc) = wat erachter komt (alleen een id, nooit een naam of zoekwoord); van(id) = de desc bij dat id, of null als het niet kan kloppen;
  *   onder = [tab, deel] die eronder ligt als je via een link binnenkomt; titel(desc) = de titel van het tabblad;
  *   weg(desc) = bestaat het intussen niet meer (dan komt het niet terug);
- *   attr = het data-attribuut van knoppen die dit scherm openen (cmd-klik = nieuw tabblad).
+ *   attr = het data-attribuut van knoppen die dit scherm openen (cmd-klik = nieuw tabblad);
+ *   account = waarvoor je hier een account nodig hebt, zoals bij registerTab.
  */
 export function registerSheet(soort, draw, adres) {
   if (SHEETS.has(soort)) throw new Error('Sheet bestaat al: ' + soort);
@@ -47,8 +50,12 @@ export function registerSheet(soort, draw, adres) {
 export function getSheet(soort) {
   const s = SHEETS.get(soort);
   if (!s) throw new Error('Onbekend sheet: ' + soort);
-  return s;
+  return accountUitleg(ADRESSEN.get(soort)?.account, 'venster') || s;
 }
+
+/** fn(wat, soort) → wat er nu op de plek komt van een tab of venster met account: wat, als tekenfunctie; of null: gewoon het scherm zelf (features/bezoek). */
+export const opAccountNodig = fn => { uitleg = fn };
+export const accountUitleg = (wat, soort) => (wat ? uitleg(wat, soort) : null);
 
 export const sheetAdressen = () => ADRESSEN;
 

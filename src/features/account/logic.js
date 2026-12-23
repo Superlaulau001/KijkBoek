@@ -7,10 +7,11 @@ import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
 
-/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat.
+/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat;
+ *  null = je keek rond zonder account, dus dan is terug: verder in de app. kwijt = je was ingelogd, maar de sessie is weg.
  *  wachtwoord = wat je net koos, tot de code klopt (alleen in het geheugen; zie bevestig in core/auth). codeGoed = de code klopte al en werkt niet nog eens.
  *  loopt = op het scherm 'bezig': wat er nog loopt voordat je weer kunt inloggen ('uitloggen' of 'verwijderen'). */
-export const P = { scherm: 'inloggen', basis: 'inloggen', email: '', wachtwoord: '', codeGoed: false, bezig: false, open: false, loopt: '' };
+export const P = { scherm: 'inloggen', basis: 'inloggen', kwijt: false, email: '', wachtwoord: '', codeGoed: false, bezig: false, open: false, loopt: '' };
 
 export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8, MAX_WACHTWOORD = 72;   // de bovengrens is van Supabase, in bytes
@@ -22,12 +23,12 @@ export function kiesScherm(s) {
   vergeetPoort(); P.wachtwoord = '';
   if (P.codeGoed) { P.codeGoed = false; supabase().then(sb => sb.vergeetCode()).catch(() => {}) }
 }
-/** De poort gaat open (bij het opstarten, of na uitloggen): op het codescherm als je daar net nog was, anders op basis: Inloggen of de welkomstpagina.
- *  loopt: er is nog iets bezig, dan eerst alleen dat. */
-export function beginPoort(basis = 'inloggen', loopt = '') {
+/** De poort gaat open (bij het opstarten, na uitloggen, of omdat je rondkeek en wilt inloggen): op het codescherm als je daar net nog was, anders op scherm.
+ *  basis: Inloggen of de welkomstpagina (null: zie P). loopt: er is nog iets bezig, dan eerst alleen dat. */
+export function beginPoort(basis = 'inloggen', loopt = '', scherm = basis) {
   const w = leesPoort(); Object.assign(P, { codeGoed: false, wachtwoord: '', bezig: false, basis, loopt });
   if (loopt) P.scherm = 'bezig';
-  else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = basis;
+  else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = scherm;
 }
 
 /** Controles vóór we iets naar de server sturen (de server controleert daarna nog eens). → foutsoort of null */

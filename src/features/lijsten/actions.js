@@ -38,7 +38,7 @@ registerAttrs({
     if (listToggle(L, desc.id)) { feedback('lijst-gewijzigd'); toast(t(was ? 'lijsten.uitGehaald' : 'lijsten.toegevoegd', { naam: L.name })) } keepTop();
   },
   lrm(b, e, v) { const desc = topS(), L = desc && listOf(desc.lid); if (!L) return; listToggle(L, +v || v); feedback('lijst-gewijzigd'); if (!L.items.length) desc.edit = false; keepTop() }
-});
+}, { account: 'lijst' });
 registerActions({
   lmake: () => show({ k: 'lmake' }),
   lnew: () => show({ k: 'lmake', id: topS().id }),
@@ -50,5 +50,5 @@ registerActions({
     if (!zeker(d, 'confirm')) { keepTop(); return }
     deleteList(L); feedback('lijst-gewijzigd'); toast(t('lijsten.verwijderd', { naam: L.name })); back();
   }
-});
+}, { account: 'lijst' });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ln') { e.preventDefault(); listSave() } });

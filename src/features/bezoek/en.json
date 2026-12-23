@@ -1,0 +1,26 @@
+{
+  "titel": "Account needed",
+  "maken": "Create account",
+  "rondkijken": "Look around without an account",
+  "verder": "Continue without an account",
+  "nietNu": "Not now",
+  "welkom": "Browse every film. For your own films, your profile and your friends you need an account.",
+  "film": "You need an account for your ratings and your watchlist.",
+  "kop": {
+    "cijfer": "You need an account for your ratings",
+    "kijklijst": "You need an account for your watchlist",
+    "lijst": "You need an account for your lists",
+    "favoriet": "You need an account for your favourites",
+    "eigen": "You need an account to add a film",
+    "diensten": "You need an account for your streaming services",
+    "melden": "You need an account to report something",
+    "profiel": "You need an account for your profile",
+    "vrienden": "You need an account for your friends"
+  },
+  "uitleg": {
+    "gewoon": "That way it's saved, and you have it on your phone and on your laptop. An account is free.",
+    "profiel": "That's where your films, your diary, your lists and your watchlist go. An account is free.",
+    "vrienden": "Then you see what they thought of films and talk about it, one-on-one or in a group. An account is free.",
+    "melden": "Don't have one? Send us an email: {mail}."
+  }
+}

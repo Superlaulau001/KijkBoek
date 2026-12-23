@@ -11,9 +11,10 @@ Extreem donkerblauw met verschillende tinten, gekozen op 22 december 2026. De sc
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
-- **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in. De twee l'en zijn een pauzeteken in `accent`.
+- **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in, behalve 'Inloggen' als je op de website rondkijkt zonder account. De twee l'en zijn een pauzeteken in `accent`.
 - **App-icoon** (`tools/icoon/icoon.svg`): een filmspoel die ook een tekstballon is, gebroken wit (#FFF1D8, alleen hier) op `achtergrond`. Het blauw is altijd dat van de app. Verandert `achtergrond`, draai dan `node tools/icoon/maak.mjs` en daarna `node tools/ios-native.mjs`.
 - **Melding** onderin: een wit vlak met donkere letters. Een vaste mededeling in een scherm (`.notice`) is een rustig vlak.
+- **Account nodig**: zeg het van tevoren, op de plek zelf, en maak de knop niet grijs. Tik je toch, dan komt de vraag van `features/bezoek`, met altijd 'Niet nu' erbij.
 - **Vensters**: een korte vraag is een half venster (`openSheet`). Lange inhoud vult het scherm, met een kop met terugknop die blijft staan en de tabbalk eronder (`openScherm` in `ui/scherm.js`).
 - **Knoppen**: `vlak-2`, met hoeken van 8. Hooguit één knop in accentkleur in beeld: wat je hier het liefst doet.
 - **Teksten**: kort, gewoon Nederlands, kleine letters behalve de eerste. Een knop zegt wat er gebeurt. Geen hoofdletterlabels, geen labeltjes boven koppen, geen pijltje in een knoptekst. Alles ook in het Engels.

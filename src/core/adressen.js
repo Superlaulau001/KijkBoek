@@ -54,6 +54,9 @@ export function plekVan(adres) {
   return maak(EERSTE_TAB, '', { k: ONBEKEND, id: adres });
 }
 
+/** Is er voor wat hier bovenaan ligt een account nodig (core/bezoek.js)? */
+export function vraagtAccount({ tab, lagen = [] }) { const top = lagen.filter(l => typeof l !== 'string').at(-1); return !!(top ? soort(top.k) : getTab(tab))?.account }
+
 /** De titel van het tabblad, zonder de naam van de app; '' = alleen die naam. vensters = de open vensters (desc); een zonder eigen titel laat die van eronder staan. */
 export function titelVan({ tab, deel }, vensters = []) {
   for (const d of [...vensters].reverse()) { const f = soort(d.k)?.titel; if (f) return f(d) || '' }

@@ -75,7 +75,7 @@ registerActions({
   fopnieuw: () => zoekInFilter(topS()),
   suggest,
   sugmine(b) { if (sugBusy) return; toggleSugMine(); b.classList.toggle('on', S.sugMine); b.setAttribute('aria-pressed', S.sugMine); suggest() }
-});
+}, { account: { zelftoe: 'eigen', sugmine: 'diensten' } });
 
 let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting

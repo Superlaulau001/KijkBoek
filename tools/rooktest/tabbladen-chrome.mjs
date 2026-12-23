@@ -24,13 +24,16 @@ const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\
 export async function antwoordVan(wereld, req) {
   const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
   if (wereld.films && u.hostname === 'image.tmdb.org') { const p = nepPlaat(pad.split('/').pop()); return p ? [200, p] : [404, {}] }
+  if (wereld.direct && u.hostname === 'api.themoviedb.org') { const p = pad.replace(/^\/3/, ''); return wereld.films ? nepTmdb(p, Object.fromEntries(u.searchParams)) : /\/9999999$/.test(p) ? [404, {}] : [200, tmdb(p)] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
+  wereld.gevraagd.push(req.method + ' ' + pad);
   if (pad.startsWith('/auth/v1/token')) { const a = MENSEN.find(x => x.email === body.email || 'nep-' + x.id === body.refresh_token); return a ? [200, sessieVan(a)] : [400, { error_code: 'invalid_credentials' }] }
   const wie = wieIs(req.headers), server = wie && wereld.servers[wie.id];
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
   if (pad.startsWith('/auth/')) return [200, {}];
   if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (wereld.films ? { status: 200, at: Date.now(), data: nepTmdb(v.pad, v.params)[1] } : /\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
   if (pad === '/rest/v1/app_vlaggen') return [200, wereld.vlaggen];
+  if (pad === '/functions/v1/account-verwijderen') return wie ? [200, { ok: true }] : [401, {}];
   if (!server) return [401, {}];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
   if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
@@ -55,6 +58,9 @@ export const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>doc
     const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
 
 let gestart = 0;   // elke Chrome een eigen poort, ook als er meer proeven tegelijk lopen
+/** Zelf uitgelogd, of nog nooit ingelogd: op de website staat eerst de welkomstpagina er (flags.welkom). Wacht daarop, en ga door naar het inlogscherm. */
+export const NAAR_INLOGGEN = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom'),12000);click('#poort [data-poort="inloggen"]');await tot(()=>$('#p-form')&&$('#p-wachtwoord'));`;
+
 /** Chrome starten. vlaggen: zo staan ze op afstand ([{naam, aan}], tabel app_vlaggen). → {opstelling, sluit} */
 export async function startChrome(url, { vlaggen = [] } = {}) {
   const poort = 20000 + (process.pid + 997 * gestart++) % 20000, dir = (process.env.S || tmpdir()) + '/chrome-tabbladen-' + poort + '-' + Date.now();
@@ -86,7 +92,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: Object.entries(kop).map(([name, value]) => ({ name, value })), body: (data.type ? data.body : Buffer.from(JSON.stringify(data))).toString('base64') }, t.sessie);
   }
 
-  /** Een tabblad openen. account: al ingelogd (een onthouden sessie). uitgelogd: accounts aan, maar er is nog niemand. ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
+  /** Een tabblad openen. account: al ingelogd (een onthouden sessie). uitgelogd: accounts aan, maar er is nog niemand (dat is ook zo bij bezoeker). ev(code) = code draaien in de pagina, met de hulpjes hierboven. */
   async function tabblad(naam, { context, account, wereld, uitgelogd, pad, gebouwd }) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true, browserContextId: context });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -127,16 +133,18 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   }
 
   /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging.
-   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
+   *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor en je komt er niet langs, zoals op de website die nu online staat. bezoeker: ook
+   *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
    *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, uitgelogd = false, pad = '', vlaggen: eigen = [], gebouwd = false, films = false } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], vlaggen: [...vlaggen, ...eigen], films };
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films,
+      vlaggen: [...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
     const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };
     o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account && !gebouwd) await o.A.ev(`await store.syncNu()`);
     if (!een) [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
-    o.nog = naam => nieuw(naam, laptop);
+    o.nog = (naam, plek = pad) => tabblad(naam, { context: laptop, account: wie, wereld, uitgelogd, pad: plek, gebouwd }).then(t => { o.tabs.push(t); return t });
     /** De adressen van alle tabbladen in dit profiel (ook een dat de app zelf opende). */
     o.adressen = async () => (await send('Target.getTargets')).targetInfos.filter(x => x.type === 'page' && x.browserContextId === laptop).map(x => x.url.replace(url, '/'));
     o.weg = async () => { for (const c of vakken) await send('Target.disposeBrowserContext', { browserContextId: c }).catch(() => {}) };

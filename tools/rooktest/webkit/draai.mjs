@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os';
 import { HULP } from '../tabbladen-chrome.mjs';
 
 const NAV = /^(laad|herlaad|terug|vooruit)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
-// TMDB is er niet bij: anders hangt de uitkomst (titels van films) af van je internet en van de sleutel in .env
-const init = `{const echt=window.fetch;window.fetch=(u,...a)=>/themoviedb\\.org/.test(String(u?.url||u))?Promise.reject(new TypeError('Load failed')):echt(u,...a)}
-try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}
-window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventListener('unhandledrejection',e=>__fout.push('belofte: '+e.reason));for(const k of ['warn','error']){const was=console[k];console[k]=(...x)=>{__fout.push(k+': '+x.join(' '));was(...x)}}\n${HULP}`;
+const init = `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false}]}))}catch(e){}
+window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventListener('unhandledrejection',e=>__fout.push('belofte: '+e.reason));for(const k of ['warn','error']){const was=console[k];console[k]=(...x)=>{__fout.push(k+': '+x.join(' '));was(...x)}}
+/* niets naar buiten: anders hangt de uitkomst af van wat TMDB vandaag antwoordt */
+{const haal=window.fetch;window.fetch=(v,...r)=>new URL(v?.url||v,location.href).protocol==='https:'?Promise.reject(new TypeError('Load failed')):haal(v,...r)}\n${HULP}`;
 
 /** Een nieuwe proef: {s, draai}. map: serveer die map op capacitor://localhost, zoals de iOS-app (app.mjs). extra: javascript dat vóór de app draait. */
 export function maakProef(url, { map: appMap = '', extra = '' } = {}) {

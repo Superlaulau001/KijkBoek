@@ -23,5 +23,5 @@ onRender(() => {
 onSheetOpen(() => { if (S.tab === 'clips') alsGeladen(r => r.pause()) });
 onSheetClose(() => { if (S.tab === 'clips') alsGeladen(r => r.resume()) });
 onOrient(() => alsGeladen(r => r.layoutFull()));
-registerAttrs({ rwadd: b => alsGeladen(r => r.watch(b)) });
+registerAttrs({ rwadd: b => alsGeladen(r => r.watch(b)) }, { account: 'kijklijst' });
 registerActions({ rsound: () => alsGeladen(r => r.toggleSound()), rtap: () => alsGeladen(r => r.tap()), rfull: () => alsGeladen(r => r.enterFull()), rfullx: () => alsGeladen(r => r.exitFull()) });

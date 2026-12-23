@@ -27,4 +27,4 @@ registerActions({
     const on = likeToggle(d); keepTop(); if (S.tab === 'profiel') render(false);
     toast(on ? t('persoon.likeAan', { naam: d.name }) : t('persoon.likeUit'));
   }
-});
+}, { account: { plike: 'favoriet' } });

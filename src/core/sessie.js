@@ -16,6 +16,7 @@ import { binnenTijd, zekerOffline } from './netwerk.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
+import { isBezoeker, stopBezoek } from './bezoek.js';
 import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
 import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
@@ -33,11 +34,14 @@ export const SESSIE_WACHT = { ms: 5000 };
 export const HERLAAD = { ms: 5000 };
 
 const poort = []; let poortStaat = false;
-/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, bezig, bericht}) tekent hem (features/account). bewust = je logde zelf uit; kwijt = je was
- *  ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd' of 'misschienVerwijderd'. */
+/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, bezig, bericht, scherm}) tekent hem (features/account). bewust = je logde zelf uit; kwijt =
+ *  je was ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd' of 'misschienVerwijderd';
+ *  scherm = je kijkt rond zonder account en koos zelf voor dit scherm: je kunt ook weer terug. */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = (wat = {}) => { poortStaat = true; poort.forEach(f => f(wat)) };
-/** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd (features/account). */
+/** Iemand die rondkijkt wil inloggen of een account maken: 'inloggen' of 'registreren'. */
+export const naarPoort = scherm => toonPoort({ scherm });
+/** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd, of je kijkt verder rond zonder account (features/account). */
 export const poortOpen = () => poortStaat;
 export const poortDicht = () => { poortStaat = false; genavigeerd() };
 
@@ -57,7 +61,7 @@ let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServe
 
 /** Het id van het account waar dit tabblad mee draait, of null (de inlogpoort staat er). */
 let dit = null;
-const onthoudDit = a => { dit = a.id; onthoud(a) };
+const onthoudDit = a => { dit = a.id; onthoud(a); stopBezoek() };
 /** Niet weghalen als een ander tabblad intussen met een ander account is ingelogd. */
 const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); if (verwijderSpoor() === dit) wisSpoor(); dit = null };
 /** Van welk account er gegevens in het geheugen van deze pagina zitten (ook nadat de sessie weg is). */
@@ -128,7 +132,7 @@ export async function startSessie({ laad = supabase, server } = {}) {
   sb.bijAfgemeld(() => alsWakker(afgemeld));
   if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
   for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
-  if (!a) return toonPoort({ bericht: neemBericht() });
+  if (!a) return isBezoeker() ? undefined : toonPoort({ bericht: neemBericht() });
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
   if (!(await sessieKlopt(a))) return afgemeld();
@@ -142,7 +146,8 @@ export async function startSessie({ laad = supabase, server } = {}) {
  *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
   const ander = geladen && geladen !== account.id;   // wie er eerder in deze pagina zat, raakte zijn sessie kwijt
-  zelfUit = false; onthoudDit(account);
+  zelfUit = false; sb ||= await supabase();   // je keek rond en was eerst offline: dan lukte dat bij het opstarten niet
+  onthoudDit(account);
   await koppel(account);
   await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
   if (ander) await beginOpnieuw();

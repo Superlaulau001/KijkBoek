@@ -56,7 +56,7 @@ registerActions({
     hertekenInstellingen();
     toast(r.fout ? foutTekst(r.fout) : t('mijnprofiel.codeNieuw'));
   }
-});
+}, { account: 'profiel' });
 
 registerAttrs({
   async openbaar(b, e, v) {
@@ -64,7 +64,7 @@ registerAttrs({
     hertekenInstellingen();
     if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) }
   }
-});
+}, { account: 'profiel' });
 
 // Typen in het formulier: onthouden (voor opnieuw tekenen) en de gebruikersnaam meteen laten controleren.
 $('#panel').addEventListener('input', e => {

@@ -4,7 +4,7 @@
 // De url is die van een dev-server (window.__kb). Verse Chrome, nagebootste Supabase en TMDB: er gaat niets naar buiten en er is geen backup
 // nodig. Duurt ongeveer een halve minuut. Exit 1 als een proef mislukt. De snelle versies van deze proeven staan in test/tabbladen*.test.js.
 import { availableParallelism, loadavg } from 'node:os';
-import { startChrome, sleep, LAURA, SAM } from './tabbladen-chrome.mjs';
+import { startChrome, sleep, LAURA, SAM, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/tabbladen.mjs http://localhost:5173/'); process.exit(1) }
@@ -128,8 +128,8 @@ proef('De server antwoordt B niet, midden in een sync: A wacht even en gaat dan 
 });
 
 proef('Uitloggen in A: B toont ook de inlogpoort en er staat niets meer op het toestel. Weer inloggen in A: B doet mee', { account: true, begin: eenFilm(90) }, async ({ A, B, server }) => {
-  const poort = `!$('#poort').hidden&&!!$('#p-form')`, n = B.geladen;
-  await A.uitloggen(); await A.ev(`await tot(()=>${poort})`); await B.ev(`await tot(()=>${poort}&&!store.films.all().length)`);
+  const n = B.geladen;   // waar je zelf uitlogt komt de welkomstpagina, in het andere tabblad meteen het inlogscherm
+  await A.uitloggen(); await A.ev(NAAR_INLOGGEN); await B.ev(`await tot(()=>!$('#poort').hidden&&$('#p-form')&&!store.films.all().length)`);
   gelijk('op het toestel', await B.ev(`const o=await toestel();return [o.films.length,o.logs.length,localStorage.getItem('kb-account')]`), [0, 0, null]);
   gelijk('op de server staat alles nog', [...server.tabellen.films.values()].map(r => [r.key, r.rating, r.deleted_at]), [['m603', 90, null]]);
   await A.ev(`$('#p-email').value='${LAURA.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden&&film(603))`);
@@ -141,7 +141,7 @@ proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij
   B.geenNet = true; await zetFilm(B, 604, { rating: 40, logs: [beurt(40)] }); await A.ev(`await tot(()=>film(604))`); await B.slaap(); const n = B.geladen;
   A.geenNet = true; await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>$('.poort-let'),12000)`); A.geenNet = false;
   const m = A.geladen; await A.ev(`await w(700);click('[data-act="uitloggen"]')`); await A.opnieuw(m);
-  await A.ev(`await tot(()=>!$('#poort').hidden&&$('#p-form'),12000);$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
+  await A.ev(`${NAAR_INLOGGEN}$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
   await zetFilm(A, 5, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`); B.geenNet = false; await B.wakker();
   for (let i = 0; i < 160 && B.geladen === n; i++) await sleep(50); if (B.geladen === n) throw new Error('B laadde niet opnieuw');
   await B.klaar(); await B.ev(`await tot(()=>film(5));await store.syncNu()`);

@@ -9,5 +9,5 @@ import './actions.js';
 
 addTexts('nl', nl, 'instellingen'); addTexts('en', en, 'instellingen');
 registerSheet('settings', drawSettings, { pad: 'instellingen', onder: ['profiel'], titel: () => t('profiel.instellingen') });
-registerSheet('services', drawServices, { onder: ['profiel'], titel: () => t('instellingen.dienstenTitel') });
+registerSheet('services', drawServices, { account: 'diensten', onder: ['profiel'], titel: () => t('instellingen.dienstenTitel') });
 registerSheetRefresh('services', keepTop);

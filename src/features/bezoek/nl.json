@@ -1,0 +1,26 @@
+{
+  "titel": "Account nodig",
+  "maken": "Account maken",
+  "rondkijken": "Rondkijken zonder account",
+  "verder": "Verder zonder account",
+  "nietNu": "Niet nu",
+  "welkom": "Bekijk alle films. Voor je eigen films, je profiel en je vrienden heb je een account nodig.",
+  "film": "Voor je cijfers en je kijklijst heb je een account nodig.",
+  "kop": {
+    "cijfer": "Voor je cijfers heb je een account nodig",
+    "kijklijst": "Voor je kijklijst heb je een account nodig",
+    "lijst": "Voor je lijsten heb je een account nodig",
+    "favoriet": "Voor je favorieten heb je een account nodig",
+    "eigen": "Om een film toe te voegen heb je een account nodig",
+    "diensten": "Voor je streamingdiensten heb je een account nodig",
+    "melden": "Om iets te melden heb je een account nodig",
+    "profiel": "Voor je profiel heb je een account nodig",
+    "vrienden": "Voor je vrienden heb je een account nodig"
+  },
+  "uitleg": {
+    "gewoon": "Dan blijft het bewaard en heb je het op je telefoon én op je laptop. Een account is gratis.",
+    "profiel": "Daar komen je films, je dagboek, je lijsten en je kijklijst. Een account is gratis.",
+    "vrienden": "Dan zie je wat zij van films vonden en praat je erover, met z'n tweeën of in een groep. Een account is gratis.",
+    "melden": "Heb je er geen? Mail ons dan: {mail}."
+  }
+}

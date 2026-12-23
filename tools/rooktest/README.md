@@ -54,9 +54,23 @@ node tools/rooktest/adressen.mjs http://localhost:5173/
 - Net als bij `tabbladen.mjs` is er geen backup of account nodig, en gaat er niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
 - In de motor van Safari: `node tools/rooktest/webkit/adressen.mjs http://localhost:5173/`.
 
+## Rondkijken zonder account (website)
+
+`bezoek.mjs` kijkt of je de website kunt gebruiken zonder account: alles bekijken mag, en bij alles wat van jou is komt de vraag om een account te maken. Hij tikt bij een film en een maker op elke knop waar dat voor geldt, en kijkt of je daarna weer precies staat waar je was. Ook: een link, verversen, een tweede tabblad, inloggen terwijl je rondkijkt, en of er niets op het toestel blijft staan. Doe dit na een wijziging in `core/bezoek.js`, `core/sessie.js`, `core/adres.js`, `core/sheets.js`, `features/bezoek` of `features/account`.
+
+```sh
+node tools/rooktest/bezoek.mjs http://localhost:5173/
+node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/   # korter, in de motor van Safari
+```
+
+- Het duurt ongeveer een kwart minuut. Er gaat niets naar buiten; `--alleen=` en `--samen=` werken hetzelfde.
+- Of elke knop vrij is of om een account vraagt, bewaakt `test/bezoek.test.js` (bij `npm test`).
+- In de gebouwde website blijft rondkijken dicht tot TMDB schriftelijk ja zegt. Dat bewaakt `website.mjs`.
+- Klikken, toetsen en 'waar ben ik' staan in `plek.mjs`; `adressen.mjs` gebruikt die ook.
+
 ## Tablet en laptop (website)
 
-`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
+`breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.
 
 ```sh
 node tools/rooktest/breed-proef.mjs http://localhost:5173/
@@ -69,7 +83,7 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 
 ## Kun je erbij zonder muis en zonder te kijken?
 
-`toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
+`toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet), ook de welkomstpagina, het inlogscherm en wat je ziet als je rondkijkt zonder account (`bezoek-…`). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
 
 ```sh
 node tools/rooktest/toegankelijk.mjs http://localhost:5173/                              # ongeveer 80 seconden
@@ -84,7 +98,7 @@ Dit vervangt niet zelf luisteren met VoiceOver: de proef weet of er een naam is,
 
 ```sh
 node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet
-node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --uitgelogd --vlaggen=welkom   # de welkomstpagina
+node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --uitgelogd   # de welkomstpagina
 ```
 
 ## De gebouwde website

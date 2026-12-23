@@ -36,6 +36,7 @@ import { startMuis } from './core/muis.js';
 import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
+import { isBezoeker } from './core/bezoek.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { isDicht, blijfDicht, gaDicht, bewaakVlaggen } from './core/dicht.js';
 import { flags } from './flags.js';
@@ -74,7 +75,7 @@ async function open() {
   if (flags.tmdbUit) noodknop().catch(() => {});
   const seintjes = { bijDicht: gaDicht, bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) } };
   haalVlaggen({ ...seintjes, bijBijwerken: () => toast(t('ui.werkBij')) }); bewaakVlaggen(seintjes);
-  if (flags.accounts && !onthoudenAccount()) eerst = sessie;
+  if (flags.accounts && !onthoudenAccount() && !isBezoeker()) eerst = sessie;
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)
   // en streaming-info van je kijklijst verversen als die ouder is dan een week.

@@ -2,7 +2,7 @@
 
 Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens.
 
-**Stand op 23 december 2026:** stap 1 tot en met 6 zijn gebouwd. Van stap 7 staat klaar wat zonder Laurens kon. **Er staat nog niets online.**
+**Stand op 23 december 2026:** stap 1 tot en met 6 zijn gebouwd. Van stap 7 staat klaar wat zonder Laurens kon. [Rondkijken zonder account](#rondkijken-zonder-account) is gebouwd en werkt op de Mac; online blijft dat dicht tot TMDB ja zegt. **Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -73,11 +73,11 @@ Getest op 22 december 2026 in Chrome (versie 13.2), met 50 testfilms en zonder a
 
 ## Keuzes van Laurens
 
-Gemaakt op 22 december 2026.
+Gemaakt op 22 december 2026. Keuze 1 is op 23 december ruimer geworden.
 
 | # | Vraag | Keuze |
 | --- | --- | --- |
-| 1 | Wat zie je zonder in te loggen? | **Ook pagina's met films**, over makers en filmhuizen én over gewone films. Voorstel voor de volgorde: eerst de makers en filmhuizen van Ontdek, daarna gewone films, zodra TMDB akkoord is (zie hieronder). |
+| 1 | Wat zie je zonder in te loggen? | **Alles, behalve je profiel en de sociale functies** (23 december 2026). Bij alles waar je een account voor nodig hebt, staat dat er van tevoren bij: [Rondkijken zonder account](#rondkijken-zonder-account). Online kan het pas als TMDB akkoord is (zie hieronder). Op 22 december koos Laurens al voor openbare pagina's over makers, filmhuizen en gewone films. |
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
 | 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
@@ -87,7 +87,7 @@ Gemaakt op 22 december 2026.
 
 **Bij keuze 1: waarom TMDB eerst.** Hun voorwaarden gelden voor apps én websites. Openbare pagina's worden niet verboden, maar ook nergens toegestaan. Wel noemen ze een "destination website", en bezoekers naar zo'n site trekken, als voorbeeld van *commercieel* gebruik. Daarvoor is een schriftelijke afspraak nodig, misschien tegen betaling. Wat ze met die term bedoelen staat er niet bij, en TMDB beslist zelf. Hun FAQ is milder: commercieel is een project dat vooral geld moet opleveren.
 
-Een openbare filmpagina lijkt meer op zo'n website dan een app achter een inlog. Daarom vraagt het bericht beide dingen apart: zegt TMDB nee tegen de openbare pagina's, dan kan de app in de browser misschien nog wel. Ga niet open voor iedereen zonder antwoord. Trekt TMDB de sleutel in, dan heeft de app ook geen filmgegevens meer. Zegt TMDB overal nee op, of niets, dan blijft de website achter het slot en maken we alleen de pagina's zonder TMDB openbaar (makers, filmhuizen, privacy, voorwaarden, contact).
+Een openbare filmpagina lijkt meer op zo'n website dan een app achter een inlog. Daarom vraagt het bericht het apart: zegt TMDB nee tegen films zonder account, dan kan de app in de browser voor wie inlogt misschien nog wel. Ga niet open voor iedereen zonder antwoord. Trekt TMDB de sleutel in, dan heeft de app ook geen filmgegevens meer. Zegt TMDB overal nee op, of niets, dan blijft de website achter het slot en maken we alleen de pagina's zonder TMDB openbaar (makers, filmhuizen, privacy, voorwaarden, contact).
 
 **Bij keuze 3: waarom niet op Squarespace.** Een domein is het naambordje, hosting is het huis. Squarespace is een websitebouwer: je maakt er pagina's met hun eigen editor. Fillem is zelfgebouwd, en zo'n app kun je daar niet op zetten. Ook servercode ondersteunen ze niet, en die is nodig voor de openbare filmpagina's. Het naambordje mag wel naar een ander huis wijzen. Dus: fillem.nl blijft bij Squarespace, en daar betaal je de verlenging. De website draait bij Cloudflare. Bezoekers zien alleen fillem.nl. Een websitepakket van Squarespace is niet nodig, en je kunt het domein altijd weer terugzetten.
 
@@ -144,7 +144,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 | Adres | Scherm |
 | --- | --- |
-| `/` | Start (straks de welkomstpagina als je niet bent ingelogd, stap 7) |
+| `/` | Start (of de welkomstpagina als je niet bent ingelogd, stap 7) |
 | `/ontdek`, `/zoeken`, `/vrienden`, `/profiel` | de tabs |
 | `/profiel/dagboek`, `/films`, `/lijsten`, `/kijklijst` | de onderdelen van Profiel |
 | `/vrienden/chat`, `/groepen`, `/ongelezen` | de onderdelen van Vrienden |
@@ -230,7 +230,7 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 | Korte vragen en filters | Een klein venster in het midden, over de pagina waar je was. |
 | Inloggen en Instellingen | Een smalle kolom in het midden. |
 
-- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. De opdracht staat in [prompt-website.md](prompt-website.md).
+- **Nog te doen:** een beter ontwerp voor Ontdek op een groot scherm. Er staan drie ontwerpen klaar; Laurens kiest: [A, B of C](ontwerp/website/README.md#ontdek-a-b-of-c). Wat er na de keuze gebeurt staat in [prompt-website.md](prompt-website.md).
 - **Klaar als** jij per scherm hebt gekozen en dat in [ontwerp/website](ontwerp/website/README.md) staat.
 
 ### 6. De indeling bouwen (groot)
@@ -277,9 +277,9 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
-**Klaargezet (23 december 2026).** Alles hieronder staat nog uit, dus de app doet nog precies wat hij deed.
+**Klaargezet (23 december 2026).** De welkomstpagina staat aan sinds versie 13.18. De rest wacht op de lancering.
 
-- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Laurens koos A, het vel postzegels (23 december 2026). Gebouwd, maar de vlag staat nog uit.
+- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Laurens koos A, het vel postzegels (23 december 2026), en die staat aan. De iOS-app begint gewoon bij inloggen. Raak je je sessie kwijt terwijl je bezig was, dan zie je ook op de website meteen het inlogscherm.
 - **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
 - **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
 - **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
@@ -307,7 +307,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
-- [ ] Welkomstpagina: A gekozen en gebouwd (23 december 2026); `welkom` moet nog aan. De knop naar de App Store komt erbij zodra de app daar staat.
+- [x] Welkomstpagina: A staat aan (23 december 2026, versie 13.18).
+- [ ] De knop naar de App Store op de welkomstpagina, zodra de app daar staat (`APP_STORE` in `src/app.config.js`).
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
@@ -319,19 +320,47 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (het voorstel hierboven).
 - [ ] Dan pas komt de app op `fillem.nl`, in plaats van de pagina 'Fillem komt eraan'. De testversie houdt zijn slot.
 
+### Rondkijken zonder account
+
+**Gebouwd op 23 december 2026 (versie 13.19), online nog dicht.** Laurens wil dat je ook zonder account de website op kunt, en dan alles kunt behalve de sociale functies en je profiel. In de iOS-app verandert er niets.
+
+| Vrij | Account nodig |
+| --- | --- |
+| Start: de Top 10 en de vellen postzegels | Cijfers, kijkbeurten en wat je erbij schrijft |
+| Films en makers bekijken, en een film delen | Kijklijst, lijsten en favorieten |
+| Zoeken, met alle filters | Zelf een film toevoegen, je streamingdiensten |
+| Ontdek: de maker van de week en de filmstraat | Profiel |
+| Taal, privacybeleid, voorwaarden en contact | Vrienden, chat, groepen en melden |
+
+- **Van tevoren gezegd.** Het staat op de welkomstpagina, op Profiel en Vrienden zelf, op het filmscherm en bij een losse postzegel. Tik je toch, dan komt er een korte vraag: account maken, inloggen of niet nu. De film blijft gewoon staan, en na het inloggen ben je weer bij dezelfde film.
+- **Waarom je zonder account geen cijfers en kijklijst hebt:** dat ís je profiel. En Safari gooit na zeven dagen weg wat een website bewaart. Dan ben je je films kwijt, en dat mag nooit. Van een bezoeker bewaren we dus niets. Alleen de browser zelf onthoudt dat je voor rondkijken koos.
+- **Een link** naar een film, een maker of Ontdek gaat meteen open. Op het adres van de website zelf begin je op de welkomstpagina.
+
+**Online is het dicht, ook als de vlag aan staat.** Een gebouwde website kan zonder account geen filmgegevens ophalen (`tmdbZonderAccount` in `core/tmdb/client.js`), en `website.mjs` bewaakt dat. Dit is nodig om het open te zetten:
+
+- [ ] TMDB zegt schriftelijk ja op vraag 2 in het bericht.
+- [ ] Laurens zegt ja.
+- [ ] De functie `tmdb` laat bezoekers toe. Mijn voorstel: standaard dicht, open met een schakelaar op afstand, en met een strenge limiet per internetadres. Anders kan een bot via ons heel TMDB opvragen. Eerst op het testproject.
+- [ ] Ontdek geeft makers en filmhuizen ook zonder account, als zij toestemming gaven voor de website.
+- [ ] `privacy.html` vertelt over die limiet, want daarvoor kijkt de server naar het internetadres van de bezoeker.
+
+Code: `flags.zonderAccount` (uit = noodrem), `core/bezoek.js` en `features/bezoek`. Proeven: `bezoek.mjs` en `webkit/bezoek.mjs`.
+
 ### 8. Openbare pagina's met films (groot)
+
+**Kleiner geworden op 23 december 2026.** Staat rondkijken zonder account straks open, dan opent `/film/550` bij iedereen gewoon de app. De server hoeft dan alleen nog de titel, de omschrijving en het voorbeeldbeeld in de pagina te zetten, voor WhatsApp en Google. Of er daarnaast nog een aparte pagina nodig is, bekijken we bij de schetsen.
 
 | Soort | Mag het? | Wanneer |
 | --- | --- | --- |
 | Makers en filmhuizen van Ontdek | Ja, dit is eigen inhoud. Alleen de poster bij een antwoord van een maker komt van TMDB; die laten we hier weg. Elke maker en elk filmhuis moet wel toestemming geven voor de website. Het privacybeleid noemt nu alleen de app. | Zodra er echte inhoud op Ontdek staat |
 | Gewone films | Alleen als TMDB ja zegt op vraag 2 in het bericht. | Daarna |
 
-- **Lichte pagina's die de server klaarzet.** De app laat zonder account alleen het inlogscherm zien. Google en WhatsApp (voor het voorbeeld bij een link) zien dan dus niets van de film. Cloudflare kan alleen voor deze adressen servercode draaien; de app zelf blijft gewone bestanden.
+- **Lichte pagina's die de server klaarzet.** Google en WhatsApp (voor het voorbeeld bij een link) starten de app niet, of niet goed. Zij zien dan dus niets van de film. Cloudflare kan alleen voor deze adressen servercode draaien; de app zelf blijft gewone bestanden.
 - **Eén adres voor iedereen.** `/film/550` opent de app als je bent ingelogd, en anders de openbare pagina met een knop naar de app. Zo werkt een gedeelde link bij iedereen. 'Delen' op het filmscherm stuurt die link dan mee.
 - **Wat erop staat bij een gewone film:** titel, jaar, poster, maker en verhaal, met het TMDB-logo, de TMDB-zin en een link naar TMDB. Geen cijfers van TMDB, net als in de app.
 - **Niets van gebruikers:** geen namen, cijfers, reviews, lijsten of profielen. 'Openbaar' betekent in de app en in `privacy.html` nu: iedereen mét de app, en niet heel internet. Wil je dat later anders, dan wordt het een aparte keuze per gebruiker, die standaard uit staat.
 - **Een eigen weg naar de gegevens.** De functie `tmdb` werkt alleen met een account, en `ontdek()` ook. Dat blijft zo. Er komt een kleine leesfunctie bij, voor gepubliceerde makers en filmhuizen en voor films die al in onze cache staan. Anders kan een bot via ons heel TMDB opvragen. Dit gaat eerst naar het testproject, met jouw akkoord.
-- **Regels van TMDB:** niets langer dan 6 maanden bewaren, en de noodknop `tmdbUit` zet ook de pagina's met gewone films uit. AI-bots weren we, want hun gegevens mogen niet voor AI gebruikt worden. Google mag gewone films pas vinden als TMDB dat goed vindt.
+- **Regels van TMDB:** niets langer dan 6 maanden bewaren, en de noodknop `tmdbUit` zet ook de pagina's met gewone films uit. AI-bots weren we, want hun gegevens mogen niet voor AI gebruikt worden. Google mag gewone films pas vinden als TMDB dat goed vindt (vraag 3 in het bericht).
 - Eerst weer schetsen, voor telefoon en laptop. Jij kiest.
 - **Uitgezocht bij Cloudflare (uit hun uitleg, 23 december 2026; nog niet geprobeerd):** `assets.run_worker_first` in `wrangler.jsonc` mag een lijst adressen zijn (`["/film/*", "/persoon/*"]`, met `!` voor uitzonderingen), dus servercode draait alleen daar. Met `HTMLRewriter` zet je titel, omschrijving en voorbeeldbeeld in de pagina. `caches.default` bewaart antwoorden per datacentrum. Gratis: 100.000 verzoeken per dag en 10 ms rekentijd per verzoek.
 - **Universal links** (een link opent de iPhone-app) vragen een bestand `apple-app-site-association` en een betaald Apple-account. Dat kan later.
@@ -396,11 +425,11 @@ Twee dingen veranderen dit plan nog, dus die hoor ik graag zodra je ze weet:
 
 ## Regels die blijven
 
-Geen TMDB-gegevens zonder inloggen zolang TMDB daar geen schriftelijk akkoord voor gaf, geen tracking of advertenties (dus ook de bezoekersteller van Cloudflare uit), geen YouTube-speler, en het TMDB-logo, de TMDB-zin en de JustWatch-vermelding blijven staan. De TMDB-sleutel komt nooit in de website.
+Geen TMDB-gegevens zonder inloggen zolang TMDB daar geen schriftelijk akkoord voor gaf (rondkijken zonder account werkt daarom alleen op de testserver), geen tracking of advertenties (dus ook de bezoekersteller van Cloudflare uit), geen YouTube-speler, en het TMDB-logo, de TMDB-zin en de JustWatch-vermelding blijven staan. De TMDB-sleutel komt nooit in de website.
 
 ## Bericht aan TMDB (concept)
 
-Laurens stuurt dit zelf naar sales@themoviedb.org, het adres uit de [FAQ van TMDB](https://developer.themoviedb.org/docs/faq). Je land staat erin omdat ze daarom vragen. Bewaar het antwoord, want dat is je bewijs.
+Laurens stuurt dit zelf naar sales@themoviedb.org, het adres uit de [FAQ van TMDB](https://developer.themoviedb.org/docs/faq). Je land staat erin omdat ze daarom vragen. Bewaar het antwoord, want dat is je bewijs. **Aangepast op 23 december 2026:** vraag 2 gaat nu over rondkijken zonder account, en zoekmachines zijn een eigen vraag.
 
 Onderwerp: *API terms: website for a free film diary app*
 
@@ -409,9 +438,10 @@ Onderwerp: *API terms: website for a free film diary app*
 > I would like to add a website at fillem.nl. Your API terms mention a "destination website" as an example of commercial use, so I want to ask before I publish anything:
 >
 > 1. May I offer the same app in a web browser, for people who log in?
-> 2. May I also publish one public page per film, which people can open without an account? It would show the title, year, poster, director and overview, with the TMDB logo and notice, a link to the film on TMDB and a button to open it in my app. May search engines list these pages?
+> 2. May people also look around without an account? They could search, browse lists such as this week's top 10, and open a page per film and per person. Those pages show the title, year, poster, cast, director, overview and where to watch, with the TMDB logo and notice. To rate a film or keep a watchlist you would still need a free account.
+> 3. May search engines list the film pages?
 >
-> If either of these needs a commercial agreement, what would it cost for a project like this?
+> If any of these needs a commercial agreement, what would it cost for a project like this?
 
 ## Bronnen
 
@@ -452,5 +482,6 @@ Bekeken op 22 december 2026.
 **D, E en F**
 
 - [ ] Testers erbij
+- [ ] Rondkijken zonder account. Gebouwd (23 december 2026, versie 13.19); online dicht tot TMDB ja zegt
 - [ ] 7 Open voor iedereen
 - [ ] 8 Openbare pagina's met films

@@ -52,7 +52,7 @@ async function stuurFilm(id) {
 }
 
 registerSheet('nieuwGesprek', drawNieuw); registerSheet('filmKies', drawFilmKies);
-registerSheet('gesprek', drawGesprek, { pad: 'gesprek', id: d => d.id, van: id => ({ k: 'gesprek', id }), onder: ['sociaal', 'chat'], titel: () => t('chat.gesprek'), attr: 'gesprek' });
+registerSheet('gesprek', drawGesprek, { account: 'vrienden', pad: 'gesprek', id: d => d.id, van: id => ({ k: 'gesprek', id }), onder: ['sociaal', 'chat'], titel: () => t('chat.gesprek'), attr: 'gesprek' });
 registerSheet('chatKies', drawChatKies);
 registerSheetRefresh('gesprek', d => zetBerichten(d)); registerSheetRefresh('chatKies', zetNieuw);
 registerSheetRefresh('nieuwGesprek', zetNieuw); registerSheetRefresh('filmKies', zetFilmKies);
@@ -83,7 +83,7 @@ registerAttrs({
     feedback(f.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(f); const d = open('gesprek'); if (d) zetBerichten(d);
   },
   stuurFilm: (b, e, v) => stuurFilm(+v)
-});
+}, { account: 'vrienden' });
 registerActions({
   nieuwGesprek: () => show({ k: 'nieuwGesprek' }),
   stuurBericht: verstuur, gesprekOnder: naarOnder,
@@ -96,7 +96,7 @@ registerActions({
   gesprekKop() { const i = open('gesprek') && bron().gesprek(topS().id).info; if (i) naar(i.groep ? { k: 'groep', id: i.groep.id } : { k: 'vriend', naam: i.met.id }) },
   gesprekOpnieuw: () => { const d = open('gesprek'); if (d) { bron().laadGesprek?.(d.id, true); zetBerichten(d) } },
   async gesprekMeer() { const d = open('gesprek'), r = d && await bron().meerBerichten?.(d.id); if (r?.fout && topS() === d) misAnders(r.fout) }
-});
+}, { account: 'vrienden' });
 
 document.addEventListener('input', e => {
   const id = e.target?.id, d = topS(); if (!d) return;

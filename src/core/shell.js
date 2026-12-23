@@ -5,7 +5,7 @@
 import { APP_NAME } from '../app.config.js';
 import { $, zetHtml, stopScroll, rolNaarBoven } from './dom.js';
 import { t } from './i18n/index.js';
-import { tabs, navTabs, getTab } from './router.js';
+import { tabs, navTabs, getTab, accountUitleg } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
@@ -17,6 +17,7 @@ import { markeerGeladen, laadOpnieuw, posterMislukt } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen, rijStanden, zetRijen } from './tabstand.js';
 import { opOnline, opVoorgrond, isOnline } from './levensloop.js';
 import { opGroot } from './groot.js';
+import { isBezoeker } from './bezoek.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
 import { storingHtml } from './storing.js';
 import { registerActions } from './actions.js';
@@ -42,7 +43,7 @@ export function buildTab(id, blijf = id === S.tab && id === zichtbaar) {
   if (!sec || !tb) { built[id] = S.ver; return }
   const sc = $('#scroller'), y = blijf ? sc.scrollTop : 0, rijen = blijf && rijStanden(sec);
   const klaar = werk((id === S.tab ? 'tab ' : 'vooraf ') + id);   // opstartmeting: vooraf = een verborgen tab (prerender)
-  try { tb.view(sec); stuk.delete(id) }
+  try { (accountUitleg(tb.account, 'tab') || tb.view)(sec); stuk.delete(id) }
   catch (e) { console.error(`Tab '${id}' tekenen mislukt:`, e); stuk.add(id); zetHtml(sec, storingHtml('scherm', 'hertekenen')) }
   finally { klaar() }
   if (blijf) {
@@ -73,7 +74,7 @@ export function render(force = true) {
   const blijf = S.tab === zichtbaar;
   if (!blijf) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
-  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
+  zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab, { inloggen: isBezoeker() }));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   for (const f of hooks) { try { f() } catch (e) { console.error('Bij het tekenen:', e) } }

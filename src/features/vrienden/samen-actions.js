@@ -32,7 +32,7 @@ registerAttrs({
   persoonMenu: (b, e, v) => show({ k: 'persoonMenu', naam: v }),
   alles(b, e, v) { const [soort, naam] = v.split('|'); show({ k: 'vanVriend', soort, naam }) },
   vlijst: (b, e, v) => show({ k: 'lijstVan', naam: b.dataset.van, id: v })
-});
+}, { account: 'vrienden' });
 registerActions({
   /** Er gaat niets vanzelf weg: de vraag staat klaar in het tekstvak. */
   samenVraag() {
@@ -41,4 +41,4 @@ registerActions({
   },
   persoonOntvriend: () => zekerEnDoe('ontvrienden', id => bron().ontvriend(id), 'ontvriend'),
   persoonBlokkeer: () => zekerEnDoe('blokkeren', id => bron().blokkeer(id), 'geblokkeerd')
-});
+}, { account: 'vrienden' });

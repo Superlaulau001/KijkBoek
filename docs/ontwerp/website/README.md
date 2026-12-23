@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek**: die krijgt nog een eigen ontwerp voor een groot scherm ([opdracht](../../prompt-website.md)).
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). **Goedgekeurd door Laurens op 23 december 2026, behalve Ontdek.** Daarvoor staan er drie nieuwe ontwerpen klaar: [Ontdek: A, B of C](#ontdek-a-b-of-c).
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -8,7 +8,7 @@ In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders
 
 ## Zelf kijken
 
-1. Start de testserver met `npm run dev` en open de link die er staat op je laptop.
+1. Start de testserver met `npm run dev` en open de link die er staat op je laptop. Inloggen hoeft niet: kies 'Rondkijken zonder account'.
 2. Maak het venster smaller en breder. Onder 700 breed zie je de telefoon, vanaf 700 de tablet, vanaf 1100 de laptop.
 3. De noodrem: `grootScherm: false` in `src/flags.js`. Dan is alles weer één smalle strook in het midden, zoals eerst.
 
@@ -21,9 +21,9 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [x] Zoeken
 - [x] Profiel
 - [x] Vrienden: Activiteiten, Chat en Groepen
-- [ ] **Ontdek: nog niet goed.** Laurens: "ik denk dat je die nog wel beter kan ontwerpen"
+- [ ] **Ontdek: A, B of C?** Mijn advies is C, zie [hieronder](#ontdek-a-b-of-c). Het ontwerp dat nu in de app zit is niet goed: "ik denk dat je die nog wel beter kan ontwerpen"
 - [x] Vensters, Instellingen en inloggen
-- [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Gebouwd, maar staat nog uit.
+- [x] **De welkomstpagina: A**, het vel postzegels (gekozen op 23 december 2026). Staat aan sinds versie 13.18.
 
 ## Een film openen: A
 
@@ -36,6 +36,64 @@ Zet per regel een kruisje, of zeg het me gewoon.
 | | De film krijgt net zo weinig plek als op een telefoon, en je lijst wordt smaller: vier posters in plaats van zes. |
 
 **Waarom A:** bij Fillem gaat het om de film zelf: je sterren, je tekst, het verhaal. En B past niet op een tablet: daar is het scherm te smal voor twee dingen naast elkaar. Dan zou een film op elk toestel anders opengaan.
+
+## Ontdek: A, B of C
+
+Nu is Ontdek op een groot scherm de kolom van de telefoon in het midden, met links en rechts niets: [laptop](foto/laptop-ontdek.webp), [tablet](foto/tablet-ontdek.webp). Dit zijn drie nieuwe ontwerpen, elk met de pagina van de maker erbij. **Er is nog niets in de app gebouwd.** Op je telefoon blijft Ontdek zoals hij is, wat je ook kiest.
+
+| A: de avond valt | B: het portret blijft staan | C: één straat (mijn advies) |
+| --- | --- | --- |
+| ![Ontdek A op een laptop](foto/laptop-ontdek-a.webp) | ![Ontdek B op een laptop](foto/laptop-ontdek-b.webp) | ![Ontdek C op een laptop](foto/laptop-ontdek-c.webp) |
+| ![Ontdek A op een tablet](foto/tablet-ontdek-a.webp) | ![Ontdek B op een tablet](foto/tablet-ontdek-b.webp) | ![Ontdek C op een tablet](foto/tablet-ontdek-c.webp) |
+| ![De maker in A op een laptop](foto/laptop-maker-a.webp) | ![De maker in B op een laptop](foto/laptop-maker-b.webp) | ![De maker in C op een laptop](foto/laptop-maker-c.webp) |
+| ![De maker in A op een tablet](foto/tablet-maker-a.webp) | ![De maker in B op een tablet](foto/tablet-maker-b.webp) | ![De maker in C op een tablet](foto/tablet-maker-c.webp) |
+| Eén groot titelbeeld: een avondlucht, het portret en de naam over de volle breedte. Daaronder loop je de straat in. | Zoals een tijdschrift. Links staat het portret, en op een laptop blijft dat staan terwijl je rechts verder rolt. | De maker van de week is een muurschildering op het eerste huis. Daarnaast staan de filmhuizen, op volgorde van datum. |
+| **Sterk:** de maker krijgt de meeste aandacht. | **Sterk:** maker, straat en film staan op een laptop samen in beeld. | **Sterk:** maker en filmhuizen horen bij elkaar. Wat vanavond draait staat vooraan, en de straat is meteen de agenda. |
+| **Minder:** de film zie je pas als je verder rolt. En een echte foto moet iemand elke week uitknippen, anders staat er een los blok in de lucht. | **Minder:** het verrast het minst, en op een tablet past er maar één filmhuis in beeld. | **Minder:** het meeste werk om te bouwen. En elk nieuw filmhuis heeft een losse tekening nodig, zonder lucht erachter. |
+
+**Waarom C:**
+
+- Ontdek is er voor makers en kleine filmhuizen. In A en B staan die boven of naast elkaar, in C staan ze samen in één beeld.
+- Je ziet meteen wat er vanavond draait. Nu begint de straat bij een film die pas over een paar dagen draait. De losse lijst 'Wat draait er wanneer' is dan niet meer nodig.
+- De schilder op de ladder laat zonder uitleg zien dat er elke maandag een nieuwe maker komt.
+- Op de pagina van de maker sta je voor dezelfde muur, met ernaast het filmhuis waar de film draait.
+
+**B is de veilige tweede keus:** minder werk, en een echte foto past er zonder aanpassing in.
+
+**Een afspraak die bij C verandert:** tot nu toe kregen brede schermen alleen extra opmaakregels. Voor C krijgt de straat daar een eigen indeling. De telefoon merkt er niets van. Verderop in de straat ziet C er [zo](foto/laptop-ontdek-c-verder.webp) uit.
+
+**Nagekeken (23 december 2026):**
+
+- Telefoon: Ontdek en de pagina van de maker zijn bij alle drie tot op de beeldpunt gelijk aan de app, op drie telefoonmaten.
+- Op 820, 1024, 1440 en 1920 breed, in het Nederlands en het Engels: niets schuift opzij, er is geen tekst afgekapt en elke knop is groot genoeg.
+- Toetsenbord en leesbaarheid: C is goed. In B verspringt het gekozen filmhuis soms als je met Tab door de straat loopt; dat komt doordat de straat meerolt. De naam in A steekt net genoeg af (3,1, nodig is 3).
+- Een foto met een eigen achtergrond, zoals straks een echte portretfoto: goed in B en C, niet in A.
+- C tekent vanzelf opnieuw als je het venster smaller of breder maakt.
+- C is ook bekeken in de motor van Safari. A en B nog niet, en geen van de drie op een echte iPad.
+
+**Zelf doorheen klikken:** stop eerst je eigen testserver en start dan een ontwerp. Voor A of B verander je alleen de letter.
+
+```bash
+ONTWERP=c npx vite --config docs/ontwerp/website/ontdek-proef/proef.vite.mjs
+```
+
+Open daarna `http://localhost:5173/ontdek` in een breed venster. Inloggen hoeft niet. Het is de gewone app; alleen Ontdek is anders. De bestanden staan in [ontdek-proef](ontdek-proef), en in `teken/` de scripts die de tekeningen maken.
+
+## Rondkijken zonder account
+
+Gebouwd op 23 december 2026 (versie 13.19), op verzoek van Laurens. Wat vrij is, en waarom het online nog dicht is, staat in het [plan](../../plan-website.md#rondkijken-zonder-account).
+
+| De welkomstpagina | Een film | Tik je toch | Profiel |
+| --- | --- | --- | --- |
+| ![Welkomstpagina](foto/telefoon-bezoek-welkom.webp) | ![Film](foto/telefoon-bezoek-film.webp) | ![De vraag](foto/telefoon-bezoek-vraag.webp) | ![Profiel](foto/telefoon-bezoek-profiel.webp) |
+
+| Start op een laptop | De vraag op een laptop |
+| --- | --- |
+| ![Start](foto/laptop-bezoek-start.webp) | ![De vraag](foto/laptop-bezoek-vraag.webp) |
+
+- 'Rondkijken zonder account' is een link en geen derde knop. Een account maken blijft de hoofdweg.
+- Alle drie de keuzes staan op elke telefoon meteen in beeld, ook met de balken van Safari erbij. Op een laag scherm wordt het vel daarvoor wat lager.
+- 'Inloggen' blijft altijd bereikbaar: op een telefoon rechtsboven op Start, op een groot scherm onderin het menu.
 
 ## Per scherm
 
@@ -84,7 +142,7 @@ Links, met de namen erbij. Op een tablet alleen de symbolen. Het blijft staan al
 
 ![Ontdek op een laptop](foto/laptop-ontdek.webp)
 
-Precies zoals op je telefoon, want dat ontwerp is goedgekeurd. Hij staat in het midden, iets breder dan op een telefoon. Hier mis je op een laptop dus veel ruimte; een eigen indeling kan altijd nog.
+Nu nog precies zoals op je telefoon, in het midden. Dat verandert zodra je hierboven een ontwerp hebt gekozen.
 
 ### Vensters, Instellingen en inloggen
 
@@ -106,7 +164,8 @@ Dit ziet iemand die nog niet is ingelogd (stap 7). Op een telefoon en een laptop
 
 **Laurens koos A op 23 december 2026.** Het vel postzegels is het beeld dat bij Fillem hoort, en het hoeft nooit bijgewerkt te worden.
 
-- **Gebouwd is A**, achter `welkom: false` in `src/flags.js`. Zet hem op `true` om hem zelf te zien. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
+- **A staat aan** sinds versie 13.18. Zelf kijken: open de link van de testserver in een privévenster, of log uit. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
+- De noodrem: `welkom: false` in `src/flags.js`. Dan begint de website weer bij inloggen, net als de iOS-app.
 - De cijfers op de zegels laten zien dat jij sterren geeft. Het zijn geen cijfers van TMDB.
 - Onderaan staan het privacybeleid, de voorwaarden, hallo@fillem.nl en de vermelding van TMDB. Een knop naar de App Store komt erbij zodra de app daar staat.
 - De noodknop laat dezelfde pagina zien, met ['Fillem is even dicht'](foto/laptop-dicht.webp).

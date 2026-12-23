@@ -94,7 +94,7 @@ export function foutSoort(e) {
   // Verzoek kwam niet (leesbaar) terug. Dat is lang niet altijd 'geen internet': de iPhone blokkeert ook een foutantwoord
   // van de server zonder CORS-kop (getest: mailserver weigerde → 500 → 'Load failed'). Alleen offline als het toestel dat zegt.
   if (e.name === 'AuthRetryableFetchError' || e.status === 0 || /failed to fetch|network|load failed/.test(bericht)) return zekerOffline() ? 'offline' : 'server';
-  if (e.status >= 500) return 'server';
+  if (e.status >= 500) return /error sending .*(mail|confirmation|recovery)/.test(bericht) ? 'mail' : 'server';   // de maildienst ligt eruit
   if (code === 'invalid_credentials') return 'gegevens';
   if (code === 'email_not_confirmed') return 'niet-bevestigd';
   if (code === 'weak_password') return 'zwak';
@@ -165,11 +165,13 @@ export const nieuwWachtwoord = (email, code, wachtwoord, { codeAlGoed = false } 
 /** Je stopt halverwege: de sessie van de code ook op de server weg. */
 export function vergeetCode() { const c = metCodes; metCodes = laatst = null; c?.auth.signOut({ scope: 'local' }).catch(() => {}) }
 
+/** Deze twee doen niets anders dan een mail sturen. Gaat er bij de server iets mis, dan is het dus de mail (Safari ziet vaak alleen 'Load failed'). */
+const mailen = async fn => { const r = await veilig(fn); return r.fout === 'server' ? { fout: 'mail' } : r };
 /** Bevestigingsmail nog een keer. */
-export const stuurOpnieuw = email => veilig(async () => uit(await geefClient().auth.resend({ type: 'signup', email })));
+export const stuurOpnieuw = email => mailen(async () => uit(await geefClient().auth.resend({ type: 'signup', email })));
 
 /** Wachtwoord vergeten: stuurt een code. Supabase zegt niet of het adres bestaat. */
-export const vraagCode = email => veilig(async () => uit(await geefClient().auth.resetPasswordForEmail(email)));
+export const vraagCode = email => mailen(async () => uit(await geefClient().auth.resetPasswordForEmail(email)));
 
 /**
  * Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. Is de sessie verlopen en

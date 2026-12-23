@@ -3,6 +3,8 @@
 // (zetHtml), zodat de animaties niet opnieuw beginnen. Wat erop staat en bewaren: zegel-logic.js. De sterren: zegel-sterren.js.
 // Terug op het vel: omlaag slepen (zegel-veeg.js) of ernaast tikken. De knop daarvoor is er alleen voor VoiceOver en het toetsenbord.
 import { $, zetHtml, stopScroll } from '../../core/dom.js';
+import { accountNodig } from '../../core/actions.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { esc, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { S, render, onRender } from '../../core/shell.js';
@@ -27,7 +29,7 @@ const html = x => `<div class="los" role="dialog" aria-modal="false" aria-label=
 </div></div></div>`;
 
 const zet = (kies, inhoud) => { const el = $(kies, los.el); zetHtml(el, inhoud); el.hidden = !inhoud };
-const vraag = x => t(x.r ? 'start.jouwCijferKop' : x.stand === 'gezien' ? 'start.geefCijfer' : 'start.gezienGeef');
+const vraag = x => t(isBezoeker() ? 'bezoek.kop.cijfer' : x.r ? 'start.jouwCijferKop' : x.stand === 'gezien' ? 'start.geefCijfer' : 'start.gezienGeef');
 
 /** De losse zegel bijwerken: na een cijfer, of als er gegevens binnenkomen. */
 export function zegelBij() {
@@ -47,6 +49,7 @@ const tril = {
 const overal = () => { render(); refreshSheet() };
 /** Je liet los op cijfer r. */
 async function kies(r, tik) {
+  if (accountNodig('cijfer')) return;
   const wat = await geefCijfer(los.id, r, tik, w => { tril[w](r); overal() });
   if (!wat) overal();   // niets veranderd of niet gelukt: de sterren weer zoals het was
 }

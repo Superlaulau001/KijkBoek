@@ -64,10 +64,18 @@ proef('Service worker: zonder internet opent elk adres van de app, en het privac
   await A.laad('bestaat/niet'); gelijk('zonder internet: een onbekend adres', await A.ev(`return !!$('#panel [data-act="naarStart"]')`), true); host.uit(false);
 });
 
-proef('Het inlogscherm: het privacybeleid staat erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
-  await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#p-form'))`);
+proef('Niet ingelogd: de welkomstpagina, en bij het aanmelden staat het privacybeleid erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
+  await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`);
   await A.ev(`click('#poort [data-poort="registreren"]');await tot(()=>$('#poort [data-act="poortPrivacy"]'));click('#poort [data-act="poortPrivacy"]');await tot(()=>$('.poort-privacy iframe'))`);
   gelijk('in het kader', await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe').contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Privacy Policy – Fillem');
+});
+
+proef('Rondkijken zonder account kan online nog niet, ook niet met de vlag aan: eerst moet TMDB dat schriftelijk goedvinden', { uitgelogd: true, vlaggen: [{ naam: 'zonderAccount', aan: true, waarde: null }] }, async ({ A, wereld }) => {
+  const poort = `await tot(()=>$('#poort .welkom')&&!$('#intro'));return [!!$('#poort [data-act="rondkijken"]'),$('#tabs').inert,$('#sheet').hidden,performance.getEntriesByType('resource').filter(e=>e.name.includes('themoviedb')).length]`;
+  await A.ev(`localStorage.setItem('kb-rondkijken','1');sessionStorage.setItem('kb-rondkijken','1')`);   // alsof je dat hier al eens koos
+  for (const p of ['', 'film/603', 'ontdek', 'profiel']) { await A.laad(p); gelijk('op /' + p, await A.ev(poort), [false, true, true, 0]) }
+  gelijk('verzoeken', [...new Set(wereld.gevraagd)].filter(x => !x.startsWith('OPTIONS')), ['GET /rest/v1/app_vlaggen']);
+  await A.ev(`click('#poort [data-poort="inloggen"]')`); gelijk('inlogscherm', await A.ev(`await tot(()=>$('#p-form'));return !!$('#poort [data-act="rondkijken"]')`), false);
 });
 
 proef('Beveiligingsregels van de host: alles werkt er nog mee, en het privacybeleid wisselt van taal', {}, async ({ A }) => {

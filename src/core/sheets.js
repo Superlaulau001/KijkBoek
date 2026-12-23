@@ -4,7 +4,7 @@
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
 import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus } from './dom.js';
 import { rijStanden, zetRijen } from './tabstand.js';
-import { getSheet, genavigeerd } from './router.js';
+import { getSheet, genavigeerd, accountUitleg, sheetAdressen } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
@@ -70,7 +70,9 @@ let uitLijst = false;   // was de laatste klik in de pagina zelf, en niet in het
 document.addEventListener('click', e => { uitLijst = !!e.target.closest?.('#scroller') }, true);
 
 /* Op een groot scherm ligt een korte vraag als klein venster over de pagina waar je was (een film, een gesprek). Er is maar één #panel, dus die pagina zelf
-   schuift zolang in een tweede vak (.achter). Zo blijft ze te zien, en staat ze er na het sluiten weer precies zo, ook met wat je er net typte. */
+   schuift zolang in een tweede vak (.achter). Zo blijft ze te zien, en staat ze er na het sluiten weer precies zo, ook met wat je er net typte.
+   Op een telefoon alleen als het venster dat zelf wil (desc.over). Anders sluit je daar met wegvegen alles, dus ook de film eronder. */
+const over = d => isGroot() || !!d?.over;
 const paginas = new WeakSet();       // de schermen die de hele pagina vullen; de rest is een klein venster
 let achter = null, overgang = '';    // achter: {el, d, html}. overgang: hoe het nieuwe scherm in beeld komt (zie navAnim)
 const paginaIn = rij => rij.filter(d => paginas.has(d)).pop();
@@ -92,7 +94,7 @@ function wissel(p, d, klein) {
 /** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs, smal}. kaal = over het hele scherm en zonder
  *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
-  const s = $('#sheet'), p = $('#panel'), d = topS(), klein = isGroot() && !opt.kaal, tabs = !!opt.tabs || (!!opt.kaal && isGroot());   // links is er altijd plek voor het menu
+  const s = $('#sheet'), p = $('#panel'), d = topS(), klein = over(d) && !opt.kaal, tabs = !!opt.tabs || (!!opt.kaal && isGroot());   // links is er altijd plek voor het menu
   if (!d) return;   // intussen gesloten
   if (opt.kaal) paginas.add(d); else paginas.delete(d);
   const pagina = opt.kaal ? d : klein ? paginaIn(stack) : null, naast = naastLijst(pagina);
@@ -156,7 +158,7 @@ export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), 
 export function drawTop() {
   const d = topS(), heel = stack; if (!d) return;
   // terug bij een klein venster: de pagina eronder is intussen weg, dus die eerst weer neerzetten
-  const onder = isGroot() && d !== getekend && !paginas.has(d) && paginaIn(stack);
+  const onder = over(d) && d !== getekend && !paginas.has(d) && paginaIn(stack);
   if (onder && onder !== getekend && onder !== achter?.d) { stack = heel.slice(0, heel.indexOf(onder) + 1); try { drawTop(); $('#panel').scrollTop = onder.sc || 0 } finally { stack = heel } }
   const klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() }
 }
@@ -199,16 +201,23 @@ export function closeSheet() {
   sluitT = setTimeout(() => { s.hidden = true; weggegleden(); ruimAchter(); zetHtml(p, ''); getekend = null }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
 }
 
-/** Het kruisje, 'Klaar' of ernaast klikken, of het venster wegvegen. Op een groot scherm sluit een klein venster alleen zichzelf: de pagina waar het overheen lag blijft open. */
+/** Het kruisje, 'Klaar', ernaast klikken of wegvegen. Een klein venster sluit alleen zichzelf: de pagina waar het overheen lag blijft open. */
 export function sluit() {
-  const onder = isGroot() && !paginas.has(topS()) && paginaIn(stack); if (!onder) return closeSheet();
+  const onder = over(topS()) && !paginas.has(topS()) && paginaIn(stack); if (!onder) return closeSheet();
+  if (!isGroot()) glijWeg($('#panel'));
   weggegleden(); zetStapel(stack.slice(0, stack.indexOf(onder) + 1));
+}
+/** Op een telefoon glijdt het omlaag weg. Dat is alleen nog een plaatje: de pagina eronder doet het al weer. */
+function glijWeg(p) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const el = p.cloneNode(true); el.removeAttribute('id'); el.classList.remove(...NAV); el.inert = true; p.after(el);
+  void el.offsetHeight; el.style.transform = 'translate3d(0,100%,0)'; setTimeout(() => el.remove(), 340);
 }
 
 /** Escape: één ding terug. Wat je aan het typen bent gaat daar niet mee weg: dan gaat eerst alleen de cursor eruit. */
 function escape(e) {
   if (e.key !== 'Escape' || e.isComposing || lagen.size || $('#sheet').hidden) return;
-  if (!isGroot()) return closeSheet();
+  if (!isGroot()) return sluit();
   const veld = e.target.matches?.('textarea, input[type="search"]') && e.target.value.trim() ? e.target : null;
   if (veld?.type === 'search') { e.preventDefault(); veld.value = ''; veld.dispatchEvent(new window.Event('input', { bubbles: true })) }
   else if (veld) veld.blur();
@@ -221,7 +230,7 @@ export function refreshSheet() {
   if ($('#sheet').hidden || !stack.length) return;
   if (sleept) { verversNa = true; return }
   const d = topS(), fn = refreshers.get(d.k);
-  if (fn) fn(d);
+  if (fn && !accountUitleg(sheetAdressen().get(d.k)?.account, 'venster')) fn(d);
 }
 /** Je veegt het venster omlaag (core/sheet-veeg.js). Zolang niet opnieuw tekenen: dan bleef het halverwege hangen onder je vinger. */
 export function houdVast(aan) { sleept = aan; if (!aan && verversNa) { verversNa = false; refreshSheet() } }

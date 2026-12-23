@@ -4,6 +4,7 @@
 import { APP_NAME, APP_STORE, CONTACT } from '../../app.config.js';
 import { t } from '../../core/i18n/index.js';
 import { esc } from '../../core/format.js';
+import { magRondkijken } from '../../core/bezoek.js';
 import { svg } from '../../ui/icon.js';
 import { naamBalk } from '../../ui/balk.js';
 import { onderschrift, stempel } from '../start/vel.js';
@@ -22,6 +23,7 @@ const voet = () => `<footer class="wvoet">
   </footer>`;
 const knoppen = () => `<div class="wknoppen"><button type="button" class="btn pri" data-poort="registreren">${t('welkom.maken')}</button>
     <button type="button" class="btn" data-poort="inloggen">${t('welkom.inloggen')}</button></div>
+    ${magRondkijken() ? `<p class="wrond">${link('rondkijken', t('bezoek.rondkijken'))}<span>${t('bezoek.welkom')}</span></p>` : ''}
     ${APP_STORE ? `<p class="wstore"><a class="linkbtn" href="${esc(APP_STORE)}">${t('welkom.appStore')}</a></p>` : ''}`;
 
 /** Het hele blad. dicht = de noodknop staat aan. p-melding: hier komt bijvoorbeeld dat je account is verwijderd (features/account). */

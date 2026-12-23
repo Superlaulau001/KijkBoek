@@ -17,6 +17,8 @@
   html.groot .tabs .merk { display: flex; align-items: center; justify-content: center; margin-bottom: 14px; color: var(--kleur-tekst); }
   .tabs .merk i { display: block; width: 8px; height: 27px; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
   .tabs .merk i + i { margin-left: 5px; }
+  /* kijk je rond zonder account: 'Inloggen' onderin */
+  html.groot .tabs .tinlog { display: block; flex: none; height: var(--knop); margin: auto 5px 0; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: var(--kleur-tekst); font-weight: 600; font-size: .8125rem; text-align: center; }
 
   /* een scherm (film, lijst, instellingen): vult alles naast het menu, en komt rustig tevoorschijn in plaats van omhoog te schuiven */
   html.groot .sheet { left: var(--menu); }
@@ -68,6 +70,7 @@
   html.groot .tabs { padding: 26px 0; }
   html.groot .tabs button { display: flex; align-items: center; gap: 15px; padding: 0 0 0 26px; font-weight: 500; font-size: var(--tekst-base); text-align: left; }
   html.groot .tabs button.on { font-weight: 600; }
+  html.groot .tabs .tinlog { margin-inline: 22px; font-size: var(--tekst-base); }
   html.groot .tabs button > span { display: block; }
   html.groot .tabs .merk { justify-content: flex-start; gap: 0; margin-bottom: 18px; font-weight: 600; font-size: 1.75rem; line-height: 1; }
   .tabs .merk i { width: 6px; height: 21px; margin-left: 2px; } .tabs .merk i + i { margin: 0 3px 0 4px; }

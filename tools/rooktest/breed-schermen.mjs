@@ -47,11 +47,15 @@ export const SCHERMEN = [
   ['streaming', toon(`{k:'services'}`)]
 ];
 
-/** Een tabblad in een maat zetten, met de verzonnen films erin. o = uit opstelling() (tabbladen-chrome.mjs). */
-export async function klaarzetten(o, maat, taal = 'nl') {
-  const [breed, hoog, vinger] = MATEN[maat], { A } = o, dag = new Date().toLocaleDateString('sv-SE');
+/** Een tabblad in een maat zetten. o = uit opstelling() (tabbladen-chrome.mjs). */
+export async function zetMaat({ A }, maat) {
+  const [breed, hoog, vinger] = MATEN[maat];
   await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: hoog, deviceScaleFactor: maat === 'groot' ? 1 : 2, mobile: vinger, screenWidth: breed, screenHeight: hoog });
   await A.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger });
+}
+/** Een tabblad in een maat zetten, met de verzonnen films erin. */
+export async function klaarzetten(o, maat, taal = 'nl') {
+  const { A } = o, dag = new Date().toLocaleDateString('sv-SE'); await zetMaat(o, maat);
   await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)`);
   await A.herlaad(); await new Promise(r => setTimeout(r, 1800));
 }

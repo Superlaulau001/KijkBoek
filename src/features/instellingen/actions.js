@@ -19,7 +19,7 @@ registerActions({
     render();
     toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
   }
-});
+}, { account: { services: 'diensten', dienstenOpnieuw: 'diensten', wipe: 'profiel' } });
 
 registerAttrs({
   svc: (b, e, v) => { kiesDienst(+v); b.setAttribute('aria-pressed', b.classList.toggle('on')); render(); },
@@ -27,4 +27,4 @@ registerAttrs({
   taal: (b, e, v) => { if (kiesTaal(v)) location.reload(); },
   // andere regio: herladen, zodat planken, bioscoop en streaming opnieuw worden opgebouwd
   regio: (b, e, v) => { if (kiesRegio(v)) location.reload(); }
-});
+}, { account: { svc: 'diensten' } });

@@ -48,7 +48,7 @@ test('inloggen met een adres dat nog niet bevestigd is: naar de code als er een 
   const naarCode = { naar: 'code', zet: { wachtwoord: 'film1234' } };
   assert.deepEqual(await L.verstuur('inloggen', v), naarCode);
   mail = LIMIET; assert.deepEqual(await L.verstuur('inloggen', v), naarCode, 'net gestuurd: die code werkt gewoon');
-  mail = { status: 500, message: 'Error sending confirmation email' }; assert.deepEqual(await L.verstuur('inloggen', v), { fout: 'server' }, 'er is geen mail: niet doen alsof');
+  mail = { status: 500, message: 'Error sending confirmation email' }; assert.deepEqual(await L.verstuur('inloggen', v), { fout: 'mail' }, 'er is geen mail: niet doen alsof');
   assert.equal(gestuurd, 3);
 });
 

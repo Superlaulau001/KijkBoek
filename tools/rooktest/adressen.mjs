@@ -2,30 +2,17 @@
 // node tools/rooktest/adressen.mjs <url> [--alleen=<deel van de naam>] [--samen=<hoeveel proeven tegelijk>]
 // De url is die van een dev-server (window.__kb). Nagebootste Supabase en TMDB: er gaat niets naar buiten en er is geen backup nodig. Duurt
 // ongeveer een halve minuut. Exit 1 als een proef mislukt. Het rekenwerk (welk adres, welke stap) staat in test/adressen.test.js.
-import { startChrome, sleep, LAURA, SAM } from './tabbladen-chrome.mjs';
+import { startChrome, sleep, LAURA, SAM, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
+import { gelijk, WAAR, op, klik } from './plek.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/adressen.mjs http://localhost:5173/'); process.exit(1) }
 const { opstelling, sluit } = await startChrome(url);
 setTimeout(() => { console.log('\nTOTALE TIMEOUT (100 s), gestopt.'); sluit().then(() => process.exit(1)) }, 100e3).unref();
 
-const gelijk = (wat, echt, moet) => { if (JSON.stringify(echt) !== JSON.stringify(moet)) throw new Error(`${wat}: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`) };
-/** Waar is het tabblad? [adres, titel, open vensters]. Wacht tot dat zo is, en controleert dat ook wat je ziet klopt. */
-const WAAR = `const m=await import('/src/core/sheets.js'),st=m.stapel().map(d=>d.k+(d.cur?':'+d.cur.f.id:d.id!=null?':'+d.id:d.y?':'+d.y:''));return [location.pathname,document.title,st.join(' ')]`;
-async function op(t, adres, vensters = '', titel) {
-  let nu; for (let i = 0; i < 60; i++) { nu = await t.ev(WAAR); if (nu[0] === adres && nu[2] === vensters && (titel === undefined || nu[1] === titel)) break; await sleep(50) }
-  gelijk('waar', titel === undefined ? [nu[0], nu[2]] : [nu[0], nu[2], nu[1]], titel === undefined ? [adres, vensters] : [adres, vensters, titel]);
-  // ook in beeld: een venster dat dicht is, is na het wegglijden echt weg
-  let zicht; for (let i = 0; i < 30; i++) { zicht = await t.ev(`return [!$('#sheet').hidden,$('#sheet').classList.contains('open'),[...document.querySelectorAll('#main>section')].filter(x=>!x.hidden).map(x=>x.id).join()]`); if (zicht[0] === !!vensters && zicht[1] === !!vensters) break; await sleep(40) }
-  gelijk('venster in beeld', zicht.slice(0, 2), [!!vensters, !!vensters]); return zicht[2];
-}
 const terug = t => t.ev(`history.back()`), vooruit = t => t.ev(`history.forward()`), regels = t => t.ev(`return history.length`);
 const rol = (t, y, el = '#scroller') => t.ev(`$('${el}').scrollTop=${y};await w(120);return $('${el}').scrollTop`);
 const hoogte = async (t, y, el = '#scroller') => { for (let i = 0; i < 30 && Math.abs(await t.ev(`return $('${el}').scrollTop`) - y) > 2; i++) await sleep(50); const h = await t.ev(`return $('${el}').scrollTop`); if (Math.abs(h - y) > 2) throw new Error(`hoogte van ${el}: ${h}, verwacht ${y}`) };
-/** Klikken zoals een mens, met de muis op die plek: dus pas als het openingsscherm weg is. Tekende de app het scherm intussen opnieuw (er kwamen
- *  filmgegevens binnen), dan de nieuwe knop: de oude staat nergens meer, en dan klikte de proef linksboven in de hoek. */
-const klik = (t, sel, extra = {}) => t.ev(`await tot(()=>!$('#intro'));const e=$(${JSON.stringify(sel)});if(!e)throw new Error('geen knop: '+${JSON.stringify(sel)});e.scrollIntoView({block:'center'});await w(60);const r=(e.isConnected?e:$(${JSON.stringify(sel)})).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`)
-  .then(async ([x, y]) => { for (const type of ['mousePressed', 'mouseReleased']) await t.doe('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...extra }) });
 /** Een pagina die lang genoeg is om te scrollen. */
 const films = n => A => A.ev(`for(let i=1;i<=${n};i++)await store.films.put({key:'m'+i,id:i,t:'Testfilm '+i,rating:80,watch:false,logs:[{d:'2026-01-01',r:80,rev:'',at:i}],upd:i})`);
 const naarTab = (t, id) => t.ev(`click('#tabs [data-tab="${id}"]')`), film = (t, id) => t.ev(`await open(${id})`), dicht = t => t.ev(`(await import('/src/core/sheets.js')).back()`);
@@ -103,15 +90,15 @@ proef('Een film en een maker die TMDB niet kent (ingelogd)', { account: true, ee
 
 const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`, poortOpen = `await tot(()=>!$('#poort').hidden&&$('#p-wachtwoord')&&!$('[name=leeftijd16]'),12000)`;
 
-proef('Een link terwijl je bent uitgelogd: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603' }, async ({ A }) => {
+proef('Een link terwijl je bent uitgelogd, met de welkomstpagina uit: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603', vlaggen: [{ naam: 'welkom', aan: false, waarde: null }] }, async ({ A }) => {
   await A.ev(poort); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>history.length===${n + 1})`); await op(A, '/film/603');
   await terug(A); await A.ev(`await tot(()=>$('#p-form')&&!$('#p-naam')&&$('#p-wachtwoord'))`); await op(A, '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603', 'Film 603 – Fillem');
 });
 
-const WELKOM = [{ naam: 'welkom', aan: true, waarde: null }], opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`;
+const opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`;
 
-proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603', vlaggen: WELKOM }, async ({ A }) => {
+proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603' }, async ({ A }) => {
   await A.ev(opWelkom); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   gelijk('erachter kom je niet', await A.ev(`return [$('#scroller').inert,$('#tabs').inert]`), [true, true]);
   await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`); await terug(A); await A.ev(opWelkom);
@@ -131,8 +118,15 @@ proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf u
   await A.ev(`(await import('/src/core/sessie.js')).afgemeld?.()`); if (await A.ev(`return $('#poort').hidden`)) await A.ev(`localStorage.removeItem('sb-ksqfctahbxokhbykkuwu-auth-token');location.reload()`).catch(() => {}); await sleep(300); await A.klaar();
   await A.ev(poort); gelijk('adres blijft', await A.ev(`return location.pathname`), '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603');
   await dicht(A); await naarTab(A, 'browse'); await A.ev(`const e=$('#q');e.value='geheim';e.dispatchEvent(new Event('input',{bubbles:true}));await w(700)`);
-  await A.uitloggen(); await A.ev(poort); await op(A, '/', ''); await inloggen(A, SAM); await A.klaar(); await sleep(300);
+  await A.uitloggen(); await A.ev(NAAR_INLOGGEN); await op(A, '/', ''); await inloggen(A, SAM); await A.klaar(); await sleep(300);
   for (let i = 0; i < 6 && (await A.ev(`return history.state?.n`)) > 0; i++) { await terug(A); await sleep(450); gelijk('zoekwoord', await A.ev(`return [$('#q').value,$('#poort').hidden]`), ['', true]) }
+});
+
+proef('Account verwijderd: dat staat er ook, op het inlogscherm, en terug is de welkomstpagina', { account: true, een: true, begin: films(1) }, async ({ A }) => {
+  await naarTab(A, 'profiel'); await A.ev(`await store.syncNu();await sheet({k:'settings'});click('[data-act="accountVerwijderen"]');await w(800)`);
+  const n = A.geladen; await A.ev(`click('[data-act="accountVerwijderen"]')`); await A.opnieuw(n); await A.ev(poort);
+  gelijk('het bericht', await A.ev(`const e=$('#p-melding');return [e.hidden,e.textContent.length>20,store.films.all().length,localStorage.getItem('kb-account')]`), [false, true, 0, null]);
+  await op(A, '/', ''); await terug(A); await A.ev(opWelkom);
 });
 
 proef('Cmd-klik en het middelste knopje: een nieuw tabblad, en dit tabblad blijft waar het was', { begin: films(6) }, async o => {

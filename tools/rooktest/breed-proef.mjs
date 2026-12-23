@@ -162,6 +162,19 @@ proef('Noodrem: met de vlag uit is het op een laptop weer één smalle strook', 
   gelijk('geen groot scherm', await A.ev(`return [document.documentElement.classList.contains('groot'),$('#tabs').nextElementSibling.id,Math.round($('#v-zoek').getBoundingClientRect().width)]`), [false, 'swipe', 680]);
 }, { vlaggen: [{ naam: 'grootScherm', aan: false, waarde: null }] });
 
+proef('De welkomstpagina: op elke maat past alles, staan de knoppen in beeld en is het vel heel', 'laptop', async ({ A }) => {
+  const hier = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#intro'))`; await A.ev(hier);
+  for (const [width, height] of [[375, 667], [390, 844], [430, 932], [700, 1000], [820, 1180], [990, 1300], [1024, 700], [1180, 820], [1366, 768], [1440, 900], [1920, 1080]]) {
+    await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await sleep(120);
+    // het vel ligt 2,5 graad schuin: h = hoeveel zijn bovenrand aan de rechterkant hoger uitkomt. Zoveel ruimte moet erboven zijn
+    const mis = await A.ev(`const p=$('#poort'),k=[...document.querySelectorAll('.wknoppen .btn')].map(e=>e.getBoundingClientRect()),v=$('.wvel'),knipt=getComputedStyle(v).overflow==='hidden',s=$('.wvak'),h=Math.sin(2.5*Math.PI/180)*Math.min(innerWidth,s.offsetWidth)/2;
+      return [p.scrollWidth>p.clientWidth&&'rolt opzij',k.some(b=>b.bottom>innerHeight||b.right>innerWidth)&&'knop buiten beeld',k.length!==2&&'geen twee knoppen',knipt&&parseFloat(getComputedStyle(v).paddingTop)<h&&'het vel is afgesneden'].filter(Boolean)`);
+    if (mis.length) throw new Error(`${width} bij ${height}: ${mis.join(', ')}`);
+  }
+  await maat(A, 'laptop'); await toets(A, 'Tab'); gelijk('Tab: eerst account maken', await A.ev(`return document.activeElement.dataset.poort`), 'registreren'); await toets(A, 'Tab'); await toets(A, 'Enter');
+  await tot(A, 'Enter opent het inlogscherm, en je kunt meteen typen', `return document.activeElement.id`, 'p-email'); await A.ev('history.back()'); await A.ev(hier);
+}, { account: false, uitgelogd: true });
+
 // Elk scherm op een paar breedtes: alleen een rij mag opzij rollen, nooit de pagina zelf. En het etiket op het vel past altijd.
 const DELEN = [['Start, Ontdek en Zoeken', 'start', 'ontdek', 'maker', 'zoeken', 'zoeken-typen', '-zoekveld-leeg', 'zoeken-genre', 'filters', '-filters-weg'], ['Film en vensters', 'film', 'film-nieuw', 'film-invoer', 'persoon', 'streaming', 'toevoegen', 'lijst-kiezen', 'film-lijst', 'kies-beeld'],
   ['Profiel', 'profiel', 'profiel-films', 'profiel-dagboek', 'profiel-lijsten', 'profiel-kijk', '-profiel-terug', 'lijst', 'jaaroverzicht', 'instellingen'], ['Vrienden', 'vrienden', 'vrienden-chat', 'vrienden-groepen', 'gesprek', 'samen', 'groep', 'nieuw-gesprek', 'film-sturen', 'nieuwe-groep', 'films-van-vriend']];
@@ -182,7 +195,7 @@ const alleen = optie('alleen', '').toLowerCase(), rij = proeven.filter(p => p.na
 async function doe(p) {
   let o = null; const begin = Date.now();
   try {
-    o = await opstelling({ een: true, account: true, films: true, ...p.opties }); await klaarzetten(o, p.op); await o.A.ev(`await tot(()=>!$('#intro'))`); await p.fn(o);
+    o = await opstelling({ een: true, account: true, films: true, ...p.opties }); await (p.opties.uitgelogd ? maat(o.A, p.op) : klaarzetten(o, p.op)); await o.A.ev(`await tot(()=>!$('#intro'))`); await p.fn(o);
     const f = o.A.fouten.filter(x => !/Sync mislukt|offline|Failed to fetch|AuthRetryable/i.test(x)); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
     console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
   } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}` + (o?.A.fouten.length ? `\n        console: ${o.A.fouten.slice(0, 3).join(' | ')}` : '')) }
