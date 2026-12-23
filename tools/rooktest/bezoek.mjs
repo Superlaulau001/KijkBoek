@@ -86,7 +86,8 @@ proef('Vanuit de vraag inloggen: dezelfde film met jouw cijfer, en de terugknop 
   await klik(A, '#panel [data-act="seen"]'); await klik(A, '#panel [data-naar-poort="inloggen"]'); await A.ev(POORT); await inloggen(A, LAURA);
   await op(A, '/film/603', 'film:603', 'Film 603 – Fillem'); await A.ev(`await store.syncNu();await tot(()=>film(603)?.cijfer===90&&!$('#panel .fzonder'))`);
   gelijk('geen bezoeker meer', await A.ev(`return [localStorage.getItem('kb-rondkijken'),sessionStorage.getItem('kb-rondkijken'),!!$('#tabs .tinlog')]`), [null, null, false]);
-  await terug(A); await op(A, '/zoeken'); await terug(A); await op(A, '/'); gelijk('op Start staat geen Inloggen meer', await A.ev(`return !!$('#v-zoek [data-naar-poort]')`), false); await klik(A, '#tabs [data-tab="profiel"]'); gelijk('je profiel', [await op(A, '/profiel'), await A.ev(`return [...document.querySelectorAll('.bznodig')].some(e=>e.checkVisibility())`)], ['v-profiel', false]);
+  await terug(A); await op(A, '/zoeken'); await terug(A); await op(A, '/'); gelijk('op Start staat geen Inloggen meer', await A.ev(`return !!$('#v-zoek [data-naar-poort]')`), false); await klik(A, '#tabs [data-tab="profiel"]'); gelijk('je profiel', [await op(A, '/profiel'), await A.ev(`return !!$('#v-profiel .bznodig')`)], ['v-profiel', false]);
+  await naarTab(A, 'sociaal'); gelijk('je vrienden', [await op(A, '/vrienden'), await A.ev(`return !!$('#v-sociaal .bznodig')`)], ['v-sociaal', false]);   // een tab die niet in beeld is, tekent zich pas opnieuw als je erheen gaat
 });
 
 proef('Profiel en Vrienden: de uitleg staat op de plek zelf, en na het inloggen je eigen profiel', { bezoeker: true }, async ({ A }) => {

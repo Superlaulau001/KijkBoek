@@ -3,6 +3,7 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
 import { show, topS, registerSheetRefresh } from '../../core/sheets.js';
 import { S, onRender, buildTab, markStale } from '../../core/shell.js';
+import { isGroot } from '../../core/groot.js';
 import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { toast } from '../../core/toast.js';
@@ -33,7 +34,12 @@ document.addEventListener('scroll', e => {
   if (e.target.matches?.('.straat')) gerold(e.target);
   else if (e.target.id === 'panel' && topS()?.k === 'makerWeek') zetBalk(e.target);
 }, opt);
-for (const soort of ['pointerdown', 'wheel']) document.addEventListener(soort, e => { if (e.target.closest?.('.straat')) vastgepakt() }, opt);
+const opStraat = e => e.target.closest?.('.straat');
+document.addEventListener('pointerdown', e => { if (opStraat(e)) vastgepakt() }, opt);
+document.addEventListener('wheel', e => { if (opStraat(e) && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) vastgepakt() }, opt);   // naar beneden rollen telt niet
+// breed scherm: met Tab langs de deuren lopen kiest nog niets (Enter wel), en maak je het venster breder, dan blijf je bij hetzelfde huis
+document.addEventListener('focusin', e => { if (isGroot() && opStraat(e) && e.target.matches(':focus-visible')) vastgepakt(false) });
+window.addEventListener('resize', () => { if (isGroot() && S.tab === 'ontdek') zetGoed() });
 // een verborgen tab onthoudt niet hoe ver de straat gerold was
 onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } });
 

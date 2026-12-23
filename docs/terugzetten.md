@@ -11,7 +11,7 @@ Voor als de database van Supabase stuk is of gegevens kwijt is. Hoe we aan backu
 
 ## Wat er vanzelf goed komt
 
-- **Films, cijfers, kijkbeurten, lijsten en instellingen van na de backup** staan nog op ieders telefoon. Door stap 6 sturen de apps die één keer opnieuw op, ook wat je intussen weghaalde. Dat gaat vanzelf zodra iemand de app opent (`src/core/store/teruggezet.js`, sinds versie 13.21).
+- **Films, cijfers, kijkbeurten, lijsten en instellingen van na de backup** staan nog op ieders telefoon. Door stap 6 sturen de apps die één keer opnieuw op, ook wat je intussen weghaalde. Dat gaat vanzelf zodra iemand de app opent (`src/core/store/teruggezet.js`, sinds versie 13.22).
 - De iOS-app merkt niets van de noodknop en werkt tijdens het terugzetten gewoon door. Dat kan geen kwaad.
 
 ## Wat er niet vanzelf goed komt

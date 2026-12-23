@@ -1,7 +1,140 @@
-/* Ontdek op een groot scherm (styles/groot.css). Het ontwerp van Ontdek ligt stil, dus het blijft de kolom van de telefoon, in het midden en zo smal
-   dat de hele foto in beeld past. Binnen de kolom is --zij gewoon weer 20: een rij die tot de rand loopt, loopt tot de rand van de kolom. */
+/* Ontdek en de pagina van de maker op een groot scherm (styles/groot.css): "de avond valt". Het portret is een titelbeeld in een avondlucht, met de naam
+   over de volle breedte. Onderaan is het nacht, en daar loop je de straat in. Ontwerp en foto's: docs/ontwerp/website/README.md, 'Ontdek'.
+   Een groepje .mkdeel doet op een telefoon niets; hier wordt het een vak of een kolom. */
 @media (min-width: 700px) {
-  html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { --vak: clamp(420px, 60vh, 680px); padding-inline: calc(var(--zij) + 20px); }
-  html.groot :is(#v-ontdek, .panel:has(> .makerpagina)) > * { --zij: 20px; }
-  html.groot #v-ontdek > .foto { margin-top: 24px; border-radius: 14px 14px 0 0; }
+  html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { padding-bottom: 80px; }
+  html.groot #v-ontdek { --over: 86px; }   /* zover schuift de straat over het titelbeeld */
+
+  /* ---- het titelbeeld ----
+     --hoog = hoe hoog, --nacht = zo hoog wordt het minstens nacht, --lijn = zo ver staat de naam boven de onderrand */
+  html.groot .foto {
+    --hoog: clamp(430px, min(100dvh - 300px, .84 * (100vw - var(--menu))), 600px); --nacht: calc(.54 * var(--hoog)); --lijn: 80px;
+    isolation: isolate; aspect-ratio: auto; height: var(--hoog); background: linear-gradient(var(--foto-vlak) 86%, var(--kleur-achtergrond));   /* isolate: de straat ligt over alles heen */
+  }
+  /* het portret staat rechts van het midden, en nooit onder het citaat: dat is minstens 212px breed */
+  html.groot .foto img { position: absolute; left: max(61%, var(--zij) + 226px + .31 * var(--hoog)); top: -2.5%; width: auto; height: 109%; translate: -50% 0; }
+  html.groot .fotokop { left: var(--zij); right: var(--zij); top: 26px; }
+  html.groot .fotokop > :first-child { font-size: var(--tekst-xl); } html.groot .fotokop > span { font-size: 1.125rem; }
+  html.groot .fotozegt {
+    position: absolute; z-index: 2; left: var(--zij); top: 78px; width: clamp(212px, 61cqw - .31 * var(--hoog) - var(--zij) - 16px, 330px);
+    font-size: min(1.1875rem, .04 * var(--hoog)); line-height: 1.42; color: var(--foto-inkt);
+  }
+
+  /* met het toetsenbord: een rand om de kop, in de kleur van de letters. De lichtblauwe rand van de andere knoppen zie je op het oranje niet */
+  html.groot button.foto:focus-visible { outline: 0; } html.groot button.foto:focus-visible .fotokop > b { outline: 2px solid currentColor; outline-offset: 8px; border-radius: 1px; }
+  html.groot .mkbalk button:focus-visible { outline-offset: -5px; }
+
+  /* de naam: zo groot als hij past (--m = hoe breed hij is), maar een korte naam nooit zo groot dat het gezicht erachter verdwijnt.
+     Met een letter die onder de regel uitsteekt (--staart) staat hij hoger, en dan is hij iets kleiner */
+  html.groot .fotonaam {
+    --onder: calc(var(--lijn) + var(--staart) * .17em);
+    left: calc(var(--zij) - .03em); bottom: var(--onder); font-size: min((100cqw - 2 * var(--zij)) / var(--m), (.44 - .05 * var(--staart)) * var(--hoog)); line-height: .8; white-space: nowrap;
+  }
+  html.groot .fotonaam br { display: none; }
+  /* de nacht hoort bij de naam: hij begint altijd ruim boven de letters, zodat die overal genoeg afsteken */
+  html.groot .foto::after { content: none; }
+  html.groot .fotonaam::before {
+    content: ""; position: absolute; z-index: -1; left: -100vw; right: -100vw; top: min(-37% - .37 * var(--onder), 100% + var(--onder) - var(--nacht)); bottom: calc(-1px - var(--onder));
+    background: linear-gradient(var(--avond-0), var(--avond-1) 24%, var(--avond-2) 52%, var(--avond-3) 80%, var(--kleur-achtergrond));
+  }
+
+  /* een echte foto heeft een eigen achtergrond. Dezelfde foto vult dan wazig en donker de hele breedte, en de scherpe foto loopt er aan de zijkanten in over */
+  html.groot .foto:has(.fotowaas) { background: var(--kleur-vlak); }
+  html.groot .foto .fotowaas { left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); translate: none; object-position: 50% 30%; opacity: .6; filter: blur(30px) brightness(.6) saturate(1.4); }
+  html.groot .foto .fotowaas + img { left: max(64%, var(--zij) + 200px + .39 * var(--hoog)); top: -12%; height: 118%; -webkit-mask-image: linear-gradient(90deg, transparent, currentColor 22%, currentColor 78%, transparent); mask-image: linear-gradient(90deg, transparent, currentColor 22%, currentColor 78%, transparent); }
+  html.groot .fotokop.wit::before { inset: -30px -100vw -70px; background: linear-gradient(var(--foto-schaduw) 45%, transparent); }
+  html.groot .fotokop.wit ~ .fotozegt { color: var(--foto-naam); }
+  html.groot .fotokop.wit ~ .fotonaam::before { background: linear-gradient(var(--avond-0), var(--avond-1) 12%, var(--avond-2) 36%, var(--avond-3) 74%, var(--kleur-achtergrond)); }
+
+  /* ---- de straat ----
+     Hij komt langzaam uit de nacht van het titelbeeld, net onder de letters van de naam. Is het scherm breder dan de straat, dan staat hij in het midden
+     en lopen lucht en stoep door */
+  html.groot .straatvak { margin-top: calc(-1 * var(--over)); }
+  html.groot .straat { background: var(--straat-nacht); -webkit-mask-image: linear-gradient(transparent 20px, currentColor 84px); mask-image: linear-gradient(transparent 20px, currentColor 84px); }
+  html.groot .straat > div { margin-inline: auto; }
+  html.groot .straatkop { top: 24px; }
+
+  /* ---- het huis waar je voor staat ---- */
+  html.groot .huizen { padding-top: 34px; } html.groot .pijlen { top: 34px; }
+  html.groot .huis:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 24px 30px; align-items: start; }
+  html.groot :is(.huiswat, .huisfilm) { display: block; }
+  html.groot .huiswat, html.groot .huiswat + .huisfilm { grid-column: 1 / -1; }
+  html.groot .huis .mkfilm { margin: 0; } html.groot .mkfilm img + img { right: auto; left: 16px; bottom: -26px; }
+  html.groot .huis h3 { margin: 0; } html.groot .huis .mkvan { margin-right: 0; } html.groot .huis .mkniets { margin-top: 0; }
+  html.groot .huiswat + .huisfilm .mkknop, html.groot .huiswat .mkin { max-width: 340px; }
+  html.groot .mkwanneer b { display: block; } html.groot :is(#v-ontdek, .makerpagina) { text-wrap: pretty; }   /* geen los woord op de laatste regel */
+
+  /* ---- wat draait er wanneer, wie maakten dit, stuur je film in ---- */
+  html.groot :is(#v-ontdek, .makerpagina) .skop { margin: 60px 0 20px; } html.groot :is(#v-ontdek, .makerpagina) .skop h2 { font-size: 1.625rem; }
+  html.groot .mkagenda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 18px; margin: 0; }
+  html.groot .mkagenda li + li { border-top: 0; }
+  html.groot .mkagenda button { display: grid; gap: 10px; align-content: start; height: 100%; padding: 0; }
+  html.groot .mkagenda img { grid-row: 2; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-md); }
+  html.groot .mkagenda .mkdatum { display: flex; align-items: baseline; gap: 8px; min-width: 0; text-align: left; } html.groot .mkagenda .mkdatum span { margin: 0; font-size: 1rem; }
+  html.groot .mkslotdeel { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: center; }
+  html.groot .mkslotdeel .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; min-width: 240px; margin: 34px 0 0; }
+
+  /* ---- de pagina van de maker ---- */
+  html.groot .mkbalk { height: 0; } html.groot .mkbalk button { left: calc(var(--zij) - 10px); margin-top: 18px; }
+  html.groot .mktitel { height: 64px; padding-left: calc(var(--zij) + 50px); }
+  html.groot .makerpagina .foto { --hoog: clamp(430px, 100dvh - 300px, 560px); }
+  html.groot .fotokop.pagina { left: calc(var(--zij) + 50px); top: 27px; }
+  html.groot .mkopen { position: relative; z-index: 2; display: block; max-width: 40em; margin-top: -30px; }
+  html.groot .makerpagina .mkzegt { margin: 0 0 14px; font-size: 1.875rem; }
+  html.groot :is(.mkfilmdeel, .mkhuisdeel, .mkklasdeel) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; }
+  html.groot .mkfilmdeel { margin-top: 48px; } html.groot .mkfilmdeel > .mkbeeld { margin: 0; }
+  html.groot .mkfilmtekst { display: block; } html.groot .mkfilmkop { margin-top: 0; }
+  html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }   /* smalle kolom: onder elkaar, dan breekt er niets af */
+  html.groot .mkhuisdeel .skop { grid-column: 1 / -1; } html.groot .mkhuisdeel .mkdraait { margin: 0; }
+  html.groot .mkklasdeel { grid-template-rows: auto auto 1fr; margin-top: 60px; } html.groot .mkklasdeel:empty { display: none; }
+  html.groot .mkklasdeel > * { grid-column: 2; } html.groot .makerpagina .mkklasdeel .skop { margin-top: 0; }
+  html.groot .mkklasdeel .mkklas { grid-column: 1; grid-row: 1 / span 3; align-self: start; margin: 0; border-radius: var(--radius-md); }
+}
+
+@media (min-width: 700px) and (max-height: 440px) {
+  /* een telefoon op zijn kant: lager, zodat je ziet dat er een straat onder zit */
+  html.groot .foto, html.groot .makerpagina .foto { --hoog: 310px; }
+  html.groot .fotozegt { display: none; }
+}
+
+@media (min-width: 1100px) {
+  html.groot .foto { --hoog: clamp(430px, 100dvh - 410px, 640px); --nacht: calc(.52 * var(--hoog)); --lijn: 68px; }
+  html.groot .foto img { left: 52%; top: -5%; height: 119%; }
+  html.groot .foto .fotowaas + img { left: 56%; top: -16%; height: 132%; }
+  html.groot .fotozegt { top: 82px; width: min(330px, 28cqw); font-size: min(1.4375rem, 2.05cqw, .046 * var(--hoog)); }
+
+  /* drie kolommen: het huis, het beeld en de film. De pijlen staan onder de tekst van het huis. Alle huizen liggen in hetzelfde vak, ook de verborgen:
+     dan is het altijd even hoog, en blijven de pijlen en de rest van de pagina op hun plek als je langs de deuren loopt */
+  html.groot .huizen { padding-top: 44px; } html.groot .huizen > div:last-child { display: grid; }
+  html.groot .huis.huis { display: grid; grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr) minmax(0, 1.12fr); gap: 44px; }
+  html.groot .huis[hidden] { visibility: hidden; }
+  html.groot .huiswat { grid-column: 1; padding-bottom: 68px; } html.groot .huiswat:only-child { grid-column: 1 / 3; } html.groot .huiswat + .huisfilm { grid-column: 2 / -1; }
+  html.groot .pijlen { inset: auto auto 0 0; }
+  html.groot .huis .mkgroot { padding: 0; font-size: clamp(1.875rem, 2.78vw, 2.5rem); } html.groot .huis h3 { font-size: var(--tekst-2xl); }
+
+  html.groot .mkagenda { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* zeven gezichten of meer: een strook van rand tot rand (bij meer dan zeven rolt hij opzij). Bij minder blijven het losse kaartjes */
+  html.groot .mkmakers:has(figure:nth-child(7)) { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 7); gap: 0; padding: 0; }
+  html.groot .mkmakers:has(figure:nth-child(7)) :is(figure, img) { width: 100%; }
+  html.groot .mkmakers:has(figure:nth-child(7)) img { height: auto; aspect-ratio: 120 / 153; border-radius: 0; }
+  html.groot .mkmakers:has(figure:nth-child(7)) figcaption { padding: 0 12px; }
+
+  html.groot .makerpagina .foto { --hoog: clamp(430px, 100dvh - 380px, 640px); }
+  html.groot :is(.mkopen, .mkfilmdeel, .mkhuisdeel, .mkklasdeel) { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); column-gap: 56px; }
+  html.groot .mkopen { display: grid; align-items: end; max-width: none; }
+  html.groot .makerpagina .mkzegt { margin: 0; font-size: 2.25rem; line-height: 1.3; }
+  html.groot .mkfilmdeel { align-items: end; margin-top: 56px; } html.groot .mkfilmdeel .mkgroot { font-size: 3.5rem; } html.groot .mkfilmkop { display: block; }
+  html.groot .mkhuis { height: auto; min-height: 340px; aspect-ratio: 1.98; object-position: 50% 92%; }
+  html.groot .mkhuisdeel .mkdraait { display: block; align-self: end; }
+  html.groot .mkhuisdeel .mkdatum { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  html.groot .mkhuisdeel .mkdatum b { font-size: 4rem; line-height: .8; } html.groot .mkhuisdeel .mkdatum span { font-size: 1.125rem; }
+  html.groot .mkvragen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; }
+  html.groot .mkvragen li { padding-top: 18px; } html.groot .mkvragen .citaat { font-size: 1.375rem; }
+}
+
+/* met een muis: wijs je een huis aan, dan gaat het licht daar vast aan */
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  html.groot .straat .lamp:has(+ button:hover) { opacity: 1; }
+  html.groot button.foto:hover .fotokop > b { text-decoration: underline; text-underline-offset: 4px; }
+  html.groot .mkagenda button:hover img { filter: brightness(1.12); }
 }

@@ -1,5 +1,8 @@
 /* De nieuwe Ontdek: foto van de maker van de week, de filmstraat en het programma. De klassen met mk- deelt de makerpagina. */
 
+/* een groepje dat pas op een breed scherm iets doet (groot.css) */
+.mkdeel { display: contents; }
+
 /* foto: even hoog als breed × 1,49, met de titel en de naam erop. Onderaan loopt hij over in de lucht van de straat */
 .foto {
   position: relative; display: block; width: calc(100% + 2 * var(--zij)); margin: 0 calc(-1 * var(--zij)); aspect-ratio: 390 / 580; overflow: hidden;

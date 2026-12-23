@@ -2,13 +2,14 @@
 // dan komt er een balk met de naam (daarom niet openScherm, dat een vaste kop heeft).
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
+import { isGroot } from '../../core/groot.js';
 import { openSheet, closeSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { posterImg } from '../../ui/poster.js';
 import { bron } from './bron.js';
-import { bezit } from './agenda.js';
+import { bezit, bijElkaar } from './agenda.js';
 import { fotoHtml } from './foto.js';
 import { knoppen, naarBuiten, filmBeeld, dagTekst, tijdTekst, datumBlok, stuurIn } from './delen.js';
 import { zetKijk } from './straat-stand.js';
@@ -34,13 +35,13 @@ export function drawMaker(desc) {
   const d = bron().haal(), w = d.week, m = w.maker, f = m.film;
   openSheet(`<div class="mkbalk"><span class="mktitel" aria-hidden="true">${esc(m.naam)}</span><button data-act="back" aria-label="${t('ui.terug')}">${svg('back', 2.2)}</button></div>
   <div class="makerpagina"><div class="foto">${fotoHtml(w, { pagina: true })}</div>
-  <p class="citaat mkzegt">${esc(m.zegt)}</p>${w.over ? `<p class="zacht">${esc(w.over)}</p>` : ''}
-  ${filmBeeld(f)}<div class="mkfilmkop"><h2 class="mkgroot">${esc(f.titel)}</h2><span class="zacht">${t('ontdek.minuten', { n: f.min })}</span></div>${f.zin ? `<p class="mkzin">${esc(f.zin)}</p>` : ''}
-  ${knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}
-  ${huisDeel(w.huis)}
+  <div class="mkdeel mkopen"><p class="citaat mkzegt">${esc(isGroot() ? bijElkaar(m.zegt) : m.zegt)}</p>${w.over ? `<p class="zacht">${esc(w.over)}</p>` : ''}</div>
+  <div class="mkdeel mkfilmdeel">${filmBeeld(f)}<div class="mkdeel mkfilmtekst"><div class="mkfilmkop"><h2 class="mkgroot">${esc(f.titel)}</h2><span class="zacht">${t('ontdek.minuten', { n: f.min })}</span></div>${f.zin ? `<p class="mkzin">${esc(f.zin)}</p>` : ''}
+  ${knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}</div></div>
+  <div class="mkdeel mkhuisdeel">${huisDeel(w.huis)}</div>
   ${w.vragen.length ? `${sectieKop(esc(t(w.vragen.length === 3 ? 'ontdek.vragenAan' : 'ontdek.vragenKort', { naam: m.voornaam })))}<ul class="mkvragen">${w.vragen.map(vraag).join('')}</ul>` : ''}
-  ${klasDeel(d.klas)}
-  ${sectieKop(t('ontdek.jijMaandag'))}<p class="mkslot">${t('ontdek.jijMaandagSub')}</p>${stuurIn()}</div>`, { kaal: true, tabs: true });
+  <div class="mkdeel mkklasdeel">${klasDeel(d.klas)}</div>
+  <div class="mkdeel mkslotdeel">${sectieKop(t('ontdek.jijMaandag'))}<p class="mkslot">${t('ontdek.jijMaandagSub')}</p>${stuurIn()}</div></div>`, { kaal: true, tabs: true });
   zetKijk($('#panel')); zetPosters(); zetGezicht(desc, d.klas); zetBalk($('#panel'));
 }
 

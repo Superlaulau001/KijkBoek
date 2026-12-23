@@ -129,7 +129,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 ## Wat Laurens zelf moet doen
 
 - Makers en filmhuizen vragen, en hun **schriftelijke toestemming** bewaren. Om te starten: één maker en drie filmhuizen. Vraag het meteen voor de app én de website (stap 8 in [plan-website.md](plan-website.md)).
-- Per maker een staande foto van minstens 1170 bij 1740 pixels, met rust bovenin en onderin, want daar staat tekst.
+- Per maker een staande foto van minstens 1170 bij 1740 pixels, met het gezicht in het midden en rust bovenin en onderin, want daar staat tekst. Uitknippen hoeft niet: op een laptop vult de app de ruimte naast de foto zelf ([zo ziet dat eruit](ontwerp/website/foto/laptop-ontdek-foto.webp)).
 - Het programma van de filmhuizen en nieuwe makers invoeren, eerst in de tabeleditor van Supabase. Dit handwerk blijft terugkomen. Een beheerpagina in de app kan het later makkelijker maken.
 - ~~Een mailadres kiezen voor "Stuur je film in".~~ Gedaan (22 december 2026): hallo@fillem.nl. De knop zegt nog dat insturen binnenkort kan, tot dit gebouwd is.
 

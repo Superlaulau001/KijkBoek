@@ -17,6 +17,7 @@ Doel en sfeer van Ontdek: jonge en onbekende filmmakers en onbekendere filmhuize
 - [x] 1. De combinatie als schets op het canvas (22 december 2026, rij "Ontdek, A en B samen" bij Al gekozen)
 - [x] 2. Akkoord van Laurens (22 december 2026)
 - [ ] 3. Plan en bouw in de app: het plan staat in [plan-nieuw-ontdek.md](../../plan-nieuw-ontdek.md), stap 1 daarvan (voorbeeldversie) staat in de app
+- [x] 4. Tablet en laptop (de website): een eigen ontwerp, 'de avond valt', gekozen op 23 december 2026 en in de app sinds 13.20. Alles daarover staat in [website/README.md](../website/README.md#ontdek-a). Het portret staat er scherper in: `m-omslag-groot`, uit `teken/render.mjs`
 
 ## Zo is stap 1 gemaakt
 

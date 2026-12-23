@@ -177,6 +177,84 @@ proef('Het venster smaller of breder maken terwijl je typt (of je tablet draaien
   }
 });
 
+/** Ontdek: [bij welk huis sta je, bij welk huis brandt het licht] */
+const HUIS = `return ['.huis','.lamp'].map(k=>[...document.querySelectorAll('#v-ontdek '+k)].findIndex(e=>k==='.huis'?!e.hidden:e.classList.contains('aan')))`;
+const bijHuis = async (t, wat, i) => { await tot(t, wat, HUIS, [i, i]); await t.ev(`const s=$('#v-ontdek .straat');for(let i=0,was=-1;i<30&&was!==s.scrollLeft;i++){was=s.scrollLeft;await w(90)}`) };   // en de straat staat weer stil
+const naarOntdek = async t => { await klik(t, '#tabs [data-tab="ontdek"]:not(.merk)'); await bijHuis(t, 'de straat, bij huis 1', 1) };
+/** Rollen met een muiswiel of trackpad, met de muis op de straat. */
+const rolStraat = async (t, deltaX, deltaY = 0) => { const [x, y] = await t.ev(`const r=$('#v-ontdek .straat').getBoundingClientRect();return [r.left+r.width/2,Math.min(innerHeight-20,r.top+200)]`); await muis(t, 'mouseWheel', x, y, { deltaX, deltaY }); await sleep(450) };
+
+proef('Ontdek: elk huis, de pijlen en het programma brengen je naar de goede deur, en de rest van de pagina blijft staan', 'laptop', async ({ A }) => {
+  await naarOntdek(A); const plekken = `const a=$('#v-ontdek').getBoundingClientRect().top;return ['.pijlen','.mkagenda'].map(k=>Math.round($('#v-ontdek '+k).getBoundingClientRect().top-a))`, voor = await A.ev(plekken);
+  for (const i of [0, 1, 2, 3, 4, 5, 6]) { await klik(A, `[data-straat="${i}"]`); await bijHuis(A, `huis ${i}`, i); gelijk(`bij huis ${i} staan de pijlen en het programma op hun plek`, await A.ev(plekken), voor) }
+  gelijk('de laatste deur: verder kan niet', await A.ev(`return $('[data-straat-stap="1"]').getAttribute('aria-disabled')`), 'true'); await klik(A, '[data-straat-stap="-1"]'); await bijHuis(A, 'een deur terug', 5);
+  await klik(A, '[data-agenda-huis="2"]'); await bijHuis(A, 'uit het programma', 2); await sleep(400); klopt('de straat is in beeld', await A.ev(`const r=$('#v-ontdek .straat').getBoundingClientRect();return r.top>=-2&&r.top<innerHeight/2`));
+});
+
+proef('Ontdek met het toetsenbord: met Tab langs de deuren blijft het licht waar het was, Enter kiest', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await A.ev(`$('#v-ontdek .foto').focus()`); const hier = `return document.activeElement.dataset.straat??null`;
+  for (const i of [0, 1, 2, 3, 4, 5]) { await toets(A, 'Tab'); await sleep(150); gelijk('Tab', await A.ev(hier), String(i)); gelijk('nog steeds bij huis 1', await A.ev(HUIS), [1, 1]) }
+  klopt('de deur is in beeld', await A.ev(`const r=document.activeElement.getBoundingClientRect();return r.left>=$('#v-ontdek').getBoundingClientRect().left-1&&r.right<=innerWidth+1`)); await toets(A, 'Enter'); await bijHuis(A, 'Enter: naar huis 5', 5);
+});
+
+proef('Ontdek met een trackpad: een tikje of naar beneden rollen kiest niets, doorrollen brengt je langs elk huis', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await rolStraat(A, 0, 240); klopt('de pagina rolt', await A.ev(`return $('#scroller').scrollTop>100`)); gelijk('naar beneden: zelfde huis', await A.ev(HUIS), [1, 1]);
+  await rolStraat(A, 30); gelijk('een tikje opzij: zelfde huis', await A.ev(HUIS), [1, 1]); const langs = new Set([1]);
+  for (let i = 0; i < 14; i++) { await rolStraat(A, 80); langs.add((await A.ev(HUIS))[0]) } gelijk('langs alle deuren', [...langs], [1, 2, 3, 4, 5, 6]); await rolStraat(A, -3000); await bijHuis(A, 'helemaal terug', 0);
+});
+
+for (const m of ['laptop', 'telefoon']) proef(`Ontdek op een ${m}: komen er filmgegevens binnen terwijl je langs de straat loopt, dan blijft hij staan`, m, async ({ A }) => {
+  const opnieuw = `(await import('/src/core/shell.js')).render();await w(120)`, rol = `return Math.round($('#v-ontdek .straat').scrollLeft)`; await naarOntdek(A);
+  for (const px of [40, 90, 260]) {
+    await A.ev(`const s=$('#v-ontdek .straat');s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));s.scrollLeft+=${px};await w(200)`); const voor = await A.ev(rol), huis = await A.ev(HUIS); await A.ev(opnieuw);
+    gelijk(`${px} punten verder: zelfde plek en zelfde huis`, [await A.ev(rol), await A.ev(HUIS)], [voor, huis]);
+  }
+});
+
+proef('Ontdek op een heel breed scherm: de straat staat in het midden, en elke deur doet het', 'groot', async ({ A }) => {
+  await naarOntdek(A); await klik(A, '[data-straat="2"]'); await bijHuis(A, 'huis 2', 2); await sleep(700); await rolStraat(A, 100); klopt('naar rechts rollen: nooit naar links', (await A.ev(HUIS))[0] >= 2);
+  await A.doe('Emulation.setDeviceMetricsOverride', { width: 2560, height: 1300, deviceScaleFactor: 1, mobile: false }); await sleep(400);
+  gelijk('in het midden, niets te rollen', await A.ev(`const s=$('#v-ontdek .straat'),d=s.firstElementChild.getBoundingClientRect(),r=s.getBoundingClientRect();return [Math.abs((d.left-r.left)-(r.right-d.right))<2,s.scrollWidth<=s.clientWidth]`), [true, true]);
+  for (const i of [6, 0]) { await klik(A, `[data-straat="${i}"]`); await bijHuis(A, `huis ${i}`, i) }
+});
+
+proef('Ontdek: maak je het venster breder of smaller, dan blijf je bij hetzelfde huis', 'laptop', async ({ A }) => {
+  await naarOntdek(A); await klik(A, '[data-agenda-huis="5"]'); await bijHuis(A, 'huis 5', 5); await sleep(700);
+  for (const width of [1110, 1690, 1180, 1500]) { await A.doe('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(350); gelijk(`op ${width} breed`, await A.ev(HUIS), [5, 5]);
+    klopt(`de deur is op ${width} in beeld`, await A.ev(`const r=$('[data-straat="5"]').getBoundingClientRect();return r.left>=$('#v-ontdek').getBoundingClientRect().left-60&&r.right<=innerWidth+1`)) }
+});
+
+proef('Ontdek: van een laptop naar een telefoon en terug krijg je steeds het goede titelbeeld', 'laptop', async ({ A }) => {
+  const beeld = bak => `const f=$('${bak} .foto'),r=f.getBoundingClientRect();return [!!f.querySelector('.fotozegt'),/groot/.test(f.querySelector('img:last-of-type').src),getComputedStyle(f.querySelector('br')).display!=='none',Math.abs(r.height/r.width-580/390)<.01]`;
+  await naarOntdek(A); await tot(A, 'laptop: breed beeld met citaat', beeld('#v-ontdek'), [true, true, false, false]); await maat(A, 'telefoon'); await tot(A, 'telefoon: staande foto', beeld('#v-ontdek'), [false, false, true, true]);
+  await klik(A, '#v-ontdek .foto'); await tot(A, 'de makerpagina op een telefoon', beeld('#panel'), [false, false, true, true]); await maat(A, 'tablet'); await tot(A, 'op een tablet', beeld('#panel'), [false, true, false, false]);
+  await toets(A, 'Escape'); await tot(A, 'en Ontdek erachter ook', `return $('#sheet').hidden`, true); await tot(A, 'tablet: breed beeld', beeld('#v-ontdek'), [true, true, false, false]);
+});
+
+/** Profiel: [welk onderdeel, waar de knoppen beginnen, waar de streep eronder is, waar de foto ophoudt, hoe ver het scherm gerold is] */
+const KOP = `const r=s=>$(s).getBoundingClientRect(),b=r('.pbalk');return [$('.ptabs [aria-selected="true"]').dataset.cv,...[b.top,b.bottom,r('.pbeeld').bottom,$('#scroller').scrollTop].map(Math.round)]`;
+/** De balk op Profiel op de foto, zonder letters. Geeft per knop [het lichtste punt eronder tegen zijn eigen kleur], als laatste de streep van het gekozen onderdeel, en of de balk één donkere kleur is. */
+async function meetBalk(t) {
+  const vakken = await t.ev(`const L=[...document.querySelectorAll('.pbalk button')].map(b=>{const s=b.querySelector('svg'),g=document.createRange();g.selectNodeContents(b);const r=(s||g).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,getComputedStyle(b).color]}),a=$('.pbalk [aria-selected="true"]'),q=a.getBoundingClientRect();
+    document.head.insertAdjacentHTML('beforeend','<style id="leeg">.pbalk button{color:transparent!important}</style>');return [...L,[q.right+2,q.bottom-3,q.right+12,q.bottom,getComputedStyle(a).borderBottomColor]].map(v=>[...v.slice(0,4).map(Math.round),...v[4].match(/\\d+/g).map(Number)])`), { data } = await t.doe('Page.captureScreenshot', { format: 'png' });
+  return t.ev(`$('#leeg').remove();const i=await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'),q=>q.charCodeAt(0))])),x=Object.assign(document.createElement('canvas'),{width:i.width,height:i.height}).getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
+    const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b)+.05,s=i.width/innerWidth,punten=(x0,y0,x1,y1)=>{const d=x.getImageData(x0*s,y0*s,(x1-x0)*s,(y1-y0)*s).data,uit=[];for(let p=0;p<d.length;p+=4)uit.push([d[p],d[p+1],d[p+2]]);return uit};
+    const b=$('.pbalk').getBoundingClientRect(),dicht=punten(Math.ceil(b.left),Math.round(b.top),Math.floor(b.right),Math.round(b.top)+45).every(k=>k.join()==='5,10,46');
+    return {contrast:${JSON.stringify(vakken)}.map(([x0,y0,x1,y1,...k])=>+(L(...k)/Math.max(...punten(x0,y0,x1,y1).map(p=>L(...p)))).toFixed(2)),dicht}`);
+}
+proef('Profiel: de foto loopt door tot de streep onder de knoppen, en gerold staat de balk dicht bovenaan', 'laptop', async ({ A }) => {
+  const wit = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#fff"/></svg>'), rol = y => A.ev(`$('#scroller').scrollTop=${y};await w(150)`);
+  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'de foto houdt op bij de streep', KOP, ['profiel', 320, 375, 375, 0]);
+  await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'een klik op een knop in de foto: niets verspringt', KOP, ['films', 320, 375, 375, 0]);
+  await rol(700); await tot(A, 'gerold: de balk staat bovenaan', KOP, ['films', 0, 55, -325, 700]); klopt('er schijnt geen film door de balk heen', (await meetBalk(A)).dicht);
+  await klik(A, '.ptabs [data-cv="dagboek"]'); await tot(A, 'een ander onderdeel begint onder de balk', KOP, ['dagboek', 0, 55, 55, 320]); await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'en terug sta je waar je was', KOP, ['films', 0, 55, -325, 700]);
+  for (const m of ['laptop', 'tablet']) {
+    await maat(A, m); await rol(0); await tot(A, m + ': de foto houdt op bij de streep', KOP, ['films', 320, 375, 375, 0]); await A.ev(`$('.pbeeld img').src=${JSON.stringify(wit)};await w(400)`);
+    const { contrast } = await meetBalk(A), streep = contrast.pop(); klopt(m + ': de knoppen zijn leesbaar op een witte foto (4,5)', contrast.length === 6 && contrast.every(c => c >= 4.5), contrast); klopt(m + ': de streep van het onderdeel is te zien (3)', streep >= 3, streep);
+  }
+  for (const [width, height, boven] of [[390, 844, 318], [844, 390, 250]]) { await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }); await sleep(250); await tot(A, `op een telefoon (${width} breed) houdt de foto op boven de knoppen`, KOP, ['films', boven, boven + 55, boven, 0]); klopt('en is de balk dicht', (await meetBalk(A)).dicht) }
+});
+
 proef('Op een telefoon verandert er niets', 'telefoon', async ({ A }) => {
   gelijk('menu onderaan, zonder namen', await A.ev(`const r=$('#tabs').getBoundingClientRect();return [Math.round(r.bottom),r.width,getComputedStyle($('.merk')).display,getComputedStyle($('#tabs [data-tab="profiel"] span')).display,$('#tabs').nextElementSibling.id]`), [844, 390, 'none', 'none', 'swipe']);
   await A.ev(`click('#tabs [data-tab="sociaal"]:not(.merk)');await w(200);click('[data-soc="chat"]');await w(200)`); klopt('geen lege kolom', await A.ev(`return !$('.vkies')`)); await A.ev(`click('[data-gesprek="milan"]');await w(400)`);

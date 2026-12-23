@@ -22,7 +22,7 @@ export function haal(vandaag = appDay()) {
   const w = demo.week, k = demo.klas;
   return {
     straat: { donker: beeld('s-uit'), leeg }, huizen, makers: Object.keys(demo.makers).map(maker),
-    week: { maker: maker(w.maker), omslag: beeld('m-omslag'), over: zeg(w.over), huis: huizen.find(h => h.maker.id === w.maker),
+    week: { maker: maker(w.maker), omslag: beeld('m-omslag'), omslagGroot: beeld('m-omslag-groot'), over: zeg(w.over), huis: huizen.find(h => h.maker.id === w.maker),
       vragen: w.vragen.map(q => ({ vraag: zeg(q.v), antwoord: zeg(q.a), beeld: q.beeld ? beeld(q.beeld) : '', alt: q.alt || '' })) },
     klas: { jaar: +vandaag.slice(0, 4), foto: beeld('m-klas'), kop: zeg(k.kop), mensen: k.mensen.map(p => ({ ...p, zin: zeg(p.zin) })) }
   };
