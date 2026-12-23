@@ -18,11 +18,13 @@ public struct CapacitorView: UIViewControllerRepresentable {
 final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandler {
     private var opstartscherm: UIView?
     private var laden: NSKeyValueObservation?
+    private var vangnet: DispatchWorkItem?
 
     override func viewDidLoad() {
         webView?.configuration.userContentController.add(self, name: "opening")
         houdVast(zacht: false)   // het opstartscherm van iOS staat er al: precies hetzelfde, dus meteen
         super.viewDidLoad()      // begint met laden
+        NotificationCenter.default.addObserver(self, selector: #selector(weerVoor), name: UIApplication.didBecomeActiveNotification, object: nil)
         laden = webView?.observe(\.isLoading, options: [.new]) { [weak self] _, stand in
             if stand.newValue == true { self?.houdVast(zacht: true) }
         }
@@ -38,10 +40,22 @@ final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandl
         webView.addSubview(scherm)
         opstartscherm = scherm
         if zacht { UIView.animate(withDuration: 0.15) { scherm.alpha = 1 } }
-        // vangnet: meldt de pagina zich nooit, dan mag dit scherm de app niet blijven bedekken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self, weak scherm] in
-            if let scherm, scherm === self?.opstartscherm { self?.laatLos() }
+        startVangnet()
+    }
+
+    /// Vangnet: meldt de pagina zich nooit, dan mag dit scherm de app niet blijven bedekken. Telt alleen als de app voor staat: op de
+    /// achtergrond laadt de pagina niet, en dan was dit scherm bij het terugkomen al weg terwijl er nog niets getekend was.
+    private func startVangnet() {
+        vangnet?.cancel()
+        let werk = DispatchWorkItem { [weak self] in
+            if UIApplication.shared.applicationState == .active { self?.laatLos() }
         }
+        vangnet = werk
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: werk)
+    }
+
+    @objc private func weerVoor() {
+        if opstartscherm != nil { startVangnet() }
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -51,6 +65,7 @@ final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandl
     private func laatLos() {
         guard let scherm = opstartscherm else { return }
         opstartscherm = nil
+        vangnet?.cancel()
         UIView.animate(withDuration: 0.15, animations: { scherm.alpha = 0 }, completion: { _ in scherm.removeFromSuperview() })
     }
 }

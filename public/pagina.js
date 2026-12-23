@@ -12,4 +12,5 @@ zet(start);
 document.querySelectorAll('[data-zet]').forEach(function(b){b.addEventListener('click',function(){zet(b.dataset.zet)})});
 if(!document.querySelector('.vul'))document.getElementById('concept').remove();
 // binnen het inlogscherm staat deze pagina in een kader: daar hoort de naam geen link te zijn, anders opent de hele app in dat kader
-if(window.top!==window)document.querySelector('.merk').removeAttribute('href');
+// (en het kader begint al onder de statusbalk: die ruimte dus niet nog een keer)
+if(window.top!==window){document.querySelector('.merk').removeAttribute('href');document.querySelector('main').style.paddingTop='28px'}
