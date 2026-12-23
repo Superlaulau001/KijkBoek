@@ -58,6 +58,8 @@ export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'NSPhotoLibraryAddUsageDescription', `<string>${esc(FOTOS.nl(naam))}</string>`);
   xml = sleutel(xml, 'UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');   // op het opstartscherm; daarna: plugins in pasConfigAan
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
+  // Verklaring aan Apple (akkoord van Laurens, 24 december 2026): alleen gewone https, geen eigen versleuteling. Komt die er ooit bij, dan moet dit weg
+  xml = sleutel(xml, 'ITSAppUsesNonExemptEncryption', '<false/>');
   // iOS 16+ draait alleen op 64-bit toestellen; Capacitors sjabloon zegt nog armv7 (32-bit)
   xml = sleutel(xml, 'UIRequiredDeviceCapabilities', '<array>\n\t\t<string>arm64</string>\n\t</array>');
   return sleutel(xml, 'UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');

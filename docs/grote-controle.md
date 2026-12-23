@@ -27,6 +27,17 @@ In deze volgorde. Bij elke stap vraag ik het je eerst.
 
 ## Jouw keuzes
 
+**Gekozen door Laurens op 24 december 2026:**
+
+- **1:** ja, staat aan sinds migratie 32 op beide projecten.
+- **2:** de Ontdek-tab verbergen in de App Store-versie zolang er geen echte makers zijn. In de testversie blijft hij staan. Laurens wil makers straks heel makkelijk kunnen toevoegen, en in de testversie echte foto's van bekende filmmakers met hun bekendste films.
+- **3:** nee, geen vaste lijstknop.
+- **4:** later.
+- **8:** beslissen vóór Vrienden live gaat.
+- **10:** A, een eigen kopie elke nacht. Vóór de lancering stapt hij over op Supabase Pro. Laurens wil hiervoor niets in het privacybeleid. Let op: bewaren we in de tussentijd gegevens van testers bij Cloudflare, dan moet dat er wel in staan.
+- **11 en 12:** ja, gedaan.
+- **5, 6, 7 en 9:** niet besproken, het advies hieronder geldt.
+
 | | Keuze | Mijn advies |
 | --- | --- | --- |
 | 1 | **Nooit bevestigde accounts na 14 dagen weg** (migratie 32). Alleen als er nooit mee is ingelogd en er niets bij hoort. | Ja. Je mag gegevens niet langer bewaren dan nodig. Het staat al zo in het privacybeleid; wil je het niet, dan moet die zin eruit. |

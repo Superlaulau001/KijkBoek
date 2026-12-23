@@ -48,7 +48,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - ~~`films.json` heeft originele titels~~ Vervallen: films.json is weg (deel C3), zoeken gaat via de server met Engelse titels.
 - ~~Fase 1: `films.json` vervangen door zoeken via de server~~ Gedaan (deel C, 11 december).
 - ~~De Edge Function voor TMDB (fase 1) krijgt een centrale cache: die moet dezelfde 6-maandenregel volgen (`at` per record, verversen/weg na 180 dagen, net als `core/tmdb/bewaar.js`).~~ Gedaan: `tmdb_cache`, met de ophaaldatum van de server (`_at`).
-- iOS, vóór de App Store: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), anders vraagt App Store Connect het bij elke upload. Het is een verklaring aan Apple, dus Laurens beslist. En een privacy manifest (`PrivacyInfo.xcprivacy`) ontbreekt nog: nagaan welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide laten zetten door `tools/ios-native.mjs`.
+- iOS, vóór de App Store: `ITSAppUsesNonExemptEncryption = false` staat er sinds 24 december 2026 in (akkoord van Laurens). Nog te doen: een privacy manifest (`PrivacyInfo.xcprivacy`) ontbreekt nog: nagaan welke 'required reason'-API's Capacitor en de plugins gebruiken. Laten zetten door `tools/ios-native.mjs`.
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
 - Gebruiksvoorwaarden: het concept staat klaar (`public/voorwaarden.html`, 23 december 2026). Nog te doen: laten nalezen, en datum en adres invullen.
@@ -265,5 +265,4 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - ~~Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel.~~ Opgelost (22 december, 13.4): de server bewaart geen titels, en de app vulde ze alleen in als hij de film nog moest ophalen. Nu ook na elke sync en bij het openen (`vulTitels` in `core/tmdb/meta.js`), en schermen gebruiken `titelVan` uit `core/films.js`.
 - ~~Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.~~ Gedaan (`genreNaam` in `features/zoeken/filters.js`).
 - ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
-- Niet meer in gebruik, mag weg na akkoord van Laurens: `src/core/rating-color.js` met test en `--cijfer-*`, `src/ui/filmcard.js` en `src/ui/shelf.js`.
-- Niet meer in gebruik sinds de Kleurbanen (23 december, 13.23), mag weg na akkoord van Laurens: de klassenfoto `src/features/ontdek/demo/beeld/m-klas.webp`.
+- Niet meer in gebruik, mag weg na akkoord van Laurens: de kleuren `--cijfer-*` in `tokens.css`. (`rating-color.js`, `filmcard.js`, `shelf.js` en de klassenfoto zijn weg sinds 24 december 2026.)

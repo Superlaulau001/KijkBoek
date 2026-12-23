@@ -52,7 +52,7 @@ Gedeelde gegevens lopen via `core/gedeeld` (ophalen; alleen chat live via Supaba
 | Reviews van andere gebruikers. Afgesproken volgorde in de sheet: eerst reviews van gebruikers van de app (jouw eigen bovenaan, dan anderen), daarna die van TMDB. De bronnenlijst staat al klaar (`film/reviewbronnen.js`: eigen → gebruikers → tmdb) | `features/film`, tabel reviews, moderatie |
 | Chat 1-op-1: realtime berichten, gelezen-status, typ-indicator | `features/chat`, `core/gedeeld` (berichten live via Broadcast, 'typt…'), flag `chat` |
 | Groepen: maken/beheren, beheerders, leden uitnodigen (ook via link), verlaten | `features/groepen`, router-route `groep-uitnodiging`, flag `groepen` |
-| Films delen in chat als kaart (direct openen, op kijklijst zetten) | `ui/filmcard`, `navigate('film', {id})`, `store.films` voor de kijklijst |
+| Films delen in chat als kaart (direct openen, op kijklijst zetten) | `navigate('film', {id})`, `store.films` voor de kijklijst |
 | Pushmeldingen: bericht, vriendschapsverzoek, groepsuitnodiging | `@capacitor/push-notifications` (dan pas installeren), `core/push`, Edge Function die verstuurt, tik → router-route, flag `push`. Vraagt een Apple Developer-account en APNs-sleutel. |
 | Melden, blokkeren, woordfilter (App Store-richtlijn 1.2) | `core/moderatie` (gedeeld door chat, groepen, reviews), tabellen reports/blocks; blokkeren ook in RLS |
 | Chatberichten: bewaartermijn vastleggen, verwijderen bij account verwijderen | migratie (cascade/cron); `privacy.html` bijwerken (berichten, vriendschappen, pushtokens) |
