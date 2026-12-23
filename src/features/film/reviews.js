@@ -98,6 +98,7 @@ export function drawReviews(desc) {
   openScherm(head, `<div class="revs${fade ? ' fade' : ''}">${items}${laden ? skelet(2) : ''}</div>
     ${g && g.fout ? `<p class="small">${t('reviews.onderFilmFout')}</p>` : ''}
     ${st && st.err ? `<p class="small" role="status">${t('film.revFout')}</p>` : ''}
+    ${desc.mis ? `<div class="acts">${button({ label: t('ui.opnieuwProberen'), act: 'revnog' })}</div>` : ''}
     ${st && st.page < st.pages ? `<button class="more" id="revmore" data-act="revmore" data-id="${id}">${t('film.revMeer')}</button>` : ''}
     ${tmdbItems.length ? `<p class="small">${t('film.revBron')}</p>` : ''}`, { smal: true });
   // "Lees verder" alleen tonen als de tekst echt is ingekort

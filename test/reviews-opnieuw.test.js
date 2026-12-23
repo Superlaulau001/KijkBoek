@@ -33,6 +33,12 @@ test('laden mislukt: er staat een knop, en die probeert het opnieuw', async () =
   kapot = false; dispatch('revnog'); await tot(gelukt, 'de reviews'); assert.ok(!mislukt());
 });
 
+test('staat je eigen review er al, dan ook een knop voor de rest', async () => {
+  kapot = true; show({ k: 'reviews', id: 9, t: 'Film 9', eigen: [{ r: 80, d: '2026-01-01', rev: 'Van mij' }] }); await tot(mislukt, 'de melding');
+  assert.match(beeld(), /Jouw review/); assert.match(beeld(), /data-act="revnog"/);
+  kapot = false; dispatch('revnog'); await tot(gelukt, 'de reviews'); assert.match(beeld(), /Jouw review/); assert.doesNotMatch(beeld(), /data-act="revnog"/);
+});
+
 test('internet terug, of terug in de app: het laadt vanzelf, maar alleen als het nodig is', async () => {
   for (const [id, weg, terug] of [[2, 'offline', 'online'], [3, 'verborgen', 'visible']]) {
     kapot = true; open(id); await tot(mislukt, 'de melding'); kapot = false;
