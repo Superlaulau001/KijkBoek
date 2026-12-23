@@ -39,14 +39,14 @@ Zet per regel een kruisje, of zeg het me gewoon.
 
 ## Ontdek: A
 
-**Laurens koos A op 23 december 2026.** Het zit in de app sinds versie 13.20, voor tablet en laptop. Foto's uit de app staan bij [Per scherm](#ontdek). B en C staan hier nog om te vergelijken; die zijn nooit gebouwd. Op je telefoon en in de iOS-app is Ontdek tot op de beeldpunt gelijk gebleven.
+**Laurens koos A op 23 december 2026.** Het zit in de app sinds versie 13.20, voor tablet en laptop. De foto's van A komen uit de app; meer staat er bij [Per scherm](#ontdek). B en C staan hier nog om te vergelijken; die zijn nooit gebouwd. Op je telefoon en in de iOS-app is Ontdek tot op de beeldpunt gelijk gebleven.
 
 | A: de avond valt (gekozen) | B: het portret blijft staan (niet gekozen) | C: één straat (niet gekozen) |
 | --- | --- | --- |
-| ![Ontdek A op een laptop](foto/laptop-ontdek-a.webp) | ![Ontdek B op een laptop](foto/laptop-ontdek-b.webp) | ![Ontdek C op een laptop](foto/laptop-ontdek-c.webp) |
-| ![Ontdek A op een tablet](foto/tablet-ontdek-a.webp) | ![Ontdek B op een tablet](foto/tablet-ontdek-b.webp) | ![Ontdek C op een tablet](foto/tablet-ontdek-c.webp) |
-| ![De maker in A op een laptop](foto/laptop-maker-a.webp) | ![De maker in B op een laptop](foto/laptop-maker-b.webp) | ![De maker in C op een laptop](foto/laptop-maker-c.webp) |
-| ![De maker in A op een tablet](foto/tablet-maker-a.webp) | ![De maker in B op een tablet](foto/tablet-maker-b.webp) | ![De maker in C op een tablet](foto/tablet-maker-c.webp) |
+| ![Ontdek A op een laptop](foto/laptop-ontdek.webp) | ![Ontdek B op een laptop](foto/laptop-ontdek-b.webp) | ![Ontdek C op een laptop](foto/laptop-ontdek-c.webp) |
+| ![Ontdek A op een tablet](foto/tablet-ontdek.webp) | ![Ontdek B op een tablet](foto/tablet-ontdek-b.webp) | ![Ontdek C op een tablet](foto/tablet-ontdek-c.webp) |
+| ![De maker in A op een laptop](foto/laptop-maker.webp) | ![De maker in B op een laptop](foto/laptop-maker-b.webp) | ![De maker in C op een laptop](foto/laptop-maker-c.webp) |
+| ![De maker in A op een tablet](foto/tablet-maker.webp) | ![De maker in B op een tablet](foto/tablet-maker-b.webp) | ![De maker in C op een tablet](foto/tablet-maker-c.webp) |
 | Eén groot titelbeeld: een avondlucht, het portret en de naam over de volle breedte. Daaronder loop je de straat in. | Zoals een tijdschrift. Links staat het portret, en op een laptop blijft dat staan terwijl je rechts verder rolt. | De maker van de week is een muurschildering op het eerste huis. Daarnaast staan de filmhuizen, op volgorde van datum. |
 | **Sterk:** de maker krijgt de meeste aandacht. | **Sterk:** maker, straat en film staan op een laptop samen in beeld. | **Sterk:** maker en filmhuizen horen bij elkaar. Wat vanavond draait staat vooraan. |
 | **Minder:** de film zie je pas als je verder rolt, en een echte foto moest uitgeknipt worden. Dat laatste is opgelost, zie hieronder. | **Minder:** het verrast het minst, en op een tablet past er maar één filmhuis in beeld. | **Minder:** het meeste werk, en elk nieuw filmhuis heeft een losse tekening nodig. |
@@ -69,11 +69,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 
 **Zelf doorheen klikken:** start `npm run dev` en open `http://localhost:5173/ontdek` in een breed venster. Inloggen hoeft niet.
 
-**B en C nog eens zien:** stop eerst je testserver en start dan een van de twee. Voor B verander je alleen de letter. De bestanden staan in [ontdek-proef](ontdek-proef); ze gaan weg zodra Laurens dat goedvindt.
-
-```bash
-ONTWERP=c npx vite --config docs/ontwerp/website/ontdek-proef/proef.vite.mjs
-```
+**De proefbestanden van A, B en C** zijn weg, met akkoord van Laurens (23 december 2026). Ze staan nog in de git-geschiedenis, in commit `8eff30c`.
 
 ## Rondkijken zonder account
 

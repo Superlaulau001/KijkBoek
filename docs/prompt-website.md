@@ -45,7 +45,7 @@ Bijvoorbeeld: iets veranderen aan Ontdek op een laptop, het testadres online zet
 - Geen handwerk per week: een echte foto wordt niet uitgeknipt, de app vult de ruimte ernaast zelf.
 - Het werk aan echte inhoud ([plan-nieuw-ontdek.md](plan-nieuw-ontdek.md), 'Hier verder') blijft stilliggen.
 
-**De proef:** `ontwerp/website/ontdek-proef/` bevat nog de drie ontwerpen als losse bestanden. Niets in de app gebruikt ze. Aan Laurens is gevraagd of ze weg mogen.
+**De proefbestanden** van A, B en C zijn weg, met akkoord van Laurens. Ze staan nog in de git-geschiedenis, in commit `8eff30c`.
 
 ## Testen
 
@@ -64,7 +64,6 @@ Uitleg: [tools/rooktest/README.md](../tools/rooktest/README.md).
 Niet zelf doen, wel noemen als het aan de beurt is:
 
 - [ ] Ontdek op een laptop en een tablet in de app bekijken: is het zo goed?
-- [ ] Ja of nee voor het weghalen van de proefbestanden van Ontdek (`ontwerp/website/ontdek-proef/` en de foto's die op `-a` eindigen).
 - [ ] Ja voor de functie `tmdb` opnieuw online (testproject, dan echt project). Er verandert één regel: `fillem.nl` en `test.fillem.nl` erbij, GitHub Pages eruit. Zonder dit vind je op de website geen films.
 - [ ] De stappen bij Cloudflare: [website/README.md](../website/README.md), vanaf 2. Eerst het slot, dan de app.
 - [ ] Ja voor het weghalen van `.github/workflows/pages.yml`.
