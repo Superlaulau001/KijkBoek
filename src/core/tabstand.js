@@ -16,12 +16,20 @@ export function besluit(stand, nu = Date.now()) {
 /** Sleutel voor een horizontale rij: plek + de kop erboven, zodat een rij die verschoven is niet de plek van een andere krijgt. */
 const rijSleutel = (el, i) => i + '|' + ((el.previousElementSibling && el.previousElementSibling.textContent) || '').trim().slice(0, 40);
 
-/** Onthoud de stand van een tab op het moment dat je hem verlaat. */
-export function bewaarStand(id, scroller, sectie, nu = Date.now()) {
-  if (!id || !scroller) return;
+/** Hoe ver de horizontale rijen in een stuk pagina opzij geschoven zijn: {sleutel: scrollLeft}. */
+export function rijStanden(sectie) {
   const rijen = {};
   if (sectie) sectie.querySelectorAll('.hscroll').forEach((el, i) => { if (el.scrollLeft > 0) rijen[rijSleutel(el, i)] = el.scrollLeft });
-  standen.set(id, { y: scroller.scrollTop, rijen, weg: nu });
+  return rijen;
+}
+/** Zet ze terug, nadat dat stuk opnieuw getekend is (een nieuwe rij begint anders weer vooraan). */
+export function zetRijen(rijen, sectie) {
+  if (sectie) sectie.querySelectorAll('.hscroll').forEach((el, i) => { const x = rijen[rijSleutel(el, i)]; if (x && Math.abs(el.scrollLeft - x) > 1) el.scrollLeft = x });
+}
+
+/** Onthoud de stand van een tab op het moment dat je hem verlaat. */
+export function bewaarStand(id, scroller, sectie, nu = Date.now()) {
+  if (id && scroller) standen.set(id, { y: scroller.scrollTop, rijen: rijStanden(sectie), weg: nu });
 }
 
 /** De bewaarde stand van een tab (of undefined). */
@@ -31,7 +39,4 @@ export const standVan = id => standen.get(id);
 export const vergeetStand = id => { standen.delete(id) };
 
 /** Zet de horizontale rijen van een tab terug (de verticale plek doet shell.js met stopScroll). */
-export function herstelRijen(stand, sectie) {
-  if (!stand || !sectie) return;
-  sectie.querySelectorAll('.hscroll').forEach((el, i) => { const x = stand.rijen[rijSleutel(el, i)]; if (x) el.scrollLeft = x });
-}
+export const herstelRijen = (stand, sectie) => { if (stand) zetRijen(stand.rijen, sectie) };

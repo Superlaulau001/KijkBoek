@@ -34,7 +34,8 @@ function strookCel(it) {
 const lijstKaart = L => `<button class="lkaart" data-list="${esc(L.id)}"><span class="lstrook">${[0, 1, 2].map(i => strookCel(L.items[i])).join('')}</span><b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
 /** Je lijsten, twee naast elkaar (Profiel). max = hooguit zoveel. */
 export const listsGrid = (max = Infinity) => (lists().length ? `<div class="lgrid">${lists().slice(0, max).map(lijstKaart).join('')}</div>` : `<p class="puitleg">${t('lijsten.geen')}</p>`);
-export function focusLn() { const el = $('#ln'); if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) {} } }
+/** preventScroll: het venster staat dan nog onder het scherm, en WebKit schoof er de hele app voor omhoog. */
+export function focusLn() { const el = $('#ln'); if (el) { el.focus({ preventScroll: true }); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) {} } }
 const lnewHtml = (val, btn) => `<div class="lnew"><input class="field" id="ln" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="${t('lijsten.naamLabel')}" value="${esc(val || '')}" aria-label="${t('lijsten.naamLabel')}"><button class="btn pri" data-act="lsave">${btn}</button></div>`;
 
 /* sheet: film in een of meer lijsten zetten */
@@ -58,7 +59,7 @@ export function drawList(desc) {
   const kaart = it => {
     const d = S.docs.get(keyOf(it.id)), m = META.get(it.id);
     let c = card4(it.id, itemTitle(it), d && d.logs.length ? d.rating : null, !!(d && d.custom) || (!isTmdb(it.id)), m && m.y ? String(m.y) : '');
-    if (desc.edit) c = c.replace('data-open=', `aria-label="${t('lijsten.uitLijst')}" data-lrm=`).replace('</button>', `<span class="lx">${svg('x', 3)}</span></button>`);
+    if (desc.edit) c = c.replace('data-open=', () => `aria-label="${esc(itemTitle(it))}, ${t('lijsten.uitLijst')}" data-lrm=`).replace('</button>', `<span class="lx">${svg('x', 3)}</span></button>`);
     return c;
   };
   openScherm({ titel: esc(L.name), onder: count(L) }, `${desc.edit ? `<div class="ltools"><button class="pill on" data-act="ledit">${t('lijsten.klaar')}</button></div>` : ''}

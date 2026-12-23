@@ -3,7 +3,7 @@
 // tab wordt pas opnieuw getekend als hij zichtbaar wordt (of op de achtergrond, via prerender).
 // Features haken in via router.registerTab({id, view, refresh?, enabled?}) en onRender().
 import { APP_NAME } from '../app.config.js';
-import { $, zetHtml, stopScroll } from './dom.js';
+import { $, zetHtml, stopScroll, rolNaarBoven } from './dom.js';
 import { t } from './i18n/index.js';
 import { tabs, navTabs, getTab } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
@@ -14,7 +14,7 @@ import { tikOpTab } from './stapel.js';
 import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
 import { markeerGeladen } from './posters.js';
-import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen } from './tabstand.js';
+import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen, rijStanden, zetRijen } from './tabstand.js';
 import { opOnline } from './levensloop.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
 import { storingHtml } from './storing.js';
@@ -35,13 +35,21 @@ export const onRender = fn => { hooks.push(fn); };
 export const markStale = (...ids) => ids.forEach(id => { built[id] = -1 });
 
 const stuk = new Set();   // tabs die niet getekend konden worden: daar staat een melding met een knop, de rest werkt gewoon door
-export function buildTab(id) {
+/** Een tab tekenen. Staat hij al in beeld (blijf), dan blijf je waar je was, ook in de rijen die je opzij schoof. */
+export function buildTab(id, blijf = id === S.tab && id === zichtbaar) {
   const sec = $('#v-' + id), tb = getTab(id);
   if (!sec || !tb) { built[id] = S.ver; return }
+  const sc = $('#scroller'), y = blijf ? sc.scrollTop : 0, rijen = blijf && rijStanden(sec);
   const klaar = werk((id === S.tab ? 'tab ' : 'vooraf ') + id);   // opstartmeting: vooraf = een verborgen tab (prerender)
   try { tb.view(sec); stuk.delete(id) }
   catch (e) { console.error(`Tab '${id}' tekenen mislukt:`, e); stuk.add(id); zetHtml(sec, storingHtml('scherm', 'hertekenen')) }
   finally { klaar() }
+  if (blijf) {
+    // Is de hele pagina vervangen, dan zet een iPhone je anders bovenaan: WebKit meet een vak met container-type
+    // (de Top 10, een vel) eerst leeg, en dan is de pagina heel even te kort.
+    if (y && sc.scrollTop < y) sc.scrollTop = y;
+    zetRijen(rijen, sec);
+  }
   built[id] = S.ver;
 }
 registerActions({ hertekenen: () => { markStale(S.tab); render(false) } });
@@ -61,19 +69,14 @@ let zichtbaar = null;   // de tab die nu in beeld staat (S.tab kan al naar de vo
 
 /** De (onzichtbare) kop, de tabbalk en de huidige tab tekenen. force = gegevens zijn veranderd (alle tabs verouderd). */
 export function render(force = true) {
-  const sc = $('#scroller'), y = S.tab === zichtbaar ? sc.scrollTop : 0;
-  if (S.tab !== zichtbaar) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
+  const blijf = S.tab === zichtbaar;
+  if (!blijf) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
   zetHtml($('#tabs'), tabbarHtml(navTabs(), S.tab));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   for (const f of hooks) { try { f() } catch (e) { console.error('Bij het tekenen:', e) } }
-  if (built[S.tab] !== S.ver) {
-    buildTab(S.tab);
-    // Blijven waar je was. Is de hele pagina vervangen, dan zet een iPhone je anders bovenaan: WebKit meet een vak met container-type
-    // (de Top 10, een vel) eerst leeg, en dan is de pagina heel even te kort.
-    if (y && sc.scrollTop < y) sc.scrollTop = y;
-  }
+  if (built[S.tab] !== S.ver) buildTab(S.tab, blijf);
   nakijken();   // lange lijsten: de blokken op de plek waar je nu bent (ook na het wisselen van tab)
   prerender();
 }
@@ -89,7 +92,7 @@ export function goTab(id) {
   const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
   const tik = tikOpTab({ zelfde: S.tab === id, vensterOpen: $('#sheet').classList.contains('open') });
   closeSheet(); if (tik === 'venster') return;
-  if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); $('#scroller').scrollTo({ top: 0, behavior: 'smooth' }); return }
+  if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); rolNaarBoven($('#scroller')); return }
   feedback('tab-wissel');
   const stand = standVan(id), wat = besluit(stand);
   if (wat === 'opnieuw') { vergeetStand(id); if (tb && tb.reset) tb.reset(); markStale(id) }   // te lang weg: als nieuw

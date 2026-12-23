@@ -1,5 +1,25 @@
 // Kort hulpje om één element te vinden.
 export const $ = (s, r = document) => r.querySelector(s);
+
+const TYPVELD = 'input,textarea,select';
+/** De knop waar VoiceOver of het toetsenbord nu op staat, of null. Bij gewoon tikken op een iPhone is dat er nooit een. */
+export const focusKnop = () => { const a = document.activeElement; return a && a !== document.body && a.matches && !a.matches(TYPVELD) ? a : null };
+/** Waaraan je een knop herkent nadat alles opnieuw is getekend: zijn id, of wat hij doet (data-act, data-open, …). */
+const kenmerk = e => e.tagName + (e.id ? '#' + e.id : [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `|${a.name}=${a.value}`).join(''));
+/**
+ * Vervang je de knop waar VoiceOver op staat, dan begint VoiceOver weer bovenaan. Vraag dit vóór het vervangen: je krijgt een
+ * functie die de focus daarna aan dezelfde knop in de nieuwe inhoud geeft (true = gelukt), of null als er niets te onthouden is.
+ * Tekstvelden doen niet mee: anders springt het toetsenbord open.
+ */
+export function onthoudFocus(el) {
+  const a = focusKnop(); if (!a || a === el || !el.contains?.(a)) return null;
+  const k = kenmerk(a), zelfde = () => [...el.querySelectorAll(a.tagName)].filter(e => kenmerk(e) === k), nr = zelfde().indexOf(a);
+  return () => {
+    const l = a.isConnected ? [a] : zelfde(), e = l[nr] || l[0]; if (!e) return false;
+    if (a.hasAttribute('tabindex')) e.setAttribute('tabindex', '-1');
+    e.focus({ preventScroll: true }); return document.activeElement === e;
+  };
+}
 /**
  * HTML in een element zetten, maar niets aanraken als die gelijk is aan de vorige keer (en er sindsdien niets anders in is
  * gezet). Zo knipperen posters niet, loopt het maatje gewoon door en blijft alles staan als er gegevens binnenkomen die dit
@@ -9,8 +29,10 @@ export const $ = (s, r = document) => r.querySelector(s);
 export function zetHtml(el, html, sleutel = html) {
   const v = el.__kbHtml;
   if (v && v.html === sleutel && v.eerste === el.firstChild && v.n === el.childNodes.length) return false;
+  const focus = onthoudFocus(el);
   el.innerHTML = html;
   el.__kbHtml = { html: sleutel, eerste: el.firstChild, n: el.childNodes.length };
+  focus?.();
   return true;
 }
 /** De volgende zetHtml(el) vervangt altijd, ook bij gelijke html: el toont straks iets anders, of er is los in gewijzigd. */
@@ -29,10 +51,11 @@ function vulRij(rij, kaarten) {
  * gewoon door terwijl er films bijkomen.
  */
 export function zetRijen(el, html, rijen) {
-  const alle = () => [...el.querySelectorAll('[data-rij]')], stand = {};
+  const alle = () => [...el.querySelectorAll('[data-rij]')], stand = {}, focus = onthoudFocus(el);
   for (const r of alle()) stand[r.dataset.rij] = r.scrollLeft;
   const nieuw = zetHtml(el, html, kern(html));
   for (const r of alle()) { vulRij(r, rijen[r.dataset.rij] || []); if (nieuw && stand[r.dataset.rij]) r.scrollLeft = stand[r.dataset.rij] }
+  focus?.();
 }
 /**
  * Naar een scrollpositie springen en het doorrollen van een snelle veeg stoppen. Op iOS rolt een pagina na een harde veeg
@@ -44,5 +67,7 @@ export function stopScroll(el, y = 0) {
   el.style.overflowY = 'hidden'; el.scrollTop = y;
   requestAnimationFrame(() => { el.style.overflowY = ''; if (Math.abs(el.scrollTop - y) > 1) el.scrollTop = y });
 }
+/** Rustig naar boven rollen; staat 'Verminder beweging' aan, dan in één keer. */
+export const rolNaarBoven = el => el.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 /** Waarde van een CSS-variabele uit tokens.css (voor canvas en kleurberekeningen). */
 export const cssVar = naam => getComputedStyle(document.documentElement).getPropertyValue(naam).trim();

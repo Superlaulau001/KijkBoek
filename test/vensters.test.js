@@ -4,7 +4,7 @@ import { test, mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove: k => s.delete(k), contains: k => s.has(k), toggle: (k, aan = !s.has(k)) => (aan ? s.add(k) : s.delete(k), aan) } };
-const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, querySelectorAll: () => [] });
+const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false });
 const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s);
 globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
 globalThis.matchMedia = () => ({ matches: false });
@@ -39,6 +39,11 @@ test('een nieuw scherm terwijl het vorige nog wegglijdt: het staat er gewoon, en
 test('sluiten nog voor het venster in beeld kwam: dan komt het ook niet meer', () => {
   V.show({ k: 'a' }); V.closeSheet(); beeld(); beeld();
   assert.equal(stand().open, false); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
+});
+
+test('een antwoord dat pas komt als het venster al dicht is: opnieuw tekenen doet dan niets', () => {
+  V.show({ k: 'a' }); beeld(); beeld(); V.closeSheet(); mock.timers.tick(340);
+  assert.doesNotThrow(() => { V.drawTop(); V.keepTop() }); assert.deepEqual(stand(), DICHT);
 });
 
 test('twee keer sluiten telt één keer', () => {

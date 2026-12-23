@@ -3,7 +3,7 @@
 import './style.css';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker, vraagZeker } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { opPoort } from '../../core/sessie.js';
 import { topS, drawTop, closeSheet } from '../../core/sheets.js';
@@ -57,7 +57,7 @@ if (flags.accounts) {
     },
     async accountVerwijderen() {
       const desc = topS(); if (!desc || bezigUit) return;
-      if (!desc.verwijderBevestig) { desc.verwijderBevestig = true; drawTop(); return }
+      if (!zeker(desc, 'verwijderBevestig')) { drawTop(); return }
       bezigUit = true;
       try {
         P.email = '';
@@ -68,7 +68,7 @@ if (flags.accounts) {
     },
     async geweigerdWeg() {
       const desc = topS(); if (!desc) return;
-      if (!desc.geweigerdBevestig) { desc.geweigerdBevestig = true; drawTop(); return }
+      if (!zeker(desc, 'geweigerdBevestig')) { drawTop(); return }
       desc.geweigerdBevestig = false;
       await gooiGeweigerdWeg();
       drawTop(); toast(t('account.geweigerdWeggegooid'));
@@ -78,11 +78,15 @@ if (flags.accounts) {
     async uitloggen() {
       if (bezigUit) return;   // twee keer tikken: één keer uitloggen
       const desc = topS(), toch = !!(desc && desc.uitWaarschuwing);
+      if (toch && !zeker(desc, 'uitWaarschuwing', desc.uitWaarschuwing)) return;   // de waarschuwing staat er nog maar net
       bezigUit = true;
       try {
         P.email = '';   // gedeelde telefoon: het adres niet laten staan in de poort
         const r = await uitloggen({ toch });
-        if (r.nietVerstuurd) { desc.uitWaarschuwing = r.nietVerstuurd; drawTop(); return }
+        if (r.nietVerstuurd) {
+          if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); drawTop() } else toast(t('account.uitWaarschuwing', { n: r.nietVerstuurd }));
+          return;
+        }
         if (desc) desc.uitWaarschuwing = 0;
       } finally { bezigUit = false }
     }

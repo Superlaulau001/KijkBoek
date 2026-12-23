@@ -2,7 +2,8 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $, zetHtml, vergeetHtml, stopScroll } from './dom.js';
+import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus } from './dom.js';
+import { rijStanden, zetRijen } from './tabstand.js';
 import { getSheet } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
@@ -14,6 +15,8 @@ import { t } from './i18n/index.js';
 
 let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
 let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: telt openen en sluiten, voor de beelden die nog komen
+let sleept = false, verversNa = false;   // sleept: je veegt het venster nu omlaag; verversNa: er kwamen intussen nieuwe gegevens
+let terugFocus = null;                   // VoiceOver/toetsenbord: terug naar de knop waar je het venster mee opende
 const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
@@ -42,6 +45,16 @@ const eronder = (uit, tabs) => { onder = [uit, uit && !tabs]; zetUit() };
  *  dan klopt het daarna nog steeds. */
 export const bovenlaag = aan => { laag = aan; zetUit() };
 
+/** De titel van het scherm is de naam van het venster (VoiceOver leest die voor). Ook aanroepen als alleen de titel verandert. */
+export function noemVenster() { const p = $('#panel'), k = p.querySelector('h1,h2,h3'); p.setAttribute('aria-label', k ? k.textContent.trim() : '') }
+/** De focus het venster in: naar de titel. Gaf het scherm zelf al iets de focus, dan blijft dat zo. */
+function focusErin(p) {
+  if (p.contains(document.activeElement)) return;
+  const k = p.querySelector('h1,h2,h3') || p.querySelector('button'); if (!k) return;
+  if (k.tagName !== 'BUTTON') k.tabIndex = -1;
+  k.focus({ preventScroll: true });
+}
+
 /** Zet html in het sheet en schuif het open als het dicht was. opt: {tall, full, kaal, tabs}. kaal = over het hele scherm en zonder
  *  greep en terugknop: het scherm tekent zelf een knop met data-act="back" (filmscherm). tabs = de tabbalk blijft staan en werkt. */
 export function openSheet(html, opt = {}) {
@@ -52,8 +65,10 @@ export function openSheet(html, opt = {}) {
   $('#savebar').classList.toggle('insheet', !opt.tabs);   // met tabbalk staat de melding gewoon daarboven
   // Een ander scherm begint altijd vers. Twee films waarvan nog niets bekend is geven dezelfde html, terwijl de eerste intussen
   // is bijgewerkt (refreshFilm): zonder dit bleven zijn poster en verhaal staan onder de titel van de tweede.
-  if (topS() !== getekend) { vergeetHtml(p); getekend = topS() }
-  zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
+  const ander = topS() !== getekend, a = focusKnop();   // a: alleen als je VoiceOver of een toetsenbord gebruikt
+  if (a && (s.hidden || sluitT)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
+  if (ander) { vergeetHtml(p); getekend = topS(); a?.blur() }   // blur: de focus hoort bij het oude scherm
+  if (zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html)) noemVenster();
   eronder(true, !!opt.tabs);
   if (s.hidden || sluitT) {
     // Ook als het vorige venster nog wegglijdt: dan komt het weer omhoog. Zonder dat verdween het nieuwe scherm meteen, terwijl
@@ -64,6 +79,7 @@ export function openSheet(html, opt = {}) {
     const k = ++keer;
     requestAnimationFrame(() => requestAnimationFrame(() => { if (k === keer) s.classList.add('open') }));   // intussen al gesloten: niet
   }
+  if (ander && a) focusErin(p);
 }
 
 function navAnim(dir) {
@@ -81,7 +97,7 @@ export function show(desc, { replace = false, fresh = false } = {}) {
   const was = [...stack], push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
   if (fresh || $('#sheet').hidden) stack = [];
   if (replace) stack.pop();
-  if (push) stack[stack.length - 1].sc = $('#panel').scrollTop;
+  if (push) Object.assign(stack[stack.length - 1], { sc: $('#panel').scrollTop, focus: onthoudFocus($('#panel')) });
   stack.push(desc);
   if (!lukt(desc)) { stack = was; return }   // dan blijft staan wat er stond
   stopScroll($('#panel'), plek(desc));
@@ -89,13 +105,13 @@ export function show(desc, { replace = false, fresh = false } = {}) {
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return closeSheet(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length || !lukt(topS())) return closeSheet(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); d.focus?.(); navAnim('navback') }
 
 /** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
 
-/** Teken het bovenste sheet opnieuw. */
-export function drawTop() { const d = topS(), klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
+/** Teken het bovenste sheet opnieuw. Is het intussen gesloten (een antwoord dat laat komt), dan is er niets te tekenen. */
+export function drawTop() { const d = topS(); if (!d) return; const klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() } }
 
 /** Tekenen, met een melding als dat misgaat: anders lijkt een knop gewoon niets te doen. */
 function lukt(d) {
@@ -103,8 +119,8 @@ function lukt(d) {
   catch (e) { console.error(`Scherm '${d.k}' tekenen mislukt:`, e); if (getekend === d) return true; toast(t('ui.storing.scherm.titel')); return false }
 }
 
-/** Teken het bovenste sheet opnieuw en houd de scrollpositie. */
-export function keepTop() { const p = $('#panel'), y = p.scrollTop; drawTop(); p.scrollTop = y }
+/** Teken het bovenste sheet opnieuw en houd de scrollpositie, ook van de rijen die je opzij schoof. */
+export function keepTop() { const p = $('#panel'), y = p.scrollTop, rijen = rijStanden(p); drawTop(); p.scrollTop = y; zetRijen(rijen, p) }
 
 /** Na het wegglijden: wat het vegen op het venster zette, weer weg. */
 function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = '' } }
@@ -117,7 +133,9 @@ export function closeSheet() {
   eronder(false);
   s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
   closeHooks.forEach(f => f());
-  if (document.activeElement) document.activeElement.blur();
+  const a = document.activeElement;
+  if (a && (a === document.body || p.contains(a))) { a.blur(); terugFocus?.() }   // het toetsenbord weg; VoiceOver terug naar de knop van eerst
+  terugFocus = null;
   keer++;
   sluitT = setTimeout(() => { s.hidden = true; weggegleden() }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
 }
@@ -125,6 +143,7 @@ export function closeSheet() {
 /** Na nieuwe gegevens: het open sheet bijwerken (zie registerSheetRefresh). */
 export function refreshSheet() {
   if ($('#sheet').hidden || !stack.length) return;
+  if (sleept) { verversNa = true; return }   // niet onder je vinger vandaan: dan bleef het venster halverwege hangen
   const d = topS(), fn = refreshers.get(d.k);
   if (fn) fn(d);
 }
@@ -139,9 +158,15 @@ export const VEEG_DREMPEL = 8;
 export function initSheetSwipe() {
   const p = $('#panel'), sc = $('.scrim'); let y0 = null, x0 = 0, zijwaarts = false, dy = 0, drag = false, pts = [], ph = 0, raf = 0;
   const paint = () => { raf = 0; p.style.transform = `translate3d(0,${dy}px,0)`; sc.style.opacity = String(Math.max(0, 1 - dy / ph)) };
-  const begin = y => { drag = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
+  const klaar = () => { y0 = null; drag = sleept = false; if (verversNa) { verversNa = false; refreshSheet() } };
+  const veerTerug = () => {
+    p.style.transition = 'transform .36s cubic-bezier(.2,.85,.25,1)'; sc.style.transition = ''; p.style.transform = ''; sc.style.opacity = '';
+    setTimeout(() => { if (!drag) p.style.transition = '' }, 380);
+  };
+  const begin = y => { drag = sleept = true; y0 = y; ph = Math.max(300, p.offsetHeight); p.style.transition = 'none'; sc.style.transition = 'none' };
   p.addEventListener('touchstart', e => {
     const el = e.target;
+    if (drag) { cancelAnimationFrame(raf); raf = 0; veerTerug(); klaar(); return }   // een tweede vinger erbij: niet halverwege blijven hangen
     if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll,.zaal') || el.closest('input')) { y0 = null; return }
     // de sterren op het filmscherm: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
     zijwaarts = !!el.closest('#srow');
@@ -167,17 +192,15 @@ export function initSheetSwipe() {
     if (!raf) raf = requestAnimationFrame(paint);
   }, { passive: false });
   const end = () => {
-    if (y0 === null || !drag) { y0 = null; drag = false; return }
-    y0 = null; drag = false; if (raf) { cancelAnimationFrame(raf); paint() }
+    if (y0 === null || !drag) { y0 = null; return }
+    if (raf) { cancelAnimationFrame(raf); paint() }
     const a = pts[0], z = pts[pts.length - 1], vel = (z[1] - a[1]) / Math.max(16, z[0] - a[0]);
     if (dy > 110 || (vel > .35 && dy > 24)) {
       // glijdt weg met ongeveer de snelheid van je vinger
       const ms = Math.round(Math.min(340, Math.max(180, (ph - dy) / Math.max(vel, .9))));
       p.style.transition = `transform ${ms}ms cubic-bezier(.25,.8,.35,1)`; sc.style.transition = `opacity ${ms}ms ease-out`; closeSheet();
-    } else {
-      p.style.transition = 'transform .36s cubic-bezier(.2,.85,.25,1)'; sc.style.transition = ''; p.style.transform = ''; sc.style.opacity = '';
-      setTimeout(() => { if (!drag) p.style.transition = '' }, 380)
-    }
+    } else veerTerug();
+    klaar();
   };
   p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
 }

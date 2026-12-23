@@ -12,6 +12,7 @@
 html { font-synthesis: none; background: var(--kleur-achtergrond); height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
 img, a { -webkit-user-drag: none; }   /* lang indrukken: een affiche niet 'oppakken' */
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:is(h1, h2, h3):focus { outline: none; }   /* de titel van een venster krijgt de focus voor VoiceOver (core/sheets.js): geen rand */
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
 input, button, textarea, select { font-family: inherit; }
 b, strong { font-weight: 600; }

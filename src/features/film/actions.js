@@ -1,6 +1,6 @@
 // Knoppen en invoer van het filmscherm, plus 'film openen' en 'op kijklijst' vanaf elke filmkaart.
 import { $ } from '../../core/dom.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, back, closeSheet } from '../../core/sheets.js';
 import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
@@ -35,7 +35,7 @@ registerAttrs({
   kbPas(b, e, v) { const c = cur(), l = c && c.d.logs[+v]; if (l) wissel(c, () => { c.open = null; openInvoer(c, l) }) },
   async dl(b, e, v) {
     const c = cur(); if (!c) return; const i = +v;
-    if (c.confirm !== 'log' + i) { c.confirm = 'log' + i; drawKeep(); return }
+    if (!zeker(c, 'confirm', 'log' + i)) { drawKeep(); return }
     clearTimeout(uitstel); straks = null; c.open = null; c.net = false;
     if (await deleteLog(c, i)) { render(); toast(t('film.kijkbeurtWeg')) }
     if (cur() === c) drawKeep();
@@ -71,10 +71,10 @@ registerActions({
   async watch() { const c = cur(); if (!c) return; if (await toggleWatch(c.d)) { feedback(c.d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); render(); watchMsg(c.d); redrawTools() } },
   async rmfilm() {
     const c = cur(); if (!c) return;
-    if (c.confirm !== 'film') { c.confirm = 'film'; drawKeep(); return }
+    if (!zeker(c, 'confirm', 'film')) { drawKeep(); return }
     const d = c.d; closeSheet(); if (await deleteFilm(d)) { render(); toast(t('film.filmWeg')) }
   },
-  ovmore(b) { const o = $('#ov'); if (o) o.classList.remove('clamp'); b.remove() },
+  ovmore(b) { const o = $('#ov'), c = cur(); if (c) c.meer = true; if (o) o.classList.remove('clamp'); b.remove() },
   addsave: () => addSave(openFilm)
 });
 

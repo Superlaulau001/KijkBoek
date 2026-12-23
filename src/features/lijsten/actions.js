@@ -1,6 +1,6 @@
 // Lijsten: knoppen in de lijst-sheets en 'Aan lijst toevoegen' (savebar na 'Zet op kijklijst').
 import { $ } from '../../core/dom.js';
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, back, topS, belowTop, stackSize, keepTop } from '../../core/sheets.js';
 import { hideSaveBar } from '../../core/savebar.js';
 import { toast } from '../../core/toast.js';
@@ -47,7 +47,7 @@ registerActions({
   ledit() { const d = topS(); d.edit = !d.edit; d.confirm = false; keepTop() },
   ldel() {
     const d = topS(), L = listOf(d.lid); if (!L) return;
-    if (!d.confirm) { d.confirm = true; keepTop(); return }
+    if (!zeker(d, 'confirm')) { keepTop(); return }
     deleteList(L); feedback('lijst-gewijzigd'); toast(t('lijsten.verwijderd', { naam: L.name })); back();
   }
 });

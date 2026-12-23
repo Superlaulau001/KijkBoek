@@ -3,7 +3,7 @@
 // De plugin @capacitor/status-bar geeft de tik door als gebeurtenis 'statusTap' op window (alleen iOS;
 // op het web geeft Safari zo'n tik niet door). Tikken op de tab waar je al bent gaat ook naar boven (core/shell.js).
 import { flags } from '../flags.js';
-import { $ } from './dom.js';
+import { $, rolNaarBoven } from './dom.js';
 
 /** Bij de start aanroepen. */
 export function startTikBovenaan() {
@@ -14,5 +14,5 @@ export function startTikBovenaan() {
 export function naarBoven() {
   const sheet = $('#sheet'), panel = $('#panel');
   const doel = sheet && !sheet.hidden && panel ? panel : $('#scroller');
-  if (doel) doel.scrollTo({ top: 0, behavior: 'smooth' });
+  if (doel) rolNaarBoven(doel);
 }

@@ -5,7 +5,7 @@ import { esc, fmtDate, fmtDuur } from '../../core/format.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { T } from '../../core/tmdb/client.js';
 import { META } from '../../core/tmdb/meta.js';
-import { openSheet, stackSize } from '../../core/sheets.js';
+import { openSheet, stackSize, noemVenster } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, laadtNog } from './parts.js';
 import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij } from './logic.js';
@@ -77,7 +77,7 @@ export function refreshFilm(desc) {
   if (eldersVeranderd(c) && !bezig()) return drawMetFocus();
   const po = $('#fpo'), dt = $('#fdet');
   if (po && !po.querySelector('img')) zetHtml(po, posterHtml(f));
-  if ($('#ftekst')) zetHtml($('#ftekst'), kopTekst(f));
+  if ($('#ftekst') && zetHtml($('#ftekst'), kopTekst(f))) noemVenster();
   zetHtml($('#fvrienden'), vriendenHtml(f.id));   // wat je vrienden schreven kan later binnenkomen
   if (dt && dt.dataset.full !== String(!!(m && m.full))) dt.outerHTML = detailHtml(c);
 }

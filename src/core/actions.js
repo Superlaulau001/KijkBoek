@@ -4,6 +4,20 @@
 //   waarde meedragen (data-open="550", data-person="..."). Naam in camelCase zoals in el.dataset.
 // Een knop heeft óf een data-act, óf één zo'n attribuut (nooit meerdere).
 
+/** Zo lang (ms) moet 'Tik nogmaals om …' er staan voordat de tweede tik telt: een snelle dubbeltik is geen ja. */
+export const BEDENKTIJD = 600;
+const gevraagd = new WeakMap();   // object → {naam: tijdstip van de vraag}
+/** Stel de vraag: o[naam] = wat (truthy). Het scherm laat dan 'Tik nogmaals …' zien. */
+export function vraagZeker(o, naam, wat = true) { o[naam] = wat; gevraagd.set(o, { ...gevraagd.get(o), [naam]: performance.now() }) }
+/**
+ * Voor een knop die pas na een tweede tik iets doet (wissen, verwijderen). De eerste keer stelt dit de vraag en geeft false: teken
+ * opnieuw. Daarna true, maar alleen als de vraag er al BEDENKTIJD stond.
+ */
+export function zeker(o, naam, wat = true) {
+  if (o[naam] !== wat) { vraagZeker(o, naam, wat); return false }
+  return performance.now() - (gevraagd.get(o)?.[naam] ?? 0) >= BEDENKTIJD;
+}
+
 const ACTIONS = new Map();
 const ATTRS = new Map();
 

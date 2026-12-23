@@ -1,5 +1,5 @@
 // Knoppen van Instellingen.
-import { registerActions, registerAttrs } from '../../core/actions.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { show, topS, drawTop } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
@@ -11,14 +11,11 @@ registerActions({
   services: () => show({ k: 'services' }),
   async wipe() {
     const desc = topS();
-    if (desc.confirm) {
-      desc.confirm = false;
-      const r = await wisAlles();
-      render(); drawTop();
-      toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
-      return;
-    }
-    desc.confirm = true; drawTop();
+    if (!zeker(desc, 'confirm')) { drawTop(); return }
+    desc.confirm = false;
+    const r = await wisAlles();
+    render(); drawTop();
+    toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
   }
 });
 

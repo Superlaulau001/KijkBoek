@@ -140,7 +140,7 @@ proef('Uitloggen in A: B toont ook de inlogpoort en er staat niets meer op het t
 proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij het andere', { account: true, begin: eenFilm(90) }, async ({ A, B, wereld }) => {
   B.geenNet = true; await zetFilm(B, 604, { rating: 40, logs: [beurt(40)] }); await A.ev(`await tot(()=>film(604))`); await B.slaap(); const n = B.geladen;
   A.geenNet = true; await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>$('.poort-let'),12000)`); A.geenNet = false;
-  await A.ev(`click('[data-act="uitloggen"]');await tot(()=>!$('#poort').hidden&&$('#p-form'),12000);$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
+  await A.ev(`await w(700);click('[data-act="uitloggen"]');await tot(()=>!$('#poort').hidden&&$('#p-form'),12000);$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
   await zetFilm(A, 5, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`); B.geenNet = false; await B.wakker();
   for (let i = 0; i < 160 && B.geladen === n; i++) await sleep(50); if (B.geladen === n) throw new Error('B laadde niet opnieuw');
   await B.klaar(); await B.ev(`await tot(()=>film(5));await store.syncNu()`);
@@ -149,7 +149,7 @@ proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij
 });
 
 proef('Alles wissen in A: ook weg in B, en B zet niets terug', { account: true, begin: eenFilm(90) }, async ({ A, B, server }) => {
-  await B.ev(`await open(603)`); await A.ev(`await sheet({k:'settings'});click('[data-act="wipe"]');await w(150);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
+  await B.ev(`await open(603)`); await A.ev(`await sheet({k:'settings'});click('[data-act="wipe"]');await w(700);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
   await B.ev(`await tot(()=>!store.films.all().length);await store.syncNu();await w(200)`); await A.ev(`await store.syncNu()`);
   gelijk('server', server.tabellen.films.size, 0); gelijk('toestel', await B.ev(`const o=await toestel();return o.films.length+o.logs.length`), 0);
   await B.ev(`click('#panel [data-act="watch"]');await tot(()=>film(603)?.kijklijst)`); await A.ev(`await tot(()=>film(603)?.kijklijst)`);
