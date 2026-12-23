@@ -27,9 +27,9 @@ const favorieten = ({ week }) => velHtml(t('start.favorites'), `<h2>${t('start.f
   + `<div class="velonder"><button data-act="vorigeVellen">${t('start.vorige')}</button></div>`;
 
 export function viewHome(m) {
-  const kaarten = cards.map(c => c.fn()).join(''), top = topTienHtml(), vel = velNu();
+  const kaarten = cards.map(c => c.fn()).join(''), { html: top, rij: top10 } = topTienHtml(), vel = velNu();
   const midden = !ietsGezien() ? welkom() : top || vel ? '' : laatstLijst();
-  zetRijen(m, naamBalk(APP_NAME) + kaarten + top + midden + (vel ? favorieten(vel) : ''), {});
+  zetRijen(m, naamBalk(APP_NAME) + kaarten + top + midden + (vel ? favorieten(vel) : ''), { top10 });
   if (vel) zetZegels($('.velrij', m), vel);
   zegelBij();
 }

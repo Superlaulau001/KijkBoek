@@ -2,7 +2,8 @@
 // De datums tellen vanaf vandaag, zodat het voorbeeld niet veroudert. Wat je op je kijklijst zet, staat alleen in het geheugen:
 // verzonnen films komen nooit in je echte gegevens (core/store) en gaan nooit naar de server.
 import demo from './demo.json' with { type: 'json' };
-import { iso, toDate, today } from '../../../core/format.js';
+import { iso, toDate } from '../../../core/format.js';
+import { appDay } from '../../../core/tijd.js';
 import { lang } from '../../../core/i18n/index.js';
 import { VOORBEELD } from '../agenda.js';
 
@@ -15,7 +16,7 @@ const film = k => { const f = demo.films[k]; return { id: k, titel: f.t, min: f.
 const maker = k => { const m = demo.makers[k]; return { id: k, voornaam: m.v, achternaam: m.a, naam: `${m.v} ${m.a}`, oud: m.oud, plaats: m.plaats, zegt: zeg(m.zegt), foto: beeld('p-' + k), film: film(m.film), link: VOORBEELD } };
 
 /** Alles voor Ontdek in één keer, in de app-taal. De echte bron (echt-bron.js) geeft dezelfde vorm. */
-export function haal(vandaag = today()) {
+export function haal(vandaag = appDay()) {
   const huizen = demo.huizen.map(h => ({ id: h.id, naam: h.naam, plaats: h.plaats, stoelen: zeg(h.stoelen), zin: zeg(h.zin), kort: zeg(h.kort),
     licht: beeld('s-' + h.id), maker: maker(h.maker), datum: plus(vandaag, h.over), tijd: h.tijd, kaartjes: VOORBEELD, erbij: zeg(h.erbij) }));
   const w = demo.week, k = demo.klas;

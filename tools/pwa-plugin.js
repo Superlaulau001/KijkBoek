@@ -20,7 +20,8 @@ const PUBLIEK = [
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/tmdb.svg'
+  'icons/tmdb.svg',
+  'privacy.html'   // te lezen vóór het inloggen en in Instellingen
 ];
 
 // de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)

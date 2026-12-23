@@ -1,11 +1,12 @@
 // De foto van de maker van de week. Eén bron voor de tab Ontdek (dan is de hele foto een knop) en de makerpagina.
-import { esc, today } from '../../core/format.js';
+import { esc } from '../../core/format.js';
+import { appDay } from '../../core/tijd.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { dagenOver } from './agenda.js';
 
 /** 'nog 5 dagen'. Is er deze week geen nieuwe maker, dan blijft de vorige staan, zonder aftellen. */
-export const nogTekst = w => { if (w.loopt === false) return ''; const n = dagenOver(today()); return n ? t('ontdek.nogDagen', { n }) : t('ontdek.laatsteDag') };
+export const nogTekst = w => { if (w.loopt === false) return ''; const n = dagenOver(appDay()); return n ? t('ontdek.nogDagen', { n }) : t('ontdek.laatsteDag') };
 
 /** pagina: op de makerpagina staat links een terugknop, dus de kop schuift op en krijgt geen pijltje. */
 export function fotoHtml(w, { pagina = false } = {}) {

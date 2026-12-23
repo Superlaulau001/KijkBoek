@@ -30,6 +30,9 @@ export const tmdbRegion = regio;
 /** Via de Edge Function? Alleen met de vlag en een ingelogd account (de functie wil een sessie). */
 export const viaServer = () => flags.tmdbServer && flags.accounts && !!onthoudenAccount();
 
+/** Kan er nu iets bij TMDB gehaald worden? Via de server pas na het inloggen: probeer je het ervoor, dan telt dat maar als mislukt. */
+export const kanTmdb = () => !!T.key && !T.bad && (!!envKey || viaServer());
+
 /** Verbinding met TMDB (of de server) en de posterserver alvast opbouwen: de eerste lijst na het openen komt dan sneller.
  *  (API via fetch = CORS, dus crossorigin; posters via <img> zonder.) */
 export function voorverbind(doc = globalThis.document) {

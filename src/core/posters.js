@@ -15,6 +15,7 @@ import { opRustigMoment } from './rust.js';
 import { haalMetLimiet, LIMIET } from './netwerk.js';
 import { werk, tel, meetAan } from './meting/index.js';
 import { maakRij, rangVan, RANG } from './posterrij.js';
+import { isOnline } from './levensloop.js';
 
 const MAX_URLS = 300;        // zoveel blob-URL's onthouden; de oudste worden vrijgegeven (anders groeit het geheugen)
 const urls = new Map();      // 'w154/pad.jpg' → blob-URL (laatst gebruikt achteraan)
@@ -35,7 +36,7 @@ export const posterCacheAan = (g = globalThis) =>
  */
 const geladen = new Set();
 export const isGeladen = src => !!src && geladen.has(src);
-export function markeerGeladen(src) { if (!src) return; if (geladen.size >= 5000) geladen.clear(); geladen.add(src) }
+export function markeerGeladen(src) { if (!src) return; WEER.n = 0; if (geladen.size >= 5000) geladen.clear(); geladen.add(src) }
 
 /** Al bekende blob-URL voor deze poster (om zonder knipperen opnieuw te tekenen), anders ''. */
 export function posterSrc(k) {
@@ -140,6 +141,27 @@ export function bijLaadfout(img) {
   if (urls.get(k) === src) { urls.delete(k); URL.revokeObjectURL(src) }   // dit adres werkt niet: niet nog eens gebruiken
   if (img.dataset.pcOpnieuw) { img.src = IMG + k; return }
   img.dataset.pcOpnieuw = '1'; img.removeAttribute('src'); vul(img);
+}
+
+/**
+ * Posters die niet laadden nog eens proberen: een <img> doet dat zelf nooit, dus zonder dit bleven ze leeg tot je de app opnieuw
+ * opende. Op het web en in de app. Alleen wat echt stuk is; wat nog bezig is of nog moet beginnen (loading=lazy) blijft met rust.
+ */
+export function laadOpnieuw(doc = globalThis.document) {
+  clearTimeout(weerT); weerT = 0;
+  for (const img of doc.querySelectorAll('img.fi[src]')) {
+    if (!img.complete || img.naturalWidth) continue;
+    const src = img.getAttribute('src'); delete img.dataset.pcOpnieuw; img.removeAttribute('src');
+    if (img.dataset.pc) vul(img); else img.src = src;
+  }
+}
+/** Na zo lang (ms) nog eens als er een poster niet laadt, en zo vaak achter elkaar. Lukt er weer een, dan begint het tellen opnieuw. */
+export const WEER = { ms: 15e3, keer: 6, n: 0 };
+let weerT = 0;
+/** Een <img> van een poster is niet geladen (core/shell.js). Een blob-adres heeft zijn eigen tweede kans: bijLaadfout. */
+export function posterMislukt(img) {
+  const src = img.getAttribute('src'); if (!src || src.startsWith('blob:') || weerT || WEER.n >= WEER.keer) return;
+  WEER.n++; weerT = setTimeout(() => { weerT = 0; if (isOnline()) laadOpnieuw() }, WEER.ms); weerT.unref?.();
 }
 
 async function trim(c) {

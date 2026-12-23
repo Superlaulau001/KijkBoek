@@ -9,7 +9,7 @@ import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
 import { vergeet } from './demo/bron.js';
-import { laadAlsNodig, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
+import { laadAlsNodig, misGing, FOUT_MS, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
 import { drawMaker, zetGezicht, zetPosters, zetBalk } from './maker-screen.js';
 import { loopNaar, stap, gerold, vastgepakt, zetGoed, zetKijk, beginOpnieuw } from './straat-stand.js';
 
@@ -39,7 +39,11 @@ onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } });
 
 // echte inhoud: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
 const teken = () => { if (S.tab === 'ontdek') buildTab('ontdek'); else markStale('ontdek') };
-export const ververs = () => laadAlsNodig(teken);
+let weer = 0;
+export async function ververs() {
+  await laadAlsNodig(teken); if (!misGing()) return;
+  clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek') ververs() }, FOUT_MS + 100);   // mislukt: zolang je hier bent nog eens
+}
 opVoorgrond(() => { if (!echtAan()) return; teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
 opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
 bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });

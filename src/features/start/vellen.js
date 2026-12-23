@@ -1,7 +1,7 @@
 // De vellen van Fillem favorites: elke week negen goede, maar minder bekende films van TMDB, als postzegels (kies.js: welke).
 // `week` is steeds het doorlopende nummer van weekNr() (core/tijd.js). Elk vel heeft zijn eigen lijst in 'kb-t-vel-<week>', met
 // ophaaldatum `at` (6-maandenregel, core/tmdb/bewaar.js). Er hoeft niets in je account: elk toestel rekent hetzelfde vel uit.
-import { T, tmdb } from '../../core/tmdb/client.js';
+import { T, tmdb, kanTmdb } from '../../core/tmdb/client.js';
 import { META, wantMetLand, keyBad } from '../../core/tmdb/meta.js';
 import { BIG_CO } from '../../core/tmdb/studios.js';
 import { cacheSet } from '../../core/cache.js';
@@ -12,7 +12,7 @@ import { weekNr } from '../../core/tijd.js';
 import { landKort, lang } from '../../core/i18n/index.js';
 import { overOf } from '../film/logic.js';
 import { OP_VEL, beginPagina, volgendePagina, voegToe, velFilms, standVan } from './kies.js';
-import { MIS_RUST, bekend, filmsUit, opgehaald } from './logic.js';
+import { MIS_RUST, bekend, filmsUit, opgehaald, laterWeer } from './logic.js';
 import { eersteZin, regelVan } from './zegel-logic.js';
 
 /** Zoveel weken terug bestaan er vellen. */
@@ -28,7 +28,7 @@ const vraag = page => tmdb('/discover/movie', { include_adult: 'false', sort_by:
 /** Welke pagina is er nu aan de beurt? 0 = alles al gehad. */
 const pagina = week => { const l = lijst(week); return l ? volgendePagina(l.pag, l.pags, l.begin) : beginPagina(week) };
 /** Er ontbreken nog zegels, en ze zijn nog op te halen. */
-const mist = week => films(week).length < OP_VEL && !!T.key && !T.bad && navigator.onLine && pagina(week) > 0;
+const mist = week => films(week).length < OP_VEL && kanTmdb() && navigator.onLine && pagina(week) > 0;
 /** Er komen nog zegels bij. Na een misser beloven we dat pas weer als het gelukt is: dan staan er niet steeds even lege plekken. */
 const laadt = week => !mis && mist(week);
 /** Na een misser meteen weer proberen in plaats van straks. */
@@ -48,7 +48,7 @@ export async function haalVel(week) {
       lijsten.set(week, nieuw); cacheSet(sleutel(week), nieuw);
     }
     mis = 0;
-  } catch (e) { mis = Date.now(); if (e.auth) keyBad(); clearTimeout(straks); straks = setTimeout(opgehaald, MIS_RUST + 100) }   // dan nog eens
+  } catch (e) { mis = Date.now(); if (e.auth) keyBad(); straks = laterWeer(straks) }   // dan nog eens
   finally { bezig.delete(week) }
   opgehaald();
 }

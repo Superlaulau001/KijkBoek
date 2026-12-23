@@ -11,7 +11,9 @@ import './actions.js';
 import { viewHome } from './screen.js';
 import { haalTop } from './logic.js';
 import { haalVel } from './vellen.js';
+import { vergeetEerder } from './zegel-logic.js';
 import { opVoorgrond } from '../../core/levensloop.js';
+import { bijUitloggen } from '../../core/sessie.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
 // tekenen, en daarna ophalen wat er nog ontbreekt (haalTop en haalVel tekenen zelf opnieuw als er iets binnenkomt)
@@ -23,3 +25,4 @@ let shownDay = appDay();
 function dayCheck() { const d = appDay(); if (d !== shownDay) { shownDay = d; S.ver++; render(false) } }
 setInterval(dayCheck, 30000);
 opVoorgrond(dayCheck);
+bijUitloggen(vergeetEerder);

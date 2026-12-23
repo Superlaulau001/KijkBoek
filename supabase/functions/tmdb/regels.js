@@ -4,30 +4,38 @@
 export const MAX_VERZOEKEN = 20;   // per aanroep (bundel); elke aanroep telt mee voor de limiet van Supabase
 const DAG = 864e5, UUR = 36e5;
 
-// Alleen deze paden (wat de app nu gebruikt, plus trending voor later). Al het andere: 400.
+// Filters van /discover/movie: wat de app gebruikt, plus een paar die er voor de hand bij horen.
+const DISCOVER = ['page', 'region', 'include_adult', 'include_video', 'sort_by', 'primary_release_year', 'primary_release_date.gte', 'primary_release_date.lte',
+  'year', 'release_date.gte', 'release_date.lte', 'with_release_type', 'vote_count.gte', 'vote_count.lte', 'vote_average.gte', 'vote_average.lte',
+  'with_genres', 'without_genres', 'with_keywords', 'without_keywords', 'with_companies', 'without_companies', 'with_runtime.gte', 'with_runtime.lte',
+  'certification_country', 'certification', 'certification.gte', 'certification.lte', 'with_original_language', 'with_origin_country',
+  'with_crew', 'with_cast', 'with_people', 'watch_region', 'with_watch_providers', 'with_watch_monetization_types'];
+// Alleen deze paden (wat de app nu gebruikt, plus trending voor later), elk met zijn eigen parameters (language mag altijd). Al het andere: 400.
+// Een vaste lijst, want elke andere parameter is een nieuwe rij in tmdb_cache: met verzonnen namen kon één gebruiker de database vullen.
 const PADEN = [
-  /^\/movie\/[0-9]{1,9}$/,
-  /^\/movie\/[0-9]{1,9}\/(reviews|recommendations)$/,
-  /^\/movie\/(now_playing|upcoming)$/,
-  /^\/discover\/movie$/,
-  /^\/search\/(movie|person|keyword|company|collection)$/,
-  /^\/person\/[0-9]{1,9}$/,
-  /^\/person\/[0-9]{1,9}\/movie_credits$/,
-  /^\/collection\/[0-9]{1,9}$/,
-  /^\/trending\/movie\/(day|week)$/,
-  /^\/watch\/providers\/movie$/
-];
+  [/^\/movie\/[0-9]{1,9}$/, ['append_to_response']],
+  [/^\/movie\/[0-9]{1,9}\/(reviews|recommendations)$/, ['page']],
+  [/^\/movie\/(now_playing|upcoming)$/, ['page', 'region']],
+  [/^\/discover\/movie$/, DISCOVER],
+  [/^\/search\/(movie|person|keyword|company|collection)$/, ['query', 'page', 'include_adult', 'region', 'year', 'primary_release_year']],
+  [/^\/person\/[0-9]{1,9}$/, []],
+  [/^\/person\/[0-9]{1,9}\/movie_credits$/, []],
+  [/^\/collection\/[0-9]{1,9}$/, []],
+  [/^\/trending\/movie\/(day|week)$/, ['page']],
+  [/^\/watch\/providers\/movie$/, ['watch_region']]
+].map(([pad, namen]) => ({ pad, namen: new Set(['language', ...namen]) }));
 const FILM = /^\/movie\/([0-9]{1,9})$/;
 const APPEND = new Set(['credits', 'watch/providers', 'videos', 'recommendations', 'translations']);
-const NAAM = /^[a-z_]{1,40}(\.(gte|lte))?$/;
-const MAX_PARAMS = 25, MAX_WAARDE = 300;
+const TAAL = /^[a-z]{2}(-[A-Z]{2})?$/;
+const MAX_PARAMS = 25, MAX_WAARDE = 600;   // 600: al je streamingdiensten achter elkaar
 
 /**
  * Controleer één verzoek {pad, params}. → {pad, params} met gesorteerde params als tekst, of null als het niet mag.
  * api_key valt weg (de functie stuurt zelf de token); append_to_response alleen bij /movie/{id} en uit een vaste lijst.
  */
 export function controleer(v) {
-  if (!v || typeof v.pad !== 'string' || !PADEN.some(p => p.test(v.pad))) return null;
+  const mag = v && typeof v.pad === 'string' && PADEN.find(p => p.pad.test(v.pad));
+  if (!mag) return null;
   const ruw = v.params == null ? {} : v.params;
   if (typeof ruw !== 'object' || Array.isArray(ruw)) return null;
   const namen = Object.keys(ruw).filter(k => k !== 'api_key').sort();
@@ -35,13 +43,12 @@ export function controleer(v) {
   const params = {};
   for (const k of namen) {
     const w = ruw[k];
-    if (!NAAM.test(k) || !['string', 'number', 'boolean'].includes(typeof w)) return null;
+    if (!mag.namen.has(k) || !['string', 'number', 'boolean'].includes(typeof w)) return null;
     const s = String(w);
-    if (s.length > MAX_WAARDE) return null;
+    if (s.length > MAX_WAARDE || (k === 'language' && !TAAL.test(s))) return null;
     params[k] = s;
   }
   if ('append_to_response' in params) {
-    if (!FILM.test(v.pad)) return null;
     const delen = params.append_to_response.split(',');
     if (!delen.every(d => APPEND.has(d))) return null;
     params.append_to_response = [...new Set(delen)].sort().join(',');

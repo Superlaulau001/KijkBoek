@@ -28,7 +28,8 @@ self.addEventListener('fetch', e => {
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(caches.match('index.html').then(r => r || fetch(req)));
+    // het privacybeleid is een eigen pagina (in een venster, dus ook dat is een navigatie); al het andere is de app
+    e.respondWith(caches.match(url.pathname.endsWith('/privacy.html') ? 'privacy.html' : 'index.html').then(r => r || fetch(req)));
     return;
   }
   e.respondWith(
@@ -46,6 +47,11 @@ async function ruimBakkenOp(nu) {
   const houd = houdBakken(nu);
   for (const k of await caches.keys()) if (k.startsWith('kijkboek-posters') && !houd.includes(k)) await caches.delete(k);
 }
+/** Bewaren lukt niet (de opslag is vol): de oudste helft weg, niet meteen alles. Lukt dat ook niet, dan de bak. Zelfde als in core/posters.js. */
+async function krimp(c, naam) {
+  try { const keys = await c.keys(); for (const k of keys.slice(0, Math.ceil(keys.length / 2))) await c.delete(k); }
+  catch (err) { await caches.delete(naam).catch(() => {}); }
+}
 async function posterFetch(req) {
   const nu = Date.now(), [huidig, vorig] = houdBakken(nu);
   if (opgeruimd !== huidig) { opgeruimd = huidig; ruimBakkenOp(nu).catch(() => {}); }
@@ -55,7 +61,7 @@ async function posterFetch(req) {
   try {
     const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
     if (res.ok) {
-      c.put(req.url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c); }).catch(() => caches.delete(huidig));
+      c.put(req.url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c); }).catch(() => krimp(c, huidig));
     }
     return res;
   } catch (err) {

@@ -2,7 +2,7 @@
 // CORS-fout, oude bakken opruimen, het geheugen begrenzen (zonder posters in gebruik) en een poster die niet laadt. Cache API en fetch zijn hier nagebootst.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { posterCacheAan, posterUrl, posterSrc, ruimOp, geefVrij, bijLaadfout } from '../src/core/posters.js';
+import { posterCacheAan, posterUrl, posterSrc, ruimOp, geefVrij, bijLaadfout, laadOpnieuw, posterMislukt, markeerGeladen, WEER } from '../src/core/posters.js';
 import { BAK, bakVan, houdBakken } from '../src/core/posterbakken.js';
 import { IMG } from '../src/core/tmdb/images.js';
 
@@ -118,4 +118,29 @@ test('postercache: poster laadt toch niet: nog eens via de cache, daarna het gew
   assert.equal(attr.src, IMG + k, 'tweede keer: gewoon van TMDB');
   bijLaadfout(img);
   assert.equal(attr.src, IMG + k, 'ook dat lukt niet: niets meer te doen (geen kringetje)');
+});
+
+/** Een <img class="fi"> zoals in de pagina. toestand: 'stuk' | 'goed' | 'bezig'. */
+function plaatje(src, toestand, pc) {
+  const attr = { src }, gezet = [];
+  return { dataset: pc ? { pc, pcOpnieuw: '1' } : {}, complete: toestand !== 'bezig', naturalWidth: toestand === 'goed' ? 154 : 0, gezet,
+    getAttribute: n => attr[n] ?? null, removeAttribute: n => { delete attr[n] }, set src(v) { attr.src = v; gezet.push(v) } };
+}
+test('posters die niet laadden: nog eens proberen, op het web en in de app; wat goed is of nog bezig is niet', async () => {
+  gedrag = () => 'ok';
+  const web = plaatje(IMG + 'w154/web.jpg', 'stuk'), app = plaatje(IMG + 'w154/app.jpg', 'stuk', 'w154/app.jpg'), goed = plaatje(IMG + 'w154/g.jpg', 'goed'), bezig = plaatje(IMG + 'w154/b.jpg', 'bezig');
+  laadOpnieuw({ querySelectorAll: () => [web, app, goed, bezig] });
+  for (let i = 0; i < 50 && !app.gezet.length; i++) await tick();
+  assert.deepEqual(web.gezet, [IMG + 'w154/web.jpg']); assert.match(app.gezet[0], /^blob:/); assert.equal(app.dataset.pcOpnieuw, undefined);
+  assert.deepEqual([goed.gezet, bezig.gezet], [[], []]);
+});
+test('een poster laadt niet terwijl er internet is: na een poos vanzelf nog eens, maar niet eindeloos', async () => {
+  const ms = WEER.ms, stuk = plaatje(IMG + 'w154/hik.jpg', 'stuk'); WEER.ms = 1; WEER.n = 0;
+  globalThis.document = { querySelectorAll: () => [stuk] };
+  try {
+    for (let i = 0; i < WEER.keer + 3; i++) { posterMislukt(stuk); posterMislukt(stuk); await new Promise(r => setTimeout(r, 4)) }
+    assert.equal(stuk.gezet.length, WEER.keer); markeerGeladen('x'); posterMislukt(stuk); await new Promise(r => setTimeout(r, 4));
+    assert.equal(stuk.gezet.length, WEER.keer + 1, 'lukt er weer een poster, dan mag het weer');
+    posterMislukt(plaatje('blob:x', 'stuk', 'k')); await new Promise(r => setTimeout(r, 4)); assert.equal(stuk.gezet.length, WEER.keer + 1, 'een blob-adres heeft zijn eigen tweede kans');
+  } finally { WEER.ms = ms; delete globalThis.document }
 });

@@ -30,7 +30,8 @@ export function zetKijk(root = document) {
 export function zetGoed() {
   const s = el(); if (!s) return;
   toon(binnen(plek, aantal())); zetKijk($('#v-ontdek'));
-  if (s.clientWidth) s.scrollLeft = rolVoor(plek, s.clientWidth);
+  // staat hij al bij dit huis (of rol je er net langs): niet terugtrekken, er komen steeds nieuwe filmgegevens binnen
+  if (s.clientWidth && (!s.scrollLeft || plekBij(s.scrollLeft, s.clientWidth, aantal()) !== plek)) s.scrollLeft = rolVoor(plek, s.clientWidth);
 }
 /** Naar huis i lopen. boven: ook de pagina naar de straat rollen (vanuit het programma). */
 export function loopNaar(i, { boven = false } = {}) {

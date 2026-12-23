@@ -13,9 +13,9 @@ import { refreshSheet, closeSheet } from './sheets.js';
 import { tikOpTab } from './stapel.js';
 import { feedback } from './feedback/index.js';
 import { nakijken } from './venster.js';
-import { markeerGeladen } from './posters.js';
+import { markeerGeladen, laadOpnieuw, posterMislukt } from './posters.js';
 import { besluit, bewaarStand, standVan, vergeetStand, herstelRijen, rijStanden, zetRijen } from './tabstand.js';
-import { opOnline } from './levensloop.js';
+import { opOnline, opVoorgrond, isOnline } from './levensloop.js';
 import { bewaakVinger, zodraLos } from './vinger.js';
 import { storingHtml } from './storing.js';
 import { registerActions } from './actions.js';
@@ -146,13 +146,14 @@ store.subscribe(e => {
   wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
 });
 opOnline(() => {
-  clearFailed(); wantAllDocs(); refreshTab(true); refreshSheet();
+  clearFailed(); wantAllDocs(); laadOpnieuw(); refreshTab(true); refreshSheet();
 });
+opVoorgrond(() => { if (isOnline()) laadOpnieuw() });   // iOS breekt af wat nog liep toen je wegging
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.
    Eén luisteraar voor de hele app (load/error borrelen niet op, daarom 'capture') in plaats van een onload-attribuut in de
    HTML: zo mag de Content-Security-Policy (tools/pwa-plugin.js) inline JavaScript helemaal verbieden. */
 document.addEventListener('load', e => { const i = e.target; if (i.matches?.('img.fi')) { i.classList.add('ok'); markeerGeladen(i.getAttribute('src')) } }, true);
-document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-weg-bij-fout]')) i.remove() }, true);
+document.addEventListener('error', e => { const i = e.target; if (i.matches?.('img[data-weg-bij-fout]')) i.remove(); else if (i.matches?.('img.fi')) posterMislukt(i) }, true);
 /* posters die al geladen zijn meteen tonen (zonder infade) */
 new MutationObserver(ms => {
   const klaar = werk('kijker geladen');

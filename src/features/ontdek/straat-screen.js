@@ -1,5 +1,6 @@
 // De nieuwe Ontdek: de foto van de maker van de week, en daaronder de filmstraat met wat er draait.
-import { esc, today, fmtDag } from '../../core/format.js';
+import { esc, fmtDag } from '../../core/format.js';
+import { appDay } from '../../core/tijd.js';
 import { zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
@@ -36,10 +37,11 @@ const pijl = (stap, icoon, label) => `<button class="rond" data-straat-stap="${s
 const huizenInfo = huizen => `<section class="huizen"><div class="pijlen">${pijl(-1, 'back', t('ontdek.vorigeDeur'))}${pijl(1, 'chev', t('ontdek.volgendeDeur'))}</div>
   <div aria-live="polite">${huizen.map(huisInfo).join('')}${leegInfo()}</div></section>`;
 
+const AVOND = '18:00';   // eerder heet het 'vandaag'
 function agenda(huizen) {
-  const nu = today(), lijst = programma(huizen, nu); if (!lijst.length) return '';
+  const nu = appDay(), lijst = programma(huizen, nu); if (!lijst.length) return '';
   return `${sectieKop(t('ontdek.watDraait'))}<ul class="mkagenda">${lijst.map(h => `<li><button data-agenda-huis="${h.plek}">
-    ${datumBlok(h, h.datum === nu ? t('ontdek.vanavond') : undefined)}<span class="mkwat"><b>${esc(h.maker.film.titel)}</b><span>${esc(h.naam)}, ${tijdTekst(h)}</span></span>
+    ${datumBlok(h, h.datum === nu ? t(h.tijd < AVOND ? 'ontdek.vandaag' : 'ontdek.vanavond') : undefined)}<span class="mkwat"><b>${esc(h.maker.film.titel)}</b><span>${esc(h.naam)}, ${tijdTekst(h)}</span></span>
     <img src="${h.maker.film.beeld}" alt="" loading="lazy"></button></li>`).join('')}</ul>`;
 }
 const makers = lijst => !lijst.length ? '' : `${sectieKop(t('ontdek.wieMaakten'))}<div class="hscroll mkmakers">${lijst.map(m => `<figure><img src="${m.foto}" alt="" loading="lazy">

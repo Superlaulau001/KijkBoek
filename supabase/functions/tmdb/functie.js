@@ -19,6 +19,9 @@ import { maakRem } from './rem.js';
 import { maakInstantiegeheugen } from './instantiegeheugen.js';
 
 export const TMDB_API = 'https://api.themoviedb.org/3';
+/** Zo lang wacht de functie hooguit op één antwoord van TMDB. De app geeft na 25 s op; zonder grens hield één film die blijft hangen de andere
+ *  19 van de bundel tegen, en ook een plek in de rem. */
+export const TMDB_WACHT = { ms: 8000 };
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 
 // De iOS-app, de dev-server (ook op de iPhone via <naam>.local) en de testversie op GitHub Pages.
@@ -48,7 +51,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
 
   async function vraagTmdb(v) {
     let r;
-    try { r = await rem(() => haal(TMDB_API + sleutelVan(v), { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } })) }
+    try { r = await rem(() => haal(TMDB_API + sleutelVan(v), { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }, signal: AbortSignal.timeout(TMDB_WACHT.ms) })) }
     catch (e) { return { status: 502, fout: 'netwerk' } }
     if (r.status === 401) { log.error('TMDB weigert de token (401): controleer het secret TMDB_TOKEN'); return { status: 502, fout: 'sleutel' } }
     if (r.status === 404) return { status: 404, fout: 'niet-gevonden' };

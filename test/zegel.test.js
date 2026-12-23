@@ -15,7 +15,7 @@ for (const f of ['start', 'film']) for (const l of ['nl', 'en']) addTexts(l, (aw
 const { store } = await import('../src/core/store/index.js');
 const { META } = await import('../src/core/tmdb/meta.js');
 const { docOf } = await import('../src/core/films.js');
-const { eersteZin, regelVan, geefCijfer, wisselKijklijst } = await import('../src/features/start/zegel-logic.js');
+const { eersteZin, regelVan, geefCijfer, wisselKijklijst, vergeetEerder } = await import('../src/features/start/zegel-logic.js');
 await store.init();
 
 let nr = 1000;
@@ -107,4 +107,10 @@ test('de losse zegel pak je overal op de poster vast, en net erboven, maar niet 
   const { opGreep } = await import('../src/features/start/zegel-veeg.js'), vak = { left: 70, right: 320, top: 100, bottom: 500, height: 400 };
   for (const y of [80, 100, 300, 500]) assert.equal(opGreep(195, y, vak), true, 'y = ' + y);
   for (const [x, y] of [[195, 70], [195, 510], [60, 300], [330, 300]]) assert.equal(opGreep(x, y, vak), false, `${x}, ${y}`);
+});
+
+test('na uitloggen weet de zegel niets meer van de vorige gebruiker', async () => {
+  const id = await film({ watch: true, watchAt: 111 }); await geefCijfer(id, 80, true);
+  vergeetEerder();   // uitgelogd; de volgende heeft toevallig een kijkbeurt van dezelfde film met hetzelfde cijfer
+  await geefCijfer(id, 80, true); assert.equal(kern(id)?.watch ?? false, false, 'niet op zijn kijklijst');
 });

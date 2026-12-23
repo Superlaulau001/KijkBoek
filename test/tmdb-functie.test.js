@@ -28,10 +28,27 @@ test('controleer: alleen bekende paden, api_key weg, append uit een vaste lijst'
   assert.equal(controleer({ pad: '/movie/550', params: { append_to_response: 'credits,account_states' } }), null);
   assert.equal(controleer({ pad: '/discover/movie', params: { append_to_response: 'credits' } }), null, 'append alleen bij /movie/{id}');
   assert.equal(controleer({ pad: '/movie/550', params: { 'Naam-Raar': '1' } }), null);
-  assert.equal(controleer({ pad: '/movie/550', params: { query: 'x'.repeat(301) } }), null);
+  assert.equal(controleer({ pad: '/search/movie', params: { query: 'x'.repeat(601) } }), null);
+  assert.equal(controleer({ pad: '/movie/550', params: { language: 'x1' } }), null);
   assert.equal(controleer({ pad: '/movie/550', params: { a: { b: 1 } } }), null);
   assert.equal(controleer({ pad: '/movie/550', params: [] }), null);
   assert.equal(controleer(null), null);
+});
+
+test('controleer: verzonnen parameters geven geen nieuwe rij in de cache, en alles wat de app vraagt mag', async () => {
+  for (const [pad, params] of [['/discover/movie', { onzin: 1 }], ['/movie/550', { page: 2 }], ['/person/12', { query: 'x' }], ['/trending/movie/week', { with_genres: '1' }]]) assert.equal(controleer({ pad, params }), null, pad);
+  const { maakQuery, RUNTIMES } = await import('../src/features/zoeken/query.js'), { SERV } = await import('../src/core/diensten.js');
+  for (let i = 1; i <= 120; i++) SERV.add(1000 + i);   // iemand met alle diensten
+  const los = [{ year: 2001 }, { decade: 1990 }, { time: 'recent' }, { time: 'soon' }, { time: 'classic' }, { genres: [18], anim: 'none' }, { theme: { id: 9 } }, ...RUNTIMES.map(([runtime]) => ({ runtime })),
+    { cert: '12' }, { lang: 'fr' }, { studio: { id: 1 } }, { crew: { id: 2 } }, { cast: { id: 3 } }, { list: 'top' }, { list: 'gems' }, { list: 'pop' }, { serv: true }];
+  for (const F of los) assert.ok(controleer({ pad: '/discover/movie', params: { language: 'en-US', page: 3, ...(await maakQuery(F)).p } }), JSON.stringify(F));
+  // de andere aanroepen staan letterlijk in de code: elke parameter daarvan moet mogen
+  const { globSync } = await import('node:fs'); let n = 0;
+  for (const f of globSync('src/**/*.js')) for (const [, pad, eind = '', params] of readFileSync(f, 'utf8').matchAll(/tmdb\('(\/[^']+)'(?: \+ [\w.]+(?: \+ '([^']*)')?)?, \{([^}]*)\}/g)) {
+    const heel = (pad.endsWith('/') ? pad + (pad === '/search/' ? 'movie' : '1') : pad) + eind;
+    for (const [, k] of params.matchAll(/(?:^|[ ,{])'?([a-z_.]+)'?:/g)) { n++; assert.ok(controleer({ pad: heel, params: { [k]: k === 'append_to_response' ? 'credits' : k === 'language' ? 'nl-NL' : '1' } }), `${f}: ${pad} ${k}`) }
+  }
+  assert.ok(n > 15, 'er is echt gezocht: ' + n);
 });
 
 test('sleutel: zelfde verzoek in een andere volgorde = zelfde sleutel', () => {
@@ -276,6 +293,18 @@ test('database onbereikbaar: gewoon via TMDB', async () => {
   const { f, tmdb } = maak({ db: nepDb({ leesFout: true }) });
   const { antwoorden: a } = await (await f(vraag({ verzoeken: [{ pad: '/movie/7' }] }))).json();
   assert.equal(a[0].status, 200); assert.equal(tmdb.urls.length, 1);
+});
+
+test('één film die bij TMDB blijft hangen, houdt de andere niet tegen', async () => {
+  const { TMDB_WACHT } = await import('../supabase/functions/tmdb/functie.js'), was = TMDB_WACHT.ms; TMDB_WACHT.ms = 40;
+  try {
+    const tmdb = nepTmdb(), gewoon = tmdb.haal, afgebroken = [];
+    tmdb.haal = (url, opt) => (/movie\/7\b/.test(url) ? new Promise((_, rej) => opt.signal.addEventListener('abort', () => { afgebroken.push(url); rej(opt.signal.reason) })) : gewoon(url, opt));
+    const { f, db, klussen } = maak({ tmdb }), hou = setTimeout(() => {}, 1000);   // (de klok van AbortSignal houdt Node niet wakker)
+    const r = await (await f(vraag({ verzoeken: [6, 7, 8].map(i => ({ pad: '/movie/' + i })) }))).json(); clearTimeout(hou); await Promise.all(klussen);
+    assert.deepEqual(r.antwoorden.map(a => a.status), [200, 502, 200]); assert.equal(r.antwoorden[1].fout, 'netwerk'); assert.equal(afgebroken.length, 1);
+    assert.equal(db.geschreven?.length ?? 2, 2);
+  } finally { TMDB_WACHT.ms = was }
 });
 
 test('verkeerde body: 400', async () => {

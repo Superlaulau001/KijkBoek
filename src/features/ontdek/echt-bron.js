@@ -4,7 +4,8 @@
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendOntdek, haalOntdek, vergeetOntdek, beeldAdres } from '../../core/gedeeld/ontdek.js';
-import { iso, toDate, today } from '../../core/format.js';
+import { iso, toDate } from '../../core/format.js';
+import { appDay } from '../../core/tijd.js';
 import { lang, t } from '../../core/i18n/index.js';
 import { META, want } from '../../core/tmdb/meta.js';
 
@@ -29,7 +30,7 @@ const makerVorm = (m, f) => ({ id: m.id, voornaam: m.voornaam, achternaam: m.ach
   zegt: zeg(m.citaat), foto: beeldAdres(m.foto_klein || m.foto), link: m.link || '', film: filmVorm(f) });
 
 /** Alles voor Ontdek, in de app-taal. Alleen aanroepen als klaar() waar is. */
-export function haal(vandaag = today()) {
+export function haal(vandaag = appDay()) {
   const d = data(), komend = straks(d, vandaag), film = id => d.films.find(f => f.id === id), mens = id => d.makers.find(m => m.id === id);
   const metMaker = v => { const f = film(v.film_id), m = f && mens(f.maker_id); return m ? { ...v, maker: makerVorm(m, f) } : null };
   const programma = komend.map(metMaker).filter(Boolean);
@@ -63,6 +64,8 @@ export async function laadAlsNodig(anders, nu = Date.now()) {
   if (onthoudenAccount()?.id !== wie) return vergeetEcht();   // intussen uitgelogd
   if (r.anders) anders();
 }
+/** Mislukte de laatste keer? Dan straks nog eens (actions.js). */
+export const misGing = () => fout > 0;
 /** Weer internet: na een fout niet wachten. */
 export const probeerWeer = () => { fout = 0 };
 export function vergeetEcht() { fout = 0; vergeetOntdek() }

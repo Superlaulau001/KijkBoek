@@ -34,6 +34,8 @@ export const haalNu = id => want(id, true, false, true);
 // Hoe het was voordat je hier een cijfer gaf, zolang de app open is. Film-id → {watchAt}: stond toen op je kijklijst, of
 // {zonder}: id van de kijkbeurt die nog geen cijfer had. Haal je het cijfer weer weg, dan komt dat terug.
 const eerder = new Map();
+/** Bij uitloggen: wie daarna op dit toestel inlogt, krijgt niet jouw stand terug. */
+export const vergeetEerder = () => eerder.clear();
 let bezig = null;   // de wijziging die nu bewaard wordt
 /**
  * Eén wijziging aan je record van een film, altijd op een kopie. doe(kopie) past hem aan en zegt wat er gebeurde ('' = niets).

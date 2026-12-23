@@ -71,6 +71,16 @@ test('bewaarde stand van vorige week: voorbij is weg, en geen aftellen meer', as
   const later = E.haal('2026-12-29'); assert.equal(later.week.loopt, false); assert.equal(nogTekst(later.week), '');
   assert.ok(later.agenda.every(h => h.datum >= '2026-12-29'));
 });
+test('op reis: de Nederlandse dag telt, niet die van het toestel', async () => {
+  const tz = process.env.TZ, echt = Date.now; await met(nepOntdek(DAG));
+  try {
+    for (const zone of ['Asia/Tokyo', 'America/New_York', 'Europe/Amsterdam']) {
+      process.env.TZ = zone; const nu = Date.parse('2026-12-22T17:00:00Z');   // dinsdag 18:00 in Nederland, woensdag 02:00 in Tokio
+      globalThis.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [nu])) } static now() { return nu } };
+      assert.equal(E.haal().agenda[0].datum, E.haal(DAG).agenda[0].datum, zone); assert.equal(nogTekst(E.haal().week), nogTekst(E.haal(DAG).week)); globalThis.Date = Object.getPrototypeOf(Date);
+    }
+  } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; assert.equal(Date.now, echt) }
+});
 test('blijft op het toestel, hooguit 30 dagen, en weg bij uitloggen', async () => {
   await met(nepOntdek(DAG)); assert.ok(mem.has(G.SLEUTEL));
   assert.ok(G.bekendOntdek()); assert.equal(G.bekendOntdek(Date.now() + 31 * 864e5), null); assert.ok(!mem.has(G.SLEUTEL));
@@ -89,8 +99,9 @@ test('fout of raar antwoord: de oude stand blijft, en niet meteen opnieuw vragen
   await met(nepOntdek(DAG)); antwoord = { data: null, error: { code: 'PGRST202', message: 'bestaat niet' } };
   assert.deepEqual(await G.haalOntdek(), { fout: 'niet-beschikbaar' }); assert.equal((await met({ makers: 'x' })).fout, 'onbekend'); assert.ok(E.klaar());
   E.vergeetEcht(); vragen = 0; antwoord = { data: null, error: { code: '500', message: 'stuk' } }; const nu = Date.now();
-  await E.laadAlsNodig(() => {}, nu); await E.laadAlsNodig(() => {}, nu + 5000); assert.equal(vragen, 1);
+  await E.laadAlsNodig(() => {}, nu); await E.laadAlsNodig(() => {}, nu + 5000); assert.equal(vragen, 1); assert.equal(E.misGing(), true, 'actions.js probeert het straks nog eens');
   E.probeerWeer(); await E.laadAlsNodig(() => {}, nu + 6000); assert.equal(vragen, 2, 'weer internet: meteen');
+  antwoord = { data: nepOntdek(DAG), error: null }; await E.laadAlsNodig(() => {}, nu + 6000 + E.FOUT_MS); assert.equal(E.misGing(), false);
 });
 test('uitgelogd tijdens het ophalen: niets bewaren', async () => {
   zetClientVoorTest({ rpc: async () => { mem.delete('kb-account'); return { data: nepOntdek(DAG), error: null } } });
