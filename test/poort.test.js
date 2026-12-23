@@ -90,7 +90,8 @@ test('lukt inloggen alsnog, dan ben je binnen; wat er daarna nog binnenkomt, zet
   inlog.los({ data: { session: { user: { id: 'acc-1', email: 'anna@x.nl' } } }, error: null }); await een; assert.deepEqual([poort.hidden, P.open, sessie.ingelogd().id], [true, false, 'acc-1']);
   nieuw.los({ data: {}, error: null }); await twee; assert.deepEqual([poort.hidden, P.open], [true, false]);
   // uitloggen: eerst alleen 'Bezig…', geen formulier, en ook de terugknop doet dan niets
-  const uit = later(); met({ signOut: () => uit.p }); const klaar = sessie.uitloggen({ toch: true }); await rust(); assert.deepEqual([poort.hidden, P.scherm], [false, 'bezig']); assert.doesNotMatch(poort.innerHTML, /<form|<input/);
+  const uit = later(); met({ signOut: () => uit.p }); const klaar = sessie.uitloggen({ toch: true }); for (let i = 0; i < 200 && P.scherm !== 'bezig'; i++) await rust();   // eerst stopt de sync: op een drukke computer duurt dat langer
+  assert.deepEqual([poort.hidden, P.scherm], [false, 'bezig']); assert.doesNotMatch(poort.innerHTML, /<form|<input/);
   uit.los({ error: null }); await klaar; assert.equal(P.scherm, 'inloggen'); assert.match(poort.innerHTML, /<form/);
 });
 

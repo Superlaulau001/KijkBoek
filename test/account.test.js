@@ -182,7 +182,7 @@ test('alles wissen met een account: op de server en hier weg, je blijft ingelogd
   await store.films.put({ key: 'm11', id: 11, t: 'Star Wars', custom: false, rating: 90, watch: false, logs: [] });
   await store.syncNu();
   assert.ok(server.tabellen.films.size > 0);
-  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: 1, aantal: {}, records: {} }));
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 99 }, records: {} }));
   const r = await sessie.wisAllesAccount();
   assert.deepEqual(r, { ok: true });
   assert.equal(server.tabellen.films.size, 0, 'server leeg');
@@ -217,6 +217,12 @@ test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alle
   assert.deepEqual(d.vrienden.map(v => v.gebruikersnaam), ['bob_kijkt'], 'je vrienden (fase 2) gaan mee');
   assert.deepEqual(d.geblokkeerd, [], 'en wie je hebt geblokkeerd');
   assert.deepEqual(d.moderatie, { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] }, 'en wat de moderatie over je bewaart');
+});
+
+test('mijn gegevens zonder internet, met iets dat nog niet verstuurd is: de download zegt dat hij niet volledig is', async () => {
+  server.zetOffline(true); await store.films.put({ key: 'm12', id: 12, t: 'Nieuw', custom: false, rating: 88, watch: false, logs: [] });
+  const d = await sessie.mijnGegevens({ wacht: 50 }); assert.equal(d.volledig, false); assert.equal(d.films.find(f => f.key === 'm12').rating, 88, 'maar hij staat er wel in');
+  server.zetOffline(false); await store.syncNu(); assert.equal((await sessie.mijnGegevens()).volledig, true);
 });
 
 test('account verwijderen mislukt: er verandert niets', async () => {
@@ -269,10 +275,11 @@ test('account verwijderen zonder internet: er wordt niets verstuurd', async () =
 });
 
 test('account verwijderen: weg van het toestel, uitgelogd, de poort', async () => {
-  const p = poorten;
-  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: 1, aantal: {}, records: {} }));
-  const r = await sessie.verwijderAccount();
-  assert.deepEqual(r, { ok: true });
+  const p = poorten, echt = nepSb.logUit; let uitgelogd = 0; nepSb.logUit = async () => { uitgelogd++; return { ok: true } };
+  // een verse kopie met meer films dan het account heeft: bij uitloggen zou die blijven, bij verwijderen gaat hij altijd mee
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 99 }, records: {} }));
+  const r = await sessie.verwijderAccount().finally(() => { nepSb.logUit = echt });
+  assert.deepEqual(r, { ok: true }); assert.equal(uitgelogd, 1, 'ook de sessie van het toestel: anders blijf je ingelogd op een account dat niet meer bestaat');
   assert.equal(poorten, p + 1); assert.equal(mem.get('kb-account'), undefined);
   assert.ok(!recs().some(x => x.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined);
   assert.equal(mem.get('kb-adopt-kopie'), undefined, 'kopie van het verwijderde account ook weg');

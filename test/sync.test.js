@@ -169,6 +169,20 @@ test('na 90 dagen zonder sync: volledig vergelijken; wat op de server weg is gaa
   assert.equal(s.tabellen.films.size, 2, 'm3 is eerst verstuurd');
 });
 
+test('lang weg geweest: wat de server weigerde, en een verwijdering die nog niet verstuurd is, blijven staan', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1'), film('m3')] }); s.weiger((t, r) => (r.key === 'm3' ? '23514' : null));
+  await syncEenKeer(ctx(a, s), NU); assert.equal(waarden(a.st.films_v3).find(f => f.key === 'm3').dirty, 1);
+  await syncEenKeer(ctx(a, s), NU + 91 * 864e5);   // alles vergelijken met de server, die m3 niet kent
+  assert.deepEqual(waarden(a.st.films_v3).map(f => f.key).sort(), ['m1', 'm3'], 'm3 staat alleen op dit toestel: weghalen is hem kwijt zijn');
+  // 70 dagen geleden weggehaald, en sindsdien nooit online: de server moet het eerst nog horen
+  const s2 = nepServer(), oud = film('m9', { deleted_at: '2026-10-01T10:00:00.000Z', updated_at: '2026-10-01T10:00:00.000Z' }), b = nepToestel({ films_v3: [oud] });
+  s2.zetOffline(true); await assert.rejects(syncEenKeer(ctx(b, s2), NU)); assert.ok(b.st.films_v3.has(oud.id), 'offline: nog niet opruimen');
+  s2.zetOffline(false); s2.weiger(() => '23514'); await syncEenKeer(ctx(b, s2), NU);
+  assert.equal(b.st.films_v3.get(oud.id)?.dirty, 1, 'niet verstuurd: hij blijft wachten');
+  s2.weiger(null); await b.lokaal.schrijf({ films_v3: [{ ...oud, updated_at: '2026-12-10T12:00:00.000Z' }] });   // een nieuwe versie krijgt een nieuwe kans
+  await syncEenKeer(ctx(b, s2), NU); assert.ok(waarden(s2.tabellen.films)[0].deleted_at, 'nu weet de server het');
+});
+
 test('offline: fout, en alles blijft dirty voor de volgende keer', async () => {
   const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] });
   s.zetOffline(true);

@@ -1,6 +1,5 @@
 // De opslag delen met andere tabbladen (tabbladen.js, bewaren.js): overnemen wat een ander schreef, en de sync laten werken op een toestel
 // waar meer tabbladen op schrijven. Alleen index.js gebruikt dit bestand.
-import * as local from './local.js';
 import { syncCursors } from './accountopslag.js';
 import { onthoudenAccount } from '../auth/index.js';
 import { recordsVan } from './geheugen.js';

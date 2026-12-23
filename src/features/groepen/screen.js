@@ -14,7 +14,7 @@ import { teller, voorproef } from '../chat/lijst-screen.js';
 import { bron } from '../vrienden/bron.js';
 import { standHtml } from '../vrienden/stand.js';
 import { ledenTekst } from './leden.js';
-import { zaalHtml, naamBij, titelBij, opent, teOpenen } from './zaal.js';
+import { zaalHtml, naamBij, titelBij, teOpenen } from './zaal.js';
 
 const tk = (k, v) => t('groepen.' + k, v), PER = 20;
 

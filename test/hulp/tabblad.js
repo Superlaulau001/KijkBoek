@@ -22,7 +22,9 @@ let nummer = 0;
 /** Een nieuw tabblad openen. account: id van wie is ingelogd (leeg = niemand). doof: hoort de seintjes van de andere niet (stond stil op
  *  de achtergrond). reserve: zonder IndexedDB. → {store, gebeurtenissen, module(pad)} */
 export async function tabblad({ account = null, doof = false, reserve = false } = {}) {
-  const nr = ++nummer, module = pad => import(SRC + pad + '?tab=' + nr), { store } = await module('core/store/index.js');
+  const nr = ++nummer, module = pad => import(SRC + pad + '?tab=' + nr);
+  (await module('flags.js')).flags.tabbladen = true;   // hier gaat het juist om meer tabbladen, wat er ook in flags.js staat
+  const { store } = await module('core/store/index.js');
   const { BroadcastChannel: kanaal, indexedDB: idb } = globalThis, gebeurtenissen = [];
   if (doof) globalThis.BroadcastChannel = class extends kanaal { set onmessage(f) { /* hoort niets, praat wel */ } };
   if (reserve) globalThis.indexedDB = { open() { throw new Error('IndexedDB werkt hier niet') } };

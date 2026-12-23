@@ -62,8 +62,6 @@ export function t(key, vars = {}) {
 
 /** 'A en B' of 'A, B en C'; met of = true 'A of B'. De delen mogen HTML zijn (al ge-escaped). */
 export const lijstTekst = (delen, of = false) => intl('ListFormat', { type: of ? 'disjunction' : 'conjunction' }).format(delen);
-/** Getal in de huidige taal (3,8 / 3.8). */
-export const fmtNumber = (n, opt) => intl('NumberFormat', opt).format(n);
 
 const DAG = 864e5, datum = fmtDatum;
 /** Hoeveel kalenderdagen ms geleden is (0 = vandaag). */

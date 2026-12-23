@@ -10,7 +10,7 @@ const BROWSER = new Set(('window document navigator location localStorage sessio
   'Number String Boolean Array Object Map Set WeakMap WeakSet CSS Promise Error TypeError RegExp Symbol Infinity NaN undefined isNaN parseInt parseFloat ' +
   'encodeURIComponent decodeURIComponent atob structuredClone crypto performance matchMedia getComputedStyle innerWidth innerHeight scrollX scrollY ' +
   'scrollTo addEventListener removeEventListener screen visualViewport alert confirm prompt open Image Audio MutationObserver ' +
-  'IntersectionObserver ResizeObserver TextDecoder TextEncoder DecompressionStream Response Request Headers AbortController ' +
+  'IntersectionObserver ResizeObserver TextDecoder TextEncoder DecompressionStream Response Request Headers AbortController AbortSignal ' +
   'createImageBitmap OffscreenCanvas HTMLElement Node Event CustomEvent KeyboardEvent PointerEvent DOMParser caches self globalThis ' +
   'arguments Uint8Array Uint16Array Uint32Array Int32Array Float32Array DataView ArrayBuffer BigInt Reflect Proxy queueMicrotask ' +
   'devicePixelRatio history Path2D YT onYouTubeIframeAPIReady').split(/\s+/));

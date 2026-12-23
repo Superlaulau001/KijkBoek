@@ -29,6 +29,8 @@ const TE_NIEUW = [
   [/\.(is|to)WellFormed\(/, 'isWellFormed en toWellFormed (iOS 16.4)'],
   [/\.(show|hide|toggle)Popover\(/, 'popovers (iOS 17)'],
   [/\bstartViewTransition\b/, 'startViewTransition (iOS 18)'],
+  [/\bOffscreenCanvas\b/, 'OffscreenCanvas (iOS 16.4)'],
+  [/\bIterator\.from\b/, 'Iterator.from (iOS 18.4)'],
   [/['"]scrollend['"]/, "de gebeurtenis 'scrollend' (iOS 26.2)"],
 ];
 const mag = (pad, regel) => (UITZONDERING[pad] || []).includes(regel);

@@ -108,6 +108,22 @@ test('uitloggen bij een server die niet antwoordt: hooguit even wachten, daarna 
   srv.voorStuur(null); STOP_WACHT.ms = 5000;
 });
 
+test("'Alles wissen' of een ander account terwijl het ophalen nog hangt: het late antwoord zet niets terug", async () => {
+  await login('acc-1'); await store.syncNu(); const srv = servers['acc-1'], haal = srv.haal;
+  for (const wis of [() => store.leegAccount(new Date().toISOString()), () => store.wisAccount()]) {
+    let los; const wacht = new Promise(r => { los = r });
+    // een ander toestel zette er een film bij; onze ronde haalt hem op, maar het antwoord komt pas na het wissen
+    srv.zet('films', { id: '00000000-0000-4000-8000-0000000000aa', key: 'm77', film_id: 77, custom: false, rating: 70, watch: false, upd: 1, created_at: '2026-12-01T10:00:00.000Z', updated_at: new Date(Date.parse('2027-01-01T00:00:00Z')).toISOString(), deleted_at: null, user_id: 'acc-1', extra: {} });
+    srv.haal = async (...a) => { const uit = await haal.apply(srv, a); await wacht; return uit };
+    STOP_WACHT.ms = 30; const ronde = store.syncNu(); await new Promise(r => setTimeout(r, 10));
+    try { await wis(); assert.ok(!recs().some(r => r.user_id === 'acc-1' && r.key === 'm77')) } finally { los(); srv.haal = haal; STOP_WACHT.ms = 5000 }
+    await ronde; await new Promise(r => setTimeout(r, 30));
+    assert.ok(!recs().some(r => r.key === 'm77'), 'de late ronde schreef niets terug'); assert.ok(!store.films.get('m77'));
+    await login('acc-1'); await store.syncNu();
+  }
+  srv.tabellen.films.delete('00000000-0000-4000-8000-0000000000aa');
+});
+
 test('de server weigert een wijziging blijvend: telt als geweigerd, weggooien haalt de versie van de server terug', async () => {
   await login('acc-1'); await store.syncNu();
   const srv = servers['acc-1'];

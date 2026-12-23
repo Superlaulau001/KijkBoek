@@ -134,8 +134,13 @@ await stap('nieuwe-groep', `click('[data-act=nieuweGroep]');await w(500);click('
 await stap('sluit6', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('talent', `__kb.navigate('tab',{id:'ontdek'});await w(500);click('[data-act="talent"]');await w(600);return txt($('#panel'))`);
 await stap('sluit7', `click('.scrim');await w(600);return $('#sheet').hidden`);
-if(0)await stap('film-toevoegen', `__kb.navigate('tab',{id:'browse'});await w(300);const q=$('#q');q.value='Mijn eigen rookfilm';q.dispatchEvent(new Event('input',{bubbles:true}));await w(800);
-  const a=$('[data-act="add"]');if(!a)return'(geen toevoegknop)';a.click();await w(600);click('[data-act="addsave"]');await w(1500);return txt($('#panel')).slice(0,300)`);
+// een film die TMDB niet kent: zelf toevoegen, een cijfer geven, en weer helemaal weghalen (ook uit een lijst)
+await stap('film-toevoegen', `__kb.navigate('tab',{id:'browse'});await w(300);const q=$('#q');q.value='Mijn eigen rookfilm';q.dispatchEvent(new Event('input',{bubbles:true}));await w(600);await rustig();
+  if(!click('[data-act="zelftoe"]'))throw new Error('geen knop om hem zelf toe te voegen');await w(600);const veld=$('#nt').value;click('[data-act="addsave"]');await w(1200);if(!click('#panel [data-act="save"]'))throw new Error('geen knop Opslaan');await w(1000);
+  const d=__kb.store.exportAll().films.find(f=>f.custom&&f.t==='Mijn eigen rookfilm');if(!d||d.logs.length!==1)throw new Error('niet bewaard: '+JSON.stringify(d));return {veld,cijfer:d.rating,tijdlijn:txt($('.fkb'))}`);
+await stap('film-weghalen', `const e=()=>__kb.store.exportAll(),d=e().films.find(f=>f.custom&&f.t==='Mijn eigen rookfilm'),l=e().lijsten[0];if(l){await __kb.store.lists.save({...l,items:[...l.items,{id:d.id,t:d.t}]});await w(300)}
+  click('[data-act="rmfilm"]');await w(700);const vraag=txt($('[data-act="rmfilm"]'));click('[data-act="rmfilm"]');await w(1200);const na=e();
+  if(na.films.some(f=>f.id===d.id)||na.lijsten.some(x=>x.items.some(i=>i.id===d.id)))throw new Error('de film staat er nog');return {vraag,dicht:$('#sheet').hidden,toast:txt($('#toast'))}`);
 await stap('sluit8', `click('.scrim');await w(600);const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return $('#sheet').hidden`);
 await stap('snel-raten', `__kb.navigate('tab',{id:'zoek'});await w(500);const b=document.createElement('button');b.dataset.act='swipe';document.body.append(b);b.click();b.remove();await w(3500);const t=txt($('#swipe')).slice(0,200);click('[data-act="swno"]');await w(800);click('[data-act="swundo"]');await w(600);click('[data-act="swclose"]');await w(500);return {t,dicht:$('#swipe').hidden}`);
 await stap('aanrader', `__kb.navigate('tab',{id:'browse'});await w(300);click('[data-act="suggest"]');await w(4000);const t=!$('#sheet').hidden&&!!$('#panel .pickhead');click('.scrim');await w(600);return t`);
@@ -151,4 +156,4 @@ out.fouten = errs;
 writeFileSync(outFile, JSON.stringify(out, null, 1));
 console.log('\nklaar:', Object.keys(out).length, 'stappen,', errs.length, 'fouten/waarschuwingen');
 errs.slice(0, 15).forEach(e => console.log('  ' + e));
-ch.kill(); process.exit(0);
+ch.kill(); process.exit(Object.values(out).some(u => /^EVAL-FOUT/.test(String(u))) ? 1 : 0);   // 1: er ging een stap mis

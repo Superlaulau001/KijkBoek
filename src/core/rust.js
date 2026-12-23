@@ -13,6 +13,3 @@ export function opRustigMoment(fn, wacht = 1500) {
     else setTimeout(doe, 0);
   }, wacht);
 }
-
-/** Even teruggeven aan de browser (tikken en tekenen gaan voor), daarna verder. Voor lang rekenwerk in brokken. */
-export const adem = () => new Promise(r => setTimeout(r, 0));

@@ -62,7 +62,7 @@ test('account met gegevens: samenvoegen zonder verlies, server-gegevens blijven'
 
 test('kopie lukt niet (opslag vol): er verandert niets', async () => {
   const f = film('m1'), a = nepToestel({ films_v3: [f] });
-  const uit = await adopteer({ lokaal: a.lokaal, server: nepServer(), kopie: { bewaar: () => { throw new Error('QuotaExceededError') } } }, 'acc-1', NU);
+  const uit = await adopteer({ lokaal: a.lokaal, server: nepServer(), kopie: { bewaar: async () => { throw new Error('QuotaExceededError') } } }, 'acc-1', NU);   // zoals in het echt: pas na het wachten
   assert.deepEqual(uit, { overgezet: 0, samengevoegd: false, fout: 'kopie' });
   assert.equal(a.st.films_v3.get(f.id).user_id, 'lokaal');
 });

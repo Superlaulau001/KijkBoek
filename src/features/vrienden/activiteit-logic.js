@@ -80,7 +80,5 @@ export function meerActiviteit(klaar) {
 
 /** Na ontvrienden of blokkeren: zijn activiteit meteen weg, en de volgende keer opnieuw ophalen. */
 export function vergeetActiviteitVan(naam) { const s = stand(); s.items = s.items.filter(a => a.gebruikersnaam !== naam); s.op = 0 }
-/** Na een nieuwe vriend: de volgende keer opnieuw ophalen. */
-export function activiteitVerouderd() { stand().op = 0 }
 /** Alleen voor tests. */
 export function vergeetActiviteit() { st = leeg() }

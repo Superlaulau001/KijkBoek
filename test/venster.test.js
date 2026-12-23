@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flags } from '../src/flags.js';
 import { vensterHtml, beslis, aantalBlokken, VENSTER, _staten } from '../src/core/venster.js';
+flags.venster = true;   // deze test gaat over het venster, ook als het in de app ooit uit staat
 
 const items = n => Array.from({ length: n }, (_, i) => ({ id: i }));
 const teken = it => `<b>${it.id}</b>`;

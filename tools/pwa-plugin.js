@@ -79,6 +79,16 @@ export function appPaden(map = new URL('src/features/', root)) {
 }
 const manifest = () => read('src/pwa/manifest.template.json').replaceAll('__APP_NAME__', APP_NAME);
 
+/** De naam van deze versie: verandert er iets aan wat de browser krijgt, dan verandert hij mee, en haalt de service worker alles opnieuw op.
+ *  regels: ook de beveiligingsregels tellen mee. Ze staan in index.html; met alleen een nieuw adres daarin hield een browser anders de oude. */
+export function versieVan(gebouwd, bundle, regels = hostRegels()) {
+  const h = createHash('sha256');
+  for (const f of gebouwd) { const b = bundle[f]; h.update(f); h.update(b.type === 'chunk' ? b.code : b.source); }
+  for (const f of PUBLIEK) h.update(readFileSync(new URL('public/' + f, root)));
+  for (const deel of [read('index.html'), manifest(), read('src/pwa/sw.template.js'), posterbakken(), regels]) h.update(deel);
+  return `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
+}
+
 export default function pwaPlugin() {
   return {
     name: 'kijkboek-pwa',
@@ -92,20 +102,13 @@ export default function pwaPlugin() {
       });
     },
     generateBundle(_, bundle) {
-      const publiek = PUBLIEK;
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
       this.emitFile({ type: 'asset', fileName: '_headers', source: hostRegels() });   // na de lijst: de host serveert hem niet, dus de service worker mag hem niet zoeken
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)
-      const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...publiek])];
-      // hash over de inhoud van alle gebouwde bestanden: andere inhoud = nieuwe versie
-      const h = createHash('sha256');
-      for (const f of gebouwd) { const b = bundle[f]; h.update(f); h.update(b.type === 'chunk' ? b.code : b.source); }
-      for (const f of publiek) h.update(readFileSync(new URL('public/' + f, root)));
-      h.update(read('index.html')); h.update(manifest()); h.update(read('src/pwa/sw.template.js')); h.update(posterbakken());
-      const versie = `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
+      const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...PUBLIEK])];
       const sw = read('src/pwa/sw.template.js')
-        .replace('__VERSIE__', JSON.stringify(versie))
+        .replace('__VERSIE__', JSON.stringify(versieVan(gebouwd, bundle)))
         .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2))
         .replace('__PADEN__', JSON.stringify(appPaden()))
         .replace('__POSTERBAKKEN__', posterbakken());

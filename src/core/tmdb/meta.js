@@ -174,9 +174,6 @@ function vulTitels() {
 }
 store.subscribe(e => { if (e.type === 'sync' && !e.tabblad) vulTitels() });   // uit een ander tabblad: dat doet het zelf
 
-/** Bewaar gewijzigde metagegevens (bijv. de posterkleur) in de offline cache. */
-export const saveMeta = list => store.tmdbCache.putMany(list);
-
 /** TMDB weigert de sleutel: één keer melden. */
 export function keyBad() { if (T.bad) return; T.bad = true; toast(t('ui.tmdbFout')); }
 

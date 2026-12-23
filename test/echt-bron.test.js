@@ -10,7 +10,7 @@ globalThis.localStorage = {
 };
 mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
 const { flags } = await import('../src/flags.js');
-Object.assign(flags, { accounts: true, vrienden: true, chat: true, reviews: true });
+Object.assign(flags, { accounts: true, vrienden: true, chat: true, reviews: true, groepen: false });
 const { addTexts } = await import('../src/core/i18n/index.js');
 const json = async f => (await import(f, { with: { type: 'json' } })).default;
 addTexts('nl', await json('../src/features/chat/nl.json'), 'chat'); addTexts('nl', await json('../src/features/vrienden/nl.json'), 'vrienden');

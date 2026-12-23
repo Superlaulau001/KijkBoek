@@ -23,6 +23,3 @@ export function posterPlaceholder(title, small) {
   const s = small ? (String(title || '?').replace(/^(the|de|het|een|a|an|la|le|el)\s+/i, '').trim().charAt(0).toUpperCase() || '?') : String(title || '');
   return `<span class="po pph${small ? ' s' : ''}"><i>${esc(s)}</i></span>`;
 }
-
-/** Poster in een kader. path = posterpad; zonder path een leeg kader (laadt nog). */
-export const posterBox = (path, size) => `<span class="po">${path ? posterImg(path, size) : ''}</span>`;

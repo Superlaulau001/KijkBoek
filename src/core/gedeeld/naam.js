@@ -1,7 +1,7 @@
 // Regels voor gebruikersnaam, weergavenaam, bio en uitnodigingscode (fase 2, blok S1). Puur (geen DOM, geen server):
 // de app controleert hiermee vooraf, de server (migratie 7/8) beslist. Dezelfde grenzen als in de database.
 
-export const NAAM_MIN = 3, NAAM_MAX = 20, WEERGAVE_MAX = 40, BIO_MAX = 160;
+export const NAAM_MAX = 20, WEERGAVE_MAX = 40, BIO_MAX = 160;
 const NAAM_VORM = /^[a-z0-9_]{3,20}$/;
 
 /** Zoals de server hem opslaat: zonder spaties eromheen, zonder @ vooraan, in kleine letters. */
