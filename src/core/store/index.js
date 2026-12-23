@@ -18,6 +18,7 @@ import { startSync, naWijziging, syncNow, isVers } from './sync.js';
 import { binnenTijd } from '../netwerk.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
+import { nogOphalen, nieuwePoging, naRonde } from './binnen.js';
 import { bewaarKopie, leesKopie, wisKopie, wisKopieVan } from './kopie.js';
 import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud.js';
 import { naOpenen } from './naopenen.js';
@@ -26,8 +27,7 @@ import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
 import { punt } from '../meting/index.js';
 import { nu, isLeeg, opAangemaakt, aangemaaktLijst } from './records.js';
-// het geheugen (filmdocumenten, lijsten, voorkeuren en hun records) van de ingelogde gebruiker: zie geheugen.js
-import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul } from './geheugen.js';
+import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul } from './geheugen.js';   // van de ingelogde gebruiker: filmdocumenten, lijsten, voorkeuren en hun records
 import { meldAan, meldAf, kopieVan, isAnders, bewaarFilms, verwijderFilm, bewaarLijsten, verwijderLijst, lijstId, voorkeurAlvast, bewaarVoorkeur, teHerstellen } from './bewaren.js';
 import { volg, meld, gemist, standNu, bijgewerkt, omDeBeurt } from './tabbladen.js';
 import { maakOvernemen } from './overnemen.js';
@@ -261,13 +261,13 @@ export const store = {
   koppelSync(server, { luister, onFout } = {}) {
     klaar(); stopSync();
     if (!user || user.id === LOKAAL.id) throw new Error('Sync alleen met een account (eerst zetOverNaar of wisselNaar).');
-    let actief = true;   // na stoppen schrijft een late ronde (traag netwerk) niets meer
+    let actief = true; nieuwePoging();   // na stoppen schrijft een late ronde (traag netwerk) niets meer
     const intern = startSync(voorSync(user.id, server, () => actief), {
-      luister, beurt: omDeBeurt, onFout: e => { if (actief) (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
+      luister, beurt: omDeBeurt, onFout: e => { if (!actief) return; if (naRonde(user.id, null)) elders(); (onFout || (x => console.warn('Sync mislukt:', x)))(e) },
       // 'sync' alleen bij wat van elders kwam (anders tekent het filmscherm opnieuw); 'verstuurd' is alleen voor hoe de sync ervoor staat (Instellingen)
       onKlaar: uit => {
         if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
-        laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }); else if (uit.omhoog || geweigerd.length) emit({ type: 'verstuurd' });
+        laatsteSync = new Date().toISOString(); if (naRonde(user.id, uit) || uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit }); else if (uit.omhoog || geweigerd.length) emit({ type: 'verstuurd' });
         if (uit.heel) store.films.putMany(teHerstellen, { leegWeg: true }).catch(e => console.warn('Films herstellen mislukt:', e));   // alleen als er ook is opgehaald
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }
@@ -276,13 +276,13 @@ export const store = {
     return stopSync = (ms = STOP_WACHT.ms) => { actief = false; return gestopt || (gestopt = binnenTijd(intern(), ms)) };
   },
 
-  /** Alles weten wat andere tabbladen bewaarden (vóór uitloggen: ook wat zij nog niet verstuurden telt mee). */
-  bijwerken,
-  /** fn() terwijl geen ander tabblad synchroniseert. */
-  omDeBeurt,
+  /** Alles weten wat andere tabbladen bewaarden (vóór uitloggen: ook wat zij nog niet verstuurden telt mee). omDeBeurt(fn): terwijl geen ander tabblad synchroniseert. */
+  bijwerken, omDeBeurt,
 
   /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
   syncNu: syncNow, isVers,
+  /** Zijn je films nog niet opgehaald op dit toestel? → '' | 'bezig' | 'mislukt' (binnen.js). haalOpnieuw: nu nog eens proberen. */
+  nogOphalen: () => nogOphalen(user && user.id), haalOpnieuw: () => { nieuwePoging(); elders(); return syncNow() },
 
   askPersist: local.askPersist
 };

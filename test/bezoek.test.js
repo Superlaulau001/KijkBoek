@@ -108,7 +108,7 @@ test('opstarten en inloggen: een bezoeker krijgt geen poort, en is na het inlogg
 const VRIJ = `tab close back naarStart open share reviews posterGroot fklap ovmore rvMeerOnder revmore revnog revopen person popnieuw
   zegel zegelFilm zegelTerug vorigeVellen makerWeek geenSite tipHuis straat straatStap agendaHuis gezicht baan talent
   fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq suggest settings taal regio
-  hertekenen opnieuwladen fopnieuw poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
+  hertekenen opnieuwladen haalfilms fopnieuw poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
   rsound rtap rfull rfullx maatje maatjeTik maatjeKlaar`.split(/\s+/);
 
 test('elke knop: vrij, of er is een account voor nodig. Nooit allebei, en nooit vergeten', () => {

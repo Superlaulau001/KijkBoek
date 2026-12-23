@@ -44,6 +44,16 @@
         "uitleg": "The rest of the app works as usual."
       }
     },
+    "onderweg": {
+      "bezig": {
+        "titel": "Your films are on their way",
+        "uitleg": "We're getting them from your account."
+      },
+      "mislukt": {
+        "titel": "Your films aren't here yet",
+        "uitleg": "We couldn't get them from your account. Check your internet connection; we'll keep trying too."
+      }
+    },
     "nieuweVersie": "A new version of {app} is available.",
     "bijwerken": "Update",
     "laden": "Loading…",

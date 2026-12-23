@@ -6,6 +6,7 @@ import { S } from '../../core/shell.js';
 import { titelVan } from '../../core/films.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
+import { onderwegHtml } from '../../core/onderweg.js';
 import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { leesSterren } from '../../ui/stars.js';
@@ -79,7 +80,7 @@ export function viewProfiel(m) {
   zetHtml($('.phouder', m), kopHtml());
   zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>
   <button class="pinst" id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button>`);
-  const deel = DEEL[S.cv](), vak = $('.pdeel', m);
+  const deel = (!profileStats().seen && onderwegHtml()) || DEEL[S.cv](), vak = $('.pdeel', m);
   if (typeof deel === 'string') { zetHtml(vak, deel); return }
   zetHtml(vak, '<div></div><div></div>');   // twee stukken: het keuzemenu 'Sorteren' blijft open als er intussen affiches binnenkomen
   deel.forEach((h, i) => zetHtml(vak.children[i], h));

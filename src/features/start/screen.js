@@ -11,6 +11,7 @@ import { velNu } from './vellen.js';
 import { topTienHtml } from './top10.js';
 import { velHtml, zetZegels } from './vel.js';
 import { zegelBij } from './zegel.js';
+import { onderwegHtml } from '../../core/onderweg.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { naamBalk, sectieKop } from '../../ui/balk.js';
 import { filmRow } from '../film/parts.js';
@@ -31,7 +32,7 @@ const favorieten = ({ week }) => velHtml(t('start.favorites'), `<h2>${t('start.f
 
 export function viewHome(m) {
   const kaarten = cards.map(c => c.fn()).join(''), { html: top, rij: top10 } = topTienHtml(), vel = velNu();
-  const gast = isBezoeker(), midden = gast ? (top || vel ? '' : `<p class="empty">${t('ui.tmdbFout')}</p>`) : !ietsGezien() ? welkom() : top || vel ? '' : laatstLijst();
+  const gast = isBezoeker(), midden = gast ? (top || vel ? '' : `<p class="empty">${t('ui.tmdbFout')}</p>`) : !ietsGezien() ? onderwegHtml() || welkom() : top || vel ? '' : laatstLijst();
   zetRijen(m, naamBalk(APP_NAME, gast ? inlogKnop() : '') + kaarten + top + midden + (vel ? favorieten(vel) : ''), { top10 });
   if (vel) zetZegels($('.velrij', m), vel);
   zegelBij();

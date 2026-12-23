@@ -25,7 +25,7 @@ function alleenGewist(k) {
 export function wisCursors(id, { gewist, helemaal = false } = {}) {
   const hier = cursorSleutel(id), daar = 'kb-sync-' + id + (isReserve() ? '' : RESERVE);
   try {
-    if (gewist) return localStorage.setItem(hier, JSON.stringify({ gewist: { at: gewist } }));
+    if (gewist) return localStorage.setItem(hier, JSON.stringify({ gewist: { at: gewist }, binnen: true }));   // binnen: er is niets meer om op te halen
     localStorage.removeItem(hier); if (helemaal) localStorage.removeItem(daar); else alleenGewist(daar);
   } catch (e) {}
 }

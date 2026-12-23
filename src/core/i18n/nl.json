@@ -44,6 +44,16 @@
         "uitleg": "De rest van de app werkt gewoon."
       }
     },
+    "onderweg": {
+      "bezig": {
+        "titel": "Je films komen eraan",
+        "uitleg": "We halen ze op uit je account."
+      },
+      "mislukt": {
+        "titel": "Je films zijn er nog niet",
+        "uitleg": "Ophalen uit je account lukte niet. Controleer je internetverbinding; we proberen het ook vanzelf opnieuw."
+      }
+    },
     "nieuweVersie": "Er is een nieuwe versie van {app}.",
     "bijwerken": "Bijwerken",
     "laden": "Laden…",

@@ -75,6 +75,9 @@
 .skelet-regel.kort { width: 50%; }
 @keyframes skelet-puls { from { opacity: 1; } to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .skelet .po, .skelet-regel { animation: none; } }
+/* 'Je films komen eraan' (core/onderweg.js): pas als het langer dan een tel duurt, anders flitst het voorbij. */
+.onderweg { animation: onderweg-zien var(--duur-snel) 1s both; }
+@keyframes onderweg-zien { from { visibility: hidden; } }
 /* Resultaten van het vorige filter, terwijl de nieuwe laden. */
 .verouderd { opacity: .45; pointer-events: none; transition: opacity var(--duur-normaal); }
 
