@@ -7,16 +7,17 @@ import './styles/base.css';
 import './ui/ui.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './styles/opening.css';
+import { eersteScherm } from './core/adres.js';   // vóór de features: hij wil weten waar je was voordat de inlogpoort alles sluit
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
 import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
 import { t, applyPageTexts } from './core/i18n/index.js';
 import { toast } from './core/toast.js';
-import { registerRoute, navigate } from './core/router.js';
+import { registerRoute, navigate, genavigeerd } from './core/router.js';
 import { registerAttrs, listen } from './core/actions.js';
 import { bewaakTikken } from './core/tik.js';
-import { S, render, goTab } from './core/shell.js';
+import { S, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheets.js';
 import { orient } from './core/viewport.js';
 import { T } from './core/tmdb/client.js';
@@ -58,9 +59,9 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
   klaar(); klaar = werk('eerste scherm');
   initSheetSwipe();
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
-  render(); orient();
+  eersteScherm(); orient();
   klaar(); punt('eerste scherm');
-  startSessie().catch(e => console.error('Sessie starten mislukt:', e));   // alleen met flags.accounts
+  startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
   // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});

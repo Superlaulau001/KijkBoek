@@ -138,20 +138,39 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 2. Adressen en de terugknop (middel)
 
+**Klaar (23 december 2026).**
+
 | Adres | Scherm |
 | --- | --- |
-| `/` | Start, of de welkomstpagina als je niet bent ingelogd |
+| `/` | Start (straks de welkomstpagina als je niet bent ingelogd, stap 7) |
 | `/ontdek`, `/zoeken`, `/vrienden`, `/profiel` | de tabs |
-| `/profiel/films`, `/profiel/dagboek`, enzovoort | de onderdelen van Profiel |
+| `/profiel/dagboek`, `/films`, `/lijsten`, `/kijklijst` | de onderdelen van Profiel |
+| `/vrienden/chat`, `/groepen`, `/ongelezen` | de onderdelen van Vrienden |
 | `/film/550`, `/persoon/525`, `/lijst/…`, `/gesprek/…`, `/groep/…` | één film, maker, lijst, gesprek of groep |
-| `/privacy`, `/voorwaarden`, `/contact`, later jouw extra pagina's | gewone pagina's, zonder de app |
+| `/instellingen`, `/logboek/2026`, `/jaar/2026`, `/vellen`, `/maker-van-de-week` | instellingen, je logboek en jaaroverzicht, vorige vellen postzegels, de maker van de week |
+| `/privacy`, `/voorwaarden`, `/contact`, later jouw extra pagina's | gewone pagina's, zonder de app (stap 4 en 7) |
 
-- In een adres staan alleen id's, nooit een naam of een zoekwoord. Adressen komen in je browsergeschiedenis en in de logboeken van de host.
-- Filters en korte vragen krijgen geen eigen adres, maar de terugknop sluit ze wel.
-- Open je een link zonder ingelogd te zijn, dan log je eerst in en kom je daarna op de goede plek. Na stap 8 zie je bij een film eerst de openbare pagina.
-- Elk scherm krijgt een eigen titel in het tabblad. Cmd-klik op een film opent hem in een nieuw tabblad (`core/actions.js`).
-- Techniek: een nieuw bestand `core/adres.js`, aangesloten op `core/router.js`, `core/sheets.js` en `core/shell.js`, want daar loopt alle navigatie al langs. Achter een vlag, en uit in de iOS-app. `base` in `vite.config.js` wordt `/`; daarna in de simulator kijken of de iOS-app nog start.
-- **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft.
+**Zo werkt het:**
+
+- De terugknop van de browser doet hetzelfde als terug in de app: één venster dicht, of naar de vorige tab. Je komt terug op dezelfde hoogte. Vooruit werkt ook.
+- Sluit je iets in de app, dan gaat de browser ook een stap terug. Zo brengt de terugknop je nooit terug in iets dat je net sloot.
+- Verversen brengt je terug op hetzelfde scherm, met wat eronder lag en even ver gescrold.
+- Filters en korte vragen hebben geen eigen adres, maar de terugknop sluit ze wel. Wat je in Zoeken typte of koos, is samen één stap.
+- **In een adres staan alleen id's, nooit een naam of een zoekwoord.** Adressen komen in je browsergeschiedenis en in de logboeken van de host. Daarom heeft **een vriend geen eigen adres**: zijn id is zijn gebruikersnaam. De terugknop en verversen werken daar wel.
+- Open je een link zonder ingelogd te zijn, dan log je eerst in en kom je daarna op de goede plek. Logt er iemand anders in, dan ziet die niets van wat jij had openstaan. Na stap 8 zie je bij een film eerst de openbare pagina.
+- Een adres dat niet bestaat, of een film die TMDB niet kent, geeft 'Deze pagina bestaat niet' met een knop naar Start.
+- Elk scherm heeft een eigen titel in het tabblad, zoals 'Fight Club – Fillem'. Cmd-klik, Shift-klik of het middelste muisknopje op een film opent hem in een nieuw tabblad.
+- **Verandert er iets op je telefoon?** In de iOS-app niet: die heeft geen adresbalk. Open je Fillem in de browser van je telefoon, dan werkt vegen om terug te gaan nu ook.
+
+**Techniek:** `core/adres.js` (de browser) en `core/adressen.js` (het rekenwerk). Een scherm krijgt zijn adres waar het zich aanmeldt (`registerTab` en `registerSheet`), zie [ARCHITECTURE.md](ARCHITECTURE.md). `base` in `vite.config.js` is nu `/`. De website werkt dus niet meer in een submap, zoals op het oude adres van GitHub Pages.
+
+**Noodrem:** de vlag `adressen` kan op afstand uit. Dan opent elk adres gewoon Start.
+
+**Onderweg gevonden, en ook in de iOS-app opgelost:** sloot je een venster en opende je binnen een derde seconde een ander, dan verdween dat nieuwe venster. De pagina eronder reageerde daarna niet meer, tot je de app opnieuw startte.
+
+**Vaste proeven** (uitleg in de [rooktest](../tools/rooktest/README.md)): veertien situaties in Chrome (`adressen.mjs`), negentien stappen in de motor van Safari (`webkit/adressen.mjs`), en het rekenwerk in `test/adressen.test.js`.
+
+- **Klaar als** film → maker → film → drie keer terug je op dezelfde plek op Start brengt, verversen overal werkt, en een onbekend adres een nette melding geeft. ✅
 
 ### 3. Wat in een browser anders moet (klein)
 
@@ -351,7 +370,7 @@ Bekeken op 22 december 2026.
 **B. Voor jou alleen**
 
 - [x] 1 Twee tabbladen zonder verlies (23 december 2026)
-- [ ] 2 Adressen en de terugknop
+- [x] 2 Adressen en de terugknop (23 december 2026)
 - [ ] 3 Wat in een browser anders moet
 - [ ] 4 Online, achter een slot
 

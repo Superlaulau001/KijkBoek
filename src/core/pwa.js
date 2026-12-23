@@ -18,7 +18,7 @@ function showUpdate(reg){
 export function startPwa(){
   if(isNative())return;
   if(!(import.meta.env.PROD&&'serviceWorker' in navigator&&location.protocol!=='file:'))return;
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  navigator.serviceWorker.register('/sw.js').then(reg=>{
     if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;
       w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(reg)})});

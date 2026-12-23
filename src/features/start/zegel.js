@@ -6,6 +6,7 @@ import { $, zetHtml, stopScroll } from '../../core/dom.js';
 import { esc, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { S, render, onRender } from '../../core/shell.js';
+import { registerLaag, genavigeerd } from '../../core/router.js';
 import { onShow, refreshSheet } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { svg } from '../../ui/icon.js';
@@ -68,6 +69,7 @@ export function openZegel(id, knop) {
   z.style.setProperty('--klein', van.width / z.offsetWidth);
   el.classList.add('in'); el.focus({ preventScroll: true });
   el.addEventListener('pointerdown', e => { if (los) los.opTekst = !!e.target.closest('.lostekst') });
+  genavigeerd();
 }
 
 /** Terug op het vel. focus = weer op dezelfde zegel; onder = er komt een scherm overheen: pas weghalen als dat er staat.
@@ -78,12 +80,14 @@ export function sluitZegel({ focus = true, onder = false, glij = 0 } = {}) {
   if (onder) { el.classList.add('onder'); el.inert = true; setTimeout(() => el.remove(), 400) }
   else if (glij) { el.classList.add('glijdt'); el.inert = true; setTimeout(() => el.remove(), glij) } else el.remove();
   if (focus) $(`[data-zegel="${id}"]`, vak)?.focus({ preventScroll: true });
+  genavigeerd();
 }
 /** De film van de losse zegel. */
 export const losId = () => los?.id;
 /** Naast de zegel getikt? Niet als je op de tekst tikt, of daar begon (vegen over de sterren en ernaast loslaten). */
 export const ernaast = e => !e.target.closest('.lostekst') && !los?.opTekst;
 
+registerLaag('zegel', { open: () => !!los, sluit: () => sluitZegel() });   // website: de terugknop legt hem terug op het vel
 onShow(() => sluitZegel({ focus: false, onder: true }));
 onRender(() => { if (S.tab !== 'zoek') sluitZegel({ focus: false }) });
 // Escape hoort bij de bovenste laag: niet ook het venster eronder sluiten (core/sheets.js)

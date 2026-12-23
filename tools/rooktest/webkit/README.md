@@ -58,6 +58,8 @@ Dit opent twee pagina's die dezelfde opslag delen, zoals twee tabbladen in Safar
 bijwerken. Het duurt ongeveer 15 seconden en bouwt het programma (`twee.swift`) zelf; daar is Xcode voor nodig. Alle situaties, ook met een
 account en een telefoon, staan in `../tabbladen.mjs` (Chrome).
 
+`adressen.mjs` werkt net zo, en kijkt naar de adressen en de terugknop (alle situaties: `../adressen.mjs`). Het gedeelde deel staat in `draai.mjs`.
+
 ## Uitkomsten lezen
 
 - `vast` geeft aan hoe lang de pagina vastzat. Elke 20 ms tikt er een klok; een tik die meer dan 50 ms te laat komt, is een hapering.

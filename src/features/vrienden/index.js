@@ -11,7 +11,7 @@ import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewVrienden } from './screen.js';
-import { beginStand } from './delen.js';
+import { beginStand, delen, EERSTE_DEEL } from './delen.js';
 import { bron } from './bron.js';
 import { opnieuw, thuis } from './actions.js';
 import { vergeet as vergeetDemo } from './demo/bron.js';
@@ -32,9 +32,14 @@ bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); ver
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 registerTab({
   id: 'sociaal', order: 40, nav: zichtbaar(), enabled: zichtbaar, view: viewVrienden,
-  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal')
+  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal'),
+  adres: {
+    pad: 'vrienden', veld: 'soc', delen: { act: '', chat: 'chat', groepen: 'groepen', nieuw: 'ongelezen' }, heeft: d => delen().includes(d),
+    titel: d => t(d === EERSTE_DEEL ? 'tab.sociaal' : 'vrienden.deel.' + d)
+  }
 });
-registerSheet('vriend', drawSamen); registerSheet('lijstVan', drawVriendLijst);
+// een vriend staat niet in het adres van de website: zijn id is zijn gebruikersnaam (echt-vormen.js)
+registerSheet('vriend', drawSamen, { id: d => d.naam, van: naam => ({ k: 'vriend', naam }) }); registerSheet('lijstVan', drawVriendLijst);
 // TMDB-gegevens (posters, titels) binnen: opnieuw tekenen
 ['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
 // na een venster (profiel gemaakt, iemand geblokkeerd…) de tab bijwerken

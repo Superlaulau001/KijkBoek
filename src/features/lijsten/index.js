@@ -7,14 +7,14 @@ import { onBackupImport } from '../dev/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { drawLPick, drawLMake, drawList } from './screen.js';
-import { mergeLists } from './logic.js';
+import { mergeLists, listOf } from './logic.js';
 import './style.css';
 import './actions.js';
 
 addTexts('nl', nl, 'lijsten'); addTexts('en', en, 'lijsten');
 registerSheet('lpick', drawLPick);
 registerSheet('lmake', drawLMake);
-registerSheet('list', drawList);
+registerSheet('list', drawList, { pad: 'lijst', id: d => d.lid, van: lid => ({ k: 'list', lid }), onder: ['profiel', 'lijsten'], titel: d => listOf(d.lid)?.name, attr: 'list' });
 // nieuwe gegevens: opnieuw tekenen, behalve als je net een naam typt
 ['list', 'lpick'].forEach(k => registerSheetRefresh(k, () => { if (!(document.activeElement && document.activeElement.id === 'ln')) keepTop() }));
 onBackupImport(data => {

@@ -5,7 +5,8 @@ import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
-import { opPoort } from '../../core/sessie.js';
+import { opPoort, poortDicht } from '../../core/sessie.js';
+import { registerLaag, genavigeerd } from '../../core/router.js';
 import { topS, drawTop, closeSheet } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
@@ -20,7 +21,7 @@ import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accou
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
 let bezigUit = false;   // uitloggen, downloaden of verwijderen bezig: niet twee keer tegelijk
-function naarScherm(s) { if (SCHERMEN.includes(s)) { P.scherm = s; tekenPoort() } }
+function naarScherm(s) { if (SCHERMEN.includes(s)) { P.scherm = s; tekenPoort(); genavigeerd() } }
 
 async function opVersturen(e) {
   e.preventDefault();
@@ -32,11 +33,14 @@ async function opVersturen(e) {
   if (r.herteken) tekenPoort();
   if (r.fout) { feedback('fout'); return zetFout(r.fout) }
   if (r.naar) return naarScherm(r.naar);
-  if (r.klaar) { feedback('ingelogd'); P.scherm = 'inloggen'; sluitPoort() }
+  if (r.klaar) { feedback('ingelogd'); P.scherm = 'inloggen'; sluitPoort(); poortDicht() }
 }
 
 if (flags.accounts) {
   opPoort(() => { closeSheet(); P.scherm = 'inloggen'; tekenPoort() });
+  // de terugknop van de browser: van 'Account maken' terug naar inloggen, en het privacybeleid dicht
+  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== 'inloggen', sluit: () => naarScherm('inloggen') });
+  registerLaag('poort-privacy', { poort: true, open: () => !!$('#poort .poort-privacy'), sluit: sluitPrivacy });
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
   $('#poort').addEventListener('submit', opVersturen);
   registerAttrs({ poort: (b, e, v) => naarScherm(v) });
@@ -73,8 +77,8 @@ if (flags.accounts) {
       await gooiGeweigerdWeg();
       drawTop(); toast(t('account.geweigerdWeggegooid'));
     },
-    poortPrivacy: toonPrivacy,
-    poortPrivacyDicht: sluitPrivacy,
+    poortPrivacy() { toonPrivacy(); genavigeerd() },
+    poortPrivacyDicht() { sluitPrivacy(); genavigeerd() },
     async uitloggen() {
       if (bezigUit) return;   // twee keer tikken: één keer uitloggen
       const desc = topS(), toch = !!(desc && desc.uitWaarschuwing);

@@ -3,6 +3,7 @@ import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, stackSize } from '../../core/sheets.js';
 import { S, render, goTab } from '../../core/shell.js';
+import { genavigeerd } from '../../core/router.js';
 import { resolveId } from '../../core/tmdb/resolve.js';
 import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
@@ -16,7 +17,7 @@ import { kprof } from './open.js';
 import { fresHtml } from './sheets.js';
 
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
-function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0) }
+function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0); genavigeerd() }
 const zet = f => { S.flt = f; brChanged() };
 
 let sugBusy = false;
@@ -58,7 +59,7 @@ registerActions({
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
   bretry: () => brErbij(brDone),
-  clearq() { resetQuery(); $('#q').value = ''; renderResults(); $('#q').focus() },
+  clearq() { resetQuery(); $('#q').value = ''; renderResults(); $('#q').focus(); genavigeerd() },
   suggest,
   sugmine() { toggleSugMine(); suggest() }
 });
@@ -67,7 +68,7 @@ let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(zoekTekenen); onlineSearch(zoekTekenen); genavigeerd(); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     $('#fres').innerHTML = fresHtml(desc); clearTimeout(fqT);

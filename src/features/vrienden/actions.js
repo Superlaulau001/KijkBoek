@@ -3,6 +3,7 @@ import { $, stopScroll } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { refreshSheet } from '../../core/sheets.js';
 import { S, buildTab, markStale } from '../../core/shell.js';
+import { genavigeerd } from '../../core/router.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
@@ -17,7 +18,7 @@ let plekken = {};   // per deel: hoe ver je was, zolang je op deze tab bent
 export function kiesDeel(v) {
   if (S.soc === v) return;
   const sc = $('#scroller'); plekken[S.soc] = sc.scrollTop;
-  S.soc = v; buildTab('sociaal'); stopScroll(sc, plekken[v] || 0);
+  S.soc = v; buildTab('sociaal'); stopScroll(sc, plekken[v] || 0); genavigeerd();
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
 export function opnieuw() { plekken = {} }

@@ -14,6 +14,7 @@ import { binnenTijd } from './store/sync.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { opOnline, opVoorgrond, alsWakker } from './levensloop.js';
+import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
@@ -24,10 +25,13 @@ export const UITLOG_WACHT_MS = 10e3;
 /** Zo lang wacht het opstarten hooguit op Supabase om te zien of de sessie er nog is; daarna gewoon verder. */
 export const SESSIE_WACHT = { ms: 5000 };
 
-const poort = [];
-/** De inlogpoort tonen als er niemand is ingelogd. fn() tekent hem (features/account). */
+const poort = []; let poortStaat = false;
+/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust}) tekent hem (features/account). bewust = je logde zelf uit. */
 export const opPoort = fn => { poort.push(fn); };
-const toonPoort = () => poort.forEach(f => f());
+const toonPoort = (bewust = false) => { poortStaat = true; poort.forEach(f => f({ bewust })) };
+/** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd (features/account). */
+export const poortOpen = () => poortStaat;
+export const poortDicht = () => { poortStaat = false; genavigeerd() };
 
 const uitHaken = [];
 /**
@@ -136,7 +140,7 @@ export async function uitloggen({ toch = false, wacht = UITLOG_WACHT_MS } = {}) 
   zelfUit = true;
   await stopSync(); stopSync = () => {};   // wacht een lopende ronde af, daarna geen nieuwe meer
   await sb.logUit();                       // haalt de sessie eerst lokaal weg, dus ook offline uitgelogd
-  await store.wisAccount(); vergeetDit(); vergeetSociaal(); toonPoort();
+  await store.wisAccount(); vergeetDit(); vergeetSociaal(); toonPoort(true);
   return { ok: true };
 }
 
@@ -168,7 +172,7 @@ export async function verwijderAccount() {
   if (r.fout) { herstartSync(); return r }
   zelfUit = true;
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
-  await store.wisAccount({ ookKopie: true }); vergeetDit(); vergeetSociaal(); toonPoort();
+  await store.wisAccount({ ookKopie: true }); vergeetDit(); vergeetSociaal(); toonPoort(true);
   return { ok: true };
 }
 

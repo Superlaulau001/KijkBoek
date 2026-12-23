@@ -43,6 +43,17 @@ node tools/rooktest/tabbladen.mjs http://localhost:5173/
 - `--zonder` zet de vlag `tabbladen` uit. Dan horen er veertien van de vijftien te mislukken. Zo zie je dat de proeven het probleem echt zien.
 - Hetzelfde in de motor van Safari, met minder situaties: `node tools/rooktest/webkit/twee.mjs http://localhost:5173/` (zie [webkit/README.md](webkit/README.md)).
 
+## Adressen en de terugknop (website)
+
+`adressen.mjs` kijkt in veertien situaties of elk scherm zijn eigen adres heeft, en of terug, vooruit, verversen, een link en cmd-klik doen wat je verwacht. Doe dit na een wijziging in `core/adres.js`, `core/adressen.js`, `core/router.js`, `core/sheets.js` of `core/shell.js`, en als een nieuw scherm een adres krijgt.
+
+```sh
+node tools/rooktest/adressen.mjs http://localhost:5173/
+```
+
+- Net als bij `tabbladen.mjs` is er geen backup of account nodig, en gaat er niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- In de motor van Safari: `node tools/rooktest/webkit/adressen.mjs http://localhost:5173/`.
+
 ## Losse stappen proberen
 
 `probeer.mjs` doet hetzelfde als `rook.mjs` (verse Chrome, backup importeren), maar draait alleen jouw eigen stappen uit een bestand. Handig om één functie te testen (bijv. de deelkaart of de reviews-sheet). Uitleg staat bovenin het script; zet stappen en uitvoer in `Claude outputs/` of `backups/` (niet in git).

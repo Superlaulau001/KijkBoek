@@ -3,7 +3,7 @@
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
 import { $, zetHtml, vergeetHtml, stopScroll } from './dom.js';
-import { getSheet } from './router.js';
+import { getSheet, genavigeerd } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
@@ -11,6 +11,7 @@ import { naarBesluit } from './stapel.js';
 import { werk } from './meting/index.js';
 
 let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het venster staat
+let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: telt openen en sluiten, voor de beelden die nog komen
 const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
@@ -47,10 +48,14 @@ export function openSheet(html, opt = {}) {
   if (topS() !== getekend) { vergeetHtml(p); getekend = topS() }
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1)) + html);
   eronder(true, !!opt.tabs);
-  if (s.hidden) {
+  if (s.hidden || sluitT) {
+    // Ook als het vorige venster nog wegglijdt: dan komt het weer omhoog. Zonder dat verdween het nieuwe scherm meteen, terwijl
+    // de pagina eronder uit bleef staan: niets reageerde meer tot je de app opnieuw startte.
+    if (sluitT) { clearTimeout(sluitT); weggegleden() }
     stopScroll(p, 0); stopScroll($('#scroller'), $('#scroller').scrollTop);   // de pagina eronder rolt niet door
     s.hidden = false; openHooks.forEach(f => f());
-    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
+    const k = ++keer;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (k === keer) s.classList.add('open') }));   // intussen al gesloten: niet
   }
 }
 
@@ -75,7 +80,7 @@ export function show(desc, { replace = false, fresh = false } = {}) {
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */
-export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback') }
+export function back() { stack.pop(); if (!stack.length) return closeSheet(); drawTop(); const d = topS(); stopScroll($('#panel'), plek(d, d.sc)); navAnim('navback'); genavigeerd() }
 
 /** Naar een scherm, of terug als het net onder het bovenste staat (zo stapelen gesprek en Samen niet eindeloos). */
 export function naar(desc) { if (!$('#sheet').hidden && naarBesluit(belowTop(), desc) === 'terug') back(); else show(desc) }
@@ -86,8 +91,21 @@ export function drawTop() { const d = topS(), klaar = werk('sheet ' + d.k); try 
 /** Teken het bovenste sheet opnieuw en houd de scrollpositie. */
 export function keepTop() { const p = $('#panel'), y = p.scrollTop; drawTop(); p.scrollTop = y }
 
+/** De open vensters van onder naar boven, en ze in één keer goed zetten: de terugknop van de browser (core/adres.js) kan meer stappen tegelijk doen. */
+export const stapel = () => [...stack];
+export function zetStapel(nieuw, { stil = false } = {}) {
+  const d = nieuw[nieuw.length - 1], was = topS(); if (!d) return closeSheet();
+  showHooks.forEach(f => f());
+  const terug = stack.includes(d); if (was) was.sc = $('#panel').scrollTop;
+  stack = [...nieuw]; drawTop(); stopScroll($('#panel'), plek(d, d.sc));
+  if (was && was !== d && !stil) navAnim(terug ? 'navback' : 'navin');
+}
+
+/** Na het wegglijden: wat het vegen op het venster zette, weer weg. */
+function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = '' } }
+
 export function closeSheet() {
-  const s = $('#sheet'); if (s.hidden) return;
+  const s = $('#sheet'); if (s.hidden || sluitT) return;
   const p = $('#panel'), sc = $('.scrim');
   if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
   sc.style.opacity = '';
@@ -95,7 +113,8 @@ export function closeSheet() {
   s.classList.remove('open'); stack = []; $('#savebar').classList.remove('insheet');
   closeHooks.forEach(f => f());
   if (document.activeElement) document.activeElement.blur();
-  setTimeout(() => { if (!s.classList.contains('open')) { s.hidden = true; p.style.transform = ''; p.style.transition = ''; sc.style.transition = '' } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
+  keer++;
+  sluitT = setTimeout(() => { s.hidden = true; weggegleden() }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 340);
 }
 
 /** Na nieuwe gegevens: het open sheet bijwerken (zie registerSheetRefresh). */

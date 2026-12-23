@@ -16,9 +16,12 @@ import { feedback } from '../../core/feedback/index.js';
 import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
 import { chatAan } from '../chat/logic.js';
 import { isTmdb } from '../../core/tmdb/client.js';
+import { docOf } from '../../core/films.js';
 
 /** Open het filmscherm. opts: {pick, replace, fresh} (zie sheets.show). */
 export function openFilm(id, opts = {}) { show({ k: 'film', cur: filmState(id, opts.pick || false) }, opts) }
+/** Het filmscherm bij een id uit een adres (tekst), of null: het is geen nummer van TMDB en ook geen film die je zelf toevoegde. */
+export function filmVan(id) { const n = /^\d+$/.test(id) ? +id : id; return isTmdb(n) || docOf(n) ? { k: 'film', cur: { ...filmState(n), uitAdres: true } } : null }
 
 const klein = s => s.charAt(0).toLowerCase() + s.slice(1);
 /** Invoer open of dicht; wat je net veranderde wordt eerst bewaard. */

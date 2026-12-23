@@ -38,7 +38,11 @@
       "YU": "Yugoslavia"
     },
     "tmdbUit": "Film details aren't available right now. Your own films and ratings are still here.",
-    "werkBij": "A new version is available. Please update the app to keep using everything."
+    "werkBij": "A new version is available. Please update the app to keep using everything.",
+    "geenPagina": "Not found",
+    "geenPaginaKop": "This page doesn't exist",
+    "geenPaginaUitleg": "The link may be wrong, or the page may have been removed.",
+    "naarStart": "Go to Home"
   },
   "tab": {
     "zoek": "Home",

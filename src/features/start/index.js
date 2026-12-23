@@ -15,7 +15,7 @@ import { opVoorgrond } from '../../core/levensloop.js';
 
 addTexts('nl', nl, 'start'); addTexts('en', en, 'start');
 // tekenen, en daarna ophalen wat er nog ontbreekt (haalTop en haalVel tekenen zelf opnieuw als er iets binnenkomt)
-registerTab({ id: 'zoek', view: m => { viewHome(m); haalTop(); haalVel(weekNr()) }, order: 10 });
+registerTab({ id: 'zoek', view: m => { viewHome(m); haalTop(); haalVel(weekNr()) }, order: 10, adres: { pad: '' } });
 
 /* om middernacht (NL) de startpagina opnieuw opbouwen, ook als de app open bleef of uit de slaapstand komt: op maandag is er een
    nieuwe Top 10 en een nieuw vel */

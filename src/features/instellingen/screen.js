@@ -44,7 +44,7 @@ export function drawSettings(desc) {
   ${sectieKop(t('instellingen.postersKop'))}
   ${tmdbBlok()}
   ${sectieKop(t('instellingen.overKop', { app: APP_NAME }))}
-  <div class="credit"><img src="icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
+  <div class="credit"><img src="/icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">${t('instellingen.bronnen')}</p>
   ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
   <div class="acts"><button class="btn dng" data-act="wipe">${desc && desc.confirm ? t(metAccount() ? 'instellingen.wissenBevestigAccount' : 'instellingen.wissenBevestig') : t('instellingen.wissen')}</button></div>

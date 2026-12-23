@@ -123,7 +123,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Website (wens, 11 december)
 
-**Uitgewerkt op 22 december 2026 in [plan-website.md](plan-website.md). Stap 1, twee tabbladen, is gebouwd (23 december 2026).** De schatting hieronder was te laag: twee
+**Uitgewerkt op 22 december 2026 in [plan-website.md](plan-website.md). Stap 1 en 2, twee tabbladen en de adressen, zijn gebouwd (23 december 2026).** De schatting hieronder was te laag: twee
 tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in.
 
 - Laurens wil later misschien ook een website die precies de app is. De app is al een webapp (Capacitor verpakt hem),

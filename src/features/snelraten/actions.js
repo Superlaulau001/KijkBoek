@@ -2,12 +2,13 @@
 import { $ } from '../../core/dom.js';
 import { registerActions } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
+import { registerLaag, genavigeerd } from '../../core/router.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
 import { halveBij } from '../../ui/stars.js';
 import { feedback } from '../../core/feedback/index.js';
 
-function swOpen() { openState(); $('#swipe').hidden = false; swDraw(); fill(swDraw) }
+function swOpen() { openState(); $('#swipe').hidden = false; swDraw(); fill(swDraw); genavigeerd() }
 function swClose() { closeState(); $('#swipe').hidden = true; $('#swipe').innerHTML = ''; S.ver++; render(false) }
 
 /** Bovenste kaart wegvegen en verwerken. */
@@ -26,6 +27,7 @@ function swGo(kind, r, el) {
 }
 async function swUndo() { if (SW.anim) return; if (await undo()) swDraw() }
 
+registerLaag('snelraten', { open: () => SW.open, sluit: swClose });
 registerActions({
   swipe: swOpen, swclose: swClose, swundo: swUndo,
   swno: () => swGo('no'), swseen: () => swGo('seen'), swwant: () => swGo('want'),

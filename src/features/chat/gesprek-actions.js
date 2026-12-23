@@ -47,7 +47,8 @@ async function stuurFilm(id) {
 }
 
 registerSheet('nieuwGesprek', drawNieuw); registerSheet('filmKies', drawFilmKies);
-registerSheet('gesprek', drawGesprek); registerSheet('chatKies', drawChatKies);
+registerSheet('gesprek', drawGesprek, { pad: 'gesprek', id: d => d.id, van: id => ({ k: 'gesprek', id }), onder: ['sociaal', 'chat'], titel: () => t('chat.gesprek'), attr: 'gesprek' });
+registerSheet('chatKies', drawChatKies);
 registerSheetRefresh('gesprek', d => zetBerichten(d)); registerSheetRefresh('chatKies', zetNieuw);
 registerSheetRefresh('nieuwGesprek', zetNieuw); registerSheetRefresh('filmKies', zetFilmKies);
 opWijziging(wat => {
