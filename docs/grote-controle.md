@@ -20,7 +20,7 @@ De hele app is van begin tot eind nagelopen: niet op uiterlijk, maar op wat er m
 
 In deze volgorde. Bij elke stap vraag ik het je eerst.
 
-1. **`controle` in `fase1` zetten.** Doe dit snel: in `fase1` start de app nu niet op iOS 16.0 tot en met 16.3, door drie zoekpatronen die zo'n iPhone niet kent (in het woordfilter en op Ontdek). In `controle` is dat opgelost. Het samenvoegen is uitgeprobeerd in een losse kopie: dat gaat zonder botsingen, ook met wat er op 23 december in de hoofdmap nog open stond (de proef met de bioscoopavond).
+1. **`controle` in `fase1` zetten.** Doe dit snel: in `fase1` start de app nu niet op iOS 16.0 tot en met 16.3, door drie zoekpatronen die zo'n iPhone niet kent (in het woordfilter en op Ontdek). In `controle` is dat opgelost. Het samenvoegen is uitgeprobeerd in een losse kopie: dat gaat zonder botsingen en alle tests slagen, ook met wat er op 23 december in de hoofdmap nog open stond (de proef met de bioscoopavond).
 2. **Pushen.**
 3. **Supabase:** migratie 28 tot en met 32 en de vier serverfuncties (`tmdb`, `account-verwijderen`, `meldingen-mail`, `ontdek-opruimen`). Eerst op het testproject, dan op het echte, en daarna de Security Advisor. De app werkt ook zonder deze stap; het gaat om grenzen, melden en opruimen.
 4. **Op het testproject één keer nakijken:** twee keer een account maken met hetzelfde adres en een ander wachtwoord. Alleen het tweede mag dan werken.
@@ -86,11 +86,11 @@ Die bestanden wijzig ik niet zelf.
 
 ## Hoe het getest is
 
-Alles hieronder is op het eind nog eens gedaan. Daarna is alleen nog één testregel in Instellingen veranderd ('Scherm').
+Alles hieronder is op het eind nog eens gedaan. Daarna is alleen nog één testregel in Instellingen veranderd ('Scherm'); de iPhone-app is op de allerlaatste versie nagelopen.
 
-- **De tests van de code** (`npm test`), ook in de stand van de iPhone-app, en **de tests van de database** in een Postgres op de Mac zelf.
+- **De tests van de code** (`npm test`), ook in de stand van de iPhone-app (daar zit een volle opslag bij), en **de tests van de database** in een Postgres op de Mac zelf.
 - **De rooktest** met een echte backup: in het Nederlands, in het Engels, en met de opslag van de oudste app. Elk verschil met de app van vóór de controle is nagezocht: het is een verbetering, een andere datum of nieuwe gegevens van TMDB.
-- **In een browser:** elf proeven in Chrome en acht in de motor van Safari. Daar zitten slecht internet, een volle opslag, twee tabbladen, twee toestellen, en de app hard afsluiten vlak na 'Bewaar' bij.
-- **In de iPhone-app** (simulator, iPhone 17e): inloggen, uitloggen, synchroniseren, sterren vegen, delen, hard afsluiten en Ontdek.
+- **In een browser:** negen proeven in Chrome en elf in de motor van Safari. Daar zitten een server die wegvalt tijdens het importeren, twee tabbladen, twee toestellen, 3.500 films, en opslag die iOS ineens afsluit bij.
+- **In de iPhone-app** (simulator, iPhone 17e): inloggen, uitloggen, synchroniseren, sterren vegen, delen, Ontdek, en de app hard afsluiten vlak na 'Bewaar'.
 
 Niet getest: het echte Supabase-project (daar is niets aan veranderd), echte mails, en een echte iPhone.
