@@ -214,6 +214,17 @@ test('alles gewist op een ander toestel: hier ook weg (ook niet verstuurd), daar
   assert.equal((await syncEenKeer(ctx(b, s), NU)).gewist, false, 'daarna niet opnieuw');
 });
 
+test('alles gewist op een ander toestel, en daarna log je hier nog iets zonder internet: dat blijft, met de film die erbij hoort', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1'), film('m2'), film('m4')], logs: [log('m1')] }); await syncEenKeer(ctx(a, s), NU);
+  const oud = waarden(a.st.logs)[0]; await s.wisAlles();
+  const straks = new Date(Date.parse(await s.stand()) + 60e3).toISOString(), na = r => ({ ...r, created_at: straks, updated_at: straks, dirty: 1 });
+  await a.lokaal.schrijf({ films_v3: [na(film('m3'))], logs: [na(log('m2')), { ...oud, r: 20, dirty: 1 }] });
+  const uit = await syncEenKeer(ctx(a, s), NU); assert.equal(uit.gewist, true);
+  const sleutels = m => waarden(m).map(r => r.key || r.film_key).sort();
+  assert.deepEqual([sleutels(a.st.films_v3), sleutels(a.st.logs)], [['m2', 'm3'], ['m2']], 'op het toestel: alleen wat van na het wissen is');
+  assert.deepEqual([sleutels(s.tabellen.films), sleutels(s.tabellen.kijkbeurten)], [['m2', 'm3'], ['m2']], 'en op de server ook');
+});
+
 /** Een toestel dat al eens synchroniseerde, met daarna zoveel nieuwe films. */
 async function metNieuw(s, hoeveel) {
   const a = nepToestel(); await syncEenKeer(ctx(a, s), NU);

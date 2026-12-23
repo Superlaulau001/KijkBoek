@@ -62,13 +62,13 @@ function revHtml(r, st) {
     <p class="rt citaat" lang="en">${esc(r.c)}</p>${op ? '' : `<button class="linkbtn" data-act="revopen">${t('film.revVerder')}</button>`}${r.url ? `<a class="linkbtn rl" href="${esc(r.url)}" target="_blank" rel="noopener">${t('film.revOpTmdb')}</a>` : ''}${verbergKnop(r.id)}${meldKnop({ soort: 'tmdb_review', doel: r.id, filmId: st && st.filmId })}</article>`;
 }
 
-const hertekenVoor = id => () => { const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop() };
+const herteken = () => { if (topS()?.k === 'reviews') drawTop() };
 
 /** Sheet 'reviews': desc = {id, t, eigen} (eigen = jouw reviews, zie reviewbronnen.js). Eigen, kijkers van de app, dan TMDB. */
 export function drawReviews(desc) {
   const id = desc.id, eigen = desc.eigen || [], metTmdb = isTmdb(id) && !!T.key, st = metTmdb ? REV.get(id) : null;
   if (metTmdb && !st) loadReviews(id, 1);
-  const g = isTmdb(id) ? onderFilm('m' + id, hertekenVoor(id)) : null;   // null: openbare reviews staan uit
+  const g = isTmdb(id) ? onderFilm('m' + id, herteken) : null;   // null: openbare reviews staan uit
   const gebruikers = g ? [...g.vrienden.map(r => ({ ...r, vriend: true })), ...g.anderen] : [];
   const head = { titel: t('film.reviews'), onder: esc(desc.t) + (st && st.total ? ', ' + t('film.revAantal', { n: st.total }) : '') };
   const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
@@ -78,7 +78,7 @@ export function drawReviews(desc) {
     if (fout) { openScherm(head, `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, { smal: true }); return }
     openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, { smal: true }); return;
   }
-  const weg = st ? tmdbVerborgen(st.items.map(r => r.id).filter(Boolean), hertekenVoor(id)) : new Set();   // verborgen (S6)
+  const weg = st ? tmdbVerborgen(st.items.map(r => r.id).filter(Boolean), herteken) : new Set();   // verborgen (S6)
   if (st) st.filmId = id;
   const tmdbItems = st ? st.items.map((r, i) => ({ ...r, i })).filter(r => !weg.has(r.id)) : [];
   const fade = desc.wasLoading; desc.wasLoading = false;
@@ -96,7 +96,7 @@ export function drawReviews(desc) {
 }
 
 registerActions({
-  rvMeerOnder(b) { const id = +b.dataset.id; meerOnderFilm('m' + id, hertekenVoor(id)); drawTop() },
+  rvMeerOnder(b) { const id = +b.dataset.id; meerOnderFilm('m' + id, herteken); drawTop() },
   revmore(b) {
     const id = +b.dataset.id, st = REV.get(id); if (!st || st.busy || st.page >= st.pages) return;
     loadReviews(id, st.page + 1); const m = $('#revmore'); if (m) { m.textContent = t('film.laden'); m.disabled = true }

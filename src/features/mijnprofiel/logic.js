@@ -4,6 +4,7 @@ import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendProfiel, laadProfiel, naamVrij, maakProfiel, zetProfiel, wijzigGebruikersnaam, nieuweCode } from '../../core/gedeeld/profiel.js';
 import { naamVormGoed, normaliseerNaam, weergaveGoed, toonCode, BIO_MAX } from '../../core/gedeeld/naam.js';
+import { wachtend } from '../../core/gedeeld/wachtend.js';
 
 export { BIO_MAX, NAAM_MAX, WEERGAVE_MAX } from '../../core/gedeeld/naam.js';
 
@@ -11,6 +12,7 @@ export { BIO_MAX, NAAM_MAX, WEERGAVE_MAX } from '../../core/gedeeld/naam.js';
 export const aan = () => !!(flags.vrienden && flags.accounts && onthoudenAccount());
 
 let laadt = false, laadFout = null;
+const wacht = wachtend();
 
 /** Wat het Instellingen-blok moet tonen. → {stand: 'laden' | 'fout' | 'geen' | 'ok', profiel?, fout?} */
 export function profielStand() {
@@ -22,9 +24,10 @@ export function profielStand() {
 
 /** Het profiel ophalen als dat nog niet gebeurd is; klaar() als het antwoord er is. */
 export function laadAlsNodig(klaar) {
-  if (laadt || laadFout || bekendProfiel() !== undefined) return;
+  if (laadFout || bekendProfiel() !== undefined) return;
+  wacht.erbij(klaar); if (laadt) return;
   laadt = true;
-  laadProfiel().then(r => { laadt = false; laadFout = r.fout || null; klaar() });
+  laadProfiel().then(r => { laadt = false; laadFout = r.fout || null; wacht.klaar() });
 }
 export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar) }
 
@@ -82,4 +85,4 @@ export async function haalCode() {
 export const huidigProfiel = () => bekendProfiel();
 
 /** Bij uitloggen: wat er laadt, foutmeldingen en een lopende naamcontrole vergeten. */
-export function vergeetMijnProfiel() { laadt = false; laadFout = null; clearTimeout(naamTimer); naamNr += 1 }
+export function vergeetMijnProfiel() { laadt = false; laadFout = null; wacht.leeg(); clearTimeout(naamTimer); naamNr += 1 }

@@ -3,6 +3,7 @@
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
+import { eenKeer } from '../../core/actions.js';
 import { keyOf, saveDoc } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
@@ -16,10 +17,10 @@ export function drawAdd(desc) {
   setTimeout(() => { const i = $('#nt'); if (i) { i.focus({ preventScroll: true }); i.select() } }, 60);
 }
 
-/** Bewaar de nieuwe film en open hem. openFilm wordt meegegeven om een kringverwijzing te voorkomen. */
-export async function addSave(openFilm) {
+/** Bewaar de nieuwe film en open hem. openFilm wordt meegegeven om een kringverwijzing te voorkomen. Een dubbeltik terwijl het bewaren loopt: één film. */
+export const addSave = openFilm => eenKeer('addsave', async () => {
   const titel = $('#nt').value.trim().slice(0, MAX_TITEL); if (!titel) { $('#nt').focus({ preventScroll: true }); return }
   const id = Date.now();
   const d = { key: keyOf(id), id, t: titel, custom: true, rating: null, watch: false, logs: [] };
   if (await saveDoc(d)) { render(); openFilm(id, { replace: true }) }
-}
+});

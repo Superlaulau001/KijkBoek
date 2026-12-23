@@ -15,6 +15,7 @@
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint.
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
 import { bijOphalen, zoekLokaal } from './samenvoegen.js';
+import { naWissen } from './records.js';
 
 export const BROK = 500;              // records per keer omhoog
 export const PAGINA = 1000;           // rijen per keer omlaag
@@ -183,7 +184,8 @@ async function omlaag({ lokaal, server, cursors }, nu) {
 /**
  * Is er op een ander toestel 'Alles wissen' gedaan (migratie 2, wis_alles)? Dan staat er op de server een nieuwere
  * gewist_op dan dit toestel kent: alles van dit account hier weg (ook wat nog niet verstuurd was: alles wissen is
- * alles wissen), cursors terug, en daarna gewoon verder (omlaag haalt op wat er sindsdien op de server staat).
+ * alles wissen; alleen wat je hier daarna nog maakte blijft, records.js naWissen), cursors terug, en daarna gewoon
+ * verder (omlaag haalt op wat er sindsdien op de server staat).
  * De eerste keer op een toestel wordt gewist_op alleen onthouden: wat hier staat, is nieuwer dan dat wissen.
  * Elk brok zegt erbij welk wissen dit toestel kent, zodat de server een brok kan weigeren dat nog onderweg was toen er gewist werd.
  * → true als er gewist is
@@ -194,9 +196,8 @@ async function wasGewist({ lokaal, server, cursors }) {
   if (!bekend) { cursors.set('gewist', { at: op }); return false }
   if (!op || op <= bekend.at) return false;   // servertijden van PostgREST zijn als tekst te vergelijken
   await lokaal.rij(async () => {
-    const weg = per();
-    for (const s of VOLGORDE) weg[s] = (await lokaal.alle(s)).map(r => r.id);
-    await lokaal.verwijder(weg);
+    const alles = per(); for (const s of VOLGORDE) alles[s] = await lokaal.alle(s);
+    await lokaal.wissel(naWissen(alles, op));
   });
   for (const s of VOLGORDE) cursors.set(TABELLEN[s], null);
   cursors.set('gewist', { at: op });

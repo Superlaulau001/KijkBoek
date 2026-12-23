@@ -138,6 +138,17 @@ export function lijstRecord(L, vorig, user_id, ts) {
   return { ...zonder(L, ['id']), id: L.id, ...meta(user_id, vorig ? vorig.created_at : aangemaaktLijst(L, ts), ts) };
 }
 export const lijstVan = rec => zonder(rec, META);
+/**
+ * Op een ander toestel is alles gewist (op: servertijd). Wat blijft er hier staan? Alleen wat je hier daarná nog maakte en wat nog niet verstuurd is,
+ * met de film die bij zo'n kijkbeurt hoort: dat kan niemand bedoeld hebben met dat wissen. alles: records per store. → {schrijf, weg} voor local.js wissel()
+ */
+export function naWissen(alles, op) {
+  const later = r => !!r.dirty && !r.deleted_at && r.created_at > op, films = new Set(alles.logs.filter(later).map(l => l.film_key));
+  const blijft = (s, r) => later(r) || (s === 'films_v3' && films.has(r.key));
+  const weg = Object.fromEntries(Object.entries(alles).map(([s, rijen]) => [s, rijen.filter(r => !blijft(s, r)).map(r => r.id)]));
+  return { weg, schrijf: { films_v3: alles.films_v3.filter(r => blijft('films_v3', r) && !r.dirty).map(r => ({ ...r, dirty: 1 })) } };
+}
+
 /** Nieuwste lijst eerst (op created_at). */
 export const opAangemaakt = (a, b) => vgl(b.created_at || '', a.created_at || '');
 

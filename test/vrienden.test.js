@@ -148,6 +148,15 @@ test('tab: laden → ok in drie groepen; zonder profiel geen eindeloos laden', a
   assert.ok(!z.db.aanroepen.includes('vrienden'), 'zonder profiel de lijst niet ophalen');
 });
 
+test('Vrienden en Profiel vragen tegelijk: één keer ophalen, en allebei horen ze het. Ook als er bij de eerste iets misgaat', async t => {
+  const c = nepClient(); opnieuw(c); L.vergeetEcht(); t.mock.method(console, 'error', () => {}); const gehoord = [];
+  const tab = () => gehoord.push('tab'), stuk = () => { gehoord.push('stuk'); throw new Error('tekenen mislukt') };
+  L.laadAlsNodig(stuk); L.laadAlsNodig(tab); L.laadAlsNodig(tab); assert.deepEqual(gehoord, []); await wacht(5);
+  assert.deepEqual(gehoord, ['stuk', 'tab'], 'dezelfde functie één keer'); assert.equal(c.db.aanroepen.filter(a => a === 'vrienden').length, 1);
+  L.laadBlok(stuk); L.laadBlok(tab); await wacht(5); assert.deepEqual(gehoord.slice(2), ['stuk', 'tab']);
+  L.laadAlsNodig(tab); await wacht(5); assert.equal(gehoord.length, 4, 'er was niets nodig: dan ook geen seintje');
+});
+
 test('tab: zoeken tijdens het typen (alleen het laatste antwoord telt), met de relatie erbij', async () => {
   const c = nepClient(); opnieuw(c); await V.laadVrienden();
   const gezien = [];

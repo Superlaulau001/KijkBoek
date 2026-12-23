@@ -113,6 +113,13 @@ test('onder een film: vrienden en anderen apart, per pagina, zonder dubbele', as
   assert.equal(c.db.aanroepen.filter(a => a.includes('"vrienden":true')).length, 1, 'vrienden maar één keer');
 });
 
+test('het filmscherm en Alle reviews vragen tegelijk, en twee schermen je profiel: allebei horen ze het', async () => {
+  const c = opnieuw(), gehoord = []; const film = () => gehoord.push('film'), alle = () => gehoord.push('alle');
+  R.vriendenOnder('m550', film); R.onderFilm('m550', alle); await wacht();
+  assert.deepEqual([...new Set(gehoord)].sort(), ['alle', 'film']); assert.equal(c.db.aanroepen.length, 2, 'vrienden en anderen, elk één keer');
+  gehoord.length = 0; R.zorgVoorProfiel(film); R.zorgVoorProfiel(alle); await wacht(); assert.deepEqual(gehoord, ['film', 'alle']);
+});
+
 test('onder een film: komt een review twee keer binnen, dan staat hij er één keer', async () => {
   opnieuw({ overlap: 2 });
   R.onderFilm('m550'); await wacht();

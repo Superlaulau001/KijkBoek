@@ -10,8 +10,9 @@ import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats } from './logic
 
 const LANG = 14;   // langere naam: kleinere letters
 
+const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
 export function kopHtml() {
-  const ik = wieBenIk(() => { markStale('profiel'); if (S.tab === 'profiel') render(false) });
+  const ik = wieBenIk(ikBinnen);
   const beeld = kopBeeld(), naam = ik.naam;
   return `<header class="pkop${beeld ? ' met' : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div><i class="pklok"></i>` : ''}
   ${naam ? `<div class="pwie"><h1${naam.length > LANG ? ' class="klein"' : ''}>${esc(naam)}</h1>${ik.bio ? `<p>${esc(ik.bio)}</p>` : ''}</div>` : ''}</header>`;

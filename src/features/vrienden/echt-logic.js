@@ -5,6 +5,7 @@ import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendProfiel, laadProfiel } from '../../core/gedeeld/profiel.js';
 import { leesCode } from '../../core/gedeeld/naam.js';
+import { wachtend } from '../../core/gedeeld/wachtend.js';
 import {
   bekendeVrienden, vriendenOpgehaald, laadVrienden, zoekMensen, relatieMet, vraagVriend, accepteerVriend,
   verwijderVriend, blokkeer, deblokkeer, bekendeGeblokkeerden, laadGeblokkeerden
@@ -17,6 +18,7 @@ export const VERS_MS = 60_000;
 export const echtAan = () => !!(flags.vrienden && flags.accounts && onthoudenAccount());
 
 let laadt = false, laadFout = null, standOp = 0;
+const wacht = wachtend(), blokWacht = wachtend();
 
 /**
  * Wat de tab moet tonen. → {stand: 'laden' | 'fout' | 'geen-profiel' | 'ok', fout?, binnen?, verstuurd?, vrienden?}
@@ -39,18 +41,20 @@ export const groepen = lijst => ({
 
 /**
  * Profiel en lijst ophalen als ze er nog niet zijn of ouder zijn dan VERS_MS (eerste: alleen als ze er nog niet zijn); klaar() als het antwoord er is.
+ * Wordt er al geladen (voor een ander scherm), dan sluit je daarbij aan.
  * Na een fout pas weer na VERS_MS of bij 'Opnieuw proberen' (laadOpnieuw), zodat een tab zonder internet niet blijft vragen.
  */
 export function laadAlsNodig(klaar, { opnieuw = false, eerste = false } = {}) {
-  if (laadt || !echtAan()) return;
+  if (!echtAan()) return;
+  if (laadt) { wacht.erbij(klaar); return }
   const p = bekendProfiel();
   const nodig = opnieuw || p === undefined || (p && !bekendeVrienden()) || (!eerste && Date.now() - Math.max(standOp, vriendenOpgehaald()) > VERS_MS);
   if (!nodig || (laadFout && !opnieuw && Date.now() - standOp < VERS_MS)) return;
-  laadt = true;
+  laadt = true; wacht.erbij(klaar);
   (async () => {
     const pr = !bekendProfiel() || opnieuw ? await laadProfiel() : { ok: true };   // ook zonder profiel: misschien maakte je het op een ander toestel
     const r = pr.fout ? pr : bekendProfiel() ? await laadVrienden() : { ok: true };
-    laadt = false; laadFout = r.fout || null; standOp = Date.now(); klaar();
+    laadt = false; laadFout = r.fout || null; standOp = Date.now(); wacht.klaar();
   })();
 }
 export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar, { opnieuw: true }) }
@@ -114,14 +118,14 @@ export function blokStand() {
 }
 /** De lijst met geblokkeerden ophalen (elke keer dat de sheet opent: hij is kort). */
 export function laadBlok(klaar) {
-  if (blokLaadt) return;
+  blokWacht.erbij(klaar); if (blokLaadt) return;
   blokLaadt = true; blokFout = null;
-  laadGeblokkeerden().then(r => { blokLaadt = false; blokFout = r.fout || null; klaar() });
+  laadGeblokkeerden().then(r => { blokLaadt = false; blokFout = r.fout || null; blokWacht.klaar() });
 }
 
 /** Bij uitloggen: zoekopdracht, foutmeldingen en wat er laadt vergeten (de lijsten zelf staan in core/gedeeld/vrienden). */
 export function vergeetEcht() {
-  laadt = false; laadFout = null; standOp = 0;
+  laadt = false; laadFout = null; standOp = 0; wacht.leeg(); blokWacht.leeg();
   clearTimeout(zoekTimer); zoekNr += 1; zoekUit = { tekst: '', stand: 'leeg' };
   blokLaadt = false; blokFout = null;
 }

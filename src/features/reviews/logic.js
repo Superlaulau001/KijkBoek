@@ -7,6 +7,7 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { store } from '../../core/store/index.js';
 import { bekendProfiel, laadProfiel, zetProfiel } from '../../core/gedeeld/profiel.js';
 import { haalReviews, PER_PAGINA } from '../../core/gedeeld/reviews.js';
+import { wachtend } from '../../core/gedeeld/wachtend.js';
 
 /** Openbare reviews aan? (beide vlaggen, accounts en ingelogd) */
 export const reviewsAan = () => !!(flags.reviews && flags.vrienden && flags.accounts && onthoudenAccount());
@@ -17,11 +18,14 @@ export const profielBekend = () => bekendProfiel() !== undefined;
 
 const OPNIEUW_MS = 60_000;
 let profielLaadt = false, profielOp = 0;
+const profielWacht = wachtend();
 /** Je profiel op de achtergrond ophalen als het nog niet bekend is (na een fout hooguit eens per minuut). */
 export function zorgVoorProfiel(klaar) {
-  if (!reviewsAan() || profielLaadt || profielBekend() || Date.now() - profielOp < OPNIEUW_MS) return;
-  profielLaadt = true; profielOp = Date.now();
-  laadProfiel().then(r => { profielLaadt = false; if (!r.fout && klaar) klaar() });
+  if (!reviewsAan() || profielBekend()) return;
+  if (profielLaadt) { profielWacht.erbij(klaar); return }
+  if (Date.now() - profielOp < OPNIEUW_MS) return;
+  profielLaadt = true; profielOp = Date.now(); profielWacht.erbij(klaar);
+  laadProfiel().then(r => { profielLaadt = false; if (r.fout) profielWacht.leeg(); else profielWacht.klaar() });
 }
 
 // ---------- de keuze bij het schrijven ----------
@@ -55,11 +59,12 @@ export const VERS_MS = 120_000;
 export const VRIENDEN_MAX = 50;
 let onder = new Map();   // `${account}:${filmKey}` → {op, vrienden: deel, anderen: deel}
 const sleutel = filmKey => `${onthoudenAccount()?.id || ''}:${filmKey}`;
-const deel = () => ({ items: [], meer: true, laadt: false, fout: null, geladen: false });
+const deel = () => ({ items: [], meer: true, laadt: false, fout: null, geladen: false, wacht: wachtend() });
 const isTmdbKey = k => /^m[0-9]{1,9}$/.test(String(k || ''));
 
 function laadDeel(st, filmKey, vrienden, klaar) {
-  if (st.laadt || (st.geladen && !st.meer)) return;
+  if (st.geladen && !st.meer) return;
+  st.wacht.erbij(klaar); if (st.laadt) return;
   st.laadt = true; st.fout = null;
   const aantal = vrienden ? VRIENDEN_MAX : PER_PAGINA;
   haalReviews(filmKey, { vrienden, na: st.items[st.items.length - 1] || null, aantal }).then(r => {
@@ -70,7 +75,7 @@ function laadDeel(st, filmKey, vrienden, klaar) {
       st.items.push(...r.reviews.filter(x => !al.has(x.id)));
       st.meer = !vrienden && r.meer;
     }
-    if (klaar) klaar();
+    st.wacht.klaar();
   });
 }
 
@@ -157,4 +162,4 @@ async function beantwoord(ja) {
 }
 
 /** Alleen voor tests. */
-export function vergeetAlles() { onder = new Map(); profielLaadt = false; profielOp = 0; vraagLoopt = false }
+export function vergeetAlles() { onder = new Map(); profielLaadt = false; profielOp = 0; profielWacht.leeg(); vraagLoopt = false }
