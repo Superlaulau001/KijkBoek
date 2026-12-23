@@ -7,6 +7,7 @@ import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { opPoort, poortDicht } from '../../core/sessie.js';
+import { isNative } from '../../core/platform.js';
 import { registerLaag, genavigeerd } from '../../core/router.js';
 import { topS, drawTop, closeSheet } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -17,7 +18,7 @@ import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, gooiGeweigerdWeg } from './logic.js';
-import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, toonPrivacy, sluitPrivacy } from './screen.js';
+import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, toonPagina, sluitPrivacy } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -38,9 +39,10 @@ async function opVersturen(e) {
 }
 
 if (flags.accounts) {
-  opPoort(() => { closeSheet(); P.scherm = 'inloggen'; tekenPoort() });
-  // de terugknop van de browser: van 'Account maken' terug naar inloggen, en het privacybeleid dicht
-  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== 'inloggen', sluit: () => naarScherm('inloggen') });
+  // op de website eerst de welkomstpagina (flags.welkom), behalve als je al was ingelogd en alleen je sessie kwijt bent
+  opPoort(({ kwijt } = {}) => { closeSheet(); P.scherm = P.basis = flags.welkom && !isNative() && !kwijt ? 'welkom' : 'inloggen'; tekenPoort() });
+  // de terugknop van de browser: van 'Account maken' terug naar waar je begon, en het privacybeleid dicht
+  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== P.basis, sluit: () => naarScherm(P.basis) });
   registerLaag('poort-privacy', { poort: true, open: () => !!$('#poort .poort-privacy'), sluit: sluitPrivacy });
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
   $('#poort').addEventListener('submit', opVersturen);
@@ -78,7 +80,8 @@ if (flags.accounts) {
       await gooiGeweigerdWeg();
       drawTop(); toast(t('account.geweigerdWeggegooid'));
     },
-    poortPrivacy() { toonPrivacy(); genavigeerd() },
+    poortPrivacy() { toonPagina('privacy', t('account.privacyLink')); genavigeerd() },
+    poortVoorwaarden() { toonPagina('voorwaarden', t('welkom.voorwaarden')); genavigeerd() },
     poortPrivacyDicht() { sluitPrivacy(); genavigeerd() },
     async uitloggen() {
       if (bezigUit) return;   // twee keer tikken: één keer uitloggen

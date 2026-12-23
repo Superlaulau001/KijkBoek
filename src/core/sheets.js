@@ -33,6 +33,9 @@ export const onShow = fn => { showHooks.push(fn); };
  */
 export const registerSheetRefresh = (soort, fn) => { refreshers.set(soort, fn); };
 
+/** Een schermlezer noemt een venster bij zijn kop. Zonder kop: 'dialoogvenster', en verder niets. */
+const geefNaam = p => { const kop = p.querySelector('h1, h2, h3')?.textContent.trim(); if (kop) p.setAttribute('aria-label', kop); else p.removeAttribute('aria-label') };
+
 /** Wat onder het venster ligt even uitzetten, ook voor VoiceOver. Met tabbalk blijft de tabbalk werken. */
 const eronder = (uit, tabs) => { $('#scroller').inert = uit; $('#tabs').inert = uit && !tabs };
 
@@ -81,6 +84,7 @@ export function openSheet(html, opt = {}) {
   naasten.forEach(n => n.toon(naast ? stack[0] : null));
   $('#savebar').classList.toggle('insheet', !tabs);   // met tabbalk staat de melding gewoon daarboven
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1 && !(klein && paginas.has(belowTop())))) + html);   // boven een pagina is het kruisje genoeg
+  geefNaam(p);
   eronder(!naast || klein, tabs);
   if (s.hidden || sluitT) {
     // Ook als het vorige venster nog wegglijdt: dan komt het weer omhoog. Zonder dat verdween het nieuwe scherm meteen, terwijl

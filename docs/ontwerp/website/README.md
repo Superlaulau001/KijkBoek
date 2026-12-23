@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5 en 6 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16), **nog niet goedgekeurd door Laurens**.
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16), **nog niet goedgekeurd door Laurens**.
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -23,6 +23,7 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [ ] Vrienden: Activiteiten, Chat en Groepen
 - [ ] Ontdek
 - [ ] Vensters, Instellingen en inloggen
+- [ ] **De welkomstpagina: A, B of C?** Zie onderaan. Mijn voorstel is **A**; die is gebouwd, maar staat nog uit.
 
 ## Een film openen: A of B
 
@@ -90,6 +91,24 @@ Precies zoals op je telefoon, want dat ontwerp is goedgekeurd. Hij staat in het 
 - Een korte vraag of een filter is een klein venster in het midden, met een kruisje: [filters](foto/laptop-filters.webp). Naast het venster klikken sluit het ook.
 - [Instellingen](foto/laptop-instellingen.webp) en het inlogscherm zijn een smalle kolom in het midden.
 
+## De welkomstpagina
+
+Dit ziet iemand die nog niet is ingelogd (stap 7). Op een telefoon en een laptop, alleen op de website. In de iOS-app kom je zoals nu meteen bij het inloggen.
+
+| A: een vel postzegels | B: de app zelf | C: rustig |
+| --- | --- | --- |
+| ![Welkom A](foto/laptop-welkom.webp) | ![Welkom B](foto/laptop-welkom-b.webp) | ![Welkom C](foto/laptop-welkom-c.webp) |
+| ![Welkom A op een telefoon](foto/telefoon-welkom.webp) | ![Welkom B op een telefoon](foto/telefoon-welkom-b.webp) | ![Welkom C op een telefoon](foto/telefoon-welkom-c.webp) |
+| Je ziet in één keer waar Fillem over gaat, en het lijkt op niets anders. | Je ziet wat je krijgt. | Er is niets dat afleidt. |
+| De films zijn verzonnen, want echte posters mogen hier niet zonder akkoord van TMDB. | De foto's van de app moeten mee veranderen als de app verandert. | Je ziet niet wat Fillem is. |
+
+**Ik raad A aan.** Het vel postzegels is het beeld dat bij Fillem hoort, en het hoeft nooit bijgewerkt te worden.
+
+- **Gebouwd is A**, achter `welkom: false` in `src/flags.js`. Zet hem op `true` om hem zelf te zien. Op een tablet ziet hij er [zo](foto/tablet-welkom.webp) uit.
+- De cijfers op de zegels laten zien dat jij sterren geeft. Het zijn geen cijfers van TMDB.
+- Onderaan staan het privacybeleid, de voorwaarden, hallo@fillem.nl en de vermelding van TMDB. Een knop naar de App Store komt erbij zodra de app daar staat.
+- De noodknop laat dezelfde pagina zien, met ['Fillem is even dicht'](foto/laptop-dicht.webp).
+
 ## Muis en toetsenbord
 
 - Je ziet waar je muis op staat, en rijen die opzij rollen krijgen pijlen.
@@ -113,4 +132,4 @@ Precies zoals op je telefoon, want dat ontwerp is goedgekeurd. Hij staat in het 
 - `src/styles/groot.css` gaat over wat elk scherm deelt. Wat bij één onderdeel hoort, staat in `src/features/<naam>/groot.css`.
 - Er zijn geen aparte schermen voor de website: dezelfde schermen krijgen op een breed venster extra opmaakregels.
 - Dat een gesprek naast de lijst staat, regelt `registerNaast` in `src/core/sheets.js`.
-- Nieuwe foto's maken en nalopen of alles nog past: `breed.mjs` en `breed-proef.mjs`, uitleg in de [rooktest](../../../tools/rooktest/README.md).
+- Nieuwe foto's maken en nalopen of alles nog past: `breed.mjs` en `breed-proef.mjs`, uitleg in de [rooktest](../../../tools/rooktest/README.md). In Safari kijken kan met `webkit/foto.mjs`; op 23 december 2026 stonden alle 39 schermen er goed op.

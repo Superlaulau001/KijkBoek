@@ -6,10 +6,10 @@ import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
 
-/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. */
-export const P = { scherm: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
+/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat. */
+export const P = { scherm: 'inloggen', basis: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
 
-export const SCHERMEN = ['inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
+export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8;
 
 /** Controles vóór we iets naar de server sturen (de server controleert daarna nog eens). → foutsoort of null */

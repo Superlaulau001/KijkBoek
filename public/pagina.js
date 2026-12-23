@@ -1,8 +1,8 @@
-// Bij privacy.html: Nederlands of Engels tonen. Een eigen bestand, want de beveiligingsregels van de website laten geen script in de pagina zelf toe.
+// Bij privacy.html en voorwaarden.html: Nederlands of Engels tonen. Een eigen bestand, want de beveiligingsregels van de website laten geen script in de pagina zelf toe.
 var root=document.documentElement;
 function zet(l){
   root.lang=l;
-  document.title=l==='en'?'Privacy Policy – Fillem':'Privacybeleid – Fillem';
+  document.title=document.querySelector('[data-lang="'+l+'"] h1').textContent+' – Fillem';
   document.querySelectorAll('[data-zet]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.zet===l?'true':'false')});
   try{history.replaceState(null,'',l==='en'?'?lang=en':location.pathname)}catch(e){}
 }

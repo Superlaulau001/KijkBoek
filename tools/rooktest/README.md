@@ -45,7 +45,7 @@ node tools/rooktest/tabbladen.mjs http://localhost:5173/
 
 ## Adressen en de terugknop (website)
 
-`adressen.mjs` kijkt in veertien situaties of elk scherm zijn eigen adres heeft, en of terug, vooruit, verversen, een link en cmd-klik doen wat je verwacht. Doe dit na een wijziging in `core/adres.js`, `core/adressen.js`, `core/router.js`, `core/sheets.js` of `core/shell.js`, en als een nieuw scherm een adres krijgt.
+`adressen.mjs` kijkt in vijftien situaties of elk scherm zijn eigen adres heeft, en of terug, vooruit, verversen, een link en cmd-klik doen wat je verwacht. Doe dit na een wijziging in `core/adres.js`, `core/adressen.js`, `core/router.js`, `core/sheets.js` of `core/shell.js`, en als een nieuw scherm een adres krijgt.
 
 ```sh
 node tools/rooktest/adressen.mjs http://localhost:5173/
@@ -66,6 +66,26 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+## Kun je erbij zonder muis en zonder te kijken?
+
+`toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
+
+```sh
+node tools/rooktest/toegankelijk.mjs http://localhost:5173/                              # ongeveer 80 seconden
+node tools/rooktest/toegankelijk.mjs http://localhost:5173/ --maat=laptop --alleen=film  # één scherm
+```
+
+Dit vervangt niet zelf luisteren met VoiceOver: de proef weet of er een naam is, niet of die naam duidelijk is.
+
+## Hoe ziet het eruit in Safari?
+
+`webkit/foto.mjs` maakt foto's van alle schermen in de motor van Safari, met dezelfde verzonnen films als `breed.mjs`. Chrome en Safari tekenen niet alles gelijk.
+
+```sh
+node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet
+node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map> --uitgelogd --vlaggen=welkom   # de welkomstpagina
+```
+
 ## De gebouwde website
 
 `website.mjs` opent de gebouwde website zoals hij straks online staat, op een nagebootste laptop en Android-telefoon: hoe snel hij opent, of de tabbalk in beeld staat, of je kunt inzoomen, en wat er gebeurt zonder internet. Doe dit na een wijziging in `core/opening.js`, `core/viewport.js`, `core/pwa.js`, `src/pwa/` of `tools/pwa-plugin.js`.
@@ -74,7 +94,7 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 npm run build && node tools/rooktest/website.mjs && node tools/rooktest/webkit/app.mjs
 ```
 
-- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet: met de regels uit `_headers`, en `/privacy.html` stuurt door naar `/privacy`. Ook het slot van de testversie wordt nagebootst. Het duurt ongeveer 20 seconden. Er gaat niets naar buiten.
+- `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet: met de regels uit `_headers`, en `/privacy.html` stuurt door naar `/privacy`. Ook het slot van de testversie wordt nagebootst. Het duurt ongeveer 20 seconden. Er gaat niets naar buiten. Ook de noodknop wordt geprobeerd: aan terwijl de app open is, aan bij het openen, en weer uit.
 - `webkit/app.mjs` opent dezelfde bouw zoals de iOS-app dat doet, en bewaakt dat daar niets verandert. Het duurt ongeveer 10 seconden en heeft Xcode nodig.
 
 ## Losse stappen proberen

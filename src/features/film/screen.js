@@ -50,7 +50,7 @@ export function drawFilm() {
 /** Het affiche groot (tik op het affiche); nog een tik = terug. */
 export function drawPoster({ id, t: titel }) {
   const m = META.get(id);
-  openSheet(`<button class="pgroot" data-act="back" aria-label="${t('ui.sluiten')}">${m && m.p ? pimg(m.p, 'w780') : ''}<span class="vo">${esc(titel)}</span></button>`, { kaal: true });
+  openSheet(`<h2 class="vo">${esc(titel)}</h2><button class="pgroot" data-act="back" aria-label="${t('ui.sluiten')}">${m && m.p ? pimg(m.p, 'w780') : ''}</button>`, { kaal: true });
 }
 
 /** Opnieuw tekenen met dezelfde scrollpositie. */

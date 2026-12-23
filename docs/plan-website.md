@@ -1,6 +1,8 @@
 # Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is klaar (23 december 2026). Er staat nog niets online.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens.
+
+**Stand op 23 december 2026:** stap 1 tot en met 6 zijn gebouwd. Van stap 7 staat klaar wat zonder Laurens kon. **Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -248,26 +250,72 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 
 Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar kan nu met het eigen domein.
 
-- **Server-backups:** eerst samen kiezen hoe.
-- **Mail vanaf fillem.nl:** Brevo verstuurt de codes dan niet meer vanaf een Gmail-adres. Dat vraagt een paar regels in de DNS bij Cloudflare.
-- **Testers** komen met hun e-mailadres in het slot (gratis tot 50 mensen).
+**Uitgezocht op 23 december 2026. Jij kiest nog.**
+
+**1. Server-backups.** Het gratis pakket van Supabase heeft geen backups. Er zijn twee manieren:
+
+| | A: een eigen kopie, elke nacht | B: nu al Supabase Pro |
+| --- | --- | --- |
+| Kosten | € 0 | $ 25 per maand, en ongeveer $ 10 erbij voor het testproject als dat in dezelfde organisatie zit |
+| Hoe | GitHub maakt elke nacht een kopie, versleutelt die en zet hem bij Cloudflare in de EU. Na 30 dagen gaat hij weg. | Supabase maakt elke dag een kopie en bewaart die 7 dagen. |
+| Terugzetten | Met een script, op een leeg project | Met een knop. De app ligt er dan even uit. |
+| Wat jij doet | Eén keer een opslagplek en een sleutel maken, en de sleutel goed bewaren | Betaalgegevens invullen |
+| Nadeel | Meer onderdelen, en de kopie bevat persoonsgegevens (daarom versleuteld) | Kost geld vanaf dag één |
+
+**Ik raad A aan**, want jij koos ervoor om tot de lancering gratis te blijven. En na de lancering blijft A nuttig als tweede kopie, los van Supabase. Bouwen kan pas na jouw keuze: het gaat om gegevens van anderen, en het komt in `privacy.html`.
+
+**2. Mail vanaf fillem.nl.** Nu komen de codes van een Gmail-adres, en dan belanden ze sneller in de spam.
+
+- In Brevo voeg je bij **Senders, Domains & Dedicated IPs → Domains** het domein `fillem.nl` toe. Je krijgt dan vier regels voor de DNS bij Cloudflare: twee keer `TXT` en twee keer `CNAME`. Zet bij de `CNAME`-regels het wolkje op grijs. Ze zitten hallo@fillem.nl niet in de weg.
+- Daarna verander ik de afzender bij Supabase, op beide projecten.
+- **Kijk in Brevo ook naar de instelling voor tracking.** Brevo kan bijhouden of iemand een mail opent. Ons privacybeleid belooft dat we dat niet doen, dus het moet uit.
+
+**3. Testers in het slot.** Hun e-mailadressen komen bij de regel `Allow` (gratis tot 50 mensen). Vertel ze dat hun adres dan ook bij Cloudflare staat.
+
 - **Klaar als** een tester een account maakt met een mail vanaf fillem.nl, en we een backup hebben teruggezet op het testproject.
 
 ### 7. Open voor iedereen, samen met deel D (middel)
 
+**Klaargezet (23 december 2026).** Alles hieronder staat nog uit, dus de app doet nog precies wat hij deed.
+
+- **Welkomstpagina** voor wie niet is ingelogd (`features/welkom`). Er zijn drie ontwerpen; het eerste is gebouwd. Kies in [ontwerp/website](ontwerp/website/README.md).
+- **Gebruiksvoorwaarden** als concept, in het Nederlands en Engels (`public/voorwaarden.html`), in dezelfde stijl als het privacybeleid. **Laat ze nalezen door iemand die er verstand van heeft.** Dat staat er nu ook bovenaan.
+- **Noodknop:** één regel in de database en de website toont alleen nog 'Fillem is even dicht'. De app start dan niet, dus er kan niets meer stuk. Hoe je hem gebruikt staat in [website/README.md](../website/README.md).
+- **Een controle vóór elke versie:** met `npm run website:live` komt de app alleen op `fillem.nl` als de voorbeelden en testknoppen uit staan, de link klopt en de voorwaarden zijn ingevuld.
+- **Terug naar een oudere versie** kan met een knop bij Cloudflare, zie dezelfde handleiding.
+
+**Nagekeken:**
+
+| Wat | Uitkomst |
+| --- | --- |
+| Safari (dezelfde motor, op de Mac) | Alle schermen goed op laptop en tablet. Eén fout gevonden en opgelost: op de welkomstpagina stonden de gaatjes van het vel verkeerd. |
+| Alleen het toetsenbord | Je komt overal, en je ziet waar je bent. |
+| Schermlezer | Elke knop, elk veld en elk plaatje heeft een naam. Opgelost: open vensters hadden geen naam, en de grote poster had geen kop. Zelf luisteren met VoiceOver moet nog. |
+| Leesbaarheid | Alle tekst steekt genoeg af tegen de achtergrond. |
+| Firefox en Edge | Staan niet op deze Mac. In de code is nagekeken wat Firefox niet kent, en alles heeft een terugvalroute. Opgelost: Firefox liet een nieuwe bezoeker meteen een vraag over opslag zien. Edge gebruikt dezelfde motor als Chrome. |
+
+**Rem op nepaccounts.** Supabase laat per internetadres 30 aanmeldingen per vijf minuten toe. De zwakke plek is de mail: alle accounts samen mogen 30 mails per uur versturen, dus een bot kan die opmaken. Bij de lancering gaat dat getal omhoog, samen met het betaalde pakket van Brevo. Gebeurt het toch, dan zet je nieuwe accounts even dicht met één schakelaar; de app legt dat netjes uit. Een puzzeltje vóór het aanmelden (captcha) kan ook, maar geldt dan ook voor de iOS-app. Dat doen we pas als het nodig is.
+
+**Voorstel voor databasewijzigingen.** De website is meteen nieuw, maar een iPhone kan weken achterlopen. Daarom gaat elke wijziging voortaan in twee stappen:
+
+1. Eerst komt het nieuwe erbij. Het oude blijft werken.
+2. Pas als bijna niemand de oude versie nog heeft, gaat het oude weg. Eerst zet ik dan `min_versie` op de versie die het nieuwe kent, en wachten we acht weken.
+
+**Regels voor inhoud van gebruikers** (de Europese DSA). De meldknop is er, net als het verbergen en schorsen. Wat nog mist voordat vrienden, reviews of chat aangaan: iemand van wie iets verborgen is, moet te zien krijgen dát het zo is en waarom, en hoe hij bezwaar maakt. En wie iets meldt, moet horen wat ermee gebeurd is. Zie [later.md](later.md).
+
 - [ ] TMDB heeft schriftelijk laten weten dat de app in de browser mag (vraag 1 in het bericht).
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
-- [ ] De rest van deel D is klaar, zoals de gebruiksvoorwaarden en de belastingstest.
-- [ ] Welkomstpagina: wat Fillem is, inloggen, App Store, privacy, voorwaarden en de vermelding van TMDB.
+- [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
+- [ ] Welkomstpagina: gebouwd (23 december 2026), Laurens kiest nog. De knop naar de App Store komt erbij zodra de app daar staat.
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
-- [ ] `RELEASE=1 npm run regels` hoort bij het bouwen: geen voorbeelden en geen testknoppen.
-- [ ] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken.
-- [ ] Noodknop: een vlag op afstand waarmee de website alleen nog de welkomstpagina toont.
-- [ ] Nagekeken in Safari, Chrome, Firefox en Edge, met alleen het toetsenbord en met VoiceOver.
+- [x] De controle hoort bij het bouwen: geen voorbeelden en geen testknoppen (`npm run website:live`).
+- [x] Een rem op nepaccounts van bots: de limieten van Supabase nagekeken (zie hierboven). Bij de lancering nog: het aantal mails per uur omhoog.
+- [x] Noodknop: een vlag op afstand (`websiteDicht`) waarmee de website alleen nog 'Fillem is even dicht' toont.
+- [ ] Nagekeken in Safari, Chrome en met alleen het toetsenbord (gedaan). Nog te doen: Firefox, Edge en luisteren met VoiceOver.
 - [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link, die de app opent als je hem hebt.
-- [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (`min_versie`).
+- [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (het voorstel hierboven).
 - [ ] Dan pas komt de app op `fillem.nl`, in plaats van de pagina 'Fillem komt eraan'. De testversie houdt zijn slot.
 
 ### 8. Openbare pagina's met films (groot)

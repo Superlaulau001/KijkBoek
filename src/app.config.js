@@ -7,8 +7,12 @@ export const MAATJE_NAAM = 'Mizo';
 // Link om de app te krijgen (App Store of eigen domein), bijv. voor 'Uitnodigen'. Leeg zolang er geen echte link is:
 // dan delen we alleen tekst. Niet location.href: in de iOS-app is dat capacitor://localhost/, dat werkt bij niemand.
 export const APP_LINK = '';
+// De app in de App Store, voor de welkomstpagina van de website. Leeg = geen link.
+export const APP_STORE = '';
+// Hier mailen mensen ons (ook in public/privacy.html en public/voorwaarden.html).
+export const CONTACT = 'hallo@fillem.nl';
 // Verhoog bij elke zichtbare wijziging (wordt getoond in Instellingen).
-export const VERSION = '13.16';
+export const VERSION = '13.17';
 // TMDB-taal: altijd en-US (titels Engels; beschrijvingen in de app-taal via 'translations').
 // De regio staat niet hier maar volgt de instelling (core/settings.js, regio()).
 export const TMDB = { language: 'en-US' };

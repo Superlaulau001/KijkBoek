@@ -67,13 +67,13 @@ export const store = {
   async init({ onBlocked } = {}) {
     user = await getUser();
     const r = await local.open({ user_id: user.id, onBlocked });
-    local.askPersist();
     legen();
     if (r === 'migratie-mislukt') { toestand = 'niet-klaar'; emit({ type: 'init' }); return { filmsOk: false, reden: 'migratie' }; }
     toestand = r === 'reserve' ? 'reserve' : 'toestel';
     volg(bijNieuws);
     let filmsOk = true;
     try { await laden(); } catch (e) { filmsOk = false; }
+    if (filmRecs.size) local.askPersist();   // Firefox laat hier een vraag voor zien: dus niet bij een nieuwe bezoeker. Bij je eerste film komt hij alsnog (core/films.js).
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
     if (filmsOk) ruimKopieOp(user.id, telNu()).catch(e => console.warn('Kopie opruimen mislukt:', e));

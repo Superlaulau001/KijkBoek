@@ -1,0 +1,22 @@
+{
+  "label": "Welcome",
+  "kop": "Never forget a film again",
+  "uitleg": "Rate what you watched, write down what you thought and save what you still want to see. It's all with you, on your phone and on your laptop.",
+  "maken": "Create account",
+  "inloggen": "Log in",
+  "appStore": "Get the app in the App Store",
+  "privacy": "Privacy policy",
+  "voorwaarden": "Terms",
+  "opKijklijst": "On your watchlist",
+  "dichtKop": "{app} is closed for a moment",
+  "dichtUitleg": "We're fixing something. Your films stay safely stored. Please try again later.",
+  "land": {
+    "nl": "Netherlands",
+    "be": "Belgium",
+    "no": "Norway",
+    "dk": "Denmark",
+    "fr": "France",
+    "de": "Germany",
+    "jp": "Japan"
+  }
+}

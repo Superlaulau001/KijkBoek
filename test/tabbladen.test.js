@@ -179,3 +179,13 @@ for (const reserve of [false, true]) describe(reserve ? 'reserve (localStorage)'
     assert.equal((await vers()).films.all().length, 0);
   });
 });
+
+test('om vaste opslag vragen we pas als er films staan (Firefox laat daar een vraag voor zien)', async () => {
+  let vragen = 0; const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), { locks } = navigator;
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks, onLine: true, storage: { persist: async () => { vragen++; return true } } } });
+  try {
+    await (await tabblad()).store.wisAlles(); vragen = 0;
+    const leeg = await tabblad(); assert.equal(vragen, 0, 'nieuwe bezoeker: geen vraag');
+    await leeg.store.films.put(metCijfer(9001, 80)); await tabblad(); assert.equal(vragen, 1, 'er staat een film');
+  } finally { Object.defineProperty(globalThis, 'navigator', was) }
+});

@@ -7,7 +7,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `schermen/` | Elk scherm als kale HTML zonder scripts, 390 breed. Dit is de bron voor maten, kleuren, teksten en volgorde. |
 | `schermen/stijl.css` | De kleuren en letters als variabelen, met dezelfde namen als `src/styles/tokens.css`, en de zaal. |
 | `fotos/` | Dezelfde schermen als foto (dubbele scherpte). Lange schermen zijn in stukken geknipt: `-1`, `-2`, `-3`. |
-| `beeld/` | Getekende plaatjes van verzonnen films, alleen voor deze schetsen. Ze komen niet in de app: daar staan echte posters. |
+| `beeld/` | Getekende plaatjes van verzonnen films, voor deze schetsen. In de app zelf staan echte posters. Eén uitzondering: negen ervan staan op de welkomstpagina van de website (`src/features/welkom/beeld/`). |
 | `demo.json` | Voorbeeldinhoud voor Vrienden: verzonnen mensen, echte film-id's. Voor stap 7 tot en met 9. |
 | `ontdek/` | De gekozen Ontdek-pagina (A en B samen): eigen [README](ontdek/README.md), bronnen en bouwscripts. Nog niet in de app. |
 | `start/` | De Start met postzegels (gekozen op 22 december 2026, in de app sinds 13.6): eigen [README](start/README.md) met bouwplan, HTML en foto's. Alles onder de Top 10 komt hieruit; van `schermen/start.html` en `fotos/start-…` gelden alleen de balk en de Top 10 nog. |

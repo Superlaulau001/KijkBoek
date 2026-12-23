@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APP_NAME } from '../src/app.config.js';
+import { APP_NAME, CONTACT } from '../src/app.config.js';
 import { achtergrondUit } from '../tools/ios-native.mjs';
 
 const lees = (p, soort = 'utf8') => readFileSync(new URL('../' + p, import.meta.url), soort);
@@ -12,9 +12,14 @@ test('capacitor.config.json gebruikt dezelfde naam als APP_NAME', () => {
   assert.equal(JSON.parse(lees('capacitor.config.json')).appName, APP_NAME);
 });
 
-test('het privacybeleid en de inlogmails noemen dezelfde naam', () => {
-  const privacy = lees('public/privacy.html'), mail = lees('supabase/config.jsonc');
-  assert.ok(privacy.includes(`<title>Privacybeleid – ${APP_NAME}</title>`) && privacy.includes(`>${APP_NAME}</a>`));
+test('het privacybeleid, de voorwaarden en de inlogmails noemen dezelfde naam, en hetzelfde mailadres', () => {
+  const mail = lees('supabase/config.jsonc');
+  for (const [p, titel] of [['public/privacy.html', 'Privacybeleid'], ['public/voorwaarden.html', 'Gebruiksvoorwaarden']]) {
+    const html = lees(p); assert.ok(html.includes(`<title>${titel} – ${APP_NAME}</title>`) && html.includes(`>${APP_NAME}</a>`), p);
+    assert.deepEqual([...new Set(html.match(/[\w.]+@[\w.]+\w/g))], [CONTACT], p);
+    // elke taal heeft dezelfde kopjes
+    const kopjes = taal => html.split(`<article data-lang="${taal}">`)[1].split('</article>')[0].match(/<h[123]>|<li>/g).join(''); assert.equal(kopjes('nl'), kopjes('en'), p);
+  }
   for (const s of [`"sender_name": "${APP_NAME}"`, `"subject": "Your ${APP_NAME} code"`, `"subject": "Your new ${APP_NAME} password"`]) assert.ok(mail.includes(s), s);
 });
 

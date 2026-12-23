@@ -8,17 +8,19 @@ import { nepTmdb, nepPlaat } from './nepfilms.mjs';
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
-const MENSEN = [LAURA, SAM], SESSIE = 'sb-ksqfctahbxokhbykkuwu-auth-token';
+export const MENSEN = [LAURA, SAM];
+const SESSIE = 'sb-ksqfctahbxokhbykkuwu-auth-token';
 
 // ---- nagebootste Supabase en TMDB ----
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-const sessieVan = a => ({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: a.id, exp: 4e9 })}.nep`, token_type: 'bearer', expires_in: 3600, expires_at: 4e9, refresh_token: 'nep-' + a.id, user: { ...a, aud: 'authenticated', role: 'authenticated' } });
+export const sessieVan = a => ({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: a.id, exp: 4e9 })}.nep`, token_type: 'bearer', expires_in: 3600, expires_at: 4e9, refresh_token: 'nep-' + a.id, user: { ...a, aud: 'authenticated', role: 'authenticated' } });
 /** Wie is het? Uit het token van het verzoek: zo valt het op als een tabblad films onder het verkeerde account verstuurt. */
 function wieIs(kop) { try { const id = JSON.parse(Buffer.from((kop.Authorization || kop.authorization).split('.')[1], 'base64url')).sub; return MENSEN.find(a => a.id === id) } catch (e) { return null } }
 const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genres: [], vote_count: 9, poster_path: `/${id}.jpg` });
 /** Alles bestaat, behalve id 9999999. */
 const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\/person\/\d+$/.test(pad) ? { id: +pad.split('/')[2], name: 'Maker ' + pad.split('/')[2], profile_path: null } : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
-async function antwoordVan(wereld, req) {
+/** Eén verzoek → [status, gegevens]. Gegevens met type en body zijn een plaatje. */
+export async function antwoordVan(wereld, req) {
   const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
   if (wereld.films && u.hostname === 'image.tmdb.org') { const p = nepPlaat(pad.split('/').pop()); return p ? [200, p] : [404, {}] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
@@ -124,7 +126,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
     const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };
-    o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account) await o.A.ev(`await store.syncNu()`);
+    o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account && !gebouwd) await o.A.ev(`await store.syncNu()`);
     if (!een) [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);
     o.nog = naam => nieuw(naam, laptop);
     /** De adressen van alle tabbladen in dit profiel (ook een dat de app zelf opende). */

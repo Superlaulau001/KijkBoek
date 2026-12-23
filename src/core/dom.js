@@ -1,5 +1,7 @@
 // Kort hulpje om één element te vinden.
 export const $ = (s, r = document) => r.querySelector(s);
+/** Staat er iets over de hele app heen (de inlogpoort), dan kom je met Tab of VoiceOver niet in wat eronder ligt. */
+export const zetAchterPoort = aan => { for (const e of document.querySelectorAll('#scroller, #tabs')) e.inert = aan };
 /**
  * HTML in een element zetten, maar niets aanraken als die gelijk is aan de vorige keer (en er sindsdien niets anders in is
  * gezet). Zo knipperen posters niet, loopt het maatje gewoon door en blijft alles staan als er gegevens binnenkomen die dit

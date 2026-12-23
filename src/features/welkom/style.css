@@ -1,0 +1,52 @@
+/* De voorkant van de website (screen.js). Telefoon en staande tablet: het vel bovenaan, dan de tekst en de knoppen. Breder: de tekst links, het vel rechts.
+   Het vel zelf heeft de maten van dat op Start (features/start/style.css): --u = een maat van een vel van 324 breed. */
+.poort:has(.welkom) { padding-top: var(--veilig-boven); }
+.welkom { display: flex; flex-direction: column; min-height: 100%; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); overflow-x: clip; }
+.welkom .naambalk { align-self: stretch; margin-bottom: 0; padding: 10px 0 11px; border-bottom: 0; background: none; }
+.wtekst { position: relative; z-index: 1; }
+.wtekst h1 { margin: 0; font-weight: 600; font-size: clamp(2.125rem, 9.4vw, 2.75rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+.wtekst > p { margin: var(--ruimte-3) 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-base); line-height: 1.45; text-wrap: pretty; }
+.wknoppen { display: grid; gap: 10px; margin-top: var(--ruimte-5); }
+.wknoppen .btn { margin: 0; }
+.wtekst > .wstore { margin-top: var(--ruimte-2); }
+
+.wvel { --u: calc(112vw / 324); order: -1; align-self: center; max-height: min(42vh, 23rem); margin-top: -6px; padding: 13px; overflow: hidden; -webkit-mask-image: linear-gradient(black 62%, transparent); mask-image: linear-gradient(black 62%, transparent); }
+.welkom .naambalk { order: -2; }
+.wvak { position: relative; padding: 13px; background: var(--zegel-papier); color: var(--zegel-inkt); transform: rotate(-2.5deg); outline: 2px solid transparent; will-change: transform; }
+.wrij { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(324 * var(--u)); }
+/* de gaatjes: dezelfde tekening als .velvak op Start */
+.wrij::after {
+  content: ""; position: absolute; inset: calc(-100% / 138) calc(-100% / 84); background: var(--kleur-achtergrond);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 43 70' preserveAspectRatio='none'%3E%3Cpath d='M.5.5h42.1M.5 23.5h42.1M.5 46.5h42.1M.5 69.5h42.1M.5.5v69.1M14.5.5v69.1M28.5.5v69.1M42.5.5v69.1' stroke='black' stroke-width='.66' stroke-linecap='round' stroke-dasharray='0 1'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+/* de stempels komen er na elkaar op */
+.wvel .stempel { animation: klap .32s ease-out .7s both; } .wvel .zg:nth-child(n + 4) .stempel { animation-delay: 1.15s; }
+@media (prefers-reduced-motion: reduce) { .wvel .stempel { animation: none; } }
+
+.wvoet { margin-top: auto; padding-top: var(--ruimte-6); }
+.wvoet > p { display: flex; flex-wrap: wrap; gap: 0 var(--ruimte-5); margin: 0 0 var(--ruimte-3); }
+.wvoet .linkbtn { display: inline-flex; align-items: center; min-height: var(--knop); margin: 0; font-weight: 500; font-size: var(--tekst-sm); }
+.wvoet .credit p { font-size: var(--tekst-xs); line-height: 1.4; }
+
+@media (min-width: 700px) {
+  /* staande tablet */
+  html.groot .poort:has(.welkom) { --zij: 9vw; }
+  html.groot .welkom { width: calc(100% + 2 * var(--zij)); }
+  html.groot .welkom .naambalk { display: block; font-size: 2rem; } html.groot .welkom .naambalk i { width: .45rem; height: 1.5rem; }
+  html.groot .wvel { --u: calc(104vw / 324); max-height: 50dvh; }
+  html.groot .wtekst { max-width: 36rem; } html.groot .wtekst h1 { font-size: clamp(2.5rem, 6.4vw, 4.25rem); }
+  html.groot .wtekst > p { margin-top: 18px; font-size: var(--tekst-lg); }
+  html.groot .wknoppen { grid-template-columns: auto auto; justify-content: start; margin-top: 30px; } html.groot .wknoppen .btn { min-width: 10.5rem; padding-inline: 28px; }
+  html.groot .wvoet .credit { max-width: 34rem; }
+}
+@media (min-width: 1000px), (min-width: 700px) and (orientation: landscape) {
+  html.groot .poort:has(.welkom) { --zij: max(clamp(32px, 6vw, 96px), (100vw - 1440px) / 2); }
+  html.groot .welkom { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) auto; column-gap: clamp(32px, 7vw, 120px); padding-block: 36px 28px; }
+  html.groot .welkom .naambalk { position: static; order: 0; margin: 0; padding: 0; text-align: left; }
+  html.groot .wtekst { align-self: center; padding: 32px 0; } html.groot .wtekst h1 { font-size: clamp(2.25rem, 4.7vw, 5rem); }
+  /* zo hoog als het scherm toelaat; op een heel laag scherm (telefoon op zijn kant) loopt hij onder uit beeld */
+  html.groot .wvel { --u: min(2px, max(.9px, (100dvh - 200px) / 459), 37vw / 324); order: 0; grid-area: 1 / 2 / -1 / 3; align-self: center; max-height: none; margin: 0; padding: 0 12px; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  html.groot .wvak { transform: rotate(2.5deg); }
+  html.groot .wvoet { padding-top: 0; }
+}
+@media (min-width: 700px) and (max-width: 999px) and (orientation: landscape) { html.groot .wknoppen .btn { min-width: 0; } }

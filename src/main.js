@@ -36,6 +36,7 @@ import { startStatusbalk } from './core/statusbalk.js';
 import { startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
 import { haalVlaggen } from './core/opafstand.js';
+import { isDicht, blijfDicht, gaDicht, bewaakVlaggen } from './core/dicht.js';
 import { flags } from './flags.js';
 
 meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
@@ -54,6 +55,7 @@ punt('code geladen');
 startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.size, dom: document.getElementsByTagName('*').length, img: document.images.length }) });
 
 (async () => {
+  if (isDicht()) { sluitOpening(Promise.resolve()); return blijfDicht() }   // website: de noodknop staat aan
   let klaar = wacht('opslag');
   const st = await store.init({ onBlocked: () => toast(t('ui.sluitAndereTabs')) });
   klaar(); klaar = wacht('tmdb-cache');
@@ -65,13 +67,11 @@ startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.siz
   eersteScherm(); orient();
   klaar(); punt('eerste scherm');
   const sessie = startSessie().catch(e => console.error('Sessie starten mislukt:', e)).then(genavigeerd);   // alleen met flags.accounts
-  // vlaggen op afstand (alleen met flags.accounts): noodknop tmdbUit meteen, min_versie als melding, de rest bij de volgende start
+  // vlaggen op afstand (alleen met flags.accounts): de noodknoppen meteen, min_versie als melding, de rest bij de volgende start
   const noodknop = () => import('./core/tmdb/noodknop.js').then(n => n.wisTmdbGegevens());
   if (flags.tmdbUit) noodknop().catch(() => {});
-  haalVlaggen({
-    bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) },
-    bijBijwerken: () => toast(t('ui.werkBij'))
-  });
+  const seintjes = { bijDicht: gaDicht, bijTmdbUit: () => { const nieuw = !flags.tmdbUit; noodknop().then(() => { if (nieuw) toast(t('ui.tmdbUit')) }).catch(() => {}) } };
+  haalVlaggen({ ...seintjes, bijBijwerken: () => toast(t('ui.werkBij')) }); bewaakVlaggen(seintjes);
   sluitOpening(flags.accounts && !onthoudenAccount() ? sessie : null);   // de spoel gaat zacht over in de app, of in het inlogscherm
   // Achtergrondwerk na het openingsscherm, zodat de TMDB-aanvragen van het eerste scherm voorgaan:
   // 6-maandenregel (eigen films en makers op tijd verversen, ook dagelijks; het opruimen zelf deed loadMetaCache al)

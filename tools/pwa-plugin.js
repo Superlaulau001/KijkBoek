@@ -22,7 +22,9 @@ const PUBLIEK = [
   'icons/icon-512.png',
   'icons/tmdb.svg',
   'privacy.html',
-  'privacy.js'
+  'voorwaarden.html',
+  'pagina.css',
+  'pagina.js'
 ];
 
 // de posterregels uit core/posterbakken.js, als gewone code voor in sw.js (een service worker kan hier niet importeren)

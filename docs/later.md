@@ -51,11 +51,16 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - iOS: `ITSAppUsesNonExemptEncryption = false` in `Info.plist` (de app gebruikt alleen standaard-https), zodat App Store Connect niet bij elke upload vraagt naar versleuteling. Plus een privacy manifest (`PrivacyInfo.xcprivacy`) controleren: welke 'required reason'-API's Capacitor en de plugins gebruiken. Beide automatisch laten zetten door `tools/ios-native.mjs`.
 - App Store Connect: privacylabels eerlijk invullen (e-mail, eigen gegevens, berichten; geen tracking) en een eerlijke leeftijdsclassificatie (met chat en gebruikersinhoud waarschijnlijk 12+ of hoger; de app zelf vraagt 16+).
 - Scherm 'Licenties' in Instellingen: de fonts (Kop, Tekst, Marquee: herkomst nog uitzoeken, waarschijnlijk OFL, dan moet de licentietekst mee), Capacitor (MIT) en andere open-source onderdelen.
-- Gebruiksvoorwaarden (wat mag wel/niet in chat en reviews), een contactadres in de app, en checken wat de Europese DSA vraagt van een kleine app met gebruikersinhoud (meldknop, uitleg bij verwijderen).
+- Gebruiksvoorwaarden: het concept staat klaar (`public/voorwaarden.html`, 23 december 2026). Nog te doen: laten nalezen, en datum en adres invullen.
+- **De DSA voor een app van één persoon** (nagelezen op 23 december 2026, in een kopie van de wettekst; geen juridisch advies). Voor kleine bedrijven vervallen de zwaarste regels. Wat blijft: een contactadres, voorwaarden in gewone taal, een meldknop, en uitleg als je iets weghaalt. **Dit mist nog, en moet af zijn voordat vrienden, reviews of chat aangaan:**
+  - Is je review, bericht of lijst verborgen, dan zie je dat nu nergens in de app, alleen als je je gegevens downloadt. Is je profiel verborgen of je account geschorst, dan staat er geen reden bij. Nodig: wat er verborgen is, waarom, of een mens dat besloot, en hoe je bezwaar maakt.
+  - Wie iets meldt, hoort niet wat ermee gebeurd is. Nodig: een korte melding als het besluit er is.
+  - Bij een bedreiging van iemands leven of veiligheid moet je de politie waarschuwen. Dat hoort in de uitleg voor beheerders.
+  - Voor de eerste twee is een databasewijziging nodig. Eerst een schets, dan samen kiezen.
 - Naam: de merkcheck van Fillem is gedaan (22 december 2026). Er is geen merk, app of bedrijf met die naam gevonden; zie 'Merkcheck van de naam' in [plan-website.md](plan-website.md). Nog te doen: de naam vastleggen in App Store Connect, want pas dan weet je zeker dat hij daar vrij is, en de check herhalen vlak voor de lancering.
 - Accounts beveiligen: tweestapsverificatie + herstelcodes (veilig bewaard) voor GitHub, TMDB, Supabase en Apple. Wie daar binnenkomt, kan de app overnemen.
 - Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
-- Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien.
+- Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien. Voor de website is dat al zo: `npm run website:live` draait `RELEASE=website`.
 - ~~iOS-app: eigen postercache met datum.~~ Gebouwd: `core/posters.js` achter `flags.posterCacheNative` (aan). Nog op de iPhone testen: posters na een paar dagen ook offline te zien, en geen ontbrekende posters.
 
 ## Besluiten uit de TMDB-check (10 december)
