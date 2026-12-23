@@ -121,7 +121,7 @@
       return json(rijen.map(r => ({ ...r, user_id: '00000000-0000-4000-8000-000000000001', created_at: r.created_at || nu, updated_at: nu })));
     }
     if (NV && pad.startsWith('/rest/v1/')) {
-      const rpc = pad.startsWith('/rest/v1/rpc/'), naam = pad.split('/').pop(), uit = rpc ? NV.rpc(naam, JSON.parse(opt.body || '{}')) : NV.tabel(naam);
+      const rpc = pad.startsWith('/rest/v1/rpc/'), naam = pad.split('/').pop(), uit = rpc ? NV.rpc(naam, JSON.parse(opt.body || '{}')) : NV.tabel(naam, u.searchParams);
       if (uit !== undefined) { await slaap(NV.traag || 60); return uit?.__fout ? json(uit.__fout, 400) : json(uit) }
     }
     if (pad.startsWith('/rest/v1/rpc/')) return json(null);

@@ -107,8 +107,11 @@
   });
   /** Het antwoord op /rest/v1/rpc/<naam>, of undefined als deze functie hier niet bestaat. */
   N.rpc = (naam, args) => (F[naam] ? F[naam](args) : undefined);
-  /** Het antwoord op /rest/v1/<tabel>, of undefined. */
-  N.tabel = naam => (naam === 'profielen' ? (ik ? [ik] : []) : naam === 'app_vlaggen' ? N.vlaggen : undefined);
+  /** Het antwoord op /rest/v1/<tabel>, of undefined. filter: naam=eq.… (de sync vraagt zo alleen de rij 'teruggezet', en die is er niet). */
+  N.tabel = (naam, filter) => {
+    const een = (filter?.get('naam') || '').replace(/^eq\./, '');
+    return naam === 'profielen' ? (ik ? [ik] : []) : naam === 'app_vlaggen' ? N.vlaggen.filter(v => !een || v.naam === een) : undefined;
+  };
   // Live gaat over een websocket: die blijft hier gesloten, er gaat niets naar buiten.
   const Echt = window.WebSocket;
   window.WebSocket = function (url, ...r) { return new URL(url, location.href).hostname.endsWith('supabase.co') ? Object.assign(new EventTarget(), { readyState: 0, send() {}, close() {}, url }) : new Echt(url, ...r) };
