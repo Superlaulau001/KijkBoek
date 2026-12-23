@@ -123,7 +123,7 @@ proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het s
   // je sessie is weg terwijl je bezig was: meteen het inlogscherm. Zelf uitgelogd: de welkomstpagina
   await A.ev(`(await import('/src/core/sessie.js')).afgemeld?.()`); if (await A.ev(`return $('#poort').hidden`)) await A.ev(`localStorage.removeItem('sb-ksqfctahbxokhbykkuwu-auth-token');location.reload()`).catch(() => {}); await sleep(300); await A.klaar();
   await A.ev(poortOpen); await sleep(500); gelijk('geen weg terug naar de welkomstpagina, en ook niet naar de app eronder', await A.ev(`return [!!$('#poort [data-poort="welkom"]'),$('#scroller').inert,$('#tabs').inert]`), [false, true, true]); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603');
-  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]')`); await A.ev(opWelkom);
+  await A.uitloggen(); await A.ev(opWelkom); await op(A, '/', '');
 });
 
 proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf uitgelogd, en iemand anders logt in: niets van de vorige', { account: true, een: true, begin: films(2) }, async ({ A }) => {
@@ -131,7 +131,7 @@ proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf u
   await A.ev(`(await import('/src/core/sessie.js')).afgemeld?.()`); if (await A.ev(`return $('#poort').hidden`)) await A.ev(`localStorage.removeItem('sb-ksqfctahbxokhbykkuwu-auth-token');location.reload()`).catch(() => {}); await sleep(300); await A.klaar();
   await A.ev(poort); gelijk('adres blijft', await A.ev(`return location.pathname`), '/film/603'); await inloggen(A, LAURA); await op(A, '/film/603', 'film:603');
   await dicht(A); await naarTab(A, 'browse'); await A.ev(`const e=$('#q');e.value='geheim';e.dispatchEvent(new Event('input',{bubbles:true}));await w(700)`);
-  await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');${poort}`); await inloggen(A, SAM); await A.klaar(); await sleep(300);
+  await A.uitloggen(); await A.ev(poort); await op(A, '/', ''); await inloggen(A, SAM); await A.klaar(); await sleep(300);
   for (let i = 0; i < 6 && (await A.ev(`return history.state?.n`)) > 0; i++) { await terug(A); await sleep(450); gelijk('zoekwoord', await A.ev(`return [$('#q').value,$('#poort').hidden]`), ['', true]) }
 });
 

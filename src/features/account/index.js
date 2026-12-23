@@ -23,32 +23,39 @@ import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accou
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
+let beurt = 0;   // elk verzoek van de poort heeft een nummer
 function naarScherm(s) {
   if (!SCHERMEN.includes(s)) return;
   const { email } = formulier(); if (email !== undefined) P.email = email.trim();   // al getypt: niet nog een keer hoeven doen
-  kiesScherm(s); tekenPoort(); genavigeerd();
+  beurt++; P.bezig = false; kiesScherm(s); tekenPoort(); genavigeerd();
+}
+/** Een verzoek van de poort, één tegelijk. → het antwoord. Ging je intussen naar een ander scherm, dan null: het hoort daar niet bij (behalve als je binnen bent). */
+async function vraag(doe) {
+  if (P.bezig) return null;
+  const nr = ++beurt; zetFout(null); zetBezig(true);
+  let r; try { r = await doe() } catch (e) { console.error(e); r = { fout: 'onbekend' } }
+  if (nr !== beurt && !r.klaar) return null;
+  zetBezig(false); return r;
 }
 const dicht = () => { const was = sluitPrivacy(); if (was) genavigeerd(); return was };
 
 async function opVersturen(e) {
   e.preventDefault();
-  if (P.bezig) return;
-  zetFout(null); zetBezig(true);
-  let r;
-  try { r = await verstuur(P.scherm, formulier()) } catch (err) { console.error(err); r = { fout: 'onbekend' } }
-  zetBezig(false);
-  if (r.herteken) tekenPoort();
+  const r = await vraag(() => verstuur(P.scherm, formulier())); if (!r) return;
+  Object.assign(P, r.zet); if (r.naar) naarScherm(r.naar);
   if (r.fout) { feedback('fout'); return zetFout(r.fout) }
-  if (r.naar) return naarScherm(r.naar);
-  if (r.klaar) { feedback('ingelogd'); kiesScherm('inloggen'); sluitPoort(); poortDicht() }
+  if (r.klaar) { beurt++; feedback('ingelogd'); kiesScherm('inloggen'); sluitPoort(); poortDicht() }
 }
 
 if (flags.accounts) {
   // op de website eerst de welkomstpagina (flags.welkom), behalve als je al was ingelogd en alleen je sessie kwijt bent
-  opPoort(({ kwijt } = {}) => { sluitLagen(); closeSheet(); beginPoort(flags.welkom && !isNative() && !kwijt ? 'welkom' : 'inloggen'); tekenPoort() });
+  opPoort(({ kwijt, bezig, bericht } = {}) => {
+    beurt++; sluitLagen(); closeSheet(); beginPoort(flags.welkom && !isNative() && !kwijt ? 'welkom' : 'inloggen', bezig); tekenPoort();
+    if (bericht) zetMelding(t('account.' + bericht));   // 'verwijderd' of 'misschienVerwijderd'
+  });
   bijUitloggen(() => legKlaar(null));
   // de terugknop van de browser: van 'Account maken' terug naar waar je begon, en het privacybeleid dicht (op de poort of in Instellingen)
-  registerLaag('poort', { poort: true, open: () => P.open && P.scherm !== P.basis, sluit: () => naarScherm(P.basis) });
+  registerLaag('poort', { poort: true, open: () => P.open && ![P.basis, 'bezig'].includes(P.scherm), sluit: () => naarScherm(P.basis) });
   registerLaag('poort-privacy', { poort: true, open: () => P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
   registerLaag('privacy', { open: () => !P.open && !!$('.poort-privacy'), sluit: sluitPrivacy });
   // Enter/Ga op het toetsenbord en de hoofdknop: allebei een 'submit' van het formulier
@@ -56,8 +63,7 @@ if (flags.accounts) {
   registerAttrs({ poort: (b, e, v) => naarScherm(v) });
   registerActions({
     async poortOpnieuw() {
-      if (P.bezig) return;
-      zetBezig(true); let r; try { r = await stuurOpnieuw(P.scherm) } catch (e) { r = { fout: 'onbekend' } } zetBezig(false);
+      const r = await vraag(() => stuurOpnieuw(P.scherm)); if (!r) return;
       if (r.fout) zetFout(r.fout); else zetMelding(t('account.opnieuwGestuurd'));
     },
     async mijnGegevens() {
@@ -78,15 +84,14 @@ if (flags.accounts) {
       if (!zeker(desc, 'verwijderBevestig')) { keepTop(); return }
       desc.verwijderBevestig = false; P.email = '';
       const r = await metBezig('verwijderen', hertekenInstellingen, verwijderAccount);
-      if (r.fout) { feedback('fout'); toast(t('account.verwijderFout.' + r.fout)) }
-      else zetMelding(t('account.verwijderd'));   // de poort staat nu open (core/sessie toonPoort)
+      if (r.fout) { feedback('fout'); toast(t('account.verwijderFout.' + r.fout)) }   // gelukt: dan staat de poort er, met een bericht (core/sessie toonPoort)
     },
     async geweigerdWeg() {
       const desc = topS(); if (!desc) return;
       if (!zeker(desc, 'geweigerdBevestig')) { keepTop(); return }
       desc.geweigerdBevestig = false;
-      await gooiGeweigerdWeg();
-      hertekenInstellingen(); toast(t('account.geweigerdWeggegooid'));
+      let tekst = 'geweigerdWeggegooid'; try { await gooiGeweigerdWeg() } catch (e) { console.error('Weggooien mislukt:', e); feedback('fout'); tekst = 'fout.onbekend' }
+      hertekenInstellingen(); toast(t('account.' + tekst));
     },
     poortPrivacy() { toonPagina('privacy', t('account.privacyLink')); genavigeerd() },
     poortVoorwaarden() { toonPagina('voorwaarden', t('welkom.voorwaarden')); genavigeerd() },

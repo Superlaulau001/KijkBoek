@@ -1,7 +1,7 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { syncEenKeer, maakPlanner, startSync, naWijziging, PAGINA, OPNIEUW, VERS_MS, HOOGUIT_MS } from '../src/core/store/sync.js';
+import { syncEenKeer, maakPlanner, startSync, naWijziging, BROK, PAGINA, OPNIEUW, VERS_MS, HOOGUIT_MS } from '../src/core/store/sync.js';
 import { nepServer, nepToestel } from './hulp/nepserver.js';
 
 let n = 0;
@@ -212,6 +212,27 @@ test('alles gewist op een ander toestel: hier ook weg (ook niet verstuurd), daar
   assert.deepEqual(waarden(b.st.films_v3).map(f => f.key), ['m3'], 'B heeft alleen wat na het wissen kwam');
   assert.deepEqual(waarden(s.tabellen.films).map(f => f.key), ['m3'], 'de oude wijziging van B kwam niet terug op de server');
   assert.equal((await syncEenKeer(ctx(b, s), NU)).gewist, false, 'daarna niet opnieuw');
+});
+
+/** Een toestel dat al eens synchroniseerde, met daarna zoveel nieuwe films. */
+async function metNieuw(s, hoeveel) {
+  const a = nepToestel(); await syncEenKeer(ctx(a, s), NU);
+  await a.lokaal.schrijf({ films_v3: Array.from({ length: hoeveel }, (_, i) => film('m' + (1000 + i))) }); return a;
+}
+
+test('alles gewist op een ander toestel terwijl hier veel films omhoog gaan: het volgende brok gaat niet meer weg', async () => {
+  const s = nepServer(), a = await metNieuw(s, 2 * BROK + 10); let brok = 0;
+  const echt = s.stuur; s.stuur = async (...x) => { const uit = await echt(...x); if (++brok === 1) await s.wisAlles(); return uit };
+  const uit = await syncEenKeer(ctx(a, s), NU);
+  assert.equal(brok, 1); assert.equal(uit.gewist, true); assert.deepEqual([s.tabellen.films.size, a.st.films_v3.size], [0, 0]);
+});
+
+test('alles gewist terwijl een brok al onderweg was: de server weigert het, en de volgende ronde wist hier ook', async () => {
+  const s = nepServer(), a = await metNieuw(s, 3); let een = true;
+  s.voorStuur(async () => { if (een) { een = false; await s.wisAlles() } });
+  await assert.rejects(syncEenKeer(ctx(a, s), NU), e => e.code === 'GW001'); assert.equal(s.tabellen.films.size, 0);
+  const uit = await syncEenKeer(ctx(a, s), NU); assert.equal(uit.gewist, true); assert.deepEqual([s.tabellen.films.size, a.st.films_v3.size], [0, 0]);
+  await a.lokaal.schrijf({ films_v3: [film('m7')] }); await syncEenKeer(ctx(a, s), NU); assert.equal(s.tabellen.films.size, 1, 'daarna gaat alles gewoon weer mee');
 });
 
 test('nieuw toestel na een eerder wissen: niets weg, de eigen gegevens gaan gewoon omhoog', async () => {

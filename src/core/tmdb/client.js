@@ -62,12 +62,14 @@ async function stuurBundel(verzoeken) {
   try { token = await (await supabase()).toegangsToken() } catch (e) { token = null }
   klaar();
   if (!token) throw fout('niet ingelogd', { tijdelijk: true });
+  // 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers): geen preflight, dus een rondje minder
+  // met een tijdslimiet: een verzoek dat blijft hangen, hield anders zijn plek in de rem (en 20 films) voor altijd bezet
+  const vraag = met => rem(() => haalMetLimiet(FUNCTIE, { method: 'POST', body: JSON.stringify({ token: met, verzoeken }), headers: { 'Content-Type': 'text/plain' } }, LIMIET.tmdb));
   let r;
   punt('tmdb verstuurd'); klaar = wacht('tmdb server');
   try {
-    // 'eenvoudig' verzoek (text/plain, sessie in de body, geen eigen headers): geen preflight, dus een rondje minder
-    // met een tijdslimiet: een verzoek dat blijft hangen, hield anders zijn plek in de rem (en 20 films) voor altijd bezet
-    r = await rem(() => haalMetLimiet(FUNCTIE, { method: 'POST', body: JSON.stringify({ token, verzoeken }), headers: { 'Content-Type': 'text/plain' } }, LIMIET.tmdb));
+    r = await vraag(token);
+    if (r.status === 401) { const nieuw = await (await supabase()).nieuweCode(token); if (nieuw) r = await vraag(nieuw) }   // sessie afgekeurd: één keer verversen
   } catch (e) { e.tijdelijk = true; throw e }
   klaar(); punt('tmdb antwoord');
   if (!r.ok) {

@@ -54,6 +54,34 @@ for (const reserve of [false, true]) describe(reserve ? 'reserve (localStorage)'
     const e = (await vers()).films.get(k); assert.deepEqual([e.rating, e.fav, e.watch], [90, undefined, true]);
   });
 
+  /** Even wachten: i keer een stapje van de opslag. Zo raakt een proef elk moment tijdens het schrijven. */
+  const stapjes = async i => { while (i--) await new Promise(r => setImmediate(r)) };
+  test('zelfde film: nog iets veranderen terwijl hij net met die van A wordt samengevoegd', async () => {
+    for (let i = 0; i < 12; i++) {
+      const k = await nieuw(), d = doof.store.films.get(k); await a.store.films.put(cijfer(90, a.store.films.get(k)));
+      d.watch = true; const een = doof.store.films.put(d); await stapjes(i);
+      d.fav = 5; await Promise.all([een, doof.store.films.put(d)]);
+      const e = (await vers()).films.get(k); assert.deepEqual([e.rating, e.watch, e.fav], [90, true, 5], 'na ' + i + ' stapjes');
+    }
+  });
+
+  test('een kijkbeurt erbij, en vóór hij bewaard is een kopie voor het filmscherm: geen dubbele kijkbeurt', async () => {
+    const k = await nieuw(), d = a.store.films.get(k); d.logs = [...d.logs, log(70)]; const een = a.store.films.put(d);
+    const scherm = a.store.films.kopie(a.store.films.get(k)); scherm.fav = 5; await Promise.all([een, a.store.films.put(scherm)]);
+    const e = (await vers()).films.get(k); assert.deepEqual([e.logs.map(l => l.r), e.fav], [[40, 70], 5]);
+  });
+
+  test('zelfde lijst: nog iets veranderen terwijl hij net met die van A wordt samengevoegd', async () => {
+    for (let i = 0; i < 12; i++) {
+      const L = { id: crypto.randomUUID(), name: 'Mooi', items: [{ id: 1, t: 'Een', at: 1 }], at: 1, upd: 1 }, vind = s => s.lists.all().find(x => x.id === L.id);
+      await a.store.lists.put(L); await tot(() => vind(b.store)); await doof.store.bijwerken();
+      const hier = vind(doof.store), daar = vind(a.store); daar.items = [...daar.items, { id: 2, t: 'Twee', at: 2 }]; await a.store.lists.put(daar);
+      hier.name = 'Mooier'; const een = doof.store.lists.put(hier); await stapjes(i);
+      hier.name = 'Mooist'; await Promise.all([een, doof.store.lists.put(hier)]);
+      const e = vind(await vers()); assert.deepEqual([e.name, e.items.map(x => x.id).sort()], ['Mooist', [1, 2]], 'na ' + i + ' stapjes');
+    }
+  });
+
   test('zelfde nieuwe film in twee tabbladen: één film, allebei de kijkbeurten', async () => {
     const x = ++id;
     await Promise.all([a.store.films.put(metCijfer(x, 60)), b.store.films.put(metCijfer(x, 80)), doof.store.films.put(film(x, { watch: true }))]);

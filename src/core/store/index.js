@@ -18,7 +18,7 @@ import { startSync, naWijziging, syncNow } from './sync.js';
 import { binnenTijd } from '../netwerk.js';
 import { adopteer, tel } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
-import { bewaarKopie, wisKopie, wisKopieVan } from './kopie.js';
+import { bewaarKopie, leesKopie, wisKopie, wisKopieVan } from './kopie.js';
 import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud.js';
 import { naOpenen } from './naopenen.js';
 import { maakTmdbCache } from './tmdbcache.js';
@@ -28,7 +28,7 @@ import { punt } from '../meting/index.js';
 import { nu, isLeeg, opAangemaakt, aangemaaktLijst } from './records.js';
 // het geheugen (filmdocumenten, lijsten, voorkeuren en hun records) van de ingelogde gebruiker: zie geheugen.js
 import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul } from './geheugen.js';
-import { meldAan, kopieVan, isAnders, bewaarFilms, verwijderFilm, bewaarLijsten, verwijderLijst, lijstId, voorkeurAlvast, bewaarVoorkeur, scheveCijfers } from './bewaren.js';
+import { meldAan, meldAf, kopieVan, isAnders, bewaarFilms, verwijderFilm, bewaarLijsten, verwijderLijst, lijstId, voorkeurAlvast, bewaarVoorkeur, teHerstellen } from './bewaren.js';
 import { volg, meld, gemist, standNu, bijgewerkt, omDeBeurt } from './tabbladen.js';
 import { maakOvernemen } from './overnemen.js';
 
@@ -49,6 +49,12 @@ function klaar() { if (toestand === 'niet-klaar') throw new Error('De opslag is 
 // Eén rij voor alle schrijfacties: de volgende begint pas als de vorige klaar is.
 let rij = Promise.resolve();
 function inRij(fn) { const p = rij.then(fn); rij = p.catch(() => {}); return p; }
+let tijdperk = 0;   // telt door als alles van een account weg is, of als er een ander account komt
+/** Iets van de gebruiker bewaren. Is zijn account weg tegen de tijd dat dit aan de beurt is, dan niet meer: het kwam terecht bij wie daarna inlogt. */
+function schrijf(fn, docs = []) {
+  const van = tijdperk;
+  return inRij(() => { if (van === tijdperk) return fn(); docs.forEach(meldAf); throw new Error('Niet bewaard: intussen uitgelogd of alles gewist.') }).catch(mislukt);
+}
 
 /** Records van de gebruiker van het toestel in het geheugen laden. Eerst alles lezen, dan in één keer wisselen: nooit
  *  even een leeg geheugen. Daarna houdt elke schrijfactie het geheugen zelf gelijk aan het toestel. */
@@ -56,6 +62,12 @@ async function laden() {
   const stand = standNu(), [films_v3, logs, lists, pr] = await Promise.all(['films_v3', 'logs', 'lists', 'prefs'].map(s => local.recordsVan(s, user.id)));
   vul({ films_v3, logs, lists, prefs: pr }); bijgewerkt(stand);
 }
+/** Dit account wordt de gebruiker van de cache. Lukt lezen niet, dan blijft het wie het was (en hoort het geheugen dus nog bij hem). */
+const wordt = id => inRij(async () => {
+  const was = user; user = { id, lokaal: false };
+  try { await laden() } catch (e) { user = was; throw e }
+  if (!was || was.id !== id) tijdperk++;
+});
 
 /** Er kwam iets van buiten dit tabblad binnen: schermen tekenen opnieuw, net als na een sync. */
 const elders = () => emit({ type: 'sync', tabblad: true });
@@ -103,13 +115,13 @@ export const store = {
     async put(d, { leegWeg = false } = {}) {
       klaar(); meldAan(d, films.get(d.key));
       if (leegWeg && isLeeg(d)) films.delete(d.key); else films.set(d.key, d);
-      const { samen } = await inRij(() => bewaarFilms([d], user.id, { leegWeg })).catch(mislukt);
+      const { samen } = await schrijf(() => bewaarFilms([d], user.id, { leegWeg }), [d]);
       emit({ type: 'films', keys: [d.key] }); if (samen) elders(); naWijziging();
     },
     /** Eén film weghalen (zacht: hij en zijn kijkbeurten krijgen deleted_at). */
     async remove(key) {
       klaar(); films.delete(key);
-      await inRij(() => verwijderFilm(key, user.id)).catch(mislukt);
+      await schrijf(() => verwijderFilm(key, user.id));
       emit({ type: 'films', keys: [key] }); naWijziging();
     },
     /** Veel films tegelijk (import, herstel): eerst op het toestel, pas daarna in de cache. list mag een functie zijn: die
@@ -118,7 +130,7 @@ export const store = {
       klaar();
       const kies = l => { const uniek = [...new Map(l.map(d => [d.key, d])).values()]; uniek.forEach(d => meldAan(d, films.get(d.key))); return uniek };   // zelfde film twee keer: de laatste telt
       let uniek = typeof list === 'function' ? null : kies(list);
-      const { versturen, samen } = await inRij(() => bewaarFilms(uniek = uniek || kies(list()), user.id)).catch(mislukt);
+      const { versturen, samen } = await schrijf(() => bewaarFilms(uniek = uniek || kies(list()), user.id), uniek || []);
       if (!uniek.length) return 0;
       emit({ type: 'films', keys: uniek.map(d => d.key) }); if (samen) elders(); if (versturen) naWijziging();   // alleen nieuwe titels van TMDB: geen sync nodig
       return uniek.length;
@@ -135,12 +147,12 @@ export const store = {
       klaar();
       for (const L of Ls) { lijstId(L); meldAan(L, lijsten.get(L.id)); lijsten.set(L.id, L); }
       emit({ type: 'lists' });
-      const { versturen, samen } = await inRij(() => bewaarLijsten(Ls, user.id)).catch(mislukt); if (samen) elders(); if (versturen) naWijziging();
+      const { versturen, samen } = await schrijf(() => bewaarLijsten(Ls, user.id), Ls); if (samen) elders(); if (versturen) naWijziging();
     },
     /** Lijst weghalen (zacht). */
     async remove(id) {
       klaar(); lijsten.delete(id); emit({ type: 'lists' });
-      await inRij(() => verwijderLijst(id, user.id)).catch(mislukt); naWijziging();
+      await schrijf(() => verwijderLijst(id, user.id)); naWijziging();
     }
   },
 
@@ -153,7 +165,7 @@ export const store = {
     /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
     async set(name, value) {
       checkPref(name); klaar(); const was = voorkeurAlvast(name, value); emit({ type: 'prefs', name });
-      const { versturen, samen } = await inRij(() => bewaarVoorkeur(name, value, was, user.id)).catch(mislukt); if (samen) elders(); if (versturen) naWijziging();
+      const { versturen, samen } = await schrijf(() => bewaarVoorkeur(name, value, was, user.id)); if (samen) elders(); if (versturen) naWijziging();
     }
   },
 
@@ -163,7 +175,7 @@ export const store = {
    */
   async wisAlles() {
     klaar();
-    try { await inRij(() => local.wisAlles()); await wisKopie(); } finally { legen(); bijgewerkt(standNu()); meld(); emit({ type: 'wis' }); }
+    try { await haalWeg(() => local.wisAlles()); await wisKopie(); } finally { legen(); bijgewerkt(standNu()); meld(); emit({ type: 'wis' }); }
   },
 
   /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'sync', ...}). Geeft een stop-functie terug.
@@ -182,28 +194,26 @@ export const store = {
   /**
    * Bij de eerste login (fase 1): de lokale gegevens overzetten naar `account` (eerst een kopie; met de server
    * samenvoegen als het account al gegevens heeft). Daarna is dit account de gebruiker van de cache.
-   * → {overgezet, samengevoegd, fout?}; bij fout 'kopie' is er niets veranderd en blijft de app lokaal.
+   * → {overgezet, samengevoegd, fout?}; bij een fout (adopt.js) is er niets veranderd en blijft de app lokaal.
    */
   async zetOverNaar(account, server) {
     klaar();
     const uit = await omDeBeurt(() => adopteer({
       lokaal: { alle: s => local.recordsVan(s, LOKAAL.id), wissel: local.wissel, rij: inRij },
       server,
-      kopie: { bewaar: bewaarKopie }
+      kopie: { bewaar: bewaarKopie, lees: leesKopie }
     }, account));
     if (uit.fout) return uit;
     // gewoon opstarten (niets over te zetten, het geheugen is al van dit account): niet opnieuw laden en tekenen
     if (!uit.overgezet && user && user.id === account && !gemist()) return uit;
     if (uit.overgezet) meld();
-    user = { id: account, lokaal: false };
-    await inRij(laden); emit({ type: 'sync', omlaag: uit.overgezet });
+    await wordt(account); emit({ type: 'sync', omlaag: uit.overgezet });
     return uit;
   },
 
   /** Account wordt de gebruiker van de cache, zonder over te zetten (de lokale gegevens blijven apart staan). */
   async wisselNaar(account) {
-    user = { id: account, lokaal: false }; geweigerd = [];
-    await inRij(laden); emit({ type: 'sync', omlaag: 1 });
+    geweigerd = []; await wordt(account); emit({ type: 'sync', omlaag: 1 });
   },
 
   /**
@@ -216,8 +226,8 @@ export const store = {
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
     if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
-    await haalWeg(id); wisCursors(id); meld(); if (ookKopie) await wisKopieVan(id);
-    user = LOKAAL; laatsteSync = null; geweigerd = []; legen(); emit({ type: 'wis' });
+    try { await haalWeg(() => verwijderVan(local, id), LOKAAL); }
+    finally { laatsteSync = null; geweigerd = []; wisCursors(id); meld(); emit({ type: 'wis' }); if (ookKopie) await wisKopieVan(id); }
   },
 
   /**
@@ -228,8 +238,8 @@ export const store = {
     klaar();
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
-    await haalWeg(id); wisCursors(id, { gewist: gewistOp }); meld(); await wisKopieVan(id);
-    geweigerd = []; legen(); emit({ type: 'wis' });
+    await haalWeg(() => verwijderVan(local, id)); wisCursors(id, { gewist: gewistOp }); meld(); await wisKopieVan(id);
+    geweigerd = []; emit({ type: 'wis' });
   },
 
   /** Na inloggen: records van andere accounts op dit toestel weg, als alles van dat account verstuurd is (onderhoud.js). */
@@ -237,8 +247,7 @@ export const store = {
 
   /** Wat de server blijvend weigert weggooien (Instellingen); de sync haalt daarna de versie van de server. → aantal */
   async gooiGeweigerdWeg() {
-    klaar(); const f = geweigerd;
-    if (!f.length || !user || user.id === LOKAAL.id) return 0;
+    klaar(); const f = geweigerd; if (!f.length || !user || user.id === LOKAAL.id) return 0;
     const n = await inRij(async () => { const n = await gooiGeweigerdWeg(local, f, syncCursors(user.id)); await laden(); return n });
     meld(); geweigerd = []; emit({ type: 'sync', omlaag: n }); syncNow();
     return n;
@@ -259,7 +268,7 @@ export const store = {
       onKlaar: uit => {
         if (!actief) return; geweigerd = uit.fouten || []; punt('sync klaar');
         laatsteSync = new Date().toISOString(); if (uit.omlaag || uit.opgeruimd || uit.gewist) emit({ type: 'sync', ...uit });
-        if (uit.heel) store.films.putMany(scheveCijfers).catch(e => console.warn('Cijfers rechtzetten mislukt:', e));   // alleen als er ook is opgehaald
+        if (uit.heel) store.films.putMany(teHerstellen).catch(e => console.warn('Films herstellen mislukt:', e));   // alleen als er ook is opgehaald
         if (uit.fouten && uit.fouten.length) console.warn('Sync: niet verstuurd (ongeldig of geweigerd), blijft op dit toestel:', uit.fouten);
       }
     });
@@ -281,7 +290,10 @@ export const store = {
 /** Levende films, kijkbeurten en lijsten van de gebruiker op dit toestel (voor de kopie-regels, adopt.js). */
 const telNu = () => tel({ films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] });
 
-/** Alle records van één account echt van het toestel (in de schrijfrij). */
-const haalWeg = id => inRij(() => verwijderVan(local, id));
+/** Alles echt van het toestel én uit het geheugen, in één stap van de rij: anders vond een titel van TMDB die net binnenkwam, de films nog in het
+ *  geheugen en zette hij ze terug. daarna = wie dan de gebruiker is. Mislukt het en blijf je dezelfde, dan blijft het geheugen gelijk aan het toestel. */
+const haalWeg = (weg, daarna = user) => inRij(async () => {
+  let gelukt = false; try { await weg(); gelukt = true } finally { tijdperk++; if (gelukt || daarna !== user) legen(); user = daarna }
+});
 
 for (const op of [opWakker, opVoorgrond]) op(() => bijwerken().catch(e => console.warn('Bijwerken mislukt:', e)));

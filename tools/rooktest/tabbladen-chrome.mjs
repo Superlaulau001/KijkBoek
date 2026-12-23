@@ -104,6 +104,9 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     };
     t.laad = async (pad = '') => { await doe('Page.navigate', { url: new URL(pad, url).href }); await sleep(150); await t.klaar() };
     t.herlaad = async () => { await doe('Page.reload'); await sleep(150); await t.klaar() };
+    /** Wachten tot de pagina vanzelf opnieuw laadt; n = t.geladen van ervoor. Na uitloggen begint de app helemaal opnieuw (core/sessie.js). */
+    t.opnieuw = async n => { for (let i = 0; i < 300 && t.geladen === n; i++) await sleep(50); if (t.geladen === n) throw new Error(naam + ' laadde niet opnieuw'); await t.klaar() };
+    t.uitloggen = async () => { const n = t.geladen; await t.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]')`); await t.opnieuw(n) };
     t.dicht = () => send('Target.closeTarget', { targetId });
     /** Zit je in dit tabblad, of in het andere? (Chrome zonder scherm denkt dat elk tabblad vooraan staat.) */
     t.voor = aan => t.ev(`document.hasFocus=()=>${aan}`);

@@ -1,12 +1,12 @@
 // Opruimwerk van core/store rond accounts (apart gezet zodat store/index.js klein blijft). Alleen index.js gebruikt dit.
-// - Records van andere accounts op dit toestel (sessie kwijt, daarna logde een ander in): weg als alles verstuurd is.
+// - Records van andere accounts op dit toestel (sessie kwijt, daarna logde een ander in): weg als alles verstuurd is. Hun kopie dan ook.
 // - De kopie van vóór het overzetten (kopie.js): na 30 dagen, of bij uitloggen meteen, als het account genoeg heeft.
 // - Wijzigingen die de server blijvend weigert: op verzoek weggooien, daarna haalt de sync de serverversie op.
 import { VOLGORDE, TABELLEN } from './servervorm.js';
 import { LOKAAL } from '../auth/local.js';
 import { wisCursors } from './accountopslag.js';
 import { leesKopie, wisKopie } from './kopie.js';
-import { kopieBesluit, kopieBijUitloggen } from './adopt.js';
+import { kopieBesluit, kopieBijUitloggen, tel } from './adopt.js';
 
 /**
  * Welke records van andere accounts (niet `huidig`, niet de lokale films) mogen weg? Een account met iets dat nog niet
@@ -27,6 +27,8 @@ export async function ruimAndereAccountsOp(local, huidig) {
   const per = {};
   for (const s of VOLGORDE) per[s] = await local.alleRecords(s);
   const { weg, accounts, blijft } = andereAccounts(per, huidig);
+  const van = id => Object.fromEntries(VOLGORDE.map(s => [s, per[s].filter(r => r.user_id === id)]));
+  for (const id of accounts) await ruimKopieOp(id, tel(van(id)), { uitloggen: true });
   await local.verwijder(weg);
   accounts.forEach(id => wisCursors(id));
   if (blijft.length) console.warn('Records van een ander account blijven staan: nog niet verstuurd.', blijft.length);

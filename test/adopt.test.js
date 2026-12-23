@@ -73,6 +73,22 @@ test('server offline: niets veranderd (de kopie is er wel)', async () => {
   assert.equal(a.st.films_v3.get(f.id).user_id, 'lokaal');
 });
 
+test('de films hier zijn van iemand anders (zijn kopie ligt er nog): ze gaan niet mee met wie nu inlogt', async () => {
+  const f = film('m1'), a = nepToestel({ films_v3: [f] }), { k, bewaar } = kopieer(); k.inhoud = { account: 'acc-anna', records: {} };
+  const kopie = { bewaar, lees: async () => k.inhoud }, s = nepServer();
+  assert.deepEqual(await adopteer({ lokaal: a.lokaal, server: s, kopie }, 'acc-bob', NU), { overgezet: 0, samengevoegd: false, fout: 'van-ander' });
+  assert.deepEqual([k.inhoud.account, a.st.films_v3.get(f.id).user_id], ['acc-anna', 'lokaal'], 'alles blijft klaarstaan voor Anna');
+  assert.equal((await adopteer({ lokaal: a.lokaal, server: s, kopie }, 'acc-anna', NU)).overgezet, 1);
+});
+
+test('een trage server houdt bewaren niet tegen, en wat je intussen bewaart gaat gewoon mee', async () => {
+  const f = film('m1'), a = nepToestel({ films_v3: [f] }), s = nepServer(), haal = s.haal; let los; const wacht = new Promise(r => { los = r });
+  s.haal = async (...x) => { await wacht; return haal(...x) };
+  const over = adopteer({ lokaal: a.lokaal, server: s, kopie: kopieer() }, 'acc-1', NU); await new Promise(r => setTimeout(r, 5));
+  await Promise.race([a.lokaal.rij(() => a.lokaal.schrijf({ films_v3: [{ ...f, rating: 90 }, film('m2')] })), new Promise((_, mis) => setTimeout(mis, 200, new Error('bewaren wacht op het internet')))]);
+  los(); assert.equal((await over).overgezet, 2); assert.deepEqual(waarden(a.st.films_v3).map(r => [r.key, r.rating, r.user_id]), [['m1', 90, 'acc-1'], ['m2', 70, 'acc-1']]);
+});
+
 test('niets lokaal: niets te doen', async () => {
   assert.deepEqual(await adopteer({ lokaal: nepToestel().lokaal, server: nepServer(), kopie: kopieer() }, 'acc-1', NU), { overgezet: 0, samengevoegd: false });
 });

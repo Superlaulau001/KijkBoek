@@ -23,7 +23,7 @@ const sessie = await import('../src/core/sessie.js');
 const servers = { 'acc-1': nepServer({ user_id: 'acc-1' }), 'acc-2': nepServer({ user_id: 'acc-2' }) };
 let nu = 'acc-1', afmelden = null;
 const nepSb = {
-  geefClient: () => ({}), bijAfgemeld: fn => { afmelden = fn; return () => {} }, sessieAccount: async () => null,
+  geefClient: () => ({}), bijAfgemeld: fn => { afmelden = fn; return () => {} }, ruimSessie() {}, bestaatNog: async () => null,
   logUit: async () => ({ ok: true }), verwijderAccount: async () => ({ ok: true }), accountInfo: async () => null
 };
 const recs = () => JSON.parse(mem.get('kb3-films') || '[]');
@@ -58,7 +58,8 @@ test('sessie kwijt, daarna logt een ander in: de records van het eerste account 
   assert.ok(mem.get('kb-sync-acc-1-reserve'));
   afmelden();   // Supabase raakt de sessie kwijt: niets gewist
   assert.ok(recs().some(r => r.user_id === 'acc-1'));
-  await login('acc-2');
+  mem.set('kb-adopt-kopie', JSON.stringify({ account: 'acc-1', at: Date.now(), aantal: { films_v3: 1, logs: 0, lists: 0 }, records: {} }));
+  await login('acc-2'); assert.equal(mem.get('kb-adopt-kopie'), undefined, 'zijn kopie van vóór het overzetten gaat mee');
   assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'acc-1 is van het toestel');
   assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined, 'ook de cursors');
 });

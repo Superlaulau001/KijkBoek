@@ -22,9 +22,9 @@ async function open() {
   const basis = await tabblad({ account: account() }), sessie = await basis.module('core/sessie.js'), { flags } = await basis.module('flags.js');
   Object.assign(flags, { accounts: true, overzetten: false }); Object.assign(t, basis, { sessie });
   if (account() && t.store.status().gebruiker !== account()) await t.store.wisselNaar(account());
-  sessie.opPoort(() => t.poorten++);
+  sessie.opPoort(({ bezig }) => { if (!bezig) t.poorten++ }); sessie.HERLAAD.ms = 0;
   const sb = {
-    geefClient: () => ({}), bijAfgemeld: fn => { t.uitgelogd = fn }, sessieAccount: async () => sessieNu,
+    geefClient: () => ({}), bijAfgemeld: fn => { t.uitgelogd = fn }, ruimSessie() {}, bestaatNog: async () => null,
     sessieVan: async () => (sessieNu ? { id: sessieNu.id } : false),
     logUit: async () => { sessieNu = null; await seintje(x => x.uitgelogd()); return { ok: true } }
   };
@@ -40,7 +40,7 @@ async function logUit(t, o) { const r = await t.sessie.uitloggen(o); if (r.ok) a
 beforeEach(() => {
   tabs = []; sessieNu = null; servers = { [LAURA.id]: nepServer({ user_id: LAURA.id }), [SAM.id]: nepServer({ user_id: SAM.id }) };
   for (const k of ['kb-account', 'kb-tabbladen', 'kb-sync-' + LAURA.id, 'kb-sync-' + SAM.id]) localStorage.removeItem(k);
-  globalThis.location = { reload() { this.wie.herladen++ }, wie: null };
+  globalThis.location = { wie: null, reload() { this.wie.herladen++ }, replace() {} };   // replace: het tabblad dat uitlogt, begint zelf opnieuw
 });
 afterEach(async () => { sessieNu = null; for (const t of tabs) { const u = t.store; await u.wisAccount().catch(() => {}) } });
 /** location.reload() telt bij het tabblad dat op dat moment iets doet. */

@@ -22,7 +22,8 @@ const sessie = await import('../src/core/sessie.js');
 const server = nepServer({ user_id: 'acc-1' });
 let poorten = 0, wat = null; sessie.opPoort(w => { poorten++; wat = w });
 const onthoud = () => mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: 'a@voorbeeld.nl' }));
-const nepSb = sessieVan => ({ geefClient: () => ({}), bijAfgemeld: () => () => {}, sessieAccount: async () => null, sessieVan, logUit: async () => ({ ok: true }) });
+let volgorde = [];
+const nepSb = sessieVan => ({ geefClient: () => ({}), bijAfgemeld: () => { volgorde.push('luister'); return () => {} }, ruimSessie() { volgorde.push('sessie weg') }, bestaatNog: async () => null, sessieVan, logUit: async () => ({ ok: true }) });
 const start = sessieVan => sessie.startSessie({ laad: async () => nepSb(sessieVan), server: () => server });
 
 before(async () => {
@@ -39,6 +40,17 @@ test('geen sessie meer (app gesloten midden in het uitloggen): de poort, niets g
   assert.ok(store.films.get('m550'), 'de film staat er nog');
   assert.equal(store.status().nietVerstuurd, 1, 'en gaat mee als hetzelfde account weer inlogt');
   assert.equal(server.tabellen.films.size, 0, 'de sync is niet gestart');
+});
+
+test('er is een sessie, maar geen account (uitloggen kwam niet af): niet stil weer ingelogd, de sessie gaat weg', async () => {
+  mem.delete('kb-account'); const p = poorten; volgorde = [];
+  await start(async () => ({ id: 'acc-1' })); assert.equal(poorten, p + 1); assert.equal(mem.get('kb-account'), undefined);
+  assert.deepEqual(volgorde, ['sessie weg', 'luister'], 'vóór Supabase hem leest'); assert.equal(store.status().laatsteSync, null);
+});
+
+test('na verwijderen begint de app opnieuw: de poort zegt één keer dat het gelukt is', async () => {
+  const tab = new Map([['kb-poortbericht', 'verwijderd']]); globalThis.sessionStorage = { getItem: k => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, v), removeItem: k => tab.delete(k) };
+  await start(async () => false); assert.equal(wat.bericht, 'verwijderd'); await start(async () => false); assert.equal(wat.bericht, ''); delete globalThis.sessionStorage;
 });
 
 test('de sessie is van een ander account: ook de poort (nooit onder het verkeerde account versturen)', async () => {

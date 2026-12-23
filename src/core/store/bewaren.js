@@ -5,7 +5,7 @@
 // Alleen index.js gebruikt dit bestand, en altijd binnen zijn schrijfrij.
 import * as local from './local.js';
 import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, prefWas, basis, logsVan, filmOpnieuw, lijstZet, voorkeurZet, pasAan, recordsVan } from './geheugen.js';
-import { nu, isUuid, nieuwId, docVan, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, alsWijziging, lijstRecord, voorkeurRecord } from './records.js';
+import { nu, isUuid, nieuwId, levendDoc, lijstVan, kopie, isLeeg, geefIds, filmWijzigingen, filmWeg, zachtWeg, zelfdeInhoud, alsWijziging, lijstRecord, voorkeurRecord } from './records.js';
 import { gelijk, filmGelijk, filmDrieweg, lijstDrieweg, waardeDrieweg } from './drieweg.js';
 import { meerTabbladen, meld } from './tabbladen.js';
 
@@ -20,8 +20,11 @@ const tel = (d, n) => inDeRij.set(d, (inDeRij.get(d) || 0) + n);
 const standVan = d => (!d ? {} : inDeRij.get(d) ? { doc: los(d) } : basis.get(d) || {});
 /** Een document waar de opslag niets van weet (nieuw, of net gemaakt als {...d}): dan ga je uit van wat er nu in het geheugen staat. */
 const onthoud = (d, inGeheugen) => { if (!basis.has(d)) basis.set(d, standVan(inGeheugen)) };
-/** Vóór een schrijfactie, meteen als hij gevraagd wordt (bewaarFilms en bewaarLijsten melden hem weer af). */
-export function meldAan(d, inGeheugen) { onthoud(d, inGeheugen); tel(d, 1) }
+/** Vóór een schrijfactie, meteen als hij gevraagd wordt (bewaarFilms en bewaarLijsten melden hem weer af). Kijkbeurten krijgen dan ook al hun id:
+ *  een kopie die intussen gemaakt wordt, kreeg anders een ander id, en dan stond die kijkbeurt er dubbel. */
+export function meldAan(d, inGeheugen) { if (d.logs) geefIds(d); onthoud(d, inGeheugen); tel(d, 1) }
+/** Hij komt niet meer aan de beurt (index.js: het account is van het toestel). */
+export const meldAf = d => tel(d, -1);
 /** Een eigen kopie om aan te werken (het filmscherm). Hij gaat uit van dezelfde stand als het origineel. */
 export function kopieVan(d) { onthoud(d, films.get(d.key)); const k = los(d); basis.set(k, standVan(d)); return k }
 /** Laat `d` iets anders zien dan wat er nu in het geheugen staat? Titel en tijdstip tellen niet: die veranderen vanzelf. */
@@ -68,26 +71,31 @@ function perFilm(stand) {
   for (const l of stand.logs.values()) van(l.film_key).logs.set(l.id, l);
   return van;
 }
-const levendDoc = (film, logs) => { const d = leeft(film) ? docVan(film, logs) : null; return d && !isLeeg(d) ? d : null };
-const wasVan = b => (b.doc ? (isLeeg(b.doc) ? null : b.doc) : levendDoc(b.film, b.logs));
+const alsVol = d => (d && !isLeeg(d) ? d : null), wasVan = b => alsVol(b.doc || levendDoc(b.film, b.logs));
+/** De film zoals hij er echt staat. Van een weggehaalde film staat soms alleen nog een kijkbeurt van een ander toestel (records.js, levendDoc): die mag niet weg
+ *  als je de film hier opnieuw toevoegt. Een nieuw toestel kent die weggehaalde film zelf niet eens. */
+const hunVan = (doc, { film, logs }) => alsVol(levendDoc(film || { key: doc.key, film_id: doc.id, rating: null, watch: false, deleted_at: true }, [...logs.values()]));
 /** Is er sinds de stand waar je van uitging niets veranderd? Eerst snel kijken of het dezelfde records zijn (één tabblad, grote import). */
 const onveranderd = (b, was, nu, hun) => (b.film === nu.film && !!b.film && b.logs.length === nu.logs.size && b.logs.every(l => nu.logs.get(l.id) === l)) || gelijk(was, hun);
 
-/** Wat er met één film moet gebeuren. `nu` = {film, logs} zoals het er echt staat. → {doc, uit (het nieuwe document of null: weg), film, logs} */
+/** Wat er met één film moet gebeuren. `nu` = {film, logs} zoals het er echt staat. → {doc, uit (het nieuwe document of null: weg), film, logs, stond}
+ *  stond: hoe het document er nu uitziet, als het scherm straks zijn eigen document houdt. */
 function filmPlan(doc, nu, user_id, ts, leegWeg) {
   geefIds(doc);
-  const b = basis.get(doc), was = wasVan(b), hun = levendDoc(nu.film, [...nu.logs.values()]), zelfde = onveranderd(b, was, nu, hun);
+  const b = basis.get(doc), was = wasVan(b), hun = hunVan(doc, nu), zelfde = onveranderd(b, was, nu, hun);
   let uit = zelfde ? doc : filmDrieweg(was, doc, hun);
   if (uit && isLeeg(uit) && (leegWeg || !zelfde)) uit = null;
-  return { doc, uit, nu, ...(uit ? filmWijzigingen(uit, nu, user_id, ts) : filmWeg(nu, ts)) };
+  return { doc, uit, nu, stond: uit === doc ? null : los(doc), ...(uit ? filmWijzigingen(uit, nu, user_id, ts) : filmWeg(nu, ts)) };
 }
 /** Het geheugen gelijkmaken aan wat er net geschreven is. */
-function filmInGeheugen(key, { doc, uit, nu, film, logs }) {
+function filmInGeheugen(key, { doc, uit, nu, film, logs, stond }) {
   const f = film || nu.film, l = new Map(nu.logs); logs.forEach(r => l.set(r.id, r));
   if (f) filmRecs.set(key, f); else filmRecs.delete(key);
   logRecs.set(key, l);
   if (doc && uit === doc) { basis.set(doc, { film: f, logs: [...l.values()] }); films.set(key, doc); return }
-  if (doc) basis.set(doc, { doc: los(doc) });   // het scherm houdt zijn eigen document; bij een volgende keer telt alleen wat daarna verandert
+  // Het scherm houdt zijn eigen document; bij een volgende keer telt alleen wat daarna verandert. Dus zoals het was toen het plan gemaakt werd, en niet
+  // zoals het nu is: tik je na het typen van een review meteen op het hart, dan komt het een erbij terwijl het ander nog geschreven wordt.
+  if (doc) basis.set(doc, { doc: stond });
   filmOpnieuw(key);
 }
 
@@ -114,14 +122,16 @@ export async function verwijderFilm(key, user_id) {
 const verstuurd = new Map();   // film-key → id van het record dat dit tabblad zelf naar de server stuurde (een ander account heeft een ander id)
 const onthoudVerstuurd = l => l.forEach(r => { if (!r.dirty && filmRecs.get(r.key)?.dirty) verstuurd.set(r.key, r.id) });
 let scheef = new Map();        // key → de versies van de film en zijn kijkbeurten, in de vorige ronde
-/** Na een sync-ronde: films waarvan het bewaarde cijfer niet dat van de laatste kijkbeurt is. Dat gebeurt als je telefoon het cijfer verandert, en
- *  de website iets anders aan dezelfde film voordat hij dat wist: de film gaat in zijn geheel naar de server, met het oude cijfer. Rechtzetten
- *  stuurt ook weer de hele film, dus alleen als wij hem zelf verstuurden, en pas als er een ronde lang niets aan veranderde (anders is er nog
- *  iets onderweg, en zouden we een nieuwere wijziging overschrijven). */
-export function scheveCijfers() {
+/** Na een sync-ronde: films waarvan het record niet klopt met je kijkbeurten, omdat twee toestellen er tegelijk iets aan veranderden.
+ *  - Het bewaarde cijfer is niet dat van de laatste kijkbeurt: je telefoon veranderde het cijfer, en de website iets anders aan dezelfde film voordat hij
+ *    dat wist. De film ging in zijn geheel naar de server, met het oude cijfer. Alleen rechtzetten als wij hem zelf verstuurden.
+ *  - De film is weg, maar er staat nog een kijkbeurt (records.js, levendDoc). Hij moet echt terug: anders weet een nieuw toestel niet welke film het is.
+ *  Rechtzetten stuurt weer de hele film, dus pas als er een ronde lang niets aan veranderde: anders is er nog iets onderweg, en zouden we een nieuwere
+ *  wijziging overschrijven. */
+export function teHerstellen() {
   const nu = new Map();
-  for (const [key, id] of verstuurd) {
-    const d = films.get(key), r = filmRecs.get(key); if (!d || !r || r.id !== id || r.dirty || (r.rating ?? null) === (d.rating ?? null)) continue;
+  for (const [key, r] of filmRecs) {
+    const d = films.get(key); if (!d || r.dirty || !(r.deleted_at || (verstuurd.get(key) === r.id && (r.rating ?? null) !== (d.rating ?? null)))) continue;
     nu.set(key, [r, ...logsVan(key).values()].map(x => x.updated_at).join());
   }
   const weer = [...nu].filter(([key, versies]) => scheef.get(key) === versies).map(([key]) => films.get(key)); scheef = nu; return weer;
@@ -135,14 +145,14 @@ export async function bewaarLijsten(Ls, user_id) {
     const ts = nu(), plan = Ls.map(L => {
       const b = basis.get(L), daar = stand.lists.get(L.id), was = b.doc || (leeft(b.lijst) ? lijstVan(b.lijst) : null), hun = leeft(daar) ? lijstVan(daar) : null;
       const uit = (daar && b.lijst === daar) || gelijk(was, hun) ? L : lijstDrieweg(was, L, hun), rec = uit && lijstRecord(uit, daar, user_id, ts);
-      return { L, uit, daar, rec: rec && daar && zelfdeInhoud(daar, rec) ? null : rec && alsWijziging('lists', daar, rec) };
+      return { L, uit, daar, stond: uit === L ? null : los(L), rec: rec && daar && zelfdeInhoud(daar, rec) ? null : rec && alsWijziging('lists', daar, rec) };
     });
     return { plan, schrijf: { lists: plan.map(p => p.rec).filter(Boolean) } };
   }).finally(() => Ls.forEach(L => tel(L, -1))).catch(e => { Ls.forEach(L => { if (nogVanMij(lijsten, L.id, L)) lijstTerug(L.id) }); throw e });
-  for (const { L, uit, daar, rec } of plan) {
+  for (const { L, uit, daar, rec, stond } of plan) {
     const r = rec || daar;
     if (uit === L) { lijstRecs.set(L.id, r); basis.set(L, { lijst: r }); lijsten.set(L.id, L); continue }
-    basis.set(L, { doc: los(L) });
+    basis.set(L, { doc: stond });   // zie filmInGeheugen
     if (r) lijstZet(r); else { lijstRecs.delete(L.id); lijsten.delete(L.id) }
   }
   return { versturen: plan.some(p => p.rec && p.rec.dirty), samen: plan.some(p => p.uit !== p.L) };

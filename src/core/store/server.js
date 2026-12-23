@@ -28,9 +28,12 @@ export function maakServer(client) {
       if (error) gooi(error, 'Alles wissen');
       return data;
     },
-    async stuur(tabel, rijen) {
+    /** gewist: het laatste 'Alles wissen' dat dit toestel kent ('' = geen). Het gaat mee in de eerste rij (na_wissen): was dit brok nog onderweg toen er
+     *  gewist werd, dan weigert de server het (migratie eigen_gegevens_grenzen). Een server van vóór die migratie kijkt er niet naar. */
+    async stuur(tabel, rijen, { gewist } = {}) {
       check(tabel);
       if (!rijen.length) return [];
+      if (gewist !== undefined) rijen = [{ ...rijen[0], na_wissen: gewist }, ...rijen.slice(1)];
       const { data, error } = await client.rpc('sync_' + tabel, { rijen });
       if (error) gooi(error, 'Versturen naar ' + tabel);
       return data || [];

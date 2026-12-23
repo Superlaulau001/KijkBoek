@@ -5,7 +5,7 @@
 //   lokaal: { alle(store) → records met user_id 'lokaal', wissel({schrijf: {store: [..]}, weg: {store: [ids]}}) in één
 //             transactie, rij(fn) }
 //   server: { haal(tabel, {vanaf, naId, limiet}) }   (zelfde als bij sync.js)
-//   kopie:  { bewaar(obj) } → (async) gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
+//   kopie:  { bewaar(obj), lees() } → (async) bewaar gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
 import { TABELLEN, VOLGORDE, vanServer } from './servervorm.js';
 import { filmSamen, logsSamen, lijstSamen, voorkeurSamen } from './samenvoegen.js';
 import { PAGINA } from './sync.js';
@@ -58,24 +58,24 @@ export function samenVoorAccount(lokaal, server, account) {
 }
 
 /**
- * Overzetten. → {overgezet, samengevoegd, fout?}
- *   fout 'kopie': de kopie vooraf lukte niet; er is niets veranderd.
+ * Overzetten. → {overgezet, samengevoegd, fout?}. Bij een fout is er niets veranderd:
+ *   'kopie': de kopie vooraf lukte niet;
+ *   'van-ander': deze films zijn van iemand anders. Bij die lukte overzetten nog niet (zijn kopie ligt er nog), en daarna logde jij hier in.
  * Server-gegevens worden nooit gewist. Lokale records met user_id 'lokaal' verdwijnen pas in dezelfde transactie
  * waarin hun opvolgers (met het account) worden geschreven.
  */
 export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now()) {
+  const lees = async () => { const per = {}; for (const s of VOLGORDE) per[s] = await lokaal.alle(s); return per };
+  const eerst = await lokaal.rij(lees), niets = { overgezet: 0, samengevoegd: false };
+  if (!VOLGORDE.some(s => eerst[s].length)) return niets;
+  const k = await kopie.lees?.(); if (k && k.account !== account) return { ...niets, fout: 'van-ander' };
+  try { await kopie.bewaar({ at: nu, account, aantal: tel(eerst), records: eerst }) } catch (e) { return { ...niets, fout: 'kopie' } }
+  // ophalen buiten de rij: anders wacht alles wat je intussen bewaart op het internet, en is het weg als je de app dan sluit
+  const srv = {}; for (const s of VOLGORDE) srv[s] = (await alleVanServer(server, TABELLEN[s])).map(r => vanServer(s, r));
   return lokaal.rij(async () => {
-    const mijn = {}; for (const s of VOLGORDE) mijn[s] = await lokaal.alle(s);
-    const n = VOLGORDE.reduce((a, s) => a + mijn[s].length, 0);
-    if (!n) return { overgezet: 0, samengevoegd: false };
-    try { await kopie.bewaar({ at: nu, account, aantal: tel(mijn), records: mijn }) } catch (e) { return { overgezet: 0, samengevoegd: false, fout: 'kopie' } }
-    const srv = {};
-    for (const s of VOLGORDE) srv[s] = (await alleVanServer(server, TABELLEN[s])).map(r => vanServer(s, r));
-    const samengevoegd = VOLGORDE.some(s => srv[s].length);
-    const nieuw = samenVoorAccount(mijn, srv, account);
-    const weg = Object.fromEntries(VOLGORDE.map(s => [s, mijn[s].map(r => r.id)]));
-    await lokaal.wissel({ schrijf: nieuw, weg });
-    return { overgezet: n, samengevoegd };
+    const mijn = await lees(), weg = Object.fromEntries(VOLGORDE.map(s => [s, mijn[s].map(r => r.id)]));
+    await lokaal.wissel({ schrijf: samenVoorAccount(mijn, srv, account), weg });
+    return { overgezet: VOLGORDE.reduce((a, s) => a + mijn[s].length, 0), samengevoegd: VOLGORDE.some(s => srv[s].length) };
   });
 }
 

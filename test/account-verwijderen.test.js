@@ -37,6 +37,19 @@ test('zonder of met een ongeldige sessie: 401 en niets verwijderd', async () => 
   assert.equal(r.status, 401); assert.ok(!admin.log.some(([w]) => w === 'deleteUser'));
 });
 
+test('het account is al weg (het antwoord van de vorige keer kwam niet aan): gelukt', async () => {
+  const weg = { code: 'user_not_found', status: 403, message: 'User from sub claim in JWT does not exist' };
+  const admin = nepAdmin({ getFout: weg }), r = await verwijderAccount(verzoek(), { admin }); assert.equal(r.status, 200); assert.ok(!admin.log.some(([w]) => w === 'deleteUser'));
+  assert.equal((await verwijderAccount(verzoek(), { admin: nepAdmin({ delFout: { ...weg, status: 404 } }) })).status, 200, 'net door een ander toestel verwijderd');
+});
+
+test('Supabase Auth heeft een storing: 503, niet "niet ingelogd"', async () => {
+  for (const status of [0, 429, 500, 503]) {
+    const admin = nepAdmin({ getFout: { message: 'even niet', status } }), r = await verwijderAccount(verzoek(), { admin });
+    assert.equal(r.status, 503, String(status)); assert.ok(!admin.log.some(([w]) => w === 'deleteUser'));
+  }
+});
+
 test('OPTIONS (CORS-vooraf) en andere methodes', async () => {
   const admin = nepAdmin();
   const o = await verwijderAccount(verzoek('OPTIONS', null), { admin });

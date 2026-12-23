@@ -4,7 +4,7 @@
 // van het toestel te lezen. Records worden nooit ter plekke veranderd: wie iets wijzigt, maakt een nieuw record.
 // Een ander tabblad kan op hetzelfde toestel schrijven: dan loopt het geheugen even achter, tot index.js het bijwerkt (tabbladen.js).
 // Alleen core/store gebruikt dit bestand.
-import { docVan, lijstVan, kopie } from './records.js';
+import { levendDoc, lijstVan, kopie } from './records.js';
 
 export const films = new Map();      // key ('m'+filmId) → filmdocument (niet verwijderd)
 export const filmRecs = new Map();   // key → film-record (ook zacht verwijderde)
@@ -24,9 +24,8 @@ export function legen() { [films, filmRecs, logRecs, lijsten, lijstRecs, prefs, 
 
 /** Het filmdocument van `key` opnieuw opbouwen uit de records (of weghalen als de film weg is). */
 export function filmOpnieuw(key) {
-  const f = filmRecs.get(key); if (!f || f.deleted_at) { films.delete(key); return }
-  const logs = [...logsVan(key).values()], d = docVan(f, logs);
-  basis.set(d, { film: f, logs }); films.set(key, d);
+  const film = filmRecs.get(key), logs = [...logsVan(key).values()], d = levendDoc(film, logs); if (!d) { films.delete(key); return }
+  basis.set(d, { film, logs }); films.set(key, d);
 }
 export function lijstZet(r) {
   lijstRecs.set(r.id, r); if (r.deleted_at) { lijsten.delete(r.id); return }

@@ -67,6 +67,7 @@ test('wijzigingen van een ander toestel: nieuw, gewijzigd, verwijderd, nieuwe en
   const l1 = opServer('kijkbeurten', r => r.film_key === 'm1');
   await vanElders('films', { id: f2.id, key: 'm2', film_id: 2, custom: false, rating: 100, watch: false, upd: 9 });
   await vanElders('films', { id: f4.id, key: 'm4', film_id: 4, custom: false, rating: 70, watch: false, upd: 9, deleted_at: '2026-12-10T00:00:00Z' });
+  await vanElders('kijkbeurten', { ...opServer('kijkbeurten', r => r.film_key === 'm4'), deleted_at: '2026-12-10T00:00:00Z' });   // die gaan altijd mee
   await vanElders('films', { id: uuid(), key: 'm5', film_id: 5, custom: false, rating: 50, watch: false, upd: 9 });
   await vanElders('kijkbeurten', { id: uuid(), film_key: 'm5', d: '2026-12-09', r: 50, rev: 'nieuw', at: 9 });
   await vanElders('kijkbeurten', { ...l1, deleted_at: '2026-12-10T00:00:00Z' });

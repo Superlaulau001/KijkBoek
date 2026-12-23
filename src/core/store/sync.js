@@ -7,7 +7,7 @@
 //             verwijder({store: [ids]}), rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een
 //             gebruikerswijziging; kan fn opnieuw doen als een ander tabblad er net tussen schreef),
 //             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
-//   server: { stuur(tabel, rijen) → rijen zoals ze op de server staan (met id en updated_at van de server),
+//   server: { stuur(tabel, rijen, {gewist}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist,
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder)
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
@@ -51,13 +51,13 @@ const afgewezen = new Map();
 
 /** Een brok versturen. Weigert de database hem, dan in tweeën en opnieuw, tot de rij(en) die niet mogen gevonden zijn:
  *  die blijven dirty, de rest gaat gewoon mee. Andere fouten (geen netwerk): gooien, de hele ronde later opnieuw. */
-async function stuurVeilig(server, tabel, brok, afwijzen) {
-  try { return await server.stuur(tabel, brok.map(([, rij]) => rij)) }
+async function stuurVeilig(stuur, brok, afwijzen) {
+  try { return await stuur(brok.map(([, rij]) => rij)) }
   catch (e) {
     if (!geweigerd(e)) throw e;
     if (brok.length === 1) { afwijzen(brok[0][0], e.code); return [] }
     const h = Math.ceil(brok.length / 2);
-    return [...await stuurVeilig(server, tabel, brok.slice(0, h), afwijzen), ...await stuurVeilig(server, tabel, brok.slice(h), afwijzen)];
+    return [...await stuurVeilig(stuur, brok.slice(0, h), afwijzen), ...await stuurVeilig(stuur, brok.slice(h), afwijzen)];
   }
 }
 
@@ -65,13 +65,17 @@ async function stuurVeilig(server, tabel, brok, afwijzen) {
  * Omhoog: alle dirty records, per tabel in brokken. Een record dat intussen opnieuw gewijzigd is, blijft dirty.
  * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
  * Wat ongeldig is of door de database geweigerd wordt, blijft dirty en staat in fouten; de rest gaat wel mee.
- * → {aantal, fouten: [{store, id, updated_at, velden}]}  (updated_at: de versie die geweigerd werd)
+ * Een weggehaalde film gaat als laatste, na zijn kijkbeurten. Viel de verbinding er net tussen weg, dan leek het voor je andere toestellen alsof er nog een
+ * kijkbeurt bij kwam, en zetten die de film terug (records.js, levendDoc).
+ * Veel films zijn veel brokken. Wordt er intussen op een ander toestel alles gewist, dan stopt het daar: anders kwam de rest alsnog terug.
+ * → {aantal, fouten: [{store, id, updated_at, velden}], gewist}  (updated_at: de versie die geweigerd werd)
  */
-async function omhoog({ lokaal, server }) {
-  let aantal = 0; const fouten = [];
+async function omhoog(ctx) {
+  const { lokaal, server, cursors } = ctx, gewist = (cursors.get('gewist') || {}).at;
+  let aantal = 0, brokkenWeg = 0; const fouten = [];
   const eigenIds = eigenIdsVan(await lokaal.alle('films_v3'));
-  for (const store of VOLGORDE) {
-    const vuil = (await lokaal.alle(store)).filter(r => r.dirty);
+  for (const [store, laatst] of [...VOLGORDE.map(s => [s, false]), ['films_v3', true]]) {
+    const vuil = (await lokaal.alle(store)).filter(r => r.dirty && (store !== 'films_v3' || !!r.deleted_at === laatst));
     const goed = [];
     for (const r of vuil) {
       const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);
@@ -81,7 +85,8 @@ async function omhoog({ lokaal, server }) {
     }
     const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: ['server:' + code] }) };
     for (const brok of brokken(goed, BROK)) {
-      const terug = await stuurVeilig(server, TABELLEN[store], brok, afwijzen);
+      if (brokkenWeg++ && await wasGewist(ctx)) return { aantal, fouten: [], gewist: true };
+      const terug = await stuurVeilig(rijen => server.stuur(TABELLEN[store], rijen, { gewist }), brok, afwijzen);
       const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
       await lokaal.rij(async () => {
         const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));
@@ -98,7 +103,7 @@ async function omhoog({ lokaal, server }) {
       });
     }
   }
-  return { aantal, fouten };
+  return { aantal, fouten, gewist: false };
 }
 
 /** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. Zoeken en weghalen in één stap van de rij: een
@@ -180,6 +185,7 @@ async function omlaag({ lokaal, server, cursors }, nu) {
  * gewist_op dan dit toestel kent: alles van dit account hier weg (ook wat nog niet verstuurd was: alles wissen is
  * alles wissen), cursors terug, en daarna gewoon verder (omlaag haalt op wat er sindsdien op de server staat).
  * De eerste keer op een toestel wordt gewist_op alleen onthouden: wat hier staat, is nieuwer dan dat wissen.
+ * Elk brok zegt erbij welk wissen dit toestel kent, zodat de server een brok kan weigeren dat nog onderweg was toen er gewist werd.
  * → true als er gewist is
  */
 async function wasGewist({ lokaal, server, cursors }) {
@@ -205,8 +211,7 @@ async function wasGewist({ lokaal, server, cursors }) {
  */
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
-  const gewist = await wasGewist(ctx);
-  const up = await omhoog(ctx);
+  const vooraf = await wasGewist(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
   if (!heel && !gewist) return { omhoog: up.aantal, omlaag: 0, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
   const down = await omlaag(ctx, nu);

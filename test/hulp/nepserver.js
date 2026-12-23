@@ -23,10 +23,12 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     get keerGestuurd() { return keerGestuurd },
     /** Rij met de hand op de server zetten (bijv. een andere app, of een late transactie). */
     zet(tabel, rij) { tabellen[tabel].set(rij.id, kopie(rij)) },
-    async stuur(tabel, rijen) {
+    /** gewist: het laatste 'Alles wissen' dat het toestel kent. Is er intussen gewist, dan weigert de server (migratie eigen_gegevens_grenzen). */
+    async stuur(tabel, rijen, { gewist } = {}) {
       if (offline) throw new Error('offline');
       keerGestuurd++;
       if (voorStuur) await voorStuur(tabel, rijen);
+      if (gewist !== undefined && gewistOp && (gewist || '') < gewistOp) throw Object.assign(new Error('intussen gewist'), { code: 'GW001' });
       const code = weiger && rijen.map(r => weiger(tabel, r)).find(Boolean);
       if (code) throw Object.assign(new Error('geweigerd door de database'), { code });
       const t = tabellen[tabel], u = UNIEK[tabel];

@@ -21,6 +21,13 @@ test('stuur: via sync_<tabel> met de rijen; lege lijst = geen aanroep', async ()
   await assert.rejects(s.stuur('geheim', [{}]), /Onbekende tabel/);
 });
 
+test('stuur met gewist: dat staat alleen in de eerste rij, en de rijen zelf veranderen niet', async () => {
+  const c = nepClient(), s = maakServer(c), rijen = [{ id: 'x' }, { id: 'y' }];
+  await s.stuur('films', rijen, { gewist: '2026-12-10T19:00:00+00:00' }); assert.deepEqual(c.log[0].args, { rijen: [{ id: 'x', na_wissen: '2026-12-10T19:00:00+00:00' }, { id: 'y' }] });
+  await s.stuur('films', rijen, { gewist: '' }); assert.equal(c.log[1].args.rijen[0].na_wissen, '', 'nog nooit gewist: dat zegt hij er ook bij');
+  assert.deepEqual(rijen, [{ id: 'x' }, { id: 'y' }]);
+});
+
 test('haal: eerste keer alles, daarna na de cursor, daarna verder na (tijd, id)', async () => {
   const c = nepClient(), s = maakServer(c);
   await s.haal('kijkbeurten', { vanaf: null, naId: null, limiet: 1000 });

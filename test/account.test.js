@@ -34,13 +34,14 @@ const nepSb = {
       : naam === 'mijn_moderatie' ? { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] } : [], error: null })
   }),
   bijAfgemeld: fn => { afmelden = fn; return () => {} },
-  sessieAccount: async () => null,
+  ruimSessie() {}, bestaatNog: async () => null, sessieVan: async () => ({ id: 'acc-1' }),
   logUit: async () => { uitgelogd++; return { ok: true } },
   verwijderAntwoord: { ok: true },
   async verwijderAccount() { return this.verwijderAntwoord },
   accountInfo: async () => ({ id: 'acc-1', email: 'test@voorbeeld.nl', aangemaakt: '2026-12-10T18:00:00Z', leeftijd16_op: '2026-12-10T18:00:00Z' })
 };
-sessie.opPoort(() => poorten++);
+let poort = [];   // wat de poort achter elkaar liet zien
+sessie.opPoort(w => { poort.push(w); if (!w.bezig) poorten++ });
 const recs = () => JSON.parse(mem.get('kb3-films') || '[]');
 
 before(async () => { await store.init(); });
@@ -78,6 +79,8 @@ test('controleer: vóór versturen (e-mail, wachtwoord 8+ met letters en cijfers
   assert.equal(controleer('code', { code: '12 34' }), 'codevorm');
   assert.equal(controleer('code', { code: '123 456' }), null);
   assert.equal(controleer('nieuw', { code: '12345678', wachtwoord: 'nieuw2026' }), null);
+  assert.equal(controleer('code', { code: '123456', wachtwoord: 'kort1' }), 'zwak', 'staat er een wachtwoordveld bij de code, dan telt dat ook');
+  assert.equal(controleer('code', { code: '12', wachtwoord: 'kort1' }), 'codevorm', 'eerst het bovenste veld');
 });
 
 test('opstarten zonder account: de poort, en de sync start niet', async () => {
@@ -109,7 +112,8 @@ test('bewaren gaat naar de server; uitloggen zonder netwerk waarschuwt eerst', a
 
 test('toch uitloggen: alles van het account van het toestel, de lokale films blijven, de poort komt terug', async () => {
   verborgenTmdb.verberg('a'.repeat(24));
-  const r = await sessie.uitloggen({ toch: true });
+  poort = []; const r = await sessie.uitloggen({ toch: true });
+  assert.deepEqual(poort, [{ bewust: true, bezig: 'uitloggen' }, { bewust: true, bericht: '' }], 'de poort staat er meteen, het formulier pas als alles weg is');
   assert.deepEqual(r, { ok: true }); assert.equal(uitgelogd, 1); assert.equal(poorten, 2);
   assert.equal(vergeten, 1, 'de features vergeten hun sociale geheugen');
   assert.equal(verborgenTmdb.isVerborgen('a'.repeat(24)), false, 'zelf verborgen TMDB-reviews horen niet bij het volgende account');
@@ -147,14 +151,16 @@ test('wachtwoord vergeten: code goed maar wachtwoord afgewezen → tweede poging
   let updateFout = { code: 'same_password', status: 422 };
   zetClientVoorTest({ auth: {
     verifyOtp: async a => { log.push('verify:' + a.token); return { data: { session: { user: { id: 'acc-9', email: 'x@y.nl' } } }, error: null } },
-    updateUser: async () => { log.push('update'); return updateFout ? { data: {}, error: updateFout } : { data: { user: { id: 'acc-9', email: 'x@y.nl' } }, error: null } }
+    updateUser: async () => { log.push('update'); return updateFout ? { data: {}, error: updateFout } : { data: { user: { id: 'acc-9', email: 'x@y.nl' } }, error: null } },
+    getSession: async () => ({ data: { session: { access_token: 'at', refresh_token: 'rt' } } }),
+    setSession: async s => { log.push('sessie:' + s.refresh_token); return { data: { session: { user: { id: 'acc-9', email: 'x@y.nl' } } }, error: null } }
   } });
   const een = await nieuwWachtwoord('x@y.nl', '123456', 'oud12345');
   assert.deepEqual(een, { fout: 'zelfde', codeGoed: true });
   updateFout = null;
   const twee = await nieuwWachtwoord('x@y.nl', '', 'nieuw2026', { codeAlGoed: true });
   assert.deepEqual(twee, { ok: true, account: { id: 'acc-9', email: 'x@y.nl' } });
-  assert.deepEqual(log, ['verify:123456', 'update', 'update'], 'de code is maar één keer gebruikt');
+  assert.deepEqual(log, ['verify:123456', 'update', 'update', 'sessie:rt'], 'de code is maar één keer gebruikt, en je bent pas ingelogd als het wachtwoord staat');
   zetClientVoorTest(null);
 });
 
@@ -213,12 +219,53 @@ test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alle
   assert.deepEqual(d.moderatie, { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] }, 'en wat de moderatie over je bewaart');
 });
 
-test('account verwijderen mislukt (offline): er verandert niets', async () => {
-  nepSb.verwijderAntwoord = { fout: 'offline' };
+test('account verwijderen mislukt: er verandert niets', async () => {
+  nepSb.verwijderAntwoord = { fout: 'mislukt' }; nepSb.bestaatNog = async () => true;
   const r = await sessie.verwijderAccount();
-  assert.deepEqual(r, { fout: 'offline' });
+  assert.deepEqual(r, { fout: 'mislukt' }); assert.equal(mem.get('kb-verwijderen'), undefined);
   assert.equal(store.status().gebruiker, 'acc-1'); assert.ok(mem.get('kb-account')); assert.ok(store.films.get('m12'));
+  await store.films.put({ key: 'm14', id: 14, t: 'Verder', custom: false, rating: 70, watch: false, logs: [] }); await store.syncNu();
+  assert.ok([...server.tabellen.films.values()].some(f => f.key === 'm14'), 'de sync loopt weer');
+});
+
+test('account verwijderen zonder duidelijk antwoord: niet doen alsof er niets gebeurd is, en later nakijken', async () => {
+  nepSb.verwijderAntwoord = { fout: 'mislukt' }; nepSb.bestaatNog = async () => null; const p = poorten;
+  assert.deepEqual(await sessie.verwijderAccount(), { fout: 'onzeker' }); assert.equal(mem.get('kb-verwijderen'), 'acc-1'); assert.equal(poorten, p);
+  assert.equal(store.status().gebruiker, 'acc-1', 'je kunt gewoon verder');
+  nepSb.verwijderAntwoord = { fout: 'niet-ingelogd' }; assert.deepEqual(await sessie.verwijderAccount(), { fout: 'niet-ingelogd' });
+  // de app gaat dicht en weer open. Het account bestaat nog: gewoon verder
+  const start = () => sessie.startSessie({ laad: async () => nepSb, server: () => server });
+  nepSb.bestaatNog = async () => true; await start(); assert.equal(mem.get('kb-verwijderen'), undefined); assert.deepEqual([store.status().gebruiker, poorten], ['acc-1', p]);
+});
+
+test('het account blijkt bij het opstarten echt weg: alles van het toestel, en de poort zegt waarom', async () => {
+  mem.set('kb-verwijderen', 'acc-1'); nepSb.bestaatNog = async () => false; poort = [];
+  await sessie.startSessie({ laad: async () => nepSb, server: () => server });
+  assert.deepEqual(poort, [{ bewust: true, bezig: 'verwijderen' }, { bewust: true, bericht: 'verwijderd' }]);
+  assert.ok(!recs().some(x => x.user_id === 'acc-1')); assert.deepEqual([mem.get('kb-account'), mem.get('kb-verwijderen')], [undefined, undefined]);
+});
+
+test('het antwoord op verwijderen raakt kwijt, maar het account is weg: gewoon verwijderd', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); nepSb.verwijderAntwoord = { fout: 'mislukt' }; nepSb.bestaatNog = async () => false; poort = [];
+  assert.deepEqual(await sessie.verwijderAccount(), { ok: true }); assert.equal(poort.at(-1).bericht, 'verwijderd'); assert.equal(store.status().gebruiker, 'lokaal');
+});
+
+test('na het verwijderen is ook de sessie weg: de poort zegt dat het account waarschijnlijk weg is', async () => {
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); nepSb.verwijderAntwoord = { fout: 'mislukt' }; nepSb.bestaatNog = async () => null; nepSb.sessieVan = async () => false; poort = [];
+  assert.deepEqual(await sessie.verwijderAccount(), { ok: true }); await new Promise(r => setTimeout(r, 20));
+  assert.equal(poort.at(-1).bericht, 'misschienVerwijderd'); assert.deepEqual([mem.get('kb-account'), mem.get('kb-verwijderen')], [undefined, undefined]);
+  // en als Supabase het later pas meldt
+  nepSb.sessieVan = async () => ({ id: 'acc-1' }); await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); await sessie.verwijderAccount(); poort = [];
+  afmelden(); await new Promise(r => setTimeout(r, 20)); assert.equal(poort.at(-1).bericht, 'misschienVerwijderd');
+  await sessie.naInloggen({ id: 'acc-1', email: 'test@voorbeeld.nl' }); assert.equal(mem.get('kb-verwijderen'), undefined);
   nepSb.verwijderAntwoord = { ok: true };
+});
+
+test('account verwijderen zonder internet: er wordt niets verstuurd', async () => {
+  const echt = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), verstuurd = nepSb.verwijderAccount; let n = 0; nepSb.verwijderAccount = async () => { n++; return { ok: true } };
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true, writable: true });
+  try { assert.deepEqual(await sessie.verwijderAccount(), { fout: 'offline' }) } finally { if (echt) Object.defineProperty(globalThis, 'navigator', echt); else delete globalThis.navigator; nepSb.verwijderAccount = verstuurd }
+  assert.deepEqual([n, mem.get('kb-verwijderen'), store.status().gebruiker], [0, undefined, 'acc-1']);
 });
 
 test('account verwijderen: weg van het toestel, uitgelogd, de poort', async () => {

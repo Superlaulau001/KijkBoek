@@ -33,6 +33,7 @@ const SCHERM = {
     <p class="poort-wissel">${t('account.alWel')} ${naar('inloggen', t('account.inloggen'))}</p>`,
   code: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>
     <p class="small">${t('account.codeAlAccount')}</p>${codeVeld()}
+    ${P.wachtwoord ? '' : `${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}<p class="small">${t('account.codeWachtwoord')}</p>`}
     ${knop(t('account.bevestigen'))}
     <div class="poort-links"><button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>${naar('inloggen', t('account.anderAdres'))}</div>`,
   vergeten: () => `<p class="poort-uitleg">${t('account.vergetenUitleg')}</p>${emailVeld()}
@@ -51,6 +52,7 @@ export function tekenPoort() {
   bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
   el.setAttribute('aria-label', t(welkom ? 'welkom.label' : 'account.poortLabel')); el.scrollTop = 0;
   if (welkom) { el.innerHTML = welkomHtml(); return }
+  if (P.scherm === 'bezig') { el.innerHTML = `<div class="poort-kaart"><h1 class="mq">${esc(APP_NAME)}</h1><p class="poort-uitleg" role="status">${t('account.loopt.' + P.loopt)}</p></div>`; return }
   el.innerHTML = `<form class="poort-kaart" id="p-form" novalidate>
     <h1 class="mq">${P.basis === 'welkom' ? `<button type="button" data-poort="welkom">${esc(APP_NAME)}</button>` : esc(APP_NAME)}</h1>
     <h2>${t('account.kop.' + P.scherm)}</h2>

@@ -7,19 +7,27 @@ import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
 
-/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat. */
-export const P = { scherm: 'inloggen', basis: 'inloggen', email: '', bezig: false, open: false, codeGoed: false };   // codeGoed: herstelcode al gebruikt (zie nieuwWachtwoord)
+/** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat.
+ *  wachtwoord = wat je net koos, tot de code klopt (alleen in het geheugen; zie bevestig in core/auth). codeGoed = de code klopte al en werkt niet nog eens.
+ *  loopt = op het scherm 'bezig': wat er nog loopt voordat je weer kunt inloggen ('uitloggen' of 'verwijderen'). */
+export const P = { scherm: 'inloggen', basis: 'inloggen', email: '', wachtwoord: '', codeGoed: false, bezig: false, open: false, loopt: '' };
 
 export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8, MAX_WACHTWOORD = 72;   // de bovengrens is van Supabase, in bytes
 const METCODE = ['code', 'nieuw'];
 
 /** Naar een ander scherm van de poort. Bij een codescherm onthouden waar je was: iOS kan de app sluiten terwijl je in je mail kijkt. */
-export function kiesScherm(s) { P.scherm = s; if (METCODE.includes(s)) onthoudPoort(s, P.email); else vergeetPoort() }
-/** De poort gaat open (bij het opstarten, of na uitloggen): op het codescherm als je daar net nog was, anders op basis: Inloggen of de welkomstpagina. */
-export function beginPoort(basis = 'inloggen') {
-  const w = leesPoort(); P.codeGoed = false; P.basis = basis;
-  if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = basis;
+export function kiesScherm(s) {
+  P.scherm = s; if (METCODE.includes(s)) return onthoudPoort(s, P.email);
+  vergeetPoort(); P.wachtwoord = '';
+  if (P.codeGoed) { P.codeGoed = false; supabase().then(sb => sb.vergeetCode()).catch(() => {}) }
+}
+/** De poort gaat open (bij het opstarten, of na uitloggen): op het codescherm als je daar net nog was, anders op basis: Inloggen of de welkomstpagina.
+ *  loopt: er is nog iets bezig, dan eerst alleen dat. */
+export function beginPoort(basis = 'inloggen', loopt = '') {
+  const w = leesPoort(); Object.assign(P, { codeGoed: false, wachtwoord: '', bezig: false, basis, loopt });
+  if (loopt) P.scherm = 'bezig';
+  else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = basis;
 }
 
 /** Controles vóór we iets naar de server sturen (de server controleert daarna nog eens). → foutsoort of null */
@@ -27,41 +35,39 @@ export function controleer(scherm, v) {
   const email = (v.email || '').trim();
   if (['inloggen', 'registreren', 'vergeten'].includes(scherm) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'email';
   if (scherm === 'inloggen' && !v.wachtwoord) return 'leeg';
-  if (scherm === 'registreren' || scherm === 'nieuw') {
+  if ((scherm === 'code' || (scherm === 'nieuw' && !v.codeGoed)) && !/^[0-9]{6,10}$/.test((v.code || '').replace(/\s/g, ''))) return 'codevorm';
+  if (scherm === 'registreren' || scherm === 'nieuw' || (scherm === 'code' && v.wachtwoord !== undefined)) {
     const w = v.wachtwoord || '';
     if (w.length < MIN_WACHTWOORD || !/[a-z]/i.test(w) || !/[0-9]/.test(w)) return 'zwak';
     if (new TextEncoder().encode(w).length > MAX_WACHTWOORD) return 'lang';
   }
   if (scherm === 'registreren' && !v.leeftijd16) return 'leeftijd';
-  if ((scherm === 'code' || (scherm === 'nieuw' && !v.codeGoed)) && !/^[0-9]{6,10}$/.test((v.code || '').replace(/\s/g, ''))) return 'codevorm';
   return null;
 }
 
 const schoon = v => ({ ...v, email: (v.email || '').trim().toLowerCase(), code: (v.code || '').replace(/\s/g, '') });
 
 /**
- * Formulier van het huidige scherm versturen. → {fout} | {naar: scherm} (ander scherm tonen) | {klaar: true} (ingelogd).
+ * Formulier van het huidige scherm versturen. → {klaar: true} (ingelogd), of {fout?, naar?, zet?}: naar = het scherm dat je dan ziet, zet = wat P daar moet
+ * weten. Dat zet index.js, want ging je intussen naar een ander scherm, dan telt het antwoord niet meer.
  * Bij 'niet-bevestigd' (inloggen vóór het bevestigen) gaat het verder met het code-scherm.
  */
 export async function verstuur(scherm, ruw) {
   const fout = controleer(scherm, { ...ruw, codeGoed: P.codeGoed }); if (fout) return { fout };
   const v = schoon(ruw); P.email = v.email || P.email;
-  const sb = await supabase();
+  const sb = await supabase(), naarCode = { naar: 'code', zet: { wachtwoord: v.wachtwoord } }, codeGoed = P.codeGoed;
   let r;
   if (scherm === 'inloggen') {
     r = await sb.logIn(v.email, v.wachtwoord);
-    if (r.fout === 'niet-bevestigd') { const h = await sb.stuurOpnieuw(v.email); return codeOnderweg(h) ? { naar: 'code' } : { fout: h.fout } }
+    if (r.fout === 'niet-bevestigd') { const h = await sb.stuurOpnieuw(v.email); return codeOnderweg(h) ? naarCode : { fout: h.fout } }
   } else if (scherm === 'registreren') {
     r = await sb.registreer(v.email, v.wachtwoord, { leeftijd16: v.leeftijd16 });
-    if (r.ok && r.bevestigen) return { naar: 'code' };
-  } else if (scherm === 'code') r = await sb.bevestig(P.email, v.code);
-  else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (codeOnderweg(r)) { P.codeGoed = false; return { naar: 'nieuw' } } }
-  else if (scherm === 'nieuw') {
-    r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord, { codeAlGoed: P.codeGoed });
-    // code klopte, wachtwoord nog niet: opnieuw tekenen zonder codeveld (de code werkt maar één keer)
-    if (r.codeGoed && !P.codeGoed) { P.codeGoed = true; return { fout: r.fout, herteken: true } }
-  }
-  if (r.fout) return { fout: r.fout };
+    if (r.ok && r.bevestigen) return naarCode;
+  } else if (scherm === 'code') r = await sb.bevestig(P.email, v.code, P.wachtwoord || v.wachtwoord);
+  else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (codeOnderweg(r)) return { naar: 'nieuw', zet: { codeGoed: false } } }
+  else if (scherm === 'nieuw') r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord, { codeAlGoed: codeGoed });
+  // de code klopte en werkt niet nog eens, maar je wachtwoord staat nog niet: verder zonder codeveld (of juist weer met, als het te lang duurde)
+  if (r.fout) return !!r.codeGoed === codeGoed ? { fout: r.fout } : { fout: r.fout, naar: 'nieuw', zet: { codeGoed: !codeGoed } };
   if (r.account) { P.codeGoed = false; vergeetPoort(); await naInloggen(r.account); return { klaar: true } }
   return { fout: 'onbekend' };
 }

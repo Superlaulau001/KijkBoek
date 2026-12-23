@@ -9,6 +9,17 @@ const { SUPABASE } = await import('../src/core/auth/project.js');
 const sb = await import('../src/core/auth/supabase.js');
 const L = await import('../src/features/account/logic.js');
 const { onthoud } = await import('../src/core/auth/index.js');
+flags.welkom = false;
+Object.assign(globalThis, { window: globalThis, BroadcastChannel: undefined, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {}, removeEventListener() {} });
+// de knoppen en het formulier van de poort (features/account/index.js), op het nep-document
+const vind = s => document.querySelector(s); let velden = {}, opVersturen = null;
+vind('#poort').addEventListener = (soort, fn) => { if (soort === 'submit') opVersturen = fn };
+vind('#p-form').querySelectorAll = () => Object.entries(velden).map(([name, value]) => ({ name, value, type: 'text' }));
+await import('../src/features/account/index.js');
+const { handle } = await import('../src/core/actions.js');
+const druk = v => { velden = v; return opVersturen({ preventDefault() {} }) }, naar = scherm => handle({ dataset: { poort: scherm } }, {}), fout = () => vind('#p-fout').textContent;
+/** Een antwoord dat pas komt als de proef dat wil. */
+const later = () => { let los; const p = new Promise(r => { los = r }); return { p, los } }, rust = () => new Promise(r => setTimeout(r, 5));
 const P = L.P, UUR = 60 * 60e3;
 const LIMIET = { code: 'over_email_send_rate_limit', status: 429, message: 'For security purposes, you can only request this after 50 seconds.' };
 const met = auth => sb.zetClientVoorTest({ auth });
@@ -34,17 +45,53 @@ test('inloggen met een adres dat nog niet bevestigd is: naar de code als er een 
   let mail = null, gestuurd = 0;
   met({ signInWithPassword: async () => ({ data: {}, error: { code: 'email_not_confirmed', status: 400 } }), resend: async () => { gestuurd++; return { error: mail } } });
   const v = { email: 'anna@x.nl', wachtwoord: 'film1234' };
-  assert.deepEqual(await L.verstuur('inloggen', v), { naar: 'code' });
-  mail = LIMIET; assert.deepEqual(await L.verstuur('inloggen', v), { naar: 'code' }, 'net gestuurd: die code werkt gewoon');
+  const naarCode = { naar: 'code', zet: { wachtwoord: 'film1234' } };
+  assert.deepEqual(await L.verstuur('inloggen', v), naarCode);
+  mail = LIMIET; assert.deepEqual(await L.verstuur('inloggen', v), naarCode, 'net gestuurd: die code werkt gewoon');
   mail = { status: 500, message: 'Error sending confirmation email' }; assert.deepEqual(await L.verstuur('inloggen', v), { fout: 'server' }, 'er is geen mail: niet doen alsof');
   assert.equal(gestuurd, 3);
 });
 
 test('wachtwoord vergeten, twee keer binnen een minuut: door naar de code die al onderweg is', async () => {
   met({ resetPasswordForEmail: async () => ({ error: LIMIET }) });
-  assert.deepEqual(await L.verstuur('vergeten', { email: 'anna@x.nl' }), { naar: 'nieuw' });
+  assert.deepEqual(await L.verstuur('vergeten', { email: 'anna@x.nl' }), { naar: 'nieuw', zet: { codeGoed: false } });
   met({ resetPasswordForEmail: async () => ({ error: { status: 429, code: 'over_request_rate_limit', message: 'Request rate limit reached' } }) });
   assert.deepEqual(await L.verstuur('vergeten', { email: 'anna@x.nl' }), { fout: 'te-vaak' });
+});
+
+test('na het aanmaken: de code met het wachtwoord dat je koos. Dichtgegaan? Dan vraagt hij het nog eens', async () => {
+  const gezet = []; const goed = { data: { session: { user: { id: 'acc-1', email: 'anna@x.nl' }, access_token: 'a', refresh_token: 'r' } }, error: null };
+  met({ verifyOtp: async () => goed, updateUser: async o => { gezet.push(o.password); return { data: {}, error: { code: 'weak_password', status: 422 } } }, signOut: async () => ({ error: null }) });
+  P.email = 'anna@x.nl'; P.wachtwoord = 'film1234'; L.kiesScherm('code'); const naarNieuw = { fout: 'zwak', naar: 'nieuw', zet: { codeGoed: true } };
+  assert.deepEqual(await L.verstuur('code', { code: '123456' }), naarNieuw, 'de code werkt maar één keer: verder zonder codeveld');
+  L.beginPoort(); assert.deepEqual([P.scherm, P.wachtwoord], ['code', ''], 'het wachtwoord staat nergens op het toestel');
+  assert.deepEqual(await L.verstuur('code', { code: '123456', wachtwoord: 'kort' }), { fout: 'zwak' }); assert.deepEqual(await L.verstuur('code', { code: '123456', wachtwoord: 'nieuw2026' }), naarNieuw);
+  assert.deepEqual(gezet, ['film1234', 'nieuw2026']); assert.ok(![...mem.values()].some(v => /film1234|nieuw2026/.test(v)));
+});
+
+test('stop je nadat de code goed was, dan is ook die sessie weg', async () => {
+  let uit = 0; met({ signOut: async () => { uit++; return { error: null } } }); P.email = 'anna@x.nl'; L.kiesScherm('nieuw'); P.codeGoed = true; P.wachtwoord = 'film1234';
+  L.kiesScherm('inloggen'); await rust(); assert.deepEqual([uit, P.codeGoed, P.wachtwoord], [1, false, '']);
+});
+
+test('naar een ander scherm terwijl er nog iets loopt: het antwoord hoort daar niet meer bij', async () => {
+  const code = later(); met({ resetPasswordForEmail: () => code.p, signInWithPassword: async () => ({ data: {}, error: { code: 'invalid_credentials', status: 400 } }) });
+  naar('vergeten'); const p = druk({ email: 'anna@x.nl' }); await rust(); assert.equal(P.bezig, true); await druk({ email: 'anna@x.nl' }); assert.equal(P.scherm, 'vergeten', 'twee keer tikken: één verzoek');
+  naar('inloggen'); assert.equal(P.bezig, false, 'hier kun je meteen verder'); await druk({ email: 'anna@x.nl', wachtwoord: 'fout1234' }); const melding = fout(); assert.ok(melding);
+  code.los({ error: null }); await p; assert.deepEqual([P.scherm, fout()], ['inloggen', melding], 'niet ineens op het codescherm');
+});
+
+test('lukt inloggen alsnog, dan ben je binnen; wat er daarna nog binnenkomt, zet de poort niet terug', async () => {
+  const { store } = await import('../src/core/store/index.js'), sessie = await import('../src/core/sessie.js'), { nepServer } = await import('./hulp/nepserver.js'), poort = vind('#poort');
+  const inlog = later(), nieuw = later(); await store.init();
+  met({ onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signInWithPassword: () => inlog.p, signUp: () => nieuw.p, signOut: async () => ({ error: null }), getSession: async () => ({ data: { session: null } }) });
+  await sessie.startSessie({ laad: async () => sb, server: () => nepServer() }); assert.deepEqual([poort.hidden, P.scherm], [false, 'inloggen']);
+  const een = druk({ email: 'anna@x.nl', wachtwoord: 'film1234' }); await rust(); naar('registreren'); const twee = druk({ email: 'anna@x.nl', wachtwoord: 'film1234', leeftijd16: true }); await rust();
+  inlog.los({ data: { session: { user: { id: 'acc-1', email: 'anna@x.nl' } } }, error: null }); await een; assert.deepEqual([poort.hidden, P.open, sessie.ingelogd().id], [true, false, 'acc-1']);
+  nieuw.los({ data: {}, error: null }); await twee; assert.deepEqual([poort.hidden, P.open], [true, false]);
+  // uitloggen: eerst alleen 'Bezig…', geen formulier, en ook de terugknop doet dan niets
+  const uit = later(); met({ signOut: () => uit.p }); const klaar = sessie.uitloggen({ toch: true }); await rust(); assert.deepEqual([poort.hidden, P.scherm], [false, 'bezig']); assert.doesNotMatch(poort.innerHTML, /<form|<input/);
+  uit.los({ error: null }); await klaar; assert.equal(P.scherm, 'inloggen'); assert.match(poort.innerHTML, /<form/);
 });
 
 test('een wachtwoord boven de 72 tekens: een duidelijke melding, vóór versturen en van de server', () => {

@@ -3,6 +3,7 @@
 import 'fake-indexeddb/auto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { nepServer } from './hulp/nepserver.js';
 
 const mem = new Map();
 globalThis.localStorage = {
@@ -40,6 +41,7 @@ await store.init();
 const { T } = await import('../src/core/tmdb/client.js');
 const { importeer, nieuweImport, IMPORT, collectFilms } = await import('../src/features/import/logic.js');
 IMPORT.wacht = 5; IMPORT.deel = 4;
+const server = nepServer({ user_id: 'acc-1' }); store.koppelSync(server);
 
 const csv = rijen => 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n' + rijen.map(r => r.join(',')).join('\n');
 
@@ -149,6 +151,19 @@ test('gestopt (uitgelogd, alles gewist) of iemand anders ingelogd: er komt niets
   assert.equal(await importeer(imp, () => { if (++k === 6) imp.stop = true }), null); assert.equal(n('Stop'), 4, 'alleen het deel dat al bewaard was');
   const b = nieuweImport(lijst('Ander')); await store.wisselNaar('acc-2'); assert.equal(await importeer(b, () => {}), null); assert.equal(n('Ander'), 0);
   await store.wisselNaar('acc-1'); assert.equal(n('Ander'), 0); assert.equal(n('Stop'), 4);
+});
+
+test('een nieuw toestel waar je films nog binnenkomen: de import wacht daarop, dus geen dubbele kijkbeurten en je hartje blijft', async () => {
+  const eigen = nepServer({ user_id: 'acc-9' }), rij = o => ({ id: crypto.randomUUID(), created_at: '2026-01-01T00:00:00Z', deleted_at: null, extra: {}, ...o }), id = idVan('Al Gezien'), key = 'm' + id; let los; const weg = new Promise(r => { los = r });
+  await eigen.stuur('films', [rij({ key, film_id: id, custom: false, rating: 90, watch: false, fav: 4 })]); await eigen.stuur('kijkbeurten', [rij({ film_key: key, d: '2024-04-04', r: 90, rev: 'van je vorige telefoon', at: 1, openbaar: false })]);
+  const traag = { ...eigen, haal: async (...a) => { await weg; return eigen.haal(...a) } }, list = () => collectFilms({ 'diary.csv': csv([['2024-04-04', 'Al Gezien', '2000', '', '3', '', '', '2024-04-04']]) });
+  await store.wisAccount(); await store.wisselNaar('acc-9'); store.koppelSync(traag); const imp = importeer(nieuweImport(list()), () => {}); await new Promise(r => setTimeout(r, 20));
+  assert.equal(store.films.has(key), false, 'nog niets bewaard'); los(); assert.equal((await imp).films, 1);
+  const d = store.films.get(key); assert.deepEqual([d.logs.length, d.logs[0].rev, d.rating, d.fav], [1, 'van je vorige telefoon', 90, 4]);
+  // komt er niets binnen (geen verbinding), dan is het een gewone pauze
+  eigen.zetOffline(true); await store.wisAccount(); await store.wisselNaar('acc-9'); console.warn = () => {}; store.koppelSync(eigen); const later = nieuweImport(list());
+  await assert.rejects(importeer(later, () => {}), e => e.onderbroken); assert.equal(store.films.all().length, 0);
+  eigen.zetOffline(false); assert.equal((await importeer(later, () => {})).films, 1); assert.equal(store.films.get(key).logs.length, 1); store.koppelSync(eigen)();
 });
 
 test('reviews uit de import zijn privé; een review die er al stond, openbaar of niet, blijft staan (S4)', async () => {

@@ -79,12 +79,21 @@ export const isLeeg = d => !d.custom && !d.watch && !d.fav && !(d.logs || []).le
 const opInvoer = (a, b) => (a.at || 0) - (b.at || 0) || vgl(a.d || '', b.d || '') || vgl(a.id, b.id);
 
 /** Film-record + kijkbeurt-records → filmdocument. Verwijderde kijkbeurten tellen niet mee. Het cijfer op het film-record is een kopie van dat van
- *  de laatste kijkbeurt, en kan achterlopen als twee toestellen de film tegelijk veranderden: dan telt de kijkbeurt (zie ook scheveCijfers). */
+ *  de laatste kijkbeurt, en kan achterlopen als twee toestellen de film tegelijk veranderden: dan telt de kijkbeurt (zie ook teHerstellen). */
 export function docVan(rec, logRecs) {
   const logs = (logRecs || []).filter(l => !l.deleted_at).map(logVan).sort(opInvoer);
   const doc = { ...zonder(rec, [...META, 'id', 'film_id']), id: rec.film_id, logs };
   if (logs.length && (doc.rating ?? null) !== cijferVan(logs)) doc.rating = cijferVan(logs);
   return doc;
+}
+
+/** Het filmdocument, of null als de film weg is. Staat er bij een weggehaalde film nog een kijkbeurt, dan is de film er toch, met die kijkbeurt. Wie een film
+ *  weghaalt, haalt ook alle kijkbeurten weg die hij kent. Deze kwam dus net van een ander toestel: je logde de film op je telefoon, en haalde hem op je
+ *  laptop, die dat nog niet wist, van je kijklijst. Anders was die kijkbeurt nergens meer te zien. */
+export function levendDoc(rec, logRecs) {
+  if (!rec) return null;
+  if (!rec.deleted_at) return docVan(rec, logRecs);
+  return logRecs.some(l => !l.deleted_at) ? docVan({ ...rec, watch: false, watchAt: undefined, fav: undefined }, logRecs) : null;
 }
 
 /** Kijkbeurten zonder (geldig) id krijgen er een, in `doc` zelf, zodat het volgende vergelijk klopt. */
@@ -119,10 +128,8 @@ export function filmWijzigingen(doc, vorig, user_id, ts) {
 /** Zacht verwijderen: het record blijft bestaan, met deleted_at. */
 export const zachtWeg = (rec, ts) => ({ ...rec, deleted_at: ts, updated_at: ts, dirty: 1 });
 /** Een film weghalen, met alles wat eraan vastzit: hij en zijn kijkbeurten krijgen deleted_at. Zelfde vorm als filmWijzigingen. */
-export function filmWeg(vorig, ts) {
-  const f = vorig.film; if (!f || f.deleted_at) return { film: null, logs: [] };
-  return { film: zachtWeg(f, ts), logs: [...vorig.logs.values()].filter(l => !l.deleted_at).map(l => zachtWeg(l, ts)) };
-}
+export const filmWeg = ({ film, logs }, ts) =>
+  ({ film: film && !film.deleted_at ? zachtWeg(film, ts) : null, logs: [...logs.values()].filter(l => !l.deleted_at).map(l => zachtWeg(l, ts)) });
 
 // ---------- lijsten en voorkeuren ----------
 /** Lijst → record. Een lijst zonder geldige uuid (oude id's) krijgt er een, in `L` zelf. */

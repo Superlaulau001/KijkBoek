@@ -8,8 +8,9 @@
 export const LIMIET = {
   tmdb: 25e3,        // een bundel van de functie tmdb (of rechtstreeks bij TMDB); daarna vanzelf opnieuw (meta.js)
   supabase: 60e3,    // inloggen, sync (een brok van 500 records omhoog), account verwijderen
-  supabaseHaal: 25e3,   // iets ophalen (hooguit 1.000 rijen); supabase-js probeert dat bij een fout zelf nog drie keer
+  supabaseHaal: 25e3,   // iets ophalen (hooguit 1.000 rijen)
   supabaseUit: 5e3,     // uitloggen op de server: op het toestel is de sessie dan al weg
+  supabaseVers: 10e3,   // de sessie verversen: zolang wacht al het andere. Nog eens proberen kan: de server geeft dan dezelfde nieuwe sessie
   plaatje: 30e3      // een poster voor de postercache of het deelkaartje
 };
 

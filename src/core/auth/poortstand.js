@@ -11,3 +11,15 @@ export function leesPoort() {
   if (p && p.scherm && p.email && oud >= 0 && oud < GELDIG_MS) return { scherm: p.scherm, email: p.email };
   vergeetPoort(); return null;
 }
+
+// Na uitloggen of verwijderen begint de app opnieuw (core/sessie.js). Wat de poort dan moet zeggen, gaat zo mee. Alleen voor dit tabblad.
+const BERICHT = 'kb-poortbericht';
+export function onthoudBericht(b) { try { if (b) sessionStorage.setItem(BERICHT, b) } catch (e) {} }
+/** Het bericht, één keer. → tekst of '' */
+export function neemBericht() { try { const b = sessionStorage.getItem(BERICHT); sessionStorage.removeItem(BERICHT); return b || '' } catch (e) { return '' } }
+
+// 'Account verwijderen' is verstuurd, maar er is nog geen duidelijk antwoord: van welk account. Sluit je de app of valt het internet weg, dan kijken we het later na.
+const SPOOR = 'kb-verwijderen';
+export function zetSpoor(id) { try { localStorage.setItem(SPOOR, id) } catch (e) {} }
+export function wisSpoor() { try { localStorage.removeItem(SPOOR) } catch (e) {} }
+export function verwijderSpoor() { try { return localStorage.getItem(SPOOR) } catch (e) { return null } }

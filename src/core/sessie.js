@@ -5,14 +5,17 @@
 // - Opstarten met een onthouden account: meteen de sync starten (ook offline; de sync wacht dan op 'online').
 // - Inloggen: het account onthouden, de lokale gegevens overzetten (alleen met flags.overzetten, zie flags.js)
 //   of gewoon naar het account wisselen, en de sync starten.
-// - Uitloggen: eerst versturen wat nog niet verstuurd is (hooguit UITLOG_WACHT_MS); dan alles van dit account van het toestel.
+// - Uitloggen: eerst versturen wat nog niet verstuurd is (hooguit UITLOG_WACHT_MS); dan alles van dit account van het toestel, en de app
+//   begint opnieuw (beginOpnieuw): zo ziet een volgende gebruiker niets van de vorige.
 // - Meer tabbladen (de website): in- en uitloggen geldt voor allemaal (volgAccount).
 import { flags } from '../flags.js';
+import { isNative } from './platform.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
 import { binnenTijd, zekerOffline } from './netwerk.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
+import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
 import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
 import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
@@ -22,11 +25,16 @@ import { punt } from './meting/index.js';
 
 /** Zo lang wacht uitloggen (en 'Mijn gegevens') hooguit op de sync. Daarna telt wat nog niet verstuurd is als 'wacht'. TOCH: na de waarschuwing. */
 export const UITLOG_WACHT_MS = 10e3, TOCH_WACHT_MS = 3e3;
+/** 'Alles wissen' wacht zo lang op wat nog onderweg is naar de server (ook van een ander tabblad): kwam dat pas na het wissen aan, dan stonden die films er weer. */
+export const WIS_WACHT = { ms: 30e3 };
 /** Zo lang wacht het opstarten hooguit op Supabase om te zien of de sessie er nog is; daarna gewoon verder. */
 export const SESSIE_WACHT = { ms: 5000 };
+/** Staat de pagina er zo lang na het herladen nog, dan lukte dat niet. */
+export const HERLAAD = { ms: 5000 };
 
 const poort = []; let poortStaat = false;
-/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt}) tekent hem (features/account). bewust = je logde zelf uit; kwijt = je was ingelogd, maar de sessie is weg. */
+/** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, bezig, bericht}) tekent hem (features/account). bewust = je logde zelf uit; kwijt = je was
+ *  ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd' of 'misschienVerwijderd'. */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = (wat = {}) => { poortStaat = true; poort.forEach(f => f(wat)) };
 /** Staat de inlogpoort er? En: hij is weer weg, er is iemand ingelogd (features/account). */
@@ -51,7 +59,17 @@ let stopSync = () => {}, zelfUit = false, sb = null, naarServer = c => maakServe
 let dit = null;
 const onthoudDit = a => { dit = a.id; onthoud(a) };
 /** Niet weghalen als een ander tabblad intussen met een ander account is ingelogd. */
-const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); dit = null };
+const vergeetDit = () => { const a = onthoudenAccount(); if (!a || a.id === dit) vergeet(); if (verwijderSpoor() === dit) wisSpoor(); dit = null };
+/** Van welk account er gegevens in het geheugen van deze pagina zitten (ook nadat de sessie weg is). */
+let geladen = null;
+
+/** De hele app begint opnieuw. Zo blijft er niets van het vorige account over in het geheugen of op het scherm: een zoekwoord, reviews achter het inlogscherm, een
+ *  import die nog liep. naarStart = op de website ook met het adres van Start. Dit komt alleen terug als het niet lukt (of zonder browser: de tests). */
+async function beginOpnieuw(naarStart) {
+  if (!globalThis.location) return;
+  if (naarStart && flags.adressen && !isNative()) location.replace('/'); else location.reload();
+  await new Promise(r => setTimeout(r, HERLAAD.ms));
+}
 
 /** Een ander tabblad logde uit of in. Uit: hier ook de inlogpoort. In (of met een ander account): dit tabblad opnieuw laden, zo blijft er niets
  *  van het vorige account in het geheugen of op het scherm staan. */
@@ -76,13 +94,14 @@ async function koppel(account) {
   }
   // ook als overzetten (nog) niet lukte: de lokale gegevens blijven dan apart staan en gaan nooit zonder samenvoegen mee
   if (store.status().gebruiker !== account.id) await store.wisselNaar(account.id);
-  herstartSync();
+  geladen = account.id; herstartSync();
 }
 
 /** Supabase is de sessie echt kwijt (verlopen of op een ander toestel weggehaald): opnieuw inloggen.
  *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account. */
 function afgemeld() {
   if (zelfUit || !dit) return;
+  if (verwijderSpoor() === dit) return void verwijderd('misschienVerwijderd');   // je was je account aan het verwijderen
   stopSync(); stopSync = () => {}; vergeetDit(); vergeetSociaal(); toonPoort({ kwijt: true });
   volgAccount();   // dit seintje kan laat komen: is er in een ander tabblad alweer iemand ingelogd, dan daarheen
 }
@@ -103,16 +122,18 @@ export async function startSessie({ laad = supabase, server } = {}) {
   if (!flags.accounts) return;
   sb = await laad(); if (server) naarServer = server;
   punt('supabase geladen');   // opstartmeting
+  const a = onthoudenAccount(); dit = a ? a.id : null; geladen = dit;
+  // Wel een sessie, maar geen account onthouden: uitloggen kwam niet af. Weg ermee, vóór Supabase hem leest: wie het inlogscherm zag, is niet ingelogd.
+  if (!a) sb.ruimSessie();
   sb.bijAfgemeld(() => alsWakker(afgemeld));
-  const onthouden = onthoudenAccount(); dit = onthouden ? onthouden.id : null;
   if (meerTabbladen()) { bijAnderAccount(() => alsWakker(volgAccount)); opVoorgrond(volgAccount) }   // voorgrond: een tabblad dat stilstond, kan het seintje missen
+  for (const op of [opOnline, opVoorgrond]) op(kijkVerwijderd);
+  if (!a) return toonPoort({ bericht: neemBericht() });
   // Onthouden, maar de sessie klopt niet (meer): opnieuw inloggen. afgemeld() wist niets, dus wat nog niet verstuurd is,
   // gaat mee als hetzelfde account weer inlogt.
-  if (onthouden && !(await sessieKlopt(onthouden))) return afgemeld();
+  if (!(await sessieKlopt(a))) return afgemeld();
   punt('sessie gecontroleerd');
-  const a = onthouden || await sb.sessieAccount();
-  if (!a) return toonPoort();
-  onthoudDit(a);
+  if (await kijkVerwijderd()) return;
   await koppel(a);
   punt('sync gestart');
 }
@@ -120,9 +141,11 @@ export async function startSessie({ laad = supabase, server } = {}) {
 /** Na een geslaagde login (of bevestiging met code) vanuit de inlogpoort. Daarna: wat er nog van een ánder account op
  *  dit toestel staat (sessie kwijtgeraakt, daarna logde iemand anders in) weg, als het allemaal verstuurd is. */
 export async function naInloggen(account) {
+  const ander = geladen && geladen !== account.id;   // wie er eerder in deze pagina zat, raakte zijn sessie kwijt
   zelfUit = false; onthoudDit(account);
   await koppel(account);
   await store.ruimAndereAccountsOp().catch(e => console.warn('Andere accounts opruimen mislukt:', e));
+  if (ander) await beginOpnieuw();
 }
 
 /** Het ingelogde account ({id, email}) of null. */
@@ -140,7 +163,8 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
   }
   const n = store.status().nietVerstuurd;
   if (n && !toch) return { nietVerstuurd: n };
-  zelfUit = true;
+  // de poort staat er meteen: wat je hierna nog zou bewaren, is straks weg zonder dat je het weet
+  zelfUit = true; toonPoort({ bewust: true, bezig: 'uitloggen' });
   // een lopende ronde even afwachten; hangt hij, dan niet: na stoppen verstuurt en bewaart hij niets meer (overnemen.js voorSync)
   await stopSync(hangt ? 0 : 1500); stopSync = () => {};
   await sb.logUit();                       // de sessie van het toestel: ook offline, en binnen een paar tellen
@@ -150,9 +174,11 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
 
 /** Uitgelogd: alles van het account van het toestel, en de poort. Lukt het weghalen niet (opslag doet het niet), dan toch naar
  *  de poort: je bent bij Supabase al uitgelogd. Wat bleef staan ziet een ander niet, en gaat weg bij de volgende login. */
-async function ruimToestel(opties) {
+async function ruimToestel(opties, bericht = '') {
   try { await store.wisAccount(opties) } catch (e) { console.warn('Account van het toestel halen mislukt:', e) }
-  vergeetDit(); vergeetSociaal(); toonPoort({ bewust: true });
+  vergeetDit(); vergeetSociaal(); geladen = null;
+  onthoudBericht(bericht); await beginOpnieuw(true);
+  neemBericht(); toonPoort({ bewust: true, bericht });
 }
 
 /**
@@ -162,29 +188,50 @@ async function ruimToestel(opties) {
  */
 export async function wisAllesAccount() {
   if (!ingelogd() || !sb) return { fout: 'mislukt' };
-  await stopSync(); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
+  await stopSync(WIS_WACHT.ms); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
   const uit = await store.omDeBeurt(async () => {   // ook niet van een ander tabblad
     let op;
     try { op = await naarServer(sb.geefClient()).wisAlles() } catch (e) { return { fout: zekerOffline() ? 'offline' : 'mislukt' } }
-    await store.leegAccount(op); return { ok: true };
-  });
+    // op de server is alles weg. Lukt het hier niet meteen, dan doet de volgende sync-ronde het (sync.js, wasGewist)
+    try { await store.leegAccount(op) } catch (e) { console.warn('Wissen op dit toestel mislukt, de sync probeert het opnieuw:', e) }
+    return { ok: true };
+  }, WIS_WACHT.ms);
   herstartSync();
   return uit;
 }
 
 /**
- * Account verwijderen (Apple-eis): via de Edge Function, daarna alles van dit account van het toestel en de poort.
- * Mislukt het (offline), dan verandert er niets. → {ok} of {fout}
+ * Account verwijderen (Apple-eis): via de Edge Function, daarna alles van dit account van het toestel en de poort. Komt er geen duidelijk antwoord, dan
+ * kijken we of het account nog bestaat: verwijderen kan gelukt zijn terwijl het antwoord kwijtraakte. → {ok} of {fout}: 'offline' en 'mislukt' = er is
+ * niets veranderd, 'niet-ingelogd', of 'onzeker' (de app kijkt het later na, kijkVerwijderd).
  */
 export async function verwijderAccount() {
   if (!ingelogd() || !sb) return { fout: 'mislukt' };
+  if (zekerOffline()) return { fout: 'offline' };   // er is dan niets verstuurd
+  zelfUit = true; zetSpoor(dit);
   await stopSync(); stopSync = () => {};
-  const r = await sb.verwijderAccount();
-  if (r.fout) { herstartSync(); return r }
-  zelfUit = true;
+  const r = await sb.verwijderAccount(), nog = r.fout ? await binnenTijd(sb.bestaatNog(), UITLOG_WACHT_MS) : false;
+  if (nog === false) { await verwijderd(); return { ok: true } }
+  if (nog === true) wisSpoor();
+  zelfUit = false;
+  if (!(await sessieKlopt({ id: dit }))) { afgemeld(); return { ok: true } }   // de sessie is intussen ook weg: dan is je account dat waarschijnlijk ook
+  herstartSync(); volgAccount();
+  return { fout: nog === true ? 'mislukt' : r.fout === 'niet-ingelogd' ? r.fout : 'onzeker' };
+}
+/** Het account is weg op de server: ook alles op dit toestel, en de poort met een bericht. */
+async function verwijderd(bericht = 'verwijderd') {
+  zelfUit = true; toonPoort({ bewust: true, bezig: 'verwijderen' });
+  await stopSync(0); stopSync = () => {};
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
-  await ruimToestel({ ookKopie: true });
-  return { ok: true };
+  await ruimToestel({ ookKopie: true }, bericht);
+}
+/** Viel de verbinding weg tijdens 'Account verwijderen', of ging de app dicht? Dan kijken of het account er nog is. Nooit zelf nog eens verwijderen. → true als het weg is */
+async function kijkVerwijderd() {
+  if (!dit || zelfUit || verwijderSpoor() !== dit) return false;
+  const nog = await binnenTijd(sb.bestaatNog(), SESSIE_WACHT.ms);
+  if (nog === true) wisSpoor();
+  if (nog !== false || zelfUit || !dit) return false;
+  await verwijderd(); return true;
 }
 
 /**

@@ -71,6 +71,7 @@
   "geweigerdBevestig": "Yes, discard",
   "geweigerdWeggegooid": "Discarded.",
   "codeAlAccount": "Already have an account with this address? Then you won't get an email: just log in.",
+  "codeWachtwoord": "Enter your password too. Don't remember it? Just choose a new one.",
   "codeGoed": "The code is correct. Now choose your new password.",
   "sluiten": "Close",
   "downloaden": "Download my data",
@@ -89,10 +90,12 @@
   "verwijderBevestig": "Tap again: delete account",
   "verwijderUitleg": "This deletes your account and all your films, ratings, diary entries and lists, on all devices. This can't be undone. Want to keep them? Download your data first.",
   "verwijderd": "Your account has been deleted, with all your data.",
+  "misschienVerwijderd": "Your data has been removed from this device. Can you still log in? Then your account still exists: delete it again.",
   "verwijderFout": {
     "offline": "No internet: deleting your account only works online. Nothing was deleted.",
     "niet-ingelogd": "Your session has expired. Log in again and try once more.",
-    "mislukt": "Deleting didn't work. Nothing was deleted, please try again later."
+    "mislukt": "Deleting didn't work. Nothing was deleted, please try again later.",
+    "onzeker": "We didn't get an answer. If your account is gone, you'll notice. Is everything still here later? Then try again."
   },
   "project": "Database",
   "testproject": "Test project (dev server only)"

@@ -48,6 +48,7 @@ test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen',
   assert.equal(limietVoor(u + '/rest/v1/films?select=*'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/films', 'GET'), LIMIET.supabaseHaal);
   assert.equal(limietVoor(u + '/rest/v1/rpc/sync_films', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/auth/v1/token?grant_type=password', 'POST'), LIMIET.supabase);
   assert.equal(limietVoor(u + '/auth/v1/logout?scope=local', 'POST'), LIMIET.supabaseUit);
+  assert.equal(limietVoor(u + '/auth/v1/token?grant_type=refresh_token', 'POST'), LIMIET.supabaseVers); assert.ok(LIMIET.supabaseVers <= 10e3, 'zolang wacht al het andere');
   for (const f of ['vrienden', 'gesprekken', 'berichten', 'stuur', 'activiteit', 'films_van']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);
   for (const f of ['vraag_vriend', 'maak_groep', 'blokkeer', 'verwijder_bericht']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
 });
