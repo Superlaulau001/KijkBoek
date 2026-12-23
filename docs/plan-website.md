@@ -1,6 +1,6 @@
 # Plan: de website van Fillem
 
-Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is gebouwd (23 december 2026). Er staat nog niets online.**
+Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de app is. Dezelfde dag aangevuld met pagina's met films die iedereen kan zien, ook zonder account (stap 8), en met de keuzes van Laurens. **Stap 1 is klaar (23 december 2026). Er staat nog niets online.**
 
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
@@ -105,7 +105,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 ### 1. Twee tabbladen zonder verlies (middel)
 
-**Gebouwd en getest op de Mac (23 december 2026).** Nog te doen: de proef met een account op het testproject en een telefoon ernaast.
+**Klaar (23 december 2026)**, ook met een echt account op het testproject.
 
 **Wat er misging.** Elk tabblad heeft een eigen kopie van je films in het geheugen. Bewaarde een tabblad iets, dan schreef het zijn hele kopie van die film weg, ook als die oud was. Met een account kon dat oude cijfer ook naar de server gaan, en dus naar je telefoon. De tabbladen delen namelijk het merkteken "tot hier opgehaald" (`kb-sync-<id>`), en zo miste het ene tabblad wat het andere al had opgehaald. In de iOS-app speelt dit niet, want daar is maar één venster.
 
@@ -132,7 +132,9 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 **Wat blijft:** verander je op je telefoon en op de website dezelfde film voordat ze gesynchroniseerd hebben, bijvoorbeeld zonder internet, dan wint voor sommige onderdelen het laatste toestel. Je kijkbeurten blijven wel allemaal staan. Zie [later.md](later.md), 'Website'.
 
-- **Klaar als** het ook goed gaat met een account op het testproject en een telefoon ernaast.
+**Met een echt account** (testproject, testaccount Anna, 23 december 2026): elf situaties achter elkaar, met twee tabbladen in Chrome en een nagebootste telefoon ernaast. Alles stond daarna goed op de server, in beide tabbladen en op de telefoon. In de motor van Safari ging het ook goed. Ter controle dezelfde handeling in de oude versie (13.13): daar verdween het cijfer echt, op de server en op de telefoon. De testfilms zijn weer weg.
+
+- **Klaar als** het ook goed gaat met een account op het testproject en een telefoon ernaast. ✅ De telefoon was nagebootst; met een echte iPhone is dit niet geprobeerd.
 
 ### 2. Adressen en de terugknop (middel)
 
@@ -348,7 +350,7 @@ Bekeken op 22 december 2026.
 
 **B. Voor jou alleen**
 
-- [ ] 1 Twee tabbladen zonder verlies: gebouwd en getest op de Mac (23 december 2026), nog te doen op het testproject met een telefoon ernaast
+- [x] 1 Twee tabbladen zonder verlies (23 december 2026)
 - [ ] 2 Adressen en de terugknop
 - [ ] 3 Wat in een browser anders moet
 - [ ] 4 Online, achter een slot
