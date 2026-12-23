@@ -1,6 +1,6 @@
 # De website op een tablet en een laptop
 
-Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16), **nog niet goedgekeurd door Laurens**.
+Stap 5, 6 en 7 van het [plan voor de website](../../plan-website.md). Gebouwd op 23 december 2026 (versie 13.16). Hoe een film opent is gekozen; **de rest kiest Laurens nog**.
 
 In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders gelopen: mijn voorstel zit meteen in de app, achter één schakelaar. De foto's hieronder komen dus uit de echte app, met verzonnen films en mensen. Zo kun je er ook zelf doorheen klikken. Wat je anders wilt, passen we aan.
 
@@ -16,7 +16,7 @@ In het plan stonden eerst losse schetsen en daarna pas het bouwen. Dat is anders
 
 Zet per regel een kruisje, of zeg het me gewoon.
 
-- [ ] **Een film openen: A of B?** Zie hieronder. Mijn voorstel is **A**, en die zit nu in de app.
+- [x] **Een film openen: A**, als hele pagina (gekozen op 23 december 2026). Zo zat het al in de app.
 - [ ] Start
 - [ ] Zoeken
 - [ ] Profiel
@@ -25,15 +25,17 @@ Zet per regel een kruisje, of zeg het me gewoon.
 - [ ] Vensters, Instellingen en inloggen
 - [ ] **De welkomstpagina: A, B of C?** Zie onderaan. Mijn voorstel is **A**; die is gebouwd, maar staat nog uit.
 
-## Een film openen: A of B
+## Een film openen: A
 
-| A: als hele pagina (nu in de app) | B: naast de lijst (alleen deze foto) |
+**Laurens koos A op 23 december 2026.** B staat hier nog om te vergelijken; die is nooit gebouwd.
+
+| A: als hele pagina (gekozen) | B: naast de lijst (niet gekozen) |
 | --- | --- |
 | ![Film A](foto/laptop-film.webp) | ![Film B](foto/laptop-film-b.webp) |
 | Veel plek voor de film: alles staat in één keer in beeld. Terug brengt je op dezelfde plek in de lijst. | Je houdt je lijst in beeld en klikt snel van film naar film. |
 | | De film krijgt net zo weinig plek als op een telefoon, en je lijst wordt smaller: vier posters in plaats van zes. |
 
-**Ik raad A aan.** Bij Fillem gaat het om de film zelf: je sterren, je tekst, het verhaal. En B past niet op een tablet: daar is het scherm te smal voor twee dingen naast elkaar. Dan zou een film op elk toestel anders opengaan.
+**Waarom A:** bij Fillem gaat het om de film zelf: je sterren, je tekst, het verhaal. En B past niet op een tablet: daar is het scherm te smal voor twee dingen naast elkaar. Dan zou een film op elk toestel anders opengaan.
 
 ## Per scherm
 

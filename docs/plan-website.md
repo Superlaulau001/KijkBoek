@@ -81,7 +81,7 @@ Gemaakt op 22 december 2026.
 | 2 | Wie mag erop? | **Eerst alleen Laurens, dan een paar testers, dan iedereen**, tegelijk met de App Store-versie. Testers pas als er server-backups en een eigen maildienst zijn (deel D). |
 | 3 | Waar draait hij? | **Op Cloudflare.** Alleen het domein blijft bij Squarespace, want daar kan de app zelf niet draaien (zie hieronder). |
 | 4 | Welk adres? | **fillem.nl**, gekocht bij Squarespace. |
-| 5 | Hoe ziet hij eruit op een groot scherm? | **Later kiezen uit schetsen** (stap 5). |
+| 5 | Hoe ziet hij eruit op een groot scherm? | **Een film opent als hele pagina** (richting A, gekozen op 23 december 2026). De schermen zelf keurt Laurens nog goed (stap 5). |
 | 6 | Wanneer bouwen we? | **Pas als Laurens het zegt.** |
 | 7 | Wat staat er op een openbare pagina? | **Alleen iets over de film:** titel, jaar, poster, maker en verhaal, met een knop naar de app. Niets van gebruikers, want 'openbaar' betekent in de app nu: iedereen mét de app (stap 8). |
 
@@ -216,7 +216,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 
 **Klaar om te kiezen (23 december 2026).** In plaats van losse tekeningen zit het voorstel meteen in de echte app, achter een schakelaar. De foto's, met verzonnen films, en wat je kiest staan in [ontwerp/website](ontwerp/website/README.md).
 
-In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. A zit in de app; van B is er een foto.
+In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een film als hele pagina, bij **B** naast de lijst waar je was. **Laurens koos A** (23 december 2026), en die zit in de app. Van B is er alleen een foto.
 
 | Scherm | Zo is het nu |
 | --- | --- |
@@ -443,7 +443,7 @@ Bekeken op 22 december 2026.
 
 **C. Groot scherm**
 
-- [ ] 5 Schetsen. Klaar om te kiezen (23 december 2026): [ontwerp/website](ontwerp/website/README.md)
+- [ ] 5 Schetsen. Film openen: A gekozen (23 december 2026). Per scherm nog te kiezen: [ontwerp/website](ontwerp/website/README.md)
 - [ ] 6 De indeling bouwen. Gebouwd (23 december 2026, versie 13.16); wacht op jouw keuze per scherm
 
 **D, E en F**
