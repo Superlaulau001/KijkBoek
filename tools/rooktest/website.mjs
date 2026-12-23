@@ -64,6 +64,15 @@ proef('Service worker: zonder internet opent elk adres van de app, en het privac
   await A.laad('bestaat/niet'); gelijk('zonder internet: een onbekend adres', await A.ev(`return !!$('#panel [data-act="naarStart"]')`), true); host.uit(false);
 });
 
+proef('Er komt een andere versie online terwijl de browser deze nog aan het bewaren is: daarna opent de website gewoon', {}, async ({ A }) => {
+  const sw = `navigator.serviceWorker.getRegistration()`, open = `return [$('#tabs').children.length>0,!$('#v-zoek').hidden,!!$('#storing')]`;
+  await A.ev(`await navigator.serviceWorker.ready;await (await ${sw}).unregister();for(const k of await caches.keys())await caches.delete(k)`);
+  host.mist(true); await A.herlaad(); for (let i = 0; i < 200 && !host.gemist(); i++) await sleep(50);
+  gelijk('half bewaard telt niet', await A.ev(`return await tot(async()=>{const r=await ${sw};return !r?'niets bewaard':r.active&&'toch bewaard'})`), 'niets bewaard');
+  host.mist(false); await A.herlaad(); gelijk('het bezoek daarna', await A.ev(open), [true, true, false]);
+  await A.ev(`await navigator.serviceWorker.ready`); host.uit(true); await A.herlaad(); gelijk('en zonder internet', await A.ev(open), [true, true, false]); host.uit(false);
+});
+
 proef('Niet ingelogd: de welkomstpagina, en bij het aanmelden staat het privacybeleid erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
   await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`);
   await A.ev(`click('#poort [data-poort="registreren"]');await tot(()=>$('#poort [data-act="poortPrivacy"]'));click('#poort [data-act="poortPrivacy"]');await tot(()=>$('.poort-privacy iframe'))`);
@@ -122,7 +131,7 @@ for (const p of rij) {
     const f = o.tabs.flatMap(t => t.fouten.filter(x => !/Failed to fetch|ERR_|offline|vibrate/i.test(x))); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
     console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
   } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}`); if (o) for (const t of o.tabs) if (t.fouten.length) console.log('        ' + t.fouten.slice(0, 3).join(' | ')) }
-  host.uit(false); host.slot(false); if (o) await o.weg();
+  host.uit(false); host.slot(false); host.mist(false); if (o) await o.weg();
 }
 console.log(`\n${mis ? mis + ' proef/proeven mis.' : 'alles goed'} (${Math.round((Date.now() - t0) / 1000)} s)`);
 await sluit(); host.stop(); process.exit(mis ? 1 : 0);
