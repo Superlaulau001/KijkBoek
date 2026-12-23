@@ -32,7 +32,7 @@ export function drawSettings(desc) {
   ${kv(t('instellingen.lijsten'), o.lijsten)}
   ${settingsParts('rijen', desc)}
   ${kv(t('instellingen.opslag'), o.reserve ? t('instellingen.opslagReserve') : t('instellingen.opslagToestel'), ' id="pers"')}
-  ${kv(t('instellingen.scherm'), o.scherm, ' style="font-weight:500;font-size:13px"')}
+  ${kv(t('instellingen.scherm'), o.scherm, ' style="font-weight:500;font-size:var(--tekst-xs)"')}
   </div>
   ${settingsParts('acties', desc)}
   ${sectieKop(t('instellingen.taalKop'))}
