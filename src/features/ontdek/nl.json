@@ -1,6 +1,6 @@
 {
   "leeg": "Nog even geduld",
-  "leegUitleg": "Binnenkort vind je hier kleine filmhuizen en films van nieuwe makers.",
+  "leegUitleg": "Binnenkort vind je hier jonge filmmakers en hun films.",
   "talent": "Nieuw talent",
   "sluiten": "Sluiten",
   "talentSheet": {
@@ -39,7 +39,9 @@
   "vanavond": "vanavond",
   "wieMaakten": "Wie maakten dit?",
   "zelfFilm": "Zelf een film gemaakt?",
-  "zelfFilmSub": "Stuur hem in, dan zoeken we er een zaaltje bij.",
+  "zelfFilmSub": "Stuur hem in. We bekijken alles, ook als het geluid nog niet goed is.",
+  "zelfFilmHuis": "Stuur hem in, dan zoeken we er een zaaltje bij.",
+  "meerMakers": "Meer nieuwe makers",
   "stuurIn": "Stuur je film in",
   "minuten": {
     "one": "{n} minuut",
