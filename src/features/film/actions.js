@@ -17,7 +17,7 @@ import { opAchtergrond } from '../../core/levensloop.js';
 import { reviewsOpnieuw } from './reviews.js';
 import { geldigeDag } from '../../core/format.js';
 import { feedback } from '../../core/feedback/index.js';
-import { kanOpenbaar, heeftProfiel, verversOnder } from '../reviews/logic.js';
+import { kanOpenbaar, heeftProfiel } from '../reviews/logic.js';
 import { chatAan } from '../chat/logic.js';
 import { isBezoeker } from '../../core/bezoek.js';
 import { isTmdb } from '../../core/tmdb/client.js';
@@ -58,7 +58,7 @@ registerActions({
   // met de chat (S7): eerst 'Stuur naar…' (een vriend), met daaronder 'Delen via…' (de deelkaart, zoals zonder chat of zonder account)
   share() { const c = cur(); if (!c) return; if (chatAan() && !isBezoeker() && isTmdb(c.f.id)) show({ k: 'chatKies', filmId: c.f.id }); else deelKaart(c) },
   chatDeelAnders() { back(); const c = cur(); if (c) deelKaart(c) },
-  reviews: () => { const c = cur(); if (!c) return; verversOnder('m' + c.f.id, { naFout: true }); reviewsOpnieuw(c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
+  reviews: () => { const c = cur(); if (!c) return; reviewsOpnieuw(c.f.id); show({ k: 'reviews', id: c.f.id, t: c.f.t, eigen: eigenReviews(c.d) }) },
   async fav() {
     const c = cur(); if (!c) return;
     const r = await toggleFav(c.d);

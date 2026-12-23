@@ -7,11 +7,13 @@ import { esc, fmtDate, fmtR } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { T, isTmdb, tmdb } from '../../core/tmdb/client.js';
 import { keyBad } from '../../core/tmdb/meta.js';
-import { topS, drawTop } from '../../core/sheets.js';
+import { topS, drawTop, keepTop } from '../../core/sheets.js';
 import { registerActions } from '../../core/actions.js';
+import { opOnline, opVoorgrond } from '../../core/levensloop.js';
+import { button } from '../../ui/button.js';
 import { samenvoegen, zonderOpmaak } from './reviewbronnen.js';
 import { mascotte } from '../../ui/mascotte.js';
-import { onderFilm, meerOnderFilm } from '../reviews/logic.js';
+import { onderFilm, meerOnderFilm, verversOnder } from '../reviews/logic.js';
 import { reviewVanAnder } from '../reviews/screen.js';
 import { meldKnop, verbergKnop } from '../melden/screen.js';
 import { tmdbVerborgen } from '../melden/logic.js';
@@ -44,8 +46,14 @@ async function loadReviews(id, page) {
   const d = topS(); if (d && d.k === 'reviews' && d.id === id) drawTop();
 }
 
-/** Tik op 'Alle reviews': lukte het laden de vorige keer niet, dan nu opnieuw. */
-export function reviewsOpnieuw(id) { const st = REV.get(id); if (st?.err && !st.busy && !st.items.length) REV.delete(id) }
+/** Lukte het laden de vorige keer niet, dan bij de volgende tekening opnieuw: van TMDB en van andere kijkers. */
+export function reviewsOpnieuw(id) {
+  const st = REV.get(id); if (st?.err && !st.busy && !st.items.length) REV.delete(id);
+  verversOnder('m' + id, { naFout: true });
+}
+/** Staat de melding dat het niet lukte er nog? Dan nog eens proberen: met de knop, en vanzelf als het internet of de app terugkomt. */
+function nogEens() { const d = topS(); if (d?.k === 'reviews' && d.mis) { reviewsOpnieuw(d.id); keepTop() } }
+opOnline(nogEens); opVoorgrond(nogEens);
 
 /** Bij het openen van een film alvast de eerste reviews ophalen (zodat de knop direct werkt). */
 export function preloadReviews(id) {
@@ -76,9 +84,10 @@ export function drawReviews(desc) {
   const head = { titel: t('film.reviews'), onder: esc(desc.t) + (aantal > 0 ? ', ' + t('film.revAantal', { n: aantal }) : '') };
   const laden = (metTmdb && (!st || (st.busy && !st.items.length))) || !!(g && g.laadt);
   const tmdbFout = !!(st && st.err && !st.items.length), fout = tmdbFout || !!(g && g.fout && !gebruikers.length);
+  desc.mis = tmdbFout || !!g?.fout;
   if (!eigen.length && !gebruikers.length && !tmdbItems.length && !(st && st.items.length && st.page < st.pages)) {
     if (laden) { desc.wasLoading = true; openScherm(head, '<div class="revs">' + skelet(3) + '</div>', { smal: true }); return }
-    if (fout) { openScherm(head, `<div class="empty">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}</div>`, { smal: true }); return }
+    if (fout) { openScherm(head, `<div class="empty storing">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}${button({ label: t('ui.opnieuwProberen'), act: 'revnog', variant: 'pri' })}</div>`, { smal: true }); return }
     openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, { smal: true }); return;
   }
   const fade = desc.wasLoading; desc.wasLoading = false;
@@ -101,6 +110,7 @@ registerActions({
     const id = +b.dataset.id, st = REV.get(id); if (!st || st.busy || st.page >= st.pages) return;
     loadReviews(id, st.page + 1); const m = $('#revmore'); if (m) { m.textContent = t('film.laden'); m.disabled = true }
   },
+  revnog: nogEens,
   revopen(b) {
     const r = b.closest('.rev'), d = topS(), st = d && REV.get(d.id);
     r.classList.add('open'); b.remove(); if (st) (st.open || (st.open = new Set())).add(+r.dataset.i);

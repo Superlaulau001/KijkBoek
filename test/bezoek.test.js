@@ -105,7 +105,7 @@ test('opstarten en inloggen: een bezoeker krijgt geen poort, en is na het inlogg
 
 /** Wat iemand zonder account mag: kijken, zoeken, delen, en alles rond inloggen en de taal. Staat een nieuwe knop hier niet bij, zeg dan bij het
  *  registreren waar een account voor nodig is ({ account: … }, zie core/actions.js). Bewaart hij iets van jou, dan hoort hij hier niet. */
-const VRIJ = `tab close back naarStart open share reviews posterGroot fklap ovmore rvMeerOnder revmore revopen person popnieuw
+const VRIJ = `tab close back naarStart open share reviews posterGroot fklap ovmore rvMeerOnder revmore revnog revopen person popnieuw
   zegel zegelFilm zegelTerug vorigeVellen makerWeek geenSite tipHuis straat straatStap agendaHuis gezicht talent
   fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq suggest settings taal regio
   hertekenen opnieuwladen fopnieuw poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
