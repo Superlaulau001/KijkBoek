@@ -1,0 +1,12 @@
+// r5: De line-up. Zoals het affiche van een festival: grote namen, met de film en het gezicht tussen voor- en achternaam in.
+import { t, wortel, tabbalk, h1, img, als, knop, blob } from './blokken.mjs'; import { neer, MAK, ORDE, MET, ROEP, top, extra, meer, slot, script } from './meer.mjs'; import { opsom } from './samen.mjs'; import { M } from '../teken/mensen.mjs';
+/** Lettergrootte in cqw (van de rij): korte namen worden groot, net als op een affiche. */
+const MAAT = { bo: 19, selma: 11.4, ravi: 13.4, noud: 11.8, teun: 10, wies: 10.2, ayla: 11.8, kofi: 13, idris: 12, fleur: 9.8, pleun: 10.2, mina: 11.8, tycho: 10.8 };
+const rij = (k, i) => { const m = MAK[k], c = MAAT[k], h = Math.max(50, c * 3.5).toFixed(0); return `<article style="margin:0 -20px;border-top:1px solid ${t.lijn}">${knop('display:block;width:100%;box-sizing:border-box;padding:14px 20px 16px;', `<span style="display:block;container-type:inline-size"><span style="display:flex;align-items:center;gap:2.400cqw;font-weight:600;font-size:${c}cqw;line-height:1;letter-spacing:-.045em;white-space:nowrap"><span>${m.v}</span><span style="flex:1;min-width:0;display:flex;height:${h}px;border-radius:8px;overflow:hidden;background:${M[k].bg}"><img src="${blob('n-' + m.film)}" alt="" style="flex:1;min-width:0;display:block;height:100%;object-fit:cover"><img src="${blob('p-' + k)}" alt="" style="flex:none;display:block;width:${Math.round(h * .92)}px;height:100%;object-fit:cover;object-position:50% 18%"></span><span>${m.a}</span></span></span>
+<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-weight:500;font-size:20px;line-height:1.2">${m.titel}${neer('m_' + k)}</span><span style="display:block;margin-top:3px;font-size:16px;line-height:1.34;color:${t.zacht}">met ${opsom(MET[k].map(([w]) => ROEP[w]))}</span>`, { doe: `m_${k}.zet`, label: `${m.naam}, ${m.titel}`, x: ` aria-expanded="{{ m_${k}.aan }}"` })}
+${als(`m_${k}.open`, `<div style="padding:6px 20px 30px;overflow:hidden">${meer(k, { still: true })}</div>`, false)}</article>` };
+export const R5 = { naam: 'Makers-5', titel: '5 De line-up', extra,
+  html: () => wortel(`<main style="padding:0 20px 36px">${h1('Ontdek')}${top()}
+<h2 style="margin:28px 0 20px;font-weight:600;font-size:30px;line-height:1.08;letter-spacing:-.02em">Verder deze maand</h2>
+${ORDE.map(rij).join('\n')}
+<div style="margin:0 -20px;border-top:1px solid ${t.lijn}"></div>${slot(undefined, undefined, '30px 0 0')}</main>${tabbalk()}`), logica: () => script() };

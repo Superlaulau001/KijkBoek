@@ -50,5 +50,7 @@ a-nonna 35d3a87d83c050f2667379d285ebdb65`.split('\n').map(r => r.split(' ')));
 /* Nieuwe beelden voor Ontdek: het echte adres komt er na het uploaden in (nieuw.json); tot die tijd een nepadres voor de proef. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const N = new URL('./nieuw.json', import.meta.url).pathname, echt = existsSync(N) ? JSON.parse(readFileSync(N)) : {};
-for (const f of readdirSync(new URL('../beeld/', import.meta.url).pathname)) { const k = f.replace(/\.webp$/, ''); if (f.endsWith('.webp') && !PL[k]) PL[k] = echt[k] || 'nog-' + k }
-export const NIEUW = Object.keys(PL).filter(k => /^(n|h|p|s|w|k)-|^m-(omslag|klas)$/.test(k));
+const nieuwe = [];
+for (const f of readdirSync(new URL('../beeld/', import.meta.url).pathname)) { const k = f.replace(/\.webp$/, ''); if (f.endsWith('.webp') && !PL[k]) { PL[k] = echt[k] || 'nog-' + k; nieuwe.push(k) } }
+/** Alles uit beeld/ dat niet al in de oude lijst stond. */
+export const NIEUW = nieuwe;
