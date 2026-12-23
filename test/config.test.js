@@ -24,11 +24,17 @@ test('het privacybeleid, de voorwaarden en de inlogmails noemen dezelfde naam, e
   for (const s of [`"sender_name": "${APP_NAME}"`, `"subject": "Your ${APP_NAME} code"`, `"subject": "Your new ${APP_NAME} password"`]) assert.ok(mail.includes(s), s);
 });
 
+const taal = t => lees('public/privacy.html').split(`<article data-lang="${t}">`)[1].split('</article>')[0];
+
+test('het privacybeleid noemt ook wat alleen op je toestel blijft staan', () => {
+  assert.match(lees('src/features/film/concept.js'), /'kb-concept'/);   // een half ingevulde kijkbeurt, met je tekst
+  assert.match(taal('nl'), /kijkbeurt die je half invulde/); assert.match(taal('en'), /viewing you only half filled in/);
+});
+
 test('het privacybeleid noemt elke voorkeur die naar de server gaat', () => {
   // Komt er een soort voorkeur bij, zet hem dan ook in public/privacy.html (nl en en) en in deze lijst. Het maatje staat uit (flags.mascotte).
   const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''] };
   assert.deepEqual(Object.keys(woord).sort(), [...SERVER_VOORKEUREN].sort());
-  const taal = t => lees('public/privacy.html').split(`<article data-lang="${t}">`)[1].split('</article>')[0];
   for (const [nl, en] of Object.values(woord)) { assert.ok(taal('nl').split(nl).length > 2, nl + ': bij Voorkeuren of Films, en bij de download'); assert.ok(taal('en').split(en).length > 2, en) }
 });
 
