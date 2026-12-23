@@ -1,9 +1,9 @@
--- pgTAP-tests voor migratie 26 (fase 3, stap 4): de bak met plaatjes van Ontdek en het opruimen.
+-- pgTAP-tests voor migratie 26 en 31 (fase 3, stap 4): de bak met plaatjes van Ontdek en het opruimen (na een dag).
 -- Accounts: A = gewone gebruiker, F = beheerder.
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -62,13 +62,18 @@ update public.makers set foto = 'makers/bo-2.webp' where voornaam = 'Bo';
 select is((select array_agg(pad) from intern.ontdek_weg), array['makers/bo.webp'], 'een andere foto: de oude mag weg');
 select is(intern.ontdek_ruim_op(), null, 'adres nog niet bekend: de cron belt niet');
 insert into intern.instellingen (sleutel, waarde) values ('project_url', 'https://voorbeeld.supabase.co');
-select isnt(intern.ontdek_ruim_op(), null, 'er ligt iets: de cron belt');
+select is(intern.ontdek_ruim_op(), null, 'het ligt er nog geen dag: de cron belt nog niet');
+select is((select count(*)::int from intern.ontdek_weg_lijst()), 0, 'en er mag ook nog niets weg');
+update intern.ontdek_weg set created_at = now() - interval '25 hours';
+select isnt(intern.ontdek_ruim_op(), null, 'na een dag: de cron belt');
 select is((select url from net.http_request_queue order by id desc limit 1), 'https://voorbeeld.supabase.co/functions/v1/ontdek-opruimen', 'de goede functie');
 
 delete from public.makers where voornaam = 'Yara';
 delete from public.filmhuizen;
 select is((select array_agg(pad order by pad) from intern.ontdek_weg), array['films/frituur.webp', 'huizen/boot-aan.webp', 'huizen/boot-uit.webp',
   'makers/bo.webp', 'makers/yara-klein.webp', 'makers/yara.webp'], 'maker verwijderd: ook het beeld van zijn film mag weg');
+
+update intern.ontdek_weg set created_at = now() - interval '25 hours';
 
 -- het oude plaatje toch weer gebruikt: dan blijft het
 update public.makers set foto_klein = 'makers/bo.webp' where voornaam = 'Bo';
@@ -84,9 +89,22 @@ select is((select count(*)::int from intern.ontdek_weg where pad = 'makers/bo.we
 delete from intern.ontdek_weg;
 update public.makers_items set beeld = 'makers/bo-2.webp' where titel = 'Zee';
 update public.makers set foto = null, foto_klein = null where voornaam = 'Bo';
+update intern.ontdek_weg set created_at = now() - interval '25 hours';
 select is((select array_agg(pad order by pad) from intern.ontdek_weg_lijst()), array['films/zee.webp', 'makers/bo.webp'], 'gedeeld plaatje: blijft zolang iemand het gebruikt');
 delete from public.makers;
+update intern.ontdek_weg set created_at = now() - interval '25 hours';
 select ok((select array_agg(pad) from intern.ontdek_weg_lijst()) @> array['makers/bo-2.webp'], 'daarna mag het weg');
+
+-- een maker opnieuw invoeren met dezelfde naam: de nieuwe foto staat al klaar vóór de rij er is
+delete from intern.ontdek_weg;
+insert into public.makers (id, voornaam, achternaam, foto, citaat_nl, toestemming_op) values ('10000000-0000-4000-8000-000000000003', 'Yara', 'Boumans', 'makers/yara.webp', 'Hallo.', '2027-01-02');
+insert into intern.ontdek_weg (pad, created_at) values ('makers/yara.webp', now() - interval '3 days');
+delete from public.makers;
+select is((select count(*)::int from intern.ontdek_weg_lijst()), 0, 'opnieuw los: de dag begint opnieuw, de nieuwe foto blijft');
+insert into public.makers (id, voornaam, achternaam, foto, citaat_nl, toestemming_op) values ('10000000-0000-4000-8000-000000000004', 'Yara', 'Boumans', 'makers/yara.webp', 'Hallo.', '2027-01-02');
+update intern.ontdek_weg set created_at = now() - interval '25 hours';
+select is((select count(*)::int from intern.ontdek_weg_lijst()), 0, 'is de rij er weer, dan mag de foto niet weg');
+select is((select count(*)::int from intern.ontdek_weg), 0, 'en gaat hij van de lijst af');
 
 select * from finish();
 rollback;

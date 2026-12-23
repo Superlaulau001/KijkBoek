@@ -105,7 +105,7 @@ Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server en met het 
 - Mappen: `makers/`, `films/` en `huizen/`. In de tabel staat het pad, bijvoorbeeld `makers/yara.webp`.
 - **Bewaartijd op telefoons: een week** (`cacheControl` 604800 bij het uploaden). Langer laadt niet merkbaar sneller, en een foto die weg moet, blijft anders nog lang op telefoons staan die hem al hadden.
 - **Een nieuw beeld krijgt een nieuwe naam** (`yara-2.webp`), anders blijft het oude nog een tijd op telefoons staan.
-- **Oude beelden gaan vanzelf weg.** Verwijder je een maker, film of filmhuis, of geef je hem een ander beeld, dan haalt de Edge Function `ontdek-opruimen` het bestand binnen een uur weg. Alleen `gepubliceerd` uitzetten verbergt de maker, maar laat het bestand staan.
+- **Oude beelden gaan vanzelf weg.** Verwijder je een maker, film of filmhuis, of geef je hem een ander beeld, dan haalt de Edge Function `ontdek-opruimen` het bestand na een dag weg (migratie 31; zo verdwijnt een nieuwe foto met dezelfde naam niet terwijl je de maker nog invoert). Moet een foto meteen weg, bijvoorbeeld omdat een maker zijn toestemming intrekt, haal hem dan zelf uit de bak in het dashboard. Alleen `gepubliceerd` uitzetten verbergt de maker, maar laat het bestand staan.
 - Nieuw veld `makers.foto_klein`: het gezicht, 360 bij 459, voor de kleine plekken. Mag leeg, dan laadt daar de grote foto.
 - Tekening van een filmhuis: 380 bij 530 (dubbel zo groot opgeslagen), het huis in de middelste 300. Voorbeelden met licht uit: `ontwerp/ontdek/beeld/uit-*.webp`.
 
