@@ -65,7 +65,7 @@ async function importLetterboxd(fileList) {
 async function verder(handmatig) {
   const imp = st.imp; if (st.busy || !imp) return;
   clearTimeout(pauzeT); afOnline(); if (handmatig) pauzes = 0;
-  Object.assign(st, { busy: true, pauze: false, wacht: false, done: imp.klaar }); laatZien();
+  Object.assign(st, { busy: true, pauze: false, wacht: false, done: imp.klaar }); if (lbBoven()) laatZien();
   let res = null, fout = null;
   try {
     if (!handmatig && navigator.onLine === false) throw Object.assign(new Error('offline'), { onderbroken: true });

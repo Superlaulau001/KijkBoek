@@ -1,4 +1,4 @@
-// Feature import: overstappen van Letterboxd (blijft in de release).
+// Feature import: importeren van Letterboxd (blijft in de release).
 import { registerSheet } from '../../core/router.js';
 import { registerSheetRefresh, drawTop } from '../../core/sheets.js';
 import { addTexts } from '../../core/i18n/index.js';
