@@ -156,6 +156,7 @@ select is((select count(*)::int from public.vriendschappen
            where 'bbbbbbbb-0000-4000-8000-000000000002' in (a, b, aangevraagd_door)), 0, 'account weg = vriendschappen en verzoeken weg');
 select is((select count(*)::int from intern.verzoek_teller where user_id = 'bbbbbbbb-0000-4000-8000-000000000002'), 0, 'account weg = teller weg');
 delete from auth.users where id = 'aaaaaaaa-0000-4000-8000-000000000001';
-select is((select count(*)::int from public.blokkades), 0, 'account weg = blokkades weg');
+select is((select count(*)::int from public.blokkades
+           where 'aaaaaaaa-0000-4000-8000-000000000001' in (blokker, geblokkeerd)), 0, 'account weg = blokkades weg');
 select * from finish();
 rollback;

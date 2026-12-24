@@ -7,10 +7,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(26);
 
--- schone start binnen deze transactie
+-- schone start binnen deze transactie; ook de backups, want de cron belt sinds migratie 34 ook als daar iets over te melden is
 delete from intern.meldingen;
 delete from intern.instellingen;
-update intern.mail_stand set laatste_herinnering = null;
+delete from intern.backups;
+update intern.mail_stand set laatste_herinnering = null, backup_bezig_at = null, backup_nacht = null, backup_maand = null;
 insert into auth.users (id, email) values ('cccccccc-0000-4000-8000-000000000003', 'c@test.invalid');
 
 -- ---------- rechten ----------
