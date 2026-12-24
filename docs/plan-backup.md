@@ -160,9 +160,10 @@ Bij de lancering gaat het echte project naar Supabase Pro. Dan maakt Supabase ze
 Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
 1. Bij Cloudflare de opslag (R2) aanzetten en er twee plekken maken: `fillem-backup` voor het echte project en `fillem-backup-test` voor het testproject. Kies bij allebei onder **Location** voor **Specify jurisdiction** en dan de EU. Een gebied uit de gewone lijst is alleen een voorkeur, en je kunt het daarna niet meer veranderen.
-2. Twee kleine programma's installeren met Homebrew (`age` en `libpq`), de sleutel maken en hem opbergen.
-3. Samen het terugzetten oefenen op het testproject.
-4. Nakijken of je sleutel past op de eerste kopie van het échte project. Het testproject heeft zijn eigen instellingen, dus een geslaagde oefening zegt daar niets over.
+2. Op allebei twee regels zetten. Kopieën gaan na 28 dagen vanzelf weg, en tot 27 dagen zijn ze niet te wissen of te vervangen, ook niet door onze eigen server. Op de testplek is dat 3 en 2 dagen: dan zien we snel of het echt werkt.
+3. Twee kleine programma's installeren met Homebrew (`age` en `libpq`), de sleutel maken en hem opbergen.
+4. Samen het terugzetten oefenen op het testproject.
+5. Nakijken of je sleutel past op de eerste kopie van het échte project. Het testproject heeft zijn eigen instellingen, dus een geslaagde oefening zegt daar niets over.
 
 **Daarna één keer per jaar:** nakijken of je sleutel nog past, en het terugzetten nog eens oefenen. De mail van december herinnert je eraan. Dat kan niet automatisch: dan zou de sleutel op een server moeten staan, en juist dat willen we niet.
 
@@ -171,8 +172,8 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 | Stap | Wat | Akkoord nodig | Klaar als |
 | --- | --- | --- | --- |
 | 1 | ✅ **Bouwen op de Mac:** de functie, migratie 34, de mail, het script om terug te zetten, en tests. Onderweg gevonden: de herinnering over open meldingen kon op de server niet weg. Opgelost in migratie 35. | Gegeven op 24 december, ook voor drie pakketten: `postgres`, `age-encryption` en `aws4fetch`. Alleen in deze functie, niet in de app. | Af op 24 december: zie 'Wat er al getest is' |
-| 2 | **Klaarzetten:** punt 1 en 2 van 'Wat jij doet' | — | De sleutel ligt op twee plekken |
-| 3 | **Testproject.** Geef het bij `APP_NAAM` de naam 'Fillem test': dan zie je aan een mail van welk project hij komt. De eerste keer bellen we de functie met de hand, mét de header `x-region: eu-central-1`: anders weigert hij. | Migratie 34 en 35, de functies `backup` en `meldingen-mail`, en de geheimen | Er staat een paar nachten achter elkaar een goede kopie, een nacht die we expres laten mislukken geeft een mail, en de herinnering over een open melding komt aan |
+| 2 | **Klaarzetten:** punt 1 tot en met 3 van 'Wat jij doet'. De twee plekken staan er sinds 24 december. | — | De sleutel ligt op twee plekken |
+| 3 | **Testproject.** Geef het bij `APP_NAAM` de naam 'Fillem test': dan zie je aan een mail van welk project hij komt. De eerste keer bellen we de functie met de hand, mét de header `x-region: eu-central-1`: anders weigert hij. | Migratie 34 en 35, de functies `backup` en `meldingen-mail`, en de geheimen | Er staat een paar nachten achter elkaar een goede kopie, een kopie is niet te wissen en gaat na drie dagen vanzelf weg, een nacht die we expres laten mislukken geeft een mail, en de herinnering over een open melding komt aan |
 | 4 | **Oefenen:** gegevens op het testproject stukmaken en terugzetten met de bewaarde sleutel | Het terugzetten zelf | Alles is precies gelijk, en een testaccount kan inloggen |
 | 5 | **Echt project**, samen met het privacybeleid (nl + en) | Migratie, functies, geheimen en tekst | De eerste kopie staat er, je sleutel past erop, en de Security Advisor meldt niets nieuws |
 | 6 | **Docs bijwerken:** het draaiboek met onze eigen kopie erin | — | [terugzetten.md](terugzetten.md) klopt met wat we oefenden, en ARCHITECTURE, GLOSSARY en de stand van de code ook |
@@ -206,7 +207,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 - **Welke tabellen:** alles uit `public` en `intern`, behalve de lijst met reden (`NIET` in `vorm.js`). Uit `auth` alleen wat bij een account hoort en blijft (`AUTH`): de accounts, hoe je inlogt, en inloggen in twee stappen. Kolommen die de database zelf uitrekent, gaan niet mee.
 - **Regio:** Supabase start een functie in de regio die de beller kiest, en anders dicht bij hem. De cron vraagt om Frankfurt (header `x-region: eu-central-1`). Draait de functie ergens anders (`SB_REGION`), dan weigert hij: anders zou iemand die hem vanuit een ander land belt, alle gegevens daar leesbaar in het geheugen zetten. Ligt Frankfurt eruit, dan is er die nacht geen kopie.
 - **Waarschuwen:** via `meldingen-mail` (`backupmail.js`), niet via de backupfunctie zelf. De database kijkt om 07:00, 08:00 en 09:00 UTC of er iets te mailen valt. Een bericht is pas klaar als de maildienst het aanneemt (`backup_bericht_klaar`): tot die tijd komt het elk uur weer, en de dag erna ook. Valt er iets op aan een kopie (veel minder dan de vorige, een andere sleutel, bijna te groot), dan blijft dat dus staan tot het gemaild is. In de mail staan alleen tijd, grootte en aantallen.
-- **Cloudflare:** jurisdictie EU, regel 'weg na 28 dagen' en een wisverbod van 27 dagen (bucket lock); voor de testplek korter. Een API-token 'Object Read & Write' voor alleen die ene plek: de instellingen kan hij niet veranderen. Een datum en een willekeurig stuk in de bestandsnaam.
+- **Cloudflare:** jurisdictie EU, regel 'weg na 28 dagen' en een wisverbod van 27 dagen (bucket lock). Dat is een dag korter, want een wisverbod gaat bij Cloudflare vóór het opruimen. Voor de testplek 3 en 2 dagen; de mails van het testproject rekenen wel met 28. Een API-token 'Object Read & Write' voor alleen die ene plek: de instellingen kan hij niet veranderen. Een datum en een willekeurig stuk in de bestandsnaam.
 - **Geheimen van de functie:** `BACKUP_SLOT` (de openbare sleutel), `BACKUP_ADRES`, `BACKUP_R2_ID` en `BACKUP_R2_GEHEIM`. Ontbreekt er een, dan doet hij niets en staat in het logboek welke.
 - **Sleutel:** `age-keygen` maakt sinds kort een nieuw soort sleutel (`age1pq1…`). Neem die: voor het oude soort (`age1…`) waarschuwt `age` nu al, en in een latere versie werkt het niet meer.
 - **Vaste kopie van `age-encryption`:** het pakket leunt op vijf andere, en daarvan zou Supabase bij elke deploy de nieuwste nemen. Bij versleutelen willen we dat niet. Alles staat daarom als één bestand in `vast/age.js`, gemaakt door `tools/backup-age.mjs`. Het terugzetscript gebruikt dezelfde.
