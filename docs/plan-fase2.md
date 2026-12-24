@@ -59,8 +59,9 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
 7. **Alles wissen:** films, kijkbeurten, lijsten en voorkeuren; niet je profiel, vrienden en chats (`wis_alles` raakt
    de sociale tabellen niet). Account verwijderen wist alles.
 8. **Groepen**, twee soorten (de database kent vanaf het begin `soort`: `vrienden` of `openbaar`):
-   - **Vriendengroepen** (fase 2): maximaal **100 leden** (later eventueel 250; het maximum staat op één plek in de
-     database, verhogen = één kleine migratie, geen app-update). Je voegt alleen je eigen vrienden toe; leden hoeven
+   - **Vriendengroepen** (fase 2): maximaal **250 leden** (eerst 100; op 24 december verhoogd door Laurens, migratie 36). Het
+     maximum staat op één plek in de database (`intern.groep_max()`) en één in de app (`LEDEN_MAX`); `groepen.test.js`
+     bewaakt dat ze gelijk zijn. Je voegt alleen je eigen vrienden toe; leden hoeven
      niet onderling bevriend te zijn en zien elkaars weergavenaam. Geblokkeerde mensen komen nooit samen in een groep.
      Uitnodigen via een link komt later (eigen domein + Apple Developer-account).
      **Klaar in migratie 24 (22 december, op het testproject en het echte project).** Taak bij het bouwen (S8, uit review ronde 2, punt 24): `intern.mijn_berichten` (migratie 13,
@@ -98,8 +99,8 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
   `realtime.send` een seintje zonder tekst naar een privé kanaal, met RLS op `realtime.messages` (zo gebouwd in S7a;
   geen trigger met `broadcast_changes`). Eén kanaal per gebruiker, alleen zolang de app voorop staat (core/levensloop);
   op de achtergrond nemen pushmeldingen het over.
-- Waarom zo zuinig: het gratis plan staat 200 verbindingen tegelijk toe, Pro 500 (10.000 zonder bestedingslimiet);
-  100 berichten per seconde gratis, 500 met Pro (Supabase-documentatie, 11 december).
+- Waarom zo zuinig: het gratis plan staat 200 verbindingen tegelijk en 100 berichten per seconde toe, Pro 10.000 en 2.500
+  (Supabase-documentatie, 24 december). In de prijs van Pro zitten 500 verbindingen tegelijk en 5 miljoen berichten per maand.
 
 ### Tabellen (voorlopig)
 

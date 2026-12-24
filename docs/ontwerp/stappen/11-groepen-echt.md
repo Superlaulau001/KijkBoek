@@ -10,7 +10,7 @@ Zelfde opzet als eerdere migraties: tabellen in schema `intern` zonder policies,
 
 **Tabel.** `intern.gesprekken` krijgt `naam` (1 tot 60 tekens, verplicht bij `groep`, leeg bij `twee`; woordfilter zoals bij een weergavenaam). `rol` en `gedempt` bestaan al.
 
-**Grenzen,** elk op één plek: `intern.groep_max()` geeft 100 leden; 50 groepen die je zelf maakte; lid van hooguit 500.
+**Grenzen,** elk op één plek: `intern.groep_max()` geeft 100 leden (250 sinds migratie 36, 24 december); 50 groepen die je zelf maakte; lid van hooguit 500.
 
 **Nieuwe functies:**
 

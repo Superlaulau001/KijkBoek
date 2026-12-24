@@ -52,7 +52,7 @@
     "geen-beheerder": "Alleen een beheerder van de groep kan dit.",
     "naam": "Deze naam kan niet. Kies een andere.",
     "leeg": "Kies minstens één vriend.",
-    "vol": "In een groep passen 100 mensen.",
+    "vol": "In een groep passen {n} mensen.",
     "te-veel-groepen": "Je hebt het hoogste aantal groepen bereikt.",
     "te-veel-vandaag": "Je hebt vandaag al heel veel aan groepen veranderd. Probeer het morgen weer.",
     "niet-samen": "Deze mensen kunnen niet samen in een groep.",

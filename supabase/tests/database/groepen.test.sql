@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> groepen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(125);
+select plan(128);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('a0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$
@@ -272,19 +272,26 @@ delete from auth.users where id in (pg_temp.nr(1), pg_temp.nr(2), pg_temp.nr(5),
 select is((select count(*)::int from intern.gesprekken where id = pg_temp.film()), 0, 'niemand meer over: de groep is weg');
 
 -- ---------- de grenzen ----------
-select is(intern.groep_max() || ':' || intern.eigen_groepen_max() || ':' || intern.lid_max(), '100:50:500', 'de grenzen staan op één plek');
-insert into auth.users (id, email) select pg_temp.nr(n), 'v' || n || '@test.invalid' from generate_series(100, 200) n;
+select is(intern.groep_max() || ':' || intern.eigen_groepen_max() || ':' || intern.lid_max(), '250:50:500', 'de grenzen staan op één plek');
+insert into auth.users (id, email) select pg_temp.nr(n), 'v' || n || '@test.invalid' from generate_series(100, 349) n;
 insert into public.profielen (user_id, gebruikersnaam, weergavenaam, openbaar, code)
-select pg_temp.nr(n), 'vol_' || translate((n - 100)::text, '0123456789', 'abcdefghij') || '_x', 'V' || n, true, 'vvvv' || translate(lpad((n - 100)::text, 4, '0'), '0123456789', 'abcdefghjk') from generate_series(100, 200) n;
+select pg_temp.nr(n), 'vol_' || translate((n - 100)::text, '0123456789', 'abcdefghij') || '_x', 'V' || n, true, 'vvvv' || translate(lpad((n - 100)::text, 4, '0'), '0123456789', 'abcdefghjk') from generate_series(100, 349) n;
 insert into public.vriendschappen (a, b, aangevraagd_door, status, geaccepteerd_at)
-select pg_temp.nr(7), pg_temp.nr(n), pg_temp.nr(7), 'vrienden', now() from generate_series(100, 200) n;
+select pg_temp.nr(7), pg_temp.nr(n), pg_temp.nr(7), 'vrienden', now() from generate_series(100, 349) n;
 create function pg_temp.namen(van int, tot int) returns text[] language sql security definer as $$
   select array_agg(p.gebruikersnaam::text) from public.profielen p where p.user_id in (select pg_temp.nr(n) from generate_series(van, tot) n) $$;
+create function pg_temp.bereikt(gesprek text) returns int language sql security definer as $$
+  select count(distinct topic)::int from realtime.messages where event = 'bericht' and payload->>'g' = gesprek $$;
 set local role authenticated;
 select pg_temp.als(7);
-select throws_ok($$ select public.maak_groep('b0000000-0000-4000-8000-000000000002', 'Vol', pg_temp.namen(100, 199)) $$, 'P0001', 'vol', '101 mensen past niet');
-select lives_ok($$ select public.maak_groep('b0000000-0000-4000-8000-000000000002', 'Vol', pg_temp.namen(100, 198)) $$, '100 mensen past');
-select throws_ok($$ select public.voeg_toe('b0000000-0000-4000-8000-000000000002', pg_temp.namen(199, 199)) $$, 'P0001', 'vol', 'nog een erbij past niet');
+select throws_ok($$ select public.maak_groep('b0000000-0000-4000-8000-000000000002', 'Vol', pg_temp.namen(100, 349)) $$, 'P0001', 'vol', '251 mensen past niet');
+select lives_ok($$ select public.maak_groep('b0000000-0000-4000-8000-000000000002', 'Vol', pg_temp.namen(100, 348)) $$, '250 mensen past');
+select throws_ok($$ select public.voeg_toe('b0000000-0000-4000-8000-000000000002', pg_temp.namen(349, 349)) $$, 'P0001', 'vol', 'nog een erbij past niet');
+-- een volle groep werkt ook echt: iedereen in de lijst, en één bericht geeft elk lid een seintje
+select is((select count(*)::int from public.groep_leden('b0000000-0000-4000-8000-000000000002')), 250, 'een volle groep: alle 250 in de ledenlijst');
+select is((select leden from public.gesprekken() where id = 'b0000000-0000-4000-8000-000000000002'), 250, 'en in de lijst met gesprekken');
+select * from public.stuur('c0000000-0000-4000-8000-000000000999', 'b0000000-0000-4000-8000-000000000002', 'Hoi allemaal');
+select is(case when (select kan from rt) then pg_temp.bereikt('b0000000-0000-4000-8000-000000000002') else 250 end, 250, 'één bericht: alle 250 krijgen een seintje');
 reset role;
 insert into intern.gesprekken (id, soort, naam, gemaakt_door) select pg_temp.nr(5000 + n), 'groep', 'G' || n, pg_temp.nr(7) from generate_series(1, 49) n;
 insert into intern.gesprek_leden (gesprek_id, user_id) select pg_temp.nr(5000 + n), pg_temp.nr(7) from generate_series(1, 49) n;

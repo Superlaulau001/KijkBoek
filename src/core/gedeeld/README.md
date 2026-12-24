@@ -13,8 +13,8 @@ is niet live, dus die naam klopte niet.)
 | Verbinding | Geen vaste verbinding | **Eén kanaal per gebruiker** (niet per chat), alleen zolang de app voorop staat: aan/uit via `core/levensloop.js` (`opVoorgrond`/`opAchtergrond`). Op de achtergrond nemen pushmeldingen het over |
 | Offline | Laatst opgehaalde stand tonen (leescache), met 'geen internet' | Een bericht dat nog niet verstuurd is, blijft zichtbaar als 'wordt verstuurd' en gaat mee zodra het internet terugkomt (`opOnline`) |
 
-Waarom zo zuinig met live: gelijktijdige verbindingen zijn de eerste limiet (Supabase Free 200, Pro 500; berichten
-per seconde 100 / 500). Zie `docs/plan-fase2.md` ('Ontwerp').
+Waarom zo zuinig met live: gelijktijdige verbindingen zijn de eerste limiet (Supabase Free 200, Pro 10.000; berichten
+per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
 
 ## Afspraken
 

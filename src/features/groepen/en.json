@@ -52,7 +52,7 @@
     "geen-beheerder": "Only a group admin can do this.",
     "naam": "This name isn't possible. Pick another one.",
     "leeg": "Pick at least one friend.",
-    "vol": "A group fits 100 people.",
+    "vol": "A group fits {n} people.",
     "te-veel-groepen": "You have reached the maximum number of groups.",
     "te-veel-vandaag": "You already changed a lot in groups today. Try again tomorrow.",
     "niet-samen": "These people can't be in a group together.",

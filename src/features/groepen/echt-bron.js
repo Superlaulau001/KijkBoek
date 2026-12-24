@@ -107,7 +107,7 @@ export function groep(id) {
   const s = C.gesprekkenStand(), x = rijen().find(r => r.id === id), g = van(id), niets = { groep: null, zaal: [], items: [], meer: false };
   if (g.weg || (s.stand === 'ok' && !x && !g.laadt)) return { stand: 'weg', ...niets };
   if (!x || !g.leden) return { stand: !g.laadt && (g.fout || s.stand === 'fout') ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
-  const zaal = zaalVan(g.leden.map(lid), p => { const a = g.zaal?.find(z => doener(g, z).id === p.id); return a ? item(g, a) : null });
+  const films = new Map(g.zaal?.map(a => item(g, a)).map(a => [a.wie.id, a])), zaal = zaalVan(g.leden.map(lid), p => films.get(p.id));   // één keer opzoeken: er kunnen 250 mensen in zitten
   return { stand: 'ok', groep: groepVan(x), zaal, items: itemsVan(g), meer: g.meer };
 }
 /** De rij van een groep in de lijst met gesprekken; het laatste bericht is van wie de server zegt. */

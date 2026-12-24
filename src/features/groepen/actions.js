@@ -11,7 +11,7 @@ import { zetNieuweGroep } from './nieuw-screen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
-const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f)) };
+const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
 
 // In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen (niet terwijl je een naam typt).
 opWijziging(wat => {

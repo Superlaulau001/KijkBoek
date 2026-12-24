@@ -10,7 +10,8 @@ export const zaalVan = (leden, laatsteVan) => leden
   .map(wie => { const prive = !!wie.prive && !wie.jij; return { wie, prive, film: prive ? null : laatsteVan(wie) || null } })
   .sort((a, b) => rang(a) - rang(b) || (b.film?.moment || 0) - (a.film?.moment || 0) || a.wie.naam.localeCompare(b.wie.naam));
 
-export const PER_RIJ = 5, RIJEN_IN_BEELD = 3, NAAM_MAX = 60, LEDEN_MAX = 100;
+/** LEDEN_MAX: hetzelfde getal als intern.groep_max() op de server (groepen.test.js bewaakt dat). */
+export const PER_RIJ = 5, RIJEN_IN_BEELD = 3, NAAM_MAX = 60, LEDEN_MAX = 250;
 const STOEL = 114, STAP = 72, BOVEN = 24, ONDER = 18;
 /** Stoelen in volle rijen van vijf: na de laatste persoon de plus-stoel, dan lege tot de rij vol is. → [[Stoel | 'plus' | null]] */
 export function zaalRijen(stoelen) {

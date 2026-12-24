@@ -39,7 +39,7 @@ Hetzelfde venster `gesprek`, met drie verschillen:
 
 ## Nieuwe groep
 
-Venster `nieuweGroep` met tabbalk. Naam (1 tot 60 tekens), daaronder een zaaltje waarin jij al zit en waar elke gekozen vriend aanschuift, dan "Wie mag erbij?" met al je vrienden en een vinkje. "Maken" werkt pas met een naam en minstens één ander, en opent daarna de groep. Tot 100 leden. Kom je via de plus-stoel, dan is het hetzelfde scherm zonder naamveld ("Wie mag erbij?", knop "Toevoegen"), zonder wie er al in zit.
+Venster `nieuweGroep` met tabbalk. Naam (1 tot 60 tekens), daaronder een zaaltje waarin jij al zit en waar elke gekozen vriend aanschuift, dan "Wie mag erbij?" met al je vrienden en een vinkje. "Maken" werkt pas met een naam en minstens één ander, en opent daarna de groep. Tot 250 leden (`LEDEN_MAX`). Kom je via de plus-stoel, dan is het hetzelfde scherm zonder naamveld ("Wie mag erbij?", knop "Toevoegen"), zonder wie er al in zit.
 
 ## Groepsmenu
 
