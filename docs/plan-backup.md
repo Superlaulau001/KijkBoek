@@ -4,7 +4,7 @@
 
 **Waarom:** het gratis pakket van Supabase maakt geen backups. Gaat er nu iets stuk, dan is er niets om terug te zetten. Films en cijfers staan ook nog op ieders telefoon. Accounts, profielen, vriendschappen, chats en groepen staan alléén op de server.
 
-**Al besloten:** Laurens koos op 24 december voor een eigen kopie, elke nacht, gratis ([grote-controle.md](grote-controle.md), keuze 10), en om hem door Supabase te laten maken in plaats van door GitHub. Hij moet er zijn vóór de eerste andere tester. Bij de lancering komt Supabase Pro erbij, dat zelf ook backups maakt.
+**Al besloten:** Laurens koos op 24 december voor een eigen kopie, elke nacht, gratis ([grote-controle.md](grote-controle.md), keuze 10), en om hem door Supabase te laten maken in plaats van door GitHub. Hij moet er zijn vóór de eerste andere tester. Bij de lancering komt Supabase Pro erbij, dat zelf ook backups maakt: zie 'Straks met Supabase Pro'.
 
 ## In het kort
 
@@ -140,11 +140,26 @@ De belofte dat de gegevens van een verwijderd account binnen 30 dagen ook uit de
 - **Met 200 mensen** die elk 300 films hebben: ongeveer 7 MB per nacht, en 0,2 GB voor alle nachten samen.
 - **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen. Op de Mac kost een kopie van 200 mensen 0,3 seconde; op het testproject meten we het na. Vanaf 8 MB komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
 
+## Straks met Supabase Pro
+
+Bij de lancering gaat het echte project naar Supabase Pro. Dan maakt Supabase zelf ook elke dag een backup. Tot die tijd is onze kopie de enige.
+
+| | Backup van Supabase Pro | Onze kopie |
+| --- | --- | --- |
+| Hoe ver terug? | 7 dagen | 28 dagen |
+| Alles terugzetten | Met een knop in het dashboard | Met ons script |
+| Een stukje terughalen | Via een tijdelijk tweede project | Met `ernaast` |
+| Het hele project is weg | Dan is deze ook weg | Staat nog bij Cloudflare |
+
+- **We houden ze allebei.** Is alles stuk, dan nemen we eerst de knop van Supabase. Onze kopie is er voor een stukje, voor een fout van meer dan een week geleden, en voor als het project weg is.
+- **Er hoeft niets omgebouwd te worden.** Ook met Pro mag een functie maar 2 seconden rekenen, dus de grens hierboven blijft gelden. Zette je eerst met de knop een oudere stand terug, dan kent de server onze nieuwere kopieën niet meer. Ons script vraagt dan om `--toch`.
+- **Kijk na de overstap één keer** of er bij **Database → Backups** elke dag een nieuwe bij komt.
+
 ## Wat jij doet
 
 Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
-1. Bij Cloudflare de opslag (R2) aanzetten en er twee plekken maken: één voor het echte project en één voor het testproject. Kies bij allebei **EU**: dat kan daarna niet meer anders.
+1. Bij Cloudflare de opslag (R2) aanzetten en er twee plekken maken: `fillem-backup` voor het echte project en `fillem-backup-test` voor het testproject. Kies bij allebei onder **Location** voor **Specify jurisdiction** en dan de EU. Een gebied uit de gewone lijst is alleen een voorkeur, en je kunt het daarna niet meer veranderen.
 2. Twee kleine programma's installeren met Homebrew (`age` en `libpq`), de sleutel maken en hem opbergen.
 3. Samen het terugzetten oefenen op het testproject.
 4. Nakijken of je sleutel past op de eerste kopie van het échte project. Het testproject heeft zijn eigen instellingen, dus een geslaagde oefening zegt daar niets over.
