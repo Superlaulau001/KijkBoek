@@ -24,6 +24,9 @@ export const SEIN = { bundelMs: 400 };
 let bijGroep = () => {};
 /** Wat er moet gebeuren als er iets aan een groep verandert (vrienden/echt-bron.js). */
 export const opGroep = fn => { bijGroep = fn };
+let bijQuiz = () => {};
+/** Wat er moet gebeuren als de filmquiz verzet of afgezegd is (quiz/index.js). */
+export const opQuizSein = fn => { bijQuiz = fn };
 
 // ---------- de lijst met gesprekken ----------
 /** → {stand: 'laden' | 'fout' | 'ok', lijst, fout} */
@@ -182,8 +185,9 @@ export const startLive = ({ open }) => zetLiveAan({
   opVerbonden: () => { if (chatAan()) { werkBij(open()); verstuurWachtende() } }
 });
 
-/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep', gesprek, volgnr}. */
+/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
+  if (soort === 'quiz') return bijQuiz(id);
   const g = stand().g.get(id);
   if ((soort === 'verwijderd' || soort === 'verborgen') && g) {
     const b = g.berichten.find(x => x.volgnr === volgnr);

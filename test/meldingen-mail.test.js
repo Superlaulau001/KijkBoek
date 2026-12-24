@@ -29,13 +29,14 @@ function nepAdmin({ meldingen = [], gebruiker = { id: 'acc-1' } } = {}) {
       }
       if (naam === 'meldingen_herinnering_vrijgeven') { stand.herinnering = null; for (const m of open) if (args.ids.includes(m.id)) m.gemaild = false; return { data: args.ids.length, error: null } }
       if (naam === 'backup_bericht_claim') return { data: null, error: null };   // niets over de backup (test/backup-mail.test.js)
+      if (naam === 'quiz_mail_claim') return { data: [], error: null };          // en niets over de quiz (test/quizmail.test.js)
       if (naam === 'zet_project_url') { stand.url = args.url; return { data: null, error: null } }
       return { data: null, error: { message: 'onbekend' } };
     }
   };
 }
 function nepBrevo(ok = true) { const mails = []; return { mails, stuur: async (url, o) => { mails.push({ url, ...o, body: JSON.parse(o.body) }); return { ok, status: ok ? 201 : 500 } } } }
-const verzoek = (kop = 'Bearer token') => new Request('https://x.supabase.co/functions/v1/meldingen-mail', { method: 'POST', headers: kop ? { Authorization: kop } : {} });
+const verzoek = (kop = 'Bearer token', body) => new Request('https://x.supabase.co/functions/v1/meldingen-mail', { method: 'POST', body, headers: kop ? { Authorization: kop } : {} });
 const M = [{ id: 'm1', soort: 'review', reden: 'haat' }, { id: 'm2', soort: 'review', reden: 'spam' }, { id: 'm3', soort: 'bericht', reden: 'anders' }];
 
 test('nieuwe meldingen: één mail, in één stap geclaimd', async () => {
@@ -159,4 +160,26 @@ test('het eigen adres: één keer per instantie in de database (voor de cron)', 
   assert.equal(admin.stand.url, 'https://voorbeeld.supabase.co');
   assert.equal(admin.log.filter(([n]) => n === 'zet_project_url').length, 1);
   assert.equal(maakHerinnering([M[0]]).onderwerp, 'de app: nog 1 open melding');
+});
+
+test('zonder sessie zegt de body waar het over gaat: alleen {"quiz": true} is de quiz, al het andere de ochtendtaak', async () => {
+  const anders = [undefined, '', '{"herinnering": true}', '{}', 'null', '[]', '7', '"quiz"', 'geen json', '{"quiz": true', '{"quiz": "true"}', '{"quiz": 1}', '{"quiz": false}'];
+  for (const body of anders) {
+    const admin = nepAdmin({ meldingen: M }), b = nepBrevo(), r = await mailMeldingen(verzoek(null, body), { admin, cfg: CFG, stuur: b.stuur });
+    assert.deepEqual([r.status, await r.json()], [200, { ok: true, n: 3, herinnering: true }], String(body)); assert.equal(b.mails.length, 1);
+    assert.deepEqual(admin.log.map(([n]) => n).sort(), ['backup_bericht_claim', 'meldingen_herinnering_claim'], 'niets over de quiz: ' + body);
+  }
+  const admin = nepAdmin({ meldingen: M }), b = nepBrevo(), r = await mailMeldingen(verzoek(null, '{"quiz": true}'), { admin, cfg: CFG, stuur: b.stuur });
+  assert.deepEqual([r.status, await r.json()], [200, { ok: true, n: 0 }]);
+  assert.deepEqual(admin.log, [['quiz_mail_claim', undefined]], 'geen herinnering en niets over de backup: die zijn er alleen \'s ochtends');
+  assert.equal(b.mails.length, 0); assert.ok(admin.open.every(m => !m.gemaild));
+});
+
+test('met sessie is het altijd de app, na een melding: {"quiz": true} erin verandert niets', async () => {
+  const admin = nepAdmin({ meldingen: M }), b = nepBrevo(), r = await mailMeldingen(verzoek('Bearer token', '{"quiz": true}'), { admin, cfg: CFG, stuur: b.stuur });
+  assert.deepEqual([r.status, await r.json()], [200, { ok: true, n: 3 }]); assert.equal(b.mails[0].body.subject, 'TestApp: 3 nieuwe meldingen');
+  assert.deepEqual(admin.log.map(([n]) => n), ['getUser', 'meldingen_claim']);
+  const zonder = nepAdmin({ gebruiker: null });
+  assert.equal((await mailMeldingen(verzoek('Bearer verlopen', '{"quiz": true}'), { admin: zonder, cfg: CFG, stuur: b.stuur })).status, 401);
+  assert.deepEqual(zonder.log.map(([n]) => n), ['getUser'], 'met een verlopen sessie gebeurt er niets, ook de quiz niet');
 });

@@ -12,6 +12,13 @@ export function weekVan(stand, nu) {
   return nieuw ? { ...NIEUW, ...nieuw } : stand.quiz;
 }
 
+/** Verandert dit, dan ziet een scherm er anders uit: tijd om opnieuw te tekenen (leven.js). */
+export function plekInWeek(s, nu) {
+  if (s.stand !== 'ok') return s.stand;
+  const q = weekVan(s, nu), binnen = !!q && nu >= q.startOp - ZAAL_OPEN && nu < eindVan(q);
+  return `${q?.id} ${q && faseVan(q, nu)} ${binnen}`;
+}
+
 /** Waarom je je voor deze week niet kunt opgeven, of null als het kan. De volgorde is die van de server (quiz_meedoen, migratie 41). */
 export function waaromNiet(stand, q, gezien) {
   const m = stand.mij;

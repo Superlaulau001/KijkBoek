@@ -6,6 +6,7 @@ import { avatar } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
 import { breedBeeld } from '../film/parts.js';
 import { teller } from '../chat/lijst-screen.js';
+import { quizKaart } from '../quiz/kaart-screen.js';
 import { bron } from '../vrienden/bron.js';
 import { standHtml } from '../vrienden/stand.js';
 
@@ -26,6 +27,6 @@ const kaart = g => `<li><button class="gkaart" data-groep="${esc(g.id)}">${zaalt
 export function groepenDeel() {
   const s = bron().groepen();
   const nieuw = `<button class="gnieuw" data-act="nieuweGroep">${svg('groepplus', 2)}<span>${tk('nieuw')}</span></button>`;
-  return standHtml(s, f => tk('fout.' + f), 'groepenOpnieuw')
-    || (s.lijst.length ? `<ul class="gkaarten">${s.lijst.map(kaart).join('')}</ul>${nieuw}` : `<div class="gleeg">${zaaltje([], null, STOELEN)}<p><b>${tk('geen')}</b></p></div>${nieuw}`);
+  return quizKaart() + (standHtml(s, f => tk('fout.' + f), 'groepenOpnieuw')
+    || (s.lijst.length ? `<ul class="gkaarten">${s.lijst.map(kaart).join('')}</ul>${nieuw}` : `<div class="gleeg">${zaaltje([], null, STOELEN)}<p><b>${tk('geen')}</b></p></div>${nieuw}`));
 }
