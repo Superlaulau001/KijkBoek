@@ -91,7 +91,7 @@ for (const t of TABELLEN) {
     ['maak_groep', { id: uuid(), naam: 'x', leden: [] }], ['mijn_groepen', {}], ['groep_leden', { gesprek: uuid() }], ['groep_zaal', { gesprek: uuid() }],
     ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }],
     ['backup_claim', {}], ['backup_klaar', { claim: uuid(), gegevens: {} }], ['backup_mislukt', { claim: uuid(), code: 'lezen' }],
-    ['backup_bericht_claim', {}], ['backup_bericht_vrijgeven', { soort: 'mis' }]]) {
+    ['backup_bericht_claim', {}], ['backup_bericht_klaar', { soort: 'maand', nacht: '2026-12-24' }]]) {
     const r = await anon.rpc(fn, args);
     check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–34 staat nog niet op de server)' : ''));
   }
