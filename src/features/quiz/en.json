@@ -26,6 +26,38 @@
     "opgevenUitleg": "You can sign up until {k}. Places are limited.",
     "klaar": "Open the file to add it to your calendar."
   },
+  "spel": {
+    "sluiten": "Close",
+    "begint": "The quiz starts in",
+    "oefenBegint": "The first question starts in",
+    "blijf": "Stay in the app. If you leave during a question, that one doesn't count.",
+    "nr": "Question {nr} of {n}",
+    "punten": { "one": "{n} point", "other": "{n} points" },
+    "erbij": "+ {n} points",
+    "volgende": "Question {nr} starts in {s}",
+    "laatste": "Your points are coming up.",
+    "weg": "You left for a moment. This question doesn't count.",
+    "mislukt": "Your answer didn't arrive in time.",
+    "geschrapt": "This question doesn't count for anyone.",
+    "storing": "The connection is unstable. We're trying again.",
+    "wegVraag": "If you leave now, this question doesn't count.",
+    "blijven": "Stay",
+    "tochWeg": "Leave anyway",
+    "jouw": "your answer",
+    "goed": "correct",
+    "goedVan": "{n} of {van} questions correct",
+    "uitslag": "{w} the top 5 will be in the group.",
+    "naarChat": "Go to the chat",
+    "oefenKlaar": "That's how it works. This one didn't count.",
+    "nogEens": "Try again",
+    "klaar": "Done",
+    "stop": {
+      "afgezegd": "There is no quiz this week.",
+      "uitgesloten": "You are no longer taking part in this quiz.",
+      "verzet": "The quiz has been moved to {w}.",
+      "niet-gevonden": "This quiz no longer exists."
+    }
+  },
   "genre": {
     "sciencefiction": "science fiction", "horror": "horror", "komedie": "comedy", "thriller": "thriller", "animatie": "animation", "misdaad": "crime",
     "fantasy": "fantasy", "drama": "drama", "actie": "action", "romantiek": "romance", "avontuur": "adventure", "oorlog": "war", "mysterie": "mystery",

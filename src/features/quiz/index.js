@@ -24,10 +24,11 @@ import { herinnerBlok } from './herinner-screen.js';
 import { begin } from './leven.js';
 import { beeldVan } from './logic.js';
 import { drawQuiz } from './pagina-screen.js';
+import { blijf, kies, openOefenen, openSpel, sluitSpel, vraagSluiten } from './spelen.js';
 import './style.css';
 
 addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');
-bijUitloggen(() => { vergeet(); herinner.vergeet() });
+bijUitloggen(() => { sluitSpel(); vergeet(); herinner.vergeet() });
 registerSheet('quiz', drawQuiz, { account: 'vrienden', pad: 'quiz', van: () => (quizAan() ? { k: 'quiz' } : null), weg: () => !quizAan(), onder: ['sociaal', 'groepen'], titel: () => t('quiz.naam') });
 registerSheetRefresh('quiz', keepTop);
 const open = () => { if (quizAan() && topS()?.k !== 'quiz') show({ k: 'quiz' }) };
@@ -44,6 +45,13 @@ registerActions({
   /** De quizpagina openen: van de kaart, uit de groepschat, of uit het voorbeeld. */
   quiz: open,
   quizOpnieuw() { bron().kijk({ opnieuw: true }) },
+  /** Naar binnen, vanaf een kwartier voor de start. */
+  quizSpeel() { const b = beeldVan(bron().stand(), bron().nu()); if (b.zaal) openSpel(b.q) },
+  quizOefen() { sluitSpel(); openOefenen() },
+  quizSluit: vraagSluiten,
+  quizBlijf: blijf,
+  /** Van je punten naar het gesprek van de groep. */
+  quizChat() { const b = beeldVan(bron().stand(), bron().nu()); sluitSpel(); if (b.q?.gesprek) show({ k: 'gesprek', id: b.q.gesprek }) },
   quizRegels() { toonPagina('spelregels', t('quiz.regels')); genavigeerd() },
   /** 'Herinner me elke week' op de quizpagina, in de iOS-app. */
   quizHerinner: () => zetHerinner('opgeven', !herinner.staat().opgeven),
@@ -54,7 +62,7 @@ registerActions({
     bewaarBestand(new Blob([agendaTekst(a, { adres })], { type: 'text/calendar;charset=utf-8' }), 'filmquiz.ics'); toast(t('quiz.agenda.klaar'));
   }
 }, { account: 'vrienden' });
-registerAttrs({ quizMeld: (b, e, wat) => zetHerinner(wat, !herinner.staat()[wat]) }, { account: 'vrienden' });
+registerAttrs({ quizKies: (b, e, nr) => kies(+nr), quizMeld: (b, e, wat) => zetHerinner(wat, !herinner.staat()[wat]) }, { account: 'vrienden' });
 registerSettingsPart('acties', herinnerBlok);
 begin();
 opWijziging(herinner.bij);

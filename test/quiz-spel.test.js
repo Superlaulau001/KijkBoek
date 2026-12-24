@@ -11,9 +11,9 @@ function opstelling({ stuk = {}, zicht = () => true, start = 1000 } = {}) {
   mock.timers.reset(); mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU });
   const quiz = { startOp: NU + start, aantal: 3 }, echt = maakLokaal({ quiz, vragen: VRAGEN }), log = [], bron = { nu: Date.now };
   for (const soort of ['vraag', 'antwoord', 'uitkomst']) bron[soort] = async (nr, wat) => { log.push([soort, nr, Date.now() - quiz.startOp]); return stuk[soort] ? { fout: stuk[soort] } : echt[soort](nr, wat) };
-  let n = 0; const spel = maakSpel({ quiz, bron, bij: () => n++, zichtbaar: zicht, toeval: () => 0.5 });
+  let n = 0, anders = 0; const spel = maakSpel({ quiz, bron, bij: () => n++, anders: () => anders++, zichtbaar: zicht, toeval: () => 0.5 });
   const door = async ms => { for (let i = 0; i < ms; i += 50) { mock.timers.tick(50); await new Promise(r => setImmediate(r)) } };
-  return { quiz, spel, s: spel.s, echt, log, door, stuk, keer: () => n };
+  return { quiz, spel, s: spel.s, echt, log, door, stuk, keer: () => n, anders: () => anders };
 }
 
 test('wachten, vraag, kiezen, uitkomst, volgende vraag, en klaar', async () => {
@@ -76,6 +76,17 @@ test('uit de quiz gehaald, of afgezegd: hij stopt en zegt waarom', async () => {
 });
 test('verzet terwijl je wacht: hij begint op de nieuwe tijd', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(500); o.spel.kijk({ startOp: NU + 60_000, aantal: 3 }); await o.door(2000); assert.equal(o.s.deel, 'voor'); assert.equal(o.log.length, 0);
+});
+test('verzet terwijl de quiz al bezig was: alles begint schoon opnieuw, ook bij vraag 1', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(10_500); assert.ok(o.s.totaal > 100);
+  const p = opstelling(); p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(100); assert.deepEqual([p.s.nr, p.s.keuze, p.s.vast], [1, 1, true]);
+  for (const x of [o, p]) x.nieuw = { startOp: Date.now() + 5000, aantal: 3 };
+  p.spel.kijk(p.nieuw); assert.deepEqual([p.s.deel, p.s.nr, p.s.vraag, p.s.keuze, p.s.vast, p.s.totaal], ['voor', 1, null, null, false, 0]);
+  p.echt.gegeven.clear(); const wacht = p.log.length; await p.door(3000); assert.equal(p.log.length, wacht, 'tot de nieuwe start vraagt hij niets');
+});
+test('de server zegt steeds dat het niet de goede tijd is: tijden ophalen, en steeds minder vaak vragen', async () => {
+  const o = opstelling({ stuk: { vraag: 'te-vroeg' } }); o.spel.begin(); await o.door(9500);
+  assert.equal(o.anders(), 1, 'één keer, niet bij elk antwoord'); assert.ok(o.log.length <= 11, 'niet elke tel: ' + o.log.length); assert.equal(o.s.storing, false);
 });
 test('gestopt is gestopt: een antwoord dat nog onderweg was verandert niets meer', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(2000); o.spel.kies(1); o.spel.stop(); const n = o.keer(); await o.door(5000); assert.equal(o.keer(), n);

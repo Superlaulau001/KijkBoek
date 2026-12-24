@@ -19,6 +19,9 @@ export const FEEDBACK = {
   'mascotte-landing': { haptic: 'licht' },   // landing na de sprong bij juichen
   'mascotte-klapje': { haptic: 'selectie' }, // de mini-klapjes bij juichen
   'maatje-gekozen': { haptic: 'selectie' },  // ander maatje gekozen in Instellingen
+  'quiz-gekozen': { haptic: 'selectie' },    // filmquiz: je antwoord staat vast
+  'quiz-vraag': { haptic: 'licht' },         // een nieuwe vraag: ook te voelen als je even niet kijkt
+  'quiz-goed': { haptic: 'gelukt' }, 'quiz-fout': { haptic: 'middel' },
   'zaal-stoel': { haptic: 'selectie' },      // stoel gekozen in de zaal van een groep
   'gestemd': { haptic: 'selectie' },         // stem in een groep
   'ingelogd': { haptic: 'gelukt' },          // inlogpoort: ingelogd of account bevestigd

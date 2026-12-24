@@ -26,6 +26,38 @@
     "opgevenUitleg": "Dat kan tot {k}. Vol is vol.",
     "klaar": "Open het bestand om het in je agenda te zetten."
   },
+  "spel": {
+    "sluiten": "Sluiten",
+    "begint": "De quiz begint over",
+    "oefenBegint": "De eerste vraag begint over",
+    "blijf": "Blijf in de app. Ga je tijdens een vraag weg, dan telt die niet.",
+    "nr": "Vraag {nr} van {n}",
+    "punten": { "one": "{n} punt", "other": "{n} punten" },
+    "erbij": "+ {n} punten",
+    "volgende": "Vraag {nr} begint over {s}",
+    "laatste": "Je punten komen zo.",
+    "weg": "Je was even weg. Deze vraag telt niet.",
+    "mislukt": "Je antwoord kwam niet op tijd aan.",
+    "geschrapt": "Deze vraag telt voor niemand mee.",
+    "storing": "Het internet hapert. We proberen het opnieuw.",
+    "wegVraag": "Ga je nu weg, dan telt deze vraag niet.",
+    "blijven": "Blijf",
+    "tochWeg": "Toch weg",
+    "jouw": "jouw antwoord",
+    "goed": "goed",
+    "goedVan": "{n} van de {van} vragen goed",
+    "uitslag": "{w} staat de top 5 in de groep.",
+    "naarChat": "Naar de chat",
+    "oefenKlaar": "Zo werkt het. Dit telde niet mee.",
+    "nogEens": "Nog een keer",
+    "klaar": "Klaar",
+    "stop": {
+      "afgezegd": "Deze week gaat de quiz niet door.",
+      "uitgesloten": "Je doet niet meer mee aan deze quiz.",
+      "verzet": "De quiz is verzet naar {w}.",
+      "niet-gevonden": "Deze quiz is er niet meer."
+    }
+  },
   "genre": {
     "sciencefiction": "sciencefiction", "horror": "horror", "komedie": "komedie", "thriller": "thriller", "animatie": "animatie", "misdaad": "misdaad",
     "fantasy": "fantasy", "drama": "drama", "actie": "actie", "romantiek": "romantiek", "avontuur": "avontuur", "oorlog": "oorlog", "mysterie": "mysterie",
