@@ -1,10 +1,11 @@
 // Het kaartje van de winnaar: wat de knoppen doen.
-import { $ } from '../../core/dom.js';
+import { $, focusKnop } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
-import { eenKeer, registerActions, registerAttrs } from '../../core/actions.js';
-import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
+import { BEDENKTIJD, eenKeer, registerActions, registerAttrs } from '../../core/actions.js';
+import { back, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { metMuis } from '../../core/groot.js';
+import { t } from '../../core/i18n/index.js';
 import { toast } from '../../core/toast.js';
 import { zodraLos } from '../../core/vinger.js';
 import { bewaar, bladWeer, openKaartjes, sluitKaartjes } from './bekijk.js';
@@ -13,9 +14,11 @@ import { drawFilms, zetFilms } from './film-screen.js';
 import { haalLijst, weerFilms, zoek, zorg } from './filmkeuze.js';
 import { drawKaartje, toonMis, zetFormulier } from './formulier-screen.js';
 import { KLAAR, foutTekst } from './fouten.js';
-import { hertekenen, houdBij, kaartStand } from './logic.js';
+import { TE_VROEG, hertekenen, houdBij, kaartStand } from './logic.js';
 
 const open = k => { const d = topS(); return d?.k === k ? d : null };
+/** Idem, maar pas als het er al even staat. Een dubbele tik komt anders ook neer op wat er net in beeld kwam: op een film, of op 'Verstuur'. */
+const bekeken = (k, ms = TE_VROEG) => { const d = open(k); return d && performance.now() - d.op >= ms ? d : null };
 const tekenFilms = () => { const d = open('quizFilm'); if (d) zetFilms(d) };
 /** Er kwam iets binnen: niet tekenen onder een vinger. */
 const bijFilms = () => zodraLos(tekenFilms);
@@ -24,36 +27,41 @@ const bijDag = () => { const d = open('quizKaartje'); if (d) zetFormulier(d) };
 registerSheet('quizKaartje', drawKaartje); registerSheetRefresh('quizKaartje', zetFormulier);
 registerSheet('quizFilm', drawFilms); registerSheetRefresh('quizFilm', d => { zorg(d, bijFilms); zetFilms(d) });
 
-/** Iets ingevuld: het formulier bijwerken. Wat er misging bij het versturen geldt dan niet meer. */
-function vul(wat) { const d = open('quizKaartje'); if (!d) return; zetIn(d.id, wat); d.fout = null; zetFormulier(d) }
+/** Iets ingevuld: het formulier bijwerken. */
+function vul(wat) { const d = open('quizKaartje'); if (!d) return; zetIn(d.id, wat); zetFormulier(d) }
 
 async function stuur() {
-  const d = open('quizKaartje'), s = d && kaartStand(d.id); if (s?.stand !== 'invullen') return;
-  d.fout = null; if (mist(conceptVan(d.id), s.prijs)) { d.zeg = true; feedback('fout'); zetFormulier(d); return toonMis() }
-  document.activeElement?.blur?.(); d.bezig = true; zetFormulier(d);
-  const r = await verstuur(d.id), nog = topS() === d; d.bezig = false;   // nog: het formulier staat nog open
-  if (r.ok) { if (nog) { feedback('mijlpaal'); back() } return hertekenen() }
-  if (!nog) return;
-  feedback('fout'); if (KLAAR.includes(r.fout)) { toast(foutTekst(r.fout)); return back() }
-  d.fout = r.fout; zetFormulier(d);
+  const d = bekeken('quizKaartje', BEDENKTIJD), s = d && kaartStand(d.id); if (s?.stand !== 'invullen') return;
+  if (mist(conceptVan(d.id), s.prijs)) { d.zeg = true; feedback('fout'); zetFormulier(d); return toonMis() }
+  const knop = focusKnop(); if (!knop) document.activeElement?.blur?.();   // het toetsenbord weg
+  const klaar = verstuur(d.id); zetFormulier(d); const r = await klaar; if (!r) return;
+  const nog = open('quizKaartje')?.id === d.id;   // of je ging intussen al terug
+  if (nog) feedback(r.ok ? 'mijlpaal' : 'fout');
+  if (r.ok) { if (nog) { back(); if (knop) naarStrook() } return hertekenen() }
+  const uit = KLAAR.includes(r.fout); if (uit || !nog) toast(uit ? foutTekst(r.fout) : t('quizprijs.nietVerstuurd'));
+  if (uit && nog) back(); else hertekenen();
 }
+/** Gelukt, en je gebruikt VoiceOver of een toetsenbord: naar de strook van het kaartje, want daar staat dat het gelukt is. */
+function naarStrook() { const el = $('#panel .qpkaart .qpk:not(.qpaf) .qpstrook'); if (el) { el.tabIndex = -1; el.focus({ preventScroll: true }) } }
 
 registerAttrs({
   /** Vanuit het gesprek: het kaartje invullen, of de echte kaartjes bekijken. */
   qpVul: (b, e, gesprek) => show({ k: 'quizKaartje', id: gesprek }),
   qpBekijk: (b, e, gesprek) => openKaartjes(gesprek),
   qpOpnieuw: (b, e, gesprek) => { houdBij(gesprek, { getikt: true }); hertekenen() },
-  qpFilm(b, e, welke) { const d = open('quizKaartje'); if (!d) return; const f = { k: 'quizFilm', gesprek: d.id, welke: +welke, q: '' }; show(f); haalLijst(f, bijFilms) },
-  qpKies(b, e, id) { const d = open('quizFilm'), onder = belowTop(); if (!d) return; kiesFilm(d.gesprek, d.welke, +id); if (onder?.k === 'quizKaartje') onder.fout = null; feedback('gestemd'); back() },
-  qpDeel: (b, e, dagdeel) => { feedback('gestemd'); vul({ dagdeel }) },
-  qpBewaar: (b, e, nr) => eenKeer('qpBewaar', () => bewaar(+nr)),
-  qpBladWeer: (b, e, nr) => bladWeer(+nr)
+  qpFilm(b, e, welke) { const d = bekeken('quizKaartje'); if (!d) return; const f = { k: 'quizFilm', gesprek: d.id, welke: +welke, q: '' }; show(f); haalLijst(f, bijFilms) },
+  qpKies(b, e, id) { const d = bekeken('quizFilm'); if (!d) return; kiesFilm(d.gesprek, d.welke, +id); feedback('gestemd'); back() },
+  qpDeel(b, e, dagdeel) { if (!bekeken('quizKaartje')) return; feedback('gestemd'); vul({ dagdeel }) },
+  qpBewaar: (b, e, nr) => eenKeer('qpBewaar', () => bewaar(+nr))
 }, { account: 'vrienden' });
 registerActions({
-  qpTweedeWeg: () => vul({ film2Id: null }),
+  /** Een tik op het kaartje zelf: hetzelfde als op zijn strook. */
+  qpKaart: b => $('.qpknop', b.parentElement)?.click(),
+  qpTweedeWeg() { if (bekeken('quizKaartje')) vul({ film2Id: null }) },
   qpFilmsWeer() { const d = open('quizFilm'); if (d) weerFilms(d, bijFilms) },
   qpHaal() { const d = open('quizKaartje'); if (d) { houdBij(d.id, { getikt: true }); keepTop() } },
-  qpStuur: () => eenKeer('qpStuur', stuur),
+  qpStuur: () => stuur(),
+  qpBladWeer: () => bladWeer(),
   qpSluit: () => sluitKaartjes()
 }, { account: 'vrienden' });
 

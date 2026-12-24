@@ -1,5 +1,6 @@
 // Het kaartje van wie de filmquiz won (features/quizprijs): het hele verloop in het voorbeeld, elke stand van de kaart in het gesprek, de controles van het
-// formulier, wat de server terugzegt, een ander account, en of er geen plaatjes in het geheugen blijven hangen. Geen netwerk.
+// formulier, dubbele tikken, terug terwijl hij verstuurd wordt, wat de server terugzegt, andere kaartjes, uitloggen, een ander account, en of er geen plaatjes in
+// het geheugen blijven hangen. Geen netwerk. Wat de laag met de kaartjes zelf doet (openen, uitloggen, een ander scherm): tools/rooktest/quizprijs.mjs.
 import { mem } from './hulp/browser.js';
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,8 +10,8 @@ const { flags } = await import('../src/flags.js');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { setSetting } = await import('../src/core/settings.js');
 const { META } = await import('../src/core/tmdb/meta.js');
-const { dispatch, handle } = await import('../src/core/actions.js');
-const { show, topS, closeSheet } = await import('../src/core/sheets.js');
+const { BEDENKTIJD, dispatch, handle } = await import('../src/core/actions.js');
+const { back, show, topS, closeSheet } = await import('../src/core/sheets.js');
 const D = await import('../src/features/quiz/demo/bron.js'), E = await import('../src/features/quiz/echt.js'), V = await import('../src/features/vrienden/demo/bron.js');
 const { bron } = await import('../src/features/quiz/bron.js'), { VAN_SERVER } = await import('../src/core/gedeeld/quiz.js');
 await import('../src/features/quizprijs/index.js');
@@ -32,10 +33,10 @@ afterEach(() => { D.vergeet(); closeSheet(); mock.restoreAll() });
 
 test('de hele weg in het voorbeeld: winnen, invullen, versturen, en dan de echte kaartjes', async () => {
   await win(); let h = kaart(); assert.match(h, /Gefeliciteerd/); assert.match(h, new RegExp(`data-qp-vul="${G}"`));
-  assert.match(kaal(h), /Welke film\? Welke bioscoop\? Welke dag\? Wanneer\? Vul in Kan tot en met \S+dag \d+ \S+$/);
+  assert.match(kaal(h), /Welke film\? Welke bioscoop\? Welke dag\? Hoe laat ongeveer\? Vul in Kan tot en met \S+dag \d+ \S+$/);
   C.kiesFilm(G, 1, EEN); h = kaal(kaart()); assert.match(h, /Paddington 2 Welke bioscoop\?/); assert.match(h, /Ga verder/, 'er staat al iets op');
   C.zetIn(G, vol()); assert.equal((await C.verstuur(G)).ok, true); h = kaart();
-  assert.match(kaal(h), /Paddington 2 Of anders Flow Pathé Tuschinski \S+dag \d+ \S+ Avond We kopen je kaartjes\.$/); assert.doesNotMatch(h, /<button/, 'er valt niets meer te doen');
+  assert.match(kaal(h), /Paddington 2 Of anders: Flow Pathé Tuschinski \S+dag \d+ \S+ Avond We kopen je kaartjes\. Je krijgt ze hier\.$/); assert.doesNotMatch(h, /<button/, 'er valt niets meer te doen');
   assert.equal((await C.verstuur(G)).fout, 'al-ingevuld');
   D.volgendMoment(); await stil(); assert.doesNotMatch(kaart(), /qpstrook/, 'de strook is eraf'); h = kaart('kaartjes'); assert.match(h, new RegExp(`data-qp-bekijk="${G}"`)); assert.match(h, /Hier zijn je kaartjes/);
   const { paden } = await P.haalPaden(G); assert.equal(paden.length, 1);
@@ -64,7 +65,7 @@ test('twee keer dezelfde film kan niet, en de naam van de bioscoop gaat schoon w
 
 // ---------- met de echte bron: een nagebootste server ----------
 const NU = Date.parse('2027-01-14T12:05:00Z'), VLAGGEN = ['vrienden', 'chat', 'groepen', 'melden', 'quiz'];
-let rij, fout = null, wacht = null, roep = [], chat = [];
+let rij, fout = null, wacht = null, zoek = false, roep = [], chat = [];   // zoek: de server doet het wel, maar zijn antwoord komt niet aan
 const basis = () => ({ id: 'p1', stand: 'invullen', plek: 1, tot: '2027-01-21T22:59:00Z', eerste_dag: '2027-01-17', laatste_dag: '2027-03-15', film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null,
   ingevuld_op: null, gestuurd_op: null, beelden: [], genre: 'horror', maandag: '2027-01-11' });
 const ingevuld = () => ({ ...basis(), stand: 'ingevuld', film_id: EEN, film2_id: TWEE, bioscoop: 'Lux, Nijmegen', dag: '2027-01-23', dagdeel: 'middag' });
@@ -75,24 +76,30 @@ zetClientVoorTest({
     if (naam === 'berichten') return { data: chat.filter(b => b.volgnr > (args.na_volgnr ?? 0)) };
     if (!naam.startsWith('quiz_')) return { data: null };
     if (mem.get('kb-account').includes('acc-b')) return { data: basis() };
-    roep.push(naam); if (wacht) await wacht; if (fout) return { data: null, error: { code: 'P0001', message: fout } };
-    if (naam === 'quiz_kaartje') rij = { ...rij, stand: 'ingevuld', film_id: args.film, film2_id: args.film2, bioscoop: args.bioscoop, dag: args.dag, dagdeel: args.dagdeel };
-    return { data: rij };
+    roep.push(naam); const toen = rij; if (wacht) await wacht; if (fout) return { data: null, error: { code: 'P0001', message: fout } };
+    if (naam !== 'quiz_kaartje') return { data: toen };   // hoe het stond toen je het vroeg, ook als het antwoord pas later komt
+    rij = { ...rij, stand: 'ingevuld', film_id: args.film, film2_id: args.film2, bioscoop: args.bioscoop, dag: args.dag, dagdeel: args.dagdeel }; if (zoek) throw new TypeError('Failed to fetch'); return { data: rij };
   },
   storage: { from: bak => { opslag.bak = bak; return { download: pad => opslag.haal(pad) } } }
 });
 /** De rest van de test tegen de nagebootste server. */
 function echteServer(t) {
-  mock.timers.enable({ apis: ['Date'], now: NU }); const was = VLAGGEN.map(v => flags[v]); for (const v of VLAGGEN) flags[v] = true; E.vergeet(); rij = basis(); fout = wacht = null; roep = []; chat = [];
-  t.after(() => { VLAGGEN.forEach((v, i) => { flags[v] = was[i] }); E.vergeet(); mock.timers.reset() });
+  mock.timers.enable({ apis: ['Date'], now: NU }); const was = VLAGGEN.map(v => flags[v]); for (const v of VLAGGEN) flags[v] = true; E.vergeet(); rij = basis(); fout = wacht = null; zoek = false; roep = []; chat = [];
+  t.after(() => { VLAGGEN.forEach((v, i) => { flags[v] = was[i] }); E.vergeet(); vergeetChat(); mock.timers.reset() });
 }
 const echt = (soort = 'gewonnen') => kaartHtml({ id: 'b1', kaart: soort }, G);
+const vrienden = (await import('../src/features/vrienden/bron.js')).bron, { vergeetChat } = await import('../src/features/chat/logic.js');
+/** Er komt een bericht in het gesprek met Fillem. */
+async function stuurt(soort = null, extra) {
+  chat.push({ id: 'b' + chat.length, volgnr: chat.length + 1, van_mij: false, tekst: 'Hoi', kaart: soort, created_at: '2027-01-14T11:00:00Z', ...extra }); await vrienden().laadGesprek(G, true); await stil();
+}
+const berichtMet = soort => vrienden().gesprek(G).berichten.filter(b => b.kaart === soort).at(-1);
 
 test('elke stand van het kaartje: laden, invullen, ingevuld, gestuurd en voorbij', async t => {
   echteServer(t); let h = echt(); assert.match(h, /Laden/); assert.doesNotMatch(h, /<button/); assert.match(h, /qpstrook/, 'even hoog als straks, dus er springt niets');
   await stil(); h = kaal(echt('doorgegeven')); assert.match(h, /^Goed nieuws/); assert.match(h, /Vul in Kan tot en met donderdag 21 januari$/);
   const zie = async wat => { rij = wat; L.weer(); echt(); await stil(); return echt() };
-  h = await zie(ingevuld()); assert.match(kaal(h), /Paddington 2 Of anders Flow Lux, Nijmegen Zaterdag 23 januari Middag We kopen je kaartjes\.$/); assert.doesNotMatch(h, /<button/);
+  h = await zie(ingevuld()); assert.match(kaal(h), /Paddington 2 Of anders: Flow Lux, Nijmegen Zaterdag 23 januari Middag We kopen je kaartjes\. Je krijgt ze hier\.$/); assert.doesNotMatch(h, /<button|qpKaart/);
   h = await zie({ ...ingevuld(), stand: 'gestuurd', gestuurd_op: '2027-01-15T10:00:00Z', beelden: ['p1/a.png'] }); assert.match(h, /Lux, Nijmegen/); assert.doesNotMatch(h, /qpstrook/);
   assert.doesNotMatch(await zie({ ...basis(), stand: 'gestuurd', gestuurd_op: '2027-01-15T10:00:00Z' }), /qpboven/, 'niets ingevuld, en toch gestuurd: dan geen leeg kaartje');
   assert.match(kaal(await zie({ ...basis(), stand: 'voorbij', tot: '2027-01-13T22:59:00Z' })), /De tijd is om\.$/);
@@ -103,15 +110,18 @@ test('laden lukt niet: dan staat er Opnieuw, en die tik vraagt het één keer', 
   echteServer(t); fout = 'stuk'; echt(); await stil(); let h = echt(); assert.match(h, new RegExp(`data-qp-opnieuw="${G}"`)); assert.match(kaal(h), /Opnieuw Laden is niet gelukt\.$/);
   for (let i = 0; i < 5; i++) { echt(); await stil() } assert.equal(roep.length, 1, 'vaak tekenen vraagt het niet steeds opnieuw');
   let los; wacht = new Promise(r => { los = r }); fout = null; const tik = () => handle({ dataset: { qpOpnieuw: G } }, {}); tik(); tik(); assert.match(echt(), /Laden/); los(); await stil(); assert.equal(roep.length, 2); assert.match(echt(), /Vul in/);
-  fout = 'niet-gevonden'; E.vergeet(); L.vergeetStand(); echt(); await stil(); assert.doesNotMatch(echt(), /qpboven/, 'na een maand ruimt de server de prijs op: dan blijft alleen het bericht');
+});
+test('is de prijs er niet meer (na een maand ruimt de server hem op), dan zeggen beide berichten dat', async t => {
+  echteServer(t); rij = { ...ingevuld(), stand: 'gestuurd', gestuurd_op: '2027-01-15T10:00:00Z', beelden: ['p1/a.png'] }; await stuurt('kaartjes'); echt(); await stil(); const b = berichtMet('kaartjes');
+  assert.match(kaartHtml(b, G), /data-qp-bekijk/); fout = 'niet-gevonden'; L.weer(); echt(); await stil();
+  assert.match(kaal(echt()), /Dit kaartje geldt niet meer\.$/); assert.match(kaal(kaartHtml(b, G)), /De kaartjes zijn er niet meer\.$/); assert.doesNotMatch(echt() + kaartHtml(b, G), /<button/);
+  fout = null; L.weer(); echt(); await stil(); assert.match(kaartHtml(b, G), /data-qp-bekijk/, 'en is hij er toch, dan komt alles terug');
 });
 test('bijhouden: na een minuut opnieuw, en meteen als je terugkomt in de app of weer internet hebt', async t => {
   echteServer(t); echt(); await stil(); echt(); await stil(); assert.equal(roep.length, 1); mock.timers.tick(L.GELDIG + 1); echt(); await stil(); assert.equal(roep.length, 2); L.weer(); echt(); await stil(); assert.equal(roep.length, 3);
 });
 test('stuurt Fillem iets, dan vragen we meteen hoe het nu staat; stuur je zelf iets, dan niet', async t => {
-  echteServer(t); const { bron: vrienden } = await import('../src/features/vrienden/bron.js'), { vergeetChat } = await import('../src/features/chat/logic.js'); t.after(vergeetChat);
-  const zie = async van_mij => { chat.push({ id: 'b' + chat.length, volgnr: chat.length + 1, van_mij, tekst: 'Hoi', created_at: '2027-01-14T11:00:00Z' }); await vrienden().laadGesprek(G, true); await stil(); echt(); await stil(); return roep.length };
-  assert.deepEqual([await zie(false), await zie(true), await zie(false)], [1, 1, 2]);
+  echteServer(t); const zie = async van_mij => { await stuurt(null, { van_mij }); echt(); await stil(); return roep.length }; assert.deepEqual([await zie(false), await zie(true), await zie(false)], [1, 1, 2]);
 });
 test('je mag het opnieuw invullen: dan staat er nog wat je eerst koos, behalve een dag die niet meer kan', async t => {
   echteServer(t); rij = { ...ingevuld(), stand: 'invullen', dag: '2027-01-16' }; echt(); await stil();
@@ -124,17 +134,59 @@ test('wat iemand typt is nooit html', async t => {
 
 // ---------- versturen ----------
 document.querySelector('#panel .qpmis').scrollIntoView = () => {};
-const open = async () => { echt(); await stil(); show({ k: 'quizKaartje', id: G }); return topS() }, tik = async (wat = 'qpStuur') => { dispatch(wat); await stil() };
+let klok = 0; const laat = (ms = BEDENKTIJD) => { klok += ms };
+/** Het formulier openen, en even kijken. */
+const open = async () => { mock.method(performance, 'now', () => klok); echt(); await stil(); show({ k: 'quizKaartje', id: G }); laat(); return topS() };
+const tik = async (wat = 'qpStuur') => { dispatch(wat); await stil() }, verstuurd = () => roep.filter(x => x === 'quiz_kaartje').length, melding = () => document.querySelector('#toast').textContent;
+/** De server antwoordt pas als je de functie aanroept die hieruit komt. */
+const houdVast = () => { let los; wacht = new Promise(r => { los = r }); return () => { wacht = null; los(); return stil() } };
+
 test('versturen: mist er iets, dan gaat er niets weg; is alles er, dan verstuurt een dubbele tik één keer', async t => {
   echteServer(t); const d = await open(); await tik(); assert.equal(d.zeg, true); assert.deepEqual(roep, ['quiz_prijs']);
-  C.zetIn(G, vol()); let los; wacht = new Promise(r => { los = r }); dispatch('qpStuur'); dispatch('qpStuur'); await stil(); assert.equal(d.bezig, true); assert.equal(roep.filter(x => x === 'quiz_kaartje').length, 1);
-  los(); await stil(); assert.equal(topS(), undefined, 'het venster gaat dicht: terug naar het gesprek'); assert.match(kaal(echt()), /Paddington 2 Of anders Flow .*We kopen je kaartjes\.$/); assert.equal(rij.dagdeel, 'avond');
+  C.zetIn(G, vol()); const los = houdVast(); dispatch('qpStuur'); dispatch('qpStuur'); await stil(); assert.equal(C.verzending(G).bezig, true); assert.equal(verstuurd(), 1);
+  await los(); assert.equal(topS(), undefined, 'het venster gaat dicht: terug naar het gesprek'); assert.match(kaal(echt()), /Paddington 2 Of anders: Flow .*We kopen je kaartjes/); assert.equal(rij.dagdeel, 'avond');
+});
+test('een dubbele tik telt niet voor wat er net in beeld kwam: niet op een vol kaartje, en niet op een film', async t => {
+  echteServer(t); await open(); C.zetIn(G, vol()); back(); const kies = id => handle({ dataset: { qpKies: String(id) } }, {}), film = nr => handle({ dataset: { qpFilm: String(nr) } }, {});
+  show({ k: 'quizKaartje', id: G }); laat(BEDENKTIJD - 1); await tik(); assert.equal(verstuurd(), 0, 'geopend, en meteen nog een tik op dezelfde plek');
+  film(2); assert.equal(topS().k, 'quizFilm'); laat(L.TE_VROEG - 1); kies(13); assert.equal(topS().k, 'quizFilm', 'de tweede tik koos geen film'); assert.equal(C.conceptVan(G).film2Id, TWEE);
+  laat(1); kies(13); assert.equal(topS().k, 'quizKaartje'); assert.equal(C.conceptVan(G).film2Id, 13);
+  film(1); assert.equal(topS().k, 'quizKaartje', 'terug op het kaartje: ook daar'); await tik('qpTweedeWeg'); handle({ dataset: { qpDeel: 'middag' } }, {}); assert.deepEqual([C.conceptVan(G).film2Id, C.conceptVan(G).dagdeel], [13, 'avond']);
+  await tik(); assert.equal(verstuurd(), 0); laat(); await tik(); assert.equal(verstuurd(), 1, 'even later gewoon wel');
 });
 test('de server zegt nee: valt er nog iets te doen, dan blijf je op het kaartje, met alles wat je invulde', async t => {
   echteServer(t); const d = await open(); C.zetIn(G, vol());
-  for (const f of ['ongeldig', 'stuk']) { fout = f; await tik(); assert.equal(topS(), d); assert.equal(d.fout, f === 'stuk' ? 'onbekend' : f); assert.equal(d.bezig, false); assert.equal(C.conceptVan(G).filmId, EEN) }
-  fout = 'dag'; roep = []; await tik(); assert.equal(d.fout, 'dag'); assert.deepEqual(roep, ['quiz_kaartje', 'quiz_prijs'], 'het is een dag later: vraag welke dagen nu kunnen');
-  fout = 'te-laat'; await tik(); assert.equal(topS(), undefined, 'er valt niets meer in te vullen: terug naar het gesprek');
+  for (const f of ['ongeldig', 'stuk']) { fout = f; await tik(); assert.equal(topS(), d); assert.deepEqual(C.verzending(G), { bezig: false, fout: f === 'stuk' ? 'onbekend' : f }); assert.equal(C.conceptVan(G).filmId, EEN) }
+  C.zetIn(G, { dagdeel: 'middag' }); assert.equal(C.verzending(G).fout, null, 'je veranderde iets: dan geldt dat niet meer');
+  fout = 'dag'; roep = []; await tik(); assert.equal(C.verzending(G).fout, 'dag'); assert.deepEqual(roep, ['quiz_kaartje', 'quiz_prijs'], 'het is een dag later: vraag welke dagen nu kunnen');
+  fout = 'te-laat'; await tik(); assert.equal(topS(), undefined, 'er valt niets meer in te vullen: terug naar het gesprek'); assert.equal(melding(), nl.fout['te-laat']);
+});
+test('is de prijs intussen weg, dan zegt het kaartje dat ook: geen knop waar niets meer achter zit', async t => {
+  echteServer(t); await open(); C.zetIn(G, vol()); fout = 'niet-gevonden'; await tik(); assert.equal(topS(), undefined); assert.equal(melding(), nl.fout['niet-gevonden']);
+  assert.match(kaal(echt()), /Dit kaartje geldt niet meer\.$/); assert.doesNotMatch(echt(), /<button/);
+});
+test('terug terwijl het verstuurd wordt: het gesprek laat dat zien, en je hoort het als het mislukt', async t => {
+  echteServer(t); await open(); C.zetIn(G, vol()); let los = houdVast(); dispatch('qpStuur'); await stil(); back(); assert.equal(topS(), undefined);
+  assert.match(kaal(echt()), /Versturen…$/); assert.doesNotMatch(echt(), /<button|qpKaart/, 'er valt nu niets te doen');
+  show({ k: 'quizKaartje', id: G }); laat(); dispatch('qpStuur'); assert.equal(document.querySelector('#panel .qpgroot .qpboven').inert, true, 'weer open: het zit nog vast'); back();
+  fout = 'stuk'; await los(); assert.equal(verstuurd(), 1); assert.equal(melding(), nl.nietVerstuurd); assert.match(kaal(echt()), /Ga verder Versturen is niet gelukt\. Probeer het nog eens\.$/); assert.equal(C.conceptVan(G).filmId, EEN);
+  // nog eens, en nu staat het formulier weer open als het antwoord komt
+  document.querySelector('#toast').textContent = ''; const d = await open(); los = houdVast(); dispatch('qpStuur'); await stil(); back(); show({ k: 'quizKaartje', id: G }); await los();
+  assert.equal(melding(), '', 'dan staat het op het kaartje zelf'); assert.equal(C.verzending(G).fout, 'onbekend'); assert.notEqual(topS(), d); laat();
+  fout = null; los = houdVast(); dispatch('qpStuur'); await stil(); back(); show({ k: 'quizKaartje', id: G }); await los(); assert.equal(topS(), undefined, 'gelukt: dan gaat ook het opnieuw geopende venster dicht');
+});
+test('het antwoord raakt zoek, maar het kaartje kwam aan: dan staat dat er, en mag je later opnieuw, dan begint alles schoon', async t => {
+  echteServer(t); await open(); C.zetIn(G, vol()); zoek = true; await tik(); assert.equal(verstuurd(), 1); assert.match(kaal(echt()), /We kopen je kaartjes/); assert.equal(topS().stand, 'ingevuld'); closeSheet();
+  rij = { ...ingevuld(), stand: 'invullen' }; L.weer(); echt(); await stil(); assert.match(kaal(echt()), /Ga verder Kan tot en met/, 'geen oude fout');
+});
+test('een antwoord van vóór het versturen komt pas erna binnen: het kaartje blijft verstuurd', async t => {
+  echteServer(t); await open(); C.zetIn(G, vol()); const los = houdVast(); L.weer(); await stil(); assert.equal(roep.length, 2, 'er is een vraag onderweg'); wacht = null;
+  await tik(); assert.equal(verstuurd(), 1); assert.match(kaal(echt()), /We kopen je kaartjes/); await los(); echt(); await stil(); assert.match(kaal(echt()), /We kopen je kaartjes/, 'na dat oude antwoord vragen we het meteen nog eens');
+});
+test('het open formulier vraagt opnieuw hoe het staat, en de kalender schuift mee met de dagen die kunnen', async t => {
+  echteServer(t); await open(); const dag = document.querySelector('#qp-dag'); assert.deepEqual([dag.min, dag.max, roep.length], ['2027-01-17', '2027-03-15', 1]);
+  rij = { ...basis(), eerste_dag: '2027-01-18', laatste_dag: '2027-03-16' }; L.weer(); await stil(); assert.equal(roep.length, 2, 'terug in de app'); assert.deepEqual([dag.min, dag.max], ['2027-01-18', '2027-03-16']);
+  rij = { ...basis(), stand: 'voorbij', tot: '2027-01-13T22:59:00Z' }; L.weer(); await stil(); assert.equal(topS().stand, 'voorbij', 'intussen om: dan staat dat er');
 });
 test('elke fout van de server heeft een eigen zin, in twee talen', () => {
   const sql = readdirSync('supabase/migrations').sort().map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n'), plek = [...sql.matchAll(/create (?:or replace )?function intern\.quiz_kaartje\(/g)].at(-1).index;
@@ -145,23 +197,52 @@ test('elke fout van de server heeft een eigen zin, in twee talen', () => {
 });
 
 test('een ander account op dit toestel: niets van het vorige, en wat er nog onderweg was raakt het nieuwe niet', async t => {
-  echteServer(t); await open(); C.zetIn(G, vol()); let los; wacht = new Promise(r => { los = r }); dispatch('qpStuur'); await stil(); zetAccount('acc-b');
+  echteServer(t); await open(); C.zetIn(G, vol()); const los = houdVast(); dispatch('qpStuur'); await stil(); zetAccount('acc-b'); document.querySelector('#toast').textContent = '';
   assert.equal(C.conceptVan(G).filmId, null); assert.match(echt(), /Laden/); await stil(); assert.match(kaal(echt()), /Welke film\? .*Vul in/); C.zetIn(G, { bioscoop: 'Lux' });
-  los(); await stil(); assert.equal(rij.film_id, EEN, 'het eerste account verstuurde wel'); assert.equal(C.conceptVan(G).bioscoop, 'Lux'); assert.doesNotMatch(kaal(echt()), /Paddington/);
+  await los(); assert.equal(rij.film_id, EEN, 'het eerste account verstuurde wel'); assert.deepEqual([melding(), C.verzending(G).bezig], ['', false]); assert.equal(C.conceptVan(G).bioscoop, 'Lux'); assert.doesNotMatch(kaal(echt()), /Paddington/);
 });
 
 // ---------- de plaatjes ----------
+/** De browser maakt adressen en leest hoe groot een plaatje is. → {leven: de adressen die nog bestaan, maat: [breed, hoog], of [0, 0] = geen plaatje} */
+function nepPlaatjes(t) {
+  const p = { leven: new Set(), maat: [300, 600] }; let nr = 0; mock.method(URL, 'createObjectURL', () => { p.leven.add('blob:' + ++nr); return 'blob:' + nr }); mock.method(URL, 'revokeObjectURL', a => p.leven.delete(a));
+  globalThis.Image = class { addEventListener(soort, fn) { this[soort] = fn } set src(url) { [this.naturalWidth, this.naturalHeight] = p.maat; queueMicrotask(() => this[p.maat[0] ? 'load' : 'error']()) } }; t.after(() => { delete globalThis.Image });
+  p.gevraagd = []; p.geef = async () => ({ data: new Blob(['x'], { type: 'image/png' }) }); opslag.haal = pad => { p.gevraagd.push(pad); return p.geef(pad) }; return p;
+}
+const gestuurd = (beelden = ['p1/a.png', 'p1/b.png'], op = '2027-01-15T10:00:00Z') => ({ ...ingevuld(), stand: 'gestuurd', gestuurd_op: op, beelden }), nog = () => true;
+const namen = async opnieuw => { const r = await P.haalPaden(G, opnieuw); return r.fout || r.paden.map(p => p.pad).join() };
+
 test('de echte kaartjes: elk adres gaat weer weg, en een tweede keer openen kan zonder internet', async t => {
-  echteServer(t); rij = { ...ingevuld(), stand: 'gestuurd', gestuurd_op: '2027-01-15T10:00:00Z', beelden: ['p1/a.png', 'p1/b.png'] };
-  const leven = new Set(), nog = () => true; let nr = 0, vorm = [300, 600]; mock.method(URL, 'createObjectURL', () => { leven.add('blob:' + ++nr); return 'blob:' + nr }); mock.method(URL, 'revokeObjectURL', a => leven.delete(a));
-  globalThis.Image = class { addEventListener(soort, fn) { this[soort] = fn } set src(url) { [this.naturalWidth, this.naturalHeight] = vorm; queueMicrotask(() => this[vorm[0] ? 'load' : 'error']()) } }; t.after(() => { delete globalThis.Image });
-  const gevraagd = []; opslag.haal = async pad => { gevraagd.push(pad); return { data: new Blob(['x'], { type: 'image/png' }) } };
-  const { paden } = await P.haalPaden(G), r = await P.haalPlaatje(paden[0], nog); assert.deepEqual([paden.length, r.vorm, leven.has(r.url), opslag.bak, gevraagd], [2, .5, true, 'kaartjes', ['p1/a.png']]);
-  P.ruimOp(); assert.equal(leven.size, 0, 'bij het sluiten');
-  opslag.haal = async () => ({ error: { message: 'Failed to fetch' } }); assert.ok((await P.haalPlaatje(paden[0], nog)).url, 'uit het geheugen'); assert.ok((await P.haalPlaatje(paden[1], nog)).fout); P.vergeetPlaatjes(); assert.equal(leven.size, 0, 'bij uitloggen');
-  opslag.haal = async () => ({ data: new Blob(['x']) }); assert.equal(await P.haalPlaatje(paden[0], () => false), null); assert.equal(leven.size, 0, 'het scherm ging dicht terwijl het plaatje onderweg was');
-  let keer = 0; assert.equal(await P.haalPlaatje(paden[0], () => keer++ < 1), null); assert.equal(leven.size, 0, 'of net erna');
-  vorm = [0, 0]; assert.ok((await P.haalPlaatje(paden[0], nog)).fout); assert.equal(leven.size, 0, 'geen plaatje dat dit toestel kent');
+  echteServer(t); rij = gestuurd(); const p = nepPlaatjes(t);
+  const { paden } = await P.haalPaden(G), r = await P.haalPlaatje(paden[0], nog); assert.deepEqual([paden.length, r.vorm, p.leven.has(r.url), opslag.bak, p.gevraagd], [2, .5, true, 'kaartjes', ['p1/a.png']]);
+  P.ruimOp(); assert.equal(p.leven.size, 0, 'bij het sluiten');
+  p.geef = async () => ({ error: { message: 'Failed to fetch' } }); assert.ok((await P.haalPlaatje(paden[0], nog)).url, 'uit het geheugen'); assert.ok((await P.haalPlaatje(paden[1], nog)).fout); P.vergeetPlaatjes(); assert.equal(p.leven.size, 0, 'bij uitloggen');
+  p.geef = async () => ({ data: new Blob(['x']) }); assert.equal(await P.haalPlaatje(paden[0], () => false), null); assert.equal(p.leven.size, 0, 'het scherm ging dicht terwijl het plaatje onderweg was');
+  let keer = 0; assert.equal(await P.haalPlaatje(paden[0], () => keer++ < 1), null); assert.equal(p.leven.size, 0, 'of net erna');
+  p.maat = [0, 0]; p.gevraagd.length = 0; assert.ok((await P.haalPlaatje(paden[0], nog)).fout); assert.equal(p.leven.size, 0, 'geen plaatje dat dit toestel kent'); await P.haalPlaatje(paden[0], nog); assert.equal(p.gevraagd.length, 1, 'die bewaren we niet');
+});
+test('het scherm gaat dicht terwijl een kaartje nog binnenkomt: de volgende keer begint het niet opnieuw', async t => {
+  echteServer(t); rij = gestuurd(['p1/a.png']); const p = nepPlaatjes(t), { paden: [een] } = await P.haalPaden(G), goed = { data: new Blob(['x']) }; let geef; p.geef = () => new Promise(r => { geef = r });
+  let open = true; const eerst = P.haalPlaatje(een, () => open); await stil(); open = false; const daarna = P.haalPlaatje(een, nog); await stil(); geef(goed); assert.equal(await eerst, null); assert.ok((await daarna).url); assert.equal(p.gevraagd.length, 1);
+  P.vergeetPlaatjes(); const mis = P.haalPlaatje(een, nog); await stil(); geef({ error: { message: 'Failed to fetch' } }); assert.ok((await mis).fout); const weer = P.haalPlaatje(een, nog); await stil(); geef(goed); assert.ok((await weer).url, 'mislukt: dan wel');
+});
+test('Fillem stuurt andere kaartjes: onder dat bericht staan nooit de oude, ook niet als het ophalen even mislukt', async t => {
+  echteServer(t); rij = gestuurd(['p1/oud.png']); await stuurt('kaartjes'); echt(); await stil(); assert.equal(await namen(), 'p1/oud.png'); const eerst = roep.length;
+  fout = 'stuk'; assert.equal(await namen(), 'p1/oud.png', 'zonder internet kan ook: die kennen we'); assert.equal(roep.length, eerst);
+  rij = gestuurd(['p1/nieuw.png'], '2027-01-15T11:00:00Z'); await stuurt('kaartjes'); echt(); await stil(); assert.equal(await namen(), 'onbekend', 'liever een fout dan het kaartje van een andere dag');
+  fout = null; assert.equal(await namen(), 'p1/nieuw.png');
+  const los = houdVast(); L.weer(); echt(); await stil(); rij = gestuurd(['p1/nog-nieuwer.png'], '2027-01-15T12:00:00Z'); await stuurt('kaartjes'); const n = namen(); await los(); assert.equal(await n, 'p1/nog-nieuwer.png', 'het antwoord dat onderweg was, was van vóór dat bericht');
+  rij = gestuurd(['p1/laatste.png'], '2027-01-15T13:00:00Z'); assert.equal(await namen(true), 'p1/laatste.png', 'de knop Opnieuw vraagt het altijd');
+});
+
+// ---------- uitloggen ----------
+test('uitloggen, en hetzelfde account weer in: wat je invulde en de kaartjes zijn weg uit het geheugen', async t => {
+  echteServer(t); rij = gestuurd(['p1/a.png']); const p = nepPlaatjes(t), { paden: [een] } = await P.haalPaden(G); await P.haalPlaatje(een, nog); rij = { ...basis(), beelden: [] }; L.weer(); echt(); await stil(); C.zetIn(G, vol()); fout = 'ongeldig'; await C.verstuur(G); fout = null;
+  assert.deepEqual([C.conceptVan(G).filmId, C.verzending(G).fout, p.leven.size], [EEN, 'ongeldig', 1]); const had = flags.accounts; flags.accounts = true; t.after(() => { flags.accounts = had });
+  globalThis.addEventListener ??= () => {}; globalThis.removeEventListener ??= () => {}; const { startSessie } = await import('../src/core/sessie.js'), leeg = async () => ({ ok: true });
+  await startSessie({ laad: async () => ({ geefClient: () => ({}), bijAfgemeld: () => () => {}, ruimSessie() {}, bestaatNog: async () => null, sessieVan: async () => false, logUit: leeg }), server: () => ({}) });   // de sessie klopt niet meer: afgemeld
+  assert.equal(mem.get('kb-account'), undefined); zetAccount('acc-a'); E.vergeet(); echt(); await stil(); assert.equal(roep.at(-1), 'quiz_prijs', 'hoe het staat, vragen we opnieuw');
+  assert.deepEqual([C.conceptVan(G).filmId, C.verzending(G).fout, p.leven.size], [null, null, 0]); p.gevraagd.length = 0; await P.haalPlaatje(een, nog); assert.equal(p.gevraagd.length, 1, 'de afbeelding ook');
 });
 
 // ---------- een film kiezen ----------
