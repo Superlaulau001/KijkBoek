@@ -70,16 +70,21 @@ try {
   await wacht('opnieuw invullen', `document.querySelector('[data-qp-vul]')`); await plaat('6-opnieuw'); await tik('[data-qp-vul]'); klopt('wat je koos staat er al', await A.ev(`await tot(()=>$('#qp-bioscoop'));return [$('#qp-film b').textContent,$('#qp-bioscoop').value,$('#qp-dag').value]`), ['Maanpost', 'Pathé Tuschinski, Amsterdam', dag]);
   await A.ev(`$('#qp-bioscoop').focus();$('#qp-bioscoop').select()`); await A.doe('Input.insertText', { text: 'Lumière, Maastricht' }); await tik('#qp-stuur'); await wacht('verstuurd', `document.querySelector('#ch-berichten .qpstrook span')`); klopt('de andere bioscoop', (await rij()).bioscoop, 'Lumière, Maastricht');
 
+  // ---- uitgesloten, en weer terug ----
+  await base.db.query('insert into intern.quiz_deelnemers (quiz_id, user_id, plek) values ($1, $2, 1)', [week.id, LAURA.id]); await base.roep(BAAS.id, 'quiz_sluit_uit', { quiz: week.id, naam: 'laura', reden: 'Twee accounts' });
+  await terug(); await wacht('het geldt niet meer', `document.querySelector('.qpuit')`); await sleep(300); await plaat('7-uitgesloten'); klopt('uitgesloten', await A.ev(strook), 'Dit kaartje geldt niet meer.');
+  await base.roep(BAAS.id, 'quiz_sluit_uit', { quiz: week.id, naam: 'laura' }); await terug(); await wacht('het geldt weer', `!document.querySelector('.qpuit')`); klopt('teruggedraaid', await A.ev(strook), 'We kopen je kaartjes.');
+
   // ---- de echte kaartjes ----
   const plaatje = nr => A.ev(`const c=document.createElement('canvas');c.width=1170;c.height=2532;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1170,2532);x.fillStyle='#1d4d8f';x.fillRect(0,0,1170,300);x.fillStyle='#111';
     x.font='600 92px sans-serif';x.fillText('Maanpost',90,520);x.font='56px sans-serif';x.fillText('Rij 7, stoel ${11 + nr}',90,620);for(let i=0;i<29;i++)for(let j=0;j<29;j++)if((i*7+j*13+i*j*${nr})%5<2||(i<7&&j<7)||(i>21&&j<7)||(i<7&&j>21))x.fillRect(135+i*31,900+j*31,31,31);return c.toDataURL('image/png').split(',')[1]`);
   const beelden = [1, 2].map(n => `${prijs}/${n}.png`); for (const [i, pad] of beelden.entries()) await base.antwoord(BAAS.id, { method: 'POST', url: 'https://nep.supabase.co/storage/v1/object/kaartjes/' + pad, type: 'image/png', bytes: Buffer.from(await plaatje(i + 1), 'base64') });
-  await base.roep(BAAS.id, 'quiz_stuur', { prijs, tekst: '', beelden }); await terug(); await wacht('de knop', `document.querySelector('[data-qp-bekijk]')`); await sleep(300); await plaat('7-kaartjes-in-gesprek');
+  await base.roep(BAAS.id, 'quiz_stuur', { prijs, tekst: '', beelden }); await terug(); await wacht('de knop', `document.querySelector('[data-qp-bekijk]')`); await sleep(300); await plaat('8-kaartjes-in-gesprek');
   klopt('de berichten', await A.ev(`return ${KAART}.map(k=>k.querySelector('.gbub').textContent).pop()`), 'Hier zijn je kaartjes. Veel plezier bij de film!');
   const kop = () => A.ev(`return $('.qpz h1').textContent`), beeld = `document.querySelectorAll('.qpzvak img').length===2&&[...document.querySelectorAll('.qpzvak img')].every(i=>i.complete&&i.naturalWidth===1170)`;
-  await tik('[data-qp-bekijk]'); await wacht('twee kaartjes', beeld); await plaat('8-kaartjes'); klopt('de kop', await kop(), 'Kaartje 1 van 2');
+  await tik('[data-qp-bekijk]'); await wacht('twee kaartjes', beeld); await plaat('9-kaartjes'); klopt('de kop', await kop(), 'Kaartje 1 van 2');
   await veeg([{ x: 330, y: 500 }], [{ x: 60, y: 500 }]); await sleep(700); klopt('na vegen', await kop(), 'Kaartje 2 van 2');
-  const maat = `return Math.round(document.querySelectorAll('.qpzvak img')[1].getBoundingClientRect().width)`, was = await A.ev(maat); await veeg([{ x: 150, y: 420 }, { x: 240, y: 420 }], [{ x: 60, y: 420 }, { x: 330, y: 420 }]); await sleep(200); await plaat('9-ingezoomd');
+  const maat = `return Math.round(document.querySelectorAll('.qpzvak img')[1].getBoundingClientRect().width)`, was = await A.ev(maat); await veeg([{ x: 150, y: 420 }, { x: 240, y: 420 }], [{ x: 60, y: 420 }, { x: 330, y: 420 }]); await sleep(200); await plaat('10-ingezoomd');
   klopt('ingezoomd met twee vingers', await A.ev(maat) > was * 2.5, true); const adres = await A.ev(`return $('.qpzvak img').src`); await tik('.qpz [data-act="qpSluit"]'); await sleep(200);
   klopt('dicht, en het adres is weg', await A.ev(`return [!!$('.qpz'),await fetch('${adres}').then(()=>'er nog',()=>'weg'),document.activeElement?.dataset.qpBekijk!=null]`), [false, 'weg', true]);
   await A.net(false); await tik('[data-qp-bekijk]'); await wacht('zonder internet', beeld); klopt('zonder internet ook', await kop(), 'Kaartje 1 van 2'); await A.net(true); await tik('.qpz [data-act="qpSluit"]');
