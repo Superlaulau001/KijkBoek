@@ -1,6 +1,6 @@
 /* Uiterlijk op één plek. Alle kleuren, lettertypes, lettergroottes (rem), afstanden, radius en animatieduur.
    Componenten en features gebruiken ALLEEN deze variabelen, nooit losse waarden.
-   Stijl "Leisteen" (gekozen op 24 december 2026), uitleg in docs/stijl.md. Er is één set kleuren; elke kleur heeft een
+   Stijl "Nachtblauw" (gekozen op 24 december 2026), uitleg in docs/stijl.md. Er is één set kleuren; elke kleur heeft een
    rol, dus een tweede stand (bijv. licht) is later een tweede set waarden voor dezelfde rollen. */
 
 :root {
@@ -68,16 +68,16 @@
   --cijfer-85: rgb(82,207,214); --cijfer-90: rgb(92,200,245); --cijfer-95: rgb(122,184,250); --cijfer-100: rgb(154,168,255);
   --cijfer-geen: #8A9DB8;   /* nog geen cijfer */
   /* kleurtegels op Zoeken ('Waar heb je zin in?'): de tegel en de tekst erop */
-  --kp-1:#71632F; --kp-tekst-1:#E9EEF3; --kp-2:#68373A; --kp-tekst-2:#E9EEF3; --kp-3:#6D4A54; --kp-tekst-3:#E9EEF3; --kp-4:#495888; --kp-tekst-4:#E9EEF3;
-  --kp-5:#476977; --kp-tekst-5:#E9EEF3; --kp-6:#6A3825; --kp-tekst-6:#E9EEF3; --kp-7:#3E5D4E; --kp-tekst-7:#E9EEF3; --kp-8:#615082; --kp-tekst-8:#E9EEF3;
-  --kp-kerst:#8B504E; --kp-tekst-kerst:#E9EEF3; --kp-halloween:#683A19; --kp-tekst-halloween:#E9EEF3; --kp-oudnieuw:#4B5081; --kp-tekst-oudnieuw:#E9EEF3;
-  --kp-pasen:#566039; --kp-tekst-pasen:#E9EEF3; --kp-valentijn:#875160; --kp-tekst-valentijn:#E9EEF3;
+  --kp-1:#316370; --kp-tekst-1:#E8ECF5; --kp-2:#403757; --kp-tekst-2:#E8ECF5; --kp-3:#4A475F; --kp-tekst-3:#E8ECF5; --kp-4:#425276; --kp-tekst-4:#E8ECF5;
+  --kp-5:#4D5C6F; --kp-tekst-5:#E8ECF5; --kp-6:#443558; --kp-tekst-6:#E8ECF5; --kp-7:#384E5C; --kp-tekst-7:#E8ECF5; --kp-8:#485076; --kp-tekst-8:#E8ECF5;
+  --kp-kerst:#5F537A; --kp-tekst-kerst:#E8ECF5; --kp-halloween:#463458; --kp-tekst-halloween:#E8ECF5; --kp-oudnieuw:#3C496D; --kp-tekst-oudnieuw:#E8ECF5;
+  --kp-pasen:#345866; --kp-tekst-pasen:#E8ECF5; --kp-valentijn:#5B557A; --kp-tekst-valentijn:#E8ECF5;
   /* Avatars (ui/avatar.js): vaste kleur per persoon, uit het id. Licht genoeg voor donkere letters. Geel ontbreekt met opzet: dat ben jij. */
-  --avatar-1:#CFA07D; --avatar-2:#99AAD4; --avatar-3:#88B89C; --avatar-4:#CD99B1;
-  --avatar-5:#84B4BE; --avatar-6:#B4A0CF; --avatar-7:#C7A195; --avatar-8:#96B780;
-  --avatar-9:#D59A8F; --avatar-10:#89B6AC; --avatar-11:#B6A995; --avatar-12:#C29DBF;
-  --avatar-13:#A0ABC4; --avatar-14:#C1A587; --avatar-15:#B7A1C6; --avatar-16:#A6AAB8;
-  --avatar-tekst:#14181C; --avatar-maat:40px;
+  --avatar-1:#D19F79; --avatar-2:#98AAD7; --avatar-3:#85B99B; --avatar-4:#D098B1;
+  --avatar-5:#81B5C0; --avatar-6:#B59FD2; --avatar-7:#C9A093; --avatar-8:#94B87C;
+  --avatar-9:#D9988D; --avatar-10:#86B6AC; --avatar-11:#B7A993; --avatar-12:#C39CC1;
+  --avatar-13:#9FABC6; --avatar-14:#C3A584; --avatar-15:#B8A0C9; --avatar-16:#A6AABA;
+  --avatar-tekst:#0A0E18; --avatar-maat:40px;
 
   /* Mascotte (het maatje, src/ui/mascotte/): vaste kleuren, los van het thema. Zie docs/mascotte.md ('Kleur'). */
   --mascotte-lijn:#0A0D12; --mascotte-zwart:#000000; --mascotte-wit:#FFFFFF; --mascotte-randlicht:#7FB4FF; --mascotte-accent:#FFC857;
@@ -101,64 +101,65 @@
   --mascotte-groet: 4rem;     /* 64px: groet bovenaan Start (testplek) */
 
   /* kleuren. De paren tekst/vlak halen minstens 4,5 (test/stijl.test.js rekent het na). */
-  --kleur-achtergrond: #14181C;      /* het hele scherm, de balken en de tabbalk */
-  --kleur-vlak: #1B2127;             /* rustig vlak: verzoek, invoerbalk */
-  --kleur-vlak-2: #262E37;           /* knoppen, velden, een affiche dat nog laadt */
-  --kleur-helder: #3B4A5A;           /* een vlak dat mag opvallen, en staafjes */
-  --kleur-tekst-op-helder: #D3DDE7;  /* zachte tekst op 'helder' */
-  --kleur-bericht: #2C5644;          /* chat: wat jij stuurt */
-  --kleur-bericht-ander: #202E29;    /* chat: wat een ander stuurt, hetzelfde groen maar bijna zwart */
-  --kleur-tekst-op-bericht: #C9DED3; /* zachte tekst op 'bericht' */
-  --kleur-lijn: #2E3842;             /* dunne lijnen */
-  --kleur-rand: #6D7F91;             /* bolletje om aan te vinken, zwakke tekens */
-  --kleur-tekst: #E9EEF3;
-  --kleur-tekst-zacht: #9DADBD;
-  --kleur-balk: #9CC0E0;             /* hoofdknop en wat aan staat */
-  --kleur-op-balk: #14181C;
-  --kleur-accent: #9CC0E0;           /* links, actieve tab */
-  --kleur-op-accent: #14181C;
-  --kleur-jij: #E8BE62;              /* alles van jou: je cijfer, je sterren, je avatar. Nergens anders */
+  --kleur-achtergrond: #0A0E18;      /* het hele scherm, de balken en de tabbalk */
+  --kleur-vlak: #111726;             /* rustig vlak: verzoek, invoerbalk */
+  --kleur-vlak-2: #1B2336;           /* knoppen, velden, een affiche dat nog laadt */
+  --kleur-helder: #30426B;           /* een vlak dat mag opvallen, en staafjes */
+  --kleur-tekst-op-helder: #D2DBF0;  /* zachte tekst op 'helder' */
+  --kleur-bericht: #386D54;          /* chat: wat jij stuurt */
+  --kleur-bericht-ander: #263A33;    /* chat: wat een ander stuurt, hetzelfde groen maar bijna zwart */
+  --kleur-tekst-op-bericht: #DCEBE4; /* zachte tekst op 'bericht' */
+  --kleur-jij-op-bericht: #FAE3A6;   /* jouw cijfer op 'bericht': lichter geel, anders lees je het niet op het groen */
+  --kleur-lijn: #232D44;             /* dunne lijnen */
+  --kleur-rand: #66769A;             /* bolletje om aan te vinken, zwakke tekens */
+  --kleur-tekst: #E8ECF5;
+  --kleur-tekst-zacht: #98A5C0;
+  --kleur-balk: #9DB4E3;             /* hoofdknop en wat aan staat */
+  --kleur-op-balk: #0A0E18;
+  --kleur-accent: #9DB4E3;           /* links, actieve tab */
+  --kleur-op-accent: #0A0E18;
+  --kleur-jij: #E9C268;              /* alles van jou: je cijfer, je sterren, je avatar. Nergens anders */
   --kleur-ander: #FFFFFF;            /* het cijfer van iemand anders */
   --kleur-cijfer: #FFFFFF;           /* het getal van een cijfer op een affiche */
-  --kleur-cijfer-vlak: rgba(20, 24, 28, .66); /* achter een cijfer op een affiche: de poster schemert erdoor */
-  --kleur-ster: #9CC0E0;             /* de ster bij jouw cijfer op een affiche; bij dat van een ander is hij wit */
-  --kleur-ster-leeg: #4F5F6F;        /* een ster die nog niet gevuld is */
-  --waas-0: rgba(20, 24, 28, 0);       /* waas van de achtergrond over een breed beeld: niets, achter de klok, en onder tekst en knoppen */
-  --waas-1: rgba(20, 24, 28, .6); --waas-2: rgba(20, 24, 28, .7);
-  --kleur-papier: #E9EEF3;           /* melding van de app */
-  --kleur-op-papier: #14181C;
-  --kleur-fout: #F0897C;
+  --kleur-cijfer-vlak: rgba(10, 14, 24, .66); /* achter een cijfer op een affiche: de poster schemert erdoor */
+  --kleur-ster: #9DB4E3;             /* de ster bij jouw cijfer op een affiche; bij dat van een ander is hij wit */
+  --kleur-ster-leeg: #475679;        /* een ster die nog niet gevuld is */
+  --waas-0: rgba(10, 14, 24, 0);       /* waas van de achtergrond over een breed beeld: niets, achter de klok, en onder tekst en knoppen */
+  --waas-1: rgba(10, 14, 24, .6); --waas-2: rgba(10, 14, 24, .7);
+  --kleur-papier: #E8ECF5;           /* melding van de app */
+  --kleur-op-papier: #0A0E18;
+  --kleur-fout: #F28B80;
   --kleur-waas: rgba(0, 0, 0, .7);  /* over het scherm als er een venster open is */
 
   /* grote cijfers van de Top 10 op Start: 1, dan 2 en 3, dan 4 t/m 10 */
-  --rang-1: #667E95; --rang-2: #5E7489; --rang-3: #576B7F;
+  --rang-1: #5B70A9; --rang-2: #52669B; --rang-3: #4B5D90;
   /* het vel met postzegels op Start (Fillem favorites): licht papier met donkere inkt, het vak van een poster die nog laadt, en de
      donkere laag achter een zegel die je van het vel haalt */
-  --zegel-papier: #E9EEF3; --zegel-inkt: #14181C; --zegel-inkt-zacht: #49545F; --zegel-vlak: #C4CCD3; --zegel-waas: rgba(20, 24, 28, .965);
+  --zegel-papier: #E8ECF5; --zegel-inkt: #0A0E18; --zegel-inkt-zacht: #455270; --zegel-vlak: #C4CAD8; --zegel-waas: rgba(10, 14, 24, .965);
   /* de zaal van een groep, en het kleine zaaltje op een kaart: rode stoelen (het gesloten doek is ook rood) */
-  --zaal-wand: #3B4A5A; --zaal-stoel: #7A3037; --zaal-stoel-dicht: #4B2529; --zaal-stoel-aan: #AF4A53; --zaal-tekst: #D3DDE7;
-  --doek-vlak: rgba(20, 24, 28, .8);   /* achter de zin op het doek */
+  --zaal-wand: #30426B; --zaal-stoel: #933D46; --zaal-stoel-dicht: #5C2E34; --zaal-stoel-aan: #BB535D; --zaal-tekst: #D2DBF0;
+  --doek-vlak: rgba(10, 14, 24, .8);   /* achter de zin op het doek */
   --film-zwart: #000000;              /* rond de film, op de pagina van de bioscoopavond */
-  --zaaltje-wand: #262E37; --zaaltje-stoel: #6F2D33;
+  --zaaltje-wand: #1B2336; --zaaltje-stoel: #873840;
   /* Ontdek: de foto van de maker van de week. Onderaan wordt het avond, tot precies de lucht boven de filmstraat */
-  --foto-vlak: #C28065; --foto-inkt: #14181C; --foto-naam: #FFFFFF; --foto-schaduw: rgba(20, 24, 28, .72);
-  --avond-0: rgba(20, 24, 28, 0); --avond-1: rgba(20, 24, 28, .36); --avond-2: rgba(20, 24, 28, .74); --avond-3: rgba(20, 24, 28, .95);
-  --straat-nacht: linear-gradient(#14181C, #1B2127 49%, #2E3842 89%, #3B4A5A 89% 90.4%, #171C21 90.4%);   /* achter de getekende huizen: lucht, stoeprand en straat */
-  --lucht-tekst: #D3DDE7;            /* zachte tekst op de lucht boven de straat */
-  --spot-waas: rgba(20, 24, 28, .6);  /* over de crewfoto, rond het gezicht dat je koos */
+  --foto-vlak: #C67D60; --foto-inkt: #0A0E18; --foto-naam: #FFFFFF; --foto-schaduw: rgba(10, 14, 24, .72);
+  --avond-0: rgba(10, 14, 24, 0); --avond-1: rgba(10, 14, 24, .36); --avond-2: rgba(10, 14, 24, .74); --avond-3: rgba(10, 14, 24, .95);
+  --straat-nacht: linear-gradient(#0A0E18, #111726 49%, #232D44 89%, #30426B 89% 90.4%, #0D121E 90.4%);   /* achter de getekende huizen: lucht, stoeprand en straat */
+  --lucht-tekst: #D2DBF0;            /* zachte tekst op de lucht boven de straat */
+  --spot-waas: rgba(10, 14, 24, .6);  /* over de crewfoto, rond het gezicht dat je koos */
   /* Ontdek, kleurbanen: per maker de baan, de tekst erop en de knop eronder. Naast elkaar nooit twee die op elkaar lijken */
-  --baan-1: #4E6291; --baan-tekst-1: #E9EEF3; --baan-balk-1: #3B4E7C;
-  --baan-2: #2E5043; --baan-tekst-2: #E9EEF3; --baan-balk-2: #1B3D31;
-  --baan-3: #7B5959; --baan-tekst-3: #E9EEF3; --baan-balk-3: #664646;
-  --baan-4: #6C3434; --baan-tekst-4: #E9EEF3; --baan-balk-4: #572223;
-  --baan-5: #845647; --baan-tekst-5: #E9EEF3; --baan-balk-5: #6E4334;
-  --baan-6: #2C4D5A; --baan-tekst-6: #E9EEF3; --baan-balk-6: #193A47;
-  --baan-7: #894F5F; --baan-tekst-7: #E9EEF3; --baan-balk-7: #733C4B;
-  --baan-8: #5A4327; --baan-tekst-8: #E9EEF3; --baan-balk-8: #463014;
-  --baan-9: #755779; --baan-tekst-9: #E9EEF3; --baan-balk-9: #614365;
-  --baan-10: #225334; --baan-tekst-10: #E9EEF3; --baan-balk-10: #0B4023;
-  --baan-11: #3A6C77; --baan-tekst-11: #E9EEF3; --baan-balk-11: #255863;
-  --baan-12: #5D3D45; --baan-tekst-12: #E9EEF3; --baan-balk-12: #492B33;
-  --baan-13: #635B8E; --baan-tekst-13: #E9EEF3; --baan-balk-13: #504778;
+  --baan-1: #43598C; --baan-tekst-1: #E8ECF5; --baan-balk-1: #314577;
+  --baan-2: #17444A; --baan-tekst-2: #E8ECF5; --baan-balk-2: #003237;
+  --baan-3: #6C5066; --baan-tekst-3: #E8ECF5; --baan-balk-3: #583E53;
+  --baan-4: #59294E; --baan-tekst-4: #E8ECF5; --baan-balk-4: #45163C;
+  --baan-5: #784A63; --baan-tekst-5: #E8ECF5; --baan-balk-5: #63374F;
+  --baan-6: #244055; --baan-tekst-6: #E8ECF5; --baan-balk-6: #122E42;
+  --baan-7: #734976; --baan-tekst-7: #E8ECF5; --baan-balk-7: #5F3662;
+  --baan-8: #573038; --baan-tekst-8: #E8ECF5; --baan-balk-8: #431E27;
+  --baan-9: #61517D; --baan-tekst-9: #E8ECF5; --baan-balk-9: #4E3E68;
+  --baan-10: #004A4C; --baan-tekst-10: #E8ECF5; --baan-balk-10: #003739;
+  --baan-11: #346178; --baan-tekst-11: #E8ECF5; --baan-balk-11: #204D64;
+  --baan-12: #4B344B; --baan-tekst-12: #E8ECF5; --baan-balk-12: #382239;
+  --baan-13: #52548B; --baan-tekst-13: #E8ECF5; --baan-balk-13: #404176;
   color-scheme: dark;
 }

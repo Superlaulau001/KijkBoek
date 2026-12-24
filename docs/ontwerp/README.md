@@ -50,7 +50,7 @@ Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen i
 
 ## Kleuren en letters
 
-**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Leisteen; de goede kleuren staan in [stijl.md](../stijl.md).
+**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Nachtblauw; de goede kleuren staan in [stijl.md](../stijl.md).
 
 De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
 

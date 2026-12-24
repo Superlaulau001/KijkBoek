@@ -1,6 +1,6 @@
-# Stijl: Leisteen
+# Stijl: Nachtblauw
 
-Bijna zwart met een beetje blauwgrijs, gekozen op 24 december 2026 (versie 13.27) omdat het donkerblauw van daarvoor te wild aanvoelde. De kleur komt van de posters; de app zelf blijft rustig. Letters, indeling en onderdelen zijn die van 22 december. De schermen staan als HTML en foto in [ontwerp/](ontwerp/README.md), nog in het oude blauw: gebruik ze voor maten en indeling, en de kleuren van hier; hoe het gebouwd wordt in [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md).
+Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het felle donkerblauw van daarvoor te wild aanvoelde. (13.27 was even Leisteen: blauwgrijs.) De kleur komt van de posters; de app zelf blijft rustig. Letters, indeling en onderdelen zijn die van 22 december. De schermen staan als HTML en foto in [ontwerp/](ontwerp/README.md), nog in het oude blauw: gebruik ze voor maten en indeling, en de kleuren van hier; hoe het gebouwd wordt in [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md).
 
 ## Regels
 
@@ -31,24 +31,25 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 
 | Rol | Kleur | Waarvoor |
 | --- | --- | --- |
-| `achtergrond` | #14181C | het hele scherm, de balken |
-| `vlak` | #1B2127 | rustig vlak: verzoek, invoerbalk |
-| `vlak-2` | #262E37 | knoppen, velden |
-| `helder` | #3B4A5A | een vlak dat mag opvallen, staafjes |
-| `bericht` / `bericht-ander` | #2C5644 / #202E29 | alleen in een gesprek: wat jij stuurt / wat een ander stuurt |
-| `lijn` / `rand` | #2E3842 / #6D7F91 | dunne lijn / bolletje om aan te vinken |
-| `tekst` / `tekst-zacht` | #E9EEF3 / #9DADBD | |
-| `accent`, `balk`, `ster` | #9CC0E0 | hoofdknop, links, wat aan staat, ster op een poster |
-| `jij` | #E8BE62 | alles van jou |
+| `achtergrond` | #0A0E18 | het hele scherm, de balken |
+| `vlak` | #111726 | rustig vlak: verzoek, invoerbalk |
+| `vlak-2` | #1B2336 | knoppen, velden |
+| `helder` | #30426B | een vlak dat mag opvallen, staafjes |
+| `jij-op-bericht` | #FAE3A6 | jouw cijfer in een groen bericht: lichter geel, zodat je het kunt lezen |
+| `bericht` / `bericht-ander` | #386D54 / #263A33 | alleen in een gesprek: wat jij stuurt / wat een ander stuurt |
+| `lijn` / `rand` | #232D44 / #66769A | dunne lijn / bolletje om aan te vinken |
+| `tekst` / `tekst-zacht` | #E8ECF5 / #98A5C0 | |
+| `accent`, `balk`, `ster` | #9DB4E3 | hoofdknop, links, wat aan staat, ster op een poster |
+| `jij` | #E9C268 | alles van jou |
 | `ander` | #FFFFFF | het cijfer van een ander |
-| `ster-leeg` | #4F5F6F | een ster die nog niet gevuld is |
-| `papier` / `op-papier` | #E9EEF3 / #14181C | melding van de app |
-| `fout` | #F0897C | fouten en verwijderen |
-| `rang-1` t/m `rang-3` | #667E95, #5E7489, #576B7F | alleen de grote cijfers van de Top 10 |
-| `zaal-stoel`, `-dicht`, `-aan` | #7A3037, #4B2529, #AF4A53 | alleen de stoelen in de zaal van een groep |
+| `ster-leeg` | #475679 | een ster die nog niet gevuld is |
+| `papier` / `op-papier` | #E8ECF5 / #0A0E18 | melding van de app |
+| `fout` | #F28B80 | fouten en verwijderen |
+| `rang-1` t/m `rang-3` | #5B70A9, #52669B, #4B5D90 | alleen de grote cijfers van de Top 10 |
+| `zaal-stoel`, `-dicht`, `-aan` | #933D46, #5C2E34, #BB535D | alleen de stoelen in de zaal van een groep |
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | de rest van die zaal |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
-| `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E9EEF3, #14181C, #49545F | alleen de postzegels op Start: licht papier met donkere inkt |
+| `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | alleen de postzegels op Start: licht papier met donkere inkt |
 | `zegel-vlak`, `zegel-waas` | zie `tokens.css` | een poster die nog laadt, en de donkere laag achter een losse zegel |
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`. Tegels en banen (`--baan-…`) zijn gedempt en donker, met lichte tekst.

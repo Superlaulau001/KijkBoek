@@ -2,7 +2,7 @@
 
 Opgesteld op 22 december 2026. Laurens koos het uiterlijk; dit plan zet het om in de app. Het is geschreven om in één keer door te werken, ook als het gesprek tussendoor automatisch wordt samengevat.
 
-**Gekozen:** extreem donkerblauw (sinds 24 december 2026 Leisteen, zie [stijl.md](stijl.md)), Start met een Top 10 en Fillem favorites, film en profiel zoals getekend, Zoeken met kleurvakken, en Vrienden met vier knoppen (Activiteiten, Chat, Groepen, Ongelezen), een pagina Samen per vriend en een bioscoopzaal per groep.
+**Gekozen:** extreem donkerblauw (sinds 24 december 2026 Nachtblauw, zie [stijl.md](stijl.md)), Start met een Top 10 en Fillem favorites, film en profiel zoals getekend, Zoeken met kleurvakken, en Vrienden met vier knoppen (Activiteiten, Chat, Groepen, Ongelezen), een pagina Samen per vriend en een bioscoopzaal per groep.
 
 Dit plan gaat voor op oudere docs waar die iets anders zeggen over uiterlijk ([stijl.md](stijl.md) tot stap 1 klaar is, [ontwerp-fase2.md](ontwerp-fase2.md) voor de indeling van Vrienden). Voor gegevens, privacy en database blijven die docs gelden.
 
