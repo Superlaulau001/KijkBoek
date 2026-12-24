@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vraag 7 op een laptop</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Het licht op het doek: dezelfde kleur als de grote 1 van de Top 10 op Start (--rang-1) */
+:root { --quiz-licht: #5B70A9; }
+/* Eén kolom, hooguit 960 breed en altijd 40 van de rand. Zo werkt het ook op een tablet. Is het venster laag, dan geeft het doek zijn hoogte af. */
+body { display: flex; flex-direction: column; width: min(960px, 100% - 80px); height: 100vh; margin: 0 auto; padding: 0 0 clamp(20px, 5vh, 48px); overflow: hidden auto; }
+.stand { flex: none; display: flex; align-items: center; gap: 8px; min-height: 72px; margin-left: -15px; font-weight: 500; font-size: 1.25rem; white-space: nowrap; }
+.stand span { flex: 1; }
+.stand b { font-weight: 600; color: var(--kleur-jij); }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+.doek { flex: 0 1 auto; position: relative; width: 100%; min-height: 72px; max-height: 42vh; aspect-ratio: 16 / 9; overflow: hidden; }
+.tijd { container-type: size; background: var(--quiz-licht); }
+.tijd::before, .tijd::after { content: ""; position: absolute; top: 0; bottom: 0; width: min(50% * (1 - var(--over)), 50% - 1.5px); background: var(--kleur-vlak); }
+.tijd::before { left: 0; } .tijd::after { right: 0; }
+.tijd b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kleur-cijfer); font-weight: 600; font-size: min(6rem, 60cqh); line-height: 1; }
+.vraag { flex: none; margin: auto 0; padding: 20px 0; font-weight: 600; font-size: clamp(2rem, 5.4vh, 3rem); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+/* Twee aan twee, vlak onder de vraag, met de toets erbij. De toets staat er alleen met een muis: op een tablet tik je. */
+.antwoorden { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.antwoorden button { position: relative; display: flex; align-items: center; gap: 18px; width: 100%; height: 100%; min-height: clamp(60px, 9.4vh, 84px); padding: 8px 96px 8px 24px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: 1.375rem; line-height: 1.2; }
+kbd { display: none; }
+@media (hover: hover) { kbd { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 1.125rem/1 var(--font-tekst); } }
+/* Alleen voor VoiceOver, zoals in src/styles */
+.vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body data-vast>
+<header class="stand"><button class="sluit" aria-label="Sluit"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span>Vraag 7 van 15</span><b>715<span class="vo"> punten</span></b></header>
+<div class="doek tijd" style="--over: .6" role="timer" aria-label="Nog 6 seconden"><b aria-hidden="true">6</b></div>
+<h1 class="vraag">In welke film gaat een brief met een raket naar de maan?</h1>
+<ul class="antwoorden">
+  <li><button><kbd aria-hidden="true">1</kbd>Post voor de maan</button></li>
+  <li><button><kbd aria-hidden="true">2</kbd>De ring van Saturnus</button></li>
+  <li><button><kbd aria-hidden="true">3</kbd>Radio Nacht</button></li>
+  <li><button><kbd aria-hidden="true">4</kbd>Het laatste perron</button></li>
+</ul>
+</body>
+</html>

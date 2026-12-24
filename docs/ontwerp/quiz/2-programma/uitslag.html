@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De uitslag</title>
+<!-- Donderdag 12:00. Een podium van letters: hoe hoger, hoe groter. Jouw plek staat eronder, in geel. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root {
+  /* De klok, de lijn en de plaatsnummers. Dit is --rang-1 van de Top 10, een tikje lichter: daar is het cijfer versiering, hier moet je het kunnen lezen (contrast 4,7 in plaats van 4,0). */
+  --quiz-getal: #657BB7;
+}
+
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.kop { flex: none; display: flex; align-items: center; gap: 2px; padding: calc(47px + 5px) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); }
+.kop button { display: grid; place-items: center; width: var(--knop); height: 48px; }
+.kop h1 { margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+
+/* Een groot getal. --links schuift het tegen de kantlijn, want elk cijfer heeft links een ander stukje leeg (in em, gemeten in Jost 600). Regelhoogte .729 is precies de hoogte van een cijfer. */
+.getal { display: block; margin-left: calc(var(--links) * -1em); color: var(--quiz-getal); font-weight: 600; line-height: .729; white-space: nowrap; }
+
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; padding: 8px 18px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.eerst { background: var(--kleur-accent); color: var(--kleur-op-accent); }
+
+.tabs { flex: none; display: flex; height: calc(36px + 34px); padding: 0 var(--ruimte-2); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+
+.blad { flex: 1; min-height: 0; container-type: inline-size; display: flex; flex-direction: column; overflow: hidden auto; padding: 24px var(--zij) 20px; }
+.top { margin: 0; padding: 0; list-style: none; }
+/* --hoog is de hoogte van het plaatsnummer, --naam de grootste maat van de naam. Een lange naam krimpt tot hij past, hooguit op twee regels:
+   --m is hoe breed hij is in em, het breedste woord of ruim de helft van de hele naam. */
+.top li { --hoog: 36px; --naam: 1.375rem; display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: last baseline; column-gap: 12px; }
+.top li + li { margin-top: 21px; }
+.top .getal { font-size: calc(var(--hoog) / .729); }
+.top b { font-weight: 600; font-size: max(15px, min(var(--naam), (100cqw - 102px - 3.75rem) / var(--m))); line-height: 1; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.top em { font-weight: 500; font-style: normal; font-size: var(--tekst-lg); line-height: 1; }
+.top li:nth-child(1) { --hoog: 108px; --naam: 2.75rem; }
+.top li:nth-child(1) em { font-size: var(--tekst-xl); }
+.top li:nth-child(2) { --hoog: 60px; --naam: 1.75rem; }
+.top li:nth-child(3) { --hoog: 48px; --naam: 1.5rem; }
+.plek { display: flex; align-items: last baseline; gap: 14px; margin: auto 0 0; padding-top: 28px; line-height: 1.3; }
+.plek .getal { color: var(--kleur-jij); font-size: 3.5rem; }
+.dicht { margin: 22px 0 12px; color: var(--kleur-tekst-zacht); }
+</style>
+</head>
+<body data-vast>
+<header class="kop">
+  <button aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m15 5-7 7 7 7"/></svg></button>
+  <h1>De top 5</h1>
+</header>
+<main class="blad">
+  <ol class="top">
+    <li><span class="getal" style="--links: 0.071">1</span><b style="--m: 3.32">Zeynep</b><em>1.932</em></li>
+    <li><span class="getal" style="--links: 0.02">2</span><b style="--m: 2.47">Milan</b><em>1.905</em></li>
+    <li><span class="getal" style="--links: 0.051">3</span><b style="--m: 2.21">Roos</b><em>1.861</em></li>
+    <li><span class="getal" style="--links: 0.016">4</span><b style="--m: 2.06">Thijs</b><em>1.840</em></li>
+    <li><span class="getal" style="--links: 0.039">5</span><b style="--m: 2.16">Puck</b><em>1.822</em></li>
+  </ol>
+  <p class="plek"><span class="getal" style="--links: .02">23e</span><span>van de 143,<br>met 1.486 punten</span></p>
+  <p class="dicht">De groep sluit vanavond om 23:59.</p>
+  <button class="knop eerst">Groepschat</button>
+</main>
+<nav class="tabs" aria-label="Menu">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="aan" aria-label="Vrienden" aria-current="page"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

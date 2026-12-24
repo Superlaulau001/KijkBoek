@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrienden, Groepen</title>
+<!-- De quiz is een zaaltje zoals dat van een groep, met een film uit het genre op het doek. Alleen de stoelen zijn nog leeg. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.tabs { flex: none; display: flex; height: calc(36px + 34px); padding: 0 var(--ruimte-2); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+
+.blad { flex: 1; min-height: 0; overflow: hidden; padding: 47px var(--zij) 0; }
+.soort { display: flex; gap: 6px; margin: 0 -6px; padding: 8px 0 4px; }
+.soort button { flex: 1 1 auto; display: grid; place-items: center; height: var(--knop); font-weight: 500; line-height: 1.3; }
+.soort span { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); }
+.soort .aan span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
+.soort i { width: 8px; height: 8px; margin-top: 2px; border-radius: 50%; background: var(--kleur-accent); }
+
+/* een groep, zoals nu */
+.groep { display: block; width: 100%; margin-bottom: 18px; }
+.zaaltje { position: relative; display: block; height: 172px; overflow: hidden; border-radius: var(--radius-lg); background: linear-gradient(var(--kleur-helder) 122px, var(--zaaltje-wand) 172px); }
+.zaaltje > span:first-child { position: relative; display: block; height: 130px; overflow: hidden; }
+.zaaltje img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45.5%; }
+.stoelen { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: 3px; }
+.stoelen span { position: relative; width: 47px; height: 54px; }
+.stoelen b { position: absolute; left: 50%; top: 0; margin-left: -16px; display: grid; place-items: center; width: 32px; height: 32px; padding-bottom: 6px; border-radius: 50%; color: var(--avatar-tekst); font-size: .8125rem; line-height: 1; }
+.stoelen i { position: absolute; inset: auto 0 0; height: 31px; border-radius: 11px 11px 0 0; background: var(--zaaltje-stoel); }
+.wie { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; }
+.wie b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.wie small { display: block; color: var(--kleur-tekst-zacht); font-size: var(--tekst-md); line-height: 1.35; }
+.teller { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 99px; background: var(--kleur-accent); color: var(--kleur-op-accent); font-weight: 600; font-size: var(--tekst-sm); line-height: 1; }
+
+/* de quiz: hetzelfde zaaltje, met één regel meer */
+.quiz { margin-top: 10px; margin-bottom: 20px; }
+.quiz .wie { min-height: 0; padding-top: 10px; }
+.quiz .prijs { display: block; line-height: 1.35; }
+.quiz img { position: absolute; left: -3.5%; top: -37%; width: 256%; height: auto; }
+</style>
+</head>
+<body data-vast>
+<main class="blad">
+  <nav class="soort" aria-label="Vrienden">
+    <button><span>Activiteiten</span></button>
+    <button><span>Chat</span></button>
+    <button class="aan" aria-current="page"><span>Groepen</span></button>
+    <button><span>Ongelezen<i></i></span></button>
+  </nav>
+  <button class="groep quiz">
+    <span class="zaaltje" aria-hidden="true"><span><img src="../../beeld/b-maan.webp" alt=""></span><span class="stoelen"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></span></span>
+    <span class="wie"><span><b>Filmquiz: sciencefiction</b><span class="prijs">Win twee bioscoopkaartjes</span><small>Nog 107 stoelen vrij</small></span></span>
+  </button>
+  <button class="groep">
+    <span class="zaaltje" aria-hidden="true"><span><img src="../../beeld/a-vos.webp" alt=""></span><span class="stoelen"><span><b style="background: var(--kleur-jij)">J</b><i></i></span><span><b style="background: var(--avatar-11)">M</b><i></i></span><span><b style="background: var(--avatar-9)">J</b><i></i></span><span><b style="background: var(--avatar-13)">S</b><i></i></span></span></span>
+    <span class="wie"><span><b>Zondagfilm</b><small>4 mensen, jij zag Tot de vos komt</small></span><span class="teller">3</span></span>
+  </button>
+  <button class="groep" aria-label="Filmclub"><span class="zaaltje" aria-hidden="true"><span><img src="../../beeld/b-hotel.webp" alt=""></span></span></button>
+</main>
+<nav class="tabs" aria-label="Menu">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button class="aan" aria-label="Vrienden" aria-current="page"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vul het kaartje in</title>
+<!-- Hetzelfde kaartje, nu met de film in het gat. Daaronder gewone, donkere velden. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+body { min-height: 100vh; }
+
+.kop { flex: none; display: flex; align-items: center; gap: 2px; padding: calc(47px + 5px) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); }
+.kop button { display: grid; place-items: center; width: var(--knop); height: 48px; }
+.kop h1 { margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; padding: 8px 18px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.eerst { background: var(--kleur-accent); color: var(--kleur-op-accent); }
+
+.blad { container-type: inline-size; padding: 18px var(--zij) 44px; }
+
+/* Het bioscoopkaartje: licht papier met een scheurlijn. Links ervan het vak van de film. */
+.kaartje { --scheur: 104px; position: relative; display: grid; grid-template-columns: var(--scheur) minmax(0, 1fr); align-items: center; width: 100%; min-height: 140px; color: var(--zegel-inkt);
+  background: radial-gradient(circle at var(--scheur) 0, transparent 10px, var(--zegel-papier) 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--scheur) 100%, transparent 10px, var(--zegel-papier) 10.5px) bottom / 100% 51% no-repeat; }
+.kaartje::after { content: ""; position: absolute; left: calc(var(--scheur) - 2px); top: 17px; bottom: 17px; width: 4px; background: radial-gradient(circle, var(--kleur-achtergrond) 1.6px, transparent 2px) 0 0 / 4px 8px round; }
+.kaartje .vak { display: grid; place-items: center; width: 72px; height: 108px; margin-left: 16px; border-radius: var(--radius-sm); }
+
+.kaartje .vak { width: 72px; height: 108px; object-fit: cover; object-position: 60% 50%; }
+.film { display: flex; align-items: center; gap: 8px; padding: 12px 10px 12px 20px; }
+.film > span { flex: 1; min-width: 0; }
+.film small { display: block; margin-bottom: 4px; color: var(--zegel-inkt-zacht); font-size: var(--tekst-base); line-height: 1.3; }
+.film b { display: block; font-weight: 600; font-size: min(var(--tekst-2xl), (100cqw - 162px) / var(--m)); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }   /* --m: hoe breed de titel is in em, het breedste woord of een derde van het geheel */
+.film .ic { color: var(--zegel-inkt-zacht); }
+
+.blad h2 { margin: 24px 0 8px; font-weight: 500; font-size: var(--tekst-base); line-height: 1.3; }
+.veld { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 10px 8px var(--ruimte-4); border-radius: var(--radius-lg); background: var(--kleur-vlak-2); font-size: var(--tekst-lg); line-height: 1.25; }
+.veld .ic { color: var(--kleur-rand); }
+.veld.leeg { color: var(--kleur-tekst-zacht); }
+.keus { display: flex; flex-wrap: wrap; gap: var(--ruimte-2); }
+.keus button { flex: 1 1 auto; min-height: 52px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.2; text-align: center; }
+.keus [aria-checked="true"] { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
+.blad .eerst { margin-top: 30px; }
+</style>
+</head>
+<body>
+<header class="kop">
+  <button aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m15 5-7 7 7 7"/></svg></button>
+  <h1>Vul het kaartje in</h1>
+</header>
+<main class="blad">
+  <button class="kaartje">
+    <img class="vak" src="../../beeld/b-maan.webp" alt="">
+    <span class="film"><span><small>Welke film?</small><b style="--m: 2.79">Post voor de maan</b></span><svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m9 6 6 6-6 6"/></svg></span>
+  </button>
+  <h2>Welke bioscoop?</h2>
+  <button class="veld">Pathé Tuschinski, Amsterdam<svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <h2>Welke dag?</h2>
+  <button class="veld">Zaterdag 23 januari<svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <h2 id="wanneer">Wanneer?</h2>
+  <div class="keus" role="radiogroup" aria-labelledby="wanneer"><button role="radio" aria-checked="false">Middag</button><button role="radio" aria-checked="true">Avond</button><button role="radio" aria-checked="false">Maakt niet uit</button></div>
+  <h2>En als dat niet lukt?</h2>
+  <button class="veld leeg">Kies een tweede film<svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="knop eerst">Verstuur</button>
+</main>
+</body>
+</html>

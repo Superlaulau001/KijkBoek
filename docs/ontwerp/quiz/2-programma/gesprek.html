@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesprek met Fillem</title>
+<!-- Het kaartje is het enige lichte vlak: hetzelfde papier als het vel postzegels op Start. Waar de film komt, zit nog een gat. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.kop { flex: none; display: flex; align-items: center; gap: 2px; padding: calc(47px + 5px) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); }
+.kop button { display: grid; place-items: center; width: var(--knop); height: 48px; }
+.kop h1 { margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+
+.kop img { width: 62px; height: 62px; margin: -9px 0 -9px -7px; clip-path: inset(8px); }
+
+.gesprek { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; padding: 14px var(--ruimte-4) 14px; }
+.wie { margin: 0 0 auto; padding-bottom: 14px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-align: center; }
+.bericht { width: fit-content; max-width: 84%; margin: 0; padding: 9px 14px 10px; border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) 5px; background: var(--kleur-bericht-ander); line-height: 1.32; }
+
+/* Het bioscoopkaartje: licht papier met een scheurlijn. Links ervan het vak van de film. */
+.kaartje { --scheur: 104px; position: relative; display: grid; grid-template-columns: var(--scheur) minmax(0, 1fr); align-items: center; width: 100%; min-height: 140px; color: var(--zegel-inkt);
+  background: radial-gradient(circle at var(--scheur) 0, transparent 10px, var(--zegel-papier) 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at var(--scheur) 100%, transparent 10px, var(--zegel-papier) 10.5px) bottom / 100% 51% no-repeat; }
+.kaartje::after { content: ""; position: absolute; left: calc(var(--scheur) - 2px); top: 17px; bottom: 17px; width: 4px; background: radial-gradient(circle, var(--kleur-achtergrond) 1.6px, transparent 2px) 0 0 / 4px 8px round; }
+.kaartje .vak { display: grid; place-items: center; width: 72px; height: 108px; margin-left: 16px; border-radius: var(--radius-sm); }
+
+.kaartje { margin-top: 10px; }
+.kaartje .vak { background: var(--kleur-achtergrond); color: var(--kleur-tekst-zacht); }
+.tekst { padding: 14px var(--ruimte-4) 14px 20px; font-weight: 500; line-height: 1.3; }
+.invul { display: grid; place-items: center; min-height: 48px; margin-top: 12px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: var(--kleur-tekst); font-weight: 600; }
+
+.voet { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px 34px; border-top: 1px solid var(--kleur-lijn); }
+.voet button { flex: none; display: grid; place-items: center; width: var(--knop); height: 46px; color: var(--kleur-accent); }
+.voet p { flex: 1; min-height: 46px; margin: 0; padding: 10px 15px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
+.voet .stuur { width: 46px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
+</style>
+</head>
+<body data-vast>
+<header class="kop">
+  <button aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="m15 5-7 7 7 7"/></svg></button>
+  <img src="../../../../public/icons/icon-192.png" alt="">
+  <h1>Fillem</h1>
+</header>
+<main class="gesprek">
+  <p class="wie">Dit gesprek leest de beheerder van Fillem ook.</p>
+  <p class="bericht">Gefeliciteerd, je hebt de filmquiz gewonnen! Je krijgt twee kaartjes voor een film die jij kiest. Vul het kaartje in, dan regelen wij de rest.</p>
+  <button class="kaartje">
+    <span class="vak"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span class="tekst">Kan tot en met donderdag 21&nbsp;januari<span class="invul">Vul in</span></span>
+  </button>
+</main>
+<footer class="voet">
+  <button aria-label="Film sturen"><svg class="ic" width="27" height="27" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></button>
+  <p>Bericht</p>
+  <button class="stuur" aria-label="Verstuur"><svg class="ic" width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.3"><path d="M12 19.5V5M5.5 11 12 4.5 18.5 11"/></svg></button>
+</footer>
+</body>
+</html>

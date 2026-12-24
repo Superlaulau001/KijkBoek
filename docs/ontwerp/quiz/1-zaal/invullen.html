@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Het kaartje invullen</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root { --boven: 47px; --onder: 34px; }   /* statusbalk en thuisbalk; in de app --veilig-boven en --veilig-onder */
+body { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; }
+body[data-vast] { height: 100vh; overflow: hidden; }
+/* Kop met terugknop, zoals elk scherm in de app */
+.kop { position: relative; z-index: 5; display: flex; align-items: center; gap: 2px; padding: calc(var(--boven) + 5px) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
+.kop button { flex: none; display: grid; place-items: center; width: 44px; height: 48px; }
+.kop h1 { margin: 0; min-width: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.hoofdknop { display: grid; place-items: center; width: 100%; min-height: 50px; padding: 8px 18px; border-radius: var(--radius-md); background: var(--kleur-accent); color: var(--kleur-op-accent); font-weight: 600; line-height: 1.2; text-align: center; }
+.kop .icoon { flex: none; width: 44px; height: 44px; margin-right: 11px; border-radius: 12px; }
+
+/* Een bioscoopkaartje van hetzelfde lichte papier als de postzegels op Start, met een afscheurstrook. De inkepingen en gaatjes hebben de
+   kleur van de achtergrond, dus ze zijn overal even donker, ook waar er een tweede kaartje achter ligt. */
+.kaartje { --strook: 70px; --rand: var(--zegel-papier); position: relative; display: grid; grid-template-columns: 1fr var(--strook); width: 100%; min-height: 128px; border-radius: var(--radius-md); color: var(--zegel-inkt); background:
+  radial-gradient(circle, var(--kleur-achtergrond) 1.6px, var(--waas-0) 2.2px) calc(100% - var(--strook) + 6px) 0 / 12px 11px no-repeat round,
+  linear-gradient(90deg, var(--zegel-papier) calc(100% - var(--strook)), var(--rand) 0); }
+.kaartje::before, .kaartje::after { content: ""; position: absolute; right: calc(var(--strook) - 9px); top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--kleur-achtergrond); } .kaartje::after { top: auto; bottom: -9px; }
+.kaartje > .links { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 14px 16px 14px 14px; } .kaartje > .ic { place-self: center; }
+.kaartje b { display: block; font-weight: 600; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; } .kaartje small { display: block; color: var(--zegel-inkt-zacht); font-size: 1rem; line-height: 1.3; }
+/* Bovenaan het kaartje met de film die je koos. De andere vragen staan eronder, gewoon op het donker. */
+form { padding: 22px 20px calc(var(--onder) + 14px); } .kaartje { min-height: 146px; } .kaartje b { margin-top: 3px; font-size: 1.375rem; } .kaartje > .ic { color: var(--zegel-inkt-zacht); }
+.affiche { flex: none; width: 78px; height: 117px; border-radius: var(--radius-sm); background: url("../../beeld/a-maan.webp") 50% 100% / 129% auto no-repeat; }
+.vraag { display: block; margin: 20px 0 8px; padding: 0; font-weight: 500; line-height: 1.25; } fieldset { margin: 20px 0 0; padding: 0; border: 0; min-width: 0; } legend.vraag { margin-top: 0; }
+.veld { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 15px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); font-size: var(--tekst-lg); line-height: 1.25; } .veld span { flex: 1; min-width: 0; } .veld .ic, .veld.leeg { color: var(--kleur-tekst-zacht); }
+.keuze { display: flex; flex-wrap: wrap; gap: 0 8px; margin: -3px 0; } .keuze button { display: grid; align-items: center; min-height: 44px; } .keuze span { padding: 8px 15px 9px; border-radius: 20px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.25; } .keuze [aria-checked="true"] span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
+.hoofdknop { margin-top: 26px; }
+</style>
+</head>
+<body>
+<header class="kop"><button aria-label="Terug"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><img class="icoon" src="../../../../public/icons/icon-192.png" alt=""><h1>Fillem</h1></header>
+<form>
+  <button type="button" class="kaartje"><span class="links"><span class="affiche"></span><span><small>Welke film?</small><b>Post voor de maan</b></span></span><svg class="ic" viewBox="0 0 24 24" width="25" height="25" style="stroke-width:2.1" aria-hidden="true"><path d="M5 19l1-4.2L16.6 4.2a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L9.2 18z"/><path d="m14.8 6 3.2 3.2"/></svg></button>
+  <span class="vraag" id="v-bioscoop">Welke bioscoop?</span>
+  <button type="button" id="bioscoop" aria-labelledby="v-bioscoop bioscoop" class="veld"><span>Pathé Tuschinski, Amsterdam</span></button>
+  <span class="vraag" id="v-dag">Welke dag?</span>
+  <button type="button" id="dag" aria-labelledby="v-dag dag" class="veld"><span>zaterdag 23 januari</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+  <fieldset role="radiogroup"><legend class="vraag">Wanneer?</legend>
+    <div class="keuze"><button type="button" role="radio" aria-checked="false"><span>Middag</span></button><button type="button" role="radio" aria-checked="true"><span>Avond</span></button><button type="button" role="radio" aria-checked="false"><span>Maakt niet uit</span></button></div>
+  </fieldset>
+  <span class="vraag" id="v-tweede">En als dat niet lukt?</span>
+  <button type="button" id="tweede" aria-labelledby="v-tweede tweede" class="veld leeg"><span>Kies een tweede film</span><svg class="ic" viewBox="0 0 24 24" width="24" height="24" style="stroke-width:2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" class="hoofdknop">Verstuur</button>
+</form>
+</body>
+</html>
