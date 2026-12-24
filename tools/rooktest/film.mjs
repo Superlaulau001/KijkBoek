@@ -28,7 +28,8 @@ const VAK = act => `#panel .fmvak[data-act="${act}"]`, GEZIEN = VAK('gezien');
 /** Wat er in het menu staat: [zie je de sterren, het cijfer erboven, gezien, favoriet, kijklijst, de regel onder de sterren]. */
 const MENU = `const m=$('#panel .fmenu');if(!m)return null;const s=$('#panel #srow'),r=s.getBoundingClientRect(),raak=x=>document.elementFromPoint(r.left+r.width*x,r.top+r.height/2)===s||s.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height/2));
   return [r.height>30&&[.1,.3,.5,.7,.9].every(raak),$('#panel #sval').textContent.replace('.',','),...['gezien','fav','watch'].map(a=>$('#panel .fmvak[data-act="'+a+'"]').getAttribute('aria-pressed')==='true'),m.classList.contains('gezien')?$('.fmster .fmzeg',m)?.textContent??m.querySelector('.fmster .fmzeg').textContent:'']`;
-const KNOP = `const b=$('#panel #fknop button');return b&&[b.className.replace('frond frond-',''),b.textContent.replace('.',',')]`;
+/** De ronde knop: [hoe het staat, het cijfer erop]. ACHTER = dezelfde knop terwijl het menu eroverheen ligt. */
+const knopIn = vak => `const b=$('${vak} #fknop button');return b&&[b.className.replace('frond frond-',''),b.textContent.replace('.',',')]`, KNOP = knopIn('#panel'), ACHTER = knopIn('.achter');
 const BEURTEN = `return [...document.querySelectorAll('#panel .ftijd li')].map(l=>[l.querySelector('.fdag').textContent,l.querySelector('.fster .vo')?.textContent.replace('.',',')||''])`;
 const FILM = id => `return film(${id})`;
 /** De pagina van een film, en het menu ervan. */
@@ -44,9 +45,9 @@ for (const [waar, taal] of [['telefoon', 'nl'], ['telefoon', 'en'], ['telefoon-k
   await menu(A); gelijk('het menu zonder sterren', (await A.ev(MENU)).slice(0, 5), [false, '', false, false, false]);
   const hoog = `return Math.round($('${GEZIEN}').getBoundingClientRect().top)`, was = await A.ev(hoog);
   await tik(A, GEZIEN); await A.ev(STIL); gelijk('de sterren zijn er', await A.ev(MENU), [true, '', true, false, false, vandaag]);
-  gelijk('de knop bleef onder je vinger staan', Math.abs(await A.ev(hoog) - was) <= 1, true); gelijk('in je dagboek', await A.ev(FILM(NIEUW)), { cijfer: null, kijklijst: false, fav: false, beurten: [[DAG, null, '']] });
+  gelijk('de knop bleef onder je vinger staan', Math.abs(await A.ev(hoog) - was) <= 1, true); gelijk('de ronde knop achter het menu doet meteen mee', await A.ev(ACHTER), ['gezien', '']); gelijk('in je dagboek', await A.ev(FILM(NIEUW)), { cijfer: null, kijklijst: false, fav: false, beurten: [[DAG, null, '']] });
   await tik(A, '#panel #srow', .87); await tot(A, 'vier en een halve ster', FILM(NIEUW), { cijfer: 90, kijklijst: false, fav: false, beurten: [[DAG, 90, '']] });
-  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', await A.ev(`return $('#toast').classList.contains('show')`), false);
+  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', await A.ev(`return $('#toast').classList.contains('show')`), false); await tot(A, 'en op de knop erachter', ACHTER, ['cijfer', '4,5']);
   await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['cijfer', '4,5']); gelijk('bij je kijkbeurten', await A.ev(BEURTEN), [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
   await menu(A); gelijk('je cijfer staat er weer', await A.ev(MENU), [true, '4,5', true, false, false, vandaag]); await klaar(A); await op(A, '/film/' + NIEUW, 'film:' + NIEUW);
 }, { taal });

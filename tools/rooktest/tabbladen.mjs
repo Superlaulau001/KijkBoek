@@ -17,31 +17,31 @@ const zetFilm = (t, id, velden = {}) => t.ev(`await store.films.put({key:'m${id}
 const gelijk = (wat, echt, moet) => { if (JSON.stringify(echt) !== JSON.stringify(moet)) throw new Error(`${wat}: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`) };
 const PAS = `click('.ftijd [data-kb-pas]');await tot(()=>$('#srow'));`, KLAAR = `await w(350);click('.finvoer [data-act="kbDicht"]');await w(250);`;
 const kort = f => f && [f.cijfer, f.kijklijst, f.beurten.length];
-const eenFilm = r => A => zetFilm(A, 603, { rating: r, logs: [beurt(r)] });
+const eenFilm = r => A => zetFilm(A, 603, { rating: r, logs: [beurt(r)] }), opLijst = A => zetFilm(A, 603, { watch: true });
 
 const proeven = [];
 const proef = (naam, opties, fn) => proeven.push({ naam, opties, fn });
 
 proef('Zelfde film: cijfer in A, kijklijst in B; B laat het cijfer meteen zien', { begin: eenFilm(40) }, async ({ A, B }) => {
-  await B.ev(`await open(603)`); gelijk('B begint met', await B.ev(`return scherm()`), { sterren: ['2,0'], kijklijst: 'false', fav: 'false' });
-  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+  await B.ev(`await open(603);await openMenu()`); gelijk('B begint met', await B.ev(`return scherm()`), { sterren: ['2,0'], kijklijst: 'false', fav: 'false' }); await B.ev(`click('#panel .fmklaar');await w(200)`);
+  await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}await openMenu()`);
   await B.ev(`await tot(()=>scherm().sterren[0]==='4,5')`);
-  await B.ev(`click('#panel [data-act="watch"]')`); await A.ev(`await tot(()=>scherm().kijklijst==='true')`);
+  await B.ev(`await inMenu('watch')`); await A.ev(`await tot(()=>scherm().kijklijst==='true')`);   // A had het menu al open
   await Promise.all([A.herlaad(), B.herlaad()]);
   for (const t of [A, B]) gelijk(t.naam + ' na verversen', kort(await t.ev(`return film(603)`)), [90, true, 1]);
 });
 
 proef('B stond stil terwijl A het cijfer gaf, en tikt meteen bij het wakker worden', { begin: eenFilm(40) }, async ({ A, B }) => {
-  await B.ev(`await open(603)`); await B.slaap();
+  await B.ev(`await open(603);await openMenu()`); await B.slaap();
   await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
-  await B.wakker(); await B.ev(`click('#panel [data-act="watch"]');await tot(()=>scherm().sterren[0]==='4,5'&&scherm().kijklijst==='true')`);
+  await B.wakker(); await B.ev(`click('#panel [data-act="watch"]');await tot(()=>$('#panel #sval').textContent.replace('.',',')==='4,5'&&scherm().kijklijst==='true');click('#panel .fmklaar');await tot(()=>scherm().sterren[0]==='4,5')`);
   await A.herlaad(); gelijk('na verversen', kort(await A.ev(`return film(603)`)), [90, true, 1]);
 });
 
 proef('Zelfde nieuwe film: kijklijst in A, gezien met cijfer in B', {}, async ({ A, B }) => {
   await Promise.all([A, B].map(t => t.ev(`await open(604)`)));
-  await A.ev(`click('#panel [data-act="watch"]')`);
-  await B.ev(`click('[data-act="seen"]');await tot(()=>$('#srow'));await ster(4);click('[data-act="save"]');await tot(()=>film(604)?.beurten.length)`);
+  await A.ev(`await inMenu('watch')`);
+  await B.ev(`await openMenu();click('#panel [data-act="gezien"]');await tot(()=>$('#panel .fmenu.gezien'));await ster(4);await tot(()=>film(604).cijfer===80)`);
   const nu = await B.ev(`await w(300);return film(604)`); gelijk('B', kort(nu), [80, false, 1]);
   await Promise.all([A.herlaad(), B.herlaad()]);
   for (const t of [A, B]) gelijk(t.naam + ' na verversen', await t.ev(`return film(604)`), nu);
@@ -56,25 +56,25 @@ proef('Je typt een review in B terwijl A het cijfer verandert', { begin: eenFilm
   for (const t of [A, B]) gelijk(t.naam, (await t.ev(`return film(603)`)).beurten, [[D, 90, 'Prachtig, maar lang']]);
 });
 
-proef('Je typte iets in B en ging toen naar A: het scherm werkt bij, je tekst en cursor blijven', { begin: eenFilm(40) }, async ({ A, B }) => {
-  await B.voor(true); await B.ev(`await open(603);click('[data-act="seen"]');await tot(()=>$('#rev'));$('#rev').focus()`); await B.doe('Input.insertText', { text: 'Tweede keer' });
-  await B.voor(false); await A.ev(`await open(603);${PAS}await ster(4.5);${KLAAR}`);
+proef('Je typte iets in B en ging toen naar A: het scherm werkt bij, je tekst en cursor blijven', { begin: opLijst }, async ({ A, B }) => {
+  await B.voor(true); await B.ev(`await open(603);await openMenu();click('#panel [data-act="menuReview"]');await tot(()=>$('#panel #rev'));$('#rev').focus()`); await B.doe('Input.insertText', { text: 'Tweede keer' });
+  await B.voor(false); await A.ev(`await open(603);await openMenu();click('#panel [data-act="gezien"]');await tot(()=>$('#panel .fmenu.gezien'));await ster(4.5);await tot(()=>film(603).cijfer===90)`);
   await B.ev(`await tot(()=>scherm().sterren[0]==='4,5')`);
   gelijk('tekst en cursor', await B.ev(`const e=$('#rev');return [e.value,document.activeElement===e,e.selectionStart]`), ['Tweede keer', true, 11]);
   await B.ev(`click('[data-act="save"]');await tot(()=>film(603).beurten.length===2)`); await A.herlaad();
-  gelijk('beurten (in de invoer stond 2,0, en dat blijft zo)', (await A.ev(`return film(603)`)).beurten.map(b => [b[1], b[2]]), [[90, ''], [40, 'Tweede keer']]);
+  gelijk('beurten (in de invoer stond 3,5, en dat blijft zo)', (await A.ev(`return film(603)`)).beurten.map(b => [b[1], b[2]]), [[90, ''], [70, 'Tweede keer']]);
 });
 
-proef('Een half ingevulde kijkbeurt in A, die je in B afmaakt en opslaat: A zet hem niet terug, en er komt geen tweede', { begin: eenFilm(40) }, async ({ A, B }) => {
+proef('Een half ingevulde kijkbeurt in A, die je in B afmaakt en opslaat: A zet hem niet terug, en er komt geen tweede', { begin: opLijst }, async ({ A, B }) => {
   const concept = t => t.ev(`return JSON.parse(localStorage.getItem('kb-concept')||'[]').map(x=>x[1].rev)`), weg = t => t.ev(`Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));await w(100)`);
-  await A.voor(true); await A.ev(`await open(603);click('[data-act="seen"]');await tot(()=>$('#rev'));$('#rev').focus()`);
+  await A.voor(true); await A.ev(`await open(603);await openMenu();click('#panel [data-act="menuReview"]');await tot(()=>$('#panel #rev'));$('#rev').focus()`);
   for (const text of ['Wat ', 'een ', 'film']) { await A.doe('Input.insertText', { text }); await sleep(450) }   // doortypen, zonder pauze van een seconde
   gelijk('al op het toestel terwijl je typt, zonder de app te verlaten', (await concept(A)).length, 1); await A.voor(false); await weg(A);
-  await B.ev(`await open(603);await tot(()=>$('#rev')?.value==='Wat een film');click('#panel [data-act="save"]');await tot(()=>film(603).beurten.length===2);await w(200)`); gelijk('opgeruimd', await concept(B), []);
-  await A.ev(`await tot(()=>film(603).beurten.length===2)`); await weg(A); gelijk('A zet hem niet terug', await concept(A), []);
+  await B.ev(`await open(603);await tot(()=>$('#rev')?.value==='Wat een film');click('#panel [data-act="save"]');await tot(()=>film(603).beurten.length===1);await w(200)`); gelijk('opgeruimd', await concept(B), []);
+  await A.ev(`await tot(()=>film(603).beurten.length===1)`); await weg(A); gelijk('A zet hem niet terug', await concept(A), []);
   await A.ev(`$('#rev')?.blur();await w(300);const d=await import('/src/core/sheets.js');d.closeSheet();await w(400);await open(603);await w(200)`);
   gelijk('A toont geen half formulier meer', await A.ev(`return !!$('#panel [data-act="save"]')`), false);
-  await B.herlaad(); await B.ev(`await open(603);await w(200)`); gelijk('B ook niet, en er staan er twee', await B.ev(`return [!!$('#panel [data-act="save"]'),film(603).beurten.length]`), [false, 2]);
+  await B.herlaad(); await B.ev(`await open(603);await w(200)`); gelijk('B ook niet, en er staat er één', await B.ev(`return [!!$('#panel [data-act="save"]'),film(603).beurten.length]`), [false, 1]);
 });
 
 proef('Een review aanpassen en meteen verversen, ook als je aan één stuk doortypt: niets kwijt', { begin: eenFilm(40), een: true }, async ({ A }) => {
@@ -96,7 +96,7 @@ proef('Lijst: in A een film erbij, in B een andere naam', { begin: A => A.ev(`aw
 
 proef('Snel raten: ongedaan maken in A laat staan wat B daarna deed', { account: true }, async ({ A, B }) => {
   await A.ev(`document.body.insertAdjacentHTML('beforeend','<button id="proef" data-act="swipe"></button>');click('#proef');await tot(()=>$('#swipe .swc.swf'));await w(100);click('[data-act="swwant"]');await tot(()=>film(900)?.kijklijst)`);
-  await B.ev(`await tot(()=>film(900));await open(900);click('#panel [data-act="fav"]');await tot(()=>film(900).fav)`); await A.ev(`await tot(()=>film(900).fav)`);
+  await B.ev(`await tot(()=>film(900));await open(900);await inMenu('fav');await tot(()=>film(900).fav)`); await A.ev(`await tot(()=>film(900).fav)`);
   await A.ev(`await w(300);click('[data-act="swundo"]');await tot(()=>film(900)&&!film(900).kijklijst)`);
   await B.ev(`await tot(()=>!film(900).kijklijst)`); await B.herlaad(); gelijk('na verversen', await B.ev(`return film(900)`), { cijfer: null, kijklijst: false, fav: true, beurten: [] });
 });
@@ -107,7 +107,7 @@ proef('Telefoon verandert het cijfer, A haalt het op, B weet van niets', { accou
   await A.ev(`await store.syncNu();await tot(()=>film(603).cijfer===90)`);
   server.zetKlok(Date.now() + 600e3);   // iets anders, 10 minuten later: het gedeelde merkteken 'tot hier opgehaald' gaat vooruit
   await zetFilm(A, 700, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`);
-  await B.wakker(); await B.ev(`await open(603);click('#panel [data-act="watch"]');await w(300);await store.syncNu()`); await T.ev(`await store.syncNu()`);
+  await B.wakker(); await B.ev(`await open(603);await inMenu('watch');await w(300);await store.syncNu()`); await T.ev(`await store.syncNu()`);
   for (const t of [T, A, B]) gelijk(t.naam, kort(await t.ev(`await tot(()=>film(603).kijklijst);return film(603)`)), [90, true, 1]);
 });
 
@@ -172,7 +172,7 @@ proef('Alles wissen in A: ook weg in B, en B zet niets terug', { account: true, 
   await B.ev(`await open(603)`); await A.ev(`await sheet({k:'settings'});click('[data-act="wipe"]');await w(700);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
   await B.ev(`await tot(()=>!store.films.all().length);await store.syncNu();await w(200)`); await A.ev(`await store.syncNu()`);
   gelijk('server', server.tabellen.films.size, 0); gelijk('toestel', await B.ev(`const o=await toestel();return o.films.length+o.logs.length`), 0);
-  await B.ev(`click('#panel [data-act="watch"]');await tot(()=>film(603)?.kijklijst)`); await A.ev(`await tot(()=>film(603)?.kijklijst)`);
+  await B.ev(`await inMenu('watch');await tot(()=>film(603)?.kijklijst)`); await A.ev(`await tot(()=>film(603)?.kijklijst)`);
   gelijk('daarna werkt alles gewoon', kort(await A.ev(`return film(603)`)), [null, true, 0]);
 });
 

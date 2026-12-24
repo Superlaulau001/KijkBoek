@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { HULP } from '../tabbladen-chrome.mjs';
 
-const NAV = /^(laad|herlaad|terug|vooruit|wacht)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
+const NAV = /^(laad|herlaad|terug|vooruit|wacht)( |$)/, pre = 'const {w,$,click,tot,film,open,sheet,openMenu,inMenu,scherm,ster,toestel}=window.__r,{store}=window.__kb||{};';
 const init = `try{if(!localStorage.getItem('kb-vlaggen'))localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'accounts',aan:false},{naam:'ontdekBekend',aan:false}]}))}catch(e){}
 window.__fout=[];addEventListener('error',e=>__fout.push(e.message));addEventListener('unhandledrejection',e=>__fout.push('belofte: '+e.reason));for(const k of ['warn','error']){const was=console[k];console[k]=(...x)=>{__fout.push(k+': '+x.join(' '));was(...x)}}
 /* niets naar buiten: anders hangt de uitkomst af van wat TMDB vandaag antwoordt */

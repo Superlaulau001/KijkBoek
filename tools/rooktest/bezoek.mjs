@@ -58,14 +58,19 @@ proef('Op een telefoon staan de drie keuzes meteen in beeld, ook op een kleine e
   }
 });
 
-proef('Bij een film: elke knop die iets van jou bewaart vraagt om een account, en daarna staat de film er nog precies zo', { bezoeker: true, pad: 'film/603' }, async o => {
-  const { A } = o; await op(A, '/film/603', 'film:603'); const n = await A.ev(`return history.length`), knoppen = await metAccount(A, '#panel'); gelijk('gezien, kijklijst en favoriet staan erbij', ['seen', 'watch', 'fav'].filter(k => !knoppen.includes(`#panel [data-act="${k}"]`)), []);
-  await vraagtOveral(A, '/film/603', 'film:603', '#panel');
-  gelijk('de geschiedenis groeit niet', await A.ev(`return history.length`) <= n + 1, true); gelijk('niets bewaard', await A.ev(LEEG), NIETS);
-  await A.ev(`$('#panel').scrollTop=0;await w(60);$('#panel').dataset.zelfde='1'`); await klik(A, '#panel [data-act="watch"]'); await op(A, '/film/603', 'film:603 accountNodig');
+const MENU = 'film:603 filmMenu:603', menu = async t => { await klik(t, '#panel #fknop button'); await op(t, '/film/603', MENU); await sleep(350) };
+proef('Bij een film: elke knop in het menu die iets van jou bewaart vraagt om een account, en daarna staat de film er nog precies zo', { bezoeker: true, pad: 'film/603' }, async o => {
+  const { A } = o; await op(A, '/film/603', 'film:603'); const n = await A.ev(`return history.length`); gelijk('op de pagina zelf niet één', await metAccount(A, '#panel'), []);
+  await menu(A); const knoppen = await metAccount(A, '#panel'); gelijk('gezien, kijklijst en favoriet staan erbij', ['gezien', 'watch', 'fav'].filter(k => !knoppen.includes(`#panel [data-act="${k}"]`)), []);
+  for (const [i, sel] of knoppen.entries()) {
+    if (i) await menu(A); await klik(A, sel); await op(A, '/film/603', MENU + ' accountNodig'); gelijk(sel + ' vraagt om een account', await A.ev(`return [...document.querySelectorAll('#panel [data-naar-poort]')].map(e=>e.dataset.naarPoort)`), ['registreren', 'inloggen']);
+    if (i % 2) { await terug(A); await op(A, '/film/603', MENU) } await toets(A, 'Escape'); await op(A, '/film/603', 'film:603');   // terug is één stap, Escape sluit alles boven de film
+  }
+  gelijk('de geschiedenis groeit niet', await A.ev(`return history.length`) <= n + 2, true); gelijk('niets bewaard', await A.ev(LEEG), NIETS);
+  await A.ev(`$('#panel').scrollTop=0;await w(60)`); await menu(A); await klik(A, '#panel [data-act="watch"]'); await op(A, '/film/603', MENU + ' accountNodig');
   gelijk('de film ligt er nog onder', await A.ev(`const a=$('.panel.achter');return [!!a,!!a?.querySelector('.fkb'),Math.abs(a.getBoundingClientRect().bottom-$('#tabs').getBoundingClientRect().top)<2]`), [true, true, true]);
   await klik(A, '#panel [data-act="close"]'); await op(A, '/film/603', 'film:603'); await sleep(450); gelijk('en ligt er weer gewoon', await A.ev(`return [!!$('.panel.achter'),document.querySelectorAll('.panel').length,!!$('#panel .fkb'),$('#tabs').inert]`), [false, 1, true, false]);
-  await klik(A, '#panel [data-act="share"]'); await sleep(900); await op(A, '/film/603', 'film:603'); stil(o);   // delen mag, maar niet met 'Stuur naar een vriend'
+  await menu(A); await klik(A, '#panel [data-act="share"]'); await sleep(900); await op(A, '/film/603', MENU); stil(o);   // delen mag, maar niet met 'Naar een vriend'
 });
 
 proef('Op andere plekken: een ster op een zegel, een maker, de kijklijst bij de maker van de week, zelf een film toevoegen', { bezoeker: true, films: true }, async o => {
@@ -80,11 +85,11 @@ proef('Op andere plekken: een ster op een zegel, een maker, de kijklijst bij de 
 
 proef('Vanuit de vraag inloggen: dezelfde film met jouw cijfer, en de terugknop klopt', { bezoeker: true }, async o => {
   const { A, server } = o; await server.stuur('films', [{ id: crypto.randomUUID(), key: 'm603', film_id: 603, custom: false, rating: 90, watch: false, extra: {}, created_at: '2026-12-01T10:00:00Z', deleted_at: null }]);
-  await naarBinnen(A); await naarTab(A, 'browse'); await op(A, '/zoeken'); await film(A, 603); await op(A, '/film/603', 'film:603'); await klik(A, '#panel [data-act="watch"]'); await op(A, '/film/603', 'film:603 accountNodig');
-  await klik(A, '#panel [data-naar-poort="inloggen"]'); await A.ev(POORT); await op(A, '/film/603', 'film:603'); const uit = `return [$('#scroller').inert,$('#tabs').inert,$('#sheet').inert]`; gelijk('de app eronder staat uit', await A.ev(uit), [true, true, true]);
-  await terug(A); await A.ev(BINNEN); await op(A, '/film/603', 'film:603'); gelijk('en weer aan', await A.ev(uit), [true, false, false]);   // alleen de tab onder de film blijft uit
-  await klik(A, '#panel [data-act="seen"]'); await klik(A, '#panel [data-naar-poort="inloggen"]'); await A.ev(POORT); await inloggen(A, LAURA);
-  await op(A, '/film/603', 'film:603', 'Film 603 – Fillem'); await A.ev(`await store.syncNu();await tot(()=>film(603)?.cijfer===90&&!$('#panel .fzonder'))`);
+  await naarBinnen(A); await naarTab(A, 'browse'); await op(A, '/zoeken'); await film(A, 603); await op(A, '/film/603', 'film:603'); await menu(A); await klik(A, '#panel [data-act="watch"]'); await op(A, '/film/603', MENU + ' accountNodig');
+  await klik(A, '#panel [data-naar-poort="inloggen"]'); await A.ev(POORT); await op(A, '/film/603', MENU); const uit = `return [$('#scroller').inert,$('#tabs').inert,$('#sheet').inert]`; gelijk('de app eronder staat uit', await A.ev(uit), [true, true, true]);
+  await terug(A); await A.ev(BINNEN); await op(A, '/film/603', MENU); gelijk('en weer aan', await A.ev(uit), [true, true, false]);   // wat onder het menu ligt blijft uit
+  await klik(A, '#panel [data-act="gezien"]'); await klik(A, '#panel [data-naar-poort="inloggen"]'); await A.ev(POORT); await inloggen(A, LAURA);
+  await op(A, '/film/603', 'film:603', 'Film 603 – Fillem'); await A.ev(`await store.syncNu();await tot(()=>film(603)?.cijfer===90&&$('#panel #fknop').textContent.replace(',','.')==='4.5')`);   // de app begint opnieuw: de film staat er, het menu is dicht
   gelijk('geen bezoeker meer', await A.ev(`return [localStorage.getItem('kb-rondkijken'),sessionStorage.getItem('kb-rondkijken'),!!$('#tabs .tinlog')]`), [null, null, false]);
   await terug(A); await op(A, '/zoeken'); await terug(A); await op(A, '/'); gelijk('op Start staat geen Inloggen meer', await A.ev(`return !!$('#v-zoek [data-naar-poort]')`), false); await klik(A, '#tabs [data-tab="profiel"]'); gelijk('je profiel', [await op(A, '/profiel'), await A.ev(`return !!$('#v-profiel .bznodig')`)], ['v-profiel', false]);
   await naarTab(A, 'sociaal'); gelijk('je vrienden', [await op(A, '/vrienden'), await A.ev(`return !!$('#v-sociaal .bznodig')`)], ['v-sociaal', false]);   // een tab die niet in beeld is, tekent zich pas opnieuw als je erheen gaat
@@ -127,10 +132,10 @@ proef('Inloggen in een ander tabblad: dit tabblad doet mee', { bezoeker: true },
 });
 
 proef('Op het inlogscherm toch maar niet: met Escape of met de knop ben je weer waar je was', { bezoeker: true, pad: 'film/603' }, async ({ A }) => {
-  const naarMaken = async () => { await op(A, '/film/603', 'film:603'); await klik(A, '#panel [data-act="seen"]'); await klik(A, '#panel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`) };
+  const naarMaken = async () => { if (await A.ev(`return !$('#panel .fmenu')`)) await menu(A); await klik(A, '#panel [data-act="gezien"]'); await klik(A, '#panel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`) };
   await naarMaken(); await klik(A, RONDKIJKEN); await A.ev(BINNEN); await naarMaken(); await toets(A, 'Escape'); await A.ev(BINNEN); await naarMaken();
   await klik(A, '#poort [data-act="poortPrivacy"]'); await A.ev(`await tot(()=>$('.poort-privacy iframe'))`); await A.ev(`$('.poort-privacy button').focus()`); await toets(A, 'Escape'); await A.ev(`await tot(()=>!$('.poort-privacy iframe'))`);
-  await A.ev(`const e=$('#p-email');e.focus();e.value='half@'`); await toets(A, 'Escape'); gelijk('wat je typte blijft staan', await A.ev(`return [$('#poort').hidden,$('#p-email').value,document.activeElement.id]`), [false, 'half@', '']); await toets(A, 'Escape'); await A.ev(BINNEN); await op(A, '/film/603', 'film:603');
+  await A.ev(`const e=$('#p-email');e.focus();e.value='half@'`); await toets(A, 'Escape'); gelijk('wat je typte blijft staan', await A.ev(`return [$('#poort').hidden,$('#p-email').value,document.activeElement.id]`), [false, 'half@', '']); await toets(A, 'Escape'); await A.ev(BINNEN); await op(A, '/film/603', MENU);
 });
 
 proef('Met de vlag uit, zoals online: geen rondkijken, en een link wacht op het inloggen', { uitgelogd: true, pad: 'film/603' }, async o => {

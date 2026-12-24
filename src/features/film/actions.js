@@ -9,6 +9,7 @@ import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, aanpasVelden, toggleWatchId, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawKeep } from './screen.js';
 import { werkMenuBij } from './menu.js';
+import { knopAchter } from './knop.js';
 import { watchMsg, zetWadd } from './parts.js';
 import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
@@ -96,7 +97,8 @@ export async function nuBewaren(klaar) {
   clearTimeout(uitstel); if (!straks) return;
   const { c, wat } = straks; straks = null;
   if (!automatisch(c) || !await bewaar(c)) return;
-  klaar?.(); render(); if (wat === 'stil' || (c.menu && wat === 'cijfer')) return;   // in het menu zie je je cijfer groot boven de sterren staan
+  klaar?.(); render(); if (c.menu && cur() === c) knopAchter(c.d);
+  if (wat === 'stil' || (c.menu && wat === 'cijfer')) return;   // in het menu zie je je cijfer groot boven de sterren staan
   if (wat !== 'cijfer') feedback('cijfer-bijgewerkt');   // bij het cijfer trilde het loslaten al
   toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
 }

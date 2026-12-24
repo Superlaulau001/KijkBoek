@@ -147,7 +147,7 @@ proef('Haperend internet, nog geen account: komt de inlogcode niet aan, dan zie 
   host.kwijt(''); const n = A.geladen; await A.ev(`click('#storing [data-act="opnieuwladen"]')`); await A.opnieuw(n); gelijk('daarna gewoon de welkomstpagina', await A.ev(`return [await tot(()=>!!$('#poort .welkom')),!!$('#storing')]`), [true, false]);
 });
 proef('Haperend internet, met een account: de app werkt gewoon, en wat je doet gaat naar je account zodra het weer kan', { account: true, ...INLOGCODE }, async ({ A, wereld, server, host }) => {
-  await A.laad('film/603'); await A.ev(`click('#panel [data-act="watch"]');await w(900)`); gelijk('gewoon open, niets verstuurd', [await A.ev(`return [!!$('#storing'),$('#poort').hidden,$('#panel [data-act="watch"]').getAttribute('aria-pressed')]`), wereld.gevraagd.length], [[false, true, 'true'], 0]);
+  await A.laad('film/603'); await A.ev(`await openMenu();click('#panel [data-act="watch"]');await w(900)`); gelijk('gewoon open, niets verstuurd', [await A.ev(`return [!!$('#storing'),$('#poort').hidden,$('#panel [data-act="watch"]').getAttribute('aria-pressed')]`), wereld.gevraagd.length], [[false, true, 'true'], 0]);
   host.kwijt(''); await A.ev(`for(const s of ['offline','online'])dispatchEvent(new Event(s))`); for (let i = 0; i < 100 && !server.tabellen.films.size; i++) await sleep(50); gelijk('op je account', [...server.tabellen.films.values()].map(f => [f.key, f.watch]), [['m603', true]]);
 });
 

@@ -12,16 +12,16 @@ const { s, draai } = maakProef(url, { extra }), A = (naam, code, uitkomst) => s(
 const VENSTERS = `const m=await import('${new URL('src/core/sheets.js', url)}');`;
 /** [adres, open vensters, staat het inlogscherm ervoor] */
 const WAAR = `await w(450);${VENSTERS}return [location.pathname,m.stapel().map(d=>d.k+':'+(d.cur?d.cur.f.id:d.wat||'')).join(' '),!$('#poort').hidden]`;
-const VRAAG = `await tot(()=>$('#panel [data-act="seen"]'));await w(400);click('#panel [data-act="seen"]');`, FILM = ['/film/603', 'film:603', false];
+const VRAAG = `await tot(()=>$('#panel #fknop button'));await w(400);await openMenu();await w(300);click('#panel [data-act="gezien"]');`, FILM = ['/film/603', 'film:603', false], MENU = ['/film/603', 'film:603 filmMenu:603', false];
 
 A('je begint op de welkomstpagina, en daar kun je rondkijken', `await tot(()=>$('#poort .welkom')&&!$('#intro'));return [!!$('#poort [data-poort="registreren"]'),!!$('#poort [data-poort="inloggen"]'),!!$('#poort [data-act="rondkijken"]')]`, [true, true, true]);
 A('', `click('#poort [data-act="rondkijken"]')`); A('je staat op Start, met een knop om in te loggen', `await w(450);return [location.pathname,$('#poort').hidden,!$('#v-zoek').hidden,!!$('[data-naar-poort="inloggen"]')]`, ['/', true, true, true]);
 A('', 'herlaad'); A('na verversen kijk je nog steeds rond', `await tot(()=>!$('#intro'));` + WAAR, ['/', '', false]);
-A('', `await open(603);` + VRAAG); A('de film gezien: eerst de vraag om een account', WAAR, ['/film/603', 'film:603 accountNodig:cijfer', false]);
-A('', 'terug'); A('terug: de vraag is weg en de film staat er nog', WAAR, FILM);
+A('', `await open(603);` + VRAAG); A('de film gezien: eerst de vraag om een account', WAAR, ['/film/603', 'film:603 filmMenu:603 accountNodig:cijfer', false]);
+A('', 'terug'); A('terug: de vraag is weg en het menu staat er nog', WAAR, MENU); A('', 'terug'); A('nog een keer terug: de film', WAAR, FILM);
 A('', VRAAG + `await w(400);click('#panel [data-act="close"]')`); A('Niet nu: de film staat er nog', WAAR, FILM);
 A('', VRAAG + `await w(400);click('#panel [data-naar-poort="registreren"]')`); A('Account maken', `await tot(()=>$('[name=leeftijd16]'));return !$('#poort').hidden`, true);
-A('', 'terug'); A('terug: weer bij de film', WAAR, FILM);
+A('', 'terug'); A('terug: weer in het menu van de film', WAAR, MENU);
 A('er is niets op het toestel bewaard', `return [store.films.all().length,!!localStorage.getItem('kb-account')]`, [0, false]);
 B('', 'laad /profiel'); B('een ander tabblad op Profiel: de uitleg staat op de plek zelf', `await tot(()=>$('#v-profiel .bznodig'));return [location.pathname,$('#poort').hidden,$('#v-profiel h2').textContent.length>10,!!$('#v-profiel [data-naar-poort="registreren"]')]`, ['/profiel', true, true, true]);
 for (const wie of [A, B]) wie('geen fouten in tabblad ' + (wie === A ? 'A' : 'B'), `return __fout.filter(x=>!/TMDB|Load failed|access control/i.test(x)).slice(0,5)`, []);

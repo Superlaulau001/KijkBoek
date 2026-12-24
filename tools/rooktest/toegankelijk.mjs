@@ -20,7 +20,7 @@ const BINNEN = `await tot(()=>!$('#intro'));const knop=$('#poort [data-act="rond
   const sh=await import('/src/core/sheets.js');(await import('/src/features/start/zegel.js')).sluitZegel();for(let i=0;i<5&&!$('#sheet').hidden;i++){sh.closeSheet();await w(400)}`;
 const tab = id => `${BINNEN};__kb.navigate('tab',{id:'${id}'});await w(700)`, FILM = `${BINNEN};__kb.navigate('film',{id:${idVan(10)}});await tot(()=>$('#panel .fkb'));await w(800)`;
 const rondkijken = kies([['bezoek-welkom', `await w(1700)`], ['bezoek-start', `${tab('zoek')};await tot(()=>$('#v-zoek [data-zegel]'))`], ['bezoek-zegel', `${tab('zoek')};await tot(()=>$('#v-zoek [data-zegel]'));click('[data-zegel]');await w(1100)`],
-  ['bezoek-film', FILM], ['bezoek-vraag', `${FILM};click('#panel [data-act="watch"]');await w(700)`], ['bezoek-inloggen', `${FILM};click('#panel [data-act="watch"]');await w(500);click('#panel [data-naar-poort="inloggen"]');await w(500)`],
+  ['bezoek-film', FILM], ['bezoek-menu', `${FILM};await openMenu();await w(600)`], ['bezoek-vraag', `${FILM};await openMenu();click('#panel [data-act="watch"]');await w(700)`], ['bezoek-inloggen', `${FILM};await openMenu();click('#panel [data-act="watch"]');await w(500);click('#panel [data-naar-poort="inloggen"]');await w(500)`],
   ['bezoek-vrienden', tab('sociaal')], ['bezoek-profiel', tab('profiel')], ['bezoek-instellingen', `${tab('profiel')};click('#v-profiel [data-act="settings"]');await w(800)`]]);
 const naarBezoek = ({ A }, [, code]) => A.ev(`${code};return 1`);
 

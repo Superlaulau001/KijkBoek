@@ -58,9 +58,12 @@ export const HULP = `window.__r={w:ms=>new Promise(r=>setTimeout(r,ms)),$:s=>doc
   film:id=>{const d=__kb.store.films.get('m'+id);return d?{cijfer:d.rating,kijklijst:!!d.watch,fav:!!d.fav,beurten:d.logs.map(l=>[l.d,l.r,l.rev||''])}:null},
   open:async id=>{__kb.navigate('film',{id});await __r.tot(()=>document.querySelector('#panel .fkb'));await __r.w(250)},
   sheet:async o=>{(await import('/src/core/sheets.js')).show(o);await __r.w(250)},
-  /* wat er op het filmscherm staat (niet wat er in het geheugen zit) */
-  scherm:()=>({sterren:[...document.querySelectorAll('.ftijd .fster b')].map(e=>e.textContent.replace('.',',')),kijklijst:document.querySelector('#panel [data-act="watch"]')?.getAttribute('aria-pressed')??null,fav:document.querySelector('#panel [data-act="fav"]')?.getAttribute('aria-pressed')??null}),
-  ster:async v=>{const s=document.querySelector('#srow'),r=s.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width*(v/5)-3,clientY:r.top+r.height/2,pointerId:1};s.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await __r.w(500)},
+  /* het menu van de film die openstaat (features/film/menu.js). inMenu: één ding erin doen, en het weer sluiten */
+  openMenu:async()=>{if(!document.querySelector('#panel .fmenu'))__r.click('#panel #fknop button');await __r.tot(()=>document.querySelector('#panel .fmenu'));await __r.w(60)},
+  inMenu:async act=>{await __r.openMenu();__r.click('#panel .fmenu [data-act="'+act+'"]');await __r.w(200);__r.click('#panel .fmklaar');await __r.tot(()=>document.querySelector('#panel .fkb'));await __r.w(60)},
+  /* wat er op de filmpagina staat, en in haar menu als dat open is (niet wat er in het geheugen zit) */
+  scherm:()=>({sterren:[...document.querySelectorAll('.ftijd .fster .vo')].map(e=>e.textContent.split(' ')[0].replace('.',',')),kijklijst:document.querySelector('#panel [data-act="watch"]')?.getAttribute('aria-pressed')??null,fav:document.querySelector('#panel [data-act="fav"]')?.getAttribute('aria-pressed')??null}),
+  ster:async v=>{const s=document.querySelector('#panel #srow'),r=s.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width*(v/5)-3,clientY:r.top+r.height/2,pointerId:1};s.dispatchEvent(new PointerEvent('pointerdown',o));document.dispatchEvent(new PointerEvent('pointerup',o));await __r.w(500)},
   /* wat er echt op het toestel staat, los van het geheugen van het tabblad */
   toestel:async()=>{const db=await new Promise((g,f)=>{const q=indexedDB.open('kijkboek');q.onsuccess=()=>g(q.result);q.onerror=()=>f(q.error)});const alle=s=>new Promise(g=>{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>g(q.result)});
     const o={films:await alle('films_v3'),logs:await alle('logs'),lijsten:await alle('lists'),prefs:await alle('prefs')};db.close();return o}};1`;
@@ -110,7 +113,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const doe = (m, p) => send(m, p, sessionId), t = { naam, sessie: sessionId, fouten: [], wereld, doe, geladen: 0 }; sessies.set(sessionId, t);
     t.ev = async expr => {
-      const r = await Promise.race([doe('Runtime.evaluate', { awaitPromise: true, returnByValue: true, userGesture: true, expression: `(async()=>{const {w,$,click,tot,film,open,sheet,scherm,ster,toestel}=window.__r||{},{store}=window.__kb||{};${expr}})()` }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s: ' + expr.slice(0, 80) } }))]);
+      const r = await Promise.race([doe('Runtime.evaluate', { awaitPromise: true, returnByValue: true, userGesture: true, expression: `(async()=>{const {w,$,click,tot,film,open,sheet,openMenu,inMenu,scherm,ster,toestel}=window.__r||{},{store}=window.__kb||{};${expr}})()` }), sleep(30000).then(() => ({ exceptionDetails: { text: 'TIMEOUT na 30 s: ' + expr.slice(0, 80) } }))]);
       if (r.exceptionDetails) throw new Error(`${naam}: ${(r.exceptionDetails.exception?.description || r.exceptionDetails.text).split('\n')[0]}`);
       return r.result.value;
     };

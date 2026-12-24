@@ -43,7 +43,8 @@ const alle = [
   ['profiel-lijsten', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
   ['profiel-kijk', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="kijk"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
   ['film', `__kb.navigate('film',{id:550});await w(4000);return !$('#sheet').hidden`],
-  ['film-invoer', `click('#panel [data-act=seen]');await w(900);return !!$('#srow')`],
+  ['film-menu', `click('#panel #fknop button');await w(900);return !!$('#panel .fmenu')`],
+  ['film-invoer', `click('#panel [data-act=menuReview]');await w(900);return !!$('#panel #rev')`],
   ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'profiel'});await w(600);click('#v-profiel [data-act=settings]');await w(1500);return !$('#sheet').hidden`],
   ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'zoek'});await w(800);const b=document.createElement('button');b.dataset.act='swipe';document.body.append(b);b.click();b.remove();await w(4000);return !$('#swipe').hidden`],
   // De schermen zonder tekening (stap 12 van het plan). Elk begint zelf op zijn eigen tab.
@@ -57,7 +58,7 @@ const alle = [
   ['persoon', `${dicht}__kb.navigate('film',{id:550});await w(3500);click('#panel [data-person]');await w(3500);return txt($('#panel')).slice(0,200)`],
   ['lijst', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="lijsten"]');await w(900);click('#v-profiel [data-list]');await w(2000);return txt($('#panel')).slice(0,200)`],
   ['lijst-maken', `${dicht}click('.ptabs [data-cv="lijsten"]');await w(600);click('#v-profiel [data-act="lmake"]');await w(900);return txt($('#panel')).slice(0,200)`],
-  ['lijst-kiezen', `${dicht}__kb.navigate('film',{id:680});await w(3000);const b=$('#panel [data-act="watch"]');if(b.getAttribute('aria-pressed')==='true'){b.click();await w(700)}click('#panel [data-act="watch"]');await w(800);click('#savebar [data-lpick]');await w(900);return txt($('#panel')).slice(0,200)`],
+  ['lijst-kiezen', `${dicht}__kb.navigate('film',{id:680});await w(3000);click('#panel #fknop button');await w(800);click('#panel [data-lpick]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['jaaroverzicht', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(600);click('#v-profiel [data-wrapped]');await w(2000);return txt($('#panel')).slice(0,200)`],
   ['jaar-logboek', `click('#panel [data-ylog]');await w(1500);return txt($('#panel')).slice(0,200)`],
   ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('#tset');await w(900);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],

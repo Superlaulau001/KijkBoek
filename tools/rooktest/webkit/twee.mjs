@@ -10,11 +10,11 @@ const kort = id => `const f=film(${id});return [f.cijfer,f.kijklijst,f.beurten.l
 
 s('A', 'deze WebKit kent het kanaal en de sloten', `return [!!window.BroadcastChannel,!!navigator.locks]`, [true, true]);
 s('A', '', zet(603, 40)); s('B', '', 'laad'); s('B', '', `await open(603)`);
-s('A', '', `await open(603);${PAS}await ster(4.5);${KLAAR}`);
-s('B', 'zelfde film: B laat het nieuwe cijfer vanzelf zien', `await tot(()=>scherm().sterren[0]==='4,5');click('#panel [data-act="watch"]');await w(200);return scherm().kijklijst`, 'true');
+s('A', '', `await open(603);${PAS}await ster(4.5);${KLAAR}await openMenu()`);
+s('B', 'zelfde film: B laat het nieuwe cijfer vanzelf zien', `await tot(()=>scherm().sterren[0]==='4,5');await openMenu();click('#panel [data-act="watch"]');await w(200);return scherm().kijklijst`, 'true');
 s('A', 'en A de kijklijst', `await tot(()=>scherm().kijklijst==='true');${kort(603)}`, [90, true, 1]);
-s('A', '', `await open(604)`); s('B', '', `await open(604)`); s('A', '', `click('#panel [data-act="watch"]');await w(200)`);
-s('B', 'zelfde nieuwe film', `click('[data-act="seen"]');await tot(()=>$('#srow'));await ster(4);click('[data-act="save"]');await tot(()=>film(604)?.beurten.length);${kort(604)}`, [80, false, 1]);
+s('A', '', `await open(604)`); s('B', '', `await open(604)`); s('A', '', `await inMenu('watch')`);
+s('B', 'zelfde nieuwe film', `await openMenu();click('#panel [data-act="gezien"]');await tot(()=>$('#panel .fmenu.gezien'));await ster(4);await tot(()=>film(604).cijfer===80);${kort(604)}`, [80, false, 1]);
 s('A', '', 'herlaad'); s('B', '', 'herlaad');
 for (const t of ['A', 'B']) s(t, 'na verversen in ' + t, `return [603,604].map(id=>{const f=film(id);return [f.cijfer,f.kijklijst,f.beurten.length]})`, [[90, true, 1], [80, false, 1]]);
 // allebei op hetzelfde moment beginnen, en pas daarna kijken

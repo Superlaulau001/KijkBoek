@@ -183,14 +183,14 @@ proef('Aanpassen met de muis: pijl omlaag rolt de pagina en je cijfer blijft. Me
   await klik(A, '#panel [data-kb-pas]'); await tot(A, 'de invoer heeft de focus, en dat zie je niet', `const a=document.activeElement;return [a.className,getComputedStyle(a).outlineStyle]`, ['finvoer', 'none']);
   const y = await A.ev(`return $('#panel').scrollTop`); for (let i = 0; i < 3; i++) await toets(A, 'ArrowDown'); await sleep(400);
   klopt('de pagina rolt', await A.ev(`return $('#panel').scrollTop`) > y); gelijk('je cijfer blijft', await A.ev(cijfer), [r, r]);
-  await klik(A, '#panel .fklaar [data-act="kbDicht"]'); await tot(A, 'dicht', `return !$('#srow')`, true); await klik(A, '#panel [data-act="seen"]'); await tot(A, 'nog eens gezien: ook niet op de sterren', `return document.activeElement.className`, 'finvoer'); await klik(A, '#panel .fklaar [data-act="kbDicht"]');
+  await klik(A, '#panel .fklaar [data-act="kbDicht"]'); await tot(A, 'dicht', `return !$('#srow')`, true); await klik(A, '#panel #fknop button'); await sleep(300); await klik(A, '#panel [data-act="menuReview"]'); await tot(A, 'via het menu: ook niet op de sterren', `return document.activeElement.className`, 'finvoer'); await klik(A, '#panel .fklaar [data-act="kbDicht"]');
   await A.ev(`$('#panel [data-kb-pas]').focus()`); await toets(A, 'Enter'); await tot(A, 'met Enter: op de sterren', `return document.activeElement.id`, 'srow'); await toets(A, 'ArrowLeft'); await sleep(900); gelijk('en daar doen de pijltjes het', await A.ev(cijfer), [r - 10, r - 10]);
 });
 
 proef('Het venster smaller of breder maken terwijl je typt (of je tablet draaien): je tekst en de cursor blijven staan', 'laptop', async ({ A }) => {
   const breed = width => A.doe('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false }).then(() => sleep(400)), id = idVan(10), weg = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
   for (const [wat, openen, sel] of [['een nieuwe lijst', `await sheet({k:'lmake',id:${id}})`, '#ln'], ['een lijst hernoemen', `await sheet({k:'list',lid:store.lists.all()[0].id});click('[data-act="lren"]')`, '#ln'],
-    ['een review', `await open(${id});click('#panel [data-act="seen"]')`, '#rev'], ['een eigen film', `await sheet({k:'add',titel:'Alien'})`, '#nt'], ['een nieuw gesprek', `await sheet({k:'nieuwGesprek'})`, '#panel input[type="search"]']]) {
+    ['een review', `await open(${id});click('#panel [data-kb-pas]')`, '#rev'], ['een eigen film', `await sheet({k:'add',titel:'Alien'})`, '#nt'], ['een nieuw gesprek', `await sheet({k:'nieuwGesprek'})`, '#panel input[type="search"]']]) {
     await breed(690); await A.ev(`${openen};await w(200);const e=$('${sel}');e.focus();e.value='Mijn getypte tekst';e.dispatchEvent(new Event('input',{bubbles:true}));e.setSelectionRange(4,4)`);
     for (const maat of [720, 1110, 690]) { await breed(maat); gelijk(`${wat}, ${maat} breed`, await A.ev(`const e=$('${sel}');return [e?.value,document.activeElement===e,e?.selectionStart,e?.selectionEnd]`), ['Mijn getypte tekst', true, 4, 4]) }
     await A.ev(weg);
