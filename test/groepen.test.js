@@ -1,9 +1,10 @@
 // Groepen: volle rijen in de zaal, de hoogte, de regel met namen, en wanneer je een groep kunt maken.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i] ?? null, get length() { return mem.size } };
-const { zaalVan, zaalRijen, zaalHoogte, magMaken } = await import('../src/features/groepen/logic.js');
+const { zaalVan, zaalRijen, zaalHoogte, magMaken, LEDEN_MAX } = await import('../src/features/groepen/logic.js');
 const { setSetting } = await import('../src/core/settings.js');
 const { addTexts } = await import('../src/core/i18n/index.js');
 for (const l of ['nl', 'en']) addTexts(l, (await import(`../src/features/groepen/${l}.json`, { with: { type: 'json' } })).default, 'groepen');
@@ -34,6 +35,11 @@ test('namen onder een groep: tot en met vijf mensen, jij als laatste, daarna een
   assert.equal(ledenTekst([jij, ...m.slice(0, 3)]), 'Milan, Jip, Sara en jij'); assert.equal(ledenTekst([jij]), 'Alleen jij'); assert.equal(ledenTekst([...m, jij]), '6 mensen');
   setSetting('taal', 'en'); assert.equal(ledenTekst([m[0], jij]), 'Milan and you');
 });
-test('een groep maken kan met een naam en minstens één ander', () => {
-  assert.deepEqual([magMaken('', ['a']), magMaken('  ', ['a']), magMaken('Film', []), magMaken('Film', ['a']), magMaken('x'.repeat(61), ['a']), magMaken('Film', mensen(100)), magMaken('Film', mensen(99))], [false, false, false, true, false, false, true]);
+test('een groep maken kan met een naam en minstens één ander, en met jou erbij hooguit 250 mensen', () => {
+  assert.deepEqual([magMaken('', ['a']), magMaken('  ', ['a']), magMaken('Film', []), magMaken('Film', ['a']), magMaken('x'.repeat(61), ['a']), magMaken('Film', mensen(250)), magMaken('Film', mensen(249))], [false, false, false, true, false, false, true]);
+});
+test('de app en de database kennen dezelfde grens (intern.groep_max in de nieuwste migratie die hem zet)', () => {
+  const map = new URL('../supabase/migrations/', import.meta.url);
+  const gezet = readdirSync(map).sort().map(f => readFileSync(new URL(f, map), 'utf8').match(/function intern\.groep_max\(\)[^$]*\$\$ select (\d+) \$\$/)?.[1]).filter(Boolean);
+  assert.equal(LEDEN_MAX, Number(gezet.at(-1)));
 });

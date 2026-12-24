@@ -1,6 +1,6 @@
 // Groepen van vrienden (fase 2, blok S8a): via de serverfuncties van migratie 24. Een groep is een gesprek van soort 'groep':
 // de lijst, de berichten en het versturen staan in chat.js. Online-first: niets op het toestel bewaard. De server beslist alles:
-// alleen je eigen vrienden toevoegen, hooguit 100 leden, wat je van een lid mag zien, en wat alleen een beheerder mag.
+// alleen je eigen vrienden toevoegen, hoeveel leden erin passen (intern.groep_max), wat je van een lid mag zien, en wat alleen een beheerder mag.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: zie VAN_SERVER. Verder: niet-beschikbaar,
 // offline, server, onbekend.
 import { of, veilig as veiligMet } from './rpc.js';
