@@ -1,0 +1,75 @@
+// Het quizbeheer zoals het in de app draait, maar zonder browser: de echte schermen en knoppen, een nagebootst paneel en een nagebootste server
+// (nepquizbeheer.js). Voor test/quizbeheer-schermen.test.js en test/quizbeheer-prijs.test.js.
+import { mem } from './browser.js';
+import { mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ams, nepQuizBeheer, vijftien } from './nepquizbeheer.js';
+
+mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: ams('2027-01-18', '10:00') });
+let tik = 0; performance.now = () => tik;   // de bedenktijd van 'Tik nogmaals' (core/actions.js)
+Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener() {}, scrollTo() {} });
+/** Een element van de pagina, en wat er in het paneel naar luistert. */
+export const el = zoek => document.querySelector(zoek);
+const paneel = el('#panel'), oren = {}; paneel.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
+document.createElement = () => ({ dataset: {}, childNodes: [], innerHTML: '', setAttribute() {} });
+Object.assign(el('#qb-vakken'), { children: [], replaceChildren(...l) { this.children = l } });   // de vakken met films tekenen zichzelf bij
+
+const { flags } = await import('../../src/flags.js'); Object.assign(flags, { accounts: true, quizBeheer: true });
+const { setSetting } = await import('../../src/core/settings.js'), { addTexts } = await import('../../src/core/i18n/index.js');
+for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
+  addTexts(taal, JSON.parse(readFileSync(new URL(`../../src/features/${f}/${taal}.json`, import.meta.url), 'utf8')), f);
+}
+const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META } = await import('../../src/core/tmdb/meta.js');
+const { dispatch, handle } = await import('../../src/core/actions.js'), { show, topS } = await import('../../src/core/sheets.js');
+await import('../../src/features/quizbeheer/index.js');
+export const L = await import('../../src/features/quizbeheer/logic.js'), V = await import('../../src/features/quizbeheer/vragen.js');
+export const F = await import('../../src/features/quizbeheer/films.js');
+export const { vergeetBeheer: vergeetWie } = await import('../../src/features/beheer/logic.js');
+export { ams, dispatch, flags, setSetting, topS, vijftien };
+
+export const inlog = id => mem.set('kb-account', JSON.stringify({ id, email: id + '@voorbeeld.example' }));
+export const klokOp = (dag, tijd) => mock.timers.setTime(ams(dag, tijd)), loop = ms => { mock.timers.tick(ms); return rust() };
+/** Wachten tot alles wat klaar kan zijn, klaar is. */
+export const rust = async (n = 60) => { for (let i = 0; i < n; i++) await Promise.resolve() };
+/** Even nadenken: daarna telt 'Tik nogmaals'. */
+export const denk = (ms = 1000) => { tik += ms };
+
+// ---------- wat er staat ----------
+export const beeld = () => paneel.innerHTML;
+/** Alleen de woorden, zonder opmaak. */
+export const tekst = (html = beeld()) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+export const staat = (...zinnen) => zinnen.forEach(z => assert.ok(tekst().includes(z), `'${z}' staat niet in: ${tekst().slice(0, 900)}`));
+export const staatNiet = (...zinnen) => zinnen.forEach(z => assert.ok(!tekst().includes(z), `'${z}' staat er wel`));
+
+// ---------- tikken en typen ----------
+export const open = async (k, meer = {}) => { show({ k, ...meer }, { fresh: true }); await rust() };
+/** Een knop die in beeld staat. */
+export const druk = async naam => { assert.ok(beeld().includes(`data-act="${naam}"`), `geen knop ${naam}`); dispatch(naam); await rust() };
+/** Een knop met 'Tik nogmaals': tikken, nadenken, nog eens tikken. */
+export const drukZeker = async naam => { await druk(naam); staat('Tik nogmaals'); denk(); await druk(naam) };
+/** Een knop met een waarde: tik('qbSpeler', 'week/sanne'). */
+export const tikOp = async (attr, waarde) => { handle({ dataset: { [attr]: String(waarde) }, getAttribute: () => null }); await rust() };
+/** Iets invullen: typ('input', {id, value}). Geeft het veld terug, zoals het scherm het achterliet. */
+export const typ = async (soort, veld) => {
+  const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target }); await rust(); return target;
+};
+
+// ---------- de server ----------
+const SPELERS = [['sanne', 'Sanne', .95], ['bo', 'Bo', .8], ['kim', 'Kim', .7], ['tim', 'Tim', .6], ['ali', 'Ali', .5], ['lot', 'Lot', .4]];
+/** Een server met de week van maandag 18 januari 2027. dag en tijd: hoe laat het is. o: kolommen van die week, en speel (ze hebben gespeeld). → {s, w} */
+export async function begin(dag, tijd, { speel = false, ...o } = {}) {
+  klokOp(dag, tijd); const s = nepQuizBeheer({ nu: () => Date.now() });
+  const w = s.week('2027-01-18', { films: [101, 102, 103, 104, 105, 106], vragen: vijftien(), ...o }); s.week('2027-01-25', { genre: 'komedie' });
+  s.erbij(w, SPELERS.map(([naam, toon, goed]) => [naam, toon, speel ? goed : null]));
+  const { rpc } = s.client; s.client.rpc = (naam, args) => (naam === 'ben_ik_beheerder' ? Promise.resolve({ data: s.beheerder, error: null }) : rpc(naam, args));
+  s.keren = naam => s.log.filter(x => x === naam).length;
+  zetClientVoorTest(s.client); await L.laad(); return { s, w };
+}
+export const openWeek = async w => { await L.laadWeek(w.id); await open('quizWeek', { id: w.id }) };
+/** Vóór elke test: een leeg toestel, Laurens ingelogd, in het Nederlands. */
+export function schoon() {
+  mem.clear(); inlog('acc-a'); setSetting('taal', 'nl'); Object.assign(flags, { quizBeheer: true });
+  for (const [i, titel] of ['Maanpost', 'De goudvis zwijgt', 'Kelder zeven', 'Nachtbus 88', 'De laatste koelkast', 'Mist'].entries()) META.set(101 + i, { t: titel, ot: titel });
+  V.vergeetVragen(); F.vergeetFilms(); L.vergeetBeheer(); vergeetWie(); denk(10_000);
+}
