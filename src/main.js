@@ -40,6 +40,7 @@ import { isBezoeker } from './core/bezoek.js';
 import { isNative } from './core/platform.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { isDicht, blijfDicht, gaDicht, gaVerversen, bewaakVlaggen } from './core/dicht.js';
+import { alleenApp, toonAlleenApp } from './core/telefoon.js';
 import { toonWerkBij } from './core/nieuweversie.js';
 import { flags } from './flags.js';
 
@@ -58,9 +59,11 @@ applyPageTexts();   // <html lang> en de aria-labels uit index.html in de app-ta
 punt('code geladen');
 startMeting({ standVan: () => ({ films: store.films.all().length, tmdb: META.size, dom: document.getElementsByTagName('*').length, img: document.images.length }) });
 
+const naarApp = alleenApp();   // de website op een telefoon: daar hoort de app
 let eerst = null;   // op de website wacht de spoel hier nog even op: het inlogscherm
 /** → '' als alles er staat, of wat er misging (core/storing.js). */
 async function open() {
+  if (naarApp) { eerst = Promise.resolve(); toonAlleenApp(naarApp).catch(e => console.warn('Kijken of de website hier toch mag mislukt:', e)); return '' }   // alleen een knop naar de App Store
   if (isDicht()) { eerst = Promise.resolve(); blijfDicht().catch(e => console.warn('Kijken of Fillem weer open mag mislukt:', e)); return '' }   // de noodknop staat aan
   let klaar = wacht('opslag');
   const st = await store.init({ onBlocked: () => toonStoring('tabbladen') });
@@ -89,7 +92,7 @@ const geopend = bewaakOpenen();   // duurt het te lang of gaat het mis: uitleg e
 open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
   .then(mis => { geopend(mis); sluitOpening(eerst); return eerst }).then(mis => { if (mis) toonStoring(mis) });   // de spoel gaat zacht over in de app, of in het inlogscherm
 
-startPwa();
+if (!naarApp) startPwa();   // het scherm met de knop naar de App Store bewaren we niet: zo is het altijd het nieuwste
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
 startMuis();   // website: pijlen bij rijen, en de pagina rollen met het toetsenbord
 startStatusbalk().catch(() => {});   // iOS-app: lichte tekst in de statusbalk

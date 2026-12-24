@@ -12,6 +12,11 @@
   "dichtUitleg": "We're fixing something. Your films stay safely stored. Please try again later.",
   "dichtApp": "This version of the app isn't working properly. Look for a new one in the App Store, or try again later. Your films stay safely stored.",
   "naarStore": "Go to the App Store",
+  "telefoon": {
+    "uitleg": "On your phone, use the {app} app.",
+    "download": "Download on the App Store",
+    "anders": "The {app} app is only available for iPhone. This website does work on a tablet or laptop."
+  },
   "land": {
     "nl": "Netherlands",
     "be": "Belgium",

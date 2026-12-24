@@ -45,7 +45,8 @@ proef('Geïnstalleerd op een laptop: de tabbalk staat in het venster, ook als je
   gelijk('niet verborgen', await A.ev(`return window.__d`), 0);
 });
 
-proef('Geïnstalleerd op Android: goede hoogte, liggend draait de pagina gewoon mee, en inzoomen mag', {}, async ({ A }) => {
+// telefoonApp uit: anders zie je op een telefoon alleen de knop naar de App Store (telefoon.mjs)
+proef('Geïnstalleerd op Android: goede hoogte, liggend draait de pagina gewoon mee, en inzoomen mag', { vlaggen: [{ naam: 'telefoonApp', aan: false, waarde: null }] }, async ({ A }) => {
   await toestel(A, ANDROID); await A.herlaad(); await past(A, 'rechtop'); gelijk('inzoomen mag', await A.ev(`return $('meta[name=viewport]').content`), 'width=device-width, initial-scale=1, viewport-fit=cover');
   await A.doe('Input.synthesizePinchGesture', { x: 200, y: 400, scaleFactor: 2, relativeSpeed: 2000, gestureSourceType: 'touch' }); const zoom = await A.ev(`return Math.round(visualViewport.scale*10)/10`); if (!(zoom > 1.5)) throw new Error('inzoomen met twee vingers werkt niet: ' + zoom);
   await A.herlaad();

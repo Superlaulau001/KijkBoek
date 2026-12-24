@@ -41,3 +41,11 @@ export const welkomHtml = ({ dicht = false, app = isNative(), store = APP_STORE 
     <div class="wvel" aria-hidden="true"><div class="wvak"><div class="wrij">${ZEGELS.map(zegel).join('')}</div></div></div>
     ${voet()}
   </div>`;
+
+/** De website op een telefoon (core/telefoon.js): alleen een knop naar de App Store. soort 'anders' = geen iPhone, en daar is geen app voor. */
+export const telefoonHtml = (soort, { icoon = '/icons/icon-512.png', store = APP_STORE } = {}) => `<div class="wtel">
+    <img src="${icoon}" alt="">
+    <h1>${t('welkom.kop')}</h1>
+    <p>${t(soort === 'iphone' ? 'welkom.telefoon.uitleg' : 'welkom.telefoon.anders')}</p>
+    ${soort === 'iphone' ? `<a class="btn pri" href="${esc(store)}">${t('welkom.telefoon.download')}</a>` : ''}
+  </div>`;

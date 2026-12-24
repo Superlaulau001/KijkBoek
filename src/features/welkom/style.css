@@ -55,3 +55,11 @@
   html.groot .wvoet { padding-top: 0; }
 }
 @media (min-width: 700px) and (max-width: 999px) and (orientation: landscape) { html.groot .wknoppen .btn { min-width: 0; } }
+
+/* Op een telefoon: alleen de knop naar de App Store (core/telefoon.js). Alles in het midden; op zijn kant is het scherm laag, en is het icoon kleiner. */
+.poort:has(.wtel) { padding-block: calc(var(--veilig-boven) + var(--ruimte-4)) calc(var(--veilig-onder) + var(--ruimte-4)); }
+.wtel { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 100%; text-align: center; }
+.wtel img { width: min(34vw, 26vh, 160px); aspect-ratio: 1; }
+.wtel h1 { margin: var(--ruimte-4) 0 0; font-weight: 600; font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
+.wtel p { max-width: 24rem; margin: var(--ruimte-3) 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-base); line-height: 1.45; text-wrap: balance; }
+.wtel .btn { max-width: 24rem; margin-top: var(--ruimte-5); }

@@ -14,6 +14,8 @@ export const flags = {
   zonderAccount: true, // website: rondkijken zonder account (core/bezoek.js). Alles bekijken mag; voor je eigen films, je profiel en je vrienden vraagt de
                       // app om een account. Werkt alleen waar TMDB zonder account kan, en dat is nu alleen de testserver op de Mac. In een build staat de
                       // inlogpoort er gewoon voor, tot TMDB schriftelijk ja zegt (docs/plan-website.md). Doet niets in de iOS-app. Uit = noodrem
+  telefoonApp: true, // website: op een telefoon zie je alleen een knop naar de App Store, niet de website (core/telefoon.js). Keuze van Laurens, 24 december 2026.
+                      // Gaat vanzelf aan zodra APP_STORE is ingevuld (app.config.js). Doet niets op een tablet of laptop en niet in de iOS-app. Uit = noodrem
   websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
   appDicht: false,   // hetzelfde voor de iOS-app. Staat er een versie bij, dan alleen voor apps die ouder zijn. Doet niets op de website
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
