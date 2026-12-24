@@ -12,7 +12,7 @@ import { tk, foutTekst, naam } from './screen.js';
 const waarde = (m, veld) => veld.split('.').reduce((x, k) => x?.[k], m) ?? '', kort = veld => veld.split('.').pop(), id = veld => 'mkr-' + veld.replace(/\./g, '-');
 /** Een veld met zijn naam erboven. naam="…" is de plek in het werkstuk (logic.zetVeld). */
 const veld = (m, k, { label = tk('veld.' + kort(k)), cijfers, regels, extra = '' } = {}) => {
-  const attrs = `class="field" id="${id(k)}" name="${k}" maxlength="${cijfers ? 3 : LENGTE[kort(k)]}" ${extra}`;
+  const attrs = `class="field" id="${id(k)}" name="${k}" maxlength="${cijfers ? 3 : LENGTE[kort(k)]}" enterkeyhint="next" ${extra}`;
   return `<div class="mkrveld"><label class="lab" for="${id(k)}">${label}</label>${regels ? `<textarea ${attrs} rows="${regels}">${esc(waarde(m, k))}</textarea>` : `<input ${attrs} ${cijfers ? 'inputmode="numeric"' : ''} autocomplete="off" value="${esc(waarde(m, k))}">`}</div>`;
 };
 /** Het vak om een foto te kiezen. De iPhone vraagt zelf: uit je foto's of met de camera. Zonder toestemming kan het nog niet: dan zegt de knop wat er eerst moet. */

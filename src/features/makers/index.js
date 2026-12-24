@@ -96,15 +96,17 @@ paneel.addEventListener('change', e => {
   if (el.dataset.mkrFoto && el.files?.[0]) { const bestand = el.files[0]; el.value = ''; kiesFoto(d, el.dataset.mkrFoto, bestand) }
 });
 /** Een foto van de maker gaat eerst naar het scherm met het kader. Een beeld uit de film knippen we meteen. */
+let vorige = null;   // de foto die je het laatst opende: ging je terug zonder te kiezen, dan ruimen we hem bij de volgende op
 async function kiesFoto(d, soort, bestand) {
   if (d.openen) return;
+  sluitBeeld(vorige); vorige = null;
   d.openen = soort; d.fout = null; keepTop(); let foto = null, beeld = null;
   try { foto = await openBeeld(bestand); if (soort === 'beeld') { const { stuk, maat } = filmStuk(foto); beeld = await knip(foto, stuk, maat) } }
   catch (e) { console.warn('Foto openen mislukt:', e); sluitBeeld(foto); foto = null; nietGelukt() }
   d.openen = null;
   if (beeld) { zetBeeld(d.m, 'beeld', beeld); if (teKlein('film', foto)) toast(tk('kleinBeeld')); sluitBeeld(foto) }
   if (beeld || !foto || topS() !== d) { if (!beeld) sluitBeeld(foto); return teken(d) }
-  show({ k: 'makerGezicht', m: d.m, foto, vak: beginVak(foto) });
+  vorige = foto; show({ k: 'makerGezicht', m: d.m, foto, vak: beginVak(foto) });
 }
 
 // ---------- het kader schuiven: met een vinger of de muis, of met de pijltjes ----------
@@ -118,6 +120,12 @@ paneel.addEventListener('pointermove', e => {
   d.vak = binnen({ ...vak, x: vak.x + (e.clientX - x) / r.width, y: vak.y + (e.clientY - y) / r.height }, d.foto); zetKader(d);
 });
 for (const klaar of ['pointerup', 'pointercancel']) paneel.addEventListener(klaar, e => { if (sleep?.id === e.pointerId) sleep = null });
+// Enter = het volgende veld. iOS heeft daar zelf een pijltje voor, maar dat staat uit zodra het volgende veld achter het toetsenbord zit.
+paneel.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || topS()?.k !== 'makerForm' || !e.target.name) return;
+  const velden = [...paneel.querySelectorAll('[name]')], volgende = velden[velden.indexOf(e.target) + 1];
+  e.preventDefault(); if (volgende) volgende.focus(); else e.target.blur();
+});
 const PIJL = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 paneel.addEventListener('keydown', e => {
   const d = topS(), p = PIJL[e.key]; if (!p || d?.k !== 'makerGezicht' || !e.target.matches?.('.mkrkader')) return;

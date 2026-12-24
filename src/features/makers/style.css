@@ -31,8 +31,10 @@
 .mkrkader:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: -7px; }
 .mkrgroot { display: flex; align-items: center; gap: var(--ruimte-4); min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 600; font-size: var(--tekst-sm); } .mkrgroot input { flex: 1; min-width: 0; height: var(--knop); margin: 0; accent-color: var(--kleur-accent); }
 
+/* iets lager dan op Ontdek, zodat 'Zet op Ontdek' altijd in beeld staat */
+@media (max-width: 699px) { .mkrvoor .foto { aspect-ratio: auto; height: max(380px, min(148.7vw, 100dvh - var(--veilig-boven) - 260px)); } }
 .mkrklaar { margin: 20px 0 0; font-size: var(--tekst-xl); font-weight: 600; line-height: 1.2; }
-.mkrkies { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ruimte-1) var(--ruimte-3); min-height: var(--knop); margin-top: 14px; } .mkrkies b { font-weight: 600; }
-.mkrselect { position: relative; display: flex; align-items: center; }
-.mkrselect select { min-height: var(--knop); padding: 0 40px 0 14px; border: 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: inherit; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; }
-.mkrselect option { color: initial; } .mkrselect svg { position: absolute; right: 13px; width: 18px; height: 18px; pointer-events: none; }
+.mkrkies { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ruimte-1) var(--ruimte-2); min-height: var(--knop); margin-top: 14px; } .mkrkies b { font-weight: 600; }
+.mkrselect { position: relative; display: flex; align-items: center; min-width: 0; }
+.mkrselect select { max-width: 100%; text-overflow: ellipsis; min-height: var(--knop); padding: 0 34px 0 12px; border: 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: inherit; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; }
+.mkrselect option { color: initial; } .mkrselect svg { position: absolute; right: 10px; width: 18px; height: 18px; pointer-events: none; }

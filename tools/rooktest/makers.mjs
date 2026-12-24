@@ -24,17 +24,17 @@ async function kies(t, soort, bestand) {
   const { result } = await t.doe('Runtime.evaluate', { expression: `document.querySelector('[data-mkr-foto="${soort}"]')` }); if (!result.objectId) throw new Error('geen vak voor ' + soort);
   await t.doe('DOM.setFileInputFiles', { files: [bestand], objectId: result.objectId });
 }
-/** Een foto van b × h zoals een iPhone hem bewaart: liggend opgeslagen, met in het bestand 'draai mij rechtop' (EXIF 6). Het gezicht is een rood vlak rond (gx, gy). */
+/** Een foto van b × h zoals een iPhone hem bewaart: liggend opgeslagen, met in het bestand 'draai mij rechtop' (EXIF 6) en waar hij is gemaakt. Het gezicht is een rood vlak rond (gx, gy). */
 async function maakFoto(t, naam, { b, h, gx, gy, r, gedraaid }) {
   const b64 = await t.ev(`const c=document.createElement('canvas'),x=c.getContext('2d');[c.width,c.height]=${gedraaid ? `[${h},${b}]` : `[${b},${h}]`};${gedraaid ? `x.translate(0,${b});x.rotate(-Math.PI/2);` : ''}
     x.fillStyle='rgb(40,90,160)';x.fillRect(0,0,${b},${h});x.fillStyle='rgb(220,30,30)';x.fillRect(${gx - r},${gy - r},${2 * r},${2 * r});return c.toDataURL('image/jpeg',.9).split(',')[1]`);
   let bytes = Buffer.from(b64, 'base64');
-  if (gedraaid) bytes = Buffer.concat([bytes.subarray(0, 2), Buffer.from('ffe1002245786966000049492a000800000001001201030001000000060000000000000000', 'hex'), bytes.subarray(2)]);
+  if (gedraaid) bytes = Buffer.concat([bytes.subarray(0, 2), Buffer.from('ffe1002245786966000049492a000800000001001201030001000000060000000000000000', 'hex'), Buffer.from('fffe000e', 'hex'), Buffer.from('Geheime plek'), bytes.subarray(2)]);
   const pad = `${map}/${naam}-${Math.random().toString(36).slice(2)}.jpg`; writeFileSync(pad, bytes); return pad;
 }
 /** Wat er in het werkstuk zit: maat, soort en de kleur in het midden. */
 const BEELDEN = `const m=(await import('/src/core/sheets.js')).topS().m,uit={};for(const [k,b] of Object.entries(m.beelden)){const i=new Image();i.src=b.url;await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
-  const [r,,bl]=x.getImageData(c.width/2,c.height/2,1,1).data;uit[k]=[c.width,c.height,b.blob.type,b.blob.size<2097152,r>bl?'gezicht':'achtergrond']}return uit`;
+  const [r,,bl]=x.getImageData(c.width/2,c.height/2,1,1).data;const ruw=new TextDecoder('latin1').decode(await b.blob.arrayBuffer());uit[k]=[c.width,c.height,b.blob.type,b.blob.size<2097152,r>bl?'gezicht':'achtergrond',/Geheime plek/.test(ruw)]}return uit`;
 const open = async t => { await t.ev(`await sheet({k:'settings'});await tot(()=>$('[data-act="mkrOpen"]'));click('[data-act="mkrOpen"]')`); await tot(t, 'de lijst', `return !!$('[data-act="mkrNieuw"]')`, true) };
 const GOED = { voornaam: 'Yara', achternaam: 'Boumans', citaat_nl: 'Ik mocht de snackbar lenen tot vijf uur.', 'film.minuten': '14', 'film.titel': 'Frituur' };
 /** Een hele maker invullen, tot en met het scherm 'Bekijken'. */
@@ -77,7 +77,9 @@ proef('De hele weg: vinkje, foto, gezicht, film, bekijken en op Ontdek zetten', 
   await vinger('touchStart', x, y); for (let i = 1; i <= 8; i++) await vinger('touchMove', x + dx * i / 8, y + dy * i / 8); await vinger('touchEnd'); await sleep(100); await plaat(A, 'gezicht-geschoven');
   await A.ev(`click('[data-act="mkrGoed"]')`); await tot(A, 'terug', `return !!$('.mkrvak.staand img')`, true);
   await kies(A, 'beeld', await maakFoto(A, 'film', { b: 1920, h: 800, gx: 960, gy: 400, r: 100 })); await tot(A, 'het filmbeeld', `return !!$('.mkrvak.liggend img')`, true);
-  const b = await A.ev(BEELDEN); gelijk('de plaatjes', [b.foto.slice(0, 4), b.foto_klein, b.beeld], [[1305, 1740, 'image/webp', true], [360, 459, 'image/webp', true, 'gezicht'], [1200, 675, 'image/webp', true, 'gezicht']]); gelijk('nog niets opgestuurd', Object.keys(s.bak).length, 0);
+  const b = await A.ev(BEELDEN); gelijk('de plaatjes', [[...b.foto.slice(0, 4), b.foto[5]], b.foto_klein, b.beeld], [[1305, 1740, 'image/webp', true, false], [360, 459, 'image/webp', true, 'gezicht', false], [1200, 675, 'image/webp', true, 'gezicht', false]]); gelijk('nog niets opgestuurd', Object.keys(s.bak).length, 0);
+  await A.ev(`$('#mkr-voornaam').focus()`); const langs = []; for (let i = 0; i < 5; i++) { langs.push(await A.ev(`return document.activeElement.name||''`)); for (const type of ['keyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) }) }
+  gelijk('Enter gaat langs alle velden', [...langs, await A.ev(`return [document.activeElement.name||'',$('#mkr-citaat_nl').value]`)], ['voornaam', 'achternaam', 'citaat_nl', 'film.minuten', 'film.titel', ['', '']]);
   await A.ev(`click('[data-act="mkrBekijk"]')`); gelijk('wat er nog mist', await A.ev(FOUT), 'Nog nodig: de voornaam, de achternaam, wat de maker zegt, de minuten en de titel.');
   await vul(A, GOED); gelijk('bij het typen gaat de melding weg', await A.ev(FOUT), ''); await A.ev(`click('[data-act="mkrMeer"]');await w(100)`); await vul(A, { leeftijd: '15', link: 'yaraboumans.nl', 'vragen.0.vraag_nl': 'Waarom een snackbar?' });
   for (const [veld, goed, melding] of [['leeftijd', '23', 'De leeftijd moet 16'], ['vragen.0.antwoord_nl', 'Daar brandt altijd licht.', 'Bij elke vraag hoort']]) { await A.ev(`click('[data-act="mkrBekijk"]')`); if (!(await A.ev(FOUT)).startsWith(melding)) throw new Error('melding: ' + await A.ev(FOUT)); await vul(A, { [veld]: goed }) }
@@ -125,12 +127,12 @@ proef('Een bestand dat geen foto is', async ({ A }) => {
 });
 
 for (const [op, taal, breed] of [['telefoon', 'nl', 320], ['telefoon', 'en', 390], ['tablet', 'nl'], ['laptop', 'nl'], ['laptop', 'en']]) proef(`Alles past op het scherm (${op}${breed ? ' van ' + breed : ''}, ${taal})`, async ({ A }) => {
-  if (breed) await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: breed === 320 ? 568 : 844, deviceScaleFactor: 2, mobile: true });
+  if (breed) await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: breed === 320 ? 568 : 760, deviceScaleFactor: 2, mobile: true });
   const past = async wat => { await sleep(350); await plaat(A, `${op}-${breed || ''}${taal}-${wat}`); gelijk(wat, await A.ev(`const p=$('#panel');return [p.scrollWidth-p.clientWidth,/undefined|null|NaN|makers\\./.test(p.innerHTML.replace(/<img[^>]*>/g,'')),[...p.querySelectorAll('button:not([data-act="back"]),select,.mkrvak')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent.slice(0,30))]`), [0, false, []]) };
   await open(A); await past('lijst'); await A.ev(`document.querySelectorAll('.mkrweek')[1].click()`); await past('week'); await A.ev(`(await import('/src/core/sheets.js')).back()`); await A.ev(`click('[data-act="mkrNieuw"]')`); await past('leeg'); await vink(A);
   await kies(A, 'foto', await maakFoto(A, 'past', { b: 1500, h: 2000, gx: 750, gy: 700, r: 300 })); await tot(A, 'het kader', `return !!$('.mkrkader')`, true); await past('gezicht'); await A.ev(`click('[data-act="mkrGoed"]')`); await tot(A, 'terug', `return !!$('.mkrvak.staand img')`, true);
   await kies(A, 'beeld', await maakFoto(A, 'past2', { b: 1920, h: 800, gx: 960, gy: 400, r: 100 })); await tot(A, 'beeld', `return !!$('.mkrvak.liggend img')`, true); await A.ev(`click('[data-act="mkrMeer"]')`); await vul(A, { ...GOED, achternaam: 'van der Meulen-Goudsblom' }); await past('meer'); await A.ev(`$('#panel').scrollTop=99999`); await past('onder');
-  await A.ev(`click('[data-act="mkrBekijk"]')`); await tot(A, 'bekijken', `return !!$('#panel .fotonaam')`, true); await past('bekijken');
+  await A.ev(`click('[data-act="mkrBekijk"]')`); await tot(A, 'bekijken', `return !!$('#panel .fotonaam')`, true); await past('bekijken'); if (breed !== 320) gelijk('de knop staat meteen in beeld', await A.ev(`const k=$('[data-act="mkrPlaats"]').getBoundingClientRect(),n=$('#nav,nav').getBoundingClientRect();return k.bottom<=(n.top>300?n.top:innerHeight)`), true);
 }, { op, taal, makers: metMakers(3) });
 
 const [deel, delen] = (optie('deel') || '1/1').split('/').map(Number), rij = proeven.filter((p, i) => p.naam.toLowerCase().includes(alleen) && i % delen === deel - 1), t0 = Date.now(); let mis = 0;

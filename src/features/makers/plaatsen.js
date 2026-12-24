@@ -31,7 +31,7 @@ const wanneer = maandag => (maandag === dezeWeek() ? tk('nu') : tk('vanaf', { da
 export function drawMakerPlaatsen(d) {
   const { m } = d, uit = d.bezig ? { disabled: 'disabled' } : undefined, v = m.voornaam.trim(), wie = { voornaam: v, achternaam: m.achternaam.trim(), naam: naam(m), zegt: m.citaat_nl };
   openSheet(`<div class="mkbalk"><button data-act="back" aria-label="${t('ui.terug')}">${svg('back', 2.2)}</button></div>
-  <div class="makerpagina"><div class="foto">${fotoHtml({ maker: wie, omslag: beeldVan(m, 'foto'), loopt: false, echt: true }, { pagina: true })}</div>
+  <div class="makerpagina mkrvoor"><div class="foto">${fotoHtml({ maker: wie, omslag: beeldVan(m, 'foto'), loopt: false, echt: true }, { pagina: true })}</div>
   <h2 class="mkrklaar">${esc(tk(m.opOntdek ? 'zoStaat' : 'zoKomt', { naam: v }))}</h2>${weekKeuze(d)}
   <p class="poort-fout" role="alert"${d.fout ? '' : ' hidden'}>${d.fout ? foutTekst(d.fout) : ''}</p>
   <div class="acts">${button({ label: tk(d.bezig ? 'bezig' : m.opOntdek ? 'opslaan' : 'plaats'), act: 'mkrPlaats', variant: 'pri', attrs: uit })}${m.opOntdek ? '' : button({ label: tk('later'), act: 'mkrLater', attrs: uit })}</div></div>`, { kaal: true, tabs: true, smal: true });
