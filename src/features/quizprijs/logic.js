@@ -43,15 +43,15 @@ export function weer() { for (const h of gehaald().values()) h.op = 0; hertekene
 /**
  * Hoe het met de kaartjes van dit gesprek staat. → {stand, prijs, fout}
  * stand: 'laden', 'fout', 'weg' (er is geen prijs meer: een maand na de film ruimt de server hem op), en verder die van de server:
- * 'invullen', 'ingevuld', 'gestuurd' en 'voorbij'.
+ * 'invullen', 'ingevuld', 'gestuurd' en 'voorbij'. Of de tijd om is beslist dus de server: de klok van een telefoon kan verkeerd staan.
  */
 export function kaartStand(gesprek) {
   const { stand, prijs, fout } = bron().prijs(gesprek), h = gehaald().get(gesprek);
-  if (prijs) return { stand: prijs.stand === 'invullen' && isTeLaat(prijs) ? 'voorbij' : prijs.stand, prijs };
+  if (prijs) return { stand: prijs.stand, prijs };
   if (stand !== 'fout' || (h?.loopt && h.getikt)) return { stand: 'laden' };
   return fout === 'niet-gevonden' ? { stand: 'weg' } : { stand: 'fout', fout };
 }
-/** Is de tijd om in te vullen om? Zo niet, en is het toch voorbij, dan gingen de kaartjes om een andere reden naar iemand anders. */
+/** Voorbij: was de tijd om in te vullen om? Zo niet, dan gingen de kaartjes om een andere reden naar iemand anders. */
 export const isTeLaat = p => p.tot < bron().nu();
 /** Is dit het nieuwste bericht met kaartjes? Stuurt de beheerder ze nog eens, dan gelden alleen de laatste. */
 export const isNieuwste = (b, gesprek) => vrienden().gesprek(gesprek).berichten.filter(x => x.kaart === 'kaartjes').pop()?.id === b.id;

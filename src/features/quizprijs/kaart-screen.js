@@ -39,7 +39,7 @@ const STANDEN = {
   fout: (p, g, fout) => kaartje(null, strook(tp('opnieuw'), { attr: `data-qp-opnieuw="${esc(g)}"`, uitleg: tp('laadfout.' + (fout === 'offline' ? 'offline' : 'anders')) })),
   invullen(p, g) { const c = conceptVan(g); return kaartje(c, strook(tp(isBegonnen(c) ? 'verder' : 'vul'), { attr: `data-qp-vul="${esc(g)}"`, uitleg: tp('tot', { d: totDag(p.tot) }) })) },
   ingevuld: p => kaartje(p, strook(tp('kopen'))),
-  gestuurd: p => kaartje(p, '', 'qpaf'),
+  gestuurd: p => (p.filmId ? kaartje(p, '', 'qpaf') : ''),   // regelden ze het in het gesprek zelf, dan is er niets ingevuld
   voorbij: p => kaartje(p.filmId ? p : null, strook(tp(isTeLaat(p) ? 'telaat' : 'vervallen')), 'qpuit'),
   weg: () => ''
 };
