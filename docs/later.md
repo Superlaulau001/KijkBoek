@@ -273,6 +273,11 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - Wat je invulde overleeft het afsluiten van de app niet. Bewust: een foto en naam van een ander horen niet op je toestel te blijven staan. Is het lastig, bewaar het dan tussendoor op de server zodra het vinkje en de naam er zijn.
 - Kies je een nieuwe foto en lukt het bewaren daarna nooit meer, dan blijft die foto in de bak staan. De functie `ontdek-opruimen` neemt hem niet mee: die ruimt alleen foto's op die ooit bij een maker hoorden.
 
+## Filmpagina: later (24 december 2026, 13.31)
+
+- **'Ander affiche of beeld kiezen'** in het menu van een film. De server geeft nu één affiche en één beeld per film door: de functie `tmdb` moet dan ook `images` toestaan en doorgeven (`regels.js` en `compact.js`), op het testproject en het echte project. De keuze past bij de film in `extra`, net als `kop`. Met meer beelden kan de filmstrook ook langer worden.
+- **Instagram rechtstreeks openen** vanuit 'Instagram-verhaal'. Nu gaat het plaatje via het deelvenster van je telefoon. Rechtstreeks kan alleen met een extra pakket in de iOS-app.
+
 ## Browserproeven die soms misgaan (24 december 2026)
 
 - `bezoek.mjs` ("Bij een film…", "Op andere plekken…") en één keer `breed-proef.mjs` (kleurbanen): op een drukke Mac komt er soms één tik niet aan. Nog eens draaien is goed. Gaat ook mis zonder het makersscherm. Zoek uit of de proef te vroeg tikt, of dat de app een snelle tik negeert.

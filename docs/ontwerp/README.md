@@ -11,6 +11,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `demo.json` | Voorbeeldinhoud voor Vrienden: verzonnen mensen, echte film-id's. Voor stap 7 tot en met 9. |
 | `ontdek/` | De gekozen Ontdek-pagina (A en B samen): eigen [README](ontdek/README.md), bronnen en bouwscripts. In de app sinds 13.0, met verzonnen makers. Sinds 13.22 zonder filmhuizen, en sinds 13.23 met de gekozen Kleurbanen onder de maker van de week. |
 | `start/` | De Start met postzegels (gekozen op 22 december 2026, in de app sinds 13.6): eigen [README](start/README.md) met bouwplan, HTML en foto's. Alles onder de Top 10 komt hieruit; van `schermen/start.html` en `fotos/start-…` gelden alleen de balk en de Top 10 nog. |
+| `film/` | De filmpagina met de ronde knop en het menu (gekozen op 24 december 2026, in de app sinds 13.31): eigen [README](film/README.md) met foto's uit de app. `schermen/film.html` en `fotos/film-…` zijn van de pagina daarvoor. |
 | `website/` | De app op een tablet en een laptop (in de app sinds 13.16, met Ontdek in een eigen ontwerp sinds 13.20): eigen [README](website/README.md) met foto's uit de app. |
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
@@ -28,7 +29,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | Scherm in de app | HTML en foto's | Stap |
 | --- | --- | --- |
 | Start | De Top 10: `start`. Het vel en de losse zegel: `start/` (eigen README) | 3 |
-| Film | `film` | 4 |
+| Film | `film/` (eigen README, foto's uit de app) | 4 was de vorige pagina |
 | Profiel | `profiel` | 5 |
 | Zoeken | `zoeken`, `zoeken-resultaten` (tijdens typen), `zoeken-niets` | 6 |
 | Vrienden, vier knoppen | `vrienden-activiteiten`, `vrienden-chat`, `vrienden-groepen`, `vrienden-ongelezen`, `vrienden-ongelezen-leeg` | 7 |

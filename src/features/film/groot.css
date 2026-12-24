@@ -3,7 +3,8 @@
 @media (min-width: 700px) {
   html.groot .panel.kaal:has(> .fkop) { --knop-top: 20px; }
   html.groot .fbalk .kn { left: 24px; }
-  html.groot #fbeeld { height: clamp(300px, 46vh, 500px); } html.groot #fbeeld.staand img { object-position: 50% 12%; } html.groot #fbeeld.zonder { height: 130px; }
+  html.groot #fbeeld { height: clamp(300px, 46vh, 500px); } html.groot #fbeeld.zonder { height: 130px; }
+  html.groot #fbeeld.staand img { scale: 1.2; object-position: 50% 40%; filter: blur(40px); }   /* alleen een affiche: zo groot uitgerekt lees je er niets meer van, dus blijven de kleuren over */
   html.groot #fknop { width: 84px; height: 84px; margin-top: -92px; } html.groot #fknop svg { width: 38px; height: 38px; } html.groot #fknop .si { width: 19px; height: 19px; } html.groot #fknop b { font-size: 1.625rem; }
   html.groot #ftekst { padding-top: 24px; } html.groot #ftitel { font-size: 4rem; } html.groot #ftitel.m { font-size: 3.25rem; } html.groot #ftitel.s { font-size: 2.5rem; }
 

@@ -68,6 +68,18 @@ node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/   # korter, in de m
 - In de gebouwde website blijft rondkijken dicht tot TMDB schriftelijk ja zegt. Dat bewaakt `website.mjs`.
 - Klikken, toetsen en 'waar ben ik' staan in `plek.mjs`; `adressen.mjs` gebruikt die ook.
 
+## De filmpagina en haar menu
+
+`film.mjs` tikt met een echte vinger, muis of toetsenbord door de filmpagina: brengt 'Gezien' de sterren in beeld, komt je cijfer op de ronde knop, vraagt de app het eerst voordat een oude kijkbeurt weggaat, en sta je na het menu weer waar je was? Ook zonder account, met een film die je zelf toevoegde, en op een kleine telefoon met grote letters. Doe dit na een wijziging in `features/film`, `ui/stars.js` of `core/sheets.js`.
+
+```sh
+node tools/rooktest/film.mjs http://localhost:5173/
+```
+
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer drie kwart minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- De proef zonder account lukt alleen als de testserver een TMDB-sleutel heeft. Dat mag een verzonnen sleutel zijn: `VITE_TMDB_KEY=nep npx vite --port 5190`.
+- In andere proeven open je het menu met `openMenu()`, en doe je er één ding in met `inMenu('watch')` (`tabbladen-chrome.mjs`).
+
 ## Tablet en laptop (website)
 
 `breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, lopen door de filmstraat op Ontdek, de foto bovenaan Profiel, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.

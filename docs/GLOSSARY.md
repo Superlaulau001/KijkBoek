@@ -21,6 +21,10 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.
+- **Filmpagina** (in oudere stukken ook *filmscherm*): alles over één film, met een foto uit de film bovenaan.
+- **Ronde knop**: de knop in het midden van een filmpagina. Je ziet erop hoe het staat tussen jou en de film (nieuw, op je kijklijst, gezien, of je
+  cijfer). Een tik opent het **menu** van die film: gezien, favoriet, kijklijst, review, lijst en delen.
+- **Filmstrook**: de strook met gaatjes op een filmpagina, met het affiche en de trailer. Niet de **filmstraat** op Ontdek.
 - **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. Een datum op een affiche is een klein wit vlakje linksonder. Zie [stijl.md](stijl.md).
 - **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.
 - **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**.

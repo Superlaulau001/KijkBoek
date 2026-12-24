@@ -1,5 +1,7 @@
 # Stap 4: Film
 
+**Let op:** sinds 13.31 is de filmpagina helemaal nieuw, zie [film/](../film/README.md). Hieronder staat hoe de pagina daarvoor gebouwd is. De tijdlijn van je kijkbeurten en de invoer komen daar nog vandaan.
+
 **Doel.** Het filmscherm volgens `film-1` en `film-2`. Alles wat er nu kan, blijft kunnen.
 
 **Lees:** `docs/ontwerp/schermen/film.html`, `src/features/film/` (`screen.js`, `actions.js`, `logic.js`, `stars.js`, `tint.js`, `style.css`), `src/features/reviews/screen.js`, `src/features/mascotte/screen.js`. De rooktest gebruikt `#srow`, `#rev`, `[data-act="save"]`, `[data-act="watch"]`, `[data-act="reviews"]` en de knoptekst met "gezien": houd die.

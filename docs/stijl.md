@@ -6,7 +6,7 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 
 - **Achtergrond**: één effen kleur voor het scherm, de balken en de tabbalk. Een vlak heeft een reden: zet niet elk onderdeel in een eigen kaart met ronde hoeken.
 - **Letters**: Jost (400, 500, 600) voor alles van de app. Literata cursief (klasse `.citaat`) alleen voor wat mensen over een film schrijven, nooit voor knoppen, uitleg of berichten. Maten zijn rem; een vak met tekst krijgt een `min-height`.
-- **Geel is van jou**: je cijfer, je sterren, je avatar. Nergens anders. Het cijfer van een ander is wit.
+- **Geel is van jou**: je cijfer (ook op de ronde knop van een film), je sterren, je avatar. Nergens anders. Het cijfer van een ander is wit.
 - **Cijfer op een poster** (`ui/affiche.js`): klein linksboven, wit op een doorzichtig vlak. De ster is `ster` bij jouw cijfer en wit bij dat van een ander. Nooit een score van TMDB of van onbekenden: sorteren erop mag, tonen niet.
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Een gesprek is groen** (`features/chat`): wat jij stuurt is `bericht`, wat een ander stuurt is `bericht-ander`, hetzelfde groen maar bijna zwart. Nergens anders.
@@ -48,6 +48,7 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `rang-1` t/m `rang-3` | #5B70A9, #52669B, #4B5D90 | alleen de grote cijfers van de Top 10 |
 | `zaal-stoel`, `-dicht`, `-aan` | #933D46, #5C2E34, #BB535D | alleen de stoelen in de zaal van een groep |
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | de rest van die zaal |
+| `schaduw` | zie `tokens.css` | alleen onder een knop die boven het scherm zweeft (de ronde knop van een film) |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
 | `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | alleen de postzegels op Start: licht papier met donkere inkt |
 | `zegel-vlak`, `zegel-waas` | zie `tokens.css` | een poster die nog laadt, en de donkere laag achter een losse zegel |
@@ -67,7 +68,10 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Tabbalk | `ui/tabbar.js` | [start-1](ontwerp/fotos/start-1.webp) |
 | Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |
 | Cijfer in een rij | `cijferTekst` in `ui/stars.js` | [vrienden-activiteiten-1](ontwerp/fotos/vrienden-activiteiten-1.webp) |
-| Sterren geven | `ui/stars.js` | [film-1](ontwerp/fotos/film-1.webp) |
+| Sterren geven | `ui/stars.js` | [3-gezien](ontwerp/film/foto/3-gezien.webp) |
+| Ronde knop van een film: hoe het staat, en een tik opent het menu | `rondeKnop` in `features/film/knop.js` | [1-film](ontwerp/film/foto/1-film.webp) |
+| Menu van een film, van onder in beeld | `features/film/menu.js` | [2-menu](ontwerp/film/foto/2-menu.webp), [4-cijfer](ontwerp/film/foto/4-cijfer.webp) |
+| Filmstrook | klasse `.strook` in `features/film/style.css` | [1-film](ontwerp/film/foto/1-film.webp) |
 | Avatar en groepsteken | `avatar`, `groepsTeken` in `ui/avatar.js` | [vrienden-groepen](ontwerp/fotos/vrienden-groepen.webp) |
 | Tekst van een mens | klasse `.citaat` in `styles/base.css` | [vrienden-activiteiten-2](ontwerp/fotos/vrienden-activiteiten-2.webp) |
 | Kleurvakken | `features/zoeken/open.js` | [zoeken-1](ontwerp/fotos/zoeken-1.webp) |
