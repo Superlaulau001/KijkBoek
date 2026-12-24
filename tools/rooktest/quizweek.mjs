@@ -46,7 +46,7 @@ const typ = async (o, sel, tekst) => { await tik(o, sel); await o.A.doe('Input.i
 /** Even weg uit de app en weer terug: dan vraagt hij hoe het nu staat. */
 const terug = o => o.A.ev(`const zet=v=>{Object.defineProperty(document,'visibilityState',{value:v,configurable:true});document.dispatchEvent(new Event('visibilitychange'))};zet('hidden');await w(80);zet('visible');delete document.visibilityState;await w(250)`);
 const naarGroepen = async o => { await o.A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(350);__kb.navigate('tab',{id:'sociaal'});await w(300)`); await tik(o, '[data-soc="groepen"]'); await wacht(o, 'de kaart van de quiz', `$('#v-sociaal .qkaart')`) };
-const naarQuiz = async o => { await naarGroepen(o); await tik(o, '#v-sociaal .qkaart'); await wacht(o, 'de quizpagina', `$('#panel .qstand')`); await sleep(300); await terug(o) };
+const naarQuiz = async o => { await naarGroepen(o); await tik(o, '#v-sociaal .qkaart'); await wacht(o, 'de quizpagina', `$('#panel .qstand,#panel .qdoek')`); await sleep(300); await terug(o) };
 const naarChat = async (o, wat) => { await o.A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(350);__kb.navigate('tab',{id:'sociaal'});await w(300)`); await tik(o, '[data-soc="chat"]'); if (wat) { await wacht(o, wat + ' in de lijst', `[...document.querySelectorAll('.vrij')].some(e=>e.textContent.includes(${JSON.stringify(wat)}))`); await o.A.ev(`[...document.querySelectorAll('.vrij')].find(e=>e.textContent.includes(${JSON.stringify(wat)})).id='hier'`); await tik(o, '#hier'); await wacht(o, 'het gesprek', `$('#ch-berichten')`) } };
 const opPaneel = o => o.A.ev(`return $('#panel').innerText`);
 
@@ -118,7 +118,7 @@ try {
   // ---- donderdag 12:00: de uitslag ----
   stap('Donderdag: de uitslag'); await zet(-60000); await base.db.query('select intern.quiz_werk()');
   const uitslag = (await base.roep(SAM.id, 'quiz_stand')).quiz.uitslag; klopt('de top 5: alleen wie iets goed had, en vraag 14 telt niet mee', uitslag.top.map(t => t.gebruikersnaam), ['laura', 'sam']); klopt('de valsspeler staat er niet bij', uitslag.top.some(t => t.gebruikersnaam === 'speler4'), false);
-  await spelers(async o => { await naarQuiz(o); await wacht(o, 'de uitslag', `/Laura/.test($('#panel').innerText)&&/Sam/.test($('#panel').innerText)`); await plaat(o, '15-uitslag') });
+  await spelers(async o => { await naarQuiz(o); await wacht(o, 'de uitslag', `/${o === laura ? 'Sam' : 'Laura'}/.test($('#panel').innerText)&&/Jij|Laura.*Sam/s.test($('#panel').innerText)`); await plaat(o, '15-uitslag') });
   klopt('Sam ziet zijn plek', /\b2\b/.test(await opPaneel(sam)), true);
   await naarChat(laura, 'Fillem'); await wacht(laura, 'het kaartje', `$('[data-qp-vul]')`); await plaat(laura, '16-gewonnen'); await tik(laura, '[data-qp-vul]'); await wacht(laura, 'het formulier', `$('#qp-stuur')`);
   await tik(laura, '[data-qp-film="1"]'); await wacht(laura, 'films zoeken', `$('#qp-zoek')`); await typ(laura, '#qp-zoek', 'maan'); await tik(laura, `[data-qp-kies="${idVan(13)}"]`); await wacht(laura, 'terug op het kaartje', `$('#qp-bioscoop')`); await sleep(400);
