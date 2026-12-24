@@ -38,7 +38,7 @@ Per scherm:
 
 - `docs/stand-van-de-code.md`: het nieuwe ontwerp, met wat demo is en wat achter een vlag zit.
 - `docs/ARCHITECTURE.md`: `bron.js` met demo en echt, `features/groepen`, vensters met tabbalk, `tools/db-lokaal.mjs`.
-- `docs/GLOSSARY.md`: Samen, Activiteiten, Zaal, Doek, Stemming, Top 10, KijkBoek favorites.
+- `docs/GLOSSARY.md`: Samen, Activiteiten, Zaal, Doek, Stemming, Top 10, Fillem favorites.
 - `docs/stijl.md`: klopt met wat er staat, met een foto of verwijzing per onderdeel.
 - `CLAUDE.md`: alleen "Huidige stand": de regels over tabs en uiterlijk bijwerken, en de regel "Nu bezig" weg.
 - `docs/later.md`: wat je onderweg zag, en haal weg wat nu af is.

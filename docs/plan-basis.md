@@ -1,4 +1,4 @@
-# Plan: de basis van KijkBoek opnieuw opzetten
+# Plan: de basis van Fillem opnieuw opzetten
 
 Status: goedgekeurd op 9 december 2026. Werkbranch: `basis`.
 Zie ook [roadmap.md](roadmap.md) (wat hierna komt) en [ARCHITECTURE.md](ARCHITECTURE.md) (hoe het in elkaar zit).

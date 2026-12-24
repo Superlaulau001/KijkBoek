@@ -5,7 +5,7 @@ Antwoord altijd in het Nederlands. Ik (Laurens) ben AI-student, geen ervaren app
 ## Wat de app is
 
 Een Letterboxd-achtige film-app: films loggen, beoordelen met sterren (0,5–5,0), kijklijst, eigen lijsten, statistieken op je Profiel, een Ontdek-pagina met kleine films en nieuwe makers, en (straks) vrienden (wederzijds, geen eenzijdig volgen), chat, groepen en reviews.
-De app heet **Fillem** (gekozen op 22 december 2026). De naam staat op één plek (`APP_NAME` in `src/app.config.js`), nooit verspreid door de code. De oude werknaam "KijkBoek" blijft alleen waar niemand hem ziet: de map en de repo, de Supabase-projecten, en de opslag op het toestel (`kijkboek`, `kb-…`). Hernoem die opslag nooit: dan is iedereen zijn films kwijt.
+De app heet **Fillem** (gekozen op 22 december 2026). De projectmap heet sinds 24 december 2026 ook zo: `~/Developer/Fillem`. De naam staat op één plek (`APP_NAME` in `src/app.config.js`), nooit verspreid door de code. De oude werknaam "KijkBoek" blijft alleen waar niemand hem ziet: de repo op GitHub, de Supabase-projecten, de testmap `~/Developer/KijkBoek-controle`, en de opslag op het toestel (`kijkboek`, `kb-…`). Hernoem die opslag nooit: dan is iedereen zijn films kwijt.
 
 ## Eerst lezen (tokens besparen)
 

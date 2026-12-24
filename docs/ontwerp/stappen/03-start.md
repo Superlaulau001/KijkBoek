@@ -4,7 +4,7 @@
 
 **Lees:** `docs/ontwerp/schermen/start.html`, `src/features/start/` (alles), `test/startfilms.test.js`.
 
-**Volgorde:** Populaire films (Top 10), KijkBoek favorites, Nieuw op je diensten, Nu in de bioscoop, Binnenkort, Lijkt op …, Je maand.
+**Volgorde:** Populaire films (Top 10), Fillem favorites, Nieuw op je diensten, Nu in de bioscoop, Binnenkort, Lijkt op …, Je maand.
 
 ## Wat vervalt
 
@@ -29,7 +29,7 @@ De regelhoogte van een cijfer is de hoogte van zijn vak. De poster staat rechts 
 
 - Eronder: "Je zag er 4 uit deze top 10" (met meervoud; bij 0 "Je zag er nog geen uit deze top 10") en rechts "Snel cijfers geven" (`data-act="swipe"`).
 
-## KijkBoek favorites
+## Fillem favorites
 
 Nieuwe soort `favorites` naast `cinema`, `soon` en `fresh` in `logic.js`, met `HKEY.favorites = 'kb-t-home-favorites'` (valt zo onder de 6-maandenregel).
 

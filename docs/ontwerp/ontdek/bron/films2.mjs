@@ -1,4 +1,4 @@
-// Zes verzonnen kleine films voor de rij 'KijkBoek favorites', in dezelfde tekenstijl (viewBox 200x300).
+// Zes verzonnen kleine films voor de rij 'Fillem favorites', in dezelfde tekenstijl (viewBox 200x300).
 const den = (x, y, s, a, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 34h12v16H-6z" fill="#6B4530"/><path d="M0-72L24-30H13L31 2H16L36 36H-36L-16 2H-31L-13-30H-24z" fill="${a}"/><path d="M0-72L24-30H13L31 2H16L36 36H0z" fill="${b}"/></g>`;
 const lepel = (x, y, a, b, krom) => `<g transform="translate(${x} ${y})">${krom ? `<path d="M0 10v10q0 9 9 11 8 2 8 10" stroke="${a}" stroke-width="6" fill="none" stroke-linecap="round"/>` : `<path d="M-2.600 10h5.200L5 40q0 4-5 4t-5-4z" fill="${a}"/>`}<ellipse rx="11.500" ry="15" fill="${a}"/><path d="M-7 1q0-10 7-12" stroke="${b}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
 const kaart = (h, s, k) => `<g transform="rotate(${h} 100 330)"><rect x="80" y="217" width="40" height="58" rx="5" fill="#FFF6E6" stroke="#E3CDB4" stroke-width="1.500"/><text x="86" y="235" font-family="Abril Fatface" font-size="16" fill="${k}">${s}</text></g>`;
