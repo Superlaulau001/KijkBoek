@@ -123,7 +123,9 @@ for (const klaar of ['pointerup', 'pointercancel']) paneel.addEventListener(klaa
 // Enter = het volgende veld. iOS heeft daar zelf een pijltje voor, maar dat staat uit zodra het volgende veld achter het toetsenbord zit.
 paneel.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || topS()?.k !== 'makerForm' || !e.target.name) return;
-  const velden = [...paneel.querySelectorAll('[name]')], volgende = velden[velden.indexOf(e.target) + 1];
+  // de titel vóór de minuten: het cijferblok van de iPhone heeft geen Enter, dus vanaf de minuten kom je niet verder
+  const alle = [...paneel.querySelectorAll('[name]')], i = alle.findIndex(x => x.name === 'film.minuten');
+  const velden = [...alle.slice(0, i), alle[i + 1], alle[i], ...alle.slice(i + 2)], volgende = velden[velden.indexOf(e.target) + 1];
   e.preventDefault(); if (volgende) volgende.focus(); else e.target.blur();
 });
 const PIJL = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
