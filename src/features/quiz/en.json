@@ -2,6 +2,29 @@
   "naam": "Film quiz",
   "titel": "Film quiz: {genre}",
   "dag": { "vandaag": "today", "vanavond": "tonight", "morgen": "tomorrow", "om": "{d} at {k}", "tot": "{d} at {k}" },
+  "melding": {
+    "morgenOpen": "You can sign up tomorrow at {k}.",
+    "bijnaOpen": "You can sign up in 15 minutes, at {k}. Places are limited.",
+    "morgenQuiz": "The quiz is tomorrow at {k}.",
+    "bijnaQuiz": "The quiz starts in 15 minutes, at {k}.",
+    "uitslag": "The results are in."
+  },
+  "herinner": {
+    "kop": "Film quiz notifications",
+    "opgeven": "When you can sign up",
+    "meedoen": "When you take part",
+    "aan": "On",
+    "uit": "Off",
+    "uitleg": "You get a notification a day and 15 minutes before. If you take part, also when the results are in.",
+    "magNiet": "Notifications are off. Turn them on for {app} in your iPhone's Settings.",
+    "voorbeeld": "You will get an example in half a minute."
+  },
+  "agenda": {
+    "quiz": "The room opens 15 minutes before.",
+    "opgeven": "Sign up for the film quiz",
+    "opgevenUitleg": "You can sign up until {k}. Places are limited.",
+    "klaar": "Open the file to add it to your calendar."
+  },
   "genre": {
     "sciencefiction": "science fiction", "horror": "horror", "komedie": "comedy", "thriller": "thriller", "animatie": "animation", "misdaad": "crime",
     "fantasy": "fantasy", "drama": "drama", "actie": "action", "romantiek": "romance", "avontuur": "adventure", "oorlog": "war", "mysterie": "mystery",

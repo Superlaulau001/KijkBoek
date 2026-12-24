@@ -2,6 +2,29 @@
   "naam": "Filmquiz",
   "titel": "Filmquiz: {genre}",
   "dag": { "vandaag": "vandaag", "vanavond": "vanavond", "morgen": "morgen", "om": "{d} om {k}", "tot": "{d} {k}" },
+  "melding": {
+    "morgenOpen": "Morgen om {k} kun je je opgeven.",
+    "bijnaOpen": "Over een kwartier, om {k}, kun je je opgeven. Vol is vol.",
+    "morgenQuiz": "Morgen om {k} is de quiz.",
+    "bijnaQuiz": "Over een kwartier, om {k}, begint de quiz.",
+    "uitslag": "De uitslag staat klaar."
+  },
+  "herinner": {
+    "kop": "Meldingen van de filmquiz",
+    "opgeven": "Als je je kunt opgeven",
+    "meedoen": "Als je meedoet",
+    "aan": "Aan",
+    "uit": "Uit",
+    "uitleg": "Je krijgt een melding een dag en een kwartier van tevoren. Doe je mee, dan ook als de uitslag er is.",
+    "magNiet": "Meldingen staan uit. Zet ze aan bij {app} in de Instellingen van je iPhone.",
+    "voorbeeld": "Over een halve minuut krijg je een voorbeeld."
+  },
+  "agenda": {
+    "quiz": "De zaal gaat een kwartier van tevoren open.",
+    "opgeven": "Opgeven voor de filmquiz",
+    "opgevenUitleg": "Dat kan tot {k}. Vol is vol.",
+    "klaar": "Open het bestand om het in je agenda te zetten."
+  },
   "genre": {
     "sciencefiction": "sciencefiction", "horror": "horror", "komedie": "komedie", "thriller": "thriller", "animatie": "animatie", "misdaad": "misdaad",
     "fantasy": "fantasy", "drama": "drama", "actie": "actie", "romantiek": "romantiek", "avontuur": "avontuur", "oorlog": "oorlog", "mysterie": "mysterie",
