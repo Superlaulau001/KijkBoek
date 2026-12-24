@@ -1,0 +1,7 @@
+{
+  "uitslag": "The results of the film quiz are in.",
+  "gewonnen": "Congratulations, you won the film quiz! You get two tickets to a film of your choice. Fill in the ticket and we'll take care of the rest.",
+  "doorgegeven": "The winner of the film quiz didn't reply in time, so the two cinema tickets are now yours! Fill in the ticket and we'll take care of the rest.",
+  "kaartjes": "Here are your tickets. Enjoy!",
+  "lijst": { "uitslag": "The results are in", "gewonnen": "Congratulations, you won!", "doorgegeven": "The cinema tickets are yours", "kaartjes": "Your tickets are here" }
+}

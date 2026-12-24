@@ -8,6 +8,7 @@ import { poster, phHtml } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
 import { leegHtml, standHtml, laadFout } from '../vrienden/stand.js';
 import { bovenaan } from '../vrienden/naast.js';
+import { kaartRegel } from '../quizprijs/kaart-screen.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const tekst = b => (b.van.jij ? b.tekst : maskeer(b.tekst));
@@ -18,6 +19,7 @@ export function voorproef(b, inGroep) {
   if (!b) return tk('nogLeeg');
   const wie = b.van.jij ? tk('lijstJij') : inGroep ? b.van.naam : '', met = x => (wie ? tk('lijstVan', { naam: wie, x }) : x);
   if (b.verwijderd || b.verborgen) return met(tk(b.verwijderd ? 'verwijderd' : 'verborgen'));
+  if (b.kaart) return met(kaartRegel(b) || tk('onbekend'));
   if (b.stem) return b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag);
   if (b.filmId != null && !b.tekst) return wie ? tk('naamStuurde', { naam: wie, t: b.titel }) : tk('stuurdeFilm', { t: b.titel });
   return met(b.tekst ? tekst(b) : tk('onbekend'));   // onbekend: een soort bericht van een nieuwere versie van de app

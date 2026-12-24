@@ -8,6 +8,7 @@ import { cijferTekst } from '../../ui/stars.js';
 import { svg } from '../../ui/icon.js';
 import { bigPoster, breedBeeld } from '../film/parts.js';
 import { meldKnop } from '../melden/screen.js';
+import { kaartHtml } from '../quizprijs/kaart-screen.js';
 
 const tk = (k, v) => t('chat.' + k, v), DAG = 864e5;
 const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
@@ -46,10 +47,11 @@ function onder(b, open, gelezen, foutTekst) {
   return uit.join('');
 }
 
-function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst }) {
+function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst, gesprek }) {
   const jij = b.van.jij, aan = open === b.id;
   let html;
   if (b.verwijderd || b.verborgen) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
+  else if (b.kaart) html = kaartHtml(b, gesprek);
   else html = (b.stem ? stemHtml(b) : '') + (b.filmId != null ? filmHtml(b, aan) : '') + (b.tekst ? tik(b, aan, 'gbub', tekstVan(b)) : '');
   html ||= `<p class="gbub weg">${tk('onbekend')}</p>`;   // een soort bericht van een nieuwere versie van de app
   const wie = jij ? `<span class="vo">${t('vrienden.ik')}</span>` : groep && eerste ? `<b class="gwie" style="--c:${persoonKleur(b.van)}">${esc(b.van.naam)}</b>` : `<span class="vo">${esc(b.van.naam)}</span>`;
@@ -57,6 +59,6 @@ function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst }
   return `<li class="gb${jij ? ' jij' : ''}${eerste ? ' eerst' : ''}${laatste ? ' eind' : ''}${b.stem || b.filmId != null ? ' breed' : ''}">${teken}<div>${wie}${html}${onder(b, aan, gelezen === b.id, foutTekst)}</div></li>`;
 }
 
-/** regels (gesprek-logic.js) → HTML. opt: {groep, open: id van het aangetikte bericht, gelezen: id, foutTekst} */
+/** regels (gesprek-logic.js) → HTML. opt: {groep, open: id van het aangetikte bericht, gelezen: id, foutTekst, gesprek: id van het gesprek} */
 export const regelsHtml = (regels, opt) => `<ol>${regels.map(r => (r.soort === 'dag' ? `<li class="gdag">${esc(dagTekst(r.ms))}</li>`
   : r.soort === 'nieuw' ? `<li class="gstreep">${tk('nieuwStreep', { n: r.n })}</li>` : berichtHtml(r, opt))).join('')}</ol>`;

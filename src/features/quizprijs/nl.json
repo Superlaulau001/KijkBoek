@@ -1,0 +1,7 @@
+{
+  "uitslag": "De uitslag van de filmquiz is er.",
+  "gewonnen": "Gefeliciteerd, je hebt de filmquiz gewonnen! Je krijgt twee kaartjes voor een film die jij kiest. Vul het kaartje in, dan regelen wij de rest.",
+  "doorgegeven": "De winnaar van de filmquiz reageerde niet op tijd. Daarom zijn de twee bioscoopkaartjes nu voor jou! Vul het kaartje in, dan regelen wij de rest.",
+  "kaartjes": "Hier zijn je kaartjes. Veel plezier!",
+  "lijst": { "uitslag": "De uitslag is er", "gewonnen": "Gefeliciteerd, je hebt gewonnen!", "doorgegeven": "De bioscoopkaartjes zijn voor jou", "kaartjes": "Je kaartjes zijn er" }
+}

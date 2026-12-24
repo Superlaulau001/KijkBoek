@@ -51,7 +51,7 @@ function berichtenHtml(d) {
   const regel = bron().voorbeeld ? `<p class="gvoorbeeld">${tk('voorbeeld')}</p>` : '';
   if (!s.berichten.length) return regel + leegGesprek(s.info);
   const meer = s.meer ? button({ label: s.laadtMeer ? tk('laden') : tk('ouder'), act: 'gesprekMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} }) : '';
-  return regel + meer + regelsHtml(regels(s.berichten, d.streep), { groep: !!s.info.groep, open: d.open, gelezen: s.info.groep ? null : gelezenBij(s.berichten, s.gelezenTot), foutTekst });
+  return regel + meer + regelsHtml(regels(s.berichten, d.streep), { groep: !!s.info.groep, open: d.open, gelezen: s.info.groep ? null : gelezenBij(s.berichten, s.gelezenTot), foutTekst, gesprek: d.id });
 }
 
 /** De film die klaarstaat om mee te sturen, boven het tekstvak. */
