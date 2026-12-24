@@ -18,7 +18,7 @@ const bel = html => `<div class="gbub">${html}</div>`;
 export const lijn = '<i class="qplijn" aria-hidden="true"></i>';
 const klein = tekst => (tekst ? `<small>${tekst}</small>` : '');
 /** De afscheurstrook: een knop (attr = wat hij doet), of een regel tekst. */
-const strook = (tekst, { attr = '', onder = '' } = {}) => (attr ? `<button class="qpstrook qpknop" ${attr}><b>${tekst}</b>${klein(onder)}</button>` : `<div class="qpstrook">${tekst ? `<span>${tekst}</span>` : ''}</div>`);
+const strook = (tekst, { attr = '', uitleg = '' } = {}) => (attr ? `<button class="qpstrook qpknop" ${attr}><b>${tekst}</b>${klein(uitleg)}</button>` : `<div class="qpstrook">${tekst ? `<span>${tekst}</span>` : ''}</div>`);
 
 const VRAGEN = ['film', 'bioscoop', 'dag', 'dagdeel'];
 /** Wat er op de vier regels staat; '' = nog niet ingevuld. */
@@ -36,8 +36,8 @@ function kaartje(c, onder, soort = 'qptwee') {
 
 const STANDEN = {
   laden: (p, g) => (heeftKaartjes(g) ? kaartje(null, '', 'qpaf') : kaartje(null, strook('') + `<span class="vo">${t('ui.laden')}</span>`)),
-  fout: (p, g, fout) => kaartje(null, strook(tp('opnieuw'), { attr: `data-qp-opnieuw="${esc(g)}"`, onder: tp('laadfout.' + (fout === 'offline' ? 'offline' : 'anders')) })),
-  invullen(p, g) { const c = conceptVan(g); return kaartje(c, strook(tp(isBegonnen(c) ? 'verder' : 'vul'), { attr: `data-qp-vul="${esc(g)}"`, onder: tp('tot', { d: totDag(p.tot) }) })) },
+  fout: (p, g, fout) => kaartje(null, strook(tp('opnieuw'), { attr: `data-qp-opnieuw="${esc(g)}"`, uitleg: tp('laadfout.' + (fout === 'offline' ? 'offline' : 'anders')) })),
+  invullen(p, g) { const c = conceptVan(g); return kaartje(c, strook(tp(isBegonnen(c) ? 'verder' : 'vul'), { attr: `data-qp-vul="${esc(g)}"`, uitleg: tp('tot', { d: totDag(p.tot) }) })) },
   ingevuld: p => kaartje(p, strook(tp('kopen'))),
   gestuurd: p => kaartje(p, '', 'qpaf'),
   voorbij: p => kaartje(p.filmId ? p : null, strook(tp(isTeLaat(p) ? 'telaat' : 'vervallen')), 'qpuit'),
