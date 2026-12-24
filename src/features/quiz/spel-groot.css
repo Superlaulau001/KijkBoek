@@ -11,7 +11,7 @@
     --qdoekmax: min(56.25cqw, 42cqh);
   }
   html.groot .qkop { font-size: min(1.25rem, 24px); } html.groot .qpunten { font-size: min(1.5rem, 29px); }
-  html.groot .qtel { font-size: min(13rem, .62 * var(--qdoekh)); } html.groot .qzin { font-size: min(2rem, 38px, 4.6cqh); }
+  html.groot .qtel { font-size: min(13rem, .62 * var(--qdoekh)); } html.groot .qzin { padding-inline: var(--qzijde); font-size: min(2rem, 38px, 4.6cqh); }
   html.groot .qstraks { font-size: min(1.75rem, 34px, 4cqh); } html.groot .qstraks b { font-size: min(12rem, .56 * var(--qdoekh)); }
   html.groot .qerbij { padding-bottom: 14px; font-size: min(3.5rem, 64px, 7cqh); } html.groot .qwas { font-size: min(3.5rem, 64px, 7cqh); } html.groot .qfilm.zwart .qerbij { font-size: min(5rem, 92px, 11cqh); }
   html.groot .qantw { --qrechts: 108px; padding-left: 20px; } html.groot .qteken { right: 68px; } html.groot .qwie { right: 20px; }
@@ -19,7 +19,7 @@
   html.groot .qervoor .qscore { font-size: min(2.25rem, 42px, .11 * var(--qdoekh)); } html.groot .qervoor .qscore b { font-size: min(10rem, .43 * var(--qdoekh)); } html.groot .qervoor .qdoek p { font-size: min(1.5rem, 28px, .075 * var(--qdoekh)); }
   html.groot .qervoor .qstreep { width: min(560px, 1.35 * var(--qdoekh)); } html.groot .qstreep i { height: 7px; } html.groot .qgeoefend { font-size: min(2.75rem, 50px, .14 * var(--qdoekh)); }
   html.groot .qweg { padding: 24px; } html.groot .qweg p { font-size: min(1.75rem, 34px, 3.6cqh); }
-  html.groot .qzaalvak { --qstoel: clamp(64px, 14.5cqh, 150px); padding-bottom: var(--qvoet); } html.groot .qzaalvak p { margin-top: min(32px, 3.6cqh); font-size: min(1.375rem, 27px, 3cqh); }
+  html.groot .qzaalvak { --qstoel: clamp(64px, 14.5cqh, 150px); padding-bottom: var(--qvoet); } html.groot .qzaalvak p { max-width: none; margin-top: min(32px, 3.6cqh); font-size: min(1.375rem, 27px, 3cqh); }
   html.groot .qknoppen { display: flex; justify-content: center; gap: 12px; } html.groot .qknoppen .btn { width: auto; min-width: 220px; margin: 0; }
 }
 @media (min-width: 700px) and (orientation: landscape) {

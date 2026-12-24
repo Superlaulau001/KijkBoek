@@ -66,7 +66,11 @@ export function werkBij(el, s, o) {
 /** De letters van de antwoorden: alle vier even groot, en zo groot als het kan op hooguit twee regels. Ook nodig als het venster een andere maat krijgt. */
 export function pasLetters(el) {
   const vak = el.querySelector('.qantwoorden'), teksten = [...vak.querySelectorAll('.qantw > span')], past = e => e.offsetHeight < 2.6 * parseFloat(getComputedStyle(e).fontSize);
-  for (let maat = 100; maat >= 60; maat -= 4) { vak.style.setProperty('--qmaat', maat / 100); if (teksten.every(past)) return }
+  const kan = maat => { vak.style.setProperty('--qmaat', maat / 100); return teksten.every(past) };
+  if (kan(100)) return;
+  let klein = 60, groot = 100;   // steeds halverwege proberen: zo is het na zes keer meten op een procent precies
+  while (groot - klein > 1) { const maat = (klein + groot) >> 1; if (kan(maat)) klein = maat; else groot = maat }
+  kan(klein);
 }
 
 /** De tijd in de vakken met data-spel: {start, volgende, tijd}. nog: de laatste seconden, dan tikt het cijfer. */

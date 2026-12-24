@@ -54,6 +54,8 @@
 .qervoor { position: absolute; inset: 0; z-index: 2; } .qervoor > * { position: absolute; inset: 0; margin: 0; }
 .qtel { display: grid; place-items: center; color: var(--kleur-cijfer); font-size: min(8.25rem, 17cqh, .66 * var(--qdoekh)); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .qzin, .qstraks { display: grid; place-content: center; padding: 0 var(--qzijde); font-weight: 500; font-size: min(1.375rem, 25px, .21 * var(--qdoekh)); line-height: 1.28; text-align: center; text-wrap: balance; }
+/* een lange zin liever in twee regels dan van rand tot rand */
+.qzin { padding-inline: max(var(--qzijde), 50% - 7em); }
 .qstraks { padding-bottom: 8px; font-size: min(1.25rem, 24px, 5.4cqw); line-height: 1.2; }
 .qstraks b { display: block; font-size: min(7rem, 15cqh, 30cqw, .52 * var(--qdoekh)); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 /* wat je haalde (puntenDoek in zaal.js), even hoog als het doek */
@@ -68,11 +70,11 @@
 .qspel[data-vak="vraag"] .qzaalvak, .qspel[data-vak="zaal"] .qspeelvak { visibility: hidden; opacity: 0; transition: opacity .18s, transform .3s, visibility 0s .3s; }
 .qspel[data-vak="vraag"] .qzaalvak { transform: translateY(20px); }
 .qzaalvak { --qstoel: clamp(96px, 16cqh, 136px); overflow: hidden; justify-content: flex-end; padding: 0 var(--qzijde) calc(var(--bot) + 14px); background: radial-gradient(ellipse 92% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); text-align: center; }
-.qzaalvak p { flex: none; margin: 32px 0 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
+.qzaalvak p { flex: none; max-width: 18em; margin: 32px auto 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
 .qzaalvak .qrij { margin: 0 calc(-1 * var(--qzijde)); }
 /* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
 @media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
-.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; margin-top: 24px; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
+.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: none; margin: 24px 0 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
 .qknoppen { flex: none; margin-top: 16px; }
 
 /* de vraag staat vlak boven de antwoorden. Past hij echt niet, dan rolt hij in zijn eigen vak */

@@ -22,7 +22,7 @@ const tekst=e=>{const r=document.createRange();r.selectNodeContents(e);return r.
 const letters=e=>{const r=tekst(e),b=e.querySelector('b'),f=maat(b&&!e.matches('.qstraks')?b:e);return {left:r.left,right:r.right,width:r.width,top:r.top+.3*f,bottom:r.bottom-.15*f}};
 const binnen=(a,b,m=1)=>a.left>=b.left-m&&a.right<=b.right+m&&a.top>=b.top-m&&a.bottom<=b.bottom+m;
 const stil=document.createElement('style');stil.textContent='.qspel *,.qspel *::before,.qspel *::after{animation:none!important;transition:none!important}';document.head.append(stil);
-await Q.toon('ophalen');const el=$('.qspel'),knoppen=[...el.querySelectorAll('.qantw')],vast={},letter={};
+await Q.toon('ophalen');const el=$('.qspel'),knoppen=[...el.querySelectorAll('.qantw')],vast={},px={};
 const zelfde=(naam,wat,nu)=>{if(vast[wat]===undefined)vast[wat]=nu;else if(vast[wat]!==nu)zeg(naam,wat+' verspringt van '+vast[wat]+' naar '+nu)};
 for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
   const doek=el.querySelector('.qscherm'),d=doek.getBoundingClientRect(),speelt=el.dataset.vak==='vraag',nu=[...el.querySelectorAll('.qantw')];
@@ -38,11 +38,11 @@ for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
     const lijst=nu.map(x=>x.querySelector('span').textContent).join();
     nu.forEach((b,i)=>{const s=b.querySelector('span'),r=b.getBoundingClientRect(),c=getComputedStyle(b),t=tekst(s),rij='rij '+(i+1);
       const [teken,wie]=['.qteken','.qwie'].map(k=>b.querySelector(k).getBoundingClientRect()),naast=matchMedia('(max-width:1099px)').matches;
-      zelfde(naam,'antwoord '+(i+1),plek(b));if(s.textContent)zelfde(naam,'de letter bij '+lijst.slice(0,24),c.fontSize+' '+c.fontWeight);letter.kleinst=Math.min(letter.kleinst??99,maat(b));
+      zelfde(naam,'antwoord '+(i+1),plek(b));if(s.textContent)zelfde(naam,'de letter bij '+lijst.slice(0,24),c.fontSize+' '+c.fontWeight);px[naam+', de antwoorden']=maat(b);
       if(r.bottom>H||(r.top<d.bottom&&r.left<d.right)||r.height<44)zeg(naam,rij+' staat niet goed in beeld');
       if(s.textContent&&(t.height>2.3*parseFloat(c.lineHeight)||!binnen(t,r,0)))zeg(naam,rij+' past niet in twee regels');
       if((teken.width&&naast&&t.right>teken.left)||(wie.width&&teken.width&&teken.right>wie.left))zeg(naam,rij+' loopt over het teken of het hoofd heen')});
-    const v=el.querySelector('.qvraag');if(v.scrollHeight>v.clientHeight+1)zeg(naam,'de vraag rolt ('+v.scrollHeight+' in '+v.clientHeight+')');
+    const v=el.querySelector('.qvraag');if(v.textContent)px[naam+', de vraag']=maat(v.firstChild);if(v.scrollHeight>v.clientHeight+1)zeg(naam,'de vraag rolt ('+v.scrollHeight+' in '+v.clientHeight+')');
     const w=el.querySelector('.qweg');if(w.textContent){const r=w.getBoundingClientRect();if(nu.some(b=>!binnen(b.getBoundingClientRect(),r)))zeg(naam,'er steekt een rij onder het vlak uit');
       for(const e of w.querySelectorAll('p,button'))if(!binnen(tekst(e),r,0)||(e.matches('button')&&e.offsetHeight<44))zeg(naam,'het vlak is te klein')}
   }else{const z=el.querySelector('.qzaalvak'),r=z.getBoundingClientRect(),mag={left:-99,right:W+99,top:r.left<d.right?d.bottom:r.top,bottom:H};
@@ -50,7 +50,7 @@ for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
     for(const e of z.querySelectorAll('.av,.btn,p')){const r=e.getBoundingClientRect();if(e.offsetParent&&!binnen(r,mag))zeg(naam,(e.className||'de zin')+' valt buiten beeld of over het doek ('+Math.round(r.top-d.bottom)+')')}
     for(const b of z.querySelectorAll('.btn'))if(b.offsetHeight<44||b.scrollWidth>b.clientWidth)zeg(naam,'een knop is te klein')}
 }
-stil.remove();Q.weg();return {fout:[...new Set(fout)],doek:vast['het doek'],rij:vast['antwoord 1'],letter:letter.kleinst}`;
+stil.remove();Q.weg();return {fout:[...new Set(fout)],doek:vast['het doek'],rij:vast['antwoord 1'],px}`;
 
 /** Een tabblad in een maat, met de ruimte voor de statusbalk en de thuisbalk. */
 async function zetMaat(A, maat) {
@@ -151,9 +151,11 @@ if (deel !== 'tijd') await Promise.all(maten.map(async maat => {
   const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat);
   for (const taal of ['nl', 'en']) {
     await A.ev(`(await import('/src/core/settings.js')).setSetting('taal','${taal}');return 1`); await A.herlaad(); await A.ev(`${veilig(maat)}return 1`);
+    let gewoon = {};
     for (const letters of [100, 130]) {
       const r = await A.ev(`document.documentElement.style.fontSize='${letters}%';${NAMETEN}`);
-      meld(`${maat} ${taal} ${letters}%`, r.fout, `doek ${r.doek}, eerste rij ${r.rij}, kleinste letter ${r.letter}`);
+      for (const k in gewoon) if (r.px[k] < .99 * gewoon[k]) r.fout.push(`${k}: ${r.px[k]} px, en met gewone letters ${gewoon[k]}`);   // wie grote letters vraagt, krijgt nooit kleinere
+      gewoon = r.px; meld(`${maat} ${taal} ${letters}%`, r.fout, `doek ${r.doek}, eerste rij ${r.rij}, kleinste letter ${Math.min(...Object.values(r.px))}`);
     }
   }
   mis.push(...A.fouten.map(f => `${maat}: ${f}`)); await weg();
