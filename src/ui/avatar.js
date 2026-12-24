@@ -14,8 +14,8 @@ export function hashVan(tekst) {
 }
 /** Vaste kleur (1 … 16) voor een id. */
 export const avatarKleur = id => (hashVan(id) % AVATAR_KLEUREN) + 1;
-/** De kleur van een persoon als CSS-waarde: geel voor jou, anders zijn vaste kleur. */
-export const persoonKleur = p => (p.jij ? 'var(--kleur-jij)' : `var(--avatar-${avatarKleur(p.id)})`);
+/** De kleur van een persoon als CSS-waarde: geel voor jou, anders zijn vaste kleur. Fillem zelf (p.fillem) is geen persoon: gewoon de kleur van tekst. */
+export const persoonKleur = p => (p.jij ? 'var(--kleur-jij)' : p.fillem ? 'var(--kleur-tekst)' : `var(--avatar-${avatarKleur(p.id)})`);
 
 /** Eerste letter als hoofdletter; ook goed bij emoji en andere tekens van twee codes. Leeg → '?'. */
 export const eersteLetter = naam => (Array.from(String(naam ?? '').trim())[0] || '?').toLocaleUpperCase();
@@ -24,6 +24,9 @@ export const eersteLetter = naam => (Array.from(String(naam ?? '').trim())[0] ||
  *  maat = 28, 32, 38, 40, 42, 44, 46, 54 of 58 (klassen in ui.css); jij = het gele rondje van de gebruiker zelf. */
 export const avatar = (naam, id, { maat = 40, jij = false } = {}) =>
   `<span class="av${maat === 40 ? '' : ' m' + maat}${jij ? ' jij' : ''}"${jij ? '' : ` style="--c:var(--avatar-${avatarKleur(id ?? naam)})"`} aria-hidden="true">${esc(eersteLetter(naam))}</span>`;
+
+/** Het gezicht van een persoon: zijn letter, of bij Fillem zelf het icoon van de app. maat = 28, 44 of 54 bij Fillem, anders zie avatar(). */
+export const gezicht = (p, maat) => (p.fillem ? `<span class="av m${maat} fillem" aria-hidden="true"><img src="/icons/icon-192.png" alt=""></span>` : avatar(p.naam, p.id, { maat, jij: p.jij }));
 
 /** Teken van een groep: hooguit vier vakjes, met jou altijd als laatste. leden = [{id, naam, jij}], ook als jij er niet in staat.
  *  Zijn er te weinig mensen voor vier vakjes, dan zijn de eerste vakjes dubbel breed. */

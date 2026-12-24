@@ -4,14 +4,16 @@
 import { docOf } from '../../core/films.js';
 import { zodraLos } from '../../core/vinger.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import { isGroep } from '../../core/gedeeld/chat.js';
 import * as L from './echt-logic.js';
 import * as A from './activiteit-logic.js';
 import * as P from './profielvan-logic.js';
 import * as C from '../chat/logic.js';
 import { vriendenOnder, vergeetOnder, vergeetMislukt } from '../reviews/logic.js';
 import * as G from '../groepen/echt-bron.js';
+import { quizNaam } from '../quiz/genres.js';
 import { kijkt, ververs } from './kijkt.js';
-import { JIJ } from './ik.js';
+import { JIJ, fillemPersoon } from './ik.js';
 import { WEG, persoonVan, activiteitVan, kent, reviewVan, lijstVorm, gezienVan, kijklijstVan, reviewUitProfiel, berichtVan, rijVan, gelezenMoment } from './echt-vormen.js';
 
 export const voorbeeld = false;
@@ -29,7 +31,9 @@ C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
 // ---------- vragen ----------
 /** Mag je erin: 'geen-profiel' vult de hele tab. fout = de lijst is er, maar bijwerken lukte niet. */
 export function toegang() { L.laadAlsNodig(wie, ververs()); return L.tabStand() }
-export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.persoon(id), ...naamUitProfiel(id) }));
+export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.persoon(id), ...naamUitChat(id), ...naamUitProfiel(id) }));
+/** Staat iemand niet in je lijst, dan kennen we alleen zijn gebruikersnaam. In een groep zag je zijn echte naam: in de quizgroep zitten bijna alleen mensen die je niet kent. */
+const naamUitChat = id => { const weergavenaam = L.persoon(id).status ? null : C.naamUitGroep(id); return weergavenaam ? { weergavenaam } : {} };
 const naamUitProfiel = id => { const p = P.profielVanStand(id).profiel; return p ? { weergavenaam: p.weergavenaam, ...(L.persoon(id).status ? {} : { status: p.relatie === 'jezelf' ? null : p.relatie || null }) } : {} };
 /** Ben jij dit? */
 export const ben = id => !!id && bekendProfiel()?.gebruikersnaam === id;
@@ -51,12 +55,16 @@ export function activiteiten() {
   return { ...s, items: s.items.filter(a => ids.has(a.gebruikersnaam) && kent(a)).map(activiteitVan) };
 }
 
-const rij = g => (g.soort === 'groep' ? G.groepRij(g) : rijVan(g, met(g)));
-const met = g => persoonVan({ ...g, status: g.gebruikersnaam ? L.persoon(g.gebruikersnaam).status : null });
+const rij = g => (g.soort === 'groep' ? G.groepRij(g) : g.soort === 'quiz' ? quizRij(g) : rijVan(g, met(g)));
+/** De quizgroep: in de chat een groep als elke andere, maar hij hoort niet bij je groepen en je kunt er niets aan veranderen. */
+const quizRij = g => rijVan(g, null, { groep: { ...G.groepVan(g), naam: quizNaam(g.quiz?.genre), beheerder: false, laatste: null }, van: g.laatste && zender(g, g.laatste) });
+const met = g => (g.soort === 'fillem' ? fillemPersoon() : persoonVan({ ...g, status: g.gebruikersnaam ? L.persoon(g.gebruikersnaam).status : null }));
+/** Van wie een bericht in een groep is. Zonder naam is het iemand van wie je niets ziet; in de quizgroep staat er dan ook 'verborgen', en anders is het van Fillem. */
+const zender = (g, b) => (g.soort === 'quiz' && !b.vanMij && !b.gebruikersnaam && !b.verborgen ? fillemPersoon() : G.zender(b));
 export function gesprekken() {
   if (!C.chatAan()) return { stand: 'ok', lijst: [], fout: null };
   C.laadGesprekken(ververs());
-  const s = C.gesprekkenStand(), aan = G.groepenAan(); return { ...s, lijst: s.lijst.filter(g => aan || g.soort !== 'groep').map(rij) };
+  const s = C.gesprekkenStand(), aan = G.groepenAan(); return { ...s, lijst: s.lijst.filter(g => aan || !isGroep(g.soort)).map(rij) };
 }
 /** Wat deze persoon van een film vond: alleen als zijn films al geladen zijn (daar halen we ze niet voor op). */
 function kijkVan(wie, filmId) {
@@ -65,16 +73,20 @@ function kijkVan(wie, filmId) {
   return d ? { r: d.rating, citaat: d.logs.find(l => l.rev)?.rev || '' } : null;
 }
 export function gesprek(id) {
-  const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = i?.soort === 'groep';
-  const eruit = inGroep && !g && alle.stand === 'ok';   // een groep die er niet meer is, of waar je uit bent gezet
-  if (eruit || (s.stand === 'fout' && s.fout === 'niet-gevonden')) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
-  const ander = i && !inGroep && met(i), info = g ? rij(g) : ander ? { id, soort: 'twee', met: ander, groep: null, moment: 0, ongelezen: alle.stand === 'ok' ? 0 : null, gedempt: false, laatste: null, film: null } : null;
-  // met wie dit is weten we nog niet (de lijst is er nog niet, of ophalen mislukte): dan eerst dat
-  if (!info && s.stand === 'ok') return { stand: alle.stand === 'ok' ? 'weg' : alle.stand, fout: alle.fout, info: null, kanSturen: null, berichten: [] };
-  return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? G.zender(b) : ander || persoonVan({}), kijkVan)) };
+  const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
+  const eruit = inGroep && !g && alle.stand === 'ok', dicht = C.isDicht(i, eruit ? C.BIJNA : 0);   // een groep die er niet meer is, of waar je uit bent gezet
+  if (dicht || eruit || (s.stand === 'fout' && s.fout === 'niet-gevonden')) return { stand: 'weg', info: null, kanSturen: false, berichten: [], dicht: dicht ? quizNaam(i.quiz.genre) : null };
+  const ander = i && !inGroep && met(i), info = g ? rij(g) : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: alle.stand === 'ok' ? 0 : null, gedempt: false, laatste: null, film: null, quiz: null } : null;
+  // met wie dit is weten we nog niet (de lijst is er nog niet, ophalen mislukte, of deze groep ging net open): dan eerst dat
+  if (!info && s.stand === 'ok') return { stand: alle.stand !== 'ok' ? alle.stand : alle.laadt ? 'laden' : 'weg', fout: alle.fout, info: null, kanSturen: null, berichten: [] };
+  return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? zender(i, b) : ander || persoonVan({}), kijkVan)) };
 }
-/** Een gesprek ophalen of bijwerken (het scherm vraagt dit bij het openen). opnieuw: de lijst ook als die net mislukte. */
-export const laadGesprek = (id, opnieuw = false) => { C.laadGesprekken({ opnieuw }); return C.laadBerichten(id) };
+/** Een gesprek ophalen of bijwerken (het scherm vraagt dit bij het openen). opnieuw: de lijst ook als die net mislukte. Staat dit gesprek er niet in, dan
+ *  is hij te oud, ook als hij van net is: de quizgroep gaat open op het moment dat iedereen erheen wil. */
+export function laadGesprek(id, opnieuw = false) {
+  const nieuw = !C.infoVan(id) && C.gesprekkenStand().stand === 'ok';
+  return Promise.all([C.laadBerichten(id), C.laadGesprekken({ opnieuw: opnieuw || nieuw })]);
+}
 export const meerBerichten = id => C.meerBerichten(id);
 
 /** Alles van iemand, met de stand 'prive' erbij. Haalt niets op: zie laadSamen. */
@@ -144,8 +156,10 @@ export const blokkeer = id => blokkade(id, L.blokkeerPersoon(id, persoon(id).naa
 export const deblokkeer = id => blokkade(id, L.deblokkeerPersoon(id));
 
 export const openMet = id => C.openMet(id, persoon(id).naam);
-export const stuur = (id, { tekst = '', filmId = null }) => C.stuur(id, { tekst: tekst.trim() || null, filmId });
-export const opnieuwSturen = (id, berichtId) => C.opnieuw(id, berichtId);
+/** Bestaat het gesprek niet meer (de quizgroep ging net dicht, of je bent eruit gezet), dan is onze lijst oud. */
+async function metLijst(werk) { const r = await werk; if (r.fout === 'niet-gevonden') C.laadGesprekken({ opnieuw: true }); return r }
+export const stuur = (id, { tekst = '', filmId = null }) => metLijst(C.stuur(id, { tekst: tekst.trim() || null, filmId }));
+export const opnieuwSturen = (id, berichtId) => metLijst(C.opnieuw(id, berichtId));
 export const verwijder = (id, berichtId) => C.verwijder(id, berichtId);
 export const gelezen = id => C.markeerGelezen(id);
 // Stemmen over een film kan in het echt nog niet (docs/later.md).

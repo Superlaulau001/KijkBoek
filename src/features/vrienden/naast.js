@@ -10,8 +10,8 @@ import { EERSTE_DEEL } from './delen.js';
 const SOORTEN = ['gesprek', 'groep', 'vriend', 'vanVriend', 'lijstVan', 'nieuwGesprek', 'nieuweGroep', 'groepMenu', 'filmKies'];
 let open = null, vast = new Set();
 
-/** Hoort dit gesprek bovenaan, bij wat ongelezen is? Ook als het dat was toen je het hiernaast opende, zolang je in dit deel blijft. */
-export const bovenaan = l => !!l.ongelezen || vast.has(l.id);
+/** Hoort dit gesprek bovenaan, bij wat ongelezen is? Ook als het dat was toen je het hiernaast opende, zolang je in dit deel blijft. De quizgroep nooit. */
+export const bovenaan = l => l.soort !== 'quiz' && (!!l.ongelezen || vast.has(l.id));
 export const maakLos = () => { vast = new Set() };
 
 /** De rij van wat er open is krijgt een andere kleur. Ook na opnieuw tekenen van de lijst. */
