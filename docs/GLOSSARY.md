@@ -84,7 +84,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
 - **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.
 
-## De filmquiz (in aanbouw)
+## De filmquiz
 
 - **Filmquiz**: elke week 15 vragen over films uit één genre, woensdag om 20:00 voor iedereen tegelijk. De winnaar krijgt twee
   bioscoopkaartjes. In teksten in de app heet hij 'de quiz' of 'de filmquiz', nooit een kwis of een spel.
