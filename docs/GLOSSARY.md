@@ -99,6 +99,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 
 - **Testversie**: de app op `test.fillem.nl`, met altijd een **slot** ervoor. Dat is de inlog van Cloudflare; pas daarna zie je Fillem.
 - **Welkomstpagina**: wat je op de website ziet als je nog niet bent ingelogd. Bestaat niet in de iOS-app.
+- **Downloadscherm**: wat je op een telefoon ziet in plaats van de website: alleen een knop naar de App Store. Het verschijnt zodra de app daarin staat.
 - **Bezoeker**: iemand die op de website rondkijkt zonder account. Een bezoeker kan alles bekijken, maar niets bewaren, en heeft geen Profiel en geen Vrienden. Bestaat niet in de iOS-app.
 - **Noodknop**: een schakelaar op afstand die meteen werkt. Er zijn er drie: `websiteDicht` (de website toont alleen nog 'Fillem is even dicht'),
   `appDicht` (hetzelfde voor de iPhone-app, voor allemaal of alleen voor te oude versies) en `tmdbUit` (alle gegevens van TMDB weg).

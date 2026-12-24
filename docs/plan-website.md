@@ -4,6 +4,8 @@ Opgesteld 22 december 2026, op verzoek van Laurens: een website die precies de a
 
 **Stand op 23 december 2026:** stap 1 tot en met 6 zijn gebouwd. Van stap 7 staat klaar wat zonder Laurens kon. [Rondkijken zonder account](#rondkijken-zonder-account) is gebouwd en werkt op de Mac; online blijft dat dicht tot TMDB ja zegt. **Er staat nog niets online.**
 
+**Op een telefoon gebruik je de app, niet de website** (keuze van Laurens, 24 december 2026). Daar zie je alleen een knop naar de App Store, zodra de app daarin staat: [Op een telefoon: alleen de app](#op-een-telefoon-alleen-de-app). De website is er dan voor tablet en laptop.
+
 Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, wel wat nodig is om er ruimte voor te houden ('Ruimte voor later').
 
 ## In het kort
@@ -14,7 +16,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 - **Het adres wordt fillem.nl.** Het domein blijft bij Squarespace, de website zelf draait op Cloudflare (keuze 3).
 - **Volgorde:** eerst veilig, dan online achter een slot voor jou alleen, dan mooi op een groot scherm, dan open voor iedereen samen met deel D. De openbare pagina's met films komen als laatste.
 - **Openbare pagina's met films zijn er in twee soorten.** De makers en filmhuizen van Ontdek zijn eigen inhoud, dus daar is TMDB niet voor nodig. Gewone films komen van TMDB en kunnen pas na hun schriftelijke akkoord.
-- **Wat het oplevert:** vrienden met Android of alleen een laptop kunnen meedoen met Vrienden. En de App Store vraagt een openbaar adres voor je privacybeleid en voor hulp; dat heb je dan meteen.
+- **Wat het oplevert:** wie geen iPhone heeft, kan op een tablet of laptop meedoen met Vrienden. En de App Store vraagt een openbaar adres voor je privacybeleid en voor hulp; dat heb je dan meteen.
 
 ## Zo gaan we te werk
 
@@ -45,6 +47,8 @@ Elke stap gaat hetzelfde:
 | Schermen, functies, teksten, kleuren | hetzelfde als de app | hetzelfde als de app |
 | Indeling | hetzelfde als de app | gebruikt de breedte: menu links, meer posters naast elkaar |
 | Je films, cijfers en chats | hetzelfde account | hetzelfde account |
+
+De kolom 'Op je telefoon' geldt tot de app in de App Store staat. Daarna zie je daar [alleen de knop](#op-een-telefoon-alleen-de-app).
 
 Een paar dingen gaan in een browser anders:
 
@@ -307,7 +311,8 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] De merkcheck is herhaald. Die van 22 december 2026 was goed, maar er kunnen merken bij zijn gekomen.
 - [ ] De rest van deel D is klaar: de gebruiksvoorwaarden nagelezen en ingevuld, en de belastingstest op het testproject.
 - [x] Welkomstpagina: A staat aan (23 december 2026, versie 13.18).
-- [ ] De knop naar de App Store op de welkomstpagina, zodra de app daar staat (`APP_STORE` in `src/app.config.js`).
+- [ ] De link naar de App Store staat in `APP_STORE` (`src/app.config.js`), zodra de app daar te vinden is. Dan komt de knop op de welkomstpagina, en ziet een telefoon [alleen nog die knop](#op-een-telefoon-alleen-de-app).
+- [ ] De support-URL in App Store Connect is `https://fillem.nl/privacy`, niet `https://fillem.nl`. Apple wil daar zien hoe je ons bereikt, en op een telefoon staat op `fillem.nl` alleen de knop.
 - [x] `privacy.html` noemt Cloudflare, want dat ziet het IP-adres van bezoekers en stuurt de mail door (22 december 2026).
 - [ ] hallo@fillem.nl gaat naar de definitieve mailbox (Laurens koppelt er nog een ander adres aan), en `privacy.html` noemt het bedrijf waar die mailbox staat.
 - [ ] Nagekeken of de tekst over Cloudflare in `privacy.html` nog klopt: draait de app zelf in de browser via Cloudflare, en zijn hun voorwaarden veranderd (nieuwe versie vanaf 15 januari 2027)?
@@ -316,9 +321,30 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - [ ] Na de overstap op Supabase Pro: 'Leaked password protection' aan (Authentication → Sign In / Providers → Email). Dan weigert Supabase wachtwoorden die al eens gelekt zijn.
 - [x] Noodknop: een vlag op afstand (`websiteDicht`) waarmee de website alleen nog 'Fillem is even dicht' toont.
 - [ ] Nagekeken in Safari, Chrome en met alleen het toetsenbord (gedaan). Nog te doen: Firefox, Edge en luisteren met VoiceOver.
-- [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link, die de app opent als je hem hebt.
+- [ ] `APP_LINK` wordt `https://fillem.nl`: uitnodigingen krijgen een link. Op een telefoon opent die de knop naar de App Store.
 - [ ] Afgesproken dat databasewijzigingen blijven werken met oudere appversies (het voorstel hierboven).
 - [ ] Dan pas komt de app op `fillem.nl`, in plaats van de pagina 'Fillem komt eraan'. De testversie houdt zijn slot.
+
+### Op een telefoon: alleen de app
+
+**Gebouwd op 24 december 2026.** Laurens wil dat iedereen op zijn telefoon de app gebruikt. Wie daar fillem.nl opent, ziet dus niet de website, maar alleen de knop 'Download in de App Store' ([foto](ontwerp/website/README.md#op-een-telefoon)). Op een tablet, op een laptop en in de iOS-app verandert er niets.
+
+- **Het gaat vanzelf aan** zodra `APP_STORE` is ingevuld (`src/app.config.js`). Tot dan zie je op een telefoon gewoon de website, want er valt nog niets te downloaden.
+- **Het geldt voor elk adres,** dus ook voor een gedeelde film, een uitnodiging en `test.fillem.nl`. Alleen het privacybeleid en de voorwaarden blijven te lezen.
+- **Een telefoon die geen iPhone is, krijgt geen knop,** want daar is geen app voor. Er staat dan dat de website op een tablet of laptop wel werkt.
+- **De website start er niet:** geen inlog en geen opslag. Wat er al op die telefoon stond, blijft staan.
+- **Bij twijfel zie je de website.** Een iPad zegt altijd dat hij een Mac is, en een iPhone met 'Vraag om desktopsite' ook. Het verschil is hoe scherp het scherm is. Een oudere iPhone (de 11, de SE) is even scherp als een iPad, dus die krijgt met 'Vraag om desktopsite' wel de website. Een iPad die er niet in kan, zou erger zijn.
+- **Noodrem:** de vlag `telefoonApp` kan op afstand uit. Dan komt de website vanzelf terug.
+
+| Getest | Uitkomst |
+| --- | --- |
+| Negentien situaties in Chrome: zes telefoons, elf tablets en laptops, een telefoon waarop je al was ingelogd, en de vlag op afstand (`telefoon.mjs`) | Alles goed. In vier versies die expres kapot waren, zag de proef het elke keer. |
+| Safari in de simulator (iPhone 17): rechtop, op zijn kant, met 'Vraag om desktopsite' en in een privévenster | Alles goed |
+| Een echte iPad en een echte Android-telefoon | Nog niet geprobeerd, alleen nagebootst in Chrome |
+
+Heeft iemand de app al, dan opent een gedeelde film op een telefoon toch alleen de knop. Dat lossen universal links op (stap 8).
+
+Code: `flags.telefoonApp`, `core/telefoon.js` en `features/welkom`.
 
 ### Rondkijken zonder account
 
@@ -335,6 +361,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 - **Van tevoren gezegd.** Het staat op de welkomstpagina, op Profiel en Vrienden zelf, op het filmscherm en bij een losse postzegel. Tik je toch, dan komt er een korte vraag: account maken, inloggen of niet nu. De film blijft gewoon staan, en na het inloggen ben je weer bij dezelfde film.
 - **Waarom je zonder account geen cijfers en kijklijst hebt:** dat ís je profiel. En Safari gooit na zeven dagen weg wat een website bewaart. Dan ben je je films kwijt, en dat mag nooit. Van een bezoeker bewaren we dus niets. Alleen de browser zelf onthoudt dat je voor rondkijken koos.
 - **Een link** naar een film, een maker of Ontdek gaat meteen open. Op het adres van de website zelf begin je op de welkomstpagina.
+- **Op een telefoon kan het niet** zodra de app in de App Store staat: daar zie je dan [alleen de knop](#op-een-telefoon-alleen-de-app).
 
 **Online is het dicht, ook als de vlag aan staat.** Een gebouwde website kan zonder account geen filmgegevens ophalen (`tmdbZonderAccount` in `core/tmdb/client.js`), en `website.mjs` bewaakt dat. Dit is nodig om het open te zetten:
 
@@ -361,9 +388,10 @@ Code: `flags.zonderAccount` (uit = noodrem), `core/bezoek.js` en `features/bezoe
 - **Niets van gebruikers:** geen namen, cijfers, reviews, lijsten of profielen. 'Openbaar' betekent in de app en in `privacy.html` nu: iedereen mét de app, en niet heel internet. Wil je dat later anders, dan wordt het een aparte keuze per gebruiker, die standaard uit staat.
 - **Een eigen weg naar de gegevens.** De functie `tmdb` werkt alleen met een account, en `ontdek()` ook. Dat blijft zo. Er komt een kleine leesfunctie bij, voor gepubliceerde makers en filmhuizen en voor films die al in onze cache staan. Anders kan een bot via ons heel TMDB opvragen. Dit gaat eerst naar het testproject, met jouw akkoord.
 - **Regels van TMDB:** niets langer dan 6 maanden bewaren, en de noodknop `tmdbUit` zet ook de pagina's met gewone films uit. AI-bots weren we, want hun gegevens mogen niet voor AI gebruikt worden. Google mag gewone films pas vinden als TMDB dat goed vindt (vraag 3 in het bericht).
+- **Op een telefoon** staat ook op deze adressen alleen de [knop naar de App Store](#op-een-telefoon-alleen-de-app). Google bekijkt een website als telefoon, en ziet dan dus ook alleen dat scherm. Bij de schetsen kiezen we of deze pagina's op een telefoon wel open mogen.
 - Eerst weer schetsen, voor telefoon en laptop. Jij kiest.
 - **Uitgezocht bij Cloudflare (uit hun uitleg, 23 december 2026; nog niet geprobeerd):** `assets.run_worker_first` in `wrangler.jsonc` mag een lijst adressen zijn (`["/film/*", "/persoon/*"]`, met `!` voor uitzonderingen), dus servercode draait alleen daar. Met `HTMLRewriter` zet je titel, omschrijving en voorbeeldbeeld in de pagina. `caches.default` bewaart antwoorden per datacentrum. Gratis: 100.000 verzoeken per dag en 10 ms rekentijd per verzoek.
-- **Universal links** (een link opent de iPhone-app) vragen een bestand `apple-app-site-association` en een betaald Apple-account. Dat kan later.
+- **Universal links** (een link opent de iPhone-app) vragen een bestand `apple-app-site-association` en een betaald Apple-account. Dat kan later. Het is wel belangrijker geworden: tot dan opent een gedeelde film op een telefoon alleen de knop naar de App Store, ook als je de app al hebt.
 - **Klaar als** een link in WhatsApp een voorbeeld met titel en beeld geeft, iemand zonder account de pagina ziet, en jij er ingelogd meteen de app mee opent.
 
 ## Wat Laurens zelf moet doen

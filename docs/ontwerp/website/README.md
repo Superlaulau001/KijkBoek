@@ -185,6 +185,14 @@ Dit ziet iemand die nog niet is ingelogd (stap 7). Op een telefoon en een laptop
 - Onderaan staan het privacybeleid, de voorwaarden, hallo@fillem.nl en de vermelding van TMDB. Een knop naar de App Store komt erbij zodra de app daar staat.
 - De noodknop laat dezelfde pagina zien, met ['Fillem is even dicht'](foto/laptop-dicht.webp).
 
+### Op een telefoon
+
+Staat de app in de App Store, dan zie je op een telefoon niet meer de welkomstpagina, maar alleen dit (keuze van Laurens, 24 december 2026). Tot die tijd blijft het zoals hierboven. Zelf kijken: zet `?telefoon` achter de link van de testserver, of `?telefoon=anders`.
+
+| Op een iPhone | Op een andere telefoon |
+| --- | --- |
+| ![Alleen de knop naar de App Store](foto/telefoon-app.webp) | ![Uitleg zonder knop](foto/telefoon-app-anders.webp) |
+
 ## Muis en toetsenbord
 
 - Je ziet waar je muis op staat, en rijen die opzij rollen krijgen pijlen.

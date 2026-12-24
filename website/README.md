@@ -76,7 +76,7 @@ Ook hier **Enable Preview Builds** uit.
 ## 7. Nakijken
 
 - [ ] `test.fillem.nl` op je laptop: eerst het slot, dan de welkomstpagina van Fillem, en na het inloggen je eigen films.
-- [ ] Hetzelfde op je telefoon. Zet hem ook op je beginscherm.
+- [ ] Hetzelfde op je telefoon. Zet hem ook op je beginscherm. (Dit geldt tot de app in de App Store staat. Daarna zie je op een telefoon [alleen de knop](#op-een-telefoon-alleen-de-app).)
 - [ ] Zoek een film. Lukt dat niet, dan staat de functie `tmdb` nog niet opnieuw online (die moet het nieuwe adres kennen).
 - [ ] Iemand anders ziet op `test.fillem.nl` alleen het slot.
 - [ ] `fillem.nl` toont 'Fillem komt eraan', en `www.fillem.nl` ook.
@@ -96,7 +96,7 @@ Pas doen als alles in stap 7 van het [plan](../docs/plan-website.md) is afgevink
 **Eerst in de code.** Dit doe ik, na jouw ja:
 
 1. `vriendenDemo`, `ontdekDemo`, `devBackup` en `meten` uit, in `src/flags.js`. (De welkomstpagina staat al aan.)
-2. `APP_LINK` wordt `https://fillem.nl` en `APP_STORE` krijgt de link naar de App Store, in `src/app.config.js`.
+2. `APP_LINK` wordt `https://fillem.nl` en `APP_STORE` krijgt de link naar de App Store, in `src/app.config.js`. Vanaf dan zie je op een telefoon alleen nog de knop daarheen. Gaat de website eerder live dan de app, dan zet ik `telefoonApp` zolang uit.
 3. De gele plekken in `public/privacy.html` en `public/voorwaarden.html` invullen.
 4. Alles naar `main` en pushen.
 
@@ -115,8 +115,24 @@ Met `RELEASE=website npm run regels` zie je wat er nog mist. Cloudflare draait d
 
 - [ ] `fillem.nl` toont de welkomstpagina, ook in een privévenster.
 - [ ] Inloggen, een film zoeken en een cijfer geven werkt.
+- [ ] Op een iPhone zie je op `fillem.nl` alleen de knop 'Download in de App Store', en die opent Fillem in de App Store. `fillem.nl/privacy` is daar nog wel te lezen.
+- [ ] Op een iPad zie je gewoon de website. Dit is nog nooit op een echte iPad geprobeerd.
+- [ ] De support-URL in App Store Connect is `https://fillem.nl/privacy`. Apple wil daar zien hoe je ons bereikt, en op een telefoon staat op `fillem.nl` alleen de knop.
 - [ ] `test.fillem.nl` vraagt nog steeds om het slot.
 - [ ] De noodknop hieronder werkt: één keer aan en weer uit.
+
+## Op een telefoon: alleen de app
+
+Zodra de link naar de App Store in de code staat, zie je op een telefoon niet meer de website, maar alleen een knop om de app te downloaden. Dat geldt ook voor `test.fillem.nl`. Op een tablet en een laptop blijft alles hetzelfde. Meer uitleg staat in het [plan](../docs/plan-website.md#op-een-telefoon-alleen-de-app).
+
+**Toch de website op telefoons?** Voer dit uit bij Supabase, in het echte project, bij **SQL Editor**:
+
+```sql
+insert into public.app_vlaggen (naam, aan, waarde) values ('telefoonApp', false, null)
+on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde;
+```
+
+Wie de knop al zag, krijgt de website bij het volgende bezoek vanzelf. Met `true` in plaats van `false` komt de knop terug.
 
 ## De noodknop
 
