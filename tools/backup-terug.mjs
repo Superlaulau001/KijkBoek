@@ -19,9 +19,8 @@ import { pipeline } from 'node:stream/promises';
 import { gunzipSync } from 'node:zlib';
 import { Decrypter } from '../supabase/functions/backup/vast/age.js';
 import { lees, sha256, BackupFout } from '../supabase/functions/backup/vorm.js';
-import { oordeel, sqlErnaast, sqlKijk, sqlVervang, sqlWeg, verbinding } from './backup-sql.mjs';
+import { oordeel, project, sqlErnaast, sqlKijk, sqlVervang, sqlWeg, verbinding } from './backup-sql.mjs';
 
-const PROJECTEN = { ozdkidllkamoddzpiedu: 'het testproject', ksqfctahbxokhbykkuwu: 'HET ECHTE PROJECT', lokaal: 'een database op deze Mac' };
 const STANDEN = {
   kijk: '', weg: 'Dit haalt de kopie naast de echte tabellen weg. De echte tabellen blijven zoals ze zijn.',
   ernaast: 'Dit zet de kopie naast de echte tabellen. Aan de echte tabellen verandert niets.',
@@ -68,6 +67,7 @@ async function open(bestand) {
   try { buf = gunzipSync(await d.decrypt(dicht)) } catch { throw new Stop('Deze sleutel past niet op dit bestand, of het bestand is beschadigd.') }
   const k = lees(buf), aantallen = Object.entries(k.rijen).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
   zeg(`\nDe kopie is heel.
+  Van:            ${project(k.project)}
   Gemaakt:        ${new Date(k.gemaakt).toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam', dateStyle: 'full', timeStyle: 'short' })} (${k.gemaakt})
   Accounts:       ${k.rijen['auth.users']}
   Rijen:          ${aantallen.map(([naam, n]) => `${naam} ${n}`).join(', ')}
@@ -95,11 +95,11 @@ async function vraagVerbinding() {
   const v = await vraag('\nPlak de verbinding van het project (dashboard: Connect, dan Session pooler). Laat [YOUR-PASSWORD] gewoon staan:\n',
     r => { if (!r) return null; const x = verbinding(r); if (x.fout) { zeg(x.fout); return null } return x });
   if (v.metWachtwoord) zeg('Er stond een wachtwoord in. Dat gebruik ik niet: psql vraagt er zo zelf om.');
-  zeg(`\nDit is ${PROJECTEN[v.ref] || 'een project dat ik niet ken'} (${v.ref}).`);
+  zeg(`\nDit is ${project(v.ref)}.`);
   return v;
 }
-const bevestig = async (stand, ref) => {
-  zeg(`\n${STANDEN[stand]}`);
+const bevestig = async (stand, ref, k) => {
+  zeg(`\n${STANDEN[stand]}${k ? ` De kopie is van ${project(k.project)}.` : ''}`);
   await vraag(`Typ ${ref} om door te gaan, of druk op Ctrl-C om te stoppen: `, r => { if (r && r !== ref) throw new Stop('Dat is niet de code van dit project. Er is niets veranderd.'); return r });
 };
 
@@ -119,15 +119,18 @@ async function doe(stand, bestand, toch) {
   const server = JSON.parse(await psql(adres, [sqlKijk(k, som)], 'kijken'));
   zeg(`Er staan nu ${server.accounts ?? 'geen'} accounts op deze server; in de kopie ${k.rijen['auth.users']}.`);
   const migraties = readdirSync(new URL('../supabase/migrations', import.meta.url)).map(f => /^(\d{14})_.*\.sql$/.exec(f)?.[1]).filter(Boolean).sort();
-  const { nee, letOp } = oordeel(stand, k, server, { migraties, toch });
+  const { nee, letOp } = oordeel(stand, k, server, { ref, migraties, toch });
   for (const x of letOp) zeg(`\nLet op: ${x}`);
   if (nee.length) throw new Stop(`${nee.join('\n\n')}\n\nEr is niets veranderd.`);
 
-  await bevestig(stand, ref);
-  await psql(adres, stand === 'ernaast' ? sqlErnaast(k, buf, server) : sqlVervang(stand, k, buf), 'doen');
+  await bevestig(stand, ref, k);
+  await psql(adres, stand === 'ernaast' ? sqlErnaast(k, buf, server) : sqlVervang(stand, k, buf, ref), 'doen');
   if (stand === 'ernaast') return zeg('\nKlaar. De kopie staat in het schema herstel, bijvoorbeeld herstel.public_films. Alles staat er nu dubbel, dus haal hem daarna weer weg:\n  node tools/backup-terug.mjs weg');
   zeg(`\nKlaar: alles uit de kopie staat er, en de aantallen kloppen.
 Ga verder met docs/terugzetten.md, na de stap 'Terugzetten'. De tijd die je daar invult (vijf minuten vóór de kopie): ${new Date(Date.parse(k.gemaakt) - 3e5).toISOString().replace('.000Z', 'Z')}`);
+  if (stand === 'nieuw') zeg(`
+Dit nieuwe project heeft zelf nog geen backup. Zet daarom ook de functies backup en meldingen-mail erop, met hun geheimen (docs/plan-backup.md, 'Techniek').
+Morgenochtend hoort er dan een mail te komen dat de eerste backup gelukt is. Komt er geen mail, dan is er iets vergeten.`);
 }
 
 const [stand, ...rest] = process.argv.slice(2), toch = rest.includes('--toch'), [bestand, ...over] = rest.filter(x => x !== '--toch');

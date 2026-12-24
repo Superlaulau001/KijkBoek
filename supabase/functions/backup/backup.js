@@ -4,6 +4,8 @@
 // - De database belt deze functie (pg_cron, migratie 34). Het adres is openbaar, maar wie hem aanroept maakt niet uit: hij luistert niet naar
 //   wat er meegestuurd wordt, en de database beslist (backup_claim) of er iets te doen is. Pas daarna gaat er een eigen verbinding naar de
 //   database open: anders kon een vreemde al die verbindingen opmaken.
+// - Alleen in Frankfurt, waar de database ook staat. Supabase start een functie in de regio die de beller kiest, of anders dicht bij hem. Belt iemand
+//   vanuit Amerika, dan zouden alle gegevens daar even leesbaar in het geheugen staan. De cron vraagt om Frankfurt.
 // - Lezen in één momentopname, inpakken, op slot met de openbare sleutel, bewaren, terughalen en vergelijken. Pas dan is de nacht gelukt.
 // - De sleutel om hem te openen staat nergens op de server. Die heeft alleen Laurens.
 // - Gaat er iets mis, dan staat in de database en in het logboek alleen in welke stap, met een foutcode. Nooit de foutmelding van de database
@@ -14,7 +16,8 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { kopie, sha256, BackupFout } from './vorm.js';
 
-const NODIG = { slot: 'BACKUP_SLOT', adres: 'BACKUP_ADRES', id: 'BACKUP_R2_ID', geheim: 'BACKUP_R2_GEHEIM', database: 'SUPABASE_DB_URL' };
+const REGIO = 'eu-central-1';
+const NODIG = { slot: 'BACKUP_SLOT', adres: 'BACKUP_ADRES', id: 'BACKUP_R2_ID', geheim: 'BACKUP_R2_GEHEIM', database: 'SUPABASE_DB_URL', projectUrl: 'SUPABASE_URL' };
 /** Vanaf deze grootte (ingepakt) komt er een mail dat we de kopie moeten gaan splitsen: Supabase geeft een functie 2 seconden rekentijd en 256 MB. */
 export const VOL = 8e6;
 
@@ -27,15 +30,15 @@ const rpc = async (admin, naam, args) => {
   return r;
 };
 
-/** Alles lezen en inpakken. Stand 1 van gzip: 40% minder rekentijd voor een bestand dat 10% groter is. → {data, migratie, rijen} */
-export async function pakIn(db) {
+/** Alles lezen en inpakken. Stand 1 van gzip: 40% minder rekentijd voor een bestand dat 10% groter is. → {data, migratie, rijen, films} */
+export async function pakIn(db, project) {
   const info = {}, delen = [];
-  await pipeline(kopie(db, info), createGzip({ level: 1 }), async bron => { for await (const d of bron) delen.push(d) });
+  await pipeline(kopie(db, project, info), createGzip({ level: 1 }), async bron => { for await (const d of bron) delen.push(d) });
   return { data: Buffer.concat(delen), ...info };
 }
 
 /**
- * req: Request; admin: Supabase-client met de secret key; cfg: {slot, adres, id, geheim, database, projectUrl};
+ * req: Request; admin: Supabase-client met de secret key; cfg: {slot, adres, id, geheim, database, projectUrl, regio};
  * lezen(werk), maakSlot(sleutel) en bak {zet, haal}: zie pakketten.js.
  */
 export async function maakBackup(req, { admin, cfg, lezen, maakSlot, bak }) {
@@ -43,6 +46,7 @@ export async function maakBackup(req, { admin, cfg, lezen, maakSlot, bak }) {
   if (cfg.projectUrl) await rpc(admin, 'zet_project_url', { url: cfg.projectUrl });   // zo weet de cron waarheen (migratie 22)
   const mist = Object.keys(NODIG).filter(k => !cfg[k]).map(k => NODIG[k]);
   if (mist.length) { console.error('Geen backup: dit geheim ontbreekt:', mist.join(', ')); return antwoord(200, { ok: true, backup: 'uit' }) }
+  if (cfg.regio !== REGIO) { console.error(`Geen backup: de functie draait in ${cfg.regio || 'onbekend'}, en mag alleen in ${REGIO}`); return antwoord(403, { fout: 'regio' }) }
 
   const claim = await rpc(admin, 'backup_claim');
   if (claim.error) return antwoord(500, { fout: 'mislukt' });
@@ -53,7 +57,7 @@ export async function maakBackup(req, { admin, cfg, lezen, maakSlot, bak }) {
   try {
     const opSlot = maakSlot(cfg.slot);
     stap = 'lezen';
-    const { data, migratie, rijen } = await lezen(pakIn);
+    const { data, migratie, rijen, films } = await lezen(db => pakIn(db, new URL(cfg.projectUrl).hostname.split('.')[0]));
     stap = 'versleutelen';
     const dicht = await opSlot(data), som = sha256(dicht);
     const naam = `fillem-${poging.nacht}-${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}.sql.gz.age`;
@@ -62,7 +66,7 @@ export async function maakBackup(req, { admin, cfg, lezen, maakSlot, bak }) {
     stap = 'controle';
     if (sha256(await bak.haal(naam)) !== som) throw new BackupFout('wat er bij Cloudflare staat, is niet wat we stuurden');
     stap = 'afronden';
-    const klaar = await rpc(admin, 'backup_klaar', { claim: poging.id, gegevens: { naam, bytes: dicht.length, sha256: som, rijen, migratie, slot: cfg.slot.slice(-8), vol: dicht.length > VOL } });
+    const klaar = await rpc(admin, 'backup_klaar', { claim: poging.id, gegevens: { naam, bytes: dicht.length, sha256: som, rijen, films, migratie, slot: cfg.slot.slice(-8), vol: dicht.length > VOL } });
     if (klaar.error || klaar.data !== true) throw new BackupFout('de database wilde de kopie niet afronden');
     return antwoord(200, { ok: true, nodig: true });
   } catch (e) {

@@ -12,7 +12,8 @@ import { lees, sha256 } from '../supabase/functions/backup/vorm.js';
 import { maakSlot } from '../supabase/functions/backup/pakketten.js';
 import { Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
 
-const TEKST = `-- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
+const HIER = 'abcdefghijklmnopqrst', ANDER = 'ozdkidllkamoddzpiedu';
+const TEKST = `-- Fillem-backup vorm 1, project ${HIER}, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
 -- rijen {"auth.users":1,"intern.berichten":2,"public.app_vlaggen":1,"public.films":1}
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
@@ -49,6 +50,7 @@ test('de verbinding uit het dashboard: het project eruit gehaald, het wachtwoord
   assert.deepEqual(verbinding(`"postgres://postgres.${ref}:ge%40heim@${pooler}"`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: true });
   assert.equal(verbinding(`postgresql://postgres:[YOUR-PASSWORD]@db.${ref}.supabase.co:5432/postgres`).ref, ref);
   assert.equal(verbinding('postgresql://postgres@localhost:54322/postgres').ref, 'lokaal');
+  for (const w of ['100%zeker', '%', '%zz', 'a%20b']) assert.deepEqual(verbinding(`postgresql://postgres.${ref}:${w}@${pooler}`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: true }, w);
   for (const x of ['', 'hallo', 'https://supabase.com', `postgresql://${pooler}`, `postgresql://postgres@${pooler}`, `postgresql://postgres.kort@${pooler}`]) assert.ok(verbinding(x).fout, x);
 });
 
@@ -56,26 +58,38 @@ test('de verbinding uit het dashboard: het project eruit gehaald, het wachtwoord
 const KOLOMMEN = { 'auth.users': ['id', 'email', 'nieuw'], 'intern.berichten': ['id', "te'kst"], 'public.app_vlaggen': ['naam', 'aan'], 'public.films': ['id', 'gek "x"'] };
 const server = (anders = {}) => ({ migratie: '20261224124539', accounts: 3, kopieen: 5, bekend: true, herstel: false, kolommen: KOLOMMEN,
   ook_leeg: ['auth.sessions', 'intern.verzoek_teller'], blijft: ['intern.backups', 'public.tmdb_cache'], ...anders });
-const mag = (stand, anders, opties) => oordeel(stand, k, server(anders), opties);
+const mag = (stand, anders, opties) => oordeel(stand, k, server(anders), { ref: HIER, ...opties });
+const nieuw = (anders, opties) => mag('nieuw', { accounts: 0, kopieen: 0, bekend: false, ...anders }, { ref: ANDER, ...opties });
 const stil = { nee: [], letOp: [] };
 test('alles in orde: het mag, zonder waarschuwing', () => {
   assert.deepEqual(mag('alles'), stil);
-  assert.deepEqual(mag('nieuw', { accounts: 0 }).nee, []);
+  assert.deepEqual(nieuw().nee, []);
   assert.deepEqual(mag('ernaast'), stil);
 });
+test('een kopie van een ander project: niet, tenzij je het zeker weet; een nieuw project is altijd een ander', () => {
+  for (const stand of ['alles', 'ernaast']) {
+    assert.deepEqual(mag(stand, { bekend: false }, { ref: ANDER }).nee, [`Deze kopie is van een project dat ik niet ken (${HIER}), en dit is het testproject (${ANDER}). Weet je het zeker, zet er dan --toch achter.`], stand);
+    assert.deepEqual(mag(stand, { bekend: false }, { ref: ANDER, toch: true }), { nee: [], letOp: [`Deze kopie is van een project dat ik niet ken (${HIER}), en dit is het testproject (${ANDER}).`] }, stand);
+    assert.deepEqual(mag(stand, {}, { ref: 'lokaal' }), stil, 'op je eigen Mac mag alles');
+  }
+  assert.doesNotMatch(nieuw().letOp.join(), /en dit is/);
+});
 test('een bestand dat de server niet kent: niet, tenzij je het zeker weet', () => {
-  for (const stand of ['alles', 'nieuw', 'ernaast']) assert.match(mag(stand, { bekend: false, accounts: 0 }).nee.join(), /staat niet in de lijst.*--toch/, stand);
+  for (const stand of ['alles', 'ernaast']) assert.match(mag(stand, { bekend: false, accounts: 0 }).nee.join(), /staat niet in de lijst.*--toch/, stand);
   const toch = mag('alles', { bekend: false }, { toch: true });
   assert.deepEqual([toch.nee, toch.letOp.length], [[], 1], 'met --toch blijft de waarschuwing staan');
-  for (const kopieen of [0, undefined]) assert.match(mag('alles', { bekend: false, kopieen }).letOp[0], /geen lijst met kopieën/);
+  // is er geen lijst, dan zegt alleen de tijd bij Cloudflare of het bestand echt van die nacht is: die kan een ander niet verzinnen
+  for (const r of [nieuw(), nieuw({ kopieen: undefined }), mag('alles', { bekend: false, kopieen: 0 })]) assert.match(r.letOp[0], /geen lijst met kopieën.*bij Cloudflare.*na 'Gemaakt'.*gebruik het dan niet/);
 });
-test('een nieuw project met accounts erin is geen nieuw project', () => {
-  assert.match(mag('nieuw').nee.join(), /al 3 accounts/);
-  assert.match(mag('alles', { accounts: 0 }).letOp.join(), /Neem dan 'nieuw'/);
+test('een project met accounts of met backups is geen nieuw project: ook niet als alle accounts net weg zijn', () => {
+  assert.deepEqual(nieuw({ accounts: 3 }).nee, ["Er staan al 3 accounts op deze server, dus dit is geen nieuw project. Neem 'alles' in plaats van 'nieuw'."]);
+  assert.match(nieuw({ kopieen: 5 }).nee.join(), /maakte zelf al backups, dus dit is geen nieuw project.*Neem 'alles'/);
+  assert.match(mag('alles', { accounts: 0, kopieen: 0 }).letOp.join(), /Neem dan 'nieuw'/);
+  assert.deepEqual(mag('alles', { accounts: 0 }), stil, "bij een leeg project met backups geen tip om 'nieuw' te nemen: dan gaat de noodknop uit");
 });
 test('de server moet minstens zo nieuw zijn als de kopie; is hij nieuwer, dan komen de latere migraties in beeld', () => {
   assert.match(mag('alles', { migratie: '20261223000000' }).nee.join(), /loopt achter/);
-  assert.match(mag('nieuw', { migratie: undefined, accounts: undefined, kolommen: {} }).nee.join(), /nog geen tabellen/);
+  assert.match(nieuw({ migratie: undefined, accounts: undefined, kopieen: undefined, kolommen: {} }).nee.join(), /nog geen tabellen/);
   const later = mag('alles', { migratie: '20270102000000' }, { migraties: ['20261224124539', '20270101000000', '20270102000000', '20270103000000'] });
   assert.deepEqual(later.nee, []);
   assert.match(later.letOp.join(), /\(20270101000000, 20270102000000\)/);
@@ -109,7 +123,12 @@ test('alles vervangen: één transactie, eerst leeg, dan elke tabel met precies 
 });
 test("de vlaggen gaan alleen mee naar een nieuw project: anders gaat de noodknop halverwege uit", () => {
   assert.doesNotMatch(sql(sqlVervang('alles', k, buf)), /app_vlaggen/);
-  assert.match(sql(sqlVervang('nieuw', k, buf)), /truncate [^;]*"public"\."app_vlaggen"[^;]*;[\s\S]*copy "public"\."app_vlaggen"/);
+  assert.match(sql(sqlVervang('nieuw', k, buf, ANDER)), /truncate [^;]*"public"\."app_vlaggen"[^;]*;[\s\S]*copy "public"\."app_vlaggen"/);
+});
+test('een nieuw project weet meteen zijn eigen adres, en dat er elke nacht een backup hoort te komen', () => {
+  const t = sql(sqlVervang('nieuw', k, buf, ANDER)), eigen = t.indexOf(`select public.zet_project_url('https://${ANDER}.supabase.co');\ninsert into intern.backups (`);
+  assert.ok(eigen > t.lastIndexOf('copy ') && eigen < t.indexOf('\ncommit;\n'), 'in dezelfde transactie: mislukt dit, dan is er niets veranderd');
+  for (const x of [sqlVervang('alles', k, buf, ANDER), sqlVervang('nieuw', k, buf, 'lokaal')]) assert.doesNotMatch(sql(x), /zet_project_url|insert into/);
 });
 test('de nummering van berichten gaat nooit terug: een telefoon ziet een nieuw bericht met een oud nummer niet', () => {
   assert.match(sql(sqlVervang('alles', k, buf)), /setval\(''"intern"\."berichten_volgnr_seq"'', greatest\(812, \(select last_value from "intern"\."berichten_volgnr_seq"\)\), true\)/);
@@ -138,7 +157,7 @@ const draai = (args, antwoorden = [], env = {}) => { const r = spawnSync(process
 test('kijk: heel, met tijd en aantallen, en zonder de sleutel of gegevens van mensen op het scherm', () => {
   const r = draai(['kijk', goed], [geheim]);
   assert.equal(r.code, 0, r.tekst);
-  assert.match(r.tekst, /De kopie is heel\.\n {2}Gemaakt: +vrijdag 25 december 2026 om 05:10 \(2026-12-25T04:10:03Z\)\n {2}Accounts: +1\n/);
+  assert.match(r.tekst, /De kopie is heel\.\n {2}Van: +een project dat ik niet ken \(abcdefghijklmnopqrst\)\n {2}Gemaakt: +vrijdag 25 december 2026 om 05:10 \(2026-12-25T04:10:03Z\)\n {2}Accounts: +1\n/);
   assert.ok(r.tekst.includes(sha256(dicht)));
   assert.doesNotMatch(r.tekst, /AGE-SECRET-KEY-PQ|test\.invalid/);
 });

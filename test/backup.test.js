@@ -16,9 +16,11 @@ const TABELLEN = {
   'public.tmdb_cache': { kolommen: ['id'], rijen: ['geheim-van-tmdb'] }
 };
 const PER_BLAD = 10;
-/** Een database die precies kent wat vorm.js vraagt. teWeinig: van deze tabel komt één rij niet door. */
-function nepDb({ tabellen = TABELLEN, migratie = '20261224124539', teWeinig = '', fout = null } = {}) {
+const PROJECT = 'abcdefghijklmnopqrst', FILMS = 298;   // twee van de 300 films zijn door iemand weggehaald
+/** Een database die precies kent wat vorm.js vraagt. teWeinig: van deze tabel komt één rij niet door. los: deze tabel wordt niet vastgehouden. */
+function nepDb({ tabellen = TABELLEN, migratie = '20261224124539', teWeinig = '', los = '', fout = null } = {}) {
   return {
+    vast: Object.keys(tabellen).filter(n => n !== los).map(n => n.split('.').map(x => `"${x}"`).join('.')),
     rijen: async q => {
       if (fout) throw fout;
       if (q.includes('pg_class')) return Object.entries(tabellen).map(([n, t]) => ({ s: n.split('.')[0], t: n.split('.')[1], kolommen: JSON.stringify(t.kolommen.map(naam => ({ naam, type: 'text' }))),
@@ -30,11 +32,12 @@ function nepDb({ tabellen = TABELLEN, migratie = '20261224124539', teWeinig = ''
         const naam = `${b[1]}.${b[2]}`, r = tabellen[naam].rijen.slice(b[3] * PER_BLAD, b[4] * PER_BLAD);
         return [{ regels: (teWeinig === naam ? r.slice(1) : r).map(x => x + '\n').join('') }];
       }
-      return [Object.fromEntries([...q.matchAll(/from "(\w+)"\."(\w+)"\)::text as (n\d+)/g)].map(([, s, t, n]) => [n, String(tabellen[`${s}.${t}`].rijen.length)]))];
+      assert.match(q, /from public\.films where deleted_at is null\)::text as films$/);
+      return [{ films: String(FILMS), ...Object.fromEntries([...q.matchAll(/from "(\w+)"\."(\w+)"\)::text as (n\d+)/g)].map(([, s, t, n]) => [n, String(tabellen[`${s}.${t}`].rijen.length)])) }];
     }
   };
 }
-const schrijf = async (db, info) => { const d = []; for await (const x of kopie(db, info)) d.push(x); return Buffer.concat(d) };
+const schrijf = async (db, info, project = PROJECT) => { const d = []; for await (const x of kopie(db, project, info)) d.push(x); return Buffer.concat(d) };
 /** Een bestand met een kloppend controlegetal, maar met iets erin veranderd: dat kan iedereen maken die de openbare sleutel heeft. */
 const vervals = (buf, oud, nieuw) => {
   const t = buf.subarray(0, buf.length - 74).toString(), anders = t.replace(oud, () => nieuw);
@@ -45,16 +48,16 @@ const vervals = (buf, oud, nieuw) => {
 // ---------- de vorm ----------
 test('schrijven en weer lezen: alle tabellen, precies dezelfde rijen, en de teller', async () => {
   const info = {}, buf = await schrijf(nepDb(), info), k = lees(buf);
-  assert.deepEqual([k.migratie, k.gemaakt], ['20261224124539', '2026-12-25T04:10:03Z']);
+  assert.deepEqual([k.project, k.migratie, k.gemaakt], [PROJECT, '20261224124539', '2026-12-25T04:10:03Z']);
   assert.deepEqual(k.rijen, { 'auth.users': 2, 'intern.berichten': 2, 'intern.leeg': 0, 'public.films': 300 });
-  assert.deepEqual(k.rijen, info.rijen);
+  assert.deepEqual([k.rijen, FILMS], [info.rijen, info.films]);
   for (const b of k.blokken) assert.equal(buf.subarray(b.van, b.tot).toString(), TABELLEN[`${b.s}.${b.t}`].rijen.map(r => r + '\n').join(''));
   assert.deepEqual(k.blokken.at(-1).kolommen, ['id', 'gek "naam"']);
   assert.deepEqual(k.tellers, [{ s: 'intern', t: 'berichten_volgnr_seq', waarde: '812' }]);
 });
 test('het bestand is gewone SQL, zonder iets dat wist', async () => {
   const t = (await schrijf(nepDb())).toString();
-  assert.match(t, /^-- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z\n-- rijen \{"auth\.users":2/);
+  assert.match(t, /^-- Fillem-backup vorm 1, project abcdefghijklmnopqrst, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z\n-- rijen \{"auth\.users":2/);
   assert.match(t, /\nCOPY "public"\."films" \("id", "gek ""naam"""\) FROM stdin;\n0\tx/);
   assert.doesNotMatch(t, /\b(drop|delete|truncate)\b/i);
 });
@@ -62,7 +65,12 @@ test('wat op de lijst NIET staat, gaat er niet in; elke uitzondering heeft een r
   assert.doesNotMatch((await schrijf(nepDb())).toString(), /tmdb/);
   for (const [naam, reden] of Object.entries(NIET)) { assert.match(naam, /^(public|intern)\.\w+$/); assert.ok(reden.length > 10) }
 });
-test('er mist een rij, de migratie of de tabel met accounts: dan is er geen kopie', async () => {
+test('een tabel die niet wordt vastgehouden: geen kopie, want die kan tijdens het lezen leeg lijken', async () => {
+  await assert.rejects(schrijf(nepDb({ los: 'intern.berichten' })), /intern\.berichten kwam er net bij/);
+  assert.ok(await schrijf(nepDb({ los: 'public.tmdb_cache' })), 'wat er toch niet in gaat, hoeft ook niet vast');
+});
+test('er mist een rij, de migratie, het project of de tabel met accounts: dan is er geen kopie', async () => {
+  for (const p of ['', null, 'Hoofdletter', 'een project', "x', '"]) await assert.rejects(schrijf(nepDb(), {}, p), BackupFout);
   await assert.rejects(schrijf(nepDb({ teWeinig: 'intern.berichten' })), /intern\.berichten: 1 rijen gelezen, 2 geteld/);
   await assert.rejects(schrijf(nepDb({ migratie: null })), BackupFout);
   await assert.rejects(schrijf(nepDb({ tabellen: { 'public.films': TABELLEN['public.films'] } })), BackupFout);
@@ -93,6 +101,7 @@ test('een nagemaakt bestand met een kloppend controlegetal: alles wat er niet ho
   nee('8\t\\N\n', '8\t\0\n', /tekens in de kopie/);
   nee('COPY "intern"."leeg" ("id")', 'COPY "intern"."leeg" ("\x1b[2Jid")', /regel \d+/);
   nee('gemaakt 2026-12-25T04:10:03Z', 'gemaakt gisteren', /regel 1 /);
+  nee(`project ${PROJECT}`, 'project \x1b[2J', /regel 1 /);
   nee('-- rijen {', '-- rijen {{', /regel 2 /);
   nee('COPY "intern"."leeg" ("id") FROM stdin;\n\\.\n\n', '', /intern\.leeg ontbreekt/);
   nee('vorm 1', 'vorm 2', /alleen vorm 1/);
@@ -120,7 +129,7 @@ test('een verkeerde openbare sleutel valt meteen op, ook als het per ongeluk de 
 });
 
 // ---------- een nacht ----------
-const cfg = { slot: openbaar, adres: 'https://x.eu.r2.cloudflarestorage.com/plek', id: 'id', geheim: 'geheim', database: 'postgres://x', projectUrl: 'https://p.example' };
+const cfg = { slot: openbaar, adres: 'https://x.eu.r2.cloudflarestorage.com/plek', id: 'id', geheim: 'geheim', database: 'postgres://x', projectUrl: `https://${PROJECT}.supabase.co`, regio: 'eu-central-1' };
 const post = () => new Request('https://x.example', { method: 'POST', body: '{"naam":"iets"}' });
 function nacht({ claim = [{ id: 'poging-1', nacht: '2026-12-25' }], db = nepDb(), bak = {}, klaar = true, anders = {} } = {}) {
   const log = [], bestanden = new Map();
@@ -147,13 +156,22 @@ test('een goede nacht: lezen, op slot, bewaren, terughalen en afronden', async (
   assert.equal(claim, 'poging-1');
   assert.match(g.naam, /^fillem-2026-12-25-[0-9a-f]{12}\.sql\.gz\.age$/);
   assert.deepEqual([g.bytes, g.sha256, g.slot, g.migratie, g.vol], [dicht.length, sha256(dicht), openbaar.slice(-8), '20261224124539', false]);
-  assert.equal(g.rijen['public.films'], 300);
-  assert.deepEqual(lees(gunzipSync(await open(dicht))).rijen, g.rijen, 'en met de geheime sleutel gaat hij weer open');
+  assert.deepEqual([g.rijen['auth.users'], g.rijen['public.films'], g.films], [2, 300, FILMS], 'de aantallen komen uit de kopie zelf');
+  const k = lees(gunzipSync(await open(dicht)));
+  assert.deepEqual([k.rijen, k.project], [g.rijen, PROJECT], 'en met de geheime sleutel gaat hij weer open');
 });
 test('niet nodig vannacht: geen verbinding met de database, en Cloudflare blijft met rust', async () => {
   const n = nacht({ claim: [] }), r = await draai(n);
   assert.deepEqual([r.status, r.body], [200, { ok: true, nodig: false }]);
   assert.deepEqual(stappen(n), ['zet_project_url', 'backup_claim']);
+});
+test('ergens anders dan in Frankfurt: hij leest niets, en schrijft ook geen poging op', async () => {
+  for (const regio of ['us-east-1', 'eu-central-2', '']) {
+    const n = nacht({ anders: { regio } }), r = await draai(n);
+    assert.deepEqual([r.status, r.body], [403, { fout: 'regio' }], regio);
+    assert.deepEqual(stappen(n), ['zet_project_url']);
+    assert.match(r.fouten[0], new RegExp(`draait in ${regio || 'onbekend'}, en mag alleen in eu-central-1`));
+  }
 });
 test('een geheim ontbreekt: niets doen, ook geen poging opschrijven, en het logboek noemt alleen de naam', async () => {
   const n = nacht({ anders: { geheim: '', slot: '' } }), r = await draai(n);
@@ -189,16 +207,21 @@ test('vanaf een bepaalde grootte zegt hij dat het vol raakt', async () => {
 });
 
 // ---------- de verbinding ----------
-test('lezen: één verbinding, één momentopname zonder schrijven, en altijd weer dicht', async () => {
+test('lezen: één verbinding, eerst alle tabellen vasthouden en dan pas de momentopname, zonder schrijven, en altijd weer dicht', async () => {
   const log = [];
   const postgres = (adres, o) => {
     log.push([adres, o.max, o.prepare, o.ssl]);
-    return { begin: async (soort, werk) => { log.push(soort); return werk({ unsafe: async q => { log.push(q); return [] } }) }, end: async () => { log.push('dicht') } };
+    const unsafe = async q => { log.push(q); return [{ s: 'auth', t: 'users' }, { s: 'public', t: 'gek "naam"' }] };
+    return { unsafe, begin: async (soort, werk) => { log.push(soort); return werk({ unsafe }) }, end: async () => { log.push('dicht') } };
   };
-  await lezer(postgres, 'postgres://x')(db => db.rijen('select 1'));
-  const [instelling] = log.splice(2, 1);
+  assert.deepEqual(await lezer(postgres, 'postgres://x')(async db => { await db.rijen('select 1'); return db.vast }), ['"auth"."users"', '"public"."gek ""naam"""']);
+  const [welke] = log.splice(1, 1), [eerst] = log.splice(2, 1);
   assert.deepEqual(log, [['postgres://x', 1, false, 'require'], 'isolation level repeatable read read only', 'select 1', 'dicht']);
-  assert.match(instelling, /set local row_security = off;/, 'ziet de rol niet alles, dan een fout en geen halve kopie');
+  assert.match(welke, /^select [^;]*pg_class[^;]*$/, 'welke tabellen er zijn, vraagt hij vóór de transactie');
+  // De momentopname begint bij de eerste select. Stond die vóór het vasthouden, dan kon een tabel die net leeggemaakt of verbouwd werd, leeg lijken.
+  assert.match(eerst, /^(set local [\w ]+ = [^;]+; )+lock table "auth"\."users", "public"\."gek ""naam""" in access share mode$/);
+  assert.match(eerst, /set local row_security = off;/, 'ziet de rol niet alles, dan een fout en geen halve kopie');
+  assert.match(eerst, /set local lock_timeout = '10s';/, 'en nooit lang op een ander wachten');
   await assert.rejects(lezer(postgres, 'postgres://x')(async () => { throw new Error('stuk') }), /stuk/);
   assert.equal(log.at(-1), 'dicht');
 });

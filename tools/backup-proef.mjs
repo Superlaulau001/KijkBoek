@@ -10,12 +10,13 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { nieuweDb, migraties } from './db-nieuw.mjs';
 import { maakBackup } from '../supabase/functions/backup/backup.js';
 import { lezer, maakSlot } from '../supabase/functions/backup/pakketten.js';
 import { NIET, citeer } from '../supabase/functions/backup/vorm.js';
 import { mailMeldingen } from '../supabase/functions/meldingen-mail/mail.js';
-import { Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
+import { Decrypter, Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
 
 const [map] = process.argv.slice(2);
 if (!map) { console.error('Gebruik: node tools/backup-proef.mjs <map met node_modules>'); process.exit(1) }
@@ -28,7 +29,10 @@ const metMigraties = async db => {
   for (const f of migraties()) await db.query('insert into supabase_migrations.schema_migrations values ($1)', [f.split('_')[0]]);
   return db;
 };
-/** Twintig mensen met lastige tekens in hun teksten: aanhalingstekens, een tab, een enter, \N, \. op een eigen regel, emoji. */
+/**
+ * Twintig mensen met lastige tekens in hun teksten: aanhalingstekens, een tab, een enter, \N, \. op een eigen regel, emoji. In elke tabel moet iets staan:
+ * van een lege tabel zegt de proef niets. Komt er een tabel bij, zet er hier dan ook iets in (de proef zegt welke er leeg is).
+ */
 const vul = db => db.exec(String.raw`set session_replication_role = replica;
 create function pg_temp.u(t text) returns uuid language sql immutable as $$ select md5(t)::uuid $$;
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -50,6 +54,22 @@ insert into intern.gesprekken (id, soort, paar_a, paar_b, gemaakt_door) select p
 insert into intern.gesprek_leden (gesprek_id, user_id) select g.id, p from intern.gesprekken g, unnest(array[g.paar_a, g.paar_b]) p;
 insert into intern.berichten (id, gesprek_id, afzender, tekst) select pg_temp.u('b' || g.id || j), g.id, g.paar_a, E'Hoi 😀\nzin met \\t en \\\\' from intern.gesprekken g, generate_series(1, 30) j;
 insert into public.app_vlaggen (naam, aan, waarde) values ('proef', true, 'uit de kopie') on conflict (naam) do nothing;
+insert into public.films (id, user_id, key, film_id, custom, t, extra, deleted_at, fav) values (pg_temp.u('eigen'), pg_temp.u('m1'), 'm100000000001', 100000000001, true, E'Eigen\nfilm \\ "x"', '{"k": "v\n\\"}', now(), 1);
+insert into intern.gesprekken (id, soort, naam, gemaakt_door, naam_door) values (pg_temp.u('groep'), 'groep', 'Groep 🎬 "x" \ y', pg_temp.u('m1'), pg_temp.u('m1'));
+insert into intern.beheerders (user_id) values (pg_temp.u('m1'));
+insert into intern.geschorst (user_id, door) values (pg_temp.u('m2'), pg_temp.u('m1'));
+insert into intern.meldingen (melder, soort, doel, doel_user, film_id, reden, toelichting, status, besluit, afgehandeld_at, gemaild_at, inhoud) values
+  (pg_temp.u('m1'), 'review', 'x', pg_temp.u('m2'), 5, 'anders', E'een\ntwee "q"', 'open', null, null, now(), E'inhoud\t\\ x'), (null, 'profiel', 'y', null, null, 'spam', null, 'afgehandeld', 'laten', now(), null, null);
+insert into intern.verborgen (soort, doel, doel_user, reden, oud) values ('review', 'x', pg_temp.u('m2'), 'beheer', '{"a": "b\nc\\d", "n": null}'), ('profiel', 'z', null, 'automatisch', null);
+insert into intern.ontdek_weg (pad) values ('makers/oud.webp');
+insert into public.account_stand (user_id, gewist_op) values (pg_temp.u('m3'), now()), (pg_temp.u('m4'), null);
+insert into public.blokkades (blokker, geblokkeerd) values (pg_temp.u('m1'), pg_temp.u('m2'));
+insert into public.makers (id, voornaam, achternaam, leeftijd, citaat_nl, foto, over_nl, toestemming_op, gepubliceerd) values (pg_temp.u('maker'), 'Jan', 'O''Brien "de" \ Groot', 20, E'citaat\nmet enter', 'makers/a.webp', E'over\tmij', date '2026-12-01', true);
+insert into public.makers_items (id, maker_id, titel, minuten, beeld, toestemming_op) values (pg_temp.u('item'), pg_temp.u('maker'), 'Titel', 12, 'films/b.webp', date '2026-12-01');
+insert into public.maker_vragen (maker_id, nr, vraag_nl, antwoord_nl) values (pg_temp.u('maker'), 1, 'Vraag?', 'Antwoord');
+insert into public.maker_weken (maandag, maker_id) values (date '2026-12-21', pg_temp.u('maker'));
+insert into public.filmhuizen (id, naam, plaats, toestemming_op) values (pg_temp.u('huis'), 'Huis', 'Plaats', date '2026-12-01');
+insert into public.vertoningen (filmhuis_id, item_id, datum, tijd) values (pg_temp.u('huis'), pg_temp.u('item'), date '2026-12-31', '20:15');
 set session_replication_role = origin;`);
 const een = async (db, vraag) => Object.values((await db.query(vraag)).rows[0])[0];
 const TABELLEN = `select n.nspname::text s, c.relname::text t from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'r' and (n.nspname in ('public', 'intern')
@@ -66,8 +86,10 @@ const mis = async (db, sql) => { try { await db.exec(sql); return '' } catch (e)
 
 // ---------- een nacht: de code van de Edge Function ----------
 const geheim = await generateHybridIdentity(), openbaar = await identityToRecipient(geheim), cloudflare = new Map();
+const PROJECT = 'abcdefghijklmnopqrst', NIEUW = 'nieuwnieuwnieuwnieuw';   // de codes van twee verzonnen projecten
 /** Doet zich voor als het pakket postgres, met de database in dit proces. */
 const alsPostgres = db => () => ({
+  unsafe: async q => (await db.exec(q)).at(-1).rows,
   begin: async (soort, werk) => {
     await db.exec(`begin ${soort}`);
     try { const r = await werk({ unsafe: async q => (await db.exec(q)).at(-1).rows }); await db.exec('commit'); return r } catch (e) { await db.exec('rollback'); throw e }
@@ -87,7 +109,7 @@ const alsServer = db => ({
 });
 async function nacht(db) {
   const r = await maakBackup(new Request('https://x.invalid', { method: 'POST' }), {
-    admin: alsServer(db), cfg: { slot: openbaar, adres: 'x', id: 'x', geheim: 'x', database: 'x', projectUrl: 'https://abcdefghijklmnopqrst.supabase.co' },
+    admin: alsServer(db), cfg: { slot: openbaar, adres: 'x', id: 'x', geheim: 'x', database: 'x', projectUrl: `https://${PROJECT}.supabase.co`, regio: 'eu-central-1' },
     lezen: lezer(alsPostgres(db), 'x'), maakSlot: s => maakSlot(Encrypter, s),
     bak: { zet: async (naam, data) => { cloudflare.set(naam, data) }, haal: async naam => cloudflare.get(naam) }
   });
@@ -109,10 +131,10 @@ async function alsPsql(db, sql) {
   let p = 0, van = 0;
   while (p < sql.length) {
     const e = sql.indexOf(10, p), regel = sql.subarray(p, Math.min(e, p + 4000)).toString();
-    if (!/^copy .* from stdin;$/.test(regel)) { p = e + 1; continue }
+    if (!/^copy .* from stdin;$/i.test(regel)) { p = e + 1; continue }
     await doe(sql.subarray(van, p).toString());
     let q = e + 1; while (!/^\\\.\r?\n/.test(sql.subarray(q, q + 4).toString('latin1'))) q = sql.indexOf(10, q) + 1;
-    await db.query(regel.replace('from stdin;', "from '/dev/blob'"), [], { blob: new Blob([sql.subarray(e + 1, q)]) });
+    await db.query(regel.replace(/from stdin;$/i, "from '/dev/blob'"), [], { blob: new Blob([sql.subarray(e + 1, q)]) });
     p = van = sql.indexOf(10, q) + 1;
   }
   await doe(sql.subarray(van).toString());
@@ -135,7 +157,9 @@ async function script(db, args, antwoorden) {
   const code = await new Promise(ok => p.on('close', ok));
   return { code, tekst: Buffer.concat(uit).toString() };
 }
-const HIER = 'postgresql://postgres:[YOUR-PASSWORD]@localhost:5432/postgres', ALLES = [geheim, HIER, 'lokaal'];
+/** De verbinding zoals het dashboard hem geeft. Hij wordt nooit gebruikt: psql is hier een scriptje. */
+const naar = ref => `postgresql://postgres.${ref}:[YOUR-PASSWORD]@x.invalid:5432/postgres`;
+const HIER = naar(PROJECT), ALLES = [geheim, HIER, PROJECT];
 
 try {
   // ---------- 1. een kopie maken ----------
@@ -144,9 +168,11 @@ try {
   zeg(r.status === 200 && r.nodig === true, 'de kopie van vannacht is gemaakt en afgerond', JSON.stringify(r));
   zeg((await nacht(A)).nodig === false, 'een tweede keer in dezelfde nacht doet hij niets');
   zeg(!verschil(voor, await afdruk(A)), 'een kopie maken verandert niets aan de gegevens');
+  const leeg = Object.entries(await een(A, 'select rijen from intern.backups')).filter(([, n]) => !n).map(([t]) => t);
+  zeg(!leeg.length, 'in elke tabel van de kopie staat iets', `zet bovenin bij vul() ook iets in: ${leeg.join(', ')}`);
   writeFileSync(bestand, cloudflare.get(naam));
   const kijk = await script(A, ['kijk', bestand], [geheim]);
-  zeg(kijk.code === 0 && /De kopie is heel/.test(kijk.tekst) && /Accounts: +20/.test(kijk.tekst), 'nakijken: heel, met 20 accounts', kijk.tekst);
+  zeg(kijk.code === 0 && /De kopie is heel/.test(kijk.tekst) && kijk.tekst.includes(PROJECT) && /Accounts: +20/.test(kijk.tekst), 'nakijken: heel, van het goede project, met 20 accounts', kijk.tekst);
   zeg(!kijk.tekst.includes(geheim) && !/@test\.invalid/.test(kijk.tekst), 'de sleutel en gegevens van mensen komen niet op het scherm');
 
   // de mails: maak de kopie er een van de nacht die nu klaar moet zijn, dan maakt het niet uit hoe laat je dit draait
@@ -159,7 +185,7 @@ try {
   zeg(slecht.length === 1 && /geen backup gemaakt/.test(slecht[0]) && /het bewaren bij Cloudflare/.test(slecht[0]) && /20 accounts/.test(slecht[0]), 'na een mislukte nacht komt er een waarschuwing', slecht.join('\n'));
 
   // ---------- 2. een nieuw project ----------
-  const B = await metMigraties(await nieuweDb(map)), nieuw = await script(B, ['nieuw', bestand], ALLES);
+  const B = await metMigraties(await nieuweDb(map)), LEEG = [geheim, naar(NIEUW), NIEUW], nieuw = await script(B, ['nieuw', bestand], LEEG);
   zeg(nieuw.code === 0, 'terugzetten in een nieuw project', nieuw.tekst);
   zeg(!verschil(voor, await afdruk(B)), `daar zijn alle ${Object.keys(voor).length} tabellen precies gelijk`, verschil(voor, await afdruk(B)));
   const teller = db => een(db, "select last_value from pg_sequences where sequencename = 'berichten_volgnr_seq'");
@@ -167,8 +193,20 @@ try {
   zeg(/duplicate key/.test(await mis(B, 'insert into public.films (id, user_id, key, film_id) select gen_random_uuid(), user_id, key, film_id from public.films limit 1'))
     && /violates foreign key/.test(await mis(B, "insert into public.voorkeuren (id, user_id, name, value) values (gen_random_uuid(), gen_random_uuid(), 'diensten', '[]')")), 'de regels van de database werken daarna weer');
   zeg(await een(B, 'select count(*)::int from auth.sessions') === 0, 'niemand is nog ingelogd');
-  const nogEens = await script(B, ['nieuw', bestand], ALLES);
+  const nogEens = await script(B, ['nieuw', bestand], LEEG);
   zeg(nogEens.code === 1 && /geen nieuw project/.test(nogEens.tekst), "'nieuw' weigert als er al accounts zijn", nogEens.tekst);
+  await een(B, 'select intern.backup_bel()');
+  zeg(await een(B, 'select url from net.http_request_queue order by id desc limit 1') === `https://${NIEUW}.supabase.co/functions/v1/backup`, 'de cron belt meteen de backupfunctie van het nieuwe project, niet die van het oude');
+  const vergeten = await ochtend(B);
+  zeg(vergeten.length === 1 && /niet eens begonnen/.test(vergeten[0]), 'vergeet je die functie, dan komt daar de ochtend erna een mail over', vergeten.join('\n'));
+
+  // ---------- zonder ons script: alleen age, gunzip en psql (docs/plan-backup.md, 'Terugzetten zonder ons script') ----------
+  const C = await metMigraties(await nieuweDb(map)), d = new Decrypter(); d.addIdentity(geheim);
+  const los = gunzipSync(await d.decrypt(cloudflare.get(naam))), VOL = ['intern.woordfilter', 'public.app_vlaggen'], alVol = [];
+  for (const t of Object.keys(voor)) if (await een(C, `select count(*)::int from ${t}`)) alVol.push(t);
+  zeg(alVol.join() === VOL.join(), 'deze tabellen vullen de migraties zelf al: die moeten eerst leeg', `in de docs staat ${VOL.join(' en ')}, het zijn er nu: ${alVol.join(', ')}`);
+  await alsPsql(C, Buffer.concat([Buffer.from(`begin;\ntruncate ${VOL.join(', ')};\n`), los, Buffer.from('commit;\n')]));
+  zeg(!verschil(voor, await afdruk(C)), 'het bestand zelf is gewone SQL: ook zonder ons script komt alles precies gelijk terug', verschil(voor, await afdruk(C)));
 
   // ---------- 3. hetzelfde project, na schade ----------
   await A.exec(`delete from public.films where rating > 50; update public.profielen set weergavenaam = 'stuk'; delete from auth.users where email like 'mens1%';
@@ -177,10 +215,17 @@ try {
   const stuk = await afdruk(A), hoog = await teller(A);
   const fout = await script(A, ['alles', bestand], [geheim, HIER, 'iets anders']);
   zeg(fout.code === 1 && /niet de code/.test(fout.tekst) && !verschil(stuk, await afdruk(A)), 'de code van het project verkeerd overgetypt: er verandert niets', fout.tekst);
+  const verkeerd = await script(A, ['alles', bestand], LEEG);
+  zeg(verkeerd.code === 1 && /Deze kopie is van/.test(verkeerd.tekst) && !verschil(stuk, await afdruk(A)), 'een kopie van een ander project wordt geweigerd, en er verandert niets', verkeerd.tekst);
   const alles = await script(A, ['alles', bestand], ALLES), zonder = ['public.app_vlaggen'];
   zeg(alles.code === 0 && !verschil(await afdruk(B, zonder), await afdruk(A, zonder)), 'na schade alles terug: weer precies gelijk', alles.tekst + verschil(await afdruk(B, zonder), await afdruk(A, zonder)));
   zeg(await een(A, "select waarde from public.app_vlaggen where naam = 'proef'") === 'van nu', 'de vlaggen bleven zoals ze stonden (de noodknop dus ook)');
   zeg(hoog > await teller(B) && await teller(A) === hoog, 'een nieuw bericht krijgt nooit een nummer dat een telefoon al kent');
+  await A.exec('delete from auth.users');
+  const allesWeg = await script(A, ['nieuw', bestand], ALLES);
+  zeg(allesWeg.code === 1 && /maakte zelf al backups/.test(allesWeg.tekst), "zijn alle accounts weg, dan is het nog steeds geen nieuw project: 'nieuw' weigert", allesWeg.tekst);
+  const weer = await script(A, ['alles', bestand], ALLES);
+  zeg(weer.code === 0 && !/Neem dan 'nieuw'/.test(weer.tekst) && !verschil(await afdruk(B, zonder), await afdruk(A, zonder)), "'alles' zet ze gewoon terug", weer.tekst);
 
   // ---------- 4. een stukje terug ----------
   const lijsten = db => een(db, 'select count(*)::int from public.lijsten'), er = await lijsten(A);
@@ -192,7 +237,7 @@ try {
   zeg(await lijsten(A) === er, 'de lijsten van één persoon zijn terug');
   const dubbel = await script(A, ['ernaast', bestand], ALLES);
   zeg(dubbel.code === 1 && /Er staat al een kopie/.test(dubbel.tekst), 'er kan er maar één tegelijk naast staan', dubbel.tekst);
-  const weg = await script(A, ['weg'], [HIER, 'lokaal']);
+  const weg = await script(A, ['weg'], [HIER, PROJECT]);
   zeg(weg.code === 0 && await een(A, "select to_regnamespace('herstel') is null"), 'en weer weg', weg.tekst);
 
   // ---------- 5. kapot, nagemaakt of te oud ----------
@@ -203,7 +248,7 @@ try {
     const k = await script(A, ['alles', kapot], ALLES);
     zeg(k.code === 1 && /beschadigd/.test(k.tekst) && !verschil(nu, await afdruk(A)), `${wat} wordt geweigerd, en er verandert niets`, k.tekst);
   }
-  const ander = await script(A, ['alles', bestand], [await generateHybridIdentity(), HIER, 'lokaal']);
+  const ander = await script(A, ['alles', bestand], [await generateHybridIdentity(), HIER, PROJECT]);
   zeg(ander.code === 1 && /past niet/.test(ander.tekst), 'met een andere sleutel gaat hij niet open', ander.tekst);
   await A.exec("update intern.backups set sha256 = repeat('0', 64)");
   const vreemd = await script(A, ['alles', bestand], ALLES);
@@ -219,7 +264,7 @@ try {
   const kolom = await script(A, ['alles', bestand, '--toch'], ALLES);
   zeg(kolom.code === 1 && /public\.films\.fav/.test(kolom.tekst), 'een kolom die niet meer bestaat: geweigerd, met de naam erbij', kolom.tekst);
   const tekst = await script(A, ['ernaast', bestand, '--toch'], ALLES);
-  zeg(tekst.code === 0 && await een(A, 'select count(*)::int from herstel.public_films') === 6000, 'ernaast zetten lukt dan nog wel', tekst.tekst);
+  zeg(tekst.code === 0 && await een(A, "select (select count(*) from herstel.public_films) = (select (rijen ->> 'public.films')::int from intern.backups order by nacht limit 1)"), 'ernaast zetten lukt dan nog wel', tekst.tekst);
   await A.exec("update intern.backups set nacht = nacht - 1, begonnen_at = begonnen_at - interval '1 day'");
   const morgen = await nacht(A);
   zeg(morgen.nodig === true && await een(A, "select rijen ? 'public.recensies' from intern.backups order by nacht desc limit 1"), 'een nieuwe tabel gaat de nacht erna vanzelf mee', JSON.stringify(morgen));

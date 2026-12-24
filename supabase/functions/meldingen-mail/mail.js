@@ -11,7 +11,8 @@
 //   (meldingen_herinnering_claim): hooguit één per 23 uur, en nog niet gemailde meldingen gaan mee. Iemand anders die
 //   de functie zonder sessie aanroept, krijgt dus nooit meer mail de deur uit dan dat.
 // - Backup (migratie 34): diezelfde ochtendtaak mailt ook als er vannacht geen goede kopie van de server kwam, en één keer per maand dat alles goed
-//   gaat (backupmail.js). Ook hier beslist de database (backup_bericht_claim). De twee mails staan los van elkaar.
+//   gaat (backupmail.js). Ook hier beslist de database (backup_bericht_claim). De twee mails staan los van elkaar. Pas als de maildienst hem aanneemt,
+//   is een bericht over de backup klaar (backup_bericht_klaar): tot die tijd komt het elk uur van de ochtendtaak weer terug, en de dag erna ook.
 // - Het eigen adres (cfg.projectUrl, SUPABASE_URL) schrijft de functie één keer per instantie in de database
 //   (zet_project_url): zo weet de cron waarheen, zonder dat iemand per project iets invult.
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
@@ -112,10 +113,12 @@ async function overBackup({ admin, cfg, stuur }) {
   try {
     const { data: bericht, error } = await admin.rpc('backup_bericht_claim');
     if (error) { console.error('backup_bericht_claim:', error.message); return antwoord(500, { fout: 'mislukt' }) }
-    if (!bericht || await stuurMail(maakBackupMail(bericht, cfg.appNaam), cfg, stuur)) return null;
-    const terug = await admin.rpc('backup_bericht_vrijgeven', { soort: bericht.soort });   // dan probeert de ochtendtaak het een uur later nog eens
-    if (terug.error) console.error('backup_bericht_vrijgeven:', terug.error.message);
-    return antwoord(502, { fout: 'mail' });
+    if (!bericht) return null;
+    if (!await stuurMail(maakBackupMail(bericht, cfg.appNaam), cfg, stuur)) return antwoord(502, { fout: 'mail' });
+    const klaar = await admin.rpc('backup_bericht_klaar', { soort: bericht.soort, nacht: bericht.nacht });
+    if (!klaar.error) return null;
+    console.error('backup_bericht_klaar:', klaar.error.message);
+    return antwoord(500, { fout: 'mislukt' });
   } catch (e) { console.error('backupmail:', e && e.message); return antwoord(500, { fout: 'mislukt' }) }
 }
 

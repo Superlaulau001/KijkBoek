@@ -1,10 +1,10 @@
 // De vorm van de server-backup (docs/plan-backup.md): welke tabellen erin gaan, hoe het bestand eruitziet, en hoe je het weer leest.
 // Schrijven doet de Edge Function backup, lezen doet tools/backup-terug.mjs. Los van Deno en van elk pakket, dus in Node te testen.
 //
-// Het is gewone SQL met COPY-blokken, zoals pg_dump --data-only hem maakt. Terugzetten kan dus ook zonder onze code, met psql. Er staat
-// niets in dat iets wist: in een database waar al iets staat, stopt hij met een fout.
+// Het is gewone SQL met COPY-blokken, zoals pg_dump --data-only hem maakt. Terugzetten kan dus ook zonder onze code, met psql (hoe: docs/plan-backup.md).
+// Er staat niets in dat iets wist: in een database waar al iets staat, stopt hij met een fout.
 //
-//   -- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
+//   -- Fillem-backup vorm 1, project abcdefghijklmnopqrst, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
 //   -- rijen {"auth.users":12,"public.films":3400}
 //   SET …                                                        (VOORAF)
 //   COPY "public"."films" ("id", "user_id") FROM stdin;
@@ -24,7 +24,8 @@ export const NIET = {
   'public.tmdb_teller': 'teller van vandaag',
   'intern.verzoek_teller': 'teller van vandaag',
   'intern.groep_teller': 'teller van vandaag',
-  'intern.instellingen': 'het adres van dit project: een nieuw project zou anders het oude bellen (de functies vullen het zelf in)',
+  'intern.instellingen': 'het adres van dit project: een nieuw project zou anders het oude bellen (het terugzetscript vult het nieuwe in)',
+  'intern.mail_stand': 'waarover dit project al mailde: een nieuw project zou anders denken dat de mail van deze maand al weg is',
   'intern.backups': 'de lijst van gemaakte kopieën hoort bij het project zelf'
 };
 /** Van Supabase zelf alleen wat bij een account hoort en blijft: de accounts, hoe je inlogt, en inloggen in twee stappen. Niet wie er is ingelogd. */
@@ -33,10 +34,16 @@ export const AUTH = ['users', 'identities', 'mfa_factors', 'mfa_recovery_code_se
 /** Een fout waarvan de tekst in het logboek mag: er staan nooit gegevens van mensen in. */
 export class BackupFout extends Error {}
 export const citeer = naam => '"' + naam.replaceAll('"', '""') + '"';
-const heet = r => `${r.s}.${r.t}`, plek = r => `${citeer(r.s)}.${citeer(r.t)}`;
+const heet = r => `${r.s}.${r.t}`;
+export const plek = r => `${citeer(r.s)}.${citeer(r.t)}`;
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
 const inLijst = namen => namen.map(n => `'${n}'`).join(', ');
+const VAN = `from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where c.relkind = 'r' and (n.nspname in (${inLijst(SCHEMAS)}) or (n.nspname = 'auth' and c.relname in (${inLijst(AUTH)})))
+  order by n.nspname, c.relname`;
+/** Welke tabellen er zijn: die houdt pakketten.js vast, nog vóór de momentopname. */
+export const WELKE = `select n.nspname::text as s, c.relname::text as t ${VAN}`;
 // Kolommen die de database zelf uitrekent (attgenerated) kun je niet invullen, dus die gaan niet mee. bladen: zoveel bladzijden heeft de tabel op
 // de schijf van de database; bytes: hoe groot hij is, met alles wat er los bij bewaard wordt.
 const TABELLEN = `select n.nspname::text as s, c.relname::text as t,
@@ -44,10 +51,7 @@ const TABELLEN = `select n.nspname::text as s, c.relname::text as t,
       from pg_catalog.pg_attribute a join pg_catalog.pg_type y on y.oid = a.atttypid
       where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped and a.attgenerated = '') as kolommen,
     (pg_catalog.pg_relation_size(c.oid) / pg_catalog.current_setting('block_size')::int)::text as bladen, pg_catalog.pg_table_size(c.oid)::text as bytes
-  from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-  where c.relkind = 'r'
-    and (n.nspname in (${inLijst(SCHEMAS)}) or (n.nspname = 'auth' and c.relname in (${inLijst(AUTH)})))
-  order by n.nspname, c.relname`;
+  ${VAN}`;
 const TELLERS = `select schemaname::text as s, sequencename::text as t, last_value::text as waarde from pg_catalog.pg_sequences
   where schemaname in (${inLijst(SCHEMAS)}) and last_value is not null order by 1, 2`;
 // now() is het begin van de transactie, net vóór de momentopname: alles van vóór die tijd zit er dus in. Bij het terugzetten heb je hem nodig.
@@ -67,26 +71,33 @@ const veld = ({ naam, type }) => {
   const k = citeer(naam);
   if (KAAL.includes(type)) return `coalesce(${k}::text, '\\N')`;
   if (type === 'bool') return `coalesce(pg_catalog.left(${k}::text, 1), '\\N')`;
-  return `case when ${k} is null then '\\N' else pg_catalog.replace(pg_catalog.replace(pg_catalog.replace(pg_catalog.replace(`
+  // 'is not distinct from null' en niet 'is null': die laatste is ook waar voor een samengestelde waarde met alleen lege velden
+  return `case when ${k} is not distinct from null then '\\N' else pg_catalog.replace(pg_catalog.replace(pg_catalog.replace(pg_catalog.replace(`
     + `pg_catalog.format('%s', ${k}), '\\', '\\\\'), E'\\n', '\\n'), E'\\r', '\\r'), E'\\t', '\\t') end`;
 };
 const brok = (r, van, tot) => `select coalesce(pg_catalog.string_agg(${r.kolommen.map(veld).join(" || E'\\t' || ")} || E'\\n', ''), '') as regels
   from ${plek(r)} where ctid >= '(${van},0)' and ctid < '(${tot},0)'`;
 
+const PROJECT = '[a-z0-9]{1,40}';
 /**
- * De hele kopie, stuk voor stuk. db.rijen(sql) → rijen, alles binnen dezelfde momentopname.
- * info krijgt: migratie, gemaakt (de tijd, UTC) en rijen (per tabel het aantal).
+ * De hele kopie, stuk voor stuk. db.rijen(sql) → rijen, alles binnen dezelfde momentopname; db.vast: de tabellen die worden vastgehouden.
+ * project: de code van het Supabase-project. info krijgt: migratie, gemaakt (de tijd, UTC), rijen (per tabel het aantal) en films (zonder de verwijderde).
  */
-export async function* kopie(db, info = {}) {
+export async function* kopie(db, project, info = {}) {
+  if (!new RegExp(`^${PROJECT}$`).test(project ?? '')) throw new BackupFout('de code van het project klopt niet');
   const tabellen = (await db.rijen(TABELLEN)).filter(r => !NIET[heet(r)]).map(r => ({ ...r, kolommen: JSON.parse(r.kolommen) }));
   if (!tabellen.some(r => heet(r) === 'auth.users') || !tabellen.some(r => heet(r) === 'public.films')) throw new BackupFout('de tabellen met accounts en films zijn er niet');
+  const los = tabellen.find(r => !db.vast.includes(plek(r)));
+  if (los) throw new BackupFout(`${heet(los)} kwam er net bij`);   // tussen het opzoeken van de tabellen en de momentopname
   Object.assign(info, (await db.rijen(STAND))[0]);
   if (!/^\d{14}$/.test(info.migratie || '')) throw new BackupFout('de laatste migratie is niet bekend');
-  const [aantal] = await db.rijen(`select ${tabellen.map((r, i) => `(select pg_catalog.count(*) from ${plek(r)})::text as n${i}`).join(', ')}`);
+  const [aantal] = await db.rijen(`select ${tabellen.map((r, i) => `(select pg_catalog.count(*) from ${plek(r)})::text as n${i}`).join(', ')},
+    (select pg_catalog.count(*) from public.films where deleted_at is null)::text as films`);
   info.rijen = Object.fromEntries(tabellen.map((r, i) => [heet(r), Number(aantal['n' + i])]));
+  info.films = Number(aantal.films);
 
   const som = createHash('sha256'), uit = x => { const b = typeof x === 'string' ? Buffer.from(x) : x; som.update(b); return b };
-  yield uit([`-- Fillem-backup vorm ${VORM}, migratie ${info.migratie}, gemaakt ${info.gemaakt}`, `-- rijen ${JSON.stringify(info.rijen)}`, ...VOORAF, '', ''].join('\n'));
+  yield uit([`-- Fillem-backup vorm ${VORM}, project ${project}, migratie ${info.migratie}, gemaakt ${info.gemaakt}`, `-- rijen ${JSON.stringify(info.rijen)}`, ...VOORAF, '', ''].join('\n'));
   for (const r of tabellen) {
     yield uit(`COPY ${plek(r)} (${r.kolommen.map(k => citeer(k.naam)).join(', ')}) FROM stdin;\n`);
     const bladen = Number(r.bladen), per = Math.max(1, Math.floor(bladen * BROK / Math.max(1, Number(r.bytes))));
@@ -108,7 +119,7 @@ const SLOT = '-- einde '.length + 64 + 1;
 /**
  * Een kopie lezen en helemaal nakijken, nog vóór er iets in een database gebeurt. Streng: iedereen met de openbare sleutel kan een bestand maken
  * dat opengaat, dus alles wat hier niet herkend wordt, is een fout. Wie terugzet, bouwt de SQL zelf opnieuw op uit wat hier uitkomt.
- * → {migratie, gemaakt, rijen, blokken: [{s, t, kolommen: ['id'], van, tot}], tellers: [{s, t, waarde}]}; van en tot: waar de rijen staan in buf.
+ * → {project, migratie, gemaakt, rijen, blokken: [{s, t, kolommen: ['id'], van, tot}], tellers: [{s, t, waarde}]}; van en tot: waar de rijen staan in buf.
  */
 export function lees(buf) {
   const slot = /^-- einde ([0-9a-f]{64})\n$/.exec(buf.subarray(-SLOT).toString('latin1'));
@@ -125,12 +136,12 @@ export function lees(buf) {
   const kop = /^-- Fillem-backup vorm (\d+), (.*)$/.exec(regel());
   if (!kop) throw new BackupFout('dit is geen backup van Fillem');
   if (Number(kop[1]) !== VORM) throw new BackupFout(`deze kopie heeft vorm ${kop[1]}, dit script kent alleen vorm ${VORM}: neem het script uit git van de dag van de kopie`);
-  const stand = /^migratie (\d{14}), gemaakt (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$/.exec(kop[2]);
+  const stand = new RegExp(`^project (${PROJECT}), migratie (\\d{14}), gemaakt (\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ)$`).exec(kop[2]);
   if (!stand) throw raar();
   const telling = /^-- rijen (\{.*\})$/.exec(regel());
   let geteld;
   try { geteld = JSON.parse(telling[1]) } catch { throw raar() }
-  const uit = { migratie: stand[1], gemaakt: stand[2], rijen: {}, blokken: [], tellers: [] }, gezien = new Set();
+  const uit = { project: stand[1], migratie: stand[2], gemaakt: stand[3], rijen: {}, blokken: [], tellers: [] }, gezien = new Set();
   for (const v of VOORAF) if (regel() !== v) throw raar();
 
   while (p < eind) {

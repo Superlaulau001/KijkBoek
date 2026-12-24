@@ -11,6 +11,10 @@ const VLAGGEN = 'public.app_vlaggen';
 /** Bestaat het project nog, dan blijven de vlaggen zoals ze nu staan: anders gaat de noodknop halverwege uit. */
 const teVervangen = (stand, k) => k.blokken.filter(b => stand === 'nieuw' || heet(b) !== VLAGGEN);
 
+const PROJECTEN = { ozdkidllkamoddzpiedu: 'het testproject', ksqfctahbxokhbykkuwu: 'HET ECHTE PROJECT', lokaal: 'een database op deze Mac' };
+/** Een project in gewone woorden, met zijn code erachter. */
+export const project = ref => `${PROJECTEN[ref] || 'een project dat ik niet ken'} (${ref})`;
+
 /** De verbinding zoals het dashboard hem geeft. → {adres (zonder wachtwoord), ref, metWachtwoord} of {fout} */
 export function verbinding(tekst) {
   let u;
@@ -19,7 +23,7 @@ export function verbinding(tekst) {
   const lokaal = ['localhost', '127.0.0.1'].includes(u.hostname);
   const ref = lokaal ? 'lokaal' : /^postgres\.([a-z]{20})$/.exec(u.username)?.[1] || /^db\.([a-z]{20})\.supabase\.co$/.exec(u.hostname)?.[1];
   if (!ref) return { fout: 'Ik zie niet van welk project dit is. Neem in het dashboard: Connect, en dan Session pooler.' };
-  const metWachtwoord = !['', '[YOUR-PASSWORD]'].includes(decodeURIComponent(u.password));
+  const metWachtwoord = !['', '[YOUR-PASSWORD]', '%5BYOUR-PASSWORD%5D'].includes(u.password);   // zoals het er staat: in een wachtwoord mag een los % zitten
   return { adres: `postgresql://${u.username}@${u.host}${u.pathname || '/postgres'}?sslmode=${lokaal ? 'prefer' : 'require'}`, ref, metWachtwoord };
 }
 
@@ -52,22 +56,23 @@ end`;
 }
 
 /**
- * Mag dit, en wat moet Laurens eerst weten? server: de uitkomst van sqlKijk; migraties: alle nummers in supabase/migrations. → {nee: [], letOp: []}
- * Staat er iets in nee, dan gaat het niet door.
+ * Mag dit, en wat moet Laurens eerst weten? server: de uitkomst van sqlKijk; ref: de code van het project; migraties: alle nummers in
+ * supabase/migrations. → {nee: [], letOp: []}. Staat er iets in nee, dan gaat het niet door.
  */
-export function oordeel(stand, k, server, { migraties = [], toch = false } = {}) {
-  const nee = [], letOp = [];
-  if (server.kopieen && !server.bekend) {
-    (toch ? letOp : nee).push('Dit bestand staat niet in de lijst met kopieën van deze server. Is het wel van dit project, en is het niet door een ander neergezet?'
-      + (toch ? '' : ' Weet je het zeker, zet er dan --toch achter.'));
-  } else if (!server.kopieen) letOp.push('Deze server heeft geen lijst met kopieën. Kijk dus zelf goed of dit het bestand is dat je bedoelt.');
+export function oordeel(stand, k, server, { ref, migraties = [], toch = false }) {
+  const nee = [], letOp = [], tenzij = tekst => { if (toch) letOp.push(tekst); else nee.push(`${tekst} Weet je het zeker, zet er dan --toch achter.`) };
+  if (stand !== 'nieuw' && ref !== 'lokaal' && k.project !== ref) tenzij(`Deze kopie is van ${project(k.project)}, en dit is ${project(ref)}.`);
+  else if (server.kopieen && !server.bekend && stand !== 'nieuw') tenzij('Dit bestand staat niet in de lijst met kopieën van deze server. Is het niet door een ander neergezet?');
+  // Iedereen met de openbare sleutel kan een bestand maken dat opengaat, ook met een oude tijd erin. De tijd bij Cloudflare kan niemand kiezen.
+  else if (!server.kopieen) letOp.push("Deze server heeft geen lijst met kopieën. Kijk daarom bij Cloudflare wanneer dit bestand is neergezet: dat hoort een paar minuten na 'Gemaakt' te zijn. Is het later, gebruik het dan niet, want dan kan een ander het gemaakt hebben.");
   if (stand === 'ernaast') {
     if (server.herstel) nee.push('Er staat al een kopie naast de echte tabellen. Haal die eerst weg met: node tools/backup-terug.mjs weg');
     return { nee, letOp };
   }
 
   if (stand === 'nieuw' && server.accounts) nee.push(`Er staan al ${server.accounts} accounts op deze server, dus dit is geen nieuw project. Neem 'alles' in plaats van 'nieuw'.`);
-  if (stand === 'alles' && !server.accounts) letOp.push("Er staan geen accounts op deze server. Is dit een nieuw project? Neem dan 'nieuw' in plaats van 'alles': dan komen ook de vlaggen mee.");
+  else if (stand === 'nieuw' && server.kopieen) nee.push("Deze server maakte zelf al backups, dus dit is geen nieuw project, ook al staan er geen accounts op. Neem 'alles' in plaats van 'nieuw': dan blijft de noodknop zoals hij staat.");
+  if (stand === 'alles' && !server.accounts && !server.kopieen) letOp.push("Er staan geen accounts op deze server. Is dit een nieuw project? Neem dan 'nieuw' in plaats van 'alles': dan komen ook de vlaggen mee.");
   if (!server.migratie) nee.push('Deze server heeft nog geen tabellen van Fillem. Zet eerst de migraties erop (npx supabase db push).');
   else if (server.migratie < k.migratie) nee.push(`Deze server loopt achter: zijn laatste migratie is ${server.migratie}, die van de kopie ${k.migratie}. Zet eerst de migraties erop (npx supabase db push).`);
   else {
@@ -103,13 +108,21 @@ ${tellers.map(t => `  perform pg_catalog.setval(${lit(plek(t))}, greatest(${BigI
 end`)};\ncommit;\n`;
 
 /**
- * Alles vervangen door wat er in de kopie staat. stand: 'alles' (het project bestaat nog; de vlaggen blijven) of 'nieuw' (een leeg project). → stukken SQL
+ * Een nieuw project weet zijn eigen adres nog niet, en dan belt de cron niemand: geen backups, en geen herinneringen. De regel in intern.backups zegt dat er
+ * vanaf nu elke nacht een kopie hoort te komen. Vergeet je de functie backup of een geheim, dan komt daar de ochtend erna een mail over.
+ */
+const eersteDag = ref => `select public.zet_project_url('https://${ref}.supabase.co');
+insert into intern.backups (nacht, begonnen_at, fout) values (intern.backup_nacht() - 1, pg_catalog.now() - interval '1 day', 'nieuw');\n`;
+
+/**
+ * Alles vervangen door wat er in de kopie staat. stand: 'alles' (het project bestaat nog; de vlaggen blijven) of 'nieuw' (een leeg project). ref: de code
+ * van dit project. → stukken SQL
  * Een teller gaat nooit terug: krijgt een nieuw bericht een nummer dat een telefoon al kent, dan ziet die telefoon het bericht niet.
  */
-export function sqlVervang(stand, k, buf) {
+export function sqlVervang(stand, k, buf, ref) {
   const er = teVervangen(stand, k);
-  return [BEGIN, 'set local session_replication_role = replica;\n', `truncate ${er.map(plek).join(', ')} cascade;\n`,
-    ...er.flatMap(b => vul(plek(b), b, buf)), slot(er.map(b => [plek(b), heet(b), k.rijen[heet(b)]]), k.tellers)];
+  return [BEGIN, 'set local session_replication_role = replica;\n', `truncate ${er.map(plek).join(', ')} cascade;\n`, ...er.flatMap(b => vul(plek(b), b, buf)),
+    ...(stand === 'nieuw' && ref !== 'lokaal' ? [eersteDag(ref)] : []), slot(er.map(b => [plek(b), heet(b), k.rijen[heet(b)]]), k.tellers)];
 }
 
 /**
