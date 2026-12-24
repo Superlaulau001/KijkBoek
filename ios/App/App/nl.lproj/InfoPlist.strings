@@ -1,1 +1,2 @@
 NSPhotoLibraryAddUsageDescription = "Fillem bewaart een afbeelding alleen in Foto's als jij dat kiest.";
+NSCameraUsageDescription = "Fillem gebruikt de camera alleen als jij een foto maakt.";

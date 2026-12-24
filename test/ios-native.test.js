@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MIN_IOS, SPOEL, FOTOS, achtergrondUit, opstartscherm, plistTaal, pasConfigAan, pasPlistAan, pasProjectAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
+import { MIN_IOS, SPOEL, FOTOS, CAMERA, achtergrondUit, opstartscherm, plistTaal, pasConfigAan, pasPlistAan, pasProjectAan, huidigBuild, kiesBuild, telCommits } from '../tools/ios-native.mjs';
 import { isNative } from '../src/core/platform.js';
 import { APP_NAME } from '../src/app.config.js';
 
@@ -40,6 +40,7 @@ test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien v
   assert.match(een, /<key>UIRequiredDeviceCapabilities<\/key>\s*<array>\s*<string>arm64<\/string>\s*<\/array>/);
   assert.doesNotMatch(een, /armv7/);
   assert.match(een, /<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>Film &amp; Zo bewaart een afbeelding alleen in Foto's als jij dat kiest\.<\/string>/, "anders sluit iOS de app bij 'Bewaar in Foto's'");
+  assert.match(een, /<key>NSCameraUsageDescription<\/key>\s*<string>Film &amp; Zo gebruikt de camera alleen als jij een foto maakt\.<\/string>/, "anders sluit iOS de app bij 'Maak foto'");
   assert.match(een, /<key>UIStatusBarStyle<\/key>\s*<string>UIStatusBarStyleLightContent<\/string>/);
   assert.match(een, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'de app gebruikt alleen gewone https; zonder deze regel vraagt Apple het bij elke upload');
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);
@@ -87,7 +88,7 @@ test('het iOS-project in git volgt APP_NAME en tokens.css', () => {
     assert.equal(lees(`ios/App/App/${taal}.lproj/InfoPlist.strings`), plistTaal(APP_NAME, taal), 'draai: node tools/ios-native.mjs');
     assert.ok(pbx.includes(`path = ${taal}.lproj/InfoPlist.strings;`) && pbx.includes('/* InfoPlist.strings in Resources */,'), taal + ': moet mee in de app, anders vraagt iOS altijd in het Nederlands');
   }
-  assert.notEqual(FOTOS.nl('X'), FOTOS.en('X'));
+  assert.notEqual(FOTOS.nl('X'), FOTOS.en('X')); assert.notEqual(CAMERA.nl('X'), CAMERA.en('X')); assert.match(plistTaal('X', 'en'), /NSCameraUsageDescription = "X only uses the camera/);
   assert.deepEqual([...new Set(pbx.match(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g))], [`IPHONEOS_DEPLOYMENT_TARGET = ${MIN_IOS};`], 'draai: node tools/ios-native.mjs');
   for (const n of SPOEL.schalen) {
     const naam = `Spoel@${n}x.png`, png = bytes('ios/App/App/' + naam);

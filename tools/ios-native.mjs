@@ -49,13 +49,20 @@ export const FOTOS = {
   nl: naam => `${naam} bewaart een afbeelding alleen in Foto's als jij dat kiest.`,
   en: naam => `${naam} only saves an image to Photos when you choose to.`,
 };
+/** Waarom de app bij je camera wil: alleen als je zelf 'Maak foto' kiest, bij een maker op Ontdek (features/makers). */
+export const CAMERA = {
+  nl: naam => `${naam} gebruikt de camera alleen als jij een foto maakt.`,
+  en: naam => `${naam} only uses the camera when you take a photo.`,
+};
 /** De inhoud van <taal>.lproj/InfoPlist.strings. */
-export const plistTaal = (naam, taal) => `NSPhotoLibraryAddUsageDescription = ${JSON.stringify(FOTOS[taal](naam))};\n`;
+export const plistTaal = (naam, taal) => `NSPhotoLibraryAddUsageDescription = ${JSON.stringify(FOTOS[taal](naam))};\nNSCameraUsageDescription = ${JSON.stringify(CAMERA[taal](naam))};\n`;
 
 export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'CFBundleDisplayName', `<string>${esc(naam)}</string>`);
   // Zonder deze zin sluit iOS de app af bij 'Bewaar in Foto's' (lang drukken op een affiche), en staat 'Bewaar afbeelding' niet in het deelmenu
   xml = sleutel(xml, 'NSPhotoLibraryAddUsageDescription', `<string>${esc(FOTOS.nl(naam))}</string>`);
+  // En zonder deze sluit iOS de app zodra je bij het kiezen van een foto 'Maak foto' aantikt
+  xml = sleutel(xml, 'NSCameraUsageDescription', `<string>${esc(CAMERA.nl(naam))}</string>`);
   xml = sleutel(xml, 'UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');   // op het opstartscherm; daarna: plugins in pasConfigAan
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
   // Verklaring aan Apple (akkoord van Laurens, 24 december 2026): alleen gewone https, geen eigen versleuteling. Komt die er ooit bij, dan moet dit weg
