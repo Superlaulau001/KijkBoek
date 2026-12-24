@@ -18,16 +18,17 @@ const EERSTE = { nakijken: 10, uitslag: 5 };
 const getal = n => n.toLocaleString(locale()), seconden = ms => (ms / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // ---------- de spelers ----------
-/** 'Hoeveel goed, hoe snel, en hoe vaak uit de app' in één regel. */
+/** 'Hoeveel goed, hoe snel, en hoe vaak uit de app' in één regel. De tijd telt alleen de goede antwoorden. */
 function hoeGing(s) {
   if (s.uitgesloten) return tk('speler.uit'); if (s.geschorst) return tk('speler.geschorst'); if (!s.gespeeld) return tk('speler.niet');
-  return [tk('speler.goed', { n: s.goed, s: seconden(s.ms) }), s.weg ? tk('speler.weg', { n: s.weg }) : ''].filter(Boolean).join(', ');
+  const goed = s.goed ? tk('speler.goed', { n: s.goed, s: seconden(s.ms) }) : tk('speler.nul');
+  return goed + (s.weg ? ', ' + tk('speler.weg', { n: s.weg }) : '');
 }
 /** Eén speler. voor = de quiz is nog niet geweest: dan staat er alleen een naam. */
 const spelerRij = (id, voor) => s => {
   const uit = s.uitgesloten || s.geschorst, nr = voor ? '' : `<span class="qbnr">${s.plek ?? ''}</span>`, hoe = voor && !uit ? '' : `<small>${hoeGing(s)}</small>`;
   return `<button class="qbrij${uit ? ' uit' : ''}" ${attr('qb-speler', id + '/' + s.gebruikersnaam)}>${nr}<span class="qbwat"><b>${naamVan(s)}</b>${hoe}</span>
-    ${s.plek ? `<span class="qbhoe">${getal(s.punten)}</span>` : ''}</button>`;
+    ${s.plek ? `<span class="qbhoe">${getal(s.punten)}</span>` : ''}${svg('chev', 2.2)}</button>`;
 };
 /** De eerste n spelers, met een knop naar iedereen. */
 function standDeel(heel, kop, n) {
@@ -50,11 +51,11 @@ const vraagRij = q => v => {
   const deel = v.gespeeld ? Math.round(100 * v.goedDoor / v.gespeeld) : 0, antwoord = v.geschrapt ? tk('vraag.geschrapt') : esc(v.antwoorden[v.goed - 1]);
   return `<button class="qbrij qbna${v.geschrapt ? ' uit' : ''}" ${attr('qb-nakijk', q.id + '/' + v.nr)}><span class="qbnr">${v.nr}</span>
     <span class="qbwat"><b>${esc(v.vraag)}</b><small>${antwoord}</small>${verdacht(v) ? `<small class="qblet">${tk('vraag.verdacht')}</small>` : ''}
-    <i class="qbstaaf" style="--deel:${deel}%"></i></span><span class="qbhoe">${tk('rij.van', { n: v.goedDoor, max: v.gespeeld })}</span></button>`;
+    <span class="qbdeel"><i style="--deel:${deel}%"></i><span>${tk('hadGoed', { n: v.goedDoor, max: v.gespeeld })}</span></span></span>${svg('chev', 2.2)}</button>`;
 };
 /** Na de quiz, tot de uitslag: de voorlopige stand en alle vragen. */
 export function nakijkDeel(heel) {
-  return standDeel(heel, tk('voorlopig'), EERSTE.nakijken) + sectieKop(tk('rij.vragen'), `<span>${tk('hadGoed')}</span>`) + heel.vragen.map(vraagRij(heel.week)).join('');
+  return standDeel(heel, tk('voorlopig'), EERSTE.nakijken) + sectieKop(tk('rij.vragen')) + heel.vragen.map(vraagRij(heel.week)).join('');
 }
 /** Na de uitslag, onder de prijs. */
 export function uitslagDeel(d, heel) {
@@ -73,7 +74,7 @@ function cijfers(s) {
     [tk('speler.tijd'), tk('speler.sec', { s: seconden(s.ms) })], [tk('speler.wegKop'), tk('speler.keer', { n: s.weg })]
   ];
 }
-/** Uitsluiten vraagt eerst waarom, want diegene krijgt dat te lezen. wint = dit is wie nu de kaartjes heeft. */
+/** Uitsluiten vraagt eerst waarom, want diegene krijgt dat te lezen. wint = de kaartjes zijn nu voor diegene, en nog niet verstuurd. */
 function uitsluitDeel(d, s, mis, wint) {
   if (!d.uit) return mis + knopTekst(d, tk('speler.uitsluiten'), 'qbUitsluiten', 'dng');
   const uitleg = tk('speler.leest', { naam: hoofd(naamVan(s)) }) + (wint ? ' ' + tk('speler.winnaar') : '');
@@ -84,7 +85,7 @@ function uitsluitDeel(d, s, mis, wint) {
 /** Venster 'qbSpeler'. desc: {id, naam, uit: het vak voor de reden staat open, tekst, bezig, fout}. */
 export function drawSpeler(d) {
   const heel = heleWeek(d.id), s = heel?.spelers.find(x => x.gebruikersnaam === d.naam); if (!s) return openSheet(`<h3>${tk('speler.weg0')}</h3>`);
-  const wint = heel.week.uitslag && huidigePrijs(heel)?.gebruikersnaam === s.gebruikersnaam;
+  const p = huidigePrijs(heel), wint = p?.gebruikersnaam === s.gebruikersnaam && p.stand !== 'gestuurd';
   const mis = foutRegel(d.fout, f => (SPELER_FOUT[f] ? tk(SPELER_FOUT[f]) : foutTekst(f)));
   const terug = `<p class="small">${tk('speler.reden')} ${esc(s.uitgesloten)}</p>${mis}${knopTekst(d, tk('speler.terug'), 'qbTerugzetten', '')}`;
   openSheet(`<h3>${naamVan(s)}</h3>${s.weergavenaam ? `<p class="small">@${esc(s.gebruikersnaam)}</p>` : ''}

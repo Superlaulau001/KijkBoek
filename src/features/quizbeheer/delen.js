@@ -8,6 +8,8 @@ import { zelfdeTijd } from './tijd.js';
 /** Het belangrijkste, bovenaan: wat er aan de hand is, en de ene knop die je het liefst gebruikt. */
 export const kopDeel = ({ kop, zin = '', knop = '' }) => `<div class="qbkop"><h2>${kop}</h2>${zin ? `<p>${zin}</p>` : ''}${knop}</div>`;
 export const foutRegel = (fout, tekst = foutTekst) => (fout ? `<p class="poort-fout" role="alert">${tekst(fout)}</p>` : '');
+/** Iets bijwerken lukte niet, maar wat er stond staat er nog: de fout, met 'Opnieuw' ernaast. */
+export const misRegel = (fout, act) => `<div class="qbmislukt">${foutRegel(fout)}<button class="linkbtn" data-act="${act}">${tk('opnieuw')}</button></div>`;
 /** De fout van een knop, op de plek van die knop. namen = de knoppen die daar staan (doe in doen.js). */
 export const foutVan = (d, ...namen) => (namen.includes(d.foutBij) ? foutRegel(d.fout) : '');
 /** Laden, of waarom dat niet lukte. */

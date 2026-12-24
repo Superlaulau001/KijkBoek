@@ -18,7 +18,7 @@
     "overgeslagen": "Je slaat deze week over", "nietDoor": "Deze quiz gaat niet door", "gewonnen": "{naam} heeft gewonnen", "wacht": "Wachten op de winnaar", "tot": "Het invulkaartje staat open tot {tot}.", "daarna": "Daarna kun je de kaartjes doorgeven.",
     "gestuurd": "{naam} heeft de kaartjes", "stil": "{naam} reageerde niet op tijd", "geenWinnaar": "Er is geen winnaar", "geenPunten": "Niemand haalde punten.", "geenWeek": "Er staat geen week klaar", "vanzelf": "Er komt vanzelf een nieuwe bij."
   },
-  "reden": { "te-weinig": "Er waren te weinig aanmeldingen.", "geen-vragen": "De 15 vragen stonden niet op tijd klaar.", "zelf": "Je hebt hem afgezegd.", "overslaan": "Je slaat deze week over." },
+  "reden": { "te-weinig": "Er waren te weinig aanmeldingen.", "maar": { "one": "Er was maar 1 aanmelding.", "other": "Er waren maar {n} aanmeldingen." }, "geen": "Niemand meldde zich aan.", "geen-vragen": "De 15 vragen stonden niet op tijd klaar.", "zelf": "Je hebt hem afgezegd.", "overslaan": "Je slaat deze week over." },
   "kort": {
     "overgeslagen": "Overgeslagen", "afgezegd": "Ging niet door", "klaar": "Klaar", "niets": "Nog niets", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 vraag", "other": "{n} vragen" },
     "gespeeld": "Gespeeld", "wacht": "Wacht op de winnaar", "kopen": "Kaartjes kopen", "door": "Kaartjes doorgeven", "gestuurd": "Kaartjes verstuurd", "stil": "Winnaar reageerde niet", "geenWinnaar": "Geen winnaar"
@@ -41,22 +41,24 @@
     "dan": "De uitslag komt dan {uitslag}, en de groep gaat {dicht} dicht.", "merken": "De spelers krijgen geen bericht. In de app staat meteen de nieuwe tijd.", "opnieuw": "De quiz was al begonnen: alle antwoorden gaan weg en iedereen begint opnieuw. De spelers krijgen geen bericht.",
     "mis": { "voorbij": "Dat moment is al geweest.", "dicht": "Dan kan iedereen zich nog aanmelden. Kies een moment na {tot}.", "films": "Dan weten de spelers de films nog niet. Kies een moment na {tot}.", "vragen": "Een uur vóór de start moeten de 15 vragen klaarstaan. Kies een later moment, of zet ze eerst klaar.", "botst": "Dan zit de {week} in de weg. Er kan maar één quiz tegelijk open zijn." }
   },
-  "voorlopig": "Voorlopige stand", "punten": "punten", "hadGoed": "had hem goed", "alleSpelers": "Toon alle {n} spelers", "mensen": { "one": "1 aanmelding", "other": "{n} aanmeldingen" }, "spelers": { "one": "1 speler", "other": "{n} spelers" },
+  "voorlopig": "Voorlopige stand", "punten": "punten", "hadGoed": "{n} van {max} goed", "alleSpelers": "Toon alle {n} spelers", "mensen": { "one": "1 aanmelding", "other": "{n} aanmeldingen" }, "spelers": { "one": "1 speler", "other": "{n} spelers" },
   "speler": {
-    "uit": "Uitgesloten", "geschorst": "Geschorst, doet niet mee", "niet": "Speelde niet mee", "goed": "{n} goed in {s} seconden", "weg": { "one": "1 keer uit de app", "other": "{n} keer uit de app" }, "wegna": "Een maand na de quiz zijn alle namen gewist.",
+    "uit": "Uitgesloten", "geschorst": "Geschorst, doet niet mee", "niet": "Speelde niet mee", "goed": "{n} goed in {s} seconden", "nul": "Niets goed", "weg": { "one": "1 keer uit de app", "other": "{n} keer uit de app" }, "wegna": "Een maand na de quiz zijn alle namen gewist.",
     "plek": "Plek", "goedKop": "Goed", "tijd": "Tijd", "sec": "{s} seconden", "wegKop": "Uit de app", "keer": "{n} keer", "waarom": "Waarom?", "voorbeeld": "Bijvoorbeeld: je speelde met twee accounts.", "leest": "{naam} krijgt dit te lezen.",
-    "uitsluiten": "Uitsluiten", "sluit": "Sluit {naam} uit", "terug": "Toch weer laten meedoen", "reden": "Uitgesloten, met deze reden:", "winnaar": "{naam} heeft gewonnen. Daarna kunnen de kaartjes naar de volgende.", "nietTerug": "Terug kan niet meer: de uitslag staat vast.", "leeg": "Schrijf eerst waarom.", "geen": "Er heeft zich nog niemand opgegeven.", "weg0": "Deze speler doet niet meer mee."
+    "uitsluiten": "Uitsluiten", "sluit": "Sluit {naam} uit", "terug": "Toch weer laten meedoen", "reden": "Uitgesloten, met deze reden:", "winnaar": "Daarna kunnen de kaartjes naar de volgende.", "nietTerug": "Terug kan niet meer: de uitslag staat vast.", "leeg": "Schrijf eerst waarom.", "geen": "Er heeft zich nog niemand opgegeven.", "weg0": "Deze speler doet niet meer mee."
   },
   "vraag": {
     "kop": "Vraag {n}", "vraag": "Vraag", "antwoorden": "Antwoorden", "antwoord": "Antwoord {letter}", "goedIs": "Antwoord {letter} is het goede", "tik": "Tik op de letter van het goede antwoord. Elke speler ziet een eigen volgorde.", "isGoed": "Dit is het goede antwoord.",
     "film": "Film", "geenFilm": "Kies een film", "niveau": "Niveau", "bron": "Bron", "bronIs": "Bron: {bron}", "open": "Open de bron", "vorige": "Vorige", "volgende": "Volgende", "weg": "Vraag weghalen", "wegZeker": "Tik nogmaals om hem weg te halen",
-    "wacht": "Deze vraag klopt nog niet. Hij staat alleen op dit toestel.", "vast": "De quiz is begonnen. De vragen staan vast.", "geschrapt": "Geschrapt", "verdacht": "Bijna niemand had deze goed. Klopt hij wel?", "door": "{n} van {max} hadden hem goed.",
+    "wacht": "Deze vraag klopt nog niet. Hij staat alleen op dit toestel.", "nogNiet": "Nog niet bewaard, wel op dit toestel.", "vast": "De quiz is begonnen. De vragen staan vast.", "geschrapt": "Geschrapt", "verdacht": "Bijna niemand had deze goed. Klopt hij wel?", "door": "{n} van {max} hadden hem goed.",
     "schrap": "Vraag schrappen", "terug": "Toch laten meetellen", "schrapUitleg": "Dan telt hij voor niemand mee. Tot de uitslag kun je dat terugdraaien.", "isGeschrapt": "Deze vraag telt voor niemand mee."
   },
   "niveau": { "makkelijk": "Makkelijk", "gemiddeld": "Gemiddeld", "moeilijk": "Moeilijk" },
   "vragen": {
-    "klaar": "Alle 15 vragen staan klaar", "verdeling": "{makkelijk} makkelijk, {gemiddeld} gemiddeld en {moeilijk} moeilijk.", "leeg": "Nog leeg", "zonder": "Zonder vraag", "los": { "one": "1 vraag is nog niet bewaard", "other": "{n} vragen zijn nog niet bewaard" }, "opToestel": "Ze staan wel op dit toestel.", "speel": "Speel ze zelf", "zelf": "Typ ze zelf",
-    "anders": "Op een ander toestel zijn de vragen veranderd. Welke wil je houden?", "houd": "Die op dit toestel", "nieuw": "Die van het andere toestel", "nieuwZeker": "Tik nogmaals: wat hier staat gaat weg", "laatsteUur": "In het laatste uur moeten er altijd 15 vragen staan. Vul de lege plek, dan wordt alles bewaard."
+    "klaar": "Alle 15 vragen staan klaar", "verdeling": "{makkelijk} makkelijk, {gemiddeld} gemiddeld en {moeilijk} moeilijk.", "leeg": "Nog leeg", "zonder": "Zonder vraag", "los": { "one": "1 vraag is nog niet bewaard", "other": "{n} vragen zijn nog niet bewaard" }, "opToestel": { "one": "Hij staat wel op dit toestel.", "other": "Ze staan wel op dit toestel." }, "speel": "Speel ze zelf", "zelf": "Typ ze zelf",
+    "losNiet": "Je wijziging is nog niet bewaard", "anders": "Welke vragen wil je houden?", "andersUitleg": "Op een ander toestel zijn ze ook veranderd. Wat je niet kiest, gaat weg.",
+    "houd": "Die op dit toestel", "nieuw": "Die van het andere toestel", "houdZeker": "Tik nogmaals om ze te houden",
+    "fout": { "te-weinig": "In het laatste uur worden ze pas bewaard als alle 15 er staan.", "anders": "Op een ander toestel zijn de vragen ook veranderd. Kies in de lijst welke je wilt houden." }
   },
   "mis": {
     "vraagLeeg": "De vraag is leeg", "vraagLang": "De vraag is {n} tekens, er passen er {max}", "antwoordLeeg": "Antwoord {letter} is leeg", "antwoordLang": "Antwoord {letter} is {n} tekens, er passen er {max}", "antwoordDubbel": "Antwoord {a} en {b} zijn hetzelfde",
@@ -68,7 +70,7 @@
   },
   "gelezen": { "tweeKeer": "Er staan twee antwoorden {letter}. De tweede is: {tekst}", "teVeel": "Er is een antwoord te veel: {tekst}", "niveau": "Dit is geen niveau: {tekst}" },
   "plak": {
-    "knop": "Plak 15 vragen", "meer": "Plak vragen", "vak": "De tekst met vragen", "uitleg": "Hoe je de vragen laat maken, staat in docs/quizvragen-maken.md.", "voorbeeld": "Vraag 1: …\nA: het goede antwoord\nB: …\nC: …\nD: …\nFilm: …\nBron: …\nNiveau: makkelijk",
+    "knop": "Plak 15 vragen", "meer": "Plak vragen", "vak": "De tekst met vragen", "uitleg": "Zo laat je ze maken: docs/quizvragen-maken.md", "voorbeeld": "Vraag 1: …\nA: het goede antwoord\nB: …\nC: …\nD: …\nFilm: …\nBron: …\nNiveau: makkelijk",
     "niets": "Hier staan geen vragen in. Elke vraag begint met ‘Vraag 1:’, met daaronder A, B, C en D.", "gelezen": { "one": "1 vraag gelezen", "other": "{n} vragen gelezen" }, "goed": "Lees ze nog even na. Klopt alles, bewaar ze dan.",
     "kapot": { "one": "Aan 1 vraag klopt iets niet. Die kun je hierna aanpassen.", "other": "Aan {n} vragen klopt iets niet. Die kun je hierna aanpassen." }, "bewaar": { "one": "Bewaar 1 vraag", "other": "Bewaar {n} vragen" }, "zeker": { "one": "Tik nogmaals: 1 vraag wordt vervangen", "other": "Tik nogmaals: {n} vragen worden vervangen" },
     "mist": { "one": "Vraag {nrs} ontbreekt", "other": "Vraag {nrs} ontbreken" }, "teVeel": { "one": "Er is 1 vraag te veel. Die blijft weg.", "other": "Er zijn {n} vragen te veel. Die blijven weg." }, "geenPlek": "Er is niet voor elke vraag een lege plek. Zet er een nummer bij, dan vervangt hij die vraag.",

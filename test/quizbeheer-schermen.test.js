@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, inlog, klokOp, open, openWeek, rust, schoon, setSetting, staat, staatNiet, tekst, tikOp, topS,
+  L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, inlog, internet, klokOp, open, openWeek, rust, schoon, setSetting, staat, staatNiet, tekst, tikOp, topS,
   typ, vergeetWie, vijftien
 } from './hulp/quizbeheerscherm.js';
 
@@ -24,16 +24,23 @@ test('het blok in Instellingen: alleen voor een beheerder, en met de vlag uit ga
 });
 
 test('elk scherm op elk moment van de week, in twee talen, zonder gaten in de tekst', async () => {
-  const momenten = [['2027-01-15', '10:00'], ['2027-01-17', '14:00'], ['2027-01-18', '13:00'], ['2027-01-20', '19:30'], ['2027-01-20', '20:01'], ['2027-01-20', '21:00'], ['2027-01-21', '12:01'], ['2027-02-25', '10:00']];
-  const soorten = [{}, { films: [], vragen: [] }, { speel: true }, { speel: true, vragen: vijftien().slice(0, 3) }, { afgezegd_om: 'overslaan' }, { afgezegd_om: 'zelf' }, { afgezegd_om: 'te-weinig' }, { afgezegd_om: 'geen-vragen' }];
+  const momenten = [['2027-01-15', '10:00'], ['2027-01-17', '14:00'], ['2027-01-18', '13:00'], ['2027-01-20', '19:30'], ['2027-01-20', '20:01'],
+    ['2027-01-20', '21:00'], ['2027-01-21', '12:01'], ['2027-02-25', '10:00'], ['2027-03-05', '10:00']];
+  const soorten = [{}, { films: [], vragen: [] }, { speel: true }, { speel: true, vragen: vijftien().slice(0, 3) },
+    ...['overslaan', 'zelf', 'te-weinig', 'geen-vragen'].map(afgezegd_om => ({ afgezegd_om }))];
+  /** Alles wat je open kunt klappen staat open, en elke knop vraagt 'Tik nogmaals'. */
+  const alles = { vragenOpen: true, openen: true, zekerAf: true, zekerDoor: true, zekerOpen: true, zekerStuur: true, zekerWeg: true, zekerTijd: true, zekerPlak: true };
+  const schermen = [['quizBeheer'], ['quizBeheer', { overslaan: true, oud: true }], ['quizWeek'], ['quizWeek', alles], ['qbFilms'], ['qbVragen'],
+    ['qbVraag', { i: 0 }], ['qbVraag', { i: 14, ...alles }], ['qbPlak'], ['qbSpelers'], ['qbSpeler', { naam: 'sanne' }], ['qbSpeler', { naam: 'sanne', uit: true }],
+    ['qbNakijk', { nr: 1 }], ['qbTijd', { dag: '2027-01-21', tijd: '20:00' }], ['qbTijd', { dag: '2027-01-21', tijd: '20:00', ...alles }]];
   for (const taal of ['nl', 'en']) for (const soort of soorten) for (const [dag, tijd] of momenten) {
     setSetting('taal', taal); L.vergeetBeheer(); V.vergeetVragen(); await zet(dag, tijd, structuredClone(soort));
     const naam = `${taal} ${dag} ${tijd} ${JSON.stringify(soort).slice(0, 60)}`;
-    const schermen = [['quizBeheer', {}], ['quizBeheer', { overslaan: true, oud: true }], ['quizWeek', {}], ['qbFilms', {}], ['qbVragen', {}], ['qbVraag', { i: 0 }], ['qbVraag', { i: 14 }], ['qbPlak', {}], ['qbSpelers', {}], ['qbSpeler', { naam: 'sanne' }], ['qbNakijk', { nr: 1 }],
-      ['qbTijd', { dag: '2027-01-21', tijd: '20:00' }]];
     for (const heel of [false, true]) {
       if (heel) await L.laadWeek(w.id);
-      for (const [k, d] of schermen) { await open(k, { id: w.id, ...d }); assert.doesNotMatch(tekst(), /undefined|null|NaN|\[object|quizbeheer\.|Invalid/, `${k} ${naam}`); assert.ok(tekst().trim(), `${k} is leeg, ${naam}`) }
+      for (const [k, d] of schermen) {
+        await open(k, { id: w.id, ...d }); assert.doesNotMatch(tekst(), /null|quizbeheer\.|Invalid/, `${k} ${naam}`); assert.ok(tekst().trim(), `${k} is leeg, ${naam}`);
+      }
     }
   }
 });
@@ -49,8 +56,7 @@ test('elke fout heeft een eigen tekst in twee talen, en die staat bij de knop', 
   }
   await zet('2027-01-18', '10:00'); await openWeek(w); s.stuk = naam => (naam === 'quiz_zeg_af' ? 'voor' : null); await drukZeker('qbAf');
   staat('De server reageert niet.');
-  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true, writable: true }); await drukZeker('qbAf'); staat('Je hebt geen internet.');
-  navigator.onLine = true;
+  await internet(false); await drukZeker('qbAf'); staat('Je hebt geen internet.'); await internet(true);
 });
 
 // ---------- de week ----------

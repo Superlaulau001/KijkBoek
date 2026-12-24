@@ -16,13 +16,13 @@ import { nu, stand, weekVan } from './logic.js';
 import { filmStand, filmsVan, titelVan, voorstellen } from './films.js';
 import { totWanneer } from './tijd.js';
 import { foutTekst, genreKop, tk } from './woorden.js';
-import { laadt } from './delen.js';
+import { laadt, misRegel } from './delen.js';
 
 /** Eén regel onder de vakken: hoeveel er nog moeten, of dat het bewaard is. */
 function standRegel(d) {
   const q = weekVan(d.id), n = filmsVan(d.id).length, s = filmStand(d.id), open = nu() >= q.filmsOp;
   if (s !== 'bezig' && s !== 'bewaard') {
-    return `<p class="poort-fout" role="alert">${foutTekst(s)}</p><div class="acts">${button({ label: tk('opnieuw'), act: 'qbFilmsNog' })}</div>`;
+    return misRegel(s, 'qbFilmsNog');
   }
   const nog = n < MIN_FILMS ? tk(open ? 'films.nogLaat' : 'films.nog', { n: MIN_FILMS - n, tot: totWanneer(q.filmsOp, nu()) }) : '';
   const klaar = tk(s === 'bezig' ? 'bewaren' : 'bewaard') + (open ? ' ' + tk('films.zichtbaar') : '');

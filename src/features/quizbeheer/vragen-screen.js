@@ -3,6 +3,7 @@ import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { lijstTekst } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
+import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { VRAGEN } from '../quiz/klok.js';
@@ -11,9 +12,9 @@ import { magKlaarzetten, takenVan } from './taken.js';
 import { heleWeek, nu, stand, weekVan } from './logic.js';
 import { plaatsVoor, plekken, schoon, standVan, werkStand } from './vragen.js';
 import { filmsVan } from './films.js';
-import { foutTekst, genreKop, taakKop, tk } from './woorden.js';
-import { attr, foutRegel, kopDeel, laadt } from './delen.js';
-import { filmNaam, foutZin, tipZin } from './vraag-screen.js';
+import { genreKop, taakKop, tk } from './woorden.js';
+import { attr, foutRegel, kopDeel, laadt, zekerKnop } from './delen.js';
+import { bewaarFout, filmNaam, foutZin, tipZin } from './vraag-screen.js';
 
 const regels = (lijst, klas) => lijst.map(z => `<small class="${klas}">${z}</small>`).join('');
 const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).join('');
@@ -22,30 +23,33 @@ const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).j
 /** Eén vraag: de vraag, het goede antwoord, en wat er niet aan klopt. */
 function rij(d, p, i) {
   const knop = (klas, html) => `<button class="qbrij qbna${klas}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span>
-    <span class="qbwat">${html}</span></button>`;
+    <span class="qbwat">${html}</span>${svg('chev', 2.2)}</button>`;
   if (standVan(p) === 'leeg') return knop(' uit', tk('vragen.leeg'));
   const v = schoon(p.v), goed = v.antwoorden[v.goed - 1];
   return knop('', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${esc(goed)}</small>` : ''}
     ${regels(fouten(v).map(foutZin), 'qbmis')}${regels(tips(v, filmsVan(d.id)).map(tipZin), 'qblet')}`);
 }
+/** Bewaren lukte niet, of er staan op een ander toestel ook andere vragen. */
+function misKop(d, { fout, anders, mist }, los) {
+  if (anders) {   // wat je niet kiest is weg, dus beide knoppen vragen het nog een keer
+    const kies = (naam, act, label, variant) => zekerKnop(d, naam, { act, label: tk('vragen.' + label), zeker: tk('vragen.houdZeker'), variant });
+    const knop = kies('zekerHoud', 'qbHoud', 'houd', 'pri') + kies('zekerNieuw', 'qbNieuwste', 'nieuw', '');
+    return kopDeel({ kop: tk('vragen.anders'), zin: tk('vragen.andersUitleg'), knop });
+  }
+  if (fout === 'te-weinig') return kopDeel({ kop: tk('doe.vragen.nog', { n: mist }), zin: bewaarFout(fout) });   // opnieuw proberen helpt dan niet
+  const zin = `${tk('vragen.opToestel', { n: los || 2 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
+  return kopDeel({ kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin, knop });
+}
 /** Bovenaan: hoeveel er nog moeten, of dat alles er staat. */
 function kopVan(d, q, leeg) {
-  const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, { fout } = werkStand(d.id);
+  const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id);
+  if (werk.anders || werk.fout) return misKop(d, werk, los);
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
-  if (los) return kopDeel({ kop: fout ? tk('vragen.los', { n: los }) : tk('bewaren'), zin: fout ? tk('vragen.opToestel') : '', knop });
+  if (los) return kopDeel({ kop: tk('bewaren'), knop });
   if (taak) { const { kop, zin } = taakKop({ q, ...taak }, nu()); return kopDeel({ kop, zin, knop }) }
   const n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v));
   return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + knop });
-}
-/** Op een ander toestel staan andere vragen: kiezen welke blijven. */
-const anders = d => `<div class="notice"><p>${tk('vragen.anders')}</p>${foutRegel(d.fout)}
-  <div class="acts">${button({ label: tk('vragen.houd'), act: 'qbHoud', variant: 'pri' })}
-  ${button({ label: tk(d.zekerNieuw ? 'vragen.nieuwZeker' : 'vragen.nieuw'), act: 'qbNieuwste' })}</div></div>`;
-/** Bewaren lukte niet. In het laatste uur wil de server precies vijftien vragen: dan helpt opnieuw proberen niet. */
-function bewaarFout({ fout }) {
-  if (!fout) return ''; if (fout === 'te-weinig') return foutRegel(fout, () => tk('vragen.laatsteUur'));
-  return `${foutRegel(fout)}<div class="acts">${button({ label: tk('opnieuw'), act: 'qbBewaar' })}</div>`;
 }
 
 let speel = null;
@@ -59,9 +63,9 @@ export function drawVragen(d) {
   const q = weekVan(d.id), kop = { titel: tk('rij.vragen'), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const er = plekken(d.id), w = werkStand(d.id), vol = er.map((p, i) => (standVan(p) === 'leeg' ? null : { nr: i + 1, ...schoon(p.v) })).filter(Boolean);
+  const er = plekken(d.id), vol = er.map((p, i) => (standVan(p) === 'leeg' ? null : { nr: i + 1, ...schoon(p.v) })).filter(Boolean);
   const lijst = vol.length ? `<div class="qblijst">${er.map((p, i) => rij(d, p, i)).join('')}</div>` : '';
-  openScherm(kop, (w.anders ? anders(d) : bewaarFout(w)) + kopVan(d, q, !vol.length) + alineas(lijstTips(vol).map(tipZin), 'qblet') + lijst, { smal: true });
+  openScherm(kop, kopVan(d, q, !vol.length) + alineas(lijstTips(vol).map(tipZin), 'qblet') + lijst, { smal: true });
 }
 
 // ---------- plakken ----------

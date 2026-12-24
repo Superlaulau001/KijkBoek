@@ -2,7 +2,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, klokOp, loop, open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien
+  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, internet, klokOp, loop, open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ,
+  vijftien
 } from './hulp/quizbeheerscherm.js';
 
 const { zetProef } = await import('../src/features/quizbeheer/vragen-screen.js'), { maatVan, MAX_PUNTEN } = await import('../src/features/quizbeheer/kaartje.js');
@@ -79,6 +80,14 @@ test('een vraag bewerken: tellers, wat er mist, welk antwoord goed is, en vanzel
   await tikOp('qbNaar', 15); assert.equal(topS().i, 4, 'verder dan 15 gaat het niet');
 });
 
+test('zonder internet: het staat er eerlijk, en zodra er weer internet is gaat het vanzelf', async () => {
+  await zet('2027-01-18', '10:00'); await open('qbVraag', { id: w.id, i: 0 }); s.stuk = () => 'voor'; await internet(false);
+  await typ('input', { dataset: { veld: 'vraag' }, value: 'In de trein getypt?' }); await loop(2100);
+  assert.equal(tekst(el('#qb-staat').innerHTML), 'Nog niet bewaard, wel op dit toestel. Je hebt geen internet. Probeer het zo opnieuw.');
+  await open('qbVragen', { id: w.id }); staat('1 vraag is nog niet bewaard', 'Hij staat wel op dit toestel. Je hebt geen internet.', 'Opnieuw');
+  s.stuk = null; await internet(true); await rust(200); assert.equal(w.vragen[0].vraag, 'In de trein getypt?'); staat('Alle 15 vragen staan klaar');
+});
+
 test('een vraag weghalen vraagt het twee keer, en de andere houden hun nummer', async () => {
   await zet('2027-01-18', '10:00'); await open('qbVragen', { id: w.id }); await tikOp('qbVraag', w.id + '/2'); staat('Vraag 3'); await drukZeker('qbVraagWeg');
   assert.equal(topS().k, 'qbVragen'); assert.equal(w.vragen.length, 14); staat('Nog 1 vraag', 'Nog leeg');
@@ -90,16 +99,16 @@ test('op een ander toestel veranderd: kiezen welke blijft, in beide richtingen',
     schoon(); await zet('2027-01-18', '10:00'); await open('qbVraag', { id: w.id, i: 0 }); w.vragen[0].vraag = 'Van de laptop?';
     await typ('input', { dataset: { veld: 'vraag' }, value: 'Van hier?' }); await loop(2100); await rust();
     assert.equal(w.vragen[0].vraag, 'Van de laptop?', 'er gaat niets stil verloren'); await open('qbVragen', { id: w.id });
-    staat('Op een ander toestel zijn de vragen veranderd.');
-    if (knop === 'qbNieuwste') await drukZeker(knop); else await druk(knop); await rust(); assert.equal(w.vragen[0].vraag, moet);
-    assert.equal(V.vraagOp(w.id, 0).vraag, moet); staatNiet('Op een ander toestel');
+    staat('Welke vragen wil je houden?', 'Wat je niet kiest, gaat weg.'); staatNiet('Opnieuw');
+    await drukZeker(knop); await rust(); assert.equal(w.vragen[0].vraag, moet);
+    assert.equal(V.vraagOp(w.id, 0).vraag, moet); staatNiet('Welke vragen wil je houden?');
   }
 });
 
 test('in het laatste uur moeten het er vijftien zijn', async () => {
   await zet('2027-01-20', '19:20'); await open('qbVraag', { id: w.id, i: 4 }); await drukZeker('qbVraagWeg');
   assert.equal(w.vragen.length, 15, 'de server houdt de oude'); await open('qbVragen', { id: w.id });
-  staat('In het laatste uur moeten er altijd 15 vragen staan.');
+  staat('Nog 1 vraag', 'In het laatste uur worden ze pas bewaard als alle 15 er staan.'); staatNiet('Opnieuw');   // opnieuw proberen helpt dan niet
 });
 
 test('de plek voor het proefspelen: er komt een knop bij, en die geeft de vragen mee', async () => {
@@ -153,7 +162,10 @@ test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winna
 });
 
 test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen', async () => {
-  await gewonnen({}); w.deelnemers[0].reden = 'Twee accounts.'; await L.laadWeek(w.id); await openWeek(w);
+  const p = await gewonnen({}), kijk = async naam => { await open('qbSpeler', { id: w.id, naam }); await druk('qbUitsluiten') }, gevolg = 'Daarna kunnen de kaartjes naar de volgende.';
+  await kijk('sanne'); staat('Sanne krijgt dit te lezen.', gevolg); await kijk('kim'); staatNiet(gevolg);
+  p.gestuurd_op = Date.now(); await L.laadWeek(w.id); await kijk('sanne'); staatNiet(gevolg); p.gestuurd_op = null;   // verstuurde kaartjes gaan niet meer naar een ander
+  w.deelnemers[0].reden = 'Twee accounts.'; await L.laadWeek(w.id); await openWeek(w);
   staat('Sanne doet niet meer mee.', 'Geef ze aan Kim'); staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');

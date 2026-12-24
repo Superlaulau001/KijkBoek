@@ -10,7 +10,7 @@ import { huidigePrijs, weekVanNu } from './taken.js';
 import { heleWeek, isOud, laad, magHier, nu, stand, taken, weken } from './logic.js';
 import { datumTekst, wanneer } from './tijd.js';
 import { foutTekst, genreKop, kort, naamVan, standKop, taakKop, taakZin, tk, weekNaam } from './woorden.js';
-import { attr, foutRegel, foutVan, kopDeel, laadt, regel, tijdUitleg, uitklap } from './delen.js';
+import { attr, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, uitklap } from './delen.js';
 import { klaarzetRegels, taakDeel, taakNaar } from './week-screen.js';
 
 const hertekenBlok = () => { if (topS()?.k === 'settings') keepTop() };
@@ -69,7 +69,7 @@ export function drawQuizBeheer(d) {
   const t = nu(), alle = weken(), q = weekVanNu(alle, t), [eerste, ...meer] = taken();
   const later = alle.filter(x => x !== q && t < x.sluitOp), eerder = alle.filter(x => t >= x.sluitOp).reverse();
   const leeg = !beheer.aan && !eerste && !(q?.bezet > 0 && t < q.sluitOp);   // de quiz staat uit en er loopt niets meer: dan is aanzetten het enige
-  const mislukt = fout ? `<div class="qbmislukt">${foutRegel(fout)}<button class="linkbtn" data-act="qbLaad">${tk('opnieuw')}</button></div>` : '';
+  const mislukt = fout ? misRegel(fout, 'qbLaad') : '';
   openScherm(kop, [
     mislukt, leeg ? kopDeel({ kop: tk('stand.uit'), zin: tk('aan.leeg') }) + schakelaar(d, false) : bovenaan(q, eerste),
     ...meer.filter(x => x.q !== q && x.q.uitslag).map(ookRij),

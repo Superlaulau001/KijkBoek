@@ -49,10 +49,14 @@ registerActions({
   qbFilmsNog() { const d = topS(); if (isTop('qbFilms')) nogEens(d.id, naFilms(d.id)) },
   qbMeerFilms() { if (isTop('qbFilms')) meerFilms(topS()) },
   qbBewaar() { const d = topS(); if (isTop('qbVragen')) { bewaar(d.id); teken(d) } },
-  qbHoud() { const d = topS(); if (isTop('qbVragen')) { houdDeze(d.id); bewaar(d.id); keepTop() } },
+  qbHoud() {
+    const d = topS(); if (!isTop('qbVragen')) return;
+    if (zeker(d, 'zekerHoud')) { delete d.zekerHoud; houdDeze(d.id); bewaar(d.id) } else delete d.zekerNieuw;
+    keepTop();
+  },
   qbNieuwste() {
     const d = topS(); if (!isTop('qbVragen')) return;
-    if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) }
+    if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) } else delete d.zekerHoud;
     keepTop();
   },
   qbVraagWeg() {

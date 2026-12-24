@@ -34,8 +34,8 @@ export function standVan(p) {
 }
 export const plekken = quiz => van(quiz)?.plekken || Array(VRAGEN).fill(null);
 export const vraagOp = (quiz, i) => plekken(quiz)[i]?.v || legeVraag();
-/** {fout, anders, bezig} voor boven de lijst. */
-export const werkStand = quiz => { const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, bezig: !!w?.loopt } };
+/** {fout, anders, mist} voor boven de lijst. mist = zoveel vragen ontbreken er nog aan de vijftien. */
+export const werkStand = quiz => { const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, mist: VRAGEN - (w ? teSturen(w).length : 0) } };
 const onbewaard = w => w.plekken.some(p => ['mis', 'los'].includes(standVan(p)));
 /** Moet dit op het toestel blijven staan? Ook als alles bewaard is, zolang er een gat in zit (anders schuiven de nummers op) of een film nog geen nummer heeft. */
 const moetStaan = w => onbewaard(w) || w.plekken.some((p, i) => (p ? p.v.film && !p.v.filmId : w.plekken.slice(i).some(Boolean)));

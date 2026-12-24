@@ -18,7 +18,7 @@
     "overgeslagen": "You are skipping this week", "nietDoor": "This quiz is off", "gewonnen": "{naam} won", "wacht": "Waiting for the winner", "tot": "The form is open until {tot}.", "daarna": "After that you can pass the tickets on.",
     "gestuurd": "{naam} has the tickets", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
   },
-  "reden": { "te-weinig": "Too few people signed up.", "geen-vragen": "The 15 questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
+  "reden": { "te-weinig": "Too few people signed up.", "maar": { "one": "Only 1 person signed up.", "other": "Only {n} people signed up." }, "geen": "Nobody signed up.", "geen-vragen": "The 15 questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
   "kort": {
     "overgeslagen": "Skipped", "afgezegd": "Called off", "klaar": "Ready", "niets": "Nothing yet", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 question", "other": "{n} questions" },
     "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
@@ -41,22 +41,24 @@
     "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "opnieuw": "The quiz had already started: all answers are deleted and everyone starts over. Players get no message.",
     "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players do not know the films yet then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "The {week} is in the way then. Only one quiz can be open at a time." }
   },
-  "voorlopig": "Standings so far", "punten": "points", "hadGoed": "got it right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
+  "voorlopig": "Standings so far", "punten": "points", "hadGoed": "{n} of {max} right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {
-    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "All names are deleted a month after the quiz.",
+    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "nul": "None right", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "All names are deleted a month after the quiz.",
     "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": "{n} times", "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
-    "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "{naam} is the winner. After this, the tickets can go to the next player.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "geen": "No one has signed up yet.", "weg0": "This player is no longer taking part."
+    "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "After this, the tickets can go to the next player.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "geen": "No one has signed up yet.", "weg0": "This player is no longer taking part."
   },
   "vraag": {
     "kop": "Question {n}", "vraag": "Question", "antwoorden": "Answers", "antwoord": "Answer {letter}", "goedIs": "Answer {letter} is the right one", "tik": "Tap the letter of the right answer. Every player sees their own order.", "isGoed": "This is the right answer.",
     "film": "Film", "geenFilm": "Choose a film", "niveau": "Level", "bron": "Source", "bronIs": "Source: {bron}", "open": "Open the source", "vorige": "Previous", "volgende": "Next", "weg": "Remove question", "wegZeker": "Tap again to remove it",
-    "wacht": "This question is not right yet. It is only on this device.", "vast": "The quiz has started. The questions are final.", "geschrapt": "Dropped", "verdacht": "Hardly anyone got this one. Is it correct?", "door": "{n} of {max} got it right.",
+    "wacht": "This question is not right yet. It is only on this device.", "nogNiet": "Not saved yet, but still on this device.", "vast": "The quiz has started. The questions are final.", "geschrapt": "Dropped", "verdacht": "Hardly anyone got this one. Is it correct?", "door": "{n} of {max} got it right.",
     "schrap": "Drop question", "terug": "Count it after all", "schrapUitleg": "Then it counts for nobody. You can undo this until the result.", "isGeschrapt": "This question counts for nobody."
   },
   "niveau": { "makkelijk": "Easy", "gemiddeld": "Medium", "moeilijk": "Hard" },
   "vragen": {
-    "klaar": "All 15 questions are ready", "verdeling": "{makkelijk} easy, {gemiddeld} medium and {moeilijk} hard.", "leeg": "Still empty", "zonder": "No question", "los": { "one": "1 question is not saved yet", "other": "{n} questions are not saved yet" }, "opToestel": "They are on this device.", "speel": "Play them yourself", "zelf": "Type them yourself",
-    "anders": "The questions were changed on another device. Which ones do you want to keep?", "houd": "The ones on this device", "nieuw": "The ones from the other device", "nieuwZeker": "Tap again: what is here will be lost", "laatsteUur": "In the last hour there must always be 15 questions. Fill the empty spot and everything is saved."
+    "klaar": "All 15 questions are ready", "verdeling": "{makkelijk} easy, {gemiddeld} medium and {moeilijk} hard.", "leeg": "Still empty", "zonder": "No question", "los": { "one": "1 question is not saved yet", "other": "{n} questions are not saved yet" }, "opToestel": { "one": "It is still on this device.", "other": "They are still on this device." }, "speel": "Play them yourself", "zelf": "Type them yourself",
+    "losNiet": "Your change is not saved yet", "anders": "Which questions do you want to keep?", "andersUitleg": "They were changed on another device too. The ones you do not choose will be lost.",
+    "houd": "The ones on this device", "nieuw": "The ones from the other device", "houdZeker": "Tap again to keep them",
+    "fout": { "te-weinig": "In the last hour they are only saved once all 15 are there.", "anders": "The questions were changed on another device too. Choose in the list which ones to keep." }
   },
   "mis": {
     "vraagLeeg": "The question is empty", "vraagLang": "The question is {n} characters, the limit is {max}", "antwoordLeeg": "Answer {letter} is empty", "antwoordLang": "Answer {letter} is {n} characters, the limit is {max}", "antwoordDubbel": "Answers {a} and {b} are the same",
@@ -68,7 +70,7 @@
   },
   "gelezen": { "tweeKeer": "There are two answers {letter}. The second is: {tekst}", "teVeel": "There is one answer too many: {tekst}", "niveau": "This is not a level: {tekst}" },
   "plak": {
-    "knop": "Paste 15 questions", "meer": "Paste questions", "vak": "The text with questions", "uitleg": "How to have the questions made is in docs/quizvragen-maken.md.", "voorbeeld": "Question 1: …\nA: the right answer\nB: …\nC: …\nD: …\nFilm: …\nSource: …\nLevel: easy",
+    "knop": "Paste 15 questions", "meer": "Paste questions", "vak": "The text with questions", "uitleg": "How to get them made: docs/quizvragen-maken.md", "voorbeeld": "Question 1: …\nA: the right answer\nB: …\nC: …\nD: …\nFilm: …\nSource: …\nLevel: easy",
     "niets": "There are no questions in this text. Every question starts with ‘Question 1:’, followed by A, B, C and D.", "gelezen": { "one": "1 question found", "other": "{n} questions found" }, "goed": "Read them through. If they are right, save them.",
     "kapot": { "one": "Something is wrong with 1 question. You can fix it after this.", "other": "Something is wrong with {n} questions. You can fix them after this." }, "bewaar": { "one": "Save 1 question", "other": "Save {n} questions" }, "zeker": { "one": "Tap again: 1 question will be replaced", "other": "Tap again: {n} questions will be replaced" },
     "mist": { "one": "Question {nrs} is missing", "other": "Questions {nrs} are missing" }, "teVeel": { "one": "There is 1 question too many. It is left out.", "other": "There are {n} questions too many. They are left out." }, "geenPlek": "There is not an empty spot for every question. Add a number and it replaces that question.",

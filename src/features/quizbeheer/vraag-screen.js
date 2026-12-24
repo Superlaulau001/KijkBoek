@@ -16,6 +16,9 @@ import { laadt, zekerKnop } from './delen.js';
 /** Een film waar we nog geen titel van hebben, heet even 'deze film'. */
 export const filmNaam = v => esc(v.film || (v.filmId ? titelVan(v.filmId) : '') || tk('deFilm'));
 export const foutZin = f => tk('mis.' + f.wat, f);
+/** Waarom bewaren niet lukt. Deze twee fouten betekenen bij vragen iets anders dan bij de rest van de week. */
+const EIGEN = ['te-weinig', 'anders'];
+export const bewaarFout = fout => (EIGEN.includes(fout) ? tk('vragen.fout.' + fout) : foutTekst(fout));
 export const tipZin = f => tk('tip.' + f.wat, { ...f, film: f.film || f.filmId ? filmNaam(f) : '' });
 /** De bron van een vraag: een link als het er een is, en anders de tekst. */
 export function bronLink(bron) {
@@ -45,8 +48,8 @@ function meldingen(d) {
 /** Is het bewaard? Een vraag die niet klopt, blijft op dit toestel staan. */
 function bewaarStand(d) {
   const s = standVan(plekken(d.id)[d.i]), { fout } = werkStand(d.id); if (s === 'leeg') return '';
-  if (s === 'mis') return tk('vraag.wacht');
-  return fout && s === 'los' ? foutTekst(fout) : tk(s === 'klaar' ? 'bewaard' : 'bewaren');
+  if (s === 'mis') return tk('vraag.wacht'); if (s === 'klaar' || !fout) return tk(s === 'klaar' ? 'bewaard' : 'bewaren');
+  return (EIGEN.includes(fout) ? '' : tk('vraag.nogNiet') + ' ') + bewaarFout(fout);
 }
 /** Na elke letter: alleen de tellers en de meldingen, want het veld waar je in typt blijft staan. */
 export function zetMeldingen(d) {

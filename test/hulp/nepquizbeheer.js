@@ -1,14 +1,16 @@
 // Een nagebootste server voor het beheer van de filmquiz: quiz_beheer en alles wat daarbij hoort (migratie 40 en 41), en de bak 'kaartjes'. Hij bewaakt
 // dezelfde regels als de database, zodat een test valt over wat die ook zou weigeren. Voor de tests (als client van supabase-js) en voor de browserproef
 // tools/rooktest/quizbeheer.mjs. De klok is nu(): die zet de test zelf vooruit.
-const UUR = 3_600_000, DAG = 24 * UUR, STAPPEN = 15, GENRES = ['sciencefiction', 'horror', 'komedie', 'thriller', 'animatie', 'misdaad', 'fantasy', 'drama', 'actie', 'romantiek', 'avontuur', 'oorlog',
-  'mysterie', 'muziek', 'western', 'geschiedenis', 'familie', 'documentaire'];
+const UUR = 3_600_000, DAG = 24 * UUR, STAPPEN = 15;
+const GENRES = ['sciencefiction', 'horror', 'komedie', 'thriller', 'animatie', 'misdaad', 'fantasy', 'drama', 'actie', 'romantiek', 'avontuur', 'oorlog', 'mysterie',
+  'muziek', 'western', 'geschiedenis', 'familie', 'documentaire'];
 const KLOK = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam', dateStyle: 'short', timeStyle: 'short' });
 /** '2027-01-20', '20:00' in Nederland → ms. Expres anders gerekend dan in de app (tijd.js). */
 export const ams = (dag, tijd) => ['+01:00', '+02:00'].map(z => Date.parse(`${dag}T${tijd}:00${z}`)).find(ms => KLOK.format(ms) === `${dag} ${tijd}`);
 const vandaag = ms => KLOK.format(ms).slice(0, 10), plus = (dag, n) => new Date(Date.parse(dag + 'T12:00:00Z') + n * DAG).toISOString().slice(0, 10);
 const iso = ms => (ms == null ? null : new Date(ms).toISOString()), klein = (a, b) => (a < b ? -1 : 1);
-const punten = ms => 100 + Math.round(50 * (10000 - Math.min(Math.max(ms, 0), 10000)) / 10000), kaal = s => String(s ?? '').replace(/^ +| +$/g, '').replace(/\s+/g, ' '), len = s => [...s].length;
+const punten = ms => 100 + Math.round(50 * (10000 - Math.min(Math.max(ms, 0), 10000)) / 10000);
+const kaal = s => String(s ?? '').replace(/^ +| +$/g, '').replace(/\s+/g, ' '), len = s => [...s].length;
 class Fout extends Error { constructor(sleutel) { super(sleutel); this.code = 'P0001' } }
 const mis = sleutel => { throw new Fout(sleutel) };
 
@@ -52,31 +54,38 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     return { punten: som(a => punten(a.ms)), goed: tel.length, ms: som(a => a.ms), gespeeld: d.antwoorden.length, weg: d.antwoorden.filter(a => a.weg).length };
   }
   function rang(w) {
-    const l = w.deelnemers.map(d => ({ d, ...(w.uitslag && d.plek ? d.uit : telling(w, d)) })), telt = l.filter(x => !x.d.reden && (w.uitslag ? x.d.plek : x.gespeeld && !x.d.geschorst));
+    const l = w.deelnemers.map(d => ({ d, ...(w.uitslag && d.plek ? d.uit : telling(w, d)) }));
+    const telt = l.filter(x => !x.d.reden && (w.uitslag ? x.d.plek : x.gespeeld && !x.d.geschorst));
     telt.sort(w.uitslag ? (a, b) => a.d.plek - b.d.plek : (a, b) => b.punten - a.punten || b.goed - a.goed || a.ms - b.ms);
     telt.forEach((x, i) => { x.plek = i + 1 }); return l;
   }
-  const huidige = w => w.prijzen.find(p => !p.vervallen), stand = p => (p.gestuurd_op ? 'gestuurd' : p.vervallen ? 'voorbij' : p.ingevuld_op ? 'ingevuld' : nu() > p.tot ? 'voorbij' : 'invullen');
+  const huidige = w => w.prijzen.find(p => !p.vervallen);
+  const stand = p => (p.gestuurd_op ? 'gestuurd' : p.vervallen ? 'voorbij' : p.ingevuld_op ? 'ingevuld' : nu() > p.tot ? 'voorbij' : 'invullen');
   const zeg = (p, tekst, kaart = null, van_fillem = true) => p.berichten.push({ id: uuid('b'), van_fillem, tekst, kaart, film_id: null, created_at: iso(nu()) });
   function geefPrijs(w, d, plek) {
     const p = {
-      id: uuid('c'), wie: d.gebruikersnaam, plek, tot: ams(plus(vandaag(nu()), 7), '23:59'), film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null,
-      ingevuld_op: null, gestuurd_op: null, beelden: [], vervallen: false, berichten: [], op: nu(), gesprek: uuid('d')
+      id: uuid('c'), wie: d.gebruikersnaam, toon: d.weergavenaam, plek, tot: ams(plus(vandaag(nu()), 7), '23:59'),
+      film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null, ingevuld_op: null, gestuurd_op: null, beelden: [], vervallen: false, berichten: [], op: nu(), gesprek: uuid('d')
     };
     const begin = plek === 1 ? 'Gefeliciteerd, je hebt de filmquiz gewonnen! De' : 'Goed nieuws: de winnaar van de filmquiz kan de prijs niet aannemen. Daarom zijn de';
     w.prijzen.unshift(p); s.mails.push(['gewonnen', d.gebruikersnaam]);
     zeg(p, `${begin} twee bioscoopkaartjes ${plek === 1 ? 'zijn ' : ''}voor jou. Vul hieronder in naar welke film je wilt.`, plek === 1 ? 'gewonnen' : 'doorgegeven');
   }
+  /** Dertig dagen na de quiz gaan de spelers weg, en dertig dagen na de gekozen dag het kaartje met zijn gesprek (intern.quiz_ruim_op). */
+  function ruimOp(w) {
+    if (nu() > w.sluit_op + 30 * DAG) w.deelnemers = [];
+    w.prijzen = w.prijzen.filter(p => (p.dag || vandaag(p.tot)) >= plus(vandaag(nu()), -30));
+  }
   /** Wat de server vanzelf doet als de tijd er is (intern.quiz_bij). */
   s.bij = w => {
-    if (w.afgezegd_om || w.uitslag) return;
+    ruimOp(w); if (w.afgezegd_om || w.uitslag) return;
     if (!w.besloten && nu() >= w.dicht_op) {
       const n = w.deelnemers.filter(d => !d.reden).length; w.besloten = true;
       if (!n && !s.aan) { w.afgezegd_om = 'overslaan'; return } if (n < minimum) { w.afgezegd_om = 'te-weinig'; return }
     }
     if (nu() >= w.start_op - UUR && w.vragen.length < STAPPEN) { w.afgezegd_om = 'geen-vragen'; return }
     if (nu() < w.uitslag_op) return;
-    for (const { d, plek, punten: pt, goed, ms, gespeeld, weg } of rang(w)) if (gespeeld) Object.assign(d, { plek: plek ?? null, uit: { punten: pt, goed, ms, gespeeld, weg } });
+    for (const { d, plek, ...uit } of rang(w)) if (uit.gespeeld) Object.assign(d, { plek: plek ?? null, uit });
     w.vragen.forEach(v => Object.assign(v, perVraag(w, v))); w.uitslag = true; w.spelers = w.deelnemers.filter(d => d.plek).length;
     const eerste = w.deelnemers.find(d => d.plek === 1 && d.uit.punten > 0); if (eerste) geefPrijs(w, eerste, 1);
   };
@@ -94,18 +103,19 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   });
   const naamVan = (w, wie) => w.deelnemers.find(d => d.gebruikersnaam === wie);
   const prijsVorm = (w, p) => ({
-    id: p.id, stand: stand(p), plek: p.plek, tot: iso(p.tot), eerste_dag: plus(vandaag(nu()), 3), laatste_dag: plus(vandaag(nu()), 60), film_id: p.film_id, film2_id: p.film2_id,
-    bioscoop: p.bioscoop, dag: p.dag, dagdeel: p.dagdeel, ingevuld_op: iso(p.ingevuld_op), gestuurd_op: iso(p.gestuurd_op), beelden: p.beelden, genre: w.genre, maandag: w.maandag,
-    gebruikersnaam: p.wie, weergavenaam: naamVan(w, p.wie)?.weergavenaam ?? null, gesprek: p.gesprek, berichten: p.berichten
+    id: p.id, stand: stand(p), plek: p.plek, tot: iso(p.tot), eerste_dag: plus(vandaag(nu()), 3), laatste_dag: plus(vandaag(nu()), 60),
+    film_id: p.film_id, film2_id: p.film2_id, bioscoop: p.bioscoop, dag: p.dag, dagdeel: p.dagdeel, ingevuld_op: iso(p.ingevuld_op),
+    gestuurd_op: iso(p.gestuurd_op), beelden: p.beelden, genre: w.genre, maandag: w.maandag,
+    gebruikersnaam: p.wie, weergavenaam: p.toon ?? null, gesprek: p.gesprek, berichten: p.berichten
   });
   const heel = w => {
     s.bij(w);
-    const spelers = rang(w).map(({ d, punten: pt, goed, ms, gespeeld, weg, plek }) => (
-      { gebruikersnaam: d.gebruikersnaam, weergavenaam: d.weergavenaam, punten: pt, goed, ms, gespeeld, weg, plek: plek ?? null, uitgesloten: d.reden, geschorst: d.geschorst }
+    const spelers = rang(w).map(({ d, plek, ...uit }) => (
+      { gebruikersnaam: d.gebruikersnaam, weergavenaam: d.weergavenaam, ...uit, plek: plek ?? null, uitgesloten: d.reden, geschorst: d.geschorst }
     )).sort((a, b) => (a.plek ?? 1e9) - (b.plek ?? 1e9) || klein(a.gebruikersnaam, b.gebruikersnaam));
     const vragen = w.vragen.map(v => (
-      { nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.film_id ?? null, bron: v.bron ?? null, niveau: v.niveau ?? null, geschrapt: v.geschrapt,
-        ...(w.uitslag ? { gespeeld: v.gespeeld, goed_door: v.goed_door } : perVraag(w, v)) }
+      { nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.film_id ?? null, bron: v.bron ?? null, niveau: v.niveau ?? null,
+        geschrapt: v.geschrapt, ...(w.uitslag ? { gespeeld: v.gespeeld, goed_door: v.goed_door } : perVraag(w, v)) }
     ));
     return { week: weekVorm(w), vragen, spelers, prijzen: w.prijzen.map(p => prijsVorm(w, p)) };
   };
@@ -145,7 +155,10 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       const nieuw = vragen && keurVragen(vragen); if (vragen && nu() >= w.start_op - UUR && vragen.length < STAPPEN) mis('te-weinig');
       if (genre) w.genre = genre; if (films) w.films = [...new Set(films)]; if (nieuw) w.vragen = nieuw; return heel(w);
     },
-    quiz_schrap({ quiz, nr, aan }) { const w = van(quiz); if (nu() < w.start_op) mis('te-vroeg'); if (w.uitslag) mis('te-laat'); (w.vragen.find(v => v.nr === nr) || mis('niet-gevonden')).geschrapt = aan; return heel(w) },
+    quiz_schrap({ quiz, nr, aan }) {
+      const w = van(quiz); if (nu() < w.start_op) mis('te-vroeg'); if (w.uitslag) mis('te-laat');
+      (w.vragen.find(v => v.nr === nr) || mis('niet-gevonden')).geschrapt = aan; return heel(w);
+    },
     quiz_sluit_uit({ quiz, naam, reden }) {
       const w = van(quiz), d = naamVan(w, naam) || mis('niet-gevonden'), r = kaal(reden) || null; if (r && len(r) > 200) mis('te-lang');
       if (!r && d.reden && w.uitslag && !d.plek) mis('te-laat'); d.reden = r; return heel(w);
@@ -155,7 +168,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       const n = { ...w, ...Object.fromEntries(Object.entries(tijden).map(([k, v]) => [k, Date.parse(v)])) }, was = w.start_op;
       if (n.start_op !== was && n.start_op <= nu()) mis('ongeldig'); if (w.open_op <= nu() && n.open_op > nu()) mis('te-laat');
       if (botst(w, n.open_op, n.sluit_op)) mis('botst');
-      if (!(n.open_op < n.dicht_op && n.dicht_op < n.start_op && n.open_op <= n.films_op && n.films_op <= n.start_op && n.start_op + 240_000 <= n.uitslag_op && n.uitslag_op < n.sluit_op)) mis('ongeldig');
+      const goed = n.open_op < n.dicht_op && n.dicht_op < n.start_op && n.open_op <= n.films_op && n.films_op <= n.start_op;
+      if (!goed || !(n.start_op + 240_000 <= n.uitslag_op && n.uitslag_op < n.sluit_op)) mis('ongeldig');
       for (const k of TIJDEN) w[k] = n[k]; if (n.dicht_op > nu()) w.besloten = false;
       if (was <= nu() && n.start_op > nu()) w.deelnemers.forEach(d => { d.antwoorden = [] }); return heel(w);
     },
@@ -171,8 +185,9 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     quiz_doorgeven({ quiz }) {
       const w = van(quiz); if (!w.uitslag) mis('te-vroeg'); const p = huidige(w), d = p && naamVan(w, p.wie), stil = d && !d.reden && !d.geschorst;
       if (p?.gestuurd_op) mis('te-laat'); if (stil && (p.ingevuld_op || nu() <= p.tot)) mis('te-vroeg');
-      const kan = x => x.plek && x.punten > 0 && !x.d.geschorst && !w.prijzen.some(y => y.wie === x.d.gebruikersnaam), volgende = rang(w).filter(kan).sort((a, b) => a.plek - b.plek)[0] || mis('niemand');
-      if (p) p.vervallen = true; if (p && stil) zeg(p, 'We hebben niets van je gehoord. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
+      const kan = x => x.plek && x.punten > 0 && !x.d.geschorst && !w.prijzen.some(y => y.wie === x.d.gebruikersnaam);
+      const volgende = rang(w).filter(kan).sort((a, b) => a.plek - b.plek)[0] || mis('niemand'); if (p) p.vervallen = true;
+      if (stil) zeg(p, 'We hebben niets van je gehoord. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
       geefPrijs(w, volgende.d, volgende.plek); return heel(w);
     },
     quiz_stuur({ prijs, tekst, beelden }) {
@@ -188,7 +203,9 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     }
   };
   /** De winnaar doet iets: het kaartje invullen, of iets schrijven. */
-  s.vulIn = (w, o = {}) => Object.assign(huidige(w), { film_id: 101, film2_id: null, bioscoop: 'Tuschinski Amsterdam', dag: plus(vandaag(nu()), 9), dagdeel: 'avond', ingevuld_op: nu(), ...o });
+  s.vulIn = (w, o = {}) => Object.assign(huidige(w), {
+    film_id: 101, film2_id: null, bioscoop: 'Tuschinski Amsterdam', dag: plus(vandaag(nu()), 9), dagdeel: 'avond', ingevuld_op: nu(), ...o
+  });
   s.schrijf = (w, tekst) => zeg(huidige(w), tekst, null, false);
   s.huidige = huidige;
 
@@ -197,7 +214,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   /** Eén aanroep → {data, error}. Gooit een fout als het verzoek of het antwoord niet aankomt. */
   function verzoek(naam, args) {
     s.log.push(naam); const gaatMis = s.stuk?.(naam, args); if (gaatMis === 'voor') throw new TypeError(GEEN_NET);
-    let uit; try { uit = { data: s.beheerder ? structuredClone(F[naam](args)) : mis('geen-toegang'), error: null } } catch (e) { if (!(e instanceof Fout)) throw e; uit = { data: null, error: { code: e.code, message: e.message } } }
+    let uit; try { uit = { data: s.beheerder ? structuredClone(F[naam](args)) : mis('geen-toegang'), error: null } }
+    catch (e) { if (!(e instanceof Fout)) throw e; uit = { data: null, error: { code: e.code, message: e.message } } }
     if (gaatMis === 'na') throw new TypeError(GEEN_NET); return uit;
   }
   s.rpc = async (naam, args = {}) => { if (vertraag) await new Promise(r => setTimeout(r, vertraag)); if (s.wacht) await s.wacht(naam); return verzoek(naam, args) };
@@ -209,9 +227,10 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     if (pad in s.bak) return { statusCode: '409', message: 'The resource already exists' };
     s.bak[pad] = { bytes, body }; if (gaatMis === 'na') throw new TypeError(GEEN_NET); return null;
   };
+  const WEG = { statusCode: '404', message: 'Object not found' };
   s.client = { rpc: s.rpc, storage: { from: () => ({
     upload: async (pad, blob) => { if (s.wacht) await s.wacht('bak'); return { data: null, error: s.zetBeeld(pad, blob.size, blob) } },
-    download: async pad => (s.bak[pad] ? { data: s.bak[pad].body || new Blob(['x'], { type: 'image/png' }), error: null } : { data: null, error: { statusCode: '404', message: 'Object not found' } })
+    download: async pad => (s.bak[pad] ? { data: s.bak[pad].body || new Blob(['x'], { type: 'image/png' }), error: null } : { data: null, error: WEG })
   }) } };
   /** Een verzoek van de browserproef (tools/rooktest/tabbladen-chrome.mjs, op de plek van 'makers'): {status, json}, of null als het niet voor de quiz is.
    *  plaat = {type, body}: hoe een kaartje eruitziet dat de app weer ophaalt. */
@@ -219,7 +238,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     const { pathname } = new URL(url), naam = /\/rest\/v1\/rpc\/(quiz_\w+)$/.exec(pathname)?.[1], pad = /\/object\/kaartjes\/(.+)$/.exec(pathname)?.[1];
     if (naam && !F[naam]) return null; if (!naam && !pad) return null;
     try {
-      if (pad && methode === 'GET') return s.bak[pad] ? { status: 200, json: s.plaat } : { status: 404, json: { statusCode: '404', message: 'Object not found' } };
+      if (pad && methode === 'GET') return s.bak[pad] ? { status: 200, json: s.plaat } : { status: 404, json: WEG };
       if (pad) { const e = s.zetBeeld(pad, 1); return e ? { status: 400, json: e } : { status: 200, json: { Key: 'kaartjes/' + pad } } }
       const { data, error } = verzoek(naam, tekst ? JSON.parse(tekst) : {});
       return error ? { status: 400, json: { ...error, details: null, hint: null } } : { status: 200, json: data };

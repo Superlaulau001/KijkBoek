@@ -42,7 +42,11 @@ export function taakKop(taak, nu, d = null) {
 }
 
 // ---------- hoe staat het ervoor? ----------
-export const redenVan = q => tk('reden.' + q.afgezegd);
+/** Waarom een week niet doorging. Een maand na de quiz weet de server niet meer hoeveel mensen zich aanmeldden. */
+export function redenVan(q, nu) {
+  if (q.afgezegd !== 'te-weinig' || isGewist(q, nu)) return tk('reden.' + q.afgezegd);
+  return q.bezet ? tk('reden.maar', { n: q.bezet }) : tk('reden.geen');
+}
 /** Na de uitslag: hoe het met de kaartjes staat. */
 function prijsKop(q, nu, d) {
   const p = huidigePrijs(d), v = { naam: hoofd(p ? naamVan(p) : tk('deWinnaar')) }, eruit = p && p.stand !== 'gestuurd' && winnaarEruit(d);
@@ -60,7 +64,7 @@ function prijsKop(q, nu, d) {
 /** Een week waar niets te doen is: {kop, zin}. d = de hele week, als we die hebben. */
 export function standKop(q, nu, d = null) {
   if (q.afgezegd === 'overslaan') return { kop: tk('stand.overgeslagen'), zin: '' };
-  if (q.afgezegd) return { kop: tk('stand.nietDoor'), zin: redenVan(q) };
+  if (q.afgezegd) return { kop: tk('stand.nietDoor'), zin: redenVan(q, nu) };
   if (q.uitslag) return prijsKop(q, nu, d);
   const klaar = eindVan(q), klok = klokTekst(heleMinuut(klaar));
   if (nu < q.startOp) return { kop: tk('stand.klaar'), zin: tk('stand.nakijken', { dag: dagTekst(klaar, nu), klok }) };

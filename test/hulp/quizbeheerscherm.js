@@ -8,7 +8,12 @@ import { ams, nepQuizBeheer, vijftien } from './nepquizbeheer.js';
 
 mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: ams('2027-01-18', '10:00') });
 let tik = 0; performance.now = () => tik;   // de bedenktijd van 'Tik nogmaals' (core/actions.js)
-Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener() {}, scrollTo() {} });
+const venster = {}, luister = (soort, fn) => { (venster[soort] ||= []).push(fn) };
+Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener: luister, scrollTo() {} });
+/** Het internet valt weg, of is er weer. */
+export function internet(er) {
+  Object.defineProperty(navigator, 'onLine', { value: er, configurable: true, writable: true }); venster[er ? 'online' : 'offline'].forEach(fn => fn({})); return rust();
+}
 /** Een element van de pagina, en wat er in het paneel naar luistert. */
 export const el = zoek => document.querySelector(zoek);
 const paneel = el('#panel'), oren = {}; paneel.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
@@ -37,8 +42,11 @@ export const denk = (ms = 1000) => { tik += ms };
 
 // ---------- wat er staat ----------
 export const beeld = () => paneel.innerHTML;
-/** Alleen de woorden, zonder opmaak. */
-export const tekst = (html = beeld()) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+/** Alleen de woorden, zonder opmaak. Een vakje dat niet is ingevuld ('{naam}') hoort nooit in beeld. */
+export function tekst(html = beeld()) {
+  const t = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+  assert.doesNotMatch(t, /\{\w+\}|undefined|NaN|\[object/); return t;
+}
 export const staat = (...zinnen) => zinnen.forEach(z => assert.ok(tekst().includes(z), `'${z}' staat niet in: ${tekst().slice(0, 900)}`));
 export const staatNiet = (...zinnen) => zinnen.forEach(z => assert.ok(!tekst().includes(z), `'${z}' staat er wel`));
 
@@ -69,6 +77,7 @@ export async function begin(dag, tijd, { speel = false, ...o } = {}) {
 export const openWeek = async w => { await L.laadWeek(w.id); await open('quizWeek', { id: w.id }) };
 /** Vóór elke test: een leeg toestel, Laurens ingelogd, in het Nederlands. */
 export function schoon() {
+  if (navigator.onLine === false) internet(true);
   mem.clear(); inlog('acc-a'); setSetting('taal', 'nl'); Object.assign(flags, { quizBeheer: true });
   for (const [i, titel] of ['Maanpost', 'De goudvis zwijgt', 'Kelder zeven', 'Nachtbus 88', 'De laatste koelkast', 'Mist'].entries()) META.set(101 + i, { t: titel, ot: titel });
   V.vergeetVragen(); F.vergeetFilms(); L.vergeetBeheer(); vergeetWie(); denk(10_000);
