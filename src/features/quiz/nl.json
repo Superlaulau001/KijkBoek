@@ -1,6 +1,7 @@
 {
   "naam": "Filmquiz",
   "titel": "Filmquiz: {genre}",
+  "regels": "Spelregels",
   "dag": { "vandaag": "vandaag", "vanavond": "vanavond", "morgen": "morgen", "om": "{d} om {k}", "tot": "{d} {k}" },
   "melding": {
     "morgenOpen": "Morgen om {k} kun je je opgeven.",

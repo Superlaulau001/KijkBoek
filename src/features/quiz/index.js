@@ -1,6 +1,6 @@
 // Feature quiz: de filmquiz van de week (docs/plan-quiz.md; hoe het in elkaar zit: docs/ontwerp/quiz/techniek.md). De kaart staat bij Vrienden, in het deel
 // Groepen, en opent de quizpagina. Met flags.quiz de echte quiz, anders bij het voorbeeld van Vrienden de voorbeeldquiz (flags.quizDemo). Zie bron.js.
-import { registerRoute, registerSheet } from '../../core/router.js';
+import { genavigeerd, registerRoute, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { bewaarBestand } from '../../core/share.js';
@@ -14,6 +14,7 @@ import { store } from '../../core/store/index.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
+import { toonPagina } from '../account/screen.js';
 import { opQuizSein } from '../chat/logic.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { afspraakVan, agendaTekst } from './agenda.js';
@@ -43,6 +44,7 @@ registerActions({
   /** De quizpagina openen: van de kaart, uit de groepschat, of uit het voorbeeld. */
   quiz: open,
   quizOpnieuw() { bron().kijk({ opnieuw: true }) },
+  quizRegels() { toonPagina('spelregels', t('quiz.regels')); genavigeerd() },
   /** 'Herinner me elke week' op de quizpagina, in de iOS-app. */
   quizHerinner: () => zetHerinner('opgeven', !herinner.staat().opgeven),
   /** 'Zet in je agenda' op de website: de quiz als je meedoet, anders de volgende keer dat je je kunt opgeven. */

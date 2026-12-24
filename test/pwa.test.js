@@ -8,7 +8,7 @@ const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('de service worker kent de adressen van alle schermen, en niets anders', () => {
   assert.deepEqual(appPaden(), ['', 'film', 'gesprek', 'groep', 'index.html', 'instellingen', 'jaar', 'lijst', 'logboek', 'maker-van-de-week', 'ontdek', 'persoon', 'profiel', 'quiz', 'vellen', 'vrienden', 'zoeken']);
-  for (const gewoon of ['privacy', 'privacy.html', 'voorwaarden', 'contact']) assert.ok(!appPaden().includes(gewoon), gewoon + ' is een gewone pagina');
+  for (const gewoon of ['privacy', 'privacy.html', 'voorwaarden', 'spelregels', 'contact']) assert.ok(!appPaden().includes(gewoon), gewoon + ' is een gewone pagina');
 });
 
 test('de naam van de versie verandert als er iets verandert, ook als dat alleen de beveiligingsregels zijn', () => {

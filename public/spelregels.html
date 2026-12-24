@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0A0E18">
+<title>Spelregels van de filmquiz – Fillem</title>
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<main>
+<header>
+  <a class="merk" href="./">Fillem</a>
+  <div class="taal" role="group" aria-label="Taal / Language">
+    <button type="button" data-zet="nl" aria-pressed="true">NL</button>
+    <button type="button" data-zet="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<!-- Melding voor Laurens: verdwijnt vanzelf zodra er geen gele invulplekken meer in de pagina staan. Dit is geen juridisch advies: laat de regels nakijken
+     vóór de eerste quiz met een echte prijs. Verander je iets dat voor spelers telt, verhoog dan ook REGELS in src/features/quiz/klok.js en
+     intern.quiz_regels() in de database: dan vraagt de app iedereen opnieuw om akkoord. test/quiz-regels.test.js vergelijkt de getallen met de code. -->
+<div class="concept" id="concept">Concept: nog niet nagekeken, en de gele stukken moeten nog ingevuld worden. / Draft: not yet checked, and the yellow parts still need to be filled in.</div>
+
+<!-- ======================= NEDERLANDS ======================= -->
+<article data-lang="nl">
+<h1>Spelregels van de filmquiz</h1>
+<p class="datum">Versie 1. Laatst bijgewerkt: <span class="vul">[datum van publicatie]</span></p>
+
+<div class="kort">
+<ul>
+  <li>Meedoen is gratis en kan vanaf 18 jaar.</li>
+  <li>Wie de meeste punten haalt, wint twee bioscoopkaartjes. Er wordt nooit geloot.</li>
+  <li>Je speelt zelf, met één account, en zonder iets op te zoeken.</li>
+</ul>
+</div>
+
+<h2>1. Van wie is de quiz?</h2>
+<p>De filmquiz komt van Laurens Oegema, de maker van Fillem<span class="vul">[, met adres]</span>. De prijs ook. Je bereikt ons op hallo@fillem.nl.</p>
+<p><b>Apple heeft niets met de quiz te maken</b> en is geen sponsor.</p>
+
+<h2>2. Wie kan meedoen?</h2>
+<ul>
+  <li>Je bent <b>18 jaar of ouder</b>.</li>
+  <li>Je hebt een account met een gebruikersnaam. Dat is gratis.</li>
+  <li>Je hebt minstens 50 films gezien in Fillem. Films die je zelf hebt toegevoegd, tellen niet mee.</li>
+  <li>Je doet mee met één account.</li>
+  <li>Won je de quiz van vorige week, dan sla je deze week over.</li>
+  <li>Wie de vragen maakt of al kent, doet niet mee.</li>
+</ul>
+
+<h2>3. Opgeven</h2>
+<p>Elke zondag om 13.00 gaat er een nieuwe groep open. Je kunt je opgeven tot 23.59, of tot alle stoelen bezet zijn. Hoeveel stoelen er zijn, staat op de quizpagina. Wie het eerst komt, zit het eerst. Je kunt je weer afmelden tot de quiz begint.</p>
+<p>Zijn er minder dan 5 aanmeldingen, dan gaat de quiz die week niet door. Dan is er ook geen prijs.</p>
+<p>Alle tijden zijn Nederlandse tijd. Soms is de quiz op een andere dag, bijvoorbeeld door een feestdag. Wat op de quizpagina staat, geldt.</p>
+
+<h2>4. De quiz</h2>
+<ul>
+  <li>Op maandag om 12.00 zie je over welke films de vragen gaan.</li>
+  <li>De quiz begint op woensdag om 20.00, voor iedereen tegelijk.</li>
+  <li>Je krijgt 15 vragen met elk vier antwoorden. De vragen zijn in het Nederlands.</li>
+  <li>Per vraag heb je 10 seconden. Elke 15 seconden begint er een nieuwe vraag.</li>
+  <li>Een goed antwoord is 100 punten waard, plus 5 punten voor elke seconde die je overhoudt. Meer dan 150 punten per vraag kan dus niet.</li>
+  <li>Je eerste antwoord telt. Veranderen kan niet.</li>
+  <li>Ga je tijdens een vraag uit de app of naar een ander venster, dan telt die vraag niet.</li>
+  <li>Kom je te laat, dan doe je mee vanaf de vraag die dan loopt.</li>
+  <li>De klok van Fillem telt, niet die van je eigen toestel.</li>
+</ul>
+
+<h2>5. Eerlijk spelen</h2>
+<p>Je speelt alleen en uit je hoofd. Antwoorden opzoeken, een AI gebruiken, iemand laten voorzeggen of automatisch antwoorden mag niet. De films van de week van tevoren kijken mag natuurlijk wel.</p>
+<p>Speelt iemand vals of met meer dan één account, dan halen we diegene uit de uitslag. In de app staat dan waarom. Klopt dat volgens jou niet, mail ons dan.</p>
+
+<h2>6. De uitslag</h2>
+<p>Wie de meeste punten heeft, wint. Hebben twee mensen evenveel punten, dan wint wie de meeste vragen goed had. Is dat ook gelijk, dan wint wie de goede antwoorden het snelst gaf, en daarna wie zich het eerst opgaf.</p>
+<p>Na de quiz kijken we alles na. Klopte er een vraag niet, dan telt die voor niemand mee. Op donderdag om 12.00 komt de uitslag. De groep ziet dan de top 5, met namen en punten. Je eigen plek zie alleen jij. Haalt niemand punten, dan is er geen winnaar.</p>
+
+<h2>7. De prijs</h2>
+<ul>
+  <li>De winnaar krijgt twee gewone stoelen voor een film naar keuze, in een bioscoop in Nederland. Samen zijn ze hooguit € 35 waard.</li>
+  <li>De winnaar krijgt een bericht in Fillem en een mail, en heeft daarna 7 dagen om de film, de bioscoop en de dag door te geven. Die dag is minstens 3 en hooguit 60 dagen later.</li>
+  <li>Horen we niets, dan kunnen we de kaartjes aan de volgende in de uitslag geven.</li>
+  <li>Lukt het niet met die film, bioscoop of dag, dan nemen we de tweede keus of zoeken we samen iets anders.</li>
+  <li>De prijs is niet te ruilen voor geld. De reis en wat je verder koopt, betaal je zelf.</li>
+</ul>
+
+<h2>8. Als er iets misgaat</h2>
+<p>Doet Fillem het niet, of gaat er iets anders mis, dan kunnen we de quiz verzetten of afzeggen. Dat lees je op de quizpagina. Valt je eigen internet weg, dan ga je verder bij de vraag die dan loopt. De vragen die je miste, kunnen we niet teruggeven.</p>
+
+<h2>9. Je gegevens</h2>
+<p>De andere deelnemers zien je naam, ook als jullie geen vrienden zijn. Wat we bewaren en hoe lang, staat in het <a href="privacy.html">privacybeleid</a>. In de groepschat gelden de gewone <a href="voorwaarden.html">voorwaarden</a>.</p>
+
+<h2>10. Vragen en klachten</h2>
+<p>Mail naar hallo@fillem.nl. Je krijgt binnen twee weken antwoord. Op deze spelregels is Nederlands recht van toepassing.</p>
+<p>Veranderen de spelregels, dan vragen we je opnieuw om akkoord. Een week die al begonnen is, spelen we met de oude regels uit.</p>
+</article>
+
+<!-- ======================= ENGLISH ======================= -->
+<article data-lang="en">
+<h1>Rules of the film quiz</h1>
+<p class="datum">Version 1. Last updated: <span class="vul">[publication date]</span></p>
+
+<div class="kort">
+<ul>
+  <li>Taking part is free, from the age of 18.</li>
+  <li>Whoever scores the most points wins two cinema tickets. The winner is never drawn by lot.</li>
+  <li>You play yourself, with one account, and without looking anything up.</li>
+</ul>
+</div>
+
+<h2>1. Whose quiz is this?</h2>
+<p>The film quiz is run by Laurens Oegema, who makes Fillem<span class="vul">[, with address]</span>. The prize comes from the same person. You can reach us at hallo@fillem.nl.</p>
+<p><b>Apple has nothing to do with the quiz</b> and is not a sponsor.</p>
+
+<h2>2. Who can take part?</h2>
+<ul>
+  <li>You are <b>18 or older</b>.</li>
+  <li>You have an account with a username. That is free.</li>
+  <li>You have seen at least 50 films in Fillem. Films you added yourself don't count.</li>
+  <li>You take part with one account.</li>
+  <li>If you won last week's quiz, you skip this week.</li>
+  <li>Anyone who writes the questions or already knows them can't take part.</li>
+</ul>
+
+<h2>3. Signing up</h2>
+<p>Every Sunday at 1:00 PM a new group opens. You can sign up until 11:59 PM, or until all seats are taken. The quiz page shows how many seats there are. First come, first served. You can cancel until the quiz starts.</p>
+<p>If fewer than 5 people sign up, there is no quiz that week, and no prize either.</p>
+<p>All times are Dutch time. Sometimes the quiz is on another day, for example because of a public holiday. The times on the quiz page apply.</p>
+
+<h2>4. The quiz</h2>
+<ul>
+  <li>On Monday at 12:00 PM you see which films the questions are about.</li>
+  <li>The quiz starts on Wednesday at 8:00 PM, for everyone at the same time.</li>
+  <li>You get 15 questions with four answers each. The questions are in Dutch.</li>
+  <li>You have 10 seconds per question. A new question starts every 15 seconds.</li>
+  <li>A correct answer is worth 100 points, plus 5 points for every second you have left. So you can never get more than 150 points for one question.</li>
+  <li>Your first answer counts. You can't change it.</li>
+  <li>If you leave the app or go to another window during a question, that question doesn't count.</li>
+  <li>If you are late, you join from the question that is running.</li>
+  <li>Fillem's clock counts, not the one on your own device.</li>
+</ul>
+
+<h2>5. Playing fair</h2>
+<p>You play alone and from memory. Looking up answers, using an AI, letting someone else tell you the answer or answering automatically is not allowed. Watching the films of the week beforehand is of course fine.</p>
+<p>If someone cheats or uses more than one account, we remove them from the results. The app then says why. If you think that is wrong, email us.</p>
+
+<h2>6. The results</h2>
+<p>Whoever has the most points wins. If two people have the same number of points, the one with more correct answers wins. If that is equal too, the one who gave the correct answers fastest wins, and after that the one who signed up first.</p>
+<p>After the quiz we check everything. If a question was wrong, it doesn't count for anyone. The results come on Thursday at 12:00 PM. The group then sees the top 5, with names and points. Only you see your own place. If nobody scores any points, there is no winner.</p>
+
+<h2>7. The prize</h2>
+<ul>
+  <li>The winner gets two regular seats for a film of their choice, in a cinema in the Netherlands. Together they are worth no more than € 35.</li>
+  <li>The winner gets a message in Fillem and an email, and then has 7 days to tell us the film, the cinema and the day. That day is at least 3 and at most 60 days later.</li>
+  <li>If we hear nothing, we can give the tickets to the next person in the results.</li>
+  <li>If that film, cinema or day isn't possible, we take the second choice or find something else together.</li>
+  <li>The prize can't be exchanged for money. You pay for travel and anything else you buy yourself.</li>
+</ul>
+
+<h2>8. If something goes wrong</h2>
+<p>If Fillem isn't working, or something else goes wrong, we can move or cancel the quiz. You will see that on the quiz page. If your own internet drops out, you continue with the question that is running. We can't give back the questions you missed.</p>
+
+<h2>9. Your data</h2>
+<p>The other participants see your name, even if you are not friends. What we keep and for how long is explained in the <a href="privacy.html?lang=en">privacy policy</a>. The normal <a href="voorwaarden.html?lang=en">terms</a> apply in the group chat.</p>
+
+<h2>10. Questions and complaints</h2>
+<p>Email hallo@fillem.nl. You will get an answer within two weeks. Dutch law applies to these rules.</p>
+<p>If the rules change, we ask you to agree again. A week that has already started is played with the old rules.</p>
+</article>
+
+</main>
+<script src="pagina.js"></script>
+</body>
+</html>
