@@ -1,0 +1,188 @@
+# De filmquiz: hoe hij technisch in elkaar zit
+
+Het waarom en de regels staan in [plan-quiz.md](../../plan-quiz.md). Hier staat wat de server doet, welke vormen de app krijgt, en waar in de code alles staat. Server en app zijn hier allebei op gebouwd: verandert er iets, pas dan eerst dit bestand aan.
+
+| Migratie | Bestand | Wat |
+| --- | --- | --- |
+| 37 | `20261225100000_gouden_stoel.sql` | De gouden stoel |
+| 38 | `20261225110000_quiz_tabellen.sql` | Tabellen, tijden en instellingen; weken klaarzetten |
+| 39 | `20261225120000_quiz_chat.sql` | De chat van de quizgroep, en het gesprek met Fillem |
+| 40 | `20261225130000_quiz_prijs.sql` | De kaartjes, de bak in Storage en de mails |
+| 41 | `20261225140000_quiz_spelen.sql` | Meedoen, spelen, de uitslag, het beheer en de geplande taak |
+
+## De klok
+
+Alles hangt aan zes tijden per week, in `intern.quizzen`. De klok van de server beslist; geen enkele geplande taak hoeft op de minuut te lopen.
+
+| Tijd | Standaard (Europe/Amsterdam) | Vanaf dan |
+| --- | --- | --- |
+| `open_op` | zondag 13:00, de dag vóór `maandag` | meedoen kan |
+| `dicht_op` | zondag 23:59 | aanmelden dicht; er wordt beslist of hij doorgaat |
+| `films_op` | maandag 12:00 | de films zijn te zien |
+| `start_op` | woensdag 20:00 | vraag 1 |
+| einde (`start_op` + 225 s) | woensdag 20:03:45 | eigen punten, chat open |
+| `uitslag_op` | donderdag 12:00 | top 5, bericht aan de winnaar |
+| `sluit_op` | donderdag 23:59 | groep en chat dicht |
+
+`maandag` is de naam van de week (uniek). De fase volgt uit de klok: `straks`, `open`, `wacht`, `bezig`, `nakijken`, `uitslag`, `voorbij`, of `afgezegd`. De app rekent hem zelf uit (`features/quiz/klok.js`), met de klok van de server.
+
+**Vaste maten** (in SQL en in `klok.js`; `test/quiz-klok.test.js` bewaakt dat ze gelijk zijn): 15 vragen, elke 15 s een nieuwe, 10 s om te antwoorden, 1 s marge voor het internet.
+
+Vraag `nr` begint op `T = start_op + (nr − 1) × 15 s`.
+
+| Vanaf | Tot | |
+| --- | --- | --- |
+| T | T + 10 s | `quiz_vraag` geeft de vraag |
+| T | T + 11 s | `quiz_antwoord` telt |
+| T + 11 s | | `quiz_uitkomst` geeft het goede antwoord. De app vraagt het op een willekeurig moment tussen 11 en 12 s, zodat niet iedereen tegelijk komt. |
+
+**Punten:** goed = `100 + round(50 × overgebleven ms / 10.000)`, dus 150 tot en met 100. Fout, weg of niets = 0. Volgorde in de uitslag: punten, dan aantal goed, dan de minste tijd over de goede antwoorden, dan wie zich het eerst opgaf.
+
+**Wat vastgelegd wordt** (de rest is rekenwerk): `besloten_op` (gaat hij door?), `afgezegd_op` + `afgezegd_om`, `uitslag_gemaakt_op`. Dat doet `intern.quiz_bij()`. Die draait bij elke `quiz_stand` als er iets aan de beurt is, en anders bij de taak van elke 5 minuten. Wie het eerst komt, maakt het.
+
+- Na `dicht_op`: minder dan 5 aanmeldingen = afgezegd (`te-weinig`), voorgoed.
+- Vanaf een uur voor `start_op`: geen 15 vragen = afgezegd (`geen-vragen`).
+- Na `uitslag_op`: de punten, de plekken, het bericht in de groepschat, en het bericht aan de winnaar.
+
+Staat de quiz uit en doet er niemand mee, dan bestaat die week gewoon niet (`overslaan`).
+
+## Tabellen (schema `intern`, alleen via functies)
+
+| Tabel | Inhoud |
+| --- | --- |
+| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. |
+| `quizzen` | Eén rij per week: `maandag`, `genre`, `films` (TMDB-nummers), de zes tijden, `gesprek_id`, `zout` (geheim, voor de volgorde van de antwoorden), wat vastgelegd is, `winnaar`, `spelers` |
+| `quiz_vragen` | `(quiz_id, nr)`, `vraag` ≤ 120, `antwoorden` (4, elk ≤ 40), `goed` 1–4, `film_id`, `bron`, `niveau`, `geschrapt_op`, `gespeeld`, `goed_door` |
+| `quiz_deelnemers` | `(quiz_id, user_id)`, `created_at`, `uitgesloten_op` + `reden`, en vanaf de uitslag `punten`, `goed`, `ms`, `plek` |
+| `quiz_antwoorden` | `(quiz_id, user_id, nr)`, `keuze` (plek in `quiz_vragen.antwoorden`), `ms`, `weg` |
+| `quiz_akkoord` | Het vinkje: `user_id`, `regels` (versie van de spelregels), `op` |
+| `quiz_prijzen` | Wie de kaartjes krijgt: `quiz_id`, `winnaar`, `plek`, `gesprek_id`, `tot`, het ingevulde kaartje, `beelden`, `ingevuld_op`, `gestuurd_op`, `vervallen_op` |
+| `quiz_mails` | Wat er nog gemaild moet worden (`user_id` null = de beheerder) |
+
+Instellingen in `intern.instellingen`: `quiz` (`aan` of niet; standaard uit), `quiz_minimum` (5), `quiz_films` (50). Uit = er komen geen nieuwe weken bij en niemand kan zich opgeven. Een week die al loopt, loopt gewoon af.
+
+## Functies voor de speler
+
+Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-teksten.
+
+### `quiz_stand()`
+
+```json
+{
+  "nu": "2027-01-10T12:05:00.123Z", "aan": true, "max": 250, "minimum": 5, "films_nodig": 50,
+  "mij": { "profiel": true, "geschorst": false, "beheerder": false, "gezien": 31, "akkoord": false, "weer_vanaf": null },
+  "quiz": {
+    "id": "…", "maandag": "2027-01-11", "genre": "sciencefiction",
+    "open_op": "…", "dicht_op": "…", "films_op": "…", "start_op": "…", "uitslag_op": "…", "sluit_op": "…",
+    "bezet": 143, "spelers": null, "afgezegd": null,
+    "meedoen": true, "uitgesloten": null, "gesprek": "…",
+    "films": [603, 157336],
+    "punten": { "punten": 1486, "goed": 12, "van": 15 },
+    "uitslag": { "top": [ { "plek": 1, "gebruikersnaam": "…", "weergavenaam": "…", "punten": 1932, "goed": 14, "jij": false, "goud": true } ], "plek": 23, "van": 131 }
+  },
+  "volgende": [ { "id": "…", "maandag": "…", "genre": "…", "open_op": "…", "dicht_op": "…", "films_op": "…", "start_op": "…", "uitslag_op": "…", "sluit_op": "…" } ],
+  "prijs": { "id": "…", "gesprek": "…", "stand": "invullen", "tot": "…" }
+}
+```
+
+- `quiz`: de laatste week waarvan de groep openging (niet een overgeslagen week), tot de volgende opengaat en hooguit 30 dagen. Anders `null`.
+- `gezien`: hooguit `films_nodig`; `null` als je al meedoet.
+- `weer_vanaf`: gevuld als je won en daarom de volgende week overslaat: het moment waarop je je weer kunt opgeven.
+- `afgezegd`: `te-weinig`, `geen-vragen` of `zelf`. `uitgesloten`: de reden; `meedoen` is dan `false`.
+- `bezet`: hoeveel mensen er nu meedoen. `spelers`: hoeveel er echt speelden, vanaf de uitslag.
+- `gesprek`: alleen voor wie in de groep zit, tot `sluit_op`.
+- `films`: `null` tot `films_op`; daarna een lijst, die leeg is zolang er niets gekozen is.
+- `punten`: vanaf het einde, voor wie minstens één vraag instuurde. Anders `null`. `van` = het aantal vragen dat telt (een geschrapte niet).
+- `uitslag`: vanaf de uitslag, alleen voor deelnemers. In `top` alleen wie punten heeft. Zonder naam (`null`) = iemand met wie je een blokkade hebt. `plek` is `null` als je niet speelde. `van` = hoeveel mensen speelden.
+- `volgende`: hooguit vier weken die nog opengaan, zonder overgeslagen weken.
+- `prijs`: alleen voor wie de kaartjes krijgt. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`.
+
+### De andere
+
+| Functie | Geeft | Fouten |
+| --- | --- | --- |
+| `quiz_meedoen(quiz, akkoord)` | de nieuwe stand | `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `te-weinig-films`, `geen-akkoord`, `gewonnen`, `vol`, `uitgesloten`, `niet-gevonden`, `te-veel-vandaag` |
+| `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. | `niet-gevonden`, `uitgesloten` |
+| `quiz_vraag(quiz, nr)` | `{nr, vraag, antwoorden: [4], over_ms, antwoord: null \| {keuze, weg}}` | `niet-gevonden`, `uitgesloten`, `afgezegd`, `ongeldig`, `te-vroeg`, `te-laat` |
+| `quiz_antwoord(quiz, nr, keuze, weg)` | `{keuze, weg}`: wat er staat (het eerste antwoord telt) | dezelfde |
+| `quiz_uitkomst(quiz, nr)` | `{nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantal_goed}` | dezelfde |
+| `quiz_prijs(gesprek)` | `{id, stand, plek, tot, eerste_dag, laatste_dag, film_id, film2_id, bioscoop, dag, dagdeel, ingevuld_op, gestuurd_op, beelden, genre, maandag}` | `niet-gevonden` |
+| `quiz_kaartje(prijs, film, bioscoop, dag, dagdeel, film2)` | hetzelfde als `quiz_prijs` | `niet-gevonden`, `te-laat`, `al-ingevuld`, `dag`, `ongeldig` |
+| `mijn_quiz()` | alles van jou, voor de download | |
+
+`keuze` en `goed` zijn altijd de plek **op jouw scherm** (1 tot en met 4): elke speler ziet de antwoorden in een eigen volgorde, die uit een geheim van die week volgt. `quiz_antwoord` zegt nooit of het goed was. Bij `weg: true` is `keuze` `null`.
+
+`dagdeel` is `middag`, `avond` of `maakt-niet-uit`. De dag ligt 3 tot 60 dagen vooruit; `eerste_dag` en `laatste_dag` zeggen welke dagen nu kunnen.
+
+## Functies voor de beheerder
+
+Elke functie begint met de controle (`Niet ingelogd`, `geen-toegang`). Wat iets verandert, geeft het antwoord van `quiz_beheer_week` terug.
+
+| Functie | Doet |
+| --- | --- |
+| `quiz_beheer()` | `{nu, aan, minimum, films_nodig, max, genres, weken: [Week]}`: vijf weken vooruit en acht terug |
+| `quiz_beheer_week(quiz)` | `{week, vragen, spelers, prijzen}` |
+| `quiz_zet_aan(aan)` | de hele quiz aan of uit; geeft `quiz_beheer()` |
+| `quiz_zet(quiz, genre, films, vragen)` | wat `null` is, blijft. Genre tot de groep opengaat; films (hooguit 8) en vragen tot de start. `vragen` = een lijst van hooguit 15 (`{vraag, antwoorden, goed, film_id, bron, niveau}`) en vervangt alles. In het laatste uur moeten het er precies 15 zijn (`te-weinig`). |
+| `quiz_schrap(quiz, nr, aan)` | een foute vraag telt voor niemand mee; vanaf de start tot de uitslag |
+| `quiz_sluit_uit(quiz, naam, reden)` | uit de uitslag en uit de groep; `reden` null = weer terug. Kan ook na de uitslag: de plekken schuiven dan op. Was het de winnaar, dan kan de prijs daarna meteen worden doorgegeven. |
+| `quiz_verzet(quiz, tijden)` | `tijden` = de tijden die veranderen (`{"start_op": "…"}`). Tot de uitslag er is. Was de quiz al begonnen, dan begint hij helemaal opnieuw. `botst` = er loopt dan al een andere week. |
+| `quiz_zeg_af(quiz, af)` | afzeggen, of (`false`) toch laten doorgaan zolang de start nog moet komen. Vóór het opengaan heet dat een week overslaan. `te-weinig` is definitief. |
+| `quiz_doorgeven(quiz)` | de kaartjes gaan naar de volgende plek: als de winnaar niet op tijd reageerde, is uitgesloten of geschorst, of geen account meer heeft |
+| `quiz_stuur(prijs, tekst, beelden)` | een bericht van Fillem in dat gesprek; met `beelden` zijn het de kaartjes. `beelden` = paden in de bak, eerst zelf daarheen gestuurd. |
+| `quiz_heropen(prijs)` | het invulkaartje mag opnieuw; wat erin stond, blijft staan |
+
+Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-vragen`, `botst`, `niemand`, `leeg`, `te-lang`.
+
+- **Week:** `{id, maandag, genre, films, …de zes tijden, vragen (aantal), bezet, spelers, afgezegd, uitslag (boolean), prijs}`, met `prijs` = `null` of `{stand, wacht}` (`wacht`: de winnaar schreef en jij hebt nog niet geantwoord).
+- **Vraag:** `{nr, vraag, antwoorden, goed, film_id, bron, niveau, geschrapt, gespeeld, goed_door}`.
+- **Speler:** `{gebruikersnaam, weergavenaam, punten, goed, ms, plek, gespeeld, weg, uitgesloten, geschorst}`, op volgorde van de uitslag. Tot die er is, is dit de voorlopige stand. `weg` = bij hoeveel vragen diegene uit de app ging.
+- **Prijs:** wat `quiz_prijs` geeft, plus `{plek, gebruikersnaam, weergavenaam, gesprek, berichten: [{id, van_fillem, tekst, kaart, film_id, created_at}]}`.
+
+## De chat
+
+| Soort | Leden | Lezen | Sturen |
+| --- | --- | --- | --- |
+| `quiz` | de deelnemers, allemaal `lid` | tot `sluit_op`; daarna bestaat hij voor niemand meer | van het einde van de quiz tot `sluit_op`, niet als hij is afgezegd |
+| `fillem` | alleen de winnaar | altijd | altijd, behalve geschorst |
+
+- `gesprekken()` geeft de quizgroep pas als de chat open is. Nieuwe kolom `quiz`: `{id, genre, maandag, open_op, sluit_op}` bij beide soorten, anders `null` (`open_op` = vanaf wanneer de chat open is; bij `fillem` zijn die twee tijden `null`). En `laatste_kaart`: de `kaart` van het laatste bericht.
+- `berichten()` heeft een nieuwe kolom `kaart`: `uitslag` (in de quizgroep), `gewonnen`, `doorgegeven` of `kaartjes`, anders `null`. Een bericht van Fillem heeft geen afzender (`gebruikersnaam` null, `van_mij` false). In `tekst` staat het bericht in het Nederlands; bij een `kaart` toont de app zijn eigen tekst, in de taal van de app. Behalve bij `kaartjes`: daar kan de beheerder zelf iets geschreven hebben.
+- `groep_leden()` werkt ook voor de quizgroep. Toevoegen, weghalen, hernoemen, beheerder maken en verlaten niet: daarvoor blijft `intern.moet_groepslid_zijn` alleen soort `groep` goedkeuren.
+- `groep_leden()` en `gesprekken().gezichten` hebben een veld `goud`.
+- Seintje `quiz` (`{g: gesprek, v: 0}`): de quiz is verzet, afgezegd of gaat toch door. De app haalt dan `quiz_stand` op.
+
+## Mail, plaatjes en opruimen
+
+- Eén geplande taak, `fillem-quiz`, elke 5 minuten: `intern.quiz_werk()`. Die zet weken klaar, werkt bij, zet mails klaar, ruimt op, en belt de mailfunctie als er iets ligt.
+- `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk).
+- De bak `kaartjes` in Storage is besloten: `<prijs-id>/<uuid>.png` (of jpg, webp), hooguit 10 MB en 4 per prijs. De beheerder mag alles, de winnaar alleen lezen wat echt verstuurd is. Een plaatje dat nergens meer bij hoort, haalt `ontdek-opruimen` na een dag weg (`kaartjes_weg_lijst`).
+- Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 30 dagen na de gekozen dag. Vragen en genres blijven, daar staat niets van mensen in.
+
+## De app
+
+`core/gedeeld/quiz.js` en `core/gedeeld/quizbeheer.js` maken van elk antwoord `{ok: true, …}` of `{fout}`, met tijden in milliseconden en namen in camelCase (`openOp`, `filmsNodig`, `weerVanaf`, `aantalGoed`). De voorbeeldquiz (`features/quiz/demo/`) geeft precies dezelfde vormen.
+
+| Bestand in `src/features/quiz/` | Wat |
+| --- | --- |
+| `klok.js` | Rekenwerk zonder scherm: fase, welke vraag, hoeveel tijd, punten, tijden in Nederland |
+| `bron.js` | Kiest de echte server (`echt.js`) of het voorbeeld (`demo/`) |
+| `logic.js` | Wat elk scherm moet tonen, uit stand en klok |
+| `kaart.js`, `screen.js`, `meedoen.js`, `uitslag.js` | De kaart bij Groepen, de quizpagina, het venster 'Doe mee', de top 5 |
+| `spel.js`, `spel-screen.js` | Spelen: een laag over het hele scherm, geen venster |
+| `prijs.js`, `kaartje.js` | Het invulkaartje: in het gesprek, en het formulier |
+| `herinner.js`, `agenda.js` | Welke meldingen de telefoon klaarzet; het agendabestand voor de website |
+
+### Spelen
+
+- De laag opent vanaf 15 minuten voor de start, of voor een oefening. Escape, de terugknop en uitloggen sluiten hem.
+- **Klok:** elke stand meet het verschil met de server; de meting met de kortste reistijd telt.
+- **Een vraag ophalen:** op T, met tot T + 9 s elke halve seconde een nieuwe poging als het misgaat. `te-vroeg` = meteen nog eens.
+- **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen.
+- **Weg:** alleen als de vraag in beeld stond en er nog niets gekozen was. Weg is: het tabblad verborgen, de app op de achtergrond, of op de website een ander venster (`opVerborgen` in `core/levensloop.js`). Het Bedieningspaneel en een batterijmelding tellen niet. Een verborgen scherm haalt nooit een vraag op.
+- Het scherm blijft aan zolang de laag open is (`core/wakker.js`).
+- In de wachtruimte haalt de app elke 15 s (met wat spreiding) de stand op, zodat verzetten of afzeggen meteen te zien is.
+
+### Vlaggen
+
+`quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen` en `melden`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).

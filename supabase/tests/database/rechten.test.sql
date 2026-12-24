@@ -21,7 +21,7 @@ create function pg_temp.tabellen(rol text, waar text) returns text[] language sq
 select is(pg_temp.mag('intern', 'anon'), '{}'::text[], 'zonder account: geen enkele interne functie');
 select is(pg_temp.mag('public', 'anon'), '{}'::text[], 'zonder account: geen enkele functie van de API');
 select is((select array_agg(f order by f) from unnest(pg_temp.mag('intern', 'authenticated')) f where f <> all (pg_temp.mag('public', 'authenticated'))),
-  array['niet_na_wissen'], 'ingelogd: alleen interne functies met een doorgeefluik in public (en de controle van de sync zelf)');
+  array['mag_kaartje_zien', 'niet_na_wissen'], 'ingelogd: alleen interne functies met een doorgeefluik in public (en twee controles: van de sync, en van de bak met kaartjes)');
 select is((select array_agg(f order by f) from unnest(pg_temp.mag('intern', 'service_role')) f where f <> all (pg_temp.mag('public', 'service_role'))),
   null, 'de serverfuncties ook');
 select is((select array_agg(p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace

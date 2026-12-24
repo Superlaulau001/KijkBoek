@@ -30,7 +30,7 @@
 | Waar je speelt | In de app en op de website |
 | Leeftijd | Minimaal 18 jaar |
 | Genregroepen | De quizgroep vervangt de vaste genregroepen van 12 december |
-| Groepsgrootte | Van 100 naar 250 mensen. Dat gebeurt in een andere chat; de quiz neemt altijd het maximum van dat moment. |
+| Groepsgrootte | 250 mensen (dat waren er 100). Verandert het maximum van een groep ooit, dan verandert de quiz mee. |
 
 ## Een week van begin tot eind
 
@@ -102,8 +102,8 @@ Hebben twee mensen evenveel punten, dan wint wie de meeste vragen goed had, en d
 ## Na de quiz
 
 - **Woensdag, meteen na de laatste vraag:** je ziet je eigen punten en hoeveel vragen je goed had. Nog geen plek, en niets van anderen. De chat van de groep gaat open. Tot dat moment staat daar: 'De chat gaat open na de quiz.'
-- **Tot donderdag 12:00** kun jij nakijken of alles klopt. Was een vraag fout, dan schrap je hem en rekent de server alles opnieuw uit. Speelde iemand vals, dan haal je diegene uit de uitslag. De reden krijgt diegene te lezen. Doe je niets, dan komt de uitslag gewoon vanzelf.
-- **Donderdag 12:00:** de top 5 staat in de groep, met namen en punten. Je eigen plek staat eronder.
+- **Tot donderdag 12:00** kun jij nakijken of alles klopt. Was een vraag fout, dan schrap je hem en rekent de server alles opnieuw uit. Speelde iemand vals, dan haal je diegene uit de uitslag. De reden krijgt diegene te lezen. Doe je niets, dan komt de uitslag gewoon vanzelf. Iemand uit de uitslag halen kan daarna ook nog: de rest schuift dan een plek op.
+- **Donderdag 12:00:** de top 5 staat in de groep, met namen en punten. Je eigen plek staat eronder. In de groepschat komt een berichtje van Fillem dat de uitslag er is.
 - **Donderdag 23:59:** de groep en de chat verdwijnen. De winnaar slaat de quiz van de week erna over. Wie meedeed, ziet de top 5 en de eigen punten nog op de quizpagina tot de volgende groep opengaat.
 
 ## De winnaar en de kaartjes
@@ -212,7 +212,7 @@ Het gesprek met Fillem is het enige gesprek dat de beheerder kan lezen zonder da
 | Een vraag blijkt fout | Je schrapt hem. Alle punten worden opnieuw uitgerekend. |
 | Iemand laat een AI of een vriend meekijken | Helemaal voorkomen kan niet. Je ziet wel wie opvallend snel alles goed had, of vaak uit de app was. Jij beslist. |
 | Iemand doet mee met twee accounts | Staat in de spelregels als verboden. Vanzelf herkennen we het niet, want dan zouden we mensen moeten volgen. |
-| Er melden zich minder dan 5 mensen aan | De quiz gaat die week niet door. Wie zich had opgegeven, leest dat vanaf maandag in de groep. |
+| Er melden zich minder dan 5 mensen aan | De quiz gaat die week niet door. Wie zich had opgegeven, leest dat vanaf maandag in de groep en krijgt een mail. |
 | Niemand haalt punten | Dan is er die week geen winnaar |
 | De winnaar reageert niet | Na 3 dagen een mail. Na 7 dagen kun jij de prijs met één knop doorgeven aan nummer 2. |
 | De film draait niet in die bioscoop | Dan is er de tweede keus. Lukt die ook niet, dan schrijf je de winnaar in het gesprek. |
@@ -236,7 +236,9 @@ Dit had je nog niet gezegd. Als je niets zegt, bouw ik het zo.
 | De website | Tablet en laptop. Op een telefoon toont de website alleen de knop naar de App Store, zoals je op 24 december koos. Wie een Android-telefoon heeft, speelt dus op een tablet of laptop. | Dat is hoe de website nu werkt |
 | Opzoeken op een laptop | Zodra je naar een ander tabblad of venster gaat, telt die vraag niet meer | Op een laptop zoek je makkelijker iets op |
 | Jij | Je speelt zelf niet mee | Je kent de vragen |
-| Extra berichten | Een vijfde melding op donderdag, en twee mails aan de winnaar | Anders mist de winnaar het |
+| Extra berichten | Een vijfde melding op donderdag, en mails aan de winnaar: bij het winnen, na drie dagen stilte, en als de kaartjes klaarstaan. Wie zich opgaf voor een quiz met te weinig aanmeldingen, krijgt ook een mail. | Anders mist de winnaar het |
+| Het kaartje invullen | De dag ligt minstens drie dagen vooruit | Dan heb jij tijd om ze te kopen |
+| Een quiz verzetten | Nooit over een andere week heen. Was hij al begonnen, dan begint hij helemaal opnieuw. | De quizpagina laat één quiz tegelijk zien |
 
 ## Voor het bouwen
 
@@ -250,19 +252,18 @@ Dit deel is technisch. Je kunt het overslaan en verder lezen bij [Bouwen, in sta
 
 ### Database
 
-Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` alleen een doorgeefluik. De nummers schuiven op als er eerst iets anders bij komt.
+Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` alleen een doorgeefluik. Alle functies, met wat ze geven en welke fouten er zijn: [techniek.md](ontwerp/quiz/techniek.md).
 
-| Migratie | Wat erin komt |
+| Migratie | Wat erin zit |
 | --- | --- |
-| 36, gouden stoel | De voorkeur `import` (`{films, op}`) in `voorkeuren`, `intern.heeft_goud(wie)`, en een veld `goud` in `groep_leden`. Goud vraagt 50 films in die voorkeur én 50 herkende, geziene films in het account. |
-| 37, quiz | `quizzen` (maandag, genre, de tijden, stand, gesprek), `quiz_films` (alleen TMDB-nummers), `quiz_vragen` (vraag, vier antwoorden, welke goed is, film, bron, geschrapt), `quiz_deelnemers` (punten, goed, tijd, plek, uitgesloten en waarom), `quiz_antwoorden` (keuze, tijd, uit de app geweest), `quiz_akkoord` (het vinkje) |
-| 38, quizgroep | De soorten `quiz` en `fillem` in `intern.gesprekken`. `intern.mag_sturen` regelt wanneer de chat open is. Het maximum blijft `intern.groep_max()`: gaat dat ooit omhoog, dan groeit de quiz mee. |
-| 39, prijs | `quiz_prijzen` (invulkaartje, stand, uiterste dag), de besloten bak `kaartjes` in Storage, de mails (via `meldingen-mail`) en het opruimen |
+| 37, gouden stoel | De voorkeur `import` (`{films, op}`) in `voorkeuren`, de tabel `goud`, en een veld `goud` in `groep_leden` en `gesprekken`. Goud vraagt 50 films in die voorkeur én 50 herkende, geziene films in het account. |
+| 38, tabellen | `quizzen` (maandag, genre, films, de tijden, gesprek), `quiz_vragen`, `quiz_deelnemers`, `quiz_antwoorden`, `quiz_akkoord` (het vinkje), `quiz_prijzen`, `quiz_mails`, en het klaarzetten van de weken |
+| 39, chat | De soorten `quiz` en `fillem` in `intern.gesprekken`. `intern.mag_sturen` regelt wanneer de chat open is. |
+| 40, prijs | Het invulkaartje, de besloten bak `kaartjes` in Storage, de mails (via `meldingen-mail`) |
+| 41, spelen | Meedoen, de vragen, de punten, de uitslag, het beheer, het opruimen en de geplande taak |
 
-- **Voor de speler:** `quiz_stand`, `quiz_meedoen`, `quiz_afmelden`, `quiz_vraag`, `quiz_antwoord`, `quiz_uitkomst`, `quiz_kaartje` en `mijn_quiz` (voor de download).
-- **Voor de beheerder:** `quiz_beheer`, `quiz_zet`, `quiz_schrap`, `quiz_sluit_uit`, `quiz_verzet`, `quiz_doorgeven` en `quiz_stuur`. Elke functie kijkt zelf of je beheerder bent.
 - **Tijd:** een antwoord telt tot 11 seconden na het begin van de vraag, dus met 1 seconde voor de reis over het internet. Na 10 seconden is er geen extra punt meer. `quiz_uitkomst` geeft het goede antwoord daarom pas na 11 seconden, anders kun je het nog snel insturen.
-- **Geplande taken:** `fillem-quiz` elk uur (weken klaarzetten, afzeggen, mails, opruimen) en `fillem-quiz-uitslag` op donderdag, elke minuut van 10:00 tot 12:00 UTC. Zo is 12:00 bij ons in de zomer en in de winter gedekt.
+- **Eén geplande taak:** `fillem-quiz`, elke 5 minuten. Die zet weken klaar, zegt af, mailt en ruimt op. De uitslag hoeft er niet op te wachten: wie om 12:00 het eerst kijkt, laat hem maken.
 
 ### App
 
@@ -285,8 +286,8 @@ Nagekeken in de code van nu.
 1. **Elke deelnemer zou mensen kunnen toevoegen.** `voeg_toe` vraagt alleen of je lid bent (`moet_groepslid_zijn`). Telt de quizgroep daar als gewone groep, dan zet een deelnemer er zo eigen vrienden bij. Lezen en beheren worden dus twee aparte controles.
 2. **Een lege groep verdwijnt.** `ruim_gesprek_op` gooit een gesprek zonder leden weg. Meldt de enige deelnemer zich weer af, dan is de quizgroep weg. De soort `quiz` moet een uitzondering zijn.
 3. **Een bericht van Fillem heeft geen afzender.** `berichten.afzender` is nu verplicht, en een leeg veld zou nooit als ongelezen tellen (`afzender <> wie`). Loop alle functies van de chat na.
-4. **Eerst de database, dan pas de app.** `voorkeuren` kent alleen vier vaste namen. Een app die `import` opstuurt voordat migratie 36 op dat project staat, krijgt een weigering.
-5. **Het goede antwoord mag niet op een vaste plek staan.** Wie vragen maakt, zet het goede antwoord vaak vooraan. De server husselt ze bij het bewaren.
+4. **Eerst de database, dan pas de app.** `voorkeuren` kent alleen vier vaste namen. Een app die `import` opstuurt voordat migratie 37 op dat project staat, krijgt een weigering.
+5. **Het goede antwoord mag niet op een vaste plek staan.** Wie vragen maakt, zet het goede antwoord vaak vooraan. De server geeft daarom elke speler een eigen volgorde.
 6. **`quiz_antwoord` zegt nooit of het goed was.** Anders proberen vier vrienden elk een ander antwoord, en weet de laatste het.
 7. **Geplande taken lopen in UTC.** Reken elk moment uit in `Europe/Amsterdam`, ook rond de zomertijd.
 8. **Een `update` of `delete` zonder `where` weigert de server** als hij via de API komt. Dat was de les van migratie 35.
@@ -304,13 +305,13 @@ Na elke stap een commit. Een ja op het plan is nog geen ja op wat in de derde ko
 | --- | --- | --- | --- |
 | 1 | **Schetsen** van de quizpagina, een vraag, de uitslag, het invulkaartje en de gouden stoel. Van elk drie versies. | Jij kiest | Van elk is er één gekozen, en die staat in `docs/ontwerp/quiz/` |
 | 2 | **Voorbeeldquiz.** Alle schermen, met verzonnen spelers en 15 voorbeeldvragen. Nog zonder server. | — | Jij speelt hem op je iPhone, van aanmelden tot top 5 |
-| 3 | **Gouden stoel** (migratie 36), met een zin erover in `privacy.html` | De migratie, eerst op het testproject en dan op het echte | Je leest je Letterboxd-bestand opnieuw in, en je stoel in de voorbeeldgroep is goud |
-| 4 | **De quiz op de server** (migratie 37): meedoen, vragen, punten en uitslag | De migratie op het testproject | Alle databasetests zijn goed. Niemand kan een vraag te vroeg of een antwoord zien. |
-| 5 | **De quizgroep en de chat** (migratie 38) | De migratie op het testproject | De chat gaat open na de quiz en dicht op donderdag, en een deelnemer kan niemand toevoegen |
+| 3 | **Gouden stoel** (migratie 37), met een zin erover in `privacy.html` | De migratie, eerst op het testproject en dan op het echte | Je leest je Letterboxd-bestand opnieuw in, en je stoel in de voorbeeldgroep is goud |
+| 4 | **De quiz op de server** (migratie 38 en 41): meedoen, vragen, punten en uitslag | De migraties op het testproject | Alle databasetests zijn goed. Niemand kan een vraag te vroeg of een antwoord zien. |
+| 5 | **De quizgroep en de chat** (migratie 39) | De migratie op het testproject | De chat gaat open na de quiz en dicht op donderdag, en een deelnemer kan niemand toevoegen |
 | 6 | **De app aan de server**, met de eis van 50 films en de twee knoppen | — | Drie testaccounts spelen een hele week in twintig minuten |
 | 7 | **Jouw beheerscherm**, met plakken en nakijken | — | Jij zet zelf een complete quiz klaar |
 | 8 | **De meldingen** | Het nieuwe pakket | Ze komen op je iPhone op de minuut binnen, ook als Fillem dicht is |
-| 9 | **De winnaar en de kaartjes** (migratie 39) | De migratie, de bak in Storage en de mailfunctie op het testproject | De winnaar vult het kaartje in, jij stuurt een afbeelding, en een ander account kan die niet openen |
+| 9 | **De winnaar en de kaartjes** (migratie 40) | De migratie, de bak in Storage en de mailfunctie op het testproject | De winnaar vult het kaartje in, jij stuurt een afbeelding, en een ander account kan die niet openen |
 | 10 | **Teksten:** spelregels, privacybeleid en voorwaarden (nl en en). Ook de docs: roadmap, plan-fase2, GLOSSARY, stijl en ARCHITECTURE. | Jij leest de teksten na | Alles klopt met wat er gebouwd is |
 | 11 | **Proef met 250 spelers tegelijk**, nagebootst op het testproject | De proef | Geen vraag komt te laat, en alle punten kloppen |
 | 12 | **Naar het echte project**, met een generale repetitie: één hele week met vrienden, zonder prijs | Elke migratie op het echte project, en elke vlag | Alle meldingen kwamen op tijd, en de uitslag klopte |

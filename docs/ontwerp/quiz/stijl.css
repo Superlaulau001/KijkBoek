@@ -1,0 +1,9 @@
+/* Voor de schetsen van de filmquiz. Alle kleuren, letters en maten komen rechtstreeks uit de app, dus de schets heeft altijd de goede kleuren. */
+@import url("../../../src/styles/tokens.css");
+@font-face { font-family: Jost; src: url("../../../public/fonts/jost.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Literata; src: url("../../../public/fonts/literata-cursief.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; background: var(--kleur-achtergrond); color: var(--kleur-tekst); font-family: var(--font-tekst); font-size: var(--tekst-base); line-height: var(--regelhoogte); -webkit-font-smoothing: antialiased; }
+button { border: 0; background: none; color: inherit; font: inherit; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.ic { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
