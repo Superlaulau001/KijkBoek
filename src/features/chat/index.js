@@ -20,9 +20,11 @@ addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
 bijUitloggen(() => { vergeetChat(); vergeetConcepten() });
 
 const openId = () => { const d = topS(); return d?.k === 'gesprek' ? d.id : undefined };
+/** Blader je in dit gesprek terug, dan mag er onder je ogen niets verdwijnen (volgt: zie gesprek-screen.js). */
+const terug = id => openId() === id && topS().volgt === false;
 // Live en bijwerken: alleen als de chat aan kan staan. Even wachten tot de app gestart is.
 if (flags.chat && flags.vrienden && flags.accounts) {
-  setTimeout(() => startLive({ open: openId }), 1500);
+  setTimeout(() => startLive({ open: openId, terug }), 1500);
   opVoorgrond(() => bij(openId())); opOnline(() => bij(openId()));   // terug in de app of weer internet
   opAchtergrond(meldGelezen);
   setInterval(() => vangnet(openId()), VANGNET_MS);

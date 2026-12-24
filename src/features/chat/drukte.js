@@ -9,6 +9,9 @@ import { isGroep } from '../../core/gedeeld/chat.js';
 export const DRUK = { vanaf: 30, berichten: [1000, 3000], lijst: [10_000, 15_000] };
 /** Zo oud mag de lijst zijn als er een groot gesprek open staat. Kwam het laatste seintje niet aan, dan staat het bericht er dus toch binnen een minuut. */
 export const KIJK_MS = 45_000;
+/** Zo lang doet een open gesprek het met alleen de nieuwe berichten. Daarna begint het ongemerkt opnieuw bij de nieuwste pagina, want ook het seintje dat iemand
+ *  iets weghaalde kan wegraken. Dat kost geen verzoek extra. */
+export const OPNIEUW_MS = 60_000;
 
 /** Elke telefoon een ander moment. */
 export const toeval = ([van, tot]) => van + Math.random() * (tot - van);

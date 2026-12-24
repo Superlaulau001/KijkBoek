@@ -262,15 +262,17 @@ test('een seintje tijdens de allereerste lading: ook dat bericht komt erbij, en 
   assert.deepEqual(nummers(), [1, 2, 3, 4]); assert.equal(L.berichtenStand(G).laadt, false, 'klaar: nu mag de streep erbij');
 });
 
-test('terug in de app: wat intussen verwijderd is staat er niet meer, en er zit nooit een gat in het gesprek', async () => {
+test('terug in de app: wat intussen verwijderd is staat er niet meer, het nieuwste staat er meteen, en er zit nooit een gat in het gesprek', async () => {
   const s = opnieuw({ aantal: 10 });
   await L.laadBerichten(G);
   s.db.berichten[8].verwijderd = true;
   L.werkBij(G); await wacht(10);
   const b = L.berichtenStand(G).berichten.find(x => x.volgnr === 9); assert.deepEqual([b.verwijderd, b.tekst], [true, '']);
   const n = 10 + 2 * C.PER_PAGINA + 5; for (let i = 11; i <= n; i++) s.nieuw('x' + i, false, 'x' + i);   // meer dan twee pagina's gemist
-  L.werkBij(G); await wacht(20);
-  assert.deepEqual(nummers(), Array.from({ length: n }, (_, i) => i + 1));
+  const reeks = (van, tot) => Array.from({ length: tot - van + 1 }, (_, i) => van + i);
+  L.werkBij(G); await wacht(20); assert.deepEqual(nummers(), reeks(n - C.PER_PAGINA + 1, n), 'opnieuw vanaf het nieuwste');
+  while (L.berichtenStand(G).meer) await L.meerBerichten(G);
+  assert.deepEqual(nummers(), reeks(1, n), 'en wat ervoor kwam sluit daarop aan');
 });
 
 test('de server is teruggezet naar een backup terwijl het gesprek openstaat: wat er niet meer is verdwijnt, en nieuwe berichten zie je gewoon', async () => {

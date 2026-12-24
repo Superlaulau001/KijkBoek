@@ -13,7 +13,7 @@ const C = await import('../src/features/chat/logic.js'), { vangnet, VANGNET_MS }
 const Q = await import('../src/features/quiz/echt.js');
 
 const ID = '33333333-0000-4000-8000-000000000001', UUR = 36e5, MENSEN = 250;
-let server, luister, verbind, open, kwijt, stuk, volgendVangnet, getekend = 0;
+let server, luister, verbind, open, terug, kwijt, stuk, volgendVangnet, getekend = 0;   // terug: je bladert terug in het open gesprek
 function loting(a) { return () => (a = (a * 1664525 + 1013904223) % 4294967296) / 4294967296 }
 const tussen = (van, tot) => van + Math.random() * (tot - van), account = id => mem.set('kb-account', JSON.stringify({ id }));
 /** De tijd vooruit in stapjes van 10 ms, met elke 15 seconden het vangnet (zoals index.js). bij(): na elk stapje. */
@@ -32,6 +32,10 @@ zetClientVoorTest({
 });
 const gesprek = () => C.berichtenStand(ID), rij = () => C.gesprekkenStand().lijst.find(x => x.id === ID);
 const nummers = () => gesprek().berichten.map(b => b.volgnr), klopt = () => assert.deepEqual(nummers(), server.berichten.map(b => b.volgnr), 'alles, één keer, op volgorde');
+/** Wat er staat, is alles van de server vanaf een zeker bericht. Is er meer, dan staat dat onder 'Oudere berichten'. → zoveel berichten staan er */
+const sluitAan = () => { const hier = nummers(), daar = server.berichten.map(b => b.volgnr), i = daar.indexOf(hier[0]); assert.deepEqual(hier, daar.slice(i), 'geen gat, niets dubbel'); assert.equal(gesprek().meer, i > 0); return hier.length };
+/** 'Oudere berichten' tot er niets meer is: dan staat alles er. */
+const blader = async () => { for (let i = 0; gesprek().meer && i < 50; i++) { C.meerBerichten(ID); await verder(400); sluitAan() } klopt() };
 const schrijf = (n = 1) => { for (let i = 0; i < n; i++) server.schrijf(NAMEN[Math.floor(Math.random() * NAMEN.length)], { tekst: 'Wie had vraag drie goed?' }) };
 
 /** Zoals gesprek-actions.js: staat het gesprek open, dan is wat binnenkomt gelezen. */
@@ -40,7 +44,7 @@ async function begin({ leden = MENSEN, soort = 'quiz', staat = true, sluit = 24 
   await zetLiveUit(); C.vergeetChat(); Q.vergeet(); C.opWijziging(() => { getekend++; if (open) C.markeerGelezen(open) });   // Q.vergeet: ook de quizklok loopt nu met de nagebootste tijd mee
   server = nepChat({ id: ID, leden, soort, naam: 'Filmclub', quiz: soort === 'quiz' ? { id: 'q1', genre: 'horror', maandag: '2026-12-28', open_op: Date.now() - UUR, sluit_op: Date.now() + sluit } : null,
     sein: m => { if (Math.random() >= kwijt) setTimeout(() => luister?.(m), tussen(20, 400)) } });
-  schrijf(5); open = null; C.startLive({ open: () => open }); C.laadGesprekken(); await verder(500);
+  schrijf(5); open = null; C.startLive({ open: () => open, terug: id => terug && id === open }); C.laadGesprekken(); await verder(500);
   if (staat) { opende(); await verder(20_000) } Object.keys(server.vragen).forEach(k => delete server.vragen[k]);   // 20 seconden stil: wat bij het openen hoort is klaar
 }
 /** duur ms lang schrijven anderen, gemiddeld perSec berichten per seconde. */
@@ -50,7 +54,7 @@ async function avond(duur, perSec, bij) {
 }
 const gevraagd = () => Object.values(server.vragen).reduce((a, b) => a + b, 0);
 
-beforeEach(() => { account('acc-a'); kwijt = 0; stuk = null; mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.parse('2026-12-30T19:04:00Z') }); mock.method(Math, 'random', loting(7)); volgendVangnet = Date.now() + VANGNET_MS });
+beforeEach(() => { account('acc-a'); kwijt = 0; stuk = null; terug = false; mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.parse('2026-12-30T19:04:00Z') }); mock.method(Math, 'random', loting(7)); volgendVangnet = Date.now() + VANGNET_MS });
 afterEach(() => { mock.timers.reset(); mock.restoreAll() });
 
 test('groot is een groep met meer dan 30 mensen, gewoon of van de quiz; een vriend en Fillem nooit', () => {
@@ -82,10 +86,49 @@ test('seintjes raken weg, ook het laatste: binnen een minuut staat alles er toch
   await begin(); kwijt = 0.3; await avond(30_000, 3); kwijt = 1; schrijf(3); await verder(63_000); klopt(); assert.equal(rij().ongelezen, 0);
 });
 
-test('niet open: de lijst telt mee, en bij het openen komt alles wat je miste', async () => {
+test('niet open: de lijst telt mee, en bij het openen staat het nieuwste er meteen, hoeveel je ook miste', async () => {
   await begin(); open = null; await avond(60_000, 2); await verder(16_000); assert.equal(server.vragen.berichten || 0, 0);
   const r = rij(), nieuw = server.berichten.filter(b => b.volgnr > server.gelezenTot()).length; assert.equal(r.ongelezen, nieuw); assert.ok(nieuw > 80); assert.equal(r.laatste.volgnr, server.berichten.at(-1).volgnr);
-  opende(); await verder(1500); klopt(); assert.equal(rij().ongelezen, 0);
+  schrijf(600); await verder(500); opende(); await verder(350); assert.equal(server.vragen.berichten, 1, 'één verzoek, en niet alles pagina voor pagina'); assert.equal(sluitAan(), 50); assert.equal(nummers().at(-1), server.berichten.at(-1).volgnr);
+  await verder(20_000); assert.equal(rij().ongelezen, 0); assert.equal(server.gelezenTot(), server.berichten.at(-1).volgnr); await blader();
+});
+
+test('de app was even weg: onderaan staat meteen het nieuwste; blader je terug, dan blijft staan wat er staat en komt de rest eronder', async () => {
+  for (const hoeveel of [30, 90, 400]) {
+    await begin(); schrijf(150); await verder(4000); await blader(); kwijt = 1; schrijf(hoeveel); await verder(500); delete server.vragen.berichten;
+    C.werkBij(ID); await verder(350); assert.deepEqual([server.vragen.berichten, sluitAan()], [1, 50], 'onderaan'); await blader();
+    const eerste = nummers()[0]; terug = true; schrijf(hoeveel); C.werkBij(ID); await verder(300 * 8); klopt(); assert.equal(nummers()[0], eerste); terug = false; kwijt = 0;
+  }
+  await begin(); terug = true; kwijt = 1; schrijf(1300); C.werkBij(ID); await verder(4000); assert.equal(sluitAan(), 50, 'meer dan duizend berichten halen we niet in: dan begint het ook hier opnieuw');
+});
+
+test('een druk moment terwijl het gesprek open staat: komen er in één keer honderden binnen, dan staat het nieuwste er na één ronde', async () => {
+  await begin(); schrijf(90); await verder(3600); assert.equal(server.vragen.berichten, 1); klopt(); schrijf(260); await verder(3900); assert.equal(sluitAan(), 50); await blader();
+  terug = true; const n = nummers().length; schrijf(260); await verder(3900); klopt(); assert.equal(nummers().length, n + 260, 'blader je terug, dan komt alles erbij');
+});
+
+test('sturen voordat de berichten er staan, terwijl er veel binnenkomt: er blijft geen gat achter', async () => {
+  await begin({ staat: false }); open = ID; stuk = n => n === 'berichten'; opende(); await verder(300); assert.equal(gesprek().stand, 'fout'); stuk = null;
+  const klaar = C.stuur(ID, { tekst: 'Hallo allemaal' }); await verder(400); assert.equal((await klaar).ok, true); schrijf(80); await verder(30_000); assert.ok(nummers().length >= 50); await blader();
+});
+
+test('iemand haalt iets weg terwijl jij weg bent, ook al is het lang geleden: het is nergens meer te lezen', async () => {
+  for (const erna of [10, 60]) {
+    await begin(); schrijf(70); await verder(4000); await blader(); const b = server.berichten[20], leest = () => gesprek().berichten.find(x => x.volgnr === b.volgnr)?.tekst || ''; assert.ok(leest());
+    kwijt = 1; b.weg = true; schrijf(erna); C.werkBij(ID); await verder(400); assert.equal(leest(), ''); await blader(); assert.equal(leest(), '');
+    const c = server.berichten[30], ook = () => gesprek().berichten.find(x => x.volgnr === c.volgnr).tekst; terug = true; c.weg = true; assert.ok(ook()); C.werkBij(ID); await verder(1500); assert.equal(ook(), '', 'ook als je terugbladert'); terug = false; kwijt = 0;
+  }
+});
+
+test('het seintje dat iemand iets weghaalde raakt weg terwijl je kijkt: binnen een goede minuut is het toch weg, of het nu druk is of stil', async () => {
+  for (const perSec of [2, 0]) {
+    await begin(); schrijf(20); await verder(4000); const b = server.berichten[15], leest = () => gesprek().berichten.find(x => x.volgnr === b.volgnr)?.tekst || ''; assert.ok(leest());
+    b.weg = true; const n = server.vragen.berichten; if (perSec) await avond(70_000, perSec); else await verder(70_000); assert.equal(leest(), '', perSec ? 'druk' : 'stil'); await verder(4000); sluitAan(); if (!perSec) assert.ok(server.vragen.berichten - n <= 2, 'zonder te blijven vragen');
+  }
+});
+
+test('oudere berichten zijn onderweg terwijl het gesprek opnieuw begint: die sluiten dan niet meer aan', async () => {
+  await begin(); schrijf(120); await verder(4000); C.werkBij(ID); await verder(400); const n = nummers().length; schrijf(200); C.meerBerichten(ID); C.werkBij(ID); await verder(700); sluitAan(); assert.ok(n >= 50); await blader();
 });
 
 test('je eigen bericht staat er meteen, en wat nog klaarstond komt er direct boven', async () => {
@@ -109,9 +152,9 @@ test('een vriend schrijft terwijl de lijst voor de grote groep nog wacht: zijn b
   luister({ event: 'bericht', payload: { g: '44444444-0000-4000-8000-000000000001', v: 9 } }); await verder(560); assert.equal(server.vragen.gesprekken, n + 1); await verder(9000); assert.equal(server.vragen.gesprekken, n + 1, 'en dan is hij voor de groep ook weer vers');
 });
 
-test('de server hapert: niet harder gaan trekken, en daarna staat alles er', async () => {
+test('de server hapert: niet harder gaan trekken, en daarna klopt alles weer', async () => {
   await begin(); stuk = () => true; await avond(60_000, 2); const n = gevraagd(); assert.ok(n < 60, `${n} verzoeken in een minuut dat alles misging`);
-  stuk = null; await avond(10_000, 2); await verder(2 * 60_000); klopt(); await verder(16_000); assert.equal(server.gelezenTot(), server.berichten.at(-1).volgnr);
+  stuk = null; await avond(10_000, 2); await verder(2 * 60_000); await blader(); await verder(16_000); assert.equal(server.gelezenTot(), server.berichten.at(-1).volgnr);
 });
 
 test('naar de achtergrond: wat je las gaat meteen mee, ook al was het nog geen tijd', async () => {
