@@ -25,7 +25,8 @@ const { show, closeSheet, topS } = await import('../src/core/sheets.js');
 const { zetBerichten, toonEerder } = await import('../src/features/chat/gesprek-screen.js');
 const { vangnet } = await import('../src/features/chat/vangnet.js');
 globalThis.ResizeObserver = class { observe() {} }; document.querySelector('#ch-tekst').value = '';
-await import('../src/features/chat/gesprek-actions.js');
+await import('../src/features/chat/gesprek-actions.js'); await import('../src/features/melden/index.js'); await import('../src/features/vrienden/samen-actions.js');
+const { handle, dispatch, BEDENKTIJD } = await import('../src/core/actions.js');
 
 const UUR = 36e5, QUIZ = '33333333-0000-4000-8000-000000000001', WINST = '33333333-0000-4000-8000-000000000002', MILAN = '33333333-0000-4000-8000-000000000003';
 const iso = ms => new Date(ms).toISOString(), wacht = (ms = 15) => new Promise(r => setTimeout(r, ms));
@@ -175,6 +176,28 @@ test('VoiceOver leest in een grote groep hooguit eens per tien seconden iets voo
   const el = document.querySelector('#ch-nieuw'), b = () => C.berichtenStand(QUIZ).berichten, zeg = tekst => { b().push({ ...b()[1], id: tekst, volgnr: b().at(-1).volgnr + 1, tekst }); el.textContent = ''; zetBerichten(topS()); return el.textContent };
   await scherm(QUIZ); assert.equal(zeg('een'), 'Wouter: een'); assert.deepEqual([zeg('twee'), zeg('drie')], ['', '']);
   rijen[0].leden = 12; await C.laadGesprekken({ opnieuw: true }); assert.deepEqual([zeg('vier'), zeg('vijf')], ['Wouter: vier', 'Wouter: vijf']);
+});
+
+// ---------- melden en blokkeren ----------
+const paneel = () => document.querySelector('#panel').innerHTML;
+/** Een bericht van de server zoals jij het ziet nadat je de schrijver blokkeerde. */
+const verberg = b => Object.assign(b, { gebruikersnaam: null, weergavenaam: null, tekst: '', film_id: null, verborgen: true });
+
+test('iemand uit de quizgroep die je niet kent melden en blokkeren: met de naam die je in de chat zag, en daarna zijn zijn berichten weg', async t => {
+  let nu = 5000; t.mock.method(performance, 'now', () => nu); flags.melden = true; const lang = 'Wouter de Vries-Haverkamp van Dam', gestuurd = [], wouter = berichten[QUIZ][1]; wouter.weergavenaam = lang;
+  stuk = (n, a) => { if (n === 'meld') { gestuurd.push(a); return true } if (n === 'blokkeer') { gestuurd.push(a); verberg(wouter); return true } return null };
+  await scherm(QUIZ); const tik = o => handle({ dataset: o }); tik({ bericht: 'b2' }); assert.match(paneel() + document.querySelector('#ch-berichten').innerHTML, /data-meld="bericht" data-meld-doel="b2" data-meld-wie="wouter"/);
+  tik({ meld: 'bericht', meldDoel: 'b2', meldWie: 'wouter' }); assert.equal(topS().k, 'melden'); tik({ meldReden: 'spam' }); dispatch('meldVerstuur'); await wacht();
+  assert.equal(topS().klaar, true, 'gemeld'); assert.equal(gestuurd.length, 1); assert.match(paneel(), /data-act="meldBlokkeer"/); dispatch('meldBlokkeer');
+  assert.deepEqual([topS().k, topS().naam], ['persoonMenu', 'wouter']); assert.match(paneel(), new RegExp('<h3 class="mq">' + lang)); assert.doesNotMatch(paneel(), /ch-met|persoonOntvriend|data-vriend/, 'niets om hem te schrijven, en geen vriendschap om te beëindigen');
+  nu += BEDENKTIJD + 1; vragen = []; dispatch('persoonBlokkeer'); await wacht(30); assert.equal(gestuurd.length, 2); assert.ok(aantal('gesprekken') >= 1); assert.ok(!topS(), 'het venster over hem is dicht');
+  const s = await scherm(QUIZ); assert.doesNotMatch(s.berichten, /Wouter|elf|11 goed/); assert.match(s.berichten, /Bericht verborgen/); assert.doesNotMatch(s.berichten, /data-bericht="b[23]"/, 'een verborgen bericht heeft geen knop meer'); flags.melden = false;
+});
+
+test('in de quizgroep leidt niets naar een profiel dat er misschien niet is, en van een verwijderd account blijft geen dode knop over', async () => {
+  flags.melden = true; berichten[QUIZ].push(bericht(8, { ...mens('evi'), tekst: 'Weg ermee', verwijderd: false })); await scherm(QUIZ); assert.doesNotMatch(paneel(), /data-vriend|data-persoon-menu|data-ch-met/);
+  berichten[MILAN][0] = bericht(7, { tekst: 'Hoi' }); rijen[2] = { ...rijen[2], gebruikersnaam: null, weergavenaam: null, kan_sturen: false }; await C.laadGesprekken({ opnieuw: true }); const s = await scherm(MILAN);
+  assert.match(s.kop, /Verwijderd account/); assert.doesNotMatch(s.kop, /data-vriend|data-persoon-menu/); assert.doesNotMatch(s.voet, /ch-tekst/); flags.melden = false;
 });
 
 // ---------- op slot ----------

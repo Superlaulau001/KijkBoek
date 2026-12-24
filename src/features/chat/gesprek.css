@@ -58,7 +58,7 @@ html.kbd .gvoet { padding-bottom: 8px; } .gvoet:empty { display: none; }
 .ginvoer textarea::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
 .gstuur { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--kleur-accent); color: var(--kleur-achtergrond); } .gstuur svg { width: 23px; height: 23px; }
 .gstuur[aria-disabled="true"] { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
-.gdicht { margin: 8px 0; color: var(--kleur-tekst-zacht); text-align: center; }
+.gdicht { margin: 8px 0; color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; }
 .gklaar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 6px 0 6px 6px; border-radius: 10px; background: var(--kleur-vlak); } .gklaar .po { width: 32px; height: 48px; border-radius: 4px; }
 .gklaar b { flex: 1; min-width: 0; font-weight: 600; } .gklaar button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-tekst-zacht); } .gklaar svg { width: 22px; height: 22px; }
 

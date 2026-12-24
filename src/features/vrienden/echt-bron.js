@@ -31,7 +31,9 @@ C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
 // ---------- vragen ----------
 /** Mag je erin: 'geen-profiel' vult de hele tab. fout = de lijst is er, maar bijwerken lukte niet. */
 export function toegang() { L.laadAlsNodig(wie, ververs()); return L.tabStand() }
-export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.persoon(id), ...naamUitProfiel(id) }));
+export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.persoon(id), ...naamUitChat(id), ...naamUitProfiel(id) }));
+/** Staat iemand niet in je lijst, dan kennen we alleen zijn gebruikersnaam. In een groep zag je zijn echte naam: in de quizgroep zitten bijna alleen mensen die je niet kent. */
+const naamUitChat = id => { const weergavenaam = L.persoon(id).status ? null : C.naamUitGroep(id); return weergavenaam ? { weergavenaam } : {} };
 const naamUitProfiel = id => { const p = P.profielVanStand(id).profiel; return p ? { weergavenaam: p.weergavenaam, ...(L.persoon(id).status ? {} : { status: p.relatie === 'jezelf' ? null : p.relatie || null }) } : {} };
 /** Ben jij dit? */
 export const ben = id => !!id && bekendProfiel()?.gebruikersnaam === id;

@@ -43,6 +43,12 @@ export function voegToe(g, nieuw) {
 /** Het hoogste volgnummer in deze berichten, en minstens min. */
 export const hoogste = (berichten, min) => berichten.reduce((m, b) => Math.max(m, b.volgnr || 0), min);
 
+/** Hoe iemand heet die je alleen uit een groep kent: dat staat bij zijn berichten. (null = daar kennen we hem ook niet van) */
+export function naamUitGroep(gebruikersnaam) {
+  for (const g of stand().g.values()) { const b = g.berichten.findLast(x => x.gebruikersnaam === gebruikersnaam); if (b?.weergavenaam) return b.weergavenaam }
+  return null;
+}
+
 /** Het laatste bericht in de lijst bijwerken na versturen of verwijderen (de volgende keer haalt de lijst het echt op). */
 export function werkLijstBij(id, b) {
   const s = stand(), l = (s.lijst || []).find(x => x.id === id);

@@ -13,7 +13,7 @@ import { stuur as verstuur, stuurWachtende, wachtend } from './versturen.js';
 import { isDicht, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 import { DRUK, KIJK_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
-export { opWijziging } from './geheugen.js';
+export { opWijziging, naamUitGroep } from './geheugen.js';
 export { isDicht, BIJNA } from './slot.js';
 export { controleer, opnieuw, verwijder } from './versturen.js';
 
