@@ -10,7 +10,7 @@ import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, PER_PA
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, hoogste } from './geheugen.js';
 import { stuur as verstuur, stuurWachtende, wachtend } from './versturen.js';
-import { isDicht, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
+import { isDicht, isQuizgroep, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 import { DRUK, KIJK_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
 export { opWijziging, naamUitGroep } from './geheugen.js';
@@ -222,7 +222,7 @@ export const startLive = ({ open }) => { openId = open; return zetLiveAan({
 
 /** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
-  const g = stand().g.get(id), druk = isDruk(g?.info);
+  const g = stand().g.get(id), net = !g?.info && isQuizgroep(id), druk = net || isDruk(g?.info);   // net: hij ging net open en onze lijst kent hem nog niet
   if (soort === 'quiz') { bijQuiz(id); if (g?.info) lijstRustig(); return }   // staat de chat al open, dan verandert ook daar iets (andere sluittijd, of jij bent eruit)
   if (soort === 'verwijderd' || soort === 'verborgen') {
     const l = stand().lijst?.find(x => x.id === id)?.laatste;
@@ -236,8 +236,8 @@ export function opSein({ soort, gesprek: id, volgnr }) {
     g.sein = g.sein ? Math.min(g.sein, volgnr) : volgnr;
     if (!druk) laadBerichten(id); else if (id === openId()) berichtenStraks(g);   // staat hij niet open, dan haal je dit op zodra je hem opent
   }
-  if (druk && soort === 'gelezen' && volgnr <= g.las) return;   // dat las je op dit toestel
-  if (druk) lijstRustig(); else lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
+  if (druk && soort === 'gelezen' && volgnr <= g?.las) return;   // dat las je op dit toestel
+  if (net) planLijst(toeval(DRUK.berichten)); else if (druk) lijstRustig(); else lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
 }
 
 /** Terug in de app of de verbinding staat weer: bijwerken wat er gemist kan zijn. open = id van het open gesprek; de andere zodra je ze opent.

@@ -232,6 +232,12 @@ test('eruit gezet of afgezegd, uren voor het sluiten: gewoon dat het gesprek er 
   closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.match(document.querySelector('#panel').innerHTML, /Dit gesprek bestaat niet/);
 });
 
+test('een oude link of melding naar een groep die er niet meer is: het gesprek zegt het, en opnieuw tekenen vraagt niets', async () => {
+  serverSluit(); await C.laadGesprekken({ opnieuw: true }); C.vergeetGesprek(QUIZ); vragen = []; closeSheet(); show({ k: 'gesprek', id: QUIZ }); await wacht(60);
+  assert.match(document.querySelector('#ch-berichten').innerHTML, /Dit gesprek bestaat niet/); assert.equal(aantal('berichten'), 1); assert.equal(aantal('gesprekken'), 1, 'onze lijst kon oud zijn');
+  for (let i = 0; i < 5; i++) { zetBerichten(topS()); await wacht(5) } assert.deepEqual([aantal('berichten'), aantal('gesprekken')], [1, 1]);
+});
+
 test('de klok van dit toestel loopt voor: zolang de server de groep noemt, blijft hij gewoon staan', async () => {
   await sluitOver(-10 * 60e3); assert.ok(rij('quiz')); assert.equal(rij('quiz').quiz.sluitOp, null, 'dan zeggen we ook niet wanneer hij dichtgaat');
   await B.laadGesprek(QUIZ); assert.equal(B.gesprek(QUIZ).stand, 'ok'); assert.equal((await B.stuur(QUIZ, { tekst: 'Hoi' })).ok, true); assert.equal((await scherm(QUIZ)).regel, undefined);

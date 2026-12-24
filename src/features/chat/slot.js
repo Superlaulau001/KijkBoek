@@ -1,7 +1,10 @@
 // De quizgroep gaat op een vast moment dicht (donderdag 23.59). Dat moment staat in de lijst met gesprekken, dus de app haalt hem er zelf uit: ook zonder
 // internet, en zonder dat 250 telefoons het op dezelfde tel aan de server vragen. Vanaf dan haalt en stuurt de app daar ook niets meer op eigen houtje:
 // de server zegt toch alleen nog 'niet-gevonden'.
-import { nu } from '../quiz/echt.js';
+import { nu, stand } from '../quiz/echt.js';
+
+/** Is dit de groep van de quiz waar je aan meedoet? De quiz weet dat al voordat de groep opengaat, dus ook als hij nog niet in je lijst staat. */
+export const isQuizgroep = id => { const gesprek = stand().quiz?.gesprek; return !!gesprek && gesprek === id };
 
 /** Zo lang na sluitOp kan een antwoord dat al onderweg was de groep nog noemen. */
 const ONDERWEG = 60_000;

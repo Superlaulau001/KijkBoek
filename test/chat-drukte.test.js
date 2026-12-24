@@ -124,6 +124,21 @@ test('een bericht dat iemand weghaalt is meteen leeg, ook in de lijst', async ()
   for (const l of [gesprek().berichten.at(-1), rij().laatste]) assert.deepEqual([l.volgnr, l.tekst, l.verwijderd], [b.volgnr, '', true]); assert.ok(getekend > n, 'en meteen opnieuw getekend');
 });
 
+test('het eerste bericht in de quizgroep die net openging: niet iedereen vraagt op dezelfde tel de lijst; een nieuw gesprek met een vriend staat er wel meteen', async () => {
+  const tijden = async quiz => {
+    const uit = [];
+    for (let i = 0; i < 15; i++) {
+      await begin({ staat: false }); const echt = server.rpc; let op = false; const stand = { nu: new Date().toISOString(), aan: true, mij: {}, quiz: { id: 'q1', genre: 'horror', maandag: '2026-12-28', bezet: 250, meedoen: true, gesprek: ID } };
+      server.rpc = (n, a) => (n === 'quiz_stand' ? { data: stand, error: null } : n === 'gesprekken' && !op ? { data: [], error: null } : echt(n, a));
+      C.vergeetChat(); C.laadGesprekken(); if (quiz) Q.ververs(); await verder(500); assert.equal(rij(), undefined, 'hij is nog niet open');
+      op = true; const van = Date.now(), had = server.vragen.gesprekken; schrijf(1); while (server.vragen.gesprekken === had) await verder(10); uit.push(Date.now() - van); await verder(200); assert.ok(rij());
+    }
+    return uit;
+  };
+  const quiz = await tijden(true), vriend = await tijden(false); assert.ok(Math.min(...quiz) >= 1000 && Math.max(...quiz) <= 3700, quiz.join(' ')); assert.ok(Math.max(...quiz) - Math.min(...quiz) > 1000, 'uitgesmeerd: ' + quiz.join(' '));
+  assert.ok(Math.max(...vriend) <= 1000, vriend.join(' '));
+});
+
 test('de groep gaat dicht terwijl het druk is: dan is het stil', async () => {
   await begin({ sluit: 60_000 }); await avond(4000, 3);
   await avond(36_500, 3); assert.equal(rij(), undefined); await verder(1000); const n = gevraagd(); schrijf(20); await verder(30_000); assert.equal(gevraagd() - n <= 1, true, 'hooguit één keer de lijst, die al klaarstond'); assert.equal(C.misteIets(ID), false);
