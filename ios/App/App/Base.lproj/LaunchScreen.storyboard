@@ -23,7 +23,7 @@
                                 </constraints>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" red="0.0784" green="0.0941" blue="0.1098" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.0392" green="0.0549" blue="0.0941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="Spo-eL-img" firstAttribute="centerX" secondItem="snD-IY-ifK" secondAttribute="centerX" id="Spo-eL-hor"/>
                             <constraint firstItem="Spo-eL-img" firstAttribute="centerY" secondItem="snD-IY-ifK" secondAttribute="centerY" id="Spo-eL-ver"/>

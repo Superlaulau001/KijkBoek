@@ -33,6 +33,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gfilm .gtitel:last-child { padding-bottom: 12px; } .gfilm .ct { font-size: 1.125rem; } .gfilm .ct svg { width: 15px; height: 15px; }
 .gfilm .citaat { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.32; }
 .gkijk { display: flex; align-items: center; gap: 8px; min-height: var(--knop); padding: 0 14px 4px; color: var(--kleur-accent); font-weight: 600; } .gkijk svg { width: 19px; height: 19px; }
+.gmijn { --kleur-jij: var(--kleur-jij-op-bericht); }
 /* Een stemming */
 .gstem { width: 286px; padding: 12px 13px 10px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); } .gb.jij .gstem { background: var(--kleur-bericht); }
 .gstem > b { display: block; margin-bottom: 10px; font-weight: 600; font-size: 1.125rem; line-height: 1.2; } .gstem > div { display: flex; gap: 9px; }
