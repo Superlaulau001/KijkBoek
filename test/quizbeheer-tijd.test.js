@@ -15,6 +15,8 @@ const K = await import('../src/features/quizbeheer/taken.js'), W = await import(
 const { VRAGEN, eindVan } = await import('../src/features/quiz/klok.js');
 
 const iso = ms => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 16) : null), T = s => Date.parse(s), nl = (dag, tijd) => tijdstip(dag, tijd);
+/** Een vaste spatie als '_': daar breekt een regel niet. */
+const vast = s => s.replace(/\u00a0/g, '_');
 beforeEach(() => setSetting('taal', 'nl'));
 
 test('dag en tijd in Nederland → tijdstip, in de winter en in de zomer', () => {
@@ -53,16 +55,15 @@ test('wat geen dag of tijd is, is geen tijdstip', () => {
 
 test('in woorden, in Nederlandse tijd terwijl het toestel in New York staat', () => {
   const start = nl('2027-01-20', '20:00');
-  assert.equal(klokTekst(start), '20.00'); assert.equal(datumTekst(start), 'woensdag 20 januari'); assert.equal(zelfdeTijd(start), false);
+  assert.equal(klokTekst(start), '20.00'); assert.equal(vast(datumTekst(start)), 'woensdag 20_januari'); assert.equal(zelfdeTijd(start), false);
   assert.equal(wanneer(start, nl('2027-01-20', '00:05')), 'vandaag om 20.00', 'in New York is het dan nog dinsdag');
   assert.equal(wanneer(start, nl('2027-01-19', '23:55')), 'morgen om 20.00');
   assert.equal(wanneer(start, nl('2027-01-17', '12:00')), 'woensdag om 20.00');
-  assert.equal(totWanneer(start, nl('2027-01-13', '12:00')), 'woensdag 20 januari 20.00', 'over een week: dan met de datum');
-  assert.equal(dagTekst(start, nl('2027-01-21', '09:00')), 'gisteren'); assert.equal(dagTekst(start, nl('2027-01-22', '00:01')), 'woensdag 20 januari');
-  assert.equal(losseDag('2027-02-05'), 'vrijdag 5 februari'); assert.equal(korteDag('2027-02-05'), '5 februari');
-  setSetting('taal', 'en'); const gewoon = s => s.replace(/\u00a0/g, ' ');
-  assert.equal(gewoon(wanneer(start, nl('2027-01-19', '10:00'))), 'tomorrow at 8:00 PM');
-  assert.equal(gewoon(totWanneer(start, nl('2027-01-01', '10:00'))), 'Wednesday, January 20 at 8:00 PM');
+  assert.equal(vast(totWanneer(start, nl('2027-01-13', '12:00'))), 'woensdag 20_januari 20.00', 'over een week: dan met de datum');
+  assert.equal(dagTekst(start, nl('2027-01-21', '09:00')), 'gisteren'); assert.equal(vast(dagTekst(start, nl('2027-01-22', '00:01'))), 'woensdag 20_januari');
+  assert.equal(vast(losseDag('2027-02-05')), 'vrijdag 5_februari'); assert.equal(vast(korteDag('2027-02-05')), '5_februari');
+  setSetting('taal', 'en'); assert.equal(vast(wanneer(start, nl('2027-01-19', '10:00'))), 'tomorrow at 8:00_PM');
+  assert.equal(vast(totWanneer(start, nl('2027-01-01', '10:00'))), 'Wednesday, January_20 at 8:00_PM');
 });
 
 test('verzetten: de uitslag de dag erna om 12.00, de groep dicht om 23.59, of als de volgende opengaat', () => {
@@ -162,13 +163,13 @@ test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
   const nu = op('2027-01-22', '10:00'), eruit = [speler('sanne', null, { uitgesloten: true })];
   const zeg = (d, moment = nu) => {
     const [taak] = K.takenVan(d.week, moment, d), { kop, zin } = taak ? W.taakKop({ q: d.week, ...taak }, moment, d) : W.standKop(d.week, moment, d);
-    return [kop, zin, W.kort(d.week, moment, d)];
+    return [kop, vast(zin), W.kort(d.week, moment, d)];
   };
   const tot = op('2027-01-28', '23:59'), niemand = 'Er is niemand meer om de kaartjes aan te geven.';
   assert.deepEqual(zeg(uitslag(prijs({ tot }))),
     ['Sanne heeft gewonnen', 'Het invulkaartje staat open tot donderdag 23.59. Daarna kun je de kaartjes doorgeven.', 'Wacht op de winnaar']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld', dag: '2027-01-30' }))),
-    ['Koop de kaartjes', 'Vóór zaterdag 30 januari. Dan wil Sanne naar de film.', 'Kaartjes kopen']);
+    ['Koop de kaartjes', 'Vóór zaterdag 30_januari. Dan wil Sanne naar de film.', 'Kaartjes kopen']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }))), ['Koop de kaartjes', '', 'Kaartjes kopen'], 'geen dag: dan ook geen halve zin');
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }))), ['De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.', 'Kaartjes doorgeven']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1)] })),

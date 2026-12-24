@@ -47,8 +47,10 @@ export function dagTekst(ms, nu) {
   if (Math.abs(n) <= 1) return t('quizbeheer.dag.' + (n ? (n > 0 ? 'morgen' : 'gisteren') : 'vandaag'));
   return n > 1 && n < 7 ? fmtDatum(ms, { weekday: 'long', timeZone: TZ }) : datumTekst(ms);
 }
+/** Een datum breekt aan het eind van een regel niet tussen de dag en de maand ('20 januari', 'January 20'). */
+const heel = s => s.replace(/ (?=\S+$)/, '\u00a0');
 /** 'woensdag 20 januari' (Wednesday, January 20). */
-export const datumTekst = ms => fmtDatum(ms, { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
+export const datumTekst = ms => heel(fmtDatum(ms, { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }));
 /** '20.00' (8:00 PM). */
 export const klokTekst = ms => fmtDatum(ms, { hour: 'numeric', minute: '2-digit', timeZone: TZ })
   .replace(/^(\d+):(\d+)$/, '$1.$2').replace(/\s(?=[AP]M$)/, '\u00a0');
@@ -61,7 +63,7 @@ export const totWanneer = (ms, nu) => t('quizbeheer.dag.tot', { d: dagTekst(ms, 
 /** Een dag zonder tijd ('2027-02-05'): 'vrijdag 5 februari'. */
 export const losseDag = dag => datumTekst(tijdstip(dag, '12:00'));
 /** Dezelfde dag, kort: '5 februari'. */
-export const korteDag = dag => fmtDatum(tijdstip(dag, '12:00'), { day: 'numeric', month: 'long', timeZone: TZ });
+export const korteDag = dag => heel(fmtDatum(tijdstip(dag, '12:00'), { day: 'numeric', month: 'long', timeZone: TZ }));
 export const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 
 // ---------- verzetten ----------
