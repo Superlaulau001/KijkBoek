@@ -30,6 +30,8 @@
   "pagina": {
     "win": "Win twee bioscoopkaartjes naar een film die jij kiest.",
     "winKort": "Win twee bioscoopkaartjes",
+    "zonder": "Dit is een proefronde: er valt deze week niets te winnen.",
+    "zonderKort": "Proefronde, zonder prijs",
     "doel": "Haal de meeste punten in {n} vragen over {over}.",
     "kanTot": "Opgeven kan tot {w}.",
     "kanVanaf": "Opgeven kan {w}.",

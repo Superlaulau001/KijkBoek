@@ -31,6 +31,12 @@ test('zondag, opgeven kan', () => {
   const weinig = kijk({ quiz: quiz({ bezet: 3 }) }, op(10, 13, 5)).p.stand; assert.deepEqual(weinig.regels, ['Opgeven kan tot vanavond 23.59.', 'Nog 2 aanmeldingen nodig, anders gaat de quiz niet door.']);
 });
 
+test('een week zonder kaartjes: een proefronde, en dat staat er', () => {
+  const { p, k } = kijk({ quiz: quiz({ kaartjes: false }) }, op(10, 13, 5));
+  assert.deepEqual([p.win, k.kop, labels(p.stand)], ['Dit is een proefronde: er valt deze week niets te winnen.', 'Proefronde, zonder prijs', ['Doe mee*']]);
+  assert.equal(kijk({ quiz: quiz({ kaartjes: true }) }, op(10, 13, 5)).k.kop, 'Win twee bioscoopkaartjes');
+  const straks = kijk({ quiz: null, volgende: [week(0, 'horror', { kaartjes: false })] }, op(9, 13)); assert.equal(straks.k.kop, 'Proefronde, zonder prijs', 'ook als hij nog open moet gaan');
+});
 test('waarom je je niet kunt opgeven, met de knop die helpt', () => {
   const st = (m, q, gezien) => kijk({ mij: mij(m), quiz: quiz(q) }, op(10, 14), gezien).p.stand, tot = 'Opgeven kan tot vanavond 23.59.';
   assert.deepEqual([st({ gezien: 31 }, {}, 31).regels, labels(st({ gezien: 31 }, {}, 31))], [['Je hebt 31 films gezien. Nog 19 en je kunt meedoen.', tot], ['Snel raten', 'Importeer van Letterboxd']]);

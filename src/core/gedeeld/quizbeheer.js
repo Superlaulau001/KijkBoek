@@ -37,9 +37,10 @@ export const zetAan = aan => veilig(async c => alles(of(await c.rpc('quiz_zet_aa
 
 // Vanaf hier geeft alles {ok, week, vragen, spelers, prijzen}.
 export const haalWeek = quiz => doe('quiz_beheer_week', { quiz });
-/** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{vraag, antwoorden, goed, filmId, bron, niveau}]. */
-export const zetWeek = (quiz, { genre = null, films = null, vragen = null }) => doe('quiz_zet', {
-  quiz, genre, films, vragen: vragen && vragen.map(v => ({ vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null }))
+/** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{vraag, antwoorden, goed, filmId, bron, niveau}]. kaartjes: false = een
+ *  week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. */
+export const zetWeek = (quiz, { genre = null, films = null, vragen = null, kaartjes = null }) => doe('quiz_zet', {
+  quiz, genre, films, kaartjes, vragen: vragen && vragen.map(v => ({ vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null }))
 });
 /** Een foute vraag telt voor niemand mee (of toch weer wel). */
 export const schrap = (quiz, nr, aan = true) => doe('quiz_schrap', { quiz, nr, aan });

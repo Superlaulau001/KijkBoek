@@ -10,10 +10,10 @@ export const getal = x => (x == null ? null : Number(x));
 /** Een tijd van de server → ms, of null. */
 export const tijd = x => (x == null ? null : Date.parse(x) || null);
 
-/** De week zelf: wanneer wat gebeurt, en over welk genre. */
+/** De week zelf: wanneer wat gebeurt, en over welk genre. kaartjes: valt er iets te winnen? */
 export const naarWeek = r => ({
   id: r.id, maandag: r.maandag, genre: r.genre, openOp: tijd(r.open_op), dichtOp: tijd(r.dicht_op), filmsOp: tijd(r.films_op),
-  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op)
+  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op), kaartjes: r.kaartjes !== false
 });
 const naarPlek = p => ({ plek: p.plek, gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, punten: p.punten, goed: p.goed, jij: !!p.jij, goud: !!p.goud });
 
