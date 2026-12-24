@@ -2,8 +2,8 @@
 // verkeerde sleutel. Of de SQL ook echt werkt, laat tools/backup-proef.mjs zien: de hele keten met een echte Postgres.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -170,5 +170,40 @@ test('een verkeerde sleutel, een beschadigd bestand of een ander bestand: een ge
   ]) { const r = draai(args, [sleutel]); assert.equal(r.code, 1); assert.match(r.tekst, wat); assert.doesNotMatch(r.tekst, /\n {4}at /, 'geen lijst met regels code') }
 });
 test('een verkeerde aanroep laat zien hoe het wel moet', () => {
-  for (const args of [[], ['iets'], ['kijk'], ['alles'], ['weg', goed], ['kijk', goed, goed]]) { const r = draai(args); assert.equal(r.code, 1); assert.match(r.tekst, /backup-terug\.mjs kijk <bestand>/) }
+  for (const args of [[], ['iets'], ['kijk'], ['alles'], ['weg', goed], ['sleutel', goed], ['kijk', goed, goed]]) { const r = draai(args); assert.equal(r.code, 1); assert.match(r.tekst, /backup-terug\.mjs kijk <bestand>/) }
+});
+
+// ---------- een nieuwe sleutel ----------
+/** Het script draaien met een nagemaakt klembord en een eigen thuismap: nooit het echte klembord van degene die de tests draait. */
+function maak(thuis = mkdtempSync(join(tmpdir(), 'backup-sleutel-'))) {
+  const bord = join(thuis, 'klembord'), nep = join(thuis, 'pbcopy'), slot = join(thuis, 'fillem-slot.txt');
+  writeFileSync(nep, `#!/bin/sh\ncat > '${bord}'\n`, { mode: 0o755 });
+  const p = spawn(process.execPath, ['tools/backup-terug.mjs', 'sleutel'], { env: { ...process.env, HOME: thuis, PBCOPY: nep } });
+  let tekst = '', gezien = 0; for (const s of [p.stdout, p.stderr]) s.on('data', d => { tekst += d });
+  const uit = new Promise(ok => p.on('close', ok));
+  /** Wachten tot dit er ná de vorige keer bij kwam, en dan antwoorden. */
+  const na = async (wat, antwoord) => {
+    for (let i = 0; !tekst.includes(wat, gezien); i++) { if (i > 1000) assert.fail(`'${wat}' kwam niet:\n${tekst}`); await new Promise(r => setTimeout(r, 10)) }
+    gezien = tekst.indexOf(wat, gezien) + wat.length; if (antwoord !== undefined) p.stdin.write(antwoord + '\n');
+  };
+  return { thuis, slot, na, stop: () => p.stdin.end(), klembord: () => readFileSync(bord, 'utf8'), klaar: async () => ({ code: await uit, tekst }) };
+}
+test('sleutel: hij staat alleen op het klembord, en het slot komt er pas als je hem goed terugplakt', async () => {
+  const s = maak(); await s.na('Druk op Enter');
+  const nieuweSleutel = s.klembord(); assert.match(nieuweSleutel, /^AGE-SECRET-KEY-PQ-1[0-9A-Z]{50,}$/);
+  await s.na('', ''); await s.na('Plak de geheime sleutel', geheim);
+  assert.equal(s.klembord(), '', 'wat je plakt, komt dus uit je wachtwoordbeheerder');
+  await s.na('Dit is een andere sleutel'); await s.na('Plak de geheime sleutel', nieuweSleutel.slice(0, -1));
+  await s.na('Dit is een andere sleutel'); assert.equal(existsSync(s.slot), false, 'nog geen slot'); await s.na('Plak de geheime sleutel', nieuweSleutel);
+  const { code, tekst } = await s.klaar();
+  assert.equal(code, 0, tekst); assert.match(tekst, /De sleutel klopt/); assert.equal(s.klembord(), '');
+  assert.equal(readFileSync(s.slot, 'utf8'), `BACKUP_SLOT=${await identityToRecipient(nieuweSleutel)}\n`);
+  assert.equal(tekst.includes(nieuweSleutel.slice(20, 40)), false, 'nooit op het scherm');
+
+  const weer = maak(s.thuis), r = await weer.klaar();
+  assert.equal(r.code, 1); assert.match(r.tekst, /al een sleutel gemaakt/); assert.equal(readFileSync(s.slot, 'utf8'), `BACKUP_SLOT=${await identityToRecipient(nieuweSleutel)}\n`);
+});
+test('sleutel: halverwege gestopt, dan is er niets en is het klembord leeg', async () => {
+  const s = maak(); await s.na('Druk op Enter'); assert.notEqual(s.klembord(), ''); s.stop();
+  const { code, tekst } = await s.klaar(); assert.equal(code, 1); assert.match(tekst, /geen antwoord/); assert.equal(s.klembord(), ''); assert.equal(existsSync(s.slot), false);
 });

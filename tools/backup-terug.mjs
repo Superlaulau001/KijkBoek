@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Een backup van de server nakijken of terugzetten (docs/plan-backup.md). Alles terugzetten doe je met het draaiboek ernaast: docs/terugzetten.md.
+// De sleutel van de server-backup maken, en een backup nakijken of terugzetten (docs/plan-backup.md). Alles terugzetten doe je met het draaiboek ernaast:
+// docs/terugzetten.md.
 //
+//   node tools/backup-terug.mjs sleutel             een nieuwe sleutel maken, en nakijken of je hem goed bewaard hebt
 //   node tools/backup-terug.mjs kijk <bestand>      is de kopie heel, en wat zit erin? Maakt geen verbinding
 //   node tools/backup-terug.mjs ernaast <bestand>   de kopie náást de echte tabellen zetten (schema herstel), om er een stukje uit terug te halen
 //   node tools/backup-terug.mjs weg                 die kopie ernaast weer weghalen
@@ -11,18 +13,22 @@
 // zien welk project het is en wat er gaat gebeuren, en doet pas iets nadat je de code van het project hebt overgetypt. Het wachtwoord van de database
 // vraagt psql zelf, twee keer: één keer om te kijken, één keer om het te doen. De sleutel en de uitgepakte kopie komen nooit op de schijf.
 // Nodig: psql (brew install libpq).
-import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Readable, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { gunzipSync } from 'node:zlib';
-import { Decrypter } from '../supabase/functions/backup/vast/age.js';
+import { maakSlot } from '../supabase/functions/backup/pakketten.js';
+import { Decrypter, Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
 import { lees, sha256, BackupFout } from '../supabase/functions/backup/vorm.js';
 import { oordeel, project, sqlErnaast, sqlKijk, sqlVervang, sqlWeg, verbinding } from './backup-sql.mjs';
 
 const STANDEN = {
-  kijk: '', weg: 'Dit haalt de kopie naast de echte tabellen weg. De echte tabellen blijven zoals ze zijn.',
+  sleutel: '', kijk: '', weg: 'Dit haalt de kopie naast de echte tabellen weg. De echte tabellen blijven zoals ze zijn.',
   ernaast: 'Dit zet de kopie naast de echte tabellen. Aan de echte tabellen verandert niets.',
   alles: 'Dit gooit alle accounts en gegevens op deze server weg, en zet die uit de kopie ervoor in de plaats. Iedereen moet daarna opnieuw inloggen.',
   nieuw: 'Dit vult dit nieuwe project met alles uit de kopie.'
@@ -56,6 +62,35 @@ async function vraag(tekst, goed, { geheim = false, anders = '' } = {}) {
 }
 const vraagSleutel = () => vraag('Plak de geheime sleutel en druk op Enter. Je ziet niets terwijl je plakt: ',
   r => /^AGE-SECRET-KEY-(PQ-)?1[0-9A-Z]+$/i.exec(r)?.[0], { geheim: true, anders: 'Dat is geen geheime sleutel: die begint met AGE-SECRET-KEY. Probeer het nog eens: ' });
+
+// ---------- een nieuwe sleutel ----------
+const SLOT = join(homedir(), 'fillem-slot.txt');
+const klembord = tekst => { if (spawnSync(process.env.PBCOPY || 'pbcopy', { input: tekst }).status !== 0) throw new Stop('Ik kan niet bij het klembord. Er is geen sleutel gemaakt.') };
+/** De geheime helft komt alleen op het klembord, nooit op het scherm of de schijf. De openbare helft komt er pas als je de geheime goed bewaard hebt. */
+async function maakSleutel() {
+  if (existsSync(SLOT)) throw new Stop(`Je hebt al een sleutel gemaakt: het slot staat in ${SLOT}. Wil je echt een nieuwe, haal dat bestand dan eerst weg.`);
+  const geheim = await generateHybridIdentity(), openbaar = await identityToRecipient(geheim);
+  // geen vergelijking van letters, maar een echte proef: op slot zoals de server het doet, en open met wat jij plakt
+  const proef = randomBytes(32), dicht = await maakSlot(Encrypter, openbaar)(proef);
+  const past = async sleutel => { const d = new Decrypter(); try { d.addIdentity(sleutel); return proef.equals(await d.decrypt(dicht)) } catch { return false } };
+  try {
+    klembord(geheim);
+    zeg(`Er staat nu een nieuwe geheime sleutel op je klembord. Je ziet hem hier niet, en hij staat nergens op de schijf.
+
+  1. Plak hem in je wachtwoordbeheerder en sla hem op, bijvoorbeeld als 'Fillem backup'.
+  2. Neem hem daaruit ook over op een tweede plek, bijvoorbeeld op papier.
+`);
+    await vraag('Druk op Enter als hij in je wachtwoordbeheerder staat. ', () => true, { geheim: true });   // geheim: hij staat nog op het klembord
+    klembord('');
+    zeg('Het klembord is weer leeg. Kopieer de sleutel nu uit je wachtwoordbeheerder: zo weten we dat hij daar goed in staat.');
+    while (!await past(await vraagSleutel())) zeg('Dit is een andere sleutel, of niet de hele. Kopieer hem nog eens. Staat hij er niet goed in, druk dan op Ctrl-C en begin opnieuw.');
+  } finally { klembord('') }
+  writeFileSync(SLOT, `BACKUP_SLOT=${openbaar}\n`, { mode: 0o600, flag: 'wx' });
+  zeg(`
+De sleutel klopt: een proefbestand ging op slot, en met jouw sleutel weer open. Het klembord is weer leeg.
+Het slot staat in ${SLOT}. Dat is niet geheim, en gaat straks naar de server.
+Staat de geheime sleutel ook op een tweede plek? Raak je hem kwijt, dan krijgt niemand de backups nog open.`);
+}
 
 // ---------- de kopie ----------
 /** Het bestand openen en nakijken. → {k: wat erin zit, buf: de uitgepakte kopie, som: het controlegetal van het bestand} */
@@ -105,6 +140,7 @@ const bevestig = async (stand, ref, k) => {
 
 // ---------- de standen ----------
 async function doe(stand, bestand, toch) {
+  if (stand === 'sleutel') return maakSleutel();
   if (stand !== 'kijk' && !PSQL) throw new Stop('Het programma psql staat niet op deze Mac. Installeer het met: brew install libpq');
   if (stand === 'weg') {
     const { adres, ref } = await vraagVerbinding();
@@ -134,7 +170,7 @@ Morgenochtend hoort er dan een mail te komen dat de eerste backup gelukt is. Kom
 }
 
 const [stand, ...rest] = process.argv.slice(2), toch = rest.includes('--toch'), [bestand, ...over] = rest.filter(x => x !== '--toch');
-if (!Object.hasOwn(STANDEN, stand ?? '') || over.length || (stand === 'weg') === !!bestand) {
+if (!Object.hasOwn(STANDEN, stand ?? '') || over.length || ['sleutel', 'weg'].includes(stand) === !!bestand) {
   zeg(readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter(r => r.startsWith('//   node')).map(r => r.slice(5)).join('\n')); process.exitCode = 1;
 } else {
   try { await doe(stand, bestand, toch) } catch (e) {
