@@ -1,5 +1,5 @@
 // Chat 1-op-1 (fase 2, blok S7, flags.chat samen met flags.vrienden) en in groepen: gesprekken en berichten ophalen en bijwerken. Bovenop
-// core/gedeeld/chat.js (server) en core/gedeeld/live.js (seintjes). Het geheugen: geheugen.js. Versturen: versturen.js.
+// core/gedeeld/chat.js (server) en core/gedeeld/live.js (seintjes). Het geheugen: geheugen.js. Versturen: versturen.js. De quizgroep die dichtgaat: slot.js.
 // - Een seintje (live): ophalen vanaf g.tot, tot waar je alles echt hebt.
 // - Terug in de app: de nieuwste pagina opnieuw, want er kan ook iets verwijderd of verborgen zijn.
 // Schermen lezen alleen de standen hieronder; na elke wijziging roept de logica wijzig() aan (vrienden/echt-bron.js geeft het door aan de schermen).
@@ -9,8 +9,10 @@ import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, PER_PA
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, hoogste } from './geheugen.js';
 import { stuurWachtende, wachtend } from './versturen.js';
+import { isDicht, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 
 export { opWijziging } from './geheugen.js';
+export { isDicht, BIJNA } from './slot.js';
 export { controleer, stuur, opnieuw, verwijder } from './versturen.js';
 
 /** Na zoveel ms de lijst met gesprekken opnieuw ophalen bij het openen. */
@@ -29,14 +31,14 @@ let bijQuiz = () => {};
 export const opQuizSein = fn => { bijQuiz = fn };
 
 // ---------- de lijst met gesprekken ----------
-/** → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere)} */
+/** Zonder een quizgroep die dicht is. → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere)} */
 export function gesprekkenStand() {
   const s = stand();
   if (s.lijst === undefined) return s.fout && !s.laadt ? { stand: 'fout', fout: s.fout, lijst: [] } : { stand: 'laden', lijst: [] };
-  return { stand: 'ok', lijst: s.lijst, fout: s.fout, laadt: !!s.loopt };
+  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: !!s.loopt };
 }
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
-export const ongelezenTotaal = () => (stand().lijst || []).reduce((n, g) => n + (g.ongelezen || 0), 0);
+export const ongelezenTotaal = () => gesprekkenStand().lijst.reduce((n, g) => n + (g.ongelezen || 0), 0);
 
 /**
  * De lijst (opnieuw) ophalen als hij er niet is of ouder is dan VERS_MS (opnieuw: altijd; eerste: alleen als er nog niets is). Ook na een
@@ -56,7 +58,7 @@ async function haalLijst(s) {
       const r = await haalGesprekken(); if (stand() !== s) return;
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
-        s.lijst = r.lijst;
+        geloofServer(r.lijst); s.lijst = r.lijst; wachtOpSlot(s.lijst, wijzig);
         for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, leden: x.leden, quiz: x.quiz };
       }
       s.laadt = s.nogEens; wijzig();
@@ -96,6 +98,7 @@ export async function openMet(naam, weergavenaam) {
  */
 export function laadBerichten(id) {
   const g = gesprek(id);
+  if (isDicht(g.info)) return Promise.resolve();
   if (g.loopt) { g.nogEens = true; return g.loopt }
   return (g.loopt = haalRondes(g, stand()));
 }
@@ -139,7 +142,7 @@ async function haalRonde(g, s) {
 /** Oudere berichten erbij (terugbladeren). → {fout} als het niet lukte */
 export async function meerBerichten(id) {
   const g = gesprek(id), s = stand();
-  if (!g.geladen || !g.meer || g.laadtMeer) return;
+  if (!g.geladen || !g.meer || g.laadtMeer || isDicht(g.info)) return;
   const eerste = g.berichten.find(b => b.volgnr != null);
   if (!eerste) return;
   g.laadtMeer = true; wijzig();
@@ -150,26 +153,25 @@ export async function meerBerichten(id) {
   wijzig(); return r;
 }
 
+/** De gesprekken waar nog iets te halen of te brengen valt: een quizgroep die dicht is niet meer. Wat je daar nog verstuurde, blijft dan liggen. */
+const inGebruik = () => [...stand().g.values()].filter(g => !isDicht(g.info));
 /** Mislukte er iets door het netwerk of de server: de lijst, het open gesprek, of iets van jou dat nog weg moet? (vangnet.js) */
-export function misteIets(open) {
-  const s = stand();
-  return NETWERK.has(s.fout) || NETWERK.has(s.g.get(open)?.fout) || [...s.g.values()].some(g => g.gelezenWacht || wachtend(g).length || [...g.weg.values()].includes(true));
-}
+export const misteIets = open => NETWERK.has(stand().fout) || inGebruik().some(g => (g.id === open && NETWERK.has(g.fout)) || g.gelezenWacht || wachtend(g).length || [...g.weg.values()].includes(true));
 /** Het internet is terug, of de app: alles wat door het netwerk bleef liggen alsnog (berichten, en een 'gelezen' die niet aankwam). */
 export function verstuurWachtende() {
-  for (const g of stand().g.values()) { if (g.gelezenWacht) haalGelezenIn(g); stuurWachtende(g) }
+  for (const g of inGebruik()) { if (g.gelezenWacht) haalGelezenIn(g); stuurWachtende(g) }
 }
 
 /** Alles in dit gesprek gelezen (het gesprek staat open): tot waar je alles echt hebt. */
 export async function markeerGelezen(id) {
   const g = gesprek(id), l = (stand().lijst || []).find(x => x.id === id), tot = g.tot;
-  if (!tot || tot <= g.gelezenGemeld) return;   // al doorgegeven (geen lus via wijzig)
+  if (!tot || tot <= g.gelezenGemeld || isDicht(g.info)) return;   // al doorgegeven (geen lus via wijzig)
   g.gelezenGemeld = tot;
   const telde = l && l.ongelezen;
   if (l) { l.gelezenTot = Math.max(l.gelezenTot, tot); l.ongelezen = 0 }
   if (telde) wijzig();
   const r = await zetGelezen(id, tot);
-  if (r.fout) { g.gelezenGemeld = 0; if (NETWERK.has(r.fout)) g.gelezenWacht = tot }   // straks opnieuw (verstuurWachtende)
+  if (NETWERK.has(r.fout)) { g.gelezenGemeld = 0; g.gelezenWacht = tot }   // straks opnieuw (verstuurWachtende)
 }
 /** Een 'gelezen' die niet aankwam alsnog doorgeven, ook als het gesprek al dicht is. Precies tot waar je toen las. */
 async function haalGelezenIn(g) {
@@ -216,4 +218,4 @@ export function groepenVers() {
 export function vergeetGesprek(id) { const s = stand(); s.g.delete(id); if (s.lijst) s.lijst = s.lijst.filter(x => x.id !== id) }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
-export function vergeetChat() { wisStand(); clearTimeout(lijstTimer); lijstTimer = 0 }
+export function vergeetChat() { wisStand(); stopSlot(); clearTimeout(lijstTimer); lijstTimer = 0 }

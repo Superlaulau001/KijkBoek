@@ -40,7 +40,7 @@ function berichten(rij, eind) {
 function begin() {
   const start = Date.now(), op = uur => start - uur * UUR;
   return {
-    start, getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
+    start, dicht: new Map(), getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
     doen: demo.doen.map((a, i) => ({ id: 'doen-' + i, soort: a.soort, wie: idVan(a.wie), moment: op(a.uur), filmId: film(a.film), r: a.r || null,
       citaat: a.soort === 'gezien' ? a : '', lijst: a.soort === 'lijst' ? { naam: a, films: a.films.map(film) } : null })),
     groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerder: idVan(g.leden[0]) === JIJ, gedempt: false })),
@@ -120,12 +120,16 @@ export function activiteiten() {
 /** Alle gesprekken met een bericht, en elke groep (ook een lege). */
 export const gesprekken = () => ({ stand: 'ok', lijst: nu().gesprekken.filter(c => c.b.length || c.groep || c.soort === 'quiz').map(rij).sort(nieuwsteEerst), fout: null });
 /** Een gesprek van de voorbeeldquiz erbij zetten of bijwerken (quiz/demo/bron.js): {id, soort: 'quiz' | 'fillem', met, leden, aantal, quiz, nieuw, gemaakt, b}. */
-export function zetGesprek(c) { const s = nu(), i = s.gesprekken.findIndex(x => x.id === c.id); if (i < 0) s.gesprekken.push(c); else s.gesprekken[i] = c; klaar() }
-export function haalGesprekWeg(id) { const s = nu(), n = s.gesprekken.length; s.gesprekken = s.gesprekken.filter(c => c.id !== id); if (s.gesprekken.length !== n) klaar() }
+export function zetGesprek(c) { const s = nu(), i = s.gesprekken.findIndex(x => x.id === c.id); if (i < 0) s.gesprekken.push(c); else s.gesprekken[i] = c; s.dicht.delete(c.id); klaar() }
+/** Uit de lijst. Van de quizgroep onthouden we dat hij dicht is: wie hem nog open heeft staan, leest dat dan. */
+export function haalGesprekWeg(id) {
+  const s = nu(), c = s.gesprekken.find(x => x.id === id); if (!c) return;
+  s.gesprekken = s.gesprekken.filter(x => x !== c); if (c.soort === 'quiz') s.dicht.set(id, c.quiz.genre); klaar();
+}
 export const verzoeken = () => nu().verzoeken.map(persoon);
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
-  const c = nu().gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
+  const s = nu(), c = s.gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [], dicht: s.dicht.has(id) ? quizNaam(s.dicht.get(id)) : null };
   return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
 export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.soort === 'groep').map(c => c.groep) });   // zelfde volgorde als Chat

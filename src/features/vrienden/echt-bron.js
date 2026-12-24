@@ -72,8 +72,8 @@ function kijkVan(wie, filmId) {
 }
 export function gesprek(id) {
   const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
-  const eruit = inGroep && !g && alle.stand === 'ok';   // een groep die er niet meer is, of waar je uit bent gezet
-  if (eruit || (s.stand === 'fout' && s.fout === 'niet-gevonden')) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
+  const eruit = inGroep && !g && alle.stand === 'ok', dicht = C.isDicht(i, eruit ? C.BIJNA : 0);   // een groep die er niet meer is, of waar je uit bent gezet
+  if (dicht || eruit || (s.stand === 'fout' && s.fout === 'niet-gevonden')) return { stand: 'weg', info: null, kanSturen: false, berichten: [], dicht: dicht ? quizNaam(i.quiz.genre) : null };
   const ander = i && !inGroep && met(i), info = g ? rij(g) : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: alle.stand === 'ok' ? 0 : null, gedempt: false, laatste: null, film: null, quiz: null } : null;
   // met wie dit is weten we nog niet (de lijst is er nog niet, ophalen mislukte, of deze groep ging net open): dan eerst dat
   if (!info && s.stand === 'ok') return { stand: alle.stand !== 'ok' ? alle.stand : alle.laadt ? 'laden' : 'weg', fout: alle.fout, info: null, kanSturen: null, berichten: [] };
@@ -154,8 +154,10 @@ export const blokkeer = id => blokkade(id, L.blokkeerPersoon(id, persoon(id).naa
 export const deblokkeer = id => blokkade(id, L.deblokkeerPersoon(id));
 
 export const openMet = id => C.openMet(id, persoon(id).naam);
-export const stuur = (id, { tekst = '', filmId = null }) => C.stuur(id, { tekst: tekst.trim() || null, filmId });
-export const opnieuwSturen = (id, berichtId) => C.opnieuw(id, berichtId);
+/** Bestaat het gesprek niet meer (de quizgroep ging net dicht, of je bent eruit gezet), dan is onze lijst oud. */
+async function metLijst(werk) { const r = await werk; if (r.fout === 'niet-gevonden') C.laadGesprekken({ opnieuw: true }); return r }
+export const stuur = (id, { tekst = '', filmId = null }) => metLijst(C.stuur(id, { tekst: tekst.trim() || null, filmId }));
+export const opnieuwSturen = (id, berichtId) => metLijst(C.opnieuw(id, berichtId));
 export const verwijder = (id, berichtId) => C.verwijder(id, berichtId);
 export const gelezen = id => C.markeerGelezen(id);
 // Stemmen over een film kan in het echt nog niet (docs/later.md).

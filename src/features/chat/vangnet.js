@@ -4,7 +4,7 @@
 import { maakGeduld } from '../../core/geduld.js';
 import { isVoorgrond, isOnline } from '../../core/levensloop.js';
 import { liveStand } from '../../core/gedeeld/live.js';
-import { chatAan, misteIets, werkBij, verstuurWachtende } from './logic.js';
+import { chatAan, infoVan, isDicht, misteIets, werkBij, verstuurWachtende } from './logic.js';
 
 export const VANGNET_MS = 15_000;
 const geduld = maakGeduld(VANGNET_MS - 1000, 2 * 60e3);   // iets korter dan een ronde, anders valt er steeds net een tussenuit
@@ -16,6 +16,6 @@ export const bij = open => { if (chatAan()) { werkBij(open); verstuurWachtende()
 export function vangnet(open) {
   if (!chatAan() || !isVoorgrond() || !isOnline()) return;
   if (misteIets(open)) { if (geduld.nog()) return; geduld.mis() }
-  else { geduld.goed(); if (!open || liveStand() === 'verbonden') return }
+  else { geduld.goed(); if (!open || liveStand() === 'verbonden' || isDicht(infoVan(open))) return }
   bij(open);
 }

@@ -30,8 +30,9 @@ const tk = (k, v) => t('chat.' + k, v);
 const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'offline', 'niet-beschikbaar'];
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
-function kopHtml(info) {
-  if (!info) return kopBalk({ titel: tk('gesprek') });
+/** dicht: de naam van de quizgroep die net dichtging. */
+function kopHtml({ info, dicht }) {
+  if (!info) return kopBalk({ titel: dicht ? esc(dicht) : tk('gesprek') });
   if (info.groep) {
     const g = info.groep, quiz = info.soort === 'quiz', kop = { teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), onder: esc(ledenTekst(g.leden, g.aantal)), kop: 'h1' };
     if (quiz) return kopBalk({ ...kop, attr: quizAan() ? 'data-act="quiz"' : '' });   // naar de quizpagina; aan deze groep valt niets te veranderen, dus geen menu
@@ -113,7 +114,7 @@ export function zetBerichten(d, { onder = false } = {}) {
   const bij = laatste && laatste !== d.laatste;
   if (was) naarOnder(); else if (bij) zetNieuwKnop(true);
   if (bij) leesVoor(s.berichten[s.berichten.length - 1]);
-  const kop = kopHtml(s.info), kan = kanVan(s);
+  const kop = kopHtml(s), kan = kanVan(s);
   if (kop !== d.kop) { d.kop = kop; $('#panel .kopbalk').outerHTML = kop }
   if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan, s.info); zetVoet(d) }
 }
@@ -126,7 +127,7 @@ export function drawGesprek(d) {
   bron().laadGesprek?.(d.id);
   const s = bron().gesprek(d.id), laatste = d.laatste; telNieuw(d, s);
   d.onder = true; d.volgt ??= true; if (d.volgt) delete d.sc;   // stond je onderaan, dan daar weer: er kan intussen iets bij gekomen zijn
-  const berichten = berichtenHtml(d); onthoud(d); d.kop = kopHtml(s.info); d.kan = kanVan(s);
+  const berichten = berichtenHtml(d); onthoud(d); d.kop = kopHtml(s); d.kan = kanVan(s);
   openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan, s.info)}`, { kaal: true, smal: true });
   blijfOnder(); zetVoet(d); if (!d.volgt && laatste && laatste !== d.laatste) zetNieuwKnop(true);
   if (!d.gezien && metMuis()) $('#ch-tekst')?.focus({ preventScroll: true });   // meteen kunnen typen

@@ -51,6 +51,7 @@ export const SCHERMEN = [
   ['chat-quiz', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')}`],
   ['quizgroep', `${quizTot()};${soc('chat')};click('[data-gesprek="quiz-groep"]');await w(1200)`],
   ['quizgroep-uitslag', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-groep"]');await w(1200)`],
+  ['quizgroep-dicht', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-groep"]');await w(900);(await import('/src/features/quiz/demo/bron.js')).volgendMoment();await w(700)`],
   ['gesprek-fillem', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-fillem"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
