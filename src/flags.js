@@ -61,7 +61,15 @@ export const flags = {
   bioscoopavond: false, // de losse pagina /bioscoopavond met onze eigen filmspeler, en de knop ernaartoe in het menu links (core/bioscoop.js): een proef
                       // (docs/plan-bioscoopavond.md). Op de testserver op de Mac doen ze het altijd. De pagina zit in geen enkele build, dus zet deze vlag nog
                       // nergens aan: dan gaat de knop nergens heen. Komt de pagina later wel in de build, dan gaat hij met deze vlag open
-  quiz: false,        // genrequizzen (later)
+  quiz: false,        // de filmquiz van de week met de server (features/quiz, docs/plan-quiz.md). Werkt alleen samen met vrienden, chat, groepen en melden, en pas als
+                      // migratie 37 t/m 41 op het project staan. Zet je hem uit terwijl er een quiz loopt, dan ziet niemand die meer: zet dan liever in het
+                      // beheerscherm 'Quiz aan' uit, dan loopt de week gewoon af
+  quizBeheer: false,  // Instellingen → Filmquiz: genre, films, vragen, uitslag en kaartjes (features/quizbeheer). Alleen een beheerder ziet het, en de server controleert
+                      // dat bij elk verzoek zelf. Aan zodra migratie 38 t/m 41 op het project staan
+  quizDemo: true,     // de voorbeeldquiz bij het voorbeeld van Vrienden (features/quiz/demo): een week die je zelf doorloopt. Aan zolang Laurens test (ook in de
+                      // iOS-app), uit vóór de App Store (RELEASE=1 bewaakt dat)
+  goud: false,        // de gouden stoel: onthouden dat je minstens 50 films importeerde (voorkeur 'import'). Aan zodra migratie 37 op het project staat: eerder weigert de
+                      // server die voorkeur. In het voorbeeld van Vrienden zie je de gouden stoelen altijd
   regioUS: false,     // regio-keuze US (later)
   gesponsord: false,  // gesponsorde plank op Ontdek: commercieel, eerst TMDB-licentie nodig
   donaties: false     // commercieel, eerst TMDB-licentie nodig

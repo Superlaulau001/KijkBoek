@@ -1,0 +1,15 @@
+{
+  "naam": "Film quiz",
+  "titel": "Film quiz: {genre}",
+  "dag": { "vandaag": "today", "vanavond": "tonight", "morgen": "tomorrow", "om": "{d} at {k}", "tot": "{d} at {k}" },
+  "genre": {
+    "sciencefiction": "science fiction", "horror": "horror", "komedie": "comedy", "thriller": "thriller", "animatie": "animation", "misdaad": "crime",
+    "fantasy": "fantasy", "drama": "drama", "actie": "action", "romantiek": "romance", "avontuur": "adventure", "oorlog": "war", "mysterie": "mystery",
+    "muziek": "music", "western": "western", "geschiedenis": "history", "familie": "family", "documentaire": "documentary"
+  },
+  "over": {
+    "sciencefiction": "science fiction", "horror": "horror films", "komedie": "comedies", "thriller": "thrillers", "animatie": "animated films", "misdaad": "crime films",
+    "fantasy": "fantasy films", "drama": "dramas", "actie": "action films", "romantiek": "romantic films", "avontuur": "adventure films", "oorlog": "war films",
+    "mysterie": "mysteries", "muziek": "music films", "western": "westerns", "geschiedenis": "historical films", "familie": "family films", "documentaire": "documentaries"
+  }
+}

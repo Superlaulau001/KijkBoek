@@ -1,0 +1,13 @@
+{
+  "uitleg": "De drie oefenvragen, uit algemene filmkennis. Het eerste antwoord is steeds het goede: lokaal.js zet ze elke keer in een andere volgorde.",
+  "nl": [
+    ["Welk dier is Nemo in Finding Nemo?", "Een clownvis", "Een haai", "Een schildpad", "Een zeepaardje"],
+    ["Op welk schip leren Jack en Rose elkaar kennen?", "De Titanic", "De Lusitania", "De Queen Mary", "De Black Pearl"],
+    ["Wie regisseerde Jaws?", "Steven Spielberg", "George Lucas", "Ridley Scott", "James Cameron"]
+  ],
+  "en": [
+    ["What kind of animal is Nemo in Finding Nemo?", "A clownfish", "A shark", "A turtle", "A seahorse"],
+    ["On which ship do Jack and Rose meet?", "The Titanic", "The Lusitania", "The Queen Mary", "The Black Pearl"],
+    ["Who directed Jaws?", "Steven Spielberg", "George Lucas", "Ridley Scott", "James Cameron"]
+  ]
+}

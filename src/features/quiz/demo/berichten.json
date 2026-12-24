@@ -1,0 +1,10 @@
+{
+  "groep": [
+    { "van": "demo-zeynep", "min": 9, "nl": "Wie had de kat goed?", "en": "Who got the cat right?" },
+    { "van": "demo-milan", "min": 8, "nl": "Jones! Ik zag Alien vorige week nog.", "en": "Jones! I watched Alien just last week." },
+    { "van": "demo-puck", "min": 8, "nl": "Ik koos Newt. Verkeerde film.", "en": "I picked Newt. Wrong film." },
+    { "van": "demo-roos", "min": 6, "nl": "Die zeven jaar vergeet ik nooit meer, wat een scène", "en": "I will never forget those seven years, what a scene" },
+    { "van": "demo-thijs", "min": 4, "nl": "Volgende week horror. Dan speel ik met mijn ogen dicht.", "en": "Horror next week. I will be playing with my eyes shut." }
+  ],
+  "kaartjes": { "nl": "Hier zijn je kaartjes. Veel plezier!", "en": "Here are your tickets. Have fun!" }
+}

@@ -179,6 +179,8 @@ if (process.env.RELEASE) {
   if (flags.vriendenDemo) fout('src/flags.js', 0, 'release: vriendenDemo moet uit (Apple keurt voorbeeldinhoud af)');
   if (flags.ontdekDemo) fout('src/flags.js', 0, 'release: ontdekDemo moet uit (verzonnen makers en filmhuizen; Apple keurt voorbeeldinhoud af)');
   if (flags.ontdekBekend) fout('src/flags.js', 0, 'release: ontdekBekend moet uit (bekende regisseurs die niet meedoen met Fillem; dat mag alleen in de testversie)');
+  if (flags.quizDemo) fout('src/flags.js', 0, 'release: quizDemo moet uit (een verzonnen quiz; Apple keurt voorbeeldinhoud af)');
+  if (flags.quiz && !(flags.vrienden && flags.chat && flags.groepen && flags.melden && flags.goud)) fout('src/flags.js', 0, 'release: de quiz werkt alleen samen met vrienden, chat, groepen, melden en goud');
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
   for (const p of ['public/privacy.html', 'public/voorwaarden.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');

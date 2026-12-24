@@ -8,7 +8,8 @@ import { iso, toDate } from '../../../core/format.js';
 import { lang } from '../../../core/i18n/index.js';
 import { META, want } from '../../../core/tmdb/meta.js';
 import { zaalVan } from '../../groepen/logic.js';
-import { ikPersoon, JIJ } from '../ik.js';
+import { quizNaam } from '../../quiz/genres.js';
+import { FILLEM, fillemPersoon, ikPersoon, JIJ } from '../ik.js';
 import { filmsVan } from './samen.js';
 
 /** Het is een voorbeeld: er gaat niets naar iemand anders. */
@@ -54,6 +55,7 @@ export function vergeet() { st = null }
 // ---------- omzetten naar de gedeelde vormen ----------
 export const persoon = id => {
   if (id === JIJ) return ikPersoon();
+  if (id === FILLEM) return fillemPersoon();
   const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive };
 };
 /** Titel van een film: van TMDB of uit je eigen films, en tot die er is die uit het voorbeeld. */
@@ -91,7 +93,7 @@ function kijkVan(wie, filmId) {
   const a = nu().doen.find(x => x.wie === wie && x.filmId === filmId && x.soort === 'gezien');
   return a ? { r: a.r, citaat: zeg(a.citaat) } : null;
 }
-const bericht = b => ({ kijk: kijkVan(b.van, b.filmId), id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false });
+const bericht = b => ({ kijk: kijkVan(b.van, b.filmId), id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false, kaart: b.kaart || null });
 /** De laatste film waar het in dit gesprek over ging: gestuurd, of vooraan bij een stemming. */
 function filmIn(b) {
   for (const x of b.slice(-FILM_IN_LAATSTE).reverse()) {
@@ -100,10 +102,12 @@ function filmIn(b) {
   }
   return null;
 }
+/** De quizgroep ziet er in de chat uit als een groep, maar je kunt er niets aan veranderen. */
+const quizGroep = c => ({ id: c.id, naam: quizNaam(c.quiz.genre), leden: c.leden.map(persoon), aantal: c.aantal, beheerder: false, laatste: null, ongelezen: c.nieuw, gedempt: false, gesprek: c.id });
 function rij(c) {
   const g = c.groep && nu().groepen.find(x => x.id === c.groep), l = c.b[c.b.length - 1];
-  return { id: c.id, soort: g ? 'groep' : 'twee', met: c.met ? persoon(c.met) : null, groep: g ? groepVan(g).groep : null, moment: l?.moment || c.gemaakt,
-    ongelezen: c.nieuw, gedempt: !!g?.gedempt, laatste: l ? bericht(l) : null, film: filmIn(c.b) };
+  return { id: c.id, soort: c.soort || (g ? 'groep' : 'twee'), met: c.met ? persoon(c.met) : null, groep: g ? groepVan(g).groep : c.soort === 'quiz' ? quizGroep(c) : null, moment: l?.moment || c.gemaakt,
+    ongelezen: c.nieuw, gedempt: !!g?.gedempt, laatste: l ? bericht(l) : null, film: filmIn(c.b), quiz: c.quiz || null };
 }
 
 // ---------- vragen ----------
@@ -115,13 +119,16 @@ export function activiteiten() {
 }
 /** Alle gesprekken met een bericht, en elke groep (ook een lege). */
 export const gesprekken = () => ({ stand: 'ok', lijst: nu().gesprekken.filter(c => c.b.length || c.groep).map(rij).sort(nieuwsteEerst), fout: null });
+/** Een gesprek van de voorbeeldquiz erbij zetten of bijwerken (quiz/demo/bron.js): {id, soort: 'quiz' | 'fillem', met, leden, aantal, quiz, nieuw, gemaakt, b}. */
+export function zetGesprek(c) { const s = nu(), i = s.gesprekken.findIndex(x => x.id === c.id); if (i < 0) s.gesprekken.push(c); else s.gesprekken[i] = c; klaar() }
+export function haalGesprekWeg(id) { const s = nu(), n = s.gesprekken.length; s.gesprekken = s.gesprekken.filter(c => c.id !== id); if (s.gesprekken.length !== n) klaar() }
 export const verzoeken = () => nu().verzoeken.map(persoon);
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
   const c = nu().gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [] };
   return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
-export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.groep).map(c => c.groep) });   // zelfde volgorde als Chat
+export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.soort === 'groep').map(c => c.groep) });   // zelfde volgorde als Chat
 export function groep(id) {
   const g = nu().groepen.find(x => x.id === id);
   return g ? { stand: 'ok', ...groepVan(g), items: doenVan(new Set(g.leden)), meer: false } : { stand: 'weg', groep: null, zaal: [], items: [], meer: false };

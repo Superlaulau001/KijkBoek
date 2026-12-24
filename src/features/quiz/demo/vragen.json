@@ -1,0 +1,38 @@
+{
+  "uitleg": "De vragen van de voorbeeldquiz, uit algemene filmkennis. Het eerste antwoord is steeds het goede: demo/bron.js zet ze in een andere volgorde. In het echt staan de vragen alleen op de server.",
+  "films": [603, 157336, 27205, 78, 348, 329865, 105, 601],
+  "nl": [
+    ["Welke kleur heeft de pil die Neo slikt in The Matrix?", "Rood", "Blauw", "Groen", "Wit"],
+    ["Van welk merk is de tijdmachine in Back to the Future?", "DeLorean", "Cadillac", "Chevrolet", "Ford"],
+    ["Met welk snoep lokt Elliott E.T. mee naar huis?", "Reese's Pieces", "M&M's", "Skittles", "Marshmallows"],
+    ["Hoe heet de dochter van Cooper in Interstellar?", "Murph", "Brand", "Lois", "Ellie"],
+    ["Wat draait Cobb rond om te weten of hij droomt in Inception?", "Een tol", "Een munt", "Een dobbelsteen", "Een ring"],
+    ["Hoe heet het ruimteschip in Alien?", "Nostromo", "Sulaco", "Discovery", "Prometheus"],
+    ["Welk beroep heeft Louise Banks in Arrival?", "Taalkundige", "Natuurkundige", "Piloot", "Arts"],
+    ["Hoe hard moet de DeLorean rijden om door de tijd te reizen?", "88 mijl per uur", "66 mijl per uur", "99 mijl per uur", "121 mijl per uur"],
+    ["Hoeveel jaar op aarde is één uur op de waterplaneet in Interstellar?", "7 jaar", "1 jaar", "12 jaar", "50 jaar"],
+    ["Hoe heet de test waarmee je in Blade Runner een replicant herkent?", "Voight-Kampff", "Turing", "Tyrell", "Nexus-6"],
+    ["Wie maakte de muziek van Inception?", "Hans Zimmer", "John Williams", "Howard Shore", "Vangelis"],
+    ["In welk jaar speelt de eerste Blade Runner zich af?", "2019", "2001", "2032", "2049"],
+    ["Hoe heet de kat van Ripley in Alien?", "Jones", "Ash", "Dallas", "Newt"],
+    ["Hoeveel ruimteschepen verschijnen er op aarde in Arrival?", "12", "4", "7", "20"],
+    ["Hoe heet het schip van Morpheus in The Matrix?", "Nebuchadnezzar", "Nostromo", "Logos", "Icarus"]
+  ],
+  "en": [
+    ["What colour is the pill Neo takes in The Matrix?", "Red", "Blue", "Green", "White"],
+    ["What make is the time machine in Back to the Future?", "DeLorean", "Cadillac", "Chevrolet", "Ford"],
+    ["Which candy does Elliott use to lure E.T. home?", "Reese's Pieces", "M&M's", "Skittles", "Marshmallows"],
+    ["What is the name of Cooper's daughter in Interstellar?", "Murph", "Brand", "Lois", "Ellie"],
+    ["What does Cobb spin to check if he is dreaming in Inception?", "A top", "A coin", "A die", "A ring"],
+    ["What is the spaceship in Alien called?", "Nostromo", "Sulaco", "Discovery", "Prometheus"],
+    ["What is Louise Banks' job in Arrival?", "Linguist", "Physicist", "Pilot", "Doctor"],
+    ["How fast does the DeLorean have to go to travel through time?", "88 miles per hour", "66 miles per hour", "99 miles per hour", "121 miles per hour"],
+    ["How many years on Earth is one hour on the water planet in Interstellar?", "7 years", "1 year", "12 years", "50 years"],
+    ["Which test do they use to spot a replicant in Blade Runner?", "Voight-Kampff", "Turing", "Tyrell", "Nexus-6"],
+    ["Who wrote the music for Inception?", "Hans Zimmer", "John Williams", "Howard Shore", "Vangelis"],
+    ["In which year is the first Blade Runner set?", "2019", "2001", "2032", "2049"],
+    ["What is the name of Ripley's cat in Alien?", "Jones", "Ash", "Dallas", "Newt"],
+    ["How many spaceships appear on Earth in Arrival?", "12", "4", "7", "20"],
+    ["What is Morpheus' ship called in The Matrix?", "Nebuchadnezzar", "Nostromo", "Logos", "Icarus"]
+  ]
+}

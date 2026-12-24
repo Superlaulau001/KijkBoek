@@ -16,7 +16,7 @@ import { supabase } from './auth/index.js';
 
 const SLEUTEL = 'kb-vlaggen';
 const STANDAARD = { ...flags };
-export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'ontdekDemo', 'ontdekBekend', 'meten', 'gesponsord', 'donaties']);
+export const ALLEEN_UIT = new Set(['devBackup', 'vriendenDemo', 'ontdekDemo', 'ontdekBekend', 'quizDemo', 'meten', 'gesponsord', 'donaties']);
 const NOODKNOP = new Set(['tmdbUit', 'websiteDicht']);   // daar telt alleen aan of uit, voor elke versie
 
 /** Geldt deze rij in deze versie van de app? */

@@ -8,7 +8,7 @@
 import { onthoudenAccount, supabase } from '../auth/index.js';
 import { opVoorgrond, opAchtergrond, isVoorgrond } from '../levensloop.js';
 
-const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep']);   // verborgen: door moderatie (S6); groep: naam of leden (S8)
+const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep', 'quiz']);   // verborgen: door moderatie (S6); groep: naam of leden (S8); quiz: verzet of afgezegd
 /** Sluit de server het kanaal zelf, dan na zoveel ms opnieuw proberen, en elke keer dat het weer misgaat twee keer zo laat (tot maxMs). */
 export const LIVE = { opnieuwMs: 5000, maxMs: 60_000 };
 let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit', wacht = 0, timer = 0;

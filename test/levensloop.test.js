@@ -1,7 +1,7 @@
 // core/levensloop.js: voorgrond/achtergrond en internet, met nep-bronnen (geen browser nodig).
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { maakLevensloop } from '../src/core/levensloop.js';
+import { ANDER_VENSTER, maakLevensloop } from '../src/core/levensloop.js';
 
 function bronnen({ zichtbaar = true, online = true } = {}) {
   const doc = new EventTarget(); doc.visibilityState = zichtbaar ? 'visible' : 'hidden';
@@ -74,4 +74,24 @@ test('een fout in één luisteraar houdt de andere niet tegen', () => {
     b.zicht(false); b.zicht(true);
   } finally { console.error = fout }
   assert.equal(ok, true);
+});
+
+test('verborgen: een ander tabblad meteen, het Bedieningspaneel niet', () => {
+  const b = bronnen(), L = maakLevensloop({ ...b, vensters: false }), log = [];
+  L.opVerborgen(() => log.push('weg')); L.opZichtbaar(() => log.push('terug'));
+  L.zetActief(false); L.zetActief(true); assert.deepEqual(log, [], 'alleen de app-stand van iOS: je ziet hem nog');
+  b.zicht(false); assert.equal(L.isVerborgen(), true); b.zicht(true); assert.deepEqual(log, ['weg', 'terug']); assert.equal(L.isVerborgen(), false);
+  b.win.dispatchEvent(new Event('blur')); assert.equal(L.isVerborgen(), false, 'in de iOS-app zijn er geen andere vensters');
+});
+test('verborgen op de website: een ander venster telt als je daar een seconde later nog bent', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const b = bronnen(), log = []; let focus = true; b.doc.hasFocus = () => focus;
+    const L = maakLevensloop({ ...b, vensters: true }), zet = f => { focus = f; b.win.dispatchEvent(new Event(f ? 'focus' : 'blur')) };
+    L.opVerborgen(() => log.push('weg')); L.opZichtbaar(() => log.push('terug'));
+    zet(false); mock.timers.tick(ANDER_VENSTER - 1); zet(true); mock.timers.tick(ANDER_VENSTER * 2); assert.deepEqual(log, [], 'een verkeerde klik');
+    zet(false); mock.timers.tick(ANDER_VENSTER); assert.deepEqual(log, ['weg']); assert.equal(L.isVoorgrond(), true, 'de rest van de app loopt gewoon door');
+    zet(true); assert.deepEqual(log, ['weg', 'terug']);
+    zet(false); b.zicht(false); b.zicht(true); mock.timers.tick(ANDER_VENSTER * 2); assert.deepEqual(log, ['weg', 'terug', 'weg', 'terug'], 'tabblad weg en terug: niet nog eens');
+  } finally { mock.timers.reset() }
 });
