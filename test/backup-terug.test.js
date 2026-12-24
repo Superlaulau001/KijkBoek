@@ -1,0 +1,155 @@
+// Een backup van de server terugzetten (tools/backup-terug.mjs): mag het, welke SQL komt eruit, en wat zegt het script bij een verkeerd bestand of een
+// verkeerde sleutel. Of de SQL ook echt werkt, laat tools/backup-proef.mjs zien: de hele keten met een echte Postgres.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { oordeel, sqlErnaast, sqlKijk, sqlVervang, sqlWeg, verbinding } from '../tools/backup-sql.mjs';
+import { lees, sha256 } from '../supabase/functions/backup/vorm.js';
+import { maakSlot } from '../supabase/functions/backup/pakketten.js';
+import { Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
+
+const TEKST = `-- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
+-- rijen {"auth.users":1,"intern.berichten":2,"public.app_vlaggen":1,"public.films":1}
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SET session_replication_role = replica;
+
+COPY "auth"."users" ("id", "email") FROM stdin;
+u1\ta@test.invalid
+\\.
+
+COPY "intern"."berichten" ("id", "te'kst") FROM stdin;
+b1\tHoi; drop table public.films;
+b2\t\\\\.
+\\.
+
+COPY "public"."app_vlaggen" ("naam", "aan") FROM stdin;
+appDicht\tf
+\\.
+
+COPY "public"."films" ("id", "gek ""x""") FROM stdin;
+f1\t\\N
+\\.
+
+SELECT pg_catalog.setval('"intern"."berichten_volgnr_seq"', 812, true);
+`;
+const buf = Buffer.from(`${TEKST}-- einde ${sha256(Buffer.from(TEKST))}\n`), k = lees(buf);
+const sql = delen => delen.map(String).join('');
+/** De SQL zonder de rijen: wat de server als opdracht te zien krijgt. */
+const opdrachten = tekst => tekst.replace(/( from stdin;\n)[\s\S]*?\n?\\\.\n/g, '$1');
+
+// ---------- de verbinding ----------
+test('de verbinding uit het dashboard: het project eruit gehaald, het wachtwoord nooit doorgegeven', () => {
+  const pooler = 'aws-1-eu-central-1.pooler.supabase.com:5432/postgres', ref = 'abcdefghijklmnopqrst';
+  assert.deepEqual(verbinding(` postgresql://postgres.${ref}:[YOUR-PASSWORD]@${pooler}\n`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: false });
+  assert.deepEqual(verbinding(`"postgres://postgres.${ref}:ge%40heim@${pooler}"`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: true });
+  assert.equal(verbinding(`postgresql://postgres:[YOUR-PASSWORD]@db.${ref}.supabase.co:5432/postgres`).ref, ref);
+  assert.equal(verbinding('postgresql://postgres@localhost:54322/postgres').ref, 'lokaal');
+  for (const x of ['', 'hallo', 'https://supabase.com', `postgresql://${pooler}`, `postgresql://postgres@${pooler}`, `postgresql://postgres.kort@${pooler}`]) assert.ok(verbinding(x).fout, x);
+});
+
+// ---------- mag het? ----------
+const KOLOMMEN = { 'auth.users': ['id', 'email', 'nieuw'], 'intern.berichten': ['id', "te'kst"], 'public.app_vlaggen': ['naam', 'aan'], 'public.films': ['id', 'gek "x"'] };
+const server = (anders = {}) => ({ migratie: '20261224124539', accounts: 3, kopieen: 5, bekend: true, herstel: false, kolommen: KOLOMMEN,
+  ook_leeg: ['auth.sessions', 'intern.verzoek_teller'], blijft: ['intern.backups', 'public.tmdb_cache'], ...anders });
+const mag = (stand, anders, opties) => oordeel(stand, k, server(anders), opties);
+const stil = { nee: [], letOp: [] };
+test('alles in orde: het mag, zonder waarschuwing', () => {
+  assert.deepEqual(mag('alles'), stil);
+  assert.deepEqual(mag('nieuw', { accounts: 0 }).nee, []);
+  assert.deepEqual(mag('ernaast'), stil);
+});
+test('een bestand dat de server niet kent: niet, tenzij je het zeker weet', () => {
+  for (const stand of ['alles', 'nieuw', 'ernaast']) assert.match(mag(stand, { bekend: false, accounts: 0 }).nee.join(), /staat niet in de lijst.*--toch/, stand);
+  const toch = mag('alles', { bekend: false }, { toch: true });
+  assert.deepEqual([toch.nee, toch.letOp.length], [[], 1], 'met --toch blijft de waarschuwing staan');
+  for (const kopieen of [0, undefined]) assert.match(mag('alles', { bekend: false, kopieen }).letOp[0], /geen lijst met kopieën/);
+});
+test('een nieuw project met accounts erin is geen nieuw project', () => {
+  assert.match(mag('nieuw').nee.join(), /al 3 accounts/);
+  assert.match(mag('alles', { accounts: 0 }).letOp.join(), /Neem dan 'nieuw'/);
+});
+test('de server moet minstens zo nieuw zijn als de kopie; is hij nieuwer, dan komen de latere migraties in beeld', () => {
+  assert.match(mag('alles', { migratie: '20261223000000' }).nee.join(), /loopt achter/);
+  assert.match(mag('nieuw', { migratie: undefined, accounts: undefined, kolommen: {} }).nee.join(), /nog geen tabellen/);
+  const later = mag('alles', { migratie: '20270102000000' }, { migraties: ['20261224124539', '20270101000000', '20270102000000', '20270103000000'] });
+  assert.deepEqual(later.nee, []);
+  assert.match(later.letOp.join(), /\(20270101000000, 20270102000000\)/);
+});
+test('een kolom of tabel die niet meer bestaat: niet, met de namen erbij; ernaast zetten kan dan nog wel', () => {
+  const kolommen = { ...KOLOMMEN, 'public.films': ['id'], 'intern.berichten': undefined };
+  assert.match(mag('alles', { kolommen }).nee.join(), /intern\.berichten, public\.films\.gek "x"/);
+  assert.deepEqual(mag('ernaast', { kolommen }).nee, []);
+  assert.deepEqual(mag('alles', { kolommen: { ...KOLOMMEN, 'public.app_vlaggen': undefined } }).nee, [], 'de vlaggen worden bij alles niet aangeraakt');
+});
+test('andere tabellen die leeg worden: van Supabase zelf mag niet, van ons met een waarschuwing', () => {
+  assert.match(mag('alles', { ook_leeg: ['auth.sessions', 'storage.objects'] }).nee.join(), /storage\.objects/);
+  const { nee, letOp } = mag('alles', { ook_leeg: ['public.recensies'], blijft: ['public.los'] });
+  assert.deepEqual(nee, []);
+  assert.match(letOp.join(), /worden toch leeg: public\.recensies\..*blijven zoals ze zijn: public\.los\./);
+});
+test('er kan maar één kopie naast de echte tabellen staan', () => assert.match(mag('ernaast', { herstel: true }).nee.join(), /Haal die eerst weg/));
+
+// ---------- de SQL ----------
+test('alles vervangen: één transactie, eerst leeg, dan elke tabel met precies zijn rijen, dan natellen', () => {
+  const t = sql(sqlVervang('alles', k, buf));
+  assert.match(t, /^begin;\n/); assert.match(t, /\ncommit;\n$/);
+  assert.equal(t.match(/^(begin|commit|rollback);/gm).length, 2, 'nergens tussendoor vastgelegd');
+  assert.match(t, /set local statement_timeout = 0;/);
+  assert.match(t, /\ntruncate "auth"\."users", "intern"\."berichten", "public"\."films" cascade;\n/);
+  assert.ok(t.indexOf('session_replication_role = replica') < t.indexOf('truncate') && t.indexOf('truncate') < t.indexOf('copy '));
+  assert.ok(t.includes('copy "intern"."berichten" ("id", "te\'kst") from stdin;\nb1\tHoi; drop table public.films;\nb2\t\\\\.\n\\.\n'));
+  assert.ok(t.includes('copy "public"."films" ("id", "gek ""x""") from stdin;\nf1\t\\N\n\\.\n'));
+  assert.doesNotMatch(opdrachten(t), /drop table|test\.invalid/, 'wat in een rij staat, wordt nooit een opdracht');
+  for (const [tabel, n] of [['"auth"."users"', 1], ['"intern"."berichten"', 2], ['"public"."films"', 1]]) assert.ok(t.includes(`from ${tabel}; if n <> ${n} then raise exception`), tabel);
+});
+test("de vlaggen gaan alleen mee naar een nieuw project: anders gaat de noodknop halverwege uit", () => {
+  assert.doesNotMatch(sql(sqlVervang('alles', k, buf)), /app_vlaggen/);
+  assert.match(sql(sqlVervang('nieuw', k, buf)), /truncate [^;]*"public"\."app_vlaggen"[^;]*;[\s\S]*copy "public"\."app_vlaggen"/);
+});
+test('de nummering van berichten gaat nooit terug: een telefoon ziet een nieuw bericht met een oud nummer niet', () => {
+  assert.match(sql(sqlVervang('alles', k, buf)), /setval\(''"intern"\."berichten_volgnr_seq"'', greatest\(812, \(select last_value from "intern"\."berichten_volgnr_seq"\)\), true\)/);
+});
+test('ernaast: alles in het schema herstel, dicht voor de app; wat niet meer bestaat, wordt tekst', () => {
+  const { 'intern.berichten': _, ...kolommen } = KOLOMMEN, t = sql(sqlErnaast(k, buf, server({ kolommen }))), o = opdrachten(t);
+  assert.match(o, /create table herstel\."public_films" as select "id", "gek ""x""" from "public"\."films" with no data;/);
+  assert.match(o, /create table herstel\."intern_berichten" \("id" text, "te'kst" text\);/);
+  assert.equal(o.match(/enable row level security/g).length, k.blokken.length);
+  assert.match(o, /revoke all on all tables in schema herstel from public, anon, authenticated, service_role;/);
+  assert.doesNotMatch(o, /truncate|delete|insert|update|drop|setval|session_replication_role/, 'de echte tabellen blijven zoals ze zijn');
+  for (const m of o.matchAll(/^copy (\S+)/gm)) assert.match(m[1], /^herstel\./);
+  assert.match(sqlWeg(), /\ndrop schema if exists herstel cascade;\ncommit;\n$/);
+});
+test('kijken verandert niets', () => {
+  const t = sqlKijk(k, 'a'.repeat(64));
+  assert.match(t, /^begin read only;\n/);
+  assert.doesNotMatch(t, /\b(truncate|delete|insert|update|drop|create|alter)\b/i);
+});
+
+// ---------- het script ----------
+const geheim = await generateHybridIdentity(), dicht = await maakSlot(Encrypter, await identityToRecipient(geheim))(gzipSync(buf));
+const map = mkdtempSync(join(tmpdir(), 'backup-terug-')), pad = (naam, data) => { const p = join(map, naam); writeFileSync(p, data); return p };
+const goed = pad('goed.age', dicht);
+const draai = (args, antwoorden = [], env = {}) => { const r = spawnSync(process.execPath, ['tools/backup-terug.mjs', ...args], { input: antwoorden.join('\n') + '\n', encoding: 'utf8', env: { ...process.env, ...env } }); return { code: r.status, tekst: r.stdout + r.stderr } };
+test('kijk: heel, met tijd en aantallen, en zonder de sleutel of gegevens van mensen op het scherm', () => {
+  const r = draai(['kijk', goed], [geheim]);
+  assert.equal(r.code, 0, r.tekst);
+  assert.match(r.tekst, /De kopie is heel\.\n {2}Gemaakt: +vrijdag 25 december 2026 om 05:10 \(2026-12-25T04:10:03Z\)\n {2}Accounts: +1\n/);
+  assert.ok(r.tekst.includes(sha256(dicht)));
+  assert.doesNotMatch(r.tekst, /AGE-SECRET-KEY-PQ|test\.invalid/);
+});
+test('een verkeerde sleutel, een beschadigd bestand of een ander bestand: een gewone zin, geen foutcode', async () => {
+  const stuk = Uint8Array.from(dicht); stuk[dicht.length - 5] ^= 1;
+  for (const [args, sleutel, wat] of [
+    [['kijk', goed], await generateHybridIdentity(), /past niet op dit bestand, of het bestand is beschadigd/], [['kijk', goed], geheim.slice(0, -3), /niet compleet of verkeerd overgenomen/],
+    [['kijk', pad('stuk.age', stuk)], geheim, /beschadigd/], [['kijk', pad('half.age', dicht.subarray(0, 900))], geheim, /beschadigd/], [['kijk', pad('ander.age', 'hallo')], geheim, /beschadigd/],
+    [['kijk', join(map, 'bestaat-niet')], geheim, /is er niet/], [['kijk', goed], 'iets anders', /geen antwoord/]
+  ]) { const r = draai(args, [sleutel]); assert.equal(r.code, 1); assert.match(r.tekst, wat); assert.doesNotMatch(r.tekst, /\n {4}at /, 'geen lijst met regels code') }
+});
+test('een verkeerde aanroep laat zien hoe het wel moet', () => {
+  for (const args of [[], ['iets'], ['kijk'], ['alles'], ['weg', goed], ['kijk', goed, goed]]) { const r = draai(args); assert.equal(r.code, 1); assert.match(r.tekst, /backup-terug\.mjs kijk <bestand>/) }
+});

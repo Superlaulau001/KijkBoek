@@ -16,6 +16,10 @@ Claude outputs/
 # Echte backups om mee te testen (persoonsgegevens): nooit in git
 backups/
 
+# Kopieën van de server (tools/backup-terug.mjs) en wat je bij het terugzetten bewaart (docs/terugzetten.md): nooit in git
+*.age
+bewaard.json
+
 # Node en builds
 node_modules/
 dist/

@@ -24,7 +24,7 @@ function nepDb({ tabellen = TABELLEN, migratie = '20261224124539', teWeinig = ''
       if (q.includes('pg_class')) return Object.entries(tabellen).map(([n, t]) => ({ s: n.split('.')[0], t: n.split('.')[1], kolommen: JSON.stringify(t.kolommen.map(naam => ({ naam, type: 'text' }))),
         bladen: String(Math.ceil(t.rijen.length / PER_BLAD)), bytes: '3000000' }));
       if (q.includes('pg_sequences')) return [{ s: 'intern', t: 'berichten_volgnr_seq', waarde: '812' }];
-      if (q.includes('schema_migrations')) return [{ v: migratie }];
+      if (q.includes('schema_migrations')) return [{ migratie, gemaakt: '2026-12-25T04:10:03Z' }];
       const b = /from "(\w+)"\."(\w+)" where ctid >= '\((\d+),0\)' and ctid < '\((\d+),0\)'$/.exec(q);
       if (b) {   // een brok: de rijen van een paar bladzijden
         const naam = `${b[1]}.${b[2]}`, r = tabellen[naam].rijen.slice(b[3] * PER_BLAD, b[4] * PER_BLAD);
@@ -45,7 +45,7 @@ const vervals = (buf, oud, nieuw) => {
 // ---------- de vorm ----------
 test('schrijven en weer lezen: alle tabellen, precies dezelfde rijen, en de teller', async () => {
   const info = {}, buf = await schrijf(nepDb(), info), k = lees(buf);
-  assert.equal(k.migratie, '20261224124539');
+  assert.deepEqual([k.migratie, k.gemaakt], ['20261224124539', '2026-12-25T04:10:03Z']);
   assert.deepEqual(k.rijen, { 'auth.users': 2, 'intern.berichten': 2, 'intern.leeg': 0, 'public.films': 300 });
   assert.deepEqual(k.rijen, info.rijen);
   for (const b of k.blokken) assert.equal(buf.subarray(b.van, b.tot).toString(), TABELLEN[`${b.s}.${b.t}`].rijen.map(r => r + '\n').join(''));
@@ -54,7 +54,7 @@ test('schrijven en weer lezen: alle tabellen, precies dezelfde rijen, en de tell
 });
 test('het bestand is gewone SQL, zonder iets dat wist', async () => {
   const t = (await schrijf(nepDb())).toString();
-  assert.match(t, /^-- Fillem-backup vorm 1, migratie 20261224124539\n-- rijen \{"auth\.users":2/);
+  assert.match(t, /^-- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z\n-- rijen \{"auth\.users":2/);
   assert.match(t, /\nCOPY "public"\."films" \("id", "gek ""naam"""\) FROM stdin;\n0\tx/);
   assert.doesNotMatch(t, /\b(drop|delete|truncate)\b/i);
 });
@@ -89,6 +89,11 @@ test('een nagemaakt bestand met een kloppend controlegetal: alles wat er niet ho
   nee('("id") FROM stdin;', '("id") FROM PROGRAM \'iets\';', /regel \d+/);
   nee('8\t\\N\n', '', /intern\.berichten: 1 rijen, maar bovenaan staat 2/);
   nee('8\t\\N\n', '8\t\\N\n\\.\n', /regel \d+/);
+  nee('8\t\\N\n', '\\.\r\n', /tekens in de kopie die er niet in horen/);   // hier denkt psql dat de rijen op zijn
+  nee('8\t\\N\n', '8\t\0\n', /tekens in de kopie/);
+  nee('COPY "intern"."leeg" ("id")', 'COPY "intern"."leeg" ("\x1b[2Jid")', /regel \d+/);
+  nee('gemaakt 2026-12-25T04:10:03Z', 'gemaakt gisteren', /regel 1 /);
+  nee('-- rijen {', '-- rijen {{', /regel 2 /);
   nee('COPY "intern"."leeg" ("id") FROM stdin;\n\\.\n\n', '', /intern\.leeg ontbreekt/);
   nee('vorm 1', 'vorm 2', /alleen vorm 1/);
   nee('-- Fillem-backup', '-- iets anders', /geen backup van Fillem/);
@@ -188,10 +193,12 @@ test('lezen: één verbinding, één momentopname zonder schrijven, en altijd we
   const log = [];
   const postgres = (adres, o) => {
     log.push([adres, o.max, o.prepare, o.ssl]);
-    return { begin: async (soort, werk) => { log.push(soort); return werk({ unsafe: async q => { log.push(q.slice(0, 9)); return [] } }) }, end: async () => { log.push('dicht') } };
+    return { begin: async (soort, werk) => { log.push(soort); return werk({ unsafe: async q => { log.push(q); return [] } }) }, end: async () => { log.push('dicht') } };
   };
   await lezer(postgres, 'postgres://x')(db => db.rijen('select 1'));
-  assert.deepEqual(log, [['postgres://x', 1, false, 'require'], 'isolation level repeatable read read only', 'set local', 'select 1', 'dicht']);
+  const [instelling] = log.splice(2, 1);
+  assert.deepEqual(log, [['postgres://x', 1, false, 'require'], 'isolation level repeatable read read only', 'select 1', 'dicht']);
+  assert.match(instelling, /set local row_security = off;/, 'ziet de rol niet alles, dan een fout en geen halve kopie');
   await assert.rejects(lezer(postgres, 'postgres://x')(async () => { throw new Error('stuk') }), /stuk/);
   assert.equal(log.at(-1), 'dicht');
 });

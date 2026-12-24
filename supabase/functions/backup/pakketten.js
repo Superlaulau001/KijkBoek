@@ -13,8 +13,9 @@ export const lezer = (postgres, adres, anders = {}) => async werk => {
   const klok = setTimeout(() => sql.end({ timeout: 0 }), WACHT.lezen);   // blijft er iets hangen, dan breekt dit de verbinding af
   try {
     return await sql.begin('isolation level repeatable read read only', async tx => {
-      // vaste schrijfwijze van datums en getallen, wat er ook op de server staat ingesteld; en nooit lang op een slot wachten
-      await tx.unsafe("set local lock_timeout = '10s'; set local statement_timeout = '60s'; set local timezone = 'UTC'; set local datestyle = 'ISO, YMD'; set local intervalstyle = 'postgres'; set local extra_float_digits = 1; set local bytea_output = 'hex'");
+      // Vaste schrijfwijze van datums en getallen, wat er ook op de server staat ingesteld; en nooit lang op een slot wachten. row_security = off:
+      // zou deze rol door de beveiligingsregels (RLS) maar een deel van de rijen zien, dan komt er een fout en niet stilletjes een halve kopie.
+      await tx.unsafe("set local row_security = off; set local lock_timeout = '10s'; set local statement_timeout = '60s'; set local timezone = 'UTC'; set local datestyle = 'ISO, YMD'; set local intervalstyle = 'postgres'; set local extra_float_digits = 1; set local bytea_output = 'hex'");
       return werk({ rijen: q => tx.unsafe(q) });
     });
   } finally { clearTimeout(klok); await sql.end({ timeout: 5 }) }

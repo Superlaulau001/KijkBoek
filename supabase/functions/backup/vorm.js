@@ -4,7 +4,7 @@
 // Het is gewone SQL met COPY-blokken, zoals pg_dump --data-only hem maakt. Terugzetten kan dus ook zonder onze code, met psql. Er staat
 // niets in dat iets wist: in een database waar al iets staat, stopt hij met een fout.
 //
-//   -- Fillem-backup vorm 1, migratie 20261224124539
+//   -- Fillem-backup vorm 1, migratie 20261224124539, gemaakt 2026-12-25T04:10:03Z
 //   -- rijen {"auth.users":12,"public.films":3400}
 //   SET …                                                        (VOORAF)
 //   COPY "public"."films" ("id", "user_id") FROM stdin;
@@ -45,19 +45,22 @@ const TABELLEN = `select n.nspname::text as s, c.relname::text as t,
       where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped and a.attgenerated = '') as kolommen,
     (pg_catalog.pg_relation_size(c.oid) / pg_catalog.current_setting('block_size')::int)::text as bladen, pg_catalog.pg_table_size(c.oid)::text as bytes
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-  where c.relkind in ('r', 'p') and not c.relispartition
+  where c.relkind = 'r'
     and (n.nspname in (${inLijst(SCHEMAS)}) or (n.nspname = 'auth' and c.relname in (${inLijst(AUTH)})))
   order by n.nspname, c.relname`;
 const TELLERS = `select schemaname::text as s, sequencename::text as t, last_value::text as waarde from pg_catalog.pg_sequences
   where schemaname in (${inLijst(SCHEMAS)}) and last_value is not null order by 1, 2`;
-const MIGRATIE = 'select max(version)::text as v from supabase_migrations.schema_migrations';
+// now() is het begin van de transactie, net vóór de momentopname: alles van vóór die tijd zit er dus in. Bij het terugzetten heb je hem nodig.
+const STAND = `select max(version)::text as migratie, pg_catalog.to_char(pg_catalog.now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as gemaakt
+  from supabase_migrations.schema_migrations`;
 
 // Voor wie het bestand rechtstreeks in psql zet: de goede tekens, en geen triggers of controles op volgorde tijdens het vullen.
 const VOORAF = ["SET client_encoding = 'UTF8';", 'SET standard_conforming_strings = on;', 'SET session_replication_role = replica;'];
 
-// De regels zelf maakt de database, precies zoals COPY ze zou schrijven. COPY zelf kan hier niet: een grote tabel lezen gaat dan met horten en
-// stoten, en bij Supabase raken de gegevens beschadigd als een beveiligde verbinding even pauzeert (github.com/porsager/postgres/issues/1346).
-// Dus vragen we steeds een brok van ongeveer 1 MB op (BROK), als één stuk tekst. Dat kost de functie ook het minste rekentijd.
+// De regels zelf maakt de database, zoals COPY ze zou schrijven (alleen \b, \f en \v in een tekst blijven staan zoals ze zijn; COPY leest ze zo ook
+// goed terug). COPY zelf kan hier niet: een grote tabel lezen gaat dan met horten en stoten, en bij Supabase raken de gegevens beschadigd als een
+// beveiligde verbinding even pauzeert (github.com/porsager/postgres/issues/1346). Dus vragen we steeds een brok van ongeveer 1 MB op (BROK), als
+// één stuk tekst. Dat kost de functie ook het minste rekentijd.
 const BROK = 1e6;
 const KAAL = ['uuid', 'int2', 'int4', 'int8', 'float4', 'float8', 'numeric', 'date', 'timestamp', 'timestamptz'];   // hier zit nooit een tab, enter of \ in
 const veld = ({ naam, type }) => {
@@ -72,18 +75,18 @@ const brok = (r, van, tot) => `select coalesce(pg_catalog.string_agg(${r.kolomme
 
 /**
  * De hele kopie, stuk voor stuk. db.rijen(sql) → rijen, alles binnen dezelfde momentopname.
- * info krijgt: migratie en rijen (per tabel het aantal).
+ * info krijgt: migratie, gemaakt (de tijd, UTC) en rijen (per tabel het aantal).
  */
 export async function* kopie(db, info = {}) {
   const tabellen = (await db.rijen(TABELLEN)).filter(r => !NIET[heet(r)]).map(r => ({ ...r, kolommen: JSON.parse(r.kolommen) }));
   if (!tabellen.some(r => heet(r) === 'auth.users') || !tabellen.some(r => heet(r) === 'public.films')) throw new BackupFout('de tabellen met accounts en films zijn er niet');
-  info.migratie = (await db.rijen(MIGRATIE))[0]?.v;
+  Object.assign(info, (await db.rijen(STAND))[0]);
   if (!/^\d{14}$/.test(info.migratie || '')) throw new BackupFout('de laatste migratie is niet bekend');
   const [aantal] = await db.rijen(`select ${tabellen.map((r, i) => `(select pg_catalog.count(*) from ${plek(r)})::text as n${i}`).join(', ')}`);
   info.rijen = Object.fromEntries(tabellen.map((r, i) => [heet(r), Number(aantal['n' + i])]));
 
   const som = createHash('sha256'), uit = x => { const b = typeof x === 'string' ? Buffer.from(x) : x; som.update(b); return b };
-  yield uit([`-- Fillem-backup vorm ${VORM}, migratie ${info.migratie}`, `-- rijen ${JSON.stringify(info.rijen)}`, ...VOORAF, '', ''].join('\n'));
+  yield uit([`-- Fillem-backup vorm ${VORM}, migratie ${info.migratie}, gemaakt ${info.gemaakt}`, `-- rijen ${JSON.stringify(info.rijen)}`, ...VOORAF, '', ''].join('\n'));
   for (const r of tabellen) {
     yield uit(`COPY ${plek(r)} (${r.kolommen.map(k => citeer(k.naam)).join(', ')}) FROM stdin;\n`);
     const bladen = Number(r.bladen), per = Math.max(1, Math.floor(bladen * BROK / Math.max(1, Number(r.bytes))));
@@ -100,28 +103,34 @@ export async function* kopie(db, info = {}) {
   yield Buffer.from(`-- einde ${som.digest('hex')}\n`);
 }
 
-const NAAM = '"((?:[^"]|"")+)"', ont = x => x.replaceAll('""', '"');
+const NAAM = '"((?:[^"\\x00-\\x1f\\x7f-\\x9f]|"")+)"', ont = x => x.replaceAll('""', '"');
 const SLOT = '-- einde '.length + 64 + 1;
 /**
  * Een kopie lezen en helemaal nakijken, nog vóór er iets in een database gebeurt. Streng: iedereen met de openbare sleutel kan een bestand maken
  * dat opengaat, dus alles wat hier niet herkend wordt, is een fout. Wie terugzet, bouwt de SQL zelf opnieuw op uit wat hier uitkomt.
- * → {migratie, rijen, blokken: [{s, t, kolommen: ['id'], van, tot}], tellers: [{s, t, waarde}]}; van en tot: waar de rijen staan in buf.
+ * → {migratie, gemaakt, rijen, blokken: [{s, t, kolommen: ['id'], van, tot}], tellers: [{s, t, waarde}]}; van en tot: waar de rijen staan in buf.
  */
 export function lees(buf) {
   const slot = /^-- einde ([0-9a-f]{64})\n$/.exec(buf.subarray(-SLOT).toString('latin1'));
   if (!slot) throw new BackupFout('de kopie is niet compleet: het einde ontbreekt');
   const eind = buf.length - SLOT;
   if (sha256(buf.subarray(0, eind)) !== slot[1]) throw new BackupFout('de kopie is beschadigd: het controlegetal klopt niet');
+  // Deze twee tekens schrijft Postgres nooit zo in een kopie. Het eerste is ook gevaarlijk: na '\\.' met een regelterugloop denkt psql dat de rijen
+  // op zijn, en voert hij de rest uit als opdracht.
+  if (buf.includes(13) || buf.includes(0)) throw new BackupFout('er staan tekens in de kopie die er niet in horen');
   let p = 0, nr = 0;
   const regel = () => { const e = buf.indexOf(10, p), r = buf.subarray(p, e).toString(); p = e + 1; nr++; return r };
   const raar = () => new BackupFout(`regel ${nr} van de kopie is niet wat hij hoort te zijn`);
 
-  const kop = /^-- Fillem-backup vorm (\d+), migratie (\d{14})$/.exec(regel());
+  const kop = /^-- Fillem-backup vorm (\d+), (.*)$/.exec(regel());
   if (!kop) throw new BackupFout('dit is geen backup van Fillem');
   if (Number(kop[1]) !== VORM) throw new BackupFout(`deze kopie heeft vorm ${kop[1]}, dit script kent alleen vorm ${VORM}: neem het script uit git van de dag van de kopie`);
+  const stand = /^migratie (\d{14}), gemaakt (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$/.exec(kop[2]);
+  if (!stand) throw raar();
   const telling = /^-- rijen (\{.*\})$/.exec(regel());
-  if (!telling) throw raar();
-  const geteld = JSON.parse(telling[1]), uit = { migratie: kop[2], rijen: {}, blokken: [], tellers: [] }, gezien = new Set();
+  let geteld;
+  try { geteld = JSON.parse(telling[1]) } catch { throw raar() }
+  const uit = { migratie: stand[1], gemaakt: stand[2], rijen: {}, blokken: [], tellers: [] }, gezien = new Set();
   for (const v of VOORAF) if (regel() !== v) throw raar();
 
   while (p < eind) {
