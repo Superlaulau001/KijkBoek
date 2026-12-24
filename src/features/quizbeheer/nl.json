@@ -1,0 +1,3 @@
+{
+  "dag": { "vandaag": "vandaag", "morgen": "morgen", "om": "{d} om {k}", "tot": "{d} {k}" }
+}
