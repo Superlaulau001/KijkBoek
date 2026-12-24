@@ -7,6 +7,8 @@
 --
 -- intern.goud             wie een gouden stoel heeft. Een trigger op de voorkeuren houdt dat bij, zodat een ledenlijst van 250 mensen het kan
 --                         opzoeken en niets hoeft te tellen. Haal je daarna films weg, dan blijft de stoel goud. Wis je alles, dan is hij weg.
+-- voorkeuren              van import blijft het hoogste aantal staan. Een toestel dat je vorige import nog niet kent, kan een kleiner getal opsturen; dat
+--                         haalt je stoel niet weg.
 -- groep_leden             + goud
 -- gesprekken              + goud bij elk van de gezichten (dezelfde kolommen als in migratie 24)
 
@@ -35,6 +37,18 @@ language sql stable security definer set search_path = '' as $$
       and exists (select 1 from public.films f where f.user_id = wie and f.key = k.film_key and not f.custom and f.deleted_at is null)
     group by k.film_key limit genoeg) x
 $$;
+
+-- Leest iemand later een kleiner bestand in, dan blijft staan wat er stond. De app doet dat ook, maar die weet niet altijd wat er op je andere toestel gebeurde.
+create function intern.import_hoogste() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if pg_catalog.jsonb_typeof(old.value -> 'films') = 'number'
+    and (pg_catalog.jsonb_typeof(new.value -> 'films') is distinct from 'number' or (new.value ->> 'films')::numeric < (old.value ->> 'films')::numeric)
+  then new.value := old.value; end if;
+  return new;
+end $$;
+create trigger voorkeuren_import_hoogste before update on public.voorkeuren
+  for each row when (old.name = 'import' and new.name = 'import' and old.deleted_at is null and new.deleted_at is null) execute function intern.import_hoogste();
 
 create function intern.goud_bijwerken() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -138,7 +152,7 @@ begin
 end $$;
 
 -- ---------- rechten ----------
-revoke execute on function intern.goud_min(), intern.geziene_films(uuid, int), intern.goud_bijwerken(), intern.groep_leden(uuid)
+revoke execute on function intern.goud_min(), intern.geziene_films(uuid, int), intern.import_hoogste(), intern.goud_bijwerken(), intern.groep_leden(uuid)
   from public, anon, authenticated, service_role;
 grant execute on function intern.groep_leden(uuid) to authenticated;
 revoke execute on function public.groep_leden(uuid) from public, anon, authenticated, service_role;

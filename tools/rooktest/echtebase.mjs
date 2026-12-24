@@ -88,7 +88,9 @@ export async function maakBase(map) {
     const waarheen = decodeURIComponent(plek || ''), sleutel = bucket + '/' + waarheen;
     if (req.method === 'POST') {
       await tx.query('insert into storage.objects (bucket_id, name, owner_id) values ($1, $2, $3)', [bucket, waarheen, wie]);
-      bakken.set(sleutel, { type: req.type || 'image/png', body: req.bytes || Buffer.alloc(0) });
+      // uit een browser: het plaatje is een van de stukjes van het formulier (de rest is tekst); van een proef zelf: bytes en type
+      const uitApp = (req.postDataEntries || []).map(e => Buffer.from(e.bytes || '', 'base64')).find(b => b[0] === 0x89 || b[0] === 0xff);
+      bakken.set(sleutel, { type: req.type || (uitApp?.[0] === 0xff ? 'image/jpeg' : 'image/png'), body: req.bytes || uitApp || Buffer.alloc(0) });
       return [200, { Key: sleutel }];
     }
     const { rows } = await tx.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, waarheen]);
@@ -127,7 +129,7 @@ export async function maakBase(map) {
         uit = [status, { code: e.code || 'XX000', message: e.message, details: e.detail ?? null, hint: e.hint ?? null }];
         if (e.code !== 'P0001') fouten.push(`${req.method} ${pad}: ${e.code || ''} ${e.message}`);   // P0001: een gewoon 'dat mag niet' van onze eigen functies
       }
-      log.push({ wie, pad: pad.replace(/^\/(rest|storage)\/v1\//, ''), status: uit[0], ms: performance.now() - begin });
+      log.push({ wie, pad: pad.replace(/^\/(rest|storage)\/v1\//, ''), status: uit[0], fout: uit[0] < 400 ? '' : uit[1].message, ms: performance.now() - begin });
       return uit;
     },
     sluit: () => db.close()

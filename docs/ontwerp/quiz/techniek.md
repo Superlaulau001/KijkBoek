@@ -52,7 +52,7 @@ Staat de quiz uit en doet er niemand mee, dan bestaat die week gewoon niet (`ove
 
 | Tabel | Inhoud |
 | --- | --- |
-| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. De server telt die films op het moment dat de voorkeur binnenkomt. De app stuurt hem daarom na de sync nog een keer (`features/import/goud.js`). |
+| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. De server telt die films op het moment dat de voorkeur binnenkomt. De app stuurt hem daarom na de sync nog een keer (`features/import/goud.js`). Het hoogste aantal blijft staan (trigger `intern.import_hoogste`): lees je later een kleiner bestand in, op welk toestel ook, dan houd je je stoel. |
 | `quizzen` | Eén rij per week: `maandag`, `genre`, `films` (TMDB-nummers), de zes tijden, `gesprek_id`, `zout` (geheim, voor de volgorde van de antwoorden), wat vastgelegd is, `kaartjes` (valt er iets te winnen?), `verstuurd_op`, `winnaar`, `spelers` |
 | `quiz_vragen` | `(quiz_id, nr)`, `vraag` ≤ 120, `antwoorden` (4, elk ≤ 40), `goed` 1–4, `film_id`, `bron`, `niveau`, `geschrapt_op`, `gespeeld`, `goed_door` |
 | `quiz_deelnemers` | `(quiz_id, user_id)`, `created_at`, `uitgesloten_op` + `reden`, en vanaf de uitslag `punten`, `goed`, `ms`, `plek` |
