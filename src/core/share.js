@@ -12,12 +12,15 @@ export async function shareText(text, title) {
 /** Het deelmenu mag alleen open vlak na een tik. Duurde het klaarmaken te lang (traag internet), dan is een nieuwe tik nodig. */
 export const teLaat = e => e?.name === 'NotAllowedError';
 
+/** Een bestand in de map met downloads zetten (alleen op de website). */
+export function bewaarBestand(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500);
+}
+
 /** Gooit een AbortError als de gebruiker het deelmenu sluit zonder te kiezen. */
 export async function shareFile(blob, name, type, title) {
   let file = null; try { file = new File([blob], name, { type }) } catch (e) {}
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share(title ? { files: [file], title } : { files: [file] });
-  else {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500);
-  }
+  else bewaarBestand(blob, name);
 }

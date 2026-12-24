@@ -24,6 +24,7 @@ const PUBLIEK = [
   'icons/tmdb.svg',
   'privacy.html',   // te lezen vóór het inloggen en in Instellingen
   'voorwaarden.html',
+  'spelregels.html',   // van de filmquiz
   'pagina.css',
   'pagina.js'
 ];

@@ -183,7 +183,7 @@ if (process.env.RELEASE) {
   if (flags.quiz && !(flags.vrienden && flags.chat && flags.groepen && flags.melden && flags.goud)) fout('src/flags.js', 0, 'release: de quiz werkt alleen samen met vrienden, chat, groepen, melden en goud');
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
-  for (const p of ['public/privacy.html', 'public/voorwaarden.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
+  for (const p of ['public/privacy.html', 'public/voorwaarden.html', 'public/spelregels.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
   // alleen voor de app op fillem.nl (npm run website:live)
   if (process.env.RELEASE === 'website') {
     const { APP_LINK, APP_STORE } = await import('../src/app.config.js');

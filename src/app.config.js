@@ -10,7 +10,7 @@ export const APP_LINK = '';
 // De app in de App Store, voor de welkomstpagina van de website. Leeg = geen link. Zodra dit is ingevuld zie je op een telefoon alleen nog een knop
 // hierheen, en niet meer de website (core/telefoon.js).
 export const APP_STORE = '';
-// Hier mailen mensen ons (ook in public/privacy.html en public/voorwaarden.html).
+// Hier mailen mensen ons (ook in public/privacy.html, voorwaarden.html en spelregels.html).
 export const CONTACT = 'hallo@fillem.nl';
 // Verhoog bij elke zichtbare wijziging (wordt getoond in Instellingen).
 export const VERSION = '13.33';
