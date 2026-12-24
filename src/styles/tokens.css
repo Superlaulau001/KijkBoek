@@ -130,6 +130,7 @@
   --kleur-op-papier: #0A0E18;
   --kleur-fout: #F28B80;
   --kleur-waas: rgba(0, 0, 0, .7);  /* over het scherm als er een venster open is */
+  --kleur-schaduw: rgba(0, 0, 0, .5); /* onder een knop die boven het scherm zweeft (filmpagina) */
 
   /* grote cijfers van de Top 10 op Start: 1, dan 2 en 3, dan 4 t/m 10 */
   --rang-1: #5B70A9; --rang-2: #52669B; --rang-3: #4B5D90;

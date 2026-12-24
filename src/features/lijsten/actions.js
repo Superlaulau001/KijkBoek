@@ -9,8 +9,10 @@ import { lists, listOf, inList, listToggle, sameName, cleanName, createList, ren
 import { focusLn } from './screen.js';
 import { feedback } from '../../core/feedback/index.js';
 
+/** Boven een venster dat over een pagina ligt (het menu van een film) komt ook dit over die pagina: sluiten brengt je dan terug bij de film. */
+const over = () => !!topS()?.over;
 /** Lijst kiezen voor film id (geen lijsten → meteen 'Nieuwe lijst'). */
-export function openLPick(id) { show(lists().length ? { k: 'lpick', id } : { k: 'lmake', id }) }
+export function openLPick(id) { show({ k: lists().length ? 'lpick' : 'lmake', id, over: over() }) }
 
 function listSave() {
   const desc = topS(), el = $('#ln'); if (!desc || !el) return;
@@ -26,7 +28,7 @@ function listSave() {
   el.blur();
   if (desc.id != null) {
     toast(t('lijsten.toegevoegd', { naam: name }));
-    if (stackSize() > 1 && belowTop().k === 'lpick') back(); else show({ k: 'lpick', id: desc.id }, { replace: true });
+    if (stackSize() > 1 && belowTop().k === 'lpick') back(); else show({ k: 'lpick', id: desc.id, over: over() }, { replace: true });
   } else { toast(t('lijsten.gemaakt', { naam: name })); show({ k: 'list', lid: L.id }, { replace: true }) }
 }
 
@@ -41,7 +43,7 @@ registerAttrs({
 }, { account: 'lijst' });
 registerActions({
   lmake: () => show({ k: 'lmake' }),
-  lnew: () => show({ k: 'lmake', id: topS().id }),
+  lnew: () => show({ k: 'lmake', id: topS().id, over: over() }),
   lsave: listSave,
   lren() { const d = topS(); d.ren = !d.ren; d.naam = undefined; d.confirm = false; keepTop(); if (d.ren) focusLn() },
   ledit() { const d = topS(); d.edit = !d.edit; d.confirm = false; keepTop() },

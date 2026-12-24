@@ -34,11 +34,11 @@ test('nieuwe kijkbeurt: pas bewaard bij bewaar(), en verwijderen haalt alleen di
   await deleteLog(c, c.d.logs.findIndex(l => l.rev === 'weer')); assert.deepEqual(logs().map(l => l[2]).sort(), ['nieuw en langer', 'ooit gezien', 'oud']);
 });
 
-test('een eigen film die je nog niet zag: staat hij op je kijklijst, dan zie je dat en krijg je hem eraf; anders staat de invoer open, met Annuleren', async () => {
-  const eigen = (id, watch) => store.films.put({ key: 'm' + id, id, t: 'Eigen ' + id, custom: true, rating: null, watch, logs: [] }), html = c => kijkbeurtenHtml(c, '', () => {});
-  await eigen(1766000000001, true); const c = filmState(1766000000001); assert.equal(c.invoer, null); assert.match(html(c), /data-act="watch" aria-pressed="true"/);
+test('een eigen film die je nog niet zag: op je kijklijst staat er nog niets; anders staat de invoer open, met Annuleren', async () => {
+  const eigen = (id, watch) => store.films.put({ key: 'm' + id, id, t: 'Eigen ' + id, custom: true, rating: null, watch, logs: [] }), html = c => kijkbeurtenHtml(c, () => {});
+  await eigen(1766000000001, true); const c = filmState(1766000000001); assert.equal(c.invoer, null); assert.equal(html(c), '', 'ook geen kopje');
   await eigen(1766000000002, false); const d = filmState(1766000000002); assert.equal(d.invoer, 'nieuw'); assert.match(html(d), /data-act="save"[\s\S]*data-act="kbDicht"/);
-  sluitInvoer(d); assert.match(html(d), /data-act="seen"/); assert.match(html(d), /data-act="watch" aria-pressed="false"/, 'na Annuleren kan hij op je kijklijst, net als elke film');
+  sluitInvoer(d); assert.equal(html(d), '');
 });
 
 test('een lange review uit een import kun je gewoon aanpassen; een nieuwe houdt 1.000 tekens aan', () => {

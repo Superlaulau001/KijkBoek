@@ -61,11 +61,11 @@ const pagina = (ids, p = 1) => ({ page: p, total_pages: 8, total_results: 160, r
 const VEL = [20, 13, 24, 17, 26, 11, 22, 15, 28].map(i => idVan(N * 7 + i));
 const rij = (n, vanaf) => Array.from({ length: n }, (_, i) => idVan((vanaf + i) % N));
 function volledig(id) {
-  const nr = nrVan(id), [, , , min, maker, zin] = FILMS[nr], spelers = NAMEN.filter(x => x !== maker);
+  const nr = nrVan(id), [k, , , min, maker, zin] = FILMS[nr], spelers = NAMEN.filter(x => x !== maker);
   return { ...film(id), runtime: min, overview: zin, origin_country: [LANDEN[nr % LANDEN.length]], genres: [0, 1].map(i => GENRES[(nr + i * 2) % 6]).map(([g, name]) => ({ id: g, name })),
     credits: { crew: [{ ...persoon(maker), job: 'Director' }], cast: spelers.slice(0, 6).map((naam, i) => ({ ...persoon(naam), character: ROL[(nr + i) % 8] })) },
     'watch/providers': { results: { NL: { link: 'https://voorbeeld.example/', flatrate: [{ provider_id: 991, provider_name: 'Thuisbios', logo_path: '/dienst-T.svg', display_priority: 1 }], rent: [{ provider_id: 992, provider_name: 'Filmkast', logo_path: '/dienst-F.svg', display_priority: 2 }] } } },
-    videos: { results: [] }, recommendations: { results: rij(12, nr + 3).map(film) }, translations: { translations: [{ iso_639_1: 'nl', iso_3166_1: 'NL', data: { overview: zin } }] } };
+    videos: { results: k === 'baan' ? [{ site: 'YouTube', type: 'Trailer', official: true, key: 'voorbeeld' }] : [] }, recommendations: { results: rij(12, nr + 3).map(film) }, translations: { translations: [{ iso_639_1: 'nl', iso_3166_1: 'NL', data: { overview: zin } }] } };
 }
 
 /** Het antwoord op één vraag: → [status, data]. */

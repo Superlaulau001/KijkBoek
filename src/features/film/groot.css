@@ -1,32 +1,32 @@
-/* Het filmscherm op een groot scherm (styles/groot.css): links het affiche, dat in beeld blijft als je verder leest. Rechts de titel met daaronder
-   jouw kijkbeurten (.fjij), alles over de film (.fover) en wat erop lijkt (.flijk). Vanaf 1280 staan jouw kijkbeurten en de film naast elkaar. */
+/* De filmpagina op een groot scherm (styles/groot.css): de foto over de hele breedte, met de ronde knop en de titel in het midden. Daaronder één kolom;
+   vanaf 1100 staan jouw kijkbeurten en je vrienden rechts naast de film. Zag je hem nog niet en je vrienden ook niet, dan blijft het één kolom. */
 @media (min-width: 700px) {
-  html.groot .fbalk { padding: 12px calc(var(--zij) - 10px) 4px; }
-  html.groot .panel.kaal:has(> .fkop) {
-    --affiche: 220px; --lucht: 36px;
-    display: grid; grid-template-columns: var(--affiche) repeat(2, minmax(0, 1fr)); grid-template-rows: 64px; grid-auto-rows: auto; align-content: start; column-gap: var(--lucht);
-  }
-  /* de balk en het affiche beslaan alle rijen, anders blijven ze niet staan: een vak in een raster kan niet buiten zijn eigen rijen */
-  html.groot .panel:has(> .fkop) > .fbalk { grid-area: 1 / 1 / span 6 / -1; align-self: start; }
-  html.groot .fkop, html.groot #fdet { display: contents; }
-  html.groot #fpo { position: sticky; top: 64px; grid-area: 2 / 1 / span 5; align-self: start; height: 0; }   /* 0 hoog: zo rekt een hoog affiche de rijen ernaast niet op */
-  html.groot #fpo > button { display: block; width: 100%; }
-  html.groot #fpo .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
-  html.groot #ftekst { grid-area: 2 / 2 / auto / -1; align-self: start; padding-top: 2px; }
-  html.groot #ftekst h1 { font-size: 3.5rem; } html.groot #ftekst h1.m { font-size: 3rem; } html.groot #ftekst h1.s { font-size: 2.25rem; }
-  html.groot #ftekst p { margin-top: 14px; }
-  html.groot .fjij { grid-area: 3 / 2 / auto / -1; } html.groot .fover { grid-area: 4 / 2 / auto / -1; } html.groot .flijk { grid-area: 5 / 2 / auto / -1; } html.groot .panel:has(> .fkop) > .acts { grid-area: 6 / 2 / auto / -1; }
-  html.groot .flijkt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
-  html.groot .flijkt > button { width: auto; }
+  html.groot .panel.kaal:has(> .fkop) { --knop-top: 20px; }
+  html.groot .fbalk .kn { left: 24px; }
+  html.groot #fbeeld { height: clamp(300px, 46vh, 500px); } html.groot #fbeeld.staand img { object-position: 50% 12%; } html.groot #fbeeld.zonder { height: 130px; }
+  html.groot #fknop { width: 84px; height: 84px; margin-top: -92px; } html.groot #fknop svg { width: 38px; height: 38px; } html.groot #fknop .si { width: 19px; height: 19px; } html.groot #fknop b { font-size: 1.625rem; }
+  html.groot #ftekst { padding-top: 24px; } html.groot #ftitel { font-size: 4rem; } html.groot #ftitel.m { font-size: 3.25rem; } html.groot #ftitel.s { font-size: 2.5rem; }
+
+  html.groot .fpag { max-width: 680px; margin: 0 auto; }
+  html.groot #fplot { margin-top: 28px; }
+  html.groot .fpag .strook { --gat: linear-gradient(90deg, var(--kleur-achtergrond) 50%, transparent 50%) 0 0 / 22px 100%; margin: 30px 0 0; padding: 20px 0; }
+  html.groot .fpag .strook::before, html.groot .fpag .strook::after { height: 9px; } html.groot .fpag .strook::before { top: 6px; } html.groot .fpag .strook::after { bottom: 6px; }
+  html.groot .fbeelden { height: 204px; gap: 7px; padding: 0 7px; } html.groot #fpo .po { width: 136px; }
+  html.groot .flijkt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; overflow: visible; }
+  html.groot .flijkt > button { width: auto; } html.groot .flijkt .po { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+
+  /* het menu: een klein venster dat aan de onderkant vastzit. Ook hier groeit het naar boven als de sterren erbij komen */
+  html.groot .panel:not(.kaal):has(> .fmenu) { inset: auto 0 max(32px, 14vh); width: min(420px, 100% - 48px); max-height: calc(100% - 64px); margin: 0 auto; padding: 0 0 20px; }
+  html.groot .panel:has(> .fmenu) > .vsluit { position: absolute; top: 8px; right: 10px; float: none; margin: 0; }
+  html.groot .fmenu > h2 { position: static; width: auto; height: auto; margin: 0; padding: 18px 64px 16px var(--zij); clip-path: none; font-weight: 600; font-size: var(--tekst-lg); line-height: 1.3; white-space: normal; }
+  html.groot .fmenu > .strook { margin-top: 0; } html.groot .fmenu.gezien > .strook { margin-top: 18px; } html.groot .fmgetal { padding-top: 0; min-height: 2.75rem; }
 }
 @media (min-width: 1100px) {
-  html.groot .panel.kaal:has(> .fkop) { --affiche: 270px; --lucht: 48px; }
-  html.groot #ftekst h1 { font-size: 4rem; letter-spacing: -.035em; } html.groot #ftekst h1.m { font-size: 3.25rem; } html.groot #ftekst h1.s { font-size: 2.5rem; }
-  html.groot .flijkt { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html.groot .fpag:has(.fjij > :not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: repeat(4, auto) minmax(0, 1fr); column-gap: 64px; max-width: none; }
+  html.groot .fpag:has(.fjij > :not(:empty)) > * { grid-column: 1; }
+  html.groot .fpag:has(.fjij > :not(:empty)) > .fjij { grid-area: 1 / 2 / span 5; margin-top: -4px; }   /* de laatste rij vangt op wat hier langer is dan links */
+  html.groot .fpag:has(.fjij > :not(:empty)) > :is(#flijk, #fweg) { grid-column: 1 / -1; }
+  html.groot .fpag:has(.fjij > :not(:empty)) .flijkt { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-@media (min-width: 1280px) {
-  html.groot .panel.kaal:has(> .fkop) { --affiche: 300px; }
-  html.groot .fjij { grid-column: 2; } html.groot .fover { grid-area: 3 / 3; }
-}
-@media (min-width: 1700px) { html.groot .panel.kaal:has(> .fkop) { --affiche: 360px; --lucht: 64px; } }
+@media (min-width: 1700px) { html.groot .fpag:has(.fjij > :not(:empty)) { grid-template-columns: minmax(0, 1fr) 460px; column-gap: 90px; } html.groot .fpag:has(.fjij > :not(:empty)) .flijkt { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 html.groot .pgroot { cursor: zoom-out; }

@@ -106,7 +106,7 @@ html.web :is(#scroller, .panel):focus { outline: none; }
   html.web .po { transition: filter var(--duur-snel); }
   html.web button:hover > .po, html.web button:hover > .aff > .po { filter: brightness(1.14); }
   html.web .tabs :is(button, a):not(.merk):hover { color: var(--kleur-tekst); background: var(--kleur-vlak); }
-  html.web :is(.btn, .pill, .fdoe, .fgezien, .more, .raad, .kvak, .rond):hover { filter: brightness(1.12); }
+  html.web :is(.btn, .pill, .fdoe, .frond, .fmvak, .fmklaar, .more, .raad, .kvak, .rond):hover { filter: brightness(1.12); }
   html.web :is(.linkbtn, .flink, .skop > button):hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 @keyframes venster-op { from { opacity: 0; transform: translateY(14px) scale(.985); } }

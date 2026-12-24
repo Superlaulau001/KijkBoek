@@ -36,6 +36,8 @@ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M
   pen:'<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="m14 6.5 3.5 3.5"/>',
   filmplus:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   stuur:'<path d="M12 19.5V5M5.5 11 12 4.5 18.5 11"/>',
+  vliegtuig:'<path d="M20.5 3.5 10.3 13.7M20.5 3.5 14.2 20.5l-3.9-6.8-6.8-3.9z"/>',
+  verhaal:'<rect x="6" y="2.8" width="12" height="18.4" rx="3"/><path d="M12 9v6M9 12h6"/>',
   groepplus:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v7M15.5 11.5h7"/>',
   ikplus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20.5a7.5 7.5 0 0 1 13.5-4.5"/><path d="M19 15v7M15.5 18.5h7"/>',
   schuiven:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>'

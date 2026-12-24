@@ -8,8 +8,8 @@ const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
 export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
 const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
-const FILM = idVan(10), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
-/** [naam, code]. Elk scherm begint met een dicht venster. */
+const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
+/** [naam, code]. Elk scherm begint met een dicht venster. FILM zag je twee keer; NIEUW is dezelfde film met een ander nummer, en die zag je nog niet. */
 export const SCHERMEN = [
   ['start', tab('zoek', 1500)],
   ['start-onder', `${tab('zoek', 500)};$('#scroller').scrollTop=9999;await w(900)`],
@@ -29,8 +29,13 @@ export const SCHERMEN = [
   ['-filters-weg', `${dicht};click('#tback');await w(300)`],
   ['film', `__kb.navigate('film',{id:${FILM}});await w(1400)`],
   ['film-onder', `__kb.navigate('film',{id:${FILM}});await w(1000);$('#panel').scrollTop=9999;await w(600)`],
-  ['film-nieuw', `__kb.navigate('film',{id:${idVan(23)}});await w(1200)`],
-  ['film-invoer', `__kb.navigate('film',{id:${FILM}});await w(900);click('#panel [data-act=seen]');await w(700)`],
+  ['film-nieuw', `__kb.navigate('film',{id:${NIEUW}});await w(1200)`],
+  ['film-midden', `__kb.navigate('film',{id:${FILM}});await w(1000);$('#panel').scrollTop=560;await w(700)`],
+  ['film-menu', `__kb.navigate('film',{id:${NIEUW}});await w(900);click('#fknop button');await w(700)`],
+  ['film-menu-gezien', `__kb.navigate('film',{id:${NIEUW}});await w(900);click('#fknop button');await w(700);click('#panel [data-act="gezien"]');await w(1000)`],
+  ['-film-ongezien', `click('#panel [data-act="gezien"]');await w(600)`],
+  ['film-menu-cijfer', `__kb.navigate('film',{id:${FILM}});await w(900);click('#fknop button');await w(700)`],
+  ['film-invoer', `__kb.navigate('film',{id:${FILM}});await w(900);click('#fknop button');await w(600);click('#panel [data-act="menuReview"]');await w(1100)`],
   ['persoon', `__kb.navigate('film',{id:${FILM}});await w(800);click('#panel [data-person]');await w(1200)`],
   ['profiel', tab('profiel', 1300)],
   ['profiel-onder', `${tab('profiel', 300)};$('#scroller').scrollTop=820;await w(900)`],

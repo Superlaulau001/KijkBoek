@@ -1,4 +1,4 @@
-// De sterren op het filmscherm: vegen = per 0,1 ster, tikken = halve sterren, pijltjestoetsen = halve ster.
+// De sterren op het filmscherm en in zijn menu: vegen = per 0,1 ster, tikken = halve sterren, pijltjestoetsen = halve ster.
 // Het cijfer telt pas als je loslaat (niet als je vinger even stilstaat). Veeg je vooral omhoog of omlaag
 // (venster dichtvegen, scrollen), dan is het geen beoordeling en blijft het oude cijfer staan.
 import { $ } from '../../core/dom.js';
@@ -10,9 +10,11 @@ import { cur, clampRating } from './logic.js';
 import { feedback } from '../../core/feedback/index.js';
 import { VEEG_DREMPEL } from '../../core/sheet-veeg.js';
 
+/** De sterren die je nu kunt aanraken. In #panel: ligt het menu over de pagina, dan kan daar achter ook nog een rij staan. */
+const rij = () => $('#panel #srow');
 export function paintStars(v) {
-  const row = $('#srow'); if (!row) return;
-  vulSterren(row, v); $('#sval').textContent = v ? fmtR(v) : '';   // nog geen cijfer (oude kijkbeurt): lege sterren
+  const row = rij(); if (!row) return;
+  vulSterren(row, v); $('#panel #sval').textContent = v ? fmtR(v) : '';   // nog geen cijfer: lege sterren
   row.setAttribute('aria-valuenow', ((v || 0) / 20).toFixed(1)); row.setAttribute('aria-valuetext', v ? sterrenTekst(v) : t('film.nogGeenCijfer'));
 }
 
@@ -41,7 +43,7 @@ let g = null;   // de aanraking: {x0, y0, start (cijfer ervoor), richting: null 
 /** Gaat er nu een vinger over de sterren? */
 export const veegt = () => !!g;
 /** Plek van de vinger, als deel van de breedte van de sterren. */
-function plekVan(e) { const r = $('#srow').getBoundingClientRect(); return (e.clientX - r.left) / r.width }
+function plekVan(e) { const r = rij().getBoundingClientRect(); return (e.clientX - r.left) / r.width }
 const terug = () => { const c = cur(); if (!c || !g || c.rt === g.start) return; if (g.start) setRt(g.start, true); else { c.rt = null; paintStars(null) } };
 
 function beweeg(e) {
@@ -51,12 +53,12 @@ function beweeg(e) {
     if (Math.max(dx, dy) <= VEEG_DREMPEL) return;
     g.richting = dx >= dy ? 'h' : 'v';
   }
-  if (g.richting === 'h' && $('#srow')) setRt(cijferBij(plekVan(e)));
+  if (g.richting === 'h' && rij()) setRt(cijferBij(plekVan(e)));
 }
 function klaar(e, afgebroken) {
   if (!g || e.pointerId !== g.id) return;
   const c = cur(), { start, richting } = g;
-  if (c && $('#srow')) {
+  if (c && rij()) {
     if (afgebroken || richting === 'v') terug();
     else if (richting === 'h') los(start);
     else { setRt(halveBij(plekVan(e)), true); los(start) }

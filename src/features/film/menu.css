@@ -1,0 +1,36 @@
+/* Het menu van een film (menu.js): komt van onder in beeld na een tik op de ronde knop. Een groot scherm heeft extra regels in groot.css. */
+.panel:has(> .fmenu) { padding: 8px 0 calc(var(--bot) + 18px); }
+
+/* de sterren: het venster groeit naar boven, dus de knoppen eronder blijven onder je vinger staan */
+.fmster { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s cubic-bezier(.4, 0, .6, 1), visibility 0s .3s; }
+.gezien > .fmster { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.2, .85, .25, 1); }
+.fmster > div { min-height: 0; overflow: hidden; }
+.fmgetal { display: grid; place-items: center; min-height: calc(2.625rem + 20px); margin: 0; padding-top: 14px; }
+.fmgetal b { color: var(--kleur-jij); font: 600 2.625rem/1 var(--font-cijfer); letter-spacing: -.03em; }
+.fmgetal b:empty::before { content: attr(data-leeg); color: var(--kleur-tekst); font-size: var(--tekst-xl); letter-spacing: 0; }
+.fmster .sterren { --b: 290px; display: block; margin: 6px auto 0; touch-action: pan-y; clip-path: inset(-8px 100% -8px -8px); }
+.gezien > .fmster .sterren { clip-path: inset(-8px); transition: clip-path .5s cubic-bezier(.3, .6, .4, 1) .1s; }   /* van links naar rechts in beeld */
+.fmzeg { margin: 0; padding: 7px var(--zij) 0; color: var(--kleur-tekst-zacht); line-height: 1.35; text-align: center; text-wrap: balance; }
+
+/* gezien, favoriet en kijklijst: drie beeldjes op een filmstrook */
+.fmenu .strook { margin: var(--ruimte-4) 0 0; }
+.fmvakken { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 0 5px; }
+.fmvak { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 84px; border-radius: 2px; background: var(--kleur-achtergrond); font-weight: 500; transition: background-color var(--duur-normaal), color var(--duur-normaal); }
+.fmvak svg { width: 27px; height: 27px; }
+.fmvak[aria-pressed="true"] { background: var(--kleur-accent); color: var(--kleur-op-accent); } .fmvak[aria-pressed="true"]:not([data-act="gezien"]) svg { fill: currentColor; }
+
+.fmrijen { padding: 8px var(--zij) 0; }
+.fmrij { display: flex; align-items: center; gap: 15px; width: 100%; min-height: 50px; font-size: var(--tekst-lg); line-height: 1.3; text-align: left; }
+.fmrij svg { flex: none; width: 24px; height: 24px; color: var(--kleur-accent); }
+
+.fmdeel { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 6px 12px 0; padding-top: 8px; border-top: 1px solid var(--kleur-lijn); }
+.fmdeel button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 64px; padding: 8px 2px; font-size: var(--tekst-sm); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.fmdeel svg { width: 25px; height: 25px; color: var(--kleur-accent); }
+.fmklaar { display: block; width: calc(100% - 2 * var(--zij)); min-height: 50px; margin: 10px var(--zij) 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 600; }
+
+@media (max-height: 700px) {   /* een laag scherm: alles net iets dichter op elkaar, dan past het zonder rollen */
+  .fmgetal { min-height: calc(2.25rem + 14px); padding-top: 10px; } .fmgetal b { font-size: 2.25rem; }
+  .fmster .sterren { --b: 260px; margin-top: 4px; }
+  .fmenu .strook { margin-top: 12px; } .fmrij, .fmklaar { min-height: 46px; } .fmklaar { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .fmenu .fmster, .fmenu .fmster .sterren, .fmvak { transition: none; } }

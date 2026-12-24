@@ -78,8 +78,8 @@ export function haalBij(c) {
   if (c.invoer === 'nieuw' && c.rev.trim() && alOpgeslagen(c)) sluitInvoer(c);   // deze review sloeg je net in een ander tabblad op
 }
 
-/** De staat van het open filmscherm, of null als er geen filmscherm bovenaan staat. */
-export function cur() { const d = topS(); return d && d.k === 'film' ? d.cur : null }
+/** De staat van het open filmscherm, of van het menu dat erover ligt (c.menu, gezien.js). null als er geen van beide bovenaan staat. */
+export function cur() { const d = topS(); return d && (d.k === 'film' || d.k === 'filmMenu') ? d.cur : null }
 
 const releaseSources = [];
 /** Een feature die bioscoopdatums kent (Zoeken: filter 'Binnenkort') meldt zich hier. */
