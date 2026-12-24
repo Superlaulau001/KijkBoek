@@ -33,6 +33,8 @@ test("'Doe mee': de eerste keer met het vinkje, daarna in één tik", async () =
   await doe('quizDoeMee'); assert.equal(topS().k, 'quizMee'); assert.match(schoon(html()), /Ik ben 18 jaar of ouder.*aria-disabled="true"/s);
   await doe('quizMeeJa'); assert.equal(D.stand().quiz.meedoen, false, 'zonder vinkje gebeurt er niets'); assert.equal(topS().k, 'quizMee');
   topS().vink = true; await doe('quizMeeJa'); assert.equal(topS().k, 'quiz'); assert.equal(D.stand().quiz.meedoen, true); assert.match(html(), /Je doet mee.*Meld je af/s);
+  await even(130); const tekstVan = s => document.querySelector(s).textContent || '';
+  assert.equal(tekstVan('#toast'), '', 'het staat al op de pagina'); assert.equal(tekstVan('#zeg'), 'Je doet mee', 'maar je hoort het wel');
   await D.meldAf(); await doe('quizDoeMee'); assert.equal(D.stand().quiz.meedoen, true, 'de spelregels ken je al'); assert.equal(topS().k, 'quiz');
 });
 

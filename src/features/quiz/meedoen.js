@@ -5,7 +5,7 @@ import { eenKeer, registerActions, zeker } from '../../core/actions.js';
 import { feedback } from '../../core/feedback/index.js';
 import { registerSheet } from '../../core/router.js';
 import { keepTop, show, sluit, topS } from '../../core/sheets.js';
-import { toast } from '../../core/toast.js';
+import { toast, zeg } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
 import { herinner } from './herinner.js';
@@ -26,7 +26,7 @@ async function geefOp(d, akkoord) {
   if (r.fout === 'geen-akkoord' && hier && !venster) return show({ k: 'quizMee', over: true });
   if (hier && venster && !NOGEENS.includes(r.fout)) sluit(); else if (hier) keepTop();
   if (r.fout) return mislukt(r.fout);
-  feedback('quiz-mee'); toast(t('quiz.mee.gelukt')); herinner.doetMee();
+  feedback('quiz-mee'); zeg(t('quiz.mee.gelukt')); herinner.doetMee();   // de pagina zegt het zelf al: een melding eroverheen was dubbel
 }
 
 registerSheet('quizMee', drawMee, { account: 'vrienden' });
