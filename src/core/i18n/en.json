@@ -109,5 +109,6 @@
     "vanmiddag": "this afternoon",
     "vanavond": "this evening",
     "op": "on {d}"
-  }
+  },
+  "rang": { "st": "{n}st", "nd": "{n}nd", "rd": "{n}rd", "th": "{n}th" }
 }

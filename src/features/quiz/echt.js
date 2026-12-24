@@ -78,8 +78,20 @@ async function doe(werk) {
   if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'afgezegd', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
   meld(); plan(); return r;
 }
-/** Meedoen. Eerst gaat wat je net invulde naar de server: die telt je films. */
-export const doeMee = (quiz, akkoord) => doe(async () => { await store.syncNu(); return Q.doeMee(quiz, akkoord) });
+const wacht = ms => new Promise(ok => { setTimeout(ok, ms) });
+/** De groep ging net open. Onze klok kan een tel voorlopen op die van de server, en dan zegt die nog 'dicht'. */
+function netOpen(quiz) {
+  const s = geheugen().stand, w = [s?.quiz, ...(s?.volgende || [])].find(x => x?.id === quiz), over = w ? nu() - w.openOp : -1;
+  return over >= 0 && over < 5000;
+}
+/** Meedoen. Kent de server nog te weinig films van je, dan gaat eerst wat je net invulde ernaartoe. Kent hij er genoeg, dan niet: vol is vol, dus elke tel telt. */
+export const doeMee = (quiz, akkoord) => doe(async () => {
+  const s = geheugen().stand; if (!((s?.mij.gezien ?? 0) >= (s?.filmsNodig ?? 1))) await store.syncNu();
+  for (let keer = 1; ; keer++) {
+    const r = await Q.doeMee(quiz, akkoord); if (r.fout !== 'dicht' || keer > 4 || !netOpen(quiz)) return r;
+    await wacht(500);
+  }
+});
 export const meldAf = quiz => doe(() => Q.meldAf(quiz));
 
 /** Waar het spelen mee werkt (spel.js), voor deze quiz. */

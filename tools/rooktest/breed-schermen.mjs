@@ -9,6 +9,8 @@ const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)
 export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
 const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
+/** De quizpagina in de voorbeeldweek, n momenten verder (0 = opgeven kan, 1 = de films, 2 = de zaal, 3 = je punten, 4 = de uitslag, 5 = dicht). */
+const quizOp = (n, mee, naar = `click('.qkaart');await w(900)`) => `{const D=await import('/src/features/quiz/demo/bron.js');D.vergeet();${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${n};i++)D.volgendMoment()};${soc('groepen')};${naar}`;
 /** [naam, code]. Elk scherm begint met een dicht venster. FILM zag je twee keer; NIEUW is dezelfde film met een ander nummer, en die zag je nog niet. */
 export const SCHERMEN = [
   ['start', tab('zoek', 1500)],
@@ -48,6 +50,9 @@ export const SCHERMEN = [
   ['gesprek', `${soc('chat')};click('[data-gesprek="milan"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
+  ['quiz-kaart', quizOp(0, false, '')], ['quiz-kaart-mee', quizOp(1, true, '')], ['quiz-open', quizOp(0, false)], ['quiz-vink', `${quizOp(0, false)};click('[data-act="quizDoeMee"]');await w(700)`],
+  ['quiz-mee', quizOp(0, true)], ['quiz-films', quizOp(1, true)], ['quiz-niet', quizOp(1, false)], ['quiz-zaal', quizOp(2, true, `await w(200);(await import('/src/core/sheets.js')).show({k:'quiz'});await w(900)`)],
+  ['quiz-punten', quizOp(3, true)], ['quiz-uitslag', quizOp(4, true)], ['quiz-voorbij', quizOp(5, true)],
   // vensters en kleinere schermen
   ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
   ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],

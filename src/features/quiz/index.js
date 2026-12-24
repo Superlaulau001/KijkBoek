@@ -24,6 +24,7 @@ import { herinnerBlok } from './herinner-screen.js';
 import { begin } from './leven.js';
 import { beeldVan } from './logic.js';
 import { drawQuiz } from './pagina-screen.js';
+import './meedoen.js';
 import { blijf, kies, openOefenen, openSpel, sluitSpel, vraagSluiten } from './spelen.js';
 import './style.css';
 

@@ -6,7 +6,7 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { button } from '../../ui/button.js';
 import { aantalVan } from './klok.js';
-import { hoofd, wanneer } from './tijden.js';
+import { hoofd, puntenTekst, wanneer } from './tijden.js';
 
 /** Verandert dit, dan wordt de laag opnieuw opgebouwd. */
 export const deelVan = s => (s.stop ? 'stop' : s.deel === 'voor' || s.deel === 'na' ? s.deel : `vraag${s.nr}${s.vraag ? '' : '-leeg'}`);
@@ -21,7 +21,7 @@ const vraag = (s, o) => `${kop(t('quiz.spel.nr', { nr: s.nr, n: s.aantal }))}<di
 
 function klaar(s, o) {
   if (o.oefenen) return `${kop(t('quiz.naam'))}<div class="qmidden"><h2>${t('quiz.spel.goedVan', { n: s.aantalGoed, van: s.aantal })}</h2><p>${t('quiz.spel.oefenKlaar')}</p><div class="acts">${button({ label: t('quiz.spel.nogEens'), act: 'quizOefen', variant: 'pri' })}${button({ label: t('quiz.spel.klaar'), act: 'quizSluit' })}</div></div>`;
-  return `${kop(t('quiz.naam'))}<div class="qmidden"><h2 class="qtotaal"></h2><p class="qgoed"></p><p>${t('quiz.spel.uitslag', { w: hoofd(wanneer(o.quiz.uitslagOp, o.nu)) })}</p><div class="acts">${button({ label: t('quiz.spel.naarChat'), act: 'quizChat', variant: 'pri' })}</div></div>`;
+  return `${kop(t('quiz.naam'))}<div class="qmidden"><h2 class="qtotaal"></h2><p class="qgoed"></p><p>${t('quiz.pagina.top5', { w: hoofd(wanneer(o.quiz.uitslagOp, o.nu)) })}</p><div class="acts">${button({ label: t('quiz.pagina.knop.chat'), act: 'quizChat', variant: 'pri' })}</div></div>`;
 }
 /** Je kunt niet verder: afgezegd, verzet, uit de quiz gehaald, of hij is er niet meer. */
 const gestopt = (s, o) => `${kop(t('quiz.naam'))}<div class="qmidden"><h2>${t('quiz.spel.stop.' + s.stop, { w: o.week ? wanneer(o.week.startOp, o.nu) : '' })}</h2>${s.stop === 'uitgesloten' && o.week?.uitgesloten ? `<p>${esc(o.week.uitgesloten)}</p>` : ''}
@@ -46,10 +46,10 @@ export function werkBij(el, s, o) {
   if (s.stop) return;
   if (s.deel === 'na') {
     const p = o.week?.punten || { punten: s.totaal, goed: s.aantalGoed, van: aantalVan(o.quiz) };
-    zet('.qtotaal', t('quiz.spel.punten', { n: p.punten })); zet('.qgoed', t('quiz.spel.goedVan', { n: p.goed, van: p.van })); return;
+    zet('.qtotaal', puntenTekst(p.punten)); zet('.qgoed', t('quiz.spel.goedVan', { n: p.goed, van: p.van })); return;
   }
   if (s.deel === 'voor') return;
-  zet('.qpunten', t('quiz.spel.punten', { n: s.totaal })); zet('.qonder', onder(s, o));
+  zet('.qpunten', puntenTekst(s.totaal)); zet('.qonder', onder(s, o));
   const vast = !!s.keuze || s.weg || s.deel !== 'vraag', goed = s.uitkomst && !s.uitkomst.geschrapt ? s.uitkomst.goed : null;
   el.querySelectorAll('.qantw').forEach((b, i) => {
     const nr = i + 1, mijn = s.keuze === nr;
