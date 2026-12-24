@@ -30,6 +30,9 @@ await store.init(); await store.wisselNaar('acc-1');
 const server = nepServer({ user_id: 'acc-1' }); await (async () => { const stop = store.koppelSync(server); await store.syncNu(); await stop() })();   // één keer opgehaald, zoals na het inloggen; daarna alleen als een test erom vraagt
 const { importeer, nieuweImport, IMPORT, collectFilms } = await import('../src/features/import/logic.js');
 const { GOUD_MIN, heeftGoud, goudVooraf } = await import('../src/features/import/goud.js');
+const { addTexts } = await import('../src/core/i18n/index.js');
+for (const n of ['groepen', 'vrienden']) addTexts('nl', (await import(`../src/features/${n}/nl.json`, { with: { type: 'json' } })).default, n);
+const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js');
 Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20 });
 
 const films = (n, naam = 'Film') => Array.from({ length: n }, (_, i) => `${naam} ${i + 1}`);
@@ -135,4 +138,20 @@ test('liep er net een sync toen de import klaar was, dan kwam het aantal vóór 
   store.syncNu(); await begonnen;   // deze ronde stuurt alleen die ene film, en is voorbij de films als de import klaar is
   await doe({ 'diary.csv': dagboek(films(60)) }); los(); await klaar();
   assert.ok(uit[0] < GOUD_MIN, 'eerst te vroeg'); assert.equal(uit.at(-1), 61, 'en daarna goed'); await stop();
+});
+
+// ---------- de stoel ----------
+/** De klassen van elke stoel in de zaal: {id: 'goud dicht'}. */
+const stoelen = html => Object.fromEntries([...html.matchAll(/<button class="zst([^"]*)" data-stoel="([^"]+)" aria-pressed="(\w+)">(.*?)<\/button>/g)].map(([, k, id, op, binnen]) => [id, { klas: k.trim(), op, hoor: binnen.replace(/<span class="av.*?<\/span>/, '').replace(/<[^>]+>/g, '') }]));
+
+test('een gouden stoel is ook goud als het profiel dicht is, en VoiceOver hoort het na de naam', () => {
+  const wie = (id, o = {}) => ({ wie: { id, naam: id, ...o }, prive: !!o.prive, film: null }), z = stoelen(zaalHtml([wie('Milan', { goud: true }), wie('Wout', { goud: true, prive: true }), wie('Vera', { prive: true }), wie('Bo')], 'Milan', 'Club'));
+  assert.deepEqual(z, { Milan: { klas: 'goud', op: 'true', hoor: 'Milan, gouden stoel' }, Wout: { klas: 'goud dicht', op: 'false', hoor: 'Wout, gouden stoel' }, Vera: { klas: 'dicht', op: 'false', hoor: 'Vera' }, Bo: { klas: '', op: 'false', hoor: 'Bo' } });
+  assert.deepEqual([...zaaltje([{ id: 'a', naam: 'A', goud: true }, { id: 'b', naam: 'B' }], null, 1).matchAll(/class="(gstoel(?: [^"]*)?)"/g)].map(m => m[1]), ['gstoel goud', 'gstoel', 'gstoel']);
+});
+
+test('het voorbeeld: een paar mensen op goud, in elke groep minstens één, en jij alleen als je er echt genoeg importeerde', async () => {
+  const goud = () => Object.fromEntries(demo.groepen().lijst.map(g => [g.naam, g.leden.filter(p => p.goud).map(p => p.naam)])), eerst = goud();
+  assert.ok(Object.values(eerst).every(l => l.length >= 1) && eerst.Filmclub.length <= 5, JSON.stringify(eerst)); assert.ok(!Object.values(eerst).flat().includes('Jij'));
+  await doe({ 'diary.csv': dagboek(films(60)) }); assert.ok(Object.values(goud()).every(l => l.includes('Jij')));
 });

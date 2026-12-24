@@ -76,8 +76,10 @@ export async function meerGroep(id, n) {
 }
 
 // ---------- vormen ----------
-const lid = p => (p.relatie === 'jezelf' ? { ...ikPersoon(), beheerder: p.rol === 'beheerder' }
-  : { ...persoonVan({ ...p, status: p.relatie || null }), prive: !p.films_zichtbaar, beheerder: p.rol === 'beheerder' });
+/** Je eigen stoel is goud als de server dat zegt, of als het hier al klopt: na een import ben je niet pas goud als de ledenlijst weer eens opgehaald is. */
+const ik = p => { const j = ikPersoon(); return { ...j, goud: j.goud || !!p.goud } };
+const lid = p => (p.relatie === 'jezelf' ? { ...ik(p), beheerder: p.rol === 'beheerder' }
+  : { ...persoonVan({ ...p, status: p.relatie || null }), goud: !!p.goud, prive: !p.films_zichtbaar, beheerder: p.rol === 'beheerder' });
 const jijBent = naam => !!naam && bekendProfiel()?.gebruikersnaam === naam;
 /** Wie een item deed: het lid zoals het in de lijst staat (met jullie relatie), of alleen de naam. */
 const doener = (g, a) => { const l = g.leden?.find(p => p.gebruikersnaam === a.gebruikersnaam); return l ? lid(l) : jijBent(a.gebruikersnaam) ? ikPersoon() : persoonVan(a) };
@@ -86,7 +88,7 @@ const item = (g, a) => ({ ...activiteitVan(a), wie: doener(g, a) });
 const itemsVan = g => g.items.filter(kent).map(a => item(g, a)).filter(a => !a.wie.jij || a.soort === 'gezien');
 
 /** De gezichten op een rij of kaart, zolang de ledenlijst er nog niet is. */
-const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ? ikPersoon() : persoonVan(p)));
+const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ? ik(p) : { ...persoonVan(p), goud: !!p.goud }));
 /** x = een rij uit de lijst met gesprekken. → Groep */
 export function groepVan(x) {
   const g = van(x.id), leden = g.leden ? g.leden.map(lid) : gezichten(x), film = [...(g.zaal || [])].sort((a, b) => b.moment - a.moment)[0];

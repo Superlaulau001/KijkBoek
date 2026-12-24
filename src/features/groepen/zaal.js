@@ -36,7 +36,7 @@ function regel(s) {
 
 const stoel = (s, gekozen) => (s === null ? '<span class="zst leeg" aria-hidden="true"><i></i></span>'
   : s === 'plus' ? `<button class="zst leeg" data-act="groepPlus" aria-label="${tk('plus')}"><i>${svg('plus', 2.4)}</i></button>`
-  : `<button class="zst${s.prive ? ' dicht' : ''}" data-stoel="${esc(s.wie.id)}" aria-pressed="${gekozen === s.wie.id}">${avatar(s.wie.naam, s.wie.id, { maat: 46, jij: s.wie.jij })}<i>${esc(naamBij(s.wie))}</i></button>`);
+  : `<button class="zst${s.wie.goud ? ' goud' : ''}${s.prive ? ' dicht' : ''}" data-stoel="${esc(s.wie.id)}" aria-pressed="${gekozen === s.wie.id}">${avatar(s.wie.naam, s.wie.id, { maat: 46, jij: s.wie.jij })}<i>${esc(naamBij(s.wie))}</i>${s.wie.goud ? `<span class="vo">, ${tk('goud')}</span>` : ''}</button>`);
 
 /** Doek, filmregel en zaal. gekozen = id van de gekozen persoon, naam = van de groep. */
 export function zaalHtml(zaal, gekozen, naam) {

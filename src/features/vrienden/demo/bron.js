@@ -56,7 +56,7 @@ export function vergeet() { st = null }
 export const persoon = id => {
   if (id === JIJ) return ikPersoon();
   if (id === FILLEM) return fillemPersoon();
-  const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive };
+  const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive, goud: !!p.goud };
 };
 /** Titel van een film: van TMDB of uit je eigen films, en tot die er is die uit het voorbeeld. */
 export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || TITELS.get(id) || '' }
