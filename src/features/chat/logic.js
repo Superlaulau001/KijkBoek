@@ -65,7 +65,7 @@ async function haalLijst(s) {
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
         geloofServer(r.lijst); s.lijst = r.lijst; wachtOpSlot(s.lijst, wijzig);
-        for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, leden: x.leden, quiz: x.quiz };
+        for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, leden: x.leden, gezichten: x.gezichten, quiz: x.quiz };
         naLijst(s);
       }
       s.laadt = s.nogEens; wijzig();

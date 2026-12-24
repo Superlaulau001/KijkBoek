@@ -3,6 +3,7 @@
 html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .panel.kaal > .gesprek { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 16px 18px; }
 .kopbalk:has(~ .gvoet) { margin: 0; }
+.gheel { white-space: normal; } .gheel > span { display: inline-block; }   /* de kop van de quizgroep: tot wanneer hij er is moet je altijd kunnen lezen */
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 /* Rustige regel in een gesprek. boven: bij de quizgroep en bij Fillem staat hij direct onder de kop, en de berichten onderaan */
 .guitleg { align-self: center; margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.35; text-align: center; text-wrap: balance; } .guitleg.boven { margin-bottom: auto; }

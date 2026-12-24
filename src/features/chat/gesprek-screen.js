@@ -1,8 +1,8 @@
 // Het venster 'gesprek': de kop, de berichten en het invoervak, voor een vriend, een groep, de quizgroep en Fillem zelf. Alleen tekenen.
-// desc: {id, film: {id, titel} (staat klaar), open (aangetikt bericht), nieuw (zoveel ongelezen toen je hem opende), streep, volgt (je staat
-// onderaan, dus nieuwe berichten schuiven in beeld), vanaf (het eerste bericht dat er staat, als er boven iets af is)}. Wat je typte: concept.js.
+// desc: {id, film: {id, titel} (staat klaar), open (aangetikt bericht), las (tot waar je las toen je hem opende), tot (het nieuwste van toen), streep, volgt (je
+// staat onderaan, dus nieuwe berichten schuiven in beeld), vanaf (het eerste bericht dat er staat, als er boven iets af is)}. Wat je typte: concept.js.
 import { esc } from '../../core/format.js';
-import { $, zetHtml } from '../../core/dom.js';
+import { $, zetHtml, onthoudFocus } from '../../core/dom.js';
 import { openSheet, topS } from '../../core/sheets.js';
 import { metMuis } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
@@ -31,26 +31,32 @@ const tk = (k, v) => t('chat.' + k, v);
 const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'offline', 'niet-beschikbaar'];
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
-/** dicht: de naam van de quizgroep die net dichtging. */
-function kopHtml({ info, dicht }) {
-  if (!info) return kopBalk({ titel: dicht ? esc(dicht) : tk('gesprek') });
+/** De quizgroep: hoeveel mensen, en tot wanneer hij er is. Na een dag is hij weer weg, dus dat staat waar je het altijd ziet. Past het niet naast elkaar (grote
+ *  letters), dan onder elkaar. dicht: hij is net gesloten. */
+function kopQuiz({ info, dicht }) {
+  const g = info.groep, mensen = t('groepen.mensen', { n: g.aantal }), tot = !dicht && info.quiz.sluitOp;
+  const heel = delen => `<span class="gheel">${delen.map(x => `<span>${esc(x)}</span>`).join(' ')}</span>`;
+  // een tik gaat naar de quizpagina; aan deze groep valt niets te veranderen, dus geen menu
+  return kopBalk({ teken: groepsTeken(g.leden, 44), titel: heel([maskeer(g.naam)]), kop: 'h1', attr: quizAan() ? 'data-act="gesprekKop"' : '',
+    onder: heel(tot ? [mensen + ',', tk('sluit', { w: wanneer(tot, quizAan() ? quizBron().nu() : Date.now()) })] : [mensen]) });
+}
+function kopHtml(s) {
+  const { info } = s; if (!info) return kopBalk({ titel: tk('gesprek') });
+  if (info.soort === 'quiz') return kopQuiz(s);
   if (info.groep) {
-    const g = info.groep, quiz = info.soort === 'quiz', kop = { teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), onder: esc(ledenTekst(g.leden, g.aantal)), kop: 'h1' };
-    if (quiz) return kopBalk({ ...kop, attr: quizAan() ? 'data-act="quiz"' : '' });   // naar de quizpagina; aan deze groep valt niets te veranderen, dus geen menu
-    return kopBalk({ ...kop, attr: 'data-act="gesprekKop"', rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(t('groepen.meer', { naam: maskeer(g.naam) })) } });
+    const g = info.groep;
+    return kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), onder: esc(ledenTekst(g.leden, g.aantal)), kop: 'h1', attr: 'data-act="gesprekKop"',
+      rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(t('groepen.meer', { naam: maskeer(g.naam) })) } });
   }
   const p = info.met; if (p.id === WEG || p.fillem) return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam) });   // geen profiel om te openen
-  const s = samenStand(p.id);   // haalt niets op: hoeveel films jullie allebei zagen staat er alleen als dat al bekend is
-  return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam), onder: s.som?.allebei ? tk('allebei', { n: s.som.allebei }) : bron().voorbeeld ? '' : '@' + esc(p.gebruikersnaam), attr: 'data-act="gesprekKop"', kop: 'h1',
+  const s2 = samenStand(p.id);   // haalt niets op: hoeveel films jullie allebei zagen staat er alleen als dat al bekend is
+  return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam), onder: s2.som?.allebei ? tk('allebei', { n: s2.som.allebei }) : bron().voorbeeld ? '' : '@' + esc(p.gebruikersnaam), attr: 'data-act="gesprekKop"', kop: 'h1',
     rechts: { attr: `data-persoon-menu="${esc(p.id)}"`, label: esc(t('vrienden.sam.menu', { naam: p.naam })) } });
 }
 
-/** De rustige regel bovenaan: tot wanneer de quizgroep er is, en dat er bij Fillem iemand meeleest. In het voorbeeld ook dat er niets verstuurd wordt. */
+/** De rustige regel bovenaan: wie er bij Fillem leest en antwoordt. In het voorbeeld ook dat er niets verstuurd wordt. */
 function regelHtml(info) {
-  const dicht = info.soort === 'quiz' && info.quiz?.sluitOp, uit = [];
-  if (dicht) uit.push(tk('sluit', { w: wanneer(dicht, quizAan() ? quizBron().nu() : Date.now()) }));
-  if (info.soort === 'fillem') uit.push(tk('leestMee'));
-  const boven = uit.length > 0; if (bron().voorbeeld) uit.push(tk('voorbeeld'));
+  const boven = info.soort === 'fillem', uit = [boven && tk('leestMee'), bron().voorbeeld && tk('voorbeeld')].filter(Boolean);
   return uit.length ? `<p class="guitleg${boven ? ' boven' : ''}">${uit.map(esc).join('<br>')}</p>` : '';
 }
 
@@ -75,10 +81,17 @@ export function toonEerder(d) {
   if (i) zetBerichten(d); return i > 0;
 }
 
-function berichtenHtml(d, knip) {
-  const s = bron().gesprek(d.id), mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
+/** Waar de streep 'nieuw' komt: tot waar je las toen je het gesprek opende, want daarna staat de teller op nul. Hoeveel het er zijn ligt vast zodra alles binnen is:
+ *  wat daarna komt zie je komen. Las je zo lang niet dat de streep boven het geladen stuk valt, dan staat hij er zodra je zo ver terug bent. */
+function zetStreep(d, s) {
+  if (!s.info || s.stand === 'weg') return;
+  d.las ??= s.info.las; if (s.stand !== 'ok' || d.las == null || (d.tot != null && d.streep !== undefined)) return;
+  const tot = d.tot ?? s.berichten.findLast(b => b.nr != null)?.nr ?? 0;
+  d.streep = streepBij(s.berichten, d.las, tot, s.meer); if (!s.laadt) d.tot = tot;
+}
+function berichtenHtml(d, s, knip) {
+  const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
   if (mis) return mis;
-  if (d.streep === undefined && d.nieuw != null && !s.laadt) d.streep = streepBij(s.berichten, d.nieuw);   // blijft staan tot je weggaat
   const regel = regelHtml(s.info);
   if (!s.berichten.length) return regel + leegGesprek(s.info);
   const i = begin(d, s.berichten, knip), meer = i || s.meer ? button({ label: s.laadtMeer ? tk('laden') : tk('ouder'), act: 'gesprekMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} }) : '';
@@ -88,8 +101,8 @@ function berichtenHtml(d, knip) {
 /** De film die klaarstaat om mee te sturen, boven het tekstvak. */
 const klaarHtml = d => (d.film ? `<div class="gklaar">${bigPoster(d.film.id, d.film.titel, 'w154')}<b>${esc(d.film.titel)}</b><button data-act="filmWeg" aria-label="${esc(tk('filmWeg', { t: d.film.titel }))}">${svg('x', 2.2)}</button></div>` : '');
 const nieuwKnop = `<button class="gomlaag" data-act="gesprekOnder" hidden>${svg('down', 2.4)}<span></span></button>`;
-/** kan: true = invoervak, false = alleen lezen, null = er is geen gesprek (meer), of we weten nog niet met wie. In een groep en bij Fillem mag iedereen
- *  schrijven, behalve als je geschorst bent; bij een vriend zijn jullie geen vrienden meer, of er is iemand geblokkeerd. */
+/** kan: true = invoervak, false = alleen lezen, null = er is geen gesprek (meer). In een groep en bij Fillem mag iedereen schrijven, behalve als je geschorst
+ *  bent; bij een vriend zijn jullie geen vrienden meer, of er is iemand geblokkeerd. */
 function voetHtml(d, kan, info) {
   if (kan === null) return '<div class="gvoet"></div>';
   if (!kan) return `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(info && info.soort !== 'twee' ? 'geschorst' : 'dicht')}</p></div>`;
@@ -127,30 +140,35 @@ export function zetVoet(d) {
   $('.gstuur').setAttribute('aria-disabled', String(!el.value.trim() && !d.film));
   if (d.volgt) naarOnder();
 }
+/** De kop en het invoervak, alleen als die veranderden. */
+function zetRand(d, s) {
+  const kop = kopHtml(s), kan = kanVan(s);
+  if (kop !== d.kop) { const el = $('#panel .kopbalk'), focus = onthoudFocus($('#panel')); d.kop = kop; el.outerHTML = kop; focus?.() }
+  if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan, s.info); zetVoet(d) }
+}
 /** Alleen de berichten opnieuw tekenen (typen gaat door). Stond je onderaan, dan blijf je daar; anders blijft je plek staan, ook als er
- *  oudere berichten boven komen. De kop en het invoervak alleen als die veranderden. */
+ *  oudere berichten boven komen. */
 export function zetBerichten(d, { onder = false } = {}) {
   const el = $('#ch-berichten'), p = $('#panel'); if (!el) return;
-  const was = onder || isOnder(p), vanOnder = p.scrollHeight - p.scrollTop, eerste = d.eerste, laatste = d.laatste;
-  const s = bron().gesprek(d.id); telNieuw(d, s);
-  if (zetHtml(el, berichtenHtml(d, was))) { onthoud(d); if (!was && eerste !== d.eerste) p.scrollTop = p.scrollHeight - vanOnder }
+  const was = onder || isOnder(p), vanOnder = p.scrollHeight - p.scrollTop, eerste = d.eerste, laatste = d.laatste, bezig = p.contains(document.activeElement);
+  const s = bron().gesprek(d.id); zetStreep(d, s);
+  if (zetHtml(el, berichtenHtml(d, s, was))) { onthoud(d, s); if (!was && eerste !== d.eerste) p.scrollTop = p.scrollHeight - vanOnder }
   const bij = laatste && laatste !== d.laatste;
   if (was) naarOnder(); else if (bij) zetNieuwKnop(true);
   if (bij) leesVoor(d, s.berichten[s.berichten.length - 1], s.info?.groep);
-  const kop = kopHtml(s), kan = kanVan(s);
-  if (kop !== d.kop) { d.kop = kop; $('#panel .kopbalk').outerHTML = kop }
-  if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan, s.info); zetVoet(d) }
+  zetRand(d, s);
+  if (bezig && !p.contains(document.activeElement)) naarKop();
 }
+/** Wat je net gebruikte is er niet meer (de groep ging dicht terwijl je typte): VoiceOver en het toetsenbord gaan verder bij de kop, niet weer bovenaan de app. */
+function naarKop() { const h = $('#panel .kopbalk h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
 /** Het oudste en het nieuwste bericht dat er staat. */
-function onthoud(d) { const b = bron().gesprek(d.id).berichten; d.eerste = b[begin(d, b)]?.id; d.laatste = b[b.length - 1]?.id }
-/** Hoeveel er ongelezen waren toen je het gesprek opende: daarna staat de teller op nul, en de streep komt pas als alles binnen is. */
-function telNieuw(d, s) { if (d.nieuw == null && s.info && s.stand !== 'weg') d.nieuw = s.info.ongelezen }
+function onthoud(d, { berichten: b }) { d.eerste = b[begin(d, b)]?.id; d.laatste = b[b.length - 1]?.id }
 
 export function drawGesprek(d) {
   bron().laadGesprek?.(d.id);
-  const s = bron().gesprek(d.id), laatste = d.laatste; telNieuw(d, s);
+  const s = bron().gesprek(d.id), laatste = d.laatste; zetStreep(d, s);
   d.onder = true; d.volgt ??= true; if (d.volgt) delete d.sc;   // stond je onderaan, dan daar weer: er kan intussen iets bij gekomen zijn
-  const berichten = berichtenHtml(d, d.volgt); onthoud(d); d.kop = kopHtml(s); d.kan = kanVan(s);
+  const berichten = berichtenHtml(d, s, d.volgt); onthoud(d, s); d.kop = kopHtml(s); d.kan = kanVan(s);
   openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan, s.info)}`, { kaal: true, smal: true });
   blijfOnder(); zetVoet(d); if (!d.volgt && laatste && laatste !== d.laatste) zetNieuwKnop(true);
   if (!d.gezien && metMuis()) $('#ch-tekst')?.focus({ preventScroll: true });   // meteen kunnen typen

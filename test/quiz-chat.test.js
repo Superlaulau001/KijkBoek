@@ -22,7 +22,7 @@ const { FILLEM } = await import('../src/features/vrienden/ik.js');
 const { ietsNieuws } = await import('../src/features/vrienden/delen.js');
 const { chatDeel, ongelezenDeel, voorproef } = await import('../src/features/chat/lijst-screen.js');
 const { regelsHtml } = await import('../src/features/chat/bericht-screen.js');
-const { show, closeSheet, topS } = await import('../src/core/sheets.js');
+const { show, closeSheet, openSheet, topS, stapel } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js');
 const { zetBerichten, toonEerder } = await import('../src/features/chat/gesprek-screen.js');
 const { vangnet } = await import('../src/features/chat/vangnet.js');
 globalThis.ResizeObserver = class { observe() {} }; document.querySelector('#ch-tekst').value = '';
@@ -64,7 +64,7 @@ beforeEach(async () => {
     [WINST]: [gewonnen], [MILAN]: [bericht(7, { ...mens('milan'), tekst: 'Hoi' })]
   };
   rijen = [quizRij({ ...rijMet(uitslag), ongelezen: 3 }), fillemRij({ ...rijMet(gewonnen), ongelezen: 1 }), { ...leeg, id: MILAN, soort: 'twee', ...mens('milan'), ...rijMet(berichten[MILAN][0]), ongelezen: 1 }];
-  vragen = []; stuk = traag = null; C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
+  vragen = []; stuk = traag = null; closeSheet(); C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
   await laadProfiel(); B.vrienden(); await C.laadGesprekken(); B.groepen(); await wacht();
 });
 after(() => C.vergeetChat());   // de wekker op 23.59 uur houdt Node anders wakker
@@ -156,9 +156,27 @@ test('de lijst: van iemand in een groep alleen de voornaam, zodat het bericht ze
   assert.equal(await regel(bericht(8, { tekst: 'Hoi', kaart: null, verborgen: true })), 'Iemand: Bericht verborgen'); assert.match(chatDeel(), /<span class="vo">1340 ongelezen berichten<\/span><span aria-hidden="true">99\+<\/span>/, 'VoiceOver zegt het wel');
 });
 
-test('Fillem: het icoon, geen profiel en geen menu, en wie er meeleest', async () => {
-  const s = await scherm(WINST); assert.match(s.kop, /icon-192\.png.*<h1>Fillem<\/h1>/s); assert.equal(s.kop.match(/<button/g).length, 1, 'alleen terug'); assert.equal(s.regel, 'Dit gesprek leest de beheerder van Fillem ook.');
-  setSetting('taal', 'en'); assert.equal((await scherm(WINST)).regel, 'The admin of Fillem reads this chat too.');
+/** Wat er in de kop staat: de naam, en eronder de tweede regel. */
+const kopTekst = kop => [/<h1>(.*?)<\/h1>/s, /class="konder">(.*?)<\/span><\/(?:button|div)>/s].map(r => (kop.match(r)?.[1] || '').replace(/<[^>]+>/g, '').trim());
+/** De sluittijd: morgen om 23.59, op het toestel van nu. */
+const morgenDicht = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(23, 59, 0, 0); return iso(+d) };
+
+test('de kop van de quizgroep: gezichten, naam, met hoeveel je bent en tot wanneer hij er is; een tik gaat naar de quizpagina, en er is geen groepsmenu', async () => {
+  flags.quiz = true; rijen[0].quiz.sluit_op = morgenDicht(); await C.laadGesprekken({ opnieuw: true }); const s = await scherm(QUIZ);
+  assert.match(s.kop, /gteken/); assert.deepEqual(kopTekst(s.kop), ['Filmquiz: horror', '212 mensen, sluit morgen om 23.59']); assert.match(s.kop, /class="kmid" data-act="gesprekKop"/); assert.doesNotMatch(s.kop, /data-groep-menu/);
+  assert.equal(s.regel, undefined, 'geen losse regel boven de berichten: die ben je in een druk gesprek zo voorbij'); assert.match(s.voet, /ch-tekst/);
+  setSetting('taal', 'en'); assert.deepEqual(kopTekst((await scherm(QUIZ)).kop).map(x => x.replace(/\s/g, ' ')), ['Film quiz: horror', '212 people, closes tomorrow at 11:59 PM']); setSetting('taal', 'nl');
+  flags.quiz = false; assert.doesNotMatch((await scherm(QUIZ)).kop, /data-act="gesprekKop"/, 'geen quizpagina in deze versie: dan ook geen knop die niets doet');
+});
+
+test('tussen de quizgroep en de quizpagina heen en weer: dat stapelt niet', async () => {
+  flags.quiz = true; registerSheet('quiz', () => openSheet('<h1>Filmquiz</h1>', { kaal: true })); await scherm(QUIZ); const tik = () => dispatch('gesprekKop', { dataset: {} }); tik(); assert.equal(topS().k, 'quiz');
+  for (let i = 0; i < 3; i++) { show({ k: 'gesprek', id: QUIZ }); tik(); assert.equal(topS().k, 'quiz') } assert.equal(stapel().length, 2); closeSheet(); flags.quiz = false;
+});
+
+test('Fillem: het icoon, geen profiel en geen menu, en wie er leest en antwoordt', async () => {
+  const s = await scherm(WINST); assert.match(s.kop, /icon-192\.png.*<h1>Fillem<\/h1>/s); assert.equal(s.kop.match(/<button/g).length, 1, 'alleen terug'); assert.equal(s.regel, 'Hier leest en antwoordt de beheerder van Fillem.');
+  setSetting('taal', 'en'); assert.equal((await scherm(WINST)).regel, 'The person who runs Fillem reads and answers here.');
 });
 
 test('een leeg gesprek: niets loopt stuk', async () => {
@@ -224,7 +242,8 @@ test('de groep gaat dicht: op dat moment uit de lijst en uit Ongelezen, en het o
   await sluitOver(120); await scherm(QUIZ); await B.gelezen(QUIZ); const paneel = document.querySelector('#panel'); assert.ok(rij('quiz')); await wacht(); vragen = [];
   await wacht(160); assert.equal(rij('quiz'), undefined); assert.deepEqual(namen(chatDeel()), ['Fillem', 'Milan']);
   const g = B.gesprek(QUIZ); assert.deepEqual([g.stand, g.dicht, g.kanSturen, g.berichten.length], ['weg', 'Filmquiz: horror', false, 0]); assert.deepEqual(vragen, [], 'geen 250 telefoons die het op dezelfde tel gaan vragen');
-  closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.match(paneel.innerHTML, /<h1>Filmquiz: horror<\/h1>/); assert.match(paneel.innerHTML, /Deze groep is dicht\. Tot de volgende quiz!/); assert.doesNotMatch(paneel.innerHTML, /ch-tekst|Opnieuw/);
+  closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.deepEqual(kopTekst(paneel.innerHTML), ['Filmquiz: horror', '212 mensen'], 'de kop blijft wat hij was, alleen zonder de tijd'); assert.match(paneel.innerHTML, /gteken/);
+  assert.match(paneel.innerHTML, /Deze groep is dicht\. Tot de volgende quiz!/); assert.doesNotMatch(paneel.innerHTML, /ch-tekst|Opnieuw/);
   await B.gelezen(QUIZ); await B.meerBerichten(QUIZ); await wacht(); assert.deepEqual(vragen, []); serverSluit(); await C.laadGesprekken({ opnieuw: true }); assert.equal(B.gesprek(QUIZ).dicht, 'Filmquiz: horror', 'ook als de server hem niet meer noemt');
 });
 
@@ -235,7 +254,7 @@ test('wat nog onderweg was of bleef liggen: hooguit één poging, en daarna is h
 });
 
 test('de server sloot eerder dan onze klok: één poging, de lijst wordt vernieuwd, en het gesprek zegt dat de groep dicht is', async () => {
-  await sluitOver(5 * 60e3); await B.laadGesprek(QUIZ); serverSluit(); vragen = [];
+  await sluitOver(5 * 60e3); await B.laadGesprek(QUIZ); await B.gelezen(QUIZ); serverSluit(); vragen = [];
   const r = await B.stuur(QUIZ, { tekst: 'Nog één ding' }); assert.equal(r.fout, 'niet-gevonden'); await wacht(); assert.equal(aantal('stuur'), 1); assert.equal(aantal('gesprekken'), 1); assert.equal(B.gesprek(QUIZ).dicht, 'Filmquiz: horror');
   vragen = []; for (let i = 0; i < 5; i++) { C.verstuurWachtende(); vangnet(QUIZ); await B.gelezen(QUIZ); await wacht(2) } assert.equal(aantal('stuur') + aantal('gelezen'), 0, 'geen lus');
 });
@@ -261,14 +280,61 @@ test('geschorst: in de quizgroep en bij Fillem staat waarom je niets kunt sturen
   rijen[0].kan_sturen = false; rijen[1].kan_sturen = false; await C.laadGesprekken({ opnieuw: true });
   for (const id of [QUIZ, WINST]) { const { voet } = await scherm(id); assert.match(voet, /Je account is geschorst/); assert.doesNotMatch(voet, /ch-tekst/) }
   setSetting('taal', 'en'); assert.match((await scherm(WINST)).voet, /Your account has been suspended/); setSetting('taal', 'nl');
-  rijen[0].kan_sturen = true; await C.laadGesprekken({ opnieuw: true }); stuk = n => n === 'stuur' && { fout: 'kan-niet-sturen' }; await B.laadGesprek(QUIZ); vragen = [];
-  assert.equal((await B.stuur(QUIZ, { tekst: 'Hoi' })).fout, 'kan-niet-sturen'); assert.match((await scherm(QUIZ)).voet, /Je account is geschorst/); C.verstuurWachtende(); await wacht(); assert.equal(aantal('stuur'), 1);
+  rijen[0].kan_sturen = true; await C.laadGesprekken({ opnieuw: true }); await B.laadGesprek(QUIZ); stuk = n => n === 'stuur' && { fout: 'kan-niet-sturen' }; rijen[0].kan_sturen = false; vragen = [];
+  assert.equal((await B.stuur(QUIZ, { tekst: 'Hoi' })).fout, 'kan-niet-sturen'); await wacht(); assert.equal(aantal('gesprekken'), 1, 'de lijst zegt waarom'); assert.match((await scherm(QUIZ)).voet, /Je account is geschorst/);
+  C.verstuurWachtende(); await wacht(); assert.equal(aantal('stuur'), 1);
+});
+
+test('de quiz wordt afgezegd terwijl je typt: het gesprek is er niet meer, en er staat niet dat jij geschorst bent', async () => {
+  await sluitOver(5 * UUR); await scherm(QUIZ); stuk = n => n === 'stuur' && { fout: 'kan-niet-sturen' }; rijen = rijen.filter(r => r.id !== QUIZ); const klaar = B.stuur(QUIZ, { tekst: 'Hoi' }); await wacht(); assert.equal((await klaar).fout, 'kan-niet-sturen');
+  const g = B.gesprek(QUIZ); assert.deepEqual([g.stand, g.dicht], ['weg', null]); assert.match(staatEr(), /Dit gesprek bestaat niet/); assert.doesNotMatch(document.querySelector('.gvoet').outerHTML, /geschorst|ch-tekst/);
+});
+
+test('zolang we nog niet alles weten kun je al typen: het invoervak komt en gaat niet, en je cursor blijft waar hij was', async () => {
+  const [quiz] = rijen.splice(0, 1); C.vergeetChat(); await C.laadGesprekken(); rijen.unshift(quiz); traag = n => (n === 'gesprekken' ? 60 : 5); const kon = [], kijk = () => { const g = B.gesprek(QUIZ); kon.push([g.stand, g.kanSturen]) };
+  const klaar = B.laadGesprek(QUIZ); for (let i = 0; i < 10; i++) { kijk(); await wacht(8) } await klaar; kijk(); assert.deepEqual([...new Set(kon.map(k => k.join()))], ['laden,true', 'ok,true']); traag = null;
+  C.vergeetChat(); stuk = n => n === 'gesprekken' && { code: '503', fout: 'storing' }; await B.laadGesprek(QUIZ); assert.deepEqual([B.gesprek(QUIZ).stand, B.gesprek(QUIZ).kanSturen], ['fout', true], 'de lijst mislukt: het gesprek is er misschien gewoon');
 });
 
 test('in het voorbeeld gaat de groep op dezelfde manier dicht', async () => {
   await DQ.doeMee('demo-0', true); for (let i = 0; i < 3; i++) DQ.volgendMoment(); const id = DV.gesprekken().lijst.find(l => l.soort === 'quiz').id; assert.equal(DV.gesprek(id).stand, 'ok');
   while (DV.gesprek(id).stand === 'ok') DQ.volgendMoment();
   await sluitOver(20); await B.laadGesprek(QUIZ); await wacht(60); const echt = B.gesprek(QUIZ), demo = DV.gesprek(id); assert.deepEqual(sleutels(demo), sleutels(echt)); assert.equal(demo.stand, 'weg'); assert.match(demo.dicht, /^Filmquiz: /);
+  for (const deel of ['groep', 'quiz']) assert.deepEqual(sleutels(demo.info[deel]), sleutels(echt.info[deel])); assert.deepEqual(sleutels(demo.info), sleutels(echt.info)); assert.equal(echt.info.groep.aantal, 212); assert.ok(demo.info.groep.leden.length && echt.info.groep.leden.length);
+});
+
+test('de groep gaat dicht terwijl je typt: VoiceOver en het toetsenbord gaan verder bij de kop, niet weer bovenaan de app', async () => {
+  await sluitOver(80); await scherm(QUIZ); const p = document.querySelector('#panel'), veld = document.querySelector('#ch-tekst'), voet = document.querySelector('.gvoet'), kop = document.querySelector('#panel .kopbalk h1'), was = p.contains; let focus = 0; voet.outerHTML = '';
+  Object.assign(veld, { id: 'ch-tekst', matches: x => /textarea/.test(x) }); kop.focus = () => { focus++; document.activeElement = kop }; p.contains = e => (e === veld ? !/^<div class="gvoet"><\/div>$/.test(voet.outerHTML) : e === kop); document.activeElement = veld;
+  try { zetBerichten(topS()); assert.equal(focus, 0, 'zolang hij open is blijft de cursor in het vak'); await wacht(130); assert.match(staatEr(), /Deze groep is dicht/); assert.deepEqual([focus, kop.tabIndex], [1, -1]) }
+  finally { document.activeElement = null; p.contains = was; Object.assign(veld, { id: undefined, matches: () => false }) }
+});
+
+// ---------- de streep 'N nieuw' ----------
+/** Boven welk bericht de streep staat, en wat erin staat: 'b4: 2 nieuw'. */
+const streepIn = html => { const m = html.match(/<li class="gstreep">(.*?)<\/li>(.*)/s); return m ? `${(m[2].match(/data-(?:bericht|van)="(\w+)"/) || [])[1]}: ${m[1]}` : null };
+
+test('de streep staat boven het eerste dat je nog niet las, en blijft daar staan als er intussen meer binnenkomt', async () => {
+  rijen[0].gelezen_tot = 2; await C.laadGesprekken({ opnieuw: true }); assert.equal(streepIn((await scherm(QUIZ)).berichten), 'b4: 2 nieuw', 'een verborgen bericht telt niet mee');
+  await wacht(); berichten[QUIZ].push(bericht(8, { ...mens('evi'), tekst: 'Ik ook!' })); C.opSein({ soort: 'bericht', gesprek: QUIZ, volgnr: 8 }); await C.laadBerichten(QUIZ); assert.match(staatEr(), /Ik ook!/); assert.equal(streepIn(staatEr()), 'b4: 2 nieuw');
+  rijen[0].gelezen_tot = 8; await C.laadGesprekken({ opnieuw: true }); assert.equal(streepIn((await scherm(QUIZ)).berichten), null, 'de volgende keer is alles gelezen'); await wacht(); assert.equal(streepIn(staatEr()), null);
+});
+
+test('stonden de berichten er al, dan staat de streep er meteen, en telt mee wat er bij het openen nog binnenkomt', async () => {
+  rijen[0].gelezen_tot = 2; await C.laadGesprekken({ opnieuw: true }); await B.laadGesprek(QUIZ); berichten[QUIZ].push(bericht(8, { ...mens('evi'), tekst: 'Ik ook!' })); traag = () => 20;
+  closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.equal(streepIn(document.querySelector('#panel').innerHTML), 'b4: 2 nieuw', 'geen sprong als hij er later bij komt'); await wacht(80); traag = null; assert.equal(streepIn(staatEr()), 'b4: 3 nieuw');
+});
+
+test('meer nieuw dan er in één keer laadt: geen streep op de verkeerde plek, maar zodra je zo ver terug bent staat hij er', async () => {
+  berichten[QUIZ] = Array.from({ length: 180 }, (_, i) => bericht(i + 1, { ...mens('evi'), tekst: 'Nummer ' + (i + 1) })); const l = () => berichten[QUIZ];
+  stuk = (n, a) => (n === 'berichten' && a.gesprek === QUIZ && a.na_volgnr == null ? l().filter(b => b.volgnr < (a.voor_volgnr ?? 1e9)).slice(-a.aantal) : null);
+  rijen[0] = quizRij({ ...rijMet(l().at(-1)), ongelezen: 120, gelezen_tot: 60 }); await C.laadGesprekken({ opnieuw: true }); assert.equal(streepIn((await scherm(QUIZ)).berichten), null);
+  await B.meerBerichten(QUIZ); assert.equal(streepIn(staatEr()), null, 'vanaf 81'); await B.meerBerichten(QUIZ); assert.equal(streepIn(staatEr()), 'b61: 120 nieuw');
+});
+
+test('uit een link of melding, voordat de lijst er is: eerst weten waar je was, dan pas doorgeven dat je het las', async () => {
+  rijen[0].gelezen_tot = 2; C.vergeetChat(); closeSheet(); traag = n => (n === 'gesprekken' ? 40 : 0); vragen = []; show({ k: 'gesprek', id: QUIZ }); await wacht(20); assert.equal(C.berichtenStand(QUIZ).stand, 'ok'); assert.equal(aantal('gelezen'), 0);
+  await wacht(60); assert.equal(streepIn(staatEr()), 'b4: 2 nieuw'); assert.equal(aantal('gelezen'), 1); traag = null;
 });
 
 test('css geldt overal, en de chat en de groepen noemen hun klassen allebei g…: nooit dezelfde naam', () => {

@@ -48,8 +48,9 @@ async function verstuurNu(g, b, s) {
   if (stand() !== s) return r;
   if (r.fout) {
     Object.assign(b, { status: 'mislukt', fout: r.fout, keer: (b.keer || 0) + 1 });
-    // geblokkeerd of geen vrienden meer (de lijst wist dat nog niet): het invoerveld gaat dicht
-    if (r.fout === 'kan-niet-sturen') {
+    // geblokkeerd of geen vrienden meer (de lijst wist dat nog niet): het invoerveld gaat dicht. In een groep zegt de nieuwe lijst wat er is (echt-bron.js):
+    // ben je geschorst, of is de quiz afgezegd en de groep weg?
+    if (r.fout === 'kan-niet-sturen' && (g.info?.soort || 'twee') === 'twee') {
       g.info = { ...g.info, kanSturen: false };
       const x = (s.lijst || []).find(l => l.id === g.id); if (x) x.kanSturen = false;
     }

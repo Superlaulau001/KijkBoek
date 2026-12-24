@@ -93,7 +93,7 @@ function kijkVan(wie, filmId) {
   const a = nu().doen.find(x => x.wie === wie && x.filmId === filmId && x.soort === 'gezien');
   return a ? { r: a.r, citaat: zeg(a.citaat) } : null;
 }
-const bericht = b => ({ kijk: kijkVan(b.van, b.filmId), id: b.id, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false, kaart: b.kaart || null });
+const bericht = (b, i) => ({ kijk: kijkVan(b.van, b.filmId), id: b.id, nr: i + 1, van: persoon(b.van), tekst: zeg(b.tekst), filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: stemVan(b.stem), moment: b.moment, status: 'ok', fout: null, verwijderd: false, verborgen: false, kaart: b.kaart || null });
 /** De laatste film waar het in dit gesprek over ging: gestuurd, of vooraan bij een stemming. */
 function filmIn(b) {
   for (const x of b.slice(-FILM_IN_LAATSTE).reverse()) {
@@ -102,12 +102,14 @@ function filmIn(b) {
   }
   return null;
 }
+/** Tot en met welk nummer je het las: daarna komen nog c.nieuw berichten van anderen. */
+function lasTot(c) { let i = c.b.length; for (let n = c.nieuw; i && n;) if (c.b[--i].van !== JIJ) n--; return i }
 /** De quizgroep ziet er in de chat uit als een groep, maar je kunt er niets aan veranderen. */
 const quizGroep = c => ({ id: c.id, naam: quizNaam(c.quiz.genre), leden: c.leden.map(persoon), aantal: c.aantal, beheerder: false, laatste: null, ongelezen: c.nieuw, gedempt: false, gesprek: c.id });
 function rij(c) {
   const g = c.groep && nu().groepen.find(x => x.id === c.groep), l = c.b[c.b.length - 1];
   return { id: c.id, soort: c.soort || (g ? 'groep' : 'twee'), met: c.met ? persoon(c.met) : null, groep: g ? groepVan(g).groep : c.soort === 'quiz' ? quizGroep(c) : null, moment: l?.moment || c.gemaakt,
-    ongelezen: c.nieuw, gedempt: !!g?.gedempt, laatste: l ? bericht(l) : null, film: filmIn(c.b), quiz: c.quiz || null };
+    ongelezen: c.nieuw, las: lasTot(c), gedempt: !!g?.gedempt, laatste: l ? bericht(l, c.b.length - 1) : null, film: filmIn(c.b), quiz: c.quiz || null };
 }
 
 // ---------- vragen ----------
@@ -124,12 +126,13 @@ export function zetGesprek(c) { const s = nu(), i = s.gesprekken.findIndex(x => 
 /** Uit de lijst. Van de quizgroep onthouden we dat hij dicht is: wie hem nog open heeft staan, leest dat dan. */
 export function haalGesprekWeg(id) {
   const s = nu(), c = s.gesprekken.find(x => x.id === id); if (!c) return;
-  s.gesprekken = s.gesprekken.filter(x => x !== c); if (c.soort === 'quiz') s.dicht.set(id, c.quiz.genre); klaar();
+  s.gesprekken = s.gesprekken.filter(x => x !== c); if (c.soort === 'quiz') s.dicht.set(id, { ...c, nieuw: 0, b: [] }); klaar();
 }
 export const verzoeken = () => nu().verzoeken.map(persoon);
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
-  const s = nu(), c = s.gesprekken.find(x => x.id === id); if (!c) return { stand: 'weg', info: null, kanSturen: false, berichten: [], dicht: s.dicht.has(id) ? quizNaam(s.dicht.get(id)) : null };
+  const s = nu(), c = s.gesprekken.find(x => x.id === id);
+  if (!c) { const info = s.dicht.has(id) ? rij(s.dicht.get(id)) : null; return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null } }   // de kop blijft staan
   return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
 export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.soort === 'groep').map(c => c.groep) });   // zelfde volgorde als Chat

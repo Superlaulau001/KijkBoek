@@ -41,15 +41,20 @@ test('cirkels: altijd binnen de tekening', () => {
 });
 
 const jij = { id: 'jij', jij: true }, sara = { id: 's' }, t0 = new Date(2026, 11, 22, 12).getTime(), min = 6e4;
-const b = (id, van, moment, status = 'ok') => ({ id, van, moment, status });
+const b = (id, van, moment, status = 'ok') => ({ id, nr: id, van, moment, status });
 test('reeksen: zelfde persoon binnen vijf minuten, en niet over een dag of een streep heen', () => {
   const l = [b(0, sara, t0 - 864e5), b(1, sara, t0), b(2, sara, t0 + 5 * min), b(3, sara, t0 + 11 * min), b(4, jij, t0 + 12 * min), b(5, sara, t0 + 13 * min), b(6, sara, t0 + 14 * min)];
-  const r = regels(l, streepBij(l, 1));
+  const r = regels(l, streepBij(l, 5, 6));
   assert.deepEqual(r.map(x => (x.soort === 'bericht' ? x.b.id + (x.eerste ? 'e' : '') + (x.laatste ? 'l' : '') : x.soort)), ['dag', '0el', 'dag', '1e', '2l', '3el', '4el', '5el', 'nieuw', '6el']);
 });
-test('de streep: het eerste van de laatste n berichten van anderen', () => {
-  const l = [b(1, sara, t0), b(2, jij, t0 + 1), b(3, sara, t0 + 2), b(4, sara, t0 + 3)];
-  assert.deepEqual(streepBij(l, 2), { id: 3, n: 2 }); assert.equal(streepBij(l, 0), null); assert.equal(streepBij([], 3), null);
+test('de streep: boven het eerste bericht van een ander na waar je was, en wat daarna nog binnenkomt telt niet mee', () => {
+  const l = [b(1, sara, t0), b(2, jij, t0 + 1), b(3, sara, t0 + 2), b(4, sara, t0 + 3), b(5, sara, t0 + 4), { ...b(6, jij, t0 + 5), nr: null }];
+  assert.deepEqual(streepBij(l, 1, 4), { id: 3, n: 2 }, 'die van jezelf telt niet'); assert.deepEqual(streepBij(l, 0, 5), { id: 1, n: 4 }); assert.equal(streepBij(l, 5, 5), null, 'alles gelezen'); assert.equal(streepBij([], 0, 0), null);
+  l[2].verwijderd = true; assert.deepEqual(streepBij(l, 1, 5), { id: 4, n: 2 }, 'een verwijderd bericht is niets nieuws'); l[3].verborgen = l[4].verborgen = true; assert.equal(streepBij(l, 1, 5), null);
+});
+test('de streep komt pas als het eerste nieuwe bericht er staat: is er meer dan er geladen is, dan niet halverwege', () => {
+  const l = [b(7, sara, t0), b(9, sara, t0 + 1), b(12, sara, t0 + 2)];   // de nummers lopen over alle gesprekken: er zitten gaten in
+  assert.equal(streepBij(l, 4, 12, true), undefined, 'tussen 4 en 7 kan nog iets staan'); assert.deepEqual(streepBij(l, 4, 12, false), { id: 7, n: 3 }); assert.deepEqual(streepBij(l, 7, 12, true), { id: 9, n: 2 }); assert.equal(streepBij([], 4, 12, true), undefined);
 });
 test('gelezen: onder jouw laatste gelezen bericht, niet als er al antwoord kwam', () => {
   const l = [b(1, sara, t0), b(2, jij, t0 + 1), b(3, jij, t0 + 9)];
