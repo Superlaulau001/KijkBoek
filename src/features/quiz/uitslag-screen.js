@@ -8,7 +8,8 @@ const tk = (k, v) => t('quiz.pagina.' + k, v);
 /** Eén rij. Het cijfer, de naam en de punten zijn drie losse vakken, maar een schermlezer krijgt ze in één keer: '1, Zeynep, 1.932 punten'. */
 function rij(x) {
   const naam = esc(x.jij ? x.naam : maskeer(x.naam));
-  return `<li${x.jij ? ' class="jij"' : ''}><span class="vo">${x.plek}, ${naam}, ${t('quiz.punten', { n: 2, p: x.punten })}</span><i aria-hidden="true">${x.plek}</i><b aria-hidden="true">${naam}</b><em aria-hidden="true">${x.punten}</em></li>`;
+  return `<li${x.jij ? ' class="jij"' : ''}><span class="vo">${x.plek}, ${naam}, ${t('quiz.punten', { n: 2, p: x.punten })}</span>
+    <i aria-hidden="true">${x.plek}</i><b aria-hidden="true">${naam}</b><em aria-hidden="true">${x.punten}</em></li>`;
 }
 /** De top 5. rustig: kleiner, voor een quiz die al voorbij is. */
 export const topVijf = (u, rustig = false) => `<ol class="qlijst${rustig ? ' rustig' : ''}" role="list">${u.top.map(rij).join('')}</ol>`;

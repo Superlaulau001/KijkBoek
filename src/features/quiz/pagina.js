@@ -33,7 +33,9 @@ const NIET = {
   gewonnen: b => ({ regels: [`${tk('niet.gewonnen')} ${weerMee(b)}`] }),
   vol: (b, nu) => ({ kop: tk('vol'), regels: weer(b, nu), herinner: true }),
   'geen-profiel': () => ({ regels: [tk('niet.profiel')], knoppen: [knop('naam', 'profielMaken', true)] }),
-  'te-weinig-films': b => ({ regels: [tk('niet.films', { n: b.gezien, meer: b.missen })], knoppen: [knop('snel', 'swipe', true), knop('importeer', 'lbStart')], teWeinig: { gezien: b.gezien, nodig: b.nodig } })
+  'te-weinig-films': b => ({
+    regels: [tk('niet.films', { n: b.gezien, meer: b.missen })], knoppen: [knop('snel', 'swipe', true), knop('importeer', 'lbStart')], teWeinig: { gezien: b.gezien, nodig: b.nodig }
+  })
 };
 const KLAAR = ['geschorst', 'beheerder', 'gewonnen', 'vol'];   // meer valt er dan niet te zeggen
 
@@ -63,7 +65,8 @@ function meedoen(b, nu) {
   }
   if (fase === 'uitslag' && q.uitslag) return { ...uit, kop: '', regels: q.gesprek ? [tk('sluit', { w: wanneer(q.sluitOp, nu) })] : [], knoppen: chat('groepschat') };
   const p = q.punten, top5 = opTijd('top5', q.uitslagOp, nu);
-  return p ? { ...uit, kop: puntenTekst(p.punten), punten: p.punten, regels: [t('quiz.spel.goedVan', { n: p.goed, van: p.van }), top5], knoppen: chat('chat') } : { ...uit, kop: tk('erNiet'), regels: [top5], knoppen: chat('chat') };
+  if (!p) return { ...uit, kop: tk('erNiet'), regels: [top5], knoppen: chat('chat') };
+  return { ...uit, kop: puntenTekst(p.punten), punten: p.punten, regels: [t('quiz.spel.goedVan', { n: p.goed, van: p.van }), top5], knoppen: chat('chat') };
 }
 
 /** De top 5 en je eigen plek, of null. Zonder naam: iemand met wie je een blokkade hebt. mijn is jouw plek in een zin; groot en rest zijn dezelfde woorden
@@ -72,8 +75,9 @@ export function uitslagVan(q) {
   const u = q?.uitslag; if (!u) return null;
   const p = puntenTekst(q.punten?.punten ?? 0);
   const mijn = !u.plek ? tk('erNiet') : u.plek === 1 ? tk('gewonnen', { p }) : tk('plek', { plek: fmtPlek(u.plek), van: fmtGetal(u.van), p });
-  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: x.jij ? tk('jij') : x.weergavenaam || x.gebruikersnaam || tk('verborgen'), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud }));
-  return { top, mijn, plek: u.plek, van: u.van, groot: u.plek ? fmtPlek(u.plek) : '', rest: u.plek ? [tk('vanDe', { van: fmtGetal(u.van) }), tk('met', { p })] : [], punten: u.plek ? p : '' };
+  const naam = x => (x.jij ? tk('jij') : x.weergavenaam || x.gebruikersnaam || tk('verborgen'));
+  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: naam(x), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud })), uit = { top, mijn, plek: u.plek, van: u.van };
+  return u.plek ? { ...uit, groot: fmtPlek(u.plek), rest: [tk('vanDe', { van: fmtGetal(u.van) }), tk('met', { p })], punten: p } : { ...uit, groot: '', rest: [], punten: '' };
 }
 
 /** De vier momenten van de week: {wat, dag, klok, geweest, nu}. */
@@ -125,8 +129,9 @@ export function paginaVan(b, nu, opt) {
   if (won) stand.regels = [weerMee(b)];
   const zonderWeek = weg || won || (mee ? b.fase === 'afgezegd' : !b.doel);
   return {
-    q, mee, naam: quizNaam(q.genre), doek, rij: rijVan(b, q, mee, doek, stand.teWeinig), win: licht ? winst(q) : '', doel: licht ? doel(q, nu, !wacht) : '', prijs: loopt,
-    stand, ook: ook(b, nu), uitslag: uit, films: wacht && !weg && q.films?.length ? q.films : null, week: zonderWeek ? null : weekLijst(q, nu), uitleg: uitleg(opt), oefenen: !b.zaal && !weg
+    q, mee, naam: quizNaam(q.genre), doek, rij: rijVan(b, q, mee, doek, stand.teWeinig), win: licht ? winst(q) : '', doel: licht ? doel(q, nu, !wacht) : '',
+    prijs: loopt, stand, ook: ook(b, nu), uitslag: uit, films: wacht && !weg && q.films?.length ? q.films : null, week: zonderWeek ? null : weekLijst(q, nu),
+    uitleg: uitleg(opt), oefenen: !b.zaal && !weg
   };
 }
 
@@ -145,10 +150,11 @@ export function stoelenVan(bezet, max, mee) {
 export function kaartVan(b, nu) {
   const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij';
   if (!mee && !b.doel) return null;
-  const uit = { naam: quizNaam(q.genre), genre: q.genre, kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false, stoelen: stoelenVan(q.bezet || 0, b.max, mee), dicht: false };
+  const stoelen = stoelenVan(q.bezet || 0, b.max, mee);
+  const uit = { naam: quizNaam(q.genre), genre: q.genre, kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false, stoelen, dicht: false };
   if (b.prijs?.stand === 'invullen') {   // tot en met een week erna: dan gaat de kaart nog over de quiz die je won, niet over de volgende
-    const won = b.q?.uitslag?.plek === 1 ? b.q : null;
-    return { ...uit, naam: won ? quizNaam(won.genre) : t('quiz.naam'), genre: (won || q).genre, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
+    const won = b.q?.uitslag?.plek === 1 ? b.q : null, over = { naam: won ? quizNaam(won.genre) : t('quiz.naam'), genre: (won || q).genre };
+    return { ...uit, ...over, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
   }
   if (!mee) return { ...uit, regel: b.fase !== 'open' ? tk('kanVanaf', { w: wanneer(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol') };
   const s = meedoen(b, nu), u = b.fase === 'uitslag' && !q.uitgesloten && uitslagVan(q);

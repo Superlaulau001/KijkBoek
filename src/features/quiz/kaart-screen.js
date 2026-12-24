@@ -23,8 +23,10 @@ function beeld(genre) {
   return b ? `<span class="po">${posterImg(b, 'w780')}</span>` : '';
 }
 /** Iemand anders is een hoofd zonder letter: de server zegt hoeveel mensen er meedoen, niet wie. */
-const stoel = (wie, ik) => `<span class="gstoel${wie === 'ik' && ik.goud ? ' goud' : ''}">${wie === 'ik' ? avatar(ik.naam, ik.id, { maat: 32, jij: true }) : wie ? '<span class="av m32"></span>' : ''}<i></i></span>`;
-const zaaltje = k => `<span class="gzaaltje" aria-hidden="true">${k.dicht ? `<span class="qkgordijn">${k.tot ? klokVak(k.tot) : ''}</span>` : beeld(k.genre)}<span class="gstoelen">${k.stoelen.map(w => stoel(w, ikPersoon())).join('')}</span></span>`;
+const stoel = (wie, ik) => (wie === 'ik' ? `<span class="gstoel${ik.goud ? ' goud' : ''}">${avatar(ik.naam, ik.id, { maat: 32, jij: true })}<i></i></span>`
+  : `<span class="gstoel">${wie ? '<span class="av m32"></span>' : ''}<i></i></span>`);
+const opDoek = k => (k.dicht ? `<span class="qkgordijn">${k.tot ? klokVak(k.tot) : ''}</span>` : beeld(k.genre));
+const zaaltje = k => `<span class="gzaaltje" aria-hidden="true">${opDoek(k)}<span class="gstoelen">${k.stoelen.map(w => stoel(w, ikPersoon())).join('')}</span></span>`;
 /** Zonder punt, zoals bij de groepen eronder. Een schermlezer krijgt hem wel: dan leest hij de drie regels als losse zinnen voor. */
 const zin = s => (/[!?]$/.test(s) ? esc(s) : esc(s.replace(/\.$/, '')) + '<span class="vo">.</span>');
 
@@ -34,7 +36,8 @@ export function quizKaart() {
   kijkMee();
   const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' && kaartVan(b, nu); if (!k) return '';
   queueMicrotask(() => { vulKlokken(); markeer() });   // meteen na het tekenen van de lijst (vrienden/screen.js)
-  return `<div class="qkaartvak"><button class="gkaart qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}">${zaaltje(k)}<span class="gonder"><span><b>${zin(k.naam)}</b><small>${zin(k.kop)}</small><small>${zin(k.regel)}</small></span></span></button></div>`;
+  return `<div class="qkaartvak"><button class="gkaart qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}">${zaaltje(k)}
+    <span class="gonder"><span><b>${zin(k.naam)}</b><small>${zin(k.kop)}</small><small>${zin(k.regel)}</small></span></span></button></div>`;
 }
 
 /* Op een laptop staat de quizpagina naast de lijst waar je haar koos, net als een groep (features/vrienden/naast.js). Aan de kaart zie je dat hij openstaat. */
