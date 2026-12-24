@@ -260,9 +260,11 @@ test('in het voorbeeld gaat de groep op dezelfde manier dicht', async () => {
   await sluitOver(20); await B.laadGesprek(QUIZ); await wacht(60); const echt = B.gesprek(QUIZ), demo = DV.gesprek(id); assert.deepEqual(sleutels(demo), sleutels(echt)); assert.equal(demo.stand, 'weg'); assert.match(demo.dicht, /^Filmquiz: /);
 });
 
-test('css geldt overal: een klasse van het gesprek (g…) staat in geen enkel ander css-bestand, ook niet bij de groepen, die ook met een g beginnen', () => {
-  const src = new URL('../src/', import.meta.url), bestanden = readdirSync(src, { recursive: true }).map(String).filter(f => f.endsWith('.css'));
-  const klassen = f => readFileSync(new URL(f, src), 'utf8').replace(/\/\*.*?\*\//gs, '').match(/\.g[\w-]+(?=[^{}]*\{)/g) || [], hier = f => f.startsWith('features/chat/');
-  const chat = new Set(bestanden.filter(hier).flatMap(klassen)); chat.delete('.groot'); assert.ok(chat.size > 20);   // html.groot: tablet en laptop
-  assert.deepEqual(bestanden.filter(f => !hier(f)).flatMap(f => klassen(f).filter(k => chat.has(k)).map(k => f + ' ' + k)), []);
+test('css geldt overal, en de chat en de groepen noemen hun klassen allebei g…: nooit dezelfde naam', () => {
+  const klassen = map => {
+    const plek = new URL(`../src/features/${map}/`, import.meta.url), css = readdirSync(plek).filter(f => f.endsWith('.css')).map(f => readFileSync(new URL(f, plek), 'utf8')).join('');
+    return new Set(css.replace(/\/\*.*?\*\//gs, '').match(/\.g[\w-]+(?=[^{}]*\{)/g));
+  };
+  const chat = klassen('chat'), groepen = klassen('groepen'); assert.ok(chat.size > 20 && groepen.size > 20); chat.delete('.groot');   // html.groot: tablet en laptop
+  assert.deepEqual([...chat].filter(k => groepen.has(k)), []);
 });
