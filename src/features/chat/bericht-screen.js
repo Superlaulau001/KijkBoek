@@ -23,7 +23,7 @@ function dagTekst(ms) {
 const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${fmtKlok(b.moment)}</span></button>`;
 /** Een bericht van Fillem met een kaart (features/quizprijs): die krijgt de hele regel. Er kunnen knoppen in staan, dus het vak zelf is er geen: een tik naast een
  *  knop geeft de tijd. '' = een kaart die deze versie van de app niet kent. */
-const metKaart = (b, kaart) => kaart && `<div class="gkaart" data-act="berichtTijd" data-van="${esc(b.id)}">${kaart}<span class="vo">${fmtKlok(b.moment)}</span></div>`;
+const metKaart = (b, kaart) => kaart && `<div class="gbkaart" data-act="berichtTijd" data-van="${esc(b.id)}">${kaart}<span class="vo">${fmtKlok(b.moment)}</span></div>`;
 
 function filmHtml(b, open) {
   const titel = b.titel || t('ui.onbekendeFilm'), k = b.kijk, jij = b.van.jij;

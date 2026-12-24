@@ -5,7 +5,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .kopbalk:has(~ .gvoet) { margin: 0; }
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 /* Rustige regel in een gesprek. boven: bij de quizgroep en bij Fillem staat hij direct onder de kop, en de berichten onderaan */
-.gregel { align-self: center; margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.35; text-align: center; text-wrap: balance; } .gregel.boven { margin-bottom: auto; }
+.guitleg { align-self: center; margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.35; text-align: center; text-wrap: balance; } .guitleg.boven { margin-bottom: auto; }
 .gesprek > .btn { align-self: center; width: auto; margin-top: var(--ruimte-3); }
 .gesprek > .vstand { margin-block: auto; }   /* laden, een fout, of een groep die dicht is */
 .gdag { margin: 18px 0 2px; color: var(--kleur-tekst-zacht); font-size: .9375rem; text-align: center; }
@@ -15,7 +15,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gb { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 84%; margin-top: 4px; }
 .gb.eerst { margin-top: 14px; } .gb.jij { align-self: flex-end; } .gb.breed { max-width: 100%; }
 /* Een kaart van Fillem krijgt de hele regel. cursor: pointer, anders hoort een iPhone een tik op dit vak niet */
-.gb.vol { align-self: stretch; max-width: 100%; } .gb.vol > div { flex: 1; } .gkaart { width: 100%; cursor: pointer; }
+.gb.vol { align-self: stretch; max-width: 100%; } .gb.vol > div { flex: 1; } .gbkaart { width: 100%; cursor: pointer; }
 .gb > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .gb.jij > div { align-items: flex-end; }
 .gplek { flex: none; width: 28px; }
 .gwie { margin: 0 0 3px 14px; color: var(--c); font-weight: 600; font-size: .9375rem; line-height: 1.2; }

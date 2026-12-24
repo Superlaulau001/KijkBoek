@@ -51,7 +51,7 @@ function regelHtml(info) {
   if (dicht) uit.push(tk('sluit', { w: wanneer(dicht, quizAan() ? quizBron().nu() : Date.now()) }));
   if (info.soort === 'fillem') uit.push(tk('leestMee'));
   const boven = uit.length > 0; if (bron().voorbeeld) uit.push(tk('voorbeeld'));
-  return uit.length ? `<p class="gregel${boven ? ' boven' : ''}">${uit.map(esc).join('<br>')}</p>` : '';
+  return uit.length ? `<p class="guitleg${boven ? ' boven' : ''}">${uit.map(esc).join('<br>')}</p>` : '';
 }
 
 function leegGesprek(info) {

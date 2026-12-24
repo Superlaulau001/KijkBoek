@@ -1,8 +1,9 @@
 // De quizgroep en het gesprek met Fillem in de chat: rijen zoals migratie 39 ze geeft worden precies dezelfde vormen als het voorbeeld, en alles wat er in
 // een gesprek mis kan gaan (net open, dicht, geschorst, leeg). Geen netwerk: een nep-Supabase. Honderd berichten tegelijk: chat-drukte.test.js.
 import './hulp/browser.js';
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
 
 const { flags } = await import('../src/flags.js');
@@ -66,6 +67,7 @@ beforeEach(async () => {
   vragen = []; stuk = null; C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
   await laadProfiel(); B.vrienden(); await C.laadGesprekken(); B.groepen(); await wacht();
 });
+after(() => C.vergeetChat());   // de wekker op 23.59 uur houdt Node anders wakker
 const rij = soort => B.gesprekken().lijst.find(l => l.soort === soort);
 const sleutels = o => Object.keys(o).sort();
 
@@ -126,7 +128,7 @@ const namen = html => [...html.matchAll(/<span class="vrk"><b>([^<]*)</g)].map(m
 /** Het gesprek openen zoals de app het doet. → {kop, regel, berichten, voet} als html */
 async function scherm(id) {
   await B.laadGesprek(id); closeSheet(); show({ k: 'gesprek', id }); const h = document.querySelector('#panel').innerHTML;
-  return { kop: h.match(/<header.*?<\/header>/s)[0], regel: h.match(/<p class="gregel[^>]*>(.*?)<\/p>/)?.[1], berichten: h.match(/id="ch-berichten">(.*)<\/div><p class="vo"/s)[1], voet: h.match(/<div class="gvoet">.*/s)[0] };
+  return { kop: h.match(/<header.*?<\/header>/s)[0], regel: h.match(/<p class="guitleg[^>]*>(.*?)<\/p>/)?.[1], berichten: h.match(/id="ch-berichten">(.*)<\/div><p class="vo"/s)[1], voet: h.match(/<div class="gvoet">.*/s)[0] };
 }
 
 test('de lijst: Fillem telt mee bij Ongelezen, de quizgroep niet (geen stip, niet bovenaan, een stille teller)', async () => {
@@ -158,8 +160,8 @@ test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijg
   const scheld = { ...f, kaart: null, tekst: 'Wat een kutfilm' }; assert.match(regelsHtml(zin(scheld), opt), /Wat een kutfilm/); assert.match(voorproef(scheld, false), /kutfilm/); assert.doesNotMatch(regelsHtml(zin(scheld), opt), /data-meld/);
   const ander = B.gesprek(MILAN).info.met, van = { ...scheld, van: ander }; assert.doesNotMatch(regelsHtml(zin(van), opt), /kutfilm/, 'bij een ander wel'); assert.match(regelsHtml(zin(van), opt), /data-meld/); flags.melden = false;
   const open = regelsHtml(zin(f), opt), dicht = regelsHtml(zin(f), { ...opt, open: null });
-  assert.match(open, /<li class="gb eerst eind vol">.*class="gkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
-  const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
+  assert.match(open, /<li class="gb eerst eind vol">.*class="gbkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
+  const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gbkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
 });
 
 test('honderden berichten: onderaan staan alleen de laatste, bladeren haalt de rest er weer bij, en terwijl je bladert verdwijnt er niets', async () => {
@@ -256,4 +258,11 @@ test('in het voorbeeld gaat de groep op dezelfde manier dicht', async () => {
   await DQ.doeMee('demo-0', true); for (let i = 0; i < 3; i++) DQ.volgendMoment(); const id = DV.gesprekken().lijst.find(l => l.soort === 'quiz').id; assert.equal(DV.gesprek(id).stand, 'ok');
   while (DV.gesprek(id).stand === 'ok') DQ.volgendMoment();
   await sluitOver(20); await B.laadGesprek(QUIZ); await wacht(60); const echt = B.gesprek(QUIZ), demo = DV.gesprek(id); assert.deepEqual(sleutels(demo), sleutels(echt)); assert.equal(demo.stand, 'weg'); assert.match(demo.dicht, /^Filmquiz: /);
+});
+
+test('css geldt overal: een klasse van het gesprek (g…) staat in geen enkel ander css-bestand, ook niet bij de groepen, die ook met een g beginnen', () => {
+  const src = new URL('../src/', import.meta.url), bestanden = readdirSync(src, { recursive: true }).map(String).filter(f => f.endsWith('.css'));
+  const klassen = f => readFileSync(new URL(f, src), 'utf8').replace(/\/\*.*?\*\//gs, '').match(/\.g[\w-]+(?=[^{}]*\{)/g) || [], hier = f => f.startsWith('features/chat/');
+  const chat = new Set(bestanden.filter(hier).flatMap(klassen)); chat.delete('.groot'); assert.ok(chat.size > 20);   // html.groot: tablet en laptop
+  assert.deepEqual(bestanden.filter(f => !hier(f)).flatMap(f => klassen(f).filter(k => chat.has(k)).map(k => f + ' ' + k)), []);
 });
