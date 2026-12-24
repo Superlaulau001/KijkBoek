@@ -2,7 +2,7 @@
 
 Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". Eerder: "dan wil ik dat de pagina heel makkelijk te maken is". Laurens koos op 24 december uit de schetsen **A, één blad**: alles op één scherm, en wat meestal leeg blijft onder 'Meer'.
 
-## Stand (13.28)
+## Stand (13.29)
 
 - [x] Migratie 33: elke geplaatste maker komt mee. Alleen lokaal getest, nog op geen enkel project.
 - [x] `core/gedeeld/makers.js`: ophalen, bewaren, foto's opsturen, plaatsen en weghalen. Valt een willekeurig verzoek weg, dan ziet niemand iets halfs en geeft opnieuw proberen niets dubbel.
