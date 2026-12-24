@@ -118,7 +118,7 @@ export function activiteiten() {
   return { stand: 'ok', items: alle.slice(0, s.getoond), meer: alle.length > s.getoond, laadtMeer: false, fout: null };
 }
 /** Alle gesprekken met een bericht, en elke groep (ook een lege). */
-export const gesprekken = () => ({ stand: 'ok', lijst: nu().gesprekken.filter(c => c.b.length || c.groep).map(rij).sort(nieuwsteEerst), fout: null });
+export const gesprekken = () => ({ stand: 'ok', lijst: nu().gesprekken.filter(c => c.b.length || c.groep || c.soort === 'quiz').map(rij).sort(nieuwsteEerst), fout: null });
 /** Een gesprek van de voorbeeldquiz erbij zetten of bijwerken (quiz/demo/bron.js): {id, soort: 'quiz' | 'fillem', met, leden, aantal, quiz, nieuw, gemaakt, b}. */
 export function zetGesprek(c) { const s = nu(), i = s.gesprekken.findIndex(x => x.id === c.id); if (i < 0) s.gesprekken.push(c); else s.gesprekken[i] = c; klaar() }
 export function haalGesprekWeg(id) { const s = nu(), n = s.gesprekken.length; s.gesprekken = s.gesprekken.filter(c => c.id !== id); if (s.gesprekken.length !== n) klaar() }

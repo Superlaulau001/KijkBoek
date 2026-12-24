@@ -5,7 +5,7 @@
 // Schermen lezen alleen de standen hieronder; na elke wijziging roept de logica wijzig() aan (vrienden/echt-bron.js geeft het door aan de schermen).
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { openGesprek, haalGesprekken, haalBerichten, zetGelezen, PER_PAGINA } from '../../core/gedeeld/chat.js';
+import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, PER_PAGINA } from '../../core/gedeeld/chat.js';
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, hoogste } from './geheugen.js';
 import { stuurWachtende, wachtend } from './versturen.js';
@@ -29,11 +29,11 @@ let bijQuiz = () => {};
 export const opQuizSein = fn => { bijQuiz = fn };
 
 // ---------- de lijst met gesprekken ----------
-/** → {stand: 'laden' | 'fout' | 'ok', lijst, fout} */
+/** → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere)} */
 export function gesprekkenStand() {
   const s = stand();
   if (s.lijst === undefined) return s.fout && !s.laadt ? { stand: 'fout', fout: s.fout, lijst: [] } : { stand: 'laden', lijst: [] };
-  return { stand: 'ok', lijst: s.lijst, fout: s.fout };
+  return { stand: 'ok', lijst: s.lijst, fout: s.fout, laadt: !!s.loopt };
 }
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
 export const ongelezenTotaal = () => (stand().lijst || []).reduce((n, g) => n + (g.ongelezen || 0), 0);
@@ -57,7 +57,7 @@ async function haalLijst(s) {
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
         s.lijst = r.lijst;
-        for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort };
+        for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, leden: x.leden, quiz: x.quiz };
       }
       s.laadt = s.nogEens; wijzig();
     } while (s.nogEens);
@@ -208,7 +208,7 @@ export function werkBij(open) {
 }
 /** Na (de)blokkeren zie je in een groep iets anders van die persoon: berichten en lijst opnieuw van de server (wat je nog niet verstuurde blijft). */
 export function groepenVers() {
-  for (const g of stand().g.values()) if (g.info?.soort === 'groep') vergeetGeladen(g);
+  for (const g of stand().g.values()) if (isGroep(g.info?.soort)) vergeetGeladen(g);
   laadGesprekken({ opnieuw: true });
 }
 

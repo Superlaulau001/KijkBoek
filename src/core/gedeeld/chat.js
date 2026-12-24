@@ -1,6 +1,7 @@
 // Chat (fase 2, blok S7), ook in groepen (S8; de rest van een groep: groepen.js): via de serverfuncties van migratie 13. Online-first: niets op het toestel bewaard
 // (alleen in het geheugen, in features/chat). De server beslist alles: alleen met vrienden, niet bij een blokkade,
 // grenzen (2.000 tekens, 60 per minuut). Anderen zijn er alleen als gebruikersnaam + weergavenaam.
+// Sinds migratie 39 zijn er twee soorten bij: 'quiz' (de groep van de filmquiz, open van na de quiz tot sluitOp) en 'fillem' (Fillem zelf, met wie won).
 // Een bericht-id maakt de app (crypto.randomUUID(), via core/uuid.js): hetzelfde bericht nog een keer versturen (slecht
 // bereik) geeft geen dubbel bericht. Tijd en volgorde (volgnr) bepaalt de server.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: niet-gevonden, jezelf, geen-vriend,
@@ -15,13 +16,19 @@ export const PER_PAGINA = 50;
 export const MAX_TEKENS = 2000;
 
 const getal = x => (x == null ? null : Number(x));
+/** De soorten gesprekken die deze versie van de app kent. Komt er later een bij, dan laten we die weg: er een vriend of een groep van maken klopt niet. */
+const SOORTEN = new Set(['twee', 'groep', 'quiz', 'fillem']);
+/** Een chat met meer mensen: een gewone groep, of die van de filmquiz. */
+export const isGroep = soort => soort === 'groep' || soort === 'quiz';
 
-/** Een rij uit berichten() → een bericht voor de app. */
+/** Een rij uit berichten() → een bericht voor de app. kaart: een bericht van Fillem waar de app zijn eigen tekst en knoppen bij zet (features/quizprijs). */
 export const naarBericht = r => ({
   id: r.id, volgnr: getal(r.volgnr), vanMij: !!r.van_mij, gebruikersnaam: r.gebruikersnaam ?? null,
   weergavenaam: r.weergavenaam ?? null, tekst: r.tekst ?? '', filmId: getal(r.film_id),
-  moment: Date.parse(r.created_at) || 0, verwijderd: !!r.verwijderd, verborgen: !!r.verborgen
+  moment: Date.parse(r.created_at) || 0, verwijderd: !!r.verwijderd, verborgen: !!r.verborgen, kaart: r.kaart ?? null
 });
+/** De quiz waar een gesprek bij hoort. sluitOp: dan gaat de quizgroep dicht; bij het gesprek met Fillem zijn beide tijden leeg. */
+const naarQuiz = q => (q ? { id: q.id, genre: q.genre, maandag: q.maandag, openOp: Date.parse(q.open_op) || null, sluitOp: Date.parse(q.sluit_op) || null } : null);
 
 /** Een rij uit gesprekken() → een gesprek voor de app. gebruikersnaam null = de ander heeft zijn account verwijderd, of het is een
  *  groep (soort 'groep', migratie 24): die heeft een naam, en kan nog leeg zijn (laatste null). */
@@ -29,10 +36,11 @@ export const naarGesprek = r => ({
   id: r.id, soort: r.soort, gebruikersnaam: r.gebruikersnaam ?? null, weergavenaam: r.weergavenaam ?? null,
   kanSturen: !!r.kan_sturen, ongelezen: r.ongelezen ?? 0, gelezenTot: getal(r.gelezen_tot) ?? 0,
   anderGelezenTot: getal(r.ander_gelezen_tot) ?? 0, gedempt: !!r.gedempt, moment: Date.parse(r.laatste_moment) || 0,
-  naam: r.naam ?? null, leden: r.leden ?? 0, gezichten: r.gezichten || [],   // alleen bij een groep
+  naam: r.naam ?? null, leden: r.leden ?? 0, gezichten: r.gezichten || [],   // alleen bij een groep; de quizgroep heeft geen naam: die maakt de app, in jouw taal
+  quiz: naarQuiz(r.quiz),
   laatste: r.laatste_volgnr == null ? null : {
     volgnr: getal(r.laatste_volgnr), vanMij: !!r.laatste_van_mij, gebruikersnaam: r.laatste_van ?? null, weergavenaam: r.laatste_van_naam ?? null, tekst: r.laatste_tekst ?? '', filmId: getal(r.laatste_film_id),
-    verwijderd: !!r.laatste_verwijderd, verborgen: !!r.laatste_verborgen, moment: Date.parse(r.laatste_moment) || 0
+    verwijderd: !!r.laatste_verwijderd, verborgen: !!r.laatste_verborgen, moment: Date.parse(r.laatste_moment) || 0, kaart: r.laatste_kaart ?? null
   }
 });
 
@@ -40,7 +48,7 @@ export const naarGesprek = r => ({
 export const openGesprek = naam => veilig(async c => ({ ok: true, id: of(await c.rpc('open_gesprek', { naam })) }));
 
 /** Je gesprekken met minstens één bericht en al je groepen, nieuwste eerst. → {ok, lijst} of {fout} */
-export const haalGesprekken = () => veilig(async c => ({ ok: true, lijst: (of(await c.rpc('gesprekken')) || []).map(naarGesprek) }));
+export const haalGesprekken = () => veilig(async c => ({ ok: true, lijst: (of(await c.rpc('gesprekken')) || []).filter(r => SOORTEN.has(r.soort)).map(naarGesprek) }));
 
 /**
  * Berichten van een gesprek, altijd van oud naar nieuw: de nieuwste (zonder voor/na), ouder dan voor (terugbladeren) of
