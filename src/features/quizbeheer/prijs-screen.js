@@ -6,11 +6,11 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
-import { doorgeven, huidigePrijs, volgendeWinnaar, winnaarEruit } from './taken.js';
+import { prijsStand, volgendeWinnaar, winnaarEruit } from './taken.js';
 import { nu } from './logic.js';
 import { titelVan, zonderTitel } from './films.js';
 import { plaatje } from './kaartje.js';
-import { dagTekst, hoofd, klokTekst, losseDag } from './tijd.js';
+import { dagTekst, hoofd, inNederland, klokTekst, losseDag, plusDagen, tijdstip, totWanneer } from './tijd.js';
 import { naamTekst, naamVan, tk } from './woorden.js';
 import { attr, foutVan, uitklap, zekerKnop } from './delen.js';
 
@@ -55,7 +55,7 @@ function stuurDeel(d, p, eerst = false) {
     act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: tk('prijs.stuurUitleg', v), variant: 'pri'
   }) : '';
   return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er.map(b => b.url), true) : ''}
-    <div class="acts">${stuur}${kies}</div>${foutVan(d, 'zekerStuur', 'openen')}`;
+    <div class="acts">${stuur}${foutVan(d, 'zekerStuur')}${kies}</div>${foutVan(d, 'openen')}`;
 }
 /** Dezelfde knoppen, ingeklapt: als het invulkaartje nog leeg is maar jullie het in het gesprek al eens zijn, of voor andere kaartjes dan die er al waren. */
 const stuurOok = (d, p) => uitklap('qbAndere', tk(p.stand === 'gestuurd' ? 'prijs.andere' : 'prijs.toch'), d.andere) + (d.andere ? stuurDeel(d, p) : '');
@@ -80,15 +80,20 @@ function gesprekDeel(d, p) {
 }
 
 // ---------- opnieuw invullen en doorgeven ----------
-const heropenDeel = (d, p) => `<div class="acts">${zekerKnop(d, 'zekerOpen', {
-  act: 'qbHeropen', label: tk('prijs.heropen'), zeker: tk('prijs.heropenZeker'), uitleg: tk('prijs.heropenUitleg', { naam: naamVan(p) }), variant: ''
-})}</div>${foutVan(d, 'zekerOpen')}`;
+/** Het kaartje weer openzetten: omdat er iets niet kan (de film draait daar niet), of omdat de winnaar te laat was. Dan is er minstens drie dagen de tijd. */
+function heropenDeel(d, p) {
+  const soort = p.stand === 'voorbij' ? 'meerTijd' : 'heropen', tot = Math.max(p.tot, tijdstip(plusDagen(inNederland(nu()).dag, 3), '23:59'));
+  const uitleg = tk(`prijs.${soort}Uitleg`, { naam: hoofd(naamVan(p)), tot: totWanneer(tot, nu()) });
+  const knop = zekerKnop(d, 'zekerOpen', { act: 'qbHeropen', label: tk('prijs.' + soort), zeker: tk('prijs.heropenZeker'), uitleg, variant: '' });
+  return `<div class="acts">${knop}</div>${foutVan(d, 'zekerOpen')}`;
+}
 function doorDeel(d, heel) {
-  const kan = doorgeven(heel), v = volgendeWinnaar(heel);
-  if (kan === 'niemand' && (winnaarEruit(heel) || huidigePrijs(heel)?.stand === 'voorbij')) return `<p class="small">${tk('prijs.niemand')}</p>`;
-  if (kan !== 'ja') return '';
+  const kan = prijsStand(heel.week, nu(), heel), v = volgendeWinnaar(heel);
+  if (kan === 'stil' || kan === 'eruit') return `<p class="small">${tk('prijs.niemand')}</p>`;
+  if (kan !== 'door') return '';
   const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
-  return `<div class="acts">${zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' })}</div>${foutVan(d, 'zekerDoor')}`;
+  const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' });
+  return `<div class="acts">${knop}</div>${foutVan(d, 'zekerDoor')}`;
 }
 /** Wie de kaartjes eerder had, met zijn gesprek. */
 const eerderDeel = d => p => {
@@ -105,7 +110,7 @@ export function prijsDeel(d, heel) {
     mag && stand === 'ingevuld' ? sectieKop(tk('prijs.kaartjes')) + stuurDeel(d, p, true) : '',
     stand === 'gestuurd' ? stuurOok(d, p) + (p.beelden.length ? sectieKop(tk('prijs.verstuurd')) + beeldRij(p.beelden.map(plaatje).filter(Boolean)) : '') : '',
     sectieKop(tk('prijs.gesprek', { naam: naamVan(p) })) + gesprekDeel(d, p),
-    mag && stand === 'ingevuld' ? heropenDeel(d, p) : '',
+    mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenDeel(d, p) : '',
     mag && (stand === 'invullen' || stand === 'voorbij') ? stuurOok(d, p) : '',
     ...eerder.map(eerderDeel(d))
   ].join('');

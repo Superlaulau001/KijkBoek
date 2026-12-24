@@ -38,7 +38,8 @@ function standDeel(heel, kop, n) {
 }
 /** Venster 'qbSpelers': iedereen die meedoet. desc: {id}. */
 export function drawSpelers(d) {
-  const heel = heleWeek(d.id), q = weekVan(d.id), voor = !!q && nu() < q.startOp, kop = { titel: tk(voor ? 'rij.mensen' : q?.uitslag ? 'rij.uitslag' : 'voorlopig') };
+  const heel = heleWeek(d.id), q = weekVan(d.id), voor = !!q && nu() < q.startOp;
+  const kop = { titel: tk(voor ? 'rij.mensen' : q?.uitslag ? 'rij.uitslag' : 'voorlopig') };
   if (!heel) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   const lijst = heel.spelers.map(spelerRij(d.id, voor)).join('') || `<p class="nleeg">${tk(q?.uitslag ? 'speler.wegna' : 'speler.geen')}</p>`;
   openScherm({ ...kop, onder: tk(voor ? 'mensen' : 'spelers', { n: heel.spelers.length }) }, lijst, { smal: true });
@@ -87,7 +88,8 @@ export function drawSpeler(d) {
   const heel = heleWeek(d.id), s = heel?.spelers.find(x => x.gebruikersnaam === d.naam); if (!s) return openSheet(`<h3>${tk('speler.weg0')}</h3>`);
   const p = huidigePrijs(heel), wint = p?.gebruikersnaam === s.gebruikersnaam && p.stand !== 'gestuurd';
   const mis = foutRegel(d.fout, f => (SPELER_FOUT[f] ? tk(SPELER_FOUT[f]) : foutTekst(f)));
-  const terug = `<p class="small">${tk('speler.reden')} ${esc(s.uitgesloten)}</p>${mis}${knopTekst(d, tk('speler.terug'), 'qbTerugzetten', '')}`;
+  const weer = wint ? `<p class="small">${tk('speler.weerWinnaar', { naam: naamVan(s) })}</p>` : '';
+  const terug = `<p class="small">${tk('speler.reden')} ${esc(s.uitgesloten)}</p>${mis}${knopTekst(d, tk('speler.terug'), 'qbTerugzetten', '')}${weer}`;
   openSheet(`<h3>${naamVan(s)}</h3>${s.weergavenaam ? `<p class="small">@${esc(s.gebruikersnaam)}</p>` : ''}
     ${cijfers(s).map(([wat, waarde]) => regel({ wat, waarde })).join('')}${s.uitgesloten ? terug : uitsluitDeel(d, s, mis, wint)}`);
 }

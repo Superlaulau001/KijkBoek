@@ -7,8 +7,9 @@ export const MAX = { vraag: 120, antwoord: 40, bron: 300 }, LETTERS = ['A', 'B',
 export const NIVEAUS = { makkelijk: 4, gemiddeld: 7, moeilijk: 4 };
 /** Lengte zoals de server hem telt: een emoji is één teken. */
 export const lengte = s => [...s].length;
+const ONZICHTBAAR = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 /** Tekst zoals de server hem bewaart: alle witruimte één spatie, en niets wat je niet ziet (dat komt mee bij plakken, en de server weigert het). */
-export const net = s => String(s ?? '').normalize('NFC').replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '').replace(/[\s\u0085\p{Cc}]+/gu, ' ').trim();
+export const net = s => String(s ?? '').normalize('NFC').replace(ONZICHTBAAR, '').replace(/[\s\u0085\p{Cc}]+/gu, ' ').trim();
 
 /** film = de titel zoals hij in de tekst stond, zolang we niet weten welke film dat is (filmId). goed: 1–4, of 0 als dat niet duidelijk was. */
 export const legeVraag = () => ({ vraag: '', antwoorden: ['', '', '', ''], goed: 1, filmId: null, film: '', bron: '', niveau: null });
@@ -31,7 +32,8 @@ export function fouten(v) {
 }
 
 // Elke speler ziet een eigen volgorde: 'de bovenstaande' en 'A en B' slaan dan nergens op.
-const VERWIJST = /\b(?:boven|onder)(?:staande?|genoemde?)\b|\b(?:alle|geen van|all|none|both)\b.*\b(?:drie|vier|above|below|antwoorden|answers)\b|\b(?:alledrie|allevier)\b/i;
+const VERWIJST = /\b(?:boven|onder)(?:staande?|genoemde?)\b|\b(?:alledrie|allevier)\b/i;
+const ALLEMAAL = /\b(?:alle|geen van|all|none|both)\b.*\b(?:drie|vier|above|below|antwoorden|answers)\b/i;
 const LETTERPAAR = /(?:^|\s)\(?[A-D]\)?\s*(?:en|of|and|or|&|\+|,)\s*\(?[A-D]\)?(?=$|[\s,.])|\b[Aa](?:ntwoord|nswer)\s+[A-D]\b/;
 /** Het antwoord dat opvallend langer is dan de andere drie (vaak verraadt dat het goede), of -1. */
 function uitschieter(antwoorden) {
@@ -42,7 +44,7 @@ function uitschieter(antwoorden) {
 export function tips(v, films) {
   const uit = [], lang = v.antwoorden.every(Boolean) ? uitschieter(v.antwoorden) : -1;
   if (lang >= 0 && lengte(v.antwoorden[lang]) <= MAX.antwoord) uit.push({ wat: 'langer', letter: LETTERS[lang] });
-  v.antwoorden.forEach((x, i) => { if (VERWIJST.test(x) || LETTERPAAR.test(x)) uit.push({ wat: 'volgorde', letter: LETTERS[i] }) });
+  v.antwoorden.forEach((x, i) => { if ([VERWIJST, ALLEMAAL, LETTERPAAR].some(r => r.test(x))) uit.push({ wat: 'volgorde', letter: LETTERS[i] }) });
   if (v.filmId ? !films.includes(v.filmId) : v.film) uit.push({ wat: 'andereFilm', film: v.film, filmId: v.filmId });
   for (const [k, wat] of [['bron', 'geenBron'], ['niveau', 'geenNiveau']]) if (!v[k]) uit.push({ wat });
   if (!v.filmId && !v.film) uit.push({ wat: 'geenFilm' });
@@ -58,7 +60,8 @@ export function lijstTips(vragen) {
   const titels = vragen.map(v => woorden(v.film));
   vragen.forEach((v, i) => {
     const eerder = vragen.slice(0, i).find(x => v.vraag && woorden(x.vraag) === woorden(v.vraag)); if (eerder) uit.push({ wat: 'zelfde', a: eerder.nr, b: v.nr });
-    const goed = woorden(v.antwoorden[v.goed - 1] || ''); if (goed.length < 7 || titels.includes(goed)) return;   // een kort woord of een filmtitel komt vanzelf vaker voor
+    // een kort woord of een filmtitel komt vanzelf vaker voor
+    const goed = woorden(v.antwoorden[v.goed - 1] || ''); if (goed.length < 7 || titels.includes(goed)) return;
     const elders = vragen.find(x => x !== v && woorden(x.vraag).includes(goed)); if (elders) uit.push({ wat: 'verklapt', a: v.nr, b: elders.nr });
   });
   return uit;

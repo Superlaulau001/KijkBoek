@@ -64,6 +64,8 @@ Verdwijnen onderweg de lege regels, of komen er streepjes, sterretjes of rare aa
 
 Is er later één vraag niet goed? Plak dan alleen de nieuwe, met zijn nummer erbij: 'Vraag 7: …' komt in de plaats van vraag 7. Een vraag aanpassen kan ook gewoon in de app.
 
+Moest je de quiz verzetten toen hij al begonnen was? Dan zagen de spelers de eerste vragen al, en zegt de app hoeveel nieuwe er nodig zijn. Zijn dat er bijvoorbeeld 6, laat dan alleen vraag 1 tot en met 6 opnieuw maken, over iets anders, en plak die. De andere blijven staan.
+
 **Voor Claude:** geef alle 15 vragen in één codeblok, zodat Laurens ze in één keer kan kopiëren. Zet wat je verder nog wilt zeggen erbuiten, vooral over welke vragen je twijfelt.
 
 ## Regels voor goede vragen

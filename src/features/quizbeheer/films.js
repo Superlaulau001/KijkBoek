@@ -29,10 +29,16 @@ export function wissel(quiz, id, klaar) {
 }
 /** Nog eens, na een fout. */
 export const nogEens = (quiz, klaar) => { const k = keuzes.get(sleutel(quiz)); if (k) { k.fout = null; klaar(); bewaarFilms(quiz, klaar) } };
+/** Alles wat eerder niet bewaard kon worden, alsnog. klaar(quiz) geeft wat er daarna moet gebeuren. */
+export function filmsAlsnog(klaar) {
+  for (const [sl, { fout }] of keuzes) { const quiz = sl.split(':')[1]; if (fout && sl === sleutel(quiz)) nogEens(quiz, klaar(quiz)) }
+}
 async function bewaarFilms(quiz, klaar) {
   const sl = sleutel(quiz), k = keuzes.get(sl); if (k.loopt) return;
   k.loopt = true; let r;
-  do { const { wil } = k; r = await verander(() => zetWeek(quiz, { films: wil })); if (r.ok && k.wil === wil) keuzes.delete(sl) } while (r.ok && keuzes.get(sl) === k);
+  do {   // koos je er intussen nog een, dan gaat die er meteen achteraan
+    const { wil } = k; r = await verander(() => zetWeek(quiz, { films: wil })); if (r.ok && k.wil === wil) keuzes.delete(sl);
+  } while (r.ok && keuzes.get(sl) === k);
   k.loopt = false; if (r.fout) k.fout = r.fout;
   klaar(r);
 }

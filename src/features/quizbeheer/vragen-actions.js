@@ -9,8 +9,8 @@ import { VRAGEN } from '../quiz/klok.js';
 import { LETTERS } from './keuring.js';
 import { filmBij, leesVragen } from './plakken.js';
 import { weekVan } from './logic.js';
-import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, zetVeld } from './vragen.js';
-import { filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
+import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, zetVeld } from './vragen.js';
+import { filmsAlsnog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
@@ -25,6 +25,8 @@ const filmsKlaar = () => { if (isTop('qbFilms')) zetFilms(topS()) };
 function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id) } }
 const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };
 registerSheetRefresh('qbFilms', filmsKlaar);
+/** Weer internet, of terug in de app: wat nog niet op de server staat gaat vanzelf, ook als je intussen ergens anders in de app bent. */
+export function allesAlsnog() { vragenAlsnog(); filmsAlsnog(naFilms) }
 
 // ---------- vragen ----------
 const teksten = id => metTitels(filmsVan(id));

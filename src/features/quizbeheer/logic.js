@@ -7,7 +7,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { haalBeheer, haalWeek } from '../../core/gedeeld/quizbeheer.js';
 import { volgendeWissel } from '../quiz/klok.js';
 import { isBeheerder } from '../beheer/logic.js';
-import { alleTaken, vragenVoor } from './taken.js';
+import { alleTaken, isGewist, isVerzet, vragenVoor } from './taken.js';
 
 /** Mag je hier zijn? De vlag, en de server zegt dat je beheerder bent. herteken() als het ja blijkt te zijn. */
 export const magHier = herteken => !!flags.quizBeheer && isBeheerder(herteken);
@@ -41,8 +41,13 @@ function neem(d) {
   if (s.beheer) s.beheer.weken = s.beheer.weken.map(q => (q.id === d.week.id ? d.week : q));
   for (const f of bijWeek) f(d);
 }
-/** Bij deze twee standen heeft het overzicht de hele week nodig: op welke dag de winnaar wil gaan, en of er nog iemand is die de kaartjes kan krijgen. */
-const moetHeel = q => ['ingevuld', 'voorbij'].includes(q.prijs?.stand) && s.heel.get(q.id)?.week.prijs?.stand !== q.prijs.stand;
+/** Van deze weken heeft het overzicht alles nodig: moeten er na het verzetten nieuwe vragen komen, op welke dag wil de winnaar gaan, is er nog iemand die de
+ *  kaartjes kan krijgen, en waarom is er geen winnaar? */
+function moetHeel(q) {
+  const d = s.heel.get(q.id), stand = q.prijs?.stand; if (!q.uitslag) return nu() < q.startOp && isVerzet(q);
+  if (!stand) return q.kaartjes && !isGewist(q, nu()) && (!d || !!d.week.prijs);
+  return ['ingevuld', 'voorbij'].includes(stand) && d?.week.prijs?.stand !== stand;
+}
 async function haal() {
   const van = wie, bij = stap, weg = Date.now(), r = await haalBeheer(); if (van !== account()) return;
   if (!r.ok) { s.fout = r.fout; return }

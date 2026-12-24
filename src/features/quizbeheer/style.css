@@ -4,7 +4,7 @@
 #panel .qbkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .qbkop p { margin: var(--ruimte-1) 0 0; color: var(--kleur-tekst-zacht); }
 .qbkop > .btn { margin-top: var(--ruimte-4); } .qbkop > .btn + .btn { margin-top: 10px; }
-.qbuitleg { margin-top: var(--ruimte-2); } .qbuitleg + .btn { margin-top: var(--ruimte-5); }
+.qbuitleg { margin-top: var(--ruimte-2); } .acts > :is(.qbuitleg, .poort-fout) + .btn { margin-top: var(--ruimte-5); }
 .lang > .poort-fout:first-child, .qbmislukt .poort-fout { margin: 0 0 var(--ruimte-4); }
 .qbmislukt { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ruimte-4); }
 .qbmislukt .linkbtn { flex: none; margin-top: 0; white-space: nowrap; }
@@ -31,6 +31,9 @@
 .switch.mini.qbdoor { min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); border-radius: 0; }
 .switch.mini.qbdoor > span:first-child { flex: 1; min-width: 0; }
 .switch.mini.qbdoor b { font-size: inherit; white-space: normal; } .switch.mini.qbdoor small { font-size: var(--tekst-sm); }
+/* Een schakelaar tussen de andere regels van een week */
+.switch.mini.qbprijs { gap: var(--ruimte-3); padding: var(--ruimte-2) 0; border-radius: 0; }
+.switch.mini.qbprijs b { font-size: inherit; white-space: normal; } .switch.mini.qbprijs small { font-size: var(--tekst-sm); }
 
 /* Wat er niet klopt, en waar je nog even naar moet kijken */
 .qbmis, .qblet { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-sm); line-height: 1.35; }

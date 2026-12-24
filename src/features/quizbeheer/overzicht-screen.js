@@ -31,11 +31,13 @@ function weekDeel(q, minimum) {
   const t = nu(), naar = attr('qb-week', q.id), kop = sectieKop(weekNaam(q, t), `<button ${naar}>${tk('alles')}</button>`);
   const genre = klaar => regel({ wat: tk('rij.genre'), klaar, waarde: genreKop(q), naar });
   if (q.afgezegd) return kop + genre(true) + regel({ wat: tk('rij.quiz'), waarde: kort(q, t), naar });
-  if (t < q.startOp) return kop + genre(true) + klaarzetRegels(q, minimum) + regel({ wat: tk('rij.quiz'), waarde: wanneer(q.startOp, t), naar });
+  const zonder = q.kaartjes ? '' : regel({ wat: tk('rij.kaartjes'), klaar: true, waarde: tk('zonder.geen'), naar });
+  if (t < q.startOp) return kop + genre(true) + zonder + klaarzetRegels(q, minimum) + regel({ wat: tk('rij.quiz'), waarde: wanneer(q.startOp, t), naar });
   const mensen = q.spelers ?? q.bezet, heel = heleWeek(q.id), p = huidigePrijs(heel);
   const wie = regel({ wat: tk(q.uitslag ? 'rij.spelers' : 'rij.mensen'), waarde: mensen, naar: mensen ? attr('qb-spelers', q.id) : '' });
-  return kop + genre() + wie + (q.uitslag ? regel({ wat: tk('rij.kaartjes'), waarde: kort(q, t, heel), bij: p ? naamVan(p) : '', naar })
-    : regel({ wat: tk('rij.uitslag'), waarde: wanneer(q.uitslagOp, t), naar }));
+  if (!q.uitslag) return kop + genre() + wie + regel({ wat: tk('rij.uitslag'), waarde: wanneer(q.uitslagOp, t), naar });
+  const prijs = q.kaartjes ? { waarde: kort(q, t, heel), bij: p ? naamVan(p) : '' } : { waarde: tk('zonder.geen') };
+  return kop + genre() + wie + regel({ wat: tk('rij.kaartjes'), ...prijs, naar });
 }
 /** Bovenaan: het dringendste, of dat alles klaarstaat. Wordt er op dit moment gespeeld, dan gaat dat voor: de films van volgende week kunnen wachten. */
 function bovenaan(q, eerste) {
@@ -44,9 +46,10 @@ function bovenaan(q, eerste) {
 }
 
 // ---------- de andere weken ----------
-const weekRij = q => regel({ wat: genreKop(q), bij: datumTekst(q.startOp), waarde: kort(q, nu(), heleWeek(q.id)), naar: attr('qb-week', q.id) });
+const weekBij = q => datumTekst(q.startOp) + (q.kaartjes ? '' : ', ' + tk('zonder.lijst'));
+const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id)), naar: attr('qb-week', q.id) });
 /** Dezelfde week als je er een wilt overslaan: een schakelaar per week. */
-const doorRij = q => `<label class="switch mini qbdoor"><span><b>${genreKop(q)}</b><small>${datumTekst(q.startOp)}</small></span>
+const doorRij = q => `<label class="switch mini qbdoor"><span><b>${genreKop(q)}</b><small>${weekBij(q)}</small></span>
   <input type="checkbox" ${attr('qb-door', q.id)}${q.afgezegd ? '' : ' checked'}><span class="sw"></span></label>`;
 function andereWeken(d, lijst) {
   if (!lijst.length) return '';

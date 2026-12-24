@@ -26,8 +26,14 @@ D: John Carpenter
 Film: Alien
 Bron: de aftiteling
 Niveau: gemiddeld`;
-const EEN = { nr: 1, vraag: 'In welke stad speelt Blade Runner zich af?', antwoorden: ['Los Angeles', 'Chicago', 'New York', 'Detroit'], goed: 1, filmId: null, film: 'Blade Runner', bron: 'https://nl.wikipedia.org/wiki/Blade_Runner_(film)', niveau: 'makkelijk' };
-const TWEE = { nr: 2, vraag: 'Wie regisseerde “Alien”?', antwoorden: ['Ridley Scott', 'James Cameron', 'David Fincher', 'John Carpenter'], goed: 1, filmId: null, film: 'Alien', bron: 'de aftiteling', niveau: 'gemiddeld' };
+const EEN = {
+  nr: 1, vraag: 'In welke stad speelt Blade Runner zich af?', antwoorden: ['Los Angeles', 'Chicago', 'New York', 'Detroit'], goed: 1, filmId: null,
+  film: 'Blade Runner', bron: 'https://nl.wikipedia.org/wiki/Blade_Runner_(film)', niveau: 'makkelijk'
+};
+const TWEE = {
+  nr: 2, vraag: 'Wie regisseerde “Alien”?', antwoorden: ['Ridley Scott', 'James Cameron', 'David Fincher', 'John Carpenter'], goed: 1, filmId: null,
+  film: 'Alien', bron: 'de aftiteling', niveau: 'gemiddeld'
+};
 const rest = r => ({ over: r.over, mis: r.mis, mist: r.mist }), SCHOON = { over: [], mis: [], mist: [] };
 
 test('de gewone vorm', () => {
@@ -60,19 +66,30 @@ test('wat een chat, mail of notitie met de tekst doet, maakt niet uit', () => {
   for (const [naam, tekst] of Object.entries({
     'geen lege regels': TEKST.replace(/\n\n/g, '\n'), 'overal lege regels': TEKST.replace(/\n+/g, '\n\n'), 'alles achter elkaar': TEKST.replace(/\n+/g, ' '),
     streepjes: TEKST.replace(/^(?=.)/gm, '- '), bolletjes: TEKST.replace(/^(?=.)/gm, '• '), 'ingesprongen bolletjes': TEKST.replace(/^(?=[A-DFBN].*:)/gm, '   * '),
-    citaat: TEKST.replace(/^/gm, '> '), vet: TEKST.replace(vet, '**$1**'), 'hele regel vet': TEKST.replace(/^Vraag.*$/gm, '**$&**'), kopjes: TEKST.replace(/^Vraag/gm, '### Vraag'),
-    codeblok: '```\n' + TEKST + '\n```', scheidingslijnen: TEKST.replace('\n\n', '\n\n---\n\n'), Windows: TEKST.replace(/\n/g, '\r\n'), 'oude Mac': TEKST.replace(/\n/g, '\r'),
-    'andere regeleindes': TEKST.replace(/\n/g, '\u2028'), 'harde spaties': TEKST.replace(/ /g, '\u00A0'), 'dubbele spaties': TEKST.replace(/ /g, '  '), tabs: TEKST.replace(/: /g, ':\t'),
-    'onzichtbare tekens': '\uFEFF' + TEKST.replace(/: /g, ':\u200B '), 'spatie voor de dubbele punt': TEKST.replace(/^(\w+ ?\d*):/gm, '$1 :'), 'geen spatie erna': TEKST.replace(/^(\w+ ?\d*): /gm, '$1:'),
-    haakjes: TEKST.replace(/^([A-D]):/gm, '$1)'), 'kleine letters': TEKST.replace(/^([A-D]):/gm, (_, l) => l.toLowerCase() + '.'), 'tussen haakjes': TEKST.replace(/^([A-D]):/gm, '($1)'),
-    'antwoord ervoor': TEKST.replace(/^([A-D]):/gm, 'Antwoord $1:'), 'alles in hoofdletters voor de punt': TEKST.replace(/^(Vraag|Film|Bron|Niveau)/gm, x => x.toUpperCase()),
-    'alleen nummers': TEKST.replace(/^Vraag (\d):/gm, '$1.'), 'V1': TEKST.replace(/^Vraag (\d):/gm, 'V$1.'), 'vraag 1 van 15': TEKST.replace(/^Vraag (\d):/gm, 'Vraag $1 van 15:'), 'zonder leesteken': TEKST.replace(/^Vraag (\d):/gm, 'Vraag $1'),
-    'de vraag eronder': TEKST.replace(/^(Vraag \d:) /gm, '$1\n'), 'de vraag eronder, met een lege regel': TEKST.replace(/^(Vraag \d:) /gm, '$1\n\n'), 'antwoorden op één regel': TEKST.replace(/\n(?=[B-D]:)/g, '  '),
+    citaat: TEKST.replace(/^/gm, '> '), vet: TEKST.replace(vet, '**$1**'), 'hele regel vet': TEKST.replace(/^Vraag.*$/gm, '**$&**'),
+    kopjes: TEKST.replace(/^Vraag/gm, '### Vraag'),
+    codeblok: '```\n' + TEKST + '\n```', scheidingslijnen: TEKST.replace('\n\n', '\n\n---\n\n'),
+    Windows: TEKST.replace(/\n/g, '\r\n'), 'oude Mac': TEKST.replace(/\n/g, '\r'),
+    'andere regeleindes': TEKST.replace(/\n/g, '\u2028'), 'harde spaties': TEKST.replace(/ /g, '\u00A0'),
+    'dubbele spaties': TEKST.replace(/ /g, '  '), tabs: TEKST.replace(/: /g, ':\t'),
+    'onzichtbare tekens': '\uFEFF' + TEKST.replace(/: /g, ':\u200B '), 'spatie voor de dubbele punt': TEKST.replace(/^(\w+ ?\d*):/gm, '$1 :'),
+    'geen spatie erna': TEKST.replace(/^(\w+ ?\d*): /gm, '$1:'),
+    haakjes: TEKST.replace(/^([A-D]):/gm, '$1)'), 'kleine letters': TEKST.replace(/^([A-D]):/gm, (_, l) => l.toLowerCase() + '.'),
+    'tussen haakjes': TEKST.replace(/^([A-D]):/gm, '($1)'),
+    'antwoord ervoor': TEKST.replace(/^([A-D]):/gm, 'Antwoord $1:'),
+    'alles in hoofdletters voor de punt': TEKST.replace(/^(Vraag|Film|Bron|Niveau)/gm, x => x.toUpperCase()),
+    'alleen nummers': TEKST.replace(/^Vraag (\d):/gm, '$1.'), 'V1': TEKST.replace(/^Vraag (\d):/gm, 'V$1.'),
+    'vraag 1 van 15': TEKST.replace(/^Vraag (\d):/gm, 'Vraag $1 van 15:'), 'zonder leesteken': TEKST.replace(/^Vraag (\d):/gm, 'Vraag $1'),
+    'de vraag eronder': TEKST.replace(/^(Vraag \d:) /gm, '$1\n'), 'de vraag eronder, met een lege regel': TEKST.replace(/^(Vraag \d:) /gm, '$1\n\n'),
+    'antwoorden op één regel': TEKST.replace(/\n(?=[B-D]:)/g, '  '),
     'lange regels afgebroken': TEKST.replace('speelt Blade', 'speelt\nBlade').replace('Los Angeles', 'Los\nAngeles').replace('de aftiteling', 'de\naftiteling'),
     'nummers als antwoord': TEKST.replace(/^([A-D]):/gm, (_, l) => 'ABCD'.indexOf(l) + 1 + '.'), 'streepjes als antwoord': TEKST.replace(/^[A-D]: /gm, '- '),
-    'uit WhatsApp': TEKST.replace(/^Vraag/gm, '[21-12-2026, 20:04:11] Laurens van Dijk: Vraag'), 'uit WhatsApp (Android)': TEKST.replace(/^Vraag/gm, '21-12-2026 20:04 - Laurens: Vraag'),
-    'film en niveau bij het nummer': TEKST.replace('Vraag 1:', 'Vraag 1 (Blade Runner, makkelijk):').replace('Film: Blade Runner\n', '').replace('Niveau: makkelijk\n', ''),
-    'de goede letter erbij': TEKST.replace(/^Film/gm, 'Goed: A\nFilm'), Engels: TEKST.replace(/Vraag/g, 'Question').replace(/Bron/g, 'Source').replace(/Niveau: makkelijk/, 'Level: easy').replace(/Niveau: gemiddeld/, 'Level: medium')
+    'uit WhatsApp': TEKST.replace(/^Vraag/gm, '[21-12-2026, 20:04:11] Laurens van Dijk: Vraag'),
+    'uit WhatsApp (Android)': TEKST.replace(/^Vraag/gm, '21-12-2026 20:04 - Laurens: Vraag'),
+    'film en niveau bij het nummer': TEKST.replace('Vraag 1:', 'Vraag 1 (Blade Runner, makkelijk):')
+      .replace('Film: Blade Runner\n', '').replace('Niveau: makkelijk\n', ''),
+    'de goede letter erbij': TEKST.replace(/^Film/gm, 'Goed: A\nFilm'),
+    Engels: TEKST.replace(/Vraag/g, 'Question').replace(/Bron/g, 'Source').replace(/Niveau: makkelijk/, 'Level: easy').replace(/Niveau: gemiddeld/, 'Level: medium')
   })) {
     const r = leesVragen(tekst); assert.deepEqual(r.vragen, [EEN, TWEE], naam); assert.deepEqual(rest(r), SCHOON, naam);
   }
@@ -82,8 +99,10 @@ test('wat een chat, mail of notitie met de tekst doet, maakt niet uit', () => {
 
 test('titels met punten en dubbele punten blijven heel', () => {
   const lees = (...a) => leesVragen(`Vraag 1: Welke film is dit?\n${a.join('\n')}`).vragen[0].antwoorden;
-  assert.deepEqual(lees('A: 2001: A Space Odyssey', 'B: A.I. Artificial Intelligence', 'C: E.T. the Extra-Terrestrial', 'D: M'), ['2001: A Space Odyssey', 'A.I. Artificial Intelligence', 'E.T. the Extra-Terrestrial', 'M']);
-  assert.deepEqual(lees('- E.T. the Extra-Terrestrial', '- A.I. Artificial Intelligence', '- D.O.A.', '- Alien'), ['E.T. the Extra-Terrestrial', 'A.I. Artificial Intelligence', 'D.O.A.', 'Alien']);
+  assert.deepEqual(lees('A: 2001: A Space Odyssey', 'B: A.I. Artificial Intelligence', 'C: E.T. the Extra-Terrestrial', 'D: M'),
+    ['2001: A Space Odyssey', 'A.I. Artificial Intelligence', 'E.T. the Extra-Terrestrial', 'M']);
+  assert.deepEqual(lees('- E.T. the Extra-Terrestrial', '- A.I. Artificial Intelligence', '- D.O.A.', '- Alien'),
+    ['E.T. the Extra-Terrestrial', 'A.I. Artificial Intelligence', 'D.O.A.', 'Alien']);
   assert.equal(leesVragen('Vraag 1: Wat is een\nV2-raket?\nA: 1\nB: 2\nC: 3\nD: 4').vragen[0].vraag, 'Wat is een V2-raket?');
 });
 
@@ -111,9 +130,13 @@ test('wat er niet staat of niet klopt, komt eruit', () => {
 });
 
 test('wat er omheen staat wordt geen vraag, maar verdwijnt ook niet stil', () => {
-  const r = leesVragen(`Hier zijn je vragen over sciencefiction.\nVraag 1 t/m 4: makkelijk\n\n${TEKST}\n\nVraag 2 is misschien te moeilijk, wil je die nakijken?\nVraag 1: deze vond ik lastig.\n\nVeel plezier!`);
+  const r = leesVragen('Hier zijn je vragen over sciencefiction.\nVraag 1 t/m 4: makkelijk\n\n' + TEKST
+    + '\n\nVraag 2 is misschien te moeilijk, wil je die nakijken?\nVraag 1: deze vond ik lastig.\n\nVeel plezier!');
   assert.deepEqual(r.vragen, [EEN, TWEE]);
-  assert.deepEqual(r.over, ['Hier zijn je vragen over sciencefiction.', 'Vraag 1 t/m 4: makkelijk', 'Vraag 2 is misschien te moeilijk, wil je die nakijken?', 'Veel plezier!', 'deze vond ik lastig.']);
+  assert.deepEqual(r.over, [
+    'Hier zijn je vragen over sciencefiction.', 'Vraag 1 t/m 4: makkelijk', 'Vraag 2 is misschien te moeilijk, wil je die nakijken?', 'Veel plezier!',
+    'deze vond ik lastig.'
+  ]);
   for (const niets of ['', '   \n\n', null, undefined]) assert.deepEqual(leesVragen(niets), { vragen: [], echt: false, mis: [], over: [], mist: [] });
   assert.deepEqual(leesVragen('Boodschappen\nmelk en brood').vragen, []);
 });
@@ -137,8 +160,14 @@ test('vijftien vragen van zestien regels zijn zo gelezen, en een roman ook', () 
 });
 
 test('een titel hoort bij een film van de week', () => {
-  const films = [{ id: 1, titels: ['Alien', 'Alien'] }, { id: 2, titels: ['Aliens', 'Aliens'] }, { id: 3, titels: ['The Lives of Others', 'Das Leben der Anderen'] }, { id: 4, titels: [undefined, null] }];
-  for (const [titel, id] of [['Alien', 1], ['alien (1979)', 1], ['“Aliens”', 2], ['Das Leben der Anderen', 3], ['Lives of Others, The', 3], ['Alien 3', null], ['Lives', null], ['', null]]) assert.equal(filmBij(titel, films), id, titel);
+  const films = [
+    { id: 1, titels: ['Alien', 'Alien'] }, { id: 2, titels: ['Aliens', 'Aliens'] }, { id: 3, titels: ['The Lives of Others', 'Das Leben der Anderen'] },
+    { id: 4, titels: [undefined, null] }
+  ];
+  const moet = [
+    ['Alien', 1], ['alien (1979)', 1], ['“Aliens”', 2], ['Das Leben der Anderen', 3], ['Lives of Others, The', 3], ['Alien 3', null], ['Lives', null], ['', null]
+  ];
+  for (const [titel, id] of moet) assert.equal(filmBij(titel, films), id, titel);
 });
 
 // ---------- nakijken ----------
@@ -164,14 +193,18 @@ test('tips: waar je nog eens naar kijkt, zonder iets tegen te houden', () => {
   assert.deepEqual(wat({ antwoorden: ['Jennifer Jason Leigh', 'Uma Thurman', 'Julia Roberts', 'Demi Moore'] }), [], 'een lange naam is niet gek');
   for (const x of ['Alle bovenstaande', 'Geen van bovenstaande', 'A en B', 'Zowel A als C, A en C', 'Antwoord B', 'All of the above', 'Alle drie', 'Geen van de vier'])
     assert.deepEqual(wat({ antwoorden: ['Alien', 'Aliens', 'Heat', x] }).filter(w => w !== 'langerD'), ['volgordeD'], x);
-  for (const x of ['The Good, the Bad', 'Allebei zijn ouders', 'Een van de vier ruiters', 'A Bug’s Life', 'C-3PO en R2-D2', 'Vitamine B', 'Plan A']) assert.deepEqual(wat({ antwoorden: ['Alien', 'Aliens', 'Heat', x] }).filter(w => w !== 'langerD'), [], x);
+  for (const x of ['The Good, the Bad', 'Allebei zijn ouders', 'Een van de vier ruiters', 'A Bug’s Life', 'C-3PO en R2-D2', 'Vitamine B', 'Plan A']) {
+    assert.deepEqual(wat({ antwoorden: ['Alien', 'Aliens', 'Heat', x] }).filter(w => w !== 'langerD'), [], x);
+  }
   assert.deepEqual(tips(vraag({ filmId: null, film: 'Heat' }), [78]), [{ wat: 'andereFilm', film: 'Heat', filmId: null }]);
   assert.deepEqual(tips(vraag({ filmId: 949 }), [78]), [{ wat: 'andereFilm', film: '', filmId: 949 }]);
   assert.deepEqual(wat({ bron: '', niveau: null, filmId: null }), ['geenBron', 'geenNiveau', 'geenFilm']);
 });
 
 test('tips over de hele lijst: 4, 7 en 4, geen dubbele, en geen vraag die een andere verklapt', () => {
-  const rij = niveaus => niveaus.map((niveau, i) => vraag({ nr: i + 1, niveau, vraag: `Vraag over iets ${i}?`, antwoorden: ['Woord' + i, 'b', 'c', 'd'] })), n = (a, b, c) => [...Array(a).fill('makkelijk'), ...Array(b).fill('gemiddeld'), ...Array(c).fill('moeilijk')];
+  const een = (niveau, i) => vraag({ nr: i + 1, niveau, vraag: `Vraag over iets ${i}?`, antwoorden: ['Woord' + i, 'b', 'c', 'd'] });
+  const rij = niveaus => niveaus.map(een);
+  const n = (a, b, c) => [...Array(a).fill('makkelijk'), ...Array(b).fill('gemiddeld'), ...Array(c).fill('moeilijk')];
   assert.deepEqual(verdeling(rij(n(4, 7, 4))), { makkelijk: 4, gemiddeld: 7, moeilijk: 4 }); assert.deepEqual(lijstTips(rij(n(4, 7, 4))), []);
   assert.deepEqual(lijstTips(rij(n(5, 6, 4))), [{ wat: 'verdeling', makkelijk: 5, gemiddeld: 6, moeilijk: 4 }]);
   assert.deepEqual(lijstTips(rij(n(2, 0, 0))), [], 'zolang ze er niet allemaal zijn, zegt de verdeling niets');

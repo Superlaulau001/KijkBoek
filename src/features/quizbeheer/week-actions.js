@@ -67,6 +67,8 @@ paneel.addEventListener('input', e => {
   }
 });
 paneel.addEventListener('change', e => {
-  const d = topS(), el = e.target; if (d?.k !== 'quizWeek' || el.id !== 'qb-genre' || d.bezig) return;
-  d.genre = el.value; doe(d, 'genre', () => zetWeek(d.id, { genre: el.value })).then(() => { d.genre = undefined; if (topS() === d) keepTop() });
+  const d = topS(), el = e.target, wat = { 'qb-genre': 'genre', 'qb-kaartjes': 'kaartjes' }[el.id]; if (d?.k !== 'quizWeek' || !wat) return;
+  if (d.bezig) return keepTop();   // er loopt al iets: dan staat het weer zoals het is
+  d[wat] = wat === 'genre' ? el.value : el.checked;
+  doe(d, wat, () => zetWeek(d.id, { [wat]: d[wat] })).then(() => { d[wat] = undefined; if (topS() === d) keepTop() });
 });
