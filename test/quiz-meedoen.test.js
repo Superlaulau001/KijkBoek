@@ -26,7 +26,7 @@ test('elk moment van de week tekent, met en zonder meedoen, in twee talen', asyn
     for (let i = 0; i < 6; i++) { show({ k: 'quiz' }, { replace: true }); schoon(html()); schoon(quizKaart()); D.volgendMoment() }
   }
   setSetting('taal', 'nl'); D.vergeet(); await D.doeMee('demo-0', true); for (let i = 0; i < 3; i++) D.volgendMoment();
-  D.doeAlsofGewonnen(); show({ k: 'quiz' }, { replace: true }); assert.match(schoon(html()), /Je hebt gewonnen!.*Vul je kaartje in.*Je hebt gewonnen, met 1\.968 punten/s);
+  D.doeAlsofGewonnen(); show({ k: 'quiz' }, { replace: true }); assert.match(schoon(html()), /Je hebt gewonnen!.*Vul je kaartje in.*1, Jij, 1\.968 punten/s);
 });
 
 test("'Doe mee': de eerste keer met het vinkje, daarna in één tik", async () => {
@@ -38,7 +38,7 @@ test("'Doe mee': de eerste keer met het vinkje, daarna in één tik", async () =
 
 test('afmelden: pas na de tweede tik, en een snelle dubbeltik is geen ja', async () => {
   await D.doeMee('demo-0', true); show({ k: 'quiz' }, { replace: true });
-  await doe('quizAfmelden'); assert.match(html(), /Je stoel komt dan vrij voor iemand anders.*Ja, meld me af/s);
+  await doe('quizAfmelden'); assert.match(html(), /Ja, meld me af.*Je stoel komt dan vrij voor iemand anders/s);
   await doe('quizAfmelden'); assert.equal(D.stand().quiz.meedoen, true); await even(BEDENKTIJD + 20); await doe('quizAfmelden');
   assert.equal(D.stand().quiz.meedoen, false); assert.match(html(), /data-act="quizDoeMee"|data-act="swipe"/); assert.doesNotMatch(html(), /Ja, meld me af/);
 });

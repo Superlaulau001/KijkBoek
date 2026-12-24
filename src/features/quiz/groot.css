@@ -1,0 +1,39 @@
+/* De filmquiz op een groot scherm (styles/groot.css). Eerst de kaart bij Groepen, dan de quizpagina. */
+@media (min-width: 700px) {
+  /* de kaart van de quiz is de eerste in hetzelfde rooster als je groepen (features/groepen/groot.css): de lijst zelf telt niet mee als vak */
+  html.groot .vdeel:has(> .qkaartvak) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding: 14px var(--zij) 0; }
+  html.groot .vdeel > .qkaartvak { margin: 0; padding: 0; } html.groot .qkaartvak + .gkaarten { display: contents; }
+  html.groot .qkaartvak ~ :not(.gkaarten) { grid-column: 1 / -1; margin-inline: 0; } html.groot .qkaartvak ~ .gnieuw { justify-self: start; margin-top: -6px; } html.groot .qkaartvak ~ .vvoorbeeld { margin-top: 0; }
+}
+@media (min-width: 1100px) {
+  html.groot .vdeel:has(> .qkaartvak) { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  html.groot .qkaartvak ~ .gnieuw { margin-top: 0; } html.groot .qkaartvak ~ .vvoorbeeld { margin-top: 6px; }
+}
+
+/* De quizpagina: het doek is breed en groot, de rij stoelen loopt door tot de randen, en wat je kunt doen staat in één kolom onder jouw stoel */
+@media (min-width: 700px) {
+  html.groot .qpag { --qstoel: clamp(110px, 14.2vh, 140px); }
+  html.groot .qpag .qdoek { min-height: clamp(200px, 29vh, 300px); padding: 24px 32px 28px; gap: 14px; } html.groot .qpag .qdoek h2 { font-size: 2rem; } html.groot .qpag .qdoek p { font-size: var(--tekst-lg); }
+  html.groot .qpag:is(.gordijn, .zwart) { --qhoog: clamp(200px, 32vh, 340px); }
+  html.groot .qpag .qdoek .qaftel { font-size: 1.5rem; } html.groot .qaftel .qtot { font-size: min(9rem, 18vh); } html.groot .qpag .qscore { font-size: 1.75rem; } html.groot .qpag .qscore b { font-size: min(7.5rem, 15vh); }
+  html.groot .qpag .qwinst h2 { font-size: min(3.5rem, 8vh); }
+  html.groot .qpag:not(.lijst) > :is([data-deel="knop"], [data-deel="goud"], [data-deel="hier"]), html.groot .qstand > .qlijn { justify-self: center; width: min(360px, 100%); margin-inline: auto; }
+  html.groot .qpag .goudvak .zst { flex: none; width: 74px; }
+  html.groot .qfilms { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  html.groot .qprijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; } html.groot .qprijs .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; padding-inline: 28px; }
+}
+/* Genoeg breedte voor twee kolommen: niet op een kleine laptop, want daar staat de lijst met groepen er nog naast */
+@media (min-width: 740px) and (max-width: 1099px), (min-width: 1340px) {
+  html.groot .qpag { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 3.2vw, 48px); align-items: start; } html.groot .qpag > * { grid-column: 1 / -1; }
+  html.groot .qpag > :is([data-deel="week"], [data-deel="uitleg"], [data-deel="agenda"], [data-deel="regels"]) { grid-column: auto; } html.groot .qpag > [data-deel="uitleg"] { grid-row: span 3; }
+  html.groot .qpag:not(.winst) > [data-deel="uitslag"] { grid-column: auto; }
+  html.groot .qweek:lang(nl) { --dag: 5.9rem; } html.groot .qweek.tot:lang(nl) { --uur: 5.1rem; }
+  html.groot .qpag .qdoek h2 { font-size: min(2.75rem, 5vh); } html.groot .qpag .qdoek p { font-size: 1.25rem; } html.groot .qpag .qwinst h2 { font-size: min(4rem, 8vh); }
+  /* de uitslag: grotere cijfers, en jouw plek naast de knop */
+  html.groot .qpag:is(.lijst, .winst) .qlijst:not(.rustig) { --kol: 132px; } html.groot .qlijst:not(.rustig) li { --hoog: min(50px, 5.6vh); --naam: 1.75rem; --punt: 1.375rem; } html.groot .qlijst:not(.rustig) li + li { margin-top: 26px; }
+  html.groot .qlijst:not(.rustig) li:nth-child(1) { --hoog: min(150px, 16.6vh); --naam: 4rem; --punt: 1.75rem; } html.groot .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(84px, 9.4vh); --naam: 2.5rem; --punt: 1.5rem; } html.groot .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(66px, 7.4vh); --naam: 2.125rem; }
+  html.groot .qpag.lijst > :is([data-deel="stand"], [data-deel="knop"]) { grid-column: auto; } html.groot .qpag.lijst > [data-deel="knop"] { align-self: end; margin: 0; }
+  html.groot .qstand .qplek:not(.geen) { margin-top: 52px; font-size: var(--tekst-lg); } html.groot .qplek b { font-size: 84px; }
+}
+/* Een heel breed scherm: grotere stoelen, anders houdt de rij op vóór de rand */
+@media (min-width: 1700px) { html.groot .qpag { --qstoel: clamp(120px, 15vh, 168px); } html.groot .qpag .qst { width: 236px; max-width: none; } html.groot .qpag .av.m64 { --m: 84px; } html.groot .qpag > [data-deel="rij"] { padding-top: 88px; } }

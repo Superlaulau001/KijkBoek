@@ -33,6 +33,7 @@
     "zonder": "Dit is een proefronde: er valt deze week niets te winnen.",
     "zonderKort": "Proefronde, zonder prijs",
     "doel": "Haal de meeste punten in {n} vragen over {over}.",
+    "doelOm": "Haal {w} de meeste punten in {n} vragen over {over}.",
     "kanTot": "Opgeven kan tot {w}.",
     "kanVanaf": "Opgeven kan {w}.",
     "teLaat": "Voor de quiz van {d} kun je je niet meer opgeven.",
@@ -52,7 +53,7 @@
     "erNiet": "Je was er niet bij",
     "top5": "{w} staat de top 5 in de groep.",
     "sluit": "De groep sluit {w}.",
-    "plek": "{plek} van de {van}, met {p}",
+    "plek": "{plek} van de {van}, met {p}", "vanDe": "van de {van},", "met": "met {p}", "jij": "Jij",
     "gewonnen": "Je hebt gewonnen, met {p}",
     "verborgen": "Naam verborgen",
     "gaatNietDoor": "Deze week gaat de quiz niet door",
@@ -61,7 +62,7 @@
       "geschorst": "Je account is geschorst. Je kunt nu niet meedoen.",
       "beheerder": "Jij maakt de vragen, dus je kunt niet meedoen.",
       "uitgesloten": "Je doet niet meer mee aan deze quiz",
-      "gewonnen": "Je hebt de vorige quiz gewonnen. Vanaf {d} kun je weer meedoen.",
+      "gewonnen": "Je hebt de vorige quiz gewonnen.", "vanaf": "Vanaf {d} kun je weer meedoen.",
       "profiel": "Kies eerst een gebruikersnaam. Die zien de andere deelnemers.",
       "films": { "one": "Je hebt {n} film gezien. Nog {meer} en je kunt meedoen.", "other": "Je hebt {n} films gezien. Nog {meer} en je kunt meedoen." }
     },
@@ -86,8 +87,8 @@
       "ingevuld": { "kop": "Je kaartje is binnen", "regel": "Je krijgt je bioscoopkaartjes in het gesprek met {app}." },
       "gestuurd": { "kop": "Je kaartjes staan klaar", "regel": "Je vindt ze in het gesprek met {app}." }
     },
-    "kop": { "week": "De week", "films": "De films", "uitleg": "Hoe het werkt", "vorige": "De vorige quiz" },
-    "week": { "opgeven": "opgeven", "tot": "tot {k}", "films": "de films", "quiz": { "one": "de quiz, {n} minuut", "other": "de quiz, {n} minuten" }, "top5": "de top 5" },
+    "kop": { "top5": "De top 5", "week": "De week", "films": "Hier gaan de vragen over", "uitleg": "Hoe het werkt", "vorige": "De vorige quiz" },
+    "week": { "opgeven": "opgeven", "tot": "tot {k}", "films": "de films", "quiz": { "one": "de quiz, {n}\u00a0minuut", "other": "de quiz, {n}\u00a0minuten" }, "top5": "de top 5" },
     "uitleg": {
       "vragen": "Je krijgt {n} vragen en per vraag {s} seconden.",
       "punten": "Een goed antwoord is 100 punten. Hoe sneller, hoe meer: tot 150.",
@@ -96,11 +97,12 @@
       "wegWeb": "Ga je tijdens een vraag naar een ander tabblad of venster, dan telt die vraag niet.",
       "taal": ""
     },
-    "kaart": { "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
+    "kaart": { "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
   },
   "mee": {
     "naam": "De andere deelnemers zien je naam, ook als jullie geen vrienden zijn.",
     "vink": "Ik ben 18 jaar of ouder en ken de spelregels.",
+    "lees": "Lees de spelregels",
     "gelukt": "Je doet mee",
     "fout": {
       "vol": "De groep is net vol.",
@@ -112,7 +114,7 @@
     }
   },
   "demo": {
-    "balk": "Voorbeeld. Het is {w}.",
+    "balk": "Voorbeeld: {w}",
     "verder": "Volgende moment",
     "won": "Doe alsof ik won",
     "kaartje": "Voorbeeld van een bioscoopkaartje",
