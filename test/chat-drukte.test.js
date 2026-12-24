@@ -84,6 +84,12 @@ test('100 berichten in een halve minuut: niets gemist, niets dubbel, en op een l
 
 test('seintjes raken weg, ook het laatste: binnen een minuut staat alles er toch', async () => {
   await begin(); kwijt = 0.3; await avond(30_000, 3); kwijt = 1; schrijf(3); await verder(63_000); klopt(); assert.equal(rij().ongelezen, 0);
+  // het was al even stil, dus er staat niets meer klaar dat het toevallig meeneemt: dit kan alleen het vangnet
+  kwijt = 0; await begin(); kwijt = 1; schrijf(3); await verder(15_000); assert.equal(nummers().length, 5); await verder(48_000); klopt(); assert.equal(rij().ongelezen, 0);
+});
+
+test('de quiz wordt verzet, of jij bent eruit gezet: dat staat na een paar tellen ook in de chat, zonder dat iemand iets schrijft', async () => {
+  for (const wie of [ID, null]) { await begin(); open = wie; assert.equal(rij().kanSturen, true); server.zetKan(false); luister({ event: 'quiz', payload: { g: ID, v: 0 } }); await verder(3600); assert.equal(rij().kanSturen, false); assert.equal(server.vragen.gesprekken, 1) }
 });
 
 test('niet open: de lijst telt mee, en bij het openen staat het nieuwste er meteen, hoeveel je ook miste', async () => {
@@ -127,6 +133,24 @@ test('het seintje dat iemand iets weghaalde raakt weg terwijl je kijkt: binnen e
   }
 });
 
+/** Iemand haalt bericht nr weg, en het seintje daarvan raakt weg. → de tekst zoals die er dan staat */
+const haalStilWeg = nr => { const b = server.berichten[nr]; b.weg = true; return () => gesprek().berichten.find(x => x.volgnr === b.volgnr)?.tekst || '' };
+test('ook als het net na het openen is, of terwijl de groep dicht was', async () => {
+  await begin(); const een = haalStilWeg(4); assert.ok(een()); await verder(41_000); assert.equal(een(), '', 'net open: na 45 seconden stilte kijken we alles na');
+  await begin(); open = null; schrijf(3); await verder(400); const twee = haalStilWeg(4); opende(); await verder(400); assert.equal(twee(), '', 'was de groep dicht, dan bij het openen');
+});
+test('ook als het nakijken net even niet lukte: dan gaat het mee met het volgende bericht, ook in een kleine groep', async () => {
+  await begin({ leden: 12, soort: 'groep' }); const leest = haalStilWeg(4); stuk = n => n === 'berichten'; C.werkBij(ID); await verder(400); assert.ok(gesprek().fout); assert.ok(leest()); stuk = null; schrijf(1); await verder(800); assert.equal(leest(), ''); klopt();
+});
+
+test('de lijst weet van een bericht waarvan het seintje wegraakte: dan komt het ook in het open gesprek, zonder te wachten op het vangnet', async () => {
+  await begin(); kwijt = 1; schrijf(1); kwijt = 0; luister({ event: 'groep', payload: { g: ID, v: 0 } }); await verder(7000); klopt();
+});
+
+test('alles wat er staat verdwijnt op de server terwijl je terugbladert: dan begint het gesprek opnieuw bij wat er nog is', async () => {
+  await begin({ staat: false }); schrijf(80); await verder(500); opende(); await verder(500); assert.equal(sluitAan(), 50); terug = true; server.berichten.splice(-60); C.werkBij(ID); await verder(900); assert.equal(sluitAan(), 25);
+});
+
 test('oudere berichten zijn onderweg terwijl het gesprek opnieuw begint: die sluiten dan niet meer aan', async () => {
   await begin(); schrijf(120); await verder(4000); C.werkBij(ID); await verder(400); const n = nummers().length; schrijf(200); C.meerBerichten(ID); C.werkBij(ID); await verder(700); sluitAan(); assert.ok(n >= 50); await blader();
 });
@@ -153,7 +177,7 @@ test('een vriend schrijft terwijl de lijst voor de grote groep nog wacht: zijn b
 });
 
 test('de server hapert: niet harder gaan trekken, en daarna klopt alles weer', async () => {
-  await begin(); stuk = () => true; await avond(60_000, 2); const n = gevraagd(); assert.ok(n < 60, `${n} verzoeken in een minuut dat alles misging`);
+  await begin(); stuk = () => true; await avond(60_000, 2); const n = gevraagd(); assert.ok(n < 25, `${n} verzoeken in een minuut dat alles misging`);
   stuk = null; await avond(10_000, 2); await verder(2 * 60_000); await blader(); await verder(16_000); assert.equal(server.gelezenTot(), server.berichten.at(-1).volgnr);
 });
 
@@ -185,6 +209,11 @@ test('het eerste bericht in de quizgroep die net openging: niet iedereen vraagt 
 test('de groep gaat dicht terwijl het druk is: dan is het stil', async () => {
   await begin({ sluit: 60_000 }); await avond(4000, 3);
   await avond(36_500, 3); assert.equal(rij(), undefined); await verder(1000); const n = gevraagd(); schrijf(20); await verder(30_000); assert.equal(gevraagd() - n <= 1, true, 'hooguit één keer de lijst, die al klaarstond'); assert.equal(C.misteIets(ID), false);
+});
+
+test('dicht is dicht: ook wat je nog niet las of nog niet had, vraagt dan niets meer', async () => {
+  await begin({ staat: false, sluit: 40_000 }); schrijf(90); await verder(500); C.opWijziging(() => {}); opende(); await verder(20_000); assert.equal(gesprek().meer, true); assert.ok(rij().ongelezen > 0, 'nog niet gelezen');
+  await verder(20_000); assert.equal(rij(), undefined); const n = gevraagd(); C.markeerGelezen(ID); C.meerBerichten(ID); C.laadBerichten(ID); C.meldGelezen(); await verder(20_000); assert.equal(gevraagd(), n);
 });
 
 test('je sluit het gesprek terwijl er iets klaarstaat: dat halen we niet meer op, en bij het openen staat het er', async () => {

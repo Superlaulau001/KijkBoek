@@ -16,12 +16,12 @@ const { laadProfiel } = await import('../src/core/gedeeld/profiel.js');
 const C = await import('../src/features/chat/logic.js');
 const B = await import('../src/features/vrienden/echt-bron.js');
 const DV = await import('../src/features/vrienden/demo/bron.js');
-const DQ = await import('../src/features/quiz/demo/bron.js');
+const DQ = await import('../src/features/quiz/demo/bron.js'), Q = await import('../src/features/quiz/echt.js');
 const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js');
 const { FILLEM } = await import('../src/features/vrienden/ik.js');
 const { ietsNieuws } = await import('../src/features/vrienden/delen.js');
 const { chatDeel, ongelezenDeel, voorproef } = await import('../src/features/chat/lijst-screen.js');
-const { regelsHtml } = await import('../src/features/chat/bericht-screen.js');
+const { regelsHtml } = await import('../src/features/chat/bericht-screen.js'), { streepBij } = await import('../src/features/chat/gesprek-logic.js');
 const { show, closeSheet, openSheet, topS, stapel } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js');
 const { zetBerichten, toonEerder } = await import('../src/features/chat/gesprek-screen.js');
 const { vangnet } = await import('../src/features/chat/vangnet.js');
@@ -247,6 +247,11 @@ test('de groep gaat dicht: op dat moment uit de lijst en uit Ongelezen, en het o
   await B.gelezen(QUIZ); await B.meerBerichten(QUIZ); await wacht(); assert.deepEqual(vragen, []); serverSluit(); await C.laadGesprekken({ opnieuw: true }); assert.equal(B.gesprek(QUIZ).dicht, 'Filmquiz: horror', 'ook als de server hem niet meer noemt');
 });
 
+test('dit toestel loopt voor, en dat horen we pas als de wekker al gezet is: de groep gaat dicht op de tijd van de server, en het scherm ook', async () => {
+  await sluitOver(60); await scherm(QUIZ); stuk = n => n === 'quiz_stand' && { nu: iso(Date.now() - 150), aan: true, mij: {}, quiz: null }; await Q.ververs();
+  try { await wacht(110); assert.match(staatEr(), /Ik had 11 goed/, 'volgens dit toestel is het al zover'); await wacht(190); assert.match(staatEr(), /Deze groep is dicht/) } finally { Q.vergeet() }
+});
+
 test('wat nog onderweg was of bleef liggen: hooguit één poging, en daarna is het stil', async () => {
   await sluitOver(150); await B.laadGesprek(QUIZ); stuk = n => n === 'stuur' && { code: '503', fout: 'storing' };
   await B.stuur(QUIZ, { tekst: 'Tot volgende week' }); assert.equal(nietAangekomen(QUIZ).length, 1); assert.equal(C.misteIets(QUIZ), true, 'zolang de groep open is, wel nog eens');
@@ -281,7 +286,7 @@ test('geschorst: in de quizgroep en bij Fillem staat waarom je niets kunt sturen
   for (const id of [QUIZ, WINST]) { const { voet } = await scherm(id); assert.match(voet, /Je account is geschorst/); assert.doesNotMatch(voet, /ch-tekst/) }
   setSetting('taal', 'en'); assert.match((await scherm(WINST)).voet, /Your account has been suspended/); setSetting('taal', 'nl');
   rijen[0].kan_sturen = true; await C.laadGesprekken({ opnieuw: true }); await B.laadGesprek(QUIZ); stuk = n => n === 'stuur' && { fout: 'kan-niet-sturen' }; rijen[0].kan_sturen = false; vragen = [];
-  assert.equal((await B.stuur(QUIZ, { tekst: 'Hoi' })).fout, 'kan-niet-sturen'); await wacht(); assert.equal(aantal('gesprekken'), 1, 'de lijst zegt waarom'); assert.match((await scherm(QUIZ)).voet, /Je account is geschorst/);
+  assert.equal((await B.stuur(QUIZ, { tekst: 'Hoi' })).fout, 'kan-niet-sturen'); assert.equal(B.gesprek(QUIZ).kanSturen, true, 'we weten nog niet waarom'); await wacht(); assert.equal(aantal('gesprekken'), 1, 'dat zegt de lijst'); assert.match((await scherm(QUIZ)).voet, /Je account is geschorst/);
   C.verstuurWachtende(); await wacht(); assert.equal(aantal('stuur'), 1);
 });
 
@@ -318,6 +323,11 @@ test('de streep staat boven het eerste dat je nog niet las, en blijft daar staan
   rijen[0].gelezen_tot = 2; await C.laadGesprekken({ opnieuw: true }); assert.equal(streepIn((await scherm(QUIZ)).berichten), 'b4: 2 nieuw', 'een verborgen bericht telt niet mee');
   await wacht(); berichten[QUIZ].push(bericht(8, { ...mens('evi'), tekst: 'Ik ook!' })); C.opSein({ soort: 'bericht', gesprek: QUIZ, volgnr: 8 }); await C.laadBerichten(QUIZ); assert.match(staatEr(), /Ik ook!/); assert.equal(streepIn(staatEr()), 'b4: 2 nieuw');
   rijen[0].gelezen_tot = 8; await C.laadGesprekken({ opnieuw: true }); assert.equal(streepIn((await scherm(QUIZ)).berichten), null, 'de volgende keer is alles gelezen'); await wacht(); assert.equal(streepIn(staatEr()), null);
+});
+
+test('in het voorbeeld klopt de streep met de teller in de lijst', () => {
+  const l = DV.gesprekken().lijst; assert.ok(l.some(x => x.ongelezen > 1) && l.some(x => !x.ongelezen));
+  for (const x of l) { const g = DV.gesprek(x.id), s = streepBij(g.berichten, g.info.las, g.berichten.length); assert.equal(s?.n || 0, x.ongelezen) }
 });
 
 test('stonden de berichten er al, dan staat de streep er meteen, en telt mee wat er bij het openen nog binnenkomt', async () => {
