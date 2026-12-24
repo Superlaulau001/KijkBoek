@@ -113,7 +113,7 @@ proef('De noodknop: de website gaat dicht, ook in een tabblad dat open stond, en
   // de app is echt niet opgestart: er gaat alleen een vraag naar de vlaggen uit
   await A.ev(`window.__net=[];const f=window.fetch;window.fetch=(...a)=>{window.__net.push(String(a[0]?.url||a[0]).replace(/^.*\\/v1\\//,''));return f(...a)}`); await A.ev(TERUG); await sleep(400); gelijk('verzoeken', await A.ev(`return window.__net.map(x=>x.split('?')[0])`), ['app_vlaggen']);
   await A.ev(`click('#poort [data-act="poortVoorwaarden"]')`); gelijk('de voorwaarden zijn te lezen', await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe')?.contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Terms of Use – Fillem'); await A.ev(`click('.poort-privacy [data-act="poortPrivacyDicht"]')`);
-  await A.herlaad(); await A.ev(DICHT); zetDicht(wereld, false); await A.ev(TERUG); await sleep(500); await A.klaar(); gelijk('weer open', await A.ev(`await tot(()=>$('#poort').hidden&&!$('#v-zoek').hidden);return $('#tabs').inert`), false);
+  await A.herlaad(); await A.ev(DICHT); zetDicht(wereld, false); const n = A.geladen; await A.ev(TERUG); await A.opnieuw(n); gelijk('weer open', await A.ev(`await tot(()=>$('#poort').hidden&&!$('#v-zoek').hidden);return $('#tabs').inert`), false);
 });
 
 // De service worker bewaart de kapotte versie, en zonder hulp kreeg je die na het weer opengaan nog één keer. langs: kwam je langs toen de website dicht was?

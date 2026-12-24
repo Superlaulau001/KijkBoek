@@ -6,6 +6,7 @@ import { S, onRender, render, markStale } from '../../core/shell.js';
 import { isGroot } from '../../core/groot.js';
 import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
+import { isDicht } from '../../core/dicht.js';
 import { opRustigMoment } from '../../core/rust.js';
 import { zodraLos } from '../../core/vinger.js';
 import { toast } from '../../core/toast.js';
@@ -61,6 +62,6 @@ function kijkOfErMakersZijn() {
   if (gepland || teZien() || !vanInternet()) return;
   gepland = true; opRustigMoment(() => { gepland = false; return ververs() });
 }
-opVoorgrond(() => { if (vanInternet()) { probeerWeer(); teken() } });   // ook: het kan een nieuwe dag zijn. Het tekenen haalt zo nodig op (onRender hierboven)
-opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
+opVoorgrond(() => { if (vanInternet() && !isDicht()) { probeerWeer(); teken() } });   // ook: het kan een nieuwe dag zijn. Het tekenen haalt zo nodig op (onRender hierboven)
+opOnline(() => { probeerWeer(); if (S.tab === 'ontdek' && !isDicht()) ververs() });   // isDicht: met de noodknop aan is de app niet opgestart, dan niets tekenen of vragen
 bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });
