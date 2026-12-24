@@ -21,14 +21,13 @@ import { laadt, misRegel } from './delen.js';
 /** Eén regel onder de vakken: hoeveel er nog moeten, of dat het bewaard is. */
 function standRegel(d) {
   const q = weekVan(d.id), n = filmsVan(d.id).length, s = filmStand(d.id), open = nu() >= q.filmsOp;
-  if (s !== 'bezig' && s !== 'bewaard') {
-    return misRegel(s, 'qbFilmsNog');
-  }
+  if (!['bezig', 'bewaard'].includes(s)) return misRegel(s, 'qbFilmsNog');
   const nog = n < MIN_FILMS ? tk(open ? 'films.nogLaat' : 'films.nog', { n: MIN_FILMS - n, tot: totWanneer(q.filmsOp, nu()) }) : '';
   const klaar = tk(s === 'bezig' ? 'bewaren' : 'bewaard') + (open ? ' ' + tk('films.zichtbaar') : '');
   return `<p class="small" role="status">${d.vol ? tk('films.vol') : nog || klaar}</p>`;
 }
-const kaart = f => `<button data-qb-film="${f.id}" aria-pressed="false">${bigPoster(f.id, f.t)}<i>${svg('check', 3)}</i><span class="vo">${esc(f.t)}</span></button>`;
+const kaart = f => `<button data-qb-film="${f.id}" aria-pressed="false">${bigPoster(f.id, f.t)}<i>${svg('check', 3)}</i>
+  <span class="vo">${esc(f.t)}</span></button>`;
 const raster = films => `<div class="fkgrid qbfilms">${films.map(kaart).join('')}</div>`;
 /** Wat je zoekt. */
 function gezocht(q) {

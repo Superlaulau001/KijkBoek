@@ -12,7 +12,8 @@ const venster = {}, luister = (soort, fn) => { (venster[soort] ||= []).push(fn) 
 Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener: luister, scrollTo() {} });
 /** Het internet valt weg, of is er weer. */
 export function internet(er) {
-  Object.defineProperty(navigator, 'onLine', { value: er, configurable: true, writable: true }); venster[er ? 'online' : 'offline'].forEach(fn => fn({})); return rust();
+  Object.defineProperty(navigator, 'onLine', { value: er, configurable: true, writable: true });
+  venster[er ? 'online' : 'offline'].forEach(fn => fn({})); return rust();
 }
 /** Een element van de pagina, en wat er in het paneel naar luistert. */
 export const el = zoek => document.querySelector(zoek);
@@ -79,6 +80,7 @@ export const openWeek = async w => { await L.laadWeek(w.id); await open('quizWee
 export function schoon() {
   if (navigator.onLine === false) internet(true);
   mem.clear(); inlog('acc-a'); setSetting('taal', 'nl'); Object.assign(flags, { quizBeheer: true });
-  for (const [i, titel] of ['Maanpost', 'De goudvis zwijgt', 'Kelder zeven', 'Nachtbus 88', 'De laatste koelkast', 'Mist'].entries()) META.set(101 + i, { t: titel, ot: titel });
+  const titels = ['Maanpost', 'De goudvis zwijgt', 'Kelder zeven', 'Nachtbus 88', 'De laatste koelkast', 'Mist'];
+  titels.forEach((titel, i) => META.set(101 + i, { t: titel, ot: titel }));
   V.vergeetVragen(); F.vergeetFilms(); L.vergeetBeheer(); vergeetWie(); denk(10_000);
 }

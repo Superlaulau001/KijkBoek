@@ -40,7 +40,8 @@ export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = '
 }
 /** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. */
 export function uitklap(naar, titel, open) {
-  return `<button class="qbmeer" ${naar.includes('=') ? naar : `data-act="${naar}"`} aria-expanded="${!!open}"><b>${titel}</b>${svg(open ? 'up' : 'down', 2)}</button>`;
+  const wat = naar.includes('=') ? naar : `data-act="${naar}"`;
+  return `<button class="qbmeer" ${wat} aria-expanded="${!!open}"><b>${titel}</b>${svg(open ? 'up' : 'down', 2)}</button>`;
 }
 /** Loopt je telefoon niet gelijk met Nederland, dan moet je weten dat de tijden hier niet die van je telefoon zijn. */
 export const tijdUitleg = nu => (zelfdeTijd(nu) ? '' : `<p class="small">${tk('nlTijd')}</p>`);

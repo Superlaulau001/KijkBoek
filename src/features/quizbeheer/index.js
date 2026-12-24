@@ -13,7 +13,7 @@ import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { vergeetBeheer } from './logic.js';
-import { alsnog, vergeetVragen } from './vragen.js';
+import { vergeetVragen } from './vragen.js';
 import { vergeetFilms } from './films.js';
 import { vergeetPlaatjes } from './kaartje.js';
 import { drawQuizBeheer, quizBlok } from './overzicht-screen.js';
@@ -22,9 +22,9 @@ import { drawFilms } from './films-screen.js';
 import { drawPlak, drawVragen } from './vragen-screen.js';
 import { drawVraag } from './vraag-screen.js';
 import { drawNakijk, drawSpeler, drawSpelers } from './uitslag-screen.js';
-import { doe, hier, isTop, ververs, wek } from './doen.js';
+import { doe, isTop, ververs, wek } from './doen.js';
 import './week-actions.js';
-import './vragen-actions.js';
+import { allesAlsnog } from './vragen-actions.js';
 import './prijs-actions.js';
 
 addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
@@ -49,6 +49,6 @@ $('#panel').addEventListener('change', e => {
 });
 
 opNavigatie(wek);
-/** Terug in de app, of weer internet: kijken wat er veranderd is, en alsnog versturen wat nog niet bewaard was. */
-async function weer() { await ververs(); if (hier() && topS().id) alsnog(topS().id) }
+/** Terug in de app, of weer internet: eerst kijken wat er veranderd is, en dan versturen wat nog niet bewaard was. */
+async function weer() { await ververs(); allesAlsnog() }
 opVoorgrond(weer); opOnline(weer);

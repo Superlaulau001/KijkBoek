@@ -55,7 +55,8 @@ opAchtergrond(() => { if (klok) schrijf() });
 export function vergeetVragen() { if (klok) schrijf(); for (const w of werk.values()) clearTimeout(w.straks); werk.clear() }
 store.subscribe(e => {
   if (e.type === 'wis') { vergeetVragen(); cacheDel(SLEUTEL) }
-  if (e.type === 'weg') { const m = cacheGet(SLEUTEL, {}); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; cacheSet(SLEUTEL, m) }
+  if (e.type !== 'weg') return;
+  const m = cacheGet(SLEUTEL, {}); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; cacheSet(SLEUTEL, m);
 });
 
 // ---------- naast de server leggen ----------
@@ -72,7 +73,9 @@ opWeek(({ week, vragen }) => {
   const k = sleutel(week.id), daar = afdruk(vragen); let w = werk.get(k) || vanToestel(k);
   if (!w || !magKlaarzetten(week, nu()) || (daar !== w.basis && !onbewaard(w))) w = Object.assign(vers(k, vragen), w && { loopt: w.loopt });
   else if (daar === w.basis) w.anders = null;
-  else { const rij = teSturen(w); if (daar === afdruk(rij.map(x => x.v))) bewaard(w, rij, vragen); else w.anders = vragen }   // gelijk: alleen het antwoord raakte kwijt
+  else {   // staat daar precies wat we stuurden, dan raakte alleen het antwoord kwijt
+    const rij = teSturen(w); if (daar === afdruk(rij.map(x => x.v))) bewaard(w, rij, vragen); else w.anders = vragen;
+  }
   werk.set(k, w); schrijf();
 });
 /** Neem over wat er op de server staat. Wat hier nog niet bewaard was, is dan weg. */
@@ -80,7 +83,8 @@ export function neemNieuwste(quiz) { const w = van(quiz); if (w?.anders) { werk.
 /** Houd wat hier staat: dat gaat straks over het andere heen. */
 export function houdDeze(quiz) {
   const w = van(quiz); if (!w?.anders) return;
-  w.basis = afdruk(w.anders); w.anders.slice(0, VRAGEN).forEach((v, i) => { if (w.plekken[i]) w.plekken[i].was = kern(v) }); w.anders = null; w.fout = null; schrijf();
+  w.basis = afdruk(w.anders); w.anders.slice(0, VRAGEN).forEach((v, i) => { if (w.plekken[i]) w.plekken[i].was = kern(v) });
+  Object.assign(w, { anders: null, fout: null }); schrijf();
 }
 
 // ---------- veranderen ----------
@@ -112,7 +116,9 @@ export function plaatsVoor(quiz, { vragen, echt }) {
 /** Zet de gelezen vragen neer en bewaar wat klopt. films = [{id, titels}] van deze week. */
 export function neemOver(quiz, gelezen, films) {
   const w = zorgVoor(quiz), { rij, alles } = plaatsVoor(quiz, gelezen); if (alles) w.plekken = w.plekken.map(() => null);
-  rij.forEach((plek, j) => { const { nr, ...v } = gelezen.vragen[j]; w.plekken[plek] = { v: { ...v, antwoorden: [...v.antwoorden] }, was: w.plekken[plek]?.was || null } });
+  rij.forEach((plek, j) => {
+    const { nr, ...v } = gelezen.vragen[j]; w.plekken[plek] = { v: { ...v, antwoorden: [...v.antwoorden] }, was: w.plekken[plek]?.was || null };
+  });
   koppel(quiz, films); schrijf(); return bewaar(quiz);
 }
 /** Een vraag over 'Alien' hoort bij de film van de week met die titel. Ook later nog, als de films pas na de vragen gekozen worden. → is er iets veranderd? */
@@ -146,3 +152,5 @@ export function bewaar(quiz) {
 }
 /** Wat nog niet verstuurd was (geen internet, of de app ging dicht), alsnog. Een halve vraag blijft wachten. */
 export function alsnog(quiz) { const w = van(quiz); if (w && !w.anders && !w.loopt && afdruk(teSturen(w).map(x => x.v)) !== w.basis) bewaar(quiz) }
+/** Hetzelfde, voor elke week waar je aan werkte. */
+export function vragenAlsnog() { for (const k of werk.keys()) { const quiz = k.split(':')[1]; if (k === sleutel(quiz)) alsnog(quiz) } }

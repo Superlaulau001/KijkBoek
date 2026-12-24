@@ -24,9 +24,9 @@ const GOED = /^[✓✔✅☑]\uFE0F?\s*|\s*(?:[✓✔✅☑]\uFE0F?|[([](?:goed|
 
 /** Wat voor regel is dit? → {soort, rest, …} of null. metWoord: ergens staat 'Vraag 1', dus een los '1.' is dan een antwoord en geen vraag. */
 function herken(r, metWoord) {
-  const v = VRAAG.exec(r) || KORT.exec(r);
+  const v = VRAAG.exec(r) || KORT.exec(r), [, nr, haakjes = '', punt, rest] = v || [];
   // 'Vraag 7 is misschien te moeilijk' is geen vraag, en 'Vraag 7 Hoe heet de hond?' wel
-  if (v && (v[3] || !v[4] || /^["“‘'\p{Lu}\d].*\?$/u.test(v[4])) && (v[1] || v[3])) return { soort: 'vraag', nr: v[1] ? +v[1] : null, haakjes: v[2] || '', rest: v[4] };
+  if (v && (nr || punt) && (punt || !rest || /^["“‘'\p{Lu}\d].*\?$/u.test(rest))) return { soort: 'vraag', nr: nr ? +nr : null, haakjes, rest };
   const a = ANTWOORD.exec(r); if (a) return { soort: 'antwoord', i: a[1].toUpperCase().charCodeAt(0) - 65, rest: a[2] };
   for (const [soort, x] of LABELS) { const m = x.exec(r); if (m) return { soort, rest: m[1] } }
   const n = NUMMER.exec(r); if (!n) return null;
@@ -70,7 +70,8 @@ function lezer(metWoord) {
   const fout = (wat, meer) => mis.push({ v, wat, ...meer }), opzij = r => { over.push(r); los = true };
   function begin({ nr, rest, haakjes }) {
     v = { ...legeVraag(), nr, vraag: rest }; vragen.push(v); veld = 'vraag'; los = false;
-    for (const x of haakjes.split(',').map(s => s.trim()).filter(Boolean)) if (niveauVan(x)) v.niveau = niveauVan(x); else v.film ||= x;   // 'Vraag 3 (Alien, moeilijk)'
+    // 'Vraag 3 (Alien, moeilijk)'
+    for (const x of haakjes.split(',').map(s => s.trim()).filter(Boolean)) if (niveauVan(x)) v.niveau = niveauVan(x); else v.film ||= x;
   }
   function antwoord(i, tekst) {
     if (i >= LETTERS.length || v.antwoorden[i]) { fout(i >= LETTERS.length ? 'teVeel' : 'tweeKeer', { letter: 'ABCDEF'[i], tekst }); veld = null; return }
@@ -125,4 +126,6 @@ export function leesVragen(tekst) {
 /** Een titel om te vergelijken: zonder het jaartal en zonder lidwoord ('Matrix, The' = 'The Matrix'). */
 const kaleTitel = s => norm(String(s ?? '').replace(/\(\d{4}\)/, '')).replace(/^(?:the|an?|de|het|een) (.+)$/, '$1').replace(/^(.+) (?:the|an?|de|het|een)$/, '$1');
 /** Het nummer van de film met deze titel, of null. films = [{id, titels}] van deze week. Alleen precies dezelfde: 'Alien 3' is niet Alien. */
-export const filmBij = (titel, films) => { const zoek = kaleTitel(titel); return (zoek && films.find(f => f.titels.some(x => x && kaleTitel(x) === zoek))?.id) || null };
+export function filmBij(titel, films) {
+  const zoek = kaleTitel(titel), heet = f => f.titels.some(x => x && kaleTitel(x) === zoek); return (zoek && films.find(heet)?.id) || null;
+}

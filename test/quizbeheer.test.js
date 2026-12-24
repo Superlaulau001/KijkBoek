@@ -1,4 +1,5 @@
-// Het beheer van de filmquiz: het geheugen, het bewaren van vragen en films, en de schermen, met een nagebootste server (hulp/nepquizbeheer.js).
+// Het beheer van de filmquiz: het geheugen, en hoe vragen en films vanzelf bewaard worden, met een nagebootste server (hulp/nepquizbeheer.js).
+// De schermen en de knoppen staan in quizbeheer-schermen.test.js en quizbeheer-prijs.test.js.
 import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { mem } from './hulp/browser.js';
@@ -7,10 +8,12 @@ import { ams, nepQuizBeheer, vijftien, voorbeeldVraag } from './hulp/nepquizbehe
 mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: ams('2027-01-18', '10:00') });
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, quizBeheer: true });
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
-const L = await import('../src/features/quizbeheer/logic.js'), V = await import('../src/features/quizbeheer/vragen.js'), F = await import('../src/features/quizbeheer/films.js');
+const L = await import('../src/features/quizbeheer/logic.js'), V = await import('../src/features/quizbeheer/vragen.js');
+const F = await import('../src/features/quizbeheer/films.js');
 const { leesVragen } = await import('../src/features/quizbeheer/plakken.js');
 
-const inlog = id => (id ? mem.set('kb-account', JSON.stringify({ id, email: id + '@voorbeeld.example' })) : mem.delete('kb-account')), klokOp = ms => mock.timers.setTime(ms), loop = ms => mock.timers.tick(ms);
+const inlog = id => (id ? mem.set('kb-account', JSON.stringify({ id, email: id + '@voorbeeld.example' })) : mem.delete('kb-account'));
+const klokOp = ms => mock.timers.setTime(ms), loop = ms => mock.timers.tick(ms);
 const offline = ja => Object.defineProperty(navigator, 'onLine', { value: !ja, configurable: true, writable: true });
 const rust = async (n = 12) => { for (let i = 0; i < n; i++) await Promise.resolve() };
 let s, w;
@@ -21,8 +24,12 @@ beforeEach(async () => {
   s.erbij(w, ['sanne', 'bo', 'kim', 'tim', 'ali', 'lot'].map(n => [n, n])); zetClientVoorTest(s.client); await L.laad();
 });
 const zetten = () => s.log.filter(x => x === 'quiz_zet').length, opServer = () => w.vragen.map(v => v.vraag), standen = () => V.plekken(w.id).map(V.standVan);
-const vul = (i, o = {}) => { const { film_id, ...v } = voorbeeldVraag(i + 1, o); for (const [k, x] of Object.entries({ ...v, filmId: film_id })) if (k === 'antwoorden') x.forEach((a, j) => V.zetVeld(w.id, i, 'a' + j, a)); else V.zetVeld(w.id, i, k, x) };
-const tekst = (van, tot) => Array.from({ length: tot - van + 1 }, (_, n) => n + van).map(i => `Vraag ${i}: Voorbeeldvraag ${i}?\nA: goed ${i}\nB: fout b\nC: fout c\nD: fout d\nBron: x\nNiveau: makkelijk`).join('\n');
+const vul = (i, o = {}) => {
+  const { film_id, antwoorden, ...v } = voorbeeldVraag(i + 1, o); antwoorden.forEach((a, j) => V.zetVeld(w.id, i, 'a' + j, a));
+  for (const [k, x] of Object.entries({ ...v, filmId: film_id })) V.zetVeld(w.id, i, k, x);
+};
+const tekst = (van, tot) => Array.from({ length: tot - van + 1 }, (_, n) => n + van)
+  .map(i => `Vraag ${i}: Voorbeeldvraag ${i}?\nA: goed ${i}\nB: fout b\nC: fout c\nD: fout d\nBron: x\nNiveau: makkelijk`).join('\n');
 const plak = t => { const g = leesVragen(t); return V.neemOver(w.id, g, F.metTitels(w.films)) };
 
 test('het overzicht: de weken, de klok van de server, en een fout laat staan wat er was', async () => {
@@ -103,7 +110,8 @@ test('plakken: één vraag met een nummer vervangt die vraag, zonder nummer komt
   assert.equal(w.vragen[6].vraag, 'Beter?'); assert.equal(w.vragen.length, 15);
   const los = leesVragen(nieuw.replace('Vraag 7: ', '')); assert.equal(V.plaatsVoor(w.id, los).geenPlek, true, 'alles is vol en er staat geen nummer bij');
   await V.haalWeg(w.id, 3); assert.equal(w.vragen.length, 14); assert.deepEqual(V.plaatsVoor(w.id, los).rij, [3]);
-  assert.deepEqual(V.plaatsVoor(w.id, leesVragen(tekst(1, 17))), { rij: Array.from({ length: 15 }, (_, i) => i), vervangt: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], alles: true, teVeel: 2, geenPlek: false });
+  const rij = Array.from({ length: 15 }, (_, i) => i), vervangt = rij.map(i => i + 1).filter(nr => nr !== 4);
+  assert.deepEqual(V.plaatsVoor(w.id, leesVragen(tekst(1, 17))), { rij, vervangt, alles: true, teVeel: 2, geenPlek: false });
 });
 
 test('op de laptop staan intussen andere vragen: die gaan niet stil verloren', async () => {
@@ -140,7 +148,8 @@ test('in het laatste uur: een halve lijst gaat niet weg, vijftien wel', async ()
 test('de film op titel: ook als de films pas na de vragen worden gekozen', async () => {
   const { META } = await import('../src/core/tmdb/meta.js'); META.set(101, { id: 101, t: 'Alien', ot: 'Alien' });
   META.set(102, { id: 102, t: 'The Lives of Others', ot: 'Das Leben der Anderen' });
-  await L.laadWeek(w.id); await plak(tekst(1, 3).replace('Bron: x', 'Film: Das Leben der Anderen\nBron: x').replace('Vraag 2: Voorbeeldvraag 2?', 'Vraag 2 (Alien 3): Voorbeeldvraag 2?'));
+  await L.laadWeek(w.id);
+  await plak(tekst(1, 3).replace('Bron: x', 'Film: Das Leben der Anderen\nBron: x').replace('Vraag 2: Voorbeeldvraag 2?', 'Vraag 2 (Alien 3): Voorbeeldvraag 2?'));
   assert.deepEqual([0, 1, 2].map(i => [V.vraagOp(w.id, i).filmId, V.vraagOp(w.id, i).film]), [[102, ''], [null, 'Alien 3'], [null, '']]);
   assert.equal(w.vragen[0].film_id, 102);
   META.set(107, { id: 107, t: 'Alien³', ot: 'Alien 3' }); assert.equal(V.koppel(w.id, F.metTitels([101, 107])), true);

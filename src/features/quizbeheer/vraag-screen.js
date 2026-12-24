@@ -75,9 +75,10 @@ function antwoordVeld(v, i) {
 /** De films van deze week. Hoort de vraag bij een andere film, dan staat die er ook bij, zodat je ziet wat er nu gekozen is. */
 function filmVeld(d, v) {
   const films = filmsVan(d.id), vreemd = v.filmId ? !films.includes(v.filmId) : !!v.film;
-  const opties = films.map(id => `<option value="${id}"${id === v.filmId ? ' selected' : ''}>${esc(titelVan(id) || tk('deFilm'))}</option>`).join('');
+  const opties = (vreemd ? `<option value="anders" selected>${filmNaam(v)}</option>` : '')
+    + films.map(id => `<option value="${id}"${id === v.filmId ? ' selected' : ''}>${esc(titelVan(id) || tk('deFilm'))}</option>`).join('');
   return `<label class="lab" for="qb-film">${tk('vraag.film')}</label><span class="qbkies breed"><select class="field" id="qb-film">
-    <option value="">${tk('vraag.geenFilm')}</option>${vreemd ? `<option value="anders" selected>${filmNaam(v)}</option>` : ''}${opties}</select>${svg('down', 2)}</span>`;
+    <option value="">${tk('vraag.geenFilm')}</option>${opties}</select>${svg('down', 2)}</span>`;
 }
 const niveauKnop = v => n => `<button data-qb-niveau="${n}" class="${v.niveau === n ? 'on' : ''}" aria-pressed="${v.niveau === n}">${tk('niveau.' + n)}</button>`;
 /** Naar de vraag ervoor of erna. */

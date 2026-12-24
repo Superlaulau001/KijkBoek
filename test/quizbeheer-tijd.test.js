@@ -8,7 +8,9 @@ import './hulp/browser.js';
 const { addTexts } = await import('../src/core/i18n/index.js'), { setSetting } = await import('../src/core/settings.js');
 const lees = f => JSON.parse(readFileSync(new URL(`../src/features/quizbeheer/${f}.json`, import.meta.url), 'utf8'));
 addTexts('nl', lees('nl'), 'quizbeheer'); addTexts('en', lees('en'), 'quizbeheer');
-const { tijdstip, inNederland, plusDagen, nieuweTijden, dagTekst, klokTekst, wanneer, totWanneer, datumTekst, losseDag, korteDag, zelfdeTijd } = await import('../src/features/quizbeheer/tijd.js');
+const {
+  tijdstip, inNederland, plusDagen, nieuweTijden, dagTekst, klokTekst, wanneer, totWanneer, datumTekst, losseDag, korteDag, zelfdeTijd
+} = await import('../src/features/quizbeheer/tijd.js');
 const K = await import('../src/features/quizbeheer/taken.js'), W = await import('../src/features/quizbeheer/woorden.js');
 const { VRAGEN, eindVan } = await import('../src/features/quiz/klok.js');
 
@@ -40,7 +42,11 @@ test('heen en terug, elk half uur van het jaar', () => {
 });
 
 test('wat geen dag of tijd is, is geen tijdstip', () => {
-  for (const [d, k] of [['2027-02-31', '20:00'], ['2027-13-01', '20:00'], ['', '20:00'], ['2027-01-20', ''], ['2027-01-20', '24:00'], ['2027-01-20', '20:60'], ['20-01-2027', '20:00'], [null, null], [undefined, '20:00']]) assert.ok(Number.isNaN(nl(d, k)), `${d} ${k}`);
+  const kan = [
+    ['2027-02-31', '20:00'], ['2027-13-01', '20:00'], ['', '20:00'], ['2027-01-20', ''], ['2027-01-20', '24:00'], ['2027-01-20', '20:60'],
+    ['20-01-2027', '20:00'], [null, null], [undefined, '20:00']
+  ];
+  for (const [d, k] of kan) assert.ok(Number.isNaN(nl(d, k)), `${d} ${k}`);
   assert.equal(plusDagen('2027-02-28', 1), '2027-03-01'); assert.equal(plusDagen('2027-01-01', -1), '2026-12-31');
   assert.equal(plusDagen('2027-03-27', 1), '2027-03-28', 'ook als de dag 23 uur duurt');
 });
@@ -72,7 +78,8 @@ test('verzetten: de uitslag de dag erna om 12.00, de groep dicht om 23.59, of al
 /** De week van maandag 18 januari 2027. */
 const week = (o = {}, maandag = '2027-01-18') => {
   const op = (n, tijd) => nl(plusDagen(maandag, n), tijd);
-  return { id: maandag, maandag, genre: 'horror', openOp: op(-1, '13:00'), dichtOp: op(-1, '23:59'), filmsOp: op(0, '12:00'), startOp: op(2, '20:00'), uitslagOp: op(3, '12:00'), sluitOp: op(3, '23:59'),
+  return { id: maandag, maandag, genre: 'horror', openOp: op(-1, '13:00'), dichtOp: op(-1, '23:59'), filmsOp: op(0, '12:00'), startOp: op(2, '20:00'),
+    uitslagOp: op(3, '12:00'), sluitOp: op(3, '23:59'),
     films: [], vragen: 0, bezet: 12, spelers: null, afgezegd: null, uitslag: false, prijs: null, ...o };
 };
 const zes = [1, 2, 3, 4, 5, 6], op = (dag, tijd) => nl(dag, tijd), wat = (...a) => K.takenVan(...a).map(t => t.wat + (t.laat ? '!' : ''));
@@ -89,7 +96,10 @@ test('de taken van een week, precies op de grens', () => {
   for (const afgezegd of ['zelf', 'overslaan', 'te-weinig', 'geen-vragen']) assert.deepEqual(wat(week({ afgezegd }), q.openOp), [], afgezegd);
 });
 
-const speler = (naam, plek, o) => ({ gebruikersnaam: naam, weergavenaam: naam, punten: 1000 - plek, goed: 9, ms: 1, plek, gespeeld: true, weg: 0, uitgesloten: false, geschorst: false, ...o });
+const DAG = 86_400_000;
+const speler = (naam, plek, o) => ({
+  gebruikersnaam: naam, weergavenaam: naam, punten: 1000 - plek, goed: 9, ms: 1, plek, gespeeld: true, weg: 0, uitgesloten: false, geschorst: false, ...o
+});
 const prijs = o => ({ id: 'p1', stand: 'invullen', plek: 1, tot: 0, dag: null, gebruikersnaam: 'sanne', weergavenaam: 'Sanne', berichten: [], ...o });
 /** Een hele week na de uitslag. o: week (kolommen), spelers, eerder (doorgegeven prijzen). */
 const uitslag = (p, o = {}) => ({
@@ -113,10 +123,19 @@ test('doorgeven: alleen als het mag, en aan de goede', () => {
   assert.deepEqual(naar(uitslag(prijs())), ['wacht', 'bo']); assert.deepEqual(naar(uitslag(prijs({ stand: 'ingevuld' }))), ['ingevuld', 'bo']);
   assert.deepEqual(naar(uitslag(prijs({ stand: 'voorbij' }))), ['ja', 'bo']);
   assert.deepEqual(naar(uitslag(prijs({ stand: 'gestuurd' }))), ['gestuurd', 'bo']);
-  assert.deepEqual(naar(uitslag(prijs({ stand: 'ingevuld' }), { spelers: [speler('sanne', null, { uitgesloten: true }), speler('bo', 1)] })), ['ja', 'bo'], 'de winnaar is uitgesloten');
-  assert.deepEqual(naar(uitslag(prijs({ gebruikersnaam: 'bo', stand: 'voorbij' }), { eerder: [prijs({ id: 'p0', stand: 'voorbij' })] })), ['ja', 'kim'], 'sanne had al een beurt');
+  const zonder = uitslag(prijs({ stand: 'ingevuld' }), { spelers: [speler('sanne', null, { uitgesloten: true }), speler('bo', 1)] });
+  assert.deepEqual(naar(zonder), ['ja', 'bo'], 'de winnaar is uitgesloten');
+  const tweede = uitslag(prijs({ gebruikersnaam: 'bo', stand: 'voorbij' }), { eerder: [prijs({ id: 'p0', stand: 'voorbij' })] });
+  assert.deepEqual(naar(tweede), ['ja', 'kim'], 'sanne had al een beurt');
   assert.deepEqual(naar(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1), speler('bo', 2, { punten: 0 })] })), ['niemand', undefined]);
   assert.deepEqual(naar(uitslag(null)), ['ja', 'sanne'], 'het account van de winnaar is weg');
+});
+
+test('waarom een week niet doorging: met het aantal aanmeldingen, zolang de server dat weet', () => {
+  const nu = op('2027-01-20', '10:00'), q = o => week({ afgezegd: 'te-weinig', ...o });
+  assert.deepEqual([0, 1, 3].map(bezet => W.redenVan(q({ bezet }), nu)), ['Niemand meldde zich aan.', 'Er was maar 1 aanmelding.', 'Er waren maar 3 aanmeldingen.']);
+  assert.equal(W.redenVan(q({ bezet: 0 }), q().sluitOp + 31 * DAG), 'Er waren te weinig aanmeldingen.', 'na een maand zijn ze gewist');
+  assert.equal(W.redenVan(q({ afgezegd: 'zelf' }), nu), 'Je hebt hem afgezegd.');
 });
 
 test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
@@ -126,19 +145,23 @@ test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
     return [kop, zin, W.kort(d.week, moment, d)];
   };
   const tot = op('2027-01-28', '23:59');
-  assert.deepEqual(zeg(uitslag(prijs({ tot }))), ['Sanne heeft gewonnen', 'Het invulkaartje staat open tot donderdag 23.59. Daarna kun je de kaartjes doorgeven.', 'Wacht op de winnaar']);
-  assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld', dag: '2027-01-30' }))), ['Koop de kaartjes', 'Vóór zaterdag 30 januari. Dan wil Sanne naar de film.', 'Kaartjes kopen']);
+  assert.deepEqual(zeg(uitslag(prijs({ tot }))),
+    ['Sanne heeft gewonnen', 'Het invulkaartje staat open tot donderdag 23.59. Daarna kun je de kaartjes doorgeven.', 'Wacht op de winnaar']);
+  assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld', dag: '2027-01-30' }))),
+    ['Koop de kaartjes', 'Vóór zaterdag 30 januari. Dan wil Sanne naar de film.', 'Kaartjes kopen']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }))), ['Koop de kaartjes', '', 'Kaartjes kopen'], 'geen dag: dan ook geen halve zin');
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }))), ['De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.', 'Kaartjes doorgeven']);
-  assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1)] })), ['Sanne reageerde niet op tijd', '', 'Winnaar reageerde niet'], 'er is niemand meer');
-  assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }), { spelers: [...eruit, speler('bo', 1)] })), ['De kaartjes kunnen naar de volgende', 'Sanne doet niet meer mee.', 'Kaartjes doorgeven']);
+  assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1)] })),
+    ['Sanne reageerde niet op tijd', '', 'Winnaar reageerde niet'], 'er is niemand meer');
+  assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }), { spelers: [...eruit, speler('bo', 1)] })),
+    ['De kaartjes kunnen naar de volgende', 'Sanne doet niet meer mee.', 'Kaartjes doorgeven']);
   assert.equal(zeg(uitslag(prijs({ stand: 'ingevuld' }), { spelers: eruit }))[0], 'Er is geen winnaar', 'uitgesloten, en er is niemand anders');
   assert.deepEqual(zeg(uitslag(null)), ['De kaartjes kunnen naar de volgende', 'De winnaar doet niet meer mee.', 'Kaartjes doorgeven'], 'zijn account is weg');
   assert.deepEqual(zeg(uitslag(null, { spelers: [] })), ['Er is geen winnaar', 'Niemand haalde punten.', 'Geen winnaar']);
 });
 
 test('een maand later zijn alle namen gewist: dan zegt het scherm niet dat er niemand won', () => {
-  const later = uitslag(null, { spelers: [] }), { sluitOp } = later.week, DAG = 86_400_000;
+  const later = uitslag(null, { spelers: [] }), { sluitOp } = later.week;
   assert.deepEqual([K.isGewist(later.week, sluitOp + 30 * DAG - 1), K.isGewist(later.week, sluitOp + 30 * DAG)], [false, true]);
   assert.deepEqual([W.standKop(later.week, sluitOp + 31 * DAG, later), W.kort(later.week, sluitOp + 31 * DAG)], [{ kop: 'De quiz is gespeeld', zin: '' }, 'Gespeeld']);
   const over = uitslag(prijs({ stand: 'gestuurd' }), { spelers: [] });
@@ -146,7 +169,8 @@ test('een maand later zijn alle namen gewist: dan zegt het scherm niet dat er ni
 });
 
 test('over alle weken: het dringendste eerst, en niets meer als de quiz uit staat', () => {
-  const nu = op('2027-01-22', '10:00'), deze = uitslag(prijs({ stand: 'ingevuld', dag: '2027-02-10' })), volgende = week({ bezet: 0 }, '2027-01-25'), daarna = week({ bezet: 0, films: zes }, '2027-02-01');
+  const nu = op('2027-01-22', '10:00'), deze = uitslag(prijs({ stand: 'ingevuld', dag: '2027-02-10' }));
+  const volgende = week({ bezet: 0 }, '2027-01-25'), daarna = week({ bezet: 0, films: zes }, '2027-02-01');
   const rij = (x, d) => K.alleTaken(x, nu, d).map(t => t.q.maandag.slice(5) + ' ' + t.wat), alles = { aan: true, weken: [deze.week, volgende, daarna] };
   assert.deepEqual(rij(alles, new Map([[deze.week.id, deze]])), ['01-25 films', '01-25 vragen', '02-01 vragen', '01-18 kopen'], 'de film is pas op 10 februari');
   assert.deepEqual(rij(alles), ['01-18 kopen', '01-25 films', '01-25 vragen', '02-01 vragen'], 'geen dag bekend: zo snel mogelijk');
@@ -168,7 +192,8 @@ test('een afgezegde week toch laten doorgaan', () => {
 });
 
 test('verzetten: welk moment kan', () => {
-  const q = week({ vragen: VRAGEN }), volgende = week({}, '2027-01-25'), weken = [q, volgende], nu = op('2027-01-19', '10:00'), k = (dag, tijd, o = {}) => K.keurStart(o.q || q, op(dag, tijd), { nu: o.nu ?? nu, weken: o.weken || weken });
+  const q = week({ vragen: VRAGEN }), volgende = week({}, '2027-01-25'), weken = [q, volgende], nu = op('2027-01-19', '10:00');
+  const k = (dag, tijd, o = {}) => K.keurStart(o.q || q, op(dag, tijd), { nu: o.nu ?? nu, weken: o.weken || weken });
   assert.equal(k('2027-01-21', '20:00'), ''); assert.equal(k('2027-01-20', '20:00'), 'zelfde'); assert.equal(k('2027-01-31', 'x'), 'leeg');
   assert.equal(k('2027-01-19', '09:00'), 'voorbij');
   assert.equal(k('2027-01-17', '20:00', { nu: q.openOp }), 'dicht'); assert.equal(k('2027-01-18', '11:00', { nu: q.openOp }), 'films');
@@ -179,7 +204,9 @@ test('verzetten: welk moment kan', () => {
   assert.equal(k('2027-01-19', '10:30', { q: { ...q, vragen: 3 } }), 'vragen', 'binnen een uur moeten ze er staan');
   assert.equal(k('2027-01-19', '11:30', { q: { ...q, vragen: 3 } }), '');
   assert.equal(k('2027-01-20', '20:00', { nu: op('2027-01-20', '21:00') }), 'voorbij', 'hetzelfde moment, maar dat is al geweest');
-  assert.deepEqual([K.magVerzetten(q, q.uitslagOp - 1), K.magVerzetten(q, q.uitslagOp), K.magAfzeggen(q, q.uitslagOp), K.magGenre(q, q.openOp - 1), K.magGenre(q, q.openOp), K.magSchrappen(q, q.startOp - 1), K.magSchrappen(q, q.startOp)], [true, false, false, true, false, false, true]);
+  assert.deepEqual([K.magVerzetten(q, q.uitslagOp - 1), K.magVerzetten(q, q.uitslagOp), K.magAfzeggen(q, q.uitslagOp)], [true, false, false]);
+  assert.deepEqual([K.magGenre(q, q.openOp - 1), K.magGenre(q, q.openOp)], [true, false]);
+  assert.deepEqual([K.magSchrappen(q, q.startOp - 1), K.magSchrappen(q, q.startOp)], [false, true]);
 });
 
 test('dezelfde grenzen als de database', async () => {

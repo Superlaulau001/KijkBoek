@@ -20,7 +20,8 @@ export const naamVan = p => esc(naamTekst(p));
 export const genreKop = q => esc(hoofd(genreNaam(q.genre)));
 /** 'Deze week', 'Volgende week', of 'Week van 1 februari'. */
 export function weekNaam(q, nu) {
-  const n = wekenVer(q.maandag, nu); return Math.abs(n) > 1 ? tk('week.van', { dag: korteDag(q.maandag) }) : tk('week.' + (n ? (n > 0 ? 'volgende' : 'vorige') : 'deze'));
+  const n = wekenVer(q.maandag, nu); if (Math.abs(n) > 1) return tk('week.van', { dag: korteDag(q.maandag) });
+  return tk('week.' + ['vorige', 'deze', 'volgende'][n + 1]);
 }
 
 // ---------- nog te doen ----------

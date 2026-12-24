@@ -11,7 +11,8 @@ import { maakProeven } from './quizbeheer-proeven.mjs';
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--'));
 const optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/quizbeheer.mjs http://localhost:5173/'); process.exit(1) }
-const alleen = optie('alleen').toLowerCase(), fotos = optie('foto'), taal = optie('taal', 'nl'), letters = +optie('letters', 100), maten = optie('maat', 'telefoon').split(',');
+const alleen = optie('alleen').toLowerCase(), fotos = optie('foto'), taal = optie('taal', 'nl'), letters = +optie('letters', 100);
+const maten = optie('maat', 'telefoon').split(',');
 if (fotos) mkdirSync(fotos, { recursive: true });
 const { opstelling, sluit } = await startChrome(url);
 setTimeout(() => { console.log('\nTOTALE TIMEOUT (150 s), gestopt.'); sluit().then(() => process.exit(1)) }, 150e3).unref();

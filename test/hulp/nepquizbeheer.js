@@ -34,7 +34,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   s.week = (maandag, o = {}) => {
     const w = {
       id: uuid('a'), maandag, genre: 'horror', films: [], vragen: [], open_op: ams(plus(maandag, -1), '13:00'), dicht_op: ams(plus(maandag, -1), '23:59'),
-      films_op: ams(maandag, '12:00'), start_op: ams(plus(maandag, 2), '20:00'), uitslag_op: ams(plus(maandag, 3), '12:00'), sluit_op: ams(plus(maandag, 3), '23:59'),
+      films_op: ams(maandag, '12:00'), start_op: ams(plus(maandag, 2), '20:00'),
+      uitslag_op: ams(plus(maandag, 3), '12:00'), sluit_op: ams(plus(maandag, 3), '23:59'),
       besloten: false, afgezegd_om: null, uitslag: false, spelers: null, deelnemers: [], prijzen: [], ...o
     };
     w.vragen = w.vragen.map((v, i) => ({ nr: i + 1, geschrapt: false, ...v })); s.weken.push(w); s.weken.sort((a, b) => klein(a.maandag, b.maandag)); return w;
@@ -65,9 +66,11 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   function geefPrijs(w, d, plek) {
     const p = {
       id: uuid('c'), wie: d.gebruikersnaam, toon: d.weergavenaam, plek, tot: ams(plus(vandaag(nu()), 7), '23:59'),
-      film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null, ingevuld_op: null, gestuurd_op: null, beelden: [], vervallen: false, berichten: [], op: nu(), gesprek: uuid('d')
+      film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null, ingevuld_op: null, gestuurd_op: null, beelden: [], vervallen: false,
+      berichten: [], op: nu(), gesprek: uuid('d')
     };
-    const begin = plek === 1 ? 'Gefeliciteerd, je hebt de filmquiz gewonnen! De' : 'Goed nieuws: de winnaar van de filmquiz kan de prijs niet aannemen. Daarom zijn de';
+    const begin = plek === 1 ? 'Gefeliciteerd, je hebt de filmquiz gewonnen! De'
+      : 'Goed nieuws: de winnaar van de filmquiz kan de prijs niet aannemen. Daarom zijn de';
     w.prijzen.unshift(p); s.mails.push(['gewonnen', d.gebruikersnaam]);
     zeg(p, `${begin} twee bioscoopkaartjes ${plek === 1 ? 'zijn ' : ''}voor jou. Vul hieronder in naar welke film je wilt.`, plek === 1 ? 'gewonnen' : 'doorgegeven');
   }

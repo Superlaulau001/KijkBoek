@@ -7,8 +7,9 @@ export const MAX = { vraag: 120, antwoord: 40, bron: 300 }, LETTERS = ['A', 'B',
 export const NIVEAUS = { makkelijk: 4, gemiddeld: 7, moeilijk: 4 };
 /** Lengte zoals de server hem telt: een emoji is één teken. */
 export const lengte = s => [...s].length;
+const ONZICHTBAAR = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 /** Tekst zoals de server hem bewaart: alle witruimte één spatie, en niets wat je niet ziet (dat komt mee bij plakken, en de server weigert het). */
-export const net = s => String(s ?? '').normalize('NFC').replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '').replace(/[\s\u0085\p{Cc}]+/gu, ' ').trim();
+export const net = s => String(s ?? '').normalize('NFC').replace(ONZICHTBAAR, '').replace(/[\s\u0085\p{Cc}]+/gu, ' ').trim();
 
 /** film = de titel zoals hij in de tekst stond, zolang we niet weten welke film dat is (filmId). goed: 1–4, of 0 als dat niet duidelijk was. */
 export const legeVraag = () => ({ vraag: '', antwoorden: ['', '', '', ''], goed: 1, filmId: null, film: '', bron: '', niveau: null });
@@ -58,7 +59,8 @@ export function lijstTips(vragen) {
   const titels = vragen.map(v => woorden(v.film));
   vragen.forEach((v, i) => {
     const eerder = vragen.slice(0, i).find(x => v.vraag && woorden(x.vraag) === woorden(v.vraag)); if (eerder) uit.push({ wat: 'zelfde', a: eerder.nr, b: v.nr });
-    const goed = woorden(v.antwoorden[v.goed - 1] || ''); if (goed.length < 7 || titels.includes(goed)) return;   // een kort woord of een filmtitel komt vanzelf vaker voor
+    // een kort woord of een filmtitel komt vanzelf vaker voor
+    const goed = woorden(v.antwoorden[v.goed - 1] || ''); if (goed.length < 7 || titels.includes(goed)) return;
     const elders = vragen.find(x => x !== v && woorden(x.vraag).includes(goed)); if (elders) uit.push({ wat: 'verklapt', a: v.nr, b: elders.nr });
   });
   return uit;

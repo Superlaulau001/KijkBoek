@@ -88,7 +88,8 @@ function doorDeel(d, heel) {
   if (kan === 'niemand' && (winnaarEruit(heel) || huidigePrijs(heel)?.stand === 'voorbij')) return `<p class="small">${tk('prijs.niemand')}</p>`;
   if (kan !== 'ja') return '';
   const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
-  return `<div class="acts">${zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' })}</div>${foutVan(d, 'zekerDoor')}`;
+  const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' });
+  return `<div class="acts">${knop}</div>${foutVan(d, 'zekerDoor')}`;
 }
 /** Wie de kaartjes eerder had, met zijn gesprek. */
 const eerderDeel = d => p => {

@@ -38,7 +38,8 @@ function standDeel(heel, kop, n) {
 }
 /** Venster 'qbSpelers': iedereen die meedoet. desc: {id}. */
 export function drawSpelers(d) {
-  const heel = heleWeek(d.id), q = weekVan(d.id), voor = !!q && nu() < q.startOp, kop = { titel: tk(voor ? 'rij.mensen' : q?.uitslag ? 'rij.uitslag' : 'voorlopig') };
+  const heel = heleWeek(d.id), q = weekVan(d.id), voor = !!q && nu() < q.startOp;
+  const kop = { titel: tk(voor ? 'rij.mensen' : q?.uitslag ? 'rij.uitslag' : 'voorlopig') };
   if (!heel) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   const lijst = heel.spelers.map(spelerRij(d.id, voor)).join('') || `<p class="nleeg">${tk(q?.uitslag ? 'speler.wegna' : 'speler.geen')}</p>`;
   openScherm({ ...kop, onder: tk(voor ? 'mensen' : 'spelers', { n: heel.spelers.length }) }, lijst, { smal: true });

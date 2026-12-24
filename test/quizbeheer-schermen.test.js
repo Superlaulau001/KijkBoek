@@ -3,7 +3,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, inlog, internet, klokOp, open, openWeek, rust, schoon, setSetting, staat, staatNiet, tekst, tikOp, topS,
+  L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, inlog, internet, klokOp, open, openWeek, rust, schoon, setSetting, staat,
+  staatNiet, tekst, tikOp, topS,
   typ, vergeetWie, vijftien
 } from './hulp/quizbeheerscherm.js';
 
@@ -29,7 +30,7 @@ test('elk scherm op elk moment van de week, in twee talen, zonder gaten in de te
   const soorten = [{}, { films: [], vragen: [] }, { speel: true }, { speel: true, vragen: vijftien().slice(0, 3) },
     ...['overslaan', 'zelf', 'te-weinig', 'geen-vragen'].map(afgezegd_om => ({ afgezegd_om }))];
   /** Alles wat je open kunt klappen staat open, en elke knop vraagt 'Tik nogmaals'. */
-  const alles = { vragenOpen: true, openen: true, zekerAf: true, zekerDoor: true, zekerOpen: true, zekerStuur: true, zekerWeg: true, zekerTijd: true, zekerPlak: true };
+  const alles = Object.fromEntries(['vragenOpen', 'openen', ...['Af', 'Door', 'Open', 'Stuur', 'Weg', 'Tijd', 'Plak'].map(x => 'zeker' + x)].map(k => [k, true]));
   const schermen = [['quizBeheer'], ['quizBeheer', { overslaan: true, oud: true }], ['quizWeek'], ['quizWeek', alles], ['qbFilms'], ['qbVragen'],
     ['qbVraag', { i: 0 }], ['qbVraag', { i: 14, ...alles }], ['qbPlak'], ['qbSpelers'], ['qbSpeler', { naam: 'sanne' }], ['qbSpeler', { naam: 'sanne', uit: true }],
     ['qbNakijk', { nr: 1 }], ['qbTijd', { dag: '2027-01-21', tijd: '20:00' }], ['qbTijd', { dag: '2027-01-21', tijd: '20:00', ...alles }]];
@@ -39,7 +40,8 @@ test('elk scherm op elk moment van de week, in twee talen, zonder gaten in de te
     for (const heel of [false, true]) {
       if (heel) await L.laadWeek(w.id);
       for (const [k, d] of schermen) {
-        await open(k, { id: w.id, ...d }); assert.doesNotMatch(tekst(), /null|quizbeheer\.|Invalid/, `${k} ${naam}`); assert.ok(tekst().trim(), `${k} is leeg, ${naam}`);
+        await open(k, { id: w.id, ...d }); assert.ok(tekst().trim(), `${k} is leeg, ${naam}`);
+        assert.doesNotMatch(tekst(), /null|quizbeheer\.|Invalid/, `${k} ${naam}`);
       }
     }
   }
@@ -102,7 +104,9 @@ test('het genre: zolang de groep dicht is, en een fout blijft staan als het intu
 test('verzetten: eerst waarom iets niet kan, dan wat er verandert, en dan pas doen', async () => {
   await zet('2027-01-18', '10:00'); await openWeek(w); await tikOp('qbTijd', w.id); assert.deepEqual([topS().dag, topS().tijd], ['2027-01-20', '20:00']);
   staat('Hij staat nu op woensdag om 20.00.');
-  const uit = el('#qb-tijduit'), kies = async (dag, uur) => { await typ('input', { id: 'qb-dag', value: dag }); await typ('input', { id: 'qb-uur', value: uur }); return tekst(uit.innerHTML) };
+  const kies = async (dag, uur) => {
+    await typ('input', { id: 'qb-dag', value: dag }); await typ('input', { id: 'qb-uur', value: uur }); return tekst(el('#qb-tijduit').innerHTML);
+  };
   assert.match(await kies('2027-01-17', '20:00'), /Dat moment is al geweest/); await druk('qbVerzet'); assert.equal(s.keren('quiz_verzet'), 0);
   assert.match(await kies('2027-01-24', '20:00'), /Dan zit de week van 25 januari in de weg/); assert.match(await kies('', ''), /Kies een dag en een tijd/);
   assert.match(await kies('2027-01-21', '20:30'), /De uitslag komt dan vrijdag om 12\.00, en de groep gaat om 23\.59 dicht\. De spelers krijgen geen bericht/);
@@ -120,6 +124,16 @@ test('een gemiste week op een nieuw moment: verzetten en doorgaan in één keer,
 });
 
 // ---------- na de quiz ----------
+test('de voorlopige stand: hoe het ging, ook als er niets goed was of iemand niet meetelt', async () => {
+  await zet('2027-01-20', '21:00', { speel: true }); const [sanne, bo, kim, tim, ali, lot] = w.deelnemers;
+  const goed = (d, n, ms) => d.antwoorden.forEach((a, i) => Object.assign(a, { raak: i < n, ms }));
+  goed(sanne, 12, 4000); goed(bo, 1, 2500); goed(kim, 0, 3000); bo.antwoorden[7].weg = true; [3, 4].forEach(i => { kim.antwoorden[i].weg = true });
+  tim.antwoorden = []; ali.geschorst = true; lot.reden = 'Speelde vals.'; await openWeek(w);
+  staat('1 Sanne 12 goed in 48,0 seconden', '2 Bo 1 goed in 2,5 seconden, 1 keer uit de app', '3 Kim Niets goed, 2 keer uit de app 0');
+  staat('Ali Geschorst, doet niet mee', 'Lot Uitgesloten', 'Tim Speelde niet mee');
+  setSetting('taal', 'en'); await openWeek(w); staat('12 right in 48.0 seconds', 'None right, left the app 2 times', '1 right in 2.5 seconds, left the app once');
+});
+
 test('nakijken: iemand uitsluiten met een reden, en weer terug', async () => {
   await zet('2027-01-20', '21:00', { speel: true }); await openWeek(w); staat('Kijk de quiz na', 'Voorlopige stand', 'Sanne');
   await tikOp('qbSpeler', w.id + '/sanne'); staat('Punten', 'Uit de app');
