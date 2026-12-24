@@ -1,10 +1,12 @@
 // Verzonnen standen voor de filmquiz. De voorbeeldweek van de app (src/features/quiz/demo) loopt altijd goed af: er is plaats, en niemand wordt geschorst. Met
 // deze standen staan ook een volle zaal, een afgezegde week of een naam van dertig tekens op de foto (breed-schermen.mjs) en in een proef (quiz-pagina.mjs).
-// De app weet hier niets van: alleen in deze Chrome komt er een laagje om de voorbeeldbron, dat de stand aanpast voordat een scherm hem krijgt.
+// De app weet hier niets van: alleen in deze Chrome komt er een laagje om de voorbeeldbron, dat de stand aanpast voordat een scherm hem krijgt. Dezelfde standen
+// gebruikt test/quiz-pagina-screen.test.js, zonder browser.
 const BRON = '/src/features/quiz/demo/bron.js';
 
-/** Dat laagje, op de plek van de voorbeeldbron: → javascript, of null als dit een ander bestand is. Het staat uit zolang er geen __quizNep is. */
-export const nepQuiz = adres => (new RegExp(BRON.replaceAll('.', '\\.') + '(\\?t=|$)').test(adres) ? `import * as D from '${BRON}?echt';export * from '${BRON}?echt';
+/** Dat laagje, op de plek van de voorbeeldbron: → javascript, of null als dit een ander bestand is. Het staat uit zolang er geen __quizNep is. bron = hoe dat
+ *  laagje de echte voorbeeldbron vindt. */
+export const nepQuiz = (adres, bron = BRON) => (new RegExp(BRON.replaceAll('.', '\\.') + '(\\?t=|$)').test(adres) ? `import * as D from '${bron}?echt';export * from '${bron}?echt';
 const nep=()=>globalThis.__quizNep;export const nu=()=>D.nu()+(nep()?.uur||0)*3600e3,stand=()=>nep()?nep().stand(D.stand(),nu()):D.stand();` : null);
 
 const LANG = 'filmliefhebber_uit_groningen_1', PUNTEN = { punten: 1486, goed: 12, van: 15 }, WINST = { punten: 1968, goed: 14, van: 15 };
@@ -50,5 +52,11 @@ export function zetQuiz(naam) {
   return `{const D=await import('${BRON}'),{META}=await import('/src/core/tmdb/meta.js'),P=await import('/src/core/gedeeld/profiel.js'),F=__kb.store.films;globalThis.__quizNep=null;D.vergeet();META.set(62,{...META.get(62),b:'/b-maan.webp'});META.set(694,{...META.get(694),b:'/b-hotel.webp'});
     F.__alle??=F.all.bind(F);F.all=${p.films ? `()=>F.__alle().filter(d=>d.logs.length&&!d.custom).slice(0,${p.films})` : 'F.__alle'};${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${keer};i++)D.volgendMoment();
     const p=${JSON.stringify(p)},pas=${pasAan};globalThis.__quizNep={uur:p.uur||0,stand:(s,nu)=>pas(s,nu,p)};(await import('/src/core/shell.js')).buildTab('sociaal')};`;
+}
+/** Hetzelfde zonder browser. D = de voorbeeldbron, met dat laagje erom. gezien = zoveel films zag je, als de stand daar niets over zegt. */
+export async function zetStand(naam, D, gezien = 312) {
+  const [keer, mee, p = {}] = STANDEN[naam]; globalThis.__quizNep = null; D.vergeet();
+  if (mee) await D.doeMee('demo-0', true); for (let i = 0; i < keer; i++) D.volgendMoment();
+  globalThis.__quizNep = { uur: p.uur || 0, stand: (s, nu) => pasAan(s, nu, { ...p, mij: { gezien: p.films || gezien, ...p.mij } }) };
 }
 export const QUIZSTANDEN = Object.keys(STANDEN);

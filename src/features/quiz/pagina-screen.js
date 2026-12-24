@@ -5,7 +5,7 @@ import { t } from '../../core/i18n/index.js';
 import { isNative } from '../../core/platform.js';
 import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
-import { titelVan } from '../../core/films.js';
+import { filmOf } from '../../core/films.js';
 import { afficheKnop } from '../film/parts.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from '../import/goud.js';
@@ -28,7 +28,7 @@ const zinnen = (l, soort = '') => l.map(r => `<p${soort && ` class="${soort}"`}>
 /** Wat er op het doek staat, per soort (pagina.js, doekVan). Heeft het gordijn geen kop, dan hangt het er omdat er niets klaarstaat. */
 const DOEK = {
   licht: p => doek(`<h2>${p.win}</h2><p>${p.doel}</p>`),
-  gordijn: ({ stand: s }) => doek(s.tot ? `<h2 class="qaftel">${s.kop} ${klokVak(s.tot)}</h2>` : `<h2>${s.kop || s.regels[0]}</h2>`, 'dicht'),
+  gordijn: ({ stand: s }) => doek(s.tot ? `<h2 class="qaftel">${s.kop} ${klokVak(s.tot)}</h2>` : `<h2>${s.kop || s.regels[0].replace(/\.$/, '')}</h2>`, 'dicht'),
   zwart: p => (p.stand.punten ? puntenDoek(p.q.punten) : doek(`<h2>${p.stand.kop}</h2>`, 'zwart')),
   winst: p => doek(`<h2>${p.prijs?.kop || tk('kaart.gewonnen')}</h2><p>${p.prijs?.regel || p.uitslag?.punten || ''}</p>`, 'qwinst'),
   lijst: p => `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}`
@@ -71,9 +71,9 @@ function herinnering(b) {
 }
 const regel = (tekst, act) => `<button class="qregel" data-act="${act}"><span>${tekst}</span>${svg('chev', 2)}</button>`;
 
-const films = l => `<h2>${tk('kop.films')}</h2><div class="qfilms">${l.map(id => afficheKnop(id, titelVan({ id }))).join('')}</div>`;
+const films = l => `<h2>${tk('kop.films')}</h2><div class="qfilms">${l.map(id => afficheKnop(id, filmOf(id).t)).join('')}</div>`;
 /** De week in drie kolommen: dag, tijd en wat. In het wit: waar we nu zijn, en de quiz zelf. Een schermlezer krijgt elke regel in één keer. */
-const dagRij = (r, i) => `<li${r.nu || i === 2 ? ' class="wit"' : ''}${r.nu ? ' aria-current="step"' : ''}><span class="vo">${r.dag} ${r.klok}, ${r.wat}</span>
+const dagRij = (r, i) => `<li${r.nu || i === 2 ? ' class="wit"' : ''}${r.nu ? ' aria-current="step"' : ''}><span class="vo">${r.voluit} ${r.klok}, ${r.wat}</span>
   <b aria-hidden="true">${r.dag}</b><p aria-hidden="true"><i>${r.klok}</i><span>${r.wat}</span></p></li>`;
 const week = l => `<h2 id="qweek">${tk('kop.week')}</h2>
   <ol class="qweek${l[0].nu ? ' tot' : ''}" role="list" aria-labelledby="qweek">${l.map(dagRij).join('')}</ol>`;
@@ -95,7 +95,8 @@ function delen(p, b, d) {
 }
 
 let zat = '', komt = 0;   // zat: de quiz waar je op je stoel zat toen de pagina voor het laatst werd getekend. komt: je hoofd komt nu omhoog
-const soortVan = p => (p.doek === 'lijst' ? 'lijst' : 'qzaal ' + p.doek) + (p.oefenen ? '' : ' druk');
+/** druk: de quiz is bezig, dus oefenen kan niet. kort en later zijn voor een groot scherm: er is geen week en geen uitslag, of je won een vorige quiz. */
+const soortVan = p => [p.doek === 'lijst' ? 'lijst' : 'qzaal ' + p.doek, !p.oefenen && 'druk', !p.week && !p.uitslag && 'kort', p.doek === 'winst' && !p.mee && 'later'].filter(Boolean).join(' ');
 /** d = {bezig, afmelden} (meedoen.js) */
 export function drawQuiz(d) {
   kijkMee();

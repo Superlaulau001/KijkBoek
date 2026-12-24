@@ -5,11 +5,12 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 
 const tk = (k, v) => t('quiz.pagina.' + k, v);
 
-/** Eén rij. Het cijfer, de naam en de punten zijn drie losse vakken, maar een schermlezer krijgt ze in één keer: '1, Zeynep, 1.932 punten'. */
+/** Eén rij. Het cijfer, de naam en de punten zijn drie losse vakken, maar een schermlezer krijgt ze in één keer: '1, Zeynep, 1.932 punten'. Is de naam
+ *  verborgen, dan staat dat er zacht: het is geen naam. */
 function rij(x) {
   const naam = esc(x.jij ? x.naam : maskeer(x.naam));
   return `<li${x.jij ? ' class="jij"' : ''}><span class="vo">${x.plek}, ${naam}, ${t('quiz.punten', { n: 2, p: x.punten })}</span>
-    <i aria-hidden="true">${x.plek}</i><b aria-hidden="true">${naam}</b><em aria-hidden="true">${x.punten}</em></li>`;
+    <i aria-hidden="true">${x.plek}</i><b aria-hidden="true"${x.jij || x.id ? '' : ' class="qnaamloos"'}>${naam}</b><em aria-hidden="true">${x.punten}</em></li>`;
 }
 /** De top 5. rustig: kleiner, voor een quiz die al voorbij is. */
 export const topVijf = (u, rustig = false) => `<ol class="qlijst${rustig ? ' rustig' : ''}" role="list">${u.top.map(rij).join('')}</ol>`;

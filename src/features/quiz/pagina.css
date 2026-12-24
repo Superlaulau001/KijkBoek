@@ -15,15 +15,18 @@
 .qpag { --qstoel: clamp(76px, 14.2vh, 120px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(20, auto) 1fr auto; margin: -14px calc(-1 * var(--zij)) 0; padding: 0 var(--zij); overflow-anchor: none; }   /* op zijn plek houden doet delen.js zelf, ook op iOS */
 .qpag > [hidden] { display: none; }
 .qpag :where(h2) { margin: 0; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; } .qpag :where(p) { margin: 0; }
-.qpag .btn:not(.pri) { background: var(--kleur-vlak-2); } .qpag .qscore { white-space: nowrap; }
+.qpag .btn:not(.pri) { background: var(--kleur-vlak-2); } .qpag .qscore { white-space: nowrap; } .qpag .vstand .btn { margin-top: 16px; color: var(--kleur-tekst); }
 
 /* Het doek: licht, een eind van de muur af. Met het gordijn ervoor, of zwart: over de volle breedte, net zo groot en op dezelfde plek als in de zaal zelf */
 .qpag > [data-deel="doek"] { padding-top: 24px; }
-.qpag .qdoek { min-height: 190px; gap: 10px; } .qpag .qdoek h2 { font-size: min(var(--tekst-2xl), 8.6vw); line-height: 1.14; letter-spacing: -.015em; } .qpag .qdoek p { line-height: 1.32; }
+.qpag .qdoek { min-height: 190px; gap: 10px; } .qpag .qdoek h2 { font-size: min(var(--tekst-2xl), 7.7vw); line-height: 1.14; letter-spacing: -.015em; }   /* zo blijft de prijs op drie regels, ook met grote letters */ .qpag .qdoek p { line-height: 1.32; }
 .qpag:is(.gordijn, .zwart) { --qhoog: min(56.25vw, 26vh); --qlicht: var(--qhoog); }
 .qpag:is(.gordijn, .zwart) > [data-deel="doek"] { margin: 0 calc(-1 * var(--zij)); padding: 0; }
 .qpag:is(.gordijn, .zwart) .qdoek { min-height: var(--qhoog); padding: 12px 20px; }
 .qpag .qdoek .qaftel { font-weight: 500; font-size: 1.25rem; line-height: 1.2; letter-spacing: 0; } .qaftel .qtot { display: block; min-height: 1.05em; font-weight: 600; font-size: min(7rem, 15vh, 30vw); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* Een heel smalle telefoon (of een gewone met 'Weergavezoom'): minder lucht, dan is de knop onder je stoel meteen te zien */
+@media (max-width: 350px) { .qpag.licht { --qstoel: 68px; } .qpag.licht > [data-deel="doek"] { padding-top: 16px; } .qpag.licht .qdoek { min-height: 0; padding: 14px 10px 16px; gap: 8px; } .qpag.licht > [data-deel="rij"] { padding-top: 54px; } }
 
 /* De voorste rij: loopt aan twee kanten door tot buiten beeld */
 .qpag > [data-deel="rij"] { overflow: hidden; margin: 0 calc(-1 * var(--zij)); padding: 62px 0 9px; }
@@ -34,15 +37,15 @@
 
 /* Hoe het ervoor staat, de knop, en wat eronder hoort */
 .qstand { margin-top: 15px; text-align: center; text-wrap: balance; } .qstand > * + * { margin-top: 4px; } .qstand.qlinks { text-align: left; text-wrap: wrap; }
-.qhoe { font-weight: 500; font-size: var(--tekst-lg); line-height: 1.3; } .qzacht, .qpag > [data-deel="onder"] { color: var(--kleur-tekst-zacht); } .qstand .qzacht { font-size: min(1em, 6.4vw); }   /* altijd op één regel: komt er iemand bij, dan verspringt er niets */
-.qstand > .qfilmzin { margin-top: 26px; font-weight: 600; font-size: 1.3125rem; line-height: 1.28; } .qstand > .qlijn { height: 4px; margin: 18px 0 12px; border-radius: 2px; background: var(--kleur-vlak-2); } .qlijn i { display: block; height: 100%; border-radius: inherit; background: var(--rang-1); }
+.qhoe { font-weight: 500; font-size: min(var(--tekst-lg), 5.6vw); line-height: 1.3; } .qzacht, .qpag > [data-deel="onder"] { color: var(--kleur-tekst-zacht); } .qstand .qzacht { font-size: min(1em, 6.4vw); }   /* het aantal stoelen past zo altijd op één regel: komt er iemand bij, dan verspringt er niets */
+.qstand > .qfilmzin { margin-top: 26px; font-weight: 600; font-size: min(1.3125rem, 6.4vw); line-height: 1.28; } .qstand > .qlijn { height: 4px; margin: 18px 0 12px; border-radius: 2px; background: var(--kleur-vlak-2); } .qlijn i { display: block; height: 100%; border-radius: inherit; background: var(--rang-1); }
 .qpag > [data-deel="knop"] { margin-top: 12px; } .qpag[aria-busy="true"] .btn.pri { opacity: .6; }
 .qpag > [data-deel="onder"] { margin-top: 9px; text-align: center; text-wrap: balance; } .qpag > [data-deel="onder"] .linkbtn { margin-top: 4px; padding: 10px 12px; color: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--kleur-rand); text-underline-offset: 4px; }
 .qpag .goudvak { margin-top: 22px; } .qpag > [data-deel="goud"]:not([hidden]) + [data-deel="onder"] { margin-top: 18px; }
 
 /* Daaronder: de films, de week, de uitleg */
 .qpag > :is([data-deel="films"], [data-deel="uitslag"], [data-deel="week"], [data-deel="uitleg"]) { margin-top: 34px; }
-.qfilms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.qfilms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; } .qfilms .aff > :is(.cijfer, .vo) { display: none; }   /* zonder jouw cijfer: het gaat erom welke films het zijn */
 /* Drie kolommen: dag, tijd (breder als er 'tot 23.59' staat) en wat. Past dat niet naast elkaar, op een smalle telefoon met grote letters, dan komt 'wat' onder de tijd */
 .qweek { --dag: 6.1rem; --uur: 4.1rem; margin: 6px 0 0; padding: 0; list-style: none; color: var(--kleur-tekst-zacht); } .qweek.tot { --uur: 5.4rem; } .qweek:lang(en) { --dag: 6.5rem; --uur: 5.3rem; } .qweek.tot:lang(en) { --uur: 7.8rem; }
 .qweek li { position: relative; display: flex; align-items: baseline; padding: 12px 0; line-height: 1.4; } .qweek li + li { border-top: 1px solid var(--kleur-lijn); } .qweek .wit { color: var(--kleur-tekst); font-weight: 500; }
@@ -64,7 +67,7 @@
    heeft daar zelf ook ruimte, en daar gaat hij doorheen */
 .qpag > [data-deel="balk"] { position: sticky; bottom: calc(-22px - var(--bot)); z-index: 4; grid-row: 22; margin: 34px calc(-1 * var(--zij)) calc(-22px - var(--bot)); }
 .lang:has(> .qpag .qdemo) { display: grid; min-height: calc(100% - 58px); }
-.qdemo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 6px var(--zij); border-top: 1px dashed var(--kleur-rand); background: var(--film-zwart); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.25; }
+.qdemo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 6px var(--zij); border-top: 1px dashed var(--kleur-rand); background: var(--film-zwart); color: var(--kleur-tekst-zacht); font-size: min(var(--tekst-sm), 4.6vw); line-height: 1.25; }
 .qdemo p { flex: 1 1 6.4em; } .qdemo button { flex: none; min-height: var(--knop); margin-left: auto; color: var(--kleur-tekst); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { .qkomt .licht .av, .qvink.wijs { animation: none; } .qschuif, .qschuif::after, .btn.qmeeja { transition: none; } }
