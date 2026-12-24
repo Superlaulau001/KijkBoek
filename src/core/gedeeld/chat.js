@@ -10,8 +10,8 @@ import { of, veilig as veiligMet } from './rpc.js';
 
 const VAN_SERVER = new Set(['niet-gevonden', 'jezelf', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'ongeldig']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
-/** Zoveel berichten per pagina (de server staat 1–100 toe). */
-export const PER_PAGINA = 50;
+/** Zoveel berichten per pagina, en zoveel als er iets in te halen valt (meer geeft de server niet). */
+export const PER_PAGINA = 50, MAX_PAGINA = 100;
 /** Zo lang mag een bericht zijn (keuze 6; de server controleert het ook). */
 export const MAX_TEKENS = 2000;
 

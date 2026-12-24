@@ -20,7 +20,8 @@ export const wijzig = () => bijWijziging();
 /**
  * Het gesprek in het geheugen (maakt een leeg als het er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen}
  * tot = tot welk volgnummer je alles van de server hebt. Je eigen net verstuurde bericht telt niet mee: daar kan er een van een ander vóór zitten.
- * sein = het laagste nummer waarvan een seintje kwam en dat je nog niet hebt. oud = de app was weg: ook wat er al stond opnieuw ophalen.
+ * sein = het laagste nummer waarvan een seintje kwam en dat je nog niet hebt. oud = de app was weg: ook wat er al stond opnieuw ophalen. op = wanneer dat voor
+ * het laatst gebeurde.
  * weg = berichten die niet verstuurd leken en die je weghaalde: id → moet dat nog op de server.
  * loopt = de ronde die nu ophaalt, nogEens = daarna nog één. rij = het versturen, na elkaar.
  * las = tot waar je las, gelezenGemeld = tot waar je dat doorgaf; gelezenWacht = tot waar dat mislukte en nog moet.
@@ -28,7 +29,7 @@ export const wijzig = () => bijWijziging();
 export function gesprek(id) {
   const s = stand();
   if (!s.g.has(id)) s.g.set(id, { id, berichten: [], geladen: false, laadt: false, loopt: null, nogEens: false, meer: false, laadtMeer: false, fout: null, info: null,
-    tot: 0, sein: 0, oud: false, weg: new Map(), rij: Promise.resolve(), las: 0, gelezenGemeld: 0, gelezenWacht: 0 });
+    tot: 0, sein: 0, oud: false, op: 0, weg: new Map(), rij: Promise.resolve(), las: 0, gelezenGemeld: 0, gelezenWacht: 0 });
   return s.g.get(id);
 }
 
@@ -40,6 +41,18 @@ export function voegToe(g, nieuw) {
   for (const b of nieuw) opId.set(b.id, g.weg.has(b.id) ? { ...b, tekst: '', filmId: null, verwijderd: true } : b);
   g.berichten = opVolgorde([...opId.values()]);
 }
+/**
+ * Wat de server na nummer na heeft, komt in de plaats van wat wij daar hadden: wat hij niet meer noemt, is weg. Wat nog verstuurd moet worden blijft, en ook wat van
+ * jou net aankwam: dat kon dit antwoord nog niet weten. Heeft de server minder dan wij, dan is hij teruggezet naar een backup, of verwijderde iemand zijn account.
+ * Dan geldt van alles alleen nog wat hij zegt, ook tot waar je las.
+ */
+export function vervang(g, rijen, na) {
+  const tot = hoogste(rijen, na), minder = tot < g.tot;
+  g.berichten = g.berichten.filter(b => b.volgnr == null || b.volgnr <= na || (b.vanMij && b.volgnr > tot && !minder));
+  voegToe(g, rijen); g.tot = tot; if (minder) Object.assign(g, { las: 0, gelezenGemeld: 0, nogEens: true });
+}
+/** Alles wat van de server kwam vergeten, zodat het opnieuw geladen wordt, ook als er nu nog iets onderweg is. Wat je nog niet verstuurde, blijft. */
+export const vergeetGeladen = g => Object.assign(g, { berichten: g.berichten.filter(b => b.volgnr == null), geladen: false, oud: true, nogEens: true, tot: 0, las: 0, gelezenGemeld: 0 });
 /** Het hoogste volgnummer in deze berichten, en minstens min. */
 export const hoogste = (berichten, min) => berichten.reduce((m, b) => Math.max(m, b.volgnr || 0), min);
 
