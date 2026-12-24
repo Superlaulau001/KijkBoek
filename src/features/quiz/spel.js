@@ -9,6 +9,8 @@ export const TIK = 100, NOG_EENS = 500;
 /** Zo lang (ms) mag het duren voordat iedereen de uitkomst ophaalt: niet allemaal op dezelfde tel. */
 export const SPREIDING = 1000;
 const NETWERK = new Set(['offline', 'server', 'onbekend']);   // nog eens proberen helpt
+/** Zo lang (ms) telt een tik nog niet nadat een vraag verschijnt. Zo snel leest niemand: dan was het nog een tik van de vraag ervoor, en je eerste antwoord telt. */
+export const TE_VROEG = 300;
 /** Zegt de server zo vaak achter elkaar dat het niet de goede tijd is, dan is de quiz verzet: dan halen we de tijden op, en vragen we het steeds minder vaak. */
 const ANDERS = 6, HOOGUIT = 5000;
 const KLAAR = new Set(['uitgesloten', 'afgezegd', 'niet-gevonden']);   // je speelt niet (meer) mee
@@ -24,7 +26,7 @@ const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: fal
  */
 export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtbaar = () => true, toeval = Math.random }) {
   const s = { deel: 'voor', nr: 1, aantal: aantalVan(quiz), totaal: 0, aantalGoed: 0, stop: null, ...LEEG };
-  let klok = 0, loopt = false, bezig = '', straks = 0, uitkomstOp = 0, mis = 0, ronde = 0;   // mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet is
+  let klok = 0, loopt = false, bezig = '', straks = 0, uitkomstOp = 0, getoond = 0, mis = 0, ronde = 0;   // getoond: sinds dan staat de vraag er. mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet is
 
   const nogBij = (nr, deel, r) => loopt && s.nr === nr && s.deel === deel && ronde === r;
   const wacht = ms => new Promise(r => setTimeout(r, ms));
@@ -44,7 +46,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     straks = bron.nu() + (mis < ANDERS ? TIK : Math.min(HOOGUIT, TIK * 2 ** (mis - ANDERS + 2)));   // eerst snel: vaak liep de klok alleen iets voor
   }
   const neemVraag = r => {
-    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden });
+    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden }); getoond = bron.nu();
     if (r.antwoord) Object.assign(s, r.antwoord, { vast: true });   // al beantwoord op een ander toestel, of net voor het herladen
   };
   const telling = r => Object.assign(s, { totaal: r.totaal, aantalGoed: r.aantalGoed });
@@ -94,8 +96,8 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
       const nr = s.deel === 'voor' || s.deel === 'na' ? 0 : s.nr - 1;
       if (nr) bron.uitkomst(nr).then(r => { if (r.ok && loopt && !s.uitkomst && !s.totaal) { telling(r); bij(s) } });
     },
-    /** Je antwoord. false = dat kan niet meer (al gekozen, of net te laat). */
-    kies(keuze) { if (!kanNog()) return false; s.keuze = keuze; bij(s); verstuur(s.nr, { keuze }); return true },
+    /** Je antwoord. false = dat telt niet (al gekozen, net te laat, of de vraag staat er pas net). */
+    kies(keuze) { if (!kanNog() || bron.nu() - getoond < TE_VROEG) return false; s.keuze = keuze; bij(s); verstuur(s.nr, { keuze }); return true },
     /** Je ging uit de app. Alleen als de vraag in beeld stond en je nog niets koos. */
     verborgen() { if (!kanNog()) return false; s.weg = true; bij(s); verstuur(s.nr, { weg: true }); return true },
     /** Terug in de app, of de stand is opnieuw opgehaald: meteen kijken waar we zijn. Is de quiz verzet, dan begint alles helemaal opnieuw. */

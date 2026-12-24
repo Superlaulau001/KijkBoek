@@ -1,5 +1,6 @@
 // De bioscoopzaal van de filmquiz van dichtbij: het doek, een stoel met armleuningen, en één rij. De quizpagina, het wachten, het spelen en de uitslag gebruiken
 // dezelfde delen, met dezelfde maten. Alleen html; de opmaak staat in zaal.css.
+import { fmtGetal, t } from '../../core/i18n/index.js';
 import { avatar } from '../../ui/avatar.js';
 import { ikPersoon } from '../vrienden/ik.js';
 
@@ -8,8 +9,12 @@ export const mijnHoofd = () => { const ik = ikPersoon(); return avatar(ik.naam, 
 /** Iemand in het donker, zonder letter: de server zegt hoeveel mensen er zijn, niet wie. */
 const IEMAND = '<span class="av m64" aria-hidden="true"></span>';
 
-/** Het doek. soort: '' = het licht is aan (donkere letters op licht), 'dicht' = het gordijn hangt ervoor, 'titels' = licht op donker, zoals een aftiteling. */
+/** Het doek. soort: '' = het licht is aan (donkere letters op licht), 'dicht' = het gordijn hangt ervoor, 'zwart' = de film is uit. Een gordijn dat beweegt:
+ *  .qgordijn in zaal.css. */
 export const doek = (binnen, soort = '') => `<div class="qdoek${soort ? ' ' + soort : ''}">${binnen}</div>`;
+/** Je punten op het zwarte doek, met een streepje per vraag: eerst de goede, dan de rest. */
+export const puntenDoek = ({ punten, goed, van }) => doek(`<h2 class="qscore">${t('quiz.punten', { n: punten, p: `<b>${fmtGetal(punten)}</b>` })}</h2>
+  <div class="qstreep" aria-hidden="true">${'<i></i>'.repeat(goed)}${'<i class="leeg"></i>'.repeat(Math.max(0, van - goed))}</div><p>${t('quiz.spel.goedVan', { n: goed, van })}</p>`, 'zwart');
 
 /** Een stoel van dichtbij. klasse: 'licht' = in het licht (van jou), 'uit' = in het donker. op = wat er op de leuning staat, hoofd = wie erop zit. */
 const stoel = (klasse, hoofd = '', op = '') => `<span class="qst ${klasse}">${hoofd}<i class="qrug"></i>${op}</span>`;

@@ -40,6 +40,19 @@ test('uit de app tijdens een vraag: die telt niet, en de volgende gewoon wel', a
   await o.door(3000); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(100); assert.equal(o.spel.verborgen(), false, 'al gekozen: dan mag je weg'); assert.equal(o.s.weg, false);
 });
 
+test('een tik op het moment dat de vraag verschijnt telt niet: dan was hij nog voor de vraag ervoor', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.s.vraag, 'Vraag 1');
+  assert.equal(o.spel.kies(2), false); assert.equal(o.s.keuze, null); await o.door(150); assert.equal(o.spel.kies(2), false);
+  await o.door(150); assert.equal(o.spel.kies(1), true); assert.equal(o.s.keuze, 1);
+  // komt de vraag later binnen, dan telt het vanaf dat moment
+  const p = opstelling({ stuk: { vraag: 'offline' } }); p.spel.begin(); await p.door(3000); delete p.stuk.vraag; await p.door(550); assert.equal(p.s.vraag, 'Vraag 1');
+  while (p.s.vraag && !p.spel.kies(1)) await p.door(50); assert.equal(p.s.keuze, 1);
+  assert.equal(opstelling().spel.verborgen(), false);
+});
+test('weg uit de app in dat eerste moment telt wel als weg', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.spel.verborgen(), true); assert.equal(o.s.weg, true);
+});
+
 test('een verborgen scherm haalt geen vraag op; terug in beeld wel, met de tijd die er nog is', async () => {
   let zien = false; const o = opstelling({ zicht: () => zien }); o.spel.begin(); await o.door(5000);
   assert.deepEqual([o.s.deel, o.s.vraag, o.log.length], ['vraag', null, 0]); assert.equal(o.spel.verborgen(), false, 'je zag hem nog niet');
@@ -65,7 +78,7 @@ test('internet weg bij het ophalen: hij probeert het door, en zegt dat het haper
 test('internet weg bij het versturen: opnieuw, tot het echt te laat is', async () => {
   const o = opstelling({ stuk: { antwoord: 'offline' } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(1000); assert.equal(o.s.vast, false);
   delete o.stuk.antwoord; await o.door(600); assert.equal(o.s.vast, true); assert.equal(o.s.mislukt, null);
-  o.stuk.antwoord = 'server'; await o.door(12_500); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(11_000); assert.equal(o.s.mislukt, 'server');
+  o.stuk.antwoord = 'server'; await o.door(12_900); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(11_000); assert.equal(o.s.mislukt, 'server');
 });
 test('te vroeg volgens de server (de klok loopt iets voor): meteen nog eens', async () => {
   const o = opstelling({ stuk: { vraag: 'te-vroeg' } }); o.spel.begin(); await o.door(1300); assert.equal(o.s.storing, false); delete o.stuk.vraag; await o.door(200); assert.equal(o.s.vraag, 'Vraag 1');

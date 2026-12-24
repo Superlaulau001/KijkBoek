@@ -139,6 +139,8 @@
   --zegel-papier: #E8ECF5; --zegel-inkt: #0A0E18; --zegel-inkt-zacht: #455270; --zegel-vlak: #C4CAD8; --zegel-waas: rgba(10, 14, 24, .965);
   /* de zaal van een groep, en het kleine zaaltje op een kaart: rode stoelen (het gesloten doek is ook rood) */
   --zaal-wand: #30426B; --zaal-stoel: #933D46; --zaal-stoel-dicht: #5C2E34; --zaal-stoel-aan: #BB535D; --zaal-tekst: #D2DBF0;
+  /* het gordijn van de filmquiz, dat ook de klok is: rustiger dan het gesloten doek van een groep, want er staat een groot cijfer op en het beweegt */
+  --gordijn: repeating-linear-gradient(90deg, var(--waas-0) 0, var(--waas-0) 5px, var(--waas-1) 22px, var(--waas-0) 36px, var(--waas-1) 50px, var(--waas-0) 66px, var(--waas-0) 70px) var(--zaal-stoel-dicht);
   /* een gouden stoel (features/import/goud.js): oud goud als satijn, met het licht op de leuning, boven de naam. Vlak geel is van jou, dit is een stof */
   --zaal-goud: #8B6120; --zaal-goud-dicht: #62471A; --zaal-goud-aan: #996B26; --goud-rand: #E2C78F; --goud-rand-zacht: rgba(226, 199, 143, .38);
   --goud-glans: radial-gradient(60% 13px at 38% 0, rgba(244, 217, 158, .74), rgba(244, 217, 158, 0)), linear-gradient(rgba(244, 217, 158, .5), rgba(244, 217, 158, .12) 8px, rgba(244, 217, 158, 0) 14px);

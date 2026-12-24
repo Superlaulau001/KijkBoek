@@ -4,11 +4,20 @@
 /* Het licht op de muur achter het doek. --qlicht = hoe hoog dat licht staat */
 .qzaal { background: radial-gradient(ellipse 92% 330px at 50% var(--qlicht, 130px), var(--zaal-wand), var(--waas-0)); }
 
-/* Het doek: aan, met het gordijn ervoor, of met een aftiteling */
+/* Het doek: aan, met het gordijn ervoor, of zwart */
 .qdoek { position: relative; isolation: isolate; display: grid; place-content: center; overflow: hidden; padding: 16px 18px 20px; background: radial-gradient(ellipse 85% 100% at 50% 42%, var(--kleur-papier) 30%, var(--zaal-tekst) 130%); color: var(--kleur-op-papier); text-align: center; text-wrap: balance; }
-.qdoek.titels { background: var(--kleur-achtergrond); color: var(--kleur-tekst); }
-.qdoek.dicht { background: var(--zaal-stoel-dicht); color: var(--kleur-tekst); }
-.qdoek.dicht::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: repeating-linear-gradient(90deg, var(--waas-0) 0, var(--waas-0) 5px, var(--kleur-achtergrond) 22px, var(--waas-0) 36px, var(--kleur-achtergrond) 50px, var(--waas-0) 66px, var(--waas-0) 70px); }
+.qdoek p { margin: 0; }
+.qdoek.zwart { background: var(--film-zwart); color: var(--kleur-tekst); }
+.qdoek.dicht { background: var(--gordijn); color: var(--kleur-tekst); }
+
+/* Je punten: groot en geel, met een streepje per vraag */
+.qscore { margin: 0; color: var(--kleur-jij); font-weight: 600; font-size: min(1.375rem, 26px); line-height: 1; white-space: nowrap; } .qscore b { font-weight: inherit; font-size: min(5.75rem, 13vh, 23vw); line-height: .95; letter-spacing: -.02em; }
+.qstreep { display: flex; gap: 4px; width: min(350px, 100%); margin: 14px auto 10px; } .qstreep i { flex: 1; height: 5px; background: var(--rang-1); } .qstreep .leeg { background: var(--kleur-vlak-2); }
+
+/* Het gordijn als het beweegt: twee helften die vanaf de zijkant uitrekken, zoals stof die uit zijn plooien komt. --dicht gaat van 0 (open) naar 1 (dicht).
+   Alleen transform beweegt. Zet het op het doek zelf (position: relative, overflow: hidden, isolation: isolate); wat er voor hangt krijgt z-index 2. */
+.qgordijn::before, .qgordijn::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 50.2%; transform: scaleX(var(--dicht, 1)); background: var(--gordijn); }
+.qgordijn::before { left: 0; transform-origin: left; } .qgordijn::after { right: 0; transform-origin: right; }
 
 /* Een stoel van dichtbij: dezelfde stof als in de zaal van een groep, met armleuningen. Alleen het licht verschilt: halfdonker = nog te kiezen,
    licht = van jou, uit = in het donker. Lagen, van achter naar voren: 0 de rug, 1 de armleuning, 3 en 4 dezelfde twee in het licht, 5 de letters. */
