@@ -267,3 +267,8 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - ~~Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.~~ Gedaan (`genreNaam` in `features/zoeken/filters.js`).
 - ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
 - Niet meer in gebruik, mag weg na akkoord van Laurens: de kleuren `--cijfer-*` in `tokens.css`. (`rating-color.js`, `filmcard.js`, `shelf.js` en de klassenfoto zijn weg sinds 24 december 2026.)
+
+## Makers op Ontdek zetten: later
+
+- Wat je invulde overleeft het afsluiten van de app niet. Bewust: een foto en naam van een ander horen niet op je toestel te blijven staan. Is het lastig, bewaar het dan tussendoor op de server zodra het vinkje en de naam er zijn.
+- Kies je een nieuwe foto en lukt het bewaren daarna nooit meer, dan blijft die foto in de bak staan. De functie `ontdek-opruimen` neemt hem niet mee: die ruimt alleen foto's op die ooit bij een maker hoorden.

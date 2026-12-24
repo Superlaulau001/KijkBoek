@@ -1,6 +1,21 @@
 # Plan: zelf makers op Ontdek zetten, in de app
 
-Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". Eerder: "dan wil ik dat de pagina heel makkelijk te maken is". Er is nog niets van gebouwd.
+Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". Eerder: "dan wil ik dat de pagina heel makkelijk te maken is". Laurens koos op 24 december uit de schetsen **A, één blad**: alles op één scherm, en wat meestal leeg blijft onder 'Meer'.
+
+## Stand (13.28)
+
+- [x] Migratie 33: elke geplaatste maker komt mee. Alleen lokaal getest, nog op geen enkel project.
+- [x] `core/gedeeld/makers.js`: ophalen, bewaren, foto's opsturen, plaatsen en weghalen. Valt een willekeurig verzoek weg, dan ziet niemand iets halfs en geeft opnieuw proberen niets dubbel.
+- [x] De schermen (`features/makers`), achter de vlag `makersBeheer` (uit). Browserproef: `tools/rooktest/makers.mjs`.
+- [x] De zin waarom de app je camera gebruikt (`tools/ios-native.mjs`).
+- [ ] Na ja van Laurens: migratie 33 op het testproject, daar proberen met verzonnen makers en opruimen; daarna het echte project.
+- [ ] Na ja van Laurens: `makersBeheer` aan. Hij probeert het op zijn iPhone, met een echte foto en met de camera.
+- [ ] Na ja van Laurens: `ontdekNieuw` aan. Doe dat pas als migratie 33 op het echte project staat.
+
+Goed om te weten:
+
+- **Van Ontdek halen of verwijderen.** Weghalen bewaart alles, maar de foto blijft te openen voor wie het adres kent. Trekt iemand de toestemming in, kies dan Verwijderen: dan gaan ook de foto's en de teksten weg.
+- **Wat je invult staat alleen in het geheugen** tot je op 'Bewaar voor later' of 'Zet op Ontdek' tikt. Een scherm wegvegen kan geen kwaad, de app afsluiten wel.
 
 ## Wat het wordt
 

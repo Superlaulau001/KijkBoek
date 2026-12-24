@@ -92,6 +92,15 @@ node tools/rooktest/bekend.mjs http://localhost:5173/     # ongeveer 20 seconden
 - De makers zijn hier verzonnen, met getekende gezichten (`BEKENDEN` in `nepfilms.mjs`). Er gaat niets naar TMDB, en er staat dus nooit een echte naam bij een getekend gezicht.
 - In alle andere proeven staat `ontdekBekend` uit. Dan zie je het verzonnen voorbeeld, met citaten en crewfoto's. Alleen `probeer.mjs` laat de regisseurs echt zien.
 
+### Zelf makers op Ontdek zetten
+
+`makers.mjs` loopt het hele beheerscherm door (`features/makers`, vlag `makersBeheer`): vinkje, foto kiezen, het vak over het gezicht slepen, plaatsen, wijzigen, weghalen en verwijderen. Hij gebruikt echte fotobestanden, ook een die gedraaid is opgeslagen zoals een iPhone dat doet, en laat het internet halverwege wegvallen. Doe dit na een wijziging in `features/makers`, `core/beeld.js` of `core/gedeeld/makers.js`.
+
+```sh
+node tools/rooktest/makers.mjs http://localhost:5173/                 # ongeveer 20 seconden; --deel=1/2 en --deel=2/2 naast elkaar kan ook
+node tools/rooktest/makers.mjs http://localhost:5173/ --foto=<map>    # zet elk scherm op de foto
+```
+
 ### Het titelbeeld van Ontdek
 
 Op een groot scherm staat de naam van de maker over een foto heen. `titelbeeld.mjs` meet op tien maten of de letters genoeg afsteken en of alles past: met het voorbeeld, en met het moeilijkste geval, een spierwitte foto met korte, lange en staartige namen en een te lang citaat. `toegankelijk.mjs` slaat zulke tekst over, want er ligt een plaatje onder. (Voor de knoppen in de foto bovenaan Profiel meet `breed-proef.mjs` het: `--alleen=profiel:`.) Doe dit na een wijziging in `foto.js` of `groot.css` van Ontdek, of in de kleuren van de foto (`--avond-…` en `--foto-…` in `tokens.css`).
