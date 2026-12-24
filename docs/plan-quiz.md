@@ -182,7 +182,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 - **Geen belasting over de prijs.** Kansspelbelasting begint pas als de prijzen van één quiz samen meer dan € 449 waard zijn.
 - **Apple** wil dat de spelregels in de app staan, met de zin dat Apple niets met de quiz te maken heeft. En de maker van de app moet de prijs zelf geven. Dat doe je. Komt het Apple-account op naam van je bedrijf, dan staat dat bedrijf in de spelregels als gever van de prijs.
 - **TMDB blijft gratis** zolang jij de kaartjes betaalt. Geeft een bioscoop of een merk ze, dan is het commercieel, en is er eerst een licentie nodig.
-- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. Ik schrijf die mail voor je.
+- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md).
 
 **Nieuwe persoonsgegevens.** Dit komt in `privacy.html`, in 'Mijn gegevens downloaden' en bij 'Account verwijderen'.
 
