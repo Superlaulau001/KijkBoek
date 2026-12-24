@@ -1,7 +1,7 @@
 // De stand van een quiz, hoe goed elke vraag gemaakt is, en één speler of één vraag van dichtbij. Alleen tekenen.
 import { openSheet } from '../../core/sheets.js';
 import { esc } from '../../core/format.js';
-import { locale } from '../../core/i18n/index.js';
+import { fmtGetal, locale } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
@@ -15,7 +15,7 @@ import { bronLink } from './vraag-screen.js';
 
 /** Zoveel spelers staan er in het scherm van de week. De rest staat in het venster met iedereen. */
 const EERSTE = { nakijken: 10, uitslag: 5 };
-const getal = n => n.toLocaleString(locale()), seconden = ms => (ms / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const seconden = ms => (ms / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // ---------- de spelers ----------
 /** 'Hoeveel goed, hoe snel, en hoe vaak uit de app' in één regel. De tijd telt alleen de goede antwoorden. */
@@ -28,7 +28,7 @@ function hoeGing(s) {
 const spelerRij = (id, voor) => s => {
   const uit = s.uitgesloten || s.geschorst, nr = voor ? '' : `<span class="qbnr">${s.plek ?? ''}</span>`, hoe = voor && !uit ? '' : `<small>${hoeGing(s)}</small>`;
   return `<button class="qbrij${uit ? ' uit' : ''}" ${attr('qb-speler', id + '/' + s.gebruikersnaam)}>${nr}<span class="qbwat"><b>${naamVan(s)}</b>${hoe}</span>
-    ${s.plek ? `<span class="qbhoe">${getal(s.punten)}</span>` : ''}${svg('chev', 2.2)}</button>`;
+    ${s.plek ? `<span class="qbhoe">${fmtGetal(s.punten)}</span>` : ''}${svg('chev', 2.2)}</button>`;
 };
 /** De eerste n spelers, met een knop naar iedereen. */
 function standDeel(heel, kop, n) {
@@ -48,12 +48,13 @@ export function drawSpelers(d) {
 // ---------- de vragen ----------
 /** Bijna niemand had hem goed: dan klopt er misschien iets niet aan de vraag. */
 const verdacht = v => !v.geschrapt && v.gespeeld >= 8 && v.goedDoor / v.gespeeld < .25;
-const vraagRij = q => v => {
-  const deel = v.gespeeld ? Math.round(100 * v.goedDoor / v.gespeeld) : 0, antwoord = v.geschrapt ? tk('vraag.geschrapt') : esc(v.antwoorden[v.goed - 1]);
-  return `<button class="qbrij qbna${v.geschrapt ? ' uit' : ''}" ${attr('qb-nakijk', q.id + '/' + v.nr)}><span class="qbnr">${v.nr}</span>
-    <span class="qbwat"><b>${esc(v.vraag)}</b><small>${antwoord}</small>${verdacht(v) ? `<small class="qblet">${tk('vraag.verdacht')}</small>` : ''}
-    <span class="qbdeel"><i style="--deel:${deel}%"></i><span>${tk('hadGoed', { n: v.goedDoor, max: v.gespeeld })}</span></span></span>${svg('chev', 2.2)}</button>`;
-};
+/** Hoeveel mensen een vraag goed hadden, als balk met de telling erachter. */
+const telling = v => (v.gespeeld
+  ? `<span class="qbdeel"><i style="--deel:${Math.round(100 * v.goedDoor / v.gespeeld)}%"></i><span>${tk('hadGoed', { n: v.goedDoor, max: v.gespeeld })}</span></span>`
+  : `<small>${tk('vraag.niemand')}</small>`);
+const vraagRij = q => v => `<button class="qbrij qbna${v.geschrapt ? ' uit' : ''}" ${attr('qb-nakijk', q.id + '/' + v.nr)}><span class="qbnr">${v.nr}</span>
+  <span class="qbwat"><b>${esc(v.vraag)}</b><small>${v.geschrapt ? tk('vraag.geschrapt') : esc(v.antwoorden[v.goed - 1])}</small>
+  ${verdacht(v) ? `<small class="qblet">${tk('vraag.verdacht')}</small>` : ''}${telling(v)}</span>${svg('chev', 2.2)}</button>`;
 /** Na de quiz, tot de uitslag: de voorlopige stand en alle vragen. */
 export function nakijkDeel(heel) {
   return standDeel(heel, tk('voorlopig'), EERSTE.nakijken) + sectieKop(tk('rij.vragen')) + heel.vragen.map(vraagRij(heel.week)).join('');
@@ -71,7 +72,7 @@ const SPELER_FOUT = { 'te-laat': 'speler.nietTerug', leeg: 'speler.leeg' };
 function cijfers(s) {
   if (!s.gespeeld) return [];
   return [
-    ...(s.plek ? [[tk('speler.plek'), s.plek]] : []), [hoofd(tk('punten')), getal(s.punten)], [tk('speler.goedKop'), s.goed],
+    ...(s.plek ? [[tk('speler.plek'), s.plek]] : []), [hoofd(tk('punten')), fmtGetal(s.punten)], [tk('speler.goedKop'), s.goed],
     [tk('speler.tijd'), tk('speler.sec', { s: seconden(s.ms) })], [tk('speler.wegKop'), tk('speler.keer', { n: s.weg })]
   ];
 }
@@ -101,6 +102,6 @@ export function drawNakijk(d) {
   const knop = magSchrappen(heel.week, nu()) ? knopTekst(d, tk(v.geschrapt ? 'vraag.terug' : 'vraag.schrap'), 'qbSchrap', '') : '';
   const uitleg = v.geschrapt ? tk('vraag.isGeschrapt') : knop ? tk('vraag.schrapUitleg') : '';
   openSheet(`<h3>${tk('vraag.kop', { n: v.nr })}</h3><p class="qbzin">${esc(v.vraag)}</p><ul class="qbantw">${v.antwoorden.map(antwoord).join('')}</ul>
-    <p class="small">${tk('vraag.door', { n: v.goedDoor, max: v.gespeeld })}</p>${bronLink(v.bron)}${foutRegel(d.fout)}
+    <p class="small">${v.gespeeld ? tk('vraag.door', { n: v.goedDoor, max: v.gespeeld }) : tk('vraag.niemand') + '.'}</p>${bronLink(v.bron)}${foutRegel(d.fout)}
     ${knop}${uitleg ? `<p class="small qbuitleg">${uitleg}</p>` : ''}`);
 }

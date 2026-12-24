@@ -17,7 +17,7 @@
   "stand": {
     "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is on", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
     "overgeslagen": "You are skipping this week", "nietDoor": "This quiz is off", "gewonnen": "{naam} won", "krijgt": "{naam} gets the tickets", "wacht": "Waiting for the winner", "tot": "The form is open until {tot}.", "daarna": "After that you can pass the tickets on.",
-    "gestuurd": "{naam} has the tickets", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "zonder": "There was no prize this week.", "verstuurd": "The tickets have been sent", "accountWeg": "The winner no longer has an account.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
+    "gestuurd": "{naam} has the tickets", "gestuurdOp": "Sent {wanneer}.", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "zonder": "There was no prize this week.", "verstuurd": "The tickets have been sent", "accountWeg": "The winner no longer has an account.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
   },
   "reden": { "te-weinig": "Too few people signed up.", "maar": { "one": "Only 1 person signed up.", "other": "Only {n} people signed up." }, "geen": "Nobody signed up.", "geen-vragen": "The 15 questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
   "kort": {
@@ -52,7 +52,7 @@
   "vraag": {
     "kop": "Question {n}", "vraag": "Question", "antwoorden": "Answers", "antwoord": "Answer {letter}", "goedIs": "Answer {letter} is the right one", "tik": "Tap the letter of the right answer. Every player sees their own order.", "isGoed": "This is the right answer.",
     "film": "Film", "geenFilm": "Choose a film", "niveau": "Level", "bron": "Source", "bronIs": "Source: {bron}", "open": "Open the source", "vorige": "Previous", "volgende": "Next", "weg": "Remove question", "wegZeker": "Tap again to remove it",
-    "wacht": "This question is not right yet. It is only on this device.", "nogNiet": "Not saved yet, but still on this device.", "vast": "The quiz has started. The questions are final.", "geschrapt": "Dropped", "verdacht": "Hardly anyone got this one. Is it correct?", "door": "{n} of {max} got it right.",
+    "wacht": "This question is not right yet. It is only on this device.", "nogNiet": "Not saved yet, but still on this device.", "vast": "The quiz has started. The questions are final.", "geschrapt": "Dropped", "verdacht": "Hardly anyone got this one. Is it correct?", "door": { "one": "1 of {max} got it right.", "other": "{n} of {max} got it right." }, "niemand": "Nobody answered",
     "schrap": "Drop question", "terug": "Count it after all", "schrapUitleg": "Then it counts for nobody. You can undo this until the result.", "isGeschrapt": "This question counts for nobody."
   },
   "niveau": { "makkelijk": "Easy", "gemiddeld": "Medium", "moeilijk": "Hard" },

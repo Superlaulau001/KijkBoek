@@ -17,7 +17,7 @@
   "stand": {
     "uit": "De quiz staat uit", "klaar": "Alles staat klaar", "nakijken": "Nakijken kan {dag} vanaf {klok}.", "bezig": "De quiz is bezig", "straks": "Vanaf {klok} kun je hem nakijken.", "gespeeld": "De quiz is gespeeld", "uitslag": "De uitslag komt {wanneer}.",
     "overgeslagen": "Je slaat deze week over", "nietDoor": "Deze quiz gaat niet door", "gewonnen": "{naam} heeft gewonnen", "krijgt": "{naam} krijgt de kaartjes", "wacht": "Wachten op de winnaar", "tot": "Het invulkaartje staat open tot {tot}.", "daarna": "Daarna kun je de kaartjes doorgeven.",
-    "gestuurd": "{naam} heeft de kaartjes", "stil": "{naam} reageerde niet op tijd", "geenWinnaar": "Er is geen winnaar", "geenPunten": "Niemand haalde punten.", "zonder": "Er viel deze week niets te winnen.", "verstuurd": "De kaartjes zijn verstuurd", "accountWeg": "De winnaar heeft geen account meer.", "geenWeek": "Er staat geen week klaar", "vanzelf": "Er komt vanzelf een nieuwe bij."
+    "gestuurd": "{naam} heeft de kaartjes", "gestuurdOp": "Verstuurd {wanneer}.", "stil": "{naam} reageerde niet op tijd", "geenWinnaar": "Er is geen winnaar", "geenPunten": "Niemand haalde punten.", "zonder": "Er viel deze week niets te winnen.", "verstuurd": "De kaartjes zijn verstuurd", "accountWeg": "De winnaar heeft geen account meer.", "geenWeek": "Er staat geen week klaar", "vanzelf": "Er komt vanzelf een nieuwe bij."
   },
   "reden": { "te-weinig": "Er waren te weinig aanmeldingen.", "maar": { "one": "Er was maar 1 aanmelding.", "other": "Er waren maar {n} aanmeldingen." }, "geen": "Niemand meldde zich aan.", "geen-vragen": "De 15 vragen stonden niet op tijd klaar.", "zelf": "Je hebt hem afgezegd.", "overslaan": "Je slaat deze week over." },
   "kort": {
@@ -52,7 +52,7 @@
   "vraag": {
     "kop": "Vraag {n}", "vraag": "Vraag", "antwoorden": "Antwoorden", "antwoord": "Antwoord {letter}", "goedIs": "Antwoord {letter} is het goede", "tik": "Tik op de letter van het goede antwoord. Elke speler ziet een eigen volgorde.", "isGoed": "Dit is het goede antwoord.",
     "film": "Film", "geenFilm": "Kies een film", "niveau": "Niveau", "bron": "Bron", "bronIs": "Bron: {bron}", "open": "Open de bron", "vorige": "Vorige", "volgende": "Volgende", "weg": "Vraag weghalen", "wegZeker": "Tik nogmaals om hem weg te halen",
-    "wacht": "Deze vraag klopt nog niet. Hij staat alleen op dit toestel.", "nogNiet": "Nog niet bewaard, wel op dit toestel.", "vast": "De quiz is begonnen. De vragen staan vast.", "geschrapt": "Geschrapt", "verdacht": "Bijna niemand had deze goed. Klopt hij wel?", "door": "{n} van {max} hadden hem goed.",
+    "wacht": "Deze vraag klopt nog niet. Hij staat alleen op dit toestel.", "nogNiet": "Nog niet bewaard, wel op dit toestel.", "vast": "De quiz is begonnen. De vragen staan vast.", "geschrapt": "Geschrapt", "verdacht": "Bijna niemand had deze goed. Klopt hij wel?", "door": { "one": "1 van {max} had hem goed.", "other": "{n} van {max} hadden hem goed." }, "niemand": "Niemand gaf antwoord",
     "schrap": "Vraag schrappen", "terug": "Toch laten meetellen", "schrapUitleg": "Dan telt hij voor niemand mee. Tot de uitslag kun je dat terugdraaien.", "isGeschrapt": "Deze vraag telt voor niemand mee."
   },
   "niveau": { "makkelijk": "Makkelijk", "gemiddeld": "Gemiddeld", "moeilijk": "Moeilijk" },

@@ -164,7 +164,7 @@ test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
     const [taak] = K.takenVan(d.week, moment, d), { kop, zin } = taak ? W.taakKop({ q: d.week, ...taak }, moment, d) : W.standKop(d.week, moment, d);
     return [kop, zin, W.kort(d.week, moment, d)];
   };
-  const tot = op('2027-01-28', '23:59');
+  const tot = op('2027-01-28', '23:59'), niemand = 'Er is niemand meer om de kaartjes aan te geven.';
   assert.deepEqual(zeg(uitslag(prijs({ tot }))),
     ['Sanne heeft gewonnen', 'Het invulkaartje staat open tot donderdag 23.59. Daarna kun je de kaartjes doorgeven.', 'Wacht op de winnaar']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld', dag: '2027-01-30' }))),
@@ -172,10 +172,12 @@ test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }))), ['Koop de kaartjes', '', 'Kaartjes kopen'], 'geen dag: dan ook geen halve zin');
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }))), ['De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.', 'Kaartjes doorgeven']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1)] })),
-    ['Sanne reageerde niet op tijd', '', 'Winnaar reageerde niet'], 'er is niemand meer');
+    ['Sanne reageerde niet op tijd', niemand, 'Winnaar reageerde niet']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [...eruit, speler('bo', 1)] })),
     ['De kaartjes kunnen naar de volgende', 'Sanne doet niet meer mee.', 'Kaartjes doorgeven']);
-  assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: eruit })), ['Er is geen winnaar', '', 'Geen winnaar'], 'uitgesloten, en er is niemand anders');
+  assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: eruit })), ['Er is geen winnaar', niemand, 'Geen winnaar'], 'uitgesloten');
+  assert.deepEqual(zeg(uitslag(prijs({ stand: 'gestuurd', gestuurdOp: op('2027-01-22', '09:05') }))),
+    ['Sanne heeft de kaartjes', 'Verstuurd vandaag om 9.05.', 'Kaartjes verstuurd']);
   assert.deepEqual(zeg(uitslag(null, { week: { prijs: { stand: 'voorbij', wacht: false } } })),
     ['De kaartjes kunnen naar de volgende', 'De winnaar doet niet meer mee.', 'Kaartjes doorgeven'], 'zijn account is weg');
   assert.deepEqual(zeg(uitslag(null)), ['De kaartjes zijn verstuurd', 'De winnaar heeft geen account meer.', 'Kaartjes verstuurd']);

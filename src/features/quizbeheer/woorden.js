@@ -61,10 +61,11 @@ function prijsKop(q, nu, d) {
         zin: tk('stand.tot', { tot: totWanneer(p.tot, nu) }) + (volgendeWinnaar(d) ? ' ' + tk('stand.daarna') : '')
       };
     case 'ingevuld': return { kop: tk('doe.kopen.kop'), zin: '' };
-    case 'gestuurd': return { kop: tk('stand.gestuurd', v), zin: p?.gestuurdOp ? hoofd(wanneer(p.gestuurdOp, nu)) : '' };
+    case 'gestuurd': return { kop: tk('stand.gestuurd', v), zin: p?.gestuurdOp ? tk('stand.gestuurdOp', { wanneer: wanneer(p.gestuurdOp, nu) }) : '' };
     case 'weg': return { kop: tk('stand.verstuurd'), zin: tk('stand.accountWeg') };
-    case 'door': case 'stil': return { kop: tk('stand.stil', v), zin: '' };
-    case 'eruit': return { kop: tk('stand.geenWinnaar'), zin: '' };
+    case 'door': return { kop: tk('stand.stil', v), zin: '' };
+    case 'stil': return { kop: tk('stand.stil', v), zin: tk('prijs.niemand') };
+    case 'eruit': return { kop: tk('stand.geenWinnaar'), zin: tk('prijs.niemand') };
     default: return { kop: tk('stand.geenWinnaar'), zin: d && !d.spelers.some(s => s.punten > 0) ? tk('stand.geenPunten') : '' };
   }
 }

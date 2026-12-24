@@ -88,9 +88,7 @@ function heropenDeel(d, p) {
   return `<div class="acts">${knop}</div>${foutVan(d, 'zekerOpen')}`;
 }
 function doorDeel(d, heel) {
-  const kan = prijsStand(heel.week, nu(), heel), v = volgendeWinnaar(heel);
-  if (kan === 'stil' || kan === 'eruit') return `<p class="small">${tk('prijs.niemand')}</p>`;
-  if (kan !== 'door') return '';
+  const v = volgendeWinnaar(heel); if (prijsStand(heel.week, nu(), heel) !== 'door') return '';
   const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
   const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' });
   return `<div class="acts">${knop}</div>${foutVan(d, 'zekerDoor')}`;

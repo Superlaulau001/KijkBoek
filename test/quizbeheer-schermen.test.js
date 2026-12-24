@@ -187,3 +187,16 @@ test('een foute vraag schrappen, en toch laten meetellen; na de uitslag niet mee
   assert.equal(w.vragen[2].geschrapt, false);
   klokOp('2027-01-21', '12:01'); await L.laadWeek(w.id); await open('qbNakijk', { id: w.id, nr: 3 }); assert.doesNotMatch(beeld(), /qbSchrap/);
 });
+
+test('een week ophalen lukt niet: wat we al weten staat er, met de reden en opnieuw', async () => {
+  await zet('2027-01-17', '10:00', { films: [101, 102, 103] }); s.stuk = () => 'voor'; await tikOp('qbWeek', w.id);
+  staat('De server reageert niet.', 'Opnieuw', 'Kies nog 2 films', '3 van 8'); s.stuk = null; await druk('qbLaad');
+  staatNiet('De server reageert niet.'); staat('Kies nog 2 films');
+});
+
+test('een vraag waar niemand antwoord op gaf: geen lege balk met 0 van 0', async () => {
+  await zet('2027-01-20', '21:00', { speel: true }); w.deelnemers.forEach(d => { d.antwoorden = d.antwoorden.filter(a => a.nr < 15) }); await openWeek(w);
+  staat('Voorbeeldvraag 14?', 'Niemand gaf antwoord'); staatNiet('0 van 0', 'NaN'); await tikOp('qbNakijk', w.id + '/15');
+  staat('Vraag 15', 'Niemand gaf antwoord.', 'Vraag schrappen'); staatNiet('0 van 0');
+  w.deelnemers.forEach((d, i) => d.antwoorden.forEach(a => { a.raak = !i })); await L.laadWeek(w.id); await open('qbNakijk', { id: w.id, nr: 1 }); staat('had hem goed.');
+});
