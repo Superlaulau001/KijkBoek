@@ -1,5 +1,5 @@
-// Importeren vanaf de quizpagina (data-act="lbStart"): eerst de uitleg, dan de voortgang in hetzelfde kleine venster, en na 'Klaar' of een fout sta je weer
-// op de pagina waar je vandaan kwam. Vanuit Instellingen begint een nieuw venster, en sluit 'Klaar' alles. Nep-fetch, geen netwerk; verzonnen films.
+// Importeren vanaf de quizpagina (data-act="lbStart") en vanuit Instellingen: alles in één klein venster over die pagina, en na 'Klaar' sta je daar weer. Een
+// bestand waar niets in staat: het venster zegt waarom, en je kunt meteen een ander kiezen. Nep-fetch, geen netwerk; verzonnen films.
 import './hulp/browser.js';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,8 @@ import { nepServer } from './hulp/nepserver.js';
 import { mem } from './hulp/browser.js';
 
 Object.assign(globalThis, { screen: { width: 390, height: 844 }, window: globalThis, addEventListener() {}, innerWidth: 390, innerHeight: 844 });
-const el = s => document.querySelector(s); let kies = null; el('#lbfile').addEventListener = (soort, fn) => { kies = fn }; el('#lbfile').click = () => {}; el('#sheet').hidden = true;
+const el = s => document.querySelector(s); let kies = null, kiezers = 0; el('#lbfile').addEventListener = (soort, fn) => { kies = fn }; el('#lbfile').click = () => { kiezers++ }; el('#sheet').hidden = true;
+const luister = []; document.addEventListener = (soort, fn) => { luister.push([soort, fn]) }; const gebeurt = soort => luister.forEach(([s, fn]) => { if (s === soort) fn({ target: {} }) });
 globalThis.matchMedia = vraag => ({ matches: /reduced-motion/.test(vraag) });   // een venster is dan meteen weg
 // een klein venster legt de pagina eronder opzij in een tweede vak en haalt haar daarna terug (core/sheets.js, wissel): wat verhuist, is weg waar het stond
 const bak = e => {
@@ -20,34 +21,45 @@ const { flags } = await import('../src/flags.js'); Object.assign(flags, { accoun
 mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) } });
-let houd = null, los = () => {};   // na wachtServer() antwoordt TMDB pas na los()
-const wachtServer = () => { houd = new Promise(r => { los = r }) };
+let houd = null, los = () => {}, storing = false;   // na wachtServer() antwoordt TMDB pas na los(); 'Nergens …' kent TMDB niet
+const wachtServer = () => { houd = new Promise(r => { los = r }) }, raak = q => (q.startsWith('Nergens') ? [] : [{ id: +q.slice(5), title: q, release_date: '1999-05-05', poster_path: '/p.jpg' }]);
 globalThis.fetch = async (url, opt = {}) => {
-  await houd; const { verzoeken = [] } = JSON.parse(opt.body || '{}');
-  return new Response(JSON.stringify({ antwoorden: verzoeken.map(v => (v.params.query ? { status: 200, at: Date.now(), data: { page: 1, results: [{ id: +v.params.query.slice(5), title: v.params.query, release_date: '1999-05-05', poster_path: '/p.jpg' }] } } : { status: 404, at: Date.now(), data: {} })) }), { status: 200 });
+  await houd; if (storing) return new Response('{"fout":"druk"}', { status: 503 });
+  return new Response(JSON.stringify({ antwoorden: JSON.parse(opt.body || '{"verzoeken":[]}').verzoeken.map(v => (v.params.query ? { status: 200, at: Date.now(), data: { page: 1, results: raak(v.params.query) } } : { status: 404, at: Date.now(), data: {} })) }), { status: 200 });
 };
 const { store } = await import('../src/core/store/index.js'); await store.init(); await store.wisselNaar('acc-1');
 await (async () => { const stop = store.koppelSync(nepServer({ user_id: 'acc-1' })); await store.syncNu(); await stop() })();   // één keer opgehaald, zoals na het inloggen: daarop wacht een import
 const V = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch } = await import('../src/core/actions.js'), { t } = await import('../src/core/i18n/index.js');
-await import('../src/features/import/index.js');
+await import('../src/features/import/index.js'); const { lbDeel } = await import('../src/features/import/screen.js'), { IMPORT } = await import('../src/features/import/logic.js'), { VINGER } = await import('../src/core/vinger.js');
+Object.assign(IMPORT, { wacht: 1, pogingen: 2 }); VINGER.na = 5;
 for (const k of ['quizpagina', 'instellingen']) registerSheet(k, () => V.openSheet(`<h1>${k}</h1>`, { kaal: true, tabs: true }));
 let paginas = 0; V.registerSheetRefresh('quizpagina', () => { paginas++ });
 
 const rij = () => V.stapel().map(d => d.k), kop = () => el('#panel').innerHTML.match(/<h[13][^>]*>([^<]*)/)?.[1], staat = (...a) => el('#panel').innerHTML.includes(t(...a)), stoel = () => /class="zst goud"/.test(el('#panel').innerHTML), wacht = ms => new Promise(r => setTimeout(r, ms));
 const tot = async f => { for (let i = 0; i < 400 && !f(); i++) await wacht(5); assert.ok(f(), String(f)) };
 const bestand = tekst => kies({ target: { files: [{ name: 'diary.csv', type: 'text/csv', text: async () => tekst }] } });
-const dagboek = n => 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n' + Array.from({ length: n }, (_, i) => `2024-01-01,Film ${i + 1},1999,,4,,,2024-02-01`).join('\n');
-afterEach(() => los());   // ook na een fout: anders blijft de import wachten
+const regel = titel => `2024-01-01,${titel},1999,,4,,,2024-02-01`, dagboek = (n, naam = '') => ['Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date', ...Array.from({ length: n }, (_, i) => regel(`Film ${naam}${i + 1}`))].join('\n');
+const film = id => ({ key: 'm' + id, id, t: 'F' + id, custom: false, rating: null, watch: false, logs: [{ d: '2024-01-01', r: null, rev: '', at: id }] });
+afterEach(() => { los(); storing = false; V.houdVast(false); gebeurt('pointerup') });   // ook na een fout: anders blijft de import wachten
 beforeEach(async () => { houd = null; V.closeSheet(); await wacht(5); await store.wisAlles(); el('#toast').textContent = ''; V.show({ k: 'quizpagina' }) });
 
 test('twee keer snel tikken geeft één venster, en sluiten laat de quizpagina staan', () => {
-  dispatch('lbStart'); dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lbStart']); assert.ok(stoel() && staat('import.goud', { n: 50 }));
-  V.sluit(); assert.deepEqual(rij(), ['quizpagina']);
+  dispatch('lbStart'); dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lbStart']); assert.ok(staat('import.uitleg'));
+  assert.ok(!stoel() && !staat('import.goud', { n: 50 }), 'de stoel en de belofte staan al op de quizpagina, vlak naast de knop'); V.sluit(); assert.deepEqual(rij(), ['quizpagina']);
 });
 
-test('een bestand waar niets in staat: een melding, en je bent weer op de quizpagina (eerst ging alles dicht)', async () => {
-  dispatch('lbStart'); bestand('a,b\n1,2'); await tot(() => rij().length === 1);
-  assert.deepEqual(rij(), ['quizpagina']); assert.equal(kop(), 'quizpagina'); assert.ok(el('#toast').textContent);
+for (const [vanaf, open] of [['de quizpagina', () => dispatch('lbStart')], ['Instellingen', () => V.show({ k: 'instellingen' }, { fresh: true })]]) {
+  test(`vanaf ${vanaf}, een bestand waar niets in staat: het venster zegt waarom, en je kunt meteen een ander kiezen (eerst was het weg, met alleen een melding)`, async () => {
+    open(); const onder = rij()[0]; bestand('a,b\n1,2'); await tot(() => staat('import.geenGegevens')); assert.deepEqual(rij(), [onder, 'lb']);
+    assert.ok(staat('import.uitleg') && /role="alert"/.test(el('#panel').innerHTML) && /data-act="lbimport"/.test(el('#panel').innerHTML)); assert.equal(el('#toast').textContent, '', 'het staat er al');
+    bestand(dagboek(3)); assert.ok(!staat('import.geenGegevens')); await tot(() => staat('import.klaarTitel')); assert.deepEqual(rij(), [onder, 'lb']); V.sluit(); assert.deepEqual(rij(), [onder], 'terug waar je was');
+  });
+}
+
+test('bewaren mislukt: ook dat staat in het venster, en wat er al in stond komt er bij het tweede bestand niet dubbel in', async t => {
+  t.mock.method(console, 'warn', () => {}); const stuk = t.mock.method(store.films, 'putMany', async () => { throw new Error('opslag vol') });
+  dispatch('lbStart'); bestand(dagboek(3)); await tot(() => staat('import.mislukt')); stuk.mock.restore();
+  bestand(dagboek(3)); await tot(() => staat('import.klaarTitel')); assert.deepEqual(store.films.all().map(d => d.logs.length), [1, 1, 1]);
 });
 
 test('importeren gaat verder in hetzelfde venster; na Klaar sta je weer op de quizpagina', async () => {
@@ -57,17 +69,50 @@ test('importeren gaat verder in hetzelfde venster; na Klaar sta je weer op de qu
 });
 
 test('dicht terwijl hij nog loopt: lbStart laat dan de voortgang zien, en aan het eind zegt een melding dat je een gouden stoel hebt', async () => {
-  wachtServer(); dispatch('lbStart'); bestand(dagboek(51).replace(/Film (\d+)/g, 'Film 9$1')); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
-  V.sluit(); assert.deepEqual(rij(), ['quizpagina']); dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lb'], 'geen tweede import'); V.sluit();
+  wachtServer(); dispatch('lbStart'); bestand(dagboek(51, 9)); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
+  V.sluit(); assert.deepEqual(rij(), ['quizpagina']); dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lb'], 'geen tweede import');
+  V.sluit(); kiezers = 0; dispatch('lbimport'); assert.deepEqual([rij(), kiezers], [['quizpagina', 'lb'], 0], 'ook de knop in Instellingen: anders koos je een bestand voor niets'); V.sluit();
   const eerst = paginas; los(); await tot(() => el('#toast').textContent === t('import.geimporteerdGoud', { n: 51 })); assert.deepEqual(rij(), ['quizpagina']); assert.ok(paginas > eerst, 'de quizpagina laat je nieuwe films zien');
 });
 
-test('vanuit Instellingen: een nieuw venster, en daarna is alles dicht', async () => {
-  V.show({ k: 'instellingen' }, { fresh: true }); bestand(dagboek(3)); await tot(() => rij().at(-1) === 'lb'); assert.deepEqual(rij(), ['lb']);
-  await tot(() => staat('import.goudTeWeinig', { n: 3, min: 50 })); assert.ok(!stoel()); V.sluit(); assert.deepEqual(rij(), []);
+/** Je vinger ligt op het venster en trekt het omlaag, terwijl de import klaar komt. → de html van net daarvoor */
+async function halverwege(titels) {
+  wachtServer(); dispatch('lbStart'); bestand(titels); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
+  gebeurt('pointerdown'); V.houdVast(true); const was = el('#panel').firstChild; los(); await tot(() => store.films.all().length === 3); await wacht(20); return was;
+}
+test('klaar terwijl je het venster net wegveegt: het wordt niet onder je vinger vervangen (dan bleef het hangen), en daarna zegt een melding het', async () => {
+  const was = await halverwege(dagboek(3, 7)); assert.equal(el('#panel').firstChild, was); assert.equal(el('#toast').textContent, '');
+  V.sluit(); V.houdVast(false); gebeurt('pointerup'); await tot(() => el('#toast').textContent === t('import.geimporteerd', { n: 3 })); assert.deepEqual(rij(), ['quizpagina']);
+});
+test('laat je het los en veert het terug, dan staat het eind er; ook als je het langer vasthield dan de app wacht', async t => {
+  const hooguit = VINGER.hooguit; VINGER.hooguit = 10; t.after(() => { VINGER.hooguit = hooguit });
+  const was = await halverwege(dagboek(3, 6)); assert.equal(el('#panel').firstChild, was); V.houdVast(false); gebeurt('pointerup'); await tot(() => staat('import.klaarTitel')); assert.deepEqual(rij(), ['quizpagina', 'lb']);
+});
+
+test('tijdens het importeren komen er filmgegevens binnen: het venster blijft staan zoals het is (anders las VoiceOver steeds opnieuw de titel)', async () => {
+  wachtServer(); dispatch('lbStart'); bestand(dagboek(4, 5)); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
+  const was = el('#panel').firstChild; V.refreshSheet(); assert.equal(el('#panel').firstChild, was); los(); await tot(() => staat('import.klaarTitel'));
+});
+
+test('op pauze, venster dicht, en dan weer op de knop: de pauze staat er, en hij maakt het af', async () => {
+  dispatch('lbStart'); storing = true; bestand(dagboek(52, 4)); await tot(() => staat('import.pauzeTitel')); V.sluit(); assert.deepEqual(rij(), ['quizpagina']);
+  dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lb']); assert.ok(staat('import.pauzeTitel')); storing = false;
+  dispatch('lbverder'); dispatch('lbverder'); await tot(() => staat('import.klaarTitel')); assert.ok(staat('import.goudGelukt')); assert.equal(store.films.all().length, 52);
+});
+
+test('te weinig voor een stoel: het getal is dat van de herkende films, niet van alle films in het bestand', async () => {
+  V.show({ k: 'instellingen' }, { fresh: true }); bestand([dagboek(30), ...Array.from({ length: 5 }, (_, i) => regel('Nergens ' + i))].join('\n')); await tot(() => staat('import.klaarTitel'));
+  assert.ok(staat('import.goudTeWeinig', { n: 30, min: 50 }) && !stoel()); V.sluit(); assert.deepEqual(rij(), ['instellingen']);
+});
+
+test('in Instellingen staat wat je krijgt; met genoeg films ook dat een oud bestand telt (dat zegt het venster dan ook); met de stoel niets', async () => {
+  const zegt = html => [t('import.goud', { n: 50 }), t('import.goudEerder')].map(z => html.includes(z)), venster = () => { dispatch('lbStart'); const uit = zegt(el('#panel').innerHTML); V.sluit(); return uit };
+  assert.deepEqual(zegt(lbDeel()), [true, false]); await store.films.putMany(Array.from({ length: 50 }, (_, i) => film(i + 1))); assert.deepEqual([zegt(lbDeel()), venster()], [[true, true], [true, true]]);
+  flags.goud = false; assert.deepEqual([zegt(lbDeel()), venster()], [[false, false], [false, false]]); flags.goud = true;
+  await store.prefs.set('import', { films: 60, op: '2026-12-25T10:00:00.000Z' }); assert.deepEqual([zegt(lbDeel()), venster()], [[false, false], [false, false]]);
 });
 
 test('alles gewist terwijl er een import loopt: dan gaat ook de pagina eronder dicht', async () => {
-  wachtServer(); dispatch('lbStart'); bestand(dagboek(4).replace(/Film (\d+)/g, 'Film 8$1')); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
+  wachtServer(); dispatch('lbStart'); bestand(dagboek(4, 8)); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
   await store.wisAlles(); assert.deepEqual(rij(), []); los(); await wacht(50); assert.equal(store.films.all().length, 0);
 });
