@@ -12,7 +12,7 @@ import { menuBij, kanWeer } from './gezien.js';
 import { sterrenInvoer } from './kijkbeurten.js';
 import { paintStars } from './stars.js';
 import { naarVriendKan } from './delen.js';
-import { knopAchter } from './knop.js';
+import { werkAchterBij } from './screen.js';
 
 /** De regel onder de sterren: over welke kijkbeurt het gaat, of wat er gebeurt als je nog een keer op 'Gezien' tikt. */
 function zegVan({ log, d, confirm }) {
@@ -47,6 +47,6 @@ export function werkMenuBij(c, weg = false) {
   for (const [act, ja] of Object.entries(aan(c))) $(`[data-act="${act}"]`, m).setAttribute('aria-pressed', ja);
   const zeg = zegVan(c), stem = $('#fmstem', m), hoor = weg ? t('film.kijkbeurtWeg') : c.log && !c.rt ? `${zeg}. ${t('film.hoeveelSterren')}` : zeg; if (stem.textContent !== hoor) stem.textContent = hoor;
   if (c.log) { paintStars(c.rt); $('.fmster .fmzeg', m).textContent = zeg }   // anders schuiven ze net weg: dan blijft staan wat er stond
-  zetHtml($('.fmrijen', m), rijenHtml(c)); knopAchter(c.d);
+  zetHtml($('.fmrijen', m), rijenHtml(c)); werkAchterBij(c.d);
   vergeetHtml($('#panel'));   // er is los in gewijzigd, dus een volgende keer tekenen vervangt alles
 }

@@ -1,4 +1,4 @@
-// Wat de knoppen in het menu van een film doen (menu.js). Het menu blijft open staan; de pagina eronder werkt zich bij zodra het dichtgaat.
+// Wat de knoppen in het menu van een film doen (menu.js). Het menu blijft open staan; de ronde knop en je kijkbeurten eronder doen meteen mee (werkAchterBij).
 import { $, focusKnop } from '../../core/dom.js';
 import { registerActions, zeker } from '../../core/actions.js';
 import { show, sluit, belowTop } from '../../core/sheets.js';

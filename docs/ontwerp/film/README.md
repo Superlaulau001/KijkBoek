@@ -46,7 +46,7 @@ Gekozen door Laurens op 24 december 2026, uit [vijf ontwerpen](https://claude.ai
 
 - **De filmstrook is gebleven.** Alleen de spoel moest weg.
 - **Geen foto uit de film:** dan staat het affiche bovenaan. Op een groot scherm is het affiche daar te grof voor en blijven alleen de kleuren over. Een film die je zelf toevoegde, heeft een lage kop zonder foto.
-- **De knop achter het menu doet meteen mee**: de plus wordt een vinkje, en daarna je cijfer.
+- **De pagina achter het menu doet meteen mee**: de plus op de ronde knop wordt een vinkje en daarna je cijfer, en bij 'Jouw kijkbeurten' staat wat je net deed. Was je daar iets aan het invullen, dan blijft dat staan.
 - **Zonder account** (website) mag je het menu openen. Er staat bij dat je voor je cijfers en je kijklijst een account nodig hebt.
 - **Het Instagram-verhaal** is een plaatje dat je via het deelvenster van je telefoon naar Instagram stuurt.
 

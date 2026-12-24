@@ -76,7 +76,7 @@ node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/   # korter, in de m
 node tools/rooktest/film.mjs http://localhost:5173/
 ```
 
-- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer drie kwart minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
 - De proef zonder account lukt alleen als de testserver een TMDB-sleutel heeft. Dat mag een verzonnen sleutel zijn: `VITE_TMDB_KEY=nep npx vite --port 5190`.
 - In andere proeven open je het menu met `openMenu()`, en doe je er één ding in met `inMenu('watch')` (`tabbladen-chrome.mjs`).
 

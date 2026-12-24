@@ -7,9 +7,8 @@ import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, aanpasVelden, toggleWatchId, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
-import { drawKeep } from './screen.js';
+import { drawKeep, werkAchterBij } from './screen.js';
 import { werkMenuBij } from './menu.js';
-import { knopAchter } from './knop.js';
 import { watchMsg, zetWadd } from './parts.js';
 import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
@@ -97,14 +96,14 @@ export async function nuBewaren(klaar) {
   clearTimeout(uitstel); if (!straks) return;
   const { c, wat } = straks; straks = null;
   if (!automatisch(c) || !await bewaar(c)) return;
-  klaar?.(); render(); if (c.menu && cur() === c) knopAchter(c.d);
+  klaar?.(); render(); if (c.menu && cur() === c) werkAchterBij(c.d);
   if (wat === 'stil' || (c.menu && wat === 'cijfer')) return;   // in het menu zie je je cijfer groot boven de sterren staan
   if (wat !== 'cijfer') feedback('cijfer-bijgewerkt');   // bij het cijfer trilde het loslaten al
   toast(t('film.melding.' + (wat === 'cijfer' ? 'bijgewerkt' : wat)));
 }
 bijCijfer(() => {   // pas na loslaten (stars.js)
   const c = cur(); if (!c) return; bewaarStraks(c, 'cijfer', 250);
-  if (c.menu && c.confirm) { c.confirm = null; werkMenuBij(c) }   // de vraag 'nog een keer op Gezien' is van de baan
+  if (c.menu) { c.confirm = null; werkMenuBij(c) }   // 'Hoeveel sterren?' is beantwoord, ook voor VoiceOver, en 'nog een keer op Gezien' is van de baan
 });
 opAchtergrond(() => { const c = straks?.c; if (c && automatisch(c)) nuBewaren(noteerAanpassing(c.d, c.log, aanpasVelden(c))) });
 

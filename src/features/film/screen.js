@@ -5,11 +5,11 @@ import { esc, fmtDate, fmtDuur } from '../../core/format.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { T } from '../../core/tmdb/client.js';
 import { META, want } from '../../core/tmdb/meta.js';
-import { openSheet, stackSize, noemVenster } from '../../core/sheets.js';
+import { openSheet, stackSize, belowTop, noemVenster } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, laadtNog } from './parts.js';
 import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij, halfTerug } from './logic.js';
-import { rondeKnop, volgKnop } from './knop.js';
+import { rondeKnop, volgKnop, knopAchter } from './knop.js';
 import { kijkbeurtenHtml } from './kijkbeurten.js';
 import { plotHtml, strookHtml, doeHtml, lijktHtml, vriendenHtml, persoonLink } from './details.js';
 import { veegt } from './stars.js';
@@ -54,11 +54,19 @@ function vulFilm(c) {
   vul('fregels', regelsHtml(f)); vul('fplot', plotHtml(c)); vul('fstrook', strookHtml(f));
   vul('fvrienden', vriendenHtml(f.id)); vul('fdoen', doeHtml(c)); vul('flijk', lijktHtml(f));
 }
+const beurten = c => kijkbeurtenHtml(c, c.herteken ||= () => hertekenAls(c));
 /** Alles van jou. */
 function vulJij(c) {
   const knop = rondeKnop(c.d); vul('fknop', knop); vul('fdok', knop); vul('fpick', pickHeader(c));
-  vul('fkb', kijkbeurtenHtml(c, c.herteken ||= () => hertekenAls(c)));
+  vul('fkb', beurten(c));
   vul('fweg', c.f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : '');
+}
+
+/** Het menu ligt over de pagina: de ronde knop en je kijkbeurten erachter laten meteen zien wat je net deed. Vulde je op de pagina iets in, dan blijft
+ *  dat staan tot je terug bent. d = je record van de film, zoals het menu het kent. */
+export function werkAchterBij(d) {
+  knopAchter(d); const p = belowTop(), c = p?.k === 'film' ? p.cur : null, blok = c && !c.invoer && $('.achter #fkb'); if (!blok) return;
+  haalBij(c); const html = beurten(c); zetHtml(blok, html, kern(html));
 }
 
 export function drawFilm() {

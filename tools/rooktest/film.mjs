@@ -1,6 +1,6 @@
 // De filmpagina en zijn menu (features/film) in een echte Chrome, met een echte vinger, muis of toetsenbord: brengt een tik op 'Gezien' de sterren in beeld,
 // komt je cijfer op de ronde knop, en kom je overal weer terug waar je was?
-// node tools/rooktest/film.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel tegelijk>]     duurt ongeveer een halve minuut. Exit 1 als een proef mislukt.
+// node tools/rooktest/film.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel tegelijk>]     duurt ongeveer een minuut. Exit 1 als een proef mislukt.
 // Nagebootste Supabase en TMDB, met verzonnen films (nepfilms.mjs): er gaat niets naar buiten. 'Zonder account' kan alleen als de testserver een TMDB-sleutel heeft. Wat er precies bewaard wordt staat in test/film-menu.test.js.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { klaarzetten, MATEN } from './breed-schermen.mjs';
@@ -30,7 +30,7 @@ const MENU = `const m=$('#panel .fmenu');if(!m)return null;const s=$('#panel #sr
   return [r.height>30&&[.1,.3,.5,.7,.9].every(raak),$('#panel #sval').textContent.replace('.',','),...['gezien','fav','watch'].map(a=>$('#panel .fmvak[data-act="'+a+'"]').getAttribute('aria-pressed')==='true'),m.classList.contains('gezien')?$('.fmster .fmzeg',m)?.textContent??m.querySelector('.fmster .fmzeg').textContent:'']`;
 /** De ronde knop: [hoe het staat, het cijfer erop]. ACHTER = dezelfde knop terwijl het menu eroverheen ligt. */
 const knopIn = vak => `const b=$('${vak} #fknop button');return b&&[b.className.replace('frond frond-',''),b.textContent.replace('.',',')]`, KNOP = knopIn('#panel'), ACHTER = knopIn('.achter');
-const BEURTEN = `return [...document.querySelectorAll('#panel .ftijd li')].map(l=>[l.querySelector('.fdag').textContent,l.querySelector('.fster .vo')?.textContent.replace('.',',')||''])`;
+const beurtenIn = vak => `return [...document.querySelectorAll('${vak} .ftijd li')].map(l=>[l.querySelector('.fdag').textContent,l.querySelector('.fster .vo')?.textContent.replace('.',',')||''])`, BEURTEN = beurtenIn('#panel'), ACHTERBEURTEN = beurtenIn('.achter');
 const FILM = id => `return film(${id})`;
 /** De pagina van een film, en het menu ervan. */
 async function pagina(t, id) { await t.ev(`await tot(()=>!$('#intro'));await open(${id});await tot(()=>$('#panel #fknop button'))`); await sleep(250) }
@@ -47,7 +47,7 @@ for (const [waar, taal] of [['telefoon', 'nl'], ['telefoon', 'en'], ['telefoon-k
   await tik(A, GEZIEN); await A.ev(STIL); gelijk('de sterren zijn er', await A.ev(MENU), [true, '', true, false, false, vandaag]);
   gelijk('de knop bleef onder je vinger staan', Math.abs(await A.ev(hoog) - was) <= 1, true); gelijk('de ronde knop achter het menu doet meteen mee', await A.ev(ACHTER), ['gezien', '']); gelijk('in je dagboek', await A.ev(FILM(NIEUW)), { cijfer: null, kijklijst: false, fav: false, beurten: [[DAG, null, '']] });
   await tik(A, '#panel #srow', .87); await tot(A, 'vier en een halve ster', FILM(NIEUW), { cijfer: 90, kijklijst: false, fav: false, beurten: [[DAG, 90, '']] });
-  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', await A.ev(`return $('#toast').classList.contains('show')`), false); await tot(A, 'en op de knop erachter', ACHTER, ['cijfer', '4,5']);
+  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', await A.ev(`return $('#toast').classList.contains('show')`), false); await tot(A, 'en op de knop erachter', ACHTER, ['cijfer', '4,5']); await tot(A, 'en bij je kijkbeurten erachter', ACHTERBEURTEN, [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
   await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['cijfer', '4,5']); gelijk('bij je kijkbeurten', await A.ev(BEURTEN), [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
   await menu(A); gelijk('je cijfer staat er weer', await A.ev(MENU), [true, '4,5', true, false, false, vandaag]); await klaar(A); await op(A, '/film/' + NIEUW, 'film:' + NIEUW);
 }, { taal });
@@ -61,7 +61,7 @@ proef('Vegen over de sterren geeft tienden, en omhoog vegen verandert niets', 't
 proef('Nog een tik op Gezien haalt de kijkbeurt van net weg, en de film staat weer op je kijklijst', 'telefoon', async ({ A }) => {
   await menu(A, NIEUW); await tik(A, VAK('watch')); await tot(A, 'op je kijklijst', `return film(${NIEUW}).kijklijst`, true); await tik(A, GEZIEN); await A.ev(STIL);
   gelijk('van je kijklijst af', (await A.ev(MENU)).slice(0, 5), [true, '', true, false, false]); await sleep(700); await tik(A, GEZIEN); await A.ev(STIL);
-  gelijk('weer zoals het was', (await A.ev(MENU)).slice(0, 5), [false, '', false, false, true]); await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['kijklijst', '']); gelijk('geen kijkbeurten', await A.ev(BEURTEN), []);
+  gelijk('weer zoals het was', (await A.ev(MENU)).slice(0, 5), [false, '', false, false, true]); gelijk('ook op de pagina erachter', await A.ev(`return $('.achter #fkb').innerHTML`), ''); await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['kijklijst', '']); gelijk('geen kijkbeurten', await A.ev(BEURTEN), []);
 });
 
 proef('Een film die al langer in je dagboek staat: eerst de vraag, en een cijfer geven is geen ja', 'telefoon', async ({ A }) => {
@@ -85,6 +85,12 @@ for (const waar of ['telefoon', 'laptop']) proef(`Review: het menu gaat dicht en
   await tot(A, 'bewaard, en maar één kijkbeurt', FILM(NIEUW), { cijfer: 80, kijklijst: false, fav: false, beurten: [[DAG, 80, 'Zo mooi']] });
   // nog niet gezien: een nieuwe kijkbeurt, die pas telt na Opslaan
   await menu(A, idVan(155)); await tik(A, '#panel [data-act="menuReview"]'); await A.ev(`await tot(()=>$('#panel #rev'));await w(700)`); gelijk('in beeld', await A.ev(TOP), [true, false]); gelijk('nog niets bewaard', await A.ev(FILM(idVan(155))), null); await tik(A, '#panel [data-act="save"]'); await tot(A, 'na Opslaan', `return film(${idVan(155)})?.beurten.length`, 1);
+});
+
+proef('Was je op de pagina een review aan het schrijven, dan blijft je tekst staan, wat je ook doet in het menu', 'telefoon', async ({ A }) => {
+  const tekst = vak => `return $('${vak} #rev')?.value`; await menu(A, NIEUW); await tik(A, '#panel [data-act="menuReview"]'); await A.ev(`await tot(()=>$('#panel #rev'));await w(700)`); await tik(A, '#panel #rev'); await A.doe('Input.insertText', { text: 'Half af' });
+  await menu(A); await tik(A, VAK('watch')); await tot(A, 'de knop erachter doet mee', ACHTER, ['kijklijst', '']); gelijk('je tekst staat er nog', await A.ev(tekst('.achter')), 'Half af');
+  await tik(A, GEZIEN); await A.ev(STIL); gelijk('ook na Gezien', await A.ev(tekst('.achter')), 'Half af'); await klaar(A); gelijk('en als je terug bent', [await A.ev(tekst('#panel')), await A.ev(BEURTEN)], ['Half af', [['Vandaag', '']]]);
 });
 
 for (const waar of ['telefoon', 'laptop']) proef(`Een lijst of een vriend kiezen, en dan weer terug (${waar})`, waar, async ({ A }) => {
@@ -111,7 +117,7 @@ proef('Met het toetsenbord: menu open, Gezien, terug naar de sterren, en weer op
   const actief = `const a=document.activeElement;return a.id||a.dataset.act||a.tagName`, spatie = async () => { for (const type of ['keyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32, ...(type === 'keyDown' ? { text: ' ' } : {}) }) };
   await pagina(A, NIEUW); await toets(A, 'Tab'); await A.ev(`$('#panel #fknop button').focus()`); await spatie(); await A.ev(`await tot(()=>$('#panel .fmenu'));${STIL}`); await A.ev(`$('${GEZIEN}').focus()`); await spatie(); await A.ev(STIL); gelijk('de focus blijft op de knop', await A.ev(actief), 'gezien');
   gelijk('en je hoort wat er gebeurde', await A.ev(`return $('#panel #fmstem').textContent`), 'Vandaag gezien, staat in je dagboek. Hoeveel sterren?'); await A.doe('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: 8 }); gelijk('ervoor staan de sterren', await A.ev(actief), 'srow');
-  await toets(A, 'ArrowRight', 39); await tot(A, 'een halve ster', `return film(${NIEUW}).cijfer`, 10); await toets(A, 'Escape'); await A.ev(`await tot(()=>!$('#panel .fmenu'))`); gelijk('terug op de ronde knop', await A.ev(`return document.activeElement===$('#panel #fknop button')`), true);
+  await toets(A, 'ArrowRight', 39); await tot(A, 'een halve ster', `return film(${NIEUW}).cijfer`, 10); gelijk('de vraag is beantwoord, ook voor VoiceOver', await A.ev(`return $('#panel #fmstem').textContent`), 'Vandaag gezien, staat in je dagboek'); await toets(A, 'Escape'); await A.ev(`await tot(()=>!$('#panel .fmenu'))`); gelijk('terug op de ronde knop', await A.ev(`return document.activeElement===$('#panel #fknop button')`), true);
 });
 
 proef('Zonder account: elke knop die iets van jou bewaart vraagt erom, en daarna staat het menu er weer', 'telefoon', async ({ A }) => {
