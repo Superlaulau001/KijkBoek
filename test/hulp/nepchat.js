@@ -2,12 +2,13 @@
 // alsof alle anderen ook meedoen. vragen telt wat die telefoon vroeg. Geen tests hier: zie chat-drukte.test.js.
 const iso = ms => new Date(ms).toISOString();
 export const NAMEN = ['femke', 'milan', 'wouter', 'zeynep', 'thijs', 'roos', 'daan', 'sanne', 'youssef', 'lotte', 'bram', 'noor', 'sem', 'fatima', 'jasper', 'evi'];
-const mens = n => ({ gebruikersnaam: n, weergavenaam: n[0].toUpperCase() + n.slice(1), goud: false });
 const fout = soort => ({ data: null, error: { code: 'P0001', message: soort } });
 
-/** soort: 'quiz' of 'groep'. quiz: {id, genre, maandag, open_op, sluit_op} (tijden in ms). klok(): hoe laat het op de server is. sein(m): waar de seintjes heen gaan. */
-export function nepChat({ id, soort = 'quiz', leden = 250, ik = 'anna', naam = null, quiz = null, kanSturen = true, klok = Date.now, sein = () => {} }) {
+/** soort: 'quiz' of 'groep'. quiz: {id, genre, maandag, open_op, sluit_op} (tijden in ms). klok(): hoe laat het op de server is. sein(m): waar de seintjes heen gaan.
+ *  namen: hoe mensen heten, als dat niet gewoon hun gebruikersnaam is. */
+export function nepChat({ id, soort = 'quiz', leden = 250, ik = 'anna', naam = null, quiz = null, kanSturen = true, klok = Date.now, sein = () => {}, namen = {} }) {
   let nr = 0, gelezenTot = 0; const berichten = [], vragen = {};
+  const mens = n => ({ gebruikersnaam: n, weergavenaam: namen[n] || n[0].toUpperCase() + n.slice(1), goud: false });
   const open = () => soort !== 'quiz' || (klok() >= quiz.open_op && klok() < quiz.sluit_op);
   const stuurSein = (event, v) => sein({ event, payload: { g: id, v } });
   function schrijf(van, uit = {}) {

@@ -21,7 +21,8 @@ const { FILLEM } = await import('../src/features/vrienden/ik.js');
 const { ietsNieuws } = await import('../src/features/vrienden/delen.js');
 const { chatDeel, ongelezenDeel, voorproef } = await import('../src/features/chat/lijst-screen.js');
 const { regelsHtml } = await import('../src/features/chat/bericht-screen.js');
-const { show, closeSheet } = await import('../src/core/sheets.js');
+const { show, closeSheet, topS } = await import('../src/core/sheets.js');
+const { zetBerichten, toonEerder } = await import('../src/features/chat/gesprek-screen.js');
 const { vangnet } = await import('../src/features/chat/vangnet.js');
 globalThis.ResizeObserver = class { observe() {} }; document.querySelector('#ch-tekst').value = '';
 await import('../src/features/chat/gesprek-actions.js');
@@ -158,6 +159,22 @@ test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijg
   const open = regelsHtml(zin(f), opt), dicht = regelsHtml(zin(f), { ...opt, open: null });
   assert.match(open, /<li class="gb eerst eind vol">.*class="gkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
   const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
+});
+
+test('honderden berichten: onderaan staan alleen de laatste, bladeren haalt de rest er weer bij, en terwijl je bladert verdwijnt er niets', async () => {
+  await scherm(QUIZ); const d = topS(), p = document.querySelector('#panel'), el = document.querySelector('#ch-berichten'), b = C.berichtenStand(QUIZ).berichten; let nr = 100;
+  const bij = n => { for (; n--; nr++) b.push({ ...b[1], id: 'x' + nr, volgnr: nr, gebruikersnaam: 'p' + nr % 40, moment: Date.now() }) }, staan = () => [...el.innerHTML.matchAll(/data-bericht="x(\d+)"/g)].map(m => +m[1]), meer = () => /data-act="gesprekMeer"/.test(el.innerHTML);
+  Object.assign(p, { scrollHeight: 9000, clientHeight: 800, scrollTop: 8200 }); bij(150); zetBerichten(d); assert.equal(staan().length, 150); assert.equal(meer(), false, 'tot 200 staat gewoon alles er');
+  bij(190); zetBerichten(d); assert.deepEqual([staan().length, staan()[0], staan().at(-1), meer()], [100, 340, 439, true]);
+  p.scrollTop = 0; bij(150); zetBerichten(d); assert.deepEqual([staan().length, staan()[0]], [250, 340], 'je leest verderop: boven gaat er niets af');
+  assert.equal(toonEerder(d), true); assert.equal(staan()[0], 240); toonEerder(d); toonEerder(d); assert.deepEqual([staan().length, staan()[0], meer()], [490, 100, false]); assert.equal(toonEerder(d), false, 'nu de server');
+  p.scrollTop = 8200; bij(1); zetBerichten(d); assert.deepEqual([staan().length, staan().at(-1)], [100, 590], 'weer onderaan: weer kort'); Object.assign(p, { scrollHeight: undefined, clientHeight: undefined, scrollTop: 0 });
+});
+
+test('VoiceOver leest in een grote groep hooguit eens per tien seconden iets voor, in een kleine groep elk bericht', async () => {
+  const el = document.querySelector('#ch-nieuw'), b = () => C.berichtenStand(QUIZ).berichten, zeg = tekst => { b().push({ ...b()[1], id: tekst, volgnr: b().at(-1).volgnr + 1, tekst }); el.textContent = ''; zetBerichten(topS()); return el.textContent };
+  await scherm(QUIZ); assert.equal(zeg('een'), 'Wouter: een'); assert.deepEqual([zeg('twee'), zeg('drie')], ['', '']);
+  rijen[0].leden = 12; await C.laadGesprekken({ opnieuw: true }); assert.deepEqual([zeg('vier'), zeg('vijf')], ['Wouter: vier', 'Wouter: vijf']);
 });
 
 // ---------- op slot ----------

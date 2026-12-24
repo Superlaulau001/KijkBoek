@@ -13,7 +13,7 @@ import { zoekTitel } from '../zoeken/titels.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
 import { laadFout } from '../vrienden/stand.js';
 import { zetConcept, voegConceptToe } from './concept.js';
-import { drawGesprek, zetBerichten, zetVoet, naarOnder, foutTekst } from './gesprek-screen.js';
+import { drawGesprek, zetBerichten, zetVoet, naarOnder, foutTekst, toonEerder } from './gesprek-screen.js';
 import { drawNieuw, drawChatKies, zetNieuw } from './nieuw-screen.js';
 import { drawFilmKies, zetFilmKies } from './filmkies-screen.js';
 
@@ -98,7 +98,7 @@ registerActions({
   },
   gesprekKop() { const i = open('gesprek') && bron().gesprek(topS().id).info; if (i) naar(i.groep ? { k: 'groep', id: i.groep.id } : { k: 'vriend', naam: i.met.id }) },
   gesprekOpnieuw: () => { const d = open('gesprek'); if (d) { bron().laadGesprek?.(d.id, true); zetBerichten(d) } },
-  async gesprekMeer() { const d = open('gesprek'), r = d && await bron().meerBerichten?.(d.id); if (r?.fout && topS() === d) misAnders(r.fout) }
+  async gesprekMeer() { const d = open('gesprek'); if (!d || toonEerder(d)) return; const r = await bron().meerBerichten?.(d.id); if (r?.fout && topS() === d) misAnders(r.fout) }
 }, { account: 'vrienden' });
 
 document.addEventListener('input', e => {
