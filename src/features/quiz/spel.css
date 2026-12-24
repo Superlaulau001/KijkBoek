@@ -8,7 +8,7 @@
   /* letters krimpen mee met een smal scherm, en groeien niet eindeloos met grote letters mee */
   --qletter: min(1.1875rem, 22px, 5.4cqw);
   --qvraagletter: min(2rem, 36px, 9.2cqw, 4.1cqh);
-  --qlangeletter: min(1.5rem, 25px, 6.4cqw);
+  --qlangeletter: min(1.5rem, 25px, 6.4cqw, 3.75cqh);
   /* een rij is altijd hoog genoeg voor twee regels */
   --qrijh: max(clamp(54px, 7.6cqh, 66px), calc(2.4 * var(--qletter) + 12px));
   --qtussen: 8px;
@@ -53,13 +53,13 @@
 /* wat voor het gordijn hangt: het cijfer, een zin, de tijd tot de start, of wat je haalde */
 .qervoor { position: absolute; inset: 0; z-index: 2; } .qervoor > * { position: absolute; inset: 0; margin: 0; }
 .qtel { display: grid; place-items: center; color: var(--kleur-cijfer); font-size: min(8.25rem, 17cqh, .66 * var(--qdoekh)); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.qzin, .qstraks { display: grid; place-content: center; padding: 0 28px; font-weight: 500; font-size: min(1.375rem, 25px); line-height: 1.28; text-align: center; text-wrap: balance; }
+.qzin, .qstraks { display: grid; place-content: center; padding: 0 var(--qzijde); font-weight: 500; font-size: min(1.375rem, 25px, .21 * var(--qdoekh)); line-height: 1.28; text-align: center; text-wrap: balance; }
 .qstraks { padding-bottom: 8px; font-size: min(1.25rem, 24px, 5.4cqw); line-height: 1.2; }
 .qstraks b { display: block; font-size: min(7rem, 15cqh, 30cqw, .52 * var(--qdoekh)); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 /* wat je haalde (puntenDoek in zaal.js), even hoog als het doek */
 .qervoor .qdoek { grid-template-columns: 100%; justify-items: center; padding-block: 0; } .qervoor .qscore b { font-size: min(5.75rem, 13cqh, 23cqw, .46 * var(--qdoekh)); } .qervoor .qdoek p { font-weight: 500; font-size: min(var(--tekst-lg), 21px); } .qervoor .qstreep { margin: calc(.065 * var(--qdoekh)) auto calc(.045 * var(--qdoekh)); }
 .qgeoefend { margin: 0; font-weight: 600; font-size: min(1.75rem, 33px, 7.4cqw); line-height: 1.14; letter-spacing: -.01em; }
-.qhapert { position: absolute; inset: auto 0 0; z-index: 3; margin: 0; padding: 5px 8px 7px; background: var(--doek-vlak); font-size: min(1rem, 19px, 4.5cqw); line-height: 1.25; text-align: center; text-wrap: balance; } .qhapert:empty { display: none; }
+.qhapert { position: absolute; inset: auto 0 0; z-index: 3; margin: 0; padding: min(5px, .03 * var(--qdoekh)) 8px min(7px, .045 * var(--qdoekh)); background: var(--doek-vlak); font-size: min(1rem, 19px, 4.5cqw); line-height: 1.25; text-align: center; text-wrap: balance; } .qhapert:empty { display: none; }
 
 /* ---- onder het doek: de zaal, of de vraag. Ze liggen op elkaar; de een maakt plaats voor de ander ---- */
 .qvak { flex: 1; min-height: 0; position: relative; }
@@ -70,6 +70,8 @@
 .qzaalvak { --qstoel: clamp(96px, 16cqh, 136px); overflow: hidden; justify-content: flex-end; padding: 0 var(--qzijde) calc(var(--bot) + 14px); background: radial-gradient(ellipse 92% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); text-align: center; }
 .qzaalvak p { flex: none; margin: 32px 0 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
 .qzaalvak .qrij { margin: 0 calc(-1 * var(--qzijde)); }
+/* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
+@media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
 .qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; margin-top: 24px; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
 .qknoppen { flex: none; margin-top: 16px; }
 
@@ -95,7 +97,10 @@
 /* ---- wat er beweegt ---- */
 .beurt0 :is(.qvraag, .qantw) > span { animation: qin-even .22s; } .beurt1 :is(.qvraag, .qantw) > span { animation: qin-oneven .22s; }   /* twee namen: zo begint hij bij elke vraag opnieuw */
 @keyframes qin-even { from { opacity: 0; } } @keyframes qin-oneven { from { opacity: 0; } }
-.qervoor > :not(.qtel), .qweg > * { animation: qin-even .22s; }
+.qervoor > *, .qweg > * { animation: qin-even .22s; }
+.qtel { animation: qin-even .18s .1s backwards; }   /* als de film van de vorige vraag bijna weg is */
+/* klaar: eerst het gordijn open of de film uit, dan je punten */
+.qervoor .qdoek { background: none; animation: qin-even .4s .3s backwards; }
 .qerbij { animation: qin-even .3s .2s backwards; }
 .qwie .av { animation: qhoofd .24s ease-out; }
 @keyframes qhoofd { from { transform: translateY(16px); opacity: 0; } }

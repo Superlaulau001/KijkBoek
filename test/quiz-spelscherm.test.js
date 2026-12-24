@@ -9,6 +9,7 @@ const { dichtBij, gordijnNaar } = await import('../src/features/quiz/gordijn.js'
 const { doekVan, gordijnBij, meldingVan, naamVan, soortVan, staatVast } = await import('../src/features/quiz/spel-stand.js');
 const { ervoor, inZaal, opFilm } = await import('../src/features/quiz/spel-doek.js');
 const { schil } = await import('../src/features/quiz/spel-screen.js');
+const { setSetting } = await import('../src/core/settings.js');
 
 const LEEG = { deel: 'vraag', nr: 7, aantal: 15, totaal: 715, aantalGoed: 6, stop: null, vraag: 'Welke film?', antwoorden: ['Post voor de maan', 'De ring', 'Radio Nacht', 'Perron'], keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false };
 const st = (s = {}) => ({ ...LEEG, ...s }), GOED = { goed: 1, punten: 128, geschrapt: false, filmId: 603 }, FOUT = { ...GOED, punten: 0 };
@@ -80,6 +81,7 @@ test('klaar: de punten van de server tellen, en tot die er zijn wat je onderweg 
   const s = st({ deel: 'na', totaal: 700, aantalGoed: 6 }), week = { punten: { punten: 1486, goed: 12, van: 14 } };
   assert.match(ervoor('punten', s, o()), /<b>700<\/b> punten/); assert.match(ervoor('punten', s, o({ week })), /<b>1\.486<\/b> punten[\s\S]*12 van de 14 vragen goed/);
   assert.match(inZaal(s, o()), /Morgen om \d\d\.00 staat de top 5 in de groep\.[\s\S]*data-act="quizChat"/); assert.doesNotMatch(inZaal(s, o()), /quizSluit/, 'één knop: het kruisje staat er al');
+  setSetting('taal', 'en'); assert.match(inZaal(s, o()), /<p>The top 5 will be in the group tomorrow at/, 'in het Engels staat de dag midden in de zin'); setSetting('taal', 'nl');
   const oefen = o({ oefenen: true, quiz: { aantal: 3 } }); assert.match(ervoor('punten', st({ deel: 'na', aantalGoed: 2 }), oefen), /2 van de 3 vragen goed/); assert.doesNotMatch(ervoor('punten', s, oefen), /punten<\/h2>/, 'oefenen telt niet');
   assert.match(inZaal(s, oefen), /Dit telde niet mee[\s\S]*quizOefen[\s\S]*quizSluit/); assert.doesNotMatch(inZaal(s, oefen), /quizChat/);
 });

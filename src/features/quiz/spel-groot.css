@@ -34,7 +34,7 @@
   html.groot .qbinnen { --qtussen: 12px; --qletter: min(1.375rem, 26px, 3.2cqh); --qrijh: calc(2.4 * var(--qletter) + min(84px, 11.5cqh)); --qblok: var(--qrijh); --qvraagletter: min(3rem, 54px, 5.6cqh); }
   html.groot .qantwoorden { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html.groot .qantw { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 0; }
-  html.groot .qantw kbd { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 1.125rem/1 var(--font-tekst); } html.groot .qantw.goed kbd { color: inherit; }
+  html.groot .qantw kbd { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 1.125rem/1 var(--font-tekst); } html.groot .qantw:is(.goed, .mijn) kbd { color: inherit; }
   html.groot .qteken { top: 20px; right: 60px; } html.groot .qwie { top: 16px; right: 16px; }
   html.groot .qantw:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 1px var(--kleur-rand); }
 }
@@ -43,11 +43,11 @@
   html .qspel .qbinnen {
     --qzijde: 16px; --qkoph: calc(var(--top) + 44px); --qvoet: max(var(--bot), 10px); --qtussen: 6px; --qlucht: 4px; --qluchtonder: 8px;
     --qletter: min(1.0625rem, 19px, 4.8cqh); --qrijh: max(44px, 2.4 * var(--qletter) + 6px); --qblok: calc(4 * var(--qrijh) + 3 * var(--qtussen));
-    --qvraagletter: min(1.5rem, 27px, 5.2cqh); --qlangeletter: min(1.125rem, 20px, 4.6cqh); --qdoekh: calc(100cqh - var(--qkoph) - var(--qvoet));
+    --qvraagletter: min(1.5rem, 27px, 5.2cqh); --qlangeletter: min(1.125rem, 20px, 4.4cqh); --qdoekh: calc(100cqh - var(--qkoph) - var(--qvoet));
     display: grid; grid-template: var(--qkoph) 1fr / 1fr 1fr; width: 100%; margin: 0; padding: 0 var(--veilig-rechts) 0 var(--veilig-links);
   }
   html .qspel .qkop { grid-column: 1 / -1; font-size: min(1.0625rem, 19px); } html .qspel .qvak { height: auto; } html .qspel .qantwoorden { grid-template-columns: 100%; }
   html .qspel .qtel { font-size: calc(.55 * var(--qdoekh)); } html .qspel .qstraks b { font-size: min(7rem, 13cqw); } html .qspel .qervoor .qscore { font-size: min(1.25rem, 22px); } html .qspel .qervoor .qscore b { font-size: min(5.5rem, 9.6cqw); } html .qspel .qervoor .qstreep { width: 100%; } html .qspel .qerbij { padding-inline: 16px; font-size: min(2.25rem, 40px, 5.2cqw); }
   html .qspel .qweg { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; } html .qspel .qweg p { font-size: min(1.125rem, 21px); }
-  html .qspel .qzaalvak { --qstoel: min(56px, 15cqh); padding-bottom: var(--qvoet); } html .qspel .qzaalvak p { margin-top: 18px; font-size: min(1.0625rem, 19px); } html .qspel .qhapert { font-size: min(1rem, 18px); } html .qspel .qknoppen { display: flex; gap: 8px; margin-top: 10px; } html .qspel .qknoppen .btn { flex: 1; min-width: 0; margin: 0; }
+  html .qspel .qzaalvak { --qstoel: min(56px, 15cqh); padding-bottom: var(--qvoet); } html .qspel .qzaalvak p { margin-top: 18px; font-size: min(1.0625rem, 19px); } html .qspel .qhapert { font-size: min(1rem, 18px); } html .qspel .qknoppen { display: flex; gap: 8px; margin-top: 10px; } html .qspel .qknoppen .btn { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: 12px; }
 }

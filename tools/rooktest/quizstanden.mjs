@@ -33,8 +33,9 @@ export const STANDEN = {
 
 /** De laag weghalen die toon() neerzette. */
 export const weg = () => document.querySelector('.qspel')?.remove();
-/** Een stand tekenen, in de pagina zelf. zelfde: in de laag die er al is, zoals tijdens het spelen (anders een verse). → de laag */
-export async function toon(naam, { zelfde = false } = {}) {
+/** Een stand tekenen, in de pagina zelf. zelfde: in de laag die er al is, zoals tijdens het spelen (anders een verse). beweeg: het gordijn loopt er echt naartoe,
+ *  om een overgang te bekijken (anders staat het er meteen). → de laag */
+export async function toon(naam, { zelfde = false, beweeg = false } = {}) {
   const Q = '/src/features/quiz/', haal = b => import(/* @vite-ignore */ Q + b), [T, S, G, K, I] = await Promise.all([haal('spel-screen.js'), haal('spel-stand.js'), haal('gordijn.js'), haal('klok.js'), import(/* @vite-ignore */ '/src/core/i18n/index.js')]);
   const st = STANDEN[naam], d = TEKST[I.lang()], nu = new Date(2026, 11, 23, 20, 3).getTime();
   const s = { nr: 7, aantal: 15, totaal: 715, aantalGoed: 6, stop: null, vraag: st.lang ? d.lang : d.vraag, antwoorden: st.lang ? d.lange : d.antwoorden, keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false, ...st.s };
@@ -43,6 +44,6 @@ export async function toon(naam, { zelfde = false } = {}) {
   if (!zelfde) { weg(); document.body.insertAdjacentHTML('beforeend', `<div class="qspel" role="dialog" aria-label="${I.t('quiz.naam')}" tabindex="-1">${T.schil()}</div>`) }
   const el = document.querySelector('.qspel'), doek = T.werkBij(el, s, { quiz, week: st.o?.oefenen ? null : week, nu, oefenen: false, sluitVraag: false, blijf: I.t(innerWidth < 700 ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'), beeld, ...st.o });
   const g = G.gordijnNaar(S.gordijnBij(doek), over);
-  T.zetTijd(el, { start: K.aftelTekst(rest), volgende: Math.ceil(rest / 1000), tijd: sec }); T.zetGordijn(el, { ...g, dicht: g.nu, duur: 0 }); T.zetPunten(el, s.totaal);
+  T.zetTijd(el, { start: K.aftelTekst(rest), volgende: Math.ceil(rest / 1000), tijd: sec }); T.zetGordijn(el, beweeg ? g : { ...g, dicht: g.nu, duur: 0 }); T.zetPunten(el, s.totaal);
   await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => {}))); return el;
 }

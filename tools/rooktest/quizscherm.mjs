@@ -15,42 +15,48 @@ const maten = alleen.length ? alleen : Object.keys(VEILIG), mis = [], deel = (ar
 const maatVan = m => MATEN[m] || m.split('x').map(Number);
 
 /** In de pagina: alle standen na elkaar in dezelfde laag, en nameten. → wat er niet klopt */
-const NAMETEN = `const Q=await import('/tools/rooktest/quizstanden.mjs'),fout=[],W=innerWidth,H=innerHeight;
+const NAMETEN = `const Q=await import('/tools/rooktest/quizstanden.mjs'),fout=[],W=innerWidth,H=innerHeight,zeg=(naam,wat)=>fout.push(naam+': '+wat);
 const plek=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>Math.round(x*100)/100).join(' ')};
-const tekst=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+const tekst=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},maat=e=>parseFloat(getComputedStyle(e).fontSize);
 /* zonder de lege ruimte die het lettertype boven en onder de letters zelf heeft */
-const letters=e=>{const r=tekst(e),b=e.querySelector('b'),f=parseFloat(getComputedStyle(b&&!e.matches('.qstraks')?b:e).fontSize);return {left:r.left,right:r.right,width:r.width,top:r.top+.3*f,bottom:r.bottom-.15*f}};
+const letters=e=>{const r=tekst(e),b=e.querySelector('b'),f=maat(b&&!e.matches('.qstraks')?b:e);return {left:r.left,right:r.right,width:r.width,top:r.top+.3*f,bottom:r.bottom-.15*f}};
 const binnen=(a,b,m=1)=>a.left>=b.left-m&&a.right<=b.right+m&&a.top>=b.top-m&&a.bottom<=b.bottom+m;
 const stil=document.createElement('style');stil.textContent='.qspel *,.qspel *::before,.qspel *::after{animation:none!important;transition:none!important}';document.head.append(stil);
 await Q.toon('ophalen');const el=$('.qspel'),knoppen=[...el.querySelectorAll('.qantw')],vast={},letter={};
-const zelfde=(naam,wat,nu)=>{if(vast[wat]===undefined)vast[wat]=nu;else if(vast[wat]!==nu)fout.push(naam+': '+wat+' verspringt van '+vast[wat]+' naar '+nu)};
+const zelfde=(naam,wat,nu)=>{if(vast[wat]===undefined)vast[wat]=nu;else if(vast[wat]!==nu)zeg(naam,wat+' verspringt van '+vast[wat]+' naar '+nu)};
 for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
   const doek=el.querySelector('.qscherm'),d=doek.getBoundingClientRect(),speelt=el.dataset.vak==='vraag',nu=[...el.querySelectorAll('.qantw')];
   zelfde(naam,'het doek',plek(doek));zelfde(naam,'het kruisje',plek(el.querySelector('.qsluit')));
-  el.scrollTop=el.scrollLeft=40;if(el.scrollTop||el.scrollLeft)fout.push(naam+': de laag rolt');
-  for(const e of el.querySelectorAll('.qtel,.qzin,.qstraks,.qhapert,.qscore,.qgeoefend,.qervoor p,.qstreep')){const r=e.matches('.qstreep')?e.getBoundingClientRect():letters(e);if(r.width&&!binnen(r,d))fout.push(naam+': '+e.className+' past niet op het doek ('+[r.left-d.left,r.top-d.top,d.right-r.right,d.bottom-r.bottom].map(Math.round)+')')}
-  if(el.dataset.doek==='film'||el.dataset.doek==='zwart')for(const e of el.querySelectorAll('.qerbij,.qwas'))if(!binnen(letters(e),d))fout.push(naam+': '+e.className+' past niet op het doek');
-  for(const k of ['.qnr','.qpunten']){const e=el.querySelector(k);if(e.textContent&&getComputedStyle(e).visibility==='visible'&&(tekst(e.firstChild).height>2*parseFloat(getComputedStyle(e).fontSize)||tekst(e.firstChild).right>W-10))fout.push(naam+': '+k+' past niet in de kop')}
+  el.scrollTop=el.scrollLeft=40;if(el.scrollTop||el.scrollLeft)zeg(naam,'de laag rolt');
+  for(const e of el.querySelectorAll('.qtel,.qzin,.qstraks,.qhapert,.qscore,.qgeoefend,.qervoor p,.qstreep')){const r=e.matches('.qstreep')?e.getBoundingClientRect():letters(e);
+    if(r.width&&!binnen(r,d))zeg(naam,e.className+' past niet op het doek ('+[r.left-d.left,r.top-d.top,d.right-r.right,d.bottom-r.bottom].map(Math.round)+')')}
+  if(el.dataset.doek==='film'||el.dataset.doek==='zwart')for(const e of el.querySelectorAll('.qerbij,.qwas'))if(!binnen(letters(e),d))zeg(naam,e.className+' past niet op het doek');
+  for(const k of ['.qnr','.qpunten']){const e=el.querySelector(k);if(!e.textContent||getComputedStyle(e).visibility!=='visible')continue;
+    const r=tekst(e.firstChild);if(r.height>2*maat(e)||r.right>W-10)zeg(naam,k+' past niet in de kop')}
   if(speelt){
-    if(nu.some((b,i)=>b!==knoppen[i]))fout.push(naam+': een andere knop');
-    nu.forEach((b,i)=>{const s=b.querySelector('span'),r=b.getBoundingClientRect(),c=getComputedStyle(b),t=tekst(s),lijn=parseFloat(c.lineHeight),teken=b.querySelector('.qteken').getBoundingClientRect(),wie=b.querySelector('.qwie').getBoundingClientRect();
-      zelfde(naam,'antwoord '+(i+1),plek(b));const sleutel=nu.map(x=>x.querySelector('span').textContent).join();if(s.textContent)zelfde(naam,'de letter bij '+sleutel.slice(0,24),c.fontSize+' '+c.fontWeight);
-      if(r.bottom>H||(r.top<d.bottom&&r.left<d.right)||r.height<44)fout.push(naam+': rij '+(i+1)+' staat niet goed in beeld');
-      if(s.textContent&&(t.height>2.3*lijn||!binnen(t,r,0)))fout.push(naam+': antwoord '+(i+1)+' past niet in twee regels');
-      if((teken.width&&matchMedia('(max-width:1099px)').matches&&t.right>teken.left)||(wie.width&&teken.width&&teken.right>wie.left))fout.push(naam+': rij '+(i+1)+' loopt over het teken of het hoofd heen');letter.kleinst=Math.min(letter.kleinst??99,parseFloat(c.fontSize))});
-    const v=el.querySelector('.qvraag');if(v.scrollHeight>v.clientHeight+1)fout.push(naam+': de vraag rolt ('+v.scrollHeight+' in '+v.clientHeight+')');
-    const w=el.querySelector('.qweg');if(w.textContent){const r=w.getBoundingClientRect();if(nu.some(b=>!binnen(b.getBoundingClientRect(),r)))fout.push(naam+': er steekt een rij onder het vlak uit');for(const e of w.querySelectorAll('p,button'))if(!binnen(tekst(e),r,0)||(e.matches('button')&&e.offsetHeight<44))fout.push(naam+': het vlak is te klein')}
-  }else{const z=el.querySelector('.qzaalvak'),r=z.getBoundingClientRect();
-    if(z.scrollHeight>z.clientHeight+1)fout.push(naam+': de zaal past niet ('+z.scrollHeight+' in '+z.clientHeight+')');
-    for(const e of z.querySelectorAll('.av,.btn,p'))if(!binnen(e.getBoundingClientRect(),{left:-99,right:W+99,top:r.left<d.right?d.bottom:r.top,bottom:H}))fout.push(naam+': '+(e.className||'de zin')+' valt buiten beeld of over het doek ('+Math.round(e.getBoundingClientRect().top-d.bottom)+')');
-    for(const b of z.querySelectorAll('.btn'))if(b.offsetHeight<44||b.scrollWidth>b.clientWidth)fout.push(naam+': een knop is te klein')}
+    if(nu.some((b,i)=>b!==knoppen[i]))zeg(naam,'een andere knop');
+    const lijst=nu.map(x=>x.querySelector('span').textContent).join();
+    nu.forEach((b,i)=>{const s=b.querySelector('span'),r=b.getBoundingClientRect(),c=getComputedStyle(b),t=tekst(s),rij='rij '+(i+1);
+      const [teken,wie]=['.qteken','.qwie'].map(k=>b.querySelector(k).getBoundingClientRect()),naast=matchMedia('(max-width:1099px)').matches;
+      zelfde(naam,'antwoord '+(i+1),plek(b));if(s.textContent)zelfde(naam,'de letter bij '+lijst.slice(0,24),c.fontSize+' '+c.fontWeight);letter.kleinst=Math.min(letter.kleinst??99,maat(b));
+      if(r.bottom>H||(r.top<d.bottom&&r.left<d.right)||r.height<44)zeg(naam,rij+' staat niet goed in beeld');
+      if(s.textContent&&(t.height>2.3*parseFloat(c.lineHeight)||!binnen(t,r,0)))zeg(naam,rij+' past niet in twee regels');
+      if((teken.width&&naast&&t.right>teken.left)||(wie.width&&teken.width&&teken.right>wie.left))zeg(naam,rij+' loopt over het teken of het hoofd heen')});
+    const v=el.querySelector('.qvraag');if(v.scrollHeight>v.clientHeight+1)zeg(naam,'de vraag rolt ('+v.scrollHeight+' in '+v.clientHeight+')');
+    const w=el.querySelector('.qweg');if(w.textContent){const r=w.getBoundingClientRect();if(nu.some(b=>!binnen(b.getBoundingClientRect(),r)))zeg(naam,'er steekt een rij onder het vlak uit');
+      for(const e of w.querySelectorAll('p,button'))if(!binnen(tekst(e),r,0)||(e.matches('button')&&e.offsetHeight<44))zeg(naam,'het vlak is te klein')}
+  }else{const z=el.querySelector('.qzaalvak'),r=z.getBoundingClientRect(),mag={left:-99,right:W+99,top:r.left<d.right?d.bottom:r.top,bottom:H};
+    if(z.scrollHeight>z.clientHeight+1)zeg(naam,'de zaal past niet ('+z.scrollHeight+' in '+z.clientHeight+')');
+    for(const e of z.querySelectorAll('.av,.btn,p')){const r=e.getBoundingClientRect();if(e.offsetParent&&!binnen(r,mag))zeg(naam,(e.className||'de zin')+' valt buiten beeld of over het doek ('+Math.round(r.top-d.bottom)+')')}
+    for(const b of z.querySelectorAll('.btn'))if(b.offsetHeight<44||b.scrollWidth>b.clientWidth)zeg(naam,'een knop is te klein')}
 }
 stil.remove();Q.weg();return {fout:[...new Set(fout)],doek:vast['het doek'],rij:vast['antwoord 1'],letter:letter.kleinst}`;
 
 /** Een tabblad in een maat, met de ruimte voor de statusbalk en de thuisbalk. */
 async function zetMaat(A, maat) {
   const [breed, hoog, vinger = breed < 1100] = maatVan(maat);
-  await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: hoog, deviceScaleFactor: vinger ? 2 : 1, mobile: vinger, screenWidth: breed, screenHeight: hoog }); await A.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger });
+  await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: hoog, deviceScaleFactor: vinger ? 2 : 1, mobile: vinger, screenWidth: breed, screenHeight: hoog });
+  await A.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger });
 }
 const veilig = maat => { const [boven, onder] = VEILIG[maat] || [0, 0]; return `for(const [k,v] of [['--veilig-boven','${boven}px'],['--veilig-onder','${onder}px']])document.documentElement.style.setProperty(k,v);` };
 
@@ -58,53 +64,83 @@ const veilig = maat => { const [boven, onder] = VEILIG[maat] || [0, 0]; return `
  * In de pagina: window.__q. open(later) = de oefenvragen beginnen, alsof je `later` ms na het begin van het aftellen binnenkomt. meet(ms, naam) = zo lang bij elk
  * beeldje kijken: staat het gordijn waar de klok zegt, klopt het cijfer, en staan het doek, het kruisje en de vier knoppen nog waar ze stonden?
  */
-const KLOK = `const S=await import('/src/features/quiz/spelen.js'),{dichtBij,NAAR_VRAAG,NAAR_FILM}=await import('/src/features/quiz/gordijn.js'),fout=[],plek=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>x.toFixed(2)).join(' ')};
-const q=window.__q={fout,S,dichtBij,scheef:0,open(later=0){const echt=Date.now;let eerste=true;Date.now=()=>eerste?(eerste=false,echt()-later):echt();q.start=echt()-later+3000;S.openOefenen();Date.now=echt;q.vat()},
+const KLOK = `const S=await import('/src/features/quiz/spelen.js'),{dichtBij,NAAR_VRAAG,NAAR_FILM}=await import('/src/features/quiz/gordijn.js');
+const {FEEDBACK}=await import('/src/core/feedback/config.js'),{onAnim}=await import('/src/core/feedback/index.js'),fout=[],voel={};
+/* tel wat je telefoon laat voelen */
+for(const k of Object.keys(FEEDBACK).filter(k=>k.startsWith('quiz-'))){voel[k]=0;FEEDBACK[k]={...FEEDBACK[k],anim:'tel-'+k};onAnim('tel-'+k,()=>voel[k]++)}
+const plek=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>x.toFixed(2)).join(' ')},MAG=['offset','easing','composite','computedOffset','transform','opacity','visibility'];
+const q=window.__q={fout,S,dichtBij,voel,scheef:0,
+  open(later=0){const echt=Date.now;let eerste=true;Date.now=()=>eerste?(eerste=false,echt()-later):echt();q.start=echt()-later+3000;S.openOefenen();Date.now=echt;q.vat()},
   /* de voorbeeldquiz in, een halve seconde voor de eerste vraag: daar vraagt het kruisje het eerst, bij het oefenen niet */
-  async openQuiz(){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-500,echt=Date.now;Date.now=()=>echt()+naar;q.start=echt()+naar+500;S.openSpel(D.stand().quiz);q.vat()},
+  async openQuiz(){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-500,echt=Date.now;
+    Date.now=()=>echt()+naar;q.start=echt()+naar+500;S.openSpel(D.stand().quiz);q.vat()},
   vat(){q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht()},
   dicht:()=>new DOMMatrix(getComputedStyle(q.el.querySelector('.qscherm'),'::before').transform).a,
+  /* de app uit, en er weer in */
+  weg(){Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
+  terug(){delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'))},
   /* waar we zijn: over = ms tot de tijd om is, na = ms na het begin van deze vraag. Een beweging hoort bij het beeldje, niet bij het moment dat wij kijken */
   nu(){const t=Date.now()-(performance.now()-document.timeline.currentTime)-q.start,nr=Math.floor(t/15000)+1;return {t,nr,na:t-(nr-1)*15000,over:(nr-1)*15000+10000-t}},
   tot:async na=>{while(q.nu().t<na)await w(8)},
   zeg:(naam,wat)=>{const r=naam+': '+wat;if(fout.length<40&&!fout.includes(r))fout.push(r)},
+  eis:(naam,ja,wat)=>{if(!ja)q.zeg(naam,wat)},
   meet:(ms,naam,{speling=.012,trap=false}={})=>new Promise(klaar=>{const tot=performance.now()+ms;let n=0,sinds=0;(function stap(){
-    const {na,over,t}=q.nu(),d=q.dicht(),doek=q.el.dataset.doek,cijfer=q.el.querySelector('.qtel')?.textContent,plekken=[...q.knoppen,q.el.querySelector('.qscherm'),q.el.querySelector('.qsluit')].map(plek).join(' | ');n++;
-    q.vast??=plekken;if(plekken!==q.vast)q.zeg(naam,'er verspringt iets: '+plekken+' in plaats van '+q.vast);
+    const {na,over,t}=q.nu(),d=q.dicht(),doek=q.el.dataset.doek,cijfer=q.el.querySelector('.qtel')?.textContent;n++;
+    const plekken=[...q.knoppen,q.el.querySelector('.qscherm'),q.el.querySelector('.qsluit')].map(plek).join(' | ');q.vast??=plekken;
+    if(plekken!==q.vast)q.zeg(naam,'er verspringt iets: '+plekken+' in plaats van '+q.vast);
     if([...q.el.querySelectorAll('.qantw')].some((b,i)=>b!==q.knoppen[i]))q.zeg(naam,'een andere knop');
-    if(doek==='klok'&&t>0){const s=Math.min(10,Math.max(1,Math.ceil(over/1000))),hoort=trap?dichtBij(s*1000):dichtBij(over),rand=Math.min(over%1000,1000-over%1000)<90;
-      if((trap?!rand:na>NAAR_VRAAG+30)&&over>0){const af=Math.abs(d-hoort);q.scheef=Math.max(q.scheef,af);if(af>speling)q.zeg(naam,'het gordijn staat op '+d.toFixed(3)+' en hoort op '+hoort.toFixed(3)+' ('+Math.round(over)+' ms te gaan)')}
+    for(const a of q.el.getAnimations({subtree:true}))for(const k of a.effect.getKeyframes().flatMap(Object.keys))if(!MAG.includes(k))q.zeg(naam,'er beweegt iets dat haperen kan: '+k);
+    if(doek==='klok'&&t>0){
+      const s=Math.min(10,Math.max(1,Math.ceil(over/1000))),hoort=trap?dichtBij(s*1000):dichtBij(over),rand=Math.min(over%1000,1000-over%1000)<90,af=Math.abs(d-hoort);
+      if((trap?!rand:na>NAAR_VRAAG+30)&&over>0){q.scheef=Math.max(q.scheef,af);
+        if(af>speling)q.zeg(naam,'het gordijn staat op '+d.toFixed(3)+' en hoort op '+hoort.toFixed(3)+' ('+Math.round(over)+' ms te gaan)')}
       if(!rand&&over>0&&+cijfer!==s)q.zeg(naam,'het cijfer is '+cijfer+' en hoort '+s+' te zijn')}
     if(doek==='dicht'&&na>10060&&d<.999)q.zeg(naam,'de tijd is om en het gordijn is niet dicht: '+d.toFixed(3));
-    sinds=doek==='film'||doek==='zwart'?sinds||performance.now():0;if(sinds&&performance.now()-sinds>NAAR_FILM+60&&na<14900&&d>.001)q.zeg(naam,'het gordijn gaat niet open op de film: '+d.toFixed(3));
+    sinds=doek==='film'||doek==='zwart'?sinds||performance.now():0;
+    if(sinds&&performance.now()-sinds>NAAR_FILM+60&&na<14900&&d>.001)q.zeg(naam,'het gordijn gaat niet open op de film: '+d.toFixed(3));
     if(performance.now()<tot)requestAnimationFrame(stap);else klaar(n)})()})};`;
 const UIT = `return {fout,scheef:+q.scheef.toFixed(4)}`;
-/** Elke proef: [naam, maat, code in de pagina, of iets wat het met het tabblad zelf doet]. */
+/** Elke proef: [naam, maat, wat hij met het tabblad doet]. */
 const PROEVEN = [
-  // twee vragen spelen: gekozen, tijd om, de uitkomst, en de volgende vraag. Op vier maten, want hier mag er ook echt niets verspringen
-  ...['telefoon-smal', 'telefoon', 'tablet', 'laptop'].map(maat => ['spelen', maat, A => A.ev(`${KLOK}q.open(2600);const n=q.meet(18200,'spelen');await q.tot(1500);S.kies(2);if(q.el.querySelector('[data-quiz-kies="2"]').className!=='qantw mijn')q.zeg('spelen','de keuze staat er niet');const aantal=await n;if(aantal<400)q.zeg('spelen','te weinig beeldjes om iets te zeggen: '+aantal);${UIT}`)]),
+  // twee vragen spelen: gekozen, tijd om, de uitkomst, en de volgende vraag. Op vier maten, want hier mag er ook echt niets verspringen. Je telefoon trilt bij
+  // de vraag, je keuze en de uitkomst, en tikt niet mee als je al koos
+  ...['telefoon-smal', 'telefoon', 'tablet', 'laptop'].map(maat => ['spelen', maat, A => A.ev(`${KLOK}q.open(2600);const n=q.meet(18200,'spelen');await q.tot(1500);S.kies(2);
+    q.eis('spelen',q.el.querySelector('[data-quiz-kies="2"]').className==='qantw mijn','de keuze staat er niet');const aantal=await n,v=q.voel;
+    q.eis('spelen',aantal>=400,'te weinig beeldjes om iets te zeggen: '+aantal);
+    q.eis('spelen',!v['quiz-tik']&&v['quiz-gekozen']===1&&v['quiz-vraag']===2&&v['quiz-goed']+v['quiz-fout']===1,'je telefoon trilt niet zoals het hoort: '+JSON.stringify(v));${UIT}`)]),
   // drie seconden uit de app. Een iPhone zet dan alles stil: de code, en ook de beweging van het gordijn. Bij terugkomen klopt het vanaf het eerste beeldje
-  ['even weg', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(700);S.kies(1);await q.meet(1200,'voor het weggaan');Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));
-    document.getAnimations().forEach(a=>a.pause());const stond=q.dicht(),t=performance.now();while(performance.now()-t<3000);delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));
-    if(q.dicht()-stond<.2)q.zeg('terug','het gordijn stond niet stil, dus dit bewijst niets');q.scheef=0;await new Promise(requestAnimationFrame);await q.meet(2500,'terug');${UIT}`)],
+  ['even weg', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(700);S.kies(1);await q.meet(1200,'voor het weggaan');q.weg();
+    document.getAnimations().forEach(a=>a.pause());const stond=q.dicht(),t=performance.now();while(performance.now()-t<3000);q.terug();
+    q.eis('terug',q.dicht()-stond>=.2,'het gordijn stond niet stil, dus dit bewijst niets');q.scheef=0;await new Promise(requestAnimationFrame);await q.meet(2500,'terug');${UIT}`)],
   // weg zonder dat je koos: het gordijn gaat dicht met de zin erop, en de rijen zijn uit
-  ['vraag kwijt', 'telefoon', A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));await w(200);delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));
-    await w(700);if(q.el.dataset.doek!=='weg'||q.dicht()<.999||!q.el.querySelector('.qzin'))q.zeg('vraag kwijt','het gordijn hangt niet dicht met de zin erop: '+q.el.dataset.doek+' '+q.dicht());if(q.knoppen.some(b=>!b.classList.contains('uit')))q.zeg('vraag kwijt','een rij staat nog aan');q.knoppen[1].click();if(q.el.querySelector('.mijn'))q.zeg('vraag kwijt','je kunt nog kiezen');${UIT}`)],
+  ['vraag kwijt', 'telefoon', A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);q.weg();await w(200);q.terug();await w(700);const eis=(ja,wat)=>q.eis('vraag kwijt',ja,wat);
+    eis(q.el.dataset.doek==='weg'&&q.dicht()>=.999&&q.el.querySelector('.qzin'),'het gordijn hangt niet dicht met de zin erop: '+q.el.dataset.doek+' '+q.dicht());
+    eis(q.knoppen.every(b=>b.classList.contains('uit')),'een rij staat nog aan');q.knoppen[1].click();eis(!q.el.querySelector('.mijn'),'je kunt nog kiezen');${UIT}`)],
   // het toestel blijft anderhalve seconde hangen: het cijfer klopt meteen weer, het gordijn binnen een seconde
-  ['hangen', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(3300);const t=performance.now();while(performance.now()-t<1500);await w(120);await q.meet(1000,'net na het hangen',{speling:.15});q.scheef=0;await q.meet(2000,'een seconde na het hangen');${UIT}`)],
-  // later binnen, midden in een vraag: meteen goed, vanaf het allereerste beeldje
-  ['later binnen', 'telefoon', A => A.ev(`${KLOK}q.open(3000+6300);const {over}=q.nu();if(Math.abs(q.dicht0-dichtBij(over))>.01)q.zeg('later binnen','bij het openen staat het gordijn op '+q.dicht0.toFixed(3)+' en hoort op '+dichtBij(over).toFixed(3));if(q.el.querySelector('.qtel')?.textContent!=='4')q.zeg('later binnen','het cijfer is '+q.el.querySelector('.qtel')?.textContent);await q.meet(3000,'later binnen');${UIT}`)],
+  ['hangen', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(3300);const t=performance.now();while(performance.now()-t<1500);await w(120);
+    await q.meet(1000,'net na het hangen',{speling:.15});q.scheef=0;await q.meet(2000,'een seconde na het hangen');${UIT}`)],
+  // later binnen, midden in een vraag: meteen goed, vanaf het allereerste beeldje. En je koos nog niet, dus de laatste drie seconden tikt je telefoon mee
+  ['later binnen', 'telefoon', A => A.ev(`${KLOK}q.open(3000+6300);const hoort=dichtBij(q.nu().over),cijfer=q.el.querySelector('.qtel')?.textContent,eis=(ja,wat)=>q.eis('later binnen',ja,wat);
+    eis(Math.abs(q.dicht0-hoort)<=.01,'bij het openen staat het gordijn op '+q.dicht0.toFixed(3)+' en hoort op '+hoort.toFixed(3));eis(cijfer==='4','het cijfer is '+cijfer);
+    await q.meet(4300,'later binnen');eis(q.voel['quiz-tik']===3,'de laatste drie seconden tikt je telefoon '+q.voel['quiz-tik']+' keer mee');${UIT}`)],
   // 'Verminder beweging': het gordijn verspringt elke seconde, en verder beweegt er niets
   ['verminder beweging', 'telefoon', async A => {
     await A.doe('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    return A.ev(`${KLOK}q.open(2600);const kijk=setInterval(()=>{const n=q.el.getAnimations({subtree:true}).length;if(n)q.zeg('verminder beweging','er beweegt iets ('+n+')')},20);const n=q.meet(12500,'verminder beweging',{trap:true,speling:.001});await q.tot(1200);S.kies(3);await n;clearInterval(kijk);${UIT}`);
+    return A.ev(`${KLOK}q.open(2600);const kijk=setInterval(()=>{const n=q.el.getAnimations({subtree:true}).length;q.eis('verminder beweging',!n,'er beweegt iets ('+n+')')},20);
+      const n=q.meet(12500,'verminder beweging',{trap:true,speling:.001});await q.tot(1200);S.kies(3);await n;clearInterval(kijk);${UIT}`);
   }],
   // het kruisje: 'Ga je nu weg …' ligt precies over de rijen. Wat eronder ligt kun je niet raken, en vlak na 'Blijf' telt een tik nog niet
-  ...['telefoon-smal', 'telefoon', 'laptop'].map(maat => ['het kruisje', maat, A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);const el=q.el,midden=q.knoppen.map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}),onder=([x,y])=>document.elementFromPoint(x,y),gekozen=()=>q.knoppen.some(b=>b.classList.contains('mijn')),vlak=()=>!!el.querySelector('.qweg').textContent,eis=(ja,wat)=>{if(!ja)q.zeg('het kruisje',wat)};
-    click('.qsluit');eis(vlak()&&$('.qspel')===el,'hij vraagt het niet eerst');eis(document.activeElement?.dataset.act==='quizBlijf','de focus staat niet op Blijf');click('.qsluit');eis($('.qspel')===el,'twee keer snel op het kruisje is weg');
-    for(const m of midden)eis(onder(m).closest('.qweg'),'een antwoord steekt door het vlak heen');q.knoppen[2].click();dispatchEvent(new KeyboardEvent('keydown',{key:'2',bubbles:true}));eis(!gekozen(),'een antwoord telt terwijl het vlak er ligt');
-    const b=el.querySelector('[data-act="quizBlijf"]').getBoundingClientRect(),op=[b.left+b.width/2,b.top+b.height/2];await w(450);onder(op).closest('button').click();eis(!vlak(),'Blijf doet niets');eis(document.activeElement===el.querySelector('.qsluit'),'de focus is weg na Blijf');
-    onder(op).closest('button')?.click();eis(!gekozen(),'een tweede tik op Blijf koos een antwoord');await w(450);q.knoppen[3].click();eis(gekozen()&&q.knoppen[3].classList.contains('mijn'),'daarna kun je niet meer kiezen');q.knoppen[0].click();eis(!q.knoppen[0].classList.contains('mijn'),'je kunt je antwoord veranderen');
+  ...['telefoon-smal', 'telefoon', 'laptop'].map(maat => ['het kruisje', maat, A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);
+    const el=q.el,midden=q.knoppen.map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}),onder=([x,y])=>document.elementFromPoint(x,y),mijn=b=>b.classList.contains('mijn');
+    const gekozen=()=>q.knoppen.some(mijn),vlak=()=>!!el.querySelector('.qweg').textContent,isEr=()=>$('.qspel')===el,eis=(ja,wat)=>q.eis('het kruisje',ja,wat);
+    click('.qsluit');eis(vlak()&&isEr(),'hij vraagt het niet eerst');eis(document.activeElement?.dataset.act==='quizBlijf','de focus staat niet op Blijf');
+    click('.qsluit');eis(isEr(),'twee keer snel op het kruisje is weg');
+    for(const m of midden)eis(onder(m).closest('.qweg'),'een antwoord steekt door het vlak heen');
+    q.knoppen[2].click();dispatchEvent(new KeyboardEvent('keydown',{key:'2',bubbles:true}));eis(!gekozen(),'een antwoord telt terwijl het vlak er ligt');
+    const b=el.querySelector('[data-act="quizBlijf"]').getBoundingClientRect(),op=[b.left+b.width/2,b.top+b.height/2];await w(450);
+    onder(op).closest('button').click();eis(!vlak(),'Blijf doet niets');eis(document.activeElement===el.querySelector('.qsluit'),'de focus is weg na Blijf');
+    onder(op).closest('button')?.click();eis(!gekozen(),'een tweede tik op Blijf koos een antwoord');await w(450);
+    q.knoppen[3].click();eis(gekozen()&&mijn(q.knoppen[3]),'daarna kun je niet meer kiezen');q.knoppen[0].click();eis(!mijn(q.knoppen[0]),'je kunt je antwoord veranderen');
     click('.qsluit');eis(!$('.qspel'),'na je antwoord mag je zo weg');${UIT}`)])
 ];
 
@@ -127,4 +163,6 @@ if (deel !== 'maten') await Promise.all(PROEVEN.map(async ([naam, maat, doe]) =>
   try { const r = await doe(A); meld(`${naam} (${maat})`, r.fout, `het gordijn week hooguit ${r.scheef} af`) } catch (e) { meld(`${naam} (${maat})`, [e.message], 'kwam niet verder') }
   mis.push(...A.fouten.map(f => `${naam} ${maat}: ${f}`)); await weg();
 }));
-await sluit(); console.log(`${mis.length ? `\n${mis.length} mis\n${mis.filter(m => /FOUT|error|warning/.test(m)).join('\n')}` : '\nAlles goed'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(mis.length ? 1 : 0);
+await sluit();
+const uitConsole = mis.filter(m => /FOUT|error|warning/.test(m)).join('\n');   // wat de app zelf in de console zette
+console.log(`\n${mis.length ? `${mis.length} mis\n${uitConsole}` : 'Alles goed'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(mis.length ? 1 : 0);

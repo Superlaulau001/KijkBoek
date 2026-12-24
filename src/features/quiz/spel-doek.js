@@ -31,5 +31,5 @@ export function inZaal(s, o) {
   if (s.stop) return rij + sluit;
   if (s.deel === 'voor') return `${rij}<p>${o.blijf}</p>`;
   if (o.oefenen) return `${rij}<p>${t('quiz.spel.oefenKlaar')}</p>${knoppen(['quiz.spel.nogEens', 'quizOefen', 'pri'], ['quiz.spel.klaar', 'quizSluit'])}`;
-  return `${rij}<p>${t('quiz.pagina.top5', { w: hoofd(wanneer(o.quiz.uitslagOp, o.nu)) })}</p>${knoppen(['quiz.pagina.knop.chat', 'quizChat', 'pri'])}`;
+  return `${rij}<p>${hoofd(t('quiz.pagina.top5', { w: wanneer(o.quiz.uitslagOp, o.nu) }))}</p>${knoppen(['quiz.pagina.knop.chat', 'quizChat', 'pri'])}`;
 }
