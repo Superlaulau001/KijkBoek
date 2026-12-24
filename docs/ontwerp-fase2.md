@@ -156,8 +156,10 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 - **Eén vast privé kanaal per gebruiker** (`gebruiker:<id>`), alleen zolang de app voorop staat (`core/levensloop`).
   De functies zelf (`stuur`, `gelezen`, `verwijder_bericht`, verbergen) sturen met `realtime.send` een seintje zonder
   tekst (gesprek en volgnummer) naar het kanaal van elk lid (`intern.sein`); de app haalt het bericht daarna op. In een groep van
-  250 zijn dat 250 seintjes per bericht. Supabase Pro kan er 2.500 per seconde aan (ongeveer 10 berichten per seconde als
-  iedereen online is), het gratis plan maar 100. Bij de lancering gaat Laurens over op Pro (besloten 12 december), daarom
+  250 zijn dat 250 seintjes per bericht, en nog eens 250 als iedereen de chat open heeft: wie het bericht leest, krijgt een seintje
+  naar zijn eigen andere toestellen. Supabase Pro kan er 2.500 per seconde aan, dus ongeveer 5 berichten per seconde als iedereen
+  de chat open heeft, het gratis plan maar 100. Een groep van meer dan 30 leden doet het daarom rustig aan
+  (`features/chat/drukte.js`): een open gesprek haalt eens per 1 tot 3 seconden op, de lijst eens per 10 tot 15 seconden. Bij de lancering gaat Laurens over op Pro (besloten 12 december), daarom
   kon de grens op 24 december van 100 naar 250 (keuze 8, migratie 36).
 - **'Typt…'** gaat via een tweede kanaal per gesprek (`gesprek:<id>`), alleen zolang dat gesprek open is.
 - RLS op `realtime.messages`: je mag alleen je eigen kanaal lezen, en een gesprekskanaal alleen als je lid bent.

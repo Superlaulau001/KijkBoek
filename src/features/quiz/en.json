@@ -68,7 +68,7 @@
     "knop": {
       "doeMee": "Join",
       "binnen": "Go in",
-      "afmelden": "Sign off",
+      "afmelden": "Give up my seat",
       "naam": "Choose a name",
       "snel": "Quick rate",
       "importeer": "Import from Letterboxd",
@@ -80,7 +80,7 @@
       "herinner": "Remind me every week",
       "agenda": "Add to your calendar"
     },
-    "afmelden": { "uitleg": "Someone else can then take your seat.", "ja": "Yes, sign me off", "klaar": "You're no longer in" },
+    "afmelden": { "uitleg": "Someone else can then take your seat.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
     "prijs": {
       "invullen": { "kop": "You won!", "regel": "Fill in the ticket and we'll take care of the rest. You can do that until {d}.", "kort": "Fill in your ticket" },
       "ingevuld": { "kop": "We've got your ticket", "regel": "Your cinema tickets will arrive in the conversation with {app}." },
