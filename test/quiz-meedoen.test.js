@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { flags } from '../src/flags.js';
 Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
 const { BEDENKTIJD, dispatch } = await import('../src/core/actions.js');
-const { closeSheet, show, topS } = await import('../src/core/sheets.js');
+const { closeSheet, openSheet, show, stapel, topS } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js');
 const { setSetting } = await import('../src/core/settings.js');
 await import('../src/features/quiz/index.js');
 const D = await import('../src/features/quiz/demo/bron.js');
@@ -43,4 +43,13 @@ test('afmelden: pas na de tweede tik, en een snelle dubbeltik is geen ja', async
   await doe('quizAfmelden'); assert.match(html(), /Je stoel komt dan vrij voor iemand anders.*Ja, meld me af/s);
   await doe('quizAfmelden'); assert.equal(D.stand().quiz.meedoen, true); await even(BEDENKTIJD + 20); await doe('quizAfmelden');
   assert.equal(D.stand().quiz.meedoen, false); assert.match(html(), /data-act="quizDoeMee"|data-act="swipe"/); assert.doesNotMatch(html(), /Ja, meld me af/);
+});
+
+test('van de quizpagina naar de chat of je kaartje en weer terug: er stapelt niets op', async () => {
+  const rij = () => stapel().map(d => d.k); registerSheet('gesprek', () => openSheet('<p>het gesprek</p>'));   // de chat zelf hoort bij een andere proef
+  await D.doeMee('demo-0', true); for (let i = 0; i < 6 && !D.stand().prijs; i++) { D.volgendMoment(); D.doeAlsofGewonnen() }
+  show({ k: 'quiz' }, { replace: true });
+  for (const knop of ['quizChat', 'quizPrijs', 'quizChat']) {
+    await doe(knop); assert.deepEqual(rij(), ['quiz', 'gesprek'], knop); await doe('quiz'); await even(30); assert.deepEqual(rij(), ['quiz'], 'terug van ' + knop);
+  }
 });

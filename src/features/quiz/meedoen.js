@@ -4,7 +4,7 @@ import { $ } from '../../core/dom.js';
 import { eenKeer, registerActions, zeker } from '../../core/actions.js';
 import { feedback } from '../../core/feedback/index.js';
 import { registerSheet } from '../../core/router.js';
-import { keepTop, show, sluit, topS } from '../../core/sheets.js';
+import { keepTop, naar, show, sluit, topS } from '../../core/sheets.js';
 import { toast, zeg } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { bron } from './bron.js';
@@ -49,6 +49,6 @@ registerActions({
     if (r.fout) mislukt(r.fout); else toast(t('quiz.pagina.afmelden.klaar'));
   }),
   /** Naar het gesprek met Fillem, waar het kaartje in staat. */
-  quizPrijs() { const p = bron().stand().prijs; if (p) show({ k: 'gesprek', id: p.gesprek }) }
+  quizPrijs() { const p = bron().stand().prijs; if (p) naar({ k: 'gesprek', id: p.gesprek }) }
 }, { account: 'vrienden' });
 $('#panel').addEventListener('change', e => { const d = topS(); if (e.target.id === 'q-akkoord' && d?.k === 'quizMee') { d.vink = e.target.checked; zetMeeKnop(d) } });
