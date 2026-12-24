@@ -21,8 +21,10 @@ const affiche = id => (id ? bigPoster(id, filmTitel(id)) : `<span class="po qple
 /** Een titel in grote letters. Een lange titel staat kleiner, en zijn langste woord (--b: hoe breed dat is, in keer de lettergrootte) past altijd op één regel. */
 const groot = s => `<b style="--b:${Math.max(...s.split(/[\s-]+/).map(breedte)).toFixed(1)}"${s.length > 32 ? ' class="qplang"' : ''}>${esc(s)}</b>`;
 
-const filmHtml = c => `${affiche(c.filmId)}<div><button data-qp-film="1">${c.filmId ? vraag('film') + groot(filmTitel(c.filmId)) : groot(tp('vraag.film'))}</button><p>${tp('wat')}</p></div>`;
-const tweedeHtml = c => `${affiche(c.film2Id)}<button data-qp-film="2">${vraag('film2')}<b>${c.film2Id ? esc(filmTitel(c.film2Id)) : tp('tweede')}</b></button>${c.film2Id
+/** Maakt het hele stuk tot knop, ook de affiche ernaast. Met een toetsenbord staat hier de rand omheen. */
+const vlak = '<i class="qpvlak" aria-hidden="true"></i>';
+const filmHtml = c => `${affiche(c.filmId)}<div><button data-qp-film="1">${c.filmId ? vraag('film') + groot(filmTitel(c.filmId)) : groot(tp('vraag.film'))}${vlak}</button><p>${tp('wat')}</p></div>`;
+const tweedeHtml = c => `${affiche(c.film2Id)}<button data-qp-film="2">${vraag('film2')}<b>${c.film2Id ? esc(filmTitel(c.film2Id)) : tp('tweede')}</b>${vlak}</button>${c.film2Id
   ? `<button class="qpweg" data-act="qpTweedeWeg" aria-label="${esc(tp('tweedeWeg', { t: filmTitel(c.film2Id) }))}">${svg('x', 2.2)}</button>` : ''}`;
 const delenHtml = c => DAGDELEN.map(d => `<button data-qp-deel="${d}" aria-pressed="${c.dagdeel === d}">${tp('dagdeel.' + d)}</button>`).join('');
 /** Een dag die niet kan, met erbij welke wel kan. Pas als je klaar bent met kiezen: een iPhone zet er soms vandaag al in zodra de kalender opengaat. */

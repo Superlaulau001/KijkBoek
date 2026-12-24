@@ -1,5 +1,5 @@
 // Welke schermen en welke maten breed.mjs op de foto zet.
-import { idVan, nepBibliotheek } from './nepfilms.mjs';
+import { FILMS, idVan, nepBibliotheek } from './nepfilms.mjs';
 
 /** breed, hoog, vinger (telefoon of tablet) */
 export const MATEN = { telefoon: [390, 844, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
@@ -11,6 +11,13 @@ const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');awai
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** De quizpagina in de voorbeeldweek, n momenten verder (0 = opgeven kan, 1 = de films, 2 = de zaal, 3 = je punten, 4 = de uitslag, 5 = dicht). */
 const quizOp = (n, mee, naar = `click('.qkaart');await w(900)`) => `{const D=await import('/src/features/quiz/demo/bron.js');D.vergeet();${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${n};i++)D.volgendMoment()};${soc('groepen')};${naar}`;
+/** Het kaartje van wie de voorbeeldquiz won, in het gesprek met Fillem (G). op: wat er al op staat (0 = niets, 1 = de film en de bioscoop, 2 = alles). stap: 1 = verstuurd,
+ *  2 = de echte kaartjes zijn er. In de bioscoop draaien de verzonnen films. */
+const BIOS = JSON.stringify(FILMS.map(([k, t, y], i) => ({ id: idVan(i), t, y: String(y), p: `/a-${k}.webp` })));
+const won = (op, naar, stap = 0) => `{const D=await import('/src/features/quiz/demo/bron.js'),C=await import('/src/features/quizprijs/concept.js'),{appDay}=await import('/src/core/tijd.js'),G='quiz-fillem',films=${BIOS};
+  localStorage.setItem('kb-t-bioscoop',JSON.stringify({at:Date.now(),dag:appDay(),r:'NL',ids:films.map(f=>f.id),films}));D.vergeet();C.vergeetConcepten();await D.doeMee('demo-0',true);for(let i=0;i<3;i++)D.volgendMoment();D.doeAlsofGewonnen();
+  const op=[{},{filmId:${idVan(13)},bioscoop:'Pathé Tuschinski, Amsterdam'},{filmId:${idVan(13)},film2Id:${idVan(0)},bioscoop:'Pathé Tuschinski, Amsterdam',dag:D.prijs(G).prijs.eersteDag,dagdeel:'avond'}][${op}];
+  if(${stap})await D.vulIn(G,op);else C.zetIn(G,op);if(${stap}>1)D.volgendMoment();${toon(`{k:'gesprek',id:G}`)};${naar}}`, vullen = `click('[data-qp-vul]');await w(900)`;
 /** [naam, code]. Elk scherm begint met een dicht venster. FILM zag je twee keer; NIEUW is dezelfde film met een ander nummer, en die zag je nog niet. */
 export const SCHERMEN = [
   ['start', tab('zoek', 1500)],
@@ -53,6 +60,11 @@ export const SCHERMEN = [
   ['quiz-kaart', quizOp(0, false, '')], ['quiz-kaart-mee', quizOp(1, true, '')], ['quiz-open', quizOp(0, false)], ['quiz-vink', `${quizOp(0, false)};click('[data-act="quizDoeMee"]');await w(700)`],
   ['quiz-mee', quizOp(0, true)], ['quiz-films', quizOp(1, true)], ['quiz-niet', quizOp(1, false)], ['quiz-zaal', quizOp(2, true, `await w(200);(await import('/src/core/sheets.js')).show({k:'quiz'});await w(900)`)],
   ['quiz-punten', quizOp(3, true)], ['quiz-uitslag', quizOp(4, true)], ['quiz-voorbij', quizOp(5, true)],
+  // het kaartje van de winnaar, en de bioscoopkaartjes zelf (features/quizprijs)
+  ['kaartje-leeg', won(0, '')], ['kaartje-half', won(1, '')], ['kaartje-verstuurd', won(2, '', 1)], ['kaartje-klaar', won(2, '', 2)],
+  ['kaartje-invullen', won(0, vullen)], ['kaartje-mist', won(1, `${vullen};click('#qp-stuur');await w(700)`)], ['kaartje-vol', won(2, vullen)], ['kaartje-vol-onder', won(2, `${vullen};$('#panel').scrollTop=9999;await w(300)`)],
+  ['kaartje-film', won(0, `${vullen};click('[data-qp-film="1"]');await w(1200)`)], ['kaartje-zoeken', won(1, `${vullen};click('[data-qp-film="2"]');await w(900);const q=$('#qp-zoek');q.value='de';q.dispatchEvent(new Event('input',{bubbles:true}));await w(1500)`)],
+  ['kaartjes', won(2, `click('[data-qp-bekijk]');await w(1200)`, 2)], ['-kaartjes-dicht', `click('[data-act="qpSluit"]');await w(300)`],
   // vensters en kleinere schermen
   ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
   ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],
