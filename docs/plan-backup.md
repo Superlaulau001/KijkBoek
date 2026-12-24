@@ -1,6 +1,6 @@
 # Plan: elke nacht een backup van de server
 
-**Status (24 december 2026):** stap 1 is af. De functie, de database, de mail en het script om terug te zetten zijn gebouwd, op de Mac getest en daarna nog eens kritisch nagelopen. Van stap 2 staan de twee plekken bij Cloudflare en de sleutel klaar. Op de server is nog niets veranderd, dus **er is nu nog geen backup**. Hierna komt stap 3, het testproject.
+**Status (24 december 2026):** stap 1 is af, en stap 2 ook zodra de sleutel op een tweede plek ligt. Stap 3 loopt: op het testproject staat alles erop, en de eerste echte kopie is daar gelukt. Op het echte project is nog niets veranderd, dus **daar is nu nog geen backup**. Wat er in stap 3 nog moet, staat onder de tabel bij 'Bouwen, in stappen'.
 
 **Waarom:** het gratis pakket van Supabase maakt geen backups. Gaat er nu iets stuk, dan is er niets om terug te zetten. Films en cijfers staan ook nog op ieders telefoon. Accounts, profielen, vriendschappen, chats en groepen staan alléén op de server.
 
@@ -139,7 +139,7 @@ De belofte dat de gegevens van een verwijderd account binnen 30 dagen ook uit de
 - **€ 0.** Cloudflare rekent pas vanaf 10 GB. Wel moet je de opslag eerst 'afrekenen' voor € 0. Reken erop dat Cloudflare dan een betaalmethode vraagt.
 - **Nu:** één account, nog geen 0,1 MB per nacht.
 - **Met 200 mensen** die elk 300 films hebben: ongeveer 7 MB per nacht, en 0,2 GB voor alle nachten samen.
-- **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen. Op de Mac kost een kopie van 200 mensen 0,3 seconde; op het testproject meten we het na. Vanaf 8 MB komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
+- **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen. Op de Mac kost een kopie van 200 mensen 0,3 seconde. De eerste op het testproject kostte 0,1 seconde, maar die is bijna leeg. Met 200 verzonnen mensen meten we het daar in stap 4. Vanaf 8 MB komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
 
 ## Straks met Supabase Pro
 
@@ -174,12 +174,19 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 | --- | --- | --- | --- |
 | 1 | ✅ **Bouwen op de Mac:** de functie, migratie 34, de mail, het script om terug te zetten, en tests. Onderweg gevonden: de herinnering over open meldingen kon op de server niet weg. Opgelost in migratie 35. | Gegeven op 24 december, ook voor drie pakketten: `postgres`, `age-encryption` en `aws4fetch`. Alleen in deze functie, niet in de app. | Af op 24 december: zie 'Wat er al getest is' |
 | 2 | **Klaarzetten:** punt 1 tot en met 3 van 'Wat jij doet'. De twee plekken met hun regels staan er sinds 24 december, en de sleutel is gemaakt en nagekeken. | — | De sleutel ligt op twee plekken |
-| 3 | **Testproject.** Geef het bij `APP_NAAM` de naam 'Fillem test': dan zie je aan een mail van welk project hij komt. De eerste keer bellen we de functie met de hand, mét de header `x-region: eu-central-1`: anders weigert hij. | Migratie 34 en 35, de functies `backup` en `meldingen-mail`, en de geheimen | Er staat een paar nachten achter elkaar een goede kopie, een kopie is niet te wissen en gaat na drie dagen vanzelf weg, een nacht die we expres laten mislukken geeft een mail, en de herinnering over een open melding komt aan |
-| 4 | **Oefenen:** gegevens op het testproject stukmaken en terugzetten met de bewaarde sleutel | Het terugzetten zelf | Alles is precies gelijk, en een testaccount kan inloggen |
+| 3 | **Testproject.** Loopt sinds 24 december: migratie 34 en 35, de functies `backup` en `meldingen-mail` en de geheimen staan erop, en de eerste kopie is gelukt. Het heet daar 'Fillem test' (`APP_NAAM`): dan zie je aan een mail van welk project hij komt. De eerste keer bellen we de functie met de hand, mét de header `x-region: eu-central-1`: anders weigert hij. | Gegeven op 24 december | Er staat een paar nachten achter elkaar een goede kopie, een kopie is niet te wissen en gaat na drie dagen vanzelf weg, een nacht die we expres laten mislukken geeft een mail, en de herinnering over een open melding komt aan |
+| 4 | **Oefenen:** gegevens op het testproject stukmaken en terugzetten met de bewaarde sleutel. Daarbij ook de rekentijd meten met 200 verzonnen mensen. | Het terugzetten zelf | Alles is precies gelijk, en een testaccount kan inloggen |
 | 5 | **Echt project**, samen met het privacybeleid (nl + en) | Migratie, functies, geheimen en tekst | De eerste kopie staat er, je sleutel past erop, en de Security Advisor meldt niets nieuws |
 | 6 | **Docs bijwerken:** het draaiboek met onze eigen kopie erin | — | [terugzetten.md](terugzetten.md) klopt met wat we oefenden, en ARCHITECTURE, GLOSSARY en de stand van de code ook |
 
-Daarna mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
+**Wat er in stap 3 nog moet:**
+
+1. Laurens opent de eerste kopie met zijn eigen sleutel (`kijk`), en probeert hem bij Cloudflare te wissen. Dat hoort niet te lukken.
+2. In de nacht van 25 december belt de database de functie voor het eerst zelf. Rond 08:00 komt dan de mail 'Fillem test: de backups gaan goed'.
+3. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
+4. Na drie dagen kijken of de eerste kopie bij Cloudflare weg is.
+
+Na stap 6 mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
 
 ## Keuzes
 
@@ -230,9 +237,16 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 - **Het script in een terminalvenster:** de sleutel en het wachtwoord zijn nergens te zien, ook niet als je te vroeg plakt. Eén teken van de sleutel verkeerd overgeschreven valt altijd op.
 - **Rekentijd:** 200 mensen (7 MB) 0,3 seconde, 500 mensen (21 MB) 0,6 seconde. Met geheugen zit die laatste al dicht bij de grens van 256 MB.
 
-**Op het testproject nagekeken, alleen gelezen:** onze rol ziet alle rijen, en mag alle tabellen leegmaken en vullen die aan accounts hangen.
+**Op het testproject**, met de echte Supabase en Cloudflare (24 december):
 
-**Nog niet getest:** alles wat bij Supabase en Cloudflare zelf gebeurt. De Postgres op de Mac is versie 19, de server heeft versie 17. Ook kan die op de Mac maar één ding tegelijk, dus wat er gebeurt als iemand tijdens de kopie een tabel verbouwt, weet ik alleen uit de uitleg van Postgres. Dat komt in stap 3 en 4.
+- **De eerste kopie** is gelukt: gelezen, op slot gedaan, bij Cloudflare gezet, weer opgehaald en vergeleken, samen in 0,8 seconde. Er zitten 30 tabellen in, met in elke tabel evenveel rijen als op de server. Wat ontbreekt, is precies wat er met opzet uit blijft.
+- **Nog een keer bellen** doet niets, ook niet drie keer tegelijk. Een aanroep die in Amerika zou draaien, weigert hij.
+- **Rekentijd:** 0,1 seconde en 16 MB geheugen, voor het opstarten en alle aanroepen samen.
+- **De migraties:** alle 1108 databasetests zijn goed, nu ook op Postgres 17. De Security Advisor meldt niets nieuws om op te lossen.
+- **Een buitenstaander** kan geen van de nieuwe functies in de database gebruiken (`npm run rls:test -- --anoniem`).
+- **Voor het terugzetten** alleen nagekeken: onze rol ziet alle rijen, en mag alle tabellen leegmaken en vullen die aan accounts hangen.
+
+**Nog niet getest:** de rest van stap 3 (zie de lijst onder 'Bouwen, in stappen'), en terugzetten op de server zelf. Dat laatste ging alleen nog op de Mac, met Postgres 19 in plaats van 17, en komt in stap 4. Wat er gebeurt als iemand tijdens de kopie een tabel verbouwt, weet ik alleen uit de uitleg van Postgres: die op de Mac kan maar één ding tegelijk.
 
 ## Bronnen
 
