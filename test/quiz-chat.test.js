@@ -39,7 +39,7 @@ const bericht = (volgnr, uit) => ({ id: 'b' + volgnr, volgnr, van_mij: false, ge
 const rijMet = b => ({ laatste_volgnr: b.volgnr, laatste_van_mij: b.van_mij, laatste_tekst: b.tekst, laatste_film_id: b.film_id, laatste_van: b.gebruikersnaam, laatste_van_naam: b.weergavenaam, laatste_verwijderd: b.verwijderd,
   laatste_verborgen: b.verborgen, laatste_kaart: b.verborgen ? null : b.kaart, laatste_moment: b.created_at });
 
-let rijen, berichten, vragen, stuk;
+let rijen, berichten, vragen, stuk, traag;   // traag(naam): zoveel ms doet dit antwoord erover
 const quizRij = (uit = {}) => ({ ...leeg, id: QUIZ, soort: 'quiz', leden: 212, gezichten: ['anna', 'femke', 'milan'].map(mens), laatste_moment: iso(Date.now() - UUR),
   quiz: { id: 'q1', genre: 'horror', maandag: '2026-12-28', open_op: iso(Date.now() - UUR), sluit_op: iso(Date.now() + UUR) }, ...uit });
 const fillemRij = (uit = {}) => ({ ...leeg, id: WINST, soort: 'fillem', quiz: { id: 'q1', genre: 'horror', maandag: '2026-12-28', open_op: null, sluit_op: null }, ...uit });
@@ -49,7 +49,7 @@ const antwoord = {
   stuur: a => (berichten[a.gesprek] ? [{ volgnr: 99, created_at: iso(Date.now()) }] : { fout: 'niet-gevonden' })
 };
 zetClientVoorTest({
-  rpc: async (naam, a = {}) => { vragen.push(naam); const r = stuk?.(naam, a) || antwoord[naam]?.(a) || null; return r?.fout ? { data: null, error: { code: r.code || 'P0001', message: r.fout } } : { data: r, error: null } },
+  rpc: async (naam, a = {}) => { vragen.push(naam); const r = stuk?.(naam, a) || antwoord[naam]?.(a) || null; if (traag) await wacht(traag(naam)); return r?.fout ? { data: null, error: { code: r.code || 'P0001', message: r.fout } } : { data: r, error: null } },
   from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'anna', weergavenaam: 'Anna', openbaar: true }, error: null }) }) })
 });
 C.SEIN.bundelMs = 1;
@@ -64,7 +64,7 @@ beforeEach(async () => {
     [WINST]: [gewonnen], [MILAN]: [bericht(7, { ...mens('milan'), tekst: 'Hoi' })]
   };
   rijen = [quizRij({ ...rijMet(uitslag), ongelezen: 3 }), fillemRij({ ...rijMet(gewonnen), ongelezen: 1 }), { ...leeg, id: MILAN, soort: 'twee', ...mens('milan'), ...rijMet(berichten[MILAN][0]), ongelezen: 1 }];
-  vragen = []; stuk = null; C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
+  vragen = []; stuk = traag = null; C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
   await laadProfiel(); B.vrienden(); await C.laadGesprekken(); B.groepen(); await wacht();
 });
 after(() => C.vergeetChat());   // de wekker op 23.59 uur houdt Node anders wakker
@@ -114,6 +114,18 @@ test('de groep gaat net open en de lijst is van een paar tellen eerder: eerst la
   const klaar = B.laadGesprek(QUIZ); assert.equal(B.gesprek(QUIZ).stand, 'laden'); await klaar;
   const s = B.gesprek(QUIZ); assert.equal(s.stand, 'ok'); assert.equal(s.info.groep.naam, 'Filmquiz: horror'); assert.equal(s.berichten.length, 5);
   assert.deepEqual([aantal('gesprekken'), aantal('berichten')], [1, 1]); await B.laadGesprek(QUIZ); assert.equal(aantal('gesprekken'), 1, 'daarna niet steeds opnieuw');
+});
+
+/** De berichten zoals ze er na de laatste verandering staan (het nep-document zet ze apart van #panel): niemand tekent ze voor ons nog eens. */
+const staatEr = () => document.querySelector('#ch-berichten').innerHTML;
+test('wat er het eerst binnen is, de lijst of de berichten: zodra alles er is staat het gesprek er, of dat het niet bestaat', async () => {
+  const [quiz] = rijen.splice(0, 1);
+  for (const eerst of ['berichten', 'gesprekken']) for (const is of ['net open', 'weg']) {
+    rijen = rijen.filter(r => r.id !== QUIZ); C.vergeetChat(); await C.laadGesprekken(); if (is === 'net open') rijen.unshift(quiz);
+    traag = n => (n === eerst || !['berichten', 'gesprekken'].includes(n) ? 0 : 40); closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.match(document.querySelector('#panel').innerHTML, /Laden…/); await wacht(80);
+    if (is === 'weg') assert.match(staatEr(), /Dit gesprek bestaat niet/, eerst + ' eerst'); else assert.match(staatEr(), /Ik had 11 goed/, eerst + ' eerst');
+  }
+  traag = null;
 });
 
 test('een quizgroep waar nog niemand iets schreef: hij staat in de lijst, en opent gewoon', async () => {

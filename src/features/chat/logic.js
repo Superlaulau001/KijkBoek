@@ -39,7 +39,7 @@ let openId = () => null;
 export function gesprekkenStand() {
   const s = stand();
   if (s.lijst === undefined) return s.fout && !s.laadt ? { stand: 'fout', fout: s.fout, lijst: [] } : { stand: 'laden', lijst: [] };
-  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: !!s.loopt };
+  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: s.laadt };
 }
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
 export const ongelezenTotaal = () => gesprekkenStand().lijst.reduce((n, g) => n + (g.ongelezen || 0), 0);
