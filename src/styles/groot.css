@@ -51,9 +51,10 @@
   html.groot .naambalk { display: none; }   /* de naam staat al boven het menu */
 
   /* meldingen: linksonder naast het menu */
-  html.groot .toast { left: calc(var(--menu) + var(--rand)); bottom: 24px; max-width: 460px; transform: translateY(calc(100% + 40px)); }
+  /* hij komt van net onder zijn plek: verstopt hij zich onder het scherm, dan is de pagina hoger dan het scherm, en kan de browser hem wegrollen */
+  html.groot .toast { left: calc(var(--menu) + var(--rand)); bottom: 24px; max-width: 460px; transform: translateY(24px); opacity: 0; }
   html.groot .toast.attop { top: auto; bottom: 24px; }
-  html.groot .toast.show { transform: none; }
+  html.groot .toast.show { transform: none; opacity: 1; transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .15s; }
   html.groot .savebar { left: calc(var(--menu) + var(--rand)); right: auto; bottom: 24px; }
   html.groot .update { left: calc(var(--menu) + var(--rand)); right: auto; top: 16px; max-width: 520px; }
 
@@ -111,4 +112,4 @@ html.web :is(#scroller, .panel):focus { outline: none; }
 }
 @keyframes venster-op { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 @keyframes waas-op { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { html.groot .panel { transform: none; } html.groot .sheet .scrim { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.groot :is(.panel, .toast) { transform: none; } html.groot .sheet .scrim { animation: none; } }

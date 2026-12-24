@@ -9,7 +9,7 @@ import { sterrenVulling, vulSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 import { SW } from './logic.js';
 
-/** Knop op Start. */
+/** Eén film op de stapel. top: de bovenste, met de stempels die je bij het vegen ziet. */
 function card(x, top) {
   return `<div class="swc${top ? ' swf' : ' nx'}"><img src="${IMG}w500${x.p}" alt="" draggable="false"><div class="swi"><b>${esc(x.t)}</b>${x.y ? `<small>${x.y}</small>` : ''}</div>${top ? `<span class="swtag yes">${t('snelraten.gezien')}</span><span class="swtag no">${t('snelraten.nietGezien')}</span><span class="swtag want">${t('snelraten.wilZien')}</span>` : ''}</div>`;
 }
