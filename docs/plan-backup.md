@@ -1,6 +1,6 @@
 # Plan: elke nacht een backup van de server
 
-**Status (24 december 2026):** stap 1 is af. De functie, de database, de mail en het script om terug te zetten zijn gebouwd, op de Mac getest en daarna nog eens kritisch nagelopen. Op de server is nog niets veranderd, dus **er is nu nog geen backup**. Hierna komt stap 2.
+**Status (24 december 2026):** stap 1 is af. De functie, de database, de mail en het script om terug te zetten zijn gebouwd, op de Mac getest en daarna nog eens kritisch nagelopen. Van stap 2 staan de twee plekken bij Cloudflare en de sleutel klaar. Op de server is nog niets veranderd, dus **er is nu nog geen backup**. Hierna komt stap 3, het testproject.
 
 **Waarom:** het gratis pakket van Supabase maakt geen backups. Gaat er nu iets stuk, dan is er niets om terug te zetten. Films en cijfers staan ook nog op ieders telefoon. Accounts, profielen, vriendschappen, chats en groepen staan alléén op de server.
 
@@ -173,7 +173,7 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 | Stap | Wat | Akkoord nodig | Klaar als |
 | --- | --- | --- | --- |
 | 1 | ✅ **Bouwen op de Mac:** de functie, migratie 34, de mail, het script om terug te zetten, en tests. Onderweg gevonden: de herinnering over open meldingen kon op de server niet weg. Opgelost in migratie 35. | Gegeven op 24 december, ook voor drie pakketten: `postgres`, `age-encryption` en `aws4fetch`. Alleen in deze functie, niet in de app. | Af op 24 december: zie 'Wat er al getest is' |
-| 2 | **Klaarzetten:** punt 1 tot en met 3 van 'Wat jij doet'. De twee plekken staan er sinds 24 december. | — | De sleutel ligt op twee plekken |
+| 2 | **Klaarzetten:** punt 1 tot en met 3 van 'Wat jij doet'. De twee plekken met hun regels staan er sinds 24 december, en de sleutel is gemaakt en nagekeken. | — | De sleutel ligt op twee plekken |
 | 3 | **Testproject.** Geef het bij `APP_NAAM` de naam 'Fillem test': dan zie je aan een mail van welk project hij komt. De eerste keer bellen we de functie met de hand, mét de header `x-region: eu-central-1`: anders weigert hij. | Migratie 34 en 35, de functies `backup` en `meldingen-mail`, en de geheimen | Er staat een paar nachten achter elkaar een goede kopie, een kopie is niet te wissen en gaat na drie dagen vanzelf weg, een nacht die we expres laten mislukken geeft een mail, en de herinnering over een open melding komt aan |
 | 4 | **Oefenen:** gegevens op het testproject stukmaken en terugzetten met de bewaarde sleutel | Het terugzetten zelf | Alles is precies gelijk, en een testaccount kan inloggen |
 | 5 | **Echt project**, samen met het privacybeleid (nl + en) | Migratie, functies, geheimen en tekst | De eerste kopie staat er, je sleutel past erop, en de Security Advisor meldt niets nieuws |
@@ -221,6 +221,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 **Op de Mac**, met een echte Postgres, alle 35 migraties en verzonnen mensen met lastige tekens in hun teksten:
 
 - **De hele keten** (`tools/backup-proef.mjs`, 41 controles). Terug in een lege database, na schade in dezelfde database, en zonder ons script: alle 28 tabellen precies gelijk, en in elke tabel stond iets. De regels van de database werken daarna weer.
+- **Met de echte programma's** (`age` 1.4.0 en `psql` 19.0, op 24 december): dezelfde proef, alles weer precies gelijk. Ook de drie losse opdrachten van 'Terugzetten zonder ons script', letterlijk zoals ze hierboven staan. De echte `age` opent wat onze functie op slot doet, en andersom. Vraagt `psql` om het wachtwoord, dan zie je dat niet op het scherm.
 - **Kapotte en vreemde bestanden:** een halve kopie, één byte beschadigd, de laatste byte weg, een andere sleutel, een kopie van een ander project, of een bestand dat de server niet kent. Alles wordt geweigerd, en er verandert niets.
 - **Een nieuwere server:** een extra tabel of kolom kan. Is er een kolom weg, dan stopt hij zonder iets te veranderen.
 - **De echte startbestanden** van beide functies met de echte pakketten, tegen een nagemaakt Supabase, Cloudflare en Brevo (29 controles). Ook als Cloudflare of de maildienst eruit ligt, als Cloudflare iets anders teruggeeft, als een geheim ontbreekt of fout is, en als de functie buiten Frankfurt draait.
@@ -231,7 +232,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 
 **Op het testproject nagekeken, alleen gelezen:** onze rol ziet alle rijen, en mag alle tabellen leegmaken en vullen die aan accounts hangen.
 
-**Nog niet getest:** alles wat bij Supabase en Cloudflare zelf gebeurt, en terugzetten met het echte `psql`. De Postgres op de Mac is versie 19, de server heeft versie 17. Ook kan die op de Mac maar één ding tegelijk, dus wat er gebeurt als iemand tijdens de kopie een tabel verbouwt, weet ik alleen uit de uitleg van Postgres. Dat komt in stap 3 en 4.
+**Nog niet getest:** alles wat bij Supabase en Cloudflare zelf gebeurt. De Postgres op de Mac is versie 19, de server heeft versie 17. Ook kan die op de Mac maar één ding tegelijk, dus wat er gebeurt als iemand tijdens de kopie een tabel verbouwt, weet ik alleen uit de uitleg van Postgres. Dat komt in stap 3 en 4.
 
 ## Bronnen
 
