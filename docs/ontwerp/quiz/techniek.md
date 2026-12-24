@@ -52,7 +52,7 @@ Staat de quiz uit en doet er niemand mee, dan bestaat die week gewoon niet (`ove
 
 | Tabel | Inhoud |
 | --- | --- |
-| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. |
+| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. De server telt die films op het moment dat de voorkeur binnenkomt. De app stuurt hem daarom na de sync nog een keer (`features/import/goud.js`). |
 | `quizzen` | Eén rij per week: `maandag`, `genre`, `films` (TMDB-nummers), de zes tijden, `gesprek_id`, `zout` (geheim, voor de volgorde van de antwoorden), wat vastgelegd is, `kaartjes` (valt er iets te winnen?), `verstuurd_op`, `winnaar`, `spelers` |
 | `quiz_vragen` | `(quiz_id, nr)`, `vraag` ≤ 120, `antwoorden` (4, elk ≤ 40), `goed` 1–4, `film_id`, `bron`, `niveau`, `geschrapt_op`, `gespeeld`, `goed_door` |
 | `quiz_deelnemers` | `(quiz_id, user_id)`, `created_at`, `uitgesloten_op` + `reden`, en vanaf de uitslag `punten`, `goed`, `ms`, `plek` |
@@ -164,7 +164,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 - `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
 - De bak `kaartjes` in Storage is besloten: `<prijs-id>/<uuid>.png` (of jpg, webp), hooguit 10 MB en 4 per prijs. De beheerder mag alles, de winnaar alleen lezen wat echt verstuurd is. Een plaatje dat nergens meer bij hoort, haalt `ontdek-opruimen` na een dag weg (`kaartjes_weg_lijst`).
 - Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 30 dagen na de gekozen dag (koos de winnaar geen dag, dan tot 90 dagen na het versturen, of 30 dagen na de laatste dag waarop het kon); een mail aan een speler 30 dagen. Vragen en genres blijven, daar staat niets van mensen in.
-- **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`).
+- **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`). Stap voor stap: [quiz-live.md](../../quiz-live.md).
 
 ## De app
 

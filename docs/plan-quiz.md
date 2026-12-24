@@ -317,6 +317,8 @@ Na elke stap een commit. Een ja op het plan is nog geen ja op wat in de derde ko
 | 12 | **Naar het echte project**, met een generale repetitie: één hele week met vrienden, zonder prijs | Elke migratie op het echte project, en elke vlag | Alle meldingen kwamen op tijd, en de uitslag klopte |
 | 13 | **Live:** de eerste week met een prijs | De start | De winnaar heeft de kaartjes |
 
+Hoe stap 11 tot en met 13 precies gaan, met elke opdracht en wie hem doet, staat in het draaiboek: [quiz-live.md](quiz-live.md).
+
 Stap 4 tot en met 11 draaien op het testproject, zonder andere mensen. Voor stap 12 en 13 moet [Wat er eerst nodig is](#wat-er-eerst-nodig-is) af zijn.
 
 **Zelf proberen:** stap 2, 3 en 8 zie je in de gewone app op je iPhone. Wat op het testproject draait, probeer je in Safari op je iPhone: `npm run telefoon`, met `?project=test` achter het adres.
