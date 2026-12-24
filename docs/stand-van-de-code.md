@@ -3,8 +3,8 @@
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
 Dit is een momentopname: na nieuwe stappen kloppen de plannen zelf ([roadmap](roadmap.md), [plan-basis](plan-basis.md),
-[plan-fase1](plan-fase1.md), [plan-fase1-vervolg](plan-fase1-vervolg.md), [plan-fase2](plan-fase2.md), [plan-ontdek](plan-ontdek.md))
-beter dan dit bestand. Begrippen: [GLOSSARY.md](GLOSSARY.md).
+[plan-fase1](plan-fase1.md), [plan-fase1-vervolg](plan-fase1-vervolg.md), [plan-fase2](plan-fase2.md), [plan-ontdek](plan-ontdek.md),
+[plan-quiz](plan-quiz.md)) beter dan dit bestand. Begrippen: [GLOSSARY.md](GLOSSARY.md).
 
 **Statussen:**
 - ✅ af en in gebruik
@@ -130,18 +130,37 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 ---
 
-## 5. Daarna ([roadmap.md](roadmap.md))
+## 5. De filmquiz van de week ([plan-quiz.md](plan-quiz.md))
+
+Gebouwd op 24 en 25 december 2026, en op de Mac van begin tot eind getest. Nog nergens online: de vijf migraties staan op geen enkel project, en alle vlaggen staan uit. In de testversie speel je een voorbeeld met verzonnen spelers (`flags.quizDemo`). Hoe hij live gaat, staat stap voor stap in [quiz-live.md](quiz-live.md).
+
+| Onderdeel | Waar | Status |
+| --- | --- | --- |
+| **De quizpagina en de kaart bij Groepen**: opgeven met het vinkje, de films van de week, de spelregels, je punten en de uitslag met de top 5 | `features/quiz` (`pagina.js`, `kaart-screen.js`, `meedoen.js`), `flags.quiz` uit | 🟡 |
+| **Het spel**: 15 vragen op de klok van de server. Het rode gordijn is de klok en gaat open op de film. Vooraf kun je oefenen met drie vragen | `features/quiz` (`spelen.js`, `spel.js`, `klok.js`), `core/serverklok.js`, `core/wakker.js` | 🟡 |
+| **De server**: weken klaarzetten, opgeven, vragen op tijd, punten, uitslag, nakijken, opruimen | migratie 37 t/m 41, `supabase/tests/`, `core/gedeeld/quiz.js` | 🟡 Op geen enkel project |
+| **Herinneringen**: vier meldingen per week, die je telefoon zelf inplant, en de quiz in je agenda | `features/quiz/herinner.js`, `agenda.js`, `core/wekker.js` | 🟡 Meldingen pas met het pakket `@capacitor/local-notifications` (nog niet geïnstalleerd) |
+| **De quizgroep en het gesprek met Fillem**: de chat gaat open na de quiz en dicht op donderdag | `features/chat`, migratie 39 | 🟡 |
+| **Het invulkaartje en de bioscoopkaartjes** van de winnaar | `features/quizprijs`, migratie 40 | 🟡 |
+| **Het beheerscherm**: films, vragen plakken, nakijken, uitsluiten, verzetten en de kaartjes sturen | `features/quizbeheer`, `core/gedeeld/quizbeheer.js`, `flags.quizBeheer` uit; vragen maken: [quizvragen-maken.md](quizvragen-maken.md) | 🟡 |
+| **De gouden stoel** voor wie minstens 50 films importeert | `features/import/goud.js`, `features/groepen/zaal.js`, migratie 37, `flags.goud` uit | 🟡 |
+| **De mails** aan de winnaar en de beheerder | `supabase/functions/meldingen-mail/quizmail.js` | 🟡 |
+| **Spelregels** (nl en en) | `public/spelregels.html` | 🟡 Concept met invulplekken |
+
+Wat er vóór de eerste echte quiz nog moet, buiten de quiz zelf: [plan-quiz.md, 'Wat er eerst nodig is'](plan-quiz.md#wat-er-eerst-nodig-is).
+
+---
+
+## 6. Daarna ([roadmap.md](roadmap.md))
 
 | Onderdeel | Status |
 | --- | --- |
-| Genrequizzen (`flags.quiz`) | ⬜ |
-| Prijsacties | ⬜ |
 | Regio US (`flags.regioUS`; Ontdek heeft voor de VS nog geen inhoud, de oude planken zijn in 13.1 weggehaald) | 🟡 Verstopt achter de vlag. |
 | Commercieel: gesponsorde plank, donaties (`flags.gesponsord`, `flags.donaties`) | ⬜ **Bewust niet gebouwd.** Alleen een plekje in de opmaak (`.label-gesponsord` in `ui.css`); eerst een commerciële TMDB-licentie nodig. |
 
 ---
 
-## 6. Buiten de fases (extra's en hulpmiddelen)
+## 7. Buiten de fases (extra's en hulpmiddelen)
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
@@ -170,7 +189,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 ---
 
-## 7. Bekende open punten
+## 8. Bekende open punten
 
 1. **De nieuwe testversie staat nog niet live** en gaat pas in deel D online. De oude app gaat van Pages af en `main` wordt
    gelijk aan `fase1` (zie plan-fase1-vervolg, deel D).

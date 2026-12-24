@@ -100,11 +100,15 @@ Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen dat
 ```sh
 node tools/rooktest/quiz.mjs http://localhost:5173/ <map met pglite>     # ongeveer een minuut; zie bovenin tools/db-lokaal.mjs hoe je die map maakt
 node tools/rooktest/quizweek.mjs http://localhost:5173/ <map met pglite> # anderhalve minuut, met --foto=<map> ook foto's van elke stap
+node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # een halve minuut: het kaartje van de winnaar
+node tools/rooktest/quizbeheer.mjs http://localhost:5173/ --deel=1/2     # een minuut; daarna --deel=2/2
 node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
 ```
 
 - **`quiz.mjs` is de speler:** een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten en de uitslag, ook met een haperend internet en als je uit de app gaat.
 - **`quizweek.mjs` is de hele week, met de beheerder erbij:** alles wat een mens doet, gaat via de schermen. De beheerder zet de quiz klaar, kijkt hem na, sluit een valsspeler uit en stuurt de kaartjes; de winnaar vult het kaartje in; een ander mag de kaartjes niet zien.
+- **`quizprijs.mjs` is de winnaar:** het kaartje invullen en versturen, te laat zijn, het opnieuw mogen invullen, en de echte bioscoopkaartjes bekijken, ook zonder internet.
+- **`quizbeheer.mjs` is het beheer op elk moment van de week,** op een telefoon, tablet en laptop. De server is hier nagebootst (`test/hulp/nepquizbeheer.js`), zodat elke stand in een tel klaarstaat: een week zonder vragen, een verzette quiz, een winnaar die niet reageert.
 - **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
 - Met `--test` speelt hij over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
 

@@ -21,7 +21,7 @@ export const verlaatGroep = gesprek => veilig(async c => { of(await c.rpc('verla
 /** Alleen voor jezelf; kan ook bij een gesprek met één vriend. */
 export const demp = (gesprek, aan) => veilig(async c => { of(await c.rpc('demp', { gesprek, aan: !!aan })); return { ok: true } });
 
-/** De leden: [{gebruikersnaam, weergavenaam, rol: 'lid' | 'beheerder', relatie, films_zichtbaar}]. → {ok, leden} */
+/** De leden: [{gebruikersnaam, weergavenaam, rol: 'lid' | 'beheerder', relatie, films_zichtbaar, goud}]. → {ok, leden} */
 export const haalLeden = gesprek => veilig(async c => ({ ok: true, leden: of(await c.rpc('groep_leden', { gesprek })) || [] }));
 /** Van elk lid de laatste kijkbeurt die jij mag zien (velden als in activiteit.js, zonder lijst). → {ok, zaal} */
 export const haalZaal = gesprek => veilig(async c => ({ ok: true, zaal: (of(await c.rpc('groep_zaal', { gesprek })) || []).map(r => ({ ...r, soort: 'kijkbeurt' })) }));

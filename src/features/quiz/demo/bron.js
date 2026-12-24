@@ -36,7 +36,7 @@ function mijnPunten() {
   if (!s.mee || !s.spel.gegeven.size) return null;
   const { totaal, aantalGoed } = s.spel.telling(); return { punten: totaal, goed: aantalGoed };
 }
-const uitslag = () => { const ik = ikPersoon(); return uitslagVan(mijnPunten(), persoon, { gebruikersnaam: ik.id, weergavenaam: ik.naam, goud: false }) };
+const uitslag = () => { const ik = ikPersoon(); return uitslagVan(mijnPunten(), persoon, { gebruikersnaam: ik.id, weergavenaam: ik.naam, goud: ik.goud }) };
 
 export function stand() {
   const s = geheugen(), n = nu(), q = s.q, na = op => n >= op, punten = mijnPunten();
