@@ -25,8 +25,8 @@ button.foto:focus-visible { outline-offset: -3px; }
 .fotokop > :first-child { display: flex; align-items: center; gap: 3px; min-width: 0; margin: 0; font-weight: 600; font-size: min(var(--tekst-xl), 5.9cqw); line-height: 1.2; letter-spacing: -.01em; }
 .fotokop svg { flex: none; width: 21px; height: 21px; }
 .fotokop > span { font-weight: 500; font-size: min(1rem, 4.4cqw); }
-/* --n = het aantal letters van het langste deel van de naam */
-.fotonaam { position: absolute; z-index: 1; left: 17px; bottom: 12px; font-weight: 600; font-size: min(22cqw, 157cqw / var(--n)); line-height: .86; letter-spacing: -.04em; color: var(--foto-naam); }
+/* --n = het aantal letters van het langste deel van de naam. bottom: genoeg ruimte voor de staart van een g of j, ook op een grote telefoon */
+.fotonaam { position: absolute; z-index: 1; left: 17px; bottom: max(12px, .18em); font-weight: 600; font-size: min(22cqw, 157cqw / var(--n)); line-height: .86; letter-spacing: -.04em; color: var(--foto-naam); }
 
 /* de straat: één lange tekening met het licht uit, en per huis een tekening met het licht aan */
 .straatvak { position: relative; margin: 0 calc(-1 * var(--zij)); }

@@ -45,6 +45,18 @@ for (const [op, taal] of [['telefoon', 'nl'], ['tablet', 'nl'], ['laptop', 'nl']
   gelijk('niets rolt zijwaarts', await A.ev(ZIJWAARTS), 0);
 }, { taal });
 
+proef('De staart van een g of j valt niet onder de grote foto af', 'telefoon', async ({ A }) => {
+  await naarOntdek(A);
+  for (const width of [320, 390, 440]) {
+    await A.doe('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 2, mobile: true });
+    // hoeveel pixels er onder de letters overblijven tot de rand van de foto (de foto knipt alles af wat eronderuit steekt)
+    const over = await A.ev(`await document.fonts.ready;await w(120);const f=$('#v-ontdek .foto'),n=f.querySelector('.fotonaam'),x=document.createElement('canvas').getContext('2d');return [['Bo','Jong'],['Jip','Gijsberg']].map(([v,a])=>{
+      n.style.setProperty('--n',a.length);n.innerHTML=v+' <br>'+a+'<i style="display:inline-block"></i>';const s=getComputedStyle(n);x.font=[s.fontWeight,s.fontSize,s.fontFamily].join(' ');
+      return Math.round((f.getBoundingClientRect().bottom-n.lastChild.getBoundingClientRect().bottom-x.measureText(a).actualBoundingBoxDescent)*10)/10})`);
+    if (over.some(p => !(p >= 1.5))) throw new Error(`op ${width} breed blijft er ${over.join(' en ')} px over`);
+  }
+});
+
 proef('De films komen pas als een baan opengaat, en een tik opent het gewone filmscherm', 'telefoon', async ({ A }) => {
   await naarOntdek(A); const films = `return ['#baan-990003 template','#baan-990003 [data-open] img','#v-ontdek .baanmeer:not([hidden])'].map(s=>document.querySelectorAll(s).length)`;
   if (await A.ev(`return !$('[data-baan="990003"]')`)) await A.ev(`const b=await import('/src/features/ontdek/bekend/lijst.js');b.BEKEND.reverse();(await import('/src/core/shell.js')).buildTab('ontdek')`);   // deze week staat Kofi zelf op de grote foto
