@@ -1,10 +1,10 @@
 # Plan: elke nacht een backup van de server
 
-**Status (24 december 2026):** een plan. Er is nog niets gebouwd en op de server is niets veranderd.
+**Status (24 december 2026):** stap 1 is af. De functie, de migratie, de mail en het script om terug te zetten zijn gebouwd en op de Mac getest. Op de server is nog niets veranderd, dus **er is nu nog geen backup**. Hierna komt stap 2.
 
 **Waarom:** het gratis pakket van Supabase maakt geen backups. Gaat er nu iets stuk, dan is er niets om terug te zetten. Films en cijfers staan ook nog op ieders telefoon. Accounts, profielen, vriendschappen, chats en groepen staan alléén op de server.
 
-**Al besloten:** Laurens koos op 24 december voor een eigen kopie, elke nacht, gratis ([grote-controle.md](grote-controle.md), keuze 10). Hij moet er zijn vóór de eerste andere tester. Bij de lancering komt Supabase Pro erbij, dat zelf ook backups maakt.
+**Al besloten:** Laurens koos op 24 december voor een eigen kopie, elke nacht, gratis ([grote-controle.md](grote-controle.md), keuze 10), en om hem door Supabase te laten maken in plaats van door GitHub. Hij moet er zijn vóór de eerste andere tester. Bij de lancering komt Supabase Pro erbij, dat zelf ook backups maakt.
 
 ## In het kort
 
@@ -14,21 +14,17 @@
 - Gaat er iets mis, dan komt er een mail.
 - Het kost niets, en elke nacht gaat het vanzelf. Vooraf is er wat in te stellen, en we oefenen het terugzetten één keer.
 
-## Eén ding stel ik anders voor: Supabase maakt de kopie, niet GitHub
+## Waarom Supabase de kopie maakt, en niet GitHub
 
-In de tabel waaruit jij koos, maakte GitHub de kopie. Bij het uitzoeken bleek dat minder goed te passen.
+Eerst zou GitHub het doen. Bij het uitzoeken bleek dat minder goed te passen.
 
-| | Supabase doet het zelf (mijn advies) | GitHub doet het |
+| | Supabase doet het zelf (gekozen) | GitHub doet het |
 | --- | --- | --- |
 | Waar staan de gegevens even leesbaar? | Alleen waar ze nu ook staan: Frankfurt | Op een computer van GitHub. In welk land zegt GitHub niet, en je kunt het niet kiezen. |
 | Wachtwoord van de database | Blijft bij Supabase | Moet ook bij GitHub staan |
 | Privacybeleid | Cloudflare aanpassen | Cloudflare aanpassen, en GitHub erbij. Ik kon niet vinden of hun verwerkersovereenkomst ook voor een gratis account geldt. |
 | Komt hij elke nacht? | Zelfde soort geplande taak als de zeven die er al draaien | Kan bij drukte een nacht overslaan |
-| Nadeel | Eigen code in plaats van het standaardprogramma `pg_dump`. Die moeten we dus goed testen. | Een apart, besloten project erbij. Dit project is openbaar: dan zijn de logboeken dat ook, en stopt een geplande taak na 60 dagen zonder activiteit. |
-
-De rest van dit plan is in beide gevallen hetzelfde.
-
-**Toch liever GitHub?** Dan komt er een besloten project met één nachttaak: `pg_dump`, inpakken, op slot, naar Cloudflare. Eerst moet dan duidelijk zijn hoe het zit met die verwerkersovereenkomst.
+| Nadeel | Eigen code in plaats van het standaardprogramma `pg_dump`. Daarom is er een proef die de hele keten naloopt: `tools/backup-proef.mjs`. | Een apart, besloten project erbij. Dit project is openbaar: dan zijn de logboeken dat ook, en stopt een geplande taak na 60 dagen zonder activiteit. |
 
 ## Zo gaat het, elke nacht
 
@@ -37,7 +33,7 @@ De rest van dit plan is in beide gevallen hetzelfde.
 3. Hij leest alles in één momentopname. Wat mensen op dat moment doen, komt er niet half in.
 4. Hij telt alles na, pakt het in en doet het op slot.
 5. Hij zet de kopie bij Cloudflare, haalt hem weer op en vergelijkt. Pas als dat klopt, telt de nacht als gelukt.
-6. Mislukt het, dan probeert hij het om 05:10 en 06:10 UTC opnieuw. Lukt het dan nog niet, dan komt er een mail.
+6. Mislukt het, dan probeert hij het om 05:10 en 06:10 UTC opnieuw. Lukt het dan nog niet, dan krijg je 's ochtends een mail.
 
 ## Wat erin zit
 
@@ -80,13 +76,15 @@ Staat inloggen in twee stappen nog niet aan bij Supabase, Cloudflare en GitHub? 
 
 ## Terugzetten
 
-| Wat is er aan de hand? | Wat we doen |
-| --- | --- |
-| **Een stukje is weg**, zoals de lijsten van één persoon | De kopie náást de echte tabellen zetten, kijken, en alleen dat stukje terughalen. De telefoons halen het daarna vanzelf op. |
-| **Alles is stuk**, maar het project bestaat nog | Het draaiboek in [terugzetten.md](terugzetten.md), met onze kopie in plaats van de knop van Supabase |
-| **Het hele project is weg** | Een nieuw project maken, de database opbouwen uit git en de kopie erin zetten. Het adres is dan nieuw. De website kan meteen om, de iPhone-app pas na een nieuwe versie in de App Store, en dat kan dagen duren. Tot die tijd werkt de app met wat er op de telefoon staat. |
+| Wat is er aan de hand? | Wat we doen | Opdracht |
+| --- | --- | --- |
+| **Een stukje is weg**, zoals de lijsten van één persoon | De kopie náást de echte tabellen zetten, kijken, en alleen dat stukje terughalen. De telefoons halen het daarna vanzelf op. | `ernaast`, en daarna `weg` |
+| **Alles is stuk**, maar het project bestaat nog | Het draaiboek in [terugzetten.md](terugzetten.md), met onze kopie in plaats van de knop van Supabase | `alles` |
+| **Het hele project is weg** | Een nieuw project maken, de database opbouwen uit git en de kopie erin zetten. Het adres is dan nieuw. De website kan meteen om, de iPhone-app pas na een nieuwe versie in de App Store, en dat kan dagen duren. Tot die tijd werkt de app met wat er op de telefoon staat. | `nieuw` |
 
-Het script vraagt eerst om welk project het gaat, en controleert of de kopie heel is. Gaat er halverwege iets mis, dan verandert er niets.
+Alles gaat met één script: `node tools/backup-terug.mjs <opdracht> <bestand>`. Met `kijk` zie je alleen of een kopie heel is en wat erin zit.
+
+Het script laat eerst zien welk project het is, hoeveel accounts er nu op staan en hoeveel er in de kopie zitten. Pas als je de code van dat project overtypt, doet het iets. Een halve, beschadigde of vreemde kopie weigert het. Gaat er halverwege iets mis, dan verandert er niets.
 
 Wat er na de kopie gebeurde, zit er niet in. Met de laatste kopie is dat hooguit een dag. Films en cijfers van die dag sturen de telefoons zelf opnieuw. Berichten en vriendschappen van die dag zijn weg.
 
@@ -115,16 +113,15 @@ De belofte dat de gegevens van een verwijderd account binnen 30 dagen ook uit de
 - **€ 0.** Cloudflare rekent pas vanaf 10 GB. Wel moet je de opslag eerst 'afrekenen' voor € 0. Reken erop dat Cloudflare dan een betaalmethode vraagt.
 - **Nu:** één account, nog geen 0,1 MB per nacht.
 - **Met 200 mensen** die elk 300 films hebben: ongeveer 7 MB per nacht, en 0,2 GB voor alle nachten samen.
-- **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen; op het testproject meten we het na. Wordt de kopie te groot, dan komt er op tijd een mail en splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
+- **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen. Op de Mac kost een kopie van 200 mensen 0,3 seconde; op het testproject meten we het na. Vanaf 8 MB komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
 
 ## Wat jij doet
 
 Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
-1. Kiezen wie de kopie maakt (zie Keuzes).
-2. Bij Cloudflare de opslag (R2) aanzetten en er twee plekken maken: één voor het echte project en één voor het testproject. Kies bij allebei **EU**: dat kan daarna niet meer anders.
-3. Twee kleine programma's installeren met Homebrew (`age` en `libpq`), de sleutel maken en hem opbergen.
-4. Samen het terugzetten oefenen.
+1. Bij Cloudflare de opslag (R2) aanzetten en er twee plekken maken: één voor het echte project en één voor het testproject. Kies bij allebei **EU**: dat kan daarna niet meer anders.
+2. Twee kleine programma's installeren met Homebrew (`age` en `libpq`), de sleutel maken en hem opbergen.
+3. Samen het terugzetten oefenen.
 
 **Daarna één keer per jaar nog eens oefenen.** Dat kan niet automatisch: dan zou de sleutel op een server moeten staan, en juist dat willen we niet.
 
@@ -132,24 +129,24 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
 | Stap | Wat | Akkoord nodig | Klaar als |
 | --- | --- | --- | --- |
-| 1 | **Bouwen op de Mac:** de functie, migratie 34, het script om terug te zetten, en tests | Dit plan, en drie pakketten: `postgres`, `age-encryption` en `aws4fetch`. Alleen in deze functie, niet in de app. | Alle tests slagen, ook met een halve en een beschadigde kopie |
-| 2 | **Klaarzetten:** punt 2 en 3 van 'Wat jij doet' | — | De sleutel ligt op twee plekken |
-| 3 | **Testproject** | Migratie en functie | Er staat een paar nachten achter elkaar een goede kopie, en een nacht die we expres laten mislukken geeft een mail |
+| 1 | ✅ **Bouwen op de Mac:** de functie, migratie 34, de mail, het script om terug te zetten, en tests | Gegeven op 24 december, ook voor drie pakketten: `postgres`, `age-encryption` en `aws4fetch`. Alleen in deze functie, niet in de app. | Af op 24 december: zie 'Wat er al getest is' |
+| 2 | **Klaarzetten:** punt 1 en 2 van 'Wat jij doet' | — | De sleutel ligt op twee plekken |
+| 3 | **Testproject.** Geef het bij `APP_NAAM` de naam 'Fillem test': dan zie je aan een mail van welk project hij komt. | Migratie 34, de functies `backup` en `meldingen-mail`, en de geheimen | Er staat een paar nachten achter elkaar een goede kopie, en een nacht die we expres laten mislukken geeft een mail |
 | 4 | **Oefenen:** gegevens op het testproject stukmaken en terugzetten met de bewaarde sleutel | Het terugzetten zelf | Alles is precies gelijk, en een testaccount kan inloggen |
-| 5 | **Echt project**, samen met het privacybeleid (nl + en) | Migratie, functie en tekst | De eerste kopie staat er, en de Security Advisor meldt niets nieuws |
+| 5 | **Echt project**, samen met het privacybeleid (nl + en) | Migratie, functies, geheimen en tekst | De eerste kopie staat er, en de Security Advisor meldt niets nieuws |
 | 6 | **Docs bijwerken:** het draaiboek met onze eigen kopie erin | — | [terugzetten.md](terugzetten.md) klopt met wat we oefenden, en ARCHITECTURE, GLOSSARY en de stand van de code ook |
 
 Daarna mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
 
 ## Keuzes
 
-| | Keuze | Mijn advies |
+| | Keuze | |
 | --- | --- | --- |
-| 1 | **Wie maakt de kopie?** Supabase of GitHub. | Supabase: de gegevens komen dan nergens leesbaar terecht waar ze nu niet al staan. |
-| 2 | **Hoe lang bewaren?** | 28 dagen. Langer kan niet, want het privacybeleid belooft 30 dagen. |
-| 3 | **Elke maand een mail dat alles goed gaat?** | Ja, het is de enige manier om te merken dat ook de waarschuwing zelf stuk is. |
+| 1 | **Wie maakt de kopie?** | Supabase (gekozen door Laurens op 24 december): de gegevens komen dan nergens leesbaar terecht waar ze nu niet al staan. |
+| 2 | **Hoe lang bewaren?** | Mijn advies: 28 dagen. Langer kan niet, want het privacybeleid belooft 30 dagen. |
+| 3 | **Elke maand een mail dat alles goed gaat?** | Mijn advies: ja. Het is de enige manier om te merken dat ook de waarschuwing zelf stuk is. |
 
-Alleen keuze 1 heb ik nodig om te beginnen. Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
+Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 
 ## Later
 
@@ -157,34 +154,40 @@ Alleen keuze 1 heb ik nodig om te beginnen. Bij 2 en 3 geldt mijn advies, tenzij
 - De kopie in delen maken, als hij te groot wordt.
 - 'Laatste backup' laten zien in de app, bij Beheer.
 
-## Techniek (voor de bouw)
+## Techniek
 
-- **Waar:** `supabase/functions/backup/` (`index.ts` klein, de logica in `backup.js`, te testen in Node), migratie 34, `tools/backup-terug.mjs`.
-- **Vorm van het bestand:** gewone SQL met `COPY`-blokken, zoals `pg_dump --data-only` hem maakt, dan gzip, dan `age`. Terugzetten kan daardoor ook zonder ons script, met `age`, `gunzip` en `psql`. Er staan geen opdrachten in die iets wissen. Bovenaan staan de migratie en het aantal rijen per tabel, onderaan een controlegetal.
+- **De functie:** `supabase/functions/backup/`. `backup.js` is een nacht van begin tot eind, `vorm.js` zegt welke tabellen erin gaan en hoe het bestand eruitziet, `pakketten.js` praat met de database en Cloudflare, en `index.ts` start alles.
+- **De database beslist** (migratie 34), net als bij `meldingen-mail` en `ontdek-opruimen`: hooguit één geslaagde kopie per nacht, nooit twee tegelijk, een half uur tussen twee pogingen. In `intern.backups` staan de tijd, naam, grootte, het controlegetal en de aantallen.
+- **Na elke migratie:** `node tools/backup-proef.mjs <map>`. Dat maakt op de Mac een kopie van verzonnen mensen en zet hem terug. Een nieuwe tabel gaat vanzelf mee; de proef laat zien of dat ook echt goed gaat.
+- **Vorm van het bestand:** gewone SQL met `COPY`-blokken, zoals `pg_dump --data-only` hem maakt, dan gzip, dan `age`. Terugzetten kan daardoor ook zonder ons script, met `age`, `gunzip` en `psql`. Er staan geen opdrachten in die iets wissen. Bovenaan staan de migratie, de tijd en het aantal rijen per tabel, onderaan een controlegetal.
 - **Lezen:** met `SUPABASE_DB_URL`, die elke functie al heeft, in één transactie `isolation level repeatable read read only`. Zo krijgt de secret key van Supabase niet meer rechten dan nu.
-- **Welke tabellen:** alles uit `public` en `intern`, behalve een lijst met reden: `tmdb_cache`, `tmdb_teller`, `verzoek_teller`, `groep_teller`, `instellingen` en de nieuwe tabel met backups. Uit `auth` alleen `users`, `identities` en wat bij inloggen in twee stappen hoort. Kolommen die de database zelf uitrekent, gaan niet mee.
-- **De database beslist,** net als bij `meldingen-mail` en `ontdek-opruimen`: een claim (hooguit één geslaagde kopie per nacht, nooit twee tegelijk) en een tabel in `intern` met tijd, naam, grootte, controlegetal en aantallen. Een doorgeefluik in `public` alleen voor `service_role`.
-- **Regio:** de cron stuurt de header `x-region: eu-central-1` mee, zodat de functie altijd in Frankfurt draait. Ruime tijdslimiet bij `net.http_post`.
-- **Waarschuwen:** via `meldingen-mail`, niet via de backupfunctie zelf. In de mail alleen tijd, grootte en aantallen.
+- **Anders dan eerst bedacht:** lezen gaat niet met `COPY`, maar in brokken van ongeveer 1 MB met een gewone vraag. `COPY` bleef in de proef soms hangen met versie 3 van het pakket `postgres`. Versie 4 kan bij Supabase gegevens beschadigen als een verbinding even pauzeert ([de melding](https://github.com/porsager/postgres/issues/1346)). De uitkomst is hetzelfde: per tabel vergeleken met een echte `COPY`.
+- **Welke tabellen:** alles uit `public` en `intern`, behalve de lijst met reden (`NIET` in `vorm.js`). Uit `auth` alleen wat bij een account hoort en blijft (`AUTH`): de accounts, hoe je inlogt, en inloggen in twee stappen. Kolommen die de database zelf uitrekent, gaan niet mee.
+- **Regio:** de cron stuurt de header `x-region: eu-central-1` mee, zodat de functie altijd in Frankfurt draait.
+- **Waarschuwen:** via `meldingen-mail` (`backupmail.js`), niet via de backupfunctie zelf. De database kijkt om 07:00, 08:00 en 09:00 UTC of er iets te mailen valt: ligt de maildienst er even uit, dan lukt het een uur later. Over dezelfde nacht komt er nooit een tweede mail. In de mail staan alleen tijd, grootte en aantallen.
 - **Cloudflare:** jurisdictie EU, regel 'weg na 28 dagen' en een wisverbod van 27 dagen (bucket lock); voor de testplek korter. Een API-token 'Object Read & Write' voor alleen die ene plek: de instellingen kan hij niet veranderen. Een datum en een willekeurig stuk in de bestandsnaam.
+- **Geheimen van de functie:** `BACKUP_SLOT` (de openbare sleutel), `BACKUP_ADRES`, `BACKUP_R2_ID` en `BACKUP_R2_GEHEIM`. Ontbreekt er een, dan doet hij niets en staat in het logboek welke.
 - **Sleutel:** `age-keygen` maakt sinds kort een nieuw soort sleutel (`age1pq1…`). Neem die: voor het oude soort (`age1…`) waarschuwt `age` nu al, en in een latere versie werkt het niet meer.
-- **Terugzetten:** eerst controlegetal en aantallen, dan in één transactie: `session_replication_role = replica`, tabellen leegmaken, vullen, tellers goedzetten, natellen. Bestaat het project nog, dan blijven de vlaggen (`app_vlaggen`) zoals ze staan: anders gaat de noodknop halverwege uit. De uitgepakte kopie komt nooit op de schijf. Met de stand 'ernaast' komt alles in een apart schema `herstel`, waar de app niet bij kan.
-- **Eerst uitproberen:** `COPY` lezen binnen een transactie, in een functie bij Supabase. De documentatie van `postgres` zegt daar niets over. Lukt het niet, dan lezen we rijen als JSON. De rest van het plan blijft dan gelijk.
+- **Vaste kopie van `age-encryption`:** het pakket leunt op vijf andere, en daarvan zou Supabase bij elke deploy de nieuwste nemen. Bij versleutelen willen we dat niet. Alles staat daarom als één bestand in `vast/age.js`, gemaakt door `tools/backup-age.mjs`. Het terugzetscript gebruikt dezelfde.
+- **Terugzetten:** `tools/backup-terug.mjs` stelt de vragen, `tools/backup-sql.mjs` maakt de SQL. Uit het bestand komen alleen namen en rijen; de opdrachten bouwt het script zelf, want wie de openbare sleutel heeft, kan een nepkopie maken. Dan in één transactie: `session_replication_role = replica`, tabellen leegmaken, vullen, tellers goedzetten, natellen. De uitgepakte kopie en de sleutel komen nooit op de schijf.
+- **Wat bij `alles` anders is dan bij `nieuw`:** de vlaggen (`app_vlaggen`) blijven zoals ze staan, anders gaat de noodknop halverwege uit. De nummering van berichten gaat nooit terug: krijgt een nieuw bericht een nummer dat een telefoon al kent, dan ziet die telefoon het niet.
+- **`ernaast`** zet alles in een apart schema `herstel`, waar de app niet bij kan.
 
 ## Wat er al getest is
 
-**In een proef op de Mac** (een echte Postgres, alle 33 migraties, verzonnen mensen met lastige tekens in hun teksten):
+**Op de Mac**, met een echte Postgres, alle 34 migraties en verzonnen mensen met lastige tekens in hun teksten:
 
-- Terug in een lege database én na schade in dezelfde database: alle 28 tabellen precies gelijk.
-- De regels van de database werken daarna weer, en de nummering van berichten loopt door.
-- Een halve of beschadigde kopie wordt geweigerd, en dan verandert er niets.
-- De lijsten van één persoon terughalen lukt, en krijgt vanzelf een nieuwe tijd, zodat telefoons het ophalen.
-- Een nieuwe tabel gaat vanzelf mee. Een oude kopie past ook als er sindsdien een kolom bij kwam. Is er een kolom weg, dan stopt hij zonder iets te veranderen.
-- 134.000 rijen terugzetten duurde ongeveer een seconde.
+- **De hele keten** (`tools/backup-proef.mjs`, 33 controles). Terug in een lege database én na schade in dezelfde database: alle 29 tabellen precies gelijk. De regels van de database werken daarna weer.
+- **Kapotte en vreemde bestanden:** een halve kopie, één byte beschadigd, de laatste byte weg, een andere sleutel, of een bestand dat de server niet kent. Alles wordt geweigerd, en er verandert niets.
+- **Een nieuwere server:** een extra tabel of kolom kan. Is er een kolom weg, dan stopt hij zonder iets te veranderen.
+- **De echte startbestanden** van beide functies met de echte pakketten, tegen een nagemaakt Supabase, Cloudflare en Brevo (22 controles). Ook als Cloudflare eruit ligt of iets anders teruggeeft, en als een geheim ontbreekt of fout is.
+- **Haperende verbindingen:** hij blijft nergens hangen en laat geen verbinding openstaan.
+- **Het script in een terminalvenster:** de sleutel en het wachtwoord zijn nergens te zien.
+- **Rekentijd:** 200 mensen (7 MB) 0,3 seconde, 500 mensen (21 MB) 0,6 seconde. Met geheugen zit die laatste al dicht bij de grens van 256 MB.
 
-**Op het testproject nagekeken, alleen gelezen:** onze rol mag alle tabellen leegmaken en vullen die aan accounts hangen.
+**Op het testproject nagekeken, alleen gelezen:** onze rol ziet alle rijen, en mag alle tabellen leegmaken en vullen die aan accounts hangen.
 
-**Nog niet getest:** alles wat bij Supabase en Cloudflare zelf gebeurt, en het versleutelen met `age`. De Postgres op de Mac is versie 19, de server heeft versie 17. Dat komt in stap 1, 3 en 4.
+**Nog niet getest:** alles wat bij Supabase en Cloudflare zelf gebeurt, en terugzetten met het echte `psql`. De Postgres op de Mac is versie 19, de server heeft versie 17. Dat komt in stap 3 en 4.
 
 ## Bronnen
 

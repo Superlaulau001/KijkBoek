@@ -61,7 +61,7 @@ is per functie opgedeeld.
 | **TMDB-sleutel uit de app-build** (deel B5, punt 4) | `src/core/tmdb/client.js`, `.github/workflows/pages.yml` | ✅ 12 december (eerder dan gepland, akkoord Laurens): de sleutel wordt alleen gelezen achter `import.meta.env.DEV`, dus alleen de testserver op de Mac (rooktest, uitgelogd) gaat nog rechtstreeks. In de build zit hij niet meer; `npm run regels` bewaakt dat. |
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
-| Server-backups | — | ⬜ Deel D, **vóór de eerste andere tester** (besloten 11 december). Elke nacht een eigen kopie (gekozen 24 december). Het plan ligt er: [plan-backup.md](plan-backup.md). Nog niets gebouwd. |
+| **Server-backups:** elke nacht een versleutelde kopie bij Cloudflare, een mail als het misgaat, en een script om terug te zetten | Edge Function `backup`, `meldingen-mail/backupmail.js`, migratie 34 (`20261224124539_server_backup.sql`), `backup.test.sql` (63 tests), `tools/backup-terug.mjs`, `tools/backup-proef.mjs` | 🟡 Deel D, **vóór de eerste andere tester** (besloten 11 december). Gebouwd en op de Mac getest (24 december). **Op de server staat nog niets, dus er is nu nog geen backup.** Wat er nog moet: [plan-backup.md](plan-backup.md), vanaf stap 2. |
 | Foutmeldingen zonder tracking, belastingstest, gebruiksvoorwaarden | — | ⬜ Deel D. |
 
 ---
@@ -179,5 +179,5 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 5. **Drie schermen hebben nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben wel de nieuwe kleuren en letters.
 6. **Kleine verbeterpunten staan in [later.md](later.md)**, bijvoorbeeld de ±25 plekken die nog zelf
    `navigator.onLine` lezen in plaats van `isOnline()` uit `core/levensloop.js`.
-7. **Nog niet besloten:** de keuzes voor deel D (foutmeldingen, Apple-inlog, e-maildomein), en wie de backups maakt ([plan-backup.md](plan-backup.md)). De 8 keuzes van
+7. **Nog niet besloten:** de keuzes voor deel D (foutmeldingen, Apple-inlog, e-maildomein). De 8 keuzes van
    fase 2 zijn op 12 december gemaakt.
