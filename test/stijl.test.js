@@ -18,7 +18,7 @@ test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
     ['jij', 'achtergrond'], ['jij', 'vlak'], ['jij', 'vlak-2'], ['ander', 'achtergrond'], ['tekst-zacht', 'vlak-2'], ['tekst', 'helder'], ['tekst-op-helder', 'helder'],
     ['tekst', 'bericht'], ['tekst-op-bericht', 'bericht'], ['jij-op-bericht', 'bericht'], ['tekst', 'bericht-ander'], ['tekst-zacht', 'bericht-ander'], ['accent', 'bericht-ander'], ['ander', 'bericht-ander']];
   for (const v of ['zaal-stoel', 'zaal-stoel-dicht', 'zaal-stoel-aan', 'zaaltje-stoel']) assert.ok(contrast(kleur('ander'), waarde(v)) >= 4.5, `ander op ${v}`);
-  for (const [t, v] of [['zegel-inkt', 'zegel-papier'], ['zegel-inkt-zacht', 'zegel-papier'], ['kleur-jij', 'zegel-inkt']]) assert.ok(contrast(waarde(t), waarde(v)) >= 4.5, `${t} op ${v}`);
+  for (const [t, v] of [['zegel-inkt', 'zegel-papier'], ['zegel-inkt-zacht', 'zegel-papier'], ['zegel-inkt', 'zegel-vlak'], ['zegel-inkt-zacht', 'zegel-vlak'], ['kleur-jij', 'zegel-inkt']]) assert.ok(contrast(waarde(t), waarde(v)) >= 4.5, `${t} op ${v}`);
   assert.ok(contrast(waarde('foto-inkt'), waarde('foto-vlak')) >= 4.5); assert.ok(contrast(waarde('lucht-tekst'), kleur('achtergrond')) >= 4.5);
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
 });
