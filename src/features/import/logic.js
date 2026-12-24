@@ -4,6 +4,7 @@
 import { flags } from '../../flags.js';
 import { LOKAAL } from '../../core/auth/local.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
+import { binnenTijd } from '../../core/netwerk.js';
 import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate } from '../../core/films.js';
@@ -112,8 +113,8 @@ export function collectFilms(files) {
 
 /** tegelijk: zoekopdrachten tegelijk (via de server precies één bundel van 20: zo min mogelijk aanroepen); pogingen/wacht/maxWacht:
  *  bij een tijdelijke fout (druk, even geen netwerk, de app even op de achtergrond) opnieuw na 1, 2, 4, 8, 15, 15 en 15 s, samen
- *  ongeveer een minuut; deel: zoveel films per keer zoeken en bewaren. */
-export const IMPORT = { tegelijk: 20, pogingen: 8, wacht: 1000, maxWacht: 15000, deel: 300 };
+ *  ongeveer een minuut; deel: zoveel films per keer zoeken en bewaren; ophalen: zo lang wachten op nieuws van je andere toestellen. */
+export const IMPORT = { tegelijk: 20, pogingen: 8, wacht: 1000, maxWacht: 15000, deel: 300, ophalen: 8000 };
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 /** Ook na een minuut geen verbinding met de filmdatabase: de import pauzeert. Zo wordt een film nooit een eigen film
  *  (zonder poster) alleen omdat het netwerk even weg was. */
@@ -179,11 +180,12 @@ const wie = () => store.status().gebruiker;
  *  stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
 export const nieuweImport = list => ({ list, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
 
-/** Met een account wacht de import tot je films één keer van de server zijn gehaald. Op een nieuw toestel (of na opnieuw installeren) komen ze nog binnen. De
- *  import zag dan niet dat een film er al was: elke kijkbeurt kwam er dubbel bij, en je hartjes waren weg. */
+/** Met een account haalt een import eerst op wat er op de server staat. Anders zag hij niet dat een film er al was: elke kijkbeurt kwam er dubbel bij, en je
+ *  hartjes waren weg. Op een nieuw toestel (of na opnieuw installeren) wachten we tot je films er zijn. Stonden ze hier al, dan deed je misschien net dezelfde
+ *  import op een ander toestel: ook dat halen we eerst op, maar een trage server houdt je dan niet tegen. */
 async function eerstJeFilms() {
-  const binnen = () => wie() === LOKAAL.id || !!store.status().laatsteSync;
-  if (!binnen()) await store.syncNu();
+  const binnen = () => wie() === LOKAAL.id || !!store.status().laatsteSync, stond = binnen(), ronde = store.syncNu();
+  await (stond ? binnenTijd(ronde, IMPORT.ophalen) : ronde);
   if (!binnen()) throw onderbroken();
 }
 
