@@ -26,7 +26,7 @@ const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\
 export async function antwoordVan(wereld, req) {
   const u = new URL(req.url), pad = u.pathname, van = wereld.makers && u.hostname.endsWith('supabase.co') && wereld.makers.antwoord({ methode: req.method, url: req.url, tekst: pad.startsWith('/rest/') ? req.postData : '' });
   if (van) { wereld.gevraagd.push(req.method + ' ' + pad); return [van.status, van.json === null ? { type: 'application/json', body: Buffer.from('') } : van.json] }
-  const body = req.postData ? JSON.parse(req.postData) : {};
+  const body = req.postData && !pad.startsWith('/storage/') ? JSON.parse(req.postData) : {};
   if (wereld.films && u.hostname === 'image.tmdb.org') { const p = nepPlaat(pad.split('/').pop()); return p ? [200, p] : [404, {}] }
   if (wereld.direct && u.hostname === 'api.themoviedb.org') { const p = pad.replace(/^\/3/, ''); return wereld.films ? nepTmdb(p, Object.fromEntries(u.searchParams)) : /\/9999999$/.test(p) ? [404, {}] : [200, tmdb(p)] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];

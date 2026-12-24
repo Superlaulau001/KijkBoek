@@ -49,5 +49,10 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
 - `moderatie.js`: melden (blok S6), je eigen meldingen voor de download, 'ben ik geschorst', door de beheerder verborgen
   TMDB-reviews, en voor beheerders de open meldingen, `handelAf` en `hefSchorsingOp`. `seinBeheerder` roept de Edge
   Function `meldingen-mail` aan (mail zonder inhoud).
+- `quiz.js`: de filmquiz van de week (migratie 38 tot en met 41): hoe de week ervoor staat, je opgeven, een vraag ophalen, je
+  antwoord sturen, de uitkomst, en de kaartjes van de winnaar. Alleen in het geheugen, per account. De klok van de server
+  beslist; een verzoek tijdens het spelen dat blijft hangen, wordt na een paar seconden afgebroken en opnieuw gedaan. De
+  quizgroep zelf is een gesprek van soort `quiz` en het gesprek met Fillem een van soort `fillem`: die gaan via `chat.js`.
+- `quizbeheer.js`: hetzelfde voor de beheerder: de weken, films en vragen klaarzetten, nakijken, uitsluiten en de kaartjes sturen.
 - `live.js`: het enige live kanaal: privé `gebruiker:<id>`, alleen zolang de app voorop staat. Er komen alleen
   seintjes binnen (`{soort, gesprek, volgnr}`, nooit tekst); de app haalt daarna zelf op wat nieuw is.

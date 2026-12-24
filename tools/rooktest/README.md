@@ -95,13 +95,16 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 
 ## De filmquiz
 
-`quiz.mjs` speelt een hele week na: een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten, de uitslag en de kaartjes. Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen database op deze Mac, met alle migraties, rechten en regels. Doe dit na een wijziging in `features/quiz`, `core/gedeeld/quiz.js` of de migraties van de quiz.
+Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen database op deze Mac, met alle migraties, rechten en regels. Doe deze proeven na een wijziging in `features/quiz`, `features/quizbeheer`, `features/quizprijs`, `core/gedeeld/quiz.js` of de migraties van de quiz.
 
 ```sh
 node tools/rooktest/quiz.mjs http://localhost:5173/ <map met pglite>     # ongeveer een minuut; zie bovenin tools/db-lokaal.mjs hoe je die map maakt
+node tools/rooktest/quizweek.mjs http://localhost:5173/ <map met pglite> # anderhalve minuut, met --foto=<map> ook foto's van elke stap
 node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
 ```
 
+- **`quiz.mjs` is de speler:** een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten en de uitslag, ook met een haperend internet en als je uit de app gaat.
+- **`quizweek.mjs` is de hele week, met de beheerder erbij:** alles wat een mens doet, gaat via de schermen. De beheerder zet de quiz klaar, kijkt hem na, sluit een valsspeler uit en stuurt de kaartjes; de winnaar vult het kaartje in; een ander mag de kaartjes niet zien.
 - **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
 - Met `--test` speelt hij over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
 
