@@ -1,4 +1,5 @@
-// De losse pagina /bioscoopavond (bioscoopavond.html): een proef met onze eigen filmspeler. Zie docs/plan-bioscoopavond.md, stap 2.
+// De losse pagina /bioscoopavond (bioscoopavond.html): een proef met onze eigen filmspeler. Op een tablet of laptop zit je in de bioscoopzaal (zaal/), op
+// een telefoon is er alleen de speler. Zie docs/plan-bioscoopavond.md, stap 2.
 // Deze map hoort niet bij de app: hij staat niet in features/index.js en komt in geen enkele build. tools/check-regels.mjs (regel 11) bewaakt dat.
 import '../../styles/tokens.css';
 import '../../styles/base.css';
@@ -17,10 +18,13 @@ import { TESTFILM } from './testfilm.js';
 
 addTexts('nl', nl, 'bioscoopavond'); addTexts('en', en, 'bioscoopavond');
 
+const TELEFOON = 600;   // is de korte kant van het scherm smaller dan dit, dan is het een telefoon
+function gewoneSpeler() { document.body.innerHTML = paginaHtml(TESTFILM); bedien(TESTFILM) }
+
 if (zaalOpen()) {
   applyPageTexts();
   document.title = t('tab.bioscoop');
-  document.body.innerHTML = paginaHtml(TESTFILM);
   listen();
-  bedien(TESTFILM);
+  if (Math.min(screen.width, screen.height) < TELEFOON) gewoneSpeler();
+  else import('./zaal/actions.js').then(m => m.openZaal(TESTFILM)).catch(e => { console.warn('De zaal kan hier niet, dus alleen de speler:', e); gewoneSpeler() });
 } else location.replace('/');

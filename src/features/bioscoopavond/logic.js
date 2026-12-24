@@ -35,14 +35,16 @@ export function zetOndertitel(sporen, sleutel) {
 export const gekozenOndertitel = sporen => { const s = [...sporen].find(x => isOndertitel(x) && x.mode === 'showing'); return s ? spoorSleutel(s) : '' };
 
 /**
- * Wat er midden in beeld staat: 'kanNiet', 'start', 'einde', 'offline', 'fout', 'laden' of '' (niets: de film loopt of staat op pauze).
- * laadt = de film staat stil omdat er niets meer klaarstaat; kapot = de speler heeft het opgegeven; lang = het laden duurt te lang.
+ * Wat er midden in beeld staat: 'kanNiet', 'start', 'einde', 'klik', 'offline', 'fout', 'laden' of '' (niets: de film loopt of staat op pauze).
+ * klik = de film wilde vanzelf beginnen, maar de browser wil eerst dat je klikt. laadt = de film staat stil omdat er niets meer klaarstaat; kapot = de
+ * speler heeft het opgegeven; lang = het laden duurt te lang.
  * Zolang er nog film klaarstaat speelt hij door, ook als het laden al is mislukt. Een melding komt dus pas als het beeld echt stilstaat.
  */
-export function midden({ manier, begonnen, einde, laadt, online, kapot, lang }) {
+export function midden({ manier, begonnen, einde, klik, laadt, online, kapot, lang }) {
   if (!manier) return 'kanNiet';
   if (!begonnen) return 'start';
   if (einde) return 'einde';
+  if (klik) return 'klik';
   if (!laadt) return '';
   return !online ? 'offline' : kapot || lang ? 'fout' : 'laden';
 }

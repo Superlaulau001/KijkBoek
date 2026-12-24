@@ -110,7 +110,7 @@ const VRIJ = `tab close back naarStart open filmMenu share verhaal reviews poste
   fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq suggest settings taal regio
   poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
   rsound rtap rfull rfullx maatje maatjeTik maatjeKlaar
-  bioStart bioOpnieuw bioNogEens bioPauze bioGeluid bioVol bioTv bioBeeld`.split(/\s+/);
+  bioStart bioOpnieuw bioNogEens bioPauze bioGeluid bioVol bioTv bioBeeld zaalNeem zaalSta zaalOpnieuw proef`.split(/\s+/);
 
 test('elke knop: vrij, of er is een account voor nodig. Nooit allebei, en nooit vergeten', () => {
   const alle = alleKnoppen(), namen = alle.map(k => k.naam);

@@ -26,26 +26,33 @@ export const MENU = [
   { id: 'bioscoop', href: ZAAL }
 ];
 
+/** De knoppen van de speler: pauze, geluid en de tijd, en aan de andere kant ondertitels, tv en volledig scherm. Ook de zaal gebruikt ze (zaal/screen.js). */
+export const knoppenLinks = () => `${balkRond('pauze', 'id="b-pauze" data-act="bioPauze"', T('pauze'))}
+      ${balkRond('vol', 'id="b-geluid" data-act="bioGeluid"', T('geluidUit'))}
+      <span class="btijd" id="b-tijd"></span>`;
+export const knoppenRechts = () => `<label class="rond bkeuze" id="b-ondertitels" hidden>${svg('ondertitel', 2)}<select id="b-taal" aria-label="${T('ondertitels')}"></select></label>
+      ${balkRond('airplay', 'id="b-tv" data-act="bioTv" hidden', T('opTv'))}
+      ${balkRond('expand', 'id="b-vol" data-act="bioVol"', T('volScherm'))}`;
+/** Van wie de film is en met welke licentie. Dat moet erbij staan van de maker. */
+export const bronHtml = film => T('bron', { van: link(film.site, film.van), licentie: link(film.licentieSite, film.licentie) });
+export const wieHtml = film => T('wie', { maker: esc(film.maker), jaar: film.jaar, n: film.minuten });
+
 export const paginaHtml = film => `<nav class="tabs">${tabbarHtml(MENU, 'bioscoop')}</nav>
 ${naamBalk(APP_NAME)}
 <main>
   <div class="bspeler" id="b-speler" role="group" aria-label="${T('speler')}">
     <video id="b-film" data-act="bioBeeld" playsinline preload="none" aria-label="${esc(film.titel)}"></video>
     <div class="bmidden" id="b-midden" role="status"></div>
-    <div class="bbalk" id="b-balk" hidden>
-      ${balkRond('pauze', 'id="b-pauze" data-act="bioPauze"', T('pauze'))}
-      ${balkRond('vol', 'id="b-geluid" data-act="bioGeluid"', T('geluidUit'))}
-      <span class="btijd" id="b-tijd"></span>
-      <label class="rond bkeuze" id="b-ondertitels" hidden>${svg('ondertitel', 2)}<select id="b-taal" aria-label="${T('ondertitels')}"></select></label>
-      ${balkRond('airplay', 'id="b-tv" data-act="bioTv" hidden', T('opTv'))}
-      ${balkRond('expand', 'id="b-vol" data-act="bioVol"', T('volScherm'))}
+    <div class="bbalk" data-balk hidden>
+      ${knoppenLinks()}
+      ${knoppenRechts()}
     </div>
   </div>
   <div class="bover">
     <h1>${esc(film.titel)}</h1>
-    <p>${T('wie', { maker: esc(film.maker), jaar: film.jaar, n: film.minuten })}</p>
+    <p>${wieHtml(film)}</p>
     <p>${T('over')}</p>
-    <p class="bklein">${T('bron', { van: link(film.site, film.van), licentie: link(film.licentieSite, film.licentie) })}</p>
+    <p class="bklein">${bronHtml(film)}</p>
     <p class="bklein">${T('proef')}</p>
   </div>
 </main>`;
@@ -54,6 +61,7 @@ const knop = (label, act, variant) => button({ label: T(label), act, variant });
 const MIDDEN = {
   start: () => knop('neemPlaats', 'bioStart', 'pri'),
   einde: () => knop('nogEens', 'bioNogEens'),
+  klik: () => knop('startFilm', 'bioStart', 'pri'),
   laden: () => `<p class="bladen">${t('ui.laden')}</p>`,
   offline: () => `<p>${T('offline')}</p>`,
   fout: () => `<p>${T('fout')}</p>${knop('opnieuw', 'bioOpnieuw')}`,
@@ -66,12 +74,13 @@ function zetKnop(id, icoon, label) {
   b.dataset.icoon = icoon; b.innerHTML = svg(icoon, 2.4); b.setAttribute('aria-label', T(label));
 }
 
-/** stand: { midden, balk, stil, speelt, dempt, vol, tv, minuten }. stil = de knoppen zijn weg omdat je alleen kijkt. */
+/** stand: { midden, balk, stil, speelt, dempt, vol, tv, minuten }. balk = er is een film om te bedienen; stil = de knoppen zijn weg omdat je alleen kijkt. */
 export function toon({ midden, balk, stil, speelt, dempt, vol, tv, minuten }) {
   const m = $('b-midden');
   if (m.dataset.nu !== midden) { m.dataset.nu = midden; m.innerHTML = MIDDEN[midden]?.() ?? '' }
   $('b-speler').classList.toggle('stil', stil);
-  $('b-balk').hidden = !balk; $('b-tv').hidden = !tv;
+  for (const deel of document.querySelectorAll('[data-balk]')) deel.hidden = !balk;
+  $('b-tv').hidden = !tv;
   zetKnop('b-pauze', speelt ? 'pauze' : 'speel', speelt ? 'pauze' : 'verder');
   zetKnop('b-geluid', dempt ? 'mute' : 'vol', dempt ? 'geluidAan' : 'geluidUit');
   zetKnop('b-vol', vol ? 'shrink' : 'expand', vol ? 'volSchermUit' : 'volScherm');

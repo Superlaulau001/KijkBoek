@@ -54,7 +54,7 @@ proef("Fillem's Cinema staat onder Profiel, en het menu brengt je ook weer terug
   const knoppen = `return [...document.querySelectorAll('.tabs > :not(.merk)')].map(e=>e.getAttribute('aria-label'))`, plekken = `return [...document.querySelectorAll('.tabs > *')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join(' ')})`;
   const alle = ['Start', 'Ontdek', 'Zoeken', 'Vrienden', 'Profiel', "Fillem's Cinema"], zaal = '#tabs a[href="/bioscoopavond"]', nu = `return $('.tabs [aria-current]').getAttribute('aria-label')`;
   gelijk('onder Profiel', await A.ev(knoppen), alle); const waar = await A.ev(plekken); await klik(A, '#tabs [data-tab="profiel"]'); await tot(A, 'op Profiel', nu, 'Profiel');
-  await naarPagina(A, () => klik(A, zaal), '/bioscoopavond'); gelijk('de zaal', await A.ev(`return [document.title,$('#b-midden button').textContent]`), ["Fillem's Cinema", 'Neem plaats']);
+  await naarPagina(A, () => klik(A, zaal), '/bioscoopavond'); gelijk('de zaal', await A.ev(`return [document.title,$('#b-neem,#b-midden button').textContent]`), ["Fillem's Cinema", 'Neem plaats']);   // deze Chrome kan de zaal niet tekenen (geen WebGL2): dan komt de gewone speler
   gelijk('hetzelfde menu, en deze pagina licht op', [await A.ev(knoppen), await A.ev(nu)], [alle, "Fillem's Cinema"]); gelijk('het menu verspringt niet', await A.ev(plekken), waar);
   await A.ev('window.__zelfde=1'); await klik(A, '.tabs [aria-current]'); await sleep(300); gelijk('nog een klik: de film begint niet opnieuw', await A.ev('return window.__zelfde'), 1);
   await naarPagina(A, () => A.ev('history.back()').catch(() => {}), '/profiel'); await A.klaar(); await tot(A, 'de terugknop van de browser', nu, 'Profiel');
@@ -335,7 +335,7 @@ async function doe(p) {
   let o = null; const begin = Date.now();
   try {
     o = await opstelling({ een: true, account: true, films: true, ...p.opties }); await (p.opties.uitgelogd ? maat(o.A, p.op) : klaarzetten(o, p.op)); await o.A.ev(`await tot(()=>!$('#intro'))`); await p.fn(o);
-    const f = o.A.fouten.filter(x => !/Sync mislukt|offline|Failed to fetch|AuthRetryable/i.test(x)); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
+    const f = o.A.fouten.filter(x => !/Sync mislukt|offline|Failed to fetch|AuthRetryable|De zaal kan hier niet/i.test(x)); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
     console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
   } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}` + (o?.A.fouten.length ? `\n        console: ${o.A.fouten.slice(0, 3).join(' | ')}` : '')) }
   if (o) await o.weg();

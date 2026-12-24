@@ -38,6 +38,7 @@ test('wat er midden in beeld staat: een melding pas als de film echt stilstaat',
   assert.equal(midden({ ...s, online: false }), '', 'internet weg, maar er staat nog film klaar'); assert.equal(midden({ ...s, kapot: true }), '', 'laden mislukt, maar er staat nog film klaar');
   assert.equal(midden({ ...s, laadt: true, online: false, kapot: true }), 'offline', 'geen internet zegt meer dan "laadt niet"');
   assert.equal(midden({ ...s, laadt: true, kapot: true }), 'fout'); assert.equal(midden({ ...s, laadt: true, lang: true }), 'fout');
+  assert.equal(midden({ ...s, klik: true, laadt: true }), 'klik', 'de browser wil eerst een klik: dan helpt wachten niet');
 });
 
 const sporen = () => [['de', 'Deutsch', 'subtitles', 'showing'], ['en', 'English', 'subtitles'], ['xx-onzin', 'Eigen naam', 'captions'], ['', 'tijdcodes', 'metadata', 'hidden']]
@@ -61,8 +62,9 @@ test('de pagina noemt van wie de film is en met welke licentie: dat moet van de 
 });
 
 test('dezelfde teksten in het Nederlands en het Engels', () => {
-  assert.deepEqual(Object.keys(nl), Object.keys(en));
-  for (const [taal, teksten] of [['nl', nl], ['en', en]]) for (const [sleutel, tekst] of Object.entries(teksten)) assert.ok(tekst.trim(), taal + ' ' + sleutel);
+  const plat = o => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? plat(v).map(([s, w]) => [k + '.' + s, w]) : [[k, v]]));
+  assert.deepEqual(plat(nl).map(([k]) => k), plat(en).map(([k]) => k));
+  for (const [taal, teksten] of [['nl', nl], ['en', en]]) for (const [sleutel, tekst] of plat(teksten)) assert.ok(tekst.trim(), taal + ' ' + sleutel);
 });
 
 test('beveiligingsregels: alleen de proefpagina mag bij de film, de app niet', () => {
@@ -93,7 +95,9 @@ test('het menu op de pagina zelf: dezelfde tabs en adressen als in de app, en da
 class Film extends EventTarget {
   paused = true; muted = false; currentTime = 0; src = ''; gespeeld = 0;
   canPlayType() { return 'maybe' }
-  play() { this.gespeeld++; this.paused = false; return Promise.resolve() }
+  play() { this.gespeeld++; if (this.weiger) return Promise.reject(Object.assign(new Error('eerst klikken'), { name: 'NotAllowedError' })); this.paused = false; return Promise.resolve() }
+  load() { this.geladen = (this.geladen ?? 0) + 1 }
+  removeAttribute(naam) { if (naam === 'src') this.src = '' }
   pause() { this.paused = true }
   webkitDisplayingFullscreen = false;   // de speler van Apple op een iPhone
   webkitEnterFullscreen() { this.webkitDisplayingFullscreen = true }
@@ -109,6 +113,17 @@ test('Safari: beginnen, pauze, geluid, en na een fout verder waar je was', () =>
   film.currentTime = 312; film.meld('timeupdate'); film.meld('error'); assert.equal(fouten, 1);
   film.currentTime = 0; film.meld('timeupdate');   // zo doet Safari het na een fout: terug naar 0
   speler.opnieuw(); film.meld('loadedmetadata'); assert.equal(film.currentTime, 312);
+});
+
+test('in de zaal: na je klik mag er geluid, de film staat van tevoren klaar, en begint vanzelf', async () => {
+  const film = new Film(), geweigerd = []; const speler = maakSpeler(film, 'film.m3u8', () => {}, () => geweigerd.push(1));
+  speler.ontgrendel(); assert.equal(film.geladen, 1); assert.equal(film.src, '');
+  speler.klaarzetten(0); assert.equal(film.src, 'film.m3u8'); assert.equal(film.gespeeld, 0, 'alleen klaarzetten');
+  speler.begin(0); assert.equal(film.gespeeld, 1); assert.equal(film.src, 'film.m3u8');
+  speler.stop(); assert.equal(film.src, ''); assert.ok(film.paused);
+  speler.begin(120); film.meld('loadedmetadata'); assert.equal(film.currentTime, 120, 'kom je later binnen, dan val je in waar de film is');
+  speler.stop(); speler.begin(300); speler.stop(); film.currentTime = 0; film.meld('loadedmetadata'); assert.equal(film.currentTime, 0, 'na opstaan doet de oude film niets meer');
+  film.weiger = true; speler.begin(0); await null; await null; assert.equal(geweigerd.length, 1);
 });
 
 test('iPhone: volledig scherm is de speler van Apple, en na de film gaat die vanzelf dicht', () => {

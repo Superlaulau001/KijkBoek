@@ -1,0 +1,75 @@
+/* De bioscoopzaal van Fillem's Cinema (De loges): alleen op een tablet of laptop. Het beeld (canvas) vult het hele venster. Daarachter speelt de film, en
+   je ziet hem door een gat op de plek van het doek; --film-x, -y, -b en -h zijn die plek (zaal.js). Alles daarboven is gewone opmaak. */
+.bzaal { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--loge-nacht); color: var(--loge-tekst); -webkit-user-select: none; user-select: none; }
+.bzaal [hidden] { display: none; }
+.bzaal :focus-visible { outline: 3px solid var(--loge-knop); outline-offset: 2px; }
+.bzaal video { position: absolute; left: var(--film-x, 0); top: var(--film-y, 0); width: var(--film-b, 0); height: var(--film-h, 0); object-fit: contain; background: var(--film-zwart); }
+.bzaal canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bzaal:has(.bdeel[data-balk]:not([hidden])) video { cursor: pointer; }
+.bzaal.stil, .bzaal.stil video { cursor: none; }
+.bsluier { position: absolute; inset: 0; background: var(--loge-nacht); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.bsluier.dicht { opacity: 1; }
+
+/* De namen boven de hoofden, als de plaatjes op de stoelen te klein zijn of buiten beeld vallen */
+.bnamen span {
+  position: absolute; left: 0; top: 0; padding: 0 6px 1px; border-radius: var(--radius-sm); background: var(--loge-naam); color: var(--loge-op-naam);
+  font-weight: 600; font-size: var(--tekst-xs); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s;
+}
+.bnamen .aan { opacity: 1; }
+
+/* Bij de deur: de film, hoe laat hij begint, en de knop */
+.bbalie {
+  position: absolute; inset: auto 0 0 var(--menu, 0px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px;
+  padding: 130px max(var(--rand, 28px), var(--veilig-rechts)) max(40px, var(--veilig-onder)) var(--rand, 28px);
+  background: linear-gradient(var(--loge-nacht-0), var(--loge-nacht-1) 48%, var(--loge-nacht-2)); transition: opacity .5s, transform .5s;
+}
+.bbalie.weg { opacity: 0; transform: translateY(16px); pointer-events: none; }
+.bbalie h1 { margin: 0; font-weight: 600; font-size: clamp(2.125rem, 4.6vw, 3.375rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.bbalie p { margin: 6px 0 0; color: var(--loge-tekst-zacht); font-size: var(--tekst-lg); }
+.bbalie .bstand { color: var(--loge-tekst); font-weight: 500; }
+.bbalie .bklein { margin-top: var(--ruimte-3); font-size: var(--tekst-sm); }
+.bzaal :is(.bklein, .bbron) a { color: inherit; }
+.bzaal .btn.pri { min-height: 56px; padding: 10px 34px; background: var(--loge-knop); color: var(--loge-op-knop); font-size: 1.25rem; }
+.bzaal .btn { background: var(--loge-vlak-aan); color: var(--loge-tekst); }
+
+/* De knoppen onderin. Er zit ruimte tussen: daar klik je er gewoon doorheen */
+.bzaal .bbalk {
+  gap: var(--ruimte-2); background: none; pointer-events: none;
+  padding: 0 max(14px, var(--veilig-rechts)) max(14px, var(--veilig-onder)) max(14px, var(--veilig-links));
+}
+.bdeel { display: flex; align-items: center; }
+.bdeel, .bsta, .bbron { border-radius: var(--radius-md); background: var(--loge-vlak); color: var(--loge-tekst); pointer-events: auto; }
+.stil .bbalk:not(:has(:focus-visible)) > * { pointer-events: none; }
+.bdeel .btijd { margin: 0 14px 0 4px; }
+.bsta { min-height: var(--knop); margin-left: auto; padding: 8px 18px; font-weight: 500; }
+.bbron { margin: 0; padding: 10px 16px; font-size: var(--tekst-sm); }
+@media (hover: hover) { .bzaal .btn.pri:hover { background: var(--loge-knop-aan); } .bsta:hover, .bdeel .rond:hover { background: var(--loge-vlak-aan); } .bdeel .rond:hover { border-radius: var(--radius-md); } }
+
+/* Een melding op het doek zelf, zoals Laden… */
+.bzaal .bmidden { inset: auto; left: var(--film-x, 0); top: var(--film-y, 0); width: var(--film-b, 100%); height: var(--film-h, 100%); }
+.blader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 var(--zij); background: var(--loge-nacht); font-size: 1.25rem; font-weight: 500; text-align: center; }
+.blader[data-nu=""] { display: none; }
+.blader p { margin: 0; }
+.blader i { width: 220px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--loge-knop) calc(var(--deel, 0) * 100%), var(--loge-spoor) 0); }
+
+/* De ondertitels: net boven de onderrand van het doek, en groter als het doek groter is */
+.bzaal { --letters: max(1rem, calc(var(--film-b, 0px) * .03)); }
+.bzaal video::cue { background: var(--doek-vlak); color: var(--kleur-tekst); font-family: var(--font-tekst); font-size: var(--letters); }
+.bzaal video::-webkit-media-text-track-display-backdrop { background-color: transparent !important; }
+.bzaal video::-webkit-media-text-track-container { transform: translateY(-2%); }
+
+/* Volledig scherm: alleen de film, en als je beweegt de knoppen */
+.bzaal:fullscreen { --letters: max(1rem, 4.2vh); background: var(--film-zwart); }
+.bzaal:fullscreen :is(canvas, .bnamen, .bsluier, .bbalie, .bsta, .blader, .bproef) { display: none; }
+.bzaal:fullscreen :is(video, .bmidden) { inset: 0; width: 100%; height: 100%; }
+.bzaal:fullscreen .bbalk { justify-content: space-between; }
+
+/* Alleen op de testserver: het proefbalkje. Licht papier, zodat je ziet dat het niet bij de zaal hoort */
+.bproef { position: absolute; top: max(10px, var(--veilig-boven)); right: max(10px, var(--veilig-rechts)); display: flex; flex-wrap: wrap; border-radius: var(--radius-md); background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: var(--tekst-sm); }
+.bproef :is(button, span) { min-height: 36px; padding: 4px 12px; font-weight: 500; }
+.bproef span { display: grid; place-items: center; font-weight: 600; }
+.bproef :focus-visible { outline-color: var(--kleur-op-papier); outline-offset: -3px; }
+.stil .bproef:not(:has(:focus-visible)) { opacity: 0; pointer-events: none; }
+.bproef { transition: opacity var(--duur-normaal); }
+
+@media (prefers-reduced-motion: reduce) { .bbalie, .bnamen span { transition: none; } }

@@ -141,6 +141,12 @@
   --zaal-wand: #30426B; --zaal-stoel: #933D46; --zaal-stoel-dicht: #5C2E34; --zaal-stoel-aan: #BB535D; --zaal-tekst: #D2DBF0;
   --doek-vlak: rgba(10, 14, 24, .8);   /* achter de zin op het doek */
   --film-zwart: #000000;              /* rond de film, op de pagina van de bioscoopavond */
+  /* de bioscoopzaal van Fillem's Cinema (De loges): het donker, de tekst en de gele knop bij de deur, de knoppen in de zaal, en de namen boven de hoofden */
+  --loge-nacht: #0B0A14; --loge-nacht-0: rgba(11, 10, 20, 0); --loge-nacht-1: rgba(11, 10, 20, .66); --loge-nacht-2: rgba(11, 10, 20, .9);
+  --loge-tekst: #F6F2E9; --loge-tekst-zacht: #D5CFC4; --loge-knop: #F2C14E; --loge-knop-aan: #FFD673; --loge-op-knop: #241803;
+  --loge-vlak: rgba(15, 13, 24, .82); --loge-vlak-aan: #322C42; --loge-spoor: #35303F; --loge-naam: #E9BC63; --loge-op-naam: #2A1B05;
+  /* de aftelstrook vlak voor de film: oud papier met inkt */
+  --strook-papier: #EFE6D2; --strook-inkt: #241C18; --strook-lijn: #3A2F28; --strook-waas: rgba(70, 58, 46, .26);
   --zaaltje-wand: #1B2336; --zaaltje-stoel: #873840;
   /* Ontdek: de foto van de maker van de week. Onderaan wordt het avond, tot precies de lucht boven de filmstraat */
   --foto-vlak: #C67D60; --foto-inkt: #0A0E18; --foto-naam: #FFFFFF; --foto-schaduw: rgba(10, 14, 24, .72);
