@@ -185,7 +185,8 @@ test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winna
 test('de winnaar was te laat, maar mag toch nog: meer tijd geven kan ook als de termijn om is', async () => {
   const p = await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('Geef ze aan Kim', 'Geef meer tijd');
   await druk('qbHeropen'); staat('Sanne kan het invulkaartje dan nog invullen tot maandag 23.59, en krijgt een mail.'); denk(); await druk('qbHeropen');
-  assert.equal(p.tot, ams('2027-02-01', '23:59')); staat('Sanne heeft gewonnen', 'Het invulkaartje staat open tot maandag 23.59.'); staatNiet('Geef meer tijd', 'Geef ze aan');
+  assert.equal(p.tot, ams('2027-02-01', '23:59')); staat('Sanne heeft gewonnen', 'Het invulkaartje staat open tot maandag 23.59.');
+  staatNiet('Geef meer tijd', 'Geef ze aan');
 });
 
 test('het account van de winnaar is weg: de kaartjes kunnen naar de volgende, behalve als ze al verstuurd zijn', async () => {

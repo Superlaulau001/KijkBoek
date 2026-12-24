@@ -65,7 +65,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   }
   const huidige = w => w.prijzen.find(p => !p.vervallen);
   const naamVan = (w, wie) => w.deelnemers.find(d => d.gebruikersnaam === wie);
-  const eruit = (w, p) => { const d = naamVan(w, p.wie); return !!(d?.reden || d?.geschorst) };
+  const eruit = (w, p) => { const d = naamVan(w, p.wie); return !!(d ? d.reden || d.geschorst : p.geschorst) };
   const stand = (w, p) => (p.gestuurd_op ? 'gestuurd' : p.vervallen || eruit(w, p) ? 'voorbij' : p.ingevuld_op ? 'ingevuld' : nu() > p.tot ? 'voorbij' : 'invullen');
   /** Wie de kaartjes krijgt als ze worden doorgegeven (intern.quiz_volgende). */
   const volgende = w => rang(w).filter(x => x.plek && x.punten > 0 && !x.d.geschorst && !w.prijzen.some(p => p.wie === x.d.gebruikersnaam))
@@ -86,9 +86,19 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   }
   /** Dertig dagen na de quiz gaan de spelers weg, en dertig dagen na de gekozen dag het kaartje met zijn gesprek (intern.quiz_ruim_op). */
   function ruimOp(w) {
-    if (nu() > w.sluit_op + 30 * DAG) w.deelnemers = [];
+    if (nu() > w.sluit_op + 30 * DAG) { w.prijzen.forEach(p => { p.geschorst ??= !!naamVan(w, p.wie)?.geschorst }); w.deelnemers = [] }
     w.prijzen = w.prijzen.filter(p => (p.dag || vandaag(p.gestuurd_op ? p.gestuurd_op + 60 * DAG : p.tot)) >= plus(vandaag(nu()), -30));
   }
+  /** De vijf maandagen na vandaag, als de groep nog open moet gaan en er niets doorheen loopt (intern.quiz_zet_klaar). */
+  s.zetKlaar = () => {
+    const laatst = g => s.weken.findLast(w => w.genre === g && w.afgezegd_om !== 'overslaan')?.maandag || '';   // het genre dat het langst niet aan de beurt was
+    for (let i = 1; i <= 35; i++) {
+      const m = plus(vandaag(nu()), i), open = ams(plus(m, -1), '13:00'), sluit = ams(plus(m, 3), '23:59');
+      const bezet = w => w.maandag === m || (!w.afgezegd_om && w.open_op < sluit && open < w.sluit_op);
+      if (new Date(m + 'T12:00:00Z').getUTCDay() !== 1 || open <= nu() || s.weken.some(bezet)) continue;
+      s.week(m, { genre: GENRES.reduce((a, b) => (laatst(b) < laatst(a) ? b : a)) });
+    }
+  };
   /** Wat de server vanzelf doet als de tijd er is (intern.quiz_bij). */
   s.bij = w => {
     ruimOp(w); if (w.afgezegd_om || w.uitslag) return;
@@ -156,17 +166,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   }
   const F = {
     quiz_beheer: alles, quiz_beheer_week: ({ quiz }) => heel(van(quiz)),
-    quiz_zet_aan({ aan }) {
-      s.aan = aan;
-      for (let i = 1; aan && i <= 35; i++) {   // elke maandag tot vijf weken ver, als de groep nog open moet gaan
-        const m = plus(vandaag(nu()), i);
-        const van = ams(plus(m, -1), '13:00'), tot = ams(plus(m, 3), '23:59');
-        const bezet = w => w.maandag === m || (!w.afgezegd_om && w.open_op < tot && van < w.sluit_op);
-        if (new Date(m + 'T12:00:00Z').getUTCDay() !== 1 || van <= nu() || s.weken.some(bezet)) continue;
-        s.week(m, { genre: GENRES[s.weken.length % 18] });
-      }
-      return alles();
-    },
+    quiz_zet_aan({ aan }) { s.aan = aan; if (aan) s.zetKlaar(); return alles() },
     quiz_zet({ quiz, genre, films, vragen, kaartjes = null }) {
       const w = van(quiz), anders = (genre && genre !== w.genre) || (kaartjes !== null && kaartjes !== w.kaartjes);
       if ((anders && nu() >= w.open_op) || ((films || vragen) && nu() >= w.start_op)) mis('te-laat');
@@ -238,7 +238,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   s.vulIn = (w, o = {}) => Object.assign(huidige(w), {
     film_id: 101, film2_id: null, bioscoop: 'Tuschinski Amsterdam', dag: plus(vandaag(nu()), 9), dagdeel: 'avond', ingevuld_op: nu(), ...o
   });
-  s.schrijf = (w, tekst) => zeg(huidige(w), tekst, null, false);
+  s.schrijf = (w, tekst, p = huidige(w)) => zeg(p, tekst, null, false);
   s.huidige = huidige;
 
   // ---------- als client van supabase-js, en als verzoek van de browser ----------

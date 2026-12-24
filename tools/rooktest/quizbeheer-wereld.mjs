@@ -10,8 +10,10 @@ export const WEEKFILMS = ['Nachtbus 88', 'Kermis in maart', 'Hotel Halfweg', 'Pe
 /** [vraag, film, niveau, het goede antwoord, drie andere] */
 const LIJST = [
   ['Op welke dag stapt er in Nachtbus 88 een zesde passagier in?', 0, 'makkelijk', 'Op dinsdag', 'Op maandag', 'Op donderdag', 'Op zondag'],
-  ['Wat is er vreemd aan de kermis in Kermis in maart?', 1, 'makkelijk', 'Niemand heeft haar besteld', 'Ze staat op het ijs', 'Alles is er gratis', 'Er klinkt geen muziek'],
-  ['Hoe lang blijven de gasten in Hotel Halfweg?', 2, 'makkelijk', 'Een dag langer dan gepland', 'Een uur korter dan gepland', 'Precies zeven nachten', 'Tot de eerste sneeuw'],
+  ['Wat is er vreemd aan de kermis in Kermis in maart?', 1, 'makkelijk', 'Niemand heeft haar besteld', 'Ze staat op het ijs', 'Alles is er gratis',
+    'Er klinkt geen muziek'],
+  ['Hoe lang blijven de gasten in Hotel Halfweg?', 2, 'makkelijk', 'Een dag langer dan gepland', 'Een uur korter dan gepland', 'Precies zeven nachten',
+    'Tot de eerste sneeuw'],
   ['Wat klopt er niet aan het perron in Perron 5a?', 3, 'makkelijk', 'Het bestaat niet', 'Het staat onder water', 'Er komt nooit een trein', 'Het is te kort'],
   ['Wat telt de nieuwe portier elke nacht in Kamer zonder nummer?', 4, 'gemiddeld', 'De kamers', 'De gasten', 'De sleutels', 'De trappen'],
   ['Hoeveel honden lopen er rond in Een hond genaamd Dinsdag?', 5, 'gemiddeld', 'Zeven', 'Vijf', 'Acht', 'Twaalf'],

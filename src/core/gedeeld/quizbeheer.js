@@ -5,7 +5,9 @@
 import { of, veilig as veiligMet } from './rpc.js';
 import { BAK, getal, naarPrijs, naarWeek, tijd } from './quiz.js';
 
-export const VAN_SERVER = new Set(['geen-toegang', 'niet-gevonden', 'ongeldig', 'te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'botst', 'niemand', 'leeg', 'te-lang']);
+export const VAN_SERVER = new Set([
+  'geen-toegang', 'niet-gevonden', 'ongeldig', 'te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'botst', 'niemand', 'leeg', 'te-lang'
+]);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
 /** Een week in de lijst. vragen = hoeveel er klaarstaan; prijs = {stand, wacht} of null (wacht: de winnaar schreef en wacht op antwoord). */
@@ -21,13 +23,22 @@ const naarSpeler = s => ({
   gebruikersnaam: s.gebruikersnaam, weergavenaam: s.weergavenaam ?? null, punten: s.punten, goed: s.goed, ms: s.ms, plek: s.plek ?? null,
   gespeeld: s.gespeeld, weg: s.weg, uitgesloten: s.uitgesloten ?? null, geschorst: !!s.geschorst
 });
+const naarBericht = b => ({
+  id: b.id, vanFillem: !!b.van_fillem, tekst: b.tekst ?? '', kaart: b.kaart ?? null, filmId: getal(b.film_id), moment: tijd(b.created_at) || 0
+});
 const naarBeheerPrijs = p => ({
   ...naarPrijs(p), gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, gesprek: p.gesprek ?? null,
-  berichten: (p.berichten || []).map(b => ({ id: b.id, vanFillem: !!b.van_fillem, tekst: b.tekst ?? '', kaart: b.kaart ?? null, filmId: getal(b.film_id), moment: tijd(b.created_at) || 0 }))
+  berichten: (p.berichten || []).map(naarBericht)
 });
 
-const alles = r => ({ ok: true, beheer: { nu: tijd(r.nu), aan: !!r.aan, minimum: getal(r.minimum), filmsNodig: getal(r.films_nodig), max: getal(r.max), genres: r.genres || [], weken: (r.weken || []).map(naarBeheerWeek) } });
-const eenWeek = r => ({ ok: true, week: naarBeheerWeek(r.week), vragen: (r.vragen || []).map(naarVraag), spelers: (r.spelers || []).map(naarSpeler), prijzen: (r.prijzen || []).map(naarBeheerPrijs) });
+const alles = r => ({ ok: true, beheer: {
+  nu: tijd(r.nu), aan: !!r.aan, minimum: getal(r.minimum), filmsNodig: getal(r.films_nodig), max: getal(r.max), genres: r.genres || [],
+  weken: (r.weken || []).map(naarBeheerWeek)
+} });
+const eenWeek = r => ({
+  ok: true, week: naarBeheerWeek(r.week), vragen: (r.vragen || []).map(naarVraag), spelers: (r.spelers || []).map(naarSpeler),
+  prijzen: (r.prijzen || []).map(naarBeheerPrijs)
+});
 const doe = (functie, args) => veilig(async c => eenWeek(of(await c.rpc(functie, args))));
 
 /** Alle weken: vijf vooruit en acht terug. → {ok, beheer} */
@@ -40,7 +51,9 @@ export const haalWeek = quiz => doe('quiz_beheer_week', { quiz });
 /** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{vraag, antwoorden, goed, filmId, bron, niveau}]. kaartjes: false = een
  *  week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. */
 export const zetWeek = (quiz, { genre = null, films = null, vragen = null, kaartjes = null }) => doe('quiz_zet', {
-  quiz, genre, films, kaartjes, vragen: vragen && vragen.map(v => ({ vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null }))
+  quiz, genre, films, kaartjes, vragen: vragen && vragen.map(v => ({
+    vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null
+  }))
 });
 /** Een foute vraag telt voor niemand mee (of toch weer wel). */
 export const schrap = (quiz, nr, aan = true) => doe('quiz_schrap', { quiz, nr, aan });
@@ -48,7 +61,9 @@ export const schrap = (quiz, nr, aan = true) => doe('quiz_schrap', { quiz, nr, a
 export const sluitUit = (quiz, naam, reden = null) => doe('quiz_sluit_uit', { quiz, naam, reden });
 const NAMEN = { openOp: 'open_op', dichtOp: 'dicht_op', filmsOp: 'films_op', startOp: 'start_op', uitslagOp: 'uitslag_op', sluitOp: 'sluit_op' };
 /** tijden: alleen wat verandert, in ms: {startOp: …}. */
-export const verzet = (quiz, tijden) => doe('quiz_verzet', { quiz, tijden: Object.fromEntries(Object.entries(tijden).map(([k, ms]) => [NAMEN[k], new Date(ms).toISOString()])) });
+export const verzet = (quiz, tijden) => doe('quiz_verzet', {
+  quiz, tijden: Object.fromEntries(Object.entries(tijden).map(([k, ms]) => [NAMEN[k], new Date(ms).toISOString()]))
+});
 /** Afzeggen, of (false) toch door laten gaan. */
 export const zegAf = (quiz, af = true) => doe('quiz_zeg_af', { quiz, af });
 /** De kaartjes gaan naar de volgende plek. */

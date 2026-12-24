@@ -178,7 +178,8 @@ test('een quiz die al liep is verzet: de vragen die al gezien zijn worden lege p
   assert.deepEqual([V.werkStand(w.id).gezien, L.taken()[0].wat], [false, 'films'], 'nu is de week erna aan de beurt');
 });
 test('na het verzetten vijftien nieuwe plakken vervangt alles; antwoordde er niemand, dan blijven de vragen gewoon staan', async () => {
-  await verzetNaVraag(2); assert.deepEqual(V.plaatsVoor(w.id, leesVragen(tekst(1, 3).replace(/Vraag \d+: /g, ''))).rij, [0, 1, 2], 'losse vragen vullen de lege plekken');
+  await verzetNaVraag(2);
+  assert.deepEqual(V.plaatsVoor(w.id, leesVragen(tekst(1, 3).replace(/Vraag \d+: /g, ''))).rij, [0, 1, 2], 'losse vragen vullen de lege plekken');
   await plak(tekst(1, 15).replaceAll('Voorbeeldvraag', 'Vers')); assert.equal(opServer()[0], 'Vers 1?'); assert.equal(w.vragen.length, 15);
   V.vergeetVragen(); w.start_op = ams('2027-01-20', '20:00'); await verzetNaVraag(0); assert.ok(standen().every(x => x === 'klaar'));
   assert.equal(V.werkStand(w.id).gezien, false);

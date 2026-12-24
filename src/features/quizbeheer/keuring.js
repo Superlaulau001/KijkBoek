@@ -32,7 +32,8 @@ export function fouten(v) {
 }
 
 // Elke speler ziet een eigen volgorde: 'de bovenstaande' en 'A en B' slaan dan nergens op.
-const VERWIJST = /\b(?:boven|onder)(?:staande?|genoemde?)\b|\b(?:alle|geen van|all|none|both)\b.*\b(?:drie|vier|above|below|antwoorden|answers)\b|\b(?:alledrie|allevier)\b/i;
+const VERWIJST = /\b(?:boven|onder)(?:staande?|genoemde?)\b|\b(?:alledrie|allevier)\b/i;
+const ALLEMAAL = /\b(?:alle|geen van|all|none|both)\b.*\b(?:drie|vier|above|below|antwoorden|answers)\b/i;
 const LETTERPAAR = /(?:^|\s)\(?[A-D]\)?\s*(?:en|of|and|or|&|\+|,)\s*\(?[A-D]\)?(?=$|[\s,.])|\b[Aa](?:ntwoord|nswer)\s+[A-D]\b/;
 /** Het antwoord dat opvallend langer is dan de andere drie (vaak verraadt dat het goede), of -1. */
 function uitschieter(antwoorden) {
@@ -43,7 +44,7 @@ function uitschieter(antwoorden) {
 export function tips(v, films) {
   const uit = [], lang = v.antwoorden.every(Boolean) ? uitschieter(v.antwoorden) : -1;
   if (lang >= 0 && lengte(v.antwoorden[lang]) <= MAX.antwoord) uit.push({ wat: 'langer', letter: LETTERS[lang] });
-  v.antwoorden.forEach((x, i) => { if (VERWIJST.test(x) || LETTERPAAR.test(x)) uit.push({ wat: 'volgorde', letter: LETTERS[i] }) });
+  v.antwoorden.forEach((x, i) => { if ([VERWIJST, ALLEMAAL, LETTERPAAR].some(r => r.test(x))) uit.push({ wat: 'volgorde', letter: LETTERS[i] }) });
   if (v.filmId ? !films.includes(v.filmId) : v.film) uit.push({ wat: 'andereFilm', film: v.film, filmId: v.filmId });
   for (const [k, wat] of [['bron', 'geenBron'], ['niveau', 'geenNiveau']]) if (!v[k]) uit.push({ wat });
   if (!v.filmId && !v.film) uit.push({ wat: 'geenFilm' });

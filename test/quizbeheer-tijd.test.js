@@ -101,12 +101,14 @@ test('een verzette quiz: de vragen die de spelers al zagen moeten nieuw', () => 
   const d = { week: q, vragen: Array.from({ length: VRAGEN }, (_, i) => ({ nr: i + 1, geschrapt: i < 6 })), spelers: [], prijzen: [] };
   assert.deepEqual([K.isVerzet(week()), K.isVerzet(q)], [false, true]); assert.deepEqual([K.alGezien(q, nu, d), K.vragenKlaar(q, nu, d)], [6, 9]);
   assert.deepEqual(K.takenVan(q, nu, d), [{ wat: 'nieuw', voor: start, n: 6 }], 'dat kan tot de start: met de oude gaat hij ook door');
-  assert.deepEqual(K.takenVan(q, nu), [], 'zonder de hele week weten we het niet'); assert.equal(K.alGezien(q, start, d), 0, 'daarna is het gewoon een geschrapte vraag');
+  assert.deepEqual(K.takenVan(q, nu), [], 'zonder de hele week weten we het niet');
+  assert.equal(K.alGezien(q, start, d), 0, 'daarna is het gewoon een geschrapte vraag');
   const { kop, zin } = W.taakKop({ q, wat: 'nieuw', voor: start, n: 6 }, nu, d);
   assert.deepEqual([kop, zin], ['Zet 6 nieuwe vragen klaar', 'Vóór vandaag 20.00. De spelers zagen de oude al, dus die tellen niet meer mee.']);
   assert.equal(W.taakZin({ q, wat: 'nieuw', voor: start, n: 6 }, nu), 'Nog te doen: nieuwe vragen klaarzetten, vóór vandaag 20.00');
   assert.deepEqual([W.kort(q, nu, d), W.kort(q, nu)], ['6 films, 9 vragen', 'Klaar']);
-  assert.deepEqual(K.takenVan({ ...q, vragen: 12 }, nu, { ...d, vragen: d.vragen.slice(0, 12) }).map(t => t.wat), ['vragen'], 'ontbreken er ook vragen, dan gaat dat voor');
+  const twaalf = K.takenVan({ ...q, vragen: 12 }, nu, { ...d, vragen: d.vragen.slice(0, 12) });
+  assert.deepEqual(twaalf.map(t => t.wat), ['vragen'], 'ontbreken er ook vragen, dan gaat dat voor');
 });
 
 const DAG = 86_400_000;

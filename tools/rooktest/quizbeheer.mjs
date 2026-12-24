@@ -26,8 +26,10 @@ async function tot(t, wat, code, moet) {
 /** In de pagina: loopt er iets over de rand, staat er een gat in de tekst, en is elke knop groot genoeg? → [pixels, tekst, knoppen], het liefst [0, '', []]. */
 const PAST = `const p=$('#panel'),gat=/undefined|null|NaN|quizbeheer\\.|\\[object|\\{\\w+\\}/.exec(p.innerHTML.replace(/<img[^>]*>/g,''));
   const klein=e=>{const r=e.getBoundingClientRect(),na=getComputedStyle(e,'::after');   // een groter raakvlak zit soms in ::after
-    return r.width&&(r.height<43.5||r.width<43.5)&&!(na.content!=='none'&&na.position==='absolute')&&!e.matches('.switch input,.vo,.grab')&&!e.closest('label,.kopbalk')};
-  return [p.scrollWidth-p.clientWidth,gat?gat[0]:'',[...p.querySelectorAll('button,a,input,select,textarea')].filter(klein).map(e=>e.outerHTML.slice(0,90))]`;
+    const elders=e.matches('.switch input,.vo,.grab')||e.closest('.kopbalk')||(e.closest('label')&&!e.matches('label'));
+    return r.width&&(r.height<43.5||r.width<43.5)&&!(na.content!=='none'&&na.position==='absolute')&&!elders};
+  const knoppen=[...p.querySelectorAll('button,a,input,select,textarea,label.switch')];
+  return [p.scrollWidth-p.clientWidth,gat?gat[0]:'',knoppen.filter(klein).map(e=>e.outerHTML.slice(0,90))]`;
 /** Een foto van het scherm, en met heel van alles wat er nog onder staat. Kijkt ook of alles past. */
 async function kijk(o, naam, { heel = false, past = true } = {}) {
   const { A } = o, bewaar = async nr => writeFileSync(`${fotos}/${o.maat}-${naam}${nr}.png`, await maakFoto(o, 'png'));

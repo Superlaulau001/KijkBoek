@@ -118,7 +118,8 @@ test('een week zonder kaartjes: te kiezen tot de groep opengaat, en na de uitsla
 test('een andere week zit in de weg: dan kan een overgeslagen week niet terug, en staat er waarom', async () => {
   await zet('2027-01-15', '10:00', { afgezegd_om: 'overslaan' });   // de week ervoor is naar maandagavond verzet
   s.week('2027-01-11', { besloten: true, start_op: ams('2027-01-18', '20:00'), uitslag_op: ams('2027-01-19', '12:00'), sluit_op: ams('2027-01-19', '23:59') });
-  await L.laad(); await openWeek(w); staat('Je slaat deze week over', 'Hij kan nu niet doorgaan: de week van 11 januari zit in de weg.'); staatNiet('Toch laten doorgaan');
+  await L.laad(); await openWeek(w); staat('Je slaat deze week over', 'Hij kan nu niet doorgaan: de week van 11 januari zit in de weg.');
+  staatNiet('Toch laten doorgaan');
 });
 
 test('verzetten: eerst waarom iets niet kan, dan wat er verandert, en dan pas doen', async () => {

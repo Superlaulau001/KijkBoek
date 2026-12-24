@@ -22,11 +22,11 @@ const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).j
 // ---------- de lijst ----------
 /** Eén vraag: de vraag, het goede antwoord, en wat er niet aan klopt. */
 function rij(d, p, i) {
-  const knop = (klas, html) => `<button class="qbrij qbna${klas}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span>
+  const knop = (klas, html) => `<button class="qbrij ${klas}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span>
     <span class="qbwat">${html}</span>${svg('chev', 2.2)}</button>`;
-  if (standVan(p) === 'leeg') return knop(' uit', tk('vragen.leeg'));
+  if (standVan(p) === 'leeg') return knop('uit', tk('vragen.leeg'));
   const v = schoon(p.v), goed = v.antwoorden[v.goed - 1];
-  return knop('', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${esc(goed)}</small>` : ''}
+  return knop('qbna', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${esc(goed)}</small>` : ''}
     ${regels(fouten(v).map(foutZin), 'qbmis')}${regels(tips(v, filmsVan(d.id)).map(tipZin), 'qblet')}`);
 }
 /** Bewaren lukte niet, of er staan op een ander toestel ook andere vragen. */
