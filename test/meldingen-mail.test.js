@@ -28,6 +28,7 @@ function nepAdmin({ meldingen = [], gebruiker = { id: 'acc-1' } } = {}) {
         return { data: nogOpen.map(rij), error: null };
       }
       if (naam === 'meldingen_herinnering_vrijgeven') { stand.herinnering = null; for (const m of open) if (args.ids.includes(m.id)) m.gemaild = false; return { data: args.ids.length, error: null } }
+      if (naam === 'backup_bericht_claim') return { data: null, error: null };   // niets over de backup (test/backup-mail.test.js)
       if (naam === 'zet_project_url') { stand.url = args.url; return { data: null, error: null } }
       return { data: null, error: { message: 'onbekend' } };
     }

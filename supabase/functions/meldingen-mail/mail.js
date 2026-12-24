@@ -1,4 +1,4 @@
-// Mail aan de beheerder bij nieuwe meldingen (blok S6c): de logica van de Edge Function meldingen-mail, los van Deno
+// Mail aan de beheerder bij nieuwe meldingen (blok S6c), en over de backup van de server: de logica van de Edge Function meldingen-mail, los van Deno
 // zodat hij in Node te testen is (test/meldingen-mail.test.js). index.ts maakt de admin-client en leest de instellingen.
 //
 // - De app roept deze functie aan na elke geslaagde melding (alleen POST, met de sessie van de gebruiker). Wie hem
@@ -10,12 +10,15 @@
 //   als er iets ligt. Zonder sessie doet de functie alleen de herinnering; de database beslist ook dan
 //   (meldingen_herinnering_claim): hooguit één per 23 uur, en nog niet gemailde meldingen gaan mee. Iemand anders die
 //   de functie zonder sessie aanroept, krijgt dus nooit meer mail de deur uit dan dat.
+// - Backup (migratie 34): diezelfde ochtendtaak mailt ook als er vannacht geen goede kopie van de server kwam, en één keer per maand dat alles goed
+//   gaat (backupmail.js). Ook hier beslist de database (backup_bericht_claim). De twee mails staan los van elkaar.
 // - Het eigen adres (cfg.projectUrl, SUPABASE_URL) schrijft de functie één keer per instantie in de database
 //   (zet_project_url): zo weet de cron waarheen, zonder dat iemand per project iets invult.
 // - In de mail staat alleen hoeveel meldingen er zijn en van welke soort: nooit de inhoud, de reden-tekst of wie het
 //   is. Die ziet de beheerder alleen in de app (Instellingen → Beheer → Meldingen afhandelen), waar de server controleert of hij beheerder is.
 // - Instellingen (secrets van de functie, nooit in git): BREVO_API_KEY, BEHEER_EMAIL, MAIL_AFZENDER. Ontbreekt er
 //   een, dan doet de functie niets (en blijven de meldingen 'nog te mailen'); in het log staat dan welke.
+import { maakBackupMail } from './backupmail.js';
 
 export const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -72,6 +75,50 @@ export const MAIL_WACHT = { ms: 15e3 };
 /** Alleen voor de tests. */
 export function vergeetAdres() { adresGezet = '' }
 
+/** Eén mail naar de beheerder. → is het gelukt? */
+async function stuurMail({ onderwerp, tekst }, cfg, stuur) {
+  try {
+    const r = await stuur(BREVO, {
+      method: 'POST',
+      headers: { 'api-key': cfg.brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+      signal: AbortSignal.timeout(MAIL_WACHT.ms),
+      body: JSON.stringify({ sender: { email: cfg.van, name: cfg.appNaam || cfg.van }, to: [{ email: cfg.naar }], subject: onderwerp, textContent: tekst })
+    });
+    if (r.ok) return true;
+    console.error('Brevo:', r.status);
+  } catch (e) { console.error('Brevo:', e && e.message) }
+  return false;
+}
+
+/** Nieuwe meldingen, of alle open meldingen (herinnering). → het antwoord */
+async function overMeldingen(herinnering, { admin, cfg, stuur }) {
+  const lijst = await admin.rpc(herinnering ? 'meldingen_herinnering_claim' : 'meldingen_claim');
+  if (lijst.error) { console.error(herinnering ? 'meldingen_herinnering_claim:' : 'meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
+  const meldingen = lijst.data || [];
+  if (!meldingen.length) return antwoord(200, { ok: true, n: 0 });
+
+  if (!await stuurMail(herinnering ? maakHerinnering(meldingen, cfg.appNaam) : maakMail(meldingen, cfg.appNaam), cfg, stuur)) {
+    const terug = herinnering
+      ? await admin.rpc('meldingen_herinnering_vrijgeven', { ids: meldingen.filter(x => x.nieuw).map(x => x.id) })
+      : await admin.rpc('meldingen_vrijgeven', { ids: meldingen.map(x => x.id) });
+    if (terug.error) console.error('vrijgeven:', terug.error.message);
+    return antwoord(502, { fout: 'mail' });
+  }
+  return antwoord(200, herinnering ? { ok: true, n: meldingen.length, herinnering: true } : { ok: true, n: meldingen.length });
+}
+
+/** Is er iets over de backup te mailen? → null, of het antwoord als het misging. Gooit nooit een fout: de herinnering gaat gewoon door. */
+async function overBackup({ admin, cfg, stuur }) {
+  try {
+    const { data: bericht, error } = await admin.rpc('backup_bericht_claim');
+    if (error) { console.error('backup_bericht_claim:', error.message); return antwoord(500, { fout: 'mislukt' }) }
+    if (!bericht || await stuurMail(maakBackupMail(bericht, cfg.appNaam), cfg, stuur)) return null;
+    const terug = await admin.rpc('backup_bericht_vrijgeven', { soort: bericht.soort });   // dan probeert de ochtendtaak het een uur later nog eens
+    if (terug.error) console.error('backup_bericht_vrijgeven:', terug.error.message);
+    return antwoord(502, { fout: 'mail' });
+  } catch (e) { console.error('backupmail:', e && e.message); return antwoord(500, { fout: 'mislukt' }) }
+}
+
 /** req: Request; admin: Supabase-client met de secret key; cfg: {brevoKey, naar, van, appNaam, projectUrl}; stuur: fetch. */
 export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -86,33 +133,12 @@ export async function mailMeldingen(req, { admin, cfg, stuur = fetch }) {
       if (error || !data || !data.user) return antwoord(401, { fout: 'niet-ingelogd' });
     } catch (e) { return antwoord(503, { fout: 'auth' }) }
   }
-  const herinnering = !m;   // zonder sessie: de dagelijkse herinnering (de cron)
+  const herinnering = !m;   // zonder sessie: de ochtendtaak (de cron)
   await zetAdres(admin, cfg && cfg.projectUrl);
   const mist = Object.keys(NODIG).filter(k => !cfg?.[k]).map(k => NODIG[k]);
   if (mist.length) { console.error('Geen mail: dit geheim ontbreekt:', mist.join(', ')); return antwoord(200, { ok: true, mail: 'uit' }) }
 
-  const lijst = await admin.rpc(herinnering ? 'meldingen_herinnering_claim' : 'meldingen_claim');
-  if (lijst.error) { console.error(herinnering ? 'meldingen_herinnering_claim:' : 'meldingen_claim:', lijst.error.message); return antwoord(500, { fout: 'mislukt' }) }
-  const meldingen = lijst.data || [];
-  if (!meldingen.length) return antwoord(200, { ok: true, n: 0 });
-
-  const { onderwerp, tekst } = herinnering ? maakHerinnering(meldingen, cfg.appNaam) : maakMail(meldingen, cfg.appNaam);
-  let gelukt = false;
-  try {
-    const r = await stuur(BREVO, {
-      method: 'POST',
-      headers: { 'api-key': cfg.brevoKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-      signal: AbortSignal.timeout(MAIL_WACHT.ms),
-      body: JSON.stringify({ sender: { email: cfg.van, name: cfg.appNaam || cfg.van }, to: [{ email: cfg.naar }], subject: onderwerp, textContent: tekst })
-    });
-    if (r.ok) gelukt = true; else console.error('Brevo:', r.status);
-  } catch (e) { console.error('Brevo:', e && e.message) }
-  if (!gelukt) {
-    const terug = herinnering
-      ? await admin.rpc('meldingen_herinnering_vrijgeven', { ids: meldingen.filter(x => x.nieuw).map(x => x.id) })
-      : await admin.rpc('meldingen_vrijgeven', { ids: meldingen.map(x => x.id) });
-    if (terug.error) console.error('vrijgeven:', terug.error.message);
-    return antwoord(502, { fout: 'mail' });
-  }
-  return antwoord(200, herinnering ? { ok: true, n: meldingen.length, herinnering: true } : { ok: true, n: meldingen.length });
+  if (!herinnering) return overMeldingen(false, { admin, cfg, stuur });
+  const [meldingen, backup] = await Promise.all([overMeldingen(true, { admin, cfg, stuur }), overBackup({ admin, cfg, stuur })]);
+  return meldingen.ok && backup ? backup : meldingen;
 }

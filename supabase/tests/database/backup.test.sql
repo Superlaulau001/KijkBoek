@@ -3,7 +3,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> backup; na akkoord npm run db:test. Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(60);
+select plan(63);
 
 -- schone start binnen deze transactie
 delete from intern.backups; delete from intern.instellingen; delete from intern.meldingen;
@@ -109,7 +109,8 @@ select pg_temp.kopie(0, 10, 100);
 set local role service_role;
 create temp table mail1 on commit drop as select public.backup_bericht_claim() b;
 select is((select b ->> 'soort' from mail1), 'maand', 'de eerste goede kopie: een mail dat het werkt');
-select is((select (b -> 'nu' ->> 'accounts') || ' ' || (b -> 'nu' ->> 'films') || ' ' || (b ->> 'gelukt') from mail1), '10 100 1', 'met de aantallen');
+select is((select (b -> 'nu' ->> 'accounts') || ' ' || (b -> 'nu' ->> 'films') from mail1), '10 100', 'met de aantallen');
+select is((select (b ->> 'gelukt') || ' van ' || (b ->> 'nachten') from mail1), '1 van 1', 'en hoe vaak het lukte, geteld vanaf de eerste nacht');
 select is(public.backup_bericht_claim(), null, 'en dan niet nog een keer');
 select lives_ok($$ select public.backup_bericht_vrijgeven('maand') $$, 'de mail mislukte');
 select is(public.backup_bericht_claim() ->> 'soort', 'maand', 'dan probeert hij het opnieuw');
@@ -126,6 +127,7 @@ set local role service_role;
 create temp table mail2 on commit drop as select public.backup_bericht_claim() b;
 select is((select (b ->> 'soort') || ' ' || (b ->> 'redenen') || ' ' || (b ->> 'fout') || ' ' || (b ->> 'pogingen') from mail2), 'mis ["geen"] bewaren 2', 'geen kopie van vannacht: een waarschuwing, met waar het misging');
 select is((select (b -> 'vorige' ->> 'nacht')::date - (b ->> 'nacht')::date from mail2), -1, 'en van wanneer de laatste goede is');
+select is((select (b ->> 'gelukt') || ' van ' || (b ->> 'nachten') from mail2), '1 van 2', 'een mislukte nacht telt mee, hoe vaak er ook geprobeerd is');
 select is(public.backup_bericht_claim(), null, 'één keer per nacht, en dan ook geen mail dat alles goed gaat');
 select lives_ok($$ select public.backup_bericht_vrijgeven('mis') $$, 'de mail mislukte');
 select is(public.backup_bericht_claim() ->> 'soort', 'mis', 'dan opnieuw');
@@ -139,6 +141,10 @@ select is(pg_temp.valt_op(10, 100, 10, 79), '["films"]', 'veel minder films');
 select is(pg_temp.valt_op(10, 100, 1, 2, 'einde2'), '["accounts", "films", "slot"]', 'alles tegelijk, en een ander slot');
 select is(pg_temp.valt_op(10, 100, 10, 100, 'einde1', false, true), '["vol"]', 'bijna te groot');
 select is(pg_temp.valt_op(10, 100, 10, 100, 'einde1', true, true), null, 'dat zeggen we één keer');
+
+delete from intern.backups; update intern.mail_stand set backup_nacht = null, backup_maand = null;
+select pg_temp.kopie(n, 10, 100) from generate_series(0, 40) n where n <> 3;
+select is((select (b ->> 'gelukt') || ' van ' || (b ->> 'nachten') from intern.backup_bericht() b), '27 van 28', 'later gaat het over de laatste 28 nachten');
 
 select * from finish();
 rollback;

@@ -138,7 +138,9 @@ begin
     'pogingen', (select pg_catalog.count(*) from intern.backups b where b.nacht = deze), 'fout', poging.fout,
     'nu', case when nu.id is not null then pg_catalog.jsonb_build_object('nacht', nu.nacht, 'bytes', nu.bytes, 'accounts', nu.accounts, 'films', nu.films) end,
     'vorige', case when vorige.id is not null then pg_catalog.jsonb_build_object('nacht', vorige.nacht, 'bytes', vorige.bytes, 'accounts', vorige.accounts, 'films', vorige.films) end,
-    'gelukt', (select pg_catalog.count(*) from intern.backups b where b.klaar_at is not null and b.nacht > deze - 28 and b.nacht <= deze));
+    -- zoveel van de laatste 28 nachten lukten, of van zoveel als er al zijn: anders lijkt 4 van de 28 in de eerste week op een storing
+    'gelukt', (select pg_catalog.count(*) from intern.backups b where b.klaar_at is not null and b.nacht > deze - 28 and b.nacht <= deze),
+    'nachten', least(28, deze - (select min(b.nacht) from intern.backups b) + 1));
 end $$;
 
 create function intern.backup_bericht_claim() returns jsonb

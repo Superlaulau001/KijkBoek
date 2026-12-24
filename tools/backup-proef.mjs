@@ -1,9 +1,9 @@
 // Werkt het terugzetten van een backup nog? De hele keten op je eigen Mac: verzonnen mensen in een lege database, een kopie maken met de code van de
-// Edge Function, en die terugzetten met tools/backup-terug.mjs. Draai dit na elke migratie: een kopie die je niet terug kunt zetten, is niets waard.
+// Edge Function, die terugzetten met tools/backup-terug.mjs, en de mails erover. Draai dit na elke migratie: een kopie die je niet terug kunt zetten, is niets waard.
 //
 //   node tools/backup-proef.mjs <map>      (dezelfde map als bij tools/db-lokaal.mjs)
 //
-// Raakt geen enkel project. Nagemaakt zijn alleen Cloudflare (een Map) en psql (een scriptje dat de SQL aan de database in dit proces geeft). De
+// Raakt geen enkel project. Nagemaakt zijn alleen Cloudflare (een Map), de maildienst en psql (een scriptje dat de SQL aan de database in dit proces geeft). De
 // Postgres is die van PGlite; hoe het op Supabase zelf gaat, blijkt pas bij het oefenen op het testproject.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ import { nieuweDb, migraties } from './db-nieuw.mjs';
 import { maakBackup } from '../supabase/functions/backup/backup.js';
 import { lezer, maakSlot } from '../supabase/functions/backup/pakketten.js';
 import { NIET, citeer } from '../supabase/functions/backup/vorm.js';
+import { mailMeldingen } from '../supabase/functions/meldingen-mail/mail.js';
 import { Encrypter, generateHybridIdentity, identityToRecipient } from '../supabase/functions/backup/vast/age.js';
 
 const [map] = process.argv.slice(2);
@@ -92,6 +93,13 @@ async function nacht(db) {
   });
   return { status: r.status, ...(await r.json()) };
 }
+/** De ochtendtaak: de code van de Edge Function meldingen-mail. → de mails die hij stuurde */
+async function ochtend(db) {
+  const mails = [];
+  await mailMeldingen(new Request('https://x.invalid', { method: 'POST' }), { admin: alsServer(db), cfg: { brevoKey: 'x', naar: 'x', van: 'x', appNaam: 'Fillem' },
+    stuur: async (url, o) => { const { subject, textContent } = JSON.parse(o.body); mails.push(`${subject}\n${textContent}`); return { ok: true } } });
+  return mails;
+}
 
 // ---------- het script om terug te zetten ----------
 const tmp = mkdtempSync(join(tmpdir(), 'backup-proef-'));   // alleen verzonnen, versleutelde kopieën; macOS ruimt deze map zelf op
@@ -140,6 +148,15 @@ try {
   const kijk = await script(A, ['kijk', bestand], [geheim]);
   zeg(kijk.code === 0 && /De kopie is heel/.test(kijk.tekst) && /Accounts: +20/.test(kijk.tekst), 'nakijken: heel, met 20 accounts', kijk.tekst);
   zeg(!kijk.tekst.includes(geheim) && !/@test\.invalid/.test(kijk.tekst), 'de sleutel en gegevens van mensen komen niet op het scherm');
+
+  // de mails: maak de kopie er een van de nacht die nu klaar moet zijn, dan maakt het niet uit hoe laat je dit draait
+  await A.exec('update intern.backups set nacht = intern.backup_nacht_af()');
+  const goed = await ochtend(A);
+  zeg(goed.length === 1 && /de backups gaan goed/.test(goed[0]) && /20 accounts, 6000 films/.test(goed[0]), 'de ochtend erna komt er een mail dat het goed gaat', goed.join('\n'));
+  zeg((await ochtend(A)).length === 0, 'en die komt maar één keer');
+  await A.exec("update intern.backups set nacht = nacht - 1; insert into intern.backups (nacht, fout) values (intern.backup_nacht_af(), 'bewaren')");
+  const slecht = await ochtend(A);
+  zeg(slecht.length === 1 && /geen backup gemaakt/.test(slecht[0]) && /het bewaren bij Cloudflare/.test(slecht[0]) && /20 accounts/.test(slecht[0]), 'na een mislukte nacht komt er een waarschuwing', slecht.join('\n'));
 
   // ---------- 2. een nieuw project ----------
   const B = await metMigraties(await nieuweDb(map)), nieuw = await script(B, ['nieuw', bestand], ALLES);
