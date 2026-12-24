@@ -9,11 +9,16 @@ export function zoekMensen(lijst, q) {
 }
 const dag = ms => new Date(ms).toDateString();
 
-/** Bij welk bericht de streep komt als er n ongelezen zijn: het eerste van de laatste n van anderen. → {id, n} of null. */
-export function streepBij(berichten, n) {
-  if (!n) return null;
-  const van = berichten.filter(b => !b.van.jij).slice(-n);
-  return van.length ? { id: van[0].id, n } : null;
+/**
+ * De streep 'nieuw' staat boven het eerste bericht van een ander na nummer las: tot daar las je. tot = het nieuwste nummer toen je het gesprek opende, want wat
+ * daarna binnenkomt zie je komen. meer = er is nog ouder. → {id, n}, null (er was niets nieuws), of undefined: dat bericht is nog niet geladen, dus geen streep op
+ * een plek die niet klopt.
+ */
+export function streepBij(berichten, las, tot, meer) {
+  if (tot <= las) return null;
+  if (meer && !(berichten[0]?.nr <= las)) return undefined;
+  const van = berichten.filter(b => b.nr > las && b.nr <= tot && !b.van.jij && !b.verwijderd && !b.verborgen);
+  return van.length ? { id: van[0].id, n: van.length } : null;
 }
 
 /** → [{soort: 'dag', ms} | {soort: 'nieuw', n} | {soort: 'bericht', b, eerste, laatste}] (eerste en laatste van een reeks). */

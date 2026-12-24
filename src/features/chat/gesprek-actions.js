@@ -62,7 +62,7 @@ opWijziging(wat => {
   const d = topS(); if (!d || wat === 'film') return;
   if (d.k === 'nieuwGesprek' || d.k === 'chatKies') return zetNieuw(d);
   if (d.k !== 'gesprek' || wat === 'zoek') return;
-  zetBerichten(d); if (!bron().voorbeeld && isVoorgrond()) bron().gelezen(d.id);
+  zetBerichten(d); if (!bron().voorbeeld && isVoorgrond() && d.las != null) bron().gelezen(d.id);   // las: eerst weten waar je was, anders komt er geen streep
 });
 
 registerAttrs({
@@ -96,7 +96,11 @@ registerActions({
     const d = open('gesprek'), wie = d && bron().gesprek(d.id).info?.met, f = wie && bron().laatsteFilm(wie.id); if (!f) return;
     d.film = { id: f.filmId, titel: f.titel }; zetVoet(d); $('#ch-tekst')?.focus();
   },
-  gesprekKop() { const i = open('gesprek') && bron().gesprek(topS().id).info; if (i) naar(i.groep ? { k: 'groep', id: i.groep.id } : { k: 'vriend', naam: i.met.id }) },
+  /** De kop: met wie je praat, of waar het over gaat. Via naar(): tussen de quizpagina en zijn groep loop je heen en weer, dat stapelt niet. */
+  gesprekKop() {
+    const i = open('gesprek') && bron().gesprek(topS().id).info; if (!i) return;
+    naar(i.soort === 'quiz' ? { k: 'quiz' } : i.groep ? { k: 'groep', id: i.groep.id } : { k: 'vriend', naam: i.met.id });
+  },
   gesprekOpnieuw: () => { const d = open('gesprek'); if (d) { bron().laadGesprek?.(d.id, true); zetBerichten(d) } },
   async gesprekMeer() { const d = open('gesprek'); if (!d || toonEerder(d)) return; const r = await bron().meerBerichten?.(d.id); if (r?.fout && topS() === d) misAnders(r.fout) }
 }, { account: 'vrienden' });
