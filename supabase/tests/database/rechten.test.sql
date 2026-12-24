@@ -4,7 +4,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> rechten; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 -- alle functies van onszelf (die van een extensie, zoals pgTAP zelf, tellen niet mee)
 create function pg_temp.mag(waar text, rol text) returns text[] language sql stable as $$
@@ -31,6 +31,12 @@ select is((select array_agg(p.oid::regprocedure::text) from pg_proc p join pg_na
 select is((select array_agg(p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname in ('intern', 'public') and p.prosecdef and not coalesce(array_to_string(p.proconfig, ',') like '%search_path=%', false)),
   null, 'elke functie met extra rechten heeft een vast search_path');
+-- Voor de API laadt Supabase safeupdate. Dat weigert elke update of delete zonder where, ook binnen een functie ('where true' mag wel). Hier, in het
+-- dashboard en vanuit de cron merk je daar niets van. Zo kwam de herinnering van migratie 22 op de server nooit aan (opgelost in migratie 35).
+select is((select array_agg(distinct p.proname::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
+    regexp_matches(regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), '\m(?:update\s+[a-z_."]+(?:\s+(?:as\s+)?[a-z_]+)?\s+set|delete\s+from)\M[^;]*', 'gi') m
+  where n.nspname in ('intern', 'public') and m[1] !~* '\mwhere\M'), array['app_vlag_gewijzigd', 'tmdb_cache_opruimen'],
+  'geen update of delete zonder where, behalve bij wat alleen het dashboard en de cron doen');
 
 -- ---------- tabellen ----------
 select is((select array_agg(c.oid::regclass::text) from pg_class c join pg_namespace n on n.oid = c.relnamespace
