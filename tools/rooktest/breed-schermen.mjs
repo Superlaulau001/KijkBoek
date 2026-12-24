@@ -44,6 +44,8 @@ export const SCHERMEN = [
   ['lijst', `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`],
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`],
+  // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)
+  ['import-begin', toon(`{k:'lbStart',over:true}`)], ['import-klaar', toon(`{k:'lb',st:{res:{films:214,herkend:209,logs:231,from:'2019',to:'2026',revs:12,watch:48,own:5,goud:'gelukt'}}}`)],
   ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],
   ['gesprek', `${soc('chat')};click('[data-gesprek="milan"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],

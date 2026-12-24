@@ -4,7 +4,7 @@
   html.groot .gnieuw { width: auto; margin: 20px var(--zij) 0; padding: 0 24px; }
   html.groot .groep { margin-inline: 0; }
   html.groot .gdoek { height: auto; margin-top: 16px; aspect-ratio: 21 / 9; border-radius: 12px; } html.groot .gdoek > .po { height: 100%; }
-  html.groot .zst { flex-basis: 104px; }
+  html.groot .zaalrij > .zst { flex-basis: 104px; }   /* alleen in de zaal: een losse gouden stoel (goudenStoel) houdt zijn eigen maat */
   html.groot .gwand { background: none; } html.groot :is(.gregel, .gakopvak, .gact li, .gchatvak, .gameer, .gkies, .gnaamvak) { padding-inline: 0; }
   html.groot .gnieuwzaal { border-radius: 12px; }
 }
