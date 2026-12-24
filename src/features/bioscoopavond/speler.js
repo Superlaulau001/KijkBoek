@@ -8,6 +8,8 @@ const OPTIES = {
   backBufferLength: 30,              // terugspoelen kan niet, dus wat je al zag mag na een halve minuut uit het geheugen
   subtitlePreference: { name: '' }   // geen ondertitels tot je ze kiest. Zonder deze regel zet hls.js de ondertitel aan die de film als standaard noemt
 };
+/** Een duizendste seconde stilte. Chrome haalt in een tabblad op de achtergrond pas een film op als er op de pagina al eens iets heeft gespeeld. */
+const STILTE = 'data:audio/wav;base64,UklGRi4AAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoAAACAgICAgICAgICA';
 
 /** Hoe speelt deze browser de film: 'zelf', 'hls' of null (het kan niet)? Zie kiesManier in logic.js. */
 export const hoeSpelen = (video = document.createElement('video')) => kiesManier({
@@ -60,8 +62,9 @@ export function maakSpeler(video, src, bijFout, bijWeiger = () => {}) {
     start: () => laad(),
     /** Verder waar je was, met alles opnieuw geladen. */
     opnieuw: () => laad(plek),
-    /** Doe dit in een klik: dan mag de film later vanzelf met geluid beginnen, ook als dat pas na een kwartier is (Safari vraagt dat). */
-    ontgrendel() { if (!video.src) video.load() },
+    /** Doe dit in een klik: dan mag de film later vanzelf met geluid beginnen, ook als dat pas na een kwartier is (Safari vraagt dat), en ook als je
+     *  ondertussen in een ander tabblad zit (Chrome). */
+    ontgrendel() { if (video.src) return; video.load(); if (manier === 'hls') new Audio(STILTE).play().catch(() => {}) },
     /** Haal de film alvast op vanaf dit moment, maar speel nog niet. */
     klaarzetten: vanaf => laad(vanaf, false),
     /** Speel vanaf dit moment. Staat hij daar al klaar, dan begint hij meteen. */

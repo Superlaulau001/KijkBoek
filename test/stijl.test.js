@@ -30,6 +30,15 @@ test('een cijfer op een affiche is leesbaar, ook op een witte poster', () => {
   assert.ok(contrast(kleur('cijfer'), opWit) >= 4.5, contrast(kleur('cijfer'), opWit).toFixed(1));
 });
 
+test('de bioscoopzaal: knoppen, namen en de aftelstrook zijn leesbaar, ook als er een wit stuk zaal achter zit', () => {
+  for (const [t, v] of [['loge-tekst', 'loge-nacht'], ['loge-tekst-zacht', 'loge-nacht'], ['loge-tekst', 'loge-vlak-aan'], ['loge-op-knop', 'loge-knop'], ['loge-op-knop', 'loge-knop-aan'],
+    ['loge-op-naam', 'loge-naam'], ['loge-knop', 'loge-nacht'], ['strook-inkt', 'strook-papier']]) assert.ok(contrast(waarde(t), waarde(v)) >= 4.5, `${t} op ${v}`);
+  for (const v of ['loge-vlak', 'loge-nacht-2']) {
+    const [r, g, b, a] = css.match(new RegExp(`--${v}:\\s*rgba\\(([^)]+)\\)`))[1].split(',').map(Number), opWit = '#' + [r, g, b].map(x => Math.round(x * a + 255 * (1 - a)).toString(16).padStart(2, '0')).join('');
+    assert.ok(contrast(waarde('loge-tekst'), opWit) >= 4.5, `loge-tekst op ${v}`);
+  }
+});
+
 test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {
   assert.ok(contrast(kleur('rand'), kleur('achtergrond')) >= 3);
   assert.ok(contrast(kleur('ster-leeg'), kleur('achtergrond')) >= 2.5);   // lege ster: zichtbaar, maar duidelijk zwakker dan geel

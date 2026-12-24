@@ -9,6 +9,7 @@ import { avond, FILM, OPEN } from '../src/features/bioscoopavond/klok.js';
 import { TESTFILM } from '../src/features/bioscoopavond/testfilm.js';
 import { doekplek, leesbaar, opScherm, randen, schermvorm, stand, tussen } from '../src/features/bioscoopavond/zaal/camera.js';
 import { DOEK, DUUR, GORDIJN, rij, stoelplek } from '../src/features/bioscoopavond/zaal/maten.js';
+import { maakFilmlicht } from '../src/features/bioscoopavond/zaal/filmlicht.js';
 import { Doek } from '../src/features/bioscoopavond/zaal/gordijn.js';
 import { momenten } from '../src/features/bioscoopavond/zaal/proef.js';
 import { gordijnTekst, zaalHtml } from '../src/features/bioscoopavond/zaal/screen.js';
@@ -103,6 +104,19 @@ test('de namen kun je altijd lezen: op de stoelen, of anders boven de hoofden', 
     }
   }
   assert.deepEqual(opStoelen, ['laptop', 'grote laptop', 'groot scherm', 'iPad liggend', 'grote iPad liggend']);
+});
+
+test('het licht van de film gaat zacht mee met het beeld, en blijft gelijk als we het beeld niet mogen bekijken', async () => {
+  const oud = [globalThis.document, globalThis.createImageBitmap], even = () => new Promise(r => setTimeout(r)); let beeld = [255, 0, 0, 255], fout = null;
+  globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data: Array.from({ length: 16 * 9 }, () => beeld).flat() }) }) }) };
+  globalThis.createImageBitmap = async () => { if (fout) throw Object.assign(new Error(fout), { name: fout }); return { close() {} } };
+  try {
+    const verder = async licht => { let l; for (let i = 0; i < 30; i++) { l = licht(.1); await even() } return l };
+    const licht = maakFilmlicht({ readyState: 4 }), eerst = licht(.03), rood = await verder(licht); assert.ok(eerst.sterk < .1 && rood.sterk > eerst.sterk); assert.ok(rood.kleur[0] > rood.kleur[1] + .5, 'rood');
+    beeld = [0, 0, 0, 255]; assert.ok((await verder(licht)).sterk < .05, 'bijna donker'); beeld = [255, 255, 255, 255];
+    fout = 'InvalidStateError'; await verder(licht); fout = null; assert.ok((await verder(licht)).sterk > .9, 'even geen beeld: daarna gewoon verder');
+    fout = 'SecurityError'; const zacht = await verder(licht); fout = null; assert.deepEqual([zacht.sterk, (await verder(licht)).sterk].map(s => s.toFixed(2)), ['0.30', '0.30']);
+  } finally { [globalThis.document, globalThis.createImageBitmap] = oud }
 });
 
 test('wat er op het gordijn staat, en van wie de film is', () => {

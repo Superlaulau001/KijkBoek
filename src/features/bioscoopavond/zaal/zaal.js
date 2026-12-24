@@ -13,6 +13,7 @@ const REIS = { deur: 2.6, stoel: 3.6, film: 7 };   // zoveel seconden duurt het 
 const DONKER = 350;       // zo lang (ms) duurt het voor het beeld zwart is, als je tijdens de film binnenkomt of weggaat
 const PIXELS = 6e6;       // meer beeldpunten hebben geen zin: zo scherp zijn de plaatjes niet
 const FILMRITME = 30;     // tijdens de film verandert alleen het licht: dan hooguit om de zoveel ms een nieuw beeld. Dat scheelt je accu
+const volgendBeeld = () => new Promise(klaar => requestAnimationFrame(klaar));
 
 /** De plaatjes voor één schermvorm: bij de deur en op je stoel. Wat er al is, of onderweg is, wordt niet nog eens opgehaald. */
 function maakKast(bouwer, vorm, bijLaden) {
@@ -34,7 +35,7 @@ function maakKast(bouwer, vorm, bijLaden) {
 export function maakZaal({ vak, canvas, video, sluier, namen, menu, hoe, bijLaden }) {
   const rustig = matchMedia('(prefers-reduced-motion: reduce)'), filmlicht = maakFilmlicht(video), tekenStrook = maakStrook(), tekenTekst = maakTekst();
   const nu = { cam: null, set: 0, menu: 1, zaal: .3, voet: .5, tekst: 0, gordijn: DICHT }, muis = { x: 0, y: 0, ex: 0, ey: 0 };
-  let B = null, kast = null, ladend = '', bestemming = 'deur', reis = null, bevroren = false, laatste = 0, getekend = [], opGordijn = ['', ''], menubreed = 0, breed = 0, hoog = 0;
+  let B = null, kast = null, ladend = '', bestemming = 'deur', reis = null, bevroren = false, laatste = 0, getekend = [], opGordijn = ['', ''], menubreed = 0, breed = 0, hoog = 0, warm = null;
 
   const camera = plek => stand(kast.vorm, plek, breed / hoog), nuHoort = () => verloop({ ...hoe(), stil: rustig.matches });
   /** Alles meteen op zijn plek, zonder beweging. */
@@ -75,11 +76,18 @@ export function maakZaal({ vak, canvas, video, sluier, namen, menu, hoe, bijLade
       oog, beeld, tussen: set, zaal: nu.zaal * LICHT.zaal, voet: nu.voet * LICHT.voet, doek: licht ? licht.sterk * zacht(g / DUUR * 1.5) * LICHT.doek : 0, kleur: licht?.kleur ?? [1, 1, 1],
       open, kier: 1 - klem((g + .7) / .6), film: v.film, aftel: v.aftel !== null, tekst: nu.tekst, namen: plaatjes, opGordijn: v.aftel !== null ? .9 * zacht((g + .7) / .8) : 0
     };
+    if (stoel && stoel !== warm) { warm = stoel; repeteer(s, stoel) }
     const stempel = [...Object.values(s).flat(), g, nu.menu, v.aftel, ...sets]; if (stempel.every((w, i) => w === getekend[i])) return;   // er veranderde niets
     getekend = stempel; if (licht?.canvas) B.zetStrook(licht.canvas);
     B.schuif(g); B.teken({ ...LICHT, ...s, sets });
     menu.style.transform = `translateX(${(nu.menu - 1) * 100}%)`; menu.style.visibility = nu.menu ? '' : 'hidden';
     zetFilm(doekplek(oog, beeld, breed, hoog)); zetNamen(oog, beeld, !plaatjes && !reis && v.plek === 'stoel');
+  }
+  /** Een browser maakt iets pas echt klaar als je het voor het eerst tekent, en dan staat het beeld even stil. Daarom tekenen we je stoel, de aftelstrook
+   *  en het gat voor de film al bij de deur. Je ziet er niets van: in dezelfde beurt komt het gewone beeld eroverheen. */
+  function repeteer(s, set) {
+    getekend = []; B.zetStrook(tekenStrook(0).canvas);
+    for (const film of [false, true]) B.teken({ ...LICHT, ...s, sets: [set, set], open: true, doek: .1, film, aftel: !film });
   }
   /** De film ligt precies achter het gat, met een randje van 1 beeldpunt extra: anders zie je soms een lichte lijn. */
   function zetFilm([x, y, b, h]) { for (const [naam, w] of [['x', x - 1], ['y', y - 1], ['b', b + 2], ['h', h + 2]]) vak.style.setProperty('--film-' + naam, w.toFixed(1) + 'px') }
@@ -125,8 +133,8 @@ export function maakZaal({ vak, canvas, video, sluier, namen, menu, hoe, bijLade
     if (!B.namen) { B.zetNamen(VRIENDEN, tekenNamen(VRIENDEN)); B.zetTekst(tekenTekst(...opGordijn)) }
     kast?.weg(); kast = nieuw; spring(); nieuw.haal(dan).catch(() => {});
   }
-  /** Klaar als je kunt gaan zitten. */
-  async function stoelKlaar() { while (!kast.sets.stoel) await kast.haal('stoel') }
+  /** Klaar als je kunt gaan zitten: de plaatjes zijn er, en ze zijn al een keer getekend (repeteer). */
+  async function stoelKlaar() { while (!kast.sets.stoel) await kast.haal('stoel'); await volgendBeeld(); await volgendBeeld() }
   function zetTekst(...regels) {
     if (regels.join('|') === opGordijn.join('|')) return;
     opGordijn = regels; getekend = []; if (B?.namen) B.zetTekst(tekenTekst(...regels));
@@ -138,6 +146,7 @@ export function maakZaal({ vak, canvas, video, sluier, namen, menu, hoe, bijLade
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); B = kast = null });
   canvas.addEventListener('webglcontextrestored', () => { begin(); laad().catch(() => {}) });
   new ResizeObserver(maat).observe(vak);
+  vak.addEventListener('fullscreenchange', maat);   // draaide je je tablet in volledig scherm, dan is het venster daarna anders
   vak.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { muis.x = e.clientX / breed * 2 - 1; muis.y = e.clientY / hoog * 2 - 1 } });
   vak.addEventListener('pointerleave', () => { muis.x = muis.y = 0 });
   requestAnimationFrame(rondje);

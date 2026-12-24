@@ -14,7 +14,7 @@ const zetTekst = (id, tekst) => { if ($(id).textContent !== tekst) $(id).textCon
 /** Het beeld van de zaal vult het hele venster; het menu ligt er links overheen, tot je gaat zitten. De film speelt achter het canvas (beeldbouwer.js). */
 export const zaalHtml = film => `<nav class="tabs" id="b-menu">${tabbarHtml(MENU, 'bioscoop')}</nav>
 <main><div class="bzaal" id="b-speler">
-  <video id="b-film" data-act="bioBeeld" playsinline preload="auto" crossorigin="anonymous" aria-label="${esc(film.titel)}"></video>
+  <video id="b-film" data-act="bioBeeld" playsinline preload="auto" crossorigin="anonymous" aria-label="${esc(film.titel)}" aria-hidden="true"></video>
   <canvas id="b-beeld" role="img" aria-label="${T('zaalBeeld')}"></canvas>
   <div class="bsluier" id="b-sluier"></div>
   <div class="bnamen" id="b-namen" aria-hidden="true">${VRIENDEN.map(v => `<span>${esc(v.naam)}</span>`).join('')}</div>
@@ -41,8 +41,9 @@ export const zaalHtml = film => `<nav class="tabs" id="b-menu">${tabbarHtml(MENU
 const deurTekst = (a, begin) => (a.fase === 'dicht' ? T('deurDicht', { tijd: fmtKlok(begin - OPEN * 1000) }) : a.fase === 'open' ? T('deurOpen', { n: minuten(a.tot) })
   : a.sinds < 60 ? T('deurBegint') : T('deurBezig', { n: Math.floor(a.sinds / 60) }));
 
-/** a = hoe ver de avond is (avond() in klok.js), begin = hoe laat hij begint (ms), zit = je zit op je stoel, klaar = jouw film is afgelopen. */
-export function toonZaal({ a, begin, zit, klaar }) {
+/** a = hoe ver de avond is (avond() in klok.js), begin = hoe laat hij begint (ms), zit = je zit op je stoel, speelt = de film is te zien, klaar = jouw film is afgelopen. */
+export function toonZaal({ a, begin, zit, speelt, klaar }) {
+  const stil = String(!speelt); if ($('b-film').ariaHidden !== stil) $('b-film').ariaHidden = stil;   // achter een dicht gordijn slaat VoiceOver de film over
   $('b-balie').classList.toggle('weg', zit); $('b-balie').inert = $('b-menu').inert = zit;
   $('b-balk').hidden = !zit; $('b-bron').hidden = !klaar;
   if (zit) return;
@@ -54,9 +55,10 @@ export const gordijnTekst = (film, tot) => [film.titel, tot === null ? T('van', 
 /** Wat VoiceOver voorleest als er in de zaal iets gebeurt. */
 export function lees(wat, vars = {}) { $('b-lees').textContent = wat ? T('lees' + wat, vars) : '' }
 
-/** De zaal laadt: deel = hoeveel er binnen is, van 0 tot 1. null = klaar. 'fout' = het lukt niet. */
-export function toonLader(deel) {
+/** De zaal laadt: deel = hoeveel er binnen is, van 0 tot 1. null = klaar. 'fout' = het lukt niet. plek = waar je heen gaat: 'deur' of 'stoel'. */
+export function toonLader(deel, plek) {
   const l = $('b-lader'), stand = deel === null ? '' : deel === 'fout' ? 'fout' : 'laadt';
+  l.dataset.plek = plek;
   if (l.dataset.nu !== stand) {
     l.dataset.nu = stand;
     l.innerHTML = stand === 'fout' ? `<p>${T('zaalFout')}</p>${button({ label: T('opnieuw'), act: 'zaalOpnieuw' })}` : stand ? `<p>${T('zaalLaadt')}</p><i></i>` : '';

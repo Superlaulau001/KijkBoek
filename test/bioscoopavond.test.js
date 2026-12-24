@@ -126,6 +126,18 @@ test('in de zaal: na je klik mag er geluid, de film staat van tevoren klaar, en 
   film.weiger = true; speler.begin(0); await null; await null; assert.equal(geweigerd.length, 1);
 });
 
+test('Chrome: in de klik speelt er een tel stilte, zodat de film ook begint als je in een ander tabblad zit. In Safari niet', () => {
+  const oud = [globalThis.MediaSource, globalThis.Audio], gespeeld = []; globalThis.MediaSource = { isTypeSupported: () => true };
+  globalThis.Audio = class { constructor(src) { this.src = src } play() { gespeeld.push(this.src); return Promise.reject(new Error('mag niet')) } };
+  try {
+    const film = new Film(); film.canPlayType = () => ''; const speler = maakSpeler(film, 'film.m3u8', () => {}); assert.equal(speler.manier, 'hls');
+    speler.ontgrendel(); assert.equal(gespeeld.length, 1); film.src = 'blob:film'; speler.ontgrendel(); assert.equal(gespeeld.length, 1, 'de film is er al');
+    delete globalThis.MediaSource; maakSpeler(new Film(), 'film.m3u8', () => {}).ontgrendel(); assert.equal(gespeeld.length, 1, 'Safari heeft dit niet nodig, en het zou je muziek stoppen');
+    const wav = Buffer.from(gespeeld[0].split('base64,')[1], 'base64'), n = wav.readUInt32LE(40);
+    assert.equal(wav.toString('latin1', 0, 4) + wav.toString('latin1', 8, 12), 'RIFFWAVE'); assert.deepEqual([wav.readUInt32LE(4), wav.length], [36 + n, 44 + n]); assert.ok(wav.subarray(44).every(b => b === 128), 'stilte');
+  } finally { [globalThis.MediaSource, globalThis.Audio] = oud }
+});
+
 test('iPhone: volledig scherm is de speler van Apple, en na de film gaat die vanzelf dicht', () => {
   const film = new Film(), echt = globalThis.document; globalThis.document = { fullscreenElement: null };
   try { maakSpeler(film, 'film.m3u8', () => {}).start(); volScherm({}, film) } finally { if (echt) globalThis.document = echt; else delete globalThis.document }

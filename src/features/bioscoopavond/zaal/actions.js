@@ -19,13 +19,13 @@ export function openZaal(film) {
   document.body.innerHTML = zaalHtml(film);
   const el = id => document.getElementById(id), vak = el('b-speler'), s = { ...NIEUW, begin: volgendBegin(Date.now(), film.duur) };
   const nu = () => avond({ nu: Date.now(), begin: s.begin, duur: film.duur });
-  let wacht = null, wekker = 0, slot = null, verteld = '';   // wacht = op de plaatjes van deze plek wacht je
+  let wacht = null, mislukt = null, wekker = 0, slot = null, verteld = '';   // wacht = op de plaatjes van deze plek wacht je; mislukt = die van deze plek kwamen niet
 
   const zaal = maakZaal({
     vak, canvas: el('b-beeld'), video: el('b-film'), sluier: el('b-sluier'), namen: el('b-namen'), menu: el('b-menu'),
     // speelt de film, dan blijft het donker tot hij klaar is, ook als je pauzeerde en het op de klok al later is
     hoe: () => { const a = nu(); return { fase: s.begonnen ? 'film' : a.fase, sinds: a.sinds, zit: s.zit, na: s.einde === null ? null : (Date.now() - s.einde) / 1000 } },
-    bijLaden: (plek, deel) => { if (plek === wacht) toonLader(deel) }
+    bijLaden: (plek, deel) => { if (plek === wacht) toonLader(deel, plek) }
   });
   const bediening = bedien(film, { film: () => Math.max(0, nu().film), bijEinde });
 
@@ -38,7 +38,7 @@ export function openZaal(film) {
       if (a.film >= 0) { s.begonnen = true; bediening.begin(a.film < GEMIST ? 0 : a.film) }
       else if (a.tot < KLAARZETTEN && !s.klaargezet) { s.klaargezet = true; bediening.klaarzetten(0) }
     }
-    toonZaal({ a: nu(), begin: s.begin, zit: s.zit, klaar });
+    toonZaal({ a: nu(), begin: s.begin, zit: s.zit, speelt: s.begonnen && !klaar, klaar });
     if (s.zit && (klaar || a.fase === 'open')) zaal.zetTekst(...gordijnTekst(film, klaar ? null : a.tot));
     bediening.opening(s.zit && a.fase === 'film' && !s.begonnen); vertel(a, klaar);
   }
@@ -56,8 +56,8 @@ export function openZaal(film) {
 
   /* ---------- gaan zitten en opstaan ---------- */
   async function wachtOp(plek, werk) {
-    wacht = plek; toonLader(0);
-    try { await werk(); toonLader(null); return true } catch (e) { console.warn('De zaal laadt niet:', e); toonLader('fout'); return false } finally { wacht = null }
+    wacht = plek; toonLader(0, plek);
+    try { await werk(); toonLader(null, plek); return true } catch (e) { console.warn('De zaal laadt niet:', e); toonLader('fout', mislukt = plek); return false } finally { wacht = null }
   }
   async function neemPlaats() {
     bediening.ontgrendel();   // in de klik zelf: dan mag de film straks vanzelf met geluid beginnen
@@ -77,7 +77,7 @@ export function openZaal(film) {
   registerActions({
     zaalNeem: () => eenKeer('zaalNeem', neemPlaats),
     zaalSta: staOp,
-    zaalOpnieuw: () => wachtOp('deur', zaal.laad)
+    zaalOpnieuw: () => (mislukt === 'stoel' ? neemPlaats() : wachtOp('deur', zaal.laad))
   });
   opVoorgrond(() => { tik(); houdWakker() });
   setInterval(tik, 250); tik();
