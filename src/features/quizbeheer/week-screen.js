@@ -16,7 +16,7 @@ import {
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, korteDag, tijdstip, totWanneer, wanneer } from './tijd.js';
 import { genreKop, standKop, taakKop, tk } from './woorden.js';
-import { attr, foutRegel, foutVan, kopDeel, laadt, regel, tijdUitleg, zekerKnop } from './delen.js';
+import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
 
@@ -105,7 +105,7 @@ export function drawQuizWeek(d) {
     else if (fase !== 'bezig') delen.push(nakijkDeel(heel));
     if (!q.uitslag) delen.push(tijdenDeel(d, q), tijdUitleg(t));
   }
-  openScherm({ titel: genreKop(q), onder: datumTekst(q.startOp) }, foutRegel(heel || voor ? waarom : null) + delen.join(''), { smal: true });
+  openScherm({ titel: genreKop(q), onder: datumTekst(q.startOp) }, (waarom && (heel || voor) ? misRegel(waarom, 'qbLaad') : '') + delen.join(''), { smal: true });
 }
 
 // ---------- verzetten ----------

@@ -87,6 +87,7 @@ export function maakProeven({ kijk, gelijk, tot, taal }) {
     await A.ev(tik('#qb-aan') + tel('.qbrij', '>5') + even(300)); await kijk(o, 'overzicht-aan', { heel: true });
     gelijk('de quiz is aan', [s.aan, s.weken.length], [true, 5]);
     s.stuk = () => 'voor'; await A.ev(TERUG + act('qbOpen') + zie('.poort-fout') + even(300)); await kijk(o, 'overzicht-fout');
+    await openWeek(o, s.weken[0], '.qbmislukt'); await kijk(o, 'week-fout');
   });
 
   // ---------- de week ----------
