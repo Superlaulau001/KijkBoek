@@ -183,7 +183,7 @@ if (process.env.RELEASE) {
   if (flags.quiz && !(flags.vrienden && flags.chat && flags.groepen && flags.melden && flags.goud)) fout('src/flags.js', 0, 'release: de quiz werkt alleen samen met vrienden, chat, groepen, melden en goud');
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
-  for (const p of ['public/privacy.html', 'public/voorwaarden.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
+  for (const p of ['public/privacy.html', 'public/voorwaarden.html', 'public/spelregels.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
   // alleen voor de app op fillem.nl (npm run website:live)
   if (process.env.RELEASE === 'website') {
     const { APP_LINK, APP_STORE } = await import('../src/app.config.js');
@@ -193,10 +193,10 @@ if (process.env.RELEASE) {
   }
 }
 
-// 11. De bioscoopavond (docs/plan-bioscoopavond.md) is een proef: alleen op de testserver, nooit in de app of in een build. Dus gebruikt niets buiten zijn
-// eigen map die map of hls.js (de app kent alleen het adres, core/bioscoop.js), en neemt vite.config.js de pagina niet mee. Wordt het echt (stap 2 van het plan), dan gaat deze regel weg.
+// 11. De bioscoopavond (docs/plan-bioscoopavond.md) is een proef: op de testserver en op test.fillem.nl, nooit in de app. Dus gebruikt niets buiten zijn eigen
+// map die map of hls.js (de app kent alleen het adres, core/bioscoop.js), en neemt vite.config.js de pagina niet mee: hij heeft een eigen build (tools/website.mjs).
 for (const pad of [...bestanden, 'index.html', 'vite.config.js']) {
-  if (!pad.startsWith('src/features/bioscoopavond/')) zoek(pad, /['"`][^'"`]*(\bhls\.js\b|bioscoopavond(\/|\.html))/, 'de bioscoopavond is een proef voor de testserver: nooit in de app of in een build');
+  if (!pad.startsWith('src/features/bioscoopavond/')) zoek(pad, /['"`][^'"`]*(\bhls\.js\b|bioscoopavond(\/|\.html))/, 'de bioscoopavond is een losse pagina met een eigen build (tools/website.mjs): nooit in de app');
 }
 
 if (fouten.length) {

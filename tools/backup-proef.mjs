@@ -71,6 +71,32 @@ insert into public.maker_vragen (maker_id, nr, vraag_nl, antwoord_nl) values (pg
 insert into public.maker_weken (maandag, maker_id) values (date '2026-12-21', pg_temp.u('maker'));
 insert into public.filmhuizen (id, naam, plaats, toestemming_op) values (pg_temp.u('huis'), 'Huis', 'Plaats', date '2026-12-01');
 insert into public.vertoningen (filmhuis_id, item_id, datum, tijd) values (pg_temp.u('huis'), pg_temp.u('item'), date '2026-12-31', '20:15');
+insert into public.voorkeuren (id, user_id, name, value) values (pg_temp.u('import'), pg_temp.u('m4'), 'import', '{"films": 214, "op": 1766000000000}');
+insert into intern.goud (user_id, films) values (pg_temp.u('m4'), 214);
+-- de filmquiz van vorige week, helemaal klaar: de uitslag is er, de kaartjes zijn gestuurd en elke mail is weg. Na het terugzetten valt er dus niets te mailen
+insert into intern.gesprekken (id, soort) values (pg_temp.u('quizgroep'), 'quiz'), (pg_temp.u('prijsgesprek'), 'fillem');
+insert into intern.gesprek_leden (gesprek_id, user_id) select pg_temp.u('quizgroep'), pg_temp.u('m' || i) from generate_series(1, 5) i;
+insert into intern.gesprek_leden (gesprek_id, user_id) values (pg_temp.u('prijsgesprek'), pg_temp.u('m1'));
+insert into intern.berichten (id, gesprek_id, tekst, kaart) values (pg_temp.u('uitslag'), pg_temp.u('quizgroep'), 'De uitslag is er.', 'uitslag'),
+  (pg_temp.u('kaartjes'), pg_temp.u('prijsgesprek'), E'Veel plezier!\n🎬 \\ "x"', 'kaartjes');
+insert into intern.quizzen (id, maandag, genre, films, open_op, dicht_op, films_op, start_op, uitslag_op, sluit_op,
+    gesprek_id, besloten_op, aanmeldingen, uitslag_gemaakt_op, spelers, winnaar)
+  select pg_temp.u('quiz'), w.maandag, 'horror', '{694,948,1091}', t.*, pg_temp.u('quizgroep'), t.dicht_op, 6, t.uitslag_op, 5, pg_temp.u('m1')
+  from (select date_trunc('week', now())::date - 7 as maandag) w, intern.quiz_tijden(w.maandag) t;
+insert into intern.quiz_vragen (quiz_id, nr, vraag, antwoorden, goed, film_id, bron, niveau, geschrapt_op, gespeeld, goed_door)
+  select pg_temp.u('quiz'), i, 'Vraag "' || i || '" \ 🎬?', array['a, b', '{c}', 'd "e" \', 'null'], 1 + i % 4, 694, E'bron\nmet enter', 'gemiddeld',
+    case when i = 9 then now() end, 6, i % 6 from generate_series(1, 15) i;
+insert into intern.quiz_deelnemers (quiz_id, user_id, uitgesloten_op, reden, punten, goed, ms, plek) select pg_temp.u('quiz'), pg_temp.u('m' || i),
+  case when i = 6 then now() end, case when i = 6 then E'te "snel" \\ é' end, 1500 - i, 11, 40000 + i, i from generate_series(1, 6) i;
+insert into intern.quiz_antwoorden (quiz_id, user_id, nr, keuze, ms, weg) select pg_temp.u('quiz'), pg_temp.u('m' || i), nr,
+  case when nr <> i then 1 + nr % 4 end, 600 * nr + i, nr = i from generate_series(1, 6) i, generate_series(1, 15) nr;
+insert into intern.quiz_akkoord (user_id, regels) select pg_temp.u('m' || i), 1 from generate_series(1, 6) i;
+insert into intern.quiz_prijzen (quiz_id, winnaar, plek, gesprek_id, tot, film_id, film2_id, bioscoop, dag, dagdeel, ingevuld_op, gestuurd_op, beelden, created_at)
+  select q.id, q.winnaar, 1, pg_temp.u('prijsgesprek'), q.uitslag_op + interval '7 days', 694, 948, E'Bios "\\ é" 🎬', q.maandag + 14, 'avond', now(), now(),
+    array['prijs/a.png', 'prijs/"b", {c}.png'], q.uitslag_op from intern.quizzen q;
+insert into intern.quiz_mails (soort, quiz_id, user_id, created_at, bezig_at, pogingen, gemaild_at)
+  select m.soort, q.id, case when m.speler then q.winnaar end, q.uitslag_op, q.uitslag_op, 1, now()
+  from intern.quizzen q, (values ('gewonnen', true), ('ingevuld', false), ('kaartjes', true)) m (soort, speler);
 set session_replication_role = origin;`);
 const een = async (db, vraag) => Object.values((await db.query(vraag)).rows[0])[0];
 const TABELLEN = `select n.nspname::text s, c.relname::text t from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'r' and (n.nspname in ('public', 'intern')
@@ -195,6 +221,9 @@ try {
   zeg(/duplicate key/.test(await mis(B, 'insert into public.films (id, user_id, key, film_id) select gen_random_uuid(), user_id, key, film_id from public.films limit 1'))
     && /violates foreign key/.test(await mis(B, "insert into public.voorkeuren (id, user_id, name, value) values (gen_random_uuid(), gen_random_uuid(), 'diensten', '[]')")), 'de regels van de database werken daarna weer');
   zeg(await een(B, 'select count(*)::int from auth.sessions') === 0, 'niemand is nog ingelogd');
+  await B.exec('begin; select intern.quiz_werk()');   // de taak die daar meteen elke vijf minuten draait; daarna ongedaan, want B blijft het voorbeeld
+  const hangt = await een(B, "select string_agg(soort, ', ') from intern.quiz_mails where gemaild_at is null"); await B.exec('rollback');
+  zeg(!hangt, 'over de filmquiz die al klaar was, krijgt niemand nog eens een mail', hangt);
   const nogEens = await script(B, ['nieuw', bestand], LEEG);
   zeg(nogEens.code === 1 && /geen nieuw project/.test(nogEens.tekst), "'nieuw' weigert als er al accounts zijn", nogEens.tekst);
   await een(B, 'select intern.backup_bel()');
@@ -277,6 +306,7 @@ try {
   await A.exec(`delete from public.films where user_id in ('${van(3)}', '${van(4)}'); delete from public.kijkbeurten where user_id = '${van(4)}'; delete from public.lijsten where user_id = '${van(3)}'; delete from public.voorkeuren`);
   await A.exec(blok('terughalen'));
   zeg(await anders() === zelf, "'terughalen' uit het draaiboek: wat weg was is terug, maar niet van wie alles wiste of zijn account verwijderde", await anders());
+  zeg(await een(A, `select count(*)::int from intern.goud where user_id = '${van(4)}'`) === 1, 'en wie een gouden stoel had, heeft die weer');
   zeg(await een(A, "select waarde from public.app_vlaggen where naam = 'teruggezet'") === '2026-12-23T03:00:00Z' && await een(A, "select (select min(updated_at) from public.voorkeuren) > at from public.app_vlaggen where naam = 'teruggezet'"),
     'en de telefoons weten dat ze moeten opsturen wat er na de kopie bij kwam');
   const dubbel = await script(A, ['ernaast', bestand], ALLES);

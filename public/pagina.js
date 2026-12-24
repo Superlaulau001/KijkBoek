@@ -1,4 +1,4 @@
-// Bij privacy.html en voorwaarden.html: Nederlands of Engels tonen. Een eigen bestand, want de beveiligingsregels van de website laten geen script in de pagina zelf toe.
+// Bij privacy.html, voorwaarden.html en spelregels.html: Nederlands of Engels tonen. Een eigen bestand, want de beveiligingsregels van de website laten geen script in de pagina zelf toe.
 var root=document.documentElement;
 function zet(l){
   root.lang=l;

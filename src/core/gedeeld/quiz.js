@@ -10,10 +10,10 @@ export const getal = x => (x == null ? null : Number(x));
 /** Een tijd van de server → ms, of null. */
 export const tijd = x => (x == null ? null : Date.parse(x) || null);
 
-/** De week zelf: wanneer wat gebeurt, en over welk genre. */
+/** De week zelf: wanneer wat gebeurt, en over welk genre. kaartjes: valt er iets te winnen? */
 export const naarWeek = r => ({
   id: r.id, maandag: r.maandag, genre: r.genre, openOp: tijd(r.open_op), dichtOp: tijd(r.dicht_op), filmsOp: tijd(r.films_op),
-  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op)
+  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op), kaartjes: r.kaartjes !== false
 });
 const naarPlek = p => ({ plek: p.plek, gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, punten: p.punten, goed: p.goed, jij: !!p.jij, goud: !!p.goud });
 
@@ -49,10 +49,11 @@ export const haalVraag = (quiz, nr) => veilig(async c => {
 });
 /** Je antwoord (plek op je scherm, 1 t/m 4), of weg: je ging uit de app. Het eerste wat binnenkomt telt. → {ok, keuze, weg}: wat er nu staat */
 export const stuurAntwoord = (quiz, nr, { keuze = null, weg = false }) => veilig(async c => ({ ok: true, ...naarAntwoord(of(await c.rpc('quiz_antwoord', { quiz, nr, keuze, weg }))) }));
-/** Wat goed was en wat je kreeg, zodra niemand meer kan antwoorden. → {ok, nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantalGoed} */
+/** Wat goed was en wat je kreeg, zodra niemand meer kan antwoorden. filmId: over welke film het ging, of null. → {ok, nr, vraag, antwoorden, goed, keuze, weg,
+ *  punten, geschrapt, totaal, aantalGoed, filmId} */
 export const haalUitkomst = (quiz, nr) => veilig(async c => {
   const r = of(await c.rpc('quiz_uitkomst', { quiz, nr }));
-  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed };
+  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed, filmId: getal(r.film_id) };
 });
 
 /** De twee kaartjes van een winnaar. dag, eersteDag en laatsteDag zijn 'jjjj-mm-dd'; beelden zijn paden in de bak. */

@@ -1,6 +1,6 @@
-// Tijden in woorden: 'vanavond om 20.00', 'woensdag om 20.00', 'zondag 17 januari om 13.00'. In de tijd van het toestel, net als in de rest van de app:
-// ben je op reis, dan klopt het daar ook.
-import { fmtDatum, fmtKlok, locale, t } from '../../core/i18n/index.js';
+// Tijden en punten in woorden: 'vanavond om 20.00', 'woensdag om 20.00', 'zondag 17 januari om 13.00'. In de tijd van het toestel, net als in de rest van
+// de app: ben je op reis, dan klopt het daar ook.
+import { fmtDatum, fmtGetal, fmtKlok, locale, t } from '../../core/i18n/index.js';
 
 const dagNr = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 };
 /** De dag: 'vandaag', 'vanavond' (vanaf 18.00), 'morgen', 'woensdag', en vanaf een week vooruit 'zondag 17 januari'. */
@@ -16,3 +16,5 @@ export const hoofd = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 export const wanneer = (ms, nu) => t('quiz.dag.om', { d: dagTekst(ms, nu), k: fmtKlok(ms) });
 /** 'vanavond 23.59', na 'tot'. */
 export const totWanneer = (ms, nu) => t('quiz.dag.tot', { d: dagTekst(ms, nu), k: fmtKlok(ms) });
+/** '1.486 punten' */
+export const puntenTekst = n => t('quiz.punten', { n, p: fmtGetal(n) });

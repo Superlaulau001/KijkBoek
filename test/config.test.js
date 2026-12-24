@@ -15,7 +15,7 @@ test('capacitor.config.json gebruikt dezelfde naam als APP_NAME', () => {
 
 test('het privacybeleid, de voorwaarden en de inlogmails noemen dezelfde naam, en hetzelfde mailadres', () => {
   const mail = lees('supabase/config.jsonc');
-  for (const [p, titel] of [['public/privacy.html', 'Privacybeleid'], ['public/voorwaarden.html', 'Gebruiksvoorwaarden']]) {
+  for (const [p, titel] of [['public/privacy.html', 'Privacybeleid'], ['public/voorwaarden.html', 'Gebruiksvoorwaarden'], ['public/spelregels.html', 'Spelregels van de filmquiz']]) {
     const html = lees(p); assert.ok(html.includes(`<title>${titel} – ${APP_NAME}</title>`) && html.includes(`>${APP_NAME}</a>`), p);
     assert.deepEqual([...new Set(html.match(/[\w.]+@[\w.]+\w/g))], [CONTACT], p);
     // elke taal heeft dezelfde kopjes

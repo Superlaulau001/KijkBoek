@@ -177,7 +177,8 @@ async function doe(stand, bestand, toch) {
 Ga verder met docs/terugzetten.md, na de stap 'Terugzetten'. De tijd die je daar invult (vijf minuten vóór de kopie): ${new Date(Date.parse(k.gemaakt) - 3e5).toISOString().replace('.000Z', 'Z')}`);
   if (stand === 'nieuw') zeg(`
 Dit nieuwe project heeft zelf nog geen backup. Zet daarom ook de functies backup en meldingen-mail erop, met hun geheimen (docs/plan-backup.md, 'Techniek').
-Morgenochtend hoort er dan een mail te komen dat de eerste backup gelukt is. Komt er geen mail, dan is er iets vergeten.`);
+Morgenochtend hoort er dan een mail te komen dat de eerste backup gelukt is. Komt er geen mail, dan is er iets vergeten.
+De filmquiz staat hier uit. Zet hem pas weer aan als alles klopt: in de app, Instellingen → Filmquiz.`);
 }
 
 const [stand, ...rest] = process.argv.slice(2), toch = rest.includes('--toch'), [bestand, ...over] = rest.filter(x => x !== '--toch');

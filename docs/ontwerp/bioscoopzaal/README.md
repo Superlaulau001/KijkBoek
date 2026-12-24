@@ -1,6 +1,6 @@
 # De bioscoopzaal van Fillem's Cinema: De loges
 
-Laurens koos op 24 december 2026 **De loges**: roze, crème en goud, rode gordijnen, en balkons met mensen aan de zijkanten. Dezelfde dag is de zaal gebouwd op `/bioscoopavond`. Hij staat **alleen op de testserver en werkt alleen op een tablet of laptop**. In de iOS-app en in elke build zit hij niet.
+Laurens koos op 24 december 2026 **De loges**: roze, crème en goud, rode gordijnen, en balkons met mensen aan de zijkanten. Dezelfde dag is de zaal gebouwd op `/bioscoopavond`. Hij staat **op de testserver en op test.fillem.nl, en werkt alleen op een tablet of laptop**. In de iOS-app zit hij niet.
 
 ![Je zit in de zaal](zit.jpg)
 ![De film draait](film.jpg)
@@ -9,7 +9,7 @@ Laurens koos op 24 december 2026 **De loges**: roze, crème en goud, rode gordij
 
 Start `npm run telefoon` en open op de Mac `http://localhost:5173/bioscoopavond`. Op een iPad: `http://<naam-van-de-Mac>.local:5173/bioscoopavond`, op hetzelfde wifi.
 
-De testfilm draait elk heel en half uur. Met het balkje **Proef** rechtsboven spring je naar een ander moment van de avond, dus wachten hoeft niet.
+De testfilm draait elk heel en half uur. Met het balkje **Proef** rechtsboven spring je naar een ander moment van de avond, dus wachten hoeft niet. Op test.fillem.nl is dat balkje er niet.
 
 ## Wat Laurens koos
 
@@ -70,7 +70,7 @@ De kleuren heten `--loge-…` en `--strook-…` in `tokens.css`.
 ### Waar je op moet letten
 
 - De maten in `maten.js` en de beweging in `gordijn.js` horen bij de plaatjes. Verander je daar iets, dan past het niet meer op elkaar.
-- De plaatjes staan bij de code en niet in `public/`, want die map gaat mee in elke build. Regel 11 in `tools/check-regels.mjs` houdt de hele pagina uit elke build. Laat dat zo tot stap 2 van [het plan](../../plan-bioscoopavond.md).
+- De plaatjes staan bij de code en niet in `public/`, want die map gaat mee in elke build. De website voor test.fillem.nl krijgt de pagina met een eigen build (`tools/website.mjs`); regel 11 in `tools/check-regels.mjs` houdt hem uit de app. Haal je een plaatje op, zet dan `.webp` in het adres zelf (`laden.js`): anders neemt de build hem niet mee.
 - De pagina heeft eigen beveiligingsregels: `filmCsp()` in `tools/pwa-plugin.js`.
 - De server van de film moet toestaan dat onze pagina hem ophaalt (CORS). `hls.js` kan niet zonder.
 - Ongeveer 3 MB downloaden voor je zit. Alle plaatjes samen zijn 5,5 MB.

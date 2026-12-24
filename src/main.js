@@ -34,13 +34,14 @@ import { startPosterCache } from './core/posters.js';
 import { startTikBovenaan } from './core/bovenaan.js';
 import { startMuis } from './core/muis.js';
 import { startStatusbalk } from './core/statusbalk.js';
-import { startSessie } from './core/sessie.js';
+import { poortOpen, startSessie } from './core/sessie.js';
 import { onthoudenAccount } from './core/auth/index.js';
 import { isBezoeker } from './core/bezoek.js';
 import { isNative } from './core/platform.js';
 import { haalVlaggen } from './core/opafstand.js';
 import { isDicht, blijfDicht, gaDicht, gaVerversen, bewaakVlaggen } from './core/dicht.js';
 import { alleenApp, toonAlleenApp } from './core/telefoon.js';
+import { wekker } from './core/wekker.js';
 import { toonWerkBij } from './core/nieuweversie.js';
 import { flags } from './flags.js';
 
@@ -73,6 +74,7 @@ async function open() {
   initSheetSwipe();
   startPosterCache();   // alleen in de iOS-app (flags.posterCacheNative): posters uit de eigen cache
   eersteScherm(); orient();
+  wekker.opTik(naar => { if (naar && !poortOpen()) navigate(naar) });   // iOS-app: op een melding getikt. Was de app dicht, dan komt die tik nu pas binnen
   klaar(); punt('eerste scherm');
   // alleen met flags.accounts. Zonder account kun je zonder de inlogcode niets: dan → 'openen', met uitleg en een knop
   const sessie = startSessie().catch(e => { console.error('Sessie starten mislukt:', e); return onthoudenAccount() || isBezoeker() ? '' : 'openen' }).then(mis => { genavigeerd(); return mis });

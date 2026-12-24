@@ -35,6 +35,13 @@ test('meedoen: de server geeft meteen de nieuwe stand; is hij vol, dan halen we 
   E.kijk(); await stil(); extra = { meedoen: true, bezet: 11 }; assert.equal((await E.doeMee('q0', true)).ok, true); assert.deepEqual([E.stand().quiz.meedoen, E.stand().quiz.bezet], [true, 11]);
   roep = []; fout = 'vol'; assert.equal((await E.doeMee('q0', true)).fout, 'vol'); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand']);
 });
+test('meedoen op de tel dat de groep opengaat: loopt onze klok iets voor, dan proberen we het nog eens; daarna niet meer', async () => {
+  const { store } = await import('../src/core/store/index.js'); let syncs = 0; mock.method(store, 'syncNu', async () => { syncs++ });
+  extra = { open_op: iso(NU + VOOR - 200) }; E.kijk(); await stil(); roep = []; fout = 'dicht';
+  const p = E.doeMee('q0', true); await stil(); assert.equal(roep.length, 1); fout = null; extra = { ...extra, meedoen: true }; await tik(500); assert.equal((await p).ok, true); assert.equal(roep.length, 2);
+  assert.equal(syncs, 0, 'de server kende al genoeg films: dan telt elke tel');
+  fout = 'dicht'; roep = []; await tik(6000); roep = []; assert.equal((await E.doeMee('q0', true)).fout, 'dicht'); assert.equal(roep.filter(x => x[0] === 'quiz_meedoen').length, 1);
+});
 test('een ander account: niets van het vorige, ook niet wat nog onderweg was', async () => {
   let los; wacht = new Promise(r => { los = r }); E.kijk(); zetAccount('acc-b'); assert.equal(E.stand().stand, 'laden'); los(); await stil(); assert.equal(E.stand().stand, 'laden');
   wacht = null; E.kijk(); await stil(); assert.equal(E.stand().stand, 'ok'); zetAccount(null); assert.equal(E.stand().stand, 'laden'); roep = []; E.kijk(); await stil(); assert.equal(roep.length, 0, 'zonder account vragen we niets');

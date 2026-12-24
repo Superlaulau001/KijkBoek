@@ -3,13 +3,15 @@
 import { shuffle } from '../../core/tijd.js';
 import { MARGE, TIJD, aantalVan, beginVan, eindVan, puntenVoor } from './klok.js';
 
-/** Van [vraag, goed antwoord, fout, fout, fout] naar {vraag, antwoorden, goed}, met de antwoorden door elkaar. */
-export function hussel([vraag, ...antwoorden], toeval = Math.random) {
+/** Van [vraag, goed antwoord, fout, fout, fout] naar {vraag, antwoorden, goed, filmId}, met de antwoorden door elkaar. */
+export function hussel([vraag, ...antwoorden], filmId = null, toeval = Math.random) {
   const rij = shuffle([...antwoorden], toeval);
-  return { vraag, antwoorden: rij, goed: rij.indexOf(antwoorden[0]) + 1 };
+  return { vraag, antwoorden: rij, goed: rij.indexOf(antwoorden[0]) + 1, filmId };
 }
+/** De vragen uit een bestand {nl, en, vraagFilms}, in de taal van de app en door elkaar. */
+export const husselAlles = (bestand, taal) => bestand[taal].map((v, i) => hussel(v, bestand.vraagFilms[i]));
 
-/** vragen: [{vraag, antwoorden: [4], goed}]. nu(): de klok. gegeven: wat er al beantwoord is (nr → {keuze, ms, weg}), voor het voorbeeld dat dat bewaart. */
+/** vragen: [{vraag, antwoorden: [4], goed, filmId}]. nu(): de klok. gegeven: wat er al beantwoord is (nr → {keuze, ms, weg}), voor het voorbeeld dat dat bewaart. */
 export function maakLokaal({ quiz, vragen, nu = Date.now, gegeven = new Map() }) {
   const na = nr => nu() - beginVan(quiz, nr);
   const bestaat = nr => Number.isInteger(nr) && nr >= 1 && nr <= aantalVan(quiz) && !!vragen[nr - 1];
@@ -39,8 +41,8 @@ export function maakLokaal({ quiz, vragen, nu = Date.now, gegeven = new Map() })
     async uitkomst(nr) {
       if (!bestaat(nr)) return { fout: 'ongeldig' };
       if (na(nr) < TIJD + MARGE) return { fout: 'te-vroeg' };
-      const { vraag, antwoorden, goed } = vragen[nr - 1], a = wat(nr);
-      return { ok: true, nr, vraag, antwoorden, goed, keuze: a?.keuze ?? null, weg: !!a?.weg, punten: punten(nr), geschrapt: false, ...telling(nr) };
+      const { vraag, antwoorden, goed, filmId = null } = vragen[nr - 1], a = wat(nr);
+      return { ok: true, nr, vraag, antwoorden, goed, keuze: a?.keuze ?? null, weg: !!a?.weg, punten: punten(nr), geschrapt: false, filmId, ...telling(nr) };
     }
   };
 }
