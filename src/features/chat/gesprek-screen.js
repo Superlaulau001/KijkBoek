@@ -90,10 +90,14 @@ const klaarHtml = d => (d.film ? `<div class="gklaar">${bigPoster(d.film.id, d.f
 const nieuwKnop = `<button class="gomlaag" data-act="gesprekOnder" hidden>${svg('down', 2.4)}<span></span></button>`;
 /** kan: true = invoervak, false = alleen lezen, null = er is geen gesprek (meer), of we weten nog niet met wie. In een groep en bij Fillem mag iedereen
  *  schrijven, behalve als je geschorst bent; bij een vriend zijn jullie geen vrienden meer, of er is iemand geblokkeerd. */
-const voetHtml = (d, kan, info) => (kan === null ? '<div class="gvoet"></div>' : !kan ? `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(info && info.soort !== 'twee' ? 'geschorst' : 'dicht')}</p></div>` : `<div class="gvoet">${nieuwKnop}<div id="g-klaar">${klaarHtml(d)}</div><div class="ginvoer">
+function voetHtml(d, kan, info) {
+  if (kan === null) return '<div class="gvoet"></div>';
+  if (!kan) return `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(info && info.soort !== 'twee' ? 'geschorst' : 'dicht')}</p></div>`;
+  return `<div class="gvoet">${nieuwKnop}<div id="g-klaar">${klaarHtml(d)}</div><div class="ginvoer">
   <button class="gplus" data-act="filmKiezen" aria-label="${tk('filmSturen')}">${svg('filmplus', 2)}</button>
   <textarea id="ch-tekst" rows="1" maxlength="${MAX_TEKENS}" enterkeyhint="send" placeholder="${tk('plaats')}" aria-label="${tk('plaats')}">${esc(conceptVan(d.id))}</textarea>
-  <button class="gstuur" data-act="stuurBericht" aria-label="${tk('stuur')}">${svg('stuur', 2.4)}</button></div></div>`);
+  <button class="gstuur" data-act="stuurBericht" aria-label="${tk('stuur')}">${svg('stuur', 2.4)}</button></div></div>`;
+}
 
 const isOnder = p => p.scrollHeight - p.scrollTop - p.clientHeight < 80;
 const kanVan = s => (s.stand === 'weg' ? null : s.kanSturen);
