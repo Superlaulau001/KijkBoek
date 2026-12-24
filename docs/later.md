@@ -229,6 +229,9 @@ Alle code van fase 1 nagelopen (server, accounts, sync, snelheid). Wat opgelost 
 - **Dagelijkse herinnering aan de beheerder** (punt 19, vervangt het 'mail als vangnet'-punt hierboven): gebouwd in
   migratie 22 (pg_cron + pg_net, adres zet de functie zelf). Nadeel bewust geaccepteerd: de functie is zonder sessie
   aan te roepen; dat geeft hooguit één herinnering per 23 uur, nooit meer mail.
+- **Noodknop `tmdbUit` via de API:** de trigger `app_vlag_gewijzigd` (migratie 3) wist de cache met een `delete` zonder
+  `where`. Zet je de vlag in het dashboard, dan werkt dat. Via de API weigert Supabase het. Komt er ooit een knop in de app
+  die deze vlag zet, geef die `delete` dan eerst een `where true`.
 - **Woordfilter app = server:** `test/woordfilter-server.test.js` vergelijkt de lijsten. Een nieuw woord = de lijst in
   `core/moderatie/woordfilter.js` aanpassen én een nieuwe migratie die `intern.tekst_toegestaan` opnieuw maakt.
 
