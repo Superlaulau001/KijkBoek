@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Vrienden, Groepen: de quiz van deze week</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { height: 100vh; overflow: hidden; }
+/* De vier knoppen van Vrienden, zoals nu */
+.vdelen { display: flex; gap: 6px; padding: calc(var(--veilig-boven) + 8px) 14px 4px; overflow: auto hidden; scrollbar-width: none; }
+.vdelen button { flex: 1 0 auto; display: grid; align-items: center; height: 44px; }
+.vdelen span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.vdelen .aan span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
+.vdelen i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-accent); }
+/* De quiz is een groep als alle andere, dus ook dezelfde kaart (src/features/groepen/style.css). Het verschil: op het doek draait het beeld van
+   deze week, en de rij stoelen is leeg en loopt aan twee kanten door. Koppen staan er nooit op: wie meedoet, zien alleen de deelnemers. */
+.gkaart { display: block; width: calc(100% - 40px); margin: 14px 20px 0; } .gkaart + .gkaart { margin-top: 18px; }
+.gzaaltje { position: relative; display: block; height: 172px; overflow: hidden; border-radius: 10px; background: linear-gradient(var(--kleur-helder) 122px, var(--zaaltje-wand) 172px); }
+.gzaaltje img { display: block; width: 100%; height: 130px; object-fit: cover; object-position: 57% 50%; }
+.gzaaltje .bus { object-position: 50% -52px; }   /* de uitsnede van dit ene beeld: de maan er net af, de bus er heel op */
+.gstoelen { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: 3px; }
+.gstoel { position: relative; flex: 0 1 47px; min-width: 0; height: 54px; }
+.leeg .gstoel { flex: none; width: 47px; }
+.gstoel .av { position: absolute; left: 50%; top: 0; margin-left: -16px; padding-bottom: 6px; font-size: .8125rem; }
+.gstoel i { position: absolute; inset: auto 0 0; height: 31px; border-radius: 11px 11px 0 0; background: var(--zaaltje-stoel); }
+.gonder { display: flex; align-items: center; gap: 12px; min-height: 62px; padding-top: 4px; }
+.gonder > span { flex: 1; min-width: 0; } .gonder b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.2; } .gonder small { display: block; font-size: 1rem; line-height: 1.35; color: var(--kleur-tekst-zacht); }
+.gonder .prijs { color: var(--kleur-tekst); }
+.gonder .vrij { flex: none; text-align: right; }
+.gonder em { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--kleur-accent); color: var(--kleur-op-accent); font-style: normal; font-weight: 600; font-size: .9375rem; line-height: 1; }
+.av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; font-size: .9rem; line-height: 1; }
+.av.jij { background: var(--kleur-jij); }
+/* De tabbalk, zoals in src/ui/ui.css */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 8px; background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<nav class="vdelen">
+  <button><span>Activiteiten</span></button>
+  <button><span>Chat</span></button>
+  <button class="aan" aria-current="true"><span>Groepen</span></button>
+  <button><span>Ongelezen<i></i></span></button>
+</nav>
+<button class="gkaart">
+  <span class="gzaaltje"><img class="bus" src="../../beeld/b-bus.webp" alt=""><span class="gstoelen leeg" aria-hidden="true"><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span><span class="gstoel"><i></i></span></span></span>
+  <span class="gonder"><span><b>Filmquiz: sciencefiction</b><small class="prijs">Win twee bioscoopkaartjes</small></span><small class="vrij">Nog 107<br>stoelen vrij</small></span>
+</button>
+<button class="gkaart">
+  <span class="gzaaltje"><img src="../../beeld/b-hotel.webp" alt=""><span class="gstoelen" aria-hidden="true"><span class="gstoel"><span class="av jij">J</span><i></i></span><span class="gstoel"><span class="av" style="--c:var(--avatar-11)">M</span><i></i></span><span class="gstoel"><span class="av" style="--c:var(--avatar-9)">J</span><i></i></span><span class="gstoel"><span class="av" style="--c:var(--avatar-13)">S</span><i></i></span></span></span>
+  <span class="gonder"><span><b>Zondagfilm</b><small>4 mensen, Milan zag Hotel Halfweg</small></span><em>3</em></span>
+</button>
+<button class="gkaart" aria-label="Filmclub"><span class="gzaaltje"><img src="../../beeld/b-okapi.webp" alt=""></span></button>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page" class="aan"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

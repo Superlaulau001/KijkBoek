@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Goed, en de film heeft geen breed beeld</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden auto; }
+.stand { flex: none; display: flex; align-items: center; gap: 2px; height: calc(var(--veilig-boven) + 44px); padding: var(--veilig-boven) 20px 0 6px; font-weight: 500; font-size: min(var(--tekst-base), 19px); white-space: nowrap; }
+.stand span { flex: 1; }
+.stand b { font-weight: 600; color: var(--kleur-jij); }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+/* Het doek: altijd op dezelfde plek, zo breed als het scherm en 16:9, en nooit van hoogte wisselend. Op een klein toestel of met grote letters
+   geeft het doek zijn hoogte aan de vraag en de antwoorden. */
+.doek { flex: 0 1 auto; position: relative; width: 100%; min-height: 64px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kleur-vlak); }
+/* Geen breed beeld: het doek schuift maar zo ver open als de affiche breed is. Zo zie je hem altijd heel. De ondertitel is dan
+   een strook, even breed als de affiche. */
+.smal { container-type: size; }
+.smal img { display: block; height: 100%; margin: 0 auto; }
+.smal .zin span { min-width: 66.67cqh; padding: 3px 6px 7px; font-size: min(var(--tekst-xl), 26px); }
+/* Wat de quiz tegen je zegt, is een ondertitel op het doek, op hetzelfde vlakje als de zin op het doek van een groep */
+.zin { position: absolute; inset: auto 0 12px; margin: 0; text-align: center; }
+.zin span { display: inline-block; padding: 2px 12px 6px; background: var(--doek-vlak); color: var(--kleur-jij); font-weight: 600; font-size: min(1.625rem, 30px); line-height: 1.2; }
+/* De vraag blijft staan, maar zachter: het licht gaat nu naar de film en het antwoord */
+.vraag { flex: none; margin: auto 0 0; padding: 16px 20px 22px; font-weight: 600; font-size: min(2rem, 36px); line-height: 1.18; letter-spacing: -.015em; color: var(--kleur-tekst-zacht); text-wrap: balance; }
+/* De antwoorden staan onderin, bij je duim. Een letter verandert nooit van plek of dikte, alleen het licht verandert: rechts is daarom altijd
+   al ruimte voor een vinkje en jouw gezicht. */
+.antwoorden { flex: none; display: grid; gap: 8px; margin: 0; padding: 0 20px max(var(--veilig-onder), 12px); list-style: none; }
+.antwoorden button { position: relative; display: flex; align-items: center; width: 100%; min-height: clamp(56px, 8vh, 68px); padding: 6px 88px 6px 16px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: min(1.1875rem, 22px); line-height: 1.2; }
+/* Kiezen kan niet meer: wat geen rol speelt, is geen knop meer */
+.antwoorden button:disabled { background: none; color: var(--kleur-tekst-zacht); }
+/* Goed: het enige witte vlak op het scherm, met een vinkje */
+.antwoorden .goed:disabled { background: var(--kleur-papier); color: var(--kleur-op-papier); }
+.antwoorden .ic { position: absolute; right: 56px; }
+.av { position: absolute; right: 16px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--kleur-jij); color: var(--avatar-tekst); font-weight: 600; font-size: .9375rem; line-height: 1; }
+/* Alleen voor VoiceOver, zoals in src/styles */
+.vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body data-vast>
+<header class="stand"><button class="sluit" aria-label="Sluit"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span>Vraag 8 begint over 3</span><b>843<span class="vo"> punten</span></b></header>
+<div class="doek smal"><img src="../../beeld/a-maan.webp" alt=""><p class="zin" role="status"><span>+ 128 punten</span></p></div>
+<h1 class="vraag">In welke film gaat een brief met een raket naar de maan?</h1>
+<ul class="antwoorden">
+  <li><button disabled class="goed">Post voor de maan<span class="vo">, jouw antwoord, goed</span><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="av" aria-hidden="true">J</span></button></li>
+  <li><button disabled>De ring van Saturnus</button></li>
+  <li><button disabled>Radio Nacht</button></li>
+  <li><button disabled>Het laatste perron</button></li>
+</ul>
+</body>
+</html>

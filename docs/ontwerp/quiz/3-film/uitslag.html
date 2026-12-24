@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Donderdag: de top 5</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { height: 100vh; overflow: hidden auto; padding-bottom: calc(var(--tabbalk-hoog) + 20px); }
+/* Bovenaan het beeld van deze week, met het verloop van de filmpagina. Eén film uit het genre, op alle schermen dezelfde, en nooit
+   een film uit een vraag of een antwoord. Op een klein toestel wordt het beeld lager: de knop staat altijd boven de tabbalk. */
+.held { position: relative; height: clamp(180px, 100vh - 564px, 280px); overflow: hidden; }
+.held img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+.held::before, .held::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(var(--waas-1), var(--waas-0)); }
+.held::after { inset: 50% 0 0; height: auto; background: linear-gradient(var(--waas-0), var(--waas-1) 62%, var(--kleur-achtergrond)); }
+.terug { position: absolute; left: 14px; top: max(var(--veilig-boven) + 1px, 12px); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--waas-1); }
+.terug svg { margin-left: -2px; }
+/* De titel, met de maat van de filmpagina */
+.titel { position: relative; margin: -34px 0 0; padding: 0 20px; font-weight: 600; font-size: min(3.125rem, 60px, 14.5vw); line-height: .98; letter-spacing: -.03em; text-align: center; }
+main { padding: 0 20px; }
+/* Vijf rijen met dezelfde opbouw: plek, naam, punten. Nummer 1 is groter. Een lange naam wordt afgekort, de punten nooit. */
+.top { margin: 20px 0 0; padding: 0; list-style: none; }
+.top li, .ik { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; min-height: 42px; border-top: 1px solid var(--kleur-lijn); font-size: 1.25rem; line-height: 1.2; }
+.top i { color: var(--kleur-tekst-zacht); font-style: normal; text-align: center; }
+.top b { overflow: hidden; padding: 3px 0; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.top span { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.top li:first-child { align-items: baseline; padding-bottom: 8px; border: 0; font-size: var(--tekst-2xl); }
+.top li:first-child b, .top li:first-child span { font-weight: 600; }
+.top small { display: block; margin-top: -2px; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); }
+.ik { grid-template-columns: 32px 1fr; min-height: 56px; margin: 0 0 14px; font-weight: 500; font-size: var(--tekst-lg); text-wrap: balance; }
+.tot { margin: 10px 0 0; color: var(--kleur-tekst-zacht); text-align: center; }
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; padding: 8px 18px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.hoofd { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+.av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; font-size: .9rem; line-height: 1; }
+.av.jij { background: var(--kleur-jij); }
+/* De tabbalk, zoals in src/ui/ui.css */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 8px; background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<header class="held">
+  <img src="../../beeld/b-bus.webp" alt="">
+  <button class="terug" aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+</header>
+<h1 class="titel">De top 5</h1>
+<main>
+  <ol class="top">
+    <li><i>1</i><b>Zeynep</b><span>1.932<small>punten</small></span></li>
+    <li><i>2</i><b>Milan</b><span>1.905</span></li>
+    <li><i>3</i><b>Roos</b><span>1.861</span></li>
+    <li><i>4</i><b>Thijs</b><span>1.840</span></li>
+    <li><i>5</i><b>Puck</b><span>1.822</span></li>
+  </ol>
+  <p class="ik"><span class="av jij" aria-hidden="true">J</span>23e van de 143, met 1.486 punten</p>
+  <button class="knop hoofd">Groepschat</button>
+  <p class="tot">De groep sluit vanavond om 23:59.</p>
+</main>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page" class="aan"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

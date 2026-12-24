@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Een groep met drie gouden stoelen, die van jou aangetikt</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Nieuwe rol: de gouden stoel. Oud goud, als satijn: één verloop, bovenaan het lichtst, want daar valt het licht van het doek op. Veel donkerder
+   en bruiner dan het geel van 'jij', en even zwaar als het rood van de andere stoelen. Aangetikt wordt het een stap lichter, net als het rood.
+   De witte naam haalt er 5,7 op, en 4,6 als de stoel is aangetikt. */
+:root { --quiz-goud: linear-gradient(#A3773A, #84602E 22%, #604223); --quiz-goud-aan: linear-gradient(#B98A47, #94692F 16%, #84602E); }
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { height: 100vh; overflow: hidden; }
+/* Kop zoals in src/ui/ui.css */
+.kop { position: relative; z-index: 5; display: flex; align-items: center; gap: 2px; padding: calc(5px + var(--veilig-boven)) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); }
+.kop button { flex: none; display: grid; place-items: center; width: 44px; height: 48px; } .kop button:last-child { color: var(--kleur-tekst-zacht); }
+.kop h1 { flex: 1; min-width: 0; margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.kop small { display: block; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: .9375rem; line-height: 1.25; }
+.teken { flex: none; display: grid; grid-template-columns: 1fr 1fr; width: 44px; height: 44px; margin-right: 9px; border-radius: 12px; overflow: hidden; color: var(--avatar-tekst); font-weight: 600; font-size: .8125rem; line-height: 1; }
+.teken span { display: grid; place-items: center; background: var(--c); }
+/* De zaal, met de maten uit src/features/groepen/zaal.css. Het doek laat zien wat je aantikt: hier jouw laatste film, met jouw cijfer in geel. */
+.gdoek { display: block; width: 100%; height: 204px; object-fit: cover; }
+.gwand { padding-top: 11px; background: linear-gradient(var(--zaal-wand) 0, var(--kleur-achtergrond) 250px); }
+.gregel { display: flex; align-items: center; min-height: 50px; padding: 0 20px; }
+.gwat { flex: 1; margin: 0; line-height: 1.25; } .gwat b { display: block; font-weight: 600; font-size: 1.25rem; } .gwat span { color: var(--zaal-tekst); font-size: 1rem; }
+.cijfer { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 1.6875rem; line-height: 1; color: var(--kleur-jij); } .cijfer svg { width: 22px; height: 22px; }
+.zaal { height: 272px; margin-top: 4px; overflow: hidden auto; scrollbar-width: none; mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 34px), transparent 100%); }
+.zrijen { margin-bottom: -10px; padding-top: 24px; }
+.zaalrij { position: relative; display: flex; justify-content: center; gap: 4px; padding: 0 2px; } .zaalrij + .zaalrij { margin-top: -42px; }
+.zst { position: relative; flex: 0 1 74px; min-width: 0; height: 114px; }
+.zst .av { position: absolute; left: 50%; top: 0; width: 46px; height: 46px; margin-left: -23px; padding-bottom: 9px; font-size: 1.1875rem; }
+.zst i { position: absolute; inset: 34px 0 0; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: 1rem; line-height: 1.2; text-align: center; }
+/* In de app staat hier al: aangetikt is lichter rood. Goud wint daarvan, ook als hij is aangetikt. */
+.goud i { background: var(--quiz-goud); }
+.goud[aria-pressed="true"] i { background: var(--quiz-goud-aan); }
+@supports (animation-timeline: view()) { .zaalrij { animation: naarvoren linear both; animation-timeline: view(block); } }
+@keyframes naarvoren { from { transform: translateY(-4px) scale(1.07); filter: brightness(.78); } to { transform: translateY(16px) scale(.86); filter: brightness(1.2); } }
+@media (prefers-reduced-motion: reduce) { .zaalrij { animation: none; } }
+.gchat { position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; width: calc(100% - 40px); min-height: 62px; margin: 0 20px; padding: 8px 16px; border-radius: 10px; background: var(--kleur-accent); color: var(--kleur-achtergrond); }
+.gchat > span { flex: 1; min-width: 0; } .gchat b { display: block; font-weight: 600; font-size: 1.125rem; line-height: 1.25; } .gchat small { display: block; font-size: 1rem; line-height: 1.3; }
+.gchat em { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--kleur-achtergrond); color: var(--kleur-tekst); font-style: normal; font-weight: 600; font-size: .9375rem; line-height: 1; }
+.activiteit { margin: 24px 20px 0; font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.01em; }
+.av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; font-size: .9rem; line-height: 1; }
+.av.jij { background: var(--kleur-jij); }
+/* De tabbalk, zoals in src/ui/ui.css */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 8px; background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<header class="kop">
+  <button aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <span class="teken" aria-hidden="true"><span style="--c:var(--avatar-9)">P</span><span style="--c:var(--avatar-11)">M</span><span style="--c:var(--avatar-9)">J</span><span style="--c:var(--kleur-jij)">J</span></span>
+  <h1>Filmclub<small>23 mensen</small></h1>
+  <button aria-label="Meer"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="12" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/></g></svg></button>
+</header>
+<main>
+  <img class="gdoek" src="../../beeld/b-baan.webp" alt="">
+  <div class="gwand">
+    <div class="gregel"><p class="gwat"><b>Baan vier</b><span>Jij, vanavond</span></p><span class="cijfer"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 16.95l-5.62 2.95 1.07-6.27L2.9 9.2l6.3-.9z"/></svg>3,1</span></div>
+    <div class="zaal"><div class="zrijen">
+      <div class="zaalrij" style="z-index:1">
+        <button class="zst goud" aria-pressed="true"><span class="av jij" aria-hidden="true">J</span><i>Jij</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">P</span><i>Puck</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-11)" aria-hidden="true">M</span><i>Milan</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">J</span><i>Jip</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">R</span><i>Roos</i></button>
+      </div>
+      <div class="zaalrij" style="z-index:2">
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-8)" aria-hidden="true">F</span><i>Fenna</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">S</span><i>Sara</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-11)" aria-hidden="true">O</span><i>Omar</i></button>
+        <button class="zst goud" aria-pressed="false"><span class="av" style="--c:var(--avatar-14)" aria-hidden="true">D</span><i>Daan</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-7)" aria-hidden="true">Z</span><i>Zeynep</i></button>
+      </div>
+      <div class="zaalrij" style="z-index:3">
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-3)" aria-hidden="true">B</span><i>Bo</i></button>
+        <button class="zst goud" aria-pressed="false"><span class="av" style="--c:var(--avatar-16)" aria-hidden="true">L</span><i>Lotte</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">A</span><i>Amir</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-12)" aria-hidden="true">T</span><i>Thijs</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">T</span><i>Tess</i></button>
+      </div>
+      <div class="zaalrij" style="z-index:4">
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-10)" aria-hidden="true">R</span><i>Ravi</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">K</span><i>Kim</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-8)" aria-hidden="true">E</span><i>Elif</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-6)" aria-hidden="true">V</span><i>Vera</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-2)" aria-hidden="true">P</span><i>Pepijn</i></button>
+      </div>
+      <div class="zaalrij" style="z-index:5">
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-6)" aria-hidden="true">Y</span><i>Youssef</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">S</span><i>Sem</i></button>
+        <button class="zst" aria-pressed="false"><span class="av" style="--c:var(--avatar-7)" aria-hidden="true">W</span><i>Wout</i></button>
+      </div>
+    </div></div>
+  </div>
+  <button class="gchat"><svg class="ic" width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg><span><b>Groepschat</b><small>Roos: Neem lampjes mee</small></span><em>5</em></button>
+  <h2 class="activiteit">Activiteit</h2>
+</main>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page" class="aan"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>
