@@ -18,10 +18,11 @@ export async function haalSet(naam, bouwer, meld = () => {}) {
   const { oog, vak, lagen, maat } = SETS[naam], alles = Object.values(maat).reduce((a, b) => a + b), klaar = {}, plaatjes = [];
   let binnen = 0;
   const weg = () => plaatjes.splice(0).forEach(p => bouwer.weg(p));
+  // De naam staat voluit in het adres, met .webp: alleen dan herkent Vite de plaatjes en neemt de build ze mee.
   const uitkomst = await Promise.allSettled(Object.entries(lagen).flatMap(([laag, { vak, beelden }]) => {
     klaar[laag] = { vak, beelden: {} };
     return Object.entries(beelden).map(async ([soort, bestand]) => {
-      const bitmap = await haalPlaat(new URL('./beelden/' + bestand, import.meta.url).href);
+      const bitmap = await haalPlaat(new URL(`./beelden/${bestand.replace('.webp', '')}.webp`, import.meta.url).href);
       plaatjes.push(klaar[laag].beelden[soort] = bouwer.plaatje(bitmap)); bitmap.close();
       meld((binnen += maat[bestand]) / alles);
     });

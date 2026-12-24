@@ -48,7 +48,7 @@ Open nu `https://test.fillem.nl`. Er is nog geen app, dus zie je een foutmelding
 
 **Zet Enable Preview builds hier al uit.** De branch kun je op deze pagina niet kiezen (gezien op 24 december 2026): de eerste bouw pakt `main`, een oude versie van de app, en die mag niet online. Klik dus na **Deploy** meteen op **Cancel build**. Zet daarna bij **Settings → Build** de branch op `fase1`, en push iets.
 
-`npm run website` draait eerst alle tests en regels, en bouwt dan de app. Gaat er iets mis, dan komt de nieuwe versie er niet op.
+`npm run website` draait eerst alle tests en regels, en bouwt dan de app met Fillem's Cinema erbij (`tools/website.mjs`). Gaat er iets mis, dan komt de nieuwe versie er niet op.
 
 **Let op: 'Retry build' bouwt altijd de branch van die oude bouw**, ook als je de branch daarna verandert. Koos je eerst per ongeluk `main`, verander dan de branch bij **Settings → Build** en push iets naar `fase1`. Kijk na het bewaren of alles er echt staat: verander je de naam tegelijk met de rest, dan bewaart Cloudflare alleen de naam (gezien op 24 december 2026).
 
@@ -87,7 +87,7 @@ Ook hier **Enable Preview builds** uit, de eerste bouw stoppen en de branch op `
 
 - **Bijwerken gaat vanzelf:** elke push naar `fase1` zet een nieuwe testversie klaar. In de app zie je dan 'Er is een nieuwe versie'.
 - **Is het slot na een maand verlopen**, dan merkt de testversie dat zelf en laat hij het slot weer zien. Je films blijven staan.
-- **Gratis:** 3.000 minuten bouwen per maand en 20.000 bestanden per site. We gebruiken er ongeveer zeventig.
+- **Gratis:** 3.000 minuten bouwen per maand en 20.000 bestanden per site. We gebruiken er ongeveer tweehonderd.
 
 ## De lancering (stap 7, later)
 

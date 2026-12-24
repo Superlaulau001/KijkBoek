@@ -1,6 +1,7 @@
 // De losse pagina /bioscoopavond (bioscoopavond.html): een proef met onze eigen filmspeler. Op een tablet of laptop zit je in de bioscoopzaal (zaal/), op
 // een telefoon is er alleen de speler. Zie docs/plan-bioscoopavond.md, stap 2.
-// Deze map hoort niet bij de app: hij staat niet in features/index.js en komt in geen enkele build. tools/check-regels.mjs (regel 11) bewaakt dat.
+// Deze map hoort niet bij de app: hij staat niet in features/index.js en heeft een eigen build, alleen voor test.fillem.nl
+// (tools/website.mjs). In de iOS-app zit hij niet; tools/check-regels.mjs (regel 11) bewaakt dat.
 import '../../styles/tokens.css';
 import '../../styles/base.css';
 import '../../ui/ui.css';

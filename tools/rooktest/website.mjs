@@ -2,6 +2,7 @@
 // goede hoogte, ook zonder internet, en het privacybeleid als gewone pagina.
 // npm run build && node tools/rooktest/website.mjs [--alleen=<deel van de naam>]
 // Serveert dist/ zelf, net als Cloudflare (tools/rooktest/host.mjs). Nagebootste Supabase en TMDB; er gaat niets naar buiten. Duurt ongeveer 30 seconden.
+import { existsSync } from 'node:fs';
 import { startHost } from './host.mjs';
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 
@@ -69,6 +70,16 @@ proef('Service worker: zonder internet opent elk adres van de app, en het privac
   await A.laad('profiel/films'); gelijk('zonder internet: je films', await A.ev(`return [location.pathname,!$('#v-profiel').hidden]`), ['/profiel/films', true]);
   for (const [p, titel] of [['privacy', 'Privacy Policy'], ['privacy.html', 'Privacy Policy'], ['voorwaarden', 'Terms of Use']]) { await A.laad(p, true); gelijk('zonder internet: de pagina op /' + p, await A.ev(wat), [titel + ' – Fillem', false]) }
   await A.laad('bestaat/niet'); gelijk('zonder internet: een onbekend adres', await A.ev(`return !!$('#panel [data-act="naarStart"]')`), true); host.uit(false);
+});
+
+// alleen na `node tools/website.mjs`: de build van de app (npm run build) heeft geen Cinema, en dan ook geen knop. Deze Chrome heeft geen grafische chip,
+// dus hier komt de gewone speler; de zaal zelf zit in zaal.mjs
+const CINEMA = existsSync(new URL('../../dist/bioscoopavond.html', import.meta.url));
+proef(`Fillem's Cinema: ${CINEMA ? 'de knop in het menu opent hem, en de service worker haalt hem niet vooraf op' : 'niet in deze build, dus ook geen knop'}`, {}, async ({ A }) => {
+  await toestel(A, LAPTOP, false); await A.ev(BEWAARD); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller)`);
+  gelijk('knop', await A.ev(`return !!$('#tabs a[href="/bioscoopavond"]')`), CINEMA); if (!CINEMA) return;
+  gelijk('niet vooraf opgehaald', await A.ev(`let n=0;for(const k of await caches.keys())n+=(await (await caches.open(k)).keys()).filter(r=>r.url.includes('/cinema/')).length;return n`), 0);
+  await A.laad('bioscoopavond', true); gelijk('de pagina', await A.ev(`await tot(()=>$('#b-film'));return [document.title,location.pathname,!!$('.bproef')]`), ["Fillem's Cinema", '/bioscoopavond', false]);
 });
 
 proef('Er komt een andere versie online terwijl de browser deze nog aan het bewaren is: daarna opent de website gewoon', {}, async ({ A, host }) => {
@@ -170,7 +181,7 @@ async function baan() {
     let o = null; const begin = Date.now();
     try {
       p.opties.vooraf?.(host); o = await opstelling({ een: true, gebouwd: true, ...p.opties }); await p.fn({ ...o, host });
-      const f = o.tabs.flatMap(t => t.fouten.filter(x => !/Failed to fetch|ERR_|offline|vibrate/i.test(x))); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
+      const f = o.tabs.flatMap(t => t.fouten.filter(x => !/Failed to fetch|ERR_|offline|vibrate|geen WebGL2/i.test(x))); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
       console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
     } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}`); if (o) for (const t of o.tabs) if (t.fouten.length) console.log('        ' + t.fouten.slice(0, 3).join(' | ')) }
     host.uit(false); host.slot(false); host.mist(false); host.nieuw(false); host.kwijt(''); host.hangt(''); if (o) await o.weg();

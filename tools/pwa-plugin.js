@@ -78,8 +78,10 @@ export function filmCsp(dev = false, film = new URL(TESTFILM.src).origin) {
  * een meta-tag niet kan: andere sites mogen ons niet in een kader zetten (onze eigen site wel: het inlogscherm toont zo het privacybeleid).
  * no-transform: Cloudflare mag niets aan een pagina toevoegen, zoals een bezoekersteller. Het zet ook inpakken uit; daarom geldt het niet voor
  * /assets, waar de grote bestanden staan.
+ * cinema: Fillem's Cinema zit in deze build (tools/website.mjs). Die pagina krijgt haar eigen regels in plaats van die van de app, want de browser houdt
+ * zich aan allebei, en die van de app laten geen film toe.
  */
-export const hostRegels = () => `# Gemaakt door tools/pwa-plugin.js: pas het daar aan.
+export const hostRegels = (cinema = false) => `# Gemaakt door tools/pwa-plugin.js: pas het daar aan.
 /*
   Content-Security-Policy: ${csp()}; frame-ancestors 'self'
   Strict-Transport-Security: max-age=31536000
@@ -90,7 +92,16 @@ export const hostRegels = () => `# Gemaakt door tools/pwa-plugin.js: pas het daa
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
-`;
+${cinema ? `/${CINEMA_MAP}/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/bioscoopavond*
+  ! Content-Security-Policy
+  Content-Security-Policy: ${filmCsp()}; frame-ancestors 'none'
+` : ''}`;
+
+/** De map in dist/ met de bestanden van Fillem's Cinema, los van die van de app. */
+export const CINEMA_MAP = 'cinema';
 
 /** Het eerste woord van elk adres van de app, uit de registraties van de schermen (adres: { pad: 'film' }, zie src/core/router.js). */
 export function appPaden(map = new URL('src/features/', root)) {
@@ -109,10 +120,14 @@ export function versieVan(gebouwd, bundle, regels = hostRegels()) {
   return `kijkboek-${VERSION}-${h.digest('hex').slice(0, 8)}`;
 }
 
-export default function pwaPlugin() {
+const vulIn = (html, ctx) => html.replaceAll('%APP_NAME%', APP_NAME).replace('%CSP%', csp(!!ctx.server)).replace('%CSP_FILM%', filmCsp(!!ctx.server));
+/** Voor de losse build van bioscoopavond.html (tools/website.mjs): alleen de naam en de beveiligingsregels, geen service worker. */
+export const paginaPlugin = () => ({ name: 'kijkboek-pagina', transformIndexHtml: vulIn });
+
+export default function pwaPlugin({ cinema = false } = {}) {
   return {
     name: 'kijkboek-pwa',
-    transformIndexHtml: (html, ctx) => html.replaceAll('%APP_NAME%', APP_NAME).replace('%CSP%', csp(!!ctx.server)).replace('%CSP_FILM%', filmCsp(!!ctx.server)),
+    transformIndexHtml: vulIn,
     // tijdens `npm run dev` het manifest gewoon serveren
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -124,11 +139,11 @@ export default function pwaPlugin() {
     generateBundle(_, bundle) {
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifest() });
       const gebouwd = Object.keys(bundle).filter(f => f !== 'sw.js').sort();
-      this.emitFile({ type: 'asset', fileName: '_headers', source: hostRegels() });   // na de lijst: de host serveert hem niet, dus de service worker mag hem niet zoeken
+      this.emitFile({ type: 'asset', fileName: '_headers', source: hostRegels(cinema) });   // na de lijst: de host serveert hem niet, dus de service worker mag hem niet zoeken
       // index.html maakt Vite pas na deze stap aan, dus die staat er vast in (nodig om offline te starten)
       const lijst = ['./', ...new Set(['index.html', ...gebouwd, 'manifest.webmanifest', ...PUBLIEK])];
       const sw = read('src/pwa/sw.template.js')
-        .replace('__VERSIE__', JSON.stringify(versieVan(gebouwd, bundle)))
+        .replace('__VERSIE__', JSON.stringify(versieVan(gebouwd, bundle, hostRegels(cinema))))
         .replace('__BESTANDEN__', JSON.stringify(lijst, null, 2))
         .replace('__PADEN__', JSON.stringify(appPaden()))
         .replace('__POSTERBAKKEN__', posterbakken());
