@@ -34,7 +34,7 @@ In deze volgorde. Bij elke stap vraag ik het je eerst.
 - **3:** nee, geen vaste lijstknop.
 - **4:** later.
 - **8:** beslissen vóór Vrienden live gaat.
-- **10:** A, een eigen kopie elke nacht. Vóór de lancering stapt hij over op Supabase Pro. Laurens wil hiervoor niets in het privacybeleid. Let op: bewaren we in de tussentijd gegevens van testers bij Cloudflare, dan moet dat er wel in staan.
+- **10:** A, een eigen kopie elke nacht. Vóór de lancering stapt hij over op Supabase Pro. Laurens wil hiervoor niets in het privacybeleid. Let op: bewaren we in de tussentijd gegevens van testers bij Cloudflare, dan moet dat er wel in staan. Het plan: [plan-backup.md](plan-backup.md).
 - **11 en 12:** ja, gedaan.
 - **5, 6, 7 en 9:** niet besproken, het advies hieronder geldt.
 

@@ -25,7 +25,7 @@ Laurens heeft later nog meer plannen voor de website. Die staan hier niet in, we
 | **A. Voorbereiden** (kan nu) | Merkcheck (gedaan), helpen als je vastloopt | fillem.nl en hallo@fillem.nl (gedaan), bericht aan TMDB, accounts beveiligen | Zekerheid over de naam en over wat mag |
 | **B. Voor jou alleen** | Stap 1 tot en met 4 | Cloudflare aan GitHub koppelen en de app uitproberen op je laptop en telefoon | De app op `test.fillem.nl`, achter een slot |
 | **C. Groot scherm** | Stap 5 en 6 | Kiezen uit schetsen, elk scherm goedkeuren | Een website die ook op een laptop mooi is |
-| **D. Testers erbij** | Server-backups en mail vanaf fillem.nl | Kiezen hoe we backups maken, en zeggen wie erin mag | Een paar vrienden op de testversie |
+| **D. Testers erbij** | Server-backups en mail vanaf fillem.nl | Het [backupplan](plan-backup.md) goedkeuren, en zeggen wie erin mag | Een paar vrienden op de testversie |
 | **E. Open voor iedereen** | Stap 7 | Alles nalopen en akkoord geven | De app op fillem.nl, tegelijk met de App Store |
 | **F. Openbare pagina's** | Stap 8 | Makers en filmhuizen vragen, kiezen uit schetsen | Een film delen met iedereen, ook zonder account |
 
@@ -250,7 +250,7 @@ In allebei de richtingen staat het menu links. Het verschil: bij **A** opent een
 
 Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar kan nu met het eigen domein.
 
-**Uitgezocht op 23 december 2026. Jij kiest nog.**
+**Uitgezocht op 23 december 2026.**
 
 **1. Server-backups.** Het gratis pakket van Supabase heeft geen backups. Er zijn twee manieren:
 
@@ -262,7 +262,7 @@ Dit hoort bij deel D van [plan-fase1-vervolg.md](plan-fase1-vervolg.md), maar ka
 | Wat jij doet | Eén keer een opslagplek en een sleutel maken, en de sleutel goed bewaren | Betaalgegevens invullen |
 | Nadeel | Meer onderdelen, en de kopie bevat persoonsgegevens (daarom versleuteld) | Kost geld vanaf dag één |
 
-**Ik raad A aan**, want jij koos ervoor om tot de lancering gratis te blijven. En na de lancering blijft A nuttig als tweede kopie, los van Supabase. Bouwen kan pas na jouw keuze: het gaat om gegevens van anderen, en het komt in `privacy.html`.
+**Gekozen: A** (24 december 2026), want tot de lancering blijft alles gratis. Daarna blijft A nuttig als tweede kopie, los van Supabase. Het plan staat in [plan-backup.md](plan-backup.md). Daarin stel ik voor dat Supabase de kopie zelf maakt, in plaats van GitHub.
 
 **2. Mail vanaf fillem.nl.** Nu komen de codes van een Gmail-adres, en dan belanden ze sneller in de spam.
 

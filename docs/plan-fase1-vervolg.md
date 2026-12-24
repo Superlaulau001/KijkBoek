@@ -220,7 +220,7 @@ Akkoord nodig: migratie, de secret in GitHub (jij), bestanden verwijderen.
 ## Deel D: vóór de eerste andere tester en de release (later plannen)
 
 - **Server-backups moeten er zijn vóór de eerste andere tester** (niet pas bij de release; besloten 11 december):
-  Supabase Pro, of een versleutelde `pg_dump` in de EU. Eerst samen kiezen.
+  gekozen op 24 december voor elke nacht een eigen kopie, versleuteld en in de EU. Plan: [plan-backup.md](plan-backup.md).
 - Foutmeldingen zonder tracking: eerst samen kiezen.
 - Stap 11 (de nieuwe testversie live op GitHub Pages) schuift op naar dit deel: pas met een eigen domein en een eigen
   maildienst. Tot dan staat er niets op Pages en start de Pages-workflow alleen met de hand.

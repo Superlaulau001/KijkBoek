@@ -1,6 +1,6 @@
 # De server terugzetten naar een backup
 
-Voor als de database van Supabase stuk is of gegevens kwijt is. Hoe we aan backups komen, staat in [plan-website.md](plan-website.md) bij 'Testers erbij'.
+Voor als de database van Supabase stuk is of gegevens kwijt is. **Er zijn nu nog geen backups**, want het gratis pakket van Supabase maakt ze niet. Hoe ze er komen, staat in [plan-backup.md](plan-backup.md). Is dat gebouwd, dan komt onze eigen kopie in dit draaiboek, naast de knop van Supabase in stap 3.
 
 **Doe dit samen met mij, en niets zonder jouw akkoord:** elke stap verandert de echte database. Oefen het één keer op het testproject, vóór de eerste tester erbij komt.
 
