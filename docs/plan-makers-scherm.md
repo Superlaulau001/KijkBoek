@@ -4,11 +4,11 @@ Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". E
 
 ## Stand (13.29)
 
-- [x] Migratie 33: elke geplaatste maker komt mee. Alleen lokaal getest, nog op geen enkel project.
+- [x] Migratie 33: elke geplaatste maker komt mee. Staat op het testproject (24 december 2026, met ja van Laurens; alle 1030 databasetests daar goed), nog niet op het echte project.
 - [x] `core/gedeeld/makers.js`: ophalen, bewaren, foto's opsturen, plaatsen en weghalen. Valt een willekeurig verzoek weg, dan ziet niemand iets halfs en geeft opnieuw proberen niets dubbel.
 - [x] De schermen (`features/makers`), achter de vlag `makersBeheer` (uit). Browserproef: `tools/rooktest/makers.mjs`.
 - [x] De zin waarom de app je camera gebruikt (`tools/ios-native.mjs`).
-- [ ] Na ja van Laurens: migratie 33 op het testproject, daar proberen met verzonnen makers en opruimen; daarna het echte project.
+- [ ] Na ja van Laurens: migratie 33 op het echte project. Nog niet gedaan op het testproject: het scherm zelf proberen met een ingelogde beheerder (foto's in de echte bak zetten, plaatsen en weer verwijderen).
 - [ ] Na ja van Laurens: `makersBeheer` aan. Hij probeert het op zijn iPhone, met een echte foto en met de camera.
 - [ ] Na ja van Laurens: `ontdekNieuw` aan. Doe dat pas als migratie 33 op het echte project staat.
 
