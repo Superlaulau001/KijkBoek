@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Het invulkaartje, half ingevuld</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { padding: 0 20px max(var(--veilig-onder), 16px); }
+.sluit { display: grid; place-items: center; width: 44px; height: 44px; margin: var(--veilig-boven) 0 0 -14px; color: var(--kleur-tekst-zacht); }
+/* Hetzelfde kaartje, nu groot. Elke rij die je kunt aantikken heeft dezelfde opbouw: vraag, antwoord, pijltje. */
+.kaartje { --onder: 98px; position: relative; padding: 0 16px; border-radius: 10px; background: var(--zegel-papier); color: var(--zegel-inkt);
+  -webkit-mask: radial-gradient(circle 10px at 0 calc(100% - var(--onder) + 1.5px), transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% calc(100% - var(--onder) + 1.5px), transparent 9.5px, black 10px); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 10px at 0 calc(100% - var(--onder) + 1.5px), transparent 9.5px, black 10px), radial-gradient(circle 10px at 100% calc(100% - var(--onder) + 1.5px), transparent 9.5px, black 10px); mask-composite: intersect; }
+.rij { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 9px 0; border-top: 1.5px solid var(--zegel-vlak); font-size: var(--tekst-md); line-height: 1.25; color: var(--zegel-inkt-zacht); }
+.rij:first-child { padding: 16px 0 14px; border: 0; }
+.rij img, .leeg { flex: none; width: 72px; height: 108px; border-radius: 5px; }
+.rij > span:not(.leeg) { flex: 1; min-width: 0; }
+.rij b { display: block; margin-top: 3px; color: var(--zegel-inkt); font-weight: 600; font-size: var(--tekst-lg); line-height: 1.25; }
+.film b { font-size: var(--tekst-xl); line-height: 1.15; }
+.keuze { flex-wrap: wrap; gap: 8px 6px; padding-bottom: 16px; }
+.keuze > span:first-child { flex-basis: 100%; }
+.keuze button { flex: 1 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 8px; background: var(--zegel-vlak); color: var(--zegel-inkt); font-weight: 500; font-size: var(--tekst-base); text-align: center; }
+.keuze [aria-checked="true"] { background: var(--zegel-inkt); color: var(--zegel-papier); font-weight: 600; }
+/* Onder de scheurlijn: een reserve, voor als het eerste niet lukt */
+.tweede { height: var(--onder); padding: 0; border-top: 3px dotted var(--zegel-vlak); }
+.leeg { display: grid; place-items: center; width: 48px; height: 72px; background: var(--zegel-vlak); }
+.knop { display: grid; place-items: center; width: 100%; margin-top: 16px; min-height: 52px; padding: 8px 18px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.hoofd { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+</style>
+</head>
+<body>
+<button class="sluit" aria-label="Sluit"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+<section class="kaartje">
+  <button class="rij film"><img src="../../beeld/a-maan.webp" alt=""><span>Welke film?<b>Post voor de maan</b></span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="rij"><span>Welke bioscoop?<b>Pathé Tuschinski, Amsterdam</b></span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="rij"><span>Welke dag?<b>zaterdag 23 januari</b></span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="rij keuze" role="radiogroup" aria-labelledby="wanneer"><span id="wanneer">Wanneer?</span><button role="radio" aria-checked="false">Middag</button><button role="radio" aria-checked="true">Avond</button><button role="radio" aria-checked="false">Maakt niet uit</button></div>
+  <button class="rij tweede"><span class="leeg"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>En als dat niet lukt?<b>Kies een tweede film</b></span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+</section>
+<button class="knop hoofd">Verstuur</button>
+</body>
+</html>

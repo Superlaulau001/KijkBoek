@@ -11,7 +11,7 @@ const BEHEERDER = ['films', 'vragen', 'te-weinig', 'ingevuld', 'schreef', 'kopen
 const SPELER = ['gewonnen', 'herinnering', 'kaartjes', 'gaat-niet-door'];
 const ALLE = [...BEHEERDER.map(soort => [soort, 'beheerder']), ...SPELER.map(soort => [soort, 'speler'])];
 /** Zoals quiz_mail_claim hem geeft. De quiz is op woensdag 20 januari om 20:00, invullen kan tot en met donderdag 28 januari. */
-const rij = (soort, voor, anders) => ({ id: 'id-' + soort, soort, voor, aan: voor === 'speler' ? 'speler@test.invalid' : null, genre: 'horror',
+const rij = (soort, voor, anders) => ({ id: 'id-' + soort, soort, voor, aan: voor === 'speler' ? 'speler@example.com' : null, genre: 'horror',
   start_op: '2027-01-20T19:00:00+00:00', aanmeldingen: 3, tot: '2027-01-28T22:59:00+00:00', dag: '2027-02-06', ...anders });
 const mail = (soort, voor, anders) => maakQuizMail(rij(soort, voor, anders), 'TestApp');
 const MIGRATIE = readFileSync('supabase/migrations/' + readdirSync('supabase/migrations').find(f => f.endsWith('_quiz_tabellen.sql')), 'utf8');
@@ -84,6 +84,7 @@ test('te weinig aanmeldingen: hoeveel het er waren, en dat er mail naar de spele
   const t = aanmeldingen => mail('te-weinig', 'beheerder', { aanmeldingen }).tekst;
   assert.match(t(0), /^Niemand had zich opgegeven\. Daarom gaat de filmquiz over horrorfilms van woensdag 20 januari niet door\./);
   assert.match(t(1), /^Er was maar 1 aanmelding\. Daarom/); assert.match(t(4), /^Er waren maar 4 aanmeldingen\. Daarom/);
+  assert.match(mail('geen-reactie', 'beheerder').tekst, /heeft het invulkaartje niet op tijd ingevuld, of heeft geen account meer\./);
   assert.match(t(1), /Wie zich had opgegeven, krijgt ook een mail\./); assert.doesNotMatch(t(0), /krijgt ook/);
   for (const [soort, voor] of [['te-weinig', 'beheerder'], ['gaat-niet-door', 'speler']])
     assert.equal(mail(soort, voor).onderwerp, 'TestApp: de filmquiz van woensdag 20 januari gaat niet door');
@@ -104,9 +105,9 @@ test('zonder naam van de app lees je de app', () => {
 });
 
 // ---------- versturen ----------
-const CFG = { brevoKey: 'sleutel', naar: 'beheer@test.invalid', van: 'app@test.invalid', appNaam: 'TestApp' };
-const DRIE = [rij('te-weinig', 'beheerder', { id: 'a1' }), rij('gaat-niet-door', 'speler', { id: 'a2', aan: 'een@test.invalid' }),
-  rij('gaat-niet-door', 'speler', { id: 'a3', aan: 'twee@test.invalid' })];
+const CFG = { brevoKey: 'sleutel', naar: 'beheer@example.com', van: 'app@example.com', appNaam: 'TestApp' };
+const DRIE = [rij('te-weinig', 'beheerder', { id: 'a1' }), rij('gaat-niet-door', 'speler', { id: 'a2', aan: 'een@example.com' }),
+  rij('gaat-niet-door', 'speler', { id: 'a3', aan: 'twee@example.com' })];
 /** ligt, klaar: wat de database teruggeeft op quiz_mail_claim en quiz_mail_klaar ({error} of een Error: dan mislukt dat). maildienst(n): het antwoord van
  *  Brevo op de zoveelste mail (een status, of een Error). log: alles op volgorde. boos: wat er in het logboek van de functie kwam. */
 async function ronde({ ligt = [], klaar = 1, maildienst = () => 201, cfg = CFG, body = '{"quiz": true}' } = {}) {
@@ -136,21 +137,33 @@ test('één voor één naar de goede, en elke mail is klaar zodra hij weg is', a
   assert.deepEqual([r.status, r.uit, r.boos], [200, { ok: true, n: 3 }, []]);
   const nietDoor = 'TestApp: de filmquiz van woensdag 20 januari gaat niet door';
   assert.deepEqual(r.log, [['quiz_mail_claim'],
-    ['mail', [{ email: 'beheer@test.invalid' }], nietDoor], ['quiz_mail_klaar', { ids: ['a1'] }],
-    ['mail', [{ email: 'een@test.invalid' }], nietDoor], ['quiz_mail_klaar', { ids: ['a2'] }],
-    ['mail', [{ email: 'twee@test.invalid' }], nietDoor], ['quiz_mail_klaar', { ids: ['a3'] }]]);
+    ['mail', [{ email: 'beheer@example.com' }], nietDoor], ['quiz_mail_klaar', { ids: ['a1'] }],
+    ['mail', [{ email: 'een@example.com' }], nietDoor], ['quiz_mail_klaar', { ids: ['a2'] }],
+    ['mail', [{ email: 'twee@example.com' }], nietDoor], ['quiz_mail_klaar', { ids: ['a3'] }]]);
 });
 test('ligt er niets, dan gaat er niets weg', async () => {
   for (const ligt of [[], null]) { const r = await ronde({ ligt }); assert.deepEqual([r.status, r.uit, r.log], [200, { ok: true, n: 0 }, [['quiz_mail_claim']]]) }
 });
-test('weigert de maildienst halverwege, dan stopt deze ronde: wat weg is, is klaar, en de rest blijft open', async () => {
+test('weigert de maildienst er een, dan krijgt de rest hem gewoon, en blijft alleen die ene open', async () => {
   for (const fout of [500, 429, 402, 400, new Error('fetch failed')]) {
     const r = await ronde({ ligt: DRIE, maildienst: n => n === 2 ? fout : 201 });
-    assert.deepEqual([r.status, r.uit], [502, { fout: 'mail', n: 1 }], String(fout));
-    assert.deepEqual(naar(r), ['beheer@test.invalid', 'een@test.invalid'], 'de derde wordt niet meer geprobeerd'); assert.deepEqual(klaarGemeld(r), ['a1']);
+    assert.deepEqual([r.status, r.uit], [502, { fout: 'mail', n: 2 }], String(fout));
+    assert.deepEqual(naar(r), ['beheer@example.com', 'een@example.com', 'twee@example.com']); assert.deepEqual(klaarGemeld(r), ['a1', 'a3']);
   }
-  const later = await ronde({ ligt: DRIE.slice(1) });   // tien minuten later geeft de database wat er nog open stond
-  assert.deepEqual([later.status, later.uit.n, naar(later)], [200, 2, ['een@test.invalid', 'twee@test.invalid']]);
+  const later = await ronde({ ligt: DRIE.slice(1, 2) });   // tien minuten later geeft de database wat er nog open stond
+  assert.deepEqual([later.status, later.uit.n, naar(later)], [200, 1, ['een@example.com']]);
+});
+test('gaat het drie keer achter elkaar mis, dan stopt deze ronde; met een geslaagde ertussen niet', async () => {
+  const ligt = Array.from({ length: 6 }, (_, i) => rij('gaat-niet-door', 'speler', { id: 'd' + (i + 1), aan: `speler${i + 1}@example.com` }));
+  const stil = await ronde({ ligt, maildienst: () => 500 });
+  assert.deepEqual([stil.status, stil.uit, naar(stil).length, klaarGemeld(stil)], [502, { fout: 'mail', n: 0 }, 3, []]);
+  const omEnOm = await ronde({ ligt, maildienst: n => n === 3 || n === 6 ? 201 : 400 });
+  assert.deepEqual([omEnOm.status, omEnOm.uit, naar(omEnOm).length, klaarGemeld(omEnOm)], [502, { fout: 'mail', n: 2 }, 6, ['d3', 'd6']]);
+});
+test('een testaccount heeft een adres dat niet bestaat: wel klaar, niet versturen', async () => {
+  const r = await ronde({ ligt: [rij('gewonnen', 'speler', { id: 'e1', aan: 'test_anna@test.invalid' }), ...DRIE] });
+  assert.deepEqual([r.status, r.uit, klaarGemeld(r)], [200, { ok: true, n: 4 }, ['e1', 'a1', 'a2', 'a3']]);
+  assert.deepEqual(naar(r), ['beheer@example.com', 'een@example.com', 'twee@example.com']);
 });
 test('geeft de database een fout, dan gaat er niets weg', async () => {
   for (const ligt of [{ error: { message: 'stuk' } }, new Error('geen verbinding')]) {
@@ -159,14 +172,14 @@ test('geeft de database een fout, dan gaat er niets weg', async () => {
 });
 test('lukt het afvinken niet, dan stopt hij: anders gaan ze over tien minuten allemaal dubbel', async () => {
   for (const klaar of [{ error: { message: 'stuk' } }, new Error('geen verbinding')]) {
-    const r = await ronde({ ligt: DRIE, klaar }); assert.deepEqual([r.status, r.uit, naar(r)], [500, { fout: 'mislukt', n: 0 }, ['beheer@test.invalid']]);
+    const r = await ronde({ ligt: DRIE, klaar }); assert.deepEqual([r.status, r.uit, naar(r)], [500, { fout: 'mislukt', n: 0 }, ['beheer@example.com']]);
   }
 });
 test('een soort die hij niet kent of een speler zonder adres: overslaan en niet afvinken, de rest gaat door', async () => {
   const gek = [rij('iets-nieuws', 'beheerder', { id: 'b1' }), rij('gewonnen', 'speler', { id: 'b2', aan: null }), rij('films', 'speler', { id: 'b3' })];
   const r = await ronde({ ligt: [...gek, ...DRIE] });
   assert.deepEqual([r.status, r.uit], [200, { ok: true, n: 3 }]); assert.deepEqual(klaarGemeld(r), ['a1', 'a2', 'a3']);
-  assert.deepEqual(naar(r), ['beheer@test.invalid', 'een@test.invalid', 'twee@test.invalid'], 'de mail aan de winnaar gaat nooit naar de beheerder');
+  assert.deepEqual(naar(r), ['beheer@example.com', 'een@example.com', 'twee@example.com'], 'de mail aan de winnaar gaat nooit naar de beheerder');
   assert.deepEqual(r.boos, ['quizmail, overgeslagen: iets-nieuws', 'quizmail, overgeslagen: gewonnen', 'quizmail, overgeslagen: films']);
 });
 test('ontbreekt er een geheim, dan blijft alles liggen tot het er is', async () => {
@@ -179,5 +192,6 @@ test('in het logboek staat nooit een adres, een naam of een id', async () => {
   for (const x of [{ ligt }, { ligt, klaar: stuk }, { ligt: stuk }, { ligt, maildienst: () => 500 }, { ligt, maildienst: () => new Error('fetch failed') }])
     boos.push(...(await ronde(x)).boos);
   assert.deepEqual(boos, ['quizmail, overgeslagen: nieuw', 'quizmail, overgeslagen: nieuw', 'quiz_mail_klaar: stuk', 'quiz_mail_claim: stuk',
-    'quizmail, overgeslagen: nieuw', 'Brevo: 500', 'quizmail, overgeslagen: nieuw', 'Brevo: fetch failed']);
+    'quizmail, overgeslagen: nieuw', 'Brevo: 500', 'Brevo: 500', 'Brevo: 500',
+    'quizmail, overgeslagen: nieuw', 'Brevo: fetch failed', 'Brevo: fetch failed', 'Brevo: fetch failed']);
 });

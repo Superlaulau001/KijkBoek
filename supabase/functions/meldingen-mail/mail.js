@@ -132,21 +132,26 @@ async function alleenQuiz(req) {
   try { return JSON.parse(await req.text())?.quiz === true } catch (e) { return false }
 }
 /** De mails over de quiz, één voor één. Wat weg is, gaat meteen als klaar naar de database: stopt de functie halverwege, dan gaat er hooguit één
- *  mail dubbel. Lukt er een niet, dan stopt deze ronde; de rest geeft de database vanzelf weer. → het antwoord, n = hoeveel er klaar zijn */
+ *  mail dubbel. Weigert de maildienst er een (een adres dat niet meer bestaat), dan krijgt de rest hem gewoon; gaat het drie keer achter elkaar mis,
+ *  dan ligt het aan de dienst en stopt deze ronde. Wat niet lukte, geeft de database vanzelf weer. → het antwoord, n = hoeveel er klaar zijn */
 async function overQuiz({ admin, cfg, stuur }) {
-  let n = 0;
+  let n = 0, gemist = 0, achterElkaar = 0;
   try {
     const { data, error } = await admin.rpc('quiz_mail_claim');
     if (error) { console.error('quiz_mail_claim:', error.message); return antwoord(500, { fout: 'mislukt', n }) }
     for (const b of data || []) {
       const mail = maakQuizMail(b, cfg.appNaam), naar = b.voor === 'beheerder' ? cfg.naar : b.aan;   // heeft een speler geen adres, dan naar niemand
       if (!mail || !naar) { console.error('quizmail, overgeslagen:', b.soort); continue }
-      if (!await stuurMail(mail, naar, cfg, stuur)) return antwoord(502, { fout: 'mail', n });
+      // een adres op .invalid is van een testaccount en bestaat nooit: afvinken zonder te versturen, anders gaat de maildienst ons wantrouwen
+      if (!/\.invalid$/i.test(naar)) {
+        if (!await stuurMail(mail, naar, cfg, stuur)) { gemist++; if (++achterElkaar === 3) break; continue }
+        achterElkaar = 0;
+      }
       const klaar = await admin.rpc('quiz_mail_klaar', { ids: [b.id] });
       if (klaar.error) { console.error('quiz_mail_klaar:', klaar.error.message); return antwoord(500, { fout: 'mislukt', n }) }
       n++;
     }
-    return antwoord(200, { ok: true, n });
+    return gemist ? antwoord(502, { fout: 'mail', n }) : antwoord(200, { ok: true, n });
   } catch (e) { console.error('quizmail:', e && e.message); return antwoord(500, { fout: 'mislukt', n }) }
 }
 

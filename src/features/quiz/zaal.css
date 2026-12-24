@@ -1,0 +1,26 @@
+/* De zaal van de filmquiz van dichtbij (zaal.js): het doek, een stoel met armleuningen, en één rij. Alleen tokens uit src/styles/tokens.css. */
+.av.m64 { --m: 64px; }
+
+/* Het licht op de muur achter het doek. --qlicht = hoe hoog dat licht staat */
+.qzaal { background: radial-gradient(ellipse 92% 330px at 50% var(--qlicht, 130px), var(--zaal-wand), var(--waas-0)); }
+
+/* Het doek: aan, met het gordijn ervoor, of met een aftiteling */
+.qdoek { position: relative; isolation: isolate; display: grid; place-content: center; overflow: hidden; padding: 16px 18px 20px; background: radial-gradient(ellipse 85% 100% at 50% 42%, var(--kleur-papier) 30%, var(--zaal-tekst) 130%); color: var(--kleur-op-papier); text-align: center; text-wrap: balance; }
+.qdoek.titels { background: var(--kleur-achtergrond); color: var(--kleur-tekst); }
+.qdoek.dicht { background: var(--zaal-stoel-dicht); color: var(--kleur-tekst); }
+.qdoek.dicht::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5; background: repeating-linear-gradient(90deg, var(--waas-0) 0, var(--waas-0) 5px, var(--kleur-achtergrond) 22px, var(--waas-0) 36px, var(--kleur-achtergrond) 50px, var(--waas-0) 66px, var(--waas-0) 70px); }
+
+/* Een stoel van dichtbij: dezelfde stof als in de zaal van een groep, met armleuningen. Alleen het licht verschilt: halfdonker = nog te kiezen,
+   licht = van jou, uit = in het donker. Lagen, van achter naar voren: 0 de rug, 1 de armleuning, 3 en 4 dezelfde twee in het licht, 5 de letters. */
+.qst { position: relative; display: grid; place-items: center; min-width: 0; min-height: var(--qstoel, 120px); border-radius: 30px 30px 10px 10px; color: var(--kleur-ander); text-align: center; }
+.qrug { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--zaal-stoel); }
+.qst::before, .qst:last-child::after { content: ""; position: absolute; left: -17px; bottom: -9px; z-index: 1; width: 20px; height: 66px; border-radius: 9px 9px 5px 5px; background: var(--zaal-stoel-dicht); pointer-events: none; }
+.qst:first-child::before { left: -10px; } .qst:last-child::after { left: auto; right: -10px; }
+.qst .av { position: absolute; left: 50%; bottom: calc(100% - 18px); z-index: 3; margin-left: calc(var(--m) / -2); padding-bottom: 18px; font-size: min(1.625rem, 28px); }
+.qst.licht .qrug { z-index: 3; } .qst.licht::before, .qst.licht:last-child::after, .qst.licht + .qst::before { z-index: 4; }   /* de leuning tussen twee stoelen hoort bij allebei */
+.qst.uit { color: var(--kleur-tekst-zacht); } .qst.uit .qrug::after { content: ""; position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .45; }
+
+/* Eén rij: jouw stoel in het midden, en aan elke kant loopt de rij door tot buiten beeld */
+.qrij { display: flex; justify-content: center; gap: 14px; }
+.qrij .qst { flex: none; width: calc(50vw - 55px); max-width: 178px; } .qrij .qrug { z-index: 3; } .qrij .qst::before { z-index: 4; }
+.qrij .uit .av { background: var(--kleur-helder); }

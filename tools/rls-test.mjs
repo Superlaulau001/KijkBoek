@@ -48,12 +48,15 @@ const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stan
 const uuid = () => crypto.randomUUID();
 const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   // functie (nog) niet op de server (migratie 2)
 
-/** De bak met plaatjes van Ontdek (migratie 26): alleen een beheerder mag erin schrijven of opvragen wat erin staat. */
+/** De bak met plaatjes van Ontdek (migratie 26) en die met de bioscoopkaartjes van de filmquiz (migratie 40): alleen een beheerder mag erin schrijven of
+ *  opvragen wat erin staat. */
 async function beelden(c, wie) {
-  const bak = c.storage.from('ontdek'), pad = `makers/rls-test-${uuid()}.webp`;
-  const op = await bak.upload(pad, new Blob(['x'], { type: 'image/webp' }), { contentType: 'image/webp' });
-  check(geweigerd(op.error), `${wie} kan geen plaatje in Ontdek zetten`); if (!op.error) await bak.remove([pad]);
-  const l = await bak.list('makers'); check(geenToegang(l), `${wie} kan niet opvragen welke plaatjes er zijn`, JSON.stringify(l.data));
+  for (const [naam, map] of [['ontdek', 'makers'], ['kaartjes', uuid()]]) {
+    const bak = c.storage.from(naam), pad = `${map}/rls-test-${uuid()}.webp`;
+    const op = await bak.upload(pad, new Blob(['x'], { type: 'image/webp' }), { contentType: 'image/webp' });
+    check(geweigerd(op.error), `${wie} kan geen plaatje in de bak ${naam} zetten`); if (!op.error) await bak.remove([pad]);
+    const l = await bak.list(naam === 'ontdek' ? map : ''); check(geenToegang(l), `${wie} kan niet opvragen wat er in de bak ${naam} staat`, JSON.stringify(l.data));
+  }
 }
 
 // ---------- niet ingelogd ----------

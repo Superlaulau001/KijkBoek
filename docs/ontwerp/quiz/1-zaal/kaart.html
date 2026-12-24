@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vrienden, Groepen: de filmquiz</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root { --boven: 47px; --onder: 34px; }   /* statusbalk en thuisbalk; in de app --veilig-boven en --veilig-onder */
+body { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; }
+body[data-vast] { height: 100vh; overflow: hidden; }
+/* De vier knoppen bovenaan Vrienden, zoals nu */
+.delen { display: flex; gap: 6px; padding: calc(var(--boven) + 8px) 14px 4px; }
+.delen button { flex: 1 0 auto; display: grid; align-items: center; height: 44px; }
+.delen span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.delen [aria-current] span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); } .delen i { width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-accent); }
+
+/* De kaart van een groep, zoals nu (src/features/groepen/style.css). De quiz is dezelfde kaart. */
+.kaarten { display: flex; flex-direction: column; gap: 18px; margin: 12px 0 0; padding: 0 20px; list-style: none; } .kaart { display: block; width: 100%; }
+.onder { display: flex; align-items: center; gap: 12px; min-height: 62px; padding-top: 4px; } .onder > span:first-child { flex: 1; min-width: 0; }
+.onder b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.2; } .onder small { display: block; color: var(--kleur-tekst-zacht); font-size: 1rem; line-height: 1.35; }
+.teller { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; font-size: .9375rem; line-height: 1; }
+.zaaltje { position: relative; display: block; height: 172px; overflow: hidden; border-radius: 10px; background: linear-gradient(var(--kleur-helder) 122px, var(--zaaltje-wand) 172px); }
+.zaaltje > img { display: block; width: 100%; height: 130px; object-fit: cover; object-position: 50% 62%; }
+.stoelen { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: 3px; } .stoelen > span { position: relative; flex: 0 1 47px; height: 54px; }
+.stoelen .av { position: absolute; left: 50%; top: 0; width: 32px; height: 32px; margin-left: -16px; padding-bottom: 6px; font-size: .8125rem; }
+.stoelen i { position: absolute; inset: auto 0 0; height: 31px; border-radius: 11px 11px 0 0; background: var(--zaaltje-stoel); }
+
+/* De quiz: een vast beeld per genre (nooit een film uit de quiz) en een rij van zeven die volloopt: 143 van de 250 is vier van de zeven.
+   De middelste stoel blijft vrij. Doe je mee, dan zit jij daar. */
+.quiz img { object-position: 50% 100%; } .quiz .av { background: var(--kleur-rand); } .quiz .onder { padding-top: 8px; } .quiz .prijs { color: var(--kleur-tekst); }
+/* Een hoofd achter een leuning, zoals in de zaal van een groep */
+.av { display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; line-height: 1; }
+/* Tabbalk */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; max-width: 430px; height: calc(var(--onder) + 36px); margin: 0 auto; padding: 0 8px; border-top: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs [aria-current] { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<nav class="delen"><button><span>Activiteiten</span></button><button><span>Chat</span></button><button aria-current="page"><span>Groepen</span></button><button><span>Ongelezen <i></i></span></button></nav>
+<ul class="kaarten">
+  <li><button class="kaart quiz"><span class="zaaltje" aria-hidden="true"><img src="../../beeld/a-saturnus.webp" alt=""><span class="stoelen"><span><i></i></span><span><span class="av"></span><i></i></span><span><span class="av"></span><i></i></span><span><i></i></span><span><span class="av"></span><i></i></span><span><span class="av"></span><i></i></span><span><i></i></span></span></span>
+    <span class="onder"><span><b>Filmquiz: sciencefiction</b><small class="prijs">Win twee bioscoopkaartjes</small><small>Nog 107 stoelen vrij</small></span></span></button></li>
+  <li><button class="kaart"><span class="zaaltje" aria-hidden="true"><img src="../../beeld/a-vos.webp" alt=""><span class="stoelen"><span><span class="av" style="--c:var(--kleur-jij)" aria-hidden="true">J</span><i></i></span><span><span class="av" style="--c:var(--avatar-11)" aria-hidden="true">M</span><i></i></span><span><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">J</span><i></i></span><span><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">S</span><i></i></span></span></span>
+    <span class="onder"><span><b>Zondagfilm</b><small>4 mensen, jij zag Tot de vos komt</small></span><span class="teller">3</span></span></button></li>
+</ul>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

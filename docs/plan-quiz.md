@@ -167,7 +167,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 | --- | --- | --- |
 | De echte Vrienden, chat, groepen en melden staan aan | De quizgroep en het gesprek met de winnaar draaien erop | Gebouwd, maar uit. Er missen nog knoppen om iemand uit een groep te halen en een tweede beheerder te maken. Ook moet je zien waarom iets van jou verborgen is, en horen wat er met je melding gebeurde ([later.md](later.md)). |
 | Een betaald Apple Developer-account (ongeveer € 99 per jaar) | Zonder dat kan niemand anders Fillem op een iPhone zetten | Nog kiezen: op jouw naam of op die van je bedrijf |
-| Supabase Pro op het echte project | Een chatbericht geeft elk lid een live seintje. In een volle groep van 250 zijn dat er 250, en het gratis pakket kan er 100 per seconde aan. Pro kan er 2.500 aan, dus 10 berichten per seconde. | Stond al gepland voor de lancering |
+| Supabase Pro op het echte project | Een chatbericht geeft elk lid een live seintje, en nog een als dat lid het leest. In een volle groep van 250 met de chat open zijn dat er tot 500, en het gratis pakket kan er 100 per seconde aan. Pro kan er 2.500 aan, dus ongeveer 5 berichten per seconde. De app bundelt ze, zodat het in een drukke chat minder is. | Stond al gepland voor de lancering |
 | De server-backup op het echte project | Moet er zijn vóór de eerste andere tester | Loopt, zie [plan-backup.md](plan-backup.md) |
 | Genoeg spelers | Zonder tegenstanders is er niets te winnen | Minstens 5 aanmeldingen per week |
 
@@ -193,7 +193,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 | Je punten en plek | Jij en de beheerder. Van de top 5: iedereen in de groep. | 30 dagen na de quiz |
 | Berichten in de quizgroep | De andere deelnemers | 30 dagen na het sluiten. Van een gemeld bericht blijft een kopie bij de melding, net als nu. |
 | Wie er won | De groep | 8 weken, om te weten wie kortgeleden al won |
-| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 30 dagen na de gekozen dag |
+| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 30 dagen na de gekozen dag. Koos de winnaar geen dag, dan 30 dagen na de laatste dag waarop dat kon, of 90 dagen na het versturen. |
 | Het vinkje over de spelregels en je leeftijd, met de datum | Alleen jij | Met je account |
 | Dat je 50 films of meer importeerde | Iedereen in je groepen, aan je gouden stoel | Met je account |
 

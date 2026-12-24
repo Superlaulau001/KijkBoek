@@ -19,7 +19,7 @@ const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: fal
  * quiz: {startOp, aantal?}. bij(s): er veranderde iets, teken opnieuw. zichtbaar(): ziet iemand het scherm? Een verborgen scherm haalt nooit een vraag op.
  * anders(): de tijden kloppen niet met die van de server, haal ze opnieuw op en geef ze aan kijk().
  * s: deel en nr (klok.js), vraag en antwoorden (null zolang ze er niet zijn), keuze (1 t/m 4), weg (je ging uit de app: deze vraag telt niet),
- * vast (de server heeft je antwoord), mislukt (je antwoord kwam niet aan), uitkomst ({goed, punten, geschrapt}), storing (ophalen lukt even niet),
+ * vast (de server heeft je antwoord), mislukt (je antwoord kwam niet aan), uitkomst ({goed, punten, geschrapt, filmId}), storing (ophalen lukt even niet),
  * totaal en aantalGoed tot nu toe, en stop: waarom je niet verder kunt.
  */
 export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtbaar = () => true, toeval = Math.random }) {
@@ -50,7 +50,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   const telling = r => Object.assign(s, { totaal: r.totaal, aantalGoed: r.aantalGoed });
   const neemUitkomst = r => {
     telling(r);
-    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden, keuze: r.keuze, weg: r.weg, uitkomst: { goed: r.goed, punten: r.punten, geschrapt: r.geschrapt } });
+    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden, keuze: r.keuze, weg: r.weg, uitkomst: { goed: r.goed, punten: r.punten, geschrapt: r.geschrapt, filmId: r.filmId ?? null } });
   };
 
   function tik() {

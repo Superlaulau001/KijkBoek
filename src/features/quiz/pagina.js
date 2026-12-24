@@ -15,6 +15,8 @@ const knop = (naam, act, pri = false) => ({ label: tk('knop.' + naam), act, pri 
 /** De week waar het scherm over gaat: die waar je bij hoort, tot zijn groep sluit. Anders die waarvoor je je kunt opgeven, nu of straks. */
 export const weekInBeeld = b => (b.q && b.erbij && b.fase !== 'voorbij' ? b.q : b.doel || b.q);
 
+/** Wat er te winnen valt. Een week zonder kaartjes (q.kaartjes false) is een proefronde. */
+const winst = (q, kort = '') => tk((q.kaartjes === false ? 'zonder' : 'win') + kort);
 const stoelen = (b, q) => ({ bezet: q.bezet, max: b.max, tekst: tk('bezet', { n: fmtGetal(q.bezet), max: fmtGetal(b.max) }) });
 const nogNodig = (b, q) => (q.bezet < b.minimum ? [tk('nogNodig', { n: b.minimum - q.bezet })] : []);
 /** Waarom de quiz niet doorgaat, als daar iets over te zeggen valt. */
@@ -94,7 +96,7 @@ function ook(b, nu) {
 export function paginaVan(b, nu, opt) {
   const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij', geweest = mee && ['nakijken', 'uitslag', 'afgezegd'].includes(b.fase);
   return {
-    q, mee, naam: quizNaam(q.genre), win: geweest ? '' : tk('win'), doel: tk('doel', { n: VRAGEN, over: genreOver(q.genre) }), prijs: prijs(b.prijs),
+    q, mee, naam: quizNaam(q.genre), win: geweest ? '' : winst(q), doel: tk('doel', { n: VRAGEN, over: genreOver(q.genre) }), prijs: prijs(b.prijs),
     stand: mee ? meedoen(b, nu) : opgeven(b, nu), ook: ook(b, nu), uitslag: uitslagVan(b.q), films: mee && b.fase === 'wacht' ? q.films : null,
     week: mee && b.fase === 'afgezegd' || !b.doel && !mee ? null : weekLijst(q, nu), uitleg: uitleg(opt), oefenen: !b.zaal
   };
@@ -105,7 +107,7 @@ export function paginaVan(b, nu, opt) {
 export function kaartVan(b, nu) {
   const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij';
   if (!mee && !b.doel) return null;
-  const uit = { naam: quizNaam(q.genre), kop: tk('winKort'), regel: '', tot: null, mee, meteen: false };
+  const uit = { naam: quizNaam(q.genre), kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false };
   if (b.prijs?.stand === 'invullen') return { ...uit, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort') };
   if (!mee) return { ...uit, regel: b.fase !== 'open' ? tk('kanVanaf', { w: wanneer(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol') };
   const s = meedoen(b, nu), u = b.fase === 'uitslag' && !q.uitgesloten && uitslagVan(q);

@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_prijs; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(130);
+select plan(150);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt), geen instellingen, en nog geen plaatjes die weg mogen
 delete from intern.quizzen where true;
@@ -253,8 +253,23 @@ select is(pg_temp.ziet(1), 'niets', 'zonder account ook niet');
 set local role authenticated;
 select pg_temp.als(7);
 select is(pg_temp.ziet(), 'a b c d e f', 'toevoegen, hernoemen en weghalen lukte niemand van hen');
-select from pg_temp.stuurt('En hier het tweede kaartje', pg_temp.paden(1, 'c'));
-select is(pg_temp.ziet(1), 'a b c', 'stuurt mila later nog een plaatje, dan kan wies het eerste ook nog openen');
+reset role;
+create function pg_temp.aantal() returns text language sql security definer as $$   -- hoeveel berichten staan er in het gesprek met wies, en hoeveel mails over kaartjes?
+  select (select count(*) from intern.berichten b where b.gesprek_id = pg_temp.fil(1, 1)) || ' ' || (select count(*) from intern.quiz_mails m where m.quiz_id = pg_temp.w(1) and m.soort = 'kaartjes') $$;
+set local role authenticated;
+select set_config('kaartje.aantal', pg_temp.aantal(), true);
+select from pg_temp.stuurt(null, pg_temp.paden(1, 'a b'));
+select is(pg_temp.aantal(), current_setting('kaartje.aantal'), 'tikt mila twee keer op versturen, dan krijgt wies ze toch maar één keer');
+select from pg_temp.stuurt('Er is er een bij', pg_temp.paden(1, 'a b c'));
+select is(pg_temp.ziet(1), 'a b c', 'stuurt mila later nog een plaatje, dan stuurt ze de vorige mee, en kan wies ze allemaal openen');
+select from pg_temp.stuurt('De eerste was de verkeerde', pg_temp.paden(1, 'b c'));
+select is(pg_temp.ziet(1), 'b c', 'laat ze er een weg, dan kan wies die niet meer openen');
+select from pg_temp.stuurt('Tot vrijdag!');
+select from pg_temp.stuurt(E' Tot vrijdag! ');
+select is(split_part(pg_temp.aantal(), ' ', 1)::int - split_part(current_setting('kaartje.aantal'), ' ', 1)::int, 3, 'ook een gewoon bericht komt er bij twee tikken één keer in');
+select from pg_temp.stuurt('Veel plezier');
+select from pg_temp.stuurt('Tot vrijdag!');
+select is(split_part(pg_temp.aantal(), ' ', 1)::int - split_part(current_setting('kaartje.aantal'), ' ', 1)::int, 5, 'later nog eens hetzelfde zeggen mag wel');
 
 -- ---------- doorgeven: de winnaar reageert niet ----------
 reset role;
@@ -322,6 +337,28 @@ select pg_temp.sluit_uit('wies');
 select pg_temp.schors(2);
 select is(pg_temp.door(), 'Juul 2 invullen, Tobi 2 voorbij, Wies 1 voorbij', 'wordt tobi ook geschorst, dan krijgt juul ze');
 select is(pg_temp.slaat_over(3), false, 'zij is dan nummer twee, en slaat dus niets over');
+
+select pg_temp.opnieuw();
+select pg_temp.sluit_uit('wies');
+select is(array[pg_temp.vult(1, pg_temp.prijs(1, 1)), public.quiz_prijs(pg_temp.fil(1, 1)) ->> 'stand', public.quiz_stand() #>> '{prijs,stand}'], array['te-laat', 'voorbij', 'voorbij'],
+  'zolang ze niet zijn doorgegeven, is het kaartje van een uitgesloten winnaar ook al voorbij');
+select pg_temp.opnieuw();
+select pg_temp.kiest(10);
+select pg_temp.schors(1);
+select is(pg_temp.prijzen(pg_temp.overzicht()), 'Wies 1 voorbij', 'van een geschorste winnaar ook, ingevuld of niet');
+reset role;
+delete from intern.geschorst where user_id = pg_temp.nr(1);
+set local role authenticated;
+select is(pg_temp.prijzen(pg_temp.overzicht()), 'Wies 1 ingevuld', 'gaat de schorsing eraf, dan is het weer zoals het was');
+
+-- ---------- na zeven dagen toch weer open ----------
+select pg_temp.opnieuw();
+select pg_temp.later('9 days');
+select is(pg_temp.kan(7, format('public.quiz_heropen(%L)', pg_temp.prijs(1, 1))), 'ja', 'reageerde wies te laat, dan kan mila het kaartje ook weer openzetten');
+select pg_temp.weer_open();
+select pg_temp.als(1);
+select ok(public.quiz_prijs(pg_temp.fil(1, 1)) @> jsonb_build_object('stand', 'invullen', 'tot', pg_temp.eind(pg_temp.vandaag() + 3)), 'met drie dagen de tijd');
+select is(pg_temp.door(), 'te-vroeg', 'en dan gaan de kaartjes nog niet naar een ander');
 
 -- ---------- doorgeven: wie aan de beurt is ----------
 select pg_temp.opnieuw();
@@ -395,6 +432,13 @@ select pg_temp.opnieuw();
 select pg_temp.sluit_uit('wies');
 select is(array[pg_temp.na('0'), pg_temp.na('4 days')], array['gewonnen wies', 'niets'], 'is de winnaar uitgesloten, dan komt er geen herinnering dat de kaartjes klaarliggen');
 
+select pg_temp.opnieuw();
+select pg_temp.later('9 days');
+select from pg_temp.na('0');
+select pg_temp.weer_open();
+select is(array[pg_temp.na('0'), pg_temp.na('3 days'), pg_temp.na('1 day'), pg_temp.na('1 day')], array['herinnering wies', 'niets', 'geen-reactie', 'niets'],
+  'zet mila het kaartje na zeven dagen weer open, dan hoort wies dat. Blijft ze stil, dan hoort de beheerder dat nog eens');
+
 -- ---------- de mails: het kaartje is ingevuld ----------
 select pg_temp.opnieuw();
 select from pg_temp.na('1 day');
@@ -414,6 +458,16 @@ select pg_temp.kiest(5);
 select pg_temp.zet(pg_temp.paden(1, 'm'));
 select from pg_temp.stuurt(null, pg_temp.paden(1, 'm'));
 select is(array[pg_temp.na('0'), pg_temp.na('4 days')], array['gewonnen wies, ingevuld, kaartjes wies', 'niets'], 'zijn ze op tijd gestuurd, dan komt er geen mail dat mila ze nog moet kopen');
+select pg_temp.opnieuw();
+select pg_temp.kiest(5);
+select from pg_temp.na('0');
+select pg_temp.schors(1);
+select is(pg_temp.na('4 days'), 'niets', 'is wies intussen geschorst, dan komt er ook geen mail dat mila de kaartjes moet kopen');
+select pg_temp.opnieuw();
+select pg_temp.kiest(5);
+select from pg_temp.na('0');
+select pg_temp.weer_open();
+select is(array[pg_temp.na('0'), pg_temp.na('1 day')], array['herinnering wies', 'niets'], 'zet mila een ingevuld kaartje weer open, dan hoort wies dat meteen, en maar één keer');
 select pg_temp.opnieuw();
 select pg_temp.kiest(5);
 select pg_temp.weer_open();
@@ -441,6 +495,14 @@ select is(pg_temp.nog('11 hours', 0), 'films, vragen / niets', 'staat er woensda
 select is(array[pg_temp.nog('1 hour 6 minutes', 14, '{603}'), pg_temp.nog('1 hour', 14, '{603}')], array['vragen / niets', 'niets / niets'], 'vanaf 19:00 is het voor de vragen te laat');
 select is(pg_temp.nog('0', 15), 'niets / niets', 'en vanaf de start voor de films');
 select is(array[pg_temp.nog('59 hours', 0, '{}', 'zelf'), pg_temp.nog('11 hours', 0, '{}', 'te-weinig')], array['niets / niets', 'niets / niets'], 'voor een quiz die niet doorgaat, hoeft er niets klaar te staan');
+reset role;
+create function pg_temp.schuift(hoelang interval) returns void language sql security definer as $$   -- de beheerder zet week 1 zo veel later
+  update intern.quizzen q set open_op = q.open_op + hoelang, dicht_op = q.dicht_op + hoelang, films_op = q.films_op + hoelang, start_op = q.start_op + hoelang, uitslag_op = q.uitslag_op + hoelang,
+    sluit_op = q.sluit_op + hoelang where q.id = pg_temp.w(1) $$;
+set local role authenticated;
+select is(pg_temp.nog('11 hours', 0), 'films, vragen / niets', 'het is woensdagochtend, en er staat niets klaar');
+select pg_temp.schuift('7 days');
+select is(array[pg_temp.na('0'), pg_temp.na('5 days 1 hour'), pg_temp.na('2 days')], array['niets', 'films', 'vragen'], 'gaat hij een week later, dan hoort de beheerder het die week gewoon weer');
 select is(pg_temp.nog('11 hours', 15, '{603}') || ', ' || pg_temp.door(), 'niets / niets, te-vroeg', 'zolang er geen uitslag is, valt er ook niets door te geven');
 
 -- ---------- de mails: de winnaar schrijft iets ----------
@@ -467,7 +529,7 @@ select is(array[pg_temp.schrijft(1), pg_temp.schrijft(1)], array['schreef', 'nie
 select pg_temp.mila_antwoordt();
 select is(array[pg_temp.schrijft(1), pg_temp.schrijft(1)], array['schreef', 'niets'], 'heeft mila geantwoord, dan komt er bij het volgende bericht weer een');
 select pg_temp.opnieuw();
-select is(pg_temp.storing(), 8, 'doet de maildienst het niet, dan probeert de server het acht keer');
+select is(pg_temp.storing(), 8, 'doet de maildienst het niet, dan probeert de server het eerst acht keer, om de tien minuten');
 select pg_temp.als(1);
 select from public.stuur(gen_random_uuid(), pg_temp.fil(1, 1), 'Is er nog plek?');
 select from pg_temp.storing();
@@ -516,6 +578,11 @@ select pg_temp.opnieuw();
 select is(pg_temp.haal('2 days 23 hours 59 minutes'), 'gewonnen', 'een mail van bijna drie dagen oud gaat nog weg');
 select pg_temp.opnieuw();
 select is(pg_temp.haal('3 days 1 minute'), 'niets', 'daarna is het geen nieuws meer');
+select pg_temp.opnieuw();
+select pg_temp.storing();
+select is(array[pg_temp.haal('1 hour 48 minutes'), pg_temp.haal('2 minutes'), pg_temp.haal('1 hour 59 minutes'), pg_temp.haal('2 minutes')], array['niets', 'gewonnen', 'niets', 'gewonnen'],
+  'doet de maildienst het na acht keer nog niet, dan probeert de server het elke twee uur');
+select is(pg_temp.haal('3 days'), 'niets', 'ook dat houdt na drie dagen op');
 
 -- ---------- de mailfunctie bellen ----------
 select pg_temp.opnieuw();
@@ -534,6 +601,9 @@ select is(intern.quiz_mail_bel(), null, 'en is alles verstuurd, dan niet meer');
 select pg_temp.opnieuw();
 delete from auth.users where id = pg_temp.nr(1);
 select is(pg_temp.post(), 'niets', 'verwijdert wies haar account, dan krijgt ze ook geen mail meer');
+select pg_temp.als(7);
+select is(public.quiz_beheer_week(pg_temp.w(1)) #> '{week,prijs}', '{"stand": "voorbij", "wacht": false}', 'bij die week staat dan dat de kaartjes vrij zijn');
+select is(array[pg_temp.na('0'), pg_temp.na('1 day')], array['geen-reactie', 'niets'], 'en de beheerder krijgt een mail, één keer');
 select is(pg_temp.door(), 'Tobi 1 invullen', 'mila kan de kaartjes meteen doorgeven, en tobi is dan nummer een');
 select pg_temp.zet(pg_temp.paden(1, 'n', 2));
 select from pg_temp.stuurt(null, pg_temp.paden(1, 'n', 2), 2);
@@ -541,6 +611,7 @@ select pg_temp.oud('1 day 1 minute');
 select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m', 'tobi heeft zijn kaartjes, en die blijven staan');
 delete from auth.users where id = pg_temp.nr(2);
 select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m n', 'verwijdert hij ook zijn account, dan mogen ze weg');
+select is(array[pg_temp.door(), pg_temp.na('0'), pg_temp.overzicht() #>> '{week,prijs}'], array['te-laat', 'niets', null], 'maar de kaartjes zijn dan al op: er valt niets meer door te geven');
 
 select * from finish();
 rollback;

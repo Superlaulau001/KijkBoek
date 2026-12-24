@@ -47,6 +47,7 @@ Eerst zou GitHub het doen. Bij het uitzoeken bleek dat minder goed te passen.
 | Wie er is ingelogd | Na het terugzetten logt iedereen één keer opnieuw in. De films blijven intussen op de telefoon staan. |
 | Tellers van vandaag en logboeken | Na een dag niets meer waard |
 | Het adres van het project | Anders belt een nieuw project 's nachts het oude. Het terugzetscript vult het nieuwe adres in. |
+| Of de filmquiz aan staat, en hoeveel aanmeldingen en films er nodig zijn | Een nieuw project begint zonder quiz. Zo gaat er niet per ongeluk een groep open terwijl je nog aan het herstellen bent. Je zet hem weer aan in het beheerscherm. |
 | Welke kopieën er zijn, en waarover al gemaild is | Hoort bij de server zelf. In een nieuw project begint dat opnieuw. |
 | Foto's van makers | Die staan niet in de database. Bewaar de originelen. |
 | De opbouw van de database en de functies | Staan al in git |

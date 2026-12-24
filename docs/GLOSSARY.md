@@ -84,6 +84,23 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
 - **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.
 
+## De filmquiz (in aanbouw)
+
+- **Filmquiz**: elke week 15 vragen over films uit één genre, woensdag om 20:00 voor iedereen tegelijk. De winnaar krijgt twee
+  bioscoopkaartjes. In teksten in de app heet hij 'de quiz' of 'de filmquiz', nooit een kwis of een spel.
+- **Quizgroep**: de groep van die week. Je geeft je er op zondag voor op, en na de quiz kun je er met elkaar chatten, tot hij op
+  donderdag om 23:59 sluit. Geen gewone groep: hij heeft geen beheerder en je kunt er niemand bij zetten.
+- **Quizpagina**: alles over de quiz van deze week: opgeven, de films, de knop om te spelen en de uitslag. **De kaart** bij Groepen
+  brengt je erheen.
+- **Aanmelding**: iemand die zich heeft opgegeven. Bij minder dan 5 aanmeldingen gaat de quiz niet door.
+- **De zaal in**: het spel openen. Dat kan vanaf een kwartier voor de quiz.
+- **Uitslag**: de **top 5** met namen en punten, en je eigen plek. Die komt op donderdag om 12:00. Op woensdag zie je alleen je punten.
+- **Proefronde**: een week zonder kaartjes, om te proberen of alles werkt.
+- **Gesprek met Fillem**: de chat waarin de winnaar het nieuws leest en de kaartjes krijgt. De beheerder van Fillem leest hem ook.
+- **Invulkaartje**: het kaartje in dat gesprek waarop de winnaar de film, de bioscoop en de dag invult. Niet de bioscoopkaartjes zelf.
+- **Gouden stoel**: de stoel van wie in één keer minstens 50 films importeerde. Je zit er in elke groep op.
+- **Beheerder van Fillem**: wie de vragen maakt en de kaartjes stuurt (Laurens). Niet de beheerder van een groep.
+
 ## De app zelf
 
 - **Maatje**: het figuurtje van de app (de klapper of de spoel). Het heet **Mizo**. In teksten in de app heet het

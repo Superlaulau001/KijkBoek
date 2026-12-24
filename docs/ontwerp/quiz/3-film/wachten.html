@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Woensdag 19:57: nog even wachten</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden auto; }
+.stand { flex: none; display: flex; align-items: center; gap: 2px; height: calc(var(--veilig-boven) + 44px); padding: var(--veilig-boven) 20px 0 6px; font-weight: 500; font-size: min(var(--tekst-base), 19px); white-space: nowrap; }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+/* Het doek: altijd op dezelfde plek, zo breed als het scherm en 16:9, en nooit van hoogte wisselend. Op een klein toestel of met grote letters
+   geeft het doek zijn hoogte aan de vraag en de antwoorden. */
+.doek { flex: 0 1 auto; position: relative; width: 100%; min-height: 64px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kleur-vlak); }
+/* Het beeld van deze week. In de laatste tien seconden gaat het uit en loopt het licht één keer leeg: zo ken je de klok al bij vraag 1. */
+.doek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.klok { margin: auto 0; padding: 16px 20px; font-weight: 500; font-size: var(--tekst-xl); line-height: 1.2; text-align: center; }
+.klok b { display: block; margin-top: 4px; font-weight: 600; font-size: min(6rem, 25vw); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.blijf { margin: 0; padding: 0 20px calc(max(var(--veilig-onder), 12px) + 12px); color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; }
+</style>
+</head>
+<body data-vast>
+<header class="stand"><button class="sluit" aria-label="Sluit"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+<div class="doek"><img src="../../beeld/b-bus.webp" alt=""></div>
+<h1 class="klok">De quiz begint over <b role="timer">2:41</b></h1>
+<p class="blijf">Blijf in de app. Ga je tijdens een vraag weg, dan telt die niet.</p>
+</body>
+</html>

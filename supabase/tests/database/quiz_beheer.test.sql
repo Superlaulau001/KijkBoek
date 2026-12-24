@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(178);
+select plan(192);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -156,7 +156,7 @@ select is(pg_temp.maandagen(public.quiz_beheer()), (select jsonb_agg(pg_temp.ma(
 select pg_temp.nieuw('dicht', '-1 minute', 5, 2);
 select is(pg_temp.kan($$quiz_sluit_uit(pg_temp.w(1), 'eef_quizbeheer', 'Speelt met twee accounts.')$$, true), 'ja', 'een week met vijf mensen, van wie er een is uitgesloten');
 select is(pg_temp.kan($$quiz_zet(pg_temp.w(1), null, '{27205,603}')$$, true), 'ja', 'met twee films, en nog maar twee vragen');
-select is(public.quiz_beheer() -> 'weken' -> 0, pg_temp.rij() - array['zout', 'gesprek_id', 'besloten_op', 'aanmeldingen', 'afgezegd_op', 'afgezegd_om', 'uitslag_gemaakt_op', 'winnaar', 'created_at']
+select is(public.quiz_beheer() -> 'weken' -> 0, pg_temp.rij() - array['zout', 'gesprek_id', 'besloten_op', 'aanmeldingen', 'afgezegd_op', 'afgezegd_om', 'uitslag_gemaakt_op', 'verstuurd_op', 'winnaar', 'created_at']
   || '{"films": [27205, 603], "vragen": 2, "bezet": 4, "spelers": null, "afgezegd": null, "uitslag": false, "prijs": null}', 'in de lijst staat van elke week precies wat er is afgesproken');
 select is(public.quiz_beheer_week(pg_temp.w(1)) -> 'week', public.quiz_beheer() -> 'weken' -> 0, 'en in de week zelf staat hetzelfde');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.quiz_beheer_week(pg_temp.w(1))) k), array['prijzen', 'spelers', 'vragen', 'week'], 'met daarnaast de vragen, de spelers en de prijzen');
@@ -229,6 +229,11 @@ select pg_temp.nieuw('open', '-1 microsecond');
 select is(pg_temp.mag_zetten('drama', null, null), 'ja', 'het genre kan tot de groep opengaat');
 select pg_temp.week(1, 'open');
 select is(array[pg_temp.mag_zetten('drama', null, null), pg_temp.mag_zetten(null, '{603}', pg_temp.lijst(3))], array['te-laat', 'ja'], 'vanaf dat moment niet meer; de films en de vragen nog wel');
+create function pg_temp.kaartjes(aan boolean) returns text language sql as $$ select pg_temp.kan(format('quiz_zet(%L, kaartjes => %L)', pg_temp.w(1), aan), true) || ' ' || (pg_temp.rij() ->> 'kaartjes') $$;
+select pg_temp.nieuw('open', '-1 microsecond');
+select is(array[pg_temp.rij() ->> 'kaartjes', pg_temp.kaartjes(false), pg_temp.kaartjes(null)], array['true', 'ja false', 'ja false'], 'een week zonder prijs kan ook; niets meegeven verandert niets');
+select pg_temp.week(1, 'open');
+select is(array[pg_temp.kaartjes(true), pg_temp.kaartjes(false)], array['te-laat false', 'ja false'], 'is de groep open, dan ligt dat vast, net als het genre; precies hetzelfde meesturen mag');
 select pg_temp.week(1, 'uur ervoor', '-1 microsecond');
 select is(pg_temp.mag_zetten(null, null, pg_temp.lijst(14)), 'ja', 'tot een uur voor de start mag de lijst nog half zijn');
 select pg_temp.week(1, 'uur ervoor');
@@ -352,6 +357,22 @@ select pg_temp.week(1, 'start', '5 minutes');
 select is(pg_temp.verzet(1, 'uitslag_op', '0') #>> '{week,uitslag}', 'true', 'zet de beheerder de uitslag op nu, dan is hij er meteen');
 select is(pg_temp.mag_verzet(1, 'sluit_op', '30 hours'), 'te-laat', 'is de uitslag er, dan valt er niets meer te verzetten');
 
+create function pg_temp.geschrapt() returns jsonb language sql as $$   -- welke vragen tellen niet mee?
+  select coalesce(jsonb_agg(v -> 'nr' order by v -> 'nr') filter (where (v ->> 'geschrapt')::boolean), '[]') from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'vragen') v $$;
+create function pg_temp.morgen() returns void language sql as $$ select pg_temp.verzet(1, 'uitslag_op', '21 hours', 'sluit_op', '22 hours', 'start_op', '20 hours') $$;
+select pg_temp.nieuw('start', '75 seconds');
+select pg_temp.speel(n, 5, 1000) from generate_series(1, 5) n;
+reset role;
+delete from intern.quiz_antwoorden where nr > 5 or (nr = 5 and user_id <> pg_temp.nr(2));   -- bij vraag 6 viel alles uit; bob was de laatste die antwoordde
+set local role authenticated;
+select from pg_temp.doe('quiz_schrap(pg_temp.w(1), 2)');
+select from pg_temp.morgen();
+select is(pg_temp.geschrapt(), '[1, 2, 3, 4, 5, 6]', 'viel hij uit bij vraag 6, dan tellen de vragen die mensen al zagen morgen niet meer mee');
+select is(pg_temp.stand(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, null, pg_temp.lijst(15))$$)) || ' ' || pg_temp.geschrapt(), 'niemand []', 'zet de beheerder nieuwe vragen klaar, dan tellen die allemaal');
+select pg_temp.nieuw('start', '5 minutes');
+select from pg_temp.morgen();
+select is(pg_temp.geschrapt(), '[]', 'antwoordde er niemand, dan zag ook niemand een vraag, en blijft alles tellen');
+
 select pg_temp.nieuw('start', '5 minutes');
 select is(array[pg_temp.zeg_af(), pg_temp.toch_door()], array['zelf', 'te-laat'], 'afgezegd om 20:05: zo gaat hij niet meer door');
 select from pg_temp.verzet(1, 'uitslag_op', '21 hours', 'sluit_op', '22 hours', 'start_op', '20 hours');
@@ -469,7 +490,8 @@ select is(pg_temp.stand(pg_temp.sluit('bob', null)), pg_temp.stand(pg_temp.was()
 select is(pg_temp.kan('quiz_doorgeven(pg_temp.w(1))'), 'te-vroeg', 'de kaartjes zijn van anna, en die heeft nog zeven dagen');
 select is(array[pg_temp.stand(pg_temp.sluit('anna', 'Vals.')), pg_temp.winnaar(), pg_temp.kan('quiz_doorgeven(pg_temp.w(1))')], array['1 Bob 2030, 2 Cor 1450', 'niemand', 'ja'],
   'de winnaar gaat eruit: bob schuift op naar 1, en de kaartjes kunnen meteen door');
-select is(pg_temp.sluit('anna', null), pg_temp.was(), 'anna toch weer terug, voordat ze door zijn: alles is zoals het was');
+select is(public.quiz_beheer_week(pg_temp.w(1)) #>> '{prijzen,0,stand}', 'voorbij', 'haar kaartje is dan voorbij, al is de tijd nog niet om');
+select is(pg_temp.sluit('anna', null) #- '{prijzen,0,berichten}', pg_temp.was() #- '{prijzen,0,berichten}', 'anna toch weer terug, voordat ze door zijn: op de berichten na is alles zoals het was');
 select is(array[pg_temp.winnaar(), pg_temp.kan('quiz_doorgeven(pg_temp.w(1))'), pg_temp.groep()], array['Anna', 'te-vroeg', '12356'], 'ze is weer de winnaar, ze houdt de kaartjes, en ze zit weer in de groep');
 select from pg_temp.sluit('anna', 'Vals.');
 select from pg_temp.doe('quiz_doorgeven(pg_temp.w(1))');
@@ -492,8 +514,10 @@ select is(pg_temp.sluit('anna', 'Vergissing.') #> '{week,bezet}', '249', 'de gro
 select pg_temp.als(2);
 select is(pg_temp.kan('quiz_meedoen(pg_temp.w(1), true)', true), 'ja', 'die plek is voor bob');
 select pg_temp.als(10);
-select pg_temp.kan($$quiz_sluit_uit(pg_temp.w(1), 'anna_quizbeheer')$$, true) as terug;
-select is(public.quiz_beheer_week(pg_temp.w(1)) #> '{week,bezet}', '250', 'anna mag terug, maar de groep is weer vol: er komt er nooit een te veel in');
+select is(pg_temp.sluit('anna', null) #> '{week,bezet}', '251', 'was het een vergissing, dan krijgt anna haar plek terug, ook al is die intussen vergeven');
+select pg_temp.als(3);
+select is(pg_temp.kan('quiz_meedoen(pg_temp.w(1), true)'), 'vol', 'verder komt er niemand meer bij');
+select pg_temp.als(10);
 
 -- ---------- de prijs, en het gesprek met de winnaar ----------
 create function pg_temp.berichten() returns jsonb language sql as $$   -- wat de beheerder leest, zonder id, moment en de vaste tekst van Fillem
@@ -540,6 +564,36 @@ select is(pg_temp.sluit('anna', 'Vals.') #>> '{prijzen,0,gebruikersnaam}', 'anna
 select is(array[pg_temp.doe('quiz_doorgeven(pg_temp.w(1))') #>> '{week,prijs,stand}', (select string_agg(concat_ws(' ', p ->> 'weergavenaam', p ->> 'stand'), ', ' order by p ->> 'weergavenaam')
   from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'prijzen') p)], array['invullen', 'Anna voorbij, Bob invullen'],
   'na het doorgeven gaat het bij de week over het kaartje van bob; dat van anna staat er ook nog');
+
+-- anna gaat eruit en komt weer terug. Fillem zegt het haar allebei, en nog eens uitsluiten geeft geen tweede bericht.
+create function pg_temp.fillem() returns jsonb language sql as $$   -- wat Fillem haar na de felicitatie schreef
+  select coalesce(jsonb_agg(b -> 'tekst' order by n) filter (where n > 1), '[]') from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) #> '{prijzen,0,berichten}') with ordinality x(b, n) $$;
+select pg_temp.nieuw('uitslag');
+select pg_temp.speel(1, 15, 1000), pg_temp.speel(2, 14, 1000);
+select from pg_temp.sluit('anna', E'Speelde met\n twee accounts.');
+select from pg_temp.sluit('anna', 'Speelde met twee accounts.');
+select is(pg_temp.fillem(), '["Je staat niet meer in de uitslag van de filmquiz. Daarom krijg je de kaartjes niet. De reden: Speelde met twee accounts."]', 'gaat de winnaar eruit, dan leest anna in het gesprek waarom');
+reset role;
+update intern.quiz_prijzen set tot = now() + interval '1 hour' where quiz_id = pg_temp.w(1);
+set local role authenticated;
+select from pg_temp.sluit('anna', null);
+select is(pg_temp.fillem() -> 1, '"Je staat weer in de uitslag van de filmquiz. De twee bioscoopkaartjes zijn dus toch voor jou."', 'mag ze terug, dan ook dat');
+select is((public.quiz_beheer_week(pg_temp.w(1)) #>> '{prijzen,0,tot}')::timestamptz, ((now() at time zone 'Europe/Amsterdam')::date + 3 + time '23:59') at time zone 'Europe/Amsterdam', 'en ze heeft minstens drie dagen om het kaartje in te vullen');
+select from pg_temp.sluit('bob', 'Vals.');
+select is(jsonb_array_length(pg_temp.fillem()), 2, 'gaat bob eruit, dan merkt anna daar niets van');
+
+-- een week zonder kaartjes: wel een uitslag, geen winnaar en geen prijs, dus wie bovenaan staat hoeft niets over te slaan
+select pg_temp.nieuw('uitslag');
+select pg_temp.speel(1, 15, 1000), pg_temp.speel(2, 14, 1000);
+reset role;
+update intern.quizzen set kaartjes = false where id = pg_temp.w(1);
+set local role authenticated;
+select is(jsonb_build_array(pg_temp.stand(), pg_temp.winnaar(), pg_temp.prijs(), public.quiz_beheer_week(pg_temp.w(1)) -> 'prijzen'), '["1 Anna 2175, 2 Bob 2030", "niemand", null, []]', 'zonder kaartjes is er wel een uitslag, maar geen winnaar en geen prijs');
+select is(pg_temp.kan('quiz_doorgeven(pg_temp.w(1))'), 'niemand', 'er valt dan ook niets door te geven');
+select pg_temp.als(1);
+select is(jsonb_build_array(public.quiz_stand() #> '{quiz,kaartjes}', public.quiz_stand() #> '{quiz,uitslag,plek}', public.quiz_stand() -> 'prijs', public.quiz_stand() #> '{mij,weer_vanaf}'), '[false, 1, null, null]',
+  'anna staat bovenaan, ziet dat er geen kaartjes waren, en kan volgende week gewoon weer meedoen');
+select pg_temp.als(10);
 
 -- ---------- de taak van elke 5 minuten ----------
 reset role;
@@ -651,7 +705,7 @@ select pg_temp.onthoud(public.quiz_beheer_week(pg_temp.w(1)) || jsonb_build_obje
 reset role;
 select pg_temp.later('30 days 11 hours 59 minutes');
 select pg_temp.taak();
-select is(pg_temp.sporen(1, 6), pg_temp.was() -> 'sporen', 'precies 30 dagen na het sluiten is er nog niets weg');
+select is(pg_temp.sporen(1, 6), replace((pg_temp.was() -> 'sporen')::text, ', quiz_mails.user_id', '')::jsonb, 'precies 30 dagen na het sluiten is er nog niets weg, op de mail aan anna na: die is al ouder dan 30 dagen');
 select pg_temp.later('1 microsecond');
 select pg_temp.taak();
 select is(pg_temp.sporen(2, 6), '["meldingen.doel_user, quiz_akkoord.user_id", "goud.user_id, quiz_akkoord.user_id", "meldingen.melder, quiz_akkoord.user_id", "quiz_akkoord.user_id", "quiz_akkoord.user_id"]',

@@ -40,10 +40,18 @@ try {
   const beide = fn => Promise.all([fn(tel, 'telefoon'), fn(lap, 'laptop')]);
   const wacht = async (o, wat, c, hooguit = 12e3) => { for (let i = 0; i < hooguit / 50; i++) { if (await o.A.ev(`return !!(${c})`)) return true; await sleep(50) } klopt(wat, 'kwam niet', true); return false };
   const plaat = async (o, naam) => { if (fotos) writeFileSync(resolve(fotos, naam + '.webp'), Buffer.from((await o.A.doe('Page.captureScreenshot', { format: 'webp', quality: 72 })).data, 'base64')) };
+  const wie = m => (m === 'telefoon' ? LAURA : SAM).id, meedoen = async m => (await base.roep(wie(m), 'quiz_stand')).quiz.meedoen, tik = (o, act) => o.A.ev(`click('[data-act="${act}"]')`);
+  const staatErin = (o, m, wat) => wacht(o, `${m}: '${wat}'`, `document.querySelector('.qstand')?.textContent.includes(${JSON.stringify(wat)})`);
   await beide(async (o, m) => {
-    await o.A.ev(`__kb.navigate('quiz')`); await wacht(o, m + ': de quizpagina', `document.querySelector('#sheet')&&!document.querySelector('#sheet').hidden`); await sleep(600); await plaat(o, m + '-1-pagina');
-    const uit = await o.A.ev(`const b=(await import('/src/features/quiz/bron.js')).bron();b.kijk({opnieuw:true});await tot(()=>b.stand().quiz);const r=await b.doeMee(b.stand().quiz.id,true);return r.fout||'ok'`); klopt(m + ': opgeven', uit, 'ok');
+    await o.A.ev(`__kb.navigate('quiz')`); if (!await wacht(o, m + ': de knop om mee te doen', `document.querySelector('[data-act="quizDoeMee"]')`)) return; await sleep(600); await plaat(o, m + '-1-pagina');
+    await tik(o, 'quizDoeMee'); await wacht(o, m + ': het venster met het vinkje', `document.querySelector('#q-akkoord')`);
+    await tik(o, 'quizMeeJa'); await sleep(400); klopt(m + ': zonder vinkje doe je niet mee', await meedoen(m), false);
+    await o.A.ev(`click('#q-akkoord')`); await sleep(300); await plaat(o, m + '-1b-vinkje'); await tik(o, 'quizMeeJa');
+    await staatErin(o, m, 'Je doet mee'); klopt(m + ': meedoen', await meedoen(m), true);
   });
+  await tik(tel, 'quizAfmelden'); await sleep(900); klopt('telefoon: één tik meldt je nog niet af', await meedoen('telefoon'), true); await tik(tel, 'quizAfmelden');
+  await wacht(tel, 'telefoon: afgemeld', `document.querySelector('[data-act="quizDoeMee"]')`); klopt('telefoon: afgemeld', await meedoen('telefoon'), false);
+  await tik(tel, 'quizDoeMee'); await staatErin(tel, 'telefoon', 'Je doet mee'); klopt('telefoon: de tweede keer is één tik genoeg', await meedoen('telefoon'), true);
   for (const b of BOTS) await base.roep(b, 'quiz_meedoen', { quiz: week.id, akkoord: true });
   klopt('zeven aanmeldingen', (await base.roep(LAURA.id, 'quiz_stand')).quiz.bezet, 7);
 

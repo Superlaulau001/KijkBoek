@@ -31,7 +31,7 @@ const nepSb = {
   geefClient: () => ({
     from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'film_fan', code: 'abcdefgh' }, error: null }) }) }),
     rpc: async naam => ({ data: naam === 'vrienden' ? [{ gebruikersnaam: 'bob_kijkt', weergavenaam: 'Bob', status: 'vrienden', sinds: '2026-12-12T10:00:00Z' }]
-      : naam === 'mijn_moderatie' ? { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] } : [], error: null })
+      : naam === 'mijn_quiz' ? { gouden_stoel: null, akkoord: { spelregels: 1 }, quizzen: [], gewonnen: [], kaartjes: [] } : naam === 'mijn_moderatie' ? { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] } : [], error: null })
   }),
   bijAfgemeld: fn => { afmelden = fn; return () => {} },
   ruimSessie() {}, bestaatNog: async () => null, sessieVan: async () => ({ id: 'acc-1' }),
@@ -235,6 +235,7 @@ test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alle
   assert.deepEqual(d.vrienden.map(v => v.gebruikersnaam), ['bob_kijkt'], 'je vrienden (fase 2) gaan mee');
   assert.deepEqual(d.geblokkeerd, [], 'en wie je hebt geblokkeerd');
   assert.deepEqual(d.moderatie, { geschorst_sinds: null, verborgen: [], meldingen_over_jou: [] }, 'en wat de moderatie over je bewaart');
+  assert.deepEqual(d.filmquiz.akkoord, { spelregels: 1 }, 'en de filmquiz');
 });
 
 test('mijn gegevens zonder internet, met iets dat nog niet verstuurd is: de download zegt dat hij niet volledig is', async () => {
