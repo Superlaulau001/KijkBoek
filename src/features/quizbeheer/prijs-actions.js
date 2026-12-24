@@ -16,8 +16,11 @@ import { doe, herteken, isTop, teken } from './doen.js';
 const prijsNu = d => (isTop('quizWeek') ? huidigePrijs(heleWeek(d.id)) : null);
 opPlaatje(herteken);
 
+/** Op het klembord staan gewone spaties, ook waar het scherm een regel bij elkaar houdt ('30 januari'): die vindt elke website. */
 async function kopieer(tekst) {
-  try { await navigator.clipboard.writeText(tekst); feedback('gelukt'); toast(tk('prijs.gekopieerd')) } catch { feedback('fout'); toast(foutTekst('geen-kopie')) }
+  try { await navigator.clipboard.writeText(tekst.replace(/\u00a0/g, ' ')); feedback('gelukt'); toast(tk('prijs.gekopieerd')) } catch {
+    feedback('fout'); toast(foutTekst('geen-kopie'));
+  }
 }
 /** Een knop met 'Tik nogmaals', die daarna iets met de prijs doet. */
 const metZeker = (naam, werk) => () => {
