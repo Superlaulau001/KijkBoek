@@ -2,14 +2,15 @@
 
 Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". Eerder: "dan wil ik dat de pagina heel makkelijk te maken is". Laurens koos op 24 december uit de schetsen **A, één blad**: alles op één scherm, en wat meestal leeg blijft onder 'Meer'.
 
-## Stand (13.29)
+## Stand (13.30)
 
 - [x] Migratie 33: elke geplaatste maker komt mee. Staat sinds 24 december 2026 op het testproject (alle 1030 databasetests daar goed) en op het echte project, beide met ja van Laurens.
 - [x] `core/gedeeld/makers.js`: ophalen, bewaren, foto's opsturen, plaatsen en weghalen. Valt een willekeurig verzoek weg, dan ziet niemand iets halfs en geeft opnieuw proberen niets dubbel.
-- [x] De schermen (`features/makers`), achter de vlag `makersBeheer` (uit). Browserproef: `tools/rooktest/makers.mjs`.
+- [x] De schermen (`features/makers`), achter de vlag `makersBeheer` (aan sinds 13.30). Browserproef: `tools/rooktest/makers.mjs`.
 - [x] De zin waarom de app je camera gebruikt (`tools/ios-native.mjs`).
 - [ ] Nog niet gedaan: het scherm zelf op een Supabase-project proberen met een ingelogde beheerder (foto's in de echte bak zetten, plaatsen en weer verwijderen).
-- [ ] Na ja van Laurens: `makersBeheer` aan. Hij probeert het op zijn iPhone, met een echte foto en met de camera.
+- [x] `makersBeheer` aan (13.30, met ja van Laurens op 24 december 2026).
+- [ ] Laurens probeert het op zijn iPhone, met een echte foto en met de camera.
 - [ ] Na ja van Laurens: `ontdekNieuw` aan. Migratie 33, die daarvoor nodig was, staat op het echte project.
 
 Goed om te weten:
