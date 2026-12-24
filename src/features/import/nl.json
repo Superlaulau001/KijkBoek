@@ -1,6 +1,10 @@
 {
   "kop": "Overstappen van Letterboxd",
   "uitleg": "Exporteer je gegevens op letterboxd.com (Settings, Data, Export your data) en kies hier het ZIP-bestand of de losse CSV-bestanden. Je kijkdatums, cijfers, reviews en kijklijst komen erin zoals ze op Letterboxd staan. Wat je in {app} al had ingevuld, blijft staan.",
+  "goud": "Vanaf {n} films krijg je een gouden stoel in al je groepen.",
+  "goudEerder": "Al eerder gedaan? Lees je bestand dan nog een keer in. Er komt niets dubbel in.",
+  "goudGelukt": "Je hebt nu een gouden stoel in al je groepen.",
+  "goudTeWeinig": { "one": "Voor een gouden stoel zijn {min} herkende films nodig. Dit was er 1.", "other": "Voor een gouden stoel zijn {min} herkende films nodig. Dit waren er {n}." },
   "knop": "Importeren uit Letterboxd",
   "titel": "Letterboxd importeren",
   "koppelen": "Films koppelen: {done} van {total}",
@@ -23,6 +27,7 @@
   "geenGegevens": "Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of diary.csv.",
   "mislukt": "Importeren is niet gelukt",
   "geimporteerd": { "one": "1 film uit Letterboxd geïmporteerd", "other": "{n} films uit Letterboxd geïmporteerd" },
+  "geimporteerdGoud": "{n} films geïmporteerd. Je hebt nu een gouden stoel.",
   "wachten": "Even geen verbinding. Ik probeer het opnieuw…",
   "pauzeTitel": "Import gepauzeerd",
   "pauze": "Er is even geen verbinding met de filmdatabase. Laat de app open: zodra die er weer is, gaat de import vanzelf verder.",
