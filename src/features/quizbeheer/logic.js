@@ -41,13 +41,14 @@ function neem(d) {
   if (s.beheer) s.beheer.weken = s.beheer.weken.map(q => (q.id === d.week.id ? d.week : q));
   for (const f of bijWeek) f(d);
 }
+/** Bij deze twee standen heeft het overzicht de hele week nodig: op welke dag de winnaar wil gaan, en of er nog iemand is die de kaartjes kan krijgen. */
+const moetHeel = q => ['ingevuld', 'voorbij'].includes(q.prijs?.stand) && s.heel.get(q.id)?.week.prijs?.stand !== q.prijs.stand;
 async function haal() {
   const van = wie, bij = stap, weg = Date.now(), r = await haalBeheer(); if (van !== account()) return;
   if (!r.ok) { s.fout = r.fout; return }
   klok.meet(r.beheer.nu, weg); if (bij !== stap) return haal();   // er veranderde intussen iets: dit kan nog van ervoor zijn
   Object.assign(s, { beheer: r.beheer, fout: null });
-  // op welke dag de winnaar wil gaan, staat alleen in de hele week: dan weet het overzicht vóór wanneer de kaartjes er moeten zijn
-  await Promise.all(r.beheer.weken.filter(q => q.prijs?.stand === 'ingevuld' && !s.heel.has(q.id)).map(q => laadWeek(q.id)));
+  await Promise.all(r.beheer.weken.filter(moetHeel).map(q => laadWeek(q.id)));
 }
 /** Moet het overzicht (weer eens) opgehaald worden? Ook na een fout wacht dat even, anders blijft het vragen. */
 export const isOud = () => { stand(); return !haalt && Date.now() - gevraagd > VERS };

@@ -20,7 +20,11 @@ async function kopieer(tekst) {
   try { await navigator.clipboard.writeText(tekst); feedback('gelukt'); toast(tk('prijs.gekopieerd')) } catch { feedback('fout'); toast(foutTekst('geen-kopie')) }
 }
 /** Een knop met 'Tik nogmaals', die daarna iets met de prijs doet. */
-const metZeker = (naam, werk) => () => { const d = topS(), p = prijsNu(d); if (!isTop('quizWeek') || d.bezig) return; if (!zeker(d, naam)) return keepTop(); doe(d, naam, () => werk(d, p)) };
+const metZeker = (naam, werk) => () => {
+  const d = topS(), p = prijsNu(d); if (!isTop('quizWeek') || d.bezig) return;
+  if (!zeker(d, naam)) return keepTop();
+  doe(d, naam, () => werk(d, p));
+};
 
 /** Weg uit het geheugen: de plaatjes die je koos. Ging je terug zonder te sturen, dan ruimen we ze op bij de volgende keer kiezen, of als alles dichtgaat. */
 const ruimOp = d => { d?.beelden?.forEach(sluitBeeld); if (d) d.beelden = [] };
@@ -29,8 +33,12 @@ onSheetClose(() => { ruimOp(laatst); laatst = null });
 
 /** Eerst de plaatjes in de bak, dan het bericht. Een plaatje houdt zijn pad: gaat er halverwege iets mis, dan begint 'nog eens' niet opnieuw. */
 async function stuurKaartjes(d, p) {
-  for (const b of d.beelden) { b.pad ||= nieuwPad(p.id, b.blob.type); if (!b.er) { const r = await stuurBeeld(b.pad, b.blob); if (r.fout) return r; b.er = true } }
-  const r = await stuur(p.id, '', d.beelden.map(b => b.pad)); if (r.ok) { ruimOp(d); d.andere = false } return r;
+  for (const b of d.beelden) {
+    b.pad ||= nieuwPad(p.id, b.blob.type); if (b.er) continue;
+    const r = await stuurBeeld(b.pad, b.blob); if (r.fout) return r; b.er = true;
+  }
+  const r = await stuur(p.id, '', d.beelden.map(b => b.pad)); if (r.ok) { ruimOp(d); d.andere = false }
+  return r;
 }
 
 registerActions({
@@ -52,14 +60,23 @@ registerAttrs({
 
 /** Een of meer gekozen schermafbeeldingen klaarmaken. Meer dan vier passen er niet. */
 async function kies(d, bestanden) {
-  if (d.openen || d.bezig) return; if (laatst !== d) ruimOp(laatst); laatst = d; d.beelden ||= []; Object.assign(d, { openen: true, fout: null }); delete d.zekerStuur; keepTop();
-  for (const f of bestanden.slice(0, MAX_BEELDEN - d.beelden.length)) {
-    try { d.beelden.push(await maakKaartje(f)) } catch (e) { console.warn('Kaartje openen mislukt:', e); feedback('fout'); Object.assign(d, { fout: ['geen-foto', 'te-groot'].includes(e.message) ? e.message : 'geen-foto', foutBij: 'openen' }) }
+  if (d.openen || d.bezig) return;
+  if (laatst !== d) ruimOp(laatst); laatst = d; d.beelden ||= [];
+  const plek = MAX_BEELDEN - d.beelden.length; Object.assign(d, { openen: true, fout: null }); delete d.zekerStuur; keepTop();
+  for (const f of bestanden.slice(0, plek)) {
+    try { d.beelden.push(await maakKaartje(f)) } catch (e) {
+      console.warn('Kaartje openen mislukt:', e); feedback('fout');
+      Object.assign(d, { fout: e.message === 'te-groot' ? 'te-groot' : 'geen-foto', foutBij: 'openen' });
+    }
   }
-  d.openen = false; if (bestanden.length > MAX_BEELDEN) toast(tk('prijs.hooguit', { n: MAX_BEELDEN })); teken(d);
+  d.openen = false; if (laatst !== d) return ruimOp(d);   // intussen is alles dichtgedaan
+  if (bestanden.length > plek) toast(tk('prijs.hooguit', { n: MAX_BEELDEN })); teken(d);
 }
 const paneel = $('#panel');
-paneel.addEventListener('change', e => { const d = topS(), el = e.target; if (d?.k !== 'quizWeek' || el.id !== 'qb-beeld' || !el.files?.length) return; const l = [...el.files]; el.value = ''; kies(d, l) });
+paneel.addEventListener('change', e => {
+  const d = topS(), el = e.target; if (d?.k !== 'quizWeek' || el.id !== 'qb-beeld' || !el.files?.length) return;
+  const gekozen = [...el.files]; el.value = ''; kies(d, gekozen);   // leeg, zodat je dezelfde nog eens kunt kiezen
+});
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target, id = el.dataset?.qbAntwoord; if (d?.k !== 'quizWeek' || !id) return;
   (d.tekst ||= {})[id] = el.value; el.style.height = ''; el.style.height = el.scrollHeight + 'px';

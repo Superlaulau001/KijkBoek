@@ -16,25 +16,37 @@ import { attr, foutRegel, kopDeel, laadt } from './delen.js';
 import { filmNaam, foutZin, tipZin } from './vraag-screen.js';
 
 const regels = (lijst, klas) => lijst.map(z => `<small class="${klas}">${z}</small>`).join('');
+const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).join('');
 
 // ---------- de lijst ----------
+/** Eén vraag: de vraag, het goede antwoord, en wat er niet aan klopt. */
 function rij(d, p, i) {
-  const s = standVan(p), v = p && schoon(p.v), mis = s === 'mis' ? fouten(v) : [], tip = s === 'leeg' ? [] : tips(v, filmsVan(d.id));
-  const goed = s === 'leeg' ? '' : v.antwoorden[v.goed - 1];
-  return `<button class="qbrij qbna${s === 'leeg' ? ' uit' : ''}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span><span class="qbwat">${s === 'leeg' ? tk('vragen.leeg') : `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>`}
-    ${goed ? `<small>${esc(goed)}</small>` : ''}${regels(mis.map(foutZin), 'qbmis')}${regels(tip.map(tipZin), 'qblet')}</span></button>`;
+  const knop = (klas, html) => `<button class="qbrij qbna${klas}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span>
+    <span class="qbwat">${html}</span></button>`;
+  if (standVan(p) === 'leeg') return knop(' uit', tk('vragen.leeg'));
+  const v = schoon(p.v), goed = v.antwoorden[v.goed - 1];
+  return knop('', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${esc(goed)}</small>` : ''}
+    ${regels(fouten(v).map(foutZin), 'qbmis')}${regels(tips(v, filmsVan(d.id)).map(tipZin), 'qblet')}`);
 }
 /** Bovenaan: hoeveel er nog moeten, of dat alles er staat. */
 function kopVan(d, q, leeg) {
-  const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v)), los = er.filter(p => standVan(p) === 'los').length;
-  const plak = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : ''}`;
-  if (los) return kopDeel({ kop: werkStand(d.id).fout ? tk('vragen.los', { n: los }) : tk('bewaren'), zin: werkStand(d.id).fout ? tk('vragen.opToestel') : '', knop: plak });
-  if (taak) { const { kop, zin } = taakKop({ q, ...taak }, nu()); return kopDeel({ kop, zin, knop: plak }) }
-  return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + plak });
+  const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, { fout } = werkStand(d.id);
+  const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
+  const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
+  if (los) return kopDeel({ kop: fout ? tk('vragen.los', { n: los }) : tk('bewaren'), zin: fout ? tk('vragen.opToestel') : '', knop });
+  if (taak) { const { kop, zin } = taakKop({ q, ...taak }, nu()); return kopDeel({ kop, zin, knop }) }
+  const n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v));
+  return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + knop });
 }
 /** Op een ander toestel staan andere vragen: kiezen welke blijven. */
-const anders = d => `<div class="notice"><p>${tk('vragen.anders')}</p>${foutRegel(d.fout)}<div class="acts">${button({ label: tk('vragen.houd'), act: 'qbHoud', variant: 'pri' })}
+const anders = d => `<div class="notice"><p>${tk('vragen.anders')}</p>${foutRegel(d.fout)}
+  <div class="acts">${button({ label: tk('vragen.houd'), act: 'qbHoud', variant: 'pri' })}
   ${button({ label: tk(d.zekerNieuw ? 'vragen.nieuwZeker' : 'vragen.nieuw'), act: 'qbNieuwste' })}</div></div>`;
+/** Bewaren lukte niet. In het laatste uur wil de server precies vijftien vragen: dan helpt opnieuw proberen niet. */
+function bewaarFout({ fout }) {
+  if (!fout) return ''; if (fout === 'te-weinig') return foutRegel(fout, () => tk('vragen.laatsteUur'));
+  return `${foutRegel(fout)}<div class="acts">${button({ label: tk('opnieuw'), act: 'qbBewaar' })}</div>`;
+}
 
 let speel = null;
 /** Plek voor het proefspelen: het speelscherm geeft hier een functie, dan komt de knop erbij. fn([{vraag, antwoorden, goed}]) opent het. */
@@ -47,10 +59,9 @@ export function drawVragen(d) {
   const q = weekVan(d.id), kop = { titel: tk('rij.vragen'), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const er = plekken(d.id), leeg = er.every(p => standVan(p) === 'leeg'), w = werkStand(d.id), over = lijstTips(er.flatMap((p, i) => (standVan(p) === 'leeg' ? [] : [{ nr: i + 1, ...schoon(p.v) }])));
-  const mis = w.fout && w.fout !== 'anders' ? `${foutRegel(w.fout, f => (f === 'te-weinig' ? tk('vragen.laatsteUur') : foutTekst(f)))}${w.fout === 'te-weinig' ? '' : `<div class="acts">${button({ label: tk('opnieuw'), act: 'qbBewaar' })}</div>`}` : '';
-  openScherm(kop, `${w.anders ? anders(d) : mis}${kopVan(d, q, leeg)}${over.map(f => `<p class="qblet">${tipZin(f)}</p>`).join('')}
-    ${leeg ? '' : `<div class="qblijst">${er.map((p, i) => rij(d, p, i)).join('')}</div>`}`, { smal: true });
+  const er = plekken(d.id), w = werkStand(d.id), vol = er.map((p, i) => (standVan(p) === 'leeg' ? null : { nr: i + 1, ...schoon(p.v) })).filter(Boolean);
+  const lijst = vol.length ? `<div class="qblijst">${er.map((p, i) => rij(d, p, i)).join('')}</div>` : '';
+  openScherm(kop, (w.anders ? anders(d) : bewaarFout(w)) + kopVan(d, q, !vol.length) + alineas(lijstTips(vol).map(tipZin), 'qblet') + lijst, { smal: true });
 }
 
 // ---------- plakken ----------
@@ -58,29 +69,40 @@ export function drawVragen(d) {
 const misVan = (v, mis) => [...mis.map(m => tk('gelezen.' + m.wat, { letter: m.letter, tekst: esc(m.tekst) })), ...fouten(v).map(foutZin)];
 /** 'Vraag 7: antwoord C is 46 tekens, er passen er 40' */
 const metNr = (v, zinnen) => `${tk('vraag.kop', { n: v.nr })}: ${lijstTekst(zinnen.map(z => z.charAt(0).toLowerCase() + z.slice(1)))}`;
-/** Eén gelezen vraag, zoals hij bewaard wordt. */
-function voorbeeld(v, films, mis) {
-  const f = misVan(v, mis), let_ = tips(v, films);
+/** Eén gelezen vraag, zoals hij bewaard wordt. zinnen = wat er niet aan klopt. */
+function voorbeeld(v, films, zinnen) {
   const over = [v.film || v.filmId ? filmNaam(v) : '', v.niveau ? tk('niveau.' + v.niveau).toLowerCase() : ''].filter(Boolean).join(', ');
-  return `<li><span class="qbnr">${v.nr}</span><div><b>${esc(v.vraag) || tk('vragen.zonder')}</b><ol class="qbantw">${v.antwoorden.map((a, i) => `<li${v.goed === i + 1 ? ' class="goed"' : ''}><i>${LETTERS[i]}</i>${esc(a)}</li>`).join('')}</ol>
-    ${over ? `<small>${over}</small>` : ''}${regels(f, 'qbmis')}${regels(let_.map(tipZin), 'qblet')}</div></li>`;
+  const antwoord = (a, i) => `<li${v.goed === i + 1 ? ' class="goed"' : ''}><i>${LETTERS[i]}</i>${esc(a)}</li>`;
+  return `<li><span class="qbnr">${v.nr}</span><div><b>${esc(v.vraag) || tk('vragen.zonder')}</b><ol class="qbantw">${v.antwoorden.map(antwoord).join('')}</ol>
+    ${over ? `<small>${over}</small>` : ''}${regels(zinnen, 'qbmis')}${regels(tips(v, films).map(tipZin), 'qblet')}</div></li>`;
 }
+/** Waar je nog naar moet kijken voordat je ze bewaart: overgeslagen nummers, te veel vragen, en wat pas opvalt als je ze naast elkaar legt. */
+const letOp = (g, plek) => [
+  g.mist.length ? tk('plak.mist', { n: g.mist.length, nrs: lijstTekst(g.mist.map(String)) }) : '',
+  plek.teVeel ? tk('plak.teVeel', { n: plek.teVeel }) : '', plek.geenPlek ? tk('plak.geenPlek') : '', ...lijstTips(g.vragen).map(tipZin)
+].filter(Boolean);
+/** Regels waar niets van te maken was. */
+const overDeel = over => (over.length ? `${sectieKop(tk('plak.over'))}<p class="small">${tk('plak.overUitleg')}</p>
+  ${alineas(over.slice(0, 20).map(esc), 'qbover')}` : '');
 /** Wat er van de tekst gemaakt is: eerst wat er niet klopt, met de knop, en daaronder elke vraag. */
 export function gelezenHtml(d) {
-  const g = d.gelezen, films = filmsVan(d.id); if (!g) return '';
-  if (!g.vragen.length) return `<p class="poort-fout" role="alert">${tk('plak.niets')}</p>`;
-  const plek = plaatsVoor(d.id, g), n = plek.rij.length, bij = g.vragen.map(v => g.mis.filter(m => m.nr === v.nr)), kapot = g.vragen.map((v, i) => [v, misVan(v, bij[i])]).filter(([, z]) => z.length);
-  const let_ = [...(g.mist.length ? [tk('plak.mist', { n: g.mist.length, nrs: lijstTekst(g.mist.map(String)) })] : []), ...(plek.teVeel ? [tk('plak.teVeel', { n: plek.teVeel })] : []), ...(plek.geenPlek ? [tk('plak.geenPlek')] : []), ...lijstTips(g.vragen).map(tipZin)];
-  const zeker = d.zekerPlak && plek.vervangt.length, knop = button({ label: d.bezig ? tk('bezig') : zeker ? tk('plak.zeker', { n: plek.vervangt.length }) : tk('plak.bewaar', { n }), act: 'qbNeemOver', variant: 'pri' });
-  return `${kopDeel({ kop: tk('plak.gelezen', { n: g.vragen.length }), zin: kapot.length ? tk('plak.kapot', { n: kapot.length }) : g.vragen.length === VRAGEN ? tk('plak.goed') : '' })}${kapot.map(([v, z]) => `<p class="qbmis">${metNr(v, z)}</p>`).join('')}${let_.map(z => `<p class="qblet">${z}</p>`).join('')}
-    ${n ? `<div class="acts">${knop}</div>` : ''}<ol class="qbvb">${g.vragen.map((v, i) => voorbeeld(v, films, bij[i])).join('')}</ol>
-    ${g.over.length ? `${sectieKop(tk('plak.over'))}<p class="small">${tk('plak.overUitleg')}</p>${g.over.slice(0, 20).map(r => `<p class="qbover">${esc(r)}</p>`).join('')}` : ''}`;
+  const g = d.gelezen; if (!g) return ''; if (!g.vragen.length) return `<p class="poort-fout" role="alert">${tk('plak.niets')}</p>`;
+  const plek = plaatsVoor(d.id, g), n = plek.rij.length, vervangt = d.zekerPlak ? plek.vervangt.length : 0, films = filmsVan(d.id);
+  const lijst = g.vragen.map(v => [v, misVan(v, g.mis.filter(m => m.nr === v.nr))]), kapot = lijst.filter(([, zinnen]) => zinnen.length);
+  const zin = kapot.length ? tk('plak.kapot', { n: kapot.length }) : g.vragen.length === VRAGEN ? tk('plak.goed') : '';
+  const label = d.bezig ? tk('bezig') : vervangt ? tk('plak.zeker', { n: vervangt }) : tk('plak.bewaar', { n });
+  return `${kopDeel({ kop: tk('plak.gelezen', { n: g.vragen.length }), zin })}${alineas(kapot.map(([v, zinnen]) => metNr(v, zinnen)), 'qbmis')}
+    ${alineas(letOp(g, plek), 'qblet')}${n ? `<div class="acts">${button({ label, act: 'qbNeemOver', variant: 'pri' })}</div>` : ''}
+    <ol class="qbvb">${lijst.map(([v, zinnen]) => voorbeeld(v, films, zinnen)).join('')}</ol>${overDeel(g.over)}`;
 }
 export const zetGelezen = d => { const el = $('#qb-gelezen'); if (el) el.innerHTML = gelezenHtml(d) };
 /** Venster 'qbPlak'. desc: {id, tekst, gelezen (plakken.js, met films erbij), dicht: het tekstvak is ingeklapt, bezig, fout}. */
 export function drawPlak(d) {
-  const q = weekVan(d.id), kop = { titel: tk('plak.knop'), onder: q ? genreKop(q) : '' }; if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
+  const q = weekVan(d.id), kop = { titel: tk('plak.knop'), onder: q ? genreKop(q) : '' };
+  if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const vak = d.dicht ? '' : `<p class="small">${tk('plak.uitleg')}</p><textarea class="field qbplak" id="qb-tekst" rows="${d.gelezen?.vragen.length ? 10 : 12}" aria-label="${tk('plak.vak')}" placeholder="${tk('plak.voorbeeld')}" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(d.tekst || '')}</textarea>`;
-  openScherm(kop, `${vak}${foutRegel(d.fout)}<div id="qb-gelezen">${gelezenHtml(d)}</div>${d.dicht ? `<div class="acts">${button({ label: tk('plak.tekst'), act: 'qbTekst' })}</div>` : ''}`, { smal: true });
+  const vak = `<p class="small">${tk('plak.uitleg')}</p><textarea class="field qbplak" id="qb-tekst" rows="${d.gelezen?.vragen.length ? 10 : 12}"
+    aria-label="${tk('plak.vak')}" placeholder="${tk('plak.voorbeeld')}" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(d.tekst || '')}</textarea>`;
+  const open = `<div class="acts">${button({ label: tk('plak.tekst'), act: 'qbTekst' })}</div>`;
+  openScherm(kop, `${d.dicht ? '' : vak}${foutRegel(d.fout)}<div id="qb-gelezen">${gelezenHtml(d)}</div>${d.dicht ? open : ''}`, { smal: true });
 }

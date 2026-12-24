@@ -16,7 +16,11 @@ export function openWeek(k, id, meer = {}) { show({ k, id, ...meer }); return la
 const id2 = waarde => { const i = waarde.indexOf('/'); return [waarde.slice(0, i), waarde.slice(i + 1)] };
 
 registerActions({
-  qbAf() { const d = topS(); if (!isTop('quizWeek') || d.bezig) return; if (!zeker(d, 'zekerAf')) return keepTop(); doe(d, 'zekerAf', () => zegAf(d.id)) },
+  qbAf() {
+    const d = topS(); if (!isTop('quizWeek') || d.bezig) return;
+    if (!zeker(d, 'zekerAf')) return keepTop();
+    doe(d, 'zekerAf', () => zegAf(d.id));
+  },
   qbDoor() { const d = topS(); if (isTop('quizWeek')) doe(d, 'door', () => zegAf(d.id, false), tk('terug.klaar')) },
   qbVerzet() {
     const d = topS(), q = weekVan(d.id); if (!isTop('qbTijd') || d.bezig || !q) return;
@@ -25,9 +29,13 @@ registerActions({
     if (mis && mis !== 'zelfde') return feedback('fout');   // waarom niet staat er al
     if (!zeker(d, 'zekerTijd', startOp)) return keepTop();
     // een afgezegde week gaat daarna meteen weer door
-    doe(d, 'zekerTijd', async () => { const r = mis ? { ok: true } : await verzet(d.id, tijdenBij(q, startOp, alle)); return r.ok && weer ? zegAf(d.id, false) : r }, () => back());
+    doe(d, 'zekerTijd', async () => {
+      const r = mis ? { ok: true } : await verzet(d.id, tijdenBij(q, startOp, alle)); return r.ok && weer ? zegAf(d.id, false) : r;
+    }, () => back());
   },
-  qbSchrap() { const d = topS(), v = isTop('qbNakijk') && heleWeek(d.id)?.vragen.find(x => x.nr === d.nr); if (v) doe(d, 'schrap', () => schrap(d.id, d.nr, !v.geschrapt)) },
+  qbSchrap() {
+    const d = topS(), v = isTop('qbNakijk') && heleWeek(d.id)?.vragen.find(x => x.nr === d.nr); if (v) doe(d, 'schrap', () => schrap(d.id, d.nr, !v.geschrapt));
+  },
   qbUitsluiten() {
     const d = topS(); if (!isTop('qbSpeler') || d.bezig) return;
     if (!d.uit) { d.uit = true; keepTop(); return $('#qb-reden')?.focus() }

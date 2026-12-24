@@ -52,7 +52,8 @@ export function quizWereld(dag, tijd, { films = 6, vragen = 15, aantal = 23, spe
   if (vorige === 'gestuurd') { const p = s.huidige(w1); s.klok('2027-01-15', '10:30'); s.bak[p.id + '/1.png'] = { bytes: 1, body: null }; p.beelden = [p.id + '/1.png']; s.rpc('quiz_stuur', { prijs: p.id, tekst: '', beelden: p.beelden }) }
   s.deze = s.week('2027-01-18', { genre: 'mysterie', films: WEEKFILMS.slice(0, films).map(filmNr), vragen: VRAGEN.slice(0, vragen), ...week });
   const speeltAl = ams(dag, tijd) > s.deze.start_op + 225_000;
-  s.week('2027-01-25', { genre: 'komedie', films: [filmNr('Tante Tornado'), filmNr('De kaasdief')] }); s.week('2027-02-01', { genre: 'horror' }); s.week('2027-02-08', { genre: 'drama', afgezegd_om: 'overslaan' }); s.week('2027-02-15', { genre: 'western' });
+  s.week('2027-01-25', { genre: 'komedie', films: [filmNr('Tante Tornado'), filmNr('De kaasdief')] }); s.week('2027-02-01', { genre: 'horror' });
+  s.week('2027-02-08', { genre: 'drama', afgezegd_om: 'overslaan' }); s.week('2027-02-15', { genre: 'western' });
   if (ams(dag, tijd) > s.deze.open_op) s.erbij(s.deze, mensen(aantal, speel && speeltAl));
   s.klok(dag, tijd); s.log.length = 0; return s;
 }

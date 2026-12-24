@@ -9,14 +9,17 @@ export const MAX_PUNTEN = 16_000_000;
 const KWALITEIT = [.95, .88, .75];
 const alsBlob = (c, soort, k) => new Promise(klaar => c.toBlob(klaar, soort, k));
 /** De maat waarop we hem bewaren: zijn eigen maat, of net iets kleiner als hij niet op een canvas past. */
-export function maatVan(b, h) { const deel = Math.min(1, Math.sqrt(MAX_PUNTEN / (b * h))); return { b: Math.max(1, Math.floor(b * deel)), h: Math.max(1, Math.floor(h * deel)) } }
+export function maatVan(b, h) {
+  const deel = Math.min(1, Math.sqrt(MAX_PUNTEN / (b * h))), op = n => Math.max(1, Math.floor(n * deel)); return { b: op(b), h: op(h) };
+}
 
 /** bestand → {blob, url, b, h}. Gooit een fout met de sleutel 'geen-foto' of 'te-groot'. Klaar ermee: sluitBeeld. */
 export async function maakKaartje(bestand) {
   let beeld; try { beeld = await openBeeld(bestand) } catch { throw new Error('geen-foto') }
   const maat = maatVan(beeld.b, beeld.h), c = document.createElement('canvas'); c.width = maat.b; c.height = maat.h;
   try {
-    const x = c.getContext('2d'); x.fillStyle = 'white'; x.fillRect(0, 0, maat.b, maat.h); x.imageSmoothingQuality = 'high'; x.drawImage(beeld.img, 0, 0, maat.b, maat.h);
+    const x = c.getContext('2d'); x.fillStyle = 'white'; x.fillRect(0, 0, maat.b, maat.h);
+    x.imageSmoothingQuality = 'high'; x.drawImage(beeld.img, 0, 0, maat.b, maat.h);
     // een schermafbeelding is een png en blijft dat: scherpe randen. Een foto, of een png die niet past, wordt jpg.
     let blob = bestand.type === 'image/png' ? await alsBlob(c, 'image/png') : null;
     for (const k of KWALITEIT) if (!blob || blob.size > MAX_BYTES) blob = await alsBlob(c, 'image/jpeg', k);
@@ -32,7 +35,10 @@ export const opPlaatje = fn => { nieuws = fn };
 export function plaatje(pad) {
   if (!plaatjes.has(pad)) {
     plaatjes.set(pad, '');
-    haalKaartje(pad).then(r => { if (!plaatjes.has(pad)) return; if (r.ok) { plaatjes.set(pad, URL.createObjectURL(r.blob)); nieuws() } else plaatjes.delete(pad) });
+    haalKaartje(pad).then(r => {
+      if (!plaatjes.has(pad)) return;   // intussen uitgelogd
+      if (r.ok) { plaatjes.set(pad, URL.createObjectURL(r.blob)); nieuws() } else plaatjes.delete(pad);
+    });
   }
   return plaatjes.get(pad);
 }

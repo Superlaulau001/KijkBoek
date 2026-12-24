@@ -3,7 +3,7 @@
   "dag": { "vandaag": "vandaag", "morgen": "morgen", "gisteren": "gisteren", "om": "{d} om {k}", "tot": "{d} {k}" },
   "nlTijd": "Alle tijden hier zijn Nederlandse tijd.",
   "week": { "deze": "Deze week", "volgende": "Volgende week", "vorige": "Vorige week", "van": "Week van {dag}" },
-  "blok": { "voor": "Nog te doen: {wat}, vóór {tot}", "laat": "Nog te doen: {wat}. Dat had {tot} klaar moeten zijn.", "dag": "Nog te doen: {wat}. De winnaar koos {tot}.", "nu": "Nog te doen: {wat}", "klaar": "Alles staat klaar.", "uit": "De quiz staat uit." },
+  "blok": { "voor": "Nog te doen: {wat}, vóór {tot}", "laat": "Nog te doen: {wat}. Dat had {tot} klaar moeten zijn.", "dag": "Nog te doen: {wat}. De winnaar wilde {tot} gaan.", "nu": "Nog te doen: {wat}", "klaar": "Alles staat klaar.", "uit": "De quiz staat uit." },
   "taak": { "films": "de films kiezen", "vragen": "de vragen klaarzetten", "nakijken": "de quiz nakijken", "antwoorden": "de winnaar antwoorden", "doorgeven": "de kaartjes doorgeven", "kopen": "de kaartjes kopen" },
   "doe": {
     "films": { "kop": "Kies de films", "nog": { "one": "Kies nog 1 film", "other": "Kies nog {n} films" }, "onder": "Vijf tot acht, vóór {tot}. Dan zien de spelers ze.", "laat": "Ze hadden er {tot} moeten staan. De spelers wachten erop.", "knop": "Films kiezen" },
@@ -11,7 +11,7 @@
     "nakijken": { "kop": "Kijk de quiz na", "onder": "Dat kan tot {tot}. Dan staat de uitslag vast.", "knop": "Nakijken" },
     "antwoorden": { "kop": "{naam} schreef je", "knop": "Lees het bericht" },
     "doorgeven": { "kop": "De kaartjes kunnen naar de volgende", "stil": "{naam} reageerde niet op tijd.", "eruit": "{naam} doet niet meer mee.", "knop": "Bekijk" },
-    "kopen": { "kop": "Koop de kaartjes", "onder": "Vóór {tot}. Dan wil {wie} naar de film.", "laat": "{naam} koos {tot}. Vraag of een andere dag ook goed is.", "knop": "Bekijk de keuze" }
+    "kopen": { "kop": "Koop de kaartjes", "onder": "Vóór {tot}. Dan wil {wie} naar de film.", "laat": "{naam} wilde {tot} gaan. Vraag of een andere dag ook goed is.", "knop": "Bekijk de keuze" }
   },
   "stand": {
     "uit": "De quiz staat uit", "klaar": "Alles staat klaar", "nakijken": "Nakijken kan {dag} vanaf {klok}.", "bezig": "De quiz is bezig", "straks": "Vanaf {klok} kun je hem nakijken.", "gespeeld": "De quiz is gespeeld", "uitslag": "De uitslag komt {wanneer}.",
@@ -21,7 +21,7 @@
   "reden": { "te-weinig": "Er waren te weinig aanmeldingen.", "geen-vragen": "De 15 vragen stonden niet op tijd klaar.", "zelf": "Je hebt hem afgezegd.", "overslaan": "Je slaat deze week over." },
   "kort": {
     "overgeslagen": "Overgeslagen", "afgezegd": "Ging niet door", "klaar": "Klaar", "niets": "Nog niets", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 vraag", "other": "{n} vragen" },
-    "gespeeld": "Gespeeld", "wacht": "Wacht op de winnaar", "kopen": "Kaartjes kopen", "gestuurd": "Kaartjes verstuurd", "stil": "Winnaar reageerde niet", "geenWinnaar": "Geen winnaar"
+    "gespeeld": "Gespeeld", "wacht": "Wacht op de winnaar", "kopen": "Kaartjes kopen", "door": "Kaartjes doorgeven", "gestuurd": "Kaartjes verstuurd", "stil": "Winnaar reageerde niet", "geenWinnaar": "Geen winnaar"
   },
   "rij": {
     "genre": "Genre", "films": "Films", "vragen": "Vragen", "mensen": "Aanmeldingen", "spelers": "Spelers", "quiz": "De quiz", "uitslag": "Uitslag", "kaartjes": "Kaartjes", "van": "{n} van {max}",
@@ -41,11 +41,11 @@
     "dan": "De uitslag komt dan {uitslag}, en de groep gaat {dicht} dicht.", "merken": "De spelers krijgen geen bericht. In de app staat meteen de nieuwe tijd.", "opnieuw": "De quiz was al begonnen: alle antwoorden gaan weg en iedereen begint opnieuw. De spelers krijgen geen bericht.",
     "mis": { "voorbij": "Dat moment is al geweest.", "dicht": "Dan kan iedereen zich nog aanmelden. Kies een moment na {tot}.", "films": "Dan weten de spelers de films nog niet. Kies een moment na {tot}.", "vragen": "Een uur vóór de start moeten de 15 vragen klaarstaan. Kies een later moment, of zet ze eerst klaar.", "botst": "Dan zit de {week} in de weg. Er kan maar één quiz tegelijk open zijn." }
   },
-  "voorlopig": "Voorlopige stand", "punten": "punten", "hadGoed": "had hem goed", "alleSpelers": "Toon alle {n} spelers", "mensen": { "one": "1 aanmelding", "other": "{n} aanmeldingen" },
+  "voorlopig": "Voorlopige stand", "punten": "punten", "hadGoed": "had hem goed", "alleSpelers": "Toon alle {n} spelers", "mensen": { "one": "1 aanmelding", "other": "{n} aanmeldingen" }, "spelers": { "one": "1 speler", "other": "{n} spelers" },
   "speler": {
     "uit": "Uitgesloten", "geschorst": "Geschorst, doet niet mee", "niet": "Speelde niet mee", "goed": "{n} goed in {s} seconden", "weg": { "one": "1 keer uit de app", "other": "{n} keer uit de app" }, "wegna": "Een maand na de quiz zijn alle namen gewist.",
     "plek": "Plek", "goedKop": "Goed", "tijd": "Tijd", "sec": "{s} seconden", "wegKop": "Uit de app", "keer": "{n} keer", "waarom": "Waarom?", "voorbeeld": "Bijvoorbeeld: je speelde met twee accounts.", "leest": "{naam} krijgt dit te lezen.",
-    "uitsluiten": "Uitsluiten", "sluit": "Sluit {naam} uit", "terug": "Toch weer laten meedoen", "reden": "Uitgesloten, met deze reden:", "winnaar": "{naam} heeft gewonnen. Daarna kunnen de kaartjes naar de volgende.", "nietTerug": "Terug kan niet meer: de uitslag staat vast.", "leeg": "Schrijf eerst waarom.", "weg0": "Deze speler doet niet meer mee."
+    "uitsluiten": "Uitsluiten", "sluit": "Sluit {naam} uit", "terug": "Toch weer laten meedoen", "reden": "Uitgesloten, met deze reden:", "winnaar": "{naam} heeft gewonnen. Daarna kunnen de kaartjes naar de volgende.", "nietTerug": "Terug kan niet meer: de uitslag staat vast.", "leeg": "Schrijf eerst waarom.", "geen": "Er heeft zich nog niemand opgegeven.", "weg0": "Deze speler doet niet meer mee."
   },
   "vraag": {
     "kop": "Vraag {n}", "vraag": "Vraag", "antwoorden": "Antwoorden", "antwoord": "Antwoord {letter}", "goedIs": "Antwoord {letter} is het goede", "tik": "Tik op de letter van het goede antwoord. Elke speler ziet een eigen volgorde.", "isGoed": "Dit is het goede antwoord.",
@@ -81,7 +81,7 @@
   "prijs": {
     "kop": "De keuze", "alles": "Kopieer alles", "film": "Film", "film2": "Als dat niet lukt", "filmNr": "Film {nr} op TMDB", "bioscoop": "Bioscoop", "dag": "Dag", "deel": "Wanneer", "kopieer": "Kopieer", "gekopieerd": "Gekopieerd",
     "kaartjes": "Kaartjes sturen", "kiesUitleg": "Maak een schermafbeelding van elk kaartje, met de hele code erop.", "vervangt": "Nieuwe kaartjes komen in de plaats van de vorige.", "kies": "Kies schermafbeeldingen", "nogEen": "Kies er nog een", "hooguit": "Er passen er {n} in één bericht", "beeld": "Kaartje {n}", "beeldWeg": "Haal kaartje {n} weg",
-    "stuur": { "one": "Stuur 1 kaartje", "other": "Stuur {n} kaartjes" }, "stuurZeker": "Tik nogmaals om te sturen", "stuurUitleg": "{naam} krijgt ze meteen in het gesprek, en een mail.", "verstuurd": "Verstuurd", "andere": "Andere kaartjes sturen",
+    "stuur": { "one": "Stuur 1 kaartje", "other": "Stuur {n} kaartjes" }, "stuurZeker": "Tik nogmaals om te sturen", "stuurUitleg": "{naam} krijgt ze meteen in het gesprek, en een mail.", "verstuurd": "Verstuurd", "andere": "Andere kaartjes sturen", "toch": "Toch kaartjes sturen",
     "gesprek": "Gesprek met {naam}", "schrijf": "Schrijf als Fillem", "eerder": "Eerder: {naam}", "heropen": "Laat opnieuw invullen", "heropenZeker": "Tik nogmaals om het open te zetten", "heropenUitleg": "{naam} kan dan alles opnieuw kiezen, maar krijgt daar geen bericht van. Schrijf zelf waarom.",
     "door": "Geef ze aan {naam}", "doorZeker": "Tik nogmaals om ze door te geven", "doorUitleg": "{naam} staat op plek {plek} en krijgt meteen bericht. Terugdraaien kan niet.", "niemand": "Er is niemand meer om de kaartjes aan te geven."
   },

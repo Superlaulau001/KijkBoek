@@ -19,24 +19,28 @@ export const foutZin = f => tk('mis.' + f.wat, f);
 export const tipZin = f => tk('tip.' + f.wat, { ...f, film: f.film || f.filmId ? filmNaam(f) : '' });
 /** De bron van een vraag: een link als het er een is, en anders de tekst. */
 export function bronLink(bron) {
-  if (!bron) return '';
-  return /^https?:\/\/\S+$/i.test(bron) ? `<a class="linkbtn" href="${esc(bron)}" target="_blank" rel="noopener">${tk('vraag.open')}</a>` : `<p class="small">${tk('vraag.bronIs', { bron: esc(bron) })}</p>`;
+  if (!bron) return ''; if (!/^https?:\/\/\S+$/i.test(bron)) return `<p class="small">${tk('vraag.bronIs', { bron: esc(bron) })}</p>`;
+  return `<a class="linkbtn" href="${esc(bron)}" target="_blank" rel="noopener">${tk('vraag.open')}</a>`;
 }
 
-// ---------- bewerken ----------
+// ---------- wat eronder staat ----------
 /** Een teller, pas als het krap wordt: 'nog 6', of '6 te veel'. */
 const KRAP = { vraag: 25, antwoord: 10 };
 function teller(tekst, soort) {
-  const over = MAX[soort] - lengte(net(tekst)); return over < 0 ? { tekst: tk('teVeel', { n: -over }), mis: true } : over <= KRAP[soort] ? { tekst: tk('nog', { n: over }) } : { tekst: '' };
+  const over = MAX[soort] - lengte(net(tekst)); if (over < 0) return { tekst: tk('teVeel', { n: -over }), mis: true };
+  return { tekst: over <= KRAP[soort] ? tk('nog', { n: over }) : '', mis: false };
 }
-const regels = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).join('');
-const BIJ_VRAAG = new Set(['vraagLeeg', 'vraagLang']), BIJ_BRON = new Set(['bronLang', 'geenBron']), BIJ_FILM = new Set(['andereFilm', 'geenFilm']);
-/** Wat er onder elk veld staat. Een lege vraag is nog niet fout: dan staat er niets. */
+/** Onder welk veld een melding hoort. Wat er niet bij staat, gaat over de antwoorden. */
+const HOORT_BIJ = {
+  vraagLeeg: 'vraag', vraagLang: 'vraag', bronLang: 'bron', geenBron: 'bron', andereFilm: 'film', geenFilm: 'film', geenNiveau: 'niveau'
+};
+/** Wat er onder elk veld staat: eerst wat er niet klopt, dan waar je nog eens naar moet kijken. Een lege vraag is nog niet fout: dan staat er niets. */
 function meldingen(d) {
-  const p = plekken(d.id)[d.i], v = schoon(vraagOp(d.id, d.i)), leeg = standVan(p) === 'leeg', mis = leeg ? [] : fouten(v), tip = leeg ? [] : tips(v, filmsVan(d.id));
-  const deel = (hoort, f = mis.filter(hoort), w = tip.filter(hoort)) => regels(f.map(foutZin), 'qbmis') + regels(w.map(tipZin), 'qblet');
-  const vast = [BIJ_VRAAG, BIJ_BRON, BIJ_FILM], in_ = soort => f => soort.has(f.wat);
-  return { vraag: deel(in_(BIJ_VRAAG)), bron: deel(in_(BIJ_BRON)), film: deel(in_(BIJ_FILM)), antwoord: deel(f => !vast.some(s => s.has(f.wat)) && f.wat !== 'geenNiveau'), niveau: deel(f => f.wat === 'geenNiveau') };
+  const uit = { vraag: '', antwoord: '', film: '', niveau: '', bron: '' }, v = schoon(vraagOp(d.id, d.i));
+  if (standVan(plekken(d.id)[d.i]) === 'leeg') return uit;
+  const zet = (f, klas, zin) => { uit[HOORT_BIJ[f.wat] || 'antwoord'] += `<p class="${klas}">${zin(f)}</p>` };
+  fouten(v).forEach(f => zet(f, 'qbmis', foutZin)); tips(v, filmsVan(d.id)).forEach(f => zet(f, 'qblet', tipZin));
+  return uit;
 }
 /** Is het bewaard? Een vraag die niet klopt, blijft op dit toestel staan. */
 function bewaarStand(d) {
@@ -47,33 +51,51 @@ function bewaarStand(d) {
 /** Na elke letter: alleen de tellers en de meldingen, want het veld waar je in typt blijft staan. */
 export function zetMeldingen(d) {
   const v = vraagOp(d.id, d.i), zet = (id, html) => { const el = $('#' + id); if (el && el.innerHTML !== html) el.innerHTML = html };
-  const tel = (id, tekst, soort) => { const el = $('#' + id), t = teller(tekst, soort); if (el) { el.textContent = t.tekst; el.classList.toggle('mis', !!t.mis) } };
-  tel('qb-n-vraag', v.vraag, 'vraag'); v.antwoorden.forEach((a, i) => tel('qb-n-a' + i, a, 'antwoord'));
+  const tel = (id, tekst, soort) => {
+    const el = $('#qb-n-' + id), t = teller(tekst, soort); if (el) { el.textContent = t.tekst; el.classList.toggle('mis', t.mis) }
+  };
+  tel('vraag', v.vraag, 'vraag'); v.antwoorden.forEach((a, i) => tel('a' + i, a, 'antwoord'));
   for (const [k, html] of Object.entries(meldingen(d))) zet('qb-m-' + k, html);
   zet('qb-staat', bewaarStand(d)); zet('qb-open', bronLink(net(v.bron)));
 }
-const tel = (id, tekst, soort) => { const t = teller(tekst, soort); return `<span class="qbtel${t.mis ? ' mis' : ''}" id="qb-n-${id}">${t.tekst}</span>` };
-const antwoordVeld = (v, i) => `<div class="qbant"><button class="qbletter${v.goed === i + 1 ? ' on' : ''}" data-qb-goed="${i + 1}" aria-pressed="${v.goed === i + 1}" aria-label="${tk('vraag.goedIs', { letter: LETTERS[i] })}">${v.goed === i + 1 ? svg('check', 3) : LETTERS[i]}</button>
-  <input class="field" id="qb-a${i}" data-veld="a${i}" value="${esc(v.antwoorden[i])}" aria-label="${tk('vraag.antwoord', { letter: LETTERS[i] })}" autocomplete="off" enterkeyhint="${i < 3 ? 'next' : 'done'}">${tel('a' + i, v.antwoorden[i], 'antwoord')}</div>`;
-function filmVeld(d, v) {
-  const films = filmsVan(d.id), vreemd = v.filmId ? !films.includes(v.filmId) : !!v.film, opties = films.map(id => [id, titelVan(id) || tk('deFilm')]);
-  return `<label class="lab" for="qb-film">${tk('vraag.film')}</label><span class="qbkies breed"><select class="field" id="qb-film"><option value="">${tk('vraag.geenFilm')}</option>${vreemd ? `<option value="anders" selected>${filmNaam(v)}</option>` : ''}
-    ${opties.map(([id, titel]) => `<option value="${id}"${id === v.filmId ? ' selected' : ''}>${esc(titel)}</option>`).join('')}</select>${svg('down', 2)}</span>`;
+
+// ---------- het venster ----------
+const telVak = (id, tekst, soort) => { const t = teller(tekst, soort); return `<span class="qbtel${t.mis ? ' mis' : ''}" id="qb-n-${id}">${t.tekst}</span>` };
+/** Een antwoord, met links zijn letter: tik erop, en dit is het goede. */
+function antwoordVeld(v, i) {
+  const goed = v.goed === i + 1, letter = LETTERS[i], tekst = v.antwoorden[i];
+  return `<div class="qbant"><button class="qbletter${goed ? ' on' : ''}" data-qb-goed="${i + 1}" aria-pressed="${goed}"
+      aria-label="${tk('vraag.goedIs', { letter })}">${goed ? svg('check', 3) : letter}</button>
+    <input class="field" id="qb-a${i}" data-veld="a${i}" value="${esc(tekst)}" aria-label="${tk('vraag.antwoord', { letter })}" autocomplete="off"
+      enterkeyhint="${i < 3 ? 'next' : 'done'}">${telVak('a' + i, tekst, 'antwoord')}</div>`;
 }
+/** De films van deze week. Hoort de vraag bij een andere film, dan staat die er ook bij, zodat je ziet wat er nu gekozen is. */
+function filmVeld(d, v) {
+  const films = filmsVan(d.id), vreemd = v.filmId ? !films.includes(v.filmId) : !!v.film;
+  const opties = films.map(id => `<option value="${id}"${id === v.filmId ? ' selected' : ''}>${esc(titelVan(id) || tk('deFilm'))}</option>`).join('');
+  return `<label class="lab" for="qb-film">${tk('vraag.film')}</label><span class="qbkies breed"><select class="field" id="qb-film">
+    <option value="">${tk('vraag.geenFilm')}</option>${vreemd ? `<option value="anders" selected>${filmNaam(v)}</option>` : ''}${opties}</select>${svg('down', 2)}</span>`;
+}
+const niveauKnop = v => n => `<button data-qb-niveau="${n}" class="${v.niveau === n ? 'on' : ''}" aria-pressed="${v.niveau === n}">${tk('niveau.' + n)}</button>`;
+/** Naar de vraag ervoor of erna. */
+const wijs = (naar, label) => `<button class="btn" data-qb-naar="${naar}"${naar < 0 || naar >= VRAGEN ? ' aria-disabled="true"' : ''}>${label}</button>`;
 /** Venster 'qbVraag'. desc: {id: de week, i: de plek (0–14), bezig, fout}. */
 export function drawVraag(d) {
   const q = weekVan(d.id), kop = { titel: tk('vraag.kop', { n: d.i + 1 }), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const v = vraagOp(d.id, d.i), m = meldingen(d), wijs = (waar, label, uit) => `<button class="btn" data-qb-naar="${waar}"${uit ? ' aria-disabled="true"' : ''}>${label}</button>`;
-  openScherm(kop, `<div class="qbform"><label class="lab" for="qb-vraag">${tk('vraag.vraag')}${tel('vraag', v.vraag, 'vraag')}</label>
-    <textarea class="field" id="qb-vraag" data-veld="vraag" rows="3">${esc(v.vraag)}</textarea><div id="qb-m-vraag">${m.vraag}</div>
-    <div role="group" aria-labelledby="qb-antw"><p class="lab" id="qb-antw">${tk('vraag.antwoorden')}</p>${v.antwoorden.map((_, i) => antwoordVeld(v, i)).join('')}<p class="small">${tk('vraag.tik')}</p></div><div id="qb-m-antwoord">${m.antwoord}</div>
-    ${filmVeld(d, v)}<div id="qb-m-film">${m.film}</div>
-    <p class="lab" id="qb-niv">${tk('vraag.niveau')}</p><div class="seg qbniveau" role="group" aria-labelledby="qb-niv">${Object.keys(NIVEAUS).map(n => `<button data-qb-niveau="${n}" class="${v.niveau === n ? 'on' : ''}" aria-pressed="${v.niveau === n}">${tk('niveau.' + n)}</button>`).join('')}</div><div id="qb-m-niveau">${m.niveau}</div>
-    <label class="lab" for="qb-bron">${tk('vraag.bron')}</label><input class="field" id="qb-bron" data-veld="bron" value="${esc(v.bron)}" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done">
-    <div id="qb-m-bron">${m.bron}</div><div id="qb-open">${bronLink(net(v.bron))}</div></div>
+  const v = vraagOp(d.id, d.i), leeg = standVan(plekken(d.id)[d.i]) === 'leeg', m = meldingen(d), onder = naam => `<div id="qb-m-${naam}">${m[naam]}</div>`;
+  const weg = leeg ? '' : zekerKnop(d, 'zekerWeg', { act: 'qbVraagWeg', label: tk('vraag.weg'), zeker: tk('vraag.wegZeker'), variant: 'ghost' });
+  openScherm(kop, `<div class="qbform"><label class="lab" for="qb-vraag">${tk('vraag.vraag')}${telVak('vraag', v.vraag, 'vraag')}</label>
+    <textarea class="field" id="qb-vraag" data-veld="vraag" rows="3">${esc(v.vraag)}</textarea>${onder('vraag')}
+    <div role="group" aria-labelledby="qb-antw"><p class="lab" id="qb-antw">${tk('vraag.antwoorden')}</p>${v.antwoorden.map((_, i) => antwoordVeld(v, i)).join('')}
+      <p class="small">${tk('vraag.tik')}</p></div>${onder('antwoord')}
+    ${filmVeld(d, v)}${onder('film')}
+    <p class="lab" id="qb-niv">${tk('vraag.niveau')}</p>
+    <div class="seg qbniveau" role="group" aria-labelledby="qb-niv">${Object.keys(NIVEAUS).map(niveauKnop(v)).join('')}</div>${onder('niveau')}
+    <label class="lab" for="qb-bron">${tk('vraag.bron')}</label>
+    <input class="field" id="qb-bron" data-veld="bron" value="${esc(v.bron)}" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"
+      autocomplete="off" enterkeyhint="done">${onder('bron')}<div id="qb-open">${bronLink(net(v.bron))}</div></div>
     <p class="small qbstaat" id="qb-staat" role="status">${bewaarStand(d)}</p>
-    <div class="qbnaast">${wijs(d.i - 1, tk('vraag.vorige'), !d.i)}${wijs(d.i + 1, tk('vraag.volgende'), d.i === VRAGEN - 1)}</div>
-    <div class="acts">${standVan(plekken(d.id)[d.i]) === 'leeg' ? '' : zekerKnop(d, 'zekerWeg', { act: 'qbVraagWeg', label: tk('vraag.weg'), zeker: tk('vraag.wegZeker'), variant: 'ghost' })}</div>`, { smal: true });
+    <div class="qbnaast">${wijs(d.i - 1, tk('vraag.vorige'))}${wijs(d.i + 1, tk('vraag.volgende'))}</div><div class="acts">${weg}</div>`, { smal: true });
 }

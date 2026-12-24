@@ -53,7 +53,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   }
   function rang(w) {
     const l = w.deelnemers.map(d => ({ d, ...(w.uitslag && d.plek ? d.uit : telling(w, d)) })), telt = l.filter(x => !x.d.reden && (w.uitslag ? x.d.plek : x.gespeeld && !x.d.geschorst));
-    telt.sort(w.uitslag ? (a, b) => a.d.plek - b.d.plek : (a, b) => b.punten - a.punten || b.goed - a.goed || a.ms - b.ms); telt.forEach((x, i) => { x.plek = i + 1 }); return l;
+    telt.sort(w.uitslag ? (a, b) => a.d.plek - b.d.plek : (a, b) => b.punten - a.punten || b.goed - a.goed || a.ms - b.ms);
+    telt.forEach((x, i) => { x.plek = i + 1 }); return l;
   }
   const huidige = w => w.prijzen.find(p => !p.vervallen), stand = p => (p.gestuurd_op ? 'gestuurd' : p.vervallen ? 'voorbij' : p.ingevuld_op ? 'ingevuld' : nu() > p.tot ? 'voorbij' : 'invullen');
   const zeg = (p, tekst, kaart = null, van_fillem = true) => p.berichten.push({ id: uuid('b'), van_fillem, tekst, kaart, film_id: null, created_at: iso(nu()) });
@@ -80,7 +81,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     const eerste = w.deelnemers.find(d => d.plek === 1 && d.uit.punten > 0); if (eerste) geefPrijs(w, eerste, 1);
   };
   const perVraag = (w, v) => {
-    const l = w.deelnemers.map(d => d.antwoorden.find(a => a.nr === v.nr)); return { gespeeld: l.filter(a => a?.keuze).length, goed_door: l.filter(a => a?.raak).length };
+    const l = w.deelnemers.map(d => d.antwoorden.find(a => a.nr === v.nr));
+    return { gespeeld: l.filter(a => a?.keuze).length, goed_door: l.filter(a => a?.raak).length };
   };
 
   // ---------- wat eruit komt ----------
@@ -131,7 +133,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     quiz_zet_aan({ aan }) {
       s.aan = aan;
       for (let i = 1; aan && i <= 35; i++) {   // elke maandag tot vijf weken ver, als de groep nog open moet gaan
-        const m = plus(vandaag(nu()), i); if (new Date(m + 'T12:00:00Z').getUTCDay() !== 1 || s.weken.some(w => w.maandag === m) || ams(plus(m, -1), '13:00') <= nu()) continue;
+        const m = plus(vandaag(nu()), i);
+        if (new Date(m + 'T12:00:00Z').getUTCDay() !== 1 || s.weken.some(w => w.maandag === m) || ams(plus(m, -1), '13:00') <= nu()) continue;
         s.week(m, { genre: GENRES[s.weken.length % 18] });
       }
       return alles();
@@ -150,7 +153,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     quiz_verzet({ quiz, tijden }) {
       const w = van(quiz); if (w.uitslag || w.afgezegd_om === 'te-weinig') mis('te-laat');
       const n = { ...w, ...Object.fromEntries(Object.entries(tijden).map(([k, v]) => [k, Date.parse(v)])) }, was = w.start_op;
-      if (n.start_op !== was && n.start_op <= nu()) mis('ongeldig'); if (w.open_op <= nu() && n.open_op > nu()) mis('te-laat'); if (botst(w, n.open_op, n.sluit_op)) mis('botst');
+      if (n.start_op !== was && n.start_op <= nu()) mis('ongeldig'); if (w.open_op <= nu() && n.open_op > nu()) mis('te-laat');
+      if (botst(w, n.open_op, n.sluit_op)) mis('botst');
       if (!(n.open_op < n.dicht_op && n.dicht_op < n.start_op && n.open_op <= n.films_op && n.films_op <= n.start_op && n.start_op + 240_000 <= n.uitslag_op && n.uitslag_op < n.sluit_op)) mis('ongeldig');
       for (const k of TIJDEN) w[k] = n[k]; if (n.dicht_op > nu()) w.besloten = false;
       if (was <= nu() && n.start_op > nu()) w.deelnemers.forEach(d => { d.antwoorden = [] }); return heel(w);
@@ -173,8 +177,10 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     },
     quiz_stuur({ prijs, tekst, beelden }) {
       const [w, p] = prijsVan(prijs), t = (tekst || '').trim(), n = beelden?.length || 0; if (!t && !n) mis('leeg'); if (len(t) > 2000) mis('te-lang');
-      if (!n) { zeg(p, t); return heel(w) } if (p.vervallen) mis('te-laat'); if (n > 4 || beelden.some(b => !b?.startsWith(p.id + '/') || !(b in s.bak))) mis('ongeldig');
-      p.beelden = beelden; p.gestuurd_op = nu(); s.mails.push(['kaartjes', p.wie]); zeg(p, t || 'Hier zijn je kaartjes. Veel plezier bij de film!', 'kaartjes'); return heel(w);
+      if (!n) { zeg(p, t); return heel(w) } if (p.vervallen) mis('te-laat');
+      if (n > 4 || beelden.some(b => !b?.startsWith(p.id + '/') || !(b in s.bak))) mis('ongeldig');
+      p.beelden = beelden; p.gestuurd_op = nu(); s.mails.push(['kaartjes', p.wie]); zeg(p, t || 'Hier zijn je kaartjes. Veel plezier bij de film!', 'kaartjes');
+      return heel(w);
     },
     quiz_heropen({ prijs }) {
       const [w, p] = prijsVan(prijs); if (!p.ingevuld_op || p.gestuurd_op || p.vervallen) mis('te-laat');
@@ -215,7 +221,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     try {
       if (pad && methode === 'GET') return s.bak[pad] ? { status: 200, json: s.plaat } : { status: 404, json: { statusCode: '404', message: 'Object not found' } };
       if (pad) { const e = s.zetBeeld(pad, 1); return e ? { status: 400, json: e } : { status: 200, json: { Key: 'kaartjes/' + pad } } }
-      const { data, error } = verzoek(naam, tekst ? JSON.parse(tekst) : {}); return error ? { status: 400, json: { ...error, details: null, hint: null } } : { status: 200, json: data };
+      const { data, error } = verzoek(naam, tekst ? JSON.parse(tekst) : {});
+      return error ? { status: 400, json: { ...error, details: null, hint: null } } : { status: 200, json: data };
     } catch (e) { return { status: 500, json: { message: e.message } } }
   };
   s.ontdek = () => ({ week: null, makers: [], films: [], huizen: [], vertoningen: [] });

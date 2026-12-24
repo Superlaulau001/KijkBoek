@@ -30,9 +30,11 @@ registerSheetRefresh('qbFilms', filmsKlaar);
 const teksten = id => metTitels(filmsVan(id));
 opBewaard(() => { if (isTop('qbVraag')) zetMeldingen(topS()); else herteken() });
 /** Een andere vraag. Wat je net typte gaat meteen weg, en niet pas over twee tellen. */
-function naarVraag(d, i) { if (i < 0 || i >= VRAGEN) return; alsnog(d.id); show({ k: 'qbVraag', id: d.id, i }, { replace: true, fresh: true }) }
+function naarVraag(d, i) { if (i < 0 || i >= VRAGEN) return; alsnog(d.id); show({ k: 'qbVraag', id: d.id, i }, { replace: true }) }
 /** Een van een paar knoppen aanzetten zonder ze te vervangen: het toetsenbord blijft open. */
-const zetAan = (rij, waarde, attr) => rij.forEach(b => { const aan = b.dataset[attr] === String(waarde); b.classList.toggle('on', aan); b.setAttribute('aria-pressed', aan) });
+const zetAan = (rij, waarde, attr) => rij.forEach(b => {
+  const aan = b.dataset[attr] === String(waarde); b.classList.toggle('on', aan); b.setAttribute('aria-pressed', aan);
+});
 
 // ---------- plakken ----------
 /** De gelezen vragen met de films van deze week erbij, voor zover we de titels al kennen. */
@@ -48,21 +50,32 @@ registerActions({
   qbMeerFilms() { if (isTop('qbFilms')) meerFilms(topS()) },
   qbBewaar() { const d = topS(); if (isTop('qbVragen')) { bewaar(d.id); teken(d) } },
   qbHoud() { const d = topS(); if (isTop('qbVragen')) { houdDeze(d.id); bewaar(d.id); keepTop() } },
-  qbNieuwste() { const d = topS(); if (!isTop('qbVragen')) return; if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) } keepTop() },
-  qbVraagWeg() { const d = topS(); if (!isTop('qbVraag')) return; if (!zeker(d, 'zekerWeg')) return keepTop(); haalWeg(d.id, d.i); feedback('lijst-gewijzigd'); back() },
+  qbNieuwste() {
+    const d = topS(); if (!isTop('qbVragen')) return;
+    if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) }
+    keepTop();
+  },
+  qbVraagWeg() {
+    const d = topS(); if (!isTop('qbVraag')) return;
+    if (!zeker(d, 'zekerWeg')) return keepTop();
+    haalWeg(d.id, d.i); feedback('lijst-gewijzigd'); back();
+  },
   qbTekst() { const d = topS(); if (isTop('qbPlak')) { d.dicht = false; keepTop() } },
   async qbNeemOver() {
     const d = topS(); if (!isTop('qbPlak') || d.bezig || !d.gelezen?.vragen.length) return;
     if (plaatsVoor(d.id, d.gelezen).vervangt.length && !zeker(d, 'zekerPlak')) return zetGelezen(d);
     d.bezig = 'plak'; zetGelezen(d); const r = await neemOver(d.id, d.gelezen, teksten(d.id)); d.bezig = null; feedback(r.ok ? 'gelukt' : 'fout');
     if (topS() !== d) return;   // lukte het niet, dan zegt de lijst waarom: de vragen staan al wel op dit toestel
-    if (belowTop()?.k === 'qbVragen') back(); else show({ k: 'qbVragen', id: d.id }, { replace: true, fresh: true });
+    if (belowTop()?.k === 'qbVragen') back(); else show({ k: 'qbVragen', id: d.id }, { replace: true });
   }
 }, { account: 'profiel' });
 
 registerAttrs({
   qbFilms(b, e, id) { openWeek('qbFilms', id); const q = weekVan(id); if (q && !voorstellen(q.genre).ids.length) meerFilms({ id }) },
-  qbFilm(b, e, film) { const d = topS(); if (!isTop('qbFilms')) return; d.vol = wissel(d.id, +film, naFilms(d.id)) === 'vol'; feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d) },
+  qbFilm(b, e, film) {
+    const d = topS(); if (!isTop('qbFilms')) return;
+    d.vol = wissel(d.id, +film, naFilms(d.id)) === 'vol'; feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d);
+  },
   qbVragen: (b, e, id) => openWeek('qbVragen', id).then(() => alsnog(id)),
   qbPlak: (b, e, id) => openWeek('qbPlak', id, { tekst: '' }),
   qbVraag(b, e, waarde) { const [id, i] = waarde.split('/'); show({ k: 'qbVraag', id, i: +i }) },
@@ -85,7 +98,10 @@ paneel.addEventListener('input', e => {
   if (d?.k === 'qbPlak' && el.id === 'qb-tekst') {
     const erbij = el.value.length - (d.tekst || '').length; d.tekst = el.value; clearTimeout(klok);
     // geplakt: dan is het tekstvak klaar en gaat het om wat we ervan maakten. Typ je zelf, dan blijft het staan.
-    klok = setTimeout(() => { if (topS() !== d) return; lees(d); if (erbij > 200 && d.gelezen?.vragen.length > 2) { d.dicht = true; el.blur(); keepTop(); paneel.scrollTop = 0 } else zetGelezen(d) }, 250);
+    klok = setTimeout(() => {
+      if (topS() !== d) return; lees(d); if (erbij <= 200 || !(d.gelezen?.vragen.length > 2)) return zetGelezen(d);
+      d.dicht = true; el.blur(); keepTop(); paneel.scrollTop = 0;
+    }, 250);
   }
 });
 paneel.addEventListener('change', e => {

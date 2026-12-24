@@ -48,7 +48,7 @@ export function dagTekst(ms, nu) {
 /** 'woensdag 20 januari' (Wednesday, January 20). */
 export const datumTekst = ms => fmtDatum(ms, { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
 /** '20.00' (8:00 PM). */
-export const klokTekst = ms => fmtDatum(ms, { hour: 'numeric', minute: '2-digit', timeZone: TZ }).replace(/^(\d+):(\d+)$/, '$1.$2');
+export const klokTekst = ms => fmtDatum(ms, { hour: 'numeric', minute: '2-digit', timeZone: TZ }).replace(/^(\d+):(\d+)$/, '$1.$2').replace(/\s(?=[AP]M$)/, '\u00a0');
 /** De eerstvolgende hele minuut: de quiz is om 20.03 en 45 seconden klaar, dus nakijken kan vanaf 20.04. */
 export const heleMinuut = ms => Math.ceil(ms / MINUUT) * MINUUT;
 /** 'woensdag om 20.00' */

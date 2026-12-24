@@ -3,7 +3,7 @@
   "dag": { "vandaag": "today", "morgen": "tomorrow", "gisteren": "yesterday", "om": "{d} at {k}", "tot": "{d} at {k}" },
   "nlTijd": "All times here are Dutch time.",
   "week": { "deze": "This week", "volgende": "Next week", "vorige": "Last week", "van": "Week of {dag}" },
-  "blok": { "voor": "To do: {wat}, before {tot}", "laat": "To do: {wat}. That was due {tot}.", "dag": "To do: {wat}. The winner chose {tot}.", "nu": "To do: {wat}", "klaar": "Everything is ready.", "uit": "The quiz is off." },
+  "blok": { "voor": "To do: {wat}, before {tot}", "laat": "To do: {wat}. That was due {tot}.", "dag": "To do: {wat}. The winner wanted to go {tot}.", "nu": "To do: {wat}", "klaar": "Everything is ready.", "uit": "The quiz is off." },
   "taak": { "films": "pick the films", "vragen": "get the questions ready", "nakijken": "check the quiz", "antwoorden": "reply to the winner", "doorgeven": "pass the tickets on", "kopen": "buy the tickets" },
   "doe": {
     "films": { "kop": "Pick the films", "nog": { "one": "Pick 1 more film", "other": "Pick {n} more films" }, "onder": "Five to eight, before {tot}. That is when players see them.", "laat": "They were due {tot}. Players are waiting for them.", "knop": "Pick films" },
@@ -11,7 +11,7 @@
     "nakijken": { "kop": "Check the quiz", "onder": "You have until {tot}. Then the result is final.", "knop": "Check" },
     "antwoorden": { "kop": "{naam} wrote to you", "knop": "Read the message" },
     "doorgeven": { "kop": "The tickets can go to the next player", "stil": "{naam} did not respond in time.", "eruit": "{naam} is no longer taking part.", "knop": "View" },
-    "kopen": { "kop": "Buy the tickets", "onder": "Before {tot}. That is when {wie} wants to go.", "laat": "{naam} chose {tot}. Ask if another day works too.", "knop": "See the choice" }
+    "kopen": { "kop": "Buy the tickets", "onder": "Before {tot}. That is when {wie} wants to go.", "laat": "{naam} wanted to go {tot}. Ask if another day works too.", "knop": "See the choice" }
   },
   "stand": {
     "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is on", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
@@ -21,7 +21,7 @@
   "reden": { "te-weinig": "Too few people signed up.", "geen-vragen": "The 15 questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
   "kort": {
     "overgeslagen": "Skipped", "afgezegd": "Called off", "klaar": "Ready", "niets": "Nothing yet", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 question", "other": "{n} questions" },
-    "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
+    "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
   },
   "rij": {
     "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}",
@@ -41,11 +41,11 @@
     "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "opnieuw": "The quiz had already started: all answers are deleted and everyone starts over. Players get no message.",
     "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players do not know the films yet then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "The {week} is in the way then. Only one quiz can be open at a time." }
   },
-  "voorlopig": "Standings so far", "punten": "points", "hadGoed": "got it right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" },
+  "voorlopig": "Standings so far", "punten": "points", "hadGoed": "got it right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {
     "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "All names are deleted a month after the quiz.",
     "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": "{n} times", "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
-    "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "{naam} is the winner. After this, the tickets can go to the next player.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "weg0": "This player is no longer taking part."
+    "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "{naam} is the winner. After this, the tickets can go to the next player.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "geen": "No one has signed up yet.", "weg0": "This player is no longer taking part."
   },
   "vraag": {
     "kop": "Question {n}", "vraag": "Question", "antwoorden": "Answers", "antwoord": "Answer {letter}", "goedIs": "Answer {letter} is the right one", "tik": "Tap the letter of the right answer. Every player sees their own order.", "isGoed": "This is the right answer.",
@@ -81,12 +81,12 @@
   "prijs": {
     "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy", "gekopieerd": "Copied",
     "kaartjes": "Send the tickets", "kiesUitleg": "Take a screenshot of each ticket, with the whole code on it.", "vervangt": "New tickets replace the previous ones.", "kies": "Choose screenshots", "nogEen": "Choose another one", "hooguit": "{n} fit in one message", "beeld": "Ticket {n}", "beeldWeg": "Remove ticket {n}",
-    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "verstuurd": "Sent", "andere": "Send other tickets",
+    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
     "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again, but gets no message about it. Write to explain why.",
     "door": "Give them to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."
   },
   "dagdeel": { "middag": "In the afternoon", "avond": "In the evening", "maakt-niet-uit": "Any time" },
-  "bewaard": "Saved.", "bewaren": "Saving…", "nog": "{n} left", "teVeel": "{n} too many", "deFilm": "this film",
+  "bewaard": "Saved.", "bewaren": "Saving…", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",
   "fout": {
     "geen-toegang": "You are not an admin (any more).", "niet-gevonden": "This week no longer exists.", "ongeldig": "The server does not accept this. Check what you filled in.", "te-laat": "It is too late for that now.", "te-vroeg": "It is too early for that.",
     "te-weinig": "Too few people signed up.", "geen-vragen": "Get the 15 questions ready first.", "botst": "Another week is already running then.", "niemand": "There is nobody left to give the tickets to.", "leeg": "Write something first.", "te-lang": "That is too long.",

@@ -6,14 +6,14 @@
 .qbkop > .btn { margin-top: var(--ruimte-4); } .qbkop > .btn + .btn { margin-top: 10px; }
 .qbuitleg { margin-top: var(--ruimte-2); } .qbuitleg + .btn { margin-top: var(--ruimte-5); }
 .lang > .poort-fout:first-child, .qbmislukt .poort-fout { margin: 0 0 var(--ruimte-4); }
-.qbmislukt { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ruimte-4); }
+.qbmislukt { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ruimte-4); } .qbmislukt .linkbtn { flex: none; margin-top: 0; white-space: nowrap; }
 
 /* Een regel: links wat het is, rechts hoe het staat */
 .qbrij { display: flex; align-items: center; gap: var(--ruimte-3); width: 100%; min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
 .qbwat { flex: 1; min-width: 0; line-height: 1.25; } .qbwat b { display: block; font-weight: 600; overflow-wrap: anywhere; } .qbwat small { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
 .qbhoe { flex: none; max-width: 58%; color: var(--kleur-tekst-zacht); text-align: right; overflow-wrap: anywhere; } .qbrij > svg { flex: none; width: 18px; height: 18px; margin-left: -6px; color: var(--kleur-rand); }
 .qbrij .check { width: 24px; height: 24px; } .qbrij .check svg { width: 14px; height: 14px; }
-.qbrij.uit { color: var(--kleur-tekst-zacht); } .qbrij.uit b { font-weight: 400; text-decoration: line-through; }
+.qbrij.uit { color: var(--kleur-tekst-zacht); } .qbrij.uit b { font-weight: 400; } .qbrij.uit .qbstaaf::after { background: var(--kleur-rand); }
 
 .qbmeer { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 56px; margin-top: var(--ruimte-5); border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
 .qbmeer b { font-weight: 600; } .qbmeer svg { flex: none; width: 22px; height: 22px; color: var(--kleur-tekst-zacht); }
@@ -31,7 +31,10 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 .qbkies.breed { max-width: none; color: inherit; } .qbkies.breed select { width: 100%; min-height: 48px; padding: 0 var(--ruimte-6) 0 var(--ruimte-4); background: var(--kleur-vlak-2); text-align: left; text-align-last: left; } .qbkies.breed svg { right: var(--ruimte-3); }
 .qbkies option { color: initial; }
 .qbkies select:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 2px; border-radius: var(--radius-md); }
-.qbnaast { display: flex; gap: var(--ruimte-3); } .qbnaast > * { flex: 1; min-width: 0; } .qbnaast .btn + .btn { margin-top: 0; } .qbnaast input.field { display: block; min-width: 0; min-height: 48px; } .qbnaast input::-webkit-date-and-time-value { text-align: left; }   /* een iPhone zet hem anders in het midden */
+.qbnaast { display: flex; gap: var(--ruimte-3); } .qbnaast > * { flex: 1; min-width: 0; } .qbnaast .btn + .btn { margin-top: 0; }
+/* Dag en tijd staan naast elkaar, en met grote letters onder elkaar */
+.qbtijden { display: flex; flex-wrap: wrap; column-gap: var(--ruimte-3); } .qbtijden > div { flex: 1 1 9.5em; min-width: 0; } .qbtijden input.field { display: block; min-width: 0; min-height: 48px; }
+.qbtijden input::-webkit-date-and-time-value { text-align: left; }   /* een iPhone zet hem anders in het midden */
 
 .qblijst { margin-top: var(--ruimte-3); }
 
@@ -46,7 +49,7 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 /* Een vraag bewerken */
 .qbform .lab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); } .qbform > .lab:first-child { margin-top: 0; }
 .qbtel { flex: none; font-weight: 400; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); font-variant-numeric: tabular-nums; } .qbtel.mis { color: var(--kleur-fout); }
-.qbant { position: relative; display: flex; align-items: center; gap: var(--ruimte-2); margin-top: var(--ruimte-2); } .qbant .field { min-width: 0; padding-right: 74px; } .qbant .qbtel { position: absolute; right: var(--ruimte-3); pointer-events: none; } .qbtel:empty { display: none; }
+.qbant { position: relative; display: flex; align-items: center; gap: var(--ruimte-2); margin-top: var(--ruimte-2); } .qbant .field { min-width: 0; padding-right: 5em; } .qbant .qbtel { position: absolute; right: var(--ruimte-3); pointer-events: none; } .qbtel:empty { display: none; }
 .qbletter { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); font-weight: 600; } .qbletter.on { background: var(--kleur-balk); color: var(--kleur-op-balk); } .qbletter svg { width: 20px; height: 20px; }
 .seg.qbniveau { margin: 0; } .qbstaat { min-height: 1.4em; } .qbstaat + .qbnaast { margin-top: var(--ruimte-3); }
 

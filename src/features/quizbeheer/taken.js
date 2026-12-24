@@ -9,6 +9,9 @@ const UUR = 3_600_000, DAG = 24 * UUR;
 /** Dan moeten de 15 vragen er staan. Zo niet, dan zegt de server de quiz zelf af. */
 export const vragenVoor = q => q.startOp - UUR;
 
+/** Een maand na de quiz haalt de server weg wie er meedeed (migratie 40). Dan weten we ook niet meer of er een winnaar was. */
+export const isGewist = (q, nu) => nu >= q.sluitOp + 30 * DAG;
+
 /** De week die bovenaan hoort: de eerste die nog niet voorbij is. Een overgeslagen week telt niet. */
 export const weekVanNu = (weken, nu) => weken.find(q => nu < q.sluitOp && q.afgezegd !== 'overslaan') || null;
 
@@ -34,7 +37,7 @@ export function doorgeven(d) {
 function prijsTaken(q, d, nu) {
   const p = huidigePrijs(d), uit = q.prijs?.wacht ? [{ wat: 'antwoorden', voor: null }] : [];
   if (d ? doorgeven(d) === 'ja' : q.prijs?.stand === 'voorbij') return [...uit, { wat: 'doorgeven', voor: null }];
-  if (q.prijs?.stand !== 'ingevuld') return uit;
+  if (q.prijs?.stand !== 'ingevuld' || (d && winnaarEruit(d))) return uit;
   const voor = p?.dag ? tijdstip(p.dag, '00:00') : null; return [...uit, { wat: 'kopen', voor, dag: p?.dag || null, laat: voor !== null && nu >= voor }];
 }
 /**
