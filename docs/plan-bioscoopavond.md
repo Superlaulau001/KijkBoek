@@ -2,9 +2,9 @@
 
 Opgesteld 22 december 2026, op verzoek van Laurens: op een vaste avond een film van een jonge maker, die iedereen tegelijk bekijkt op de website van Fillem. De speler komt **alleen op de website**, niet in de app. Dit plan gaat ervan uit dat makers hun film van tevoren bij Laurens aanleveren.
 
-**Dit is een idee om later op terug te komen. Er is nog niets besloten.** Wel is er een kleine [proef met de speler](#de-proef-met-de-speler), alleen op de testserver. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
+**Een echte avond is een idee om later op terug te komen. Daarover is nog niets besloten.** Wel is er een [proef met de speler en de zaal](#de-proef-met-de-speler), alleen op de testserver. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
 
-**De zaal is gekozen (24 december 2026):** De loges, met 'Neem plaats' vanaf 15 minuten voor de film in plaats van een half uur. Nog niet gebouwd. Zie [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md).
+**De zaal is gekozen en gebouwd (24 december 2026):** De loges, met 'Neem plaats' vanaf 15 minuten voor de film. Hij staat op de testserver en is er alleen op een tablet of laptop. Hoe hij werkt: [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md).
 
 ## In het kort
 
@@ -32,11 +32,11 @@ Opgesteld 22 december 2026, op verzoek van Laurens: op een vaste avond een film 
 
 1. De maker levert de film een paar weken van tevoren aan. Laurens zet hem bij de videodienst en zet de avond klaar.
 2. Op `/bioscoopavond` staat welke film het is, van wie, en hoe laat hij begint. Die pagina kan iedereen zien.
-3. Een half uur van tevoren gaat de zaal open. Je logt in en komt in de wachtruimte, waar de tijd aftelt.
-4. Je klikt op **Neem plaats**. Die klik is nodig, want een browser speelt geen geluid af voordat je ergens op klikt.
-5. De film begint bij iedereen tegelijk. Kom je tien minuten later, dan val je in waar de rest is.
+3. Een kwartier van tevoren gaat de zaal open. Je logt in en klikt op **Neem plaats**. Die klik is nodig, want een browser speelt geen geluid af voordat je ergens op klikt.
+4. Je zit op je stoel, met je vrienden voor je. Op het dichte gordijn telt de tijd af.
+5. Op de begintijd gaat het licht uit en schuift het gordijn open. Bijna negen seconden later begint de film, bij iedereen tegelijk. Kom je tien minuten later, dan val je in waar de rest is.
 6. Moet je even weg, dan kun je pauzeren. Daarna kijk je verder waar je was, of je tikt op **Terug naar het moment**.
-7. Na afloop zie je wie de film maakte, met een link naar de pagina van de maker.
+7. Na afloop gaat het gordijn dicht en zie je wie de film maakte, met een link naar de pagina van de maker.
 
 ## Veel mensen tegelijk laten kijken
 
@@ -103,7 +103,7 @@ Afgevallen:
 | Chrome, Edge, Firefox en Android | Met `hls.js`, een gratis bibliotheek (Apache 2.0). Die laden we alleen op deze pagina. Laurens gaf akkoord voor dit pakket bij de proef. |
 
 - **Volledig scherm op een iPhone** gaat via de speler van Apple, en die heeft wel een tijdbalk. Wie daar spoelt, wordt teruggezet naar het moment.
-- **Het scherm blijft aan** in de wachtruimte (Wake Lock).
+- **Het scherm blijft aan** terwijl je op de film wacht (Wake Lock).
 - **Alles werkt ook met het toetsenbord en met VoiceOver.**
 - **Waarom niet kant-en-klaar?** Video.js is goed en gratis, maar heeft geen instelling om de tijdbalk weg te halen. Je moet dan zijn hele uiterlijk kopiëren en aanpassen. Wij hebben maar een paar knoppen nodig. Valt zelf maken tegen, dan is dit de reserve.
 
@@ -117,13 +117,19 @@ Afgevallen:
 
 ## De proef met de speler
 
-Op 24 december 2026 is er een kleine proef gebouwd: één testfilm met onze eigen knoppen. Er zit nog geen klok, wachtruimte, account of database bij. De proef is er om te beoordelen of een eigen speler goed genoeg is. Hij staat **alleen op de testserver** en zit in geen enkele build.
+Op 24 december 2026 is er een proef gebouwd: één testfilm met onze eigen knoppen, en later die dag de zaal eromheen. Er zit nog geen account of database bij, en de tijd komt van de klok van je eigen toestel. De proef is er om te zien of een eigen speler goed genoeg is, en hoe het voelt om samen in een zaal te kijken. Hij staat **alleen op de testserver** en zit in geen enkele build.
+
+- **Tablet en laptop:** je zit in de zaal. De testfilm draait elk heel en half uur, en vanaf een kwartier ervoor kun je gaan zitten. Met het balkje **Proef** rechtsboven spring je naar een ander moment van de avond, dus wachten hoeft niet.
+- **Telefoon:** alleen de speler, zonder klok. Na Neem plaats begint de film meteen. De zaal komt hier niet: Laurens haalt de website later van de iPhone af.
+- **Kan een browser de zaal niet tekenen,** dan komt vanzelf de gewone speler.
 
 **Bekijken:** start `npm run telefoon` en open op de Mac `http://localhost:5173`. Klik in het menu links, onder Profiel, op **Fillem's Cinema** (sinds 24 december 2026, versie 13.25). Hetzelfde menu staat op de pagina zelf, dus je kunt meteen weer ergens anders heen. De film stopt dan.
 
-Op een telefoon is er geen menu links. Open daar het adres zelf: `http://<naam-van-de-Mac>.local:5173/bioscoopavond` (iPhone, Safari, hetzelfde wifi).
+Op een iPad open je in Safari `http://<naam-van-de-Mac>.local:5173/bioscoopavond`, op hetzelfde wifi. Op een telefoon werkt dat adres ook; daar is er geen menu links.
 
 **De testfilm** is Tears of Steel (2012) van de Blender Foundation, met licentie CC BY 3.0. Hij komt van een testserver van Unified Streaming. Die ziet het IP-adres van wie kijkt, maar pas na de klik op Neem plaats. De tekst linksboven in beeld en het logo rechtsboven horen bij de testfilm.
+
+Wat er van de zaal getest is, staat in [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md#getest). Dit is van de speler zelf:
 
 | Waar | Wat er goed ging |
 | --- | --- |
@@ -138,15 +144,17 @@ Op een telefoon is er geen menu links. Open daar het adres zelf: `http://<naam-v
 - **Weg en weer terug verschilt per browser.** Ga je tijdens de film naar een andere pagina en met de terugknop weer terug, dan staat de film in Chrome op pauze waar je was, of begin je opnieuw bij Neem plaats. In Safari loopt hij vanzelf verder. Bij samen kijken (stap 3) moet de pagina bij terugkomen dus altijd zelf het goede moment opzoeken.
 - **De speler van Apple** (volledig scherm op een iPhone) heeft een tijdbalk, knoppen voor 10 seconden terug en vooruit, en een snelheid. Sluit je hem, dan staat de film op pauze. Bij samen kijken (stap 3) moet de pagina de film dus terugzetten naar het moment, op gewone snelheid, en weer laten lopen. Na de film sluit onze pagina hem zelf, anders blijft er een zwart beeld staan.
 - **Zonder internet** blijft `hls.js` proberen zonder iets te melden. De pagina zegt het daarom zelf, en gaat vanzelf verder als het internet terug is.
+- **Wachten in een ander tabblad.** Chrome haalt daar geen film op zolang er op de pagina nog niets heeft gespeeld. Wie zo wachtte, miste het begin. Nu speelt er bij de klik op Neem plaats een duizendste seconde stilte, en dan gaat het goed.
 
 **Als de speler doorgaat (stap 2):**
 
-- Eerst de schetsen. Het uiterlijk van de proef is nog geen keuze.
-- De pagina wel in de build van de website, niet in die van de iOS-app. Regel 11 in `tools/check-regels.mjs` houdt hem nu overal uit. Houd `hls.js` ook uit de lijst van de service worker.
+- Voor een tablet en laptop is het uiterlijk gekozen: de zaal. Voor een telefoon niet, en dat hoeft ook niet als de website daar weggaat.
+- De pagina wel in de build van de website, niet in die van de iOS-app. Regel 11 in `tools/check-regels.mjs` houdt hem nu overal uit. Houd `hls.js` en de plaatjes van de zaal (5,5 MB) ook uit de lijst van de service worker.
+- Het balkje Proef gaat dan vanzelf weg: dat laadt alleen op de testserver.
 - De knop in het menu volgt de vlag `bioscoopavond` (`zaalOpen()` in `core/bioscoop.js`). Zet die vlag pas aan als de pagina in de build zit, anders gaat de knop nergens heen.
 - Kies hoe je er op een telefoon komt: de vijf plekken onderin zijn vol.
 - Het menu op de pagina weet nog niet wie er is ingelogd. Kijk je rond zonder account, dan mist daar de knop Inloggen.
-- De proeven in Chrome waren losse scripts die niet in het project staan. Maak ze dan in `tools/rooktest/`.
+- De zaal heeft een vaste proef in Chrome: `tools/rooktest/zaal.mjs`. De proeven van de losse speler waren losse scripts die niet in het project staan. Maak ze dan daar.
 - Uitleg bij casten en de kabel, en op Android het beeld laten draaien in volledig scherm.
 
 ## Op tv
@@ -161,7 +169,7 @@ Op een telefoon is er geen menu links. Open daar het adres zelf: `http://<naam-v
 
 ## Wie mag naar binnen
 
-1. **Een plaats.** Vanaf een half uur van tevoren vraagt de pagina een plaats aan onze serverfunctie. Die kijkt of je bent ingelogd, of de zaal nog niet vol is en of je in Nederland bent.
+1. **Een plaats.** Vanaf een kwartier van tevoren vraagt de pagina een plaats aan onze serverfunctie. Die kijkt of je bent ingelogd, of de zaal nog niet vol is en of je in Nederland bent.
 2. **De link.** In de laatste twee minuten krijg je de link naar de film, of meteen als je later binnenkomt. De link is ondertekend en verloopt een uur na afloop. De pagina's vragen hem verspreid over die twee minuten, niet allemaal in dezelfde seconde.
 3. **De geheime sleutel** voor die links staat alleen op de server, nooit in de website of in git. De functie draait bij Cloudflare, op hetzelfde adres als de website. Cloudflare geeft ook door uit welk land iemand komt.
 
@@ -182,7 +190,7 @@ Zet een link niet vast op een IP-adres, want dat verandert als je telefoon van w
 
 | Wat | Wat we doen |
 | --- | --- |
-| De videodienst heeft een storing | Bericht in de wachtruimte en de begintijd verschuiven. Lukt het niet, dan een nieuwe datum. |
+| De videodienst heeft een storing | Bericht in de zaal en de begintijd verschuiven. Lukt het niet, dan een nieuwe datum. |
 | De film moet later beginnen | Laurens past één tijd aan. Alle pagina's volgen binnen twee minuten. |
 | De zaal is vol | Nette melding, met een link naar de maker. Het maximum aantal plaatsen houdt ook de kosten in de hand. |
 | Onze eigen functie valt uit tijdens de film | Wie al kijkt, kijkt gewoon door: de speler heeft de link en de tijd al. |
@@ -193,7 +201,7 @@ Zet een link niet vast op een IP-adres, want dat verandert als je telefoon van w
 
 - **Week ervoor:** film helemaal bekeken, ondertitels nagelezen, tekst goedgekeurd door de maker, mailgrens hoger gezet.
 - **Dag ervoor:** een proefavond met de echte film en een paar testers, op telefoon, laptop en tv.
-- **Uur ervoor:** op drie apparaten in de wachtruimte.
+- **Kwartier ervoor:** op drie apparaten in de zaal.
 - **Dag erna:** film verwijderen, en het aantal kijkers doorgeven aan de maker en aan Buma/Stemra.
 
 ## Films aanleveren
@@ -252,7 +260,7 @@ Nog geen ervan is gemaakt.
 | 1 | Welke videodienst? | Mux, met Cloudflare Stream als reserve. Definitief na de proef in stap 1. |
 | 2 | Moet je inloggen om te kijken? | Ja, met een gratis account. Dat houdt bots buiten en iedereen heeft dan 16+ aangevinkt. De pagina over de avond is wel voor iedereen. |
 | 3 | Alleen in Nederland? | Ja. Toestemming en regels gelden per land. |
-| 4 | Mag je later binnenkomen, pauzeren of achteraf kijken? | Later binnenkomen en pauzeren wel. Achteraf kijken alleen na een storing. |
+| 4 | Mag je later binnenkomen, pauzeren of achteraf kijken? | Later binnenkomen en pauzeren wel; in de proef kan dat al. Achteraf kijken alleen na een storing. |
 | 5 | Hoeveel plaatsen? | De eerste keer 100, daarna stap voor stap naar 1.000. |
 | 6 | Korte of lange film? | Begin met korte films, samen hooguit 45 minuten. Er kan minder misgaan. |
 | 7 | Staat de avond ook in de app? | Alleen een aankondiging met een link die de browser opent. |
@@ -278,14 +286,15 @@ Elke stap eindigt zoals in [plan-website.md](plan-website.md): testen, laten zie
 
 ### 2. De speler (middel)
 
-- De pagina `/bioscoopavond` op `test.fillem.nl`, met één testfilm en alle knoppen. Nog zonder klok.
-- Eerst schetsen, voor telefoon en laptop. Laurens kiest.
+- De pagina `/bioscoopavond` op `test.fillem.nl`, met één testfilm en alle knoppen.
+- Voor tablet en laptop is de zaal al gekozen en gebouwd (zie [de proef](#de-proef-met-de-speler)). Blijft de website ook op een telefoon, dan daarvoor eerst schetsen.
 - **Klaar als** de film goed speelt in Safari, Chrome, Firefox en Edge, op iPhone, iPad en Android, en op tv met AirPlay en met een gecast tabblad.
 
 ### 3. De klok (middel)
 
-- Wachtruimte, aftellen, tegelijk beginnen, later binnenkomen en Terug naar het moment.
-- Ook testen met de klok van een telefoon met opzet verkeerd.
+- **Al gebouwd, in de zaal:** aftellen, vanzelf beginnen en later binnenkomen. Alles volgt daar uit één begintijd (`klok.js`), nu nog met de klok van het toestel.
+- **Nog te doen:** de tijd van onze server, elke 15 seconden bijsturen, en Terug naar het moment. Pauzeer je nu, dan loop je daarna achter op de rest.
+- Ook testen met de klok van een toestel met opzet verkeerd.
 - **Klaar als** drie apparaten naast elkaar na een half uur binnen 3 seconden van elkaar zitten, ook als één telefoon tussendoor op slot ging.
 
 ### 4. De toegang (middel)
@@ -362,7 +371,7 @@ Is er toestemming als omroep nodig, dan komen er toezichtskosten bij. Dat bedrag
 
 ## Wat nog onzeker is
 
-- Alleen de speler is uitgeprobeerd, met één testfilm (zie [De proef met de speler](#de-proef-met-de-speler)). De bedragen zijn berekend, niet getest.
+- Alleen de speler en de zaal zijn uitgeprobeerd, met één testfilm (zie [De proef met de speler](#de-proef-met-de-speler)). De bedragen zijn berekend, niet getest.
 - Bij Mux: of het gratis pakket stopt bij 100.000 minuten, of dat er dan een rekening komt. Neem voor een echte avond het pakket waarbij je per gebruik betaalt, zodat de film niet halverwege kan stoppen. Mux stuurt wel een waarschuwing bij een bedrag, maar stopt dan niet vanzelf.
 - Of AirPlay goed samengaat met een link die verloopt en met het bijsturen van de klok. Dat blijkt in stap 2 en 3.
 - De wettekst op wetten.overheid.nl kon ik niet openen. Artikel 45da las ik op een andere site.
@@ -387,6 +396,7 @@ Bekeken op 22 december 2026.
 
 - [x] Uitgezocht en opgeschreven (22 december 2026)
 - [x] Kleine proef met onze eigen speler, los van de stappen hieronder (24 december 2026)
+- [x] De zaal eromheen, op tablet en laptop, met de klok van het toestel (24 december 2026)
 - [ ] Berichten verstuurd, antwoorden binnen
 - [ ] Keuzes gemaakt
 - [ ] 1 Proef met de videodienst
