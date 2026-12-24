@@ -72,6 +72,8 @@
 .qzaalvak { --qstoel: clamp(96px, 16cqh, 136px); overflow: hidden; justify-content: flex-end; padding: 0 var(--qzijde) calc(var(--bot) + 14px); background: radial-gradient(ellipse 92% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); text-align: center; }
 .qzaalvak p { flex: none; max-width: 18em; margin: 32px auto 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
 .qzaalvak .qrij { margin: 0 calc(-1 * var(--qzijde)); }
+/* tot en met iOS 17.4 verdeelt text-wrap de woorden niet: iets smaller, dan blijft er geen los woord over op de tweede regel */
+@supports not (text-wrap: balance) { .qzin { padding-inline: max(var(--qzijde), 50% - 6.25em); } .qzaalvak p { max-width: 14em; } }
 /* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
 @media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
 .qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: none; margin: 24px 0 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
@@ -83,14 +85,14 @@
 .qspeelvak.klaar .qvraag { color: var(--kleur-tekst-zacht); }
 .qantwoorden { flex: none; display: grid; gap: var(--qtussen); padding: 0 var(--qzijde) var(--qvoet); }
 /* Een letter verandert nooit van plek, grootte of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd */
-.qantw { --qrechts: clamp(74px, 22.5cqw, 88px); position: relative; display: flex; align-items: center; width: 100%; height: var(--qrijh); padding: 0 var(--qrechts) 0 min(16px, 4.2cqw); border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: calc(var(--qmaat, 1) * var(--qletter)); line-height: 1.2; text-align: left; }
+.qantw { --qvink: clamp(45px, 14.9cqw, 58px); --qrechts: calc(var(--qvink) + 32px); position: relative; display: flex; align-items: center; width: 100%; height: var(--qrijh); padding: 0 var(--qrechts) 0 min(16px, 4.2cqw); border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: calc(var(--qmaat, 1) * var(--qletter)); line-height: 1.2; text-align: left; }
 .qantw > span { text-wrap: balance; overflow-wrap: anywhere; }
 .qantw kbd { display: none; }
 .qantw.uit { background: none; color: var(--kleur-tekst-zacht); }
 .qantw.mijn { background: var(--kleur-helder); }
 .qantw.mis { background: var(--kleur-vlak-2); }
 .qantw.goed { background: var(--kleur-papier); color: var(--kleur-op-papier); }
-.qteken { position: absolute; right: clamp(45px, 14.9cqw, 58px); display: grid; } .qteken svg { width: 26px; height: 26px; }
+.qteken { position: absolute; right: var(--qvink); display: grid; } .qteken svg { width: 26px; height: 26px; }
 .qwie { position: absolute; right: clamp(8px, 3.3cqw, 13px); display: grid; font-style: normal; } .av.m34 { --m: 34px; font-size: 1rem; }
 /* 'Ga je nu weg …': één vlak, precies over de vier rijen heen. Die blijven eronder gewoon staan. 'Blijf' staat onderaan, onder je duim */
 .qweg { position: absolute; inset: auto var(--qzijde) var(--qvoet); display: flex; flex-direction: column; height: var(--qblok); padding: 18px 16px 10px; border-radius: 8px; background: var(--kleur-vlak-2); } .qweg:empty { display: none; }
