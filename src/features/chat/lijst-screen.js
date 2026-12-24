@@ -14,12 +14,16 @@ import { kaartRegel } from '../quizprijs/kaart-screen.js';
 const tk = (k, v) => t('chat.' + k, v);
 /** Wat een ander schreef gaat door het woordfilter; wat jij of Fillem zelf schreef niet. */
 export const tekstVan = b => (b.van.jij || b.van.fillem ? b.tekst : maskeer(b.tekst));
-export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n })}</span><span aria-hidden="true">${n}</span></span>` : '');
+/** Hoeveel je nog niet las. Boven de 99 doet het precieze aantal er niet meer toe: in een volle quizgroep zijn het er zo duizend. */
+export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n })}</span><span aria-hidden="true">${n > 99 ? '99+' : n}</span></span>` : '');
+/** In een groep staat er een naam voor het bericht. Alleen de voornaam: een lange naam zou het bericht zelf uit de regel duwen. Een account dat er niet meer is
+ *  ('Verwijderd account') is geen naam. */
+const voornaam = p => (p.gebruikersnaam && p.naam.trim().split(/\s+/)[0]) || p.naam;
 
 /** Eén regel over het laatste bericht: 'Sara: Ik neem popcorn mee', 'Jij: …', 'Stuurde Flow' of de vraag van een stemming. */
 export function voorproef(b, inGroep) {
   if (!b) return tk('nogLeeg');
-  const wie = b.van.jij ? tk('lijstJij') : inGroep ? b.van.naam : '', met = x => (wie ? tk('lijstVan', { naam: wie, x }) : x);
+  const wie = b.van.jij ? tk('lijstJij') : inGroep ? voornaam(b.van) : '', met = x => (wie ? tk('lijstVan', { naam: wie, x }) : x);
   if (b.verwijderd || b.verborgen) return met(tk(b.verwijderd ? 'verwijderd' : 'verborgen'));
   if (b.kaart) return met(kaartRegel(b) || tk('onbekend'));
   if (b.stem) return b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag);

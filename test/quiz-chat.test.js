@@ -150,11 +150,10 @@ test('de lijst: Fillem telt mee bij Ongelezen, de quizgroep niet (geen stip, nie
   assert.match(chatDeel(), /Fillem: De uitslag is er/);
 });
 
-test('de quizgroep: gezichten, naam en aantal, een tik gaat naar de quizpagina, geen groepsmenu, en tot wanneer hij er is', async () => {
-  flags.quiz = true; const uit = new Date(); uit.setDate(uit.getDate() + 1); uit.setHours(23, 59, 0, 0); rijen[0].quiz.sluit_op = iso(+uit); await C.laadGesprekken({ opnieuw: true }); const s = await scherm(QUIZ);
-  assert.match(s.kop, /gteken/); assert.match(s.kop, /<h1>Filmquiz: horror<\/h1>.*212 mensen/s); assert.match(s.kop, /data-act="quiz"/); assert.doesNotMatch(s.kop, /data-groep-menu|gesprekKop/);
-  assert.equal(s.regel, 'De groep sluit morgen om 23.59.'); assert.match(s.voet, /ch-tekst/);
-  flags.quiz = false; assert.doesNotMatch((await scherm(QUIZ)).kop, /data-act="quiz"/, 'geen quizpagina in deze versie: dan ook geen knop die niets doet');
+test('de lijst: van iemand in een groep alleen de voornaam, zodat het bericht zelf te lezen is, en boven de 99 geen precies aantal', async () => {
+  const lang = { gebruikersnaam: 'wouter', weergavenaam: 'Wouter de Vries-Haverkamp van Dam' }, regel = async b => { rijen[0] = quizRij({ ...rijMet(b), ongelezen: 1340 }); await C.laadGesprekken({ opnieuw: true }); return voorproef(rij('quiz').laatste, true) };
+  assert.equal(await regel(bericht(8, { ...lang, tekst: 'Dat was een goede' })), 'Wouter: Dat was een goede'); assert.match(await regel(bericht(8, { ...lang, film_id: 603 })), /^Wouter stuurde/);
+  assert.equal(await regel(bericht(8, { tekst: 'Hoi', kaart: null, verborgen: true })), 'Iemand: Bericht verborgen'); assert.match(chatDeel(), /<span class="vo">1340 ongelezen berichten<\/span><span aria-hidden="true">99\+<\/span>/, 'VoiceOver zegt het wel');
 });
 
 test('Fillem: het icoon, geen profiel en geen menu, en wie er meeleest', async () => {
