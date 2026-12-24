@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>De loges</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="./stijl.css">
+</head>
+<body>
+<nav class="proef" aria-label="Proef">
+  <div id="keuze">
+    <button data-zaal-knop="0" aria-pressed="true">De loges</button>
+  </div>
+  <div class="klok" id="klok">
+    <button data-fase="dicht" aria-pressed="false"><b>20.10</b><span>Nog dicht</span></button><button data-fase="open" aria-pressed="true"><b>20.15</b><span>Zaal open</span></button><button data-fase="film" aria-pressed="false"><b>20.30</b><span>Film begint</span></button>
+  </div>
+</nav>
+<main class="zaal" id="zaal">
+  <canvas id="beeld" role="img" aria-label="De bioscoopzaal met het rode gordijn"></canvas>
+  <div class="balie" id="balie"><div>
+    <div><h1>Perron 5a</h1><p>Voorbeeldfilm van een jonge maker, 14 minuten. Begint om 20.30.</p><p class="tijd" id="tijd"></p></div>
+    <button class="neem" id="neem">Neem plaats</button>
+  </div></div>
+  <div class="schuif" id="schuif" hidden><span class="links">Eerst</span><span class="rechts">Nu</span><i></i><input type="range" id="schuifknop" min="0" max="100" value="50" aria-label="Schuif tussen het eerste ontwerp en dit ontwerp"></div>
+  <div class="hoek boven" id="hoekboven" hidden><button id="wissel" aria-pressed="false">Vergelijk met eerst</button></div>
+  <div class="hoek" id="hoek" hidden><button id="groot" hidden>Film groot</button><button id="sta">Sta op</button></div>
+  <div class="laad" id="laad" role="status"><p>De zaal gaat open</p><i></i></div>
+  <p class="lees" id="lees" role="status"></p>
+  <p class="mis" id="mis" role="alert" hidden></p>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

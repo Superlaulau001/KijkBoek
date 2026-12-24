@@ -1,0 +1,61 @@
+:root { color-scheme: dark; --nacht: #0B0A14; --tekst: #F6F2E9; --zacht: #D5CFC4; --knop: #F2C14E; --knop-aan: #FFD673; --papier: #F3F1EC; --inkt: #15131F; --goud: #E9BC63 }
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0 }
+body { display: flex; flex-direction: column; background: var(--nacht); color: var(--tekst); font: 17px/1.4 Jost, Futura, system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+:focus-visible { outline: 3px solid var(--knop); outline-offset: 2px }
+[hidden] { display: none !important }
+
+/* De proefbalk hoort niet bij het ontwerp: licht papier, zodat je het verschil ziet */
+.proef { z-index: 5; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px 24px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); background: var(--papier); color: var(--inkt); font-size: 16px }
+.proef div { display: flex; gap: 4px }
+.proef button { min-height: 44px; padding: 4px 14px; border-radius: 8px; background: none; font-weight: 500; line-height: 1.15 }
+.proef button:hover { background: #E2DED4 }
+.proef button[aria-pressed=true] { background: var(--inkt); color: #fff }
+.proef :focus-visible { outline-color: #7A5A12 }
+.klok b { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 6px } .klok span { font-weight: 400 }
+
+.zaal { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--nacht) }
+.zaal canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation }
+
+/* Voordat je zit: de film, en de knop */
+.balie { position: absolute; inset: auto 0 0; z-index: 2; padding: 130px max(28px, env(safe-area-inset-right)) max(52px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left)); background: linear-gradient(rgba(11,10,20,0), rgba(11,10,20,.66) 48%, rgba(11,10,20,.9)); transition: opacity .5s, transform .5s }
+.balie.weg { opacity: 0; transform: translateY(16px); pointer-events: none }
+.balie > div { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; max-width: 1100px; margin: 0 auto }
+h1 { margin: 0; font-weight: 600; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance }
+.balie p { margin: 6px 0 0; color: var(--zacht); font-size: 18px }
+.balie p.tijd { color: var(--tekst); font-weight: 500 }
+.neem { min-height: 56px; padding: 10px 34px; border-radius: 8px; background: var(--knop); color: #241803; font-weight: 600; font-size: 20px }
+.neem:hover { background: var(--knop-aan) } .neem:disabled { opacity: .7; cursor: default }
+
+/* In de zaal: hooguit een paar kleine knoppen, die weggaan als je alleen kijkt.
+   Rechtsonder blijft een hoekje vrij: daar zet claude.ai zijn eigen reactieknopje */
+.hoek { position: absolute; z-index: 4; right: max(60px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; transition: opacity .4s }
+.hoek.boven { bottom: auto; top: 14px; right: max(14px, env(safe-area-inset-right)) }
+.hoek button { min-height: 44px; padding: 8px 18px; border-radius: 8px; background: rgba(15,13,24,.82); color: var(--tekst); font-weight: 500 }
+.hoek button:hover { background: #322C42 }
+.stil .hoek:not(:focus-within) { opacity: 0 } .stil { cursor: none }
+.naam { position: absolute; left: 0; top: 0; z-index: 1; padding: 0 6px 1px; border-radius: 5px; background: var(--goud); color: #2A1B05; font-weight: 600; font-size: 14px; line-height: 1.4; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s }
+
+/* Vergelijken: links het eerste ontwerp, rechts dit */
+.schuif { position: absolute; inset: 0; z-index: 3; --x: 50%; pointer-events: none }
+.schuif i { position: absolute; left: var(--x); top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff }
+.schuif i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%2315131F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7'/%3E%3C/svg%3E") }
+.schuif span { position: absolute; top: 72px; padding: 3px 14px 4px; border-radius: 8px; background: rgba(15,13,24,.82); font-weight: 500 }
+.schuif .links { right: calc(100% - var(--x) + 14px) } .schuif .rechts { left: calc(var(--x) + 14px) }
+.schuif input { position: absolute; left: 0; right: 0; top: 50%; width: 100%; height: 44px; margin: -22px 0 0; opacity: 0; pointer-events: auto; cursor: ew-resize }
+.schuif:focus-within i::after { outline: 3px solid var(--knop); outline-offset: 3px }
+
+.laad { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--nacht); font-size: 20px; font-weight: 500 }
+.laad p { margin: 0 } .laad i { width: 220px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--goud) calc(var(--deel, 0) * 100%), #35303F 0) }
+.lees { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.mis { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; background: var(--nacht) }
+
+@media (max-width: 760px), (max-width: 940px) and (min-height: 600px) {
+  .proef { flex-wrap: wrap; padding-block: max(4px, env(safe-area-inset-top)) 4px } .proef div { flex: 1 1 100% } .proef button { flex: 1; padding: 4px 6px }
+  .klok b { display: block; margin: 0 } .klok span { font-size: 14px }
+}
+@media (max-width: 760px) {
+  .proef { font-size: 15px } .balie { padding-inline: 20px } .neem { width: 100% }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

@@ -4,6 +4,8 @@ Opgesteld 22 december 2026, op verzoek van Laurens: op een vaste avond een film 
 
 **Dit is een idee om later op terug te komen. Er is nog niets besloten.** Wel is er een kleine [proef met de speler](#de-proef-met-de-speler), alleen op de testserver. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
 
+**De zaal is gekozen (24 december 2026):** De loges, met 'Neem plaats' vanaf 15 minuten voor de film in plaats van een half uur. Nog niet gebouwd. Zie [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md).
+
 ## In het kort
 
 - **Het wordt geen echte livestream.** De film staat van tevoren klaar, en de klok van onze server zorgt dat iedereen op hetzelfde moment in de film zit. Dat voelt als samen kijken, maar er kan veel minder stuk.
