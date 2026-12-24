@@ -96,7 +96,7 @@
       "wegWeb": "If you go to another tab or window during a question, that question doesn't count.",
       "taal": "The questions are in Dutch."
     },
-    "kaart": { "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
+    "kaart": { "zo": "The quiz starts soon", "waarom": "See why", "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
   },
   "mee": {
     "naam": "The other players see your name, even if you're not friends.",

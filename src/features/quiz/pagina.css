@@ -1,0 +1,11 @@
+/* De filmquiz bij Vrienden: de kaart bij Groepen, de quizpagina, de uitslag en het venster 'Doe mee'. Alleen tokens uit src/styles/tokens.css.
+   Het doek, het gordijn en de stoelen staan in zaal.css. */
+
+/* De kaart: dezelfde als die van een groep (features/groepen/style.css), met twee regels onder de naam */
+.qkaartvak { margin-top: 12px; padding: 0 20px; } .qkaartvak + .gkaarten { margin-top: 18px; }
+.qkaart .gzaaltje img { object-position: 50% 22%; }   /* op de meeste filmbeelden staan de gezichten bovenin */
+.qkaart .gstoel .av:not(.jij) { background: var(--kleur-rand); }
+.qkgordijn { display: grid; place-items: center; height: 130px; padding-bottom: 12px; background: var(--gordijn); color: var(--kleur-tekst); }
+.qkgordijn .qtot { font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.qkaart .gonder { padding: 10px 0 6px; }
+.qkaart .gonder small { overflow: visible; white-space: normal; text-wrap: balance; } .qkaart .gonder b + small { color: var(--kleur-tekst); }

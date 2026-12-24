@@ -102,15 +102,30 @@ export function paginaVan(b, nu, opt) {
   };
 }
 
-/** De kaart bovenaan Vrienden, deel Groepen: {naam, kop, regel, tot, mee, meteen}, of null als er niets komt. tot: om naartoe af te tellen. meteen: een tik
- *  gaat rechtstreeks de zaal in, want elke seconde telt. */
+const VOLGORDE = [2, 4, 1, 5, 0, 6];
+/** De zeven stoelen op de kaart lopen vol naar verhouding: ['', 'ander', 'ik', …]. Is er iemand, dan zit er minstens één. Jij zit in het midden; die plek is vrij
+ *  zolang je nog mee kunt doen, en zolang er plaats is, is er ook een lege stoel te zien. */
+export function stoelenVan(bezet, max, mee) {
+  const uit = Array(7).fill(''), vol = bezet >= max, anderen = bezet - (mee ? 1 : 0);
+  if (mee) uit[3] = 'ik'; else if (vol) uit[3] = 'ander';
+  const n = vol ? 6 : anderen > 0 ? Math.min(mee ? 5 : 6, Math.max(1, Math.round(bezet / max * 7) - (mee ? 1 : 0))) : 0;
+  for (const i of VOLGORDE.slice(0, n)) uit[i] = 'ander';
+  return uit;
+}
+/** De kaart bovenaan Vrienden, deel Groepen: {naam, genre, kop, regel, tot, mee, meteen, stoelen, dicht}, of null als er niets komt. tot: om naartoe af te
+ *  tellen. meteen: een tik gaat rechtstreeks de zaal in, want elke seconde telt. dicht: het gordijn hangt voor het doek. */
 export function kaartVan(b, nu) {
   const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij';
   if (!mee && !b.doel) return null;
-  const uit = { naam: quizNaam(q.genre), kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false };
-  if (b.prijs?.stand === 'invullen') return { ...uit, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort') };
+  const uit = { naam: quizNaam(q.genre), genre: q.genre, kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false, stoelen: stoelenVan(q.bezet || 0, b.max, mee), dicht: false };
+  if (b.prijs?.stand === 'invullen') {   // tot en met een week erna: dan gaat de kaart nog over de quiz die je won, niet over de volgende
+    const won = b.q?.uitslag?.plek === 1 ? b.q : null;
+    return { ...uit, naam: won ? quizNaam(won.genre) : t('quiz.naam'), genre: (won || q).genre, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
+  }
   if (!mee) return { ...uit, regel: b.fase !== 'open' ? tk('kanVanaf', { w: wanneer(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol') };
   const s = meedoen(b, nu), u = b.fase === 'uitslag' && !q.uitgesloten && uitslagVan(q);
   if (u) return { ...uit, kop: !u.plek ? tk('kaart.uitslag') : u.plek === 1 ? tk('kaart.gewonnen') : tk('kaart.plek', { plek: fmtPlek(u.plek) }), regel: tk('kaart.top5') };
-  return { ...uit, kop: s.kop, regel: b.zaal ? tk('kaart.binnen') : s.regels.at(-1) || '', tot: s.tot ?? null, meteen: b.zaal };
+  if (b.zaal) return { ...uit, kop: s.tot ? tk('kaart.zo') : s.kop, regel: tk('kaart.binnen'), tot: s.tot ?? null, meteen: true, dicht: true };
+  if (s.reden || b.fase === 'afgezegd') return { ...uit, kop: s.kop, regel: s.reden ? tk('kaart.waarom') : s.regels.at(-1) || '', stoelen: stoelenVan(0, b.max, false), dicht: true };
+  return { ...uit, kop: s.kop, regel: s.regels.at(-1) || '' };
 }

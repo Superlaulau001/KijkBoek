@@ -1,14 +1,42 @@
-// De kaart van de filmquiz, bovenaan Vrienden, deel Groepen. (Eerste versie: alleen de tekst, tot de schetsen gekozen zijn.) Wat erop staat, bepaalt pagina.js.
+// De kaart van de filmquiz, bovenaan Vrienden, deel Groepen: dezelfde kaart als die van een groep (features/groepen/kaart-screen.js), met op het doek het beeld
+// van een bekende film uit het genre. Alleen tekenen: wat erop staat en wie er zit, bepaalt pagina.js.
+import { $ } from '../../core/dom.js';
+import { esc } from '../../core/format.js';
+import { S } from '../../core/shell.js';
+import { registerNaast } from '../../core/sheets.js';
+import { META, want } from '../../core/tmdb/meta.js';
+import { avatar } from '../../ui/avatar.js';
+import { posterImg } from '../../ui/poster.js';
+import { ikPersoon } from '../vrienden/ik.js';
 import { bron, quizAan } from './bron.js';
-import { aftelTekst } from './klok.js';
+import { klokVak, vulKlokken } from './delen.js';
+import { beeldFilm } from './genres.js';
 import { beeldVan } from './logic.js';
 import { kaartVan } from './pagina.js';
 import { kijkMee } from './leven.js';
+
+/** Het beeld bij het genre. Leeg zolang het er niet is: het doek is altijd even groot, dus er verspringt niets als het binnenkomt. */
+function beeld(genre) {
+  const id = beeldFilm(genre); if (!id) return '';
+  want(id, false); const b = META.get(id)?.b;
+  return b ? `<span class="po">${posterImg(b, 'w780')}</span>` : '';
+}
+/** Iemand anders is een hoofd zonder letter: de server zegt hoeveel mensen er meedoen, niet wie. */
+const stoel = (wie, ik) => `<span class="gstoel${wie === 'ik' && ik.goud ? ' goud' : ''}">${wie === 'ik' ? avatar(ik.naam, ik.id, { maat: 32, jij: true }) : wie ? '<span class="av m32"></span>' : ''}<i></i></span>`;
+const zaaltje = k => `<span class="gzaaltje" aria-hidden="true">${k.dicht ? `<span class="qkgordijn">${k.tot ? klokVak(k.tot) : ''}</span>` : beeld(k.genre)}<span class="gstoelen">${k.stoelen.map(w => stoel(w, ikPersoon())).join('')}</span></span>`;
+/** Zonder punt, zoals bij de groepen eronder. Een schermlezer krijgt hem wel: dan leest hij de drie regels als losse zinnen voor. */
+const zin = s => (/[!?]$/.test(s) ? esc(s) : esc(s.replace(/\.$/, '')) + '<span class="vo">.</span>');
 
 /** De kaart, of '' als er geen quiz is. */
 export function quizKaart() {
   if (!quizAan()) return '';
   kijkMee();
-  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' && kaartVan(b, nu);
-  return k ? `<button class="qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}"><b>${k.naam}</b><span>${k.kop}${k.tot ? ` <i data-tot="${k.tot}">${aftelTekst(k.tot - nu)}</i>` : ''}</span><small>${k.regel}</small></button>` : '';
+  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' && kaartVan(b, nu); if (!k) return '';
+  queueMicrotask(() => { vulKlokken(); markeer() });   // meteen na het tekenen van de lijst (vrienden/screen.js)
+  return `<div class="qkaartvak"><button class="gkaart qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}">${zaaltje(k)}<span class="gonder"><span><b>${zin(k.naam)}</b><small>${zin(k.kop)}</small><small>${zin(k.regel)}</small></span></span></button></div>`;
 }
+
+/* Op een laptop staat de quizpagina naast de lijst waar je haar koos, net als een groep (features/vrienden/naast.js). Aan de kaart zie je dat hij openstaat. */
+let open = false;
+function markeer() { const k = $('#v-sociaal .qkaart'); if (open) k?.setAttribute('aria-current', 'true'); else k?.removeAttribute('aria-current') }
+registerNaast(d => S.tab === 'sociaal' && S.soc !== 'act' && d.k === 'quiz', d => { const nu = d?.k === 'quiz'; if (nu !== open) { open = nu; markeer() } });

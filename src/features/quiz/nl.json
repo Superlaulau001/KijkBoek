@@ -96,7 +96,7 @@
       "wegWeb": "Ga je tijdens een vraag naar een ander tabblad of venster, dan telt die vraag niet.",
       "taal": ""
     },
-    "kaart": { "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
+    "kaart": { "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
   },
   "mee": {
     "naam": "De andere deelnemers zien je naam, ook als jullie geen vrienden zijn.",

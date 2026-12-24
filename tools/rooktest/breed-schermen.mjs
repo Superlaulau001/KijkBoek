@@ -1,16 +1,18 @@
 // Welke schermen en welke maten breed.mjs op de foto zet.
 import { idVan, nepBibliotheek } from './nepfilms.mjs';
+import { QUIZSTANDEN, zetQuiz } from './nepquiz.mjs';
 
-/** breed, hoog, vinger (telefoon of tablet) */
-export const MATEN = { telefoon: [390, 844, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
+/** breed, hoog, vinger (telefoon of tablet). telefoon-smal: het kleinste scherm, een iPhone SE met 'Ingezoomd' aan */
+export const MATEN = { telefoon: [390, 844, true], 'telefoon-smal': [320, 568, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
 
 const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
 export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
 const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
-/** De quizpagina in de voorbeeldweek, n momenten verder (0 = opgeven kan, 1 = de films, 2 = de zaal, 3 = je punten, 4 = de uitslag, 5 = dicht). */
-const quizOp = (n, mee, naar = `click('.qkaart');await w(900)`) => `{const D=await import('/src/features/quiz/demo/bron.js');D.vergeet();${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${n};i++)D.volgendMoment()};${soc('groepen')};${naar}`;
+/** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
+const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
+const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'gewonnen', 'afgezegd', 'uitgesloten'];
 /** [naam, code]. Elk scherm begint met een dicht venster. FILM zag je twee keer; NIEUW is dezelfde film met een ander nummer, en die zag je nog niet. */
 export const SCHERMEN = [
   ['start', tab('zoek', 1500)],
@@ -50,9 +52,8 @@ export const SCHERMEN = [
   ['gesprek', `${soc('chat')};click('[data-gesprek="milan"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
-  ['quiz-kaart', quizOp(0, false, '')], ['quiz-kaart-mee', quizOp(1, true, '')], ['quiz-open', quizOp(0, false)], ['quiz-vink', `${quizOp(0, false)};click('[data-act="quizDoeMee"]');await w(700)`],
-  ['quiz-mee', quizOp(0, true)], ['quiz-films', quizOp(1, true)], ['quiz-niet', quizOp(1, false)], ['quiz-zaal', quizOp(2, true, `await w(200);(await import('/src/core/sheets.js')).show({k:'quiz'});await w(900)`)],
-  ['quiz-punten', quizOp(3, true)], ['quiz-uitslag', quizOp(4, true)], ['quiz-voorbij', quizOp(5, true)],
+  ...KAARTEN.map(n => [n === 'open' ? 'quiz-kaart' : 'quiz-kaart-' + n, quizOp(n, '')]), ...QUIZSTANDEN.map(n => ['quiz-' + n, quizOp(n)]),
+  ['quiz-vink', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`],
   // vensters en kleinere schermen
   ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
   ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],

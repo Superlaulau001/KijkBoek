@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { nepServer } from '../../test/hulp/nepserver.js';
 import { nepTmdb, nepPlaat, nepLijst } from './nepfilms.mjs';
 import { nepBeeld } from './webkit/nepontdek.mjs';
+import { nepQuiz } from './nepquiz.mjs';
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
@@ -99,7 +100,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     if (m.method === 'Page.loadEventFired') t.doe('Runtime.evaluate', { expression: HULP }).catch(() => {});   // ook als de app zichzelf opnieuw laadt
   };
   async function beantwoord(t, { requestId, request }) {
-    const lijst = nepLijst(request.url);   // code van de app zelf, dus die komt altijd, ook zonder internet
+    const lijst = nepLijst(request.url) || nepQuiz(request.url);   // code van de app zelf, dus die komt altijd, ook zonder internet
     if (lijst) return send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(lijst).toString('base64') }, t.sessie);
     if (t.geenNet) return send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }, t.sessie);
     while (t.hangt) await sleep(50);   // een server die maar niet antwoordt
@@ -141,7 +142,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     t.wakker = async () => { await doe('Page.setWebLifecycleState', { state: 'active' }); await t.ev(zicht('delete document.visibilityState')) };
     t.net = aan => { t.geenNet = !aan; return doe('Network.emulateNetworkConditions', { offline: !aan, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
     await doe('Runtime.enable'); await doe('Page.enable'); await doe('Network.enable');
-    await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }, { urlPattern: '*ontdek/bekend/lijst.js*' }] });
+    await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }, { urlPattern: '*ontdek/bekend/lijst.js*' }, { urlPattern: '*quiz/demo/bron.js' }, { urlPattern: '*quiz/demo/bron.js?t=*' }] });
     // zonder account: accounts uit via de vlaggen op afstand, zoals in rook.mjs. Met account: één keer per profiel klaarzetten, daarna is het aan de app
     const klaarzetten = account ? `if(!localStorage.getItem('nep-klaar')){localStorage.setItem('kb-account',${JSON.stringify(JSON.stringify(account))});localStorage.setItem('${SESSIE}',${JSON.stringify(JSON.stringify(sessieVan(account)))});localStorage.setItem('nep-klaar','1')}`
       : '', rijen = [...wereld.vlaggen, ...(account || uitgelogd ? [] : [{ naam: 'accounts', aan: false }])];
