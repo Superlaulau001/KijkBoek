@@ -193,10 +193,10 @@ if (process.env.RELEASE) {
   }
 }
 
-// 11. De bioscoopavond (docs/plan-bioscoopavond.md) is een proef: alleen op de testserver, nooit in de app of in een build. Dus gebruikt niets buiten zijn
-// eigen map die map of hls.js (de app kent alleen het adres, core/bioscoop.js), en neemt vite.config.js de pagina niet mee. Wordt het echt (stap 2 van het plan), dan gaat deze regel weg.
+// 11. De bioscoopavond (docs/plan-bioscoopavond.md) is een proef: op de testserver en op test.fillem.nl, nooit in de app. Dus gebruikt niets buiten zijn eigen
+// map die map of hls.js (de app kent alleen het adres, core/bioscoop.js), en neemt vite.config.js de pagina niet mee: hij heeft een eigen build (tools/website.mjs).
 for (const pad of [...bestanden, 'index.html', 'vite.config.js']) {
-  if (!pad.startsWith('src/features/bioscoopavond/')) zoek(pad, /['"`][^'"`]*(\bhls\.js\b|bioscoopavond(\/|\.html))/, 'de bioscoopavond is een proef voor de testserver: nooit in de app of in een build');
+  if (!pad.startsWith('src/features/bioscoopavond/')) zoek(pad, /['"`][^'"`]*(\bhls\.js\b|bioscoopavond(\/|\.html))/, 'de bioscoopavond is een losse pagina met een eigen build (tools/website.mjs): nooit in de app');
 }
 
 if (fouten.length) {
