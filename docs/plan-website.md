@@ -206,13 +206,15 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 - **Geen adressen zonder slot:** de extra adressen die Cloudflare anders uitdeelt (`workers.dev` en proefversies) staan uit.
 - **Is het slot verlopen**, dan merkt de testversie dat zelf. Anders bleef de bewaarde app openen, zonder ooit nog een nieuwe versie te krijgen.
 - De regel voor het `manifest` in `index.html` werkt ook achter het slot (`crossorigin="use-credentials"`). Anders kun je de website daar niet installeren.
-- De functie `tmdb` kent `https://fillem.nl` en `https://test.fillem.nl`; het oude GitHub-adres is eruit (`HERKOMST` in `functie.js`). **Dit staat nog niet online.** Zonder deze nieuwe versie kun je op de website geen films zoeken.
+- De functie `tmdb` kent `https://fillem.nl` en `https://test.fillem.nl`; het oude GitHub-adres is eruit (`HERKOMST` in `functie.js`). Staat sinds 24 december 2026 online, op het test- en het echte project.
 
 **Nog te doen, met Laurens:**
 
-- [ ] `fase1` pushen.
-- [ ] De functie `tmdb` opnieuw online, op het test- en het echte project.
-- [ ] De stappen in [website/README.md](../website/README.md): de zes oude regels van Squarespace weg, het slot, en de twee sites koppelen. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
+- [x] `fase1` pushen.
+- [x] De functie `tmdb` opnieuw online, op het test- en het echte project (24 december 2026).
+- [x] De zes oude regels van Squarespace weg, en het slot op `test.fillem.nl` (24 december 2026). Zonder code kom je op geen enkel adres binnen.
+- [x] `fillem-test` bij Cloudflare gekoppeld aan `fase1`, zonder proefversies en zonder `workers.dev`-adres (24 december 2026).
+- [ ] De rest van de stappen in [website/README.md](../website/README.md): de eerste bouw, 'Fillem komt eraan' en `www`. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
 - [ ] `pages.yml` weghalen. Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). In een submap werkt de website sinds stap 2 niet meer.
 - **Klaar als** jij op `test.fillem.nl` inlogt op je laptop en telefoon en je eigen films ziet, en iemand anders alleen het slot.
 

@@ -52,6 +52,8 @@ Zet daarna bij **Settings → Build → Branch control** het vinkje bij **Enable
 
 `npm run website` draait eerst alle tests en regels, en bouwt dan de app. Gaat er iets mis, dan komt de nieuwe versie er niet op.
 
+**Let op: 'Retry build' bouwt altijd de branch van die oude bouw**, ook als je de branch daarna verandert. Koos je eerst per ongeluk `main`, verander dan de branch bij **Settings → Build** en push iets naar `fase1`. Kijk na het bewaren of alles er echt staat: verander je de naam tegelijk met de rest, dan bewaart Cloudflare alleen de naam (gezien op 24 december 2026).
+
 **Controleer meteen het slot:** open `https://test.fillem.nl` in een privévenster. Je moet het inlogscherm van Cloudflare zien, niet de app. Zie je de app wel, zet hem dan uit met **Settings → Domains & Routes** en vraag het.
 
 ## 5. 'Fillem komt eraan'
