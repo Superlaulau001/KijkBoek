@@ -262,6 +262,11 @@ test('een seintje tijdens de allereerste lading: ook dat bericht komt erbij, en 
   assert.deepEqual(nummers(), [1, 2, 3, 4]); assert.equal(L.berichtenStand(G).laadt, false, 'klaar: nu mag de streep erbij');
 });
 
+test('je bericht komt aan terwijl er nog een ouder antwoord onderweg is, waar het niet in staat: het blijft gewoon staan', async () => {
+  const s = opnieuw({ aantal: 3 }); await L.laadBerichten(G); const v = houdVast(s, 'berichten'), klaar = L.laadBerichten(G); await v.klaar;
+  assert.equal((await L.stuur(G, { tekst: 'Hoi' })).ok, true); v.los(); await klaar; assert.deepEqual(nummers(), [1, 2, 3, 4]); await L.laadBerichten(G); assert.deepEqual(nummers(), [1, 2, 3, 4]);
+});
+
 test('terug in de app: wat intussen verwijderd is staat er niet meer, het nieuwste staat er meteen, en er zit nooit een gat in het gesprek', async () => {
   const s = opnieuw({ aantal: 10 });
   await L.laadBerichten(G);
