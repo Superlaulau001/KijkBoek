@@ -53,7 +53,7 @@ const BEHEERDER = {
     [`Koop ze vandaag nog en stuur ze in het gesprek met de winnaar. Dat gesprek vind je ${BEHEER}.`,
       'Lukt het niet meer, dan kun je daar het invulkaartje opnieuw openzetten. De winnaar kiest dan een andere dag.']],
   'geen-reactie': m => ['het invulkaartje van de filmquiz is niet ingevuld',
-    [`De winnaar van ${m.quiz} heeft het invulkaartje niet op tijd ingevuld.`],
+    [`De winnaar van ${m.quiz} heeft het invulkaartje niet op tijd ingevuld, of heeft geen account meer.`],
     ['Je kunt de bioscoopkaartjes nu doorgeven aan de volgende in de uitslag.', `Dat gaat niet vanzelf. Je doet het ${BEHEER}.`]]
 };
 

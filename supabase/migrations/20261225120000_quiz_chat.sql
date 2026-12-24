@@ -11,6 +11,7 @@
 --
 -- Alles hieronder is de nieuwste versie van een bestaande functie (migratie 13, 24, 30 en 37), met alleen de verschillen voor de twee soorten:
 --   ruim_gesprek_op, moet_lid_zijn, mag_sturen, stuur, gelezen, mijn_berichten, groep_leden, gesprekken (+ quiz, laatste_kaart), berichten (+ kaart)
+-- En lijkt_op_de_app (migratie 29): een mens kan zich niet 'Filmquiz' noemen, want zo heet deze groep. Een vriendengroep mag wel zo heten.
 -- moet_groepslid_zijn blijft zoals hij was: alleen soort 'groep'. Die bewaakt toevoegen, weghalen, hernoemen, verlaten, de zaal en de activiteit.
 
 alter table intern.gesprekken drop constraint gesprekken_soort;
@@ -91,15 +92,15 @@ begin
   return nr;
 end $$;
 
--- De winnaar schreef iets: één mail aan de beheerder, tot die antwoordt.
+-- De winnaar schreef iets: een mail aan de beheerder bij het eerste bericht sinds Fillem in dit gesprek iets schreef. Daarna pas weer na een antwoord.
 create function intern.quiz_schreef(gesprek uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   insert into intern.quiz_mails (soort, quiz_id)
   select 'schreef', p.quiz_id from intern.quiz_prijzen p
-  where p.gesprek_id = gesprek and not exists (
-    select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'schreef'
-      and (m.gemaild_at is null or m.created_at > (select max(b.created_at) from intern.berichten b where b.gesprek_id = gesprek and b.afzender is null)));
+  where p.gesprek_id = gesprek and 1 = (
+    select count(*) from intern.berichten b where b.gesprek_id = gesprek and b.afzender is not null
+      and b.volgnr > coalesce((select max(f.volgnr) from intern.berichten f where f.gesprek_id = gesprek and f.afzender is null), 0));
 end $$;
 
 -- ---------- een bericht sturen (verder gelijk aan migratie 30) ----------
@@ -278,7 +279,7 @@ begin
       from (select l.user_id, pl.gebruikersnaam, pl.weergavenaam,
                    pg_catalog.row_number() over (order by l.user_id <> wie, l.created_at, pl.gebruikersnaam) as nr
             from intern.gesprek_leden l join public.profielen pl on pl.user_id = l.user_id
-            where l.gesprek_id = g.id and not (l.user_id = any (weg))) m) gr on not z.een
+            where l.gesprek_id = g.id and not (l.user_id = any (weg))) m where not z.een) gr on not z.een   -- twee keer: alleen dan slaat Postgres het tellen over
     where ik.user_id = wie and case g.soort when 'groep' then true
                                             when 'quiz' then q.afgezegd_op is null and pg_catalog.now() >= q.open_op and pg_catalog.now() < q.sluit_op
                                             else b.volgnr is not null end
@@ -335,6 +336,26 @@ create function public.berichten(gesprek uuid, voor_volgnr bigint default null, 
 returns table (id uuid, volgnr bigint, van_mij boolean, gebruikersnaam text, weergavenaam text, tekst text,
                film_id bigint, created_at timestamptz, verwijderd boolean, verborgen boolean, kaart text)
 language sql stable security invoker set search_path = '' as $$ select * from intern.berichten(gesprek, voor_volgnr, na_volgnr, aantal) $$;
+
+-- ---------- namen (migratie 29): alleen de regel met 'app' is anders. De quiz deelt een prijs uit aan onbekenden: 'Filmquiz' en 'Film Quiz Team' horen dan
+-- bij de namen die een mens niet mag hebben. 'Filmquizzer' en 'Quizkoning' wel. ----------
+create or replace function intern.lijkt_op_de_app(tekst text, groep boolean default false) returns boolean
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  app constant text := 'f[i1l|!]{3,}[e3]+m(?!on)' || case when groep then '' else '|film[^[:alpha:]]*quiz(?![[:alpha:]])' end;
+  t text := pg_catalog.regexp_replace(pg_catalog.normalize(pg_catalog.lower(coalesce(tekst, '')), 'NFD'), '[\u0300-\u036f]', '', 'g');
+  woorden int;
+  gewoon int;
+begin
+  if groep <> (t ~ app) then return not groep; end if;   -- een mens met de naam van de app erin: ja; een groep zonder: nee
+  select count(*), count(*) filter (where not exists (select 1 from intern.woordfilter w where w.soort = 'gereserveerd' and w.woord = d.deel))
+  into woorden, gewoon
+  from pg_catalog.regexp_split_to_table(pg_catalog.regexp_replace(t, app, ' ', 'g'), '[^[:alpha:]]+') as d(deel) where d.deel <> '';
+  if gewoon = 0 then return groep or woorden > 0; end if;
+  -- los geschreven (A d m i n); alleen langere woorden, want 'Mo D.' is een gewone naam
+  return not groep and exists (select 1 from intern.woordfilter w where w.soort = 'gereserveerd' and pg_catalog.char_length(w.woord) >= 5
+                               and w.woord = pg_catalog.regexp_replace(t, '[^[:alpha:]]', '', 'g'));
+end $$;
 
 -- ---------- rechten ----------
 revoke execute on function intern.quiz_chat_open(uuid), intern.fillem_stuurt(uuid, text, text), intern.quiz_schreef(uuid),

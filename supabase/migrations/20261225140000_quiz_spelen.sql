@@ -58,6 +58,7 @@ language sql stable security definer set search_path = '' as $$
     or (pg_catalog.now() >= q.start_op - interval '1 hour' and not intern.quiz_vragen_klaar(q.id)))
 $$;
 
+-- Eerst zonder slot kijken: is er niets aan de beurt, dan hoeft niemand op iemand te wachten.
 create function intern.quiz_bij(quiz uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -66,8 +67,10 @@ declare
   n int;
   wint uuid;
 begin
-  select * into q from intern.quizzen x where x.id = quiz for no key update;
+  select * into q from intern.quizzen x where x.id = quiz;
   if not found or not intern.quiz_moet_bij(q) then return; end if;
+  select * into q from intern.quizzen x where x.id = quiz for no key update;
+  if not found or not intern.quiz_moet_bij(q) then return; end if;   -- een ander was net eerder
 
   -- het aanmelden is dicht: zijn er genoeg?
   if q.besloten_op is null and nu >= q.dicht_op then
@@ -98,24 +101,32 @@ begin
   from intern.quiz_rang(q.id) r where d.quiz_id = q.id and d.user_id = r.user_id and r.gespeeld > 0;
   update intern.quiz_vragen v set gespeeld = p.gespeeld, goed_door = p.goed_door
   from intern.quiz_per_vraag(q.id) p where v.quiz_id = q.id and v.nr = p.nr;
-  select d.user_id into wint from intern.quiz_deelnemers d where d.quiz_id = q.id and d.plek = 1 and d.punten > 0;
+  if q.kaartjes then
+    select d.user_id into wint from intern.quiz_deelnemers d where d.quiz_id = q.id and d.plek is not null and d.punten > 0 order by d.plek limit 1;
+  end if;
   select count(*) into n from intern.quiz_deelnemers d where d.quiz_id = q.id and d.plek is not null;
   update intern.quizzen x set uitslag_gemaakt_op = nu, spelers = n, winnaar = wint where x.id = q.id;
   if n > 0 and q.gesprek_id is not null then perform intern.fillem_stuurt(q.gesprek_id, 'De uitslag is er.', 'uitslag'); end if;
   if wint is not null then perform intern.quiz_geef_prijs(q.id, wint, 1); end if;
 end $$;
 
--- Alle weken die aan de beurt zijn. Gaat er bij één iets mis, dan gaan de andere door; de fout staat in het logboek van de database.
+-- Hetzelfde, maar een fout houdt de rest niet tegen: de quizpagina en het beheerscherm moeten altijd opengaan. De fout staat dan in het logboek van de
+-- database, en de taak van elke 5 minuten probeert het opnieuw.
+create function intern.quiz_probeer_bij(quiz uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform intern.quiz_bij(quiz);
+exception when others then raise warning 'quiz %, bijwerken: %', quiz, sqlerrm;
+end $$;
+
+-- Alle weken die aan de beurt zijn. Gaat er bij één iets mis, dan gaan de andere door.
 create function intern.quiz_alles_bij() returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   een uuid;
 begin
   for een in select q.id from intern.quizzen q where intern.quiz_moet_bij(q) order by q.maandag loop
-    begin
-      perform intern.quiz_bij(een);
-    exception when others then raise warning 'quiz %, bijwerken: %', een, sqlerrm;
-    end;
+    perform intern.quiz_probeer_bij(een);
   end loop;
 end $$;
 
@@ -123,7 +134,7 @@ end $$;
 create function intern.quiz_week_vorm(q intern.quizzen) returns jsonb
 language sql stable set search_path = '' as $$
   select pg_catalog.jsonb_build_object('id', q.id, 'maandag', q.maandag, 'genre', q.genre, 'open_op', q.open_op, 'dicht_op', q.dicht_op,
-    'films_op', q.films_op, 'start_op', q.start_op, 'uitslag_op', q.uitslag_op, 'sluit_op', q.sluit_op)
+    'films_op', q.films_op, 'start_op', q.start_op, 'uitslag_op', q.uitslag_op, 'sluit_op', q.sluit_op, 'kaartjes', q.kaartjes)
 $$;
 
 -- De week die nu op de quizpagina staat: de laatste waarvan de groep openging, tot de volgende opengaat (en hooguit 30 dagen).
@@ -135,11 +146,13 @@ language sql stable security definer set search_path = '' as $$
   order by q.maandag desc limit 1
 $$;
 
--- Wie won, slaat alleen de week erna over. → vanaf wanneer je je weer kunt opgeven, of null als er niets overgeslagen wordt
+-- Wie won, slaat alleen de week erna over. → vanaf wanneer je je weer kunt opgeven (de eerste week daarna die niet is overgeslagen), of null als er
+-- niets overgeslagen wordt
 create function intern.quiz_weer_vanaf(wie uuid) returns timestamptz
 language sql stable security definer set search_path = '' as $$
   select x.op from (
-    select coalesce((select y.open_op from intern.quizzen y where y.maandag = w.maandag + 14), (select z.open_op from intern.quiz_tijden(w.maandag + 14) z)) as op
+    select coalesce((select min(y.open_op) from intern.quizzen y where y.maandag >= w.maandag + 14 and y.afgezegd_om is distinct from 'overslaan'),
+                    (select z.open_op from intern.quiz_tijden(w.maandag + 14) z)) as op
     from (select max(q.maandag) as maandag from intern.quizzen q where q.winnaar = wie) w where w.maandag is not null) x
   where x.op > pg_catalog.now()
 $$;
@@ -179,10 +192,7 @@ begin
   if wie is null then raise exception 'Niet ingelogd' using errcode = '42501'; end if;
   select * into q from intern.quizzen x where x.id = (select intern.quiz_van_nu());
   if found and intern.quiz_moet_bij(q) then
-    begin
-      perform intern.quiz_bij(q.id);
-    exception when others then raise warning 'quiz %, bijwerken: %', q.id, sqlerrm;   -- de quizpagina moet altijd opengaan
-    end;
+    perform intern.quiz_probeer_bij(q.id);
     select * into q from intern.quizzen x where x.id = (select intern.quiz_van_nu());
   end if;
   select * into ik from intern.quiz_deelnemers d where d.quiz_id = q.id and d.user_id = wie;
@@ -240,6 +250,7 @@ begin
   perform intern.tel_groepswijziging(wie);
   -- de plekken gaan één voor één: wie dit slot heeft, telt en schrijft zich in
   select * into q from intern.quizzen x where x.id = quiz for no key update;
+  if exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = quiz and d.user_id = wie) then return intern.quiz_stand(); end if;   -- je andere verzoek was net eerder
   if nu >= q.dicht_op or q.besloten_op is not null or q.afgezegd_op is not null then raise exception 'dicht' using errcode = 'P0001'; end if;
   if (select count(*) from intern.quiz_deelnemers d where d.quiz_id = quiz and d.uitgesloten_op is null) >= intern.groep_max() then
     raise exception 'vol' using errcode = 'P0001';
@@ -258,6 +269,7 @@ declare
   ik intern.quiz_deelnemers;
 begin
   if wie is null then raise exception 'Niet ingelogd' using errcode = '42501'; end if;
+  perform intern.quiz_probeer_bij(quiz);   -- is het aanmelden net dicht, dan eerst tellen: wie zich nu afmeldt, hoorde daar nog bij
   select * into q from intern.quizzen x where x.id = quiz for no key update;
   select * into ik from intern.quiz_deelnemers d where d.quiz_id = quiz and d.user_id = wie;
   if ik.user_id is null then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
@@ -399,12 +411,13 @@ language sql stable security definer set search_path = '' as $$
     'vragen', (select count(*) from intern.quiz_vragen v where v.quiz_id = q.id),
     'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null),
     'spelers', q.spelers, 'afgezegd', q.afgezegd_om, 'uitslag', q.uitslag_gemaakt_op is not null,
-    'prijs', (select pg_catalog.jsonb_build_object('stand', intern.quiz_prijs_stand(p),
+    'prijs', coalesce((select pg_catalog.jsonb_build_object('stand', intern.quiz_prijs_stand(p),
                 'wacht', exists (   -- het laatste bericht is van een winnaar, niet van Fillem
                   select 1 from intern.quiz_prijzen x cross join lateral (
                     select b.afzender from intern.berichten b where b.gesprek_id = x.gesprek_id and b.verwijderd_at is null order by b.volgnr desc limit 1) l
                   where x.quiz_id = q.id and l.afzender is not null))
-              from intern.quiz_prijzen p where p.quiz_id = q.id and p.vervallen_op is null))
+              from intern.quiz_prijzen p where p.quiz_id = q.id and p.vervallen_op is null),
+              case when intern.quiz_prijs_vrij(q) then '{"stand": "voorbij", "wacht": false}'::jsonb end))   -- de winnaar heeft geen account meer: doorgeven kan
 $$;
 
 create function intern.quiz_beheer() returns jsonb
@@ -415,7 +428,7 @@ begin
   return pg_catalog.jsonb_build_object('nu', pg_catalog.clock_timestamp(), 'aan', intern.quiz_is_aan(), 'minimum', intern.quiz_minimum(),
     'films_nodig', intern.quiz_films_nodig(), 'max', intern.groep_max(), 'genres', pg_catalog.to_jsonb(intern.quiz_genres()),
     'weken', coalesce((select pg_catalog.jsonb_agg(intern.quiz_week(q) order by q.maandag) from intern.quizzen q
-                       where q.maandag > intern.quiz_vandaag() - 63), '[]'::jsonb));
+                       where q.maandag > intern.quiz_vandaag() - 63 or exists (select 1 from intern.quiz_prijzen p where p.quiz_id = q.id)), '[]'::jsonb));
 end $$;
 
 create function intern.quiz_beheer_week(quiz uuid) returns jsonb
@@ -424,7 +437,7 @@ declare
   q intern.quizzen;
 begin
   perform intern.moet_appbeheerder_zijn();
-  perform intern.quiz_bij(quiz);
+  perform intern.quiz_probeer_bij(quiz);
   select * into q from intern.quizzen x where x.id = quiz;
   if not found then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
   return pg_catalog.jsonb_build_object(
@@ -466,7 +479,8 @@ begin
 end $$;
 
 -- Genre, films en vragen klaarzetten. Wat null is, blijft zoals het was. vragen vervangt alle vragen: [{vraag, antwoorden, goed, film_id, bron, niveau}].
-create function intern.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null) returns jsonb
+-- kaartjes = false: een week zonder prijs. Dat kan alleen tot de groep opengaat, net als het genre: daarna gaven mensen zich ervoor op.
+create function intern.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   nu timestamptz := pg_catalog.now();
@@ -475,12 +489,12 @@ begin
   perform intern.moet_appbeheerder_zijn();
   select * into q from intern.quizzen x where x.id = quiz for no key update;
   if not found then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
-  if (genre is not null and genre <> q.genre and nu >= q.open_op) or ((films is not null or vragen is not null) and nu >= q.start_op) then
+  if ((genre <> q.genre or kaartjes <> q.kaartjes) and nu >= q.open_op) or ((films is not null or vragen is not null) and nu >= q.start_op) then
     raise exception 'te-laat' using errcode = 'P0001';
   end if;
   begin
-    if genre is not null or films is not null then
-      update intern.quizzen x set genre = coalesce(quiz_zet.genre, x.genre), films = case when quiz_zet.films is null then x.films else (
+    if genre is not null or films is not null or kaartjes is not null then
+      update intern.quizzen x set genre = coalesce(quiz_zet.genre, x.genre), kaartjes = coalesce(quiz_zet.kaartjes, x.kaartjes), films = case when quiz_zet.films is null then x.films else (
         select coalesce(pg_catalog.array_agg(f.film order by f.nr), '{}')
         from (select u.film, min(u.nr) as nr from pg_catalog.unnest(quiz_zet.films) with ordinality u(film, nr) group by u.film) f) end
       where x.id = quiz;
@@ -495,8 +509,8 @@ begin
       end if;
       delete from intern.quiz_vragen v where v.quiz_id = quiz;
       insert into intern.quiz_vragen (quiz_id, nr, vraag, antwoorden, goed, film_id, bron, niveau)
-      select quiz, e.nr, pg_catalog.regexp_replace(pg_catalog.btrim(e.v ->> 'vraag'), '\s+', ' ', 'g'),
-             (select pg_catalog.array_agg(pg_catalog.regexp_replace(pg_catalog.btrim(a.tekst), '\s+', ' ', 'g') order by a.nr)
+      select quiz, e.nr, pg_catalog.btrim(pg_catalog.regexp_replace(e.v ->> 'vraag', '\s+', ' ', 'g')),
+             (select pg_catalog.array_agg(pg_catalog.btrim(pg_catalog.regexp_replace(a.tekst, '\s+', ' ', 'g')) order by a.nr)
               from pg_catalog.jsonb_array_elements_text(e.v -> 'antwoorden') with ordinality a(tekst, nr)),
              (e.v ->> 'goed')::int, (e.v ->> 'film_id')::bigint, nullif(pg_catalog.btrim(e.v ->> 'bron'), ''), e.v ->> 'niveau'
       from pg_catalog.jsonb_array_elements(vragen) with ordinality e(v, nr);
@@ -527,44 +541,65 @@ begin
 end $$;
 
 -- Iemand uit de uitslag en uit de groep. Kan altijd, ook na de uitslag; was het de winnaar, dan kan de prijs daarna worden doorgegeven. De reden krijgt
--- diegene te lezen. reden null = toch weer mee.
+-- diegene te lezen: op de quizpagina, en gaat het om de winnaar, dan ook in het gesprek met Fillem. reden null = toch weer mee. Is die plek intussen
+-- vergeven, dan is er even één te veel: wie ten onrechte is uitgesloten, krijgt zijn plek altijd terug.
 create function intern.quiz_sluit_uit(quiz uuid, naam text, reden text default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   doel uuid := intern.id_van(naam);
-  r text := nullif(pg_catalog.btrim(coalesce(reden, '')), '');
+  r text := nullif(pg_catalog.btrim(pg_catalog.regexp_replace(reden, '\s+', ' ', 'g')), '');
   q intern.quizzen;
   d intern.quiz_deelnemers;
+  gid uuid;   -- het gesprek over kaartjes die nog niet verstuurd zijn
 begin
   perform intern.moet_appbeheerder_zijn();
+  if reden is not null and r is null then raise exception 'leeg' using errcode = 'P0001'; end if;
+  -- is het aanmelden net dicht, dan eerst tellen. Later niet meer: anders krijgt een valsspeler om 12:00 net nog de prijs
+  if exists (select 1 from intern.quizzen x where x.id = quiz and x.besloten_op is null) then perform intern.quiz_probeer_bij(quiz); end if;
   select * into q from intern.quizzen x where x.id = quiz for no key update;
   select * into d from intern.quiz_deelnemers x where x.quiz_id = quiz and x.user_id = doel for no key update;
   if d.user_id is null then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
   if pg_catalog.char_length(r) > 200 then raise exception 'te-lang' using errcode = 'P0001'; end if;
+  select p.gesprek_id into gid from intern.quiz_prijzen p where p.quiz_id = quiz and p.winnaar = doel and p.vervallen_op is null and p.gestuurd_op is null;
   if r is not null then
     update intern.quiz_deelnemers x set uitgesloten_op = coalesce(x.uitgesloten_op, pg_catalog.now()), reden = r where x.quiz_id = quiz and x.user_id = doel;
     update intern.quizzen x set winnaar = null where x.id = quiz and x.winnaar = doel;
     delete from intern.gesprek_leden l where l.gesprek_id = q.gesprek_id and l.user_id = doel;
+    if gid is not null and d.uitgesloten_op is null then
+      perform intern.fillem_stuurt(gid, 'Je staat niet meer in de uitslag van de filmquiz. Daarom krijg je de kaartjes niet. De reden: ' || r);
+    end if;
   elsif d.uitgesloten_op is not null then
-    -- stond diegene niet in de uitslag, dan kan dat achteraf niet meer
-    if q.uitslag_gemaakt_op is not null and d.plek is null then raise exception 'te-laat' using errcode = 'P0001'; end if;
+    -- wie speelde, maar bij de uitslag was uitgesloten, heeft geen plek: die kan er achteraf niet meer bij
+    if q.uitslag_gemaakt_op is not null and d.plek is null and exists (select 1 from intern.quiz_antwoorden a where a.quiz_id = quiz and a.user_id = doel) then
+      raise exception 'te-laat' using errcode = 'P0001';
+    end if;
     update intern.quiz_deelnemers x set uitgesloten_op = null, reden = null where x.quiz_id = quiz and x.user_id = doel;
     update intern.quizzen x set winnaar = doel where x.id = quiz and x.winnaar is null
       and exists (select 1 from intern.quiz_prijzen p where p.quiz_id = quiz and p.winnaar = doel and p.vervallen_op is null);
     insert into intern.gesprek_leden (gesprek_id, user_id) select q.gesprek_id, doel where q.gesprek_id is not null on conflict do nothing;
+    if gid is not null then   -- met minstens drie dagen om het kaartje in te vullen
+      update intern.quiz_prijzen x set tot = greatest(x.tot, intern.quiz_eind_van_dag(intern.quiz_vandaag() + 3)) where x.gesprek_id = gid and x.ingevuld_op is null;
+      perform intern.fillem_stuurt(gid, 'Je staat weer in de uitslag van de filmquiz. De twee bioscoopkaartjes zijn dus toch voor jou.');
+    end if;
   end if;
   perform intern.sein_aan(doel, q.gesprek_id, 'quiz', 0);
   return intern.quiz_beheer_week(quiz);
 end $$;
 
--- Loopt er in deze tijd al een andere week? De quizpagina kan er maar één tegelijk laten zien.
+-- Kan deze week in deze tijd? De quizpagina laat er één tegelijk zien: de laatste die openging. Een week mag dus niet door een andere heen lopen, niet
+-- voorbij een andere springen, en niet terugkomen als een latere week al openging.
 create function intern.quiz_botst(quiz uuid, van timestamptz, tot timestamptz) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from intern.quizzen x where x.id <> quiz and x.afgezegd_op is null and x.open_op < tot and van < x.sluit_op)
+  select exists (
+    select 1 from intern.quizzen ik join intern.quizzen x on x.id <> ik.id
+    where ik.id = quiz and (
+      (x.afgezegd_op is null and ((x.open_op < tot and van < x.sluit_op) or (x.maandag > ik.maandag) <> (x.open_op > van)))
+      or (x.maandag > ik.maandag and x.open_op <= pg_catalog.now() and x.afgezegd_om is distinct from 'overslaan')))
 $$;
 
 -- Andere tijden: {"start_op": "…", …}. Wat er niet in staat, blijft. Kan tot de uitslag er is. Was de quiz al begonnen en komt de start weer in de
--- toekomst te liggen, dan begint hij helemaal opnieuw: alle antwoorden gaan weg.
+-- toekomst te liggen, dan begint hij helemaal opnieuw: alle antwoorden gaan weg, en de vragen die iemand al zag tellen niet meer mee tot quiz_zet er
+-- nieuwe neerzet. Lag alles eruit en antwoordde niemand, dan zag ook niemand iets en blijft alles tellen.
 create function intern.quiz_verzet(quiz uuid, tijden jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -592,7 +627,11 @@ begin
     where x.id = quiz;
   exception when data_exception or integrity_constraint_violation then raise exception 'ongeldig' using errcode = 'P0001';
   end;
-  if oud.start_op <= nu and n.start_op > nu then delete from intern.quiz_antwoorden a where a.quiz_id = quiz; end if;
+  if oud.start_op <= nu and n.start_op > nu then
+    update intern.quiz_vragen v set geschrapt_op = coalesce(v.geschrapt_op, nu)
+    where v.quiz_id = quiz and v.nr <= (select max(a.nr) + 1 from intern.quiz_antwoorden a where a.quiz_id = quiz);   -- + 1: de vraag die toen in beeld kwam
+    delete from intern.quiz_antwoorden a where a.quiz_id = quiz;
+  end if;
   perform intern.sein(oud.gesprek_id, 'quiz', 0);
   return intern.quiz_beheer_week(quiz);
 end $$;
@@ -617,7 +656,9 @@ begin
     if nu >= q.start_op then raise exception 'te-laat' using errcode = 'P0001'; end if;   -- eerst verzetten
     if nu >= q.start_op - interval '1 hour' and not intern.quiz_vragen_klaar(quiz) then raise exception 'geen-vragen' using errcode = 'P0001'; end if;
     if intern.quiz_botst(quiz, q.open_op, q.sluit_op) then raise exception 'botst' using errcode = 'P0001'; end if;
-    update intern.quizzen x set afgezegd_op = null, afgezegd_om = null where x.id = quiz;
+    -- een week die vanzelf was overgeslagen, is geteld toen er niemand mee kon doen: dan telt quiz_bij opnieuw
+    update intern.quizzen x set afgezegd_op = null, afgezegd_om = null, besloten_op = case when x.afgezegd_om <> 'overslaan' then x.besloten_op end,
+      aanmeldingen = case when x.afgezegd_om <> 'overslaan' then x.aanmeldingen end where x.id = quiz;
   end if;
   perform intern.sein(q.gesprek_id, 'quiz', 0);
   return intern.quiz_beheer_week(quiz);
@@ -633,11 +674,14 @@ begin
   delete from intern.quiz_deelnemers d using intern.quizzen q where q.id = d.quiz_id and q.sluit_op < nu - interval '30 days';   -- de antwoorden gaan mee
   delete from intern.gesprekken g using intern.quizzen q where g.id = q.gesprek_id and q.sluit_op < nu - interval '30 days';     -- de groep met zijn berichten
   update intern.quizzen q set winnaar = null where q.winnaar is not null and q.maandag < intern.quiz_vandaag() - 56;
-  -- 30 dagen na de gekozen dag het kaartje en het gesprek; de plaatjes haalt ontdek-opruimen daarna uit de bak
+  -- 30 dagen na de gekozen dag het kaartje en het gesprek; de plaatjes haalt ontdek-opruimen daarna uit de bak. Koos de winnaar geen dag en zijn er toch
+  -- kaartjes gestuurd, dan 90 dagen na het sturen: verder dan 60 dagen vooruit kan geen film zijn
   with weg as (
-    delete from intern.quiz_prijzen p where coalesce(p.dag, (p.tot at time zone 'Europe/Amsterdam')::date) < intern.quiz_vandaag() - 30 returning p.gesprek_id)
+    delete from intern.quiz_prijzen p
+    where coalesce(p.dag, (coalesce(p.gestuurd_op + interval '60 days', p.tot) at time zone 'Europe/Amsterdam')::date) < intern.quiz_vandaag() - 30 returning p.gesprek_id)
   delete from intern.gesprekken g using weg where g.id = weg.gesprek_id;
-  delete from intern.quiz_mails m where m.created_at < nu - interval '90 days';
+  -- een mail aan een speler zegt dat diegene meedeed of won: weg na 30 dagen. Aan de beheerder: daar staat niets van mensen in
+  delete from intern.quiz_mails m where m.created_at < nu - interval '90 days' or (m.user_id is not null and m.created_at < nu - interval '30 days');
 end $$;
 
 -- Elk deel los van de andere: een fout bij het opruimen mag de uitslag niet tegenhouden. Een fout staat in het logboek van de database.
@@ -685,8 +729,8 @@ create function public.quiz_beheer_week(quiz uuid) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_beheer_week(quiz) $$;
 create function public.quiz_zet_aan(aan boolean) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_zet_aan(aan) $$;
-create function public.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null) returns jsonb
-language sql security invoker set search_path = '' as $$ select intern.quiz_zet(quiz, genre, films, vragen) $$;
+create function public.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null) returns jsonb
+language sql security invoker set search_path = '' as $$ select intern.quiz_zet(quiz, genre, films, vragen, kaartjes) $$;
 create function public.quiz_schrap(quiz uuid, nr int, aan boolean default true) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_schrap(quiz, nr, aan) $$;
 create function public.quiz_sluit_uit(quiz uuid, naam text, reden text default null) returns jsonb
@@ -698,22 +742,22 @@ language sql security invoker set search_path = '' as $$ select intern.quiz_zeg_
 
 -- ---------- rechten ----------
 revoke execute on function intern.quiz_telling(uuid, uuid, int), intern.quiz_rang(uuid), intern.quiz_per_vraag(uuid), intern.quiz_vragen_klaar(uuid),
-  intern.quiz_moet_bij(intern.quizzen), intern.quiz_bij(uuid), intern.quiz_alles_bij(), intern.quiz_week_vorm(intern.quizzen), intern.quiz_van_nu(),
+  intern.quiz_moet_bij(intern.quizzen), intern.quiz_bij(uuid), intern.quiz_probeer_bij(uuid), intern.quiz_alles_bij(), intern.quiz_week_vorm(intern.quizzen), intern.quiz_van_nu(),
   intern.quiz_weer_vanaf(uuid), intern.quiz_mijn_punten(intern.quizzen, uuid), intern.quiz_mijn_uitslag(uuid, uuid), intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean),
   intern.quiz_afmelden(uuid), intern.quiz_speelt(uuid, uuid, int), intern.quiz_volgorde(uuid, int, uuid), intern.quiz_op_volgorde(text[], int[]), intern.quiz_vraag(uuid, int),
   intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_week(intern.quizzen), intern.quiz_beheer(),
-  intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb), intern.quiz_schrap(uuid, int, boolean),
+  intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean),
   intern.quiz_sluit_uit(uuid, text, text), intern.quiz_botst(uuid, timestamptz, timestamptz), intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean),
   intern.quiz_ruim_op(), intern.quiz_werk() from public, anon, authenticated, service_role;
 grant execute on function intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean), intern.quiz_afmelden(uuid), intern.quiz_vraag(uuid, int),
   intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_beheer(), intern.quiz_beheer_week(uuid),
-  intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb), intern.quiz_schrap(uuid, int, boolean), intern.quiz_sluit_uit(uuid, text, text),
+  intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean), intern.quiz_sluit_uit(uuid, text, text),
   intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean) to authenticated;
 revoke execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
-  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
+  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) from public, anon, authenticated, service_role;
 grant execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
-  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
+  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) to authenticated;

@@ -146,7 +146,7 @@ grant all on scherm to authenticated;
 -- ---------- hulp bij de uitslag ----------
 -- De week op de quizpagina, zonder de naam en de tijden.
 create function pg_temp.week() returns jsonb language sql as $$
-  select case jsonb_typeof(q) when 'object' then q - array['id', 'maandag', 'genre', 'films', 'open_op', 'dicht_op', 'films_op', 'start_op', 'uitslag_op', 'sluit_op'] else q end
+  select case jsonb_typeof(q) when 'object' then q - array['id', 'maandag', 'genre', 'films', 'open_op', 'dicht_op', 'films_op', 'start_op', 'uitslag_op', 'sluit_op', 'kaartjes'] else q end
   from (select public.quiz_stand() -> 'quiz' as q) x $$;
 -- De top van de uitslag op één regel: plek, naam (- is zonder naam), punten en aantal goed.
 create function pg_temp.top() returns text language sql as $$

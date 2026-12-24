@@ -50,7 +50,7 @@ create function pg_temp.films(n int, van int, tot int) returns void language sql
 create function pg_temp.kies(j jsonb, variadic velden text[]) returns jsonb language sql as $$ select jsonb_object_agg(v, j -> v) from unnest(velden) v $$;
 create function pg_temp.vorm(k int) returns jsonb language sql security definer as $$   -- wat er van elke week altijd in staat
   select jsonb_build_object('id', q.id, 'maandag', q.maandag, 'genre', q.genre, 'open_op', q.open_op, 'dicht_op', q.dicht_op, 'films_op', q.films_op,
-    'start_op', q.start_op, 'uitslag_op', q.uitslag_op, 'sluit_op', q.sluit_op) from intern.quizzen q where q.id = pg_temp.w(k) $$;
+    'start_op', q.start_op, 'uitslag_op', q.uitslag_op, 'sluit_op', q.sluit_op, 'kaartjes', q.kaartjes) from intern.quizzen q where q.id = pg_temp.w(k) $$;
 create function pg_temp.mails(k int) returns text language sql security definer as $$   -- zonder nummer = aan de beheerder
   select coalesce(string_agg(m.soort || coalesce(':' || right(m.user_id::text, 1), ''), ',' order by m.soort collate "C", m.user_id), '')
   from intern.quiz_mails m where m.quiz_id = pg_temp.w(k) and m.gemaild_at is null $$;
