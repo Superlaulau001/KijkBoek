@@ -93,6 +93,19 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+## De bioscoopzaal van Fillem's Cinema
+
+`zaal.mjs` beleeft een avond in de zaal van `/bioscoopavond`: naar binnen, gaan zitten, aftellen, de film die vanzelf begint, later binnenkomen en het einde. Hij kijkt ook wat er gebeurt als de plaatjes niet komen, als je in een ander tabblad wacht, op een tablet die je draait, zonder grafische chip en op een telefoon. Doe dit na een wijziging in `src/features/bioscoopavond/`.
+
+```sh
+node tools/rooktest/zaal.mjs http://localhost:5173/
+```
+
+- Het duurt ongeveer een halve minuut. Elke proef zet de klok van de pagina op een eigen moment van de avond, dus je hoeft geen kwartier te wachten. `--alleen=` en `--samen=` werken hetzelfde.
+- Hij heeft internet nodig: de testfilm komt van een server die niet van ons is. Mislukt alles waarin een film speelt, kijk dan eerst of die film er nog is.
+- Deze Chrome gebruikt de grafische chip van je Mac. De andere proeven doen dat niet, en daar zie je dus de gewone speler in plaats van de zaal.
+- Of het mooi en vloeiend is, zie je alleen zelf: open de pagina en spring met het balkje rechtsboven door de avond.
+
 ### Ontdek: bekende regisseurs, en de App Store
 
 `bekend.mjs` kijkt op een telefoon, tablet en laptop naar het voorbeeld met bekende regisseurs (vlag `ontdekBekend`): staan ze er met hun films, staat erbij dat het een voorbeeld is, en wat zie je zolang ze onderweg zijn of als het ophalen mislukt? Hij probeert ook de App Store-stand, zonder voorbeeld: Ontdek staat pas in het menu als er echte makers zijn. En de testversie met eigen makers erbij: vanaf vier nemen die het over. Doe dit na een wijziging in `features/ontdek`.

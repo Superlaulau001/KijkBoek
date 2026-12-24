@@ -56,8 +56,8 @@ export function csp(dev = false) {
 
 /**
  * De regels van de losse pagina bioscoopavond.html (%CSP_FILM%): alleen die pagina zelf en het adres van de film. Bij media-src staat blob:, want zo
- * geeft hls.js de film aan de browser, en data: voor het lege bestandje dat hls.js bij elke ondertitel zet. De app houdt haar eigen regels hierboven,
- * en die laten geen film toe.
+ * geeft hls.js de film aan de browser, en data: voor het lege bestandje dat hls.js bij elke ondertitel zet, en voor de tel stilte in speler.js. De app
+ * houdt haar eigen regels hierboven, en die laten geen film toe.
  */
 export function filmCsp(dev = false, film = new URL(TESTFILM.src).origin) {
   return [
