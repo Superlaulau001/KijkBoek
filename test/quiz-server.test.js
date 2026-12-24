@@ -42,8 +42,8 @@ test('spelen: een vraag, een antwoord en de uitkomst', async () => {
   assert.deepEqual(await Q.haalVraag('q1', 7), { ok: true, nr: 7, vraag: 'Welke?', antwoorden: ['a', 'b', 'c', 'd'], overMs: 9321, antwoord: null });
   roep.length = 0; antwoord.quiz_antwoord = { keuze: null, weg: true };
   assert.deepEqual(await Q.stuurAntwoord('q1', 7, { weg: true }), { ok: true, keuze: null, weg: true }); assert.deepEqual(roep[0][1], { quiz: 'q1', nr: 7, keuze: null, weg: true });
-  antwoord.quiz_uitkomst = { nr: 7, vraag: 'Welke?', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, keuze: 2, weg: false, punten: 128, geschrapt: false, totaal: 843, aantal_goed: 6 };
-  const u = await Q.haalUitkomst('q1', 7); assert.deepEqual([u.goed, u.punten, u.totaal, u.aantalGoed], [2, 128, 843, 6]);
+  antwoord.quiz_uitkomst = { nr: 7, vraag: 'Welke?', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, keuze: 2, weg: false, punten: 128, geschrapt: false, totaal: 843, aantal_goed: 6, film_id: '603' };
+  const u = await Q.haalUitkomst('q1', 7); assert.deepEqual([u.goed, u.punten, u.totaal, u.aantalGoed, u.filmId], [2, 128, 843, 6, 603]);
 });
 test('het kaartje invullen en het plaatje ophalen', async () => {
   roep.length = 0; antwoord.quiz_kaartje = { id: 'p1', stand: 'ingevuld', plek: 1, tot: '2027-01-21T22:59:00Z', eerste_dag: null, laatste_dag: null, film_id: 603, film2_id: null, bioscoop: 'Pathé', dag: '2027-01-23', dagdeel: 'avond', beelden: [], genre: 'horror', maandag: '2027-01-11' };

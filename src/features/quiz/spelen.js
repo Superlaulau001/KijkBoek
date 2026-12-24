@@ -9,7 +9,7 @@ import { feedback } from '../../core/feedback/index.js';
 import { lang } from '../../core/i18n/index.js';
 import OEFENVRAGEN from './oefenvragen.json' with { type: 'json' };
 import { ZAAL_OPEN, aftelTekst } from './klok.js';
-import { hussel, maakLokaal } from './lokaal.js';
+import { husselAlles, maakLokaal } from './lokaal.js';
 import { maakSpel } from './spel.js';
 import { bron, opWijziging } from './bron.js';
 import { kijkMee, zetInZaal } from './leven.js';
@@ -56,7 +56,7 @@ export const openSpel = quiz => open(quiz, bron().spelBron(quiz), false);
 /** Drie vragen die niet meetellen, elke keer met de antwoorden in een andere volgorde. */
 export function openOefenen() {
   const quiz = { startOp: Date.now() + OEFEN_START, aantal: OEFENVRAGEN[lang()].length };
-  open(quiz, maakLokaal({ quiz, vragen: OEFENVRAGEN[lang()].map(v => hussel(v)) }), true);
+  open(quiz, maakLokaal({ quiz, vragen: husselAlles(OEFENVRAGEN, lang()) }), true);
 }
 /** Weg uit het spel. Staat er een vraag open waar je nog niet op antwoordde, dan telt die niet: anders zoek je het antwoord even op in de app zelf. */
 export function sluitSpel() {

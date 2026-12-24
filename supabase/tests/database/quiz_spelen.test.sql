@@ -40,9 +40,9 @@ insert into intern.quizzen (id, maandag, genre, open_op, dicht_op, films_op, sta
 select pg_temp.qz(q), date '2099-01-05' + 7 * (q - 1), 'horror', t.*, pg_temp.chat(q), pg_temp.zout(), now()
 from generate_series(1, 5) q, pg_temp.tijden(now() + interval '100 days') t;
 -- In quiz 1 staat het goede antwoord altijd vooraan, zoals iemand die vragen maakt dat vaak doet. In de andere quizzen wisselt het.
-insert into intern.quiz_vragen (quiz_id, nr, vraag, antwoorden, goed)
+insert into intern.quiz_vragen (quiz_id, nr, vraag, antwoorden, goed, film_id)
 select pg_temp.qz(q), v, 'Vraag ' || v || ' van quiz ' || q || '?',
-  (select array_agg(case when i = g then 'Juist ' || v else 'Fout ' || chr(96 + i) || v end order by i) from generate_series(1, 4) i), g
+  (select array_agg(case when i = g then 'Juist ' || v else 'Fout ' || chr(96 + i) || v end order by i) from generate_series(1, 4) i), g, 1000 + v
 from generate_series(1, 5) q, generate_series(1, 15) v, lateral (select case when q = 1 then 1 else 1 + v % 4 end as g) x;
 -- De volgorde van aanmelden: ada, eef, cor, dia, bas, gus, hes, fay, ivo, jip, kim. Aan quiz 1 en 2 doet iedereen mee, behalve lot.
 insert into intern.quiz_deelnemers (quiz_id, user_id, created_at)
@@ -257,7 +257,7 @@ select is(public.quiz_antwoord(pg_temp.qz(1), 2, pg_temp.plek(1, 2, true)), '{"k
 select is(public.quiz_vraag(pg_temp.qz(1), 2) -> 'antwoord', '{"keuze": null, "weg": true}', 'dat staat ook bij de vraag');
 select pg_temp.klok(1, 3, '1 second');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 2) - array['antwoorden', 'goed'],
-  '{"nr": 2, "vraag": "Vraag 2 van quiz 1?", "keuze": null, "weg": true, "punten": 0, "geschrapt": false, "totaal": 140, "aantal_goed": 1}', 'geen punten voor die vraag');
+  '{"nr": 2, "vraag": "Vraag 2 van quiz 1?", "keuze": null, "weg": true, "punten": 0, "geschrapt": false, "totaal": 140, "aantal_goed": 1, "film_id": 1002}', 'geen punten voor die vraag');
 select is(public.quiz_antwoord(pg_temp.qz(1), 3, 4, true), '{"keuze": null, "weg": true}', 'weg met een keuze erbij is ook gewoon weg');
 select pg_temp.klok(1, 4, '1 second');
 select is((select string_agg(distinct pg_temp.lukt(format('public.quiz_antwoord(pg_temp.qz(1), 4%s)', f)), ',') from unnest(array['', ', null', ', 0', ', 5', ', -1', ', 1, null']) f),
@@ -279,21 +279,21 @@ select pg_temp.klok(1, 9, '11 seconds');
 select is((select string_agg(concat_ws('/', u ->> 'punten', u ->> 'totaal', u ->> 'aantal_goed'), ' ' order by v) from (select v, public.quiz_uitkomst(pg_temp.qz(1), v) as u from generate_series(1, 9) v) x),
   '150/150/1 125/275/2 100/375/3 100/475/4 0/475/4 0/475/4 0/475/4 138/613/5 105/718/6', 'goed is 150 tot 100, de rest is 0; het totaal loopt tot en met die vraag');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 2) - array['antwoorden', 'goed', 'keuze'],
-  '{"nr": 2, "vraag": "Vraag 2 van quiz 1?", "weg": false, "punten": 125, "geschrapt": false, "totaal": 275, "aantal_goed": 2}', 'de hele uitkomst van een goed antwoord');
+  '{"nr": 2, "vraag": "Vraag 2 van quiz 1?", "weg": false, "punten": 125, "geschrapt": false, "totaal": 275, "aantal_goed": 2, "film_id": 1002}', 'de hele uitkomst van een goed antwoord');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 6) - array['antwoorden', 'goed'],
-  '{"nr": 6, "vraag": "Vraag 6 van quiz 1?", "keuze": null, "weg": false, "punten": 0, "geschrapt": false, "totaal": 475, "aantal_goed": 4}', 'en van een vraag zonder antwoord');
+  '{"nr": 6, "vraag": "Vraag 6 van quiz 1?", "keuze": null, "weg": false, "punten": 0, "geschrapt": false, "totaal": 475, "aantal_goed": 4, "film_id": 1006}', 'en van een vraag zonder antwoord');
 
 -- ---------- te laat binnen ----------
 select pg_temp.als(3);
 select pg_temp.klok(1, 5, '3 seconds');
 select is(pg_temp.lukt('public.quiz_vraag(pg_temp.qz(1), 4)') || ' ' || pg_temp.lukt('public.quiz_antwoord(pg_temp.qz(1), 4, 1)'), 'te-laat te-laat', 'cor komt binnen bij vraag 5: vraag 4 is hij kwijt');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 4) - array['antwoorden', 'goed'],
-  '{"nr": 4, "vraag": "Vraag 4 van quiz 1?", "keuze": null, "weg": false, "punten": 0, "geschrapt": false, "totaal": 0, "aantal_goed": 0}', 'daar staat niets van hem');
+  '{"nr": 4, "vraag": "Vraag 4 van quiz 1?", "keuze": null, "weg": false, "punten": 0, "geschrapt": false, "totaal": 0, "aantal_goed": 0, "film_id": 1004}', 'daar staat niets van hem');
 select is(public.quiz_vraag(pg_temp.qz(1), 5) - 'antwoorden', '{"nr": 5, "vraag": "Vraag 5 van quiz 1?", "over_ms": 7000, "antwoord": null}', 'vraag 5 loopt nog');
 select is(public.quiz_antwoord(pg_temp.qz(1), 5, pg_temp.plek(1, 5, true)) -> 'weg', 'false', 'daar antwoordt hij op');
 select pg_temp.klok(1, 6, '1 second');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 5) - array['antwoorden', 'goed', 'keuze'],
-  '{"nr": 5, "vraag": "Vraag 5 van quiz 1?", "weg": false, "punten": 135, "geschrapt": false, "totaal": 135, "aantal_goed": 1}', 'en dat telt gewoon');
+  '{"nr": 5, "vraag": "Vraag 5 van quiz 1?", "weg": false, "punten": 135, "geschrapt": false, "totaal": 135, "aantal_goed": 1, "film_id": 1005}', 'en dat telt gewoon');
 
 -- ---------- wie niet mag ----------
 select pg_temp.klok(1, 2, '1 second');
@@ -341,9 +341,9 @@ update intern.quiz_vragen set geschrapt_op = now() where quiz_id = pg_temp.qz(1)
 set local role authenticated;
 select pg_temp.als(1);
 select is(public.quiz_uitkomst(pg_temp.qz(1), 1) - array['antwoorden', 'goed', 'keuze'],
-  '{"nr": 1, "vraag": "Vraag 1 van quiz 1?", "weg": false, "punten": 0, "geschrapt": true, "totaal": 0, "aantal_goed": 0}', 'een geschrapte vraag geeft geen punten');
+  '{"nr": 1, "vraag": "Vraag 1 van quiz 1?", "weg": false, "punten": 0, "geschrapt": true, "totaal": 0, "aantal_goed": 0, "film_id": 1001}', 'een geschrapte vraag geeft geen punten');
 select is(public.quiz_uitkomst(pg_temp.qz(1), 9) - array['nr', 'vraag', 'antwoorden', 'goed', 'keuze'],
-  '{"weg": false, "punten": 105, "geschrapt": false, "totaal": 568, "aantal_goed": 5}', 'het totaal is opnieuw uitgerekend');
+  '{"weg": false, "punten": 105, "geschrapt": false, "totaal": 568, "aantal_goed": 5, "film_id": 1009}', 'het totaal is opnieuw uitgerekend');
 select is(pg_temp.week() -> 'punten', '{"punten": 568, "goed": 5, "van": 14}', 'en er telt een vraag minder mee');
 
 -- ---------- de uitslag: klaarzetten ----------

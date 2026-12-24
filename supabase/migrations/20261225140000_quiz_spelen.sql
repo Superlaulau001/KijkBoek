@@ -374,7 +374,7 @@ begin
   return pg_catalog.jsonb_build_object('nr', nr, 'vraag', v.vraag, 'antwoorden', intern.quiz_op_volgorde(v.antwoorden, volgorde),
     'goed', pg_catalog.array_position(volgorde, v.goed), 'keuze', pg_catalog.array_position(volgorde, a.keuze), 'weg', coalesce(a.weg, false),
     'punten', case when a.keuze = v.goed and v.geschrapt_op is null then intern.quiz_punten(a.ms) else 0 end, 'geschrapt', v.geschrapt_op is not null,
-    'totaal', t.punten, 'aantal_goed', t.goed);
+    'totaal', t.punten, 'aantal_goed', t.goed, 'film_id', v.film_id);   -- de film: voor het beeld op het doek. Niet eerder, want dat verklapt het antwoord
 end $$;
 
 -- Alles wat er over jou bij de quiz staat, voor 'Mijn gegevens downloaden'. Je antwoorden pas als de quiz klaar is.

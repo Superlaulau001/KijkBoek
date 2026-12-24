@@ -110,7 +110,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 | `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. Is het aanmelden net dicht, dan tel je nog mee voor het minimum. | `niet-gevonden`, `uitgesloten` |
 | `quiz_vraag(quiz, nr)` | `{nr, vraag, antwoorden: [4], over_ms, antwoord: null \| {keuze, weg}}` | `niet-gevonden`, `uitgesloten`, `afgezegd`, `ongeldig`, `te-vroeg`, `te-laat` |
 | `quiz_antwoord(quiz, nr, keuze, weg)` | `{keuze, weg}`: wat er staat (het eerste antwoord telt) | dezelfde |
-| `quiz_uitkomst(quiz, nr)` | `{nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantal_goed}` | dezelfde |
+| `quiz_uitkomst(quiz, nr)` | `{nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantal_goed, film_id}`. `film_id` (of `null`) is de film waar de vraag over ging, voor het beeld op het doek; bij `quiz_vraag` staat hij er niet, want dat verklapt het antwoord. | dezelfde |
 | `quiz_prijs(gesprek)` | `{id, stand, plek, tot, eerste_dag, laatste_dag, film_id, film2_id, bioscoop, dag, dagdeel, ingevuld_op, gestuurd_op, beelden, genre, maandag}` | `niet-gevonden` |
 | `quiz_kaartje(prijs, film, bioscoop, dag, dagdeel, film2)` | hetzelfde als `quiz_prijs` | `niet-gevonden`, `te-laat`, `al-ingevuld`, `dag`, `ongeldig` |
 | `mijn_quiz()` | alles van jou, voor de download | |
