@@ -1,0 +1,64 @@
+/* Het kaartje groot, om in te vullen (formulier-screen.js), en het venster waarin je een film kiest (film-screen.js). Het papier, de inkepingen en de strook:
+   style.css. */
+.qpgroot { max-width: 480px; margin: 20px auto 40px; }
+.qpgroot .qpboven { padding: 22px 20px 26px; }
+.qpvraag { display: block; color: var(--zegel-inkt-zacht); font-size: 1rem; line-height: 1.3; text-wrap: balance; }
+.qpgroot .po { flex: none; border-radius: var(--radius-sm); background: var(--zegel-vlak); }
+.qpgroot button { color: inherit; text-align: left; }
+
+/* de film: het hele stuk is de knop, ook de affiche. De titel past naast de affiche (134px: de affiche met de ruimte ernaast) */
+.qpfilm { position: relative; container-type: inline-size; display: flex; gap: 18px; } .qpfilm .po { width: 116px; height: 174px; }
+.qpfilm > div { flex: 1; min-width: 0; display: flex; flex-direction: column; } .qpfilm button { min-height: var(--knop); }
+.qpfilm b { --past: calc((97cqw - 134px) / var(--b)); display: block; font-weight: 600; font-size: clamp(1.125rem, var(--past), 1.875rem); line-height: 1.08; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.qpfilm .qplang { font-size: clamp(1.125rem, var(--past), 1.4375rem); line-height: 1.14; } .qpfilm .qpvraag + b { margin-top: 5px; }
+.qpfilm p { max-width: 9.9rem; margin: auto 0 0; padding-top: 10px; color: var(--zegel-inkt-zacht); font-size: 1rem; line-height: 1.3; }
+.qpvlak { position: absolute; inset: 0; border-radius: var(--radius-sm); }
+
+/* een regel om op te schrijven */
+.qpregel { position: relative; display: block; margin-top: 20px; padding-bottom: 9px; border-bottom: 1.5px solid var(--kleur-rand); }
+.qpregel textarea, .qpregel b { display: block; box-sizing: border-box; width: 100%; margin: 1px 0 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--zegel-inkt); font: inherit; font-weight: 500; font-size: 1.25rem; line-height: 1.3; }
+.qpregel textarea { min-height: 1.3em; overflow: hidden; resize: none; } .qpregel textarea:focus { outline: 2px solid transparent; }   /* de streep eronder wordt dik; in de contraststand van Windows zie je deze rand */
+.qpregel textarea::placeholder { color: var(--zegel-inkt-zacht); font-weight: 400; opacity: 1; }
+.qpregel.qpnog b { color: var(--zegel-inkt-zacht); font-weight: 400; }
+.qpregel svg { position: absolute; right: 0; bottom: calc(9px + (1.625rem - 25px) / 2); width: 25px; height: 25px; color: var(--zegel-inkt-zacht); }
+/* het datumveld van het toestel ligt onzichtbaar over de regel: een tik opent de kalender, de tekst eronder is van ons */
+.qpregel input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.qpregel:focus-within { border-color: var(--zegel-inkt); box-shadow: 0 1.5px var(--zegel-inkt); }
+.qpfout { margin: 8px 0 0; color: var(--zegel-inkt); font-size: 1rem; line-height: 1.3; } .qpfout:empty { display: none; }
+
+.qpgroot fieldset { min-width: 0; margin: 22px 0 0; padding: 0; border: 0; } .qpgroot legend { margin: 0 0 9px; padding: 0; }
+#qp-delen { display: flex; flex-wrap: wrap; gap: 8px; }
+#qp-delen button { flex: 1 0 auto; min-height: 48px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--zegel-vlak); font-weight: 500; font-size: 1.0625rem; text-align: center; }
+#qp-delen [aria-pressed="true"] { background: var(--zegel-inkt); color: var(--zegel-papier); }
+
+.qptweede { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 26px; } .qptweede .po { width: 66px; height: 99px; }
+.qptweede button:not(.qpweg) { flex: 1; min-width: 0; min-height: var(--knop); } .qptweede b { display: block; margin-top: 1px; font-weight: 500; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
+.qpgroot .qpweg { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin-right: -11px; color: var(--zegel-inkt-zacht); } .qpweg svg { width: 22px; height: 22px; }
+
+.qpgroot .qpstrook { min-height: calc(3.02rem + 28px); text-align: center; } .qpgroot .qpstrook b { font-size: 1.375rem; }
+
+/* onderweg naar de server: niets meer te veranderen */
+.qpgroot .qpboven { transition: opacity var(--duur-normaal); } .qpgroot .qpboven[inert] { opacity: .55; }
+
+/* dit mist nog */
+.qpmis { scroll-margin: 96px 0 24px; }
+.qpfilm.qpmis .po { box-shadow: 0 0 0 2.5px var(--zegel-inkt); }
+.qpregel.qpmis { border-color: var(--zegel-inkt); box-shadow: 0 1.5px var(--zegel-inkt); }
+.qpmis .qpvraag { color: var(--zegel-inkt); font-weight: 600; }
+
+.qpgroot button:has(> .qpvlak):focus-visible { outline: none; } .qpgroot :focus-visible > .qpvlak { outline: 3px solid var(--zegel-inkt); outline-offset: 5px; }
+.qpgroot :is(#qp-delen button, .qpweg):focus-visible { outline-color: var(--zegel-inkt); }
+.qpzin { margin: 32px 0 16px; color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; } .qpzin + .btn { display: block; margin-inline: auto; }
+
+/* Een film kiezen */
+.qpfilms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#qp-films > .qpfilms:first-child { margin-top: 18px; }   /* gezocht: dan staat er geen kop boven */
+.qpfilms button { position: relative; } .qpfilms .po { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: var(--radius-sm); }
+.qpfilms [aria-pressed="true"] { border-radius: var(--radius-sm); outline: 3px solid var(--kleur-accent); outline-offset: 2px; }
+@media (min-width: 700px) { html.groot .qpfilms { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } html.groot .qpgroot { margin-top: 28px; } }
+@media (hover: hover) and (pointer: fine) {
+  /* met een toetsenbord typ je de dag: dan moet je het veld zelf wel zien, tot er een hele dag staat */
+  .qpregel input::-webkit-calendar-picker-indicator { display: none; }
+  .qpregel.qpnog input:focus { padding: 1.35rem 0 9px; opacity: 1; background: none; color: var(--zegel-inkt); font: inherit; font-weight: 500; font-size: 1.25rem; color-scheme: light; outline: none; } .qpregel.qpnog:focus-within b { visibility: hidden; }
+  html.web :is(.qpfilm, .qptweede, .qpfilms button):hover .po { filter: brightness(.93); } html.web .qpknop:hover { filter: brightness(1.06); } html.web #qp-delen [aria-pressed="false"]:hover { filter: brightness(.95); }
+}
