@@ -1,4 +1,4 @@
-// Overstappen van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de echte kijkdatum uit
+// Importeren van Letterboxd: de export (ZIP of losse CSV-bestanden) inlezen. Elke kijkbeurt komt op de echte kijkdatum uit
 // diary.csv, met het cijfer en de review van Letterboxd. Films die wel als gezien of beoordeeld staan maar niet in het dagboek,
 // krijgen één kijkbeurt op de datum uit Letterboxd. Wat je zelf in Fillem invulde wint altijd: de import vult alleen aan (koppelen.js).
 import { flags } from '../../flags.js';
