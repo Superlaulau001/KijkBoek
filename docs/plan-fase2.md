@@ -67,13 +67,11 @@ de App Store uit staat), echte vriendenschermen (na de ontwerpfase).
      `20261213120000_chat.sql`, r. 328) koppelt elk eigen bericht aan 'de ander' via `gesprek_leden`. In een 1-op-1-gesprek
      is dat één rij, maar in een groep komt elk bericht één keer per ander lid terug (en telt het mee voor de grens van
      1.000). Bij de groepen ombouwen: per bericht één rij, met de groepsnaam in plaats van een gebruikersnaam.
-   - **Openbare genregroepen** (ná fase 3, samen met de genrequizzen): vrij te joinen, per genre, met **vrije chat én
-     een quiz** die Laurens elke dag of week plaatst; na een tijdje valt er iets te winnen. Vraagt zwaardere moderatie
-     (melden, verbergen, iemand uit de groep zetten, eventueel moderatoren). Quizvragen vooruit schrijven en de server
-     ze op tijd laten plaatsen (geen dagelijks handwerk); nooit door een AI laten maken uit TMDB-gegevens.
-     **Prijzen, vóór het bouwen samen uitzoeken:** wie betaalt ze (zelf = geen inkomsten; een sponsor = commercieel,
-     eerst TMDB-licentie, zie CLAUDE.md), Apple-regels voor wedstrijden (eigen spelregels in de app, gratis meedoen,
-     Apple is geen sponsor), en Nederlandse regels (beste score wint = behendigheid; loten = promotioneel kansspel).
+   - ~~**Openbare genregroepen** per genre, vrij te joinen, met vrije chat en een quiz.~~ **Vervangen op 24 december 2026**
+     door de **quizgroep** ([plan-quiz.md](plan-quiz.md)): elke week één groep, die zondag om 13:00 opengaat en donderdag om
+     23:59 weer dicht. De chat gaat pas open na de quiz, en iedereen die meedoet is minstens 18. Prijzen, Apple-regels en de
+     regels voor kansspelen staan daar uitgezocht. Wat bleef staan: quizvragen maakt de server op tijd zichtbaar, en ze worden
+     nooit door een AI gemaakt uit TMDB-gegevens.
 
 ### Reviews (besloten 12 december)
 

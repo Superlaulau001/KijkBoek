@@ -9,7 +9,7 @@ Functies in aanbouw staan achter een vlag in `src/flags.js`. Later kunnen vlagge
 2. **Fase 1 – Supabase:** accounts, sync, backups
 3. **Fase 2 – Sociaal:** vrienden → profielen/activiteit → chat 1-op-1 → groepen → film delen → push → moderatie → filmmaatjes
 4. **Fase 3 – Ontdek NL:** eigen planken met TMDB-films én makers-items, filmhuizen, festivals ([plan-ontdek.md](plan-ontdek.md))
-5. **Daarna:** genrequizzen, prijsacties, regio US, commercieel
+5. **Daarna:** de filmquiz van de week (in aanbouw, [plan-quiz.md](plan-quiz.md)), regio US, commercieel
 
 Chat en groepen zijn hoofdfuncties, geen bijzaak: ze staan alleen achter een vlag zolang ze in aanbouw zijn.
 
@@ -92,9 +92,7 @@ Uitgewerkt in [plan-ontdek.md](plan-ontdek.md). Eén Ontdek-pagina; in Nederland
 
 | Onderdeel | Waar |
 | --- | --- |
-| Genrequizzen: server bepaalt tijd en juiste antwoorden; app verlaten detecteren met `@capacitor/app` | `features/quiz`, Edge Function/RPC, `core/levensloop`, flag `quiz` |
-| Openbare genregroepen: vrij te joinen, vrije chat + quiz (besloten 12 december, zie [plan-fase2.md](plan-fase2.md) keuze 8). De database kent `soort` al vanaf fase 2 | `features/groepen`, moderatie, flag `genregroepen` |
-| Prijsacties (alleen NL), ook als prijs bij de quiz. Eerst uitzoeken: wie betaalt (sponsor = commercieel), Apple-regels voor wedstrijden, Nederlandse regels voor kansspelen | `features/acties`, alleen bij regio NL |
+| **De filmquiz van de week**: elke zondag een groep, woensdag om 20:00 samen 15 vragen, en de winnaar krijgt twee bioscoopkaartjes van Laurens. In aanbouw sinds 24 december 2026. Vervangt de losse genrequizzen, de vaste genregroepen en de prijsacties die hier eerst stonden | `features/quiz`, `features/quizbeheer`, `core/gedeeld/quiz.js`, vlaggen `quiz`, `quizBeheer`, `quizDemo`; plan: [plan-quiz.md](plan-quiz.md) |
 | Regio US: Ontdek heeft daar nog geen inhoud (de oude planken zijn weg) | flag `regioUS` |
 | **Bioscoopavond** (idee, nog niets besloten): op een vaste avond met z'n allen tegelijk een film van een jonge maker kijken. De speler komt alleen op de website, niet in de app. Van die speler, en op tablet en laptop van de zaal eromheen, is er een proef op de testserver | Eigen pagina op de website, zie [plan-bioscoopavond.md](plan-bioscoopavond.md). Pas na [plan-website.md](plan-website.md) |
 | Commercieel (gesponsorde planken, donaties): eerst een commerciële TMDB-licentie, KvK, btw en nieuw privacybeleid | flags `gesponsord`/`donaties`; TMDB via de Edge Function |
