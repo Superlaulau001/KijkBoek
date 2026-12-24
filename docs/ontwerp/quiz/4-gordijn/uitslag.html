@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De uitslag</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; padding-bottom: 70px; overflow: hidden; }
+.pkop { flex: none; display: flex; align-items: center; gap: 2px; padding: 52px 6px 5px; border-bottom: 1px solid var(--kleur-lijn); } .pkop button { display: grid; place-items: center; width: 44px; height: 48px; } .pkop h1 { margin: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+/* De top 5 in de cijfers van de Top 10 op Start. Elke plek heeft een vaste maat; een lange naam krijgt puntjes. */
+.top { margin: 0; padding: 26px 20px 0; list-style: none; } .top li { --hoog: 36px; --naam: 1.375rem; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: last baseline; column-gap: 12px; } .top li + li { margin-top: 20px; }
+.cijfer { display: block; color: var(--rang-1); font-weight: 600; font-size: calc(var(--hoog) / .729); line-height: .729; } .top b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; } .top em { font-weight: 500; font-style: normal; font-size: var(--tekst-lg); line-height: 1; font-variant-numeric: tabular-nums; }
+.top li:nth-child(1) { --hoog: 104px; --naam: 2.625rem; } .top li:nth-child(1) em { font-size: var(--tekst-xl); } .top li:nth-child(2) { --hoog: 58px; --naam: 1.75rem; } .top li:nth-child(3) { --hoog: 47px; --naam: 1.5rem; }
+.top .jij, .top .jij .cijfer { color: var(--kleur-jij); }
+.plek { display: flex; align-items: last baseline; gap: 14px; margin: auto 20px 0; line-height: 1.3; } .plek .cijfer { --hoog: 41px; flex: none; color: var(--kleur-jij); }
+.sluitop { margin: 20px 20px 12px; color: var(--kleur-tekst-zacht); } .knop { display: grid; place-items: center; min-height: 52px; margin: 0 20px 20px; border-radius: 8px; background: var(--kleur-accent); color: var(--kleur-op-accent); font-weight: 600; text-align: center; }
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; height: 70px; padding: 0 8px; border-top: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); } .tabs [aria-current] { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<header class="pkop"><button aria-label="Terug"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Filmquiz</h1></header><ol class="top"><li><span class="cijfer">1</span><b>Zeynep</b><em>1.932</em></li><li><span class="cijfer">2</span><b>Milan</b><em>1.905</em></li><li><span class="cijfer">3</span><b>Roos</b><em>1.861</em></li><li><span class="cijfer">4</span><b>Thijs</b><em>1.840</em></li><li><span class="cijfer">5</span><b>Puck</b><em>1.822</em></li></ol><p class="plek"><span class="cijfer">23e</span><span>van de 143,<br>met 1.486 punten</span></p><p class="sluitop">De groep sluit vanavond om 23:59.</p><button class="knop">Groepschat</button><nav class="tabs">
+  <button aria-label="Start"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

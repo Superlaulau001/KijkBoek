@@ -1,6 +1,10 @@
 {
   "kop": "Switching from Letterboxd",
   "uitleg": "Export your data on letterboxd.com (Settings, Data, Export your data) and choose the ZIP file or the separate CSV files here. Your watch dates, ratings, reviews and watchlist come over exactly as they are on Letterboxd. Anything you already filled in on {app} stays as it is.",
+  "goud": "Import {n} films or more and you get a golden seat in all your groups.",
+  "goudEerder": "Imported before? Choose your file again. Nothing gets added twice.",
+  "goudGelukt": "You now have a golden seat in all your groups.",
+  "goudTeWeinig": { "one": "A golden seat takes {min} recognised films. This file had 1.", "other": "A golden seat takes {min} recognised films. This file had {n}." },
   "knop": "Import from Letterboxd",
   "titel": "Importing from Letterboxd",
   "koppelen": "Matching films: {done} of {total}",
@@ -23,6 +27,7 @@
   "geenGegevens": "No Letterboxd data found. Choose the ZIP file or diary.csv.",
   "mislukt": "Importing didn't work",
   "geimporteerd": { "one": "1 film imported from Letterboxd", "other": "{n} films imported from Letterboxd" },
+  "geimporteerdGoud": "{n} films imported. You now have a golden seat.",
   "wachten": "No connection for a moment. Trying again…",
   "pauzeTitel": "Import paused",
   "pauze": "There's no connection to the film database right now. Keep the app open: as soon as it's back, the import continues by itself.",

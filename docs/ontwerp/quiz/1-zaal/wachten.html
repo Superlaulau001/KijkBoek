@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filmquiz: de quiz begint zo</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root { --boven: 47px; --onder: 34px; }   /* statusbalk en thuisbalk; in de app --veilig-boven en --veilig-onder */
+body { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; }
+body[data-vast] { height: 100vh; overflow: hidden; }
+/* De zaal vult het hele scherm. Alle spelschermen hebben hetzelfde raster: de regel bovenin, het doek, de voorste rij en de tweede rij. Er
+   verspringt dus nooit iets. Het doek krijgt de ruimte die overblijft: een lange vraag of grote letters duwen geen antwoord van het scherm.
+   Tussen twee rijen past precies een hoofd, zodat een hoofd nooit voor een andere stoel staat.
+   Lagen, van achter naar voren: 0 stoel, 1 armleuning, 2 het donker, 3 en 4 een stoel in het licht, 5 het doek en alle letters. */
+.speel { --stoel: clamp(104px, 17.4vh, 150px); --rand: 30px; position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px;
+  grid-template-rows: minmax(48px, auto) minmax(min-content, 1fr) auto minmax(14px, 58px) min-content minmax(14px, 58px) min-content; height: 100vh; padding: var(--boven) var(--rand) calc(var(--onder) + 17px); overflow: hidden;
+  background: radial-gradient(ellipse 92% 40% at 50% 27%, var(--zaal-wand), var(--waas-0)) var(--kleur-achtergrond); }
+.stand, .doek, .voet, .tekst { position: relative; z-index: 5; grid-column: 1 / -1; margin-inline: -10px; }   /* de armleuningen steken 10px uit, dus het doek ook */
+.stand { grid-row: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: max(48px, 2.5em); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.doek { isolation: isolate; grid-row: 2; display: grid; place-content: center; margin-top: 6px; padding: 12px 18px 14px; overflow: hidden; background: radial-gradient(ellipse 85% 100% at 50% 42%, var(--kleur-papier) 30%, var(--zaal-tekst) 130%); color: var(--kleur-op-papier); text-align: center; }
+.voet { grid-row: 3; height: 4px; margin-top: 10px; border-radius: 4px; background: var(--kleur-papier); } .voet.weg { visibility: hidden; }
+/* De stoel van dichtbij: de leuning uit de zaal van een groep, met armleuningen. Elke stoel heeft dezelfde stof (--zaal-stoel); alleen het
+   licht verschilt. Halfdonker = nog te kiezen, in het licht = van jou, wit = het licht van het doek valt erop, dus goed. */
+.st { position: relative; display: grid; place-items: center; min-width: 0; min-height: var(--stoel); padding: 40px 14px 24px; border-radius: 30px 30px 10px 10px; color: var(--kleur-ander); text-align: center; }
+.rug { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--zaal-stoel); }
+.st::before, .st.eind::after { content: ""; position: absolute; left: -17px; bottom: -9px; z-index: 1; width: 20px; height: 66px; border-radius: 9px 9px 5px 5px; background: var(--zaal-stoel-dicht); pointer-events: none; }
+.st.begin::before { left: -10px; } .st.eind::after { left: auto; right: -10px; }
+.st .av { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - 18px); width: 64px; height: 64px; margin-left: -32px; padding-bottom: 18px; background: var(--kleur-jij); font-size: min(1.625rem, 28px); }
+.st.licht .rug { z-index: 3; } .st.licht::before, .st.licht.eind::after, .st.licht:not(.eind) + .st::before { z-index: 4; }   /* de leuning tussen twee stoelen hoort bij allebei */
+.st.uit { color: var(--kleur-tekst-zacht); } .st.uit .rug::after { content: ""; position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .45; }
+/* Een hoofd achter een leuning, zoals in de zaal van een groep */
+.av { display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; line-height: 1; }
+/* Eén rij van dichtbij: jouw stoel in het midden, in het licht. Aan elke kant zit iemand in het donker, en de rij loopt door buiten beeld.
+   Een hoofd zonder letter: de server weet hoeveel mensen er zijn, niet wie. Zijn er nog geen drie deelnemers, dan zijn die stoelen leeg. */
+.voorste { display: flex; justify-content: center; gap: 14px; margin-inline: calc(-1 * var(--rand)); }
+.voorste .st { flex: none; width: calc(50vw - 55px); max-width: 178px; padding: 0; } .voorste .rug { z-index: 3; } .voorste .st::before { z-index: 4; } .voorste .uit .av { background: var(--kleur-helder); }
+.voorste { grid-column: 1 / -1; grid-row: 5; }
+.tekst { grid-row: 7; display: grid; align-content: center; min-height: var(--stoel); } .tekst p { margin: 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-align: center; text-wrap: balance; }
+/* Het doek is nog dicht. Het gordijn hangt precies waar straks de vraag staat; om acht uur schuift het open. */
+.sluit { position: relative; z-index: 5; grid-column: 2; grid-row: 1; justify-self: end; display: grid; place-items: center; width: 44px; height: 48px; margin-right: -20px; }
+.doek { background: var(--zaal-stoel-dicht); color: var(--kleur-tekst); }
+.doek::before { content: ""; position: absolute; inset: 0; opacity: .5; background: repeating-linear-gradient(90deg, var(--waas-0) 0, var(--waas-0) 5px, var(--kleur-achtergrond) 22px, var(--waas-0) 36px, var(--kleur-achtergrond) 50px, var(--waas-0) 66px, var(--waas-0) 70px); }
+.doek p, .doek time { position: relative; margin: 0; } .doek p { font-weight: 500; font-size: 1.25rem; line-height: 1.25; }
+.doek time { font-weight: 600; font-size: min(7.25rem, 34vw, 17vh); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-vast>
+<main class="speel">
+  <button class="sluit" aria-label="Sluit"><svg class="ic" viewBox="0 0 24 24" width="28" height="28" style="stroke-width:2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  <section class="doek"><p>De quiz begint over</p><time role="timer">2:41</time></section>
+  <div class="voet weg"></div>
+  <div class="voorste" aria-hidden="true"><span class="st uit"><span class="av"></span><i class="rug"></i></span><span class="st licht"><span class="av" aria-hidden="true">J</span><i class="rug"></i></span><span class="st uit"><span class="av"></span><i class="rug"></i></span></div>
+  <div class="tekst"><p>Blijf in de app. Ga je tijdens een vraag weg, dan telt die niet.</p></div>
+</main>
+</body>
+</html>

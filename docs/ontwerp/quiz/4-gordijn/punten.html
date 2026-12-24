@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Na vraag 15</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }   /* statusbalk en thuisbalk; in de app de echte */
+/* Van boven naar beneden: de kop, het doek (altijd even hoog, op dezelfde plek), de vraag vlak boven de antwoorden, en de antwoorden bij je duim. */
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+.kop { flex: none; display: flex; align-items: center; gap: 2px; min-height: calc(var(--veilig-boven) + 44px); padding: var(--veilig-boven) 20px 0 6px; font-weight: 500; font-size: min(1.0625rem, 19px); }
+.kop span { flex: 1; } .kop b { color: var(--kleur-jij); font-weight: 600; font-size: min(1.25rem, 22px); font-variant-numeric: tabular-nums; }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+/* Het doek van de zaal: even breed als bij een groep. Erachter het licht, of de film. */
+.doek { flex: none; position: relative; isolation: isolate; width: 100%; height: min(56.25vw, 26vh); overflow: hidden; background: var(--film-zwart); }
+.licht { background: radial-gradient(ellipse 70% 90% at 50% 46%, var(--rang-1) 40%, var(--rang-3) 130%); }
+/* Het gordijn is de klok: --dicht loopt in tien seconden van bijna open naar 1. Elke helft rekt uit vanaf de zijkant (transform: scaleX), zoals een
+   gordijn dat uit zijn plooien komt. Alleen transform beweegt, dus het hapert niet. */
+.gordijn::before, .gordijn::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: 50.2%; transform: scaleX(var(--dicht)); background:
+  repeating-linear-gradient(90deg, var(--waas-0) 0, var(--waas-0) 5px, var(--waas-1) 22px, var(--waas-0) 36px, var(--waas-1) 50px, var(--waas-0) 66px, var(--waas-0) 70px) var(--zaal-stoel-dicht); }
+.gordijn::before { left: 0; transform-origin: left; } .gordijn::after { right: 0; transform-origin: right; }
+.tel { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: var(--kleur-cijfer); font-weight: 600; font-size: min(8.25rem, 17vh); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.doek img { display: block; width: 100%; height: 100%; object-fit: cover; } .donker img { opacity: .4; }
+/* Je punten staan op het doek: over de film heen, of groot op zwart als er geen beeld is */
+.erbij { position: absolute; inset: auto 0 0; margin: 0; padding: 44px 20px 8px; background: linear-gradient(var(--avond-0), var(--avond-3)); color: var(--kleur-jij); font-weight: 600; font-size: min(2.5rem, 42px); line-height: 1.12; letter-spacing: -.01em; }
+.zwart .erbij { inset: 0; display: grid; place-items: center; padding: 0 20px; background: none; font-size: min(3.25rem, 12vw); }
+.zin { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; margin: 0; padding: 0 28px; font-weight: 500; font-size: min(1.375rem, 25px); line-height: 1.28; text-align: center; text-wrap: balance; }
+.vraag { flex: 1; min-height: 0; display: flex; align-items: flex-end; margin: 0; padding: 14px 20px 20px; font-weight: 600; font-size: min(2rem, 36px, 9.2vw); line-height: 1.18; letter-spacing: -.015em; } .vraag span { text-wrap: balance; }
+.vraag.lang { font-size: min(1.5rem, 25px, 6.4vw); line-height: 1.22; letter-spacing: -.01em; } .vraag.uit { color: var(--kleur-tekst-zacht); }
+.antw { flex: none; display: grid; gap: 8px; margin: 0; padding: 0 20px max(var(--veilig-onder), 12px); list-style: none; }
+/* Een letter verandert nooit van plek of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd. */
+.antw button { position: relative; display: flex; align-items: center; width: 100%; min-height: max(clamp(54px, 7.6vh, 66px), 2.4em + 12px); padding: 6px 88px 6px 16px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: min(1.1875rem, 22px, 5.4vw); line-height: 1.2; }
+.antw span { text-wrap: balance; overflow-wrap: anywhere; } .antw .uit { background: none; color: var(--kleur-tekst-zacht); }
+.antw .mijn { background: var(--kleur-helder); } .antw .goed { background: var(--kleur-papier); color: var(--kleur-op-papier); } .antw .mis { background: var(--kleur-vlak-2); }
+.antw .ic { position: absolute; right: 58px; } .antw .av { position: absolute; right: 13px; }
+.av { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c, var(--kleur-jij)); color: var(--avatar-tekst); font-weight: 600; font-size: 1rem; line-height: 1; }
+.vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.zaal { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 14px; overflow: hidden; background: radial-gradient(ellipse 92% 80% at 50% 0%, var(--zaal-wand), var(--waas-0) 78%); }
+.st { position: relative; flex: none; width: calc(50vw - 55px); height: clamp(96px, 16vh, 136px); margin-bottom: 10px; border-radius: 30px 30px 10px 10px; }
+.st i { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--zaal-stoel); } .st.uit i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--kleur-achtergrond); opacity: .45; }
+.st + .st::before { content: ""; position: absolute; left: -17px; bottom: -9px; z-index: 2; width: 20px; height: 66px; border-radius: 9px 9px 5px 5px; background: var(--zaal-stoel-dicht); }
+.st .av { position: absolute; left: 50%; bottom: calc(100% - 18px); width: 64px; height: 64px; margin-left: -32px; padding-bottom: 18px; font-size: 1.625rem; } .st.uit .av { --c: var(--kleur-helder); }
+.onder { flex: none; margin: 0; padding: 22px 20px calc(var(--veilig-onder) + 14px); text-align: center; } .onder p { margin: 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; margin-top: 16px; padding: 8px 18px; border-radius: 8px; background: var(--kleur-accent); color: var(--kleur-op-accent); font-weight: 600; text-align: center; }
+.score { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; margin: 0; padding: 0 20px 4px; } .score h1 { margin: 0; color: var(--kleur-jij); font-weight: 600; font-size: min(5.75rem, 13vh, 25vw); line-height: .95; letter-spacing: -.02em; } .score h1 span { font-size: 1.375rem; letter-spacing: 0; }
+.score p { margin: 10px 0 0; font-weight: 500; font-size: var(--tekst-lg); } .streep { display: flex; gap: 4px; width: 100%; max-width: 350px; margin-top: 14px; } .streep i { flex: 1; height: 5px; background: var(--rang-1); } .streep .leeg { background: var(--kleur-vlak-2); }
+</style>
+</head>
+<body data-vast>
+<header class="kop"><button class="sluit" aria-label="Sluiten"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span></span></header><div class="doek"><div class="score"><h1>1.486<span> punten</span></h1><div class="streep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="leeg"></i><i class="leeg"></i><i class="leeg"></i></div><p>12 van de 15 vragen goed</p></div></div><div class="zaal" aria-hidden="true"><span class="st uit"><b class="av"></b><i></i></span><span class="st"><b class="av">J</b><i></i></span><span class="st uit"><b class="av"></b><i></i></span></div><div class="onder"><p>Donderdag om 12:00 staat de top 5 in de groep.</p><button class="knop">Naar de chat</button></div>
+</body>
+</html>

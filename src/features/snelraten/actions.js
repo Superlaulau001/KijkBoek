@@ -1,15 +1,31 @@
 // Snel raten: openen/sluiten, vegen (kaart en sterren), knoppen en toetsen.
-import { $ } from '../../core/dom.js';
+import { $, onthoudFocus } from '../../core/dom.js';
 import { registerActions } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
 import { registerLaag, genavigeerd } from '../../core/router.js';
+import { bovenlaag, refreshSheet } from '../../core/sheets.js';
+import { zodraLos } from '../../core/vinger.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
 import { halveBij } from '../../ui/stars.js';
 import { feedback } from '../../core/feedback/index.js';
 
-function swOpen() { openState(); $('#swipe').hidden = false; swDraw(); fill(swDraw); genavigeerd() }
-function swClose() { closeState(); $('#swipe').hidden = true; $('#swipe').innerHTML = ''; S.ver++; render(false) }
+let terug = null;   // VoiceOver en het toetsenbord: na het sluiten weer op de knop waarmee je begon
+/** Wat eronder ligt laat je nieuwe films zien: de tab, en als je van de quizpagina komt ook die. */
+const eronder = () => { S.ver++; render(false); refreshSheet() };
+/** Opnieuw tekenen vervangt alle knoppen. Met VoiceOver of het toetsenbord blijf je op dezelfde knop, zodat je door kunt met de volgende film. */
+const teken = () => { const focus = onthoudFocus($('#swipe')); swDraw(); focus?.() };
+function swOpen() {
+  if (SW.open) return;
+  terug = onthoudFocus(document.body); openState(); $('#swipe').hidden = false; bovenlaag(true, 'snelraten', swClose);
+  teken(); if (terug) $('#swipe button')?.focus({ preventScroll: true });
+  fill(teken); genavigeerd();
+}
+function swClose() {
+  if (!SW.open) return;
+  closeState(); $('#swipe').hidden = true; $('#swipe').innerHTML = ''; bovenlaag(false, 'snelraten');
+  eronder(); terug?.(); terug = null;
+}
 
 /** Bovenste kaart wegvegen en verwerken. */
 function swGo(kind, r, el) {
@@ -20,18 +36,19 @@ function swGo(kind, r, el) {
     el.style.transform = kind === 'want' ? 'translate(0,-120%)' : `translate(${kind === 'seen' ? '140%' : '-140%'},0) rotate(${kind === 'seen' ? 16 : -16}deg)`; el.style.opacity = '0';
   }
   setTimeout(async () => {
-    const ok = await act(kind, r); swDraw();
-    if (ok && SW.items.length < 5) fill(swDraw);
+    const ok = await act(kind, r); teken();
     SW.anim = false;
+    if (!SW.open) zodraLos(eronder);   // net gesloten: deze film kwam er daarna nog bij
+    else if (ok && SW.items.length < 5) fill(teken);
   }, el ? 250 : 0);
 }
-async function swUndo() { if (SW.anim) return; if (await undo()) swDraw() }
+async function swUndo() { if (SW.anim) return; if (await undo()) teken() }
 
 registerLaag('snelraten', { open: () => SW.open, sluit: swClose });
 registerActions({
   swipe: swOpen, swclose: swClose, swundo: swUndo,
   swno: () => swGo('no'), swseen: () => swGo('seen'), swwant: () => swGo('want'),
-  swretry() { SW.err = ''; fill(swDraw) }
+  swretry() { SW.err = ''; fill(teken) }
 }, { account: 'cijfer' });
 
 /** Tikken of vegen over de rij sterren: hele en halve sterren. */
@@ -60,7 +77,7 @@ const up = e => {
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 document.addEventListener('keydown', e => {
   if (!SW.open) return;
-  if (e.key === 'Escape') { swClose(); return }
+  if (e.key === 'Escape') { swClose(); return }   // de pagina eronder blijft open: core/sheets.js doet niets zolang er een laag ligt (bovenlaag)
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') swGo('seen'); else if (e.key === 'ArrowLeft') swGo('no'); else if (e.key === 'ArrowUp') swGo('want');
   else if (/^[1-5]$/.test(e.key)) swGo('seen', +e.key * 20);

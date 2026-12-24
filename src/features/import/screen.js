@@ -1,12 +1,28 @@
-// Schermen van de Letterboxd-import: het blok in Instellingen en het voortgang/klaar-sheet.
+// Schermen van de Letterboxd-import: het blok in Instellingen, het begin (vanaf de quizpagina) en het voortgang/klaar-sheet.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
+import { goudenStoel } from '../groepen/zaal.js';
+import { GOUD_MIN, goudVooraf } from './goud.js';
+
+/** Wat je voor het importeren krijgt (docs/plan-quiz.md: dat moet je zien voordat je begint). Heb je de stoel al, dan staat er niets. */
+const beloof = () => t('import.goud', { n: GOUD_MIN }), eerder = g => (g === 'eerder' ? ' ' + t('import.goudEerder') : '');
+const goudRegel = g => (g ? `<p class="small"><b class="goudzin">${beloof()}</b>${eerder(g)}</p>` : '');
+const goudVak = tekst => `<div class="goudvak">${goudenStoel()}<p>${tekst}</p></div>`;
 
 export const lbDeel = () => `${sectieKop(t('import.kop'))}
   <p class="small" style="margin-top:0">${t('import.uitleg', { app: APP_NAME })}</p>
+  ${goudRegel(goudVooraf())}
   <div class="acts"><button class="btn" data-act="lbimport">${t('import.knop')}</button></div>`;
+
+/** Het begin, als klein venster over de pagina waar je vandaan komt. De stoel staat er net zo als straks bij 'Import klaar'. */
+export function drawLbStart() {
+  const g = goudVooraf();
+  openSheet(`<h3 class="mq">${t('import.kop')}</h3>${g ? goudVak(beloof()) : ''}
+  <p class="small">${t('import.uitleg', { app: APP_NAME })}${eerder(g)}</p>
+  <div class="acts"><button class="btn pri" data-act="lbimport">${t('import.knop')}</button></div>`);
+}
 
 export const voortgang = (done, total) => total ? t('import.koppelen', { done, total }) : t('import.lezen');
 
@@ -22,6 +38,7 @@ export function drawLB(desc) {
   if (!r) { openSheet(`<h3 class="mq">${t('import.titel')}</h3><div class="sub" id="lbprog">${voortgang(done, total)}</div><p class="small">${t('import.openLaten')}</p>`); return }
   const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   openSheet(`<h3 class="mq">${t('import.klaarTitel')}</h3><div class="sub">${t('import.klaarSub', { app: APP_NAME })}</div>
+  ${r.goud === 'gelukt' ? goudVak(t('import.goudGelukt')) : ''}
   <div style="margin-top:14px">
   ${kv(t('import.filmsGezien'), r.films)}
   ${kv(t('import.kijkbeurten'), r.logs)}
@@ -30,5 +47,6 @@ export function drawLB(desc) {
   ${kv(t('import.opKijklijst'), r.watch)}
   </div>
   ${r.own ? `<p class="small">${t('import.eigen', { n: r.own })}</p>` : ''}
+  ${r.goud === 'te-weinig' ? `<p class="small">${t('import.goudTeWeinig', { n: r.herkend, min: GOUD_MIN })}</p>` : ''}
   <div class="acts"><button class="btn pri" data-act="close">${t('import.klaar')}</button></div>`);
 }

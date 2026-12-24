@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>De quizpagina, zondag om 13:05</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { padding-bottom: calc(var(--tabbalk-hoog) + 28px); }
+/* Bovenaan het beeld van deze week, met het verloop van de filmpagina. Eén film uit het genre, op alle schermen dezelfde, en nooit
+   een film uit een vraag of een antwoord. Op een klein toestel wordt het beeld lager: de knop staat altijd boven de tabbalk. */
+.held { position: relative; height: clamp(180px, 100vh - 564px, 280px); overflow: hidden; }
+.held img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+.held::before, .held::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(var(--waas-1), var(--waas-0)); }
+.held::after { inset: 50% 0 0; height: auto; background: linear-gradient(var(--waas-0), var(--waas-1) 62%, var(--kleur-achtergrond)); }
+.terug { position: absolute; left: 14px; top: max(var(--veilig-boven) + 1px, 12px); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--waas-1); }
+.terug svg { margin-left: -2px; }
+/* De titel, met de maat van de filmpagina */
+.titel { position: relative; margin: -34px 0 0; padding: 0 20px; font-weight: 600; font-size: min(3.125rem, 60px, 14.5vw); line-height: .98; letter-spacing: -.03em; text-align: center; }
+.win { margin: 12px 0 0; padding: 0 20px; font-weight: 500; font-size: var(--tekst-xl); line-height: 1.25; text-align: center; text-wrap: balance; }
+main { padding: 0 20px; }
+.doel { margin: 8px 0 0; color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; }
+.stoelen { margin: 26px 0 12px; font-weight: 500; text-align: center; }
+.tot { margin: 10px 0 0; color: var(--kleur-tekst-zacht); text-align: center; }
+main h2 { margin: 44px 0 10px; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; }
+.week { margin: 0; }
+.week div { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--kleur-lijn); }
+.week div:first-child { padding-top: 0; border: 0; } .week div:last-child { padding-bottom: 0; }
+.week dt { flex: none; width: 9.125rem; font-weight: 600; } .week dd { margin: 0; }
+.uitleg { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rijen { margin-top: 40px; border-top: 1px solid var(--kleur-lijn); }
+.rijen button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; border-bottom: 1px solid var(--kleur-lijn); font-weight: 500; }
+.rijen button:last-child { border: 0; }
+.rijen svg { color: var(--kleur-rand); }
+.schuif { flex: none; width: 46px; height: 28px; padding: 3px; border-radius: 14px; background: var(--kleur-rand); }
+.schuif::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--kleur-achtergrond); }
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; padding: 8px 18px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.hoofd { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+/* De tabbalk, zoals in src/ui/ui.css */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; height: var(--tabbalk-hoog); padding: 0 8px; background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs .aan { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body>
+<header class="held">
+  <img src="../../beeld/b-bus.webp" alt="">
+  <button class="terug" aria-label="Terug"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+</header>
+<h1 class="titel">Filmquiz</h1>
+<p class="win">Win twee bioscoopkaartjes naar een film die jij kiest.</p>
+<main>
+  <p class="doel">Haal de meeste punten in 15&nbsp;vragen over sciencefiction.</p>
+  <p class="stoelen">143 van de 250 stoelen bezet</p>
+  <button class="knop hoofd">Doe mee</button>
+  <p class="tot">Opgeven kan tot vanavond 23:59.</p>
+
+  <h2>De week</h2>
+  <dl class="week">
+    <div><dt>Vandaag</dt><dd>opgeven</dd></div>
+    <div><dt>Maandag 12:00</dt><dd>de films</dd></div>
+    <div><dt>Woensdag 20:00</dt><dd>de quiz, 4 minuten</dd></div>
+    <div><dt>Donderdag 12:00</dt><dd>de top 5</dd></div>
+  </dl>
+
+  <h2>Hoe het werkt</h2>
+  <ul class="uitleg">
+    <li>Je krijgt 15 vragen en per vraag 10 seconden.</li>
+    <li>Een goed antwoord is 100 punten. Hoe sneller, hoe meer: tot 150.</li>
+    <li>Je eerste antwoord telt.</li>
+    <li>Ga je tijdens een vraag uit de app, dan telt die vraag niet.</li>
+  </ul>
+
+  <div class="rijen">
+    <button>Oefen met drie vragen<svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button role="switch" aria-checked="false">Herinner me elke week<span class="schuif"></span></button>
+    <button>Spelregels<svg class="ic" width="22" height="22" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+</main>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page" class="aan"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>
