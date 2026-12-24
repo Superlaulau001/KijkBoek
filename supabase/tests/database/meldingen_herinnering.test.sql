@@ -26,7 +26,7 @@ select ok(not has_function_privilege('service_role', 'intern.herinner_beheerder(
   and not has_function_privilege('authenticated', 'intern.herinner_beheerder()', 'execute'), 'bellen doet alleen de cron');
 select ok(not has_table_privilege('service_role', 'intern.instellingen', 'select')
   and not has_table_privilege('authenticated', 'intern.mail_stand', 'select'), 'de tabellen zijn niet te lezen');
-select is((select schedule from cron.job where jobname = 'kijkboek-herinnering'), '0 7 * * *', 'cron: elke ochtend om 7 uur (UTC)');
+select is((select schedule from cron.job where jobname = 'kijkboek-herinnering'), '0 7,8,9 * * *', 'cron: elke ochtend vanaf 7 uur (UTC), met twee extra kansen (migratie 34)');
 
 -- ---------- het adres ----------
 select is(intern.herinnering_url(), null, 'nog geen adres: de cron weet niet waarheen');

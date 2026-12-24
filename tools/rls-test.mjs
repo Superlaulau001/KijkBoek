@@ -89,9 +89,11 @@ for (const t of TABELLEN) {
     ['verborgen_tmdb_reviews', { ids: ['000000000000000000000000'] }], ['open_meldingen', {}],
     ['handel_af', { soort: 'profiel', doel: uuid(), besluit: 'laten' }], ['hef_schorsing_op', { naam: 'rls_test_a' }],
     ['maak_groep', { id: uuid(), naam: 'x', leden: [] }], ['mijn_groepen', {}], ['groep_leden', { gesprek: uuid() }], ['groep_zaal', { gesprek: uuid() }],
-    ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }]]) {
+    ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }],
+    ['backup_claim', {}], ['backup_klaar', { claim: uuid(), gegevens: {} }], ['backup_mislukt', { claim: uuid(), code: 'lezen' }],
+    ['backup_bericht_claim', {}], ['backup_bericht_vrijgeven', { soort: 'mis' }]]) {
     const r = await anon.rpc(fn, args);
-    check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–26 staat nog niet op de server)' : ''));
+    check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–34 staat nog niet op de server)' : ''));
   }
   await beelden(anon, 'anoniem');
 }
