@@ -33,9 +33,10 @@ test('het privacybeleid noemt ook wat alleen op je toestel blijft staan', () => 
 
 test('het privacybeleid noemt elke voorkeur die naar de server gaat', () => {
   // Komt er een soort voorkeur bij, zet hem dan ook in public/privacy.html (nl en en) en in deze lijst. Het maatje staat uit (flags.mascotte).
-  const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''] };
+  const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''], import: ['hoeveel films je importeerde', 'how many films you imported'] };
   assert.deepEqual(Object.keys(woord).sort(), [...SERVER_VOORKEUREN].sort());
   for (const [nl, en] of Object.values(woord)) { assert.ok(taal('nl').split(nl).length > 2, nl + ': bij Voorkeuren of Films, en bij de download'); assert.ok(taal('en').split(en).length > 2, en) }
+  assert.match(taal('nl'), /andere leden je naam, je gebruikersnaam en of je een gouden stoel hebt/); assert.match(taal('en'), /whether you have a golden seat/);   // dat zien anderen eraan
 });
 
 test('icoon: het openingsscherm en de iOS-app gebruiken icoon.svg, zonder doorzichtigheid (eis van Apple)', () => {
