@@ -22,8 +22,9 @@ export function verbinding(tekst) {
   if (!/^postgres(ql)?:$/.test(u.protocol) || !u.username) return { fout: 'Dit is geen verbinding. Hij begint met postgresql://postgres' };
   const lokaal = ['localhost', '127.0.0.1'].includes(u.hostname);
   const ref = lokaal ? 'lokaal' : /^postgres\.([a-z]{20})$/.exec(u.username)?.[1] || /^db\.([a-z]{20})\.supabase\.co$/.exec(u.hostname)?.[1];
-  if (!ref) return { fout: 'Ik zie niet van welk project dit is. Neem in het dashboard: Connect, en dan Session pooler.' };
-  const metWachtwoord = !['', '[YOUR-PASSWORD]', '%5BYOUR-PASSWORD%5D'].includes(u.password);   // zoals het er staat: in een wachtwoord mag een los % zitten
+  if (!ref) return { fout: 'Ik zie niet van welk project dit is. Neem in het dashboard: Connect, dan Direct, en dan Session pooler.' };
+  // De lege plek van het dashboard is geen wachtwoord: [YOUR-PASSWORD], of [YOUR-DATABASE-PASSWORD]. Zoals het er staat: in een wachtwoord mag een los % zitten.
+  const metWachtwoord = !/^$|^(\[|%5B)YOUR-([A-Z]+-)*PASSWORD(\]|%5D)$/i.test(u.password);
   return { adres: `postgresql://${u.username}@${u.host}${u.pathname || '/postgres'}?sslmode=${lokaal ? 'prefer' : 'require'}`, ref, metWachtwoord };
 }
 

@@ -127,7 +127,7 @@ async function psql(adres, delen, wat) {
   return Buffer.concat(uit).toString();
 }
 async function vraagVerbinding() {
-  const v = await vraag('\nPlak de verbinding van het project (dashboard: Connect, dan Session pooler). Laat [YOUR-PASSWORD] gewoon staan:\n',
+  const v = await vraag('\nPlak de verbinding van het project (dashboard: Connect, dan Direct, dan Session pooler). Laat [YOUR-DATABASE-PASSWORD] gewoon staan:\n',
     r => { if (!r) return null; const x = verbinding(r); if (x.fout) { zeg(x.fout); return null } return x });
   if (v.metWachtwoord) zeg('Er stond een wachtwoord in. Dat gebruik ik niet: psql vraagt er zo zelf om.');
   zeg(`\nDit is ${project(v.ref)}.`);

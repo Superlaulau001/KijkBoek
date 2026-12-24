@@ -46,7 +46,9 @@ const opdrachten = tekst => tekst.replace(/( from stdin;\n)[\s\S]*?\n?\\\.\n/g, 
 // ---------- de verbinding ----------
 test('de verbinding uit het dashboard: het project eruit gehaald, het wachtwoord nooit doorgegeven', () => {
   const pooler = 'aws-1-eu-central-1.pooler.supabase.com:5432/postgres', ref = 'abcdefghijklmnopqrst';
-  assert.deepEqual(verbinding(` postgresql://postgres.${ref}:[YOUR-PASSWORD]@${pooler}\n`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: false });
+  for (const plek of ['[YOUR-PASSWORD]', '[YOUR-DATABASE-PASSWORD]']) {
+    assert.deepEqual(verbinding(` postgresql://postgres.${ref}:${plek}@${pooler}\n`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: false }, plek);
+  }
   assert.deepEqual(verbinding(`"postgres://postgres.${ref}:ge%40heim@${pooler}"`), { adres: `postgresql://postgres.${ref}@${pooler}?sslmode=require`, ref, metWachtwoord: true });
   assert.equal(verbinding(`postgresql://postgres:[YOUR-PASSWORD]@db.${ref}.supabase.co:5432/postgres`).ref, ref);
   assert.equal(verbinding('postgresql://postgres@localhost:54322/postgres').ref, 'lokaal');
