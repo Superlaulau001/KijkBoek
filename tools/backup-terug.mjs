@@ -113,18 +113,29 @@ async function open(bestand) {
 
 // ---------- de server ----------
 const PSQL = [process.env.PSQL, ...(process.env.PATH || '').split(':').map(p => `${p}/psql`), '/opt/homebrew/opt/libpq/bin/psql', '/usr/local/opt/libpq/bin/psql'].find(p => p && existsSync(p));
-/** SQL uitvoeren met psql, dat zelf om het wachtwoord vraagt. Bij de eerste fout stopt hij. → wat er op het scherm zou komen */
+const GEEN = `Geen verbinding met de server. Er is niets veranderd.
+Klopt het wachtwoord? Het is dat van de database, niet van je Supabase-account, en ook niet de geheime sleutel. Supabase laat het nooit meer zien.
+Weet je het niet, maak dan een nieuw (dashboard: Database, Settings, Reset database password), bewaar het, en wacht een minuut.`;
+/**
+ * SQL uitvoeren met psql, dat zelf om het wachtwoord vraagt. Bij de eerste fout stopt hij. Klopt het wachtwoord niet, dan mag je het opnieuw invullen:
+ * de sleutel en de verbinding hoef je dan niet nog eens te plakken. → wat er op het scherm zou komen
+ */
 async function psql(adres, delen, wat) {
-  // foutmeldingen zonder de rij waar het misging: daar kunnen gegevens van mensen in staan
-  const opties = ['-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=terse', '-v', 'SHOW_CONTEXT=never', '-d', adres];
-  const p = spawn(PSQL, opties, { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, PGCLIENTENCODING: 'UTF8', PGCONNECT_TIMEOUT: '15', PGAPPNAME: 'fillem-terugzetten' } });
-  const uit = [], klaar = new Promise((ok, nee) => { p.on('error', nee); p.on('close', ok) });
-  p.stdout.on('data', d => uit.push(d));
-  await pipeline(Readable.from(delen), p.stdin).catch(() => {});   // stopt psql eerder, dan zegt zijn uitslag hieronder waarom
-  const code = await klaar;
-  if (code === 2 || code === null) throw new Stop(`Geen verbinding met de server, of hij viel weg. ${wat === 'kijken' ? 'Er is niets veranderd. Klopt het wachtwoord?' : 'Kijk eerst of het toch gelukt is, voordat je het nog eens doet.'}`);
-  if (code !== 0) throw new Stop('Er ging iets mis (zie hierboven). Er is niets veranderd.');
-  return Buffer.concat(uit).toString();
+  // foutmeldingen zonder de rij waar het misging: daar kunnen gegevens van mensen in staan. 'verbonden' komt pas als hij binnen is: zo weten we dat zeker
+  const opties = ['-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=terse', '-v', 'SHOW_CONTEXT=never', '-c', '\\echo verbonden', '-f', '-', '-d', adres];
+  for (;;) {
+    const p = spawn(PSQL, opties, { stdio: ['pipe', 'pipe', 'inherit'], env: { ...process.env, PGCLIENTENCODING: 'UTF8', PGCONNECT_TIMEOUT: '15', PGAPPNAME: 'fillem-terugzetten' } });
+    const uit = [], klaar = new Promise((ok, nee) => { p.on('error', nee); p.on('close', ok) });
+    p.stdout.on('data', d => uit.push(d));
+    await pipeline(Readable.from(delen), p.stdin).catch(() => {});   // stopt psql eerder, dan zegt zijn uitslag hieronder waarom
+    const code = await klaar, tekst = Buffer.concat(uit).toString(), binnen = tekst.startsWith('verbonden\n');
+    if (code === 0) return tekst.replace(/^verbonden\n/, '');
+    if (code !== 2 && code !== null) throw new Stop('Er ging iets mis (zie hierboven). Er is niets veranderd.');
+    if (wat === 'doen' && (binnen || code === null)) throw new Stop('De verbinding viel weg. Kijk eerst of het toch gelukt is, voordat je het nog eens doet.');
+    if (regels) throw new Stop(GEEN);
+    zeg(`\n${GEEN}`);
+    await vraag('Druk op Enter om het opnieuw te proberen, of op Ctrl-C om te stoppen. ', () => true, { geheim: true });   // geheim: misschien plakt hij hier al
+  }
 }
 async function vraagVerbinding() {
   const v = await vraag('\nPlak de verbinding van het project (dashboard: Connect, dan Direct, dan Session pooler). Laat [YOUR-DATABASE-PASSWORD] gewoon staan:\n',

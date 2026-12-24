@@ -171,6 +171,15 @@ test('een verkeerde sleutel, een beschadigd bestand of een ander bestand: een ge
     [['kijk', join(map, 'bestaat-niet')], geheim, /is er niet/], [['kijk', goed], 'iets anders', /geen antwoord/]
   ]) { const r = draai(args, [sleutel]); assert.equal(r.code, 1); assert.match(r.tekst, wat); assert.doesNotMatch(r.tekst, /\n {4}at /, 'geen lijst met regels code') }
 });
+test('een verkeerd wachtwoord verandert niets; valt de verbinding halverwege weg, dan is dat niet zeker', () => {
+  const adres = `postgresql://postgres.${HIER}:[YOUR-DATABASE-PASSWORD]@x.invalid:5432/postgres`;
+  const met = (naam, einde) => { const p = join(map, naam); writeFileSync(p, `#!/bin/sh\ncat > /dev/null\n${einde}\n`, { mode: 0o755 }); return draai(['weg'], [adres, HIER], { PSQL: p }) };
+  for (const [naam, einde, wel, niet] of [
+    ['niet-binnen', 'exit 2', /Er is niets veranderd\.\nKlopt het wachtwoord\?/, /viel weg/], ['viel-weg', 'echo verbonden; exit 2', /viel weg\. Kijk eerst of het toch gelukt is/, /niets veranderd/],
+    ['fout-in-sql', 'echo verbonden; exit 3', /Er ging iets mis .*Er is niets veranderd/, /viel weg/]
+  ]) { const r = met(naam, einde); assert.equal(r.code, 1, naam); assert.match(r.tekst, wel, naam); assert.doesNotMatch(r.tekst, niet, naam) }
+  const goed = met('gelukt', 'echo verbonden'); assert.equal(goed.code, 0, goed.tekst); assert.match(goed.tekst, /de kopie ernaast is weg/);
+});
 test('een verkeerde aanroep laat zien hoe het wel moet', () => {
   for (const args of [[], ['iets'], ['kijk'], ['alles'], ['weg', goed], ['sleutel', goed], ['kijk', goed, goed]]) { const r = draai(args); assert.equal(r.code, 1); assert.match(r.tekst, /backup-terug\.mjs kijk <bestand>/) }
 });
