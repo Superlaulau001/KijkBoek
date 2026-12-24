@@ -31,6 +31,8 @@ import './zaal.css';
 import './pagina.css';
 import './uitslag.css';
 import './groot.css';
+import './spel.css';
+import './spel-groot.css';
 
 addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');
 bijUitloggen(() => { sluitSpel(); vergeet(); herinner.vergeet() });

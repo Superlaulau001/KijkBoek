@@ -1,0 +1,53 @@
+/* Het spelen van de filmquiz op een tablet of laptop: dezelfde delen als op een telefoon (spel.css), met andere maten. Bijna alles hangt aan de variabelen van
+   .qbinnen. Staat een tablet rechtop, dan gebruikt het doek de hele breedte; ligt hij, of is het een laptop, dan staat alles in het midden. */
+@media (min-width: 700px) {
+  html.groot .qbinnen {
+    --qbreed: min(720px, 100cqw - 48px); --qzijde: calc((100cqw - var(--qbreed)) / 2);
+    --qkoph: calc(var(--top) + clamp(48px, 7cqh, 72px)); --qvoet: max(var(--bot), min(36px, 4cqh)); --qtussen: 10px;
+    --qletter: min(1.5rem, 28px, 3.2cqh); --qrijh: calc(2.4 * var(--qletter) + min(24px, 2.2cqh));
+    /* zo breed past de langste vraag in drie regels */
+    --qvraagletter: min(2.75rem, 50px, 5.4cqh); --qlangeletter: min(2.125rem, 39px, 4.2cqh, 4.2cqw);
+    --qlucht: min(36px, 4cqh); --qluchtonder: min(32px, 3.6cqh); --qvraagh: calc(3.8 * var(--qlangeletter) + var(--qlucht) + var(--qluchtonder));
+    --qdoekmax: min(56.25cqw, 42cqh);
+  }
+  html.groot .qkop { font-size: min(1.25rem, 24px); } html.groot .qpunten { font-size: min(1.5rem, 29px); }
+  html.groot .qtel { font-size: min(13rem, .62 * var(--qdoekh)); } html.groot .qzin { padding-inline: var(--qzijde); font-size: min(2rem, 38px, 4.6cqh); }
+  html.groot .qstraks { font-size: min(1.75rem, 34px, 4cqh); } html.groot .qstraks b { font-size: min(12rem, .56 * var(--qdoekh)); }
+  html.groot .qerbij { padding-bottom: 14px; font-size: min(3.5rem, 64px, 7cqh); } html.groot .qwas { font-size: min(3.5rem, 64px, 7cqh); } html.groot .qfilm.zwart .qerbij { font-size: min(5rem, 92px, 11cqh); }
+  html.groot .qantw { --qrechts: 108px; padding-left: 20px; } html.groot .qteken { right: 68px; } html.groot .qwie { right: 20px; }
+  html.groot .qhapert { padding-block: 8px 10px; font-size: min(1.25rem, 24px, 3cqh); }
+  html.groot .qervoor .qscore { font-size: min(2.25rem, 42px, .11 * var(--qdoekh)); } html.groot .qervoor .qscore b { font-size: min(10rem, .43 * var(--qdoekh)); } html.groot .qervoor .qdoek p { font-size: min(1.5rem, 28px, .075 * var(--qdoekh)); }
+  html.groot .qervoor .qstreep { width: min(560px, 1.35 * var(--qdoekh)); } html.groot .qstreep i { height: 7px; } html.groot .qgeoefend { font-size: min(2.75rem, 50px, .14 * var(--qdoekh)); }
+  html.groot .qweg { padding: 24px; } html.groot .qweg p { font-size: min(1.75rem, 34px, 3.6cqh); }
+  html.groot .qzaalvak { --qstoel: clamp(64px, 14.5cqh, 150px); padding-bottom: var(--qvoet); } html.groot .qzaalvak p { max-width: none; margin-top: min(32px, 3.6cqh); font-size: min(1.375rem, 27px, 3cqh); }
+  html.groot .qknoppen { display: flex; justify-content: center; gap: 12px; } html.groot .qknoppen .btn { width: auto; min-width: 220px; margin: 0; }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  html.groot .qbinnen { --qbreed: min(100cqw - 48px, max(960px, 62cqw)); --qzijde: 0px; --qblok: calc(2 * var(--qrijh) + var(--qtussen)); --qdoekmax: min(40cqh, 460px); justify-content: center; width: var(--qbreed); margin: 0 auto; }
+  html.groot .qvak { flex: none; height: calc(var(--qvraagh) + var(--qblok) + var(--qvoet)); } html.groot .qerbij { padding-inline: 32px; }
+  html.groot .qantwoorden { grid-template-columns: 1fr 1fr; }
+  html.groot .qweg { flex-direction: row; align-items: center; gap: 12px; } html.groot .qweg .btn { width: auto; min-width: 170px; margin: 0; }
+  html.groot .qzaalvak { background: radial-gradient(ellipse 50% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); }
+}
+/* laptop: de vier antwoorden naast elkaar, met de toets erboven waarmee je ze kiest */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  html.groot .qbinnen { --qtussen: 12px; --qletter: min(1.375rem, 26px, 3.2cqh); --qrijh: calc(2.4 * var(--qletter) + min(84px, 11.5cqh)); --qblok: var(--qrijh); --qvraagletter: min(3rem, 54px, 5.6cqh); }
+  html.groot .qantwoorden { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.groot .qantw { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 0; }
+  html.groot .qantw kbd { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 1.125rem/1 var(--font-tekst); } html.groot .qantw:is(.goed, .mijn) kbd { color: inherit; }
+  html.groot .qteken { top: 20px; right: 60px; } html.groot .qwie { top: 16px; right: 16px; }
+  html.groot .qantw:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 1px var(--kleur-rand); }
+}
+/* een telefoon op zijn kant (dat kan alleen op de website): het doek links, en rechts ervan de vraag met de antwoorden */
+@media (orientation: landscape) and (max-height: 440px) {
+  html .qspel .qbinnen {
+    --qzijde: 16px; --qkoph: calc(var(--top) + 44px); --qvoet: max(var(--bot), 10px); --qtussen: 6px; --qlucht: 4px; --qluchtonder: 8px;
+    --qletter: min(1.0625rem, 19px, 4.8cqh); --qrijh: max(44px, 2.4 * var(--qletter) + 6px); --qblok: calc(4 * var(--qrijh) + 3 * var(--qtussen));
+    --qvraagletter: min(1.5rem, 27px, 5.2cqh); --qlangeletter: min(1.125rem, 20px, 4.4cqh); --qdoekh: calc(100cqh - var(--qkoph) - var(--qvoet));
+    display: grid; grid-template: var(--qkoph) 1fr / 1fr 1fr; width: 100%; margin: 0; padding: 0 var(--veilig-rechts) 0 var(--veilig-links);
+  }
+  html .qspel .qkop { grid-column: 1 / -1; font-size: min(1.0625rem, 19px); } html .qspel .qvak { height: auto; } html .qspel .qantwoorden { grid-template-columns: 100%; }
+  html .qspel .qtel { font-size: calc(.55 * var(--qdoekh)); } html .qspel .qstraks b { font-size: min(7rem, 13cqw); } html .qspel .qervoor .qscore { font-size: min(1.25rem, 22px); } html .qspel .qervoor .qscore b { font-size: min(5.5rem, 9.6cqw); } html .qspel .qervoor .qstreep { width: 100%; } html .qspel .qerbij { padding-inline: 16px; font-size: min(2.25rem, 40px, 5.2cqw); }
+  html .qspel .qweg { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; } html .qspel .qweg p { font-size: min(1.125rem, 21px); }
+  html .qspel .qzaalvak { --qstoel: min(56px, 15cqh); padding-bottom: var(--qvoet); } html .qspel .qzaalvak p { margin-top: 18px; font-size: min(1.0625rem, 19px); } html .qspel .qhapert { font-size: min(1rem, 18px); } html .qspel .qknoppen { display: flex; gap: 8px; margin-top: 10px; } html .qspel .qknoppen .btn { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: 12px; }
+}

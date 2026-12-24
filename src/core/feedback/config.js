@@ -23,6 +23,7 @@ export const FEEDBACK = {
   'quiz-gekozen': { haptic: 'selectie' },    // filmquiz: je antwoord staat vast
   'quiz-vraag': { haptic: 'licht' },         // een nieuwe vraag: ook te voelen als je even niet kijkt
   'quiz-goed': { haptic: 'gelukt' }, 'quiz-fout': { haptic: 'middel' },
+  'quiz-tik': { haptic: 'selectie' },        // filmquiz: de laatste drie seconden, zolang je nog niet koos
   'zaal-stoel': { haptic: 'selectie' },      // stoel gekozen in de zaal van een groep
   'gestemd': { haptic: 'selectie' },         // stem in een groep
   'ingelogd': { haptic: 'gelukt' },          // inlogpoort: ingelogd of account bevestigd

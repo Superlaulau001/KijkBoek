@@ -1,0 +1,122 @@
+/* Het spelen van de filmquiz (spelen.js, spel-screen.js): een laag over de hele app. Van boven naar beneden: het kruisje, het doek met het gordijn, en
+   daaronder de zaal, of de vraag met vier antwoorden bij je duim. Alleen tokens uit src/styles/tokens.css, en er beweegt alleen iets met transform en opacity.
+   Het doek is op elk moment even hoog: de maat hangt aan het scherm en nooit aan de vraag. cqw en cqh = een honderdste van de laag. */
+.qspel { position: absolute; inset: 0; z-index: 25; container-type: size; overflow: hidden; overflow: clip; background: var(--kleur-achtergrond); outline: none; }
+.qbinnen {
+  --qzijde: var(--zij);
+  --qkoph: calc(var(--top) + 44px);
+  /* letters krimpen mee met een smal scherm, en groeien niet eindeloos met grote letters mee */
+  --qletter: min(1.1875rem, 22px, 5.4cqw);
+  --qvraagletter: min(2rem, 36px, 9.2cqw, 4.1cqh);
+  --qlangeletter: min(1.5rem, 25px, 6.4cqw, 3.75cqh);
+  /* een rij is altijd hoog genoeg voor twee regels */
+  --qrijh: max(clamp(54px, 7.6cqh, 66px), calc(2.4 * var(--qletter) + 12px));
+  --qtussen: 8px;
+  --qvoet: max(var(--bot), 12px);
+  --qblok: calc(4 * var(--qrijh) + 3 * var(--qtussen));
+  /* de langste vraag (120 tekens) past in vijf regels, met lucht erboven en eronder. Wat er dan over is, is voor het doek */
+  --qlucht: min(14px, 1.7cqh); --qluchtonder: min(20px, 2.4cqh);
+  --qvraagh: calc(6.1 * var(--qlangeletter) + var(--qlucht) + var(--qluchtonder));
+  --qdoekmax: min(56.25cqw, 26cqh);
+  --qdoekh: clamp(96px, calc(100cqh - var(--qkoph) - var(--qvraagh) - var(--qblok) - var(--qvoet)), var(--qdoekmax));
+  display: flex; flex-direction: column; width: 100%; height: 100%;
+}
+
+/* ---- de kop: het kruisje staat altijd op dezelfde plek ---- */
+.qkop { flex: none; display: flex; align-items: center; gap: 2px; height: var(--qkoph); padding: var(--top) var(--qzijde) 0; font-weight: 500; font-size: min(1.0625rem, 19px, 4.8cqw); line-height: 1.2; }
+.qkop p { margin: 0; }
+/* het kruis zelf staat recht boven de tekst */
+.qsluit { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin-left: -14px; color: var(--kleur-tekst-zacht); }
+.qsluit svg { width: 26px; height: 26px; }
+.qnr { flex: 1; min-width: 0; } .qnr b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.qpunten { flex: none; color: var(--kleur-jij); font-weight: 600; font-size: min(1.25rem, 22px); font-variant-numeric: tabular-nums; }
+.qspel[data-vak="zaal"] .qpunten { visibility: hidden; }
+
+/* ---- het doek ---- */
+.qscherm { flex: none; position: relative; isolation: isolate; width: 100%; height: var(--qdoekh); overflow: hidden; background: var(--film-zwart); }
+/* Het gordijn (zaal.css) is de klok. spelen.js geeft het elke seconde een nieuw doel; het loopt daar in precies die tijd naartoe */
+.qscherm::before, .qscherm::after { will-change: transform; transition: transform var(--gordijnduur, 0s) var(--gordijnsoort, linear); }
+/* Het licht gaat rustig aan, en uit is meteen: dat gebeurt achter het dichte gordijn. Bij de film net andersom */
+.qlicht, .qfilm { position: absolute; inset: 0; opacity: 0; }
+.qlicht { background: radial-gradient(ellipse 70% 90% at 50% 46%, var(--rang-1) 40%, var(--rang-3) 130%); }
+.qspel[data-doek="klok"] .qlicht { opacity: 1; transition: opacity .3s; }
+.qfilm { transition: opacity .25s; }
+.qspel:is([data-doek="film"], [data-doek="zwart"]) .qfilm { opacity: 1; transition: none; }
+.qfilm img { display: block; width: 100%; height: 100%; object-fit: cover; transition: none; } .qfilm.donker img { opacity: .4; }
+/* Je punten, over de film heen. Het verloop is al donker waar de letters beginnen: ook op een spierwit beeld lees je ze */
+.qerbij { position: absolute; inset: auto 0 0; margin: 0; padding: 52px var(--qzijde) 8px; background: linear-gradient(var(--avond-0), var(--avond-1) 24%, var(--avond-2) 46%, var(--avond-3)); color: var(--kleur-jij); font-weight: 600; font-size: min(2.5rem, 42px, 11cqw); line-height: 1.12; letter-spacing: -.01em; }
+/* geen beeld van de film: je punten groot in het midden, of het goede antwoord als een filmtitel */
+.qfilm.zwart .qerbij, .qwas { inset: 0; display: grid; place-content: center; padding: 0 var(--qzijde); background: none; text-align: center; }
+.qfilm.zwart .qerbij { font-size: min(3.25rem, 12cqw, 24cqh); }
+.qwas { position: absolute; margin: 0; font-weight: 600; font-size: min(2.25rem, 38px, 8.4cqw); line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* wat voor het gordijn hangt: het cijfer, een zin, de tijd tot de start, of wat je haalde */
+.qervoor { position: absolute; inset: 0; z-index: 2; } .qervoor > * { position: absolute; inset: 0; margin: 0; }
+.qtel { display: grid; place-items: center; color: var(--kleur-cijfer); font-size: min(8.25rem, 17cqh, .66 * var(--qdoekh)); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.qzin, .qstraks { display: grid; place-content: center; padding: 0 var(--qzijde); font-weight: 500; font-size: min(1.375rem, 25px, .21 * var(--qdoekh)); line-height: 1.28; text-align: center; text-wrap: balance; }
+/* een lange zin liever in twee regels dan van rand tot rand */
+.qzin { padding-inline: max(var(--qzijde), 50% - 7em); }
+.qstraks { padding-bottom: 8px; font-size: min(1.25rem, 24px, 5.4cqw); line-height: 1.2; }
+.qstraks b { display: block; font-size: min(7rem, 15cqh, 30cqw, .52 * var(--qdoekh)); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+/* wat je haalde (puntenDoek in zaal.js), even hoog als het doek */
+.qervoor .qdoek { grid-template-columns: 100%; justify-items: center; padding-block: 0; } .qervoor .qscore b { font-size: min(5.75rem, 13cqh, 23cqw, .46 * var(--qdoekh)); } .qervoor .qdoek p { font-weight: 500; font-size: min(var(--tekst-lg), 21px); } .qervoor .qstreep { margin: calc(.065 * var(--qdoekh)) auto calc(.045 * var(--qdoekh)); }
+.qgeoefend { margin: 0; font-weight: 600; font-size: min(1.75rem, 33px, 7.4cqw); line-height: 1.14; letter-spacing: -.01em; }
+.qhapert { position: absolute; inset: auto 0 0; z-index: 3; margin: 0; padding: min(5px, .03 * var(--qdoekh)) 8px min(7px, .045 * var(--qdoekh)); background: var(--doek-vlak); font-size: min(1rem, 19px, 4.5cqw); line-height: 1.25; text-align: center; text-wrap: balance; } .qhapert:empty { display: none; }
+
+/* ---- onder het doek: de zaal, of de vraag. Ze liggen op elkaar; de een maakt plaats voor de ander ---- */
+.qvak { flex: 1; min-height: 0; position: relative; }
+/* Wat weggaat is al bijna weg als het volgende komt: zo staan ze nooit half door elkaar */
+.qzaalvak, .qspeelvak { position: absolute; inset: 0; display: flex; flex-direction: column; transition: opacity .26s .12s, transform .38s, visibility 0s; }
+.qspel[data-vak="vraag"] .qzaalvak, .qspel[data-vak="zaal"] .qspeelvak { visibility: hidden; opacity: 0; transition: opacity .18s, transform .3s, visibility 0s .3s; }
+.qspel[data-vak="vraag"] .qzaalvak { transform: translateY(20px); }
+.qzaalvak { --qstoel: clamp(96px, 16cqh, 136px); overflow: hidden; justify-content: flex-end; padding: 0 var(--qzijde) calc(var(--bot) + 14px); background: radial-gradient(ellipse 92% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); text-align: center; }
+.qzaalvak p { flex: none; max-width: 18em; margin: 32px auto 0; color: var(--zaal-tekst); font-size: var(--tekst-lg); line-height: 1.35; text-wrap: balance; }
+.qzaalvak .qrij { margin: 0 calc(-1 * var(--qzijde)); }
+/* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
+@media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
+.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: none; margin: 24px 0 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
+.qknoppen { flex: none; margin-top: 16px; }
+
+/* de vraag staat vlak boven de antwoorden. Past hij echt niet, dan rolt hij in zijn eigen vak */
+.qvraag { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; margin: 0; padding: var(--qlucht) var(--qzijde) var(--qluchtonder); font-weight: 600; font-size: var(--qvraagletter); line-height: 1.18; letter-spacing: -.015em; scrollbar-width: none; }
+.qvraag span { margin-top: auto; text-wrap: balance; overflow-wrap: anywhere; } .qvraag .qlang { font-size: var(--qlangeletter); line-height: 1.22; letter-spacing: -.01em; }
+.qspeelvak.klaar .qvraag { color: var(--kleur-tekst-zacht); }
+.qantwoorden { flex: none; display: grid; gap: var(--qtussen); padding: 0 var(--qzijde) var(--qvoet); }
+/* Een letter verandert nooit van plek, grootte of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd */
+.qantw { --qrechts: clamp(74px, 22.5cqw, 88px); position: relative; display: flex; align-items: center; width: 100%; height: var(--qrijh); padding: 0 var(--qrechts) 0 min(16px, 4.2cqw); border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: calc(var(--qmaat, 1) * var(--qletter)); line-height: 1.2; text-align: left; }
+.qantw > span { text-wrap: balance; overflow-wrap: anywhere; }
+.qantw kbd { display: none; }
+.qantw.uit { background: none; color: var(--kleur-tekst-zacht); }
+.qantw.mijn { background: var(--kleur-helder); }
+.qantw.mis { background: var(--kleur-vlak-2); }
+.qantw.goed { background: var(--kleur-papier); color: var(--kleur-op-papier); }
+.qteken { position: absolute; right: clamp(45px, 14.9cqw, 58px); display: grid; } .qteken svg { width: 26px; height: 26px; }
+.qwie { position: absolute; right: clamp(8px, 3.3cqw, 13px); display: grid; font-style: normal; } .av.m34 { --m: 34px; font-size: 1rem; }
+/* 'Ga je nu weg …': één vlak, precies over de vier rijen heen. Die blijven eronder gewoon staan. 'Blijf' staat onderaan, onder je duim */
+.qweg { position: absolute; inset: auto var(--qzijde) var(--qvoet); display: flex; flex-direction: column; height: var(--qblok); padding: 18px 16px 10px; border-radius: 8px; background: var(--kleur-vlak-2); } .qweg:empty { display: none; }
+.qweg p { flex: 1; margin: 0; font-weight: 600; font-size: min(1.375rem, 25px, 6.2cqw); line-height: 1.24; letter-spacing: -.01em; text-wrap: balance; } .qweg .btn { flex: none; }
+
+/* ---- wat er beweegt ---- */
+.beurt0 :is(.qvraag, .qantw) > span { animation: qin-even .22s; } .beurt1 :is(.qvraag, .qantw) > span { animation: qin-oneven .22s; }   /* twee namen: zo begint hij bij elke vraag opnieuw */
+@keyframes qin-even { from { opacity: 0; } } @keyframes qin-oneven { from { opacity: 0; } }
+.qervoor > *, .qweg > * { animation: qin-even .22s; }
+.qtel { animation: qin-even .18s .1s backwards; }   /* als de film van de vorige vraag bijna weg is */
+/* klaar: eerst het gordijn open of de film uit, dan je punten */
+.qervoor .qdoek { background: none; animation: qin-even .4s .3s backwards; }
+.qerbij { animation: qin-even .3s .2s backwards; }
+.qwie .av { animation: qhoofd .24s ease-out; }
+@keyframes qhoofd { from { transform: translateY(16px); opacity: 0; } }
+.qtel.tik0 { animation: qtik-even .4s ease-out; } .qtel.tik1 { animation: qtik-oneven .4s ease-out; }
+@keyframes qtik-even { from { transform: scale(1.14); } } @keyframes qtik-oneven { from { transform: scale(1.14); } }
+
+/* wat VoiceOver zegt: bovenaan, anders steekt het onder de laag uit en kan die verschuiven */
+.qspel > .vo { top: 0; left: 0; }
+/* onzichtbaar, maar wel in beeld: anders laadt de browser ze niet (loading="lazy") */
+.qbeelden img { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+/* Verminder beweging: het gordijn gaat in stappen van een seconde, en al het andere staat er meteen */
+@media (prefers-reduced-motion: reduce) {
+  .qscherm::before, .qscherm::after { transform: scaleX(var(--stap, 1)); transition: none; }
+  .qspel[data-vak] .qbinnen :is(.qlicht, .qfilm, .qzaalvak, .qspeelvak) { transition: none; } .qspel[data-vak] .qzaalvak { transform: none; }
+  .qspel[data-vak] .qbinnen :is(.qvraag > span, .qantw > span, .qervoor > *, .qweg > *, .qerbij, .av) { animation: none; }
+}

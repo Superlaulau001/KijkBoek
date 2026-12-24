@@ -1,9 +1,10 @@
 // Welke schermen en welke maten breed.mjs op de foto zet.
 import { FILMS, idVan, nepBibliotheek } from './nepfilms.mjs';
 import { QUIZSTANDEN, zetQuiz } from './nepquiz.mjs';
+import { STANDEN } from './quizstanden.mjs';
 
 /** breed, hoog, vinger (telefoon of tablet). telefoon-smal: het kleinste scherm, een iPhone SE met 'Ingezoomd' aan */
-export const MATEN = { telefoon: [390, 844, true], 'telefoon-smal': [320, 568, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
+export const MATEN = { telefoon: [390, 844, true], 'telefoon-smal': [320, 568, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false], laag: [1100, 620, false] };
 
 const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
@@ -84,7 +85,9 @@ export const SCHERMEN = [
   ['films-van-vriend', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-alles]');await w(900)`],
   ['toevoegen', toon(`{k:'add'}`)], ['lijst-kiezen', toon(`{k:'lpick',id:${FILM}}`)], ['film-lijst', `__kb.navigate('film',{id:${FILM}});await w(900);(await import('/src/core/sheets.js')).show({k:'lpick',id:${FILM}});await w(700)`], ['kies-beeld', toon(`{k:'kopkeuze'}`)],
   ['poster-groot', `__kb.navigate('film',{id:${FILM}});await w(900);click('[data-act="posterGroot"]');await w(900)`],
-  ['streaming', toon(`{k:'services'}`)]
+  ['streaming', toon(`{k:'services'}`)],
+  // het spelen van de filmquiz, elke stand met de klok stil (quizstanden.mjs). De laag ligt over alles heen, dus als laatste, en daarna weg
+  ...Object.keys(STANDEN).map(naam => ['spel-' + naam, `await (await import('/tools/rooktest/quizstanden.mjs')).toon('${naam}')`]), ['-spel-weg', `(await import('/tools/rooktest/quizstanden.mjs')).weg()`]
 ];
 
 /** Een tabblad in een maat zetten. o = uit opstelling() (tabbladen-chrome.mjs). */
