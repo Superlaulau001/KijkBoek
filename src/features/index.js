@@ -17,6 +17,7 @@ import './quizprijs/index.js';   // de berichten van Fillem over de filmquiz, he
 import './melden/index.js';    // fase 2 (S6b): melden en verbergen (flags.melden)
 import './beheer/index.js';    // fase 2 (S6c): meldingen afhandelen, alleen voor beheerders (flags.melden)
 import './makers/index.js';    // fase 3: zelf makers op Ontdek zetten, alleen voor een beheerder (flags.makersBeheer)
+import './quizbeheer/index.js';   // de filmquiz klaarzetten, nakijken en de kaartjes sturen, alleen voor een beheerder (flags.quizBeheer)
 import './persoon/index.js';
 import './lijsten/index.js';
 import './kijklijst/index.js';

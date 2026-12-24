@@ -28,22 +28,29 @@ export function tijdstip(dag, tijd) {
 }
 /** n dagen erna (of ervoor): '2027-01-20', 1 → '2027-01-21'. */
 export const plusDagen = (dag, n) => new Date(dagMs(dag) + n * DAG).toISOString().slice(0, 10);
+/** Hoeveel weken een maandag van deze week af ligt: 0 = deze week, 1 = volgende week. */
+export function wekenVer(maandag, nu) {
+  const vandaag = inNederland(nu).dag, naMaandag = (new Date(dagMs(vandaag)).getUTCDay() + 6) % 7;
+  return Math.round((dagMs(maandag) - dagMs(plusDagen(vandaag, -naMaandag))) / (7 * DAG));
+}
 /** Hoeveel dagen het nog is, op de kalender in Nederland: 0 = vandaag, 1 = morgen, -1 = gisteren. */
 const overDagen = (ms, nu) => Math.round((dagMs(inNederland(ms).dag) - dagMs(inNederland(nu).dag)) / DAG);
 /** Loopt het toestel gelijk met Nederland? Zo niet, dan zegt het scherm erbij dat het om Nederlandse tijd gaat. */
 export const zelfdeTijd = ms => { const d = new Date(ms), w = inNederland(ms).tijd.split(':'); return d.getHours() === +w[0] && d.getMinutes() === +w[1] };
 
 // ---------- in woorden ----------
-/** De dag, midden in een zin: 'vandaag', 'morgen', 'woensdag', en vanaf een week ver 'woensdag 20 januari'. */
+/** De dag, midden in een zin: 'gisteren', 'vandaag', 'morgen', 'woensdag', en verder weg 'woensdag 20 januari'. */
 export function dagTekst(ms, nu) {
   const n = overDagen(ms, nu);
-  if (n === 0 || n === 1) return t('quizbeheer.dag.' + (n ? 'morgen' : 'vandaag'));
+  if (Math.abs(n) <= 1) return t('quizbeheer.dag.' + (n ? (n > 0 ? 'morgen' : 'gisteren') : 'vandaag'));
   return n > 1 && n < 7 ? fmtDatum(ms, { weekday: 'long', timeZone: TZ }) : datumTekst(ms);
 }
 /** 'woensdag 20 januari' (Wednesday, January 20). */
 export const datumTekst = ms => fmtDatum(ms, { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
 /** '20.00' (8:00 PM). */
 export const klokTekst = ms => fmtDatum(ms, { hour: 'numeric', minute: '2-digit', timeZone: TZ }).replace(/^(\d+):(\d+)$/, '$1.$2');
+/** De eerstvolgende hele minuut: de quiz is om 20.03 en 45 seconden klaar, dus nakijken kan vanaf 20.04. */
+export const heleMinuut = ms => Math.ceil(ms / MINUUT) * MINUUT;
 /** 'woensdag om 20.00' */
 export const wanneer = (ms, nu) => t('quizbeheer.dag.om', { d: dagTekst(ms, nu), k: klokTekst(ms) });
 /** 'maandag 12.00', na 'vóór' of 'tot'. */

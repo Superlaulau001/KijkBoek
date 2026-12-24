@@ -65,6 +65,9 @@ export const laatsteUur = (q, nu) => nu >= vragenVoor(q) && nu < q.startOp;
 export const magSchrappen = (q, nu) => nu >= q.startOp && !q.uitslag;
 export const magAfzeggen = (q, nu) => !q.afgezegd && !q.uitslag && nu < q.uitslagOp;
 export const magVerzetten = (q, nu) => !q.uitslag && !q.afgezegd && nu < q.uitslagOp;
+/** Tot wanneer je een week die je nu afzegt nog gewoon kunt laten doorgaan. Zijn er te weinig aanmeldingen, dan tot het aanmelden dichtgaat: daarna komt er
+ *  niemand meer bij. */
+export const terugTot = (q, minimum) => (q.bezet >= minimum ? q.startOp : q.dichtOp);
 /** Een afgezegde week toch laten doorgaan: 'door' (kan meteen), 'verzet' of 'vragen' (moet eerst), of null (kan niet meer). minimum = zoveel mensen
  *  moeten er meedoen (een instelling van de server). */
 export function terugWeg(q, nu, minimum) {

@@ -1,0 +1,74 @@
+/* De filmquiz beheren (features/quizbeheer). Alleen variabelen uit tokens.css. */
+/* Het belangrijkste, bovenaan elk scherm */
+.qbkop { padding-bottom: var(--ruimte-2); }
+#panel .qbkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.qbkop p { margin: var(--ruimte-1) 0 0; color: var(--kleur-tekst-zacht); }
+.qbkop > .btn { margin-top: var(--ruimte-4); } .qbkop > .btn + .btn { margin-top: 10px; }
+.qbuitleg { margin-top: var(--ruimte-2); } .qbuitleg + .btn { margin-top: var(--ruimte-5); }
+.lang > .poort-fout:first-child, .qbmislukt .poort-fout { margin: 0 0 var(--ruimte-4); }
+.qbmislukt { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ruimte-4); }
+
+/* Een regel: links wat het is, rechts hoe het staat */
+.qbrij { display: flex; align-items: center; gap: var(--ruimte-3); width: 100%; min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
+.qbwat { flex: 1; min-width: 0; line-height: 1.25; } .qbwat b { display: block; font-weight: 600; overflow-wrap: anywhere; } .qbwat small { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
+.qbhoe { flex: none; max-width: 58%; color: var(--kleur-tekst-zacht); text-align: right; overflow-wrap: anywhere; } .qbrij > svg { flex: none; width: 18px; height: 18px; margin-left: -6px; color: var(--kleur-rand); }
+.qbrij .check { width: 24px; height: 24px; } .qbrij .check svg { width: 14px; height: 14px; }
+.qbrij.uit { color: var(--kleur-tekst-zacht); } .qbrij.uit b { font-weight: 400; text-decoration: line-through; }
+
+.qbmeer { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 56px; margin-top: var(--ruimte-5); border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
+.qbmeer b { font-weight: 600; } .qbmeer svg { flex: none; width: 22px; height: 22px; color: var(--kleur-tekst-zacht); }
+.qbtegen { margin: calc(-1 * var(--ruimte-2)) 0 var(--ruimte-1); }
+.switch.mini.qbdoor { min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); } .switch.mini.qbdoor > span:first-child { flex: 1; min-width: 0; }
+.switch.mini.qbdoor b { font-size: inherit; white-space: normal; } .switch.mini.qbdoor small { font-size: var(--tekst-sm); }
+
+/* Wat er niet klopt, en waar je nog even naar moet kijken */
+.qbmis, .qblet { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-sm); line-height: 1.35; } .qbmis, .qbwat small.qbmis { color: var(--kleur-fout); } .qblet, .qbwat small.qblet, .qbvb small.qblet { color: var(--kleur-tekst); }
+small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
+
+/* Een keuzelijst: in een regel alleen de tekst, in een formulier een veld */
+.qbkies { position: relative; flex: none; display: flex; align-items: center; max-width: 60%; color: var(--kleur-accent); } .qbkies svg { position: absolute; right: 0; width: 18px; height: 18px; pointer-events: none; }
+.qbkies select { max-width: 100%; min-height: var(--knop); padding: 0 24px 0 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; text-align-last: right; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+.qbkies.breed { max-width: none; color: inherit; } .qbkies.breed select { width: 100%; min-height: 48px; padding: 0 var(--ruimte-6) 0 var(--ruimte-4); background: var(--kleur-vlak-2); text-align: left; text-align-last: left; } .qbkies.breed svg { right: var(--ruimte-3); }
+.qbkies option { color: initial; }
+.qbkies select:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 2px; border-radius: var(--radius-md); }
+.qbnaast { display: flex; gap: var(--ruimte-3); } .qbnaast > * { flex: 1; min-width: 0; } .qbnaast .btn + .btn { margin-top: 0; } .qbnaast input.field { display: block; min-width: 0; min-height: 48px; } .qbnaast input::-webkit-date-and-time-value { text-align: left; }   /* een iPhone zet hem anders in het midden */
+
+.qblijst { margin-top: var(--ruimte-3); }
+
+/* De stand en de vragen na de quiz */
+.qbnr { flex: none; min-width: 1.6em; color: var(--kleur-tekst-zacht); font-variant-numeric: tabular-nums; } .qbna { align-items: flex-start; padding: var(--ruimte-3) 0; } .qbna .qbnr, .qbna .qbhoe { line-height: 1.25; } .qbna .qbhoe { min-width: 4.8em; }
+.qbstaaf { display: block; height: 5px; margin-top: var(--ruimte-2); overflow: hidden; border-radius: var(--radius-rond); background: var(--kleur-vlak-2); }
+.qbstaaf::after { content: ''; display: block; width: var(--deel); height: 100%; border-radius: inherit; background: var(--kleur-helder); }
+.qbzin { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-lg); line-height: 1.35; }
+.qbantw { margin: var(--ruimte-3) 0 0; padding: 0; list-style: none; } .qbantw li { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); padding: var(--ruimte-1) 0; color: var(--kleur-tekst-zacht); overflow-wrap: anywhere; }
+.qbantw li.goed { color: var(--kleur-tekst); font-weight: 600; } .qbantw svg { flex: none; width: 20px; height: 20px; color: var(--kleur-accent); }
+
+/* Een vraag bewerken */
+.qbform .lab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); } .qbform > .lab:first-child { margin-top: 0; }
+.qbtel { flex: none; font-weight: 400; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); font-variant-numeric: tabular-nums; } .qbtel.mis { color: var(--kleur-fout); }
+.qbant { position: relative; display: flex; align-items: center; gap: var(--ruimte-2); margin-top: var(--ruimte-2); } .qbant .field { min-width: 0; padding-right: 74px; } .qbant .qbtel { position: absolute; right: var(--ruimte-3); pointer-events: none; } .qbtel:empty { display: none; }
+.qbletter { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); font-weight: 600; } .qbletter.on { background: var(--kleur-balk); color: var(--kleur-op-balk); } .qbletter svg { width: 20px; height: 20px; }
+.seg.qbniveau { margin: 0; } .qbstaat { min-height: 1.4em; } .qbstaat + .qbnaast { margin-top: var(--ruimte-3); }
+
+/* Plakken, en wat eruit kwam */
+textarea.field.qbplak { margin-top: var(--ruimte-3); min-height: 14em; }
+.qbvb { margin: var(--ruimte-5) 0 0; padding: 0; list-style: none; } .qbvb > li { display: flex; gap: var(--ruimte-2); padding: var(--ruimte-4) 0; border-top: 1px solid var(--kleur-lijn); line-height: 1.3; } .qbvb > li > div { flex: 1; min-width: 0; }
+.qbvb b { display: block; font-weight: 600; overflow-wrap: anywhere; } .qbvb small { display: block; margin-top: var(--ruimte-1); font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); } .qbvb small.qbmis { color: var(--kleur-fout); }
+.qbvb .qbantw { margin: var(--ruimte-1) 0 0; } .qbvb .qbantw li { justify-content: flex-start; align-items: baseline; gap: var(--ruimte-2); padding: 1px 0; } .qbvb i { flex: none; width: 1.1em; font-style: normal; }
+.qbover { margin: var(--ruimte-2) 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); overflow-wrap: anywhere; }
+
+/* Films kiezen */
+.qbvakken { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ruimte-2); margin: 0; padding: 0; list-style: none; } .qbvakken li { aspect-ratio: 2 / 3; border-radius: var(--radius-sm); } .qbvakken li:not([data-film]) { border: 1px dashed var(--kleur-lijn); }
+.qbvakken button { position: relative; display: block; width: 100%; height: 100%; font-size: var(--tekst-xs); } .qbvakken .po { width: 100%; height: 100%; border-radius: var(--radius-sm); }
+.qbvakken i, .qbfilms i, .qbbeelden button { display: grid; place-items: center; border-radius: 50%; background: var(--kleur-achtergrond); color: var(--kleur-tekst); }
+.qbvakken i { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; } .qbvakken svg, .qbfilms i svg { width: 15px; height: 15px; }
+.qbfilms i { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; background: var(--kleur-balk); color: var(--kleur-op-balk); } .qbfilms button:not(.on) i { display: none; } .qbfilms button.on .po { opacity: .45; }
+#qb-filmstand { min-height: 2.6em; padding-bottom: var(--ruimte-4); } .qbzoek { margin-top: var(--ruimte-4); }
+
+/* De prijs */
+.qbgroot { min-height: 64px; } .qbgroot small { margin: 0; } .qbgroot b { font-size: var(--tekst-xl); line-height: 1.2; }
+.qbbeelden { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--ruimte-3); margin: var(--ruimte-3) 0 0; padding: 0; list-style: none; } .qbbeelden li { position: relative; }
+.qbbeelden img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: 50% 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); } .qbbeelden button { position: absolute; top: 0; right: 0; width: var(--knop); height: var(--knop); background: none; }
+.qbbeelden button::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--kleur-achtergrond); } .qbbeelden svg { position: relative; width: 17px; height: 17px; }
+label.btn:has(input:focus-visible) { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
+.gesprek.qbgesprek { padding: 0 0 var(--ruimte-4); } .qbgesprek .gbub { margin: 0; } .qbgesprek .gdag:first-child { margin-top: 0; } .qbklok { margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }

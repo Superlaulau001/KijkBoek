@@ -46,7 +46,7 @@ test('in woorden, in Nederlandse tijd terwijl het toestel in New York staat', ()
   assert.equal(klokTekst(start), '20.00'); assert.equal(datumTekst(start), 'woensdag 20 januari'); assert.equal(zelfdeTijd(start), false);
   assert.equal(wanneer(start, nl('2027-01-20', '00:05')), 'vandaag om 20.00', 'in New York is het dan nog dinsdag'); assert.equal(wanneer(start, nl('2027-01-19', '23:55')), 'morgen om 20.00');
   assert.equal(wanneer(start, nl('2027-01-17', '12:00')), 'woensdag om 20.00'); assert.equal(totWanneer(start, nl('2027-01-13', '12:00')), 'woensdag 20 januari 20.00', 'over een week: dan met de datum');
-  assert.equal(dagTekst(start, nl('2027-01-21', '09:00')), 'woensdag 20 januari'); assert.equal(losseDag('2027-02-05'), 'vrijdag 5 februari'); assert.equal(korteDag('2027-02-05'), '5 februari');
+  assert.equal(dagTekst(start, nl('2027-01-21', '09:00')), 'gisteren'); assert.equal(dagTekst(start, nl('2027-01-22', '00:01')), 'woensdag 20 januari'); assert.equal(losseDag('2027-02-05'), 'vrijdag 5 februari'); assert.equal(korteDag('2027-02-05'), '5 februari');
   setSetting('taal', 'en'); const gewoon = s => s.replace(/\u202f/g, ' ');
   assert.equal(gewoon(wanneer(start, nl('2027-01-19', '10:00'))), 'tomorrow at 8:00 PM'); assert.equal(gewoon(totWanneer(start, nl('2027-01-01', '10:00'))), 'Wednesday, January 20 at 8:00 PM');
 });

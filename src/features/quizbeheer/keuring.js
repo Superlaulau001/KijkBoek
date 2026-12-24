@@ -41,7 +41,7 @@ function uitschieter(antwoorden) {
 /** Waar je nog even naar moet kijken. films = de TMDB-nummers van deze week. */
 export function tips(v, films) {
   const uit = [], lang = v.antwoorden.every(Boolean) ? uitschieter(v.antwoorden) : -1;
-  if (lang >= 0) uit.push({ wat: 'langer', letter: LETTERS[lang] });
+  if (lang >= 0 && lengte(v.antwoorden[lang]) <= MAX.antwoord) uit.push({ wat: 'langer', letter: LETTERS[lang] });
   v.antwoorden.forEach((x, i) => { if (VERWIJST.test(x) || LETTERPAAR.test(x)) uit.push({ wat: 'volgorde', letter: LETTERS[i] }) });
   if (v.filmId ? !films.includes(v.filmId) : v.film) uit.push({ wat: 'andereFilm', film: v.film, filmId: v.filmId });
   for (const [k, wat] of [['bron', 'geenBron'], ['niveau', 'geenNiveau']]) if (!v[k]) uit.push({ wat });

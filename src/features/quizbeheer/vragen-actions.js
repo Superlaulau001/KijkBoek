@@ -1,0 +1,99 @@
+// Films kiezen, vragen bewerken en vragen plakken. Alles bewaart vanzelf; wat er bij het typen verandert, komt in beeld zonder het veld te vervangen.
+import { $ } from '../../core/dom.js';
+import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
+import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
+import { feedback } from '../../core/feedback/index.js';
+import { svg } from '../../ui/icon.js';
+import { zoekTitel } from '../zoeken/titels.js';
+import { VRAGEN } from '../quiz/klok.js';
+import { LETTERS } from './keuring.js';
+import { filmBij, leesVragen } from './plakken.js';
+import { weekVan } from './logic.js';
+import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, zetVeld } from './vragen.js';
+import { filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
+import { zetFilms } from './films-screen.js';
+import { zetMeldingen } from './vraag-screen.js';
+import { proef, zetGelezen } from './vragen-screen.js';
+import { herteken, isTop, teken } from './doen.js';
+import { openWeek } from './week-actions.js';
+
+const paneel = $('#panel');
+
+// ---------- films ----------
+const filmsKlaar = () => { if (isTop('qbFilms')) zetFilms(topS()) };
+/** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
+function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id) } }
+const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };
+registerSheetRefresh('qbFilms', filmsKlaar);
+
+// ---------- vragen ----------
+const teksten = id => metTitels(filmsVan(id));
+opBewaard(() => { if (isTop('qbVraag')) zetMeldingen(topS()); else herteken() });
+/** Een andere vraag. Wat je net typte gaat meteen weg, en niet pas over twee tellen. */
+function naarVraag(d, i) { if (i < 0 || i >= VRAGEN) return; alsnog(d.id); show({ k: 'qbVraag', id: d.id, i }, { replace: true, fresh: true }) }
+/** Een van een paar knoppen aanzetten zonder ze te vervangen: het toetsenbord blijft open. */
+const zetAan = (rij, waarde, attr) => rij.forEach(b => { const aan = b.dataset[attr] === String(waarde); b.classList.toggle('on', aan); b.setAttribute('aria-pressed', aan) });
+
+// ---------- plakken ----------
+/** De gelezen vragen met de films van deze week erbij, voor zover we de titels al kennen. */
+function lees(d) {
+  const g = leesVragen(d.tekst), films = teksten(d.id); for (const v of g.vragen) v.filmId = filmBij(v.film, films);
+  d.gelezen = d.tekst.trim() ? g : null; delete d.zekerPlak;
+}
+let klok = 0;
+registerSheetRefresh('qbPlak', d => { if (d.gelezen) { const z = d.zekerPlak; lees(d); d.zekerPlak = z; zetGelezen(d) } });
+
+registerActions({
+  qbFilmsNog() { const d = topS(); if (isTop('qbFilms')) nogEens(d.id, naFilms(d.id)) },
+  qbMeerFilms() { if (isTop('qbFilms')) meerFilms(topS()) },
+  qbBewaar() { const d = topS(); if (isTop('qbVragen')) { bewaar(d.id); teken(d) } },
+  qbHoud() { const d = topS(); if (isTop('qbVragen')) { houdDeze(d.id); bewaar(d.id); keepTop() } },
+  qbNieuwste() { const d = topS(); if (!isTop('qbVragen')) return; if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) } keepTop() },
+  qbVraagWeg() { const d = topS(); if (!isTop('qbVraag')) return; if (!zeker(d, 'zekerWeg')) return keepTop(); haalWeg(d.id, d.i); feedback('lijst-gewijzigd'); back() },
+  qbTekst() { const d = topS(); if (isTop('qbPlak')) { d.dicht = false; keepTop() } },
+  async qbNeemOver() {
+    const d = topS(); if (!isTop('qbPlak') || d.bezig || !d.gelezen?.vragen.length) return;
+    if (plaatsVoor(d.id, d.gelezen).vervangt.length && !zeker(d, 'zekerPlak')) return zetGelezen(d);
+    d.bezig = 'plak'; zetGelezen(d); const r = await neemOver(d.id, d.gelezen, teksten(d.id)); d.bezig = null; feedback(r.ok ? 'gelukt' : 'fout');
+    if (topS() !== d) return;   // lukte het niet, dan zegt de lijst waarom: de vragen staan al wel op dit toestel
+    if (belowTop()?.k === 'qbVragen') back(); else show({ k: 'qbVragen', id: d.id }, { replace: true, fresh: true });
+  }
+}, { account: 'profiel' });
+
+registerAttrs({
+  qbFilms(b, e, id) { openWeek('qbFilms', id); const q = weekVan(id); if (q && !voorstellen(q.genre).ids.length) meerFilms({ id }) },
+  qbFilm(b, e, film) { const d = topS(); if (!isTop('qbFilms')) return; d.vol = wissel(d.id, +film, naFilms(d.id)) === 'vol'; feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d) },
+  qbVragen: (b, e, id) => openWeek('qbVragen', id).then(() => alsnog(id)),
+  qbPlak: (b, e, id) => openWeek('qbPlak', id, { tekst: '' }),
+  qbVraag(b, e, waarde) { const [id, i] = waarde.split('/'); show({ k: 'qbVraag', id, i: +i }) },
+  qbNaar(b, e, i) { const d = topS(); if (isTop('qbVraag') && b.getAttribute('aria-disabled') !== 'true') naarVraag(d, +i) },
+  qbGoed(b, e, n) {
+    const d = topS(); if (!isTop('qbVraag')) return; zetVeld(d.id, d.i, 'goed', +n); const rij = [...paneel.querySelectorAll('.qbletter')];
+    zetAan(rij, n, 'qbGoed'); rij.forEach((x, i) => { x.innerHTML = i === n - 1 ? svg('check', 3) : LETTERS[i] }); zetMeldingen(d);
+  },
+  qbNiveau(b, e, n) {
+    const d = topS(); if (!isTop('qbVraag')) return; const wil = vraagOp(d.id, d.i).niveau === n ? null : n;   // nog eens tikken: toch geen
+    zetVeld(d.id, d.i, 'niveau', wil); zetAan([...paneel.querySelectorAll('[data-qb-niveau]')], wil, 'qbNiveau'); zetMeldingen(d);
+  },
+  qbSpeel: (b, e, id) => proef(id)
+}, { account: 'profiel' });
+
+paneel.addEventListener('input', e => {
+  const d = topS(), el = e.target;
+  if (d?.k === 'qbFilms' && el.id === 'qb-zoek') { d.q = el.value; zoekTitel(d.q, filmsKlaar); zetFilms(d) }
+  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); zetMeldingen(d) }
+  if (d?.k === 'qbPlak' && el.id === 'qb-tekst') {
+    const erbij = el.value.length - (d.tekst || '').length; d.tekst = el.value; clearTimeout(klok);
+    // geplakt: dan is het tekstvak klaar en gaat het om wat we ervan maakten. Typ je zelf, dan blijft het staan.
+    klok = setTimeout(() => { if (topS() !== d) return; lees(d); if (erbij > 200 && d.gelezen?.vragen.length > 2) { d.dicht = true; el.blur(); keepTop(); paneel.scrollTop = 0 } else zetGelezen(d) }, 250);
+  }
+});
+paneel.addEventListener('change', e => {
+  const d = topS(), el = e.target;
+  if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders') { zetVeld(d.id, d.i, 'filmId', +el.value || null); zetMeldingen(d) }
+});
+// Enter gaat naar het volgende antwoord. Op een iPhone doet het pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet.
+paneel.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || topS()?.k !== 'qbVraag' || !/^qb-(?:a\d|bron)$/.test(e.target.id)) return;
+  e.preventDefault(); const volgende = $('#qb-a' + (1 + +e.target.id.slice(4))); if (volgende) volgende.focus(); else e.target.blur();
+});

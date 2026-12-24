@@ -17,11 +17,14 @@ const leeg = () => ({ beheer: null, fout: null, heel: new Map(), mis: new Map() 
 const account = () => onthoudenAccount()?.id ?? null;
 let s = leeg(), wie = null, klok = maakServerklok(), haalt = null;
 let onderweg = 0, stap = 0;   // stap telt elke wijziging: een antwoord van ervoor telt dan niet meer
+let gevraagd = -Infinity;     // wanneer het overzicht voor het laatst is opgevraagd (klok van het toestel)
 const bijWeek = [];
+/** Zo lang (ms) blijft het blok in Instellingen staan zonder opnieuw te vragen. */
+const VERS = 60_000;
 
 /** fn(d) bij elke hele week die binnenkomt (vragen.js legt die naast waar je mee bezig bent). */
 export const opWeek = fn => { bijWeek.push(fn) };
-export function vergeetBeheer(id = null) { s = leeg(); klok = maakServerklok(); haalt = null; wie = id; stap++ }
+export function vergeetBeheer(id = null) { s = leeg(); klok = maakServerklok(); haalt = null; gevraagd = -Infinity; wie = id; stap++ }
 /** Alles van wie er nu is ingelogd. */
 export function stand() { const id = account(); if (id !== wie) vergeetBeheer(id); return s }
 bezigMet(() => onderweg > 0);
@@ -46,8 +49,10 @@ async function haal() {
   // op welke dag de winnaar wil gaan, staat alleen in de hele week: dan weet het overzicht vóór wanneer de kaartjes er moeten zijn
   await Promise.all(r.beheer.weken.filter(q => q.prijs?.stand === 'ingevuld' && !s.heel.has(q.id)).map(q => laadWeek(q.id)));
 }
+/** Moet het overzicht (weer eens) opgehaald worden? Ook na een fout wacht dat even, anders blijft het vragen. */
+export const isOud = () => { stand(); return !haalt && Date.now() - gevraagd > VERS };
 /** Het overzicht (opnieuw) ophalen. Loopt dat al, dan wacht je daarop mee. */
-export function laad() { stand(); const dit = haalt || haal().finally(() => { if (haalt === dit) haalt = null }); haalt = dit; return dit }
+export function laad() { stand(); gevraagd = Date.now(); const dit = haalt || haal().finally(() => { if (haalt === dit) haalt = null }); haalt = dit; return dit }
 /** Eén week (opnieuw) ophalen. */
 export async function laadWeek(id) {
   stand(); const van = wie, bij = stap, r = await haalWeek(id); if (van !== account()) return;
