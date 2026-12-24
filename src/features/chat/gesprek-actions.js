@@ -33,6 +33,8 @@ export async function openGesprek(persoonId, { vervang = false, tekst = '' } = {
   show({ k: 'gesprek', id: r.id }, { replace: vervang });
   return r.id;
 }
+/** Een bericht aantikken: de tijd en wat je ermee kunt, of juist weer weg. */
+const tikBericht = id => { const d = open('gesprek'); if (d) { d.open = d.open === id ? null : id; zetBerichten(d) } };
 /** Fouten bij versturen staan al bij het bericht zelf, met 'Opnieuw sturen'; alleen wat er niet eens komt te staan melden we los. */
 const misStuur = f => { if (bron().opnieuwSturen && !['leeg', 'te-lang'].includes(f)) feedback('fout'); else mis(f) };
 
@@ -71,7 +73,7 @@ registerAttrs({
     if (!id || filmId == null) return;
     const uit = await bron().stuur(id, { filmId }); if (uit.ok) feedback('bericht-uit'); else misStuur(uit.fout);
   },
-  bericht(b, e, v) { const d = open('gesprek'); if (d) { d.open = d.open === v ? null : v; zetBerichten(d) } },
+  bericht: (b, e, v) => tikBericht(v),
   berichtWeg(b, e, v) {
     const d = open('gesprek'); if (!d) return;
     return eenKeer('bericht:' + v, async () => { d.open = null; const r = await bron().verwijder(d.id, v); if (r.fout) misAnders(r.fout); else toast(t('chat.klaarVerwijderd')) });
@@ -87,6 +89,7 @@ registerAttrs({
 registerActions({
   nieuwGesprek: () => show({ k: 'nieuwGesprek' }),
   stuurBericht: verstuur, gesprekOnder: naarOnder,
+  berichtTijd: b => tikBericht(b.dataset.van),
   filmKiezen: () => show({ k: 'filmKies' }),
   filmWeg() { const d = open('gesprek'); if (d) { d.film = null; zetVoet(d) } },
   beginOver() {

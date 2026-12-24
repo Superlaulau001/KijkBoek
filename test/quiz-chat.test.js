@@ -18,6 +18,12 @@ const DV = await import('../src/features/vrienden/demo/bron.js');
 const DQ = await import('../src/features/quiz/demo/bron.js');
 const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js');
 const { FILLEM } = await import('../src/features/vrienden/ik.js');
+const { ietsNieuws } = await import('../src/features/vrienden/delen.js');
+const { chatDeel, ongelezenDeel, voorproef } = await import('../src/features/chat/lijst-screen.js');
+const { regelsHtml } = await import('../src/features/chat/bericht-screen.js');
+const { show, closeSheet } = await import('../src/core/sheets.js');
+globalThis.ResizeObserver = class { observe() {} }; document.querySelector('#ch-tekst').value = '';
+await import('../src/features/chat/gesprek-actions.js');
 
 const UUR = 36e5, QUIZ = '33333333-0000-4000-8000-000000000001', WINST = '33333333-0000-4000-8000-000000000002', MILAN = '33333333-0000-4000-8000-000000000003';
 const iso = ms => new Date(ms).toISOString(), wacht = (ms = 15) => new Promise(r => setTimeout(r, ms));
@@ -109,4 +115,46 @@ test('een quizgroep waar nog niemand iets schreef: hij staat in de lijst, en ope
   berichten[QUIZ] = []; rijen[0] = quizRij(); await C.laadGesprekken({ opnieuw: true }); await B.laadGesprek(QUIZ);
   assert.equal(rij('quiz').laatste, null); assert.equal(rij('quiz').moment, Date.parse(rijen[0].laatste_moment)); const s = B.gesprek(QUIZ); assert.deepEqual([s.stand, s.berichten, s.kanSturen], ['ok', [], true]);
   DV.zetGesprek({ id: 'quiz-groep', soort: 'quiz', met: null, leden: [], aantal: 1, quiz: { genre: 'horror' }, nieuw: 0, gemaakt: 1, b: [] }); assert.equal(DV.gesprekken().lijst.some(l => l.id === 'quiz-groep'), true, 'in het voorbeeld ook');
+});
+
+// ---------- de schermen ----------
+/** De namen in de lijst, van boven naar beneden. */
+const namen = html => [...html.matchAll(/<span class="vrk"><b>([^<]*)</g)].map(m => m[1]);
+/** Het gesprek openen zoals de app het doet. → {kop, regel, berichten, voet} als html */
+async function scherm(id) {
+  await B.laadGesprek(id); closeSheet(); show({ k: 'gesprek', id }); const h = document.querySelector('#panel').innerHTML;
+  return { kop: h.match(/<header.*?<\/header>/s)[0], regel: h.match(/<p class="gregel[^>]*>(.*?)<\/p>/)?.[1], berichten: h.match(/id="ch-berichten">(.*)<\/div><p class="vo"/s)[1], voet: h.match(/<div class="gvoet">.*/s)[0] };
+}
+
+test('de lijst: Fillem telt mee bij Ongelezen, de quizgroep niet (geen stip, niet bovenaan, een stille teller)', async () => {
+  assert.deepEqual(namen(chatDeel()), ['Fillem', 'Milan', 'Filmquiz: horror']); assert.deepEqual(namen(ongelezenDeel()), ['Fillem', 'Milan']);
+  assert.match(chatDeel(), /vteller stil.*?3 ongelezen berichten/s); assert.match(chatDeel(), /class="av m54 fillem".*?icon-192\.png/); assert.equal(ietsNieuws(), true);
+  rijen = [{ ...rijen[0] }]; await C.laadGesprekken({ opnieuw: true }); assert.equal(ietsNieuws(), false, 'alleen de quizgroep: geen stip'); assert.deepEqual(namen(ongelezenDeel()), []);
+  assert.match(chatDeel(), /Fillem: De uitslag is er/);
+});
+
+test('de quizgroep: gezichten, naam en aantal, een tik gaat naar de quizpagina, geen groepsmenu, en tot wanneer hij er is', async () => {
+  flags.quiz = true; const uit = new Date(); uit.setDate(uit.getDate() + 1); uit.setHours(23, 59, 0, 0); rijen[0].quiz.sluit_op = iso(+uit); await C.laadGesprekken({ opnieuw: true }); const s = await scherm(QUIZ);
+  assert.match(s.kop, /gteken/); assert.match(s.kop, /<h1>Filmquiz: horror<\/h1>.*212 mensen/s); assert.match(s.kop, /data-act="quiz"/); assert.doesNotMatch(s.kop, /data-groep-menu|gesprekKop/);
+  assert.equal(s.regel, 'De groep sluit morgen om 23.59.'); assert.match(s.voet, /ch-tekst/);
+  flags.quiz = false; assert.doesNotMatch((await scherm(QUIZ)).kop, /data-act="quiz"/, 'geen quizpagina in deze versie: dan ook geen knop die niets doet');
+});
+
+test('Fillem: het icoon, geen profiel en geen menu, en wie er meeleest', async () => {
+  const s = await scherm(WINST); assert.match(s.kop, /icon-192\.png.*<h1>Fillem<\/h1>/s); assert.equal(s.kop.match(/<button/g).length, 1, 'alleen terug'); assert.equal(s.regel, 'Dit gesprek leest de beheerder van Fillem ook.');
+  setSetting('taal', 'en'); assert.equal((await scherm(WINST)).regel, 'The admin of Fillem reads this chat too.');
+});
+
+test('een leeg gesprek: niets loopt stuk', async () => {
+  berichten[QUIZ] = []; berichten[WINST] = []; rijen = [quizRij(), fillemRij({ laatste_moment: iso(Date.now()) })]; await C.laadGesprekken({ opnieuw: true });
+  assert.match((await scherm(QUIZ)).berichten, /Nog niemand schreef hier iets/); assert.doesNotMatch((await scherm(WINST)).berichten, /nog nooit geschreven/); assert.match(chatDeel(), /Nog geen berichten/);
+});
+
+test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijgt de hele regel, met de tijd na een tik', async () => {
+  flags.melden = true; const f = await B.laadGesprek(WINST).then(() => B.gesprek(WINST).berichten[0]), zin = b => [{ soort: 'bericht', b, eerste: true, laatste: true }], opt = { groep: true, open: f.id, foutTekst: () => '', gesprek: WINST };
+  const scheld = { ...f, kaart: null, tekst: 'Wat een kutfilm' }; assert.match(regelsHtml(zin(scheld), opt), /Wat een kutfilm/); assert.match(voorproef(scheld, false), /kutfilm/); assert.doesNotMatch(regelsHtml(zin(scheld), opt), /data-meld/);
+  const ander = B.gesprek(MILAN).info.met, van = { ...scheld, van: ander }; assert.doesNotMatch(regelsHtml(zin(van), opt), /kutfilm/, 'bij een ander wel'); assert.match(regelsHtml(zin(van), opt), /data-meld/); flags.melden = false;
+  const open = regelsHtml(zin(f), opt), dicht = regelsHtml(zin(f), { ...opt, open: null });
+  assert.match(open, /<li class="gb eerst eind vol">.*class="gkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
+  const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
 });

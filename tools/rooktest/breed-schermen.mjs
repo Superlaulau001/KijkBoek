@@ -8,6 +8,8 @@ const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;
 export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
 const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
+/** De voorbeeldquiz tot vlak na de laatste vraag (de quizgroep is open), en dan nog `verder`: D.doeAlsofGewonnen() = de uitslag, en jij won. */
+const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo/bron.js');D.vergeet();await D.doeMee('demo-0',true);for(let i=0;i<3;i++)D.volgendMoment();${verder}}`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** [naam, code]. Elk scherm begint met een dicht venster. FILM zag je twee keer; NIEUW is dezelfde film met een ander nummer, en die zag je nog niet. */
 export const SCHERMEN = [
@@ -46,6 +48,10 @@ export const SCHERMEN = [
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`],
   ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],
   ['gesprek', `${soc('chat')};click('[data-gesprek="milan"]');await w(1200)`],
+  ['chat-quiz', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')}`],
+  ['quizgroep', `${quizTot()};${soc('chat')};click('[data-gesprek="quiz-groep"]');await w(1200)`],
+  ['quizgroep-uitslag', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-groep"]');await w(1200)`],
+  ['gesprek-fillem', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-fillem"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
   // vensters en kleinere schermen
