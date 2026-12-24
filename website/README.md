@@ -46,9 +46,7 @@ Open nu `https://test.fillem.nl`. Er is nog geen app, dus zie je een foutmelding
 | Build command | `npm run website` |
 | Deploy command | `npx wrangler deploy` |
 
-**Kun je de branch hier niet kiezen, stop dan en vraag het.** Op `main` staat nog een oude versie van de app, en die mag niet online.
-
-Zet daarna bij **Settings → Build → Branch control** het vinkje bij **Enable Preview Builds** uit.
+**Zet Enable Preview builds hier al uit.** De branch kun je op deze pagina niet kiezen (gezien op 24 december 2026): de eerste bouw pakt `main`, een oude versie van de app, en die mag niet online. Klik dus na **Deploy** meteen op **Cancel build**. Zet daarna bij **Settings → Build** de branch op `fase1`, en push iets.
 
 `npm run website` draait eerst alle tests en regels, en bouwt dan de app. Gaat er iets mis, dan komt de nieuwe versie er niet op.
 
@@ -64,16 +62,16 @@ Nog een keer **Create application → GitHub**, met dezelfde repository:
 | --- | --- |
 | Naam | `fillem` |
 | Git branch | `fase1` |
-| Root directory | `website/komt-eraan` |
+| Root directory (onder **Advanced settings**, heet daar **Path**) | `website/komt-eraan` |
 | Build command | leeg laten |
 | Deploy command | `npx wrangler deploy` |
 
-Ook hier **Enable Preview Builds** uit.
+Ook hier **Enable Preview builds** uit, de eerste bouw stoppen en de branch op `fase1` zetten.
 
 ## 6. www
 
 1. **DNS → Records → Add record:** type `AAAA`, naam `www`, adres `100::`, met het oranje wolkje aan. Dat adres bestaat niet echt; het zorgt er alleen voor dat Cloudflare het verzoek krijgt.
-2. **Rules → Overview → Create rule → Redirect Rule.** Kies **Wildcard pattern**, met **Request URL** `https://www.*`, **Target URL** `https://${1}`, **Status code** `301`, en **Preserve query string** aan. Dan **Deploy**.
+2. **Rules → Overview → Create rule → Redirect Rule.** Kies **Wildcard pattern**, met **Request URL** `http*://www.fillem.nl/*`, **Target URL** `https://fillem.nl/${2}`, **Status code** `301`, en **Preserve query string** aan. Dan **Deploy**. Cloudflare waarschuwt dat de regel misschien niet werkt; kies **Ignore and deploy rule anyway**. (Met `https://www.*` krijgt wie `http://www.fillem.nl` intikt een foutmelding.)
 
 ## 7. Nakijken
 

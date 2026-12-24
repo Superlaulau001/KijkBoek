@@ -214,7 +214,9 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 - [x] De functie `tmdb` opnieuw online, op het test- en het echte project (24 december 2026).
 - [x] De zes oude regels van Squarespace weg, en het slot op `test.fillem.nl` (24 december 2026). Zonder code kom je op geen enkel adres binnen.
 - [x] `fillem-test` bij Cloudflare gekoppeld aan `fase1`, zonder proefversies en zonder `workers.dev`-adres (24 december 2026).
-- [ ] De rest van de stappen in [website/README.md](../website/README.md): de eerste bouw, 'Fillem komt eraan' en `www`. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
+- [x] De testversie staat online op `test.fillem.nl` (24 december 2026). Zonder inlog kwamen alle 48 geteste verzoeken bij het slot uit.
+- [x] `www.fillem.nl` stuurt door naar `fillem.nl`, en de site `fillem` is gekoppeld aan `fase1` (24 december 2026).
+- [ ] De rest van [website/README.md](../website/README.md): 'Fillem komt eraan' nakijken op `fillem.nl`, en Web Analytics uit. **Het slot** (Cloudflare Access) laat alleen jouw e-mailadres door. De site praat met het echte Supabase-project, dus zonder slot kan iedereen met de link een account maken.
 - [ ] `pages.yml` weghalen. Dit vervangt stap 11 van [plan-basis.md](plan-basis.md) (testversie op GitHub Pages). In een submap werkt de website sinds stap 2 niet meer.
 - **Klaar als** jij op `test.fillem.nl` inlogt op je laptop en telefoon en je eigen films ziet, en iemand anders alleen het slot.
 
