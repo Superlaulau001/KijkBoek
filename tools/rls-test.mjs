@@ -91,9 +91,18 @@ for (const t of TABELLEN) {
     ['maak_groep', { id: uuid(), naam: 'x', leden: [] }], ['mijn_groepen', {}], ['groep_leden', { gesprek: uuid() }], ['groep_zaal', { gesprek: uuid() }],
     ['groep_activiteit', { gesprek: uuid() }], ['verlaat_groep', { gesprek: uuid() }], ['ontdek', {}], ['ontdek_weg_lijst', {}], ['ontdek_weg_klaar', { paden: ['x'] }],
     ['backup_claim', {}], ['backup_klaar', { claim: uuid(), gegevens: {} }], ['backup_mislukt', { claim: uuid(), code: 'lezen' }],
-    ['backup_bericht_claim', {}], ['backup_bericht_klaar', { soort: 'maand', nacht: '2026-12-24' }]]) {
+    ['backup_bericht_claim', {}], ['backup_bericht_klaar', { soort: 'maand', nacht: '2026-12-24' }],
+    // de filmquiz: de prijs en de mails (migratie 40), en daarna spelen en het beheer (migratie 41)
+    ['quiz_prijs', { gesprek: uuid() }], ['quiz_kaartje', { prijs: uuid(), film: 694, bioscoop: 'x', dag: '2027-01-30', dagdeel: 'avond' }],
+    ['quiz_stuur', { prijs: uuid(), tekst: 'x' }], ['quiz_heropen', { prijs: uuid() }], ['quiz_doorgeven', { quiz: uuid() }],
+    ['quiz_mail_claim', {}], ['quiz_mail_klaar', { ids: [uuid()] }], ['kaartjes_weg_lijst', {}],
+    ['quiz_stand', {}], ['quiz_meedoen', { quiz: uuid(), akkoord: true }], ['quiz_afmelden', { quiz: uuid() }], ['quiz_vraag', { quiz: uuid(), nr: 1 }],
+    ['quiz_antwoord', { quiz: uuid(), nr: 1, keuze: 1 }], ['quiz_uitkomst', { quiz: uuid(), nr: 1 }], ['mijn_quiz', {}], ['quiz_beheer', {}],
+    ['quiz_beheer_week', { quiz: uuid() }], ['quiz_zet_aan', { aan: false }], ['quiz_zet', { quiz: uuid(), genre: 'horror' }],
+    ['quiz_schrap', { quiz: uuid(), nr: 1 }], ['quiz_sluit_uit', { quiz: uuid(), naam: 'rls_test_a', reden: 'x' }],
+    ['quiz_verzet', { quiz: uuid(), tijden: {} }], ['quiz_zeg_af', { quiz: uuid() }]]) {
     const r = await anon.rpc(fn, args);
-    check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–34 staat nog niet op de server)' : ''));
+    check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–41 staat nog niet op de server)' : ''));
   }
   await beelden(anon, 'anoniem');
 }

@@ -54,11 +54,13 @@ test('en tot wanneer iets kan, in Nederlandse tijd', () => {
   const zonder = mail('gewonnen', 'speler', { tot: null }).tekst;
   assert.match(zonder, /op welke dag\.\n\nHeb je een vraag/); assert.doesNotMatch(zonder, /Dat kan/, 'geen tijd bekend: dan ook geen halve zin');
 });
-test('winter of zomer, rond middernacht, en waar de server ook staat: altijd de Nederlandse klok', () => {
-  const oud = process.env.TZ, tot = t => mail('gewonnen', 'speler', { tot: t }).tekst.match(/Dat kan tot (.+?)\. Daarna/)[1];
+test('winter of zomer, rond middernacht, en waar de server ook staat: altijd de Nederlandse klok', async () => {
+  const oud = process.env.TZ;
   try {
     for (const zone of ['UTC', 'Asia/Tokyo', 'America/New_York']) {
       process.env.TZ = zone;
+      const vers = await import('../supabase/functions/meldingen-mail/quizmail.js?' + zone);   // opnieuw geladen, zoals op een server in die tijdzone
+      const tot = t => vers.maakQuizMail(rij('gewonnen', 'speler', { tot: t }), 'TestApp').tekst.match(/Dat kan tot (.+?)\. Daarna/)[1];
       assert.equal(tot('2027-01-21T22:59:00+00:00'), 'donderdag 21 januari om 23:59', zone);
       assert.equal(tot('2027-07-15T21:59:00+00:00'), 'donderdag 15 juli om 23:59', zone);
       assert.equal(tot('2027-12-31T23:00:00+00:00'), 'zaterdag 1 januari om 00:00', zone);
