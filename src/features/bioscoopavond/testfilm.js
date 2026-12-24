@@ -7,6 +7,7 @@ export const TESTFILM = {
   maker: 'Ian Hubert',
   jaar: 2012,
   minuten: 12,
+  duur: 734,   // seconden: zo weet de klok wanneer hij afgelopen is
   van: 'Blender Foundation',
   site: 'https://mango.blender.org/',
   licentie: 'CC BY 3.0',
