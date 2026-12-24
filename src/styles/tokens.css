@@ -139,6 +139,10 @@
   --zegel-papier: #E8ECF5; --zegel-inkt: #0A0E18; --zegel-inkt-zacht: #455270; --zegel-vlak: #C4CAD8; --zegel-waas: rgba(10, 14, 24, .965);
   /* de zaal van een groep, en het kleine zaaltje op een kaart: rode stoelen (het gesloten doek is ook rood) */
   --zaal-wand: #30426B; --zaal-stoel: #933D46; --zaal-stoel-dicht: #5C2E34; --zaal-stoel-aan: #BB535D; --zaal-tekst: #D2DBF0;
+  /* een gouden stoel (features/import/goud.js): oud goud als satijn, met het licht op de leuning, boven de naam. Vlak geel is van jou, dit is een stof */
+  --zaal-goud: #8B6120; --zaal-goud-dicht: #62471A; --zaal-goud-aan: #996B26; --goud-rand: #E2C78F; --goud-rand-zacht: rgba(226, 199, 143, .38);
+  --goud-glans: radial-gradient(60% 13px at 38% 0, rgba(244, 217, 158, .74), rgba(244, 217, 158, 0)), linear-gradient(rgba(244, 217, 158, .5), rgba(244, 217, 158, .12) 8px, rgba(244, 217, 158, 0) 14px);
+  --goud-plooi: linear-gradient(102deg, rgba(38, 25, 5, .26), rgba(38, 25, 5, 0) 38%, rgba(38, 25, 5, .08) 64%, rgba(38, 25, 5, .3));
   --doek-vlak: rgba(10, 14, 24, .8);   /* achter de zin op het doek */
   --film-zwart: #000000;              /* rond de film, op de pagina van de bioscoopavond */
   /* de bioscoopzaal van Fillem's Cinema (De loges): het donker, de tekst en de gele knop bij de deur, de knoppen in de zaal, en de namen boven de hoofden */

@@ -1,4 +1,5 @@
-// Feature snel raten: swipe door bekende films (eigen laag #swipe; sinds 13.6 zonder eigen knop, zie docs/later.md).
+// Feature snel raten: vegen door bekende films, als eigen laag (#swipe) over de pagina waar je bent. De knop (data-act="swipe") staat op de
+// quizpagina (features/quiz): wie nog te weinig films heeft voor de filmquiz, komt er zo snel aan.
 import './style.css';
 import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };

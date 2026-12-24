@@ -25,10 +25,12 @@ const B = await import('../src/features/vrienden/echt-bron.js');
 const { vergeetGroepen, naFout } = await import('../src/features/groepen/echt-bron.js');
 const { ledenTekst } = await import('../src/features/groepen/leden.js');
 const { JIJ } = await import('../src/features/vrienden/ik.js');
+const { store } = await import('../src/core/store/index.js');
 
 const G = '22222222-0000-4000-8000-000000000001', LEEG = '22222222-0000-4000-8000-000000000002', dag = n => `2026-12-${String(n).padStart(2, '0')}T10:00:00.000000+00:00`;
-const m = n => ({ gebruikersnaam: n, weergavenaam: n[0].toUpperCase() + n.slice(1) }), gezicht = ['anna', 'milan', 'wout', 'vera'].map(m);
-const lid = (n, relatie, films_zichtbaar = true, rol = 'lid') => ({ ...m(n), rol, relatie, films_zichtbaar });
+const goud = new Set(['milan']);   // wie er volgens de server een gouden stoel heeft (migratie 37)
+const m = n => ({ gebruikersnaam: n, weergavenaam: n[0].toUpperCase() + n.slice(1) }), gezicht = ['anna', 'milan', 'wout', 'vera'].map(n => ({ ...m(n), goud: goud.has(n) }));
+const lid = (n, relatie, films_zichtbaar = true, rol = 'lid') => ({ ...m(n), rol, relatie, films_zichtbaar, goud: goud.has(n) });
 const basis = { soort: 'groep', gebruikersnaam: null, weergavenaam: null, kan_sturen: true, ongelezen: 0, gelezen_tot: 0, ander_gelezen_tot: null, laatste_volgnr: null, laatste_van_mij: null, laatste_tekst: null, laatste_film_id: null,
   laatste_verwijderd: null, laatste_verborgen: null, laatste_van: null, laatste_van_naam: null, leden: 4, gezichten: gezicht, gedempt: false };
 const kijk = (id, wie, n, film = 1, uit = {}) => ({ soort: 'kijkbeurt', id, ...m(wie), moment: dag(n), film_key: 'm' + film, film_id: film, custom: false, t: null, r: 80, d: '2026-12-01', rev: null, ...uit });
@@ -61,6 +63,7 @@ test('groepen: naam, aantal, gezichten en de laatste film; een groep zonder beri
   assert.deepEqual(club.leden.map(p => p.id), [JIJ, 'milan', 'wout', 'vera']);
   assert.deepEqual([club.laatste.titel, club.laatste.wie.naam, club.laatste.citaat], ['Flow', 'Milan', 'Mooi'], 'de nieuwste kijkbeurt');
   assert.equal(nieuw.laatste, null); assert.equal(ledenTekst(nieuw.leden, nieuw.aantal), 'Milan en jij');
+  assert.deepEqual(club.leden.map(p => p.goud), [false, true, false, false], 'de gouden stoel staat al bij de gezichten, voordat je de groep opent');
 });
 
 test('de lijst met gesprekken: van wie het laatste bericht is, en een lege groep op het moment dat jij erbij kwam', () => {
@@ -73,10 +76,19 @@ test('één groep: de zaal op volgorde, privé achteraan, en van jezelf alleen w
   assert.equal(B.groep(G).stand, 'laden'); await wacht();
   const g = B.groep(G); assert.equal(g.stand, 'ok');
   assert.deepEqual(g.zaal.map(s => [s.wie.id, s.prive, s.film?.titel ?? null]), [['milan', false, 'Flow'], [JIJ, false, 'Paddington 2'], ['vera', false, null], ['wout', true, null]]);
+  assert.deepEqual(g.zaal.filter(s => s.wie.goud).map(s => s.wie.id), ['milan']);
   assert.equal(g.groep.beheerder, true); assert.equal(g.zaal[0].wie.vriend, true); assert.equal(g.zaal[2].wie.vriend, false);
   assert.equal(g.items.some(a => a.id === 'w1'), false); assert.equal(g.items.length, 29); assert.equal(g.meer, true);
   await B.meerGroep(G, 40); const na = B.groep(G); assert.equal(na.items.length, 30); assert.equal(na.meer, false);
   assert.deepEqual(vragen.filter(([n, a]) => n === 'groep_activiteit' && a.voor_id).map(([, a]) => [a.voor_id, a.voor_moment]), [['v26', dag(5)]]);
+});
+
+test('jouw eigen gouden stoel: als de server het zegt, en ook meteen na je import, als de ledenlijst nog van daarvoor is', async t => {
+  const jij = () => [B.groep(G).zaal.find(s => s.wie.jij).wie.goud, B.groepen().lijst[1].leden.find(p => p.jij).goud];
+  assert.deepEqual(jij(), [false, false]);
+  t.mock.method(store.prefs, 'get', () => ({ films: 60 })); for (let i = 1; i <= 50; i++) store.films.cache.set('m' + i, { key: 'm' + i, id: i, custom: false, logs: [{ d: '' }] });
+  assert.deepEqual(jij(), [true, true]); assert.equal(B.groep(G).groep.beheerder, true); store.films.cache.clear(); assert.deepEqual(jij(), [false, false]);
+  goud.add('anna'); await B.laadGroep(G); assert.equal(jij()[0], true, 'op een ander toestel geïmporteerd'); goud.delete('anna'); await B.laadGroep(G);
 });
 
 test('de groepschat: elk bericht van wie het stuurde; iemand die je niet mag zien heet geen verwijderd account', async () => {

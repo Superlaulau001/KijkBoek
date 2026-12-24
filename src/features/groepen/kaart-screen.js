@@ -11,7 +11,7 @@ import { bron } from '../vrienden/bron.js';
 import { standHtml } from '../vrienden/stand.js';
 
 const STOELEN = 7;
-const stoel = p => `<span class="gstoel">${p ? avatar(p.naam, p.id, { maat: 32, jij: p.jij }) : ''}<i></i></span>`;
+const stoel = p => `<span class="gstoel${p?.goud ? ' goud' : ''}">${p ? avatar(p.naam, p.id, { maat: 32, jij: p.jij }) : ''}<i></i></span>`;
 /** Het zaaltje: doek met beeld (mag leeg zijn) en hooguit zeven stoelen; leeg = lege stoelen erbij. */
 export const zaaltje = (leden, film, leeg = 0) => `<span class="gzaaltje" aria-hidden="true">${film ? breedBeeld(film.filmId, film.titel, { custom: film.custom }) : ''}<span class="gstoelen">${[...leden.slice(0, STOELEN), ...Array(leeg).fill(null)].map(stoel).join('')}</span></span>`;
 

@@ -34,7 +34,7 @@ const opVolgorde = (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? 
 const foto = () => JSON.stringify({
   films: store.films.all().slice().sort((a, b) => (a.key < b.key ? -1 : 1)),
   lijsten: store.lists.all(),
-  prefs: ['mensen', 'diensten', 'swipeNee', 'mascotte'].map(p => store.prefs.get(p, null)),
+  prefs: ['mensen', 'diensten', 'swipeNee', 'mascotte', 'import'].map(p => store.prefs.get(p, null)),
   nietVerstuurd: store.status().nietVerstuurd
 }, opVolgorde);
 /** Het geheugen moet gelijk zijn aan opnieuw alles van het toestel lezen (wisselNaar naar hetzelfde account doet dat). */

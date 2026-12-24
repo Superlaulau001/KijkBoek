@@ -38,7 +38,7 @@ let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat
 export const STOP_WACHT = { ms: 5000 };   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
 export { REVIEW_MAX } from './servervorm.js';   // langste review (import en backup houden die aan)
 
-const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte'];   // mascotte: gekozen maatje (features/mascotte)
+const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte', 'import'];   // mascotte: gekozen maatje (features/mascotte); import: je grootste import (features/import/goud.js)
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
@@ -160,7 +160,7 @@ export const store = {
   tmdbCache: maakTmdbCache(key => films.has(key)),
 
   prefs: {
-    /** Voorkeur uit de cache (direct). Namen: mensen, diensten, swipeNee, mascotte. */
+    /** Voorkeur uit de cache (direct). Namen: zie PREFS. */
     get(name, def) { checkPref(name); const v = prefs.get(name); return v ?? def; },
     /** Voorkeur bewaren: de cache meteen, het toestel daarna. Mislukt het, dan wordt de Promise afgewezen. */
     async set(name, value) {

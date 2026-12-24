@@ -24,7 +24,7 @@ const KOLOMMEN = {
   prefs: { name: 'name', value: 'value' }
 };
 /** Voorkeuren die naar de server mogen (zelfde lijst als de check in de database). */
-export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte'];
+export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import'];
 /** Eigen films hebben als id een tijdstempel in ms (film/add.js, import); TMDB-id's zijn veel kleiner. */
 export const EIGEN_ID_VANAF = 1e11;
 
@@ -117,6 +117,7 @@ export function controleer(store, rij) {
   if (store === 'prefs') {
     if (!SERVER_VOORKEUREN.includes(rij.name)) f.push('name');
     if (rij.name === 'mensen' && rij.value != null && !Array.isArray(rij.value)) f.push('value');
+    if (rij.name === 'import' && rij.value != null && !(Number.isSafeInteger(rij.value.films) && rij.value.films >= 0)) f.push('value');   // {films, op}: de server telt ermee
     if (lengte(rij.value) > 1e6) f.push('value');
   }
   for (const k of HELE_GETALLEN[store] || []) if (rij[k] != null && !Number.isSafeInteger(rij[k])) f.push(k);
