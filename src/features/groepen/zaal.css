@@ -23,12 +23,14 @@
 .zaalrij { position: relative; display: flex; justify-content: center; gap: 4px; padding: 0 2px; } .zaalrij + .zaalrij { margin-top: -42px; }
 .zst { position: relative; flex: 0 1 74px; min-width: 0; height: 114px; }
 .zst .av { position: absolute; left: 50%; top: 0; margin-left: -23px; padding-bottom: 9px; font-size: 1.1875rem; }
-.zst i { position: absolute; inset: 34px 0 0; overflow: hidden; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: 1rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duur-normaal); }
+.zst i { position: absolute; inset: 34px 0 0; overflow: hidden; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: 1rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duur-normaal), box-shadow var(--duur-normaal); }
 .zst.dicht i { background: var(--zaal-stoel-dicht); } .zst[aria-pressed="true"] i { background: var(--zaal-stoel-aan); }
-/* Goud: dezelfde stoel, andere stof. Alleen de kleur eronder wisselt. Profiel dicht: er valt geen licht op. Gekozen: het licht loopt de hele rand rond. */
-.zst.goud i { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud); box-shadow: inset 0 1.5px var(--goud-rand), inset 0 0 0 1px var(--goud-rand-zacht); }
-.zst.goud.dicht i { background: var(--goud-plooi) var(--zaal-goud-dicht); box-shadow: inset 0 1.5px var(--goud-rand-zacht), inset 0 0 0 1px var(--goud-rand-zacht); }
-.zst.goud[aria-pressed="true"] i { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud-aan); box-shadow: inset 0 0 0 2px var(--goud-rand); }
+/* Goud: dezelfde stoel, andere stof. Profiel dicht: er valt geen licht op. Gekozen: het licht loopt de hele rand rond. De stof wordt dan niet
+   lichter: achter in de zaal is het al lichter (naarvoren, hieronder), en dan lees je de naam niet goed meer. De rand is steeds boven, links en rechts. Onder
+   niet: daar staat de stoel op de vloer, en met een rand wordt het een doosje. */
+.zst.goud i, .nst.goud i { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud); box-shadow: inset 0 1.5px var(--goud-rand), inset 1px 0 var(--goud-rand-zacht), inset -1px 0 var(--goud-rand-zacht); }
+.zst.goud.dicht i { background: var(--goud-plooi) var(--zaal-goud-dicht); box-shadow: inset 0 1.5px var(--goud-rand-zacht), inset 1px 0 var(--goud-rand-zacht), inset -1px 0 var(--goud-rand-zacht); }
+.zst.goud[aria-pressed="true"] i { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud); box-shadow: inset 0 1px 0 1px var(--goud-rand), inset 2px 0 var(--goud-rand), inset -2px 0 var(--goud-rand); }
 .zst.leeg i { display: grid; justify-items: center; align-content: start; padding-top: 11px; background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); color: var(--kleur-accent); } .zst.leeg svg { width: 27px; height: 27px; }
 @supports (animation-timeline: view()) { .zaal.rol .zaalrij { animation: naarvoren linear both; animation-timeline: view(block); } }
 @keyframes naarvoren { from { transform: translateY(-4px) scale(1.07); filter: brightness(.78); } to { transform: translateY(16px) scale(.86); filter: brightness(1.2); } }
