@@ -187,3 +187,10 @@ test('een foute vraag schrappen, en toch laten meetellen; na de uitslag niet mee
   assert.equal(w.vragen[2].geschrapt, false);
   klokOp('2027-01-21', '12:01'); await L.laadWeek(w.id); await open('qbNakijk', { id: w.id, nr: 3 }); assert.doesNotMatch(beeld(), /qbSchrap/);
 });
+
+test('een vraag waar niemand antwoord op gaf: geen lege balk met 0 van 0', async () => {
+  await zet('2027-01-20', '21:00', { speel: true }); w.deelnemers.forEach(d => { d.antwoorden = d.antwoorden.filter(a => a.nr < 15) }); await openWeek(w);
+  staat('Voorbeeldvraag 14?', 'Niemand gaf antwoord'); staatNiet('0 van 0', 'NaN'); await tikOp('qbNakijk', w.id + '/15');
+  staat('Vraag 15', 'Niemand gaf antwoord.', 'Vraag schrappen'); staatNiet('0 van 0');
+  w.deelnemers.forEach((d, i) => d.antwoorden.forEach(a => { a.raak = !i })); await L.laadWeek(w.id); await open('qbNakijk', { id: w.id, nr: 1 }); staat('had hem goed.');
+});

@@ -214,6 +214,10 @@ export function maakProeven({ kijk, gelijk, tot, taal }) {
     await A.ev(act('qbTerugzetten') + zieAct('qbUitsluiten') + VORIG + nummer('[data-qb-nakijk]', 6) + even(700)); await kijk(o, 'nakijk');
     await A.ev(act('qbSchrap') + even(500)); await kijk(o, 'nakijk-geschrapt'); gelijk('geschrapt', s.deze.vragen[6].geschrapt, true);
     await A.ev(VORIG + midden('[data-qb-nakijk$="/7"]')); await kijk(o, 'nakijken-geschrapt');
+    // iedereen haakte af vóór de laatste vraag
+    s.deze.deelnemers.forEach(d => { d.antwoorden = d.antwoorden.filter(a => a.nr < 15) }); await kijkWeer(o);
+    await A.ev(midden('[data-qb-nakijk$="/15"]')); await kijk(o, 'nakijken-niemand');
+    await A.ev(tik('[data-qb-nakijk$="/15"]') + even(700)); await kijk(o, 'nakijk-niemand');
   });
   /** De week van vorige week, waar het om de prijs gaat. Een kaartje dat de app ophaalt, ziet eruit als een echt kaartje. */
   async function vorigeWeek(o) {

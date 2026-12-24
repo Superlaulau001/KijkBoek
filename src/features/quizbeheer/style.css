@@ -1,7 +1,7 @@
 /* De filmquiz beheren (features/quizbeheer). Alleen variabelen uit tokens.css. */
 /* Het belangrijkste, bovenaan elk scherm */
 .qbkop { padding-bottom: var(--ruimte-2); }
-#panel .qbkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.qbkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .qbkop p { margin: var(--ruimte-1) 0 0; color: var(--kleur-tekst-zacht); }
 .qbkop > .btn { margin-top: var(--ruimte-4); } .qbkop > .btn + .btn { margin-top: 10px; }
 .qbuitleg { margin-top: var(--ruimte-2); } .acts > :is(.qbuitleg, .poort-fout) + .btn { margin-top: var(--ruimte-5); }
