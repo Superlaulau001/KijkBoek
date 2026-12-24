@@ -11,6 +11,8 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.
 - **Een gesprek is groen** (`features/chat`): wat jij stuurt is `bericht`, wat een ander stuurt is `bericht-ander`, hetzelfde groen maar bijna zwart. Nergens anders.
 - **De stoelen in de zaal zijn rood** (`features/groepen`): `zaal-stoel`, donkerder als iemand zijn films niet deelt, helderder als je op die stoel tikte.
+- **Een gouden stoel** (vlag `goud`) is voor wie minstens 50 films meenam uit een andere app, en staat zo in elke groep. Het is oud goud, met een glans bovenaan en plooien in de stof: `zaal-goud`, nooit een geel vlak, want geel is van jou. Er komt geen nummer of kroon op.
+- **Het rode gordijn is de klok** (`features/quiz/gordijn.js`): open als een vraag begint, na tien seconden dicht, en open op de film. Alleen in de filmquiz, en nooit als versiering. Rood zegt daar niets over goed of fout: goed is wit met een vinkje, fout is donker met een kruisje.
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
 - **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in, behalve 'Inloggen' als je op de website rondkijkt zonder account. De twee l'en zijn een pauzeteken in `accent`.
@@ -51,7 +53,10 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `loge-…`, `strook-…` | zie `tokens.css` | alleen de bioscoopzaal van Fillem's Cinema: de knoppen, teksten en namen, en de aftelstrook vlak voor de film |
 | `schaduw` | zie `tokens.css` | alleen onder een knop die boven het scherm zweeft (de ronde knop van een film) |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
-| `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | alleen de postzegels op Start: licht papier met donkere inkt |
+| `zaal-goud`, `-dicht`, `-aan` | #8B6120, #62471A, #996B26 | alleen een gouden stoel |
+| `goud-…` | zie `tokens.css` | de rand, de glans en de plooien van die stoel |
+| `gordijn` | zie `tokens.css` | alleen het gordijn van de filmquiz, in het rood van een dichte stoel |
+| `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | licht papier met donkere inkt: alleen de postzegels op Start en het bioscoopkaartje van de quiz |
 | `zegel-vlak`, `zegel-waas` | zie `tokens.css` | een poster die nog laadt, en de donkere laag achter een losse zegel |
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`. Tegels en banen (`--baan-…`) zijn gedempt en donker, met lichte tekst.
