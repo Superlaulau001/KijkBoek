@@ -1,0 +1,84 @@
+// De woorden van het beheer van de filmquiz: een taak, een stand, een fout. Alleen tekst; wat er staat is al veilig voor html (esc).
+import { esc } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
+import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
+import { VRAGEN, eindVan, faseVan } from '../quiz/klok.js';
+import { genreNaam } from '../quiz/genres.js';
+import { MIN_FILMS, doorgeven, huidigePrijs, isGewist, winnaarEruit } from './taken.js';
+import { dagTekst, heleMinuut, hoofd, klokTekst, korteDag, tijdstip, totWanneer, wanneer, wekenVer } from './tijd.js';
+
+export const tk = (k, v) => t('quizbeheer.' + k, v);
+/** Elke fout die een scherm hier kan krijgen. De rest heet 'anders'. */
+export const FOUTEN = [...VAN_SERVER, 'niet-beschikbaar', 'offline', 'server', 'te-groot', 'geen-foto', 'geen-kopie'];
+export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
+
+/** Hoe iemand heet, als gewone tekst (voor een knop: button() maakt hem zelf veilig). Wat mensen zelf kiezen gaat langs het woordfilter. */
+export const naamTekst = p => maskeer(p?.weergavenaam || (p?.gebruikersnaam ? '@' + p.gebruikersnaam : '')) || tk('iemand');
+/** Dezelfde naam, veilig voor html. */
+export const naamVan = p => esc(naamTekst(p));
+export const genreKop = q => esc(hoofd(genreNaam(q.genre)));
+/** 'Deze week', 'Volgende week', of 'Week van 1 februari'. */
+export function weekNaam(q, nu) {
+  const n = wekenVer(q.maandag, nu); return Math.abs(n) > 1 ? tk('week.van', { dag: korteDag(q.maandag) }) : tk('week.' + (n ? (n > 0 ? 'volgende' : 'vorige') : 'deze'));
+}
+
+// ---------- nog te doen ----------
+/** Vóór wanneer: 'maandag 12.00' ('gisteren om 12.00' als het te laat is), of bij de kaartjes alleen de dag. */
+const tot = (taak, nu) => (taak.dag ? dagTekst(tijdstip(taak.dag, '12:00'), nu) : (taak.laat ? wanneer : totWanneer)(taak.voor, nu));
+/** Eén regel, voor in Instellingen: 'Nog te doen: de films kiezen, vóór maandag 12.00'. */
+export function taakZin(taak, nu) {
+  const wat = tk('taak.' + taak.wat); if (taak.voor === null) return tk('blok.nu', { wat });
+  return tk(!taak.laat ? 'blok.voor' : taak.dag ? 'blok.dag' : 'blok.laat', { wat, tot: tot(taak, nu) });
+}
+/** Een taak bovenaan een scherm: {kop, zin, knop}. d = de hele week, als we die hebben. */
+export function taakKop(taak, nu, d = null) {
+  const { q, wat } = taak, p = huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
+  const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu) };
+  const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && q.vragen ? VRAGEN - q.vragen : 0;
+  const waarom = wat === 'doorgeven' ? (d && (!p || winnaarEruit(d)) ? 'eruit' : 'stil') : taak.laat ? 'laat' : 'onder';
+  const zonder = wat === 'antwoorden' || (wat === 'kopen' && !v.tot);   // dan zegt de kop genoeg
+  return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop: tk(`doe.${wat}.knop`) };
+}
+
+// ---------- hoe staat het ervoor? ----------
+/** Waarom een week niet doorging. Een maand na de quiz weet de server niet meer hoeveel mensen zich aanmeldden. */
+export function redenVan(q, nu) {
+  if (q.afgezegd !== 'te-weinig' || isGewist(q, nu)) return tk('reden.' + q.afgezegd);
+  return q.bezet ? tk('reden.maar', { n: q.bezet }) : tk('reden.geen');
+}
+/** Na de uitslag: hoe het met de kaartjes staat. */
+function prijsKop(q, nu, d) {
+  const p = huidigePrijs(d), v = { naam: hoofd(p ? naamVan(p) : tk('deWinnaar')) }, eruit = p && p.stand !== 'gestuurd' && winnaarEruit(d);
+  switch (eruit ? 'niemand' : q.prijs?.stand) {   // wie wint na een uitsluiting staat bij de taken; hier is er niemand meer over
+    case 'invullen':
+      if (!p) return { kop: tk('stand.wacht'), zin: '' };
+      return { kop: tk('stand.gewonnen', v), zin: tk('stand.tot', { tot: totWanneer(p.tot, nu) }) + (doorgeven(d) === 'wacht' ? ' ' + tk('stand.daarna') : '') };
+    case 'ingevuld': return { kop: tk('doe.kopen.kop'), zin: '' };
+    case 'gestuurd': return { kop: tk('stand.gestuurd', v), zin: p?.gestuurdOp ? hoofd(wanneer(p.gestuurdOp, nu)) : '' };
+    case 'voorbij': return { kop: tk('stand.stil', v), zin: '' };
+    case 'niemand': return { kop: tk('stand.geenWinnaar'), zin: '' };
+    default: return isGewist(q, nu) ? { kop: tk('stand.gespeeld'), zin: '' } : { kop: tk('stand.geenWinnaar'), zin: tk('stand.geenPunten') };
+  }
+}
+/** Een week waar niets te doen is: {kop, zin}. d = de hele week, als we die hebben. */
+export function standKop(q, nu, d = null) {
+  if (q.afgezegd === 'overslaan') return { kop: tk('stand.overgeslagen'), zin: '' };
+  if (q.afgezegd) return { kop: tk('stand.nietDoor'), zin: redenVan(q, nu) };
+  if (q.uitslag) return prijsKop(q, nu, d);
+  const klaar = eindVan(q), klok = klokTekst(heleMinuut(klaar));
+  if (nu < q.startOp) return { kop: tk('stand.klaar'), zin: tk('stand.nakijken', { dag: dagTekst(klaar, nu), klok }) };
+  if (faseVan(q, nu) === 'bezig') return { kop: tk('stand.bezig'), zin: tk('stand.straks', { klok }) };
+  return { kop: tk('stand.gespeeld'), zin: tk('stand.uitslag', { wanneer: wanneer(q.uitslagOp, nu) }) };
+}
+const PRIJS_KORT = { invullen: 'wacht', ingevuld: 'kopen', gestuurd: 'gestuurd', voorbij: 'stil' };
+/** Hetzelfde in een paar woorden, voor een lijst met weken. d = de hele week, als we die hebben. */
+export function kort(q, nu, d = null) {
+  if (q.afgezegd) return tk(q.afgezegd === 'overslaan' ? 'kort.overgeslagen' : 'kort.afgezegd');
+  if (q.uitslag && d && doorgeven(d) === 'ja') return tk('kort.door');
+  if (q.uitslag) return tk('kort.' + (PRIJS_KORT[q.prijs?.stand] || (isGewist(q, nu) ? 'gespeeld' : 'geenWinnaar')));
+  if (nu >= q.startOp) return tk('kort.gespeeld');
+  if (q.films.length >= MIN_FILMS && q.vragen >= VRAGEN) return tk('kort.klaar');
+  if (!q.films.length && !q.vragen) return tk('kort.niets');
+  return tk('kort.deels', { films: tk('kort.films', { n: q.films.length }), vragen: tk('kort.vragen', { n: q.vragen }) });
+}

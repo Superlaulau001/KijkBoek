@@ -1,0 +1,127 @@
+// Eén week van de filmquiz (venster quizWeek), met bovenaan wat er op dat moment het belangrijkste is, en het venster om hem te verzetten (qbTijd).
+// Alleen tekenen.
+import { openSheet } from '../../core/sheets.js';
+import { esc } from '../../core/format.js';
+import { locale } from '../../core/i18n/index.js';
+import { button } from '../../ui/button.js';
+import { sectieKop } from '../../ui/balk.js';
+import { svg } from '../../ui/icon.js';
+import { openScherm } from '../../ui/scherm.js';
+import { VRAGEN, faseVan } from '../quiz/klok.js';
+import { genreNaam, genreOver } from '../quiz/genres.js';
+import {
+  MAX_FILMS, MIN_FILMS, botstMet, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenVoor
+} from './taken.js';
+import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
+import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
+import { genreKop, standKop, taakKop, tk, weekNaam } from './woorden.js';
+import { attr, foutRegel, foutVan, kopDeel, laadt, regel, tijdUitleg, zekerKnop } from './delen.js';
+import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
+import { prijsDeel } from './prijs-screen.js';
+
+// ---------- ook voor het overzicht ----------
+/** Waar een taak je heen brengt: rechtstreeks naar de films of de vragen, en anders naar de week. */
+const NAAR = { films: 'qb-films', vragen: 'qb-vragen' };
+export const taakNaar = taak => attr(NAAR[taak.wat] || 'qb-week', taak.q.id);
+/** Een taak, bovenaan een scherm. metKnop: false als je al bent waar het moet gebeuren. q = de week waar dit scherm over gaat: hoort de taak bij een andere
+ *  week, dan staat dat erbij. */
+export function taakDeel(taak, { q = taak.q, metKnop = true } = {}) {
+  const { kop, zin, knop } = taakKop(taak, nu(), heleWeek(taak.q.id));
+  const ander = taak.q === q ? '' : tk('ander', { genre: esc(genreOver(taak.q.genre)) });
+  return kopDeel({ kop, zin: [ander, zin].filter(Boolean).join(' '), knop: metKnop ? `<button class="btn pri" ${taakNaar(taak)}>${knop}</button>` : '' });
+}
+/** Wat er bij de aanmeldingen staat: vanaf wanneer het kan, hoeveel er nodig zijn, of dat het dicht is. */
+function mensenBij(q, minimum, t) {
+  if (t < q.openOp) return tk('rij.vanaf', { wanneer: totWanneer(q.openOp, t) });
+  if (t >= q.dichtOp) return tk('rij.dicht');
+  return tk(q.bezet < minimum ? 'rij.minstens' : 'rij.tot', { n: minimum, tot: totWanneer(q.dichtOp, t) });
+}
+/** Films, vragen en aanmeldingen van een week die nog moet beginnen. */
+export function klaarzetRegels(q, minimum) {
+  const t = nu(), bij = voor => (t < voor ? tk('rij.voor', { tot: totWanneer(voor, t) }) : tk('rij.laat'));
+  const rij = (wat, n, { nodig, max, voor }) => regel({
+    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.van', { n, max }), bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
+  });
+  return rij('films', q.films.length, { nodig: MIN_FILMS, max: MAX_FILMS, voor: q.filmsOp })
+    + rij('vragen', q.vragen, { nodig: VRAGEN, max: VRAGEN, voor: vragenVoor(q) })
+    + regel({ wat: tk('rij.mensen'), klaar: q.bezet >= minimum, waarde: q.bezet, bij: mensenBij(q, minimum, t), naar: q.bezet ? attr('qb-spelers', q.id) : '' });
+}
+
+// ---------- de week ----------
+function genreRegel(d, q) {
+  const mis = foutVan(d, 'genre'); if (!magGenre(q, nu())) return regel({ wat: tk('rij.genre'), klaar: true, waarde: genreKop(q) }) + mis;
+  const gekozen = d.genre ?? q.genre, lijst = (stand().beheer?.genres || [q.genre]).map(g => [g, genreNaam(g)]);
+  lijst.sort((a, b) => a[1].localeCompare(b[1], locale()));
+  const opties = lijst.map(([g, naam]) => `<option value="${esc(g)}"${g === gekozen ? ' selected' : ''}>${esc(hoofd(naam))}</option>`).join('');
+  const keuze = `<span class="qbkies"><select id="qb-genre" aria-label="${tk('rij.genre')}">${opties}</select>${svg('down', 2)}</span>`;
+  return regel({ wat: tk('rij.genre'), klaar: true, bij: tk('rij.tot', { tot: totWanneer(q.openOp, nu()) }), keuze }) + mis;
+}
+/** Afzeggen, of een week overslaan zolang niemand zich kon opgeven. */
+function afKnop(d, q, t) {
+  if (!magAfzeggen(q, t)) return '';
+  const af = t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen', tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0), t);
+  return zekerKnop(d, 'zekerAf', { act: 'qbAf', label: tk(`af.${af}.knop`), zeker: tk(`af.${af}.zeker`), uitleg: tk(`af.${af}.uitleg`, { tot }) });
+}
+/** Wanneer alles is, met verzetten en afzeggen. */
+function tijdenDeel(d, q) {
+  const t = nu(), alle = [
+    ['open', q.dichtOp, tk('tijden.van', { van: totWanneer(q.openOp, t), tot: klokTekst(q.dichtOp) })],
+    ['films', q.filmsOp, wanneer(q.filmsOp, t)], ['quiz', q.startOp, wanneer(q.startOp, t)], ['uitslag', q.uitslagOp, wanneer(q.uitslagOp, t)]
+  ];
+  const komt = alle.filter(([, ms]) => ms > t).map(([k, , waarde]) => regel({ wat: tk('tijden.' + k), waarde })).join('');
+  const verzet = magVerzetten(q, t) ? button({ label: tk('verzet.knop'), attrs: { 'data-qb-tijd': q.id } }) : '';
+  return `${sectieKop(tk('tijden.kop'))}${komt}<div class="acts">${verzet}${afKnop(d, q, t)}</div>${foutVan(d, 'zekerAf')}`;
+}
+/** Een week die niet doorgaat: waarom niet, en of dat nog anders kan. */
+function afDeel(d, q) {
+  const weg = terugWeg(q, nu(), stand().beheer?.minimum ?? 0), { kop, zin } = standKop(q, nu());
+  const naar = (label, naam) => button({ label, variant: 'pri', attrs: { [naam]: q.id } });
+  const knop = weg === 'door' ? button({ label: tk(d.bezig === 'door' ? 'bezig' : 'terug.door'), act: 'qbDoor', variant: 'pri' })
+    : weg === 'verzet' ? naar(tk('terug.verzet'), 'data-qb-tijd') : weg === 'vragen' ? naar(tk('doe.vragen.knop'), 'data-qb-vragen') : '';
+  const uitleg = weg === 'verzet' || weg === 'vragen' ? tk('terug.' + weg + 'Uitleg') : '';
+  return kopDeel({ kop, zin: [zin, uitleg].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
+}
+/** Venster 'quizWeek'. desc: {id, genre, tekst, alle, bezig, fout, …}. */
+export function drawQuizWeek(d) {
+  const q = weekVan(d.id), heel = heleWeek(d.id), { beheer, fout, mis } = stand(), waarom = mis.get(d.id) || fout;
+  if (!q) return openScherm({ titel: tk('titel') }, laadt(waarom), { smal: true });
+  const t = nu(), [taak] = takenVan(q, t, heel), fase = faseVan(q, t), voor = t < q.startOp, delen = [];
+  if (q.afgezegd) delen.push(afDeel(d, q));
+  else {
+    delen.push(taak ? taakDeel({ q, ...taak }, { metKnop: voor }) : kopDeel(standKop(q, t, heel)));
+    if (voor) delen.push(genreRegel(d, q), klaarzetRegels(q, beheer?.minimum ?? 0));
+    else if (!heel) delen.push(laadt(mis.get(d.id)));
+    else if (q.uitslag) delen.push(prijsDeel(d, heel), uitslagDeel(d, heel));
+    else if (fase !== 'bezig') delen.push(nakijkDeel(heel));
+    if (!q.uitslag) delen.push(tijdenDeel(d, q), tijdUitleg(t));
+  }
+  openScherm({ titel: genreKop(q), onder: datumTekst(q.startOp) }, foutRegel(heel || voor ? waarom : null) + delen.join(''), { smal: true });
+}
+
+// ---------- verzetten ----------
+/** Waarom dit moment niet kan. */
+function tijdMis(mis, q, startOp, alle, t) {
+  if (mis === 'leeg') return `<p class="small">${tk('verzet.leeg')}</p>`;
+  const week = mis === 'botst' ? weekNaam(botstMet(q, startOp, alle), t).toLowerCase() : '', tot = totWanneer(mis === 'dicht' ? q.dichtOp : q.filmsOp, t);
+  return `<p class="poort-fout" role="alert">${tk('verzet.mis.' + mis, { week, tot })}</p>`;
+}
+/** Wat er verandert als je dit moment kiest, of waarom het niet kan. */
+export function tijdUit(d) {
+  const q = weekVan(d.id), t = nu(), startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: t, weken: alle });
+  if (mis) return mis === 'zelfde' ? '' : tijdMis(mis, q, startOp, alle, t);
+  const { uitslagOp, sluitOp } = tijdenBij(q, startOp, alle), zelfdeDag = dagTekst(sluitOp, t) === dagTekst(uitslagOp, t);
+  const dicht = zelfdeDag ? tk('verzet.om', { k: klokTekst(sluitOp) }) : wanneer(sluitOp, t);
+  const merken = t >= q.startOp ? tk('verzet.opnieuw') : t >= q.openOp ? tk('verzet.merken') : '';
+  return `<p class="small">${tk('verzet.dan', { uitslag: wanneer(uitslagOp, t), dicht })} ${merken}</p>`;
+}
+/** Venster 'qbTijd'. desc: {id, dag, tijd, bezig, fout}. */
+export function drawTijd(d) {
+  const q = weekVan(d.id); if (!q) return;
+  const was = tk(nu() < q.startOp && !q.afgezegd ? 'verzet.nu' : 'verzet.was', { wanneer: wanneer(q.startOp, nu()) });
+  const veld = (id, soort, label, waarde) => `<div><label class="lab" for="${id}">${tk(label)}</label>
+    <input class="field" type="${soort}" id="${id}" value="${esc(waarde)}"></div>`;
+  openSheet(`<h3>${tk(q.afgezegd ? 'verzet.nieuw' : 'verzet.kop')}</h3><p class="small">${was}</p>
+    <div class="qbtijden">${veld('qb-dag', 'date', 'verzet.dag', d.dag)}${veld('qb-uur', 'time', 'verzet.tijd', d.tijd)}</div>
+    ${tijdUitleg(nu())}<div id="qb-tijduit">${tijdUit(d)}</div>${foutRegel(d.fout)}
+    <div class="acts">${button({ label: tk(d.bezig ? 'bezig' : d.zekerTijd ? 'verzet.zeker' : 'verzet.doe'), act: 'qbVerzet', variant: 'pri' })}</div>`);
+}
