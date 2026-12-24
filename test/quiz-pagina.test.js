@@ -42,7 +42,7 @@ test('waarom je je niet kunt opgeven, met de knop die helpt', () => {
   assert.deepEqual([st({ gezien: 31 }, {}, 31).regels, labels(st({ gezien: 31 }, {}, 31))], [['Je hebt 31 films gezien. Nog 19 en je kunt meedoen.', tot], ['Snel raten*', 'Importeer van Letterboxd']]);
   const naamloos = st({ profiel: false }); assert.deepEqual([naamloos.regels, naamloos.onder, naamloos.stoelen, labels(naamloos)], [['Kies eerst een gebruikersnaam. Die zien de andere deelnemers.'], [tot], null, ['Kies een naam*']]);
   assert.deepEqual([st({ geschorst: true }).regels, st({ beheerder: true }).regels], [['Je account is geschorst. Je kunt nu niet meedoen.'], ['Jij maakt de vragen, dus je kunt niet meedoen.']]);
-  assert.deepEqual(st({ weerVanaf: op(17, 13) }).regels, ['Je hebt de vorige quiz gewonnen. Vanaf zondag 17 januari kun je weer meedoen.']);
+  assert.deepEqual(st({ weerVanaf: op(17, 13) }).regels, ['Je hebt de vorige quiz gewonnen.', 'Vanaf zondag 17 januari kun je weer meedoen.']);
   const vol = st({}, { bezet: 250 }); assert.deepEqual([vol.kop, vol.regels, vol.herinner, labels(vol)], ['Alle stoelen zijn bezet', ['Zondag 17 januari om 13.00 kun je je opgeven voor de volgende.'], true, []]);
   assert.equal(kijk({ quiz: quiz({ bezet: 250 }) }, op(10, 14)).k.regel, 'Alle stoelen zijn bezet');
   const uit = kijk({ quiz: quiz({ uitgesloten: 'Je had twee accounts.' }) }, op(12, 14)); assert.deepEqual([uit.p.stand.kop, uit.p.stand.regels, uit.p.stand.reden], ['Je doet niet meer mee aan deze quiz', ['Je had twee accounts.'], true]);
@@ -96,6 +96,8 @@ test('de uitslag: je plek, je hebt gewonnen, of je speelde niet; en na sluiten b
 test('je doet niet mee: de kaart gaat over de volgende week, en op de pagina staat wat er met deze is', () => {
   const x = (nu, q, extra) => kijk({ quiz: quiz(q), ...extra }, nu), w = x(op(12, 9));
   assert.deepEqual([w.p.naam, w.p.stand.regels, w.p.ook, w.k.naam, w.k.regel, w.p.stand.herinner], ['Filmquiz: horror', ['Opgeven kan zondag om 13.00.'], 'Voor de quiz van morgen kun je je niet meer opgeven.', 'Filmquiz: horror', 'Opgeven kan zondag om 13.00.', true]);
+  assert.deepEqual(w.p.week.map(r => [r.dag.replace('.', ''), r.voluit]), [['Zo 17 jan', 'Zondag'], ['Ma 18 jan', 'Maandag'], ['Wo 20 jan', 'Woensdag 20 januari'], ['Do 21 jan', 'Donderdag 21 januari']], 'anders lees je: deze woensdag');
+  assert.deepEqual(x(op(15, 9)).p.week.map(r => r.dag), ['Zondag', 'Maandag', 'Woensdag', 'Donderdag'], 'vanaf vrijdag is het gewoon komende woensdag');
   assert.equal(x(op(13, 21)).p.ook, ''); assert.equal(x(op(11, 9), { afgezegd: 'te-weinig' }).p.ook, 'Deze week gaat de quiz niet door. Er waren te weinig aanmeldingen.');
   assert.deepEqual(x(op(12, 9), {}, { mij: mij({ gezien: 12 }) }).p.stand.knoppen.length, 0, 'hier staan er wel 312');
   const te = kijk({ quiz: quiz(), mij: mij({ gezien: 12 }) }, op(12, 9), 12).p.stand; assert.deepEqual(te.regels, ['Je hebt 12 films gezien. Nog 38 en je kunt meedoen.', 'Opgeven kan zondag om 13.00.'], 'dat staat er de hele week');

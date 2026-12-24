@@ -1,23 +1,24 @@
-/* De uitslag van de filmquiz: de cijfers van de Top 10 op Start. Elke plek heeft een vaste maat, zodat het nooit verspringt; een lange naam krijgt puntjes. */
-.qlijst { --kol: min(76px, 19.5vw); margin: 0; padding: 0; list-style: none; }
-.qlijst li { --hoog: 36px; --naam: 1.375rem; --punt: var(--tekst-lg); position: relative; display: grid; grid-template-columns: var(--kol) minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; } .qlijst li + li { margin-top: 20px; }
+/* De uitslag van de filmquiz: de cijfers van de Top 10 op Start. Elke plek heeft een vaste maat, zodat het nooit verspringt; een lange naam krijgt puntjes. Op een
+   smalle telefoon met grote letters groeien ze niet verder dan de breedte toelaat: de winnaar blijft de grootste, en van een naam blijft genoeg over */
+.qlijst { --kol: min(76px, 34vw - 57px); margin: 0; padding: 0; list-style: none; }
+.qlijst li { --hoog: min(36px, 9.6vw); --naam: min(1.375rem, 6.6vw); --punt: min(var(--tekst-lg), 5.6vw); position: relative; display: grid; grid-template-columns: var(--kol) minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; } .qlijst li + li { margin-top: 20px; }
 .qlijst i { color: var(--rang-1); font-weight: 600; font-style: normal; font-size: calc(var(--hoog) / .729); line-height: .729; }
-.qlijst b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; }
+.qlijst b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; } .qlijst .qweg { color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--naam), 1.25rem, 5.4vw); }
 .qlijst em { font-weight: 500; font-style: normal; font-size: var(--punt); line-height: 1; font-variant-numeric: tabular-nums; }
-.qlijst:not(.rustig) li:nth-child(1) { --hoog: min(104px, 26.7vw); --naam: min(2.625rem, 10.8vw); --punt: var(--tekst-xl); } .qlijst:not(.rustig) li:nth-child(2) { --hoog: 58px; --naam: 1.75rem; } .qlijst:not(.rustig) li:nth-child(3) { --hoog: 47px; --naam: 1.5rem; }
+.qlijst:not(.rustig) li:nth-child(1) { --hoog: min(104px, 26.7vw); --naam: min(2.625rem, 10.8vw); --punt: min(var(--tekst-xl), 6.4vw); } .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(58px, 15vw); --naam: min(1.75rem, 8vw); } .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(47px, 12.2vw); --naam: min(1.5rem, 7.2vw); }
 .qlijst .jij, .qlijst .jij i { color: var(--kleur-jij); }
 .qlijst:not(.rustig) + p { margin-top: 28px; color: var(--kleur-tekst-zacht); } .qlijst ~ .btn { margin-top: 12px; }
 .qpag.lijst > [data-deel="doek"] { padding-top: 26px; }
 
 /* Jouw plek, groot en geel */
 .qstand .qplek { display: flex; align-items: baseline; align-items: last baseline; gap: 14px; margin: 40px 0 0; line-height: 1.3; } .qplek b { flex: none; color: var(--kleur-jij); font-weight: 600; font-size: 56px; line-height: .729; }
-.qstand .geen { font-weight: 600; font-size: var(--tekst-xl); } .qstand .qplek + p { margin-top: 20px; color: var(--kleur-tekst-zacht); }
+.qstand .geen { font-weight: 600; font-size: var(--tekst-xl); } .qstand .qplek + p { margin-top: 20px; color: var(--kleur-tekst-zacht); text-wrap: balance; }
 
 /* Je hebt gewonnen: het hele doek in jouw kleur, en dat licht valt op de muur */
 .qpag .qdoek.qwinst { background: var(--kleur-jij); } .qpag .qwinst h2 { font-size: min(2.25rem, 9.2vw); line-height: 1.08; }
 .qpag.winst { background: radial-gradient(ellipse 92% 330px at 50% var(--qlicht, 130px), var(--zaal-goud-dicht), var(--waas-0)); }
-/* Je won eerder, en je kunt alweer meedoen: klein, boven de gewone pagina */
-.qpag > [data-deel="prijs"] { padding: 22px 0 4px; } .qpag:has(> [data-deel="prijs"]:not([hidden])) { --qlicht: 270px; } .qprijs h2 { color: var(--kleur-jij); } .qprijs p { margin-top: 2px; } .qprijs .btn { margin-top: 12px; }
+/* Je won eerder, en je kunt alweer meedoen: een eigen band boven de zaal */
+.qpag > [data-deel="prijs"] { margin: 0 calc(-1 * var(--zij)); padding: 20px var(--zij); border-bottom: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); } .qpag:has(> [data-deel="prijs"]:not([hidden])) { --qlicht: 290px; } .qprijs h2 { color: var(--kleur-jij); } .qprijs p { margin-top: 2px; text-wrap: balance; } .qprijs .btn { margin-top: 12px; }
 
 /* De vorige quiz: dezelfde lijst, maar rustig */
 .qlijst.rustig { margin-top: 12px; } .qlijst.rustig li { --hoog: 13px; --naam: var(--tekst-base); --punt: var(--tekst-base); grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 40px; align-content: center; } .qlijst.rustig li + li { margin-top: 0; border-top: 1px solid var(--kleur-lijn); }
