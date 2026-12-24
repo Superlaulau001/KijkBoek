@@ -41,10 +41,12 @@ language sql stable set search_path = '' as $$ select (pg_catalog.now() at time 
 create function intern.quiz_eind_van_dag(dag date) returns timestamptz
 language sql stable set search_path = '' as $$ select (dag + time '23:59') at time zone 'Europe/Amsterdam' $$;
 
+-- 'voorbij': de tijd is om, de kaartjes gaan naar een ander, of de winnaar is uitgesloten of geschorst (tot dat weer is teruggedraaid).
 create function intern.quiz_prijs_stand(p intern.quiz_prijzen) returns text
 language sql stable set search_path = '' as $$
   select case when p.gestuurd_op is not null then 'gestuurd'
-              when p.vervallen_op is not null then 'voorbij'
+              when p.vervallen_op is not null or intern.is_geschorst(p.winnaar)
+                or exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = p.quiz_id and d.user_id = p.winnaar and d.uitgesloten_op is not null) then 'voorbij'
               when p.ingevuld_op is not null then 'ingevuld'
               when pg_catalog.now() > p.tot then 'voorbij'
               else 'invullen' end
@@ -64,14 +66,31 @@ language sql stable security definer set search_path = '' as $$
   select d.user_id, d.punten, d.goed, (pg_catalog.row_number() over (order by d.plek))::int
   from intern.quiz_deelnemers d where d.quiz_id = quiz and d.plek is not null and d.uitgesloten_op is null
 $$;
+-- Wie krijgt de kaartjes als ze worden doorgegeven? De hoogste met punten die ze nog niet had.
+create function intern.quiz_volgende(quiz uuid) returns table (user_id uuid, plek int)
+language sql stable security definer set search_path = '' as $$
+  select u.user_id, u.plek from intern.quiz_uitslag(quiz) u
+  where u.punten > 0 and not intern.is_geschorst(u.user_id)
+    and not exists (select 1 from intern.quiz_prijzen x where x.quiz_id = quiz and x.winnaar = u.user_id)
+  order by u.plek limit 1
+$$;
+-- Heeft niemand de kaartjes, terwijl iemand ze nog kan krijgen? Dan verwijderde de winnaar zijn account.
+create function intern.quiz_prijs_vrij(q intern.quizzen) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select q.kaartjes and q.uitslag_gemaakt_op is not null and q.verstuurd_op is null
+    and not exists (select 1 from intern.quiz_prijzen p where p.quiz_id = q.id and p.vervallen_op is null)
+    and exists (select 1 from intern.quiz_volgende(q.id))
+$$;
 
--- Eén mail klaarzetten, tenzij precies dezelfde al klaarstaat. wie leeg = de beheerder.
+-- Eén mail klaarzetten, tenzij precies dezelfde nog weg moet. wie leeg = de beheerder. Een mail die na acht pogingen of drie dagen nog hier ligt, telt
+-- niet mee: anders zou die elke volgende tegenhouden.
 create function intern.quiz_mail(soort text, quiz uuid, wie uuid default null) returns void
 language sql security definer set search_path = '' as $$
   insert into intern.quiz_mails (soort, quiz_id, user_id)
   select quiz_mail.soort, quiz, wie
   where not exists (select 1 from intern.quiz_mails m
-                    where m.soort = quiz_mail.soort and m.quiz_id = quiz and m.user_id is not distinct from wie and m.gemaild_at is null)
+                    where m.soort = quiz_mail.soort and m.quiz_id = quiz and m.user_id is not distinct from wie
+                      and m.gemaild_at is null and m.pogingen < 8 and m.created_at > pg_catalog.now() - interval '3 days')
 $$;
 
 -- Deze speler krijgt de kaartjes: een gesprek met Fillem, het bericht en de mail.
@@ -110,7 +129,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   wie uuid := auth.uid();
   p intern.quiz_prijzen;
-  bios text := pg_catalog.regexp_replace(pg_catalog.btrim(coalesce(bioscoop, '')), '\s+', ' ', 'g');
+  bios text := pg_catalog.btrim(pg_catalog.regexp_replace(coalesce(bioscoop, ''), '\s+', ' ', 'g'));
 begin
   if wie is null then raise exception 'Niet ingelogd' using errcode = '42501'; end if;
   select * into p from intern.quiz_prijzen x where x.id = prijs and x.winnaar = wie for no key update;
@@ -128,6 +147,7 @@ end $$;
 
 -- ---------- voor de beheerder ----------
 -- Een bericht van Fillem in het gesprek met de winnaar. Met plaatjes erbij zijn het de kaartjes; die staan dan al in de bak, in de map van deze prijs.
+-- beelden is steeds alles wat de winnaar mag openen. Stuur je er later een bij, geef de vorige dan ook mee; laat je er een weg, dan is die niet meer te zien.
 create function intern.quiz_stuur(prijs uuid, tekst text, beelden text[] default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -140,6 +160,12 @@ begin
   if not found or p.gesprek_id is null then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
   if t is null and n = 0 then raise exception 'leeg' using errcode = 'P0001'; end if;
   if pg_catalog.char_length(t) > 2000 then raise exception 'te-lang' using errcode = 'P0001'; end if;
+  if n > 0 then t := coalesce(t, 'Hier zijn je kaartjes. Veel plezier bij de film!'); end if;
+  -- precies hetzelfde als het laatste bericht: twee keer getikt, of het antwoord van de server kwam niet aan
+  if (n = 0 or p.beelden = quiz_stuur.beelden) and (select b.afzender is null and b.tekst = t and (b.kaart is not distinct from 'kaartjes') = (n > 0)
+      from intern.berichten b where b.gesprek_id = p.gesprek_id order by b.volgnr desc limit 1) then
+    return intern.quiz_beheer_week(p.quiz_id);
+  end if;
   if n = 0 then
     perform intern.fillem_stuurt(p.gesprek_id, t);
   else
@@ -150,13 +176,15 @@ begin
       raise exception 'ongeldig' using errcode = 'P0001';
     end if;
     update intern.quiz_prijzen x set beelden = quiz_stuur.beelden, gestuurd_op = pg_catalog.now() where x.id = p.id;
-    perform intern.fillem_stuurt(p.gesprek_id, coalesce(t, 'Hier zijn je kaartjes. Veel plezier bij de film!'), 'kaartjes');
+    update intern.quizzen x set verstuurd_op = pg_catalog.now() where x.id = p.quiz_id;
+    perform intern.fillem_stuurt(p.gesprek_id, t, 'kaartjes');
     perform intern.quiz_mail('kaartjes', p.quiz_id, p.winnaar);
   end if;
   return intern.quiz_beheer_week(p.quiz_id);
 end $$;
 
--- Het kaartje mag opnieuw ingevuld worden, bijvoorbeeld omdat de film daar niet draait. Wat er stond, blijft staan. Er is minstens drie dagen de tijd.
+-- Het kaartje mag (opnieuw) ingevuld worden: de film draait daar niet, of de winnaar was te laat. Wat er stond, blijft staan. Er is minstens drie dagen
+-- de tijd. De winnaar krijgt een mail als het kaartje bij de volgende ronde van quiz_herinner nog leeg is.
 create function intern.quiz_heropen(prijs uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -164,11 +192,12 @@ declare
 begin
   perform intern.moet_appbeheerder_zijn();
   update intern.quiz_prijzen x set ingevuld_op = null, tot = greatest(x.tot, intern.quiz_eind_van_dag(intern.quiz_vandaag() + 3))
-  where x.id = prijs and x.ingevuld_op is not null and x.gestuurd_op is null and x.vervallen_op is null returning * into p;
+  where x.id = prijs and (x.ingevuld_op is not null or pg_catalog.now() > x.tot) and x.gestuurd_op is null and x.vervallen_op is null returning * into p;
   if not found then
     if exists (select 1 from intern.quiz_prijzen x where x.id = prijs) then raise exception 'te-laat' using errcode = 'P0001'; end if;
     raise exception 'niet-gevonden' using errcode = 'P0001';
   end if;
+  delete from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.user_id = p.winnaar and m.soort = 'herinnering';   -- dan komt er een nieuwe
   return intern.quiz_beheer_week(p.quiz_id);
 end $$;
 
@@ -193,11 +222,9 @@ begin
       and not exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = quiz and d.user_id = p.winnaar and d.uitgesloten_op is not null);
     if stil and (p.ingevuld_op is not null or pg_catalog.now() <= p.tot) then raise exception 'te-vroeg' using errcode = 'P0001'; end if;
   end if;
-  select u.user_id, u.plek into volgende, plaats from intern.quiz_uitslag(quiz) u
-  where u.punten > 0 and not intern.is_geschorst(u.user_id)
-    and not exists (select 1 from intern.quiz_prijzen x where x.quiz_id = quiz and x.winnaar = u.user_id)
-  order by u.plek limit 1;
-  if volgende is null then raise exception 'niemand' using errcode = 'P0001'; end if;
+  if q.verstuurd_op is not null then raise exception 'te-laat' using errcode = 'P0001'; end if;   -- en daarna verwijderde de winnaar zijn account
+  select v.user_id, v.plek into volgende, plaats from intern.quiz_volgende(quiz) v;
+  if volgende is null or not q.kaartjes then raise exception 'niemand' using errcode = 'P0001'; end if;
   if p.id is not null then
     update intern.quiz_prijzen x set vervallen_op = pg_catalog.now() where x.id = p.id;
     if stil and p.gesprek_id is not null then
@@ -205,7 +232,8 @@ begin
     end if;
   end if;
   perform intern.quiz_geef_prijs(quiz, volgende, plaats);
-  update intern.quizzen x set winnaar = volgende where x.id = quiz and x.winnaar is null;   -- was de winnaar uitgesloten of weg, dan is dit de winnaar
+  -- was nummer 1 uitgesloten of weg, dan is dit de winnaar; wie als nummer 2 invalt, slaat de week erna niet over
+  update intern.quizzen x set winnaar = volgende where x.id = quiz and x.winnaar is null and plaats = 1;
   return intern.quiz_beheer_week(quiz);
 end $$;
 
@@ -216,38 +244,41 @@ language plpgsql security definer set search_path = '' as $$
 declare
   nu timestamptz := pg_catalog.now();
 begin
-  -- aan de beheerder: de films ontbreken (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00)
+  -- aan de beheerder: de films ontbreken (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00). Na verzetten nog eens.
   insert into intern.quiz_mails (soort, quiz_id)
   select 'films', q.id from intern.quizzen q
   where q.afgezegd_op is null and q.films = '{}' and nu >= q.films_op - interval '4 hours' and nu < q.start_op
-    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'films');
+    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'films' and m.created_at >= q.films_op - interval '4 hours');
   insert into intern.quiz_mails (soort, quiz_id)
   select 'vragen', q.id from intern.quizzen q
   where q.afgezegd_op is null and nu >= q.start_op - interval '12 hours' and nu < q.start_op - interval '1 hour'
     and (select count(*) from intern.quiz_vragen v where v.quiz_id = q.id) < intern.quiz_aantal()
-    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'vragen');
-  -- aan de winnaar, na drie dagen
+    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'vragen' and m.created_at >= q.start_op - interval '12 hours');
+  -- aan de winnaar: na drie dagen, of zodra het kaartje opnieuw is opengezet (dan staat er al een film)
   insert into intern.quiz_mails (soort, quiz_id, user_id)
   select 'herinnering', p.quiz_id, p.winnaar from intern.quiz_prijzen p
-  where p.vervallen_op is null and p.ingevuld_op is null and p.gestuurd_op is null and p.created_at < nu - interval '3 days' and nu < p.tot
+  where intern.quiz_prijs_stand(p) = 'invullen' and (p.created_at < nu - interval '3 days' or p.film_id is not null)
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'herinnering' and m.user_id = p.winnaar);
-  -- aan de beheerder: de winnaar reageerde niet, of de gekozen dag komt eraan en de kaartjes zijn nog niet verstuurd
+  -- aan de beheerder: de winnaar reageerde niet of heeft geen account meer, of de gekozen dag komt eraan en de kaartjes zijn nog niet verstuurd
   insert into intern.quiz_mails (soort, quiz_id)
   select 'geen-reactie', p.quiz_id from intern.quiz_prijzen p
   where p.vervallen_op is null and p.ingevuld_op is null and p.gestuurd_op is null and nu > p.tot
-    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'geen-reactie' and m.created_at > p.created_at);
+    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'geen-reactie' and m.created_at > p.tot);
+  insert into intern.quiz_mails (soort, quiz_id)
+  select 'geen-reactie', q.id from intern.quizzen q
+  where intern.quiz_prijs_vrij(q) and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'geen-reactie');
   insert into intern.quiz_mails (soort, quiz_id)
   select 'kopen', p.quiz_id from intern.quiz_prijzen p
-  where p.vervallen_op is null and p.ingevuld_op is not null and p.gestuurd_op is null and intern.quiz_vandaag() >= p.dag - 2 and intern.quiz_vandaag() <= p.dag
+  where intern.quiz_prijs_stand(p) = 'ingevuld' and intern.quiz_vandaag() >= p.dag - 2 and intern.quiz_vandaag() <= p.dag
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'kopen' and m.created_at > p.ingevuld_op);
 end $$;
 
--- Wat er nu de deur uit mag. Na drie dagen of acht pogingen is het geen nieuws meer.
+-- Wat er nu de deur uit mag. Lukt het niet, dan nog zeven keer om de 10 minuten en daarna elke twee uur. Na drie dagen is het geen nieuws meer.
 create function intern.quiz_mail_te_doen() returns setof uuid
 language sql stable security definer set search_path = '' as $$
   select m.id from intern.quiz_mails m
-  where m.gemaild_at is null and m.pogingen < 8 and m.created_at > pg_catalog.now() - interval '3 days'
-    and (m.bezig_at is null or m.bezig_at < pg_catalog.now() - interval '10 minutes')
+  where m.gemaild_at is null and m.created_at > pg_catalog.now() - interval '3 days'
+    and (m.bezig_at is null or m.bezig_at < pg_catalog.now() - case when m.pogingen < 8 then interval '10 minutes' else interval '2 hours' end)
 $$;
 -- → [{id, soort, voor: 'beheerder' of 'speler', aan (alleen bij een speler), genre, start_op, aanmeldingen, tot, dag}]
 create function intern.quiz_mail_claim() returns jsonb
@@ -327,7 +358,8 @@ language sql stable security invoker set search_path = '' as $$ select * from in
 
 -- ---------- rechten ----------
 revoke execute on function intern.mag_kaartje_zien(text), intern.moet_appbeheerder_zijn(), intern.quiz_vandaag(), intern.quiz_eind_van_dag(date),
-  intern.quiz_prijs_stand(intern.quiz_prijzen), intern.quiz_prijs_vorm(intern.quiz_prijzen), intern.quiz_uitslag(uuid), intern.quiz_mail(text, uuid, uuid), intern.quiz_geef_prijs(uuid, uuid, int),
+  intern.quiz_prijs_stand(intern.quiz_prijzen), intern.quiz_prijs_vorm(intern.quiz_prijzen), intern.quiz_uitslag(uuid), intern.quiz_volgende(uuid),
+  intern.quiz_prijs_vrij(intern.quizzen), intern.quiz_mail(text, uuid, uuid), intern.quiz_geef_prijs(uuid, uuid, int),
   intern.quiz_prijs(uuid), intern.quiz_kaartje(uuid, bigint, text, date, text, bigint), intern.quiz_stuur(uuid, text, text[]), intern.quiz_heropen(uuid),
   intern.quiz_doorgeven(uuid), intern.quiz_herinner(), intern.quiz_mail_te_doen(), intern.quiz_mail_claim(), intern.quiz_mail_klaar(uuid[]), intern.quiz_mail_bel(),
   intern.kaartjes_weg_lijst() from public, anon, authenticated, service_role;

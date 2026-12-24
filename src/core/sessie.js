@@ -281,11 +281,11 @@ async function kijkVerwijderd() {
 export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
   if (!zekerOffline()) await binnenTijd(store.syncNu(), wacht);
   const info = sb ? await sb.accountInfo() : null;
-  // je profiel, vrienden, blokkades, eigen berichten, groepen, meldingen en wat de moderatie over je bewaart (fase 2): leeg als je
+  // je profiel, vrienden, blokkades, eigen berichten, groepen, meldingen, wat de moderatie over je bewaart en de filmquiz (fase 2): leeg als je
   // niets hebt; lukt ophalen niet, dan is de download niet volledig (maar hij gaat wel door)
   const sociaal = sb ? await mijnSocialeGegevens({ client: sb.geefClient(), foutSoort: sb.foutSoort }) : { ok: true, profiel: null };
   const volledig = !!info && !sociaal.fout && !store.status().nietVerstuurd;
   return { ...store.exportAll(), account: info || ingelogd(), profiel: sociaal.profiel ?? null,
     vrienden: sociaal.vrienden ?? [], geblokkeerd: sociaal.geblokkeerd ?? [], berichten: sociaal.berichten ?? [],
-    meldingen: sociaal.meldingen ?? [], moderatie: sociaal.moderatie ?? null, groepen: sociaal.groepen ?? [], volledig };
+    meldingen: sociaal.meldingen ?? [], moderatie: sociaal.moderatie ?? null, groepen: sociaal.groepen ?? [], filmquiz: sociaal.quiz ?? null, volledig };
 }

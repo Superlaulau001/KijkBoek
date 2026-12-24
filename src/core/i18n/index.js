@@ -48,6 +48,11 @@ function intl(soort, opt = {}) {
 export const fmtDatum = (ms, opt) => intl('DateTimeFormat', opt).format(ms);
 /** Meervoudsvorm van n in de huidige taal: 'one', 'other', ... */
 export const pluralOf = n => intl('PluralRules').select(Number(n));
+/** Een getal met puntjes: '1.486' (1,486). */
+export const fmtGetal = n => intl('NumberFormat').format(n);
+const RANG = { one: 'st', two: 'nd', few: 'rd' };   // welke uitgang het Engels wil; in het Nederlands is het altijd 'e'
+/** Een plek in een uitslag: '23e' (23rd). */
+export const fmtPlek = n => t('rang.' + (RANG[intl('PluralRules', { type: 'ordinal' }).select(n)] || 'th'), { n: fmtGetal(n) });
 
 // Vaste namen die elke tekst mag gebruiken zonder ze mee te geven: {app} en {maatje}. Meegegeven vars gaan voor.
 const VAST = { app: APP_NAME, maatje: MAATJE_NAAM };

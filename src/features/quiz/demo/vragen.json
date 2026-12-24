@@ -1,6 +1,7 @@
 {
   "uitleg": "De vragen van de voorbeeldquiz, uit algemene filmkennis. Het eerste antwoord is steeds het goede: demo/bron.js zet ze in een andere volgorde. In het echt staan de vragen alleen op de server.",
   "films": [603, 157336, 27205, 78, 348, 329865, 105, 601],
+  "vraagFilms": [603, 105, 601, 157336, 27205, 348, 329865, 105, 157336, 78, 27205, 78, 348, 329865, 603],
   "nl": [
     ["Welke kleur heeft de pil die Neo slikt in The Matrix?", "Rood", "Blauw", "Groen", "Wit"],
     ["Van welk merk is de tijdmachine in Back to the Future?", "DeLorean", "Cadillac", "Chevrolet", "Ford"],

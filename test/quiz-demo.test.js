@@ -21,6 +21,7 @@ beforeEach(() => { setSetting('taal', 'nl'); D.vergeet(); V.vergeet() }); afterE
 
 test('de vragen passen in de vorm van het echte: 15 stuks, kort genoeg, vier verschillende antwoorden, in twee talen', () => {
   assert.deepEqual([VRAGEN.nl.length, VRAGEN.en.length, OEFEN.nl.length, OEFEN.en.length], [15, 15, 3, 3]);
+  assert.deepEqual([VRAGEN.vraagFilms.length, OEFEN.vraagFilms.length, VRAGEN.vraagFilms.filter(id => !VRAGEN.films.includes(id))], [15, 3, []], 'elke vraag gaat over een film van die week');
   for (const [vraag, ...a] of [VRAGEN.nl, VRAGEN.en, OEFEN.nl, OEFEN.en].flat()) { assert.ok(vraag.length <= 120 && a.length === 4 && a.every(x => x.length <= 40), vraag); assert.equal(new Set(a).size, 4) }
 });
 test('de week: altijd op de juiste dagen, ook over het nieuwe jaar en de zomertijd heen', () => {

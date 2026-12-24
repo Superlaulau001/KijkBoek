@@ -46,11 +46,11 @@ Open nu `https://test.fillem.nl`. Er is nog geen app, dus zie je een foutmelding
 | Build command | `npm run website` |
 | Deploy command | `npx wrangler deploy` |
 
-**Kun je de branch hier niet kiezen, stop dan en vraag het.** Op `main` staat nog een oude versie van de app, en die mag niet online.
+**Zet Enable Preview builds hier al uit.** De branch kun je op deze pagina niet kiezen (gezien op 24 december 2026): de eerste bouw pakt `main`, een oude versie van de app, en die mag niet online. Klik dus na **Deploy** meteen op **Cancel build**. Zet daarna bij **Settings → Build** de branch op `fase1`, en push iets.
 
-Zet daarna bij **Settings → Build → Branch control** het vinkje bij **Enable Preview Builds** uit.
+`npm run website` draait eerst alle tests en regels, en bouwt dan de app met Fillem's Cinema erbij (`tools/website.mjs`). Gaat er iets mis, dan komt de nieuwe versie er niet op.
 
-`npm run website` draait eerst alle tests en regels, en bouwt dan de app. Gaat er iets mis, dan komt de nieuwe versie er niet op.
+**Let op: 'Retry build' bouwt altijd de branch van die oude bouw**, ook als je de branch daarna verandert. Koos je eerst per ongeluk `main`, verander dan de branch bij **Settings → Build** en push iets naar `fase1`. Kijk na het bewaren of alles er echt staat: verander je de naam tegelijk met de rest, dan bewaart Cloudflare alleen de naam (gezien op 24 december 2026).
 
 **Controleer meteen het slot:** open `https://test.fillem.nl` in een privévenster. Je moet het inlogscherm van Cloudflare zien, niet de app. Zie je de app wel, zet hem dan uit met **Settings → Domains & Routes** en vraag het.
 
@@ -62,16 +62,16 @@ Nog een keer **Create application → GitHub**, met dezelfde repository:
 | --- | --- |
 | Naam | `fillem` |
 | Git branch | `fase1` |
-| Root directory | `website/komt-eraan` |
+| Root directory (onder **Advanced settings**, heet daar **Path**) | `website/komt-eraan` |
 | Build command | leeg laten |
 | Deploy command | `npx wrangler deploy` |
 
-Ook hier **Enable Preview Builds** uit.
+Ook hier **Enable Preview builds** uit, de eerste bouw stoppen en de branch op `fase1` zetten.
 
 ## 6. www
 
 1. **DNS → Records → Add record:** type `AAAA`, naam `www`, adres `100::`, met het oranje wolkje aan. Dat adres bestaat niet echt; het zorgt er alleen voor dat Cloudflare het verzoek krijgt.
-2. **Rules → Overview → Create rule → Redirect Rule.** Kies **Wildcard pattern**, met **Request URL** `https://www.*`, **Target URL** `https://${1}`, **Status code** `301`, en **Preserve query string** aan. Dan **Deploy**.
+2. **Rules → Overview → Create rule → Redirect Rule.** Kies **Wildcard pattern**, met **Request URL** `http*://www.fillem.nl/*`, **Target URL** `https://fillem.nl/${2}`, **Status code** `301`, en **Preserve query string** aan. Dan **Deploy**. Cloudflare waarschuwt dat de regel misschien niet werkt; kies **Ignore and deploy rule anyway**. (Met `https://www.*` krijgt wie `http://www.fillem.nl` intikt een foutmelding.)
 
 ## 7. Nakijken
 
@@ -87,7 +87,7 @@ Ook hier **Enable Preview Builds** uit.
 
 - **Bijwerken gaat vanzelf:** elke push naar `fase1` zet een nieuwe testversie klaar. In de app zie je dan 'Er is een nieuwe versie'.
 - **Is het slot na een maand verlopen**, dan merkt de testversie dat zelf en laat hij het slot weer zien. Je films blijven staan.
-- **Gratis:** 3.000 minuten bouwen per maand en 20.000 bestanden per site. We gebruiken er ongeveer zeventig.
+- **Gratis:** 3.000 minuten bouwen per maand en 20.000 bestanden per site. We gebruiken er ongeveer tweehonderd.
 
 ## De lancering (stap 7, later)
 

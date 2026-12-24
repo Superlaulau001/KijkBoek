@@ -34,7 +34,7 @@ test('regels voor de host: dezelfde beveiliging als in de app, en niet in een ka
 });
 
 test('pagina\'s zonder script erin: dat laten de beveiligingsregels niet toe', () => {
-  for (const p of ['public/privacy.html', 'public/voorwaarden.html']) assert.doesNotMatch(lees(p), /<script(?![^>]*src=)|\son[a-z]+="/, p);
+  for (const p of ['public/privacy.html', 'public/voorwaarden.html', 'public/spelregels.html']) assert.doesNotMatch(lees(p), /<script(?![^>]*src=)|\son[a-z]+="/, p);
   assert.doesNotMatch(lees(PAGINA + 'index.html'), /<script|<style|\sstyle=|\son[a-z]+="/);
 });
 

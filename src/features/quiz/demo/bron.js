@@ -9,7 +9,7 @@ import { LEDEN_MAX } from '../../groepen/logic.js';
 import { haalGesprekWeg, persoon, zetGesprek } from '../../vrienden/demo/bron.js';
 import { FILLEM, JIJ, ikPersoon } from '../../vrienden/ik.js';
 import { eindVan, volgendeWissel } from '../klok.js';
-import { hussel, maakLokaal } from '../lokaal.js';
+import { husselAlles, maakLokaal } from '../lokaal.js';
 import { ANDEREN, MOMENTEN, SPEELDEN, TOP, WINST, uitslagVan, weekNa } from './week.js';
 import { tekenKaartje } from './kaartje.js';
 
@@ -23,7 +23,7 @@ const meld = () => luisteraars.forEach(f => f());
 
 function begin() {
   const weken = [0, 1, 2, 3, 4].map(n => weekNa(n)), q = weken[0], s = { verschil: MOMENTEN[0](q) - Date.now(), q, weken, mee: false, akkoord: false, gewonnen: false, prijs: null };
-  s.spel = maakLokaal({ quiz: q, vragen: VRAGEN[lang()].map(v => hussel(v)), nu: () => Date.now() + s.verschil });
+  s.spel = maakLokaal({ quiz: q, vragen: husselAlles(VRAGEN, lang()), nu: () => Date.now() + s.verschil });
   return s;
 }
 const geheugen = () => (st ??= begin());

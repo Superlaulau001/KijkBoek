@@ -24,7 +24,7 @@ export const NIET = {
   'public.tmdb_teller': 'teller van vandaag',
   'intern.verzoek_teller': 'teller van vandaag',
   'intern.groep_teller': 'teller van vandaag',
-  'intern.instellingen': 'het adres van dit project: een nieuw project zou anders het oude bellen (het terugzetscript vult het nieuwe in)',
+  'intern.instellingen': 'het adres van dit project: een nieuw project zou anders het oude bellen (het terugzetscript vult het nieuwe in). Ook of de filmquiz aan staat: op een nieuw project begint die uit',
   'intern.mail_stand': 'waarover dit project al mailde: een nieuw project zou anders denken dat de mail van deze maand al weg is',
   'intern.backups': 'de lijst van gemaakte kopieën hoort bij het project zelf'
 };

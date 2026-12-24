@@ -11,7 +11,8 @@ import { gekozenOndertitel, kiesManier, midden, minutenOver, ondertitels, spoorS
 import { TESTFILM } from '../src/features/bioscoopavond/testfilm.js';
 import { MENU, paginaHtml } from '../src/features/bioscoopavond/screen.js';
 import { maakSpeler, volScherm } from '../src/features/bioscoopavond/speler.js';
-import { csp, filmCsp } from '../tools/pwa-plugin.js';
+import { CINEMA_MAP, csp, filmCsp, hostRegels } from '../tools/pwa-plugin.js';
+import { metCinema } from '../tools/website.mjs';
 
 const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const [nl, en] = ['nl', 'en'].map(taal => JSON.parse(lees(`src/features/bioscoopavond/${taal}.json`)));
@@ -79,9 +80,22 @@ test('de proefpagina: eigen beveiligingsregels, niet te vinden via Google, en al
   for (const [, pad] of html.matchAll(/(?:href|src)="([^"]*)"/g)) assert.ok(pad.startsWith('/'), pad);
 });
 
-test('de knop in het menu: in een build pas met de vlag, anders gaat hij nergens heen', () => {
-  assert.equal(zaalOpen(), false); flags.bioscoopavond = true; assert.equal(zaalOpen(), true); flags.bioscoopavond = false;
+test('de knop in het menu: alleen als de pagina in de build zit, anders gaat hij nergens heen', () => {
+  assert.equal(flags.bioscoopavond, true); assert.equal(zaalOpen(), false, 'de iOS-app en fillem.nl: de vlag alleen is niet genoeg');
   assert.ok(existsSync(new URL('..' + ZAAL + '.html', import.meta.url)), 'het adres van de knop hoort bij een pagina die bestaat');
+});
+
+test('de Cinema zit alleen in de website voor test.fillem.nl: niet in de iOS-app, en niet in een versie voor iedereen', () => {
+  assert.equal(metCinema({}), true); assert.equal(metCinema({ RELEASE: 'website' }), false); assert.equal(metCinema({ RELEASE: '1' }), false);
+  const { scripts } = JSON.parse(lees('package.json')); assert.match(scripts.website, /&& node tools\/website\.mjs$/); assert.equal(scripts.build, 'vite build');
+  assert.match(lees('tools/website.mjs'), /define: app\.define/, 'zonder dit stuurt de pagina je meteen naar Start');
+  for (const naam of ['ios', 'ios:sim']) { assert.match(scripts[naam], /^npm run build && /); assert.doesNotMatch(scripts[naam], /website|CINEMA/) }
+});
+
+test('regels voor de host: alleen de Cinema krijgt eigen regels, en alleen als hij erbij zit', () => {
+  assert.doesNotMatch(hostRegels(), /bioscoopavond|cinema/); assert.ok(hostRegels(true).startsWith(hostRegels()), 'voor de app verandert er niets');
+  const erbij = hostRegels(true).slice(hostRegels().length), [, regels] = erbij.match(/\/bioscoopavond\*\n {2}! Content-Security-Policy\n {2}Content-Security-Policy: (.*)/);
+  assert.equal(regels, filmCsp() + "; frame-ancestors 'none'"); assert.ok(erbij.startsWith(`/${CINEMA_MAP}/*\n`));
 });
 
 test('het menu op de pagina zelf: dezelfde tabs en adressen als in de app, en daaronder de bioscoopzaal', () => {

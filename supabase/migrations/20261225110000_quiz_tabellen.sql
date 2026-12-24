@@ -79,6 +79,8 @@ create table intern.quizzen (
   afgezegd_op        timestamptz,
   afgezegd_om        text,
   uitslag_gemaakt_op timestamptz,
+  kaartjes           boolean not null default true,      -- valt er iets te winnen? false = een week zonder prijs, zoals de generale repetitie
+  verstuurd_op       timestamptz,                        -- de kaartjes zijn verstuurd (blijft staan als de winnaar zijn account verwijdert)
   spelers            int,                                -- zoveel mensen staan er in de uitslag
   winnaar            uuid references auth.users (id) on delete set null,   -- slaat de week erna over; na 8 weken leeg
   created_at         timestamptz not null default pg_catalog.now(),
@@ -224,7 +226,7 @@ language sql stable set search_path = '' as $$
 $$;
 
 -- Zorgt dat de eerstvolgende vijf weken klaarstaan, elk met een lege groep. Het genre is dat van het langst geleden. Een week waarvan de aanmelding
--- al open had moeten zijn, komt er niet meer bij. → hoeveel er bij kwamen
+-- al open had moeten zijn, komt er niet meer bij, en een week waar een verzette quiz in staat ook niet. → hoeveel er bij kwamen
 create function intern.quiz_zet_klaar() returns int
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -237,7 +239,8 @@ begin
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('quiz-weken', 0));
   foreach week in array array[eerste, eerste + 7, eerste + 14, eerste + 21, eerste + 28] loop
     select * into t from intern.quiz_tijden(week);
-    if t.open_op <= pg_catalog.now() or exists (select 1 from intern.quizzen q where q.maandag = week) then continue; end if;
+    if t.open_op <= pg_catalog.now() or exists (
+      select 1 from intern.quizzen q where q.maandag = week or (q.afgezegd_op is null and q.open_op < t.sluit_op and t.open_op < q.sluit_op)) then continue; end if;
     insert into intern.gesprekken (soort) values ('quiz') returning id into groep;
     insert into intern.quizzen (maandag, genre, open_op, dicht_op, films_op, start_op, uitslag_op, sluit_op, gesprek_id)
     select week, g.genre, t.open_op, t.dicht_op, t.films_op, t.start_op, t.uitslag_op, t.sluit_op, groep

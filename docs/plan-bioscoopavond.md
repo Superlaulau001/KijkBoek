@@ -2,9 +2,9 @@
 
 Opgesteld 22 december 2026, op verzoek van Laurens: op een vaste avond een film van een jonge maker, die iedereen tegelijk bekijkt op de website van Fillem. De speler komt **alleen op de website**, niet in de app. Dit plan gaat ervan uit dat makers hun film van tevoren bij Laurens aanleveren.
 
-**Een echte avond is een idee om later op terug te komen. Daarover is nog niets besloten.** Wel is er een [proef met de speler en de zaal](#de-proef-met-de-speler), alleen op de testserver. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
+**Een echte avond is een idee om later op terug te komen. Daarover is nog niets besloten.** Wel is er een [proef met de speler en de zaal](#de-proef-met-de-speler), op de testserver en op test.fillem.nl. Prijzen en regels zijn bekeken op 22 december 2026. Kijk ze opnieuw na voordat je begint.
 
-**De zaal is gekozen en gebouwd (24 december 2026):** De loges, met 'Neem plaats' vanaf 15 minuten voor de film. Hij staat op de testserver en is er alleen op een tablet of laptop. Hoe hij werkt: [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md).
+**De zaal is gekozen en gebouwd (24 december 2026):** De loges, met 'Neem plaats' vanaf 15 minuten voor de film. Hij staat op de testserver en op test.fillem.nl, en is er alleen op een tablet of laptop. Hoe hij werkt: [ontwerp/bioscoopzaal](ontwerp/bioscoopzaal/README.md).
 
 ## In het kort
 
@@ -117,7 +117,7 @@ Afgevallen:
 
 ## De proef met de speler
 
-Op 24 december 2026 is er een proef gebouwd: één testfilm met onze eigen knoppen, en later die dag de zaal eromheen. Er zit nog geen account of database bij, en de tijd komt van de klok van je eigen toestel. De proef is er om te zien of een eigen speler goed genoeg is, en hoe het voelt om samen in een zaal te kijken. Hij staat **alleen op de testserver** en zit in geen enkele build.
+Op 24 december 2026 is er een proef gebouwd: één testfilm met onze eigen knoppen, en later die dag de zaal eromheen. Er zit nog geen account of database bij, en de tijd komt van de klok van je eigen toestel. De proef is er om te zien of een eigen speler goed genoeg is, en hoe het voelt om samen in een zaal te kijken. Hij staat **op de testserver en op test.fillem.nl** (achter het slot), en niet in de iOS-app of in de website voor iedereen.
 
 - **Tablet en laptop:** je zit in de zaal. De testfilm draait elk heel en half uur, en vanaf een kwartier ervoor kun je gaan zitten. Met het balkje **Proef** rechtsboven spring je naar een ander moment van de avond, dus wachten hoeft niet.
 - **Telefoon:** alleen de speler, zonder klok. Na Neem plaats begint de film meteen. De zaal komt hier niet: Laurens haalt de website later van de iPhone af.
@@ -149,9 +149,10 @@ Wat er van de zaal getest is, staat in [ontwerp/bioscoopzaal](ontwerp/bioscoopza
 **Als de speler doorgaat (stap 2):**
 
 - Voor een tablet en laptop is het uiterlijk gekozen: de zaal. Voor een telefoon niet, en dat hoeft ook niet als de website daar weggaat.
-- De pagina wel in de build van de website, niet in die van de iOS-app. Regel 11 in `tools/check-regels.mjs` houdt hem nu overal uit. Houd `hls.js` en de plaatjes van de zaal (5,5 MB) ook uit de lijst van de service worker.
-- Het balkje Proef gaat dan vanzelf weg: dat laadt alleen op de testserver.
-- De knop in het menu volgt de vlag `bioscoopavond` (`zaalOpen()` in `core/bioscoop.js`). Zet die vlag pas aan als de pagina in de build zit, anders gaat de knop nergens heen.
+- **Gedaan (24 december 2026, versie 13.34):** de pagina zit in de website voor test.fillem.nl, met een eigen build (`tools/website.mjs`). De iOS-app en `npm run website:live` hebben hem niet. De service worker haalt `hls.js` en de plaatjes van de zaal (5,5 MB) niet vooraf op.
+- Het balkje Proef is er alleen op de testserver.
+- De knop in het menu is er alleen als de pagina in de build zit. Met de vlag `bioscoopavond` kan de knop op afstand uit (`zaalOpen()` in `core/bioscoop.js`); de pagina zelf blijft dan bereikbaar via haar adres.
+- Komen er andere testers op test.fillem.nl, zet dan eerst in `privacy.html` dat de server van de testfilm (Unified Streaming) het IP-adres van kijkers ziet, of haal de Cinema eruit. Nu komt alleen Laurens door het slot.
 - Kies hoe je er op een telefoon komt: de vijf plekken onderin zijn vol.
 - Het menu op de pagina weet nog niet wie er is ingelogd. Kijk je rond zonder account, dan mist daar de knop Inloggen.
 - De zaal heeft een vaste proef in Chrome: `tools/rooktest/zaal.mjs`. De proeven van de losse speler waren losse scripts die niet in het project staan. Maak ze dan daar.
