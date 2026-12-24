@@ -4,17 +4,91 @@ Voor als de database van Supabase stuk is of gegevens kwijt is. **Er zijn nu nog
 
 **Doe dit samen met mij, en niets zonder jouw akkoord:** elke stap verandert de echte database. Oefen het één keer op het testproject, vóór de eerste tester erbij komt.
 
-## Eerst: moet echt alles terug?
+## Eerst: wat is er gebeurd?
 
-- **Is er maar een deel stuk** (bijvoorbeeld één tabel) en doet de database het nog? Zet dan niet alles terug. Zet de backup in een nieuw, tijdelijk project (Supabase Pro: **Database → Backups → Restore to new project**) en kopieer alleen wat kwijt is. Gooi het tijdelijke project daarna weg, want alle persoonsgegevens staan erin.
-- **Is de database weg of helemaal kapot?** Dan het draaiboek hieronder. Altijd in **hetzelfde project**: het adres van het project zit in de app, en een nieuwe app door de App Store krijgen duurt dagen.
+| Wat is er gebeurd? | Wat we doen |
+| --- | --- |
+| **Er staan verkeerde gegevens in**, of er is van alles als verwijderd gemarkeerd. Bijvoorbeeld door een verkeerde opdracht of een fout in een migratie. | Een deel herstellen: eerst de verkeerde gegevens |
+| **Er zijn gegevens echt weg** uit een paar tabellen | Een deel herstellen: wat weg is, terughalen |
+| **De database is weg of helemaal kapot** | Het draaiboek verderop. Altijd in **hetzelfde project**: het adres van het project zit in de app, en een nieuwe app door de App Store krijgen duurt dagen. |
 
-## Wat er vanzelf goed komt
+**Zet bij verkeerde gegevens nooit alles terug.** Een telefoon die ze al ophaalde, weet niet dat ze fout zijn. Na stap 6 stuurt hij ze gewoon weer op, en dan is alles opnieuw stuk. Bovendien raak je kwijt wat er sindsdien wel goed ging: berichten, vrienden en nieuwe accounts.
+
+## Een deel herstellen
+
+De app kan gewoon open blijven. Neem de laatste kopie van vóór het misging.
+
+**1. Zoek op wanneer het misging.** Eén minuut met heel veel wijzigingen is meestal de verkeerde opdracht. Kijk zo nodig ook bij `kijkbeurten`, `lijsten`, `voorkeuren` en `profielen`. Zijn er gegevens echt weg, dan zie je hier niets, en is de tijd ook niet nodig.
+
+```sql zoeken
+select date_trunc('minute', updated_at) as minuut, count(*) from public.films
+where updated_at > now() - interval '3 days' group by 1 order by 2 desc limit 5;
+```
+
+**2. Zet de kopie naast de echte tabellen.** Daar verandert niemand iets van.
+
+```bash
+node tools/backup-terug.mjs ernaast <bestand>
+```
+
+**3. Verkeerde gegevens: terug naar de kopie.** Alleen wat in dat stukje tijd veranderde. Neem het zo krap mogelijk: wat iemand in die minuut zelf invulde, gaat ook terug. Wat iemand na de kopie op privé zette of weghaalde, blijft privé of weg. De telefoons halen het daarna vanzelf op.
+
+```sql herstellen
+do $herstellen$
+declare
+  van timestamptz := '2026-12-23T09:14:00Z';
+  tot timestamptz := '2026-12-23T09:15:00Z';
+  t record;
+begin
+  for t in
+    select w.tabel, w.sleutel, string_agg(format('%I', a.attname), ', ') as kolommen,
+      string_agg(case a.attname when 'openbaar' then 'h.openbaar and nu.openbaar' else format('h.%I', a.attname) end, ', ') as uit_kopie,
+      case when bool_or(a.attname = 'deleted_at') then ' and (nu.deleted_at is null or nu.deleted_at >= $1 or h.deleted_at is not null)' else '' end as behalve_weg
+    from (values ('films', 'id'), ('kijkbeurten', 'id'), ('lijsten', 'id'), ('voorkeuren', 'id'), ('profielen', 'user_id')) w (tabel, sleutel)
+    join pg_attribute a on a.attrelid = format('herstel.%I', 'public_' || w.tabel)::regclass and a.attnum > 0 and not a.attisdropped
+    where a.attname not in ('id', 'user_id', 'created_at', 'updated_at') group by 1, 2
+  loop
+    execute format('update public.%1$I nu set (%2$s) = row(%3$s) from herstel.%4$I h where h.%5$I = nu.%5$I and nu.updated_at between $1 and $2%6$s',
+      t.tabel, t.kolommen, t.uit_kopie, 'public_' || t.tabel, t.sleutel, t.behalve_weg) using van, tot;
+  end loop;
+end $herstellen$;
+```
+
+**4. Gegevens echt weg: terughalen.** Wat er nog staat, blijft zoals het is. Wie na de kopie zijn account verwijderde of 'Alles wissen' deed, krijgt niets terug. Vul de tijd van de kopie in, liever een paar minuten te vroeg. Dan sturen de telefoons ook op wat er na de kopie bij kwam. **Waren er ook verkeerde gegevens, laat de eerste opdracht (`teruggezet`) dan weg**: anders sturen ze die ook weer op.
+
+```sql terughalen
+do $terughalen$
+declare
+  t record;
+begin
+  insert into public.app_vlaggen (naam, aan, waarde) values ('teruggezet', true, '2026-12-23T03:00:00Z')
+    on conflict (naam) do update set aan = true, waarde = excluded.waarde;
+  for t in
+    select w.tabel, string_agg(format('%I', a.attname), ', ') as kolommen
+    from (values ('films'), ('kijkbeurten'), ('lijsten'), ('voorkeuren')) w (tabel)
+    join pg_attribute a on a.attrelid = format('herstel.%I', 'public_' || w.tabel)::regclass and a.attnum > 0 and not a.attisdropped group by 1
+  loop
+    execute format('insert into public.%1$I (%2$s) select %2$s from herstel.%3$I h where exists (select 1 from auth.users u where u.id = h.user_id)
+      and not exists (select 1 from public.account_stand s left join herstel.public_account_stand o using (user_id) where s.user_id = h.user_id and s.gewist_op is distinct from o.gewist_op)
+      on conflict do nothing', t.tabel, t.kolommen, 'public_' || t.tabel);
+  end loop;
+end $terughalen$;
+```
+
+**5. Kijk of het klopt, en haal de kopie weer weg.** Alles staat er nu dubbel.
+
+```bash
+node tools/backup-terug.mjs weg
+```
+
+Gaat het om iets anders, zoals berichten of vrienden, dan maken we de opdracht op dat moment. Alles uit de kopie staat in het schema `herstel`, bijvoorbeeld `herstel.intern_berichten`. Wat na de kopie gemaakt is en daarna stukging, staat nergens meer goed.
+
+## Alles terug: wat er vanzelf goed komt
 
 - **Films, cijfers, kijkbeurten, lijsten en instellingen van na de backup** staan nog op ieders telefoon. Door stap 6 sturen de apps die één keer opnieuw op, ook wat je intussen weghaalde. Dat gaat vanzelf zodra iemand de app opent (`src/core/store/teruggezet.js`, sinds versie 13.24).
 - De iPhone-app merkt niets van de noodknop van de website en werkt tijdens het terugzetten gewoon door. Dat kan geen kwaad: wat hij dan verstuurt, stuurt hij later nog een keer. Zijn eigen noodknop (`appDicht`) heb je hier niet nodig.
 
-## Wat er niet vanzelf goed komt
+## Alles terug: wat er niet vanzelf goed komt
 
 - **Accounts die na de backup verwijderd zijn, bestaan weer**, met alles erin. Ons privacybeleid belooft dat ze weg zijn. Stap 5 haalt ze opnieuw weg.
 - **Accounts die na de backup gemaakt zijn, bestaan niet meer.** Meldt iemand zich dan opnieuw aan, dan krijgt hij een ander account en verdwijnen zijn films. Daarom gaan nieuwe accounts in stap 1 dicht en maken we ze in stap 4 opnieuw, met hetzelfde id.
@@ -79,11 +153,15 @@ Plak de inhoud van `bewaard.json` op de plek van `PLAK HIER`. Het gaat in één 
 
 Zouden er meer dan twintig accounts weggaan, dan stopt het. Kijk dan eerst of `bewaard.json` wel compleet is. Klopt het toch, zet dan een hoger getal bij `hooguit`.
 
+Het stopt ook als er meer dan twintig profielen zouden veranderen. Kijk dan in `bewaard.json` of de ramp ook in de profielen zit, want die zou je zo terugzetten. Zo ja, zet dan `true` bij `alleen_prive`: hij neemt dan alleen over wie zijn profiel op privé zette.
+
 ```sql overdoen
 do $draaiboek$
 declare
   b jsonb := $bewaard$PLAK HIER$bewaard$;
   hooguit int := 20;
+  alleen_prive boolean := false;
+  veranderd int;
   g record;
 begin
   -- accounts die na de backup verwijderd zijn
@@ -100,10 +178,19 @@ begin
     insert into public.account_stand (user_id, gewist_op) values (g.id, g.op) on conflict (user_id) do update set gewist_op = excluded.gewist_op;
   end loop;
 
-  -- profielen (privé blijft privé), blokkades, schorsingen en verborgen teksten
-  insert into public.profielen as p select n.* from jsonb_populate_recordset(null::public.profielen, b->'profielen') n where exists (select 1 from auth.users u where u.id = n.user_id)
-    on conflict (user_id) do update set gebruikersnaam = excluded.gebruikersnaam, weergavenaam = excluded.weergavenaam, bio = excluded.bio, openbaar = excluded.openbaar,
-      code = excluded.code, reviews_gevraagd = excluded.reviews_gevraagd, naam_gewijzigd_op = excluded.naam_gewijzigd_op;
+  -- profielen: privé blijft altijd privé, de rest alleen als de ramp er niet in zit. Daarna de profielen van nieuwe accounts
+  update public.profielen p set openbaar = false from jsonb_populate_recordset(null::public.profielen, b->'profielen') n where n.user_id = p.user_id and not n.openbaar and p.openbaar;
+  if not alleen_prive then
+    update public.profielen p set gebruikersnaam = n.gebruikersnaam, weergavenaam = n.weergavenaam, bio = n.bio, openbaar = n.openbaar, code = n.code, reviews_gevraagd = n.reviews_gevraagd,
+        naam_gewijzigd_op = n.naam_gewijzigd_op from jsonb_populate_recordset(null::public.profielen, b->'profielen') n
+      where n.user_id = p.user_id and (p.gebruikersnaam, p.weergavenaam, p.bio, p.openbaar, p.code) is distinct from (n.gebruikersnaam, n.weergavenaam, n.bio, n.openbaar, n.code);
+    get diagnostics veranderd = row_count;
+    if veranderd > hooguit then raise exception 'Er zouden te veel profielen veranderen'; end if;
+  end if;
+  insert into public.profielen select n.* from jsonb_populate_recordset(null::public.profielen, b->'profielen') n where exists (select 1 from auth.users u where u.id = n.user_id)
+    on conflict (user_id) do nothing;
+
+  -- blokkades, schorsingen en verborgen teksten
   insert into public.blokkades select n.* from jsonb_populate_recordset(null::public.blokkades, b->'blokkades') n
     where (b->'accounts') ? n.blokker::text and (b->'accounts') ? n.geblokkeerd::text on conflict do nothing;
   insert into intern.geschorst select n.* from jsonb_populate_recordset(null::intern.geschorst, b->'geschorst') n on conflict do nothing;

@@ -14,8 +14,16 @@ test("het draaiboek doet 'Alles wissen' over in elke tabel met eigen gegevens", 
   assert.match(blok('overdoen'), /update public\.kijkbeurten set [^;]*rev = ''/, 'ook de tekst van een review');
 });
 
-test('de rij uit de laatste stap is er een die de app begrijpt', () => {
-  const [, naam, aan, waarde] = /values \('(\w+)', (true), '([^']+)'\)/.exec(blok('merk'));
-  assert.equal(naam, 'teruggezet');
-  assert.deepEqual(stuk({ aan: aan === 'true', waarde, at: '2026-12-23T15:00:00+00:00' }), { van: '2026-12-23T03:00:00.000Z', tot: '2026-12-23T15:00:00+00:00' });
+test('een deel herstellen gaat ook over elke tabel met eigen gegevens', () => {
+  for (const b of ['herstellen', 'terughalen']) for (const t of Object.values(TABELLEN)) assert.match(blok(b), new RegExp(`\\('${t}'[,)]`), `${t} in '${b}'`);
+});
+
+test('de rij teruggezet is er een die de app begrijpt, en komt vóór wat er teruggehaald wordt', () => {
+  for (const b of ['merk', 'terughalen']) {
+    const [, naam, aan, waarde] = /values \('(\w+)', (true), '([^']+)'\)/.exec(blok(b));
+    assert.equal(naam, 'teruggezet');
+    assert.deepEqual(stuk({ aan: aan === 'true', waarde, at: '2026-12-23T15:00:00+00:00' }), { van: '2026-12-23T03:00:00.000Z', tot: '2026-12-23T15:00:00+00:00' });
+  }
+  // anders haalt een telefoon in de tussentijd de oudere versie uit de kopie op, en is kwijt wat er na de kopie veranderde
+  assert.ok(blok('terughalen').indexOf('app_vlaggen') < blok('terughalen').indexOf('insert into public.%'), 'het merk eerst');
 });

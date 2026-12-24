@@ -62,6 +62,40 @@ test('twee toestellen: de laatste wijziging telt, welk toestel ook het eerst ope
   }
 });
 
+/** Een ramp over de hele tabel films: stuk(rij, tijd) → de rij zoals hij wordt, of null als hij weg is. → het stukje tijd waarin het gebeurde */
+function ramp(w, stuk) {
+  const T = w.srv.tabellen.films, van = w.srv.nu(); w.verder(1);
+  for (const [id, r] of [...T]) { const updated_at = w.srv.nu(), s = stuk(r, updated_at); if (s) T.set(id, { ...s, updated_at }); else T.delete(id); w.verder(1) }
+  return { van, tot: w.srv.nu() };
+}
+/** De opdrachten 'herstellen' en 'terughalen' uit docs/terugzetten.md, op de nep-server. (De SQL zelf loopt tools/backup-proef.mjs na.) */
+const uitKopie = (w, b, wel) => { for (const [id, h] of b.rijen.films) if (wel(w.srv.tabellen.films.get(id))) { w.verder(1); w.srv.zet('films', { ...h, updated_at: w.srv.nu() }) } };
+
+for (const [soort, stuk] of [['verkeerde cijfers', r => ({ ...r, rating: 10 })], ['als verwijderd gemarkeerd', (r, nu) => ({ ...r, deleted_at: nu })]])
+  test(`${soort}, en een telefoon haalde dat al op: uit de kopie ernaast komt het goed, met alles terugzetten niet`, async () => {
+    for (const hoe of ['ernaast', 'alles']) {
+      const w = begin(), [t] = w.toestel;
+      w.film(t, 1, 70); w.film(t, 2, 80); await w.ronde(t); await w.ronde(t); const b = w.srv.backup(), van = w.srv.nu(); w.verder(60 * MIN);
+      const mis = ramp(w, stuk); await w.ronde(t); assert.notEqual(films(t.st.films_v3), 'm1=70 m2=80', 'de telefoon heeft de schade');
+      w.verder(60 * MIN); w.film(t, 3, 40); await w.ronde(t);   // en er wordt gewoon doorgewerkt
+      if (hoe === 'ernaast') uitKopie(w, b, r => r && r.updated_at >= mis.van && r.updated_at <= mis.tot); else { w.srv.zetTerug(b); w.srv.zetMerk(van) }
+      for (let k = 0; k < 3; k++) await w.ronde(t);
+      for (const m of [t.st.films_v3, w.srv.tabellen.films]) {
+        if (hoe === 'ernaast') assert.equal(films(m), 'm1=70 m2=80 m3=40');
+        else assert.doesNotMatch(films(m), /m1=70|m2=80/, 'de telefoon stuurt de schade weer op: daarom staat in het draaiboek dat dit niet mag');
+      }
+    }
+  });
+
+test('rijen echt weg uit één tabel: terughalen uit de kopie, en wat er na de kopie bij kwam of veranderde sturen de telefoons', async () => {
+  const w = begin(2), [a, c] = w.toestel;
+  w.film(a, 1, 70); w.film(a, 2, 80); await w.ronde(a); await w.ronde(c); await w.ronde(a); const b = w.srv.backup(), van = w.srv.nu(); w.verder(60 * MIN);
+  w.film(a, 2, 90); w.film(a, 3, 40); await w.ronde(a); w.verder(60 * MIN); ramp(w, () => null); await w.ronde(a); await w.ronde(c);
+  w.srv.zetMerk(van); uitKopie(w, b, r => !r);
+  for (let k = 0; k < 3; k++) for (const t of [c, a]) await w.ronde(t);
+  for (const m of [a.st.films_v3, c.st.films_v3, w.srv.tabellen.films]) assert.equal(films(m), 'm1=70 m2=90 m3=40');
+});
+
 test('het merk telt alleen als het aan staat; is de tijd van de backup niet te lezen, dan gaat alles van ervoor mee', () => {
   assert.equal(stuk(null), null); assert.equal(stuk({ aan: false, waarde: '2026-12-10T03:00:00Z', at: '2026-12-10T20:00:00+00:00' }), null);
   const g = stuk({ aan: true, waarde: '2026-12-10 03:00+01', at: '2026-12-10T20:00:00.5+00:00' });

@@ -6,7 +6,8 @@
 // Raakt geen enkel project. Nagemaakt zijn alleen Cloudflare (een Map), de maildienst en psql (een scriptje dat de SQL aan de database in dit proces geeft). De
 // Postgres is die van PGlite; hoe het op Supabase zelf gaat, blijkt pas bij het oefenen op het testproject.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,8 +46,8 @@ insert into auth.webauthn_credentials (user_id, credential_id, public_key) selec
 insert into public.profielen (user_id, gebruikersnaam, weergavenaam, bio, code) select pg_temp.u('m' || i), 'mens_' || i, 'Mens "' || i || '" 🎬 \ é', E'een\ntwee \\. en \\N', translate(substr(md5('c' || i), 1, 8), '01', 'xy') from generate_series(1, 20) i;
 insert into public.films (id, user_id, key, film_id, rating, watch, watch_at, upd, updated_at, extra) select pg_temp.u('f' || i || '-' || j), pg_temp.u('m' || i), 'm' || j, j, case when j % 5 > 0 then 10 + 2 * (i * j % 46) end,
   j % 5 = 0, 1760000000000 + j, 1766000000000 + i * j, now() - (i + j) * interval '7 min 0.654321 sec', '{}' from generate_series(1, 20) i, generate_series(1, 300) j;
-insert into public.kijkbeurten (id, user_id, film_key, d, r, rev, at) select pg_temp.u('k' || i || '-' || j), pg_temp.u('m' || i), 'm' || j, date '2026-01-01' + j, 10 + 2 * (j % 46),
-  case when j % 20 = 0 then E'Mooi!\ttab\n\\.\nregel \\ "q" ''x'' 🍿\r\v\f\b' when j % 33 = 0 then '' end, 1766000000000 + j from generate_series(1, 20) i, generate_series(1, 300) j;
+insert into public.kijkbeurten (id, user_id, film_key, d, r, rev, at, openbaar) select pg_temp.u('k' || i || '-' || j), pg_temp.u('m' || i), 'm' || j, date '2026-01-01' + j, 10 + 2 * (j % 46),
+  case when j % 20 = 0 then E'Mooi!\ttab\n\\.\nregel \\ "q" ''x'' 🍿\r\v\f\b' when j % 33 = 0 then '' end, 1766000000000 + j, j % 40 = 0 from generate_series(1, 20) i, generate_series(1, 300) j;
 insert into public.lijsten (id, user_id, name, items, at, upd) select pg_temp.u('l' || i || '-' || j), pg_temp.u('m' || i), 'Lijst ' || j || ' \n "é"', '[{"id":603,"k":"m603"}]', 1766000000000, 1766000000000 from generate_series(1, 20) i, generate_series(1, 3) j;
 insert into public.voorkeuren (id, user_id, name, value) select pg_temp.u('v' || i), pg_temp.u('m' || i), 'diensten', '["8","337"]' from generate_series(1, 20) i;
 insert into public.vriendschappen (a, b, aangevraagd_door, status, geaccepteerd_at) select least(x, y), greatest(x, y), x, 'vrienden', now() from (select pg_temp.u('m' || i) x, pg_temp.u('m' || i % 20 + 1) y from generate_series(1, 20) i) z;
@@ -82,6 +83,7 @@ async function afdruk(db, zonder = []) {
   return uit;
 }
 const verschil = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]).map(k => `${k}: ${a[k]} / ${b[k]}`).join('; ');
+const md5 = tekst => createHash('md5').update(tekst).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');   // zoals md5(…)::uuid in vul()
 const mis = async (db, sql) => { try { await db.exec(sql); return '' } catch (e) { return e.message } };
 
 // ---------- een nacht: de code van de Edge Function ----------
@@ -227,14 +229,56 @@ try {
   const weer = await script(A, ['alles', bestand], ALLES);
   zeg(weer.code === 0 && !/Neem dan 'nieuw'/.test(weer.tekst) && !verschil(await afdruk(B, zonder), await afdruk(A, zonder)), "'alles' zet ze gewoon terug", weer.tekst);
 
-  // ---------- 4. een stukje terug ----------
-  const lijsten = db => een(db, 'select count(*)::int from public.lijsten'), er = await lijsten(A);
-  await A.exec("delete from public.lijsten where user_id = md5('m3')::uuid");
-  const naast = await script(A, ['ernaast', bestand], ALLES);
-  zeg(naast.code === 0 && await lijsten(A) === er - 3, 'de kopie ernaast zetten raakt de echte tabellen niet', naast.tekst);
+  // ---------- het hele draaiboek, met de opdrachten die letterlijk in docs/terugzetten.md staan ----------
+  const doc = readFileSync(new URL('../docs/terugzetten.md', import.meta.url), 'utf8'), blok = n => doc.split('```sql ' + n + '\n')[1].split('\n```')[0];
+  const van = (...n) => n.map(i => md5(`m${i}`)).sort().join(), wis = i => `insert into public.account_stand (user_id, gewist_op) values ('${van(i)}', now()) on conflict (user_id) do update set gewist_op = now(); ${
+    ['films', 'kijkbeurten', 'lijsten', 'voorkeuren'].map(t => `delete from public.${t} where user_id = '${van(i)}'`).join('; ')}`;
+  const TIJD = /De tijd die je daar invult[^:]*: (\S+)/.exec(weer.tekst)?.[1] || '', invullen = (naam, tijd = TIJD) => blok(naam).replace('2026-12-23T03:00:00Z', tijd);
+  // na de kopie: een nieuw account, 1 verwijderde het zijne, 2 wiste alles, 3 ging op privé, 4 kreeg een andere naam, 5 blokkeerde 8
+  await A.exec(`insert into auth.users (id, email, email_confirmed_at, created_at) values ('${md5('na')}', 'na@test.invalid', now(), now()); insert into public.profielen (user_id, gebruikersnaam, weergavenaam, code) values ('${md5('na')}', 'na_de_kopie', 'Na', 'abcdefgh');
+    delete from auth.users where id = '${van(1)}'; ${wis(2)}; update public.profielen set openbaar = false where user_id = '${van(3)}'; update public.profielen set weergavenaam = 'Andere naam' where user_id = '${van(4)}';
+    insert into public.blokkades (blokker, geblokkeerd) values ('${van(5)}', '${van(8)}')`);
+  const bewaard = await een(A, invullen('bewaren')), overdoen = (b, anders = x => x) => anders(blok('overdoen')).replace('PLAK HIER', () => JSON.stringify(b));
+  const klopt = naam => een(A, `select (select count(*) from auth.users where id = '${van(1)}') = 0 and exists (select 1 from public.profielen where gebruikersnaam = 'na_de_kopie')
+    and (select count(*) > 0 and bool_and(deleted_at is not null) from public.films where user_id = '${van(2)}') and (select not openbaar from public.profielen where user_id = '${van(3)}')
+    and exists (select 1 from public.profielen where user_id = '${van(4)}' and weergavenaam ${naam}) and exists (select 1 from public.blokkades where blokker = '${van(5)}' and geblokkeerd = '${van(8)}')`);
+  /** Stap 3 en 4: alles terug, en het nieuwe account opnieuw maken (op Supabase doet de maildienst van de accounts dat, hier een gewone rij). */
+  const terug = async () => { const s = await script(A, ['alles', bestand], ALLES); for (const u of bewaard.nieuw) await A.query('insert into auth.users (id, email, email_confirmed_at, created_at) values ($1, $2, now(), now())', [u.id, u.email]); return s.code === 0 };
+  zeg(await terug() && !await klopt("= 'Andere naam'") && !await mis(A, overdoen(bewaard)) && await klopt("= 'Andere naam'"), 'het draaiboek: na het terugzetten staat ook weer goed wat zes mensen na de kopie deden', JSON.stringify(bewaard).slice(0, 600));
+  await A.exec(invullen('merk'));
+  zeg(await een(A, "select waarde from public.app_vlaggen where naam = 'teruggezet'") === TIJD && !Number.isNaN(Date.parse(TIJD)), 'en de telefoons horen vanaf welke tijd ze opnieuw moeten opsturen', TIJD);
+  const kapotte = { ...bewaard, profielen: bewaard.profielen.map(p => ({ ...p, weergavenaam: 'stuk' })) }, weinig = s => s.replace('hooguit int := 20', 'hooguit int := 5');
+  await terug(); const ervoor = await afdruk(A), rem = await mis(A, overdoen(kapotte, weinig));
+  zeg(/te veel profielen/.test(rem) && !verschil(ervoor, await afdruk(A)), 'zit de ramp ook in de profielen, dan stopt hij, en er verandert niets', rem);
+  zeg(!await mis(A, overdoen(kapotte, s => weinig(s).replace('alleen_prive boolean := false', 'alleen_prive boolean := true'))) && await klopt("not in ('stuk', 'Andere naam')")
+    && await een(A, `select count(*)::int from public.profielen where weergavenaam = 'stuk' and user_id <> '${md5('na')}'`) === 0, "met 'alleen_prive' blijven de namen uit de kopie staan, en privé blijft privé");
+  await script(A, ['alles', bestand], ALLES);
+
+  // ---------- 4. een stukje terug: 'Een deel herstellen' uit het draaiboek ----------
+  /** Van wie is er iets anders dan in de kopie? Zonder updated_at: die hoort nieuwer te zijn, want daardoor halen de telefoons het op. */
+  const EIGEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'profielen'], anders = async () => (await A.query(`select distinct wie from (${EIGEN.map(t =>
+    `select coalesce(nu.user_id, h.user_id) as wie from public.${t} nu full join herstel.public_${t} h on ${t === 'profielen' ? 'h.user_id = nu.user_id' : 'h.id = nu.id'} where to_jsonb(nu) - 'updated_at' is distinct from to_jsonb(h) - 'updated_at'`).join(' union all ')}) x`))
+    .rows.map(r => r.wie).sort().join();
+  const heelA = await afdruk(A), naast = await script(A, ['ernaast', bestand], ALLES);
+  zeg(naast.code === 0 && !verschil(heelA, await afdruk(A)) && !await anders(), 'de kopie ernaast zetten raakt de echte tabellen niet', naast.tekst);
   zeg(/permission denied/.test(await mis(A, 'set role authenticated; select * from herstel.auth_users')), 'de app kan er niet bij'); await A.exec('reset role');
-  await A.exec("insert into public.lijsten select * from herstel.public_lijsten where user_id = md5('m3')::uuid");
-  zeg(await lijsten(A) === er, 'de lijsten van één persoon zijn terug');
+  // na de kopie zette 5 zijn profiel op privé, wiste 6 alles, verwijderde 7 zijn account, haalde 8 zijn reviews weg en zette 9 de zijne op privé
+  await A.exec(`update public.profielen set openbaar = false where user_id = '${van(5)}'; delete from auth.users where id = '${van(7)}'; ${wis(6)};
+    update public.kijkbeurten set deleted_at = now(), rev = '' where user_id = '${van(8)}'; update public.kijkbeurten set openbaar = false where user_id = '${van(9)}'`);
+  const zelf = van(5, 6, 7, 8, 9), blijft = () => een(A, `select (select not p.openbaar and p.weergavenaam = h.weergavenaam from public.profielen p join herstel.public_profielen h using (user_id) where user_id = '${van(5)}')
+    and (select bool_and(deleted_at is not null) from public.kijkbeurten where user_id = '${van(8)}')
+    and (select bool_or(h.openbaar) and not bool_or(k.openbaar) and bool_and(k.rev is not distinct from h.rev) from public.kijkbeurten k join herstel.public_kijkbeurten h using (id) where k.user_id = '${van(9)}')`);
+  zeg(await anders() === zelf && await blijft(), 'wat vijf mensen na de kopie zelf deden');
+  const tijd = () => een(A, "select to_char(clock_timestamp() at time zone 'utc', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"), mis1 = await tijd();
+  await A.exec(`update public.films set rating = 10, fav = 1; update public.kijkbeurten set rev = 'stuk', r = null; update public.lijsten set deleted_at = now(); update public.voorkeuren set value = '[]'; update public.profielen set weergavenaam = 'stuk'`);
+  const mis2 = await tijd(), veel = await anders();
+  await A.exec(blok('herstellen').replace('2026-12-23T09:14:00Z', mis1).replace('2026-12-23T09:15:00Z', mis2));
+  zeg(veel.split(',').length === 20 && await anders() === zelf && await blijft(), "'herstellen' uit het draaiboek: verkeerde gegevens terug naar de kopie, en wat die vijf zelf deden blijft zo", await anders());
+  await A.exec(`delete from public.films where user_id in ('${van(3)}', '${van(4)}'); delete from public.kijkbeurten where user_id = '${van(4)}'; delete from public.lijsten where user_id = '${van(3)}'; delete from public.voorkeuren`);
+  await A.exec(blok('terughalen'));
+  zeg(await anders() === zelf, "'terughalen' uit het draaiboek: wat weg was is terug, maar niet van wie alles wiste of zijn account verwijderde", await anders());
+  zeg(await een(A, "select waarde from public.app_vlaggen where naam = 'teruggezet'") === '2026-12-23T03:00:00Z' && await een(A, "select (select min(updated_at) from public.voorkeuren) > at from public.app_vlaggen where naam = 'teruggezet'"),
+    'en de telefoons weten dat ze moeten opsturen wat er na de kopie bij kwam');
   const dubbel = await script(A, ['ernaast', bestand], ALLES);
   zeg(dubbel.code === 1 && /Er staat al een kopie/.test(dubbel.tekst), 'er kan er maar één tegelijk naast staan', dubbel.tekst);
   const weg = await script(A, ['weg'], [HIER, PROJECT]);
