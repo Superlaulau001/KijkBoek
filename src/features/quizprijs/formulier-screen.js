@@ -25,7 +25,10 @@ const tweedeHtml = c => `${beeld(c.film2Id)}<button data-qp-film="2"${c.film2Id 
 const delenHtml = c => DAGDELEN.map(d => `<button data-qp-deel="${d}" aria-pressed="${c.dagdeel === d}">${tp('dagdeel.' + d)}</button>`).join('');
 /** Een dag die niet kan, met erbij welke wel kan. Pas als je klaar bent met kiezen: een iPhone zet er soms vandaag al in zodra de kalender opengaat. */
 const dagFout = (d, c, p) => { const m = !d.zeg && document.activeElement?.id === 'qp-dag' ? '' : dagMis(c.dag, p); return m && tp('dagfout.' + m, { d: dagVoluit(m === 'vroeg' ? p.eersteDag : p.laatsteDag) }) };
-const strookHtml = ({ bezig, fout }, zeg, mis) => { const onder = fout ? foutTekst(fout) : !mis ? tp('vast') : zeg ? tp('mist.' + mis) : ''; return `<b>${tp(bezig ? 'bezig' : 'verstuur')}</b>${onder ? `<small>${onder}</small>` : ''}` };
+function strookHtml({ bezig, fout }, zeg, mis) {
+  if (bezig) return `<b>${tp('bezig')}</b>`;
+  const onder = fout ? foutTekst(fout) : !mis ? tp('vast') : zeg ? tp('mist.' + mis) : ''; return `<b>${tp('verstuur')}</b>${onder ? `<small>${onder}</small>` : ''}`;
+}
 
 const invullen = (c, p) => `<div class="qpk qpgroot"><div class="qpboven">
   <div class="qpfilm" id="qp-film">${filmHtml(c)}</div>
