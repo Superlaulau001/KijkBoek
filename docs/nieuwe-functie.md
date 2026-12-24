@@ -47,7 +47,7 @@ registerRoute('quiz', () => { if (flags.quiz) show({ k: 'quiz' }) });
 registerActions({ quizstart: () => { if (flags.quiz) show({ k: 'quiz' }) } });   // knop: <button data-act="quizstart">
 ```
 
-- Een tab: `registerTab({ id: 'quiz', view: viewQuiz, order: 45, enabled: () => flags.quiz })` (`view` geeft HTML terug; `nav: false` = geen knop in de tabbalk).
+- Een tab: `registerTab({ id: 'quiz', view: viewQuiz, order: 45, enabled: () => flags.quiz })` (`view` geeft HTML terug; `nav: false` = wel een pagina, maar geen knop in de tabbalk; geeft `enabled` onwaar, dan is er geen knop en geen adres).
 - Knoppen met een waarde: `registerAttrs({ quizvraag: (knop, e, waarde) => … })` met `<button data-quizvraag="3">`.
 - Elke naam (tab, sheet, route, actie) mag maar één keer bestaan: de router geeft anders een fout.
 - Is er een account voor nodig? Op de website kun je ook rondkijken zonder. Zeg het er dan bij: `registerActions({ quizstart: … }, { account: 'cijfer' })`, of bij een tab of venster `account: 'profiel'` (welke woorden er zijn staat in `features/bezoek/nl.json` onder `kop`). De vraag om in te loggen komt dan vanzelf. Is een knop voor iedereen, zet zijn naam dan in `VRIJ` in `test/bezoek.test.js`: die test faalt zolang je niet gekozen hebt.

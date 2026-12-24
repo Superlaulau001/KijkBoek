@@ -81,6 +81,17 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+### Ontdek: bekende regisseurs, en de App Store
+
+`bekend.mjs` kijkt op een telefoon, tablet en laptop naar het voorbeeld met bekende regisseurs (vlag `ontdekBekend`): staan ze er met hun films, staat erbij dat het een voorbeeld is, en wat zie je zolang ze onderweg zijn of als het ophalen mislukt? Hij probeert ook de App Store-stand, zonder voorbeeld: Ontdek staat pas in het menu als er echte makers zijn. Doe dit na een wijziging in `features/ontdek`.
+
+```sh
+node tools/rooktest/bekend.mjs http://localhost:5173/     # ongeveer 20 seconden
+```
+
+- De makers zijn hier verzonnen, met getekende gezichten (`BEKENDEN` in `nepfilms.mjs`). Er gaat niets naar TMDB, en er staat dus nooit een echte naam bij een getekend gezicht.
+- In alle andere proeven staat `ontdekBekend` uit. Dan zie je het verzonnen voorbeeld, met citaten en crewfoto's. Alleen `probeer.mjs` laat de regisseurs echt zien.
+
 ### Het titelbeeld van Ontdek
 
 Op een groot scherm staat de naam van de maker over een foto heen. `titelbeeld.mjs` meet op tien maten of de letters genoeg afsteken en of alles past: met het voorbeeld, en met het moeilijkste geval, een spierwitte foto met korte, lange en staartige namen en een te lang citaat. `toegankelijk.mjs` slaat zulke tekst over, want er ligt een plaatje onder. (Voor de knoppen in de foto bovenaan Profiel meet `breed-proef.mjs` het: `--alleen=profiel:`.) Doe dit na een wijziging in `foto.js` of `groot.css` van Ontdek, of in de kleuren van de foto (`--avond-…` en `--foto-…` in `tokens.css`).

@@ -13,7 +13,21 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 - [x] Vijf ontwerpen voor de makers onder de foto: [ontwerp/ontdek](ontwerp/ontdek/README.md#nieuwe-richting-alleen-filmmakers-23-december-2026). Laurens koos **Kleurbanen**.
 - [x] Kleurbanen gebouwd voor telefoon, tablet en laptop (13.23): `makers.js`, `banen.js` en `banen.css`.
 - [x] 'De klas van 2026' is in het voorbeeld 'Wie deden er mee?' geworden: de crew van de film op één foto, met gezichten om op te tikken (`crew.js`, `demo/crew.json`). De server stuurt de klas nog mee, maar de app gebruikt hem niet.
+- [x] **Bekende regisseurs als voorbeeld** (13.26, vlag `ontdekBekend`, 24 december 2026): in de testversie staan er geen verzonnen makers meer, maar acht bekende regisseurs met hun echte foto en hun bekendste films. Zie [hieronder](#bekende-regisseurs-in-de-testversie).
+- [x] **Geen makers, dan geen tab** (13.26). Laurens koos: in de App Store-versie is Ontdek er niet zolang er geen echte makers zijn, en in de testversie blijft hij staan. Staat `ontdekNieuw` aan en zijn er vier makers met een film, dan verschijnt de tab vanzelf. Een link naar Ontdek of naar de maker van de week werkt ook op een nieuw toestel.
 - [ ] De crew van echte makers. Tot die er is, staat er in hun baan alleen het citaat en de link. Nodig: een nieuwe tabel (naam, rol en plek op de foto), **toestemming van iedereen op de foto**, en een regel in `privacy.html`.
+
+### Bekende regisseurs in de testversie
+
+Wens van Laurens (24 december 2026): "echte foto's (nu van bekende filmmakers) in de app met hun meest bekende projecten". Zo werkt het:
+
+- **Wie erop staat**, staat in `features/ontdek/bekend/lijst.js`: per regel een nummer van TMDB en de naam. Een ander kiezen is één regel wijzigen. Kies iemand met een foto van minstens 600 beeldpunten breed bij TMDB, want die komt schermvullend bovenaan. Elke maandag begint de rij een regel verder.
+- **De foto en de films** haalt de app zelf op bij TMDB (`bekend/bron.js`): de zes films met de meeste stemmen die iemand zelf regisseerde. Hij bewaart ze op het toestel (`kb-t-ontdek-bekend`), ververst ze na 30 dagen, en gooit ze na 6 maanden weg. In de code staat dus niets van TMDB behalve het nummer.
+- **We verzinnen niets over echte mensen:** geen citaat, geen antwoorden, geen leeftijd en geen crewfoto. Er staat steeds bij dat het een voorbeeld is en dat ze niet meedoen.
+- **Alleen in de testversie.** In de App Store zou het lijken alsof deze mensen meedoen met Fillem. `RELEASE=1 npm run regels` houdt een build met deze vlag tegen.
+- De verzonnen makers bestaan nog (`demo/`, vlag `ontdekDemo`): de browserproeven gebruiken ze. Zie je ze liever, zet dan `ontdekBekend` uit.
+
+### Eerder: de pauze
 
 **Gepauzeerd op 22 december 2026, op verzoek van Laurens.** Stap 1 tot en met 4 zijn af (versie 13.2). Alles is lokaal gecommit op `fase1`, niet gepusht. De app toont nog het voorbeeld; `ontdekNieuw` staat uit. Begin pas weer als Laurens het zegt.
 
@@ -102,7 +116,7 @@ Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server en met het 
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand (`kb-ontdek`), zodat Ontdek ook zonder internet tekst toont. Hooguit 30 dagen, en weg bij uitloggen. Plaatjes bewaart de app niet zelf.
 - `features/ontdek/echt-bron.js` zet dat om naar de vorm van het voorbeeld, zodat de schermen voor allebei dezelfde zijn. Opnieuw ophalen: bij het openen van Ontdek, na 10 minuten.
-- **Wat je ziet:** echt gaat vóór het voorbeeld, zodra er een maker van de week en drie filmhuizen zijn. Anders het voorbeeld (`ontdekDemo`), en zonder voorbeeld de korte uitleg.
+- **Wat je ziet:** echt gaat vóór het voorbeeld, zodra er een maker van de week en drie andere makers met een film zijn (met `filmhuizen` aan: drie filmhuizen). Anders het voorbeeld, en zonder voorbeeld is de tab er niet (sinds 13.26). De app kijkt dan hooguit eens per 10 minuten of er al genoeg makers zijn. Is er op een toestel nog nooit iets opgehaald, dan staat de tab er alvast, met lege vakken tot het antwoord er is.
 - **Anders dan het voorbeeld:** per filmhuis een eigen tekening met licht aan en uit; de klas is een raster van hun eigen foto's (vanaf twee makers); witte letters met een schaduw bovenaan de foto, omdat we de kleuren niet kennen; geen knop Kijklijst (stap 5). Knoppen openen de echte site; zonder link is er geen knop.
 - Een filmhuis zonder vertoning blijft in de straat staan, met "Hier staat nu niets op het programma".
 - Noemt een maker een film, dan haalt de app de poster zelf bij TMDB.

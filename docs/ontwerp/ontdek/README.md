@@ -43,6 +43,12 @@ De veertien makers, hun films en wie waaraan meewerkte staan in `bouw/meer.mjs`;
 
 **Zo zit het in de app** (`src/features/ontdek/`): `makers.js` tekent de banen, `banen.js` onthoudt welke open staan, `crew.js` tekent de crewfoto of de hoofden, en `banen.css` doet de opmaak. De inhoud staat in `demo/demo.json` en `demo/crew.json`. De dertien kleuren zijn `--baan-1` tot en met `--baan-13` in `tokens.css`; een test meet of de tekst erop leesbaar is. Een maker krijgt de kleur van zijn plek in de rij, dus bij echte makers gaat dat vanzelf. Heeft een maker geen uitgeknipt portret, dan vult de gewone foto de helft van de baan.
 
+**Met echte foto's (13.26, 24 december 2026).** In de testversie staan nu bekende regisseurs, zodat Laurens ziet hoe de pagina met echte foto's wordt. Zo'n foto is niet uitgeknipt en heeft een eigen achtergrond. Daarom:
+
+- vult de foto de helft van de baan en loopt hij over in de kleur van die baan. De naam begint er altijd naast;
+- staan er in een open baan films om opzij te schuiven, op de plek van het citaat en de crew;
+- ligt de schaduw achter 'Maker van de week' op een groot scherm links en rechts, en niet over het gezicht.
+
 **Voor echte makers nodig:** een portret, één beeld uit de film, een groepsfoto met wie waar staat, en een paar antwoorden. De flat kan dat niet vanzelf vullen: echte gezichten tekenen gaat niet automatisch.
 
 ## Zo is stap 1 gemaakt

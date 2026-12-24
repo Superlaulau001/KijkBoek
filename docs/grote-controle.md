@@ -30,7 +30,7 @@ In deze volgorde. Bij elke stap vraag ik het je eerst.
 **Gekozen door Laurens op 24 december 2026:**
 
 - **1:** ja, staat aan sinds migratie 32 op beide projecten.
-- **2:** de Ontdek-tab verbergen in de App Store-versie zolang er geen echte makers zijn. In de testversie blijft hij staan. Laurens wil makers straks heel makkelijk kunnen toevoegen, en in de testversie echte foto's van bekende filmmakers met hun bekendste films.
+- **2:** de Ontdek-tab verbergen in de App Store-versie zolang er geen echte makers zijn. In de testversie blijft hij staan, met echte foto's van bekende filmmakers en hun bekendste films. ✅ Allebei gebouwd op 24 december 2026 (13.26), zie [plan-nieuw-ontdek.md](plan-nieuw-ontdek.md). Laurens wil makers straks heel makkelijk kunnen toevoegen; dat is nog niet gebouwd.
 - **3:** nee, geen vaste lijstknop.
 - **4:** later.
 - **8:** beslissen vóór Vrienden live gaat.
