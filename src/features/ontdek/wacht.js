@@ -1,0 +1,14 @@
+// Ontdek terwijl de bekende regisseurs (bekend/bron.js) nog onderweg zijn: lege vakken in dezelfde maten. Lukt het ophalen niet, dan een melding met een
+// knop; de app probeert het ook zelf opnieuw (actions.js).
+import { zetHtml } from '../../core/dom.js';
+import { t } from '../../core/i18n/index.js';
+import { button } from '../../ui/button.js';
+import { lukteNiet } from './bekend/bron.js';
+import { plaats } from './banen.js';
+
+const VAK = '<span class="po"></span>', BANEN = 3;
+const vakken = () => `<div class="mkwacht" role="status" aria-label="${t('ui.laden')}"><div class="foto skelet" aria-hidden="true">${VAK}</div>
+  <div class="mkbanen" aria-hidden="true"><span class="skelet-regel"></span><ul>${Array.from({ length: BANEN }, (_, i) => `<li class="${plaats(i, BANEN)}"><div class="baan skelet">${VAK}</div></li>`).join('')}</ul></div></div>`;
+const melding = () => `<div class="empty"><b>${t('ontdek.mis')}</b>${t('ontdek.misUitleg')}${button({ label: t('ui.opnieuwProberen'), act: 'ontdekWeer', variant: 'pri' })}</div>`;
+
+export const viewWacht = sec => zetHtml(sec, lukteNiet() ? melding() : vakken());

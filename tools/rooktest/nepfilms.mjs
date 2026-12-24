@@ -41,6 +41,12 @@ const GENRES = [[35, 'Comedy'], [18, 'Drama'], [16, 'Animation'], [9648, 'Myster
 const LANDEN = ['NL', 'DK', 'BE', 'FR', 'NO', 'JP', 'DE'];
 const FOTO = { 'Ravi Adan': 'ravi', 'Fleur Brink': 'fleur', 'Yara Winter': 'yara', 'Kofi Sluis': 'kofi', 'Ayla Demir': 'ayla', 'Teun Vos': 'teun', 'Bo Hendriks': 'bo' };
 
+/** De lijst van features/ontdek/bekend/lijst.js, maar dan met deze makers: in een proef staat nooit de naam van een echt mens bij een getekend gezicht. De app
+ *  slaat er twee over: Fleur Brink heeft geen film met een breed beeld, en Ilse Vermeer heeft geen foto. */
+export const BEKENDEN = NAMEN.map((naam, i) => [990000 + i, ...naam.split(' ')]);
+/** Zet die lijst op de plek van de echte: → javascript, of null als dit een ander bestand is. */
+export const nepLijst = adres => (/\/ontdek\/bekend\/lijst\.js/.test(adres) ? `export const BEKEND=${JSON.stringify(BEKENDEN)}` : null);
+
 /** De eigen id's lopen vanaf 880000; elk ander id (de voorbeeldvrienden kennen echte id's) krijgt vast één van deze films. */
 export const idVan = i => BASIS + i;
 const nrVan = id => (id >= BASIS && id < BASIS + 1000 ? (id - BASIS) % N : (id * 7) % N);

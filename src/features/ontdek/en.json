@@ -69,5 +69,12 @@
     "one": "One more maker",
     "other": "{telwoord} more makers"
   },
+  "bekendste": "Best-known films",
+  "ookVan": "Also by {naam}",
+  "overFilm": "More about the film",
+  "allesVan": "All films by {naam}",
+  "voorbeeldBekend": "An example with well-known directors. They are not involved with {app}. Their photos and films come from TMDB.",
+  "mis": "Can’t load the filmmakers right now",
+  "misUitleg": "Check your internet connection. We’ll keep trying too.",
   "telwoorden": "Zero|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty"
 }

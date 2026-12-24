@@ -69,5 +69,12 @@
     "one": "Nog één maker",
     "other": "Nog {telwoord} makers"
   },
+  "bekendste": "Bekendste films",
+  "ookVan": "Ook van {naam}",
+  "overFilm": "Meer over de film",
+  "allesVan": "Alle films van {naam}",
+  "voorbeeldBekend": "Een voorbeeld met bekende regisseurs. Zij doen niet mee met {app}. Hun foto’s en films komen van TMDB.",
+  "mis": "De makers laden lukt nu niet",
+  "misUitleg": "Controleer je internetverbinding. We proberen het ook vanzelf opnieuw.",
   "telwoorden": "nul|één|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|dertien|veertien|vijftien|zestien|zeventien|achttien|negentien|twintig"
 }

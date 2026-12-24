@@ -5,7 +5,7 @@ import { sluitMee } from './sluit-mee.mjs';
 import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { nepServer } from '../../test/hulp/nepserver.js';
-import { nepTmdb, nepPlaat } from './nepfilms.mjs';
+import { nepTmdb, nepPlaat, nepLijst } from './nepfilms.mjs';
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
@@ -86,6 +86,8 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     if (m.method === 'Page.loadEventFired') t.doe('Runtime.evaluate', { expression: HULP }).catch(() => {});   // ook als de app zichzelf opnieuw laadt
   };
   async function beantwoord(t, { requestId, request }) {
+    const lijst = nepLijst(request.url);   // code van de app zelf, dus die komt altijd, ook zonder internet
+    if (lijst) return send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(lijst).toString('base64') }, t.sessie);
     if (t.geenNet) return send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }, t.sessie);
     while (t.hangt) await sleep(50);   // een server die maar niet antwoordt
     let status = 200, data = {};
@@ -126,7 +128,7 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     t.wakker = async () => { await doe('Page.setWebLifecycleState', { state: 'active' }); await t.ev(zicht('delete document.visibilityState')) };
     t.net = aan => { t.geenNet = !aan; return doe('Network.emulateNetworkConditions', { offline: !aan, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
     await doe('Runtime.enable'); await doe('Page.enable'); await doe('Network.enable');
-    await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }] });
+    await doe('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }, { urlPattern: '*themoviedb.org*' }, { urlPattern: '*tmdb.org*' }, { urlPattern: '*ontdek/bekend/lijst.js*' }] });
     // zonder account: accounts uit via de vlaggen op afstand, zoals in rook.mjs. Met account: één keer per profiel klaarzetten, daarna is het aan de app
     const klaarzetten = account ? `if(!localStorage.getItem('nep-klaar')){localStorage.setItem('kb-account',${JSON.stringify(JSON.stringify(account))});localStorage.setItem('${SESSIE}',${JSON.stringify(JSON.stringify(sessieVan(account)))});localStorage.setItem('nep-klaar','1')}`
       : '', rijen = [...wereld.vlaggen, ...(account || uitgelogd ? [] : [{ naam: 'accounts', aan: false }])];
@@ -137,10 +139,11 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
   /** Twee tabbladen in een vers profiel. account: ingelogd als Laura. telefoon: ook een los toestel op dat account. begin(A): wat er al stond voordat B openging.
    *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor en je komt er niet langs, zoals op de website die nu online staat. bezoeker: ook
    *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
-   *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false } = {}) {
+   *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. bekend: op Ontdek de bekende regisseurs (hier zijn
+   *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false } = {}) {
     const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films,
-      vlaggen: [...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
+      vlaggen: [...(bekend ? [] : [{ naam: 'ontdekBekend', aan: false, waarde: null }]), ...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
     const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };

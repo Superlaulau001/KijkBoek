@@ -14,6 +14,7 @@ import { bezit, bijElkaar } from './agenda.js';
 import { fotoHtml } from './foto.js';
 import { knoppen, naarBuiten, filmBeeld, dagTekst, tijdTekst, datumBlok, stuurIn } from './delen.js';
 import { crewDeel, ookDeel, zetGezicht } from './crew.js';
+import { filmRij, filmKnop, allesKnop, voorbeeldTekst } from './films.js';
 import { zetKijk } from './straat-stand.js';
 
 const huisDeel = h => !h ? '' : `${sectieKop(t('ontdek.inFilmhuis'))}<img class="mkhuis" src="${h.licht}" alt="${esc(`${h.naam}, ${h.plaats}`)}" loading="lazy">
@@ -21,14 +22,19 @@ const huisDeel = h => !h ? '' : `${sectieKop(t('ontdek.inFilmhuis'))}<img class=
   ${naarBuiten(t('ontdek.kaartjesBij', { huis: h.naam }), h.kaartjes, 'mklink')}</div></div>`;
 const vraag = q => `<li><div><h3>${esc(q.vraag)}</h3><p class="citaat">${esc(q.antwoord)}</p></div>${q.beeld ? `<img src="${q.beeld}" alt="${esc(q.alt)}" loading="lazy">` : q.tmdb ? `<span class="mkposter" data-vraag-film="${+q.tmdb}"></span>` : ''}</li>`;
 
+/** Een film uit het voorbeeld met bekende regisseurs staat bij TMDB (f.open): het beeld en de knop openen het filmscherm. Een film van een maker heeft een eigen site. */
+const filmDeel = (m, f) => `<div class="mkdeel mkfilmdeel">${f.open ? `<button class="mkbeeldknop" data-open="${+f.open}" tabindex="-1" aria-hidden="true">${filmBeeld(f)}</button>` : filmBeeld(f)}
+  <div class="mkdeel mkfilmtekst"><div class="mkfilmkop"><h2 class="mkgroot">${esc(f.titel)}</h2><span class="zacht">${f.min ? t('ontdek.minuten', { n: f.min }) : esc(f.jaar || '')}</span></div>${f.zin ? `<p class="mkzin">${esc(f.zin)}</p>` : ''}
+  ${f.open ? `<div class="mkknop">${filmKnop(f)}${allesKnop(m)}</div>` : knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}</div></div>`;
+
 export function drawMaker(desc) {
   if (!bron()) return closeSheet();   // intussen is er geen inhoud meer
-  const w = bron().haal().week, m = w.maker, f = m.film;
+  const w = bron().haal().week, m = w.maker;
   openSheet(`<div class="mkbalk"><span class="mktitel" aria-hidden="true">${esc(m.naam)}</span><button data-act="back" aria-label="${t('ui.terug')}">${svg('back', 2.2)}</button></div>
   <div class="makerpagina"><div class="foto">${fotoHtml(w, { pagina: true })}</div>
-  <div class="mkdeel mkopen"><p class="citaat mkzegt">${esc(isGroot() ? bijElkaar(m.zegt) : m.zegt)}</p>${w.over ? `<p class="zacht">${esc(w.over)}</p>` : ''}</div>
-  <div class="mkdeel mkfilmdeel">${filmBeeld(f)}<div class="mkdeel mkfilmtekst"><div class="mkfilmkop"><h2 class="mkgroot">${esc(f.titel)}</h2><span class="zacht">${t('ontdek.minuten', { n: f.min })}</span></div>${f.zin ? `<p class="mkzin">${esc(f.zin)}</p>` : ''}
-  ${knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}</div></div>
+  ${m.zegt ? `<div class="mkdeel mkopen"><p class="citaat mkzegt">${esc(isGroot() ? bijElkaar(m.zegt) : m.zegt)}</p>${w.over ? `<p class="zacht">${esc(w.over)}</p>` : ''}</div>` : ''}
+  ${filmDeel(m, m.film)}
+  ${m.persoon ? filmRij(t('ontdek.ookVan', { naam: esc(m.naam) }), m.films.slice(1)) + voorbeeldTekst() : ''}
   ${crewDeel(m, { kop: true })}
   <div class="mkdeel mkhuisdeel">${huisDeel(flags.filmhuizen && w.huis)}</div>
   ${w.vragen.length ? `${sectieKop(esc(t(w.vragen.length === 3 ? 'ontdek.vragenAan' : 'ontdek.vragenKort', { naam: m.voornaam })))}<ul class="mkvragen">${w.vragen.map(vraag).join('')}</ul>` : ''}

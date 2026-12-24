@@ -1,0 +1,89 @@
+// Ontdek met bekende regisseurs (flags.ontdekBekend, features/ontdek/bekend) in een echte Chrome, op een telefoon, een tablet en een laptop.
+// node tools/rooktest/bekend.mjs <url van een dev-server> [--alleen=<deel van de naam>]     duurt ongeveer 20 seconden. Exit 1 als een proef mislukt.
+// Er gaat niets naar TMDB. De regisseurs zijn hier verzonnen, met getekende gezichten (BEKENDEN in nepfilms.mjs): twee van de acht hebben geen foto of
+// geen beeld van een film, en die slaat de app over.
+import { startChrome, sleep } from './tabbladen-chrome.mjs';
+import { zetMaat } from './breed-schermen.mjs';
+
+const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), alleen = (args.find(a => a.startsWith('--alleen=')) || '').slice(9).toLowerCase();
+if (!url) { console.log('Gebruik: node tools/rooktest/bekend.mjs http://localhost:5173/'); process.exit(1) }
+const { opstelling, sluit } = await startChrome(url);
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (120 s), gestopt.'); sluit().then(() => process.exit(1)) }, 120e3).unref();
+
+const gelijk = (wat, echt, moet) => { if (JSON.stringify(echt) !== JSON.stringify(moet)) throw new Error(`${wat}: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`) };
+/** Wacht tot de code hetzelfde teruggeeft als verwacht (hooguit 5 s). */
+async function tot(t, wat, code, moet) { let nu; for (let i = 0; i < 100; i++) { nu = await t.ev(code); if (JSON.stringify(nu) === JSON.stringify(moet)) return; await sleep(50) } gelijk(wat, nu, moet) }
+const ONTDEK = `await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'ontdek'});`, MAKERS = ['Ayla Demir', 'Bo Hendriks', 'Kofi Sluis', 'Ravi Adan', 'Teun Vos', 'Yara Winter'];
+/** Alle namen op de pagina: die op de grote foto en die van de banen. */
+const NAMEN = `return [...document.querySelectorAll('#v-ontdek .fotonaam,#v-ontdek .baan h3')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()).sort()`;
+const naarOntdek = async t => { await t.ev(ONTDEK); await tot(t, 'de makers', NAMEN, MAKERS) };
+/** De app opnieuw openen op Ontdek. eerste: er is nog niets bewaard. hangt: de server antwoordt niet. stuk: elk verzoek mislukt. */
+async function open(t, { eerste = false, hangt = false, stuk = false }) {
+  if (eerste) await t.ev(`localStorage.removeItem('kb-t-ontdek-bekend')`);
+  t.hangt = hangt; t.geenNet = stuk; await t.herlaad(); await t.ev(ONTDEK + 'await w(300)');
+}
+/** Wat er staat zolang er geen makers zijn: [lege vakken, een melding met een knop]. */
+const WACHT = `return [!!$('#v-ontdek .mkwacht[role="status"]'),!!$('#v-ontdek .empty [data-act="ontdekWeer"]')]`;
+const ZIJWAARTS = `const v=$('#sheet').hidden?$('#scroller'):$('#panel');return Math.max(0,v.scrollWidth-v.clientWidth)`;
+
+const proeven = [], proef = (naam, op, fn, taal = 'nl') => proeven.push({ naam, op, fn, taal });
+
+const TEKST = { nl: ['Nog vijf makers', 'Een voorbeeld met bekende regisseurs. Zij doen niet mee met Fillem. Hun foto’s en films komen van TMDB.', 'Meer over'],
+  en: ['Five more makers', 'An example with well-known directors. They are not involved with Fillem. Their photos and films come from TMDB.', 'More about'] };
+for (const [op, taal] of [['telefoon', 'nl'], ['tablet', 'nl'], ['laptop', 'nl'], ['telefoon', 'en']]) proef(`Er staan makers met een foto en hun films, en dat het een voorbeeld is (${op}, ${taal})`, op, async ({ A }) => {
+  await naarOntdek(A); const [kop, regel, meer] = TEKST[taal];
+  gelijk('wie geen foto of film heeft, staat er niet bij', await A.ev(`return [$('#v-ontdek .mkbanen h2').textContent,document.querySelectorAll('#v-ontdek .baan').length]`), [kop, 5]);
+  gelijk('het staat erbij', await A.ev(`return $('#v-ontdek .mkvoorbeeld').textContent`), regel);
+  gelijk('op elke knop de hele naam', await A.ev(`return [...document.querySelectorAll('#v-ontdek .baan')].every(b=>b.querySelector('.baanknop .dicht').textContent==='${meer} '+b.querySelector('h3').textContent.replace(/\\s+/g,' ').trim())`), true);
+  // geen woord dat we een echt mens in de mond leggen, geen crewfoto, en geen gaten in de tekst
+  gelijk('geen citaat, geen crew, geen undefined', await A.ev(`const v=$('#v-ontdek');return [v.querySelectorAll('.citaat,.fotozegt,.mkmee,[data-mk-kijk]').length,/undefined|null|NaN/.test(v.innerHTML)]`), [0, false]);
+  // het vak met de naam (met zijn eigen witruimte) begint pas naast de foto, ook in de even banen: die schoven eerst 3% op, en dan plakte de naam aan de foto
+  const gaten = await A.ev(`return [...document.querySelectorAll('#v-ontdek .baan')].map(b=>{const [f,n]=['.baanik','.baantekst'].map(s=>b.querySelector(s).getBoundingClientRect());return Math.round(Math.max(n.left-f.right,f.left-n.right))})`);
+  if (gaten.some(g => g < 0)) throw new Error('de naam staat te dicht op de foto: ' + JSON.stringify(gaten));
+  gelijk('niets rolt zijwaarts', await A.ev(ZIJWAARTS), 0);
+}, taal);
+
+proef('De films komen pas als een baan opengaat, en een tik opent het gewone filmscherm', 'telefoon', async ({ A }) => {
+  await naarOntdek(A); const films = `return ['#baan-990003 template','#baan-990003 [data-open] img','#v-ontdek .baanmeer:not([hidden])'].map(s=>document.querySelectorAll(s).length)`;
+  if (await A.ev(`return !$('[data-baan="990003"]')`)) await A.ev(`const b=await import('/src/features/ontdek/bekend/lijst.js');b.BEKEND.reverse();(await import('/src/core/shell.js')).buildTab('ontdek')`);   // deze week staat Kofi zelf op de grote foto
+  gelijk('dicht: nog niets opgehaald', await A.ev(films), [1, 0, 0]);
+  await A.ev(`click('[data-baan="990003"]');await w(300)`); gelijk('open: twee films', await A.ev(films), [0, 2, 1]); gelijk('de bekendste eerst', await A.ev(`return [...document.querySelectorAll('#baan-990003 [data-open] b')].map(e=>e.textContent)`), ['Walvis op zolder', 'Low Tide Radio']);
+  await A.ev(`click('#baan-990003 [data-open]')`); await tot(A, 'het filmscherm', `const m=await import('/src/core/sheets.js');return [m.stapel().map(d=>d.k).join(),!!$('#panel .fkb')]`, ['film', true]);
+  await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(400)`); gelijk('terug: de baan is nog open', await A.ev(films), [0, 2, 1]);
+  await A.ev(`click('#baan-990003 [data-person]')`); await tot(A, 'alle films van', `const m=await import('/src/core/sheets.js');return m.stapel().map(d=>d.k+':'+d.id).join()`, 'person:990003');
+});
+
+for (const op of ['telefoon', 'laptop']) proef(`De pagina van de maker van de week (${op})`, op, async ({ A }) => {
+  await naarOntdek(A); const naam = await A.ev(`return $('#v-ontdek .fotonaam').textContent.replace(/\\s+/g,' ').trim()`); await A.ev(`click('#v-ontdek .foto');await tot(()=>$('#panel .makerpagina'));await w(500)`);
+  gelijk('zelfde naam, met de regel dat het een voorbeeld is', await A.ev(`return [$('#panel .fotonaam').textContent.replace(/\\s+/g,' ').trim(),$('#panel .mkvoorbeeld')?.textContent.includes('niet mee met Fillem')]`), [naam, true]);
+  gelijk('geen citaat, geen vragen, geen crew, geen undefined', await A.ev(`const p=$('#panel');return [p.querySelectorAll('.citaat,.fotozegt,.mkvragen,.mkmee,.mkhuis').length,/undefined|null|NaN/.test(p.innerHTML)]`), [0, false]);
+  gelijk('niets rolt zijwaarts', await A.ev(ZIJWAARTS), 0);
+  await A.ev(`click('#panel .btn.pri[data-open]')`); await tot(A, 'Meer over de film', `const m=await import('/src/core/sheets.js');return m.stapel().map(d=>d.k).join()`, 'makerWeek,film');
+});
+
+proef('Zolang ze onderweg zijn, staan er lege vakken; daarna vanzelf de makers', 'telefoon', async ({ A }) => {
+  await open(A, { eerste: true, hangt: true }); gelijk('lege vakken', await A.ev(WACHT), [true, false]); gelijk('geen verzonnen makers', await A.ev(NAMEN), []);
+  A.hangt = false; await tot(A, 'de makers', NAMEN, MAKERS); gelijk('de vakken zijn weg', await A.ev(WACHT), [false, false]);
+});
+
+proef('Lukt het niet, dan een melding met een knop; met internet gaat het vanzelf verder', 'telefoon', async ({ A }) => {
+  await open(A, { eerste: true, stuk: true }); await tot(A, 'een storing', WACHT, [false, true]);
+  A.geenNet = false; await A.ev(`click('#v-ontdek [data-act="ontdekWeer"]')`); await tot(A, 'met de knop', NAMEN, MAKERS);
+  await open(A, { stuk: true }); gelijk('wat er al was, blijft bij een storing staan', await A.ev(NAMEN), MAKERS);
+  await open(A, { eerste: true, stuk: true }); await A.net(false); await tot(A, 'zonder internet', WACHT, [false, true]); await A.net(true); await tot(A, 'vanzelf', NAMEN, MAKERS);
+});
+
+const rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
+async function doe(p) {
+  let o = null; const begin = Date.now();
+  try {
+    o = await opstelling({ een: true, account: true, films: true, bekend: true }); await zetMaat(o, p.op);
+    await o.A.ev(`(await import('/src/core/settings.js')).setSetting('taal','${p.taal}')`); await o.A.herlaad(); await p.fn(o);
+    const f = o.A.fouten.filter(x => !/Sync mislukt|offline|Failed to fetch|AuthRetryable/i.test(x)); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
+    console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);
+  } catch (e) { mis++; console.log(`MIS     ${p.naam}\n        ${e.message}` + (o?.A.fouten.length ? `\n        console: ${o.A.fouten.slice(0, 3).join(' | ')}` : '')) }
+  if (o) await o.weg();
+}
+await Promise.all(Array.from({ length: 4 }, async () => { while (rij.length) await doe(rij.shift()) }));
+console.log(`\n${mis ? mis + ' proef/proeven mis.' : 'alles goed'} (${Math.round((Date.now() - t0) / 1000)} s)`);
+await sluit(); process.exit(mis ? 1 : 0);

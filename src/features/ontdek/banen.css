@@ -8,11 +8,12 @@
 .baanin { container-type: inline-size; }
 .baanin > div { display: flex; min-height: 276px; }
 .mkbanen > ul > li:nth-child(even) .baanin > div { flex-direction: row-reverse; }
-.baanik { position: relative; flex: none; align-self: flex-end; width: 49.5%; margin-inline: -3% 0; }
-.mkbanen > ul > li:nth-child(even) .baanik { margin-inline: 0 -3%; }
+.baanik { position: relative; flex: none; align-self: flex-end; width: 49.5%; }
+/* een uitgeknipt portret mag een klein stukje buiten de baan vallen */
+.baanlos { margin-inline: -3% 0; } .mkbanen > ul > li:nth-child(even) .baanlos { margin-inline: 0 -3%; }
 .baanik img { display: block; width: 100%; height: auto; }
 /* een echte foto heeft een eigen achtergrond en vult de hele helft */
-.baanik.baanvol { align-self: stretch; margin-inline: 0; } .baanik.baanvol img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.baanik.baanvol { align-self: stretch; } .baanik.baanvol img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .baantekst { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--ruimte-3); padding: 20px 20px 16px 4px; }
 .mkbanen > ul > li:nth-child(even) .baantekst { padding-inline: 20px 4px; }
 .mkbanen > ul > li:nth-child(even) .baanvol + .baantekst { padding-right: var(--ruimte-3); } .baanvol + .baantekst { padding-left: var(--ruimte-3); }
@@ -49,8 +50,17 @@
 .mkhoofden img { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
 .mkhoofden b { display: block; font-weight: 500; font-size: 1.125rem; line-height: 1.2; }
 
-.mkook .hscroll > div { flex: none; width: 158px; }
+.mkook .hscroll > :is(div, button) { flex: none; width: 158px; text-align: left; }
 .mkook b { display: block; margin-top: var(--ruimte-2); font-weight: 500; line-height: 1.2; } .mkook .zacht { display: block; margin-top: 2px; line-height: 1.25; }
+
+/* het voorbeeld met bekende regisseurs (films.js): hun films, en erbij dat het een voorbeeld is */
+.mkfilms button:active { opacity: .8; } .baanmeer .mkfilms .skop { margin-top: 0; }
+.mkbanen > .mkvoorbeeld { margin: calc(-1 * var(--ruimte-2)) 0 18px; } .makerpagina .mkvoorbeeld { margin-top: 26px; }
+/* nog aan het laden (wacht.js): de kleur van een foto die nog laadt (straat.css), zodat het in elkaar overloopt */
+.mkwacht .po { width: 100%; height: 100%; border-radius: 0; background: var(--kleur-vlak); } .mkwacht .foto.skelet { background: none; } .mkwacht .foto .po { background: linear-gradient(var(--kleur-vlak) 40%, var(--kleur-achtergrond)); }
+.mkwacht .baan { height: 330px; background: none; } .mkwacht li:nth-child(even) .po { background: var(--kleur-vlak-2); }
+.mkwacht .skelet-regel { width: 60%; max-width: 340px; height: 2.125rem; margin: 0 0 22px; }
+#v-ontdek .empty .btn { margin-top: 20px; }
 
 /* ---- tablet en laptop: rijen van één en twee banen, van rand tot rand ----
    Een baan alleen is een brede strook met een grote naam. Klapt er een open, dan komt dat onder de hele rij: daarom doet de lijst zelf niet mee (contents)
@@ -92,12 +102,13 @@
   html.groot .baanmeer .mkwie { grid-column: 2; margin-top: 30px; font-size: 1.125rem; } html.groot .mkwie b { font-size: 1.5rem; }
   html.groot .baanmeer .mkook { grid-column: 2; min-width: 0; align-self: end; } html.groot #v-ontdek .baanmeer .mkook .skop { margin: 34px 0 14px; } html.groot #v-ontdek .baanmeer .skop h2 { font-size: 1.375rem; }
   /* de andere films: allemaal in beeld, dus niet opzij rollen */
-  html.groot .mkook .hscroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 30%, 208px), 1fr)); gap: 20px 12px; margin: 0; padding: 0; overflow: visible; } html.groot .mkook .hscroll > div { width: auto; }
+  html.groot .mkook .hscroll { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 30%, 208px), 1fr)); gap: 20px 12px; margin: 0; padding: 0; overflow: visible; } html.groot .mkook .hscroll > :is(div, button) { width: auto; }
   /* zonder crewfoto staat het gesprek links en de hoofden rechts */
   html.groot .baanmeer:not(:has(.mkgroep)) { grid-template-rows: auto 1fr; } html.groot .baanmeer:not(:has(.mkgroep)) :is(.baanzegt, .mkook) { grid-column: 1; }
   html.groot .baanmeer:not(:has(.mkgroep)) .mkmee { grid-column: 2; grid-row: 1 / span 2; margin: 0; } html.groot #v-ontdek .baanmeer .mkmee .skop { margin: 0 0 14px; }
   html.groot .baanmeer:not(:has(.mkgroep)) .mkook { align-self: end; }
-  html.groot .baanmeer.kort:not([hidden]) { display: block; } html.groot .kort .baanzegt { max-width: 40em; }
+  html.groot .baanmeer.kort:not([hidden]) { display: block; } html.groot .kort .baanzegt { max-width: 40em; } html.groot .kort > .mkknop { max-width: 340px; margin-top: 26px; }
+  html.groot #v-ontdek .mkbanen > .mkvoorbeeld { max-width: 44em; margin: -12px 0 26px; } html.groot #v-ontdek .baanmeer .mkfilms .skop { margin-top: 0; }
 
   /* de pagina van de maker: de namen naast de foto */
   html.groot .makerpagina .mkmee { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr; column-gap: 36px; margin-top: 60px; }
@@ -118,6 +129,8 @@
   html.groot :is(.baanmeer:not([hidden]), .makerpagina .mkmee) { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 64px; }
   html.groot .baanzegt .citaat { font-size: 2rem; line-height: 1.32; }
   html.groot .baanmeer .hscroll:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* de films van een regisseur: allemaal naast elkaar, en met weinig films worden ze niet reusachtig */
+  html.groot :is(.baanmeer, .makerpagina) .mkfilms .hscroll { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 280px); }
 }
 
 /* met een muis: het portret komt een beetje naar voren */

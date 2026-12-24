@@ -39,6 +39,8 @@ export const flags = {
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   ontdekDemo: true,   // de nieuwe Ontdek met verzonnen makers en filmhuizen (features/ontdek/demo): aan zolang Laurens test (ook in de iOS-app),
                       // uit vóór de App Store (RELEASE=1 bewaakt dat). Uit = een korte uitleg. Zie docs/plan-nieuw-ontdek.md
+  ontdekBekend: true, // Ontdek met bekende regisseurs: echte foto's en films van TMDB (features/ontdek/bekend). Gaat vóór de verzonnen makers van ontdekDemo. Alleen voor
+                      // de testversie: deze mensen doen niet mee met Fillem, dus uit vóór de App Store (RELEASE=1 bewaakt dat). Wie erop staat: bekend/lijst.js
   ontdekNieuw: false, // Ontdek met echte makers en filmhuizen uit de database (migratie 25 en 26, op beide projecten; op het echte nog zonder inhoud). Gaat vóór het voorbeeld
                       // zodra er een maker van de week en drie andere makers zijn (met filmhuizen aan: drie filmhuizen). Zie docs/plan-nieuw-ontdek.md, stap 4
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen

@@ -30,7 +30,7 @@ let antwoord, vragen;
 /** Ophalen met dit antwoord van de server. */
 const met = async data => { antwoord = { data, error: null }; return G.haalOntdek() };
 beforeEach(() => {
-  flags.accounts = true; flags.ontdekNieuw = true; flags.ontdekDemo = true; flags.filmhuizen = true; setSetting('taal', 'nl');
+  flags.accounts = true; flags.ontdekNieuw = true; flags.ontdekDemo = true; flags.ontdekBekend = false; flags.filmhuizen = true; setSetting('taal', 'nl');
   mem.set('kb-account', JSON.stringify({ id: 'acc-a' })); vragen = 0; E.vergeetEcht();
   zetClientVoorTest({ rpc: async naam => { assert.equal(naam, 'ontdek'); vragen++; return antwoord } });
 });

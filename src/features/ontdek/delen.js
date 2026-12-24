@@ -2,6 +2,7 @@
 import { esc, fmtWeekdag, fmtTijd, cap, maanden } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
+import { posterImg } from '../../ui/poster.js';
 import { VOORBEELD } from './agenda.js';
 
 /** Knop Kijklijst. De html begint altijd op 'uit'; actions.js zet hem daarna goed (zo verandert de pagina niet bij een tik). */
@@ -16,7 +17,11 @@ export function knoppen(f, tekst, link) {
   const html = kijkKnop(f) + naarBuiten(tekst, link, f.kijk ? 'btn' : 'btn pri');
   return html && `<div class="mkknop">${html}</div>`;
 }
-export const filmBeeld = f => `<img class="mkbeeld" src="${f.beeld}" alt="${esc(t('ontdek.beeldUit', { titel: f.titel }))}" loading="lazy">`;
+/** Een plaatje van onszelf (x = het adres) of van TMDB (x = {pad}). Dat laatste gaat via posterImg: dan bewaart de iOS-app het ook. lui = laden als het bijna in beeld is. */
+export const plaatje = (x, { alt = '', klasse = '', maat = 'w780', lui = true } = {}) => (x?.pad ? posterImg(x.pad, maat, { alt, klasse })
+  : `<img${klasse ? ` class="${klasse}"` : ''} src="${x}" alt="${esc(alt)}"${lui ? ' loading="lazy"' : ''}>`);
+/** alt leeg: het beeld staat in een knop met de titel erbij. */
+export const filmBeeld = (f, alt = t('ontdek.beeldUit', { titel: f.titel })) => plaatje(f.beeld, { alt, klasse: 'mkbeeld' });
 export const dagTekst = h => cap(fmtWeekdag(h.datum));
 export const tijdTekst = h => fmtTijd(h.tijd);
 /** De datum met een groot cijfer: 23, en daaronder 'december' (of 'vanavond'). */

@@ -6,6 +6,7 @@ import { isGroot } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { dagenOver, naamBreed, heeftStaart, kortCitaat, bijElkaar } from './agenda.js';
+import { plaatje } from './delen.js';
 
 /** 'nog 5 dagen'. Is er deze week geen nieuwe maker, dan blijft de vorige staan, zonder aftellen. */
 export const nogTekst = w => { if (w.loopt === false) return ''; const n = dagenOver(appDay()); return n ? t('ontdek.nogDagen', { n }) : t('ontdek.laatsteDag') };
@@ -18,8 +19,8 @@ export function fotoHtml(w, { pagina = false } = {}) {
   const { maker: m } = w, groot = isGroot(), beeld = (groot && w.omslagGroot) || w.omslag;
   const kop = pagina ? `<h1>${t('ontdek.weekMaker')}</h1>` : `<b>${t('ontdek.weekMaker')}${svg('chev', 2.8)}</b>`;
   // een echte foto heeft een eigen achtergrond: op een breed scherm vult hij ook wazig de rest van het titelbeeld
-  const waas = groot && w.echt ? `<img class="fotowaas" src="${beeld}" alt="">` : '';
-  const citaat = groot && !pagina ? `<span class="fotozegt citaat">${esc(bijElkaar(kortCitaat(m.zegt)))}</span>` : '';
-  return `${waas}<img src="${beeld}" alt="${esc(t('ontdek.portret', { naam: m.naam }))}"><span class="fotokop${pagina ? ' pagina' : ''}${w.echt ? ' wit' : ''}">${kop}<span>${nogTekst(w)}</span></span>${citaat}
+  const groots = { maat: 'original', lui: false }, waas = groot && w.echt ? plaatje(beeld, { ...groots, klasse: 'fotowaas' }) : '';
+  const citaat = groot && !pagina && m.zegt ? `<span class="fotozegt citaat">${esc(bijElkaar(kortCitaat(m.zegt)))}</span>` : '';
+  return `${waas}${plaatje(beeld, { ...groots, alt: t('ontdek.portret', { naam: m.naam }) })}<span class="fotokop${pagina ? ' pagina' : ''}${w.echt ? ' wit' : ''}">${kop}<span>${nogTekst(w)}</span></span>${citaat}
   <span class="fotonaam" style="${naamMaten(m, groot)}">${esc(m.voornaam)} <br>${esc(m.achternaam)}</span>`;
 }

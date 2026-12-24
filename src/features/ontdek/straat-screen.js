@@ -3,7 +3,7 @@
 import { flags } from '../../flags.js';
 import { esc, fmtDag } from '../../core/format.js';
 import { appDay } from '../../core/tijd.js';
-import { zetHtml } from '../../core/dom.js';
+import { zetHtml, kern } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
@@ -54,9 +54,10 @@ const makers = lijst => !lijst.length ? '' : `${sectieKop(t('ontdek.wieMaakten')
 const metStraat = d => `${straat(d)}${huizenInfo(d.huizen)}${agenda(d.agenda || d.huizen)}${makers(d.makers)}`;
 
 export function viewStraat(sec) {
-  const d = bron().haal(), w = d.week, over = nogTekst(w), huizen = flags.filmhuizen;
-  zetHtml(sec, `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
+  const d = bron().haal(), w = d.week, over = nogTekst(w), huizen = flags.filmhuizen && d.huizen.length;
+  const html = `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
   ${huizen ? metStraat(d) : meerMakers(d)}
-  <div class="mkdeel mkslotdeel">${sectieKop(t(huizen ? 'ontdek.zelfFilm' : 'ontdek.straksJij'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`);
+  <div class="mkdeel mkslotdeel">${sectieKop(t(huizen ? 'ontdek.zelfFilm' : 'ontdek.straksJij'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`;
+  zetHtml(sec, html, kern(html));   // een plaatje dat intussen geladen is, is geen reden om de pagina opnieuw te tekenen
   zetGoed();
 }

@@ -1,6 +1,7 @@
 // Welke kleurbanen (makers.js) open staan. De html van de pagina is altijd dezelfde, met alles dicht; dit klapt daarna open wat open stond.
 import { $ } from '../../core/dom.js';
 import { isGroot } from '../../core/groot.js';
+import { toonFilms } from './films.js';
 
 const open = new Set();
 const knoppen = () => [...document.querySelectorAll('#v-ontdek [data-baan]')];
@@ -12,7 +13,11 @@ export const buur = i => (i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : -1);
 
 /** Na het tekenen: alles zoals het stond. */
 export function zetBanen() {
-  for (const b of knoppen()) { const op = open.has(b.dataset.baan); b.setAttribute('aria-expanded', String(op)); document.getElementById(b.getAttribute('aria-controls')).hidden = !op }
+  for (const b of knoppen()) {
+    const op = open.has(b.dataset.baan), deel = document.getElementById(b.getAttribute('aria-controls'));
+    if (op) toonFilms(deel);
+    b.setAttribute('aria-expanded', String(op)); deel.hidden = !op;
+  }
 }
 /** Een baan open of dicht. Twee banen naast elkaar delen de ruimte eronder, dus daar gaat de andere dicht. */
 export function klap(id) {

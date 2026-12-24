@@ -8,9 +8,9 @@ import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { bron } from './bron.js';
+import { bron, laad, opnieuwOver, probeerWeer, vanInternet } from './bron.js';
 import { vergeet } from './demo/bron.js';
-import { laadAlsNodig, misGing, nogWachten, probeerWeer, vergeetEcht, echtAan } from './echt-bron.js';
+import { vergeetEcht } from './echt-bron.js';
 import { drawMaker, zetPosters, zetBalk } from './maker-screen.js';
 import { zetGezicht } from './crew.js';
 import { klap } from './banen.js';
@@ -21,6 +21,7 @@ registerSheetRefresh('makerWeek', zetPosters);   // de poster van een genoemde f
 registerActions({
   makerWeek: () => show({ k: 'makerWeek' }),
   geenSite: () => toast(t('ontdek.voorbeeldSite')),
+  ontdekWeer: () => { probeerWeer(); teken(); ververs() },
   tipHuis: () => toast(t('ontdek.tipBinnenkort'))
 });
 registerAttrs({
@@ -46,13 +47,13 @@ window.addEventListener('resize', () => { if (isGroot() && S.tab === 'ontdek') z
 // een verborgen tab onthoudt niet hoe ver de straat gerold was
 onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } });
 
-// echte inhoud: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
+// wat van internet komt: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
 const teken = () => { if (S.tab === 'ontdek') buildTab('ontdek'); else markStale('ontdek') };
 let weer = 0;
 export async function ververs() {
-  await laadAlsNodig(teken); if (!misGing()) return;
-  clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek' && isVoorgrond()) ververs() }, nogWachten() + 100);   // mislukt: zolang je hier bent nog eens
+  await laad(teken); const ms = opnieuwOver(); if (!ms) return;
+  clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek' && isVoorgrond()) ververs() }, ms);   // mislukt: zolang je hier bent nog eens
 }
-opVoorgrond(() => { if (!echtAan()) return; probeerWeer(); teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
+opVoorgrond(() => { if (!vanInternet()) return; probeerWeer(); teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
 opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
 bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });

@@ -11,11 +11,13 @@ const GROTER = { w185: 'w342', w342: 'w500', w500: 'w780' };
 /**
  * Alleen de <img> (wordt zichtbaar zodra hij geladen is: core/shell.js zet dan 'ok'). In de iOS-app met postercache: data-pc in plaats van src,
  * core/posters.js vult de src in vanuit de cache (of de al bekende blob-URL meteen, zonder knipperen).
+ * alt = wat VoiceOver zegt (leeg: de titel staat er al bij); klasse = een extra klasse voor de opmaak.
  */
-export function posterImg(path, size) {
+export function posterImg(path, size, { alt = '', klasse = '' } = {}) {
   const k = ((isGroot() && GROTER[size]) || size) + path, src = posterCacheAan() ? posterSrc(k) : IMG + k;
-  if (isGeladen(src)) return `<img class="fi ok" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}src="${src}" alt="">`;   // al eens geladen: meteen tonen
-  return `<img class="fi" ${posterCacheAan() ? `data-pc="${esc(k)}" ` : ''}${src ? `src="${src}" ` : ''}alt="" loading="lazy" decoding="async">`;
+  const extra = klasse ? ' ' + klasse : '', cache = posterCacheAan() ? `data-pc="${esc(k)}" ` : '', tekst = `alt="${esc(alt)}"`;
+  if (isGeladen(src)) return `<img class="fi ok${extra}" ${cache}src="${src}" ${tekst}>`;   // al eens geladen: meteen tonen
+  return `<img class="fi${extra}" ${cache}${src ? `src="${src}" ` : ''}${tekst} loading="lazy" decoding="async">`;
 }
 
 /** Plaatshouder: hele titel, of (small) alleen de eerste letter zonder lidwoord. */

@@ -5,7 +5,7 @@ import { maakProef } from './draai.mjs';
 
 const [url] = process.argv.slice(2); if (!url) { console.log('Gebruik: node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/'); process.exit(1) }
 // accounts aan en nog niemand ingelogd; TMDB antwoordt met een film die niet bestaat
-const extra = `;localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[]}));
+const extra = `;localStorage.setItem('kb-vlaggen',JSON.stringify({at:0,rijen:[{naam:'ontdekBekend',aan:false}]}));
 {const dicht=window.fetch,film={id:603,title:'Baan vier',release_date:'2025-05-01',runtime:104,overview:'Een zwemster van zeventig.',genres:[],vote_count:9,credits:{cast:[],crew:[]},translations:{translations:[]},videos:{results:[]},images:{posters:[],backdrops:[]},external_ids:{},'watch/providers':{results:{}},release_dates:{results:[]},recommendations:{results:[]},keywords:{keywords:[]}};
 window.fetch=(v,...r)=>{const u=new URL(v?.url||v,location.href);if(!u.hostname.endsWith('themoviedb.org'))return dicht(v,...r);return Promise.resolve(new Response(JSON.stringify(u.pathname.endsWith('/movie/603')?film:{page:1,results:[],total_pages:1,total_results:0,genres:[]}),{headers:{'content-type':'application/json'}}))}}`;
 const { s, draai } = maakProef(url, { extra }), A = (naam, code, uitkomst) => s('A', naam, code, uitkomst), B = (naam, code, uitkomst) => s('B', naam, code, uitkomst);

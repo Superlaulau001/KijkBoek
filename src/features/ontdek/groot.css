@@ -42,7 +42,11 @@
   html.groot .foto:has(.fotowaas) { background: var(--kleur-vlak); }
   html.groot .foto .fotowaas { left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); translate: none; object-position: 50% 30%; opacity: .6; filter: blur(30px) brightness(.6) saturate(1.4); }
   html.groot .foto .fotowaas + img { left: max(64%, var(--zij) + 200px + .39 * var(--hoog)); top: -12%; height: 118%; -webkit-mask-image: linear-gradient(90deg, transparent, currentColor 22%, currentColor 78%, transparent); mask-image: linear-gradient(90deg, transparent, currentColor 22%, currentColor 78%, transparent); }
-  html.groot .fotokop.wit::before { inset: -30px -100vw -70px; background: linear-gradient(var(--foto-schaduw) 45%, transparent); }
+  /* de schaduw achter de letters staat links en rechts, niet over het gezicht in het midden */
+  html.groot .fotokop.wit::before {
+    inset: -30px calc(-1 * var(--zij)) -70px calc(-50px - var(--zij)); background: linear-gradient(var(--foto-schaduw) 45%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, currentColor 30%, transparent 48%, transparent 74%, currentColor 84%); mask-image: linear-gradient(90deg, currentColor 30%, transparent 48%, transparent 74%, currentColor 84%);
+  }
   html.groot .fotokop.wit ~ .fotozegt { color: var(--foto-naam); }
   html.groot .fotokop.wit ~ .fotonaam::before { background: linear-gradient(var(--avond-0), var(--avond-1) 12%, var(--avond-2) 36%, var(--avond-3) 74%, var(--kleur-achtergrond)); }
 
@@ -82,7 +86,7 @@
   html.groot .mkopen { position: relative; z-index: 2; display: block; max-width: 40em; margin-top: -30px; }
   html.groot .makerpagina .mkzegt { margin: 0 0 14px; font-size: 1.875rem; }
   html.groot :is(.mkfilmdeel, .mkhuisdeel) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; }
-  html.groot .mkfilmdeel { margin-top: 48px; } html.groot .mkfilmdeel > .mkbeeld { margin: 0; }
+  html.groot .mkfilmdeel { margin-top: 48px; } html.groot .mkfilmdeel > :is(.mkbeeld, .mkbeeldknop) { margin: 0; }
   html.groot .mkfilmtekst { display: block; } html.groot .mkfilmkop { margin-top: 0; }
   html.groot .mkfilmtekst .mkknop { flex-direction: column; } html.groot .mkfilmtekst .btn { flex: none; min-height: 50px; }   /* smalle kolom: onder elkaar, dan breekt er niets af */
   html.groot .mkhuisdeel .skop { grid-column: 1 / -1; } html.groot .mkhuisdeel .mkdraait { margin: 0; }

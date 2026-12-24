@@ -14,6 +14,8 @@
   background: linear-gradient(var(--avond-0) 0, var(--avond-1) 34%, var(--avond-2) 68%, var(--avond-3) 90%, var(--kleur-achtergrond) 100%);
 }
 button.foto:active img { transform: scale(1.025); }
+/* een echte foto (w.echt): geen oranje vlak terwijl hij laadt, en dan verschijnt hij rustig */
+.foto:has(.fotokop.wit) { background: var(--kleur-vlak); } .foto img.fi { transition: transform var(--duur-traag), opacity .35s ease; }
 button.foto:focus-visible { outline-offset: -3px; }
 .fotokop { position: absolute; left: var(--zij); right: var(--zij); top: 13px; display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-2); color: var(--foto-inkt); white-space: nowrap; }
 .fotokop.pagina { left: 62px; right: var(--ruimte-4); top: 17px; }
