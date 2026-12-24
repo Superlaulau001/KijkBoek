@@ -8,7 +8,8 @@ import { LETTERS, legeVraag, net } from './keuring.js';
 
 // ---------- een regel herkennen ----------
 // 'Vraag 7: …', 'Vraag 7 van 15', 'Vraag 7 (Alien, moeilijk)', 'V7. …'. De groepen: het nummer, wat er tussen haakjes staat, het leesteken, de rest.
-const VRAAG = /^(?:vraag|question)\s*(\d{1,2})?(?:\s*(?:\/|van|of)\s*\d{1,2})?\s*(?:\(([^)]{1,60})\))?\s*([:.)\]–—-]*)\s*(.*)$/i, KORT = /^[VQ]\s?(\d{1,2})\s*()([:.)])\s*(.*)$/;
+const VRAAG = /^(?:vraag|question)\s*(\d{1,2})?(?:\s*(?:\/|van|of)\s*\d{1,2})?\s*(?:\(([^)]{1,60})\))?\s*([:.)\]–—-]*)\s*(.*)$/i;
+const KORT = /^[VQ]\s?(\d{1,2})\s*()([:.)])\s*(.*)$/;
 const NUMMER = /^(\d{1,2})\s*[.):\]]\s+(.*)$/;   // '7. In welke stad …'
 // 'A: …', 'a) …', maar niet 'A.I.' of 'E.T.'
 const ANTWOORD = /^(?:antwoord\s+|answer\s+)?\(?([A-F])\s*(?:[:)\]]\s*|\.(?!\s*[A-Z]\.)\s*|\s[–—-]\s+)(.*)$/i;
