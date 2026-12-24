@@ -95,7 +95,7 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 
 ### Ontdek: bekende regisseurs, en de App Store
 
-`bekend.mjs` kijkt op een telefoon, tablet en laptop naar het voorbeeld met bekende regisseurs (vlag `ontdekBekend`): staan ze er met hun films, staat erbij dat het een voorbeeld is, en wat zie je zolang ze onderweg zijn of als het ophalen mislukt? Hij probeert ook de App Store-stand, zonder voorbeeld: Ontdek staat pas in het menu als er echte makers zijn. Doe dit na een wijziging in `features/ontdek`.
+`bekend.mjs` kijkt op een telefoon, tablet en laptop naar het voorbeeld met bekende regisseurs (vlag `ontdekBekend`): staan ze er met hun films, staat erbij dat het een voorbeeld is, en wat zie je zolang ze onderweg zijn of als het ophalen mislukt? Hij probeert ook de App Store-stand, zonder voorbeeld: Ontdek staat pas in het menu als er echte makers zijn. En de testversie met eigen makers erbij: vanaf vier nemen die het over. Doe dit na een wijziging in `features/ontdek`.
 
 ```sh
 node tools/rooktest/bekend.mjs http://localhost:5173/     # ongeveer 20 seconden

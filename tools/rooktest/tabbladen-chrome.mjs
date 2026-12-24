@@ -42,7 +42,7 @@ export async function antwoordVan(wereld, req) {
   if (!server) return [401, {}];
   if (wereld.makers && pad === '/rest/v1/rpc/ben_ik_beheerder') return [200, wereld.makers.beheerder];
   if (wereld.makers && pad === '/rest/v1/rpc/ontdek') return [200, wereld.makers.ontdek(new Date().toISOString().slice(0, 10))];
-  if (wereld.ontdek && pad === '/rest/v1/rpc/ontdek') return [200, wereld.ontdek];
+  if (pad === '/rest/v1/rpc/ontdek') return [200, wereld.ontdek || { week: null, makers: [], films: [], huizen: [], vertoningen: [] }];   // zonder makers: leeg, net als de echte server
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
   if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
   if (pad === '/rest/v1/account_stand') { const rij = { gewist_op: await server.stand() }; return [200, /pgrst\.object/.test(req.headers.Accept || req.headers.accept || '') ? rij : [rij]] }

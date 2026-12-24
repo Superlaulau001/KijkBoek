@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { mem } from './hulp/browser.js';
+import { nepOntdek } from '../tools/rooktest/webkit/nepontdek.mjs';
 
 const DAG = 864e5, UUR = 36e5, DINSDAG = '2026-12-22'; let klok = Date.parse(DINSDAG + 'T12:00:00Z');
 mock.timers.enable({ apis: ['Date'], now: klok });
 const later = ms => { klok += ms; mock.timers.setTime(klok) };
 const { flags } = await import('../src/flags.js'); flags.accounts = flags.tmdbServer = true; const begin = { ...flags };
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
-zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } });
+const client = { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } }; zetClientVoorTest(client);
 const { addTexts } = await import('../src/core/i18n/index.js'), { setSetting } = await import('../src/core/settings.js');
 for (const taal of ['nl', 'en']) addTexts(taal, JSON.parse(readFileSync(new URL(`../src/features/ontdek/${taal}.json`, import.meta.url), 'utf8')), 'ontdek');
 const { T } = await import('../src/core/tmdb/client.js'), { META } = await import('../src/core/tmdb/meta.js');
@@ -137,4 +138,14 @@ test('nog onderweg: lege vakken. Lukt het niet: een melding met een knop', async
 test('in de App Store staan ze er niet: zolang een voorbeeld aanstaat, stopt de bouw', () => {
   const r = spawnSync(process.execPath, ['tools/check-regels.mjs'], { cwd: new URL('..', import.meta.url), env: { ...process.env, RELEASE: '1' }, encoding: 'utf8' }), uit = r.stdout + r.stderr;
   assert.notEqual(r.status, 0); for (const vlag of ['ontdekBekend', 'ontdekDemo', 'vriendenDemo']) assert.equal(uit.includes(`release: ${vlag} moet uit`), begin[vlag], vlag);
+});
+test('met de vlaggen zoals de app ze heeft: de regisseurs blijven staan tot er vier eigen makers zijn, en komen terug als er een af gaat', async () => {
+  const E = await import('../src/features/ontdek/echt-bron.js'), d = nepOntdek(DINSDAG), los = d.films.filter(f => f.maker_id !== d.week.maker_id).filter((f, i, l) => l.findIndex(g => g.maker_id === f.maker_id) === i);
+  let n = 0; const met = hoeveel => ({ ...d, huizen: [], vertoningen: [], ...(hoeveel ? {} : { makers: [], week: null }), films: hoeveel ? [d.films.find(f => f.maker_id === d.week.maker_id), ...los.slice(0, hoeveel - 1)] : [] });
+  flags.ontdekNieuw = begin.ontdekNieuw; E.vergeetEcht();
+  zetClientVoorTest({ ...client, rpc: async naam => { assert.equal(naam, 'ontdek'); return { data: met(n), error: null } } });
+  try {
+    for (const [aantal, wie] of [[0, B], [3, B], [4, E], [3, B]]) { n = aantal; later(UUR); await laad(niets); assert.equal(bron(), wie, `${aantal} makers`) }
+    zetClientVoorTest({ ...client, rpc: async () => { throw new TypeError('Failed to fetch') } }); later(UUR); await laad(niets); assert.equal(bron(), B, 'storing bij de makers: de regisseurs blijven');
+  } finally { zetClientVoorTest(client); E.vergeetEcht() }
 });

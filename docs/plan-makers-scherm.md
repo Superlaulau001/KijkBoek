@@ -8,10 +8,11 @@ Laurens zei op 24 december 2026: "Ja, bouw het scherm voor eigen makers maar". E
 - [x] `core/gedeeld/makers.js`: ophalen, bewaren, foto's opsturen, plaatsen en weghalen. Valt een willekeurig verzoek weg, dan ziet niemand iets halfs en geeft opnieuw proberen niets dubbel.
 - [x] De schermen (`features/makers`), achter de vlag `makersBeheer` (aan sinds 13.30). Browserproef: `tools/rooktest/makers.mjs`.
 - [x] De zin waarom de app je camera gebruikt (`tools/ios-native.mjs`).
-- [ ] Nog niet gedaan: het scherm zelf op een Supabase-project proberen met een ingelogde beheerder (foto's in de echte bak zetten, plaatsen en weer verwijderen).
+- [x] Het scherm met een ingelogde beheerder op het echte Supabase-project: door Laurens, op zijn iPhone (24 december 2026). Daarna stond er geen maker en geen beeld meer in de database.
 - [x] `makersBeheer` aan (13.30, met ja van Laurens op 24 december 2026).
-- [ ] Laurens probeert het op zijn iPhone, met een echte foto en met de camera.
-- [ ] Na ja van Laurens: `ontdekNieuw` aan. Migratie 33, die daarvoor nodig was, staat op het echte project.
+- [x] Laurens probeerde het op zijn iPhone: het werkt.
+- [x] `ontdekNieuw` aan (13.33, met ja van Laurens op 24 december 2026). Vanaf een maker van de week en in totaal vier makers met een film staan alleen eigen makers op Ontdek; tot dan de bekende regisseurs.
+- [ ] Vier echte makers erop zetten, en dan op de iPhone kijken of Ontdek er goed uitziet.
 
 Goed om te weten:
 
@@ -59,4 +60,4 @@ De proef bij punt 1 staat in `/Users/laurens/Developer/KijkBoek-controle/ontdek-
 6. Op het testproject als beheerder proberen (`?project=test` op de testserver), met verzonnen makers, en daarna opruimen: na ja van Laurens.
 7. Docs en `VERSION`, en in `fase1` zetten.
 
-**Klaar als** Laurens op zijn iPhone een maker toevoegt, publiceert, op Ontdek ziet staan en weer uitzet. `ontdekNieuw` gaat pas aan na zijn ja. Tot er vier makers zijn, houdt de testversie het voorbeeld met bekende regisseurs.
+**Klaar als** Laurens op zijn iPhone een maker toevoegt, publiceert, op Ontdek ziet staan en weer uitzet. `ontdekNieuw` ging aan na zijn ja (13.33). Tot er vier makers zijn, houdt de testversie het voorbeeld met bekende regisseurs.

@@ -1,5 +1,5 @@
 // Ontdek met bekende regisseurs (flags.ontdekBekend, features/ontdek/bekend) in een echte Chrome, op een telefoon, een tablet en een laptop. En zoals in de App
-// Store, zonder dat voorbeeld: de tab is er pas als er echte makers zijn.
+// Store, zonder dat voorbeeld: de tab is er pas als er echte makers zijn. En met eigen makers erbij (flags.ontdekNieuw): vanaf vier nemen die het over.
 // node tools/rooktest/bekend.mjs <url van een dev-server> [--alleen=<deel van de naam>]     duurt ongeveer 20 seconden. Exit 1 als een proef mislukt.
 // Er gaat niets naar TMDB. De regisseurs zijn hier verzonnen, met getekende gezichten (BEKENDEN in nepfilms.mjs): twee van de acht hebben geen foto of
 // geen beeld van een film, en die slaat de app over.
@@ -90,16 +90,25 @@ proef('Lukt het niet, dan een melding met een knop; met internet gaat het vanzel
 // ---- zoals in de App Store: geen voorbeeld ----
 const uit = naam => ({ naam, aan: false, waarde: null }), WINKEL = { bekend: false, vlaggen: [uit('ontdekDemo')] }, vandaag = new Date().toISOString().slice(0, 10);
 const MENU = `return [...document.querySelectorAll('#tabs [data-tab]:not(.merk)')].map(b=>b.dataset.tab)`, BOVENSTE = `return (await import('/src/core/sheets.js')).stapel().map(d=>d.k).join()`;
-for (const op of ['telefoon', 'laptop']) proef(`App Store zonder makers: Ontdek staat niet in het menu, en heeft geen adres (${op})`, op, async ({ A, wereld }) => {
-  gelijk('het menu', await A.ev(MENU), ['zoek', 'browse', 'sociaal', 'profiel']); await A.ev(`__kb.navigate('tab',{id:'ontdek'});await w(300)`); gelijk('je blijft op Start', await A.ev('return __kb.S.tab'), 'zoek');
+for (const [op, vlag] of [['telefoon', true], ['laptop', true], ['telefoon', false]]) proef(`App Store zonder makers: Ontdek staat niet in het menu, en heeft geen adres (${op}${vlag ? '' : ', echte makers uit'})`, op, async ({ A, wereld }) => {
+  await tot(A, 'het menu', MENU, ['zoek', 'browse', 'sociaal', 'profiel']); await A.ev(`__kb.navigate('tab',{id:'ontdek'});await w(300)`); gelijk('je blijft op Start', await A.ev('return __kb.S.tab'), 'zoek');
   for (const adres of ['ontdek', 'maker-van-de-week']) { await A.laad(adres); await tot(A, adres, BOVENSTE, 'onbekend') }
-  await sleep(2500); gelijk('de app vraagt er niet om', wereld.gevraagd.filter(x => x.includes('ontdek')), []);
-}, WINKEL);
+  await sleep(2500); gelijk('zo vaak vraagt de app of er makers zijn', wereld.gevraagd.filter(x => x.includes('ontdek')).length, vlag ? 1 : 0);
+}, { ...WINKEL, vlaggen: [...WINKEL.vlaggen, ...(vlag ? [] : [uit('ontdekNieuw')])] });
 for (const op of ['telefoon', 'laptop']) proef(`App Store met makers: de tab staat er vanzelf, en een link werkt ook op een nieuw toestel (${op})`, op, async ({ A }) => {
   gelijk('het menu', await A.ev(MENU), ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel']); await A.ev(ONTDEK); await tot(A, 'de maker van de week', `return $('#v-ontdek .fotonaam')?.textContent.replace(/\\s+/g,' ').trim()`, 'Yara Boumans');
   gelijk('niets over een voorbeeld', await A.ev(`return document.querySelectorAll('#v-ontdek .mkvoorbeeld').length`), 0);
   await A.ev(`localStorage.removeItem('kb-ontdek')`); await A.laad('ontdek'); await tot(A, 'de link naar Ontdek', `return [__kb.S.tab,!!$('#v-ontdek .fotonaam')]`, ['ontdek', true]);
-}, { ...WINKEL, vlaggen: [...WINKEL.vlaggen, { naam: 'ontdekNieuw', aan: true, waarde: null }], ontdek: nepOntdek(vandaag) });
+}, { ...WINKEL, ontdek: nepOntdek(vandaag) });
+
+// ---- de testversie, met de vlaggen zoals ze zijn: de regisseurs, tot er vier eigen makers zijn ----
+const EIGEN = nepOntdek(vandaag), VAN = [EIGEN.week.maker_id, ...EIGEN.makers.map(m => m.id).filter(id => id !== EIGEN.week.maker_id)], eerste = n => ({ ...EIGEN, huizen: [], vertoningen: [], makers: EIGEN.makers.filter(m => VAN.slice(0, n).includes(m.id)), films: EIGEN.films.filter(f => VAN.slice(0, n).includes(f.maker_id)) });
+proef('Testversie met drie eigen makers: de regisseurs staan er nog', 'telefoon', async ({ A, wereld }) => {
+  await naarOntdek(A); gelijk('er is wel naar gevraagd', wereld.gevraagd.filter(x => x.includes('rpc/ontdek')).length, 1); await sleep(500); gelijk('en ze blijven', await A.ev(NAMEN), MAKERS);
+}, { ontdek: eerste(3) });
+proef('Testversie met vier eigen makers: alleen die staan er, en niets over een voorbeeld', 'telefoon', async ({ A }) => {
+  await A.ev(ONTDEK); await tot(A, 'de eigen makers', NAMEN, eerste(4).makers.map(m => `${m.voornaam} ${m.achternaam}`).sort()); gelijk('geen voorbeeld', await A.ev(`return document.querySelectorAll('#v-ontdek .mkvoorbeeld').length`), 0);
+}, { ontdek: eerste(4) });
 
 const rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
 async function doe(p) {

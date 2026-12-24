@@ -41,7 +41,7 @@ export const flags = {
                       // uit vóór de App Store (RELEASE=1 bewaakt dat). Staan alle drie de vlaggen van Ontdek uit, dan is de tab er niet. Zie docs/plan-nieuw-ontdek.md
   ontdekBekend: true, // Ontdek met bekende regisseurs: echte foto's en films van TMDB (features/ontdek/bekend). Gaat vóór de verzonnen makers van ontdekDemo. Alleen voor
                       // de testversie: deze mensen doen niet mee met Fillem, dus uit vóór de App Store (RELEASE=1 bewaakt dat). Wie erop staat: bekend/lijst.js
-  ontdekNieuw: false, // Ontdek met echte makers en filmhuizen uit de database (migratie 25 en 26, op beide projecten; op het echte nog zonder inhoud). Gaat vóór het voorbeeld
+  ontdekNieuw: true,  // Ontdek met echte makers en filmhuizen uit de database (migratie 25, 26 en 33, op beide projecten). Gaat vóór het voorbeeld
                       // zodra er een maker van de week en drie andere makers zijn (met filmhuizen aan: drie filmhuizen). Zijn dat er in de App Store te weinig, dan
                       // is de tab er niet; hij verschijnt vanzelf (teZien in features/ontdek/bron.js). Zie docs/plan-nieuw-ontdek.md, stap 4
   makersBeheer: true, // Instellingen → Makers op Ontdek: zelf makers toevoegen, plaatsen en weer weghalen (features/makers). Alleen een beheerder ziet het, en de server

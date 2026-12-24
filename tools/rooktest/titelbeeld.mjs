@@ -14,8 +14,8 @@ const LANG = 'Ik mocht de snackbar lenen tot vijf uur ’s ochtends en om half z
 const NAMEN = [['Bo', 'Tan'], ['Emma', 'Wammes'], ['Jip', 'Gijsberts'], ['Sebastiaan', 'van der Meulen'], ['Ayla', 'Demirci']];
 const WIT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="1755"><rect width="1170" height="1755" fill="#fff"/></svg>');
 
-/** Echte inhoud klaarzetten, zoals de server hem zou geven, met een witte foto van de maker van de week. */
-const ECHT = `(await import('/src/flags.js')).flags.ontdekNieuw=true;(await import('/src/core/cache.js')).cacheSet('kb-ontdek',{at:Date.now(),data:${JSON.stringify(nepOntdek(new Date().toLocaleDateString('sv-SE')))}});return 1`;
+/** Echte inhoud, zoals de server hem geeft; naam() zet er daarna een witte foto van de maker van de week in. */
+const ECHT = nepOntdek(new Date().toLocaleDateString('sv-SE'));
 const naam = (v, a) => `const d=(await import('/src/core/gedeeld/ontdek.js')).bekendOntdek().data,x=d.makers.find(m=>m.id===d.week.maker_id);Object.assign(x,{voornaam:'${v}',achternaam:'${a}',citaat:{nl:${JSON.stringify(LANG)}}});
   if($('#sheet').hidden){const S=await import('/src/core/shell.js');S.markStale('ontdek');S.buildTab('ontdek')}else (await import('/src/core/sheets.js')).keepTop();document.querySelectorAll('.foto img').forEach(i=>{i.src='${WIT}'});await w(150);return 1`;
 /** Waar staat wat, en maak daarna de letters onzichtbaar. van/tot = van de bovenkant van de hoogste letter tot de regel waar ze op staan. */
@@ -31,8 +31,8 @@ const meet = (png, vakken) => `$('#leeg').remove();const i=await createImageBitm
 const { opstelling, sluit } = await startChrome(url), regels = [], wachtrij = maten.flatMap(m => [[m, false], [m, true]]), t0 = Date.now(); let mis = 0;
 setTimeout(() => { console.log('\nTOTALE TIMEOUT (150 s), gestopt.'); sluit().then(() => process.exit(1)) }, 150e3).unref();
 async function eenMaat([m, echt]) {
-  const [width, height] = m.split('x').map(Number), o = await opstelling({ account: true, een: true, films: true }), { A } = o; MATEN[m] = [width, height, false];
-  await klaarzetten(o, m); await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); if (echt) await A.ev(ECHT);
+  const [width, height] = m.split('x').map(Number), o = await opstelling({ account: true, een: true, films: true, ontdek: echt ? ECHT : null }), { A } = o; MATEN[m] = [width, height, false];
+  await klaarzetten(o, m); await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   for (const [scherm, bak] of [['ontdek', '#v-ontdek'], ['maker', '#panel']]) {
     await naarScherm(o, SCHERMEN.find(s => s[0] === scherm));
     for (const n of echt ? NAMEN : [null]) {

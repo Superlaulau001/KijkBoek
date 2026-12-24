@@ -15,7 +15,7 @@ Opgesteld 22 december 2026, na akkoord van Laurens op het ontwerp. Op dezelfde d
 - [x] 'De klas van 2026' is in het voorbeeld 'Wie deden er mee?' geworden: de crew van de film op één foto, met gezichten om op te tikken (`crew.js`, `demo/crew.json`). De server stuurt de klas nog mee, maar de app gebruikt hem niet.
 - [x] **Bekende regisseurs als voorbeeld** (13.26, vlag `ontdekBekend`, 24 december 2026): in de testversie staan er geen verzonnen makers meer, maar acht bekende regisseurs met hun echte foto en hun bekendste films. Zie [hieronder](#bekende-regisseurs-in-de-testversie).
 - [x] **Geen makers, dan geen tab** (13.26). Laurens koos: in de App Store-versie is Ontdek er niet zolang er geen echte makers zijn, en in de testversie blijft hij staan. Staat `ontdekNieuw` aan en zijn er vier makers met een film, dan verschijnt de tab vanzelf. (Nu tellen alleen makers die dit jaar al maker van de week waren; zie [plan-makers-scherm.md](plan-makers-scherm.md), punt 1.) Een link naar Ontdek of naar de maker van de week werkt ook op een nieuw toestel.
-- [ ] **Makers zelf toevoegen in de app.** Gebouwd in 13.29, achter de vlag `makersBeheer` (aan sinds 13.30). Wat er nog moet, staat in [plan-makers-scherm.md](plan-makers-scherm.md): proberen op een echte iPhone. Migratie 33 (alle geplaatste makers komen mee) staat op beide projecten.
+- [ ] **Makers zelf toevoegen in de app.** Gebouwd in 13.29 en door Laurens geprobeerd op zijn iPhone. `makersBeheer` staat aan sinds 13.30 en `ontdekNieuw` sinds 13.33. Nu nog: vier echte makers erop zetten. Zie [plan-makers-scherm.md](plan-makers-scherm.md).
 - [ ] De crew van echte makers. Tot die er is, staat er in hun baan alleen het citaat en de link. Nodig: een nieuwe tabel (naam, rol en plek op de foto), **toestemming van iedereen op de foto**, en een regel in `privacy.html`.
 
 ### Bekende regisseurs in de testversie
@@ -113,7 +113,7 @@ Migratie 25 (`supabase/migrations/20261223110000_ontdek.sql`), 68 tests in `ontd
 
 ### 4. De app leest de echte inhoud (gebouwd op 22 december 2026, versie 13.2)
 
-Vlag `ontdekNieuw`, **staat uit**. Getest met een nagebootste server en met het testproject.
+Vlag `ontdekNieuw`, **aan sinds 13.33** (24 december 2026, met ja van Laurens). Getest met een nagebootste server en met het testproject.
 
 - `core/gedeeld/ontdek.js` haalt alles in één keer op en bewaart de laatste stand (`kb-ontdek`), zodat Ontdek ook zonder internet tekst toont. Hooguit 30 dagen, en weg bij uitloggen. Plaatjes bewaart de app niet zelf.
 - `features/ontdek/echt-bron.js` zet dat om naar de vorm van het voorbeeld, zodat de schermen voor allebei dezelfde zijn. Opnieuw ophalen: bij het openen van Ontdek, na 10 minuten.
@@ -146,7 +146,7 @@ Zelf bekijken zonder server: `node tools/rooktest/probeer.mjs … --echt=ontdek`
 **Echte project (22 december 2026, met akkoord):** migratie 24 tot en met 27 en de functie `ontdek-opruimen` staan erop. De functie is één keer aangeroepen (`{"ok":true,"n":0}`), dus de database kent het adres. Security Advisor zonder nieuwe waarschuwingen. Er staat nog geen inhoud en geen beeld in. Nog nodig:
 
 - Zodra er beelden zijn: controleren dat een verwijderd plaatje ook hier echt weg is.
-- Vlag `ontdekNieuw` pas aan als de inhoud er staat. Dat kan op afstand, zonder nieuwe versie.
+- [x] Vlag `ontdekNieuw` aan (13.33). Zolang er te weinig makers zijn, verandert er niets aan de pagina. Uitzetten kan op afstand, zonder nieuwe versie.
 - `privacy.html`: naast naam en afbeelding ook foto, leeftijd, woonplaats en antwoorden van makers noemen, en de gegevens van filmhuizen.
 
 ## Wat Laurens zelf moet doen
