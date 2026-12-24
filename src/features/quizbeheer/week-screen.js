@@ -13,8 +13,8 @@ import {
   MAX_FILMS, MIN_FILMS, botstMet, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenVoor
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
-import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
-import { genreKop, standKop, taakKop, tk, weekNaam } from './woorden.js';
+import { dagTekst, datumTekst, hoofd, klokTekst, korteDag, tijdstip, totWanneer, wanneer } from './tijd.js';
+import { genreKop, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
@@ -102,7 +102,7 @@ export function drawQuizWeek(d) {
 /** Waarom dit moment niet kan. */
 function tijdMis(mis, q, startOp, alle, t) {
   if (mis === 'leeg') return `<p class="small">${tk('verzet.leeg')}</p>`;
-  const week = mis === 'botst' ? weekNaam(botstMet(q, startOp, alle), t).toLowerCase() : '', tot = totWanneer(mis === 'dicht' ? q.dichtOp : q.filmsOp, t);
+  const week = mis === 'botst' ? korteDag(botstMet(q, startOp, alle).maandag) : '', tot = totWanneer(mis === 'dicht' ? q.dichtOp : q.filmsOp, t);
   return `<p class="poort-fout" role="alert">${tk('verzet.mis.' + mis, { week, tot })}</p>`;
 }
 /** Wat er verandert als je dit moment kiest, of waarom het niet kan. */

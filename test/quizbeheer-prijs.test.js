@@ -136,7 +136,8 @@ test('kaartjes sturen: twee keer tikken, en na een storing gaat geen plaatje dub
   const p = await gewonnen({}); topS().beelden = [kaartje(), kaartje()]; await open('quizWeek', topS()); staat('Stuur 2 kaartjes'); let keer = 0;
   s.stuk = naam => (naam === 'bak' && ++keer === 2 ? 'na' : null);
   await druk('qbStuurBeelden'); staat('Tik nogmaals om te sturen', 'Sanne krijgt ze meteen in het gesprek, en een mail.'); denk(); await druk('qbStuurBeelden');
-  staat('De server reageert niet.'); assert.equal(p.gestuurd_op, null);
+  assert.equal(p.gestuurd_op, null); staatNiet('krijgt ze meteen in het gesprek');
+  assert.match(tekst(), /Tik nogmaals om te sturen De server reageert niet\. Probeer het zo opnieuw\. Kies er nog een/, 'de fout staat bij de knop');
   s.stuk = null; await druk('qbStuurBeelden'); assert.equal(Object.keys(s.bak).length, 2, 'het tweede stond er al');
   assert.deepEqual(p.beelden, Object.keys(s.bak)); assert.deepEqual(s.mails.filter(m => m[0] === 'kaartjes'), [['kaartjes', 'sanne']]);
   staat('Sanne heeft de kaartjes', 'Verstuurd'); assert.equal(topS().beelden.length, 0);
@@ -151,6 +152,8 @@ test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', as
   assert.match(beeld(), />Dat kan!<\/textarea>/);
   s.stuk = null; await tikOp('qbStuur', p.id); assert.equal(p.berichten.at(-1).tekst, 'Dat kan!'); assert.equal(topS().tekst[p.id], '');
   staat('Koop de kaartjes');
+  await typBericht('Welke dag?'); const onderweg = tikOp('qbStuur', p.id); typBericht('Welke dag? Zaterdag?'); await onderweg;
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(topS().tekst[p.id], 'Welke dag? Zaterdag?', 'wat je intussen typte blijft staan');
 });
 
 test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winnaar niets laat horen', async () => {

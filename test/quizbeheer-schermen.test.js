@@ -104,7 +104,7 @@ test('verzetten: eerst waarom iets niet kan, dan wat er verandert, en dan pas do
   staat('Hij staat nu op woensdag om 20.00.');
   const uit = el('#qb-tijduit'), kies = async (dag, uur) => { await typ('input', { id: 'qb-dag', value: dag }); await typ('input', { id: 'qb-uur', value: uur }); return tekst(uit.innerHTML) };
   assert.match(await kies('2027-01-17', '20:00'), /Dat moment is al geweest/); await druk('qbVerzet'); assert.equal(s.keren('quiz_verzet'), 0);
-  assert.match(await kies('2027-01-24', '20:00'), /Dan zit de volgende week in de weg/); assert.match(await kies('', ''), /Kies een dag en een tijd/);
+  assert.match(await kies('2027-01-24', '20:00'), /Dan zit de week van 25 januari in de weg/); assert.match(await kies('', ''), /Kies een dag en een tijd/);
   assert.match(await kies('2027-01-21', '20:30'), /De uitslag komt dan vrijdag om 12\.00, en de groep gaat om 23\.59 dicht\. De spelers krijgen geen bericht/);
   await druk('qbVerzet'); denk(); await kies('2027-01-21', '21:00'); await druk('qbVerzet');
   assert.equal(s.keren('quiz_verzet'), 0, 'een andere tijd vraagt het opnieuw'); denk(); await druk('qbVerzet');

@@ -39,7 +39,7 @@
   "verzet": {
     "knop": "Move", "kop": "Move the quiz", "nieuw": "New time", "nu": "It is now set for {wanneer}.", "was": "It was set for {wanneer}.", "dag": "Day", "tijd": "Time", "doe": "Move", "zeker": "Tap again to move it", "om": "at {k}", "leeg": "Choose a day and a time.",
     "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "opnieuw": "The quiz had already started: all answers are deleted and everyone starts over. Players get no message.",
-    "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players do not know the films yet then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "The {week} is in the way then. Only one quiz can be open at a time." }
+    "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players will not know the films by then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "The week of {week} is in the way. Only one quiz can be open at a time." }
   },
   "voorlopig": "Standings so far", "punten": "points", "hadGoed": "{n} of {max} right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {

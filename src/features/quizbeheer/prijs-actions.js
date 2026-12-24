@@ -53,7 +53,7 @@ registerAttrs({
   qbEerder(b, e, id) { const d = topS(); if (isTop('quizWeek')) { d.eerder = d.eerder === id ? null : id; keepTop() } },
   qbStuur(b, e, id) {
     const d = topS(), tekst = isTop('quizWeek') && d.tekst?.[id]?.trim(); if (!tekst) return;
-    doe(d, 'praat-' + id, () => stuur(id, tekst), () => { d.tekst[id] = '' });
+    doe(d, 'praat-' + id, () => stuur(id, tekst), () => { if (d.tekst[id].trim() === tekst) d.tekst[id] = '' });   // typte je al verder, dan blijft dat staan
   },
   qbBeeldWeg(b, e, i) { const d = topS(); if (!isTop('quizWeek') || d.bezig) return; d.beelden.splice(+i, 1).forEach(sluitBeeld); delete d.zekerStuur; keepTop() }
 }, { account: 'profiel' });

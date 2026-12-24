@@ -55,7 +55,7 @@ function stuurDeel(d, p, eerst = false) {
     act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: tk('prijs.stuurUitleg', v), variant: 'pri'
   }) : '';
   return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er.map(b => b.url), true) : ''}
-    <div class="acts">${stuur}${kies}</div>${foutVan(d, 'zekerStuur', 'openen')}`;
+    <div class="acts">${stuur}${foutVan(d, 'zekerStuur')}${kies}</div>${foutVan(d, 'openen')}`;
 }
 /** Dezelfde knoppen, ingeklapt: als het invulkaartje nog leeg is maar jullie het in het gesprek al eens zijn, of voor andere kaartjes dan die er al waren. */
 const stuurOok = (d, p) => uitklap('qbAndere', tk(p.stand === 'gestuurd' ? 'prijs.andere' : 'prijs.toch'), d.andere) + (d.andere ? stuurDeel(d, p) : '');
