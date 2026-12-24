@@ -17,7 +17,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   geen lijst.
 - **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
   terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
-- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Heeft nu geen knop in de app.
+- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Er is een knop op de quizpagina, voor wie nog geen 50 films heeft.
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.

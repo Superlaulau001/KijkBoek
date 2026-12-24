@@ -26,7 +26,7 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 ## Vormen
 
 ```
-Persoon    { id, naam, gebruikersnaam, jij, vriend, prive }
+Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud }
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
              filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
 GesprekRij { id, soort: 'twee'|'groep', met: Persoon, groep: Groep, moment, ongelezen, gedempt,

@@ -40,7 +40,7 @@ Elke map in `src/features/` is één functie en registreert zich in `src/feature
 | `persoon` | Regisseur/acteur, favoriete makers | sheet `person`, route `persoon` |
 | `lijsten` | Eigen lijsten | sheets `lpick` `lmake` `list` |
 | `dagboek` | Logboek per jaar, jaaroverzicht | sheets `ylog` `wrapped` |
-| `snelraten` | Swipe door bekende films (laag `#swipe`) | actie `swipe`; sinds 13.6 heeft geen enkel scherm er een knop voor (zie [later.md](later.md)) |
+| `snelraten` | Swipe door bekende films (laag `#swipe`) | actie `swipe`; de enige knop staat op de quizpagina, voor wie nog te weinig films heeft (zie [later.md](later.md)) |
 | `instellingen` | Gegevens, diensten, alles wissen | sheets `settings` `services` |
 | `import` | Letterboxd-import: 20 zoekopdrachten tegelijk (één bundel), zoeken en bewaren per 300 films (`importeer`). Een tijdelijke fout wordt een minuut lang opnieuw geprobeerd; daarna pauzeert de import (nooit eigen films zonder poster door een storing) en gaat hij vanzelf verder als er weer verbinding is, of met Verder. Nog eens importeren geeft geen dubbele kijkbeurten en geen tweede eigen film | onderdeel van Instellingen |
 | `dev` | Backup export/import (alleen `flags.devBackup`) | onderdeel van Instellingen en Start |
