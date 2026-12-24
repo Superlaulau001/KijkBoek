@@ -280,4 +280,4 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 ## Browserproeven die soms misgaan (24 december 2026)
 
-- `bezoek.mjs` ("Bij een film…", "Op andere plekken…") en één keer `breed-proef.mjs` (kleurbanen): op een drukke Mac komt er soms één tik niet aan. Nog eens draaien is goed. Gaat ook mis zonder het makersscherm. Zoek uit of de proef te vroeg tikt, of dat de app een snelle tik negeert.
+- `bezoek.mjs` ("Bij een film…", "Op andere plekken…") en één keer `breed-proef.mjs` (kleurbanen, en ook een keer de pijlen bij een rij): op een drukke Mac komt er soms één tik niet aan. Nog eens draaien is goed. Gaat ook mis zonder het makersscherm. Zoek uit of de proef te vroeg tikt, of dat de app een snelle tik negeert.
