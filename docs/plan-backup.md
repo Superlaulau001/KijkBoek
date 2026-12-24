@@ -181,10 +181,9 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
 **Wat er in stap 3 nog moet:**
 
-1. Laurens probeert de eerste kopie bij Cloudflare te wissen. Dat hoort niet te lukken.
-2. In de nacht van 25 december belt de database de functie voor het eerst zelf. Rond 08:00 komt dan de mail 'Fillem test: de backups gaan goed'.
-3. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
-4. Na drie dagen kijken of de eerste kopie bij Cloudflare weg is.
+1. In de nacht van 25 december belt de database de functie voor het eerst zelf. Rond 08:00 komt dan de mail 'Fillem test: de backups gaan goed'.
+2. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
+3. Op 28 december kijken of de eerste kopie bij Cloudflare weg is.
 
 Na stap 6 mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
 
@@ -241,6 +240,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 
 - **De eerste kopie** is gelukt: gelezen, op slot gedaan, bij Cloudflare gezet, weer opgehaald en vergeleken, samen in 0,8 seconde. Er zitten 30 tabellen in, met in elke tabel evenveel rijen als op de server. Wat ontbreekt, is precies wat er met opzet uit blijft.
 - **De sleutel past:** Laurens downloadde die kopie bij Cloudflare en opende hem met `kijk`. Hij is heel, en het is precies het bestand dat de server maakte.
+- **Niet te wissen:** Laurens probeerde de kopie bij Cloudflare te verwijderen, en dat lukte niet.
 - **Nog een keer bellen** doet niets, ook niet drie keer tegelijk. Een aanroep die in Amerika zou draaien, weigert hij.
 - **Rekentijd:** 0,1 seconde en 16 MB geheugen, voor het opstarten en alle aanroepen samen.
 - **De migraties:** alle 1108 databasetests zijn goed, nu ook op Postgres 17. De Security Advisor meldt niets nieuws om op te lossen.
