@@ -7,6 +7,7 @@ import { openScherm } from '../../ui/scherm.js';
 import { topS, keepTop } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
+import { meldenAan } from '../melden/logic.js';
 import { isBeheerder, meldingenStand, laadMeldingen, sleutel, overzichtStand, laadOverzicht, okSleutel, tmdbReviewStand } from './logic.js';
 
 const tk = (k, v) => t('beheer.' + k, v);
@@ -16,7 +17,7 @@ export const hertekenBeheer = () => { const d = topS(); if (d && (d.k === 'behee
 
 /** Het blok in Instellingen (slot 'acties'): niets als je geen beheerder bent. */
 export function beheerBlok() {
-  if (!isBeheerder(hertekenBeheer)) return '';
+  if (!meldenAan() || !isBeheerder(hertekenBeheer)) return '';
   return `${sectieKop(tk('kop'))}<p class="small">${tk('uitleg')}</p>
     <div class="acts">${button({ label: tk('open'), act: 'beheerOpen' })}</div>`;
 }

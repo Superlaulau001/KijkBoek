@@ -44,6 +44,8 @@ export const flags = {
   ontdekNieuw: false, // Ontdek met echte makers en filmhuizen uit de database (migratie 25 en 26, op beide projecten; op het echte nog zonder inhoud). Gaat vóór het voorbeeld
                       // zodra er een maker van de week en drie andere makers zijn (met filmhuizen aan: drie filmhuizen). Zijn dat er in de App Store te weinig, dan
                       // is de tab er niet; hij verschijnt vanzelf (teZien in features/ontdek/bron.js). Zie docs/plan-nieuw-ontdek.md, stap 4
+  makersBeheer: false, // Instellingen → Makers op Ontdek: zelf makers toevoegen, plaatsen en weer weghalen (features/makers). Alleen een beheerder ziet het, en de server
+                      // controleert dat bij elk verzoek zelf. Werkt met de tabellen van migratie 25 en 26. Zie docs/plan-makers-scherm.md
   chat: false,        // chat 1-op-1 (fase 2, S7): Chats in de Vrienden-tab, 'Chatten' op een profiel, film sturen. Werkt alleen
                       // samen met vrienden; op het echte project pas aan na S6 (moderatie)
   melden: false,      // melden en verbergen (fase 2, S6): 'Melden' bij reviews, berichten en profielen van anderen en bij

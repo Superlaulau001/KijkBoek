@@ -56,6 +56,15 @@ export function nepMakers({ beheerder = true } = {}) {
       if (naam === 'makers') for (const k of ['makers_items', 'maker_vragen', 'maker_weken']) t[k] = t[k].filter(r => !raak.some(m => m.id === r.maker_id));
       return { status: 204, json: null };
     },
+    /** De serverfunctie ontdek() (migratie 25 en 33), zonder filmhuizen. */
+    ontdek(dag) {
+      const twee = (nl, en) => (nl || en ? { nl: nl || en, en: en || nl } : null), goed = s.t.makers.filter(m => m.gepubliceerd && s.t.makers_items.some(f => f.maker_id === m.id && f.gepubliceerd)), van = r => goed.some(m => m.id === r.maker_id);
+      const nu = new Date(dag + 'T12:00:00Z'), maandag = new Date(nu - ((nu.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10), w = s.t.maker_weken.filter(x => x.maandag <= maandag && van(x)).sort((a, b) => (a.maandag < b.maandag ? 1 : -1))[0];
+      return { dag, week: w ? { maandag: w.maandag, maker_id: w.maker_id, loopt: w.maandag === maandag } : null, klas: null, huizen: [], vertoningen: [],
+        makers: goed.map(m => ({ id: m.id, voornaam: m.voornaam, achternaam: m.achternaam, leeftijd: m.leeftijd, woonplaats: m.woonplaats, foto: m.foto, foto_klein: m.foto_klein, link: m.link, citaat: twee(m.citaat_nl, m.citaat_en), over: twee(m.over_nl, m.over_en),
+          vragen: s.t.maker_vragen.filter(v => v.maker_id === m.id).map(v => ({ vraag: twee(v.vraag_nl, v.vraag_en), antwoord: twee(v.antwoord_nl, v.antwoord_en), tmdb_id: v.tmdb_id })) })),
+        films: s.t.makers_items.filter(f => f.gepubliceerd && van(f)).map(f => ({ id: f.id, maker_id: f.maker_id, titel: f.titel, minuten: f.minuten, zin: twee(f.zin_nl, f.zin_en), beeld: f.beeld, link: f.link })) };
+    },
     /** Wat iedereen op Ontdek ziet: makers en hun film allebei geplaatst. */
     zichtbaar: () => s.t.makers.filter(m => m.gepubliceerd && s.t.makers_items.some(f => f.maker_id === m.id && f.gepubliceerd)).map(m => m.voornaam)
   };

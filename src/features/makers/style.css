@@ -1,0 +1,38 @@
+/* Makers op Ontdek beheren (features/makers). Ontwerp: 'A, één blad', gekozen op 24 december 2026. Alleen variabelen uit tokens.css. */
+.mkrlijst { margin-top: calc(-1 * var(--ruimte-1)); }
+.mkrweek { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 48px; padding: var(--ruimte-1) 0; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
+.mkrweek b { min-width: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; } .mkrweek em { font-style: normal; color: var(--kleur-accent); }
+.mkrweek small { display: block; font-weight: 400; font-size: var(--tekst-xs); color: var(--kleur-tekst-zacht); }
+.mkrrij { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 0; text-align: left; }
+.mkrrij > :is(img, i) { flex: none; width: 48px; height: 61px; border-radius: var(--radius-sm); object-fit: cover; background: var(--kleur-vlak-2); }
+.mkrrij > span { min-width: 0; overflow-wrap: anywhere; } .mkrrij b { display: block; font-weight: 600; } .mkrrij .zacht { display: block; font-size: var(--tekst-sm); }
+
+.mkrvink { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 14px var(--ruimte-4); border-radius: var(--radius-lg); background: var(--kleur-vlak); }
+.mkrvink input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+.mkrvink .zacht { display: block; margin-top: 2px; font-size: var(--tekst-sm); } .mkrvink b { font-weight: 600; }
+.mkrbol { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--kleur-rand); border-radius: 50%; } .mkrbol svg { width: 18px; height: 18px; opacity: 0; }
+.mkrvink input:checked + .mkrbol { border-color: var(--kleur-balk); background: var(--kleur-balk); color: var(--kleur-op-balk); } .mkrvink input:checked + .mkrbol svg { opacity: 1; }
+.mkrvink:has(input:focus-visible), .mkrvak:has(input:focus-visible) { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
+
+.mkrnaast { display: flex; gap: 14px; margin-top: 20px; } .mkrnaast > div { flex: 1; min-width: 0; } .mkrnaast .mkrveld:first-child .lab { margin-top: 0; }
+.skop + .mkrnaast { margin-top: 0; } .mkrnaast .mkrveld + .mkrveld .lab { margin-top: 14px; }
+.mkrvak { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--kleur-vlak-2);
+  color: var(--kleur-tekst-zacht); font-weight: 600; font-size: var(--tekst-sm); line-height: 1.2; text-align: center; }
+.mkrvak.staand { width: 112px; height: 167px; } .mkrvak.liggend { width: 160px; height: 90px; } .mkrvak svg { width: 26px; height: 26px; }
+.mkrvak img { display: block; width: 100%; height: 100%; object-fit: cover; } .mkrvak.staand img { object-position: 50% 100%; }   /* zoals op Ontdek: de onderkant blijft staan */
+.mkrmeer { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); width: 100%; min-height: 52px; margin-top: 20px; border: solid var(--kleur-lijn); border-width: 1px 0; text-align: left; }
+.mkrmeer b { font-weight: 600; } .mkrmeer .zacht { font-size: var(--tekst-sm); } .mkrmeer svg { flex: none; width: 22px; height: 22px; color: var(--kleur-tekst-zacht); }
+#panel .mkrkop { margin: var(--ruimte-6) 0 0; font-size: var(--tekst-base); font-weight: 600; } .mkrkop + .mkrveld .lab { margin-top: var(--ruimte-2); }
+
+/* de hele foto in beeld, ook op een kleine iPhone met de knop eronder */
+.mkrsnij { position: relative; width: min(100%, max(220px, 100dvh - 400px) * var(--vorm)); margin: 0 auto; aspect-ratio: var(--vorm); overflow: hidden; border-radius: var(--radius-lg); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mkrsnij img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.mkrkader { position: absolute; box-sizing: border-box; border: 3px solid var(--foto-naam); border-radius: var(--radius-lg); box-shadow: 0 0 0 200vmax var(--waas-1); cursor: move; }
+.mkrkader:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: -7px; }
+.mkrgroot { display: flex; align-items: center; gap: var(--ruimte-4); min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 600; font-size: var(--tekst-sm); } .mkrgroot input { flex: 1; min-width: 0; height: var(--knop); margin: 0; accent-color: var(--kleur-accent); }
+
+.mkrklaar { margin: 20px 0 0; font-size: var(--tekst-xl); font-weight: 600; line-height: 1.2; }
+.mkrkies { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ruimte-1) var(--ruimte-3); min-height: var(--knop); margin-top: 14px; } .mkrkies b { font-weight: 600; }
+.mkrselect { position: relative; display: flex; align-items: center; }
+.mkrselect select { min-height: var(--knop); padding: 0 40px 0 14px; border: 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: inherit; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; }
+.mkrselect option { color: initial; } .mkrselect svg { position: absolute; right: 13px; width: 18px; height: 18px; pointer-events: none; }

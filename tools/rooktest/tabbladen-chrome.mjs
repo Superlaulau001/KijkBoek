@@ -23,7 +23,9 @@ const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genre
 const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\/person\/\d+$/.test(pad) ? { id: +pad.split('/')[2], name: 'Maker ' + pad.split('/')[2], profile_path: null } : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
 /** Eén verzoek → [status, gegevens]. Gegevens met type en body zijn een plaatje. */
 export async function antwoordVan(wereld, req) {
-  const u = new URL(req.url), pad = u.pathname, body = req.postData ? JSON.parse(req.postData) : {};
+  const u = new URL(req.url), pad = u.pathname, van = wereld.makers && u.hostname.endsWith('supabase.co') && wereld.makers.antwoord({ methode: req.method, url: req.url, tekst: pad.startsWith('/rest/') ? req.postData : '' });
+  if (van) { wereld.gevraagd.push(req.method + ' ' + pad); return [van.status, van.json === null ? { type: 'application/json', body: Buffer.from('') } : van.json] }
+  const body = req.postData ? JSON.parse(req.postData) : {};
   if (wereld.films && u.hostname === 'image.tmdb.org') { const p = nepPlaat(pad.split('/').pop()); return p ? [200, p] : [404, {}] }
   if (wereld.direct && u.hostname === 'api.themoviedb.org') { const p = pad.replace(/^\/3/, ''); return wereld.films ? nepTmdb(p, Object.fromEntries(u.searchParams)) : /\/9999999$/.test(p) ? [404, {}] : [200, tmdb(p)] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
@@ -36,7 +38,10 @@ export async function antwoordVan(wereld, req) {
   if (pad === '/rest/v1/app_vlaggen') { const naam = (u.searchParams.get('naam') || '').replace(/^eq\./, ''); return [200, wereld.vlaggen.filter(v => !naam || v.naam === naam)] }
   if (pad === '/functions/v1/account-verwijderen') return wie ? [200, { ok: true }] : [401, {}];
   if (wereld.ontdek && pad.startsWith('/storage/v1/object/public/ontdek/')) return [200, { type: 'image/webp', body: readFileSync(nepBeeld(pad.split('/ontdek/')[1])) }];
+  if (wereld.makers && pad.startsWith('/storage/v1/object/public/ontdek/')) return [200, { type: 'image/webp', body: readFileSync(nepBeeld(pad.includes('/films/') ? 'films/frituur.webp' : 'makers/omslag.webp')) }];
   if (!server) return [401, {}];
+  if (wereld.makers && pad === '/rest/v1/rpc/ben_ik_beheerder') return [200, wereld.makers.beheerder];
+  if (wereld.makers && pad === '/rest/v1/rpc/ontdek') return [200, wereld.makers.ontdek(new Date().toISOString().slice(0, 10))];
   if (wereld.ontdek && pad === '/rest/v1/rpc/ontdek') return [200, wereld.ontdek];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
   if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
@@ -143,9 +148,10 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
    *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor en je komt er niet langs, zoals op de website die nu online staat. bezoeker: ook
    *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
    *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. bekend: op Ontdek de bekende regisseurs (hier zijn
-   *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. ontdek: wat de database over de echte makers geeft (nepontdek.mjs). */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek,
+   *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. ontdek: wat de database over de echte makers geeft (nepontdek.mjs).
+   *  makers: een nepserver om zelf makers op te zetten (test/hulp/nepmakers.js). */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null, makers = null } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek, makers,
       vlaggen: [...(bekend ? [] : [{ naam: 'ontdekBekend', aan: false, waarde: null }]), ...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };

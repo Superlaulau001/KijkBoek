@@ -1,10 +1,11 @@
 // Beheer (fase 2, blok S6c): meldingen afhandelen, alleen voor beheerders. De app vraagt de server of je beheerder bent
 // (alleen om het blok in Instellingen te tonen); open_meldingen en handel_af controleren dat op de server opnieuw, dus
 // knoeien met de app geeft niemand toegang. Gegevens via core/gedeeld/moderatie.js; niets op het toestel bewaard.
+import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { benIkBeheerder, openMeldingen, handelAf, hefSchorsingOp, moderatieOverzicht, maakZichtbaar } from '../../core/gedeeld/moderatie.js';
 import { tmdb } from '../../core/tmdb/client.js';
-import { meldenAan, NA_FOUT } from '../melden/logic.js';
+import { NA_FOUT } from '../melden/logic.js';
 import { opOnline } from '../../core/levensloop.js';
 
 const leeg = van => ({ van, beheerder: undefined, beheerderFout: 0, lijst: undefined, fout: null, bezig: null,
@@ -21,9 +22,10 @@ opOnline(() => { if (s.beheerderFout) s.beheerderFout = -Infinity });   // mislu
 /**
  * Ben je beheerder? Vraagt het één keer per account (undefined = nog niet bekend); herteken() als het ja is. Ging het
  * vragen mis, dan nog eens als het internet terugkomt of na NA_FOUT.ms (anders bleef het blok weg tot je de app herstart).
+ * Ook voor de makers op Ontdek (features/makers), dus of melden aanstaat kijkt beheerBlok (screen.js) zelf na.
  */
 export function isBeheerder(herteken) {
-  if (!meldenAan()) return false;
+  if (!flags.accounts || !onthoudenAccount()) return false;
   const st = stand();
   if (st.beheerderFout && Date.now() - st.beheerderFout >= NA_FOUT.ms) { st.beheerder = undefined; st.beheerderFout = 0 }
   if (st.beheerder === undefined) {
