@@ -84,11 +84,13 @@ function netOpen(quiz) {
   const s = geheugen().stand, w = [s?.quiz, ...(s?.volgende || [])].find(x => x?.id === quiz), over = w ? nu() - w.openOp : -1;
   return over >= 0 && over < 5000;
 }
-/** Meedoen. Kent de server nog te weinig films van je, dan gaat eerst wat je net invulde ernaartoe. Kent hij er genoeg, dan niet: vol is vol, dus elke tel telt. */
+/** Meedoen. Kent de server nog te weinig films van je, dan gaat eerst wat je net invulde ernaartoe. Kent hij er genoeg, dan niet: vol is vol, dus elke tel telt.
+ *  Bleef het verzoek hangen, of viel het internet even weg, dan proberen we het zelf nog twee keer: je doet toch maar één keer mee. */
 export const doeMee = (quiz, akkoord) => doe(async () => {
   const s = geheugen().stand; if (!((s?.mij.gezien ?? 0) >= (s?.filmsNodig ?? 1))) await store.syncNu();
   for (let keer = 1; ; keer++) {
-    const r = await Q.doeMee(quiz, akkoord); if (r.fout !== 'dicht' || keer > 4 || !netOpen(quiz)) return r;
+    const r = await Q.doeMee(quiz, akkoord), hapert = ['server', 'onbekend'].includes(r.fout) && keer < 3;
+    if (!hapert && (r.fout !== 'dicht' || keer > 4 || !netOpen(quiz))) return r;
     await wacht(500);
   }
 });

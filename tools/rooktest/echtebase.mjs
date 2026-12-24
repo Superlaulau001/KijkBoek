@@ -97,8 +97,8 @@ export async function maakBase(map) {
 
   return {
     db, als, fouten, log, bakken,
-    /** Een functie aanroepen als iemand, buiten de browser om (bijvoorbeeld voor meespelers die niemand ziet). */
-    roep: (wie, wat, args = {}) => als(wie, tx => roep(tx, wat, args)),
+    /** Een functie aanroepen als iemand, buiten de browser om (bijvoorbeeld voor meespelers die niemand ziet). duur: een lijst waar [functie, ms in de database] bij komt. */
+    roep: (wie, wat, args = {}, duur = []) => als(wie, async tx => { const van = performance.now(), uit = await roep(tx, wat, args); duur.push([wat, performance.now() - van]); return uit }),
     /** Een account erbij, met een profiel en zoveel geziene films. */
     async mens(id, { email = id + '@example.com', naam: gebruikersnaam, weergavenaam = gebruikersnaam, films = 0, van = 603 } = {}) {
       await db.query('insert into auth.users (id, email, email_confirmed_at, created_at) values ($1, $2, now(), now()) on conflict (id) do nothing', [id, email]);

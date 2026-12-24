@@ -13,7 +13,7 @@ function opstelling({ stuk = {}, zicht = () => true, start = 1000 } = {}) {
   for (const soort of ['vraag', 'antwoord', 'uitkomst']) bron[soort] = async (nr, wat) => { log.push([soort, nr, Date.now() - quiz.startOp]); return stuk[soort] ? { fout: stuk[soort] } : echt[soort](nr, wat) };
   let n = 0, anders = 0; const spel = maakSpel({ quiz, bron, bij: () => n++, anders: () => anders++, zichtbaar: zicht, toeval: () => 0.5 });
   const door = async ms => { for (let i = 0; i < ms; i += 50) { mock.timers.tick(50); await new Promise(r => setImmediate(r)) } };
-  return { quiz, spel, s: spel.s, echt, log, door, stuk, keer: () => n, anders: () => anders };
+  return { quiz, spel, s: spel.s, bron, echt, log, door, stuk, keer: () => n, anders: () => anders };
 }
 
 test('wachten, vraag, kiezen, uitkomst, volgende vraag, en klaar', async () => {
@@ -51,6 +51,27 @@ test('een tik op het moment dat de vraag verschijnt telt niet: dan was hij nog v
 });
 test('weg uit de app in dat eerste moment telt wel als weg', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.spel.verborgen(), true); assert.equal(o.s.weg, true);
+});
+
+/** Het eerste verzoek van deze soort komt nooit terug, tot laat[0](…). */
+function hangt(o, soort) { const echt = o.bron[soort], laat = []; o.bron[soort] = async (nr, wat) => { if (laat.length) return echt(nr, wat); return new Promise(ok => { laat.push(ok) }) }; return laat }
+test('een verzoek blijft hangen: er gaat er een achteraan, voor de vraag, je antwoord en de uitkomst', async () => {
+  const o = opstelling(); hangt(o, 'vraag'); hangt(o, 'antwoord'); hangt(o, 'uitkomst'); o.spel.begin(); await o.door(2400); assert.equal(o.s.vraag, null);
+  await o.door(300); assert.equal(o.s.vraag, 'Vraag 1', 'na anderhalve seconde vraagt hij het nog eens');
+  await o.door(400); o.spel.kies(1); await o.door(1400); assert.equal(o.s.vast, false); await o.door(200); assert.deepEqual([o.s.keuze, o.s.vast], [1, true]);
+  await o.door(9500); assert.equal(o.s.uitkomst?.goed, 1); assert.ok(o.s.uitkomst.punten >= 100); assert.equal(o.s.deel, 'uitkomst', 'en je ziet hem nog');
+});
+test('een traag antwoord dat toch nog komt: één keer opgestuurd is genoeg, en twee fouten zijn een fout', async () => {
+  const o = opstelling(), echt = o.bron.antwoord; let keer = 0; o.bron.antwoord = (nr, wat) => { keer++; return new Promise(ok => { setTimeout(() => ok(echt(nr, wat)), 1000) }) };
+  o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(1100); assert.deepEqual([o.s.vast, keer], [true, 1]);
+  const p = opstelling({ stuk: { antwoord: 'te-laat' } }), traag = p.bron.antwoord; p.bron.antwoord = (nr, wat) => new Promise(ok => { setTimeout(() => ok(traag(nr, wat)), 2000) });
+  p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(3400); assert.equal(p.s.mislukt, null); await p.door(300); assert.equal(p.s.mislukt, 'te-laat');
+});
+test('het internet is terug, of je bent terug in de app: meteen opnieuw, en wat daarna nog binnenkomt verandert niets', async () => {
+  const o = opstelling(), laat = hangt(o, 'vraag'); o.spel.begin(); await o.door(1500); assert.deepEqual([o.s.vraag, laat.length], [null, 1], 'het eerste verzoek hangt');
+  o.spel.kijk(); await o.door(50); assert.equal(o.s.vraag, 'Vraag 1'); await o.door(400); assert.equal(o.spel.kies(1), true); await o.door(50);
+  laat[0]({ ok: true, nr: 1, vraag: 'oud', antwoorden: ['x', 'x', 'x', 'x'], antwoord: null }); await o.door(50);
+  assert.deepEqual([o.s.vraag, o.s.keuze, o.s.vast], ['Vraag 1', 1, true]); await o.door(10_600); assert.equal(o.s.uitkomst.goed, 1);
 });
 
 test('een verborgen scherm haalt geen vraag op; terug in beeld wel, met de tijd die er nog is', async () => {

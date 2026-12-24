@@ -6,6 +6,8 @@ import { MARGE, TIJD, aantalVan, beginVan, eindVan, momentVan } from './klok.js'
 
 /** Zo vaak kijken we, en zo lang wachten we na een mislukt verzoek (ms). */
 export const TIK = 100, NOG_EENS = 500;
+/** Kwam er na zoveel ms nog niets terug, dan gaat hetzelfde verzoek er nog eens achteraan: bij slecht bereik komt het eerste soms nooit aan. Wat het eerst terug is, telt. */
+export const TRAAG = 1500;
 /** Zo lang (ms) mag het duren voordat iedereen de uitkomst ophaalt: niet allemaal op dezelfde tel. */
 export const SPREIDING = 1000;
 const NETWERK = new Set(['offline', 'server', 'onbekend']);   // nog eens proberen helpt
@@ -14,6 +16,13 @@ export const TE_VROEG = 300;
 /** Zegt de server zo vaak achter elkaar dat het niet de goede tijd is, dan is de quiz verzet: dan halen we de tijden op, en vragen we het steeds minder vaak. */
 const ANDERS = 6, HOOGUIT = 5000;
 const KLAAR = new Set(['uitgesloten', 'afgezegd', 'niet-gevonden']);   // je speelt niet (meer) mee
+
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+async function dubbel(fn) {
+  const een = fn(), snel = await Promise.race([een, wacht(TRAAG)]); if (snel) return snel;
+  const twee = fn(), goed = p => p.then(r => (r.ok ? r : Promise.reject(r)));
+  return Promise.any([goed(een), goed(twee)]).catch(() => twee);
+}
 
 const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false };
 
@@ -29,16 +38,15 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   let klok = 0, loopt = false, bezig = '', straks = 0, uitkomstOp = 0, getoond = 0, mis = 0, ronde = 0;   // getoond: sinds dan staat de vraag er. mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet is
 
   const nogBij = (nr, deel, r) => loopt && s.nr === nr && s.deel === deel && ronde === r;
-  const wacht = ms => new Promise(r => setTimeout(r, ms));
 
-  /** Eén verzoek tegelijk per soort en vraag. Lukt het niet, dan straks nog eens; de klok bepaalt wanneer het geen zin meer heeft. */
+  /** soort: 'vraag' of 'uitkomst', ook de plek in s. Eén verzoek tegelijk per soort en vraag. Lukt het niet, dan straks nog eens; de klok bepaalt wanneer het geen zin meer heeft. */
   async function haal(soort, nr, deel, opnemen) {
     if (bezig === soort + nr) return;
     const dit = ronde; bezig = soort + nr;
-    const r = await bron[soort](nr);
+    const r = await dubbel(() => bron[soort](nr));
     if (dit !== ronde) return;
     if (bezig === soort + nr) bezig = '';
-    if (!nogBij(nr, deel, dit)) return;
+    if (!nogBij(nr, deel, dit) || s[soort]) return;   // of een later verzoek was er eerder
     if (r.ok) { s.storing = false; mis = 0; opnemen(r); return bij(s) }
     if (KLAAR.has(r.fout)) return stopOm(r.fout);
     if (NETWERK.has(r.fout)) { straks = bron.nu() + NOG_EENS; if (!s.storing) { s.storing = true; bij(s) } return }
@@ -75,7 +83,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   async function verstuur(nr, wat) {
     const tot = beginVan(quiz, nr) + TIJD + MARGE - TIK, dit = ronde;
     for (;;) {
-      const r = await bron.antwoord(nr, wat);
+      const r = await dubbel(() => bron.antwoord(nr, wat));
       if (!loopt || s.nr !== nr || dit !== ronde) return;
       if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
       if (KLAAR.has(r.fout)) return stopOm(r.fout);
@@ -100,11 +108,12 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     kies(keuze) { if (!kanNog() || bron.nu() - getoond < TE_VROEG) return false; s.keuze = keuze; bij(s); verstuur(s.nr, { keuze }); return true },
     /** Je ging uit de app. Alleen als de vraag in beeld stond en je nog niets koos. */
     verborgen() { if (!kanNog()) return false; s.weg = true; bij(s); verstuur(s.nr, { weg: true }); return true },
-    /** Terug in de app, of de stand is opnieuw opgehaald: meteen kijken waar we zijn. Is de quiz verzet, dan begint alles helemaal opnieuw. */
+    /** Terug in de app, het internet is terug, of de stand is opnieuw opgehaald: meteen kijken waar we zijn. Wat nog onderweg was, komt misschien nooit aan: dan
+     *  gaat er een nieuw verzoek achteraan. Is de quiz verzet, dan begint alles helemaal opnieuw. */
     kijk(nieuw) {
-      if (nieuw && nieuw.startOp !== quiz.startOp) { ronde++; mis = 0; bezig = ''; Object.assign(s, LEEG, { deel: 'voor', nr: 1, totaal: 0, aantalGoed: 0 }); if (loopt) bij(s) }
+      if (nieuw && nieuw.startOp !== quiz.startOp) { ronde++; mis = 0; Object.assign(s, LEEG, { deel: 'voor', nr: 1, totaal: 0, aantalGoed: 0 }); if (loopt) bij(s) }
       if (nieuw) quiz = nieuw;
-      if (loopt) { clearTimeout(klok); straks = 0; tik() }
+      if (loopt) { clearTimeout(klok); bezig = ''; straks = 0; tik() }
     },
     /** ms tot de volgende vraag begint, of tot de start. */
     totVolgende: () => { const nu = bron.nu(); return nu < quiz.startOp ? quiz.startOp - nu : Math.max(0, Math.min(beginVan(quiz, s.nr + 1), eindVan(quiz)) - nu) },

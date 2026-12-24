@@ -186,11 +186,13 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 
 - De laag opent vanaf 15 minuten voor de start, of voor een oefening. Escape, de terugknop en uitloggen sluiten hem.
 - **Klok:** elke stand meet het verschil met de server; de meting met de kortste reistijd telt.
-- **Een vraag ophalen:** op T, met tot T + 9 s elke halve seconde een nieuwe poging als het misgaat. `te-vroeg` = meteen nog eens.
-- **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen.
+- **Een vraag ophalen:** op T, en elke halve seconde een nieuwe poging als het misgaat, zolang de vraag openstaat. `te-vroeg` = meteen nog eens.
+- **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen. In de eerste 0,3 seconde dat een vraag er staat telt een tik niet (`TE_VROEG`): dan was hij nog voor de vraag ervoor.
+- **Slecht bereik:** kwam er na anderhalve seconde niets terug, dan gaat hetzelfde verzoek er nog eens achteraan (`TRAAG`), en na drie seconden geeft de app het op en begint opnieuw (`LIMIET.quizSpel`). Dat kan bij alle drie de verzoeken: twee keer hetzelfde sturen verandert niets. Komt het internet terug, dan vraagt de app meteen opnieuw. Meedoen probeert hij zelf ook drie keer.
 - **Weg:** alleen als de vraag in beeld stond en er nog niets gekozen was. Weg is: het tabblad verborgen, de app op de achtergrond, of op de website een ander venster (`opVerborgen` in `core/levensloop.js`). Het Bedieningspaneel en een batterijmelding tellen niet. Een verborgen scherm haalt nooit een vraag op.
 - Het scherm blijft aan zolang de laag open is (`core/wakker.js`).
 - In de wachtruimte haalt de app elke 15 s (met wat spreiding) de stand op, zodat verzetten of afzeggen meteen te zien is.
+- **Met 250 mensen tegelijk** (`tools/rooktest/quizdruk.mjs`, 24 december 2026, op de Mac van Laurens met een nagebootst traag internet): de vraag staat er na 0,25 s, voor 95% van de mensen binnen 0,5 s. De database heeft per verzoek minder dan 1 ms nodig, ook met een volle groep. Alle punten klopten, en 300 mensen die zich tegelijk opgaven gaven precies 250 plekken. De proef op het testproject, over het echte internet, moet nog.
 
 ### Vlaggen
 
