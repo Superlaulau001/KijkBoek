@@ -84,8 +84,8 @@ Staat inloggen in twee stappen nog niet aan bij Supabase, Cloudflare en GitHub? 
 
 | Wat is er aan de hand? | Wat we doen | Opdracht |
 | --- | --- | --- |
-| **Een stukje is weg**, zoals de lijsten van één persoon | De kopie náást de echte tabellen zetten, kijken, en alleen dat stukje terughalen. De telefoons halen het daarna vanzelf op. | `ernaast`, en daarna `weg` |
-| **Alles is stuk**, maar het project bestaat nog | Het draaiboek in [terugzetten.md](terugzetten.md), met onze kopie in plaats van de knop van Supabase | `alles` |
+| **Een stukje is weg**, zoals de lijsten van één persoon, **of er staan verkeerde gegevens in** | De kopie náást de echte tabellen zetten, kijken, en alleen dat stukje terughalen. De telefoons halen het daarna vanzelf op. De opdrachten staan in [terugzetten.md](terugzetten.md), 'Een deel herstellen'. | `ernaast`, en daarna `weg` |
+| **De database is leeg of kapot**, maar het project bestaat nog | Het draaiboek in [terugzetten.md](terugzetten.md), met onze kopie in plaats van de knop van Supabase. Nooit bij verkeerde gegevens: een telefoon die ze al ophaalde, stuurt ze daarna weer op. | `alles` |
 | **Het hele project is weg** | Een nieuw project maken, de database opbouwen uit git en de kopie erin zetten. Het adres is dan nieuw. De website kan meteen om, de iPhone-app pas na een nieuwe versie in de App Store, en dat kan dagen duren. Tot die tijd werkt de app met wat er op de telefoon staat. | `nieuw` |
 
 Alles gaat met één script: `node tools/backup-terug.mjs <opdracht> <bestand>`. Met `kijk` zie je alleen of een kopie heel is en wat erin zit.
@@ -138,8 +138,8 @@ De belofte dat de gegevens van een verwijderd account binnen 30 dagen ook uit de
 
 - **€ 0.** Cloudflare rekent pas vanaf 10 GB. Wel moet je de opslag eerst 'afrekenen' voor € 0. Reken erop dat Cloudflare dan een betaalmethode vraagt.
 - **Nu:** één account, nog geen 0,1 MB per nacht.
-- **Met 200 mensen** die elk 300 films hebben: ongeveer 7 MB per nacht, en 0,2 GB voor alle nachten samen.
-- **Tot ongeveer 300 van zulke mensen** past alles in één keer. Dat is een schatting, want een functie van Supabase mag maar 2 seconden rekenen. Op de Mac kost een kopie van 200 mensen 0,3 seconde. De eerste op het testproject kostte 0,1 seconde, maar die is bijna leeg. Met 200 verzonnen mensen meten we het daar in stap 4. Vanaf 8 MB komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
+- **Met 200 mensen** die elk 300 films hebben: 12 MB per nacht, en 0,3 GB voor alle nachten samen. Gemeten op het testproject.
+- **Tot ongeveer 500 van zulke mensen** past alles in één keer. Een functie van Supabase mag 2 seconden rekenen en 256 MB geheugen gebruiken. Met 200 mensen kost het 0,7 seconde. Vanaf 16 MB, ongeveer 275 van zulke mensen, komt er een mail, en dan splitsen we hem in delen. Tegen die tijd maakt Supabase Pro ook zelf backups.
 
 ## Straks met Supabase Pro
 
@@ -181,9 +181,18 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
 **Wat er in stap 3 nog moet:**
 
-1. In de nacht van 25 december belt de database de functie voor het eerst zelf. Rond 08:00 komt dan de mail 'Fillem test: de backups gaan goed'.
+1. In de nacht van 25 december belt de database de functie voor het eerst zelf. In de ochtend komen er dan twee mails. Rond 08:00 'Fillem test: kijk even naar de backup van 24 december 2026', want door de 200 verzonnen mensen is die groter dan 8 MB, de grens die nu nog op het testproject staat. En rond 09:00 'Fillem test: de backups gaan goed'.
 2. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
 3. Op 28 december kijken of de eerste kopie bij Cloudflare weg is.
+
+**Hoe het met stap 4 staat:**
+
+1. ✅ Er staan sinds 24 december 200 verzonnen mensen op het testproject, met elk 300 films, en ook met kijkbeurten, lijsten, vrienden en chats. Ze heten `proef1@test.invalid` tot en met `proef200@test.invalid`. De kopie en de rekentijd: zie 'Wat er al getest is'.
+2. ✅ De hele oefening is op de Mac nagespeeld, met dezelfde mensen, het echte script en het echte `psql`. Daardoor is het draaiboek verbeterd: zie 'Wat er al getest is'.
+3. **Oefening 1, verkeerde gegevens:** bij de verzonnen mensen verkeerde cijfers en namen invullen. Laurens zet de kopie ernaast, en we herstellen het met het draaiboek.
+4. **Oefening 2, alles weg:** films, lijsten, vrienden en chats van de verzonnen mensen weggooien. Laurens zet alles terug, en we lopen de rest van het draaiboek door. Alles moet daarna precies gelijk zijn aan de kopie, ook de eigen testaccounts.
+5. **Opruimen:** `delete from auth.users where email ~ '^proef[0-9]+@test\.invalid$'`. De rest gaat vanzelf mee. De ochtend na de kopie van die nacht hoort er een mail te komen dat er ineens veel minder accounts zijn.
+6. De functie `backup` opnieuw op het testproject zetten, met de grens van 16 MB.
 
 Na stap 6 mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
 
@@ -226,7 +235,11 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 
 **Op de Mac**, met een echte Postgres, alle 35 migraties en verzonnen mensen met lastige tekens in hun teksten:
 
-- **De hele keten** (`tools/backup-proef.mjs`, 41 controles). Terug in een lege database, na schade in dezelfde database, en zonder ons script: alle 28 tabellen precies gelijk, en in elke tabel stond iets. De regels van de database werken daarna weer.
+- **De hele keten** (`tools/backup-proef.mjs`, 48 controles). Terug in een lege database, na schade in dezelfde database, en zonder ons script: alle 28 tabellen precies gelijk, en in elke tabel stond iets. De regels van de database werken daarna weer.
+- **Het hele draaiboek** (ook in `backup-proef.mjs`), met de opdrachten letterlijk uit [terugzetten.md](terugzetten.md). Zes mensen deden na de kopie nog iets: een account maken of verwijderen, alles wissen, op privé gaan, een andere naam, iemand blokkeren. Dat staat er daarna weer goed. Het naspelen vond drie fouten, en die zijn opgelost:
+  - Na 'alles terug' stuurden telefoons ook verkeerde gegevens weer op die ze al hadden opgehaald. Daarom zegt het draaiboek nu wanneer je alleen een deel herstelt (`test/teruggezet.test.js`).
+  - Zat de ramp ook in de profielen, dan zette stap 5 die kapotte profielen terug. Nu stopt hij.
+  - Wie na de kopie zijn profiel op privé zette, moet ook bij het herstellen van een deel privé blijven.
 - **Met de echte programma's** (`age` 1.4.0 en `psql` 19.0, op 24 december): dezelfde proef, alles weer precies gelijk. Ook de drie losse opdrachten van 'Terugzetten zonder ons script', letterlijk zoals ze hierboven staan. De echte `age` opent wat onze functie op slot doet, en andersom. Vraagt `psql` om het wachtwoord, dan zie je dat niet op het scherm.
 - **Kapotte en vreemde bestanden:** een halve kopie, één byte beschadigd, de laatste byte weg, een andere sleutel, een kopie van een ander project, of een bestand dat de server niet kent. Alles wordt geweigerd, en er verandert niets.
 - **Een nieuwere server:** een extra tabel of kolom kan. Is er een kolom weg, dan stopt hij zonder iets te veranderen.
@@ -234,7 +247,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 - **De regels in de database** (`backup.test.sql`, 77 tests). Ook heb ik de migratie op 27 plekken expres stukgemaakt: elke keer viel er een test om.
 - **Haperende verbindingen:** hij blijft nergens hangen en laat geen verbinding openstaan.
 - **Het script in een terminalvenster:** de sleutel en het wachtwoord zijn nergens te zien, ook niet als je te vroeg plakt. Eén teken van de sleutel verkeerd overgeschreven valt altijd op.
-- **Rekentijd:** 200 mensen (7 MB) 0,3 seconde, 500 mensen (21 MB) 0,6 seconde. Met geheugen zit die laatste al dicht bij de grens van 256 MB.
+- **Rekentijd:** 200 mensen (7 MB) 0,3 seconde, 500 mensen (21 MB) 0,6 seconde. Met geheugen zit die laatste al dicht bij de grens van 256 MB. Op de server wordt dezelfde kopie een derde groter, want daar pakt gzip minder strak in.
 
 **Op het testproject**, met de echte Supabase en Cloudflare (24 december):
 
@@ -242,7 +255,7 @@ Bij 2 en 3 geldt mijn advies, tenzij jij iets anders zegt.
 - **De sleutel past:** Laurens downloadde die kopie bij Cloudflare en opende hem met `kijk`. Hij is heel, en het is precies het bestand dat de server maakte.
 - **Niet te wissen:** Laurens probeerde de kopie bij Cloudflare te verwijderen, en dat lukte niet.
 - **Nog een keer bellen** doet niets, ook niet drie keer tegelijk. Een aanroep die in Amerika zou draaien, weigert hij.
-- **Rekentijd:** 0,1 seconde en 16 MB geheugen, voor het opstarten en alle aanroepen samen.
+- **Met 200 verzonnen mensen** (122.000 rijen) is een kopie 11,7 MB. Maken, bij Cloudflare zetten, weer ophalen en vergelijken duurt samen 4 seconden. Dat kost 0,73 van de 2 seconden rekentijd, opstarten meegeteld. Een bijna lege kopie kost 0,1 seconde.
 - **De migraties:** alle 1108 databasetests zijn goed, nu ook op Postgres 17. De Security Advisor meldt niets nieuws om op te lossen.
 - **Een buitenstaander** kan geen van de nieuwe functies in de database gebruiken (`npm run rls:test -- --anoniem`).
 - **Voor het terugzetten** alleen nagekeken: onze rol ziet alle rijen, en mag alle tabellen leegmaken en vullen die aan accounts hangen.

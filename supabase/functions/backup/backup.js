@@ -18,8 +18,9 @@ import { kopie, sha256, BackupFout } from './vorm.js';
 
 const REGIO = 'eu-central-1';
 const NODIG = { slot: 'BACKUP_SLOT', adres: 'BACKUP_ADRES', id: 'BACKUP_R2_ID', geheim: 'BACKUP_R2_GEHEIM', database: 'SUPABASE_DB_URL', projectUrl: 'SUPABASE_URL' };
-/** Vanaf deze grootte (ingepakt) komt er een mail dat we de kopie moeten gaan splitsen: Supabase geeft een functie 2 seconden rekentijd en 256 MB. */
-export const VOL = 8e6;
+/** Vanaf deze grootte (ingepakt) komt er een mail dat we de kopie moeten gaan splitsen: Supabase geeft een functie 2 seconden rekentijd en 256 MB.
+ *  Gemeten op het testproject (24 december 2026): 11,7 MB kost 0,73 seconde. Bij 16 MB is dus ongeveer de helft op. */
+export const VOL = 16e6;
 
 const antwoord = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 /** Een functie in de database aanroepen. → {data, error}; ook als de verbinding wegvalt. */
