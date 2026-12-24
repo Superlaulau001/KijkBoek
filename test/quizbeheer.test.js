@@ -156,6 +156,34 @@ test('de film op titel: ook als de films pas na de vragen worden gekozen', async
   assert.equal(V.vraagOp(w.id, 1).filmId, 107); await V.bewaar(w.id); assert.equal(w.vragen[1].film_id, 107);
 });
 
+/** De quiz was bezig (iemand kwam tot vraag `tot`) en is naar donderdag verzet, op dit toestel. */
+async function verzetNaVraag(tot) {
+  w.vragen = vijftien().map((v, i) => ({ nr: i + 1, geschrapt: false, ...v })); klokOp(w.start_op + 60_000); await L.laad(); await L.laadWeek(w.id);
+  w.deelnemers[0].antwoorden = Array.from({ length: tot }, (_, i) => ({ nr: i + 1, raak: true, ms: 2000, weg: false, keuze: true }));
+  const { verzet } = await import('../src/core/gedeeld/quizbeheer.js'), { nieuweTijden } = await import('../src/features/quizbeheer/tijd.js');
+  assert.equal((await L.verander(() => verzet(w.id, nieuweTijden(ams('2027-01-21', '20:00'))))).ok, true);
+}
+test('een quiz die al liep is verzet: de vragen die al gezien zijn worden lege plekken, en er gaat pas iets weg als alle vijftien er staan', async () => {
+  await verzetNaVraag(3); assert.deepEqual(w.vragen.filter(v => v.geschrapt).map(v => v.nr), [1, 2, 3, 4], 'vraag 4 was ook al in beeld');
+  assert.deepEqual(standen(), [...Array(4).fill('leeg'), ...Array(11).fill('klaar')]);
+  assert.deepEqual(V.werkStand(w.id), { fout: null, anders: false, gezien: true, mist: 4 }); assert.deepEqual(L.taken()[0].wat, 'nieuw');
+  V.zetVeld(w.id, 9, 'vraag', 'Een andere tiende?'); for (const i of [0, 1, 2]) vul(i, { vraag: `Nieuw ${i + 1}?` });
+  loop(2100); await rust(30); assert.equal(zetten(), 0, 'met veertien zou de quiz niet doorgaan'); assert.equal(w.vragen.length, 15);
+  assert.equal(V.werkStand(w.id).mist, 1);
+  // de app gaat dicht en weer open: alles staat er nog, en het overzicht weet dat er nieuwe vragen moeten komen
+  V.vergeetVragen(); L.vergeetBeheer(); await L.laad(); assert.equal(L.taken()[0].wat, 'nieuw'); await L.laadWeek(w.id);
+  assert.deepEqual(standen().slice(0, 5), ['los', 'los', 'los', 'leeg', 'klaar']); assert.equal(V.vraagOp(w.id, 9).vraag, 'Een andere tiende?');
+  vul(3, { vraag: 'Nieuw 4?' }); assert.equal((await V.bewaar(w.id)).ok, true);
+  assert.deepEqual(opServer().slice(0, 5), ['Nieuw 1?', 'Nieuw 2?', 'Nieuw 3?', 'Nieuw 4?', 'Voorbeeldvraag 5?']); assert.ok(w.vragen.every(v => !v.geschrapt));
+  assert.deepEqual([V.werkStand(w.id).gezien, L.taken()[0].wat], [false, 'films'], 'nu is de week erna aan de beurt');
+});
+test('na het verzetten vijftien nieuwe plakken vervangt alles; antwoordde er niemand, dan blijven de vragen gewoon staan', async () => {
+  await verzetNaVraag(2); assert.deepEqual(V.plaatsVoor(w.id, leesVragen(tekst(1, 3).replace(/Vraag \d+: /g, ''))).rij, [0, 1, 2], 'losse vragen vullen de lege plekken');
+  await plak(tekst(1, 15).replaceAll('Voorbeeldvraag', 'Vers')); assert.equal(opServer()[0], 'Vers 1?'); assert.equal(w.vragen.length, 15);
+  V.vergeetVragen(); w.start_op = ams('2027-01-20', '20:00'); await verzetNaVraag(0); assert.ok(standen().every(x => x === 'klaar'));
+  assert.equal(V.werkStand(w.id).gezien, false);
+});
+
 test('is de quiz begonnen, dan staan er geen halve vragen meer op het toestel', async () => {
   await L.laadWeek(w.id); V.zetVeld(w.id, 0, 'vraag', 'half'); loop(600); assert.ok(mem.get('kb-quizvragen'));
   w.vragen = vijftien().map((v, i) => ({ nr: i + 1, geschrapt: false, ...v }));

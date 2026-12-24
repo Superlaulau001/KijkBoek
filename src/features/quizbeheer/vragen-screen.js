@@ -43,9 +43,10 @@ function misKop(d, { fout, anders, mist }, los) {
 /** Bovenaan: hoeveel er nog moeten, of dat alles er staat. */
 function kopVan(d, q, leeg) {
   const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id);
-  if (werk.anders || werk.fout) return misKop(d, werk, los);
+  const nieuw = werk.gezien && werk.mist > 0; if (werk.anders || (werk.fout && !(nieuw && werk.fout === 'te-weinig'))) return misKop(d, werk, los);
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
+  if (nieuw) return kopDeel({ kop: tk('vragen.nieuweNog', { n: werk.mist }), zin: tk('vragen.nieuweUitleg'), knop });
   if (los) return kopDeel({ kop: tk('bewaren'), knop });
   if (taak) { const { kop, zin } = taakKop({ q, ...taak }, nu()); return kopDeel({ kop, zin, knop }) }
   const n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v));

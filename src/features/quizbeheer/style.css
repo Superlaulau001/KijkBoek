@@ -31,6 +31,9 @@
 .switch.mini.qbdoor { min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); border-radius: 0; }
 .switch.mini.qbdoor > span:first-child { flex: 1; min-width: 0; }
 .switch.mini.qbdoor b { font-size: inherit; white-space: normal; } .switch.mini.qbdoor small { font-size: var(--tekst-sm); }
+/* Een schakelaar tussen de andere regels van een week */
+.switch.mini.qbprijs { gap: var(--ruimte-3); padding: var(--ruimte-2) 0; border-radius: 0; }
+.switch.mini.qbprijs b { font-size: inherit; white-space: normal; } .switch.mini.qbprijs small { font-size: var(--tekst-sm); }
 
 /* Wat er niet klopt, en waar je nog even naar moet kijken */
 .qbmis, .qblet { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-sm); line-height: 1.35; }

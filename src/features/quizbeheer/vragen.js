@@ -21,8 +21,9 @@ const kern = v => Object.fromEntries(KERN.map(k => [k, v[k]])), afdruk = vragen 
 /** Zoals hij naar de server gaat: geen spaties te veel. Wat je typt blijft staan zoals je het typte. */
 export const schoon = v => ({ ...v, vraag: net(v.vraag), antwoorden: v.antwoorden.map(net), bron: net(v.bron) });
 
-/** 'account:week' → {k, plekken, basis, anders, loopt, nog, fout}. Een plek is null of {v: de vraag, was: hoe hij op de server staat, of null}.
- *  basis = afdruk van wat er op de server stond toen we het laatst keken. anders = intussen staat daar iets anders (een ander toestel). */
+/** 'account:week' → {k, plekken, basis, anders, gezien, loopt, nog, fout}. Een plek is null of {v: de vraag, was: hoe hij op de server staat, of null}.
+ *  basis = afdruk van wat er op de server stond toen we het laatst keken. anders = intussen staat daar iets anders (een ander toestel). gezien = na het
+ *  verzetten staan daar nog vragen die de spelers al zagen: hier zijn die plekken leeg. */
 const werk = new Map();
 const sleutel = quiz => `${onthoudenAccount()?.id || ''}:${quiz}`, van = quiz => werk.get(sleutel(quiz));
 
@@ -34,8 +35,10 @@ export function standVan(p) {
 }
 export const plekken = quiz => van(quiz)?.plekken || Array(VRAGEN).fill(null);
 export const vraagOp = (quiz, i) => plekken(quiz)[i]?.v || legeVraag();
-/** {fout, anders, mist} voor boven de lijst. mist = zoveel vragen ontbreken er nog aan de vijftien. */
-export const werkStand = quiz => { const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, mist: VRAGEN - (w ? teSturen(w).length : 0) } };
+/** {fout, anders, gezien, mist} voor boven de lijst. mist = zoveel vragen ontbreken er nog aan de vijftien. */
+export function werkStand(quiz) {
+  const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, gezien: !!w?.gezien, mist: VRAGEN - (w ? teSturen(w).length : 0) };
+}
 const onbewaard = w => w.plekken.some(p => ['mis', 'los'].includes(standVan(p)));
 /** Moet dit op het toestel blijven staan? Ook als alles bewaard is, zolang er een gat in zit (anders schuiven de nummers op) of een film nog geen nummer heeft. */
 const moetStaan = w => onbewaard(w) || w.plekken.some((p, i) => (p ? p.v.film && !p.v.filmId : w.plekken.slice(i).some(Boolean)));
@@ -69,6 +72,13 @@ function bewaard(w, rij, vragen) {
   rij.forEach(({ p, v }, i) => { if (afdruk([schoon(p.v)]) === afdruk([v])) Object.assign(p.v, kern(vragen[i])); p.was = kern(vragen[i]) });
   Object.assign(w, { basis: afdruk(vragen), anders: null, fout: null });
 }
+/** Na het verzetten van een quiz die al begonnen was. De plek van een vraag die de spelers al zagen is weer leeg, tenzij er al iets anders staat: anders
+ *  telde die vraag gewoon weer mee zodra er één andere bewaard werd. voor = de quiz moet nog beginnen. */
+function metGezien(w, vragen, voor) {
+  w.gezien = voor && vragen.some(v => v.geschrapt); if (!w.gezien) return w;
+  vragen.forEach((v, i) => { const p = v.geschrapt && w.plekken[i]; if (!p) return; if (standVan(p) === 'klaar') w.plekken[i] = null; else p.was = null });
+  return w;
+}
 opWeek(({ week, vragen }) => {
   const k = sleutel(week.id), daar = afdruk(vragen); let w = werk.get(k) || vanToestel(k);
   if (!w || !magKlaarzetten(week, nu()) || (daar !== w.basis && !onbewaard(w))) w = Object.assign(vers(k, vragen), w && { loopt: w.loopt });
@@ -76,10 +86,10 @@ opWeek(({ week, vragen }) => {
   else {   // staat daar precies wat we stuurden, dan raakte alleen het antwoord kwijt
     const rij = teSturen(w); if (daar === afdruk(rij.map(x => x.v))) bewaard(w, rij, vragen); else w.anders = vragen;
   }
-  werk.set(k, w); schrijf();
+  werk.set(k, metGezien(w, vragen, magKlaarzetten(week, nu()))); schrijf();
 });
 /** Neem over wat er op de server staat. Wat hier nog niet bewaard was, is dan weg. */
-export function neemNieuwste(quiz) { const w = van(quiz); if (w?.anders) { werk.set(w.k, vers(w.k, w.anders)); schrijf() } }
+export function neemNieuwste(quiz) { const w = van(quiz); if (w?.anders) { werk.set(w.k, metGezien(vers(w.k, w.anders), w.anders, true)); schrijf() } }
 /** Houd wat hier staat: dat gaat straks over het andere heen. */
 export function houdDeze(quiz) {
   const w = van(quiz); if (!w?.anders) return;
@@ -133,7 +143,8 @@ async function stuur(quiz, w) {
   const rij = teSturen(w), lijst = rij.map(x => x.v), af = afdruk(lijst), q = weekVan(quiz); clearTimeout(w.straks);
   if (af === w.basis) return { ok: true };
   if (w.anders) return { fout: 'anders' };
-  if (q && laatsteUur(q, nu()) && lijst.length < VRAGEN) return { fout: 'te-weinig' };   // de server neemt dan geen halve lijst aan
+  // in het laatste uur neemt de server geen halve lijst aan. En na het verzetten staan er daar nog vijftien: met minder gaat de quiz niet door
+  if (((q && laatsteUur(q, nu())) || w.gezien) && lijst.length < VRAGEN) return { fout: 'te-weinig' };
   return verander(async () => {
     // eerst kijken: staan er intussen andere vragen (op de laptop geplakt), dan gaan die niet stil verloren
     const er = await haalWeek(quiz); if (!er.ok) return er;

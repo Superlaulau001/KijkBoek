@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, internet, klokOp, loop, open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ,
+  F, L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, internet, klokOp, loop, open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ,
   vijftien
 } from './hulp/quizbeheerscherm.js';
 
@@ -122,7 +122,7 @@ test('op een ander toestel veranderd: kiezen welke blijft, in beide richtingen',
 test('in het laatste uur moeten het er vijftien zijn', async () => {
   await zet('2027-01-20', '19:20'); await open('qbVraag', { id: w.id, i: 4 }); await drukZeker('qbVraagWeg');
   assert.equal(w.vragen.length, 15, 'de server houdt de oude'); await open('qbVragen', { id: w.id });
-  staat('Nog 1 vraag', 'In het laatste uur worden ze pas bewaard als alle 15 er staan.'); staatNiet('Opnieuw');   // opnieuw proberen helpt dan niet
+  staat('Nog 1 vraag', 'Ze worden pas bewaard als alle 15 er staan.'); staatNiet('Opnieuw');   // opnieuw proberen helpt dan niet
 });
 
 test('de plek voor het proefspelen: er komt een knop bij, en die geeft de vragen mee', async () => {
@@ -174,11 +174,26 @@ test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', as
 });
 
 test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winnaar niets laat horen', async () => {
-  let p = await gewonnen({}); await drukZeker('qbHeropen'); assert.equal(p.ingevuld_op, null); staat('Sanne heeft gewonnen'); staatNiet('Geef ze aan');
+  let p = await gewonnen({}); await druk('qbHeropen'); staat('Sanne kan dan tot donderdag 28 januari 23.59 alles opnieuw kiezen, en krijgt een mail.');
+  denk(); await druk('qbHeropen'); assert.equal(p.ingevuld_op, null); staat('Sanne heeft gewonnen'); staatNiet('Geef ze aan');
   klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.');
   await druk('qbGeefDoor'); staat('Kim staat op plek 2 en krijgt meteen bericht.'); denk(); await druk('qbGeefDoor');
-  p = s.huidige(w); assert.equal(p.wie, 'kim'); staat('Kim heeft gewonnen', 'Eerder: Sanne'); await tikOp('qbEerder', w.prijzen[1].id);
+  p = s.huidige(w); assert.equal(p.wie, 'kim'); staat('Kim krijgt de kaartjes', 'Eerder: Sanne'); await tikOp('qbEerder', w.prijzen[1].id);
   staat('We hebben niets van je gehoord.');
+});
+
+test('de winnaar was te laat, maar mag toch nog: meer tijd geven kan ook als de termijn om is', async () => {
+  const p = await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('Geef ze aan Kim', 'Geef meer tijd');
+  await druk('qbHeropen'); staat('Sanne kan het invulkaartje dan nog invullen tot maandag 23.59, en krijgt een mail.'); denk(); await druk('qbHeropen');
+  assert.equal(p.tot, ams('2027-02-01', '23:59')); staat('Sanne heeft gewonnen', 'Het invulkaartje staat open tot maandag 23.59.'); staatNiet('Geef meer tijd', 'Geef ze aan');
+});
+
+test('het account van de winnaar is weg: de kaartjes kunnen naar de volgende, behalve als ze al verstuurd zijn', async () => {
+  await gewonnen(); s.accountWeg(w, 'sanne'); await L.laad(); await openWeek(w); staat('De kaartjes kunnen naar de volgende', 'De winnaar doet niet meer mee.');
+  await drukZeker('qbGeefDoor'); assert.equal(s.huidige(w).wie, 'kim'); schoon();
+  const p = await gewonnen({}); p.gestuurd_op = Date.now(); w.verstuurd = true; s.accountWeg(w, 'sanne'); await L.laad(); await openWeek(w);
+  staat('De kaartjes zijn verstuurd', 'De winnaar heeft geen account meer.'); staatNiet('Geef ze aan');
+  await open('quizBeheer'); staat('Kaartjes verstuurd');
 });
 
 test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen', async () => {
@@ -187,8 +202,9 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
   await kijk('sanne'); staat('Sanne krijgt dit te lezen.', gevolg); await kijk('kim'); staatNiet(gevolg);
   // verstuurde kaartjes gaan niet meer naar een ander
   p.gestuurd_op = Date.now(); await L.laadWeek(w.id); await kijk('sanne'); staatNiet(gevolg); p.gestuurd_op = null;
-  w.deelnemers[0].reden = 'Twee accounts.'; await L.laadWeek(w.id); await openWeek(w);
-  staat('Sanne doet niet meer mee.', 'Geef ze aan Kim'); staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen');
+  await typ('input', { id: 'qb-reden', value: 'Twee accounts.' }); await druk('qbUitsluiten'); staat('Dan zijn de kaartjes weer voor Sanne.');
+  assert.match(p.berichten.at(-1).tekst, /De reden: Twee accounts\./, 'zij leest het ook in het gesprek'); await openWeek(w);
+  staat('Sanne doet niet meer mee.', 'Geef ze aan Kim'); staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');
 });
