@@ -15,7 +15,7 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 | `gesprekken()` | `{ stand, lijst: [GesprekRij], fout }` |
 | `verzoeken()` | `[Persoon]` die vriend willen worden |
 | `vrienden()` | `{ stand, lijst: [Persoon] }` op naam |
-| `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout }` |
+| `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout, dicht }` (`dicht`: de naam van de quizgroep, als die net sloot) |
 | `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten, reviews }` |
 | `groepen()` | `{ stand, lijst: [Groep] }` |
 | `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer }` |
@@ -29,9 +29,10 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud }
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
              filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
-GesprekRij { id, soort: 'twee'|'groep', met: Persoon, groep: Groep, moment, ongelezen, gedempt,
-             laatste: { van: Persoon, tekst, filmId, stem, verwijderd, verborgen } }
-Bericht    { id, van: Persoon, tekst, filmId, stem, moment, status, fout, verwijderd, verborgen }
+GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, gedempt,
+             laatste: { van: Persoon, tekst, filmId, stem, kaart, verwijderd, verborgen },
+             quiz: { id, genre, maandag, openOp, sluitOp } }   (bij de quizgroep en bij Fillem)
+Bericht    { id, van: Persoon, tekst, filmId, stem, kaart, moment, status, fout, verwijderd, verborgen }
 Stem       { vraag, opties: [{ filmId, stemmen: [Persoon] }] }
 Groep      { id, naam, leden: [Persoon], beheerder, laatste: Activiteit, ongelezen, gedempt }
 Stoel      { wie: Persoon, film: Activiteit | null, prive }
