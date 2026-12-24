@@ -1,4 +1,4 @@
-// De tekst van de iOS-statusbalk (tijd, batterij) is altijd licht: achter elk scherm staat donkerblauw. Een scherm met een foto
+// De tekst van de iOS-statusbalk (tijd, batterij) is altijd licht: achter elk scherm is het donker. Een scherm met een foto
 // bovenaan (Profiel, een groep) legt daar zelf een donker verloop overheen. Alleen in de iOS-app (@capacitor/status-bar).
 import { isNative } from './platform.js';
 

@@ -23,9 +23,9 @@ const waar = bak => `const f=$('${bak} .foto'),n=f.querySelector('.fotonaam'),z=
   const vak=e=>{if(!e?.getClientRects().length)return null;const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)};
   const t=n.getBoundingClientRect().top,b=vak(n),stok=/[bdfhklÁÀÄÅÉÈËÖÜ]/.test(n.textContent)?-.04:.0475,r=f.getBoundingClientRect(),uit={foto:[r.left,r.right],wit:!!f.querySelector('.wit'),naam:[b[0],Math.round(t+stok*F),b[2],Math.round(t+.7475*F)],kop:vak(k.firstElementChild),nog:vak(k.lastElementChild),zegt:vak(z)};
   document.head.insertAdjacentHTML('beforeend','<style id="leeg">.fotokop,.fotokop *,.fotonaam,.fotozegt{color:transparent!important}.fotokop svg{opacity:0}</style>');return uit`;
-/** Het laagste contrast in elk vak: witte letters, of donkerblauwe (--foto-inkt) op de tekening. */
+/** Het laagste contrast in elk vak: witte letters, of donkere (--foto-inkt) op de tekening. */
 const meet = (png, vakken) => `$('#leeg').remove();const i=await createImageBitmap(new Blob([Uint8Array.from(atob('${png}'),q=>q.charCodeAt(0))])),c=Object.assign(document.createElement('canvas'),{width:i.width,height:i.height}),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
-  const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b),inkt=L(5,10,46)+.05;
+  const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b),inkt=L(20,24,28)+.05;
   return ${JSON.stringify(vakken)}.map(([x0,y0,x1,y1,wit])=>{const d=x.getImageData(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)).data;let min=99;for(let p=0;p<d.length;p+=4){const l=L(d[p],d[p+1],d[p+2])+.05,k=wit?1.05/l:l/inkt;if(k<min)min=k}return +min.toFixed(2)})`;
 
 const { opstelling, sluit } = await startChrome(url), regels = [], wachtrij = maten.flatMap(m => [[m, false], [m, true]]), t0 = Date.now(); let mis = 0;

@@ -61,7 +61,7 @@ while(loop.nextNode()){
   for(const l of lagen.slice(lagen.indexOf(e))){const s=getComputedStyle(l);if(l.tagName==='IMG'||l.tagName==='CANVAS'||l.tagName==='svg'||s.backgroundImage!=='none'){achter='beeld';break}const c=kleur(s.backgroundColor);if(c[3]>0){stapel.push(c);if(c[3]===1)break}}
   const s=getComputedStyle(e),px=parseFloat(s.fontSize),groot=px>=24||(px>=18.66&&+s.fontWeight>=700),eis=groot?3:4.5,sleutel=e.className+s.color+px;
   if(achter==='beeld'){if(!gezien.has('b'+sleutel)){gezien.add('b'+sleutel);beeld.push('op een beeld: '+wie(e)+' '+s.color)}continue}
-  const grond=stapel.reverse().reduce((b,c)=>over(c,b),[5,10,46,1]),f=kleur(s.color);f[3]*=dek;if(!f[3])continue;const v=verschil(over(f,grond),grond);
+  const grond=stapel.reverse().reduce((b,c)=>over(c,b),[20,24,28,1]),f=kleur(s.color);f[3]*=dek;if(!f[3])continue;const v=verschil(over(f,grond),grond);
   if(v<eis&&!gezien.has(sleutel)){gezien.add(sleutel);mis.push('slecht te lezen ('+v.toFixed(1)+', eis '+eis+'): '+wie(e)+' '+px+'px'+(e.closest('[aria-hidden=true]')?' (versiering)':''))}
 }
 return {mis,beeld}`;

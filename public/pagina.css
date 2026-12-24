@@ -1,6 +1,6 @@
 /* De gewone pagina's van de website: privacy.html en voorwaarden.html. Los van de app, dus met eigen kleuren (dezelfde als in src/styles/tokens.css). */
 @font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--nacht:#050A2E;--zaal:#0B1450;--rand:#22327F;--doek:#EEF2FF;--mist:#9DACE3;--straal:#86A8FF}
+:root{--nacht:#14181C;--zaal:#1B2127;--rand:#2E3842;--doek:#E9EEF3;--mist:#9DADBD;--straal:#9CC0E0}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--nacht);color:var(--doek);font:17px/1.6 Jost,Futura,system-ui,sans-serif}
@@ -9,7 +9,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 .merk{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:20px;color:var(--doek);text-decoration:none}
 .taal{display:flex;background:var(--zaal);border-radius:999px;padding:3px}
 .taal button{font:600 15px Jost,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
-.taal button[aria-pressed="true"]{background:var(--straal);color:#050A2E}
+.taal button[aria-pressed="true"]{background:var(--straal);color:#14181C}
 h1{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:28px 0 6px}
 h2{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2;margin:40px 0 10px}
 h3{font-size:16px;margin:22px 0 6px}

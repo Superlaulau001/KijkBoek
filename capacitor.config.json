@@ -2,7 +2,7 @@
   "appId": "nl.lhoenterprise.filmapp",
   "appName": "Fillem",
   "webDir": "dist",
-  "backgroundColor": "#050A2E",
+  "backgroundColor": "#14181C",
   "plugins": {
     "SystemBars": {
       "style": "DARK"

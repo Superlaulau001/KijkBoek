@@ -275,7 +275,7 @@ async function meetBalk(t) {
     document.head.insertAdjacentHTML('beforeend','<style id="leeg">.pbalk button{color:transparent!important}</style>');return [...L,[q.right+2,q.bottom-3,q.right+12,q.bottom,getComputedStyle(a).borderBottomColor]].map(v=>[...v.slice(0,4).map(Math.round),...v[4].match(/\\d+/g).map(Number)])`), { data } = await t.doe('Page.captureScreenshot', { format: 'png' });
   return t.ev(`$('#leeg').remove();const i=await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'),q=>q.charCodeAt(0))])),x=Object.assign(document.createElement('canvas'),{width:i.width,height:i.height}).getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
     const lin=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b)+.05,s=i.width/innerWidth,punten=(x0,y0,x1,y1)=>{const d=x.getImageData(x0*s,y0*s,(x1-x0)*s,(y1-y0)*s).data,uit=[];for(let p=0;p<d.length;p+=4)uit.push([d[p],d[p+1],d[p+2]]);return uit};
-    const b=$('.pbalk').getBoundingClientRect(),dicht=punten(Math.ceil(b.left),Math.round(b.top),Math.floor(b.right),Math.round(b.top)+45).every(k=>k.join()==='5,10,46');
+    const b=$('.pbalk').getBoundingClientRect(),dicht=punten(Math.ceil(b.left),Math.round(b.top),Math.floor(b.right),Math.round(b.top)+45).every(k=>k.join()==='20,24,28');
     return {contrast:${JSON.stringify(vakken)}.map(([x0,y0,x1,y1,...k])=>+(L(...k)/Math.max(...punten(x0,y0,x1,y1).map(p=>L(...p)))).toFixed(2)),dicht}`);
 }
 proef('Profiel: de foto loopt door tot de streep onder de knoppen, en gerold staat de balk dicht bovenaan', 'laptop', async ({ A }) => {

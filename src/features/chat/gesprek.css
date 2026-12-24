@@ -15,29 +15,29 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gb > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .gb.jij > div { align-items: flex-end; }
 .gplek { flex: none; width: 28px; }
 .gwie { margin: 0 0 3px 14px; color: var(--c); font-weight: 600; font-size: .9375rem; line-height: 1.2; }
-.gbub { padding: 9px 14px 10px; border-radius: var(--radius-xl); background: var(--kleur-vlak-2); font-size: 1.0625rem; line-height: 1.32; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
-.gb.jij .gbub { background: var(--kleur-helder); } .gbub.weg { margin: 0; color: var(--kleur-tekst-zacht); }
+.gbub { padding: 9px 14px 10px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); font-size: 1.0625rem; line-height: 1.32; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gb.jij .gbub { background: var(--kleur-bericht); } .gbub.weg { margin: 0; color: var(--kleur-tekst-zacht); } .gb.jij .gbub.weg { color: var(--kleur-tekst-op-bericht); }
 .gb.eind .gbub { border-bottom-left-radius: 5px; } .gb.jij.eind .gbub { border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: 5px; }
 .bonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .bonder button { min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; } .bonder.mis { color: var(--kleur-fout); }
 
 /* Een film in het gesprek. Een kaart is nooit breder dan de plek ernaast (een kleine telefoon) */
 .gfilm, .gstem { max-width: 100%; }
-.gmijn { display: flex; align-items: stretch; gap: 13px; width: 236px; padding: 8px; border-radius: var(--radius-xl); background: var(--kleur-helder); }
+.gmijn { display: flex; align-items: stretch; gap: 13px; width: 236px; padding: 8px; border-radius: var(--radius-xl); background: var(--kleur-bericht); }
 .gmijn .po { width: 58px; height: 87px; border-radius: 9px; }
 .gtitel { flex: 1; min-width: 0; text-align: left; } .gtitel b { font-weight: 600; font-size: 1.1875rem; line-height: 1.2; overflow-wrap: anywhere; }
 .gmijn .gtitel { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; } .gmijn b { font-size: 1.125rem; } .gmijn .ct { font-size: 1.125rem; } .gmijn .ct svg { width: 15px; height: 15px; }
-.gfilm { width: 262px; border-radius: var(--radius-xl); background: var(--kleur-vlak-2); overflow: hidden; }
+.gfilm { width: 262px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); overflow: hidden; }
 .gbeeld { display: block; width: 100%; } .gbeeld .po { width: 100%; height: 148px; border-radius: 0; }
 .gfilm .gtitel { display: block; width: 100%; padding: 10px 14px 4px; } .gfilm .gtitel > span:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .gfilm .gtitel:last-child { padding-bottom: 12px; } .gfilm .ct { font-size: 1.125rem; } .gfilm .ct svg { width: 15px; height: 15px; }
 .gfilm .citaat { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.32; }
 .gkijk { display: flex; align-items: center; gap: 8px; min-height: var(--knop); padding: 0 14px 4px; color: var(--kleur-accent); font-weight: 600; } .gkijk svg { width: 19px; height: 19px; }
 /* Een stemming */
-.gstem { width: 286px; padding: 12px 13px 10px; border-radius: var(--radius-xl); background: var(--kleur-vlak-2); } .gb.jij .gstem { background: var(--kleur-helder); }
+.gstem { width: 286px; padding: 12px 13px 10px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); } .gb.jij .gstem { background: var(--kleur-bericht); }
 .gstem > b { display: block; margin-bottom: 10px; font-weight: 600; font-size: 1.125rem; line-height: 1.2; } .gstem > div { display: flex; gap: 9px; }
 .gstem button { flex: 1; min-width: 0; } .gstem .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; } .gstem [aria-pressed="true"] .po { box-shadow: 0 0 0 3px var(--kleur-accent); }
-.gstem button > span:last-child { display: flex; align-items: center; min-height: 30px; margin-top: 7px; padding-left: 4px; } .gstem .av { margin-left: -4px; box-shadow: 0 0 0 2px var(--kleur-vlak-2); }
+.gstem button > span:last-child { display: flex; align-items: center; min-height: 30px; margin-top: 7px; padding-left: 4px; } .gstem .av { margin-left: -4px; box-shadow: 0 0 0 2px var(--kleur-bericht-ander); } .gb.jij .gstem .av { box-shadow: 0 0 0 2px var(--kleur-bericht); }
 
 /* Nog niets geschreven */
 .bleeg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 24px; color: var(--kleur-tekst-zacht); font-size: 1.0625rem; text-align: center; }
