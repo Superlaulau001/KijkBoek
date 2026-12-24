@@ -114,7 +114,10 @@
   "demo": {
     "balk": "Example. It is {w}.",
     "verder": "Next moment",
-    "won": "Pretend I won"
+    "won": "Pretend I won",
+    "kaartje": "Sample cinema ticket",
+    "tweePersonen": "2 people",
+    "nietGeldig": "This is a sample, not a valid ticket."
   },
   "spel": {
     "sluiten": "Close",
