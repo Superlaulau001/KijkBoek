@@ -270,7 +270,7 @@ Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` all
 | Waar | Wat |
 | --- | --- |
 | `src/features/quiz/` | De quizpagina, het spelen, de uitslag en het invulkaartje. `klok.js` rekent uit waar we in de week zijn, zonder scherm, dus goed te testen. In `demo/` staat de voorbeeldquiz. |
-| `src/features/quizbeheer/` | Jouw scherm, in Instellingen → Beheer. `plakken.js` maakt van een stuk tekst 15 vragen. |
+| `src/features/quizbeheer/` | Jouw scherm: Instellingen → Filmquiz. `plakken.js` maakt van een stuk tekst 15 vragen. |
 | `src/core/gedeeld/quiz.js` | Alle verzoeken aan de server |
 | `src/core/wekker.js` | De enige plek die het pakket voor meldingen kent. Noem dit niet `meldingen`: dat zijn in de code al de klachten over berichten en reviews (`intern.meldingen`). |
 | `src/features/groepen/zaal.js` en `zaal.css` | De gouden stoel |
