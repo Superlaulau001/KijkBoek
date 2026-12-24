@@ -167,7 +167,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 | --- | --- | --- |
 | De echte Vrienden, chat, groepen en melden staan aan | De quizgroep en het gesprek met de winnaar draaien erop | Gebouwd, maar uit. Er missen nog knoppen om iemand uit een groep te halen en een tweede beheerder te maken. Ook moet je zien waarom iets van jou verborgen is, en horen wat er met je melding gebeurde ([later.md](later.md)). |
 | Een betaald Apple Developer-account (ongeveer € 99 per jaar) | Zonder dat kan niemand anders Fillem op een iPhone zetten | Nog kiezen: op jouw naam of op die van je bedrijf |
-| Supabase Pro op het echte project | Een chatbericht geeft elk lid een live seintje. In een volle groep van 250 zijn dat er 250, en het gratis pakket kan er 100 per seconde aan. Pro kan er 2.500 aan, dus 10 berichten per seconde. | Stond al gepland voor de lancering |
+| Supabase Pro op het echte project | Een chatbericht geeft elk lid een live seintje, en nog een als dat lid het leest. In een volle groep van 250 met de chat open zijn dat er tot 500, en het gratis pakket kan er 100 per seconde aan. Pro kan er 2.500 aan, dus ongeveer 5 berichten per seconde. De app bundelt ze, zodat het in een drukke chat minder is. | Stond al gepland voor de lancering |
 | De server-backup op het echte project | Moet er zijn vóór de eerste andere tester | Loopt, zie [plan-backup.md](plan-backup.md) |
 | Genoeg spelers | Zonder tegenstanders is er niets te winnen | Minstens 5 aanmeldingen per week |
 
@@ -182,7 +182,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 - **Geen belasting over de prijs.** Kansspelbelasting begint pas als de prijzen van één quiz samen meer dan € 449 waard zijn.
 - **Apple** wil dat de spelregels in de app staan, met de zin dat Apple niets met de quiz te maken heeft. En de maker van de app moet de prijs zelf geven. Dat doe je. Komt het Apple-account op naam van je bedrijf, dan staat dat bedrijf in de spelregels als gever van de prijs.
 - **TMDB blijft gratis** zolang jij de kaartjes betaalt. Geeft een bioscoop of een merk ze, dan is het commercieel, en is er eerst een licentie nodig.
-- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. Ik schrijf die mail voor je.
+- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md).
 
 **Nieuwe persoonsgegevens.** Dit komt in `privacy.html`, in 'Mijn gegevens downloaden' en bij 'Account verwijderen'.
 
@@ -193,7 +193,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 | Je punten en plek | Jij en de beheerder. Van de top 5: iedereen in de groep. | 30 dagen na de quiz |
 | Berichten in de quizgroep | De andere deelnemers | 30 dagen na het sluiten. Van een gemeld bericht blijft een kopie bij de melding, net als nu. |
 | Wie er won | De groep | 8 weken, om te weten wie kortgeleden al won |
-| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 30 dagen na de gekozen dag |
+| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 30 dagen na de gekozen dag. Koos de winnaar geen dag, dan 30 dagen na de laatste dag waarop dat kon, of 90 dagen na het versturen. |
 | Het vinkje over de spelregels en je leeftijd, met de datum | Alleen jij | Met je account |
 | Dat je 50 films of meer importeerde | Iedereen in je groepen, aan je gouden stoel | Met je account |
 
@@ -270,7 +270,7 @@ Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` all
 | Waar | Wat |
 | --- | --- |
 | `src/features/quiz/` | De quizpagina, het spelen, de uitslag en het invulkaartje. `klok.js` rekent uit waar we in de week zijn, zonder scherm, dus goed te testen. In `demo/` staat de voorbeeldquiz. |
-| `src/features/quizbeheer/` | Jouw scherm, in Instellingen → Beheer. `plakken.js` maakt van een stuk tekst 15 vragen. |
+| `src/features/quizbeheer/` | Jouw scherm: Instellingen → Filmquiz. `plakken.js` maakt van een stuk tekst 15 vragen. |
 | `src/core/gedeeld/quiz.js` | Alle verzoeken aan de server |
 | `src/core/wekker.js` | De enige plek die het pakket voor meldingen kent. Noem dit niet `meldingen`: dat zijn in de code al de klachten over berichten en reviews (`intern.meldingen`). |
 | `src/features/groepen/zaal.js` en `zaal.css` | De gouden stoel |
@@ -316,6 +316,8 @@ Na elke stap een commit. Een ja op het plan is nog geen ja op wat in de derde ko
 | 11 | **Proef met 250 spelers tegelijk**, nagebootst op het testproject | De proef | Geen vraag komt te laat, en alle punten kloppen |
 | 12 | **Naar het echte project**, met een generale repetitie: één hele week met vrienden, zonder prijs | Elke migratie op het echte project, en elke vlag | Alle meldingen kwamen op tijd, en de uitslag klopte |
 | 13 | **Live:** de eerste week met een prijs | De start | De winnaar heeft de kaartjes |
+
+Hoe stap 11 tot en met 13 precies gaan, met elke opdracht en wie hem doet, staat in het draaiboek: [quiz-live.md](quiz-live.md).
 
 Stap 4 tot en met 11 draaien op het testproject, zonder andere mensen. Voor stap 12 en 13 moet [Wat er eerst nodig is](#wat-er-eerst-nodig-is) af zijn.
 

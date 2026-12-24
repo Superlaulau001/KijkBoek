@@ -9,6 +9,7 @@ import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { breedBeeld, addwBtn } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
+import { ikPersoon } from '../vrienden/ik.js';
 import { zaalRijen, zaalHoogte } from './logic.js';
 
 const tk = (k, v) => t('groepen.' + k, v);
@@ -36,7 +37,10 @@ function regel(s) {
 
 const stoel = (s, gekozen) => (s === null ? '<span class="zst leeg" aria-hidden="true"><i></i></span>'
   : s === 'plus' ? `<button class="zst leeg" data-act="groepPlus" aria-label="${tk('plus')}"><i>${svg('plus', 2.4)}</i></button>`
-  : `<button class="zst${s.prive ? ' dicht' : ''}" data-stoel="${esc(s.wie.id)}" aria-pressed="${gekozen === s.wie.id}">${avatar(s.wie.naam, s.wie.id, { maat: 46, jij: s.wie.jij })}<i>${esc(naamBij(s.wie))}</i></button>`);
+  : `<button class="zst${s.wie.goud ? ' goud' : ''}${s.prive ? ' dicht' : ''}" data-stoel="${esc(s.wie.id)}" aria-pressed="${gekozen === s.wie.id}">${avatar(s.wie.naam, s.wie.id, { maat: 46, jij: s.wie.jij })}<i>${esc(naamBij(s.wie))}</i>${s.wie.goud ? `<span class="vo">, ${tk('goud')}</span>` : ''}</button>`);
+
+/** Jouw eigen gouden stoel, los van de zaal: na het importeren, of om te laten zien wat je ervoor krijgt. Alleen een plaatje, dus zet in woorden ernaast wat het is. */
+export const goudenStoel = () => { const ik = ikPersoon(); return `<span class="zst goud" aria-hidden="true">${avatar(ik.naam, ik.id, { maat: 46, jij: true })}<i>${tk('Jij')}</i></span>` };
 
 /** Doek, filmregel en zaal. gekozen = id van de gekozen persoon, naam = van de groep. */
 export function zaalHtml(zaal, gekozen, naam) {

@@ -2,13 +2,14 @@
 import { $ } from '../../core/dom.js';
 import { flags } from '../../flags.js';
 import { registerActions } from '../../core/actions.js';
-import { show, topS, drawTop, closeSheet } from '../../core/sheets.js';
+import { show, topS, drawTop, sluit, closeSheet, refreshSheet } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { wantAllDocs } from '../../core/tmdb/meta.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { opOnline } from '../../core/levensloop.js';
 import { bezigMet } from '../../core/rust.js';
+import { zodraLos } from '../../core/vinger.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
 import { voortgang } from './screen.js';
@@ -19,17 +20,25 @@ const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false 
 export const PAUZE = { opnieuw: 30e3, keer: 30 };
 let pauzeT = 0, pauzes = 0, beurt = 0, afOnline = () => {};   // afOnline: weer afmelden bij 'internet terug'; beurt: welke import de laatste is
 bezigMet(() => st.busy || !!st.imp);
-const lbBoven = () => topS() && topS().k === 'lb';
-const klaarMetFout = msg => { toast(msg); if (lbBoven()) closeSheet() };
+const lbBoven = () => topS()?.k === 'lb', startBoven = () => topS()?.k === 'lbStart';
+const klaarMetFout = msg => { toast(msg); if (lbBoven()) sluit() };   // alleen dit venster: eronder ligt misschien de quizpagina
 const zet = tekst => { const pe = $('#lbprog'); if (pe) pe.textContent = tekst };
 const stap = () => { st.done++; zet(voortgang(st.done, st.total)) };
 const vanzelf = () => verder(false);
+
+/** Vanaf de quizpagina: eerst de uitleg, als klein venster over die pagina. Loopt er al een import of staat er een op pauze, dan meteen die. */
+function lbStart() {
+  if (lbBoven() || startBoven()) return;   // twee keer getikt
+  show({ ...(st.busy || st.imp ? { k: 'lb', st } : { k: 'lbStart' }), over: true });
+}
 
 async function importLetterboxd(fileList) {
   if (st.busy) { toast(t('import.bezig')); return }
   if (flags.tmdbUit) { toast(t('import.nuNiet')); return }   // noodknop: anders werd elke film een eigen film, zonder poster
   stopImport(); const mijn = ++beurt;
-  Object.assign(st, { busy: true, done: 0, total: 0, res: null }); show({ k: 'lb', st }, { fresh: true });
+  Object.assign(st, { busy: true, done: 0, total: 0, res: null });
+  // begonnen in het kleine venster: daar gaat het ook verder, zodat je na 'Klaar' weer op de pagina staat waar je vandaan kwam
+  if (startBoven()) show({ k: 'lb', st, over: true }, { replace: true }); else show({ k: 'lb', st }, { fresh: true });
   // het verwerken (zip lezen, films zoeken) pas laden als iemand echt importeert
   let list = null, fout = 'import.geenGegevens';
   try {
@@ -63,8 +72,9 @@ async function verder(handmatig) {
     if (++pauzes <= PAUZE.keer) pauzeT = setTimeout(vanzelf, PAUZE.opnieuw);
   } else { st.imp = null; st.res = res; if (fout || !res) { console.warn('Import mislukt:', fout); klaarMetFout(t('import.mislukt')) } }
   if (imp.klaar) { wantAllDocs(); render() }
-  if (lbBoven()) drawTop();
-  else if (st.res) toast(t('import.geimporteerd', { n: st.res.films }));
+  if (lbBoven()) { drawTop(); return }
+  zodraLos(refreshSheet);   // het venster is dicht: wat er nu openstaat kan je films of je stoel laten zien
+  if (st.res) toast(t(st.res.goud === 'gelukt' ? 'import.geimporteerdGoud' : 'import.geimporteerd', { n: st.res.films }));
   else if (st.pauze && pauzes === 1) toast(t('import.gepauzeerd'));
 }
 
@@ -80,6 +90,7 @@ bijUitloggen(weg);
 store.subscribe(e => { if (e.type === 'wis') weg() });
 
 registerActions({
+  lbStart,
   lbimport: () => { $('#lbfile').value = ''; $('#lbfile').click() },
   lbverder: () => verder(true)
 }, { account: 'profiel' });

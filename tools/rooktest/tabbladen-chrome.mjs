@@ -17,7 +17,8 @@ const SESSIE = 'sb-ksqfctahbxokhbykkuwu-auth-token';
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const sessieVan = a => ({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: a.id, exp: 4e9 })}.nep`, token_type: 'bearer', expires_in: 3600, expires_at: 4e9, refresh_token: 'nep-' + a.id, user: { ...a, aud: 'authenticated', role: 'authenticated' } });
 /** Wie is het? Uit het token van het verzoek: zo valt het op als een tabblad films onder het verkeerde account verstuurt. */
-function wieIs(kop) { try { const id = JSON.parse(Buffer.from((kop.Authorization || kop.authorization).split('.')[1], 'base64url')).sub; return MENSEN.find(a => a.id === id) } catch (e) { return null } }
+const idUit = kop => { try { return JSON.parse(Buffer.from((kop.Authorization || kop.authorization).split('.')[1], 'base64url')).sub || null } catch (e) { return null } };
+const wieIs = kop => { const id = idUit(kop); return MENSEN.find(a => a.id === id) || null };
 const film = id => ({ id, title: 'Film ' + id, release_date: '2020-01-01', genres: [], vote_count: 9, poster_path: `/${id}.jpg` });
 /** Alles bestaat, behalve id 9999999. */
 const tmdb = pad => (/^\/movie\/\d+$/.test(pad) ? film(+pad.split('/')[2]) : /^\/person\/\d+$/.test(pad) ? { id: +pad.split('/')[2], name: 'Maker ' + pad.split('/')[2], profile_path: null } : pad.startsWith('/discover/movie') ? { page: 1, total_pages: 1, results: Array.from({ length: 20 }, (_, i) => film(900 + i)) } : { results: [], cast: [], crew: [] });
@@ -30,8 +31,9 @@ export async function antwoordVan(wereld, req) {
   if (wereld.direct && u.hostname === 'api.themoviedb.org') { const p = pad.replace(/^\/3/, ''); return wereld.films ? nepTmdb(p, Object.fromEntries(u.searchParams)) : /\/9999999$/.test(p) ? [404, {}] : [200, tmdb(p)] }
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
   wereld.gevraagd.push(req.method + ' ' + pad);
+  if (wereld.base && /^\/(rest\/v1|storage\/v1\/object\/(?!public\/))/.test(pad)) return wereld.base.antwoord(idUit(req.headers), req);   // de echte database (echtebase.mjs)
   if (pad.startsWith('/auth/v1/token')) { const a = MENSEN.find(x => x.email === body.email || 'nep-' + x.id === body.refresh_token); return a ? [200, sessieVan(a)] : [400, { error_code: 'invalid_credentials' }] }
-  const wie = wieIs(req.headers), server = wie && wereld.servers[wie.id];
+  const wie = wieIs(req.headers) || (wereld.base && wereld.mij), server = wie && wereld.servers[wie.id];
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
   if (pad.startsWith('/auth/')) return [200, {}];
   if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (wereld.films ? { status: 200, at: Date.now(), data: nepTmdb(v.pad, v.params)[1] } : /\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
@@ -152,12 +154,14 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
    *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
    *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. bekend: op Ontdek de bekende regisseurs (hier zijn
    *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. ontdek: wat de database over de echte makers geeft (nepontdek.mjs).
-   *  makers: een nepserver om zelf makers op te zetten (test/hulp/nepmakers.js). */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null, makers = null } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek, makers,
+   *  makers: een nepserver om zelf makers op te zetten (test/hulp/nepmakers.js). base: de echte database op deze Mac (echtebase.mjs), met de vlaggen erin; account
+   *  mag dan ook iemand anders dan Laura zijn ({id, email}), en twee opstellingen met dezelfde base zijn twee mensen in dezelfde wereld. */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null, makers = null, base = null } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek, makers, base, mij: account === true ? LAURA : account || null,
       vlaggen: [...(bekend ? [] : [{ naam: 'ontdekBekend', aan: false, waarde: null }]), ...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
-    const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };
+    if (base) await base.vlaggen(wereld.vlaggen);
+    const laptop = await profiel(), wie = wereld.mij, o = { wereld, server: wereld.servers[(wie || LAURA).id], tabs: [] };
     const nieuw = async (naam, context) => { const t = await tabblad(naam, { context, account: wie, wereld, uitgelogd, pad, gebouwd }); o.tabs.push(t); return t };
     o.A = await nieuw('tabblad A', laptop); if (begin) await begin(o.A); if (account && !gebouwd) await o.A.ev(`await store.syncNu()`);
     if (!een) [o.B, o.T] = await Promise.all([nieuw('tabblad B', laptop), telefoon ? profiel().then(c => nieuw('telefoon', c)) : null]);

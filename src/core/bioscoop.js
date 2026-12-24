@@ -3,5 +3,5 @@
 import { flags } from '../flags.js';
 
 export const ZAAL = '/bioscoopavond';
-/** Op de testserver is de pagina er altijd. In een build zit hij nog niet; komt hij daar later in, dan gaat hij open met de vlag. */
-export const zaalOpen = () => !!(import.meta.env?.DEV || flags.bioscoopavond);
+/** Op de testserver is de pagina er altijd. Van de builds heeft alleen de website voor test.fillem.nl hem (CINEMA, tools/website.mjs); daar kan de vlag hem uitzetten. */
+export const zaalOpen = () => !!(import.meta.env?.DEV || (import.meta.env?.CINEMA && flags.bioscoopavond));

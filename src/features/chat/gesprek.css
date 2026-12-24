@@ -4,14 +4,18 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .panel.kaal > .gesprek { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 16px 18px; }
 .kopbalk:has(~ .gvoet) { margin: 0; }
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.gvoorbeeld { margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; text-align: center; }
+/* Rustige regel in een gesprek. boven: bij de quizgroep en bij Fillem staat hij direct onder de kop, en de berichten onderaan */
+.guitleg { align-self: center; margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.35; text-align: center; text-wrap: balance; } .guitleg.boven { margin-bottom: auto; }
 .gesprek > .btn { align-self: center; width: auto; margin-top: var(--ruimte-3); }
+.gesprek > .vstand { margin-block: auto; }   /* laden, een fout, of een groep die dicht is */
 .gdag { margin: 18px 0 2px; color: var(--kleur-tekst-zacht); font-size: .9375rem; text-align: center; }
 .gstreep { display: flex; align-items: center; gap: 12px; margin-top: 18px; color: var(--kleur-accent); font-size: .9375rem; }
 .gstreep::before, .gstreep::after { content: ""; flex: 1; height: 1px; background: var(--kleur-lijn); }
 
 .gb { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 84%; margin-top: 4px; }
 .gb.eerst { margin-top: 14px; } .gb.jij { align-self: flex-end; } .gb.breed { max-width: 100%; }
+/* Een kaart van Fillem krijgt de hele regel. cursor: pointer, anders hoort een iPhone een tik op dit vak niet */
+.gb.vol { align-self: stretch; max-width: 100%; } .gb.vol > div { flex: 1; } .gbkaart { width: 100%; cursor: pointer; }
 .gb > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .gb.jij > div { align-items: flex-end; }
 .gplek { flex: none; width: 28px; }
 .gwie { margin: 0 0 3px 14px; color: var(--c); font-weight: 600; font-size: .9375rem; line-height: 1.2; }
@@ -48,13 +52,13 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gvoet { position: sticky; bottom: 0; z-index: 4; padding: 8px 12px max(20px, calc(var(--bot) - 6px)); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
 .gomlaag { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; display: flex; align-items: center; gap: 7px; min-height: var(--knop); padding: 0 16px; border-radius: 22px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; white-space: nowrap; }
 .gomlaag[hidden] { display: none; } .gomlaag svg { width: 18px; height: 18px; }
-html.kbd .gvoet { padding-bottom: 8px; }
+html.kbd .gvoet { padding-bottom: 8px; } .gvoet:empty { display: none; }
 .ginvoer { display: flex; align-items: flex-end; gap: 6px; } .gplus { flex: none; display: grid; place-items: center; width: 44px; height: 46px; color: var(--kleur-accent); } .gplus svg { width: 27px; height: 27px; }
 .ginvoer textarea { flex: 1; min-width: 0; min-height: 46px; max-height: calc(7em + 22px); padding: 11px 15px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: 1.0625rem; line-height: 1.4; resize: none; overflow-y: auto; }
 .ginvoer textarea::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
 .gstuur { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--kleur-accent); color: var(--kleur-achtergrond); } .gstuur svg { width: 23px; height: 23px; }
 .gstuur[aria-disabled="true"] { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
-.gdicht { margin: 8px 0; color: var(--kleur-tekst-zacht); text-align: center; }
+.gdicht { margin: 8px 0; color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; }
 .gklaar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 6px 0 6px 6px; border-radius: 10px; background: var(--kleur-vlak); } .gklaar .po { width: 32px; height: 48px; border-radius: 4px; }
 .gklaar b { flex: 1; min-width: 0; font-weight: 600; } .gklaar button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-tekst-zacht); } .gklaar svg { width: 22px; height: 22px; }
 

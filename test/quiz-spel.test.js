@@ -11,9 +11,9 @@ function opstelling({ stuk = {}, zicht = () => true, start = 1000 } = {}) {
   mock.timers.reset(); mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU });
   const quiz = { startOp: NU + start, aantal: 3 }, echt = maakLokaal({ quiz, vragen: VRAGEN }), log = [], bron = { nu: Date.now };
   for (const soort of ['vraag', 'antwoord', 'uitkomst']) bron[soort] = async (nr, wat) => { log.push([soort, nr, Date.now() - quiz.startOp]); return stuk[soort] ? { fout: stuk[soort] } : echt[soort](nr, wat) };
-  let n = 0; const spel = maakSpel({ quiz, bron, bij: () => n++, zichtbaar: zicht, toeval: () => 0.5 });
+  let n = 0, anders = 0; const spel = maakSpel({ quiz, bron, bij: () => n++, anders: () => anders++, zichtbaar: zicht, toeval: () => 0.5 });
   const door = async ms => { for (let i = 0; i < ms; i += 50) { mock.timers.tick(50); await new Promise(r => setImmediate(r)) } };
-  return { quiz, spel, s: spel.s, echt, log, door, stuk, keer: () => n };
+  return { quiz, spel, s: spel.s, bron, echt, log, door, stuk, keer: () => n, anders: () => anders };
 }
 
 test('wachten, vraag, kiezen, uitkomst, volgende vraag, en klaar', async () => {
@@ -38,6 +38,40 @@ test('uit de app tijdens een vraag: die telt niet, en de volgende gewoon wel', a
   assert.deepEqual([o.s.weg, o.s.keuze, o.s.vast], [true, null, true]); assert.equal(o.spel.kies(1), false);
   await o.door(11_500); assert.deepEqual([o.s.uitkomst.punten, o.s.weg], [0, true]); assert.equal(o.spel.verborgen(), false, 'bij de uitkomst mag je weg');
   await o.door(3000); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(100); assert.equal(o.spel.verborgen(), false, 'al gekozen: dan mag je weg'); assert.equal(o.s.weg, false);
+});
+
+test('een tik op het moment dat de vraag verschijnt telt niet: dan was hij nog voor de vraag ervoor', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.s.vraag, 'Vraag 1');
+  assert.equal(o.spel.kies(2), false); assert.equal(o.s.keuze, null); await o.door(150); assert.equal(o.spel.kies(2), false);
+  await o.door(150); assert.equal(o.spel.kies(1), true); assert.equal(o.s.keuze, 1);
+  // komt de vraag later binnen, dan telt het vanaf dat moment
+  const p = opstelling({ stuk: { vraag: 'offline' } }); p.spel.begin(); await p.door(3000); delete p.stuk.vraag; await p.door(550); assert.equal(p.s.vraag, 'Vraag 1');
+  while (p.s.vraag && !p.spel.kies(1)) await p.door(50); assert.equal(p.s.keuze, 1);
+  assert.equal(opstelling().spel.verborgen(), false);
+});
+test('weg uit de app in dat eerste moment telt wel als weg', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.spel.verborgen(), true); assert.equal(o.s.weg, true);
+});
+
+/** Het eerste verzoek van deze soort komt nooit terug, tot laat[0](…). */
+function hangt(o, soort) { const echt = o.bron[soort], laat = []; o.bron[soort] = async (nr, wat) => { if (laat.length) return echt(nr, wat); return new Promise(ok => { laat.push(ok) }) }; return laat }
+test('een verzoek blijft hangen: er gaat er een achteraan, voor de vraag, je antwoord en de uitkomst', async () => {
+  const o = opstelling(); hangt(o, 'vraag'); hangt(o, 'antwoord'); hangt(o, 'uitkomst'); o.spel.begin(); await o.door(2400); assert.equal(o.s.vraag, null);
+  await o.door(300); assert.equal(o.s.vraag, 'Vraag 1', 'na anderhalve seconde vraagt hij het nog eens');
+  await o.door(400); o.spel.kies(1); await o.door(1400); assert.equal(o.s.vast, false); await o.door(200); assert.deepEqual([o.s.keuze, o.s.vast], [1, true]);
+  await o.door(9500); assert.equal(o.s.uitkomst?.goed, 1); assert.ok(o.s.uitkomst.punten >= 100); assert.equal(o.s.deel, 'uitkomst', 'en je ziet hem nog');
+});
+test('een traag antwoord dat toch nog komt: één keer opgestuurd is genoeg, en twee fouten zijn een fout', async () => {
+  const o = opstelling(), echt = o.bron.antwoord; let keer = 0; o.bron.antwoord = (nr, wat) => { keer++; return new Promise(ok => { setTimeout(() => ok(echt(nr, wat)), 1000) }) };
+  o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(1100); assert.deepEqual([o.s.vast, keer], [true, 1]);
+  const p = opstelling({ stuk: { antwoord: 'te-laat' } }), traag = p.bron.antwoord; p.bron.antwoord = (nr, wat) => new Promise(ok => { setTimeout(() => ok(traag(nr, wat)), 2000) });
+  p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(3400); assert.equal(p.s.mislukt, null); await p.door(300); assert.equal(p.s.mislukt, 'te-laat');
+});
+test('het internet is terug, of je bent terug in de app: meteen opnieuw, en wat daarna nog binnenkomt verandert niets', async () => {
+  const o = opstelling(), laat = hangt(o, 'vraag'); o.spel.begin(); await o.door(1500); assert.deepEqual([o.s.vraag, laat.length], [null, 1], 'het eerste verzoek hangt');
+  o.spel.kijk(); await o.door(50); assert.equal(o.s.vraag, 'Vraag 1'); await o.door(400); assert.equal(o.spel.kies(1), true); await o.door(50);
+  laat[0]({ ok: true, nr: 1, vraag: 'oud', antwoorden: ['x', 'x', 'x', 'x'], antwoord: null }); await o.door(50);
+  assert.deepEqual([o.s.vraag, o.s.keuze, o.s.vast], ['Vraag 1', 1, true]); await o.door(10_600); assert.equal(o.s.uitkomst.goed, 1);
 });
 
 test('een verborgen scherm haalt geen vraag op; terug in beeld wel, met de tijd die er nog is', async () => {
@@ -65,7 +99,7 @@ test('internet weg bij het ophalen: hij probeert het door, en zegt dat het haper
 test('internet weg bij het versturen: opnieuw, tot het echt te laat is', async () => {
   const o = opstelling({ stuk: { antwoord: 'offline' } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(1000); assert.equal(o.s.vast, false);
   delete o.stuk.antwoord; await o.door(600); assert.equal(o.s.vast, true); assert.equal(o.s.mislukt, null);
-  o.stuk.antwoord = 'server'; await o.door(12_500); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(11_000); assert.equal(o.s.mislukt, 'server');
+  o.stuk.antwoord = 'server'; await o.door(12_900); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(11_000); assert.equal(o.s.mislukt, 'server');
 });
 test('te vroeg volgens de server (de klok loopt iets voor): meteen nog eens', async () => {
   const o = opstelling({ stuk: { vraag: 'te-vroeg' } }); o.spel.begin(); await o.door(1300); assert.equal(o.s.storing, false); delete o.stuk.vraag; await o.door(200); assert.equal(o.s.vraag, 'Vraag 1');
@@ -76,6 +110,17 @@ test('uit de quiz gehaald, of afgezegd: hij stopt en zegt waarom', async () => {
 });
 test('verzet terwijl je wacht: hij begint op de nieuwe tijd', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(500); o.spel.kijk({ startOp: NU + 60_000, aantal: 3 }); await o.door(2000); assert.equal(o.s.deel, 'voor'); assert.equal(o.log.length, 0);
+});
+test('verzet terwijl de quiz al bezig was: alles begint schoon opnieuw, ook bij vraag 1', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(10_500); assert.ok(o.s.totaal > 100);
+  const p = opstelling(); p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(100); assert.deepEqual([p.s.nr, p.s.keuze, p.s.vast], [1, 1, true]);
+  for (const x of [o, p]) x.nieuw = { startOp: Date.now() + 5000, aantal: 3 };
+  p.spel.kijk(p.nieuw); assert.deepEqual([p.s.deel, p.s.nr, p.s.vraag, p.s.keuze, p.s.vast, p.s.totaal], ['voor', 1, null, null, false, 0]);
+  p.echt.gegeven.clear(); const wacht = p.log.length; await p.door(3000); assert.equal(p.log.length, wacht, 'tot de nieuwe start vraagt hij niets');
+});
+test('de server zegt steeds dat het niet de goede tijd is: tijden ophalen, en steeds minder vaak vragen', async () => {
+  const o = opstelling({ stuk: { vraag: 'te-vroeg' } }); o.spel.begin(); await o.door(9500);
+  assert.equal(o.anders(), 1, 'één keer, niet bij elk antwoord'); assert.ok(o.log.length <= 11, 'niet elke tel: ' + o.log.length); assert.equal(o.s.storing, false);
 });
 test('gestopt is gestopt: een antwoord dat nog onderweg was verandert niets meer', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(2000); o.spel.kies(1); o.spel.stop(); const n = o.keer(); await o.door(5000); assert.equal(o.keer(), n);

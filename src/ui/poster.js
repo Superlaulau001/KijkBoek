@@ -20,6 +20,9 @@ export function posterImg(path, size, { alt = '', klasse = '' } = {}) {
   return `<img class="fi${extra}" ${cache}${src ? `src="${src}" ` : ''}${tekst} loading="lazy" decoding="async">`;
 }
 
+/** Is dit beeld al binnen? Dan staat het er meteen, zonder dat je het ziet laden. size = precies de maat waarmee je het straks tekent. */
+export const posterBinnen = (path, size) => { const k = ((isGroot() && GROTER[size]) || size) + path; return isGeladen(posterCacheAan() ? posterSrc(k) : IMG + k) };
+
 /** Plaatshouder: hele titel, of (small) alleen de eerste letter zonder lidwoord. */
 export function posterPlaceholder(title, small) {
   const s = small ? (String(title || '?').replace(/^(the|de|het|een|a|an|la|le|el)\s+/i, '').trim().charAt(0).toUpperCase() || '?') : String(title || '');

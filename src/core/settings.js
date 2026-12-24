@@ -1,10 +1,11 @@
-// Instellingen van dit toestel: taal, regio en feedback (trillen/geluid).
+// Instellingen van dit toestel: taal, regio, feedback (trillen/geluid) en de herinneringen van de filmquiz.
 // Bewaard onder 'kb-instellingen'. Geen persoonsgegevens, alleen voorkeuren.
 import { flags } from '../flags.js';
 
 const SLEUTEL = 'kb-instellingen';
 // taal: 'auto' (taal van het toestel), 'nl' of 'en'. regio: 'NL' (of 'US' als flags.regioUS aan staat).
-const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true };
+// quizOpgeven: elke week een melding dat je je kunt opgeven. quizMeedoen: meldingen voor een quiz waar je aan meedoet (features/quiz/herinner.js).
+const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true, quizOpgeven: false, quizMeedoen: true };
 const listeners = new Set();
 
 function lees() {

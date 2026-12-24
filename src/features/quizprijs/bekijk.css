@@ -1,0 +1,19 @@
+/* De echte bioscoopkaartjes over het hele scherm (bekijk.js). De balk erboven blijft donker: de klok en de batterij van de telefoon zijn altijd licht. */
+.qpz { position: absolute; inset: 0; z-index: 24; display: flex; flex-direction: column; background: var(--kleur-achtergrond); outline: none; touch-action: pan-x pan-y; animation: qpzop var(--duur-normaal) ease; }
+@keyframes qpzop { from { opacity: 0; } }
+.qpz .kopbalk { flex: none; margin: 0; border: 0; } .qpz:not(.klaar) .kopbalk [data-qp-bewaar] { visibility: hidden; }
+/* een gewone schuifrij (.hscroll), met één kaartje tegelijk in beeld */
+.qpz .qpzrij { flex: 1; min-height: 0; gap: 0; margin: 0; padding: 0; overscroll-behavior: contain; scroll-snap-type: x mandatory; background: var(--zegel-papier); color: var(--zegel-inkt); }
+.qpzblad { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; } .qpzblad > .btn { display: none; }
+/* zo groot als past (--vorm: breedte gedeeld door hoogte), en maal --z als je inzoomt; dan schuift het vak */
+.qpzvak { flex: 1; min-height: 0; container-type: size; display: flex; overflow: hidden; padding: 12px 8px calc(12px + var(--veilig-onder)); } .qpzvak.dichtbij { overflow: auto; overscroll-behavior: contain; }
+.qpzvak img { flex: none; display: block; width: calc(min(100cqw, 100cqh * var(--vorm)) * var(--z, 1)); height: auto; margin: auto; border-radius: var(--radius-sm); -webkit-user-drag: none; }
+.qpzmis { margin: auto; padding: var(--ruimte-5); color: var(--zegel-inkt-zacht); text-align: center; } .qpzmis p { margin: 0 0 16px; }
+.qpzrij .btn { width: auto; min-width: 160px; margin: 0 auto; background: var(--zegel-inkt); color: var(--zegel-papier); } .qpzrij .btn:focus-visible { outline-color: var(--zegel-inkt); outline-offset: 3px; }
+@media (min-width: 700px) {
+  /* plek voor meer naast elkaar: elk kaartje zo breed als het is (70px: zijn eigen knop met de ruimte erboven) */
+  html.groot .qpz .qpzrij { container-type: size; justify-content: safe center; gap: 32px; padding: 24px; scroll-snap-type: none; } html.groot .qpzblad { flex: 0 1 calc((100cqh - 70px) * var(--vorm, .7)); min-width: 260px; justify-content: center; }
+  html.groot .qpzvak { flex: 0 1 auto; width: 100%; aspect-ratio: var(--vorm); margin-bottom: 20px; padding: 0; } html.groot .qpzvak.dichtbij { flex: 1; aspect-ratio: auto; border-radius: var(--radius-sm); }   /* ingezoomd: het hele scherm */
+  html.groot .qpzblad > .btn { display: grid; } html.groot .qpz .kopbalk [data-qp-bewaar] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .qpz { animation: none; } }

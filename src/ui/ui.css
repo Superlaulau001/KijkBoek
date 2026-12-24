@@ -102,6 +102,8 @@
 }
 .av.m28 { --m: 28px; } .av.m32 { --m: 32px; } .av.m38 { --m: 38px; } .av.m42 { --m: 42px; } .av.m44 { --m: 44px; } .av.m46 { --m: 46px; } .av.m54 { --m: 54px; } .av.m58 { --m: 58px; }
 .av.jij { background: var(--kleur-jij); }
+/* Fillem zelf: het icoon van de app, met de vorm van een app-icoon en iets ingezoomd. In een rondje viel de punt van de tekstballon eraf */
+.av.fillem { overflow: hidden; border-radius: 24%; background: var(--kleur-achtergrond); } .av.fillem img { width: 100%; height: 100%; scale: 1.2; }
 /* Teken van een groep: vier vakjes met de eerste drie leden en jij */
 .gteken { --m: 44px; flex: none; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; width: var(--m); height: var(--m); border-radius: 12px; overflow: hidden; }
 .gteken.m54 { --m: 54px; border-radius: 15px; }

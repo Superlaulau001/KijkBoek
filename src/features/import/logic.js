@@ -9,6 +9,7 @@ import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
 import { voegToe, zelfdeMoment } from './koppelen.js';
+import { onthoudImport, telHerkend } from './goud.js';
 
 /** Het scheidingsteken: een komma, of een puntkomma of tab als iemand het bestand in Excel opnieuw bewaarde. */
 const scheiding = text => { const kop = text.slice(0, (text + '\n').search(/[\r\n]/)); return [',', ';', '\t'].find(c => kop.includes(c)) || ',' };
@@ -206,7 +207,8 @@ export async function importeer(imp, onStep, onWacht) {
     imp.delen.push(uit);
     imp.klaar += deel.length;
   }
-  return samenvatting(imp.list, imp.delen);
+  if (weg()) return null;   // anders kwam het aantal bij iemand anders terecht
+  const uit = samenvatting(imp.list, imp.delen); return { ...uit, goud: await onthoudImport(uit.herkend) };
 }
 
 /** Eigen films die er al waren, per titel. */
@@ -248,12 +250,12 @@ async function bewaarDeel(list, eigen, weg) {
   return { gezien: list.filter(x => x.logs.length).map(x => keyOf(x.id)), kijk: docs.filter(d => d.watch).map(d => d.key), own };
 }
 
-/** Samenvatting voor het scherm (over alle delen; een film die in twee delen zat, telt één keer). */
+/** Samenvatting voor het scherm (over alle delen; een film die in twee delen zat, telt één keer). herkend: gezien en bij TMDB gevonden, voor de gouden stoel. */
 function samenvatting(list, delen) {
   const lg = list.flatMap(x => x.logs), dag = lg.map(l => l.d).filter(Boolean).sort();
   const gezien = new Set(delen.flatMap(d => d.gezien)), kijk = new Set(delen.flatMap(d => d.kijk).filter(k => store.films.get(k)?.watch));
   return {
-    films: gezien.size, logs: lg.length, from: (dag[0] || '').slice(0, 4), to: (dag[dag.length - 1] || '').slice(0, 4),
+    films: gezien.size, herkend: telHerkend(gezien), logs: lg.length, from: (dag[0] || '').slice(0, 4), to: (dag[dag.length - 1] || '').slice(0, 4),
     revs: list.reduce((s, x) => s + x.logs.filter(l => l.rev).length, 0), watch: kijk.size, own: delen.reduce((s, d) => s + d.own, 0)
   };
 }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wachten</title>
+<!-- Woensdag 19:57. De lijn is het kwartier dat de wachtruimte open is. Om 20:00 is hij op, en dan loopt hij weer vol voor vraag 1. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root {
+  /* De klok, de lijn en de plaatsnummers. Dit is --rang-1 van de Top 10, een tikje lichter: daar is het cijfer versiering, hier moet je het kunnen lezen (contrast 4,7 in plaats van 4,0). */
+  --quiz-getal: #657BB7;
+}
+
+/* Eén groot getal op zijn lijn, midden in het donker. */
+body { height: 100vh; }
+.stil { display: flex; flex-direction: column; height: 100%; overflow: hidden auto; padding: calc(47px + 2px) var(--zij) 42px; }
+.midden { margin: auto 0; container-type: inline-size; }
+
+/* Een groot getal. --links schuift het tegen de kantlijn, want elk cijfer heeft links een ander stukje leeg (in em, gemeten in Jost 600). Regelhoogte .729 is precies de hoogte van een cijfer. */
+.getal { display: block; margin-left: calc(var(--links) * -1em); color: var(--quiz-getal); font-weight: 600; line-height: .729; white-space: nowrap; }
+
+.lijn { flex: none; height: 5px; background: var(--kleur-vlak-2); }
+.lijn i { display: block; height: 100%; background: var(--quiz-getal); transform: scaleX(var(--over)); transform-origin: 0 50%; }
+
+.sluit { flex: none; align-self: flex-end; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin-right: -14px; color: var(--kleur-tekst-zacht); }
+.midden h1 { margin: 0 0 20px; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.005em; }
+/* --breed is de breedte in em: 2.12 bij vier tekens, 2.74 bij vijf ('14:32'). Alle cijfers zijn even breed, dus de klok springt niet. */
+.af { margin-bottom: 16px; font-size: min(100cqw / var(--breed), 160px / .729); font-variant-numeric: tabular-nums; }
+.regel { flex: none; margin: 0; font-size: var(--tekst-lg); line-height: 1.4; text-wrap: balance; }
+</style>
+</head>
+<body data-vast>
+<main class="stil">
+  <button class="sluit" aria-label="Sluiten"><svg class="ic" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+  <div class="midden">
+    <h1>De quiz begint over</h1>
+    <div class="getal af" style="--breed: 2.12; --links: .0125" role="timer" aria-label="2 minuten en 41 seconden">2:41</div>
+    <div class="lijn"><i style="--over: .18"></i></div>
+  </div>
+  <p class="regel">Blijf in de app. Ga je tijdens een vraag weg, dan telt die niet.</p>
+</main>
+</body>
+</html>

@@ -1,1 +1,38 @@
-/* Het invulkaartje en de bioscoopkaartjes, in het gesprek met Fillem. */
+/* Het bioscoopkaartje van de winnaar: licht papier met inkt (dezelfde kleuren als de postzegels op Start), twee inkepingen en een scheurlijn. Onder die lijn
+   zit de afscheurstrook, en dat is de knop. Hier het kaartje zelf en hoe het in het gesprek staat; het formulier: formulier.css, de echte kaartjes: bekijk.css. */
+.qpk { --inkeping: 9px; --erachter: var(--kleur-achtergrond); position: relative; color: var(--zegel-inkt); }
+.qpboven, .qpstrook { mask-repeat: no-repeat; mask-composite: intersect; }
+.qpboven {
+  position: relative; padding: 18px; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--zegel-papier);
+  mask-image: radial-gradient(circle var(--inkeping) at 0 100%, transparent 96%, black), radial-gradient(circle var(--inkeping) at 100% 100%, transparent 96%, black);
+}
+.qpstrook {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: calc(2.875rem + 28px); padding: 13px 18px 15px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md); background: var(--zegel-papier); font-size: 1.125rem; line-height: 1.3; text-align: center; text-wrap: balance;
+  mask-image: radial-gradient(circle var(--inkeping) at 0 0, transparent 96%, black), radial-gradient(circle var(--inkeping) at 100% 0, transparent 96%, black);
+}
+.qpboven ~ .qpstrook { margin-top: -1px; }   /* iets over elkaar: anders schemert het achterste kaartje door de naad */
+.qpstrook.qpknop { background: var(--kleur-accent); color: var(--kleur-op-accent); }
+.qpstrook b { font-size: 1.25rem; line-height: 1.25; } .qpstrook small { font-size: 1rem; }
+.qpstrook:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -7px; }
+/* de gaatjes: stipjes in de kleur van wat erachter ligt */
+.qplijn { position: absolute; z-index: 1; left: 15px; right: 15px; height: 4px; margin-top: -2px; background: radial-gradient(circle, var(--erachter) 1.75px, transparent 2.15px) 0 0 / 12px 4px round; }
+
+/* Twee kaartjes: het tweede ligt er scheef achter */
+.qpk.qptwee { --erachter: var(--zegel-vlak); }
+.qpk.qptwee::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); background: var(--zegel-vlak); transform: rotate(3deg) translate(8px, 3px); transform-origin: 50% 100%; }
+
+/* In het gesprek */
+.gb:has(> div > .qpkaart) { align-self: stretch; max-width: 100%; } .gb > div:has(> .qpkaart) { flex: 1; }
+.qpkaart { width: 100%; } .qpkaart .gbub { width: fit-content; max-width: min(84%, 500px); }
+.qpkaart .qpk { width: min(336px, 100% - 22px); margin: 14px 0 8px; }
+.qpk .qpboven:has(> ul) { display: flex; gap: 16px; }
+.qpkaart .po { flex: none; width: 106px; height: 159px; border-radius: var(--radius-sm); background: var(--zegel-vlak); }
+.qpleeg { display: grid; place-items: center; color: var(--zegel-inkt-zacht); } .qpleeg svg { width: 32px; height: 32px; }
+.qpkaart ul { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.qpkaart li { min-height: calc(1.3rem + 9.5px); padding-bottom: 8px; border-bottom: 1.5px solid var(--kleur-rand); font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; } .qpkaart li.qpnog { color: var(--zegel-inkt-zacht); }
+.qpkaart li b { display: block; font-size: 1.125rem; line-height: 1.2; } .qpkaart li small { display: block; margin-top: 2px; color: var(--zegel-inkt-zacht); font-size: .9375rem; text-wrap: balance; }
+.qptop { display: block; min-height: var(--knop); margin: 0 0 -8px; color: var(--kleur-accent); font-weight: 600; }
+/* geldt niet meer: het papier is dof en de inkt vervaagd, maar nog goed te lezen */
+.qpuit :is(.qpboven, .qpstrook) { background: var(--zegel-vlak); } .qpuit ul { color: var(--zegel-inkt-zacht); }
+.qpuit .po { opacity: .5; } .qpuit .qpleeg { background: none; box-shadow: inset 0 0 0 1.5px var(--kleur-rand); }

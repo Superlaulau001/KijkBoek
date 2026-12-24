@@ -42,8 +42,8 @@ declare
   wie uuid := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
   aantal int := 0;
 begin
-  if tg_op <> 'DELETE' and new.deleted_at is null and pg_catalog.jsonb_typeof(new.value -> 'films') = 'number' then
-    aantal := greatest(0, least((new.value ->> 'films')::numeric, 1000000))::int;
+  if tg_op <> 'DELETE' and new.name = 'import' and new.deleted_at is null and pg_catalog.jsonb_typeof(new.value -> 'films') = 'number' then
+    aantal := pg_catalog.floor(greatest(0, least((new.value ->> 'films')::numeric, 1000000)))::int;
   end if;
   if aantal >= intern.goud_min() and intern.geziene_films(wie, intern.goud_min()) >= intern.goud_min() then
     insert into intern.goud as g (user_id, films) values (wie, aantal)
@@ -53,8 +53,10 @@ begin
   end if;
   return null;
 end $$;
-create trigger voorkeuren_goud after insert or update on public.voorkeuren
+create trigger voorkeuren_goud after insert on public.voorkeuren
   for each row when (new.name = 'import') execute function intern.goud_bijwerken();
+create trigger voorkeuren_goud_anders after update on public.voorkeuren
+  for each row when (old.name = 'import' or new.name = 'import') execute function intern.goud_bijwerken();
 create trigger voorkeuren_goud_weg after delete on public.voorkeuren
   for each row when (old.name = 'import') execute function intern.goud_bijwerken();
 

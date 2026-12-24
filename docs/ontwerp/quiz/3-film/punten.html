@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Na de laatste vraag: je punten</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden auto; }
+.stand { flex: none; display: flex; align-items: center; gap: 2px; height: calc(var(--veilig-boven) + 44px); padding: var(--veilig-boven) 20px 0 6px; font-weight: 500; font-size: min(var(--tekst-base), 19px); white-space: nowrap; }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+/* Het doek: altijd op dezelfde plek, zo breed als het scherm en 16:9, en nooit van hoogte wisselend. Op een klein toestel of met grote letters
+   geeft het doek zijn hoogte aan de vraag en de antwoorden. */
+.doek { flex: 0 1 auto; position: relative; width: 100%; min-height: 64px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kleur-vlak); }
+/* De film van de laatste vraag blijft op het doek */
+.doek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* De titel, met de maat van de filmpagina */
+.titel { margin: auto 0 0; padding: 0 20px; font-weight: 600; font-size: min(3.125rem, 60px, 14.5vw); line-height: .98; letter-spacing: -.03em; text-align: center; white-space: nowrap; color: var(--kleur-jij); }
+.goedevragen { margin: 14px 0 0; padding: 0 20px; font-weight: 500; font-size: var(--tekst-xl); line-height: 1.25; text-align: center; }
+.donderdag { margin: 8px 0 auto; padding: 0 20px; color: var(--kleur-tekst-zacht); text-align: center; text-wrap: balance; }
+.knop { display: grid; place-items: center; width: 100%; min-height: 52px; padding: 8px 18px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; line-height: 1.2; text-align: center; }
+.knop.hoofd { background: var(--kleur-balk); color: var(--kleur-op-balk); }
+.onder { padding: 16px 20px max(var(--veilig-onder), 16px); }
+</style>
+</head>
+<body data-vast>
+<header class="stand"><button class="sluit" aria-label="Sluit"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
+<div class="doek"><img src="../../beeld/b-perron.webp" alt=""></div>
+<h1 class="titel">1.486 punten</h1>
+<p class="goedevragen">12 van de 15 vragen goed</p>
+<p class="donderdag">Donderdag om 12:00 staat de top 5 in de groep.</p>
+<div class="onder"><button class="knop hoofd">Naar de chat</button></div>
+</body>
+</html>

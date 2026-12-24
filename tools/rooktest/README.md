@@ -93,6 +93,18 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+## De filmquiz
+
+`quiz.mjs` speelt een hele week na: een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten, de uitslag en de kaartjes. Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen database op deze Mac, met alle migraties, rechten en regels. Doe dit na een wijziging in `features/quiz`, `core/gedeeld/quiz.js` of de migraties van de quiz.
+
+```sh
+node tools/rooktest/quiz.mjs http://localhost:5173/ <map met pglite>     # ongeveer een minuut; zie bovenin tools/db-lokaal.mjs hoe je die map maakt
+node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
+```
+
+- **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
+- Met `--test` speelt hij over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
+
 ## De bioscoopzaal van Fillem's Cinema
 
 `zaal.mjs` beleeft een avond in de zaal van `/bioscoopavond`: naar binnen, gaan zitten, aftellen, de film die vanzelf begint, later binnenkomen en het einde. Hij kijkt ook wat er gebeurt als de plaatjes niet komen, als je in een ander tabblad wacht, op een tablet die je draait, zonder grafische chip en op een telefoon. Doe dit na een wijziging in `src/features/bioscoopavond/`.
@@ -175,6 +187,7 @@ npm run build && node tools/rooktest/website.mjs && node tools/rooktest/webkit/a
 node tools/rooktest/telefoon.mjs
 ```
 
+- Bouw je met `node tools/website.mjs` in plaats van `npm run build`, dan zit Fillem's Cinema erbij en kijkt `website.mjs` ook of de knop hem opent.
 - `website.mjs` serveert `dist/` zelf (`host.mjs`), zoals Cloudflare dat doet: met de regels uit `_headers`, en `/privacy.html` stuurt door naar `/privacy`. Ook het slot van de testversie wordt nagebootst. Het duurt ongeveer 20 seconden. Er gaat niets naar buiten. Ook de noodknop wordt geprobeerd: aan terwijl de app open is, aan bij het openen, en weer uit.
 - `telefoon.mjs` kijkt of je op een telefoon alleen de knop naar de App Store ziet, en op een tablet en laptop gewoon de website. Hij bouwt de website zelf, met een verzonnen link, dus `npm run build` is niet nodig. Het duurt ongeveer 20 seconden. Met `--foto=<map>` maakt hij foto's. Doe dit na een wijziging in `core/telefoon.js`, `features/welkom` of het begin van `main.js`.
 - `webkit/app.mjs` opent dezelfde bouw zoals de iOS-app dat doet, en bewaakt dat daar niets verandert. Het duurt ongeveer 10 seconden en heeft Xcode nodig.

@@ -1,5 +1,6 @@
 {
-  "uitleg": "De drie oefenvragen, uit algemene filmkennis. Het eerste antwoord is steeds het goede: lokaal.js zet ze elke keer in een andere volgorde.",
+  "uitleg": "De drie oefenvragen, uit algemene filmkennis. Het eerste antwoord is steeds het goede: lokaal.js zet ze elke keer in een andere volgorde. vraagFilms: over welke film elke vraag gaat.",
+  "vraagFilms": [12, 597, 578],
   "nl": [
     ["Welk dier is Nemo in Finding Nemo?", "Een clownvis", "Een haai", "Een schildpad", "Een zeepaardje"],
     ["Op welk schip leren Jack en Rose elkaar kennen?", "De Titanic", "De Lusitania", "De Queen Mary", "De Black Pearl"],

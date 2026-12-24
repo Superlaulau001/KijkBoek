@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Je antwoord staat vast, nog 4 seconden</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+/* Nieuwe rol: het licht op het doek. Dezelfde kleur als de grote 1 van de Top 10 op Start (--rang-1). Het witte cijfer haalt er 4,8 op,
+   en het licht zelf 3,7 tegen het donkere deel van het doek: zo zie je de tijd ook in je ooghoek. */
+:root { --quiz-licht: #5B70A9; }
+/* Een iPhone met een inkeping: ruimte voor de statusbalk en de thuisbalk */
+:root { --veilig-boven: 47px; --veilig-onder: 34px; }
+body { display: flex; flex-direction: column; height: 100vh; overflow: hidden auto; }
+.stand { flex: none; display: flex; align-items: center; gap: 2px; height: calc(var(--veilig-boven) + 44px); padding: var(--veilig-boven) 20px 0 6px; font-weight: 500; font-size: min(var(--tekst-base), 19px); white-space: nowrap; }
+.stand span { flex: 1; }
+.stand b { font-weight: 600; color: var(--kleur-jij); }
+.sluit { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
+/* Het doek: altijd op dezelfde plek, zo breed als het scherm en 16:9, en nooit van hoogte wisselend. Op een klein toestel of met grote letters
+   geeft het doek zijn hoogte aan de vraag en de antwoorden. */
+.doek { flex: 0 1 auto; position: relative; width: 100%; min-height: 64px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kleur-vlak); }
+/* Het licht op het doek is je tijd. --over loopt van 1 (10 seconden) naar 0. Elke seconde schuiven de zijkanten een stap dicht (in de app met
+   transform). Er blijft altijd een kier open: daar komt straks de film doorheen. */
+.tijd { container-type: size; background: var(--quiz-licht); }
+.tijd::before, .tijd::after { content: ""; position: absolute; top: 0; bottom: 0; width: min(50% * (1 - var(--over)), 50% - 1.5px); background: var(--kleur-vlak); }
+.tijd::before { left: 0; } .tijd::after { right: 0; }
+.tijd b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kleur-cijfer); font-weight: 600; font-size: min(3.25rem, 60cqh); line-height: 1; }
+/* De vraag staat vlak boven de antwoorden; ruimte die over is, komt onder het doek. Vanaf 80 tekens: 1.5rem en hooguit 25px. */
+.vraag { flex: none; margin: auto 0 0; padding: 16px 20px 22px; font-weight: 600; font-size: min(2rem, 36px); line-height: 1.18; letter-spacing: -.015em; text-wrap: balance; }
+/* De antwoorden staan onderin, bij je duim. Een letter verandert nooit van plek of dikte, alleen het licht verandert: rechts is daarom altijd
+   al ruimte voor een vinkje en jouw gezicht. */
+.antwoorden { flex: none; display: grid; gap: 8px; margin: 0; padding: 0 20px max(var(--veilig-onder), 12px); list-style: none; }
+.antwoorden button { position: relative; display: flex; align-items: center; width: 100%; min-height: clamp(56px, 8vh, 68px); padding: 6px 88px 6px 16px; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: min(1.1875rem, 22px); line-height: 1.2; }
+/* Kiezen kan niet meer: wat geen rol speelt, is geen knop meer */
+.antwoorden button:disabled { background: none; color: var(--kleur-tekst-zacht); }
+/* Jouw keuze: het lichtst, met jouw gezicht */
+.antwoorden .jouw:disabled { background: var(--kleur-helder); color: var(--kleur-tekst); }
+.av { position: absolute; right: 16px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--kleur-jij); color: var(--avatar-tekst); font-weight: 600; font-size: .9375rem; line-height: 1; }
+/* Alleen voor VoiceOver, zoals in src/styles */
+.vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body data-vast>
+<header class="stand"><button class="sluit" aria-label="Sluit"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" style="stroke-width:2.2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button><span>Vraag 7 van 15</span><b>715<span class="vo"> punten</span></b></header>
+<div class="doek tijd" style="--over: 0.4" role="timer" aria-label="Nog 4 seconden"><b aria-hidden="true">4</b></div>
+<h1 class="vraag">In welke film gaat een brief met een raket naar de maan?</h1>
+<ul class="antwoorden">
+  <li><button disabled class="jouw">Post voor de maan<span class="vo">, jouw antwoord</span><span class="av" aria-hidden="true">J</span></button></li>
+  <li><button disabled>De ring van Saturnus</button></li>
+  <li><button disabled>Radio Nacht</button></li>
+  <li><button disabled>Het laatste perron</button></li>
+</ul>
+</body>
+</html>

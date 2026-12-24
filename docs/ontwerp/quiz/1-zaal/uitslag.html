@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filmquiz: de top 5</title>
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root { --boven: 47px; --onder: 34px; }   /* statusbalk en thuisbalk; in de app --veilig-boven en --veilig-onder */
+body { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; }
+body[data-vast] { height: 100vh; overflow: hidden; }
+/* Kop met terugknop, zoals elk scherm in de app */
+.kop { position: relative; z-index: 5; display: flex; align-items: center; gap: 2px; padding: calc(var(--boven) + 5px) 6px 5px; border-bottom: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
+.kop button { flex: none; display: grid; place-items: center; width: 44px; height: 48px; }
+.kop h1 { margin: 0; min-width: 0; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+/* De zaal: het doek, en één rij van dichtbij */
+.zaal { --rand: 20px; --stoel: 120px; padding: 24px var(--rand) 0; overflow: hidden; background: radial-gradient(ellipse 92% 330px at 50% 130px, var(--zaal-wand), var(--waas-0)); }
+.doek { display: grid; align-content: center; gap: 10px; min-height: 190px; padding: 16px 18px 20px; background: radial-gradient(ellipse 85% 100% at 50% 42%, var(--kleur-papier) 30%, var(--zaal-tekst) 130%); color: var(--kleur-op-papier); text-align: center; }
+.doek h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; } .doek p { margin: 0; line-height: 1.32; text-wrap: balance; }
+/* De stoel van dichtbij: de leuning uit de zaal van een groep, met armleuningen. Elke stoel heeft dezelfde stof (--zaal-stoel); alleen het
+   licht verschilt. Halfdonker = nog te kiezen, in het licht = van jou, wit = het licht van het doek valt erop, dus goed. */
+.st { position: relative; display: grid; place-items: center; min-width: 0; min-height: var(--stoel); padding: 40px 14px 24px; border-radius: 30px 30px 10px 10px; color: var(--kleur-ander); text-align: center; }
+.rug { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--zaal-stoel); }
+.st::before, .st.eind::after { content: ""; position: absolute; left: -17px; bottom: -9px; z-index: 1; width: 20px; height: 66px; border-radius: 9px 9px 5px 5px; background: var(--zaal-stoel-dicht); pointer-events: none; }
+.st.begin::before { left: -10px; } .st.eind::after { left: auto; right: -10px; }
+.st .av { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - 18px); width: 64px; height: 64px; margin-left: -32px; padding-bottom: 18px; background: var(--kleur-jij); font-size: min(1.625rem, 28px); }
+.st.licht .rug { z-index: 3; } .st.licht::before, .st.licht.eind::after, .st.licht:not(.eind) + .st::before { z-index: 4; }   /* de leuning tussen twee stoelen hoort bij allebei */
+.st.uit { color: var(--kleur-tekst-zacht); } .st.uit .rug::after { content: ""; position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .45; }
+/* Eén rij van dichtbij: jouw stoel in het midden, in het licht. Aan elke kant zit iemand in het donker, en de rij loopt door buiten beeld.
+   Een hoofd zonder letter: de server weet hoeveel mensen er zijn, niet wie. Zijn er nog geen drie deelnemers, dan zijn die stoelen leeg. */
+.voorste { display: flex; justify-content: center; gap: 14px; margin-inline: calc(-1 * var(--rand)); }
+.voorste .st { flex: none; width: calc(50vw - 55px); max-width: 178px; padding: 0; } .voorste .rug { z-index: 3; } .voorste .st::before { z-index: 4; } .voorste .uit .av { background: var(--kleur-helder); }
+/* Een rij van vijf, zoals in een groep: de stoel uit zaal.css, die onderaan in het donker verdwijnt. --b is de breedte van een stoel. */
+.vijf { display: flex; justify-content: center; gap: 4px; -webkit-mask-image: linear-gradient(black 62%, transparent); mask-image: linear-gradient(black 62%, transparent); } .vijf > span { position: relative; flex: 0 1 var(--b); min-width: 0; height: var(--h); }
+.vijf .av { position: absolute; left: 50%; top: 0; width: calc(var(--b) * .62); height: calc(var(--b) * .62); margin-left: calc(var(--b) * -.31); padding-bottom: calc(var(--b) * .12); font-size: calc(var(--b) * .257); }
+.vijf i { position: absolute; inset: calc(var(--b) * .46) 0 0; overflow: hidden; border-radius: calc(var(--b) * .243) calc(var(--b) * .243) 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; text-align: center; }
+/* Een hoofd achter een leuning, zoals in de zaal van een groep */
+.av { display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--avatar-tekst); font-weight: 600; line-height: 1; }
+/* Na de film komt de aftiteling: licht op donker, de winnaar het grootst. Elke naam staat er één keer. */
+.doek { gap: 14px; padding: 18px 16px 22px; background: var(--kleur-achtergrond); color: var(--kleur-tekst); }
+.eerste { line-height: 1.2; } .eerste b { display: block; font-weight: 600; font-size: 2.25rem; line-height: 1.1; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.titels { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; margin: 0; padding: 0; list-style: none; } .titels li { display: contents; } .titels b { font-weight: 500; text-align: right; overflow-wrap: anywhere; } .titels span { color: var(--kleur-tekst-zacht); text-align: left; }
+/* Verderop zit de top 5 op de voorste rij: een rij heeft vijf stoelen. Dichtbij zit jij. */
+.vijf { --b: 54px; --h: 74px; margin-top: 20px; } .vijf i { padding-top: 9px; font-weight: 600; font-size: 1.0625rem; line-height: 1.2; }
+.voorste { margin-top: 52px; } .voorste .licht .rug::after { content: ""; position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .16; } .voorste strong { position: relative; z-index: 5; color: var(--kleur-jij); font-weight: 600; font-size: 2.75rem; line-height: 1; letter-spacing: -.02em; }
+.plek { margin: 20px 0 0; font-weight: 500; font-size: var(--tekst-lg); line-height: 1.3; text-align: center; text-wrap: balance; }
+.chatvak { padding: 14px 20px 0; } .chatknop { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 16px; border-radius: 10px; background: var(--kleur-accent); color: var(--kleur-op-accent); }
+.chatknop b { display: block; font-weight: 600; font-size: var(--tekst-lg); line-height: 1.25; } .chatknop small { display: block; font-size: 1rem; line-height: 1.3; }
+/* Tabbalk */
+.tabs { position: fixed; inset: auto 0 0; z-index: 6; display: flex; max-width: 430px; height: calc(var(--onder) + 36px); margin: 0 auto; padding: 0 8px; border-top: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
+.tabs button { flex: 1; display: grid; place-items: center; height: 50px; margin-top: -1px; border-top: 3px solid transparent; color: var(--kleur-tekst-zacht); }
+.tabs [aria-current] { border-top-color: var(--kleur-accent); color: var(--kleur-tekst); }
+</style>
+</head>
+<body data-vast>
+<header class="kop"><button aria-label="Terug"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" style="stroke-width:2.2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>Filmquiz</h1></header>
+<main class="zaal">
+  <section class="doek">
+    <div class="eerste"><b>Zeynep</b>1.932 punten</div>
+    <ol class="titels" start="2"><li><b>Milan</b><span>1.905</span></li><li><b>Roos</b><span>1.861</span></li><li><b>Thijs</b><span>1.840</span></li><li><b>Puck</b><span>1.822</span></li></ol>
+  </section>
+  <div class="vijf" aria-hidden="true"><span><span class="av" style="--c:var(--avatar-7)" aria-hidden="true">Z</span><i>1</i></span><span><span class="av" style="--c:var(--avatar-11)" aria-hidden="true">M</span><i>2</i></span><span><span class="av" style="--c:var(--avatar-13)" aria-hidden="true">R</span><i>3</i></span><span><span class="av" style="--c:var(--avatar-12)" aria-hidden="true">T</span><i>4</i></span><span><span class="av" style="--c:var(--avatar-9)" aria-hidden="true">P</span><i>5</i></span></div>
+  <div class="voorste"><span class="st uit"><span class="av"></span><i class="rug"></i></span><span class="st licht"><span class="av" aria-hidden="true">J</span><i class="rug"></i><strong>23e</strong></span><span class="st uit"><span class="av"></span><i class="rug"></i></span></div>
+  <p class="plek">van de 143, met 1.486 punten</p>
+</main>
+<div class="chatvak"><button class="chatknop"><svg class="ic" viewBox="0 0 24 24" width="27" height="27" style="stroke-width:2.1" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg><span><b>Groepschat</b><small>De groep sluit vanavond om 23:59.</small></span></button></div>
+<nav class="tabs">
+  <button aria-label="Start"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M4 11 12 4.5 20 11v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button aria-label="Ontdek"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/></svg></button>
+  <button aria-label="Zoeken"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <button aria-label="Vrienden" aria-current="page"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></button>
+  <button aria-label="Profiel"><svg class="ic" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></button>
+</nav>
+</body>
+</html>

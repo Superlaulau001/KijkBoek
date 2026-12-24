@@ -10,10 +10,10 @@ export const getal = x => (x == null ? null : Number(x));
 /** Een tijd van de server → ms, of null. */
 export const tijd = x => (x == null ? null : Date.parse(x) || null);
 
-/** De week zelf: wanneer wat gebeurt, en over welk genre. */
+/** De week zelf: wanneer wat gebeurt, en over welk genre. kaartjes: valt er iets te winnen? */
 export const naarWeek = r => ({
   id: r.id, maandag: r.maandag, genre: r.genre, openOp: tijd(r.open_op), dichtOp: tijd(r.dicht_op), filmsOp: tijd(r.films_op),
-  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op)
+  startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op), kaartjes: r.kaartjes !== false
 });
 const naarPlek = p => ({ plek: p.plek, gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, punten: p.punten, goed: p.goed, jij: !!p.jij, goud: !!p.goud });
 
@@ -34,26 +34,28 @@ export function naarStand(r) {
 }
 
 const metStand = r => { if (!r) throw new Error('Geen antwoord van de quiz'); return { ok: true, stand: naarStand(r) } };
+// bron: zie rpc.js; alleen de drukteproef geeft hem mee (tools/rooktest/quizdruk.mjs: 250 spelers met elk een eigen account).
 /** Hoe het ervoor staat, voor jou. → {ok, stand} */
-export const haalStand = () => veilig(async c => metStand(of(await c.rpc('quiz_stand'))));
+export const haalStand = bron => veilig(async c => metStand(of(await c.rpc('quiz_stand'))), bron);
 /** akkoord: het vinkje bij de leeftijd en de spelregels; alleen de eerste keer nodig. → {ok, stand} */
-export const doeMee = (quiz, akkoord = false) => veilig(async c => metStand(of(await c.rpc('quiz_meedoen', { quiz, akkoord }))));
+export const doeMee = (quiz, akkoord = false, bron) => veilig(async c => metStand(of(await c.rpc('quiz_meedoen', { quiz, akkoord }))), bron);
 /** Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. → {ok, stand} */
 export const meldAf = quiz => veilig(async c => metStand(of(await c.rpc('quiz_afmelden', { quiz }))));
 
 const naarAntwoord = a => (a ? { keuze: a.keuze ?? null, weg: !!a.weg } : null);
 /** Een vraag, alleen in zijn eigen tien seconden. antwoord: wat je al koos (op een ander toestel, of net voor het herladen). → {ok, nr, vraag, antwoorden, overMs, antwoord} */
-export const haalVraag = (quiz, nr) => veilig(async c => {
+export const haalVraag = (quiz, nr, bron) => veilig(async c => {
   const r = of(await c.rpc('quiz_vraag', { quiz, nr }));
   return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, overMs: r.over_ms, antwoord: naarAntwoord(r.antwoord) };
-});
+}, bron);
 /** Je antwoord (plek op je scherm, 1 t/m 4), of weg: je ging uit de app. Het eerste wat binnenkomt telt. → {ok, keuze, weg}: wat er nu staat */
-export const stuurAntwoord = (quiz, nr, { keuze = null, weg = false }) => veilig(async c => ({ ok: true, ...naarAntwoord(of(await c.rpc('quiz_antwoord', { quiz, nr, keuze, weg }))) }));
-/** Wat goed was en wat je kreeg, zodra niemand meer kan antwoorden. → {ok, nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantalGoed} */
-export const haalUitkomst = (quiz, nr) => veilig(async c => {
+export const stuurAntwoord = (quiz, nr, { keuze = null, weg = false }, bron) => veilig(async c => ({ ok: true, ...naarAntwoord(of(await c.rpc('quiz_antwoord', { quiz, nr, keuze, weg }))) }), bron);
+/** Wat goed was en wat je kreeg, zodra niemand meer kan antwoorden. filmId: over welke film het ging, of null. → {ok, nr, vraag, antwoorden, goed, keuze, weg,
+ *  punten, geschrapt, totaal, aantalGoed, filmId} */
+export const haalUitkomst = (quiz, nr, bron) => veilig(async c => {
   const r = of(await c.rpc('quiz_uitkomst', { quiz, nr }));
-  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed };
-});
+  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed, filmId: getal(r.film_id) };;
+}, bron);
 
 /** De twee kaartjes van een winnaar. dag, eersteDag en laatsteDag zijn 'jjjj-mm-dd'; beelden zijn paden in de bak. */
 export const naarPrijs = r => ({

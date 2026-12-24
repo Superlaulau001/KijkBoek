@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vraag</title>
+<!-- Nog 6 seconden. Het cijfer telt af en de lijn wordt korter: één klok, op één plek. -->
+<link rel="stylesheet" href="../stijl.css">
+<style>
+:root {
+  /* De klok, de lijn en de plaatsnummers. Dit is --rang-1 van de Top 10, een tikje lichter: daar is het cijfer versiering, hier moet je het kunnen lezen (contrast 4,7 in plaats van 4,0). */
+  --quiz-getal: #657BB7;
+}
+
+/* Het spel. Van boven naar beneden: de klok op zijn lijn, de vraag, de vier antwoorden. Is de tijd om, dan komt de film op de plek van de klok en je punten op de plek van de vraag. De antwoorden staan in elke stand precies gelijk. */
+body { height: 100vh; }
+.spel { --boven: 47px; --onder: 34px; display: flex; flex-direction: column; height: 100%; overflow: hidden auto; padding: calc(var(--boven) + 12px) var(--zij) var(--onder); }
+@media (max-height: 700px) { .spel { --boven: 20px; --onder: 16px; } }   /* een telefoon met een thuisknop, zoals de iPhone SE */
+.stand { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-4); margin: 0; color: var(--kleur-tekst-zacht); line-height: 1.3; }
+.stand b { color: var(--kleur-jij); font-weight: 600; font-size: var(--tekst-xl); line-height: 1; }
+
+/* Een groot getal. --links schuift het tegen de kantlijn, want elk cijfer heeft links een ander stukje leeg (in em, gemeten in Jost 600). Regelhoogte .729 is precies de hoogte van een cijfer. */
+.getal { display: block; margin-left: calc(var(--links) * -1em); color: var(--quiz-getal); font-weight: 600; line-height: .729; white-space: nowrap; }
+
+/* De klok is op één telefoon bij elke vraag even groot. De maat komt van de langste vraag (120 tekens, met vier antwoorden van 40): het scherm min wat die nodig heeft. */
+.klok { --hoog: clamp(40px, 100vh - var(--boven) - var(--onder) - 190px - min(22.5rem, 108vw), 18.5vh); flex: none; margin-block: 22px 15px; font-size: calc(var(--hoog) / .729); }
+
+.lijn { flex: none; height: 5px; background: var(--kleur-vlak-2); }
+.lijn i { display: block; height: 100%; background: var(--quiz-getal); transform: scaleX(var(--over)); transform-origin: 0 50%; }
+
+/* Wie grote letters heeft ingesteld, krijgt ze hier ook, maar nooit zo groot dat de antwoorden uit beeld lopen (de vw's). */
+.vraag { flex: none; margin: auto 0 0; padding: 22px 0 20px; font-weight: 600; font-size: min(1.875rem, 8.8vw); line-height: 1.15; letter-spacing: -.005em; text-wrap: balance; }
+.vraag.lang { font-size: min(var(--tekst-xl), 6.4vw); line-height: 1.2; letter-spacing: 0; text-wrap: pretty; }   /* vanaf 60 tekens */
+
+.antwoorden { flex: none; display: grid; gap: var(--ruimte-2); margin: 0; padding: 0; list-style: none; }
+.antwoord { display: flex; align-items: center; gap: var(--ruimte-2); width: 100%; min-height: 60px; margin: 0; padding: 8px 10px 8px var(--ruimte-4); border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 500; font-size: min(1.25rem, 6vw); line-height: 1.25; text-wrap: balance; }
+.antwoord .ic { visibility: hidden; }   /* de plek voor het teken is er vanaf het begin, dus er verspringt niets */
+
+/* Zo beweegt het: ga met de muis over de pagina en de tijd loopt, van 10 naar 0. Op een foto staat hij stil op 6.
+   In de app zet JavaScript elke seconde het cijfer (met --links erbij) en loopt de lijn met element.animate, ook met scaleX. */
+@property --tijd { syntax: "<number>"; inherits: true; initial-value: 6; }
+@keyframes tijd { from { --tijd: 10; } to { --tijd: 0; } }
+body { animation: tijd 10s linear -4s infinite paused; --over: calc(var(--tijd) / 10); }
+html:hover body, html:hover .klok { animation-play-state: running; }
+.klok::before { counter-reset: klok calc(round(up, var(--tijd), 1)); content: counter(klok); }
+.klok { animation: kant 10s steps(1) -4s infinite paused; }   /* elk cijfer tegen de kantlijn, van 10 tot 1 */
+@keyframes kant { 0%, 90% { --links: .071; } 10%, 40% { --links: .05; } 20% { --links: .053; } 30% { --links: .03; } 50% { --links: .039; } 60% { --links: .016; } 70% { --links: .051; } 80% { --links: .02; } }
+@media (prefers-reduced-motion: reduce) { body { --over: calc(round(up, var(--tijd), 1) / 10); } }   /* de lijn wordt één keer per seconde korter */
+</style>
+</head>
+<body data-vast>
+<main class="spel">
+  <p class="stand"><span>Vraag 7 van 15</span><b aria-label="715 punten">715</b></p>
+  <div class="getal klok" style="--links: .05" role="timer" aria-label="nog 6 seconden"></div>
+  <div class="lijn"><i></i></div>
+  <h1 class="vraag">In welke film gaat een brief met een raket naar de maan?</h1>
+  <ol class="antwoorden">
+    <li><button class="antwoord"><span>Post voor de maan</span><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+    <li><button class="antwoord"><span>De ring van Saturnus</span><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+    <li><button class="antwoord"><span>Radio Nacht</span><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+    <li><button class="antwoord"><span>Het laatste perron</span><svg class="ic" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+  </ol>
+</main>
+</body>
+</html>

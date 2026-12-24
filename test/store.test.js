@@ -82,10 +82,10 @@ test('voorkeuren bewaren', async () => {
 
 test('exportAll heeft de vorm van de backup (versie 2), kijkbeurten met id', () => {
   const x = store.exportAll();
-  assert.deepEqual(Object.keys(x), ['app', 'versie', 'gemaakt', 'films', 'lijsten', 'diensten', 'mensen', 'swipeNee', 'mascotte', 'instellingen']);
+  assert.deepEqual(Object.keys(x), ['app', 'versie', 'gemaakt', 'films', 'lijsten', 'diensten', 'mensen', 'swipeNee', 'mascotte', 'import', 'instellingen']);
   assert.equal(x.versie, 2);
   assert.deepEqual(x.swipeNee, [10, 11], 'de swipe-nee-lijst gaat mee');
-  assert.deepEqual(Object.keys(x.instellingen).sort(), ['geluid', 'regio', 'taal', 'trillen']);
+  assert.deepEqual(Object.keys(x.instellingen).sort(), ['geluid', 'quizMeedoen', 'quizOpgeven', 'regio', 'taal', 'trillen']);
   x.instellingen.taal = 'xx';
   assert.notEqual(store.exportAll().instellingen.taal, 'xx', 'een kopie, niet de instellingen zelf');
   assert.equal(x.films.length, 4);

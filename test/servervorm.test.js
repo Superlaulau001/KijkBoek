@@ -69,6 +69,9 @@ test('controleer: zelfde grenzen als de database', () => {
   assert.deepEqual(controleer('logs', { id: ID, film_key: 'x1', at: 'gisteren' }), ['film_key', 'at']);
   assert.deepEqual(controleer('films_v3', { id: ID, key: 'm1', film_id: 1, fav: true }), ['fav']);
   assert.deepEqual(controleer('prefs', { id: ID, name: 'mensen', value: { name: 'X' } }), ['value']);
+  const imp = value => controleer('prefs', { id: ID, name: 'import', value });   // hoeveel films je importeerde: de server telt ermee
+  assert.deepEqual([imp({ films: 214, op: '2026-12-25T10:00:00.000Z' }), imp({ films: 0 }), imp(null)], [[], [], []]);
+  assert.deepEqual([imp({ films: '214' }), imp({ films: 1.5 }), imp({ films: -1 }), imp({}), imp(214), imp([60])], Array(6).fill(['value']));
 });
 
 test('naarServer: tijdstempel met een fractie wordt een heel getal (bigint)', () => {
