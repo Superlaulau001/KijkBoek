@@ -2,8 +2,8 @@
 import { idVan, nepBibliotheek } from './nepfilms.mjs';
 import { QUIZSTANDEN, zetQuiz } from './nepquiz.mjs';
 
-/** breed, hoog, vinger (telefoon of tablet). telefoon-smal: het kleinste scherm, een iPhone SE met 'Ingezoomd' aan */
-export const MATEN = { telefoon: [390, 844, true], 'telefoon-smal': [320, 568, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false] };
+/** breed, hoog, vinger (telefoon of tablet) */
+export const MATEN = { telefoon: [390, 844, true], 'telefoon-klein': [375, 667, true], 'telefoon-groot': [430, 932, true], tablet: [820, 1180, true], liggend: [1180, 820, true], klein: [1024, 700, false], laptop: [1440, 900, false], groot: [1920, 1080, false], 'telefoon-smal': [320, 568, true], laag: [1100, 620, false] };
 
 const tab = (id, ms = 700) => `__kb.navigate('tab',{id:'${id}'});$('#scroller').scrollTop=0;await w(${ms})`;
 const soc = d => `${tab('sociaal', 300)};click('[data-soc="${d}"]');await w(600)`, deel = d => `${tab('profiel', 300)};click('.ptabs [data-cv="${d}"]');$('#scroller').scrollTop=0;await w(700)`;

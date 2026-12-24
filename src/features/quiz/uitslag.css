@@ -3,7 +3,7 @@
 .qlijst { --kol: min(76px, 34vw - 57px); margin: 0; padding: 0; list-style: none; }
 .qlijst li { --hoog: min(36px, 9.6vw); --naam: min(1.375rem, 6.6vw); --punt: min(var(--tekst-lg), 5.6vw); position: relative; display: grid; grid-template-columns: var(--kol) minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; } .qlijst li + li { margin-top: 20px; }
 .qlijst i { color: var(--rang-1); font-weight: 600; font-style: normal; font-size: calc(var(--hoog) / .729); line-height: .729; }
-.qlijst b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; } .qlijst .qweg { color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--naam), 1.25rem, 5.4vw); }
+.qlijst b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; } .qlijst .qnaamloos { color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--naam), 1.25rem, 5.4vw); }
 .qlijst em { font-weight: 500; font-style: normal; font-size: var(--punt); line-height: 1; font-variant-numeric: tabular-nums; }
 .qlijst:not(.rustig) li:nth-child(1) { --hoog: min(104px, 26.7vw); --naam: min(2.625rem, 10.8vw); --punt: min(var(--tekst-xl), 6.4vw); } .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(58px, 15vw); --naam: min(1.75rem, 8vw); } .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(47px, 12.2vw); --naam: min(1.5rem, 7.2vw); }
 .qlijst .jij, .qlijst .jij i { color: var(--kleur-jij); }

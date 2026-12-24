@@ -5,7 +5,7 @@ import { t } from '../../core/i18n/index.js';
 import { isNative } from '../../core/platform.js';
 import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
-import { titelVan } from '../../core/films.js';
+import { filmOf } from '../../core/films.js';
 import { afficheKnop } from '../film/parts.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from '../import/goud.js';
@@ -71,7 +71,7 @@ function herinnering(b) {
 }
 const regel = (tekst, act) => `<button class="qregel" data-act="${act}"><span>${tekst}</span>${svg('chev', 2)}</button>`;
 
-const films = l => `<h2>${tk('kop.films')}</h2><div class="qfilms">${l.map(id => afficheKnop(id, titelVan({ id }))).join('')}</div>`;
+const films = l => `<h2>${tk('kop.films')}</h2><div class="qfilms">${l.map(id => afficheKnop(id, filmOf(id).t)).join('')}</div>`;
 /** De week in drie kolommen: dag, tijd en wat. In het wit: waar we nu zijn, en de quiz zelf. Een schermlezer krijgt elke regel in één keer. */
 const dagRij = (r, i) => `<li${r.nu || i === 2 ? ' class="wit"' : ''}${r.nu ? ' aria-current="step"' : ''}><span class="vo">${r.voluit} ${r.klok}, ${r.wat}</span>
   <b aria-hidden="true">${r.dag}</b><p aria-hidden="true"><i>${r.klok}</i><span>${r.wat}</span></p></li>`;

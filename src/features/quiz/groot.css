@@ -12,7 +12,7 @@
 
 /* De quizpagina: het doek is breed en groot, de rij stoelen loopt door tot de randen, en wat je kunt doen staat in één kolom onder jouw stoel */
 @media (min-width: 700px) {
-  html.groot .qpag { --qstoel: clamp(110px, 14.2vh, 140px); }
+  html.groot .qpag { --qstoel: clamp(84px, 14.2vh, 140px); }
   html.groot .qpag .qdoek { min-height: clamp(200px, 29vh, 300px); padding: 24px 32px 28px; gap: 14px; } html.groot .qpag .qdoek h2 { font-size: 2rem; } html.groot .qpag .qdoek p { font-size: var(--tekst-lg); }
   html.groot .qpag:is(.gordijn, .zwart) { --qhoog: clamp(200px, 32vh, 340px); }
   html.groot .qpag .qdoek .qaftel { font-size: 1.5rem; } html.groot .qaftel .qtot { font-size: min(9rem, 18vh); } html.groot .qpag .qscore { font-size: 1.75rem; } html.groot .qpag .qscore b { font-size: min(7.5rem, 15vh); }
