@@ -1,5 +1,6 @@
 // Chat 1-op-1 (fase 2, blok S7, flags.chat samen met flags.vrienden) en in groepen: gesprekken en berichten ophalen en bijwerken. Bovenop
 // core/gedeeld/chat.js (server) en core/gedeeld/live.js (seintjes). Het geheugen: geheugen.js. Versturen: versturen.js. De quizgroep die dichtgaat: slot.js.
+// Hoe een grote groep het rustig aan doet: drukte.js.
 // - Een seintje (live): ophalen vanaf g.tot, tot waar je alles echt hebt.
 // - Terug in de app: de nieuwste pagina opnieuw, want er kan ook iets verwijderd of verborgen zijn.
 // Schermen lezen alleen de standen hieronder; na elke wijziging roept de logica wijzig() aan (vrienden/echt-bron.js geeft het door aan de schermen).
@@ -8,12 +9,13 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, PER_PAGINA } from '../../core/gedeeld/chat.js';
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, hoogste } from './geheugen.js';
-import { stuurWachtende, wachtend } from './versturen.js';
+import { stuur as verstuur, stuurWachtende, wachtend } from './versturen.js';
 import { isDicht, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
+import { DRUK, KIJK_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
 export { opWijziging } from './geheugen.js';
 export { isDicht, BIJNA } from './slot.js';
-export { controleer, stuur, opnieuw, verwijder } from './versturen.js';
+export { controleer, opnieuw, verwijder } from './versturen.js';
 
 /** Na zoveel ms de lijst met gesprekken opnieuw ophalen bij het openen. */
 export const VERS_MS = 30_000;
@@ -29,6 +31,8 @@ export const opGroep = fn => { bijGroep = fn };
 let bijQuiz = () => {};
 /** Wat er moet gebeuren als de filmquiz verzet of afgezegd is (quiz/index.js). */
 export const opQuizSein = fn => { bijQuiz = fn };
+/** Welk gesprek er nu open staat: startLive geeft het mee. */
+let openId = () => null;
 
 // ---------- de lijst met gesprekken ----------
 /** Zonder een quizgroep die dicht is. → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere)} */
@@ -55,23 +59,37 @@ async function haalLijst(s) {
   try {
     do {
       s.nogEens = false; s.laadt = true;
+      await meldGelezen(); if (stand() !== s) return;   // eerst: dan telt de server wat je al las niet meer mee
       const r = await haalGesprekken(); if (stand() !== s) return;
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
         geloofServer(r.lijst); s.lijst = r.lijst; wachtOpSlot(s.lijst, wijzig);
         for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, leden: x.leden, quiz: x.quiz };
+        naLijst(s);
       }
       s.laadt = s.nogEens; wijzig();
     } while (s.nogEens);
   } finally { s.loopt = null; s.laadt = false }
 }
 
-let lijstTimer = 0;
-/** De gesprekkenlijst over SEIN.bundelMs ophalen (komen er intussen meer seintjes, dan blijft het bij één keer). */
-function lijstStraks() {
-  if (lijstTimer) return;
-  lijstTimer = setTimeout(() => { lijstTimer = 0; laadGesprekken({ opnieuw: true }) }, SEIN.bundelMs);
+/** Staat er een grote groep open, dan weten wij daar meer van dan deze lijst: die was al onderweg, en dat gesprek lees je. Staat er toch iets in dat bij
+ *  ons niet binnenkwam, dan raakte het seintje weg, of het is je eigen bericht: dan alsnog ophalen. */
+function naLijst(s) {
+  const g = s.g.get(openId()), x = g?.geladen && isDruk(g.info) && s.lijst.find(r => r.id === g.id); if (!x) return;
+  zetInRij(s, g); if (g.las) x.ongelezen = 0;
+  if (x.laatste?.volgnr > g.tot) { g.sein ||= g.tot + 1; berichtenStraks(g) }
 }
+
+let lijstTimer = 0, lijstOp = 0;
+/** De lijst over zoveel ms ophalen. Komen er intussen meer seintjes, dan blijft het bij één keer: de vroegste. */
+function planLijst(over) {
+  const op = Date.now() + over; if (lijstTimer && lijstOp <= op) return;
+  clearTimeout(lijstTimer); lijstOp = op;
+  lijstTimer = setTimeout(() => { lijstTimer = 0; laadGesprekken({ opnieuw: true }) }, over);
+}
+const lijstStraks = () => planLijst(SEIN.bundelMs);
+/** Voor een grote groep: niet iedereen tegelijk, en niet bij elk bericht. Is hij nu onderweg, dan telt de tijd vanaf nu. */
+const lijstRustig = () => { if (!lijstTimer) planLijst(Math.max(toeval(DRUK.berichten), toeval(DRUK.lijst) - (stand().loopt ? 0 : Date.now() - stand().op))) };
 
 // ---------- één gesprek ----------
 /** Met wie, en of je kunt sturen (null = nog onbekend). */
@@ -102,17 +120,23 @@ export function laadBerichten(id) {
   if (g.loopt) { g.nogEens = true; return g.loopt }
   return (g.loopt = haalRondes(g, stand()));
 }
+/** Een grote groep die open staat: straks in één keer ophalen wat er intussen bij kwam. Ging het net mis, dan heeft de server het zwaar: langer wachten.
+ *  Staat hij dan niet meer open (of is er een ander account), dan komt het zodra je hem weer opent. */
+function berichtenStraks({ id, fout }) {
+  straks('berichten:' + id, () => { const g = stand().g.get(id); if (g && (g.sein || g.oud) && id === openId()) laadBerichten(id) }, fout ? 4 : 1);
+}
 async function haalRondes(g, s) {
   try {
     do {
       g.nogEens = false; g.laadt = true;
       if (!await haalRonde(g, s)) return;   // intussen een ander account
+      if (isDruk(g.info)) zetInRij(s, g);
       g.laadt = g.nogEens; wijzig();
     } while (g.nogEens);
   } finally { g.loopt = null; g.laadt = false }
 }
 /** Alles wat van de server kwam vergeten, zodat het opnieuw geladen wordt. Wat je nog niet verstuurde, blijft. */
-const vergeetGeladen = g => Object.assign(g, { berichten: g.berichten.filter(b => b.volgnr == null), geladen: false, tot: 0, gelezenGemeld: 0 });
+const vergeetGeladen = g => Object.assign(g, { berichten: g.berichten.filter(b => b.volgnr == null), geladen: false, tot: 0, las: 0, gelezenGemeld: 0 });
 /** Heeft de server minder dan wij, of een ander bericht met hetzelfde nummer? Dan is hij teruggezet naar een backup, of verwijderde iemand zijn account. */
 const klopt = (g, rijen) => { const nr = new Map(g.berichten.map(b => [b.volgnr, b.id])); return hoogste(rijen, 0) >= g.tot && rijen.every(b => (nr.get(b.volgnr) ?? b.id) === b.id) };
 
@@ -157,6 +181,8 @@ export async function meerBerichten(id) {
 const inGebruik = () => [...stand().g.values()].filter(g => !isDicht(g.info));
 /** Mislukte er iets door het netwerk of de server: de lijst, het open gesprek, of iets van jou dat nog weg moet? (vangnet.js) */
 export const misteIets = open => NETWERK.has(stand().fout) || inGebruik().some(g => (g.id === open && NETWERK.has(g.fout)) || g.gelezenWacht || wachtend(g).length || [...g.weg.values()].includes(true));
+/** Er staat een groot gesprek open en we keken al even niet: het laatste seintje kan zijn weggeraakt (vangnet.js). */
+export const kijkNog = open => isDruk(infoVan(open)) && Date.now() - stand().op > KIJK_MS && laadGesprekken({ opnieuw: true });
 /** Het internet is terug, of de app: alles wat door het netwerk bleef liggen alsnog (berichten, en een 'gelezen' die niet aankwam). */
 export function verstuurWachtende() {
   for (const g of inGebruik()) { if (g.gelezenWacht) haalGelezenIn(g); stuurWachtende(g) }
@@ -164,49 +190,67 @@ export function verstuurWachtende() {
 
 /** Alles in dit gesprek gelezen (het gesprek staat open): tot waar je alles echt hebt. */
 export async function markeerGelezen(id) {
-  const g = gesprek(id), l = (stand().lijst || []).find(x => x.id === id), tot = g.tot;
-  if (!tot || tot <= g.gelezenGemeld || isDicht(g.info)) return;   // al doorgegeven (geen lus via wijzig)
-  g.gelezenGemeld = tot;
+  const g = gesprek(id), l = (stand().lijst || []).find(x => x.id === id), tot = g.tot, eerste = !g.las;
+  if (!tot || tot <= g.las || isDicht(g.info)) return;   // al gelezen (geen lus via wijzig)
+  g.las = tot;
   const telde = l && l.ongelezen;
   if (l) { l.gelezenTot = Math.max(l.gelezenTot, tot); l.ongelezen = 0 }
   if (telde) wijzig();
-  const r = await zetGelezen(id, tot);
-  if (NETWERK.has(r.fout)) { g.gelezenGemeld = 0; g.gelezenWacht = tot }   // straks opnieuw (verstuurWachtende)
+  if (isDruk(g.info) && !eerste) lijstRustig(); else await geefGelezenDoor(g);   // in een grote groep gaat het daarna mee met de lijst
 }
+async function geefGelezenDoor(g) {
+  const tot = g.gelezenGemeld = g.las; g.gelezenWacht = 0;
+  const r = await zetGelezen(g.id, tot); if (!NETWERK.has(r.fout)) return;
+  g.gelezenGemeld = 0; g.gelezenWacht = tot; if (!isDruk(g.info)) g.las = 0;   // straks opnieuw (verstuurWachtende). Klein: ook al bij de volgende wijziging
+}
+/** Wat je in een grote groep las en nog niet doorgaf. Ook als de app naar de achtergrond gaat (index.js). */
+export const meldGelezen = () => Promise.all(inGebruik().filter(g => g.las > g.gelezenGemeld).map(geefGelezenDoor));
 /** Een 'gelezen' die niet aankwam alsnog doorgeven, ook als het gesprek al dicht is. Precies tot waar je toen las. */
 async function haalGelezenIn(g) {
   const tot = g.gelezenWacht; g.gelezenWacht = 0;
   const r = await zetGelezen(g.id, tot);
-  if (NETWERK.has(r.fout)) g.gelezenWacht = Math.max(tot, g.gelezenWacht); else if (!r.fout) lijstStraks();
+  if (NETWERK.has(r.fout)) { g.gelezenWacht = Math.max(tot, g.gelezenWacht); return }
+  g.gelezenGemeld = Math.max(tot, g.gelezenGemeld); if (!r.fout) (isDruk(g.info) ? lijstRustig : lijstStraks)();
 }
 
 // ---------- live ----------
 /** De live verbinding aanzetten (core/gedeeld/live.js). opVerbonden: open = id van het open gesprek (of null). */
-export const startLive = ({ open }) => zetLiveAan({
+export const startLive = ({ open }) => { openId = open; return zetLiveAan({
   opSein: s => { if (chatAan()) opSein(s) },
-  opVerbonden: () => { if (chatAan()) { werkBij(open()); verstuurWachtende() } }
-});
+  opVerbonden: () => { if (chatAan()) { werkBij(open(), true); verstuurWachtende() } }
+}) };
 
 /** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
-  if (soort === 'quiz') return bijQuiz(id);
-  const g = stand().g.get(id);
-  if ((soort === 'verwijderd' || soort === 'verborgen') && g) {
-    const b = g.berichten.find(x => x.volgnr === volgnr);
-    if (b) Object.assign(b, { tekst: '', filmId: null }, soort === 'verwijderd' ? { verwijderd: true } : { verborgen: true });
-    if (g.loopt) { g.oud = true; laadBerichten(id) }   // wat er nu onderweg is, kan de oude tekst nog hebben
+  const g = stand().g.get(id), druk = isDruk(g?.info);
+  if (soort === 'quiz') { bijQuiz(id); if (g?.info) lijstRustig(); return }   // staat de chat al open, dan verandert ook daar iets (andere sluittijd, of jij bent eruit)
+  if (soort === 'verwijderd' || soort === 'verborgen') {
+    const l = stand().lijst?.find(x => x.id === id)?.laatste;
+    for (const b of [g?.berichten.find(x => x.volgnr === volgnr), l]) if (b?.volgnr === volgnr) Object.assign(b, { tekst: '', filmId: null, [soort]: true });
+    if (g?.loopt) { g.oud = true; laadBerichten(id) }   // wat er nu onderweg is, kan de oude tekst nog hebben
+    wijzig();   // meteen weg, niet pas als de lijst er is
   }
-  if (soort === 'groep') bijGroep(id);
+  if (soort === 'groep') { if (druk) straks('groep:' + id, () => bijGroep(id)); else bijGroep(id) }
   // ook een lager nummer dan je al hebt: een bericht van een ander van vlak vóór dat van jou
-  if (soort === 'bericht' && g && (g.geladen || g.laadt) && !g.berichten.some(b => b.volgnr === volgnr)) { g.sein = g.sein ? Math.min(g.sein, volgnr) : volgnr; laadBerichten(id) }
-  lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
+  if (soort === 'bericht' && g && (g.geladen || g.laadt) && !g.berichten.some(b => b.volgnr === volgnr)) {
+    g.sein = g.sein ? Math.min(g.sein, volgnr) : volgnr;
+    if (!druk) laadBerichten(id); else if (id === openId()) berichtenStraks(g);   // staat hij niet open, dan haal je dit op zodra je hem opent
+  }
+  if (druk && soort === 'gelezen' && volgnr <= g.las) return;   // dat las je op dit toestel
+  if (druk) lijstRustig(); else lijstStraks();   // ongelezen, laatste bericht en 'gelezen' kloppen dan weer (gebundeld: één keer per paar seintjes)
 }
 
-/** Terug in de app of de verbinding staat weer: bijwerken wat er gemist kan zijn. open = id van het open gesprek; de andere zodra je ze opent. */
-export function werkBij(open) {
-  laadGesprekken({ opnieuw: true });
+/** Terug in de app of de verbinding staat weer: bijwerken wat er gemist kan zijn. open = id van het open gesprek; de andere zodra je ze opent.
+ *  samen: dit gebeurt bij iedereen op hetzelfde moment (live viel weg en is er weer). Voor een grote groep dan niet allemaal tegelijk naar de server. */
+export function werkBij(open, samen = false) {
   for (const g of stand().g.values()) g.oud = g.geladen;
-  if (open) laadBerichten(open);
+  if (samen && stand().lijst?.some(isDruk)) planLijst(toeval(DRUK.berichten)); else laadGesprekken({ opnieuw: true });
+  if (open) { if (samen && isDruk(infoVan(open))) berichtenStraks(gesprek(open)); else laadBerichten(open) }
+}
+/** Een bericht versturen. In een grote groep meteen ook ophalen wat er al klaarstond: dat hoort boven dat van jou. */
+export function stuur(id, wat) {
+  const r = verstuur(id, wat), g = gesprek(id); if (isDruk(g.info) && g.sein) laadBerichten(id);
+  return r;
 }
 /** Na (de)blokkeren zie je in een groep iets anders van die persoon: berichten en lijst opnieuw van de server (wat je nog niet verstuurde blijft). */
 export function groepenVers() {
@@ -218,4 +262,4 @@ export function groepenVers() {
 export function vergeetGesprek(id) { const s = stand(); s.g.delete(id); if (s.lijst) s.lijst = s.lijst.filter(x => x.id !== id) }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
-export function vergeetChat() { wisStand(); stopSlot(); clearTimeout(lijstTimer); lijstTimer = 0 }
+export function vergeetChat() { wisStand(); stopSlot(); stopStraks(); clearTimeout(lijstTimer); lijstTimer = 0 }
