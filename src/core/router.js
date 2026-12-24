@@ -12,10 +12,11 @@ let uitleg = () => null;         // zie opAccountNodig
 
 /**
  * Tab registreren.
- * @param {{id:string, view:(sec:HTMLElement)=>void, reset?:()=>void, thuis?:()=>boolean, icon?:string, nav?:boolean, order?:number}} tab
+ * @param {{id:string, view:(sec:HTMLElement)=>void, reset?:()=>void, thuis?:()=>boolean, icon?:string, nav?:boolean, enabled?:()=>boolean, order?:number}} tab
  *   reset = de begin-stand terugzetten (zoekterm, filters, onderdeel) als je langer dan 2 minuten weg was (core/tabstand.js).
  *   thuis = nog eens op de open tab getikt: terug naar het eerste onderdeel (geeft true als er iets veranderde).
  *   nav:false = wel een pagina, maar geen knop in de tabbalk (bijv. de kijklijst).
+ *   enabled = is deze tab er nu? Een vlag, of alleen als er iets te zien is. Zo niet: geen knop, en via een adres kom je er ook niet.
  *   order = plek in de tabbalk (laag = links), zodat de volgorde niet afhangt van welke feature eerst laadt.
  *   adres = het adres op de website (core/adressen.js): {pad: 'profiel', veld: 'cv', delen: {profiel: '', films: 'films'}, heeft, titel, stand}.
  *     veld = waar S het open onderdeel bewaart (ook de naam van het data-attribuut op de knop); delen = per onderdeel wat er achter pad komt;
@@ -29,7 +30,10 @@ export function registerTab(tab) {
   TABS.sort((a, b) => a.order - b.order);
 }
 export const tabs = () => TABS;
-export const navTabs = () => TABS.filter(t => t.nav);
+/** Is deze tab er nu (enabled)? */
+export const tabAan = t => !!t && (!t.enabled || !!t.enabled());
+/** De tabs met een knop in het menu. */
+export const navTabs = () => TABS.filter(t => t.nav && tabAan(t));
 export const getTab = id => TABS.find(t => t.id === id);
 
 /**

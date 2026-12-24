@@ -5,7 +5,7 @@
 // Een plek = {tab, deel, stand, lagen}: gewone gegevens, zodat de browser hem kan onthouden. lagen = wat er over de tab heen ligt, van
 // onder naar boven: FILTER (bij Zoeken staat iets ingesteld; stand = wat), de open vensters als {k, id}, en losse lagen (een naam, zie
 // registerLaag in router.js).
-import { tabs, getTab, sheetAdressen } from './router.js';
+import { tabs, getTab, tabAan, sheetAdressen } from './router.js';
 
 export const FILTER = 'filter', ONBEKEND = 'onbekend', EERSTE_TAB = 'zoek';   // EERSTE_TAB = Start
 
@@ -21,7 +21,7 @@ export const sleutels = p => [p.tab + '|' + p.deel, ...p.lagen.map(sleutel)];
 /** Kan deze laag niet uit zichzelf terugkomen? Een korte vraag, een losse zegel: is hij dicht, dan is hij weg. */
 export const isLos = l => !!l && l !== FILTER && (typeof l === 'string' || !soort(l.k) || !!soort(l.k).los);
 
-const kan = tab => { const tb = getTab(tab); return !!tb && (!tb.enabled || tb.enabled()) };
+const kan = tab => tabAan(getTab(tab));
 /** Het eerste onderdeel van een tab ('' als hij er geen heeft). */
 const beginDeel = a => (a?.delen ? Object.keys(a.delen).find(k => !a.delen[k]) : '');
 /** Tab en onderdeel zoals ze er nu zijn: een tab die uit staat wordt Start, een onderdeel dat er niet is het eerste. */

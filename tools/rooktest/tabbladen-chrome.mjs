@@ -2,10 +2,11 @@
 // Elke proef krijgt een eigen 'opstelling' (eigen profielen en eigen servers), zodat ze naast elkaar kunnen draaien.
 import { spawn } from 'node:child_process';
 import { sluitMee } from './sluit-mee.mjs';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { nepServer } from '../../test/hulp/nepserver.js';
 import { nepTmdb, nepPlaat, nepLijst } from './nepfilms.mjs';
+import { nepBeeld } from './webkit/nepontdek.mjs';
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const LAURA = { id: '00000000-0000-4000-8000-000000000001', email: 'laura@example.com' }, SAM = { id: '00000000-0000-4000-8000-000000000002', email: 'sam@example.com' };
@@ -34,7 +35,9 @@ export async function antwoordVan(wereld, req) {
   if (pad === '/functions/v1/tmdb') return [200, { antwoorden: (body.verzoeken || []).map(v => (wereld.films ? { status: 200, at: Date.now(), data: nepTmdb(v.pad, v.params)[1] } : /\/9999999$/.test(v.pad) ? { status: 404, fout: 'tmdb' } : { status: 200, at: Date.now(), data: tmdb(v.pad) })) }];
   if (pad === '/rest/v1/app_vlaggen') { const naam = (u.searchParams.get('naam') || '').replace(/^eq\./, ''); return [200, wereld.vlaggen.filter(v => !naam || v.naam === naam)] }
   if (pad === '/functions/v1/account-verwijderen') return wie ? [200, { ok: true }] : [401, {}];
+  if (wereld.ontdek && pad.startsWith('/storage/v1/object/public/ontdek/')) return [200, { type: 'image/webp', body: readFileSync(nepBeeld(pad.split('/ontdek/')[1])) }];
   if (!server) return [401, {}];
+  if (wereld.ontdek && pad === '/rest/v1/rpc/ontdek') return [200, wereld.ontdek];
   if (pad.startsWith('/rest/v1/rpc/sync_')) { const tabel = pad.split('sync_')[1], uit = await server.stuur(tabel, body.rijen || []); wereld.verstuurd.push(...uit.map(r => `${tabel}:${r.key || r.name || r.id}`)); return [200, uit] }
   if (pad === '/rest/v1/rpc/wis_alles') return [200, await server.wisAlles()];
   if (pad === '/rest/v1/account_stand') { const rij = { gewist_op: await server.stand() }; return [200, /pgrst\.object/.test(req.headers.Accept || req.headers.accept || '') ? rij : [rij]] }
@@ -140,9 +143,9 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
    *  een: alleen tabblad A. uitgelogd: het inlogscherm staat ervoor en je komt er niet langs, zoals op de website die nu online staat. bezoeker: ook
    *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
    *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. bekend: op Ontdek de bekende regisseurs (hier zijn
-   *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films,
+   *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. ontdek: wat de database over de echte makers geeft (nepontdek.mjs). */
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek,
       vlaggen: [...(bekend ? [] : [{ naam: 'ontdekBekend', aan: false, waarde: null }]), ...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     const laptop = await profiel(), wie = account ? LAURA : null, o = { wereld, server: wereld.servers[LAURA.id], tabs: [] };

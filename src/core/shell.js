@@ -5,7 +5,7 @@
 import { APP_NAME } from '../app.config.js';
 import { $, zetHtml, stopScroll, rolNaarBoven } from './dom.js';
 import { t } from './i18n/index.js';
-import { tabs, navTabs, getTab, accountUitleg } from './router.js';
+import { tabs, navTabs, getTab, tabAan, accountUitleg } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
@@ -63,7 +63,7 @@ let preT = 0;
 export function prerender(delay = 600) {
   clearTimeout(preT); preT = setTimeout(function step() {
     if (!tmdbRustig()) { preT = setTimeout(step, 1500); return }
-    const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver && !(getTab(x).enabled && !getTab(x).enabled())); if (!id) return;
+    const id = tabs().map(x => x.id).filter(x => $('#v-' + x)).find(x => x !== S.tab && built[x] !== S.ver && tabAan(getTab(x))); if (!id) return;
     buildTab(id); preT = setTimeout(step, 40);
   }, delay);
 }
@@ -94,7 +94,7 @@ export const registerOmleiding = (id, tab, open) => { omleidingen[id] = { tab, o
  *  de tab die al open was, dan blijft het daarbij. Binnen 2 minuten terug: alles staat nog zoals je het liet (core/tabstand.js); daarna begint de tab opnieuw, zoals bij de eerste keer openen. */
 export function goTab(id) {
   const om = omleidingen[id]; if (om) { if (S.tab === om.tab) closeSheet(); else goTab(om.tab); return om.open() }
-  const tb = getTab(id); if (tb && tb.enabled && !tb.enabled()) return;
+  const tb = getTab(id); if (tb && !tabAan(tb)) return;
   const tik = tikOpTab({ zelfde: S.tab === id, vensterOpen: $('#sheet').classList.contains('open') });
   closeSheet(); if (tik === 'venster') return;
   if (S.tab === id) { if (tb && tb.thuis && tb.thuis()) markStale(id); render(false); rolNaarBoven($('#scroller')); return }

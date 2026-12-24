@@ -1,9 +1,11 @@
-// Ontdek met bekende regisseurs (flags.ontdekBekend, features/ontdek/bekend) in een echte Chrome, op een telefoon, een tablet en een laptop.
+// Ontdek met bekende regisseurs (flags.ontdekBekend, features/ontdek/bekend) in een echte Chrome, op een telefoon, een tablet en een laptop. En zoals in de App
+// Store, zonder dat voorbeeld: de tab is er pas als er echte makers zijn.
 // node tools/rooktest/bekend.mjs <url van een dev-server> [--alleen=<deel van de naam>]     duurt ongeveer 20 seconden. Exit 1 als een proef mislukt.
 // Er gaat niets naar TMDB. De regisseurs zijn hier verzonnen, met getekende gezichten (BEKENDEN in nepfilms.mjs): twee van de acht hebben geen foto of
 // geen beeld van een film, en die slaat de app over.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { zetMaat } from './breed-schermen.mjs';
+import { nepOntdek } from './webkit/nepontdek.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), alleen = (args.find(a => a.startsWith('--alleen=')) || '').slice(9).toLowerCase();
 if (!url) { console.log('Gebruik: node tools/rooktest/bekend.mjs http://localhost:5173/'); process.exit(1) }
@@ -26,7 +28,7 @@ async function open(t, { eerste = false, hangt = false, stuk = false }) {
 const WACHT = `return [!!$('#v-ontdek .mkwacht[role="status"]'),!!$('#v-ontdek .empty [data-act="ontdekWeer"]')]`;
 const ZIJWAARTS = `const v=$('#sheet').hidden?$('#scroller'):$('#panel');return Math.max(0,v.scrollWidth-v.clientWidth)`;
 
-const proeven = [], proef = (naam, op, fn, taal = 'nl') => proeven.push({ naam, op, fn, taal });
+const proeven = [], proef = (naam, op, fn, { taal = 'nl', ...stand } = {}) => proeven.push({ naam, op, fn, taal, stand: { bekend: true, ...stand } });
 
 const TEKST = { nl: ['Nog vijf makers', 'Een voorbeeld met bekende regisseurs. Zij doen niet mee met Fillem. Hun foto’s en films komen van TMDB.', 'Meer over'],
   en: ['Five more makers', 'An example with well-known directors. They are not involved with Fillem. Their photos and films come from TMDB.', 'More about'] };
@@ -41,7 +43,7 @@ for (const [op, taal] of [['telefoon', 'nl'], ['tablet', 'nl'], ['laptop', 'nl']
   const gaten = await A.ev(`return [...document.querySelectorAll('#v-ontdek .baan')].map(b=>{const [f,n]=['.baanik','.baantekst'].map(s=>b.querySelector(s).getBoundingClientRect());return Math.round(Math.max(n.left-f.right,f.left-n.right))})`);
   if (gaten.some(g => g < 0)) throw new Error('de naam staat te dicht op de foto: ' + JSON.stringify(gaten));
   gelijk('niets rolt zijwaarts', await A.ev(ZIJWAARTS), 0);
-}, taal);
+}, { taal });
 
 proef('De films komen pas als een baan opengaat, en een tik opent het gewone filmscherm', 'telefoon', async ({ A }) => {
   await naarOntdek(A); const films = `return ['#baan-990003 template','#baan-990003 [data-open] img','#v-ontdek .baanmeer:not([hidden])'].map(s=>document.querySelectorAll(s).length)`;
@@ -73,11 +75,25 @@ proef('Lukt het niet, dan een melding met een knop; met internet gaat het vanzel
   await open(A, { eerste: true, stuk: true }); await A.net(false); await tot(A, 'zonder internet', WACHT, [false, true]); await A.net(true); await tot(A, 'vanzelf', NAMEN, MAKERS);
 });
 
+// ---- zoals in de App Store: geen voorbeeld ----
+const uit = naam => ({ naam, aan: false, waarde: null }), WINKEL = { bekend: false, vlaggen: [uit('ontdekDemo')] }, vandaag = new Date().toISOString().slice(0, 10);
+const MENU = `return [...document.querySelectorAll('#tabs [data-tab]:not(.merk)')].map(b=>b.dataset.tab)`, BOVENSTE = `return (await import('/src/core/sheets.js')).stapel().map(d=>d.k).join()`;
+for (const op of ['telefoon', 'laptop']) proef(`App Store zonder makers: Ontdek staat niet in het menu, en heeft geen adres (${op})`, op, async ({ A, wereld }) => {
+  gelijk('het menu', await A.ev(MENU), ['zoek', 'browse', 'sociaal', 'profiel']); await A.ev(`__kb.navigate('tab',{id:'ontdek'});await w(300)`); gelijk('je blijft op Start', await A.ev('return __kb.S.tab'), 'zoek');
+  for (const adres of ['ontdek', 'maker-van-de-week']) { await A.laad(adres); await tot(A, adres, BOVENSTE, 'onbekend') }
+  await sleep(2500); gelijk('de app vraagt er niet om', wereld.gevraagd.filter(x => x.includes('ontdek')), []);
+}, WINKEL);
+for (const op of ['telefoon', 'laptop']) proef(`App Store met makers: de tab staat er vanzelf, en een link werkt ook op een nieuw toestel (${op})`, op, async ({ A }) => {
+  gelijk('het menu', await A.ev(MENU), ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel']); await A.ev(ONTDEK); await tot(A, 'de maker van de week', `return $('#v-ontdek .fotonaam')?.textContent.replace(/\\s+/g,' ').trim()`, 'Yara Boumans');
+  gelijk('niets over een voorbeeld', await A.ev(`return document.querySelectorAll('#v-ontdek .mkvoorbeeld').length`), 0);
+  await A.ev(`localStorage.removeItem('kb-ontdek')`); await A.laad('ontdek'); await tot(A, 'de link naar Ontdek', `return [__kb.S.tab,!!$('#v-ontdek .fotonaam')]`, ['ontdek', true]);
+}, { ...WINKEL, vlaggen: [...WINKEL.vlaggen, { naam: 'ontdekNieuw', aan: true, waarde: null }], ontdek: nepOntdek(vandaag) });
+
 const rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
 async function doe(p) {
   let o = null; const begin = Date.now();
   try {
-    o = await opstelling({ een: true, account: true, films: true, bekend: true }); await zetMaat(o, p.op);
+    o = await opstelling({ een: true, account: true, films: true, ...p.stand }); await zetMaat(o, p.op);
     await o.A.ev(`(await import('/src/core/settings.js')).setSetting('taal','${p.taal}')`); await o.A.herlaad(); await p.fn(o);
     const f = o.A.fouten.filter(x => !/Sync mislukt|offline|Failed to fetch|AuthRetryable/i.test(x)); if (f.length) throw new Error('fouten in de console: ' + f.slice(0, 3).join(' | '));
     console.log(`goed    ${p.naam} (${((Date.now() - begin) / 1000).toFixed(1)} s)`);

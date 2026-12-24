@@ -29,8 +29,8 @@ const compleet = ([nr]) => !!stand[nr]?.foto && !!stand[nr].films.length;
 export const klaar = () => bekendAan() && BEKEND.filter(compleet).length >= MIN_BEKEND;
 /** Komt er nog iets? Is iedereen opgehaald en blijven er te weinig over, dan niet: dan staat er gewoon de uitleg (insturen.js). */
 export const komtNog = () => bekendAan() && BEKEND.some(([nr]) => !stand[nr]);
-/** Nog niets om te laten zien, en het komt er ook niet vanzelf aan: geen internet, een storing of niet ingelogd. */
-export const lukteNiet = () => !kanTmdb() || !navigator.onLine || geduld.stuk();
+/** Het komt er niet vanzelf aan: een storing, of niet ingelogd. */
+export const lukteNiet = () => !kanTmdb() || geduld.stuk();
 
 function filmVorm(f) {
   if (!META.has(f.id)) META.set(f.id, { id: f.id, t: f.t, ot: '', y: f.y, p: f.p, b: f.b });   // zo laat het filmscherm meteen iets zien

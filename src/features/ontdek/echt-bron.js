@@ -3,6 +3,7 @@
 // uit: de bewaarde stand kan van gisteren zijn.
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { bekendOntdek, haalOntdek, vergeetOntdek, beeldAdres } from '../../core/gedeeld/ontdek.js';
 import { iso, toDate } from '../../core/format.js';
 import { appDay } from '../../core/tijd.js';
@@ -15,7 +16,11 @@ export const MIN_HUIZEN = 3, MIN_MAKERS = 4;
 /** Na zo lang (ms) opnieuw ophalen als je Ontdek opent. Na een fout eerder, en steeds een beetje later (core/geduld.js). */
 export const VERS_MS = 10 * 60e3, FOUT_MS = 60e3;
 
-export const echtAan = () => !!(flags.ontdekNieuw && flags.accounts && onthoudenAccount());
+const vlagAan = () => !!(flags.ontdekNieuw && flags.accounts);
+export const echtAan = () => vlagAan() && !!onthoudenAccount();
+/** Is er op dit toestel nog nooit iets opgehaald? Dan weten we niet of er makers zijn. Ook vóór het inloggen: een link naar Ontdek werkt dan zodra je binnen bent.
+ *  Wie rondkijkt zonder account krijgt ze niet: de server geeft de makers alleen aan wie is ingelogd. */
+export const komtNog = () => vlagAan() && !isBezoeker() && !bekendOntdek();
 const data = () => (echtAan() ? bekendOntdek()?.data : null);
 /** Is er genoeg om te laten zien: een maker van de week, en daaronder andere makers (of met flags.filmhuizen een straat)? */
 export const klaar = () => { const d = data(); return !!d && !!weekVan(d) && (flags.filmhuizen ? d.huizen.length >= MIN_HUIZEN : metFilm(d).length >= MIN_MAKERS) };
@@ -55,17 +60,17 @@ export function haal(vandaag = appDay()) {
 export function genoemd(id) { want(id, false); const m = META.get(id); return { titel: m?.t || '', pad: m?.p || '' } }
 
 let bezig = false; const geduld = maakGeduld(FOUT_MS);
-/** Ophalen als er nog niets is of als het te oud is. anders() alleen als er iets veranderde. */
+/** Ophalen als er nog niets is of als het te oud is. anders() alleen als er iets te tekenen is. */
 export async function laadAlsNodig(anders, nu = Date.now()) {
   if (bezig || !echtAan() || nu - (bekendOntdek()?.at || 0) < VERS_MS || geduld.nog(nu)) return;
   bezig = true;
   const wie = onthoudenAccount()?.id, r = await haalOntdek();
   bezig = false; if (r.fout) geduld.mis(nu); else geduld.goed();
   if (onthoudenAccount()?.id !== wie) return vergeetEcht();   // intussen uitgelogd
-  if (r.anders) anders();
+  if (r.anders || (r.fout && komtNog())) anders();   // mislukt en er is nog niets: dan komt de melding er (wacht.js)
 }
 /** Mislukte de laatste keer? Dan straks nog eens (actions.js), over nogWachten ms. */
-export const misGing = geduld.stuk, nogWachten = geduld.nog;
+export const misGing = geduld.stuk, lukteNiet = geduld.stuk, nogWachten = geduld.nog;
 /** Weer internet of terug in de app: na een fout niet wachten. */
 export const probeerWeer = geduld.goed;
 export function vergeetEcht() { geduld.goed(); vergeetOntdek() }

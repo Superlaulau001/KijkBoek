@@ -2,13 +2,15 @@
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
 import { show, topS, registerSheetRefresh } from '../../core/sheets.js';
-import { S, onRender, buildTab, markStale } from '../../core/shell.js';
+import { S, onRender, render, markStale } from '../../core/shell.js';
 import { isGroot } from '../../core/groot.js';
 import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
+import { opRustigMoment } from '../../core/rust.js';
+import { zodraLos } from '../../core/vinger.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
-import { bron, laad, opnieuwOver, probeerWeer, vanInternet } from './bron.js';
+import { bron, laad, opnieuwOver, probeerWeer, teZien, vanInternet } from './bron.js';
 import { vergeet } from './demo/bron.js';
 import { vergeetEcht } from './echt-bron.js';
 import { drawMaker, zetPosters, zetBalk } from './maker-screen.js';
@@ -45,15 +47,20 @@ document.addEventListener('wheel', e => { if (opStraat(e) && (e.shiftKey || Math
 document.addEventListener('focusin', e => { if (isGroot() && opStraat(e) && e.target.matches(':focus-visible')) vastgepakt(false) });
 window.addEventListener('resize', () => { if (isGroot() && S.tab === 'ontdek') zetGoed() });
 // een verborgen tab onthoudt niet hoe ver de straat gerold was
-onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } });
+onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } else kijkOfErMakersZijn() });
 
 // wat van internet komt: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
-const teken = () => { if (S.tab === 'ontdek') buildTab('ontdek'); else markStale('ontdek') };
-let weer = 0;
+const hertekenen = () => render(false), teken = () => { markStale('ontdek'); zodraLos(hertekenen) };   // ook het menu: de knop van Ontdek kan erbij komen of weggaan
+let weer = 0, gepland = false;
 export async function ververs() {
   await laad(teken); const ms = opnieuwOver(); if (!ms) return;
   clearTimeout(weer); weer = setTimeout(() => { if (S.tab === 'ontdek' && isVoorgrond()) ververs() }, ms);   // mislukt: zolang je hier bent nog eens
 }
-opVoorgrond(() => { if (!vanInternet()) return; probeerWeer(); teken(); if (S.tab === 'ontdek') ververs() });   // ook: het kan een nieuwe dag zijn
+/** Is de tab er niet omdat er te weinig makers waren, dan kan dat intussen anders zijn. Op een rustig moment, en hooguit eens per 10 minuten (echt-bron.js). */
+function kijkOfErMakersZijn() {
+  if (gepland || teZien() || !vanInternet()) return;
+  gepland = true; opRustigMoment(() => { gepland = false; return ververs() });
+}
+opVoorgrond(() => { if (vanInternet()) { probeerWeer(); teken() } });   // ook: het kan een nieuwe dag zijn. Het tekenen haalt zo nodig op (onRender hierboven)
 opOnline(() => { probeerWeer(); if (S.tab === 'ontdek') ververs() });
 bijUitloggen(() => { vergeet(); vergeetEcht(); beginOpnieuw() });

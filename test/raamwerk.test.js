@@ -37,6 +37,8 @@ test('router: tabs, sheets en routes', () => {
   router.registerTab({ id: 'b', view: () => {}, nav: false });
   assert.deepEqual(router.navTabs().map(x => x.id), ['a']);
   assert.throws(() => router.registerTab({ id: 'a', view: () => {} }));
+  let aan = false; router.registerTab({ id: 'c', view: () => {}, enabled: () => aan });
+  assert.deepEqual(router.navTabs().map(x => x.id), ['a'], 'staat een tab uit, dan is er geen knop'); aan = true; assert.deepEqual(router.navTabs().map(x => x.id), ['a', 'c']);
   router.registerSheet('s', d => d.x * 2);
   assert.equal(router.getSheet('s')({ x: 2 }), 4);
   let kreeg = null;

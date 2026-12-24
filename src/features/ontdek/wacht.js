@@ -1,9 +1,9 @@
-// Ontdek terwijl de bekende regisseurs (bekend/bron.js) nog onderweg zijn: lege vakken in dezelfde maten. Lukt het ophalen niet, dan een melding met een
-// knop; de app probeert het ook zelf opnieuw (actions.js).
+// Ontdek terwijl de makers nog onderweg zijn (bron.js): lege vakken in dezelfde maten. Lukt het ophalen niet, dan een melding met een knop; de app probeert
+// het ook zelf opnieuw (actions.js).
 import { zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
-import { lukteNiet } from './bekend/bron.js';
+import { lukteNiet } from './bron.js';
 import { plaats } from './banen.js';
 
 const VAK = '<span class="po"></span>', BANEN = 3;

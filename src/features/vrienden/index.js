@@ -35,7 +35,7 @@ bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); ver
 // alleen zichtbaar met echte vrienden (fase 2) of tijdens het bouwen (demo); Apple keurt voorbeeldinhoud af
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 registerTab({
-  id: 'sociaal', account: 'vrienden', order: 40, nav: zichtbaar(), enabled: zichtbaar, view: viewVrienden,
+  id: 'sociaal', account: 'vrienden', order: 40, enabled: zichtbaar, view: viewVrienden,
   reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal'),
   adres: {
     pad: 'vrienden', veld: 'soc', delen: { act: '', chat: 'chat', groepen: 'groepen', nieuw: 'ongelezen' }, heeft: d => delen().includes(d),

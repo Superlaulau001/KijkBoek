@@ -28,7 +28,7 @@ export const tmdbZonderAccount = () => !!envKey;
 
 /** Taal voor TMDB: altijd en-US, zodat titels Engels blijven. Beschrijvingen in de app-taal komen uit 'translations'. */
 export const tmdbLang = () => TMDB.language;
-/** Regio voor TMDB (bioscoop, streaming, planken): volgt de instelling, zie regio() in core/settings. */
+/** Regio voor TMDB (bioscoop en streaming): volgt de instelling, zie regio() in core/settings. */
 export const tmdbRegion = regio;
 
 /** Via de Edge Function? Alleen met de vlag en een ingelogd account (de functie wil een sessie). */
