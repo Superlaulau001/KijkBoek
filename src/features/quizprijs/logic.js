@@ -51,8 +51,8 @@ export function kaartStand(gesprek) {
   if (stand !== 'fout' || (h?.loopt && h.getikt)) return { stand: 'laden' };
   return fout === 'niet-gevonden' ? { stand: 'weg' } : { stand: 'fout', fout };
 }
-/** Voorbij: was de tijd om in te vullen om? Zo niet, dan gingen de kaartjes om een andere reden naar iemand anders. */
-export const isTeLaat = p => p.tot < bron().nu();
+/** Voorbij: was de tijd om in te vullen om? Zo niet, dan gingen de kaartjes naar iemand anders, of de beheerder sloot de winnaar uit. */
+export const isTeLaat = p => !p.ingevuldOp && p.tot < bron().nu();
 /** Is dit het nieuwste bericht met kaartjes? Stuurt de beheerder ze nog eens, dan gelden alleen de laatste. */
 export const isNieuwste = (b, gesprek) => vrienden().gesprek(gesprek).berichten.filter(x => x.kaart === 'kaartjes').pop()?.id === b.id;
 /** Staan de echte kaartjes al in dit gesprek? Dan weten we al vóór het laden hoe het kaartje eruit gaat zien. */

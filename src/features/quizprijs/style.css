@@ -31,7 +31,7 @@
 .qpleeg { display: grid; place-items: center; color: var(--zegel-inkt-zacht); } .qpleeg svg { width: 32px; height: 32px; }
 .qpkaart ul { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .qpkaart li { min-height: calc(1.3rem + 9.5px); padding-bottom: 8px; border-bottom: 1.5px solid var(--kleur-rand); font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; } .qpkaart li.qpnog { color: var(--zegel-inkt-zacht); }
-.qpkaart li b { display: block; font-size: 1.125rem; line-height: 1.2; } .qpkaart li small { display: block; margin-top: 2px; color: var(--zegel-inkt-zacht); font-size: .9375rem; }
+.qpkaart li b { display: block; font-size: 1.125rem; line-height: 1.2; } .qpkaart li small { display: block; margin-top: 2px; color: var(--zegel-inkt-zacht); font-size: .9375rem; text-wrap: balance; }
 .qptop { display: block; min-height: var(--knop); margin: 0 0 -8px; color: var(--kleur-accent); font-weight: 600; }
 /* geldt niet meer: het papier is dof en de inkt vervaagd, maar nog goed te lezen */
 .qpuit :is(.qpboven, .qpstrook) { background: var(--zegel-vlak); } .qpuit ul { color: var(--zegel-inkt-zacht); }

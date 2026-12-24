@@ -13,7 +13,7 @@
 @media (min-width: 700px) {
   /* plek voor meer naast elkaar: elk kaartje zo breed als het is (70px: zijn eigen knop met de ruimte erboven) */
   html.groot .qpz .qpzrij { container-type: size; justify-content: safe center; gap: 32px; padding: 24px; scroll-snap-type: none; } html.groot .qpzblad { flex: 0 1 calc((100cqh - 70px) * var(--vorm, .7)); min-width: 260px; justify-content: center; }
-  html.groot .qpzvak { flex: 0 1 auto; width: 100%; aspect-ratio: var(--vorm); margin-bottom: 20px; padding: 0; } html.groot .qpzvak.dichtbij { flex: 1; aspect-ratio: auto; }   /* ingezoomd: het hele scherm */
+  html.groot .qpzvak { flex: 0 1 auto; width: 100%; aspect-ratio: var(--vorm); margin-bottom: 20px; padding: 0; } html.groot .qpzvak.dichtbij { flex: 1; aspect-ratio: auto; border-radius: var(--radius-sm); }   /* ingezoomd: het hele scherm */
   html.groot .qpzblad > .btn { display: grid; } html.groot .qpz .kopbalk [data-qp-bewaar] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .qpz { animation: none; } }

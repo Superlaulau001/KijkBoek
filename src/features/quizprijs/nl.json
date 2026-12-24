@@ -30,7 +30,7 @@
   "vast": "Daarna kun je niets meer wijzigen",
   "mist": { "film": "Kies nog een film", "bioscoop": "Vul nog een bioscoop in", "dag": "Kies nog een dag", "vroeg": "Kies een latere dag", "ver": "Kies een eerdere dag", "dagdeel": "Kies nog middag of avond" },
   "fout": {
-    "te-laat": "De tijd om in te vullen is om.", "al-ingevuld": "Je kaartje is al verstuurd.", "dag": "Die dag kan niet meer. Kies een andere.", "ongeldig": "Er klopt iets niet. Kijk alles nog eens na.",
+    "te-laat": "Dit kaartje kun je niet meer invullen.", "al-ingevuld": "Je kaartje is al verstuurd.", "dag": "Die dag kan niet meer. Kies een andere.", "ongeldig": "Er klopt iets niet. Kijk alles nog eens na.",
     "niet-gevonden": "Dit kaartje is er niet meer.", "offline": "Geen internet. Wat je invulde blijft staan.", "anders": "Versturen is niet gelukt. Probeer het nog eens."
   },
   "nuTeZien": "Nu in de bioscoop",

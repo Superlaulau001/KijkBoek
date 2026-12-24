@@ -56,7 +56,7 @@ try {
 
   // ---- net te laat ----
   await zetTijd(`now() - interval '1 minute'`); await tik('#qp-stuur'); await wacht('terug in het gesprek', `document.querySelector('#ch-berichten')`); await sleep(500); await plaat('4-te-laat');
-  klopt('te laat', [await A.ev(`return $('#toast').textContent`), (await rij()).ingevuld], ['De tijd om in te vullen is om.', false]);
+  klopt('te laat', [await A.ev(`return $('#toast').textContent`), (await rij()).ingevuld], ['Dit kaartje kun je niet meer invullen.', false]);
   await terug(); await wacht('de tijd is om', `document.querySelector('.qpuit')`); klopt('de tijd is om', await A.ev(strook), 'De tijd is om.');
   await zetTijd(`now() + interval '3 days'`); await terug(); await wacht('weer invullen', `document.querySelector('[data-qp-vul]')`); klopt('wat je invulde staat er nog', [await A.ev(`return $('#ch-berichten .qpk ul').innerText.split('\\n').filter(Boolean)[0]`), (await A.ev(strook)).split(' | ')[0]], ['Maanpost', 'Ga verder']);
 

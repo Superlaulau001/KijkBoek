@@ -97,6 +97,7 @@ test('elke stand van het kaartje: laden, invullen, ingevuld, gestuurd en voorbij
   assert.doesNotMatch(await zie({ ...basis(), stand: 'gestuurd', gestuurd_op: '2027-01-15T10:00:00Z' }), /qpboven/, 'niets ingevuld, en toch gestuurd: dan geen leeg kaartje');
   assert.match(kaal(await zie({ ...basis(), stand: 'voorbij', tot: '2027-01-13T22:59:00Z' })), /De tijd is om\.$/);
   assert.match(kaal(await zie({ ...ingevuld(), stand: 'voorbij' })), /Lux, Nijmegen .*Dit kaartje geldt niet meer\.$/, 'doorgegeven terwijl de tijd nog niet om was');
+  assert.match(kaal(await zie({ ...ingevuld(), stand: 'voorbij', ingevuld_op: '2027-01-12T10:00:00Z', tot: '2027-01-13T22:59:00Z' })), /Dit kaartje geldt niet meer\.$/, 'op tijd ingevuld, en daarna uitgesloten');
 });
 test('laden lukt niet: dan staat er Opnieuw, en die tik vraagt het één keer', async t => {
   echteServer(t); fout = 'stuk'; echt(); await stil(); let h = echt(); assert.match(h, new RegExp(`data-qp-opnieuw="${G}"`)); assert.match(kaal(h), /Opnieuw Laden is niet gelukt\.$/);
