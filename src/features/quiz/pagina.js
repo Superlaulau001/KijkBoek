@@ -18,53 +18,62 @@ export const weekInBeeld = b => (b.q && b.erbij && b.fase !== 'voorbij' ? b.q : 
 /** Wat er te winnen valt. Een week zonder kaartjes (q.kaartjes false) is een proefronde. */
 const winst = (q, kort = '') => tk((q.kaartjes === false ? 'zonder' : 'win') + kort);
 const stoelen = (b, q) => ({ bezet: q.bezet, max: b.max, tekst: tk('bezet', { n: fmtGetal(q.bezet), max: fmtGetal(b.max) }) });
+/** Het doel, met wanneer het is: 'Haal woensdag om 20.00 de meeste punten in 15 vragen over komedies.' Zonder tijd als die er vlak onder al staat. */
+const doel = (q, nu, metTijd) => tk(metTijd ? 'doelOm' : 'doel', { n: VRAGEN, over: genreOver(q.genre), w: wanneer(q.startOp, nu) });
 const nogNodig = (b, q) => (q.bezet < b.minimum ? [tk('nogNodig', { n: b.minimum - q.bezet })] : []);
 /** Waarom de quiz niet doorgaat, als daar iets over te zeggen valt. */
 const waarom = q => (['te-weinig', 'geen-vragen'].includes(q.afgezegd) ? [tk('afgezegd.' + q.afgezegd)] : []);
 
 const weer = (b, nu) => (b.volgende ? [opTijd('weer', b.volgende.openOp, nu)] : []);
+const weerMee = b => tk('niet.vanaf', { d: dag(b.weerVanaf) });
 /** Waarom opgeven niet kan (logic.js waaromNiet), en wat je eraan doet. */
 const NIET = {
   geschorst: () => ({ regels: [tk('niet.geschorst')] }),
   beheerder: () => ({ regels: [tk('niet.beheerder')] }),
-  gewonnen: b => ({ regels: [tk('niet.gewonnen', { d: dag(b.weerVanaf) })] }),
+  gewonnen: b => ({ regels: [`${tk('niet.gewonnen')} ${weerMee(b)}`] }),
   vol: (b, nu) => ({ kop: tk('vol'), regels: weer(b, nu), herinner: true }),
   'geen-profiel': () => ({ regels: [tk('niet.profiel')], knoppen: [knop('naam', 'profielMaken', true)] }),
-  'te-weinig-films': b => ({ regels: [tk('niet.films', { n: b.gezien, meer: b.missen })], knoppen: [knop('snel', 'swipe'), knop('importeer', 'lbStart')], teWeinig: true })
+  'te-weinig-films': b => ({ regels: [tk('niet.films', { n: b.gezien, meer: b.missen })], knoppen: [knop('snel', 'swipe', true), knop('importeer', 'lbStart')], teWeinig: { gezien: b.gezien, nodig: b.nodig } })
 };
 const KLAAR = ['geschorst', 'beheerder', 'gewonnen', 'vol'];   // meer valt er dan niet te zeggen
 
-/** Je hoort er niet bij: de knop, of waarom het niet kan. → {kop, regels, knoppen, stoelen, herinner, teWeinig} */
+/** Je hoort er niet bij: de knop, of waarom het niet kan. → {kop, regels, knoppen, onder, stoelen, herinner, teWeinig}. onder: wat er onder de knop komt, zodat
+ *  de knop niet opschuift als er iemand bij komt. herinner: hier heb je er het meest aan als we je waarschuwen. teWeinig: {gezien, nodig}. */
 function opgeven(b, nu) {
-  if (!b.doel) return { kop: '', regels: [tk('geenNieuwe')], knoppen: [] };
-  const q = b.doel, open = b.fase === 'open', uit = { kop: '', regels: [], knoppen: [], ...NIET[b.kan]?.(b, nu), stoelen: open ? stoelen(b, q) : null };
+  if (!b.doel) return { kop: '', regels: [tk('geenNieuwe')], knoppen: [], onder: [] };
+  const q = b.doel, open = b.fase === 'open', uit = { kop: '', regels: [], knoppen: [], onder: [], stoelen: null, ...NIET[b.kan]?.(b, nu) };
   if (KLAAR.includes(b.kan)) return uit;
   if (!open) return { ...uit, regels: [...uit.regels, tk('kanVanaf', { w: wanneer(q.openOp, nu) })], herinner: true };
-  if (!b.kan) uit.knoppen = [knop('doeMee', 'quizDoeMee', true)];
-  return { ...uit, regels: [...uit.regels, tk('kanTot', { w: totWanneer(q.dichtOp, nu) }), ...(b.kan ? [] : nogNodig(b, q))] };
+  const tot = tk('kanTot', { w: totWanneer(q.dichtOp, nu) });
+  if (uit.teWeinig) return { ...uit, regels: [...uit.regels, tot] };   // tot wanneer je nog kunt raten, dus vóór de knoppen
+  return b.kan ? { ...uit, onder: [tot] } : { ...uit, stoelen: stoelen(b, q), knoppen: [knop('doeMee', 'quizDoeMee', true)], onder: [tot, ...nogNodig(b, q)] };
 }
 
 /** Je doet mee. → hetzelfde als opgeven(), met tot (een moment om naartoe af te tellen), punten, en stil (een knop die niet opvalt) */
 function meedoen(b, nu) {
-  const { q, fase } = b, uit = { kop: tk('jeDoetMee'), regels: [], knoppen: [], stoelen: null };
+  const { q, fase } = b, uit = { kop: tk('jeDoetMee'), regels: [], knoppen: [], onder: [], stoelen: null };
   if (q.uitgesloten) return { ...uit, kop: tk('niet.uitgesloten'), regels: [q.uitgesloten], reden: true };   // reden: een mens schreef dit, dus geen vertaling
   if (fase === 'afgezegd') return { ...uit, kop: tk('gaatNietDoor'), regels: [...waarom(q), ...weer(b, nu)], herinner: true };
   if (b.zaal) return { ...uit, ...(nu < q.startOp ? { kop: tk('begintOver'), tot: q.startOp } : { kop: tk('bezig') }), knoppen: [knop('binnen', 'quizSpeel', true)] };
   const chat = naam => (q.gesprek ? [knop(naam, 'quizChat', true)] : []);
   if (fase === 'open') return { ...uit, stoelen: stoelen(b, q), regels: [opTijd('zieFilms', q.filmsOp, nu), ...nogNodig(b, q)], stil: knop('afmelden', 'quizAfmelden') };
-  if (fase === 'wacht') return { ...uit, regels: [nu < q.filmsOp ? opTijd('zieFilms', q.filmsOp, nu) : opTijd('isQuiz', q.startOp, nu)], stil: knop('afmelden', 'quizAfmelden') };
-  if (fase === 'uitslag') return { ...uit, kop: '', regels: q.gesprek ? [tk('sluit', { w: wanneer(q.sluitOp, nu) })] : [], knoppen: chat('groepschat') };
+  if (fase === 'wacht') {
+    const er = nu >= q.filmsOp, regels = er ? [opTijd('isQuiz', q.startOp, nu), ...(q.films?.length ? [] : [tk('filmsKomen')])] : [opTijd('zieFilms', q.filmsOp, nu)];
+    return { ...uit, regels, stil: knop('afmelden', 'quizAfmelden') };
+  }
+  if (fase === 'uitslag' && q.uitslag) return { ...uit, kop: '', regels: q.gesprek ? [tk('sluit', { w: wanneer(q.sluitOp, nu) })] : [], knoppen: chat('groepschat') };
   const p = q.punten, top5 = opTijd('top5', q.uitslagOp, nu);
   return p ? { ...uit, kop: puntenTekst(p.punten), punten: p.punten, regels: [t('quiz.spel.goedVan', { n: p.goed, van: p.van }), top5], knoppen: chat('chat') } : { ...uit, kop: tk('erNiet'), regels: [top5], knoppen: chat('chat') };
 }
 
-/** De top 5 en je eigen plek, of null. Zonder naam: iemand met wie je een blokkade hebt. */
+/** De top 5 en je eigen plek, of null. Zonder naam: iemand met wie je een blokkade hebt. mijn is jouw plek in een zin; groot en rest zijn dezelfde woorden
+ *  in stukken: '23e', en ['van de 143,', 'met 1.486 punten']. */
 export function uitslagVan(q) {
   const u = q?.uitslag; if (!u) return null;
   const p = puntenTekst(q.punten?.punten ?? 0);
   const mijn = !u.plek ? tk('erNiet') : u.plek === 1 ? tk('gewonnen', { p }) : tk('plek', { plek: fmtPlek(u.plek), van: fmtGetal(u.van), p });
-  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: x.weergavenaam || x.gebruikersnaam || tk('verborgen'), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud }));
-  return { top, mijn, plek: u.plek, van: u.van };
+  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: x.jij ? tk('jij') : x.weergavenaam || x.gebruikersnaam || tk('verborgen'), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud }));
+  return { top, mijn, plek: u.plek, van: u.van, groot: u.plek ? fmtPlek(u.plek) : '', rest: u.plek ? [tk('vanDe', { van: fmtGetal(u.van) }), tk('met', { p })] : [], punten: u.plek ? p : '' };
 }
 
 /** De vier momenten van de week: {wat, dag, klok, geweest, nu}. */
@@ -92,13 +101,32 @@ function ook(b, nu) {
   return b.fase === 'afgezegd' ? [tk('gaatNietDoor') + '.', ...waarom(b.q)].join(' ') : ['wacht', 'bezig'].includes(b.fase) ? tk('teLaat', { d: dagTekst(b.q.startOp, nu) }) : '';
 }
 
-/** Alles voor de quizpagina. win: wat je kunt winnen; '' als je al speelde of als hij niet doorgaat, want dan gaat de pagina daarover. opt: zie uitleg(). */
+/** Wat er bovenaan de pagina staat. 'licht' = het doek met de prijs, 'gordijn' = het hangt ervoor (hij begint zo, hij is bezig, of er is niets), 'zwart' = na de
+ *  laatste vraag, 'lijst' = de top 5, 'winst' = jij hebt gewonnen. */
+function doekVan(b, mee, u, loopt) {
+  if (!mee) return loopt && b.kan === 'gewonnen' ? 'winst' : b.doel ? 'licht' : 'gordijn';
+  if (b.q.uitgesloten || b.fase === 'afgezegd' || b.zaal) return 'gordijn';
+  if (b.fase === 'uitslag' && u) return u.plek === 1 ? 'winst' : 'lijst';
+  return ['nakijken', 'uitslag'].includes(b.fase) ? 'zwart' : 'licht';
+}
+/** Wie er op de voorste rij zit: {ik, vol, buren}, of null als die rij er niet is. vol: iemand anders zit op de stoel die van jou had kunnen zijn. buren: hoeveel
+ *  anderen er te zien zijn; op een telefoon passen er twee, op een breed scherm meer. */
+function rijVan(b, q, mee, doek, teWeinig) {
+  if (doek === 'lijst' || teWeinig || doek === 'gordijn' && !b.zaal) return null;
+  const won = doek === 'winst', ik = won || mee && (doek !== 'zwart' || !!q.punten), anderen = won ? (b.q?.uitslag?.van ?? 9) - 1 : (q.bezet || 0) - (mee ? 1 : 0);
+  return { ik, vol: !mee && b.fase === 'open' && b.kan === 'vol', buren: Math.min(8, Math.max(0, anderen)) };
+}
+
+/** Alles voor de quizpagina. doek en rij: zie hierboven. win en doel staan op een licht doek; prijs is er als jij won. opt: zie uitleg(). */
 export function paginaVan(b, nu, opt) {
-  const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij', geweest = mee && ['nakijken', 'uitslag', 'afgezegd'].includes(b.fase);
+  const q = weekInBeeld(b), mee = q === b.q && b.erbij && b.fase !== 'voorbij', uit = uitslagVan(b.q), loopt = prijs(b.prijs), doek = doekVan(b, mee, uit, loopt);
+  const stand = mee ? meedoen(b, nu) : opgeven(b, nu), wacht = mee && b.fase === 'wacht' && !b.zaal && nu >= q.filmsOp;   // wacht: de films zijn er, de quiz nog niet
+  const weg = mee && !!q.uitgesloten, licht = doek === 'licht', won = doek === 'winst' && !mee;
+  if (won) stand.regels = [weerMee(b)];
+  const zonderWeek = weg || won || (mee ? b.fase === 'afgezegd' : !b.doel);
   return {
-    q, mee, naam: quizNaam(q.genre), win: geweest ? '' : winst(q), doel: tk('doel', { n: VRAGEN, over: genreOver(q.genre) }), prijs: prijs(b.prijs),
-    stand: mee ? meedoen(b, nu) : opgeven(b, nu), ook: ook(b, nu), uitslag: uitslagVan(b.q), films: mee && b.fase === 'wacht' ? q.films : null,
-    week: mee && b.fase === 'afgezegd' || !b.doel && !mee ? null : weekLijst(q, nu), uitleg: uitleg(opt), oefenen: !b.zaal
+    q, mee, naam: quizNaam(q.genre), doek, rij: rijVan(b, q, mee, doek, stand.teWeinig), win: licht ? winst(q) : '', doel: licht ? doel(q, nu, !wacht) : '', prijs: loopt,
+    stand, ook: ook(b, nu), uitslag: uit, films: wacht && !weg && q.films?.length ? q.films : null, week: zonderWeek ? null : weekLijst(q, nu), uitleg: uitleg(opt), oefenen: !b.zaal && !weg
   };
 }
 

@@ -33,6 +33,7 @@
     "zonder": "This is a test round: there is nothing to win this week.",
     "zonderKort": "Test round, no prize",
     "doel": "Score the most points in {n} questions about {over}.",
+    "doelOm": "Score the most points in {n} questions about {over}, {w}.",
     "kanTot": "You can sign up until {w}.",
     "kanVanaf": "You can sign up {w}.",
     "teLaat": "It's too late to sign up for {d}'s quiz.",
@@ -52,7 +53,7 @@
     "erNiet": "You weren't there",
     "top5": "The top 5 will be in the group {w}.",
     "sluit": "The group closes {w}.",
-    "plek": "{plek} out of {van}, with {p}",
+    "plek": "{plek} out of {van}, with {p}", "vanDe": "out of {van},", "met": "with {p}", "jij": "You",
     "gewonnen": "You won, with {p}",
     "verborgen": "Name hidden",
     "gaatNietDoor": "There is no quiz this week",
@@ -61,7 +62,7 @@
       "geschorst": "Your account is suspended. You can't join right now.",
       "beheerder": "You make the questions, so you can't join.",
       "uitgesloten": "You're no longer in this quiz",
-      "gewonnen": "You won the last quiz. You can join again from {d}.",
+      "gewonnen": "You won the last quiz.", "vanaf": "You can join again from {d}.",
       "profiel": "Choose a username first. The other players will see it.",
       "films": { "one": "You've seen {n} film. {meer} more and you can join.", "other": "You've seen {n} films. {meer} more and you can join." }
     },
@@ -86,8 +87,8 @@
       "ingevuld": { "kop": "We've got your ticket", "regel": "Your cinema tickets will arrive in the conversation with {app}." },
       "gestuurd": { "kop": "Your tickets are ready", "regel": "You'll find them in the conversation with {app}." }
     },
-    "kop": { "week": "The week", "films": "The films", "uitleg": "How it works", "vorige": "The last quiz" },
-    "week": { "opgeven": "sign up", "tot": "until {k}", "films": "the films", "quiz": { "one": "the quiz, {n} minute", "other": "the quiz, {n} minutes" }, "top5": "the top 5" },
+    "kop": { "top5": "The top 5", "week": "The week", "films": "The questions are about these", "uitleg": "How it works", "vorige": "The last quiz" },
+    "week": { "opgeven": "sign up", "tot": "until {k}", "films": "the films", "quiz": { "one": "the quiz, {n}\u00a0minute", "other": "the quiz, {n}\u00a0minutes" }, "top5": "the top 5" },
     "uitleg": {
       "vragen": "You get {n} questions, with {s} seconds for each.",
       "punten": "A correct answer is 100 points. The faster you are, the more you get: up to 150.",
@@ -101,6 +102,7 @@
   "mee": {
     "naam": "The other players see your name, even if you're not friends.",
     "vink": "I am 18 or older and I know the rules.",
+    "lees": "Read the rules",
     "gelukt": "You're in",
     "fout": {
       "vol": "The group just filled up.",
@@ -112,7 +114,7 @@
     }
   },
   "demo": {
-    "balk": "Example. It is {w}.",
+    "balk": "Example: {w}",
     "verder": "Next moment",
     "won": "Pretend I won"
   },

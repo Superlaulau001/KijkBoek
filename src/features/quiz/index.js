@@ -29,6 +29,7 @@ import { blijf, kies, openOefenen, openSpel, sluitSpel, vraagSluiten } from './s
 import './style.css';
 import './zaal.css';
 import './pagina.css';
+import './uitslag.css';
 import './groot.css';
 
 addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');

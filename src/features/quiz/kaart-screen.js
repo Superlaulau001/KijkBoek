@@ -7,6 +7,7 @@ import { registerNaast } from '../../core/sheets.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { avatar } from '../../ui/avatar.js';
 import { posterImg } from '../../ui/poster.js';
+import { EERSTE_DEEL } from '../vrienden/delen.js';
 import { ikPersoon } from '../vrienden/ik.js';
 import { bron, quizAan } from './bron.js';
 import { klokVak, vulKlokken } from './delen.js';
@@ -39,4 +40,4 @@ export function quizKaart() {
 /* Op een laptop staat de quizpagina naast de lijst waar je haar koos, net als een groep (features/vrienden/naast.js). Aan de kaart zie je dat hij openstaat. */
 let open = false;
 function markeer() { const k = $('#v-sociaal .qkaart'); if (open) k?.setAttribute('aria-current', 'true'); else k?.removeAttribute('aria-current') }
-registerNaast(d => S.tab === 'sociaal' && S.soc !== 'act' && d.k === 'quiz', d => { const nu = d?.k === 'quiz'; if (nu !== open) { open = nu; markeer() } });
+registerNaast(d => S.tab === 'sociaal' && S.soc !== EERSTE_DEEL && d.k === 'quiz', d => { const nu = d?.k === 'quiz'; if (nu !== open) { open = nu; markeer() } });

@@ -18,7 +18,7 @@ const prijs = (stand, dagen = 7) => ({ id: 'nep', gesprek: 'quiz-fillem', stand,
  *  uitslag, 5 dicht. Wat er anders is, komt over de stand van het voorbeeld heen: {quiz, mij, prijs, …}. uur = zoveel uur eerder of later. */
 const STANDEN = {
   open: [0, false], straks: [0, false, { uur: -24 }], weinig: [0, false, { quiz: { bezet: 3 } }], eerste: [0, false, { quiz: { bezet: 0 } }], vol: [0, false, { quiz: { bezet: 250 } }], proef: [0, false, { quiz: { kaartjes: false } }],
-  'geen-naam': [0, false, { mij: { profiel: false } }], geschorst: [0, false, { mij: { geschorst: true } }], beheerder: [0, false, { mij: { beheerder: true } }], 'te-weinig': [0, false, { films: 31 }], 'te-weinig-straks': [1, false, { films: 31 }],
+  'geen-naam': [0, false, { mij: { profiel: false } }], geschorst: [0, false, { mij: { geschorst: true } }], beheerder: [0, false, { mij: { beheerder: true } }], 'won-vorige': [0, false, { weer: 0 }], 'te-weinig': [0, false, { films: 31 }], 'te-weinig-straks': [1, false, { films: 31 }],
   mee: [0, true], 'mee-alleen': [0, true, { quiz: { bezet: 1 } }], films: [1, true], acht: [1, true, { quiz: { films: [880000, 880003, 880005, 880006, 880007, 880011, 880013, 880015] } }], 'geen-films': [1, true, { quiz: { films: [] } }], niet: [1, false],
   zaal: [2, true], bezig: [2, true, { uur: .02 }], punten: [3, true, { quiz: { punten: PUNTEN } }], 'er-niet': [3, true],
   uitslag: [4, true, { quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }], 'uitslag-top5': [4, true, { quiz: { punten: { ...PUNTEN, punten: 1861 }, uitslag: uitslag(3, 143, TOP[0], mens(LANG, 1905), IK(1861), TOP[3], TOP[4]) } }],
@@ -41,7 +41,7 @@ const pasAan = (s, nu, p) => {
   const dag = 864e5, q = s.quiz, uit = { ...s, nu, quiz: p.quiz === null ? null : q && { ...q, ...p.quiz }, volgende: p.volgende || s.volgende, mij: { ...s.mij, ...p.mij } };
   if (uit.quiz && nu < uit.quiz.openOp) { uit.volgende = [{ ...uit.quiz, bezet: undefined }, ...uit.volgende]; uit.quiz = null }   // van een week die nog open moet, weet de server alleen de tijden en het genre
   if (p.prijs) uit.prijs = { ...p.prijs, tot: nu + p.prijs.dagen * dag };
-  if (p.weer) uit.mij.weerVanaf = s.volgende[p.weer]?.openOp ?? null;
+  if ('weer' in p) uit.mij.weerVanaf = s.volgende[p.weer]?.openOp ?? null;
   return uit;
 };
 /** Code voor in de pagina: de week op dit punt zetten. Zorgt ook dat het doek van de kaart een beeld heeft (Maanpost), en dat je zo veel films zag als erbij staat. */

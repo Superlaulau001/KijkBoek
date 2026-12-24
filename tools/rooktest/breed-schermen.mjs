@@ -53,7 +53,8 @@ export const SCHERMEN = [
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
   ...KAARTEN.map(n => [n === 'open' ? 'quiz-kaart' : 'quiz-kaart-' + n, quizOp(n, '')]), ...QUIZSTANDEN.map(n => ['quiz-' + n, quizOp(n)]),
-  ['quiz-vink', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`],
+  ['quiz-vink', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700)`], ['quiz-vink-eerst', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('[data-act="quizMeeJa"]');await w(500)`],
+  ['quiz-vink-aan', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('#q-akkoord');await w(500)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`],
   // vensters en kleinere schermen
   ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
   ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],
