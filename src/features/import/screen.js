@@ -7,7 +7,7 @@ import { openSheet } from '../../core/sheets.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from './goud.js';
 
-/** Wat je voor het importeren krijgt (docs/plan-quiz.md: dat moet je zien voordat je begint), en of een oud bestand ook telt. Heb je de stoel al, dan staat er niets. */
+/** Wat je voor het importeren krijgt: dat moet je zien voordat je begint (docs/plan-quiz.md). En of een oud bestand ook telt. Heb je de stoel al: niets. */
 const goudRegel = g => (g ? `<p class="small"><b class="goudzin">${t('import.goud', { n: GOUD_MIN })}</b>${g === 'eerder' ? ' ' + t('import.goudEerder') : ''}</p>` : '');
 /** Eerst wat je moet doen, dan wat er met je films gebeurt. */
 const uitleg = (stijl = '') => `<p class="small"${stijl}>${t('import.uitleg')}</p><p class="small">${t('import.erin', { app: APP_NAME })}</p>`;

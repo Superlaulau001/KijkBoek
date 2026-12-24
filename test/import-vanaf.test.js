@@ -97,7 +97,8 @@ test('tijdens het importeren komen er filmgegevens binnen: het venster blijft st
 test('op pauze, venster dicht, en dan weer op de knop: de pauze staat er, en hij maakt het af', async () => {
   dispatch('lbStart'); storing = true; bestand(dagboek(52, 4)); await tot(() => staat('import.pauzeTitel')); V.sluit(); assert.deepEqual(rij(), ['quizpagina']);
   dispatch('lbStart'); assert.deepEqual(rij(), ['quizpagina', 'lb']); assert.ok(staat('import.pauzeTitel')); storing = false;
-  dispatch('lbverder'); dispatch('lbverder'); await tot(() => staat('import.klaarTitel')); assert.ok(staat('import.goudGelukt')); assert.equal(store.films.all().length, 52);
+  dispatch('lbverder'); assert.ok(staat('import.openLaten'), 'de voortgang, en niet meer de pauze'); dispatch('lbverder');
+  await tot(() => staat('import.klaarTitel')); assert.ok(staat('import.goudGelukt')); assert.equal(store.films.all().length, 52);
 });
 
 test('te weinig voor een stoel: het getal is dat van de herkende films, niet van alle films in het bestand', async () => {
