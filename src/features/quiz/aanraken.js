@@ -1,11 +1,12 @@
 // Een antwoord aanraken. De app telt hier zelf wat elke vinger doet, en wacht niet op de klik van de browser. Een iPhone maakt namelijk van twee vingers tegelijk
 // één klik, precies ertussenin: dan lag er een antwoord vast dat niemand aanraakte. Van een halve seconde drukken maakt hij geen klik, en je allereerste klik
-// komt soms pas na een seconde. Hier telt een antwoord zodra een vinger (of de muis) die erop neerkwam, er ook weer loslaat.
+// komt soms pas na een paar seconden. Hier telt een antwoord zodra een vinger (of de muis) die erop neerkwam, er ook weer loslaat.
 
 /** Zoveel pixels verschuift een vinger vanzelf. Verder, en niet meer op dezelfde rij: dan bedacht je je. */
 const SPELING = 20;
-/** Zo lang (ms) na het loslaten hoort een klik nog bij die vinger. */
-const KLIK = 2000;
+/** Zo lang (ms) na het loslaten hoort een klik nog bij die vinger. Ruim: op een drukke iPhone-simulator kwam hij pas na 2,7 seconden. Tikte je net voor de volgende
+ *  vraag al op een rij, dan zou die klik hem alsnog beantwoorden. */
+const KLIK = 5000;
 const rijVan = el => el?.closest('.qantw');
 
 /**
