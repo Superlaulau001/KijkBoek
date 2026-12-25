@@ -31,6 +31,8 @@ export function doekVan(s, beeld) {
 const OPEN = new Set(['film', 'zwart', 'punten']);
 /** Het gordijn bij wat er op het doek staat: 'klok', 'open' of 'dicht' (gordijn.js). */
 export const gordijnBij = doek => (doek === 'klok' ? 'klok' : OPEN.has(doek) ? 'open' : 'dicht');
+/** De regel onderaan het doek, terwijl de vraag nog open staat. */
+export const hapertTekst = (doek, s) => (doek === 'klok' && s.storing ? t('quiz.spel.storing') : '');
 /** De zin op het dichte gordijn, of '' als er niets te zeggen valt. o = {week, nu} (spelen.js) */
 export function zinVan(doek, s, o) {
   if (doek === 'stop') return t('quiz.spel.stop.' + s.stop, { w: o.week ? wanneer(o.week.startOp, o.nu) : '' });
@@ -54,7 +56,7 @@ export const naamVan = (s, nr) => [`${nr}. ${s.antwoorden?.[nr - 1] ?? ''}`, s.k
 /** Wat VoiceOver uit zichzelf zegt, één keer per verandering. Een nieuwe vraag leest hij al voor, en de tijd noemt hij niet: dan hoor je de vraag niet meer. */
 export function meldingVan(doek, s, o) {
   if (doek === 'punten') { const e = gehaald(s, o), goed = t('quiz.spel.goedVan', { n: e.goed, van: e.van }); return o.oefenen ? goed : `${puntenTekst(e.punten)}. ${goed}` }
-  const zin = zinVan(doek, s, o), u = s.uitkomst;
+  const zin = zinVan(doek, s, o) || hapertTekst(doek, s), u = s.uitkomst;
   if (!u || u.geschrapt || s.stop) return zin;
   const goed = isGoed(s) ? t('quiz.spel.meld.goed', { n: u.punten }) : t(s.keuze ? 'quiz.spel.meld.fout' : 'quiz.spel.meld.was', { a: goedeAntwoord(s) });
   return doek === 'mislukt' ? `${zin} ${goed}` : goed;

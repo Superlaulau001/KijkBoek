@@ -8,7 +8,7 @@ await import('../src/features/quiz/index.js');
 const { dichtBij, gordijnNaar } = await import('../src/features/quiz/gordijn.js');
 const { doekVan, gordijnBij, meldingVan, naamVan, soortVan, staatVast } = await import('../src/features/quiz/spel-stand.js');
 const { ervoor, inZaal, opFilm } = await import('../src/features/quiz/spel-doek.js');
-const { schil } = await import('../src/features/quiz/spel-screen.js');
+const { kop, schil } = await import('../src/features/quiz/spel-screen.js');
 const { setSetting } = await import('../src/core/settings.js');
 
 const LEEG = { deel: 'vraag', nr: 7, aantal: 15, totaal: 715, aantalGoed: 6, stop: null, vraag: 'Welke film?', antwoorden: ['Post voor de maan', 'De ring', 'Radio Nacht', 'Perron'], keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false };
@@ -63,7 +63,14 @@ test('VoiceOver: de uitkomst in één zin, en tijdens een vraag geen woord over 
   assert.equal(zegt(om({ keuze: 1, uitkomst: GOED }), true), 'Goed, 128 punten erbij.'); assert.equal(zegt(om({ keuze: 3, uitkomst: FOUT })), 'Fout. Goed was Post voor de maan.'); assert.equal(zegt(om({ uitkomst: FOUT })), 'Goed was Post voor de maan.');
   assert.equal(zegt(om({ keuze: 3, uitkomst: { ...FOUT, geschrapt: true } })), 'Deze vraag telt voor niemand mee.'); assert.equal(zegt(st({ weg: true })), 'Je was even weg. Deze vraag telt niet.');
   assert.equal(zegt(om({ mislukt: 'offline', uitkomst: FOUT })), 'Je antwoord kwam niet op tijd aan. Goed was Post voor de maan.');
+  for (const s of [st({ storing: true }), st({ storing: true, keuze: 2 }), om({ storing: true })]) assert.equal(zegt(s), 'Het internet hapert. We proberen het opnieuw.', 'wat er in beeld staat, zegt hij ook');
   assert.equal(zegt(st({ deel: 'na', totaal: 1486, aantalGoed: 12 })), '1.486 punten. 12 van de 15 vragen goed'); assert.equal(zegt(st({ deel: 'na', aantalGoed: 2 }), false, { oefenen: true, quiz: { aantal: 3 } }), '2 van de 3 vragen goed');
+});
+
+test('naast het kruisje: welke vraag het is, en na de uitkomst wanneer de volgende komt. Oefenen belooft geen punten', () => {
+  const uit = { keuze: 1, uitkomst: GOED }; assert.equal(kop(st()), 'Vraag 7 van 15'); assert.equal(kop(om({ keuze: 1 })), 'Vraag 7 van 15', 'de uitkomst is er nog niet');
+  for (const s of [om(uit), om({ storing: true })]) assert.match(kop(s), /^Vraag 8 begint over <b data-spel="volgende"><\/b>$/); assert.equal(kop(st({ storing: true })), 'Vraag 7 van 15', 'hapert het, dan is het nog steeds deze vraag');
+  assert.equal(kop(om({ ...uit, nr: 15 })), 'Je punten komen zo.'); assert.equal(kop(om({ ...uit, nr: 3, aantal: 3 }), true), 'Vraag 3 van 3'); assert.match(kop(om({ ...uit, nr: 2, aantal: 3 }), true), /^Vraag 3 begint over/);
 });
 
 test('op de film staan alleen je punten. Zonder beeld staat bij een fout het goede antwoord op het doek', () => {
@@ -87,7 +94,7 @@ test('klaar: de punten van de server tellen, en tot die er zijn wat je onderweg 
   assert.match(inZaal(s, o()), /Morgen om \d\d\.00 staat de top 5 in de groep\.[\s\S]*data-act="quizChat"/); assert.doesNotMatch(inZaal(s, o()), /quizSluit/, 'één knop: het kruisje staat er al');
   setSetting('taal', 'en'); assert.match(inZaal(s, o()), /<p>The top 5 will be in the group tomorrow at/, 'in het Engels staat de dag midden in de zin'); setSetting('taal', 'nl');
   const oefen = o({ oefenen: true, quiz: { aantal: 3 } }); assert.match(ervoor('punten', st({ deel: 'na', aantalGoed: 2 }), oefen), /2 van de 3 vragen goed/); assert.doesNotMatch(ervoor('punten', s, oefen), /punten<\/h2>/, 'oefenen telt niet');
-  assert.match(inZaal(s, oefen), /Dit telde niet mee[\s\S]*quizOefen[\s\S]*quizSluit/); assert.doesNotMatch(inZaal(s, oefen), /quizChat/);
+  assert.match(inZaal(s, oefen), /Dit.telde niet mee[\s\S]*quizOefen[\s\S]*quizSluit/); assert.doesNotMatch(inZaal(s, oefen), /quizChat/);
 });
 test('gestopt: de reden schreef een mens, dus door het woordfilter en nooit als html', () => {
   const h = inZaal(st({ stop: 'uitgesloten' }), o({ week: { uitgesloten: 'Je bent een klootzak <img src=x>' } }));

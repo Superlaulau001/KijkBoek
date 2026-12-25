@@ -9,7 +9,7 @@ import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
 import { ikPersoon } from '../vrienden/ik.js';
 import { ervoor, inZaal, opFilm } from './spel-doek.js';
-import { doekVan, isGoed, meldingVan, naamVan, soortVan, staatVast } from './spel-stand.js';
+import { doekVan, hapertTekst, isGoed, meldingVan, naamVan, soortVan, staatVast } from './spel-stand.js';
 
 const ANTWOORD = nr => `<button class="qantw" data-quiz-kies="${nr}"><kbd aria-hidden="true">${nr}</kbd><span></span><i class="qteken"></i><i class="qwie"></i></button>`;
 /** De hele laag, leeg. Op het doek van achter naar voren: het licht, de film, het gordijn (de twee helften van .qgordijn), en wat ervoor hangt. */
@@ -19,10 +19,11 @@ export const schil = () => `<div class="qbinnen">
   <div class="qvak"><div class="qzaalvak"></div><div class="qspeelvak"><div class="qvraag" aria-live="assertive"></div><div class="qantwoorden">${[1, 2, 3, 4].map(ANTWOORD).join('')}</div><div class="qweg" role="alertdialog" aria-labelledby="q-weg"></div></div></div>
 </div><div class="qbeelden" aria-hidden="true"></div><p class="vo" aria-live="polite"></p>`;
 
-/** De regel naast het kruisje. Is de uitkomst er, of komt hij niet, dan telt hij af naar de volgende vraag. */
-function kop(s) {
-  if (s.deel === 'vraag' || !(s.uitkomst || s.storing)) return t('quiz.spel.nr', { nr: s.nr, n: s.aantal });
-  return s.nr < s.aantal ? t('quiz.spel.volgende', { nr: s.nr + 1, s: '<b data-spel="volgende"></b>' }) : t('quiz.spel.laatste');
+/** De regel naast het kruisje. Is de uitkomst er, of komt hij niet, dan telt hij af naar de volgende vraag. Na de laatste komen je punten; oefenen levert er geen op. */
+export function kop(s, oefenen) {
+  const klaar = s.deel !== 'vraag' && (s.uitkomst || s.storing);
+  if (klaar && s.nr < s.aantal) return t('quiz.spel.volgende', { nr: s.nr + 1, s: '<b data-spel="volgende"></b>' });
+  return klaar && !oefenen ? t('quiz.spel.laatste') : t('quiz.spel.nr', { nr: s.nr, n: s.aantal });
 }
 /** Zoveel tekens passen er in de grote letter op vier regels. Daarboven is hij kleiner. */
 const LANG = 70;
@@ -48,10 +49,10 @@ function antwoord(b, s, nr) {
 export function werkBij(el, s, o) {
   const vak = k => el.querySelector(k), doek = doekVan(s, !!o.beeld), speelt = !s.stop && (s.deel === 'vraag' || s.deel === 'uitkomst');
   Object.assign(el.dataset, { deel: s.stop ? 'stop' : s.deel, doek, vak: speelt ? 'vraag' : 'zaal' });
-  zetHtml(vak('.qnr'), speelt ? kop(s) : '');
+  zetHtml(vak('.qnr'), speelt ? kop(s, o.oefenen) : '');
   if (doek === 'film' || doek === 'zwart') { vak('.qfilm').className = `qfilm ${doek}${isGoed(s) ? '' : ' donker'}`; zetHtml(vak('.qfilm'), opFilm(s, o)) }   // daarna dooft hij, met alles wat erop staat
   zetHtml(vak('.qervoor'), ervoor(doek, s, o));
-  zetTekst(vak('.qhapert'), doek === 'klok' && s.storing ? t('quiz.spel.storing') : '');
+  zetTekst(vak('.qhapert'), hapertTekst(doek, s));
   zetTekst(vak('p.vo'), meldingVan(doek, s, o));
   if (!speelt) { zetHtml(vak('.qzaalvak'), inZaal(s, o)); return doek }
   const antwoorden = vak('.qantwoorden');
