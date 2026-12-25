@@ -139,7 +139,7 @@ Gebouwd op 24 en 25 december 2026, en op de Mac van begin tot eind getest. Nog n
 | **De quizpagina en de kaart bij Groepen**: opgeven met het vinkje, de films van de week, de spelregels, je punten en de uitslag met de top 5 | `features/quiz` (`pagina.js`, `kaart-screen.js`, `meedoen.js`), `flags.quiz` uit | 🟡 |
 | **Het spel**: 15 vragen op de klok van de server. Het rode gordijn is de klok en gaat open op de film. Vooraf kun je oefenen met drie vragen | `features/quiz` (`spelen.js`, `spel.js`, `klok.js`), `core/serverklok.js`, `core/wakker.js` | 🟡 |
 | **De server**: weken klaarzetten, opgeven, vragen op tijd, punten, uitslag, nakijken, opruimen | migratie 37 t/m 41, `supabase/tests/`, `core/gedeeld/quiz.js` | 🟡 Op geen enkel project |
-| **Herinneringen**: vier meldingen per week, die je telefoon zelf inplant, en de quiz in je agenda | `features/quiz/herinner.js`, `agenda.js`, `core/wekker.js` | 🟡 Meldingen pas met het pakket `@capacitor/local-notifications` (nog niet geïnstalleerd) |
+| **Herinneringen**: vier meldingen per week, die je iPhone zelf inplant. Op de website zet je de quiz in je agenda | `features/quiz/herinner.js`, `agenda.js`, `core/wekker.js` | 🟡 Meldingen pas met het pakket `@capacitor/local-notifications` (nog niet geïnstalleerd) |
 | **De quizgroep en het gesprek met Fillem**: de chat gaat open na de quiz en dicht op donderdag | `features/chat`, migratie 39 | 🟡 |
 | **Het invulkaartje en de bioscoopkaartjes** van de winnaar | `features/quizprijs`, migratie 40 | 🟡 |
 | **Het beheerscherm**: films, vragen plakken, nakijken, uitsluiten, verzetten en de kaartjes sturen | `features/quizbeheer`, `core/gedeeld/quizbeheer.js`, `flags.quizBeheer` uit; vragen maken: [quizvragen-maken.md](quizvragen-maken.md) | 🟡 |
