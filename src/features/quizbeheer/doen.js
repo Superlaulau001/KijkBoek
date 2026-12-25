@@ -8,7 +8,7 @@ import { feedback } from '../../core/feedback/index.js';
 import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { laad, laadWeek, nu, verander, volgendMoment, weekVan } from './logic.js';
-import { foutTekst } from './woorden.js';
+import { foutTekst, tk } from './woorden.js';
 import { isBovenaan, laatZien, opPlek } from './plek.js';
 
 const MIJN = ['quizBeheer', 'quizWeek', 'qbFilms', 'qbVragen', 'qbPlak', 'qbVraag', 'qbTijd', 'qbSpelers', 'qbSpeler', 'qbNakijk'];
@@ -42,6 +42,12 @@ export function wek() {
 export async function ververs() {
   const id = topS()?.id; if (!hier()) return;
   await Promise.all([laad(), ...(id ? [laadWeek(id)] : [])]); herteken(); wek();
+}
+
+/** Op het klembord staan gewone spaties, ook waar het scherm een regel bij elkaar houdt ('30 januari'): die vindt elke website. → lukte het? */
+export async function kopieer(tekst) {
+  const gelukt = await Promise.resolve().then(() => navigator.clipboard.writeText(tekst.replace(/\u00a0/g, ' '))).then(() => true, () => false);
+  feedback(gelukt ? 'gelukt' : 'fout'); toast(gelukt ? tk('gekopieerd') : foutTekst('geen-kopie')); return gelukt;
 }
 
 // ---------- een knop die het twee keer vraagt ----------

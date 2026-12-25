@@ -11,24 +11,34 @@ const ONZICHTBAAR = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 /** Tekst zoals de server hem bewaart: alle witruimte één spatie, en niets wat je niet ziet (dat komt mee bij plakken, en de server weigert het). */
 export const net = s => String(s ?? '').normalize('NFC').replace(ONZICHTBAAR, '').replace(/[\s\u0085\p{Cc}]+/gu, ' ').trim();
 
-/** film = de titel zoals hij in de tekst stond, zolang we niet weten welke film dat is (filmId). goed: 1–4, of 0 als dat niet duidelijk was. */
-export const legeVraag = () => ({ vraag: '', antwoorden: ['', '', '', ''], goed: 1, filmId: null, film: '', bron: '', niveau: null });
+/** film = de titel zoals hij in de tekst stond, zolang we niet weten welke film dat is (filmId). goed: 1–4, of 0 zolang niemand zei welk antwoord het is. */
+export const legeVraag = () => ({ vraag: '', antwoorden: ['', '', '', ''], goed: 0, filmId: null, film: '', bron: '', niveau: null });
 export const isLeeg = v => !v || !(v.vraag || v.antwoorden.some(Boolean) || v.bron || v.film || v.filmId || v.niveau);
 const klein = s => s.toLocaleLowerCase('nl');
 
 /** Wat er aan een vraag niet klopt. Leeg = hij kan naar de server. */
 export function fouten(v) {
-  const uit = [], { vraag, antwoorden: a } = v;
+  const uit = [], { vraag, antwoorden: a } = v, leeg = LETTERS.filter((_, i) => !a[i]);
   if (!vraag) uit.push({ wat: 'vraagLeeg' }); else if (lengte(vraag) > MAX.vraag) uit.push({ wat: 'vraagLang', n: lengte(vraag), max: MAX.vraag });
+  if (leeg.length) uit.push({ wat: 'antwoordLeeg', letters: leeg });
   a.forEach((x, i) => {
     const letter = LETTERS[i], als = x ? a.findIndex(y => klein(y) === klein(x)) : i;
-    if (!x) uit.push({ wat: 'antwoordLeeg', letter });
-    else if (lengte(x) > MAX.antwoord) uit.push({ wat: 'antwoordLang', letter, n: lengte(x), max: MAX.antwoord });
+    if (lengte(x) > MAX.antwoord) uit.push({ wat: 'antwoordLang', letter, n: lengte(x), max: MAX.antwoord });
     if (als < i) uit.push({ wat: 'antwoordDubbel', a: LETTERS[als], b: letter });
   });
-  if (!v.goed) uit.push({ wat: 'goedOnbekend' });
+  if (!v.goed && leeg.length < a.length) uit.push({ wat: 'goedOnbekend' });
   if (lengte(v.bron) > MAX.bron) uit.push({ wat: 'bronLang', n: lengte(v.bron), max: MAX.bron });
   return uit;
+}
+
+/**
+ * Wat het formulier daarvan zegt terwijl je nog bezig bent. Een veld waar je nog niet aan toe was zie je zo: daar hoort geen rode regel bij. Sloeg je er een
+ * over, dan wel. En hoeveel tekens er te veel zijn, staat al bij het veld zelf. De lijst met alle vragen zegt wel alles.
+ */
+export function bijTypen(v) {
+  const a = v.antwoorden, overgeslagen = l => a.slice(LETTERS.indexOf(l)).some(Boolean);
+  const mag = { vraagLeeg: a.some(Boolean), goedOnbekend: a.every(Boolean), vraagLang: false, antwoordLang: false };
+  return fouten(v).map(f => (f.letters ? { ...f, letters: f.letters.filter(overgeslagen) } : f)).filter(f => (mag[f.wat] ?? true) && f.letters?.length !== 0);
 }
 
 // Elke speler ziet een eigen volgorde: 'de bovenstaande' en 'A en B' slaan dan nergens op.

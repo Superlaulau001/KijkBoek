@@ -19,7 +19,8 @@ export function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el
 export const laatGroeien = () => paneel.querySelectorAll('textarea[data-groei]').forEach(groei);
 
 // ---------- opnieuw tekenen ----------
-const VELD = 'textarea, input:not([type="checkbox"], [type="file"])', KNOP = 'button, a[href], select, textarea, input', MERK = 'h2, .qbrij, button, textarea, [data-merk]';
+const VELD = 'textarea, input:not([type="checkbox"], [type="file"])', KNOP = 'button, a[href], select, textarea, input';
+const MERK = 'h2, .qbrij, button, textarea, [data-merk]';
 /** Waaraan je een stuk van het scherm herkent als het opnieuw getekend is: wat erbij hoort (data-…), en anders wat er staat. */
 const merk = e => [e.tagName, e.id, ...Object.entries(e.dataset).flat(), e.id || Object.keys(e.dataset).length ? '' : e.textContent.slice(0, 60)].join('|');
 const knoppen = () => [...paneel.querySelectorAll(KNOP)].filter(e => e.getClientRects().length);

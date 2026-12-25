@@ -1,5 +1,5 @@
 // Meer proeven van quizbeheer.mjs, na de quiz: nakijken, uitsluiten, en alles rond de kaartjes van de winnaar.
-import { DICHT, TERUG, VORIG, act, boven, even, midden, nummer, tel, tik, vul, weg, wegen, zeker, zie, zieAct } from './quizbeheer-proeven.mjs';
+import { DICHT, KLEMBORD, TERUG, VORIG, act, boven, even, midden, nummer, tel, tik, vul, weg, wegen, zeker, zie, zieAct } from './quizbeheer-proeven.mjs';
 import { filmNr, quizWereld } from './quizbeheer-wereld.mjs';
 
 /** Een verzonnen kaartje als png: → een Blob in b. n = het hoeveelste. */
@@ -46,8 +46,7 @@ export function maakPrijs({ kijk, gelijk, taal }) {
   }
   proef('Prijs: de winnaar koos, kaartjes kiezen en sturen', () => quizWereld('2027-01-15', '10:00', { vorige: 'ingevuld' }), async o => {
     const { A } = o, s = o.wereld.makers, klembord = () => A.ev('return window.klembord'); await vorigeWeek(o); await kijk(o, 'prijs-ingevuld', { heel: true });
-    await A.ev("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.klembord=t}}})");
-    await A.ev(tik('[data-qb-kopie="film"]') + even(300));
+    await A.ev(KLEMBORD + tik('[data-qb-kopie="film"]') + even(300));
     gelijk('gekopieerd', await klembord(), 'Maanpost'); await kijk(o, 'prijs-gekopieerd');
     await A.ev(act('qbKopieAlles') + even(100)); gelijk('alles gekopieerd', await klembord(), KEUS[taal]);
     await A.ev(kiesBeelden(2) + midden('.qbbeelden') + even(300)); await kijk(o, 'prijs-gekozen'); await A.ev(act('qbStuurBeelden') + even(200));

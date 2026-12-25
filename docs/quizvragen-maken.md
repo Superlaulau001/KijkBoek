@@ -5,17 +5,17 @@ Voor Laurens en voor Claude. Elke week heeft de filmquiz 15 vragen nodig, over d
 ## Zo gaat het elke week
 
 1. Kies in de app de 5 tot 8 films: films in het genre die veel mensen kennen. Dat moet vóór maandag 12.00.
-2. Vraag Claude om de vragen. Typ de titels van de films er zelf bij:
+2. Open in de app de vragen van die week en tik op 'Plak 15 vragen', en daar op 'Kopieer de opdracht'. Plak die in een gesprek met Claude en typ de titels van de films er zelf bij. De opdracht is deze pagina in het kort.
+
+   Werk je in Claude Code, dan kan het ook zo:
 
    ```
    Lees docs/quizvragen-maken.md en maak de 15 vragen voor de filmquiz.
    Genre: horror
    Films: The Shining, Alien, Psycho, …
    ```
-
-   Doe je dat in een gewone chat, plak daar dan eerst deze hele pagina in.
 3. Kijk elke vraag na (zie [Nakijken](#nakijken-doet-laurens)). Claude kan zich vergissen.
-4. Kopieer het antwoord en plak het in de app, bij 'Plak 15 vragen'. Je ziet eerst wat de app ervan maakt, en pas daarna bewaar je het.
+4. Kopieer het antwoord en plak het in de app, weer bij 'Plak 15 vragen'. Je ziet eerst wat de app ervan maakt, en pas daarna bewaar je het.
 
 De vragen moeten er woensdag om 19.00 staan, een uur vóór de quiz. Zijn het er dan geen 15, dan gaat de quiz niet door.
 
@@ -62,9 +62,9 @@ Niveau: moeilijk
 
 Verdwijnen onderweg de lege regels, of komen er streepjes, sterretjes of rare aanhalingstekens bij, dan begrijpt de app het nog steeds. Wat hij niet begrijpt, laat hij zien onder 'Niet gebruikt'. Klopt er iets niet, dan zegt hij bij welke vraag.
 
-Is er later één vraag niet goed? Plak dan alleen de nieuwe, met zijn nummer erbij: 'Vraag 7: …' komt in de plaats van vraag 7. Een vraag aanpassen kan ook gewoon in de app.
+Is er later één vraag niet goed? Plak dan alleen de nieuwe, met zijn nummer erbij: 'Vraag 7: …' komt in de plaats van vraag 7. Een vraag aanpassen kan ook gewoon in de app. Tik daar zelf op de letter van het goede antwoord: typ je een vraag in de app, dan kiest hij niets voor je.
 
-Moest je de quiz verzetten toen hij al begonnen was? Dan zagen de spelers de eerste vragen al, en zegt de app hoeveel nieuwe er nodig zijn. Zijn dat er bijvoorbeeld 6, laat dan alleen vraag 1 tot en met 6 opnieuw maken, over iets anders, en plak die. De andere blijven staan.
+Moest je de quiz verzetten toen hij al begonnen was? Dan zagen de spelers de eerste vragen al, en zegt de app hoeveel nieuwe er nodig zijn. Zijn dat er bijvoorbeeld 6, dan blijven de andere 9 staan. 'Kopieer de opdracht' vraagt dan vanzelf alleen om de nummers die leeg zijn. Zeg er zelf bij waar de oude over gingen, zodat Claude iets anders vraagt.
 
 **Voor Claude:** geef alle 15 vragen in één codeblok, zodat Laurens ze in één keer kan kopiëren. Zet wat je verder nog wilt zeggen erbuiten, vooral over welke vragen je twijfelt.
 

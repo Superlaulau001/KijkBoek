@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, houdVast, internet, klokOp, loop, open, registerSheet, rust, schoon, staat, staatNiet,
+  F, L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, houdVast, internet, klokOp, loop, melding, open, registerSheet, rust, schoon, staat, staatNiet,
   tekst, tikOp, topS, typ, vijftien
 } from './hulp/quizbeheerscherm.js';
 
@@ -68,15 +68,30 @@ test('plakken: wat er rare vormen heeft, te veel is of ontbreekt', async () => {
   assert.doesNotMatch(beeld(), /<img src=x|<b>dik/, 'wat er geplakt wordt is tekst, nooit opmaak');
 });
 
+test('nog geen vragen: de opdracht om ze te laten maken kopieer je hier, zonder titels van TMDB', async () => {
+  const klembord = [], kan = writeText => Object.defineProperty(navigator, 'clipboard', { value: writeText && { writeText }, configurable: true });
+  await zet('2027-01-18', '10:00', { vragen: [] }); await open('qbPlak', { id: w.id }); staat('Plak 15 vragen', 'Geef Claude deze opdracht, en typ de films er zelf bij.');
+  kan(async x => { klembord.push(x) }); await druk('qbOpdracht'); assert.match(melding(), /Gekopieerd/); assert.match(klembord[0], /^Maak 15 vragen .*\nGenre: horror\nFilms: \(typ hier/);
+  assert.doesNotMatch(klembord[0], /Maanpost|De goudvis zwijgt|Kelder zeven/, 'de films van deze week gaan er niet in'); staatNiet('Maak 15 vragen');
+  for (const mag of [async () => { throw new Error('mag niet') }, null]) {   // op de testserver heeft een telefoon geen klembord
+    kan(mag); await open('qbPlak', { id: w.id }); await druk('qbOpdracht'); assert.match(melding(), /Kopiëren lukt hier niet/);
+    assert.match(el('#qb-gelezen').innerHTML, /<textarea[^>]* readonly[^>]*>Maak 15 vragen/, 'dan staat hij er om zelf te selecteren');
+  }
+  await zet('2027-01-18', '10:00', { vragen: vijftien().slice(0, 13) }); await open('qbPlak', { id: w.id }); staat('Plak vragen'); staatNiet('Plak 15 vragen');
+  kan(async x => { klembord.push(x) }); await druk('qbOpdracht'); assert.match(klembord[1], /^Maak 2 nieuwe vragen .* met de nummers 14 en 15\./);
+});
+
 // ---------- vragen ----------
 test('een vraag bewerken: tellers, wat er mist, welk antwoord goed is, en vanzelf bewaard', async () => {
   await zet('2027-01-18', '10:00', { vragen: vijftien().slice(0, 3) }); await open('qbVraag', { id: w.id, i: 3 });
   const vul = (veld, value) => typ('input', { dataset: { veld }, value });
   await vul('vraag', 'Hoe heet de hond?'); assert.equal(tekst(el('#qb-staat').innerHTML), 'Deze vraag klopt nog niet. Hij staat alleen op dit toestel.');
-  assert.match(el('#qb-m-antwoord').innerHTML, /Antwoord A is leeg/);
+  const onder = () => tekst(el('#qb-m-antwoord').innerHTML); assert.equal(onder(), '', 'je bent nog niet aan de antwoorden toe');
+  await vul('a1', 'Max'); assert.match(onder(), /Antwoord A is leeg/, 'die sloeg je over');
   for (const [i, a] of ['Rex', 'Max', 'Bobbie', 'x'.repeat(43)].entries()) await vul('a' + i, a); assert.equal(el('#qb-n-a3').textContent, '3 te veel');
-  await vul('a3', 'Lassie'); assert.equal(el('#qb-n-a3').textContent, '');
-  await tikOp('qbGoed', 3); await tikOp('qbNiveau', 'moeilijk'); await typ('change', { id: 'qb-film', value: '104' });
+  await vul('a3', 'Lassie'); assert.equal(el('#qb-n-a3').textContent, ''); assert.match(onder(), /Welk antwoord is het goede\?/, 'dat raden we niet');
+  await loop(2100); await rust(); assert.equal(w.vragen.length, 3, 'en zo gaat hij niet naar de server');
+  await tikOp('qbGoed', 3); assert.equal(onder(), ''); await tikOp('qbNiveau', 'moeilijk'); await typ('change', { id: 'qb-film', value: '104' });
   await vul('bron', 'https://voorbeeld.example/hond');
   await loop(2100); await rust(); assert.deepEqual({ ...w.vragen[3], nr: 0 }, {
     nr: 0, vraag: 'Hoe heet de hond?', antwoorden: ['Rex', 'Max', 'Bobbie', 'Lassie'], goed: 3, film_id: 104, bron: 'https://voorbeeld.example/hond',
@@ -84,6 +99,17 @@ test('een vraag bewerken: tellers, wat er mist, welk antwoord goed is, en vanzel
   });
   assert.equal(el('#qb-staat').innerHTML, 'Bewaard.'); await tikOp('qbNaar', 4); assert.deepEqual([topS().k, topS().i], ['qbVraag', 4]);
   await tikOp('qbNaar', 15); assert.equal(topS().i, 4, 'verder dan 15 gaat het niet');
+});
+
+test('Enter gaat van de vraag naar de antwoorden, en een veld groeit mee met wat erin staat', async () => {
+  await zet('2027-01-18', '10:00'); await open('qbVraag', { id: w.id, i: 0 }); const waar = [];
+  for (const id of ['qb-a0', 'qb-a1', 'qb-a2', 'qb-a3']) Object.assign(el('#' + id), { value: 'tekst', focus: () => waar.push(id), setSelectionRange: (a, b) => waar.push(a + b) });
+  const enter = async (id, meer = {}) => { let weg = false; await typ('keydown', { id, blur: () => waar.push('dicht') }, { key: 'Enter', preventDefault() { weg = true }, ...meer }); return weg };
+  for (const id of ['qb-vraag', 'qb-a0', 'qb-a2', 'qb-a3', 'qb-bron']) assert.equal(await enter(id), true, id);
+  assert.deepEqual(waar, ['qb-a0', 10, 'qb-a1', 10, 'qb-a3', 10, 'dicht', 'dicht']);
+  assert.deepEqual([await enter('qb-film'), await enter('qb-a0', { isComposing: true })], [false, false]);
+  assert.equal((await typ('input', { dataset: { veld: 'a0', groei: '' }, value: 'lang', scrollHeight: 96 })).style.height, '96px');
+  assert.equal((beeld().match(/<textarea[^>]* data-groei/g) || []).length, 5, 'de vraag en vier antwoorden');
 });
 
 test('zonder internet: het staat er eerlijk, en zodra er weer internet is gaat het vanzelf', async () => {
@@ -123,16 +149,42 @@ test('op een ander toestel veranderd: kiezen welke blijft, in beide richtingen',
     schoon(); await zet('2027-01-18', '10:00'); await open('qbVraag', { id: w.id, i: 0 }); w.vragen[0].vraag = 'Van de laptop?';
     await typ('input', { dataset: { veld: 'vraag' }, value: 'Van hier?' }); await loop(2100); await rust();
     assert.equal(w.vragen[0].vraag, 'Van de laptop?', 'er gaat niets stil verloren'); await open('qbVragen', { id: w.id });
-    staat('Welke vragen wil je houden?', 'Wat je niet kiest, gaat weg.'); staatNiet('Opnieuw');
+    staat('Welke vraag wil je houden?', 'Wat je niet kiest, gaat weg.', 'Van hier? goed 1 Op het andere toestel: Van de laptop? goed 1'); staatNiet('Opnieuw', 'Voorbeeldvraag 2?');
     await drukZeker(knop); await rust(); assert.equal(w.vragen[0].vraag, moet);
-    assert.equal(V.vraagOp(w.id, 0).vraag, moet); staatNiet('Welke vragen wil je houden?');
+    assert.equal(V.vraagOp(w.id, 0).vraag, moet); staatNiet('wil je houden?'); staat('Voorbeeldvraag 2?');
   }
+});
+
+test('op een ander toestel veranderd: alleen de vragen die verschillen, met wat er daar staat', async () => {
+  await zet('2027-01-18', '10:00', { vragen: vijftien().slice(0, 14) }); await open('qbVraag', { id: w.id, i: 0 });
+  const [vier, zeven] = [w.vragen[3], w.vragen[6]]; vier.antwoorden = vier.antwoorden.with(2, '<i>anders</i>'); Object.assign(vier, { bron: '', niveau: 'moeilijk' });
+  Object.assign(zeven, { goed: 2, film_id: 103 });
+  w.vragen.push({ ...vijftien()[14], vraag: 'Pas op de laptop gemaakt?' });
+  await typ('input', { dataset: { veld: 'vraag' }, value: 'Van hier?' }); await loop(2100); await open('qbVragen', { id: w.id });
+  staat('Welke vragen wil je houden? 4 vragen zijn op een ander toestel anders.', 'Op het andere toestel: Voorbeeldvraag 1? goed 1',
+    'Voorbeeldvraag 4? goed 4 Op het andere toestel: C: &lt;i&gt;anders&lt;/i&gt;, moeilijk, geen bron',
+    'Voorbeeldvraag 7? goed 7 Op het andere toestel: Antwoord B is het goede, Kelder zeven', '15 Nog leeg Op het andere toestel: Pas op de laptop gemaakt? goed 15');
+  staatNiet('Voorbeeldvraag 2?', 'Voorbeeldvraag 5?'); await drukZeker('qbHoud'); await rust(); assert.equal(w.vragen.length, 14); staat('Nog 1 vraag', 'Voorbeeldvraag 2?');
+  await tikOp('qbVraag', w.id + '/0'); w.vragen.pop(); await typ('input', { dataset: { veld: 'bron' }, value: 'het boek' }); await loop(2100); await open('qbVragen', { id: w.id });
+  staat('2 vragen zijn op een ander toestel anders.', 'Voorbeeldvraag 14? goed 14 Op het andere toestel is deze leeg'); await drukZeker('qbNieuwste'); staat('Nog 2 vragen');
 });
 
 test('in het laatste uur moeten het er vijftien zijn', async () => {
   await zet('2027-01-20', '19:20'); await open('qbVraag', { id: w.id, i: 4 }); await drukZeker('qbVraagWeg');
   assert.equal(w.vragen.length, 15, 'de server houdt de oude'); await open('qbVragen', { id: w.id });
-  staat('Nog 1 vraag', 'Ze worden pas bewaard als alle 15 er staan.'); staatNiet('Opnieuw');   // opnieuw proberen helpt dan niet
+  staat('Nog 1 vraag', 'Ze worden pas bewaard als alle 15 er staan.', 'Plak vragen'); staatNiet('Opnieuw');   // opnieuw proberen helpt dan niet
+});
+
+test('begon de quiz niet omdat ze er niet stonden, dan zeggen de vragenschermen wat er eerst moet, en blijft staan wat je klaarzette', async () => {
+  const kort = o => ({ afgezegd_om: 'geen-vragen', vragen: vijftien().slice(0, 9), ...o }); await zet('2027-01-20', '19:30', kort()); await open('qbVraag', { id: w.id, i: 9 });
+  await typ('input', { dataset: { veld: 'vraag' }, value: 'Bijna op tijd?' }); await loop(600); klokOp('2027-01-20', '20:01'); await L.laad(); await L.laadWeek(w.id);
+  for (const [k, meer] of [['qbVraag', { i: 9 }], ['qbVragen'], ['qbPlak']]) {
+    await open(k, { id: w.id, ...meer }); staat('Deze quiz gaat niet door', 'Hij kan nog wel op een ander moment. Wat je klaarzette, blijft staan.', 'Kies een nieuw moment'); staatNiet('De quiz is begonnen');
+  }
+  await open('qbVragen', { id: w.id }); await tikOp('qbTijd', w.id); assert.equal(topS().k, 'qbTijd'); await drukZeker('qbVerzet'); assert.equal(w.start_op, ams('2027-01-21', '20:00'));
+  assert.equal(topS().k, 'qbVragen'); staat('Bijna op tijd?', 'Nog 6 vragen');
+  await zet('2027-01-20', '20:01'); await open('qbVragen', { id: w.id }); staat('De quiz is begonnen. De vragen staan vast.'); staatNiet('Kies een nieuw moment');
+  await zet('2027-01-22', '10:00', kort()); await open('qbVragen', { id: w.id }); staat('Deze quiz gaat niet door', 'De vragen stonden niet op tijd klaar.'); staatNiet('nieuw moment');
 });
 
 test('de plek voor het proefspelen: er komt een knop bij, en die geeft de vragen mee', async () => {

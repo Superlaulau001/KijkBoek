@@ -44,7 +44,8 @@ function mensenBij(q, minimum, t) {
 export function klaarzetRegels(q, minimum) {
   const t = nu(), heel = heleWeek(q.id), bij = voor => (t < voor ? tk('rij.voor', { tot: totWanneer(voor, t) }) : tk('rij.laat'));
   const rij = (wat, n, { nodig, voor, mis, goed }) => regel({
-    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }), bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
+    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
+    bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
   });
   const genoeg = q.bezet >= minimum || t >= q.dichtOp;
   return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen' })
@@ -90,7 +91,8 @@ function tijdenDeel(d, q) {
 /** Wat erbij staat als een week niet doorgaat: tot wanneer hij nog kan, wat er dan eerst moet, of dat het niet meer kan. */
 function afUitleg(q, weg, minimum, t) {
   if (!weg) return t < q.sluitOp && q.afgezegd !== 'te-weinig' ? tk('terug.tochNiet') : '';
-  const week = weg === 'botst' ? quizVan(inDeWeg(q, q.sluitOp, weken(), t)) : '', zin = tk(`terug.${weg}Uitleg`, { week, tot: totWanneer(terugTot(q, minimum, t), t) });
+  const week = weg === 'botst' ? quizVan(inDeWeg(q, q.sluitOp, weken(), t)) : '';
+  const zin = tk(`terug.${weg}Uitleg`, { week, tot: totWanneer(terugTot(q, minimum, t), t) });
   return weg !== 'botst' && isOnzeker(q, t, minimum) ? `${zin} ${tk('terug.misschien', { dag: dagTekst(q.dichtOp, t) })}` : zin;
 }
 /** Een week die niet doorgaat: waarom niet, en of dat nog anders kan. */

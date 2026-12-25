@@ -6,8 +6,10 @@ import { readFileSync } from 'node:fs';
 import './hulp/browser.js';
 
 const { leesVragen, filmBij } = await import('../src/features/quizbeheer/plakken.js');
-const { fouten, tips, lijstTips, verdeling, net, lengte, legeVraag, isLeeg, MAX, NIVEAUS } = await import('../src/features/quizbeheer/keuring.js');
-const lees = pad => readFileSync(new URL('../' + pad, import.meta.url), 'utf8');
+const { fouten, bijTypen, tips, lijstTips, verdeling, net, lengte, legeVraag, isLeeg, MAX, NIVEAUS } = await import('../src/features/quizbeheer/keuring.js');
+const { opdracht } = await import('../src/features/quizbeheer/opdracht.js'), { addTexts } = await import('../src/core/i18n/index.js');
+const { setSetting } = await import('../src/core/settings.js'), lees = pad => readFileSync(new URL('../' + pad, import.meta.url), 'utf8');
+for (const taal of ['nl', 'en']) addTexts(taal, JSON.parse(lees(`src/features/quizbeheer/${taal}.json`)), 'quizbeheer');
 
 const TEKST = `Vraag 1: In welke stad speelt Blade Runner zich af?
 A: Los Angeles
@@ -52,6 +54,27 @@ test('docs/quizvragen-maken.md: het voorbeeld komt zonder één opmerking door h
   assert.deepEqual(lijstTips(vragen), []); assert.deepEqual(vragen.map(v => v.niveau), Object.keys(NIVEAUS), 'van elk niveau één');
   for (const zin of [`hooguit ${MAX.vraag} tekens`, `elk hooguit ${MAX.antwoord} tekens`, `hooguit ${MAX.bron} tekens`]) assert.ok(doc.includes(zin), zin);
   assert.ok(doc.includes(`${NIVEAUS.makkelijk} makkelijk, ${NIVEAUS.gemiddeld} gemiddeld en ${NIVEAUS.moeilijk} moeilijk`));
+});
+
+test('de opdracht die je kopieert zegt hetzelfde als de handleiding, en zijn voorbeeld komt zo door het scherm', () => {
+  const doc = lees('docs/quizvragen-maken.md');
+  for (const taal of ['nl', 'en']) {
+    setSetting('taal', taal); const tekst = opdracht('horror'), voorbeeld = /Vraag 1:[\s\S]*?\nNiveau: .*/.exec(tekst)[0];
+    assert.ok(doc.includes(voorbeeld), taal); const { vragen: [v], ...r } = leesVragen(voorbeeld); assert.deepEqual([rest(r), v.goed, v.niveau], [SCHOON, 1, 'makkelijk']);
+    assert.deepEqual([fouten(v), tips({ ...v, filmId: 1 }, [1])], [[], []], taal); assert.match(tekst, /horror/); assert.match(tekst, /TMDB/); assert.doesNotMatch(tekst, /\{|undefined/);
+    for (const n of [...Object.values(MAX), ...Object.values(NIVEAUS), 15]) assert.match(tekst, new RegExp(`(^|\\D)${n}(\\D|$)`), `${taal}: ${n}`);
+  }
+  setSetting('taal', 'nl');
+});
+
+test('staan er al vragen, dan vraagt de opdracht alleen om wat er nog moet, in de goede verdeling', () => {
+  const er = ['makkelijk', 'makkelijk', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'moeilijk', 'moeilijk'].map((niveau, i) => ({ ...EEN, nr: i + 7, niveau }));
+  const zes = opdracht('horror', er); assert.match(zes, /^Maak 6 nieuwe vragen .* met de nummers 1, 2, 3, 4, 5 en 6\./); assert.match(zes, /\nVraag 1: /);
+  assert.match(zes, /- 2 makkelijk, 2 gemiddeld en 2 moeilijk, door elkaar/);
+  const een = opdracht('horror', Array.from({ length: 14 }, (_, i) => ({ ...EEN, nr: i + 1 }))); assert.match(een, /^Maak 1 nieuwe vraag .* met nummer 15\./);
+  assert.match(een, /\nVraag 15: /); assert.match(een, /Verdeel ze over/, 'veertien makkelijke: dan komt 4, 7 en 4 toch niet meer uit');
+  assert.match(opdracht('horror', [{ ...EEN, nr: 1, niveau: null }]), /Verdeel ze over/, 'van die ene weten we het niet');
+  assert.match(opdracht('horror', Array.from({ length: 15 }, (_, i) => ({ ...EEN, nr: i + 1 }))), /^Maak 15 vragen /, 'staat alles er, dan wil je ze allemaal anders');
 });
 
 test('het voorbeeld in het lege tekstvak is een echte vraag, in beide talen', () => {
@@ -106,6 +129,15 @@ test('titels met punten en dubbele punten blijven heel', () => {
   assert.equal(leesVragen('Vraag 1: Wat is een\nV2-raket?\nA: 1\nB: 2\nC: 3\nD: 4').vragen[0].vraag, 'Wat is een V2-raket?');
 });
 
+test('sterretjes in een titel blijven, sterretjes eromheen niet', () => {
+  const film = t => leesVragen(TEKST.replace('Film: Blade Runner', 'Film: ' + t)).vragen[0].film, goed = 'M*A*S*H';
+  for (const zo of [goed, `*${goed}*`, `**${goed}**`, `***${goed}***`, 'M\\*A\\*S\\*H', `\`${goed}\``, `“${goed}”`]) assert.equal(net(film(zo)).replace(/[“”]/g, ''), goed, zo);
+  assert.equal(leesVragen(TEKST.replace('Blade Runner zich', goed + ' zich')).vragen[0].vraag, 'In welke stad speelt M*A*S*H zich af?');
+  assert.equal(leesVragen(TEKST.replace('Blade Runner zich', '*Alien* (of *Aliens*) zich')).vragen[0].vraag, 'In welke stad speelt Alien (of Aliens) zich af?');
+  for (const zo of ['*batteries not included', 'Se7en', 'S.W.A.T.', 'een 5*-hotel of een 4*-hotel', '*batteries not included of M*A*S*H']) assert.equal(film(zo), zo);
+  assert.equal(filmBij(film(`*${goed}* (1970)`), [{ id: 651, titels: [goed] }]), 651);
+});
+
 test('welk antwoord goed is: A, of wat erbij staat', () => {
   const goed = (van, naar) => leesVragen(TEKST.replace(van, naar)).vragen[0].goed;
   assert.equal(goed('Film: Blade', 'Goed: B\nFilm: Blade'), 2);
@@ -120,7 +152,7 @@ test('welk antwoord goed is: A, of wat erbij staat', () => {
 
 test('wat er niet staat of niet klopt, komt eruit', () => {
   const zonderC = leesVragen(TEKST.replace('C: New York\n', '')).vragen[0];
-  assert.deepEqual(zonderC.antwoorden, ['Los Angeles', 'Chicago', '', 'Detroit']); assert.deepEqual(fouten(zonderC), [{ wat: 'antwoordLeeg', letter: 'C' }]);
+  assert.deepEqual(zonderC.antwoorden, ['Los Angeles', 'Chicago', '', 'Detroit']); assert.deepEqual(fouten(zonderC), [{ wat: 'antwoordLeeg', letters: ['C'] }]);
   assert.deepEqual(leesVragen(TEKST.replace('C: New York', 'B: New York')).mis, [{ nr: 1, wat: 'tweeKeer', letter: 'B', tekst: 'New York' }]);
   assert.deepEqual(leesVragen(TEKST.replace('Film: Blade', 'E: Boston\nFilm: Blade')).mis, [{ nr: 1, wat: 'teVeel', letter: 'E', tekst: 'Boston' }]);
   const pittig = leesVragen(TEKST.replace('makkelijk', 'pittig')); assert.equal(pittig.vragen[0].niveau, null);
@@ -180,10 +212,18 @@ test('de grenzen van de server: 120, 40 en 300 tekens, vier verschillende antwoo
   assert.deepEqual(fouten(vraag({ antwoorden: ['a', 'b', lang(40), 'd'] })), []);
   assert.deepEqual(fouten(vraag({ bron: lang(301) })), [{ wat: 'bronLang', n: 301, max: 300 }]);
   assert.deepEqual(fouten(vraag({ antwoorden: ['Chicago', 'New York', 'chicago', 'Boston'] })), [{ wat: 'antwoordDubbel', a: 'A', b: 'C' }]);
-  assert.deepEqual(fouten(legeVraag()).map(f => f.wat), ['vraagLeeg', ...Array(4).fill('antwoordLeeg')], 'vier lege antwoorden zijn niet ook nog dubbel');
+  assert.deepEqual(fouten(legeVraag()), [{ wat: 'vraagLeeg' }, { wat: 'antwoordLeeg', letters: ['A', 'B', 'C', 'D'] }], 'niet ook nog dubbel, en ook niet: welk is het goede?');
   assert.equal(lengte('👩‍🚀!'), [...'👩‍🚀!'].length); assert.equal(lengte('é'), 1);
   assert.equal(net('  In\u00A0welke \n stad\u200B?\u0007 '), 'In welke stad?'); assert.equal(net(null), ''); assert.equal(net('e\u0301'), 'é');
   assert.equal(isLeeg(legeVraag()), true); assert.equal(isLeeg(null), true); assert.equal(isLeeg({ ...legeVraag(), bron: 'x' }), false);
+});
+
+test('zelf typen: er staat pas een rode regel bij als je iets oversloeg, en nooit welk antwoord stil het goede is', () => {
+  const tot = (vraag, ...antwoorden) => bijTypen({ ...legeVraag(), vraag, antwoorden: [...antwoorden, '', '', '', ''].slice(0, 4) }).map(f => f.wat + (f.letters || []).join(''));
+  assert.equal(legeVraag().goed, 0, 'anders telt A als je vergeet te kiezen');
+  assert.deepEqual([tot('Wie?'), tot('Wie?', 'a'), tot('Wie?', 'a', 'b', 'c')], [[], [], []]); assert.deepEqual(tot('Wie?', 'a', 'b', 'c', 'd'), ['goedOnbekend']);
+  assert.deepEqual(tot('Wie?', '', 'b', '', 'd'), ['antwoordLeegAC']); assert.deepEqual(tot('', 'a'), ['vraagLeeg']); assert.deepEqual(tot('Wie?', 'a', 'A'), ['antwoordDubbel']);
+  assert.deepEqual(tot(lang(130), lang(50)), [], 'dat zegt de teller al bij het veld zelf'); assert.deepEqual(bijTypen(vraag({ bron: lang(301) })).map(f => f.wat), ['bronLang']);
 });
 
 test('tips: waar je nog eens naar kijkt, zonder iets tegen te houden', () => {

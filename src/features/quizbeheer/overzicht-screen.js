@@ -35,7 +35,8 @@ function weekDeel(q, minimum) {
   const genre = klaar => regel({ wat: tk('rij.genre'), klaar, waarde: genreKop(q), naar });
   if (q.afgezegd) return kop + genre() + regel({ wat: tk('rij.quiz'), waarde: kort(q, t), naar });
   const zonder = q.kaartjes ? '' : regel({ wat: tk('rij.kaartjes'), klaar: true, waarde: tk('zonder.geen'), naar });
-  if (t < q.startOp) return kop + genre(true) + zonder + klaarzetRegels(q, minimum) + regel({ wat: tk('rij.quiz'), klaar: null, waarde: wanneer(q.startOp, t), naar });
+  const speelt = { wat: tk('rij.quiz'), klaar: null, waarde: wanneer(q.startOp, t), naar };
+  if (t < q.startOp) return kop + genre(true) + zonder + klaarzetRegels(q, minimum) + regel(speelt);
   const mensen = q.spelers ?? q.bezet, heel = heleWeek(q.id), p = huidigePrijs(heel);
   const wie = regel({ wat: tk(q.uitslag ? 'rij.spelers' : 'rij.mensen'), waarde: mensen, naar: mensen ? attr('qb-spelers', q.id) : '' });
   if (!q.uitslag) return kop + genre() + wie + regel({ wat: tk('rij.uitslag'), waarde: wanneer(q.uitslagOp, t), naar });

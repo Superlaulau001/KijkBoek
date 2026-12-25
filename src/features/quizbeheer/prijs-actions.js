@@ -10,19 +10,13 @@ import { heleWeek, nietsTerug, stand } from './logic.js';
 import { huidigePrijs, schreef } from './taken.js';
 import { maakKaartje, opPlaatje, plaatjesOpnieuw } from './kaartje.js';
 import { MAX_BEELDEN, keuzeVan } from './prijs-screen.js';
-import { foutTekst, tk } from './woorden.js';
-import { doe, herteken, isTop, teken, weetZeker } from './doen.js';
+import { tk } from './woorden.js';
+import { doe, herteken, isTop, kopieer, teken, weetZeker } from './doen.js';
 import { groei } from './plek.js';
 
 const prijsNu = d => (isTop('quizWeek') ? huidigePrijs(heleWeek(d.id)) : null);
 opPlaatje(herteken);
 
-/** Op het klembord staan gewone spaties, ook waar het scherm een regel bij elkaar houdt ('30 januari'): die vindt elke website. */
-async function kopieer(tekst) {
-  try { await navigator.clipboard.writeText(tekst.replace(/\u00a0/g, ' ')); feedback('gelukt'); toast(tk('prijs.gekopieerd')) } catch {
-    feedback('fout'); toast(foutTekst('geen-kopie'));
-  }
-}
 /** Een knop met 'Tik nogmaals', die daarna iets met de prijs doet. Ging de prijs intussen naar iemand anders, dan vraagt hij het opnieuw. */
 const metZeker = (naam, werk) => () => {
   const d = topS(), p = prijsNu(d); if (isTop('quizWeek') && !d.bezig && !d.openen && weetZeker(d, naam, p?.id ?? true)) werk(d, p);

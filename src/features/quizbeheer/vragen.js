@@ -36,6 +36,8 @@ export function standVan(p) {
 }
 export const plekken = quiz => van(quiz)?.plekken || Array(VRAGEN).fill(null);
 export const vraagOp = (quiz, i) => plekken(quiz)[i]?.v || legeVraag();
+/** De vragen die er staan, zonder de lege plekken: [{nr, …vraag}]. */
+export const vraagLijst = quiz => plekken(quiz).flatMap((p, i) => (standVan(p) === 'leeg' ? [] : [{ nr: i + 1, ...schoon(p.v) }]));
 /** {fout, anders, gezien, mist} voor boven de lijst. mist = zoveel vragen ontbreken er nog aan de vijftien. */
 export function werkStand(quiz) {
   const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, gezien: !!w?.gezien, mist: VRAGEN - (w ? teSturen(w).length : 0) };

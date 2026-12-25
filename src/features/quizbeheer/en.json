@@ -61,12 +61,13 @@
   "vragen": {
     "klaar": "All 15 questions are ready", "verdeling": "{makkelijk} easy, {gemiddeld} medium and {moeilijk} hard.", "leeg": "Still empty", "zonder": "No question", "los": { "one": "1 question is not saved yet", "other": "{n} questions are not saved yet" }, "opToestel": { "one": "It is still on this device.", "other": "They are still on this device." }, "speel": "Play them yourself", "zelf": "Type them yourself",
     "nieuweNog": { "one": "1 new question to go", "other": "{n} new questions to go" }, "nieuweUitleg": "Players have already seen the old ones. New ones are saved once all 15 are there.",
-    "losNiet": "Your change is not saved yet", "anders": "Which questions do you want to keep?", "andersUitleg": "They were changed on another device too. The ones you do not choose will be lost.",
-    "houd": "The ones on this device", "nieuw": "The ones from the other device", "houdZeker": "Tap again to keep them",
+    "losNiet": "Your change is not saved yet", "blijft": "What you already added stays.",
+    "anders": { "one": "Which question do you want to keep?", "other": "Which questions do you want to keep?" }, "andersUitleg": { "one": "1 question is different on another device. The one you do not choose will be lost.", "other": "{n} questions are different on another device. The ones you do not choose will be lost." },
+    "houd": "Keep what is on this device", "nieuw": "Keep what is on the other device", "houdZeker": "Tap again to keep it", "daar": "On the other device: {tekst}", "daarLeeg": "This one is empty on the other device", "geen": { "film": "no film", "niveau": "no level", "bron": "no source" },
     "fout": { "te-weinig": "They are only saved once all 15 are there.", "anders": "The questions were changed on another device too. Choose in the list which ones to keep." }
   },
   "mis": {
-    "vraagLeeg": "The question is empty", "vraagLang": "The question is {n} characters, the limit is {max}", "antwoordLeeg": "Answer {letter} is empty", "antwoordLang": "Answer {letter} is {n} characters, the limit is {max}", "antwoordDubbel": "Answers {a} and {b} are the same",
+    "vraagLeeg": "The question is empty", "vraagLang": "The question is {n} characters, the limit is {max}", "antwoordLeeg": { "one": "Answer {letters} is empty", "other": "Answers {letters} are empty" }, "antwoordLang": "Answer {letter} is {n} characters, the limit is {max}", "antwoordDubbel": "Answers {a} and {b} are the same",
     "goedOnbekend": "Which answer is the right one?", "bronLang": "The source is {n} characters, the limit is {max}"
   },
   "tip": {
@@ -75,18 +76,26 @@
   },
   "gelezen": { "tweeKeer": "There are two answers {letter}. The second is: {tekst}", "teVeel": "There is one answer too many: {tekst}", "niveau": "This is not a level: {tekst}" },
   "plak": {
-    "knop": "Paste 15 questions", "meer": "Paste questions", "vak": "The text with questions", "uitleg": "How to get them made: docs/quizvragen-maken.md", "voorbeeld": "Question 1: …\nA: the right answer\nB: …\nC: …\nD: …\nFilm: …\nSource: …\nLevel: easy",
+    "knop": "Paste 15 questions", "meer": "Paste questions", "vak": "The text with questions", "uitleg": "No questions yet? Give Claude these instructions, and type in the films yourself.", "opdracht": "Copy the instructions", "opdrachtVak": "The instructions", "voorbeeld": "Question 1: …\nA: the right answer\nB: …\nC: …\nD: …\nFilm: …\nSource: …\nLevel: easy",
     "niets": "There are no questions in this text. Every question starts with ‘Question 1:’, followed by A, B, C and D.", "gelezen": { "one": "1 question found", "other": "{n} questions found" }, "goed": "Read them through. If they are right, save them.",
     "kapot": { "one": "Something is wrong with 1 question. You can fix it after this.", "other": "Something is wrong with {n} questions. You can fix them after this." }, "bewaar": { "one": "Save 1 question", "other": "Save {n} questions" }, "zeker": { "one": "Tap again: 1 question will be replaced", "other": "Tap again: {n} questions will be replaced" },
     "mist": { "one": "Question {nrs} is missing", "other": "Questions {nrs} are missing" }, "teVeel": { "one": "Only 15 fit. Question {van} is left out.", "other": "Only 15 fit. Questions {van} to {tot} are left out." }, "geenPlek": "There is not an empty spot for every question. Add a number and it replaces that question.",
     "over": "Not used", "overUitleg": "These lines do not belong to any question.", "tekst": "Edit the text"
+  },
+  "opdracht": {
+    "alle": "Write {n} questions, in Dutch, for our film quiz.", "nieuw": { "one": "Write 1 new question, in Dutch, for our film quiz, with number {nrs}.", "other": "Write {n} new questions, in Dutch, for our film quiz, with the numbers {nrs}." },
+    "films": "Genre: {genre}\nFilms: (type in the titles here yourself)",
+    "vorm": "Put them in one code block, in exactly this form:\n\nVraag {nr}: In welk hotel past de familie Torrance in de winter op?\nA: Overlook Hotel\nB: Stanley Hotel\nC: Dolphin Hotel\nD: Timberline Lodge\nFilm: The Shining\nBron: https://en.wikipedia.org/wiki/The_Shining_(film)\nNiveau: makkelijk",
+    "regels": "What they have to meet:\n- A is always the right answer. The app shuffles them for every player.\n- A player has 10 seconds to read and answer a question. A question is {vraag} characters at most and preferably under 80, an answer {antwoord} at most and a source {bron} at most.\n- {niveaus}\n- Give every film about the same number. Vary them: what happens, a place, an object, the music, who made it.\n- Use general knowledge of film and never data from TMDB. Do not ask about a rating or a number of votes.\n- Add where the answer can really be found, preferably a link. If you do not know a source, write another question.\n- The four answers are about the same length, look alike and could all be right. Exactly one of them is.\n- Without knowledge nobody can guess the right answer, not even from the title or from another question.\n- No ‘all of the above’, no ‘A and B’ and no ‘which of these is not’.\n- Do not give away the ending of a film.",
+    "niveaus": "{makkelijk} easy (makkelijk), {gemiddeld} medium (gemiddeld) and {moeilijk} hard (moeilijk), mixed. A film lover should have a chance at the hard ones too.", "verdeel": "Spread them over easy (makkelijk), medium (gemiddeld) and hard (moeilijk).",
+    "slot": "Outside the code block, say which questions you have doubts about."
   },
   "films": {
     "gekozen": "Chosen films", "nog": { "one": "1 more film, before {tot}", "other": "{n} more films, before {tot}" }, "nogLaat": { "one": "1 more film. Players are waiting for it.", "other": "{n} more films. Players are waiting for them." }, "vol": "Eight is the maximum. Remove one first.", "zichtbaar": "Players see this right away.",
     "vast": "The quiz has started. The films are final.", "weg": "Remove {film}", "zoek": "Search for a film", "bekend": "Well-known {genre}", "meer": "More films", "fout": "The list of films did not come in."
   },
   "prijs": {
-    "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy", "gekopieerd": "Copied",
+    "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy",
     "kaartjes": "Send the tickets", "kiesUitleg": "Take a screenshot of each ticket, with the whole code on it.", "vervangt": "New tickets replace the previous ones.", "kies": "Choose screenshots", "nogEen": "Choose another one", "hooguit": "{n} fit in one message", "beeld": "Ticket {n}", "beeldWeg": "Remove ticket {n}",
     "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
     "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerdere": "Show earlier messages", "niets": "No reply needed", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again until {tot}, and gets an email. Write to explain why.",
@@ -94,7 +103,7 @@
     "door": "Give the tickets to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."
   },
   "dagdeel": { "middag": "In the afternoon", "avond": "In the evening", "maakt-niet-uit": "Any time" },
-  "bewaard": "Saved.", "bewaren": "Saving…", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",
+  "bewaard": "Saved.", "bewaren": "Saving…", "gekopieerd": "Copied", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",
   "fout": {
     "geen-toegang": "You are not an admin (any more).", "niet-gevonden": "This week no longer exists.", "ongeldig": "The server does not accept this. Check what you filled in.", "te-laat": "It is too late for that now.", "te-vroeg": "It is too early for that.",
     "te-weinig": "Too few people signed up.", "geen-vragen": "Get the 15 questions ready first.", "botst": "Another week is already running then.", "niemand": "There is nobody left to give the tickets to.", "leeg": "Write something first.", "te-lang": "That is too long.",
