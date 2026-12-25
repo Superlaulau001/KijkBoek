@@ -44,7 +44,7 @@
 .qspel:is([data-doek="film"], [data-doek="zwart"]) .qfilm { opacity: 1; transition: none; }
 .qfilm img { display: block; width: 100%; height: 100%; object-fit: cover; transition: none; } .qfilm.donker img { opacity: .4; }
 /* Je punten, over de film heen. Het verloop is al donker waar de letters beginnen: ook op een spierwit beeld lees je ze */
-.qerbij { position: absolute; inset: auto 0 0; margin: 0; padding: 52px var(--qzijde) 8px; background: linear-gradient(var(--avond-0), var(--avond-1) 24%, var(--avond-2) 46%, var(--avond-3)); color: var(--kleur-jij); font-weight: 600; font-size: min(2.5rem, 42px, 11cqw); line-height: 1.12; letter-spacing: -.01em; }
+.qerbij { position: absolute; inset: auto 0 0; margin: 0; padding: min(52px, .3 * var(--qdoekh)) var(--qzijde) 8px; background: linear-gradient(var(--avond-0), var(--avond-1) 24%, var(--avond-2) 46%, var(--avond-3)); color: var(--kleur-jij); font-weight: 600; font-size: min(2.5rem, 42px, 11cqw); line-height: 1.12; letter-spacing: -.01em; }
 /* geen beeld van de film: je punten groot in het midden, of het goede antwoord als een filmtitel */
 .qfilm.zwart .qerbij, .qwas { inset: 0; display: grid; place-content: center; padding: 0 var(--qzijde); background: none; text-align: center; }
 .qfilm.zwart .qerbij { font-size: min(3.25rem, 12cqw, 24cqh); }
@@ -52,7 +52,7 @@
 
 /* wat voor het gordijn hangt: het cijfer, een zin, de tijd tot de start, of wat je haalde */
 .qervoor { position: absolute; inset: 0; z-index: 2; } .qervoor > * { position: absolute; inset: 0; margin: 0; }
-.qtel { display: grid; place-items: center; color: var(--kleur-cijfer); font-size: min(8.25rem, 17cqh, .66 * var(--qdoekh)); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.qtel { display: grid; place-items: center; color: var(--kleur-cijfer); font-size: min(8.25rem, 17cqh, .66 * var(--qdoekh)); line-height: 1; }
 .qzin, .qstraks { display: grid; place-content: center; padding: 0 var(--qzijde); font-weight: 500; font-size: min(1.375rem, 25px, .21 * var(--qdoekh)); line-height: 1.28; text-align: center; text-wrap: balance; }
 /* een lange zin liever in twee regels dan van rand tot rand */
 .qzin { padding-inline: max(var(--qzijde), 50% - 7em); }
@@ -76,8 +76,9 @@
 @supports not (text-wrap: balance) { .qzin { padding-inline: max(var(--qzijde), 50% - 6.25em); } .qzaalvak p { max-width: 14em; } }
 /* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
 @media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
-.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: none; margin: 24px 0 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
-.qknoppen { flex: none; margin-top: 16px; }
+.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: 40em; margin: 24px auto 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
+.qknoppen { flex: none; margin-top: 16px; } .qrij + .qknoppen { margin-top: 33px; }   /* de armleuningen steken onder de rij uit */
+.qspel .qknoppen .btn:not(.pri) { background: var(--kleur-vlak-2); }
 
 /* de vraag staat vlak boven de antwoorden. Past hij echt niet, dan rolt hij in zijn eigen vak */
 .qvraag { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; margin: 0; padding: var(--qlucht) var(--qzijde) var(--qluchtonder); font-weight: 600; font-size: var(--qvraagletter); line-height: 1.18; letter-spacing: -.015em; scrollbar-width: none; }
@@ -97,7 +98,7 @@
 .qwie { position: absolute; right: clamp(8px, 3.3cqw, 13px); display: grid; font-style: normal; } .av.m34 { --m: 34px; font-size: 1rem; }
 /* 'Ga je nu weg …': één vlak, precies over de vier rijen heen. Die blijven eronder gewoon staan. 'Blijf' staat onderaan, onder je duim */
 .qweg { position: absolute; inset: auto var(--qzijde) var(--qvoet); display: flex; flex-direction: column; height: var(--qblok); padding: 18px 16px 10px; border-radius: 8px; background: var(--kleur-vlak-2); } .qweg:empty { display: none; }
-.qweg p { flex: 1; margin: 0; font-weight: 600; font-size: min(1.375rem, 25px, 6.2cqw); line-height: 1.24; letter-spacing: -.01em; text-wrap: balance; } .qweg .btn { flex: none; }
+.qweg p { flex: 1; margin: 0; font-weight: 600; font-size: min(1.375rem, 25px, 6.2cqw); line-height: 1.24; letter-spacing: -.01em; text-wrap: balance; } .qweg .btn { flex: none; } .qweg .btn:not(.pri) { background: none; box-shadow: inset 0 0 0 1.5px var(--kleur-rand); }
 
 /* ---- wat er beweegt ---- */
 .beurt0 :is(.qvraag > h2, .qantw > span) { animation: qin-even .22s; } .beurt1 :is(.qvraag > h2, .qantw > span) { animation: qin-oneven .22s; }   /* twee namen: zo begint hij bij elke vraag opnieuw */
