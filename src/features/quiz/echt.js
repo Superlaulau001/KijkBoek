@@ -79,7 +79,7 @@ export const terug = () => kijk({ opnieuw: true });
 async function doe(werk) {
   const s = geheugen(), van = Date.now(), r = await werk();
   if (geheugen() !== s) return r;
-  if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'afgezegd', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
+  if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
   meld(); plan(); return r;
 }
 const wacht = ms => new Promise(ok => { setTimeout(ok, ms) });

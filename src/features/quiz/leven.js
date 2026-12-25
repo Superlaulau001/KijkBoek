@@ -12,7 +12,7 @@ import { beeldVan, plekInWeek } from './logic.js';
 import { kaartVan } from './pagina.js';
 
 let inZaal = () => false, klok = 0, plek = '', zelf = false;
-/** fn() → is de laag om te spelen open? (spel-screen.js) */
+/** fn() → is de laag om te spelen open? (spelen.js) */
 export const zetInZaal = fn => { inZaal = fn };
 
 /** Nog geen profiel: dan heeft Vrienden geen delen, en staat de kaart boven 'Eerst een profiel'. */

@@ -2,6 +2,7 @@
 import { mem } from './hulp/browser.js';
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 const zetAccount = id => (id ? mem.set('kb-account', JSON.stringify({ id })) : mem.delete('kb-account'));
 zetAccount('acc-a');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
@@ -51,6 +52,11 @@ test('een fout: nog eens, steeds iets later; wat er al stond blijft staan', asyn
 test('meedoen: de server geeft meteen de nieuwe stand; is hij vol, dan halen we op hoe het nu zit', async () => {
   E.kijk(); await stil(); extra = { meedoen: true, bezet: 11 }; assert.equal((await E.doeMee('q0', true)).ok, true); assert.deepEqual([E.stand().quiz.meedoen, E.stand().quiz.bezet], [true, 11]);
   roep = []; fout = 'vol'; assert.equal((await E.doeMee('q0', true)).fout, 'vol'); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand']);
+});
+test('zegt de server nee, om welke reden ook, dan klopt de pagina daarna meteen weer', async () => {
+  const map = 'supabase/migrations/', sql = readdirSync(map).filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(map + f, 'utf8')).join('\n');
+  const redenen = [...new Set([...sql.slice(sql.lastIndexOf('function intern.quiz_meedoen(')).split('end $$;')[0].matchAll(/raise exception '([a-z-]+)'/g)].map(m => m[1]))].filter(r => !['geen-akkoord', 'te-veel-vandaag'].includes(r)); assert.ok(redenen.length > 8, redenen);
+  for (const reden of redenen) { fout = null; E.vergeet(); E.kijk(); await stil(); roep = []; fout = reden; assert.equal((await E.doeMee('q0', true)).fout, reden); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand'], reden) }
 });
 test('meedoen op de tel dat de groep opengaat: loopt onze klok iets voor, dan proberen we het nog eens; daarna niet meer', async () => {
   const { store } = await import('../src/core/store/index.js'); let syncs = 0; mock.method(store, 'syncNu', async () => { syncs++ });

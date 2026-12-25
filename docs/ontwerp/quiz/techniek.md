@@ -26,7 +26,7 @@ Alles hangt aan zes tijden per week, in `intern.quizzen`. De klok van de server 
 
 `maandag` is de naam van de week (uniek). De fase volgt uit de klok: `straks`, `open`, `wacht`, `bezig`, `nakijken`, `uitslag`, `voorbij`, of `afgezegd`. De app rekent hem zelf uit (`features/quiz/klok.js`), met de klok van de server.
 
-**Vaste maten** (in SQL en in `klok.js`; `test/quiz-klok.test.js` bewaakt dat ze gelijk zijn): 15 vragen, elke 15 s een nieuwe, 10 s om te antwoorden, 1 s marge voor het internet.
+**Vaste maten** (in SQL en in `klok.js`; `test/quiz-klok.test.js` bewaakt dat ze gelijk zijn): 15 vragen, elke 15 s een nieuwe, 10 s om te antwoorden, 1 s marge voor het internet. Verander je ze later, dan heeft wie de app nog niet bijwerkte de oude maten en krijgt hij de meeste vragen niet te zien. De volgorde die wel goed gaat, staat in [quiz-live.md](../../quiz-live.md#als-er-iets-misgaat).
 
 Vraag `nr` begint op `T = start_op + (nr − 1) × 15 s`.
 
@@ -200,4 +200,4 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 
 ### Vlaggen
 
-`quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen` en `melden`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).
+`quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen`, `melden` en `goud`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).

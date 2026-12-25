@@ -61,7 +61,7 @@ export const flags = {
   bioscoopavond: true, // de knop naar Fillem's Cinema in het menu links (core/bioscoop.js), op de website: een proef met onze eigen filmspeler op de losse pagina
                       // /bioscoopavond (docs/plan-bioscoopavond.md). Doet alleen iets op test.fillem.nl, want alleen in die build zit de pagina (tools/website.mjs).
                       // Dus niets in de iOS-app en niet op fillem.nl. Uit = noodrem voor de knop; op de testserver op de Mac staat hij er altijd
-  quiz: false,        // de filmquiz van de week met de server (features/quiz, docs/plan-quiz.md). Werkt alleen samen met vrienden, chat, groepen en melden, en pas als
+  quiz: false,        // de filmquiz van de week met de server (features/quiz, docs/plan-quiz.md). Werkt alleen samen met vrienden, chat, groepen, melden en goud, en pas als
                       // migratie 37 t/m 41 op het project staan. Zet je hem uit terwijl er een quiz loopt, dan ziet niemand die meer: zet dan liever in het
                       // beheerscherm 'Quiz aan' uit, dan loopt de week gewoon af
   quizBeheer: false,  // Instellingen → Filmquiz: genre, films, vragen, uitslag en kaartjes (features/quizbeheer). Alleen een beheerder ziet het, en de server controleert

@@ -14,9 +14,9 @@ const ALLE = [...BEHEERDER.map(soort => [soort, 'beheerder']), ...SPELER.map(soo
 const rij = (soort, voor, anders) => ({ id: 'id-' + soort, soort, voor, aan: voor === 'speler' ? 'speler@example.com' : null, genre: 'horror',
   films_op: '2027-01-18T11:00:00+00:00', start_op: '2027-01-20T19:00:00+00:00', aanmeldingen: 3, tot: '2027-01-28T22:59:00+00:00', dag: '2027-02-06', ...anders });
 const mail = (soort, voor, anders) => maakQuizMail(rij(soort, voor, anders), 'TestApp');
-const MIGRATIE = readFileSync('supabase/migrations/' + readdirSync('supabase/migrations').find(f => f.endsWith('_quiz_tabellen.sql')), 'utf8');
-/** De teksten tussen aanhalingstekens in een stuk van de migratie. */
-const uitMigratie = stuk => [...MIGRATIE.match(stuk)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+const SQL = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n');
+/** De teksten tussen aanhalingstekens in een stuk van de migraties, zoals het er de laatste keer in kwam. */
+const uitMigratie = stuk => [...[...SQL.matchAll(new RegExp(stuk, 'g'))].at(-1)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
 
 test('elke soort die de database kent, heeft een mail; een andere soort of ontvanger niet', () => {
   assert.deepEqual(uitMigratie(/constraint quiz_mails_soort check \(soort in \(([^)]+)\)/).sort(), ALLE.map(([soort]) => soort).sort());
