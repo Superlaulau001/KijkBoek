@@ -179,6 +179,8 @@ language sql stable security definer set search_path = '' as $$
     'van', (select count(*) from u))
 $$;
 
+-- 'nu' is de tijd waarop de inhoud is bepaald: het begin van het verzoek, niet het einde. Anders kan er 12.00.01 op een antwoord staan waar de uitslag
+-- van 12.00 nog niet in zit, en dan vraagt de app er niet meer om.
 create function intern.quiz_stand() returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -199,7 +201,7 @@ begin
   mee := ik.user_id is not null and ik.uitgesloten_op is null;
   select * into prijs from intern.quiz_prijzen p where p.winnaar = wie order by p.created_at desc limit 1;
   return pg_catalog.jsonb_build_object(
-    'nu', pg_catalog.clock_timestamp(), 'aan', aan, 'max', intern.groep_max(), 'minimum', intern.quiz_minimum(), 'films_nodig', intern.quiz_films_nodig(),
+    'nu', pg_catalog.now(), 'aan', aan, 'max', intern.groep_max(), 'minimum', intern.quiz_minimum(), 'films_nodig', intern.quiz_films_nodig(),
     'mij', pg_catalog.jsonb_build_object(
       'profiel', exists (select 1 from public.profielen p where p.user_id = wie), 'geschorst', intern.is_geschorst(wie), 'beheerder', intern.is_beheerder(),
       'gezien', case when ik.user_id is null then intern.geziene_films(wie, intern.quiz_films_nodig()) end,
@@ -435,7 +437,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   perform intern.moet_appbeheerder_zijn();
   perform intern.quiz_alles_bij();
-  return pg_catalog.jsonb_build_object('nu', pg_catalog.clock_timestamp(), 'aan', intern.quiz_is_aan(), 'minimum', intern.quiz_minimum(),
+  return pg_catalog.jsonb_build_object('nu', pg_catalog.now(), 'aan', intern.quiz_is_aan(), 'minimum', intern.quiz_minimum(),
     'films_nodig', intern.quiz_films_nodig(), 'max', intern.groep_max(), 'genres', pg_catalog.to_jsonb(intern.quiz_genres()),
     'weken', coalesce((select pg_catalog.jsonb_agg(intern.quiz_week(q) order by q.maandag) from intern.quizzen q
                        where q.maandag > intern.quiz_vandaag() - 63 or exists (select 1 from intern.quiz_prijzen p where p.quiz_id = q.id)), '[]'::jsonb));
