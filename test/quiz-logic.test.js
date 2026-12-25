@@ -9,7 +9,7 @@ import nl from '../src/features/quiz/nl.json' with { type: 'json' };
 import en from '../src/features/quiz/en.json' with { type: 'json' };
 import { GENRES, genreNaam, genreOver, quizNaam } from '../src/features/quiz/genres.js';
 import { dagTekst, hoofd, totWanneer, wanneer } from '../src/features/quiz/tijden.js';
-import { beeldVan, waaromNiet, weekVan } from '../src/features/quiz/logic.js';
+import { beeldVan, isSpeler, plekInWeek, waaromNiet, weekVan } from '../src/features/quiz/logic.js';
 import { VERS_MS, isOud, totKijk } from '../src/features/quiz/ritme.js';
 void mem; addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz'); setSetting('taal', 'nl');
 
@@ -64,6 +64,36 @@ test('nog geen quiz, of de quiz staat uit', () => {
   const eerst = beeldVan(stand({ quiz: null }), op(9, 12), 312); assert.deepEqual([eerst.stand, eerst.fase, eerst.q, eerst.doel.id, eerst.vrij], ['ok', 'straks', null, 'q1', null]);
   assert.equal(beeldVan(stand({ quiz: null, volgende: [] }), nu, 312).stand, 'uit'); assert.equal(beeldVan(stand({ quiz: null, aan: false }), nu, 312).stand, 'uit');
   assert.deepEqual(beeldVan({ stand: 'fout', fout: 'offline' }, nu, 0), { stand: 'fout', fout: 'offline' }); assert.equal(beeldVan({ stand: 'laden' }, nu, 0).stand, 'laden');
+});
+
+test('een prijs die je nog moet invullen houdt de weg erheen open, ook als er geen quiz meer komt', () => {
+  const uit = extra => beeldVan(stand({ aan: false, ...extra }), op(15, 9), 312).stand, prijs = st => ({ prijs: { id: 'p', gesprek: 'f', stand: st } });
+  assert.deepEqual([uit(), uit(prijs('invullen')), uit(prijs('gestuurd')), uit({ ...prijs('invullen'), quiz: null })], ['uit', 'ok', 'uit', 'uit']);
+});
+
+test('de quiz is voorbij: we weten pas hoe het ging met een stand van erna', () => {
+  const P = { punten: 1486, goed: 12, van: 15 }, U = { top: [], plek: 23, van: 131 }, einde = op(13, 20, 3) + 45_000, mee = q => quiz({ meedoen: true, ...q });
+  const zie = (van, nu, q) => { const b = beeldVan(stand({ nu: van, quiz: mee(q) }), nu, 312); return [b.fase, b.komt, b.erNiet] };
+  assert.deepEqual([zie(op(13, 20, 3), einde - 1), zie(op(13, 20, 3), einde)], [['bezig', null, false], ['nakijken', 'punten', false]], 'een stand van ervoor: we weten het nog niet');
+  assert.deepEqual([zie(einde, einde + 500), zie(einde, einde + 500, { punten: P })], [['nakijken', null, true], ['nakijken', null, false]], 'een stand van erna, ook op de tel zelf: zonder punten was je er niet');
+  const uit = op(14, 12, 1); assert.deepEqual([zie(op(14, 11), uit, { punten: P }), zie(op(14, 11), uit), zie(op(13, 20), uit)], [['uitslag', 'uitslag', false], ['uitslag', 'uitslag', true], ['uitslag', 'punten', false]]);
+  assert.deepEqual([zie(uit, uit, { punten: P, uitslag: U }), zie(uit, uit, { uitslag: U })], [['uitslag', null, false], ['uitslag', null, true]]);
+  assert.deepEqual(zie(op(13, 12), uit, { afgezegd: 'zelf' }), ['afgezegd', null, false]);
+  const niet = beeldVan(stand({ quiz: quiz() }), einde, 312); assert.deepEqual([niet.komt, niet.erNiet], [null, false], 'wie niet meedeed, mist ook niets');
+});
+
+test('wie nooit mee kan doen, en vanaf welke week jij weer mag', () => {
+  assert.deepEqual([isSpeler(mij()), isSpeler(mij({ geschorst: true })), isSpeler(mij({ beheerder: true })), isSpeler(mij({ profiel: false, gezien: 0 }))], [true, false, false, true], 'een profiel maken of films toevoegen kan nog');
+  const weken = [week(1, 'horror'), week(2, 'komedie')], volgt = (m, nu, extra) => beeldVan(stand({ mij: mij(m), volgende: weken, ...extra }), nu, 312).opnieuw?.id ?? null;
+  assert.deepEqual([volgt({}, op(15, 9)), volgt({ weerVanaf: op(24, 13) }, op(15, 9)), volgt({ weerVanaf: op(31, 13) }, op(15, 9)), volgt({}, op(15, 9), { aan: false })], ['q1', 'q2', null, null]);
+  assert.equal(volgt({}, op(17, 13)), 'q2', 'die van nu telt niet: daar kun je je al voor opgeven');
+});
+
+test('wanneer een scherm opnieuw getekend moet worden: bij elke stap van de week, en om middernacht', () => {
+  const s = stand({ quiz: quiz({ meedoen: true }) }), wissels = [];
+  for (let nu = op(10, 13), eerder = plekInWeek(s, nu); nu < op(17, 13, 5); nu += 60_000) { const p = plekInWeek(s, nu); if (p !== eerder) wissels.push(new Date(nu).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })); eerder = p }
+  assert.deepEqual(wissels, ['zo 23:59', 'ma 00:00', 'di 00:00', 'wo 00:00', 'wo 19:45', 'wo 20:00', 'wo 20:04', 'do 00:00', 'do 12:00', 'do 23:59', 'vr 00:00', 'za 00:00', 'zo 00:00', 'zo 13:00']);
+  assert.deepEqual([plekInWeek({ stand: 'laden' }, nu), plekInWeek({ stand: 'fout' }, nu)], ['laden', 'fout']);
 });
 
 test('wanneer de app weer kijkt: niemand kijkt = niet, open = elke 20 seconden, en precies na elk moment', () => {

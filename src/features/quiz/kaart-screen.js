@@ -2,6 +2,7 @@
 // van een bekende film uit het genre. Alleen tekenen: wat erop staat en wie er zit, bepaalt pagina.js.
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
+import { t } from '../../core/i18n/index.js';
 import { S } from '../../core/shell.js';
 import { registerNaast } from '../../core/sheets.js';
 import { META, want } from '../../core/tmdb/meta.js';
@@ -13,7 +14,7 @@ import { bron, quizAan } from './bron.js';
 import { klokVak, vulKlokken } from './delen.js';
 import { beeldFilm } from './genres.js';
 import { beeldVan } from './logic.js';
-import { kaartVan } from './pagina.js';
+import { kaartVan, stoelenVan } from './pagina.js';
 import { kijkMee } from './leven.js';
 
 /** Het beeld bij het genre. Leeg zolang het er niet is: het doek is altijd even groot, dus er verspringt niets als het binnenkomt. */
@@ -27,14 +28,16 @@ const stoel = (wie, ik) => (wie === 'ik' ? `<span class="gstoel${ik.goud ? ' gou
   : `<span class="gstoel">${wie ? '<span class="av m32"></span>' : ''}<i></i></span>`);
 const opDoek = k => (k.dicht ? `<span class="qkgordijn">${k.tot ? klokVak(k.tot) : ''}</span>` : beeld(k.genre));
 const zaaltje = k => `<span class="gzaaltje" aria-hidden="true">${opDoek(k)}<span class="gstoelen">${k.stoelen.map(w => stoel(w, ikPersoon())).join('')}</span></span>`;
-/** Zonder punt, zoals bij de groepen eronder. Een schermlezer krijgt hem wel: dan leest hij de drie regels als losse zinnen voor. */
-const zin = s => (/[!?]$/.test(s) ? esc(s) : esc(s.replace(/\.$/, '')) + '<span class="vo">.</span>');
+/** Zonder punt, zoals bij de groepen eronder. Een schermlezer krijgt hem wel: dan leest hij de drie regels als losse zinnen voor. Een lege regel houdt zijn hoogte. */
+const zin = s => (!s ? '&nbsp;' : /[!?]$/.test(s) ? esc(s) : esc(s.replace(/\.$/, '')) + '<span class="vo">.</span>');
+/** Zolang we de stand niet weten, staat dezelfde kaart er al: een leeg doek en lege stoelen. Anders kwam hij later binnen, en schoof hij je groepen onder je vinger weg. */
+const nogLeeg = b => ({ naam: t('quiz.naam'), genre: null, kop: b.stand === 'fout' ? t('quiz.pagina.kaart.fout') : '', regel: '', stoelen: stoelenVan(0, 1, false) });
 
 /** De kaart, of '' als er geen quiz is. */
 export function quizKaart() {
   if (!quizAan()) return '';
   kijkMee();
-  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' && kaartVan(b, nu); if (!k) return '';
+  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' ? kaartVan(b, nu) : b.stand !== 'uit' && nogLeeg(b); if (!k) return '';
   queueMicrotask(() => { vulKlokken(); markeer() });   // meteen na het tekenen van de lijst (vrienden/screen.js)
   return `<div class="qkaartvak"><button class="gkaart qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}">${zaaltje(k)}
     <span class="gonder"><span><b>${zin(k.naam)}</b><small>${zin(k.kop)}</small><small>${zin(k.regel)}</small></span></span></button></div>`;

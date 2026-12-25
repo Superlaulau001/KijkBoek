@@ -32,14 +32,14 @@
     "winKort": "Win two cinema tickets",
     "zonder": "This is a test round: there is nothing to win this week.",
     "zonderKort": "Test round, no prize",
-    "doel": "Score the most points in {n} questions about {over}.",
-    "doelOm": "Score the most points in {n} questions about {over}, {w}.",
+    "doel": "Score the most points in {n}\u00a0questions about {over}.",
+    "doelOm": "Score the most points in {n}\u00a0questions about {over}, {w}.",
     "kanTot": "You can sign up until {w}.",
     "kanVanaf": "You can sign up {w}.",
     "teLaat": "It's too late to sign up for {d}'s quiz.",
     "geenNieuwe": "There is no new quiz planned yet.",
     "geenQuiz": "There is no film quiz right now.",
-    "weer": "You can sign up for the next one {w}.",
+    "weer": "Sign-up for the next quiz opens {w}.",
     "bezet": "{n} of {max} seats taken",
     "vrij": { "one": "{n} seat left", "other": "{n} seats left" },
     "vol": "All seats are taken",
@@ -50,11 +50,14 @@
     "isQuiz": "The quiz is {w}.",
     "begintOver": "The quiz starts in",
     "bezig": "The quiz has started",
+    "voorbij": "The quiz is over",
     "erNiet": "You weren't there",
     "top5": "The top 5 will be in the group {w}.",
+    "top5Zo": "The top 5 is coming up.",
+    "zonderNet": "You'll see how it went as soon as you're back online.",
+    "niemand": "Nobody scored any points",
     "sluit": "The group closes {w}.",
-    "plek": "{plek} out of {van}, with {p}", "vanDe": "out of {van},", "met": "with {p}", "jij": "You",
-    "gewonnen": "You won, with {p}",
+    "vanDe": "out of {van},", "met": "with {p}", "jij": "You",
     "verborgen": "Name hidden",
     "gaatNietDoor": "There is no quiz this week",
     "afgezegd": { "te-weinig": "Not enough people signed up.", "geen-vragen": "The questions weren't ready in time." },
@@ -74,17 +77,17 @@
       "snel": "Quick rate",
       "importeer": "Import from Letterboxd",
       "chat": "Go to the chat",
-      "groepschat": "Group chat",
       "invullen": "Fill in your ticket",
       "kaartje": "Go to the conversation",
       "oefen": "Practise with three questions",
       "herinner": "Remind me every week",
-      "agenda": "Add to your calendar"
+      "agendaQuiz": "Add the quiz to your calendar",
+      "agendaOpgeven": "Add sign-up to your calendar", "agendaVolgende": "Add the next sign-up to your calendar"
     },
     "afmelden": { "uitleg": "Someone else can then take your seat.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
     "prijs": {
       "invullen": { "kop": "You won!", "regel": "Fill in the ticket and we'll take care of the rest. You have until the end of {d}.", "kort": "Fill in your ticket" },
-      "ingevuld": { "kop": "We've got your ticket", "regel": "Your cinema tickets will arrive in the conversation with {app}." },
+      "ingevuld": { "kop": "We're getting your tickets", "regel": "You'll get them in the conversation with {app}." },
       "gestuurd": { "kop": "Your tickets are ready", "regel": "You'll find them in the conversation with {app}." }
     },
     "kop": { "top5": "The top 5", "week": "The week", "films": "The questions are about these", "uitleg": "How it works", "vorige": "The last quiz" },
@@ -97,7 +100,7 @@
       "wegWeb": "If you go to another tab or window during a question, that question doesn't count.",
       "taal": "The questions are in Dutch."
     },
-    "kaart": { "zo": "The quiz starts soon", "waarom": "See why", "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
+    "kaart": { "fout": "Couldn't load this", "zo": "The quiz starts soon", "waarom": "See why", "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
   },
   "mee": {
     "naam": "The other players see your name, even if you're not friends.",
@@ -116,7 +119,7 @@
   "demo": {
     "balk": "Example: {w}",
     "verder": "Next moment",
-    "won": "Pretend I won",
+    "won": "Win",
     "kaartje": "Sample cinema ticket",
     "tweePersonen": "2 people",
     "nietGeldig": "This is a sample, not a valid ticket."

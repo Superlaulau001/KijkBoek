@@ -2,7 +2,8 @@
 // de app: ben je op reis, dan klopt het daar ook.
 import { fmtDatum, fmtGetal, fmtKlok, locale, t } from '../../core/i18n/index.js';
 
-const dagNr = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 };
+/** Welke dag het is, op de kalender van het toestel: elke dag één meer. */
+export const dagNr = ms => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 };
 /** De dag: 'vandaag', 'vanavond' (vanaf 18.00), 'morgen', 'woensdag', en vanaf een week vooruit 'zondag 17 januari'. */
 export function dagTekst(ms, nu) {
   const n = dagNr(ms) - dagNr(nu);

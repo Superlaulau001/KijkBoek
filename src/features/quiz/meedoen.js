@@ -15,18 +15,19 @@ import { drawMee, zetMeeKnop } from './meedoen-screen.js';
 const EIGEN = ['vol', 'dicht', 'te-veel-vandaag', 'offline'], NOGEENS = ['offline', 'server', 'onbekend', 'niet-beschikbaar'];
 const foutTekst = f => t('quiz.mee.fout.' + (EIGEN.includes(f) ? f : NOGEENS.includes(f) ? 'onbekend' : 'kanNiet'));
 const mislukt = f => { feedback('fout'); toast(foutTekst(f)) };
+/** Wat er nu bij 'Doe mee' hoort: null = het kan, 'mee' = je doet al mee, en anders waarom het niet kan. Tussen openen en tikken kan er van alles veranderd zijn. */
+function watNu(b) { return b.stand !== 'ok' ? 'onbekend' : b.mee ? 'mee' : b.fase === 'open' ? null : 'dicht' }
 
 /** Je opgeven. d = het venster met de knop: de quizpagina, of 'quizMee' met het vinkje. */
 async function geefOp(d, akkoord) {
-  const b = beeldVan(bron().stand(), bron().nu());
-  if (b.stand !== 'ok' || b.fase !== 'open' || b.mee) return;
-  d.bezig = true; keepTop();
-  const r = await bron().doeMee(b.q.id, akkoord); d.bezig = false;
+  const b = beeldVan(bron().stand(), bron().nu()); let fout = watNu(b);
+  if (!fout) { d.bezig = true; keepTop(); fout = (await bron().doeMee(b.q.id, akkoord)).fout; d.bezig = false }
   const hier = topS() === d, venster = d.k === 'quizMee';
-  if (r.fout === 'geen-akkoord' && hier && !venster) return show({ k: 'quizMee', over: true });
-  if (hier && venster && !NOGEENS.includes(r.fout)) sluit(); else if (hier) keepTop();
-  if (r.fout) return mislukt(r.fout);
-  feedback('quiz-mee'); zeg(t('quiz.mee.gelukt')); herinner.doetMee();   // de pagina zegt het zelf al: een melding eroverheen was dubbel
+  if (fout === 'geen-akkoord' && hier && !venster) return show({ k: 'quizMee', over: true });
+  if (hier && venster && !NOGEENS.includes(fout)) sluit(); else if (hier) keepTop();
+  if (fout && fout !== 'mee') return mislukt(fout);
+  // de pagina zegt het zelf al. Staat de focus daar, dan leest VoiceOver het ook al voor
+  feedback('quiz-mee'); if (!document.activeElement?.closest?.('.qstand')) zeg(t('quiz.mee.gelukt')); herinner.doetMee();
 }
 
 registerSheet('quizMee', drawMee, { account: 'vrienden' });

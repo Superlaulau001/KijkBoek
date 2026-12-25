@@ -18,14 +18,16 @@ const mij = extra => ({ profiel: true, geschorst: false, beheerder: false, gezie
 const stand = extra => ({ stand: 'ok', fout: null, nu: op(10, 13, 5), aan: true, max: 250, minimum: 5, filmsNodig: 50, mij: mij(), quiz: quiz(), volgende: [week(1, 'horror')], prijs: null, ...extra });
 const MEE = { meedoen: true, gesprek: 'g1' }, PUNTEN = { punten: 1486, goed: 12, van: 15 };
 const TOP = [['zeynep', 'Zeynep', 1932], ['milan', 'Milan', 1905], [null, null, 1861], ['thijs', 'Thijs', 1840], ['puck', 'Puck', 1822]].map(([g, w, p], i) => ({ plek: i + 1, gebruikersnaam: g, weergavenaam: w, punten: p, goed: 14, jij: false, goud: false }));
-const kijk = (s, nu, gezien = 312) => { const b = beeldVan(stand(s), nu, gezien); return { b, p: b.stand === 'ok' && paginaVan(b, nu), k: b.stand === 'ok' && kaartVan(b, nu) } };
+/** De pagina en de kaart op dit moment, met een stand die net is opgehaald (nu in s: een stand van eerder). Vaste spaties zijn hier gewone; zie de proef 'regels breken'. */
+const zacht = x => JSON.parse(JSON.stringify(x).replace(/\u00a0/g, ' '));
+const kijk = (s, nu, gezien = 312) => { const b = beeldVan(stand({ nu, ...s }), nu, gezien), ok = b.stand === 'ok'; return { b, p: ok && zacht(paginaVan(b, nu)), k: ok && zacht(kaartVan(b, nu)) } };
 const labels = s => s.knoppen.map(x => x.label + (x.pri ? '*' : ''));
 
 test('zondag, opgeven kan', () => {
   const { p, k } = kijk({}, op(10, 13, 5));
   assert.deepEqual([p.naam, p.win, p.doel], ['Filmquiz: sciencefiction', 'Win twee bioscoopkaartjes naar een film die jij kiest.', 'Haal woensdag om 20.00 de meeste punten in 15 vragen over sciencefiction.']);
   assert.deepEqual([p.stand.kop, p.stand.stoelen.tekst, p.stand.regels, p.stand.onder, labels(p.stand)], ['', '143 van de 250 stoelen bezet', [], ['Opgeven kan tot vanavond 23.59.'], ['Doe mee*']]);
-  assert.deepEqual(p.week.map(r => [r.dag, r.klok, r.wat, r.nu, r.geweest]), [['Vandaag', 'tot 23.59', 'opgeven', true, false], ['Morgen', '12.00', 'de films', false, false], ['Woensdag', '20.00', 'de quiz, 4\u00a0minuten', false, false], ['Donderdag', '12.00', 'de top 5', false, false]]);
+  assert.deepEqual(p.week.map(r => [r.dag, r.klok, r.wat, r.nu, r.geweest]), [['Vandaag', 'tot 23.59', 'opgeven', true, false], ['Morgen', '12.00', 'de films', false, false], ['Woensdag', '20.00', 'de quiz, 4 minuten', false, false], ['Donderdag', '12.00', 'de top 5', false, false]]);
   assert.deepEqual([k.kop, k.regel, k.mee, k.meteen], ['Win twee bioscoopkaartjes', 'Nog 107 stoelen vrij', false, false]);
   assert.deepEqual([p.prijs, p.uitslag, p.films, p.ook, p.oefenen], [null, null, null, '', true]);
   const weinig = kijk({ quiz: quiz({ bezet: 3 }) }, op(10, 13, 5)).p.stand; assert.deepEqual(weinig.onder, ['Opgeven kan tot vanavond 23.59.', 'Nog 2 aanmeldingen nodig, anders gaat de quiz niet door.'], 'onder de knop: komt er iemand bij, dan schuift die niet op');
@@ -49,7 +51,7 @@ test('waarom je je niet kunt opgeven, met de knop die helpt', () => {
   const naamloos = st({ profiel: false }); assert.deepEqual([naamloos.regels, naamloos.onder, naamloos.stoelen, labels(naamloos)], [['Kies eerst een gebruikersnaam. Die zien de andere deelnemers.'], [tot], null, ['Kies een naam*']]);
   assert.deepEqual([st({ geschorst: true }).regels, st({ beheerder: true }).regels], [['Je account is geschorst. Je kunt nu niet meedoen.'], ['Jij maakt de vragen, dus je kunt niet meedoen.']]);
   assert.deepEqual(st({ weerVanaf: op(17, 13) }).regels, ['Je hebt de vorige quiz gewonnen.', 'Vanaf zondag 17 januari kun je weer meedoen.']);
-  const vol = st({}, { bezet: 250 }); assert.deepEqual([vol.kop, vol.regels, vol.herinner, labels(vol)], ['Alle stoelen zijn bezet', ['Zondag 17 januari om 13.00 kun je je opgeven voor de volgende.'], true, []]);
+  const vol = st({}, { bezet: 250 }); assert.deepEqual([vol.kop, vol.regels, vol.herinner, labels(vol)], ['Alle stoelen zijn bezet', ['Opgeven voor de volgende kan zondag 17 januari om 13.00.'], true, []]);
   assert.equal(kijk({ quiz: quiz({ bezet: 250 }) }, op(10, 14)).k.regel, 'Alle stoelen zijn bezet');
   const uit = kijk({ quiz: quiz({ uitgesloten: 'Je had twee accounts.' }) }, op(12, 14)); assert.deepEqual([uit.p.stand.kop, uit.p.stand.regels, uit.p.stand.reden], ['Je doet niet meer mee aan deze quiz', ['Je had twee accounts.'], true]);
   assert.equal(uit.k.kop, 'Je doet niet meer mee aan deze quiz'); assert.deepEqual([uit.p.films, uit.p.week, uit.p.oefenen], [null, null, false], 'verder is er niets meer te doen');
@@ -79,24 +81,23 @@ test('wat er bovenaan staat: het licht, het gordijn, het zwarte doek, de top 5 o
   assert.deepEqual([x(na, { ...MEE, punten: PUNTEN }), x(na, MEE)], [['zwart', [true, false, 8]], ['zwart', [false, false, 8]]], 'was je er niet, dan is je stoel leeg');
   assert.deepEqual([x(don, uitslag(23)), x(don, uitslag(null)), x(don, uitslag(1)), x(don, uitslag(1, 3))], [['lijst', null], ['lijst', null], ['winst', [true, false, 8]], ['winst', [true, false, 2]]]);
   assert.deepEqual([x(op(15, 9), uitslag(23)), x(op(15, 9), uitslag(1), prijs('invullen')), x(op(15, 9), uitslag(23), { volgende: [] })], [['licht', [false, false, 0]], ['winst', [true, false, 8]], ['gordijn', null]]);
-  const won = kijk({ quiz: quiz(uitslag(1)), ...prijs('gestuurd') }, op(15, 9)).p; assert.deepEqual([won.stand.regels, won.week, won.prijs.kop], [['Vanaf zondag 24 januari kun je weer meedoen.'], null, 'Je kaartjes staan klaar']);
+  const won = kijk({ quiz: quiz(uitslag(1)), ...prijs('gestuurd') }, op(15, 9)).p; assert.deepEqual([won.stand.regels, won.stand.onder, won.week, won.prijs.kop, won.opDoek], [[], ['Vanaf zondag 24 januari kun je weer meedoen.'], null, 'Je kaartjes staan klaar', true], 'onder de knop: niet alsof je met het kaartje moet wachten');
   const weer = kijk({ prijs: prijs('gestuurd').prijs }, zo).p; assert.deepEqual([weer.doek, weer.prijs.knop.label, labels(weer.stand)], ['licht', 'Naar het gesprek', ['Doe mee*']], 'je mag alweer meedoen: dan gaat de pagina daarover');
 });
 
 test('de uitslag: je plek, je hebt gewonnen, of je speelde niet; en na sluiten blijft hij staan tot de volgende', () => {
-  const met = (nu, plek, punten = PUNTEN, extra) => kijk({ quiz: quiz({ ...MEE, spelers: 131, punten, uitslag: { top: TOP, plek, van: 131 } }), ...extra }, nu);
-  const u = met(op(14, 13), 23); assert.deepEqual([u.p.uitslag.mijn, u.p.stand.kop, u.p.stand.regels, labels(u.p.stand)], ['23e van de 131, met 1.486 punten', '', ['De groep sluit vanavond om 23.59.'], ['Groepschat*']]);
-  assert.deepEqual([u.p.uitslag.groot, u.p.uitslag.rest.join(' ')], ['23e', 'van de 131, met 1.486 punten'], 'dezelfde woorden, met de plek apart');
+  const met = (nu, plek, punten = PUNTEN, extra) => kijk({ quiz: quiz({ ...MEE, spelers: 131, punten, uitslag: { top: TOP, plek, van: 131 } }), ...extra }, nu), mijn = x => [x.p.uitslag.groot, ...x.p.uitslag.rest].join(' ');
+  const u = met(op(14, 13), 23); assert.deepEqual([mijn(u), u.p.stand.kop, u.p.stand.regels, labels(u.p.stand)], ['23e van de 131, met 1.486 punten', '', ['De groep sluit vanavond om 23.59.'], ['Naar de chat*']]);
   assert.deepEqual(u.p.uitslag.top.map(x => [x.plek, x.naam, x.punten]), [[1, 'Zeynep', '1.932'], [2, 'Milan', '1.905'], [3, 'Naam verborgen', '1.861'], [4, 'Thijs', '1.840'], [5, 'Puck', '1.822']]);
   assert.equal(u.p.win, '', 'wie speelde, ziet eerst wat het werd'); assert.match(met(op(15, 9), 23).p.win, /^Win twee/);
-  assert.deepEqual([u.k.kop, u.k.regel], ['Je werd 23e', 'Bekijk de top 5']); assert.equal(met(op(14, 13), 1).p.uitslag.mijn, 'Je hebt gewonnen, met 1.486 punten'); assert.equal(met(op(14, 13), 1).k.kop, 'Je hebt gewonnen!');
-  const niet = met(op(14, 13), null, null); assert.deepEqual([niet.p.uitslag.mijn, niet.p.uitslag.groot, niet.p.uitslag.rest, niet.k.kop], ['Je was er niet bij', '', [], 'De uitslag is er']);
-  const later = met(op(15, 9), 23); assert.deepEqual([later.p.mee, later.p.naam, later.p.stand.regels, later.p.uitslag.mijn], [false, 'Filmquiz: horror', ['Opgeven kan zondag om 13.00.'], '23e van de 131, met 1.486 punten']);
+  assert.deepEqual([u.k.kop, u.k.regel], ['Je werd 23e', 'Bekijk de top 5']); assert.deepEqual([met(op(14, 13), 1).p.uitslag.won, u.p.uitslag.won, met(op(14, 13), 1).k.kop], [true, false, 'Je hebt gewonnen!']);
+  const niet = met(op(14, 13), null, null); assert.deepEqual([niet.p.uitslag.plek, niet.p.uitslag.groot, niet.p.uitslag.rest, niet.k.kop, niet.k.regel], [null, '', [], 'De uitslag is er', 'Bekijk de top 5']);
+  const later = met(op(15, 9), 23); assert.deepEqual([later.p.mee, later.p.naam, later.p.stand.regels, mijn(later)], [false, 'Filmquiz: horror', ['Opgeven kan zondag om 13.00.'], '23e van de 131, met 1.486 punten']);
   assert.deepEqual([later.k.naam, later.k.regel], ['Filmquiz: horror', 'Opgeven kan zondag om 13.00.']); assert.equal(uitslagVan(null), null);
   const uit = met(op(15, 9), 23, PUNTEN, { volgende: [] }); assert.deepEqual([uit.p.stand.regels, uit.p.week, uit.k], [['Er staat nu geen nieuwe quiz klaar.'], null, null]);
   const p = stand => met(op(14, 13), 1, PUNTEN, { prijs: { id: 'p', gesprek: 'f', stand, tot: op(21, 23, 59) } });
   assert.deepEqual([p('invullen').p.prijs.regel, p('invullen').k.kop, p('invullen').k.regel], ['Vul het kaartje in, dan regelen wij de rest. Dat kan tot en met donderdag 21 januari.', 'Je hebt gewonnen!', 'Vul je kaartje in']);
-  assert.deepEqual([p('ingevuld').p.prijs.kop, p('gestuurd').p.prijs.kop, p('voorbij').p.prijs], ['Je kaartje is binnen', 'Je kaartjes staan klaar', null]);
+  assert.deepEqual([p('ingevuld').p.prijs.kop, p('gestuurd').p.prijs.kop, p('voorbij').p.prijs], ['We regelen je kaartjes', 'Je kaartjes staan klaar', null]);
 });
 
 test('je doet niet mee: de kaart gaat over de volgende week, en op de pagina staat wat er met deze is', () => {
@@ -111,9 +112,57 @@ test('je doet niet mee: de kaart gaat over de volgende week, en op de pagina sta
 });
 
 test('afgezegd terwijl je meedoet: waarom, en wanneer de volgende is', () => {
-  const st = a => kijk({ quiz: quiz({ ...MEE, afgezegd: a }) }, op(11, 9)), v = 'Zondag om 13.00 kun je je opgeven voor de volgende.';
+  const st = a => kijk({ quiz: quiz({ ...MEE, afgezegd: a }) }, op(11, 9)), v = 'Opgeven voor de volgende kan zondag om 13.00.';
   assert.deepEqual([st('te-weinig').p.stand.kop, st('te-weinig').p.stand.regels, st('te-weinig').p.week], ['Deze week gaat de quiz niet door', ['Er waren te weinig aanmeldingen.', v], null]);
-  assert.deepEqual([st('geen-vragen').p.stand.regels, st('zelf').p.stand.regels], [['De vragen waren niet op tijd klaar.', v], [v]]); assert.equal(st('zelf').k.kop, 'Deze week gaat de quiz niet door');
+  assert.deepEqual([st('geen-vragen').p.stand.regels, st('zelf').p.stand.regels], [['De vragen waren niet op tijd klaar.', v], [v]]); assert.deepEqual([st('zelf').k.kop, st('zelf').k.regel], ['Deze week gaat de quiz niet door', 'Opgeven kan zondag om 13.00.']);
+});
+
+test('net na de laatste vraag, met een stand van ervoor: je punten komen, en dat is iets anders dan dat je er niet bij was', () => {
+  const na = op(13, 20, 5), uit = op(14, 12, 1), x = (s, q, nu = na) => { const { b, p, k } = kijk({ ...s, quiz: quiz({ ...MEE, ...q }) }, nu); return { b, p, k, zie: [p.doek, p.stand.kop, ...p.stand.regels, p.rij.ik, k.stoelen[3]] } };
+  const eerder = { nu: op(13, 20, 3) }, net = x(eerder); assert.deepEqual(net.zie, ['zwart', 'De quiz is voorbij', 'Je punten komen zo.', true, 'ik'], 'je hoofd blijft zitten, ook op de kaart');
+  assert.deepEqual([net.k.kop, net.k.regel, labels(net.p.stand)], ['De quiz is voorbij', 'Je punten komen zo.', ['Naar de chat*']], 'de knop is dezelfde als straks: die verspringt dus niet');
+  assert.deepEqual(x({ ...eerder, fout: 'offline' }).zie.slice(1, 3), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.']); assert.equal(x({ ...eerder, fout: 'server' }).p.stand.regels[0], 'Je punten komen zo.', 'een haperende server is zo weer terug');
+  assert.deepEqual(x({}).zie, ['zwart', 'Je was er niet bij', 'Morgen om 12.00 staat de top 5 in de groep.', false, ''], 'een stand van erna zonder punten: dan pas weten we het');
+  assert.deepEqual(x({}, { punten: PUNTEN }).zie.slice(1, 3), ['1.486 punten', '12 van de 15 vragen goed']);
+  // en hetzelfde als de uitslag er hoort te zijn, maar nog niet binnen is
+  const oud = { nu: op(14, 11, 50) }; assert.deepEqual(x(oud, { punten: PUNTEN }, uit).zie, ['zwart', '1.486 punten', '12 van de 15 vragen goed', 'De top 5 komt zo.', true, 'ik']); assert.deepEqual(x(oud, {}, uit).zie, ['zwart', 'Je was er niet bij', 'De top 5 komt zo.', false, '']);
+  assert.deepEqual(x(eerder, {}, uit).zie, ['zwart', 'De quiz is voorbij', 'De top 5 komt zo.', true, 'ik'], 'een halve dag zonder internet');
+});
+
+test('nul punten: wel de streepjes, en winnen kan niet zonder punten', () => {
+  const NUL = { punten: 0, goed: 0, van: 15 }, na = kijk({ quiz: quiz({ ...MEE, punten: NUL }) }, op(13, 20, 5)); assert.deepEqual([na.p.stand.kop, na.p.stand.punten, na.p.stand.regels[0]], ['0 punten', NUL, '0 van de 15 vragen goed']);
+  const met = (plek, top, nu = op(14, 13)) => kijk({ quiz: quiz({ ...MEE, punten: plek && NUL, uitslag: { top, plek, van: plek ? 3 : 0 } }) }, nu);
+  for (const plek of [1, 2, null]) {   // de server geeft iedereen die iets instuurde een plek, maar in de top staat alleen wie punten haalde
+    const { p, k } = met(plek, []); assert.deepEqual([p.doek, p.stand.kop, p.stand.regels, k.kop, k.regel], ['zwart', 'Niemand haalde punten', ['De groep sluit vanavond om 23.59.'], 'De uitslag is er', 'Niemand haalde punten'], 'plek ' + plek);
+  }
+  const laatste = met(131, TOP); assert.deepEqual([laatste.p.doek, laatste.k.kop, laatste.k.regel], ['lijst', 'Je werd 131e', 'Bekijk de top 5']);
+});
+
+test('een prijs van eerder drukt niet weg wat er deze week speelt', () => {
+  const oud = (st = 'invullen') => ({ prijs: { id: 'p', gesprek: 'f', stand: st, tot: op(21, 23, 59) } }), kaart = (nu, q, extra) => { const { k } = kijk({ ...oud(), quiz: quiz(q), ...extra }, nu); return [k.naam, k.kop, k.regel, k.meteen] };
+  const punten = { ...MEE, punten: PUNTEN }, uit = plek => ({ ...punten, uitslag: { top: TOP, plek, van: 131 } }), prijs = ['Filmquiz', 'Je hebt gewonnen!', 'Vul je kaartje in', false], deze = 'Filmquiz: sciencefiction';
+  assert.deepEqual([kaart(op(10, 14), {}), kaart(op(11, 13), MEE)], [prijs, prijs], 'anders gaat het kaartje voor: daar zit een dag aan vast');
+  assert.deepEqual([kaart(op(13, 19, 50), MEE), kaart(op(13, 20, 2), MEE)], [[deze, 'De quiz begint zo', 'Naar binnen', true], [deze, 'De quiz is bezig', 'Naar binnen', true]], 'een tik gaat meteen de zaal in');
+  assert.deepEqual([kaart(op(13, 20, 5), punten), kaart(op(14, 13), uit(23))], [[deze, '1.486 punten', 'Morgen om 12.00 staat de top 5 in de groep.', false], [deze, 'Je werd 23e', 'Bekijk de top 5', false]], 'anders leek het alsof je deze quiz won');
+  assert.deepEqual(kaart(op(14, 13), uit(1)), [deze, 'Je hebt gewonnen!', 'Vul je kaartje in', false], 'tenzij dat zo is'); assert.deepEqual(kaart(op(15, 9), uit(1)), [deze, 'Je hebt gewonnen!', 'Vul je kaartje in', false]);
+  // je won een proefronde, en er ligt nog een prijs van een andere week: die hoort niet op het doek
+  const { p } = kijk({ ...oud('gestuurd'), quiz: quiz({ ...uit(1), kaartjes: false }) }, op(14, 13)); assert.deepEqual([p.doek, p.opDoek, p.prijs.kop], ['winst', false, 'Je kaartjes staan klaar']); assert.equal(kijk({ ...oud(), quiz: quiz(uit(1)) }, op(14, 13)).p.opDoek, true);
+  // de quiz staat uit, en er is dus geen volgende week: je kaartje kun je nog steeds invullen
+  for (const q of [uit(23), {}]) { const x = kijk({ ...oud(), quiz: quiz(q), aan: false }, op(15, 9)); assert.deepEqual([x.k.regel, x.p.prijs.knop.label, x.p.stand.regels], ['Vul je kaartje in', 'Vul je kaartje in', ['Er staat nu geen nieuwe quiz klaar.']]) }
+  assert.equal(kijk({ ...oud('gestuurd'), aan: false }, op(15, 9)).b.stand, 'uit');
+});
+
+test('won je net, dan staat er overal vanaf wanneer je weer mee mag doen, en nergens de zondag ervoor', () => {
+  const won = { mij: mij({ weerVanaf: op(24, 13) }), volgende: [week(1, 'horror'), week(2, 'komedie')] }, later = nu => kijk({ ...won, prijs: { id: 'p', gesprek: 'f', stand: 'gestuurd', tot: op(21, 23, 59) } }, nu);
+  for (const nu of [op(15, 9), op(17, 14)]) assert.equal(later(nu).k.regel, 'Vanaf zondag 24 januari kun je weer meedoen.', 'ook als de anderen zich al kunnen opgeven');
+  assert.equal(later(op(15, 9)).b.opnieuw.id, 'q2', 'dat is de zondag voor in je agenda'); assert.equal(kijk({ volgende: won.volgende }, op(15, 9)).b.opnieuw.id, 'q1'); assert.equal(kijk({ ...won, volgende: [week(1, 'horror')] }, op(15, 9)).b.opnieuw, null, 'die week kent de server nog niet');
+});
+
+test('regels breken niet op een rare plek: het getal blijft bij de vragen, en de tijd bij \'om\'', () => {
+  const zoek = (s, nu) => { const b = beeldVan(stand({ nu, ...s }), nu, 312); return JSON.stringify([paginaVan(b, nu), kaartVan(b, nu)]) };
+  for (const taal of ['nl', 'en']) for (const [s, nu] of [[{}, op(10, 14)], [{ quiz: quiz({ bezet: 250 }) }, op(10, 14)], [{ quiz: quiz(MEE) }, op(11, 13)], [{ quiz: quiz({ ...MEE, afgezegd: 'zelf' }) }, op(11, 13)], [{ quiz: quiz(MEE) }, op(13, 20, 5)], [{}, op(12, 9)]]) {
+    setSetting('taal', taal); try { const alles = zoek(s, nu); assert.doesNotMatch(alles, /(\bom|\bat|vanavond) \d|\d (vragen|questions) (over|about)/); assert.match(alles, /\u00a0/) } finally { setSetting('taal', 'nl') }
+  }
 });
 
 test('in het Engels, en op de website', () => {
@@ -122,7 +171,7 @@ test('in het Engels, en op de website', () => {
   try {
     const gewoon = s => s.replace(/\u202f/g, ' '), { p } = kijk({ quiz: quiz(MEE) }, op(10, 14)), alle = JSON.stringify(p); assert.equal(uitleg().at(-1), 'The questions are in Dutch.');
     assert.deepEqual(p.stand.regels.map(gewoon), ["You'll see the films tomorrow at 12:00 PM."]); assert.doesNotMatch(alle, /quiz\.pagina|\{\w+\}/);
-    const u = uitslagVan(quiz({ ...MEE, punten: PUNTEN, uitslag: { top: TOP, plek: 23, van: 1131 } })); assert.equal(u.mijn, '23rd out of 1,131, with 1,486 points');
+    const u = uitslagVan(quiz({ ...MEE, punten: PUNTEN, uitslag: { top: TOP, plek: 23, van: 1131 } })); assert.equal([u.groot, ...u.rest].join(' '), '23rd out of 1,131, with 1,486 points');
     for (const [n, s] of [[1, '1st'], [2, '2nd'], [3, '3rd'], [11, '11th'], [22, '22nd'], [113, '113th']]) assert.equal(kijk({ quiz: quiz({ ...MEE, punten: PUNTEN, uitslag: { top: TOP, plek: n, van: 131 } }) }, op(14, 13)).k.kop, n === 1 ? 'You won!' : 'You came ' + s);
   } finally { setSetting('taal', 'nl') }
 });

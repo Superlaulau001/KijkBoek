@@ -27,6 +27,23 @@ test('zolang je kijkt elke 20 seconden, en niet meer als je weggaat', async () =
   E.kijk(); E.kijk(); await tik(20_500); assert.equal(roep.length, 3, 'vaak tekenen schuift het niet op');
   E.zetWaar(() => null); await tik(61_000); assert.equal(roep.length, 3); E.zetWaar(() => 'pagina'); E.kijk(); await stil(); assert.equal(roep.length, 4, 'terug: wat er stond was oud');
 });
+test('op de tel dat er iets verandert tekent elk toestel opnieuw, maar het haalt pas op na zijn eigen stukje toeval', async () => {
+  const einde = Date.parse('2027-01-13T19:03:45Z') - VOOR, trek = x => mock.method(Math, 'random', () => x);
+  for (const [lot, na] of [[0.04, 200], [0.5, 2500], [0.96, 4800]]) {
+    E.vergeet(); mock.timers.setTime(einde - 10_000); trek(lot); roep = []; E.kijk(); await stil(); assert.equal(roep.length, 1);
+    trek(0); await tik(10_000);   // vanaf hier trekt het toeval steeds 0: wie bij elke keer tekenen opnieuw loot, komt te vroeg
+    for (let i = 0; i < 5; i++) E.kijk({ zelf: true }); await stil(); assert.equal(roep.length, 1, 'de klok tekent, maar haalt niet op');
+    await tik(na - 50); assert.equal(roep.length, 1, lot + ': te vroeg'); await tik(100); assert.equal(roep.length, 2, lot + ': te laat');
+  }
+  E.vergeet(); mock.timers.setTime(einde - 10_000); trek(0.96); roep = []; E.kijk(); await stil(); await tik(10_000); E.kijk(); await stil(); assert.equal(roep.length, 2, 'open je hem zelf op dat moment, dan meteen');
+});
+test('alvast ophalen, terwijl er nog niemand kijkt: één keer', async () => {
+  E.zetWaar(() => null); E.alvast(); E.alvast(); await stil(); assert.deepEqual([roep.length, E.stand().stand], [1, 'ok']);
+  await tik(3600e3); E.alvast(); await stil(); assert.equal(roep.length, 1, 'bijhouden hoeft niet');
+  E.zetWaar(() => 'lijst'); E.kijk(); await stil(); assert.equal(roep.length, 2, 'pas als je kijkt'); E.vergeet(); E.zetWaar(() => null); roep = [];
+  fout = 'raar'; E.alvast(); await stil(); E.alvast(); await tik(60e3); assert.equal(roep.length, 1, 'lukte het niet, dan pas weer als je kijkt'); E.zetWaar(() => 'lijst'); fout = null; E.kijk(); await tik(3000); assert.equal(E.stand().stand, 'ok');
+  zetAccount(null); roep = []; E.alvast(); await stil(); assert.equal(roep.length, 0, 'zonder account vragen we niets');
+});
 test('een fout: nog eens, steeds iets later; wat er al stond blijft staan', async () => {
   fout = 'raar'; E.kijk(); await stil(); assert.deepEqual(E.stand(), { stand: 'fout', fout: 'onbekend' }); await tik(2100); assert.equal(roep.length, 2); await tik(2100); assert.equal(roep.length, 2); await tik(2000); assert.equal(roep.length, 3);
   fout = null; E.terug(); await stil(); assert.equal(E.stand().stand, 'ok'); fout = 'raar'; await tik(21_000); assert.deepEqual([E.stand().stand, E.stand().fout, E.stand().quiz.bezet], ['ok', 'onbekend', 10]);

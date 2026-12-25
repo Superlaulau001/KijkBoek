@@ -32,14 +32,14 @@
     "winKort": "Win twee bioscoopkaartjes",
     "zonder": "Dit is een proefronde: er valt deze week niets te winnen.",
     "zonderKort": "Proefronde, zonder prijs",
-    "doel": "Haal de meeste punten in {n} vragen over {over}.",
-    "doelOm": "Haal {w} de meeste punten in {n} vragen over {over}.",
+    "doel": "Haal de meeste punten in {n}\u00a0vragen over {over}.",
+    "doelOm": "Haal {w} de meeste punten in {n}\u00a0vragen over {over}.",
     "kanTot": "Opgeven kan tot {w}.",
     "kanVanaf": "Opgeven kan {w}.",
     "teLaat": "Voor de quiz van {d} kun je je niet meer opgeven.",
     "geenNieuwe": "Er staat nu geen nieuwe quiz klaar.",
     "geenQuiz": "Er is nu geen filmquiz.",
-    "weer": "{w} kun je je opgeven voor de volgende.",
+    "weer": "Opgeven voor de volgende kan {w}.",
     "bezet": "{n} van de {max} stoelen bezet",
     "vrij": { "one": "Nog {n} stoel vrij", "other": "Nog {n} stoelen vrij" },
     "vol": "Alle stoelen zijn bezet",
@@ -50,11 +50,14 @@
     "isQuiz": "{w} is de quiz.",
     "begintOver": "De quiz begint over",
     "bezig": "De quiz is bezig",
+    "voorbij": "De quiz is voorbij",
     "erNiet": "Je was er niet bij",
     "top5": "{w} staat de top 5 in de groep.",
+    "top5Zo": "De top 5 komt zo.",
+    "zonderNet": "Zodra je weer internet hebt, zie je hier hoe het ging.",
+    "niemand": "Niemand haalde punten",
     "sluit": "De groep sluit {w}.",
-    "plek": "{plek} van de {van}, met {p}", "vanDe": "van de {van},", "met": "met {p}", "jij": "Jij",
-    "gewonnen": "Je hebt gewonnen, met {p}",
+    "vanDe": "van de {van},", "met": "met {p}", "jij": "Jij",
     "verborgen": "Naam verborgen",
     "gaatNietDoor": "Deze week gaat de quiz niet door",
     "afgezegd": { "te-weinig": "Er waren te weinig aanmeldingen.", "geen-vragen": "De vragen waren niet op tijd klaar." },
@@ -74,17 +77,17 @@
       "snel": "Snel raten",
       "importeer": "Importeer van Letterboxd",
       "chat": "Naar de chat",
-      "groepschat": "Groepschat",
       "invullen": "Vul je kaartje in",
       "kaartje": "Naar het gesprek",
       "oefen": "Oefen met drie vragen",
       "herinner": "Herinner me elke week",
-      "agenda": "Zet in je agenda"
+      "agendaQuiz": "Zet de quiz in je agenda",
+      "agendaOpgeven": "Zet het opgeven in je agenda", "agendaVolgende": "Zet de volgende keer in je agenda"
     },
     "afmelden": { "uitleg": "Je stoel komt dan vrij voor iemand anders.", "ja": "Ja, meld me af", "klaar": "Je doet niet meer mee" },
     "prijs": {
       "invullen": { "kop": "Je hebt gewonnen!", "regel": "Vul het kaartje in, dan regelen wij de rest. Dat kan tot en met {d}.", "kort": "Vul je kaartje in" },
-      "ingevuld": { "kop": "Je kaartje is binnen", "regel": "Je krijgt je bioscoopkaartjes in het gesprek met {app}." },
+      "ingevuld": { "kop": "We regelen je kaartjes", "regel": "Je krijgt ze in het gesprek met {app}." },
       "gestuurd": { "kop": "Je kaartjes staan klaar", "regel": "Je vindt ze in het gesprek met {app}." }
     },
     "kop": { "top5": "De top 5", "week": "De week", "films": "Hier gaan de vragen over", "uitleg": "Hoe het werkt", "vorige": "De vorige quiz" },
@@ -97,7 +100,7 @@
       "wegWeb": "Ga je tijdens een vraag naar een ander tabblad of venster, dan telt die vraag niet.",
       "taal": ""
     },
-    "kaart": { "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
+    "kaart": { "fout": "Laden lukte niet", "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
   },
   "mee": {
     "naam": "De andere deelnemers zien je naam, ook als jullie geen vrienden zijn.",
@@ -116,7 +119,7 @@
   "demo": {
     "balk": "Voorbeeld: {w}",
     "verder": "Volgende moment",
-    "won": "Doe alsof ik won",
+    "won": "Win",
     "kaartje": "Voorbeeld van een bioscoopkaartje",
     "tweePersonen": "2 personen",
     "nietGeldig": "Dit is een voorbeeld, geen geldig kaartje."

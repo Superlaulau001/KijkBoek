@@ -51,6 +51,7 @@ export function stand() {
 }
 // Alles staat er al: ophalen hoeft niet.
 export const kijk = () => {};
+export const alvast = () => {};
 export const terug = () => {};
 export const zetWaar = () => {};
 export const ververs = async () => null;
