@@ -118,8 +118,8 @@
 
 /* wat VoiceOver zegt: bovenaan, anders steekt het onder de laag uit en kan die verschuiven */
 .qspel > .vo { top: 0; left: 0; }
-/* onzichtbaar, maar wel in beeld: anders laadt de browser ze niet (loading="lazy") */
-.qbeelden img { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+/* onzichtbaar, maar wel in beeld: anders laadt de browser ze niet (loading="lazy"). Het vak zelf, want een beeld dat binnen is zet de app op zichtbaar */
+.qbeelden { opacity: 0; } .qbeelden img { position: absolute; left: 0; top: 0; width: 2px; height: 2px; pointer-events: none; }
 
 /* Verminder beweging: het gordijn gaat in stappen van een seconde, en al het andere staat er meteen */
 @media (prefers-reduced-motion: reduce) {

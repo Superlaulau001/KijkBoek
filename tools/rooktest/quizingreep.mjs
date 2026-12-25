@@ -55,6 +55,7 @@ try {
       await binnen(1.5); await vraagEr(); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd: de laag zegt het', deel('stop')); await sleep(500); klopt('afgezegd: de zin op het gordijn', await zin(), 'Deze week gaat de quiz niet door.');
       await plaat('afgezegd'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('afgezegd, en je koos nog niets: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
       await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('afgezegd: het kruisje vraagt het eerst', `document.querySelector('.qweg').textContent`); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd met de vraag open', deel('stop')); await sleep(600);
+      klopt(`afgezegd terwijl je op 'Blijf' stond: de focus blijft in het spel`, await A.ev(`return document.activeElement===document.querySelector('.qspel')`), true);
       await A.doe('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(200); klopt(`afgezegd terwijl 'Ga je nu weg' er stond: één keer Escape is genoeg`, await A.ev(`return ${weg}`), true);
     },
     async verzet() {
@@ -79,8 +80,9 @@ try {
       await binnen(-7.5); await vraagEr(); await A.ev(`[...document.querySelectorAll('.qantw')].find(b=>b.querySelector('span').textContent==='2').click()`); await beheer('quiz_schrap', { nr: 1 }); await wacht('geschrapt: de laag zegt het', `document.querySelector('.qspel').dataset.doek==='geschrapt'`); await sleep(200);
       klopt('geschrapt: je telefoon doet niet alsof je het fout had', await A.ev(`return [__voel['quiz-gekozen'],__voel['quiz-goed']??0,__voel['quiz-fout']??0]`), [1, 0, 0]); await A.ev(`click('.qsluit')`); await sleep(200);
     },
-    /** Niemand grijpt in, maar je gaat zelf weg zonder te antwoorden. */
+    /** Niemand grijpt in, maar je gaat zelf weg: voordat het begint, en zonder te antwoorden. */
     async weg() {
+      await binnen(1.5); const n = base.log.length; await tik('.qsluit'); await sleep(2800); klopt('weg voordat het begint: het spel stopt ook echt', [await A.ev(`return ${weg}`), base.log.slice(n).filter(l => l.pad === 'rpc/quiz_vraag').length], [true, 0]);
       await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('weg: hij vraagt het eerst', `document.querySelector('.qweg').textContent`); await sleep(500); await tik('.qweg [data-act="quizSluit"]'); await sleep(500);
       klopt('weg: de laag is dicht, en de server weet dat deze vraag niet telt', [await A.ev(`return ${weg}`), await antwoord()], [true, [{ keuze: null, weg: true }]]);
       await A.ev(`click('.btn[data-act="quizSpeel"]')`); await wacht('weg: weer binnen, en deze vraag telt niet meer', `document.querySelector('.qspel')?.dataset.doek==='weg'`); await A.ev(`click('.qsluit')`); await sleep(200);

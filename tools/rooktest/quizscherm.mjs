@@ -2,16 +2,18 @@
 //   1. Er verspringt niets, en alles past: elke stand (quizstanden.mjs) met gewone en grote letters, in het Nederlands en het Engels, met de langste teksten.
 //      En elke stand heeft voor VoiceOver precies één kop.
 //   2. Het gordijn en het cijfer lopen gelijk met de klok: tijdens echt spelen (de oefenvragen), na drie seconden weg, na een toestel dat bleef hangen, als je
-//      later binnenkomt, en met 'Verminder beweging'. En het kruisje: 'Blijf' en 'Toch weg' kunnen nooit per ongeluk een antwoord zijn, en andersom.
-// node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd]      Duurt een halve minuut. Exit 1 als er iets niet klopt.
-import { startChrome } from './tabbladen-chrome.mjs';
+//      later binnenkomt, en met 'Verminder beweging'.
+//   3. Wat je aanraakt: het kruisje en de terugknop van de browser ('Blijf' en 'Toch weg' kunnen nooit per ongeluk een antwoord zijn, en andersom), echte vingers
+//      op de antwoorden, en je telefoon draaien.
+// node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd|vingers,terugknop,…]      Duurt een halve minuut. Exit 1 als er iets niet klopt.
+import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { MATEN } from './breed-schermen.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), alleen = (args.find(a => a.startsWith('--maat=')) || '').slice(7).split(',').filter(Boolean);
 if (!url) { console.log('Gebruik: node tools/rooktest/quizscherm.mjs http://localhost:5173/'); process.exit(1) }
 /** Elke maat met de ruimte voor de statusbalk en de thuisbalk (Chrome heeft die niet). */
 const VEILIG = { 'telefoon-smal': [20, 0], 'telefoon-klein': [20, 0], telefoon: [47, 34], 'telefoon-groot': [59, 34], tablet: [24, 20], liggend: [24, 20], laptop: [0, 0], laag: [0, 0] };
-const maten = alleen.length ? alleen : Object.keys(VEILIG), mis = [], deel = (args.find(a => a.startsWith('--alleen=')) || '').slice(9);
+const maten = alleen.length ? alleen : Object.keys(VEILIG), mis = [], deel = (args.find(a => a.startsWith('--alleen=')) || '').slice(9).split(',').filter(Boolean), wil = naam => !deel.length || deel.includes(naam);
 /** Een naam uit MATEN, of een eigen maat: --maat=1366x768 */
 const maatVan = m => MATEN[m] || m.split('x').map(Number);
 
@@ -74,15 +76,18 @@ for(const k of Object.keys(FEEDBACK).filter(k=>k.startsWith('quiz-'))){voel[k]=0
 const plek=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>x.toFixed(2)).join(' ')},MAG=['offset','easing','composite','computedOffset','transform','opacity','visibility'];
 const q=window.__q={fout,S,dichtBij,voel,scheef:0,hik:0,
   open(later=0){const echt=Date.now;let eerste=true;Date.now=()=>eerste?(eerste=false,echt()-later):echt();q.start=echt()-later+3000;S.openOefenen();Date.now=echt;q.vat()},
-  /* de voorbeeldquiz in, een halve seconde voor de eerste vraag: daar vraagt het kruisje het eerst, bij het oefenen niet */
-  async openQuiz(){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-500,echt=Date.now;
-    Date.now=()=>echt()+naar;q.start=echt()+naar+500;S.openSpel(D.stand().quiz);q.vat()},
+  /* de voorbeeldquiz in, zoveel ms voor de eerste vraag: daar vraagt het kruisje het eerst, bij het oefenen niet. Met de knop op de quizpagina (en de kaart in
+     Groepen eronder), of zonder */
+  async openQuiz({voor=500,knop=false}={}){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-voor,echt=Date.now;
+    Date.now=()=>echt()+naar;q.start=echt()+naar+voor;if(knop){__kb.navigate('tab',{id:'sociaal'});(await tot(()=>$('[data-soc="groepen"]'))).click();await tot(()=>$('.qkaart'));__kb.navigate('quiz');q.van=await tot(()=>$('.btn[data-act="quizSpeel"]'));q.van.focus();q.van.click()}else S.openSpel(D.stand().quiz);q.vat()},
   /* wat er net openging. Het eerste beeldje klopt meteen: er dooft geen lege vraag uit, en er komt niets nog aangeschoven */
   vat(){q.telHik();q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht();const vak=q.el.dataset.vak;
     for(const [naam,hoort] of [['.qzaalvak','zaal'],['.qspeelvak','vraag']])q.eis('openen',(getComputedStyle(q.el.querySelector(naam)).visibility==='visible')===(vak===hoort),naam+' klopt niet in het eerste beeldje');
     q.eis('openen',!q.el.querySelector('.qvak').getAnimations({subtree:true}).some(a=>a.transitionProperty),'er schuift of dooft nog iets in het eerste beeldje')},
   /* de haperingen van de computer zelf, zolang het spel openstaat */
   telHik(vorig=performance.now()){requestAnimationFrame(()=>{const nu=performance.now();if(nu-vorig>50)q.hik++;if(q.el.isConnected)q.telHik(nu)})},
+  /* welk antwoord je koos (0 = nog geen), en of 'Ga je nu weg …' er staat */
+  mijn:()=>q.knoppen.findIndex(b=>b.classList.contains('mijn'))+1,vlak:()=>!!q.el.querySelector('.qweg').textContent,
   dicht:()=>new DOMMatrix(getComputedStyle(q.el.querySelector('.qscherm'),'::before').transform).a,
   /* de app uit, en er weer in */
   weg(){Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
@@ -90,6 +95,8 @@ const q=window.__q={fout,S,dichtBij,voel,scheef:0,hik:0,
   /* waar we zijn: over = ms tot de tijd om is, na = ms na het begin van deze vraag. Een beweging hoort bij het beeldje, niet bij het moment dat wij kijken */
   nu(){const t=Date.now()-(performance.now()-document.timeline.currentTime)-q.start,nr=Math.floor(t/15000)+1;return {t,nr,na:t-(nr-1)*15000,over:(nr-1)*15000+10000-t}},
   tot:async na=>{while(q.nu().t<na)await w(8)},
+  /* de vraag staat er, en een tik telt: vlak nadat hij kwam nog niet (spel.js) */
+  vraagEr:async()=>{await tot(()=>$('.qspel .qvraag h2')&&$('.qspel').dataset.deel==='vraag');await w(450)},
   zeg:(naam,wat)=>{const r=naam+': '+wat;if(fout.length<40&&!fout.includes(r))fout.push(r)},
   eis:(naam,ja,wat)=>{if(!ja)q.zeg(naam,wat)},
   meet:(ms,naam,{speling=.012,trap=false}={})=>new Promise(klaar=>{const tot=performance.now()+ms;let n=0,sinds=0;(function stap(){
@@ -139,23 +146,57 @@ const PROEVEN = [
   }],
   // het kruisje: 'Ga je nu weg …' ligt precies over de rijen. Wat eronder ligt kun je niet raken, en vlak na 'Blijf' telt een tik nog niet
   ...['telefoon-smal', 'telefoon', 'laptop'].map(maat => ['het kruisje', maat, A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);
-    const el=q.el,midden=q.knoppen.map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}),onder=([x,y])=>document.elementFromPoint(x,y),mijn=b=>b.classList.contains('mijn');
-    const gekozen=()=>q.knoppen.some(mijn),vlak=()=>!!el.querySelector('.qweg').textContent,isEr=()=>$('.qspel')===el,eis=(ja,wat)=>q.eis('het kruisje',ja,wat);
+    const el=q.el,midden=q.knoppen.map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}),onder=([x,y])=>document.elementFromPoint(x,y);
+    const {vlak,mijn}=q,isEr=()=>$('.qspel')===el,eis=(ja,wat)=>q.eis('het kruisje',ja,wat);
     click('.qsluit');eis(vlak()&&isEr(),'hij vraagt het niet eerst');eis(document.activeElement?.dataset.act==='quizBlijf','de focus staat niet op Blijf');
     click('.qsluit');eis(isEr(),'twee keer snel op het kruisje is weg');
     for(const m of midden)eis(onder(m).closest('.qweg'),'een antwoord steekt door het vlak heen');
-    q.knoppen[2].click();dispatchEvent(new KeyboardEvent('keydown',{key:'2',bubbles:true}));eis(!gekozen(),'een antwoord telt terwijl het vlak er ligt');
     const b=el.querySelector('[data-act="quizBlijf"]').getBoundingClientRect(),op=[b.left+b.width/2,b.top+b.height/2];await w(450);
+    q.knoppen[2].click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'2',bubbles:true}));eis(!mijn(),'een antwoord telt terwijl het vlak er ligt');
     onder(op).closest('button').click();eis(!vlak(),'Blijf doet niets');eis(document.activeElement===el.querySelector('.qsluit'),'de focus is weg na Blijf');
-    onder(op).closest('button')?.click();eis(!gekozen(),'een tweede tik op Blijf koos een antwoord');await w(450);
-    q.knoppen[3].click();eis(gekozen()&&mijn(q.knoppen[3]),'daarna kun je niet meer kiezen');q.knoppen[0].click();eis(!mijn(q.knoppen[0]),'je kunt je antwoord veranderen');
-    click('.qsluit');eis(!$('.qspel'),'na je antwoord mag je zo weg');${UIT}`)])
+    onder(op).closest('button')?.click();eis(!mijn(),'een tweede tik op Blijf koos een antwoord');await w(450);
+    q.knoppen[3].click();eis(mijn()===4,'daarna kun je niet meer kiezen');q.knoppen[0].click();eis(mijn()===4,'je kunt je antwoord veranderen');
+    click('.qsluit');eis(!$('.qspel'),'na je antwoord mag je zo weg');${UIT}`)]),
+  // de tijd is om terwijl dat vlak er nog staat: er valt niets meer te vragen, dus het gaat vanzelf weg. Maar pas als je vinger los is, want een knop verdwijnt nooit
+  // onder je vinger. En het beeld van de film dat er dan staat, blijft: komt er een later binnen (of verdwijnt het), dan verandert het doek niet meer
+  ['tijd om onder het vlak', 'telefoon', async A => {
+    const punt = await A.ev(`${KLOK}await q.openQuiz({voor:-8500});await q.vraagEr();click('.qsluit');q.eis('tijd om',q.vlak(),'hij vraagt het niet eerst');await q.tot(9500);const r=$('#q-weg').getBoundingClientRect();return {x:r.left+9,y:r.top+9}`);
+    await A.doe('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punt] });
+    await A.ev(`const q=__q,{META}=await import('/src/core/tmdb/meta.js'),D=await import('/src/features/quiz/demo/bron.js');q.doek=()=>q.el.dataset.doek;await q.tot(10300);q.eis('tijd om',q.vlak(),'het vlak verdween onder je vinger');await tot(()=>q.el.dataset.deel==='uitkomst'&&q.doek()!=='dicht');
+      q.stond=q.doek();const b=[...META.values()].find(m=>m.b&&q.el.querySelector('.qbeelden img')?.src.endsWith(m.b))?.b;q.eis('tijd om',b,'er is geen enkel beeld, dus dit bewijst niets');for(const id of D.stand().quiz.films)META.set(id,{...META.get(id),b:q.stond==='film'?null:b})`);
+    await A.doe('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return A.ev(`const q=__q,{fout}=q,eis=(ja,wat)=>q.eis('tijd om',ja,wat);await w(400);eis(!q.vlak(),'het vlak staat er nog');eis(q.el.contains(document.activeElement),'de focus is uit het spel');eis(q.doek()===q.stond,'het doek wisselt nog van '+q.stond+' naar '+q.doek());${UIT}`);
+  }],
+  // de terugknop van de browser doet hetzelfde als het kruisje. Daarna sta je weer op de knop waar je vandaan kwam, ook als de pagina zich intussen opnieuw tekende
+  ...['telefoon', 'laptop'].map(maat => ['de terugknop', maat, A => A.ev(`${KLOK}await q.openQuiz({voor:3000,knop:true});await q.tot(900);const eis=(ja,wat)=>q.eis('de terugknop',ja,wat),waar=()=>location.pathname+' '+history.length,adres=waar();
+    history.back();await w(600);eis($('.qspel')===q.el&&q.vlak(),'hij vraagt het niet eerst');eis(document.activeElement?.dataset.act==='quizBlijf','de focus staat niet op Blijf');eis(waar()===adres,'het adres is '+waar()+' en was '+adres);
+    history.back();await w(600);eis(!$('.qspel'),'nog een keer terug, en het spel staat er nog');eis(!q.van.isConnected,'de pagina tekende zich niet opnieuw, dus dit bewijst niets');
+    const nu=document.activeElement;eis(nu.dataset.act==='quizSpeel'&&!nu.closest('[inert]'),'de focus is weg: '+(nu.className||nu.tagName));${UIT}`)]),
+  // echte vingers. Een antwoord telt zodra de vinger loslaat die erop neerkwam: ook na lang drukken, en ook als er al een andere vinger ligt. Van twee tegelijk telt
+  // de eerste, en nooit wat ertussenin ligt (dat maakt een iPhone ervan). Lag een vinger er al toen de vraag kwam, dan telt hij niet
+  ['vingers', 'telefoon', async A => {
+    const plek = await A.ev(`${KLOK}q.open(4000);await q.vraagEr();return [q.el.querySelector('.qscherm'),...q.knoppen].map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})`);
+    const stuur = type => async (...wie) => { await A.doe('Input.dispatchTouchEvent', { type, touchPoints: wie.map(nr => ({ id: nr, x: plek[nr][0], y: plek[nr][1] })) }); await sleep(50) }, neer = stuur('touchStart'), los = stuur('touchEnd');
+    const telt = (wat, nr) => A.ev(`const {eis,mijn}=__q;eis('vingers',mijn()===${nr},'${wat}: antwoord '+mijn()+' telt, en dat hoort ${nr} te zijn')`), vers = later => A.ev(`__q.S.sluitSpel();__q.open(${later})`), vraagEr = () => A.ev('await __q.vraagEr()');
+    await neer(1, 3); await los(1); await los(3); await telt('twee tegelijk', 1);
+    await vers(4000); await vraagEr(); await neer(0); await neer(2); await los(2); await telt('er ligt al een andere vinger', 2); await los(0);
+    await vers(4000); await vraagEr(); await neer(4); await sleep(700); await telt('hij ligt er nog', 0); await los(4); await telt('lang drukken', 4);
+    await vers(12000); await vraagEr(); await neer(3); await A.ev(`await tot(()=>__q.nu().nr===2,9000)`); await vraagEr(); await los(3); await telt('hij lag er al', 0); await neer(3); await los(3); await telt('daarna een gewone tik', 3);
+    return A.ev(`const q=__q,{fout}=q;${UIT}`);
+  }],
+  // het beeld van de film staat onzichtbaar klaar als de tijd om is, ook als je intussen je telefoon draait: dan hoort er een groter beeld bij
+  ['het beeld', 'telefoon', async A => {
+    await A.ev(`${KLOK}q.open(3000+25000-3500);await tot(()=>q.el.querySelector('.qbeelden img.ok'));const img=q.el.querySelector('.qbeelden img'),licht=e=>e===q.el?1:getComputedStyle(e).opacity*licht(e.parentElement);q.klein=img.src;await w(700);q.eis('het beeld',!licht(img),'het voorraadje is te zien')`);
+    await zetMaat(A, '844x390');
+    return A.ev(`const q=__q,{fout}=q,eis=(ja,wat)=>q.eis('het beeld',ja,wat);await tot(()=>q.el.querySelector('.qfilm > *'));eis(q.el.dataset.doek==='film','na het draaien is het beeld er niet: '+q.el.dataset.doek);
+      eis(q.el.querySelector('.qfilm img')?.src!==q.klein,'het is nog het kleine beeld, dus dit bewijst niets');${UIT}`);
+  }]
 ];
 
 const t0 = Date.now(), { opstelling, sluit } = await startChrome(url, {});
 setTimeout(() => { console.log('TOTALE TIMEOUT (120 s), gestopt.'); process.exit(1) }, 120e3).unref();
 const meld = (naam, fout, erbij) => { console.log(`${fout.length ? 'MIS' : 'ok '} ${naam}: ${erbij}`); for (const f of fout) { console.log('      ' + f); mis.push(`${naam}: ${f}`) } };
-if (deel !== 'tijd') await Promise.all(maten.map(async maat => {
+if (wil('maten')) await Promise.all(maten.map(async maat => {
   const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat);
   for (const taal of ['nl', 'en']) {
     await A.ev(`(await import('/src/core/settings.js')).setSetting('taal','${taal}');return 1`); await A.herlaad(); await A.ev(`${veilig(maat)}return 1`);
@@ -170,7 +211,7 @@ if (deel !== 'tijd') await Promise.all(maten.map(async maat => {
 }));
 // Hapert de computer zelf (er draait van alles naast, en er zit meer dan 50 ms tussen twee beeldjes), dan loopt het gordijn een tel achter, en zo hoort het ook.
 // Ging een proef mis en haperde het intussen, dan dus nog een keer, hooguit drie keer. Zonder hapering telt de eerste keer.
-if (deel !== 'maten') await Promise.all(PROEVEN.map(async ([naam, maat, doe]) => {
+await Promise.all(PROEVEN.filter(([naam]) => wil('tijd') || deel.some(d => naam.includes(d))).map(async ([naam, maat, doe]) => {
   for (let keer = 1, klaar = false; !klaar; keer++) {
     const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat); await A.ev(`${veilig(maat)}return 1`);
     const r = await doe(A).catch(e => ({ fout: [e.message], scheef: '?' })); r.fout.push(...A.fouten); await weg();
