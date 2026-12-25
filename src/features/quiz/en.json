@@ -45,7 +45,7 @@
     "vol": "All seats are taken",
     "nogNodig": { "one": "{n} more sign-up needed, or the quiz won't go ahead.", "other": "{n} more sign-ups needed, or the quiz won't go ahead." },
     "jeDoetMee": "You're in",
-    "zieFilms": "You'll see the films {w}.",
+    "zieFilms": "See the films {w}.",
     "filmsKomen": "The films are coming soon.",
     "isQuiz": "The quiz is {w}.",
     "begintOver": "The quiz starts in",
@@ -102,7 +102,8 @@
       "wegWeb": "If you go to another tab or window during a question, that question doesn't count.",
       "taal": "The questions are in Dutch."
     },
-    "kaart": { "fout": "Couldn't load this", "zo": "The quiz starts soon", "waarom": "See why", "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
+    "kaart": { "nodig": { "one": "{n} more sign-up needed", "other": "{n} more sign-ups needed" }, "zieTop5": "See the top 5 {w}.", "weer": "Join again from {d}.",
+      "fout": "Couldn't load this", "zo": "The quiz starts soon", "waarom": "See why", "binnen": "Go in", "plek": "You came {plek}", "gewonnen": "You won!", "uitslag": "The results are in", "top5": "See the top 5" }
   },
   "mee": {
     "naam": "The other players see your name, even if you're not friends.",

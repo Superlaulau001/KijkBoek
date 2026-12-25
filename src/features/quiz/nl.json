@@ -102,7 +102,8 @@
       "wegWeb": "Ga je tijdens een vraag naar een ander tabblad of venster, dan telt die vraag niet.",
       "taal": ""
     },
-    "kaart": { "fout": "Laden lukte niet", "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
+    "kaart": { "nodig": { "one": "Nog {n} aanmelding nodig", "other": "Nog {n} aanmeldingen nodig" }, "zieTop5": "{w} zie je de top 5.", "weer": "Weer meedoen vanaf {d}.",
+      "fout": "Laden lukte niet", "zo": "De quiz begint zo", "waarom": "Lees waarom", "binnen": "Naar binnen", "plek": "Je werd {plek}", "gewonnen": "Je hebt gewonnen!", "uitslag": "De uitslag is er", "top5": "Bekijk de top 5" }
   },
   "mee": {
     "naam": "De andere deelnemers zien je naam, ook als jullie geen vrienden zijn.",

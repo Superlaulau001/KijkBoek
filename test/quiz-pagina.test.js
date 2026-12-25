@@ -120,9 +120,10 @@ test('afgezegd terwijl je meedoet: waarom, en wanneer de volgende is', () => {
 
 test('net na de laatste vraag, met een stand van ervoor: je punten komen, en dat is iets anders dan dat je er niet bij was', () => {
   const na = op(13, 20, 5), uit = op(14, 12, 1), x = (s, q, nu = na) => { const { b, p, k } = kijk({ ...s, quiz: quiz({ ...MEE, ...q }) }, nu); return { b, p, k, zie: [p.doek, p.stand.kop, ...p.stand.regels, p.rij.ik, k.stoelen[3]] } };
-  const eerder = { nu: op(13, 20, 3) }, net = x(eerder); const TOP5 = 'Morgen om 12.00 staat de top 5 in de groep.';
+  const eerder = { nu: op(13, 20, 3) }, net = x(eerder); const TOP5 = 'Morgen om 12.00 staat de top 5 in de groep.', KORT = 'Morgen om 12.00 zie je de top 5.';
   assert.deepEqual(net.zie, ['zwart', 'De quiz is voorbij', 'Je punten komen zo.', TOP5, true, 'ik'], 'je hoofd blijft zitten, ook op de kaart');
-  const er = x({}, { punten: PUNTEN }); assert.deepEqual([net.k.kop, net.k.regel, labels(net.p.stand)], ['De quiz is voorbij', TOP5, ['Naar de chat*']]); assert.deepEqual([er.k.regel, er.p.stand.regels.at(-1), labels(er.p.stand)], [TOP5, TOP5, ['Naar de chat*']], 'onder je stoel verandert er niets als je punten er zijn: de knop verspringt niet');
+  const er = x({}, { punten: PUNTEN }); assert.deepEqual([net.k.kop, net.k.regel, labels(net.p.stand)], ['De quiz is voorbij', KORT, ['Naar de chat*']]);
+  assert.deepEqual([er.k.regel, er.p.stand.regels.at(-1), labels(er.p.stand)], [KORT, TOP5, ['Naar de chat*']], 'onder je stoel verandert er niets als je punten er zijn: de knop verspringt niet');
   assert.deepEqual(x({ ...eerder, fout: 'offline' }).zie.slice(1, 4), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.', TOP5]); assert.equal(x({ ...eerder, fout: 'server' }).p.stand.regels[0], 'Je punten komen zo.', 'een haperende server is zo weer terug');
   assert.deepEqual(x({}).zie, ['zwart', 'Je was er niet bij', TOP5, false, ''], 'een stand van erna zonder punten: dan pas weten we het');
   assert.deepEqual(er.zie.slice(1, 4), ['1.486 punten', '12 van de 15 vragen goed', TOP5]);
@@ -164,7 +165,7 @@ test('een prijs van eerder drukt niet weg wat er deze week speelt', () => {
   const punten = { ...MEE, punten: PUNTEN }, uit = plek => ({ ...punten, uitslag: { top: TOP, plek, gewonnen: plek === 1, van: 131 } }), prijs = ['Filmquiz', 'Je hebt gewonnen!', 'Vul je kaartje in', false], deze = 'Filmquiz: sciencefiction';
   assert.deepEqual([kaart(op(10, 14), {}), kaart(op(11, 13), MEE)], [prijs, prijs], 'anders gaat het kaartje voor: daar zit een dag aan vast');
   assert.deepEqual([kaart(op(13, 19, 50), MEE), kaart(op(13, 20, 2), MEE)], [[deze, 'De quiz begint zo', 'Naar binnen', true], [deze, 'De quiz is bezig', 'Naar binnen', true]], 'een tik gaat meteen de zaal in');
-  assert.deepEqual([kaart(op(13, 20, 5), punten), kaart(op(14, 13), uit(23))], [[deze, '1.486 punten', 'Morgen om 12.00 staat de top 5 in de groep.', false], [deze, 'Je werd 23e', 'Bekijk de top 5', false]], 'anders leek het alsof je deze quiz won');
+  assert.deepEqual([kaart(op(13, 20, 5), punten), kaart(op(14, 13), uit(23))], [[deze, '1.486 punten', 'Morgen om 12.00 zie je de top 5.', false], [deze, 'Je werd 23e', 'Bekijk de top 5', false]], 'anders leek het alsof je deze quiz won');
   assert.deepEqual(kaart(op(14, 13), uit(1)), [deze, 'Je hebt gewonnen!', 'Vul je kaartje in', false], 'tenzij dat zo is'); assert.deepEqual(kaart(op(15, 9), uit(1)), [deze, 'Je hebt gewonnen!', 'Vul je kaartje in', false]);
   // je won een proefronde, en er ligt nog een prijs van een andere week: die hoort niet op het doek
   const { p } = kijk({ ...oud('gestuurd'), quiz: quiz({ ...uit(1), kaartjes: false }) }, op(14, 13)); assert.deepEqual([p.doek, p.opDoek, p.prijs.kop], ['winst', false, 'Je kaartjes staan klaar']); assert.equal(kijk({ ...oud(), quiz: quiz(uit(1)) }, op(14, 13)).p.opDoek, true);
@@ -175,7 +176,7 @@ test('een prijs van eerder drukt niet weg wat er deze week speelt', () => {
 
 test('won je net, dan staat er overal vanaf wanneer je weer mee mag doen, en nergens de zondag ervoor', () => {
   const won = { mij: mij({ weerVanaf: op(24, 13) }), volgende: [week(1, 'horror'), week(2, 'komedie')] }, later = nu => kijk({ ...won, prijs: { id: 'p', gesprek: 'f', stand: 'gestuurd', tot: op(21, 23, 59) } }, nu);
-  for (const nu of [op(15, 9), op(17, 14)]) assert.equal(later(nu).k.regel, 'Vanaf zondag 24 januari kun je weer meedoen.', 'ook als de anderen zich al kunnen opgeven');
+  for (const nu of [op(15, 9), op(17, 14)]) assert.deepEqual([later(nu).k.regel, later(nu).p.stand.onder], ['Weer meedoen vanaf zondag 24 januari.', ['Vanaf zondag 24 januari kun je weer meedoen.']], 'ook als de anderen zich al kunnen opgeven');
   assert.equal(later(op(15, 9)).b.opnieuw.id, 'q2', 'dat is de zondag voor in je agenda'); assert.equal(kijk({ volgende: won.volgende }, op(15, 9)).b.opnieuw.id, 'q1'); assert.equal(kijk({ ...won, volgende: [week(1, 'horror')] }, op(15, 9)).b.opnieuw, null, 'die week kent de server nog niet');
 });
 
@@ -191,7 +192,7 @@ test('in het Engels, en op de website', () => {
   setSetting('taal', 'en');
   try {
     const gewoon = s => s.replace(/\u202f/g, ' '), { p } = kijk({ quiz: quiz(MEE) }, op(10, 14)), alle = JSON.stringify(p); assert.equal(uitleg().at(-1), 'The questions are in Dutch.');
-    assert.deepEqual(p.stand.regels.map(gewoon), ["You'll see the films tomorrow at 12:00 PM."]); assert.doesNotMatch(alle, /quiz\.pagina|\{\w+\}/);
+    assert.deepEqual(p.stand.regels.map(gewoon), ['See the films tomorrow at 12:00 PM.']); assert.doesNotMatch(alle, /quiz\.pagina|\{\w+\}/);
     const u = uitslagVan(quiz({ ...MEE, punten: PUNTEN, uitslag: { top: TOP, plek: 23, van: 1131 } })); assert.equal([u.groot, ...u.rest].join(' '), '23rd out of 1,131, with 1,486 points');
     for (const [n, s] of [[1, '1st'], [2, '2nd'], [3, '3rd'], [11, '11th'], [22, '22nd'], [113, '113th']]) assert.equal(kijk({ quiz: quiz({ ...MEE, punten: PUNTEN, uitslag: { top: TOP, plek: n, gewonnen: n === 1, van: 131 } }) }, op(14, 13)).k.kop, n === 1 ? 'You won!' : 'You came ' + s);
   } finally { setSetting('taal', 'nl') }
