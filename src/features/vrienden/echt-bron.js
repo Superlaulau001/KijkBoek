@@ -74,9 +74,10 @@ function kijkVan(wie, filmId) {
 }
 export function gesprek(id) {
   const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
-  const eruit = inGroep && !g && alle.stand === 'ok', dicht = C.isDicht(i, eruit ? C.BIJNA : 0);   // een groep die er niet meer is, of waar je uit bent gezet
-  if (dicht || eruit || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
-    const info = dicht ? quizRij({ ...i, id, ongelezen: 0, laatste: null }) : null;   // de kop blijft staan: die weet nog wie er was, en brengt je naar de quizpagina
+  const weg = (inGroep && !g && alle.stand === 'ok') || (s.stand === 'fout' && s.fout === 'niet-gevonden');   // de groep is er niet meer, of je bent eruit gezet
+  if (weg || C.isDicht(i)) {
+    // van de quizgroep blijft de kop staan, ook als de quiz is afgezegd: die weet nog wie er was, en brengt je naar de quizpagina
+    const info = i?.soort === 'quiz' ? quizRij({ ...i, id, ongelezen: 0, laatste: null }) : null;
     return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null };
   }
   const ander = i && !inGroep && met(i), nieuw = alle.stand === 'ok' ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven

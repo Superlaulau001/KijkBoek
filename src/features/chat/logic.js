@@ -15,7 +15,7 @@ import { isDicht, isQuizgroep, geloofServer, wachtOpSlot, stopSlot } from './slo
 import { DRUK, KIJK_MS, OPNIEUW_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
 export { opWijziging, naamUitGroep } from './geheugen.js';
-export { isDicht, BIJNA } from './slot.js';
+export { isDicht } from './slot.js';
 export { controleer, opnieuw, verwijder } from './versturen.js';
 
 /** Na zoveel ms de lijst met gesprekken opnieuw ophalen bij het openen. */

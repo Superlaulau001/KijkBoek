@@ -264,9 +264,12 @@ test('de server sloot eerder dan onze klok: één poging, de lijst wordt vernieu
   vragen = []; for (let i = 0; i < 5; i++) { C.verstuurWachtende(); vangnet(QUIZ); await B.gelezen(QUIZ); await wacht(2) } assert.equal(aantal('stuur') + aantal('gelezen'), 0, 'geen lus');
 });
 
-test('eruit gezet of afgezegd, uren voor het sluiten: gewoon dat het gesprek er niet meer is', async () => {
-  await sluitOver(5 * UUR); await B.laadGesprek(QUIZ); serverSluit(); await C.laadGesprekken({ opnieuw: true }); const g = B.gesprek(QUIZ); assert.deepEqual([g.stand, g.dicht], ['weg', null]);
-  closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.match(document.querySelector('#panel').innerHTML, /Dit gesprek bestaat niet/);
+test('eruit gezet of afgezegd, uren voor het sluiten: voor jou is de groep dicht, en de kop brengt je naar de quizpagina', async () => {
+  const klopt = async wat => {
+    closeSheet(); show({ k: 'gesprek', id: QUIZ }); await wacht(); assert.equal(B.gesprek(QUIZ).stand, 'weg', wat); assert.match(staatEr(), /Deze groep is dicht/, wat);
+    assert.deepEqual(kopTekst(topS().kop), ['Filmquiz: horror', '212 mensen']);
+  };
+  await sluitOver(5 * UUR); delete berichten[QUIZ]; await klopt('de berichten merken het eerst'); rijen = rijen.filter(r => r.id !== QUIZ); await C.laadGesprekken({ opnieuw: true }); await klopt('de lijst weet het ook');
 });
 
 test('een oude link of melding naar een groep die er niet meer is: het gesprek zegt het, en opnieuw tekenen vraagt niets', async () => {
@@ -292,7 +295,7 @@ test('geschorst: in de quizgroep en bij Fillem staat waarom je niets kunt sturen
 
 test('de quiz wordt afgezegd terwijl je typt: het gesprek is er niet meer, en er staat niet dat jij geschorst bent', async () => {
   await sluitOver(5 * UUR); await scherm(QUIZ); stuk = n => n === 'stuur' && { fout: 'kan-niet-sturen' }; rijen = rijen.filter(r => r.id !== QUIZ); const klaar = B.stuur(QUIZ, { tekst: 'Hoi' }); await wacht(); assert.equal((await klaar).fout, 'kan-niet-sturen');
-  const g = B.gesprek(QUIZ); assert.deepEqual([g.stand, g.dicht], ['weg', null]); assert.match(staatEr(), /Dit gesprek bestaat niet/); assert.doesNotMatch(document.querySelector('.gvoet').outerHTML, /geschorst|ch-tekst/);
+  assert.equal(B.gesprek(QUIZ).stand, 'weg'); assert.match(staatEr(), /Deze groep is dicht/); assert.doesNotMatch(document.querySelector('.gvoet').outerHTML, /geschorst|ch-tekst/);
 });
 
 test('zolang we nog niet alles weten kun je al typen: het invoervak komt en gaat niet, en je cursor blijft waar hij was', async () => {
