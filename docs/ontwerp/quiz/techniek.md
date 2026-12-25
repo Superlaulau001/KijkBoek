@@ -140,7 +140,7 @@ Elke functie begint met de controle (`Niet ingelogd`, `geen-toegang`). Wat iets 
 Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-vragen`, `botst`, `niemand`, `leeg`, `te-lang`.
 
 - **Week:** `{id, maandag, genre, films, …de zes tijden, vragen (aantal), bezet, spelers, geteld, afgezegd, uitslag (boolean), prijs}`. `geteld`: het aanmelden is dicht en de server heeft gekeken of er genoeg waren. Dat gebeurt één keer; meldt iemand zich daarna af, dan verandert dat niets meer. `prijs` is `null` of `{stand, wacht}` (`wacht`: de winnaar schreef en jij hebt nog niet geantwoord). Heeft de winnaar geen account meer en kan een ander ze nog krijgen, dan is `stand` `voorbij` terwijl `prijzen` leeg is.
-- **Vraag:** `{nr, vraag, antwoorden, goed, film_id, bron, niveau, geschrapt, gespeeld, goed_door}`.
+- **Vraag:** `{nr, vraag, antwoorden, goed, film_id, bron, niveau, gezien, geschrapt, gespeeld, goed_door}`. `gezien`: een speler kreeg hem al te zien; wordt de quiz daarna verzet, dan telt hij niet meer mee.
 - **Speler:** `{gebruikersnaam, weergavenaam, punten, goed, ms, plek, gespeeld, weg, uitgesloten, geschorst}`, op volgorde van de uitslag. Tot die er is, is dit de voorlopige stand. `weg` = bij hoeveel vragen diegene uit de app ging.
 - **Prijs:** wat `quiz_prijs` geeft, plus `{plek, gebruikersnaam, weergavenaam, gesprek, berichten: [{id, van_fillem, tekst, kaart, film_id, created_at}]}`.
 

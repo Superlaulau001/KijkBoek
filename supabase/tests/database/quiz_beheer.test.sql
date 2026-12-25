@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(205);
+select plan(206);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -191,7 +191,7 @@ select is(pg_temp.kort(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, '{348}')$$)), 
 select is(pg_temp.kort(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, null, pg_temp.lijst(3, '{"vraag": "Wie speelt Ripley?", "goed": 1, "film_id": null, "bron": null, "niveau": null}'))$$)), 'western [348] 3',
   'alleen de vragen: de rest blijft, en de nieuwe lijst vervangt de oude helemaal');
 select is((select jsonb_agg(v - array['gespeeld', 'goed_door'] order by n) from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'vragen') with ordinality x(v, n)),
-  (select jsonb_agg(v || jsonb_build_object('nr', n, 'geschrapt', false) order by n)
+  (select jsonb_agg(v || jsonb_build_object('nr', n, 'gezien', false, 'geschrapt', false) order by n)
    from jsonb_array_elements(pg_temp.lijst(3, '{"vraag": "Wie speelt Ripley?", "goed": 1, "film_id": null, "bron": null, "niveau": null}')) with ordinality x(v, n)),
   'de vragen staan er precies zo in, genummerd vanaf 1; film, bron en niveau mogen leeg zijn');
 select is(pg_temp.kort(pg_temp.doe('quiz_zet(pg_temp.w(1))')), 'western [348] 3', 'niets meegeven verandert niets');
@@ -379,6 +379,8 @@ select pg_temp.ziet(1, 'quiz_vraag', 1, '0'), pg_temp.ziet(2, 'quiz_vraag', 2, '
 select set_config('quizbeheer.volgordes', pg_temp.volgordes(), true);
 select from pg_temp.verzet(1, 'uitslag_op', '20 hours');
 select is(pg_temp.volgordes(), current_setting('quizbeheer.volgordes'), 'komt alleen de uitslag later, dan blijven de antwoorden staan waar ze stonden');
+select is((select jsonb_agg(v -> 'nr' order by v -> 'nr') from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'vragen') v where (v ->> 'gezien')::boolean), '[1, 2, 3, 5]',
+  'de beheerder kan zien welke vragen er al in beeld waren, dus ook hoeveel er afvallen als hij verzet');
 select from pg_temp.doe('quiz_schrap(pg_temp.w(1), 2)');
 select from pg_temp.morgen();
 select is(pg_temp.geschrapt(), '[1, 2, 3, 5]', 'viel hij uit bij vraag 5, dan telt morgen niet meer mee wat iemand al zag, ook zonder antwoord te geven. Vraag 4 zag niemand');
