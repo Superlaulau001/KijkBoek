@@ -40,7 +40,11 @@ async function tik(o, sel, nogEens = false) {
     else for (const type of ['mousePressed', 'mouseReleased']) await o.A.doe('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   };
   const eerst = await waar(); await druk(eerst); if (!nogEens) return;
-  await wacht(o, "'Tik nogmaals'", `[...document.querySelectorAll(${JSON.stringify(sel)})].some(e=>/nogmaals/i.test(e.textContent))`); await sleep(700); const dan = await waar(); klopt(`${o.wie}: 'Tik nogmaals' staat waar de knop stond`, dan.map((v, i) => Math.abs(v - eerst[i]) < 12), [true, true]); await druk(dan);
+  await wacht(o, "'Tik nogmaals'", `[...document.querySelectorAll(${JSON.stringify(sel)})].some(e=>/nogmaals/i.test(e.textContent))`); await sleep(700); const dan = await waar();
+  // in het beheer schuift de uitleg eronder in beeld, dus daar mag de knop omhoog
+  const uitleg = await o.A.ev(`const e=$('#panel [data-uitleg]'),r=e?.getBoundingClientRect();return r?r.top>0&&r.bottom<=$('#panel').getBoundingClientRect().bottom:null`);
+  klopt(`${o.wie}: 'Tik nogmaals' staat waar de knop stond${uitleg === null ? '' : ', of iets hoger, en de uitleg eronder is te zien'}`,
+    [Math.abs(dan[0] - eerst[0]) < 12, uitleg === null ? Math.abs(dan[1] - eerst[1]) < 12 : uitleg && dan[1] < eerst[1] + 12], [true, true]); await druk(dan);
 }
 const typ = async (o, sel, tekst) => { await tik(o, sel); await o.A.doe('Input.insertText', { text: tekst }) };
 /** Even weg uit de app en weer terug: dan vraagt hij hoe het nu staat. */
