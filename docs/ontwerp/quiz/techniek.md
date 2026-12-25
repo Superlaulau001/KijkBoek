@@ -183,7 +183,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 | `lokaal.js`, `oefenvragen.json` | Een quiz die op je telefoon zelf draait, met dezelfde regels als de server: het oefenen en het voorbeeld |
 | `herinner.js`, `herinner-screen.js`, `agenda.js` | Welke meldingen de telefoon klaarzet; het agendabestand voor de website |
 
-Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, het beheerscherm in `src/features/quizbeheer/`.
+Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, het beheerscherm in `src/features/quizbeheer/`. Met 'Speel ze zelf' speelt de beheerder de 15 vragen van een week vooraf in hetzelfde spelscherm (`openProef` in `spelen.js`): even snel als in het echt, de quiz draait dan op het toestel zelf en er wordt niets bewaard.
 
 ### Spelen
 
