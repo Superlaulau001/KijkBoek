@@ -93,7 +93,8 @@ begin
 end $$;
 
 -- De winnaar schreef iets: een mail aan de beheerder. Altijd bij het eerste bericht sinds Fillem in dit gesprek iets schreef, en daarna hooguit om het
--- halfuur. Op 'Dank je wel!' hoeft hij niets te antwoorden, en toch moet hij het horen als een kaartje een week later bij de bioscoop niet werkt.
+-- halfuur. Op 'Dank je wel!' hoeft hij niets te antwoorden, en toch moet hij het horen als een kaartje een week later bij de bioscoop niet werkt. Kwam een
+-- bericht binnen dat halfuur, dan zet quiz_herinner (migratie 40) de mail erover klaar zodra het om is.
 create function intern.quiz_schreef(gesprek uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -366,22 +367,25 @@ begin
   return pg_catalog.regexp_replace(t, '(?<![[:alpha:]])([[:alpha:]])[^[:alpha:]]+(?=[[:alpha:]](?![[:alpha:]]))', '\1', 'g');
 end $$;
 
--- Zoals in migratie 29, maar dan met de naam zoals je hem leest, en met de quiz erbij. Niet: 'Filmquiz', 'Film Quiz: horror', 'Quizteam', 'De quizmaster' en
--- 'Beheerder van de quiz'. Wel: 'Filmquizzer', 'Quizkoning' en 'Appie' (dat leest als 'Apple'). Een vriendengroep mag 'Filmquiz' heten, maar geen 'Fillem Quiz'.
+insert into intern.woordfilter (woord, soort) values ('beheerders', 'gereserveerd'), ('moderators', 'gereserveerd'), ('admins', 'gereserveerd'),
+  ('medewerker', 'gereserveerd'), ('medewerkers', 'gereserveerd') on conflict (woord) do nothing;
+
+-- Zoals in migratie 29, maar dan met de naam zoals je hem leest, en met de quiz erbij. Niet: 'Filmquiz', 'Filmquizz', 'Film Quiz: horror', 'Quizteam', 'De
+-- quizmaster' en 'Beheerder van de quiz'. Wel: 'Filmquizzer', 'Quizkoning' en 'Appie' (dat leest als 'Apple'). Een vriendengroep mag 'Filmquiz' heten, maar geen 'Fillem Quiz'.
 create or replace function intern.lijkt_op_de_app(tekst text, groep boolean default false) returns boolean
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  app constant text := 'fl{3,}e+m(?!on)' || case when groep then '' else '|fllm[^[:alpha:]]*qulz(?![[:alpha:]])' end;
+  app constant text := 'fl{3,}e+m(?!on)' || case when groep then '' else '|fllm[^[:alpha:]]*qulz+(?![[:alpha:]])' end;
   gereserveerd constant text[] := array(select intern.naam_gelezen(w.woord) from intern.woordfilter w
     where w.soort = 'gereserveerd' and (w.woord <> 'apple' or tekst !~* 'appie'));
-  bij_quiz constant text[] := array(select intern.naam_gelezen(x) from pg_catalog.unnest(array['quiz', 'master', 'leiding', 'jury', 'redactie', 'organisatie',
+  bij_quiz constant text[] := array(select intern.naam_gelezen(x) from pg_catalog.unnest(array['quiz', 'master', 'crew', 'leiding', 'jury', 'redactie', 'organisatie',
     'prijs', 'prijzen', 'prize', 'prizes', 'kaartjes', 'tickets']) x);
   t text := intern.naam_gelezen(tekst);
   vast int;
   gewoon int;
 begin
   if groep <> (t ~ app) then return not groep; end if;   -- een mens met de naam van de app erin: ja; een groep zonder: nee
-  t := pg_catalog.regexp_replace(pg_catalog.regexp_replace(t, app, ' ', 'g'), '(fllm[^[:alpha:]]*)?qulz', ' qulz ', 'g');
+  t := pg_catalog.regexp_replace(pg_catalog.regexp_replace(t, app, ' ', 'g'), '(fllm[^[:alpha:]]*)?qulz(z+(?![[:alpha:]]))?', ' qulz ', 'g');
   select count(*) filter (where d.vast), count(*) filter (where not d.vast) into vast, gewoon
   from (select x.deel = any (gereserveerd) or (t ~ 'qulz' and x.deel = any (bij_quiz)) as vast from pg_catalog.regexp_split_to_table(t, '[^[:alpha:]]+') as x(deel)
         where x.deel not in ('', 'de', 'het', 'een', 'van', 'voor', 'en', 'the', 'of', 'for', 'and')) d;

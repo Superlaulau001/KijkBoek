@@ -15,7 +15,7 @@ export const naarWeek = r => ({
   id: r.id, maandag: r.maandag, genre: r.genre, openOp: tijd(r.open_op), dichtOp: tijd(r.dicht_op), filmsOp: tijd(r.films_op),
   startOp: tijd(r.start_op), uitslagOp: tijd(r.uitslag_op), sluitOp: tijd(r.sluit_op), kaartjes: r.kaartjes !== false
 });
-const naarPlek = p => ({ plek: p.plek, gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, punten: p.punten, goed: p.goed, jij: !!p.jij, goud: !!p.goud });
+const naarPlek = p => ({ plek: p.plek, gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, punten: p.punten, goed: p.goed, jij: !!p.jij });
 
 /** Het antwoord van quiz_stand → alles wat de schermen nodig hebben. */
 export function naarStand(r) {

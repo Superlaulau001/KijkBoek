@@ -4,6 +4,7 @@
   "gewonnen": "Congratulations, you won the film quiz! You get two tickets to a film of your choice. Fill in the ticket and we'll take care of the rest.",
   "doorgegeven": "Good news: the winner of the film quiz can't accept the prize, so the two cinema tickets are yours! Fill in the ticket and we'll take care of the rest.",
   "kaartjes": "Here are your tickets. Enjoy the film!",
+  "kaartjesNieuw": "Here are your new tickets. Please use these, not the earlier ones.",
   "lijst": { "uitslag": "The results are in", "gewonnen": "You won!", "doorgegeven": "The cinema tickets are yours", "kaartjes": "Your tickets are here" },
   "vraag": { "film": "Which film?", "bioscoop": "Which cinema?", "dag": "Which day?", "dagdeel": "Roughly what time?", "film2": "And if that doesn't work out?" },
   "opKaartje": { "middag": "Afternoon", "avond": "Evening", "maakt-niet-uit": "Afternoon or evening" },

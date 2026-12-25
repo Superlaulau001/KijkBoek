@@ -113,7 +113,8 @@ const beeld = b => ({ stand: 'ok', fase: 'open', mee: false, q: null, opnieuw: n
 test('agenda: doe je mee, dan de quiz; anders de volgende keer opgeven; anders niets', () => {
   const q = week('2027-01-11'), v = week('2027-01-18');
   const a = afspraakVan(beeld({ q, opnieuw: v, mee: true })); assert.deepEqual([a.begin, a.titel, a.knop], [q.startOp, 'Filmquiz: horror', 'agendaQuiz']);
-  for (const [b, knop] of [[{ q, opnieuw: v, doel: v, fase: 'wacht' }, 'agendaOpgeven'], [{ q, opnieuw: v, doel: q }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, fase: 'uitslag' }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, fase: 'afgezegd' }, 'agendaVolgende']]) {
+  for (const [b, knop] of [[{ q, opnieuw: v, doel: v, fase: 'wacht' }, 'agendaOpgeven'], [{ q, opnieuw: v, doel: q }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, erbij: true, fase: 'uitslag' }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, erbij: true, fase: 'afgezegd' }, 'agendaVolgende'],
+    [{ q, opnieuw: v, doel: v, mee: true, erbij: true, fase: 'voorbij' }, 'agendaOpgeven'], [{ q, opnieuw: v, doel: v, erbij: true, fase: 'wacht' }, 'agendaVolgende']]) {   // je groep is dicht; en je bent uit de quiz gehaald
     const x = afspraakVan(beeld(b)); assert.deepEqual([x.begin, x.titel, x.knop], [v.openOp, 'Opgeven voor de filmquiz', knop], 'de knop zegt wat er in je agenda komt: het opgeven waar de pagina over gaat, of de volgende keer');
   }
   assert.equal(afspraakVan(beeld({ q })), null); assert.equal(afspraakVan({ stand: 'laden' }), null);

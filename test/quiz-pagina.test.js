@@ -18,7 +18,7 @@ const quiz = extra => week(0, 'sciencefiction', { bezet: 143, spelers: null, afg
 const mij = extra => ({ profiel: true, geschorst: false, beheerder: false, gezien: 50, akkoord: true, weerVanaf: null, ...extra });
 const stand = extra => ({ stand: 'ok', fout: null, nu: op(10, 13, 5), aan: true, max: 250, minimum: 5, filmsNodig: 50, mij: mij(), quiz: quiz(), volgende: [week(1, 'horror')], prijs: null, ...extra });
 const MEE = { meedoen: true, gesprek: 'g1' }, PUNTEN = { punten: 1486, goed: 12, van: 15 };
-const TOP = [['zeynep', 'Zeynep', 1932], ['milan', 'Milan', 1905], [null, null, 1861], ['thijs', 'Thijs', 1840], ['puck', 'Puck', 1822]].map(([g, w, p], i) => ({ plek: i + 1, gebruikersnaam: g, weergavenaam: w, punten: p, goed: 14, jij: false, goud: false }));
+const TOP = [['zeynep', 'Zeynep', 1932], ['milan', 'Milan', 1905], [null, null, 1861], ['thijs', 'Thijs', 1840], ['puck', 'Puck', 1822]].map(([g, w, p], i) => ({ plek: i + 1, gebruikersnaam: g, weergavenaam: w, punten: p, goed: 14, jij: false }));
 /** De pagina en de kaart op dit moment, met een stand die net is opgehaald (nu in s: een stand van eerder). Vaste spaties zijn hier gewone; zie de proef 'regels breken'. */
 const zacht = x => JSON.parse(JSON.stringify(x).replace(/\u00a0/g, ' '));
 const kijk = (s, nu, gezien = 312) => { const b = beeldVan(stand({ nu, ...s }), nu, gezien), ok = b.stand === 'ok'; return { b, p: ok && zacht(paginaVan(b, nu)), k: ok && zacht(kaartVan(b, nu)) } };
@@ -48,7 +48,7 @@ test('een week zonder kaartjes: een proefronde, en dat staat er', () => {
 });
 test('waarom je je niet kunt opgeven, met de knop die helpt', () => {
   const st = (m, q, gezien) => kijk({ mij: mij(m), quiz: quiz(q) }, op(10, 14), gezien).p.stand, tot = 'Opgeven kan tot vanavond 23.59.';
-  assert.deepEqual([st({ gezien: 31 }, {}, 31).regels, labels(st({ gezien: 31 }, {}, 31))], [['Je hebt 31 films gezien. Nog 19 en je kunt meedoen.', tot], ['Snel raten*', 'Importeer van Letterboxd']]);
+  assert.deepEqual([st({ gezien: 31 }, {}, 31).regels, labels(st({ gezien: 31 }, {}, 31))], [['Je hebt 31 films gezien. Nog 19 en je kunt meedoen.', 'Opgeven kan tot vanavond 23.59, vanaf 18 jaar.'], ['Snel raten*', 'Importeer van Letterboxd']], 'wie 17 is, leest dat vóór hij gaat raten');
   const naamloos = st({ profiel: false }); assert.deepEqual([naamloos.regels, naamloos.onder, naamloos.stoelen, labels(naamloos)], [['Kies eerst een gebruikersnaam. Die zien de andere deelnemers.'], [tot], null, ['Kies een naam*']]);
   assert.deepEqual([st({ geschorst: true }).regels, st({ beheerder: true }).regels], [['Je account is geschorst. Je kunt nu niet meedoen.'], ['Jij maakt de vragen, dus je kunt niet meedoen.']]);
   assert.deepEqual(st({ weerVanaf: op(17, 13) }).regels, ['Je hebt de vorige quiz gewonnen.', 'Vanaf zondag 17 januari kun je weer meedoen.']);
@@ -108,7 +108,7 @@ test('je doet niet mee: de kaart gaat over de volgende week, en op de pagina sta
   assert.deepEqual(x(op(15, 9)).p.week.map(r => r.dag), ['Zondag', 'Maandag', 'Woensdag', 'Donderdag'], 'vanaf vrijdag is het gewoon komende woensdag');
   assert.equal(x(op(13, 21)).p.ook, ''); assert.equal(x(op(11, 9), { afgezegd: 'te-weinig' }).p.ook, 'Deze week gaat de quiz niet door. Er waren te weinig aanmeldingen.');
   assert.deepEqual(x(op(12, 9), {}, { mij: mij({ gezien: 12 }) }).p.stand.knoppen.length, 0, 'hier staan er wel 312');
-  const te = kijk({ quiz: quiz(), mij: mij({ gezien: 12 }) }, op(12, 9), 12).p.stand; assert.deepEqual(te.regels, ['Je hebt 12 films gezien. Nog 38 en je kunt meedoen.', 'Opgeven kan zondag om 13.00.'], 'dat staat er de hele week');
+  const te = kijk({ quiz: quiz(), mij: mij({ gezien: 12 }) }, op(12, 9), 12).p.stand; assert.deepEqual(te.regels, ['Je hebt 12 films gezien. Nog 38 en je kunt meedoen.', 'Opgeven kan zondag om 13.00, vanaf 18 jaar.'], 'dat staat er de hele week');
   assert.equal(x(op(12, 9), {}, { volgende: [] }).b.stand, 'uit'); assert.equal(x(op(12, 9), {}, { aan: false }).b.stand, 'uit');
 });
 
@@ -187,8 +187,17 @@ test('regels breken niet op een rare plek: het getal blijft bij de vragen, en de
   }
 });
 
+test('hoe het werkt: ook wat je anders pas te laat merkt, en tot wanneer je na de quiz kunt chatten', () => {
+  const zinnen = (s, nu) => kijk(s, nu).p.uitleg, chat = l => l.filter(z => z.includes('chatten'));
+  assert.deepEqual(zinnen({ quiz: quiz(MEE) }, op(10, 14)), ['Iedereen speelt tegelijk: 15 vragen, met 10 seconden per vraag. Kom je te laat, dan mis je de eerste.',
+    'Een goed antwoord is 100 punten. Hoe sneller, hoe meer: tot 150.', 'Je eerste antwoord telt. Ga je tijdens een vraag uit de app, dan telt die vraag niet.', 'Na de quiz kun je met elkaar chatten, tot donderdag 23.59.']);
+  assert.deepEqual([chat(zinnen({ quiz: quiz(MEE) }, op(13, 21))), chat(zinnen({ quiz: quiz(MEE) }, op(14, 13)))], [['Na de quiz kun je met elkaar chatten, tot morgen 23.59.'], ['Na de quiz kun je met elkaar chatten, tot vanavond 23.59.']]);
+  assert.deepEqual(chat(zinnen({}, op(12, 9))), ['Na de quiz kun je met elkaar chatten, tot donderdag 21 januari 23.59.'], 'de pagina gaat dan over de volgende week');
+  // gaat de quiz niet door, of ben je eruit gehaald, dan komt er geen chat
+  for (const q of [{ ...MEE, afgezegd: 'zelf' }, { uitgesloten: 'Je had twee accounts.' }]) assert.deepEqual(chat(zinnen({ quiz: quiz(q) }, op(12, 14))), []);
+});
 test('in het Engels, en op de website', () => {
-  assert.equal(uitleg().length, 4); assert.match(uitleg({ web: true }).join(' '), /tabblad of venster/);
+  assert.match(uitleg({ web: true }).join(' '), /tabblad of venster/);
   setSetting('taal', 'en');
   try {
     const gewoon = s => s.replace(/\u202f/g, ' '), { p } = kijk({ quiz: quiz(MEE) }, op(10, 14)), alle = JSON.stringify(p); assert.equal(uitleg().at(-1), 'The questions are in Dutch.');

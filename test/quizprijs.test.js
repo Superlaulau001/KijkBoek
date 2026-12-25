@@ -209,7 +209,13 @@ test('elke fout van de server heeft een eigen zin, in twee talen', () => {
   const soorten = [...sql.slice(plek, sql.indexOf('end $$', plek)).matchAll(/raise exception '([a-z-]+)' using errcode = 'P0001'/g)].map(m => m[1]); assert.ok(soorten.length >= 4, 'de test vindt de fouten niet meer');
   for (const f of soorten) { assert.ok(VAN_SERVER.has(f), f); assert.ok(F.FOUTEN.includes(f), f) }
   for (const taal of ['nl', 'en']) { setSetting('taal', taal); const zinnen = [...F.FOUTEN, 'server'].map(F.foutTekst); assert.equal(new Set(zinnen).size, zinnen.length); for (const z of zinnen) assert.doesNotMatch(z, /quizprijs/) }
-  assert.ok(sql.includes(readFileSync('src/features/quizprijs/kaart-screen.js', 'utf8').match(/STANDAARD = '([^']+)'/)[1]), 'de zin die de server zelf bij de kaartjes zet, is nog dezelfde');
+});
+test('wat de server zelf in het gesprek zet, staat er bij de winnaar in de taal van de app', () => {
+  const sql = readdirSync('supabase/migrations').map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n'), lees = taal => JSON.parse(readFileSync(`src/features/quizprijs/${taal}.json`, 'utf8')), nl = lees('nl'), en = lees('en');
+  const zegt = (kaart, tekst) => kaal(kaartHtml({ id: 'b', kaart, tekst, vanFillem: true }, G));
+  for (const k of ['gewonnen', 'doorgegeven', 'kaartjes', 'kaartjesNieuw']) assert.ok(sql.includes(`'${nl[k]}'`), `dezelfde zin als in de database, want die leest de beheerder: ${k}`);
+  for (const k of ['kaartjes', 'kaartjesNieuw']) { setSetting('taal', 'en'); assert.ok(zegt('kaartjes', nl[k]).startsWith(en[k]), k); setSetting('taal', 'nl'); assert.ok(zegt('kaartjes', nl[k]).startsWith(nl[k]), k) }
+  assert.ok(zegt('kaartjes', 'Tot <b>vrijdag</b>!').startsWith('Tot &lt;b&gt;vrijdag&lt;/b&gt;!'), 'wat de beheerder zelf schreef, blijft staan');
 });
 
 test('een ander account op dit toestel: niets van het vorige, en wat er nog onderweg was raakt het nieuwe niet', async t => {

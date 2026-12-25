@@ -54,7 +54,6 @@ insert into intern.gesprek_leden (gesprek_id, user_id) select z.gesprek_id, d.us
 where z.id in (select pg_temp.qz(q) from generate_series(1, 5) q) and d.uitgesloten_op is null;
 insert into intern.geschorst (user_id) values (pg_temp.nr(11));
 insert into public.blokkades (blokker, geblokkeerd) values (pg_temp.nr(3), pg_temp.nr(1));
-insert into intern.goud (user_id, films) values (pg_temp.nr(2), 214);
 
 -- ---------- hulp bij het spelen ----------
 -- Wat een aanroep geeft, als tekst. Bij een fout alles wat de app ervan te zien krijgt: code, melding, detail en hint.
@@ -382,7 +381,7 @@ select is((select string_agg(naam || ' ' || pg_temp.plek_van(n::int), ', ' order
   'ieders plek: punten, meeste goed, minste tijd, eerst aangemeld; geen plek voor wie niets instuurde, uitgesloten of geschorst is');
 select pg_temp.als(2);
 select is(public.quiz_stand() #> '{quiz,uitslag,top,0}',
-  '{"plek": 1, "gebruikersnaam": "bas_quizavond", "weergavenaam": "Bas", "punten": 450, "goed": 3, "jij": true, "goud": true}', 'wat er van iemand staat, met de gouden stoel, en of jij het bent');
+  '{"plek": 1, "gebruikersnaam": "bas_quizavond", "weergavenaam": "Bas", "punten": 450, "goed": 3, "jij": true}', 'wat er van iemand staat, en of jij het bent');
 
 -- ---------- wie wat ziet ----------
 select pg_temp.als(9);
@@ -391,7 +390,7 @@ select pg_temp.als(10);
 select ok(pg_temp.week() @> '{"meedoen": false, "uitgesloten": "Speelde met twee accounts", "gesprek": null, "uitslag": null}', 'uitgesloten: de reden, en geen uitslag');
 select pg_temp.als(3);
 select is(pg_temp.top(), '1 Bas 450 3, 2 Dia 400 4, 3 Cor 300 3, 4 - 300 2, 5 Gus 150 1', 'cor blokkeerde ada: haar plek en punten staan er, haar naam niet');
-select is(public.quiz_stand() #> '{quiz,uitslag,top,3}', '{"plek": 4, "gebruikersnaam": null, "weergavenaam": null, "punten": 300, "goed": 2, "jij": false, "goud": false}', 'ook haar gebruikersnaam niet');
+select is(public.quiz_stand() #> '{quiz,uitslag,top,3}', '{"plek": 4, "gebruikersnaam": null, "weergavenaam": null, "punten": 300, "goed": 2, "jij": false}', 'ook haar gebruikersnaam niet');
 select pg_temp.als(1);
 select is(pg_temp.top(), '1 Bas 450 3, 2 Dia 400 4, 3 - 300 3, 4 Ada 300 2, 5 Gus 150 1', 'andersom ziet ada zijn naam niet');
 

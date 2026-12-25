@@ -16,7 +16,7 @@ import { dagVoluit, filmTitel, heeftKaartjes, houdBij, isNieuwste, isTeLaat, kaa
 const tp = (k, v) => t('quizprijs.' + k, v);
 const SOORTEN = ['uitslag', 'gewonnen', 'doorgegeven', 'kaartjes'];
 /** Dit stuurt de server als de beheerder zelf niets schreef (quiz_stuur, migratie 40). Dan staat er onze eigen tekst, in de taal van de app. */
-const STANDAARD = 'Hier zijn je kaartjes. Veel plezier bij de film!';
+const STANDAARD = { 'Hier zijn je kaartjes. Veel plezier bij de film!': 'kaartjes', 'Hier zijn je nieuwe kaartjes. Gebruik deze, en niet de vorige.': 'kaartjesNieuw' };
 
 const bel = html => `<div class="gbub">${html}</div>`;
 export const lijn = '<i class="qplijn" aria-hidden="true"></i>';
@@ -60,7 +60,7 @@ function winst(b, gesprek) {
   return bel(tp(b.kaart)) + (STANDEN[stand]?.(prijs, gesprek, fout) ?? '');
 }
 function kaartjes(b, gesprek) {
-  houdBij(gesprek); const tekst = b.tekst && b.tekst !== STANDAARD ? esc(b.tekst) : tp('kaartjes'), weg = kaartStand(gesprek).stand === 'weg';
+  houdBij(gesprek); const eigen = b.tekst ? STANDAARD[b.tekst] : 'kaartjes', tekst = eigen ? tp(eigen) : esc(b.tekst), weg = kaartStand(gesprek).stand === 'weg';
   const onder = weg ? strook(tp('laadfout.weg')) : strook(tp('bekijk'), { attr: `data-qp-bekijk="${esc(gesprek)}"`, uitleg: tp('bewaarOok') });
   return bel(tekst) + (isNieuwste(b, gesprek) ? `<div class="qpk qpaf${weg ? ' qpuit' : ''}">${lijn}${onder}</div>` : '');
 }

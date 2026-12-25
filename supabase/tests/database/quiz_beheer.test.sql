@@ -786,26 +786,28 @@ select is((select jsonb_agg(maandag order by maandag) from intern.quizzen where 
   'wie er won, staat er 8 weken na die maandag nog, en daarna niet meer');
 
 -- de prijs, met het gesprek en de plaatjes. Week -5: precies 90 dagen geleden kreeg de winnaar de kaartjes. Week -6: iets langer geleden. Week -7 en -8:
--- nooit ingevuld, en dat kon tot 30 dagen geleden, en tot iets langer geleden. Week -9: lang geleden ingevuld, maar de kaartjes moeten nog gekocht worden.
+-- nooit ingevuld, en dat kon tot 30 dagen geleden, en tot iets langer geleden. Week -9 en -4: wel ingevuld, maar er kwamen nooit kaartjes, en de gekozen dag
+-- was 90 en 91 dagen geleden.
 select pg_temp.leeg();
-select pg_temp.week(k, 'sluit', interval '-7 days' * k), pg_temp.vragen(k, 15) from generate_series(-9, -5) k;
+select pg_temp.week(k, 'sluit', interval '-7 days' * k), pg_temp.vragen(k, 15) from generate_series(-9, -4) k;
 update intern.quizzen set besloten_op = dicht_op, uitslag_gemaakt_op = uitslag_op where true;
-select intern.quiz_geef_prijs(pg_temp.w(k), pg_temp.nr(-k), 1) from generate_series(-9, -5) k;
-update intern.quiz_prijzen p set film_id = 603, bioscoop = 'Filmhuis Bijlmer', dag = (now() at time zone 'Europe/Amsterdam')::date - 60, dagdeel = 'avond', ingevuld_op = now() - interval '95 days',
+select intern.quiz_geef_prijs(pg_temp.w(k), pg_temp.nr(-k), 1) from generate_series(-9, -4) k;
+update intern.quiz_prijzen p set film_id = 603, bioscoop = 'Filmhuis Bijlmer', dag = (now() at time zone 'Europe/Amsterdam')::date - v.dag, dagdeel = 'avond', ingevuld_op = now() - interval '95 days',
   gestuurd_op = now() - v.geleden, beelden = case when v.geleden is null then '{}' else array[p.id || '/quizbeheer.png'] end
-from (values (-5, interval '90 days'), (-6, interval '90 days 1 microsecond'), (-9, null)) v(k, geleden) where p.quiz_id = pg_temp.w(v.k);
-update intern.quiz_prijzen p set tot = now() - v.geleden from (values (-7, interval '30 days'), (-8, interval '30 days 1 microsecond'), (-9, interval '92 days')) v(k, geleden) where p.quiz_id = pg_temp.w(v.k);
+from (values (-5, 92, interval '90 days'), (-6, 60, interval '90 days 1 microsecond'), (-9, 90, null), (-4, 91, null)) v(k, dag, geleden) where p.quiz_id = pg_temp.w(v.k);
+update intern.quiz_prijzen p set tot = now() - v.geleden from (values (-7, interval '30 days'), (-8, interval '30 days 1 microsecond'), (-9, interval '94 days'), (-4, interval '94 days')) v(k, geleden)
+where p.quiz_id = pg_temp.w(v.k);
 insert into storage.objects (bucket_id, name, created_at) select 'kaartjes', unnest(p.beelden), now() - interval '34 days' from intern.quiz_prijzen p;
-create temp table oud on commit drop as select (select k from generate_series(-9, -5) k where pg_temp.w(k) = p.quiz_id) as k, p.gesprek_id, p.beelden from intern.quiz_prijzen p;
+create temp table oud on commit drop as select (select k from generate_series(-9, -4) k where pg_temp.w(k) = p.quiz_id) as k, p.gesprek_id, p.beelden from intern.quiz_prijzen p;
 -- en een gewone groep van hes en ivo, met een bericht van een jaar geleden
 insert into intern.gesprekken (id, soort, naam) values (pg_temp.w(99), 'groep', 'Filmclub');
 insert into intern.gesprek_leden (gesprek_id, user_id) values (pg_temp.w(99), pg_temp.nr(8)), (pg_temp.w(99), pg_temp.nr(9));
 insert into intern.berichten (id, gesprek_id, afzender, tekst, created_at) values (gen_random_uuid(), pg_temp.w(99), pg_temp.nr(8), 'Wie gaat er mee?', now() - interval '1 year');
 select pg_temp.taak();
 select is((select jsonb_agg(o.k order by o.k) from oud o join intern.quiz_prijzen p on p.gesprek_id = o.gesprek_id), '[-9, -7, -5]',
-  'een prijs blijft tot 90 dagen na het versturen; kwam het nooit zover, dan tot 30 dagen na de laatste dag om te kiezen. Wat nog gestuurd moet worden, blijft altijd');
+  'een prijs blijft tot 90 dagen na het versturen. Kwamen er nooit kaartjes, dan tot 90 dagen na de gekozen dag, of tot 30 dagen na de laatste dag om te kiezen');
 select is((select jsonb_agg(o.k order by o.k) from oud o where exists (select 1 from intern.gesprekken g where g.id = o.gesprek_id)), '[-9, -7, -5]', 'het gesprek met Fillem gaat tegelijk weg');
-select is((select count(*)::int from intern.berichten b where b.gesprek_id in (select o.gesprek_id from oud o where o.k in (-8, -6))), 0, 'met alles wat erin stond');
+select is((select count(*)::int from intern.berichten b where b.gesprek_id in (select o.gesprek_id from oud o where o.k in (-8, -6, -4))), 0, 'met alles wat erin stond');
 select is((select jsonb_agg(o.k order by o.k) from oud o join intern.kaartjes_weg_lijst() l on l.pad = any (o.beelden)), '[-6]',
   'en de kaartjes staan dan op de lijst van plaatjes die weg mogen; die van de anderen niet');
 select is((select count(*)::int from intern.berichten b where b.gesprek_id = pg_temp.w(99)), 1, 'een gewone groep blijft, hoe oud ook');

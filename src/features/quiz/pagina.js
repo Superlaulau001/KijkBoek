@@ -47,8 +47,9 @@ function opgeven(b, nu) {
   if (!b.doel) return { kop: '', regels: [tk('geenNieuwe')], knoppen: [], onder: [] };
   const q = b.doel, open = b.fase === 'open', uit = { kop: '', regels: [], knoppen: [], onder: [], stoelen: null, ...NIET[b.kan]?.(b, nu) };
   if (KLAAR.includes(b.kan)) return uit;
-  if (!open) return { ...uit, regels: [...uit.regels, tk('kanVanaf', { w: om(q.openOp, nu) })], herinner: true };
-  const kanTot = tk('kanTot', { w: tot(q.dichtOp, nu) });
+  const jong = uit.teWeinig ? '18' : '';   // eerst nog films raten: dan moet je vóór al dat werk weten dat het vanaf 18 is. De anderen lezen dat bij het vinkje
+  if (!open) return { ...uit, regels: [...uit.regels, tk('kanVanaf' + jong, { w: om(q.openOp, nu) })], herinner: true };
+  const kanTot = tk('kanTot' + jong, { w: tot(q.dichtOp, nu) });
   if (uit.teWeinig) return { ...uit, regels: [...uit.regels, kanTot] };   // tot wanneer je nog kunt raten, dus vóór de knoppen
   return b.kan ? { ...uit, onder: [kanTot] } : { ...uit, stoelen: stoelen(b, q), knoppen: [knop('doeMee', 'quizDoeMee', true)], onder: [kanTot, ...nogNodig(b, q)] };
 }
@@ -85,7 +86,7 @@ function meedoen(b, nu) {
 export function uitslagVan(q) {
   const u = q?.uitslag; if (!u) return null;
   const n = q.punten?.punten ?? 0, punten = puntenTekst(n), naam = x => (x.jij ? tk('jij') : x.weergavenaam || x.gebruikersnaam || tk('verborgen'));
-  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: naam(x), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud }));
+  const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: naam(x), punten: fmtGetal(x.punten), jij: x.jij }));
   const mijn = u.plek ? { groot: fmtPlek(u.plek), rest: [tk('vanDe', { van: fmtGetal(u.van) }), tk('met', { p: punten })], punten } : { groot: '', rest: [], punten: '' };
   return { top, won: !!u.gewonnen && !!u.plek, plek: u.plek, van: u.van, speelde: !!q.punten, ...mijn };
 }
@@ -104,9 +105,9 @@ export function weekLijst(q, nu) {
   return [eerst, rij(tk('week.films'), q.filmsOp, q.filmsOp + 1), rij(tk('week.quiz', { n: minuten }), q.startOp, eindVan(q)), rij(tk('week.top5'), q.uitslagOp, q.sluitOp)];
 }
 
-/** Hoe het werkt, in losse zinnen. web: op de website kun je ook naar een ander tabblad gaan. */
-export const uitleg = ({ web = false } = {}) =>
-  [tk('uitleg.vragen', { n: VRAGEN, s: TIJD / 1000 }), tk('uitleg.punten'), tk('uitleg.eerste'), tk(web ? 'uitleg.wegWeb' : 'uitleg.weg'), tk('uitleg.taal')].filter(Boolean);
+/** Hoe het werkt, in losse zinnen. web: op de website kun je ook naar een ander tabblad gaan. sluit: tot wanneer je na de quiz kunt chatten, '' = niet te zeggen. */
+export const uitleg = ({ web = false, sluit = '' } = {}) => [tk('uitleg.vragen', { n: VRAGEN, s: TIJD / 1000 }), tk('uitleg.punten'),
+  `${tk('uitleg.eerste')} ${tk(web ? 'uitleg.wegWeb' : 'uitleg.weg')}`, sluit && tk('uitleg.chat', { w: sluit }), tk('uitleg.taal')].filter(Boolean);
 
 /** Zolang het invulkaartje open staat. Wie de kaartjes doorgekregen heeft, won niet: de winnaar kon ze niet aannemen. */
 const prijsKop = p => tk('prijs.invullen.' + (p.plek > 1 ? 'door' : 'kop'));
@@ -147,11 +148,11 @@ export function paginaVan(b, nu, opt) {
   const weg = mee && !!q.uitgesloten, licht = doek === 'licht', later = doek === 'winst' && !mee;
   const opDoek = !!loopt && (later || doek === 'winst' && q.kaartjes !== false);
   if (later) Object.assign(stand, { regels: [], onder: [weerMee(b)] });   // onder de knop: erboven leek het alsof je met het kaartje moest wachten
-  const zonderWeek = weg || later || (mee ? b.fase === 'afgezegd' : !b.doel);
+  const zonderWeek = weg || later || (mee ? b.fase === 'afgezegd' : !b.doel), sluit = zonderWeek ? '' : tot(q.sluitOp, nu);
   return {
     q, mee, naam: quizNaam(q.genre), doek, rij: rijVan(b, q, mee, doek, stand.teWeinig), win: licht ? winst(q) : '', doel: licht ? doel(q, nu, !wacht) : '',
     prijs: loopt, opDoek, stand, ook: ook(b, nu), uitslag: uit, films: wacht && !weg && q.films?.length ? q.films : null, week: zonderWeek ? null : weekLijst(q, nu),
-    uitleg: uitleg(opt), oefenen: !b.zaal && !weg
+    uitleg: uitleg({ ...opt, sluit }), oefenen: !b.zaal && !weg
   };
 }
 

@@ -52,7 +52,7 @@ select is((select string_agg(n, ' ') from unnest(array['Fillem', 'FILLEM', 'Fíl
   'A d m i n', 'Klantenservice', 'TMDB']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null, 'een weergavenaam die van de app lijkt, mag niet');
 select is((select string_agg(n, ' ') from unnest(array['Fillemon', 'Willem', 'Team Anna', 'Apple Martin', 'Mo D.', 'Anna 2', 'Ольга', '李', '👩‍👩‍👧', 'Jan Knikker',
   'De Filmclub']) n where pg_temp.naam(n) <> n), null, 'gewone weergavenamen mogen, ook emoji en andere schriften');
-select is((select string_agg(n, ', ') from unnest(array['Filmquiz', 'De Filmquiz', 'Film Quiz', 'FILM-QUIZ', 'Filmquiz Team', 'Filmquiz: horror']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null,
+select is((select string_agg(n, ', ') from unnest(array['Filmquiz', 'De Filmquiz', 'Film Quiz', 'FILM-QUIZ', 'Filmquiz Team', 'Filmquiz: horror', 'De Filmquizz', 'Filmquizzz']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null,
   'de naam van de filmquiz mag ook niet');
 select is((select string_agg(n, ', ') from unnest(array['Filmquizzer', 'Filmquizfan', 'Quizkoning', 'Film en quiz']) n where pg_temp.naam(n) <> n), null, 'een naam die erop lijkt wel');
 select is((select string_agg(n, ', ') from unnest(array[U&'F\0456llem', U&'Fill\0435m', U&'Fille\043C', U&'\0192illem', U&'F\0131\0142\0142em', U&'Fi\01C0\01C0em', U&'\A730\026A\029F\029F\1D07\1D0D',
@@ -60,8 +60,8 @@ select is((select string_agg(n, ', ') from unnest(array[U&'F\0456llem', U&'Fill\
     'F-i-l-l-e-m Team', U&'F\0456lmquiz', 'F1lmqu1z', U&'\0410dmin', 'Adm1n', 'Supp0rt', 'He1pdesk', 'B3heerder']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null,
   'letters en tekens die er alleen op lijken helpen niet: Cyrillisch, breed, in een rondje, een 1 voor een l');
 select is((select string_agg(n, ', ') from unnest(array['Quiz', 'De Quiz', 'QUIZ!', 'Quizteam', 'Quiz Team', 'Filmquizteam', 'Filmquizprijs', 'Quizmaster', 'De Quiz Master', 'Quizbeheerder', 'Quiz support', 'Quiz kaartjes',
-    'Beheerder van de quiz', 'Het team', 'Team van de app']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null, 'wie de quiz maakt, is niet na te doen: er is een prijs');
-select is((select string_agg(n, ', ') from unnest(array['Appie', 'Emil', 'Fil Lemmens', 'Phil Lemmens', 'Filemon', 'Bernie', 'Master Yoda', 'Prijsvechter', 'Help me kiezen', 'Ad de Min', 'J. R. Tolkien', 'Quizzer', 'Quizzen!', '007', 'K3', 'Se7en',
+    'Beheerder van de quiz', 'Het team', 'Team van de app', 'Quizz', 'Quizz Team', 'Quizcrew', 'De quiz-crew', 'Beheerders', 'Moderators', 'Admins', 'Support medewerker', 'Medewerkers van de quiz']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null, 'wie de quiz maakt, is niet na te doen: er is een prijs');
+select is((select string_agg(n, ', ') from unnest(array['Appie', 'Emil', 'Fil Lemmens', 'Phil Lemmens', 'Filemon', 'Bernie', 'Master Yoda', 'Prijsvechter', 'Help me kiezen', 'Ad de Min', 'J. R. Tolkien', 'Quizzer', 'Quizzen!', 'De Quizzers', 'Filmcrew', 'Medewerker Jan', '007', 'K3', 'Se7en',
     U&'\039D\03AF\03BA\03BF\03C2', U&'\0141ukasz', U&'S\00F8ren', U&'Olena \041A\043E\0432\0430\043B\044C\0447\0443\043A']) n where pg_temp.naam(n) <> n), null, 'gewone namen die er een beetje op lijken mogen');
 select is(pg_temp.naam(U&'\200B'), 'fout: weergavenaam', 'alleen een onzichtbaar teken: niet');
 select is(pg_temp.naam(U&'\2800\2800'), 'fout: weergavenaam', 'lege brailletekens: niet');

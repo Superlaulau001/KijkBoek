@@ -45,7 +45,7 @@ test('wat er per stand op de pagina staat, vak voor vak', async () => {
     const open = WIN + 'woensdag om 20.00 ' + OVER + 'sciencefiction.', TOT = 'Opgeven kan tot vanavond 23.59.';
     assert.deepEqual(await zie('open', 'prijs', 'doek', 'stand', 'knop', 'goud', 'onder', 'films', 'uitslag'), ['', open, '143 van de 250 stoelen bezet', 'Doe mee', '', TOT, '', '']);
     // te weinig films: hoeveel nog, met een lijn die volloopt, en wat importeren je nog meer geeft
-    assert.deepEqual(await zie('te-weinig', 'stand', 'knop', 'goud'), ['Je hebt 31 films gezien. Nog 19 en je kunt meedoen. ' + TOT, 'Snel raten Importeer van Letterboxd', 'Importeer je 50 films of meer, dan krijg je een gouden stoel in al je groepen.']);
+    assert.deepEqual(await zie('te-weinig', 'stand', 'knop', 'goud'), ['Je hebt 31 films gezien. Nog 19 en je kunt meedoen. ' + TOT.replace('.59.', '.59, vanaf 18 jaar.'), 'Snel raten Importeer van Letterboxd', 'Importeer je 50 films of meer, dan krijg je een gouden stoel in al je groepen.']);
     assert.match(stuk('stand'), /class="qlijn"[^>]*><i style="width:62%">/); assert.match(stuk('goud'), /class="zst goud"/, 'met de stoel erbij');
     assert.deepEqual(await zie('mee', 'doek', 'stand', 'knop', 'onder'), [open, 'Je doet mee Morgen om 12.00 zie je de films. 144 van de 250 stoelen bezet', '', 'Meld je af']);
     // de films van de week, elk een knop naar die film. Alleen voor wie meedoet, en pas als ze er zijn
@@ -145,10 +145,10 @@ test('de uitslag: elke regel in één keer voor te lezen, jij in je eigen kleur,
 });
 
 test('namen van anderen: nooit html, scheldwoorden gemaskeerd, en een verborgen naam is herkenbaar geen naam', async () => {
-  const mens = (plek, weergavenaam, gebruikersnaam = 'x' + plek) => ({ plek, weergavenaam, gebruikersnaam, punten: 2000 - plek, goed: 12, jij: false, goud: plek === 1 });
+  const mens = (plek, weergavenaam, gebruikersnaam = 'x' + plek) => ({ plek, weergavenaam, gebruikersnaam, punten: 2000 - plek, goed: 12, jij: false });
   await zetStand('uitslag', D); metQuiz(q => ({ uitslag: { ...q.uitslag, top: [mens(1, '<img src=x onerror=alert(1)>'), mens(2, 'Zey "&" co'), mens(3, 'Fucking goed'), mens(4, null, null), mens(5, '', 'alleen_naam')] } }));
   const h = pagina(), d = vak(h, 'doek'); assert.doesNotMatch(h, /<img src=x/); assert.match(d, /&lt;img src=x onerror=alert\(1\)&gt;/); assert.match(d, /Zey &quot;&amp;&quot; co/); assert.match(d, /F•••••• goed/);
-  assert.match(d, /<b aria-hidden="true" class="qnaamloos">Naam verborgen<\/b>/); assert.equal((d.match(/qnaamloos/g) || []).length, 1); assert.match(d, /alleen_naam/); assert.doesNotMatch(d, /goud/, 'een gouden stoel hoort hier niet');
+  assert.match(d, /<b aria-hidden="true" class="qnaamloos">Naam verborgen<\/b>/); assert.equal((d.match(/qnaamloos/g) || []).length, 1); assert.match(d, /alleen_naam/);
   await zetStand('uitgesloten', D); metQuiz(() => ({ uitgesloten: 'Je had <b>twee</b> accounts & meer.' })); assert.match(vak(pagina(), 'stand'), /Je had &lt;b&gt;twee&lt;\/b&gt; accounts &amp; meer\./, 'een mens schreef de reden');
 });
 

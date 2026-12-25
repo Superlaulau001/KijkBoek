@@ -11,7 +11,7 @@ const nep=()=>globalThis.__quizNep;export const nu=()=>D.nu()+(nep()?.uur||0)*36
   doeMee=(...a)=>nep()?.doeMee?nep().doeMee(D.doeMee,...a):D.doeMee(...a);` : null);
 
 const LANG = 'filmliefhebber_uit_groningen_1', PUNTEN = { punten: 1486, goed: 12, van: 15 }, WINST = { punten: 1968, goed: 14, van: 15 };
-const mens = (weergavenaam, punten, jij = false) => ({ gebruikersnaam: weergavenaam && weergavenaam.toLowerCase(), weergavenaam, punten, goed: 13, jij, goud: false });
+const mens = (weergavenaam, punten, jij = false) => ({ gebruikersnaam: weergavenaam && weergavenaam.toLowerCase(), weergavenaam, punten, goed: 13, jij });
 const uitslag = (plek, van, ...l) => ({ plek, van, gewonnen: plek === 1 && !!l.length, top: l.map((x, i) => ({ plek: i + 1, ...x })) });
 const TOP = [mens('Zeynep', 1932), mens('Milan', 1905), mens('Roos', 1861), mens('Thijs', 1840), mens('Puck', 1822)], IK = p => mens('Jij', p, true);
 const REDEN = 'Je hebt met twee accounts meegedaan, en dat mag niet volgens de spelregels. Je antwoorden van deze week tellen daarom niet mee. Denk je dat dit niet klopt? Stuur dan een bericht naar het adres in de spelregels, dan kijken we er nog een keer naar.';

@@ -3,6 +3,7 @@
 import { APP_NAME } from '../../app.config.js';
 import { fmtKlok, lang, t } from '../../core/i18n/index.js';
 import { quizNaam } from './genres.js';
+import { weekInBeeld } from './pagina.js';
 
 const MIN = 60_000;
 const utc = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
@@ -19,7 +20,7 @@ export function vouw(regel) {
 }
 
 /** Wat er in je agenda hoort: doe je mee, dan de quiz; anders de volgende keer dat jij je kunt opgeven (won je net, dan is dat een week later). b = beeldVan()
- *  (logic.js). knop: hoe de knop heet waarmee je hem opslaat; gaat de pagina zelf over een eerdere quiz, dan staat er dat het de volgende keer is. → null als er
+ *  (logic.js). knop: hoe de knop heet waarmee je hem opslaat; gaat de pagina zelf over een andere quiz, dan staat er dat het de volgende keer is. → null als er
  *  niets komt */
 export function afspraakVan(b) {
   if (b.stand !== 'ok') return null;
@@ -28,7 +29,7 @@ export function afspraakVan(b) {
     return { knop: 'agendaQuiz', id: q.id + '-quiz', begin: q.startOp, eind: q.startOp + 5 * MIN, titel: quizNaam(q.genre), uitleg: t('quiz.agenda.quiz') };
   }
   if (!v) return null;
-  const knop = !b.mee && v === b.doel ? 'agendaOpgeven' : 'agendaVolgende', uitleg = t('quiz.agenda.opgevenUitleg', { k: fmtKlok(v.dichtOp) });
+  const knop = v === weekInBeeld(b) ? 'agendaOpgeven' : 'agendaVolgende', uitleg = t('quiz.agenda.opgevenUitleg', { k: fmtKlok(v.dichtOp) });
   return { knop, id: v.id + '-opgeven', begin: v.openOp, eind: v.openOp + 15 * MIN, titel: t('quiz.agenda.opgeven'), uitleg };
 }
 

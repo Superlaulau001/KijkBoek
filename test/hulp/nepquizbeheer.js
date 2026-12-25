@@ -12,7 +12,7 @@ const iso = ms => (ms == null ? null : new Date(ms).toISOString()), klein = (a, 
 const punten = ms => 100 + Math.round(50 * (10000 - Math.min(Math.max(ms, 0), 10000)) / 10000);
 const kaal = s => String(s ?? '').replace(/^ +| +$/g, '').replace(/\s+/g, ' '), len = s => [...s].length;
 class Fout extends Error { constructor(sleutel) { super(sleutel); this.code = 'P0001' } }
-const mis = sleutel => { throw new Fout(sleutel) }, KLAAR = 'Hier zijn je kaartjes. Veel plezier bij de film!';
+const mis = sleutel => { throw new Fout(sleutel) }, KLAAR = 'Hier zijn je kaartjes. Veel plezier bij de film!', NIEUW = 'Hier zijn je nieuwe kaartjes. Gebruik deze, en niet de vorige.';
 
 /** Eén goede vraag, om mee te beginnen. */
 export const voorbeeldVraag = (i, o) => ({
@@ -80,19 +80,19 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       film_id: null, film2_id: null, bioscoop: null, dag: null, dagdeel: null, ingevuld_op: null, gestuurd_op: null, beelden: [], vervallen: false,
       berichten: [], op: nu(), gesprek: uuid('d')
     };
-    const begin = plek === 1 ? 'Gefeliciteerd, je hebt de filmquiz gewonnen! De'
-      : 'Goed nieuws: de winnaar van de filmquiz kan de prijs niet aannemen. Daarom zijn de';
+    const begin = plek === 1 ? 'Gefeliciteerd, je hebt de filmquiz gewonnen! Je krijgt twee kaartjes voor een film die jij kiest.'
+      : 'Goed nieuws: de winnaar van de filmquiz kan de prijs niet aannemen. Daarom zijn de twee bioscoopkaartjes voor jou!';
     w.prijzen.unshift(p); s.mails.push(['gewonnen', d.gebruikersnaam]);
-    zeg(p, `${begin} twee bioscoopkaartjes ${plek === 1 ? 'zijn ' : ''}voor jou. Vul hieronder in naar welke film je wilt.`, plek === 1 ? 'gewonnen' : 'doorgegeven');
+    zeg(p, begin + ' Vul het kaartje in, dan regelen wij de rest.', plek === 1 ? 'gewonnen' : 'doorgegeven');
   }
   /** Dertig dagen na de quiz gaan de spelers weg; was de winnaar uitgesloten, dan blijft zijn prijs voorbij. Het kaartje met zijn gesprek gaat 90 dagen na het
-   *  versturen weg, en als er nooit iets te versturen viel 30 dagen na de laatste dag om te kiezen (intern.quiz_ruim_op). */
+   *  versturen weg, als dat nooit gebeurde 90 dagen na de gekozen dag, en als er niets gekozen is 30 dagen na de laatste dag daarvoor (intern.quiz_ruim_op). */
   function ruimOp(w) {
     if (nu() > w.sluit_op + 30 * DAG) {
       for (const p of w.prijzen) { const d = naamVan(w, p.wie); p.geschorst ??= !!d?.geschorst; if (d?.reden && !p.gestuurd_op) p.vervallen = true }
       w.deelnemers = [];
     }
-    w.prijzen = w.prijzen.filter(p => (p.gestuurd_op ? nu() <= p.gestuurd_op + 90 * DAG : nu() <= p.tot + 30 * DAG || stand(w, p) === 'ingevuld'));
+    w.prijzen = w.prijzen.filter(p => (p.gestuurd_op ? nu() <= p.gestuurd_op + 90 * DAG : stand(w, p) === 'ingevuld' ? p.dag >= plus(vandaag(nu()), -90) : nu() <= p.tot + 30 * DAG));
   }
   /** Kan hij zo beginnen? Alle vragen staan er, en er telt er minstens één mee; dat laatste alleen tot de start (intern.quiz_vragen_klaar). */
   const klaar = w => w.vragen.length >= STAPPEN && (nu() >= w.start_op || w.vragen.some(v => !v.geschrapt));
@@ -231,11 +231,12 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     },
     quiz_stuur({ prijs, tekst, beelden }) {
       const [w, p] = prijsVan(prijs), t = (tekst || '').trim(), n = beelden?.length || 0; if (!t && !n) mis('leeg'); if (len(t) > 2000) mis('te-lang');
-      const l = laatste(p), zelfde = l?.van_fillem && l.tekst === (t || KLAAR) && (l.kaart === 'kaartjes') === n > 0;
+      const l = laatste(p), zelfde = l?.van_fillem && (!t || l.tekst === t) && (l.kaart === 'kaartjes') === n > 0;
       if (zelfde && (!n || String(p.beelden) === String(beelden))) return heel(w);   // twee keer getikt, of het antwoord kwam niet aan
       if (!n) { zeg(p, t); return heel(w) } if (p.vervallen) mis('te-laat');
       if (n > 4 || beelden.some(b => !b?.startsWith(p.id + '/') || !(b in s.bak))) mis('ongeldig');
-      Object.assign(p, { beelden, gestuurd_op: nu() }); w.verstuurd = true; s.mails.push(['kaartjes', p.wie]); zeg(p, t || KLAAR, 'kaartjes'); return heel(w);
+      zeg(p, t || (p.beelden.every(b => beelden.includes(b)) ? KLAAR : NIEUW), 'kaartjes');
+      Object.assign(p, { beelden, gestuurd_op: nu() }); w.verstuurd = true; s.mails.push(['kaartjes', p.wie]); return heel(w);
     },
     quiz_heropen({ prijs }) {
       const [w, p] = prijsVan(prijs); if (!(p.ingevuld_op || nu() > p.tot) || p.gestuurd_op || p.vervallen) mis('te-laat');

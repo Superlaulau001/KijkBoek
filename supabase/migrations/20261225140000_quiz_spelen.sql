@@ -177,7 +177,7 @@ language sql stable security definer set search_path = '' as $$
   select pg_catalog.jsonb_build_object(
     'top', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('plek', t.plek, 'gebruikersnaam', p.gebruikersnaam, 'weergavenaam', p.weergavenaam,
-               'punten', t.punten, 'goed', t.goed, 'jij', t.user_id = wie, 'goud', exists (select 1 from intern.goud g where g.user_id = t.user_id)) order by t.plek)
+               'punten', t.punten, 'goed', t.goed, 'jij', t.user_id = wie) order by t.plek)
       from u t left join public.profielen p on p.user_id = t.user_id and (t.user_id = wie or not intern.blokkade_tussen(wie, t.user_id))
       where t.plek <= 5 and t.punten > 0), '[]'::jsonb),
     'plek', (select t.plek from u t where t.user_id = wie),
@@ -599,6 +599,7 @@ begin
     insert into intern.gesprek_leden (gesprek_id, user_id) select q.gesprek_id, doel where q.gesprek_id is not null on conflict do nothing;
     if gid is not null then   -- met minstens drie dagen om het kaartje in te vullen
       update intern.quiz_prijzen x set tot = greatest(x.tot, intern.quiz_eind_van_dag(intern.quiz_vandaag() + 3)) where x.gesprek_id = gid and x.ingevuld_op is null;
+      perform intern.quiz_mail_opnieuw(quiz, doel);
       perform intern.fillem_stuurt(gid, 'Je staat weer in de uitslag van de filmquiz. De twee bioscoopkaartjes zijn dus toch voor jou.');
     end if;
   end if;
@@ -700,12 +701,13 @@ begin
   delete from intern.gesprekken g using intern.quizzen q where g.id = q.gesprek_id and q.sluit_op < nu - interval '30 days';     -- de groep met zijn berichten
   update intern.quizzen q set winnaar = null where q.winnaar is not null and q.maandag < intern.quiz_vandaag() - 56;
   -- het kaartje en het gesprek: 90 dagen na het versturen. Niet 30 dagen na de gekozen dag, want de winnaar en Fillem kunnen in het gesprek een latere dag
-  -- afspreken. Kwamen er nooit kaartjes, dan 30 dagen na de laatste dag waarop hij kon kiezen. Wat ingevuld is en nog gestuurd moet worden, blijft altijd.
+  -- afspreken. Koos hij iets, maar kwamen er nooit kaartjes: 90 dagen na de dag die hij koos. Koos hij niets: 30 dagen na de laatste dag waarop dat kon.
   -- De plaatjes haalt ontdek-opruimen daarna uit de bak
   with weg as (
     delete from intern.quiz_prijzen p
     where case when p.gestuurd_op is not null then p.gestuurd_op < nu - interval '90 days'
-               else p.tot < nu - interval '30 days' and intern.quiz_prijs_stand(p) <> 'ingevuld' end returning p.gesprek_id)
+               when intern.quiz_prijs_stand(p) = 'ingevuld' then p.dag < intern.quiz_vandaag() - 90
+               else p.tot < nu - interval '30 days' end returning p.gesprek_id)
   delete from intern.gesprekken g using weg where g.id = weg.gesprek_id;
   -- een mail aan een speler zegt dat diegene meedeed of won: weg na 30 dagen. Aan de beheerder: daar staat niets van mensen in
   delete from intern.quiz_mails m where m.created_at < nu - interval '90 days' or (m.user_id is not null and m.created_at < nu - interval '30 days');
