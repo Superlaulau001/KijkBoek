@@ -147,7 +147,7 @@ Goed om te weten:
 
 | Uiterlijk | Wat | En als je het vergeet? |
 | --- | --- | --- |
-| Zaterdag 13:00 | Het genre. De app stelt het genre voor dat het langst niet aan de beurt was. | Dan wordt het dat genre |
+| Zondag 13:00 | Het genre. De app stelt het genre voor dat het langst niet aan de beurt was. Liefst al vóór zaterdag 13:00: dan staat het goed in de eerste melding. | Dan wordt het dat genre |
 | Maandag 12:00 | 5 tot 8 films kiezen | Je krijgt maandagochtend een mail. Daarna staat er 'De films komen nog' tot je ze kiest. |
 | Woensdag 19:00 | De 15 vragen | Je krijgt woensdagochtend een mail. Is de quiz om 19:00 niet compleet, dan gaat hij niet door en leest de groep dat. |
 | Donderdag 12:00 | Nakijken. Mag, hoeft niet. | De uitslag komt vanzelf |
