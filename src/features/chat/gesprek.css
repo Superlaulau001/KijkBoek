@@ -27,8 +27,9 @@ button.gbub { position: relative; } button.gbub::after { content: ""; position: 
 .gb.eind .gbub { border-bottom-left-radius: 5px; } .gb.jij.eind .gbub { border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: 5px; }
 .bonder { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; }
 .bonder button { min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; } .bonder.mis { color: var(--kleur-fout); }
-/* Niet verstuurd: wat er mis is en twee knoppen, naast elkaar en onder je eigen bericht. Daar is de hele regel voor nodig; het bericht wordt er niet breder van */
-.gb.jij .bonder { justify-content: flex-end; } .gb.jij:has(.mis) { width: 100%; max-width: 100%; } .gb.jij:has(.mis) > div { flex: 1; } .gb.jij:has(.mis) .gbub { max-width: min(84%, 500px); }
+/* Niet verstuurd: wat er mis is en twee knoppen, naast elkaar en onder je eigen bericht. Daar is de hele regel voor nodig; het bericht wordt er niet breder van.
+   Past het niet, dan gaan de twee knoppen samen naar de volgende regel */
+.bdoen { display: flex; gap: 14px; } .gb.jij .bonder { justify-content: flex-end; } .gb.jij:has(.mis) { width: 100%; max-width: 100%; } .gb.jij:has(.mis) > div { flex: 1; } .gb.jij:has(.mis) .gbub { max-width: min(84%, 500px); }
 
 /* Een film in het gesprek. Een kaart is nooit breder dan de plek ernaast (een kleine telefoon) */
 .gfilm, .gstem { max-width: 100%; }
