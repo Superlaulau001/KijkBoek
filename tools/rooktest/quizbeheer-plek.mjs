@@ -2,7 +2,7 @@
 // alleen een echte browser. Ze heten allemaal 'Plek: …', dus --alleen=plek draait precies deze.
 import { quizWereld } from './quizbeheer-wereld.mjs';
 import { KAART } from './quizbeheer-prijs.mjs';
-import { act, even, midden, tik, vul, zie, zieAct } from './quizbeheer-proeven.mjs';
+import { act, even, midden, tik, vul, weg, zie, zieAct } from './quizbeheer-proeven.mjs';
 
 /** De boven- en onderkant van iets (px), of null. */
 const plekVan = zoek => `(e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})($('${zoek}'))`;
@@ -12,10 +12,19 @@ const inBeeld = zoek => `(()=>{const e=$('${zoek}');if(!e)return 'staat er niet'
   return r.top>=boven-1&&r.bottom<=onder+1?'te zien':JSON.stringify([r.top,r.bottom,boven,onder].map(Math.round))})()`;
 const ONDERAAN = `$('#panel').scrollTop=99999;${even(200)}`, SCHUIF = `$('#panel').scrollTop`;
 const VERVERS = `await (await import('/src/features/quizbeheer/doen.js')).ververs();${even(500)}`;
+/** Een nagebootst toetsenbord van een iPhone, met de woorden erboven, zoals de app het meet (core/viewport.js). Op de foto is het het grijze vlak. */
+const metToetsenbord = (o, zoek) => o.A.ev(`const hoog=${o.maat === 'telefoon-klein' ? 260 : 336},d=document.createElement('div');$('${zoek}').focus();document.body.append(d);
+  d.style.cssText='position:fixed;inset:auto 0 0;height:'+hoog+'px;background:#8a8f99;z-index:99999;pointer-events:none';
+  Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>innerHeight-hoog});visualViewport.dispatchEvent(new Event('resize'));${even(900)}`);
+/** Enter op het echte toetsenbord: → keydown en keyup in de pagina. */
+async function enter(A) {
+  const toets = (type, meer) => A.doe('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...meer });
+  await toets('keyDown', { text: '\r' }); await toets('keyUp');
+}
 const STAPEL = `(await import('/src/core/sheets.js')).stapel().map(d=>d.k).join(' ')`;
 
 /** → [{naam, fn, server}], zoals in quizbeheer-proeven.mjs. */
-export function maakPlek({ kijk, gelijk, tot }) {
+export function maakPlek({ kijk, gelijk, tot, taal }) {
   const proeven = [], proef = (naam, server, fn) => proeven.push({ naam: 'Plek: ' + naam, fn, server });
   /** Zoals Laurens er komt: Profiel, Instellingen, het beheer, de week. */
   async function week(o, q, wacht = '.kopbalk .konder') {
@@ -30,7 +39,8 @@ export function maakPlek({ kijk, gelijk, tot }) {
     for (const zoek of [`[data-qb-nakijk="${q.id}/7"]`, `[data-qb-speler]`, '[data-qb-tijd]']) {
       await A.ev(midden(zoek)); const y = await A.ev('return ' + SCHUIF);
       await A.ev(tik(zoek) + even(700)); gelijk('het venster is open', (await A.ev('return ' + STAPEL)).split(' ').length, 4);
-      await A.ev(`$('.scrim').click();${even(700)}`); gelijk('na wegvegen: ' + zoek, await A.ev(`return [${STAPEL},${SCHUIF}]`), ['settings quizBeheer quizWeek', y]);
+      await A.ev(`$('.scrim').click();${even(700)}`);
+      gelijk('na wegvegen: ' + zoek, await A.ev(`return [${STAPEL},${SCHUIF}]`), ['settings quizBeheer quizWeek', y]);
     }
     await kijk(o, 'plek-weggeveegd');
   });
@@ -40,7 +50,8 @@ export function maakPlek({ kijk, gelijk, tot }) {
   ]) proef(naam + ', en dan lukt het niet', server, async o => {
     const { A } = o, s = o.wereld.makers; await week(o, s.deze); await A.ev(ONDERAAN + act('qbAf') + even(700)); await zieJe(o, 'de uitleg', '[data-uitleg]');
     await zieJe(o, 'de knop', '[data-act="qbAf"]'); await kijk(o, 'plek-uitleg-' + naam.split(' ')[0]);
-    s.stuk = () => 'voor'; await A.ev(act('qbAf') + zie('[data-fout]') + even(500)); await zieJe(o, 'de fout', '[data-fout]'); await kijk(o, 'plek-fout-' + naam.split(' ')[0]);
+    s.stuk = () => 'voor'; await A.ev(act('qbAf') + zie('[data-fout]') + even(500)); await zieJe(o, 'de fout', '[data-fout]');
+    await kijk(o, 'plek-fout-' + naam.split(' ')[0]);
   });
   proef('er komt een bericht binnen terwijl je leest of typt', () => quizWereld('2027-01-15', '10:00', { vorige: 'ingevuld' }), async o => {
     const { A } = o, s = o.wereld.makers; await week(o, s.vorige, '.ginvoer'); const lees = '.gb';
@@ -50,11 +61,10 @@ export function maakPlek({ kijk, gelijk, tot }) {
     s.schrijf(s.vorige, 'O wacht, zondag kan ook!'); await A.ev(VERVERS);
     gelijk('je typt door', await A.ev(`const v=$('.ginvoer textarea');return [${plekVan('.ginvoer textarea')},v.value,document.activeElement===v]`), [veld, 'Ja hoor, za', true]);
     // Enter verstuurt, en je staat nog in het veld
-    await A.ev(vul('.ginvoer textarea', 'Ja hoor, zaterdag kan ook.')); const toets = (type, meer) => A.doe('Input.dispatchKeyEvent', {
-      type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...meer
-    });
-    await toets('keyDown', { text: '\r' }); await toets('keyUp'); await tot(A, 'verstuurd', `return document.querySelectorAll('.gb.jij').length`, 2); await A.ev(even(400));
-    gelijk('nog in het veld', await A.ev(`const v=$('.ginvoer textarea');return [v.value,document.activeElement===v]`), ['', true]); await zieJe(o, 'het veld', '.ginvoer textarea');
+    await A.ev(vul('.ginvoer textarea', 'Ja hoor, zaterdag kan ook.')); await enter(A);
+    await tot(A, 'verstuurd', `return document.querySelectorAll('.gb.jij').length`, 2); await A.ev(even(400));
+    gelijk('nog in het veld', await A.ev(`const v=$('.ginvoer textarea');return [v.value,document.activeElement===v]`), ['', true]);
+    await zieJe(o, 'het veld', '.ginvoer textarea');
     gelijk('op de server', s.huidige(s.vorige).berichten.at(-1).tekst, 'Ja hoor, zaterdag kan ook.'); await kijk(o, 'plek-verstuurd');
   });
   proef('de kaartjes komen binnen', () => quizWereld('2027-01-16', '10:00', { vorige: 'gestuurd' }), async o => {
@@ -62,8 +72,47 @@ export function maakPlek({ kijk, gelijk, tot }) {
     s.plaat = { type: 'image/png', body: await A.ev(`const n=0;${KAART}return btoa([...new Uint8Array(await b.arrayBuffer())].map(x=>String.fromCharCode(x)).join(''))`) };
     // dat ene verzoek laten we wachten
     await A.ev(`const echt=window.fetch;window.fetch=(u,...r)=>/kaartjes/.test(String(u?.url||u))?new Promise(k=>{window.los=()=>k(echt(u,...r))}):echt(u,...r)`);
-    await week(o, s.vorige, '.ginvoer'); await kijk(o, 'plek-kaartjes-laden'); await A.ev(midden('.gb:last-child')); const y = await A.ev('return ' + plekVan('.gb:last-child'));
-    await A.ev(`window.los();${zie('.qbbeelden img')}${even(400)}`); gelijk('het bericht', await A.ev('return ' + plekVan('.gb:last-child')), y); await kijk(o, 'plek-kaartjes-er');
+    await week(o, s.vorige, '.ginvoer'); await kijk(o, 'plek-kaartjes-laden'); await A.ev(midden('.gb:last-child'));
+    const y = await A.ev('return ' + plekVan('.gb:last-child'));
+    await A.ev(`window.los();${zie('.qbbeelden img')}${even(400)}`); gelijk('het bericht', await A.ev('return ' + plekVan('.gb:last-child')), y);
+    await kijk(o, 'plek-kaartjes-er');
+  });
+
+  // ---------- films kiezen en uitsluiten ----------
+  const films = async o => { await week(o, o.wereld.makers.deze); await o.A.ev(tik('[data-qb-films]') + zie('.qbfilms button') + even(700)) };
+  const vinger = o => o.maat !== 'laptop', zaterdag = n => () => quizWereld('2027-01-16', '10:00', { films: n, vragen: 0 });
+  proef('films zoeken met het toetsenbord open', zaterdag(3), async o => {
+    const { A } = o, s = o.wereld.makers, VELD = '#qb-zoek', EERSTE = '.qbzoek button'; if (!vinger(o)) return; await films(o); await metToetsenbord(o, VELD);
+    await zieJe(o, 'het zoekveld', VELD); const y = await A.ev('return ' + plekVan(VELD)); await kijk(o, 'plek-zoekveld');
+    await A.ev(vul(VELD, 'perron') + zie(EERSTE) + even(400)); await zieJe(o, 'wat je vindt', EERSTE); await kijk(o, 'plek-gevonden');
+    await A.ev(tik(EERSTE) + even(600)); gelijk('gekozen', [await A.ev('return ' + plekVan(VELD)), s.deze.films.length], [y, 4]);
+    await A.ev(vul(VELD, 'xqzw') + zie('#qb-keuze .nleeg') + even(400)); gelijk('ook als er niets is', await A.ev('return ' + plekVan(VELD)), y);
+    await enter(A); await A.ev(even(300)); gelijk('Zoek doet het toetsenbord dicht', await A.ev('return document.activeElement===document.body'), true);
+  });
+  proef('een negende film en een fout, onderaan de lijst', zaterdag(6), async o => {
+    const { A } = o, s = o.wereld.makers, REGEL = `return ${inBeeld('#qb-filmstand')}`; await films(o);
+    const zegt = (nl, en) => tot(A, 'de melding', `return $('#toast').matches('.show')&&$('#toast').textContent.startsWith('${taal === 'en' ? en : nl}')`, true);
+    await A.ev(`for(const b of [...document.querySelectorAll('.qbfilms button:not(.on)')].slice(0,2)){b.click();${even(300)}}`);
+    const kies = welke => A.ev(`$('.qbfilms button:nth-of-type(8)').scrollIntoView({block:'center'});${even(200)}${tik(`.qbfilms button${welke}:nth-of-type(n+5)`)}${even(400)}`);
+    await kies(':not(.on)'); gelijk('de regel is uit beeld', await A.ev(REGEL) !== 'te zien', true);
+    await zegt('Acht is het maximum.', 'Eight is the maximum.');
+    gelijk('nog acht', s.deze.films.length, 8); await A.ev(even(3200)); s.stuk = () => 'voor'; await A.ev(`$('.qbfilms button.on').click();${even(300)}`);
+    await zegt('De server reageert niet.', 'The server is not responding.');
+  });
+  proef('films weghalen met Enter', zaterdag(3), async o => {
+    const { A } = o, waar = `return document.activeElement.closest('#qb-vakken')?document.activeElement.dataset.qbFilm:document.activeElement.tagName`;
+    await films(o);
+    const [, twee, drie] = o.wereld.makers.deze.films.map(String); await A.ev(`$('#qb-vakken button').focus()`); await enter(A); await A.ev(even(600));
+    gelijk('op de volgende', await A.ev(waar), twee);
+    await enter(A); await A.ev(even(600)); gelijk('en de laatste', await A.ev(waar), drie); await enter(A); await A.ev(even(600));
+    gelijk('dan bij de bekende films', [await A.ev(`return !!document.activeElement.closest('#qb-keuze')`), o.wereld.makers.deze.films.length], [true, 0]);
+  });
+  proef('een speler uitsluiten met het toetsenbord open', () => quizWereld('2027-01-20', '21:15'), async o => {
+    const { A } = o; if (!vinger(o)) return; await week(o, o.wereld.makers.deze, '[data-qb-speler]');
+    await A.ev(tik('[data-qb-speler]') + even(700) + act('qbUitsluiten') + zie('#qb-reden'));
+    await metToetsenbord(o, '#qb-reden'); await A.ev(act('qbUitsluiten') + zie('#panel .poort-fout') + even(300)); await kijk(o, 'plek-reden-leeg');
+    await A.ev(vul('#qb-reden', 'Je speelde met twee accounts.') + weg('#panel .poort-fout') + even(300)); await kijk(o, 'plek-uitsluiten');
+    for (const zoek of ['#panel h3', '#qb-reden', '#qb-reden + .small', '[data-act="qbUitsluiten"]']) await zieJe(o, zoek, zoek);
   });
   return proeven;
 }

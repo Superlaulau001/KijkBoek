@@ -2,7 +2,7 @@
 // tabblad en o.wereld.makers de nagebootste server (test/hulp/nepquizbeheer.js). Hier alles tot en met de quiz; daarna gaat het verder in
 // quizbeheer-prijs.mjs.
 import { ams } from '../../test/hulp/nepquizbeheer.js';
-import { TEKST, VRAGEN, quizWereld } from './quizbeheer-wereld.mjs';
+import { TEKST, VRAGEN, filmNr, quizWereld } from './quizbeheer-wereld.mjs';
 
 // ---------- wat je in de pagina doet ----------
 export const tik = zoek => `click('${zoek}');`, act = naam => tik(`[data-act="${naam}"]`), even = ms => `await w(${ms});`;
@@ -76,7 +76,8 @@ export function maakProeven({ kijk, gelijk, tot }) {
   });
   const schreef = () => { const s = quizWereld('2027-01-20', '18:20', { vragen: 13 }); s.schrijf(s.vorige, 'Dank je wel, tot vrijdag!'); return s };
   proef('Overzicht: een bericht, terwijl de vragen er over veertig minuten moeten staan', schreef, async o => {
-    await o.A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`); await kijk(o, 'blok-deadline', { past: false });
+    await o.A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
+    await kijk(o, 'blok-deadline', { past: false });
     await open(o); await kijk(o, 'overzicht-deadline');
   });
   proef('Overzicht: de quiz staat uit, en een fout', () => quizWereld('2027-01-16', '10:00', { uit: true }), async o => {
@@ -104,7 +105,8 @@ export function maakProeven({ kijk, gelijk, tot }) {
     s.stuk = () => 'voor'; await A.ev(zet); await kijk(o, 'zonder-fout'); gelijk('nog wel kaartjes', s.deze.kaartjes, true);
     s.stuk = null; await A.ev(zet); await kijk(o, 'zonder-uit'); gelijk('geen kaartjes', s.deze.kaartjes, false);
     s.erbij(s.deze, [['noor', 'Noor Aydin', .8], ['sanne', 'Sanne de Wit', .7], ['kim', 'Kim', .6], ['pim', 'Pim', .5], ['daan', 'Daan', .4]]);
-    await straks(o, '2027-01-17', '15:10'); await week(o, 'zonder-open'); await straks(o, '2027-01-17', '15:10'); await open(o); await kijk(o, 'overzicht-zonder');
+    await straks(o, '2027-01-17', '15:10'); await week(o, 'zonder-open'); await straks(o, '2027-01-17', '15:10'); await open(o);
+    await kijk(o, 'overzicht-zonder');
     await straks(o, '2027-01-21', '12:20'); await week(o, 'zonder-uitslag', { heel: true }); await straks(o, '2027-01-25', '10:00'); await open(o);
     await A.ev(act('qbOud') + even(200) + midden('[data-act="qbOud"]')); await kijk(o, 'overzicht-zonder-oud');
   });
@@ -139,7 +141,8 @@ export function maakProeven({ kijk, gelijk, tot }) {
   proef('Afgezegd om 19.00, en toch nog op tijd', () => quizWereld('2027-01-20', '19:10', { vragen: 9 }), async o => {
     const { A } = o, s = o.wereld.makers; await A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
     await kijk(o, 'redden-blok', { past: false }); await open(o); await kijk(o, 'redden-overzicht'); await vragen(o); await kijk(o, 'redden-vragen');
-    await A.ev(plakken(TEKST) + zeker('qbNeemOver') + zie('.qblijst') + even(700)); await kijk(o, 'redden-klaar'); gelijk('nog steeds afgezegd', s.deze.afgezegd_om, 'geen-vragen');
+    await A.ev(plakken(TEKST) + zeker('qbNeemOver') + zie('.qblijst') + even(700)); await kijk(o, 'redden-klaar');
+    gelijk('nog steeds afgezegd', s.deze.afgezegd_om, 'geen-vragen');
     await A.ev(act('qbDoor') + weg('[data-act="qbDoor"]') + even(500)); await kijk(o, 'redden-door'); gelijk('hij gaat door', s.deze.afgezegd_om, null);
   });
 
@@ -162,6 +165,19 @@ export function maakProeven({ kijk, gelijk, tot }) {
   proef('Films: als de spelers ze al zien', () => quizWereld('2027-01-18', '13:00', { films: 6, vragen: 0 }), async o => {
     await week(o); await films(o); await kijk(o, 'films-zichtbaar');
     await o.A.ev(EERSTE + even(60) + EERSTE + even(600)); gelijk('twee eraf', o.wereld.makers.deze.films.length, 4); await kijk(o, 'films-te-weinig');
+  });
+
+  proef('Films: het zoeken gaat mis, en geen internet', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
+    const { A } = o, FOUT = '#qb-keuze .poort-fout', vind = tel('.qbzoek button', '>0') + even(300), s = o.wereld.makers;
+    s.deze.films = [filmNr('Kermis in maart'), 9999999]; await week(o);
+    s.deze.films.push(filmNr('Theepauze'));   // de ene bestaat niet meer, de andere kennen we nog niet
+    await A.ev(`const echt=window.fetch,naar=u=>/tmdb/.test(String(u?.url||u));
+      window.fetch=(u,...r)=>window.stuk&&naar(u)?Promise.reject(new TypeError('Failed to fetch')):echt(u,...r);window.stuk=true`);
+    await kijkWeer(o); await A.ev(tik('[data-qb-films]') + zie(FOUT) + even(500)); await kijk(o, 'films-geen-lijst');
+    await A.ev(vul('#qb-zoek', 'perron') + even(1500)); await kijk(o, 'films-zoekfout');
+    await A.ev('window.stuk=false;' + act('qbZoekNog') + vind); await kijk(o, 'films-weer');
+    await A.net(false); await A.ev(vul('#qb-zoek', 'nachtbus') + even(900)); await kijk(o, 'films-geen-net'); await A.net(true);
+    await A.ev(vind); gelijk('vanzelf alsnog', await A.ev(`return /Nachtbus/.test($('.qbzoek').textContent)`), true);
   });
 
   // ---------- vragen ----------
@@ -195,12 +211,15 @@ export function maakProeven({ kijk, gelijk, tot }) {
   };
   proef('Vragen: zelf typen, tot elk veld vol is', () => quizWereld('2027-01-16', '10:00', { vragen: 0 }), async o => {
     const { A } = o, s = o.wereld.makers, vol = `return [...document.querySelectorAll('textarea[data-groei]')].filter(e=>e.scrollHeight>e.clientHeight+1).map(e=>e.id)`;
-    await week(o); await vragen(o); await A.ev(vraag(0)); await kijk(o, 'typ-leeg', { heel: true }); gelijk('niets gekozen', await A.ev(`return document.querySelectorAll('.qbletter.on').length`), 0);
+    await week(o); await vragen(o); await A.ev(vraag(0)); await kijk(o, 'typ-leeg', { heel: true });
+    gelijk('niets gekozen', await A.ev(`return document.querySelectorAll('.qbletter.on').length`), 0);
     await A.ev(vul('#qb-vraag', 'Hoe heet de man die op de achterste bank zit?') + even(100)); await kijk(o, 'typ-vraag');
-    await A.ev(vul('#qb-vraag', LANG.vraag) + LANG.antwoorden.map((a, i) => vul('#qb-a' + i, a)).join('') + even(200)); await kijk(o, 'typ-lang', { heel: true });
+    await A.ev(vul('#qb-vraag', LANG.vraag) + LANG.antwoorden.map((a, i) => vul('#qb-a' + i, a)).join('') + even(200));
+    await kijk(o, 'typ-lang', { heel: true });
     gelijk('alles is te lezen', await A.ev(vol), []); gelijk('nog niet bewaard', s.deze.vragen.length, 0);
     await A.ev(tik('[data-qb-goed="2"]') + even(2600)); gelijk('wel als je kiest', [s.deze.vragen.length, s.deze.vragen[0]?.goed], [1, 2]);
-    await A.ev(TERUG_VRAGEN + vraag(0)); gelijk('ook als je terugkomt', await A.ev(vol), []); await A.ev(vul('#qb-a1', LANG.antwoorden[1] + ' met werken') + even(100)); await kijk(o, 'typ-te-lang');
+    await A.ev(TERUG_VRAGEN + vraag(0)); gelijk('ook als je terugkomt', await A.ev(vol), []);
+    await A.ev(vul('#qb-a1', LANG.antwoorden[1] + ' met werken') + even(100)); await kijk(o, 'typ-te-lang');
     await A.ev(`$('#qb-a0').focus();$('#qb-a0').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));`);
     gelijk('Enter', await A.ev('return document.activeElement.id'), 'qb-a1');
   });
@@ -216,7 +235,8 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await A.ev(TERUG_VRAGEN); await kijk(o, 'vragen-fout');
     s.stuk = null; await A.ev(act('qbBewaar') + weg('[data-act="qbBewaar"]') + even(300));
     gelijk('alsnog bewaard', s.deze.vragen[1].vraag, 'Wat is er zo vreemd aan de kermis?');
-    s.deze.vragen[2] = { ...s.deze.vragen[2], vraag: 'Hoelang blijven de gasten van Hotel Halfweg uiteindelijk?', antwoorden: ['Een nacht langer', ...s.deze.vragen[2].antwoorden.slice(1)] };
+    const drie = s.deze.vragen[2], antwoorden = ['Een nacht langer', ...drie.antwoorden.slice(1)];
+    s.deze.vragen[2] = { ...drie, vraag: 'Hoelang blijven de gasten van Hotel Halfweg uiteindelijk?', antwoorden };
     s.deze.vragen[8] = { ...s.deze.vragen[8], antwoorden: s.deze.vragen[8].antwoorden.with(2, 'Op een schiereiland'), niveau: 'moeilijk' };
     await A.ev(bewerk(4, 'Wat telt de nieuwe portier?') + midden('#qb-staat')); await kijk(o, 'vraag-anders'); await A.ev(TERUG_VRAGEN);
     await kijk(o, 'vragen-anders');

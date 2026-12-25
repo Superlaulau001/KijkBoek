@@ -16,8 +16,8 @@ export function vergeetFilms() { keuzes.clear(); lijsten.clear() }
 
 /** De naam van een film, of '' als we die nog niet weten (dan wordt hij opgehaald). */
 export const titelVan = id => { const m = META.get(id); if (!m) want(id, false); return m?.t || '' };
-/** De naam lukt niet (de film bestaat niet meer op TMDB): dan is het nummer alles wat we hebben. */
-export const zonderTitel = id => !titelVan(id) && hasFailed(id);
+/** De naam komt er niet (de film bestaat niet meer op TMDB, of TMDB laat ons er niet bij): dan is het nummer alles wat we hebben. */
+export const zonderTitel = id => !titelVan(id) && (hasFailed(id) || !kanTmdb());
 /** Voor het herkennen in geplakte tekst: ook de titel in het land waar de film vandaan komt. */
 export const metTitels = ids => ids.map(id => { const m = META.get(id); if (!m) want(id, false); return { id, titels: [m?.t, m?.ot] } });
 

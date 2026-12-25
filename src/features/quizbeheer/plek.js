@@ -13,9 +13,18 @@ export function laatZien(zoek) {
   paneel.scrollTo({ top: paneel.scrollTop + stap, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 
-/** Een tekstvak zo hoog als wat erin staat. Even kleiner om te meten: daardoor mag de pagina niet verspringen. */
-export function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el.style.height = el.scrollHeight + 'px'; paneel.scrollTop = y }
-/** Na het tekenen, voor alle tekstvakken met data-groei. */
+/** Staat dit er niet, of niet helemaal in beeld? Dan moet wat daar te lezen is ook nog ergens anders staan. */
+export function buitenBeeld(zoek) {
+  const e = paneel.querySelector(zoek); if (!e) return true; const r = vak(e), { boven, onder } = zicht(); return r.top < boven || r.bottom > onder;
+}
+/** Iets meteen onder de kop zetten, zonder beweging: op dat moment schuift er al een toetsenbord in beeld. */
+export const zetBovenaan = e => { paneel.scrollTop += vak(e).top - RUIMTE - zicht().boven };
+
+// Een tekstvak met data-groei is altijd zo hoog als wat erin staat, ook terwijl je typt.
+/** Even kleiner om te meten: daardoor mag de pagina niet verspringen. */
+function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el.style.height = el.scrollHeight + 'px'; paneel.scrollTop = y }
+paneel.addEventListener('input', e => { if ('groei' in e.target.dataset) groei(e.target) });
+/** Na het tekenen: wat er al stond. */
 export const laatGroeien = () => paneel.querySelectorAll('textarea[data-groei]').forEach(groei);
 
 // ---------- opnieuw tekenen ----------

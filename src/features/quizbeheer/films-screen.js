@@ -1,6 +1,6 @@
 // De films van een week kiezen (venster qbFilms): bovenaan acht vakken met wat je koos, daaronder zoeken of bekende films in het genre. Eén tik zet een
 // film erbij of haalt hem weg. Alleen tekenen. De plaatjes blijven staan als je iets kiest: alleen de vinkjes en de vakken veranderen.
-import { $, zetHtml } from '../../core/dom.js';
+import { $, focusKnop, zetHtml } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
@@ -13,10 +13,10 @@ import { genreOver } from '../quiz/genres.js';
 import { titelStand } from '../zoeken/titels.js';
 import { MAX_FILMS, MIN_FILMS, magKlaarzetten } from './taken.js';
 import { nu, stand, weekVan } from './logic.js';
-import { filmStand, filmsVan, titelVan, voorstellen } from './films.js';
+import { filmStand, filmsVan, titelVan, voorstellen, zonderTitel } from './films.js';
 import { totWanneer } from './tijd.js';
 import { foutTekst, genreKop, tk } from './woorden.js';
-import { laadt, misRegel } from './delen.js';
+import { foutRegel, laadt, misRegel } from './delen.js';
 
 /** Eén regel onder de vakken: hoeveel er nog moeten, of dat het bewaard is. */
 function standRegel(d) {
@@ -29,32 +29,40 @@ function standRegel(d) {
 const kaart = f => `<button data-qb-film="${f.id}" aria-pressed="false">${bigPoster(f.id, f.t)}<i>${svg('check', 3)}</i>
   <span class="vo">${esc(f.t)}</span></button>`;
 const raster = films => `<div class="fkgrid qbfilms">${films.map(kaart).join('')}</div>`;
-/** Wat je zoekt. */
+const niets = tekst => `<p class="nleeg" role="status">${tekst}</p>`;
+/** TMDB gaf geen antwoord: dat het niet lukte, en nog eens proberen. */
+const mislukt = (tekst, act) => `<div class="acts">${foutRegel(tekst, x => x)}${button({ label: tk('opnieuw'), act })}</div>`;
+/** Wat je zoekt. Lukt het zoeken zelf niet, dan staat dat er, met eronder wat er van eerder nog past: 'Niets gevonden' is dan niet waar. */
 function gezocht(q) {
-  const s = titelStand(q); if (s.films.length) return `<div class="qbzoek${s.oud ? ' verouderd' : ''}">${raster(s.films)}</div>`;
-  return `<p class="nleeg" role="status">${!s.klaar ? t('zoeken.zoeken') : s.offline ? foutTekst('offline') : t('zoeken.nietsGevondenKort')}</p>`;
+  const s = titelStand(q), lijst = s.films.length ? `<div class="qbzoek${s.oud ? ' verouderd' : ''}">${raster(s.films)}</div>` : '';
+  if (s.fout) return mislukt(t('zoeken.zoekFout'), 'qbZoekNog') + lijst; if (lijst) return lijst;
+  return niets(!s.klaar ? t('zoeken.zoeken') : s.offline ? foutTekst('offline') : t(s.uit ? 'zoeken.sleutelWerktNiet' : 'zoeken.nietsGevondenKort'));
 }
 /** Zoek je niets: bekende films in dit genre. */
 function bekend(genre) {
-  const { ids, stand: s, meer } = voorstellen(genre); if (s === 'uit') return '';
-  const knop = label => button({ label: tk(label), act: 'qbMeerFilms' });
-  const eronder = s === 'laden' ? `<p class="small" role="status">${tk('laden')}</p>`
-    : s === 'fout' ? `<p class="small">${tk('films.fout')}</p>${knop('opnieuw')}` : meer ? knop('films.meer') : '';
-  return `${sectieKop(tk('films.bekend', { genre: genreOver(genre) }))}${raster(ids.map(id => ({ id, t: titelVan(id) })))}
-    <div class="acts">${eronder}</div>`;
+  const { ids, stand: s, meer } = voorstellen(genre); if (s === 'uit') return niets(t('zoeken.sleutelWerktNiet'));
+  const eronder = s === 'laden' ? `<p class="small" role="status">${tk('laden')}</p>` : s === 'fout' ? mislukt(tk('films.fout'), 'qbMeerFilms')
+    : meer ? `<div class="acts">${button({ label: tk('films.meer'), act: 'qbMeerFilms' })}</div>` : '';
+  return sectieKop(tk('films.bekend', { genre: genreOver(genre) })) + raster(ids.map(id => ({ id, t: titelVan(id) }))) + eronder;
 }
 const keuze = d => (d.q?.trim() ? gezocht(d.q) : bekend(weekVan(d.id).genre));
-/** De acht vakken. Een film die er al stond houdt zijn eigen plaatje: dan flitst er niets als je er een weghaalt. */
+/** Wat er in een vak staat. Weten we nog niet welke film het is, dan kun je hem ook niet weghalen. Komt de titel er nooit, dan wel, met zijn nummer. */
+function vakHtml(id) {
+  const titel = titelVan(id) || (zonderTitel(id) ? tk('prijs.filmNr', { nr: id }) : '');
+  if (!titel) return `${bigPoster(id, '')}<span class="vo">${tk('laden')}</span>`;
+  return `<button data-qb-film="${id}" aria-label="${tk('films.weg', { film: esc(titel) })}">${bigPoster(id, titel)}<i>${svg('x', 2.6)}</i></button>`;
+}
+/** De acht vakken. Een film die er al stond houdt zijn eigen plaatje: dan flitst er niets als je er een weghaalt. Stond je met het toetsenbord of VoiceOver
+ *  op een vak, dan sta je daarna op het vak dat op die plek kwam. */
 function zetVakken(d) {
   const ul = $('#qb-vakken'), films = filmsVan(d.id); if (!ul) return;
   const er = new Map([...ul.children].map(li => [li.dataset.film, li])), nieuw = () => document.createElement('li');
-  const vol = id => {
-    const titel = titelVan(id), li = er.get(String(id)) || nieuw(), label = tk('films.weg', { film: esc(titel || tk('deFilm')) });
-    li.dataset.film = id; zetHtml(li, `<button data-qb-film="${id}" aria-label="${label}">${bigPoster(id, titel)}<i>${svg('x', 2.6)}</i></button>`);
-    return li;
+  const nr = [...ul.children].indexOf(focusKnop()?.closest('li')), vol = id => {
+    const li = er.get(String(id)) || nieuw(); li.dataset.film = id; zetHtml(li, vakHtml(id)); return li;
   };
   const leeg = () => { const li = nieuw(); li.setAttribute('aria-hidden', 'true'); return li };
-  ul.replaceChildren(...films.map(vol), ...Array.from({ length: Math.max(0, MAX_FILMS - films.length) }, leeg));
+  ul.replaceChildren(...films.map(vol), ...Array.from({ length: Math.max(0, MAX_FILMS - films.length) }, leeg)); if (nr < 0) return;
+  const over = ul.querySelectorAll('button'); (over[Math.min(nr, over.length - 1)] || $('#qb-keuze button'))?.focus({ preventScroll: true });
 }
 /** Alles wat kan veranderen terwijl het zoekveld blijft staan, met het toetsenbord erbij. */
 export function zetFilms(d) {

@@ -182,7 +182,8 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       (w.vragen.find(v => v.nr === nr) || mis('niet-gevonden')).geschrapt = aan; return heel(w);
     },
     quiz_sluit_uit({ quiz, naam, reden }) {
-      const w = van(quiz), r = reden === null ? null : kaal(reden) || mis('leeg'), d = naamVan(w, naam) || mis('niet-gevonden'); if (r && len(r) > 200) mis('te-lang');
+      const w = van(quiz), r = reden === null ? null : kaal(reden) || mis('leeg'), d = naamVan(w, naam) || mis('niet-gevonden');
+      if (r && len(r) > 200) mis('te-lang');
       const p = huidige(w), wint = p?.wie === naam && !p.gestuurd_op, was = d.reden;   // gaat het om de winnaar, dan leest die het ook in het gesprek
       if (!r && was && w.uitslag && !d.plek && d.antwoorden.length) mis('te-laat'); d.reden = r;
       if (wint && r && !was) zeg(p, 'Je staat niet meer in de uitslag van de filmquiz. Daarom krijg je de kaartjes niet. De reden: ' + r);

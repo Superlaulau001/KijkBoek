@@ -205,7 +205,8 @@ const BEHEER = {
     await doe(beelden ? 'kaartjes sturen' : 'schrijven', i, (x, kant) => app.stuur(prijs(kant), tekst, beelden ? [pad(kant)] : null));
   },
   async heropen(i, q) {
-    const d = heel.get(i); if (!d?.prijzen.length) return; const [p, prijs] = eenPrijs(i, 0), r = await doe('heropenen', i, (x, kant) => app.heropen(prijs(kant)));
+    const d = heel.get(i); if (!d?.prijzen.length) return;
+    const [p, prijs] = eenPrijs(i, 0), r = await doe('heropenen', i, (x, kant) => app.heropen(prijs(kant)));
     if (!K.winnaarEruit(d)) await voorspel('heropenen', p.stand === 'ingevuld' || (p.stand === 'voorbij' && q.prijs), !!r.ok);
   }
 };

@@ -2,9 +2,10 @@
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
+import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { svg } from '../../ui/icon.js';
-import { zoekTitel } from '../zoeken/titels.js';
+import { opnieuw, zoekTitel, zorgVoor } from '../zoeken/titels.js';
 import { VRAGEN } from '../quiz/klok.js';
 import { genreNaam } from '../quiz/genres.js';
 import { LETTERS } from './keuring.js';
@@ -17,8 +18,9 @@ import { zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
 import { herteken, isTop, kopieer, teken } from './doen.js';
-import { groei } from './plek.js';
+import { buitenBeeld, zetBovenaan } from './plek.js';
 import { openWeek } from './week-actions.js';
+import { foutTekst, tk } from './woorden.js';
 
 const paneel = $('#panel');
 
@@ -26,10 +28,16 @@ const paneel = $('#panel');
 const filmsKlaar = () => { if (isTop('qbFilms')) zetFilms(topS()) };
 /** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
 function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id) } }
+/** De regel onder de vakken zegt wat er is, maar tussen de films onderaan zie je die niet: dan komt het als melding. */
+const zegOok = tekst => { if (buitenBeeld('#qb-filmstand')) toast(tekst) };
 const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };
 registerSheetRefresh('qbFilms', filmsKlaar);
-/** Weer internet, of terug in de app: wat nog niet op de server staat gaat vanzelf, ook als je intussen ergens anders in de app bent. */
-export function allesAlsnog() { vragenAlsnog(); filmsAlsnog(naFilms) }
+/** Weer internet, of terug in de app: wat nog niet op de server staat gaat vanzelf, ook als je intussen ergens anders in de app bent. Zocht je een film, of
+ *  kwam de lijst met bekende films niet binnen, dan komt die nu alsnog. */
+export function allesAlsnog() {
+  vragenAlsnog(); filmsAlsnog(naFilms); if (!isTop('qbFilms')) return; const d = topS(), q = weekVan(d.id);
+  if (d.q?.trim()) { zorgVoor(d.q, filmsKlaar); filmsKlaar() } else if (q && voorstellen(q.genre).stand === 'fout') meerFilms(d);
+}
 
 // ---------- vragen ----------
 const teksten = id => metTitels(filmsVan(id));
@@ -53,6 +61,7 @@ registerSheetRefresh('qbPlak', d => { if (d.gelezen) { const z = d.zekerPlak; le
 registerActions({
   qbFilmsNog() { const d = topS(); if (isTop('qbFilms')) nogEens(d.id, naFilms(d.id)) },
   qbMeerFilms() { if (isTop('qbFilms')) meerFilms(topS()) },
+  qbZoekNog() { const d = topS(); if (isTop('qbFilms')) opnieuw(d.q, filmsKlaar) },
   qbBewaar() { const d = topS(); if (isTop('qbVragen')) { bewaar(d.id); teken(d) } },
   qbHoud() {
     const d = topS(); if (!isTop('qbVragen')) return;
@@ -87,7 +96,8 @@ registerAttrs({
   qbFilms(b, e, id) { openWeek('qbFilms', id); const q = weekVan(id); if (q && !voorstellen(q.genre).ids.length) meerFilms({ id }) },
   qbFilm(b, e, film) {
     const d = topS(); if (!isTop('qbFilms')) return;
-    d.vol = wissel(d.id, +film, naFilms(d.id)) === 'vol'; feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d);
+    const klaar = naFilms(d.id); d.vol = wissel(d.id, +film, r => { klaar(r); if (r?.fout && r.fout !== 'weg') zegOok(foutTekst(r.fout)) }) === 'vol';
+    feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d); if (d.vol) zegOok(tk('films.vol'));
   },
   qbVragen: (b, e, id) => openWeek('qbVragen', id).then(() => alsnog(id)),
   qbPlak: (b, e, id) => openWeek('qbPlak', id, { tekst: '' }),
@@ -107,7 +117,7 @@ registerAttrs({
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbFilms' && el.id === 'qb-zoek') { d.q = el.value; zoekTitel(d.q, filmsKlaar); zetFilms(d) }
-  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); if ('groei' in el.dataset) groei(el); zetMeldingen(d) }
+  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); zetMeldingen(d) }
   if (d?.k === 'qbPlak' && el.id === 'qb-tekst') {
     const erbij = el.value.length - (d.tekst || '').length; d.tekst = el.value; clearTimeout(klok);
     // geplakt: dan is het tekstvak klaar en gaat het om wat we ervan maakten. Typ je zelf, dan blijft het staan.
@@ -121,11 +131,13 @@ paneel.addEventListener('change', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders') { zetVeld(d.id, d.i, 'filmId', +el.value || null); zetMeldingen(d) }
 });
+// Op een telefoon komt het toetsenbord over de onderste helft, precies over wat je vindt: dan schuift het zoekveld tot onder de kop.
+paneel.addEventListener('focusin', e => { if (e.target.id === 'qb-zoek' && matchMedia('(pointer: coarse)').matches) zetBovenaan(e.target.closest('.search')) });
 // Enter gaat van de vraag naar de antwoorden en van het ene antwoord naar het andere: een vraag en een antwoord zijn altijd één regel. Op een iPhone doet het
-// pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet.
-const NA = { 'qb-vraag': 'qb-a0', 'qb-a0': 'qb-a1', 'qb-a1': 'qb-a2', 'qb-a2': 'qb-a3', 'qb-a3': null, 'qb-bron': null };
+// pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet. Na het laatste veld, en na het zoeken, gaat het toetsenbord dicht.
+const NA = { 'qb-vraag': 'qb-a0', 'qb-a0': 'qb-a1', 'qb-a1': 'qb-a2', 'qb-a2': 'qb-a3', 'qb-a3': null, 'qb-bron': null, 'qb-zoek': null };
 paneel.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.isComposing || topS()?.k !== 'qbVraag' || !(e.target.id in NA)) return; e.preventDefault();
+  if (e.key !== 'Enter' || e.isComposing || !(e.target.id in NA)) return; e.preventDefault();
   const naar = NA[e.target.id] && $('#' + NA[e.target.id]); if (!naar) return e.target.blur();
   naar.focus(); naar.setSelectionRange(naar.value.length, naar.value.length);
 });

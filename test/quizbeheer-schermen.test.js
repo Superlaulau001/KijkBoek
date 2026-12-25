@@ -64,7 +64,8 @@ test('elke fout heeft een eigen tekst in twee talen, en die staat bij de knop', 
 test('afzeggen vraagt het twee keer, en daarna kan hij toch weer doorgaan', async () => {
   await zet('2027-01-18', '10:00'); await openWeek(w); await druk('qbAf');
   staat('Tik nogmaals om af te zeggen', 'Wie meedoet, ziet in de app dat de quiz niet doorgaat.');
-  assert.match(beeld(), /class="btn dng" data-act="qbAf"/); denk(200); await druk('qbAf'); assert.equal(s.keren('quiz_zeg_af'), 0, 'een snelle dubbeltik is geen ja'); denk(); await druk('qbAf');
+  assert.match(beeld(), /class="btn dng" data-act="qbAf"/); denk(200); await druk('qbAf'); assert.equal(s.keren('quiz_zeg_af'), 0, 'een snelle dubbeltik is geen ja'); denk();
+  await druk('qbAf');
   assert.equal(w.afgezegd_om, 'zelf'); staat('Deze quiz gaat niet door', 'Je hebt hem afgezegd.'); await druk('qbDoor'); assert.equal(w.afgezegd_om, null);
   staat('Alles staat klaar');
 });
@@ -122,7 +123,8 @@ test('het genre: zolang de groep dicht is, en een fout blijft staan als het intu
 
 test('een week zonder kaartjes: te kiezen tot de groep opengaat, en na de uitslag wint er niemand iets', async () => {
   await zet('2027-01-15', '10:00', { speel: true }); await openWeek(w); const knop = checked => typ('change', { id: 'qb-kaartjes', checked });
-  staat('Kaartjes te wijzigen tot zondag 13.00', 'Genre te wijzigen tot zondag 13.00'); await knop(false); assert.equal(w.kaartjes, false); staat('Kaartjes deze week valt er niets te winnen');
+  staat('Kaartjes te wijzigen tot zondag 13.00', 'Genre te wijzigen tot zondag 13.00'); await knop(false); assert.equal(w.kaartjes, false);
+  staat('Kaartjes deze week valt er niets te winnen');
   s.stuk = () => 'voor'; await knop(true); assert.equal(w.kaartjes, false); staat('De server reageert niet.', 'deze week valt er niets te winnen'); s.stuk = null;
   await open('quizBeheer'); staat('Kaartjes Geen'); klokOp('2027-01-17', '13:00'); await openWeek(w); staat('Kaartjes Geen');
   assert.doesNotMatch(beeld(), /qb-kaartjes/); await knop(true); staat('Dat kan nu niet meer.'); assert.equal(w.kaartjes, false);
@@ -192,7 +194,8 @@ test('een rondje staat alleen bij wat jij nog moet doen', async () => {
   await zet('2027-01-17', '14:00', { films: [101, 102, 103] }); w.deelnemers.splice(0, 2); await openWeek(w); staat('Aanmeldingen minstens 5 nodig, tot vandaag 23.59 4');
   assert.deepEqual(rondjes(), { Genre: 'on', Films: 'open', Vragen: 'on', Aanmeldingen: 'geen' }); await open('quizBeheer');
   assert.deepEqual(rondjes(), { Genre: 'on', Films: 'open', Vragen: 'on', Aanmeldingen: 'geen', 'De quiz': 'geen' });
-  await zet('2027-01-18', '10:00'); await openWeek(w); staat('Films 6 gekozen', 'Vragen 15 van 15', 'Aanmeldingen dicht 6'); assert.deepEqual([...new Set(Object.values(rondjes()))], ['on']);
+  await zet('2027-01-18', '10:00'); await openWeek(w); staat('Films 6 gekozen', 'Vragen 15 van 15', 'Aanmeldingen dicht 6');
+  assert.deepEqual([...new Set(Object.values(rondjes()))], ['on']);
   await druk('qbAf'); denk(); await druk('qbAf'); await open('quizBeheer'); staat('De quiz Gaat niet door'); assert.deepEqual(rondjes(), {});
   klokOp('2027-01-20', '20:00'); await L.laad(); await open('quizBeheer'); staat('De quiz Ging niet door');
 });
@@ -214,13 +217,15 @@ test('om 19.00 afgezegd omdat de vragen er niet stonden: elk scherm zegt wat er 
 test('na afmeldingen kan een afgezegde quiz gewoon terug; was er nog niet geteld, dan zegt de server of het lukt', async () => {
   const weg = n => w.deelnemers.splice(0, n);   // zoveel mensen melden zich af
   await zet('2027-01-18', '10:00'); weg(2); await openWeek(w); await druk('qbAf'); staat('Tot woensdag 20.00 kun je hem weer laten doorgaan.'); denk(); await druk('qbAf');
-  staat('Tot woensdag 20.00 kan hij nog doorgaan. Doorgaan lukt alleen als er gisteren genoeg aanmeldingen waren.'); await druk('qbDoor'); assert.equal(w.afgezegd_om, null); staat('Alles staat klaar');
+  staat('Tot woensdag 20.00 kan hij nog doorgaan. Doorgaan lukt alleen als er gisteren genoeg aanmeldingen waren.'); await druk('qbDoor'); assert.equal(w.afgezegd_om, null);
+  staat('Alles staat klaar');
   // afgezegd toen het aanmelden nog kon, met te weinig mensen: dan telt de server meteen als je hem terugzet
   await zet('2027-01-17', '14:00'); weg(3); await openWeek(w); await druk('qbAf'); staat('Tot vandaag 23.59 kun je hem weer laten doorgaan.'); denk(); await druk('qbAf');
   klokOp('2027-01-18', '10:00'); await openWeek(w); await druk('qbDoor'); assert.equal(w.afgezegd_om, 'te-weinig'); staat('Er waren maar 3 aanmeldingen.');
   assert.match(melding(), /Er zijn te weinig aanmeldingen/); staatNiet('Toch laten doorgaan');
   // zegt de server erbij of er geteld is, dan weten we het zeker
-  for (const [dag, tijd, zin] of [['2027-01-17', '14:00', 'Doorgaan kan niet meer: er zijn te weinig aanmeldingen.'], ['2027-01-18', '09:00', 'Tot woensdag 20.00 kan hij nog doorgaan.']]) {
+  const te = 'Doorgaan kan niet meer: er zijn te weinig aanmeldingen.', kan = 'Tot woensdag 20.00 kan hij nog doorgaan.';
+  for (const [dag, tijd, zin] of [['2027-01-17', '14:00', te], ['2027-01-18', '09:00', kan]]) {
     await zet(dag, tijd); s.metGeteld = true; s.bij(w); weg(3); await openWeek(w); await drukZeker('qbAf'); klokOp('2027-01-18', '10:00'); await openWeek(w); staat(zin);
   }
 });
@@ -229,13 +234,15 @@ test('na afmeldingen kan een afgezegde quiz gewoon terug; was er nog niet geteld
 test('ligt je vinger op een knop in Instellingen, dan wacht het blok tot je loslaat', async () => {
   await zet('2027-01-18', '10:00'); quizBlok(); await rust(); L.vergeetBeheer(); let keer = 0;
   registerSheet('settings', () => { keer++; el('#panel').innerHTML = quizBlok() }); await open('settings'); await rust(200); staat('Nog te doen'); L.vergeetBeheer();
-  vinger('pointerdown'); const was = keer; quizBlok(); await rust(200); assert.equal(keer, was, 'niets vervangen'); vinger('pointerup'); await loop(500); assert.equal(keer, was + 1);
+  vinger('pointerdown'); const was = keer; quizBlok(); await rust(200); assert.equal(keer, was, 'niets vervangen'); vinger('pointerup'); await loop(500);
+  assert.equal(keer, was + 1);
 });
 
 test('de tijden en hun knoppen komen pas als de spelers en vragen er zijn: anders schuiven die onder je vinger vandaan', async () => {
   await zet('2027-01-20', '21:00', { speel: true }); const los = houdVast(s, 'quiz_beheer_week'); await tikOp('qbWeek', w.id); staat('Kijk de quiz na', 'Laden…');
   staatNiet('Tijden', 'Verzetten', 'Quiz ongeldig verklaren'); await los(); staat('Voorlopige stand', 'Tijden', 'Verzetten', 'Quiz ongeldig verklaren');
-  L.vergeetBeheer(); await L.laad(); s.stuk = naam => (naam === 'quiz_beheer_week' ? 'voor' : null); await tikOp('qbWeek', w.id); staat('De server reageert niet.', 'Verzetten');
+  L.vergeetBeheer(); await L.laad(); s.stuk = naam => (naam === 'quiz_beheer_week' ? 'voor' : null); await tikOp('qbWeek', w.id);
+  staat('De server reageert niet.', 'Verzetten');
 });
 
 // ---------- na de quiz ----------
@@ -252,9 +259,11 @@ test('de voorlopige stand: hoe het ging, ook als er niets goed was of iemand nie
 test('nakijken: iemand uitsluiten met een reden, en weer terug', async () => {
   await zet('2027-01-20', '21:00', { speel: true }); await openWeek(w); staat('Kijk de quiz na', 'Voorlopige stand', 'Sanne');
   await tikOp('qbSpeler', w.id + '/sanne'); staat('Punten', 'Uit de app');
-  await druk('qbUitsluiten'); await druk('qbUitsluiten'); staat('Schrijf eerst waarom.'); assert.equal(w.deelnemers[0].reden, null);
-  await typ('input', { id: 'qb-reden', value: '  Twee accounts. ' }); await druk('qbUitsluiten'); assert.equal(w.deelnemers[0].reden, 'Twee accounts.');
-  staat('Uitgesloten, met deze reden: Twee accounts.'); staatNiet('Dan zijn de kaartjes');
+  await druk('qbUitsluiten'); staat('Sanne', 'Waarom?'); staatNiet('Punten', 'Uit de app'); await druk('qbUitsluiten'); staat('Schrijf eerst waarom.');
+  assert.equal(w.deelnemers[0].reden, null);
+  await typ('input', { id: 'qb-reden', value: '  Twee accounts. ' }); assert.equal(topS().fout, null); await druk('qbUitsluiten');
+  assert.equal(w.deelnemers[0].reden, 'Twee accounts.');
+  staat('Uitgesloten, met deze reden: Twee accounts.', 'Uit de app'); staatNiet('Dan zijn de kaartjes');
   await druk('qbTerugzetten'); assert.equal(w.deelnemers[0].reden, null); staat('Uitsluiten');
 });
 
