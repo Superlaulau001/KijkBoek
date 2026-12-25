@@ -47,7 +47,7 @@ Vier tabellen, één per lokale store. Elke tabel heeft dezelfde vaste kolommen:
 | `films` | `key text`, `film_id bigint` (TMDB-id, of een tijdstempel bij een eigen film), `custom bool`, `t text` (titel, alleen bij eigen films), `rating smallint`, `watch bool`, `watch_at bigint`, `upd bigint`, `fav bigint` (favoriet: volgorde, max 4) | uniek `(user_id, key)`; `rating` leeg of 10–100 even; `t` max 300 tekens |
 | `kijkbeurten` | `film_key text`, `d date` (leeg bij snel raten zonder datum), `r smallint`, `rev text`, `at bigint` | `r` zoals `rating`; `rev` max 20.000 tekens |
 | `lijsten` | `name text`, `items jsonb` (`[{id, t, at}]`), `at bigint`, `upd bigint` | `name` max 200 tekens; `items` een array, max ±1 MB |
-| `voorkeuren` | `name text`, `value jsonb` | uniek `(user_id, name)`; alleen bekende namen (`diensten`, `mensen`, `swipeNee`, `mascotte`); max ±1 MB |
+| `voorkeuren` | `name text`, `value jsonb` | uniek `(user_id, name)`; alleen bekende namen (`diensten`, `mensen`, `swipeNee`, `mascotte`, en sinds migratie 37 `import`); max ±1 MB |
 
 Indexen: `(user_id, updated_at)` op elke tabel (voor het ophalen van wijzigingen), `(user_id, film_key)` op kijkbeurten.
 De lokale namen blijven (`films_v3`, `logs`, `lists`, `prefs`); de vertaling naar servernamen en kolommen staat op één plek (`core/store/servervorm.js`, puur en getest).

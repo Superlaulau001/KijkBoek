@@ -40,7 +40,7 @@ test('nooit een link, een naam, of wat iemand invulde of schreef: ook niet als d
   }
 });
 test('er staat waar je in de app moet zijn', () => {
-  for (const soort of BEHEERDER) assert.match(mail(soort, 'beheerder').tekst, /in de app: Instellingen → Beheer → Filmquiz\./, soort);
+  for (const soort of BEHEERDER) assert.match(mail(soort, 'beheerder').tekst, /in de app: Instellingen → Filmquiz\./, soort);
   for (const soort of ['gewonnen', 'herinnering', 'kaartjes'])
     assert.match(mail(soort, 'speler').tekst, /Open TestApp en ga naar Vrienden → Chat\. In je gesprek met TestApp /, soort);
   assert.match(mail('gaat-niet-door', 'speler').tekst, /in TestApp bij Vrienden → Groepen\./);

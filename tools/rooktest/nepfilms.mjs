@@ -73,6 +73,7 @@ export function nepTmdb(pad, vraag = {}) {
   const p = +vraag.page || 1, deel = pad.split('/').filter(Boolean);
   if (pad === '/trending/movie/week') return [200, pagina(rij(20, 0))];
   if (deel[0] === 'movie' && /^\d+$/.test(deel[1]) && !deel[2]) return [200, volledig(+deel[1])];
+  if (pad === '/movie/now_playing') return [200, { page: 1, total_pages: 1, total_results: 18, results: rij(18, 0).map(film) }];   // nu in de bioscoop
   if (pad === '/discover/movie' && vraag.without_companies) return [200, pagina(VEL, p)];   // Fillem favorites
   if (pad === '/discover/movie') return [200, pagina(rij(20, ((p - 1) * 20 + (vraag.with_genres ? +String(vraag.with_genres).split(/\D/)[0] % 13 : 11)) % N), p)];   // elke pagina en elk genre begint ergens anders
   if (pad === '/search/movie') {

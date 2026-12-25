@@ -6,6 +6,8 @@
   const N = window.__nep; if (!N) return;
   const D = N.demo, UUR = 3600e3, start = Date.now(), iso = ms => new Date(ms).toISOString().replace('Z', '000+00:00');
   const wie = p => ({ gebruikersnaam: p.gebruikersnaam.replace(/\W/g, '_'), weergavenaam: p.naam });
+  /** Wie zijn films uit een andere app overzette (migratie 37): die zit in elke groep op een gouden stoel. */
+  const GOUD = ['Daan', 'Lotte', 'Milan', 'Wout'], goud = p => GOUD.includes(p.weergavenaam);
   const opNaam = new Map([...D.mensen, D.verzoek].map(p => [p.naam, wie(p)])), film = k => D.films[k].id;
   const uuid = n => '00000000-0000-4000-9000-' + String(n).padStart(12, '0');
   const hash = s => { let x = 7; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x };
@@ -53,7 +55,7 @@
     ongelezen: g.b.filter(b => !b.mij && b.volgnr > tot).length, gelezen_tot: tot, ander_gelezen_tot: g.ander ?? l.volgnr, laatste_volgnr: l.volgnr, laatste_van_mij: l.mij, laatste_tekst: l.weg ? null : l.tekst, laatste_film_id: l.weg ? null : l.film_id, laatste_verwijderd: !!l.weg, laatste_verborgen: false, laatste_moment: iso(l.ms) } };
   const groepRij = g => { const l = laatste(g); return { id: g.id, soort: 'groep', gebruikersnaam: null, weergavenaam: null, kan_sturen: N.stand !== 'geschorst', ongelezen: g.b.filter(b => !b.mij && b.volgnr > g.gezien).length, gelezen_tot: g.gezien, ander_gelezen_tot: null,
     laatste_volgnr: l?.volgnr ?? null, laatste_van_mij: l ? l.mij : null, laatste_tekst: l?.weg ? null : l?.tekst ?? null, laatste_film_id: l?.weg ? null : l?.film_id ?? null, laatste_verwijderd: !!l?.weg, laatste_verborgen: false, laatste_moment: iso(l?.ms ?? g.gemaakt),
-    naam: g.naam, leden: g.leden.length, gezichten: [...g.leden.filter(isIk), ...g.leden.filter(p => !isIk(p))].slice(0, 7).map(({ gebruikersnaam, weergavenaam }) => ({ gebruikersnaam, weergavenaam })), gedempt: !!g.gedempt, laatste_van: l ? (l.mij ? IK : l.p).gebruikersnaam : null, laatste_van_naam: l ? (l.mij ? IK : l.p).weergavenaam : null } };
+    naam: g.naam, leden: g.leden.length, gezichten: [...g.leden.filter(isIk), ...g.leden.filter(p => !isIk(p))].slice(0, 7).map(p => ({ gebruikersnaam: p.gebruikersnaam, weergavenaam: p.weergavenaam, goud: goud(p) })), gedempt: !!g.gedempt, laatste_van: l ? (l.mij ? IK : l.p).gebruikersnaam : null, laatste_van_naam: l ? (l.mij ? IK : l.p).weergavenaam : null } };
   function gesprekMet(naam) { let g = db.gesprekken.find(x => x.p?.gebruikersnaam === naam); if (!g) db.gesprekken.push(g = { id: uuid(100 + db.gesprekken.length), p: rel(naam), b: [], kan: true, ander: 0 }); return g }
   N.groepBericht = (groep, naam, tekst) => { const g = db.gesprekken.find(x => x.naam === groep); g.b.push({ id: uuid(5000 + volgnr), volgnr: ++volgnr, mij: false, p: ander(naam), tekst, film_id: null, ms: Date.now() }); return { soort: 'bericht', gesprek: g.id, volgnr } };
   N.bericht = (naam, tekst) => { const g = gesprekMet(naam); g.b.push({ id: uuid(5000 + volgnr), volgnr: ++volgnr, mij: false, tekst, film_id: null, ms: Date.now() }); return { soort: 'bericht', gesprek: g.id, volgnr } };
@@ -96,7 +98,7 @@
   const doeIn = (g, wat) => { const x = opId(g); if (!x?.naam) return fout('niet-gevonden'); return N.stand === 'geschorst' ? fout('geschorst') : wat(x) };
   if (N.vlaggen.some(v => v.naam === 'groepen')) Object.assign(F, {
     mijn_groepen: () => db.gesprekken.filter(g => g.naam).map(g => ({ id: g.id, naam: g.naam, rol: 'lid', gedempt: !!g.gedempt, zelf_gemaakt: false, lid_sinds: iso(g.gemaakt) })),
-    groep_leden: ({ gesprek }) => { const g = opId(gesprek); return g ? g.leden.map(p => ({ ...p, relatie: mens(p), films_zichtbaar: zicht(p) })) : fout('niet-gevonden') },
+    groep_leden: ({ gesprek }) => { const g = opId(gesprek); return g ? g.leden.map(p => ({ ...p, relatie: mens(p), films_zichtbaar: zicht(p), goud: goud(p) })) : fout('niet-gevonden') },
     groep_zaal: ({ gesprek }) => { const l = opId(gesprek).leden, al = new Set(); return activiteit(n => l.some(p => p.gebruikersnaam === n && zicht(p))).filter(a => a.soort === 'kijkbeurt' && !al.has(a.gebruikersnaam) && al.add(a.gebruikersnaam)) },
     groep_activiteit({ gesprek, voor_id, aantal }) { const g = opId(gesprek).leden, l = activiteit(n => g.some(p => p.gebruikersnaam === n && zicht(p))).filter(a => a.soort !== 'kijklijst' || vriend(a.gebruikersnaam)), i = voor_id ? l.findIndex(a => a.id === voor_id) + 1 : 0; return l.slice(i, i + (N.per || aantal)) },
     maak_groep({ id, naam, leden }) { if (N.stand === 'geschorst') return fout('geschorst'); if (!leden.every(vriend)) return fout('geen-vriend'); if (!opId(id)) db.gesprekken.push({ id, naam, leden: [{ ...IK, rol: 'beheerder' }, ...leden.map(n => ({ ...ander(n), rol: 'lid' }))], b: [], gezien: 0, gemaakt: Date.now() }); return id },

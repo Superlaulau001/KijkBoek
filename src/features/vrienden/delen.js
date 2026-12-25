@@ -10,5 +10,7 @@ export const EERSTE_DEEL = 'act';
 export function beginStand() { S.soc = EERSTE_DEEL }
 beginStand();
 
-/** De stip bij Ongelezen: er is iets ongelezen (een gedempte groep telt niet mee) of iemand wil vrienden worden. */
-export const ietsNieuws = () => bron().verzoeken().length > 0 || bron().gesprekken().lijst.some(l => l.ongelezen && !l.gedempt);
+/** Telt niet mee bij wat ongelezen is: een gedempte groep, en de quizgroep. Daar schrijven tot 250 mensen in, en hij is na een dag weer weg. */
+export const isStil = l => l.gedempt || l.soort === 'quiz';
+/** De stip bij Ongelezen: er is iets ongelezen dat meetelt, of iemand wil vrienden worden. */
+export const ietsNieuws = () => bron().verzoeken().length > 0 || bron().gesprekken().lijst.some(l => l.ongelezen && !isStil(l));

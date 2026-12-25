@@ -52,9 +52,9 @@ Staat de quiz uit en doet er niemand mee, dan bestaat die week gewoon niet (`ove
 
 | Tabel | Inhoud |
 | --- | --- |
-| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. |
+| `goud` | Wie een gouden stoel heeft (`user_id`, `films`, `op`). Een trigger op `public.voorkeuren` vult hem: de voorkeur `import` met minstens 50 films, én minstens 50 herkende, geziene films in het account. De server telt die films op het moment dat de voorkeur binnenkomt. De app stuurt hem daarom na de sync nog een keer (`features/import/goud.js`). Het hoogste aantal blijft staan (trigger `intern.import_hoogste`): lees je later een kleiner bestand in, op welk toestel ook, dan houd je je stoel. |
 | `quizzen` | Eén rij per week: `maandag`, `genre`, `films` (TMDB-nummers), de zes tijden, `gesprek_id`, `zout` (geheim, voor de volgorde van de antwoorden), wat vastgelegd is, `kaartjes` (valt er iets te winnen?), `verstuurd_op`, `winnaar`, `spelers` |
-| `quiz_vragen` | `(quiz_id, nr)`, `vraag` ≤ 120, `antwoorden` (4, elk ≤ 40), `goed` 1–4, `film_id`, `bron`, `niveau`, `geschrapt_op`, `gespeeld`, `goed_door` |
+| `quiz_vragen` | `(quiz_id, nr)`, `vraag` ≤ 120, `antwoorden` (4, elk ≤ 40), `goed` 1–4, `film_id`, `bron`, `niveau`, `gezien_op` (toen de eerste speler hem kreeg), `geschrapt_op`, `gespeeld`, `goed_door` |
 | `quiz_deelnemers` | `(quiz_id, user_id)`, `created_at`, `uitgesloten_op` + `reden`, en vanaf de uitslag `punten`, `goed`, `ms`, `plek` |
 | `quiz_antwoorden` | `(quiz_id, user_id, nr)`, `keuze` (plek in `quiz_vragen.antwoorden`), `ms`, `weg` |
 | `quiz_akkoord` | Het vinkje: `user_id`, `regels` (versie van de spelregels), `op` |
@@ -131,7 +131,7 @@ Elke functie begint met de controle (`Niet ingelogd`, `geen-toegang`). Wat iets 
 | `quiz_zet(quiz, genre, films, vragen, kaartjes)` | wat `null` is, blijft. Genre en `kaartjes` tot de groep opengaat; films (hooguit 8) en vragen tot de start. `vragen` = een lijst van hooguit 15 (`{vraag, antwoorden, goed, film_id, bron, niveau}`) en vervangt alles. In het laatste uur moeten het er precies 15 zijn (`te-weinig`). |
 | `quiz_schrap(quiz, nr, aan)` | een foute vraag telt voor niemand mee; vanaf de start tot de uitslag |
 | `quiz_sluit_uit(quiz, naam, reden)` | uit de uitslag en uit de groep; `reden` null = weer terug, een lege reden is `leeg`. Kan ook na de uitslag: de plekken schuiven dan op. Was het de winnaar, dan leest die in het gesprek waarom, en kan de prijs meteen worden doorgegeven. Wie terugkomt, krijgt zijn plek altijd terug: de groep kan daardoor één over het maximum gaan. Wie bij de uitslag al was uitgesloten, kan er achteraf niet meer in (`te-laat`). |
-| `quiz_verzet(quiz, tijden)` | `tijden` = de tijden die veranderen (`{"start_op": "…"}`). Tot de uitslag er is. Was de quiz al begonnen, dan begint hij helemaal opnieuw: de antwoorden gaan weg, en de vragen die iemand al zag zijn geschrapt tot `quiz_zet` nieuwe neerzet. `botst` = er loopt dan al een andere week, of hij springt voorbij een andere. |
+| `quiz_verzet(quiz, tijden)` | `tijden` = de tijden die veranderen (`{"start_op": "…"}`). Tot de uitslag er is. Was de quiz al begonnen, dan begint hij helemaal opnieuw: de antwoorden gaan weg, elke speler krijgt een nieuwe volgorde (nieuw `zout`), en de vragen die iemand al zag (`gezien_op`) zijn geschrapt tot `quiz_zet` nieuwe neerzet. Lag de server er vanaf het begin uit, dan zag niemand iets en blijven alle vragen staan. `botst` = er loopt dan al een andere week, of hij springt voorbij een andere. |
 | `quiz_zeg_af(quiz, af)` | afzeggen, of (`false`) toch laten doorgaan zolang de start nog moet komen. Vóór het opengaan heet dat een week overslaan. `te-weinig` is definitief. |
 | `quiz_doorgeven(quiz)` | de kaartjes gaan naar de volgende plek: als de winnaar niet op tijd reageerde, is uitgesloten of geschorst, of geen account meer heeft. `te-laat` zodra ze zijn verstuurd, ook als die winnaar daarna zijn account verwijdert. |
 | `quiz_stuur(prijs, tekst, beelden)` | een bericht van Fillem in dat gesprek; met `beelden` zijn het de kaartjes. `beelden` = paden in de bak, eerst zelf daarheen gestuurd, en steeds de hele lijst: wat er niet meer in staat, kan de winnaar niet meer openen. Precies hetzelfde als het laatste bericht (twee keer getikt) doet niets. |
@@ -139,7 +139,7 @@ Elke functie begint met de controle (`Niet ingelogd`, `geen-toegang`). Wat iets 
 
 Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-vragen`, `botst`, `niemand`, `leeg`, `te-lang`.
 
-- **Week:** `{id, maandag, genre, films, …de zes tijden, vragen (aantal), bezet, spelers, afgezegd, uitslag (boolean), prijs}`, met `prijs` = `null` of `{stand, wacht}` (`wacht`: de winnaar schreef en jij hebt nog niet geantwoord). Heeft de winnaar geen account meer en kan een ander ze nog krijgen, dan is `stand` `voorbij` terwijl `prijzen` leeg is.
+- **Week:** `{id, maandag, genre, films, …de zes tijden, vragen (aantal), bezet, spelers, geteld, afgezegd, uitslag (boolean), prijs}`. `geteld`: het aanmelden is dicht en de server heeft gekeken of er genoeg waren. Dat gebeurt één keer; meldt iemand zich daarna af, dan verandert dat niets meer. `prijs` is `null` of `{stand, wacht}` (`wacht`: de winnaar schreef en jij hebt nog niet geantwoord). Heeft de winnaar geen account meer en kan een ander ze nog krijgen, dan is `stand` `voorbij` terwijl `prijzen` leeg is.
 - **Vraag:** `{nr, vraag, antwoorden, goed, film_id, bron, niveau, geschrapt, gespeeld, goed_door}`.
 - **Speler:** `{gebruikersnaam, weergavenaam, punten, goed, ms, plek, gespeeld, weg, uitgesloten, geschorst}`, op volgorde van de uitslag. Tot die er is, is dit de voorlopige stand. `weg` = bij hoeveel vragen diegene uit de app ging.
 - **Prijs:** wat `quiz_prijs` geeft, plus `{plek, gebruikersnaam, weergavenaam, gesprek, berichten: [{id, van_fillem, tekst, kaart, film_id, created_at}]}`.
@@ -156,7 +156,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 - `groep_leden()` werkt ook voor de quizgroep. Toevoegen, weghalen, hernoemen, beheerder maken en verlaten niet: daarvoor blijft `intern.moet_groepslid_zijn` alleen soort `groep` goedkeuren.
 - `groep_leden()` en `gesprekken().gezichten` hebben een veld `goud`.
 - Seintje `quiz` (`{g: gesprek, v: 0}`): de quiz is verzet, afgezegd of gaat toch door, of je bent uitgesloten of weer terug. De app haalt dan `quiz_stand` op.
-- `Filmquiz` is als naam van een mens niet toegestaan (ook niet 'Film Quiz Team'), net als de naam van de app: de quiz deelt een prijs uit aan onbekenden. Een vriendengroep mag wel zo heten.
+- Een mens mag zich niet voordoen als Fillem of als wie de quiz maakt (`intern.lijkt_op_de_app`, sinds migratie 39): de quiz deelt een prijs uit aan onbekenden. `Filmquiz`, `Quizteam` en `Beheerder van de quiz` mogen dus niet, en ook niet met letters die er alleen op lijken (Cyrillisch, breed, een 1 voor een l): `intern.naam_gelezen` maakt van een naam eerst wat je erin leest. `Filmquizzer` en `Quizkoning` mogen wel. Een vriendengroep mag `Filmquiz` heten, maar geen `Fillem Quiz`.
 
 ## Mail, plaatjes en opruimen
 
@@ -164,7 +164,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 - `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
 - De bak `kaartjes` in Storage is besloten: `<prijs-id>/<uuid>.png` (of jpg, webp), hooguit 10 MB en 4 per prijs. De beheerder mag alles, de winnaar alleen lezen wat echt verstuurd is. Een plaatje dat nergens meer bij hoort, haalt `ontdek-opruimen` na een dag weg (`kaartjes_weg_lijst`).
 - Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 30 dagen na de gekozen dag (koos de winnaar geen dag, dan tot 90 dagen na het versturen, of 30 dagen na de laatste dag waarop het kon); een mail aan een speler 30 dagen. Vragen en genres blijven, daar staat niets van mensen in.
-- **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`).
+- **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`). Stap voor stap: [quiz-live.md](../../quiz-live.md).
 
 ## De app
 
@@ -175,9 +175,12 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 | `klok.js`, `tijden.js`, `ritme.js` | Rekenwerk zonder scherm: fase, welke vraag, hoeveel tijd, punten; tijden als tekst; hoe vaak de app de stand ophaalt |
 | `bron.js` | Kiest de echte server (`echt.js`) of het voorbeeld (`demo/`) |
 | `logic.js`, `pagina.js` | Wat elk scherm moet tonen, uit stand en klok |
-| `kaart-screen.js`, `pagina-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina met de top 5, het venster 'Doe mee' |
-| `leven.js` | Aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
-| `spelen.js`, `spel.js`, `spel-screen.js` | Spelen: een laag over het hele scherm, geen venster |
+| `kaart-screen.js`, `pagina-screen.js`, `uitslag-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina, de top 5, het venster 'Doe mee' |
+| `delen.js`, `leven.js` | De pagina bijwerken zonder dat er onder je vinger iets verspringt; aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
+| `spel.js`, `gordijn.js`, `spel-stand.js` | Spelen, zonder scherm: het verloop van vraag tot vraag, het gordijn dat in tien seconden dichtgaat, en wat er bij elke stand hoort |
+| `spelen.js`, `spel-screen.js`, `spel-doek.js`, `spel.css`, `spel-groot.css` | Spelen, op het scherm: een laag over alles heen, geen venster |
+| `zaal.js`, `zaal.css`, `beelden.js` | De zaal van dichtbij (doek, stoelen), en de filmbeelden die tijdens het wachten al binnenkomen |
+| `lokaal.js`, `oefenvragen.json` | Een quiz die op je telefoon zelf draait, met dezelfde regels als de server: het oefenen en het voorbeeld |
 | `herinner.js`, `herinner-screen.js`, `agenda.js` | Welke meldingen de telefoon klaarzet; het agendabestand voor de website |
 
 Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, het beheerscherm in `src/features/quizbeheer/`.
@@ -186,11 +189,13 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 
 - De laag opent vanaf 15 minuten voor de start, of voor een oefening. Escape, de terugknop en uitloggen sluiten hem.
 - **Klok:** elke stand meet het verschil met de server; de meting met de kortste reistijd telt.
-- **Een vraag ophalen:** op T, met tot T + 9 s elke halve seconde een nieuwe poging als het misgaat. `te-vroeg` = meteen nog eens.
-- **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen.
+- **Een vraag ophalen:** op T, en elke halve seconde een nieuwe poging als het misgaat, zolang de vraag openstaat. `te-vroeg` = meteen nog eens.
+- **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen. In de eerste 0,3 seconde dat een vraag er staat telt een tik niet (`TE_VROEG`): dan was hij nog voor de vraag ervoor.
+- **Slecht bereik:** kwam er na anderhalve seconde niets terug, dan gaat hetzelfde verzoek er nog eens achteraan (`TRAAG`), en na drie seconden geeft de app het op en begint opnieuw (`LIMIET.quizSpel`). Dat kan bij alle drie de verzoeken: twee keer hetzelfde sturen verandert niets. Komt het internet terug, dan vraagt de app meteen opnieuw. Meedoen probeert hij zelf ook drie keer.
 - **Weg:** alleen als de vraag in beeld stond en er nog niets gekozen was. Weg is: het tabblad verborgen, de app op de achtergrond, of op de website een ander venster (`opVerborgen` in `core/levensloop.js`). Het Bedieningspaneel en een batterijmelding tellen niet. Een verborgen scherm haalt nooit een vraag op.
 - Het scherm blijft aan zolang de laag open is (`core/wakker.js`).
 - In de wachtruimte haalt de app elke 15 s (met wat spreiding) de stand op, zodat verzetten of afzeggen meteen te zien is.
+- **Met 250 mensen tegelijk** (`tools/rooktest/quizdruk.mjs`, 24 december 2026, op de Mac van Laurens met een nagebootst traag internet): de vraag staat er na 0,25 s, voor 95% van de mensen binnen 0,5 s. De database heeft per verzoek minder dan 1 ms nodig, ook met een volle groep. Alle punten klopten, en 300 mensen die zich tegelijk opgaven gaven precies 250 plekken. De proef op het testproject, over het echte internet, moet nog.
 
 ### Vlaggen
 

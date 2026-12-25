@@ -2,16 +2,18 @@
 import { esc } from '../../core/format.js';
 import { t, fmtKort } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
-import { avatar, groepsTeken } from '../../ui/avatar.js';
+import { avatar, gezicht, groepsTeken } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
 import { poster, phHtml } from '../film/parts.js';
 import { bron } from '../vrienden/bron.js';
 import { leegHtml, standHtml, laadFout } from '../vrienden/stand.js';
 import { bovenaan } from '../vrienden/naast.js';
+import { isStil } from '../vrienden/delen.js';
 import { kaartRegel } from '../quizprijs/kaart-screen.js';
 
 const tk = (k, v) => t('chat.' + k, v);
-const tekst = b => (b.van.jij ? b.tekst : maskeer(b.tekst));
+/** Wat een ander schreef gaat door het woordfilter; wat jij of Fillem zelf schreef niet. */
+export const tekstVan = b => (b.van.jij || b.van.fillem ? b.tekst : maskeer(b.tekst));
 export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n })}</span><span aria-hidden="true">${n}</span></span>` : '');
 
 /** Eén regel over het laatste bericht: 'Sara: Ik neem popcorn mee', 'Jij: …', 'Stuurde Flow' of de vraag van een stemming. */
@@ -22,14 +24,14 @@ export function voorproef(b, inGroep) {
   if (b.kaart) return met(kaartRegel(b) || tk('onbekend'));
   if (b.stem) return b.van.jij ? b.stem.vraag : maskeer(b.stem.vraag);
   if (b.filmId != null && !b.tekst) return wie ? tk('naamStuurde', { naam: wie, t: b.titel }) : tk('stuurdeFilm', { t: b.titel });
-  return met(b.tekst ? tekst(b) : tk('onbekend'));   // onbekend: een soort bericht van een nieuwere versie van de app
+  return met(b.tekst ? tekstVan(b) : tk('onbekend'));   // onbekend: een soort bericht van een nieuwere versie van de app
 }
 
 const naamVan = l => (l.groep ? maskeer(l.groep.naam) : l.met.naam);
 function rijHtml(l) {
-  const f = l.film, nieuw = l.ongelezen && !l.gedempt;
-  return `<li><button class="vrij${nieuw ? ' nieuw' : ''}" data-gesprek="${esc(l.id)}">${l.groep ? groepsTeken(l.groep.leden, 54) : avatar(l.met.naam, l.met.id, { maat: 54 })}
-    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl"><span>${esc(voorproef(l.laatste, !!l.groep))}</span>${teller(l.ongelezen, l.gedempt)}</span></span>
+  const f = l.film, stil = isStil(l), nieuw = l.ongelezen && !stil;
+  return `<li><button class="vrij${nieuw ? ' nieuw' : ''}" data-gesprek="${esc(l.id)}">${l.groep ? groepsTeken(l.groep.leden, 54) : gezicht(l.met, 54)}
+    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl"><span>${esc(voorproef(l.laatste, !!l.groep))}</span>${teller(l.ongelezen, stil)}</span></span>
     ${f ? `<span class="vrp">${poster(f.id, 'w92', f.titel) || phHtml(f.titel, true)}<span class="vo">${esc(tk('over', { t: f.titel }))}</span></span>` : ''}</button></li>`;
 }
 /** Wie het is: in het echt open je er zijn profiel mee; in het voorbeeld is daar niets te zien. */

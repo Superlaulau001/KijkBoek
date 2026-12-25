@@ -4,11 +4,11 @@
 import { flags } from '../../flags.js';
 import { topS } from '../../core/sheets.js';
 import { addTexts } from '../../core/i18n/index.js';
-import { opOnline, opVoorgrond } from '../../core/levensloop.js';
+import { opAchtergrond, opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { startLive, vergeetChat } from './logic.js';
+import { meldGelezen, startLive, vergeetChat } from './logic.js';
 import { bij, vangnet, VANGNET_MS } from './vangnet.js';
 import { vergeetConcepten } from './concept.js';
 import './gesprek-actions.js';
@@ -24,5 +24,6 @@ const openId = () => { const d = topS(); return d?.k === 'gesprek' ? d.id : unde
 if (flags.chat && flags.vrienden && flags.accounts) {
   setTimeout(() => startLive({ open: openId }), 1500);
   opVoorgrond(() => bij(openId())); opOnline(() => bij(openId()));   // terug in de app of weer internet
+  opAchtergrond(meldGelezen);
   setInterval(() => vangnet(openId()), VANGNET_MS);
 }

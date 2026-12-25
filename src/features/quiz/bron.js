@@ -12,6 +12,8 @@ export const demoAan = () => !!flags.quizDemo && !!vrienden().voorbeeld;
 export const quizAan = () => echtAan() || demoAan();
 
 export const bron = () => (echtAan() ? echt : demo);
+/** Waar de kaartjes van een winnaar vandaan komen. Los van de vlag quiz: gaat de quiz met de noodrem uit, dan houdt wie al won zijn prijs. */
+export const prijsBron = () => (vrienden().voorbeeld ? demo : echt);
 /** fn() na elke verandering: teken dan je eigen stuk opnieuw. */
 export const opWijziging = fn => { demo.opWijziging(fn); echt.opWijziging(fn) };
 export const zetWaar = fn => echt.zetWaar(fn);

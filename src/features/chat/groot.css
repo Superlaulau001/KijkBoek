@@ -4,7 +4,7 @@
   html.groot .vpen { right: var(--rand); bottom: 28px; }
   html.groot .panel.kaal > .gesprek { padding-inline: var(--zij); }
   html.groot .gvoet { padding: 12px var(--zij) 18px; }
-  html.groot .gb { max-width: min(84%, 500px); } html.groot .gb.breed { max-width: 100%; }
+  html.groot .gb { max-width: min(84%, 500px); } html.groot .gb:is(.breed, .vol) { max-width: 100%; }
 }
 @media (min-width: 1100px) {
   html.groot .vpen { right: auto; left: calc(var(--menu) + var(--lijst) - 82px); }

@@ -8,11 +8,15 @@ import { haalMetLimiet, LIMIET, binnenTijd, zekerOffline } from '../netwerk.js';
 import { opOnline, opVoorgrond } from '../levensloop.js';
 
 /** Serverfuncties die alleen iets lezen: ook ophalen, al is het een POST. En 'stuur': hetzelfde bericht nog eens versturen geeft nooit een dubbel. */
-const LEEST = /\/rpc\/(vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|stuur|groep_leden|groep_zaal|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek)$/;
+const LEEST = /\/rpc\/(vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|stuur|groep_leden|groep_zaal|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek|quiz_prijs)$/;
+/** De afbeelding van een bioscoopkaartje ophalen (core/gedeeld/quiz.js). */
+const KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
 const VERVERST = /grant_type=refresh_token/;
+/** De filmquiz: korte verzoeken die haast hebben. Nog eens sturen kan altijd: je doet maar één keer mee, en bij een antwoord telt het eerste. */
+const QUIZ = /\/rpc\/quiz_(stand|meedoen)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord|uitkomst)$/;
 /** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
 export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : VERVERST.test(url) ? LIMIET.supabaseVers
-  : methode === 'GET' || LEEST.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
+  : SPEL.test(url) ? LIMIET.quizSpel : QUIZ.test(url) ? LIMIET.quiz : methode === 'GET' && KAARTJE.test(url) ? LIMIET.kaartje : methode === 'GET' || LEEST.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
 
 /** Waar supabase-js de sessie bewaart (zijn eigen standaardnaam; anders was iedereen uitgelogd). */
 const SESSIE = `sb-${new URL(SUPABASE.url).hostname.split('.')[0]}-auth-token`;

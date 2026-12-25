@@ -17,7 +17,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   geen lijst.
 - **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
   terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
-- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Heeft nu geen knop in de app.
+- **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Er is een knop op de quizpagina, voor wie nog geen 50 films heeft.
 - **Profiel**: de tab met je getallen, kijklijst, lijsten, favoriete makers en jaaroverzicht. In fase 2 is dit
   ook wat vrienden (en bij een openbaar profiel iedereen) van je zien, volgens je privacy-instelling. Het is één
   begrip, geen twee.
@@ -84,7 +84,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
 - **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.
 
-## De filmquiz (in aanbouw)
+## De filmquiz
 
 - **Filmquiz**: elke week 15 vragen over films uit één genre, woensdag om 20:00 voor iedereen tegelijk. De winnaar krijgt twee
   bioscoopkaartjes. In teksten in de app heet hij 'de quiz' of 'de filmquiz', nooit een kwis of een spel.

@@ -17,11 +17,25 @@ test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
     ['op-accent', 'accent'], ['cijfer', 'achtergrond'], ['ster', 'achtergrond'], ['op-papier', 'papier'],
     ['jij', 'achtergrond'], ['jij', 'vlak'], ['jij', 'vlak-2'], ['ander', 'achtergrond'], ['tekst-zacht', 'vlak-2'], ['tekst', 'helder'], ['tekst-op-helder', 'helder'],
     ['tekst', 'bericht'], ['tekst-op-bericht', 'bericht'], ['jij-op-bericht', 'bericht'], ['tekst', 'bericht-ander'], ['tekst-zacht', 'bericht-ander'], ['accent', 'bericht-ander'], ['ander', 'bericht-ander']];
-  for (const v of ['zaal-stoel', 'zaal-stoel-dicht', 'zaal-stoel-aan', 'zaaltje-stoel', 'zaal-goud', 'zaal-goud-dicht', 'zaal-goud-aan']) assert.ok(contrast(kleur('ander'), waarde(v)) >= 4.5, `ander op ${v}`);
-  assert.ok(contrast(kleur('jij'), waarde('zaal-goud')) >= 3, 'jouw gele kopje valt op tegen een gouden stoel');
+  for (const v of ['zaal-stoel', 'zaal-stoel-dicht', 'zaal-stoel-aan', 'zaaltje-stoel']) assert.ok(contrast(kleur('ander'), waarde(v)) >= 4.5, `ander op ${v}`);
   for (const [t, v] of [['zegel-inkt', 'zegel-papier'], ['zegel-inkt-zacht', 'zegel-papier'], ['kleur-jij', 'zegel-inkt']]) assert.ok(contrast(waarde(t), waarde(v)) >= 4.5, `${t} op ${v}`);
+  for (const t of ['zegel-inkt', 'zegel-inkt-zacht']) assert.ok(contrast(waarde(t), waarde('zegel-vlak')) >= 4.5, `${t} op zegel-vlak`);
   assert.ok(contrast(waarde('foto-inkt'), waarde('foto-vlak')) >= 4.5); assert.ok(contrast(waarde('lucht-tekst'), kleur('achtergrond')) >= 4.5);
   for (const [t, v] of paren) assert.ok(contrast(kleur(t), kleur(v)) >= 4.5, `${t} op ${v}: ${contrast(kleur(t), kleur(v)).toFixed(1)}`);
+  // de gouden stoel: een naam blijft leesbaar, en jouw gele kopje valt erop op
+  for (const v of ['zaal-goud', 'zaal-goud-dicht']) assert.ok(contrast(kleur('ander'), waarde(v)) >= 4.5, `ander op ${v}`);
+  assert.ok(contrast(kleur('jij'), waarde('zaal-goud')) >= 3, 'jouw gele kopje valt op tegen een gouden stoel');
+});
+
+test('een naam op een gouden stoel blijft leesbaar in het licht van de zaal', () => {
+  // Achterin is het lichter en vooraan donkerder (naarvoren in zaal.css), en een witte letter kan niet lichter worden. Een rij legt een weg af van onder naar
+  // boven; de naam staat van 26% tot 77% daarvan helemaal in beeld, daarvoor en daarna vervaagt hij.
+  const zaal = readFileSync(new URL('../src/features/groepen/zaal.css', import.meta.url), 'utf8').match(/@keyframes naarvoren.*/)[0];
+  const [van, tot] = [...zaal.matchAll(/brightness\(([.\d]+)\)/g)].map(m => +m[1]);
+  const belicht = (hex, b) => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * b)).toString(16).padStart(2, '0')).join('');
+  for (const deel of [.26, .77]) for (const v of ['zaal-goud', 'zaal-goud-dicht']) {
+    const b = van + (tot - van) * deel, c = contrast(belicht(kleur('ander'), b), belicht(waarde(v), b)); assert.ok(c >= 4.5, `${v} bij licht ${b.toFixed(2)}: ${c.toFixed(2)}`);
+  }
 });
 
 test('een cijfer op een affiche is leesbaar, ook op een witte poster', () => {

@@ -3,8 +3,8 @@
 // van de twee het is. Alles staat alleen in het geheugen: er gaat niets naar de server, en na opnieuw openen begint de week opnieuw.
 import VRAGEN from './vragen.json' with { type: 'json' };
 import BERICHTEN from './berichten.json' with { type: 'json' };
-import { lang } from '../../../core/i18n/index.js';
-import { iso } from '../../../core/format.js';
+import { fmtDatum, lang } from '../../../core/i18n/index.js';
+import { cap, iso } from '../../../core/format.js';
 import { LEDEN_MAX } from '../../groepen/logic.js';
 import { haalGesprekWeg, persoon, zetGesprek } from '../../vrienden/demo/bron.js';
 import { FILLEM, JIJ, ikPersoon } from '../../vrienden/ik.js';
@@ -36,7 +36,7 @@ function mijnPunten() {
   if (!s.mee || !s.spel.gegeven.size) return null;
   const { totaal, aantalGoed } = s.spel.telling(); return { punten: totaal, goed: aantalGoed };
 }
-const uitslag = () => { const ik = ikPersoon(); return uitslagVan(mijnPunten(), persoon, { gebruikersnaam: ik.id, weergavenaam: ik.naam, goud: false }) };
+const uitslag = () => { const ik = ikPersoon(); return uitslagVan(mijnPunten(), persoon, { gebruikersnaam: ik.id, weergavenaam: ik.naam, goud: ik.goud }) };
 
 export function stand() {
   const s = geheugen(), n = nu(), q = s.q, na = op => n >= op, punten = mijnPunten();
@@ -119,7 +119,9 @@ export async function vulIn(gesprek, { filmId, film2Id = null, bioscoop, dag, da
   return laadPrijs(gesprek);
 }
 export async function kaartje() {
-  const p = geheugen().prijs, blob = p && await tekenKaartje({ bioscoop: p.bioscoop, wanneer: p.dag });
+  const p = geheugen().prijs; if (!p?.dag) return { fout: 'onbekend' };
+  const wanneer = cap(fmtDatum(Date.parse(p.dag), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
+  const blob = await tekenKaartje({ bioscoop: p.bioscoop, wanneer });
   return blob ? { ok: true, blob } : { fout: 'onbekend' };
 }
 

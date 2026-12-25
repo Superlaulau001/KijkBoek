@@ -28,7 +28,7 @@ const GENRE = {
 };
 
 // Per soort het onderwerp, en dan per alinea de zinnen (een lege zin valt weg). m komt uit maakQuizMail: {app, quiz, dag, start, uurEerder, aantal, tot}
-const BEHEER = 'in de app: Instellingen → Beheer → Filmquiz';
+const BEHEER = 'in de app: Instellingen → Filmquiz';   // de kop boven het blok (features/quizbeheer)
 const BEHEERDER = {
   films: m => ['kies de films voor de filmquiz',
     [`Er staan nog geen films bij ${m.quiz}.`],

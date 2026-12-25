@@ -4,9 +4,9 @@ import { test, mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove: k => s.delete(k), contains: k => s.has(k), toggle: (k, aan = !s.has(k)) => (aan ? s.add(k) : s.delete(k), aan) } };
-const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false });
+const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false, prepend() {} });
 const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s);
-globalThis.document = { querySelector: el, querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
+globalThis.document = { querySelector: el, createElement: () => ({ ...element(), append() {}, remove() {} }), querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
 globalThis.matchMedia = () => ({ matches: false });
 let beelden = []; globalThis.requestAnimationFrame = f => beelden.push(f);
 const beeld = () => { const b = beelden; beelden = []; b.forEach(f => f()) };
@@ -57,6 +57,14 @@ test('twee keer sluiten telt één keer', () => {
   let n = 0; V.onSheetClose(() => n++);
   V.show({ k: 'a' }); beeld(); beeld(); V.closeSheet(); V.closeSheet(); mock.timers.tick(340); V.closeSheet();
   assert.equal(n, 1);
+});
+
+test('een klein venster over een pagina wegvegen: de waas is de volgende keer weer helemaal donker', () => {
+  registerSheet('pagina', () => V.openSheet('<p>pagina</p>', { kaal: true }));
+  V.show({ k: 'pagina' }); beeld(); beeld(); V.show({ k: 'b', over: true }); beeld(); beeld();
+  Object.assign(el('.scrim').style, { opacity: '0.32', transition: 'opacity 200ms ease-out' });   // zo laat het vegen hem achter (core/sheet-veeg.js)
+  Object.assign(el('#panel'), { cloneNode: () => document.createElement(), after() {}, replaceChildren() {} });
+  V.sluit(); assert.equal(V.topS().k, 'pagina', 'de pagina eronder blijft'); assert.deepEqual([el('.scrim').style.opacity, el('.scrim').style.transition], ['', '']);
 });
 
 test('een laag boven alles (losse zegel): gaat het venster eronder intussen dicht, dan werkt de pagina daarna weer', () => {

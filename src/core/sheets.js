@@ -74,7 +74,7 @@ document.addEventListener('click', e => { uitLijst = !!e.target.closest?.('#scro
    Op een telefoon alleen als het venster dat zelf wil (desc.over). Anders sluit je daar met wegvegen alles, dus ook de film eronder. */
 const over = d => isGroot() || !!d?.over;
 const paginas = new WeakSet();       // de schermen die de hele pagina vullen; de rest is een klein venster
-let achter = null, overgang = '';    // achter: {el, d, html}. overgang: hoe het nieuwe scherm in beeld komt (zie navAnim)
+let achter = null, overgang = '';    // achter: {el, d, html, y: hoe ver je er gescrold was}. overgang: hoe het nieuwe scherm in beeld komt (zie navAnim)
 const paginaIn = rij => rij.filter(d => paginas.has(d)).pop();
 function ruimAchter() { achter?.el.remove(); achter = null }
 
@@ -85,8 +85,8 @@ function wissel(p, d, klein) {
   if (achter?.d === d && !klein) { p.replaceChildren(...achter.el.childNodes); p.__kbHtml = achter.html; overgang = 'geen' }
   else if (klein && paginas.has(getekend) && stack.includes(getekend)) {
     ruimAchter(); const el = document.createElement('div'), y = p.scrollTop;
-    el.className = p.className + ' achter'; el.inert = true; el.append(...p.childNodes); $('#sheet').prepend(el); el.scrollTop = y;
-    achter = { el, d: getekend, html }; overgang = 'opkomst';
+    el.className = p.className + ' achter'; el.inert = true; el.append(...p.childNodes); $('#sheet').prepend(el);
+    achter = { el, d: getekend, html, y }; overgang = 'opkomst';
   }
   getekend = d;
 }
@@ -106,6 +106,7 @@ export function openSheet(html, opt = {}) {
   p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '') + (opt.smal ? ' smal' : '');
   s.classList.toggle('met-tabs', tabs);
   s.classList.toggle('naast', naast); s.classList.toggle('eerste', stack[0] === (pagina || d)); wortel()?.toggle('naast', naast);
+  if (achter) achter.el.scrollTop = achter.y;   // pas als de klassen kloppen: op een laptop stond hij anders een regel te hoog
   naasten.forEach(n => n.toon(naast ? stack[0] : null));
   $('#savebar').classList.toggle('insheet', !tabs);   // met tabbalk staat de melding gewoon daarboven
   zetHtml(p, (opt.kaal ? '' : sheetTop(stack.length > 1 && !(klein && paginas.has(belowTop())))) + html);   // boven een pagina is het kruisje genoeg
@@ -183,7 +184,7 @@ export function zetStapel(nieuw, { stil = false } = {}) {
 }
 
 /** Na het wegglijden: wat het vegen op het venster zette, weer weg. */
-function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = '' } }
+function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = ''; e.style.opacity = '' } }
 
 export function closeSheet() {
   const s = $('#sheet'); if (s.hidden || sluitT) return;

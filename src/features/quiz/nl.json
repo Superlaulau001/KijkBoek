@@ -116,7 +116,10 @@
   "demo": {
     "balk": "Voorbeeld: {w}",
     "verder": "Volgende moment",
-    "won": "Doe alsof ik won"
+    "won": "Doe alsof ik won",
+    "kaartje": "Voorbeeld van een bioscoopkaartje",
+    "tweePersonen": "2 personen",
+    "nietGeldig": "Dit is een voorbeeld, geen geldig kaartje."
   },
   "spel": {
     "sluiten": "Sluiten",

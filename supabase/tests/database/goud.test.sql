@@ -7,7 +7,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> goud; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(80);
+select plan(83);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('60d00000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.gr(n int) returns uuid language sql immutable as $$ select ('60d10000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
@@ -54,9 +54,8 @@ select pg_temp.import(50);
 select is(pg_temp.stoel(1), 'goud', 'precies 50 in het bestand en precies 50 in je account: goud');
 select pg_temp.als(2);
 select pg_temp.zie(1, 49);
-select pg_temp.import(214);
-select is(pg_temp.stoel(2), 'gewoon', '214 in het bestand, maar 49 in je account: niet goud');
 select pg_temp.import(49);
+select is(pg_temp.stoel(2), 'gewoon', '49 en 49: niet goud');
 select pg_temp.zie(50, 50);
 select pg_temp.import(49);
 select is(pg_temp.stoel(2), 'gewoon', '50 in je account, maar 49 in het bestand: niet goud');
@@ -134,7 +133,7 @@ exception when others then return 'fout: ' || sqlerrm;
 end $$;
 select pg_temp.als(4);
 select pg_temp.zie(1, 60);
-select is(pg_temp.waarde(4, w), 'gewoon goud gewoon', 'geen goud, en geen fout: ' || wat) from (values
+select is(pg_temp.waarde(4, w), 'gewoon goud goud', 'geen goud, geen fout, en het haalt goud ook niet weg: ' || wat) from (values
   (1, '{"films": 49}'::jsonb, '49'),
   (2, '{"films": 49.9}', '49,9 (dat is nog geen 50)'),
   (3, '{"films": 0}', '0'),
@@ -174,7 +173,10 @@ select is(pg_temp.stoel(4), 'gewoon', 'de voorkeur een andere naam gegeven: er i
 select pg_temp.als(5);
 select pg_temp.import(214);
 select is(pg_temp.stoel(5), 'gewoon', 'de voorkeur is er, de films nog niet: niet goud');
-select pg_temp.zie(1, 60);
+select pg_temp.zie(1, 49);
+select pg_temp.import(214);
+select is(pg_temp.stoel(5), 'gewoon', '214 in het bestand, maar 49 in je account: niet goud');
+select pg_temp.zie(50, 60);
 select pg_temp.import(214);
 select is(pg_temp.stoel(5), 'goud', 'de films zijn er, en dezelfde voorkeur komt nog eens: goud');
 
@@ -183,6 +185,9 @@ reset role;
 update intern.goud set op = '2026-11-01T12:00:00Z' where user_id = pg_temp.nr(1);
 set local role authenticated;
 select pg_temp.als(1);
+select is((select value -> 'films' from public.sync_voorkeuren('[{"id": "60d20000-0000-4000-8000-000000000011", "name": "import", "value": {"films": 10, "op": 1798120000000}}]')), '50',
+  'een toestel dat van niets weet, stuurt een kleiner aantal: het hoogste blijft staan');
+select is(pg_temp.stoel(1), 'goud', 'en de stoel blijft goud');
 select pg_temp.import(300);
 select count(*) from public.sync_voorkeuren('[{"id": "60d20000-0000-4000-8000-000000000001", "name": "diensten", "value": [8]}]');
 delete from public.voorkeuren where name = 'diensten';

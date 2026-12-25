@@ -2,7 +2,7 @@
 // Groepen, en opent de quizpagina. Met flags.quiz de echte quiz, anders bij het voorbeeld van Vrienden de voorbeeldquiz (flags.quizDemo). Zie bron.js.
 import { genavigeerd, registerRoute, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
+import { keepTop, naar, registerSheetRefresh, topS } from '../../core/sheets.js';
 import { bewaarBestand } from '../../core/share.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -36,7 +36,7 @@ addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');
 bijUitloggen(() => { sluitSpel(); vergeet(); herinner.vergeet() });
 registerSheet('quiz', drawQuiz, { account: 'vrienden', pad: 'quiz', van: () => (quizAan() ? { k: 'quiz' } : null), weg: () => !quizAan(), onder: ['sociaal', 'groepen'], titel: () => t('quiz.naam') });
 registerSheetRefresh('quiz', keepTop);
-const open = () => { if (quizAan() && topS()?.k !== 'quiz') show({ k: 'quiz' }) };
+const open = () => { if (quizAan() && topS()?.k !== 'quiz') naar({ k: 'quiz' }) };
 registerRoute('quiz', open);   // een tik op een melding (main.js)
 
 /** Wat er over de herinneringen in beeld staat opnieuw tekenen: de quizpagina of Instellingen. */
@@ -56,7 +56,7 @@ registerActions({
   quizSluit: vraagSluiten,
   quizBlijf: blijf,
   /** Van je punten naar het gesprek van de groep. */
-  quizChat() { const b = beeldVan(bron().stand(), bron().nu()); sluitSpel(); if (b.q?.gesprek) show({ k: 'gesprek', id: b.q.gesprek }) },
+  quizChat() { const b = beeldVan(bron().stand(), bron().nu()); sluitSpel(); if (b.q?.gesprek) naar({ k: 'gesprek', id: b.q.gesprek }) },
   quizRegels() { toonPagina('spelregels', t('quiz.regels')); genavigeerd() },
   /** 'Herinner me elke week' op de quizpagina, in de iOS-app. */
   quizHerinner: () => zetHerinner('opgeven', !herinner.staat().opgeven),

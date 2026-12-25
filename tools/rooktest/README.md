@@ -93,6 +93,32 @@ node tools/rooktest/breed-proef.mjs http://localhost:5173/
 - **Foto's van elk scherm**, met verzonnen films en getekende posters (`nepfilms.mjs`): `node tools/rooktest/breed.mjs http://localhost:5173/ --uit=<map> --maat=laptop,tablet`. Andere maten: `groot` (1920), `telefoon`, `telefoon-klein` en `telefoon-groot`. Verder: `--alleen=film,profiel`, `--taal=en`, `--letters=130` (grotere letters) en `--soort=png`. De namen van de schermen staan in `breed-schermen.mjs`.
 - Zo zie je of er op een telefoon iets verandert: maak met de vorige en de nieuwe versie foto's met `--maat=telefoon --soort=png` en vergelijk ze.
 
+## De filmquiz
+
+Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen database op deze Mac, met alle migraties, rechten en regels. Doe deze proeven na een wijziging in `features/quiz`, `features/quizbeheer`, `features/quizprijs`, `core/gedeeld/quiz.js` of de migraties van de quiz.
+
+```sh
+node tools/rooktest/quiz.mjs http://localhost:5173/ <map met pglite>     # ongeveer een minuut; zie bovenin tools/db-lokaal.mjs hoe je die map maakt
+node tools/rooktest/quizweek.mjs http://localhost:5173/ <map met pglite> # anderhalve minuut, met --foto=<map> ook foto's van elke stap
+node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # drie kwart minuut: het kaartje van de winnaar, met --foto=<map> ook foto's
+node tools/rooktest/quizbeheer.mjs http://localhost:5173/ --deel=1/2     # een minuut; daarna --deel=2/2
+node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
+node tools/rooktest/quizbeheer-gelijk.mjs <map met pglite>               # een kwart minuut, zonder browser
+node tools/rooktest/quizscherm.mjs http://localhost:5173/                # een halve minuut: het spelscherm nagemeten
+node tools/rooktest/quiz-pagina.mjs http://localhost:5173/               # een halve minuut: de quizpagina onder je vinger
+```
+
+- **`quiz.mjs` is de speler:** een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten en de uitslag, ook met een haperend internet en als je uit de app gaat.
+- **`quizweek.mjs` is de hele week, met de beheerder erbij:** alles wat een mens doet, gaat via de schermen. De beheerder zet de quiz klaar, kijkt hem na, sluit een valsspeler uit en stuurt de kaartjes; de winnaar vult het kaartje in; een ander mag de kaartjes niet zien.
+- **`quizprijs.mjs` is de winnaar:** het kaartje invullen en versturen (ook met een dubbele tik, en als je teruggaat terwijl het versturen loopt), te laat zijn, het opnieuw mogen invullen, en de echte bioscoopkaartjes bekijken: ook zonder internet, als er andere komen, en als er een ander scherm overheen gaat of je in een ander tabblad uitlogt.
+- **`quizbeheer.mjs` is het beheer op elk moment van de week,** op een telefoon, tablet en laptop. De server is hier nagebootst (`test/hulp/nepquizbeheer.js`), zodat elke stand in een tel klaarstaat: een week zonder vragen, een verzette quiz, een winnaar die niet reageert.
+- **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
+- **`quizbeheer-gelijk.mjs` vergelijkt de nagebootste server van het beheer met de echte database:** een half jaar aan quizweken met steeds iets willekeurigs, en elk antwoord moet gelijk zijn. Doe hem als je `test/hulp/nepquizbeheer.js` of een functie van het beheer verandert, want anders testen de proeven van het beheer iets dat niet bestaat.
+- **`quizscherm.mjs` meet het spelscherm na:** er verspringt niets en alles past, op acht maten, met grote letters en de langste vragen, en het gordijn loopt gelijk met de klok. Hapert de computer zelf, dan meet hij opnieuw. Korter: `--alleen=maten`, `--alleen=tijd` of `--maat=telefoon`.
+- **`quiz-pagina.mjs` kijkt of de quizpagina rustig blijft:** ze wordt steeds bijgewerkt terwijl jij leest of tikt, en wat je las of aanraakte blijft op zijn plek.
+- **Een stand bekijken zonder te wachten:** de foto's van `breed.mjs` kennen elke stand van de pagina (`quiz-…`, uit `nepquiz.mjs`) en van het spel (`spel-…`, uit `quizstanden.mjs`), bijvoorbeeld `--alleen=quiz-uitslag,spel-goed`.
+- Met `--test` speelt `quizdruk.mjs` over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
+
 ## De bioscoopzaal van Fillem's Cinema
 
 `zaal.mjs` beleeft een avond in de zaal van `/bioscoopavond`: naar binnen, gaan zitten, aftellen, de film die vanzelf begint, later binnenkomen en het einde. Hij kijkt ook wat er gebeurt als de plaatjes niet komen, als je in een ander tabblad wacht, op een tablet die je draait, zonder grafische chip en op een telefoon. Doe dit na een wijziging in `src/features/bioscoopavond/`.

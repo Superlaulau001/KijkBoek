@@ -27,18 +27,20 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const { store } = await import('../src/core/store/index.js');
 await store.init(); await store.wisselNaar('acc-1');
-const server = nepServer({ user_id: 'acc-1' }); await (async () => { const stop = store.koppelSync(server); await store.syncNu(); await stop() })();   // één keer opgehaald, zoals na het inloggen; daarna alleen als een test erom vraagt
+const server = nepServer({ user_id: 'acc-1' }), eersteKeer = async () => { const stop = store.koppelSync(server); await store.syncNu(); await stop() };
+await eersteKeer();   // één keer opgehaald, zoals na het inloggen; daarna alleen als een test erom vraagt
 const { importeer, nieuweImport, IMPORT, collectFilms } = await import('../src/features/import/logic.js');
-const { GOUD_MIN, heeftGoud, goudVooraf } = await import('../src/features/import/goud.js');
+const { GOUD_MIN, heeftGoud, goudVooraf, onthoudImport } = await import('../src/features/import/goud.js');
 const { addTexts } = await import('../src/core/i18n/index.js');
 for (const n of ['groepen', 'vrienden']) addTexts('nl', (await import(`../src/features/${n}/nl.json`, { with: { type: 'json' } })).default, n);
-const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js');
-Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20 });
+const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js'), { zetNieuweGroep } = await import('../src/features/groepen/nieuw-screen.js');
+Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20, ophalen: 2500 });   // ruim: ook als de computer het druk heeft, komt wat er moet komen op tijd
 
 const films = (n, naam = 'Film') => Array.from({ length: n }, (_, i) => `${naam} ${i + 1}`);
 const dagboek = titels => 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n' + titels.map((t, i) => `2024-01-01,${t},1999,,4,,,2024-0${i % 9 + 1}-01`).join('\n');
 const kijklijst = titels => 'Date,Name,Year,Letterboxd URI\n' + titels.map(t => `2024-01-01,${t},1999,`).join('\n');
-const doe = bestanden => importeer(nieuweImport(collectFilms(bestanden)), () => {});
+/** Blijft een import hangen, dan is dat een fout, en geen test die nooit klaar is. */
+const doe = bestanden => { let t; return Promise.race([importeer(nieuweImport(collectFilms(bestanden)), () => {}), new Promise((_, mis) => { t = setTimeout(mis, 3000, new Error('de import bleef hangen')) })]).finally(() => clearTimeout(t)) };
 const bewaard = () => store.prefs.get('import', null);
 /** Tot ook het nasturen klaar is (het aantal gaat nog een keer, zodra de films verstuurd zijn). */
 const klaar = async () => { let was; do { was = bewaard()?.op; await store.syncNu(); await new Promise(r => setTimeout(r, 5)) } while (was !== bewaard()?.op) };
@@ -57,9 +59,9 @@ test('precies 50 herkende films in één bestand: een gouden stoel, en het aanta
   assert.equal(bewaard().films, 50); assert.ok(Math.abs(Date.parse(bewaard().op) - Date.now()) < 60e3);
 });
 
-test('49 is er één te weinig: ook dat getal blijft bewaard, maar goud is het niet', async () => {
+test('49 is er één te weinig: geen goud, en dat getal onthouden we ook niet', async () => {
   const r = await doe({ 'diary.csv': dagboek(films(49)) });
-  assert.deepEqual([r.herkend, r.goud, heeftGoud(), bewaard().films], [49, 'te-weinig', false, 49]);
+  assert.deepEqual([r.herkend, r.goud, heeftGoud(), bewaard()], [49, 'te-weinig', false, null]);
 });
 
 test('elke film telt één keer: vaker gezien, in twee bestanden, of twee titels die bij TMDB dezelfde film zijn', async () => {
@@ -71,7 +73,7 @@ test('niet gevonden films en films op je kijklijst tellen niet mee', async () =>
   const r = await doe({ 'diary.csv': dagboek([...films(48), ...films(5, 'Nergens')]), 'watchlist.csv': kijklijst(films(30, 'Later')) });
   assert.deepEqual([r.films, r.herkend, r.own, r.watch, r.goud], [53, 48, 5, 30, 'te-weinig']);
   const w = await doe({ 'watchlist.csv': kijklijst(films(60, 'Ooit')) });
-  assert.deepEqual([w.herkend, w.watch, w.goud, bewaard().films], [0, 60, '', 48], 'alleen een kijklijst: daar valt niets over te zeggen');
+  assert.deepEqual([w.herkend, w.watch, w.goud, bewaard()], [0, 60, '', null], 'alleen een kijklijst: daar valt niets over te zeggen');
 });
 
 test('films die al in Fillem stonden tellen mee: wie eerder importeerde, leest het bestand nog een keer in', async () => {
@@ -86,7 +88,8 @@ test('films die al in Fillem stonden tellen mee: wie eerder importeerde, leest h
 test('een kleiner bestand daarna haalt je stoel niet weg, een groter bestand hoogt het aantal op', async () => {
   await doe({ 'diary.csv': dagboek(films(60)) }); await klaar(); const eerst = bewaard();
   const klein = await doe({ 'diary.csv': dagboek(films(3)) }); assert.deepEqual([klein.herkend, klein.goud], [3, '']); assert.deepEqual(bewaard(), eerst);
-  const zelfde = await doe({ 'diary.csv': dagboek(films(60)) }); assert.equal(zelfde.goud, 'gelukt'); assert.deepEqual(bewaard(), eerst, 'niets veranderd, dus ook niets te versturen');
+  const minder = await doe({ 'diary.csv': dagboek(films(55)) }); assert.deepEqual([minder.goud, bewaard().films], ['gelukt', 60], 'het hoogste aantal blijft staan');
+  assert.ok(bewaard().op > eerst.op, 'en het gaat nog eens naar de server: ging de app de vorige keer te vroeg dicht, dan komt je stoel nu alsnog');
   await doe({ 'diary.csv': dagboek(films(70)) }); assert.equal(bewaard().films, 70);
 });
 
@@ -119,6 +122,11 @@ test('vooraf: wat je ervoor krijgt, en pas met genoeg films ook dat je een oud b
   assert.equal(goudVooraf(), 'vooraf'); await doe({ 'diary.csv': dagboek(films(12)) }); assert.equal(goudVooraf(), 'vooraf', 'met 12 films helpt nog een keer inlezen niet');
   flags.goud = false; assert.equal(goudVooraf(), '');
 });
+test('zijn er geen groepen, dan beloven we geen stoel; het aantal blijft wel bewaard', async t => {
+  const was = { ...flags }; t.after(() => Object.assign(flags, was)); Object.assign(flags, { vriendenDemo: false, vrienden: true, chat: true, groepen: false });
+  assert.equal(goudVooraf(), ''); assert.equal((await doe({ 'diary.csv': dagboek(films(60)) })).goud, ''); assert.equal(heeftGoud(), true, 'gaan de groepen later aan, dan is hij er');
+  flags.groepen = true; assert.equal(await onthoudImport(60), 'gelukt');
+});
 
 /** Zoveel films kan de server tellen op het moment dat het aantal binnenkomt, elke keer dat dat gebeurt (de trigger van migratie 37 kijkt alleen dan). */
 function geteld(vooraf = () => {}) {
@@ -126,18 +134,49 @@ function geteld(vooraf = () => {}) {
   server.voorStuur(async (tabel, rijen) => { await vooraf(tabel); if (rijen.some(r => r.name === 'import')) uit.push(daar()) }); return uit;
 }
 
+const opServer = () => [...server.tabellen.voorkeuren.values()].find(r => r.name === 'import')?.value;
+
 test('het aantal komt na de films bij de server: die telt ze alleen op dat moment', async () => {
   await server.wisAlles(); const stop = store.koppelSync(server), uit = geteld(); await doe({ 'diary.csv': dagboek(films(60)) }); await klaar();
-  assert.equal(uit.at(-1), 60); assert.equal([...server.tabellen.voorkeuren.values()].find(r => r.name === 'import').value.films, 60); assert.equal(store.status().nietVerstuurd, 0); await stop();
+  assert.equal(uit.at(-1), 60); assert.equal(opServer().films, 60); assert.equal(store.status().nietVerstuurd, 0); await stop();
 });
 
-test('liep er net een sync toen de import klaar was, dan kwam het aantal vóór de films: daarna gaat het nog een keer', async () => {
+test('liep er net een sync toen de import klaar was, dan kwam het aantal vóór de films: daarna gaat het nog een keer', async t => {
   await server.wisAlles(); const stop = store.koppelSync(server); await store.syncNu();
-  let los, bezig; const vast = new Promise(r => { los = r }), begonnen = new Promise(r => { bezig = r }), uit = geteld(tabel => { if (tabel === 'films') { bezig(); return vast } });
+  let los, bezig; const vast = new Promise(r => { los = r }), begonnen = new Promise(r => { bezig = r }), uit = geteld(tabel => { if (tabel === 'films') { bezig(); return vast } }); t.after(() => los());
   await store.films.put({ key: 'm7', id: 7, t: 'Los', custom: false, rating: 80, watch: false, logs: [{ d: '2024-01-01', r: 80, rev: '', at: 7 }] });
   store.syncNu(); await begonnen;   // deze ronde stuurt alleen die ene film, en is voorbij de films als de import klaar is
   await doe({ 'diary.csv': dagboek(films(60)) }); los(); await klaar();
   assert.ok(uit[0] < GOUD_MIN, 'eerst te vroeg'); assert.equal(uit.at(-1), 61, 'en daarna goed'); await stop();
+});
+
+/** Hetzelfde bestand, op een ander toestel geïmporteerd: de films, de kijkbeurten en het aantal staan ineens op de server. */
+async function andersWaar(titels) {
+  const nieuw = o => ({ id: crypto.randomUUID(), created_at: server.nu(), deleted_at: null, ...o }), lijst = collectFilms({ 'diary.csv': dagboek(titels) }), key = x => 'm' + idVan(x.name);
+  await server.stuur('films', lijst.map(x => nieuw({ key: key(x), film_id: idVan(x.name), title: null, custom: false, rating: 80, watch: false })));
+  await server.stuur('kijkbeurten', lijst.map(x => nieuw({ film_key: key(x), date: x.logs[0].d, rating: 80, review: '', at: x.logs[0].at })));
+  await server.stuur('voorkeuren', [nieuw({ name: 'import', value: { films: titels.length, op: server.nu() } })]);
+}
+
+test('je telefoon importeerde net 214 films en je laptop weet dat nog niet: een kleiner bestand haalt je stoel niet weg, en er komt niets dubbel in', async () => {
+  await server.wisAlles(); const stop = store.koppelSync(server); await store.syncNu(); await andersWaar(films(214)); assert.equal(store.films.all().length, 0);
+  const r = await doe({ 'diary.csv': dagboek(films(30)) }); assert.deepEqual([r.goud, heeftGoud()], ['', true], 'niet: te weinig voor een gouden stoel'); await klaar();
+  assert.equal(opServer().films, 214); assert.equal(server.tabellen.kijkbeurten.size, 214); assert.ok(store.films.all().every(d => d.logs.length === 1)); await stop();
+});
+
+test('een trage server houdt de import niet tegen, en ook dan blijft de stoel van je telefoon staan', async t => {
+  await server.wisAlles(); const stop = store.koppelSync(server); await store.syncNu(); await andersWaar(films(214));
+  const stand = server.stand; let los; const vast = new Promise(r => { los = r }), weer = () => { server.stand = stand; los() }; server.stand = async () => { await vast; return stand() }; t.after(weer);
+  IMPORT.ophalen = 40; const r = await doe({ 'diary.csv': dagboek(films(30, 'Laptop')) }); IMPORT.ophalen = 2500; assert.deepEqual([r.herkend, store.films.all().length], [30, 30], 'van je telefoon is er nog niets binnen');
+  weer(); await klaar(); assert.deepEqual([opServer().films, heeftGoud(), store.films.all().length], [214, true, 244]); await stop();
+});
+
+test('uitgelogd terwijl het aantal nog verstuurd wordt: de volgende op dit toestel krijgt het niet', async t => {
+  await server.wisAlles(); const wakker = setInterval(() => {}, 1000), stop = store.koppelSync(server); await store.syncNu();
+  let los, bezig; const vast = new Promise(r => { los = r }), begonnen = new Promise(r => { bezig = r }); server.voorStuur(() => { bezig(); return vast });
+  t.after(async () => { clearInterval(wakker); los(); server.voorStuur(null); await store.wisselNaar('acc-1'); await server.wisAlles(); await eersteKeer() });
+  await onthoudImport(60); await begonnen; await stop(0); await store.wisAccount(); await store.wisselNaar('acc-2'); los(); await new Promise(r => setTimeout(r, 60));
+  assert.equal(bewaard(), null);
 });
 
 // ---------- de stoel ----------
@@ -153,5 +192,8 @@ test('een gouden stoel is ook goud als het profiel dicht is, en VoiceOver hoort 
 test('het voorbeeld: een paar mensen op goud, in elke groep minstens één, en jij alleen als je er echt genoeg importeerde', async () => {
   const goud = () => Object.fromEntries(demo.groepen().lijst.map(g => [g.naam, g.leden.filter(p => p.goud).map(p => p.naam)])), eerst = goud();
   assert.ok(Object.values(eerst).every(l => l.length >= 1) && eerst.Filmclub.length <= 5, JSON.stringify(eerst)); assert.ok(!Object.values(eerst).flat().includes('Jij'));
+  const nieuweGroep = () => { zetNieuweGroep({ leden: [demo.vrienden().lijst[0].id] }); return [...document.querySelector('#g-nieuwzaal').innerHTML.matchAll(/class="(nst[^"]*)"/g)].map(m => m[1]) };
+  assert.deepEqual(nieuweGroep(), ['nst', 'nst']);
   await doe({ 'diary.csv': dagboek(films(60)) }); assert.ok(Object.values(goud()).every(l => l.includes('Jij')));
+  assert.deepEqual(nieuweGroep(), ['nst goud', 'nst'], 'ook als je een nieuwe groep maakt zit je zelf op goud');
 });

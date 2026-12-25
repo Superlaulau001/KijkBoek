@@ -3,7 +3,7 @@
 import { focusKnop } from '../../core/dom.js';
 import { bovenlaag } from '../../core/sheets.js';
 import { genavigeerd, registerLaag } from '../../core/router.js';
-import { isVerborgen, opVerborgen, opZichtbaar } from '../../core/levensloop.js';
+import { isVerborgen, opOnline, opVerborgen, opZichtbaar } from '../../core/levensloop.js';
 import { blijfWakker, magSlapen } from '../../core/wakker.js';
 import { feedback } from '../../core/feedback/index.js';
 import { lang } from '../../core/i18n/index.js';
@@ -88,7 +88,7 @@ function bijStand() {
 }
 
 zetInZaal(() => !!los && !los.oefenen); opWijziging(bijStand);
-opVerborgen(() => los?.spel.verborgen()); opZichtbaar(() => los?.spel.kijk());
+opVerborgen(() => los?.spel.verborgen()); for (const op of [opZichtbaar, opOnline]) op(() => los?.spel.kijk());
 registerLaag('quizspel', { open: () => !!los, sluit: sluitSpel });
 // Op een laptop antwoord je met de toetsen 1 tot en met 4. Escape hoort bij de bovenste laag: niet ook het venster eronder sluiten (core/sheets.js).
 document.addEventListener('keydown', e => {

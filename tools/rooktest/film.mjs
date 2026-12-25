@@ -5,7 +5,7 @@
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { klaarzetten, MATEN } from './breed-schermen.mjs';
 import { gelijk, op, toets } from './plek.mjs';
-import { idVan } from './nepfilms.mjs';
+import { idVan, nepBibliotheek } from './nepfilms.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/film.mjs http://localhost:5173/'); process.exit(1) }
@@ -14,6 +14,8 @@ setTimeout(() => { console.log('\nTOTALE TIMEOUT (110 s), gestopt.'); sluit().th
 
 // nog niet gezien | één keer gezien, alleen een affiche | twee keer gezien, de laatste keer met een review
 const NIEUW = idVan(184), EEN = idVan(23), TWEE = idVan(10), DAG = new Date().toLocaleDateString('sv-SE');
+/** De dagen waarop je een film al zag, zoals de app ze schrijft: '5 september 2026', de laatste eerst. Ze hangen af van vandaag. */
+const GEZIEN_OP = id => nepBibliotheek(DAG).films.find(f => f.id === id).logs.map(l => l.d).sort().reverse().map(d => new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
 /** Wacht tot de code hetzelfde teruggeeft als verwacht (hooguit 5 s). */
 async function tot(t, wat, code, moet) { let nu; for (let i = 0; i < 100; i++) { nu = await t.ev(code); if (JSON.stringify(nu) === JSON.stringify(moet)) return; await sleep(50) } gelijk(wat, nu, moet) }
 const STIL = `for(let i=0,goed=0;i<60&&goed<3;i++){await w(30);goed=document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity)?0:goed+1}`;
@@ -65,9 +67,9 @@ proef('Nog een tik op Gezien haalt de kijkbeurt van net weg, en de film staat we
 });
 
 proef('Een film die al langer in je dagboek staat: eerst de vraag, en een cijfer geven is geen ja', 'telefoon', async ({ A }) => {
-  await menu(A, EEN); gelijk('met je cijfer', await A.ev(MENU), [true, '2,5', true, false, false, 'Gezien op 5 september 2026']); await tik(A, GEZIEN); await A.ev(STIL);
+  await menu(A, EEN); gelijk('met je cijfer', await A.ev(MENU), [true, '2,5', true, false, false, `Gezien op ${GEZIEN_OP(EEN)[0]}`]); await tik(A, GEZIEN); await A.ev(STIL);
   const VRAAG = 'Tik nog een keer op Gezien om deze kijkbeurt te verwijderen'; gelijk('de vraag', (await A.ev(MENU))[5], VRAAG); gelijk('er is nog niets weg', (await A.ev(FILM(EEN))).beurten.length, 1);
-  await tik(A, '#panel #srow', .75); await tot(A, 'een ander cijfer', `return film(${EEN}).cijfer`, 80); gelijk('de vraag is van de baan', (await A.ev(MENU))[5], 'Gezien op 5 september 2026');
+  await tik(A, '#panel #srow', .75); await tot(A, 'een ander cijfer', `return film(${EEN}).cijfer`, 80); gelijk('de vraag is van de baan', (await A.ev(MENU))[5], `Gezien op ${GEZIEN_OP(EEN)[0]}`);
   await tik(A, GEZIEN); await sleep(800); await tik(A, GEZIEN); await A.ev(STIL); gelijk('nu wel weg', await A.ev(FILM(EEN)), null); gelijk('zonder sterren', (await A.ev(MENU)).slice(0, 3), [false, '4,0', false]);
   await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['nieuw', '']);
 });
@@ -75,7 +77,7 @@ proef('Een film die al langer in je dagboek staat: eerst de vraag, en een cijfer
 proef('Twee keer gezien: verwijderen doe je op de pagina. Vandaag weer gezien houdt je cijfer tot je opnieuw kiest', 'telefoon', async ({ A }) => {
   await menu(A, TWEE); await tik(A, GEZIEN); await A.ev(STIL); gelijk('uitleg', (await A.ev(MENU))[5], 'Je zag hem 2 keer. Verwijderen kan op de pagina, bij Jouw kijkbeurten.'); await sleep(800); await tik(A, GEZIEN); await sleep(300); gelijk('nog steeds twee', (await A.ev(FILM(TWEE))).beurten.length, 2);
   await tik(A, '#panel [data-act="weer"]'); await tot(A, 'drie', `return film(${TWEE}).beurten.length`, 3); await A.ev(STIL); gelijk('met je vorige cijfer', await A.ev(MENU), [true, '3,1', true, true, false, 'Vandaag gezien, staat in je dagboek']); gelijk('die rij is weg', await A.ev(`return !!$('#panel [data-act="weer"]')`), false);
-  await tik(A, '#panel #srow', .97); await tot(A, 'vijf sterren', `return film(${TWEE}).cijfer`, 100); await klaar(A); gelijk('de oude kijkbeurten zijn nog hetzelfde', await A.ev(BEURTEN), [['Vandaag', '5,0 sterren'], ['19 december 2026', '3,1 sterren'], ['4 maart 2026', '2,7 sterren']]);
+  await tik(A, '#panel #srow', .97); await tot(A, 'vijf sterren', `return film(${TWEE}).cijfer`, 100); await klaar(A); gelijk('de oude kijkbeurten zijn nog hetzelfde', await A.ev(BEURTEN), [['Vandaag', '5,0 sterren'], [GEZIEN_OP(TWEE)[0], '3,1 sterren'], [GEZIEN_OP(TWEE)[1], '2,7 sterren']]);
 });
 
 for (const waar of ['telefoon', 'laptop']) proef(`Review: het menu gaat dicht en de invoer staat open in beeld (${waar})`, waar, async ({ A }) => {

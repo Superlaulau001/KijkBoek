@@ -147,7 +147,7 @@ Goed om te weten:
 
 | Uiterlijk | Wat | En als je het vergeet? |
 | --- | --- | --- |
-| Zaterdag 13:00 | Het genre. De app stelt het genre voor dat het langst niet aan de beurt was. | Dan wordt het dat genre |
+| Zondag 13:00 | Het genre. De app stelt het genre voor dat het langst niet aan de beurt was. Liefst al vóór zaterdag 13:00: dan staat het goed in de eerste melding. | Dan wordt het dat genre |
 | Maandag 12:00 | 5 tot 8 films kiezen | Je krijgt maandagochtend een mail. Daarna staat er 'De films komen nog' tot je ze kiest. |
 | Woensdag 19:00 | De 15 vragen | Je krijgt woensdagochtend een mail. Is de quiz om 19:00 niet compleet, dan gaat hij niet door en leest de groep dat. |
 | Donderdag 12:00 | Nakijken. Mag, hoeft niet. | De uitslag komt vanzelf |
@@ -182,7 +182,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 - **Geen belasting over de prijs.** Kansspelbelasting begint pas als de prijzen van één quiz samen meer dan € 449 waard zijn.
 - **Apple** wil dat de spelregels in de app staan, met de zin dat Apple niets met de quiz te maken heeft. En de maker van de app moet de prijs zelf geven. Dat doe je. Komt het Apple-account op naam van je bedrijf, dan staat dat bedrijf in de spelregels als gever van de prijs.
 - **TMDB blijft gratis** zolang jij de kaartjes betaalt. Geeft een bioscoop of een merk ze, dan is het commercieel, en is er eerst een licentie nodig.
-- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. Ik schrijf die mail voor je.
+- **Mijn advies:** mail de Kansspelautoriteit vóór de eerste echte week om te vragen of dit zo klopt. De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md).
 
 **Nieuwe persoonsgegevens.** Dit komt in `privacy.html`, in 'Mijn gegevens downloaden' en bij 'Account verwijderen'.
 
@@ -270,7 +270,7 @@ Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` all
 | Waar | Wat |
 | --- | --- |
 | `src/features/quiz/` | De quizpagina, het spelen, de uitslag en het invulkaartje. `klok.js` rekent uit waar we in de week zijn, zonder scherm, dus goed te testen. In `demo/` staat de voorbeeldquiz. |
-| `src/features/quizbeheer/` | Jouw scherm, in Instellingen → Beheer. `plakken.js` maakt van een stuk tekst 15 vragen. |
+| `src/features/quizbeheer/` | Jouw scherm: Instellingen → Filmquiz. `plakken.js` maakt van een stuk tekst 15 vragen. |
 | `src/core/gedeeld/quiz.js` | Alle verzoeken aan de server |
 | `src/core/wekker.js` | De enige plek die het pakket voor meldingen kent. Noem dit niet `meldingen`: dat zijn in de code al de klachten over berichten en reviews (`intern.meldingen`). |
 | `src/features/groepen/zaal.js` en `zaal.css` | De gouden stoel |
@@ -316,6 +316,8 @@ Na elke stap een commit. Een ja op het plan is nog geen ja op wat in de derde ko
 | 11 | **Proef met 250 spelers tegelijk**, nagebootst op het testproject | De proef | Geen vraag komt te laat, en alle punten kloppen |
 | 12 | **Naar het echte project**, met een generale repetitie: één hele week met vrienden, zonder prijs | Elke migratie op het echte project, en elke vlag | Alle meldingen kwamen op tijd, en de uitslag klopte |
 | 13 | **Live:** de eerste week met een prijs | De start | De winnaar heeft de kaartjes |
+
+Hoe stap 11 tot en met 13 precies gaan, met elke opdracht en wie hem doet, staat in het draaiboek: [quiz-live.md](quiz-live.md).
 
 Stap 4 tot en met 11 draaien op het testproject, zonder andere mensen. Voor stap 12 en 13 moet [Wat er eerst nodig is](#wat-er-eerst-nodig-is) af zijn.
 

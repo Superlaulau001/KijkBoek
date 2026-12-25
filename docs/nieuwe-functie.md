@@ -1,6 +1,6 @@
 # Nieuwe functie toevoegen
 
-Stappenplan voor een nieuwe feature in de basis. Volg het van boven naar beneden; voorbeeld-feature: `quiz`.
+Stappenplan voor een nieuwe feature in de basis. Volg het van boven naar beneden; voorbeeld-feature: `weetjes` (die bestaat niet echt).
 Gecontroleerd met een proef (stap 9, 9 december 2026): een lege feature volgens alleen dit document bouwt, slaagt voor alle controles en opent als sheet.
 
 ## 1. Vlag
@@ -8,14 +8,14 @@ Gecontroleerd met een proef (stap 9, 9 december 2026): een lege feature volgens 
 Zet in `src/flags.js` een vlag, standaard `false`, met een korte uitleg erachter (komt hij onderaan, zet dan een komma achter de regel erboven):
 
 ```js
-quiz: false,        // genrequizzen (later)
+weetjes: false,     // weetjes over films (voorbeeld)
 ```
 
 Commercieel (advertenties, betaalde functies, sponsoring)? Dan niet bouwen: eerst Laurens vragen (zie CLAUDE.md).
 
 ## 2. Map en bestanden
 
-Maak `src/features/quiz/` met:
+Maak `src/features/weetjes/` met:
 
 | Bestand | Inhoud |
 | --- | --- |
@@ -31,7 +31,7 @@ Max ~300 regels per bestand: splits anders op (bijv. `parts.js`).
 ## 3. index.js
 
 ```js
-// Feature quiz: genrequizzen (sheet 'quiz'). Staat uit met flags.quiz.
+// Feature weetjes: weetjes over films (sheet 'weetjes'). Staat uit met flags.weetjes.
 import { flags } from '../../flags.js';
 import { registerSheet, registerRoute } from '../../core/router.js';
 import { registerActions } from '../../core/actions.js';
@@ -39,44 +39,44 @@ import { show } from '../../core/sheets.js';
 import { addTexts } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { drawQuiz } from './screen.js';
+import { drawWeetjes } from './screen.js';
 
-addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');   // teksten heten daarna t('quiz.sleutel')
-registerSheet('quiz', drawQuiz);                            // drawQuiz(desc): zie screen.js hieronder
-registerRoute('quiz', () => { if (flags.quiz) show({ k: 'quiz' }) });
-registerActions({ quizstart: () => { if (flags.quiz) show({ k: 'quiz' }) } });   // knop: <button data-act="quizstart">
+addTexts('nl', nl, 'weetjes'); addTexts('en', en, 'weetjes');   // teksten heten daarna t('weetjes.sleutel')
+registerSheet('weetjes', drawWeetjes);                            // drawWeetjes(desc): zie screen.js hieronder
+registerRoute('weetjes', () => { if (flags.weetjes) show({ k: 'weetjes' }) });
+registerActions({ openWeetjes: () => { if (flags.weetjes) show({ k: 'weetjes' }) } });   // knop: <button data-act="openWeetjes">
 ```
 
-- Een tab: `registerTab({ id: 'quiz', view: viewQuiz, order: 45, enabled: () => flags.quiz })` (`view` geeft HTML terug; `nav: false` = wel een pagina, maar geen knop in de tabbalk; geeft `enabled` onwaar, dan is er geen knop en geen adres).
-- Knoppen met een waarde: `registerAttrs({ quizvraag: (knop, e, waarde) => … })` met `<button data-quizvraag="3">`.
+- Een tab: `registerTab({ id: 'weetjes', view: viewWeetjes, order: 45, enabled: () => flags.weetjes })` (`view` geeft HTML terug; `nav: false` = wel een pagina, maar geen knop in de tabbalk; geeft `enabled` onwaar, dan is er geen knop en geen adres).
+- Knoppen met een waarde: `registerAttrs({ weetje: (knop, e, waarde) => … })` met `<button data-weetje="3">`.
 - Elke naam (tab, sheet, route, actie) mag maar één keer bestaan: de router geeft anders een fout.
-- Is er een account voor nodig? Op de website kun je ook rondkijken zonder. Zeg het er dan bij: `registerActions({ quizstart: … }, { account: 'cijfer' })`, of bij een tab of venster `account: 'profiel'` (welke woorden er zijn staat in `features/bezoek/nl.json` onder `kop`). De vraag om in te loggen komt dan vanzelf. Is een knop voor iedereen, zet zijn naam dan in `VRIJ` in `test/bezoek.test.js`: die test faalt zolang je niet gekozen hebt.
+- Is er een account voor nodig? Op de website kun je ook rondkijken zonder. Zeg het er dan bij: `registerActions({ openWeetjes: … }, { account: 'cijfer' })`, of bij een tab of venster `account: 'profiel'` (welke woorden er zijn staat in `features/bezoek/nl.json` onder `kop`). De vraag om in te loggen komt dan vanzelf. Is een knop voor iedereen, zet zijn naam dan in `VRIJ` in `test/bezoek.test.js`: die test faalt zolang je niet gekozen hebt.
 
 En `screen.js` (let op de import van `openSheet`: zonder die regel faalt `npm run check` met 'NIET GEDECLAREERD'):
 
 ```js
-// Quiz: het scherm.
+// Weetjes: het scherm.
 import { openSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
-import { quizStand } from './logic.js';
+import { weetjesStand } from './logic.js';
 
-export function drawQuiz(desc) {
-  const s = quizStand();
-  openSheet(`<h3>${t('quiz.titel')}</h3><p>${t('quiz.vragen', { n: s.n })}</p>`);
+export function drawWeetjes(desc) {
+  const s = weetjesStand();
+  openSheet(`<h3>${t('weetjes.titel')}</h3><p>${t('weetjes.aantal', { n: s.n })}</p>`);
 }
 ```
 
 Meld de feature aan met één regel in `src/features/index.js`:
 
 ```js
-import './quiz/index.js';
+import './weetjes/index.js';
 ```
 
 ## 4. Teksten
 
-- Alle zichtbare tekst en (aria-)labels via `t('quiz.sleutel')`, in `nl.json` én `en.json`.
-- Meervoud: geef `{n}` mee en schrijf `{ "one": "1 vraag", "other": "{n} vragen" }`.
-- Variabelen: `t('quiz.score', { n, totaal })` met `"{n} van {totaal} goed"`.
+- Alle zichtbare tekst en (aria-)labels via `t('weetjes.sleutel')`, in `nl.json` én `en.json`.
+- Meervoud: geef `{n}` mee en schrijf `{ "one": "1 weetje", "other": "{n} weetjes" }`.
+- Variabelen: `t('weetjes.gelezen', { n, totaal })` met `"{n} van {totaal} gelezen"`.
 - Datums en getallen via `src/core/format.js`; een moment in woorden via `fmtMoment` (in een zin) of `fmtKort` (in een lijst) uit `core/i18n` (volgen de app-taal).
 - Land in een zin: `inLand()` ('in Nederland').
 
@@ -92,7 +92,7 @@ import './quiz/index.js';
 - `localStorage`, `indexedDB` en `fetch` alleen in `src/core/` (`npm run regels` controleert dat).
 - Supabase nooit zelf importeren: `@supabase/…` staat alleen in `src/core/auth/`, de rest gaat via core (bijv. `supabase()` uit `core/auth/index.js`). Ook dat controleert `npm run regels`.
 - Nieuwe persoonsgegevens? Zeg het, zodat `privacy.html` wordt bijgewerkt.
-- Trilling/geluid/animatie: `feedback('quiz-goed')` en de naam toevoegen in `core/feedback/config.js` (de test eist dat beide bestaan).
+- Trilling/geluid/animatie: `feedback('weetje-bewaard')` en de naam toevoegen in `core/feedback/config.js` (de test eist dat beide bestaan).
 
 ### Een veld erbij bij eigen gegevens
 
@@ -109,7 +109,7 @@ Er lopen altijd oude en nieuwe versies van de app door elkaar: iemand werkt zijn
 
 ## 6. Tests
 
-- Zet pure functies (zonder DOM) in een eigen bestand, bijv. `src/features/quiz/score.js`, en test ze in `test/quiz.test.js` met `node:test`.
+- Zet pure functies (zonder DOM) in een eigen bestand, bijv. `src/features/weetjes/kies.js`, en test ze in `test/weetjes.test.js` met `node:test`.
 - Importeer in tests geen `logic.js` die `core/shell.js` of `core/sheets.js` laadt: die hebben `document` nodig en falen in Node.
 - Opslag testen: `fake-indexeddb/auto` en een nep-`localStorage` (zie `test/archief.test.js`).
 
@@ -124,7 +124,7 @@ npm run build   # bouwt de app
 
 De hook draait `check`, `test` en `regels` vanzelf na elke bewerking in `src/`, `test/` of `tools/`.
 
-Zelf bekijken terwijl de vlag nog uit staat: zet hem tijdelijk op `true`, start `npm run dev` en typ in de console van de browser `__kb.navigate('quiz')` (`window.__kb` bestaat alleen tijdens het bouwen). Zet de vlag daarna terug.
+Zelf bekijken terwijl de vlag nog uit staat: zet hem tijdelijk op `true`, start `npm run dev` en typ in de console van de browser `__kb.navigate('weetjes')` (`window.__kb` bestaat alleen tijdens het bouwen). Zet de vlag daarna terug.
 
 Daarna:
 
