@@ -116,6 +116,7 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
 | De server-backup draait op het echte project | Zie [plan-backup.md](plan-backup.md) |
 | Supabase Pro op het echte project | Met een volle groep in de chat is het gratis pakket te klein. Voor de generale repetitie met een paar vrienden is het nog niet nodig. |
 | Een betaald Apple-account, met Fillem in TestFlight of de App Store | Anders kan niemand anders hem op een iPhone zetten. Op tablet en laptop kan het zonder. |
+| De quiz is opgegeven bij Apple | Lever je Fillem in met de quiz erin, zeg dan bij de leeftijdsvragen in App Store Connect dat er wedstrijden zijn ('Contests'): een quiz telt daar mee, en elke week is 'Frequent' ([uitleg van Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)). Schrijf bij de notities voor de keuring dat de quiz op woensdagavond is, en dat je met 'Oefen met drie vragen' op de quizpagina altijd ziet hoe hij werkt. |
 
 ## 7. Het echte project
 
