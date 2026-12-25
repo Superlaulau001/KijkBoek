@@ -9,7 +9,7 @@ const UUR = 3_600_000, DAG = 24 * UUR;
 /** Dan moeten de 15 vragen er staan. Zo niet, dan zegt de server de quiz zelf af. */
 export const vragenVoor = q => q.startOp - UUR;
 
-/** Een maand na de quiz haalt de server weg wie er meedeed (migratie 40). Dan weten we ook niet meer of er een winnaar was. */
+/** Een maand na de quiz haalt de server weg wie er meedeed (migratie 41). Dan weten we ook niet meer of er een winnaar was. */
 export const isGewist = (q, nu) => nu >= q.sluitOp + 30 * DAG;
 
 /** De week die bovenaan hoort: de eerste die nog niet voorbij is. Een overgeslagen week telt niet. */
