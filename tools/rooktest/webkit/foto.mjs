@@ -10,6 +10,7 @@ import { nepServer } from '../../../test/hulp/nepserver.js';
 import { HULP, LAURA, MENSEN, antwoordVan, sessieVan } from '../tabbladen-chrome.mjs';
 import { MATEN, SCHERMEN, dicht } from '../breed-schermen.mjs';
 import { nepBibliotheek, nepLijst } from '../nepfilms.mjs';
+import { nepQuiz } from '../nepquiz.mjs';
 
 const args = process.argv.slice(2), dev = args.find(a => !a.startsWith('--')), optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || `--${n}=${anders}`).slice(n.length + 3);
 if (!dev) { console.log('Gebruik: node tools/rooktest/webkit/foto.mjs http://localhost:5173/ --uit=<map>'); process.exit(1) }
@@ -29,7 +30,7 @@ async function luik() {
         const [status, data] = await antwoordVan(wereld, { url: (nep[1] === 'beeld' ? 'https://image.tmdb.org' : 'https://nep.supabase.co') + nep[2], method: vraag.method, headers: vraag.headers, postData });
         antwoord.writeHead(status, { 'Content-Type': data.type || 'application/json' }); return antwoord.end(data.type ? data.body : JSON.stringify(data));
       }
-      const lijst = nepLijst(vraag.url); if (lijst) { antwoord.writeHead(200, { 'Content-Type': 'text/javascript' }); return antwoord.end(lijst) }
+      const lijst = nepLijst(vraag.url) || nepQuiz(vraag.url); if (lijst) { antwoord.writeHead(200, { 'Content-Type': 'text/javascript' }); return antwoord.end(lijst) }
       const r = await fetch(new URL(vraag.url, dev), { headers: { accept: vraag.headers.accept || '*/*' } }), soort = r.headers.get('content-type') || '', body = Buffer.from(await r.arrayBuffer());
       antwoord.writeHead(r.status, { 'Content-Type': soort });
       antwoord.end(/javascript|html/.test(soort) ? body.toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replaceAll('https://image.tmdb.org', hier + 'nep/beeld').replace(/https:\/\/ksqfctahbxokhbykkuwu\.supabase\.co/g, hier + 'nep/supabase') : body);
