@@ -49,8 +49,8 @@ function kopHtml(s) {
       rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(t('groepen.meer', { naam: maskeer(g.naam) })) } });
   }
   const p = info.met; if (p.id === WEG || p.fillem) return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam) });   // geen profiel om te openen
-  const s2 = samenStand(p.id);   // haalt niets op: hoeveel films jullie allebei zagen staat er alleen als dat al bekend is
-  return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam), onder: s2.som?.allebei ? tk('allebei', { n: s2.som.allebei }) : bron().voorbeeld ? '' : '@' + esc(p.gebruikersnaam), attr: 'data-act="gesprekKop"', kop: 'h1',
+  const samen = samenStand(p.id);   // haalt niets op: hoeveel films jullie allebei zagen staat er alleen als dat al bekend is
+  return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam), onder: samen.som?.allebei ? tk('allebei', { n: samen.som.allebei }) : bron().voorbeeld ? '' : '@' + esc(p.gebruikersnaam), attr: 'data-act="gesprekKop"', kop: 'h1',
     rechts: { attr: `data-persoon-menu="${esc(p.id)}"`, label: esc(t('vrienden.sam.menu', { naam: p.naam })) } });
 }
 

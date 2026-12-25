@@ -51,9 +51,9 @@ function onder(b, open, gelezen, foutTekst) {
 }
 
 function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst, gesprek }) {
-  const jij = b.van.jij, aan = open === b.id;
+  const jij = b.van.jij, weg = b.verwijderd || b.verborgen, aan = open === b.id && !weg;   // is het bericht weg, dan valt er ook niets meer te melden
   let html, vol = false;
-  if (b.verwijderd || b.verborgen) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
+  if (weg) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
   else if (b.kaart) vol = !!(html = metKaart(b, aan, kaartHtml(b, gesprek)));
   else html = (b.stem ? stemHtml(b) : '') + (b.filmId != null ? filmHtml(b, aan) : '') + (b.tekst ? tik(b, aan, 'gbub', esc(tekstVan(b))) : '');
   html ||= `<p class="gbub weg">${tk('onbekend')}</p>`;   // een soort bericht van een nieuwere versie van de app
