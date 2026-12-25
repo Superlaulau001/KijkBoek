@@ -7,6 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { META } from '../../core/tmdb/meta.js';
 import { svg } from '../../ui/icon.js';
 import { bigPoster, laadtNog, phHtml } from '../film/parts.js';
+import { quizAan } from '../quiz/bron.js';
 import { breedte } from '../start/vel.js';
 import { conceptVan, isBegonnen, verzending } from './concept.js';
 import { foutTekst } from './fouten.js';
@@ -63,7 +64,8 @@ function kaartjes(b, gesprek) {
   const onder = weg ? strook(tp('laadfout.weg')) : strook(tp('bekijk'), { attr: `data-qp-bekijk="${esc(gesprek)}"` });
   return bel(tekst) + (isNieuwste(b, gesprek) ? `<div class="qpk qpaf${weg ? ' qpuit' : ''}">${lijn}${onder}</div>` : '');
 }
-const uitslag = () => bel(`${tp('uitslag')}<button class="qptop" data-act="quiz">${tp('topVijf')}</button>`);
+/** De top 5 staat op de quizpagina, dus zonder quiz is er geen knop. */
+const uitslag = () => bel(tp('uitslag') + (quizAan() ? `<button class="qptop" data-act="quiz">${tp('topVijf')}</button>` : ''));
 
 /** b = het bericht, gesprek = het id van het gesprek. → HTML, of '' voor een soort die deze versie van de app niet kent */
 export function kaartHtml(b, gesprek) {

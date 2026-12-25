@@ -55,7 +55,7 @@ registerAttrs({
   qpBewaar: (b, e, nr) => eenKeer('qpBewaar', () => bewaar(+nr))
 }, { account: 'vrienden' });
 registerActions({
-  /** Een tik op het kaartje zelf: hetzelfde als op zijn strook. */
+  /** Een tik op het kaartje zelf: hetzelfde als op zijn strook. (Die knop groter maken dan hij eruitziet kan niet: zijn masker knipt ook wat je kunt aantikken.) */
   qpKaart: b => $('.qpknop', b.parentElement)?.click(),
   qpTweedeWeg() { if (bekeken('quizKaartje')) vul({ film2Id: null }) },
   qpFilmsWeer() { const d = open('quizFilm'); if (d) weerFilms(d, bijFilms) },

@@ -122,6 +122,11 @@ test('vooraf: wat je ervoor krijgt, en pas met genoeg films ook dat je een oud b
   assert.equal(goudVooraf(), 'vooraf'); await doe({ 'diary.csv': dagboek(films(12)) }); assert.equal(goudVooraf(), 'vooraf', 'met 12 films helpt nog een keer inlezen niet');
   flags.goud = false; assert.equal(goudVooraf(), '');
 });
+test('zijn er geen groepen, dan beloven we geen stoel; het aantal blijft wel bewaard', async t => {
+  const was = { ...flags }; t.after(() => Object.assign(flags, was)); Object.assign(flags, { vriendenDemo: false, vrienden: true, chat: true, groepen: false });
+  assert.equal(goudVooraf(), ''); assert.equal((await doe({ 'diary.csv': dagboek(films(60)) })).goud, ''); assert.equal(heeftGoud(), true, 'gaan de groepen later aan, dan is hij er');
+  flags.groepen = true; assert.equal(await onthoudImport(60), 'gelukt');
+});
 
 /** Zoveel films kan de server tellen op het moment dat het aantal binnenkomt, elke keer dat dat gebeurt (de trigger van migratie 37 kijkt alleen dan). */
 function geteld(vooraf = () => {}) {

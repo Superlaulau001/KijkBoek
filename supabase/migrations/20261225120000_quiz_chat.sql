@@ -11,7 +11,7 @@
 --
 -- Alles hieronder is de nieuwste versie van een bestaande functie (migratie 13, 24, 30 en 37), met alleen de verschillen voor de twee soorten:
 --   ruim_gesprek_op, moet_lid_zijn, mag_sturen, stuur, gelezen, mijn_berichten, groep_leden, gesprekken (+ quiz, laatste_kaart), berichten (+ kaart)
--- En lijkt_op_de_app (migratie 29): een mens kan zich niet 'Filmquiz' noemen, want zo heet deze groep. Een vriendengroep mag wel zo heten.
+-- En lijkt_op_de_app (migratie 29): een mens kan zich niet voordoen als de quiz of als wie hem maakt, ook niet met letters die er alleen op lijken.
 -- moet_groepslid_zijn blijft zoals hij was: alleen soort 'groep'. Die bewaakt toevoegen, weghalen, hernoemen, verlaten, de zaal en de activiteit.
 
 alter table intern.gesprekken drop constraint gesprekken_soort;
@@ -337,28 +337,57 @@ returns table (id uuid, volgnr bigint, van_mij boolean, gebruikersnaam text, wee
                film_id bigint, created_at timestamptz, verwijderd boolean, verborgen boolean, kaart text)
 language sql stable security invoker set search_path = '' as $$ select * from intern.berichten(gesprek, voor_volgnr, na_volgnr, aantal) $$;
 
--- ---------- namen (migratie 29): alleen de regel met 'app' is anders. De quiz deelt een prijs uit aan onbekenden: 'Filmquiz' en 'Film Quiz Team' horen dan
--- bij de namen die een mens niet mag hebben. 'Filmquizzer' en 'Quizkoning' wel. ----------
+-- ---------- namen (migratie 29) ----------
+-- In de quizgroep zitten honderden onbekenden bij elkaar, en er is een prijs. Een mens mag zich daar niet voordoen als Fillem of als wie de quiz maakt.
+
+-- Een naam zoals je hem leest, alleen om te vergelijken. 'Fillem' met een Cyrillische letter erin, 'F1llem', 'FiIlem', 'F i l l e m' en 'Fillern' worden
+-- hier allemaal 'flllem': een i, een l en een 1 zijn niet uit elkaar te houden, dus alle drie zijn een l.
+create function intern.naam_gelezen(tekst text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare
+  rij text;
+  -- brede letters, letters in een rondje en letters met een accent worden gewone letters; wat je niet ziet, gaat eruit
+  t text := pg_catalog.regexp_replace(pg_catalog.normalize(coalesce(tekst, ''), 'NFKD'),
+    '[\u00ad\u0300-\u036f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0000-\U000e0fff]', '', 'g');
+begin
+  -- eerst de gewone letter, dan de letters die er net zo uitzien: Cyrillisch, Grieks, met een streepje erdoor, en kleine hoofdletters
+  foreach rij in array array[U&'a\0430\0410\03B1\0391\0251\1D00', U&'b\0432\0412\03B2\0392\0299', U&'c\0441\0421\03F2\1D04', U&'d\0501\0111\0110\1D05', U&'e\0435\0415\0454\0404\03B5\0395\0259\1D07',
+      U&'f\0493\0492\03DD\03DC\0192\0191\A730', U&'g\0261\0262', U&'h\043D\041D\04BB\0397\0127\029C', U&'i\0456\0406\04CF\04C0\03B9\0399\0131\0269\026A\0142\0141\026B\029F\01C0\01C3', U&'j\0458\0408',
+      U&'k\043A\041A\03BA\039A\1D0B', U&'m\043C\041C\03BC\039C\1D0D', U&'n\03B7\039D\0274', U&'o\043E\041E\03BF\039F\00F8\00D8\1D0F', U&'p\0440\0420\03C1\03A1\1D18', U&'q\051B\051A', U&'r\0433\0280',
+      U&'s\0455\0405\A731', U&'t\0442\0422\03C4\03A4\1D1B', U&'u\03C5\1D1C', U&'v\03BD\1D20', U&'w\051D\051C\03C9\1D21', U&'x\0445\0425\03C7\03A7', U&'y\0443\0423\03A5\028F', U&'z\0396\1D22'] loop
+    t := pg_catalog.regexp_replace(t, '[' || pg_catalog.substr(rij, 2) || ']', pg_catalog.left(rij, 1), 'g');
+  end loop;
+  t := pg_catalog.regexp_replace(pg_catalog.lower(t), '[0-9!|]+(?![[:alnum:]!|@$€])', ' ', 'g');   -- cijfers achteraan horen niet bij het woord: Support24
+  t := pg_catalog.replace(pg_catalog.translate(t, 'i1!|03€4@5$7', 'lllloeeaasst'), 'rn', 'm');
+  return pg_catalog.regexp_replace(t, '(?<![[:alpha:]])([[:alpha:]])[^[:alpha:]]+(?=[[:alpha:]](?![[:alpha:]]))', '\1', 'g');
+end $$;
+
+-- Zoals in migratie 29, maar dan met de naam zoals je hem leest, en met de quiz erbij. Niet: 'Filmquiz', 'Film Quiz: horror', 'Quizteam', 'De quizmaster' en
+-- 'Beheerder van de quiz'. Wel: 'Filmquizzer', 'Quizkoning' en 'Appie' (dat leest als 'Apple'). Een vriendengroep mag 'Filmquiz' heten, maar geen 'Fillem Quiz'.
 create or replace function intern.lijkt_op_de_app(tekst text, groep boolean default false) returns boolean
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  app constant text := 'f[i1l|!]{3,}[e3]+m(?!on)' || case when groep then '' else '|film[^[:alpha:]]*quiz(?![[:alpha:]])' end;
-  t text := pg_catalog.regexp_replace(pg_catalog.normalize(pg_catalog.lower(coalesce(tekst, '')), 'NFD'), '[\u0300-\u036f]', '', 'g');
-  woorden int;
+  app constant text := 'fl{3,}e+m(?!on)' || case when groep then '' else '|fllm[^[:alpha:]]*qulz(?![[:alpha:]])' end;
+  gereserveerd constant text[] := array(select intern.naam_gelezen(w.woord) from intern.woordfilter w
+    where w.soort = 'gereserveerd' and (w.woord <> 'apple' or tekst !~* 'appie'));
+  bij_quiz constant text[] := array(select intern.naam_gelezen(x) from pg_catalog.unnest(array['quiz', 'master', 'leiding', 'jury', 'redactie', 'organisatie',
+    'prijs', 'prijzen', 'prize', 'prizes', 'kaartjes', 'tickets']) x);
+  t text := intern.naam_gelezen(tekst);
+  vast int;
   gewoon int;
 begin
   if groep <> (t ~ app) then return not groep; end if;   -- een mens met de naam van de app erin: ja; een groep zonder: nee
-  select count(*), count(*) filter (where not exists (select 1 from intern.woordfilter w where w.soort = 'gereserveerd' and w.woord = d.deel))
-  into woorden, gewoon
-  from pg_catalog.regexp_split_to_table(pg_catalog.regexp_replace(t, app, ' ', 'g'), '[^[:alpha:]]+') as d(deel) where d.deel <> '';
-  if gewoon = 0 then return groep or woorden > 0; end if;
-  -- los geschreven (A d m i n); alleen langere woorden, want 'Mo D.' is een gewone naam
-  return not groep and exists (select 1 from intern.woordfilter w where w.soort = 'gereserveerd' and pg_catalog.char_length(w.woord) >= 5
-                               and w.woord = pg_catalog.regexp_replace(t, '[^[:alpha:]]', '', 'g'));
+  t := pg_catalog.regexp_replace(pg_catalog.regexp_replace(t, app, ' ', 'g'), '(fllm[^[:alpha:]]*)?qulz', ' qulz ', 'g');
+  select count(*) filter (where d.vast), count(*) filter (where not d.vast) into vast, gewoon
+  from (select x.deel = any (gereserveerd) or (t ~ 'qulz' and x.deel = any (bij_quiz)) as vast from pg_catalog.regexp_split_to_table(t, '[^[:alpha:]]+') as x(deel)
+        where x.deel not in ('', 'de', 'het', 'een', 'van', 'voor', 'en', 'the', 'of', 'for', 'and')) d;
+  if gewoon = 0 then return groep or vast > 0; end if;
+  t := pg_catalog.regexp_replace(t, '[^[:alpha:]]', '', 'g');
+  return not groep and pg_catalog.char_length(t) >= 5 and t = any (gereserveerd);
 end $$;
 
 -- ---------- rechten ----------
-revoke execute on function intern.quiz_chat_open(uuid), intern.fillem_stuurt(uuid, text, text), intern.quiz_schreef(uuid),
+revoke execute on function intern.quiz_chat_open(uuid), intern.fillem_stuurt(uuid, text, text), intern.quiz_schreef(uuid), intern.naam_gelezen(text),
   intern.gesprekken(), intern.berichten(uuid, bigint, bigint, int) from public, anon, authenticated, service_role;
 grant execute on function intern.gesprekken(), intern.berichten(uuid, bigint, bigint, int) to authenticated;
 revoke execute on function public.gesprekken(), public.berichten(uuid, bigint, bigint, int) from public, anon, authenticated, service_role;

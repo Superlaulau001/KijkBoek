@@ -100,7 +100,7 @@ Er is geen account en geen internet nodig: `echtebase.mjs` draait onze eigen dat
 ```sh
 node tools/rooktest/quiz.mjs http://localhost:5173/ <map met pglite>     # ongeveer een minuut; zie bovenin tools/db-lokaal.mjs hoe je die map maakt
 node tools/rooktest/quizweek.mjs http://localhost:5173/ <map met pglite> # anderhalve minuut, met --foto=<map> ook foto's van elke stap
-node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # een halve minuut: het kaartje van de winnaar
+node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # drie kwart minuut: het kaartje van de winnaar, met --foto=<map> ook foto's
 node tools/rooktest/quizbeheer.mjs http://localhost:5173/ --deel=1/2     # een minuut; daarna --deel=2/2
 node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
 node tools/rooktest/quizbeheer-gelijk.mjs <map met pglite>               # een kwart minuut, zonder browser
@@ -110,7 +110,7 @@ node tools/rooktest/quiz-pagina.mjs http://localhost:5173/               # een h
 
 - **`quiz.mjs` is de speler:** een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten en de uitslag, ook met een haperend internet en als je uit de app gaat.
 - **`quizweek.mjs` is de hele week, met de beheerder erbij:** alles wat een mens doet, gaat via de schermen. De beheerder zet de quiz klaar, kijkt hem na, sluit een valsspeler uit en stuurt de kaartjes; de winnaar vult het kaartje in; een ander mag de kaartjes niet zien.
-- **`quizprijs.mjs` is de winnaar:** het kaartje invullen en versturen, te laat zijn, het opnieuw mogen invullen, en de echte bioscoopkaartjes bekijken, ook zonder internet.
+- **`quizprijs.mjs` is de winnaar:** het kaartje invullen en versturen (ook met een dubbele tik, en als je teruggaat terwijl het versturen loopt), te laat zijn, het opnieuw mogen invullen, en de echte bioscoopkaartjes bekijken: ook zonder internet, als er andere komen, en als er een ander scherm overheen gaat of je in een ander tabblad uitlogt.
 - **`quizbeheer.mjs` is het beheer op elk moment van de week,** op een telefoon, tablet en laptop. De server is hier nagebootst (`test/hulp/nepquizbeheer.js`), zodat elke stand in een tel klaarstaat: een week zonder vragen, een verzette quiz, een winnaar die niet reageert.
 - **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
 - **`quizbeheer-gelijk.mjs` vergelijkt de nagebootste server van het beheer met de echte database:** een half jaar aan quizweken met steeds iets willekeurigs, en elk antwoord moet gelijk zijn. Doe hem als je `test/hulp/nepquizbeheer.js` of een functie van het beheer verandert, want anders testen de proeven van het beheer iets dat niet bestaat.

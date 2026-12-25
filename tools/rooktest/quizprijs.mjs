@@ -90,21 +90,24 @@ try {
   klopt('de berichten', await A.ev(`return ${KAART}.map(k=>k.querySelector('.gbub').textContent).pop()`), 'Hier zijn je kaartjes. Veel plezier bij de film!');
   klopt('de tijd van dit bericht kan ook met het toetsenbord, en je blijft op die knop staan', await A.ev(`const knop=()=>[...document.querySelectorAll('.gbkaart .gbtik')].pop();knop().focus();knop().click();await w(250);const uit=[knop().getAttribute('aria-expanded'),document.activeElement===knop(),!!$('.gb.vol .bonder')];knop().click();await w(250);return uit`), ['true', true, true]);
   const kop = () => A.ev(`return $('.qpz h1').textContent`), beeld = (n = 2) => `document.querySelectorAll('.qpzvak img').length===${n}&&[...document.querySelectorAll('.qpzvak img')].every(i=>i.complete&&i.naturalWidth===1170)`;
-  const adresNu = () => A.ev(`return $('.qpzvak img').src`), over = adres => A.ev(`return [!!$('.qpz'),await fetch('${adres}').then(()=>'er nog',()=>'weg')]`);
+  const adresNu = () => A.ev(`return $('.qpzvak img').src`), over = adres => A.ev(`return [!!$('.qpz'),await new Promise(r=>{const i=new Image();i.onload=()=>r('er nog');i.onerror=()=>r('weg');i.src='${adres}'}),__aan]`);   // fetch mag hier niet (CSP): dan leek het altijd weg
+  await A.ev(`window.__aan=0;Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{__aan++;return Object.assign(new EventTarget(),{release:async()=>{__aan--}})}}})`);   // houdt iemand het scherm aan?
   await A.net(false); await tik('[data-qp-bekijk]'); await wacht('Opnieuw', `document.querySelector('.qpz [data-act="qpBladWeer"]')`); klopt('nog nooit geopend, en geen internet', await A.ev(`return $('.qpzmis p').textContent`), 'Geen internet.');
   await A.net(true); await tik('.qpz [data-act="qpBladWeer"]'); await wacht('twee kaartjes', beeld()); await plaat('9-kaartjes'); klopt('de kop', await kop(), 'Kaartje 1 van 2');
   await veeg([{ x: 330, y: 500 }], [{ x: 60, y: 500 }]); await sleep(700); klopt('na vegen', await kop(), 'Kaartje 2 van 2');
   const maat = `return Math.round(document.querySelectorAll('.qpzvak img')[1].getBoundingClientRect().width)`, was = await A.ev(maat); await veeg([{ x: 150, y: 420 }, { x: 240, y: 420 }], [{ x: 60, y: 420 }, { x: 330, y: 420 }]); await sleep(200); await plaat('10-ingezoomd');
-  klopt('ingezoomd met twee vingers', await A.ev(maat) > was * 2.5, true); let adres = await adresNu(); await tik('.qpz [data-act="qpSluit"]'); await sleep(200);
-  klopt('dicht, en het adres is weg', [...await over(adres), await A.ev(`return document.activeElement?.dataset.qpBekijk!=null`)], [false, 'weg', true]);
-  await A.net(false); await tik('[data-qp-bekijk]'); await wacht('zonder internet', beeld()); klopt('zonder internet ook', await kop(), 'Kaartje 1 van 2'); await A.net(true); await tik('.qpz [data-act="qpSluit"]');
+  klopt('ingezoomd met twee vingers', await A.ev(maat) > was * 2.5, true); let adres = await adresNu(); klopt('open, en het scherm blijft aan', await over(adres), [true, 'er nog', 1]); await tik('.qpz [data-act="qpSluit"]'); await sleep(200);
+  klopt('dicht, en het adres is weg', [...await over(adres), await A.ev(`return document.activeElement?.dataset.qpBekijk!=null`)], [false, 'weg', 0, true]);
+  await A.net(false); await tik('[data-qp-bekijk]'); await wacht('zonder internet', beeld()); klopt('zonder internet ook', await kop(), 'Kaartje 1 van 2'); await A.net(true);
+  const alleenDeLaag = `return [!!$('.qpz'),!!$('#ch-berichten')]`; await A.ev(`history.back()`); await sleep(500); klopt('de terugknop van de browser sluit alleen de kaartjes', await A.ev(alleenDeLaag), [false, true]);
+  await tik('[data-qp-bekijk]'); await wacht('nog eens open', beeld()); for (const type of ['keyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); klopt('Escape ook', await A.ev(alleenDeLaag), [false, true]);
 
   // ---- toch een ander kaartje, en dan gaat het scherm op andere manieren dicht ----
   await base.roep(BAAS.id, 'quiz_stuur', { prijs, tekst: 'Dit is een beter kaartje.', beelden: beelden.slice(2) }); await terug(); await wacht('het nieuwe bericht', `${KAART}.length===3`); klopt('alleen onder het nieuwste bericht een knop', await A.ev(`return ${KAART}.map(k=>!!k.querySelector('[data-qp-bekijk]'))`), [false, false, true]);
   await tik('[data-qp-bekijk]'); await wacht('één kaartje', beeld(1)); klopt('het nieuwe kaartje', [await kop(), base.log.filter(l => l.pad.includes('kaartjes/')).at(-1)?.pad.split('/').pop()], ['Je kaartjes', '3.png']);
-  adres = await adresNu(); await A.ev(`(await import('/src/core/sheets.js')).show({k:'settings'});await w(300)`); klopt('er komt een ander scherm', await over(adres), [false, 'weg']);
+  adres = await adresNu(); await A.ev(`(await import('/src/core/sheets.js')).show({k:'settings'});await w(300)`); klopt('er komt een ander scherm', await over(adres), [false, 'weg', 0]);
   await A.ev(`(await import('/src/core/sheets.js')).back();await w(700)`); await tik('[data-qp-bekijk]'); await wacht('weer open', beeld(1)); adres = await adresNu();
-  const B = await o.nog('tabblad B'); await B.uitloggen(); await wacht('de poort', `!document.querySelector('#poort').hidden`); klopt('uitgelogd in een ander tabblad', await over(adres), [false, 'weg']);
+  const B = await o.nog('tabblad B'); await B.uitloggen(); await wacht('de poort', `!document.querySelector('#poort').hidden`); klopt('uitgelogd in een ander tabblad', await over(adres), [false, 'weg', 0]);
 
   klopt('geen fouten in de browser', [...new Set(A.fouten)].filter(f => !/preload|Failed to load resource|ERR_INTERNET|WebSocket/.test(f)), []); klopt('geen fouten in de database', [...new Set(base.fouten)], []);
 } catch (e) { console.log('MIS ' + (e.stack || e) + '\nDatabase: ' + (base.fouten.join('\n') || 'geen fouten') + '\nLaatste verzoeken: ' + base.log.slice(-12).map(l => l.pad + ' ' + l.status).join(', ')); mis.push(String(e.message)) }

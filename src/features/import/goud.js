@@ -18,13 +18,16 @@ function genoegFilms() { let n = 0; for (const d of store.films.cache.values()) 
 /** Heb je een gouden stoel? Dezelfde regel als op de server: genoeg films in één import, en ze staan ook echt in je account. */
 export const heeftGoud = () => onthouden() >= GOUD_MIN && genoegFilms();
 
+/** Zijn er groepen om die stoel in te zien? Zo niet, dan zwijgen we erover. De server bewaart hem wel. */
+const metGroepen = () => flags.vriendenDemo || (flags.vrienden && flags.chat && flags.groepen);
+
 /** Wat we vóór het importeren over de stoel zeggen: 'vooraf' (wat je ervoor krijgt), 'eerder' (ook dat je een oud bestand nog eens kunt inlezen) of ''.
  *  Eerder: je hebt al genoeg films, dus misschien importeerde je ze voordat de app het aantal onthield. */
-export const goudVooraf = () => (!flags.goud || onthouden() >= GOUD_MIN ? '' : genoegFilms() ? 'eerder' : 'vooraf');
+export const goudVooraf = () => (!flags.goud || !metGroepen() || onthouden() >= GOUD_MIN ? '' : genoegFilms() ? 'eerder' : 'vooraf');
 
 /** Na een geslaagde import. n = zoveel herkende films stonden er in het bestand, ook die er al waren. Het hoogste aantal blijft staan. Een getal onder
  *  de grens onthouden we niet: het levert niets op, en een toestel dat je vorige import nog niet kent, zou er je stoel mee kunnen weghalen.
- *  → wat we erover zeggen: 'gelukt', 'te-weinig' of '' (vlag uit, geen geziene films, niet bewaard, of je had de stoel al) */
+ *  → wat we erover zeggen: 'gelukt', 'te-weinig' of '' (vlag uit, geen groepen, geen geziene films, niet bewaard, of je had de stoel al) */
 export async function onthoudImport(n) {
   if (!flags.goud) return '';
   if (n >= GOUD_MIN) {
@@ -34,6 +37,7 @@ export async function onthoudImport(n) {
     // weinig. Dus zodra alles verstuurd is nog een keer. Niet als er intussen iets anders staat: dan is er iemand anders ingelogd, of is alles gewist.
     store.syncNu().then(() => onthouden() === meest && onthoud(meest)).catch(() => {});
   }
+  if (!metGroepen()) return '';
   if (onthouden() >= GOUD_MIN) return n >= GOUD_MIN ? 'gelukt' : '';
   return n > 0 && n < GOUD_MIN ? 'te-weinig' : '';
 }
