@@ -3,7 +3,7 @@ import { mem } from './hulp/browser.js';
 import { test, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { flags } from '../src/flags.js';
-Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {}, matchMedia: q => ({ matches: /reduced-motion/.test(q) }) });   // zonder beweging: een venster is meteen dicht
 const { S, render } = await import('../src/core/shell.js');
 const { closeSheet, show, topS } = await import('../src/core/sheets.js');
 await import('../src/features/quiz/index.js');
@@ -28,10 +28,11 @@ async function metServer(tijd, proef) {
   const eerst = { ...flags }, roep = [], stil = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)) }, START = Date.parse('2027-01-13T19:00:00Z'), op = min => new Date(START + min * 60_000).toISOString();
   const stand = () => ({ nu: new Date().toISOString(), aan: true, max: 250, minimum: 5, films_nodig: 50, mij: { profiel: true, gezien: 312, akkoord: true }, volgende: [], prijs: null, quiz: { id: 'q0', maandag: '2027-01-11', genre: 'horror', open_op: op(-4740), dicht_op: op(-4081), films_op: op(-3360),
     start_op: op(0), uitslag_op: op(960), sluit_op: op(1679), bezet: 143, meedoen: true, punten: Date.now() >= START + 225_000 ? { punten: 1486, goed: 12, van: 15 } : null } });
+  await new Promise(r => setTimeout(r, 5));   // het venster van de vorige test is dan helemaal dicht: anders maakte dat straks het scherm van deze leeg
   Object.assign(flags, { vrienden: true, chat: true, groepen: true, quiz: true, vriendenDemo: false, quizDemo: false }); mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
   mock.timers.enable({ apis: ['Date', 'setTimeout'], now: tijd(START) }); mock.method(Math, 'random', () => 0.5);
   zetClientVoorTest({ rpc: async naam => { if (naam === 'quiz_stand') roep.push(Date.now() - START); await new Promise(r => setTimeout(r, 100)); return naam === 'quiz_stand' ? { data: stand(), error: null } : { data: null, error: { message: 'x' } } }, channel: () => ({ on() { return this }, subscribe() { return this } }), removeChannel() {} });
-  const tik = async ms => { for (let over = ms; over > 0; over -= 50) { mock.timers.tick(Math.min(50, over)); await stil() } };
+  const tik = async (ms, stap = 50) => { for (let over = ms; over > 0; over -= stap) { mock.timers.tick(Math.min(stap, over)); await stil() } };
   try { E.vergeet(); assert.equal(bron(), E); await proef({ roep, tik }) } finally {
     closeSheet(); S.tab = 'zoek'; await tik(1100);   // niemand kijkt meer: de klok van leven.js stopt vanzelf
     E.vergeet(); mock.timers.reset(); mock.restoreAll(); mem.delete('kb-account'); Object.assign(flags, eerst);   // de nagemaakte server blijft staan: zonder zou de app de echte opzoeken
@@ -39,7 +40,7 @@ async function metServer(tijd, proef) {
 }
 test('open je Vrienden, dan halen we de stand vast op: op Groepen staat de kaart er dan meteen', () => metServer(start => start - 3600e3, async ({ roep, tik }) => {
   S.tab = 'zoek'; render(false); await tik(300); assert.equal(roep.length, 0, 'wie niet naar Vrienden gaat, vraagt niets');
-  S.tab = 'sociaal'; S.soc = 'act'; render(false); render(false); await tik(300); assert.equal(roep.length, 1); await tik(120e3); render(false); await tik(300); assert.equal(roep.length, 1, 'bijhouden doen we pas als je kijkt');
+  S.tab = 'sociaal'; S.soc = 'act'; render(false); render(false); await tik(300); assert.equal(roep.length, 1); await tik(120e3, 5000); render(false); await tik(300); assert.equal(roep.length, 1, 'bijhouden doen we pas als je kijkt');
   S.soc = 'groepen'; assert.match(quizKaart(), /Filmquiz: horror.*Je doet mee/s, 'de eerste keer tekenen al goed');
 }));
 test('op de laatste tel tekent de pagina meteen, maar ophalen doet elk toestel op zijn eigen moment', () => metServer(start => start + 225_000 - 5000, async ({ roep, tik }) => {
