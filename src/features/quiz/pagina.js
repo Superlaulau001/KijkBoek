@@ -84,10 +84,12 @@ export function uitslagVan(q) {
  *  anders lijkt het alsof de quiz deze woensdag is. voluit is de dag zonder afkorting, voor wie luistert. */
 export function weekLijst(q, nu) {
   const ver = [q.openOp, q.filmsOp, q.startOp, q.uitslagOp].some(ms => /\d/.test(dagTekst(ms, nu))), kort = ms => fmtDatum(ms, { weekday: 'short', day: 'numeric', month: 'short' });
-  const rij = (wat, van, tot) => {
-    const voluit = hoofd(dagTekst(van, nu)); return { wat, dag: ver ? hoofd(kort(van)) : voluit, voluit, klok: fmtKlok(van), geweest: nu >= tot, nu: nu >= van && nu < tot };
+  const rij = (wat, van, tot, toon = van) => {
+    const voluit = hoofd(dagTekst(toon, nu)); return { wat, dag: ver ? hoofd(kort(toon)) : voluit, voluit, klok: fmtKlok(van), geweest: nu >= tot, nu: nu >= van && nu < tot };
   };
-  const eerst = rij(tk('week.opgeven'), q.openOp, q.dichtOp); if (eerst.nu) eerst.klok = tk('week.tot', { k: fmtKlok(q.dichtOp) });
+  // zolang je je kunt opgeven, staat er tot wanneer. Dat kan een andere dag zijn: in een ander land, of als de beheerder het langer openlaat
+  const open = nu >= q.openOp && nu < q.dichtOp, sluitDag = Math.max(nu, new Date(q.dichtOp).setHours(0, 0, 0, 0));
+  const eerst = rij(tk('week.opgeven'), q.openOp, q.dichtOp, open ? sluitDag : q.openOp); if (open) eerst.klok = tk('week.tot', { k: fmtKlok(q.dichtOp) });
   const minuten = Math.ceil(aantalVan(q) * STAP / 60_000);
   return [eerst, rij(tk('week.films'), q.filmsOp, q.filmsOp + 1), rij(tk('week.quiz', { n: minuten }), q.startOp, eindVan(q)), rij(tk('week.top5'), q.uitslagOp, q.sluitOp)];
 }

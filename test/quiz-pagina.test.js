@@ -31,6 +31,12 @@ test('zondag, opgeven kan', () => {
   const weinig = kijk({ quiz: quiz({ bezet: 3 }) }, op(10, 13, 5)).p.stand; assert.deepEqual(weinig.onder, ['Opgeven kan tot vanavond 23.59.', 'Nog 2 aanmeldingen nodig, anders gaat de quiz niet door.'], 'onder de knop: komt er iemand bij, dan schuift die niet op');
 });
 
+test('blijft het opgeven langer open, dan staat bij \'tot\' de dag dat het sluit', () => {
+  const rij = (nu, extra) => { const { p } = kijk({ quiz: quiz({ dichtOp: op(11, 20), ...extra }) }, nu), r = p.week[0]; return [r.dag, r.voluit, r.klok, r.nu] };
+  assert.deepEqual([rij(op(10, 22)), rij(op(11, 9)), rij(op(11, 19)), rij(op(11, 21), MEE)],
+    [['Morgen', 'Morgen', 'tot 20.00', true], ['Vandaag', 'Vandaag', 'tot 20.00', true], ['Vanavond', 'Vanavond', 'tot 20.00', true], ['Zondag', 'Zondag', '13.00', false]]);
+});
+
 test('een week zonder kaartjes: een proefronde, en dat staat er', () => {
   const { p, k } = kijk({ quiz: quiz({ kaartjes: false }) }, op(10, 13, 5));
   assert.deepEqual([p.win, k.kop, labels(p.stand)], ['Dit is een proefronde: er valt deze week niets te winnen.', 'Proefronde, zonder prijs', ['Doe mee*']]);
