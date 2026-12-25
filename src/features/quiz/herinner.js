@@ -4,6 +4,7 @@
 import { fmtKlok, t } from '../../core/i18n/index.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { getSetting, setSetting } from '../../core/settings.js';
+import { inNederland, plusDagen, tijdstip } from '../../core/nederland.js';
 import { weekNr } from '../../core/tijd.js';
 import { VAN, wekker } from '../../core/wekker.js';
 import { bron, quizAan } from './bron.js';
@@ -16,14 +17,8 @@ export const VERS = 6 * 60 * MIN;
 /** De soort is het laatste cijfer van het nummer van een melding: zo vervangt opnieuw klaarzetten de vorige, en staat er nooit een dubbel. */
 const SOORT = { morgenOpen: 1, bijnaOpen: 2, morgenQuiz: 3, bijnaQuiz: 4, uitslag: 5 };
 
-const NL = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Amsterdam', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
-/** Hoeveel ms de klok in Nederland voorloopt op UTC. */
-function voorsprong(ms) {
-  const p = {}; for (const { type, value } of NL.formatToParts(ms)) p[type] = +value;
-  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / MIN) * MIN;
-}
 /** Een dag eerder, op dezelfde kloktijd in Nederland. In het weekend dat de klok verzet wordt, is dat geen 24 uur. */
-export const dagEerder = ms => ms - DAG + voorsprong(ms) - voorsprong(ms - DAG);
+export const dagEerder = ms => { const { dag, tijd } = inNederland(ms); return tijdstip(plusDagen(dag, -1), tijd) };
 
 const melding = (q, soort, op, k) => ({ id: VAN + weekNr(Date.parse(q.maandag) + DAG / 2) * 10 + SOORT[soort], op, titel: quizNaam(q.genre), tekst: t('quiz.melding.' + soort, { k: fmtKlok(k) }), naar: 'quiz' });
 
