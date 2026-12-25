@@ -1,7 +1,7 @@
 // Wat je op het kaartje invult, tot je het verstuurt, en hoe het met versturen staat. Per gesprek en alleen in het geheugen: sluit je het venster, dan staat
 // het er nog. Bij uitloggen is het weg. De velden heten hetzelfde als die van de prijs, dus het kaartje in het gesprek tekent ze allebei.
 import { isOnline } from '../../core/levensloop.js';
-import { bron } from '../quiz/bron.js';
+import { prijsBron as bron } from '../quiz/bron.js';
 import { KLAAR } from './fouten.js';
 import { houdBij, naVersturen, perAccount } from './logic.js';
 

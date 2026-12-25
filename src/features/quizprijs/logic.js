@@ -1,12 +1,12 @@
 // De twee kaartjes van wie de filmquiz won, bij het gesprek met Fillem: hoe het ervoor staat, en op tijd opnieuw vragen. De gegevens zelf staan in
-// quiz/bron.js (echt of het voorbeeld). Alles alleen in het geheugen en per account.
+// quiz/bron.js (echt of het voorbeeld) en blijven er ook als de quiz zelf uit staat. Alles alleen in het geheugen en per account.
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { titelVan } from '../../core/films.js';
 import { fmtDatum } from '../../core/i18n/index.js';
 import { refreshSheet, topS } from '../../core/sheets.js';
 import { want } from '../../core/tmdb/meta.js';
 import { zodraLos } from '../../core/vinger.js';
-import { bron } from '../quiz/bron.js';
+import { prijsBron as bron } from '../quiz/bron.js';
 import { bron as vrienden } from '../vrienden/bron.js';
 
 /** Zo lang geldt wat we ophaalden (ms), en zo lang wachten we na een fout. Kwam er intussen een bericht van Fillem bij, dan vragen we het meteen opnieuw. */

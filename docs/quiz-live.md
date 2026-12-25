@@ -109,7 +109,7 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
 
 | Wat | Waarom |
 | --- | --- |
-| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop |
+| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop. Zet hun vlaggen aan met in `waarde` minstens versie 13.35: daarin zit de quiz. Een oudere app kent de quizgroep niet en noemt iedereen daarin 'Verwijderd account'. |
 | Een antwoord van de Kansspelautoriteit | De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md) |
 | De datum en het adres zijn ingevuld in `public/spelregels.html` | Er staan nu gele invulplekken. Ze horen er vóór de eerste speler in. |
 | Het privacybeleid is nagelezen | Er staan nieuwe gegevens in: wie er meedoet, antwoorden, punten en het gesprek met Fillem |
@@ -136,7 +136,7 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
    ```
 
 3. De Security Advisor. Tests draaien we hier niet.
-4. 🔒 De vlaggen, een voor een, met in `waarde` de versie van de app waarin de quiz af is. Zo gaat hij niet aan in een oudere app. Eerst `goud`, dan `quizBeheer`. `quiz` pas als er een week klaarstaat.
+4. 🔒 De vlaggen, een voor een, met in `waarde` de versie van de app waarin de quiz af is (13.35 of hoger). Zo gaat hij niet aan in een oudere app. Eerst `goud`, dan `quizBeheer`. `quiz` pas als er een week klaarstaat.
 
 Tot hier merkt niemand iets: zonder `quiz_zet_aan` komt er geen week.
 
@@ -173,4 +173,4 @@ Bijna alles doe je in de app: Instellingen → Filmquiz. Staat er iets anders, d
 | De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
 | De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
 | Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
-| De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. |
+| De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. Wie al won, houdt zijn kaartje en zijn bioscoopkaartjes. |

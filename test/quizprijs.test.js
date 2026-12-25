@@ -107,6 +107,13 @@ test('elke stand van het kaartje: laden, invullen, ingevuld, gestuurd en voorbij
   assert.match(kaal(await zie({ ...ingevuld(), stand: 'voorbij' })), /Lux, Nijmegen .*Dit kaartje geldt niet meer\.$/, 'doorgegeven terwijl de tijd nog niet om was');
   assert.match(kaal(await zie({ ...ingevuld(), stand: 'voorbij', ingevuld_op: '2027-01-12T10:00:00Z', tot: '2027-01-13T22:59:00Z' })), /Dit kaartje geldt niet meer\.$/, 'op tijd ingevuld, en daarna uitgesloten');
 });
+test('de quiz gaat met de noodrem uit: wie al won houdt zijn kaartjes, en alleen de knop naar de top 5 is weg', async t => {
+  echteServer(t); assert.match(kaartHtml({ id: 'u1', kaart: 'uitslag' }, G), /data-act="quiz"/); flags.quiz = false;
+  const u = kaartHtml({ id: 'u1', kaart: 'uitslag' }, G); assert.match(kaal(u), /uitslag/i); assert.doesNotMatch(u, /<button/, 'de quizpagina is er dan niet');
+  echt(); await stil(); assert.match(kaal(echt()), /Vul in Kan tot en met donderdag 21 januari$/); C.zetIn(G, { filmId: EEN, film2Id: null, bioscoop: 'Lux', dag: '2027-01-23', dagdeel: 'avond' });
+  assert.equal((await C.verstuur(G)).ok, true); assert.match(kaal(echt()), /We kopen je kaartjes/); rij = gestuurd(); nepPlaatjes(t);
+  await stuurt('kaartjes'); assert.equal((await P.haalPaden(G, true)).paden.length, 2); const k = kaartHtml(berichtMet('kaartjes'), G); assert.match(k, /data-qp-bekijk/); assert.doesNotMatch(kaal(k), /niet meer/);
+});
 test('laden lukt niet: dan staat er Opnieuw, en die tik vraagt het één keer', async t => {
   echteServer(t); fout = 'stuk'; echt(); await stil(); let h = echt(); assert.match(h, new RegExp(`data-qp-opnieuw="${G}"`)); assert.match(kaal(h), /Opnieuw Laden is niet gelukt\.$/);
   for (let i = 0; i < 5; i++) { echt(); await stil() } assert.equal(roep.length, 1, 'vaak tekenen vraagt het niet steeds opnieuw');

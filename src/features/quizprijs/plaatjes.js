@@ -1,7 +1,7 @@
 // De afbeeldingen van de echte bioscoopkaartjes: ophalen, en een adres maken om ze te tonen (blob:…). Zo'n adres houdt de afbeelding vast tot je het
 // intrekt, dus dat doet elk scherm bij het sluiten (ruimOp). De afbeelding zelf blijft in het geheugen zolang de app openstaat: bij de deur van een bioscoop
 // is het bereik vaak slecht. Op het toestel bewaren we ze niet; dat kan iemand zelf, met de knop om te bewaren.
-import { bron } from '../quiz/bron.js';
+import { prijsBron as bron } from '../quiz/bron.js';
 import { perAccount, prijsBij } from './logic.js';
 
 const gehaald = perAccount(() => new Map());   // sleutel → belofte van {blob} of {fout}; wat mislukte, gaat er weer uit
