@@ -28,7 +28,7 @@ for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
 }
 const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META } = await import('../../src/core/tmdb/meta.js');
 const { dispatch, handle } = await import('../../src/core/actions.js'), { show, topS } = await import('../../src/core/sheets.js');
-await import('../../src/features/quizbeheer/index.js');
+await import('../../src/features/quizbeheer/alles.js');
 export const L = await import('../../src/features/quizbeheer/logic.js'), V = await import('../../src/features/quizbeheer/vragen.js');
 export const F = await import('../../src/features/quizbeheer/films.js');
 export const { vergeetBeheer: vergeetWie } = await import('../../src/features/beheer/logic.js');
