@@ -16,6 +16,7 @@
   "telaat": "Time's up.",
   "vervallen": "This ticket is no longer valid.",
   "bekijk": "View your tickets",
+  "bewaarOok": "Save them too, in case there's no signal.",
   "opnieuw": "Try again",
   "laadfout": { "offline": "No internet.", "anders": "Loading didn't work.", "weg": "The tickets are no longer there." },
   "titel": "Your ticket",
