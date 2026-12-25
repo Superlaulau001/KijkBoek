@@ -1,9 +1,9 @@
-// Het quizbeheer: vragen die nog niet op de server staan. Ze blijven op dit toestel, gaan vanzelf mee zodra het kan, en zolang zeggen de schermen dat eerlijk.
-// Tegen een nagebootste server.
+// Het quizbeheer: vragen en films die nog niet op de server staan. Ze blijven op dit toestel, gaan vanzelf mee zodra het kan, en zolang zeggen de schermen dat
+// eerlijk. Tegen een nagebootste server.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, V, back, begin, dispatch, herstart, houdVast, internet, klokOp, loop, melding, open, openWeek, rust, schoon, setSetting, staat, staatNiet, tekst,
+  F, L, V, back, begin, dispatch, el, herstart, houdVast, internet, klokOp, loop, melding, open, openWeek, rust, schoon, setSetting, staat, staatNiet, tekst,
   tikOp, topS, typ, vijftien, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
@@ -108,4 +108,34 @@ test('ook bij de andere weken staat alleen Klaar als het klaar is', async () => 
   const rij = async zin => { await open('quizBeheer'); staat('Komedie woensdag 27 januari ' + zin) };
   await zetNeer(undefined, later.id); await rij('Klaar Quiz aan'); await zetA([2], LANG, later.id); await rij('Vraag 2 klopt nog niet');
   storing(); await zetA([2], 'kort', later.id); await rij('Nog niet bewaard'); weerGoed(); await terug(); await rij('Klaar Quiz aan');
+  storing(); F.wissel(later.id, 106, () => {}); await rust(200); await rij('Nog niet bewaard');
+});
+
+// ---------- films ----------
+const films = () => F.filmsVan(w.id), stand = () => tekst(el('#qb-filmstand').innerHTML), wacht = () => mem.has('kb-quizfilms');
+test('films kiezen op een scherm dat achterloopt: wat je op een ander toestel koos, blijft', async () => {
+  await zet('2027-01-17', '18:00', { films: [101, 102], vragen: [] }); await open('qbFilms', { id: w.id });
+  const kies = async (daar, id) => { w.films = daar; await tikOp('qbFilm', id); await rust(200); assert.deepEqual(films(), w.films); return w.films };
+  assert.deepEqual(await kies([102, 103, 104, 105, 106], 107), [102, 103, 104, 105, 106, 107]);
+  assert.deepEqual(await kies([102, 103, 107, 108], 103), [102, 107, 108], 'wat je hier weghaalt, gaat daar ook weg');
+});
+
+test('worden het er samen meer dan acht, dan gaat er niets weg en staat er dat het vol is', async () => {
+  await zet('2027-01-17', '18:00', { films: [], vragen: [] }); await open('qbFilms', { id: w.id }); w.films = [101, 102, 103, 104, 105, 106, 107];
+  zonderMelding(); tikOp('qbFilm', 201); tikOp('qbFilm', 202); await rust(400);
+  assert.deepEqual([w.films, films(), wacht()], [[101, 102, 103, 104, 105, 106, 107, 201], w.films, false]);
+  assert.match(stand(), /Acht is het maximum\. Haal er eerst een weg\./); assert.match(melding(), /Acht is het maximum/, 'ook als je de regel niet ziet');
+});
+
+test('films kiezen zonder internet: na een herstart zijn ze er nog, en gaan ze vanzelf mee', async () => {
+  await zet('2027-01-17', '18:00', { films: [101], vragen: [] }); await open('qbFilms', { id: w.id }); storing(); await internet(false);
+  for (const id of [101, 102, 103, 104, 105, 106]) await tikOp('qbFilm', id); await rust(200);
+  assert.match(stand(), /Je hebt geen internet/); assert.deepEqual(films(), [102, 103, 104, 105, 106]);
+  await open('quizBeheer'); staat('Films 5 alleen op dit toestel, vóór morgen 12.00 1 van minstens 5'); await herstart(); weerGoed();
+  w.films = [101, 107]; await internet(true); await rust(400); assert.deepEqual([w.films, wacht()], [[107, 102, 103, 104, 105, 106], false]);
+});
+
+test('films voor een quiz die intussen begonnen is, blijven niet wachten', async () => {
+  await zet('2027-01-20', '19:59', { films: [101, 102, 103, 104, 105] }); storing(); F.wissel(w.id, 106, () => {}); await rust(200); assert.ok(wacht());
+  await herstart(); weerGoed(); klokOp('2027-01-20', '20:01'); await terug(); assert.deepEqual([w.films.length, wacht()], [5, false]);
 });

@@ -22,7 +22,7 @@ import { filmsAlsnog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen
 import { zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
-import { herteken, isTop, kopieer, teken } from './doen.js';
+import { herteken, hier, isTop, kopieer, teken } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
@@ -56,7 +56,12 @@ const tekenFilms = () => { if (isTop('qbFilms')) zetFilms(topS()) };
 /** Voor wat vanzelf binnenkomt: pas als je niets indrukt, anders telt de tik op het volgende kruisje niet. Wat je zelf aantikt tekent qbFilm meteen. */
 const filmsKlaar = () => zodraLos(tekenFilms);
 /** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
-function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id) } }
+function naFilms(id) {
+  return r => {
+    if (!r) return filmsKlaar(); const d = topS(); if (r.vol && isTop('qbFilms') && d.id === id) d.vol = true;
+    bijgewerkt(); if (r.vol && hier()) zegOok(tk('films.vol')); if (r.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id);
+  };
+}
 /** De regel onder de vakken zegt wat er is, maar tussen de films onderaan zie je die niet: dan komt het als melding. */
 const zegOok = tekst => { if (buitenBeeld('#qb-filmstand')) toast(tekst) };
 const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };

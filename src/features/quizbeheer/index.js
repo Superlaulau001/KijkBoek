@@ -1,7 +1,7 @@
 // Feature quizbeheer (flags.quizBeheer): Laurens zet hier elke week de filmquiz klaar, kijkt hem na en stuurt de kaartjes. Alleen voor een beheerder; de
 // server controleert dat bij elk verzoek zelf. Hoe de quiz in elkaar zit: docs/ontwerp/quiz/techniek.md. Vragen laten maken: docs/quizvragen-maken.md.
 // Het is veel code, en bijna niemand heeft hem nodig. Daarom staat hier alleen het begin: de rest (alles.js) komt erbij als een beheerder Instellingen opent,
-// of als hier nog vragen staan die naar de server moeten (toestel.js).
+// of als hier nog vragen of films staan die naar de server moeten (toestel.js).
 import { flags } from '../../flags.js';
 import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { opRustigMoment } from '../../core/rust.js';

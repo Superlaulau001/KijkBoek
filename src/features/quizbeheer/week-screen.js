@@ -14,6 +14,7 @@ import {
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { alleenHier } from './vragen.js';
+import { filmsHier } from './films.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
 import { foutTekst, genreKop, hierBij, hierTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
@@ -48,8 +49,8 @@ export function klaarzetRegels(q, minimum) {
     wat: tk('rij.' + wat), klaar, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
     bij: [hier, n < nodig ? bij(voor) : ''].filter(Boolean).join(', '), naar: attr(NAAR[wat], q.id)
   });
-  const genoeg = q.bezet >= minimum || t >= q.dichtOp, hier = alleenHier(q.id), vragen = vragenKlaar(q, t, heel);
-  return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen' })
+  const genoeg = q.bezet >= minimum || t >= q.dichtOp, films = filmsHier(q.id), hier = alleenHier(q.id), vragen = vragenKlaar(q, t, heel);
+  return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen', hier: films ? tk('rij.hier', { n: films }) : '' })
     + rij('vragen', vragen, { nodig: VRAGEN, voor: vragenTot(q, t, heel), mis: 'van', goed: 'van', hier: hierBij(hier), klaar: vragen >= VRAGEN && !hier })
     + regel({ wat: tk('rij.mensen'), klaar: genoeg || null, waarde: q.bezet, bij: mensenBij(q, minimum, t), naar: q.bezet ? attr('qb-spelers', q.id) : '' });
 }

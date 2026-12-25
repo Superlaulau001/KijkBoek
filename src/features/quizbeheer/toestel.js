@@ -1,10 +1,10 @@
-// Wat Laurens klaarzette en nog niet op de server staat: de vragen (vragen.js), per account en week. Het blijft op dit toestel tot het daar
+// Wat Laurens klaarzette en nog niet op de server staat: vragen (vragen.js) en films (films.js), per account en week. Het blijft op dit toestel tot het daar
 // is, ook als iOS de app afsluit. index.js laadt dit altijd mee: ook zonder de rest van het beheer moet de app weten of er nog iets wacht.
 import { cacheDel, cacheGet, cacheSet } from '../../core/cache.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { store } from '../../core/store/index.js';
 
-const LADE = { vragen: 'kb-quizvragen' }, LADES = Object.keys(LADE), BEWAAR = 60 * 864e5;
+const LADE = { vragen: 'kb-quizvragen', films: 'kb-quizfilms' }, LADES = Object.keys(LADE), BEWAAR = 60 * 864e5;
 const lees = lade => cacheGet(LADE[lade], {}), leg = (lade, m) => (Object.keys(m).length ? cacheSet(LADE[lade], m) : cacheDel(LADE[lade]));
 
 /** 'account:week'. Zonder week: waar alles van wie nu is ingelogd mee begint. */

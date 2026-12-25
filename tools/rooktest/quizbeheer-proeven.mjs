@@ -168,6 +168,13 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await o.A.ev(EERSTE + even(60) + EERSTE + even(600)); gelijk('twee eraf', o.wereld.makers.deze.films.length, 4); await kijk(o, 'films-te-weinig');
   });
 
+  proef('Films: op een ander toestel ook gekozen, en samen past het niet', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
+    const daar = ['Maanpost', 'Theepauze', 'Baan vier', 'Negen lepels', 'De kaasdief', 'Tante Tornado', 'De goudvis zwijgt'].map(filmNr);
+    const { A } = o, s = o.wereld.makers; await week(o); await films(o); s.deze.films = daar;
+    await A.ev(tik('.qbfilms button:not(.on)') + tik('.qbfilms button:not(.on)') + even(900)); await kijk(o, 'films-samen-vol');
+    gelijk('dat staat er', await A.ev(`return /Acht is|Eight is/.test($('#qb-filmstand').textContent)`), true);
+    gelijk('alles van het andere toestel staat er nog', [daar.every(id => s.deze.films.includes(id)), s.deze.films.length], [true, 8]);
+  });
   proef('Films: het zoeken gaat mis, en geen internet', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
     const { A } = o, FOUT = '#qb-keuze .poort-fout', vind = tel('.qbzoek button', '>0') + even(300), s = o.wereld.makers;
     s.deze.films = [filmNr('Kermis in maart'), 9999999]; await week(o);

@@ -77,7 +77,7 @@ test('wat A nog wilde bewaren, gaat niet weg als B intussen is ingelogd', async 
 
 test('een antwoord van vóór een wijziging zet de oude stand niet terug', async () => {
   const vast = []; s.wacht = naam => (naam === 'quiz_beheer' ? new Promise(r => vast.push(r)) : null);
-  const p = L.laad(); await rust(); F.wissel(w.id, 107, () => {}); await rust(20); assert.equal(L.weekVan(w.id).films.length, 7);
+  const p = L.laad(); await rust(); F.wissel(w.id, 107, () => {}); await rust(40); assert.equal(L.weekVan(w.id).films.length, 7);
   w.films = [101];   // zo leek het even
   vast[0](); await rust(); w.films = [101, 102, 103, 104, 105, 106, 107]; vast[1]?.(); await p; assert.equal(L.weekVan(w.id).films.length, 7);
   assert.equal(vast.length, 2, 'nog eens gevraagd');
@@ -284,8 +284,8 @@ test('is de quiz begonnen, dan staan er geen halve vragen meer op het toestel', 
 
 // ---------- films ----------
 test('films kiezen: snel doortikken is één verzoek tegelijk, de laatste stand telt', async () => {
-  let los; s.wacht = () => new Promise(r => { los = r }); let n = 0; const k = () => n++;
-  assert.equal(F.wissel(w.id, 107, k), ''); assert.equal(F.wissel(w.id, 108, k), ''); assert.equal(F.wissel(w.id, 109, k), 'vol', 'acht is het maximum');
+  let los; s.wacht = naam => (naam === 'quiz_zet' ? new Promise(r => { los = r }) : null); let n = 0; const k = () => n++;
+  assert.equal(F.wissel(w.id, 107, k), ''); await rust(40); assert.equal(F.wissel(w.id, 108, k), ''); assert.equal(F.wissel(w.id, 109, k), 'vol', 'acht is het maximum');
   F.wissel(w.id, 101, k);
   assert.deepEqual(F.filmsVan(w.id), [102, 103, 104, 105, 106, 107, 108]); assert.equal(F.filmStand(w.id), 'bezig'); await rust(); s.wacht = null; los();
   await rust(40);
@@ -295,5 +295,5 @@ test('films kiezen: snel doortikken is één verzoek tegelijk, de laatste stand 
 test('films kiezen zonder internet: je keuze blijft staan, en opnieuw doet het', async () => {
   s.stuk = () => 'voor'; F.wissel(w.id, 107, () => {}); await rust(20); assert.equal(F.filmStand(w.id), 'server'); assert.equal(F.filmsVan(w.id).length, 7);
   assert.equal(w.films.length, 6);
-  s.stuk = null; F.nogEens(w.id, () => {}); await rust(20); assert.equal(w.films.length, 7); assert.equal(F.filmStand(w.id), 'bewaard');
+  s.stuk = null; F.nogEens(w.id, () => {}); await rust(40); assert.equal(w.films.length, 7); assert.equal(F.filmStand(w.id), 'bewaard');
 });

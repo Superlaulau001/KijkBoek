@@ -10,6 +10,7 @@ import { genreOver } from '../quiz/genres.js';
 import { huidigePrijs, weekVanNu } from './taken.js';
 import { heleWeek, isOud, laad, magHier, nu, stand, taken, weken } from './logic.js';
 import { alleenHier } from './vragen.js';
+import { filmsHier } from './films.js';
 import { datumTekst, wanneer } from './tijd.js';
 import { foutTekst, genreKop, kort, naamVan, standKop, taakKop, taakZin, tk, weekNaam } from './woorden.js';
 import { attr, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, uitklap } from './delen.js';
@@ -52,7 +53,9 @@ function bovenaan(q, eerste) {
 
 // ---------- de andere weken ----------
 const weekBij = q => datumTekst(q.startOp) + (q.kaartjes ? '' : ', ' + tk('zonder.lijst'));
-const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id), alleenHier(q.id)), naar: attr('qb-week', q.id) });
+/** Wat er van die week alleen op dit toestel staat: vragen, of films die niet te bewaren waren. */
+const hierVan = q => alleenHier(q.id) || (filmsHier(q.id) ? { wat: 'los' } : null);
+const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id), hierVan(q)), naar: attr('qb-week', q.id) });
 /** Dezelfde week als je er een wilt overslaan: een schakelaar per week. */
 const doorRij = q => `<label class="switch mini qbdoor"><span><b>${genreKop(q)}</b><small>${weekBij(q)}</small></span>
   <input type="checkbox" ${attr('qb-door', q.id)}${q.afgezegd ? '' : ' checked'}><span class="sw"></span></label>`;
