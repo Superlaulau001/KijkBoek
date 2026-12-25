@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { samenVan, cirkels, opLijn } from '../src/features/vrienden/samen-logic.js';
-import { regels, streepBij, gelezenBij } from '../src/features/chat/gesprek-logic.js';
+import { regels, streepBij, gelezenBij, roepnaam } from '../src/features/chat/gesprek-logic.js';
 import { filmsVan } from '../src/features/vrienden/demo/samen.js';
 
 const f = (id, r) => ({ id, r }), rond = x => Math.round(x * 10) / 10;
@@ -67,4 +67,9 @@ test('voorbeeldfilms: elke keer hetzelfde, geldige cijfers, en wat vaststaat gaa
   assert.deepEqual(een, filmsVan('demo-milan', docs, [900, 901, 902], doen, t0));
   assert.ok(een.ander.every(x => x.r >= 10 && x.r <= 100 && x.r % 2 === 0)); assert.equal(een.ander.find(x => x.id === 1).r, 88);
   assert.ok(een.kijklijst.includes(2) && !een.ander.some(x => x.id === 2)); assert.ok(een.ander.length > 30 && een.ander.length < 100);
+});
+
+test('hoe je iemand kort noemt: zijn eerste woord, behalve als dat in zijn eentje niets zegt', () => {
+  const kort = { 'Wouter de Vries-Haverkamp van Dam': 'Wouter', Evi: 'Evi', ' Jip  Smit ': 'Jip', 'De Filmkijker': 'De Filmkijker', 'The Dude abides': 'The Dude', 'van der Berg': 'van der Berg', 'J. Jansen': 'J. Jansen', 'A. de Vries': 'A. de Vries', 'Mr. Orange': 'Mr. Orange', '🎬 Tom Bakker': '🎬 Tom', De: 'De', '🎬 🍿': '🎬 🍿', '7 Samurai': '7 Samurai', '李 明': '李 明', '@milan': '@milan' };
+  for (const [naam, moet] of Object.entries(kort)) assert.equal(roepnaam(naam), moet, naam);
 });

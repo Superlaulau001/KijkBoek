@@ -12,7 +12,7 @@
   "klaar": "Bedankt voor je melding",
   "klaarUitleg": "De beheerder kijkt ernaar. Melden meer mensen hetzelfde, dan verdwijnt het meteen.",
   "al": "Je had dit al gemeld. De beheerder kijkt ernaar of deed dat al.",
-  "blokkeer": "@{naam} blokkeren",
+  "blokkeer": "{naam} blokkeren",
   "sluit": "Klaar",
   "verberg": "Verberg",
   "verbergLabel": "Deze review verbergen (alleen voor jou)",

@@ -44,11 +44,13 @@ proef('Het menu staat links en werkt ook met een film open', 'laptop', async ({ 
   await klik(A, '#tabs [data-tab="profiel"]'); await tot(A, 'profiel, film dicht', `return [$('#sheet').hidden,$('#v-profiel').hidden]`, [true, false]);
 });
 
-/** Een klik die naar een andere pagina van de website gaat, en wachten tot die er staat. */
+/** Wat er op een pagina hoort te staan. De zaal zet zijn menu en zijn knop pas neer als de pagina al 'complete' is, op een drukke computer een halve tel later. */
+const INHOUD = { '/bioscoopavond': `$('.tabs a[href="/zoeken"]')&&$('#b-neem,#b-midden button')` };
+/** Een klik die naar een andere pagina van de website gaat, en wachten tot die er staat (hooguit 10 s). */
 async function naarPagina(t, doe, pad) {
-  await doe();
-  for (let i = 0; i < 100; i++) { await sleep(50); try { if (await t.ev(`return !!window.__r&&document.readyState==='complete'&&location.pathname===${JSON.stringify(pad)}`)) return } catch (e) { /* hij wisselt net van pagina */ } }
-  throw new Error('kwam niet op ' + pad);
+  const erIs = `return !!(window.__r&&document.readyState==='complete'&&location.pathname===${JSON.stringify(pad)}&&(${INHOUD[pad] || true}))`; await doe();
+  for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev(erIs)) return } catch (e) { /* hij wisselt net van pagina */ } }
+  throw new Error('kwam niet op ' + pad + ', of er bleef iets weg');
 }
 proef("Fillem's Cinema staat onder Profiel, en het menu brengt je ook weer terug", 'laptop', async ({ A }) => {
   const knoppen = `return [...document.querySelectorAll('.tabs > :not(.merk)')].map(e=>e.getAttribute('aria-label'))`, plekken = `return [...document.querySelectorAll('.tabs > *')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join(' ')})`;

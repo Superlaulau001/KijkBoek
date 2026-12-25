@@ -24,7 +24,7 @@ registerAttrs({
   meld(b, e, soort) {
     if (!meldenAan()) return;
     const film = b.dataset.meldFilm;
-    show({ k: 'melden', soort, doel: b.dataset.meldDoel, wie: b.dataset.meldWie || null, filmId: film ? Number(film) : null });
+    show({ k: 'melden', soort, doel: b.dataset.meldDoel, wie: b.dataset.meldWie || null, naam: b.dataset.meldNaam || null, filmId: film ? Number(film) : null });
   },
   meldReden(b, e, reden) {
     const d = meldSheet(); if (!d || d.bezig) return;
