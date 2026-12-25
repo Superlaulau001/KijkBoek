@@ -24,7 +24,7 @@ const kan = d => (d.groep ? d.leden.length > 0 : magMaken(d.naam, d.leden));
 
 function zaalHtml(d) {
   const alle = bron().vrienden().lijst, wie = [...(d.groep ? [] : [ikPersoon()]), ...d.leden.map(id => alle.find(p => p.id === id)).filter(Boolean)];
-  return wie.map(p => `<span class="nst">${avatar(p.naam, p.id, { maat: 42, jij: p.jij })}<i>${esc(naamBij(p))}</i></span>`).join('') || '<span class="nst leeg"><i></i></span>';
+  return wie.map(p => `<span class="nst${p.jij && p.goud ? ' goud' : ''}">${avatar(p.naam, p.id, { maat: 42, jij: p.jij })}<i>${esc(naamBij(p))}</i></span>`).join('') || '<span class="nst leeg"><i></i></span>';
 }
 /** Na een keuze of een letter: alleen het zaaltje, de vinkjes en de knop. */
 export function zetNieuweGroep(d) {
