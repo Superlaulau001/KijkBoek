@@ -12,19 +12,21 @@ import { alleTaken, isGewist, isVerzet, vragenVoor } from './taken.js';
 /** Mag je hier zijn? De vlag, en de server zegt dat je beheerder bent. herteken() als het ja blijkt te zijn. */
 export const magHier = herteken => !!flags.quizBeheer && isBeheerder(herteken);
 
-/** beheer: {aan, minimum, genres, weken, …} van quiz_beheer. heel: week → {week, vragen, spelers, prijzen}. mis: week → waarom hij niet te halen was. */
-const leeg = () => ({ beheer: null, fout: null, heel: new Map(), mis: new Map() });
+/** beheer: {aan, minimum, genres, weken, …} van quiz_beheer. heel: week → {week, vragen, spelers, prijzen}. mis: week → waarom hij niet te halen was.
+ *  haalt: week → de vraag die onderweg is. keer: week → hoe vaak er antwoord op zo'n vraag kwam. */
+const leeg = () => ({ beheer: null, fout: null, heel: new Map(), mis: new Map(), haalt: new Map(), keer: new Map() });
 const account = () => onthoudenAccount()?.id ?? null;
 let s = leeg(), wie = null, klok = maakServerklok(), haalt = null;
 let onderweg = 0, stap = 0;   // stap telt elke wijziging: een antwoord van ervoor telt dan niet meer
 let gevraagd = -Infinity;     // wanneer het overzicht voor het laatst is opgevraagd (klok van het toestel)
+let rij = Promise.resolve();  // wat iets verandert gaat na elkaar: het antwoord dat het laatst komt, is dan ook echt de laatste stand
 const bijWeek = [];
 /** Zo lang (ms) blijft het blok in Instellingen staan zonder opnieuw te vragen. */
 const VERS = 60_000;
 
 /** fn(d) bij elke hele week die binnenkomt (vragen.js legt die naast waar je mee bezig bent). */
 export const opWeek = fn => { bijWeek.push(fn) };
-export function vergeetBeheer(id = null) { s = leeg(); klok = maakServerklok(); haalt = null; gevraagd = -Infinity; wie = id; stap++ }
+export function vergeetBeheer(id = null) { s = leeg(); klok = maakServerklok(); haalt = null; gevraagd = -Infinity; rij = Promise.resolve(); wie = id; stap++ }
 /** Alles van wie er nu is ingelogd. */
 export function stand() { const id = account(); if (id !== wie) vergeetBeheer(id); return s }
 bezigMet(() => onderweg > 0);
@@ -59,21 +61,31 @@ async function haal() {
 export const isOud = () => { stand(); return !haalt && Date.now() - gevraagd > VERS };
 /** Het overzicht (opnieuw) ophalen. Loopt dat al, dan wacht je daarop mee. */
 export function laad() { stand(); gevraagd = Date.now(); const dit = haalt || haal().finally(() => { if (haalt === dit) haalt = null }); haalt = dit; return dit }
-/** Eén week (opnieuw) ophalen. */
-export async function laadWeek(id) {
-  stand(); const van = wie, bij = stap, r = await haalWeek(id); if (van !== account()) return;
-  if (!r.ok) { s.mis.set(id, r.fout); return }
-  if (bij !== stap) return laadWeek(id);
-  neem(r);
+/** Een week zoals hij nu op de server staat. Veranderde er intussen iets, of kwam er al een ander antwoord over deze week, dan is dit misschien ouder: nog
+ *  eens. gebruik(r) krijgt het goede antwoord meteen, zonder dat er iets tussen kan komen. */
+export async function vraagWeek(id, gebruik = () => {}) {
+  const van = stand(), bij = stap, n = van.keer.get(id), r = await haalWeek(id); if (van !== stand()) return { fout: 'weg' };
+  if (!r.ok) return r; if (bij !== stap || n !== van.keer.get(id)) return vraagWeek(id, gebruik);
+  van.keer.set(id, (n || 0) + 1); gebruik(r); return r;
 }
-/** Iets veranderen op de server. werk() → {ok, week, …}, {ok, beheer} of {fout}. Het antwoord is meteen de nieuwe stand. Is er intussen iemand anders
- *  ingelogd, dan gaat het niemand meer aan: {fout: 'weg'}. */
-export async function verander(werk) {
-  stand(); const van = wie; stap++; onderweg++;
+/** Eén week (opnieuw) ophalen. Loopt dat al, dan wacht je daarop mee. */
+export function laadWeek(id) {
+  const van = stand(); if (van.haalt.has(id)) return van.haalt.get(id);
+  const dit = vraagWeek(id, r => { van.haalt.delete(id); neem(r) }).then(r => { if (!r.ok) { van.haalt.delete(id); van.mis.set(id, r.fout) } });
+  van.haalt.set(id, dit); return dit;
+}
+/** Iets veranderen op de server. werk() → {ok, week, …}, {ok, beheer} of {fout}. Het antwoord is meteen de nieuwe stand. vooraf() kan lang duren en verandert
+ *  nog niets (plaatjes in de bak zetten): daar wacht de rest niet op. Is er intussen iemand anders ingelogd, dan gaat het niemand meer aan: {fout: 'weg'}. */
+export async function verander(werk, vooraf = null) {
+  stand(); const van = wie, weg = () => van !== account(); onderweg++;
   try {
-    const r = await werk(); if (van !== account()) return { fout: 'weg' };
-    stap++; if (r.beheer) Object.assign(s, { beheer: r.beheer, fout: null }); else if (r.week) neem(r);
-    return r;
+    const v = vooraf && await vooraf(); if (weg()) return { fout: 'weg' }; if (v?.fout) return v;
+    const beurt = rij.then(async () => {
+      if (weg()) return { fout: 'weg' }; stap++; const r = await werk(); if (weg()) return { fout: 'weg' };
+      stap++; if (r.beheer) Object.assign(s, { beheer: r.beheer, fout: null }); else if (r.week) neem(r);
+      return r;
+    });
+    rij = beurt.catch(() => {}); return await beurt;
   } finally { onderweg-- }
 }
 
