@@ -196,6 +196,14 @@ export function maakProeven({ kijk, gelijk, tot, taal }) {
     await A.ev(`${even(600)}${act('qbVraagWeg')}await tot(()=>$('.qblijst')&&/15/.test($('.qbkop p')?.textContent||''));${even(300)}`);
     await kijk(o, 'vragen-laatste-uur'); gelijk('de server houdt ze alle vijftien', s.deze.vragen.length, 15);
   });
+  proef('Vragen: ze zelf spelen, zoals een speler ze ziet', () => quizWereld('2027-01-18', '10:00'), async o => {
+    const { A } = o, s = o.wereld.makers, was = JSON.stringify(s.deze.vragen); await week(o); await vragen(o);
+    await A.ev(tik('[data-qb-speel]') + `await tot(()=>$('.qspel .qvraag')?.textContent);${even(300)}`);
+    gelijk('de eerste vraag, met zijn vier antwoorden', await A.ev(`return [$('.qvraag').textContent,[...document.querySelectorAll('.qantw')].map(b=>b.querySelector('span')?.textContent||b.textContent).filter(Boolean).length]`),
+      [s.deze.vragen[0].vraag, 4]);
+    await A.ev(`document.querySelectorAll('.qantw')[1].click();${even(300)}`); await kijk(o, 'vragen-spelen', { past: false });
+    await A.ev(act('quizSluit') + weg('.qspel')); gelijk('je bent terug bij de vragen, en er is niets veranderd', [await A.ev(`return !!$('[data-qb-speel]')`), JSON.stringify(s.deze.vragen) === was], [true, true]);
+  });
   proef('Vragen: plakken over wat er al staat', () => quizWereld('2027-01-18', '10:00'), async o => {
     const { A } = o, s = o.wereld.makers; await week(o); await vragen(o); await A.ev(plakken(TEVEEL)); await kijk(o, 'plak-teveel');
     await A.ev(act('qbNeemOver') + even(200)); await kijk(o, 'plak-vervangt'); gelijk('nog niets veranderd', s.log.filter(x => x === 'quiz_zet').length, 0);

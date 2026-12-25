@@ -54,7 +54,7 @@ function kopVan(d, q, leeg) {
 }
 
 let speel = null;
-/** Plek voor het proefspelen: het speelscherm geeft hier een functie, dan komt de knop erbij. fn([{vraag, antwoorden, goed}]) opent het. */
+/** Zelf spelen, zoals een speler de vragen ziet: quiz/spelen.js geeft hier zijn functie (alles.js). fn([{vraag, antwoorden, goed, filmId}]) opent het. */
 export const zetProef = fn => { speel = fn };
 export const proef = id => speel?.(plekken(id).filter(Boolean).map(p => schoon(p.v)));
 const speelKnop = d => (speel ? `<button class="btn pri" ${attr('qb-speel', d.id)}>${tk('vragen.speel')}</button>` : '');

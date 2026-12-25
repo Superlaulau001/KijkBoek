@@ -15,7 +15,7 @@ import OEFENVRAGEN from './oefenvragen.json' with { type: 'json' };
 import { beeldVoorDoek, voorraad } from './beelden.js';
 import { gordijnNaar } from './gordijn.js';
 import { ZAAL_OPEN, aftelTekst } from './klok.js';
-import { husselAlles, maakLokaal } from './lokaal.js';
+import { hussel, husselAlles, maakLokaal } from './lokaal.js';
 import { maakSpel } from './spel.js';
 import { bron, opWijziging } from './bron.js';
 import { kijkMee, zetInZaal } from './leven.js';
@@ -32,7 +32,7 @@ const DUBBEL = 400;
 /** Je punten lopen in zoveel ms op naar het nieuwe totaal, als het gordijn open is. */
 const OPTELLEN = 600, EVEN = 300;
 /**
- * Wat er nu openstaat, of null: {el, quiz, spel, oefenen, terug (de knop waar je vandaan komt), klok, films (de beelden die al in de laag staan)}, en verder:
+ * Wat er nu openstaat, of null: {el, quiz, spel, oefenen (telt het niet mee: wat 'Nog een keer' doet), terug (de knop waar je vandaan komt), klok, films (de beelden die al in de laag staan)}, en verder:
  * nr (de vraag die er staat), dwars (er ligt nog een vinger van de vorige vraag), sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging),
  * beeld (de film bij deze uitkomst), doek (wat er op het doek staat), gordijn (zijn doel), totaal, en wat je al voelde: gevoeld, geweten, tikte.
  */
@@ -90,7 +90,7 @@ function teken() {
 /** De beelden van alle films van deze week alvast laden, onzichtbaar en door elkaar: hieraan zie je niet welke film bij de vraag hoort. */
 function vulBeelden() {
   if (!los) return;
-  const vak = los.el.querySelector('.qbeelden'), ids = (los.oefenen ? OEFENVRAGEN.vraagFilms : los.quiz.films) || [];
+  const vak = los.el.querySelector('.qbeelden'), ids = los.quiz.films || [];
   for (const id of [...new Set(ids)].sort((a, b) => a - b)) if (!los.films.has(id)) { const html = voorraad([id]); if (html) { los.films.add(id); vak.insertAdjacentHTML('beforeend', html) } }
 }
 
@@ -107,17 +107,26 @@ function open(quiz, vanWaar, oefenen) {
 }
 /** De quiz van deze week in, vanaf een kwartier voor de start. */
 export const openSpel = quiz => open(quiz, bron().spelBron(quiz), false);
-/** Drie vragen die niet meetellen, elke keer met de antwoorden in een andere volgorde. */
-export function openOefenen() {
-  const quiz = { startOp: Date.now() + OEFEN_START, aantal: OEFENVRAGEN[lang()].length };
-  open(quiz, maakLokaal({ quiz, vragen: husselAlles(OEFENVRAGEN, lang()) }), true);
+/** Een quiz die niet meetelt en waar niets van bewaard wordt. nogEens: hoe hij opnieuw begint. */
+function openLos(vragen, nogEens) {
+  const quiz = { startOp: Date.now() + OEFEN_START, aantal: vragen.length, films: vragen.map(v => v.filmId).filter(Boolean) };
+  open(quiz, maakLokaal({ quiz, vragen }), nogEens);
 }
+/** Drie oefenvragen, elke keer met de antwoorden in een andere volgorde. */
+export const openOefenen = () => openLos(husselAlles(OEFENVRAGEN, lang()), openOefenen);
+/** De vragen van een week zoals een speler ze ziet, voor wie ze maakt (quizbeheer). vragen: [{vraag, antwoorden: [4], goed (1 t/m 4), filmId}] */
+export function openProef(vragen) {
+  const rij = vragen.map(v => hussel([v.vraag, v.antwoorden[v.goed - 1], ...v.antwoorden.filter((_, i) => i !== v.goed - 1)], v.filmId));
+  openLos(rij, () => openProef(vragen));
+}
+/** 'Nog een keer' na het oefenen: dezelfde vragen. Is er niets open, dan de drie oefenvragen. */
+export function oefenWeer() { const weer = los?.oefenen || openOefenen; sluitSpel(); weer() }
 /** Weg uit het spel. Staat er een vraag open waar je nog niet op antwoordde, dan telt die niet: anders zoek je het antwoord even op in de app zelf. */
 export function sluitSpel() {
   if (!los) return;
   const { el, spel, terug, afmelden } = los; spel.verborgen(); spel.stop(); clearTimeout(los.klok); afmelden(); los = null;
   bovenlaag(false, 'quiz'); magSlapen('quiz'); el.remove();
-  if (terug) (terug.isConnected ? terug : document.querySelector('[data-act="quizSpeel"],[data-act="quizOefen"]'))?.focus({ preventScroll: true });
+  if (terug) (terug.isConnected ? terug : document.querySelector('[data-act="quizSpeel"],[data-act="quizOefen"],[data-qb-speel]'))?.focus({ preventScroll: true });
   genavigeerd();
 }
 export const isOefenen = () => !!los?.oefenen;

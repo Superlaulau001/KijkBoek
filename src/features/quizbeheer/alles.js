@@ -17,10 +17,11 @@ import { vergeetPlaatjes } from './kaartje.js';
 import { drawQuizBeheer } from './overzicht-screen.js';
 import { drawQuizWeek, drawTijd } from './week-screen.js';
 import { drawFilms } from './films-screen.js';
-import { drawPlak, drawVragen } from './vragen-screen.js';
+import { drawPlak, drawVragen, zetProef } from './vragen-screen.js';
 import { drawVraag } from './vraag-screen.js';
 import { drawNakijk, drawSpeler, drawSpelers } from './uitslag-screen.js';
 import { doe, isTop, ververs, wek } from './doen.js';
+import { openProef } from '../quiz/spelen.js';
 import './week-actions.js';
 import { allesAlsnog } from './vragen-actions.js';
 import './prijs-actions.js';
@@ -30,6 +31,7 @@ addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
 bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetPlaatjes(); vergeetBeheer() });
 registerSheet('quizBeheer', drawQuizBeheer); registerSheet('quizWeek', drawQuizWeek); registerSheet('qbTijd', drawTijd);
 registerSheet('qbFilms', drawFilms); registerSheet('qbVragen', drawVragen); registerSheet('qbVraag', drawVraag); registerSheet('qbPlak', drawPlak);
+zetProef(openProef);
 registerSheet('qbSpelers', drawSpelers); registerSheet('qbSpeler', drawSpeler); registerSheet('qbNakijk', drawNakijk);
 
 registerActions({
