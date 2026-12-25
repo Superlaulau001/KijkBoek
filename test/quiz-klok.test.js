@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { MARGE, REGELS, STAP, TIJD, VRAGEN, aftelTekst, beginVan, eindVan, faseVan, momentVan, puntenVoor, volgendeWissel } from '../src/features/quiz/klok.js';
-import { HOUDBAAR, maakServerklok } from '../src/core/serverklok.js';
+import { maakServerklok } from '../src/core/serverklok.js';
 
 const T = s => Date.parse(s);
 const week = {   // 11 januari 2027, wintertijd
@@ -46,6 +46,12 @@ test('de database gebruikt dezelfde maten als de app', () => {
   const maat = naam => { const alle = [...sql.matchAll(new RegExp(`function intern\\.${naam}\\(\\)[^$]*\\$\\$ select (\\d+) \\$\\$`, 'g'))]; return Number(alle.at(-1)?.[1]) };   // de laatste migratie telt
   assert.deepEqual([maat('quiz_aantal'), maat('quiz_stap') * 1000, maat('quiz_tijd') * 1000, maat('quiz_marge') * 1000, maat('quiz_regels')], [VRAGEN, STAP, TIJD, MARGE, REGELS]);
 });
+test('andere maten horen bij een nieuwe versie van de spelregels', () => {
+  // Verander je een maat, zet REGELS dan ook één hoger en zet de nieuwe maten hieronder erbij. Wie de app nog niet bijwerkte kan zich dan niet opgeven, en speelt
+  // dus nooit met de oude maten mee: hij zou de meeste vragen missen.
+  const MATEN = { 1: [15, 15_000, 10_000, 1_000] };
+  assert.deepEqual([VRAGEN, STAP, TIJD, MARGE], MATEN[REGELS]);
+});
 
 test('de klok van de server: de meting met de kortste reis telt', () => {
   let ik = 1000; const k = maakServerklok(() => ik);
@@ -56,8 +62,14 @@ test('de klok van de server: de meting met de kortste reis telt', () => {
   assert.equal(k.nu(), 6980);
   ik = 3000; k.meet(7700, 2400);          // 600 ms onderweg: minder goed, telt niet
   assert.equal(k.nu(), 7980);
-  ik = 4000 + HOUDBAAR; k.meet(ik + 5100, ik - 200); assert.equal(k.nu(), ik + 5200, 'een oude meting telt niet meer');
+  ik = 4000 + 10 * 60_000; k.meet(ik + 5100, ik - 200); assert.equal(k.nu(), ik + 5200, 'na tien minuten telt ook een die iets langer onderweg was');
   k.meet(NaN, ik); assert.equal(k.nu(), ik + 5200, 'een rare tijd telt niet');
+});
+test('een goede meting wordt maar langzaam minder waard: een trage bederft hem niet, ook niet als hij al een tijd oud is', () => {
+  let ik = 1040; const k = maakServerklok(() => ik), verschil = () => k.nu() - ik; k.meet(6020, 1000); assert.equal(verschil(), 5000, '40 ms onderweg');
+  for (const minuten of [0, 5, 11, 60]) { const van = 1040 + minuten * 60_000; ik = van + 3000; k.meet(van + 5000, van); assert.equal(verschil(), 5000, `na ${minuten} minuten, drie seconden terugweg`) }
+  // zat hij er zelf anderhalve seconde naast, dan telt de eerste goede meteen
+  const l = maakServerklok(() => ik); l.meet(ik + 2000, ik - 3000); assert.equal(l.nu() - ik, 3500); l.meet(ik + 4980, ik - 40); assert.equal(l.nu() - ik, 5000);
 });
 test('de klok van de telefoon is verzet: dan telt de nieuwe meting, ook als die langer onderweg was', () => {
   let ik = 1000; const k = maakServerklok(() => ik);

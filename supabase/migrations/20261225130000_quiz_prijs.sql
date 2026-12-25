@@ -236,7 +236,7 @@ begin
   if p.id is not null then
     update intern.quiz_prijzen x set vervallen_op = pg_catalog.now() where x.id = p.id;
     if stil and p.gesprek_id is not null then
-      perform intern.fillem_stuurt(p.gesprek_id, 'We hebben niets van je gehoord. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
+      perform intern.fillem_stuurt(p.gesprek_id, 'Het invulkaartje is niet op tijd ingevuld. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
     end if;
   end if;
   delete from intern.quiz_mails m where m.quiz_id = quiz and m.soort = 'geen-reactie';   -- reageert deze ook niet, dan komt er een nieuwe
@@ -253,11 +253,11 @@ language plpgsql security definer set search_path = '' as $$
 declare
   nu timestamptz := pg_catalog.now();
 begin
-  -- aan de beheerder: de films ontbreken (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00). Na verzetten nog eens. Zagen de
+  -- aan de beheerder: er staan nog geen vijf films (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00). Na verzetten nog eens. Zagen de
   -- spelers er toen al een paar, dan staan er wel 15, maar tellen ze niet allemaal meer mee: dat is een andere mail.
   insert into intern.quiz_mails (soort, quiz_id)
   select 'films', q.id from intern.quizzen q
-  where q.afgezegd_op is null and q.films = '{}' and nu >= q.films_op - interval '4 hours' and nu < q.start_op
+  where q.afgezegd_op is null and pg_catalog.cardinality(q.films) < 5 and nu >= q.films_op - interval '4 hours' and nu < q.start_op
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'films' and m.created_at >= q.films_op - interval '4 hours');
   insert into intern.quiz_mails (soort, quiz_id)
   select x.soort, q.id from intern.quizzen q cross join lateral (
@@ -313,7 +313,7 @@ begin
     where m.id in (select x from intern.quiz_mail_te_doen() x order by x limit 20) returning m.*
   )
   select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', nu.id, 'soort', nu.soort, 'voor', case when nu.user_id is null then 'beheerder' else 'speler' end,
-           'aan', u.email, 'genre', q.genre, 'start_op', q.start_op, 'aanmeldingen', q.aanmeldingen, 'tot', p.tot, 'dag', p.dag) order by nu.created_at, nu.id) into uit
+           'aan', u.email, 'genre', q.genre, 'films_op', q.films_op, 'start_op', q.start_op, 'aanmeldingen', q.aanmeldingen, 'tot', p.tot, 'dag', p.dag) order by nu.created_at, nu.id) into uit
   from nu join intern.quizzen q on q.id = nu.quiz_id
   left join auth.users u on u.id = nu.user_id
   left join intern.quiz_prijzen p on p.quiz_id = nu.quiz_id and case when nu.user_id is null then p.vervallen_op is null else p.winnaar = nu.user_id end;

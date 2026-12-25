@@ -12,7 +12,7 @@ import { herinner } from './herinner.js';
 import { beeldVan } from './logic.js';
 import { drawMee, zetMeeKnop } from './meedoen-screen.js';
 
-const EIGEN = ['vol', 'dicht', 'te-veel-vandaag', 'offline'], NOGEENS = ['offline', 'server', 'onbekend', 'niet-beschikbaar'];
+const EIGEN = ['vol', 'dicht', 'oude-app', 'te-veel-vandaag', 'offline'], NOGEENS = ['offline', 'server', 'onbekend', 'niet-beschikbaar'];
 const foutTekst = f => t('quiz.mee.fout.' + (EIGEN.includes(f) ? f : NOGEENS.includes(f) ? 'onbekend' : 'kanNiet'));
 const mislukt = f => { feedback('fout'); toast(foutTekst(f)) };
 /** Wat er nu bij 'Doe mee' hoort: null = het kan, 'mee' = je doet al mee, en anders waarom het niet kan. Tussen openen en tikken kan er van alles veranderd zijn. */

@@ -48,12 +48,12 @@ export function controleerNaam(naam, klaar, { wacht = 400 } = {}) {
   }, wacht);
 }
 
-/** Profiel maken vanuit het formulier. → {ok} of {fout} */
+/** Profiel maken vanuit het formulier. → {ok} of {fout}. al: je had er al een, op een ander toestel gemaakt. Dan heb je die gewoon, met de naam van toen. */
 export async function maak({ gebruikersnaam, weergavenaam }) {
   if (!naamVormGoed(gebruikersnaam)) return { fout: 'naam-vorm' };
   if (!weergaveGoed(weergavenaam)) return { fout: 'weergavenaam' };
   const r = await maakProfiel(gebruikersnaam, weergavenaam);
-  return r.fout === 'al-profiel' && (await laadProfiel()).profiel ? { ok: true } : r;   // op een ander toestel gemaakt: dan heb je hem gewoon
+  return r.fout === 'al-profiel' && (await laadProfiel()).profiel ? { ok: true, al: true } : r;
 }
 
 /** Bewerken: eerst de gebruikersnaam (alleen als die anders is), dan naam en bio. → {ok} of {fout} */

@@ -40,12 +40,12 @@ test('elke stand tekent in twee talen: geen vergeten tekst, hooguit één knop i
 
 test('wat er per stand op de pagina staat, vak voor vak', async () => {
   const zie = async (naam, ...vakken) => { await zetStand(naam, D); const h = pagina(); return vakken.map(v => lees(h, v)) }, stuk = naam => vak(pagina(), naam), goud = flags.goud; flags.goud = true;
-  const WIN = 'Win twee bioscoopkaartjes naar een film die jij kiest. Haal ', OVER = 'de meeste punten in 15 vragen over ', CHAT = 'Naar de chat', INVULLEN = 'Vul je kaartje in', SLUIT = 'De groep sluit vanavond om 23.59.';
+  const WIN = 'Win twee bioscoopkaartjes voor een film die jij kiest. Haal ', OVER = 'de meeste punten in 15 vragen over ', CHAT = 'Naar de chat', INVULLEN = 'Vul je kaartje in', SLUIT = 'De groep sluit vanavond om 23.59.';
   try {
     const open = WIN + 'woensdag om 20.00 ' + OVER + 'sciencefiction.', TOT = 'Opgeven kan tot vanavond 23.59.';
     assert.deepEqual(await zie('open', 'prijs', 'doek', 'stand', 'knop', 'goud', 'onder', 'films', 'uitslag'), ['', open, '143 van de 250 stoelen bezet', 'Doe mee', '', TOT, '', '']);
     // te weinig films: hoeveel nog, met een lijn die volloopt, en wat importeren je nog meer geeft
-    assert.deepEqual(await zie('te-weinig', 'stand', 'knop', 'goud'), ['Je hebt 31 films gezien. Nog 19 en je kunt meedoen. ' + TOT.replace('.59.', '.59, vanaf 18 jaar.'), 'Snel raten Importeer van Letterboxd', 'Importeer je 50 films of meer, dan krijg je een gouden stoel in al je groepen.']);
+    assert.deepEqual(await zie('te-weinig', 'stand', 'knop', 'goud'), ['Je hebt 31 films gezien. Nog 19 en je kunt meedoen. ' + TOT.replace('.59.', '.59, vanaf 18 jaar.'), 'Snel raten Importeer van Letterboxd', 'Importeer je 50 geziene films of meer, dan krijg je een gouden stoel in al je groepen.']);
     assert.match(stuk('stand'), /class="qlijn"[^>]*><i style="width:62%">/); assert.match(stuk('goud'), /class="zst goud"/, 'met de stoel erbij');
     assert.deepEqual(await zie('mee', 'doek', 'stand', 'knop', 'onder'), [open, 'Je doet mee Morgen om 12.00 zie je de films. 144 van de 250 stoelen bezet', '', 'Meld je af']);
     // de films van de week, elk een knop naar die film. Alleen voor wie meedoet, en pas als ze er zijn

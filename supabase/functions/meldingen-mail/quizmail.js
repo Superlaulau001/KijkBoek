@@ -27,13 +27,12 @@ const GENRE = {
   familie: 'familiefilms', documentaire: 'documentaires'
 };
 
-// Per soort het onderwerp, en dan per alinea de zinnen (een lege zin valt weg). m komt uit maakQuizMail: {app, quiz, dag, start, uurEerder, aantal, tot}
+// Per soort het onderwerp, en dan per alinea de zinnen (een lege zin valt weg). m komt uit maakQuizMail: {app, quiz, dag, films, start, uurEerder, aantal, tot}
 const BEHEER = 'in de app: Instellingen → Filmquiz';   // de kop boven het blok (features/quizbeheer)
 const BEHEERDER = {
   films: m => ['kies de films voor de filmquiz',
-    [`Er staan nog geen films bij ${m.quiz}.`],
-    [`Kies er vijf tot acht ${BEHEER}.`, `Dat kan tot de quiz begint: ${m.start}.`,
-      'Hoe eerder ze er staan, hoe meer tijd de spelers hebben om er een paar te kijken.']],
+    [`Er staan nog geen vijf films bij ${m.quiz}.`],
+    [`Kies er vijf tot acht ${BEHEER}.`, m.films && `De spelers zien ze vanaf ${m.films}.`, `Kiezen kan tot de quiz begint: ${m.start}.`]],
   vragen: m => ['de vragen voor de filmquiz zijn nog niet compleet',
     [`De vragen voor ${m.quiz} zijn nog niet compleet.`],
     [`Vul ze aan ${BEHEER}.`, `Dat kan tot ${m.uurEerder}.`, 'Zijn ze er dan niet allemaal, dan gaat de quiz niet door.']],
@@ -80,14 +79,14 @@ const SPELER = {
 };
 
 /**
- * Onderwerp en tekst. b: een mail uit quiz_mail_claim (migratie 40): {soort, voor, genre, start_op, aanmeldingen, tot}.
+ * Onderwerp en tekst. b: een mail uit quiz_mail_claim (migratie 40): {soort, voor, genre, films_op, start_op, aanmeldingen, tot}.
  * → null als deze functie de soort niet kent voor deze ontvanger: dan is de database nieuwer dan de functie.
  */
 export function maakQuizMail(b, appNaam) {
   const maak = { beheerder: BEHEERDER, speler: SPELER }[b.voor]?.[b.soort];
   if (!maak) return null;
   const app = appNaam || 'de app';
-  const [kop, ...alineas] = maak({ app, quiz: `de filmquiz over ${GENRE[b.genre] || b.genre}`, dag: inNederland(b.start_op)[0], start: voluit(b.start_op),
+  const [kop, ...alineas] = maak({ app, quiz: `de filmquiz over ${GENRE[b.genre] || b.genre}`, dag: inNederland(b.start_op)[0], films: b.films_op && voluit(b.films_op), start: voluit(b.start_op),
     uurEerder: voluit(Date.parse(b.start_op) - 36e5), aantal: b.aanmeldingen, tot: b.tot && voluit(b.tot) });
   if (b.voor === 'speler') {
     const waarom = b.soort === 'gaat-niet-door' ? 'je had opgegeven voor' : 'meedeed aan';

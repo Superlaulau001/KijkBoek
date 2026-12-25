@@ -1,5 +1,5 @@
 // De Vrienden-tab: de knoppen (Activiteiten, Chat, Groepen, Ongelezen), meldingen die over jou gaan, en het gekozen deel. Zonder chat
-// is er alleen Activiteiten, met een gewone kop. Zonder profiel vraagt de hele tab daar eerst om.
+// is er alleen Activiteiten, met een gewone kop. Zonder profiel vraagt de hele tab daar eerst om; alleen de kaart van de filmquiz staat er dan al.
 import { zetHtml } from '../../core/dom.js';
 import { S, buildTab } from '../../core/shell.js';
 import { isLaptop } from '../../core/groot.js';
@@ -13,6 +13,7 @@ import { leegHtml } from './stand.js';
 import { activiteitenHtml } from './activiteiten-screen.js';
 import { chatDeel, ongelezenDeel, verzoekenHtml } from '../chat/lijst-screen.js';
 import { groepenDeel } from '../groepen/kaart-screen.js';
+import { quizKaart } from '../quiz/kaart-screen.js';
 import { vraagKaart } from '../reviews/screen.js';
 import { isGeschorst } from '../melden/logic.js';
 import { geschorstMelding } from '../melden/screen.js';
@@ -36,7 +37,7 @@ const kiesHtml = deel => (!isLaptop() || !KIES[deel] ? '' : `<div class="vkies">
 
 export function viewVrienden(m) {
   const s = bron().toegang(), lijst = delen(), open = lijst.includes(S.soc) ? S.soc : EERSTE_DEEL, alleen = lijst.length === 1;
-  if (s.stand === 'geen-profiel') return zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1>${geenProfiel()}`);
+  if (s.stand === 'geen-profiel') return zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1><div class="vdeel">${quizKaart()}${geenProfiel()}</div>`);
   const rij = m.querySelector('.vdelen'), opzij = rij ? rij.scrollLeft : 0;
   const nieuw = zetHtml(m, `${alleen ? gewoneKop() : knoppenRij(lijst, open)}${meldingen(s.stand === 'ok' ? s : {})}
     <div class="vdeel">${alleen ? verzoekenHtml() : ''}${DEEL[open]()}${bron().voorbeeld ? `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>` : ''}</div>${kiesHtml(open)}`);

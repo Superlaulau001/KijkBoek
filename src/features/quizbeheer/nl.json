@@ -36,7 +36,7 @@
   "af": {
     "overslaan": { "knop": "Deze week overslaan", "zeker": "Tik nogmaals om over te slaan", "uitleg": "Deze week is nog niet open. Wie een herinnering aanzette, kan die nog krijgen. Tot {tot} kun je hem weer laten doorgaan." },
     "afzeggen": { "knop": "Quiz afzeggen", "zeker": "Tik nogmaals om af te zeggen", "uitleg": "Wie meedoet, ziet in de app dat de quiz niet doorgaat. Er gaat geen bericht uit. Tot {tot} kun je hem weer laten doorgaan." },
-    "gespeeld": { "knop": "Quiz ongeldig verklaren", "zeker": "Tik nogmaals om hem ongeldig te verklaren", "uitleg": "Dan komt er geen uitslag en geen winnaar. De spelers zien dat de quiz niet doorging. Alleen op een nieuw moment kan hij nog, en dan begint iedereen opnieuw." }
+    "gespeeld": { "knop": "Quiz ongeldig verklaren", "zeker": "Tik nogmaals om hem ongeldig te verklaren", "uitleg": "Dan komt er geen uitslag en geen winnaar. De spelers zien dat deze quiz niet meetelt. Alleen op een nieuw moment kan hij nog, en dan begint iedereen opnieuw." }
   },
   "terug": { "door": "Toch laten doorgaan", "verzet": "Kies een nieuw moment", "doorUitleg": "Tot {tot} kan hij nog doorgaan.", "verzetUitleg": "Hij had al moeten beginnen. Hij kan nog wel op een ander moment.", "vragenUitleg": "Staan alle 15 vragen er vóór {tot}, dan kan hij toch doorgaan.", "nieuwUitleg": "Staan er vóór {tot} 15 nieuwe, dan kan hij toch doorgaan. De spelers zagen de oude al.", "botstUitleg": "Hij kan nu niet doorgaan: {week} zit in de weg.",
     "tochNiet": "Doorgaan kan niet meer: er zijn te weinig aanmeldingen.", "klaar": "De quiz gaat weer door" },

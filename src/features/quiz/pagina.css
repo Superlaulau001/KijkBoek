@@ -2,7 +2,7 @@
    doek, het gordijn en de stoelen in zaal.css. Alleen tokens uit src/styles/tokens.css. */
 
 /* De kaart: dezelfde als die van een groep (features/groepen/style.css), met twee regels onder de naam */
-.qkaartvak { margin-top: 12px; padding: 0 20px; } .qkaartvak + .gkaarten { margin-top: 18px; }
+.qkaartvak { margin-top: 12px; padding: 0 20px; } .qkaartvak + .gkaarten { margin-top: 18px; } .qkaartvak + .vleeg { padding-top: 40px; }
 .qkaart .gzaaltje img { object-position: 50% 22%; }   /* op de meeste filmbeelden staan de gezichten bovenin */
 .qkaart .gstoel .av:not(.jij) { background: var(--kleur-rand); }
 .qkgordijn { display: grid; place-items: center; height: 130px; padding-bottom: 12px; background: var(--gordijn); color: var(--kleur-tekst); }

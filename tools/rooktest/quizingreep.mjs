@@ -1,5 +1,5 @@
 // De filmquiz spelen terwijl de beheerder ingrijpt: afzeggen, verzetten, iemand uitsluiten of een vraag schrappen, op het moment dat iemand naar die vraag kijkt.
-// En als er iets anders tussenkomt: de klok van het toestel verspringt, of je gaat zelf weg.
+// En als er iets anders tussenkomt: de klok van het toestel verspringt, het internet valt weg, of je gaat zelf weg.
 // Een telefoon in een echte browser, met echte tikken, tegen de echte database op deze Mac (echtebase.mjs: alle migraties, rechten en regels).
 // Wat er moet gebeuren: je leest wat er aan de hand is, je komt met één tik weg, en begint de quiz opnieuw, dan speel je gewoon weer mee.
 // node tools/rooktest/quizingreep.mjs <url van een dev-server> <map met pglite, zie tools/db-lokaal.mjs> [--alleen=verzet] [--foto=<map>]      Duurt driekwart minuut. Exit 1 als er iets niet klopt.
@@ -99,6 +99,24 @@ try {
       await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('weg: hij vraagt het eerst', `document.querySelector('.qweg').textContent`); await sleep(500); await tik('.qweg [data-act="quizSluit"]'); await sleep(500);
       klopt('weg: de laag is dicht, en de server weet dat deze vraag niet telt', [await A.ev(`return ${weg}`), await antwoord()], [true, [{ keuze: null, weg: true }]]);
       await A.ev(`click('.btn[data-act="quizSpeel"]')`); await wacht('weg: weer binnen, en deze vraag telt niet meer', `document.querySelector('.qspel')?.dataset.doek==='weg'`); await A.ev(`click('.qsluit')`); await sleep(200);
+    },
+    /** Geen internet: je kiest en sluit het spel meteen. Je koos op tijd, dus het telt. */
+    async dicht() {
+      await binnen(1.5); await vraagEr(); await A.net(false); await tik('.qantw:nth-child(2)'); await sleep(200); await tik('.qsluit'); await sleep(200); const eerst = [await A.ev(`return ${weg}`), (await antwoord()).length];
+      await sleep(1500); await A.net(true); await sleep(1200); klopt('gekozen zonder internet, en meteen gesloten: je antwoord komt er toch', [eerst, (await antwoord()).length], [[true, 0], 1]);
+    },
+    /** Een ander venster, terwijl de vraag nog onderweg is: hij komt pas als je terug bent, en tot dan staat er waarom. */
+    async venster() {
+      const ander = ja => A.ev(`document.hasFocus=()=>${!ja};dispatchEvent(new Event('${ja ? 'blur' : 'focus'}'))`), staat = () => A.ev(`return [document.querySelector('.qhapert').textContent,document.querySelector('.qvraag').textContent]`), ZIN = 'Kom terug naar deze pagina om de vraag te zien.';
+      await binnen(1.5); await wacht('venster: je wacht op de start', deel('voor')); A.hangt = true; await wacht('venster: vraag 1 begint', deel('vraag')); await ander(true); await sleep(1300); klopt('een ander venster terwijl de vraag nog onderweg is: er staat waarom je hem niet ziet', await staat(), [ZIN, '']);
+      A.hangt = false; await sleep(400); klopt('en komt hij dan toch binnen: nog steeds', await staat(), [ZIN, '']); await ander(false); await vraagEr(); klopt('terug: daar is hij', await staat(), ['', VRAGEN[0].vraag]); klopt('en hij telt gewoon mee', await antwoord(), []); await A.ev(`click('.qsluit');click('.qweg [data-act="quizSluit"]')`); await sleep(500);
+    },
+    /** Het internet valt weg na je laatste antwoord. Wat het spel zelf telde is dan te laag, dus dat staat er niet. */
+    async einde() {
+      const zegt = () => A.ev(`const e=document.querySelector('.qspel');return [e.dataset.doek,e.querySelector('.qervoor').innerText.trim().replace(/\\s+/g,' '),e.querySelector(':scope>.vo').textContent]`), goed = VRAGEN[14].antwoorden[0];
+      await binnen(-14 * 15 - 5); await vraagEr(); await A.ev(`[...document.querySelectorAll('.qantw')].find(b=>b.querySelector('span').textContent==='${goed}').click()`); await sleep(500); await A.net(false); await wacht('zonder internet: klaar', deel('na'), 12e3); await sleep(1500);
+      klopt('zonder internet klaar: het gordijn blijft dicht, en je punten komen zo', await zegt(), ['laatste', 'Je punten komen zo.', 'Je punten komen zo.']); await plaat('einde');
+      await A.net(true); await wacht('weer internet: je punten', `document.querySelector('.qspel').dataset.doek==='punten'`); const { punten } = (await base.roep(LAURA.id, 'quiz_stand')).quiz.punten; klopt('en dat zijn die van de server', [punten > 100, (await zegt())[2]], [true, `${punten} punten. 1 van de 15 vragen goed`]); await A.ev(`click('.qsluit')`); await sleep(200);
     }
   };
   for (const [naam, proef] of Object.entries(PROEVEN)) {

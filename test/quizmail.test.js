@@ -12,11 +12,11 @@ const SPELER = ['gewonnen', 'herinnering', 'kaartjes', 'gaat-niet-door'];
 const ALLE = [...BEHEERDER.map(soort => [soort, 'beheerder']), ...SPELER.map(soort => [soort, 'speler'])];
 /** Zoals quiz_mail_claim hem geeft. De quiz is op woensdag 20 januari om 20:00, invullen kan tot en met donderdag 28 januari. */
 const rij = (soort, voor, anders) => ({ id: 'id-' + soort, soort, voor, aan: voor === 'speler' ? 'speler@example.com' : null, genre: 'horror',
-  start_op: '2027-01-20T19:00:00+00:00', aanmeldingen: 3, tot: '2027-01-28T22:59:00+00:00', dag: '2027-02-06', ...anders });
+  films_op: '2027-01-18T11:00:00+00:00', start_op: '2027-01-20T19:00:00+00:00', aanmeldingen: 3, tot: '2027-01-28T22:59:00+00:00', dag: '2027-02-06', ...anders });
 const mail = (soort, voor, anders) => maakQuizMail(rij(soort, voor, anders), 'TestApp');
-const MIGRATIE = readFileSync('supabase/migrations/' + readdirSync('supabase/migrations').find(f => f.endsWith('_quiz_tabellen.sql')), 'utf8');
-/** De teksten tussen aanhalingstekens in een stuk van de migratie. */
-const uitMigratie = stuk => [...MIGRATIE.match(stuk)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+const SQL = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort().map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n');
+/** De teksten tussen aanhalingstekens in een stuk van de migraties, zoals het er de laatste keer in kwam. */
+const uitMigratie = stuk => [...[...SQL.matchAll(new RegExp(stuk, 'g'))].at(-1)[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
 
 test('elke soort die de database kent, heeft een mail; een andere soort of ontvanger niet', () => {
   assert.deepEqual(uitMigratie(/constraint quiz_mails_soort check \(soort in \(([^)]+)\)/).sort(), ALLE.map(([soort]) => soort).sort());
@@ -47,7 +47,7 @@ test('er staat waar je in de app moet zijn', () => {
   for (const soort of SPELER) assert.doesNotMatch(mail(soort, 'speler').tekst, /Beheer|Filmquiz/, 'dat menu heeft een speler niet');
 });
 test('en tot wanneer iets kan, in Nederlandse tijd', () => {
-  assert.match(mail('films', 'beheerder').tekst, /Kies er vijf tot acht .*Dat kan tot de quiz begint: woensdag 20 januari om 20:00\./);
+  assert.match(mail('films', 'beheerder').tekst, /Er staan nog geen vijf films .*\n\nKies er vijf tot acht .*De spelers zien ze vanaf maandag 18 januari om 12:00\. Kiezen kan tot de quiz begint: woensdag 20 januari om 20:00\./);
   assert.match(mail('vragen', 'beheerder').tekst, /Dat kan tot woensdag 20 januari om 19:00\. Zijn ze er dan niet allemaal, dan gaat de quiz niet door\./);
   assert.match(mail('vragen-gezien', 'beheerder').tekst, /Dat kan tot de quiz begint: woensdag 20 januari om 20:00\. Telt er een uur ervoor geen enkele vraag meer mee/);
   assert.match(mail('gewonnen', 'speler').tekst, /Dat kan tot donderdag 28 januari om 23:59\. Daarna kunnen de kaartjes naar iemand anders gaan\./);

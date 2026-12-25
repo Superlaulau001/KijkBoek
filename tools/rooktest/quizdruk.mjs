@@ -14,7 +14,7 @@ import { PROJECTEN } from '../../src/core/auth/project.js';
 import { foutSoort, limietVoor } from '../../src/core/auth/supabase.js';
 import * as Q from '../../src/core/gedeeld/quiz.js';
 import { maakServerklok } from '../../src/core/serverklok.js';
-import { MARGE, TIJD, VRAGEN, beginVan, eindVan, puntenVoor } from '../../src/features/quiz/klok.js';
+import { MARGE, REGELS, TIJD, VRAGEN, beginVan, eindVan, puntenVoor } from '../../src/features/quiz/klok.js';
 import { maakSpel } from '../../src/features/quiz/spel.js';
 
 const args = process.argv.slice(2), getal = (naam, anders) => +(args.find(a => a.startsWith(`--${naam}=`)) || '').split('=')[1] || anders;
@@ -104,7 +104,7 @@ async function opDezeMac() {
 
   // ---- zondag 13:00: iedereen tegelijk ----
   let op = Date.now();
-  const mee = await Promise.all(spelers.map(async p => { for (;;) { const r = await Q.doeMee(week.id, true, p.bron); if (r.ok || !['onbekend', 'server', 'offline'].includes(r.fout)) return r.fout || 'ok'; await slaap(500) } }));
+  const mee = await Promise.all(spelers.map(async p => { for (;;) { const r = await Q.doeMee(week.id, true, REGELS, p.bron); if (r.ok || !['onbekend', 'server', 'offline'].includes(r.fout)) return r.fout || 'ok'; await slaap(500) } }));
   const tel = w => mee.filter(x => x === w).length;
   klopt(`precies ${max} mensen erin, en de rest leest dat hij vol is`, tel('ok') === max && tel('vol') === mensen.length - max, `${tel('ok')} erin, ${tel('vol')} te laat, samen in ${Date.now() - op} ms`);
   const erin = spelers.filter((_, i) => mee[i] === 'ok').slice(0, N);

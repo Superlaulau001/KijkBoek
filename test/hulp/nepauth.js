@@ -12,7 +12,7 @@ export const nee = (code, status = 400) => json(status, { code: status, error_co
 export const jwt = (sub, exp = Date.now() / 1000 + 3600) => [deel({ alg: 'HS256', typ: 'JWT' }), deel({ sub, exp: Math.round(exp), role: 'authenticated', nr: ++nr }), 'aGFuZHQ'].join('.');
 
 /**
- * voorloop: zoveel ms loopt de klok van de server voor op die van het toestel. antwoord(v): iets anders antwoorden (v = {wat, methode, body, auth});
+ * voorloop: zoveel ms loopt de klok van de server voor op die van het toestel. antwoord(v): iets anders antwoorden (v = {wat, methode, body, auth, blijf}; blijf = gaat door als de pagina weg is);
  * niets teruggeven = gewoon. → {verzoeken, wat() (de lijst als tekst), sessie(), antwoord, wachtwoord}
  */
 export function nepAuth({ id = 'acc-1', email = 'anna@x.nl', voorloop = 0 } = {}) {
@@ -24,7 +24,7 @@ export function nepAuth({ id = 'acc-1', email = 'anna@x.nl', voorloop = 0 } = {}
     async fetch(invoer, o = {}) {
       const u = new URL(String(invoer?.url || invoer)), body = o.body ? JSON.parse(o.body) : null, auth = (new Headers(o.headers).get('Authorization') || '').slice(7);
       const wat = u.pathname.replace(/^\/(auth|rest)\/v1\//, '').replace('rpc/', '') + (u.searchParams.get('grant_type') === 'refresh_token' ? ' verversen' : '');
-      const v = { wat, methode: o.method || 'GET', body, auth }; n.verzoeken.push(v);
+      const v = { wat, methode: o.method || 'GET', body, auth, blijf: !!o.keepalive }; n.verzoeken.push(v);
       const eigen = await n.antwoord?.(v); if (eigen) return eigen;
       if (wat === 'user' && v.methode === 'PUT') { if (body.password === n.wachtwoord) return nee('same_password', 422); n.wachtwoord = body.password; return json(200, user) }
       if (wat === 'user') return json(200, user);

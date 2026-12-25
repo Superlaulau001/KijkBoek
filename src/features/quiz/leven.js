@@ -1,19 +1,24 @@
 // Houdt de filmquiz bij zolang iemand ernaar kijkt: laat de tijd aftellen, en tekent opnieuw als de week een stap verder is (de groep gaat open, de uitslag
 // is er). Eén klok voor alle schermen: een scherm zet alleen data-tot="<ms>" op het vak waar de resterende tijd moet staan.
+import { cacheGet, cacheSet } from '../../core/cache.js';
+import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import { keepTop, topS } from '../../core/sheets.js';
 import { S, buildTab, onRender } from '../../core/shell.js';
 import { isVoorgrond, opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { bron, opWijziging, quizAan, zetWaar } from './bron.js';
 import { aftelTekst } from './klok.js';
-import { plekInWeek } from './logic.js';
+import { beeldVan, plekInWeek } from './logic.js';
+import { kaartVan } from './pagina.js';
 
 let inZaal = () => false, klok = 0, plek = '', zelf = false;
-/** fn() → is de laag om te spelen open? (spel-screen.js) */
+/** fn() → is de laag om te spelen open? (spelen.js) */
 export const zetInZaal = fn => { inZaal = fn };
 
+/** Nog geen profiel: dan heeft Vrienden geen delen, en staat de kaart boven 'Eerst een profiel'. */
+export const zonderProfiel = () => bekendProfiel() === null;
 /** Staat de kaart van de quiz in beeld: Vrienden, deel Groepen? Op een laptop blijft die lijst links staan als er rechts iets open is. */
-const bijLijst = () => S.tab === 'sociaal' && S.soc === 'groepen';
+const bijLijst = () => S.tab === 'sociaal' && (S.soc === 'groepen' || zonderProfiel());
 /** Waar iemand nu naar de quiz kijkt: 'zaal', 'pagina', 'lijst' of null (ritme.js). */
 export function waar() {
   if (!isVoorgrond() || !quizAan()) return null;
@@ -46,9 +51,17 @@ export function kijkMee() {
   if (!klok) klok = setTimeout(tik, 0);
 }
 
+/** Stond er de vorige keer een kaart? Zo ja, dan houden we zijn plek vast tot de stand er is. Was er geen quiz, dan niet: anders kwam er een lege kaart, en die ging weer weg. */
+const KAART = 'kb-quizkaart';
+export const kaartVerwacht = () => cacheGet(KAART, true);
+function onthoudKaart() {
+  const nu = bron().nu(), b = beeldVan(bron().stand(), nu); if (!['ok', 'uit'].includes(b.stand)) return;
+  const er = b.stand === 'ok' && !!kaartVan(b, nu); if (er !== kaartVerwacht()) cacheSet(KAART, er);
+}
+
 /** Alleen één keer, bij het starten van de app. */
 export function begin() {
-  zetWaar(waar); opWijziging(teken);
+  zetWaar(waar); opWijziging(onthoudKaart); opWijziging(teken);
   const terug = () => { if (waar()) { bron().terug(); kijkMee() } };
   opVoorgrond(terug); opOnline(terug);
   // zodra je Vrienden opent, ook als je bij Activiteiten begint: dan is de kaart er al als je op Groepen tikt, en schuift hij de groepen niet weg

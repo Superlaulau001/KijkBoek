@@ -2,20 +2,21 @@
 import { mem } from './hulp/browser.js';
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 const zetAccount = id => (id ? mem.set('kb-account', JSON.stringify({ id })) : mem.delete('kb-account'));
 zetAccount('acc-a');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
-const E = await import('../src/features/quiz/echt.js');
+const E = await import('../src/features/quiz/echt.js'), { REGELS } = await import('../src/features/quiz/klok.js');
 
 const NU = Date.parse('2027-01-10T12:05:00Z'), iso = ms => new Date(ms).toISOString(), VOOR = 7000;   // de server loopt 7 seconden voor
 let fout = null, roep = [], n = 0, wacht = null, extra = {};
 const serverStand = () => ({ nu: iso(Date.now() + VOOR), aan: true, max: 250, minimum: 5, films_nodig: 50, mij: { profiel: true, gezien: 50 }, volgende: [], prijs: null,
   quiz: { id: 'q0', maandag: '2027-01-11', genre: 'horror', open_op: '2027-01-10T12:00:00Z', dicht_op: '2027-01-10T22:59:00Z', films_op: '2027-01-11T11:00:00Z', start_op: '2027-01-13T19:00:00Z', uitslag_op: '2027-01-14T11:00:00Z', sluit_op: '2027-01-14T22:59:00Z', bezet: 10, ...extra } });
-zetClientVoorTest({ rpc: async (naam, args) => { roep.push([naam, args]); if (wacht) await wacht; return fout ? { data: null, error: { code: 'P0001', message: fout } } : { data: naam === 'quiz_prijs' ? { id: 'p', stand: 'invullen', beelden: [] } : serverStand(), error: null } } });
+const gewoon = { rpc: async (naam, args) => { roep.push([naam, args]); if (wacht) await wacht; return fout ? { data: null, error: { code: 'P0001', message: fout } } : { data: naam === 'quiz_prijs' ? { id: 'p', stand: 'invullen', beelden: [] } : serverStand(), error: null } } };
 E.opWijziging(() => n++);
 const stil = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)) };
 const tik = async ms => { mock.timers.tick(ms); await stil() };
-beforeEach(() => { mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU }); mock.method(Math, 'random', () => 0.5); fout = wacht = null; roep = []; n = 0; extra = {}; zetAccount('acc-a'); E.vergeet(); E.zetWaar(() => 'pagina') });
+beforeEach(() => { mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU }); mock.method(Math, 'random', () => 0.5); fout = wacht = null; roep = []; n = 0; extra = {}; zetClientVoorTest(gewoon); zetAccount('acc-a'); E.vergeet(); E.zetWaar(() => 'pagina') });
 afterEach(() => { E.vergeet(); mock.timers.reset(); mock.restoreAll() });
 
 test('de eerste keer: laden, dan de stand, met de klok van de server', async () => {
@@ -51,6 +52,12 @@ test('een fout: nog eens, steeds iets later; wat er al stond blijft staan', asyn
 test('meedoen: de server geeft meteen de nieuwe stand; is hij vol, dan halen we op hoe het nu zit', async () => {
   E.kijk(); await stil(); extra = { meedoen: true, bezet: 11 }; assert.equal((await E.doeMee('q0', true)).ok, true); assert.deepEqual([E.stand().quiz.meedoen, E.stand().quiz.bezet], [true, 11]);
   roep = []; fout = 'vol'; assert.equal((await E.doeMee('q0', true)).fout, 'vol'); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand']);
+  assert.deepEqual(roep[0][1], { quiz: 'q0', akkoord: true, versie: REGELS }, 'de server weet welke spelregels deze app liet zien');
+});
+test('zegt de server nee, om welke reden ook, dan klopt de pagina daarna meteen weer', async () => {
+  const map = 'supabase/migrations/', sql = readdirSync(map).filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(map + f, 'utf8')).join('\n');
+  const redenen = [...new Set([...sql.slice(sql.lastIndexOf('function intern.quiz_meedoen(')).split('end $$;')[0].matchAll(/raise exception '([a-z-]+)'/g)].map(m => m[1]))].filter(r => !['geen-akkoord', 'oude-app', 'te-veel-vandaag'].includes(r)); assert.ok(redenen.length > 8, redenen);
+  for (const reden of redenen) { fout = null; E.vergeet(); E.kijk(); await stil(); roep = []; fout = reden; assert.equal((await E.doeMee('q0', true)).fout, reden); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand'], reden) }
 });
 test('meedoen op de tel dat de groep opengaat: loopt onze klok iets voor, dan proberen we het nog eens; daarna niet meer', async () => {
   const { store } = await import('../src/core/store/index.js'); let syncs = 0; mock.method(store, 'syncNu', async () => { syncs++ });
@@ -63,8 +70,47 @@ test('een ander account: niets van het vorige, ook niet wat nog onderweg was', a
   let los; wacht = new Promise(r => { los = r }); E.kijk(); zetAccount('acc-b'); assert.equal(E.stand().stand, 'laden'); los(); await stil(); assert.equal(E.stand().stand, 'laden');
   wacht = null; E.kijk(); await stil(); assert.equal(E.stand().stand, 'ok'); zetAccount(null); assert.equal(E.stand().stand, 'laden'); roep = []; E.kijk(); await stil(); assert.equal(roep.length, 0, 'zonder account vragen we niets');
 });
+
+/** Een server die er heen en terug even over doet (o.heen en o.terug, ms), met een quiz die op o.start begint (klok van de server). */
+function traag(o) {
+  const slaap = ms => new Promise(r => { setTimeout(r, ms) }), vraag = nr => ({ nr, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], over_ms: Math.floor(o.start + (nr - 1) * 15_000 + 10_000 - Date.now() - VOOR), antwoord: null });
+  zetClientVoorTest({ rpc: async (naam, a) => {
+    roep.push([naam, a]); await slaap(o.heen ?? 20); const stand = serverStand(); stand.quiz.start_op = iso(o.start);
+    const data = naam === 'quiz_stand' ? stand : naam === 'quiz_vraag' ? vraag(a.nr) : { keuze: a.keuze, weg: a.weg }; await slaap(o.terug ?? 20); return o.fout ? { data: null, error: { code: 'XX000', message: 'stuk' } } : { data, error: null };
+  } });
+}
+/** De tijd laten lopen tot dit klaar is. */
+const klaar = async p => { let uit = null; p.then(r => { uit = r }); await stil(); for (let i = 0; i < 500 && !uit; i++) await tik(10); return uit };
+const scheef = () => E.nu() - Date.now() - VOOR;   // zoveel ms loopt onze klok voor op die van de server
+test('binnengekomen met een trage meting: de eerste vraag zet de klok goed, en een trage vraag bederft hem daarna niet', async () => {
+  const o = { terug: 2980, start: NU + VOOR - 13_000 }; traag(o); await klaar(E.ververs().then(() => true)); assert.equal(scheef(), -1480, 'op de terugweg bijna drie seconden: de helft daarvan loopt hij achter');
+  const b = E.spelBron(E.stand().quiz); o.terug = 20; assert.equal((await klaar(b.vraag(2))).ok, true); assert.equal(scheef(), 0);
+  o.terug = 3000; assert.equal((await klaar(b.vraag(2))).ok, true); assert.equal(scheef(), 0);
+});
+test('de quiz is verzet terwijl het spel openstaat: de klok meet met de tijden van nu, en niet met een antwoord dat toen nog onderweg was', async () => {
+  const o = { start: NU + VOOR - 1000 }; traag(o); await klaar(E.ververs().then(() => true)); const b = E.spelBron(E.stand().quiz); assert.equal(scheef(), 0);
+  o.terug = 1000; const p = b.vraag(1); await stil(); await tik(20); o.start += 700_000; o.terug = 20; await klaar(E.ververs().then(() => true)); assert.equal((await klaar(p)).ok, true); assert.equal(scheef(), 0, 'dat hoorde nog bij de oude tijd');
+  await tik(700_000); assert.equal((await klaar(b.vraag(1))).ok, true); assert.equal(scheef(), 0);
+});
+test('uitgelogd, of iemand anders ingelogd: uit een spel dat nog openstaat of net gesloten is gaat er niets meer weg', async () => {
+  const o = { start: NU + VOOR - 1000 }; traag(o); await klaar(E.ververs().then(() => true)); const quiz = E.stand().quiz, b = E.spelBron(quiz); roep = [];
+  for (const wie of [null, 'acc-b']) { zetAccount(wie); for (const vraag of [() => b.vraag(1), () => b.antwoord(1, { keuze: 2 }), () => b.uitkomst(1)]) assert.deepEqual(await klaar(vraag()), { fout: 'ander-account' }) } assert.deepEqual(roep, []);
+  // je antwoord komt niet aan, je sluit het spel, en even later log je uit: tot dan probeert hij het door
+  const { maakSpel } = await import('../src/features/quiz/spel.js'), keer = () => roep.filter(x => x[0] === 'quiz_antwoord').length, door = async ms => { for (let i = 0; i < ms; i += 50) await tik(50) };
+  zetAccount('acc-a'); const spel = maakSpel({ quiz, bron: b }); spel.begin(); await door(500); o.fout = true; assert.equal(spel.kies(1), true); spel.stop(); await door(3000); const n = keer(); assert.ok(n >= 4, 'dicht, en hij probeert het door: ' + n);
+  zetAccount(null); o.fout = false; await door(5000); assert.equal(keer(), n);
+});
+
 test('de prijs bij een gesprek', async () => {
   assert.equal(E.prijs('g').stand, 'laden'); await E.laadPrijs('g'); assert.deepEqual([E.prijs('g').stand, E.prijs('g').prijs.stand], ['ok', 'invullen']); assert.equal((await E.vulIn('ander', {})).fout, 'niet-gevonden');
+});
+test('kaartje verstuurd: de quizpagina vraagt er meteen niet meer om. Was het al ingevuld of te laat, dan halen we op hoe het zit', async () => {
+  const p = (stand, id = 'g') => ({ id: 'p', gesprek: id, stand, plek: 1, tot: '2027-01-21T22:59:00Z' }); let nu = 'invullen', mis = null;
+  zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam === 'quiz_kaartje') { nu = 'ingevuld'; return mis ? { data: null, error: { code: 'P0001', message: mis } } : { data: { id: 'p', stand: nu, beelden: [] }, error: null } }
+    return { data: naam === 'quiz_prijs' ? { id: 'p', stand: nu, beelden: [] } : { ...serverStand(), prijs: p(nu) }, error: null } } });
+  E.kijk(); await stil(); await E.laadPrijs('g'); assert.equal(E.stand().prijs.stand, 'invullen'); roep = [];
+  assert.equal((await E.vulIn('g', {})).ok, true); assert.deepEqual([E.stand().prijs.stand, E.stand().prijs.plek, roep], ['ingevuld', 1, [['quiz_kaartje']]], 'zonder nog iets op te halen');
+  nu = 'invullen'; E.terug(); await stil(); await E.laadPrijs('g'); mis = 'al-ingevuld'; roep = []; assert.equal((await E.vulIn('g', {})).fout, 'al-ingevuld'); await stil(); assert.deepEqual(roep.map(x => x[0]).sort(), ['quiz_kaartje', 'quiz_prijs', 'quiz_stand']); assert.equal(E.stand().prijs.stand, 'ingevuld');
 });
 test('een antwoord op \'hoe staat het ervoor\' van vóór het versturen komt pas erna binnen: het kaartje blijft verstuurd', async () => {
   const prijs = stand => ({ data: { id: 'p', stand, beelden: [] } }); let stand = 'invullen', geef = null;

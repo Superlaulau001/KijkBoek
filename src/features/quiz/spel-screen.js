@@ -43,16 +43,17 @@ function antwoord(b, s, nr) {
 }
 
 /**
- * De laag laten zien wat er nu hoort te staan. s = de stand (spel.js). o = {quiz, week, nu, oefenen, blijf (de zin onder het wachten), beeld (de film bij deze
- * uitkomst, of ''), sluitVraag (je tikte op het kruisje)}. → wat er op het doek staat (doekVan)
+ * De laag laten zien wat er nu hoort te staan. s = de stand (spel.js). o = {quiz, week, komt (de server moet je punten nog tellen), nu, oefenen, blijf (de zin
+ * onder het wachten), elders (je bent in een ander venster bezig), beeld (de film bij deze uitkomst, of ''), sluitVraag (je tikte op het kruisje)}.
+ * → wat er op het doek staat (doekVan)
  */
 export function werkBij(el, s, o) {
-  const vak = k => el.querySelector(k), doek = doekVan(s, !!o.beeld), speelt = !s.stop && (s.deel === 'vraag' || s.deel === 'uitkomst');
+  const vak = k => el.querySelector(k), doek = doekVan(s, !!o.beeld, o.komt), speelt = !s.stop && (s.deel === 'vraag' || s.deel === 'uitkomst');
   Object.assign(el.dataset, { deel: s.stop ? 'stop' : s.deel, doek, vak: speelt ? 'vraag' : 'zaal' });
   zetHtml(vak('.qnr'), speelt ? kop(s, o.oefenen) : '');
   if (doek === 'film' || doek === 'zwart') { vak('.qfilm').className = `qfilm ${doek}${isGoed(s) ? '' : ' donker'}`; zetHtml(vak('.qfilm'), opFilm(s, o)) }   // daarna dooft hij, met alles wat erop staat
   zetHtml(vak('.qervoor'), ervoor(doek, s, o));
-  zetTekst(vak('.qhapert'), hapertTekst(doek, s));
+  zetTekst(vak('.qhapert'), hapertTekst(doek, s, o));
   zetTekst(vak('p.vo'), meldingVan(doek, s, o));
   if (!speelt) { zetHtml(vak('.qzaalvak'), inZaal(s, o)); return doek }
   const antwoorden = vak('.qantwoorden');

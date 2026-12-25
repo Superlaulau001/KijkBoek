@@ -173,5 +173,6 @@ Bijna alles doe je in de app: Instellingen → 'Quiz beheren'. Staat er iets and
 | Deze week toch niet | De week → 'Deze week overslaan', of 'Quiz afzeggen' als er al mensen meedoen |
 | De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
 | De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
+| Je wilt de spelregels, of de tijd per vraag veranderen | Alleen tussen twee quizzen, en in deze volgorde: eerst de nieuwe app in de App Store en op de website. Is hij daar, dan op dezelfde dag de migratie. Het versienummer van de spelregels gaat in allebei één omhoog, ook als alleen de tijd per vraag verandert. Wie de app nog niet bijwerkte, kan zich dan niet opgeven: Fillem zegt dat hij eerst bijgewerkt moet worden. Alle anderen zetten het vinkje bij de spelregels opnieuw. |
 | Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
 | De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. Wie al won, houdt zijn kaartje en zijn bioscoopkaartjes. |

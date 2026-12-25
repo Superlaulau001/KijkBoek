@@ -26,7 +26,7 @@ Alles hangt aan zes tijden per week, in `intern.quizzen`. De klok van de server 
 
 `maandag` is de naam van de week (uniek). De fase volgt uit de klok: `straks`, `open`, `wacht`, `bezig`, `nakijken`, `uitslag`, `voorbij`, of `afgezegd`. De app rekent hem zelf uit (`features/quiz/klok.js`), met de klok van de server.
 
-**Vaste maten** (in SQL en in `klok.js`; `test/quiz-klok.test.js` bewaakt dat ze gelijk zijn): 15 vragen, elke 15 s een nieuwe, 10 s om te antwoorden, 1 s marge voor het internet.
+**Vaste maten** (in SQL en in `klok.js`; `test/quiz-klok.test.js` bewaakt dat ze gelijk zijn): 15 vragen, elke 15 s een nieuwe, 10 s om te antwoorden, 1 s marge voor het internet. Verander je ze later, dan heeft wie de app nog niet bijwerkte de oude maten en krijgt hij de meeste vragen niet te zien. De volgorde die wel goed gaat, staat in [quiz-live.md](../../quiz-live.md#als-er-iets-misgaat).
 
 Vraag `nr` begint op `T = start_op + (nr − 1) × 15 s`.
 
@@ -93,20 +93,20 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 - `gezien`: hooguit `films_nodig`; `null` als je al meedoet.
 - `kaartjes`: `false` = deze week valt er niets te winnen. Ook bij de weken in `volgende`.
 - `weer_vanaf`: gevuld als je won en daarom de volgende week overslaat: het moment waarop je je weer kunt opgeven.
-- `afgezegd`: `te-weinig`, `geen-vragen` of `zelf`. `uitgesloten`: de reden; `meedoen` is dan `false`.
+- `afgezegd`: `te-weinig`, `geen-vragen`, `zelf` of `ongeldig`. Dat laatste is een quiz die de beheerder pas na het begin afzegde: de spelers deden dan al mee, dus 'gaat niet door' klopt niet meer, en de app zegt 'Deze quiz telt niet mee'. (In `quiz_beheer` blijft dat `zelf`.) `uitgesloten`: de reden; `meedoen` is dan `false`.
 - `bezet`: hoeveel mensen er nu meedoen. `spelers`: hoeveel er echt speelden, vanaf de uitslag. Dat getal ligt dan vast; `uitslag.van` daalt nog als er iemand uitgaat. Zet die twee dus niet naast elkaar.
 - `gesprek`: alleen voor wie in de groep zit, tot `sluit_op`.
 - `films`: `null` tot `films_op`; daarna een lijst, die leeg is zolang er niets gekozen is.
 - `punten`: vanaf het einde, voor wie minstens één vraag instuurde. Anders `null`, ook als je bent uitgesloten. `van` = het aantal vragen dat telt (een geschrapte niet).
 - `uitslag`: vanaf de uitslag, alleen voor deelnemers. In `top` alleen wie punten heeft. Zonder naam (`null`) = iemand met wie je een blokkade hebt. `plek` is `null` als je niet speelde. `gewonnen`: de server heeft jou als winnaar. Kijk daarnaar en niet naar `plek`: valt de winnaar weg nadat zijn kaartjes zijn verstuurd, dan schuift nummer 2 op naar plek 1, maar won die niets; en haalde niemand punten, dan won niemand. `van` = hoeveel mensen speelden.
 - `volgende`: hooguit vier weken die nog opengaan, zonder overgeslagen weken.
-- `prijs`: alleen voor wie de kaartjes krijgt. `plek`: 1 voor de winnaar, en lager voor wie ze doorkreeg; schrijf bij die laatste niet dat hij won. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek. Heeft iemand er twee (gewonnen, en van een andere week doorgekregen), dan staat hier eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
+- `prijs`: alleen voor wie de kaartjes krijgt. `plek`: 1 voor de winnaar, en lager voor wie ze doorkreeg; schrijf bij die laatste niet dat hij won. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek. Heeft iemand er twee (gewonnen, en van een andere week doorgekregen), dan staat hier eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste. Een verstuurde prijs staat hier tot en met de gekozen dag, en minstens een week na het versturen; daarna vind je hem alleen nog in het gesprek.
 
 ### De andere
 
 | Functie | Geeft | Fouten |
 | --- | --- | --- |
-| `quiz_meedoen(quiz, akkoord)` | de nieuwe stand | in deze volgorde: `niet-gevonden`, `uitgesloten`, `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `gewonnen`, `te-weinig-films`, `geen-akkoord`, `te-veel-vandaag`, `vol` |
+| `quiz_meedoen(quiz, akkoord, versie)` | de nieuwe stand | in deze volgorde: `niet-gevonden`, `uitgesloten`, `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `gewonnen`, `te-weinig-films`, `oude-app` (er zijn nieuwere spelregels dan `versie`), `geen-akkoord`, `te-veel-vandaag`, `vol` |
 | `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. Is het aanmelden net dicht, dan tel je nog mee voor het minimum. | `niet-gevonden`, `uitgesloten` |
 | `quiz_vraag(quiz, nr)` | `{nr, vraag, antwoorden: [4], over_ms, antwoord: null \| {keuze, weg}}` | `niet-gevonden`, `uitgesloten`, `afgezegd`, `ongeldig`, `te-vroeg`, `te-laat` |
 | `quiz_antwoord(quiz, nr, keuze, weg)` | `{keuze, weg}`: wat er staat (het eerste antwoord telt) | dezelfde |
@@ -161,7 +161,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 ## Mail, plaatjes en opruimen
 
 - Eén geplande taak, `fillem-quiz`, elke 5 minuten: `intern.quiz_werk()`. Die zet weken klaar, werkt bij, zet mails klaar, ruimt op, en belt de mailfunctie als er iets ligt.
-- `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `vragen-gezien` (na het verzetten tellen ze niet allemaal meer mee), `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
+- `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films` (er staan er nog geen vijf), `vragen`, `vragen-gezien` (na het verzetten tellen ze niet allemaal meer mee), `te-weinig`, `ingevuld`, `schreef` (bij het eerste bericht van de winnaar sinds jouw antwoord, en daarna hooguit elk halfuur), `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
 - De bak `kaartjes` in Storage is besloten: `<prijs-id>/<uuid>.png` (of jpg, webp), hooguit 10 MB en 4 per prijs. De beheerder mag alles, de winnaar alleen lezen wat echt verstuurd is. Een plaatje dat nergens meer bij hoort, haalt `ontdek-opruimen` na een dag weg (`kaartjes_weg_lijst`).
 - Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 90 dagen na het versturen (in het gesprek kan een latere dag zijn afgesproken), of als er nooit kaartjes kwamen tot 90 dagen na de gekozen dag, en als er niets gekozen is tot 30 dagen na de laatste dag om te kiezen; een mail aan een speler 30 dagen. Vragen en genres blijven, daar staat niets van mensen in.
 - **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`). Stap voor stap: [quiz-live.md](../../quiz-live.md).
@@ -175,8 +175,8 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 | `klok.js`, `tijden.js`, `ritme.js` | Rekenwerk zonder scherm: fase, welke vraag, hoeveel tijd, punten; tijden als tekst; hoe vaak de app de stand ophaalt |
 | `bron.js` | Kiest de echte server (`echt.js`) of het voorbeeld (`demo/`) |
 | `logic.js`, `pagina.js` | Wat elk scherm moet tonen, uit stand en klok |
-| `kaart-screen.js`, `pagina-screen.js`, `uitslag-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina, de top 5, het venster 'Doe mee' |
-| `delen.js`, `leven.js` | De pagina bijwerken zonder dat er onder je vinger iets verspringt; aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
+| `kaart-screen.js`, `pagina-screen.js`, `uitslag-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen (en bij Vrienden, voor wie nog geen profiel heeft), de quizpagina, de top 5, het venster 'Doe mee' |
+| `delen.js`, `leven.js` | De pagina bijwerken zonder dat er onder je vinger iets verspringt; aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat; onthouden of er een kaart was (`kb-quizkaart`), zodat de lijst niet verspringt als er geen quiz is |
 | `spel.js`, `gordijn.js`, `spel-stand.js` | Spelen, zonder scherm: het verloop van vraag tot vraag, het gordijn dat in tien seconden dichtgaat, en wat er bij elke stand hoort |
 | `spelen.js`, `aanraken.js`, `spel-screen.js`, `spel-doek.js`, `spel.css`, `spel-groot.css` | Spelen, op het scherm: een laag over alles heen, geen venster. `aanraken.js` telt wat elke vinger doet |
 | `zaal.js`, `zaal.css`, `beelden.js` | De zaal van dichtbij (doek, stoelen), en de filmbeelden die tijdens het wachten al binnenkomen |
@@ -200,4 +200,4 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 
 ### Vlaggen
 
-`quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen` en `melden`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).
+`quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen`, `melden` en `goud`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).

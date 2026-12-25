@@ -65,7 +65,7 @@ Een openbare review kan alleen als je een profiel hebt (de app vraagt eerst om e
 
 ### gesprekken, gesprek_leden, berichten
 
-**gesprekken:** `id` (uuid), `soort` (`twee`, `groep`; later `openbaar` voor genregroepen), `naam` (alleen groepen,
+**gesprekken:** `id` (uuid), `soort` (`twee`, `groep`, en sinds migratie 39 `quiz` en `fillem`; de quizgroep kwam in plaats van de genregroepen), `naam` (alleen groepen,
 1–60 tekens, woordfilter), `gemaakt_door`, `created_at`. Voor `twee` bestaat per paar hooguit één gesprek.
 
 **gesprek_leden:** `gesprek_id`, `user_id` (primaire sleutel samen), `rol` (`lid`, `beheerder`), `gelezen_tot`

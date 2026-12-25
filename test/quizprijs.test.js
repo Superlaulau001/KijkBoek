@@ -204,6 +204,11 @@ test('het open formulier vraagt opnieuw hoe het staat, en de kalender schuift me
   rij = { ...basis(), eerste_dag: '2027-01-18', laatste_dag: '2027-03-16' }; L.weer(); await stil(); assert.equal(roep.length, 2, 'terug in de app'); assert.deepEqual([dag.min, dag.max], ['2027-01-18', '2027-03-16']);
   rij = { ...basis(), stand: 'voorbij', tot: '2027-01-13T22:59:00Z' }; L.weer(); await stil(); assert.equal(topS().stand, 'voorbij', 'intussen om: dan staat dat er');
 });
+test('het formulier kent dezelfde maten als de database: anders zegt de server bij het versturen pas dat het niet kan', () => {
+  const sql = readdirSync('supabase/migrations').sort().map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n'), laatste = re => [...sql.matchAll(re)].at(-1)[1];
+  assert.deepEqual(C.DAGDELEN, [...laatste(/constraint quiz_prijzen_dagdeel check \(dagdeel in \(([^)]+)\)/g).matchAll(/'([^']+)'/g)].map(m => m[1])); assert.equal(C.MAX_BIOSCOOP, +laatste(/char_length\(bioscoop\) between 1 and (\d+)/g));
+  const beheer = readFileSync('src/features/quizbeheer/prijs-screen.js', 'utf8').match(/plusDagen\(inNederland\(nu\(\)\)\.dag, (\d+)\)/)[1]; assert.equal(beheer, laatste(/set ingevuld_op = null, tot = greatest\(x\.tot, intern\.quiz_eind_van_dag\(intern\.quiz_vandaag\(\) \+ (\d+)\)\)/g), 'zo lang krijgt iemand erbij: dat belooft het beheerscherm');
+});
 test('elke fout van de server heeft een eigen zin, in twee talen', () => {
   const sql = readdirSync('supabase/migrations').sort().map(f => readFileSync('supabase/migrations/' + f, 'utf8')).join('\n'), plek = [...sql.matchAll(/create (?:or replace )?function intern\.quiz_kaartje\(/g)].at(-1).index;
   const soorten = [...sql.slice(plek, sql.indexOf('end $$', plek)).matchAll(/raise exception '([a-z-]+)' using errcode = 'P0001'/g)].map(m => m[1]); assert.ok(soorten.length >= 4, 'de test vindt de fouten niet meer');

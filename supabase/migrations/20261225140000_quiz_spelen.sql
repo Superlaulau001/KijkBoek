@@ -205,8 +205,10 @@ begin
   end if;
   select * into ik from intern.quiz_deelnemers d where d.quiz_id = q.id and d.user_id = wie;
   mee := ik.user_id is not null and ik.uitgesloten_op is null;
-  -- twee keer iets te goed (gewonnen, en van een andere week doorgekregen): eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste
-  select * into prijs from intern.quiz_prijzen p where p.winnaar = wie order by case when intern.quiz_prijs_stand(p) = 'invullen' then p.tot end, p.created_at desc limit 1;
+  -- twee keer iets te goed (gewonnen, en van een andere week doorgekregen): eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
+  -- Is de dag van de film geweest, dan is het klaar, en staan de kaartjes alleen nog in het gesprek. Maar je ziet minstens een week dat ze verstuurd zijn.
+  select * into prijs from intern.quiz_prijzen p
+  where p.winnaar = wie and (p.gestuurd_op is null or p.dag >= intern.quiz_vandaag() or p.gestuurd_op > pg_catalog.now() - interval '7 days') order by case when intern.quiz_prijs_stand(p) = 'invullen' then p.tot end, p.created_at desc limit 1;
   return pg_catalog.jsonb_build_object(
     'nu', pg_catalog.now(), 'aan', aan, 'max', intern.groep_max(), 'minimum', intern.quiz_minimum(), 'films_nodig', intern.quiz_films_nodig(),
     'mij', pg_catalog.jsonb_build_object(
@@ -215,7 +217,9 @@ begin
       'akkoord', exists (select 1 from intern.quiz_akkoord k where k.user_id = wie and k.regels >= intern.quiz_regels()),
       'weer_vanaf', intern.quiz_weer_vanaf(wie)),
     'quiz', case when q.id is not null then intern.quiz_week_vorm(q) || pg_catalog.jsonb_build_object(
-      'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null), 'spelers', q.spelers, 'afgezegd', q.afgezegd_om,
+      'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null), 'spelers', q.spelers,
+      -- pas na het begin afgezegd: dan is er wel gespeeld, maar telt het niet mee
+      'afgezegd', case when q.afgezegd_om = 'zelf' and q.afgezegd_op >= q.start_op then 'ongeldig' else q.afgezegd_om end,
       'meedoen', mee, 'uitgesloten', ik.reden,
       'gesprek', (select l.gesprek_id from intern.gesprek_leden l where l.gesprek_id = q.gesprek_id and l.user_id = wie and pg_catalog.now() < q.sluit_op),
       'films', case when pg_catalog.now() >= q.films_op then pg_catalog.to_jsonb(q.films) end,
@@ -229,7 +233,9 @@ begin
 end $$;
 
 -- akkoord: het vinkje bij de spelregels en de leeftijd (18 jaar of ouder). Eén keer is genoeg.
-create function intern.quiz_meedoen(quiz uuid, akkoord boolean default false) returns jsonb
+-- versie: de spelregels die deze app kent. Zijn er nieuwere, dan moet de app eerst bijgewerkt worden: anders ga je akkoord met regels die je niet zag, en rekent je
+-- app misschien met andere tijden dan wij.
+create function intern.quiz_meedoen(quiz uuid, akkoord boolean default false, versie int default 1) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   wie uuid := auth.uid();
@@ -250,6 +256,7 @@ begin
   if not intern.quiz_is_aan() or nu < q.open_op or nu >= q.dicht_op or q.afgezegd_op is not null then raise exception 'dicht' using errcode = 'P0001'; end if;
   if exists (select 1 from intern.quizzen x where x.winnaar = wie and x.maandag = q.maandag - 7) then raise exception 'gewonnen' using errcode = 'P0001'; end if;
   if intern.geziene_films(wie, intern.quiz_films_nodig()) < intern.quiz_films_nodig() then raise exception 'te-weinig-films' using errcode = 'P0001'; end if;
+  if coalesce(versie, 0) < intern.quiz_regels() then raise exception 'oude-app' using errcode = 'P0001'; end if;
   if coalesce(akkoord, false) then
     insert into intern.quiz_akkoord as k (user_id, regels) values (wie, intern.quiz_regels())
     on conflict (user_id) do update set regels = excluded.regels, op = excluded.op where k.regels < excluded.regels;
@@ -740,8 +747,8 @@ select cron.schedule('fillem-quiz', '*/5 * * * *', $cron$ select intern.quiz_wer
 -- ---------- doorgeefluiken ----------
 create function public.quiz_stand() returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_stand() $$;
-create function public.quiz_meedoen(quiz uuid, akkoord boolean default false) returns jsonb
-language sql security invoker set search_path = '' as $$ select intern.quiz_meedoen(quiz, akkoord) $$;
+create function public.quiz_meedoen(quiz uuid, akkoord boolean default false, versie int default 1) returns jsonb
+language sql security invoker set search_path = '' as $$ select intern.quiz_meedoen(quiz, akkoord, versie) $$;
 create function public.quiz_afmelden(quiz uuid) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_afmelden(quiz) $$;
 create function public.quiz_vraag(quiz uuid, nr int) returns jsonb
@@ -772,21 +779,21 @@ language sql security invoker set search_path = '' as $$ select intern.quiz_zeg_
 -- ---------- rechten ----------
 revoke execute on function intern.quiz_telling(uuid, uuid, int), intern.quiz_rang(uuid), intern.quiz_per_vraag(uuid), intern.quiz_vragen_klaar(intern.quizzen),
   intern.quiz_moet_bij(intern.quizzen), intern.quiz_bij(uuid), intern.quiz_probeer_bij(uuid), intern.quiz_alles_bij(), intern.quiz_week_vorm(intern.quizzen), intern.quiz_van_nu(),
-  intern.quiz_weer_vanaf(uuid), intern.quiz_mijn_punten(intern.quizzen, uuid), intern.quiz_mijn_uitslag(intern.quizzen, uuid), intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean),
+  intern.quiz_weer_vanaf(uuid), intern.quiz_mijn_punten(intern.quizzen, uuid), intern.quiz_mijn_uitslag(intern.quizzen, uuid), intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean, int),
   intern.quiz_afmelden(uuid), intern.quiz_speelt(uuid, uuid, int), intern.quiz_volgorde(uuid, int, uuid), intern.quiz_op_volgorde(text[], int[]), intern.quiz_gezien(uuid, int),
   intern.quiz_vraag(uuid, int), intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_week(intern.quizzen), intern.quiz_beheer(),
   intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean),
   intern.quiz_sluit_uit(uuid, text, text), intern.quiz_botst(uuid, timestamptz, timestamptz), intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean),
   intern.quiz_ruim_op(), intern.quiz_werk() from public, anon, authenticated, service_role;
-grant execute on function intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean), intern.quiz_afmelden(uuid), intern.quiz_vraag(uuid, int),
+grant execute on function intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean, int), intern.quiz_afmelden(uuid), intern.quiz_vraag(uuid, int),
   intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_beheer(), intern.quiz_beheer_week(uuid),
   intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean), intern.quiz_sluit_uit(uuid, text, text),
   intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean) to authenticated;
-revoke execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
+revoke execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean, int), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
   public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) from public, anon, authenticated, service_role;
-grant execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
+grant execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean, int), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
   public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) to authenticated;

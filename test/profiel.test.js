@@ -132,10 +132,10 @@ test('mijnprofiel: maken en bewaren controleren eerst zelf', async () => {
   assert.equal(L.mijnCode(), 'ABCD-EFGH');
 });
 
-test('mijnprofiel: op een ander toestel al gemaakt? Dan heb je hem gewoon, zonder foutmelding', async () => {
+test('mijnprofiel: op een ander toestel al gemaakt? Dan heb je hem gewoon, en hoor je dat (hij heet niet zoals je nu invulde)', async () => {
   const c = nepClient(); zetClientVoorTest(c); P.vergeetProfiel(); await P.laadProfiel(); assert.equal(P.bekendProfiel(), null);
   c.db.profiel = { gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: null, openbaar: true, code: 'abcdefgh' };
-  assert.deepEqual(await L.maak({ gebruikersnaam: 'anna_2', weergavenaam: 'Anna' }), { ok: true }); assert.equal(P.bekendProfiel().gebruikersnaam, 'anna_k');
+  assert.deepEqual(await L.maak({ gebruikersnaam: 'anna_2', weergavenaam: 'Anna' }), { ok: true, al: true }); assert.equal(P.bekendProfiel().gebruikersnaam, 'anna_k');
 });
 
 test('mijnprofiel: je code delen haalt het profiel zo nodig eerst op, en geeft anders de fout', async () => {

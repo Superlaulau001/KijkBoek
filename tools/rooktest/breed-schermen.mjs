@@ -15,7 +15,7 @@ const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
 const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
-const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'uitslag-eerste', 'gewonnen', 'doorgekregen', 'afgezegd', 'uitgesloten'];
+const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'uitslag-eerste', 'gewonnen', 'doorgekregen', 'afgezegd', 'ongeldig', 'uitgesloten'];
 /** Het kaartje van wie de voorbeeldquiz won, in het gesprek met Fillem (G). op: wat er al op staat (0 = niets, 1 = de film en de bioscoop, 2 = alles). stap: 1 = verstuurd,
  *  2 = de echte kaartjes zijn er. In de bioscoop draaien de verzonnen films. */
 const BIOS = JSON.stringify(FILMS.map(([k, t, y], i) => ({ id: idVan(i), t, y: String(y), p: `/a-${k}.webp` })));

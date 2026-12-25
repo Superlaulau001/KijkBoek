@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_prijs; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(179);
+select plan(181);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt), geen instellingen, en nog geen plaatjes die weg mogen
 delete from intern.quizzen where true;
@@ -511,12 +511,13 @@ begin
   return pg_temp.na('0') || ' / ' || pg_temp.na('5 minutes');
 end $$;
 set local role authenticated;
-select is(array[pg_temp.nog('70 hours', 0), pg_temp.nog('59 hours', 0), pg_temp.nog('59 hours', 0, '{603}')], array['niets / niets', 'films / niets', 'niets / niets'],
+select is(array[pg_temp.nog('70 hours', 0), pg_temp.nog('59 hours', 0), pg_temp.nog('59 hours', 0, '{1,2,3,4,5}')], array['niets / niets', 'films / niets', 'niets / niets'],
   'de films: zondagavond nog niets, maandagochtend één mail, tenzij ze er al staan');
-select is(array[pg_temp.nog('23 hours', 0, '{603}'), pg_temp.nog('11 hours', 14, '{603}'), pg_temp.nog('11 hours', 15, '{603}')], array['niets / niets', 'vragen / niets', 'niets / niets'],
+select is(pg_temp.nog('59 hours', 0, '{1,2,3,4}'), 'films / niets', 'er horen er minstens vijf te staan');
+select is(array[pg_temp.nog('23 hours', 0, '{1,2,3,4,5}'), pg_temp.nog('11 hours', 14, '{1,2,3,4,5}'), pg_temp.nog('11 hours', 15, '{1,2,3,4,5}')], array['niets / niets', 'vragen / niets', 'niets / niets'],
   'de vragen: dinsdagavond nog niets, woensdagochtend één mail als er nog maar 14 zijn');
 select is(pg_temp.nog('11 hours', 0), 'films, vragen / niets', 'staat er woensdagochtend nog helemaal niets, dan komen ze allebei');
-select is(array[pg_temp.nog('1 hour 6 minutes', 14, '{603}'), pg_temp.nog('1 hour', 14, '{603}')], array['vragen / niets', 'niets / niets'], 'vanaf 19:00 is het voor de vragen te laat');
+select is(array[pg_temp.nog('1 hour 6 minutes', 14, '{1,2,3,4,5}'), pg_temp.nog('1 hour', 14, '{1,2,3,4,5}')], array['vragen / niets', 'niets / niets'], 'vanaf 19:00 is het voor de vragen te laat');
 select is(pg_temp.nog('0', 15), 'niets / niets', 'en vanaf de start voor de films');
 select is(array[pg_temp.nog('59 hours', 0, '{}', 'zelf'), pg_temp.nog('11 hours', 0, '{}', 'te-weinig')], array['niets / niets', 'niets / niets'], 'voor een quiz die niet doorgaat, hoeft er niets klaar te staan');
 reset role;
@@ -527,15 +528,15 @@ set local role authenticated;
 select is(pg_temp.nog('11 hours', 0), 'films, vragen / niets', 'het is woensdagochtend, en er staat niets klaar');
 select pg_temp.schuift('7 days');
 select is(array[pg_temp.na('0'), pg_temp.na('5 days 1 hour'), pg_temp.na('2 days')], array['niets', 'films', 'vragen'], 'gaat hij een week later, dan hoort de beheerder het die week gewoon weer');
-select is(pg_temp.nog('11 hours', 15, '{603}') || ', ' || pg_temp.door(), 'niets / niets, te-vroeg', 'zolang er geen uitslag is, valt er ook niets door te geven');
+select is(pg_temp.nog('11 hours', 15, '{1,2,3,4,5}') || ', ' || pg_temp.door(), 'niets / niets, te-vroeg', 'zolang er geen uitslag is, valt er ook niets door te geven');
 reset role;
 create function pg_temp.gezien(n int) returns text language sql security definer as $$   -- hij is verzet, en de spelers zagen de eerste n vragen al. → de mails van nu
   update intern.quiz_vragen set geschrapt_op = case when nr <= n then now() end where quiz_id = pg_temp.w(1);
   select pg_temp.na('0') $$;
 set local role authenticated;
-select is(array[pg_temp.nog('13 hours', 15, '{603}'), pg_temp.gezien(4), pg_temp.na('1 hour'), pg_temp.na('5 minutes')], array['niets / niets', 'niets', 'vragen-gezien', 'niets'],
+select is(array[pg_temp.nog('13 hours', 15, '{1,2,3,4,5}'), pg_temp.gezien(4), pg_temp.na('1 hour'), pg_temp.na('5 minutes')], array['niets / niets', 'niets', 'vragen-gezien', 'niets'],
   'staan er 15 vragen, maar tellen er vier niet meer mee omdat de spelers ze al zagen, dan komt daar die ochtend ook een mail over');
-select is(pg_temp.nog('11 hours', 15, '{603}') || ', ' || pg_temp.gezien(15), 'niets / niets, vragen-gezien', 'en ook als ze ze allemaal al zagen');
+select is(pg_temp.nog('11 hours', 15, '{1,2,3,4,5}') || ', ' || pg_temp.gezien(15), 'niets / niets, vragen-gezien', 'en ook als ze ze allemaal al zagen');
 
 -- ---------- de mails: de winnaar schrijft iets ----------
 reset role;
@@ -600,7 +601,7 @@ select pg_temp.opnieuw();
 set local role service_role;
 insert into bewaar values ('aan wies', public.quiz_mail_claim());
 select is(pg_temp.antwoord('aan wies') #- '{0,id}', jsonb_build_array(jsonb_build_object('soort', 'gewonnen', 'voor', 'speler', 'aan', 'wies@kaartje.test.invalid', 'genre', 'horror',
-    'start_op', now() - interval '16 hours', 'aanmeldingen', 5, 'tot', pg_temp.eind(pg_temp.vandaag() + 7), 'dag', null)),
+    'films_op', now() - interval '3 days', 'start_op', now() - interval '16 hours', 'aanmeldingen', 5, 'tot', pg_temp.eind(pg_temp.vandaag() + 7), 'dag', null)),
   'de server krijgt het adres van wies, welke quiz het was, en tot wanneer ze kan invullen');
 select is(array[pg_temp.haal('0'), pg_temp.haal('9 minutes 59 seconds'), pg_temp.haal('2 seconds')], array['niets', 'niets', 'gewonnen'], 'binnen tien minuten krijgt hij dezelfde niet nog eens, daarna wel');
 select is(array[public.quiz_mail_klaar(array[gen_random_uuid()]), public.quiz_mail_klaar('{}'), public.quiz_mail_klaar(null)], array[0, 0, 0], 'een mail die niet bestaat, valt niet af te vinken');
@@ -611,7 +612,7 @@ select pg_temp.opnieuw();
 select pg_temp.later('9 days');
 select from pg_temp.door();
 create function pg_temp.opgehaald() returns jsonb language sql as $$   -- per soort wat de server erbij krijgt
-  select jsonb_object_agg(x ->> 'soort', x - array['id', 'soort', 'genre', 'start_op', 'aanmeldingen']) from jsonb_array_elements(public.quiz_mail_claim()) x $$;
+  select jsonb_object_agg(x ->> 'soort', x - array['id', 'soort', 'genre', 'films_op', 'start_op', 'aanmeldingen']) from jsonb_array_elements(public.quiz_mail_claim()) x $$;
 set local role service_role;
 select is(pg_temp.opgehaald(), jsonb_build_object('gewonnen', jsonb_build_object('voor', 'speler', 'aan', 'tobi@kaartje.test.invalid', 'tot', pg_temp.eind(pg_temp.vandaag() + 7), 'dag', null)),
   'na het doorgeven gaat het over het kaartje van tobi');
@@ -663,6 +664,13 @@ select pg_temp.kiest(10, 2);
 select is(pg_temp.te_goed(2), 'week 2 invullen, plek 1', 'heeft hij er een ingevuld, dan staat de andere er');
 update intern.quiz_prijzen set film_id = 603, bioscoop = 'De Fuik', dag = pg_temp.vandaag() + 9, dagdeel = 'avond', ingevuld_op = now(), created_at = now() - interval '1 minute' where quiz_id = pg_temp.w(2);
 select is(pg_temp.te_goed(2), 'week 1 ingevuld, plek 2', 'en zijn ze allebei ingevuld, dan de laatste die hij kreeg');
+-- de kaartjes van week 1 zijn zo lang geleden verstuurd, en de dag van de film is over zo veel dagen
+create function pg_temp.verstuurd(dagen int, geleden interval) returns text language sql as $$
+  update intern.quiz_prijzen set film_id = 603, bioscoop = 'De Fuik', dag = pg_temp.vandaag() + dagen, dagdeel = 'avond', ingevuld_op = now() - geleden, gestuurd_op = now() - geleden, beelden = '{x}' where quiz_id = pg_temp.w(1);
+  select pg_temp.te_goed(1) $$;
+select pg_temp.opnieuw();
+select is(array[pg_temp.verstuurd(0, '9 days'), pg_temp.verstuurd(-1, '9 days'), pg_temp.verstuurd(-1, '6 days')], array['week 1 gestuurd, plek 1', null, 'week 1 gestuurd, plek 1'],
+  'dat de kaartjes er zijn, staat er tot en met de dag van de film, en minstens een week');
 
 -- ---------- een account dat weg is ----------
 create function pg_temp.won(n int) returns text language plpgsql as $$   -- de plek die deze speler ziet, en of er staat dat hij won

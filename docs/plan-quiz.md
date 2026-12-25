@@ -1,6 +1,6 @@
 # Plan: de filmquiz van de week
 
-**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Het bouwen is begonnen, op branch `quiz`. Hoe ver het is, staat bij [Bouwen, in stappen](#bouwen-in-stappen).
+**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Gebouwd op 24 en 25 december. Wat er staat, lees je in [stand-van-de-code.md](stand-van-de-code.md); hoe hij live gaat in [quiz-live.md](quiz-live.md). Dit plan blijft staan zoals het was, op een paar verbeteringen na.
 
 **Waarom:** elke week een reden om Fillem te openen, en elke week iemand die twee bioscoopkaartjes wint.
 
@@ -54,7 +54,7 @@ De tijden staan per week in de database. Zo kun je een quiz verzetten, bijvoorbe
 
 Bovenaan Vrienden → Groepen staat altijd een kaart van de quiz, ook als je niet meedoet. Een tik opent de quizpagina. Helemaal bovenaan staan de prijs en het doel:
 
-> **Win twee bioscoopkaartjes naar een film die jij kiest.** Haal de meeste punten in 15 vragen over horrorfilms.
+> **Win twee bioscoopkaartjes voor een film die jij kiest.** Haal de meeste punten in 15 vragen over horrorfilms.
 
 Daaronder staan de dagen, hoeveel stoelen er nog vrij zijn, hoe het werkt, de spelregels en de knop 'Doe mee'.
 
@@ -269,7 +269,8 @@ Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` all
 
 | Waar | Wat |
 | --- | --- |
-| `src/features/quiz/` | De quizpagina, het spelen, de uitslag en het invulkaartje. `klok.js` rekent uit waar we in de week zijn, zonder scherm, dus goed te testen. In `demo/` staat de voorbeeldquiz. |
+| `src/features/quiz/` | De quizpagina, het spelen en de uitslag. `klok.js` rekent uit waar we in de week zijn, zonder scherm, dus goed te testen. In `demo/` staat de voorbeeldquiz. |
+| `src/features/quizprijs/` | Het invulkaartje van de winnaar, en de kaartjes zelf |
 | `src/features/quizbeheer/` | Jouw scherm: Instellingen → Filmquiz. `plakken.js` maakt van een stuk tekst 15 vragen. |
 | `src/core/gedeeld/quiz.js` | Alle verzoeken aan de server |
 | `src/core/wekker.js` | De enige plek die het pakket voor meldingen kent. Noem dit niet `meldingen`: dat zijn in de code al de klachten over berichten en reviews (`intern.meldingen`). |
@@ -277,7 +278,7 @@ Zelfde opzet als de chat: tabellen en logica in schema `intern`, in `public` all
 | `src/features/import/` | Onthoudt na het importeren de voorkeur `import` |
 | `src/features/chat/` | Het gesprek met Fillem, met het app-icoon als gezicht |
 
-Vlaggen: `quiz` bestaat al. Nieuw zijn `quizBeheer` (dan kun jij een quiz klaarzetten terwijl hij voor anderen nog uit staat) en `quizDemo` (de voorbeeldquiz). `RELEASE=1 npm run regels` gaat bewaken dat `quizDemo` uit staat, en dat `quiz` alleen aan kan samen met `vrienden`, `chat`, `groepen` en `melden`.
+Vlaggen: `quiz` bestaat al. Nieuw zijn `quizBeheer` (dan kun jij een quiz klaarzetten terwijl hij voor anderen nog uit staat) en `quizDemo` (de voorbeeldquiz). `RELEASE=1 npm run regels` gaat bewaken dat `quizDemo` uit staat, en dat `quiz` alleen aan kan samen met `vrienden`, `chat`, `groepen`, `melden` en `goud`.
 
 ### Hier gaat het anders mis
 
@@ -291,7 +292,7 @@ Nagekeken in de code van nu.
 6. **`quiz_antwoord` zegt nooit of het goed was.** Anders proberen vier vrienden elk een ander antwoord, en weet de laatste het.
 7. **Geplande taken lopen in UTC.** Reken elk moment uit in `Europe/Amsterdam`, ook rond de zomertijd.
 8. **Een `update` of `delete` zonder `where` weigert de server** als hij via de API komt. Dat was de les van migratie 35.
-9. **Het Bedieningspaneel openen telt op de iPhone als weggaan uit de app.** Zeg dat vóór de quiz begint.
+9. **Het Bedieningspaneel openen lijkt op de iPhone op weggaan uit de app.** Opgelost: de quiz telt het niet als weggaan (`opVerborgen` in `core/levensloop.js`).
 10. **De lijst 'nu in de bioscoop' hangt aan de kaartjesknop** (`laadBioscoop` in `film/kaartjes.js`, achter `flags.kaartjes`). Maak hem los.
 11. **Een schermafbeelding van een kaartje mag niet te klein worden.** De code erop moet te scannen blijven. Het verkleinen van de makersfoto's past hier dus niet.
 12. **De server kan niet zien of je echt importeerde.** Dat gebeurt op de telefoon. Wie technisch handig is, kan een gouden stoel namaken. Voor een stoel is dat niet erg, dus houd het simpel.

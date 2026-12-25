@@ -35,8 +35,8 @@ test('de stand: alles in milliseconden, en wat er niet is blijft null', async ()
 });
 test('meedoen, afmelden en de foutsleutels', async () => {
   roep.length = 0; antwoord.quiz_meedoen = antwoord.quiz_afmelden = { nu: '2027-01-10T12:05:00Z', mij: {}, quiz: null };
-  assert.equal((await Q.doeMee('q1', true)).ok, true); assert.equal((await Q.meldAf('q1')).ok, true);
-  assert.deepEqual(roep, [['quiz_meedoen', { quiz: 'q1', akkoord: true }], ['quiz_afmelden', { quiz: 'q1' }]]);
+  assert.equal((await Q.doeMee('q1', true, 3)).ok, true); assert.equal((await Q.meldAf('q1')).ok, true);
+  assert.deepEqual(roep, [['quiz_meedoen', { quiz: 'q1', akkoord: true, versie: 3 }], ['quiz_afmelden', { quiz: 'q1' }]]);
   stuk.quiz_meedoen = 'vol'; assert.deepEqual(await Q.doeMee('q1'), { fout: 'vol' }); stuk.quiz_meedoen = 'iets anders'; assert.equal((await Q.doeMee('q1')).fout, 'onbekend'); stuk = {};
 });
 test('spelen: een vraag, een antwoord en de uitkomst', async () => {

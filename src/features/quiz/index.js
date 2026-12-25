@@ -10,6 +10,7 @@ import { opVoorgrond } from '../../core/levensloop.js';
 import { opRustigMoment } from '../../core/rust.js';
 import { isNative } from '../../core/platform.js';
 import { bijUitloggen } from '../../core/sessie.js';
+import { S } from '../../core/shell.js';
 import { store } from '../../core/store/index.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
@@ -21,7 +22,7 @@ import { afspraakVan, agendaTekst } from './agenda.js';
 import { bron, opWijziging, quizAan, vergeet } from './bron.js';
 import { herinner } from './herinner.js';
 import { herinnerBlok } from './herinner-screen.js';
-import { begin } from './leven.js';
+import { begin, zonderProfiel } from './leven.js';
 import { beeldVan } from './logic.js';
 import { drawQuiz } from './pagina-screen.js';
 import './meedoen.js';
@@ -38,7 +39,12 @@ addTexts('nl', nl, 'quiz'); addTexts('en', en, 'quiz');
 bijUitloggen(() => { sluitSpel(); vergeet(); herinner.vergeet() });
 registerSheet('quiz', drawQuiz, { account: 'vrienden', pad: 'quiz', van: () => (quizAan() ? { k: 'quiz' } : null), weg: () => !quizAan(), onder: ['sociaal', 'groepen'], titel: () => t('quiz.naam') });
 registerSheetRefresh('quiz', keepTop);
-const open = () => { if (quizAan() && topS()?.k !== 'quiz') naar({ k: 'quiz' }) };
+function open() {
+  if (!quizAan() || topS()?.k === 'quiz') return;
+  // Zonder profiel zijn er nog geen delen. Maak je er op de quizpagina een, dan sta je daarna bij de kaart van de quiz, en niet bij Activiteiten
+  if (S.tab === 'sociaal' && zonderProfiel()) { S.soc = 'groepen'; genavigeerd(); return queueMicrotask(() => naar({ k: 'quiz' })) }   // na elkaar: allebei een eigen adres
+  naar({ k: 'quiz' });
+}
 registerRoute('quiz', open);   // een tik op een melding (main.js)
 
 /** Wat er over de herinneringen in beeld staat opnieuw tekenen: de quizpagina of Instellingen. */

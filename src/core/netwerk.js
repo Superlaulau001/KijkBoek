@@ -14,7 +14,7 @@ export const LIMIET = {
   plaatje: 30e3,     // een poster voor de postercache of het deelkaartje
   kaartje: 120e3,    // een bioscoopkaartje (hooguit 10 MB): je opent het bij de deur van de bioscoop, en daar is het bereik vaak slecht
   quiz: 8e3,         // hoe de filmquiz ervoor staat, en meedoen: vol is vol, dus lang wachten kan niet
-  quizSpel: 3e3      // een vraag, een antwoord of een uitkomst: een vraag duurt tien seconden, dus wat blijft hangen moet snel opnieuw
+  quizSpel: 9e3      // een vraag, een antwoord of een uitkomst: een traag antwoord is vaak nog op tijd. Blijft het hangen, dan ging er al een tweede weg (quiz/spel.js)
 };
 
 /** Wacht op p, maar hooguit ms milliseconden (heel slecht netwerk). → de uitkomst van p, of 'te-laat'. p loopt daarna gewoon door. */

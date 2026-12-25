@@ -5,6 +5,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { zodraLos } from '../../core/vinger.js';
 import { store } from '../../core/store/index.js';
 import * as Q from '../../core/gedeeld/quiz.js';
+import { REGELS, TIJD, beginVan } from './klok.js';
 import { isOud, totKijk } from './ritme.js';
 
 export const voorbeeld = false;
@@ -79,7 +80,7 @@ export const terug = () => kijk({ opnieuw: true });
 async function doe(werk) {
   const s = geheugen(), van = Date.now(), r = await werk();
   if (geheugen() !== s) return r;
-  if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'afgezegd', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
+  if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
   meld(); plan(); return r;
 }
 const wacht = ms => new Promise(ok => { setTimeout(ok, ms) });
@@ -93,15 +94,31 @@ function netOpen(quiz) {
 export const doeMee = (quiz, akkoord) => doe(async () => {
   const s = geheugen().stand; if (!((s?.mij.gezien ?? 0) >= (s?.filmsNodig ?? 1))) await store.syncNu();
   for (let keer = 1; ; keer++) {
-    const r = await Q.doeMee(quiz, akkoord), hapert = ['server', 'onbekend'].includes(r.fout) && keer < 3;
+    const r = await Q.doeMee(quiz, akkoord, REGELS), hapert = ['server', 'onbekend'].includes(r.fout) && keer < 3;
     if (!hapert && (r.fout !== 'dicht' || keer > 4 || !netOpen(quiz))) return r;
     await wacht(500);
   }
 });
 export const meldAf = quiz => doe(() => Q.meldAf(quiz));
 
-/** Waar het spelen mee werkt (spel.js), voor deze quiz. */
-export const spelBron = q => ({ nu, vraag: nr => Q.haalVraag(q.id, nr), antwoord: (nr, wat) => Q.stuurAntwoord(q.id, nr, wat), uitkomst: nr => Q.haalUitkomst(q.id, nr) });
+/**
+ * Waar het spelen mee werkt (spel.js), voor deze quiz en dit account: log je uit, of logt er iemand anders in, dan gaat er niets meer weg. Bij elke vraag zegt de
+ * server hoeveel tijd je nog hebt, en daarmee meten we de klok opnieuw: was de meting bij het binnenkomen traag, dan loopt hij niet de hele quiz achter. Dat gaat
+ * met de tijden van nu, niet met die van q: de quiz kan intussen verzet zijn.
+ */
+export function spelBron(q) {
+  const van = wie(), mits = fn => async (...wat) => (wie() === van ? fn(...wat) : { fout: 'ander-account' });
+  const beginNu = nr => { const w = geheugen().stand?.quiz; return w?.id === q.id ? beginVan(w, nr) : null };
+  return {
+    nu,
+    vraag: mits(async nr => {
+      const op = Date.now(), begin = beginNu(nr), r = await Q.haalVraag(q.id, nr);
+      if (r.ok && begin && beginNu(nr) === begin) klok.meet(begin + TIJD - r.overMs, op);
+      return r;
+    }),
+    antwoord: mits((nr, wat) => Q.stuurAntwoord(q.id, nr, wat)), uitkomst: mits(nr => Q.haalUitkomst(q.id, nr))
+  };
+}
 
 // ---------- de kaartjes ----------
 /** De prijs bij een gesprek met Fillem, uit het geheugen. → {stand: 'laden' | 'fout' | 'ok', prijs, fout} */
@@ -116,7 +133,11 @@ export async function laadPrijs(gesprek) {
 export async function vulIn(gesprek, wat) {
   const s = geheugen(), p = prijs(gesprek).prijs; if (!p) return { fout: 'niet-gevonden' };
   const r = await Q.vulIn(p.id, wat); if (geheugen() !== s) return r;
-  if (r.ok) { s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs }); meld() } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) laadPrijs(gesprek);
+  if (r.ok) {
+    s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs });
+    if (s.stand?.prijs?.gesprek === gesprek) s.stand = { ...s.stand, prijs: { ...s.stand.prijs, stand: r.prijs.stand } };   // de quizpagina vraagt er dan ook niet meer om
+    meld();
+  } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) { laadPrijs(gesprek); ververs() }
   return r;
 }
 export const kaartje = pad => Q.haalKaartje(pad);

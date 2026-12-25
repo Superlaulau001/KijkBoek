@@ -4,6 +4,8 @@
   html.groot .vdeel:has(> .qkaartvak) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding: 14px var(--zij) 0; }
   html.groot .vdeel > .qkaartvak { margin: 0; padding: 0; } html.groot .qkaartvak + .gkaarten { display: contents; }
   html.groot .qkaartvak ~ :not(.gkaarten) { grid-column: 1 / -1; margin-inline: 0; } html.groot .qkaartvak ~ .gnieuw { justify-self: start; margin-top: -6px; } html.groot .qkaartvak ~ .vvoorbeeld { margin-top: 0; }
+  /* nog geen profiel: de kaart met daaronder 'Eerst een profiel', in het midden en zo breed als de lijst op een laptop */
+  html.groot .vdeel:has(> .qkaartvak + .vleeg) { display: block; max-width: 420px; margin: 0 auto; } html.groot .qkaartvak + .vleeg { padding: 48px 20px 0; }
 }
 @media (min-width: 1100px) {
   html.groot .vdeel:has(> .qkaartvak) { grid-template-columns: minmax(0, 1fr); gap: 20px; }

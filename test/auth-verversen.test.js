@@ -70,3 +70,8 @@ test('een nieuwe toegangscode is nooit die van een ander account, en er is er ge
   assert.equal(await sb.nieuweCode(SUPABASE.key), null); assert.equal(await sb.nieuweCode(''), null); assert.equal(ververst(), 0);
   assert.ok(await sb.nieuweCode(jwt('acc-bob')), 'een ander verzoek ververste al: die code meteen'); assert.equal(ververst(), 0);
 });
+
+test('wat pas weggaat als je de app verlaat (tot waar je las, en dat je wegging bij een quizvraag) komt ook aan als je het tabblad sluit', async () => {
+  const { c } = begin(); for (const f of ['gelezen', 'quiz_antwoord', 'berichten', 'quiz_vraag']) await c.rpc(f, {});
+  assert.deepEqual(n.verzoeken.map(v => [v.wat, v.blijf]), [['gelezen', true], ['quiz_antwoord', true], ['berichten', false], ['quiz_vraag', false]]);
+});
