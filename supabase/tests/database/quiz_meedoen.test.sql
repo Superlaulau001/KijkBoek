@@ -178,7 +178,8 @@ set local role authenticated;
 select pg_temp.als(1);
 select is((select array_agg(k order by k collate "C") from jsonb_object_keys(public.quiz_stand()) k),
   array['aan', 'films_nodig', 'max', 'mij', 'minimum', 'nu', 'prijs', 'quiz', 'volgende'], 'de stand heeft precies de afgesproken velden');
-select ok((select (s ->> 'nu')::timestamptz between now() and clock_timestamp() and s ->> 'nu' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d' from public.quiz_stand() s), 'nu is de klok van de server');
+select ok((select (s ->> 'nu')::timestamptz = now() and s ->> 'nu' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d' from public.quiz_stand() s),
+  'nu is de tijd op de server waarop de inhoud is bepaald, niet die van het einde van het verzoek');
 select is(pg_temp.kies(public.quiz_stand(), 'aan', 'quiz', 'prijs'), '{"aan": true, "quiz": null, "prijs": null}', 'nog geen groep open: geen quiz');
 select is(public.quiz_stand() -> 'mij', '{"profiel": true, "geschorst": false, "beheerder": false, "gezien": 50, "akkoord": false, "weer_vanaf": null}',
   'hoe jij ervoor staat, zie je dan al wel');

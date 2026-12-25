@@ -150,7 +150,7 @@ select is(pg_temp.anders((pg_temp.beheer(pg_temp.w(7)))[3:] || (pg_temp.beheer(n
 -- ---------- de lijst met weken ----------
 select pg_temp.leeg();
 select is(public.quiz_beheer() - 'nu' - 'genres', '{"aan": false, "minimum": 5, "films_nodig": 50, "max": 250, "weken": []}', 'er is nog niets: de quiz staat uit, en er zijn geen weken');
-select ok((public.quiz_beheer() ->> 'nu')::timestamptz between now() and clock_timestamp(), 'nu is de klok van de server');
+select is((public.quiz_beheer() ->> 'nu')::timestamptz, now(), 'nu is de tijd op de server waarop de inhoud is bepaald');
 select pg_temp.week(k, 'open', interval '-7 days' * k) from generate_series(-9, 7) k;
 select is(pg_temp.maandagen(public.quiz_beheer()), (select jsonb_agg(pg_temp.ma(k)) from generate_series(-8, 7) k), 'de lijst begint acht weken terug, en loopt tot de laatste week die klaarstaat');
 select pg_temp.nieuw('dicht', '-1 minute', 5, 2);
