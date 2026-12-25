@@ -5,7 +5,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .kopbalk:has(~ .gvoet) { margin: 0; }
 .gheel { white-space: normal; } .gheel > span { display: inline-block; }   /* de kop van de quizgroep: tot wanneer hij er is moet je altijd kunnen lezen */
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-/* Rustige regel in een gesprek. boven: bij de quizgroep en bij Fillem staat hij direct onder de kop, en de berichten onderaan */
+/* Rustige regel in een gesprek. boven: bij Fillem staat hij direct onder de kop, en de berichten onderaan */
 .guitleg { align-self: center; margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.35; text-align: center; text-wrap: balance; } .guitleg.boven { margin-bottom: auto; }
 .gesprek > .btn { align-self: center; width: auto; margin-top: var(--ruimte-3); }
 .gesprek > .vstand { margin-block: auto; text-wrap: balance; }   /* laden, een fout, of een groep die dicht is */
@@ -20,7 +20,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gb > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .gb.jij > div { align-items: flex-end; }
 .gplek { flex: none; width: 28px; }
 .gwie { margin: 0 0 3px 14px; color: var(--c); font-weight: 600; font-size: .9375rem; line-height: 1.2; text-wrap: balance; }
-.gbub { padding: 9px 14px 10px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); font-size: 1.0625rem; line-height: 1.32; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gbub { padding: 9px 14px 10px; border-radius: var(--radius-xl); background: var(--kleur-bericht-ander); font-size: 1.0625rem; line-height: 1.32; text-align: left; white-space: pre-wrap; text-wrap: pretty; overflow-wrap: anywhere; }   /* pretty: geen los woord op de laatste regel */
 button.gbub { position: relative; } button.gbub::after { content: ""; position: absolute; inset: -2px 0; }   /* één regel is net geen 44 hoog: je kunt er iets omheen tikken */
 .gb.jij .gbub { background: var(--kleur-bericht); } .gbub.weg { margin: 0; color: var(--kleur-tekst-zacht); } .gb.jij .gbub.weg { color: var(--kleur-tekst-op-bericht); }
 .gb.eind .gbub { border-bottom-left-radius: 5px; } .gb.jij.eind .gbub { border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: 5px; }
