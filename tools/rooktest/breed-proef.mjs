@@ -152,6 +152,9 @@ proef('Een klein venster ligt over de film; sluit je het, dan sta je weer in de 
   await kies(); await A.ev('history.back()'); await tot(A, 'de terugknop van de browser: weer in de film', STAPEL, film);
   await kies(); await A.ev(`(await import('/src/core/sheets.js')).show({k:'list',lid:(await import('/src/core/store/index.js')).store.lists.all()[0].id})`); await tot(A, 'een lijst erbovenop', STAPEL, ['film lpick list', false, 0, true]); await A.ev(`(await import('/src/core/sheets.js')).back()`); await tot(A, 'terug van een pagina naar het venster: de film ligt er weer achter', STAPEL, erop); await toets(A, 'Escape'); await tot(A, 'terug in de film', STAPEL, film);
   await toets(A, 'Escape'); await tot(A, 'nog eens Escape: de film dicht', `return $('#sheet').hidden`, true); klopt('er blijft niets achter', await A.ev(`return !$('.achter')`));
+  await A.ev(`(await import('/src/core/sheets.js')).show({k:'settings'})`); await sleep(500);
+  const y = await A.ev(`const p=$('#panel');p.scrollTop=1e6;await w(100);return Math.round(p.scrollTop)`); klopt('Instellingen, helemaal onderaan', y > 100);
+  await A.ev(`(await import('/src/core/sheets.js')).show({k:'lbStart'})`); await tot(A, 'ook dan schuift de pagina erachter geen regel op', STAPEL, ['settings lbStart', true, y, false]);
 });
 
 proef('Een klein venster over wat naast de lijst staat; Escape gaat steeds één stap terug', 'laptop', async ({ A }) => {
