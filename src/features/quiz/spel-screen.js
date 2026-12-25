@@ -16,7 +16,7 @@ const ANTWOORD = nr => `<button class="qantw" data-quiz-kies="${nr}"><kbd aria-h
 export const schil = () => `<div class="qbinnen">
   <header class="qkop"><button class="qsluit" data-act="quizSluit" aria-label="${t('quiz.spel.sluiten')}">${svg('x', 2.2)}</button><p class="qnr"></p><p class="qpunten"></p></header>
   <div class="qscherm qgordijn"><i class="qlicht"></i><div class="qfilm" aria-hidden="true"></div><div class="qervoor"></div><p class="qhapert"></p></div>
-  <div class="qvak"><div class="qzaalvak"></div><div class="qspeelvak"><h2 class="qvraag" aria-live="assertive"></h2><div class="qantwoorden">${[1, 2, 3, 4].map(ANTWOORD).join('')}</div><div class="qweg" role="alertdialog" aria-labelledby="q-weg"></div></div></div>
+  <div class="qvak"><div class="qzaalvak"></div><div class="qspeelvak"><div class="qvraag" aria-live="assertive"></div><div class="qantwoorden">${[1, 2, 3, 4].map(ANTWOORD).join('')}</div><div class="qweg" role="alertdialog" aria-labelledby="q-weg"></div></div></div>
 </div><div class="qbeelden" aria-hidden="true"></div><p class="vo" aria-live="polite"></p>`;
 
 /** De regel naast het kruisje. Is de uitkomst er, of komt hij niet, dan telt hij af naar de volgende vraag. */
@@ -56,7 +56,7 @@ export function werkBij(el, s, o) {
   if (!speelt) { zetHtml(vak('.qzaalvak'), inZaal(s, o)); return doek }
   const antwoorden = vak('.qantwoorden');
   vak('.qspeelvak').className = `qspeelvak${s.vraag ? ' beurt' + s.nr % 2 : ''}${s.uitkomst ? ' klaar' : ''}`;
-  zetHtml(vak('.qvraag'), s.vraag ? `<span${s.vraag.length > LANG ? ' class="qlang"' : ''}>${esc(s.vraag)}</span>` : '');
+  zetHtml(vak('.qvraag'), s.vraag ? `<h2${s.vraag.length > LANG ? ' class="qlang"' : ''}>${esc(s.vraag)}</h2>` : '');
   antwoorden.inert = !!o.sluitVraag;
   if ([...antwoorden.children].map((b, i) => antwoord(b, s, i + 1)).includes(true)) pasLetters(el);
   zetHtml(vak('.qweg'), o.sluitVraag ? wegVraag() : '');

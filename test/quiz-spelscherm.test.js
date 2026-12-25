@@ -77,6 +77,10 @@ test('voor het gordijn: de tijd vult spelen.js in, en elke zin staat op zijn eig
   assert.match(ervoor('weg', st({ weg: true }), o()), /weg\.<br>Deze/); assert.match(ervoor('wacht', st({ deel: 'voor' }), o()), /De quiz begint over/); assert.match(ervoor('wacht', st({ deel: 'voor' }), o({ oefenen: true })), /De eerste vraag begint over/);
   assert.match(ervoor('stop', st({ stop: 'verzet' }), o({ week: { startOp: Date.parse('2027-01-06T19:00:00Z') } })), /verzet naar woensdag 6 januari om \d\d\.00\./);
 });
+test('elke stand heeft één kop, voor wie met VoiceOver van kop naar kop gaat, en die is nooit leeg', () => {
+  assert.doesNotMatch(schil(), /<h[1-3]/, 'zolang de vraag nog onderweg is, is er geen kop'); assert.match(ervoor('stop', st({ stop: 'afgezegd' }), o()), /^<h2 class="qzin">[^<]+<\/h2>$/, 'gestopt: er is geen vraag meer, dus dit is de kop');
+  assert.match(ervoor('weg', st({ weg: true }), o()), /^<p /, 'hier is de vraag de kop'); for (const [doek, deel] of [['wacht', 'voor'], ['punten', 'na']]) assert.equal(ervoor(doek, st({ deel }), o()).split('<h2').length, 2, doek);
+});
 test('klaar: de punten van de server tellen, en tot die er zijn wat je onderweg zag', () => {
   const s = st({ deel: 'na', totaal: 700, aantalGoed: 6 }), week = { punten: { punten: 1486, goed: 12, van: 14 } };
   assert.match(ervoor('punten', s, o()), /<b>700<\/b> punten/); assert.match(ervoor('punten', s, o({ week })), /<b>1\.486<\/b> punten[\s\S]*12 van de 14 vragen goed/);

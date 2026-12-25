@@ -81,7 +81,7 @@
 
 /* de vraag staat vlak boven de antwoorden. Past hij echt niet, dan rolt hij in zijn eigen vak */
 .qvraag { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; margin: 0; padding: var(--qlucht) var(--qzijde) var(--qluchtonder); font-weight: 600; font-size: var(--qvraagletter); line-height: 1.18; letter-spacing: -.015em; scrollbar-width: none; }
-.qvraag span { margin-top: auto; text-wrap: balance; overflow-wrap: anywhere; } .qvraag .qlang { font-size: var(--qlangeletter); line-height: 1.22; letter-spacing: -.01em; }
+.qvraag h2 { margin: auto 0 0; font: inherit; text-wrap: balance; overflow-wrap: anywhere; } .qvraag .qlang { font-size: var(--qlangeletter); line-height: 1.22; letter-spacing: -.01em; }
 .qspeelvak.klaar .qvraag { color: var(--kleur-tekst-zacht); }
 .qantwoorden { flex: none; display: grid; gap: var(--qtussen); padding: 0 var(--qzijde) var(--qvoet); }
 /* Een letter verandert nooit van plek, grootte of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd */
@@ -99,7 +99,7 @@
 .qweg p { flex: 1; margin: 0; font-weight: 600; font-size: min(1.375rem, 25px, 6.2cqw); line-height: 1.24; letter-spacing: -.01em; text-wrap: balance; } .qweg .btn { flex: none; }
 
 /* ---- wat er beweegt ---- */
-.beurt0 :is(.qvraag, .qantw) > span { animation: qin-even .22s; } .beurt1 :is(.qvraag, .qantw) > span { animation: qin-oneven .22s; }   /* twee namen: zo begint hij bij elke vraag opnieuw */
+.beurt0 :is(.qvraag > h2, .qantw > span) { animation: qin-even .22s; } .beurt1 :is(.qvraag > h2, .qantw > span) { animation: qin-oneven .22s; }   /* twee namen: zo begint hij bij elke vraag opnieuw */
 @keyframes qin-even { from { opacity: 0; } } @keyframes qin-oneven { from { opacity: 0; } }
 .qervoor > *, .qweg > * { animation: qin-even .22s; }
 .qtel { animation: qin-even .18s .1s backwards; }   /* als de film van de vorige vraag bijna weg is */
@@ -120,5 +120,5 @@
 @media (prefers-reduced-motion: reduce) {
   .qscherm::before, .qscherm::after { transform: scaleX(var(--stap, 1)); transition: none; }
   .qspel[data-vak] .qbinnen :is(.qlicht, .qfilm, .qzaalvak, .qspeelvak) { transition: none; } .qspel[data-vak] .qzaalvak { transform: none; }
-  .qspel[data-vak] .qbinnen :is(.qvraag > span, .qantw > span, .qervoor > *, .qweg > *, .qerbij, .av) { animation: none; }
+  .qspel[data-vak] .qbinnen :is(.qvraag > h2, .qantw > span, .qervoor > *, .qweg > *, .qerbij, .av) { animation: none; }
 }

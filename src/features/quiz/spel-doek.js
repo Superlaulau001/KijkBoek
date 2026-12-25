@@ -18,7 +18,10 @@ const streep = (goed, van) => `<div class="qstreep" aria-hidden="true">${'<i></i
 export function ervoor(doek, s, o) {
   if (doek === 'klok') return tijd('tijd', 'qtel');
   if (doek === 'wacht') return `<h2 class="qstraks">${t(o.oefenen ? 'quiz.spel.oefenBegint' : 'quiz.spel.begint')} ${tijd('start')}</h2>`;
-  if (doek !== 'punten') { const zin = zinVan(doek, s, o); return zin && `<p class="qzin">${esc(zin).replace(/([.!?]) /g, '$1<br>')}</p>` }   // elke zin op zijn eigen regel
+  if (doek !== 'punten') {
+    const zin = zinVan(doek, s, o), soort = doek === 'stop' ? 'h2' : 'p';   // gestopt: er is geen vraag meer, dus dit is de kop
+    return zin && `<${soort} class="qzin">${esc(zin).replace(/([.!?]) /g, '$1<br>')}</${soort}>`;   // elke zin op zijn eigen regel
+  }
   const g = gehaald(s, o);
   return o.oefenen ? `<div class="qdoek zwart"><h2 class="qgeoefend">${t('quiz.spel.goedVan', { n: g.goed, van: g.van })}</h2>${streep(g.goed, g.van)}</div>` : puntenDoek(g);
 }
