@@ -29,17 +29,19 @@ export async function maakKaartje(bestand) {
 }
 
 // ---------- wat er al verstuurd is ----------
-/** pad → een adres van het plaatje, of '' zolang het nog onderweg is. De bak is besloten, dus het komt langs de app en staat alleen in het geheugen. */
+/** pad → {} zolang het onderweg is, {url} als het er is, of {fout}. De bak is besloten, dus het komt langs de app en staat alleen in het geheugen. */
 const plaatjes = new Map(); let nieuws = () => {};
 export const opPlaatje = fn => { nieuws = fn };
 export function plaatje(pad) {
   if (!plaatjes.has(pad)) {
-    plaatjes.set(pad, '');
+    const dit = {}; plaatjes.set(pad, dit);
     haalKaartje(pad).then(r => {
-      if (!plaatjes.has(pad)) return;   // intussen uitgelogd
-      if (r.ok) { plaatjes.set(pad, URL.createObjectURL(r.blob)); nieuws() } else plaatjes.delete(pad);
+      if (plaatjes.get(pad) !== dit) return;   // intussen uitgelogd
+      Object.assign(dit, r.ok ? { url: URL.createObjectURL(r.blob) } : { fout: r.fout }); nieuws();
     });
   }
   return plaatjes.get(pad);
 }
-export function vergeetPlaatjes() { for (const url of plaatjes.values()) if (url) URL.revokeObjectURL(url); plaatjes.clear() }
+/** Wat niet binnenkwam, wordt bij het volgende tekenen opnieuw opgehaald. */
+export function plaatjesOpnieuw() { for (const [pad, { fout }] of plaatjes) if (fout) plaatjes.delete(pad) }
+export function vergeetPlaatjes() { for (const { url } of plaatjes.values()) if (url) URL.revokeObjectURL(url); plaatjes.clear() }

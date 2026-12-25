@@ -1,19 +1,21 @@
-// Wat alle knoppen van het quizbeheer delen: iets op de server doen met 'Bezig…' en een fout op de plek zelf, en bijwerken wat er vanzelf binnenkomt zonder
-// iemand te storen die typt of net op een knop drukt.
+// Wat alle knoppen van het quizbeheer delen: iets op de server doen met 'Bezig…' en een fout op de plek zelf, een tweede tik vragen, en bijwerken wat er
+// vanzelf binnenkomt zonder iemand te storen die typt of net op een knop drukt.
 import { $ } from '../../core/dom.js';
-import { keepTop, registerSheetRefresh, topS } from '../../core/sheets.js';
+import { zeker } from '../../core/actions.js';
+import { keepTop, onShow, registerSheetRefresh, topS } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { laad, laadWeek, nu, verander, volgendMoment, weekVan } from './logic.js';
 import { foutTekst } from './woorden.js';
+import { laatZien, opPlek } from './plek.js';
 
 const MIJN = ['quizBeheer', 'quizWeek', 'qbFilms', 'qbVragen', 'qbPlak', 'qbVraag', 'qbTijd', 'qbSpelers', 'qbSpeler', 'qbNakijk'];
 export const isTop = (...soorten) => soorten.includes(topS()?.k);
 export const hier = () => isTop(...MIJN);
 /** Het bovenste scherm opnieuw, als dat nog dit scherm is. */
-export const teken = d => { if (topS() === d) keepTop() };
+export const teken = d => { if (topS() === d) opPlek() };
 
 // ---------- wat vanzelf binnenkomt ----------
 const TYPT = '#panel :is(textarea, select, input:not([type="checkbox"], [type="file"]))';
@@ -21,7 +23,7 @@ const typt = () => !!document.activeElement?.matches?.(TYPT);
 let straks = false;
 /** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. */
 export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier()) zodraLos(tekenNu) }
-function tekenNu() { if (hier()) keepTop() }
+function tekenNu() { if (hier()) opPlek() }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 
@@ -40,23 +42,32 @@ export async function ververs() {
   await Promise.all([laad(), ...(id ? [laadWeek(id)] : [])]); herteken(); wek();
 }
 
+// ---------- een knop die het twee keer vraagt ----------
+/** De eerste tik stelt de vraag en schuift in beeld wat er dan gebeurt (zekerKnop in delen.js). → true als het mag. */
+export function weetZeker(d, naam, wat = true) { if (zeker(d, naam, wat)) return true; keepTop(); laatZien(`[data-uitleg="${naam}"]`); return false }
+/** 'Tik nogmaals' hoort bij wat er stond. Is er iets gebeurd, of was je in een ander venster, dan begint de vraag opnieuw. */
+const vergeetVraag = d => { for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k] };
+onShow(() => { if (hier()) vergeetVraag(topS()) });
+
 // ---------- een knop die iets op de server doet ----------
 /** Deze fouten zeggen dat het scherm achterloopt: dan halen we de week opnieuw op, zodat er staat wat er echt kan. */
 const VEROUDERD = new Set(['te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'niet-gevonden', 'botst', 'niemand']);
 /**
  * werk() → het antwoord van core/gedeeld/quizbeheer.js. naam komt in d.bezig, zodat de knop zelf 'Bezig…' kan zeggen, en bij een fout in d.foutBij, zodat
  * die bij de knop staat (foutVan in delen.js). Loopt er al iets, dan gebeurt er niets (twee keer snel tikken). gelukt: een melding, of een functie met het
- * antwoord. → het antwoord, of undefined als er niets gebeurde.
+ * antwoord; ook als dit venster intussen dicht is. mis: wat een melding dan zegt als het niet lukte. vooraf: zie verander in logic.js.
+ * → het antwoord, of undefined als er niets gebeurde.
  */
-export async function doe(d, naam, werk, gelukt) {
+export async function doe(d, naam, werk, gelukt, { mis = '', vooraf } = {}) {
   if (d.bezig) return undefined;
   Object.assign(d, { bezig: naam, fout: null }); teken(d);
-  const r = await verander(werk); d.bezig = null; if (r.fout === 'weg') return r;
+  const r = await verander(werk, vooraf); d.bezig = null; if (r.fout === 'weg') return r;
   if (r.fout) {
-    feedback('fout'); if (topS() === d) { Object.assign(d, { fout: r.fout, foutBij: naam }); keepTop() } else toast(foutTekst(r.fout));
+    feedback('fout'); Object.assign(d, { fout: r.fout, foutBij: naam });
+    if (topS() === d) { teken(d); laatZien('[data-fout]') } else toast(mis || foutTekst(r.fout));
     if (VEROUDERD.has(r.fout)) ververs(); return r;
   }
-  for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k];   // 'Tik nogmaals' hoort bij wat er stond
-  feedback('gelukt'); if (typeof gelukt === 'function') gelukt(r); else if (gelukt) toast(gelukt);
-  teken(d); wek(); return r;
+  vergeetVraag(d); feedback('gelukt'); if (typeof gelukt === 'function') gelukt(r); else if (gelukt) toast(gelukt);
+  if (topS() === d) teken(d); else herteken();   // was je al terug, dan staat het nieuws in het scherm waar je nu bent
+  wek(); return r;
 }

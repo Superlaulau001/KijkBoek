@@ -13,8 +13,8 @@ import { alleTaken, isGewist, isVerzet, vragenVoor } from './taken.js';
 export const magHier = herteken => !!flags.quizBeheer && isBeheerder(herteken);
 
 /** beheer: {aan, minimum, genres, weken, …} van quiz_beheer. heel: week → {week, vragen, spelers, prijzen}. mis: week → waarom hij niet te halen was.
- *  haalt: week → de vraag die onderweg is. keer: week → hoe vaak er antwoord op zo'n vraag kwam. */
-const leeg = () => ({ beheer: null, fout: null, heel: new Map(), mis: new Map(), haalt: new Map(), keer: new Map() });
+ *  haalt: week → de vraag die onderweg is. keer: week → hoe vaak er antwoord op zo'n vraag kwam. tekst: prijs → wat je die winnaar aan het schrijven bent. */
+const leeg = () => ({ beheer: null, fout: null, heel: new Map(), mis: new Map(), haalt: new Map(), keer: new Map(), tekst: {} });
 const account = () => onthoudenAccount()?.id ?? null;
 let s = leeg(), wie = null, klok = maakServerklok(), haalt = null;
 let onderweg = 0, stap = 0;   // stap telt elke wijziging: een antwoord van ervoor telt dan niet meer

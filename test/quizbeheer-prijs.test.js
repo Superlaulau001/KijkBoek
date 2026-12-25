@@ -2,8 +2,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, internet, klokOp, loop, open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ,
-  vijftien
+  F, L, V, ams, beeld, begin, closeSheet, denk, dispatch, druk, drukZeker, el, foto, fotos, houdVast, inGeheugen, internet, kiesFotos, klokOp, loop, open, openWeek,
+  rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien
 } from './hulp/quizbeheerscherm.js';
 
 const { zetProef } = await import('../src/features/quizbeheer/vragen-screen.js'), { maatVan, MAX_PUNTEN } = await import('../src/features/quizbeheer/kaartje.js');
@@ -137,7 +137,7 @@ test('de plek voor het proefspelen: er komt een knop bij, en die geeft de vragen
 async function gewonnen(o) {
   await zet('2027-01-21', '12:01', { speel: true }); if (o) { s.vulIn(w, o); await L.laadWeek(w.id) } await openWeek(w); return s.huidige(w);
 }
-const kaartje = () => ({ blob: new Blob(['kaartje'], { type: 'image/png' }), url: 'blob:kaartje' });
+const melding = () => tekst(el('#toast').innerHTML + el('#toast').textContent), zonderMelding = () => Object.assign(el('#toast'), { innerHTML: '', textContent: '' });
 
 test('wat de winnaar koos, om over te nemen: één regel, of alles tegelijk', async () => {
   const klembord = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { klembord.push(x) } }, configurable: true });
@@ -146,18 +146,56 @@ test('wat de winnaar koos, om over te nemen: één regel, of alles tegelijk', as
   await tikOp('qbKopie', 'bioscoop'); await druk('qbKopieAlles'); assert.equal(klembord[0], 'Tuschinski Amsterdam');
   assert.equal(klembord[1], 'Film: Maanpost\nAls dat niet lukt: De goudvis zwijgt\nBioscoop: Tuschinski Amsterdam\nDag: Zaterdag 30 januari\nWanneer: ’s Avonds');
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('mag niet') } }, configurable: true });
-  await tikOp('qbKopie', 'dag'); assert.match(tekst(el('#toast').innerHTML + el('#toast').textContent), /Kopiëren lukt hier niet/);
+  await tikOp('qbKopie', 'dag'); assert.match(melding(), /Kopiëren lukt hier niet/);
 });
 
 test('kaartjes sturen: twee keer tikken, en na een storing gaat geen plaatje dubbel', async () => {
-  const p = await gewonnen({}); topS().beelden = [kaartje(), kaartje()]; await open('quizWeek', topS()); staat('Stuur 2 kaartjes'); let keer = 0;
+  const p = await gewonnen({}); await kiesFotos(foto(1), foto(2)); staat('Stuur 2 kaartjes'); let keer = 0;
   s.stuk = naam => (naam === 'bak' && ++keer === 2 ? 'na' : null);
   await druk('qbStuurBeelden'); staat('Tik nogmaals om te sturen', 'Sanne krijgt ze meteen in het gesprek, en een mail.'); denk(); await druk('qbStuurBeelden');
   assert.equal(p.gestuurd_op, null); staatNiet('krijgt ze meteen in het gesprek');
   assert.match(tekst(), /Tik nogmaals om te sturen De server reageert niet\. Probeer het zo opnieuw\. Kies er nog een/, 'de fout staat bij de knop');
   s.stuk = null; await druk('qbStuurBeelden'); assert.equal(Object.keys(s.bak).length, 2, 'het tweede stond er al');
+  assert.equal(s.log.filter(x => x.startsWith('bak/')).length, 3, 'het eerste hoefde niet nog een keer');
   assert.deepEqual(p.beelden, Object.keys(s.bak)); assert.deepEqual(s.mails.filter(m => m[0] === 'kaartjes'), [['kaartjes', 'sanne']]);
   staat('Sanne heeft de kaartjes', 'Verstuurd'); assert.equal(topS().beelden.length, 0);
+  // een foto weet waar hij gemaakt is. Daarom gaat er een nieuwe tekening heen, en nooit het bestand zelf
+  for (const { body } of Object.values(s.bak)) assert.equal(await body.text(), 'opnieuw getekend');
+});
+
+test('het venster dicht terwijl de kaartjes gaan: ze komen toch aan, en een melding zegt hoe het afliep', async () => {
+  for (const wacht of ['bak', 'quiz_stuur']) {
+    schoon(); const p = await gewonnen({}); await kiesFotos(foto(1), foto(2)); await druk('qbStuurBeelden'); denk(); zonderMelding();
+    const los = houdVast(s, wacht); await druk('qbStuurBeelden'); staat('Bezig…'); closeSheet(); await los();
+    assert.deepEqual([p.beelden.length, s.mails.filter(m => m[0] === 'kaartjes').length], [2, 1], wacht); assert.match(melding(), /De kaartjes zijn verstuurd/);
+  }
+  schoon(); const p = await gewonnen({}); await kiesFotos(foto(1)); await druk('qbStuurBeelden'); denk(); const los = houdVast(s, 'bak'); await druk('qbStuurBeelden');
+  closeSheet(); s.stuk = () => 'voor'; await los(); assert.equal(p.gestuurd_op, null); assert.match(melding(), /De kaartjes zijn niet verstuurd\./);
+});
+
+test('zolang er nog een plaatje wordt klaargemaakt, kun je niets versturen of weghalen', async () => {
+  const p = await gewonnen({}); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(1)); await kiesFotos(foto(9)); klaar(); await rust(200);
+  assert.equal(topS().beelden.length, 1, 'een keuze tegelijk'); fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(2), foto(3), foto(4), foto(5));
+  staat('Bezig…'); staatNiet('Stuur 1 kaartje'); dispatch('qbStuurBeelden'); denk(); dispatch('qbStuurBeelden'); await rust(200); assert.equal(p.gestuurd_op, null);
+  klaar(); fotos.wacht = null; await rust(200); staat('Stuur 4 kaartjes'); assert.match(melding(), /Er passen er 4 in één bericht/);
+  await tikOp('qbBeeldWeg', 0); await drukZeker('qbStuurBeelden'); await rust(200); assert.equal(p.beelden.length, 3);
+});
+
+test('gekozen plaatjes blijven niet in het geheugen als je ze niet stuurt', async () => {
+  await gewonnen({}); const zijn = () => inGeheugen.size, eerst = zijn(); await kiesFotos(foto(1), foto(2)); assert.equal(zijn() - eerst, 2);
+  await tikOp('qbBeeldWeg', 1); assert.equal(zijn() - eerst, 1, 'het kruisje');
+  await openWeek(w); await kiesFotos(foto(3)); assert.equal(zijn() - eerst, 1, 'een nieuw venster: de vorige keuze is weg');
+  closeSheet(); assert.equal(zijn() - eerst, 0, 'alles dicht'); await loop(400);
+  await openWeek(w); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(4)); closeSheet(); klaar(); fotos.wacht = null; await rust(200);
+  assert.equal(zijn() - eerst, 0, 'dicht terwijl het plaatje nog openging');
+});
+
+test('verstuurde kaartjes: het vak staat er meteen, en komt het plaatje niet binnen, dan kun je het opnieuw proberen', async () => {
+  const p = await gewonnen({}); await kiesFotos(foto(1)); await drukZeker('qbStuurBeelden'); const { download } = s.client.storage.from(), wacht = [];
+  p.beelden = [p.id + '/ander.png']; s.bak[p.beelden[0]] = { bytes: 1 }; let mis = true;
+  s.client.storage.from = () => ({ download: pad => new Promise(r => { wacht.push(() => r(mis ? { data: null, error: { message: 'weg' } } : download(pad))) }) });
+  await openWeek(w); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); staatNiet('Laden…'); staat('Dat lukte niet. Probeer het opnieuw. Opnieuw'); mis = false;
+  await druk('qbPlaatjes'); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); assert.match(beeld(), /<img src="blob:/); staatNiet('Laden…', 'Opnieuw');
 });
 
 test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', async () => {
@@ -165,12 +203,20 @@ test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', as
   staat('Sanne schreef je', 'Kan het ook een dag later?');
   const typBericht = value => typ('input', { dataset: { qbAntwoord: p.id }, value, nextElementSibling: null }); await typBericht('   ');
   await tikOp('qbStuur', p.id); assert.equal(s.keren('quiz_stuur'), 0, 'niets te sturen');
+  const schrijft = () => L.stand().tekst[p.id];
   await typBericht('Dat kan!'); s.stuk = () => 'voor'; await tikOp('qbStuur', p.id); staat('De server reageert niet.');
   assert.match(beeld(), />Dat kan!<\/textarea>/);
-  s.stuk = null; await tikOp('qbStuur', p.id); assert.equal(p.berichten.at(-1).tekst, 'Dat kan!'); assert.equal(topS().tekst[p.id], '');
+  await openWeek(w); assert.match(beeld(), />Dat kan!<\/textarea>/, 'ook na een ander scherm');
+  s.stuk = null; await tikOp('qbStuur', p.id); assert.equal(p.berichten.at(-1).tekst, 'Dat kan!'); assert.equal(schrijft(), '');
   staat('Koop de kaartjes');
   await typBericht('Welke dag?'); const onderweg = tikOp('qbStuur', p.id); typBericht('Welke dag? Zaterdag?'); await onderweg;
-  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(topS().tekst[p.id], 'Welke dag? Zaterdag?', 'wat je intussen typte blijft staan');
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(schrijft(), 'Welke dag? Zaterdag?', 'wat je intussen typte blijft staan');
+  // Enter verstuurt, en Shift+Enter is een nieuwe regel, zoals in Chat
+  const toets = async (key, meer) => {
+    let weg = false; await typ('keydown', { dataset: { qbAntwoord: p.id } }, { key, preventDefault() { weg = true }, ...meer }); return weg;
+  };
+  assert.deepEqual([await toets('Enter', { shiftKey: true }), await toets('Enter', { isComposing: true }), await toets('a')], [false, false, false]);
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(await toets('Enter'), true); assert.equal(p.berichten.at(-1).tekst, 'Welke dag? Zaterdag?');
 });
 
 test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winnaar niets laat horen', async () => {

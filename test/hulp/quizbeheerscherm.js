@@ -18,7 +18,21 @@ export function internet(er) {
 /** Een element van de pagina, en wat er in het paneel naar luistert. */
 export const el = zoek => document.querySelector(zoek);
 const paneel = el('#panel'), oren = {}; paneel.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
-document.createElement = () => ({ dataset: {}, childNodes: [], innerHTML: '', setAttribute() {} });
+const nieuwElement = () => ({
+  dataset: {}, style: {}, childNodes: [], innerHTML: '', classList: { remove() {} }, setAttribute() {}, removeAttribute() {}, remove() {},
+  append() { this.childNodes = [{ html: paneel.innerHTML }] }   // core/sheets.js zet de pagina onder een klein venster (desc.over) zolang in een vak
+});
+/** Een canvas geeft een nieuw bestand: daar staat niets meer in van de foto zelf. */
+const canvas = () => ({ getContext: () => ({ fillRect() {}, drawImage() {} }), toBlob: (klaar, type) => klaar(new Blob(['opnieuw getekend'], { type })) });
+document.createElement = soort => (soort === 'canvas' ? canvas() : nieuwElement());
+Object.assign(paneel, { cloneNode: nieuwElement, after() {}, replaceChildren(...l) { paneel.innerHTML = l.map(x => x.html).join('') } });
+el('#sheet').prepend = () => {};
+/** Een foto van het toestel, met erin waar hij gemaakt is. fotos.wacht = een belofte: zolang is het toestel nog bezig met openen. */
+export const foto = (n, type = 'image/png') => new Blob([`foto ${n}, GPS 52.37 4.89`], { type }), fotos = { wacht: null };
+/** De plaatjes die nu in het geheugen staan. */
+export const inGeheugen = new Set(); let urls = 0;
+URL.createObjectURL = () => { const u = 'blob:' + ++urls; inGeheugen.add(u); return u }; URL.revokeObjectURL = u => { inGeheugen.delete(u) };
+globalThis.Image = class { naturalWidth = 1290; naturalHeight = 2796; async decode() { await fotos.wacht } };
 Object.assign(el('#qb-vakken'), { children: [], replaceChildren(...l) { this.children = l } });   // de vakken met films tekenen zichzelf bij
 
 const { flags } = await import('../../src/flags.js'); Object.assign(flags, { accounts: true, quizBeheer: true });
@@ -27,12 +41,12 @@ for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
   addTexts(taal, JSON.parse(readFileSync(new URL(`../../src/features/${f}/${taal}.json`, import.meta.url), 'utf8')), f);
 }
 const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META } = await import('../../src/core/tmdb/meta.js');
-const { dispatch, handle } = await import('../../src/core/actions.js'), { show, topS } = await import('../../src/core/sheets.js');
+const { dispatch, handle } = await import('../../src/core/actions.js'), { back, closeSheet, show, sluit, topS } = await import('../../src/core/sheets.js');
 await import('../../src/features/quizbeheer/index.js');
 export const L = await import('../../src/features/quizbeheer/logic.js'), V = await import('../../src/features/quizbeheer/vragen.js');
 export const F = await import('../../src/features/quizbeheer/films.js');
 export const { vergeetBeheer: vergeetWie } = await import('../../src/features/beheer/logic.js');
-export { ams, dispatch, flags, setSetting, topS, vijftien };
+export { ams, back, closeSheet, dispatch, flags, setSetting, sluit, topS, vijftien };
 
 export const inlog = id => mem.set('kb-account', JSON.stringify({ id, email: id + '@voorbeeld.example' }));
 export const klokOp = (dag, tijd) => mock.timers.setTime(ams(dag, tijd)), loop = ms => { mock.timers.tick(ms); return rust() };
@@ -59,10 +73,14 @@ export const druk = async naam => { assert.ok(beeld().includes(`data-act="${naam
 export const drukZeker = async naam => { await druk(naam); staat('Tik nogmaals'); denk(); await druk(naam) };
 /** Een knop met een waarde: tik('qbSpeler', 'week/sanne'). */
 export const tikOp = async (attr, waarde) => { handle({ dataset: { [attr]: String(waarde) }, getAttribute: () => null }); await rust() };
-/** Iets invullen: typ('input', {id, value}). Geeft het veld terug, zoals het scherm het achterliet. */
-export const typ = async (soort, veld) => {
-  const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target }); await rust(); return target;
+/** Iets invullen: typ('input', {id, value}). Geeft het veld terug, zoals het scherm het achterliet. meer = wat er verder nog in de gebeurtenis zit. */
+export const typ = async (soort, veld, meer = {}) => {
+  const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target, preventDefault() {}, ...meer }); await rust(); return target;
 };
+/** Foto's kiezen, zoals in het venster van de iPhone. */
+export const kiesFotos = async (...l) => { await typ('change', { id: 'qb-beeld', files: l, value: 'x' }); await rust(200) };
+/** Alleen verzoeken met deze naam blijven onderweg, tot je de functie aanroept die je krijgt. */
+export function houdVast(s, naam) { let los; const tot = new Promise(r => { los = r }); s.wacht = n => (n === naam ? tot : null); return () => { s.wacht = null; los(); return rust(200) } }
 
 // ---------- de server ----------
 const SPELERS = [['sanne', 'Sanne', .95], ['bo', 'Bo', .8], ['kim', 'Kim', .7], ['tim', 'Tim', .6], ['ali', 'Ali', .5], ['lot', 'Lot', .4]];

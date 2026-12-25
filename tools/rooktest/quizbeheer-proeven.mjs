@@ -4,16 +4,16 @@ import { ams } from '../../test/hulp/nepquizbeheer.js';
 import { TEKST, VRAGEN, quizWereld } from './quizbeheer-wereld.mjs';
 
 // ---------- wat je in de pagina doet ----------
-const tik = zoek => `click('${zoek}');`, act = naam => tik(`[data-act="${naam}"]`), even = ms => `await w(${ms});`;
-const zie = zoek => `await tot(()=>$('${zoek}'));`, weg = zoek => `await tot(()=>!$('${zoek}'));`, zieAct = naam => zie(`[data-act="${naam}"]`);
+export const tik = zoek => `click('${zoek}');`, act = naam => tik(`[data-act="${naam}"]`), even = ms => `await w(${ms});`;
+export const zie = zoek => `await tot(()=>$('${zoek}'));`, weg = zoek => `await tot(()=>!$('${zoek}'));`, zieAct = naam => zie(`[data-act="${naam}"]`);
 /** Een knop met 'Tik nogmaals': tikken, nadenken, nog eens tikken. */
 const zeker = naam => act(naam) + even(700) + act(naam);
-const vul = (zoek, waarde) => `{const e=$('${zoek}');e.focus();e.value=${JSON.stringify(waarde)};e.dispatchEvent(new Event('input',{bubbles:true}))}`;
+export const vul = (zoek, waarde) => `{const e=$('${zoek}');e.focus();e.value=${JSON.stringify(waarde)};e.dispatchEvent(new Event('input',{bubbles:true}))}`;
 const tel = (zoek, n) => `await tot(()=>document.querySelectorAll('${zoek}').length${n});`;
 /** De zoveelste knop van een lijst. */
 const nummer = (zoek, i) => `document.querySelectorAll('${zoek}')[${i}].click();`;
 /** Iets halverwege het scherm zetten. Niet met scrollIntoView: dat schuift op de laptop de hele pagina mee, en dat doet een gewone lezer nooit. */
-const midden = zoek => `{const r=$('${zoek}').getBoundingClientRect();$('#panel').scrollTop+=r.top+r.height/2-innerHeight/2}${even(200)}`;
+export const midden = zoek => `{const r=$('${zoek}').getBoundingClientRect();$('#panel').scrollTop+=r.top+r.height/2-innerHeight/2}${even(200)}`;
 const boven = `$('#panel').scrollTop=0;${even(300)}`;
 const TERUG = tik('.kopbalk [data-act="back"]') + even(500), DICHT = `(await import('/src/core/sheets.js')).closeSheet();${even(400)}`;
 const VORIG = `(await import('/src/core/sheets.js')).back();${even(500)}`;
@@ -29,7 +29,7 @@ const extra = n => LOS[n - 14].replace(/^Vraag \d+: Wat/, `Vraag ${n}: Zeg eens,
 const TEVEEL = [...LOS.filter((_, i) => i !== 3), extra(16), extra(17)].join('\n\n');
 
 /** Een verzonnen kaartje als png: → een Blob in b. n = het hoeveelste. */
-const KAART = `const c=document.createElement('canvas');c.width=1179;c.height=2556;const x=c.getContext('2d');
+export const KAART = `const c=document.createElement('canvas');c.width=1179;c.height=2556;const x=c.getContext('2d');
   const vlak=(kleur,...r)=>{x.fillStyle=kleur;x.fillRect(...r)},zet=(s,font,...p)=>{x.font=font;x.fillText(s,...p)};
   vlak('#fff',0,0,1179,2556);vlak('#7a1f33',0,0,1179,520);x.fillStyle='#fff';zet('Filmhuis De Hoek','600 84px sans-serif',90,300);
   x.fillStyle='#111';zet('Maanpost','600 96px sans-serif',90,720);zet('vrijdag 29 januari, 20.15','56px sans-serif',90,830);

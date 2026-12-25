@@ -7,12 +7,12 @@ import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { prijsStand, volgendeWinnaar, winnaarEruit } from './taken.js';
-import { nu } from './logic.js';
+import { nu, stand } from './logic.js';
 import { titelVan, zonderTitel } from './films.js';
 import { plaatje } from './kaartje.js';
 import { dagTekst, hoofd, inNederland, klokTekst, losseDag, plusDagen, tijdstip, totWanneer } from './tijd.js';
 import { naamTekst, naamVan, tk } from './woorden.js';
-import { attr, foutVan, uitklap, zekerKnop } from './delen.js';
+import { attr, foutVan, misRegel, uitklap, zekerKnop } from './delen.js';
 
 /** Zoveel plaatjes passen er in één bericht (de server bewaakt het ook). */
 export const MAX_BEELDEN = 4;
@@ -41,20 +41,28 @@ function keuzeDeel(p) {
 }
 
 // ---------- de kaartjes ----------
-/** weg: met een kruisje, om een plaatje toch niet te sturen. */
-function beeldRij(beelden, weg) {
+/** Kaartjes naast elkaar: [{url, fout}]. Het vak staat er al terwijl het plaatje nog komt. weg: met een kruisje, om het toch niet te sturen. */
+function beeldRij(beelden, weg = false) {
   const kruis = i => `<button data-qb-beeld-weg="${i}" aria-label="${tk('prijs.beeldWeg', { n: i + 1 })}">${svg('x', 2.6)}</button>`;
-  return `<ul class="qbbeelden">${beelden.map((b, i) => `<li><img src="${b}" alt="${tk('prijs.beeld', { n: i + 1 })}">${weg ? kruis(i) : ''}</li>`).join('')}</ul>`;
+  const beeld = (b, i) => (b.url ? `<img src="${b.url}" alt="${tk('prijs.beeld', { n: i + 1 })}">` : b.fout ? '' : tk('laden'));
+  return `<ul class="qbbeelden">${beelden.map((b, i) => `<li>${beeld(b, i)}${weg ? kruis(i) : ''}</li>`).join('')}</ul>`;
+}
+/** Wat er al bij de winnaar is. */
+function verstuurdDeel(p) {
+  if (!p.beelden.length) return ''; const rij = p.beelden.map(plaatje), fout = rij.find(b => b.fout)?.fout;
+  return sectieKop(tk('prijs.verstuurd')) + beeldRij(rij) + (fout ? misRegel(fout, 'qbPlaatjes') : '');
 }
 /** Kiezen en sturen. Het kiezen is een echt bestandsveld, zodat de foto's van je iPhone opengaan. eerst: dit is wat er nu moet gebeuren. */
 function stuurDeel(d, p, eerst = false) {
-  const er = d.beelden || [], v = { naam: naamVan(p), n: er.length }, woord = d.openen ? 'bezig' : er.length ? 'prijs.nogEen' : 'prijs.kies';
-  const veld = '<input class="vo" type="file" accept="image/*" multiple id="qb-beeld">';
-  const kies = er.length < MAX_BEELDEN ? `<label class="btn${eerst && !er.length ? ' pri' : ''}">${tk(woord)}${veld}</label>` : '';
-  const stuur = er.length ? zekerKnop(d, 'zekerStuur', {
+  const er = d.beelden || [], v = { naam: naamVan(p), n: er.length }, gaat = d.bezig === 'zekerStuur';
+  const veld = '<input class="vo" type="file" accept="image/*" multiple id="qb-beeld">', klas = eerst && !er.length ? 'btn pri' : 'btn';
+  // zolang er een plaatje wordt klaargemaakt of verstuurd, valt er even niets te kiezen
+  const kies = d.openen ? button({ label: tk('bezig') }) : gaat || er.length >= MAX_BEELDEN ? ''
+    : `<label class="${klas}">${tk(er.length ? 'prijs.nogEen' : 'prijs.kies')}${veld}</label>`;
+  const stuur = er.length && !d.openen ? zekerKnop(d, 'zekerStuur', {
     act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: tk('prijs.stuurUitleg', v), variant: 'pri'
   }) : '';
-  return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er.map(b => b.url), true) : ''}
+  return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er, !gaat) : ''}
     <div class="acts">${stuur}${foutVan(d, 'zekerStuur')}${kies}</div>${foutVan(d, 'openen')}`;
 }
 /** Dezelfde knoppen, ingeklapt: als het invulkaartje nog leeg is maar jullie het in het gesprek al eens zijn, of voor andere kaartjes dan die er al waren. */
@@ -67,15 +75,15 @@ function bericht(b, i, alle) {
   const nieuweDag = !i || dag(alle[i - 1]) !== dag(b), eind = !hoortBij(alle[i + 1]), tekst = b.vanFillem ? b.tekst : maskeer(b.tekst);
   const klas = ['gb', b.vanFillem ? 'jij' : '', hoortBij(alle[i - 1]) ? '' : 'eerst', eind ? 'eind' : ''].filter(Boolean).join(' ');
   return `${nieuweDag ? `<li class="gdag">${hoofd(dag(b))}</li>` : ''}
-    <li class="${klas}"><div>${tekst ? `<p class="gbub">${esc(tekst)}</p>` : ''}${eind ? `<small class="qbklok">${klokTekst(b.moment)}</small>` : ''}</div></li>`;
+    <li class="${klas}" data-merk="${esc(b.id)}"><div>${tekst ? `<p class="gbub">${esc(tekst)}</p>` : ''}${eind ? `<small class="qbklok">${klokTekst(b.moment)}</small>` : ''}</div></li>`;
 }
-/** Het gesprek met een winnaar. d.tekst[prijs] = wat je aan het schrijven bent. */
+/** Het gesprek met een winnaar. */
 function gesprekDeel(d, p) {
-  const tekst = d.tekst?.[p.id] || '', schrijf = tk('prijs.schrijf');
+  const tekst = stand().tekst[p.id] || '', schrijf = tk('prijs.schrijf');
   return `<div class="gesprek qbgesprek"><ol>${p.berichten.map(bericht).join('')}</ol></div>
-    <div class="ginvoer"><textarea id="qb-antw-${p.id}" ${attr('qb-antwoord', p.id)} rows="1" maxlength="2000" placeholder="${schrijf}"
-      aria-label="${schrijf}">${esc(tekst)}</textarea>
-    <button class="gstuur" ${attr('qb-stuur', p.id)} aria-label="${t('chat.stuur')}" aria-disabled="${!tekst.trim()}">${svg('stuur', 2.4)}</button></div>
+    <div class="ginvoer"><textarea id="qb-antw-${p.id}" ${attr('qb-antwoord', p.id)} data-groei rows="1" maxlength="2000" enterkeyhint="send"
+      placeholder="${schrijf}" aria-label="${schrijf}">${esc(tekst)}</textarea>
+    <button class="gstuur" ${attr('qb-stuur', p.id)} aria-label="${t('chat.stuur')}" aria-disabled="${!!d.bezig || !tekst.trim()}">${svg('stuur', 2.4)}</button></div>
     ${foutVan(d, 'praat-' + p.id)}`;
 }
 
@@ -106,7 +114,7 @@ export function prijsDeel(d, heel) {
     doorDeel(d, heel),
     p.dag && (stand === 'ingevuld' || stand === 'gestuurd') ? keuzeDeel(p) : '',
     mag && stand === 'ingevuld' ? sectieKop(tk('prijs.kaartjes')) + stuurDeel(d, p, true) : '',
-    stand === 'gestuurd' ? stuurOok(d, p) + (p.beelden.length ? sectieKop(tk('prijs.verstuurd')) + beeldRij(p.beelden.map(plaatje).filter(Boolean)) : '') : '',
+    stand === 'gestuurd' ? stuurOok(d, p) + verstuurdDeel(p) : '',
     sectieKop(tk('prijs.gesprek', { naam: naamVan(p) })) + gesprekDeel(d, p),
     mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenDeel(d, p) : '',
     mag && (stand === 'invullen' || stand === 'voorbij') ? stuurOok(d, p) : '',

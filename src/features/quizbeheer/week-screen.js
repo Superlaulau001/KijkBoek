@@ -19,6 +19,7 @@ import { genreKop, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
+import { laatGroeien } from './plek.js';
 
 // ---------- ook voor het overzicht ----------
 /** Waar een taak je heen brengt: rechtstreeks naar de films of de vragen, en anders naar de week. */
@@ -106,6 +107,7 @@ export function drawQuizWeek(d) {
     if (!q.uitslag) delen.push(tijdenDeel(d, q), tijdUitleg(t));
   }
   openScherm({ titel: genreKop(q), onder: datumTekst(q.startOp) }, (waarom && (heel || voor) ? misRegel(waarom, 'qbLaad') : '') + delen.join(''), { smal: true });
+  laatGroeien();
 }
 
 // ---------- verzetten ----------
