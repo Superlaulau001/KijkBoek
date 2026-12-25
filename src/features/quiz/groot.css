@@ -20,14 +20,15 @@
   html.groot .qpag:not(.lijst) > :is([data-deel="knop"], [data-deel="goud"], [data-deel="hier"]), html.groot .qstand > .qlijn { justify-self: center; width: min(360px, 100%); margin-inline: auto; }
   html.groot .qpag .goudvak .zst { flex: none; width: 74px; }
   html.groot .qpag .vstand .btn, html.groot .qlijst ~ .btn { width: min(360px, 100%); } html.groot .qpag .vstand .btn { margin-inline: auto; } html.groot .qdemo { column-gap: 28px; }
-  html.groot .qfilms { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
-  html.groot .qprijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; } html.groot .qprijs .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; padding-inline: 28px; }
+  html.groot .qprijs .btn { width: min(360px, 100%); }
 }
 /* Genoeg breedte voor twee kolommen: niet op een kleine laptop, want daar staat de lijst met groepen er nog naast */
 @media (min-width: 740px) and (max-width: 1099px), (min-width: 1340px) {
   html.groot .qpag { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 3.2vw, 48px); align-items: start; } html.groot .qpag > * { grid-column: 1 / -1; }
   html.groot .qpag > :is([data-deel="week"], [data-deel="uitleg"], [data-deel="agenda"], [data-deel="regels"]) { grid-column: auto; } html.groot .qpag > [data-deel="uitleg"] { grid-row: span 3; }
   html.groot .qpag:is(:not(.winst), .later) > [data-deel="uitslag"] { grid-column: auto; }
+  html.groot .qfilms { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  html.groot .qprijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; } html.groot .qprijs .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; padding-inline: 28px; }
   html.groot .qweek:lang(nl) { --dag: 5.9rem; } html.groot .qweek.tot:lang(nl) { --uur: 5.1rem; }
   html.groot .qpag .qdoek h2 { font-size: min(2.75rem, 5vh); } html.groot .qpag .qdoek p { font-size: 1.25rem; } html.groot .qpag .qwinst h2 { font-size: min(4rem, 8vh); }
   /* geen week om te laten zien: alles in één rustige kolom in het midden */
