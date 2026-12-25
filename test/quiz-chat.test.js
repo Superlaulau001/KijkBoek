@@ -376,3 +376,19 @@ test('css geldt overal, en de chat en de groepen noemen hun klassen allebei g…
   const chat = klassen('chat'), groepen = klassen('groepen'); assert.ok(chat.size > 20 && groepen.size > 20); chat.delete('.groot');   // html.groot: tablet en laptop
   assert.deepEqual([...chat].filter(k => groepen.has(k)), []);
 });
+
+test('maten van het gesprek, ook met grote letters: de kop mag over twee regels, een bericht is goed te raken, en de knoppen zijn net zo hoog als het vak', () => {
+  const css = ['style', 'gesprek', 'groot'].map(n => readFileSync(new URL(`../src/features/chat/${n}.css`, import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '')).join('');
+  /** Wat er in de opmaak staat voor precies deze kiezer → {eigenschap: waarde} */
+  const van = kiezer => Object.fromEntries([...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1].trim() === kiezer).flatMap(m => m[2].split(';')).map(r => r.split(':').map(x => x.trim())));
+  const px = maat => maat.split(' ').map(parseFloat), regel = r => parseFloat(r['font-size']) * r['line-height'];   // regel: zo hoog is één regel tekst, in rem
+  assert.equal(van('.gheel')['white-space'], 'normal'); assert.equal(van('.gheel > span').display, 'inline-block', 'de naam, het aantal mensen en de sluittijd breken elk pas af als het echt niet past');
+  const bericht = van('.gbub'), [boven, , onder] = px(bericht.padding), rand = -px(van('button.gbub::after').inset)[0]; assert.ok(boven + onder + 16 * regel(bericht) + 2 * rand >= 44, 'een bericht van één regel');
+  const vak = van('.ginvoer textarea'), [, minstens, letters, wit] = /^max\((\d+)px, ([\d.]+)rem \+ (\d+)px\)$/.exec(van('.ginvoer')['--regel']).map(Number);
+  assert.ok(minstens >= 44); assert.equal(wit, 2 * px(vak.padding)[0]); assert.equal(letters.toFixed(4), regel(vak).toFixed(4), 'ander formaat letters in het vak: reken --regel opnieuw uit');
+  assert.deepEqual([vak['min-height'], van('.gplus').height, van('.gstuur').height, van('.gstuur').width], Array(4).fill('var(--regel)'));
+  for (const kiezer of ['.gwie', '.gesprek > .vstand']) assert.equal(van(kiezer)['text-wrap'], 'balance', kiezer + ': geen los woord op de tweede regel');
+  assert.equal(van('.gb.jij .bonder')['justify-content'], 'flex-end', '\'Niet verstuurd\' staat onder je eigen bericht'); assert.equal(van('.gb.jij:has(.mis)').width, '100%');
+  const rij = 'html.groot .vrij[aria-current="true"]'; assert.ok(van(rij).background);
+  assert.notEqual(van(rij + ' .stil').background || van('.vteller.stil').background, van(rij).background, 'het stille rondje blijft te zien op de gekozen rij');
+});
