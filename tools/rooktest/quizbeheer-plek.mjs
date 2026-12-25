@@ -6,6 +6,8 @@ import { act, even, midden, tik, vul, weg, zie, zieAct } from './quizbeheer-proe
 
 /** De boven- en onderkant van iets (px), of null. */
 const plekVan = zoek => `(e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})($('${zoek}'))`;
+/** Eén pixel telt niet als verspringen: van 409,3 naar 409,7 is niets te zien, maar het rondt wel anders af. Scheelt het meer, dan staat de echte plek in de fout. */
+const opPlek = (nu, was) => (nu?.every((y, i) => Math.abs(y - was[i]) <= 1) ? was : nu);
 /** Is dit in zijn geheel te zien: onder de kop die blijft staan, en boven de tabbalk of het toetsenbord? */
 const inBeeld = zoek => `(()=>{const e=$('${zoek}');if(!e)return 'staat er niet';const r=e.getBoundingClientRect(),p=$('#panel').getBoundingClientRect(),k=$('#panel .kopbalk');
   const boven=p.top+(k?k.getBoundingClientRect().height:0),onder=Math.min(p.bottom,visualViewport.height);
@@ -56,10 +58,11 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
   proef('er komt een bericht binnen terwijl je leest of typt', () => quizWereld('2027-01-15', '10:00', { vorige: 'ingevuld' }), async o => {
     const { A } = o, s = o.wereld.makers; await week(o, s.vorige, '.ginvoer'); const lees = '.gb';
     await A.ev(midden(lees)); const y = await A.ev('return ' + plekVan(lees)); s.schrijf(s.vorige, 'Hoi! Mag het ook een dag later?');
-    await A.ev(VERVERS); gelijk('wat je las', await A.ev('return ' + plekVan(lees)), y); await kijk(o, 'plek-bericht');
+    await A.ev(VERVERS); gelijk('wat je las', opPlek(await A.ev('return ' + plekVan(lees)), y), y); await kijk(o, 'plek-bericht');
     await A.ev(midden('.ginvoer') + vul('.ginvoer textarea', 'Ja hoor, za') + even(100)); const veld = await A.ev('return ' + plekVan('.ginvoer textarea'));
     s.schrijf(s.vorige, 'O wacht, zondag kan ook!'); await A.ev(VERVERS);
-    gelijk('je typt door', await A.ev(`const v=$('.ginvoer textarea');return [${plekVan('.ginvoer textarea')},v.value,document.activeElement===v]`), [veld, 'Ja hoor, za', true]);
+    const [nuVeld, ...typt] = await A.ev(`const v=$('.ginvoer textarea');return [${plekVan('.ginvoer textarea')},v.value,document.activeElement===v]`);
+    gelijk('je typt door', [opPlek(nuVeld, veld), ...typt], [veld, 'Ja hoor, za', true]);
     // Enter verstuurt, en je staat nog in het veld
     await A.ev(vul('.ginvoer textarea', 'Ja hoor, zaterdag kan ook.')); await enter(A);
     await tot(A, 'verstuurd', `return document.querySelectorAll('.gb.jij').length`, 2); await A.ev(even(400));
@@ -74,7 +77,7 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     await A.ev(`const echt=window.fetch;window.fetch=(u,...r)=>/kaartjes/.test(String(u?.url||u))?new Promise(k=>{window.los=()=>k(echt(u,...r))}):echt(u,...r)`);
     await week(o, s.vorige, '.ginvoer'); await kijk(o, 'plek-kaartjes-laden'); await A.ev(midden('.gb:last-child'));
     const y = await A.ev('return ' + plekVan('.gb:last-child'));
-    await A.ev(`window.los();${zie('.qbbeelden img')}${even(400)}`); gelijk('het bericht', await A.ev('return ' + plekVan('.gb:last-child')), y);
+    await A.ev(`window.los();${zie('.qbbeelden img')}${even(400)}`); gelijk('het bericht', opPlek(await A.ev('return ' + plekVan('.gb:last-child')), y), y);
     await kijk(o, 'plek-kaartjes-er');
   });
 
@@ -85,8 +88,8 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     const { A } = o, s = o.wereld.makers, VELD = '#qb-zoek', EERSTE = '.qbzoek button'; if (!vinger(o)) return; await films(o); await metToetsenbord(o, VELD);
     await zieJe(o, 'het zoekveld', VELD); const y = await A.ev('return ' + plekVan(VELD)); await kijk(o, 'plek-zoekveld');
     await A.ev(vul(VELD, 'perron') + zie(EERSTE) + even(400)); await zieJe(o, 'wat je vindt', EERSTE); await kijk(o, 'plek-gevonden');
-    await A.ev(tik(EERSTE) + even(600)); gelijk('gekozen', [await A.ev('return ' + plekVan(VELD)), s.deze.films.length], [y, 4]);
-    await A.ev(vul(VELD, 'xqzw') + zie('#qb-keuze .nleeg') + even(400)); gelijk('ook als er niets is', await A.ev('return ' + plekVan(VELD)), y);
+    await A.ev(tik(EERSTE) + even(600)); gelijk('gekozen', [opPlek(await A.ev('return ' + plekVan(VELD)), y), s.deze.films.length], [y, 4]);
+    await A.ev(vul(VELD, 'xqzw') + zie('#qb-keuze .nleeg') + even(400)); gelijk('ook als er niets is', opPlek(await A.ev('return ' + plekVan(VELD)), y), y);
     await enter(A); await A.ev(even(300)); gelijk('Zoek doet het toetsenbord dicht', await A.ev('return document.activeElement===document.body'), true);
   });
   proef('een negende film en een fout, onderaan de lijst', zaterdag(6), async o => {
