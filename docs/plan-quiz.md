@@ -193,7 +193,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 | Je punten en plek | Jij en de beheerder. Van de top 5: iedereen in de groep. | 30 dagen na de quiz |
 | Berichten in de quizgroep | De andere deelnemers | 30 dagen na het sluiten. Van een gemeld bericht blijft een kopie bij de melding, net als nu. |
 | Wie er won | De groep | 8 weken, om te weten wie kortgeleden al won |
-| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 30 dagen na de gekozen dag. Koos de winnaar geen dag, dan 30 dagen na de laatste dag waarop dat kon, of 90 dagen na het versturen. |
+| Het invulkaartje, de kaartjes en het gesprek met Fillem | De winnaar en de beheerder | 90 dagen na het versturen: je kunt met de winnaar in het gesprek nog een latere dag afspreken. Kwamen er geen kaartjes, dan 30 dagen na de laatste dag waarop hij kon kiezen. |
 | Het vinkje over de spelregels en je leeftijd, met de datum | Alleen jij | Met je account |
 | Dat je 50 films of meer importeerde | Iedereen in je groepen, aan je gouden stoel | Met je account |
 

@@ -184,7 +184,7 @@ create table intern.quiz_prijzen (
   constraint quiz_prijzen_ingevuld check (ingevuld_op is null or (film_id is not null and bioscoop is not null and dag is not null and dagdeel is not null)),
   constraint quiz_prijzen_beelden check (pg_catalog.cardinality(beelden) <= 4 and pg_catalog.array_position(beelden, null) is null)
 );
-comment on table intern.quiz_prijzen is 'Wie de bioscoopkaartjes krijgt, en wat diegene invulde (migratie 38). 30 dagen na de gekozen dag weg.';
+comment on table intern.quiz_prijzen is 'Wie de bioscoopkaartjes krijgt, en wat diegene invulde (migratie 38). Weg 90 dagen na het versturen.';
 create unique index quiz_prijzen_een on intern.quiz_prijzen (quiz_id) where vervallen_op is null;   -- per quiz krijgt er één tegelijk de kaartjes
 create index quiz_prijzen_winnaar on intern.quiz_prijzen (winnaar);
 
@@ -197,7 +197,7 @@ create table intern.quiz_mails (
   bezig_at   timestamptz,                                -- de laatste poging
   pogingen   int not null default 0,
   gemaild_at timestamptz,
-  constraint quiz_mails_soort check (soort in ('films', 'vragen', 'te-weinig', 'ingevuld', 'schreef', 'kopen', 'geen-reactie',
+  constraint quiz_mails_soort check (soort in ('films', 'vragen', 'vragen-gezien', 'te-weinig', 'ingevuld', 'schreef', 'kopen', 'geen-reactie',
                                                'gewonnen', 'herinnering', 'kaartjes', 'gaat-niet-door'))
 );
 comment on table intern.quiz_mails is 'Mails over de quiz: wat er nog de deur uit moet, en wat al weg is (migratie 38).';

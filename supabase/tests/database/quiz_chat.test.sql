@@ -13,7 +13,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_chat; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(179);
+select plan(181);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('c4a70000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.week(n int) returns uuid language sql immutable as $$ select ('c4a71000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
@@ -448,20 +448,24 @@ select is(pg_temp.lijst(pg_temp.fil(1), 'ongelezen', 'laatste_kaart', 'laatste_v
 select is(public.gelezen(pg_temp.fil(1), pg_temp.volgnr(pg_temp.br(21))), true, 'ze leest het');
 select pg_temp.sein_is('gelezen', pg_temp.fil(1), '1', 'lezen in het gesprek met Fillem is één seintje, voor haarzelf');
 
--- ---------- de winnaar schreef: een mail aan de beheerder, één tot hij antwoordt ----------
+-- ---------- de winnaar schreef: een mail aan de beheerder, tot hij antwoordt hooguit om het halfuur ----------
 select is(pg_temp.nieuwe_mails(), 1, 'over het bericht van anna krijgt de beheerder een mail');
 select pg_temp.later('1 minute');
 select is(pg_temp.stuurt(22, pg_temp.fil(1), 'Of in Assen'), 'ja', 'ze schrijft nog iets terwijl die mail nog klaarligt');
 select is(pg_temp.nieuwe_mails(), 0, 'zolang die mail klaarligt, komt er geen tweede');
 select pg_temp.mails_weg();
-select pg_temp.later('1 hour');
+select pg_temp.later('28 minutes');
 select is(pg_temp.stuurt(23, pg_temp.fil(1), 'Hallo?'), 'ja', 'en nog iets als de mail verstuurd is, maar er nog geen antwoord kwam');
-select is(pg_temp.nieuwe_mails(), 0, 'zolang er geen antwoord is, komt er ook na het versturen geen tweede');
+select is(pg_temp.nieuwe_mails(), 0, 'binnen het halfuur komt er ook na het versturen geen tweede');
+select pg_temp.later('1 minute');
+select is(pg_temp.stuurt(27, pg_temp.fil(1), 'Iemand?'), 'ja', 'een halfuur na de eerste is er nog steeds geen antwoord');
+select is(pg_temp.nieuwe_mails(), 1, 'dan komt er wel weer een: misschien is er iets mis');
+select pg_temp.mails_weg();
 select pg_temp.als(10);
 select from public.quiz_stuur(pg_temp.prijs(1), 'Ja hoor, dat kan.');
 select pg_temp.als(1);
 select is(pg_temp.chat(pg_temp.fil(1)), array['? (gewonnen)', 'Anna (ik): Wat leuk! Kan het ook in Groningen?', 'Anna (ik): Of in Assen', 'Anna (ik): Hallo?',
-  '?: Ja hoor, dat kan.'], 'wat de beheerder antwoordt, komt van Fillem: er staat geen naam bij');
+  'Anna (ik): Iemand?',  '?: Ja hoor, dat kan.'], 'wat de beheerder antwoordt, komt van Fillem: er staat geen naam bij');
 select is(pg_temp.lijst(pg_temp.fil(1), 'ongelezen', 'laatste_kaart', 'laatste_van'), '{"ongelezen": 1, "laatste_kaart": null, "laatste_van": null}',
   'dat antwoord is ongelezen, en geen kaart');
 select pg_temp.later('1 hour');
@@ -541,7 +545,7 @@ select is(pg_temp.anders(pg_temp.gr(1), 'niet-gevonden', pg_temp.voor_elk() || p
   'na sluit_op geeft elke functie niet-gevonden');
 select pg_temp.als(1);
 select is(pg_temp.lijst(pg_temp.fil(1), 'kan_sturen'), '{"kan_sturen": true}', 'het gesprek met Fillem blijft wel');
-select is(pg_temp.download(), '{"Filmquiz": 1, "Fillem": 6}', 'in je download staan je berichten uit de quizgroep en aan Fillem nog, onder die namen');
+select is(pg_temp.download(), '{"Filmquiz": 1, "Fillem": 7}', 'in je download staan je berichten uit de quizgroep en aan Fillem nog, onder die namen');
 
 -- ---------- afgezegd of verzet ----------
 select pg_temp.klok(2, '-1 day');
@@ -621,7 +625,7 @@ select pg_temp.sein_is('gelezen', pg_temp.gr(9), '2', 'in een groep hoort alleen
 select pg_temp.sein_is('gelezen', pg_temp.twee(), '1 2', 'in een 1-op-1-gesprek horen ze het allebei');
 select pg_temp.als(1);
 select is((pg_temp.lijst(pg_temp.twee()) ->> 'ander_gelezen_tot')::bigint, pg_temp.volgnr(pg_temp.br(42)), 'zo ziet anna dat bob het las');
-select is(pg_temp.download(), '{"Filmquiz": 1, "Fillem": 6, "bob_quizchat": 1}', 'in haar download staat bij een 1-op-1-gesprek nog steeds de ander');
+select is(pg_temp.download(), '{"Filmquiz": 1, "Fillem": 7, "bob_quizchat": 1}', 'in haar download staat bij een 1-op-1-gesprek nog steeds de ander');
 reset role;
 select pg_temp.klok(1, '17 hours');
 update intern.berichten b set created_at = now() - x.geleden

@@ -92,15 +92,19 @@ begin
   return nr;
 end $$;
 
--- De winnaar schreef iets: een mail aan de beheerder bij het eerste bericht sinds Fillem in dit gesprek iets schreef. Daarna pas weer na een antwoord.
+-- De winnaar schreef iets: een mail aan de beheerder. Altijd bij het eerste bericht sinds Fillem in dit gesprek iets schreef, en daarna hooguit om het
+-- halfuur. Op 'Dank je wel!' hoeft hij niets te antwoorden, en toch moet hij het horen als een kaartje een week later bij de bioscoop niet werkt.
 create function intern.quiz_schreef(gesprek uuid) returns void
 language plpgsql security definer set search_path = '' as $$
+declare
+  quiz uuid := (select p.quiz_id from intern.quiz_prijzen p where p.gesprek_id = gesprek);
 begin
-  insert into intern.quiz_mails (soort, quiz_id)
-  select 'schreef', p.quiz_id from intern.quiz_prijzen p
-  where p.gesprek_id = gesprek and 1 = (
-    select count(*) from intern.berichten b where b.gesprek_id = gesprek and b.afzender is not null
-      and b.volgnr > coalesce((select max(f.volgnr) from intern.berichten f where f.gesprek_id = gesprek and f.afzender is null), 0));
+  if quiz is null then return; end if;
+  if not exists (select 1 from intern.quiz_mails m where m.quiz_id = quiz and m.soort = 'schreef' and m.created_at > pg_catalog.now() - interval '30 minutes')
+    or 1 = (select count(*) from intern.berichten b where b.gesprek_id = gesprek and b.afzender is not null
+              and b.volgnr > coalesce((select max(f.volgnr) from intern.berichten f where f.gesprek_id = gesprek and f.afzender is null), 0)) then
+    perform intern.quiz_mail('schreef', quiz);   -- migratie 40
+  end if;
 end $$;
 
 -- ---------- een bericht sturen (verder gelijk aan migratie 30) ----------
