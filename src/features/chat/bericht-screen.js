@@ -21,8 +21,8 @@ function dagTekst(ms) {
 }
 /** Het stuk van een bericht dat je aantikt voor de tijd en wat je ermee kunt. */
 const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${fmtKlok(b.moment)}</span></button>`;
-/** Een bericht van Fillem met een kaart (features/quizprijs): die krijgt de hele regel. Er kunnen knoppen in staan, dus de knop voor de tijd ligt eronder: een tik
- *  daarnaast komt daar terecht (gesprek.css). '' = een kaart die deze versie van de app niet kent. */
+/** Een bericht van Fillem met een kaart (features/quizprijs): die krijgt de hele regel. Er kunnen knoppen in staan, dus het vak zelf is er geen. Een tik naast een
+ *  knop geeft de tijd (gesprek-actions.js), en met het toetsenbord kan dat met de knop die eronder ligt. '' = een kaart die deze versie van de app niet kent. */
 const metKaart = (b, open, kaart) => kaart && `<div class="gbkaart">${kaart}${tik(b, open, 'gbtik', '')}</div>`;
 
 function filmHtml(b, open) {
