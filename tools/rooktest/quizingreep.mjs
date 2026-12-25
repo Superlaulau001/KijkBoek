@@ -1,0 +1,95 @@
+// De filmquiz spelen terwijl de beheerder ingrijpt: afzeggen, verzetten, iemand uitsluiten of een vraag schrappen, op het moment dat iemand naar die vraag kijkt.
+// Een telefoon in een echte browser, met echte tikken, tegen de echte database op deze Mac (echtebase.mjs: alle migraties, rechten en regels).
+// Wat er moet gebeuren: je leest wat er aan de hand is, je komt met één tik weg, en begint de quiz opnieuw, dan speel je gewoon weer mee.
+// node tools/rooktest/quizingreep.mjs <url van een dev-server> <map met pglite, zie tools/db-lokaal.mjs> [--alleen=verzet] [--foto=<map>]      Duurt driekwart minuut. Exit 1 als er iets niet klopt.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { startChrome, LAURA, sleep } from './tabbladen-chrome.mjs';
+import { klaarzetten } from './breed-schermen.mjs';
+import { maakBase } from './echtebase.mjs';
+
+const args = process.argv.slice(2), [url, map] = args.filter(a => !a.startsWith('--')), optie = naam => (args.find(a => a.startsWith(`--${naam}=`)) || '').split('=')[1] || '';
+if (!url || !map) { console.log('Gebruik: node tools/rooktest/quizingreep.mjs http://localhost:5173/ <map met pglite>'); process.exit(1) }
+const fotos = optie('foto'); if (fotos) mkdirSync(resolve(fotos), { recursive: true });
+const mis = [], klopt = (wat, echt, moet) => { const goed = JSON.stringify(echt) === JSON.stringify(moet); console.log(`${goed ? 'ok ' : 'MIS'} ${wat}${goed ? '' : `: ${JSON.stringify(echt)}, verwacht ${JSON.stringify(moet)}`}`); if (!goed) mis.push(wat) };
+const VLAGGEN = [...['vrienden', 'chat', 'groepen', 'melden', 'reviews', 'quiz', 'quizBeheer', 'goud'].map(naam => ({ naam, aan: true })), ...['vriendenDemo', 'quizDemo', 'ontdekBekend', 'ontdekDemo'].map(naam => ({ naam, aan: false }))];
+const nr = n => '00000000-0000-4000-8000-0000000001' + String(n).padStart(2, '0'), BAAS = nr(0), SPELERS = [LAURA.id, ...[1, 2, 3, 4].map(nr)];
+const VRAGEN = Array.from({ length: 15 }, (_, i) => ({ vraag: `Vraag ${i + 1}: wat is ${i + 1} plus 1?`, antwoorden: [i + 2, i + 12, i + 22, i + 32].map(String), goed: 1, film_id: 603 })), REDEN = 'Je antwoordde te snel.';
+
+const [base, chrome] = await Promise.all([maakBase(map), startChrome(url, {})]), stop = async code => { await chrome.sluit(); await base.sluit(); process.exit(code) };
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (110 s), gestopt.'); stop(1) }, 110e3).unref();
+
+try {
+  await base.mens(BAAS, { naam: 'debaas', weergavenaam: 'De baas' }); for (const [i, id] of SPELERS.entries()) await base.mens(id, { naam: i ? 'speler' + i : 'laura', weergavenaam: i ? 'Speler ' + i : 'Laura', films: 60 });
+  await base.db.query('insert into intern.beheerders (user_id) values ($1)', [BAAS]);
+  const week = (await base.roep(BAAS, 'quiz_zet_aan', { aan: true })).weken.find(w => Date.parse(w.open_op) > Date.now()), beheer = (wat, meer) => base.roep(BAAS, wat, { quiz: week.id, ...meer });
+  await beheer('quiz_zet', { genre: 'sciencefiction', films: [603, 157336], vragen: VRAGEN });
+  /** Vraag 1 begint over (of begon al) zoveel seconden. open: aanmelden kan nog. */
+  const zet = (sec, open = false) => base.db.query(`update intern.quizzen q set open_op = s.op - interval '2 days', dicht_op = case when $3 then now() + interval '1 hour' else s.op - interval '1 day' end,
+    films_op = s.op - interval '12 hours', start_op = s.op, uitslag_op = s.op + interval '1 day', sluit_op = s.op + interval '2 days' from (select now() + $2 * interval '1 second' as op) s where q.id = $1`, [week.id, sec, open]);
+  await zet(7200, true); for (const id of SPELERS) await base.roep(id, 'quiz_meedoen', { quiz: week.id, akkoord: true });
+
+  const o = await chrome.opstelling({ account: LAURA, een: true, films: true, base, vlaggen: VLAGGEN }), { A } = o; await klaarzetten(o, 'telefoon');
+  await A.ev(`const {FEEDBACK}=await import('/src/core/feedback/config.js'),{onAnim}=await import('/src/core/feedback/index.js');window.__voel={};
+    for(const k of Object.keys(FEEDBACK).filter(k=>k.startsWith('quiz-'))){FEEDBACK[k]={...FEEDBACK[k],anim:'tel-'+k};onAnim('tel-'+k,()=>{__voel[k]=(__voel[k]||0)+1})}`);
+  const wacht = async (wat, c, hooguit = 9e3) => { for (let i = 0; i < hooguit / 50; i++) { if (await A.ev(`return !!(${c})`)) return true; await sleep(50) } klopt(wat, 'kwam niet', true); return false };
+  const weg = `!document.querySelector('.qspel')`, deel = d => `document.querySelector('.qspel')?.dataset.deel==='${d}'`, zin = () => A.ev(`return document.querySelector('.qspel .qzin')?.innerText`);
+  /** De app haalt de stand op: in het echt na een seintje van de server. */
+  const ververs = () => A.ev(`await (await import('/src/features/quiz/bron.js')).bron().ververs()`), plaat = async naam => { if (fotos) writeFileSync(resolve(fotos, naam + '.webp'), Buffer.from((await A.doe('Page.captureScreenshot', { format: 'webp', quality: 80 })).data, 'base64')) };
+  /** Een vinger op het midden van een knop: hij telt dus alleen als je hem ook echt kunt raken. */
+  async function tik(knop) {
+    const p = await A.ev(`const r=document.querySelector('${knop}').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}`);
+    await A.doe('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] }); await sleep(40); await A.doe('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  /** De week weer zoals hij was, vraag 1 over zoveel seconden, en naar binnen. */
+  async function binnen(sec) {
+    await base.db.query('delete from intern.quiz_antwoorden where quiz_id = $1', [week.id]); await base.db.query('update intern.quiz_vragen set geschrapt_op = null where quiz_id = $1', [week.id]);
+    await base.db.query('update intern.quiz_deelnemers set uitgesloten_op = null, reden = null where quiz_id = $1', [week.id]); await base.db.query('update intern.quizzen set afgezegd_op = null, afgezegd_om = null where id = $1', [week.id]);
+    await zet(sec); await A.ev(`(await import('/src/features/quiz/spelen.js')).sluitSpel();for(const k in __voel)delete __voel[k];__kb.navigate('quiz')`); await ververs(); await wacht('de knop om te spelen', `document.querySelector('.btn[data-act="quizSpeel"]')`); await A.ev(`click('.btn[data-act="quizSpeel"]')`);
+  }
+  const vraagEr = () => wacht('de vraag', `${deel('vraag')}&&document.querySelector('.qspel .qvraag h2')`).then(() => sleep(400)), antwoord = async () => (await base.db.query('select keuze, weg from intern.quiz_antwoorden where quiz_id = $1 and user_id = $2', [week.id, LAURA.id])).rows;
+  const over = sec => ({ tijden: { start_op: new Date(Date.now() + sec * 1000).toISOString() } });
+
+  const PROEVEN = {
+    async afgezegd() {
+      await binnen(1.5); await vraagEr(); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd: de laag zegt het', deel('stop')); await sleep(500); klopt('afgezegd: de zin op het gordijn', await zin(), 'Deze week gaat de quiz niet door.');
+      await plaat('afgezegd'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('afgezegd, en je koos nog niets: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+      await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('afgezegd: het kruisje vraagt het eerst', `document.querySelector('.qweg').textContent`); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd met de vraag open', deel('stop')); await sleep(600);
+      await A.doe('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(200); klopt(`afgezegd terwijl 'Ga je nu weg' er stond: één keer Escape is genoeg`, await A.ev(`return ${weg}`), true);
+    },
+    async verzet() {
+      await binnen(1.5); await vraagEr(); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('verzet naar later: de laag zegt het', deel('stop')); await sleep(400); klopt('verzet naar later: wanneer het wel is', /^De quiz is verzet naar .+\d\d\.\d\d\.$/.test(await zin()), true);
+      await plaat('verzet'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('verzet naar later: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+    },
+    /** De quiz is net voorbij, en hij begint over een paar seconden opnieuw. */
+    async opnieuw() {
+      await binnen(1 - 15 * 15); await wacht('opnieuw: je punten', deel('na')); await beheer('quiz_verzet', over(3.5)); await ververs(); await wacht('opnieuw: je wacht weer op de start', deel('voor')); klopt('opnieuw: het gordijn is weer dicht', await A.ev(`return document.querySelector('.qspel').dataset.doek`), 'wacht');
+      await vraagEr(); klopt('opnieuw: vraag 1', await A.ev(`return document.querySelector('.qspel .qvraag').textContent`), VRAGEN[0].vraag); await tik('.qantw:nth-child(2)'); await sleep(500); klopt('opnieuw: je antwoord is er', (await antwoord()).length, 1);
+      await beheer('quiz_verzet', over(2.5)); await ververs(); await wacht('nog een keer, midden in vraag 1: je wacht weer', deel('voor')); await vraagEr(); await tik('.qantw:nth-child(3)'); await sleep(500);
+      klopt('nog een keer: je kunt weer kiezen', [await A.ev(`return [...document.querySelectorAll('.qantw')].findIndex(b=>b.classList.contains('mijn'))+1`), (await antwoord()).length], [3, 1]); klopt('en je voelt elke keer dat vraag 1 er is', await A.ev(`return __voel['quiz-vraag']`), 2);
+      await A.ev(`click('.qsluit')`); await sleep(200);
+    },
+    /** Het spel hoort het van de server als je antwoordt, eerder dan er een seintje komt. */
+    async uitgesloten() {
+      await binnen(1.5); await vraagEr(); await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); const n = base.log.length; await tik('.qantw:nth-child(1)'); await wacht('uitgesloten: de laag zegt het', deel('stop')); await sleep(1200);
+      klopt('uitgesloten: en waarom', [await zin(), await A.ev(`return document.querySelector('.qreden')?.textContent??null`)], ['Je doet niet meer mee aan deze quiz.', REDEN]); klopt('uitgesloten: de stand is één keer opgehaald', base.log.slice(n).filter(l => l.pad === 'rpc/quiz_stand').length, 1);
+      await plaat('uitgesloten'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('uitgesloten: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+    },
+    async geschrapt() {
+      await binnen(-7.5); await vraagEr(); await A.ev(`[...document.querySelectorAll('.qantw')].find(b=>b.querySelector('span').textContent==='2').click()`); await beheer('quiz_schrap', { nr: 1 }); await wacht('geschrapt: de laag zegt het', `document.querySelector('.qspel').dataset.doek==='geschrapt'`); await sleep(200);
+      klopt('geschrapt: je telefoon doet niet alsof je het fout had', await A.ev(`return [__voel['quiz-gekozen'],__voel['quiz-goed']??0,__voel['quiz-fout']??0]`), [1, 0, 0]); await A.ev(`click('.qsluit')`); await sleep(200);
+    },
+    /** Niemand grijpt in, maar je gaat zelf weg zonder te antwoorden. */
+    async weg() {
+      await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('weg: hij vraagt het eerst', `document.querySelector('.qweg').textContent`); await sleep(500); await tik('.qweg [data-act="quizSluit"]'); await sleep(500);
+      klopt('weg: de laag is dicht, en de server weet dat deze vraag niet telt', [await A.ev(`return ${weg}`), await antwoord()], [true, [{ keuze: null, weg: true }]]);
+      await A.ev(`click('.btn[data-act="quizSpeel"]')`); await wacht('weg: weer binnen, en deze vraag telt niet meer', `document.querySelector('.qspel')?.dataset.doek==='weg'`); await A.ev(`click('.qsluit')`); await sleep(200);
+    }
+  };
+  for (const [naam, proef] of Object.entries(PROEVEN)) {
+    if (optie('alleen') && !optie('alleen').split(',').includes(naam)) continue;
+    try { await proef() } catch (e) { klopt(naam, String(e.message).slice(0, 200), 'ging door') }
+  }
+  klopt('geen fouten in de browser', A.fouten.filter(f => !/preload/.test(f)), []); klopt('geen fouten in de database', [...new Set(base.fouten)], []);
+} catch (e) { console.log('MIS ' + (e.stack || e) + '\nDatabase: ' + (base.fouten.join('\n') || 'geen fouten') + '\nLaatste verzoeken: ' + base.log.slice(-12).map(l => l.pad + ' ' + l.status).join(', ')); mis.push(String(e.message)) }
+console.log(mis.length ? `\n${mis.length} mis` : '\nAlles goed'); await stop(mis.length ? 1 : 0);
