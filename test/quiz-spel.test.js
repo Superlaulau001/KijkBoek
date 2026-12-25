@@ -148,6 +148,14 @@ test('uit de quiz gehaald, of afgezegd: hij stopt en zegt waarom', async () => {
   const o = opstelling({ stuk: { vraag: 'uitgesloten' } }); o.spel.begin(); await o.door(1500); assert.equal(o.s.stop, 'uitgesloten'); const n = o.log.length; await o.door(3000); assert.equal(o.log.length, n);
   const p = opstelling(); p.spel.begin(); p.spel.stopOm('afgezegd'); await p.door(2000); assert.deepEqual([p.s.stop, p.log.length], ['afgezegd', 0]);
 });
+test('afgezegd volgens de server: zag je nog geen vraag, dan gaat hij niet door, en anders telt hij niet mee', async () => {
+  const o = opstelling({ stuk: { vraag: 'afgezegd' } }); o.spel.begin(); await o.door(1500); assert.equal(o.s.stop, 'afgezegd');
+  for (const soort of ['vraag', 'antwoord', 'uitkomst']) {
+    const p = opstelling(); p.spel.begin(); await p.door(2000); p.stuk[soort] = 'afgezegd'; if (soort === 'antwoord') p.spel.kies(1); await p.door(15_000); assert.equal(p.s.stop, 'ongeldig', soort);
+  }
+  const q = opstelling(); q.spel.begin(); await q.door(2000); q.spel.kijk({ startOp: NU + 30_000, aantal: 3 }); q.stuk.vraag = 'afgezegd'; await q.door(29_000);
+  assert.equal(q.s.stop, 'afgezegd', 'verzet: dan begint alles opnieuw');
+});
 test('verzet terwijl je wacht: hij begint op de nieuwe tijd', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(500); o.spel.kijk({ startOp: NU + 60_000, aantal: 3 }); await o.door(2000); assert.equal(o.s.deel, 'voor'); assert.equal(o.log.length, 0);
 });

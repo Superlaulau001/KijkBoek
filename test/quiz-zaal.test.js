@@ -15,6 +15,6 @@ test('je punten: het getal groot, een streepje per vraag, en in woorden hoeveel 
   assert.match(puntenDoek({ punten: 1, goed: 1, van: 1 }), /<b>1<\/b> punt</);
 });
 test('de voorste rij: jij in het midden, en naast je zit alleen iemand als er iemand is', () => {
-  assert.equal(tel(voorsteRij(), 'qst '), 3); assert.equal(tel(voorsteRij({ ik: false, buren: 0 }), 'class="av'), 0);
+  assert.equal(tel(voorsteRij(), 'qst '), 3); assert.equal(tel(voorsteRij({ buren: 0 }), 'av m64'), 1);
   assert.equal(tel(voorsteRij({ buren: 1 }), 'av m64'), 2); assert.match(voorsteRij(), /^<div class="qrij" aria-hidden="true">/);
 });

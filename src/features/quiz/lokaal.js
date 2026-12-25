@@ -1,7 +1,7 @@
 // Een quiz die helemaal op het toestel draait: voor de oefenvragen en voor de voorbeeldquiz. Zelfde regels, zelfde fouten en zelfde vormen als de server
 // (migratie 41), zodat het spelen precies zo gaat als in het echt.
 import { shuffle } from '../../core/tijd.js';
-import { MARGE, TIJD, aantalVan, beginVan, eindVan, puntenVoor } from './klok.js';
+import { MARGE, TIJD, aantalVan, beginVan, puntenVoor } from './klok.js';
 
 /** Van [vraag, goed antwoord, fout, fout, fout] naar {vraag, antwoorden, goed, filmId}, met de antwoorden door elkaar. */
 export function hussel([vraag, ...antwoorden], filmId = null, toeval = Math.random) {
@@ -23,7 +23,6 @@ export function maakLokaal({ quiz, vragen, nu = Date.now, gegeven = new Map() })
   const wat = nr => { const a = gegeven.get(nr); return a ? { keuze: a.keuze, weg: a.weg } : null };
   return {
     nu, telling, gegeven,
-    klaar: () => nu() >= eindVan(quiz),
     async vraag(nr) {
       if (!bestaat(nr)) return { fout: 'ongeldig' };
       if (na(nr) < 0) return { fout: 'te-vroeg' };

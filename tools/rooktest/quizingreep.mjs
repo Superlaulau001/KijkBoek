@@ -55,11 +55,13 @@ try {
 
   const PROEVEN = {
     async afgezegd() {
-      await binnen(1.5); await vraagEr(); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd: de laag zegt het', deel('stop')); await sleep(500); klopt('afgezegd: de zin op het gordijn', await zin(), 'Deze week gaat de quiz niet door.');
+      await binnen(1.5); await vraagEr(); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd: de laag zegt het', deel('stop')); await sleep(500); klopt('afgezegd terwijl hij bezig is: de zin op het gordijn', await zin(), 'Er ging iets mis.\nDeze quiz telt niet mee.');
       await plaat('afgezegd'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('afgezegd, en je koos nog niets: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
       await binnen(1.5); await vraagEr(); await tik('.qsluit'); await wacht('afgezegd: het kruisje vraagt het eerst', `document.querySelector('.qweg').textContent`); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd met de vraag open', deel('stop')); await sleep(600);
       klopt(`afgezegd terwijl je op 'Blijf' stond: de focus blijft in het spel`, await A.ev(`return document.activeElement===document.querySelector('.qspel')`), true);
       await A.doe('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(200); klopt(`afgezegd terwijl 'Ga je nu weg' er stond: één keer Escape is genoeg`, await A.ev(`return ${weg}`), true);
+      await binnen(60); await wacht('je wacht op de start', deel('voor')); await beheer('quiz_zeg_af'); await ververs(); await wacht('afgezegd voor de start', deel('stop')); await sleep(500);
+      klopt('afgezegd voor de start: hij gaat niet door', await zin(), 'Deze week gaat de quiz niet door.'); await A.ev(`click('.qsluit')`); await sleep(200);
     },
     async verzet() {
       await binnen(1.5); await vraagEr(); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('verzet naar later: de laag zegt het', deel('stop')); await sleep(400); klopt('verzet naar later: wanneer het wel is', /^De quiz is verzet naar .+\d\d\.\d\d\.$/.test(await zin()), true);

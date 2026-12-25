@@ -34,7 +34,7 @@ const DOEK = {
   lijst: p => `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}`
 };
 /** De voorste rij: jouw stoel in het midden, in het licht. Hij loopt aan twee kanten door tot buiten beeld. Wie er zijn, zitten zo dicht mogelijk bij jou. */
-function rij({ ik, vol, buren }) {
+export function rij({ ik, vol, buren }) {
   const naast = i => stoel('uit', buren > i ? IEMAND : '');
   return `<div class="qrij" aria-hidden="true">${[6, 4, 2, 0].map(naast).join('')}${ik ? mijnStoel() : stoel('licht', vol ? IEMAND : '')}${[1, 3, 5, 7].map(naast).join('')}</div>`;
 }

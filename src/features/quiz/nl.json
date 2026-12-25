@@ -156,6 +156,7 @@
     "klaar": "Klaar",
     "stop": {
       "afgezegd": "Deze week gaat de quiz niet door.",
+      "ongeldig": "Er ging iets mis. Deze quiz telt niet mee.",
       "uitgesloten": "Je doet niet meer mee aan deze quiz.",
       "verzet": "De quiz is verzet naar {w}.",
       "niet-gevonden": "Deze quiz is er niet meer."

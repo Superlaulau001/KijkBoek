@@ -156,6 +156,7 @@
     "klaar": "Done",
     "stop": {
       "afgezegd": "There is no quiz this week.",
+      "ongeldig": "Something went wrong. This quiz doesn't count.",
       "uitgesloten": "You're no longer in this quiz.",
       "verzet": "The quiz has been moved to {w}.",
       "niet-gevonden": "This quiz no longer exists."

@@ -5,7 +5,7 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { button } from '../../ui/button.js';
 import { gehaald, goedeAntwoord, isGoed, zinVan } from './spel-stand.js';
 import { hoofd, wanneer } from './tijden.js';
-import { puntenDoek, voorsteRij } from './zaal.js';
+import { puntenDoek, streep, voorsteRij } from './zaal.js';
 
 /** De tijd zelf vult spelen.js in, elke seconde: zo hoeft er niets opnieuw te worden getekend. */
 const tijd = (wat, klasse = '') => `<b data-spel="${wat}" role="timer"${klasse && ` class="${klasse}"`}></b>`;
@@ -13,7 +13,6 @@ const tijd = (wat, klasse = '') => `<b data-spel="${wat}" role="timer"${klasse &
 /** De film waar de vraag over ging, met je punten erop. Zonder beeld staan je punten groot in het midden, of anders het goede antwoord. */
 export const opFilm = (s, o) => (o.beeld || '') + (isGoed(s) ? `<p class="qerbij">${t('quiz.spel.erbij', { n: s.uitkomst.punten })}</p>` : o.beeld ? '' : `<p class="qwas">${esc(goedeAntwoord(s))}</p>`);
 
-const streep = (goed, van) => `<div class="qstreep" aria-hidden="true">${'<i></i>'.repeat(goed)}${'<i class="leeg"></i>'.repeat(Math.max(0, van - goed))}</div>`;
 /** Wat er voor het gordijn hangt: het cijfer, een zin, of wat je haalde. */
 export function ervoor(doek, s, o) {
   if (doek === 'klok') return tijd('tijd', 'qtel');

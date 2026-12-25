@@ -65,7 +65,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     if (nieuwste) bezig = 0;
     if (!nodig()) return;   // te laat, een later verzoek was er eerder, of je ging intussen weg: dan komt de vraag als je terug bent
     if (r.ok) { s.storing = false; mis = 0; opnemen(r); return bij(s) }
-    if (KLAAR.has(r.fout)) return stopOm(r.fout);
+    if (KLAAR.has(r.fout)) return klaarMet(r.fout);
     if (!nieuwste) return;   // er loopt alweer een nieuwe (kijk)
     if (NETWERK.has(r.fout)) { straks = bron.nu() + NOG_EENS; return hapert() }
     if (++mis === ANDERS) anders();
@@ -107,7 +107,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
       if (!mag()) return;
       if (loopt && s.nr === nr) {
         if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
-        if (KLAAR.has(r.fout)) return stopOm(r.fout);
+        if (KLAAR.has(r.fout)) return klaarMet(r.fout);
         if (!nogEens) { if (wat.keuze) s.mislukt = r.fout; return bij(s) }
       }
       if (!nogEens) return;
@@ -117,6 +117,8 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   const kanNog = () => { const m = momentVan(quiz, bron.nu()); return loopt && s.deel === 'vraag' && m.deel === 'vraag' && m.nr === s.nr && !!s.vraag && s.keuze == null && !s.weg };
 
   function stopOm(reden) { s.stop = reden; loopt = false; clearTimeout(klok); bij(s) }
+  /** De server zegt dat je niet verder kunt. Zag je al een vraag, dan werd de quiz pas na het begin afgezegd: hij telt niet mee. */
+  function klaarMet(fout) { stopOm(fout === 'afgezegd' && getoond ? 'ongeldig' : fout) }
 
   return {
     s,
@@ -134,7 +136,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     /** Terug in de app, het internet is terug, of de stand is opnieuw opgehaald: meteen kijken waar we zijn. Wat nog onderweg was, komt misschien nooit aan: dan
      *  gaat er een nieuw verzoek achteraan. Is de quiz verzet, dan begint alles helemaal opnieuw. */
     kijk(nieuw) {
-      if (nieuw && nieuw.startOp !== quiz.startOp) { ronde++; mis = 0; Object.assign(s, LEEG, { deel: 'voor', nr: 1, totaal: 0, aantalGoed: 0 }); if (loopt) bij(s) }
+      if (nieuw && nieuw.startOp !== quiz.startOp) { ronde++; mis = getoond = 0; Object.assign(s, LEEG, { deel: 'voor', nr: 1, totaal: 0, aantalGoed: 0 }); if (loopt) bij(s) }
       if (nieuw) quiz = nieuw;
       if (loopt) { clearTimeout(klok); bezig = straks = 0; tik() }
     },

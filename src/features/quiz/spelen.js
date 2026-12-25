@@ -177,13 +177,14 @@ const vraagNu = () => (los && los.spel.s.deel === 'vraag' && !los.sluitVraag && 
 /** Een antwoord kiezen zonder het aan te raken: met VoiceOver, of met Enter. */
 export function kies(nr) { if (los && !pasNet()) geef(nr) }
 
+/** Waarom je niet verder kunt spelen, of ''. 'ongeldig': de quiz was al bezig toen hij werd afgezegd. */
+const stopBij = q => (q.uitgesloten ? 'uitgesloten' : q.afgezegd ? (q.afgezegd === 'ongeldig' ? 'ongeldig' : 'afgezegd') : bron().nu() < q.startOp - ZAAL_OPEN ? 'verzet' : '');
 /** De stand van de server is anders: de quiz kan verzet of afgezegd zijn, of je doet niet meer mee. */
 function bijStand() {
   if (!los || los.oefenen) return;
   const st = bron().stand(), q = st.stand === 'ok' && weekVan(st, bron().nu()); if (!q || q.id !== los.quiz.id) return;
-  const eerder = los.quiz, { spel } = los; los.quiz = q; vulBeelden();
-  if (spel.s.stop) return zodraLos(teken);   // dat wisten we al, en nu staat erbij waarom
-  const stop = q.uitgesloten ? 'uitgesloten' : q.afgezegd ? 'afgezegd' : bron().nu() < q.startOp - ZAAL_OPEN ? 'verzet' : '';
+  const eerder = los.quiz, { spel } = los, stop = stopBij(q); los.quiz = q; vulBeelden();
+  if (spel.s.stop) { if (stop) spel.s.stop = stop; return zodraLos(teken) }   // dat wisten we al, en nu ook waarom
   if (stop) { los.gestopt = true; return spel.stopOm(stop) }
   if (q.startOp !== eerder.startOp) { los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin(); return teken() }   // begin: ook wie al klaar was, doet weer mee
   if (spel.s.deel === 'voor' || spel.s.deel === 'na') zodraLos(teken);   // wie er naast je zit, of je punten zoals de server ze telde

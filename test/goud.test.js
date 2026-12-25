@@ -198,7 +198,8 @@ test('het voorbeeld: een paar mensen op goud, in elke groep minstens één, en j
   assert.deepEqual(nieuweGroep(), ['nst goud', 'nst'], 'ook als je een nieuwe groep maakt zit je zelf op goud');
 });
 test('de quizgroep is ook een groep: daar zit je op dezelfde gouden stoel, en een lege stoel is gewoon rood', async () => {
-  const { voorsteRij } = await import('../src/features/quiz/zaal.js'), klassen = o => [...voorsteRij(o).matchAll(/class="qst ([^"]*)"/g)].map(m => m[1]);
-  assert.deepEqual(klassen(), ['uit', 'licht', 'uit']); await doe({ 'diary.csv': dagboek(films(60)) });
-  assert.deepEqual([klassen(), klassen({ ik: false })], [['uit', 'licht goud', 'uit'], ['uit', 'licht', 'uit']]);
+  const { voorsteRij } = await import('../src/features/quiz/zaal.js'), { rij } = await import('../src/features/quiz/pagina-screen.js');
+  const mijn = h => [...h.matchAll(/class="qst ([^"]*)"/g)].map(m => m[1]).filter(k => k !== 'uit'), op = ik => rij({ ik, vol: false, buren: 0 });
+  assert.deepEqual([mijn(voorsteRij()), mijn(op(true))], [['licht'], ['licht']]); await doe({ 'diary.csv': dagboek(films(60)) });
+  assert.deepEqual([mijn(voorsteRij()), mijn(op(true)), mijn(op(false))], [['licht goud'], ['licht goud'], ['licht']], 'zolang je niet meedoet is het jouw stoel nog niet');
 });

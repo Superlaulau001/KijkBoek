@@ -29,7 +29,7 @@ export const STANDEN = {
   hapert: vraag(7, { storing: true }), 'hapert-dicht': vraag(1, { storing: true, keuze: 2 }), 'hapert-uitkomst': uitkomst(0, '', { keuze: 1, uitkomst: null, storing: true }), elders: vraag(6, { vraag: null, antwoorden: null }, { elders: true }),
   kruisje: vraag(5, {}, { sluitVraag: true }), 'kruisje-lang': { ...vraag(5, {}, { sluitVraag: true }), lang: true }, laatste: uitkomst(128, 'maan', { nr: 15, totaal: 1486 }), 'laatste-oefen': uitkomst(128, 'maan', { nr: 3, aantal: 3, totaal: 263 }, { oefenen: true }),
   punten: klaar(1486, 12), 'punten-nul': klaar(0, 0), 'punten-een': klaar(117, 1), 'punten-oefen': { ...klaar(263, 2, 3, { oefenen: true }), bezet: 0 }, 'punten-straks': { ...klaar(1354, 11, 15, { komt: true }), week: {} },
-  'stop-afgezegd': { s: { deel: 'voor', stop: 'afgezegd' } }, 'stop-uitgesloten': { s: { deel: 'vraag', stop: 'uitgesloten' }, uitgesloten: true }, 'stop-verzet': { s: { deel: 'voor', stop: 'verzet' } }, 'stop-weg': { s: { deel: 'voor', stop: 'niet-gevonden' } }
+  'stop-afgezegd': { s: { deel: 'voor', stop: 'afgezegd' } }, 'stop-ongeldig': { s: { deel: 'vraag', stop: 'ongeldig' } }, 'stop-uitgesloten': { s: { deel: 'vraag', stop: 'uitgesloten' }, uitgesloten: true }, 'stop-verzet': { s: { deel: 'voor', stop: 'verzet' } }, 'stop-weg': { s: { deel: 'voor', stop: 'niet-gevonden' } }
 };
 
 let lagen = null;
