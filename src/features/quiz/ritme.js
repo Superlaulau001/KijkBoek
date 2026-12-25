@@ -13,7 +13,8 @@ export const VERS_MS = 60_000;
  */
 function momenten(stand) {
   const q = stand.quiz, uit = stand.volgende.map(v => [v.openOp, 2000]);
-  if (q) uit.push([q.dichtOp, 15_000], [q.filmsOp, 20_000], [eindVan(q), 5000], [q.uitslagOp, 20_000], [q.sluitOp, 30_000]);
+  // een uur voor de start zegt de server hem af als de vragen er dan niet zijn
+  if (q) uit.push([q.dichtOp, 15_000], [q.filmsOp, 20_000], [q.startOp - 60 * 60_000, 20_000], [eindVan(q), 5000], [q.uitslagOp, 20_000], [q.sluitOp, 30_000]);
   return uit;
 }
 

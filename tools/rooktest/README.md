@@ -104,6 +104,7 @@ node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # drie
 node tools/rooktest/quizbeheer.mjs http://localhost:5173/ --deel=1/2     # een minuut; daarna --deel=2/2
 node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
 node tools/rooktest/quizbeheer-gelijk.mjs <map met pglite>               # een kwart minuut, zonder browser
+node tools/rooktest/quizspeler-gelijk.mjs <map met pglite>               # een kwart minuut, zonder browser
 node tools/rooktest/quizscherm.mjs http://localhost:5173/                # een halve minuut: het spelscherm nagemeten
 node tools/rooktest/quiz-pagina.mjs http://localhost:5173/               # een halve minuut: de quizpagina onder je vinger
 ```
@@ -114,6 +115,7 @@ node tools/rooktest/quiz-pagina.mjs http://localhost:5173/               # een h
 - **`quizbeheer.mjs` is het beheer op elk moment van de week,** op een telefoon, tablet en laptop. De server is hier nagebootst (`test/hulp/nepquizbeheer.js`), zodat elke stand in een tel klaarstaat: een week zonder vragen, een verzette quiz, een winnaar die niet reageert.
 - **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
 - **`quizbeheer-gelijk.mjs` vergelijkt de nagebootste server van het beheer met de echte database:** een half jaar aan quizweken met steeds iets willekeurigs, en elk antwoord moet gelijk zijn. Doe hem als je `test/hulp/nepquizbeheer.js` of een functie van het beheer verandert, want anders testen de proeven van het beheer iets dat niet bestaat.
+- **`quizspeler-gelijk.mjs` legt de quizpagina van een speler naast de echte database:** ook een half jaar aan weken, met mensen die allemaal iets anders hebben (te weinig films, geen naam, net gewonnen, geschorst, eruit gehaald). Wat er op de pagina staat, probeert hij meteen uit: een knop moet werken, en staat er dat iets niet kan, dan moet de server om dezelfde reden weigeren. Met `--begin=2`, `3`, … is het een ander half jaar. Doe hem als je iets verandert aan `quiz_stand`, `features/quiz/logic.js`, `pagina.js`, `ritme.js` of `herinner.js`.
 - **`quizscherm.mjs` meet het spelscherm na:** er verspringt niets en alles past, op acht maten, met grote letters en de langste vragen, en het gordijn loopt gelijk met de klok. Hapert de computer zelf, dan meet hij opnieuw. Korter: `--alleen=maten`, `--alleen=tijd` of `--maat=telefoon`.
 - **`quiz-pagina.mjs` kijkt of de quizpagina rustig blijft:** ze wordt steeds bijgewerkt terwijl jij leest of tikt, en wat je las of aanraakte blijft op zijn plek.
 - **Een stand bekijken zonder te wachten:** de foto's van `breed.mjs` kennen elke stand van de pagina (`quiz-…`, uit `nepquiz.mjs`) en van het spel (`spel-…`, uit `quizstanden.mjs`), bijvoorbeeld `--alleen=quiz-uitslag,spel-goed`.

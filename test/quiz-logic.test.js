@@ -74,6 +74,7 @@ test('wanneer de app weer kijkt: niemand kijkt = niet, open = elke 20 seconden, 
   const w = stand({ nu: op(13, 19, 50) }); assert.equal(totKijk(w, w.nu, 'zaal', half), 15_000); assert.equal(totKijk(w, w.nu, 'pagina', () => 0), op(13, 20, 3) + 45_000 - w.nu, 'tot het einde van de quiz');
   const u = stand({ nu: op(14, 11, 59) }); assert.equal(totKijk(u, u.nu, 'pagina', () => 0), 60_000); assert.equal(totKijk(u, u.nu, 'pagina', () => 0.99), 60_000 + 19_800, 'de uitslag: verspreid');
   assert.equal(totKijk(u, op(14, 14), 'pagina', half), 0, 'je was weg toen de uitslag kwam');
+  const v = stand({ nu: op(13, 18, 59) }); assert.equal(totKijk(v, v.nu, 'pagina', () => 0), 60_000, 'een uur voor de start zegt de server hem af als de vragen er niet zijn');
   assert.equal(totKijk(stand({ nu: op(15, 9), volgende: [] }), op(15, 9), 'pagina', half), null, 'er komt niets meer');
 });
 test('is wat we hebben oud?', () => {
