@@ -85,7 +85,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
     "uitslag": { "top": [ { "plek": 1, "gebruikersnaam": "…", "weergavenaam": "…", "punten": 1932, "goed": 14, "jij": false, "goud": true } ], "plek": 23, "gewonnen": false, "van": 131 }
   },
   "volgende": [ { "id": "…", "maandag": "…", "genre": "…", "open_op": "…", "dicht_op": "…", "films_op": "…", "start_op": "…", "uitslag_op": "…", "sluit_op": "…", "kaartjes": true } ],
-  "prijs": { "id": "…", "gesprek": "…", "stand": "invullen", "tot": "…" }
+  "prijs": { "id": "…", "gesprek": "…", "stand": "invullen", "plek": 1, "tot": "…" }
 }
 ```
 
@@ -100,7 +100,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 - `punten`: vanaf het einde, voor wie minstens één vraag instuurde. Anders `null`, ook als je bent uitgesloten. `van` = het aantal vragen dat telt (een geschrapte niet).
 - `uitslag`: vanaf de uitslag, alleen voor deelnemers. In `top` alleen wie punten heeft. Zonder naam (`null`) = iemand met wie je een blokkade hebt; diens `goud` klopt dan nog wel. `plek` is `null` als je niet speelde. `gewonnen`: de server heeft jou als winnaar. Kijk daarnaar en niet naar `plek`: valt de winnaar weg nadat zijn kaartjes zijn verstuurd, dan schuift nummer 2 op naar plek 1, maar won die niets; en haalde niemand punten, dan won niemand. `van` = hoeveel mensen speelden.
 - `volgende`: hooguit vier weken die nog opengaan, zonder overgeslagen weken.
-- `prijs`: alleen voor wie de kaartjes krijgt. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek. Heeft iemand er twee (gewonnen, en van een andere week doorgekregen), dan staat hier eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
+- `prijs`: alleen voor wie de kaartjes krijgt. `plek`: 1 voor de winnaar, en lager voor wie ze doorkreeg; schrijf bij die laatste niet dat hij won. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek. Heeft iemand er twee (gewonnen, en van een andere week doorgekregen), dan staat hier eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
 
 ### De andere
 

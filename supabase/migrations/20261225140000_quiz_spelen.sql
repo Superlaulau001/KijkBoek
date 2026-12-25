@@ -225,7 +225,7 @@ begin
       select pg_catalog.jsonb_agg(intern.quiz_week_vorm(v.w) order by (v.w).maandag)
       from (select x as w from intern.quizzen x where x.open_op > pg_catalog.now() and x.afgezegd_op is null order by x.maandag limit 4) v), '[]'::jsonb) else '[]'::jsonb end,
     'prijs', case when prijs.id is not null then pg_catalog.jsonb_build_object('id', prijs.id, 'gesprek', prijs.gesprek_id,
-      'stand', intern.quiz_prijs_stand(prijs), 'tot', prijs.tot) end);
+      'stand', intern.quiz_prijs_stand(prijs), 'plek', prijs.plek, 'tot', prijs.tot) end);
 end $$;
 
 -- akkoord: het vinkje bij de spelregels en de leeftijd (18 jaar of ouder). Eén keer is genoeg.
