@@ -2,6 +2,7 @@
 // Alleen tekenen; wat de knoppen doen staat in logic.js.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
+import { dispatch } from '../../core/actions.js';
 import { $, focusKnop } from '../../core/dom.js';
 import { esc, cap } from '../../core/format.js';
 import { magRondkijken } from '../../core/bezoek.js';
@@ -77,6 +78,8 @@ export function toonPagina(pagina, naam) {
     <iframe src="/${pagina}.html?lang=${lang() === 'en' ? 'en' : 'nl'}" title="${esc(naam)}"></iframe></div>`);
   $('.poort-privacy').__terug = terug; bovenlaag(true, 'privacy', sluitPrivacy); $('#poort').inert = true;
   if (terug) $('.poort-privacy button').focus();
+  // sta je met de focus in de pagina zelf, dan komt Escape niet bij de app aan
+  const kader = $('.poort-privacy iframe'); kader.addEventListener('load', () => kader.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') dispatch('poortPrivacyDicht') }));
 }
 /** → true als het open stond. */
 export function sluitPrivacy() {
