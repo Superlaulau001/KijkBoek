@@ -54,7 +54,7 @@ export const stuurAntwoord = (quiz, nr, { keuze = null, weg = false }, bron) => 
  *  punten, geschrapt, totaal, aantalGoed, filmId} */
 export const haalUitkomst = (quiz, nr, bron) => veilig(async c => {
   const r = of(await c.rpc('quiz_uitkomst', { quiz, nr }));
-  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed, filmId: getal(r.film_id) };;
+  return { ok: true, nr: r.nr, vraag: r.vraag, antwoorden: r.antwoorden, goed: r.goed, keuze: r.keuze ?? null, weg: !!r.weg, punten: r.punten, geschrapt: !!r.geschrapt, totaal: r.totaal, aantalGoed: r.aantal_goed, filmId: getal(r.film_id) };
 }, bron);
 
 /** De twee kaartjes van een winnaar. dag, eersteDag en laatsteDag zijn 'jjjj-mm-dd'; beelden zijn paden in de bak. */
