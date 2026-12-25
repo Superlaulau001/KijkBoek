@@ -161,15 +161,16 @@ Het is gelukt als:
 
 ## Als er iets misgaat
 
-Dit doe je in de app: Instellingen → Filmquiz. Alleen het laatste vraag je aan Claude.
+Bijna alles doe je in de app: Instellingen → Filmquiz. Staat er iets anders, dan staat dat erbij.
 
 | Wat | Wat je doet |
 | --- | --- |
 | Een vraag is fout | De week → de vraag → 'Vraag schrappen'. Kan tot donderdag 12:00. |
 | Iemand speelde vals | De week → de speler → 'Uitsluiten', met de reden erbij: die leest diegene ook. Kan ook na de uitslag nog. |
 | De server lag eruit op woensdag | De week → 'Verzetten'. Iedereen begint dan opnieuw. De app zegt hoeveel nieuwe vragen er nodig zijn. |
+| De groep loopt vol met nepaccounts | In het dashboard van Supabase, bij Authentication → Users, zie je wanneer een account is gemaakt. Haal je een nepaccount daar weg, dan is zijn plek meteen vrij. Kan aanmelden al niet meer, dan kun je de quiz afzeggen. |
 | Deze week toch niet | De week → 'Deze week overslaan', of 'Quiz afzeggen' als er al mensen meedoen |
 | De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
 | De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
 | Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
-| De quiz maakt de app stuk | Vlag `quiz` op afstand uit. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. |
+| De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. |

@@ -37,7 +37,7 @@ select is((select string_agg(n, ' ') from unnest(array['klootzak2', 'kut_film', 
 select is((select string_agg(n, ' ') from unnest(array['fillemon', 'filmpje', 'willem_film', 'apple_pie', 'team_anna', 'badminton_fan', 'kutsal', 'catering_jan',
   'scunthorpe', 'knikkerbaan', 'film_fan', 'jan1995', 'mo_dijk']) n where public.gebruikersnaam_vrij(n) <> 'ok'), null, 'gewone gebruikersnamen mogen');
 
-select is((select string_agg(n, ' ') from unnest(array['filmquiz', 'film_quiz', 'filmquiz2', 'de_filmquiz', 'filmquiz_nl']) n where public.gebruikersnaam_vrij(n) <> 'naam-niet-toegestaan'), null,
+select is((select string_agg(n, ' ') from unnest(array['filmquiz', 'film_quiz', 'filmquiz2', 'de_filmquiz', 'filmquiz_nl', 'quizteam', 'quiz_team', 'filmquizteam', 'filmquiz_prijs', 'quizmaster', 'f1lmqu1z', 'fillern']) n where public.gebruikersnaam_vrij(n) <> 'naam-niet-toegestaan'), null,
   'een die van de filmquiz lijkt ook niet: die deelt prijzen uit');
 select is((select string_agg(n, ' ') from unnest(array['filmquizzer', 'filmquizfan', 'quizkoning', 'quiz_film']) n where public.gebruikersnaam_vrij(n) <> 'ok'), null, 'wie van quizzen houdt, mag dat laten zien');
 
