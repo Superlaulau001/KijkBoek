@@ -1,7 +1,7 @@
 // Het spelen van de filmquiz: een laag over de hele app. Hier staat wat er gebeurt (openen, kiezen, weggaan, klaar, en wat er elke seconde beweegt); spel.js weet
 // waar we zijn, spel-stand.js wat er dan hoort te staan, en spel-screen.js tekent het. Een laag en geen venster: een venster veeg je omlaag weg, en dat mag
 // tijdens een vraag niet per ongeluk.
-import { focusKnop } from '../../core/dom.js';
+import { $, focusKnop } from '../../core/dom.js';
 import { bovenlaag } from '../../core/sheets.js';
 import { genavigeerd, registerLaag } from '../../core/router.js';
 import { isVerborgen, opVerborgen, opZichtbaar } from '../../core/levensloop.js';
@@ -9,6 +9,7 @@ import { blijfWakker, magSlapen } from '../../core/wakker.js';
 import { feedback } from '../../core/feedback/index.js';
 import { lang, t } from '../../core/i18n/index.js';
 import { isNative } from '../../core/platform.js';
+import { opGroot } from '../../core/groot.js';
 import { onMetaChange } from '../../core/tmdb/meta.js';
 import { zodraLos } from '../../core/vinger.js';
 import OEFENVRAGEN from './oefenvragen.json' with { type: 'json' };
@@ -80,11 +81,12 @@ const maaktNietUit = s => los.oefenen || !!s.stop || s.deel !== 'vraag' || !s.vr
 const ruimOp = () => { if (los?.sluitVraag && maaktNietUit(los.spel.s)) zetVlak(false) };
 function teken() {
   if (!los) return;
-  const { el, spel, oefenen, quiz } = los, s = spel.s;
+  const { el, spel, oefenen, quiz } = los, s = spel.s, opAntwoord = el.querySelector('.qspeelvak').contains(document.activeElement);
   if (los.sluitVraag && maaktNietUit(s)) zodraLos(ruimOp);
   // het beeld van de film kiezen we één keer, als de uitkomst er is: komt het later binnen, dan wisselt het deze vraag niet meer
   if (!s.uitkomst) los.beeld = null; else los.beeld ??= beeldVoorDoek(s.uitkomst.filmId);
   los.doek = werkBij(el, s, { quiz, oefenen, week: oefenen ? null : weekVan(bron().stand(), bron().nu()), nu: bron().nu(), blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'), beeld: los.beeld || '', sluitVraag: los.sluitVraag });
+  if (opAntwoord && el.dataset.vak === 'zaal') el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
   telOp(s); tel(); voel(s);
   if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand() }
 }
@@ -105,7 +107,7 @@ function open(quiz, vanWaar, oefenen) {
   document.body.insertAdjacentHTML('beforeend', `<div class="qspel" role="dialog" aria-label="${t('quiz.naam')}" tabindex="-1">${schil()}</div>`);
   los = { el: document.body.lastElementChild, quiz, spel, oefenen, terug, klok: 0, films: new Set(), sluitVraag: false, op: -DUBBEL, beeld: null, doek: null, gordijn: null, totaal: 0 };
   volgVingers(los.el, vraagNu, geef);
-  los.afmelden = onMetaChange(vulBeelden); vulBeelden();
+  vulBeelden();
   bovenlaag(true, 'quiz', () => sluitSpel()); blijfWakker('quiz');
   spel.begin(); teken(); los.el.focus({ preventScroll: true });   // eerst kijken waar we zijn: wie midden in een vraag binnenkomt, ziet niet eerst het wachten
   genavigeerd(); if (!oefenen) kijkMee();
@@ -120,10 +122,18 @@ export function openOefenen() {
 /** Weg uit het spel. Staat er een vraag open waar je nog niet op antwoordde, dan telt die niet: anders zoek je het antwoord even op in de app zelf. */
 export function sluitSpel() {
   if (!los) return;
-  const { el, spel, terug, afmelden } = los; spel.verborgen(); spel.stop(); clearTimeout(los.klok); afmelden(); los = null;
+  const { el, spel, terug } = los; spel.verborgen(); spel.stop(); clearTimeout(los.klok); los = null;
   bovenlaag(false, 'quiz'); magSlapen('quiz'); el.remove();
-  if (terug) (terug.isConnected ? terug : document.querySelector('[data-act="quizSpeel"],[data-act="quizOefen"]'))?.focus({ preventScroll: true });
+  if (terug) zetTerug(terug);
   genavigeerd();
+}
+/** Met het toetsenbord of VoiceOver sta je daarna weer op de knop van eerst. Tekende de pagina zich intussen opnieuw, dan op dezelfde knop (hij kan er ook nog een
+ *  keer staan, onder dit venster), en is die er niet meer, omdat de quiz voorbij is, dan aan het begin van de pagina. */
+function zetTerug(terug) {
+  const vak = $($('#sheet').hidden ? '#scroller' : '#panel'), knoppen = [...document.querySelectorAll('[data-act="quizSpeel"],[data-act="quizOefen"]')];
+  const naar = terug.isConnected ? terug : knoppen.find(b => !b.closest('[inert]')) || vak;
+  if (naar === vak) vak.tabIndex = -1;
+  naar.focus({ preventScroll: true });
 }
 export const isOefenen = () => !!los?.oefenen;
 
@@ -160,12 +170,14 @@ function bijStand() {
   if (spel.s.deel === 'voor' || spel.s.deel === 'na') zodraLos(teken);   // wie er naast je zit, of je punten zoals de server ze telde
 }
 
-zetInZaal(() => !!los && !los.oefenen); opWijziging(bijStand);
+zetInZaal(() => !!los && !los.oefenen); opWijziging(bijStand); onMetaChange(vulBeelden);
 opVerborgen(() => los?.spel.verborgen());
 // Een iPhone zet de beweging stil zolang de app verborgen is: het gordijn meteen weer goed zetten.
 opZichtbaar(() => { if (los) { los.gordijn = null; los.spel.kijk(); tel() } });
-registerLaag('quizspel', { open: () => !!los, sluit: sluitSpel });
+registerLaag('quizspel', { open: () => !!los, sluit: () => vraagSluiten() });   // de terugknop van de browser doet hetzelfde als het kruisje
 addEventListener('resize', () => { if (los) pasLetters(los.el) });   // een tablet die je draait, of een venster dat je kleiner maakt
+// Vanaf 700 pixels breed hoort er een grotere maat van de filmbeelden bij (beelden.js): dan halen we ze opnieuw.
+opGroot(() => { if (los) { los.films.clear(); los.el.querySelector('.qbeelden').replaceChildren(); vulBeelden() } });
 // Op een laptop antwoord je met de toetsen 1 tot en met 4. Escape hoort bij de bovenste laag: niet ook het venster eronder sluiten (core/sheets.js).
 document.addEventListener('keydown', e => {
   if (!los || e.metaKey || e.ctrlKey || e.altKey) return;
