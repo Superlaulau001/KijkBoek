@@ -422,7 +422,8 @@ language sql stable security definer set search_path = '' as $$
   select intern.quiz_week_vorm(q) || pg_catalog.jsonb_build_object('films', pg_catalog.to_jsonb(q.films),
     'vragen', (select count(*) from intern.quiz_vragen v where v.quiz_id = q.id),
     'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null),
-    'spelers', q.spelers, 'afgezegd', q.afgezegd_om, 'uitslag', q.uitslag_gemaakt_op is not null,
+    'spelers', q.spelers, 'geteld', q.besloten_op is not null,   -- er is gekeken of er genoeg waren. Dat gebeurt één keer: wie zich daarna afmeldt, verandert het niet
+    'afgezegd', q.afgezegd_om, 'uitslag', q.uitslag_gemaakt_op is not null,
     'prijs', coalesce((select pg_catalog.jsonb_build_object('stand', intern.quiz_prijs_stand(p),
                 'wacht', exists (   -- het laatste bericht is van een winnaar, niet van Fillem
                   select 1 from intern.quiz_prijzen x cross join lateral (
