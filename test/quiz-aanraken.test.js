@@ -21,9 +21,9 @@ function laag() {
 }
 const RIJ = [0, 27, 89, 151, 213];   // het midden van elke rij
 
-test('een tik telt één keer, op het moment dat je loslaat, ook als de klik pas een seconde later komt', () => {
+test('een tik telt één keer, op het moment dat je loslaat, ook als de klik pas seconden later komt', () => {
   const l = laag(); l.neer(1, RIJ[2]); assert.deepEqual(l.gekozen, [], 'nog niet bij het neerkomen'); tijd += 60; l.op(1, RIJ[2]); assert.deepEqual(l.gekozen, [2]);
-  tijd += 880; l.klik(RIJ[2]); assert.deepEqual(l.doorgelaten, [], 'de klik hoort bij dezelfde vinger');
+  tijd += 2700; l.klik(RIJ[2]); assert.deepEqual(l.doorgelaten, [], 'de klik hoort bij dezelfde vinger');
 });
 test('twee vingers tegelijk: nooit het antwoord ertussenin, waar de iPhone klikt', () => {
   const l = laag(); l.neer(1, RIJ[1]); l.neer(2, RIJ[3]); tijd += 60; l.op(1, RIJ[1]); l.op(2, RIJ[3]); l.klik(RIJ[2]);
