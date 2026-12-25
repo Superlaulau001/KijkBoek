@@ -32,9 +32,10 @@ beforeEach(() => { setSetting('taal', 'nl'); zetAccount('acc-a'); D.vergeet(); V
 afterEach(() => { D.vergeet(); closeSheet(); mock.restoreAll() });
 
 test('de hele weg in het voorbeeld: winnen, invullen, versturen, en dan de echte kaartjes', async () => {
-  await win(); let h = kaart(); assert.match(h, /Gefeliciteerd/); assert.match(h, new RegExp(`data-qp-vul="${G}"`));
+  await win(); let h = kaart(); assert.match(h, /Gefeliciteerd/); assert.match(h, new RegExp(`data-qp-vul="${G}"`)); assert.match(h, /data-act="qpKaart"/, 'een tik op het kaartje zelf doet het ook');
   assert.match(kaal(h), /Welke film\? Welke bioscoop\? Welke dag\? Hoe laat ongeveer\? Vul in Kan tot en met \S+dag \d+ \S+$/);
   C.kiesFilm(G, 1, EEN); h = kaal(kaart()); assert.match(h, /Paddington 2 Welke bioscoop\?/); assert.match(h, /Ga verder/, 'er staat al iets op');
+  C.kiesFilm(G, 1, 13); assert.match(kaal(kaart()), /^\S.* Z Zonder affiche Welke bioscoop\?/, 'een film zonder affiche: zijn eerste letter, want de titel staat er al naast');
   C.zetIn(G, vol()); assert.equal((await C.verstuur(G)).ok, true); h = kaart();
   assert.match(kaal(h), /Paddington 2 Of anders: Flow Pathé Tuschinski \S+dag \d+ \S+ Avond We kopen je kaartjes\. Je krijgt ze hier\.$/); assert.doesNotMatch(h, /<button/, 'er valt niets meer te doen');
   assert.equal((await C.verstuur(G)).fout, 'al-ingevuld');
@@ -175,6 +176,14 @@ test('terug terwijl het verstuurd wordt: het gesprek laat dat zien, en je hoort 
   assert.equal(melding(), '', 'dan staat het op het kaartje zelf'); assert.equal(C.verzending(G).fout, 'onbekend'); assert.notEqual(topS(), d); laat();
   fout = null; los = houdVast(); dispatch('qpStuur'); await stil(); back(); show({ k: 'quizKaartje', id: G }); await los(); assert.equal(topS(), undefined, 'gelukt: dan gaat ook het opnieuw geopende venster dicht');
 });
+test('ben je al ergens anders als het antwoord komt, dan gaat er niets dicht wat jij opende', async t => {
+  echteServer(t);
+  for (const [nee, zin] of [['te-laat', nl.fout['te-laat']], [null, '']]) {
+    document.querySelector('#toast').textContent = ''; await open(); C.zetIn(G, vol()); const los = houdVast(); fout = nee; dispatch('qpStuur'); await stil(); back(); show({ k: 'quizFilm', gesprek: G, welke: 1, q: '' });
+    await los(); assert.deepEqual([topS()?.k, melding()], ['quizFilm', zin], nee || 'gelukt'); closeSheet();
+  }
+  assert.match(kaal(echt()), /We kopen je kaartjes/);
+});
 test('het antwoord raakt zoek, maar het kaartje kwam aan: dan staat dat er, en mag je later opnieuw, dan begint alles schoon', async t => {
   echteServer(t); await open(); C.zetIn(G, vol()); zoek = true; await tik(); assert.equal(verstuurd(), 1); assert.match(kaal(echt()), /We kopen je kaartjes/); assert.equal(topS().stand, 'ingevuld'); closeSheet();
   rij = { ...ingevuld(), stand: 'invullen' }; L.weer(); echt(); await stil(); assert.match(kaal(echt()), /Ga verder Kan tot en met/, 'geen oude fout');
@@ -199,7 +208,7 @@ test('elke fout van de server heeft een eigen zin, in twee talen', () => {
 test('een ander account op dit toestel: niets van het vorige, en wat er nog onderweg was raakt het nieuwe niet', async t => {
   echteServer(t); await open(); C.zetIn(G, vol()); const los = houdVast(); dispatch('qpStuur'); await stil(); zetAccount('acc-b'); document.querySelector('#toast').textContent = '';
   assert.equal(C.conceptVan(G).filmId, null); assert.match(echt(), /Laden/); await stil(); assert.match(kaal(echt()), /Welke film\? .*Vul in/); C.zetIn(G, { bioscoop: 'Lux' });
-  await los(); assert.equal(rij.film_id, EEN, 'het eerste account verstuurde wel'); assert.deepEqual([melding(), C.verzending(G).bezig], ['', false]); assert.equal(C.conceptVan(G).bioscoop, 'Lux'); assert.doesNotMatch(kaal(echt()), /Paddington/);
+  await los(); assert.equal(rij.film_id, EEN, 'het eerste account verstuurde wel'); assert.deepEqual([melding(), topS()?.k, C.verzending(G).bezig], ['', 'quizKaartje', false], 'geen melding, en er gaat niets dicht'); assert.equal(C.conceptVan(G).bioscoop, 'Lux'); assert.doesNotMatch(kaal(echt()), /Paddington/);
 });
 
 // ---------- de plaatjes ----------
@@ -229,10 +238,12 @@ test('het scherm gaat dicht terwijl een kaartje nog binnenkomt: de volgende keer
 test('Fillem stuurt andere kaartjes: onder dat bericht staan nooit de oude, ook niet als het ophalen even mislukt', async t => {
   echteServer(t); rij = gestuurd(['p1/oud.png']); await stuurt('kaartjes'); echt(); await stil(); assert.equal(await namen(), 'p1/oud.png'); const eerst = roep.length;
   fout = 'stuk'; assert.equal(await namen(), 'p1/oud.png', 'zonder internet kan ook: die kennen we'); assert.equal(roep.length, eerst);
-  rij = gestuurd(['p1/nieuw.png'], '2027-01-15T11:00:00Z'); await stuurt('kaartjes'); echt(); await stil(); assert.equal(await namen(), 'onbekend', 'liever een fout dan het kaartje van een andere dag');
+  const oud = berichtMet('kaartjes'); assert.match(kaartHtml(oud, G), /data-qp-bekijk/);
+  rij = gestuurd(['p1/nieuw.png'], '2027-01-15T11:00:00Z'); await stuurt('kaartjes'); echt(); await stil(); assert.doesNotMatch(kaartHtml(oud, G), /data-qp-bekijk/, 'de knop staat alleen onder het nieuwste bericht'); assert.match(kaartHtml(berichtMet('kaartjes'), G), /data-qp-bekijk/); const al = roep.length; assert.equal(await namen(), 'onbekend', 'liever een fout dan het kaartje van een andere dag'); assert.equal(roep.length, al + 1, 'mislukt: niet meteen nog eens'); fout = 'niet-gevonden'; assert.equal(await namen(), 'niet-gevonden');
   fout = null; assert.equal(await namen(), 'p1/nieuw.png');
   const los = houdVast(); L.weer(); echt(); await stil(); rij = gestuurd(['p1/nog-nieuwer.png'], '2027-01-15T12:00:00Z'); await stuurt('kaartjes'); const n = namen(); await los(); assert.equal(await n, 'p1/nog-nieuwer.png', 'het antwoord dat onderweg was, was van vóór dat bericht');
   rij = gestuurd(['p1/laatste.png'], '2027-01-15T13:00:00Z'); assert.equal(await namen(true), 'p1/laatste.png', 'de knop Opnieuw vraagt het altijd');
+  const sleutel = async () => (await P.haalPaden(G, true)).paden[0].sleutel, was = await sleutel(); rij = gestuurd(['p1/laatste.png'], '2027-01-15T14:00:00Z'); assert.notEqual(await sleutel(), was, 'hetzelfde bestand nog eens gestuurd: dan halen we het opnieuw op');
 });
 
 // ---------- uitloggen ----------

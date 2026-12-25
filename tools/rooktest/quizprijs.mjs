@@ -89,12 +89,12 @@ try {
   await base.roep(BAAS.id, 'quiz_stuur', { prijs, tekst: '', beelden: beelden.slice(0, 2) }); await terug(); await wacht('de knop', `document.querySelector('[data-qp-bekijk]')`); await sleep(300); await plaat('8-kaartjes-in-gesprek');
   klopt('de berichten', await A.ev(`return ${KAART}.map(k=>k.querySelector('.gbub').textContent).pop()`), 'Hier zijn je kaartjes. Veel plezier bij de film!');
   const kop = () => A.ev(`return $('.qpz h1').textContent`), beeld = (n = 2) => `document.querySelectorAll('.qpzvak img').length===${n}&&[...document.querySelectorAll('.qpzvak img')].every(i=>i.complete&&i.naturalWidth===1170)`;
-  const adresNu = () => A.ev(`return $('.qpzvak img').src`), over = adres => A.ev(`return [!!$('.qpz'),await fetch('${adres}').then(()=>'er nog',()=>'weg')]`);
+  const adresNu = () => A.ev(`return $('.qpzvak img').src`), over = adres => A.ev(`return [!!$('.qpz'),await new Promise(r=>{const i=new Image();i.onload=()=>r('er nog');i.onerror=()=>r('weg');i.src='${adres}'})]`);   // fetch mag hier niet (CSP): dan leek het altijd weg
   await A.net(false); await tik('[data-qp-bekijk]'); await wacht('Opnieuw', `document.querySelector('.qpz [data-act="qpBladWeer"]')`); klopt('nog nooit geopend, en geen internet', await A.ev(`return $('.qpzmis p').textContent`), 'Geen internet.');
   await A.net(true); await tik('.qpz [data-act="qpBladWeer"]'); await wacht('twee kaartjes', beeld()); await plaat('9-kaartjes'); klopt('de kop', await kop(), 'Kaartje 1 van 2');
   await veeg([{ x: 330, y: 500 }], [{ x: 60, y: 500 }]); await sleep(700); klopt('na vegen', await kop(), 'Kaartje 2 van 2');
   const maat = `return Math.round(document.querySelectorAll('.qpzvak img')[1].getBoundingClientRect().width)`, was = await A.ev(maat); await veeg([{ x: 150, y: 420 }, { x: 240, y: 420 }], [{ x: 60, y: 420 }, { x: 330, y: 420 }]); await sleep(200); await plaat('10-ingezoomd');
-  klopt('ingezoomd met twee vingers', await A.ev(maat) > was * 2.5, true); let adres = await adresNu(); await tik('.qpz [data-act="qpSluit"]'); await sleep(200);
+  klopt('ingezoomd met twee vingers', await A.ev(maat) > was * 2.5, true); let adres = await adresNu(); klopt('open', await over(adres), [true, 'er nog']); await tik('.qpz [data-act="qpSluit"]'); await sleep(200);
   klopt('dicht, en het adres is weg', [...await over(adres), await A.ev(`return document.activeElement?.dataset.qpBekijk!=null`)], [false, 'weg', true]);
   await A.net(false); await tik('[data-qp-bekijk]'); await wacht('zonder internet', beeld()); klopt('zonder internet ook', await kop(), 'Kaartje 1 van 2'); await A.net(true); await tik('.qpz [data-act="qpSluit"]');
 
