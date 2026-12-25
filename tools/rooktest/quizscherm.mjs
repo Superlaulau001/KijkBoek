@@ -72,15 +72,17 @@ const {FEEDBACK}=await import('/src/core/feedback/config.js'),{onAnim}=await imp
 /* tel wat je telefoon laat voelen */
 for(const k of Object.keys(FEEDBACK).filter(k=>k.startsWith('quiz-'))){voel[k]=0;FEEDBACK[k]={...FEEDBACK[k],anim:'tel-'+k};onAnim('tel-'+k,()=>voel[k]++)}
 const plek=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(x=>x.toFixed(2)).join(' ')},MAG=['offset','easing','composite','computedOffset','transform','opacity','visibility'];
-const q=window.__q={fout,S,dichtBij,voel,scheef:0,
+const q=window.__q={fout,S,dichtBij,voel,scheef:0,hik:0,
   open(later=0){const echt=Date.now;let eerste=true;Date.now=()=>eerste?(eerste=false,echt()-later):echt();q.start=echt()-later+3000;S.openOefenen();Date.now=echt;q.vat()},
   /* de voorbeeldquiz in, een halve seconde voor de eerste vraag: daar vraagt het kruisje het eerst, bij het oefenen niet */
   async openQuiz(){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-500,echt=Date.now;
     Date.now=()=>echt()+naar;q.start=echt()+naar+500;S.openSpel(D.stand().quiz);q.vat()},
   /* wat er net openging. Het eerste beeldje klopt meteen: er dooft geen lege vraag uit, en er komt niets nog aangeschoven */
-  vat(){q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht();const vak=q.el.dataset.vak;
+  vat(){q.telHik();q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht();const vak=q.el.dataset.vak;
     for(const [naam,hoort] of [['.qzaalvak','zaal'],['.qspeelvak','vraag']])q.eis('openen',(getComputedStyle(q.el.querySelector(naam)).visibility==='visible')===(vak===hoort),naam+' klopt niet in het eerste beeldje');
     q.eis('openen',!q.el.querySelector('.qvak').getAnimations({subtree:true}).some(a=>a.transitionProperty),'er schuift of dooft nog iets in het eerste beeldje')},
+  /* de haperingen van de computer zelf, zolang het spel openstaat */
+  telHik(vorig=performance.now()){requestAnimationFrame(()=>{const nu=performance.now();if(nu-vorig>50)q.hik++;if(q.el.isConnected)q.telHik(nu)})},
   dicht:()=>new DOMMatrix(getComputedStyle(q.el.querySelector('.qscherm'),'::before').transform).a,
   /* de app uit, en er weer in */
   weg(){Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
@@ -105,7 +107,7 @@ const q=window.__q={fout,S,dichtBij,voel,scheef:0,
     sinds=doek==='film'||doek==='zwart'?sinds||performance.now():0;
     if(sinds&&performance.now()-sinds>NAAR_FILM+60&&na<14900&&d>.001)q.zeg(naam,'het gordijn gaat niet open op de film: '+d.toFixed(3));
     if(performance.now()<tot)requestAnimationFrame(stap);else klaar(n)})()})};`;
-const UIT = `return {fout,scheef:+q.scheef.toFixed(4)}`;
+const UIT = `return {fout,scheef:+q.scheef.toFixed(4),hik:q.hik}`;
 /** Elke proef: [naam, maat, wat hij met het tabblad doet]. */
 const PROEVEN = [
   // twee vragen spelen: gekozen, tijd om, de uitkomst, en de volgende vraag. Op vier maten, want hier mag er ook echt niets verspringen. Je telefoon trilt bij
@@ -117,13 +119,13 @@ const PROEVEN = [
   // drie seconden uit de app. Een iPhone zet dan alles stil: de code, en ook de beweging van het gordijn. Bij terugkomen klopt het vanaf het eerste beeldje
   ['even weg', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(700);S.kies(1);await q.meet(1200,'voor het weggaan');q.weg();
     document.getAnimations().forEach(a=>a.pause());const stond=q.dicht(),t=performance.now();while(performance.now()-t<3000);q.terug();
-    q.eis('terug',q.dicht()-stond>=.2,'het gordijn stond niet stil, dus dit bewijst niets');q.scheef=0;await new Promise(requestAnimationFrame);await q.meet(2500,'terug');${UIT}`)],
+    q.eis('terug',q.dicht()-stond>=.2,'het gordijn stond niet stil, dus dit bewijst niets');q.scheef=0;await new Promise(requestAnimationFrame);q.hik=0;await q.meet(2500,'terug');${UIT}`)],
   // weg zonder dat je koos: het gordijn gaat dicht met de zin erop, en de rijen zijn uit
   ['vraag kwijt', 'telefoon', A => A.ev(`${KLOK}await q.openQuiz();await q.tot(900);q.weg();await w(200);q.terug();await w(700);const eis=(ja,wat)=>q.eis('vraag kwijt',ja,wat);
     eis(q.el.dataset.doek==='weg'&&q.dicht()>=.999&&q.el.querySelector('.qzin'),'het gordijn hangt niet dicht met de zin erop: '+q.el.dataset.doek+' '+q.dicht());
     eis(q.knoppen.every(b=>b.classList.contains('uit')),'een rij staat nog aan');q.knoppen[1].click();eis(!q.el.querySelector('.mijn'),'je kunt nog kiezen');${UIT}`)],
   // het toestel blijft anderhalve seconde hangen: het cijfer klopt meteen weer, het gordijn binnen een seconde
-  ['hangen', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(3300);const t=performance.now();while(performance.now()-t<1500);await w(120);
+  ['hangen', 'telefoon', A => A.ev(`${KLOK}q.open(2600);await q.tot(3300);const t=performance.now();while(performance.now()-t<1500);await w(120);q.hik=0;
     await q.meet(1000,'net na het hangen',{speling:.15});q.scheef=0;await q.meet(2000,'een seconde na het hangen');${UIT}`)],
   // later binnen, midden in een vraag: meteen goed, vanaf het allereerste beeldje. En je koos nog niet, dus de laatste drie seconden tikt je telefoon mee
   ['later binnen', 'telefoon', A => A.ev(`${KLOK}q.open(3000+6300);const hoort=dichtBij(q.nu().over),cijfer=q.el.querySelector('.qtel')?.textContent,eis=(ja,wat)=>q.eis('later binnen',ja,wat);
@@ -151,7 +153,7 @@ const PROEVEN = [
 ];
 
 const t0 = Date.now(), { opstelling, sluit } = await startChrome(url, {});
-setTimeout(() => { console.log('TOTALE TIMEOUT (100 s), gestopt.'); process.exit(1) }, 100e3).unref();
+setTimeout(() => { console.log('TOTALE TIMEOUT (120 s), gestopt.'); process.exit(1) }, 120e3).unref();
 const meld = (naam, fout, erbij) => { console.log(`${fout.length ? 'MIS' : 'ok '} ${naam}: ${erbij}`); for (const f of fout) { console.log('      ' + f); mis.push(`${naam}: ${f}`) } };
 if (deel !== 'tijd') await Promise.all(maten.map(async maat => {
   const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat);
@@ -166,10 +168,15 @@ if (deel !== 'tijd') await Promise.all(maten.map(async maat => {
   }
   mis.push(...A.fouten.map(f => `${maat}: ${f}`)); await weg();
 }));
+// Hapert de computer zelf (er draait van alles naast, en er zit meer dan 50 ms tussen twee beeldjes), dan loopt het gordijn een tel achter, en zo hoort het ook.
+// Ging een proef mis en haperde het intussen, dan dus nog een keer, hooguit drie keer. Zonder hapering telt de eerste keer.
 if (deel !== 'maten') await Promise.all(PROEVEN.map(async ([naam, maat, doe]) => {
-  const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat); await A.ev(`${veilig(maat)}return 1`);
-  try { const r = await doe(A); meld(`${naam} (${maat})`, r.fout, `het gordijn week hooguit ${r.scheef} af`) } catch (e) { meld(`${naam} (${maat})`, [e.message], 'kwam niet verder') }
-  mis.push(...A.fouten.map(f => `${naam} ${maat}: ${f}`)); await weg();
+  for (let keer = 1, klaar = false; !klaar; keer++) {
+    const { A, weg } = await opstelling({ account: true, een: true, films: true }); await zetMaat(A, maat); await A.ev(`${veilig(maat)}return 1`);
+    const r = await doe(A).catch(e => ({ fout: [e.message], scheef: '?' })); r.fout.push(...A.fouten); await weg();
+    klaar = !r.fout.length || !r.hik || keer === 3;
+    if (klaar) meld(`${naam} (${maat})`, r.fout, `het gordijn week hooguit ${r.scheef} af${r.hik ? `, en de computer haperde ${r.hik} keer` : ''}${keer > 1 ? ` (poging ${keer})` : ''}`);
+  }
 }));
 await sluit();
 const uitConsole = mis.filter(m => /FOUT|error|warning/.test(m)).join('\n');   // wat de app zelf in de console zette
