@@ -308,8 +308,16 @@ language sql immutable set search_path = '' as $$
   select pg_catalog.jsonb_build_array(antwoorden[volgorde[1]], antwoorden[volgorde[2]], antwoorden[volgorde[3]], antwoorden[volgorde[4]])
 $$;
 
+-- Een speler ziet deze vraag, of het antwoord erop. Alleen de eerste schrijft dat op; wie tegelijk komt, wacht daar niet op.
+create function intern.quiz_gezien(quiz uuid, nr int) returns void
+language sql security definer set search_path = '' as $$
+  update intern.quiz_vragen v set gezien_op = pg_catalog.now()
+  from (select x.nr from intern.quiz_vragen x where x.quiz_id = quiz and x.nr = quiz_gezien.nr and x.gezien_op is null for no key update skip locked) eerste
+  where v.quiz_id = quiz and v.nr = eerste.nr
+$$;
+
 create function intern.quiz_vraag(quiz uuid, nr int) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare
   wie uuid := auth.uid();
   q intern.quizzen := intern.quiz_speelt(quiz, wie, nr);
@@ -321,6 +329,7 @@ begin
   if nog <= interval '0' then raise exception 'te-laat' using errcode = 'P0001'; end if;
   select * into v from intern.quiz_vragen x where x.quiz_id = quiz and x.nr = quiz_vraag.nr;
   if not found then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
+  if v.gezien_op is null then perform intern.quiz_gezien(quiz, nr); end if;
   return pg_catalog.jsonb_build_object('nr', nr, 'vraag', v.vraag, 'antwoorden', intern.quiz_op_volgorde(v.antwoorden, volgorde),
     'over_ms', pg_catalog.floor(pg_catalog.date_part('epoch', nog) * 1000)::int,
     'antwoord', (select pg_catalog.jsonb_build_object('keuze', pg_catalog.array_position(volgorde, a.keuze), 'weg', a.weg)
@@ -355,7 +364,7 @@ end $$;
 
 -- Het goede antwoord en je punten, zodra niemand meer kan antwoorden.
 create function intern.quiz_uitkomst(quiz uuid, nr int) returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare
   wie uuid := auth.uid();
   q intern.quizzen := intern.quiz_speelt(quiz, wie, nr);
@@ -369,6 +378,7 @@ begin
   end if;
   select * into v from intern.quiz_vragen x where x.quiz_id = quiz and x.nr = quiz_uitkomst.nr;
   if not found then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
+  if v.gezien_op is null then perform intern.quiz_gezien(quiz, nr); end if;
   select * into a from intern.quiz_antwoorden x where x.quiz_id = quiz and x.user_id = wie and x.nr = quiz_uitkomst.nr;
   select * into t from intern.quiz_telling(quiz, wie, nr);
   return pg_catalog.jsonb_build_object('nr', nr, 'vraag', v.vraag, 'antwoorden', intern.quiz_op_volgorde(v.antwoorden, volgorde),
@@ -599,7 +609,8 @@ $$;
 
 -- Andere tijden: {"start_op": "…", …}. Wat er niet in staat, blijft. Kan tot de uitslag er is. Was de quiz al begonnen en komt de start weer in de
 -- toekomst te liggen, dan begint hij helemaal opnieuw: alle antwoorden gaan weg, en de vragen die iemand al zag tellen niet meer mee tot quiz_zet er
--- nieuwe neerzet. Lag alles eruit en antwoordde niemand, dan zag ook niemand iets en blijft alles tellen.
+-- nieuwe neerzet. Lag alles eruit en zag niemand iets, dan blijft alles tellen. De antwoorden staan daarna voor iedereen in een andere volgorde:
+-- anders wist je bij de nieuwe vragen nog op welke plek het goede antwoord stond.
 create function intern.quiz_verzet(quiz uuid, tijden jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -628,9 +639,9 @@ begin
   exception when data_exception or integrity_constraint_violation then raise exception 'ongeldig' using errcode = 'P0001';
   end;
   if oud.start_op <= nu and n.start_op > nu then
-    update intern.quiz_vragen v set geschrapt_op = coalesce(v.geschrapt_op, nu)
-    where v.quiz_id = quiz and v.nr <= (select max(a.nr) + 1 from intern.quiz_antwoorden a where a.quiz_id = quiz);   -- + 1: de vraag die toen in beeld kwam
+    update intern.quiz_vragen v set geschrapt_op = coalesce(v.geschrapt_op, nu) where v.quiz_id = quiz and v.gezien_op is not null;
     delete from intern.quiz_antwoorden a where a.quiz_id = quiz;
+    update intern.quizzen x set zout = pg_catalog.gen_random_uuid() where x.id = quiz;
   end if;
   perform intern.sein(oud.gesprek_id, 'quiz', 0);
   return intern.quiz_beheer_week(quiz);
@@ -716,11 +727,11 @@ language sql security invoker set search_path = '' as $$ select intern.quiz_meed
 create function public.quiz_afmelden(quiz uuid) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_afmelden(quiz) $$;
 create function public.quiz_vraag(quiz uuid, nr int) returns jsonb
-language sql stable security invoker set search_path = '' as $$ select intern.quiz_vraag(quiz, nr) $$;
+language sql security invoker set search_path = '' as $$ select intern.quiz_vraag(quiz, nr) $$;
 create function public.quiz_antwoord(quiz uuid, nr int, keuze int default null, weg boolean default false) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_antwoord(quiz, nr, keuze, weg) $$;
 create function public.quiz_uitkomst(quiz uuid, nr int) returns jsonb
-language sql stable security invoker set search_path = '' as $$ select intern.quiz_uitkomst(quiz, nr) $$;
+language sql security invoker set search_path = '' as $$ select intern.quiz_uitkomst(quiz, nr) $$;
 create function public.mijn_quiz() returns jsonb
 language sql stable security invoker set search_path = '' as $$ select intern.mijn_quiz() $$;
 create function public.quiz_beheer() returns jsonb
@@ -744,8 +755,8 @@ language sql security invoker set search_path = '' as $$ select intern.quiz_zeg_
 revoke execute on function intern.quiz_telling(uuid, uuid, int), intern.quiz_rang(uuid), intern.quiz_per_vraag(uuid), intern.quiz_vragen_klaar(uuid),
   intern.quiz_moet_bij(intern.quizzen), intern.quiz_bij(uuid), intern.quiz_probeer_bij(uuid), intern.quiz_alles_bij(), intern.quiz_week_vorm(intern.quizzen), intern.quiz_van_nu(),
   intern.quiz_weer_vanaf(uuid), intern.quiz_mijn_punten(intern.quizzen, uuid), intern.quiz_mijn_uitslag(uuid, uuid), intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean),
-  intern.quiz_afmelden(uuid), intern.quiz_speelt(uuid, uuid, int), intern.quiz_volgorde(uuid, int, uuid), intern.quiz_op_volgorde(text[], int[]), intern.quiz_vraag(uuid, int),
-  intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_week(intern.quizzen), intern.quiz_beheer(),
+  intern.quiz_afmelden(uuid), intern.quiz_speelt(uuid, uuid, int), intern.quiz_volgorde(uuid, int, uuid), intern.quiz_op_volgorde(text[], int[]), intern.quiz_gezien(uuid, int),
+  intern.quiz_vraag(uuid, int), intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_week(intern.quizzen), intern.quiz_beheer(),
   intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean),
   intern.quiz_sluit_uit(uuid, text, text), intern.quiz_botst(uuid, timestamptz, timestamptz), intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean),
   intern.quiz_ruim_op(), intern.quiz_werk() from public, anon, authenticated, service_role;

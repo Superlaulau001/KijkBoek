@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(192);
+select plan(194);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -360,18 +360,30 @@ select is(pg_temp.mag_verzet(1, 'sluit_op', '30 hours'), 'te-laat', 'is de uitsl
 create function pg_temp.geschrapt() returns jsonb language sql as $$   -- welke vragen tellen niet mee?
   select coalesce(jsonb_agg(v -> 'nr' order by v -> 'nr') filter (where (v ->> 'geschrapt')::boolean), '[]') from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'vragen') v $$;
 create function pg_temp.morgen() returns void language sql as $$ select pg_temp.verzet(1, 'uitslag_op', '21 hours', 'sluit_op', '22 hours', 'start_op', '20 hours') $$;
-select pg_temp.nieuw('start', '75 seconds');
-select pg_temp.speel(n, 5, 1000) from generate_series(1, 5) n;
+create function pg_temp.ziet(n int, functie text, vraag int, na interval) returns void language plpgsql as $$   -- speler n vraagt iets op, zo lang na het begin van deze vraag
+begin
+  perform pg_temp.als(n), pg_temp.week(1, 'start', (vraag - 1) * interval '15 seconds' + na);
+  execute format('select public.%I(%L, %s)', functie, pg_temp.w(1), vraag);
+  perform pg_temp.als(10);
+end $$;
 reset role;
-delete from intern.quiz_antwoorden where nr > 5 or (nr = 5 and user_id <> pg_temp.nr(2));   -- bij vraag 6 viel alles uit; bob was de laatste die antwoordde
+create function pg_temp.volgordes() returns text language sql security definer as $$   -- hoe de antwoorden bij de zes spelers staan
+  select string_agg(intern.quiz_volgorde(q.zout, v, pg_temp.nr(n))::text, ' ' order by n, v)
+  from intern.quizzen q, generate_series(1, 6) n, generate_series(1, 5) v where q.id = pg_temp.w(1) $$;
 set local role authenticated;
+select pg_temp.nieuw('start');
+select pg_temp.ziet(1, 'quiz_vraag', 1, '0'), pg_temp.ziet(2, 'quiz_vraag', 2, '9 seconds'), pg_temp.ziet(3, 'quiz_uitkomst', 3, '11 seconds'), pg_temp.ziet(1, 'quiz_vraag', 5, '4 seconds');
+select set_config('quizbeheer.volgordes', pg_temp.volgordes(), true);
+select from pg_temp.verzet(1, 'uitslag_op', '20 hours');
+select is(pg_temp.volgordes(), current_setting('quizbeheer.volgordes'), 'komt alleen de uitslag later, dan blijven de antwoorden staan waar ze stonden');
 select from pg_temp.doe('quiz_schrap(pg_temp.w(1), 2)');
 select from pg_temp.morgen();
-select is(pg_temp.geschrapt(), '[1, 2, 3, 4, 5, 6]', 'viel hij uit bij vraag 6, dan tellen de vragen die mensen al zagen morgen niet meer mee');
+select is(pg_temp.geschrapt(), '[1, 2, 3, 5]', 'viel hij uit bij vraag 5, dan telt morgen niet meer mee wat iemand al zag, ook zonder antwoord te geven. Vraag 4 zag niemand');
+select isnt(pg_temp.volgordes(), current_setting('quizbeheer.volgordes'), 'en de antwoorden staan in een andere volgorde: weten waar het goede stond helpt niet');
 select is(pg_temp.stand(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, null, pg_temp.lijst(15))$$)) || ' ' || pg_temp.geschrapt(), 'niemand []', 'zet de beheerder nieuwe vragen klaar, dan tellen die allemaal');
 select pg_temp.nieuw('start', '5 minutes');
 select from pg_temp.morgen();
-select is(pg_temp.geschrapt(), '[]', 'antwoordde er niemand, dan zag ook niemand een vraag, en blijft alles tellen');
+select is(pg_temp.geschrapt(), '[]', 'zag niemand een vraag, omdat alles eruit lag, dan blijft alles tellen');
 
 select pg_temp.nieuw('start', '5 minutes');
 select is(array[pg_temp.zeg_af(), pg_temp.toch_door()], array['zelf', 'te-laat'], 'afgezegd om 20:05: zo gaat hij niet meer door');
