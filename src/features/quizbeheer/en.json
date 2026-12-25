@@ -31,10 +31,10 @@
   },
   "zonder": { "geen": "None", "uitleg": "there is no prize this week", "lijst": "no tickets" },
   "alles": "View", "andere": "Other weeks", "overslaan": "Skip", "overslaanUitleg": "Switch a week off to skip it.", "eerder": "Past weeks", "ook": "From the quiz about {genre}", "voorQuiz": "For the quiz about {genre}.", "vanQuiz": "From the quiz about {genre}.",
-  "aan": { "titel": "Quiz on", "aan": "A new quiz every week. Switch it off and no weeks are added and nobody can sign up any more. A week that is already running simply finishes.", "uit": "Switch it on and five weeks are set up right away. Everyone can sign up from Sunday 1:00 PM.", "leeg": "Nobody can sign up." },
-  "tijden": { "kop": "Times", "open": "Sign-up", "van": "{van} to {tot}", "films": "Films announced", "quiz": "The quiz", "uitslag": "Result" },
+  "aan": { "titel": "Quiz on", "aan": "A new quiz every week. Switch it off and no weeks are added and nobody can sign up any more. A week that is already running simply finishes.", "uit": "Switch it on and the next weeks are set up right away. Everyone can sign up from Sunday 1:00 PM.", "leeg": "Nobody can sign up." },
+  "tijden": { "kop": "Times", "open": "Sign-up", "van": "{van} to {tot}", "films": "Films shown", "quiz": "The quiz", "uitslag": "Result" },
   "af": {
-    "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "Nobody will notice, because this week is not open yet. You can bring it back until {tot}." },
+    "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "This week is not open yet. Anyone who set a reminder may still get it. You can bring it back until {tot}." },
     "afzeggen": { "knop": "Call off the quiz", "zeker": "Tap again to call it off", "uitleg": "Players see in the app that the quiz was called off. No message is sent. You can bring it back until {tot}." },
     "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that the quiz was called off. It can only still be played at a new time, and then everyone starts over." }
   },
@@ -47,8 +47,8 @@
   },
   "voorlopig": "Standings so far", "punten": "points", "hadGoed": "{n} of {max} right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {
-    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "nul": "None right", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "All names are deleted a month after the quiz.",
-    "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": "{n} times", "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
+    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "nul": "None right", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "The list of players is deleted a month after the quiz.",
+    "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": { "one": "once", "other": "{n} times" }, "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
     "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "After this, the tickets can go to the next player.", "weerWinnaar": "Then the tickets are for {naam} again.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "geen": "No one has signed up yet.", "weg0": "This player is no longer taking part."
   },
   "vraag": {

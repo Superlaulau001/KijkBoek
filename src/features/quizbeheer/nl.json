@@ -31,10 +31,10 @@
   },
   "zonder": { "geen": "Geen", "uitleg": "deze week valt er niets te winnen", "lijst": "zonder kaartjes" },
   "alles": "Bekijk", "andere": "Andere weken", "overslaan": "Overslaan", "overslaanUitleg": "Zet een week uit om hem over te slaan.", "eerder": "Afgelopen weken", "ook": "Van de quiz over {genre}", "voorQuiz": "Voor de quiz over {genre}.", "vanQuiz": "Van de quiz over {genre}.",
-  "aan": { "titel": "Quiz aan", "aan": "Elke week een nieuwe quiz. Zet je hem uit, dan komen er geen weken meer bij en kan niemand zich nog opgeven. Een week die al loopt, loopt gewoon af.", "uit": "Zet hem aan, dan staan er meteen vijf weken klaar. Vanaf zondag 13.00 kan iedereen zich opgeven.", "leeg": "Niemand kan zich opgeven." },
+  "aan": { "titel": "Quiz aan", "aan": "Elke week een nieuwe quiz. Zet je hem uit, dan komen er geen weken meer bij en kan niemand zich nog opgeven. Een week die al loopt, loopt gewoon af.", "uit": "Zet hem aan, dan staan de komende weken meteen klaar. Vanaf zondag 13.00 kan iedereen zich opgeven.", "leeg": "Niemand kan zich opgeven." },
   "tijden": { "kop": "Tijden", "open": "Opgeven", "van": "{van} tot {tot}", "films": "Films bekend", "quiz": "De quiz", "uitslag": "Uitslag" },
   "af": {
-    "overslaan": { "knop": "Deze week overslaan", "zeker": "Tik nogmaals om over te slaan", "uitleg": "Niemand merkt er iets van, want deze week is nog niet open. Tot {tot} kun je hem weer laten doorgaan." },
+    "overslaan": { "knop": "Deze week overslaan", "zeker": "Tik nogmaals om over te slaan", "uitleg": "Deze week is nog niet open. Wie een herinnering aanzette, kan die nog krijgen. Tot {tot} kun je hem weer laten doorgaan." },
     "afzeggen": { "knop": "Quiz afzeggen", "zeker": "Tik nogmaals om af te zeggen", "uitleg": "Wie meedoet, ziet in de app dat de quiz niet doorgaat. Er gaat geen bericht uit. Tot {tot} kun je hem weer laten doorgaan." },
     "gespeeld": { "knop": "Quiz ongeldig verklaren", "zeker": "Tik nogmaals om hem ongeldig te verklaren", "uitleg": "Dan komt er geen uitslag en geen winnaar. De spelers zien dat de quiz niet doorging. Alleen op een nieuw moment kan hij nog, en dan begint iedereen opnieuw." }
   },
@@ -47,7 +47,7 @@
   },
   "voorlopig": "Voorlopige stand", "punten": "punten", "hadGoed": "{n} van {max} goed", "alleSpelers": "Toon alle {n} spelers", "mensen": { "one": "1 aanmelding", "other": "{n} aanmeldingen" }, "spelers": { "one": "1 speler", "other": "{n} spelers" },
   "speler": {
-    "uit": "Uitgesloten", "geschorst": "Geschorst, doet niet mee", "niet": "Speelde niet mee", "goed": "{n} goed in {s} seconden", "nul": "Niets goed", "weg": { "one": "1 keer uit de app", "other": "{n} keer uit de app" }, "wegna": "Een maand na de quiz zijn alle namen gewist.",
+    "uit": "Uitgesloten", "geschorst": "Geschorst, doet niet mee", "niet": "Speelde niet mee", "goed": "{n} goed in {s} seconden", "nul": "Niets goed", "weg": { "one": "1 keer uit de app", "other": "{n} keer uit de app" }, "wegna": "Een maand na de quiz wissen we de lijst met spelers.",
     "plek": "Plek", "goedKop": "Goed", "tijd": "Tijd", "sec": "{s} seconden", "wegKop": "Uit de app", "keer": "{n} keer", "waarom": "Waarom?", "voorbeeld": "Bijvoorbeeld: je speelde met twee accounts.", "leest": "{naam} krijgt dit te lezen.",
     "uitsluiten": "Uitsluiten", "sluit": "Sluit {naam} uit", "terug": "Toch weer laten meedoen", "reden": "Uitgesloten, met deze reden:", "winnaar": "Daarna kunnen de kaartjes naar de volgende.", "weerWinnaar": "Dan zijn de kaartjes weer voor {naam}.", "nietTerug": "Terug kan niet meer: de uitslag staat vast.", "leeg": "Schrijf eerst waarom.", "geen": "Er heeft zich nog niemand opgegeven.", "weg0": "Deze speler doet niet meer mee."
   },
