@@ -1,4 +1,4 @@
--- Een hele week van de filmquiz in twintig minuten, om hem met een paar mensen te proberen. ALLEEN op het testproject; op het echte project weigert hij.
+-- Een hele week van de filmquiz in twintig minuten, om hem met een paar mensen te proberen. ALLEEN op het testproject; ergens anders weigert hij.
 --   npx supabase db query --remote=ozdkidllkamoddzpiedu --yes -f tools/quiz-snelle-week.sql
 --
 -- Vooraf, in het beheerscherm: de quiz aan, en voor de eerstvolgende week de films en alle 15 vragen. Daarna draai je dit bestand, en dan geldt:
@@ -17,8 +17,9 @@ declare
   nu timestamptz := pg_catalog.now();
   week intern.quizzen;
 begin
-  if exists (select 1 from intern.instellingen i where i.sleutel = 'project_url' and i.waarde like '%ksqfctahbxokhbykkuwu%') then
-    raise exception 'Dit is het echte project. Een snelle week kan alleen op het testproject.';
+  -- alleen als zeker is dat dit het testproject is: het adres staat er pas als meldingen-mail voor het eerst is aangeroepen
+  if not exists (select 1 from intern.instellingen i where i.sleutel = 'project_url' and i.waarde = 'https://ozdkidllkamoddzpiedu.supabase.co') then
+    raise exception 'Dit is niet het testproject (kijk bij project_url in intern.instellingen). Een snelle week kan alleen daar.';
   end if;
   if not intern.quiz_is_aan() then raise exception 'De quiz staat uit. Zet hem eerst aan in het beheerscherm.'; end if;
   if exists (select 1 from intern.quizzen q where q.open_op <= nu and q.sluit_op > nu and q.afgezegd_op is null) then

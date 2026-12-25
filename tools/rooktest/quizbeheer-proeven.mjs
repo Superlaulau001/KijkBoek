@@ -122,7 +122,8 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await straks(o, '2027-01-18', '13:00'); await week(o); await venster(); await kies('vragen', '2027-01-18', '13:30');
   });
   proef('Verzetten: een quiz die al liep, en dan nieuwe vragen', () => quizWereld('2027-01-20', '21:15'), async o => {
-    const { A } = o, s = o.wereld.makers; s.deze.deelnemers.forEach(d => { d.antwoorden = d.antwoorden.slice(0, 5) });   // na vraag 5 lag de server eruit
+    const { A } = o, s = o.wereld.makers; s.deze.deelnemers.forEach(d => { d.antwoorden = d.antwoorden.slice(0, 5) });
+    s.deze.vragen.forEach(v => { v.gezien = v.nr <= 6 });   // na vraag 5 lag de server eruit, en vraag 6 was al in beeld
     await week(o); await A.ev(tik('[data-qb-tijd]') + zie('#qb-dag') + even(500)); await kijk(o, 'verzetten-opnieuw');
     await A.ev(zeker('qbVerzet') + weg('#qb-dag') + even(500)); await kijk(o, 'nieuw-week', { heel: true });
     gelijk('zes vragen gezien', s.deze.vragen.filter(v => v.geschrapt).length, 6); await vragen(o); await kijk(o, 'nieuw-vragen', { heel: true });
