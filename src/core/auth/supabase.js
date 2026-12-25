@@ -14,6 +14,9 @@ const KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
 const VERVERST = /grant_type=refresh_token/;
 /** De filmquiz: korte verzoeken die haast hebben. Nog eens sturen kan altijd: je doet maar één keer mee, en bij een antwoord telt het eerste. */
 const QUIZ = /\/rpc\/quiz_(stand|meedoen)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord|uitkomst)$/;
+/** Gaat vaak pas weg op het moment dat je de app verlaat: tot waar je las in een grote groep, en dat je wegging tijdens een quizvraag. Met keepalive komt het ook
+ *  aan als je ververst of het tabblad sluit; anders breekt de browser het af. */
+const BIJ_WEGGAAN = /\/rpc\/(gelezen|quiz_antwoord)$/;
 /** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
 export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : VERVERST.test(url) ? LIMIET.supabaseVers
   : SPEL.test(url) ? LIMIET.quizSpel : QUIZ.test(url) ? LIMIET.quiz : methode === 'GET' && KAARTJE.test(url) ? LIMIET.kaartje : methode === 'GET' || LEEST.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
@@ -27,6 +30,7 @@ const alsJson = (tekst, status = 200) => new Response(tekst, { status, headers: 
 async function haal(invoer, opties) {
   const url = String(invoer?.url || invoer), ververst = VERVERST.test(url), ms = limietVoor(url, opties?.method);
   if (ververst && [...uitgelogd].some(c => String(opties?.body || '').includes(c))) return alsJson('{"code":"refresh_token_not_found","error_code":"refresh_token_not_found","message":"uitgelogd"}', 400);
+  if (BIJ_WEGGAAN.test(url)) opties = { ...opties, keepalive: true };
   const r = await haalMetLimiet(invoer, opties, ms);
   if (ververst && !r.ok) return echtNee(r);
   if (r.ok && url.includes('/auth/v1/')) return opEigenKlok(r);
