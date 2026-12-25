@@ -77,7 +77,7 @@ async function haalLijst(s) {
  *  ons niet binnenkwam, dan raakte het seintje weg, of het is je eigen bericht: dan alsnog ophalen. */
 function naLijst(s) {
   const g = s.g.get(openId()), x = g?.geladen && isDruk(g.info) && s.lijst.find(r => r.id === g.id); if (!x) return;
-  zetInRij(s, g); if (g.las) x.ongelezen = 0;
+  zetInRij(s, g); if (g.las) { x.ongelezen = 0; x.gelezenTot = Math.max(x.gelezenTot, g.las) }
   if (x.laatste?.volgnr > g.tot) { g.sein ||= g.tot + 1; berichtenStraks(g) }
 }
 
@@ -145,19 +145,23 @@ async function haalNa(id, na, paginas, s) {
     berichten.push(...r.berichten); if (!r.meer || !--paginas) return { berichten, meer: r.meer };
   }
 }
-/** Zoveel pagina's krijgt wie terugbladert er hooguit in één keer bij. */
+/** Zoveel pagina's krijgt wie terugbladert er hooguit in één keer bij, en zoveel kijken we er hooguit na van wat er al stond. */
 const BIJ_HOOGUIT = 10;
 /**
  * Eén ronde: alleen wat er nieuw is. Kwam er meer bij dan een pagina, of was de app weg, dan opnieuw beginnen bij de nieuwste pagina: dat is één verzoek, en je
- * ziet meteen waar het nu over gaat. Blader je net terug, dan mag er onder je ogen niets verdwijnen: dan alles opnieuw vanaf het eerste bericht dat er staat.
+ * ziet meteen waar het nu over gaat. Blader je net terug, dan mag er onder je ogen niets verdwijnen: dan alles opnieuw vanaf het eerste bericht dat er staat (ben
+ * je heel ver terug, dan alleen de laatste duizend; wat daarboven staat, blijft zo).
  * → false als er intussen een ander account is
  */
 async function haalRonde(g, s) {
   const terug = g.geladen && bladert(g.id), lang = isDruk(g.info) && !terug && Date.now() - g.op > OPNIEUW_MS, oud = g.oud || !g.geladen || lang;
   g.oud = false; if (g.sein) { g.tot = Math.min(g.tot, g.sein - 1); g.sein = 0 }
-  let r, na = oud ? null : g.tot;   // alles na dit nummer; null = opnieuw beginnen
-  if (oud && terug) { const eerste = g.berichten.find(b => b.volgnr != null); if (eerste) na = eerste.volgnr - 1 }
-  if (na != null) { r = await haalNa(g.id, na, terug ? BIJ_HOOGUIT : 1, s); if (r?.meer || (oud && r?.berichten?.length === 0)) na = null }
+  let r, na = oud ? null : g.tot, paginas = terug ? BIJ_HOOGUIT : 1;   // alles na dit nummer; null = opnieuw beginnen
+  if (oud && terug) {
+    const al = g.berichten.filter(b => b.volgnr != null).slice(-BIJ_HOOGUIT * MAX_PAGINA);
+    if (al.length) { na = al[0].volgnr - 1; paginas += Math.ceil(al.length / MAX_PAGINA) }
+  }
+  if (na != null) { r = await haalNa(g.id, na, paginas, s); if (r?.meer || (oud && r?.berichten?.length === 0)) na = null }
   if (na == null && stand() === s) r = await haalBerichten(g.id);
   if (stand() !== s) return false;
   if (!r.fout) { vervang(g, r.berichten, na ?? 0); if (na == null) Object.assign(g, { meer: r.meer, geladen: true, op: Date.now() }) }
