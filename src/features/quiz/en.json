@@ -143,11 +143,11 @@
     "meld": { "goed": "Correct, {n} more points.", "fout": "Wrong. The answer was {a}.", "was": "The answer was {a}." },
     "goedVan": "{n} of {van} questions correct",
     "oefenKlaar": "That's how it works. This one didn't count.",
-    "nogEens": "Try again",
+    "nogEens": "Play again",
     "klaar": "Done",
     "stop": {
       "afgezegd": "There is no quiz this week.",
-      "uitgesloten": "You are no longer taking part in this quiz.",
+      "uitgesloten": "You're no longer in this quiz.",
       "verzet": "The quiz has been moved to {w}.",
       "niet-gevonden": "This quiz no longer exists."
     }
