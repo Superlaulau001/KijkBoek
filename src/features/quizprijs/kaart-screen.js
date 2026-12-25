@@ -17,6 +17,7 @@ const SOORTEN = ['uitslag', 'gewonnen', 'doorgegeven', 'kaartjes'];
 /** Dit stuurt de server als de beheerder zelf niets schreef (quiz_stuur, migratie 40). Dan staat er onze eigen tekst, in de taal van de app. */
 const STANDAARD = 'Hier zijn je kaartjes. Veel plezier bij de film!';
 
+const bel = html => `<div class="gbub">${html}</div>`;
 export const lijn = '<i class="qplijn" aria-hidden="true"></i>';
 const klein = tekst => (tekst ? `<small>${tekst}</small>` : '');
 /** Een filmtitel. De css kiest er de grootte bij: het langste woord (--b: hoe breed dat is, in keer de lettergrootte) past op één regel. */
@@ -52,23 +53,22 @@ const STANDEN = {
   voorbij: p => kaartje(p.filmId ? p : null, strook(tp(isTeLaat(p) ? 'telaat' : 'vervallen')), 'qpuit'),
   weg: () => kaartje(null, strook(tp('vervallen')), 'qpuit')
 };
-function winst(b, gesprek, tik) {
+function winst(b, gesprek) {
   if (!verzending(gesprek).bezig) houdBij(gesprek);   // tijdens het versturen niet: dat antwoord kan al oud zijn als het komt
   const { stand, prijs, fout } = kaartStand(gesprek);
-  return tik('gbub', tp(b.kaart)) + (STANDEN[stand]?.(prijs, gesprek, fout) ?? '');
+  return bel(tp(b.kaart)) + (STANDEN[stand]?.(prijs, gesprek, fout) ?? '');
 }
-function kaartjes(b, gesprek, tik) {
+function kaartjes(b, gesprek) {
   houdBij(gesprek); const tekst = b.tekst && b.tekst !== STANDAARD ? esc(b.tekst) : tp('kaartjes'), weg = kaartStand(gesprek).stand === 'weg';
   const onder = weg ? strook(tp('laadfout.weg')) : strook(tp('bekijk'), { attr: `data-qp-bekijk="${esc(gesprek)}"` });
-  return tik('gbub', tekst) + (isNieuwste(b, gesprek) ? `<div class="qpk qpaf${weg ? ' qpuit' : ''}">${lijn}${onder}</div>` : '');
+  return bel(tekst) + (isNieuwste(b, gesprek) ? `<div class="qpk qpaf${weg ? ' qpuit' : ''}">${lijn}${onder}</div>` : '');
 }
-const uitslag = tik => `<div class="gbub">${tik('qptekst', tp('uitslag'))}<button class="qptop" data-act="quiz">${tp('topVijf')}</button></div>`;
+const uitslag = () => bel(`${tp('uitslag')}<button class="qptop" data-act="quiz">${tp('topVijf')}</button>`);
 
-/** b = het bericht, gesprek = het id van het gesprek. tik(klasse, html) = de tekst zoals de chat hem zet: als knop voor de tijd, net als bij elk ander bericht.
- *  → HTML, of '' voor een soort die deze versie van de app niet kent */
-export function kaartHtml(b, gesprek, tik = (klasse, html) => `<div class="${klasse}">${html}</div>`) {
+/** b = het bericht, gesprek = het id van het gesprek. → HTML, of '' voor een soort die deze versie van de app niet kent */
+export function kaartHtml(b, gesprek) {
   if (!SOORTEN.includes(b.kaart)) return '';
-  return `<div class="qpkaart ${b.kaart}">${b.kaart === 'uitslag' ? uitslag(tik) : (b.kaart === 'kaartjes' ? kaartjes : winst)(b, gesprek, tik)}</div>`;
+  return `<div class="qpkaart ${b.kaart}">${b.kaart === 'uitslag' ? uitslag() : b.kaart === 'kaartjes' ? kaartjes(b, gesprek) : winst(b, gesprek)}</div>`;
 }
 /** Eén regel in de lijst met gesprekken. */
 export const kaartRegel = b => (SOORTEN.includes(b.kaart) ? tp('lijst.' + b.kaart) : '');

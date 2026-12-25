@@ -44,11 +44,11 @@ async function namen({ A }) {
   return mis;
 }
 
-/** Klikken kan, maar het toetsenbord komt er niet; en tekst die te weinig afsteekt. Niet: naast een venster of een losse zegel klikken (daar zijn het kruisje, 'Terug' en Escape voor), het
- *  kaartje van de winnaar (dat doet hetzelfde als de knop op zijn strook) en de twee blokjes in de naam (dat zijn letters die je niet hoort te zien). */
+/** Klikken kan, maar het toetsenbord komt er niet; en tekst die te weinig afsteekt. Niet: naast een venster of een losse zegel klikken (daar zijn het kruisje, 'Terug' en Escape voor) en de
+ *  twee blokjes in de naam (dat zijn letters die je niet hoort te zien). */
 const KIJK = `${WIE}
 const inert=e=>!!e.closest('[inert]'),mis=[],beeld=[];
-for(const e of document.querySelectorAll('[data-act]:not(button):not(a[href]):not(input):not(select):not(textarea)'))if(!inert(e)&&ziet(e)&&e.tabIndex<0&&!e.matches('.scrim,.losrol,.qpboven'))mis.push('alleen met de muis: '+wie(e));
+for(const e of document.querySelectorAll('[data-act]:not(button):not(a[href]):not(input):not(select):not(textarea)'))if(!inert(e)&&ziet(e)&&e.tabIndex<0&&!e.matches('.scrim,.losrol'))mis.push('alleen met de muis: '+wie(e));
 const kleur=s=>{const m=s.match(/[\\d.]+/g).map(Number);return s.startsWith('color(')?[m[0]*255,m[1]*255,m[2]*255,m[3]??1]:[m[0],m[1],m[2],m[3]??1]},over=(a,b)=>{const k=a[3];return [0,1,2].map(i=>a[i]*k+b[i]*(1-k)).concat(1)};
 const licht=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},verschil=(a,b)=>{const [x,y]=[licht(a),licht(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
 const gezien=new Set(),loop=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);

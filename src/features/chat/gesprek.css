@@ -16,7 +16,7 @@ html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
 .gb { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 84%; margin-top: 4px; }
 .gb.eerst { margin-top: 14px; } .gb.jij { align-self: flex-end; } .gb.breed { max-width: 100%; }
 /* Een kaart van Fillem krijgt de hele regel. cursor: pointer, anders hoort een iPhone een tik op dit vak niet */
-.gb.vol { align-self: stretch; max-width: 100%; } .gb.vol > div { flex: 1; }
+.gb.vol { align-self: stretch; max-width: 100%; } .gb.vol > div { flex: 1; } .gbkaart { width: 100%; cursor: pointer; }
 .gb > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .gb.jij > div { align-items: flex-end; }
 .gplek { flex: none; width: 28px; }
 .gwie { margin: 0 0 3px 14px; color: var(--c); font-weight: 600; font-size: .9375rem; line-height: 1.2; text-wrap: balance; }

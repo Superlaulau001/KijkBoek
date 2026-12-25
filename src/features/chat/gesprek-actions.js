@@ -89,6 +89,7 @@ registerAttrs({
 registerActions({
   nieuwGesprek: () => show({ k: 'nieuwGesprek' }),
   stuurBericht: verstuur, gesprekOnder: naarOnder,
+  berichtTijd: b => tikBericht(b.dataset.van),
   filmKiezen: () => show({ k: 'filmKies' }),
   filmWeg() { const d = open('gesprek'); if (d) { d.film = null; zetVoet(d) } },
   beginOver() {

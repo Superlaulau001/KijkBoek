@@ -189,8 +189,8 @@ test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijg
   const scheld = { ...f, kaart: null, tekst: 'Wat een kutfilm' }; assert.match(regelsHtml(zin(scheld), opt), /Wat een kutfilm/); assert.match(voorproef(scheld, false), /kutfilm/); assert.doesNotMatch(regelsHtml(zin(scheld), opt), /data-meld/);
   const ander = B.gesprek(MILAN).info.met, van = { ...scheld, van: ander }; assert.doesNotMatch(regelsHtml(zin(van), opt), /kutfilm/, 'bij een ander wel'); assert.match(regelsHtml(zin(van), opt), /data-meld/); flags.melden = false;
   const open = regelsHtml(zin(f), opt), dicht = regelsHtml(zin(f), { ...opt, open: null });
-  assert.match(open, /<li class="gb eerst eind vol">.*<button class="gbub" data-bericht="b6" aria-expanded="true">/s, 'de tekst is een knop, net als bij elk ander bericht'); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
-  const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /qpkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
+  assert.match(open, /<li class="gb eerst eind vol">.*class="gbkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
+  const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gbkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
 });
 
 test('honderden berichten: onderaan staan alleen de laatste, bladeren haalt de rest er weer bij, en terwijl je bladert verdwijnt er niets', async () => {

@@ -21,6 +21,9 @@ function dagTekst(ms) {
 }
 /** Het stuk van een bericht dat je aantikt voor de tijd en wat je ermee kunt. */
 const tik = (b, open, klasse, html) => `<button class="${klasse}" data-bericht="${esc(b.id)}" aria-expanded="${open}">${html}<span class="vo">${fmtKlok(b.moment)}</span></button>`;
+/** Een bericht van Fillem met een kaart (features/quizprijs): die krijgt de hele regel. Er kunnen knoppen in staan, dus het vak zelf is er geen: een tik naast een
+ *  knop geeft de tijd. '' = een kaart die deze versie van de app niet kent. */
+const metKaart = (b, kaart) => kaart && `<div class="gbkaart" data-act="berichtTijd" data-van="${esc(b.id)}">${kaart}<span class="vo">${fmtKlok(b.moment)}</span></div>`;
 
 function filmHtml(b, open) {
   const titel = b.titel || t('ui.onbekendeFilm'), k = b.kijk, jij = b.van.jij;
@@ -51,7 +54,7 @@ function berichtHtml({ b, eerste, laatste }, { groep, open, gelezen, foutTekst, 
   const jij = b.van.jij, aan = open === b.id;
   let html, vol = false;
   if (b.verwijderd || b.verborgen) html = `<p class="gbub weg">${tk(b.verwijderd ? 'verwijderd' : 'verborgen')}</p>`;
-  else if (b.kaart) vol = !!(html = kaartHtml(b, gesprek, (klasse, tekst) => tik(b, aan, klasse, tekst)));   // een kaart van Fillem krijgt de hele regel
+  else if (b.kaart) vol = !!(html = metKaart(b, kaartHtml(b, gesprek)));
   else html = (b.stem ? stemHtml(b) : '') + (b.filmId != null ? filmHtml(b, aan) : '') + (b.tekst ? tik(b, aan, 'gbub', esc(tekstVan(b))) : '');
   html ||= `<p class="gbub weg">${tk('onbekend')}</p>`;   // een soort bericht van een nieuwere versie van de app
   const wie = jij ? `<span class="vo">${t('vrienden.ik')}</span>` : groep && eerste ? `<b class="gwie" style="--c:${persoonKleur(b.van)}">${esc(b.van.naam)}</b>` : `<span class="vo">${esc(b.van.naam)}</span>`;
