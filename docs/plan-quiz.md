@@ -54,7 +54,7 @@ De tijden staan per week in de database. Zo kun je een quiz verzetten, bijvoorbe
 
 Bovenaan Vrienden → Groepen staat altijd een kaart van de quiz, ook als je niet meedoet. Een tik opent de quizpagina. Helemaal bovenaan staan de prijs en het doel:
 
-> **Win twee bioscoopkaartjes naar een film die jij kiest.** Haal de meeste punten in 15 vragen over horrorfilms.
+> **Win twee bioscoopkaartjes voor een film die jij kiest.** Haal de meeste punten in 15 vragen over horrorfilms.
 
 Daaronder staan de dagen, hoeveel stoelen er nog vrij zijn, hoe het werkt, de spelregels en de knop 'Doe mee'.
 
