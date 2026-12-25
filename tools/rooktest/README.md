@@ -103,6 +103,9 @@ node tools/rooktest/quizweek.mjs http://localhost:5173/ <map met pglite> # ander
 node tools/rooktest/quizprijs.mjs http://localhost:5173/ <map met pglite> # een halve minuut: het kaartje van de winnaar
 node tools/rooktest/quizbeheer.mjs http://localhost:5173/ --deel=1/2     # een minuut; daarna --deel=2/2
 node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongeveer een minuut, zonder browser
+node tools/rooktest/quizbeheer-gelijk.mjs <map met pglite>               # een kwart minuut, zonder browser
+node tools/rooktest/quizscherm.mjs http://localhost:5173/                # een halve minuut: het spelscherm nagemeten
+node tools/rooktest/quiz-pagina.mjs http://localhost:5173/               # een halve minuut: de quizpagina onder je vinger
 ```
 
 - **`quiz.mjs` is de speler:** een telefoon en een laptop in een echte browser, en vijf meespelers die niemand ziet. Opgeven, spelen, je punten en de uitslag, ook met een haperend internet en als je uit de app gaat.
@@ -110,7 +113,11 @@ node tools/rooktest/quizdruk.mjs <map met pglite>                        # ongev
 - **`quizprijs.mjs` is de winnaar:** het kaartje invullen en versturen, te laat zijn, het opnieuw mogen invullen, en de echte bioscoopkaartjes bekijken, ook zonder internet.
 - **`quizbeheer.mjs` is het beheer op elk moment van de week,** op een telefoon, tablet en laptop. De server is hier nagebootst (`test/hulp/nepquizbeheer.js`), zodat elke stand in een tel klaarstaat: een week zonder vragen, een verzette quiz, een winnaar die niet reageert.
 - **`quizdruk.mjs` is de drukteproef:** 300 mensen geven zich tegelijk op voor 250 plekken, spelen met een klok die niet klopt en een internet dat hapert, en kijken tegelijk naar de uitslag. Hij rekent alle punten na.
-- Met `--test` speelt hij over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
+- **`quizbeheer-gelijk.mjs` vergelijkt de nagebootste server van het beheer met de echte database:** een half jaar aan quizweken met steeds iets willekeurigs, en elk antwoord moet gelijk zijn. Doe hem als je `test/hulp/nepquizbeheer.js` of een functie van het beheer verandert, want anders testen de proeven van het beheer iets dat niet bestaat.
+- **`quizscherm.mjs` meet het spelscherm na:** er verspringt niets en alles past, op acht maten, met grote letters en de langste vragen, en het gordijn loopt gelijk met de klok. Hapert de computer zelf, dan meet hij opnieuw. Korter: `--alleen=maten`, `--alleen=tijd` of `--maat=telefoon`.
+- **`quiz-pagina.mjs` kijkt of de quizpagina rustig blijft:** ze wordt steeds bijgewerkt terwijl jij leest of tikt, en wat je las of aanraakte blijft op zijn plek.
+- **Een stand bekijken zonder te wachten:** de foto's van `breed.mjs` kennen elke stand van de pagina (`quiz-…`, uit `nepquiz.mjs`) en van het spel (`spel-…`, uit `quizstanden.mjs`), bijvoorbeeld `--alleen=quiz-uitslag,spel-goed`.
+- Met `--test` speelt `quizdruk.mjs` over het echte internet, tegen het testproject. Hoe dat moet, staat bovenin het bestand. Vraag Laurens eerst om akkoord: de proef zet antwoorden in de database.
 
 ## De bioscoopzaal van Fillem's Cinema
 
