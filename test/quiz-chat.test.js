@@ -26,6 +26,7 @@ const { show, closeSheet, openSheet, topS, stapel } = await import('../src/core/
 const { zetBerichten, toonEerder } = await import('../src/features/chat/gesprek-screen.js');
 const { vangnet } = await import('../src/features/chat/vangnet.js');
 globalThis.ResizeObserver = class { observe() {} }; document.querySelector('#ch-tekst').value = '';
+const klik = []; document.addEventListener = (soort, fn) => { if (soort === 'click') klik.push(fn) };
 await import('../src/features/chat/gesprek-actions.js'); await import('../src/features/melden/index.js'); await import('../src/features/vrienden/samen-actions.js');
 const { handle, dispatch, BEDENKTIJD } = await import('../src/core/actions.js');
 
@@ -192,6 +193,11 @@ test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijg
   assert.match(open, /<li class="gb eerst eind vol">.*class="gbkaart">.*<button class="gbtik" data-bericht="b6" aria-expanded="true"><span class="vo">\d/s, 'een echte knop: ook met het toetsenbord'); assert.match(dicht, /class="gbtik" data-bericht="b6" aria-expanded="false"/);
   assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
   const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gbkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
+});
+
+test('een kaart aantikken geeft de tijd, en een knop erin doet alleen wat die knop doet', async () => {
+  await scherm(WINST); const kaart = { querySelector: () => ({ dataset: { bericht: 'b6' } }) }, tik = knop => klik.forEach(f => f({ target: { closest: s => (s === '.gbkaart' ? kaart : knop) } }));
+  tik({}); assert.ok(!topS().open); tik(null); assert.equal(topS().open, 'b6'); tik({}); assert.equal(topS().open, 'b6'); tik(null); assert.ok(!topS().open);
 });
 
 test('honderden berichten: onderaan staan alleen de laatste, bladeren haalt de rest er weer bij, en terwijl je bladert verdwijnt er niets', async () => {

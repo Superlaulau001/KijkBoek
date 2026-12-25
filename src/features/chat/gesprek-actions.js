@@ -110,6 +110,8 @@ document.addEventListener('input', e => {
   if (id === 'n-zoek') { d.q = e.target.value; if (d.k === 'nieuwGesprek') bron().zoekMensen?.(d.q); zetNieuw(d) }
   if (id === 'fk-zoek') { d.q = e.target.value; zoekTitel(d.q, () => { if (topS() === d) zetFilmKies(d) }); zetFilmKies(d) }
 });
+// Een kaart van Fillem aantikken, naast de knoppen erin: de tijd.
+document.addEventListener('click', e => { const k = e.target.closest?.('.gbkaart'); if (k && !e.target.closest('button,a,[data-act]')) tikBericht(k.querySelector('.gbtik').dataset.bericht) });
 // Enter = versturen (Shift+Enter = nieuwe regel).
 document.addEventListener('keydown', e => { if (e.target?.id === 'ch-tekst' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); verstuur() } });
 // De verstuurknop pakt de aandacht niet van het tekstvak: het toetsenbord blijft staan.
