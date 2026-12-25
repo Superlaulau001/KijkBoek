@@ -622,23 +622,23 @@ select is(intern.quiz_mail_bel(), null, 'en is alles verstuurd, dan niet meer');
 
 -- ---------- twee keer kaartjes te goed ----------
 -- wies wint week 1 en blijft stil, tobi wint week 2, en daarna krijgt hij die van week 1 er ook nog bij
-create function pg_temp.te_goed(n int) returns text language plpgsql as $$   -- over welke kaartjes gaat de quizpagina bij deze speler?
+create function pg_temp.te_goed(n int) returns text language plpgsql as $$   -- over welke kaartjes gaat de quizpagina bij deze speler, en met welke plek kreeg hij ze?
 begin
   perform pg_temp.als(n);
-  return (select 'week ' || q || ' ' || (s ->> 'stand') from generate_series(1, 2) q, lateral (select public.quiz_stand() -> 'prijs' as s) x where pg_temp.prijs(q, n)::text = s ->> 'id');
+  return (select 'week ' || q || ' ' || (s ->> 'stand') || ', plek ' || (s ->> 'plek') from generate_series(1, 2) q, lateral (select public.quiz_stand() -> 'prijs' as s) x where pg_temp.prijs(q, n)::text = s ->> 'id');
 end $$;
 select pg_temp.opnieuw();
 select pg_temp.later('9 days');
 select pg_temp.week(2, '{0,4,3,2,1}');
 select from pg_temp.door();
 select pg_temp.tot(now() + interval '2 days');
-select is(pg_temp.te_goed(2), 'week 1 invullen', 'tobi ziet eerst de kaartjes die het eerst verlopen');
+select is(pg_temp.te_goed(2), 'week 1 invullen, plek 2', 'tobi ziet eerst de kaartjes die het eerst verlopen');
 select pg_temp.tot(now() + interval '20 days');
-select is(pg_temp.te_goed(2), 'week 2 invullen', 'ook als dat die van zijn eigen week zijn');
+select is(pg_temp.te_goed(2), 'week 2 invullen, plek 1', 'ook als dat die van zijn eigen week zijn');
 select pg_temp.kiest(10, 2);
-select is(pg_temp.te_goed(2), 'week 2 invullen', 'heeft hij er een ingevuld, dan staat de andere er');
+select is(pg_temp.te_goed(2), 'week 2 invullen, plek 1', 'heeft hij er een ingevuld, dan staat de andere er');
 update intern.quiz_prijzen set film_id = 603, bioscoop = 'De Fuik', dag = pg_temp.vandaag() + 9, dagdeel = 'avond', ingevuld_op = now(), created_at = now() - interval '1 minute' where quiz_id = pg_temp.w(2);
-select is(pg_temp.te_goed(2), 'week 1 ingevuld', 'en zijn ze allebei ingevuld, dan de laatste die hij kreeg');
+select is(pg_temp.te_goed(2), 'week 1 ingevuld, plek 2', 'en zijn ze allebei ingevuld, dan de laatste die hij kreeg');
 
 -- ---------- een account dat weg is ----------
 create function pg_temp.won(n int) returns text language plpgsql as $$   -- de plek die deze speler ziet, en of er staat dat hij won
