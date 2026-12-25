@@ -67,8 +67,9 @@ function meedoen(b, nu) {
   // de quiz is voorbij. Tot de server zegt hoe het ging (b.komt), staat er dat het komt
   const p = q.punten, straks = nu < q.uitslagOp, knoppen = q.gesprek ? [knop('chat', 'quizChat', true)] : [];
   if (fase === 'uitslag' && q.uitslag) return { ...uit, kop: q.uitslag.top.length ? '' : tk('niemand'), regels: q.gesprek ? [tk('sluit', { w: om(q.sluitOp, nu) })] : [], knoppen };
-  const zo = b.fout === 'offline' ? tk('zonderNet') : straks ? t('quiz.spel.laatste') : tk('top5Zo'), top5 = straks ? opTijd('top5', q.uitslagOp, nu) : zo;
-  if (b.komt === 'punten') return { ...uit, kop: tk('voorbij'), regels: [zo], knoppen };
+  const zo = zin => (b.fout === 'offline' ? tk('zonderNet') : zin), top5 = straks ? opTijd('top5', q.uitslagOp, nu) : zo(tk('top5Zo'));
+  // onder je stoel staat al wat er straks ook staat: komen je punten binnen, dan verandert alleen het doek, en blijft de knop waar hij is
+  if (b.komt === 'punten') return { ...uit, kop: tk('voorbij'), regels: straks ? [zo(t('quiz.spel.laatste')), top5] : [top5], knoppen };
   if (b.erNiet) return { ...uit, kop: tk('erNiet'), regels: [top5], knoppen };
   return { ...uit, kop: puntenTekst(p.punten), punten: p, regels: [t('quiz.spel.goedVan', { n: p.goed, van: p.van }), top5], knoppen };
 }

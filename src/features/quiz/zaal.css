@@ -32,4 +32,5 @@
 /* Eén rij: jouw stoel in het midden, en aan elke kant loopt de rij door tot buiten beeld */
 .qrij { display: flex; justify-content: center; gap: 14px; }
 .qrij .qst { flex: none; width: calc(50vw - 55px); max-width: 178px; } .qrij .qrug { z-index: 3; } .qrij .qst::before { z-index: 4; }
-.qrij .uit .av { background: var(--kleur-helder); }
+/* Wie er naast je zit, zit in het donker, maar wel lichter dan de muur: op een groot scherm leek de zaal anders leeg. Zit er iemand in het midden, dan net zo */
+.qrij .av:not(.jij) { background: var(--kleur-ster-leeg); }

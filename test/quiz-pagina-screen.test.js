@@ -56,7 +56,7 @@ test('wat er per stand op de pagina staat, vak voor vak', async () => {
     const streepjes = () => [/<i><\/i>/g, /<i class="leeg"><\/i>/g].map(r => (stuk('doek').match(r) || []).length), TOP5 = 'Morgen om 12.00 staat de top 5 in de groep.';
     assert.deepEqual([await zie('punten', 'doek', 'stand', 'knop'), streepjes()], [['1.486 punten 12 van de 15 vragen goed', TOP5, CHAT], [12, 3]]);
     assert.deepEqual([await zie('punten-nul', 'doek', 'stand', 'knop'), streepjes()], [['0 punten 0 van de 15 vragen goed', TOP5, CHAT], [0, 15]]);
-    assert.deepEqual(await zie('net-klaar', 'doek', 'stand', 'knop'), ['De quiz is voorbij', 'Je punten komen zo.', CHAT]); assert.deepEqual(await zie('net-klaar-offline', 'doek', 'stand'), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.']);
+    assert.deepEqual(await zie('net-klaar', 'doek', 'stand', 'knop'), ['De quiz is voorbij Je punten komen zo.', TOP5, CHAT]); assert.deepEqual(await zie('net-klaar-offline', 'doek', 'stand'), ['De quiz is voorbij Zodra je weer internet hebt, zie je hier hoe het ging.', TOP5]);
     assert.deepEqual(await zie('er-niet', 'doek', 'stand', 'knop'), ['Je was er niet bij', TOP5, CHAT]); assert.deepEqual(await zie('uitslag-nul', 'doek', 'stand', 'knop'), ['Niemand haalde punten', SLUIT, CHAT]);
     // gewonnen: het kaartje is de hoofdknop, met de top 5 en de chat eronder
     const [doek, onder, knop, top] = await zie('gewonnen', 'doek', 'stand', 'knop', 'uitslag'); assert.match(doek, /^Je hebt gewonnen! Vul het kaartje in, .*\d/); assert.deepEqual([onder, knop], ['', INVULLEN]); assert.match(top, new RegExp(`^De top 5 1, Jij, 1\\.968 punten 2, Zeynep.*${SLUIT} ${CHAT}$`));

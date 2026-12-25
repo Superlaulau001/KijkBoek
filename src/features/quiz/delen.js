@@ -13,6 +13,8 @@ export function vulKlokken() { const nu = bron().nu(); for (const el of document
 
 /** De vakken van de pagina, van boven naar beneden. Een leeg vak neemt geen plaats in. */
 const VAKKEN = ['leeg', 'prijs', 'doek', 'rij', 'stand', 'knop', 'goud', 'onder', 'hier', 'films', 'uitslag', 'week', 'uitleg', 'agenda', 'regels', 'balk'];
+/** Verdween de knop waar je op stond, dan gaat een schermlezer verder bij hoe het ervoor staat: onder je stoel, en anders op het doek. */
+const VERDER = '.qstand :is(h2, p), .qpag:not(:has(.qstand)) .qdoek h2';
 let staat = null;   // wat er in beeld staat: {d, titel, delen, vak, eerst: [titel, html]}
 /** Het vak van een deel, om er zelf iets aan te zetten. */
 export const vakVan = naam => staat?.vak?.querySelector(`[data-deel="${naam}"]`) || null;
@@ -50,7 +52,7 @@ export function tekenDelen(d, { titel, soort = '', bezig = false, delen }) {
     openScherm({ titel }, html, { smal: true }); staat = { d, titel, delen, vak: $('#panel .qpag'), eerst: [titel, html] };
   } else {
     openScherm({ titel: staat.eerst[0] }, staat.eerst[1], { smal: true });   // dezelfde html als de eerste keer, dus er wordt niets vervangen
-    const p = $('#panel'), gezien = watJeZiet(p), focus = onthoudFocus(staat.vak, '.qstand :is(h2, p)');
+    const p = $('#panel'), gezien = watJeZiet(p), focus = onthoudFocus(staat.vak, VERDER);
     for (const el of staat.vak.children) { const h = delen[el.dataset.deel] || ''; if (h !== (staat.delen[el.dataset.deel] || '')) { zetHtml(el, h); el.hidden = !h } }
     if (titel !== staat.titel) { $('.kopbalk h1', p).innerHTML = titel; noemVenster() }
     staat.vak.className = 'qpag ' + soort; Object.assign(staat, { titel, delen }); focus?.();

@@ -30,7 +30,7 @@
   html.groot .qfilms { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
   html.groot .qprijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; } html.groot .qprijs .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; padding-inline: 28px; }
   html.groot .qweek:lang(nl) { --dag: 5.9rem; } html.groot .qweek.tot:lang(nl) { --uur: 5.1rem; }
-  html.groot .qpag .qdoek h2 { font-size: min(2.75rem, 5vh); } html.groot .qpag .qdoek p { font-size: 1.25rem; } html.groot .qpag .qwinst h2 { font-size: min(4rem, 8vh); }
+  html.groot .qpag .qdoek h2 { font-size: max(1.5rem, min(2.75rem, 5vh)); } html.groot .qpag .qdoek p { font-size: 1.25rem; } html.groot .qpag .qwinst h2 { font-size: min(4rem, 8vh); }
   /* geen week om te laten zien: alles in één rustige kolom in het midden */
   html.groot .qpag.kort > :is([data-deel="stand"], [data-deel="hier"], [data-deel="uitleg"], [data-deel="agenda"], [data-deel="regels"]) { grid-column: 1 / -1; justify-self: center; width: min(440px, 100%); }
   /* de uitslag: grotere cijfers, en jouw plek naast de knop */

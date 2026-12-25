@@ -28,7 +28,7 @@ export const TOP = [['demo-zeynep', 1932, 14], ['demo-milan', 1905, 14], ['demo-
 export const ANDEREN = 143, SPEELDEN = 131;
 /** De punten van wie er na de top 5 komt: van net eronder tot bijna niets. */
 const REST = Array.from({ length: SPEELDEN - TOP.length }, (_, i) => Math.round(1800 * (1 - (i / (SPEELDEN - TOP.length)) ** 1.4)));
-/** Winnen in het voorbeeld ('Doe alsof ik won'). */
+/** Winnen in het voorbeeld ('Win' in de balk). */
 export const WINST = { punten: 1968, goed: 14 };
 
 /** mijn = {punten, goed} of null (niet gespeeld); naamVan(id) → {gebruikersnaam, naam, goud}. → de uitslag zoals de server die geeft */
