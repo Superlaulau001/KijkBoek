@@ -189,7 +189,8 @@ test('een bericht van Fillem: geen meldknop en geen woordfilter; een kaart krijg
   const scheld = { ...f, kaart: null, tekst: 'Wat een kutfilm' }; assert.match(regelsHtml(zin(scheld), opt), /Wat een kutfilm/); assert.match(voorproef(scheld, false), /kutfilm/); assert.doesNotMatch(regelsHtml(zin(scheld), opt), /data-meld/);
   const ander = B.gesprek(MILAN).info.met, van = { ...scheld, van: ander }; assert.doesNotMatch(regelsHtml(zin(van), opt), /kutfilm/, 'bij een ander wel'); assert.match(regelsHtml(zin(van), opt), /data-meld/); flags.melden = false;
   const open = regelsHtml(zin(f), opt), dicht = regelsHtml(zin(f), { ...opt, open: null });
-  assert.match(open, /<li class="gb eerst eind vol">.*class="gbkaart" data-act="berichtTijd" data-van="b6"/s); assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
+  assert.match(open, /<li class="gb eerst eind vol">.*class="gbkaart">.*<button class="gbtik" data-bericht="b6" aria-expanded="true"><span class="vo">\d/s, 'een echte knop: ook met het toetsenbord'); assert.match(dicht, /class="gbtik" data-bericht="b6" aria-expanded="false"/);
+  assert.match(open, /class="bonder"/); assert.doesNotMatch(dicht, /class="bonder"/);
   const nieuw = regelsHtml(zin({ ...f, kaart: 'loterij' }), opt); assert.match(nieuw, /Werk de app bij om dit bericht te zien/); assert.doesNotMatch(nieuw, /gbkaart| vol"/); assert.match(voorproef({ ...f, kaart: 'loterij' }, false), /Werk de app bij/);
 });
 
