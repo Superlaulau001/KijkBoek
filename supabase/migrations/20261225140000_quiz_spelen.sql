@@ -464,7 +464,7 @@ begin
     'week', intern.quiz_week(q),
     'vragen', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('nr', v.nr, 'vraag', v.vraag, 'antwoorden', pg_catalog.to_jsonb(v.antwoorden), 'goed', v.goed,
-               'film_id', v.film_id, 'bron', v.bron, 'niveau', v.niveau, 'geschrapt', v.geschrapt_op is not null,
+               'film_id', v.film_id, 'bron', v.bron, 'niveau', v.niveau, 'gezien', v.gezien_op is not null, 'geschrapt', v.geschrapt_op is not null,
                'gespeeld', case when q.uitslag_gemaakt_op is null then p.gespeeld else v.gespeeld end,   -- na 30 dagen zijn de antwoorden weg, deze getallen niet
                'goed_door', case when q.uitslag_gemaakt_op is null then p.goed_door else v.goed_door end) order by v.nr)
       from intern.quiz_vragen v join intern.quiz_per_vraag(quiz) p on p.nr = v.nr where v.quiz_id = quiz), '[]'::jsonb),
