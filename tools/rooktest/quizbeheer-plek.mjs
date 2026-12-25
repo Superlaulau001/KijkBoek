@@ -2,14 +2,15 @@
 // alleen een echte browser. Ze heten allemaal 'Plek: …', dus --alleen=plek draait precies deze.
 import { quizWereld } from './quizbeheer-wereld.mjs';
 import { KAART } from './quizbeheer-prijs.mjs';
-import { act, even, midden, tik, vul, weg, zie, zieAct } from './quizbeheer-proeven.mjs';
+import { act, even, midden, tel, tik, vul, weg, zie, zieAct } from './quizbeheer-proeven.mjs';
 
 /** De boven- en onderkant van iets (px), of null. */
 const plekVan = zoek => `(e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})($('${zoek}'))`;
 /** Eén pixel telt niet als verspringen: van 409,3 naar 409,7 is niets te zien, maar het rondt wel anders af. Scheelt het meer, dan staat de echte plek in de fout. */
 const opPlek = (nu, was) => (nu?.every((y, i) => Math.abs(y - was[i]) <= 1) ? was : nu);
-/** Is dit in zijn geheel te zien: onder de kop die blijft staan, en boven de tabbalk of het toetsenbord? */
-const inBeeld = zoek => `(()=>{const e=$('${zoek}');if(!e)return 'staat er niet';const r=e.getBoundingClientRect(),p=$('#panel').getBoundingClientRect(),k=$('#panel .kopbalk');
+/** Is dit in zijn geheel te zien: onder de kop die blijft staan, en boven de tabbalk of het toetsenbord? wat = waar het om gaat, als stukje code. */
+const inBeeld = (zoek, wat = `$('${zoek}')`) => `(()=>{const e=${wat},p=$('#panel').getBoundingClientRect(),k=$('#panel .kopbalk');
+  if(!e)return 'staat er niet';const r=e.getBoundingClientRect();
   const boven=p.top+(k?k.getBoundingClientRect().height:0),onder=Math.min(p.bottom,visualViewport.height);
   return r.top>=boven-1&&r.bottom<=onder+1?'te zien':JSON.stringify([r.top,r.bottom,boven,onder].map(Math.round))})()`;
 const ONDERAAN = `$('#panel').scrollTop=99999;${even(200)}`, SCHUIF = `$('#panel').scrollTop`;
@@ -18,11 +19,12 @@ const VERVERS = `await (await import('/src/features/quizbeheer/doen.js')).verver
 const metToetsenbord = (o, zoek) => o.A.ev(`const hoog=${o.maat === 'telefoon-klein' ? 260 : 336},d=document.createElement('div');$('${zoek}').focus();document.body.append(d);
   d.style.cssText='position:fixed;inset:auto 0 0;height:'+hoog+'px;background:#8a8f99;z-index:99999;pointer-events:none';
   Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>innerHeight-hoog});visualViewport.dispatchEvent(new Event('resize'));${even(900)}`);
-/** Enter op het echte toetsenbord: → keydown en keyup in de pagina. */
-async function enter(A) {
-  const toets = (type, meer) => A.doe('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...meer });
-  await toets('keyDown', { text: '\r' }); await toets('keyUp');
+/** Een toets op het echte toetsenbord: → keydown en keyup in de pagina. */
+async function toets(A, key, nr, meer = {}) {
+  const doe = (type, extra) => A.doe('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: nr, ...extra });
+  await doe('keyDown', meer); await doe('keyUp');
 }
+const enter = A => toets(A, 'Enter', 13, { text: '\r' }), escape = A => toets(A, 'Escape', 27), tab = A => toets(A, 'Tab', 9);
 const STAPEL = `(await import('/src/core/sheets.js')).stapel().map(d=>d.k).join(' ')`;
 
 /** → [{naam, fn, server}], zoals in quizbeheer-proeven.mjs. */
@@ -116,6 +118,31 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     await metToetsenbord(o, '#qb-reden'); await A.ev(act('qbUitsluiten') + zie('#panel .poort-fout') + even(300)); await kijk(o, 'plek-reden-leeg');
     await A.ev(vul('#qb-reden', 'Je speelde met twee accounts.') + weg('#panel .poort-fout') + even(300)); await kijk(o, 'plek-uitsluiten');
     for (const zoek of ['#panel h3', '#qb-reden', '#qb-reden + .small', '[data-act="qbUitsluiten"]']) await zieJe(o, zoek, zoek);
+  });
+  // Enter op een speler, uitsluiten, Escape: dan sta je bij wie er nu op die plek staat. Dus niet bij de speler zelf, want die staat onderaan of is uit de lijst
+  const RIJEN = `[...document.querySelectorAll('#panel [data-qb-speler]')]`, spelers = A => A.ev(`return ${RIJEN}.map(e=>e.dataset.qbSpeler.split('/')[1])`);
+  const HIER = `document.activeElement.dataset.qbSpeler?.split('/')[1]||document.activeElement.tagName`;
+  async function metToetsen(o, wat, nr, uitsluiten = true) {
+    const { A } = o, was = await spelers(A), plek = nr < 0 ? was.length + nr : nr;
+    await A.ev(`${RIJEN}[${plek}].focus();${even(200)}`); await enter(A); await A.ev(zie('#panel h3') + even(700));
+    if (uitsluiten) {
+      await A.ev(`$('[data-act="qbUitsluiten"]').focus()`); await enter(A); await A.ev(zie('#qb-reden') + vul('#qb-reden', 'Je speelde met twee accounts.'));
+      await tab(A); await enter(A); await A.ev(zieAct('qbTerugzetten') + even(300));
+    }
+    await escape(A); await A.ev(even(800)); const nu = await spelers(A), hier = () => A.ev('return ' + HIER);
+    gelijk(wat + ': er staat een ander', nu[plek] !== was[plek], uitsluiten); gelijk(wat, await hier(), nu[plek]);
+    gelijk(wat + ': te zien', await A.ev('return ' + inBeeld('', 'document.activeElement')), 'te zien');
+    await tab(A); if (nu[plek + 1]) gelijk(wat + ': Tab gaat door', await hier(), nu[plek + 1]);
+  }
+  proef('een speler uitsluiten met de toetsen, terwijl je nakijkt', () => quizWereld('2027-01-20', '21:15'), async o => {
+    await week(o, o.wereld.makers.deze, '[data-qb-speler]'); await metToetsen(o, 'alleen gekeken', 4, false);
+    await metToetsen(o, 'de derde', 2); await metToetsen(o, 'de laatste die er staat', -1); await kijk(o, 'plek-toetsen');
+    await o.A.ev(tik('[data-qb-spelers]') + tel('#panel [data-qb-speler]', '>10') + even(700));
+    await metToetsen(o, 'in de lijst met iedereen', 11); await kijk(o, 'plek-toetsen-iedereen');
+  });
+  proef('de winnaar uitsluiten met de toetsen', () => quizWereld('2027-01-21', '12:20'), async o => {
+    await week(o, o.wereld.makers.deze, '[data-qb-speler]'); await metToetsen(o, 'de winnaar', 0); await kijk(o, 'plek-toetsen-winnaar');
+    await metToetsen(o, 'de vierde', 3);
   });
   return proeven;
 }
