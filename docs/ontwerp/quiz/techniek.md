@@ -106,7 +106,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 
 | Functie | Geeft | Fouten |
 | --- | --- | --- |
-| `quiz_meedoen(quiz, akkoord)` | de nieuwe stand | in deze volgorde: `niet-gevonden`, `uitgesloten`, `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `gewonnen`, `te-weinig-films`, `geen-akkoord`, `te-veel-vandaag`, `vol` |
+| `quiz_meedoen(quiz, akkoord, versie)` | de nieuwe stand | in deze volgorde: `niet-gevonden`, `uitgesloten`, `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `gewonnen`, `te-weinig-films`, `oude-app` (er zijn nieuwere spelregels dan `versie`), `geen-akkoord`, `te-veel-vandaag`, `vol` |
 | `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. Is het aanmelden net dicht, dan tel je nog mee voor het minimum. | `niet-gevonden`, `uitgesloten` |
 | `quiz_vraag(quiz, nr)` | `{nr, vraag, antwoorden: [4], over_ms, antwoord: null \| {keuze, weg}}` | `niet-gevonden`, `uitgesloten`, `afgezegd`, `ongeldig`, `te-vroeg`, `te-laat` |
 | `quiz_antwoord(quiz, nr, keuze, weg)` | `{keuze, weg}`: wat er staat (het eerste antwoord telt) | dezelfde |

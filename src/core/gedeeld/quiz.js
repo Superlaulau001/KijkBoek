@@ -3,7 +3,7 @@
 // Alle functies geven {ok: true, …} of {fout: '<soort>'}. Soorten van de server: VAN_SERVER. Verder: niet-beschikbaar, offline, server, onbekend.
 import { of, veilig as veiligMet } from './rpc.js';
 
-export const VAN_SERVER = new Set(['niet-gevonden', 'geschorst', 'beheerder', 'geen-profiel', 'dicht', 'te-weinig-films', 'geen-akkoord', 'gewonnen', 'vol',
+export const VAN_SERVER = new Set(['niet-gevonden', 'geschorst', 'beheerder', 'geen-profiel', 'dicht', 'te-weinig-films', 'geen-akkoord', 'oude-app', 'gewonnen', 'vol',
   'uitgesloten', 'te-veel-vandaag', 'afgezegd', 'ongeldig', 'te-vroeg', 'te-laat', 'al-ingevuld', 'dag']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 export const getal = x => (x == null ? null : Number(x));
@@ -37,8 +37,8 @@ const metStand = r => { if (!r) throw new Error('Geen antwoord van de quiz'); re
 // bron: zie rpc.js; alleen de drukteproef geeft hem mee (tools/rooktest/quizdruk.mjs: 250 spelers met elk een eigen account).
 /** Hoe het ervoor staat, voor jou. → {ok, stand} */
 export const haalStand = bron => veilig(async c => metStand(of(await c.rpc('quiz_stand'))), bron);
-/** akkoord: het vinkje bij de leeftijd en de spelregels; alleen de eerste keer nodig. → {ok, stand} */
-export const doeMee = (quiz, akkoord = false, bron) => veilig(async c => metStand(of(await c.rpc('quiz_meedoen', { quiz, akkoord }))), bron);
+/** akkoord: het vinkje bij de leeftijd en de spelregels; alleen de eerste keer nodig. versie: de spelregels die deze app kent; zijn er nieuwere, dan 'oude-app'. → {ok, stand} */
+export const doeMee = (quiz, akkoord, versie, bron) => veilig(async c => metStand(of(await c.rpc('quiz_meedoen', { quiz, akkoord, versie }))), bron);
 /** Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. → {ok, stand} */
 export const meldAf = quiz => veilig(async c => metStand(of(await c.rpc('quiz_afmelden', { quiz }))));
 

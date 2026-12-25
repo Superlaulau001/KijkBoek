@@ -114,7 +114,7 @@
     "gelukt": "Je doet mee",
     "fout": {
       "vol": "De groep is net vol.",
-      "dicht": "Opgeven kan nu niet.",
+      "dicht": "Opgeven kan nu niet.", "oude-app": "De spelregels zijn veranderd. Werk {app} bij om mee te doen.",
       "te-veel-vandaag": "Dat was te vaak vandaag.",
       "offline": "Je hebt geen internet.",
       "kanNiet": "Meedoen kan nu niet.",

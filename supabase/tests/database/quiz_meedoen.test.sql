@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_meedoen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(169);
+select plan(174);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -353,6 +353,17 @@ select pg_temp.als(3);
 select is(public.quiz_stand() -> 'mij' -> 'akkoord', 'false', 'het vinkje van vorige spelregels telt niet meer');
 select throws_ok($$ select public.quiz_meedoen(pg_temp.w(1)) $$, 'P0001', 'geen-akkoord', 'dus zonder nieuw vinkje niet meedoen');
 select is(public.quiz_meedoen(pg_temp.w(1), true) -> 'mij' -> 'akkoord', 'true', 'met een nieuw vinkje wel');
+select is(public.quiz_afmelden(pg_temp.w(1)) -> 'quiz' -> 'meedoen', 'false', 'pien meldt zich weer af');
+reset role;
+create or replace function intern.quiz_regels() returns int language sql immutable set search_path = '' as $$ select 2 $$;   -- er komen echt nieuwe spelregels
+set local role authenticated;
+select throws_ok($$ select public.quiz_meedoen(pg_temp.w(1), true) $$, 'P0001', 'oude-app', 'een app met de vorige spelregels: daarmee kan niemand akkoord gaan');
+select throws_ok($$ select public.quiz_meedoen(pg_temp.w(1), false, 1) $$, 'P0001', 'oude-app', 'ook zonder vinkje hoor je dat eerst');
+select is(public.quiz_meedoen(pg_temp.w(1), true, 2) -> 'mij' -> 'akkoord', 'true', 'met de nieuwe app en een nieuw vinkje wel');
+reset role;
+select is((select regels from intern.quiz_akkoord where user_id = pg_temp.nr(3)), 2, 'en dan staat er dat ze de nieuwe regels kent');
+create or replace function intern.quiz_regels() returns int language sql immutable set search_path = '' as $$ select 1 $$;
+set local role authenticated;
 
 -- ---------- wie won, slaat alleen de week erna over ----------
 reset role;

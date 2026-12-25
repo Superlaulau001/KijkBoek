@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const zetAccount = id => (id ? mem.set('kb-account', JSON.stringify({ id })) : mem.delete('kb-account'));
 zetAccount('acc-a');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
-const E = await import('../src/features/quiz/echt.js');
+const E = await import('../src/features/quiz/echt.js'), { REGELS } = await import('../src/features/quiz/klok.js');
 
 const NU = Date.parse('2027-01-10T12:05:00Z'), iso = ms => new Date(ms).toISOString(), VOOR = 7000;   // de server loopt 7 seconden voor
 let fout = null, roep = [], n = 0, wacht = null, extra = {};
@@ -52,10 +52,11 @@ test('een fout: nog eens, steeds iets later; wat er al stond blijft staan', asyn
 test('meedoen: de server geeft meteen de nieuwe stand; is hij vol, dan halen we op hoe het nu zit', async () => {
   E.kijk(); await stil(); extra = { meedoen: true, bezet: 11 }; assert.equal((await E.doeMee('q0', true)).ok, true); assert.deepEqual([E.stand().quiz.meedoen, E.stand().quiz.bezet], [true, 11]);
   roep = []; fout = 'vol'; assert.equal((await E.doeMee('q0', true)).fout, 'vol'); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand']);
+  assert.deepEqual(roep[0][1], { quiz: 'q0', akkoord: true, versie: REGELS }, 'de server weet welke spelregels deze app liet zien');
 });
 test('zegt de server nee, om welke reden ook, dan klopt de pagina daarna meteen weer', async () => {
   const map = 'supabase/migrations/', sql = readdirSync(map).filter(f => f.endsWith('.sql')).sort().map(f => readFileSync(map + f, 'utf8')).join('\n');
-  const redenen = [...new Set([...sql.slice(sql.lastIndexOf('function intern.quiz_meedoen(')).split('end $$;')[0].matchAll(/raise exception '([a-z-]+)'/g)].map(m => m[1]))].filter(r => !['geen-akkoord', 'te-veel-vandaag'].includes(r)); assert.ok(redenen.length > 8, redenen);
+  const redenen = [...new Set([...sql.slice(sql.lastIndexOf('function intern.quiz_meedoen(')).split('end $$;')[0].matchAll(/raise exception '([a-z-]+)'/g)].map(m => m[1]))].filter(r => !['geen-akkoord', 'oude-app', 'te-veel-vandaag'].includes(r)); assert.ok(redenen.length > 8, redenen);
   for (const reden of redenen) { fout = null; E.vergeet(); E.kijk(); await stil(); roep = []; fout = reden; assert.equal((await E.doeMee('q0', true)).fout, reden); await stil(); assert.deepEqual(roep.map(x => x[0]), ['quiz_meedoen', 'quiz_stand'], reden) }
 });
 test('meedoen op de tel dat de groep opengaat: loopt onze klok iets voor, dan proberen we het nog eens; daarna niet meer', async () => {

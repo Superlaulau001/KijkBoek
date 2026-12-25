@@ -5,6 +5,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { zodraLos } from '../../core/vinger.js';
 import { store } from '../../core/store/index.js';
 import * as Q from '../../core/gedeeld/quiz.js';
+import { REGELS } from './klok.js';
 import { isOud, totKijk } from './ritme.js';
 
 export const voorbeeld = false;
@@ -93,7 +94,7 @@ function netOpen(quiz) {
 export const doeMee = (quiz, akkoord) => doe(async () => {
   const s = geheugen().stand; if (!((s?.mij.gezien ?? 0) >= (s?.filmsNodig ?? 1))) await store.syncNu();
   for (let keer = 1; ; keer++) {
-    const r = await Q.doeMee(quiz, akkoord), hapert = ['server', 'onbekend'].includes(r.fout) && keer < 3;
+    const r = await Q.doeMee(quiz, akkoord, REGELS), hapert = ['server', 'onbekend'].includes(r.fout) && keer < 3;
     if (!hapert && (r.fout !== 'dicht' || keer > 4 || !netOpen(quiz))) return r;
     await wacht(500);
   }

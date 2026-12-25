@@ -114,7 +114,7 @@
     "gelukt": "You're in",
     "fout": {
       "vol": "The group just filled up.",
-      "dicht": "You can't sign up right now.",
+      "dicht": "You can't sign up right now.", "oude-app": "The rules have changed. Update {app} to join.",
       "te-veel-vandaag": "That was too often today.",
       "offline": "You're offline.",
       "kanNiet": "You can't join right now.",

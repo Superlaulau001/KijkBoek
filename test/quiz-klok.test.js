@@ -46,6 +46,12 @@ test('de database gebruikt dezelfde maten als de app', () => {
   const maat = naam => { const alle = [...sql.matchAll(new RegExp(`function intern\\.${naam}\\(\\)[^$]*\\$\\$ select (\\d+) \\$\\$`, 'g'))]; return Number(alle.at(-1)?.[1]) };   // de laatste migratie telt
   assert.deepEqual([maat('quiz_aantal'), maat('quiz_stap') * 1000, maat('quiz_tijd') * 1000, maat('quiz_marge') * 1000, maat('quiz_regels')], [VRAGEN, STAP, TIJD, MARGE, REGELS]);
 });
+test('andere maten horen bij een nieuwe versie van de spelregels', () => {
+  // Verander je een maat, zet REGELS dan ook één hoger en zet de nieuwe maten hieronder erbij. Wie de app nog niet bijwerkte kan zich dan niet opgeven, en speelt
+  // dus nooit met de oude maten mee: hij zou de meeste vragen missen.
+  const MATEN = { 1: [15, 15_000, 10_000, 1_000] };
+  assert.deepEqual([VRAGEN, STAP, TIJD, MARGE], MATEN[REGELS]);
+});
 
 test('de klok van de server: de meting met de kortste reis telt', () => {
   let ik = 1000; const k = maakServerklok(() => ik);

@@ -53,7 +53,7 @@ test("'Doe mee' in het venster doet altijd iets, ook als er intussen iets verand
   }
 });
 test('wat de server zegt als je je opgeeft: bij vol gaat het venster dicht, zonder internet blijft het staan', async () => {
-  for (const [fout, waar, melding] of [['vol', 'quiz', 'De groep is net vol.'], ['gewonnen', 'quiz', 'Meedoen kan nu niet.'], ['offline', 'quizMee', 'Je hebt geen internet.'], ['server', 'quizMee', 'Dat lukte niet. Probeer het nog eens.']]) {
+  for (const [fout, waar, melding] of [['vol', 'quiz', 'De groep is net vol.'], ['gewonnen', 'quiz', 'Meedoen kan nu niet.'], ['oude-app', 'quiz', 'De spelregels zijn veranderd. Werk Fillem bij om mee te doen.'], ['offline', 'quizMee', 'Je hebt geen internet.'], ['server', 'quizMee', 'Dat lukte niet. Probeer het nog eens.']]) {
     const zie = await venster(() => ({ fout })); await doe('quizMeeJa'); assert.deepEqual([topS().k, tekstVan('#toast'), zie.keren, !!topS().bezig], [waar, melding, 1, false], fout);
   }
 });
