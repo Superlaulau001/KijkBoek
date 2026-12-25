@@ -43,7 +43,7 @@ try {
 
   // ---- het bericht ----
   await A.ev(`__kb.navigate('tab',{id:'sociaal'});await w(300);click('[data-soc="chat"]')`); await wacht('het gesprek in de lijst', `document.querySelector('.vrij')`);
-  klopt('in de lijst', await A.ev(`return $('.vrij .vrl').textContent.trim()`), 'Gefeliciteerd, je hebt gewonnen!1 ongelezen1'.replace('1 ongelezen1', await A.ev(`return $('.vrij .vteller')?.textContent||''`)));
+  klopt('in de lijst', await A.ev(`return $('.vrij .vrl').textContent.trim()`), 'Je hebt gewonnen!1 ongelezen1'.replace('1 ongelezen1', await A.ev(`return $('.vrij .vteller')?.textContent||''`)));
   await tik('.vrij'); await wacht('het kaartje', `document.querySelector('#ch-berichten [data-qp-vul]')`); await plaat('1-gesprek'); klopt('de strook', (await A.ev(strook)).startsWith('Vul in | Kan tot en met '), true);
 
   // ---- invullen, met een tik op het grote plusje ----

@@ -61,7 +61,7 @@ function winst(b, gesprek) {
 }
 function kaartjes(b, gesprek) {
   houdBij(gesprek); const tekst = b.tekst && b.tekst !== STANDAARD ? esc(b.tekst) : tp('kaartjes'), weg = kaartStand(gesprek).stand === 'weg';
-  const onder = weg ? strook(tp('laadfout.weg')) : strook(tp('bekijk'), { attr: `data-qp-bekijk="${esc(gesprek)}"` });
+  const onder = weg ? strook(tp('laadfout.weg')) : strook(tp('bekijk'), { attr: `data-qp-bekijk="${esc(gesprek)}"`, uitleg: tp('bewaarOok') });
   return bel(tekst) + (isNieuwste(b, gesprek) ? `<div class="qpk qpaf${weg ? ' qpuit' : ''}">${lijn}${onder}</div>` : '');
 }
 /** De top 5 staat op de quizpagina, dus zonder quiz is er geen knop. */
