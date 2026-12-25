@@ -1,41 +1,49 @@
 // Schermen van de Letterboxd-import: het blok in Instellingen, het begin (vanaf de quizpagina) en het voortgang/klaar-sheet.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME } from '../../app.config.js';
+import { $ } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from './goud.js';
 
-/** Wat je voor het importeren krijgt (docs/plan-quiz.md: dat moet je zien voordat je begint). Heb je de stoel al, dan staat er niets. */
-const beloof = () => t('import.goud', { n: GOUD_MIN }), eerder = g => (g === 'eerder' ? ' ' + t('import.goudEerder') : '');
-const goudRegel = g => (g ? `<p class="small"><b class="goudzin">${beloof()}</b>${eerder(g)}</p>` : '');
+/** Wat je voor het importeren krijgt: dat moet je zien voordat je begint (docs/plan-quiz.md). En of een oud bestand ook telt. Heb je de stoel al: niets. */
+const goudRegel = g => (g ? `<p class="small"><b class="goudzin">${t('import.goud', { n: GOUD_MIN })}</b>${g === 'eerder' ? ' ' + t('import.goudEerder') : ''}</p>` : '');
+/** Eerst wat je moet doen, dan wat er met je films gebeurt. */
+const uitleg = (stijl = '') => `<p class="small"${stijl}>${t('import.uitleg')}</p><p class="small">${t('import.erin', { app: APP_NAME })}</p>`;
 const goudVak = tekst => `<div class="goudvak">${goudenStoel()}<p>${tekst}</p></div>`;
 
 export const lbDeel = () => `${sectieKop(t('import.kop'))}
-  <p class="small" style="margin-top:0">${t('import.uitleg', { app: APP_NAME })}</p>
+  ${uitleg(' style="margin-top:0"')}
   ${goudRegel(goudVooraf())}
   <div class="acts"><button class="btn" data-act="lbimport">${t('import.knop')}</button></div>`;
 
-/** Het begin, als klein venster over de pagina waar je vandaan komt. De stoel staat er net zo als straks bij 'Import klaar'. */
-export function drawLbStart() {
-  const g = goudVooraf();
-  openSheet(`<h3 class="mq">${t('import.kop')}</h3>${g ? goudVak(beloof()) : ''}
-  <p class="small">${t('import.uitleg', { app: APP_NAME })}${eerder(g)}</p>
+/** Het begin, als klein venster over de quizpagina. De stoel en wat je ervoor moet doen staan daar al, vlak naast de knop: hier dus alleen nog of een oud bestand
+ *  ook telt. fout: je vorige bestand werd niets (een sleutel uit nl.json). Dan staat hier waarom, met de knop voor een ander bestand. */
+export function drawLbStart({ fout } = {}) {
+  const g = !fout && goudVooraf();
+  openSheet(`<h3 class="mq">${t('import.kop')}</h3>${fout ? `<p class="poort-fout" role="alert">${t('import.' + fout)}</p>` : ''}
+  ${g === 'eerder' ? goudRegel(g) : ''}
+  ${uitleg()}
   <div class="acts"><button class="btn pri" data-act="lbimport">${t('import.knop')}</button></div>`);
 }
 
-export const voortgang = (done, total) => total ? t('import.koppelen', { done, total }) : t('import.lezen');
+/** De regel met de voortgang. Hij staat niet in de html hieronder: die blijft zo de hele import gelijk, en wordt dus niet steeds opnieuw neergezet. */
+export const zetStap = ({ done, total, wacht }) => {
+  const e = $('#lbprog'); if (e) e.textContent = wacht ? t('import.wachten') : total ? t('import.koppelen', { done, total }) : t('import.lezen');
+};
 
-/** desc.st = {done, total, res, pauze, imp} (gedeeld met actions.js) */
-export function drawLB(desc) {
-  const { done, total, res: r, pauze, imp } = desc.st;
+/** desc.st = {done, total, res, pauze, imp, wacht, fout} (gedeeld met actions.js) */
+export function drawLB({ st }) {
+  const { total, res: r, pauze, imp } = st;
+  if (st.fout) return drawLbStart(st);
   if (pauze && imp) {
     openSheet(`<h3 class="mq">${t('import.pauzeTitel')}</h3>
     <p class="small">${t('import.pauze')}${imp.klaar ? ' ' + t('import.pauzeKlaar', { n: imp.klaar, total }) : ''}</p>
     <div class="acts"><button class="btn" data-act="close">${t('import.sluiten')}</button><button class="btn pri" data-act="lbverder">${t('import.verder')}</button></div>`);
     return;
   }
-  if (!r) { openSheet(`<h3 class="mq">${t('import.titel')}</h3><div class="sub" id="lbprog">${voortgang(done, total)}</div><p class="small">${t('import.openLaten')}</p>`); return }
+  if (!r) { openSheet(`<h3 class="mq">${t('import.kop')}</h3><div class="sub" id="lbprog"></div><p class="small">${t('import.openLaten')}</p>`); zetStap(st); return }
   const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
   openSheet(`<h3 class="mq">${t('import.klaarTitel')}</h3><div class="sub">${t('import.klaarSub', { app: APP_NAME })}</div>
   ${r.goud === 'gelukt' ? goudVak(t('import.goudGelukt')) : ''}
