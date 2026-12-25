@@ -39,7 +39,7 @@ function waar(zoek, p) {
 }
 
 export async function maakBase(map) {
-  const db = await nieuweDb(map), bakken = new Map(), fouten = [], log = [];
+  const db = await nieuweDb(map), bakken = new Map(), fouten = [], log = [], stuk = new Set();
   const functies = new Map((await db.query(`select p.proname as naam, p.proargnames as namen, p.proretset as meer, p.prorettype = 'void'::regtype as niets,
       (select array_agg(format_type(t.oid, null) order by t.nr) from unnest(p.proargtypes) with ordinality as t (oid, nr)) as soorten
     from pg_proc p where p.pronamespace = 'public'::regnamespace`)).rows.map(f => [f.naam, f]));
@@ -99,6 +99,8 @@ export async function maakBase(map) {
 
   return {
     db, als, fouten, log, bakken,
+    /** Verzoeken waarop de server een fout geeft in plaats van een antwoord, zolang ze erin staan: 'rpc/quiz_stand'. */
+    stuk,
     /** Een functie aanroepen als iemand, buiten de browser om (bijvoorbeeld voor meespelers die niemand ziet). duur: een lijst waar [functie, ms in de database] bij komt. */
     roep: (wie, wat, args = {}, duur = []) => als(wie, async tx => { const van = performance.now(), uit = await roep(tx, wat, args); duur.push([wat, performance.now() - van]); return uit }),
     /** Een account erbij, met een profiel en zoveel geziene films. */
@@ -116,9 +118,10 @@ export async function maakBase(map) {
     async vlaggen(rijen) { for (const v of rijen) await db.query('insert into public.app_vlaggen (naam, aan, waarde) values ($1, $2, $3) on conflict (naam) do update set aan = excluded.aan, waarde = excluded.waarde', [v.naam, v.aan, v.waarde ?? null]) },
     /** Eén verzoek van de app → [status, gegevens], zoals antwoordVan in tabbladen-chrome.mjs. wie = de gebruiker uit het token, of null. */
     async antwoord(wie, req) {
-      const u = new URL(req.url), pad = u.pathname, begin = performance.now(), body = () => (req.postData ? JSON.parse(req.postData) : {}); let uit;
+      const u = new URL(req.url), pad = u.pathname, kort = pad.replace(/^\/(rest|storage)\/v1\//, ''), begin = performance.now(), body = () => (req.postData ? JSON.parse(req.postData) : {}); let uit;
       try {
-        uit = await als(wie, async tx => {
+        if (stuk.has(kort)) uit = [500, { code: 'XX000', message: 'stuk' }];
+        else uit = await als(wie, async tx => {
           if (pad.startsWith('/storage/')) return bak(tx, wie, req, pad);
           const [, , , een, twee] = pad.split('/');
           const wat = een === 'rpc' ? await roep(tx, twee, body()) : await tabel(tx, req.method, een, u.searchParams, body());
@@ -129,7 +132,7 @@ export async function maakBase(map) {
         uit = [status, { code: e.code || 'XX000', message: e.message, details: e.detail ?? null, hint: e.hint ?? null }];
         if (e.code !== 'P0001') fouten.push(`${req.method} ${pad}: ${e.code || ''} ${e.message}`);   // P0001: een gewoon 'dat mag niet' van onze eigen functies
       }
-      log.push({ wie, pad: pad.replace(/^\/(rest|storage)\/v1\//, ''), status: uit[0], fout: uit[0] < 400 ? '' : uit[1].message, ms: performance.now() - begin });
+      log.push({ wie, pad: kort, status: uit[0], fout: uit[0] < 400 ? '' : uit[1].message, ms: performance.now() - begin });
       return uit;
     },
     sluit: () => db.close()

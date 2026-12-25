@@ -187,3 +187,16 @@ test('gesloten, en de server zegt nee, of de quiz ging niet door: dan houdt hij 
   const o = opstelling({ stuk: { antwoord: 'offline' } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(100); o.spel.stopOm('afgezegd'); const n = o.log.length; await o.door(5000); assert.equal(o.log.length, n);
   const p = opstelling({ stuk: { antwoord: 'offline' } }); p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(100); p.spel.kijk({ startOp: Date.now() + 60_000, aantal: 3 }); const m = p.log.length; await p.door(5000); assert.equal(p.log.length, m, 'verzet: dan bestaat die vraag niet meer');
 });
+test('een antwoord dat pas in de volgende vraag binnenkomt raakt die vraag niet', async () => {
+  const o = opstelling(); onderweg(o, (soort, nr) => (nr === 1 ? 15_500 : 3000)); o.spel.begin(); await o.door(16_700); assert.deepEqual([o.s.nr, o.s.deel, o.s.vraag], [2, 'vraag', null], 'vraag 1 staat niet onder vraag 2');
+  await o.door(2500); assert.equal(o.s.vraag, 'Vraag 2');
+  const p = opstelling(); onderweg(p, (soort, nr) => (soort === 'antwoord' && nr === 1 ? 16_000 : 100)); p.spel.begin(); await p.door(3000); assert.equal(p.spel.kies(1), true);
+  await p.door(16_500); assert.deepEqual([p.s.nr, p.s.vraag, p.s.keuze, p.s.vast], [2, 'Vraag 2', null, false], 'je keuze van vraag 1 staat niet bij vraag 2');
+});
+test('verzet: wat nog onderweg was uit de vorige ronde komt niet in beeld, en telt ook niet mee', async () => {
+  const o = opstelling(); let ms = 6000; onderweg(o, () => ms); o.spel.begin(); await o.door(1200); o.spel.kijk({ startOp: Date.now() + 2000, aantal: 3 }); ms = 12_000;
+  await o.door(6000); assert.deepEqual([o.s.nr, o.s.deel, o.s.vraag], [1, 'vraag', null], 'de vraag van de vorige ronde');
+  // later binnen, en hij wordt verzet terwijl je punten tot nu toe nog onderweg zijn
+  const p = opstelling(); await p.door(2000); await p.echt.antwoord(1, { keuze: 1 }); await p.door(16_000); onderweg(p, soort => (soort === 'uitkomst' ? 2000 : 100)); p.spel.begin();
+  await p.door(300); p.spel.kijk({ startOp: Date.now() + 5000, aantal: 3 }); await p.door(3000); assert.deepEqual([p.s.deel, p.s.totaal, p.s.aantalGoed], ['voor', 0, 0], 'de punten van de vorige ronde');
+});

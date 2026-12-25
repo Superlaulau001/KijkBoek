@@ -39,7 +39,7 @@ const OPTELLEN = 600, EVEN = 300;
  * Wat er nu openstaat, of null: {el, quiz, spel, oefenen (telt het niet mee: wat 'Nog een keer' doet), terug (de knop waar je vandaan komt), klok, films (de
  * beelden die al in de laag staan)}, en verder: sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging), beeld (de film bij deze uitkomst),
  * doek (wat er op het doek staat), gordijn (zijn doel), verschil (de klok van het toestel, zie tel), totaal, gestopt (dat hoorden we al, en de stand is
- * opgehaald), en wat je al voelde: gevoeld, geweten, tikte.
+ * opgehaald), dicht (waarom je volgens de laatste stand niet verder kon, zie stopBij), en wat je al voelde: gevoeld, geweten, tikte.
  */
 let los = null;
 
@@ -89,7 +89,7 @@ const ruimOp = () => { if (los?.sluitVraag && maaktNietUit(los.spel.s)) zetVlak(
 const elders = () => !isNative() && isVerborgen() && isVoorgrond();
 function teken() {
   if (!los) return;
-  const { el, spel, oefenen, quiz } = los, s = spel.s, opAntwoord = el.querySelector('.qspeelvak').contains(document.activeElement);
+  const { el, spel, oefenen, quiz } = los, s = spel.s, stond = [['vraag', '.qspeelvak'], ['zaal', '.qzaalvak']].find(([, vak]) => el.querySelector(vak).contains(document.activeElement))?.[0];
   if (los.sluitVraag && maaktNietUit(s)) zodraLos(ruimOp);
   // het beeld van de film kiezen we één keer, als de uitkomst er is: komt het later binnen, dan wisselt het deze vraag niet meer
   if (!s.uitkomst) los.beeld = null; else los.beeld ??= beeldVoorDoek(s.uitkomst.filmId);
@@ -98,7 +98,7 @@ function teken() {
     quiz, oefenen, week: oefenen ? null : weekVan(st, nu), komt: !oefenen && puntenKomen(st, quiz), nu, blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'),
     elders: elders(), beeld: los.beeld || '', sluitVraag: los.sluitVraag
   });
-  if (opAntwoord && el.dataset.vak === 'zaal') el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
+  if (stond && (stond !== el.dataset.vak || !el.contains(document.activeElement))) el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
   telOp(s); tel(); voel(s);
   if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand(s.stop === 'uitgesloten') }   // dan wil je meteen weten waarom
 }
@@ -183,8 +183,14 @@ const stopBij = q => (q.uitgesloten ? 'uitgesloten' : q.afgezegd ? (q.afgezegd =
 function bijStand() {
   if (!los || los.oefenen) return;
   const st = bron().stand(), q = st.stand === 'ok' && weekVan(st, bron().nu()); if (!q || q.id !== los.quiz.id) return;
-  const eerder = los.quiz, { spel } = los, stop = stopBij(q); los.quiz = q; vulBeelden();
-  if (spel.s.stop) { if (stop) spel.s.stop = stop; return zodraLos(teken) }   // dat wisten we al, en nu ook waarom
+  const { spel, quiz: eerder, dicht } = los, stop = stopBij(q); los.quiz = q; los.dicht = stop; vulBeelden();
+  if (spel.s.stop) {
+    if (stop) spel.s.stop = stop;   // dat wisten we al, en nu ook waarom
+    // Hij gaat toch door, of je mag weer meedoen: dan ook hier. Alleen als de stand zelf eerder zei dat het niet kon. Hoorde het spel het eerder dan de stand, dan is
+    // dit misschien nog de oude, en ging het steeds open en weer dicht.
+    else if (dicht && q.meedoen) { spel.s.stop = null; los.gestopt = false; los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin() }
+    return zodraLos(teken);
+  }
   if (stop) { los.gestopt = true; return spel.stopOm(stop) }
   if (q.startOp !== eerder.startOp) { los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin(); return teken() }   // begin: ook wie al klaar was, doet weer mee
   if (spel.s.deel === 'voor' || spel.s.deel === 'na') zodraLos(teken);   // wie er naast je zit, of je punten zoals de server ze telde

@@ -23,9 +23,11 @@ export async function getUser() {
   return a ? { id: a.id, email: a.email, lokaal: false } : LOKAAL;
 }
 
-/** De Supabase-functies (inloggen, registreren, codes). Alleen met flags.accounts. */
+let geladen = null;
+/** De Supabase-functies (inloggen, registreren, codes). Alleen met flags.accounts. We onthouden dat hij er is: ververs je de pagina, dan maakt de browser alleen nog af
+ *  wat al klaarstaat. Een nieuwe import() komt dan niet meer terug, en wat je bij het weggaan nog stuurt (BIJ_WEGGAAN in supabase.js) ging nooit de deur uit. */
 export function supabase() {
   if (!flags.accounts) return Promise.reject(new Error('Accounts staan uit (flags.accounts).'));
-  return import('./supabase.js');
+  return geladen ||= import('./supabase.js').catch(e => { geladen = null; throw e });
 }
 // Account verwijderen: core/sessie.js (verwijderAccount) → Edge Function account-verwijderen.

@@ -1,7 +1,8 @@
 // De klok van de filmquiz: rekenwerk zonder scherm en zonder server. Alles hangt aan de tijden van een week (docs/ontwerp/quiz/techniek.md); wat je
 // ziet volgt daaruit, dus niemand hoeft ergens op tijd iets aan of uit te zetten.
 // De vaste maten staan ook in de database (migratie 38); test/quiz-klok.test.js bewaakt dat ze gelijk zijn. Verander je er een, dan gaat REGELS ook omhoog. Wie de
-// app nog niet bijwerkte kan zich dan niet opgeven ('oude-app'), en speelt dus nooit met oude maten mee. De volgorde: docs/quiz-live.md, 'Als er iets misgaat'.
+// app nog niet bijwerkte kan zich daarna niet meer opgeven ('oude-app'). Wie dat al deed, speelt nog wel met de oude maten: wanneer het dus mag, en in welke
+// volgorde, staat in docs/quiz-live.md, 'Als er iets misgaat'.
 /** Zoveel vragen, elke STAP ms een nieuwe. Je hebt TIJD ms om te antwoorden; de server rekent nog MARGE ms voor het internet. */
 export const VRAGEN = 15, STAP = 15_000, TIJD = 10_000, MARGE = 1_000;
 /** De versie van de spelregels. Veranderen die echt, dan gaat dit getal omhoog (ook in de database) en vraagt de app iedereen opnieuw om akkoord. */

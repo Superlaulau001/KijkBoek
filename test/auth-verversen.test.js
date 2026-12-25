@@ -74,4 +74,6 @@ test('een nieuwe toegangscode is nooit die van een ander account, en er is er ge
 test('wat pas weggaat als je de app verlaat (tot waar je las, en dat je wegging bij een quizvraag) komt ook aan als je het tabblad sluit', async () => {
   const { c } = begin(); for (const f of ['gelezen', 'quiz_antwoord', 'berichten', 'quiz_vraag']) await c.rpc(f, {});
   assert.deepEqual(n.verzoeken.map(v => [v.wat, v.blijf]), [['gelezen', true], ['quiz_antwoord', true], ['berichten', false], ['quiz_vraag', false]]);
+  // de app haalt deze functies op met een import(). Bij het verversen komt een nieuwe niet meer terug, dus die van de eerste keer telt (core/auth/index.js)
+  const { supabase } = await import('../src/core/auth/index.js'); assert.equal(supabase(), supabase()); assert.equal((await supabase()).geefClient, sb.geefClient);
 });

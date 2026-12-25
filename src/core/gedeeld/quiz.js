@@ -33,7 +33,7 @@ export function naarStand(r) {
   };
 }
 
-const metStand = r => { if (!r) throw new Error('Geen antwoord van de quiz'); return { ok: true, stand: naarStand(r) } };
+const metStand = r => { if (!r?.nu) throw new Error('Geen antwoord van de quiz'); return { ok: true, stand: naarStand(r) } };   // zonder tijd leek de stand steeds oud, en bleven we ophalen
 // bron: zie rpc.js; alleen de drukteproef geeft hem mee (tools/rooktest/quizdruk.mjs: 250 spelers met elk een eigen account).
 /** Hoe het ervoor staat, voor jou. → {ok, stand} */
 export const haalStand = bron => veilig(async c => metStand(of(await c.rpc('quiz_stand'))), bron);

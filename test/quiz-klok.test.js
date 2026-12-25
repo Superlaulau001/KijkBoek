@@ -47,8 +47,8 @@ test('de database gebruikt dezelfde maten als de app', () => {
   assert.deepEqual([maat('quiz_aantal'), maat('quiz_stap') * 1000, maat('quiz_tijd') * 1000, maat('quiz_marge') * 1000, maat('quiz_regels')], [VRAGEN, STAP, TIJD, MARGE, REGELS]);
 });
 test('andere maten horen bij een nieuwe versie van de spelregels', () => {
-  // Verander je een maat, zet REGELS dan ook één hoger en zet de nieuwe maten hieronder erbij. Wie de app nog niet bijwerkte kan zich dan niet opgeven, en speelt
-  // dus nooit met de oude maten mee: hij zou de meeste vragen missen.
+  // Verander je een maat, zet REGELS dan ook één hoger en zet de nieuwe maten hieronder erbij. Wie de app nog niet bijwerkte kan zich dan niet opgeven, want met de
+  // oude maten mist hij de meeste vragen. Wie zich al opgaf houdt dat niet tegen: daarom doe je dit alleen als er niemand meedoet (docs/quiz-live.md).
   const MATEN = { 1: [15, 15_000, 10_000, 1_000] };
   assert.deepEqual([VRAGEN, STAP, TIJD, MARGE], MATEN[REGELS]);
 });
@@ -62,8 +62,8 @@ test('de klok van de server: de meting met de kortste reis telt', () => {
   assert.equal(k.nu(), 6980);
   ik = 3000; k.meet(7700, 2400);          // 600 ms onderweg: minder goed, telt niet
   assert.equal(k.nu(), 7980);
-  ik = 4000 + 10 * 60_000; k.meet(ik + 5100, ik - 200); assert.equal(k.nu(), ik + 5200, 'na tien minuten telt ook een die iets langer onderweg was');
-  k.meet(NaN, ik); assert.equal(k.nu(), ik + 5200, 'een rare tijd telt niet');
+  ik = 4000 + 10 * 60_000; k.meet(ik + 4960, ik - 200); assert.equal(k.nu(), ik + 5060, 'na tien minuten telt ook een die iets langer onderweg was');
+  k.meet(NaN, ik); assert.equal(k.nu(), ik + 5060, 'een rare tijd telt niet');
 });
 test('een goede meting wordt maar langzaam minder waard: een trage bederft hem niet, ook niet als hij al een tijd oud is', () => {
   let ik = 1040; const k = maakServerklok(() => ik), verschil = () => k.nu() - ik; k.meet(6020, 1000); assert.equal(verschil(), 5000, '40 ms onderweg');
@@ -73,5 +73,6 @@ test('een goede meting wordt maar langzaam minder waard: een trage bederft hem n
 });
 test('de klok van de telefoon is verzet: dan telt de nieuwe meting, ook als die langer onderweg was', () => {
   let ik = 1000; const k = maakServerklok(() => ik);
-  k.meet(5000, 980); ik = 3_601_300; k.meet(5300, 3_601_000); assert.equal(Math.round(k.nu()), 5450);
+  k.meet(5000, 980); ik = 1300; k.meet(6300, 900); assert.equal(Math.round(k.nu()), 6500, 'ook als de oude meting nog vers is');
+  ik = 3_601_300; k.meet(5300, 3_601_000); assert.equal(Math.round(k.nu()), 5450);
 });

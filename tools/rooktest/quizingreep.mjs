@@ -2,7 +2,7 @@
 // En als er iets anders tussenkomt: de klok van het toestel verspringt, het internet valt weg, of je gaat zelf weg.
 // Een telefoon in een echte browser, met echte tikken, tegen de echte database op deze Mac (echtebase.mjs: alle migraties, rechten en regels).
 // Wat er moet gebeuren: je leest wat er aan de hand is, je komt met één tik weg, en begint de quiz opnieuw, dan speel je gewoon weer mee.
-// node tools/rooktest/quizingreep.mjs <url van een dev-server> <map met pglite, zie tools/db-lokaal.mjs> [--alleen=verzet] [--foto=<map>]      Duurt driekwart minuut. Exit 1 als er iets niet klopt.
+// node tools/rooktest/quizingreep.mjs <url van een dev-server> <map met pglite, zie tools/db-lokaal.mjs> [--alleen=verzet] [--foto=<map>]      Duurt een minuut. Exit 1 als er iets niet klopt.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { startChrome, LAURA, sleep } from './tabbladen-chrome.mjs';
@@ -80,6 +80,20 @@ try {
       await binnen(1.5); await vraagEr(); await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); const n = base.log.length; await tik('.qantw:nth-child(1)'); await wacht('uitgesloten: de laag zegt het', deel('stop')); await sleep(1200);
       klopt('uitgesloten: en waarom', [await zin(), await A.ev(`return document.querySelector('.qreden')?.textContent??null`)], ['Je doet niet meer mee aan deze quiz.', REDEN]); klopt('uitgesloten: de stand is één keer opgehaald', base.log.slice(n).filter(l => l.pad === 'rpc/quiz_stand').length, 1);
       await plaat('uitgesloten'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('uitgesloten: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+    },
+    /** Vergissing van de beheerder: hij gaat toch door, of iemand mag weer meedoen. Wie nog binnen zit, doet dan vanzelf weer mee. */
+    async terug() {
+      const binnenSpel = () => A.ev(`return document.querySelector('.qspel').contains(document.activeElement)`);
+      await binnen(12); await beheer('quiz_zeg_af'); await ververs(); await wacht('terug: afgezegd', deel('stop')); await A.ev(`document.querySelector('.qspel [data-act="quizSluit"].btn').focus()`); await beheer('quiz_zeg_af', { af: false }); await ververs();
+      await wacht('toch door: je wacht weer op de start', deel('voor')); klopt('toch door: de knop waar je op stond is weg, en je staat nog in het spel', await binnenSpel(), true); await zet(1.5); await ververs(); await vraagEr(); klopt('en vraag 1 komt gewoon', await A.ev(`return document.querySelector('.qspel .qvraag').textContent`), VRAGEN[0].vraag);
+      await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); await ververs(); await wacht('terug: uitgesloten', deel('stop')); await beheer('quiz_sluit_uit', { naam: 'laura' }); await ververs(); await wacht('weer terug: de vraag staat er nog', `${deel('vraag')}&&document.querySelector('.qspel .qvraag h2')`); await sleep(500); await tik('.qantw:nth-child(2)'); await sleep(500);
+      klopt('weer terug: je antwoord komt aan', (await antwoord()).map(r => r.weg), [false]); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('terug: verzet naar later', deel('stop')); await zet(600); await ververs(); await wacht('verzet, en de zaal gaat weer open: je zit er al', deel('voor')); await A.ev(`click('.qsluit')`); await sleep(200);
+    },
+    /** Het spel hoort van de server dat je niet meer meedoet, maar de stand ophalen lukt niet. Dan blijft het dicht, en vraagt het niet steeds opnieuw. */
+    async standStuk() {
+      await binnen(1.5); await vraagEr(); await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); base.stuk.add('rpc/quiz_stand'); await tik('.qantw:nth-child(1)'); await wacht('de stand lukt niet: de laag zegt dat je niet meer meedoet', deel('stop')); const n = base.log.length; await sleep(4000);
+      const na = base.log.slice(n).filter(l => l.pad.startsWith('rpc/quiz_')).map(l => l.pad); klopt('de stand lukt niet: het blijft zo, met hooguit een paar verzoeken', [await A.ev(`return document.querySelector('.qspel').dataset.deel`), na.filter(p => p !== 'rpc/quiz_stand').length, na.length <= 4 || na.length], ['stop', 0, true]);
+      base.stuk.clear(); await A.ev(`click('.qsluit')`); await sleep(200);
     },
     async geschrapt() {
       await binnen(-7.5); await vraagEr(); await A.ev(`[...document.querySelectorAll('.qantw')].find(b=>b.querySelector('span').textContent==='2').click()`); await beheer('quiz_schrap', { nr: 1 }); await wacht('geschrapt: de laag zegt het', `document.querySelector('.qspel').dataset.doek==='geschrapt'`); await sleep(200);

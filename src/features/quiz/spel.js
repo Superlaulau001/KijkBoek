@@ -126,8 +126,8 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
       if (loopt || s.stop) return;
       loopt = true; tik();
       // later binnengekomen: wat je tot nu toe had
-      const nr = s.deel === 'voor' || s.deel === 'na' ? 0 : s.nr - 1;
-      if (nr) bron.uitkomst(nr).then(r => { if (r.ok && loopt && !s.uitkomst && !s.totaal) { telling(r); bij(s) } });
+      const dit = ronde, nr = s.deel === 'voor' || s.deel === 'na' ? 0 : s.nr - 1;
+      if (nr) bron.uitkomst(nr).then(r => { if (r.ok && loopt && dit === ronde && !s.uitkomst && !s.totaal) { telling(r); bij(s) } });
     },
     /** Je antwoord. false = dat telt niet (al gekozen, net te laat, of de vraag staat er pas net). */
     kies(keuze) { if (!kanNog() || bron.nu() - getoond < TE_VROEG) return false; s.keuze = keuze; bij(s); verstuur(s.nr, { keuze }); return true },
