@@ -1,4 +1,5 @@
 -- Een hele week van de filmquiz in twintig minuten, om hem met een paar mensen te proberen. ALLEEN op het testproject; ergens anders weigert hij.
+-- Veranderde er iets aan de quiz in de database? Draai dan eerst tools/rooktest/quiz-snelleweek.mjs: dat speelt dit bestand na op je eigen Mac.
 --   npx supabase db query --remote=ozdkidllkamoddzpiedu --yes -f tools/quiz-snelle-week.sql
 --
 -- Vooraf, in het beheerscherm: de quiz aan, en voor de eerstvolgende week de films en alle 15 vragen. Daarna draai je dit bestand, en dan geldt:
@@ -27,7 +28,7 @@ begin
   end if;
   select * into week from intern.quizzen q where q.open_op > nu and q.afgezegd_op is null order by q.open_op limit 1;
   if not found then raise exception 'Er staat geen week klaar. Open het beheerscherm één keer.'; end if;
-  if not intern.quiz_vragen_klaar(week.id) then raise exception 'Zet eerst alle 15 vragen klaar voor de week van %.', week.maandag; end if;
+  if not intern.quiz_vragen_klaar(week) then raise exception 'Zet eerst alle 15 vragen klaar voor de week van %.', week.maandag; end if;
 
   insert into intern.instellingen as i (sleutel, waarde) values ('quiz_minimum', '2') on conflict (sleutel) do update set waarde = excluded.waarde;
   update intern.quizzen q set open_op = nu, dicht_op = nu + interval '4 minutes', films_op = nu + interval '5 minutes', start_op = nu + interval '8 minutes',
