@@ -1,11 +1,11 @@
 // De quizpagina: bovenaan het doek en jouw stoel, dan hoe het ervoor staat en de knop, en daarna rustig de week en de uitleg. Alleen tekenen: wat er wanneer
 // staat bepaalt pagina.js, en delen.js zorgt dat er niets verspringt als de pagina wordt bijgewerkt.
+import { filmOf } from '../../core/films.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { isNative } from '../../core/platform.js';
 import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
-import { filmOf } from '../../core/films.js';
 import { afficheKnop } from '../film/parts.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from '../import/goud.js';
@@ -64,7 +64,7 @@ function onder({ stand: s, ook }, d) {
 }
 /** Een waarschuwing als je je weer kunt opgeven: in de app een schakelaar, op de website iets voor in je agenda. */
 function herinnering(b) {
-  if (herinner.kan() && herinner.staat()) {
+  if (herinner.kan()) {
     return `<button class="qregel" role="switch" aria-checked="false" data-act="quizHerinner"><span>${tk('knop.herinner')}</span><i class="qschuif"></i></button>`;
   }
   return !isNative() && afspraakVan(b) ? regel(tk('knop.agenda'), 'quizAgenda') : '';

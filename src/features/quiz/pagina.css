@@ -58,7 +58,7 @@
 [aria-checked="true"] > .qschuif { background: var(--kleur-accent); } [aria-checked="true"] > .qschuif::after { background: var(--kleur-op-accent); transform: translateX(18px); }
 
 /* Het venster 'Doe mee': de knop gaat pas aan met het vinkje. Tik je eerder, dan licht het vinkje op */
-.qvink { margin-top: 22px; } .qlees { margin: 14px 0 0 calc(1.625rem + var(--ruimte-3)); }
+.qvink { margin-top: 22px; } .qvink span { text-wrap: balance; } .qlees { margin: 14px 0 0 calc(1.625rem + var(--ruimte-3)); }
 .btn.qmeeja { transition: background var(--duur-normaal), color var(--duur-normaal); } .btn.qmeeja[aria-disabled="true"]:not([aria-busy="true"]) { opacity: 1; background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }
 .qvink.wijs { animation: q-duwtje .36s; } .qvink.wijs input:not(:checked) { border-color: var(--kleur-accent); outline: 2px solid var(--kleur-accent); outline-offset: 3px; }
 @keyframes q-duwtje { 25%, 75% { transform: translateX(5px); } 50% { transform: translateX(-4px); } }

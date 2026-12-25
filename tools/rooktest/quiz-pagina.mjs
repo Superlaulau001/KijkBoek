@@ -4,6 +4,7 @@
 // - je leest onderaan en de stand verandert: wat je las blijft in elk beeldje op zijn plek, en bovenaan blijf je bovenaan
 // - de knop onder je vinger blijft dezelfde knop, op dezelfde plek
 // - de klok telt af zonder dat er verder iets wordt getekend
+// - de schakelaar voor de herinneringen (in de app) schuift, en wordt niet vervangen
 // - doe je mee, dan komt je hoofd één keer omhoog, en met 'Verminder beweging' niet
 // - zonder vinkje wijst de knop naar het vinkje, en het staat er nog als je terugkomt van de spelregels
 // - met een toetsenbord of VoiceOver raak je je plek niet kwijt
@@ -57,6 +58,8 @@ await Promise.all(maten.map(async maat => {
     // ---- de knop onder je vinger ----
     klopt(`'Doe mee' blijft dezelfde knop, op dezelfde plek`, await A.ev(`await __q.open('weinig');const k=$('[data-act="quizDoeMee"]'),y=__q.hoog(k),uit=[];for(const n of [4,5,6,143,144,249]){__q.zet('weinig',{bezet:n});uit.push(k.isConnected&&k===$('[data-act="quizDoeMee"]')&&Math.abs(__q.hoog(k)-y)<=1)}return uit`), Array(6).fill(true));
     klopt(`'Afmelden' ook`, await A.ev(`await __q.open('mee');const k=$('[data-act="quizAfmelden"]'),y=__q.hoog(k),uit=[];for(const n of [145,160,250]){__q.zet('mee',{bezet:n});uit.push(k.isConnected&&Math.abs(__q.hoog(k)-y)<=1)}k.click();await w(100);uit.push(k.isConnected||$('[data-act="quizAfmelden"]').textContent.includes('Ja'),Math.abs(__q.hoog($('[data-act="quizAfmelden"]'))-y)<=1);return uit`), Array(5).fill(true));
+    klopt('de schakelaar in de app schuift onder je vinger', await A.ev(`const {wekker}=await import('/src/core/wekker.js'),web={...wekker};Object.assign(wekker,{kan:()=>true,stand:async()=>'aan',vraag:async()=>'aan',plan:async()=>true,stil(){}});await __q.open('straks');
+      const k=$('[data-act="quizHerinner"]'),y=__q.hoog(k),uit=[k.getAttribute('aria-checked')];for(let i=0;i<2;i++){k.click();await w(150);uit.push(k.isConnected&&Math.abs(__q.hoog(k)-y)<=1&&k.getAttribute('aria-checked'))}Object.assign(wekker,web);return uit`), ['false', 'true', 'false']);
     klopt(`'Volgende moment' in de balk staat de hele week op dezelfde plek`, await A.ev(`await __q.open('mee');globalThis.__quizNep=null;const D=await import('/src/features/quiz/demo/bron.js');D.vergeet();await D.doeMee('demo-0',true);await w(100);const rand=()=>{const r=$('[data-act="quizVerder"]').getBoundingClientRect();return [r.right,r.bottom].map(Math.round)},eerst=rand(),uit=[];
       for(let i=0;i<6;i++){$('[data-act="quizVerder"]').click();await w(120);const r=rand();uit.push(Math.abs(r[0]-eerst[0])<=1&&Math.abs(r[1]-eerst[1])<=1)}return uit`), Array(6).fill(true));
 
