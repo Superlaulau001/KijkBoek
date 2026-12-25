@@ -49,11 +49,12 @@ const moetStaan = w => onbewaard(w) || !!w.weg || w.plekken.some((p, i) => (p ? 
 // ---------- op het toestel ----------
 let klok = 0;
 const opToestel = ({ plekken, basis, weg = null, minder = false }) => ({ plekken, basis, weg, minder });
+const naarToestel = m => (Object.keys(m).length ? cacheSet(SLEUTEL, m) : cacheDel(SLEUTEL));
 function schrijf() {
   clearTimeout(klok); klok = 0; const m = cacheGet(SLEUTEL, {}), jong = Date.now() - BEWAAR;
   for (const k of Object.keys(m)) if (!(m[k].op > jong)) delete m[k];
   for (const w of werk.values()) if (moetStaan(w)) m[w.k] = { ...opToestel(w), op: Date.now() }; else delete m[w.k];
-  if (Object.keys(m).length) cacheSet(SLEUTEL, m); else cacheDel(SLEUTEL);
+  naarToestel(m);
 }
 const straks = () => { klok ||= setTimeout(schrijf, WACHT.toestel) };
 function vanToestel(k) { const m = cacheGet(SLEUTEL, {})[k]; return m?.plekken?.length === VRAGEN ? { k, ...opToestel(m) } : null }
@@ -63,7 +64,7 @@ export function vergeetVragen() { if (klok) schrijf(); for (const w of werk.valu
 store.subscribe(e => {
   if (e.type === 'wis') { vergeetVragen(); cacheDel(SLEUTEL) }
   if (e.type !== 'weg') return;
-  const m = cacheGet(SLEUTEL, {}); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; cacheSet(SLEUTEL, m);
+  const m = cacheGet(SLEUTEL, {}); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; naarToestel(m);
 });
 
 // ---------- naast de server leggen ----------

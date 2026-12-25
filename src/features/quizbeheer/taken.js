@@ -22,6 +22,10 @@ export const isVerzet = q => q.startOp !== tijdstip(plusDagen(q.maandag, 2), '20
 export const alGezien = (q, nu, d) => (d && nu < q.startOp ? d.vragen.filter(v => v.geschrapt).length : 0);
 /** Zoveel vragen staan er echt klaar. */
 export const vragenKlaar = (q, nu, d) => q.vragen - alGezien(q, nu, d);
+/** Hoeveel vragen de spelers al zagen als de quiz loopt of net klaar is: die vallen af als je hem nu verzet. null = dat weten we nog niet. */
+export const valtAf = (q, nu, d) => (nu < q.startOp ? 0 : d ? d.vragen.filter(v => v.gezien).length : null);
+/** Telt er nog een vraag mee als je de quiz nu verzet? Zo niet, dan zegt de server hem meteen weer af als hij binnen een uur begint. */
+const blijftEr = (q, nu, d) => !d || d.vragen.some(v => !v.geschrapt && !(nu >= q.startOp && v.gezien));
 /** Tot wanneer dat er 15 moeten zijn. Zagen de spelers er een paar, dan gaat de quiz met de rest gewoon door, en kunnen er tot de start nieuwe bij. Telt er
  *  geen enkele meer mee, dan zegt de server hem een uur ervoor af, net als wanneer er vragen ontbreken. */
 export const vragenTot = (q, nu, d) => (alGezien(q, nu, d) && vragenKlaar(q, nu, d) ? q.startOp : vragenVoor(q));
@@ -125,13 +129,14 @@ export const inDeWeg = (q, sluitOp, weken, nu) => andere(q, weken).find(x => x.o
 export const botstMet = (q, startOp, weken, nu) => inDeWeg(q, tijdenBij(q, startOp, weken).sluitOp, weken, nu);
 /** De tijden die de server krijgt als de quiz op startOp begint. */
 export const tijdenBij = (q, startOp, weken) => nieuweTijden(startOp, Math.min(...andere(q, weken).map(x => x.openOp).filter(ms => ms > q.openOp), Infinity));
-/** Kan de quiz op dit moment beginnen? '' = ja. Anders: leeg, zelfde, voorbij, dicht (aanmelden kan dan nog), films, vragen of botst. d = de hele week. */
+/** Kan de quiz op dit moment beginnen? '' = ja. Anders: leeg, zelfde, voorbij, dicht (aanmelden kan dan nog), films, vragen, gezien (de spelers zagen ze
+ *  allemaal al, en voor nieuwe is het dan te laat) of botst. d = de hele week. */
 export function keurStart(q, startOp, { nu, weken, d = null }) {
   if (!Number.isFinite(startOp)) return 'leeg';
   if (startOp === q.startOp && nu < startOp) return 'zelfde';
   if (startOp <= nu) return 'voorbij';
   if (startOp <= q.dichtOp) return 'dicht';
   if (startOp < q.filmsOp) return 'films';
-  if (startOp - UUR <= nu && (q.vragen < VRAGEN || !vragenKlaar(q, nu, d))) return 'vragen';
+  if (startOp - UUR <= nu) { if (q.vragen < VRAGEN) return 'vragen'; if (!blijftEr(q, nu, d)) return 'gezien' }
   return botstMet(q, startOp, weken, nu) ? 'botst' : '';
 }

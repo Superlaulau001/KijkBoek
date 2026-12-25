@@ -216,7 +216,11 @@ test('zagen de spelers alle vragen al, dan moeten er een uur vóór de start nie
   const weg = (x, moment, heel = d) => K.terugWeg(x, moment, 5, [], heel), nieuwe = { ...d, vragen: d.vragen.map(v => ({ ...v, geschrapt: false })) };
   assert.deepEqual([weg(af, later), weg(af, later, nieuwe), weg({ ...q, afgezegd: 'zelf' }, nu)], ['nieuw', 'door', 'door'], 'tot 19.00 neemt de server hem zo terug');
   const keur = (naar, heel) => K.keurStart({ ...q, startOp: start }, naar, { nu, weken: [], d: heel });
-  assert.deepEqual([keur(nu + 1_800_000, d), keur(nu + 1_800_000, nieuwe), keur(start + 3_600_000, d)], ['vragen', '', ''], 'binnen een uur zou hij meteen weer worden afgezegd');
+  assert.deepEqual([keur(nu + 1_800_000, d), keur(nu + 1_800_000, nieuwe), keur(start + 3_600_000, d)], ['gezien', '', ''], 'binnen een uur zou hij meteen weer worden afgezegd');
+  // de quiz is net voorbij en ging mis: van tevoren staat er al wat er van de vragen overblijft als je hem nu verzet
+  const om = start + 600_000, zagen = n => ({ ...d, vragen: d.vragen.map((v, i) => ({ ...v, geschrapt: false, gezien: i < n })) }), na = (wacht, n) => K.keurStart(q, om + wacht, { nu: om, weken: [], d: zagen(n) });
+  assert.deepEqual([na(1_800_000, 15), na(1_800_000, 14), na(3_700_000, 15)], ['gezien', '', '']);
+  assert.deepEqual([K.valtAf(q, om, zagen(4)), K.valtAf(q, om, null), K.valtAf(q, start - 1, zagen(4)), K.vragenKlaar(q, om, zagen(4))], [4, null, 0, VRAGEN], 'verzet je hem niet, dan tellen ze gewoon');
 });
 
 // ---------- wat kan er nog? ----------

@@ -27,7 +27,7 @@ registerActions({
   },
   qbVerzet() {
     const d = topS(), q = weekVan(d.id); if (!isTop('qbTijd') || d.bezig || !q) return;
-    const startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: nu(), weken: alle }), weer = !!q.afgezegd;
+    const startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: nu(), weken: alle, d: heleWeek(d.id) }), weer = !!q.afgezegd;
     if (mis === 'zelfde' && !weer) return back();
     if (mis && mis !== 'zelfde') return feedback('fout');   // waarom niet staat er al
     if (!weetZeker(d, 'zekerTijd', startOp)) return undefined;

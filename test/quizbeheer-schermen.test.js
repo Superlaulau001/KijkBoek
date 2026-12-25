@@ -176,7 +176,7 @@ test('een gemiste week op een nieuw moment: verzetten en doorgaan in één keer,
   await drukZeker('qbVerzet'); assert.deepEqual([w.afgezegd_om, w.start_op], [null, ams('2027-01-21', '20:00')]);
   assert.ok(w.vragen.every(v => !v.geschrapt), 'niemand zag ze'); staatNiet('nieuwe vragen');
   await zet('2027-01-20', '20:30', { speel: true }); await openWeek(w); await tikOp('qbTijd', w.id);
-  staat('Alle antwoorden gaan weg en iedereen begint opnieuw.', 'Zet daarna nieuwe vragen klaar'); assert.match(beeld(), /class="btn dng" data-act="qbVerzet"/);
+  staat('Alle antwoorden gaan weg en iedereen begint opnieuw.', 'De spelers zagen al 15 vragen. Zet daar straks nieuwe voor klaar. Zij krijgen geen bericht.'); assert.match(beeld(), /class="btn dng" data-act="qbVerzet"/);
   await druk('qbVerzet'); staat('Tik nogmaals: alle antwoorden gaan weg'); denk(); await druk('qbVerzet'); assert.equal(w.deelnemers[0].antwoorden.length, 0);
   staat('Zet 15 nieuwe vragen klaar', 'Vóór morgen 19.00. De spelers zagen de oude al. Zonder nieuwe gaat de quiz niet door.', 'Vragen vóór morgen 19.00 0 van 15');
   await open('qbVragen', { id: w.id }); staat('Nog 15 nieuwe vragen'); await open('quizBeheer'); staat('Zet 15 nieuwe vragen klaar'); quizBlok(); await rust();

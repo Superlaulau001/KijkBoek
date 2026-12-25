@@ -146,7 +146,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     )).sort((a, b) => (a.plek ?? 1e9) - (b.plek ?? 1e9) || klein(a.gebruikersnaam, b.gebruikersnaam));
     const vragen = w.vragen.map(v => (
       { nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.film_id ?? null, bron: v.bron ?? null, niveau: v.niveau ?? null,
-        geschrapt: v.geschrapt, ...(w.uitslag ? { gespeeld: v.gespeeld, goed_door: v.goed_door } : perVraag(w, v)) }
+        gezien: !!v.gezien, geschrapt: v.geschrapt, ...(w.uitslag ? { gespeeld: v.gespeeld, goed_door: v.goed_door } : perVraag(w, v)) }
     ));
     return { week: weekVorm(w), vragen, spelers, prijzen: w.prijzen.map(p => prijsVorm(w, p)) };
   };

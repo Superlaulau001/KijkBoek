@@ -10,7 +10,7 @@ import { openScherm } from '../../ui/scherm.js';
 import { VRAGEN, faseVan } from '../quiz/klok.js';
 import { genreNaam, genreOver } from '../quiz/genres.js';
 import {
-  MIN_FILMS, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenKlaar, vragenTot
+  MIN_FILMS, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, valtAf, vragenKlaar, vragenTot
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
@@ -139,7 +139,8 @@ export function tijdUit(d) {
   if (mis) return mis === 'zelfde' ? '' : tijdMis(mis, q, startOp, alle, t);
   const { uitslagOp, sluitOp } = tijdenBij(q, startOp, alle), zelfdeDag = dagTekst(sluitOp, t) === dagTekst(uitslagOp, t);
   const dicht = zelfdeDag ? tk('verzet.om', { k: klokTekst(sluitOp) }) : wanneer(sluitOp, t);
-  const weg = isGespeeld(q, t), merken = weg ? tk('verzet.opnieuw') : t >= q.openOp ? tk('verzet.merken') : '';
+  const weg = isGespeeld(q, t), n = valtAf(q, t, heleWeek(q.id));
+  const merken = n ? tk('verzet.nieuwe', { n }) : weg ? tk('verzet.opnieuw') : t >= q.openOp ? tk('verzet.merken') : '';
   return `${weg ? `<p class="qbverlies">${tk('verzet.weg')}</p>` : ''}<p class="small">${tk('verzet.dan', { uitslag: wanneer(uitslagOp, t), dicht })} ${merken}</p>`;
 }
 /** Gaan er antwoorden weg, dan is de knop rood en zegt de tweede tik dat nog eens. */

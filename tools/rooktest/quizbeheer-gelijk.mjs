@@ -1,6 +1,6 @@
 // Doet de nagebootste server van het quizbeheer (test/hulp/nepquizbeheer.js) precies hetzelfde als de echte database? En zegt het scherm van tevoren goed wat
-// er kan (features/quizbeheer/taken.js)? Dit script leeft een half jaar aan quizweken na, met steeds iets willekeurigs: mensen doen mee, spelen, winnen,
-// schrijven en verwijderen hun account, en de beheerder zet klaar, verzet, zegt af, sluit uit, stuurt en geeft door. Alles gebeurt op allebei, door de
+// er kan (features/quizbeheer/taken.js)? Dit script leeft een half jaar aan quizweken na, met steeds iets willekeurigs: mensen doen mee, bedenken zich, spelen,
+// winnen, schrijven en verwijderen hun account, en de beheerder zet klaar, verzet, zegt af, sluit uit, stuurt en geeft door. Alles gebeurt op allebei, door de
 // koppeling van de app (core/gedeeld/quizbeheer.js), en elk antwoord wordt vergeleken. De echte is PGlite met alle migraties; de klok zetten we zelf.
 //   node tools/rooktest/quizbeheer-gelijk.mjs <map met pglite, zie tools/db-lokaal.mjs> [--stappen=1500] [--begin=1]      Exit 1 bij een verschil.
 // Anders beginnen (--begin=2, 3, …) is een ander half jaar. 1500 stappen duren ongeveer een kwart minuut.
@@ -107,6 +107,14 @@ async function doeMee(i) {
     if (r.ok) s.erbij(w, [[n, hoofd(n), null]]);
   }
 }
+/** Iemand bedenkt zich, en soms zoveel mensen dat het er te weinig worden. Tot de start zijn ze dan helemaal weg; daarna alleen uit de groep. */
+async function meldAf(i) {
+  const w = nepWeek(i), er = w.deelnemers.filter(x => !x.reden), n = kans(.5) ? er.length - minimum + 1 : 1;
+  for (const d of er.slice(0, Math.max(1, n))) {
+    const r = await alsSpeler(mensen.get(d.gebruikersnaam), 'quiz_afmelden', { quiz: weekEcht(i).id }); tel('afmelden', r);
+    if (r.ok && nu < w.start_op) w.deelnemers = w.deelnemers.filter(x => x !== d);
+  }
+}
 /** Iedereen antwoordt tot de vraag die nu loopt; een enkeling is laat, gaat uit de app of komt niet opdagen. Soms ziet iemand ook de vraag erna nog. */
 async function speel(i) {
   const w = nepWeek(i), q = weekEcht(i), tot = Math.min(15, Math.floor((nu - q.startOp) / 15000));
@@ -180,17 +188,18 @@ const BEHEER = {
   },
   async verzet(i, q) {
     const { weken, minimum } = beheer, start = kies([q.startOp + tussen(-2, 5) * DAG + tussen(-3, 2) * UUR, nu + tussen(1, 72) * UUR, nu + UUR / 2]);
-    const zegt = K.keurStart(q, start, { nu, weken }), mag = K.magVerzetten(q, nu) || K.terugWeg(q, nu, minimum, weken) === 'verzet';
-    const gezien = K.alGezien(q, nu, heel.get(i)), wat = nu >= q.startOp ? 'verzetten na de start' : 'verzetten';
+    const zegt = K.keurStart(q, start, { nu, weken, d: heel.get(i) }), mag = K.magVerzetten(q, nu) || K.terugWeg(q, nu, minimum, weken) === 'verzet';
+    const d = heel.get(i), na = nu >= q.startOp, over = d?.vragen.filter(v => !v.geschrapt && !(na && v.gezien)).length, wat = na ? 'verzetten na de start' : 'verzetten';
     const r = await doe(wat, i, x => app.verzet(x, K.tijdenBij(q, start, weken))); if (zegt === 'zelfde' || zegt === 'leeg') return;
     if (r.ok && K.alGezien(r.week, nu, r)) tel('nieuwe vragen nodig', r);
     if (mag && !zegt) await voorspel('verzetten', true, !!r.ok); if (mag && zegt === 'botst') await voorspel('verzetten', 'botst', r.fout);
     if (mag && !zegt && !q.afgezegd) await voorspel('verzetten, daarna', null, r.week.afgezegd);
-    if (r.ok && nu < q.startOp) await voorspel('verzetten vóór de start', gezien, K.alGezien(r.week, nu, r));
+    if (r.ok && d) await voorspel('vragen die na het verzetten nog meetellen', over, K.vragenKlaar(r.week, nu, r));
   },
   async zegAf(i, q) { const r = await doe('afzeggen', i, x => app.zegAf(x)); if (K.magAfzeggen(q, nu)) await voorspel('afzeggen', true, !!r.ok) },
   async terug(i, q) {
-    if (!q.afgezegd) return; const zegt = K.terugWeg(q, nu, beheer.minimum, beheer.weken), r = await doe('laten doorgaan', i, x => app.zegAf(x, false));
+    if (!q.afgezegd) return; const zegt = K.terugWeg(q, nu, beheer.minimum, beheer.weken, heel.get(i));
+    const r = await doe('laten doorgaan' + (q.geteld && q.bezet < beheer.minimum ? ', na afmeldingen' : ''), i, x => app.zegAf(x, false));
     await voorspel(`laten doorgaan (${zegt})`, zegt === 'door', !!r.ok && !r.week.afgezegd);
   },
   async doorgeven(i, q) {
@@ -209,7 +218,8 @@ const BEHEER = {
     await doe(beelden ? 'kaartjes sturen' : 'schrijven', i, (x, kant) => app.stuur(prijs(kant), tekst, beelden ? [pad(kant)] : null));
   },
   async heropen(i, q) {
-    const d = heel.get(i); if (!d?.prijzen.length) return; const [p, prijs] = eenPrijs(i, 0), r = await doe('heropenen', i, (x, kant) => app.heropen(prijs(kant)));
+    const d = heel.get(i); if (!d?.prijzen.length) return;
+    const [p, prijs] = eenPrijs(i, 0), r = await doe('heropenen', i, (x, kant) => app.heropen(prijs(kant)));
     if (!K.winnaarEruit(d)) await voorspel('heropenen', p.stand === 'ingevuld' || (p.stand === 'voorbij' && !!q.prijs), !!r.ok);
   }
 };
@@ -217,7 +227,9 @@ const BEHEER = {
 // ---------- een half jaar ----------
 /** Wat er in een gewone week gebeurt, zodat er ook echt gespeeld en gewonnen wordt: [wat, hoe], of niets als er nu niets hoort. */
 function gewoon(i, q) {
-  if (q.afgezegd) return null; const d = heel.get(i);
+  const d = heel.get(i), dicht = nu >= q.dichtOp && nu < q.startOp;   // dicht: er is geteld, en wie zich nu nog afmeldt verandert daar niets aan
+  if (q.afgezegd) return dicht && kans(.2) ? ['laten doorgaan', () => BEHEER.terug(i, q)] : null;
+  if (dicht && kans(.2)) return q.bezet < beheer.minimum ? ['afzeggen', () => BEHEER.zegAf(i, q)] : ['afmelden', () => meldAf(i)];
   if (nu >= q.openOp && nu < q.dichtOp && beheer.aan && q.bezet < 7) return ['meedoen', () => doeMee(i)];
   if (nu < q.startOp && nu > q.startOp - 5 * DAG && q.vragen < 15) return ['vragen', () => BEHEER.vragen(i, q)];
   if (nu >= q.startOp + 15_000 && nu < q.uitslagOp && d && !d.spelers.some(x => x.gespeeld)) return ['spelen', () => speel(i)];
@@ -238,6 +250,7 @@ async function eenStap() {
   const prijs = om.filter(i => heel.get(i)?.prijzen.length), i = prijs.length && kans(.45) ? kies(prijs) : kies(om.length ? om : [0]), q = weekEcht(i);
   const wat = gooi(), hoort = beheer.weken.map((x, j) => gewoon(j, x)).find(Boolean);
   if (hoort && kans(.75)) { await hoort[1](); return hoort[0] }
+  if (nu >= q.openOp && nu < q.uitslagOp && !q.afgezegd && kans(.12)) { await meldAf(i); return `iemand meldt zich af, week ${q.maandag}` }
   if (wat < .3) { await verder(straks()); return 'de klok vooruit' }
   if (wat < (beheer.aan ? .31 : .4)) {
     const aan = !beheer.aan || kans(.3); tel(aan ? 'aan' : 'uit', await allebei('aan of uit', () => app.zetAan(aan))); return 'aan: ' + aan;
@@ -250,7 +263,7 @@ async function eenStap() {
 }
 const van = Date.now();
 await allebei('aanzetten', () => app.zetAan(true)); await lees();
-for (stap = 1; stap <= STAPPEN; stap++) { const gedaan = await eenStap(); await lees(); vorige = gedaan }
+for (stap = 1; stap <= STAPPEN; stap++) { vorige = await eenStap(); await lees() }
 const regels = [...telling].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, n]) => `${k} ${n}`), duur = ((Date.now() - van) / 1000).toFixed(0);
 console.log(`Gelijk: ${STAPPEN} stappen, tot ${new Date(nu).toISOString().slice(0, 10)}, ${beheer.weken.length} weken in beeld (${duur} s)\n${regels.join(', ')}`);
 await klaar(0);

@@ -17,7 +17,7 @@ export const naarBeheerWeek = r => ({
 });
 const naarVraag = v => ({
   nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, filmId: getal(v.film_id), bron: v.bron ?? '', niveau: v.niveau ?? null,
-  geschrapt: !!v.geschrapt, gespeeld: getal(v.gespeeld) ?? 0, goedDoor: getal(v.goed_door) ?? 0
+  gezien: !!v.gezien, geschrapt: !!v.geschrapt, gespeeld: getal(v.gespeeld) ?? 0, goedDoor: getal(v.goed_door) ?? 0
 });
 const naarSpeler = s => ({
   gebruikersnaam: s.gebruikersnaam, weergavenaam: s.weergavenaam ?? null, punten: s.punten, goed: s.goed, ms: s.ms, plek: s.plek ?? null,
