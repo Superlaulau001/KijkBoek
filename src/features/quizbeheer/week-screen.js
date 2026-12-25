@@ -44,7 +44,8 @@ function mensenBij(q, minimum, t) {
 export function klaarzetRegels(q, minimum) {
   const t = nu(), heel = heleWeek(q.id), bij = voor => (t < voor ? tk('rij.voor', { tot: totWanneer(voor, t) }) : tk('rij.laat'));
   const rij = (wat, n, { nodig, voor, mis, goed }) => regel({
-    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }), bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
+    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
+    bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
   });
   const genoeg = q.bezet >= minimum || t >= q.dichtOp;
   return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen' })

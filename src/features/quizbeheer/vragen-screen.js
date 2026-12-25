@@ -7,37 +7,54 @@ import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { VRAGEN } from '../quiz/klok.js';
-import { LETTERS, fouten, lijstTips, tips, verdeling } from './keuring.js';
+import { LETTERS, fouten, legeVraag, lijstTips, tips, verdeling } from './keuring.js';
 import { magKlaarzetten, takenVan } from './taken.js';
 import { heleWeek, nu, stand, weekVan } from './logic.js';
-import { plaatsVoor, plekken, schoon, standVan, werkStand } from './vragen.js';
+import { plaatsVoor, plekken, schoon, standVan, verschil, vraagLijst, werkStand } from './vragen.js';
 import { filmsVan } from './films.js';
 import { genreKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, zekerKnop } from './delen.js';
-import { bewaarFout, filmNaam, foutZin, tipZin } from './vraag-screen.js';
+import { bewaarFout, filmNaam, foutZin, tipZin, vastDeel } from './vraag-screen.js';
 import { doorKnop } from './week-screen.js';
 
 const regels = (lijst, klas) => lijst.map(z => `<small class="${klas}">${z}</small>`).join('');
 const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).join('');
 
 // ---------- de lijst ----------
-/** Eén vraag: de vraag, het goede antwoord, en wat er niet aan klopt. */
-function rij(d, p, i) {
+const goedVan = v => esc(v.antwoorden[v.goed - 1] || '');
+/** Eén vraag: de vraag, het goede antwoord, en wat er niet aan klopt. onder = wat er in plaats daarvan onder komt. */
+function rij(d, p, i, onder = null) {
   const knop = (klas, html) => `<button class="qbrij ${klas}" ${attr('qb-vraag', d.id + '/' + i)}><span class="qbnr">${i + 1}</span>
     <span class="qbwat">${html}</span>${svg('chev', 2.2)}</button>`;
-  if (standVan(p) === 'leeg') return knop('uit', tk('vragen.leeg'));
-  const v = schoon(p.v), goed = v.antwoorden[v.goed - 1];
-  return knop('qbna', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${esc(goed)}</small>` : ''}
-    ${regels(fouten(v).map(foutZin), 'qbmis')}${regels(tips(v, filmsVan(d.id)).map(tipZin), 'qblet')}`);
+  if (standVan(p) === 'leeg') return onder === null ? knop('uit', tk('vragen.leeg')) : knop('qbna', tk('vragen.leeg') + onder);
+  const v = schoon(p.v), goed = goedVan(v), mis = () => regels(fouten(v).map(foutZin), 'qbmis') + regels(tips(v, filmsVan(d.id)).map(tipZin), 'qblet');
+  return knop('qbna', `<b>${esc(v.vraag) || tk('vragen.zonder')}</b>${goed ? `<small>${goed}</small>` : ''}${onder ?? mis()}`);
 }
-/** Bewaren lukte niet, of er staan op een ander toestel ook andere vragen. */
-function misKop(d, { fout, anders, mist }, los) {
-  if (anders) {   // wat je niet kiest is weg, dus beide knoppen vragen het nog een keer
-    const kies = (naam, act, label, variant) => zekerKnop(d, naam, { act, label: tk('vragen.' + label), zeker: tk('vragen.houdZeker'), variant });
-    const knop = kies('zekerHoud', 'qbHoud', 'houd', 'pri') + kies('zekerNieuw', 'qbNieuwste', 'nieuw', '');
-    return kopDeel({ kop: tk('vragen.anders'), zin: tk('vragen.andersUitleg'), knop });
-  }
-  if (fout === 'te-weinig') return kopDeel({ kop: tk('doe.vragen.nog', { n: mist }), zin: bewaarFout(fout) });   // opnieuw proberen helpt dan niet
+/** Wat er op het andere toestel staat: een heel andere vraag, of alleen wat eraan verschilt. hier en daar zijn vragen; daar kan null zijn. */
+function daarHtml(hier, daar) {
+  if (!daar) return regels([tk('vragen.daarLeeg')], 'qblet');
+  if (daar.vraag !== hier.vraag) return regels([tk('vragen.daar', { tekst: esc(daar.vraag) })], 'qblet') + `<small>${goedVan(daar)}</small>`;
+  const niveau = tk(daar.niveau ? 'niveau.' + daar.niveau : 'vragen.geen.niveau').toLowerCase();
+  const uit = [
+    ...daar.antwoorden.map((a, i) => a !== hier.antwoorden[i] && `${LETTERS[i]}: ${esc(a)}`),
+    daar.goed !== hier.goed && tk('vraag.goedIs', { letter: LETTERS[daar.goed - 1] }),
+    daar.filmId !== hier.filmId && (daar.filmId ? filmNaam(daar) : tk('vragen.geen.film')), daar.niveau !== hier.niveau && niveau,
+    daar.bron !== hier.bron && (esc(daar.bron) || tk('vragen.geen.bron'))
+  ];
+  return regels([tk('vragen.daar', { tekst: uit.filter(Boolean).join(', ') })], 'qblet');
+}
+/** Op een ander toestel zijn ze ook veranderd. Alleen de vragen die verschillen, met eronder hoe ze daar zijn. Wat je niet kiest is weg, dus beide knoppen
+ *  vragen het nog een keer. */
+function kiesDeel(d, er) {
+  const anders = [...verschil(d.id)].sort(([a], [b]) => a - b), n = anders.length || VRAGEN;
+  const kies = (naam, act, label, variant) => zekerKnop(d, naam, { act, label: tk('vragen.' + label), zeker: tk('vragen.houdZeker'), variant });
+  const knop = kies('zekerHoud', 'qbHoud', 'houd', 'pri') + kies('zekerNieuw', 'qbNieuwste', 'nieuw', '');
+  const lijst = anders.map(([i, daar]) => rij(d, er[i], i, daarHtml(er[i] ? schoon(er[i].v) : legeVraag(), daar))).join('');
+  return kopDeel({ kop: tk('vragen.anders', { n }), zin: tk('vragen.andersUitleg', { n }), knop }) + `<div class="qblijst">${lijst}</div>`;
+}
+/** Bewaren lukte niet. meer = de knop om te plakken: ook in het laatste uur kun je er zo nog vragen bij zetten. */
+function misKop({ fout, mist }, los, meer) {
+  if (fout === 'te-weinig') return kopDeel({ kop: tk('doe.vragen.nog', { n: mist }), zin: bewaarFout(fout), knop: meer });   // opnieuw proberen helpt dan niet
   const zin = `${tk('vragen.opToestel', { n: los || 2 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
   return kopDeel({ kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin, knop });
 }
@@ -45,31 +62,34 @@ function misKop(d, { fout, anders, mist }, los) {
 function kopVan(d, q, leeg) {
   const er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id), zo = { ...q, vragen: VRAGEN - werk.mist };
   const taak = takenVan(zo, nu()).find(t => ['vragen', 'door'].includes(t.wat));
-  const nieuw = werk.gezien && werk.mist > 0; if (werk.anders || (werk.fout && !(nieuw && werk.fout === 'te-weinig'))) return misKop(d, werk, los);
+  const nieuw = werk.gezien && werk.mist > 0;
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
+  if (werk.fout && !(nieuw && werk.fout === 'te-weinig')) return misKop(werk, los, knop);
   if (nieuw) return kopDeel({ kop: tk('vragen.nieuweNog', { n: werk.mist }), zin: tk('vragen.nieuweUitleg'), knop });
   if (los) return kopDeel({ kop: tk('bewaren'), knop });
   if (taak) {   // zegde de server hem af omdat ze er niet stonden, dan gaat hij niet vanzelf weer door zodra ze er zijn
-    const { kop, zin } = taakKop({ q: zo, ...taak }, nu()), door = taak.wat === 'door'; return kopDeel({ kop, zin, knop: (door ? doorKnop(d) : '') + knop }) + foutVan(d, 'door');
+    const { kop, zin } = taakKop({ q: zo, ...taak }, nu()), door = taak.wat === 'door' ? doorKnop(d) : '';
+    return kopDeel({ kop, zin, knop: door + knop }) + foutVan(d, 'door');
   }
   if (werk.mist) return kopDeel({ kop: tk('doe.vragen.nog', { n: werk.mist }), knop });
-  const n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v));
+  const n = verdeling(vraagLijst(d.id));
   return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + knop });
 }
 
 let speel = null;
 /** Zelf spelen, zoals een speler de vragen ziet: quiz/spelen.js geeft hier zijn functie (alles.js). fn([{vraag, antwoorden, goed, filmId}]) opent het. */
 export const zetProef = fn => { speel = fn };
-export const proef = id => speel?.(plekken(id).filter(Boolean).map(p => schoon(p.v)));
+export const proef = id => speel?.(vraagLijst(id));
 const speelKnop = d => (speel ? `<button class="btn pri" ${attr('qb-speel', d.id)}>${tk('vragen.speel')}</button>` : '');
 
 /** Venster 'qbVragen'. desc: {id, bezig, fout}. */
 export function drawVragen(d) {
   const q = weekVan(d.id), kop = { titel: tk('rij.vragen'), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
-  if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const er = plekken(d.id), vol = er.map((p, i) => (standVan(p) === 'leeg' ? null : { nr: i + 1, ...schoon(p.v) })).filter(Boolean);
+  if (!magKlaarzetten(q, nu())) return openScherm(kop, vastDeel(q), { smal: true });
+  const er = plekken(d.id); if (werkStand(d.id).anders) return openScherm(kop, kiesDeel(d, er), { smal: true });
+  const vol = vraagLijst(d.id);
   const lijst = vol.length ? `<div class="qblijst">${er.map((p, i) => rij(d, p, i)).join('')}</div>` : '';
   openScherm(kop, kopVan(d, q, !vol.length) + alineas(lijstTips(vol).map(tipZin), 'qblet') + lijst, { smal: true });
 }
@@ -89,14 +109,18 @@ function voorbeeld(v, films, zinnen) {
 /** Waar je nog naar moet kijken voordat je ze bewaart: overgeslagen nummers, te veel vragen, en wat pas opvalt als je ze naast elkaar legt. */
 const letOp = (g, plek) => [
   g.mist.length ? tk('plak.mist', { n: g.mist.length, nrs: lijstTekst(g.mist.map(String)) }) : '',
-  plek.teVeel ? tk('plak.teVeel', { n: plek.teVeel, van: g.vragen[VRAGEN].nr, tot: g.vragen.at(-1).nr }) : '', plek.geenPlek ? tk('plak.geenPlek') : '', ...lijstTips(g.vragen).map(tipZin)
+  plek.teVeel ? tk('plak.teVeel', { n: plek.teVeel, van: g.vragen[VRAGEN].nr, tot: g.vragen.at(-1).nr }) : '',
+  plek.geenPlek ? tk('plak.geenPlek') : '', ...lijstTips(g.vragen).map(tipZin)
 ].filter(Boolean);
 /** Regels waar niets van te maken was. */
 const overDeel = over => (over.length ? `${sectieKop(tk('plak.over'))}<p class="small">${tk('plak.overUitleg')}</p>
   ${alineas(over.slice(0, 20).map(esc), 'qbover')}` : '');
+/** Zolang er nog niets te lezen is: de opdracht waarmee je ze laat maken. Lukt kopiëren niet, dan staat hij er om zelf te selecteren (d.opdracht). */
+const opdrachtDeel = d => `<p class="small">${tk('plak.uitleg')}</p><div class="acts">${button({ label: tk('plak.opdracht'), act: 'qbOpdracht' })}</div>${d.opdracht
+  ? `<textarea class="field qbplak" readonly rows="10" aria-label="${tk('plak.opdrachtVak')}">${esc(d.opdracht)}</textarea>` : ''}`;
 /** Wat er van de tekst gemaakt is: eerst wat er niet klopt, met de knop, en daaronder elke vraag. */
 export function gelezenHtml(d) {
-  const g = d.gelezen; if (!g) return ''; if (!g.vragen.length) return `<p class="poort-fout" role="alert">${tk('plak.niets')}</p>`;
+  const g = d.gelezen; if (!g?.vragen.length) return (g ? `<p class="poort-fout" role="alert">${tk('plak.niets')}</p>` : '') + opdrachtDeel(d);
   const plek = plaatsVoor(d.id, g), n = plek.rij.length, vervangt = d.zekerPlak ? plek.vervangt.length : 0, films = filmsVan(d.id);
   const lijst = g.vragen.map(v => [v, misVan(v, g.mis.filter(m => m.nr === v.nr))]), kapot = lijst.filter(([, zinnen]) => zinnen.length);
   const zin = kapot.length ? tk('plak.kapot', { n: kapot.length }) : g.vragen.length === VRAGEN ? tk('plak.goed') : '';
@@ -108,10 +132,11 @@ export function gelezenHtml(d) {
 export const zetGelezen = d => { const el = $('#qb-gelezen'); if (el) el.innerHTML = gelezenHtml(d) };
 /** Venster 'qbPlak'. desc: {id, tekst, gelezen (plakken.js, met films erbij), dicht: het tekstvak is ingeklapt, bezig, fout}. */
 export function drawPlak(d) {
-  const q = weekVan(d.id), kop = { titel: tk('plak.knop'), onder: q ? genreKop(q) : '' };
+  const q = weekVan(d.id), leeg = plekken(d.id).every(p => standVan(p) === 'leeg');
+  const kop = { titel: tk(leeg ? 'plak.knop' : 'plak.meer'), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
-  if (!magKlaarzetten(q, nu())) return openScherm(kop, `<p class="nleeg">${tk('vraag.vast')}</p>`, { smal: true });
-  const vak = `<p class="small">${tk('plak.uitleg')}</p><textarea class="field qbplak" id="qb-tekst" rows="${d.gelezen?.vragen.length ? 10 : 12}"
+  if (!magKlaarzetten(q, nu())) return openScherm(kop, vastDeel(q), { smal: true });
+  const vak = `<textarea class="field qbplak" id="qb-tekst" rows="${d.gelezen?.vragen.length ? 10 : 12}"
     aria-label="${tk('plak.vak')}" placeholder="${tk('plak.voorbeeld')}" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(d.tekst || '')}</textarea>`;
   const open = `<div class="acts">${button({ label: tk('plak.tekst'), act: 'qbTekst' })}</div>`;
   openScherm(kop, `${d.dicht ? '' : vak}${foutRegel(d.fout)}<div id="qb-gelezen">${gelezenHtml(d)}</div>${d.dicht ? open : ''}`, { smal: true });

@@ -61,12 +61,13 @@
   "vragen": {
     "klaar": "Alle 15 vragen staan klaar", "verdeling": "{makkelijk} makkelijk, {gemiddeld} gemiddeld en {moeilijk} moeilijk.", "leeg": "Nog leeg", "zonder": "Zonder vraag", "los": { "one": "1 vraag is nog niet bewaard", "other": "{n} vragen zijn nog niet bewaard" }, "opToestel": { "one": "Hij staat wel op dit toestel.", "other": "Ze staan wel op dit toestel." }, "speel": "Speel ze zelf", "zelf": "Typ ze zelf",
     "nieuweNog": { "one": "Nog 1 nieuwe vraag", "other": "Nog {n} nieuwe vragen" }, "nieuweUitleg": "De spelers zagen de oude al. Nieuwe worden bewaard zodra alle 15 er staan.",
-    "losNiet": "Je wijziging is nog niet bewaard", "anders": "Welke vragen wil je houden?", "andersUitleg": "Op een ander toestel zijn ze ook veranderd. Wat je niet kiest, gaat weg.",
-    "houd": "Die op dit toestel", "nieuw": "Die van het andere toestel", "houdZeker": "Tik nogmaals om ze te houden",
+    "losNiet": "Je wijziging is nog niet bewaard", "blijft": "Wat je klaarzette, blijft staan.",
+    "anders": { "one": "Welke vraag wil je houden?", "other": "Welke vragen wil je houden?" }, "andersUitleg": { "one": "1 vraag is op een ander toestel anders. Wat je niet kiest, gaat weg.", "other": "{n} vragen zijn op een ander toestel anders. Wat je niet kiest, gaat weg." },
+    "houd": "Die op dit toestel", "nieuw": "Die van het andere toestel", "houdZeker": "Tik nogmaals om die te houden", "daar": "Op het andere toestel: {tekst}", "daarLeeg": "Op het andere toestel is deze leeg", "geen": { "film": "geen film", "niveau": "geen niveau", "bron": "geen bron" },
     "fout": { "te-weinig": "Ze worden pas bewaard als alle 15 er staan.", "anders": "Op een ander toestel zijn de vragen ook veranderd. Kies in de lijst welke je wilt houden." }
   },
   "mis": {
-    "vraagLeeg": "De vraag is leeg", "vraagLang": "De vraag is {n} tekens, er passen er {max}", "antwoordLeeg": "Antwoord {letter} is leeg", "antwoordLang": "Antwoord {letter} is {n} tekens, er passen er {max}", "antwoordDubbel": "Antwoord {a} en {b} zijn hetzelfde",
+    "vraagLeeg": "De vraag is leeg", "vraagLang": "De vraag is {n} tekens, er passen er {max}", "antwoordLeeg": { "one": "Antwoord {letters} is leeg", "other": "Antwoord {letters} zijn leeg" }, "antwoordLang": "Antwoord {letter} is {n} tekens, er passen er {max}", "antwoordDubbel": "Antwoord {a} en {b} zijn hetzelfde",
     "goedOnbekend": "Welk antwoord is het goede?", "bronLang": "De bron is {n} tekens, er passen er {max}"
   },
   "tip": {
@@ -75,18 +76,26 @@
   },
   "gelezen": { "tweeKeer": "Er staan twee antwoorden {letter}. De tweede is: {tekst}", "teVeel": "Er is een antwoord te veel: {tekst}", "niveau": "Dit is geen niveau: {tekst}" },
   "plak": {
-    "knop": "Plak 15 vragen", "meer": "Plak vragen", "vak": "De tekst met vragen", "uitleg": "Zo laat je ze maken: docs/quizvragen-maken.md", "voorbeeld": "Vraag 1: …\nA: het goede antwoord\nB: …\nC: …\nD: …\nFilm: …\nBron: …\nNiveau: makkelijk",
+    "knop": "Plak 15 vragen", "meer": "Plak vragen", "vak": "De tekst met vragen", "uitleg": "Nog geen vragen? Geef Claude deze opdracht, en typ de films er zelf bij.", "opdracht": "Kopieer de opdracht", "opdrachtVak": "De opdracht", "voorbeeld": "Vraag 1: …\nA: het goede antwoord\nB: …\nC: …\nD: …\nFilm: …\nBron: …\nNiveau: makkelijk",
     "niets": "Hier staan geen vragen in. Elke vraag begint met ‘Vraag 1:’, met daaronder A, B, C en D.", "gelezen": { "one": "1 vraag gelezen", "other": "{n} vragen gelezen" }, "goed": "Lees ze nog even na. Klopt alles, bewaar ze dan.",
     "kapot": { "one": "Aan 1 vraag klopt iets niet. Die kun je hierna aanpassen.", "other": "Aan {n} vragen klopt iets niet. Die kun je hierna aanpassen." }, "bewaar": { "one": "Bewaar 1 vraag", "other": "Bewaar {n} vragen" }, "zeker": { "one": "Tik nogmaals: 1 vraag wordt vervangen", "other": "Tik nogmaals: {n} vragen worden vervangen" },
     "mist": { "one": "Vraag {nrs} ontbreekt", "other": "Vraag {nrs} ontbreken" }, "teVeel": { "one": "Er passen er 15. Vraag {van} blijft weg.", "other": "Er passen er 15. Vraag {van} tot en met {tot} blijven weg." }, "geenPlek": "Er is niet voor elke vraag een lege plek. Zet er een nummer bij, dan vervangt hij die vraag.",
     "over": "Niet gebruikt", "overUitleg": "Deze regels horen nergens bij.", "tekst": "Tekst aanpassen"
+  },
+  "opdracht": {
+    "alle": "Maak {n} vragen voor onze filmquiz.", "nieuw": { "one": "Maak 1 nieuwe vraag voor onze filmquiz, met nummer {nrs}.", "other": "Maak {n} nieuwe vragen voor onze filmquiz, met de nummers {nrs}." },
+    "films": "Genre: {genre}\nFilms: (typ hier zelf de titels)",
+    "vorm": "Zet ze in één codeblok, precies in deze vorm:\n\nVraag {nr}: In welk hotel past de familie Torrance in de winter op?\nA: Overlook Hotel\nB: Stanley Hotel\nC: Dolphin Hotel\nD: Timberline Lodge\nFilm: The Shining\nBron: https://en.wikipedia.org/wiki/The_Shining_(film)\nNiveau: makkelijk",
+    "regels": "Hier moeten ze aan voldoen:\n- A is altijd het goede antwoord. De app zet ze voor elke speler door elkaar.\n- Een speler heeft 10 seconden om een vraag te lezen en te beantwoorden. Een vraag is hooguit {vraag} tekens en liefst minder dan 80, een antwoord hooguit {antwoord} en een bron hooguit {bron}.\n- {niveaus}\n- Elke film krijgt er ongeveer evenveel. Wissel af: wat er gebeurt, een plek, een voorwerp, de muziek, wie hem maakte.\n- Gebruik algemene filmkennis en nooit gegevens van TMDB. Vraag niet naar een cijfer of een aantal stemmen.\n- Zet erbij waar het antwoord echt in staat, het liefst een link. Weet je geen bron, maak dan een andere vraag.\n- De vier antwoorden zijn ongeveer even lang, lijken op elkaar en zouden allemaal kunnen. Er is er precies één goed.\n- Zonder kennis is het goede antwoord niet te raden, ook niet uit de titel of uit een andere vraag.\n- Geen ‘alle bovenstaande’, geen ‘A en B’ en geen ‘welke van deze is géén’.\n- Verklap het einde van een film niet.",
+    "niveaus": "{makkelijk} makkelijk, {gemiddeld} gemiddeld en {moeilijk} moeilijk, door elkaar. Ook bij een moeilijke vraag moet een liefhebber een kans hebben.", "verdeel": "Verdeel ze over makkelijk, gemiddeld en moeilijk.",
+    "slot": "Zeg buiten het codeblok over welke vragen je twijfelt."
   },
   "films": {
     "gekozen": "Gekozen films", "nog": { "one": "Nog 1 film, vóór {tot}", "other": "Nog {n} films, vóór {tot}" }, "nogLaat": { "one": "Nog 1 film. De spelers wachten erop.", "other": "Nog {n} films. De spelers wachten erop." }, "vol": "Acht is het maximum. Haal er eerst een weg.", "zichtbaar": "De spelers zien dit meteen.",
     "vast": "De quiz is begonnen. De films staan vast.", "weg": "Haal {film} weg", "zoek": "Zoek een film", "bekend": "Bekende {genre}", "meer": "Meer films", "fout": "De lijst met films kwam niet binnen."
   },
   "prijs": {
-    "kop": "De keuze", "alles": "Kopieer alles", "film": "Film", "film2": "Als dat niet lukt", "filmNr": "Film {nr} op TMDB", "bioscoop": "Bioscoop", "dag": "Dag", "deel": "Wanneer", "kopieer": "Kopieer", "gekopieerd": "Gekopieerd",
+    "kop": "De keuze", "alles": "Kopieer alles", "film": "Film", "film2": "Als dat niet lukt", "filmNr": "Film {nr} op TMDB", "bioscoop": "Bioscoop", "dag": "Dag", "deel": "Wanneer", "kopieer": "Kopieer",
     "kaartjes": "Kaartjes sturen", "kiesUitleg": "Maak een schermafbeelding van elk kaartje, met de hele code erop.", "vervangt": "Nieuwe kaartjes komen in de plaats van de vorige.", "kies": "Kies schermafbeeldingen", "nogEen": "Kies er nog een", "hooguit": "Er passen er {n} in één bericht", "beeld": "Kaartje {n}", "beeldWeg": "Haal kaartje {n} weg",
     "stuur": { "one": "Stuur 1 kaartje", "other": "Stuur {n} kaartjes" }, "stuurZeker": "Tik nogmaals om te sturen", "stuurUitleg": "{naam} krijgt ze meteen in het gesprek, en een mail.", "nietVerstuurd": "De kaartjes zijn niet verstuurd. Probeer het zo opnieuw.", "berichtNiet": "Je bericht is niet verstuurd. Probeer het zo opnieuw.", "verstuurd": "Verstuurd", "andere": "Andere kaartjes sturen", "toch": "Toch kaartjes sturen",
     "gesprek": "Gesprek met {naam}", "schrijf": "Schrijf als Fillem", "eerdere": "Toon eerdere berichten", "niets": "Niets te antwoorden", "eerder": "Eerder: {naam}", "heropen": "Laat opnieuw invullen", "heropenZeker": "Tik nogmaals om het open te zetten", "heropenUitleg": "{naam} kan dan tot {tot} alles opnieuw kiezen, en krijgt een mail. Schrijf zelf waarom.",
@@ -94,7 +103,7 @@
     "door": "Geef de kaartjes aan {naam}", "doorZeker": "Tik nogmaals om ze door te geven", "doorUitleg": "{naam} staat op plek {plek} en krijgt meteen bericht. Terugdraaien kan niet.", "niemand": "Er is niemand meer om de kaartjes aan te geven."
   },
   "dagdeel": { "middag": "’s Middags", "avond": "’s Avonds", "maakt-niet-uit": "Maakt niet uit" },
-  "bewaard": "Bewaard.", "bewaren": "Bewaren…", "nog": "nog {n}", "teVeel": "{n} te veel", "deFilm": "deze film",
+  "bewaard": "Bewaard.", "bewaren": "Bewaren…", "gekopieerd": "Gekopieerd", "nog": "nog {n}", "teVeel": "{n} te veel", "deFilm": "deze film",
   "fout": {
     "geen-toegang": "Je bent geen beheerder (meer).", "niet-gevonden": "Deze week bestaat niet meer.", "ongeldig": "De server keurt dit niet goed. Kijk na wat je invulde.", "te-laat": "Dat kan nu niet meer.", "te-vroeg": "Dat kan nu nog niet.",
     "te-weinig": "Er zijn te weinig aanmeldingen.", "geen-vragen": "Zet eerst de 15 vragen klaar.", "botst": "Dan loopt er al een andere week.", "niemand": "Er is niemand meer om de kaartjes aan te geven.", "leeg": "Schrijf eerst iets.", "te-lang": "Dat is te lang.",

@@ -16,7 +16,7 @@
 }
 .qbwat { flex: 1; min-width: 0; line-height: 1.25; }
 .qbwat b { display: block; font-weight: 600; overflow-wrap: anywhere; }
-.qbwat small { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
+.qbwat small { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); overflow-wrap: anywhere; }
 .qbhoe { flex: none; max-width: 58%; color: var(--kleur-tekst-zacht); text-align: right; overflow-wrap: anywhere; }
 .qbrij > svg { flex: none; width: 18px; height: 18px; margin-left: -6px; color: var(--kleur-rand); }
 /* Zonder pijltje houdt een regel dezelfde ruimte vrij: anders staan de waarden onder elkaar niet recht */
@@ -91,10 +91,11 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 .qbform .lab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); } .qbform > .lab:first-child { margin-top: 0; }
 .qbtel { flex: none; font-weight: 400; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); font-variant-numeric: tabular-nums; }
 .qbtel.mis { color: var(--kleur-fout); }
-.qbant { position: relative; display: flex; align-items: center; gap: var(--ruimte-2); margin-top: var(--ruimte-2); }
-.qbant .field { min-width: 0; } .qbant:has(.qbtel:not(:empty)) .field { padding-right: 5em; }
-.qbant .qbtel { position: absolute; right: var(--ruimte-3); pointer-events: none; }
 .qbtel:empty { display: none; }
+/* De velden groeien mee met wat erin staat (plek.js), dus schuiven of zelf groter trekken hoeft niet */
+.qbform textarea.field { display: block; min-height: 0; overflow: hidden; resize: none; }
+.qbant { display: flex; align-items: flex-start; gap: var(--ruimte-2); margin-top: var(--ruimte-2); }
+.qbinvul { flex: 1; min-width: 0; } .qbinvul .qbtel { display: block; margin: var(--ruimte-1) var(--ruimte-1) 0; text-align: right; }
 .qbletter {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); border-radius: 50%; background: var(--kleur-vlak-2);
   color: var(--kleur-tekst-zacht); font-weight: 600;

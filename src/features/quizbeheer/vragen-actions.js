@@ -6,15 +6,18 @@ import { feedback } from '../../core/feedback/index.js';
 import { svg } from '../../ui/icon.js';
 import { zoekTitel } from '../zoeken/titels.js';
 import { VRAGEN } from '../quiz/klok.js';
+import { genreNaam } from '../quiz/genres.js';
 import { LETTERS } from './keuring.js';
+import { opdracht } from './opdracht.js';
 import { filmBij, leesVragen } from './plakken.js';
 import { weekVan } from './logic.js';
-import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, zetVeld } from './vragen.js';
+import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld } from './vragen.js';
 import { filmsAlsnog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
-import { herteken, isTop, teken } from './doen.js';
+import { herteken, isTop, kopieer, teken } from './doen.js';
+import { groei } from './plek.js';
 import { openWeek } from './week-actions.js';
 
 const paneel = $('#panel');
@@ -66,6 +69,10 @@ registerActions({
     if (!zeker(d, 'zekerWeg')) return keepTop();
     haalWeg(d.id, d.i); feedback('lijst-gewijzigd'); back();
   },
+  async qbOpdracht() {
+    const d = topS(), q = isTop('qbPlak') && weekVan(d.id); if (!q) return; const tekst = opdracht(genreNaam(q.genre), vraagLijst(d.id));
+    if (!await kopieer(tekst) && topS() === d) { d.opdracht = tekst; zetGelezen(d) }   // dan staat hij er om zelf te selecteren
+  },
   qbTekst() { const d = topS(); if (isTop('qbPlak')) { d.dicht = false; keepTop() } },
   async qbNeemOver() {
     const d = topS(); if (!isTop('qbPlak') || d.bezig || !d.gelezen?.vragen.length) return;
@@ -100,7 +107,7 @@ registerAttrs({
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbFilms' && el.id === 'qb-zoek') { d.q = el.value; zoekTitel(d.q, filmsKlaar); zetFilms(d) }
-  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); zetMeldingen(d) }
+  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); if ('groei' in el.dataset) groei(el); zetMeldingen(d) }
   if (d?.k === 'qbPlak' && el.id === 'qb-tekst') {
     const erbij = el.value.length - (d.tekst || '').length; d.tekst = el.value; clearTimeout(klok);
     // geplakt: dan is het tekstvak klaar en gaat het om wat we ervan maakten. Typ je zelf, dan blijft het staan.
@@ -114,8 +121,11 @@ paneel.addEventListener('change', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders') { zetVeld(d.id, d.i, 'filmId', +el.value || null); zetMeldingen(d) }
 });
-// Enter gaat naar het volgende antwoord. Op een iPhone doet het pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet.
+// Enter gaat van de vraag naar de antwoorden en van het ene antwoord naar het andere: een vraag en een antwoord zijn altijd één regel. Op een iPhone doet het
+// pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet.
+const NA = { 'qb-vraag': 'qb-a0', 'qb-a0': 'qb-a1', 'qb-a1': 'qb-a2', 'qb-a2': 'qb-a3', 'qb-a3': null, 'qb-bron': null };
 paneel.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.isComposing || topS()?.k !== 'qbVraag' || !/^qb-(?:a\d|bron)$/.test(e.target.id)) return;
-  e.preventDefault(); const volgende = $('#qb-a' + (1 + +e.target.id.slice(4))); if (volgende) volgende.focus(); else e.target.blur();
+  if (e.key !== 'Enter' || e.isComposing || topS()?.k !== 'qbVraag' || !(e.target.id in NA)) return; e.preventDefault();
+  const naar = NA[e.target.id] && $('#' + NA[e.target.id]); if (!naar) return e.target.blur();
+  naar.focus(); naar.setSelectionRange(naar.value.length, naar.value.length);
 });

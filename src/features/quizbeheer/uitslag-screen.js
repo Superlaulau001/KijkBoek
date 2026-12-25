@@ -102,6 +102,7 @@ export function drawNakijk(d) {
   const knop = magSchrappen(heel.week, nu()) ? knopTekst(d, tk(v.geschrapt ? 'vraag.terug' : 'vraag.schrap'), 'qbSchrap', '') : '';
   const uitleg = v.geschrapt ? tk('vraag.isGeschrapt') : knop ? tk('vraag.schrapUitleg') : '';
   openSheet(`<h3>${tk('vraag.kop', { n: v.nr })}</h3><p class="qbzin">${esc(v.vraag)}</p><ul class="qbantw">${v.antwoorden.map(antwoord).join('')}</ul>
-    <p class="small">${v.gespeeld ? tk('vraag.door', { n: v.goedDoor, max: v.gespeeld }) : tk('vraag.niemand') + '.'}</p>${bronLink(v.bron)}${foutRegel(d.fout, foutTekst, ' data-fout')}
+    <p class="small">${v.gespeeld ? tk('vraag.door', { n: v.goedDoor, max: v.gespeeld }) : tk('vraag.niemand') + '.'}</p>
+    ${bronLink(v.bron)}${foutRegel(d.fout, foutTekst, ' data-fout')}
     ${knop}${uitleg ? `<p class="small qbuitleg">${uitleg}</p>` : ''}`);
 }
