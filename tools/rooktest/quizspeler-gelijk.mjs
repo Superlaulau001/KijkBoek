@@ -212,7 +212,10 @@ async function kijk(p) {
   }
 
   // 7. de kaartjes
-  const { rows: [prijs] } = await db.query('select id, gesprek_id as gesprek, intern.quiz_prijs_stand(p) as stand from intern.quiz_prijzen p where winnaar = $1 order by created_at desc limit 1', [p.id]);
+  // Wie twee keer kaartjes heeft, ziet eerst wat nog ingevuld moet worden (en daarvan wat het eerst verloopt), en anders de laatste
+  const { rows: prijzen } = await db.query(`select p.id, p.gesprek_id as gesprek, intern.quiz_prijs_stand(p) as stand, p.tot from intern.quiz_prijzen p
+    where winnaar = $1 order by created_at desc`, [p.id]);
+  const prijs = prijzen.filter(x => x.stand === 'invullen').sort((a, b) => a.tot - b.tot)[0] || prijzen[0]; if (prijzen[1]) tel('twee prijzen');
   if (prijs) {
     await gelijk('kaartjes', s.prijs?.stand, prijs.stand); const dag = new Date(nu + 5 * DAG).toISOString().slice(0, 10);
     const { uit } = await zou(p.id, `quiz_kaartje(prijs := $1, film := 103, bioscoop := 'De Hoek', dag := $2, dagdeel := 'avond')`, [prijs.id, dag]);
