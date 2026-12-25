@@ -13,6 +13,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `start/` | De Start met postzegels (gekozen op 22 december 2026, in de app sinds 13.6): eigen [README](start/README.md) met bouwplan, HTML en foto's. Alles onder de Top 10 komt hieruit; van `schermen/start.html` en `fotos/start-…` gelden alleen de balk en de Top 10 nog. |
 | `film/` | De filmpagina met de ronde knop en het menu (gekozen op 24 december 2026, in de app sinds 13.31): eigen [README](film/README.md) met foto's uit de app. `schermen/film.html` en `fotos/film-…` zijn van de pagina daarvoor. |
 | `website/` | De app op een tablet en een laptop (in de app sinds 13.16, met Ontdek in een eigen ontwerp sinds 13.20): eigen [README](website/README.md) met foto's uit de app. |
+| `quiz/` | De filmquiz van de week (in de app sinds 13.35): eigen [README](quiz/README.md) met foto's uit de app. De drie ontwerpen die het niet werden, staan er ook in. |
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 

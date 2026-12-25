@@ -1,6 +1,6 @@
 # Plan: de filmquiz van de week
 
-**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Gebouwd op 24 en 25 december. Wat er staat, lees je in [stand-van-de-code.md](stand-van-de-code.md); hoe hij live gaat in [quiz-live.md](quiz-live.md). Dit plan blijft staan zoals het was, op een paar verbeteringen na.
+**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Gebouwd op 24 en 25 december 2026 (versie 13.35), en op deze Mac van begin tot eind getest. Er staat nog niets online. Wat er staat, lees je in [stand-van-de-code.md](stand-van-de-code.md); hoe hij live gaat in [quiz-live.md](quiz-live.md). Dit plan blijft staan zoals het was, op een paar verbeteringen na.
 
 **Waarom:** elke week een reden om Fillem te openen, en elke week iemand die twee bioscoopkaartjes wint.
 
@@ -299,6 +299,8 @@ Nagekeken in de code van nu.
 13. **VoiceOver leest een vraag niet binnen 10 seconden voor.** Een eerlijke oplossing heb ik nog niet. Bekijk dit in stap 2.
 
 ## Bouwen, in stappen
+
+**Stand op 25 december 2026:** de code van stap 1 tot en met 10 is af, met tests en met een nagespeelde week op deze Mac. Wat nog van jou moet komen: een ja op het pakket voor de meldingen (stap 8), de teksten nalezen (stap 10), en zeggen of 'Het gordijn' het ontwerp blijft (stap 1). Daarna komen de migraties op het testproject en stap 11.
 
 Na elke stap een commit. Een ja op het plan is nog geen ja op wat in de derde kolom staat: dat vraag ik per keer. Elke migratie test ik eerst op deze Mac, met `tools/db-lokaal.mjs`.
 

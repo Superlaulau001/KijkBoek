@@ -82,5 +82,10 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Tekst van een mens | klasse `.citaat` in `styles/base.css` | [vrienden-activiteiten-2](ontwerp/fotos/vrienden-activiteiten-2.webp) |
 | Kleurvakken | `features/zoeken/open.js` | [zoeken-1](ontwerp/fotos/zoeken-1.webp) |
 | Zaal van een groep | `features/groepen/zaal.js` | [groep-zaal-1](ontwerp/fotos/groep-zaal-1.webp) |
+| Gouden stoel | `goudenStoel` in `features/groepen/zaal.js` | [12-goud](ontwerp/quiz/foto/12-goud.webp) |
+| Het doek en de voorste rij van de filmquiz, met jou in het midden | `doek`, `voorsteRij` in `features/quiz/zaal.js` | [1-opgeven](ontwerp/quiz/foto/1-opgeven.webp), [7-punten](ontwerp/quiz/foto/7-punten.webp) |
+| Het gordijn dat de tijd laat zien | `features/quiz/gordijn.js` | [4-vraag](ontwerp/quiz/foto/4-vraag.webp), [5-goed](ontwerp/quiz/foto/5-goed.webp) |
+| Een ranglijst, met de cijfers van de Top 10 | `topVijf` in `features/quiz/uitslag-screen.js` | [8-uitslag](ontwerp/quiz/foto/8-uitslag.webp) |
+| Een kaartje van papier, met een scheurrand | `kaartHtml` in `features/quizprijs/kaart-screen.js` | [11-kaartje](ontwerp/quiz/foto/11-kaartje.webp) |
 | Vel met postzegels, stempel | `velHtml`, `zetZegels`, `stempel` in `features/start/vel.js` | [2-vel](ontwerp/start/foto/2-vel.webp) |
 | Een zegel los van het vel | `features/start/zegel.js` | [3-zegel](ontwerp/start/foto/3-zegel.webp), [4-zegel-gezien](ontwerp/start/foto/4-zegel-gezien.webp) |
