@@ -105,7 +105,7 @@
   "dagdeel": { "middag": "In the afternoon", "avond": "In the evening", "maakt-niet-uit": "Any time" },
   "bewaard": "Saved.", "bewaren": "Saving…", "gekopieerd": "Copied", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",
   "fout": {
-    "geen-toegang": "You are not an admin (any more).", "niet-gevonden": "This week no longer exists.", "ongeldig": "The server does not accept this. Check what you filled in.", "te-laat": "It is too late for that now.", "te-vroeg": "It is too early for that.",
+    "geen-toegang": "You are not an admin (any more).", "niet-gevonden": "That no longer exists. The account may have been deleted.", "ongeldig": "The server does not accept this. Check what you filled in.", "te-laat": "It is too late for that now.", "te-vroeg": "It is too early for that.",
     "te-weinig": "Too few people signed up.", "geen-vragen": "Get the 15 questions ready first.", "botst": "Another week is already running then.", "niemand": "There is nobody left to give the tickets to.", "leeg": "Write something first.", "te-lang": "That is too long.",
     "niet-beschikbaar": "The quiz is not on this server yet.", "offline": "You have no internet. Try again in a moment.", "server": "The server is not responding. Try again in a moment.", "te-groot": "This picture is too large. Choose another one.",
     "geen-foto": "This picture won’t open. Choose another one.", "geen-kopie": "Copying does not work here. Write it down yourself.", "anders": "That did not work. Try again."

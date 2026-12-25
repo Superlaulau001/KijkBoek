@@ -242,6 +242,7 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await A.ev(bewerk(4, 'Wat telt de nieuwe portier?') + midden('#qb-staat')); await kijk(o, 'vraag-anders'); await A.ev(TERUG_VRAGEN);
     await kijk(o, 'vragen-anders');
     await A.ev(act('qbNieuwste') + even(200)); await kijk(o, 'vragen-nieuwste'); await A.ev(zeker('qbHoud') + weg('[data-act="qbHoud"]') + even(300));
+    for (let i = 0; i < 40 && s.deze.vragen[4].vraag !== 'Wat telt de nieuwe portier?'; i++) await A.ev(even(100));   // tot het op de server staat
     gelijk('wat hier stond', [s.deze.vragen[2].antwoorden[0] === 'Een nacht langer', s.deze.vragen[4].vraag], [false, 'Wat telt de nieuwe portier?']);
     await straks(o, '2027-01-20', '19:20'); await week(o); await vragen(o);
     await A.ev(vraag(5) + midden('[data-act="qbVraagWeg"]') + act('qbVraagWeg') + even(200)); await kijk(o, 'vraag-weg');
