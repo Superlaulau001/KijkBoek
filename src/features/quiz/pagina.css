@@ -14,16 +14,25 @@
    van het voorbeeld altijd onderaan staat */
 .qpag { --qstoel: clamp(76px, 14.2vh, 120px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(20, auto) 1fr auto; margin: -14px calc(-1 * var(--zij)) 0; padding: 0 var(--zij); overflow-anchor: none; }   /* op zijn plek houden doet delen.js zelf, ook op iOS */
 .qpag > [hidden] { display: none; }
-.qpag :where(h2) { margin: 0; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; } .qpag :where(p) { margin: 0; }
+.qpag :where(h2:not(.qscore)) { margin: 0; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; } .qpag :where(p) { margin: 0; }
 .qpag .btn:not(.pri) { background: var(--kleur-vlak-2); } .qpag .qscore { white-space: nowrap; } .qpag .vstand .btn { margin-top: 16px; color: var(--kleur-tekst); }
 
-/* Het doek: licht, een eind van de muur af. Met het gordijn ervoor, of zwart: over de volle breedte, net zo groot en op dezelfde plek als in de zaal zelf */
+/* Het doek: licht, een eind van de muur af. Met het gordijn ervoor, of zwart: over de volle breedte */
 .qpag > [data-deel="doek"] { padding-top: 24px; }
-.qpag .qdoek { min-height: 190px; gap: 10px; } .qpag .qdoek h2 { font-size: min(var(--tekst-2xl), 7.7vw); line-height: 1.14; letter-spacing: -.015em; }   /* zo blijft de prijs op drie regels, ook met grote letters */ .qpag .qdoek p { line-height: 1.32; }
+.qpag .qdoek { min-height: 190px; gap: 10px; } .qpag .qdoek h2:where(:not(.qscore)) { font-size: min(var(--tekst-2xl), 7.7vw); line-height: 1.14; letter-spacing: -.015em; }   /* zo blijft de prijs op drie regels, ook met grote letters */ .qpag .qdoek p { line-height: 1.32; }
 .qpag:is(.gordijn, .zwart) { --qhoog: min(56.25vw, 26vh); --qlicht: var(--qhoog); }
 .qpag:is(.gordijn, .zwart) > [data-deel="doek"] { margin: 0 calc(-1 * var(--zij)); padding: 0; }
 .qpag:is(.gordijn, .zwart) .qdoek { min-height: var(--qhoog); padding: 12px 20px; }
-.qpag .qdoek .qaftel { font-weight: 500; font-size: 1.25rem; line-height: 1.2; letter-spacing: 0; } .qaftel .qtot { display: block; min-height: 1.05em; font-weight: 600; font-size: min(7rem, 15vh, 30vw); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+/* Loop je naar binnen, dan blijft het gordijn hangen waar het hangt: het is hier even hoog en op dezelfde plek als in het spelscherm (spel.css), met dezelfde
+   letters. De balk bovenaan is daarom op een telefoon net zo hoog als daar de rij met het kruisje */
+@media (max-width: 699px) {
+  .kopbalk:has(+ .lang > .qpag:is(.gordijn, .zwart)) { padding-block: var(--veilig-boven) 0; border: 0; box-shadow: 0 1px var(--kleur-lijn); }
+  .kopbalk:has(+ .lang > .qpag:is(.gordijn, .zwart)) > * { height: 44px; min-height: 0; }
+}
+@media (max-width: 350px) and (max-height: 600px) { .qpag:is(.gordijn, .zwart) { --qhoog: 21.8vh; } }
+.qpag.zwart .qdoek { grid-template-columns: 100%; justify-items: center; gap: 0; padding: 0 18px; } .qpag.zwart .qdoek p { font-weight: 500; font-size: min(var(--tekst-lg), 21px); }
+.qpag.zwart .qscore b { font-size: min(5.75rem, 13vh, 23vw, .46 * var(--qhoog)); } .qpag.zwart .qstreep { margin: calc(.065 * var(--qhoog)) auto calc(.045 * var(--qhoog)); }
+.qpag .qdoek .qaftel { padding-bottom: 8px; font-weight: 500; font-size: min(1.25rem, 24px, 5.4vw); line-height: 1.2; letter-spacing: 0; } .qaftel .qtot { display: block; min-height: 1.05em; font-weight: 600; font-size: min(7rem, 15vh, 30vw, .52 * var(--qhoog)); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
 /* Een heel smalle telefoon (of een gewone met 'Weergavezoom'): minder lucht, dan is de knop onder je stoel meteen te zien */
 @media (max-width: 350px) { .qpag.licht { --qstoel: 68px; } .qpag.licht > [data-deel="doek"] { padding-top: 16px; } .qpag.licht .qdoek { min-height: 0; padding: 14px 10px 16px; gap: 8px; } .qpag.licht > [data-deel="rij"] { padding-top: 54px; } }
