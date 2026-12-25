@@ -23,12 +23,11 @@ export const vijftien = () => Array.from({ length: STAPPEN }, (_, i) => voorbeel
 
 /**
  * → s: {weken, aan, log, bak, stuk, rpc(), client, antwoord()}. stuk = fn(naam van het verzoek, args) → 'voor' (het komt niet aan), 'na' (het antwoord komt
- * niet terug) of niets. wacht = fn(naam) → een belofte: zolang blijft het verzoek onderweg. metGeteld: zeg bij elke week of er al geteld is. Dat doet de
- * echte server nog niet, maar de app leest het al.
+ * niet terug) of niets. wacht = fn(naam) → een belofte: zolang blijft het verzoek onderweg.
  */
 export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum = 5, vertraag = 0 } = {}) {
   let teller = 0; const uuid = soort => `${soort}0000000-0000-4000-8000-${String(++teller).padStart(12, '0')}`;
-  const s = { weken: [], aan: true, beheerder, log: [], bak: {}, stuk: null, wacht: null, metGeteld: false, mails: [] };
+  const s = { weken: [], aan: true, beheerder, log: [], bak: {}, stuk: null, wacht: null, mails: [] };
 
   // ---------- opzetten ----------
   /** Een week erbij. o: genre, films, vragen, deelnemers en andere kolommen; ook een andere tijd (start_op: ms). */
@@ -39,13 +38,14 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       uitslag_op: ams(plus(maandag, 3), '12:00'), sluit_op: ams(plus(maandag, 3), '23:59'),
       kaartjes: true, verstuurd: false, besloten: false, afgezegd_om: null, uitslag: false, spelers: null, deelnemers: [], prijzen: [], ...o
     };
-    w.vragen = w.vragen.map((v, i) => ({ nr: i + 1, geschrapt: false, ...v })); s.weken.push(w); s.weken.sort((a, b) => klein(a.maandag, b.maandag)); return w;
+    w.vragen = w.vragen.map((v, i) => ({ nr: i + 1, geschrapt: false, gezien: false, ...v })); s.weken.push(w); s.weken.sort((a, b) => klein(a.maandag, b.maandag)); return w;
   };
   /** Mensen die zich opgaven. Met speel: hoe goed ze zijn (0 tot 1), dan hebben ze ook gespeeld. */
   s.erbij = (w, namen) => namen.forEach(([gebruikersnaam, weergavenaam, goed = null, o = {}], n) => {
     let z = 7 + n * 31; const gooi = () => ((z = (z * 1103515245 + 12345) % 2147483648) / 2147483648);
     const beurt = i => { gooi(); const raak = gooi() < goed - i * .02; return { nr: i + 1, raak, ms: 1500 + Math.floor(gooi() * 6500), weg: false, keuze: true } };
     const antwoorden = goed === null ? [] : Array.from({ length: STAPPEN }, (_, i) => beurt(i));
+    if (antwoorden.length) w.vragen.forEach(v => { v.gezien = true });
     (o.weg || []).forEach(nr => Object.assign(antwoorden[nr - 1], { weg: true, raak: false, keuze: false }));
     w.deelnemers.push({ gebruikersnaam, weergavenaam, antwoorden, reden: null, geschorst: !!o.geschorst, plek: null });
   });
@@ -123,7 +123,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   const weekVorm = w => ({
     id: w.id, maandag: w.maandag, genre: w.genre, kaartjes: w.kaartjes, ...Object.fromEntries(TIJDEN.map(k => [k, iso(w[k])])),
     films: w.films, vragen: w.vragen.length, bezet: w.deelnemers.filter(d => !d.reden).length, spelers: w.spelers, afgezegd: w.afgezegd_om, uitslag: w.uitslag,
-    ...(s.metGeteld ? { geteld: w.besloten } : {}),
+    geteld: w.besloten,
     prijs: huidige(w) ? { stand: stand(w, huidige(w)), wacht: w.prijzen.some(p => laatste(p) && !laatste(p).van_fillem) }
       : vrij(w) ? { stand: 'voorbij', wacht: false } : null
   });
@@ -163,7 +163,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       if (len(vraag) < 1 || len(vraag) > 120 || a.length !== 4 || a.some(x => len(x) < 1 || len(x) > 40) || new Set(a.map(x => x.toLowerCase())).size < 4
         || stuur.test(vraag + a.join('')) || !(v.goed >= 1 && v.goed <= 4) || (v.film_id != null && !(v.film_id > 0)) || len(bron || '') > 300
         || ![null, undefined, 'makkelijk', 'gemiddeld', 'moeilijk'].includes(v.niveau)) mis('ongeldig');
-      return { nr: i + 1, vraag, antwoorden: a, goed: v.goed, film_id: v.film_id ?? null, bron, niveau: v.niveau ?? null, geschrapt: false };
+      return { nr: i + 1, vraag, antwoorden: a, goed: v.goed, film_id: v.film_id ?? null, bron, niveau: v.niveau ?? null, geschrapt: false, gezien: false };
     });
   }
   const F = {
@@ -201,8 +201,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       if (!goed || !(n.start_op + 240_000 <= n.uitslag_op && n.uitslag_op < n.sluit_op)) mis('ongeldig');
       for (const k of TIJDEN) w[k] = n[k]; if (n.dicht_op > nu()) w.besloten = false;
       if (was <= nu() && n.start_op > nu()) {   // de vragen die iemand al zag, tellen niet meer mee tot er nieuwe staan
-        const tot = Math.max(...w.deelnemers.flatMap(d => d.antwoorden.map(a => a.nr + 1)), 0);
-        w.vragen.forEach(v => { if (v.nr <= tot) v.geschrapt = true }); w.deelnemers.forEach(d => { d.antwoorden = [] });
+        w.vragen.forEach(v => { if (v.gezien) v.geschrapt = true }); w.deelnemers.forEach(d => { d.antwoorden = [] });
       }
       return heel(w);
     },

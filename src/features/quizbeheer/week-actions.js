@@ -21,7 +21,7 @@ registerActions({
   qbAf() {
     const d = topS(); if (isTop('quizWeek') && !d.bezig && weetZeker(d, 'zekerAf')) doe(d, 'zekerAf', () => zegAf(d.id));
   },
-  qbDoor() {   // was er nog niet geteld, dan doet de server dat meteen, en zijn het er te weinig, dan gaat hij alsnog niet door
+  qbDoor() {   // meldde er zich intussen iemand af en was er nog niet geteld, dan kan hij alsnog niet doorgaan
     const d = topS(), klaar = r => toast(r.week.afgezegd ? foutTekst('te-weinig') : tk('terug.klaar'));
     if (isTop('quizWeek', 'qbVragen')) doe(d, 'door', () => zegAf(d.id, false), klaar);
   },

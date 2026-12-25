@@ -10,11 +10,10 @@ export const VAN_SERVER = new Set([
 ]);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
-/** Een week in de lijst. vragen = hoeveel er klaarstaan; geteld = waren er genoeg aanmeldingen toen het aanmelden dichtging (null: dat zegt de server er niet
- *  bij); prijs = {stand, wacht} of null (wacht: een winnaar van deze week schreef en wacht op antwoord). */
+/** Een week in de lijst. vragen = hoeveel er klaarstaan; geteld = is er al gekeken of er genoeg aanmeldingen zijn; prijs = {stand, wacht} of null (wacht: een winnaar van deze week schreef en wacht op antwoord). */
 export const naarBeheerWeek = r => ({
   ...naarWeek(r), films: (r.films || []).map(Number), vragen: getal(r.vragen) ?? 0, bezet: getal(r.bezet) ?? 0, spelers: getal(r.spelers),
-  geteld: r.geteld ?? null, afgezegd: r.afgezegd ?? null, uitslag: !!r.uitslag, prijs: r.prijs ? { stand: r.prijs.stand, wacht: !!r.prijs.wacht } : null
+  geteld: !!r.geteld, afgezegd: r.afgezegd ?? null, uitslag: !!r.uitslag, prijs: r.prijs ? { stand: r.prijs.stand, wacht: !!r.prijs.wacht } : null
 });
 const naarVraag = v => ({
   nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, filmId: getal(v.film_id), bron: v.bron ?? '', niveau: v.niveau ?? null,

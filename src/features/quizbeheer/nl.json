@@ -39,7 +39,7 @@
     "gespeeld": { "knop": "Quiz ongeldig verklaren", "zeker": "Tik nogmaals om hem ongeldig te verklaren", "uitleg": "Dan komt er geen uitslag en geen winnaar. De spelers zien dat de quiz niet doorging. Alleen op een nieuw moment kan hij nog, en dan begint iedereen opnieuw." }
   },
   "terug": { "door": "Toch laten doorgaan", "verzet": "Kies een nieuw moment", "doorUitleg": "Tot {tot} kan hij nog doorgaan.", "verzetUitleg": "Hij had al moeten beginnen. Hij kan nog wel op een ander moment.", "vragenUitleg": "Staan alle 15 vragen er vóór {tot}, dan kan hij toch doorgaan.", "botstUitleg": "Hij kan nu niet doorgaan: {week} zit in de weg.",
-    "misschien": "Doorgaan lukt alleen als er {dag} genoeg aanmeldingen waren.", "tochNiet": "Doorgaan kan niet meer: er zijn te weinig aanmeldingen.", "klaar": "De quiz gaat weer door" },
+    "tochNiet": "Doorgaan kan niet meer: er zijn te weinig aanmeldingen.", "klaar": "De quiz gaat weer door" },
   "verzet": {
     "knop": "Verzetten", "kop": "Quiz verzetten", "nieuw": "Nieuw moment", "nu": "Hij staat nu op {wanneer}.", "was": "Hij stond op {wanneer}.", "dag": "Dag", "tijd": "Tijd", "doe": "Verzet", "zeker": "Tik nogmaals om te verzetten", "zekerWeg": "Tik nogmaals: alle antwoorden gaan weg", "om": "om {k}", "leeg": "Kies een dag en een tijd.",
     "dan": "De uitslag komt dan {uitslag}, en de groep gaat {dicht} dicht.", "merken": "De spelers krijgen geen bericht. In de app staat meteen de nieuwe tijd.", "weg": "Alle antwoorden gaan weg en iedereen begint opnieuw.", "opnieuw": "Zet daarna nieuwe vragen klaar, want een deel is al gezien. De spelers krijgen geen bericht.",

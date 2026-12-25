@@ -211,18 +211,17 @@ test('om 19.00 afgezegd omdat de vragen er niet stonden: elk scherm zegt wat er 
   staat('Alle 15 vragen staan klaar'); assert.match(melding(), /De quiz gaat weer door/);
 });
 
-test('na afmeldingen kan een afgezegde quiz gewoon terug; was er nog niet geteld, dan zegt de server of het lukt', async () => {
+test('na afmeldingen kan een afgezegde quiz gewoon terug, als er al geteld was', async () => {
   const weg = n => w.deelnemers.splice(0, n);   // zoveel mensen melden zich af
   await zet('2027-01-18', '10:00'); weg(2); await openWeek(w); await druk('qbAf'); staat('Tot woensdag 20.00 kun je hem weer laten doorgaan.'); denk(); await druk('qbAf');
-  staat('Tot woensdag 20.00 kan hij nog doorgaan. Doorgaan lukt alleen als er gisteren genoeg aanmeldingen waren.'); await druk('qbDoor'); assert.equal(w.afgezegd_om, null); staat('Alles staat klaar');
-  // afgezegd toen het aanmelden nog kon, met te weinig mensen: dan telt de server meteen als je hem terugzet
+  staat('Tot woensdag 20.00 kan hij nog doorgaan.'); await druk('qbDoor'); assert.equal(w.afgezegd_om, null); staat('Alles staat klaar');
+  // afgezegd toen het aanmelden nog kon, met te weinig mensen: daarna komt er niemand meer bij
   await zet('2027-01-17', '14:00'); weg(3); await openWeek(w); await druk('qbAf'); staat('Tot vandaag 23.59 kun je hem weer laten doorgaan.'); denk(); await druk('qbAf');
-  klokOp('2027-01-18', '10:00'); await openWeek(w); await druk('qbDoor'); assert.equal(w.afgezegd_om, 'te-weinig'); staat('Er waren maar 3 aanmeldingen.');
-  assert.match(melding(), /Er zijn te weinig aanmeldingen/); staatNiet('Toch laten doorgaan');
-  // zegt de server erbij of er geteld is, dan weten we het zeker
-  for (const [dag, tijd, zin] of [['2027-01-17', '14:00', 'Doorgaan kan niet meer: er zijn te weinig aanmeldingen.'], ['2027-01-18', '09:00', 'Tot woensdag 20.00 kan hij nog doorgaan.']]) {
-    await zet(dag, tijd); s.metGeteld = true; s.bij(w); weg(3); await openWeek(w); await drukZeker('qbAf'); klokOp('2027-01-18', '10:00'); await openWeek(w); staat(zin);
-  }
+  staat('Tot vandaag 23.59 kan hij nog doorgaan.'); klokOp('2027-01-18', '10:00'); await openWeek(w);
+  staat('Doorgaan kan niet meer: er zijn te weinig aanmeldingen.'); staatNiet('Toch laten doorgaan');
+  // toen waren het er genoeg, en vlak voor je tikt meldt er zich iemand af: de server telt dan pas, en zegt nee
+  await zet('2027-01-17', '14:00'); await openWeek(w); await drukZeker('qbAf'); klokOp('2027-01-18', '10:00'); await openWeek(w); weg(3); await druk('qbDoor');
+  assert.equal(w.afgezegd_om, 'te-weinig'); staat('Er waren maar 3 aanmeldingen.'); assert.match(melding(), /Er zijn te weinig aanmeldingen/); staatNiet('Toch laten doorgaan');
 });
 
 // ---------- wat vanzelf binnenkomt ----------

@@ -39,7 +39,7 @@
     "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that the quiz was called off. It can only still be played at a new time, and then everyone starts over." }
   },
   "terug": { "door": "Let it go ahead after all", "verzet": "Pick a new time", "doorUitleg": "It can still go ahead until {tot}.", "verzetUitleg": "It should have started already. It can still go ahead at another time.", "vragenUitleg": "If all 15 questions are in before {tot}, it can still go ahead.", "botstUitleg": "It cannot go ahead now: {week} is in the way.",
-    "misschien": "It can only go ahead if there were enough sign-ups {dag}.", "tochNiet": "It can no longer go ahead: there are too few sign-ups.", "klaar": "The quiz is going ahead after all" },
+    "tochNiet": "It can no longer go ahead: there are too few sign-ups.", "klaar": "The quiz is going ahead after all" },
   "verzet": {
     "knop": "Move", "kop": "Move the quiz", "nieuw": "New time", "nu": "It is now set for {wanneer}.", "was": "It was set for {wanneer}.", "dag": "Day", "tijd": "Time", "doe": "Move", "zeker": "Tap again to move it", "zekerWeg": "Tap again: all answers will be deleted", "om": "at {k}", "leeg": "Choose a day and a time.",
     "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "weg": "All answers will be deleted and everyone starts over.", "opnieuw": "Get new questions ready after this, because some have already been seen. Players get no message.",

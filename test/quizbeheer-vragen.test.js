@@ -80,7 +80,7 @@ test('een vraag bewerken: tellers, wat er mist, welk antwoord goed is, en vanzel
   await vul('bron', 'https://voorbeeld.example/hond');
   await loop(2100); await rust(); assert.deepEqual({ ...w.vragen[3], nr: 0 }, {
     nr: 0, vraag: 'Hoe heet de hond?', antwoorden: ['Rex', 'Max', 'Bobbie', 'Lassie'], goed: 3, film_id: 104, bron: 'https://voorbeeld.example/hond',
-    niveau: 'moeilijk', geschrapt: false
+    niveau: 'moeilijk', geschrapt: false, gezien: false
   });
   assert.equal(el('#qb-staat').innerHTML, 'Bewaard.'); await tikOp('qbNaar', 4); assert.deepEqual([topS().k, topS().i], ['qbVraag', 4]);
   await tikOp('qbNaar', 15); assert.equal(topS().i, 4, 'verder dan 15 gaat het niet');

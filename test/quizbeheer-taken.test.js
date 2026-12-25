@@ -24,7 +24,7 @@ const week = (o = {}, maandag = '2027-01-18') => {
   const na = (n, tijd) => op(plusDagen(maandag, n), tijd);
   return { id: maandag, maandag, genre: 'horror', openOp: na(-1, '13:00'), dichtOp: na(-1, '23:59'), filmsOp: na(0, '12:00'), startOp: na(2, '20:00'),
     uitslagOp: na(3, '12:00'), sluitOp: na(3, '23:59'),
-    films: [], vragen: 0, bezet: 12, spelers: null, kaartjes: true, afgezegd: null, uitslag: false, prijs: null, ...o };
+    films: [], vragen: 0, bezet: 12, spelers: null, kaartjes: true, geteld: false, afgezegd: null, uitslag: false, prijs: null, ...o };
 };
 const zes = [1, 2, 3, 4, 5, 6], wat = (...a) => K.takenVan(...a).map(t => t.wat + (t.laat ? '!' : ''));
 
@@ -209,14 +209,12 @@ test('een afgezegde week toch laten doorgaan', () => {
   assert.equal(w('geen-vragen', q.startOp - 1000), 'door', 'de vragen staan er nu wel'); assert.equal(w('geen-vragen', q.startOp), 'verzet');
   assert.equal(w('zelf', q.sluitOp), null);
   // de server telt één keer, als het aanmelden dichtgaat. Wie zich daarna afmeldt, houdt de quiz niet meer tegen
-  assert.equal(w('geen-vragen', q.startOp - 1000, { bezet: 4 }), 'door', 'dan is er altijd al geteld');
+  assert.equal(w('geen-vragen', q.startOp - 1000, { bezet: 4, geteld: true }), 'door');
   const zelf = (o, nu = q.dichtOp) => {
-    const x = week({ afgezegd: 'zelf', vragen: VRAGEN, bezet: 4, ...o }); return [K.terugWeg(x, nu, 5), K.isOnzeker(x, nu, 5), K.terugTot(x, 5, nu) === x.startOp];
+    const x = week({ afgezegd: 'zelf', vragen: VRAGEN, bezet: 4, ...o }); return [K.terugWeg(x, nu, 5), K.terugTot(x, 5) === x.startOp];
   };
-  assert.deepEqual(zelf(), ['door', true, true], 'dat weet alleen de server'); assert.deepEqual(zelf({ geteld: true }), ['door', false, true]);
-  assert.deepEqual(zelf({ geteld: false }), [null, false, false]); assert.deepEqual(zelf({}, q.dichtOp - 1), ['door', false, false], 'aanmelden kan nog');
-  assert.deepEqual(zelf({ bezet: 5 }), ['door', false, true]); assert.equal(K.geteld(week({ afgezegd: 'overslaan', geteld: true }), q.dichtOp), false);
-  assert.equal(K.terugTot(week({ bezet: 4 }), 5, q.dichtOp), q.startOp, 'je zegt hem nu pas af, en er is al geteld'); assert.equal(K.terugTot(week({ bezet: 4 }), 5, q.dichtOp - 1), q.dichtOp);
+  assert.deepEqual(zelf({ geteld: true }), ['door', true]); assert.deepEqual(zelf(), [null, false]); assert.deepEqual(zelf({}, q.dichtOp - 1), ['door', false], 'aanmelden kan nog');
+  assert.deepEqual(zelf({ bezet: 5 }), ['door', true]); assert.deepEqual(zelf({ afgezegd: 'overslaan', geteld: true }), [null, false], 'een overgeslagen week telt hij opnieuw');
   // de week ervoor is erdoorheen verzet, of een latere week ging al open
   const vorige = week({ startOp: op('2027-01-18', '20:00'), sluitOp: op('2027-01-19', '23:59') }, '2027-01-11'), deze = week({ afgezegd: 'overslaan', vragen: VRAGEN });
   assert.equal(K.terugWeg(deze, q.openOp - 1, 5, [vorige, deze]), 'botst'); assert.equal(K.inDeWeg(deze, deze.sluitOp, [vorige, deze], q.openOp - 1), vorige);

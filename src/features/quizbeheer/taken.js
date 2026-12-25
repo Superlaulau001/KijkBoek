@@ -94,22 +94,17 @@ export const laatsteUur = (q, nu) => nu >= vragenVoor(q) && nu < q.startOp;
 export const magSchrappen = (q, nu) => nu >= q.startOp && !q.uitslag;
 export const magAfzeggen = (q, nu) => !q.afgezegd && !q.uitslag && nu < q.uitslagOp;
 export const magVerzetten = (q, nu) => !q.uitslag && !q.afgezegd && nu < q.uitslagOp;
-/** Heeft de server de aanmeldingen al geteld, en waren het er genoeg? Dat doet hij één keer, als het aanmelden dichtgaat; wie zich daarna afmeldt, verandert
- *  daar niets meer aan. → true, false (nog niet: laat je hem toch doorgaan, dan telt hij alsnog), of null: je zei hem zelf af, en de server zegt het er niet bij. */
-export function geteld(q, nu) {
-  if (q.afgezegd === 'overslaan') return false; if (q.geteld != null) return q.geteld;
-  if (nu < q.dichtOp) return false; return !q.afgezegd || q.afgezegd === 'geen-vragen' || null;
-}
+/** Is er al gekeken of er genoeg aanmeldingen zijn? Dat doet de server één keer, als het aanmelden dichtgaat; wie zich daarna afmeldt, verandert daar niets meer
+ *  aan. Laat je een overgeslagen week toch doorgaan, dan telt hij opnieuw. */
+const isGeteld = q => q.geteld && q.afgezegd !== 'overslaan';
 /** Tot wanneer een afgezegde week, of een die je nu afzegt, nog gewoon kan doorgaan. Moet er nog geteld worden en zijn het er te weinig, dan tot het aanmelden
  *  dichtgaat: daarna komt er niemand meer bij. */
-export const terugTot = (q, minimum, nu) => (geteld(q, nu) === false && q.bezet < minimum ? q.dichtOp : q.startOp);
-/** Zijn het er nu te weinig, en weten we niet of het er genoeg waren toen er geteld werd? Dan kan alleen de server zeggen of hij nog doorgaat. */
-export const isOnzeker = (q, nu, minimum) => nu >= q.dichtOp && q.bezet < minimum && geteld(q, nu) === null;
+export const terugTot = (q, minimum) => (isGeteld(q) || q.bezet >= minimum ? q.startOp : q.dichtOp);
 /** Een afgezegde week toch laten doorgaan: 'door' (kan meteen), 'verzet' of 'vragen' (moet eerst), 'botst' (een andere week zit in de weg), of null (kan
  *  niet meer). minimum = zoveel mensen moeten er meedoen (een instelling van de server). */
 export function terugWeg(q, nu, minimum, weken = []) {
   if (!q.afgezegd || q.afgezegd === 'te-weinig' || q.uitslag || nu >= q.sluitOp) return null;
-  if (nu >= q.dichtOp && q.bezet < minimum && geteld(q, nu) === false) return null;   // aanmelden kan niet meer, dus de server zegt hem meteen weer af
+  if (nu >= q.dichtOp && q.bezet < minimum && !isGeteld(q)) return null;   // aanmelden kan niet meer, dus de server zegt hem meteen weer af
   if (nu >= q.startOp) return 'verzet';
   if (inDeWeg(q, q.sluitOp, weken, nu)) return 'botst';
   return laatsteUur(q, nu) && q.vragen < VRAGEN ? 'vragen' : 'door';

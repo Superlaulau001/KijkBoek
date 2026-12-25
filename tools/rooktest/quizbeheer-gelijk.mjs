@@ -107,11 +107,12 @@ async function doeMee(i) {
     if (r.ok) s.erbij(w, [[n, hoofd(n), null]]);
   }
 }
-/** Iedereen antwoordt tot de vraag die nu loopt; een enkeling is laat, gaat uit de app of komt niet opdagen. */
+/** Iedereen antwoordt tot de vraag die nu loopt; een enkeling is laat, gaat uit de app of komt niet opdagen. Soms ziet iemand ook de vraag erna nog. */
 async function speel(i) {
   const w = nepWeek(i), q = weekEcht(i), tot = Math.min(15, Math.floor((nu - q.startOp) / 15000));
+  let gezien = 0;
   for (const d of w.deelnemers) {
-    if (d.reden || kans(.15)) continue; const goed = .3 + gooi() * .6;
+    if (d.reden || kans(.15)) continue; const goed = .3 + gooi() * .6; gezien = tot;
     for (let nr = d.antwoorden.length + 1; nr <= tot; nr++) {
       const v = w.vragen[nr - 1], weg = kans(.05), keuze = weg ? null : kans(goed) ? v.goed : v.goed % 4 + 1, ms = tussen(300, 10000);
       await db.query('insert into intern.quiz_antwoorden (quiz_id, user_id, nr, keuze, ms, weg) values ($1, $2, $3, $4, $5, $6)',
@@ -119,6 +120,9 @@ async function speel(i) {
       d.antwoorden.push({ nr, raak: keuze === v.goed, ms, weg, keuze: !weg });
     }
   }
+  if (gezien && gezien < 15 && kans(.5)) gezien++;
+  await db.query('update intern.quiz_vragen set gezien_op = coalesce(gezien_op, now()) where quiz_id = $1 and nr <= $2', [q.id, gezien]);
+  w.vragen.forEach(v => { v.gezien ||= v.nr <= gezien });
 }
 async function winnaarDoet(i) {
   const d = heel.get(i), w = nepWeek(i), j = kans(.85) ? 0 : tussen(0, d.prijzen.length - 1), p = d.prijzen[j], u = mensen.get(p.gebruikersnaam);
@@ -206,7 +210,7 @@ const BEHEER = {
   },
   async heropen(i, q) {
     const d = heel.get(i); if (!d?.prijzen.length) return; const [p, prijs] = eenPrijs(i, 0), r = await doe('heropenen', i, (x, kant) => app.heropen(prijs(kant)));
-    if (!K.winnaarEruit(d)) await voorspel('heropenen', p.stand === 'ingevuld' || (p.stand === 'voorbij' && q.prijs), !!r.ok);
+    if (!K.winnaarEruit(d)) await voorspel('heropenen', p.stand === 'ingevuld' || (p.stand === 'voorbij' && !!q.prijs), !!r.ok);
   }
 };
 

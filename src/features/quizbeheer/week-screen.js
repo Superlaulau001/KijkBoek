@@ -10,7 +10,7 @@ import { openScherm } from '../../ui/scherm.js';
 import { VRAGEN, faseVan } from '../quiz/klok.js';
 import { genreNaam, genreOver } from '../quiz/genres.js';
 import {
-  MIN_FILMS, alGezien, botstMet, inDeWeg, isOnzeker, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenKlaar,
+  MIN_FILMS, alGezien, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenKlaar,
   vragenVoor
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
@@ -72,7 +72,7 @@ function kaartjesRegel(d, q) {
 /** Afzeggen, of een week overslaan zolang niemand zich kon opgeven: daar merkt niemand iets van, dus die knop is niet rood. */
 function afKnop(d, q, t) {
   if (!magAfzeggen(q, t)) return '';
-  const af = t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen', tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0, t), t);
+  const af = t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen', tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0), t);
   return zekerKnop(d, 'zekerAf', {
     act: 'qbAf', label: tk(`af.${af}.knop`), zeker: tk(`af.${af}.zeker`), uitleg: tk(`af.${af}.uitleg`, { tot }), variant: af === 'overslaan' ? '' : 'dng'
   });
@@ -90,8 +90,8 @@ function tijdenDeel(d, q) {
 /** Wat erbij staat als een week niet doorgaat: tot wanneer hij nog kan, wat er dan eerst moet, of dat het niet meer kan. */
 function afUitleg(q, weg, minimum, t) {
   if (!weg) return t < q.sluitOp && q.afgezegd !== 'te-weinig' ? tk('terug.tochNiet') : '';
-  const week = weg === 'botst' ? quizVan(inDeWeg(q, q.sluitOp, weken(), t)) : '', zin = tk(`terug.${weg}Uitleg`, { week, tot: totWanneer(terugTot(q, minimum, t), t) });
-  return weg !== 'botst' && isOnzeker(q, t, minimum) ? `${zin} ${tk('terug.misschien', { dag: dagTekst(q.dichtOp, t) })}` : zin;
+  const week = weg === 'botst' ? quizVan(inDeWeg(q, q.sluitOp, weken(), t)) : '';
+  return tk(`terug.${weg}Uitleg`, { week, tot: totWanneer(terugTot(q, minimum), t) });
 }
 /** Een week die niet doorgaat: waarom niet, en of dat nog anders kan. */
 function afDeel(d, q) {
