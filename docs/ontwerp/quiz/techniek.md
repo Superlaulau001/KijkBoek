@@ -178,7 +178,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 | `kaart-screen.js`, `pagina-screen.js`, `uitslag-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina, de top 5, het venster 'Doe mee' |
 | `delen.js`, `leven.js` | De pagina bijwerken zonder dat er onder je vinger iets verspringt; aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
 | `spel.js`, `gordijn.js`, `spel-stand.js` | Spelen, zonder scherm: het verloop van vraag tot vraag, het gordijn dat in tien seconden dichtgaat, en wat er bij elke stand hoort |
-| `spelen.js`, `spel-screen.js`, `spel-doek.js`, `spel.css`, `spel-groot.css` | Spelen, op het scherm: een laag over alles heen, geen venster |
+| `spelen.js`, `aanraken.js`, `spel-screen.js`, `spel-doek.js`, `spel.css`, `spel-groot.css` | Spelen, op het scherm: een laag over alles heen, geen venster. `aanraken.js` telt wat elke vinger doet |
 | `zaal.js`, `zaal.css`, `beelden.js` | De zaal van dichtbij (doek, stoelen), en de filmbeelden die tijdens het wachten al binnenkomen |
 | `lokaal.js`, `oefenvragen.json` | Een quiz die op je telefoon zelf draait, met dezelfde regels als de server: het oefenen en het voorbeeld |
 | `herinner.js`, `herinner-screen.js`, `agenda.js` | Welke meldingen de telefoon klaarzet; het agendabestand voor de website |
@@ -187,7 +187,8 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 
 ### Spelen
 
-- De laag opent vanaf 15 minuten voor de start, of voor een oefening. Escape, de terugknop en uitloggen sluiten hem.
+- De laag opent vanaf 15 minuten voor de start, of voor een oefening. Het kruisje, Escape en de terugknop sluiten hem; staat er een vraag open waar je nog niets koos, dan vragen ze het eerst. Uitloggen sluit meteen.
+- **Aanraken:** de app volgt elke vinger zelf (`aanraken.js`). Een antwoord telt als je je vinger optilt van de rij waar je hem neerzette, bij de vraag die er toen stond. Zo legt een iPhone met twee vingers tegelijk nooit een antwoord vast dat niemand aanraakte, en telt lang indrukken gewoon mee.
 - **Klok:** elke stand meet het verschil met de server; de meting met de kortste reistijd telt.
 - **Een vraag ophalen:** op T, en elke halve seconde een nieuwe poging als het misgaat, zolang de vraag openstaat. `te-vroeg` = meteen nog eens.
 - **Antwoord:** meteen vastzetten op het scherm en versturen, tot T + 10,9 s opnieuw proberen. In de eerste 0,3 seconde dat een vraag er staat telt een tik niet (`TE_VROEG`): dan was hij nog voor de vraag ervoor.

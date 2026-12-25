@@ -60,7 +60,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   const telling = r => Object.assign(s, { totaal: r.totaal, aantalGoed: r.aantalGoed });
   const neemUitkomst = r => {
     telling(r);
-    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden, keuze: r.keuze, weg: r.weg, uitkomst: { goed: r.goed, punten: r.punten, geschrapt: r.geschrapt, filmId: r.filmId ?? null } });
+    Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden, keuze: r.keuze, weg: r.weg || (s.weg && !r.keuze), uitkomst: { goed: r.goed, punten: r.punten, geschrapt: r.geschrapt, filmId: r.filmId ?? null } });
   };
 
   function tik() {
@@ -87,7 +87,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
       if (!loopt || s.nr !== nr || dit !== ronde) return;
       if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
       if (KLAAR.has(r.fout)) return stopOm(r.fout);
-      if (!NETWERK.has(r.fout) || bron.nu() + NOG_EENS >= tot) { s.mislukt = r.fout; return bij(s) }
+      if (!NETWERK.has(r.fout) || bron.nu() + NOG_EENS >= tot) { if (wat.keuze) s.mislukt = r.fout; return bij(s) }
       await wacht(NOG_EENS);
     }
   }

@@ -40,6 +40,13 @@ test('uit de app tijdens een vraag: die telt niet, en de volgende gewoon wel', a
   await o.door(3000); assert.equal(o.s.nr, 2); o.spel.kies(2); await o.door(100); assert.equal(o.spel.verborgen(), false, 'al gekozen: dan mag je weg'); assert.equal(o.s.weg, false);
 });
 
+test('weg uit de app zonder internet, en het komt pas terug als de tijd om is: je was weg, en er kwam geen antwoord te laat aan', async () => {
+  const o = opstelling(); o.spel.begin(); await o.door(2000); o.stuk.antwoord = 'offline'; assert.equal(o.spel.verborgen(), true); await o.door(9500); delete o.stuk.antwoord;
+  await o.door(1500); assert.equal(o.s.uitkomst.goed, 1); assert.deepEqual([o.s.weg, o.s.mislukt, o.s.keuze], [true, null, null]);
+  // kende de server toch een antwoord van je (van een ander toestel), dan telt dat
+  const p = opstelling(); p.spel.begin(); await p.door(2000); await p.echt.antwoord(1, { keuze: 1 }); p.stuk.antwoord = 'offline'; p.spel.verborgen(); await p.door(11_000); assert.deepEqual([p.s.weg, p.s.mislukt, p.s.keuze], [false, null, 1]);
+});
+
 test('een tik op het moment dat de vraag verschijnt telt niet: dan was hij nog voor de vraag ervoor', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.s.vraag, 'Vraag 1');
   assert.equal(o.spel.kies(2), false); assert.equal(o.s.keuze, null); await o.door(150); assert.equal(o.spel.kies(2), false);

@@ -149,7 +149,6 @@ function zetTerug(terug) {
   if (naar === vak) vak.tabIndex = -1;
   naar.focus({ preventScroll: true });
 }
-export const isOefenen = () => !!los?.oefenen;
 
 // ---------- wat je doet ----------
 const pasNet = () => performance.now() - los.op < DUBBEL;
