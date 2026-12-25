@@ -29,8 +29,8 @@ const zinnen = (l, soort = '') => l.map(r => `<p${soort && ` class="${soort}"`}>
 const DOEK = {
   licht: p => doek(`<h2>${p.win}</h2><p>${p.doel}</p>`),
   gordijn: ({ stand: s }) => doek(s.tot ? `<h2 class="qaftel">${s.kop} ${klokVak(s.tot)}</h2>` : `<h2>${s.kop || s.regels[0].replace(/\.$/, '')}</h2>`, 'dicht'),
-  zwart: p => (p.stand.punten ? puntenDoek(p.q.punten) : doek(`<h2>${p.stand.kop}</h2>`, 'zwart')),
-  winst: p => doek(`<h2>${p.prijs?.kop || tk('kaart.gewonnen')}</h2><p>${p.prijs?.regel || p.uitslag?.punten || ''}</p>`, 'qwinst'),
+  zwart: ({ stand: s }) => (s.punten ? puntenDoek(s.punten) : doek(`<h2>${s.kop}</h2>`, 'zwart')),
+  winst: ({ prijs, opDoek, uitslag }) => doek(opDoek ? `<h2>${prijs.kop}</h2><p>${prijs.regel}</p>` : `<h2>${tk('kaart.gewonnen')}</h2><p>${uitslag.punten}</p>`, 'qwinst'),
   lijst: p => `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}`
 };
 /** De voorste rij: jouw stoel in het midden, in het licht. Hij loopt aan twee kanten door tot buiten beeld. Wie er zijn, zitten zo dicht mogelijk bij jou. */
@@ -62,14 +62,16 @@ function onder({ stand: s, ook }, d) {
   if (!d.afmelden) return `${regels}<button class="linkbtn" data-act="${af.act}">${af.label}</button>`;
   return `${regels}<button class="linkbtn" data-act="${af.act}" aria-describedby="qzeker">${tk('afmelden.ja')}</button><p id="qzeker">${tk('afmelden.uitleg')}</p>`;
 }
-/** Een waarschuwing als je je weer kunt opgeven: in de app een schakelaar, op de website iets voor in je agenda. */
+/** Een waarschuwing als je je weer kunt opgeven: in de app een schakelaar, op de website iets voor in je agenda. Niet voor wie nooit mee kan doen. */
 function herinnering(b) {
+  if (!b.speler) return '';
   if (herinner.kan()) {
     return `<button class="qregel" role="switch" aria-checked="false" data-act="quizHerinner"><span>${tk('knop.herinner')}</span><i class="qschuif"></i></button>`;
   }
-  return !isNative() && afspraakVan(b) ? regel(tk('knop.agenda'), 'quizAgenda') : '';
+  const a = !isNative() && afspraakVan(b); return a ? regel(tk('knop.' + a.knop), 'quizAgenda', 'cal') : '';
 }
-const regel = (tekst, act) => `<button class="qregel" data-act="${act}"><span>${tekst}</span>${svg('chev', 2)}</button>`;
+/** Een rij met een pijltje als je ergens heen gaat. Voor je agenda haal je een bestand op: dan staat er een kalender. */
+const regel = (tekst, act, icoon = 'chev') => `<button class="qregel" data-act="${act}"><span>${tekst}</span>${svg(icoon, 2)}</button>`;
 
 const films = l => `<h2>${tk('kop.films')}</h2><div class="qfilms">${l.map(id => afficheKnop(id, filmOf(id).t)).join('')}</div>`;
 /** De week in drie kolommen: dag, tijd en wat. In het wit: waar we nu zijn, en de quiz zelf. Een schermlezer krijgt elke regel in één keer. */
@@ -83,18 +85,19 @@ const uitleg = p => `<h2>${tk('kop.uitleg')}</h2>${zinnen(p.uitleg)}${button({ l
 /** Alle delen van de pagina. Er staat nooit meer dan één knop in de accentkleur. */
 function delen(p, b, d) {
   const s = p.stand, won = p.doek === 'winst', { kop, regel: zin, knop: prijs } = p.prijs || {}, klok = herinnering(b);
-  // won je net, dan is het kaartje de hoofdknop, en staan de top 5 en de groepschat eronder
-  const top5 = won && p.mee ? `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}${zinnen(s.regels)}${s.knoppen.map(k => knopHtml(k, !prijs)).join('')}` : '';
+  // won je net, dan is het kaartje de hoofdknop, en staan de top 5 en de knop naar de chat eronder
+  const top5 = won && p.mee ? `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}${zinnen(s.regels)}${s.knoppen.map(k => knopHtml(k, !p.opDoek)).join('')}` : '';
   return {
-    prijs: prijs && !won ? `<section class="qprijs"><h2>${kop}</h2><p>${zin}</p>${knopHtml(prijs, false)}</section>` : '',
-    doek: DOEK[p.doek](p), rij: p.rij ? rij(p.rij) : '', stand: stand(p), knop: won ? (prijs ? knopHtml(prijs, true) : '') : s.knoppen.map(k => knopHtml(k)).join(''),
+    prijs: prijs && !p.opDoek ? `<section class="qprijs"><h2>${kop}</h2><p>${zin}</p>${knopHtml(prijs, false)}</section>` : '',
+    doek: DOEK[p.doek](p), rij: p.rij ? rij(p.rij) : '', stand: stand(p), knop: won ? (p.opDoek ? knopHtml(prijs, true) : '') : s.knoppen.map(k => knopHtml(k)).join(''),
     goud: s.teWeinig ? goud() : '', onder: onder(p, d), hier: s.herinner ? klok : '', films: p.films ? films(p.films) : '',
     uitslag: top5 || (p.uitslag && !p.mee ? vorige(p.uitslag) : ''),
     week: p.week ? week(p.week) : '', uitleg: uitleg(p), agenda: s.herinner ? '' : klok, regels: regel(t('quiz.regels'), 'quizRegels')
   };
 }
 
-let zat = '', komt = 0;   // zat: de quiz waar je op je stoel zat toen de pagina voor het laatst werd getekend. komt: je hoofd komt nu omhoog
+// zat: de quiz waar je op je stoel zat toen de pagina voor het laatst werd getekend. '' = je stoel was leeg, null = dat was nog niet te zien (laden, geen internet)
+let zat = null, komt = 0;   // komt: je hoofd komt nu omhoog
 /** druk: de quiz is bezig, dus oefenen kan niet. kort en later zijn voor een groot scherm: er is geen week en geen uitslag, of je won een vorige quiz. */
 const soortVan = p => [p.doek === 'lijst' ? 'lijst' : 'qzaal ' + p.doek, !p.oefenen && 'druk', !p.week && !p.uitslag && 'kort', p.doek === 'winst' && !p.mee && 'later'].filter(Boolean).join(' ');
 /** d = {bezig, afmelden} (meedoen.js) */
@@ -103,7 +106,7 @@ export function drawQuiz(d) {
   const nu = bron().nu(), b = beeldVan(bron().stand(), nu), p = b.stand === 'ok' && paginaVan(b, nu, { web: !isNative() }), balk = bron().voorbeeld ? voorbeeldBalk() : '';
   const bij = tekenDelen(d, p ? { titel: p.mee && p.doek !== 'licht' ? p.naam : t('quiz.naam'), soort: soortVan(p), bezig: d.bezig, delen: { ...delen(p, b, d), balk } }
     : { titel: t('quiz.naam'), delen: { leeg: standHtml(b, laadFout, 'quizOpnieuw') || `<p class="vstand">${tk('geenQuiz')}</p>`, balk } });
-  const zit = p && p.mee && p.rij?.ik ? p.q.id : ''; if (bij && zit && !zat) gaZitten(d);
+  const zit = !p ? null : p.mee && p.rij?.ik ? p.q.id : ''; if (bij && zit && zat === '') gaZitten(d);
   zat = zit; zetSchuif(); zetBalk();
 }
 /** Je doet net mee: jouw hoofd komt één keer achter de leuning omhoog. De klasse staat op het vak, dus een volgende keer tekenen begint de beweging niet opnieuw. */

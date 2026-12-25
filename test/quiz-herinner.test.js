@@ -109,11 +109,13 @@ test('de website: niets', async () => {
   const x = proef({ kan: false }); await x.h.kijk(); await x.h.doetMee(); x.h.bij(); assert.equal(x.opgehaald + x.gepland.length, 0); assert.equal(await x.h.zetOpgeven(true), 'magNiet'); assert.equal(x.h.kan(), false);
 });
 
-const beeld = b => ({ stand: 'ok', fase: 'open', mee: false, q: null, volgende: null, ...b });
+const beeld = b => ({ stand: 'ok', fase: 'open', mee: false, q: null, opnieuw: null, ...b });
 test('agenda: doe je mee, dan de quiz; anders de volgende keer opgeven; anders niets', () => {
   const q = week('2027-01-11'), v = week('2027-01-18');
-  const a = afspraakVan(beeld({ q, volgende: v, mee: true })); assert.equal(a.begin, q.startOp); assert.equal(a.titel, 'Filmquiz: horror');
-  for (const b of [{ q, volgende: v }, { q, volgende: v, mee: true, fase: 'uitslag' }, { q, volgende: v, mee: true, fase: 'afgezegd' }]) assert.equal(afspraakVan(beeld(b)).begin, v.openOp);
+  const a = afspraakVan(beeld({ q, opnieuw: v, mee: true })); assert.deepEqual([a.begin, a.titel, a.knop], [q.startOp, 'Filmquiz: horror', 'agendaQuiz']);
+  for (const [b, knop] of [[{ q, opnieuw: v, doel: v, fase: 'wacht' }, 'agendaOpgeven'], [{ q, opnieuw: v, doel: q }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, fase: 'uitslag' }, 'agendaVolgende'], [{ q, opnieuw: v, doel: v, mee: true, fase: 'afgezegd' }, 'agendaVolgende']]) {
+    const x = afspraakVan(beeld(b)); assert.deepEqual([x.begin, x.titel, x.knop], [v.openOp, 'Opgeven voor de filmquiz', knop], 'de knop zegt wat er in je agenda komt: het opgeven waar de pagina over gaat, of de volgende keer');
+  }
   assert.equal(afspraakVan(beeld({ q })), null); assert.equal(afspraakVan({ stand: 'laden' }), null);
 });
 test('het agendabestand: tijden in UTC, vaste id, twee keer een seintje, regels van hooguit 75 bytes', () => {
