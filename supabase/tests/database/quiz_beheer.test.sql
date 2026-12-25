@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(194);
+select plan(195);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -157,7 +157,7 @@ select pg_temp.nieuw('dicht', '-1 minute', 5, 2);
 select is(pg_temp.kan($$quiz_sluit_uit(pg_temp.w(1), 'eef_quizbeheer', 'Speelt met twee accounts.')$$, true), 'ja', 'een week met vijf mensen, van wie er een is uitgesloten');
 select is(pg_temp.kan($$quiz_zet(pg_temp.w(1), null, '{27205,603}')$$, true), 'ja', 'met twee films, en nog maar twee vragen');
 select is(public.quiz_beheer() -> 'weken' -> 0, pg_temp.rij() - array['zout', 'gesprek_id', 'besloten_op', 'aanmeldingen', 'afgezegd_op', 'afgezegd_om', 'uitslag_gemaakt_op', 'verstuurd_op', 'winnaar', 'created_at']
-  || '{"films": [27205, 603], "vragen": 2, "bezet": 4, "spelers": null, "afgezegd": null, "uitslag": false, "prijs": null}', 'in de lijst staat van elke week precies wat er is afgesproken');
+  || '{"films": [27205, 603], "vragen": 2, "bezet": 4, "spelers": null, "geteld": false, "afgezegd": null, "uitslag": false, "prijs": null}', 'in de lijst staat van elke week precies wat er is afgesproken');
 select is(public.quiz_beheer_week(pg_temp.w(1)) -> 'week', public.quiz_beheer() -> 'weken' -> 0, 'en in de week zelf staat hetzelfde');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.quiz_beheer_week(pg_temp.w(1))) k), array['prijzen', 'spelers', 'vragen', 'week'], 'met daarnaast de vragen, de spelers en de prijzen');
 
@@ -281,6 +281,9 @@ select pg_temp.nieuw('dicht', '-1 hour', 5);
 select pg_temp.zeg_af();
 select pg_temp.week(1, 'dicht', '1 hour');
 select is(pg_temp.toch_door(), 'gaat door', 'met vijf mensen gaat hij dan gewoon door');
+select pg_temp.kan($$quiz_sluit_uit(pg_temp.w(1), 'eef_quizbeheer', 'Speelt met twee accounts.')$$, true);
+select is(array[public.quiz_beheer() #>> '{weken,0,bezet}', public.quiz_beheer() #>> '{weken,0,geteld}', pg_temp.zeg_af(), pg_temp.toch_door()], array['4', 'true', 'zelf', 'gaat door'],
+  'er is al geteld: valt er daarna iemand weg, dan kan hij nog steeds doorgaan, en de beheerder kan dat zien');
 
 select pg_temp.nieuw('dicht', '0', 0);
 select is(public.quiz_beheer_week(pg_temp.w(1)) #>> '{week,afgezegd}', 'overslaan', 'de quiz stond uit en er deed niemand mee: die week was er gewoon niet');
