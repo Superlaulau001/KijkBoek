@@ -103,5 +103,6 @@ Doe dit elke week, ook als alles er goed uitziet. Een foute vraag kun je na de q
 2. Zijn de andere drie echt fout?
 3. Lees de vraag één keer, in gewoon tempo. Snap je hem meteen?
 4. Weet je het antwoord ook zonder de film te kennen? Dan is hij te makkelijk, of hij verklapt zichzelf.
+5. Staan ze alle 15 in de app, tik dan op 'Speel ze zelf'. Je ziet ze dan precies zoals een speler, met de klok erbij. Haal je het lezen niet in tien seconden, dan is de vraag te lang.
 
 Na de quiz zie je in de app hoeveel mensen elke vraag goed hadden. Bijna iedereen of bijna niemand? Zeg dat er de volgende week bij, dan past Claude het niveau aan.
