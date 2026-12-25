@@ -1,7 +1,11 @@
 /* Het spelen van de filmquiz (spelen.js, spel-screen.js): een laag over de hele app. Van boven naar beneden: het kruisje, het doek met het gordijn, en
    daaronder de zaal, of de vraag met vier antwoorden bij je duim. Alleen tokens uit src/styles/tokens.css, en er beweegt alleen iets met transform en opacity.
    Het doek is op elk moment even hoog: de maat hangt aan het scherm en nooit aan de vraag. cqw en cqh = een honderdste van de laag. */
-.qspel { position: absolute; inset: 0; z-index: 25; container-type: size; overflow: hidden; overflow: clip; background: var(--kleur-achtergrond); outline: none; }
+.qspel {
+  position: absolute; inset: 0; z-index: 25; container-type: size; overflow: hidden; overflow: clip; background: var(--kleur-achtergrond); outline: none;
+  /* houd je een antwoord lang ingedrukt, dan kiest een iPhone de tekst, en biedt hij aan om die op te zoeken */
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
 .qbinnen {
   --qzijde: var(--zij);
   --qkoph: calc(var(--top) + 44px);
@@ -76,7 +80,7 @@
 @supports not (text-wrap: balance) { .qzin { padding-inline: max(var(--qzijde), 50% - 6.25em); } .qzaalvak p { max-width: 14em; } }
 /* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
 @media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
-.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: 40em; margin: 24px auto 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
+.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: 40em; margin: 24px auto 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }   /* hier mag je wel iets uit kopiëren */
 .qknoppen { flex: none; margin-top: 16px; } .qrij + .qknoppen { margin-top: 33px; }   /* de armleuningen steken onder de rij uit */
 .qspel .qknoppen .btn:not(.pri) { background: var(--kleur-vlak-2); }
 

@@ -3,6 +3,7 @@
 import './hulp/browser.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 const { volgVingers } = await import('../src/features/quiz/aanraken.js');
 
 let tijd = 0; performance.now = () => tijd;
@@ -44,4 +45,9 @@ test('een duim die een stukje verschuift telt, en van het antwoord af geveegd ni
 test('VoiceOver en het toetsenbord geven alleen een klik, en die gaat door. De rechter muisknop is geen antwoord', () => {
   const l = laag(); tijd += 5000; l.klik(RIJ[2]); l.neer(1, 400); l.op(1, 400); tijd += 100; l.klik(RIJ[3], 0); l.klik(400); assert.deepEqual(l.doorgelaten, ['2', '3', '-'], 'Enter telt ook vlak na de muis, en een klik naast de antwoorden houden we nooit tegen');
   l.neer(1, RIJ[1], 100, { button: 2 }); l.op(1, RIJ[1]); assert.deepEqual(l.gekozen, []);
+});
+
+test('lang drukken kiest geen tekst: een iPhone biedt dan aan om het antwoord op te zoeken', () => {
+  const css = readFileSync(new URL('../src/features/quiz/spel.css', import.meta.url), 'utf8'), laag = css.match(/^\.qspel \{([^}]*)\}/m)[1];
+  for (const regel of ['-webkit-user-select: none', '-webkit-touch-callout: none']) assert.ok(laag.includes(regel), regel);
 });
