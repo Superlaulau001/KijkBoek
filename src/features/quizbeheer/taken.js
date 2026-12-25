@@ -51,9 +51,21 @@ export function prijsStand(q, nu, d = null) {
   if (isGewist(q, nu)) return 'gewist';
   return d && volgendeWinnaar(d) ? 'weg' : 'geen';
 }
-/** De prijs van een winnaar die schreef en nog wacht op antwoord, of null. Dat kan ook iemand zijn van wie de kaartjes al naar de volgende gingen. stil: daar
- *  hoef je niets op te antwoorden (stil.js). */
-export const schreef = d => d?.prijzen.find(p => { const b = p.berichten.at(-1); return b && !b.vanFillem && !b.stil }) || null;
+/** Zo kort voor de kaartjes kan een bericht er ongezien tussen zijn gekomen: het sturen was dan al begonnen. */
+const NET_ERVOOR = 10 * 60_000;
+/** De berichten van een winnaar die nog op antwoord wachten, het oudste vooraan. stil: daar hoef je niets op te antwoorden (stil.js). Kaartjes zijn een
+ *  antwoord op wat er al stond, want dat lees je bij de knop (stuurUitleg in prijs-screen.js). Wat er op het laatste moment nog bij kwam blijft wachten. */
+export function openBerichten(p) {
+  const uit = []; let vanaf = -Infinity;
+  for (const b of [...p.berichten].reverse()) {
+    if (b.kaart === 'kaartjes') { vanaf = b.moment - NET_ERVOOR; continue }
+    if (b.vanFillem || b.stil || b.moment < vanaf) break;
+    uit.unshift(b);
+  }
+  return uit;
+}
+/** De prijs van een winnaar die schreef en nog wacht op antwoord, of null. Dat kan ook iemand zijn van wie de kaartjes al naar de volgende gingen. */
+export const schreef = d => d?.prijzen.find(p => openBerichten(p).length) || null;
 
 // ---------- nog te doen ----------
 /** De taak na de uitslag, hooguit één: hij brengt je steeds naar dezelfde week. Schreef er een winnaar, dan lees je dat eerst (misschien wil hij iets anders)
@@ -61,7 +73,7 @@ export const schreef = d => d?.prijzen.find(p => { const b = p.berichten.at(-1);
 function prijsTaken(q, d, nu) {
   const stand = prijsStand(q, nu, d), dag = huidigePrijs(d)?.dag || null, voor = dag ? tijdstip(dag, '00:00') : null;
   const taak = stand === 'door' ? { wat: 'doorgeven', voor: null } : stand === 'ingevuld' ? { wat: 'kopen', voor, dag, laat: voor !== null && nu >= voor } : null;
-  if (q.prijs?.wacht && (!d || schreef(d))) return [{ wat: 'antwoorden', voor: null, erna: taak }];
+  if (d ? schreef(d) : q.prijs?.wacht) return [{ wat: 'antwoorden', voor: null, erna: taak }];
   return taak ? [taak] : [];
 }
 /**

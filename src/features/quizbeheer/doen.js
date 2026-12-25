@@ -54,7 +54,7 @@ export async function kopieer(tekst) {
 /** De eerste tik stelt de vraag en schuift in beeld wat er dan gebeurt (zekerKnop in delen.js). → true als het mag. */
 export function weetZeker(d, naam, wat = true) { if (zeker(d, naam, wat)) return true; keepTop(); laatZien(`[data-uitleg="${naam}"]`); return false }
 /** 'Tik nogmaals' hoort bij wat er stond. Is er iets gebeurd, of was je in een ander venster, dan begint de vraag opnieuw. */
-const vergeetVraag = d => { for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k] };
+export const vergeetVraag = d => { for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k] };
 onShow(() => { if (hier()) vergeetVraag(topS()) });
 
 // ---------- een knop die iets op de server doet ----------

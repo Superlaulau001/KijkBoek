@@ -6,15 +6,19 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { schrap, sluitUit, verzet, zegAf, zetWeek } from '../../core/gedeeld/quizbeheer.js';
 import { heleWeek, laadWeek, nu, weekVan, weken } from './logic.js';
-import { keurStart, tijdenBij } from './taken.js';
+import { huidigePrijs, keurStart, tijdenBij } from './taken.js';
 import { inNederland, plusDagen, tijdstip } from './tijd.js';
 import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
 import { tijdUit } from './week-screen.js';
-import { doe, herteken, isTop, teken, weetZeker, wek } from './doen.js';
+import { doe, herteken, isTop, teken, vergeetVraag, weetZeker, wek } from './doen.js';
 
-/** Een venster over één week openen, en die week (opnieuw) ophalen. */
-export function openWeek(k, id, meer = {}) { show({ k, id, ...meer }); return laadWeek(id).then(() => { herteken(); wek() }) }
+/** Een venster over één week openen, en die week (opnieuw) ophalen. Zijn er kaartjes onderweg, of kwamen ze niet aan, dan is het hetzelfde venster als
+ *  toen: met de plaatjes, en 'Bezig…' of de fout er nog in. */
+export function openWeek(k, id, meer = {}) {
+  const was = k === 'quizWeek' && huidigePrijs(heleWeek(id))?.zending; if (was) { vergeetVraag(was); delete was.vooraan }
+  show(was || { k, id, ...meer }); return laadWeek(id).then(() => { herteken(); wek() });
+}
 const id2 = waarde => { const i = waarde.indexOf('/'); return [waarde.slice(0, i), waarde.slice(i + 1)] };
 const spelerRijen = () => [...paneel.querySelectorAll('[data-qb-speler]')];
 /** Wie je uitsluit, staat daarna onderaan of niet meer in de lijst. Kwam je hier met het toetsenbord of VoiceOver, dan ga je na dit venster verder bij wie er

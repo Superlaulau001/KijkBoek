@@ -7,7 +7,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { haalBeheer, haalWeek } from '../../core/gedeeld/quizbeheer.js';
 import { volgendeWissel } from '../quiz/klok.js';
 import { isBeheerder } from '../beheer/logic.js';
-import { alleTaken, isGewist, isVerzet, vragenVoor } from './taken.js';
+import { alleTaken, isGewist, isVerzet, schreef, vragenVoor } from './taken.js';
 import { isStil, zetStil } from './stil.js';
 
 /** Mag je hier zijn? De vlag, en de server zegt dat je beheerder bent. herteken() als het ja blijkt te zijn. */
@@ -25,7 +25,8 @@ const bijWeek = [];
 /** Zo lang (ms) blijft het blok in Instellingen staan zonder opnieuw te vragen. */
 const VERS = 60_000;
 
-/** fn(d) bij elke hele week die binnenkomt (vragen.js legt die naast waar je mee bezig bent). */
+/** fn(d, was) bij elke hele week die binnenkomt. was = zoals we hem al hadden, of undefined. vragen.js legt hem naast waar je mee bezig bent, en
+ *  prijs-actions.js neemt mee wat er nog onderweg is. */
 export const opWeek = fn => { bijWeek.push(fn) };
 export function vergeetBeheer(id = null) { s = leeg(); klok = maakServerklok(); haalt = null; gevraagd = -Infinity; rij = Promise.resolve(); wie = id; stap++ }
 /** Alles van wie er nu is ingelogd. */
@@ -36,24 +37,27 @@ export const nu = () => klok.nu();
 export const weken = () => stand().beheer?.weken || [];
 export const weekVan = id => weken().find(q => q.id === id) || null;
 export const heleWeek = id => stand().heel.get(id) || null;
+/** Alles wat er nog in het geheugen staat, ook als er al iemand anders is ingelogd: om op te ruimen. */
+export const heleWeken = () => [...s.heel.values()];
 export const taken = () => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel) : [] };
 
 /** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. */
 export const nietsTerug = b => { b.stil = true; zetStil(b.id) };
 /** Een hele week die binnenkwam, ook in de lijst. */
 function neem(d) {
-  for (const p of d.prijzen) for (const b of p.berichten) if (isStil(b.id)) b.stil = true;
+  const was = s.heel.get(d.week.id); for (const p of d.prijzen) for (const b of p.berichten) if (isStil(b.id)) b.stil = true;
   s.heel.set(d.week.id, d); s.mis.delete(d.week.id);
   if (s.beheer) s.beheer.weken = s.beheer.weken.map(q => (q.id === d.week.id ? d.week : q));
-  for (const f of bijWeek) f(d);
+  for (const f of bijWeek) f(d, was);
 }
 /** Van deze weken heeft het overzicht alles nodig: moeten er na het verzetten nieuwe vragen komen, welke winnaar schreef er, op welke dag wil hij gaan, is er
  *  nog iemand die de kaartjes kan krijgen, en waarom is er geen winnaar? */
 function moetHeel(q) {
   const d = s.heel.get(q.id), stand = q.prijs?.stand; if (!q.uitslag) return nu() < q.startOp && isVerzet(q);
-  if (q.prijs?.wacht) return true;   // elke keer weer: er kan een bericht bij zijn gekomen
+  if (q.prijs?.wacht || schreef(d)) return true;   // elke keer weer: er kan een bericht bij zijn gekomen, of je antwoordde op een ander toestel
   if (!stand) return q.kaartjes && !isGewist(q, nu()) && (!d || !!d.week.prijs);
-  return ['ingevuld', 'voorbij'].includes(stand) && d?.week.prijs?.stand !== stand;
+  // verstuurd: dan is het voor de server klaar, maar er kan net nog een bericht tussen zijn gekomen (openBerichten in taken.js)
+  return (['ingevuld', 'voorbij'].includes(stand) || (stand === 'gestuurd' && !isGewist(q, nu()))) && d?.week.prijs?.stand !== stand;
 }
 async function haal() {
   const van = wie, bij = stap, weg = Date.now(), r = await haalBeheer(); if (van !== account()) return;

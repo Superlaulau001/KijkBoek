@@ -33,12 +33,16 @@ export function regel({ wat, bij = '', waarde = '', klaar, naar = '', keuze = ''
 
 /**
  * Een knop die pas na een tweede tik iets doet. Vanaf de eerste tik staat eronder wat er dan gebeurt: erboven zou de knop wegschuiven onder je vinger.
- * Lukte het niet, dan maakt die uitleg plaats voor de fout (foutVan). weetZeker() in doen.js schuift de uitleg in beeld (data-uitleg).
+ * Lukte het niet, dan maakt die uitleg plaats voor de fout (foutVan). weetZeker() in doen.js schuift de uitleg in beeld (data-uitleg). dicht: hij kan nu
+ * even niets doen (wachtEven), en zo ziet hij er ook uit.
  */
-export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = 'dng' }) {
-  const knop = button({ label: d.bezig === naam ? tk('bezig') : d[naam] ? zeker : label, act, variant });
+export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = 'dng', dicht = false }) {
+  const tekst = d.bezig === naam ? tk('bezig') : d[naam] ? zeker : label;
+  const knop = button({ label: tekst, act, variant, attrs: dicht && { 'aria-disabled': true } });
   return knop + (d[naam] && uitleg && !foutVan(d, naam) ? `<p class="qbuitleg" role="status" data-uitleg="${naam}">${uitleg}</p>` : '');
 }
+/** Is dit venster met iets anders bezig dan met deze knop? */
+export const wachtEven = (d, naam) => !!d.openen || (!!d.bezig && d.bezig !== naam);
 /** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. */
 export function uitklap(naar, titel, open) {
   const wat = naar.includes('=') ? naar : `data-act="${naar}"`;

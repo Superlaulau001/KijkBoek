@@ -77,6 +77,11 @@ export const druk = async naam => { assert.ok(beeld().includes(`data-act="${naam
 export const drukZeker = async naam => { await druk(naam); staat('Tik nogmaals'); denk(); await druk(naam) };
 /** Een knop met een waarde: tik('qbSpeler', 'week/sanne'). */
 export const tikOp = async (attr, waarde) => { handle({ dataset: { [attr]: String(waarde) }, getAttribute: () => null }); await rust() };
+/** Zo'n knop, met de waarde die er op het scherm bij staat: drukOp('qb-niets') tikt op data-qb-niets="…". */
+export const drukOp = attr => {
+  const waarde = new RegExp(`data-${attr}="([^"]+)"`).exec(beeld())?.[1]; assert.ok(waarde, `geen knop ${attr}`);
+  return tikOp(attr.replace(/-(\w)/g, (_, x) => x.toUpperCase()), waarde);
+};
 /** Iets invullen: typ('input', {id, value}). Geeft het veld terug, zoals het scherm het achterliet. meer = wat er verder nog in de gebeurtenis zit. */
 export const typ = async (soort, veld, meer = {}) => {
   const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target, preventDefault() {}, ...meer }); await rust();
