@@ -31,20 +31,26 @@ const OEFEN_START = 3000, TEL = 100;
 const TIKT = 3;
 /** Zo lang (ms) telt een tweede tik niet: op het kruisje, en op de rij die onder 'Blijf' vandaan komt. */
 const DUBBEL = 400;
+/** Zoveel ms mag de klok van je toestel verspringen voordat we de server opnieuw vragen hoe laat het is. */
+const SPRONG = 400;
 /** Je punten lopen in zoveel ms op naar het nieuwe totaal, als het gordijn open is. */
 const OPTELLEN = 600, EVEN = 300;
 /**
  * Wat er nu openstaat, of null: {el, quiz, spel, oefenen, terug (de knop waar je vandaan komt), klok, films (de beelden die al in de laag staan)}, en verder:
  * sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging), beeld (de film bij deze uitkomst), doek (wat er op het doek staat), gordijn (zijn
- * doel), totaal, gestopt (dat hoorden we al, en de stand is opgehaald), en wat je al voelde: gevoeld, geweten, tikte.
+ * doel), verschil (de klok van het toestel, zie tel), totaal, gestopt (dat hoorden we al, en de stand is opgehaald), en wat je al voelde: gevoeld, geweten,
+ * tikte.
  */
 let los = null;
 
 // ---------- de tijd ----------
+/** De klok van het toestel naast een klok die altijd doorloopt. Verandert dit, dan is de eerste verzet (door jou, of vanzelf). */
+const verschil = () => Date.now() - performance.now();
 /** De tijd in beeld zetten en het gordijn laten lopen. Komt terug op het moment dat er iets verandert: zo springt het cijfer op de tel. */
 function tel() {
   if (!los) return;
   clearTimeout(los.klok);
+  if (Math.abs(verschil() - los.verschil) > SPRONG) { los.verschil = verschil(); if (!los.oefenen) haalStand(true) }   // dan klopt ook niet meer hoe laat het op de server is
   const { el, spel, doek } = los, s = spel.s, over = spel.tijdOver(), rest = spel.totVolgende(), sec = Math.max(1, Math.ceil(over / 1000)), nog = doek === 'klok' && sec <= TIKT ? sec : 0;
   zetTijd(el, { start: aftelTekst(rest), volgende: Math.ceil(rest / 1000), tijd: sec }, nog);
   const g = gordijnNaar(gordijnBij(doek), over);
@@ -88,11 +94,10 @@ function teken() {
   los.doek = werkBij(el, s, { quiz, oefenen, week: oefenen ? null : weekVan(bron().stand(), bron().nu()), nu: bron().nu(), blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'), beeld: los.beeld || '', sluitVraag: los.sluitVraag });
   if (opAntwoord && el.dataset.vak === 'zaal') el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
   telOp(s); tel(); voel(s);
-  if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand() }
+  if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand(s.stop === 'uitgesloten') }   // dan wil je meteen weten waarom
 }
-/** De stand opnieuw ophalen, want het spel hoort het soms eerder als er iets anders is. Niet iedereen op dezelfde tel; maar ben je uitgesloten, dan wil je meteen
- *  weten waarom, en dat geldt alleen voor jou. */
-const haalStand = () => setTimeout(() => bron().kijk({ opnieuw: true }), los?.spel.s.stop === 'uitgesloten' ? 0 : Math.random() * 2000);
+/** De stand opnieuw ophalen, want het spel hoort het soms eerder als er iets anders is. Niet iedereen op dezelfde tel, behalve als het alleen over jou gaat. */
+const haalStand = alleenJij => setTimeout(() => bron().kijk({ opnieuw: true }), alleenJij ? 0 : Math.random() * 2000);
 /** De beelden van alle films van deze week alvast laden, onzichtbaar en door elkaar: hieraan zie je niet welke film bij de vraag hoort. */
 function vulBeelden() {
   if (!los) return;
@@ -103,9 +108,9 @@ function vulBeelden() {
 // ---------- openen en sluiten ----------
 function open(quiz, vanWaar, oefenen) {
   if (los) return;
-  const terug = focusKnop(), spel = maakSpel({ quiz, bron: vanWaar, bij: teken, zichtbaar: () => !isVerborgen(), anders: haalStand });
+  const terug = focusKnop(), spel = maakSpel({ quiz, bron: vanWaar, bij: teken, zichtbaar: () => !isVerborgen(), anders: () => haalStand() });
   document.body.insertAdjacentHTML('beforeend', `<div class="qspel" role="dialog" aria-label="${t('quiz.naam')}" tabindex="-1">${schil()}</div>`);
-  los = { el: document.body.lastElementChild, quiz, spel, oefenen, terug, klok: 0, films: new Set(), sluitVraag: false, op: -DUBBEL, beeld: null, doek: null, gordijn: null, totaal: 0 };
+  los = { el: document.body.lastElementChild, quiz, spel, oefenen, terug, klok: 0, films: new Set(), sluitVraag: false, op: -DUBBEL, beeld: null, doek: null, gordijn: null, verschil: verschil(), totaal: 0 };
   volgVingers(los.el, vraagNu, geef);
   vulBeelden();
   bovenlaag(true, 'quiz', () => sluitSpel()); blijfWakker('quiz');
