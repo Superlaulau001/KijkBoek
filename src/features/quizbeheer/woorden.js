@@ -39,7 +39,7 @@ export function taakKop(taak, nu, d = null) {
   const { q, wat } = taak, p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
   const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: taak.n };
   const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && q.vragen ? VRAGEN - q.vragen : 0;
-  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : 'onder';
+  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : taak.alles ? 'alles' : 'onder';
   const zonder = wat === 'antwoorden' || (wat === 'kopen' && !v.tot) || (wat === 'doorgeven' && !d);   // de kop zegt genoeg, of we weten nog niet waarom
   return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop: tk(`doe.${wat}.knop`) };
 }

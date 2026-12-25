@@ -8,7 +8,7 @@
   "doe": {
     "films": { "kop": "Kies de films", "nog": { "one": "Kies nog 1 film", "other": "Kies nog {n} films" }, "onder": "Vijf tot acht, vóór {tot}. Dan zien de spelers ze.", "laat": "Ze hadden er {tot} moeten staan. De spelers wachten erop.", "knop": "Films kiezen" },
     "vragen": { "kop": "Zet de vragen klaar", "nog": { "one": "Nog 1 vraag", "other": "Nog {n} vragen" }, "onder": "Alle 15 vóór {tot}. Anders gaat de quiz niet door.", "laat": "Alle 15 hadden er {tot} moeten staan.", "redden": "De quiz is afgezegd omdat ze er niet stonden. Staan alle 15 er vóór {tot}, dan kan hij nog doorgaan.", "knop": "Naar de vragen" },
-    "nieuw": { "kop": { "one": "Zet 1 nieuwe vraag klaar", "other": "Zet {n} nieuwe vragen klaar" }, "onder": "Vóór {tot}. De spelers zagen de oude al, dus die tellen niet meer mee.", "knop": "Naar de vragen" },
+    "nieuw": { "kop": { "one": "Zet 1 nieuwe vraag klaar", "other": "Zet {n} nieuwe vragen klaar" }, "onder": "Vóór {tot}. De spelers zagen de oude al, dus die tellen niet meer mee.", "alles": "Vóór {tot}. De spelers zagen de oude al. Zonder nieuwe gaat de quiz niet door.", "laat": "Ze hadden er {tot} moeten staan. De spelers zagen de oude al.", "redden": "De quiz is afgezegd omdat de spelers de oude al zagen. Staan er vóór {tot} nieuwe, dan kan hij nog doorgaan.", "knop": "Naar de vragen" },
     "door": { "kop": "Laat de quiz toch doorgaan", "redden": "Alle 15 vragen staan er nu. Doorgaan kan tot {tot}.", "knop": "Bekijk de week" },
     "nakijken": { "kop": "Kijk de quiz na", "onder": "Dat kan tot {tot}. Dan staat de uitslag vast.", "knop": "Nakijken" },
     "antwoorden": { "kop": "{naam} schreef je", "knop": "Lees het bericht" },
@@ -38,7 +38,7 @@
     "afzeggen": { "knop": "Quiz afzeggen", "zeker": "Tik nogmaals om af te zeggen", "uitleg": "Wie meedoet, ziet in de app dat de quiz niet doorgaat. Er gaat geen bericht uit. Tot {tot} kun je hem weer laten doorgaan." },
     "gespeeld": { "knop": "Quiz ongeldig verklaren", "zeker": "Tik nogmaals om hem ongeldig te verklaren", "uitleg": "Dan komt er geen uitslag en geen winnaar. De spelers zien dat de quiz niet doorging. Alleen op een nieuw moment kan hij nog, en dan begint iedereen opnieuw." }
   },
-  "terug": { "door": "Toch laten doorgaan", "verzet": "Kies een nieuw moment", "doorUitleg": "Tot {tot} kan hij nog doorgaan.", "verzetUitleg": "Hij had al moeten beginnen. Hij kan nog wel op een ander moment.", "vragenUitleg": "Staan alle 15 vragen er vóór {tot}, dan kan hij toch doorgaan.", "botstUitleg": "Hij kan nu niet doorgaan: {week} zit in de weg.",
+  "terug": { "door": "Toch laten doorgaan", "verzet": "Kies een nieuw moment", "doorUitleg": "Tot {tot} kan hij nog doorgaan.", "verzetUitleg": "Hij had al moeten beginnen. Hij kan nog wel op een ander moment.", "vragenUitleg": "Staan alle 15 vragen er vóór {tot}, dan kan hij toch doorgaan.", "nieuwUitleg": "Staan er vóór {tot} 15 nieuwe, dan kan hij toch doorgaan. De spelers zagen de oude al.", "botstUitleg": "Hij kan nu niet doorgaan: {week} zit in de weg.",
     "tochNiet": "Doorgaan kan niet meer: er zijn te weinig aanmeldingen.", "klaar": "De quiz gaat weer door" },
   "verzet": {
     "knop": "Verzetten", "kop": "Quiz verzetten", "nieuw": "Nieuw moment", "nu": "Hij staat nu op {wanneer}.", "was": "Hij stond op {wanneer}.", "dag": "Dag", "tijd": "Tijd", "doe": "Verzet", "zeker": "Tik nogmaals om te verzetten", "zekerWeg": "Tik nogmaals: alle antwoorden gaan weg", "om": "om {k}", "leeg": "Kies een dag en een tijd.",

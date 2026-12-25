@@ -22,6 +22,9 @@ export const isVerzet = q => q.startOp !== tijdstip(plusDagen(q.maandag, 2), '20
 export const alGezien = (q, nu, d) => (d && nu < q.startOp ? d.vragen.filter(v => v.geschrapt).length : 0);
 /** Zoveel vragen staan er echt klaar. */
 export const vragenKlaar = (q, nu, d) => q.vragen - alGezien(q, nu, d);
+/** Tot wanneer dat er 15 moeten zijn. Zagen de spelers er een paar, dan gaat de quiz met de rest gewoon door, en kunnen er tot de start nieuwe bij. Telt er
+ *  geen enkele meer mee, dan zegt de server hem een uur ervoor af, net als wanneer er vragen ontbreken. */
+export const vragenTot = (q, nu, d) => (alGezien(q, nu, d) && vragenKlaar(q, nu, d) ? q.startOp : vragenVoor(q));
 
 // ---------- de prijs ----------
 export const huidigePrijs = d => d?.prijzen[0] || null;   // de nieuwste staat vooraan; de andere zijn doorgegeven
@@ -58,19 +61,21 @@ function prijsTaken(q, d, nu) {
   return taak ? [taak] : [];
 }
 /**
- * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?, redden?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
+ * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?, redden?, alles?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
  * laat: dat moment is al geweest, maar het kan nog. redden: de server zegde de quiz af omdat de vragen er niet stonden, en tot de start kan hij nog doorgaan.
- * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen), door (toch laten doorgaan), nakijken, antwoorden, doorgeven of kopen.
+ * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen; alles: dat zijn ze allemaal), door (toch laten doorgaan), nakijken, antwoorden,
+ * doorgeven of kopen.
  */
 export function takenVan(q, nu, d = null) {
-  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ wat: q.vragen < VRAGEN ? 'vragen' : 'door', voor: q.startOp, redden: true }];
+  const n = alGezien(q, nu, d), alles = n > 0 && !vragenKlaar(q, nu, d), nieuw = { wat: 'nieuw', n, ...(alles && { alles }) };
+  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ ...(q.vragen < VRAGEN ? { wat: 'vragen' } : alles ? nieuw : { wat: 'door' }), voor: q.startOp, redden: true }];
   if (q.afgezegd) return [];
   if (q.uitslag) return prijsTaken(q, d, nu);
   if (nu >= q.startOp) return nu >= eindVan(q) && nu < q.uitslagOp ? [{ wat: 'nakijken', voor: q.uitslagOp }] : [];
-  const n = alGezien(q, nu, d);   // zonder nieuwe vragen gaat de quiz gewoon door, dus die kunnen tot de start
+  const tot = vragenTot(q, nu, d);
   return [
     ...(q.films.length < MIN_FILMS ? [{ wat: 'films', voor: q.filmsOp, laat: nu >= q.filmsOp }] : []),
-    ...(q.vragen < VRAGEN ? [{ wat: 'vragen', voor: vragenVoor(q), laat: nu >= vragenVoor(q) }] : n ? [{ wat: 'nieuw', voor: q.startOp, n }] : [])
+    ...(q.vragen < VRAGEN || n ? [{ ...(q.vragen < VRAGEN ? { wat: 'vragen' } : nieuw), voor: tot, laat: nu >= tot }] : [])
   ];
 }
 /** Alles over alle weken, het dringendste vooraan: [{q, wat, voor, …}]. Staat de quiz uit, dan telt een week waar niemand aan meedoet niet. */
@@ -100,14 +105,14 @@ const isGeteld = q => q.geteld && q.afgezegd !== 'overslaan';
 /** Tot wanneer een afgezegde week, of een die je nu afzegt, nog gewoon kan doorgaan. Moet er nog geteld worden en zijn het er te weinig, dan tot het aanmelden
  *  dichtgaat: daarna komt er niemand meer bij. */
 export const terugTot = (q, minimum) => (isGeteld(q) || q.bezet >= minimum ? q.startOp : q.dichtOp);
-/** Een afgezegde week toch laten doorgaan: 'door' (kan meteen), 'verzet' of 'vragen' (moet eerst), 'botst' (een andere week zit in de weg), of null (kan
- *  niet meer). minimum = zoveel mensen moeten er meedoen (een instelling van de server). */
-export function terugWeg(q, nu, minimum, weken = []) {
+/** Een afgezegde week toch laten doorgaan: 'door' (kan meteen), 'verzet', 'vragen' of 'nieuw' (moet eerst; nieuw: de spelers zagen de oude vragen al), 'botst'
+ *  (een andere week zit in de weg), of null (kan niet meer). minimum = zoveel mensen moeten er meedoen (een instelling van de server). */
+export function terugWeg(q, nu, minimum, weken = [], d = null) {
   if (!q.afgezegd || q.afgezegd === 'te-weinig' || q.uitslag || nu >= q.sluitOp) return null;
   if (nu >= q.dichtOp && q.bezet < minimum && !isGeteld(q)) return null;   // aanmelden kan niet meer, dus de server zegt hem meteen weer af
   if (nu >= q.startOp) return 'verzet';
   if (inDeWeg(q, q.sluitOp, weken, nu)) return 'botst';
-  return laatsteUur(q, nu) && q.vragen < VRAGEN ? 'vragen' : 'door';
+  return !laatsteUur(q, nu) ? 'door' : q.vragen < VRAGEN ? 'vragen' : vragenKlaar(q, nu, d) ? 'door' : 'nieuw';
 }
 
 // ---------- verzetten ----------
@@ -120,13 +125,13 @@ export const inDeWeg = (q, sluitOp, weken, nu) => andere(q, weken).find(x => x.o
 export const botstMet = (q, startOp, weken, nu) => inDeWeg(q, tijdenBij(q, startOp, weken).sluitOp, weken, nu);
 /** De tijden die de server krijgt als de quiz op startOp begint. */
 export const tijdenBij = (q, startOp, weken) => nieuweTijden(startOp, Math.min(...andere(q, weken).map(x => x.openOp).filter(ms => ms > q.openOp), Infinity));
-/** Kan de quiz op dit moment beginnen? '' = ja. Anders: leeg, zelfde, voorbij, dicht (aanmelden kan dan nog), films, vragen of botst. */
-export function keurStart(q, startOp, { nu, weken }) {
+/** Kan de quiz op dit moment beginnen? '' = ja. Anders: leeg, zelfde, voorbij, dicht (aanmelden kan dan nog), films, vragen of botst. d = de hele week. */
+export function keurStart(q, startOp, { nu, weken, d = null }) {
   if (!Number.isFinite(startOp)) return 'leeg';
   if (startOp === q.startOp && nu < startOp) return 'zelfde';
   if (startOp <= nu) return 'voorbij';
   if (startOp <= q.dichtOp) return 'dicht';
   if (startOp < q.filmsOp) return 'films';
-  if (q.vragen < VRAGEN && startOp - UUR <= nu) return 'vragen';
+  if (startOp - UUR <= nu && (q.vragen < VRAGEN || !vragenKlaar(q, nu, d))) return 'vragen';
   return botstMet(q, startOp, weken, nu) ? 'botst' : '';
 }

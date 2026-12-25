@@ -59,7 +59,7 @@ test('een verzette quiz: de vragen die de spelers al zagen moeten nieuw', () => 
   const start = op('2027-01-21', '20:00'), q = week({ films: zes, vragen: VRAGEN, startOp: start }), nu = op('2027-01-21', '09:00');
   const d = { week: q, vragen: Array.from({ length: VRAGEN }, (_, i) => ({ nr: i + 1, geschrapt: i < 6 })), spelers: [], prijzen: [] };
   assert.deepEqual([K.isVerzet(week()), K.isVerzet(q)], [false, true]); assert.deepEqual([K.alGezien(q, nu, d), K.vragenKlaar(q, nu, d)], [6, 9]);
-  assert.deepEqual(K.takenVan(q, nu, d), [{ wat: 'nieuw', voor: start, n: 6 }], 'dat kan tot de start: met de oude gaat hij ook door');
+  assert.deepEqual(K.takenVan(q, nu, d), [{ wat: 'nieuw', voor: start, n: 6, laat: false }], 'dat kan tot de start: met de rest gaat hij ook door');
   assert.deepEqual(K.takenVan(q, nu), [], 'zonder de hele week weten we het niet');
   assert.equal(K.alGezien(q, start, d), 0, 'daarna is het gewoon een geschrapte vraag');
   const { kop, zin } = W.taakKop({ q, wat: 'nieuw', voor: start, n: 6 }, nu, d);
@@ -201,6 +201,22 @@ test('het bericht van een winnaar: van wie het is, en alleen zolang er een antwo
   assert.equal(kop(d(hij('Kim', { ...van, stil: true }))), null, 'er hoeft niets terug');
   assert.equal(kop(d(hij('Kim'))), null);
   assert.equal(W.taakKop({ q: week(), wat: 'antwoorden', voor: null }, nu).kop, 'De winnaar schreef je', 'nog niet opgehaald');
+});
+
+test('zagen de spelers alle vragen al, dan moeten er een uur vóór de start nieuwe staan', () => {
+  const start = op('2027-01-21', '20:00'), q = week({ films: zes, vragen: VRAGEN, startOp: start }), nu = op('2027-01-21', '09:00'), later = start - 3_600_000;
+  const d = { week: q, vragen: Array.from({ length: VRAGEN }, (_, i) => ({ nr: i + 1, geschrapt: true })), spelers: [], prijzen: [] };
+  const zeg = (x, moment) => { const [taak] = K.takenVan(x, moment, d), { kop, zin } = W.taakKop({ q: x, ...taak }, moment, d); return [kop, zin, W.taakZin({ q: x, ...taak }, moment)] };
+  assert.deepEqual(zeg(q, nu), ['Zet 15 nieuwe vragen klaar', 'Vóór vandaag 19.00. De spelers zagen de oude al. Zonder nieuwe gaat de quiz niet door.',
+    'Nog te doen: nieuwe vragen klaarzetten, vóór vandaag 19.00']);
+  assert.equal(zeg(q, later)[1], 'Ze hadden er vandaag om 19.00 moeten staan. De spelers zagen de oude al.');
+  const af = { ...q, afgezegd: 'geen-vragen' };   // de vijftien oude staan er nog: 'toch laten doorgaan' weigert de server dan
+  assert.deepEqual(zeg(af, later + 1), ['Zet 15 nieuwe vragen klaar', 'De quiz is afgezegd omdat de spelers de oude al zagen. Staan er vóór vandaag 20.00 nieuwe, dan kan hij nog doorgaan.',
+    'Nog te doen: nieuwe vragen klaarzetten, vóór vandaag 20.00']);
+  const weg = (x, moment, heel = d) => K.terugWeg(x, moment, 5, [], heel), nieuwe = { ...d, vragen: d.vragen.map(v => ({ ...v, geschrapt: false })) };
+  assert.deepEqual([weg(af, later), weg(af, later, nieuwe), weg({ ...q, afgezegd: 'zelf' }, nu)], ['nieuw', 'door', 'door'], 'tot 19.00 neemt de server hem zo terug');
+  const keur = (naar, heel) => K.keurStart({ ...q, startOp: start }, naar, { nu, weken: [], d: heel });
+  assert.deepEqual([keur(nu + 1_800_000, d), keur(nu + 1_800_000, nieuwe), keur(start + 3_600_000, d)], ['vragen', '', ''], 'binnen een uur zou hij meteen weer worden afgezegd');
 });
 
 // ---------- wat kan er nog? ----------

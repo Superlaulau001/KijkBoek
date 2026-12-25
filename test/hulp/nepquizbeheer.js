@@ -85,11 +85,17 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     w.prijzen.unshift(p); s.mails.push(['gewonnen', d.gebruikersnaam]);
     zeg(p, `${begin} twee bioscoopkaartjes ${plek === 1 ? 'zijn ' : ''}voor jou. Vul hieronder in naar welke film je wilt.`, plek === 1 ? 'gewonnen' : 'doorgegeven');
   }
-  /** Dertig dagen na de quiz gaan de spelers weg, en dertig dagen na de gekozen dag het kaartje met zijn gesprek (intern.quiz_ruim_op). */
+  /** Dertig dagen na de quiz gaan de spelers weg; was de winnaar uitgesloten, dan blijft zijn prijs voorbij. Het kaartje met zijn gesprek gaat 90 dagen na het
+   *  versturen weg, en als er nooit iets te versturen viel 30 dagen na de laatste dag om te kiezen (intern.quiz_ruim_op). */
   function ruimOp(w) {
-    if (nu() > w.sluit_op + 30 * DAG) { w.prijzen.forEach(p => { p.geschorst ??= !!naamVan(w, p.wie)?.geschorst }); w.deelnemers = [] }
-    w.prijzen = w.prijzen.filter(p => (p.dag || vandaag(p.gestuurd_op ? p.gestuurd_op + 60 * DAG : p.tot)) >= plus(vandaag(nu()), -30));
+    if (nu() > w.sluit_op + 30 * DAG) {
+      for (const p of w.prijzen) { const d = naamVan(w, p.wie); p.geschorst ??= !!d?.geschorst; if (d?.reden && !p.gestuurd_op) p.vervallen = true }
+      w.deelnemers = [];
+    }
+    w.prijzen = w.prijzen.filter(p => (p.gestuurd_op ? nu() <= p.gestuurd_op + 90 * DAG : nu() <= p.tot + 30 * DAG || stand(w, p) === 'ingevuld'));
   }
+  /** Kan hij zo beginnen? Alle vragen staan er, en er telt er minstens één mee; dat laatste alleen tot de start (intern.quiz_vragen_klaar). */
+  const klaar = w => w.vragen.length >= STAPPEN && (nu() >= w.start_op || w.vragen.some(v => !v.geschrapt));
   /** De vijf maandagen na vandaag, als de groep nog open moet gaan en er niets doorheen loopt (intern.quiz_zet_klaar). */
   s.zetKlaar = () => {
     const laatst = g => s.weken.findLast(w => w.genre === g && w.afgezegd_om !== 'overslaan')?.maandag || '';   // het genre dat het langst niet aan de beurt was
@@ -107,7 +113,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       const n = w.deelnemers.filter(d => !d.reden).length; w.besloten = true;
       if (!n && !s.aan) { w.afgezegd_om = 'overslaan'; return } if (n < minimum) { w.afgezegd_om = 'te-weinig'; return }
     }
-    if (nu() >= w.start_op - UUR && w.vragen.length < STAPPEN) { w.afgezegd_om = 'geen-vragen'; return }
+    if (nu() >= w.start_op - UUR && !klaar(w)) { w.afgezegd_om = 'geen-vragen'; return }
     if (nu() < w.uitslag_op) return;
     for (const { d, plek, ...uit } of rang(w)) if (uit.gespeeld) Object.assign(d, { plek: plek ?? null, uit });
     w.vragen.forEach(v => Object.assign(v, perVraag(w, v))); w.uitslag = true; w.spelers = w.deelnemers.filter(d => d.plek).length;
@@ -211,7 +217,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       if (af) w.afgezegd_om ||= nu() < w.open_op ? 'overslaan' : 'zelf';
       else if (w.afgezegd_om) {
         if (w.afgezegd_om === 'te-weinig') mis('te-weinig'); if (nu() >= w.start_op) mis('te-laat');
-        if (nu() >= w.start_op - UUR && w.vragen.length < STAPPEN) mis('geen-vragen'); if (botst(w, w.open_op, w.sluit_op)) mis('botst');
+        if (nu() >= w.start_op - UUR && !klaar(w)) mis('geen-vragen'); if (botst(w, w.open_op, w.sluit_op)) mis('botst');
         if (w.afgezegd_om === 'overslaan') w.besloten = false; w.afgezegd_om = null;   // dan wordt er opnieuw geteld
       }
       return heel(w);

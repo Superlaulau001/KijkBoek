@@ -178,9 +178,16 @@ test('een gemiste week op een nieuw moment: verzetten en doorgaan in één keer,
   await zet('2027-01-20', '20:30', { speel: true }); await openWeek(w); await tikOp('qbTijd', w.id);
   staat('Alle antwoorden gaan weg en iedereen begint opnieuw.', 'Zet daarna nieuwe vragen klaar'); assert.match(beeld(), /class="btn dng" data-act="qbVerzet"/);
   await druk('qbVerzet'); staat('Tik nogmaals: alle antwoorden gaan weg'); denk(); await druk('qbVerzet'); assert.equal(w.deelnemers[0].antwoorden.length, 0);
-  staat('Zet 15 nieuwe vragen klaar', 'Vóór morgen 20.00. De spelers zagen de oude al', 'Vragen vóór morgen 20.00 0 van 15'); await open('qbVragen', { id: w.id });
-  staat('Nog 15 nieuwe vragen'); await open('quizBeheer'); staat('Zet 15 nieuwe vragen klaar'); quizBlok(); await rust();
-  assert.match(tekst(quizBlok()), /Nog te doen: nieuwe vragen klaarzetten, vóór morgen 20\.00/);
+  staat('Zet 15 nieuwe vragen klaar', 'Vóór morgen 19.00. De spelers zagen de oude al. Zonder nieuwe gaat de quiz niet door.', 'Vragen vóór morgen 19.00 0 van 15');
+  await open('qbVragen', { id: w.id }); staat('Nog 15 nieuwe vragen'); await open('quizBeheer'); staat('Zet 15 nieuwe vragen klaar'); quizBlok(); await rust();
+  assert.match(tekst(quizBlok()), /Nog te doen: nieuwe vragen klaarzetten, vóór morgen 19\.00/);
+  // komen ze er niet, dan zegt de server hem af. Met de oude vijftien laat hij hem niet toch doorgaan, dus die knop staat er dan niet
+  klokOp('2027-01-21', '19:05'); await L.laad(); await L.laadWeek(w.id); assert.equal(w.afgezegd_om, 'geen-vragen'); await openWeek(w);
+  staat('Deze quiz gaat niet door', 'Staan er vóór vandaag 20.00 15 nieuwe, dan kan hij toch doorgaan. De spelers zagen de oude al. Naar de vragen'); staatNiet('Toch laten doorgaan');
+  await open('quizBeheer'); staat('Zet 15 nieuwe vragen klaar De quiz is afgezegd omdat de spelers de oude al zagen.'); await open('qbVragen', { id: w.id });
+  const vers = vijftien().map(({ film_id, ...v }, i) => ({ ...v, vraag: `Vers ${i + 1}?`, filmId: film_id, film: '' }));
+  await V.neemOver(w.id, { vragen: vers, echt: false }, []); await rust(200); await open('qbVragen', { id: w.id }); staat('Laat de quiz toch doorgaan');
+  await druk('qbDoor'); assert.equal(w.afgezegd_om, null);
 });
 
 test('verzetten als er niemand gespeeld heeft: dan gaat er niets weg en blijven de vragen', async () => {

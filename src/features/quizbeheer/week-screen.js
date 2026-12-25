@@ -10,8 +10,7 @@ import { openScherm } from '../../ui/scherm.js';
 import { VRAGEN, faseVan } from '../quiz/klok.js';
 import { genreNaam, genreOver } from '../quiz/genres.js';
 import {
-  MIN_FILMS, alGezien, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenKlaar,
-  vragenVoor
+  MIN_FILMS, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, vragenKlaar, vragenTot
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
@@ -49,7 +48,7 @@ export function klaarzetRegels(q, minimum) {
   });
   const genoeg = q.bezet >= minimum || t >= q.dichtOp;
   return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen' })
-    + rij('vragen', vragenKlaar(q, t, heel), { nodig: VRAGEN, voor: alGezien(q, t, heel) ? q.startOp : vragenVoor(q), mis: 'van', goed: 'van' })
+    + rij('vragen', vragenKlaar(q, t, heel), { nodig: VRAGEN, voor: vragenTot(q, t, heel), mis: 'van', goed: 'van' })
     + regel({ wat: tk('rij.mensen'), klaar: genoeg || null, waarde: q.bezet, bij: mensenBij(q, minimum, t), naar: q.bezet ? attr('qb-spelers', q.id) : '' });
 }
 
@@ -96,10 +95,10 @@ function afUitleg(q, weg, minimum, t) {
 }
 /** Een week die niet doorgaat: waarom niet, en of dat nog anders kan. */
 function afDeel(d, q) {
-  const t = nu(), minimum = stand().beheer?.minimum ?? 0, weg = terugWeg(q, t, minimum, weken()), { kop, zin } = standKop(q, t);
+  const t = nu(), minimum = stand().beheer?.minimum ?? 0, weg = terugWeg(q, t, minimum, weken(), heleWeek(q.id)), { kop, zin } = standKop(q, t);
   const naar = (label, naam) => button({ label, variant: 'pri', attrs: { [naam]: q.id } });
   const knop = weg === 'door' ? doorKnop(d) : weg === 'verzet' ? naar(tk('terug.verzet'), 'data-qb-tijd')
-    : weg === 'vragen' ? naar(tk('doe.vragen.knop'), 'data-qb-vragen') : '';
+    : ['vragen', 'nieuw'].includes(weg) ? naar(tk('doe.vragen.knop'), 'data-qb-vragen') : '';
   return kopDeel({ kop, zin: [zin, afUitleg(q, weg, minimum, t)].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
 }
 /** Venster 'quizWeek'. desc: {id, genre, tekst, alle, bezig, fout, …}. */
@@ -135,7 +134,8 @@ function isGespeeld(q, t) {
 }
 /** Wat er verandert als je dit moment kiest, of waarom het niet kan. */
 export function tijdUit(d) {
-  const q = weekVan(d.id), t = nu(), startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: t, weken: alle });
+  const q = weekVan(d.id), t = nu(), startOp = tijdstip(d.dag, d.tijd), alle = weken();
+  const mis = keurStart(q, startOp, { nu: t, weken: alle, d: heleWeek(d.id) });
   if (mis) return mis === 'zelfde' ? '' : tijdMis(mis, q, startOp, alle, t);
   const { uitslagOp, sluitOp } = tijdenBij(q, startOp, alle), zelfdeDag = dagTekst(sluitOp, t) === dagTekst(uitslagOp, t);
   const dicht = zelfdeDag ? tk('verzet.om', { k: klokTekst(sluitOp) }) : wanneer(sluitOp, t);
