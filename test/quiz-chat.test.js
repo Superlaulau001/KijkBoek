@@ -168,6 +168,7 @@ test('de kop van de quizgroep: gezichten, naam, met hoeveel je bent en tot wanne
   assert.equal(s.regel, undefined, 'geen losse regel boven de berichten: die ben je in een druk gesprek zo voorbij'); assert.match(s.voet, /ch-tekst/);
   setSetting('taal', 'en'); assert.deepEqual(kopTekst((await scherm(QUIZ)).kop).map(x => x.replace(/\s/g, ' ')), ['Film quiz: horror', '212 people, closes tomorrow at 11:59 PM']); setSetting('taal', 'nl');
   flags.quiz = false; assert.doesNotMatch((await scherm(QUIZ)).kop, /data-act="gesprekKop"/, 'geen quizpagina in deze versie: dan ook geen knop die niets doet');
+  rijen[0].quiz = null; await C.laadGesprekken({ opnieuw: true }); assert.equal(kopTekst((await scherm(QUIZ)).kop)[1], '212 mensen', 'weet de server niet meer bij welke quiz hij hoort, dan staat er alleen geen tijd');
 });
 
 test('tussen de quizgroep en de quizpagina heen en weer: dat stapelt niet', async () => {

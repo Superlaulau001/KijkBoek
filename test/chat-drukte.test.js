@@ -158,6 +158,9 @@ test('de lijst weet van een bericht waarvan het seintje wegraakte: dan komt het 
 test('de lijst was al onderweg toen je het nieuwste las: ook dan weet zijn rij tot waar je las, anders staat er straks een streep boven wat je al zag', async () => {
   await begin(); traag = n => (n === 'gesprekken' ? 5000 : 0); C.laadGesprekken({ opnieuw: true }); await verder(400); schrijf(1); await verder(3600); klopt(); await verder(1400);
   assert.deepEqual([rij().gelezenTot, rij().ongelezen, rij().laatste.volgnr], [server.berichten.at(-1).volgnr, 0, server.berichten.at(-1).volgnr]);
+  // andersom: op je laptop las je al iets wat hier nog moet komen
+  stuk = n => n === 'berichten'; traag = null; schrijf(1); const nieuwste = server.berichten.at(-1).volgnr; server.rpc('gelezen', { gesprek: ID, volgnr: nieuwste }); C.laadGesprekken({ opnieuw: true }); await verder(400);
+  assert.ok(!nummers().includes(nieuwste)); assert.equal(rij().gelezenTot, nieuwste);
 });
 
 test('alles wat er staat verdwijnt op de server terwijl je terugbladert: dan begint het gesprek opnieuw bij wat er nog is', async () => {
