@@ -36,5 +36,5 @@ export function uitslagVan(mijn, naamVan, ik) {
   const anderen = TOP.map(([id, punten, goed]) => { const p = naamVan(id); return { gebruikersnaam: p.gebruikersnaam || id, weergavenaam: p.naam, punten, goed, jij: false, goud: !!p.goud } });
   const alle = [...(mijn?.punten ? [{ ...ik, ...mijn, jij: true }] : []), ...anderen].sort((a, b) => b.punten - a.punten).slice(0, 5);
   const hoger = mijn ? [...TOP.map(x => x[1]), ...REST].filter(p => p > mijn.punten).length : 0;
-  return { top: alle.map((p, i) => ({ plek: i + 1, ...p })), plek: mijn ? hoger + 1 : null, van: SPEELDEN + (mijn ? 1 : 0) };
+  return { top: alle.map((p, i) => ({ plek: i + 1, ...p })), plek: mijn ? hoger + 1 : null, gewonnen: !!mijn && !hoger, van: SPEELDEN + (mijn ? 1 : 0) };
 }

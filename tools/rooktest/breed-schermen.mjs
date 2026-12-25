@@ -15,7 +15,7 @@ const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
 const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
-const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'gewonnen', 'afgezegd', 'uitgesloten'];
+const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'uitslag-eerste', 'gewonnen', 'doorgekregen', 'afgezegd', 'uitgesloten'];
 /** Het kaartje van wie de voorbeeldquiz won, in het gesprek met Fillem (G). op: wat er al op staat (0 = niets, 1 = de film en de bioscoop, 2 = alles). stap: 1 = verstuurd,
  *  2 = de echte kaartjes zijn er. In de bioscoop draaien de verzonnen films. */
 const BIOS = JSON.stringify(FILMS.map(([k, t, y], i) => ({ id: idVan(i), t, y: String(y), p: `/a-${k}.webp` })));
@@ -71,7 +71,7 @@ export const SCHERMEN = [
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
   ...KAARTEN.map(n => [n === 'open' ? 'quiz-kaart' : 'quiz-kaart-' + n, quizOp(n, '')]), ...QUIZSTANDEN.map(n => ['quiz-' + n, quizOp(n)]),
   ['quiz-vink', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700)`], ['quiz-vink-eerst', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('[data-act="quizMeeJa"]');await w(500)`],
-  ['quiz-vink-aan', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('#q-akkoord');await w(500)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`],
+  ['quiz-vink-aan', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('#q-akkoord');await w(500)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`], ['quiz-afmelden-dicht', `${quizOp('films')};click('[data-act="quizAfmelden"]');await w(700)`],
   // het kaartje van de winnaar, en de bioscoopkaartjes zelf (features/quizprijs)
   ['kaartje-leeg', won(0, '')], ['kaartje-half', won(1, '')], ['kaartje-verstuurd', won(2, '', 1)], ['kaartje-klaar', won(2, '', 2)],
   ['kaartje-invullen', won(0, vullen)], ['kaartje-mist', won(1, `${vullen};click('#qp-stuur');await w(700)`)], ['kaartje-vol', won(2, vullen)], ['kaartje-vol-onder', won(2, `${vullen};$('#panel').scrollTop=9999;await w(300)`)],

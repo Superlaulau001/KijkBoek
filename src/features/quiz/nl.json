@@ -52,6 +52,8 @@
     "bezig": "De quiz is bezig",
     "voorbij": "De quiz is voorbij",
     "erNiet": "Je was er niet bij",
+    "teltNiet": "Je telt niet mee in deze uitslag",
+    "opEen": "Je staat nu op plek 1",
     "top5": "{w} staat de top 5 in de groep.",
     "top5Zo": "De top 5 komt zo.",
     "zonderNet": "Zodra je weer internet hebt, zie je hier hoe het ging.",
@@ -84,9 +86,9 @@
       "agendaQuiz": "Zet de quiz in je agenda",
       "agendaOpgeven": "Zet het opgeven in je agenda", "agendaVolgende": "Zet de volgende keer in je agenda"
     },
-    "afmelden": { "uitleg": "Je stoel komt dan vrij voor iemand anders.", "ja": "Ja, meld me af", "klaar": "Je doet niet meer mee" },
+    "afmelden": { "uitleg": "Je stoel komt dan vrij voor iemand anders.", "dicht": "Je kunt je daarna niet meer opgeven voor deze week.", "ja": "Ja, meld me af", "klaar": "Je doet niet meer mee" },
     "prijs": {
-      "invullen": { "kop": "Je hebt gewonnen!", "regel": "Vul het kaartje in, dan regelen wij de rest. Dat kan tot en met {d}.", "kort": "Vul je kaartje in" },
+      "invullen": { "kop": "Je hebt gewonnen!", "door": "De kaartjes zijn voor jou!", "regel": "Vul het kaartje in, dan regelen wij de rest. Dat kan tot en met {d}.", "kort": "Vul je kaartje in" },
       "ingevuld": { "kop": "We regelen je kaartjes", "regel": "Je krijgt ze in het gesprek met {app}." },
       "gestuurd": { "kop": "Je kaartjes staan klaar", "regel": "Je vindt ze in het gesprek met {app}." }
     },

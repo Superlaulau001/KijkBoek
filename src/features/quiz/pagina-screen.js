@@ -60,7 +60,7 @@ const goud = () => (goudVooraf() ? `<div class="goudvak">${goudenStoel()}<p>${t(
 function onder({ stand: s, ook }, d) {
   const regels = zinnen([...s.onder, ook].filter(Boolean)), af = s.stil; if (!af) return regels;
   if (!d.afmelden) return `${regels}<button class="linkbtn" data-act="${af.act}">${af.label}</button>`;
-  return `${regels}<button class="linkbtn" data-act="${af.act}" aria-describedby="qzeker">${tk('afmelden.ja')}</button><p id="qzeker">${tk('afmelden.uitleg')}</p>`;
+  return `${regels}<button class="linkbtn" data-act="${af.act}" aria-describedby="qzeker">${tk('afmelden.ja')}</button><p id="qzeker">${af.uitleg || tk('afmelden.uitleg')}</p>`;
 }
 /** Een waarschuwing als je je weer kunt opgeven: in de app een schakelaar, op de website iets voor in je agenda. Niet voor wie nooit mee kan doen. */
 function herinnering(b) {

@@ -20,13 +20,15 @@ test('de stand: alles in milliseconden, en wat er niet is blijft null', async ()
   antwoord.quiz_stand = { nu: '2027-01-10T12:05:00.123456+00:00', aan: true, max: 250, minimum: 5, films_nodig: 50,
     mij: { profiel: true, geschorst: false, beheerder: false, gezien: 31, akkoord: false, weer_vanaf: null },
     quiz: { id: 'q1', maandag: '2027-01-11', genre: 'sciencefiction', ...tijden, bezet: 143, spelers: null, afgezegd: null, meedoen: true, uitgesloten: null, gesprek: 'g1', films: ['603', 157336], punten: { punten: 1486, goed: 12, van: 15 },
-      uitslag: { top: [{ plek: 1, gebruikersnaam: null, weergavenaam: null, punten: 1932, goed: 14, jij: false, goud: true }], plek: 23, van: 131 } },
-    volgende: [{ id: 'q2', maandag: '2027-01-18', genre: 'horror', ...tijden, kaartjes: false }], prijs: { id: 'p1', gesprek: 'g2', stand: 'invullen', tot: '2027-01-21T22:59:00+00:00' } };
+      uitslag: { top: [{ plek: 1, gebruikersnaam: null, weergavenaam: null, punten: 1932, goed: 14, jij: false, goud: true }], plek: 23, gewonnen: false, van: 131 } },
+    volgende: [{ id: 'q2', maandag: '2027-01-18', genre: 'horror', ...tijden, kaartjes: false }], prijs: { id: 'p1', gesprek: 'g2', stand: 'invullen', plek: 2, tot: '2027-01-21T22:59:00+00:00' } };
   const { ok, stand } = await Q.haalStand(); assert.equal(ok, true);
   assert.equal(stand.nu, T('2027-01-10T12:05:00.123Z')); assert.equal(stand.quiz.startOp, T('2027-01-13T19:00:00Z')); assert.deepEqual(stand.quiz.films, [603, 157336]);
   assert.deepEqual(stand.mij, { profiel: true, geschorst: false, beheerder: false, gezien: 31, akkoord: false, weerVanaf: null });
   assert.deepEqual(stand.quiz.uitslag.top[0], { plek: 1, gebruikersnaam: null, weergavenaam: null, punten: 1932, goed: 14, jij: false, goud: true });
   assert.deepEqual([stand.quiz.kaartjes, stand.volgende[0].kaartjes], [true, false], 'een week zonder kaartjes');
+  assert.deepEqual([stand.quiz.uitslag.gewonnen, stand.prijs.plek], [false, 2], 'of je won zegt de server, en ook met welke plek je de kaartjes kreeg');
+  antwoord.quiz_stand.quiz.uitslag.gewonnen = true; assert.equal((await Q.haalStand()).stand.quiz.uitslag.gewonnen, true);
   assert.equal(stand.volgende[0].openOp, T('2027-01-10T12:00:00Z')); assert.equal(stand.prijs.tot, T('2027-01-21T22:59:00Z'));
   antwoord.quiz_stand = { nu: '2027-01-10T12:05:00Z', aan: false, mij: {}, quiz: null, volgende: [], prijs: null };
   const leeg = (await Q.haalStand()).stand; assert.deepEqual([leeg.quiz, leeg.prijs, leeg.volgende, leeg.mij.gezien], [null, null, [], null]);

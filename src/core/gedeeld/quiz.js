@@ -26,10 +26,10 @@ export function naarStand(r) {
     quiz: !q ? null : {
       ...naarWeek(q), bezet: getal(q.bezet) ?? 0, spelers: getal(q.spelers), afgezegd: q.afgezegd ?? null, meedoen: !!q.meedoen,
       uitgesloten: q.uitgesloten ?? null, gesprek: q.gesprek ?? null, films: q.films ? q.films.map(Number) : null, punten: q.punten ?? null,
-      uitslag: !q.uitslag ? null : { top: (q.uitslag.top || []).map(naarPlek), plek: q.uitslag.plek ?? null, van: q.uitslag.van ?? 0 }
+      uitslag: !q.uitslag ? null : { top: (q.uitslag.top || []).map(naarPlek), plek: q.uitslag.plek ?? null, gewonnen: !!q.uitslag.gewonnen, van: q.uitslag.van ?? 0 }
     },
     volgende: (r.volgende || []).map(naarWeek),
-    prijs: !r.prijs ? null : { id: r.prijs.id, gesprek: r.prijs.gesprek, stand: r.prijs.stand, tot: tijd(r.prijs.tot) }
+    prijs: !r.prijs ? null : { id: r.prijs.id, gesprek: r.prijs.gesprek, stand: r.prijs.stand, plek: r.prijs.plek ?? 1, tot: tijd(r.prijs.tot) }
   };
 }
 

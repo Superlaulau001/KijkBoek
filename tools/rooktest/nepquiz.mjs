@@ -12,10 +12,10 @@ const nep=()=>globalThis.__quizNep;export const nu=()=>D.nu()+(nep()?.uur||0)*36
 
 const LANG = 'filmliefhebber_uit_groningen_1', PUNTEN = { punten: 1486, goed: 12, van: 15 }, WINST = { punten: 1968, goed: 14, van: 15 };
 const mens = (weergavenaam, punten, jij = false) => ({ gebruikersnaam: weergavenaam && weergavenaam.toLowerCase(), weergavenaam, punten, goed: 13, jij, goud: false });
-const uitslag = (plek, van, ...l) => ({ plek, van, top: l.map((x, i) => ({ plek: i + 1, ...x })) });
+const uitslag = (plek, van, ...l) => ({ plek, van, gewonnen: plek === 1 && !!l.length, top: l.map((x, i) => ({ plek: i + 1, ...x })) });
 const TOP = [mens('Zeynep', 1932), mens('Milan', 1905), mens('Roos', 1861), mens('Thijs', 1840), mens('Puck', 1822)], IK = p => mens('Jij', p, true);
 const REDEN = 'Je hebt met twee accounts meegedaan, en dat mag niet volgens de spelregels. Je antwoorden van deze week tellen daarom niet mee. Denk je dat dit niet klopt? Stuur dan een bericht naar het adres in de spelregels, dan kijken we er nog een keer naar.';
-const prijs = (stand, dagen = 7) => ({ id: 'nep', gesprek: 'quiz-fillem', stand, dagen }), NUL = { punten: 0, goed: 0, van: 15 };
+const prijs = (stand, dagen = 7, plek = 1) => ({ id: 'nep', gesprek: 'quiz-fillem', stand, dagen, plek }), NUL = { punten: 0, goed: 0, van: 15 };
 
 /** naam: [momenten, doe je mee, wat er anders is]. momenten = zoveel keer 'Volgende moment': 0 opgeven kan, 1 de films, 2 vlak voor de start, 3 je punten, 4 de
  *  uitslag, 5 dicht. Wat er anders is, komt over de stand van het voorbeeld heen: {quiz, mij, prijs, …}. uur = zoveel uur eerder of later. oud = zoveel uur geleden
@@ -29,11 +29,13 @@ const STANDEN = {
   uitslag: [4, true, { quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }], 'uitslag-top5': [4, true, { quiz: { punten: { ...PUNTEN, punten: 1861 }, uitslag: uitslag(3, 143, TOP[0], mens(LANG, 1905), IK(1861), TOP[3], TOP[4]) } }],
   'uitslag-lang': [4, true, { quiz: { punten: PUNTEN, uitslag: uitslag(113, 249, mens(LANG, 2150), mens('Annemarie van der Wolkenstein-Smit', 2149), mens(null, 2148), mens('Wolfeschlegelsteinhausenberger', 2147), mens('MMMMMMMMMMMMMMMMMMMMMMMMMMMMMM', 2146)) } }],
   'uitslag-drie': [4, true, { quiz: { punten: { punten: 940, goed: 8, van: 15 }, uitslag: uitslag(3, 3, TOP[0], TOP[1], IK(940)) } }], 'uitslag-niet': [4, true, { quiz: { punten: null, uitslag: uitslag(null, 131, ...TOP) } }],
+  // de winnaar viel daarna weg: jij schuift op naar plek 1, maar won niet. En: je speelde wel, maar je account was geschorst toen de uitslag kwam
+  'uitslag-eerste': [4, true, { quiz: { punten: { ...PUNTEN, punten: 1932 }, uitslag: { ...uitslag(1, 142, IK(1932), ...TOP.slice(1)), gewonnen: false } } }], 'uitslag-telt-niet': [4, true, { quiz: { punten: PUNTEN, uitslag: uitslag(null, 142, ...TOP) } }],
   'uitslag-nul': [4, true, { quiz: { punten: NUL, uitslag: uitslag(1, 3) } }], 'voorbij-nul': [5, true, { quiz: { punten: NUL, uitslag: uitslag(1, 3) } }],
   gewonnen: [4, true, { prijs: prijs('invullen'), quiz: { punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }], 'gewonnen-proef': [4, true, { quiz: { kaartjes: false, punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }],
   ingevuld: [4, true, { prijs: prijs('ingevuld'), quiz: { punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }],
   'gewonnen-later': [5, true, { prijs: prijs('invullen', 6), weer: 1, quiz: { punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }], gestuurd: [5, true, { prijs: prijs('gestuurd'), weer: 1, quiz: { punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }],
-  'gestuurd-open': [0, false, { prijs: prijs('gestuurd') }], 'zaal-prijs': [2, true, { prijs: prijs('invullen') }], 'uitslag-prijs': [4, true, { prijs: prijs('invullen'), quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }],
+  'gestuurd-open': [0, false, { prijs: prijs('gestuurd') }], doorgekregen: [0, false, { prijs: prijs('invullen', 7, 2) }], 'zaal-prijs': [2, true, { prijs: prijs('invullen') }], 'uitslag-prijs': [4, true, { prijs: prijs('invullen'), quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }],
   'gewonnen-proef-prijs': [4, true, { prijs: prijs('gestuurd'), quiz: { kaartjes: false, punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }],
   'gewonnen-verlopen': [5, true, { prijs: prijs('voorbij'), weer: 1, quiz: { punten: WINST, uitslag: uitslag(1, 143, IK(1968), ...TOP.slice(0, 4)) } }], 'prijs-geen-week': [5, false, { prijs: prijs('invullen'), volgende: [] }],
   voorbij: [5, true, { quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }], 'voorbij-top5': [5, true, { quiz: { punten: { ...PUNTEN, punten: 1861 }, uitslag: uitslag(3, 143, TOP[0], mens(LANG, 1905), IK(1861), TOP[3], TOP[4]) } }],

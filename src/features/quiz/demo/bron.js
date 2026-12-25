@@ -46,7 +46,7 @@ export function stand() {
     quiz: !na(q.openOp) ? null : { ...q, bezet: ANDEREN + (s.mee ? 1 : 0), spelers: na(q.uitslagOp) ? SPEELDEN + (punten ? 1 : 0) : null, afgezegd: null, meedoen: s.mee, uitgesloten: null,
       gesprek: s.mee && !na(q.sluitOp) ? GROEP : null, films: na(q.filmsOp) ? VRAGEN.films : null, punten: punten && { ...punten, van: VRAGEN.nl.length }, uitslag: s.mee && na(q.uitslagOp) ? uitslag() : null },
     volgende: s.weken.filter(w => w.openOp > n).slice(0, 4),
-    prijs: s.prijs && { id: s.prijs.id, gesprek: FILLEMS, stand: s.prijs.stand, tot: s.prijs.tot }
+    prijs: s.prijs && { id: s.prijs.id, gesprek: FILLEMS, stand: s.prijs.stand, plek: s.prijs.plek, tot: s.prijs.tot }
   };
 }
 // Alles staat er al: ophalen hoeft niet.
@@ -80,7 +80,7 @@ export function doeAlsofGewonnen() { if (kanWinnen()) { geheugen().gewonnen = tr
 function bij() {
   const s = geheugen(), q = s.q, n = nu();
   if (s.mee && n >= eindVan(q) && n < q.sluitOp) zetGroep(s, n); else { haalGesprekWeg(GROEP); s.groep = null }
-  if (!s.prijs && n >= q.uitslagOp && s.mee && uitslag().plek === 1) {
+  if (!s.prijs && n >= q.uitslagOp && s.mee && uitslag().gewonnen) {
     s.prijs = { id: 'demo-prijs', stand: 'invullen', plek: 1, tot: q.uitslagOp + 7 * DAG + (q.sluitOp - q.uitslagOp), filmId: null, film2Id: null, bioscoop: '', dag: null, dagdeel: null, ingevuldOp: null, gestuurdOp: null, beelden: [] };
     zetFillem(s, [{ kaart: 'gewonnen' }]);
   }

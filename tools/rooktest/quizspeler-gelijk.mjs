@@ -202,8 +202,10 @@ async function kijk(p) {
     if (u.top.some(x => x.jij) !== (!!u.plek && u.plek <= 5 && q.punten.punten > 0)) await laat('jij staat niet goed in de top 5');
     tel(u.plek ? 'uitslag' : 'uitslag, er niet bij');
   }
-  if (pagina.doek === 'winst' && pagina.mee && !(u.plek === 1 && q.punten.punten > 0)) await laat('het scherm zegt dat je won');
-  if (pagina.doek === 'winst') tel('gewonnen'); else if (w?.winnaar === p.id && pagina.mee && b.fase === 'uitslag' && u.plek === 1) await laat('je won, maar dat staat er niet');
+  // Wie won, staat in de database bij de week; valt er niets te winnen, dan is het wie bovenaan staat. Op plek 1 staan zonder te winnen kan ook: dan viel de winnaar later weg
+  const won = !!u?.plek && (q.kaartjes ? w.winnaar === p.id : u.plek === 1 && q.punten.punten > 0);
+  if (pagina.mee && b.fase === 'uitslag' && !q.uitgesloten && (pagina.doek === 'winst') !== won) await laat(won ? 'je won, maar dat staat er niet' : 'het scherm zegt dat je won');
+  if (pagina.doek === 'winst') tel('gewonnen'); else if (u?.plek === 1) tel(u.top.length ? 'op plek 1, maar niet gewonnen' : 'niemand had punten');
 
   // 6. de chat: open als je hem ziet
   if (knoppen.includes('quizChat')) {
@@ -213,13 +215,15 @@ async function kijk(p) {
 
   // 7. de kaartjes
   // Wie twee keer kaartjes heeft, ziet eerst wat nog ingevuld moet worden (en daarvan wat het eerst verloopt), en anders de laatste
-  const { rows: prijzen } = await db.query(`select p.id, p.gesprek_id as gesprek, intern.quiz_prijs_stand(p) as stand, p.tot from intern.quiz_prijzen p
+  const { rows: prijzen } = await db.query(`select p.id, p.gesprek_id as gesprek, intern.quiz_prijs_stand(p) as stand, p.plek, p.tot from intern.quiz_prijzen p
     where winnaar = $1 order by created_at desc`, [p.id]);
   const prijs = prijzen.filter(x => x.stand === 'invullen').sort((a, b) => a.tot - b.tot)[0] || prijzen[0]; if (prijzen[1]) tel('twee prijzen');
   if (prijs) {
     await gelijk('kaartjes', s.prijs?.stand, prijs.stand); const dag = new Date(nu + 5 * DAG).toISOString().slice(0, 10);
     const { uit } = await zou(p.id, `quiz_kaartje(prijs := $1, film := 103, bioscoop := 'De Hoek', dag := $2, dagdeel := 'avond')`, [prijs.id, dag]);
     if ((pagina.prijs?.knop.label === t('quiz.pagina.knop.invullen')) !== (uit === 'ok')) await laat(`het kaartje invullen: de server zegt '${uit}'`);
+    if (uit === 'ok' && (pagina.prijs.kop === t('quiz.pagina.prijs.invullen.kop')) !== (prijs.plek === 1)) await laat(`met plek ${prijs.plek} staat er '${pagina.prijs.kop}'`);
+    if (uit === 'ok' && prijs.plek > 1) tel('kaartjes doorgekregen');
   } else if (pagina.prijs) await laat('er staat een prijs, maar je won niets');
 
   // 8. de herinneringen

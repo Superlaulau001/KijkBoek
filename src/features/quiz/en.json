@@ -52,6 +52,8 @@
     "bezig": "The quiz has started",
     "voorbij": "The quiz is over",
     "erNiet": "You weren't there",
+    "teltNiet": "You're not part of this result",
+    "opEen": "You're in 1st place now",
     "top5": "The top 5 will be in the group {w}.",
     "top5Zo": "The top 5 is coming up.",
     "zonderNet": "You'll see how it went as soon as you're back online.",
@@ -84,9 +86,9 @@
       "agendaQuiz": "Add the quiz to your calendar",
       "agendaOpgeven": "Add sign-up to your calendar", "agendaVolgende": "Add the next sign-up to your calendar"
     },
-    "afmelden": { "uitleg": "Someone else can then take your seat.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
+    "afmelden": { "uitleg": "Someone else can then take your seat.", "dicht": "After that you can't join again this week.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
     "prijs": {
-      "invullen": { "kop": "You won!", "regel": "Fill in the ticket and we'll take care of the rest. You have until the end of {d}.", "kort": "Fill in your ticket" },
+      "invullen": { "kop": "You won!", "door": "The tickets are yours!", "regel": "Fill in the ticket and we'll take care of the rest. You have until the end of {d}.", "kort": "Fill in your ticket" },
       "ingevuld": { "kop": "We're getting your tickets", "regel": "You'll get them in the conversation with {app}." },
       "gestuurd": { "kop": "Your tickets are ready", "regel": "You'll find them in the conversation with {app}." }
     },

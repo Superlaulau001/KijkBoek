@@ -62,7 +62,7 @@ function meedoen(b, nu) {
   if (fase === 'open') return { ...uit, stoelen: stoelen(b, q), regels: [opTijd('zieFilms', q.filmsOp, nu), ...nogNodig(b, q)], stil: knop('afmelden', 'quizAfmelden') };
   if (fase === 'wacht') {
     const er = nu >= q.filmsOp, regels = er ? [opTijd('isQuiz', q.startOp, nu), ...(q.films?.length ? [] : [tk('filmsKomen')])] : [opTijd('zieFilms', q.filmsOp, nu)];
-    return { ...uit, regels, stil: knop('afmelden', 'quizAfmelden') };
+    return { ...uit, regels, stil: { ...knop('afmelden', 'quizAfmelden'), uitleg: tk('afmelden.dicht') } };
   }
   // de quiz is voorbij. Tot de server zegt hoe het ging (b.komt), staat er dat het komt
   const p = q.punten, straks = nu < q.uitslagOp, knoppen = q.gesprek ? [knop('chat', 'quizChat', true)] : [];
@@ -75,13 +75,14 @@ function meedoen(b, nu) {
 }
 
 /** De top 5 en je eigen plek, of null. Zonder naam: iemand met wie je een blokkade hebt. groot en rest zijn jouw plek in een zin, in stukken: '23e', en
- *  ['van de 143,', 'met 1.486 punten']. In de top staat alleen wie punten haalde, dus hij kan leeg zijn; en zonder punten win je niet, ook niet op plek 1. */
+ *  ['van de 143,', 'met 1.486 punten']. In de top staat alleen wie punten haalde, dus hij kan leeg zijn. won zegt de server: valt de winnaar later weg, dan
+ *  schuif jij misschien op naar plek 1, maar de kaartjes had hij al. speelde: je was er wel, maar telt niet mee (je account was toen geschorst). */
 export function uitslagVan(q) {
   const u = q?.uitslag; if (!u) return null;
   const n = q.punten?.punten ?? 0, punten = puntenTekst(n), naam = x => (x.jij ? tk('jij') : x.weergavenaam || x.gebruikersnaam || tk('verborgen'));
   const top = u.top.map(x => ({ plek: x.plek, id: x.gebruikersnaam, naam: naam(x), punten: fmtGetal(x.punten), jij: x.jij, goud: x.goud }));
   const mijn = u.plek ? { groot: fmtPlek(u.plek), rest: [tk('vanDe', { van: fmtGetal(u.van) }), tk('met', { p: punten })], punten } : { groot: '', rest: [], punten: '' };
-  return { top, won: u.plek === 1 && n > 0, plek: u.plek, van: u.van, ...mijn };
+  return { top, won: !!u.gewonnen && !!u.plek, plek: u.plek, van: u.van, speelde: !!q.punten, ...mijn };
 }
 
 /** De vier momenten van de week: {wat, dag, voluit, klok, geweest, nu}. Is er één een week of meer vooruit, dan krijgen ze alle vier een korte datum ('Wo 6 jan'):
@@ -102,11 +103,13 @@ export function weekLijst(q, nu) {
 export const uitleg = ({ web = false } = {}) =>
   [tk('uitleg.vragen', { n: VRAGEN, s: TIJD / 1000 }), tk('uitleg.punten'), tk('uitleg.eerste'), tk(web ? 'uitleg.wegWeb' : 'uitleg.weg'), tk('uitleg.taal')].filter(Boolean);
 
+/** Zolang het invulkaartje open staat. Wie de kaartjes doorgekregen heeft, won niet: de winnaar kon ze niet aannemen. */
+const prijsKop = p => tk('prijs.invullen.' + (p.plek > 1 ? 'door' : 'kop'));
 /** Voor de winnaar, bovenaan de pagina: wat er met de kaartjes is. → {kop, regel, knop} of null */
 function prijs(p) {
   if (!['invullen', 'ingevuld', 'gestuurd'].includes(p?.stand)) return null;
   const k = 'prijs.' + p.stand, vul = p.stand === 'invullen';
-  return { kop: tk(k + '.kop'), regel: tk(k + '.regel', { d: p.tot ? dag(p.tot) : '' }), knop: knop(vul ? 'invullen' : 'kaartje', 'quizPrijs', vul) };
+  return { kop: vul ? prijsKop(p) : tk(k + '.kop'), regel: tk(k + '.regel', { d: p.tot ? dag(p.tot) : '' }), knop: knop(vul ? 'invullen' : 'kaartje', 'quizPrijs', vul) };
 }
 
 /** Je hoort er niet bij: wat er met de quiz van deze week is, in een zin. */
@@ -164,19 +167,22 @@ export function kaartVan(b, nu) {
   if (!mee && !b.doel && !invullen) return null;
   const stoelen = b.erNiet && mee ? stoelenVan(q.bezet - 1, b.max, false) : stoelenVan(q.bezet || 0, b.max, mee);
   const uit = { naam: quizNaam(q.genre), genre: q.genre, kop: winst(q, 'Kort'), regel: '', tot: null, mee, meteen: false, stoelen, dicht: false };
-  const laatste = uitslagVan(b.q), won = laatste?.won && b.q.kaartjes !== false ? b.q : null;   // de quiz waar je prijs bij hoort, als dat de laatste was
+  const laatste = uitslagVan(b.q), won = laatste?.won && b.q.kaartjes !== false && !(b.prijs?.plek > 1) ? b.q : null;   // de quiz waar je prijs bij hoort, als dat de laatste was
   // Een kaartje dat je nog moet invullen gaat voor, tot en met een week erna. Maar niet op wat er deze week speelt: dan leek het alsof je die quiz won
   const bezig = mee && (b.zaal || !!q.uitgesloten || !won && ['nakijken', 'uitslag'].includes(b.fase));
   if (invullen && !bezig) {
     const over = { naam: won ? quizNaam(won.genre) : t('quiz.naam'), genre: (won || q).genre };
-    return { ...uit, ...over, kop: tk('prijs.invullen.kop'), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
+    return { ...uit, ...over, kop: prijsKop(b.prijs), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
   }
   if (!mee) {
     const kan = b.fase !== 'open' ? tk('kanVanaf', { w: om(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol');
     return { ...uit, regel: b.kan === 'gewonnen' ? weerMee(b) : kan };
   }
   const s = meedoen(b, nu), u = b.fase === 'uitslag' && !q.uitgesloten ? laatste : null;
-  if (u?.top.length) return { ...uit, kop: !u.plek ? tk('kaart.uitslag') : u.won ? tk('kaart.gewonnen') : tk('kaart.plek', { plek: fmtPlek(u.plek) }), regel: tk('kaart.top5') };
+  if (u?.top.length) {
+    const kop = u.won ? tk('kaart.gewonnen') : !u.plek ? tk('kaart.uitslag') : u.plek === 1 ? tk('opEen') : tk('kaart.plek', { plek: fmtPlek(u.plek) });
+    return { ...uit, kop, regel: tk('kaart.top5') };
+  }
   if (u) return { ...uit, kop: tk('kaart.uitslag'), regel: tk('niemand') };
   if (b.zaal) return { ...uit, kop: s.tot ? tk('kaart.zo') : s.kop, regel: tk('kaart.binnen'), tot: s.tot ?? null, meteen: true, dicht: true };
   const leeg = { stoelen: stoelenVan(0, b.max, false), dicht: true };

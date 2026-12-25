@@ -15,11 +15,12 @@ function rij(x) {
 /** De top 5. rustig: kleiner, voor een quiz die al voorbij is. */
 export const topVijf = (u, rustig = false) => `<ol class="qlijst${rustig ? ' rustig' : ''}" role="list">${u.top.map(rij).join('')}</ol>`;
 
-/** Jouw plek, groot: '23e van de 143, met 1.486 punten'. Speelde je niet, dan staat dat er. */
-export const mijnPlek = u => (u.plek ? `<p class="qplek"><b>${u.groot}</b> <span>${u.rest.join('<br>')}</span></p>` : `<p class="qplek geen">${tk('erNiet')}</p>`);
+const zonderPlek = u => tk(u.speelde ? 'teltNiet' : 'erNiet');
+/** Jouw plek, groot: '23e van de 143, met 1.486 punten'. Speelde je niet, of tel je niet mee, dan staat dat er. */
+export const mijnPlek = u => (u.plek ? `<p class="qplek"><b>${u.groot}</b> <span>${u.rest.join('<br>')}</span></p>` : `<p class="qplek geen">${zonderPlek(u)}</p>`);
 
 /** 'De vorige quiz', onder de volgende: dezelfde top 5, maar rustig. Won je, dan staat dat al op het doek en bovenaan de lijst. */
 export function vorige(u) {
   const kop = `<h2>${tk('kop.vorige')}</h2>`; if (!u.top.length) return `${kop}<p class="qmijn">${tk('niemand')}</p>`;
-  return kop + topVijf(u, true) + (u.won ? '' : `<p class="qmijn">${u.plek ? `<b>${u.groot}</b> ${u.rest.join(' ')}` : tk('erNiet')}</p>`);
+  return kop + topVijf(u, true) + (u.won ? '' : `<p class="qmijn">${u.plek ? `<b>${u.groot}</b> ${u.rest.join(' ')}` : zonderPlek(u)}</p>`);
 }
