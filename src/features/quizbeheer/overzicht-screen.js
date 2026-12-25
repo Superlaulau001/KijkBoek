@@ -64,7 +64,7 @@ const ookRij = taak => regel({
 });
 
 // ---------- het venster ----------
-const schakelaar = (d, aan) => `<label class="switch qbaan"><span><b>${tk('aan.titel')}</b><small>${tk(aan ? 'aan.aan' : 'aan.uit')}</small></span>
+const schakelaar = (d, aan) => `<label class="switch mini qbdoor qbaan"><span><b>${tk('aan.titel')}</b><small>${tk(aan ? 'aan.aan' : 'aan.uit')}</small></span>
   <input type="checkbox" id="qb-aan"${aan ? ' checked' : ''}><span class="sw"></span></label>${foutVan(d, 'aan')}`;
 /** Venster 'quizBeheer'. desc: {overslaan, oud, fout}. */
 export function drawQuizBeheer(d) {

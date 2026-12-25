@@ -29,8 +29,10 @@
 .qbmeer b { font-weight: 600; } .qbmeer svg { flex: none; width: 22px; height: 22px; color: var(--kleur-tekst-zacht); }
 .qbtegen { margin: calc(-1 * var(--ruimte-2)) 0 var(--ruimte-1); }
 .switch.mini.qbdoor { min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); border-radius: 0; }
-:is(.qbdoor, .qbaan) > span:first-child { flex: 1; min-width: 0; }
+.switch.mini.qbdoor > span:first-child { flex: 1; min-width: 0; }
 .switch.mini.qbdoor b { font-size: inherit; white-space: normal; } .switch.mini.qbdoor small { font-size: var(--tekst-sm); }
+/* De grote schakelaar van de hele quiz: los van de weken, want hij hoort bij allemaal */
+.switch.mini.qbaan { margin-top: var(--ruimte-5); border: 0; }
 /* Een schakelaar tussen de andere regels van een week */
 .switch.mini.qbprijs { gap: var(--ruimte-3); padding: var(--ruimte-2) 0; border-radius: 0; }
 .switch.mini.qbprijs b { font-size: inherit; white-space: normal; } .switch.mini.qbprijs small { font-size: var(--tekst-sm); }
