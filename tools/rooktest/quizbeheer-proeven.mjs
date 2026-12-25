@@ -202,6 +202,11 @@ export function maakProeven({ kijk, gelijk, tot, taal }) {
     gelijk('de eerste vraag, met zijn vier antwoorden', await A.ev(`return [$('.qvraag').textContent,[...document.querySelectorAll('.qantw')].map(b=>b.querySelector('span')?.textContent||b.textContent).filter(Boolean).length]`),
       [s.deze.vragen[0].vraag, 4]);
     await A.ev(`document.querySelectorAll('.qantw')[1].click();${even(300)}`); await kijk(o, 'vragen-spelen', { past: false });
+    await A.ev(act('quizSluit') + weg('.qspel'));
+    // alsof hij vier minuten geleden begon: dan is hij meteen klaar. 'Nog een keer' hoort deze vragen te geven, en niet de drie oefenvragen
+    await A.ev(`const echt=Date.now;let eerst=true;Date.now=()=>{if(eerst&&/openLos/.test(new Error().stack)){eerst=false;return echt()-240000}return echt()};
+      ${tik('[data-qb-speel]')}Date.now=echt;${zieAct('quizOefen')}${even(700)}`); await kijk(o, 'vragen-gespeeld', { past: false });
+    await A.ev(act('quizOefen') + `await tot(()=>$('.qspel .qvraag')?.textContent);`); gelijk('nog een keer: dezelfde vragen', await A.ev(`return $('.qvraag').textContent`), s.deze.vragen[0].vraag);
     await A.ev(act('quizSluit') + weg('.qspel')); gelijk('je bent terug bij de vragen, en er is niets veranderd', [await A.ev(`return !!$('[data-qb-speel]')`), JSON.stringify(s.deze.vragen) === was], [true, true]);
   });
   proef('Vragen: plakken over wat er al staat', () => quizWereld('2027-01-18', '10:00'), async o => {
