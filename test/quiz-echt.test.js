@@ -49,3 +49,9 @@ test('een ander account: niets van het vorige, ook niet wat nog onderweg was', a
 test('de prijs bij een gesprek', async () => {
   assert.equal(E.prijs('g').stand, 'laden'); await E.laadPrijs('g'); assert.deepEqual([E.prijs('g').stand, E.prijs('g').prijs.stand], ['ok', 'invullen']); assert.equal((await E.vulIn('ander', {})).fout, 'niet-gevonden');
 });
+test('een antwoord op \'hoe staat het ervoor\' van vóór het versturen komt pas erna binnen: het kaartje blijft verstuurd', async () => {
+  const prijs = stand => ({ data: { id: 'p', stand, beelden: [] } }); let stand = 'invullen', geef = null;
+  zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam === 'quiz_kaartje') { stand = 'ingevuld'; return prijs(stand) } const toen = stand; if (geef === true) await new Promise(r => { geef = r }); return prijs(toen) } });
+  await E.laadPrijs('g'); geef = true; const laat = E.laadPrijs('g'); await stil(); assert.equal((await E.vulIn('g', {})).ok, true); assert.equal(E.prijs('g').prijs.stand, 'ingevuld'); roep = [];
+  const los = geef; geef = null; los(); assert.equal((await laat).prijs.stand, 'ingevuld'); assert.equal(E.prijs('g').prijs.stand, 'ingevuld'); assert.deepEqual(roep, [['quiz_prijs']], 'dan vragen we het nog eens');
+});

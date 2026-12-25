@@ -82,7 +82,7 @@
     },
     "afmelden": { "uitleg": "Someone else can then take your seat.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
     "prijs": {
-      "invullen": { "kop": "You won!", "regel": "Fill in the ticket and we'll take care of the rest. You can do that until {d}.", "kort": "Fill in your ticket" },
+      "invullen": { "kop": "You won!", "regel": "Fill in the ticket and we'll take care of the rest. You have until the end of {d}.", "kort": "Fill in your ticket" },
       "ingevuld": { "kop": "We've got your ticket", "regel": "Your cinema tickets will arrive in the conversation with {app}." },
       "gestuurd": { "kop": "Your tickets are ready", "regel": "You'll find them in the conversation with {app}." }
     },

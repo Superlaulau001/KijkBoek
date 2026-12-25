@@ -12,6 +12,7 @@ export const LIMIET = {
   supabaseUit: 5e3,     // uitloggen op de server: op het toestel is de sessie dan al weg
   supabaseVers: 10e3,   // de sessie verversen: zolang wacht al het andere. Nog eens proberen kan: de server geeft dan dezelfde nieuwe sessie
   plaatje: 30e3,     // een poster voor de postercache of het deelkaartje
+  kaartje: 120e3,    // een bioscoopkaartje (hooguit 10 MB): je opent het bij de deur van de bioscoop, en daar is het bereik vaak slecht
   quiz: 8e3,         // hoe de filmquiz ervoor staat, en meedoen: vol is vol, dus lang wachten kan niet
   quizSpel: 3e3      // een vraag, een antwoord of een uitkomst: een vraag duurt tien seconden, dus wat blijft hangen moet snel opnieuw
 };

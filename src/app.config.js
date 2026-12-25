@@ -13,7 +13,7 @@ export const APP_STORE = '';
 // Hier mailen mensen ons (ook in public/privacy.html, voorwaarden.html en spelregels.html).
 export const CONTACT = 'hallo@fillem.nl';
 // Verhoog bij elke zichtbare wijziging (wordt getoond in Instellingen).
-export const VERSION = '13.34';
+export const VERSION = '13.35';
 // TMDB-taal: altijd en-US (titels Engels; beschrijvingen in de app-taal via 'translations').
 // De regio staat niet hier maar volgt de instelling (core/settings.js, regio()).
 export const TMDB = { language: 'en-US' };

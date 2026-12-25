@@ -109,13 +109,14 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
 
 | Wat | Waarom |
 | --- | --- |
-| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop |
+| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop. Zet hun vlaggen aan met in `waarde` minstens versie 13.35: daarin zit de quiz. Een oudere app kent de quizgroep niet en noemt iedereen daarin 'Verwijderd account'. |
 | Een antwoord van de Kansspelautoriteit | De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md) |
 | De datum en het adres zijn ingevuld in `public/spelregels.html` | Er staan nu gele invulplekken. Ze horen er vóór de eerste speler in. |
 | Het privacybeleid is nagelezen | Er staan nieuwe gegevens in: wie er meedoet, antwoorden, punten en het gesprek met Fillem |
 | De server-backup draait op het echte project | Zie [plan-backup.md](plan-backup.md) |
 | Supabase Pro op het echte project | Met een volle groep in de chat is het gratis pakket te klein. Voor de generale repetitie met een paar vrienden is het nog niet nodig. |
 | Een betaald Apple-account, met Fillem in TestFlight of de App Store | Anders kan niemand anders hem op een iPhone zetten. Op tablet en laptop kan het zonder. |
+| De quiz is opgegeven bij Apple | Lever je Fillem in met de quiz erin, zeg dan bij de leeftijdsvragen in App Store Connect dat er wedstrijden zijn ('Contests'): een quiz telt daar mee, en elke week is 'Frequent' ([uitleg van Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)). Schrijf bij de notities voor de keuring dat de quiz op woensdagavond is, en dat je met 'Oefen met drie vragen' op de quizpagina altijd ziet hoe hij werkt. |
 
 ## 7. Het echte project
 
@@ -136,7 +137,7 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
    ```
 
 3. De Security Advisor. Tests draaien we hier niet.
-4. 🔒 De vlaggen, een voor een, met in `waarde` de versie van de app waarin de quiz af is. Zo gaat hij niet aan in een oudere app. Eerst `goud`, dan `quizBeheer`. `quiz` pas als er een week klaarstaat.
+4. 🔒 De vlaggen, een voor een, met in `waarde` de versie van de app waarin de quiz af is (13.35 of hoger). Zo gaat hij niet aan in een oudere app. Eerst `goud`, dan `quizBeheer`. `quiz` pas als er een week klaarstaat.
 
 Tot hier merkt niemand iets: zonder `quiz_zet_aan` komt er geen week.
 
@@ -161,15 +162,16 @@ Het is gelukt als:
 
 ## Als er iets misgaat
 
-Dit doe je in de app: Instellingen → Filmquiz. Alleen het laatste vraag je aan Claude.
+Bijna alles doe je in de app: Instellingen → Filmquiz. Staat er iets anders, dan staat dat erbij.
 
 | Wat | Wat je doet |
 | --- | --- |
 | Een vraag is fout | De week → de vraag → 'Vraag schrappen'. Kan tot donderdag 12:00. |
 | Iemand speelde vals | De week → de speler → 'Uitsluiten', met de reden erbij: die leest diegene ook. Kan ook na de uitslag nog. |
 | De server lag eruit op woensdag | De week → 'Verzetten'. Iedereen begint dan opnieuw. De app zegt hoeveel nieuwe vragen er nodig zijn. |
+| De groep loopt vol met nepaccounts | In het dashboard van Supabase, bij Authentication → Users, zie je wanneer een account is gemaakt. Haal je een nepaccount daar weg, dan is zijn plek meteen vrij. Kan aanmelden al niet meer, dan kun je de quiz afzeggen. |
 | Deze week toch niet | De week → 'Deze week overslaan', of 'Quiz afzeggen' als er al mensen meedoen |
 | De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
 | De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
 | Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
-| De quiz maakt de app stuk | Vlag `quiz` op afstand uit. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. |
+| De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. Wie al won, houdt zijn kaartje en zijn bioscoopkaartjes. |

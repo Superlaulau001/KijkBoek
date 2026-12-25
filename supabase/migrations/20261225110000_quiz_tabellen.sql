@@ -103,6 +103,7 @@ create table intern.quiz_vragen (
   film_id      bigint,                                   -- over welke film
   bron         text,                                     -- waar het antwoord vandaan komt, voor het nakijken
   niveau       text,
+  gezien_op    timestamptz,                              -- toen de eerste speler hem kreeg: na verzetten telt hij dan niet meer mee
   geschrapt_op timestamptz,                              -- een foute vraag: telt voor niemand
   gespeeld     int,                                      -- bij de uitslag: zoveel mensen gaven antwoord
   goed_door    int,                                      -- en zoveel hadden hem goed

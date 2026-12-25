@@ -5,7 +5,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> melden_en; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(66);
+select plan(71);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('a0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$
@@ -22,9 +22,9 @@ insert into intern.beheerders (user_id) values (pg_temp.nr(6));
 
 -- ---------- rechten ----------
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'intern' and p.proname in ('nette_naam', 'lijkt_op_de_app', 'meld_inhoud', 'melding_zonder_persoon')
+  where n.nspname = 'intern' and p.proname in ('nette_naam', 'naam_gelezen', 'lijkt_op_de_app', 'meld_inhoud', 'melding_zonder_persoon')
     and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')
-    and not has_function_privilege('service_role', p.oid, 'execute')), 4, 'de nieuwe hulpfuncties zijn alleen intern');
+    and not has_function_privilege('service_role', p.oid, 'execute')), 5, 'de nieuwe hulpfuncties zijn alleen intern');
 
 -- ---------- gebruikersnaam ----------
 set local role authenticated;
@@ -37,7 +37,7 @@ select is((select string_agg(n, ' ') from unnest(array['klootzak2', 'kut_film', 
 select is((select string_agg(n, ' ') from unnest(array['fillemon', 'filmpje', 'willem_film', 'apple_pie', 'team_anna', 'badminton_fan', 'kutsal', 'catering_jan',
   'scunthorpe', 'knikkerbaan', 'film_fan', 'jan1995', 'mo_dijk']) n where public.gebruikersnaam_vrij(n) <> 'ok'), null, 'gewone gebruikersnamen mogen');
 
-select is((select string_agg(n, ' ') from unnest(array['filmquiz', 'film_quiz', 'filmquiz2', 'de_filmquiz', 'filmquiz_nl']) n where public.gebruikersnaam_vrij(n) <> 'naam-niet-toegestaan'), null,
+select is((select string_agg(n, ' ') from unnest(array['filmquiz', 'film_quiz', 'filmquiz2', 'de_filmquiz', 'filmquiz_nl', 'quizteam', 'quiz_team', 'filmquizteam', 'filmquiz_prijs', 'quizmaster', 'f1lmqu1z', 'fillern']) n where public.gebruikersnaam_vrij(n) <> 'naam-niet-toegestaan'), null,
   'een die van de filmquiz lijkt ook niet: die deelt prijzen uit');
 select is((select string_agg(n, ' ') from unnest(array['filmquizzer', 'filmquizfan', 'quizkoning', 'quiz_film']) n where public.gebruikersnaam_vrij(n) <> 'ok'), null, 'wie van quizzen houdt, mag dat laten zien');
 
@@ -55,6 +55,14 @@ select is((select string_agg(n, ' ') from unnest(array['Fillemon', 'Willem', 'Te
 select is((select string_agg(n, ', ') from unnest(array['Filmquiz', 'De Filmquiz', 'Film Quiz', 'FILM-QUIZ', 'Filmquiz Team', 'Filmquiz: horror']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null,
   'de naam van de filmquiz mag ook niet');
 select is((select string_agg(n, ', ') from unnest(array['Filmquizzer', 'Filmquizfan', 'Quizkoning', 'Film en quiz']) n where pg_temp.naam(n) <> n), null, 'een naam die erop lijkt wel');
+select is((select string_agg(n, ', ') from unnest(array[U&'F\0456llem', U&'Fill\0435m', U&'Fille\043C', U&'\0192illem', U&'F\0131\0142\0142em', U&'Fi\01C0\01C0em', U&'\A730\026A\029F\029F\1D07\1D0D',
+    U&'\FF26\FF49\FF4C\FF4C\FF45\FF4D', U&'\+01D405\+01D422\+01D425\+01D425\+01D41E\+01D426', U&'\24BB\24D8\24DB\24DB\24D4\24DC', U&'Fi\2113\2113em', U&'Fil\+0E006Clem', 'FiIlem', 'Fillern', 'Fi||em', 'Fill€m',
+    'F-i-l-l-e-m Team', U&'F\0456lmquiz', 'F1lmqu1z', U&'\0410dmin', 'Adm1n', 'Supp0rt', 'He1pdesk', 'B3heerder']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null,
+  'letters en tekens die er alleen op lijken helpen niet: Cyrillisch, breed, in een rondje, een 1 voor een l');
+select is((select string_agg(n, ', ') from unnest(array['Quiz', 'De Quiz', 'QUIZ!', 'Quizteam', 'Quiz Team', 'Filmquizteam', 'Filmquizprijs', 'Quizmaster', 'De Quiz Master', 'Quizbeheerder', 'Quiz support', 'Quiz kaartjes',
+    'Beheerder van de quiz', 'Het team', 'Team van de app']) n where pg_temp.naam(n) <> 'fout: weergavenaam'), null, 'wie de quiz maakt, is niet na te doen: er is een prijs');
+select is((select string_agg(n, ', ') from unnest(array['Appie', 'Emil', 'Fil Lemmens', 'Phil Lemmens', 'Filemon', 'Bernie', 'Master Yoda', 'Prijsvechter', 'Help me kiezen', 'Ad de Min', 'J. R. Tolkien', 'Quizzer', 'Quizzen!', '007', 'K3', 'Se7en',
+    U&'\039D\03AF\03BA\03BF\03C2', U&'\0141ukasz', U&'S\00F8ren', U&'Olena \041A\043E\0432\0430\043B\044C\0447\0443\043A']) n where pg_temp.naam(n) <> n), null, 'gewone namen die er een beetje op lijken mogen');
 select is(pg_temp.naam(U&'\200B'), 'fout: weergavenaam', 'alleen een onzichtbaar teken: niet');
 select is(pg_temp.naam(U&'\2800\2800'), 'fout: weergavenaam', 'lege brailletekens: niet');
 select is(pg_temp.naam(U&'\3164'), 'fout: weergavenaam', 'een onzichtbaar Koreaans teken: niet');
@@ -82,6 +90,8 @@ select is((select string_agg(n, ' ') from unnest(array['Knikkers', 'knikkerbaan'
 select is((select string_agg(n, ' ') from unnest(array['nikker', 'mongool', 'KÚT', U&'ku\0301t', 'xknikkerxnikker']) n where intern.tekst_toegestaan(n, true)), null,
   'scheldwoorden niet, ook niet met een accent of naast een gewoon woord');
 select is(array(select intern.lijkt_op_de_app(n, true) from unnest(array['Filmquiz team', 'Filmquiz', 'Fillem']) with ordinality x(n, i) order by i), array[false, false, true], 'een vriendengroep mag wel Filmquiz heten, maar geen Fillem');
+select is((select string_agg(n, ', ') from unnest(array['Fillem Quiz', 'Het Fillem Team', U&'F\0456llem', 'Fillern', 'F i l l e m']) n where not intern.lijkt_op_de_app(n, true)), null, 'en ook geen naam waar je Fillem in leest');
+select is((select string_agg(n, ', ') from unnest(array['Quiz', 'De Quizmasters', 'Fillem-fans', 'Fillem vrijdagclub', 'Horrorclub']) n where intern.lijkt_op_de_app(n, true)), null, 'een groep die van Fillem of quizzen houdt mag dat wel zeggen');
 
 -- ---------- een grove gebruikersnaam verbergen, schorsen en terugzetten ----------
 set local role authenticated;

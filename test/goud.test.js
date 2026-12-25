@@ -34,7 +34,7 @@ const { GOUD_MIN, heeftGoud, goudVooraf, onthoudImport } = await import('../src/
 const { addTexts } = await import('../src/core/i18n/index.js');
 for (const n of ['groepen', 'vrienden']) addTexts('nl', (await import(`../src/features/${n}/nl.json`, { with: { type: 'json' } })).default, n);
 const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js'), { zetNieuweGroep } = await import('../src/features/groepen/nieuw-screen.js');
-Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20, ophalen: 40 });
+Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20, ophalen: 2500 });   // ruim: ook als de computer het druk heeft, komt wat er moet komen op tijd
 
 const films = (n, naam = 'Film') => Array.from({ length: n }, (_, i) => `${naam} ${i + 1}`);
 const dagboek = titels => 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n' + titels.map((t, i) => `2024-01-01,${t},1999,,4,,,2024-0${i % 9 + 1}-01`).join('\n');
@@ -122,6 +122,11 @@ test('vooraf: wat je ervoor krijgt, en pas met genoeg films ook dat je een oud b
   assert.equal(goudVooraf(), 'vooraf'); await doe({ 'diary.csv': dagboek(films(12)) }); assert.equal(goudVooraf(), 'vooraf', 'met 12 films helpt nog een keer inlezen niet');
   flags.goud = false; assert.equal(goudVooraf(), '');
 });
+test('zijn er geen groepen, dan beloven we geen stoel; het aantal blijft wel bewaard', async t => {
+  const was = { ...flags }; t.after(() => Object.assign(flags, was)); Object.assign(flags, { vriendenDemo: false, vrienden: true, chat: true, groepen: false });
+  assert.equal(goudVooraf(), ''); assert.equal((await doe({ 'diary.csv': dagboek(films(60)) })).goud, ''); assert.equal(heeftGoud(), true, 'gaan de groepen later aan, dan is hij er');
+  flags.groepen = true; assert.equal(await onthoudImport(60), 'gelukt');
+});
 
 /** Zoveel films kan de server tellen op het moment dat het aantal binnenkomt, elke keer dat dat gebeurt (de trigger van migratie 37 kijkt alleen dan). */
 function geteld(vooraf = () => {}) {
@@ -162,7 +167,7 @@ test('je telefoon importeerde net 214 films en je laptop weet dat nog niet: een 
 test('een trage server houdt de import niet tegen, en ook dan blijft de stoel van je telefoon staan', async t => {
   await server.wisAlles(); const stop = store.koppelSync(server); await store.syncNu(); await andersWaar(films(214));
   const stand = server.stand; let los; const vast = new Promise(r => { los = r }), weer = () => { server.stand = stand; los() }; server.stand = async () => { await vast; return stand() }; t.after(weer);
-  const r = await doe({ 'diary.csv': dagboek(films(30, 'Laptop')) }); assert.deepEqual([r.herkend, store.films.all().length], [30, 30], 'van je telefoon is er nog niets binnen');
+  IMPORT.ophalen = 40; const r = await doe({ 'diary.csv': dagboek(films(30, 'Laptop')) }); IMPORT.ophalen = 2500; assert.deepEqual([r.herkend, store.films.all().length], [30, 30], 'van je telefoon is er nog niets binnen');
   weer(); await klaar(); assert.deepEqual([opServer().films, heeftGoud(), store.films.all().length], [214, true, 244]); await stop();
 });
 
