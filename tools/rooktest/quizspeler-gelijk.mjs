@@ -152,6 +152,16 @@ async function kijk(p) {
     const stil = totKijk(eerder.s, nu, plek, () => 0) !== 0, was = schermen({ ...eerder.s, prijs: s.prijs }, p); tel('stand van eerder: ' + (stil ? 'nog goed' : 'verlopen'));
     if (stil && JSON.stringify([was.kaart, was.pagina]) !== JSON.stringify([kaart, pagina])) await laat('de app vindt zijn stand nog goed, maar het scherm hoort nu anders te zijn', 'was: ' + JSON.stringify(was.pagina));
   }
+  //    En hoe oud zijn stand ook is (geen internet, of hij haalt zo pas op): wat er over jouw quiz staat, moet waar zijn. Weet hij het nog niet, dan zegt hij dat
+  if (eerder && eerder.gedaan === gedaan && eerder.s.quiz?.meedoen && eerder.s.quiz.id === s.quiz?.id) {
+    const { punten, uitslag } = s.quiz, oud = schermen({ ...eerder.s, prijs: s.prijs }, p), zegt = oud.pagina?.mee && oud.pagina.stand, klopt = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    if (zegt) {
+      const fout = zegt.kop === t('quiz.pagina.erNiet') && punten ? 'dat je er niet bij was' : zegt.punten && !klopt(zegt.punten, punten) ? 'hoeveel punten je had'
+        : oud.pagina.doek === 'winst' && pagina?.doek !== 'winst' ? 'dat je won' : zegt.kop === t('quiz.pagina.niemand') && uitslag?.top.length ? 'dat niemand punten had' : '';
+      if (oud.b.komt) tel('met een stand van vroeger komt dit nog: ' + oud.b.komt);
+      if (fout) await laat('met een stand van vroeger zegt hij ten onrechte ' + fout, 'was: ' + JSON.stringify(oud.pagina));
+    }
+  }
   const alle = await weken(), open = s.aan && alle.find(w => !w.afgezegd && nu >= w.open && nu < w.dicht); tel('scherm: ' + (b.stand === 'ok' ? b.fase : b.stand));
   if (!pagina) { if (open) await laat(`de groep van ${open.maandag} is open, maar er is geen scherm`); return }
 
