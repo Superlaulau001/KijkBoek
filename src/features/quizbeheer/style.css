@@ -19,7 +19,9 @@
 .qbwat small { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
 .qbhoe { flex: none; max-width: 58%; color: var(--kleur-tekst-zacht); text-align: right; overflow-wrap: anywhere; }
 .qbrij > svg { flex: none; width: 18px; height: 18px; margin-left: -6px; color: var(--kleur-rand); }
-.qbrij .check { width: 24px; height: 24px; } .qbrij .check svg { width: 14px; height: 14px; }
+/* Zonder pijltje houdt een regel dezelfde ruimte vrij: anders staan de waarden onder elkaar niet recht */
+.kaal div.qbrij > .qbhoe, .kaal .skop > .qbkant { margin-right: 24px; }
+.qbrij .check { width: 24px; height: 24px; } .qbrij .check svg { width: 14px; height: 14px; } .qbrij .check.geen { visibility: hidden; }
 .qbrij.uit { color: var(--kleur-tekst-zacht); } .qbrij.uit b { font-weight: 400; } .qbrij.uit .qbdeel i { opacity: .5; }
 
 .qbmeer {
@@ -64,6 +66,7 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 .qbtijden > div { flex: 1 1 9.5em; min-width: 0; }
 .qbtijden input.field { display: block; min-width: 0; min-height: 48px; }
 .qbtijden input::-webkit-date-and-time-value { text-align: left; }   /* een iPhone zet hem anders in het midden */
+.qbverlies { margin: var(--ruimte-4) 0 0; }
 
 .qblijst { margin-top: var(--ruimte-3); }
 
@@ -147,5 +150,5 @@ textarea.field.qbplak { margin-top: var(--ruimte-3); min-height: 14em; } textare
 label.btn:has(input:focus-visible) { outline: 2px solid var(--kleur-accent); outline-offset: 2px; }
 .gesprek.qbgesprek { padding: 0 0 var(--ruimte-4); }
 .qbgesprek .gbub { margin: 0; }
-.qbgesprek .gdag:first-child { margin-top: 0; }
+.qbgesprek .gdag:first-child { margin-top: 0; } .qbgesprek .qbeerdere { align-self: center; margin: 0 0 var(--ruimte-4); }
 .qbklok { margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }

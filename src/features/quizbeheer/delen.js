@@ -21,10 +21,11 @@ export function laadt(fout) {
 export const attr = (naam, waarde) => `data-${naam}="${esc(waarde)}"`;
 /**
  * Een regel: links wat het is (met kleiner eronder wat erbij hoort), rechts hoe het staat. naar = het attribuut dat hem een knop maakt; zonder is het
- * gewoon tekst. klaar: true of false zet er een bolletje voor, met een vinkje als het goed is. keuze: html van een veld aan de rechterkant.
+ * gewoon tekst. klaar: true of false zet er een bolletje voor, met een vinkje als het goed is; null laat die plek leeg, zodat de regel wel gelijk loopt met
+ * de andere. keuze: html van een veld aan de rechterkant.
  */
 export function regel({ wat, bij = '', waarde = '', klaar, naar = '', keuze = '' }) {
-  const bol = klaar === undefined ? '' : `<i class="check${klaar ? ' on' : ''}">${klaar ? svg('check', 3) : ''}</i>`;
+  const bol = klaar === undefined ? '' : `<i class="check${klaar ? ' on' : klaar === null ? ' geen' : ''}">${klaar ? svg('check', 3) : ''}</i>`;
   const tekst = `${bol}<span class="qbwat"><b>${wat}</b>${bij ? `<small>${bij}</small>` : ''}</span>
     ${keuze || `<span class="qbhoe">${waarde}</span>`}${klaar ? `<span class="vo">${tk('isKlaar')}</span>` : ''}`;
   return naar ? `<button class="qbrij" ${naar}>${tekst}${svg('chev', 2.2)}</button>` : `<div class="qbrij">${tekst}</div>`;

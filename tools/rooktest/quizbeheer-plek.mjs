@@ -1,7 +1,8 @@
 // Meer proeven van quizbeheer.mjs: sta je na elke tik en na alles wat vanzelf binnenkomt nog waar je was, en is wat er gezegd wordt ook te zien? Dat meet
 // alleen een echte browser. Ze heten allemaal 'Plek: …', dus --alleen=plek draait precies deze.
 import { quizWereld } from './quizbeheer-wereld.mjs';
-import { KAART, act, even, midden, tik, vul, zie, zieAct } from './quizbeheer-proeven.mjs';
+import { KAART } from './quizbeheer-prijs.mjs';
+import { act, even, midden, tik, vul, zie, zieAct } from './quizbeheer-proeven.mjs';
 
 /** De boven- en onderkant van iets (px), of null. */
 const plekVan = zoek => `(e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom)]})($('${zoek}'))`;

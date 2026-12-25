@@ -23,9 +23,11 @@ const VELD = 'textarea, input:not([type="checkbox"], [type="file"])', KNOP = 'bu
 /** Waaraan je een stuk van het scherm herkent als het opnieuw getekend is: wat erbij hoort (data-…), en anders wat er staat. */
 const merk = e => [e.tagName, e.id, ...Object.entries(e.dataset).flat(), e.id || Object.keys(e.dataset).length ? '' : e.textContent.slice(0, 60)].join('|');
 const knoppen = () => [...paneel.querySelectorAll(KNOP)].filter(e => e.getClientRects().length);
-/** Wat er nu in beeld staat en hoe hoog: [[merk, y]]. Typ je, dan telt het veld het eerst. Sta je bovenaan, dan niets: daar mag het nieuws bovenaan komen. */
+/** Sta je helemaal bovenaan? Daar mag nieuws bovenaan komen te staan. Anders blijft alles waar het is. */
+export const isBovenaan = () => paneel.scrollTop < 1;
+/** Wat er nu in beeld staat en hoe hoog: [[merk, y]]. Typ je, dan telt het veld het eerst. */
 function inBeeld(veld) {
-  if (paneel.scrollTop < 1) return []; const { boven, onder } = zicht();
+  if (isBovenaan()) return []; const { boven, onder } = zicht();
   return [...(veld ? [veld] : []), ...paneel.querySelectorAll(MERK)].map(e => [merk(e), vak(e).top]).filter(([, y]) => y >= boven && y < onder);
 }
 /** Het venster opnieuw tekenen zonder dat je je plek kwijt bent. */

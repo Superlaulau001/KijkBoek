@@ -4,9 +4,9 @@ import { t } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
 import { VRAGEN, eindVan, faseVan } from '../quiz/klok.js';
-import { genreNaam } from '../quiz/genres.js';
-import { MIN_FILMS, huidigePrijs, isGewist, prijsStand, volgendeWinnaar, vragenKlaar, winnaarEruit } from './taken.js';
-import { dagTekst, heleMinuut, hoofd, klokTekst, korteDag, tijdstip, totWanneer, wanneer, wekenVer } from './tijd.js';
+import { genreNaam, genreOver } from '../quiz/genres.js';
+import { MIN_FILMS, huidigePrijs, isGewist, prijsStand, schreef, volgendeWinnaar, vragenKlaar, winnaarEruit } from './taken.js';
+import { dagTekst, heleMinuut, hoofd, inNederland, klokTekst, korteDag, tijdstip, totWanneer, wanneer, wekenVer } from './tijd.js';
 
 export const tk = (k, v) => t('quizbeheer.' + k, v);
 /** Elke fout die een scherm hier kan krijgen. De rest heet 'anders'. */
@@ -18,6 +18,8 @@ export const naamTekst = p => maskeer(p?.weergavenaam || (p?.gebruikersnaam ? '@
 /** Dezelfde naam, veilig voor html. */
 export const naamVan = p => esc(naamTekst(p));
 export const genreKop = q => esc(hoofd(genreNaam(q.genre)));
+/** Een andere week in een zin, zoals je hem in de lijst terugvindt: 'de quiz over komedies van 27 januari'. */
+export const quizVan = q => tk('quizVan', { genre: esc(genreOver(q.genre)), dag: korteDag(inNederland(q.startOp).dag) });
 /** 'Deze week', 'Volgende week', of 'Week van 1 februari'. */
 export function weekNaam(q, nu) {
   const n = wekenVer(q.maandag, nu); if (Math.abs(n) > 1) return tk('week.van', { dag: korteDag(q.maandag) });
@@ -34,10 +36,10 @@ export function taakZin(taak, nu) {
 }
 /** Een taak bovenaan een scherm: {kop, zin, knop}. d = de hele week, als we die hebben. */
 export function taakKop(taak, nu, d = null) {
-  const { q, wat } = taak, p = huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
+  const { q, wat } = taak, p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
   const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: taak.n };
   const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && q.vragen ? VRAGEN - q.vragen : 0;
-  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.laat ? 'laat' : 'onder';
+  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : 'onder';
   const zonder = wat === 'antwoorden' || (wat === 'kopen' && !v.tot) || (wat === 'doorgeven' && !d);   // de kop zegt genoeg, of we weten nog niet waarom
   return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop: tk(`doe.${wat}.knop`) };
 }
@@ -85,7 +87,7 @@ const PRIJS_KORT = {
 };
 /** Hetzelfde in een paar woorden, voor een lijst met weken. d = de hele week, als we die hebben. */
 export function kort(q, nu, d = null) {
-  if (q.afgezegd) return tk(q.afgezegd === 'overslaan' ? 'kort.overgeslagen' : 'kort.afgezegd');
+  if (q.afgezegd) return tk('kort.' + (q.afgezegd === 'overslaan' ? 'overgeslagen' : nu < q.startOp ? 'gaatNiet' : 'gingNiet'));
   if (q.uitslag) return tk('kort.' + PRIJS_KORT[prijsStand(q, nu, d)]);
   if (nu >= q.startOp) return tk('kort.gespeeld');
   const vragen = vragenKlaar(q, nu, d); if (q.films.length >= MIN_FILMS && vragen >= VRAGEN) return tk('kort.klaar');

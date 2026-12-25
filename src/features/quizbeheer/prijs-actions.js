@@ -6,8 +6,8 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { sluitBeeld } from '../../core/beeld.js';
 import { geefDoor, heropen, nieuwPad, stuur, stuurBeeld } from '../../core/gedeeld/quizbeheer.js';
-import { heleWeek, stand } from './logic.js';
-import { huidigePrijs } from './taken.js';
+import { heleWeek, nietsTerug, stand } from './logic.js';
+import { huidigePrijs, schreef } from './taken.js';
 import { maakKaartje, opPlaatje, plaatjesOpnieuw } from './kaartje.js';
 import { MAX_BEELDEN, keuzeVan } from './prijs-screen.js';
 import { foutTekst, tk } from './woorden.js';
@@ -78,11 +78,14 @@ registerActions({
   qbHeropen: metZeker('zekerOpen', (d, p) => doe(d, 'zekerOpen', () => heropen(p.id))),
   qbGeefDoor: metZeker('zekerDoor', d => doe(d, 'zekerDoor', () => geefDoor(d.id))),
   qbAndere() { const d = topS(); if (isTop('quizWeek')) { d.andere = !d.andere; keepTop() } },
-  qbPlaatjes() { if (isTop('quizWeek')) { plaatjesOpnieuw(); keepTop() } }
+  qbPlaatjes() { if (isTop('quizWeek')) { plaatjesOpnieuw(); keepTop() } },
+  /** Op 'Dank je wel!' hoeft niets terug. */
+  qbNiets() { const p = isTop('quizWeek') && schreef(heleWeek(topS().id)); if (p) { nietsTerug(p.berichten.at(-1)); feedback('gelukt'); teken(topS()) } }
 }, { account: 'profiel' });
 registerAttrs({
   qbKopie(b, e, veld) { const p = prijsNu(topS()), regel = p && keuzeVan(p).find(([k]) => k === veld); if (regel) kopieer(regel[2]) },
   qbEerder(b, e, id) { const d = topS(); if (isTop('quizWeek')) { d.eerder = d.eerder === id ? null : id; keepTop() } },
+  qbHelemaal(b, e, id) { const d = topS(); if (isTop('quizWeek')) { d.helemaal = id; teken(d) } },
   qbStuur: (b, e, id) => praat(id),
   qbBeeldWeg(b, e, i) { const d = topS(); if (!isTop('quizWeek') || d.bezig) return; d.beelden.splice(+i, 1).forEach(sluitBeeld); delete d.zekerStuur; keepTop() }
 }, { account: 'profiel' });

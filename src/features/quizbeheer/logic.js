@@ -8,6 +8,7 @@ import { haalBeheer, haalWeek } from '../../core/gedeeld/quizbeheer.js';
 import { volgendeWissel } from '../quiz/klok.js';
 import { isBeheerder } from '../beheer/logic.js';
 import { alleTaken, isGewist, isVerzet, vragenVoor } from './taken.js';
+import { isStil, zetStil } from './stil.js';
 
 /** Mag je hier zijn? De vlag, en de server zegt dat je beheerder bent. herteken() als het ja blijkt te zijn. */
 export const magHier = herteken => !!flags.quizBeheer && isBeheerder(herteken);
@@ -37,16 +38,20 @@ export const weekVan = id => weken().find(q => q.id === id) || null;
 export const heleWeek = id => stand().heel.get(id) || null;
 export const taken = () => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel) : [] };
 
+/** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. */
+export const nietsTerug = b => { b.stil = true; zetStil(b.id) };
 /** Een hele week die binnenkwam, ook in de lijst. */
 function neem(d) {
+  for (const p of d.prijzen) for (const b of p.berichten) if (isStil(b.id)) b.stil = true;
   s.heel.set(d.week.id, d); s.mis.delete(d.week.id);
   if (s.beheer) s.beheer.weken = s.beheer.weken.map(q => (q.id === d.week.id ? d.week : q));
   for (const f of bijWeek) f(d);
 }
-/** Van deze weken heeft het overzicht alles nodig: moeten er na het verzetten nieuwe vragen komen, op welke dag wil de winnaar gaan, is er nog iemand die de
- *  kaartjes kan krijgen, en waarom is er geen winnaar? */
+/** Van deze weken heeft het overzicht alles nodig: moeten er na het verzetten nieuwe vragen komen, welke winnaar schreef er, op welke dag wil hij gaan, is er
+ *  nog iemand die de kaartjes kan krijgen, en waarom is er geen winnaar? */
 function moetHeel(q) {
   const d = s.heel.get(q.id), stand = q.prijs?.stand; if (!q.uitslag) return nu() < q.startOp && isVerzet(q);
+  if (q.prijs?.wacht) return true;   // elke keer weer: er kan een bericht bij zijn gekomen
   if (!stand) return q.kaartjes && !isGewist(q, nu()) && (!d || !!d.week.prijs);
   return ['ingevuld', 'voorbij'].includes(stand) && d?.week.prijs?.stand !== stand;
 }

@@ -3,11 +3,13 @@
 // Het is veel code, en bijna niemand heeft hem nodig. Daarom staat hier alleen het begin: de rest (alles.js) komt erbij als een beheerder Instellingen opent.
 import { flags } from '../../flags.js';
 import { keepTop, topS } from '../../core/sheets.js';
+import { zodraLos } from '../../core/vinger.js';
 import { isBeheerder } from '../beheer/logic.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 
 let blok = null, laadt = false;
-const herteken = () => { if (topS()?.k === 'settings') keepTop() };
+/** Zodra er geen vinger op het scherm ligt: anders verdwijnt de knop die je net indrukt. */
+const herteken = () => zodraLos(() => { if (topS()?.k === 'settings') keepTop() });
 /** Lukt het niet (geen internet), dan opnieuw bij de volgende keer dat Instellingen tekent. */
 async function haal() {
   laadt = true;

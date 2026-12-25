@@ -6,7 +6,8 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
-import { prijsStand, volgendeWinnaar, winnaarEruit } from './taken.js';
+import { breedBeeld } from '../film/parts.js';
+import { prijsStand, schreef, volgendeWinnaar, winnaarEruit } from './taken.js';
 import { nu, stand } from './logic.js';
 import { titelVan, zonderTitel } from './films.js';
 import { plaatje } from './kaartje.js';
@@ -16,11 +17,14 @@ import { attr, foutVan, misRegel, uitklap, zekerKnop } from './delen.js';
 
 /** Zoveel plaatjes passen er in één bericht (de server bewaakt het ook). */
 export const MAX_BEELDEN = 4;
+/** Een lang gesprek begint met de laatste vier berichten. Zijn het er maar iets meer, dan staan ze er gewoon allemaal. */
+const LAATSTE = 4, LANG = 6;
 
 // ---------- wat hij invulde ----------
+/** De titel van een film als gewone tekst, of '' zolang hij nog komt. */
+const film = id => titelVan(id) || (zonderTitel(id) ? tk('prijs.filmNr', { nr: id }) : '');
 /** [veld, hoe het heet, wat er staat]: gewone tekst, dus nog niet veilig voor html. Zolang de naam van een film nog komt, staat er niets. */
 export function keuzeVan(p) {
-  const film = id => titelVan(id) || (zonderTitel(id) ? tk('prijs.filmNr', { nr: id }) : '');
   return [
     ['film', tk('prijs.film'), film(p.filmId)],
     ...(p.film2Id ? [['film2', tk('prijs.film2'), film(p.film2Id)]] : []),
@@ -69,18 +73,25 @@ function stuurDeel(d, p, eerst = false) {
 const stuurOok = (d, p) => uitklap('qbAndere', tk(p.stand === 'gestuurd' ? 'prijs.andere' : 'prijs.toch'), d.andere) + (d.andere ? stuurDeel(d, p) : '');
 
 // ---------- het gesprek ----------
+/** Een film die de winnaar stuurt, zoals in Chat: misschien wil hij die liever zien. */
+function filmBlok(id) {
+  const naam = film(id) || tk('laden'), naar = `data-open="${id}" aria-label="${esc(t('chat.naarFilm', { t: naam }))}"`;
+  return `<div class="gfilm"><button class="gbeeld" ${naar}>${breedBeeld(id, naam)}</button><div class="gtitel"><b>${esc(naam)}</b></div></div>`;
+}
 /** Een bericht. Wat jij als Fillem schreef staat rechts, zoals in elk gesprek. */
 function bericht(b, i, alle) {
   const dag = x => dagTekst(x.moment, nu()), hoortBij = x => x && x.vanFillem === b.vanFillem && dag(x) === dag(b);
   const nieuweDag = !i || dag(alle[i - 1]) !== dag(b), eind = !hoortBij(alle[i + 1]), tekst = b.vanFillem ? b.tekst : maskeer(b.tekst);
-  const klas = ['gb', b.vanFillem ? 'jij' : '', hoortBij(alle[i - 1]) ? '' : 'eerst', eind ? 'eind' : ''].filter(Boolean).join(' ');
+  const klas = ['gb', b.vanFillem ? 'jij' : '', hoortBij(alle[i - 1]) ? '' : 'eerst', eind ? 'eind' : '', b.filmId ? 'breed' : ''].filter(Boolean).join(' ');
+  const wat = (b.filmId ? filmBlok(b.filmId) : '') + (tekst ? `<p class="gbub">${esc(tekst)}</p>` : '');
   return `${nieuweDag ? `<li class="gdag">${hoofd(dag(b))}</li>` : ''}
-    <li class="${klas}" data-merk="${esc(b.id)}"><div>${tekst ? `<p class="gbub">${esc(tekst)}</p>` : ''}${eind ? `<small class="qbklok">${klokTekst(b.moment)}</small>` : ''}</div></li>`;
+    <li class="${klas}" data-merk="${esc(b.id)}"><div>${wat}${eind ? `<small class="qbklok">${klokTekst(b.moment)}</small>` : ''}</div></li>`;
 }
-/** Het gesprek met een winnaar. */
+/** Het gesprek met een winnaar: de laatste berichten, en een veld om te antwoorden. */
 function gesprekDeel(d, p) {
-  const tekst = stand().tekst[p.id] || '', schrijf = tk('prijs.schrijf');
-  return `<div class="gesprek qbgesprek"><ol>${p.berichten.map(bericht).join('')}</ol></div>
+  const tekst = stand().tekst[p.id] || '', schrijf = tk('prijs.schrijf'), lang = p.berichten.length > LANG && d.helemaal !== p.id;
+  const meer = lang ? `<button class="linkbtn qbeerdere" ${attr('qb-helemaal', p.id)}>${tk('prijs.eerdere')}</button>` : '';
+  return `<div class="gesprek qbgesprek">${meer}<ol>${(lang ? p.berichten.slice(-LAATSTE) : p.berichten).map(bericht).join('')}</ol></div>
     <div class="ginvoer"><textarea id="qb-antw-${p.id}" ${attr('qb-antwoord', p.id)} data-groei rows="1" maxlength="2000" enterkeyhint="send"
       placeholder="${schrijf}" aria-label="${schrijf}">${esc(tekst)}</textarea>
     <button class="gstuur" ${attr('qb-stuur', p.id)} aria-label="${t('chat.stuur')}" aria-disabled="${!!d.bezig || !tekst.trim()}">${svg('stuur', 2.4)}</button></div>
@@ -89,16 +100,15 @@ function gesprekDeel(d, p) {
 
 // ---------- opnieuw invullen en doorgeven ----------
 /** Het kaartje weer openzetten: omdat er iets niet kan (de film draait daar niet), of omdat de winnaar te laat was. Dan is er minstens drie dagen de tijd. */
-function heropenDeel(d, p) {
+function heropenKnop(d, p) {
   const soort = p.stand === 'voorbij' ? 'meerTijd' : 'heropen', tot = Math.max(p.tot, tijdstip(plusDagen(inNederland(nu()).dag, 3), '23:59'));
   const uitleg = tk(`prijs.${soort}Uitleg`, { naam: hoofd(naamVan(p)), tot: totWanneer(tot, nu()) });
-  const knop = zekerKnop(d, 'zekerOpen', { act: 'qbHeropen', label: tk('prijs.' + soort), zeker: tk('prijs.heropenZeker'), uitleg, variant: '' });
-  return `<div class="acts">${knop}</div>${foutVan(d, 'zekerOpen')}`;
+  return zekerKnop(d, 'zekerOpen', { act: 'qbHeropen', label: tk('prijs.' + soort), zeker: tk('prijs.heropenZeker'), uitleg, variant: '' });
 }
-function doorDeel(d, heel) {
+function doorDeel(d, heel, eerst = true) {
   const v = volgendeWinnaar(heel); if (prijsStand(heel.week, nu(), heel) !== 'door') return '';
   const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
-  const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: 'pri' });
+  const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: eerst ? 'pri' : '' });
   return `<div class="acts">${knop}</div>${foutVan(d, 'zekerDoor')}`;
 }
 /** Wie de kaartjes eerder had, met zijn gesprek. */
@@ -106,18 +116,29 @@ const eerderDeel = d => p => {
   const open = d.eerder === p.id; return uitklap(attr('qb-eerder', p.id), tk('prijs.eerder', { naam: naamVan(p) }), open) + (open ? gesprekDeel(d, p) : '');
 };
 
-/** Alles over de kaartjes van deze week. d = het venster quizWeek. */
+/**
+ * Alles over de kaartjes van deze week. d = het venster quizWeek. Schreef er een winnaar, dan staat dat gesprek direct onder de kop ('Sanne schreef je'), ook
+ * als je daarna geantwoord hebt (d.vooraan). Dat kiezen we als het scherm opengaat, of als je bovenaan staat: onder het lezen springt er niets. Zolang er een
+ * bericht wacht, vallen de andere knoppen niet op.
+ */
 export function prijsDeel(d, heel) {
   const [p, ...eerder] = heel.prijzen; if (!p) return doorDeel(d, heel);
   const { stand } = p, mag = stand === 'gestuurd' || !winnaarEruit(heel);   // wie uitgesloten is, krijgt geen kaartjes meer
+  const wacht = schreef(heel); if (d.vooraan === undefined || (wacht && d.bovenaan)) d.vooraan = wacht?.id || null;
+  const boven = heel.prijzen.find(x => x.id === d.vooraan);
+  const gesprek = x => {
+    const niets = x === wacht ? button({ label: tk('prijs.niets'), act: 'qbNiets', variant: 'ghost' }) : '';
+    const knoppen = niets + (x === p && mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenKnop(d, p) : '');
+    return (x === wacht && x === boven ? '' : sectieKop(tk('prijs.gesprek', { naam: naamVan(x) }))) + gesprekDeel(d, x)
+      + (knoppen && `<div class="acts">${knoppen}</div>${foutVan(d, 'zekerOpen')}`);
+  };
   return [
-    doorDeel(d, heel),
+    boven ? gesprek(boven) : '', doorDeel(d, heel, !wacht),
     p.dag && (stand === 'ingevuld' || stand === 'gestuurd') ? keuzeDeel(p) : '',
-    mag && stand === 'ingevuld' ? sectieKop(tk('prijs.kaartjes')) + stuurDeel(d, p, true) : '',
+    mag && stand === 'ingevuld' ? sectieKop(tk('prijs.kaartjes')) + stuurDeel(d, p, !wacht) : '',
     stand === 'gestuurd' ? stuurOok(d, p) + verstuurdDeel(p) : '',
-    sectieKop(tk('prijs.gesprek', { naam: naamVan(p) })) + gesprekDeel(d, p),
-    mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenDeel(d, p) : '',
+    p === boven ? '' : gesprek(p),
     mag && (stand === 'invullen' || stand === 'voorbij') ? stuurOok(d, p) : '',
-    ...eerder.map(eerderDeel(d))
+    ...eerder.filter(x => x !== boven).map(eerderDeel(d))
   ].join('');
 }
