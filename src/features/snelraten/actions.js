@@ -11,18 +11,22 @@ import { halveBij } from '../../ui/stars.js';
 import { feedback } from '../../core/feedback/index.js';
 
 let terug = null;   // VoiceOver en het toetsenbord: na het sluiten weer op de knop waarmee je begon
+let drag = null;    // de kaart die je sleept: {c, x0, y0, dx, dy}
 /** Wat eronder ligt laat je nieuwe films zien: de tab, en als je van de quizpagina komt ook die. */
 const eronder = () => { S.ver++; render(false); refreshSheet() };
-/** Opnieuw tekenen vervangt alle knoppen. Met VoiceOver of het toetsenbord blijf je op dezelfde knop, zodat je door kunt met de volgende film. */
-const teken = () => { const focus = onthoudFocus($('#swipe')); swDraw(); focus?.() };
+/** Opnieuw tekenen vervangt alle kaarten en knoppen. De kaart die je sleepte is er dan niet meer: anders telt een latere tik voor een film die je niet koos.
+ *  Met VoiceOver of het toetsenbord blijf je op dezelfde knop, zodat je door kunt met de volgende film. */
+const teken = () => { drag = null; const focus = onthoudFocus($('#swipe')); swDraw(); focus?.() };
+/** Er kwamen films bij (of juist niet: een fout). Niet terwijl je een kaart sleept, en ook niet terwijl hij wegvliegt: dan sprong hij terug. Vliegt hij weg,
+ *  dan tekent swGo zo zelf. */
+const nieuw = () => { if (!SW.anim) teken() }, filmsErbij = () => zodraLos(nieuw);
 function swOpen() {
   if (SW.open) return;
   terug = onthoudFocus(document.body); openState(); $('#swipe').hidden = false; bovenlaag(true, 'snelraten', swClose);
   teken(); if (terug) $('#swipe button')?.focus({ preventScroll: true });
-  fill(teken); genavigeerd();
+  fill(filmsErbij); genavigeerd();
 }
 function swClose() {
-  if (!SW.open) return;
   closeState(); $('#swipe').hidden = true; $('#swipe').innerHTML = ''; bovenlaag(false, 'snelraten');
   eronder(); terug?.(); terug = null;
 }
@@ -39,7 +43,7 @@ function swGo(kind, r, el) {
     const ok = await act(kind, r); teken();
     SW.anim = false;
     if (!SW.open) zodraLos(eronder);   // net gesloten: deze film kwam er daarna nog bij
-    else if (ok && SW.items.length < 5) fill(teken);
+    else if (ok && SW.items.length < 5) fill(filmsErbij);
   }, el ? 250 : 0);
 }
 async function swUndo() { if (SW.anim) return; if (await undo()) teken() }
@@ -48,12 +52,11 @@ registerLaag('snelraten', { open: () => SW.open, sluit: swClose });
 registerActions({
   swipe: swOpen, swclose: swClose, swundo: swUndo,
   swno: () => swGo('no'), swseen: () => swGo('seen'), swwant: () => swGo('want'),
-  swretry() { SW.err = ''; fill(teken) }
+  swretry() { SW.err = ''; fill(filmsErbij) }
 }, { account: 'cijfer' });
 
 /** Tikken of vegen over de rij sterren: hele en halve sterren. */
 const starAt = (e, st) => { const r = st.getBoundingClientRect(); return halveBij((e.clientX - r.left) / r.width) };
-let drag = null;
 document.addEventListener('pointerdown', e => {
   if (!SW.open || SW.anim) return;
   const st = e.target.closest('#swstars');
