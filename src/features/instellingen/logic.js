@@ -82,9 +82,13 @@ export function laadDiensten({ klaar, fout }) {
   if (!navigator.onLine) return 'offline';
   if (!laden) {
     laden = true;
-    tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }).then(j => {
+    // niet uit het korte geheugen van TMDB: 'Opnieuw' vraagt het dan echt opnieuw
+    tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }, { geheugen: false }).then(j => {
       const l = (j.results || []).map(p => [p.provider_id, p.provider_name, p.logo_path, (p.display_priorities || {})[tmdbRegion()] ?? p.display_priority ?? 99]).sort((a, b) => a[3] - b[3]).slice(0, 32);
-      cacheSet(provKey(), { at: Date.now(), l }); laden = false; klaar();
+      // Een lege lijst (dat gaf TMDB op 25 december 2026 voor Nederland), of een lijst die niet op het toestel past, is ook mislukt. Anders is er na klaar() nog
+      // steeds niets, vraagt het scherm hem bij het tekenen meteen weer, en staat de app stil.
+      if (!l.length || !cacheSet(provKey(), { at: Date.now(), l })) throw new Error('geen diensten');
+      laden = false; klaar();
     }).catch(() => { laden = false; fout() });
   }
   return 'bezig';
