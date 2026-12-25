@@ -6,7 +6,8 @@ import { maakLokaal } from '../src/features/quiz/lokaal.js';
 
 const NU = Date.parse('2027-01-13T19:00:00Z');
 const VRAGEN = Array.from({ length: 3 }, (_, i) => ({ vraag: 'Vraag ' + (i + 1), antwoorden: ['a', 'b', 'c', 'd'], goed: i + 1 }));
-/** Een quiz van drie vragen die over 1 seconde begint. stuk: soort → fout, zolang die erin staat. */
+/** Een quiz van drie vragen die over 1 seconde begint. stuk: soort → fout, zolang die erin staat. Een tweede in dezelfde test: laat eerst aankomen wat nog onderweg is,
+ *  want de nagebootste klok begint opnieuw. */
 function opstelling({ stuk = {}, zicht = () => true, start = 1000 } = {}) {
   mock.timers.reset(); mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU });
   const quiz = { startOp: NU + start, aantal: 3 }, echt = maakLokaal({ quiz, vragen: VRAGEN }), log = [], bron = { nu: Date.now };
@@ -50,10 +51,10 @@ test('weg uit de app zonder internet, en het komt pas terug als de tijd om is: j
 test('een tik op het moment dat de vraag verschijnt telt niet: dan was hij nog voor de vraag ervoor', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(1100); assert.equal(o.s.vraag, 'Vraag 1');
   assert.equal(o.spel.kies(2), false); assert.equal(o.s.keuze, null); await o.door(150); assert.equal(o.spel.kies(2), false);
-  await o.door(150); assert.equal(o.spel.kies(1), true); assert.equal(o.s.keuze, 1);
+  await o.door(150); assert.equal(o.spel.kies(1), true); assert.equal(o.s.keuze, 1); await o.door(50);
   // komt de vraag later binnen, dan telt het vanaf dat moment
   const p = opstelling({ stuk: { vraag: 'offline' } }); p.spel.begin(); await p.door(3000); delete p.stuk.vraag; await p.door(550); assert.equal(p.s.vraag, 'Vraag 1');
-  while (p.s.vraag && !p.spel.kies(1)) await p.door(50); assert.equal(p.s.keuze, 1);
+  while (p.s.vraag && !p.spel.kies(1)) await p.door(50); assert.equal(p.s.keuze, 1); await p.door(50);
   assert.equal(opstelling().spel.verborgen(), false);
 });
 test('weg uit de app in dat eerste moment telt wel als weg', async () => {
@@ -73,6 +74,38 @@ test('een traag antwoord dat toch nog komt: één keer opgestuurd is genoeg, en 
   o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(1100); assert.deepEqual([o.s.vast, keer], [true, 1]);
   const p = opstelling({ stuk: { antwoord: 'te-laat' } }), traag = p.bron.antwoord; p.bron.antwoord = (nr, wat) => new Promise(ok => { setTimeout(() => ok(traag(nr, wat)), 2000) });
   p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(3400); assert.equal(p.s.mislukt, null); await p.door(300); assert.equal(p.s.mislukt, 'te-laat');
+});
+/** Zo lang (ms) is een verzoek heen en terug onderweg: reis(soort, nr, ms na het begin van de vraag). Infinity: het komt nooit aan. → hoeveel er weggingen */
+function onderweg(o, reis) {
+  const tel = {}, wacht = ms => new Promise(ok => { setTimeout(ok, ms) });
+  for (const soort of ['vraag', 'antwoord', 'uitkomst']) { const echt = o.bron[soort]; o.bron[soort] = async (nr, wat) => {
+    const ms = reis(soort, nr, Date.now() - o.quiz.startOp - (nr - 1) * 15_000); tel[soort + nr] = (tel[soort + nr] || 0) + 1;
+    if (ms === Infinity) return new Promise(() => {}); await wacht(ms / 2); const r = await echt(nr, wat); await wacht(ms / 2); return r } }
+  return tel;
+}
+test('trager dan drie seconden: je ziet elke vraag, je antwoord telt, en de server krijgt er steeds minder verzoeken bij', async () => {
+  const o = opstelling(), tel = onderweg(o, () => 3100); o.spel.begin(); await o.door(4050); assert.equal(o.s.vraag, null); await o.door(100); assert.equal(o.s.vraag, 'Vraag 1', 'het eerste antwoord telt, ook al ging er allang een tweede weg');
+  assert.equal(o.s.storing, false); await o.door(1500); assert.equal(o.spel.kies(1), true); await o.door(10_050); assert.deepEqual([o.s.deel, o.s.uitkomst?.goed, o.s.aantalGoed], ['uitkomst', 1, 1]);
+  assert.deepEqual(tel, { vraag1: 2, antwoord1: 1, uitkomst1: 1 }, 'na twee trage antwoorden wacht hij langer met een tweede'); await o.door(3500); assert.equal(o.s.vraag, 'Vraag 2'); assert.equal(tel.vraag2, 1);
+  // werkt alles weer snel, dan gaat er bij een verzoek dat blijft hangen weer na anderhalve seconde een achteraan
+  const p = opstelling(); let ms = 3100; const n = onderweg(p, (soort, nr, na) => (nr === 3 && na < 1000 ? Infinity : ms)); p.spel.begin(); await p.door(15_500); ms = 100; await p.door(15_700); assert.equal(p.s.vraag, null); await p.door(1500); assert.deepEqual([p.s.vraag, n.vraag3], ['Vraag 3', 2]);
+});
+test('er komt nooit iets terug: hooguit vier verzoeken om een vraag en twee om de uitkomst, en na 4,5 seconde zegt hij dat het hapert', async () => {
+  const o = opstelling(), tel = onderweg(o, () => Infinity); o.spel.begin(); await o.door(5400); assert.equal(o.s.storing, false); await o.door(300); assert.equal(o.s.storing, true); await o.door(10_200); assert.deepEqual(tel, { vraag1: 4, uitkomst1: 2 });
+});
+test('een gat in het internet: hij vraagt het opnieuw, ook als verzoeken spoorloos verdwijnen', async () => {
+  for (const [gat, er] of [[1000, 1600], [3000, 4100], [6000, 6600]]) { const o = opstelling(); onderweg(o, (soort, nr, na) => (na < gat ? Infinity : 100)); o.spel.begin(); await o.door(1000 + er - 50); assert.equal(o.s.vraag, null, gat + ''); await o.door(100); assert.equal(o.s.vraag, 'Vraag 1', gat + '') }
+});
+test('van twee verzoeken blijft er een hangen en geeft het andere meteen een fout: dan wachten we niet op het eerste', async () => {
+  const o = opstelling(); hangt(o, 'vraag'); o.stuk.vraag = 'offline'; o.spel.begin(); await o.door(4600); assert.equal(o.s.vraag, null); delete o.stuk.vraag; await o.door(600); assert.equal(o.s.vraag, 'Vraag 1');
+});
+test('je antwoord blijft hangen tot na de uitkomst: dan zegt het scherm meteen dat het niet op tijd aankwam', async () => {
+  const o = opstelling(); onderweg(o, soort => (soort === 'antwoord' ? Infinity : 100)); o.spel.begin(); await o.door(8000); o.spel.kies(1); await o.door(4400); assert.deepEqual([o.s.deel, o.s.uitkomst, o.s.keuze], ['uitkomst', null, 1]);
+  await o.door(400); assert.equal(o.s.uitkomst.goed, 1); assert.deepEqual([o.s.mislukt, o.s.keuze, o.s.totaal], ['te-laat', null, 0]); await o.door(3400); assert.deepEqual([o.s.nr, o.s.mislukt], [2, null], 'de volgende vraag begint schoon');
+});
+test('je gaat weg terwijl de vraag nog onderweg is: hij komt pas in beeld als je terug bent', async () => {
+  let zien = true; const o = opstelling({ zicht: () => zien }), tel = onderweg(o, () => 1000); o.spel.begin(); await o.door(1500); zien = false; await o.door(4000); assert.deepEqual([o.s.vraag, tel.vraag1], [null, 1], 'en hij vraagt intussen niets');
+  zien = true; o.spel.kijk(); await o.door(1100); assert.equal(o.s.vraag, 'Vraag 1');
 });
 test('het internet is terug, of je bent terug in de app: meteen opnieuw, en wat daarna nog binnenkomt verandert niets', async () => {
   const o = opstelling(), laat = hangt(o, 'vraag'); o.spel.begin(); await o.door(1500); assert.deepEqual([o.s.vraag, laat.length], [null, 1], 'het eerste verzoek hangt');
@@ -131,4 +164,18 @@ test('de server zegt steeds dat het niet de goede tijd is: tijden ophalen, en st
 });
 test('gestopt is gestopt: een antwoord dat nog onderweg was verandert niets meer', async () => {
   const o = opstelling(); o.spel.begin(); await o.door(2000); o.spel.kies(1); o.spel.stop(); const n = o.keer(); await o.door(5000); assert.equal(o.keer(), n);
+});
+test('gekozen en meteen gesloten terwijl het internet hapert: je antwoord gaat stil door tot het er is, of tot de tijd om is', async () => {
+  for (const [doe, moet] of [[o => o.spel.kies(1), { keuze: 1, weg: false }], [o => o.spel.verborgen(), { keuze: null, weg: true }]]) for (const fout of ['offline', 'server', 'onbekend']) {
+    const o = opstelling({ stuk: { antwoord: fout } }); o.spel.begin(); await o.door(2000); assert.equal(doe(o), true); await o.door(200); o.spel.stop(); const n = o.keer(), stand = JSON.stringify(o.s); await o.door(2000);
+    delete o.stuk.antwoord; await o.door(600); const { ms, ...er } = o.echt.gegeven.get(1); assert.deepEqual(er, moet); assert.ok(ms > 3000 && ms < 3800, String(ms));
+    const keer = o.log.length; await o.door(12_000); assert.deepEqual([o.keer(), JSON.stringify(o.s), o.log.length], [n, stand, keer], 'het scherm hoort er niets meer van, en verder vraagt hij niets');
+  }
+  const o = opstelling({ stuk: { antwoord: 'offline' } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); o.spel.stop(); await o.door(25_000); assert.ok(o.log.at(-1)[2] < 10_900 && o.log.at(-1)[2] > 10_000, 'na de tijd niet meer: ' + o.log.at(-1)[2]);
+  const p = opstelling(); onderweg(p, (soort, nr, na) => (soort === 'antwoord' && na < 3000 ? Infinity : 100)); p.spel.begin(); await p.door(2000); p.spel.kies(1); p.spel.stop(); await p.door(6000); assert.equal(p.echt.gegeven.get(1).keuze, 1, 'ook als het verzoek zelf blijft hangen');
+});
+test('gesloten, en de server zegt nee, of de quiz ging niet door: dan houdt hij op', async () => {
+  for (const fout of ['te-laat', 'afgezegd', 'ander-account']) { const o = opstelling({ stuk: { antwoord: fout } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); o.spel.stop(); const n = o.keer(); await o.door(5000); assert.deepEqual([o.keer(), o.log.filter(x => x[0] === 'antwoord').length, o.s.stop], [n, 1, null], fout) }
+  const o = opstelling({ stuk: { antwoord: 'offline' } }); o.spel.begin(); await o.door(2000); o.spel.kies(1); await o.door(100); o.spel.stopOm('afgezegd'); const n = o.log.length; await o.door(5000); assert.equal(o.log.length, n);
+  const p = opstelling({ stuk: { antwoord: 'offline' } }); p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(100); p.spel.kijk({ startOp: Date.now() + 60_000, aantal: 3 }); const m = p.log.length; await p.door(5000); assert.equal(p.log.length, m, 'verzet: dan bestaat die vraag niet meer');
 });
