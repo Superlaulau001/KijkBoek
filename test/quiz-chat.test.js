@@ -232,6 +232,11 @@ test('iemand uit de quizgroep die je niet kent melden en blokkeren: met de naam 
   const s = await scherm(QUIZ); assert.doesNotMatch(s.berichten, /Wouter|elf|11 goed/); assert.match(s.berichten, /Bericht verborgen/); assert.doesNotMatch(s.berichten, /data-bericht="b[23]"/, 'een verborgen bericht heeft geen knop meer'); flags.melden = false;
 });
 
+test('een aangetikt bericht wordt weggehaald: ook de tijd en Melden eronder gaan dan weg', async () => {
+  flags.melden = true; await scherm(QUIZ); handle({ dataset: { bericht: 'b2' } }); const el = document.querySelector('#ch-berichten'); assert.match(el.innerHTML, /class="bonder".*data-meld-doel="b2"/s);
+  Object.assign(berichten[QUIZ][1], { verwijderd: true, tekst: '' }); C.opSein({ soort: 'verwijderd', gesprek: QUIZ, volgnr: 2 }); assert.match(el.innerHTML, /Bericht verwijderd/); assert.doesNotMatch(el.innerHTML, /bonder|data-meld/); flags.melden = false;
+});
+
 test('in de quizgroep leidt niets naar een profiel dat er misschien niet is, en van een verwijderd account blijft geen dode knop over', async () => {
   flags.melden = true; berichten[QUIZ].push(bericht(8, { ...mens('evi'), tekst: 'Weg ermee', verwijderd: false })); await scherm(QUIZ); assert.doesNotMatch(paneel(), /data-vriend|data-persoon-menu|data-ch-met/);
   berichten[MILAN][0] = bericht(7, { tekst: 'Hoi' }); rijen[2] = { ...rijen[2], gebruikersnaam: null, weergavenaam: null, kan_sturen: false }; await C.laadGesprekken({ opnieuw: true }); const s = await scherm(MILAN);
