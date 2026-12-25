@@ -18,8 +18,10 @@ export const puntenDoek = ({ punten, goed, van }) => doek(`<h2 class="qscore">${
 
 /** Een stoel van dichtbij. klasse: 'licht' = in het licht (van jou), 'uit' = in het donker. op = wat er op de leuning staat, hoofd = wie erop zit. */
 export const stoel = (klasse, hoofd = '', op = '') => `<span class="qst ${klasse}">${hoofd}<i class="qrug"></i>${op}</span>`;
+/** Jouw stoel, met jou erop. Verdiende je een gouden stoel (import/goud.js), dan zit je ook hier op goud: de quizgroep is een groep. */
+export const mijnStoel = (op = '') => stoel(ikPersoon().goud ? 'licht goud' : 'licht', mijnHoofd(), op);
 
 /** Eén rij van dichtbij: jouw stoel in het midden, in het licht. ik = je zit erop. buren = hoeveel mensen er naast je zitten (hooguit twee): zijn er nog geen
  *  andere deelnemers, dan zijn die stoelen leeg. op = wat er op jouw leuning staat. Alleen een plaatje: zet in woorden erbij wat het betekent. */
 export const voorsteRij = ({ ik = true, buren = 2, op = '' } = {}) =>
-  `<div class="qrij" aria-hidden="true">${stoel('uit', buren > 0 ? IEMAND : '')}${stoel('licht', ik ? mijnHoofd() : '', op)}${stoel('uit', buren > 1 ? IEMAND : '')}</div>`;
+  `<div class="qrij" aria-hidden="true">${stoel('uit', buren > 0 ? IEMAND : '')}${ik ? mijnStoel(op) : stoel('licht', '', op)}${stoel('uit', buren > 1 ? IEMAND : '')}</div>`;

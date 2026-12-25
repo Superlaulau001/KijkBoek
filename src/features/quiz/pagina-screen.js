@@ -19,7 +19,7 @@ import { kijkMee } from './leven.js';
 import { beeldVan } from './logic.js';
 import { paginaVan } from './pagina.js';
 import { mijnPlek, topVijf, vorige } from './uitslag-screen.js';
-import { IEMAND, doek, mijnHoofd, puntenDoek, stoel } from './zaal.js';
+import { IEMAND, doek, mijnStoel, puntenDoek, stoel } from './zaal.js';
 
 const tk = (k, v) => t('quiz.pagina.' + k, v);
 const knopHtml = (k, pri = k.pri) => button({ label: k.label, act: k.act, variant: pri ? 'pri' : '' });
@@ -36,7 +36,7 @@ const DOEK = {
 /** De voorste rij: jouw stoel in het midden, in het licht. Hij loopt aan twee kanten door tot buiten beeld. Wie er zijn, zitten zo dicht mogelijk bij jou. */
 function rij({ ik, vol, buren }) {
   const naast = i => stoel('uit', buren > i ? IEMAND : '');
-  return `<div class="qrij" aria-hidden="true">${[6, 4, 2, 0].map(naast).join('')}${stoel('licht', ik ? mijnHoofd() : vol ? IEMAND : '')}${[1, 3, 5, 7].map(naast).join('')}</div>`;
+  return `<div class="qrij" aria-hidden="true">${[6, 4, 2, 0].map(naast).join('')}${ik ? mijnStoel() : stoel('licht', vol ? IEMAND : '')}${[1, 3, 5, 7].map(naast).join('')}</div>`;
 }
 
 /** Hoe het ervoor staat, onder je stoel. Wat al op het doek staat, komt hier niet nog een keer. */

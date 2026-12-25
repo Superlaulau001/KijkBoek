@@ -197,3 +197,8 @@ test('het voorbeeld: een paar mensen op goud, in elke groep minstens één, en j
   await doe({ 'diary.csv': dagboek(films(60)) }); assert.ok(Object.values(goud()).every(l => l.includes('Jij')));
   assert.deepEqual(nieuweGroep(), ['nst goud', 'nst'], 'ook als je een nieuwe groep maakt zit je zelf op goud');
 });
+test('de quizgroep is ook een groep: daar zit je op dezelfde gouden stoel, en een lege stoel is gewoon rood', async () => {
+  const { voorsteRij } = await import('../src/features/quiz/zaal.js'), klassen = o => [...voorsteRij(o).matchAll(/class="qst ([^"]*)"/g)].map(m => m[1]);
+  assert.deepEqual(klassen(), ['uit', 'licht', 'uit']); await doe({ 'diary.csv': dagboek(films(60)) });
+  assert.deepEqual([klassen(), klassen({ ik: false })], [['uit', 'licht goud', 'uit'], ['uit', 'licht', 'uit']]);
+});

@@ -28,6 +28,9 @@
 .qst .av { position: absolute; left: 50%; bottom: calc(100% - 18px); z-index: 3; margin-left: calc(var(--m) / -2); padding-bottom: 18px; font-size: min(1.625rem, 28px); }
 .qst.licht .qrug { z-index: 3; } .qst.licht::before, .qst.licht:last-child::after, .qst.licht + .qst::before { z-index: 4; }   /* de leuning tussen twee stoelen hoort bij allebei */
 .qst.uit { color: var(--kleur-tekst-zacht); } .qst.uit .qrug::after { content: ""; position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .45; }
+/* Goud: dezelfde stof als in de zaal van een groep (groepen/zaal.css) */
+.qst.goud .qrug { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud); box-shadow: inset 0 1.5px var(--goud-rand), inset 1px 0 var(--goud-rand-zacht), inset -1px 0 var(--goud-rand-zacht); }
+.qst.goud::before, .qst.goud:last-child::after, .qst.goud + .qst::before { background: var(--zaal-goud-dicht); }
 
 /* Eén rij: jouw stoel in het midden, en aan elke kant loopt de rij door tot buiten beeld */
 .qrij { display: flex; justify-content: center; gap: 14px; }
