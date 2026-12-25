@@ -53,7 +53,7 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `loge-…`, `strook-…` | zie `tokens.css` | alleen de bioscoopzaal van Fillem's Cinema: de knoppen, teksten en namen, en de aftelstrook vlak voor de film |
 | `schaduw` | zie `tokens.css` | alleen onder een knop die boven het scherm zweeft (de ronde knop van een film) |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
-| `zaal-goud`, `-dicht`, `-aan` | #8B6120, #62471A, #996B26 | alleen een gouden stoel |
+| `zaal-goud`, `-dicht` | #8B6120, #62471A | alleen een gouden stoel. Tik je hem aan, dan houdt hij dezelfde stof en krijgt hij een lichte rand |
 | `goud-…` | zie `tokens.css` | de rand, de glans en de plooien van die stoel |
 | `gordijn` | zie `tokens.css` | alleen het gordijn van de filmquiz, in het rood van een dichte stoel |
 | `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | licht papier met donkere inkt: alleen de postzegels op Start en het bioscoopkaartje van de quiz |

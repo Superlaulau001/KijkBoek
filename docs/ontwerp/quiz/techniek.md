@@ -175,9 +175,12 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 | `klok.js`, `tijden.js`, `ritme.js` | Rekenwerk zonder scherm: fase, welke vraag, hoeveel tijd, punten; tijden als tekst; hoe vaak de app de stand ophaalt |
 | `bron.js` | Kiest de echte server (`echt.js`) of het voorbeeld (`demo/`) |
 | `logic.js`, `pagina.js` | Wat elk scherm moet tonen, uit stand en klok |
-| `kaart-screen.js`, `pagina-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina met de top 5, het venster 'Doe mee' |
-| `leven.js` | Aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
-| `spelen.js`, `spel.js`, `spel-screen.js` | Spelen: een laag over het hele scherm, geen venster |
+| `kaart-screen.js`, `pagina-screen.js`, `uitslag-screen.js`, `meedoen.js`, `meedoen-screen.js` | De kaart bij Groepen, de quizpagina, de top 5, het venster 'Doe mee' |
+| `delen.js`, `leven.js` | De pagina bijwerken zonder dat er onder je vinger iets verspringt; aftellen en vanzelf verversen, op elk scherm waar iets van de quiz staat |
+| `spel.js`, `gordijn.js`, `spel-stand.js` | Spelen, zonder scherm: het verloop van vraag tot vraag, het gordijn dat in tien seconden dichtgaat, en wat er bij elke stand hoort |
+| `spelen.js`, `spel-screen.js`, `spel-doek.js`, `spel.css`, `spel-groot.css` | Spelen, op het scherm: een laag over alles heen, geen venster |
+| `zaal.js`, `zaal.css`, `beelden.js` | De zaal van dichtbij (doek, stoelen), en de filmbeelden die tijdens het wachten al binnenkomen |
+| `lokaal.js`, `oefenvragen.json` | Een quiz die op je telefoon zelf draait, met dezelfde regels als de server: het oefenen en het voorbeeld |
 | `herinner.js`, `herinner-screen.js`, `agenda.js` | Welke meldingen de telefoon klaarzet; het agendabestand voor de website |
 
 Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, het beheerscherm in `src/features/quizbeheer/`.

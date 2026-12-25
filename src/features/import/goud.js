@@ -22,15 +22,17 @@ export const heeftGoud = () => onthouden() >= GOUD_MIN && genoegFilms();
  *  Eerder: je hebt al genoeg films, dus misschien importeerde je ze voordat de app het aantal onthield. */
 export const goudVooraf = () => (!flags.goud || onthouden() >= GOUD_MIN ? '' : genoegFilms() ? 'eerder' : 'vooraf');
 
-/** Na een geslaagde import. n = zoveel herkende films stonden er in het bestand, ook die er al waren. Het hoogste aantal blijft staan: een kleiner bestand
- *  haalt je stoel niet weg. → wat we erover zeggen: 'gelukt', 'te-weinig' of '' (vlag uit, geen geziene films, niet bewaard, of je had de stoel al) */
+/** Na een geslaagde import. n = zoveel herkende films stonden er in het bestand, ook die er al waren. Het hoogste aantal blijft staan. Een getal onder
+ *  de grens onthouden we niet: het levert niets op, en een toestel dat je vorige import nog niet kent, zou er je stoel mee kunnen weghalen.
+ *  → wat we erover zeggen: 'gelukt', 'te-weinig' of '' (vlag uit, geen geziene films, niet bewaard, of je had de stoel al) */
 export async function onthoudImport(n) {
   if (!flags.goud) return '';
-  if (n > onthouden()) {
-    await onthoud(n).catch(e => console.warn('Import onthouden mislukt:', e));
+  if (n >= GOUD_MIN) {
+    const meest = Math.max(n, onthouden());   // ook als het niets hoger is: ging de app de vorige keer te vroeg dicht, dan krijgt de server het zo alsnog
+    await onthoud(meest).catch(e => console.warn('Import onthouden mislukt:', e));
     // De server telt je films op het moment dat dit getal binnenkomt. Liep er net een sync, dan kan het getal er eerder zijn dan de films, en telt hij er te
-    // weinig. Dus zodra alles verstuurd is nog een keer.
-    store.syncNu().then(() => onthouden() === n && onthoud(n)).catch(() => {});
+    // weinig. Dus zodra alles verstuurd is nog een keer. Niet als er intussen iets anders staat: dan is er iemand anders ingelogd, of is alles gewist.
+    store.syncNu().then(() => onthouden() === meest && onthoud(meest)).catch(() => {});
   }
   if (onthouden() >= GOUD_MIN) return n >= GOUD_MIN ? 'gelukt' : '';
   return n > 0 && n < GOUD_MIN ? 'te-weinig' : '';
