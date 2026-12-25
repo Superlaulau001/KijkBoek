@@ -1,4 +1,5 @@
-// Alles van het quizbeheer: de schermen, de knoppen en de teksten. index.js haalt dit pas op als een beheerder Instellingen opent.
+// Alles van het quizbeheer: de schermen, de knoppen en de teksten. index.js haalt dit pas op als een beheerder Instellingen opent, of als er nog iets naar de
+// server moet.
 import './style.css';
 import { $ } from '../../core/dom.js';
 import { opNavigatie, registerSheet } from '../../core/router.js';
@@ -26,6 +27,7 @@ import './week-actions.js';
 import { allesAlsnog } from './vragen-actions.js';
 import { vergeetKeuze } from './prijs-actions.js';
 export { quizBlok } from './overzicht-screen.js';
+export { allesAlsnog };
 
 addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
 bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetKeuze(); vergeetPlaatjes(); vergeetBeheer() });
@@ -35,8 +37,8 @@ zetProef(openProef);
 registerSheet('qbSpelers', drawSpelers); registerSheet('qbSpeler', drawSpeler); registerSheet('qbNakijk', drawNakijk);
 
 registerActions({
-  qbOpen() { show({ k: 'quizBeheer' }); ververs() },
-  qbLaad() { plaatjesOpnieuw(); ververs() },
+  qbOpen() { show({ k: 'quizBeheer' }); weer() },
+  qbLaad: () => { weer() },
   qbOud() { const d = topS(); if (isTop('quizBeheer')) { d.oud = !d.oud; keepTop() } },
   qbOverslaan() { const d = topS(); if (isTop('quizBeheer')) { d.overslaan = !d.overslaan; keepTop() } }
 }, { account: 'profiel' });
@@ -49,6 +51,6 @@ $('#panel').addEventListener('change', e => {
 });
 
 opNavigatie(wek);
-/** Terug in de app, of weer internet: eerst kijken wat er veranderd is, en dan versturen wat nog niet bewaard was. */
+/** Het beheer open je net, je bent terug in de app, of er is weer internet: eerst kijken wat er veranderd is, en dan versturen wat nog niet bewaard was. */
 async function weer() { plaatjesOpnieuw(); await ververs(); allesAlsnog() }
 opVoorgrond(weer); opOnline(weer);

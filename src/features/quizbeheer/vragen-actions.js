@@ -4,6 +4,7 @@ import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
+import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { svg } from '../../ui/icon.js';
 import { opnieuw, zoekTitel, zorgVoor } from '../zoeken/titels.js';
@@ -12,18 +13,43 @@ import { genreNaam } from '../quiz/genres.js';
 import { LETTERS } from './keuring.js';
 import { opdracht } from './opdracht.js';
 import { filmBij, leesVragen } from './plakken.js';
-import { weekVan } from './logic.js';
-import { alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld } from './vragen.js';
+import { laad, stand, weekVan } from './logic.js';
+import { kanMee } from './toestel.js';
+import {
+  alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld
+} from './vragen.js';
 import { filmsAlsnog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
 import { herteken, isTop, kopieer, teken } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
+import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
-import { foutTekst, tk } from './woorden.js';
+import { foutTekst, hierTekst, tk } from './woorden.js';
 
 const paneel = $('#panel');
+
+// ---------- wat nog niet op de server staat ----------
+/** Zo vaak (ms) proberen we het opnieuw, zolang de app open is. */
+const NOG_EENS = 60_000;
+let wekker = 0;
+/** Er is iets vanzelf bewaard, of dat lukte niet: laat dat zien waar je nu bent. */
+function bijgewerkt() {
+  if (isTop('qbVraag')) zetMeldingen(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() } straks();
+}
+opBewaard(bijgewerkt);
+function straks() { clearTimeout(wekker); if (kanMee() && isVoorgrond() && stand().fout !== 'geen-toegang') wekker = setTimeout(allesAlsnog, NOG_EENS) }
+/** Net opgestart, terug in de app, weer internet of aan het uitloggen: wat nog niet op de server staat gaat vanzelf, ook als je ergens anders in de app bent.
+ *  Zocht je een film, of kwam de lijst met bekende films niet binnen, dan komt die nu alsnog. */
+export async function allesAlsnog() {
+  if (isTop('qbFilms')) {
+    const d = topS(), q = weekVan(d.id);
+    if (d.q?.trim()) { zorgVoor(d.q, filmsKlaar); filmsKlaar() } else if (q && voorstellen(q.genre).stand === 'fout') meerFilms(d);
+  }
+  const wacht = kanMee(); if (wacht && !stand().beheer) await laad();   // eerst de klok van de server: loopt die hier verkeerd, dan lijkt een quiz al voorbij
+  if (stand().beheer) await Promise.all([vragenAlsnog(), filmsAlsnog(naFilms)]); if (wacht) bijgewerkt();
+}
 
 // ---------- films ----------
 const tekenFilms = () => { if (isTop('qbFilms')) zetFilms(topS()) };
@@ -35,16 +61,9 @@ function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTi
 const zegOok = tekst => { if (buitenBeeld('#qb-filmstand')) toast(tekst) };
 const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };
 registerSheetRefresh('qbFilms', filmsKlaar);
-/** Weer internet, of terug in de app: wat nog niet op de server staat gaat vanzelf, ook als je intussen ergens anders in de app bent. Zocht je een film, of
- *  kwam de lijst met bekende films niet binnen, dan komt die nu alsnog. */
-export function allesAlsnog() {
-  vragenAlsnog(); filmsAlsnog(naFilms); if (!isTop('qbFilms')) return; const d = topS(), q = weekVan(d.id);
-  if (d.q?.trim()) { zorgVoor(d.q, filmsKlaar); filmsKlaar() } else if (q && voorstellen(q.genre).stand === 'fout') meerFilms(d);
-}
 
 // ---------- vragen ----------
 const teksten = id => metTitels(filmsVan(id));
-opBewaard(() => { if (isTop('qbVraag')) zetMeldingen(topS()); else herteken() });
 /** Een andere vraag. Wat je net typte gaat meteen weg, en niet pas over twee tellen. */
 function naarVraag(d, i) { if (i < 0 || i >= VRAGEN) return; alsnog(d.id); show({ k: 'qbVraag', id: d.id, i }, { replace: true }) }
 /** Een van een paar knoppen aanzetten zonder ze te vervangen: het toetsenbord blijft open. */
@@ -90,7 +109,8 @@ registerActions({
     const d = topS(); if (!isTop('qbPlak') || d.bezig || !d.gelezen?.vragen.length) return;
     if (plaatsVoor(d.id, d.gelezen).vervangt.length && !zeker(d, 'zekerPlak')) return zetGelezen(d);
     d.bezig = 'plak'; zetGelezen(d); const r = await neemOver(d.id, d.gelezen, teksten(d.id)); d.bezig = null; feedback(r.ok ? 'gelukt' : 'fout');
-    if (topS() !== d) return;   // lukte het niet, dan zegt de lijst waarom: de vragen staan al wel op dit toestel
+    // lukte het niet, dan zegt de lijst waarom. Ben je al terug, dan zeggen we het zo
+    if (topS() !== d) { const mis = r.fout && hierTekst(alleenHier(d.id)); if (mis) toast(mis); return }
     if (belowTop()?.k === 'qbVragen') back(); else show({ k: 'qbVragen', id: d.id }, { replace: true });
   }
 }, { account: 'profiel' });

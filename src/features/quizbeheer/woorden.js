@@ -1,6 +1,6 @@
 // De woorden van het beheer van de filmquiz: een taak, een stand, een fout. Alleen tekst; wat er staat is al veilig voor html (esc).
 import { esc } from '../../core/format.js';
-import { t } from '../../core/i18n/index.js';
+import { lijstTekst, t } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
 import { VRAGEN, eindVan, faseVan } from '../quiz/klok.js';
@@ -26,22 +26,52 @@ export function weekNaam(q, nu) {
   return tk('week.' + ['vorige', 'deze', 'volgende'][n + 1]);
 }
 
+// ---------- vragen die alleen op dit toestel staan ----------
+/** hier = {wat, los, mis, mist}, uit alleenHier in vragen.js. */
+function hierKop({ wat, los, mis, mist }) {
+  switch (wat) {
+    case 'bezig': return { kop: tk('bewaren'), zin: '' };
+    case 'anders': return { kop: tk('vragen.anders', { n: 2 }), zin: tk('vragen.fout.anders') };
+    case 'weinig': return { kop: tk('doe.vragen.nog', { n: mist }), zin: tk('vragen.fout.te-weinig') };
+    case 'mis': return { kop: tk('vragen.kloptNiet', { n: mis.length, nrs: lijstTekst(mis.map(String)) }), zin: '' };
+    default: return { kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin: tk('vragen.alleenHier', { n: los || 1 }) };
+  }
+}
+/** In één stuk tekst, voor waar al een andere kop staat. Is het nog aan het bewaren, dan niets. */
+export function hierTekst(hier) {
+  if (!hier || hier.wat === 'bezig') return ''; const { kop, zin } = hierKop(hier);
+  return ['weinig', 'anders'].includes(hier.wat) ? zin : [kop + '.', zin].filter(Boolean).join(' ');
+}
+/** Klein, bij de regel 'Vragen': '15 alleen op dit toestel', of 'vraag 7 klopt nog niet'. */
+export function hierBij(hier) {
+  if (!hier || hier.wat === 'bezig') return ''; const n = hier.los + hier.mis.length; if (hier.wat !== 'mis' && n) return tk('rij.hier', { n });
+  const tekst = hier.wat === 'mis' ? hierKop(hier).kop : tk('kort.hier'); return tekst.charAt(0).toLowerCase() + tekst.slice(1);
+}
+/** Zegt een taak zelf al wat er moet ('Nog 3 vragen')? Anders gaat de kop over wat er alleen hier staat. */
+const zegtZelf = ({ wat, hier }) => !hier || (wat !== 'hier' && ['mis', 'weinig'].includes(hier.wat));
+
 // ---------- nog te doen ----------
 /** Vóór wanneer: 'maandag 12.00' ('gisteren om 12.00' als het te laat is), of bij de kaartjes alleen de dag. */
 const tot = (taak, nu) => (taak.dag ? dagTekst(tijdstip(taak.dag, '12:00'), nu) : (taak.laat ? wanneer : totWanneer)(taak.voor, nu));
 /** Eén regel, voor in Instellingen: 'Nog te doen: de films kiezen, vóór maandag 12.00'. */
 export function taakZin(taak, nu) {
+  if (!zegtZelf(taak)) { const { kop } = hierKop(taak.hier); return /[?…]$/.test(kop) ? kop : kop + '.' }
   const wat = tk('taak.' + taak.wat); if (taak.voor === null) return tk('blok.nu', { wat });
   return tk(!taak.laat ? 'blok.voor' : taak.dag ? 'blok.dag' : 'blok.laat', { wat, tot: tot(taak, nu) });
 }
 /** Een taak bovenaan een scherm: {kop, zin, knop}. d = de hele week, als we die hebben. */
 export function taakKop(taak, nu, d = null) {
-  const { q, wat } = taak, p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
-  const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: taak.n };
-  const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && q.vragen ? VRAGEN - q.vragen : 0;
+  const { q, wat, hier } = taak, p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
+  const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: hier?.mist || taak.n };
+  const er = hier ? VRAGEN - hier.mist : q.vragen;
+  const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && er ? VRAGEN - er : 0;
   const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : taak.alles ? 'alles' : 'onder';
   const zonder = wat === 'antwoorden' || (wat === 'kopen' && !v.tot) || (wat === 'doorgeven' && !d);   // de kop zegt genoeg, of we weten nog niet waarom
-  return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop: tk(`doe.${wat}.knop`) };
+  const zin = zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop = tk(`doe.${wat}.knop`);
+  if (!zegtZelf(taak)) {
+    const h = hierKop(hier); return { ...h, zin: ['bezig', 'anders'].includes(hier.wat) ? h.zin : `${h.zin} ${zin}`.trim(), knop };
+  }
+  return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: hier?.wat === 'mis' ? `${hierTekst(hier)} ${zin}` : zin, knop };
 }
 
 // ---------- hoe staat het ervoor? ----------
@@ -85,12 +115,13 @@ const PRIJS_KORT = {
   zonder: 'gespeeld', gewist: 'gespeeld', invullen: 'wacht', ingevuld: 'kopen', gestuurd: 'gestuurd', weg: 'gestuurd', door: 'door', stil: 'stil',
   eruit: 'geenWinnaar', geen: 'geenWinnaar'
 };
-/** Hetzelfde in een paar woorden, voor een lijst met weken. d = de hele week, als we die hebben. */
-export function kort(q, nu, d = null) {
+/** Hetzelfde in een paar woorden, voor een lijst met weken. d = de hele week, als we die hebben. hier = wat er alleen op dit toestel staat. */
+export function kort(q, nu, d = null, hier = null) {
   if (q.afgezegd) return tk('kort.' + (q.afgezegd === 'overslaan' ? 'overgeslagen' : nu < q.startOp ? 'gaatNiet' : 'gingNiet'));
   if (q.uitslag) return tk('kort.' + PRIJS_KORT[prijsStand(q, nu, d)]);
   if (nu >= q.startOp) return tk('kort.gespeeld');
-  const vragen = vragenKlaar(q, nu, d); if (q.films.length >= MIN_FILMS && vragen >= VRAGEN) return tk('kort.klaar');
+  if (['los', 'weinig', 'anders'].includes(hier?.wat)) return tk('kort.hier');
+  const vragen = vragenKlaar(q, nu, d); if (q.films.length >= MIN_FILMS && vragen >= VRAGEN) return hier ? hierKop(hier).kop : tk('kort.klaar');
   if (!q.films.length && !vragen) return tk('kort.niets');
   return tk('kort.deels', { films: tk('kort.films', { n: q.films.length }), vragen: tk('kort.vragen', { n: vragen }) });
 }

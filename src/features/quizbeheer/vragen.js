@@ -1,8 +1,6 @@
 // De vragen van een week terwijl Laurens eraan werkt. Ze staan op vijftien vaste plekken, ook als er nog een paar leeg of half zijn: 'vraag 7' blijft vraag 7.
-// Wat klopt gaat vanzelf naar de server. Wat nog niet klopt neemt die niet aan; dat blijft op dit toestel staan (kb-quizvragen), ook als iOS de app afsluit
+// Wat klopt gaat vanzelf naar de server. Wat nog niet klopt neemt die niet aan; dat blijft op dit toestel staan (toestel.js), ook als iOS de app afsluit
 // terwijl hij ergens anders iets opzoekt.
-import { cacheGet, cacheSet, cacheDel } from '../../core/cache.js';
-import { onthoudenAccount } from '../../core/auth/index.js';
 import { opAchtergrond } from '../../core/levensloop.js';
 import { store } from '../../core/store/index.js';
 import { VAN_SERVER, zetWeek } from '../../core/gedeeld/quizbeheer.js';
@@ -10,9 +8,9 @@ import { VRAGEN } from '../quiz/klok.js';
 import { fouten, isLeeg, legeVraag, net } from './keuring.js';
 import { filmBij } from './plakken.js';
 import { laatsteUur, magKlaarzetten, terugWeg } from './taken.js';
-import { nu, opWeek, stand, verander, vraagWeek, weekVan, weken } from './logic.js';
+import { naarToestel, sleutel, vanToestel, wekenHier } from './toestel.js';
+import { laadWeek, nu, opWeek, stand, verander, vraagWeek, weekVan, weken } from './logic.js';
 
-const SLEUTEL = 'kb-quizvragen', BEWAAR = 60 * 864e5;
 /** Zo lang (ms) na je laatste letter staat het op het toestel, en gaat het naar de server. */
 export const WACHT = { toestel: 500, server: 2000 };
 const KERN = ['vraag', 'antwoorden', 'goed', 'filmId', 'bron', 'niveau'];
@@ -25,8 +23,7 @@ export const schoon = v => ({ ...v, vraag: net(v.vraag), antwoorden: v.antwoorde
  *  null}. basis = afdruk van wat er op de server stond toen we het laatst keken. weg = {af, plek}: wat we er daarna heen stuurden, en van welke plekken, zolang
  *  we niet weten of het aankwam. minder = hier is een vraag weggehaald die daar nog staat. anders = intussen staat daar iets anders (een ander toestel).
  *  gezien = na het verzetten staan daar nog vragen die de spelers al zagen: hier zijn die plekken leeg. */
-const werk = new Map();
-const sleutel = quiz => `${onthoudenAccount()?.id || ''}:${quiz}`, van = quiz => werk.get(sleutel(quiz));
+const werk = new Map(), van = quiz => werk.get(sleutel(quiz));
 
 // ---------- hoe staat het ervoor? ----------
 /** 'leeg', 'mis' (er klopt iets niet), 'los' (klopt, maar staat nog niet op de server) of 'klaar'. */
@@ -42,30 +39,38 @@ export const vraagLijst = quiz => plekken(quiz).flatMap((p, i) => (standVan(p) =
 export function werkStand(quiz) {
   const w = van(quiz); return { fout: w?.fout || null, anders: !!w?.anders, gezien: !!w?.gezien, mist: VRAGEN - (w ? teSturen(w).length : 0) };
 }
-const onbewaard = w => !!w.minder || w.plekken.some(p => ['mis', 'los'].includes(standVan(p)));
+/** Zoveel vragen heeft de server nog niet zoals ze hier staan. */
+const nietDaar = w => w.plekken.filter(p => ['mis', 'los'].includes(standVan(p))).length, onbewaard = w => !!w.minder || nietDaar(w) > 0;
+/** Wat er van deze week alleen op dit toestel staat, of null als de server alles heeft. Ook na een herstart, als de week zelf nog niet is opgehaald. wat: 'bezig'
+ *  (het gaat vanzelf), 'los' (dat lukte niet), 'weinig' (de server neemt er pas vijftien tegelijk aan), 'anders' (kies eerst welke je houdt) of 'mis' (er klopt
+ *  iets niet). los = zoveel kloppen er en moeten er nog heen, mis = de nummers die niet kloppen, mist = zoveel ontbreken er nog aan de vijftien. */
+export function alleenHier(quiz) {
+  const w = van(quiz) || kopie(sleutel(quiz)); if (!w || !onbewaard(w)) return null;
+  const nrs = soort => w.plekken.flatMap((p, i) => (standVan(p) === soort ? [i + 1] : [])), los = nrs('los').length;
+  const fout = w.anders ? 'anders' : w.fout || stand().mis.get(quiz), gaat = los > 0 || w.minder;
+  const wat = fout === 'anders' ? fout : fout === 'te-weinig' ? 'weinig' : !gaat ? 'mis' : fout ? 'los' : 'bezig';
+  return { wat, los, mis: nrs('mis'), mist: VRAGEN - teSturen(w).length };
+}
+/** Zoals de spelers ze krijgen: van een vraag die hier niet klopt, de oude. */
+export const voorSpelers = quiz => { const w = van(quiz); return w ? teSturen(w).map(x => x.v) : [] };
 /** Moet dit op het toestel blijven staan? Ook als alles bewaard is, zolang er een gat in zit (anders schuiven de nummers op) of een film nog geen nummer heeft. */
 const moetStaan = w => onbewaard(w) || !!w.weg || w.plekken.some((p, i) => (p ? p.v.film && !p.v.filmId : w.plekken.slice(i).some(Boolean)));
 
 // ---------- op het toestel ----------
 let klok = 0;
 const opToestel = ({ plekken, basis, weg = null, minder = false }) => ({ plekken, basis, weg, minder });
-const naarToestel = m => (Object.keys(m).length ? cacheSet(SLEUTEL, m) : cacheDel(SLEUTEL));
 function schrijf() {
-  clearTimeout(klok); klok = 0; const m = cacheGet(SLEUTEL, {}), jong = Date.now() - BEWAAR;
-  for (const k of Object.keys(m)) if (!(m[k].op > jong)) delete m[k];
-  for (const w of werk.values()) if (moetStaan(w)) m[w.k] = { ...opToestel(w), op: Date.now() }; else delete m[w.k];
-  naarToestel(m);
+  clearTimeout(klok); klok = 0;
+  const meer = w => ({ n: nietDaar(w) || +!!w.minder, mee: kanWeg(w) && !VAN_SERVER.has(w.fout) });
+  naarToestel('vragen', [...werk.values()].map(w => [w.k, moetStaan(w) && { ...opToestel(w), ...meer(w) }]));
 }
 const straks = () => { klok ||= setTimeout(schrijf, WACHT.toestel) };
-function vanToestel(k) { const m = cacheGet(SLEUTEL, {})[k]; return m?.plekken?.length === VRAGEN ? { k, ...opToestel(m) } : null }
+function kopie(k) { const m = vanToestel('vragen', k); return m?.plekken?.length === VRAGEN ? { k, ...opToestel(m) } : null }
 opAchtergrond(() => { if (klok) schrijf() });
 /** Uitgelogd: uit het geheugen. Van het toestel gaat het weg als ook de films daar weggaan; ben je alleen je sessie kwijt, dan niet. */
 export function vergeetVragen() { if (klok) schrijf(); for (const w of werk.values()) clearTimeout(w.straks); werk.clear() }
-store.subscribe(e => {
-  if (e.type === 'wis') { vergeetVragen(); cacheDel(SLEUTEL) }
-  if (e.type !== 'weg') return;
-  const m = cacheGet(SLEUTEL, {}); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; naarToestel(m);
-});
+/** Alles gewist: toestel.js haalt het van het toestel, en dan schrijven we hier niets meer terug. */
+store.subscribe(e => { if (e.type === 'wis') { clearTimeout(klok); klok = 0; vergeetVragen() } });
 
 // ---------- naast de server leggen ----------
 const plekVan = v => (v ? { v: { ...legeVraag(), ...kern(v) }, was: kern(v) } : null);
@@ -78,6 +83,10 @@ const teSturen = w => w.plekken.flatMap((p, i) => {
   if (!p) return []; const s = schoon(p.v), v = fouten(s).length ? p.was : kern(s); return v ? [{ i, v }] : [];
 });
 const pakket = w => { const rij = teSturen(w); return { af: afdruk(rij.map(x => x.v)), plek: rij.map(x => x.i) } };
+/** Is de quiz al begonnen, dan kunnen er pas weer vragen heen als hij een nieuw moment heeft. */
+const isDicht = quiz => { const q = weekVan(quiz); return !!q && !magKlaarzetten(q, nu()) };
+/** Is er iets te versturen? */
+const kanWeg = w => !w.anders && !isDicht(w.k.split(':')[1]) && (!!w.weg || pakket(w).af !== w.basis);
 /** De server heeft dit pakket, en geeft het terug als vragen. Wat er intussen op een plek veranderd is, blijft staan en gaat straks. */
 function bewaard(w, { af, plek }, vragen) {
   const heen = JSON.parse(af);
@@ -96,7 +105,7 @@ function metGezien(w, vragen, voor) {
 /** Kan deze quiz nog komen? Vóór de start, en daarna alleen als hij is afgezegd en nog naar een ander moment kan. Zo lang blijft staan waar je aan werkte. */
 export const kanNog = q => magKlaarzetten(q, nu()) || terugWeg(q, nu(), stand().beheer?.minimum ?? 0, weken()) !== null;
 opWeek(({ week, vragen }) => {
-  const k = sleutel(week.id), daar = afdruk(vragen), w = werk.get(k) || vanToestel(k) || { k }; werk.set(k, w);   // hetzelfde ding, ook terwijl er iets loopt
+  const k = sleutel(week.id), daar = afdruk(vragen), w = werk.get(k) || kopie(k) || { k }; werk.set(k, w);   // hetzelfde ding, ook terwijl er iets loopt
   if (!w.plekken || !kanNog(week)) Object.assign(w, vers(vragen));
   else {
     if (daar === w.weg?.af) bewaard(w, w.weg, vragen);   // het kwam aan, alleen het antwoord raakte kwijt
@@ -169,9 +178,7 @@ export function koppel(quiz, films) {
 
 // ---------- bewaren ----------
 async function stuur(quiz, w) {
-  const q = weekVan(quiz); clearTimeout(w.straks);
-  if (w.anders) return { fout: 'anders' };
-  if (q && !magKlaarzetten(q, nu())) return {};   // dat kan pas weer als de quiz een nieuw moment heeft
+  const q = weekVan(quiz); clearTimeout(w.straks); if (w.anders) return { fout: 'anders' }; if (isDicht(quiz)) return {};
   const nuHier = pakket(w); if (!w.weg && nuHier.af === w.basis) { bewaard(w, nuHier, JSON.parse(w.basis)); return { ok: true } }
   // in het laatste uur neemt de server geen halve lijst aan. En na het verzetten staan er daar nog vijftien: met minder gaat de quiz niet door
   const teWeinig = () => ((q && laatsteUur(q, nu())) || w.gezien) && teSturen(w).length < VRAGEN; if (teWeinig()) return { fout: 'te-weinig' };
@@ -199,6 +206,9 @@ export function bewaar(quiz) {
   })();
 }
 /** Wat nog niet verstuurd was (geen internet, of de app ging dicht), alsnog. Een halve vraag blijft wachten. */
-export function alsnog(quiz) { const w = van(quiz); if (w && !w.anders && !w.loopt && (w.weg || pakket(w).af !== w.basis)) bewaar(quiz) }
-/** Hetzelfde, voor elke week waar je aan werkte. */
-export function vragenAlsnog() { for (const k of werk.keys()) { const quiz = k.split(':')[1]; if (k === sleutel(quiz)) alsnog(quiz) } }
+export function alsnog(quiz) { const w = van(quiz); return w && kanWeg(w) ? bewaar(quiz) : Promise.resolve() }
+/** Hetzelfde, voor elke week waar nog iets van op dit toestel staat. Ging de app intussen dicht, dan eerst kijken wat er nu op de server staat. */
+export const vragenAlsnog = () => Promise.all(wekenHier('vragen', werk).map(async quiz => {
+  const k = sleutel(quiz); if (!werk.has(k)) await laadWeek(quiz); if (werk.has(k)) return alsnog(quiz);
+  const m = VAN_SERVER.has(stand().mis.get(quiz)) && vanToestel('vragen', k); if (m) naarToestel('vragen', [[k, { ...m, mee: false }]]);   // die week is er niet meer
+}));

@@ -249,6 +249,12 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await A.ev(`${even(600)}${act('qbVraagWeg')}await tot(()=>$('.qblijst')&&/15/.test($('.qbkop p')?.textContent||''));${even(300)}`);
     await kijk(o, 'vragen-laatste-uur'); gelijk('de server houdt ze alle vijftien', s.deze.vragen.length, 15);
   });
+  proef('Vragen: een verbetering die niet klopt', () => quizWereld('2027-01-19', '20:00'), async o => {
+    const { A } = o, s = o.wereld.makers; await week(o); await vragen(o);
+    await A.ev(vraag(9) + vul('#qb-a0', 'Een maand, want hij hoort pas in april te komen') + TERUG_VRAGEN + even(2600)); await kijk(o, 'mis-vragen');
+    await A.ev(TERUG); await kijk(o, 'mis-week', { heel: true }); await A.ev(TERUG); await kijk(o, 'mis-overzicht');
+    gelijk('de spelers houden de oude', s.deze.vragen[9].antwoorden[0], 'Een maand');
+  });
   proef('Vragen: ze zelf spelen, zoals een speler ze ziet', () => quizWereld('2027-01-18', '10:00'), async o => {
     const { A } = o, s = o.wereld.makers, was = JSON.stringify(s.deze.vragen); await week(o); await vragen(o);
     await A.ev(tik('[data-qb-speel]') + `await tot(()=>$('.qspel .qvraag')?.textContent);${even(300)}`);

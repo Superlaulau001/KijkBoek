@@ -10,9 +10,9 @@ import { VRAGEN } from '../quiz/klok.js';
 import { LETTERS, fouten, legeVraag, lijstTips, tips, verdeling } from './keuring.js';
 import { magKlaarzetten, takenVan } from './taken.js';
 import { heleWeek, nu, stand, weekVan } from './logic.js';
-import { plaatsVoor, plekken, schoon, standVan, verschil, vraagLijst, werkStand } from './vragen.js';
+import { alleenHier, plaatsVoor, plekken, schoon, standVan, verschil, voorSpelers, vraagLijst, werkStand } from './vragen.js';
 import { filmsVan } from './films.js';
-import { genreKop, taakKop, tk } from './woorden.js';
+import { genreKop, hierTekst, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, zekerKnop } from './delen.js';
 import { bewaarFout, filmNaam, foutZin, tipZin, vastDeel } from './vraag-screen.js';
 import { doorKnop } from './week-screen.js';
@@ -58,10 +58,11 @@ function misKop({ fout, mist }, los, meer) {
   const zin = `${tk('vragen.opToestel', { n: los || 2 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
   return kopDeel({ kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin, knop });
 }
-/** Bovenaan: hoeveel er nog moeten, of dat alles er staat. Dat telt wat hier staat: het getal van de server loopt achter zolang er iets onderweg is. */
+/** Bovenaan: hoeveel er nog moeten, wat er niet klopt, of dat alles er staat. Dat telt wat hier staat: het getal van de server loopt achter zolang er iets
+ *  onderweg is. */
 function kopVan(d, q, leeg) {
   const er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id), zo = { ...q, vragen: VRAGEN - werk.mist };
-  const taak = takenVan(zo, nu()).find(t => ['vragen', 'door'].includes(t.wat));
+  const hier = alleenHier(d.id), mis = hier?.wat === 'mis' ? hier : null, taak = takenVan(zo, nu(), null, mis).find(t => ['vragen', 'door'].includes(t.wat));
   const nieuw = werk.gezien && werk.mist > 0;
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
@@ -72,15 +73,17 @@ function kopVan(d, q, leeg) {
     const { kop, zin } = taakKop({ q: zo, ...taak }, nu()), door = taak.wat === 'door' ? doorKnop(d) : '';
     return kopDeel({ kop, zin, knop: door + knop }) + foutVan(d, 'door');
   }
-  if (werk.mist) return kopDeel({ kop: tk('doe.vragen.nog', { n: werk.mist }), knop });
-  const n = verdeling(vraagLijst(d.id));
-  return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + knop });
+  if (werk.mist) return kopDeel({ kop: tk('doe.vragen.nog', { n: werk.mist }), zin: hierTekst(mis), knop });
+  const { kop, zin } = mis ? taakKop({ q, wat: 'hier', voor: q.startOp, hier: mis }, nu())
+    : { kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', verdeling(vraagLijst(d.id))) };
+  return kopDeel({ kop, zin, knop: speelKnop(d) + knop });
 }
 
 let speel = null;
-/** Zelf spelen, zoals een speler de vragen ziet: quiz/spelen.js geeft hier zijn functie (alles.js). fn([{vraag, antwoorden, goed, filmId}]) opent het. */
+/** Zelf spelen, met precies de vragen die de spelers krijgen: quiz/spelen.js geeft hier zijn functie (alles.js). fn([{vraag, antwoorden, goed, filmId}]) opent
+ *  het. */
 export const zetProef = fn => { speel = fn };
-export const proef = id => speel?.(vraagLijst(id));
+export const proef = id => speel?.(voorSpelers(id));
 const speelKnop = d => (speel ? `<button class="btn pri" ${attr('qb-speel', d.id)}>${tk('vragen.speel')}</button>` : '');
 
 /** Venster 'qbVragen'. desc: {id, bezig, fout}. */

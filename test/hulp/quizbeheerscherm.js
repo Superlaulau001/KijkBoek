@@ -96,9 +96,10 @@ export function houdVast(s, naam) {
 
 // ---------- de server ----------
 const SPELERS = [['sanne', 'Sanne', .95], ['bo', 'Bo', .8], ['kim', 'Kim', .7], ['tim', 'Tim', .6], ['ali', 'Ali', .5], ['lot', 'Lot', .4]];
-/** Een server met de week van maandag 18 januari 2027. dag en tijd: hoe laat het is. o: kolommen van die week, en speel (ze hebben gespeeld). → {s, w} */
-export async function begin(dag, tijd, { speel = false, ...o } = {}) {
-  klokOp(dag, tijd); const s = nepQuizBeheer({ nu: () => Date.now() });
+/** Een server met de week van maandag 18 januari 2027. dag en tijd: hoe laat het is op dit toestel. o: kolommen van die week, speel (ze hebben gespeeld) en
+ *  loopt (zoveel ms loopt dit toestel voor op de server). → {s, w} */
+export async function begin(dag, tijd, { speel = false, loopt = 0, ...o } = {}) {
+  klokOp(dag, tijd); const s = nepQuizBeheer({ nu: () => Date.now() - loopt });
   const w = s.week('2027-01-18', { films: [101, 102, 103, 104, 105, 106], vragen: vijftien(), ...o }); s.week('2027-01-25', { genre: 'komedie' });
   s.erbij(w, SPELERS.map(([naam, toon, goed]) => [naam, toon, speel ? goed : null]));
   const { rpc } = s.client; s.client.rpc = (naam, args) => (naam === 'ben_ik_beheerder' ? Promise.resolve({ data: s.beheerder, error: null }) : rpc(naam, args));
@@ -123,6 +124,8 @@ export function nepTmdb(s, films) {
   };
   return t;
 }
+/** iOS sluit de app: het geheugen is leeg, en wat op het toestel staat blijft. */
+export function herstart() { closeSheet(); V.vergeetVragen(); F.vergeetFilms(); L.vergeetBeheer(); return rust() }
 /** Vóór elke test: een leeg toestel, Laurens ingelogd, in het Nederlands. Naar buiten gaat er niets. */
 export function schoon() {
   if (navigator.onLine === false) internet(true); globalThis.fetch = async () => { throw new TypeError('Failed to fetch') };

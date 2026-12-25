@@ -13,8 +13,9 @@ import {
   MIN_FILMS, botstMet, inDeWeg, keurStart, magAfzeggen, magGenre, magVerzetten, takenVan, terugTot, terugWeg, tijdenBij, valtAf, vragenKlaar, vragenTot
 } from './taken.js';
 import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
+import { alleenHier } from './vragen.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
-import { foutTekst, genreKop, quizVan, standKop, taakKop, tk } from './woorden.js';
+import { foutTekst, genreKop, hierBij, hierTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
@@ -22,7 +23,7 @@ import { laatGroeien } from './plek.js';
 
 // ---------- ook voor het overzicht ----------
 /** Waar een taak je heen brengt: rechtstreeks naar de films of de vragen, en anders naar de week. */
-const NAAR = { films: 'qb-films', vragen: 'qb-vragen', nieuw: 'qb-vragen' };
+const NAAR = { films: 'qb-films', vragen: 'qb-vragen', nieuw: 'qb-vragen', hier: 'qb-vragen' };
 export const taakNaar = taak => attr(NAAR[taak.wat] || 'qb-week', taak.q.id);
 /** 'Toch laten doorgaan', voor een afgezegde week. De fout ervan: foutVan(d, 'door'). */
 export const doorKnop = d => button({ label: tk(d.bezig === 'door' ? 'bezig' : 'terug.door'), act: 'qbDoor', variant: 'pri' });
@@ -39,16 +40,17 @@ function mensenBij(q, minimum, t) {
   if (t >= q.dichtOp) return tk('rij.dicht');
   return tk(q.bezet < minimum ? 'rij.nodig' : 'rij.tot', { n: minimum, tot: totWanneer(q.dichtOp, t) });
 }
-/** Films, vragen en aanmeldingen van een week die nog moet beginnen. Een open rondje is iets wat jij nog moet doen: bij de aanmeldingen staat het er dus nooit. */
+/** Films, vragen en aanmeldingen van een week die nog moet beginnen. Een open rondje is iets wat jij nog moet doen: bij de aanmeldingen staat het er dus nooit.
+ *  Het getal is wat er op de server staat. Staat er iets alleen op dit toestel, dan staat dat eronder. */
 export function klaarzetRegels(q, minimum) {
   const t = nu(), heel = heleWeek(q.id), bij = voor => (t < voor ? tk('rij.voor', { tot: totWanneer(voor, t) }) : tk('rij.laat'));
-  const rij = (wat, n, { nodig, voor, mis, goed }) => regel({
-    wat: tk('rij.' + wat), klaar: n >= nodig, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
-    bij: n < nodig ? bij(voor) : '', naar: attr(NAAR[wat], q.id)
+  const rij = (wat, n, { nodig, voor, mis, goed, hier = '', klaar = n >= nodig }) => regel({
+    wat: tk('rij.' + wat), klaar, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
+    bij: [hier, n < nodig ? bij(voor) : ''].filter(Boolean).join(', '), naar: attr(NAAR[wat], q.id)
   });
-  const genoeg = q.bezet >= minimum || t >= q.dichtOp;
+  const genoeg = q.bezet >= minimum || t >= q.dichtOp, hier = alleenHier(q.id), vragen = vragenKlaar(q, t, heel);
   return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen' })
-    + rij('vragen', vragenKlaar(q, t, heel), { nodig: VRAGEN, voor: vragenTot(q, t, heel), mis: 'van', goed: 'van' })
+    + rij('vragen', vragen, { nodig: VRAGEN, voor: vragenTot(q, t, heel), mis: 'van', goed: 'van', hier: hierBij(hier), klaar: vragen >= VRAGEN && !hier })
     + regel({ wat: tk('rij.mensen'), klaar: genoeg || null, waarde: q.bezet, bij: mensenBij(q, minimum, t), naar: q.bezet ? attr('qb-spelers', q.id) : '' });
 }
 
@@ -99,13 +101,15 @@ function afDeel(d, q) {
   const naar = (label, naam) => button({ label, variant: 'pri', attrs: { [naam]: q.id } });
   const knop = weg === 'door' ? doorKnop(d) : weg === 'verzet' ? naar(tk('terug.verzet'), 'data-qb-tijd')
     : ['vragen', 'nieuw'].includes(weg) ? naar(tk('doe.vragen.knop'), 'data-qb-vragen') : '';
-  return kopDeel({ kop, zin: [zin, afUitleg(q, weg, minimum, t)].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
+  // stonden de vragen niet op tijd op de server omdat ze alleen hier staan, dan moet dat er wel bij
+  const hier = ['vragen', 'nieuw'].includes(weg) && alleenHier(q.id), alleen = hier && hier.wat !== 'weinig' ? hierTekst(hier) : '';
+  return kopDeel({ kop, zin: [zin, alleen, afUitleg(q, weg, minimum, t)].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
 }
 /** Venster 'quizWeek'. desc: {id, genre, tekst, alle, bezig, fout, …}. */
 export function drawQuizWeek(d) {
   const q = weekVan(d.id), heel = heleWeek(d.id), { beheer, fout, mis } = stand(), waarom = mis.get(d.id) || fout;
   if (!q) return openScherm({ titel: tk('titel') }, laadt(waarom), { smal: true });
-  const t = nu(), [taak] = takenVan(q, t, heel), fase = faseVan(q, t), voor = t < q.startOp, delen = [];
+  const t = nu(), [taak] = takenVan(q, t, heel, alleenHier(q.id)), fase = faseVan(q, t), voor = t < q.startOp, delen = [];
   if (q.afgezegd) delen.push(afDeel(d, q));
   else {
     delen.push(taak ? taakDeel({ q, ...taak }, { metKnop: voor }) : kopDeel(standKop(q, t, heel)));

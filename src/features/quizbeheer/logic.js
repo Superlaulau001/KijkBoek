@@ -36,7 +36,7 @@ export const nu = () => klok.nu();
 export const weken = () => stand().beheer?.weken || [];
 export const weekVan = id => weken().find(q => q.id === id) || null;
 export const heleWeek = id => stand().heel.get(id) || null;
-export const taken = () => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel) : [] };
+export const taken = hier => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel, hier) : [] };
 
 /** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. */
 export const nietsTerug = b => { b.stil = true; zetStil(b.id) };
