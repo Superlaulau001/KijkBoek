@@ -29,16 +29,17 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud }
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
              filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
-GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, gedempt,
+GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, las, gedempt,
              laatste: { van: Persoon, tekst, filmId, stem, kaart, verwijderd, verborgen },
              quiz: { id, genre, maandag, openOp, sluitOp } }   (bij de quizgroep en bij Fillem)
-Bericht    { id, van: Persoon, tekst, filmId, stem, kaart, moment, status, fout, verwijderd, verborgen }
+Bericht    { id, nr, van: Persoon, tekst, filmId, stem, kaart, moment, status, fout, verwijderd, verborgen }
 Stem       { vraag, opties: [{ filmId, stemmen: [Persoon] }] }
 Groep      { id, naam, leden: [Persoon], beheerder, laatste: Activiteit, ongelezen, gedempt }
 Stoel      { wie: Persoon, film: Activiteit | null, prive }
 ```
 
 - `moment` is altijd een tijd in milliseconden. `r` is 10 tot 100.
+- `nr` is het volgnummer van een bericht in zijn gesprek (`null` zolang het nog niet verstuurd is), en `las` het nummer tot waar je dat gesprek las. Daar komt de streep 'nieuw'.
 - `Persoon.id` is in de demo `demo-…` en in het echt de gebruikersnaam: de server geeft nooit een account-id. De kleur van de avatar volgt dit id.
 - Jij bent `{ id: ':jij', jij: true, naam }` (`JIJ` in `vrienden/ik.js`; de dubbele punt kan nooit in een gebruikersnaam); de naam komt uit je profiel, en zonder profiel "Jij".
 - De tekst van een ander gaat bij het tonen door `esc` en het woordfilter (`maskeer`), in de demo net zo goed.

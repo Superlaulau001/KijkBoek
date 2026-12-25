@@ -93,7 +93,7 @@ proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn go
   for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
     await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel .seg button'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.kv'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel .linkbtn[data-act="poortPrivacy"]');
     await naar(A, 'profiel-kijk'); await goedTeRaken(A, `Mijn diensten op ${m[0]} breed`, '#v-profiel .switch.mini');
-    await A.ev(`click('#v-profiel [data-act="pick"]');await tot(()=>$('#panel .pickhead'))`); await goedTeRaken(A, `andere kiezen op ${m[0]} breed`, '#panel .pickhead .linkbtn'); await goedTeRaken(A, `de maker erboven op ${m[0]} breed`, '#ftekst .flink', 23);
+    await A.ev(`click('#v-profiel [data-act="pick"]');await tot(()=>$('#panel .pickhead')&&$('#panel #ov'))`); await goedTeRaken(A, `andere kiezen op ${m[0]} breed`, '#panel .pickhead .linkbtn'); await goedTeRaken(A, `de maker erboven op ${m[0]} breed`, '#ftekst .flink', 23);
     await naar(A, 'film-lijst'); await goedTeRaken(A, `Terug op ${m[0]} breed`, '#panel .back');
   }
 });

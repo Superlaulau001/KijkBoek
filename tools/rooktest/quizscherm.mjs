@@ -170,7 +170,8 @@ const PROEVEN = [
   // de terugknop van de browser doet hetzelfde als het kruisje. Daarna sta je weer op de knop waar je vandaan kwam, ook als de pagina zich intussen opnieuw tekende
   ...['telefoon', 'laptop'].map(maat => ['de terugknop', maat, A => A.ev(`${KLOK}await q.openQuiz({voor:3000,knop:true});await q.tot(900);const eis=(ja,wat)=>q.eis('de terugknop',ja,wat),waar=()=>location.pathname+' '+history.length,adres=waar();
     history.back();await w(600);eis($('.qspel')===q.el&&q.vlak(),'hij vraagt het niet eerst');eis(document.activeElement?.dataset.act==='quizBlijf','de focus staat niet op Blijf');eis(waar()===adres,'het adres is '+waar()+' en was '+adres);
-    history.back();await w(600);eis(!$('.qspel'),'nog een keer terug, en het spel staat er nog');eis(!q.van.isConnected,'de pagina tekende zich niet opnieuw, dus dit bewijst niets');
+    if(q.van.isConnected)q.van.replaceWith(q.van.cloneNode(true));   /* alsof de pagina zich intussen opnieuw tekende */
+    history.back();await w(600);eis(!$('.qspel'),'nog een keer terug, en het spel staat er nog');
     const nu=document.activeElement;eis(nu.dataset.act==='quizSpeel'&&!nu.closest('[inert]'),'de focus is weg: '+(nu.className||nu.tagName));${UIT}`)]),
   // echte vingers. Een antwoord telt zodra de vinger loslaat die erop neerkwam: ook na lang drukken, en ook als er al een andere vinger ligt. Van twee tegelijk telt
   // de eerste, en nooit wat ertussenin ligt (dat maakt een iPhone ervan). Lag een vinger er al toen de vraag kwam, dan telt hij niet
