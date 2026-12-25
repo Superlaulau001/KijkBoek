@@ -41,7 +41,7 @@ const stemHtml = b => `<div class="gstem"><b>${esc(b.van.jij ? b.stem.vraag : ma
 
 /** Onder een bericht: de tijd en wat je ermee kunt (na een tik), en bij een eigen bericht hoe het ervoor staat. */
 function onder(b, open, gelezen, foutTekst) {
-  const doen = b.status !== 'ok' || b.van.fillem ? '' : b.van.jij ? `<button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button>` : meldKnop({ soort: 'bericht', doel: b.id, wie: b.van.gebruikersnaam, klasse: '' });
+  const doen = b.status !== 'ok' || b.van.fillem ? '' : b.van.jij ? `<button data-bericht-weg="${esc(b.id)}">${tk('verwijder')}</button>` : meldKnop({ soort: 'bericht', doel: b.id, wie: b.van.gebruikersnaam, naam: b.van.naam, klasse: '' });
   const uit = [];
   if (open) uit.push(`<p class="bonder"><span aria-hidden="true">${fmtKlok(b.moment)}</span>${doen}</p>`);
   if (b.status === 'bezig') uit.push(`<p class="bonder">${tk('bezig')}</p>`);

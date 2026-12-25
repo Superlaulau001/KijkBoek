@@ -34,7 +34,7 @@ export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 /** De quizgroep: hoeveel mensen, en tot wanneer hij er is. Na een dag is hij weer weg, dus dat staat waar je het altijd ziet. Past het niet naast elkaar (grote
  *  letters), dan onder elkaar. dicht: hij is net gesloten. */
 function kopQuiz({ info, dicht }) {
-  const g = info.groep, mensen = t('groepen.mensen', { n: g.aantal }), tot = !dicht && info.quiz.sluitOp;
+  const g = info.groep, mensen = t('groepen.mensen', { n: g.aantal }), tot = !dicht && info.quiz?.sluitOp;
   const heel = delen => `<span class="gheel">${delen.map(x => `<span>${esc(x)}</span>`).join(' ')}</span>`;
   // een tik gaat naar de quizpagina; aan deze groep valt niets te veranderen, dus geen menu
   return kopBalk({ teken: groepsTeken(g.leden, 44), titel: heel([maskeer(g.naam)]), kop: 'h1', attr: quizAan() ? 'data-act="gesprekKop"' : '',

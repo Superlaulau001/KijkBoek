@@ -7,6 +7,13 @@ export function zoekMensen(lijst, q) {
   const w = norm(q || '').replace(/^@/, ''); if (!w) return lijst;
   return lijst.filter(p => norm(p.naam).includes(w) || norm(p.gebruikersnaam || '').includes(w));
 }
+/** Woorden die in hun eentje niets zeggen: 'De Filmkijker' is niet 'De', en 'J. Jansen' niet 'J.'. */
+const LOS = /^(?:de|den|der|het|een|van|von|the|la|le|el|mr|mrs|dr|dj|.|[^\p{L}\p{N}]+)\.?$/iu;
+/** Hoe je iemand kort noemt als er weinig plek is: zijn eerste woord. */
+export function roepnaam(naam) {
+  const delen = naam.trim().split(/\s+/), i = delen.findIndex(w => !LOS.test(w));
+  return i < 0 ? delen.join(' ') : delen.slice(0, i + 1).join(' ');
+}
 const dag = ms => new Date(ms).toDateString();
 
 /**

@@ -224,12 +224,17 @@ const verberg = b => Object.assign(b, { gebruikersnaam: null, weergavenaam: null
 test('iemand uit de quizgroep die je niet kent melden en blokkeren: met de naam die je in de chat zag, en daarna zijn zijn berichten weg', async t => {
   let nu = 5000; t.mock.method(performance, 'now', () => nu); flags.melden = true; const lang = 'Wouter de Vries-Haverkamp van Dam', gestuurd = [], wouter = berichten[QUIZ][1]; wouter.weergavenaam = lang;
   stuk = (n, a) => { if (n === 'meld') { gestuurd.push(a); return true } if (n === 'blokkeer') { gestuurd.push(a); verberg(wouter); return true } return null };
-  await scherm(QUIZ); const tik = o => handle({ dataset: o }); tik({ bericht: 'b2' }); assert.match(paneel() + document.querySelector('#ch-berichten').innerHTML, /data-meld="bericht" data-meld-doel="b2" data-meld-wie="wouter"/);
-  tik({ meld: 'bericht', meldDoel: 'b2', meldWie: 'wouter' }); assert.equal(topS().k, 'melden'); tik({ meldReden: 'spam' }); dispatch('meldVerstuur'); await wacht();
-  assert.equal(topS().klaar, true, 'gemeld'); assert.equal(gestuurd.length, 1); assert.match(paneel(), /data-act="meldBlokkeer"/); dispatch('meldBlokkeer');
+  await scherm(QUIZ); const tik = o => handle({ dataset: o }); tik({ bericht: 'b2' }); assert.match(paneel() + document.querySelector('#ch-berichten').innerHTML, /data-meld="bericht" data-meld-doel="b2" data-meld-wie="wouter" data-meld-naam="Wouter de Vries-Haverkamp van Dam"/);
+  tik({ meld: 'bericht', meldDoel: 'b2', meldWie: 'wouter', meldNaam: lang }); assert.equal(topS().k, 'melden'); assert.match(paneel(), new RegExp('<div class="sub">' + lang)); assert.doesNotMatch(paneel(), /@wouter/); tik({ meldReden: 'spam' }); dispatch('meldVerstuur'); await wacht();
+  assert.equal(topS().klaar, true, 'gemeld'); assert.equal(gestuurd.length, 1); assert.match(paneel(), /data-act="meldBlokkeer"[^>]*>Wouter blokkeren</); dispatch('meldBlokkeer');
   assert.deepEqual([topS().k, topS().naam], ['persoonMenu', 'wouter']); assert.match(paneel(), new RegExp('<h3 class="mq">' + lang)); assert.doesNotMatch(paneel(), /ch-met|persoonOntvriend|data-vriend/, 'niets om hem te schrijven, en geen vriendschap om te beëindigen');
-  nu += BEDENKTIJD + 1; vragen = []; dispatch('persoonBlokkeer'); await wacht(30); assert.equal(gestuurd.length, 2); assert.ok(aantal('gesprekken') >= 1); assert.ok(!topS(), 'het venster over hem is dicht');
+  nu += BEDENKTIJD + 1; vragen = []; dispatch('persoonBlokkeer'); await wacht(30); assert.equal(gestuurd.length, 2); assert.ok(aantal('gesprekken') >= 1); assert.equal(topS().k, 'gesprek', 'terug in de groep, zonder zijn berichten');
   const s = await scherm(QUIZ); assert.doesNotMatch(s.berichten, /Wouter|elf|11 goed/); assert.match(s.berichten, /Bericht verborgen/); assert.doesNotMatch(s.berichten, /data-bericht="b[23]"/, 'een verborgen bericht heeft geen knop meer'); flags.melden = false;
+});
+
+test('iemand blokkeren vanuit een gesprek met alleen hem: daar valt niets meer te lezen, dus dan gaat alles dicht', async t => {
+  let nu = 5000; t.mock.method(performance, 'now', () => nu); stuk = n => (n === 'blokkeer' ? true : null); await scherm(MILAN); show({ k: 'persoonMenu', naam: 'milan' });
+  dispatch('persoonBlokkeer'); assert.equal(topS().bevestig, 'blokkeren'); nu += BEDENKTIJD + 1; dispatch('persoonBlokkeer'); await wacht(30); assert.equal(topS(), undefined);
 });
 
 test('een aangetikt bericht wordt weggehaald: ook de tijd en Melden eronder gaan dan weg', async () => {

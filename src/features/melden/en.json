@@ -12,7 +12,7 @@
   "klaar": "Thanks for your report",
   "klaarUitleg": "The moderator will look at it. If more people report the same thing, it disappears right away.",
   "al": "You already reported this. The moderator is looking at it or already has.",
-  "blokkeer": "Block @{naam}",
+  "blokkeer": "Block {naam}",
   "sluit": "Done",
   "verberg": "Hide",
   "verbergLabel": "Hide this review (only for you)",

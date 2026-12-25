@@ -6,6 +6,7 @@ import { $ } from '../../core/dom.js';
 import { openSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
+import { roepnaam } from '../chat/gesprek-logic.js';
 import { meldenAan, REDENEN, MAX_TOELICHTING } from './logic.js';
 
 const tk = (k, v) => t('melden.' + k, v);
@@ -14,11 +15,11 @@ export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
 /**
  * Een kleine knop 'Melden' (leeg als melden uit staat). soort: review | bericht | profiel | tmdb_review | lijst; doel: het id
- * (bij een profiel de gebruikersnaam); wie: gebruikersnaam van de schrijver (voor 'ook blokkeren'); filmId: bij TMDB.
+ * (bij een profiel de gebruikersnaam); wie: gebruikersnaam van de schrijver (voor 'ook blokkeren'); naam: hoe die op het scherm heette; filmId: bij TMDB.
  */
-export function meldKnop({ soort, doel, wie = null, filmId = null, klasse = 'linkbtn' }) {
+export function meldKnop({ soort, doel, wie = null, naam = null, filmId = null, klasse = 'linkbtn' }) {
   if (!meldenAan() || !doel) return '';
-  const extra = (wie ? ` data-meld-wie="${esc(wie)}"` : '') + (filmId != null ? ` data-meld-film="${esc(filmId)}"` : '');
+  const extra = (wie ? ` data-meld-wie="${esc(wie)}"` : '') + (naam ? ` data-meld-naam="${esc(naam)}"` : '') + (filmId != null ? ` data-meld-film="${esc(filmId)}"` : '');
   return `<button class="${klasse} md-knop" data-meld="${esc(soort)}" data-meld-doel="${esc(doel)}"${extra}>${tk('knop')}</button>`;
 }
 
@@ -32,18 +33,18 @@ export const geschorstMelding = () => `<p class="md-geschorst" role="status">${t
 /** Wat er in het tekstveld staat (om het bij opnieuw tekenen te bewaren). */
 export const toelichtingTekst = () => $('#meld-toel')?.value ?? '';
 
-/** Sheet 'melden'. desc: {soort, doel, filmId, wie, reden, toel, fout, bezig, klaar, nieuw} */
+/** Sheet 'melden'. desc: {soort, doel, filmId, wie, naam, reden, toel, fout, bezig, klaar, nieuw} */
 export function drawMelden(desc) {
-  const kop = `<h3 class="mq">${tk('titel.' + desc.soort)}</h3>${desc.wie ? `<div class="sub">@${esc(desc.wie)}</div>` : ''}`;
+  const naam = desc.naam || (desc.wie && '@' + desc.wie), kop = `<h3 class="mq">${tk('titel.' + desc.soort)}</h3>${naam ? `<div class="sub">${esc(naam)}</div>` : ''}`;
   if (desc.klaar) {
-    const blok = desc.wie && desc.soort !== 'tmdb_review' ? button({ label: tk('blokkeer', { naam: desc.wie }), act: 'meldBlokkeer', variant: 'dng' }) : '';
+    const blok = desc.wie && desc.soort !== 'tmdb_review' ? button({ label: tk('blokkeer', { naam: desc.naam ? roepnaam(desc.naam) : naam }), act: 'meldBlokkeer', variant: 'dng' }) : '';
     openSheet(`${kop}<div class="empty" role="status"><b>${tk(desc.nieuw === false ? 'al' : 'klaar')}</b>${desc.nieuw === false ? '' : tk('klaarUitleg')}</div>
       <div class="acts">${blok}${button({ label: tk('sluit'), act: 'meldKlaar', variant: 'pri' })}</div>`);
     return;
   }
   const uit = desc.bezig ? { disabled: 'disabled' } : {};
   const redenen = REDENEN.map(r => `<button class="md-reden${desc.reden === r ? ' on' : ''}" data-meld-reden="${r}" aria-pressed="${desc.reden === r}"${desc.bezig ? ' disabled' : ''}>${tk('reden.' + r)}</button>`).join('');
-  const uitleg = desc.soort === 'tmdb_review' ? tk('uitlegTmdb') : desc.wie ? tk('uitleg', { naam: '@' + esc(desc.wie) }) : tk('uitlegZonderNaam');
+  const uitleg = desc.soort === 'tmdb_review' ? tk('uitlegTmdb') : desc.wie ? tk('uitleg', { naam: esc(naam) }) : tk('uitlegZonderNaam');
   openSheet(`${kop}
     <p class="small" id="md-kies">${tk('kies')}</p>
     <div class="md-redenen" role="group" aria-labelledby="md-kies">${redenen}</div>
