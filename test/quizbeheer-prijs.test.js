@@ -46,14 +46,18 @@ test('het venster dicht terwijl de kaartjes gaan: ze komen toch aan, en een meld
     const los = houdVast(s, wacht); await druk('qbStuurBeelden'); staat('Bezig…'); closeSheet(); await los();
     assert.deepEqual([p.beelden.length, s.mails.filter(m => m[0] === 'kaartjes').length], [2, 1], wacht); assert.match(melding(), /De kaartjes zijn verstuurd/);
   }
-  schoon(); const p = await gewonnen({}); await kiesFotos(foto(1)); await druk('qbStuurBeelden'); denk(); const los = houdVast(s, 'bak'); await druk('qbStuurBeelden');
+  schoon(); const p = await gewonnen({}); await kiesFotos(foto(1)); await druk('qbStuurBeelden'); denk(); const los = houdVast(s, 'bak');
+  await druk('qbStuurBeelden');
   closeSheet(); s.stuk = () => 'voor'; await los(); assert.equal(p.gestuurd_op, null); assert.match(melding(), /De kaartjes zijn niet verstuurd\./);
 });
 
 test('zolang er nog een plaatje wordt klaargemaakt, kun je niets versturen of weghalen', async () => {
-  const p = await gewonnen({}); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(1)); await kiesFotos(foto(9)); klaar(); await rust(200);
-  assert.equal(topS().beelden.length, 1, 'een keuze tegelijk'); fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(2), foto(3), foto(4), foto(5));
-  staat('Bezig…'); staatNiet('Stuur 1 kaartje'); dispatch('qbStuurBeelden'); denk(); dispatch('qbStuurBeelden'); await rust(200); assert.equal(p.gestuurd_op, null);
+  const p = await gewonnen({}); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(1)); await kiesFotos(foto(9)); klaar();
+  await rust(200);
+  assert.equal(topS().beelden.length, 1, 'een keuze tegelijk'); fotos.wacht = new Promise(r => { klaar = r });
+  await kiesFotos(foto(2), foto(3), foto(4), foto(5));
+  staat('Bezig…'); staatNiet('Stuur 1 kaartje'); dispatch('qbStuurBeelden'); denk(); dispatch('qbStuurBeelden'); await rust(200);
+  assert.equal(p.gestuurd_op, null);
   klaar(); fotos.wacht = null; await rust(200); staat('Stuur 4 kaartjes'); assert.match(melding(), /Er passen er 4 in één bericht/);
   await tikOp('qbBeeldWeg', 0); await drukZeker('qbStuurBeelden'); await rust(200); assert.equal(p.beelden.length, 3);
 });
@@ -63,7 +67,8 @@ test('gekozen plaatjes blijven niet in het geheugen als je ze niet stuurt', asyn
   await tikOp('qbBeeldWeg', 1); assert.equal(zijn() - eerst, 1, 'het kruisje');
   await openWeek(w); await kiesFotos(foto(3)); assert.equal(zijn() - eerst, 1, 'een nieuw venster: de vorige keuze is weg');
   closeSheet(); assert.equal(zijn() - eerst, 0, 'alles dicht'); await loop(400);
-  await openWeek(w); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(4)); closeSheet(); klaar(); fotos.wacht = null; await rust(200);
+  await openWeek(w); let klaar; fotos.wacht = new Promise(r => { klaar = r }); await kiesFotos(foto(4)); closeSheet(); klaar(); fotos.wacht = null;
+  await rust(200);
   assert.equal(zijn() - eerst, 0, 'dicht terwijl het plaatje nog openging');
 });
 
@@ -71,8 +76,10 @@ test('verstuurde kaartjes: het vak staat er meteen, en komt het plaatje niet bin
   const p = await gewonnen({}); await kiesFotos(foto(1)); await drukZeker('qbStuurBeelden'); const { download } = s.client.storage.from(), wacht = [];
   p.beelden = [p.id + '/ander.png']; s.bak[p.beelden[0]] = { bytes: 1 }; let mis = true;
   s.client.storage.from = () => ({ download: pad => new Promise(r => { wacht.push(() => r(mis ? { data: null, error: { message: 'weg' } } : download(pad))) }) });
-  await openWeek(w); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); staatNiet('Laden…'); staat('Dat lukte niet. Probeer het opnieuw. Opnieuw'); mis = false;
-  await druk('qbPlaatjes'); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); assert.match(beeld(), /<img src="blob:/); staatNiet('Laden…', 'Opnieuw');
+  await openWeek(w); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); staatNiet('Laden…'); staat('Dat lukte niet. Probeer het opnieuw. Opnieuw');
+  mis = false;
+  await druk('qbPlaatjes'); staat('Verstuurd Laden…'); wacht.shift()(); await rust(200); assert.match(beeld(), /<img src="blob:/);
+  staatNiet('Laden…', 'Opnieuw');
 });
 
 test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', async () => {
@@ -93,7 +100,8 @@ test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', as
     let weg = false; await typ('keydown', { dataset: { qbAntwoord: p.id } }, { key, preventDefault() { weg = true }, ...meer }); return weg;
   };
   assert.deepEqual([await toets('Enter', { shiftKey: true }), await toets('Enter', { isComposing: true }), await toets('a')], [false, false, false]);
-  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(await toets('Enter'), true); assert.equal(p.berichten.at(-1).tekst, 'Welke dag? Zaterdag?');
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(await toets('Enter'), true);
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag? Zaterdag?');
 });
 
 /** Staan deze stukken in deze volgorde op het scherm? */
@@ -106,14 +114,17 @@ const hoofdknoppen = () => [...beeld().matchAll(/class="btn pri"[^>]*>([^<]*)/g)
 test('schreef de winnaar, dan staat zijn bericht direct onder de kop, en valt er geen andere knop op', async () => {
   const p = await gewonnen({}); s.schrijf(w, 'Kan het ook een dag later?'); await L.laad(); await openWeek(w);
   volgorde('Sanne schreef je', 'Kan het ook een dag later?', 'Niets te antwoorden', 'Laat opnieuw invullen', 'De keuze', 'Kaartjes sturen');
-  assert.deepEqual(hoofdknoppen(), []); assert.equal(beeld().match(/class="ginvoer"/g).length, 1, 'het gesprek staat er één keer'); staatNiet('Gesprek met Sanne');
+  assert.deepEqual(hoofdknoppen(), []); assert.equal(beeld().match(/class="ginvoer"/g).length, 1, 'het gesprek staat er één keer');
+  staatNiet('Gesprek met Sanne');
   await typ('input', { dataset: { qbAntwoord: p.id }, value: 'Dat kan!', nextElementSibling: null }); await tikOp('qbStuur', p.id);
   volgorde('Koop de kaartjes', 'Gesprek met Sanne', 'Dat kan!', 'De keuze', 'Kies schermafbeeldingen');   // je antwoord springt niet weg
-  staatNiet('Niets te antwoorden'); await openWeek(w); volgorde('Koop de kaartjes', 'De keuze', 'Kies schermafbeeldingen', 'Gesprek met Sanne', 'Laat opnieuw invullen');
+  staatNiet('Niets te antwoorden'); await openWeek(w);
+  volgorde('Koop de kaartjes', 'De keuze', 'Kies schermafbeeldingen', 'Gesprek met Sanne', 'Laat opnieuw invullen');
 });
 
 test('komt er een bericht binnen terwijl je leest, dan springt het gesprek niet weg; sta je bovenaan, dan komt het daar', async () => {
-  for (const [scrollTop, ...rij] of [[900, 'De keuze', 'Kaartjes sturen', 'Gesprek met Sanne', 'Nog iets!', 'Niets te antwoorden'], [0, 'Nog iets!', 'Niets te antwoorden', 'De keuze']]) {
+  const lezend = ['De keuze', 'Kaartjes sturen', 'Gesprek met Sanne', 'Nog iets!', 'Niets te antwoorden'], bovenaan = ['Nog iets!', 'Niets te antwoorden', 'De keuze'];
+  for (const [scrollTop, ...rij] of [[900, ...lezend], [0, ...bovenaan]]) {
     schoon(); await gewonnen({}); volgorde('Koop de kaartjes', 'De keuze', 'Gesprek met Sanne'); const paneel = el('#panel'); s.schrijf(w, 'Nog iets!');
     paneel.scrollTop = scrollTop; await ververs(); volgorde('Sanne schreef je', ...rij); assert.deepEqual(hoofdknoppen(), []);
     await druk('qbNiets'); volgorde('Koop de kaartjes', ...rij.filter(x => !x.startsWith('Niets'))); paneel.scrollTop = 0;
@@ -121,12 +132,14 @@ test('komt er een bericht binnen terwijl je leest, dan springt het gesprek niet 
 });
 
 test('ook iemand die de kaartjes al kwijt is kan schrijven: dan staat er zijn naam, en is zijn gesprek open', async () => {
-  await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); s.schrijf(w, 'Sorry, ik was op vakantie!'); await L.laadWeek(w.id); await openWeek(w);
+  await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); s.schrijf(w, 'Sorry, ik was op vakantie!'); await L.laadWeek(w.id);
+  await openWeek(w);
   volgorde('Sanne schreef je', 'Sorry, ik was op vakantie!', 'Geef meer tijd', 'Geef de kaartjes aan Kim'); assert.deepEqual(hoofdknoppen(), [], 'eerst lezen');
   await drukZeker('qbGeefDoor'); s.schrijf(w, 'Kan het nog?', w.prijzen[1]); await L.laad(); await openWeek(w);
   volgorde('Sanne schreef je', 'Kan het nog?', 'Niets te antwoorden', 'Gesprek met Kim'); staatNiet('Kim schreef je', 'Eerder: Sanne', 'Geef meer tijd');
   await open('quizBeheer'); staat('Sanne schreef je Van de quiz over horrorfilms.'); await openWeek(w); await druk('qbNiets');
-  volgorde('Kim krijgt de kaartjes', 'Gesprek met Sanne', 'Gesprek met Kim'); await openWeek(w); volgorde('Kim krijgt de kaartjes', 'Gesprek met Kim', 'Eerder: Sanne');
+  volgorde('Kim krijgt de kaartjes', 'Gesprek met Sanne', 'Gesprek met Kim'); await openWeek(w);
+  volgorde('Kim krijgt de kaartjes', 'Gesprek met Kim', 'Eerder: Sanne');
 });
 
 test('gaat de winnaar van vorige week voor, dan staat het bericht van deze week er als regel onder', async () => {
@@ -136,9 +149,12 @@ test('gaat de winnaar van vorige week voor, dan staat het bericht van deze week 
 });
 
 test('op een bedankje hoeft niets terug: dat onthoudt dit toestel, tot er weer iets nieuws staat', async () => {
-  const p = await gewonnen({ gestuurd_op: ams('2027-01-21', '12:01') }); s.schrijf(w, 'Dank je wel!'); await L.laad(); await openWeek(w); staat('Sanne schreef je');
-  s.log.length = 0; await druk('qbNiets'); staat('Sanne heeft de kaartjes', 'Dank je wel!'); staatNiet('Niets te antwoorden'); assert.deepEqual(s.log, [], 'daar weet de server niets van');
-  L.vergeetBeheer(); await L.laad(); await open('quizBeheer'); staatNiet('schreef je'); s.schrijf(w, 'Hoe laat begint de film?'); await L.laad(); await open('quizBeheer');
+  const p = await gewonnen({ gestuurd_op: ams('2027-01-21', '12:01') }); s.schrijf(w, 'Dank je wel!'); await L.laad(); await openWeek(w);
+  staat('Sanne schreef je');
+  s.log.length = 0; await druk('qbNiets'); staat('Sanne heeft de kaartjes', 'Dank je wel!'); staatNiet('Niets te antwoorden');
+  assert.deepEqual(s.log, [], 'daar weet de server niets van');
+  L.vergeetBeheer(); await L.laad(); await open('quizBeheer'); staatNiet('schreef je'); s.schrijf(w, 'Hoe laat begint de film?'); await L.laad();
+  await open('quizBeheer');
   staat('Sanne schreef je'); assert.equal(p.berichten.length, 3);
 });
 
@@ -149,7 +165,8 @@ test('een film die de winnaar stuurt, staat er met zijn titel', async () => {
 });
 
 test('een lang gesprek begint met de laatste berichten, en de rest is één tik ver', async () => {
-  const p = await gewonnen({}); for (let i = 1; i <= 5; i++) s.schrijf(w, `Bericht ${i}.`); await openWeek(w); staat('Gefeliciteerd', 'Bericht 5.'); staatNiet('Toon eerdere berichten');
+  const p = await gewonnen({}); for (let i = 1; i <= 5; i++) s.schrijf(w, `Bericht ${i}.`); await openWeek(w); staat('Gefeliciteerd', 'Bericht 5.');
+  staatNiet('Toon eerdere berichten');
   s.schrijf(w, 'Bericht 6.'); await openWeek(w); volgorde('Toon eerdere berichten', 'Bericht 3.', 'Bericht 6.'); staatNiet('Bericht 2.', 'Gefeliciteerd');
   await tikOp('qbHelemaal', p.id); volgorde('Gefeliciteerd', 'Bericht 1.', 'Bericht 6.'); staatNiet('Toon eerdere berichten');
 });
@@ -186,7 +203,8 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
   p.gestuurd_op = Date.now(); await L.laadWeek(w.id); await kijk('sanne'); staatNiet(gevolg); p.gestuurd_op = null;
   await typ('input', { id: 'qb-reden', value: 'Twee accounts.' }); await druk('qbUitsluiten'); staat('Dan zijn de kaartjes weer voor Sanne.');
   assert.match(p.berichten.at(-1).tekst, /De reden: Twee accounts\./, 'zij leest het ook in het gesprek'); await openWeek(w);
-  staat('Sanne doet niet meer mee.', 'Geef de kaartjes aan Kim'); staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
+  staat('Sanne doet niet meer mee.', 'Geef de kaartjes aan Kim');
+  staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');
 });

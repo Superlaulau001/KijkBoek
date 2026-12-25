@@ -12,7 +12,6 @@ import { maakKaartje, opPlaatje, plaatjesOpnieuw } from './kaartje.js';
 import { MAX_BEELDEN, keuzeVan } from './prijs-screen.js';
 import { tk } from './woorden.js';
 import { doe, herteken, isTop, kopieer, teken, weetZeker } from './doen.js';
-import { groei } from './plek.js';
 
 const prijsNu = d => (isTop('quizWeek') ? huidigePrijs(heleWeek(d.id)) : null);
 opPlaatje(herteken);
@@ -91,7 +90,7 @@ paneel.addEventListener('change', e => {
 });
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target, id = el.dataset?.qbAntwoord; if (d?.k !== 'quizWeek' || !id) return;
-  stand().tekst[id] = el.value; groei(el); el.nextElementSibling?.setAttribute('aria-disabled', !!d.bezig || !el.value.trim());
+  stand().tekst[id] = el.value; el.nextElementSibling?.setAttribute('aria-disabled', !!d.bezig || !el.value.trim());
 });
 // Enter verstuurt en Shift+Enter geeft een nieuwe regel, net als in Chat.
 paneel.addEventListener('keydown', e => {

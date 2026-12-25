@@ -75,9 +75,11 @@ export function maakPrijs({ kijk, gelijk, taal }) {
     for (const [dag, tijd, doe, tekst] of rij) { s.klok('2027-01-' + dag, tijd); doe(tekst) } s.klok('2027-01-16', '10:00'); return s;
   }
   proef('Prijs: een lang gesprek, met een film erin', gepraat, async o => {
-    const { A } = o; await vorigeWeek(o); await kijk(o, 'prijs-lang', { heel: true }); await A.ev(tik('[data-qb-helemaal]') + weg('[data-qb-helemaal]') + even(300)); await kijk(o, 'prijs-helemaal');
+    const { A } = o; await vorigeWeek(o); await kijk(o, 'prijs-lang', { heel: true });
+    await A.ev(tik('[data-qb-helemaal]') + weg('[data-qb-helemaal]') + even(300)); await kijk(o, 'prijs-helemaal');
     await A.ev(boven + act('qbNiets') + weg('[data-act="qbNiets"]') + even(300)); await kijk(o, 'prijs-niets');
-    await A.ev(DICHT); await open(o); await kijk(o, 'overzicht-niets'); gelijk('de server houdt het open', (await o.wereld.makers.rpc('quiz_beheer')).data.weken.some(q => q.prijs?.wacht), true);
+    await A.ev(DICHT); await open(o); await kijk(o, 'overzicht-niets');
+    gelijk('de server houdt het open', (await o.wereld.makers.rpc('quiz_beheer')).data.weken.some(q => q.prijs?.wacht), true);
   });
   proef('Prijs: wie de kaartjes al kwijt is, schrijft alsnog', () => quizWereld('2027-01-22', '09:00', { vorige: 'stil' }), async o => {
     const { A } = o, s = o.wereld.makers; await vorigeWeek(o); await A.ev(zeker('qbGeefDoor') + zie('[data-qb-eerder]'));

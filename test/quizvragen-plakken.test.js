@@ -60,15 +60,17 @@ test('de opdracht die je kopieert zegt hetzelfde als de handleiding, en zijn voo
   const doc = lees('docs/quizvragen-maken.md');
   for (const taal of ['nl', 'en']) {
     setSetting('taal', taal); const tekst = opdracht('horror'), voorbeeld = /Vraag 1:[\s\S]*?\nNiveau: .*/.exec(tekst)[0];
-    assert.ok(doc.includes(voorbeeld), taal); const { vragen: [v], ...r } = leesVragen(voorbeeld); assert.deepEqual([rest(r), v.goed, v.niveau], [SCHOON, 1, 'makkelijk']);
-    assert.deepEqual([fouten(v), tips({ ...v, filmId: 1 }, [1])], [[], []], taal); assert.match(tekst, /horror/); assert.match(tekst, /TMDB/); assert.doesNotMatch(tekst, /\{|undefined/);
+    assert.ok(doc.includes(voorbeeld), taal); const { vragen: [v], ...r } = leesVragen(voorbeeld);
+    assert.deepEqual([rest(r), v.goed, v.niveau], [SCHOON, 1, 'makkelijk']);
+    assert.deepEqual([fouten(v), tips({ ...v, filmId: 1 }, [1])], [[], []], taal); assert.match(tekst, /horror/); assert.match(tekst, /TMDB/);
+    assert.doesNotMatch(tekst, /\{|undefined/);
     for (const n of [...Object.values(MAX), ...Object.values(NIVEAUS), 15]) assert.match(tekst, new RegExp(`(^|\\D)${n}(\\D|$)`), `${taal}: ${n}`);
   }
   setSetting('taal', 'nl');
 });
 
 test('staan er al vragen, dan vraagt de opdracht alleen om wat er nog moet, in de goede verdeling', () => {
-  const er = ['makkelijk', 'makkelijk', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'gemiddeld', 'moeilijk', 'moeilijk'].map((niveau, i) => ({ ...EEN, nr: i + 7, niveau }));
+  const niveaus = [...Array(2).fill('makkelijk'), ...Array(5).fill('gemiddeld'), ...Array(2).fill('moeilijk')], er = niveaus.map((niveau, i) => ({ ...EEN, nr: i + 7, niveau }));
   const zes = opdracht('horror', er); assert.match(zes, /^Maak 6 nieuwe vragen .* met de nummers 1, 2, 3, 4, 5 en 6\./); assert.match(zes, /\nVraag 1: /);
   assert.match(zes, /- 2 makkelijk, 2 gemiddeld en 2 moeilijk, door elkaar/);
   const een = opdracht('horror', Array.from({ length: 14 }, (_, i) => ({ ...EEN, nr: i + 1 }))); assert.match(een, /^Maak 1 nieuwe vraag .* met nummer 15\./);
@@ -221,9 +223,12 @@ test('de grenzen van de server: 120, 40 en 300 tekens, vier verschillende antwoo
 test('zelf typen: er staat pas een rode regel bij als je iets oversloeg, en nooit welk antwoord stil het goede is', () => {
   const tot = (vraag, ...antwoorden) => bijTypen({ ...legeVraag(), vraag, antwoorden: [...antwoorden, '', '', '', ''].slice(0, 4) }).map(f => f.wat + (f.letters || []).join(''));
   assert.equal(legeVraag().goed, 0, 'anders telt A als je vergeet te kiezen');
-  assert.deepEqual([tot('Wie?'), tot('Wie?', 'a'), tot('Wie?', 'a', 'b', 'c')], [[], [], []]); assert.deepEqual(tot('Wie?', 'a', 'b', 'c', 'd'), ['goedOnbekend']);
-  assert.deepEqual(tot('Wie?', '', 'b', '', 'd'), ['antwoordLeegAC']); assert.deepEqual(tot('', 'a'), ['vraagLeeg']); assert.deepEqual(tot('Wie?', 'a', 'A'), ['antwoordDubbel']);
-  assert.deepEqual(tot(lang(130), lang(50)), [], 'dat zegt de teller al bij het veld zelf'); assert.deepEqual(bijTypen(vraag({ bron: lang(301) })).map(f => f.wat), ['bronLang']);
+  assert.deepEqual([tot('Wie?'), tot('Wie?', 'a'), tot('Wie?', 'a', 'b', 'c')], [[], [], []]);
+  assert.deepEqual(tot('Wie?', 'a', 'b', 'c', 'd'), ['goedOnbekend']);
+  assert.deepEqual(tot('Wie?', '', 'b', '', 'd'), ['antwoordLeegAC']); assert.deepEqual(tot('', 'a'), ['vraagLeeg']);
+  assert.deepEqual(tot('Wie?', 'a', 'A'), ['antwoordDubbel']);
+  assert.deepEqual(tot(lang(130), lang(50)), [], 'dat zegt de teller al bij het veld zelf');
+  assert.deepEqual(bijTypen(vraag({ bron: lang(301) })).map(f => f.wat), ['bronLang']);
 });
 
 test('tips: waar je nog eens naar kijkt, zonder iets tegen te houden', () => {

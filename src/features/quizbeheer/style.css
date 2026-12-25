@@ -92,8 +92,8 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 .qbtel { flex: none; font-weight: 400; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); font-variant-numeric: tabular-nums; }
 .qbtel.mis { color: var(--kleur-fout); }
 .qbtel:empty { display: none; }
-/* De velden groeien mee met wat erin staat (plek.js), dus schuiven of zelf groter trekken hoeft niet */
-.qbform textarea.field { display: block; min-height: 0; overflow: hidden; resize: none; }
+/* Zo'n veld groeit mee met wat erin staat (plek.js), dus schuiven of zelf groter trekken hoeft niet */
+textarea.field[data-groei] { display: block; min-height: 0; overflow: hidden; resize: none; }
 .qbant { display: flex; align-items: flex-start; gap: var(--ruimte-2); margin-top: var(--ruimte-2); }
 .qbinvul { flex: 1; min-width: 0; } .qbinvul .qbtel { display: block; margin: var(--ruimte-1) var(--ruimte-1) 0; text-align: right; }
 .qbletter {
@@ -132,6 +132,8 @@ textarea.field.qbplak { margin-top: var(--ruimte-3); min-height: 14em; } textare
 .qbfilms button.on .po { opacity: .45; }
 #qb-filmstand { min-height: 2.6em; padding-bottom: var(--ruimte-4); } #qb-filmstand .qbmislukt { margin-top: var(--ruimte-3); }
 .qbzoek { margin-top: var(--ruimte-4); }
+/* Genoeg ruimte om het zoekveld tot onder de kop te schuiven, ook als er bijna niets gevonden is */
+@media (pointer: coarse) { #qb-keuze { min-height: 100vh; } }
 
 /* De prijs */
 .qbgroot { min-height: 64px; } .qbgroot small { margin: 0; } .qbgroot b { font-size: var(--tekst-xl); line-height: 1.2; }

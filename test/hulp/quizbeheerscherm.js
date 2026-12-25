@@ -34,13 +34,15 @@ export const inGeheugen = new Set(); let urls = 0;
 URL.createObjectURL = () => { const u = 'blob:' + ++urls; inGeheugen.add(u); return u }; URL.revokeObjectURL = u => { inGeheugen.delete(u) };
 globalThis.Image = class { naturalWidth = 1290; naturalHeight = 2796; async decode() { await fotos.wacht } };
 Object.assign(el('#qb-vakken'), { children: [], replaceChildren(...l) { this.children = l } });   // de vakken met films tekenen zichzelf bij
+el('#panel [data-fout]').remove = () => {};
 
 const { flags } = await import('../../src/flags.js'); Object.assign(flags, { accounts: true, quizBeheer: true });
 const { setSetting } = await import('../../src/core/settings.js'), { addTexts } = await import('../../src/core/i18n/index.js');
 for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
   addTexts(taal, JSON.parse(readFileSync(new URL(`../../src/features/${f}/${taal}.json`, import.meta.url), 'utf8')), f);
 }
-const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META } = await import('../../src/core/tmdb/meta.js');
+const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META, clearFailed } = await import('../../src/core/tmdb/meta.js');
+const { T } = await import('../../src/core/tmdb/client.js'), { _wis } = await import('../../src/features/zoeken/titels.js');
 const { dispatch, handle } = await import('../../src/core/actions.js'), { back, closeSheet, show, sluit, topS } = await import('../../src/core/sheets.js');
 const { bewaakVinger } = await import('../../src/core/vinger.js'), hand = {}; bewaakVinger({ addEventListener: (soort, fn) => { hand[soort] = fn } });
 await import('../../src/features/quizbeheer/alles.js');
@@ -77,7 +79,8 @@ export const drukZeker = async naam => { await druk(naam); staat('Tik nogmaals')
 export const tikOp = async (attr, waarde) => { handle({ dataset: { [attr]: String(waarde) }, getAttribute: () => null }); await rust() };
 /** Iets invullen: typ('input', {id, value}). Geeft het veld terug, zoals het scherm het achterliet. meer = wat er verder nog in de gebeurtenis zit. */
 export const typ = async (soort, veld, meer = {}) => {
-  const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target, preventDefault() {}, ...meer }); await rust(); return target;
+  const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target, preventDefault() {}, ...meer }); await rust();
+  return target;
 };
 /** Een vinger op het scherm: vinger('pointerdown'), en los met vinger('pointerup'). */
 export const vinger = soort => hand[soort]({});
@@ -103,9 +106,27 @@ export async function begin(dag, tijd, { speel = false, ...o } = {}) {
   zetClientVoorTest(s.client); await L.laad(); return { s, w };
 }
 export const openWeek = async w => { await L.laadWeek(w.id); await open('quizWeek', { id: w.id }) };
-/** Vóór elke test: een leeg toestel, Laurens ingelogd, in het Nederlands. */
+/** TMDB, zoals de app er via onze server bij komt. films = {nummer: titel}. → {stuk}: zet die op true voor een storing. Zonder dit staan alleen de titels uit
+ *  schoon() op het toestel. */
+export function nepTmdb(s, films) {
+  const t = { stuk: false }, lijst = Object.entries(films).map(([id, title]) => ({ id: +id, title, original_title: title }));
+  const een = ({ pad, params }) => {
+    const nr = /^\/movie\/(\d+)$/.exec(pad)?.[1], q = (params.query || '').toLowerCase();
+    const results = pad === '/search/person' ? [] : lijst.filter(f => f.title.toLowerCase().includes(q));
+    const data = nr ? lijst.find(f => f.id === +nr) : { results, total_pages: 1 };
+    return data ? { status: 200, at: Date.now(), data } : { status: 404, fout: 'tmdb' };
+  };
+  s.client.auth = { getSession: async () => ({ data: { session: { access_token: 'x' } } }) };
+  globalThis.fetch = async (url, { body }) => {
+    if (t.stuk) throw new TypeError('Failed to fetch'); const antwoorden = JSON.parse(body).verzoeken.map(een);
+    return { ok: true, status: 200, json: async () => ({ antwoorden }) };
+  };
+  return t;
+}
+/** Vóór elke test: een leeg toestel, Laurens ingelogd, in het Nederlands. Naar buiten gaat er niets. */
 export function schoon() {
-  if (navigator.onLine === false) internet(true);
+  if (navigator.onLine === false) internet(true); globalThis.fetch = async () => { throw new TypeError('Failed to fetch') };
+  META.clear(); clearFailed(); _wis(); T.bad = false;
   mem.clear(); inlog('acc-a'); setSetting('taal', 'nl'); Object.assign(flags, { quizBeheer: true });
   const titels = ['Maanpost', 'De goudvis zwijgt', 'Kelder zeven', 'Nachtbus 88', 'De laatste koelkast', 'Mist'];
   titels.forEach((titel, i) => META.set(101 + i, { t: titel, ot: titel }));

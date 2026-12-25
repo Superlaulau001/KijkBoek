@@ -42,7 +42,8 @@ registerActions({
   qbUitsluiten() {
     const d = topS(); if (!isTop('qbSpeler') || d.bezig) return;
     if (!d.uit) { d.uit = true; keepTop(); return $('#qb-reden')?.focus() }
-    const reden = (d.tekst || '').trim(); if (!reden) { Object.assign(d, { fout: 'leeg', foutBij: 'uit' }); feedback('fout'); return keepTop() }
+    const reden = (d.tekst || '').trim();
+    if (!reden) { Object.assign(d, { fout: 'leeg', foutBij: 'uit' }); feedback('fout'); keepTop(); return $('#qb-reden')?.focus() }
     doe(d, 'uit', () => sluitUit(d.id, d.naam, reden), () => { d.uit = false; d.tekst = '' });
   },
   qbTerugzetten() { const d = topS(); if (isTop('qbSpeler')) doe(d, 'uit', () => sluitUit(d.id, d.naam, null)) },
@@ -65,7 +66,7 @@ registerAttrs({
 const paneel = $('#panel');
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target;
-  if (d?.k === 'qbSpeler' && el.id === 'qb-reden') d.tekst = el.value;
+  if (d?.k === 'qbSpeler' && el.id === 'qb-reden') { d.tekst = el.value; d.fout = null; $('#panel [data-fout]')?.remove() }   // 'Schrijf eerst waarom' klopt dan niet meer
   if (d?.k === 'qbTijd' && (el.id === 'qb-dag' || el.id === 'qb-uur')) {
     d[el.id === 'qb-dag' ? 'dag' : 'tijd'] = el.value; delete d.zekerTijd; d.fout = null;
     const uit = $('#qb-tijduit'), knop = $('#panel [data-act="qbVerzet"]'); if (uit) uit.innerHTML = tijdUit(d); if (knop) knop.textContent = tk('verzet.doe');

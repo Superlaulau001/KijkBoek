@@ -12,6 +12,7 @@ import { hoofd } from './tijd.js';
 import { foutTekst, naamTekst, naamVan, tk } from './woorden.js';
 import { attr, foutRegel, laadt, regel, uitklap } from './delen.js';
 import { bronLink } from './vraag-screen.js';
+import { laatGroeien } from './plek.js';
 
 /** Zoveel spelers staan er in het scherm van de week. De rest staat in het venster met iedereen. */
 const EERSTE = { nakijken: 10, uitslag: 5 };
@@ -81,10 +82,11 @@ function uitsluitDeel(d, s, mis, wint) {
   if (!d.uit) return mis + knopTekst(d, tk('speler.uitsluiten'), 'qbUitsluiten', 'dng');
   const uitleg = tk('speler.leest', { naam: hoofd(naamVan(s)) }) + (wint ? ' ' + tk('speler.winnaar') : '');
   return `<label class="lab" for="qb-reden">${tk('speler.waarom')}</label>
-    <textarea class="field" id="qb-reden" rows="3" maxlength="200" placeholder="${tk('speler.voorbeeld')}">${esc(d.tekst || '')}</textarea>
+    <textarea class="field" id="qb-reden" data-groei rows="2" maxlength="200" placeholder="${tk('speler.voorbeeld')}">${esc(d.tekst || '')}</textarea>
     <p class="small">${uitleg}</p>${mis}${knopTekst(d, tk('speler.sluit', { naam: naamTekst(s) }), 'qbUitsluiten', 'dng')}`;
 }
-/** Venster 'qbSpeler'. desc: {id, naam, uit: het vak voor de reden staat open, tekst, bezig, fout}. */
+/** Venster 'qbSpeler'. desc: {id, naam, uit: het vak voor de reden staat open, tekst, bezig, fout}. Bij het typen van een reden gaan de cijfers weg: zo passen
+ *  de naam, de reden, wie dat leest en de knop samen boven het toetsenbord. */
 export function drawSpeler(d) {
   const heel = heleWeek(d.id), s = heel?.spelers.find(x => x.gebruikersnaam === d.naam); if (!s) return openSheet(`<h3>${tk('speler.weg0')}</h3>`);
   const p = huidigePrijs(heel), wint = p?.gebruikersnaam === s.gebruikersnaam && p.stand !== 'gestuurd';
@@ -92,7 +94,7 @@ export function drawSpeler(d) {
   const weer = wint ? `<p class="small">${tk('speler.weerWinnaar', { naam: naamVan(s) })}</p>` : '';
   const terug = `<p class="small">${tk('speler.reden')} ${esc(s.uitgesloten)}</p>${mis}${knopTekst(d, tk('speler.terug'), 'qbTerugzetten', '')}${weer}`;
   openSheet(`<h3>${naamVan(s)}</h3>${s.weergavenaam ? `<p class="small">@${esc(s.gebruikersnaam)}</p>` : ''}
-    ${cijfers(s).map(([wat, waarde]) => regel({ wat, waarde })).join('')}${s.uitgesloten ? terug : uitsluitDeel(d, s, mis, wint)}`);
+    ${d.uit ? '' : cijfers(s).map(([wat, waarde]) => regel({ wat, waarde })).join('')}${s.uitgesloten ? terug : uitsluitDeel(d, s, mis, wint)}`); laatGroeien();
 }
 /** Venster 'qbNakijk': één vraag, na de quiz. desc: {id, nr, bezig, fout}. */
 export function drawNakijk(d) {
