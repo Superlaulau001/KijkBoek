@@ -80,7 +80,7 @@
 @supports not (text-wrap: balance) { .qzin { padding-inline: max(var(--qzijde), 50% - 6.25em); } .qzaalvak p { max-width: 14em; } }
 /* geen hoogte over (een kleine telefoon in Safari, met de adresbalk erbij): dan liever je punten en de knop dan de stoelen */
 @media (orientation: portrait) and (max-height: 480px) { .qzaalvak .qrij { display: none; } }
-.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: 40em; margin: 24px auto 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; }
+.qzaalvak .qreden { flex: 1; min-height: 0; overflow-y: auto; max-width: 40em; margin: 24px auto 0; color: var(--kleur-tekst); text-align: left; text-wrap: pretty; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }   /* hier mag je wel iets uit kopiëren */
 .qknoppen { flex: none; margin-top: 16px; } .qrij + .qknoppen { margin-top: 33px; }   /* de armleuningen steken onder de rij uit */
 .qspel .qknoppen .btn:not(.pri) { background: var(--kleur-vlak-2); }
 

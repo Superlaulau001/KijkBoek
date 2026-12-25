@@ -1,4 +1,5 @@
 // De filmquiz spelen terwijl de beheerder ingrijpt: afzeggen, verzetten, iemand uitsluiten of een vraag schrappen, op het moment dat iemand naar die vraag kijkt.
+// En als er iets anders tussenkomt: de klok van het toestel verspringt, of je gaat zelf weg.
 // Een telefoon in een echte browser, met echte tikken, tegen de echte database op deze Mac (echtebase.mjs: alle migraties, rechten en regels).
 // Wat er moet gebeuren: je leest wat er aan de hand is, je komt met één tik weg, en begint de quiz opnieuw, dan speel je gewoon weer mee.
 // node tools/rooktest/quizingreep.mjs <url van een dev-server> <map met pglite, zie tools/db-lokaal.mjs> [--alleen=verzet] [--foto=<map>]      Duurt driekwart minuut. Exit 1 als er iets niet klopt.
@@ -29,7 +30,9 @@ try {
     films_op = s.op - interval '12 hours', start_op = s.op, uitslag_op = s.op + interval '1 day', sluit_op = s.op + interval '2 days' from (select now() + $2 * interval '1 second' as op) s where q.id = $1`, [week.id, sec, open]);
   await zet(7200, true); for (const id of SPELERS) await base.roep(id, 'quiz_meedoen', { quiz: week.id, akkoord: true });
 
-  const o = await chrome.opstelling({ account: LAURA, een: true, films: true, base, vlaggen: VLAGGEN }), { A } = o; await klaarzetten(o, 'telefoon');
+  const o = await chrome.opstelling({ account: LAURA, een: true, films: true, base, vlaggen: VLAGGEN }), { A } = o;
+  // de klok van het toestel, die we kunnen verzetten. Van voor het laden: de app onthoudt welke klok hij gebruikt
+  await A.doe('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__verzet=0;{const echt=Date.now.bind(Date);Date.now=()=>echt()+__verzet}' }); await klaarzetten(o, 'telefoon');
   await A.ev(`const {FEEDBACK}=await import('/src/core/feedback/config.js'),{onAnim}=await import('/src/core/feedback/index.js');window.__voel={};
     for(const k of Object.keys(FEEDBACK).filter(k=>k.startsWith('quiz-'))){FEEDBACK[k]={...FEEDBACK[k],anim:'tel-'+k};onAnim('tel-'+k,()=>{__voel[k]=(__voel[k]||0)+1})}`);
   const wacht = async (wat, c, hooguit = 9e3) => { for (let i = 0; i < hooguit / 50; i++) { if (await A.ev(`return !!(${c})`)) return true; await sleep(50) } klopt(wat, 'kwam niet', true); return false };
@@ -79,6 +82,16 @@ try {
     async geschrapt() {
       await binnen(-7.5); await vraagEr(); await A.ev(`[...document.querySelectorAll('.qantw')].find(b=>b.querySelector('span').textContent==='2').click()`); await beheer('quiz_schrap', { nr: 1 }); await wacht('geschrapt: de laag zegt het', `document.querySelector('.qspel').dataset.doek==='geschrapt'`); await sleep(200);
       klopt('geschrapt: je telefoon doet niet alsof je het fout had', await A.ev(`return [__voel['quiz-gekozen'],__voel['quiz-goed']??0,__voel['quiz-fout']??0]`), [1, 0, 0]); await A.ev(`click('.qsluit')`); await sleep(200);
+    },
+    /** Het toestel zet zijn eigen klok een minuut terug, midden in een vraag, en daarna weer goed. */
+    async klok() {
+      const start = Date.now() + 1500; await binnen(1.5); await vraagEr(); await tik('.qantw:nth-child(2)');
+      for (const [wat, ms] of [['een minuut terug', -60e3], ['weer goed', 0]]) {
+        await A.ev(`__verzet=${ms}`); await sleep(1200);
+        const [d, cijfer, mijn] = await A.ev(`const e=document.querySelector('.qspel');return [e.dataset.deel,+e.querySelector('.qtel')?.textContent,e.querySelectorAll('.mijn').length]`), af = (start + 10e3 - Date.now()) / 1000 - cijfer;
+        klopt(`de klok van het toestel ${wat}: een tel later klopt alles weer`, [d, Math.abs(af + .5) < 1.2 || af, mijn], ['vraag', true, 1]);
+      }
+      await A.ev(`click('.qsluit')`); await sleep(200);
     },
     /** Niemand grijpt in, maar je gaat zelf weg: voordat het begint, en zonder te antwoorden. */
     async weg() {
