@@ -12,7 +12,7 @@ export const voorbeeld = false;
 export const MIN_TUSSEN = 1000, MAX_WACHT = 60_000;
 const LANG = 60 * 60_000;   // langer zetten we geen wekker: een browser kan niet verder tellen dan 24 dagen
 
-const leeg = van => ({ van, stand: null, fout: null, mis: 0, loopt: null, prijzen: new Map() });
+const leeg = van => ({ van, stand: null, fout: null, mis: 0, loopt: null, prijzen: new Map(), verstuurd: 0 });   // verstuurd: hoe vaak het invullen van een kaartje lukte
 let st = leeg(null), klok = maakServerklok(), wekker = 0, wekkerOp = Infinity, waar = () => null;
 const wie = () => onthoudenAccount()?.id || null;
 function geheugen() { if (st.van !== wie()) { st = leeg(wie()); stopWekker() } return st }
@@ -103,7 +103,8 @@ export const spelBron = q => ({ nu, vraag: nr => Q.haalVraag(q.id, nr), antwoord
 /** De prijs bij een gesprek met Fillem, uit het geheugen. → {stand: 'laden' | 'fout' | 'ok', prijs, fout} */
 export const prijs = gesprek => geheugen().prijzen.get(gesprek) || { stand: 'laden' };
 export async function laadPrijs(gesprek) {
-  const s = geheugen(), r = await Q.haalPrijs(gesprek); if (geheugen() !== s) return r;
+  const s = geheugen(), toen = s.verstuurd, r = await Q.haalPrijs(gesprek); if (geheugen() !== s) return r;
+  if (r.ok && s.verstuurd !== toen) return laadPrijs(gesprek);   // intussen verstuurde je het kaartje: dit antwoord kan van ervoor zijn, en dan leek het weer leeg
   if (r.ok) s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs }); else if (!s.prijzen.get(gesprek)?.prijs) s.prijzen.set(gesprek, { stand: 'fout', fout: r.fout });
   meld(); return r;
 }
@@ -111,7 +112,7 @@ export async function laadPrijs(gesprek) {
 export async function vulIn(gesprek, wat) {
   const s = geheugen(), p = prijs(gesprek).prijs; if (!p) return { fout: 'niet-gevonden' };
   const r = await Q.vulIn(p.id, wat); if (geheugen() !== s) return r;
-  if (r.ok) { s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs }); meld() } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) laadPrijs(gesprek);
+  if (r.ok) { s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs }); meld() } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) laadPrijs(gesprek);
   return r;
 }
 export const kaartje = pad => Q.haalKaartje(pad);

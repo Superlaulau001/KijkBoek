@@ -57,7 +57,7 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `goud-…` | zie `tokens.css` | de rand, de glans en de plooien van die stoel |
 | `gordijn` | zie `tokens.css` | alleen het gordijn van de filmquiz, in het rood van een dichte stoel |
 | `zegel-papier`, `zegel-inkt`, `zegel-inkt-zacht` | #E8ECF5, #0A0E18, #455270 | licht papier met donkere inkt: alleen de postzegels op Start en het bioscoopkaartje van de quiz |
-| `zegel-vlak`, `zegel-waas` | zie `tokens.css` | een poster die nog laadt, en de donkere laag achter een losse zegel |
+| `zegel-vlak`, `zegel-waas` | zie `tokens.css` | `vlak`: een poster die nog laadt, en bij het bioscoopkaartje ook een leeg vak, een knop die niet aanstaat, het achterste kaartje en een kaartje dat niet meer geldt; `waas`: de donkere laag achter een losse zegel |
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`. Tegels en banen (`--baan-…`) zijn gedempt en donker, met lichte tekst.
 
