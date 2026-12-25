@@ -226,7 +226,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       const w = van(quiz); if (!w.uitslag) mis('te-vroeg'); const p = huidige(w), stil = p && !eruit(w, p);
       if (p?.gestuurd_op) mis('te-laat'); if (stil && (p.ingevuld_op || nu() <= p.tot)) mis('te-vroeg'); if (w.verstuurd) mis('te-laat');
       const nieuw = (w.kaartjes && volgende(w)) || mis('niemand'); if (p) p.vervallen = true;
-      if (stil) zeg(p, 'We hebben niets van je gehoord. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
+      if (stil) zeg(p, 'Het invulkaartje is niet op tijd ingevuld. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
       geefPrijs(w, nieuw.d, nieuw.plek); return heel(w);
     },
     quiz_stuur({ prijs, tekst, beelden }) {

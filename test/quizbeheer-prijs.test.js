@@ -177,7 +177,7 @@ test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winna
   klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.');
   await druk('qbGeefDoor'); staat('Kim staat op plek 2 en krijgt meteen bericht.'); denk(); await druk('qbGeefDoor');
   p = s.huidige(w); assert.equal(p.wie, 'kim'); staat('Kim krijgt de kaartjes', 'Eerder: Sanne'); await tikOp('qbEerder', w.prijzen[1].id);
-  staat('We hebben niets van je gehoord.');
+  staat('Het invulkaartje is niet op tijd ingevuld.');
 });
 
 test('de winnaar was te laat, maar mag toch nog: meer tijd geven kan ook als de termijn om is', async () => {

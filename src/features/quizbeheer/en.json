@@ -36,7 +36,7 @@
   "af": {
     "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "Nobody will notice, because this week is not open yet. You can bring it back until {tot}." },
     "afzeggen": { "knop": "Call off the quiz", "zeker": "Tap again to call it off", "uitleg": "Players see in the app that the quiz was called off. No message is sent. You can bring it back until {tot}." },
-    "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that the quiz was called off. It can only still be played at a new time, and then everyone starts over." }
+    "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that this quiz doesn't count. It can only still be played at a new time, and then everyone starts over." }
   },
   "terug": { "door": "Let it go ahead after all", "verzet": "Pick a new time", "doorUitleg": "It can still go ahead until {tot}.", "verzetUitleg": "It should have started already. It can still go ahead at another time.", "vragenUitleg": "If all 15 questions are in before {tot}, it can still go ahead.", "nieuwUitleg": "If 15 new ones are in before {tot}, it can still go ahead. Players have already seen the old ones.", "botstUitleg": "It cannot go ahead now: {week} is in the way.",
     "tochNiet": "It can no longer go ahead: there are too few sign-ups.", "klaar": "The quiz is going ahead after all" },

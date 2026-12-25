@@ -205,8 +205,10 @@ begin
   end if;
   select * into ik from intern.quiz_deelnemers d where d.quiz_id = q.id and d.user_id = wie;
   mee := ik.user_id is not null and ik.uitgesloten_op is null;
-  -- twee keer iets te goed (gewonnen, en van een andere week doorgekregen): eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste
-  select * into prijs from intern.quiz_prijzen p where p.winnaar = wie order by case when intern.quiz_prijs_stand(p) = 'invullen' then p.tot end, p.created_at desc limit 1;
+  -- twee keer iets te goed (gewonnen, en van een andere week doorgekregen): eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
+  -- Is de dag van de film geweest, dan is het klaar, en staan de kaartjes alleen nog in het gesprek. Maar je ziet minstens een week dat ze verstuurd zijn.
+  select * into prijs from intern.quiz_prijzen p
+  where p.winnaar = wie and (p.gestuurd_op is null or p.dag >= intern.quiz_vandaag() or p.gestuurd_op > pg_catalog.now() - interval '7 days') order by case when intern.quiz_prijs_stand(p) = 'invullen' then p.tot end, p.created_at desc limit 1;
   return pg_catalog.jsonb_build_object(
     'nu', pg_catalog.now(), 'aan', aan, 'max', intern.groep_max(), 'minimum', intern.quiz_minimum(), 'films_nodig', intern.quiz_films_nodig(),
     'mij', pg_catalog.jsonb_build_object(
@@ -215,7 +217,9 @@ begin
       'akkoord', exists (select 1 from intern.quiz_akkoord k where k.user_id = wie and k.regels >= intern.quiz_regels()),
       'weer_vanaf', intern.quiz_weer_vanaf(wie)),
     'quiz', case when q.id is not null then intern.quiz_week_vorm(q) || pg_catalog.jsonb_build_object(
-      'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null), 'spelers', q.spelers, 'afgezegd', q.afgezegd_om,
+      'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null), 'spelers', q.spelers,
+      -- pas na het begin afgezegd: dan is er wel gespeeld, maar telt het niet mee
+      'afgezegd', case when q.afgezegd_om = 'zelf' and q.afgezegd_op >= q.start_op then 'ongeldig' else q.afgezegd_om end,
       'meedoen', mee, 'uitgesloten', ik.reden,
       'gesprek', (select l.gesprek_id from intern.gesprek_leden l where l.gesprek_id = q.gesprek_id and l.user_id = wie and pg_catalog.now() < q.sluit_op),
       'films', case when pg_catalog.now() >= q.films_op then pg_catalog.to_jsonb(q.films) end,

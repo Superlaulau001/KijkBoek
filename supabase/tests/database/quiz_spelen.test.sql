@@ -11,7 +11,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_spelen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(96);
+select plan(97);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('5be1e000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.qz(q int) returns uuid language sql immutable as $$ select ('5be1e000-0000-4000-9000-' || lpad(q::text, 12, '0'))::uuid $$;
@@ -457,7 +457,11 @@ reset role;
 update intern.quizzen set afgezegd_op = now(), afgezegd_om = 'zelf' where id = pg_temp.qz(5);
 set local role authenticated;
 select pg_temp.klok(5, 1, '16 hours');
-select is(pg_temp.week() - array['bezet', 'gesprek'], '{"spelers": null, "afgezegd": "zelf", "meedoen": true, "uitgesloten": null, "punten": null, "uitslag": null}', 'een afgezegde quiz krijgt geen uitslag');
+select is(pg_temp.week() - array['bezet', 'gesprek'], '{"spelers": null, "afgezegd": "ongeldig", "meedoen": true, "uitgesloten": null, "punten": null, "uitslag": null}', 'een afgezegde quiz krijgt geen uitslag. Was hij al gespeeld, dan hoor je dat hij niet meetelt');
+reset role;
+update intern.quizzen set afgezegd_op = start_op - interval '1 second' where id = pg_temp.qz(5);
+set local role authenticated;
+select is(pg_temp.week() ->> 'afgezegd', 'zelf', 'en zegt de beheerder hem vooraf af, dan gaat hij niet door');
 
 -- ---------- je eigen gegevens ----------
 select pg_temp.als(3);
