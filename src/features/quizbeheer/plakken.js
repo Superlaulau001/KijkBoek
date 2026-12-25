@@ -40,8 +40,9 @@ const CHAT = /^\[?\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4},? \d{1,2}[:.]\d\d(?:[:.]\d\d)?
 const PUNT = /^(?:>+|#+(?=\s|$)|[-*•·●○▪‣◦–—](?=\s))\s*/;
 /** Regels, zonder tekens die je niet ziet, en zonder wie het in een chat stuurde. Staan er vragen achter elkaar, dan elk op een eigen regel. */
 const regelsVan = tekst => String(tekst ?? '').replace(/\r\n?|[\u0085\u2028\u2029]/g, '\n').split('\n').flatMap(r => net(r).replace(CHAT, '').split(ACHTER_ELKAAR));
-/** Geen vet, cursief of code, en van een link de tekst en het adres. */
-const zonderOpmaak = r => r.replace(/：/g, ':').replace(/\*\*|__|`+/g, '').replace(/\*([^*\s][^*]*)\*/g, '$1').replace(/\[([^\]]+)\]\((\S+)\)/g, '$1 $2').trim();
+/** Geen vet, cursief of code (ook niet de regel '```text' erboven), en van een link de tekst en het adres. */
+const zonderOpmaak = r => r.replace(/^[>\s]*`{3,}[\w-]*$/, '').replace(/：/g, ':').replace(/\*\*|__|`+/g, '')
+  .replace(/\*([^*\s][^*]*)\*/g, '$1').replace(/\[([^\]]+)\]\((\S+)\)/g, '$1 $2').trim();
 /** Een regel zonder '- ', '> ' of '# ' ervoor. punt = er stond een opsommingsteken. */
 function kaal(regel) {
   let r = zonderOpmaak(regel), punt = false;

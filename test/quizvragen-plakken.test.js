@@ -68,7 +68,7 @@ test('wat een chat, mail of notitie met de tekst doet, maakt niet uit', () => {
     streepjes: TEKST.replace(/^(?=.)/gm, '- '), bolletjes: TEKST.replace(/^(?=.)/gm, '• '), 'ingesprongen bolletjes': TEKST.replace(/^(?=[A-DFBN].*:)/gm, '   * '),
     citaat: TEKST.replace(/^/gm, '> '), vet: TEKST.replace(vet, '**$1**'), 'hele regel vet': TEKST.replace(/^Vraag.*$/gm, '**$&**'),
     kopjes: TEKST.replace(/^Vraag/gm, '### Vraag'),
-    codeblok: '```\n' + TEKST + '\n```', scheidingslijnen: TEKST.replace('\n\n', '\n\n---\n\n'),
+    codeblok: '```\n' + TEKST + '\n```', codeblokMetNaam: '```text\n' + TEKST + '\n```', scheidingslijnen: TEKST.replace('\n\n', '\n\n---\n\n'),
     Windows: TEKST.replace(/\n/g, '\r\n'), 'oude Mac': TEKST.replace(/\n/g, '\r'),
     'andere regeleindes': TEKST.replace(/\n/g, '\u2028'), 'harde spaties': TEKST.replace(/ /g, '\u00A0'),
     'dubbele spaties': TEKST.replace(/ /g, '  '), tabs: TEKST.replace(/: /g, ':\t'),
