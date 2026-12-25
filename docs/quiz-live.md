@@ -144,7 +144,7 @@ Tot hier merkt niemand iets: zonder `quiz_zet_aan` komt er geen week.
 
 Eén hele gewone week, met vrienden, zonder prijs.
 
-1. Zet in het beheerscherm de quiz aan. Zet de eerste week op 'zonder kaartjes' voordat de groep opengaat.
+1. Zet in het beheerscherm 'Quiz aan' aan. Open dan de eerste week en zet daar 'Kaartjes' uit, voordat de groep opengaat.
 2. Er zijn minstens vijf mensen nodig, met elk 50 films. Jij telt niet mee.
 3. Zet de films en de vragen klaar en laat de week verder zijn gang gaan.
 
@@ -157,15 +157,19 @@ Het is gelukt als:
 
 ## 9. De eerste echte week
 
-Alleen nog 'zonder kaartjes' weer uit, en de lijst van [plan-quiz.md](plan-quiz.md#wat-jij-elke-week-doet). De app zegt steeds wat je moet doen, en je krijgt een mail als het nodig is.
+'Kaartjes' staat bij elke nieuwe week vanzelf weer aan. Daarna volg je de lijst van [plan-quiz.md](plan-quiz.md#wat-jij-elke-week-doet). De app zegt steeds wat je moet doen, en je krijgt een mail als het nodig is.
 
 ## Als er iets misgaat
 
+Dit doe je in de app: Instellingen → Filmquiz. Alleen het laatste vraag je aan Claude.
+
 | Wat | Wat je doet |
 | --- | --- |
-| Een vraag is fout | Beheerscherm → de week → schrappen. Kan tot donderdag 12:00. |
-| Iemand speelde vals | Beheerscherm → de week → uit de uitslag halen. Kan ook daarna nog. |
-| De server lag eruit op woensdag | Beheerscherm → de week → verzetten. De quiz begint dan opnieuw, met nieuwe vragen. |
-| Deze week toch niet | Beheerscherm → de week → afzeggen |
-| Een tijdje geen quiz | Beheerscherm → 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
+| Een vraag is fout | De week → de vraag → 'Vraag schrappen'. Kan tot donderdag 12:00. |
+| Iemand speelde vals | De week → de speler → 'Uitsluiten', met de reden erbij: die leest diegene ook. Kan ook na de uitslag nog. |
+| De server lag eruit op woensdag | De week → 'Verzetten'. Iedereen begint dan opnieuw. De app zegt hoeveel nieuwe vragen er nodig zijn. |
+| Deze week toch niet | De week → 'Deze week overslaan', of 'Quiz afzeggen' als er al mensen meedoen |
+| De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
+| De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
+| Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
 | De quiz maakt de app stuk | Vlag `quiz` op afstand uit. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. |
