@@ -12,7 +12,8 @@ export const voorbeeld = false;
 export const MIN_TUSSEN = 1000, MAX_WACHT = 60_000;
 const LANG = 60 * 60_000;   // langer zetten we geen wekker: een browser kan niet verder tellen dan 24 dagen
 
-const leeg = van => ({ van, stand: null, fout: null, mis: 0, loopt: null, prijzen: new Map(), verstuurd: 0 });   // verstuurd: hoe vaak het invullen van een kaartje lukte
+// lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. verstuurd: hoe vaak het invullen van een kaartje lukte
+const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, prijzen: new Map(), verstuurd: 0 });
 let st = leeg(null), klok = maakServerklok(), wekker = 0, wekkerOp = Infinity, waar = () => null;
 const wie = () => onthoudenAccount()?.id || null;
 function geheugen() { if (st.van !== wie()) { st = leeg(wie()); stopWekker() } return st }
@@ -42,7 +43,7 @@ export function stand() {
 
 function neemStand(s, r, van) {
   if (r.stand.nu) klok.meet(r.stand.nu, van);
-  s.stand = r.stand; s.fout = null; s.mis = 0;
+  s.stand = r.stand; s.fout = null; s.mis = 0; s.lot = Math.random();
 }
 /** Nu ophalen. Loopt er al een, dan wacht je daarop. → de foutsoort, of null */
 export function ververs() {
@@ -60,14 +61,17 @@ function plan() {
   if (!plek) return stopWekker();
   if (s.loopt) return;
   if (s.fout) return zetWekker(ververs, Math.min(MAX_WACHT, MIN_TUSSEN * 2 ** s.mis) * (0.75 + Math.random() / 2));
-  const over = s.stand && totKijk(s.stand, nu(), plek);
+  const over = s.stand && totKijk(s.stand, nu(), plek, () => s.lot);   // steeds hetzelfde lot: anders schoof het moment bij elke keer tekenen naar voren
   if (over != null) zetWekker(over > LANG ? plan : ververs, Math.min(LANG, Math.max(MIN_TUSSEN, over)));
 }
-/** Iemand kijkt: ophalen als wat we hebben oud is, en daarna bijhouden. Mag bij elke keer tekenen. opnieuw: hoe dan ook ophalen. */
-export function kijk({ opnieuw = false } = {}) {
+/** Iemand kijkt: ophalen als wat we hebben oud is, en daarna bijhouden. Mag bij elke keer tekenen. opnieuw: hoe dan ook ophalen. zelf: niet jij opende iets, maar
+ *  de klok tekende opnieuw, op dezelfde tel als bij iedereen die kijkt. Dan haalt alleen de wekker op, en die spreidt het (ritme.js). */
+export function kijk({ opnieuw = false, zelf = false } = {}) {
   const s = geheugen(); if (!s.van || s.loopt) return;
-  if (opnieuw || (!s.fout && isOud(s.stand, nu()))) ververs(); else plan();
+  if (opnieuw || (!s.fout && (zelf ? !s.stand : isOud(s.stand, nu())))) ververs(); else plan();
 }
+/** Vast ophalen terwijl er nog niemand naar de quiz kijkt: dan staat de kaart er al als je op Groepen tikt (leven.js). Alleen de eerste keer. */
+export function alvast() { const s = geheugen(); if (s.van && !s.stand && !s.fout) ververs() }
 /** Het internet is terug, of je bent terug in de app. */
 export const terug = () => kijk({ opnieuw: true });
 
