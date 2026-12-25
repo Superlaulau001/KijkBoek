@@ -4,7 +4,7 @@
 import { $, focusKnop } from '../../core/dom.js';
 import { bovenlaag } from '../../core/sheets.js';
 import { genavigeerd, registerLaag } from '../../core/router.js';
-import { isVerborgen, opOnline, opVerborgen, opZichtbaar } from '../../core/levensloop.js';
+import { isVerborgen, isVoorgrond, opOnline, opVerborgen, opZichtbaar } from '../../core/levensloop.js';
 import { blijfWakker, magSlapen } from '../../core/wakker.js';
 import { feedback } from '../../core/feedback/index.js';
 import { lang, t } from '../../core/i18n/index.js';
@@ -21,7 +21,7 @@ import { hussel, husselAlles, maakLokaal } from './lokaal.js';
 import { maakSpel } from './spel.js';
 import { bron, opWijziging } from './bron.js';
 import { kijkMee, zetInZaal } from './leven.js';
-import { weekVan } from './logic.js';
+import { puntenKomen, weekVan } from './logic.js';
 import { pasLetters, schil, werkBij, zetGordijn, zetPunten, zetTijd } from './spel-screen.js';
 import { gordijnBij } from './spel-stand.js';
 
@@ -85,13 +85,19 @@ function voel(s) {
 const maaktNietUit = s => los.oefenen || !!s.stop || s.deel !== 'vraag' || !s.vraag || !!s.keuze || s.weg;
 /** De tijd is om terwijl 'Ga je nu weg …' er nog staat: dat vlak kan weg, zodra er geen vinger meer op ligt. */
 const ruimOp = () => { if (los?.sluitVraag && maaktNietUit(los.spel.s)) zetVlak(false) };
+/** De app staat nog in beeld, maar je bent in een ander venster bezig: dan halen we geen vraag op. De iOS-app heeft geen andere vensters. */
+const elders = () => !isNative() && isVerborgen() && isVoorgrond();
 function teken() {
   if (!los) return;
   const { el, spel, oefenen, quiz } = los, s = spel.s, opAntwoord = el.querySelector('.qspeelvak').contains(document.activeElement);
   if (los.sluitVraag && maaktNietUit(s)) zodraLos(ruimOp);
   // het beeld van de film kiezen we één keer, als de uitkomst er is: komt het later binnen, dan wisselt het deze vraag niet meer
   if (!s.uitkomst) los.beeld = null; else los.beeld ??= beeldVoorDoek(s.uitkomst.filmId);
-  los.doek = werkBij(el, s, { quiz, oefenen, week: oefenen ? null : weekVan(bron().stand(), bron().nu()), nu: bron().nu(), blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'), beeld: los.beeld || '', sluitVraag: los.sluitVraag });
+  const st = bron().stand(), nu = bron().nu();
+  los.doek = werkBij(el, s, {
+    quiz, oefenen, week: oefenen ? null : weekVan(st, nu), komt: !oefenen && puntenKomen(st, quiz), nu, blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'),
+    elders: elders(), beeld: los.beeld || '', sluitVraag: los.sluitVraag
+  });
   if (opAntwoord && el.dataset.vak === 'zaal') el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
   telOp(s); tel(); voel(s);
   if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand(s.stop === 'uitgesloten') }   // dan wil je meteen weten waarom
@@ -184,15 +190,18 @@ function bijStand() {
 }
 
 zetInZaal(() => !!los && !los.oefenen); opWijziging(bijStand); onMetaChange(vulBeelden);
-opVerborgen(() => los?.spel.verborgen()); opOnline(() => los?.spel.kijk());
+opVerborgen(() => { los?.spel.verborgen(); setTimeout(teken) });   // zo meteen: dan weten we ook of het een ander venster is, of een ander tabblad (elders)
+opOnline(() => los?.spel.kijk());
 // Een iPhone zet de beweging stil zolang de app verborgen is: het gordijn meteen weer goed zetten.
-opZichtbaar(() => { if (los) { los.gordijn = null; los.spel.kijk(); tel() } });
+opZichtbaar(() => { if (los) { los.gordijn = null; los.spel.kijk(); teken() } });
 registerLaag('quizspel', { open: () => !!los, sluit: () => vraagSluiten() });   // de terugknop van de browser doet hetzelfde als het kruisje
 addEventListener('resize', () => { if (los) pasLetters(los.el) });   // een tablet die je draait, of een venster dat je kleiner maakt
 // Vanaf 700 pixels breed hoort er een grotere maat van de filmbeelden bij (beelden.js): dan halen we ze opnieuw.
 opGroot(() => { if (los) { los.films.clear(); los.el.querySelector('.qbeelden').replaceChildren(); vulBeelden() } });
-// Op een laptop antwoord je met de toetsen 1 tot en met 4. Escape hoort bij de bovenste laag: niet ook het venster eronder sluiten (core/sheets.js).
+// Op een laptop antwoord je met de toetsen 1 tot en met 4. Escape hoort bij de bovenste laag: niet ook het venster eronder sluiten (core/sheets.js). Houd je Enter
+// ingedrukt, dan tikt de browser steeds opnieuw: zonder deze regel was dat ook je antwoord op de volgende vraag.
 document.addEventListener('keydown', e => {
   if (!los || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Enter' && e.repeat && e.target.closest?.('.qantw')) return e.preventDefault();
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (los.sluitVraag) blijf(); else vraagSluiten() } else if (/^[1-4]$/.test(e.key) && !e.repeat) { e.preventDefault(); geef(+e.key) }
 }, true);

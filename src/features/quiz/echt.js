@@ -5,7 +5,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { zodraLos } from '../../core/vinger.js';
 import { store } from '../../core/store/index.js';
 import * as Q from '../../core/gedeeld/quiz.js';
-import { REGELS } from './klok.js';
+import { REGELS, TIJD, beginVan } from './klok.js';
 import { isOud, totKijk } from './ritme.js';
 
 export const voorbeeld = false;
@@ -101,8 +101,24 @@ export const doeMee = (quiz, akkoord) => doe(async () => {
 });
 export const meldAf = quiz => doe(() => Q.meldAf(quiz));
 
-/** Waar het spelen mee werkt (spel.js), voor deze quiz. */
-export const spelBron = q => ({ nu, vraag: nr => Q.haalVraag(q.id, nr), antwoord: (nr, wat) => Q.stuurAntwoord(q.id, nr, wat), uitkomst: nr => Q.haalUitkomst(q.id, nr) });
+/**
+ * Waar het spelen mee werkt (spel.js), voor deze quiz en dit account: log je uit, of logt er iemand anders in, dan gaat er niets meer weg. Bij elke vraag zegt de
+ * server hoeveel tijd je nog hebt, en daarmee meten we de klok opnieuw: was de meting bij het binnenkomen traag, dan loopt hij niet de hele quiz achter. Dat gaat
+ * met de tijden van nu, niet met die van q: de quiz kan intussen verzet zijn.
+ */
+export function spelBron(q) {
+  const van = wie(), mits = fn => async (...wat) => (wie() === van ? fn(...wat) : { fout: 'ander-account' });
+  const beginNu = nr => { const w = geheugen().stand?.quiz; return w?.id === q.id ? beginVan(w, nr) : null };
+  return {
+    nu,
+    vraag: mits(async nr => {
+      const op = Date.now(), begin = beginNu(nr), r = await Q.haalVraag(q.id, nr);
+      if (r.ok && begin && beginNu(nr) === begin) klok.meet(begin + TIJD - r.overMs, op);
+      return r;
+    }),
+    antwoord: mits((nr, wat) => Q.stuurAntwoord(q.id, nr, wat)), uitkomst: mits(nr => Q.haalUitkomst(q.id, nr))
+  };
+}
 
 // ---------- de kaartjes ----------
 /** De prijs bij een gesprek met Fillem, uit het geheugen. → {stand: 'laden' | 'fout' | 'ok', prijs, fout} */

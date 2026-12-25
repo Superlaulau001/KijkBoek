@@ -1,10 +1,10 @@
 // Het spelscherm van de filmquiz nagemeten in een echte browser, op acht maten: van een iPhone SE met vergrote weergave tot een laptop.
 //   1. Er verspringt niets, en alles past: elke stand (quizstanden.mjs) met gewone en grote letters, in het Nederlands en het Engels, met de langste teksten.
-//      En elke stand heeft voor VoiceOver precies één kop.
+//      En elke stand heeft voor VoiceOver precies één kop (en geen zolang de vraag er nog niet is).
 //   2. Het gordijn en het cijfer lopen gelijk met de klok: tijdens echt spelen (de oefenvragen), na drie seconden weg, na een toestel dat bleef hangen, als je
 //      later binnenkomt, en met 'Verminder beweging'.
 //   3. Wat je aanraakt: het kruisje en de terugknop van de browser ('Blijf' en 'Toch weg' kunnen nooit per ongeluk een antwoord zijn, en andersom), echte vingers
-//      op de antwoorden, en je telefoon draaien.
+//      op de antwoorden, en je telefoon draaien. Op een laptop: Enter ingedrukt houden, en in een ander venster bezig zijn als de vraag begint.
 // node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd|vingers,terugknop,…]      Duurt een halve minuut. Exit 1 als er iets niet klopt.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { MATEN } from './breed-schermen.mjs';
@@ -32,7 +32,7 @@ for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
   zelfde(naam,'het doek',plek(doek));zelfde(naam,'het kruisje',plek(el.querySelector('.qsluit')));
   el.scrollTop=el.scrollLeft=40;if(el.scrollTop||el.scrollLeft)zeg(naam,'de laag rolt');
   const koppen=[...el.querySelectorAll('h1,h2,h3')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.textContent.trim());
-  if(koppen.length!==(naam==='ophalen'?0:1)||koppen.includes(''))zeg(naam,'niet precies één kop: '+JSON.stringify(koppen));
+  if(koppen.length!==(Q.STANDEN[naam].s.vraag===null?0:1)||koppen.includes(''))zeg(naam,'niet precies één kop: '+JSON.stringify(koppen));
   for(const e of el.querySelectorAll('.qtel,.qzin,.qstraks,.qhapert,.qscore,.qgeoefend,.qervoor p,.qstreep')){const r=e.matches('.qstreep')?e.getBoundingClientRect():letters(e);
     if(r.width&&!binnen(r,d))zeg(naam,e.className+' past niet op het doek ('+[r.left-d.left,r.top-d.top,d.right-r.right,d.bottom-r.bottom].map(Math.round)+')')}
   if(el.dataset.doek==='film'||el.dataset.doek==='zwart')for(const e of el.querySelectorAll('.qerbij,.qwas'))if(!binnen(letters(e),d))zeg(naam,e.className+' past niet op het doek');
@@ -184,6 +184,22 @@ const PROEVEN = [
     await vers(4000); await vraagEr(); await neer(4); await sleep(700); await telt('hij ligt er nog', 0); await los(4); await telt('lang drukken', 4);
     await vers(12000); await vraagEr(); await neer(3); await A.ev(`await tot(()=>__q.nu().nr===2,9000)`); await vraagEr(); await los(3); await telt('hij lag er al', 0); await neer(3); await los(3); await telt('daarna een gewone tik', 3);
     return A.ev(`const q=__q,{fout}=q;${UIT}`);
+  }],
+  // in een ander venster bezig als de vraag begint: hij komt niet, en er staat waarom (VoiceOver zegt het één keer). Terug, en de zin is meteen weg. Stond de vraag
+  // er al, dan telt hij niet meer, en staat dat er. Bij een ander tabblad staat er niets: dat zie je toch niet
+  ...['tablet', 'laptop'].map(maat => ['een ander venster', maat, A => A.ev(`${KLOK}const eis=(ja,wat)=>q.eis('een ander venster',ja,wat),zin=()=>q.el.querySelector('.qhapert').textContent,vraag=()=>q.el.querySelector('.qvraag').textContent,hoort=(await import('/src/core/i18n/index.js')).t('quiz.spel.elders');
+    const ander=ja=>{document.hasFocus=()=>!ja;dispatchEvent(new Event(ja?'blur':'focus'))};
+    q.open(2000);q.weg();await q.tot(700);eis(!vraag()&&!zin(),'in een ander tabblad staat er: '+vraag()+zin());q.terug();await q.vraagEr();S.sluitSpel();
+    q.open(1300);const zegt=[],vo=q.el.querySelector(':scope>.vo');new MutationObserver(()=>zegt.push(vo.textContent)).observe(vo,{childList:true,characterData:true,subtree:true});
+    ander(true);await q.tot(2500);eis(!vraag()&&zin()===hoort,'er staat niet waarom je de vraag niet ziet: '+vraag()+' '+zin());eis(zegt.join('|')===hoort,'VoiceOver zegt: '+zegt.join(' | '));
+    ander(false);eis(!zin(),'je bent terug, en de zin staat er nog');await q.vraagEr();eis(!zin(),'de vraag is er, en de zin ook nog');
+    ander(true);await w(1400);eis(!zin()&&q.el.dataset.doek==='weg','de vraag stond er al, en er staat: '+q.el.dataset.doek+' '+zin());ander(false);${UIT}`)]),
+  // Enter ingedrukt houden tot in de volgende vraag, met de focus nog op je vorige antwoord: dat is geen antwoord. Loslaten en nog eens Enter wel
+  ['Enter', 'laptop', async A => {
+    const toets = (type, autoRepeat = false) => A.doe('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, autoRepeat, ...(type === 'keyDown' ? { text: '\r' } : {}) }), mijn = () => A.ev('return __q.mijn()');
+    await A.ev(`${KLOK}q.open(3000+13500);q.knoppen[1].focus()`); await toets('keyDown'); let klaar = false; const er = A.ev(`await tot(()=>__q.nu().nr===2);await __q.vraagEr();await w(700)`).finally(() => { klaar = true }); while (!klaar) { await sleep(60); await toets('keyDown', true) }
+    await er; const vast = await mijn(); await toets('keyUp'); await toets('keyDown'); await toets('keyUp'); const gewoon = await mijn();
+    return A.ev(`const q=__q,{fout}=q;q.eis('Enter',!${vast},'ingedrukt houden koos antwoord ${vast}');q.eis('Enter',${gewoon}===2,'gewoon Enter koos antwoord ${gewoon}');${UIT}`);
   }],
   // het beeld van de film staat onzichtbaar klaar als de tijd om is, ook als je intussen je telefoon draait: dan hoort er een groter beeld bij
   ['het beeld', 'telefoon', async A => {

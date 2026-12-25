@@ -6,8 +6,14 @@ import { MARGE, TIJD, aantalVan, beginVan, eindVan, momentVan } from './klok.js'
 
 /** Zo vaak kijken we, en zo lang wachten we na een mislukt verzoek (ms). */
 export const TIK = 100, NOG_EENS = 500;
-/** Kwam er na zoveel ms nog niets terug, dan gaat hetzelfde verzoek er nog eens achteraan: bij slecht bereik komt het eerste soms nooit aan. Wat het eerst terug is, telt. */
-export const TRAAG = 1500;
+/** Bij slecht bereik komt een verzoek soms nooit aan, en soms heel laat. Is er na TRAAG ms nog niets terug, dan gaat hetzelfde verzoek er nog eens achteraan, en daarna
+ *  om de ERNA ms nog een, tot er MEEST onderweg zijn. Het eerste goede antwoord telt, hoe lang het ook onderweg was. */
+export const TRAAG = 1500, ERNA = 2500, MEEST = 4;
+/** Lieten de laatste twee antwoorden allebei lang op zich wachten, dan heeft de server het druk of is de lijn traag, en maakt een extra verzoek het alleen drukker. Dan
+ *  wacht het tweede anderhalf keer zo lang als de snelste van die twee, en hooguit GEDULD ms. Zo blijft een server die het net aankan overeind. */
+const GEDULD = 6000;
+/** Staat de vraag er na HAPERT ms nog niet, dan zeggen we dat het internet hapert. Duurt een vraag of een uitkomst nog maar EINDE ms, dan gaat er geen verzoek meer bij. */
+const HAPERT = 4500, EINDE = 1000;
 /** Zo lang (ms) mag het duren voordat iedereen de uitkomst ophaalt: niet allemaal op dezelfde tel. */
 export const SPREIDING = 1000;
 const NETWERK = new Set(['offline', 'server', 'onbekend']);   // nog eens proberen helpt
@@ -18,11 +24,6 @@ const ANDERS = 6, HOOGUIT = 5000;
 const KLAAR = new Set(['uitgesloten', 'afgezegd', 'niet-gevonden']);   // je speelt niet (meer) mee
 
 const wacht = ms => new Promise(r => setTimeout(r, ms));
-async function dubbel(fn) {
-  const een = fn(), snel = await Promise.race([een, wacht(TRAAG)]); if (snel) return snel;
-  const twee = fn(), goed = p => p.then(r => (r.ok ? r : Promise.reject(r)));
-  return Promise.any([goed(een), goed(twee)]).catch(() => twee);
-}
 
 const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false };
 
@@ -35,21 +36,38 @@ const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: fal
  */
 export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtbaar = () => true, toeval = Math.random }) {
   const s = { deel: 'voor', nr: 1, aantal: aantalVan(quiz), totaal: 0, aantalGoed: 0, stop: null, ...LEEG };
-  let klok = 0, loopt = false, bezig = '', straks = 0, uitkomstOp = 0, getoond = 0, mis = 0, ronde = 0;   // getoond: sinds dan staat de vraag er. mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet is
+  // bezig: welke haal() er loopt, of 0, en sinds wanneer. getoond: sinds dan staat de vraag er. mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet
+  // is. duurde: hoe lang (ms) de laatste twee antwoorden onderweg waren
+  let klok = 0, loopt = false, beurt = 0, bezig = 0, sinds = 0, straks = 0, uitkomstOp = 0, getoond = 0, mis = 0, ronde = 0, duurde = [0, 0];
 
-  const nogBij = (nr, deel, r) => loopt && s.nr === nr && s.deel === deel && ronde === r;
+  const hapert = () => { if (!s.storing) { s.storing = true; bij(s) } };
+  /** Een verzoek, met er steeds een achteraan zolang er niets terugkomt en het nog zin() heeft. → het eerste goede antwoord, of de fout als er niets meer onderweg is */
+  const houVol = (fn, zin) => new Promise(klaar => {
+    let onderweg = 0, wekker = 0, af = false;
+    const nogEen = ms => { clearTimeout(wekker); wekker = setTimeout(() => { if (onderweg < MEEST && zin()) stuur() }, ms) };
+    async function stuur() {
+      const van = Date.now(); nogEen(onderweg++ ? ERNA : Math.min(GEDULD, Math.max(TRAAG, 1.5 * Math.min(...duurde))));
+      const r = await fn(), netwerk = NETWERK.has(r.fout); onderweg--;
+      if (!netwerk) duurde = [duurde[1], Date.now() - van];   // ook als dit antwoord te laat komt: zo weten we hoe druk het is
+      if (af) return;
+      if (r.ok || !onderweg || KLAAR.has(r.fout)) { af = true; clearTimeout(wekker); return klaar(r) }
+      if (netwerk || r.fout === 'te-vroeg') nogEen(NOG_EENS); else clearTimeout(wekker);   // de server zei nee: alleen nog afwachten wat er al onderweg is
+    }
+    stuur();
+  });
 
-  /** soort: 'vraag' of 'uitkomst', ook de plek in s. Eén verzoek tegelijk per soort en vraag. Lukt het niet, dan straks nog eens; de klok bepaalt wanneer het geen zin meer heeft. */
-  async function haal(soort, nr, deel, opnemen) {
-    if (bezig === soort + nr) return;
-    const dit = ronde; bezig = soort + nr;
-    const r = await dubbel(() => bron[soort](nr));
-    if (dit !== ronde) return;
-    if (bezig === soort + nr) bezig = '';
-    if (!nogBij(nr, deel, dit) || s[soort]) return;   // of een later verzoek was er eerder
+  /** soort: 'vraag' of 'uitkomst': het verzoek, het deel van de quiz en de plek in s. Lukt het niet, dan straks nog eens; de klok bepaalt wanneer het geen zin meer heeft. */
+  async function haal(soort, nr, opnemen) {
+    if (bezig) return;
+    const dit = ronde, ik = bezig = ++beurt; sinds = bron.nu();
+    const nodig = () => loopt && s.nr === nr && s.deel === soort && ronde === dit && !s[soort] && (soort !== 'vraag' || zichtbaar());
+    const r = await houVol(() => bron[soort](nr), () => bezig === ik && nodig() && momentVan(quiz, bron.nu()).over > EINDE), nieuwste = bezig === ik;
+    if (nieuwste) bezig = 0;
+    if (!nodig()) return;   // te laat, een later verzoek was er eerder, of je ging intussen weg: dan komt de vraag als je terug bent
     if (r.ok) { s.storing = false; mis = 0; opnemen(r); return bij(s) }
     if (KLAAR.has(r.fout)) return stopOm(r.fout);
-    if (NETWERK.has(r.fout)) { straks = bron.nu() + NOG_EENS; if (!s.storing) { s.storing = true; bij(s) } return }
+    if (!nieuwste) return;   // er loopt alweer een nieuwe (kijk)
+    if (NETWERK.has(r.fout)) { straks = bron.nu() + NOG_EENS; return hapert() }
     if (++mis === ANDERS) anders();
     straks = bron.nu() + (mis < ANDERS ? TIK : Math.min(HOOGUIT, TIK * 2 ** (mis - ANDERS + 2)));   // eerst snel: vaak liep de klok alleen iets voor
   }
@@ -59,7 +77,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   };
   const telling = r => Object.assign(s, { totaal: r.totaal, aantalGoed: r.aantalGoed });
   const neemUitkomst = r => {
-    telling(r);
+    telling(r); if (s.keuze && !r.keuze && !r.weg) s.mislukt ??= 'te-laat';   // de server heeft niets, en nu komt het ook niet meer aan
     Object.assign(s, { vraag: r.vraag, antwoorden: r.antwoorden, keuze: r.keuze, weg: r.weg || (s.weg && !r.keuze), uitkomst: { goed: r.goed, punten: r.punten, geschrapt: r.geschrapt, filmId: r.filmId ?? null } });
   };
 
@@ -69,26 +87,31 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     if (m.nr !== s.nr || m.deel !== s.deel) {
       if (m.nr !== s.nr) { Object.assign(s, LEEG); straks = 0 }
       if (m.deel === 'uitkomst') { uitkomstOp = beginVan(quiz, m.nr) + TIJD + MARGE + toeval() * SPREIDING; straks = 0 }
-      s.deel = m.deel; s.nr = m.nr; bij(s);
+      s.deel = m.deel; s.nr = m.nr; bezig = 0; bij(s);
     }
     if (m.deel === 'na') { loopt = false; return }
+    if (m.deel === 'vraag' && !s.vraag && bezig && nu - sinds > HAPERT) hapert();
     if (nu >= straks) {
-      if (m.deel === 'vraag' && !s.vraag && zichtbaar()) haal('vraag', m.nr, 'vraag', neemVraag);
-      else if (m.deel === 'uitkomst' && !s.uitkomst && nu >= uitkomstOp) haal('uitkomst', m.nr, 'uitkomst', neemUitkomst);
+      if (m.deel === 'vraag' && !s.vraag && zichtbaar()) haal('vraag', m.nr, neemVraag);
+      else if (m.deel === 'uitkomst' && !s.uitkomst && nu >= uitkomstOp) haal('uitkomst', m.nr, neemUitkomst);
     }
     clearTimeout(klok); klok = setTimeout(tik, Math.min(TIK, m.over + 1));   // precies op het moment dat er iets verandert
   }
 
-  /** Opsturen tot het lukt, of tot het geen zin meer heeft. Wat de server teruggeeft telt: misschien was een ander toestel eerder. */
+  /** Opsturen tot het lukt, of tot het geen zin meer heeft. Sluit je het spel intussen, dan gaat dat stil door: je koos op tijd, dus het telt. Wat de server teruggeeft
+   *  telt: misschien was een ander toestel eerder. */
   async function verstuur(nr, wat) {
-    const tot = beginVan(quiz, nr) + TIJD + MARGE - TIK, dit = ronde;
+    const tot = beginVan(quiz, nr) + TIJD + MARGE - TIK, dit = ronde, mag = () => dit === ronde && !s.stop;
     for (;;) {
-      const r = await dubbel(() => bron.antwoord(nr, wat));
-      if (!loopt || s.nr !== nr || dit !== ronde) return;
-      if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
-      if (KLAAR.has(r.fout)) return stopOm(r.fout);
-      if (!NETWERK.has(r.fout) || bron.nu() + NOG_EENS >= tot) { if (wat.keuze) s.mislukt = r.fout; return bij(s) }
-      await wacht(NOG_EENS);
+      const r = await houVol(() => bron.antwoord(nr, wat), () => mag() && bron.nu() < tot), nogEens = NETWERK.has(r.fout) && bron.nu() + NOG_EENS < tot;
+      if (!mag()) return;
+      if (loopt && s.nr === nr) {
+        if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
+        if (KLAAR.has(r.fout)) return stopOm(r.fout);
+        if (!nogEens) { if (wat.keuze) s.mislukt = r.fout; return bij(s) }
+      }
+      if (!nogEens) return;
+      await wacht(NOG_EENS); if (!mag()) return;
     }
   }
   const kanNog = () => { const m = momentVan(quiz, bron.nu()); return loopt && s.deel === 'vraag' && m.deel === 'vraag' && m.nr === s.nr && !!s.vraag && s.keuze == null && !s.weg };
@@ -113,7 +136,7 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     kijk(nieuw) {
       if (nieuw && nieuw.startOp !== quiz.startOp) { ronde++; mis = 0; Object.assign(s, LEEG, { deel: 'voor', nr: 1, totaal: 0, aantalGoed: 0 }); if (loopt) bij(s) }
       if (nieuw) quiz = nieuw;
-      if (loopt) { clearTimeout(klok); bezig = ''; straks = 0; tik() }
+      if (loopt) { clearTimeout(klok); bezig = straks = 0; tik() }
     },
     /** ms tot de volgende vraag begint, of tot de start. */
     totVolgende: () => { const nu = bron.nu(); return nu < quiz.startOp ? quiz.startOp - nu : Math.max(0, Math.min(beginVan(quiz, s.nr + 1), eindVan(quiz)) - nu) },

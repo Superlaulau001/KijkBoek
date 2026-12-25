@@ -36,10 +36,12 @@ export function waaromNiet(stand, q, gezien) {
   return q.bezet >= stand.max ? 'vol' : null;
 }
 
-/** De quiz waar je aan meedeed is voorbij, maar de server zei nog niet hoe het ging: 'punten' of 'uitslag'. s.nu = van wanneer de stand is: is die van vóór het
- *  einde, dan weten we alleen dat we het nog niet weten. Pas een stand van erna zonder punten betekent dat je er niet was. */
+/** De server moet je punten nog tellen. s.nu = van wanneer de stand is: is die van vóór het einde, dan weten we alleen dat we het nog niet weten. Pas een stand van
+ *  erna zonder punten betekent dat je er niet was. */
+export const puntenKomen = (s, q) => !q.punten && s.nu < eindVan(q);
+/** De quiz waar je aan meedeed is voorbij, maar de server zei nog niet hoe het ging: 'punten' of 'uitslag'. */
 function watKomt(s, q, nu) {
-  if (!q.punten && s.nu < eindVan(q)) return 'punten';
+  if (puntenKomen(s, q)) return 'punten';
   return nu >= q.uitslagOp && !q.uitslag ? 'uitslag' : null;
 }
 
