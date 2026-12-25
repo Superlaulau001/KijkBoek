@@ -1,6 +1,6 @@
 // De knoppen van één week: het genre, verzetten, afzeggen of toch laten doorgaan, en na de quiz een vraag schrappen en iemand uitsluiten.
-import { $ } from '../../core/dom.js';
-import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
+import { $, vergeetHtml } from '../../core/dom.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
 import { back, keepTop, show, topS } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { schrap, sluitUit, verzet, zegAf, zetWeek } from '../../core/gedeeld/quizbeheer.js';
@@ -8,8 +8,9 @@ import { heleWeek, laadWeek, nu, weekVan, weken } from './logic.js';
 import { keurStart, tijdenBij } from './taken.js';
 import { inNederland, plusDagen, tijdstip } from './tijd.js';
 import { tk } from './woorden.js';
+import { alsnog } from './vragen.js';
 import { tijdUit } from './week-screen.js';
-import { doe, herteken, isTop, wek } from './doen.js';
+import { doe, herteken, isTop, teken, weetZeker, wek } from './doen.js';
 
 /** Een venster over één week openen, en die week (opnieuw) ophalen. */
 export function openWeek(k, id, meer = {}) { show({ k, id, ...meer }); return laadWeek(id).then(() => { herteken(); wek() }) }
@@ -17,9 +18,7 @@ const id2 = waarde => { const i = waarde.indexOf('/'); return [waarde.slice(0, i
 
 registerActions({
   qbAf() {
-    const d = topS(); if (!isTop('quizWeek') || d.bezig) return;
-    if (!zeker(d, 'zekerAf')) return keepTop();
-    doe(d, 'zekerAf', () => zegAf(d.id));
+    const d = topS(); if (isTop('quizWeek') && !d.bezig && weetZeker(d, 'zekerAf')) doe(d, 'zekerAf', () => zegAf(d.id));
   },
   qbDoor() { const d = topS(); if (isTop('quizWeek')) doe(d, 'door', () => zegAf(d.id, false), tk('terug.klaar')) },
   qbVerzet() {
@@ -27,11 +26,11 @@ registerActions({
     const startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: nu(), weken: alle }), weer = !!q.afgezegd;
     if (mis === 'zelfde' && !weer) return back();
     if (mis && mis !== 'zelfde') return feedback('fout');   // waarom niet staat er al
-    if (!zeker(d, 'zekerTijd', startOp)) return keepTop();
-    // een afgezegde week gaat daarna meteen weer door
-    doe(d, 'zekerTijd', async () => {
+    if (!weetZeker(d, 'zekerTijd', startOp)) return undefined;
+    // een afgezegde week gaat daarna meteen weer door, en vragen die nog op dit toestel wachtten kunnen er nu heen
+    return doe(d, 'zekerTijd', async () => {
       const r = mis ? { ok: true } : await verzet(d.id, tijdenBij(q, startOp, alle)); return r.ok && weer ? zegAf(d.id, false) : r;
-    }, () => back());
+    }, () => { alsnog(d.id); if (topS() === d) back() });   // was je zelf al terug, dan sluit er niets meer
   },
   qbSchrap() {
     const d = topS(), v = isTop('qbNakijk') && heleWeek(d.id)?.vragen.find(x => x.nr === d.nr); if (v) doe(d, 'schrap', () => schrap(d.id, d.nr, !v.geschrapt));
@@ -49,11 +48,13 @@ registerActions({
 registerAttrs({
   qbWeek: (b, e, id) => openWeek('quizWeek', id),
   qbSpelers: (b, e, id) => openWeek('qbSpelers', id),
-  qbSpeler(b, e, waarde) { const [id, naam] = id2(waarde); show({ k: 'qbSpeler', id, naam }) },
-  qbNakijk(b, e, waarde) { const [id, nr] = id2(waarde); show({ k: 'qbNakijk', id, nr: +nr }) },
+  // over: een klein venster over de week heen. Veeg je het weg, dan sta je daar weer waar je was
+  qbSpeler(b, e, waarde) { const [id, naam] = id2(waarde); show({ k: 'qbSpeler', id, naam, over: true }) },
+  qbNakijk(b, e, waarde) { const [id, nr] = id2(waarde); show({ k: 'qbNakijk', id, nr: +nr, over: true }) },
   qbTijd(b, e, id) {
     const q = weekVan(id); if (!q) return;
-    const t = nu(), was = inNederland(q.startOp); show({ k: 'qbTijd', id, ...was, dag: q.startOp > t ? was.dag : plusDagen(inNederland(t).dag, 1) });
+    const t = nu(), was = inNederland(q.startOp), dag = q.startOp > t ? was.dag : plusDagen(inNederland(t).dag, 1);
+    show({ k: 'qbTijd', id, ...was, dag, over: true });
   }
 }, { account: 'profiel' });
 
@@ -66,9 +67,14 @@ paneel.addEventListener('input', e => {
     const uit = $('#qb-tijduit'), knop = $('#panel [data-act="qbVerzet"]'); if (uit) uit.innerHTML = tijdUit(d); if (knop) knop.textContent = tk('verzet.doe');
   }
 });
+/** Het genre, of er kaartjes te winnen zijn. Kies je iets anders terwijl het vorige nog onderweg is, dan gaat dat er meteen achteraan. */
+async function kiesVoorWeek(d, wat, waarde) {
+  if (d.bezig && d.bezig !== wat) { vergeetHtml(paneel); return keepTop() }   // er loopt iets anders: dan staat het weer zoals het is
+  d[wat] = waarde; if (d.bezig) return undefined;
+  let r, wil; do { wil = d[wat]; r = await doe(d, wat, () => zetWeek(d.id, { [wat]: wil })) } while (r?.ok && d[wat] !== wil);
+  d[wat] = undefined; return teken(d);
+}
 paneel.addEventListener('change', e => {
-  const d = topS(), el = e.target, wat = { 'qb-genre': 'genre', 'qb-kaartjes': 'kaartjes' }[el.id]; if (d?.k !== 'quizWeek' || !wat) return;
-  if (d.bezig) return keepTop();   // er loopt al iets: dan staat het weer zoals het is
-  d[wat] = wat === 'genre' ? el.value : el.checked;
-  doe(d, wat, () => zetWeek(d.id, { [wat]: d[wat] })).then(() => { d[wat] = undefined; if (topS() === d) keepTop() });
+  const d = topS(), el = e.target; if (d?.k !== 'quizWeek') return;
+  if (el.id === 'qb-genre') kiesVoorWeek(d, 'genre', el.value); if (el.id === 'qb-kaartjes') kiesVoorWeek(d, 'kaartjes', el.checked);
 });

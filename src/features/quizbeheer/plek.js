@@ -1,0 +1,43 @@
+// Je plek op het scherm houden als het opnieuw getekend wordt: wat je aan het lezen was, het veld waarin je typt, en de knop waar je met het toetsenbord of
+// VoiceOver op stond. En iets in beeld schuiven. Alles binnen het venster zelf: scrollIntoView schuift op een laptop de hele pagina mee.
+import { $, focusKnop } from '../../core/dom.js';
+import { keepTop } from '../../core/sheets.js';
+
+const paneel = $('#panel'), vak = e => e.getBoundingClientRect(), RUIMTE = 12;
+/** Het stuk van het venster waar iets te zien is: onder de kop die blijft staan, en boven de tabbalk. */
+function zicht() { const p = vak(paneel), kop = paneel.querySelector('.kopbalk'); return { boven: p.top + (kop ? vak(kop).height : 0), onder: p.bottom } }
+/** Schuif net genoeg om dit stuk te laten zien. Past het niet, dan het begin ervan. */
+export function laatZien(zoek) {
+  const e = paneel.querySelector(zoek); if (!e) return; const r = vak(e), { boven, onder } = zicht();
+  const omlaag = r.bottom + RUIMTE - onder, over = r.top - RUIMTE - boven, stap = omlaag > 0 ? Math.min(omlaag, over) : Math.min(over, 0); if (!stap) return;
+  paneel.scrollTo({ top: paneel.scrollTop + stap, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+/** Een tekstvak zo hoog als wat erin staat. Even kleiner om te meten: daardoor mag de pagina niet verspringen. */
+export function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el.style.height = el.scrollHeight + 'px'; paneel.scrollTop = y }
+/** Na het tekenen, voor alle tekstvakken met data-groei. */
+export const laatGroeien = () => paneel.querySelectorAll('textarea[data-groei]').forEach(groei);
+
+// ---------- opnieuw tekenen ----------
+const VELD = 'textarea, input:not([type="checkbox"], [type="file"])', KNOP = 'button, a[href], select, textarea, input', MERK = 'h2, .qbrij, button, textarea, [data-merk]';
+/** Waaraan je een stuk van het scherm herkent als het opnieuw getekend is: wat erbij hoort (data-…), en anders wat er staat. */
+const merk = e => [e.tagName, e.id, ...Object.entries(e.dataset).flat(), e.id || Object.keys(e.dataset).length ? '' : e.textContent.slice(0, 60)].join('|');
+const knoppen = () => [...paneel.querySelectorAll(KNOP)].filter(e => e.getClientRects().length);
+/** Wat er nu in beeld staat en hoe hoog: [[merk, y]]. Typ je, dan telt het veld het eerst. Sta je bovenaan, dan niets: daar mag het nieuws bovenaan komen. */
+function inBeeld(veld) {
+  if (paneel.scrollTop < 1) return []; const { boven, onder } = zicht();
+  return [...(veld ? [veld] : []), ...paneel.querySelectorAll(MERK)].map(e => [merk(e), vak(e).top]).filter(([, y]) => y >= boven && y < onder);
+}
+/** Het venster opnieuw tekenen zonder dat je je plek kwijt bent. */
+export function opPlek() {
+  const a = document.activeElement, veld = a?.id && a.matches(VELD) && paneel.contains(a) ? a : null, cursor = veld && [veld.selectionStart, veld.selectionEnd];
+  const knop = focusKnop(), nr = knop ? knoppen().indexOf(knop) : -1, was = inBeeld(veld); keepTop();
+  if (veld && !veld.isConnected) {   // het veld is vervangen: weer erin, met de cursor waar hij was, zodat het toetsenbord open blijft
+    const v = paneel.querySelector('#' + CSS.escape(veld.id)); v?.focus({ preventScroll: true });
+    try { v?.setSelectionRange(...cursor) } catch { /* een datum heeft geen cursor */ }
+  } else if (nr >= 0 && !paneel.contains(document.activeElement)) {   // die knop is er niet meer: verder bij wat er nu op zijn plek staat
+    const l = knoppen(); l[Math.min(nr, l.length - 1)]?.focus({ preventScroll: true });
+  }
+  if (!was.length) return; const nu = new Map([...paneel.querySelectorAll(MERK)].map(e => [merk(e), e])), vast = was.find(([m]) => nu.has(m));
+  if (vast) paneel.scrollTop += vak(nu.get(vast[0])).top - vast[1];
+}

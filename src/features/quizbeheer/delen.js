@@ -7,11 +7,11 @@ import { zelfdeTijd } from './tijd.js';
 
 /** Het belangrijkste, bovenaan: wat er aan de hand is, en de ene knop die je het liefst gebruikt. */
 export const kopDeel = ({ kop, zin = '', knop = '' }) => `<div class="qbkop"><h2>${kop}</h2>${zin ? `<p>${zin}</p>` : ''}${knop}</div>`;
-export const foutRegel = (fout, tekst = foutTekst) => (fout ? `<p class="poort-fout" role="alert">${tekst(fout)}</p>` : '');
+export const foutRegel = (fout, tekst = foutTekst, meer = '') => (fout ? `<p class="poort-fout" role="alert"${meer}>${tekst(fout)}</p>` : '');
 /** Iets bijwerken lukte niet, maar wat er stond staat er nog: de fout, met 'Opnieuw' ernaast. */
 export const misRegel = (fout, act) => `<div class="qbmislukt">${foutRegel(fout)}<button class="linkbtn" data-act="${act}">${tk('opnieuw')}</button></div>`;
-/** De fout van een knop, op de plek van die knop. namen = de knoppen die daar staan (doe in doen.js). */
-export const foutVan = (d, ...namen) => (namen.includes(d.foutBij) ? foutRegel(d.fout) : '');
+/** De fout van een knop, op de plek van die knop. namen = de knoppen die daar staan. doe() in doen.js schuift hem in beeld (data-fout). */
+export const foutVan = (d, ...namen) => (namen.includes(d.foutBij) ? foutRegel(d.fout, foutTekst, ' data-fout') : '');
 /** Laden, of waarom dat niet lukte. */
 export function laadt(fout) {
   if (!fout) return `<p class="small" role="status">${tk('laden')}</p>`;
@@ -32,11 +32,11 @@ export function regel({ wat, bij = '', waarde = '', klaar, naar = '', keuze = ''
 
 /**
  * Een knop die pas na een tweede tik iets doet. Vanaf de eerste tik staat eronder wat er dan gebeurt: erboven zou de knop wegschuiven onder je vinger.
- * Lukte het niet, dan maakt die uitleg plaats voor de fout (foutVan), zodat je die ziet zonder te schuiven.
+ * Lukte het niet, dan maakt die uitleg plaats voor de fout (foutVan). weetZeker() in doen.js schuift de uitleg in beeld (data-uitleg).
  */
 export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = 'dng' }) {
   const knop = button({ label: d.bezig === naam ? tk('bezig') : d[naam] ? zeker : label, act, variant });
-  return knop + (d[naam] && uitleg && !foutVan(d, naam) ? `<p class="small qbuitleg" role="status">${uitleg}</p>` : '');
+  return knop + (d[naam] && uitleg && !foutVan(d, naam) ? `<p class="qbuitleg" role="status" data-uitleg="${naam}">${uitleg}</p>` : '');
 }
 /** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. */
 export function uitklap(naar, titel, open) {

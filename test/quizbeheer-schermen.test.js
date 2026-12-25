@@ -3,9 +3,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, inlog, internet, klokOp, open, openWeek, rust, schoon, setSetting, staat,
-  staatNiet, tekst, tikOp, topS,
-  typ, vergeetWie, vijftien
+  L, V, ams, back, beeld, begin, denk, dispatch, druk, drukZeker, el, flags, houdVast, inlog, internet, klokOp, open, openWeek, rust, schoon, setSetting, sluit,
+  staat, staatNiet, tekst, tikOp, topS, typ, vergeetWie, vijftien
 } from './hulp/quizbeheerscherm.js';
 
 const { quizBlok } = await import('../src/features/quizbeheer/overzicht-screen.js'), { FOUTEN, foutTekst } = await import('../src/features/quizbeheer/woorden.js');
@@ -86,12 +85,31 @@ test('de quiz aan en uit', async () => {
 });
 
 test('twee keer snel tikken doet één ding, en een ander account ziet het antwoord niet', async () => {
-  await zet('2027-01-18', '10:00', { afgezegd_om: 'zelf' }); await openWeek(w); let los; s.wacht = () => new Promise(r => { los = r });
-  dispatch('qbDoor'); dispatch('qbDoor'); await rust(); staat('Bezig…'); s.wacht = null; los(); await rust(); assert.equal(s.keren('quiz_zeg_af'), 1);
-  staat('Alles staat klaar');
-  s.wacht = naam => (naam === 'quiz_zeg_af' ? new Promise(r => { los = r }) : null); await drukZeker('qbAf'); inlog('acc-b'); los(); s.wacht = null;
-  await rust();
+  await zet('2027-01-18', '10:00', { afgezegd_om: 'zelf' }); await openWeek(w); const heen = []; let los; const tot = new Promise(r => { los = r });
+  s.wacht = naam => { heen.push(naam); return tot }; dispatch('qbDoor'); dispatch('qbDoor'); await rust(); staat('Bezig…'); dispatch('qbDoor'); los();
+  await rust(200); assert.deepEqual(heen, ['quiz_zeg_af'], 'één verzoek, ook al tikte je drie keer'); staat('Alles staat klaar'); s.wacht = null;
+  const verder = houdVast(s, 'quiz_zeg_af'); await drukZeker('qbAf'); inlog('acc-b'); await verder();
   assert.equal(L.stand().beheer, null); await open('quizWeek', { id: w.id }); staatNiet('Horror', 'Je hebt hem afgezegd.');
+});
+
+test('de vraag hoort bij wat er stond: na een ander venster, of na iets wat je deed, begint hij opnieuw', async () => {
+  await zet('2027-01-18', '10:00'); await openWeek(w); await druk('qbAf'); staat('Tik nogmaals om af te zeggen'); await tikOp('qbTijd', w.id); back();
+  assert.equal(topS().k, 'quizWeek'); staatNiet('Tik nogmaals'); staat('Quiz afzeggen'); denk(); await druk('qbAf'); assert.equal(w.afgezegd_om, null);
+});
+
+test('een klein venster over de week: veeg je het weg, dan sta je weer in de week', async () => {
+  await zet('2027-01-20', '21:00', { speel: true }); await open('quizBeheer'); await tikOp('qbWeek', w.id); const week = topS();
+  for (const [knop, waarde, zin] of [['qbSpeler', w.id + '/sanne', 'Punten'], ['qbNakijk', w.id + '/3', 'Vraag schrappen'], ['qbTijd', w.id, 'Quiz verzetten']]) {
+    await tikOp(knop, waarde); staat(zin); sluit(); assert.equal(topS(), week, knop); staat('Voorlopige stand'); staatNiet(zin);
+  }
+});
+
+test('kies je twee keer snel een genre, dan telt de laatste', async () => {
+  await zet('2027-01-15', '10:00'); await openWeek(w); const kies = value => typ('change', { id: 'qb-genre', value }), los = houdVast(s, 'quiz_zet');
+  await kies('western'); await kies('drama'); await los(); assert.equal(w.genre, 'drama'); assert.match(beeld(), /<option value="drama" selected>/);
+  // loopt er iets anders, dan verandert er niets, en staat het veld weer goed
+  const verder = houdVast(s, 'quiz_zet'); await typ('change', { id: 'qb-kaartjes', checked: false }); await kies('oorlog'); await verder();
+  assert.deepEqual([w.genre, w.kaartjes], ['drama', false]); assert.match(beeld(), /<option value="drama" selected>/);
 });
 
 test('het genre: zolang de groep dicht is, en een fout blijft staan als het intussen vaststaat', async () => {
@@ -134,6 +152,19 @@ test('verzetten: eerst waarom iets niet kan, dan wat er verandert, en dan pas do
   await druk('qbVerzet'); denk(); await kies('2027-01-21', '21:00'); await druk('qbVerzet');
   assert.equal(s.keren('quiz_verzet'), 0, 'een andere tijd vraagt het opnieuw'); denk(); await druk('qbVerzet');
   assert.equal(w.start_op, ams('2027-01-21', '21:00')); assert.equal(w.uitslag_op, ams('2027-01-22', '12:00')); assert.equal(topS().k, 'quizWeek');
+});
+
+test('ging je tijdens het verzetten zelf al terug, dan sluit er daarna niets meer', async () => {
+  await zet('2027-01-18', '10:00'); await open('quizBeheer'); await tikOp('qbWeek', w.id); const week = topS(); await tikOp('qbTijd', w.id);
+  await typ('input', { id: 'qb-dag', value: '2027-01-21' }); const los = houdVast(s, 'quiz_verzet'); await drukZeker('qbVerzet'); back(); assert.equal(topS(), week);
+  await los(); assert.equal(w.start_op, ams('2027-01-21', '20:00')); assert.equal(topS(), week, 'de week staat er nog'); staat('De quiz donderdag om 20.00');
+});
+
+test('vragen die je na de start afmaakte, gaan bij het verzetten meteen mee', async () => {
+  await zet('2027-01-20', '19:10', { vragen: vijftien().slice(0, 9) }); klokOp('2027-01-20', '20:10'); await openWeek(w);
+  const alle = vijftien().map(({ film_id, ...v }) => ({ ...v, filmId: film_id, film: '' })); await V.neemOver(w.id, { vragen: alle, echt: false }, []); await rust(200);
+  assert.equal(w.vragen.length, 9, 'nu kan het nog niet'); await tikOp('qbTijd', w.id); await typ('input', { id: 'qb-dag', value: '2027-01-21' });
+  await drukZeker('qbVerzet'); await rust(200); assert.deepEqual([w.vragen.length, w.afgezegd_om], [15, null]); staat('Alles staat klaar');
 });
 
 test('een gemiste week op een nieuw moment: verzetten en doorgaan in één keer, en iedereen begint opnieuw', async () => {

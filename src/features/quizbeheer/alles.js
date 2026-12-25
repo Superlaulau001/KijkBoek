@@ -24,11 +24,11 @@ import { doe, isTop, ververs, wek } from './doen.js';
 import { openProef } from '../quiz/spelen.js';
 import './week-actions.js';
 import { allesAlsnog } from './vragen-actions.js';
-import './prijs-actions.js';
+import { vergeetKeuze } from './prijs-actions.js';
 export { quizBlok } from './overzicht-screen.js';
 
 addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
-bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetPlaatjes(); vergeetBeheer() });
+bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetKeuze(); vergeetPlaatjes(); vergeetBeheer() });
 registerSheet('quizBeheer', drawQuizBeheer); registerSheet('quizWeek', drawQuizWeek); registerSheet('qbTijd', drawTijd);
 registerSheet('qbFilms', drawFilms); registerSheet('qbVragen', drawVragen); registerSheet('qbVraag', drawVraag); registerSheet('qbPlak', drawPlak);
 zetProef(openProef);
