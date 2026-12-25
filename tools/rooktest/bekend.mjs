@@ -92,6 +92,7 @@ const uit = naam => ({ naam, aan: false, waarde: null }), WINKEL = { bekend: fal
 const MENU = `return [...document.querySelectorAll('#tabs [data-tab]:not(.merk)')].map(b=>b.dataset.tab)`, BOVENSTE = `return (await import('/src/core/sheets.js')).stapel().map(d=>d.k).join()`;
 for (const [op, vlag] of [['telefoon', true], ['laptop', true], ['telefoon', false]]) proef(`App Store zonder makers: Ontdek staat niet in het menu, en heeft geen adres (${op}${vlag ? '' : ', echte makers uit'})`, op, async ({ A, wereld }) => {
   await tot(A, 'het menu', MENU, ['zoek', 'browse', 'sociaal', 'profiel']); await A.ev(`__kb.navigate('tab',{id:'ontdek'});await w(300)`); gelijk('je blijft op Start', await A.ev('return __kb.S.tab'), 'zoek');
+  if (vlag) await tot(A, 'het antwoord is bewaard', `return !!localStorage.getItem('kb-ontdek')`, true);   // anders vraagt de volgende pagina het terecht nog eens
   for (const adres of ['ontdek', 'maker-van-de-week']) { await A.laad(adres); await tot(A, adres, BOVENSTE, 'onbekend') }
   await sleep(2500); gelijk('zo vaak vraagt de app of er makers zijn', wereld.gevraagd.filter(x => x.includes('ontdek')).length, vlag ? 1 : 0);
 }, { ...WINKEL, vlaggen: [...WINKEL.vlaggen, ...(vlag ? [] : [uit('ontdekNieuw')])] });
