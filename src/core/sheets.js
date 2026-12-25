@@ -183,7 +183,7 @@ export function zetStapel(nieuw, { stil = false } = {}) {
 }
 
 /** Na het wegglijden: wat het vegen op het venster zette, weer weg. */
-function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = '' } }
+function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = ''; e.style.opacity = '' } }
 
 export function closeSheet() {
   const s = $('#sheet'); if (s.hidden || sluitT) return;

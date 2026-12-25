@@ -33,7 +33,7 @@ const { importeer, nieuweImport, IMPORT, collectFilms } = await import('../src/f
 const { GOUD_MIN, heeftGoud, goudVooraf, onthoudImport } = await import('../src/features/import/goud.js');
 const { addTexts } = await import('../src/core/i18n/index.js');
 for (const n of ['groepen', 'vrienden']) addTexts('nl', (await import(`../src/features/${n}/nl.json`, { with: { type: 'json' } })).default, n);
-const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js');
+const demo = await import('../src/features/vrienden/demo/bron.js'), { zaalHtml } = await import('../src/features/groepen/zaal.js'), { zaaltje } = await import('../src/features/groepen/kaart-screen.js'), { zetNieuweGroep } = await import('../src/features/groepen/nieuw-screen.js');
 Object.assign(IMPORT, { wacht: 1, pogingen: 2, deel: 20, ophalen: 40 });
 
 const films = (n, naam = 'Film') => Array.from({ length: n }, (_, i) => `${naam} ${i + 1}`);
@@ -187,5 +187,8 @@ test('een gouden stoel is ook goud als het profiel dicht is, en VoiceOver hoort 
 test('het voorbeeld: een paar mensen op goud, in elke groep minstens één, en jij alleen als je er echt genoeg importeerde', async () => {
   const goud = () => Object.fromEntries(demo.groepen().lijst.map(g => [g.naam, g.leden.filter(p => p.goud).map(p => p.naam)])), eerst = goud();
   assert.ok(Object.values(eerst).every(l => l.length >= 1) && eerst.Filmclub.length <= 5, JSON.stringify(eerst)); assert.ok(!Object.values(eerst).flat().includes('Jij'));
+  const nieuweGroep = () => { zetNieuweGroep({ leden: [demo.vrienden().lijst[0].id] }); return [...document.querySelector('#g-nieuwzaal').innerHTML.matchAll(/class="(nst[^"]*)"/g)].map(m => m[1]) };
+  assert.deepEqual(nieuweGroep(), ['nst', 'nst']);
   await doe({ 'diary.csv': dagboek(films(60)) }); assert.ok(Object.values(goud()).every(l => l.includes('Jij')));
+  assert.deepEqual(nieuweGroep(), ['nst goud', 'nst'], 'ook als je een nieuwe groep maakt zit je zelf op goud');
 });
