@@ -1,5 +1,6 @@
 // Het spelscherm van de filmquiz nagemeten in een echte browser, op acht maten: van een iPhone SE met vergrote weergave tot een laptop.
 //   1. Er verspringt niets, en alles past: elke stand (quizstanden.mjs) met gewone en grote letters, in het Nederlands en het Engels, met de langste teksten.
+//      En elke stand heeft voor VoiceOver precies één kop.
 //   2. Het gordijn en het cijfer lopen gelijk met de klok: tijdens echt spelen (de oefenvragen), na drie seconden weg, na een toestel dat bleef hangen, als je
 //      later binnenkomt, en met 'Verminder beweging'. En het kruisje: 'Blijf' en 'Toch weg' kunnen nooit per ongeluk een antwoord zijn, en andersom.
 // node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd]      Duurt een halve minuut. Exit 1 als er iets niet klopt.
@@ -28,6 +29,8 @@ for(const naam of Object.keys(Q.STANDEN)){await Q.toon(naam,{zelfde:true});
   const doek=el.querySelector('.qscherm'),d=doek.getBoundingClientRect(),speelt=el.dataset.vak==='vraag',nu=[...el.querySelectorAll('.qantw')];
   zelfde(naam,'het doek',plek(doek));zelfde(naam,'het kruisje',plek(el.querySelector('.qsluit')));
   el.scrollTop=el.scrollLeft=40;if(el.scrollTop||el.scrollLeft)zeg(naam,'de laag rolt');
+  const koppen=[...el.querySelectorAll('h1,h2,h3')].filter(e=>getComputedStyle(e).visibility==='visible').map(e=>e.textContent.trim());
+  if(koppen.length!==(naam==='ophalen'?0:1)||koppen.includes(''))zeg(naam,'niet precies één kop: '+JSON.stringify(koppen));
   for(const e of el.querySelectorAll('.qtel,.qzin,.qstraks,.qhapert,.qscore,.qgeoefend,.qervoor p,.qstreep')){const r=e.matches('.qstreep')?e.getBoundingClientRect():letters(e);
     if(r.width&&!binnen(r,d))zeg(naam,e.className+' past niet op het doek ('+[r.left-d.left,r.top-d.top,d.right-r.right,d.bottom-r.bottom].map(Math.round)+')')}
   if(el.dataset.doek==='film'||el.dataset.doek==='zwart')for(const e of el.querySelectorAll('.qerbij,.qwas'))if(!binnen(letters(e),d))zeg(naam,e.className+' past niet op het doek');
@@ -74,7 +77,10 @@ const q=window.__q={fout,S,dichtBij,voel,scheef:0,
   /* de voorbeeldquiz in, een halve seconde voor de eerste vraag: daar vraagt het kruisje het eerst, bij het oefenen niet */
   async openQuiz(){const D=await import('/src/features/quiz/demo/bron.js');await D.doeMee(null,true);const naar=D.stand().quiz.startOp-D.nu()-500,echt=Date.now;
     Date.now=()=>echt()+naar;q.start=echt()+naar+500;S.openSpel(D.stand().quiz);q.vat()},
-  vat(){q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht()},
+  /* wat er net openging. Het eerste beeldje klopt meteen: er dooft geen lege vraag uit, en er komt niets nog aangeschoven */
+  vat(){q.el=$('.qspel');q.knoppen=[...q.el.querySelectorAll('.qantw')];q.vast=null;q.dicht0=q.dicht();const vak=q.el.dataset.vak;
+    for(const [naam,hoort] of [['.qzaalvak','zaal'],['.qspeelvak','vraag']])q.eis('openen',(getComputedStyle(q.el.querySelector(naam)).visibility==='visible')===(vak===hoort),naam+' klopt niet in het eerste beeldje');
+    q.eis('openen',!q.el.querySelector('.qvak').getAnimations({subtree:true}).some(a=>a.transitionProperty),'er schuift of dooft nog iets in het eerste beeldje')},
   dicht:()=>new DOMMatrix(getComputedStyle(q.el.querySelector('.qscherm'),'::before').transform).a,
   /* de app uit, en er weer in */
   weg(){Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
