@@ -107,6 +107,7 @@ export async function klaarzetten(o, maat, taal = 'nl') {
 export async function naarScherm({ A }, [naam, code]) { await A.ev(`${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};return 1`); return !naam.startsWith('-') }
 /** Wachten tot alles stilstaat (hooguit 4 s): geen beweging meer die ooit ophoudt, en alle plaatjes in beeld zijn er. Anders hangt een foto af van hoe druk de computer is. */
 const STIL = `for(let i=0,goed=0;i<80&&goed<3;i++){await w(50);const druk=document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity),leeg=[...document.images].some(p=>{const r=p.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&(!p.complete||(p.matches('.fi')&&!p.matches('.ok')))});goed=druk||leeg?0:goed+1}`;
+export const stil = ({ A }) => A.ev(STIL);
 export async function foto({ A }, soort = 'webp') {
   await A.ev(STIL);
   const { data } = await A.doe('Page.captureScreenshot', soort === 'webp' ? { format: 'webp', quality: 72 } : { format: 'png' });

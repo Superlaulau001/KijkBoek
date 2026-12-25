@@ -5,7 +5,7 @@
 // bent? Is tekst leesbaar op zijn achtergrond (contrast 4,5, of 3 bij grote letters)? --letters toont ook tekst op een plaatje: dat kan hij niet meten.
 // Exit 1 als er iets mis is. Wat deze proef niet kan: horen of het ook prettig klinkt. Loop daarom vóór de lancering zelf een keer met VoiceOver door de app.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
-import { SCHERMEN, klaarzetten, naarScherm, zetMaat } from './breed-schermen.mjs';
+import { SCHERMEN, klaarzetten, naarScherm, stil, zetMaat } from './breed-schermen.mjs';
 import { idVan } from './nepfilms.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || `--${n}=${anders}`).slice(n.length + 3);
@@ -94,6 +94,7 @@ await Promise.all(maten.flatMap(maat => GROEPEN.map(async ([wie, rij, naar]) => 
   for (const s of rij) {
     try {
       if (!await naar(o, s)) continue;
+      await stil(o);   // halverwege een overgang is alles nog doorzichtig, en dus zogenaamd slecht te lezen
       const { mis, beeld } = await o.A.ev(KIJK), alles = [...await namen(o), ...mis, ...(maat.startsWith('telefoon') ? [] : await toetsen(o)), ...(metLetters ? beeld : [])]; await sleep(50);
       fout += alles.length ? 1 : 0; lijn(`${maat} ${s[0]}`, [...new Set(alles)]);
     } catch (e) { fout++; lijn(`${maat} ${s[0]}`, ['liep vast: ' + e.message]) }
