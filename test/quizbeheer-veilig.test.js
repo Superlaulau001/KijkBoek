@@ -1,14 +1,17 @@
-// Het quizbeheer: wat een ander typt blijft tekst en netjes, en na uitloggen blijft er niets achter. Tegen een nagebootste server.
+// Het quizbeheer: wat een ander typt blijft tekst en netjes, uitloggen waarschuwt voor wat nog niet op de server staat, en daarna blijft er niets achter. Tegen
+// een nagebootste server.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, druk, drukZeker, el, foto, inGeheugen, inlog, kiesFotos, klokOp, loop, nepTmdb, open, openWeek, rust, schoon, staat, tekst, tikOp, typ
+  F, L, V, beeld, begin, druk, drukZeker, el, foto, inGeheugen, inlog, internet, kiesFotos, klokOp, loop, nepTmdb, open, openWeek, rust, schoon, staat, tekst,
+  tikOp, typ
 } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
 import { nepServer } from './hulp/nepserver.js';
 
 const { META } = await import('../src/core/tmdb/meta.js'), { store } = await import('../src/core/store/index.js');
 const { zetStil } = await import('../src/features/quizbeheer/stil.js'), sessie = await import('../src/core/sessie.js');
+const { accountBlok } = await import('../src/features/account/screen.js'); await import('../src/features/quizbeheer/index.js');
 let s, w; beforeEach(schoon);
 
 // ---------- wat een ander typt ----------
@@ -60,7 +63,7 @@ const logIn = id => { nu = id; return af(sessie.naInloggen({ id, email: id + '@v
 async function af(belofte) {
   let klaar = false; const uit = belofte.finally(() => { klaar = true }); while (!klaar) { await loop(20); await new Promise(r => setImmediate(r)) } return uit;
 }
-const TYPT = ['kb-quizvragen', 'kb-quizstil'];
+const TYPT = ['kb-quizvragen', 'kb-quizfilms', 'kb-quizstil'];
 /** Ook als hetzelfde account weer inlogt, begint het beheer opnieuw. */
 function leeg(later) {
   inlog('acc-a'); assert.deepEqual([L.stand().beheer, L.heleWeek(w.id), F.filmsVan(later.id), V.werkStand(later.id).fout, inGeheugen.size], [null, null, [], null, 0]);
@@ -75,15 +78,46 @@ async function bezig() {
   await open('qbFilms', { id: later.id }); await tikOp('qbFilm', 101); await loop(5000); zetStil('b1'); assert.ok(V.werkStand(later.id).fout);
   s.stuk = null; await L.laadWeek(w.id); s.vulIn(w); await openWeek(w); await kiesFotos(foto(1)); await drukZeker('qbStuurBeelden'); await rust(200);
   await druk('qbAndere'); await kiesFotos(foto(2));   // één die al verstuurd is, en één die nog moet
-  assert.deepEqual([F.filmsVan(later.id), inGeheugen.size, ...TYPT.map(k => mem.has(k))], [[101], 2, true, true]); return later;
+  assert.deepEqual([F.filmsVan(later.id), inGeheugen.size, ...TYPT.map(k => mem.has(k))], [[101], 2, true, true, true]); return later;
 }
 test('uitgelogd: niets van het beheer in het geheugen of op het toestel', async () => {
   const later = await bezig(); await af(sessie.uitloggen({ toch: true }));
-  assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false]); leeg(later);
+  assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false, false]); leeg(later);
 });
 test('de sessie kwijt: wat Laurens typte wacht op dit toestel op hem, maar logt er een ander in, dan gaat het weg', async () => {
   let later = await bezig(); const vraag = () => V.vraagLijst(later.id)[0]?.vraag; kwijt(); await loop(5000); leeg(later); assert.ok(mem.has('kb-quizvragen'));
-  await logIn('acc-a'); await L.laad(); await L.laadWeek(later.id); assert.equal(vraag(), VRAAG.vraag, 'hij is er nog');
+  await logIn('acc-a'); await L.laad(); await L.laadWeek(later.id); assert.deepEqual([vraag(), F.filmsVan(later.id)], [VRAAG.vraag, [101]], 'het is er nog');
   await store.films.put({ key: 'm13', id: 13, t: 'Film 13', custom: false, rating: 70, watch: false, logs: [] }); await af(store.syncNu()); kwijt();
-  await logIn('acc-b'); assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false]);
+  await logIn('acc-b'); assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false, false]); await af(sessie.uitloggen({ toch: true }));
+});
+/** Ingelogd, met een week waar nog geen vragen en films voor zijn, en alles van de films zelf al verstuurd. */
+async function ingelogd() {
+  ({ s, w } = await begin('2027-01-17', '18:00', { films: [], vragen: [] })); await af(store.init());
+  await af(sessie.startSessie({ laad: async () => nepSb, server: () => servers[nu] })); await logIn('acc-a'); await af(store.syncNu());
+  await L.laad(); await L.laadWeek(w.id);
+}
+/** Een hele vraag en een film die niet bewaard konden worden. */
+async function wachtend() {
+  await ingelogd(); s.stuk = () => 'voor'; for (const [veld, x] of Object.entries(VRAAG)) V.zetVeld(w.id, 0, veld, x);
+  F.wissel(w.id, 101, () => {}); await loop(5000);
+}
+test('uitloggen probeert vragen en films eerst nog te versturen, en waarschuwt als dat niet lukt', async () => {
+  await wachtend(); assert.deepEqual(await af(sessie.uitloggen()), { nietVerstuurd: 2 }); assert.equal(sessie.ingelogd().id, 'acc-a');
+  const blok = tekst(accountBlok({ uitWaarschuwing: 2 })); assert.match(blok, /2 wijzigingen staan nog niet op je account/); assert.match(blok, /Toch uitloggen/);
+  s.stuk = null; assert.deepEqual(await af(sessie.uitloggen()), { ok: true }); assert.deepEqual([w.vragen[0]?.vraag, w.films], [VRAAG.vraag, [101]]);
+});
+test('uitloggen met vragen die wachten: zonder internet, of met een server die niets zegt, sta je niet eindeloos te wachten', async () => {
+  await wachtend(); s.log.length = 0; await internet(false); assert.deepEqual(await af(sessie.uitloggen()), { nietVerstuurd: 2 }); assert.deepEqual(s.log, []);
+  await internet(true); s.stuk = null; s.wacht = () => new Promise(() => {}); const t = Date.now();
+  assert.deepEqual(await af(sessie.uitloggen({ wacht: 1000 })), { nietVerstuurd: 2 }); assert.ok(Date.now() - t < 1500);
+  assert.deepEqual(await af(sessie.uitloggen({ toch: true, wacht: 1000 })), { ok: true }); assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false, false]);
+});
+test('alles gewist: wat nog wachtte is hier weg, en komt niet vanzelf terug', async () => {
+  await wachtend(); assert.deepEqual(await af(sessie.wisAllesAccount()), { ok: true }); await loop(5 * 60_000);
+  assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false, false]); s.stuk = null; await loop(5 * 60_000); assert.deepEqual([w.films, w.vragen], [[], []]);
+});
+test('uitloggen: een halve vraag telt ook mee, en wacht er niets dan vraagt het de quiz niets', async () => {
+  await ingelogd(); s.log.length = 0; V.zetVeld(w.id, 0, 'vraag', 'Wie is de'); await loop(1000);
+  assert.deepEqual(await af(sessie.uitloggen()), { nietVerstuurd: 1 }); V.haalWeg(w.id, 0); await rust(); assert.deepEqual(s.log, []);
+  assert.deepEqual(await af(sessie.uitloggen()), { ok: true }); assert.deepEqual(s.log, []);
 });

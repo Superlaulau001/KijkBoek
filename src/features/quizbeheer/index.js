@@ -5,11 +5,12 @@
 import { flags } from '../../flags.js';
 import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { opRustigMoment } from '../../core/rust.js';
+import { bijWachten } from '../../core/sessie.js';
 import { keepTop, topS } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 import { isBeheerder } from '../beheer/logic.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
-import { kanMee } from './toestel.js';
+import { kanMee, nogHier } from './toestel.js';
 
 let alles = null, laadt = null;
 const teken = () => { if (topS()?.k === 'settings') keepTop() };
@@ -24,7 +25,8 @@ registerSettingsPart('acties', () => {
   return '';
 });
 
-/** Staat er nog iets alleen op dit toestel, dan gaat dat vanzelf: kort na het openen van de app, en zodra er weer internet is. */
+/** Staat er nog iets alleen op dit toestel, dan gaat dat vanzelf: kort na het openen van de app, zodra er weer internet is, en voordat je uitlogt. */
 async function alsnog() { if (!flags.quizBeheer || !kanMee()) return; if (!alles) await haal(); await alles?.allesAlsnog() }
 opRustigMoment(alsnog, 3000);
 for (const op of [opOnline, opVoorgrond]) op(() => { if (!alles) alsnog() });   // daarna let alles.js daar zelf op
+bijWachten({ tel: () => (flags.quizBeheer ? nogHier() : 0), stuur: alsnog });

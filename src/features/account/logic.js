@@ -2,7 +2,7 @@
 // Geen schermen hier: screen.js tekent, index.js koppelt.
 import { supabase } from '../../core/auth/index.js';
 import { onthoudPoort, vergeetPoort, leesPoort } from '../../core/auth/poortstand.js';
-import { naInloggen, uitloggen, ingelogd, verwijderAccount, mijnGegevens } from '../../core/sessie.js';
+import { naInloggen, uitloggen, ingelogd, nietVerstuurd, verwijderAccount, mijnGegevens } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
@@ -81,10 +81,8 @@ export async function stuurOpnieuw(scherm) {
   return scherm === 'nieuw' ? sb.vraagCode(P.email) : sb.stuurOpnieuw(P.email);
 }
 
-export { uitloggen, ingelogd, verwijderAccount };
-
-/** Voor Instellingen: hoeveel wijzigingen er nog niet op de server staan. */
-export const nietVerstuurd = () => store.status().nietVerstuurd;
+/** nietVerstuurd, voor Instellingen: hoeveel wijzigingen er nog niet op de server staan. */
+export { uitloggen, ingelogd, nietVerstuurd, verwijderAccount };
 
 /** Hoeveel wijzigingen de server blijvend weigert (laatste sync-ronde), en die weggooien (core/store). */
 export const geweigerd = () => store.status().geweigerd || 0;

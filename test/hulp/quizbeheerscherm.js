@@ -38,7 +38,7 @@ el('#panel [data-fout]').remove = () => {};
 
 const { flags } = await import('../../src/flags.js'); Object.assign(flags, { accounts: true, quizBeheer: true });
 const { setSetting } = await import('../../src/core/settings.js'), { addTexts } = await import('../../src/core/i18n/index.js');
-for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
+for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken', 'account']) {
   addTexts(taal, JSON.parse(readFileSync(new URL(`../../src/features/${f}/${taal}.json`, import.meta.url), 'utf8')), f);
 }
 const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META, clearFailed } = await import('../../src/core/tmdb/meta.js');

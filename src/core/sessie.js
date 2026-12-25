@@ -54,6 +54,13 @@ const uitHaken = [];
  * op dit toestel niets van het vorige ziet. core/ kent de features niet: die melden zich hier vanuit hun index.js.
  */
 export const bijUitloggen = fn => { uitHaken.push(fn); };
+const wachtHaken = [];
+/** Wat een feature zelf naar de server moet sturen, en wat bij uitloggen weg zou zijn: tel() = hoeveel dat er nu zijn, stuur() = probeer het nog eens. Wie niets
+ *  heeft wachten, merkt er niets van. */
+export const bijWachten = haak => { wachtHaken.push(haak); };
+/** Hoeveel wijzigingen er nog niet op de server staan, ook die van features. */
+export const nietVerstuurd = () => wachtHaken.reduce((n, h) => n + h.tel(), store.status().nietVerstuurd);
+const stuurHaak = async h => { try { await h.stuur() } catch (e) { console.warn('Bij uitloggen:', e) } };
 function vergeetSociaal() {
   vergeetProfiel(); vergeetVrienden(); wisVerborgen();
   for (const f of uitHaken) { try { f() } catch (e) { console.warn('Bij uitloggen:', e) } }
@@ -194,10 +201,10 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
   await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
   let hangt = zekerOffline();
   // Is de laatste hele ronde al even geleden, dan ook als alles verstuurd lijkt: is de server teruggezet naar een backup, dan staat het laatste alleen nog hier.
-  if ((store.status().nietVerstuurd || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
-    hangt = await binnenTijd(store.syncNu(), wacht) === 'te-laat'; await store.bijwerken();
+  if ((nietVerstuurd() || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+    hangt = await binnenTijd(Promise.all([store.syncNu(), ...wachtHaken.filter(h => h.tel()).map(stuurHaak)]), wacht) === 'te-laat'; await store.bijwerken();
   }
-  const n = store.status().nietVerstuurd;
+  const n = nietVerstuurd();
   if (n && !toch) return { nietVerstuurd: n };
   // de poort staat er meteen: wat je hierna nog zou bewaren, is straks weg zonder dat je het weet
   zelfUit = true; toonPoort({ bewust: true, bezig: 'uitloggen' });

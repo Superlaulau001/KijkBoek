@@ -18,6 +18,8 @@ export function naarToestel(lade, rij) {
   leg(lade, m);
 }
 const vanMij = lade => Object.entries(lees(lade)).filter(([k]) => k.startsWith(sleutel()));
+/** Zoveel wijzigingen staan alleen op dit toestel. Log je uit, dan ben je die kwijt. */
+export const nogHier = () => LADES.flatMap(vanMij).reduce((n, [, wat]) => n + (wat.n ?? 1), 0);
 export const kanMee = () => LADES.flatMap(vanMij).some(([, wat]) => wat.mee ?? true);
 /** Alle weken waar hier nog iets van staat: op het toestel, of in het geheugen (een Map met dezelfde sleutels). */
 export function wekenHier(lade, geheugen) {
