@@ -15,7 +15,7 @@ import en from './en.json' with { type: 'json' };
 import { vergeetBeheer } from './logic.js';
 import { vergeetVragen } from './vragen.js';
 import { vergeetFilms } from './films.js';
-import { vergeetPlaatjes } from './kaartje.js';
+import { plaatjesOpnieuw, vergeetPlaatjes } from './kaartje.js';
 import { drawQuizBeheer, quizBlok } from './overzicht-screen.js';
 import { drawQuizWeek, drawTijd } from './week-screen.js';
 import { drawFilms } from './films-screen.js';
@@ -36,7 +36,7 @@ registerSheet('qbSpelers', drawSpelers); registerSheet('qbSpeler', drawSpeler); 
 
 registerActions({
   qbOpen() { show({ k: 'quizBeheer' }); ververs() },
-  qbLaad() { ververs() },
+  qbLaad() { plaatjesOpnieuw(); ververs() },
   qbOud() { const d = topS(); if (isTop('quizBeheer')) { d.oud = !d.oud; keepTop() } },
   qbOverslaan() { const d = topS(); if (isTop('quizBeheer')) { d.overslaan = !d.overslaan; keepTop() } }
 }, { account: 'profiel' });
@@ -50,5 +50,5 @@ $('#panel').addEventListener('change', e => {
 
 opNavigatie(wek);
 /** Terug in de app, of weer internet: eerst kijken wat er veranderd is, en dan versturen wat nog niet bewaard was. */
-async function weer() { await ververs(); allesAlsnog() }
+async function weer() { plaatjesOpnieuw(); await ververs(); allesAlsnog() }
 opVoorgrond(weer); opOnline(weer);

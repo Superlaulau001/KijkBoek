@@ -9,13 +9,15 @@ import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { laad, laadWeek, nu, verander, volgendMoment, weekVan } from './logic.js';
 import { foutTekst } from './woorden.js';
-import { laatZien, opPlek } from './plek.js';
+import { isBovenaan, laatZien, opPlek } from './plek.js';
 
 const MIJN = ['quizBeheer', 'quizWeek', 'qbFilms', 'qbVragen', 'qbPlak', 'qbVraag', 'qbTijd', 'qbSpelers', 'qbSpeler', 'qbNakijk'];
 export const isTop = (...soorten) => soorten.includes(topS()?.k);
 export const hier = () => isTop(...MIJN);
+/** Er is iets nieuws te laten zien. d.bovenaan zegt het scherm dat dat nu bovenaan mag komen. */
+function nieuws(d) { d.bovenaan = isBovenaan(); opPlek(); d.bovenaan = false }
 /** Het bovenste scherm opnieuw, als dat nog dit scherm is. */
-export const teken = d => { if (topS() === d) opPlek() };
+export const teken = d => { if (topS() === d) nieuws(d) };
 
 // ---------- wat vanzelf binnenkomt ----------
 const TYPT = '#panel :is(textarea, select, input:not([type="checkbox"], [type="file"]))';
@@ -23,7 +25,7 @@ const typt = () => !!document.activeElement?.matches?.(TYPT);
 let straks = false;
 /** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. */
 export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier()) zodraLos(tekenNu) }
-function tekenNu() { if (hier()) opPlek() }
+function tekenNu() { if (hier()) nieuws(topS()) }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 

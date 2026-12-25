@@ -1,47 +1,49 @@
 {
-  "titel": "Film quiz", "open": "Open", "opnieuw": "Try again", "laden": "Loading…", "bezig": "Working…", "klaar": "Done", "isKlaar": "Done.", "iemand": "someone", "deWinnaar": "the winner",
+  "titel": "Film quiz", "open": "Manage the quiz", "opnieuw": "Try again", "laden": "Loading…", "bezig": "Working…", "klaar": "Done", "isKlaar": "Done.", "iemand": "someone", "deWinnaar": "the winner",
   "dag": { "vandaag": "today", "morgen": "tomorrow", "gisteren": "yesterday", "om": "{d} at {k}", "tot": "{d} at {k}" },
-  "nlTijd": "All times here are Dutch time.",
+  "nlTijd": "All times here are Dutch time.", "quizVan": "the quiz about {genre} on {dag}",
   "week": { "deze": "This week", "volgende": "Next week", "vorige": "Last week", "van": "Week of {dag}" },
   "blok": { "voor": "To do: {wat}, before {tot}", "laat": "To do: {wat}. That was due {tot}.", "dag": "To do: {wat}. The winner wanted to go {tot}.", "nu": "To do: {wat}", "klaar": "Everything is ready.", "uit": "The quiz is off." },
-  "taak": { "films": "pick the films", "vragen": "get the questions ready", "nieuw": "get new questions ready", "nakijken": "check the quiz", "antwoorden": "reply to the winner", "doorgeven": "pass the tickets on", "kopen": "buy the tickets" },
+  "taak": { "films": "pick the films", "vragen": "get the questions ready", "nieuw": "get new questions ready", "door": "let the quiz go ahead", "nakijken": "check the quiz", "antwoorden": "reply to the winner", "doorgeven": "pass the tickets on", "kopen": "buy the tickets" },
   "doe": {
     "films": { "kop": "Pick the films", "nog": { "one": "Pick 1 more film", "other": "Pick {n} more films" }, "onder": "Five to eight, before {tot}. That is when players see them.", "laat": "They were due {tot}. Players are waiting for them.", "knop": "Pick films" },
-    "vragen": { "kop": "Get the questions ready", "nog": { "one": "1 question to go", "other": "{n} questions to go" }, "onder": "All 15 before {tot}. Otherwise the quiz is called off.", "laat": "All 15 were due {tot}.", "knop": "Go to the questions" },
+    "vragen": { "kop": "Get the questions ready", "nog": { "one": "1 question to go", "other": "{n} questions to go" }, "onder": "All 15 before {tot}. Otherwise the quiz is called off.", "laat": "All 15 were due {tot}.", "redden": "The quiz was called off because they were not there. If all 15 are in before {tot}, it can still go ahead.", "knop": "Go to the questions" },
     "nieuw": { "kop": { "one": "Get 1 new question ready", "other": "Get {n} new questions ready" }, "onder": "Before {tot}. Players have already seen the old ones, so those no longer count.", "knop": "Go to the questions" },
+    "door": { "kop": "Let the quiz go ahead after all", "redden": "All 15 questions are there now. It can still go ahead until {tot}.", "knop": "See the week" },
     "nakijken": { "kop": "Check the quiz", "onder": "You have until {tot}. Then the result is final.", "knop": "Check" },
     "antwoorden": { "kop": "{naam} wrote to you", "knop": "Read the message" },
     "doorgeven": { "kop": "The tickets can go to the next player", "stil": "{naam} did not respond in time.", "eruit": "{naam} is no longer taking part.", "knop": "View" },
     "kopen": { "kop": "Buy the tickets", "onder": "Before {tot}. That is when {wie} wants to go.", "laat": "{naam} wanted to go {tot}. Ask if another day works too.", "knop": "See the choice" }
   },
   "stand": {
-    "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is on", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
-    "overgeslagen": "You are skipping this week", "nietDoor": "This quiz is off", "gewonnen": "{naam} won", "krijgt": "{naam} gets the tickets", "wacht": "Waiting for the winner", "tot": "The form is open until {tot}.", "daarna": "After that you can pass the tickets on.",
+    "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is live", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
+    "overgeslagen": "You are skipping this week", "nietDoor": "This quiz was called off", "gewonnen": "{naam} won", "krijgt": "{naam} gets the tickets", "wacht": "Waiting for the winner", "tot": "The form is open until {tot}.", "daarna": "After that you can pass the tickets on.",
     "gestuurd": "{naam} has the tickets", "gestuurdOp": "Sent {wanneer}.", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "zonder": "There was no prize this week.", "verstuurd": "The tickets have been sent", "accountWeg": "The winner no longer has an account.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
   },
-  "reden": { "te-weinig": "Too few people signed up.", "maar": { "one": "Only 1 person signed up.", "other": "Only {n} people signed up." }, "geen": "Nobody signed up.", "geen-vragen": "The 15 questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
+  "reden": { "te-weinig": "Too few people signed up.", "maar": { "one": "Only 1 person signed up.", "other": "Only {n} people signed up." }, "geen": "Nobody signed up.", "geen-vragen": "The questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
   "kort": {
-    "overgeslagen": "Skipped", "afgezegd": "Called off", "klaar": "Ready", "niets": "Nothing yet", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 question", "other": "{n} questions" },
+    "overgeslagen": "Skipped", "gaatNiet": "Called off", "gingNiet": "Called off", "klaar": "Ready", "niets": "Nothing yet", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 question", "other": "{n} questions" },
     "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
   },
   "rij": {
-    "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}",
-    "voor": "before {tot}", "laat": "overdue", "vanaf": "from {wanneer}", "tot": "until {tot}", "dicht": "sign-up is closed", "minstens": "at least {n} needed, until {tot}"
+    "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}", "minstens": "{n} of at least {max}", "gekozen": "{n} chosen",
+    "voor": "before {tot}", "laat": "overdue", "vanaf": "from {wanneer}", "tot": "until {tot}", "wijzig": "can be changed until {tot}", "dicht": "closed", "nodig": "at least {n} needed, until {tot}"
   },
   "zonder": { "geen": "None", "uitleg": "there is no prize this week", "lijst": "no tickets" },
-  "alles": "View", "andere": "Other weeks", "overslaan": "Skip", "overslaanUitleg": "Switch a week off to skip it.", "eerder": "Past weeks", "ander": "For the quiz about {genre}.", "ook": "Left from the quiz about {genre}",
+  "alles": "View", "andere": "Other weeks", "overslaan": "Skip", "overslaanUitleg": "Switch a week off to skip it.", "eerder": "Past weeks", "ook": "From the quiz about {genre}", "voorQuiz": "For the quiz about {genre}.", "vanQuiz": "From the quiz about {genre}.",
   "aan": { "titel": "Quiz on", "aan": "A new quiz every week. Switch it off and no weeks are added and nobody can sign up any more. A week that is already running simply finishes.", "uit": "Switch it on and five weeks are set up right away. Everyone can sign up from Sunday 1:00 PM.", "leeg": "Nobody can sign up." },
   "tijden": { "kop": "Times", "open": "Sign-up", "van": "{van} to {tot}", "films": "Films announced", "quiz": "The quiz", "uitslag": "Result" },
   "af": {
     "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "Nobody will notice, because this week is not open yet. You can bring it back until {tot}." },
-    "afzeggen": { "knop": "Call off the quiz", "zeker": "Tap again to call it off", "uitleg": "Players see in the app that the quiz is off. No message is sent. You can bring it back until {tot}." },
+    "afzeggen": { "knop": "Call off the quiz", "zeker": "Tap again to call it off", "uitleg": "Players see in the app that the quiz was called off. No message is sent. You can bring it back until {tot}." },
     "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that the quiz was called off. It can only still be played at a new time, and then everyone starts over." }
   },
-  "terug": { "door": "Let it go ahead after all", "verzet": "Pick a new time", "verzetUitleg": "It should have started already. It can still go ahead at another time.", "vragenUitleg": "Get all 15 questions ready first, then it can still go ahead.", "botstUitleg": "It cannot go ahead now: the week of {week} is in the way.", "klaar": "The quiz is back on" },
+  "terug": { "door": "Let it go ahead after all", "verzet": "Pick a new time", "doorUitleg": "It can still go ahead until {tot}.", "verzetUitleg": "It should have started already. It can still go ahead at another time.", "vragenUitleg": "If all 15 questions are in before {tot}, it can still go ahead.", "botstUitleg": "It cannot go ahead now: {week} is in the way.",
+    "misschien": "It can only go ahead if there were enough sign-ups {dag}.", "tochNiet": "It can no longer go ahead: there are too few sign-ups.", "klaar": "The quiz is going ahead after all" },
   "verzet": {
-    "knop": "Move", "kop": "Move the quiz", "nieuw": "New time", "nu": "It is now set for {wanneer}.", "was": "It was set for {wanneer}.", "dag": "Day", "tijd": "Time", "doe": "Move", "zeker": "Tap again to move it", "om": "at {k}", "leeg": "Choose a day and a time.",
-    "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "opnieuw": "Everyone starts over: all answers are deleted. Get new questions ready after this, because some have already been seen. Players get no message.",
-    "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players will not know the films by then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "The week of {week} is in the way. Only one quiz can be open at a time." }
+    "knop": "Move", "kop": "Move the quiz", "nieuw": "New time", "nu": "It is now set for {wanneer}.", "was": "It was set for {wanneer}.", "dag": "Day", "tijd": "Time", "doe": "Move", "zeker": "Tap again to move it", "zekerWeg": "Tap again: all answers will be deleted", "om": "at {k}", "leeg": "Choose a day and a time.",
+    "dan": "The result then comes {uitslag}, and the group closes {dicht}.", "merken": "Players get no message. The app shows the new time right away.", "weg": "All answers will be deleted and everyone starts over.", "opnieuw": "Get new questions ready after this, because some have already been seen. Players get no message.",
+    "mis": { "voorbij": "That moment has already passed.", "dicht": "People can still sign up then. Choose a time after {tot}.", "films": "Players will not know the films by then. Choose a time after {tot}.", "vragen": "The 15 questions have to be ready an hour before the start. Choose a later time, or get them ready first.", "botst": "Then {week} is in the way. Only one quiz can be open at a time." }
   },
   "voorlopig": "Standings so far", "punten": "points", "hadGoed": "{n} of {max} right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {
@@ -76,7 +78,7 @@
     "knop": "Paste 15 questions", "meer": "Paste questions", "vak": "The text with questions", "uitleg": "How to get them made: docs/quizvragen-maken.md", "voorbeeld": "Question 1: …\nA: the right answer\nB: …\nC: …\nD: …\nFilm: …\nSource: …\nLevel: easy",
     "niets": "There are no questions in this text. Every question starts with ‘Question 1:’, followed by A, B, C and D.", "gelezen": { "one": "1 question found", "other": "{n} questions found" }, "goed": "Read them through. If they are right, save them.",
     "kapot": { "one": "Something is wrong with 1 question. You can fix it after this.", "other": "Something is wrong with {n} questions. You can fix them after this." }, "bewaar": { "one": "Save 1 question", "other": "Save {n} questions" }, "zeker": { "one": "Tap again: 1 question will be replaced", "other": "Tap again: {n} questions will be replaced" },
-    "mist": { "one": "Question {nrs} is missing", "other": "Questions {nrs} are missing" }, "teVeel": { "one": "There is 1 question too many. It is left out.", "other": "There are {n} questions too many. They are left out." }, "geenPlek": "There is not an empty spot for every question. Add a number and it replaces that question.",
+    "mist": { "one": "Question {nrs} is missing", "other": "Questions {nrs} are missing" }, "teVeel": { "one": "Only 15 fit. Question {van} is left out.", "other": "Only 15 fit. Questions {van} to {tot} are left out." }, "geenPlek": "There is not an empty spot for every question. Add a number and it replaces that question.",
     "over": "Not used", "overUitleg": "These lines do not belong to any question.", "tekst": "Edit the text"
   },
   "films": {
@@ -87,9 +89,9 @@
     "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy", "gekopieerd": "Copied",
     "kaartjes": "Send the tickets", "kiesUitleg": "Take a screenshot of each ticket, with the whole code on it.", "vervangt": "New tickets replace the previous ones.", "kies": "Choose screenshots", "nogEen": "Choose another one", "hooguit": "{n} fit in one message", "beeld": "Ticket {n}", "beeldWeg": "Remove ticket {n}",
     "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
-    "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again until {tot}, and gets an email. Write to explain why.",
+    "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerdere": "Show earlier messages", "niets": "No reply needed", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again until {tot}, and gets an email. Write to explain why.",
     "meerTijd": "Give them more time", "meerTijdUitleg": "{naam} can then still fill in the form until {tot}, and gets an email.",
-    "door": "Give them to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."
+    "door": "Give the tickets to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."
   },
   "dagdeel": { "middag": "In the afternoon", "avond": "In the evening", "maakt-niet-uit": "Any time" },
   "bewaard": "Saved.", "bewaren": "Saving…", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",

@@ -1,5 +1,5 @@
 // Het quizbeheer zoals het in de app draait, maar zonder browser: de echte schermen en knoppen, een nagebootst paneel en een nagebootste server
-// (nepquizbeheer.js). Voor test/quizbeheer-schermen.test.js en test/quizbeheer-prijs.test.js.
+// (nepquizbeheer.js). Voor test/quizbeheer-schermen.test.js, quizbeheer-vragen.test.js en quizbeheer-prijs.test.js.
 import { mem } from './browser.js';
 import { mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,10 +42,12 @@ for (const taal of ['nl', 'en']) for (const f of ['quiz', 'chat', 'zoeken']) {
 }
 const { zetClientVoorTest } = await import('../../src/core/auth/supabase.js'), { META } = await import('../../src/core/tmdb/meta.js');
 const { dispatch, handle } = await import('../../src/core/actions.js'), { back, closeSheet, show, sluit, topS } = await import('../../src/core/sheets.js');
+const { bewaakVinger } = await import('../../src/core/vinger.js'), hand = {}; bewaakVinger({ addEventListener: (soort, fn) => { hand[soort] = fn } });
 await import('../../src/features/quizbeheer/index.js');
 export const L = await import('../../src/features/quizbeheer/logic.js'), V = await import('../../src/features/quizbeheer/vragen.js');
 export const F = await import('../../src/features/quizbeheer/films.js');
 export const { vergeetBeheer: vergeetWie } = await import('../../src/features/beheer/logic.js');
+export const { registerSheet } = await import('../../src/core/router.js');
 export { ams, back, closeSheet, dispatch, flags, setSetting, sluit, topS, vijftien };
 
 export const inlog = id => mem.set('kb-account', JSON.stringify({ id, email: id + '@voorbeeld.example' }));
@@ -77,10 +79,17 @@ export const tikOp = async (attr, waarde) => { handle({ dataset: { [attr]: Strin
 export const typ = async (soort, veld, meer = {}) => {
   const target = { dataset: {}, style: {}, blur() {}, ...veld }; for (const f of oren[soort]) f({ target, preventDefault() {}, ...meer }); await rust(); return target;
 };
+/** Een vinger op het scherm: vinger('pointerdown'), en los met vinger('pointerup'). */
+export const vinger = soort => hand[soort]({});
+/** Wat de laatste melding onder in beeld zei. */
+export const melding = () => tekst(el('#toast').innerHTML + el('#toast').textContent);
+export const zonderMelding = () => Object.assign(el('#toast'), { innerHTML: '', textContent: '' });
 /** Foto's kiezen, zoals in het venster van de iPhone. */
 export const kiesFotos = async (...l) => { await typ('change', { id: 'qb-beeld', files: l, value: 'x' }); await rust(200) };
 /** Alleen verzoeken met deze naam blijven onderweg, tot je de functie aanroept die je krijgt. */
-export function houdVast(s, naam) { let los; const tot = new Promise(r => { los = r }); s.wacht = n => (n === naam ? tot : null); return () => { s.wacht = null; los(); return rust(200) } }
+export function houdVast(s, naam) {
+  let los; const tot = new Promise(r => { los = r }); s.wacht = n => (n === naam ? tot : null); return () => { s.wacht = null; los(); return rust(200) };
+}
 
 // ---------- de server ----------
 const SPELERS = [['sanne', 'Sanne', .95], ['bo', 'Bo', .8], ['kim', 'Kim', .7], ['tim', 'Tim', .6], ['ali', 'Ali', .5], ['lot', 'Lot', .4]];

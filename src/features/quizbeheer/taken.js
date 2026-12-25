@@ -1,7 +1,7 @@
 // Wat er voor een week van de filmquiz nog moet gebeuren, en wat er nu nog kan. Alleen rekenwerk: q is een week uit core/gedeeld/quizbeheer.js, d de hele
 // week ({week, vragen, spelers, prijzen}), nu de klok van de server. De server heeft het laatste woord (migratie 40 en 41); dit scherm zegt het van tevoren.
 import { VRAGEN, eindVan } from '../quiz/klok.js';
-import { nieuweTijden, plusDagen, tijdstip } from './tijd.js';
+import { inNederland, nieuweTijden, plusDagen, tijdstip } from './tijd.js';
 
 /** Het maximum bewaakt de server ook. Het minimum staat in de spelregels, en daar let alleen dit scherm op. */
 export const MIN_FILMS = 5, MAX_FILMS = 8;
@@ -44,21 +44,26 @@ export function prijsStand(q, nu, d = null) {
   if (isGewist(q, nu)) return 'gewist';
   return d && volgendeWinnaar(d) ? 'weg' : 'geen';
 }
+/** De prijs van een winnaar die schreef en nog wacht op antwoord, of null. Dat kan ook iemand zijn van wie de kaartjes al naar de volgende gingen. stil: daar
+ *  hoef je niets op te antwoorden (stil.js). */
+export const schreef = d => d?.prijzen.find(p => { const b = p.berichten.at(-1); return b && !b.vanFillem && !b.stil }) || null;
 
 // ---------- nog te doen ----------
-/** De taken na de uitslag. Zonder d (de hele week) weten we alleen het grove: dan staat er geen dag bij. */
+/** De taak na de uitslag, hooguit één: hij brengt je steeds naar dezelfde week. Schreef er een winnaar, dan lees je dat eerst (misschien wil hij iets anders)
+ *  en is erna wat er daarna nog moet. Zonder d (de hele week) weten we alleen het grove: dan staat er geen dag bij. */
 function prijsTaken(q, d, nu) {
-  const stand = prijsStand(q, nu, d), dag = huidigePrijs(d)?.dag || null, uit = q.prijs?.wacht ? [{ wat: 'antwoorden', voor: null }] : [];
-  if (stand === 'door') return [...uit, { wat: 'doorgeven', voor: null }];
-  if (stand !== 'ingevuld') return uit;
-  const voor = dag ? tijdstip(dag, '00:00') : null; return [...uit, { wat: 'kopen', voor, dag, laat: voor !== null && nu >= voor }];
+  const stand = prijsStand(q, nu, d), dag = huidigePrijs(d)?.dag || null, voor = dag ? tijdstip(dag, '00:00') : null;
+  const taak = stand === 'door' ? { wat: 'doorgeven', voor: null } : stand === 'ingevuld' ? { wat: 'kopen', voor, dag, laat: voor !== null && nu >= voor } : null;
+  if (q.prijs?.wacht && (!d || schreef(d))) return [{ wat: 'antwoorden', voor: null, erna: taak }];
+  return taak ? [taak] : [];
 }
 /**
- * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
- * laat: dat moment is al geweest, maar het kan nog. wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen), nakijken, antwoorden, doorgeven
- * of kopen.
+ * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?, redden?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
+ * laat: dat moment is al geweest, maar het kan nog. redden: de server zegde de quiz af omdat de vragen er niet stonden, en tot de start kan hij nog doorgaan.
+ * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen), door (toch laten doorgaan), nakijken, antwoorden, doorgeven of kopen.
  */
 export function takenVan(q, nu, d = null) {
+  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ wat: q.vragen < VRAGEN ? 'vragen' : 'door', voor: q.startOp, redden: true }];
   if (q.afgezegd) return [];
   if (q.uitslag) return prijsTaken(q, d, nu);
   if (nu >= q.startOp) return nu >= eindVan(q) && nu < q.uitslagOp ? [{ wat: 'nakijken', voor: q.uitslagOp }] : [];
@@ -70,8 +75,13 @@ export function takenVan(q, nu, d = null) {
 }
 /** Alles over alle weken, het dringendste vooraan: [{q, wat, voor, …}]. Staat de quiz uit, dan telt een week waar niemand aan meedoet niet. */
 export function alleTaken({ weken, aan }, nu, details = new Map()) {
-  const telt = q => aan || q.uitslag || (nu >= q.openOp && q.bezet > 0);
-  const rang = t => (t.voor === null || t.laat ? nu : t.wat === 'kopen' ? t.voor - 2 * DAG : t.voor);   // kaartjes koop je niet op de dag zelf
+  const telt = q => aan || q.uitslag || (nu >= q.openOp && q.bezet > 0), overmorgen = tijdstip(plusDagen(inNederland(nu).dag, 2), '00:00');
+  // Wat de winnaar wil gaat snel, maar wat vandaag of morgen klaar moet zijn gaat voor: anders gaat de quiz niet door omdat er een 'dank je wel' binnenkwam
+  const rang = t => {
+    if (t.redden) return nu - 1; if (t.laat) return nu;
+    if (t.voor === null) return Math.min(overmorgen, t.erna ? rang(t.erna) : Infinity);
+    return t.wat === 'kopen' ? Math.max(t.voor - 2 * DAG, Math.min(t.voor, overmorgen)) : t.voor;   // kaartjes koop je liefst twee dagen van tevoren
+  };
   return weken.filter(telt).flatMap(q => takenVan(q, nu, details.get(q.id)).map(t => ({ q, ...t }))).sort((a, b) => rang(a) - rang(b));
 }
 
@@ -84,14 +94,22 @@ export const laatsteUur = (q, nu) => nu >= vragenVoor(q) && nu < q.startOp;
 export const magSchrappen = (q, nu) => nu >= q.startOp && !q.uitslag;
 export const magAfzeggen = (q, nu) => !q.afgezegd && !q.uitslag && nu < q.uitslagOp;
 export const magVerzetten = (q, nu) => !q.uitslag && !q.afgezegd && nu < q.uitslagOp;
-/** Tot wanneer je een week die je nu afzegt nog gewoon kunt laten doorgaan. Zijn er te weinig aanmeldingen, dan tot het aanmelden dichtgaat: daarna komt er
- *  niemand meer bij. */
-export const terugTot = (q, minimum) => (q.bezet >= minimum ? q.startOp : q.dichtOp);
+/** Heeft de server de aanmeldingen al geteld, en waren het er genoeg? Dat doet hij één keer, als het aanmelden dichtgaat; wie zich daarna afmeldt, verandert
+ *  daar niets meer aan. → true, false (nog niet: laat je hem toch doorgaan, dan telt hij alsnog), of null: je zei hem zelf af, en de server zegt het er niet bij. */
+export function geteld(q, nu) {
+  if (q.afgezegd === 'overslaan') return false; if (q.geteld != null) return q.geteld;
+  if (nu < q.dichtOp) return false; return !q.afgezegd || q.afgezegd === 'geen-vragen' || null;
+}
+/** Tot wanneer een afgezegde week, of een die je nu afzegt, nog gewoon kan doorgaan. Moet er nog geteld worden en zijn het er te weinig, dan tot het aanmelden
+ *  dichtgaat: daarna komt er niemand meer bij. */
+export const terugTot = (q, minimum, nu) => (geteld(q, nu) === false && q.bezet < minimum ? q.dichtOp : q.startOp);
+/** Zijn het er nu te weinig, en weten we niet of het er genoeg waren toen er geteld werd? Dan kan alleen de server zeggen of hij nog doorgaat. */
+export const isOnzeker = (q, nu, minimum) => nu >= q.dichtOp && q.bezet < minimum && geteld(q, nu) === null;
 /** Een afgezegde week toch laten doorgaan: 'door' (kan meteen), 'verzet' of 'vragen' (moet eerst), 'botst' (een andere week zit in de weg), of null (kan
  *  niet meer). minimum = zoveel mensen moeten er meedoen (een instelling van de server). */
 export function terugWeg(q, nu, minimum, weken = []) {
   if (!q.afgezegd || q.afgezegd === 'te-weinig' || q.uitslag || nu >= q.sluitOp) return null;
-  if (nu >= q.dichtOp && q.bezet < minimum) return null;   // aanmelden kan niet meer, dus de server zegt hem meteen weer af
+  if (nu >= q.dichtOp && q.bezet < minimum && geteld(q, nu) === false) return null;   // aanmelden kan niet meer, dus de server zegt hem meteen weer af
   if (nu >= q.startOp) return 'verzet';
   if (inDeWeg(q, q.sluitOp, weken, nu)) return 'botst';
   return laatsteUur(q, nu) && q.vragen < VRAGEN ? 'vragen' : 'door';

@@ -23,11 +23,12 @@ export const vijftien = () => Array.from({ length: STAPPEN }, (_, i) => voorbeel
 
 /**
  * → s: {weken, aan, log, bak, stuk, rpc(), client, antwoord()}. stuk = fn(naam van het verzoek, args) → 'voor' (het komt niet aan), 'na' (het antwoord komt
- * niet terug) of niets. wacht = fn(naam) → een belofte: zolang blijft het verzoek onderweg.
+ * niet terug) of niets. wacht = fn(naam) → een belofte: zolang blijft het verzoek onderweg. metGeteld: zeg bij elke week of er al geteld is. Dat doet de
+ * echte server nog niet, maar de app leest het al.
  */
 export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum = 5, vertraag = 0 } = {}) {
   let teller = 0; const uuid = soort => `${soort}0000000-0000-4000-8000-${String(++teller).padStart(12, '0')}`;
-  const s = { weken: [], aan: true, beheerder, log: [], bak: {}, stuk: null, wacht: null, mails: [] };
+  const s = { weken: [], aan: true, beheerder, log: [], bak: {}, stuk: null, wacht: null, metGeteld: false, mails: [] };
 
   // ---------- opzetten ----------
   /** Een week erbij. o: genre, films, vragen, deelnemers en andere kolommen; ook een andere tijd (start_op: ms). */
@@ -72,7 +73,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     .sort((a, b) => a.plek - b.plek)[0] || null;
   /** De winnaar heeft geen account meer, en iemand anders kan de kaartjes nog krijgen (intern.quiz_prijs_vrij). */
   const vrij = w => w.kaartjes && w.uitslag && !w.verstuurd && !huidige(w) && !!volgende(w);
-  const zeg = (p, tekst, kaart = null, van_fillem = true) => p.berichten.push({ id: uuid('b'), van_fillem, tekst, kaart, film_id: null, created_at: iso(nu()) });
+  const zeg = (p, tekst, kaart = null, van_fillem = true, film_id = null) => p.berichten.push({ id: uuid('b'), van_fillem, tekst, kaart, film_id, created_at: iso(nu()) });
   function geefPrijs(w, d, plek) {
     const p = {
       id: uuid('c'), wie: d.gebruikersnaam, toon: d.weergavenaam, plek, tot: ams(plus(vandaag(nu()), 7), '23:59'),
@@ -122,6 +123,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   const weekVorm = w => ({
     id: w.id, maandag: w.maandag, genre: w.genre, kaartjes: w.kaartjes, ...Object.fromEntries(TIJDEN.map(k => [k, iso(w[k])])),
     films: w.films, vragen: w.vragen.length, bezet: w.deelnemers.filter(d => !d.reden).length, spelers: w.spelers, afgezegd: w.afgezegd_om, uitslag: w.uitslag,
+    ...(s.metGeteld ? { geteld: w.besloten } : {}),
     prijs: huidige(w) ? { stand: stand(w, huidige(w)), wacht: w.prijzen.some(p => laatste(p) && !laatste(p).van_fillem) }
       : vrij(w) ? { stand: 'voorbij', wacht: false } : null
   });
@@ -234,11 +236,11 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       p.ingevuld_op = null; p.tot = Math.max(p.tot, ams(plus(vandaag(nu()), 3), '23:59')); return heel(w);
     }
   };
-  /** De winnaar doet iets: het kaartje invullen, of iets schrijven. */
+  /** De winnaar doet iets: het kaartje invullen, of iets schrijven (ook iemand die hem al kwijt is, en ook alleen een film). */
   s.vulIn = (w, o = {}) => Object.assign(huidige(w), {
     film_id: 101, film2_id: null, bioscoop: 'Tuschinski Amsterdam', dag: plus(vandaag(nu()), 9), dagdeel: 'avond', ingevuld_op: nu(), ...o
   });
-  s.schrijf = (w, tekst, p = huidige(w)) => zeg(p, tekst, null, false);
+  s.schrijf = (w, tekst, p = huidige(w), film = null) => zeg(p, tekst, null, false, film);
   s.huidige = huidige;
 
   // ---------- als client van supabase-js, en als verzoek van de browser ----------

@@ -13,8 +13,9 @@ import { heleWeek, nu, stand, weekVan } from './logic.js';
 import { plaatsVoor, plekken, schoon, standVan, werkStand } from './vragen.js';
 import { filmsVan } from './films.js';
 import { genreKop, taakKop, tk } from './woorden.js';
-import { attr, foutRegel, kopDeel, laadt, zekerKnop } from './delen.js';
+import { attr, foutRegel, foutVan, kopDeel, laadt, zekerKnop } from './delen.js';
 import { bewaarFout, filmNaam, foutZin, tipZin } from './vraag-screen.js';
+import { doorKnop } from './week-screen.js';
 
 const regels = (lijst, klas) => lijst.map(z => `<small class="${klas}">${z}</small>`).join('');
 const alineas = (lijst, klas) => lijst.map(z => `<p class="${klas}">${z}</p>`).join('');
@@ -40,15 +41,19 @@ function misKop(d, { fout, anders, mist }, los) {
   const zin = `${tk('vragen.opToestel', { n: los || 2 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
   return kopDeel({ kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin, knop });
 }
-/** Bovenaan: hoeveel er nog moeten, of dat alles er staat. */
+/** Bovenaan: hoeveel er nog moeten, of dat alles er staat. Dat telt wat hier staat: het getal van de server loopt achter zolang er iets onderweg is. */
 function kopVan(d, q, leeg) {
-  const taak = takenVan(q, nu()).find(t => t.wat === 'vragen'), er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id);
+  const er = plekken(d.id), los = er.filter(p => standVan(p) === 'los').length, werk = werkStand(d.id), zo = { ...q, vragen: VRAGEN - werk.mist };
+  const taak = takenVan(zo, nu()).find(t => ['vragen', 'door'].includes(t.wat));
   const nieuw = werk.gezien && werk.mist > 0; if (werk.anders || (werk.fout && !(nieuw && werk.fout === 'te-weinig'))) return misKop(d, werk, los);
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
   if (nieuw) return kopDeel({ kop: tk('vragen.nieuweNog', { n: werk.mist }), zin: tk('vragen.nieuweUitleg'), knop });
   if (los) return kopDeel({ kop: tk('bewaren'), knop });
-  if (taak) { const { kop, zin } = taakKop({ q, ...taak }, nu()); return kopDeel({ kop, zin, knop }) }
+  if (taak) {   // zegde de server hem af omdat ze er niet stonden, dan gaat hij niet vanzelf weer door zodra ze er zijn
+    const { kop, zin } = taakKop({ q: zo, ...taak }, nu()), door = taak.wat === 'door'; return kopDeel({ kop, zin, knop: (door ? doorKnop(d) : '') + knop }) + foutVan(d, 'door');
+  }
+  if (werk.mist) return kopDeel({ kop: tk('doe.vragen.nog', { n: werk.mist }), knop });
   const n = verdeling(er.filter(p => standVan(p) !== 'leeg').map(p => p.v));
   return kopDeel({ kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', n), knop: speelKnop(d) + knop });
 }
@@ -84,7 +89,7 @@ function voorbeeld(v, films, zinnen) {
 /** Waar je nog naar moet kijken voordat je ze bewaart: overgeslagen nummers, te veel vragen, en wat pas opvalt als je ze naast elkaar legt. */
 const letOp = (g, plek) => [
   g.mist.length ? tk('plak.mist', { n: g.mist.length, nrs: lijstTekst(g.mist.map(String)) }) : '',
-  plek.teVeel ? tk('plak.teVeel', { n: plek.teVeel }) : '', plek.geenPlek ? tk('plak.geenPlek') : '', ...lijstTips(g.vragen).map(tipZin)
+  plek.teVeel ? tk('plak.teVeel', { n: plek.teVeel, van: g.vragen[VRAGEN].nr, tot: g.vragen.at(-1).nr }) : '', plek.geenPlek ? tk('plak.geenPlek') : '', ...lijstTips(g.vragen).map(tipZin)
 ].filter(Boolean);
 /** Regels waar niets van te maken was. */
 const overDeel = over => (over.length ? `${sectieKop(tk('plak.over'))}<p class="small">${tk('plak.overUitleg')}</p>

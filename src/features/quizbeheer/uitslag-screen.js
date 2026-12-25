@@ -34,7 +34,7 @@ const spelerRij = (id, voor) => s => {
 function standDeel(heel, kop, n) {
   const { week: q, spelers } = heel, rest = spelers.length > n; if (!spelers.length) return `${sectieKop(kop)}<p class="small">${tk('speler.wegna')}</p>`;
   const alle = rest ? `<div class="acts">${button({ label: tk('alleSpelers', { n: spelers.length }), attrs: { 'data-qb-spelers': q.id } })}</div>` : '';
-  return sectieKop(kop, `<span>${tk('punten')}</span>`) + spelers.slice(0, n).map(spelerRij(q.id)).join('') + alle;
+  return sectieKop(kop, `<span class="qbkant">${tk('punten')}</span>`) + spelers.slice(0, n).map(spelerRij(q.id)).join('') + alle;
 }
 /** Venster 'qbSpelers': iedereen die meedoet. desc: {id}. */
 export function drawSpelers(d) {
@@ -88,7 +88,7 @@ function uitsluitDeel(d, s, mis, wint) {
 export function drawSpeler(d) {
   const heel = heleWeek(d.id), s = heel?.spelers.find(x => x.gebruikersnaam === d.naam); if (!s) return openSheet(`<h3>${tk('speler.weg0')}</h3>`);
   const p = huidigePrijs(heel), wint = p?.gebruikersnaam === s.gebruikersnaam && p.stand !== 'gestuurd';
-  const mis = foutRegel(d.fout, f => (SPELER_FOUT[f] ? tk(SPELER_FOUT[f]) : foutTekst(f)));
+  const mis = foutRegel(d.fout, f => (SPELER_FOUT[f] ? tk(SPELER_FOUT[f]) : foutTekst(f)), ' data-fout');
   const weer = wint ? `<p class="small">${tk('speler.weerWinnaar', { naam: naamVan(s) })}</p>` : '';
   const terug = `<p class="small">${tk('speler.reden')} ${esc(s.uitgesloten)}</p>${mis}${knopTekst(d, tk('speler.terug'), 'qbTerugzetten', '')}${weer}`;
   openSheet(`<h3>${naamVan(s)}</h3>${s.weergavenaam ? `<p class="small">@${esc(s.gebruikersnaam)}</p>` : ''}
@@ -102,6 +102,6 @@ export function drawNakijk(d) {
   const knop = magSchrappen(heel.week, nu()) ? knopTekst(d, tk(v.geschrapt ? 'vraag.terug' : 'vraag.schrap'), 'qbSchrap', '') : '';
   const uitleg = v.geschrapt ? tk('vraag.isGeschrapt') : knop ? tk('vraag.schrapUitleg') : '';
   openSheet(`<h3>${tk('vraag.kop', { n: v.nr })}</h3><p class="qbzin">${esc(v.vraag)}</p><ul class="qbantw">${v.antwoorden.map(antwoord).join('')}</ul>
-    <p class="small">${v.gespeeld ? tk('vraag.door', { n: v.goedDoor, max: v.gespeeld }) : tk('vraag.niemand') + '.'}</p>${bronLink(v.bron)}${foutRegel(d.fout)}
+    <p class="small">${v.gespeeld ? tk('vraag.door', { n: v.goedDoor, max: v.gespeeld }) : tk('vraag.niemand') + '.'}</p>${bronLink(v.bron)}${foutRegel(d.fout, foutTekst, ' data-fout')}
     ${knop}${uitleg ? `<p class="small qbuitleg">${uitleg}</p>` : ''}`);
 }

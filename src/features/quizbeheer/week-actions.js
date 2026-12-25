@@ -2,12 +2,13 @@
 import { $, vergeetHtml } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { back, keepTop, show, topS } from '../../core/sheets.js';
+import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { schrap, sluitUit, verzet, zegAf, zetWeek } from '../../core/gedeeld/quizbeheer.js';
 import { heleWeek, laadWeek, nu, weekVan, weken } from './logic.js';
 import { keurStart, tijdenBij } from './taken.js';
 import { inNederland, plusDagen, tijdstip } from './tijd.js';
-import { tk } from './woorden.js';
+import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
 import { tijdUit } from './week-screen.js';
 import { doe, herteken, isTop, teken, weetZeker, wek } from './doen.js';
@@ -20,7 +21,10 @@ registerActions({
   qbAf() {
     const d = topS(); if (isTop('quizWeek') && !d.bezig && weetZeker(d, 'zekerAf')) doe(d, 'zekerAf', () => zegAf(d.id));
   },
-  qbDoor() { const d = topS(); if (isTop('quizWeek')) doe(d, 'door', () => zegAf(d.id, false), tk('terug.klaar')) },
+  qbDoor() {   // was er nog niet geteld, dan doet de server dat meteen, en zijn het er te weinig, dan gaat hij alsnog niet door
+    const d = topS(), klaar = r => toast(r.week.afgezegd ? foutTekst('te-weinig') : tk('terug.klaar'));
+    if (isTop('quizWeek', 'qbVragen')) doe(d, 'door', () => zegAf(d.id, false), klaar);
+  },
   qbVerzet() {
     const d = topS(), q = weekVan(d.id); if (!isTop('qbTijd') || d.bezig || !q) return;
     const startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: nu(), weken: alle }), weer = !!q.afgezegd;

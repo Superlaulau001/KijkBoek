@@ -2,11 +2,12 @@
 // node tools/rooktest/quizbeheer.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--foto=<map>] [--deel=1/2]
 //   [--maat=telefoon,telefoon-klein,tablet,laptop] [--taal=en] [--letters=130]
 // Exit 1 als een proef mislukt. --foto zet elk scherm op de foto. Alles in één keer past niet in de tijd: gebruik --deel of --alleen.
-// De proeven staan in quizbeheer-proeven.mjs en quizbeheer-plek.mjs. Er gaat niets naar Supabase, en de mensen en de films zijn verzonnen.
+// De proeven staan in quizbeheer-proeven.mjs, quizbeheer-prijs.mjs en quizbeheer-plek.mjs. Er gaat niets naar Supabase, en de mensen en de films zijn verzonnen.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { foto as maakFoto, zetMaat } from './breed-schermen.mjs';
 import { maakProeven } from './quizbeheer-proeven.mjs';
+import { maakPrijs } from './quizbeheer-prijs.mjs';
 import { maakPlek } from './quizbeheer-plek.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--'));
@@ -42,7 +43,7 @@ async function kijk(o, naam, { heel = false, past = true } = {}) {
 }
 
 const [deel, delen] = optie('deel', '1/1').split('/').map(Number), t0 = Date.now(); let mis = 0;
-const rij = maten.flatMap(maat => [...maakProeven({ kijk, gelijk, tot, taal }), ...maakPlek({ kijk, gelijk, tot })].map(p => ({ ...p, maat })))
+const rij = maten.flatMap(maat => [maakProeven, maakPrijs, maakPlek].flatMap(maak => maak({ kijk, gelijk, tot, taal })).map(p => ({ ...p, maat })))
   .filter((p, i) => p.naam.toLowerCase().includes(alleen) && i % delen === deel - 1);
 /** Eén proef, met een eigen profiel en een eigen server. */
 async function doe(p) {
