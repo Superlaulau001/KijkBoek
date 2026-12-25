@@ -231,6 +231,7 @@ begin
       perform intern.fillem_stuurt(p.gesprek_id, 'We hebben niets van je gehoord. Daarom gaan de kaartjes naar de volgende in de uitslag. Doe gerust nog eens mee met de filmquiz.');
     end if;
   end if;
+  delete from intern.quiz_mails m where m.quiz_id = quiz and m.soort = 'geen-reactie';   -- reageert deze ook niet, dan komt er een nieuwe
   perform intern.quiz_geef_prijs(quiz, volgende, plaats);
   -- was nummer 1 uitgesloten of weg, dan is dit de winnaar; wie als nummer 2 invalt, slaat de week erna niet over
   update intern.quizzen x set winnaar = volgende where x.id = quiz and x.winnaar is null and plaats = 1;
@@ -244,25 +245,28 @@ language plpgsql security definer set search_path = '' as $$
 declare
   nu timestamptz := pg_catalog.now();
 begin
-  -- aan de beheerder: de films ontbreken (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00). Na verzetten nog eens.
+  -- aan de beheerder: de films ontbreken (maandag vanaf 08:00) of de vragen zijn niet compleet (woensdag vanaf 08:00). Na verzetten nog eens. Zagen de
+  -- spelers er toen al een paar, dan staan er wel 15, maar tellen ze niet allemaal meer mee: dat is een andere mail.
   insert into intern.quiz_mails (soort, quiz_id)
   select 'films', q.id from intern.quizzen q
   where q.afgezegd_op is null and q.films = '{}' and nu >= q.films_op - interval '4 hours' and nu < q.start_op
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'films' and m.created_at >= q.films_op - interval '4 hours');
   insert into intern.quiz_mails (soort, quiz_id)
-  select 'vragen', q.id from intern.quizzen q
-  where q.afgezegd_op is null and nu >= q.start_op - interval '12 hours' and nu < q.start_op - interval '1 hour'
-    and (select count(*) from intern.quiz_vragen v where v.quiz_id = q.id) < intern.quiz_aantal()
-    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = 'vragen' and m.created_at >= q.start_op - interval '12 hours');
+  select x.soort, q.id from intern.quizzen q cross join lateral (
+    select case when count(*) < intern.quiz_aantal() then 'vragen' else 'vragen-gezien' end as soort, count(*) filter (where v.geschrapt_op is null) as tellen
+    from intern.quiz_vragen v where v.quiz_id = q.id) x
+  where q.afgezegd_op is null and nu >= q.start_op - interval '12 hours' and nu < q.start_op - interval '1 hour' and x.tellen < intern.quiz_aantal()
+    and not exists (select 1 from intern.quiz_mails m where m.quiz_id = q.id and m.soort = x.soort and m.created_at >= q.start_op - interval '12 hours');
   -- aan de winnaar: na drie dagen, of zodra het kaartje opnieuw is opengezet (dan staat er al een film)
   insert into intern.quiz_mails (soort, quiz_id, user_id)
   select 'herinnering', p.quiz_id, p.winnaar from intern.quiz_prijzen p
   where intern.quiz_prijs_stand(p) = 'invullen' and (p.created_at < nu - interval '3 days' or p.film_id is not null)
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'herinnering' and m.user_id = p.winnaar);
-  -- aan de beheerder: de winnaar reageerde niet of heeft geen account meer, of de gekozen dag komt eraan en de kaartjes zijn nog niet verstuurd
+  -- aan de beheerder: de winnaar reageerde niet of heeft geen account meer en er is nog iemand om ze aan te geven, of de gekozen dag komt eraan en de
+  -- kaartjes zijn nog niet verstuurd
   insert into intern.quiz_mails (soort, quiz_id)
   select 'geen-reactie', p.quiz_id from intern.quiz_prijzen p
-  where p.vervallen_op is null and p.ingevuld_op is null and p.gestuurd_op is null and nu > p.tot
+  where p.vervallen_op is null and p.ingevuld_op is null and p.gestuurd_op is null and nu > p.tot and exists (select 1 from intern.quiz_volgende(p.quiz_id))
     and not exists (select 1 from intern.quiz_mails m where m.quiz_id = p.quiz_id and m.soort = 'geen-reactie' and m.created_at > p.tot);
   insert into intern.quiz_mails (soort, quiz_id)
   select 'geen-reactie', q.id from intern.quizzen q
@@ -287,6 +291,9 @@ declare
   uit jsonb;
 begin
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('quiz-mail', 0));   -- twee aanroepen tegelijk: de tweede krijgt niets
+  -- 'vul je kaartje in' klopt niet meer als dat al gedaan is, als de winnaar net is uitgesloten, of als de kaartjes naar een ander gingen
+  delete from intern.quiz_mails m using intern.quiz_prijzen p
+  where m.gemaild_at is null and m.soort in ('gewonnen', 'herinnering') and p.quiz_id = m.quiz_id and p.winnaar = m.user_id and intern.quiz_prijs_stand(p) <> 'invullen';
   with nu as (
     update intern.quiz_mails m set bezig_at = pg_catalog.now(), pogingen = m.pogingen + 1
     where m.id in (select x from intern.quiz_mail_te_doen() x order by x limit 20) returning m.*

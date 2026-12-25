@@ -41,7 +41,7 @@ Vraag `nr` begint op `T = start_op + (nr − 1) × 15 s`.
 **Wat vastgelegd wordt** (de rest is rekenwerk): `besloten_op` (gaat hij door?), `afgezegd_op` + `afgezegd_om`, `uitslag_gemaakt_op`. Dat doet `intern.quiz_bij()`. Die draait bij elke `quiz_stand` als er iets aan de beurt is, en anders bij de taak van elke 5 minuten. Wie het eerst komt, maakt het.
 
 - Na `dicht_op`: minder dan 5 aanmeldingen = afgezegd (`te-weinig`), voorgoed.
-- Vanaf een uur voor `start_op`: geen 15 vragen = afgezegd (`geen-vragen`).
+- Vanaf een uur voor `start_op`: geen 15 vragen, of na het verzetten geen enkele die nog telt = afgezegd (`geen-vragen`).
 - Na `uitslag_op`: de punten, de plekken, het bericht in de groepschat, en het bericht aan de winnaar.
 
 Gaat er bij dat bijwerken iets mis, dan gaan de quizpagina en het beheerscherm toch open (`quiz_probeer_bij`); de fout staat in het logboek van de database, en de taak van elke 5 minuten probeert het opnieuw.
@@ -82,7 +82,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
     "meedoen": true, "uitgesloten": null, "gesprek": "…",
     "films": [603, 157336],
     "punten": { "punten": 1486, "goed": 12, "van": 15 },
-    "uitslag": { "top": [ { "plek": 1, "gebruikersnaam": "…", "weergavenaam": "…", "punten": 1932, "goed": 14, "jij": false, "goud": true } ], "plek": 23, "van": 131 }
+    "uitslag": { "top": [ { "plek": 1, "gebruikersnaam": "…", "weergavenaam": "…", "punten": 1932, "goed": 14, "jij": false, "goud": true } ], "plek": 23, "gewonnen": false, "van": 131 }
   },
   "volgende": [ { "id": "…", "maandag": "…", "genre": "…", "open_op": "…", "dicht_op": "…", "films_op": "…", "start_op": "…", "uitslag_op": "…", "sluit_op": "…", "kaartjes": true } ],
   "prijs": { "id": "…", "gesprek": "…", "stand": "invullen", "tot": "…" }
@@ -98,9 +98,9 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 - `gesprek`: alleen voor wie in de groep zit, tot `sluit_op`.
 - `films`: `null` tot `films_op`; daarna een lijst, die leeg is zolang er niets gekozen is.
 - `punten`: vanaf het einde, voor wie minstens één vraag instuurde. Anders `null`, ook als je bent uitgesloten. `van` = het aantal vragen dat telt (een geschrapte niet).
-- `uitslag`: vanaf de uitslag, alleen voor deelnemers. In `top` alleen wie punten heeft. Zonder naam (`null`) = iemand met wie je een blokkade hebt; diens `goud` klopt dan nog wel. `plek` is `null` als je niet speelde. `van` = hoeveel mensen speelden.
+- `uitslag`: vanaf de uitslag, alleen voor deelnemers. In `top` alleen wie punten heeft. Zonder naam (`null`) = iemand met wie je een blokkade hebt; diens `goud` klopt dan nog wel. `plek` is `null` als je niet speelde. `gewonnen`: de server heeft jou als winnaar. Kijk daarnaar en niet naar `plek`: valt de winnaar weg nadat zijn kaartjes zijn verstuurd, dan schuift nummer 2 op naar plek 1, maar won die niets; en haalde niemand punten, dan won niemand. `van` = hoeveel mensen speelden.
 - `volgende`: hooguit vier weken die nog opengaan, zonder overgeslagen weken.
-- `prijs`: alleen voor wie de kaartjes krijgt. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek.
+- `prijs`: alleen voor wie de kaartjes krijgt. `stand`: `invullen`, `ingevuld`, `gestuurd` of `voorbij`. `voorbij` betekent niet altijd dat de tijd om is: de kaartjes kunnen ook naar een ander zijn, of de winnaar is uitgesloten of geschorst. Schrijf er dus geen reden bij; die staat in het gesprek. Heeft iemand er twee (gewonnen, en van een andere week doorgekregen), dan staat hier eerst wat nog ingevuld moet worden en het eerst verloopt, en anders de laatste.
 
 ### De andere
 
@@ -161,9 +161,9 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 ## Mail, plaatjes en opruimen
 
 - Eén geplande taak, `fillem-quiz`, elke 5 minuten: `intern.quiz_werk()`. Die zet weken klaar, werkt bij, zet mails klaar, ruimt op, en belt de mailfunctie als er iets ligt.
-- `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
+- `meldingen-mail` krijgt dan `{"quiz": true}` en doet alleen de quizmails (`quiz_mail_claim`, `quiz_mail_klaar`). Naar de beheerder: `films`, `vragen`, `vragen-gezien` (na het verzetten tellen ze niet allemaal meer mee), `te-weinig`, `ingevuld`, `schreef`, `kopen`, `geen-reactie`. Naar de speler: `gewonnen`, `herinnering`, `kaartjes`, `gaat-niet-door` (alleen bij te weinig aanmeldingen, dus nooit een hele groep tegelijk). Lukt een mail niet, dan probeert hij het zeven keer om de 10 minuten en daarna elke twee uur, tot drie dagen. Een adres op `.invalid` (een testaccount) wordt afgevinkt zonder te versturen.
 - De bak `kaartjes` in Storage is besloten: `<prijs-id>/<uuid>.png` (of jpg, webp), hooguit 10 MB en 4 per prijs. De beheerder mag alles, de winnaar alleen lezen wat echt verstuurd is. Een plaatje dat nergens meer bij hoort, haalt `ontdek-opruimen` na een dag weg (`kaartjes_weg_lijst`).
-- Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 30 dagen na de gekozen dag (koos de winnaar geen dag, dan tot 90 dagen na het versturen, of 30 dagen na de laatste dag waarop het kon); een mail aan een speler 30 dagen. Vragen en genres blijven, daar staat niets van mensen in.
+- Bewaartermijnen: deelnemers, antwoorden en de groepschat tot 30 dagen na `sluit_op`; `winnaar` tot 8 weken na `maandag`; de prijs met zijn gesprek en plaatjes tot 90 dagen na het versturen (in het gesprek kan een latere dag zijn afgesproken), of als er nooit kaartjes kwamen tot 30 dagen na de laatste dag om te kiezen. Wat ingevuld is en nog gestuurd moet worden, blijft altijd; een mail aan een speler 30 dagen. Vragen en genres blijven, daar staat niets van mensen in.
 - **Volgorde bij het online zetten:** eerst de migraties, dan de functies `meldingen-mail` en `ontdek-opruimen`, en pas daarna de quiz aan (`quiz_zet_aan`). Stap voor stap: [quiz-live.md](../../quiz-live.md).
 
 ## De app

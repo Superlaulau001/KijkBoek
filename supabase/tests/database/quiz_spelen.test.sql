@@ -417,7 +417,7 @@ select is(pg_temp.plek_van(5) || ' ' || pg_temp.top(), '5/7 1 Bas 450 3, 2 Cor 3
 select pg_temp.als(2);
 select pg_temp.klok(2, 1, '28 hours');
 select is(pg_temp.week() #- '{uitslag,top}',
-  '{"bezet": 9, "spelers": 8, "afgezegd": null, "meedoen": true, "uitgesloten": null, "gesprek": null, "punten": {"punten": 450, "goed": 3, "van": 14}, "uitslag": {"plek": 1, "van": 7}}',
+  '{"bezet": 9, "spelers": 8, "afgezegd": null, "meedoen": true, "uitgesloten": null, "gesprek": null, "punten": {"punten": 450, "goed": 3, "van": 14}, "uitslag": {"plek": 1, "gewonnen": true, "van": 7}}',
   'de groep is dicht: je punten, je plek en de uitslag staan er nog, en verder niets');
 select pg_temp.klok(3, 1, interval '-79 hours' - interval '1 microsecond');
 select is(public.quiz_stand() #>> '{quiz,id}', pg_temp.qz(2)::text, 'ook nog net voordat de volgende groep opengaat');
