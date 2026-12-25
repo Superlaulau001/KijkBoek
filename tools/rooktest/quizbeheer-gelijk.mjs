@@ -151,6 +151,7 @@ async function schors(n, aan) {
   else await db.query('delete from intern.geschorst where user_id = $1', [mensen.get(n)]);
   for (const x of s.weken.flatMap(w => [...w.deelnemers, ...w.prijzen])) if (x.gebruikersnaam === n || x.wie === n) x.geschorst = aan;
   tel(aan ? 'geschorst' : 'niet meer geschorst', { ok: true });
+  await db.query('select intern.quiz_werk()');   // een oude prijs die daardoor niet meer verstuurd hoeft te worden, gaat bij de volgende beurt van de taak weg
 }
 
 // ---------- wat de beheerder doet ----------
