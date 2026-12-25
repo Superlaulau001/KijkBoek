@@ -29,7 +29,7 @@ const zinnen = (l, soort = '') => l.map(r => `<p${soort && ` class="${soort}"`}>
 const DOEK = {
   licht: p => doek(`<h2>${p.win}</h2><p>${p.doel}</p>`),
   gordijn: ({ stand: s }) => doek(s.tot ? `<h2 class="qaftel">${s.kop} ${klokVak(s.tot)}</h2>` : `<h2>${s.kop || s.regels[0].replace(/\.$/, '')}</h2>`, 'dicht'),
-  zwart: ({ stand: s }) => (s.punten ? puntenDoek(s.punten) : doek(`<h2>${s.kop}</h2>`, 'zwart')),
+  zwart: ({ stand: s }) => (s.punten ? puntenDoek(s.punten) : doek(`<h2>${s.kop}</h2>${zinnen(s.regels.slice(0, -1))}`, 'zwart')),   // de laatste regel staat onder je stoel
   winst: ({ prijs, opDoek, uitslag }) => doek(opDoek ? `<h2>${prijs.kop}</h2><p>${prijs.regel}</p>` : `<h2>${tk('kaart.gewonnen')}</h2><p>${uitslag.punten}</p>`, 'qwinst'),
   lijst: p => `<h2 class="vo">${tk('kop.top5')}</h2>${topVijf(p.uitslag)}`
 };

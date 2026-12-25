@@ -62,7 +62,7 @@ registerActions({
   quizRegels() { toonPagina('spelregels', t('quiz.regels')); genavigeerd() },
   /** 'Herinner me elke week' op de quizpagina, in de iOS-app. */
   quizHerinner: () => zetHerinner('opgeven', !herinner.staat().opgeven),
-  /** 'Zet in je agenda' op de website: de quiz als je meedoet, anders de volgende keer dat je je kunt opgeven. */
+  /** In je agenda, op de website: de quiz als je meedoet, anders de volgende keer dat jij je kunt opgeven (agenda.js). */
   quizAgenda() {
     const a = afspraakVan(beeldVan(bron().stand(), bron().nu())); if (!a) return;
     const adres = location.protocol === 'https:' ? location.origin + '/quiz' : '';

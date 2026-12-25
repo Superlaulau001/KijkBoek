@@ -119,14 +119,16 @@ test('afgezegd terwijl je meedoet: waarom, en wanneer de volgende is', () => {
 
 test('net na de laatste vraag, met een stand van ervoor: je punten komen, en dat is iets anders dan dat je er niet bij was', () => {
   const na = op(13, 20, 5), uit = op(14, 12, 1), x = (s, q, nu = na) => { const { b, p, k } = kijk({ ...s, quiz: quiz({ ...MEE, ...q }) }, nu); return { b, p, k, zie: [p.doek, p.stand.kop, ...p.stand.regels, p.rij.ik, k.stoelen[3]] } };
-  const eerder = { nu: op(13, 20, 3) }, net = x(eerder); assert.deepEqual(net.zie, ['zwart', 'De quiz is voorbij', 'Je punten komen zo.', true, 'ik'], 'je hoofd blijft zitten, ook op de kaart');
-  assert.deepEqual([net.k.kop, net.k.regel, labels(net.p.stand)], ['De quiz is voorbij', 'Je punten komen zo.', ['Naar de chat*']], 'de knop is dezelfde als straks: die verspringt dus niet');
-  assert.deepEqual(x({ ...eerder, fout: 'offline' }).zie.slice(1, 3), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.']); assert.equal(x({ ...eerder, fout: 'server' }).p.stand.regels[0], 'Je punten komen zo.', 'een haperende server is zo weer terug');
-  assert.deepEqual(x({}).zie, ['zwart', 'Je was er niet bij', 'Morgen om 12.00 staat de top 5 in de groep.', false, ''], 'een stand van erna zonder punten: dan pas weten we het');
-  assert.deepEqual(x({}, { punten: PUNTEN }).zie.slice(1, 3), ['1.486 punten', '12 van de 15 vragen goed']);
+  const eerder = { nu: op(13, 20, 3) }, net = x(eerder); const TOP5 = 'Morgen om 12.00 staat de top 5 in de groep.';
+  assert.deepEqual(net.zie, ['zwart', 'De quiz is voorbij', 'Je punten komen zo.', TOP5, true, 'ik'], 'je hoofd blijft zitten, ook op de kaart');
+  const er = x({}, { punten: PUNTEN }); assert.deepEqual([net.k.kop, net.k.regel, labels(net.p.stand)], ['De quiz is voorbij', TOP5, ['Naar de chat*']]); assert.deepEqual([er.k.regel, er.p.stand.regels.at(-1), labels(er.p.stand)], [TOP5, TOP5, ['Naar de chat*']], 'onder je stoel verandert er niets als je punten er zijn: de knop verspringt niet');
+  assert.deepEqual(x({ ...eerder, fout: 'offline' }).zie.slice(1, 4), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.', TOP5]); assert.equal(x({ ...eerder, fout: 'server' }).p.stand.regels[0], 'Je punten komen zo.', 'een haperende server is zo weer terug');
+  assert.deepEqual(x({}).zie, ['zwart', 'Je was er niet bij', TOP5, false, ''], 'een stand van erna zonder punten: dan pas weten we het');
+  assert.deepEqual(er.zie.slice(1, 4), ['1.486 punten', '12 van de 15 vragen goed', TOP5]);
   // en hetzelfde als de uitslag er hoort te zijn, maar nog niet binnen is
   const oud = { nu: op(14, 11, 50) }; assert.deepEqual(x(oud, { punten: PUNTEN }, uit).zie, ['zwart', '1.486 punten', '12 van de 15 vragen goed', 'De top 5 komt zo.', true, 'ik']); assert.deepEqual(x(oud, {}, uit).zie, ['zwart', 'Je was er niet bij', 'De top 5 komt zo.', false, '']);
-  assert.deepEqual(x(eerder, {}, uit).zie, ['zwart', 'De quiz is voorbij', 'De top 5 komt zo.', true, 'ik'], 'een halve dag zonder internet');
+  assert.deepEqual(x(eerder, {}, uit).zie, ['zwart', 'De quiz is voorbij', 'De top 5 komt zo.', true, 'ik'], 'je was een halve dag weg');
+  assert.deepEqual(x({ ...eerder, fout: 'offline' }, {}, uit).zie.slice(1, 3), ['De quiz is voorbij', 'Zodra je weer internet hebt, zie je hier hoe het ging.']);
 });
 
 test('nul punten: wel de streepjes, en winnen kan niet zonder punten', () => {
