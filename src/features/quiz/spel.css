@@ -84,8 +84,9 @@
 .qvraag h2 { margin: auto 0 0; font: inherit; text-wrap: balance; overflow-wrap: anywhere; } .qvraag .qlang { font-size: var(--qlangeletter); line-height: 1.22; letter-spacing: -.01em; }
 .qspeelvak.klaar .qvraag { color: var(--kleur-tekst-zacht); }
 .qantwoorden { flex: none; display: grid; gap: var(--qtussen); padding: 0 var(--qzijde) var(--qvoet); }
-/* Een letter verandert nooit van plek, grootte of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd */
-.qantw { --qvink: clamp(45px, 14.9cqw, 58px); --qrechts: calc(var(--qvink) + 32px); position: relative; display: flex; align-items: center; width: 100%; height: var(--qrijh); padding: 0 var(--qrechts) 0 min(16px, 4.2cqw); border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: calc(var(--qmaat, 1) * var(--qletter)); line-height: 1.2; text-align: left; }
+/* Een letter verandert nooit van plek, grootte of dikte; alleen het licht verandert. Rechts is altijd al ruimte voor het teken en voor jouw hoofd.
+   Een duim die een stukje verschuift, is geen vegen: dan telt hij nog (aanraken.js). Met twee vingers inzoomen kan op de website wel */
+.qantw { touch-action: pinch-zoom; --qvink: clamp(45px, 14.9cqw, 58px); --qrechts: calc(var(--qvink) + 32px); position: relative; display: flex; align-items: center; width: 100%; height: var(--qrijh); padding: 0 var(--qrechts) 0 min(16px, 4.2cqw); border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 500; font-size: calc(var(--qmaat, 1) * var(--qletter)); line-height: 1.2; text-align: left; }
 .qantw > span { text-wrap: balance; overflow-wrap: anywhere; }
 .qantw kbd { display: none; }
 .qantw.uit { background: none; color: var(--kleur-tekst-zacht); }

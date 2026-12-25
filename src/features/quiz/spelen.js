@@ -12,6 +12,7 @@ import { isNative } from '../../core/platform.js';
 import { onMetaChange } from '../../core/tmdb/meta.js';
 import { zodraLos } from '../../core/vinger.js';
 import OEFENVRAGEN from './oefenvragen.json' with { type: 'json' };
+import { volgVingers } from './aanraken.js';
 import { beeldVoorDoek, voorraad } from './beelden.js';
 import { gordijnNaar } from './gordijn.js';
 import { ZAAL_OPEN, aftelTekst } from './klok.js';
@@ -32,9 +33,10 @@ const DUBBEL = 400;
 /** Je punten lopen in zoveel ms op naar het nieuwe totaal, als het gordijn open is. */
 const OPTELLEN = 600, EVEN = 300;
 /**
- * Wat er nu openstaat, of null: {el, quiz, spel, oefenen (telt het niet mee: wat 'Nog een keer' doet), terug (de knop waar je vandaan komt), klok, films (de beelden die al in de laag staan)}, en verder:
- * nr (de vraag die er staat), dwars (er ligt nog een vinger van de vorige vraag), sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging),
- * beeld (de film bij deze uitkomst), doek (wat er op het doek staat), gordijn (zijn doel), totaal, en wat je al voelde: gevoeld, geweten, tikte.
+ * Wat er nu openstaat, of null: {el, quiz, spel, oefenen (telt het niet mee: wat 'Nog een keer' doet), terug (de knop waar je vandaan komt), klok, films (de
+ * beelden die al in de laag staan)}, en verder: sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging), beeld (de film bij deze uitkomst),
+ * doek (wat er op het doek staat), gordijn (zijn doel), totaal, gestopt (dat hoorden we al, en de stand is opgehaald), en wat je al voelde: gevoeld, geweten,
+ * tikte.
  */
 let los = null;
 
@@ -70,23 +72,26 @@ function telOp(s) {
 /** Trillen op het moment zelf: een nieuwe vraag, en of je het goed had. */
 function voel(s) {
   if (s.deel === 'vraag' && s.vraag && los.gevoeld !== s.nr) { los.gevoeld = s.nr; feedback('quiz-vraag') }
-  if (s.uitkomst && los.geweten !== s.nr) { los.geweten = s.nr; if (s.uitkomst.punten) feedback('quiz-goed'); else if (s.keuze) feedback('quiz-fout') }
+  if (!s.uitkomst || los.geweten === s.nr) return;
+  los.geweten = s.nr; if (s.uitkomst.punten) feedback('quiz-goed'); else if (s.keuze && !s.uitkomst.geschrapt) feedback('quiz-fout');
 }
-const vrij = () => { if (los) los.dwars = false };
 /** Je kunt deze vraag niet meer kwijtraken: dan hoeft het kruisje het ook niet eerst te vragen. */
-const maaktNietUit = s => los.oefenen || s.deel !== 'vraag' || !s.vraag || !!s.keuze || s.weg;
+const maaktNietUit = s => los.oefenen || !!s.stop || s.deel !== 'vraag' || !s.vraag || !!s.keuze || s.weg;
 /** De tijd is om terwijl 'Ga je nu weg …' er nog staat: dat vlak kan weg, zodra er geen vinger meer op ligt. */
 const ruimOp = () => { if (los?.sluitVraag && maaktNietUit(los.spel.s)) zetVlak(false) };
 function teken() {
   if (!los) return;
   const { el, spel, oefenen, quiz } = los, s = spel.s;
-  if (s.nr !== los.nr) { los.nr = s.nr; los.dwars = true; zodraLos(vrij) }   // een vinger die er al lag, hoort nog bij de vorige vraag
   if (los.sluitVraag && maaktNietUit(s)) zodraLos(ruimOp);
   // het beeld van de film kiezen we één keer, als de uitkomst er is: komt het later binnen, dan wisselt het deze vraag niet meer
   if (!s.uitkomst) los.beeld = null; else los.beeld ??= beeldVoorDoek(s.uitkomst.filmId);
   los.doek = werkBij(el, s, { quiz, oefenen, week: oefenen ? null : weekVan(bron().stand(), bron().nu()), nu: bron().nu(), blijf: t(isNative() ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'), beeld: los.beeld || '', sluitVraag: los.sluitVraag });
   telOp(s); tel(); voel(s);
+  if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand() }
 }
+/** De stand opnieuw ophalen, want het spel hoort het soms eerder als er iets anders is. Niet iedereen op dezelfde tel; maar ben je uitgesloten, dan wil je meteen
+ *  weten waarom, en dat geldt alleen voor jou. */
+const haalStand = () => setTimeout(() => bron().kijk({ opnieuw: true }), los?.spel.s.stop === 'uitgesloten' ? 0 : Math.random() * 2000);
 /** De beelden van alle films van deze week alvast laden, onzichtbaar en door elkaar: hieraan zie je niet welke film bij de vraag hoort. */
 function vulBeelden() {
   if (!los) return;
@@ -97,9 +102,10 @@ function vulBeelden() {
 // ---------- openen en sluiten ----------
 function open(quiz, vanWaar, oefenen) {
   if (los) return;
-  const terug = focusKnop(), spel = maakSpel({ quiz, bron: vanWaar, bij: teken, zichtbaar: () => !isVerborgen(), anders: () => setTimeout(() => bron().kijk({ opnieuw: true }), Math.random() * 2000) });
+  const terug = focusKnop(), spel = maakSpel({ quiz, bron: vanWaar, bij: teken, zichtbaar: () => !isVerborgen(), anders: haalStand });
   document.body.insertAdjacentHTML('beforeend', `<div class="qspel" role="dialog" aria-label="${t('quiz.naam')}" tabindex="-1">${schil()}</div>`);
-  los = { el: document.body.lastElementChild, quiz, spel, oefenen, terug, klok: 0, films: new Set(), nr: 1, dwars: false, sluitVraag: false, op: -DUBBEL, beeld: null, doek: null, gordijn: null, totaal: 0 };
+  los = { el: document.body.lastElementChild, quiz, spel, oefenen, terug, klok: 0, films: new Set(), sluitVraag: false, op: -DUBBEL, beeld: null, doek: null, gordijn: null, totaal: 0 };
+  volgVingers(los.el, vraagNu, geef);
   los.afmelden = onMetaChange(vulBeelden); vulBeelden();
   bovenlaag(true, 'quiz', () => sluitSpel()); blijfWakker('quiz');
   spel.begin(); teken(); los.el.focus({ preventScroll: true });   // eerst kijken waar we zijn: wie midden in een vraag binnenkomt, ziet niet eerst het wachten
@@ -147,18 +153,21 @@ export function vraagSluiten() {
 }
 export function blijf() { if (los?.sluitVraag) zetVlak(false) }
 const geef = nr => { if (!los.sluitVraag && los.spel.kies(nr)) feedback('quiz-gekozen') };
-/** Een tik op een antwoord. Niet als je vinger er al lag toen de vraag kwam, en niet vlak na 'Blijf': die knop lag over deze rij heen. */
-export function kies(nr) { if (los && !los.dwars && !pasNet()) geef(nr) }
+/** Waar een vinger op een antwoord bij hoort (aanraken.js): de antwoorden die er nu staan. Vlak na 'Blijf' nergens bij: die knop lag over de antwoorden heen. */
+const vraagNu = () => (los && los.spel.s.deel === 'vraag' && !los.sluitVraag && !pasNet() ? los.spel.s.antwoorden : null);
+/** Een antwoord kiezen zonder het aan te raken: met VoiceOver, of met Enter. */
+export function kies(nr) { if (los && !pasNet()) geef(nr) }
 
 /** De stand van de server is anders: de quiz kan verzet of afgezegd zijn, of je doet niet meer mee. */
 function bijStand() {
-  if (!los || los.oefenen || los.spel.s.stop) return;
+  if (!los || los.oefenen) return;
   const st = bron().stand(), q = st.stand === 'ok' && weekVan(st, bron().nu()); if (!q || q.id !== los.quiz.id) return;
-  const eerder = los.quiz; los.quiz = q; vulBeelden();
-  if (q.uitgesloten) return los.spel.stopOm('uitgesloten');
-  if (q.afgezegd) return los.spel.stopOm('afgezegd');
-  if (bron().nu() < q.startOp - ZAAL_OPEN) return los.spel.stopOm('verzet');
-  if (q.startOp !== eerder.startOp) los.spel.kijk(q); else if (los.spel.s.deel === 'voor' || los.spel.s.deel === 'na') zodraLos(teken);   // wie er naast je zit, of je punten zoals de server ze telde
+  const eerder = los.quiz, { spel } = los; los.quiz = q; vulBeelden();
+  if (spel.s.stop) return zodraLos(teken);   // dat wisten we al, en nu staat erbij waarom
+  const stop = q.uitgesloten ? 'uitgesloten' : q.afgezegd ? 'afgezegd' : bron().nu() < q.startOp - ZAAL_OPEN ? 'verzet' : '';
+  if (stop) { los.gestopt = true; return spel.stopOm(stop) }
+  if (q.startOp !== eerder.startOp) { los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin(); return teken() }   // begin: ook wie al klaar was, doet weer mee
+  if (spel.s.deel === 'voor' || spel.s.deel === 'na') zodraLos(teken);   // wie er naast je zit, of je punten zoals de server ze telde
 }
 
 zetInZaal(() => !!los && !los.oefenen); opWijziging(bijStand);
