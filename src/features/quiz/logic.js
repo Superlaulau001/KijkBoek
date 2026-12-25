@@ -6,6 +6,7 @@ import { dagNr } from './tijden.js';
 
 /** Hoeveel films je zag, geteld zoals de server dat doet: wat je zelf toevoegde telt niet mee, want dat kan iedereen verzinnen. */
 export const gezienHier = () => store.films.all().filter(d => d.logs.length && !d.custom).length;
+const eigenGezien = () => store.films.all().some(d => d.logs.length && d.custom);
 
 const NIEUW = { bezet: 0, spelers: null, afgezegd: null, meedoen: false, uitgesloten: null, gesprek: null, films: null, punten: null, uitslag: null };
 /** De week waar het nu om gaat. Ging er intussen een volgende groep open, dan is dat die: zo staat de knop er bij iedereen op dezelfde tel. */
@@ -54,7 +55,7 @@ function watKomt(s, q, nu) {
  *   kan      waarom 'Doe mee' voor `doel` niet kan (waaromNiet), of null
  *   speler   je kunt ooit meedoen (isSpeler)
  *   opnieuw  de eerstvolgende week waarvoor jij je weer kunt opgeven, of null. Won je net, dan sla je er een over
- *   gezien, missen   films gezien, en hoeveel er nog bij moeten
+ *   gezien, missen   films gezien, en hoeveel er nog bij moeten. eigen: je hebt er te weinig, en je zag er ook die niet meetellen
  *   vrij     vrije stoelen in q
  *   zaal     je kunt nu naar binnen: vanaf een kwartier voor de start tot het einde
  *   komt     wat de server nog moet zeggen nu de quiz voorbij is (watKomt), of null
@@ -68,7 +69,7 @@ export function beeldVan(s, nu, gezien = gezienHier()) {
   const { weerVanaf } = s.mij, magWeer = v => v.openOp > nu && !(weerVanaf && v.openOp < weerVanaf);
   const na = mee && !q.afgezegd && nu >= eindVan(q), komt = na ? watKomt(s, q, nu) : null;
   return {
-    stand: 'ok', fout: s.fout ?? null, q, fase, volgende, doel, mee, erbij, gezien: alles, missen: Math.max(0, s.filmsNodig - alles), nodig: s.filmsNodig, max: s.max, minimum: s.minimum,
+    stand: 'ok', fout: s.fout ?? null, q, fase, volgende, doel, mee, erbij, gezien: alles, missen: Math.max(0, s.filmsNodig - alles), eigen: alles < s.filmsNodig && eigenGezien(), nodig: s.filmsNodig, max: s.max, minimum: s.minimum,
     kan: doel ? waaromNiet(s, { ...NIEUW, ...doel }, alles) : null, vrij: q ? Math.max(0, s.max - q.bezet) : null, weerVanaf, speler: isSpeler(s.mij),
     opnieuw: (s.aan && s.volgende.find(magWeer)) || null, zaal: mee && !q.afgezegd && nu >= q.startOp - ZAAL_OPEN && nu < eindVan(q), komt,
     erNiet: na && !q.punten && komt !== 'punten', prijs: s.prijs

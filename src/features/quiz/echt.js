@@ -116,7 +116,11 @@ export async function laadPrijs(gesprek) {
 export async function vulIn(gesprek, wat) {
   const s = geheugen(), p = prijs(gesprek).prijs; if (!p) return { fout: 'niet-gevonden' };
   const r = await Q.vulIn(p.id, wat); if (geheugen() !== s) return r;
-  if (r.ok) { s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs }); meld() } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) laadPrijs(gesprek);
+  if (r.ok) {
+    s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs });
+    if (s.stand?.prijs?.gesprek === gesprek) s.stand = { ...s.stand, prijs: { ...s.stand.prijs, stand: r.prijs.stand } };   // de quizpagina vraagt er dan ook niet meer om
+    meld();
+  } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) { laadPrijs(gesprek); ververs() }
   return r;
 }
 export const kaartje = pad => Q.haalKaartje(pad);

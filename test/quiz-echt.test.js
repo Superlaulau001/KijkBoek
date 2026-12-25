@@ -66,6 +66,14 @@ test('een ander account: niets van het vorige, ook niet wat nog onderweg was', a
 test('de prijs bij een gesprek', async () => {
   assert.equal(E.prijs('g').stand, 'laden'); await E.laadPrijs('g'); assert.deepEqual([E.prijs('g').stand, E.prijs('g').prijs.stand], ['ok', 'invullen']); assert.equal((await E.vulIn('ander', {})).fout, 'niet-gevonden');
 });
+test('kaartje verstuurd: de quizpagina vraagt er meteen niet meer om. Was het al ingevuld of te laat, dan halen we op hoe het zit', async () => {
+  const p = (stand, id = 'g') => ({ id: 'p', gesprek: id, stand, plek: 1, tot: '2027-01-21T22:59:00Z' }); let nu = 'invullen', mis = null;
+  zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam === 'quiz_kaartje') { nu = 'ingevuld'; return mis ? { data: null, error: { code: 'P0001', message: mis } } : { data: { id: 'p', stand: nu, beelden: [] }, error: null } }
+    return { data: naam === 'quiz_prijs' ? { id: 'p', stand: nu, beelden: [] } : { ...serverStand(), prijs: p(nu) }, error: null } } });
+  E.kijk(); await stil(); await E.laadPrijs('g'); assert.equal(E.stand().prijs.stand, 'invullen'); roep = [];
+  assert.equal((await E.vulIn('g', {})).ok, true); assert.deepEqual([E.stand().prijs.stand, E.stand().prijs.plek, roep], ['ingevuld', 1, [['quiz_kaartje']]], 'zonder nog iets op te halen');
+  nu = 'invullen'; E.terug(); await stil(); await E.laadPrijs('g'); mis = 'al-ingevuld'; roep = []; assert.equal((await E.vulIn('g', {})).fout, 'al-ingevuld'); await stil(); assert.deepEqual(roep.map(x => x[0]).sort(), ['quiz_kaartje', 'quiz_prijs', 'quiz_stand']); assert.equal(E.stand().prijs.stand, 'ingevuld');
+});
 test('een antwoord op \'hoe staat het ervoor\' van vóór het versturen komt pas erna binnen: het kaartje blijft verstuurd', async () => {
   const prijs = stand => ({ data: { id: 'p', stand, beelden: [] } }); let stand = 'invullen', geef = null;
   zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam === 'quiz_kaartje') { stand = 'ingevuld'; return prijs(stand) } const toen = stand; if (geef === true) await new Promise(r => { geef = r }); return prijs(toen) } });

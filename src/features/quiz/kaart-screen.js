@@ -15,7 +15,7 @@ import { klokVak, vulKlokken } from './delen.js';
 import { beeldFilm } from './genres.js';
 import { beeldVan } from './logic.js';
 import { kaartVan, stoelenVan } from './pagina.js';
-import { kijkMee } from './leven.js';
+import { kaartVerwacht, kijkMee } from './leven.js';
 
 /** Het beeld bij het genre. Leeg zolang het er niet is: het doek is altijd even groot, dus er verspringt niets als het binnenkomt. */
 function beeld(genre) {
@@ -37,7 +37,7 @@ const nogLeeg = b => ({ naam: t('quiz.naam'), genre: null, kop: b.stand === 'fou
 export function quizKaart() {
   if (!quizAan()) return '';
   kijkMee();
-  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' ? kaartVan(b, nu) : b.stand !== 'uit' && nogLeeg(b); if (!k) return '';
+  const nu = bron().nu(), b = beeldVan(bron().stand(), nu), k = b.stand === 'ok' ? kaartVan(b, nu) : b.stand !== 'uit' && kaartVerwacht() && nogLeeg(b); if (!k) return '';
   queueMicrotask(() => { vulKlokken(); markeer() });   // meteen na het tekenen van de lijst (vrienden/screen.js)
   return `<div class="qkaartvak"><button class="gkaart qkaart" data-act="${k.meteen ? 'quizSpeel' : 'quiz'}">${zaaltje(k)}
     <span class="gonder"><span><b>${zin(k.naam)}</b><small>${zin(k.kop)}</small><small>${zin(k.regel)}</small></span></span></button></div>`;

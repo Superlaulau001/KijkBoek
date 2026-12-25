@@ -6,6 +6,7 @@ import { $ } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs, zeker, eenKeer } from '../../core/actions.js';
 import { show, back, topS, keepTop } from '../../core/sheets.js';
+import { markStale, render } from '../../core/shell.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
@@ -39,8 +40,9 @@ registerActions({
     d.bezig = false;
     if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
-    toast(t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
+    toast(r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();
+    markStale('sociaal'); render(false);   // Vrienden vroeg om een profiel, en kan nog te zien zijn: op een laptop links, naast de quiz
   },
   profielDeel: () => eenKeer('profielDeel', async () => {
     const { code, fout } = await haalCode(); if (fout) { feedback('fout'); return toast(foutTekst(fout)) }

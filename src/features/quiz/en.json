@@ -16,7 +16,7 @@
     "meedoen": "When you take part",
     "aan": "On",
     "uit": "Off",
-    "uitleg": "You get a notification a day and 15 minutes before. If you take part, also when the results are in.",
+    "uitleg": "You get two notifications: a day before and 15 minutes before. If you take part, also when the results are in.",
     "magNiet": "Notifications are off. Turn them on for {app} in your iPhone's Settings.",
     "voorbeeld": "You will get an example in half a minute."
   },
@@ -39,7 +39,7 @@
     "teLaat": "It's too late to sign up for {d}'s quiz.",
     "geenNieuwe": "There is no new quiz planned yet.",
     "geenQuiz": "There is no film quiz right now.",
-    "weer": "Sign-up for the next quiz opens {w}.",
+    "weer": "Sign-up for the next quiz opens {w}.", "weer18": "Sign-up for the next quiz opens {w}, from the age of\u00a018.",
     "bezet": "{n} of {max} seats taken",
     "vrij": { "one": "{n} seat left", "other": "{n} seats left" },
     "vol": "All seats are taken",
@@ -61,15 +61,16 @@
     "sluit": "The group closes {w}.",
     "vanDe": "out of {van},", "met": "with {p}", "jij": "You",
     "verborgen": "Name hidden",
-    "gaatNietDoor": "There is no quiz this week",
-    "afgezegd": { "te-weinig": "Not enough people signed up.", "geen-vragen": "The questions weren't ready in time." },
+    "gaatNietDoor": "There is no quiz this week", "teltNietMee": "This quiz doesn't count",
+    "afgezegd": { "te-weinig": "Not enough people signed up.", "geen-vragen": "The questions weren't ready in time.", "ongeldig": "Something went wrong, so there are no results." },
     "niet": {
       "geschorst": "Your account is suspended. You can't join right now.",
       "beheerder": "You make the questions, so you can't join.",
       "uitgesloten": "You're no longer in this quiz",
       "gewonnen": "You won the last quiz.", "vanaf": "You can join again from {d}.",
       "profiel": "Choose a username first. The other players will see it.",
-      "films": { "one": "You've seen {n} film. {meer} more and you can join.", "other": "You've seen {n} films. {meer} more and you can join." }
+      "films": { "one": "You've seen {n} film. {meer} more and you can join.", "other": "You've seen {n} films. {meer} more and you can join." },
+      "eigen": "Films you added yourself don't count."
     },
     "knop": {
       "doeMee": "Join",
@@ -96,7 +97,7 @@
     "week": { "opgeven": "sign up", "tot": "until {k}", "films": "the films", "quiz": { "one": "the quiz, {n}\u00a0minute", "other": "the quiz, {n}\u00a0minutes" }, "top5": "the top 5" },
     "uitleg": {
       "vragen": "Everyone plays at the same time: {n}\u00a0questions, with {s}\u00a0seconds for each. If you're late, you miss the first ones.",
-      "punten": "A correct answer is 100 points. The faster you are, the more you get: up to 150.",
+      "punten": "A correct answer is 100\u00a0points. The faster you are, the more you get: up to 150.",
       "eerste": "Your first answer counts.",
       "weg": "If you leave the app during a question, that question doesn't count.",
       "wegWeb": "If you go to another tab or window during a question, that question doesn't count.",
@@ -114,7 +115,7 @@
     "fout": {
       "vol": "The group just filled up.",
       "dicht": "You can't sign up right now.",
-      "te-veel-vandaag": "That was too often today. Try again tomorrow.",
+      "te-veel-vandaag": "That was too often today.",
       "offline": "You're offline.",
       "kanNiet": "You can't join right now.",
       "onbekend": "That didn't work. Please try again."

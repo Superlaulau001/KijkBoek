@@ -45,7 +45,7 @@ function stand(p) {
   if (p.doek === 'winst' && p.mee) return '';
   if (p.doek === 'lijst') return vak(mijnPlek(p.uitslag) + zinnen(s.regels), ' qlinks');
   if (s.reden) return vak(zinnen(s.regels.map(esc)), ' qlinks');
-  if (s.teWeinig) return vak(tekort(s));
+  if (s.teWeinig) return vak((s.kop ? `<h2>${s.kop}</h2>` : '') + tekort(s));
   const kop = p.doek === 'licht' ? s.kop : '', regels = p.doek === 'zwart' ? s.regels.slice(-1) : p.doek === 'gordijn' && !s.kop ? [] : s.regels;
   if (kop) return vak(`<h2>${kop}</h2>${zinnen(regels)}${s.stoelen ? zinnen([s.stoelen.tekst], 'qzacht') : ''}`);
   return vak(zinnen([s.stoelen?.tekst, ...regels].filter(Boolean), 'qhoe'));

@@ -19,10 +19,11 @@ const prijs = (stand, dagen = 7, plek = 1) => ({ id: 'nep', gesprek: 'quiz-fille
 
 /** naam: [momenten, doe je mee, wat er anders is]. momenten = zoveel keer 'Volgende moment': 0 opgeven kan, 1 de films, 2 vlak voor de start, 3 je punten, 4 de
  *  uitslag, 5 dicht. Wat er anders is, komt over de stand van het voorbeeld heen: {quiz, mij, prijs, …}. uur = zoveel uur eerder of later. oud = zoveel uur geleden
- *  opgehaald: wat er daarna gebeurde, weet de app dan nog niet. */
+ *  opgehaald: wat er daarna gebeurde, weet de app dan nog niet. films = zoveel zag je er, en met eigen nog een die je zelf toevoegde. */
 const STANDEN = {
   open: [0, false], straks: [0, false, { uur: -24 }], weinig: [0, false, { quiz: { bezet: 3 } }], eerste: [0, false, { quiz: { bezet: 0 } }], vol: [0, false, { quiz: { bezet: 250 } }], proef: [0, false, { quiz: { kaartjes: false } }],
   'geen-naam': [0, false, { mij: { profiel: false } }], geschorst: [0, false, { mij: { geschorst: true } }], beheerder: [0, false, { mij: { beheerder: true } }], 'won-vorige': [0, false, { weer: 0 }], 'te-weinig': [0, false, { films: 31 }], 'te-weinig-straks': [1, false, { films: 31 }],
+  'te-weinig-eigen': [0, false, { films: 48, eigen: true }], 'vol-te-weinig': [0, false, { films: 31, quiz: { bezet: 250 } }], 'vol-geen-naam': [0, false, { mij: { profiel: false }, quiz: { bezet: 250 } }],
   mee: [0, true], 'mee-alleen': [0, true, { quiz: { bezet: 1 } }], films: [1, true], acht: [1, true, { quiz: { films: [880000, 880003, 880005, 880006, 880007, 880011, 880013, 880015] } }], 'geen-films': [1, true, { quiz: { films: [] } }], niet: [1, false],
   zaal: [2, true], bezig: [2, true, { uur: .02 }], punten: [3, true, { quiz: { punten: PUNTEN } }], 'er-niet': [3, true],
   'net-klaar': [3, true, { oud: .05 }], 'net-klaar-offline': [3, true, { oud: .05, fout: 'offline' }], 'punten-nul': [3, true, { quiz: { punten: NUL } }], 'uitslag-komt': [4, true, { oud: 1, quiz: { punten: PUNTEN, uitslag: null } }],
@@ -41,6 +42,7 @@ const STANDEN = {
   voorbij: [5, true, { quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }], 'voorbij-top5': [5, true, { quiz: { punten: { ...PUNTEN, punten: 1861 }, uitslag: uitslag(3, 143, TOP[0], mens(LANG, 1905), IK(1861), TOP[3], TOP[4]) } }],
   'niets-nieuws': [5, true, { volgende: [], quiz: { punten: PUNTEN, uitslag: uitslag(23, 143, ...TOP) } }],
   afgezegd: [1, true, { quiz: { afgezegd: 'geen-vragen', films: null } }], 'afgezegd-weinig': [1, true, { quiz: { afgezegd: 'te-weinig', films: null } }], 'afgezegd-ander': [1, false, { quiz: { afgezegd: 'te-weinig', films: null } }],
+  ongeldig: [3, true, { quiz: { afgezegd: 'ongeldig' } }], 'ongeldig-ander': [3, false, { quiz: { afgezegd: 'ongeldig' } }],
   uitgesloten: [1, true, { quiz: { meedoen: false, uitgesloten: REDEN } }], 'uitgesloten-kort': [1, true, { quiz: { meedoen: false, uitgesloten: 'Je had twee accounts.' } }],
   laden: [0, false, { alleen: { stand: 'laden' } }], offline: [0, false, { alleen: { stand: 'fout', fout: 'offline' } }], mislukt: [0, false, { alleen: { stand: 'fout', fout: 'server' } }], geen: [0, false, { quiz: null, volgende: [] }]
 };
@@ -58,7 +60,7 @@ const pasAan = (s, nu, p) => {
 export function zetQuiz(naam) {
   const [keer, mee, p = {}] = STANDEN[naam];
   return `{const D=await import('${BRON}'),{META}=await import('/src/core/tmdb/meta.js'),P=await import('/src/core/gedeeld/profiel.js'),F=__kb.store.films;globalThis.__quizNep=null;D.vergeet();META.set(62,{...META.get(62),b:'/b-maan.webp'});META.set(694,{...META.get(694),b:'/b-hotel.webp'});
-    F.__alle??=F.all.bind(F);F.all=${p.films ? `()=>F.__alle().filter(d=>d.logs.length&&!d.custom).slice(0,${p.films})` : 'F.__alle'};${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${keer};i++)D.volgendMoment();
+    F.__alle??=F.all.bind(F);F.all=${p.films ? `()=>{const l=F.__alle().filter(d=>d.logs.length&&!d.custom).slice(0,${p.films});return ${p.eigen ? `[...l,{...l[0],id:'eigen',custom:true}]` : 'l'}}` : 'F.__alle'};${mee ? `await D.doeMee('demo-0',true);` : ''}for(let i=0;i<${keer};i++)D.volgendMoment();
     const p=${JSON.stringify(p)},pas=${pasAan};globalThis.__quizNep={uur:p.uur||0,stand:(s,nu)=>pas(s,nu,p)};(await import('/src/core/shell.js')).buildTab('sociaal')};`;
 }
 /** Hetzelfde zonder browser. D = de voorbeeldbron, met dat laagje erom. gezien = zoveel films zag je, als de stand daar niets over zegt. */

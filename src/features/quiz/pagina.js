@@ -3,7 +3,7 @@
 import { fmtDatum, fmtGetal, fmtKlok, fmtPlek, t } from '../../core/i18n/index.js';
 import { STAP, TIJD, VRAGEN, aantalVan, eindVan } from './klok.js';
 import { genreOver, quizNaam } from './genres.js';
-import { dagTekst, hoofd, puntenTekst, totWanneer, wanneer } from './tijden.js';
+import { dagNr, dagTekst, hoofd, puntenTekst, totWanneer, wanneer } from './tijden.js';
 
 const tk = (k, v) => t('quiz.pagina.' + k, v);
 /** Een tijd in een zin. 'om 20.00' blijft bij elkaar, en 'at 8:00 PM' ook: daar breekt een regel niet. */
@@ -11,6 +11,8 @@ const heel = s => s.replace(/ (?=\d+[.:]\d\d|[AP]M$)/g, '\u00a0'), om = (ms, nu)
 /** 'Woensdag om 20.00 is de quiz.' */
 const opTijd = (k, ms, nu) => hoofd(tk(k, { w: om(ms, nu) }));
 const dag = ms => fmtDatum(ms, { weekday: 'long', day: 'numeric', month: 'long' });
+/** Op de kaart past het maar net. Is het een week of langer weg, dan staat er alleen de dag en de maand: '24 januari'. */
+const kort = ms => fmtDatum(ms, { day: 'numeric', month: 'long' }), omKort = (ms, nu) => (dagNr(ms) - dagNr(nu) < 7 ? om(ms, nu) : kort(ms));
 /** Een knop: {label, act}, met pri: de hoofdknop. */
 const knop = (naam, act, pri = false) => ({ label: tk('knop.' + naam), act, pri });
 
@@ -23,10 +25,11 @@ const stoelen = (b, q) => ({ bezet: q.bezet, max: b.max, tekst: tk('bezet', { n:
 /** Het doel, met wanneer het is: 'Haal woensdag om 20.00 de meeste punten in 15 vragen over komedies.' Zonder tijd als die er vlak onder al staat. */
 const doel = (q, nu, metTijd) => tk(metTijd ? 'doelOm' : 'doel', { n: VRAGEN, over: genreOver(q.genre), w: om(q.startOp, nu) });
 const nogNodig = (b, q, k = 'nogNodig') => (q.bezet < b.minimum ? [tk(k, { n: b.minimum - q.bezet })] : []);
-/** Waarom de quiz niet doorgaat, als daar iets over te zeggen valt. */
-const waarom = q => (['te-weinig', 'geen-vragen'].includes(q.afgezegd) ? [tk('afgezegd.' + q.afgezegd)] : []);
+/** Waarom de quiz niet doorgaat, als daar iets over te zeggen valt. 'ongeldig': er is wel gespeeld, maar daarna liet de beheerder hem vervallen. */
+const waarom = q => (['te-weinig', 'geen-vragen', 'ongeldig'].includes(q.afgezegd) ? [tk('afgezegd.' + q.afgezegd)] : []);
+const kopAf = q => tk(q.afgezegd === 'ongeldig' ? 'teltNietMee' : 'gaatNietDoor');
 
-const weer = (b, nu) => (b.volgende ? [opTijd('weer', b.volgende.openOp, nu)] : []);
+const weer = (b, nu, jong = '') => (b.volgende ? [opTijd('weer' + jong, b.volgende.openOp, nu)] : []);
 const weerMee = b => tk('niet.vanaf', { d: dag(b.weerVanaf) });
 /** Waarom opgeven niet kan (logic.js waaromNiet), en wat je eraan doet. */
 const NIET = {
@@ -36,7 +39,8 @@ const NIET = {
   vol: (b, nu) => ({ kop: tk('vol'), regels: weer(b, nu), herinner: true }),
   'geen-profiel': () => ({ regels: [tk('niet.profiel')], knoppen: [knop('naam', 'profielMaken', true)] }),
   'te-weinig-films': b => ({
-    regels: [tk('niet.films', { n: b.gezien, meer: b.missen })], knoppen: [knop('snel', 'swipe', true), knop('importeer', 'lbStart')], teWeinig: { gezien: b.gezien, nodig: b.nodig }
+    regels: [tk('niet.films', { n: b.gezien, meer: b.missen }), ...(b.eigen ? [tk('niet.eigen')] : [])], knoppen: [knop('snel', 'swipe', true), knop('importeer', 'lbStart')],
+    teWeinig: { gezien: b.gezien, nodig: b.nodig }
   })
 };
 const KLAAR = ['geschorst', 'beheerder', 'gewonnen', 'vol'];   // meer valt er dan niet te zeggen
@@ -49,6 +53,9 @@ function opgeven(b, nu) {
   if (KLAAR.includes(b.kan)) return uit;
   const jong = uit.teWeinig ? '18' : '';   // eerst nog films raten: dan moet je vóór al dat werk weten dat het vanaf 18 is. De anderen lezen dat bij het vinkje
   if (!open) return { ...uit, regels: [...uit.regels, tk('kanVanaf' + jong, { w: om(q.openOp, nu) })], herinner: true };
+  if (!b.vrij) {   // vol: dat moet je weten vóór je haast maakt met wat er nog moet, want dat is dan voor de volgende keer
+    const straks = weer(b, nu, jong); return { ...uit, kop: tk('vol'), regels: uit.teWeinig ? [...uit.regels, ...straks] : [...straks, ...uit.regels], herinner: true };
+  }
   const kanTot = tk('kanTot' + jong, { w: tot(q.dichtOp, nu) });
   if (uit.teWeinig) return { ...uit, regels: [...uit.regels, kanTot] };   // tot wanneer je nog kunt raten, dus vóór de knoppen
   return b.kan ? { ...uit, onder: [kanTot] } : { ...uit, stoelen: stoelen(b, q), knoppen: [knop('doeMee', 'quizDoeMee', true)], onder: [kanTot, ...nogNodig(b, q)] };
@@ -59,7 +66,7 @@ function opgeven(b, nu) {
 function meedoen(b, nu) {
   const { q, fase } = b, uit = { kop: tk('jeDoetMee'), regels: [], knoppen: [], onder: [], stoelen: null };
   if (q.uitgesloten) return { ...uit, kop: tk('niet.uitgesloten'), regels: [q.uitgesloten], reden: true };   // reden: een mens schreef dit, dus geen vertaling
-  if (fase === 'afgezegd') return { ...uit, kop: tk('gaatNietDoor'), regels: [...waarom(q), ...weer(b, nu)], herinner: true };
+  if (fase === 'afgezegd') return { ...uit, kop: kopAf(q), regels: [...waarom(q), ...weer(b, nu)], herinner: true };
   if (b.zaal) return { ...uit, ...(nu < q.startOp ? { kop: tk('begintOver'), tot: q.startOp } : { kop: tk('bezig') }), knoppen: [knop('binnen', 'quizSpeel', true)] };
   if (fase === 'open') {
     const regels = [opTijd('zieFilms', q.filmsOp, nu), ...nogNodig(b, q)];
@@ -121,7 +128,7 @@ function prijs(p) {
 /** Je hoort er niet bij: wat er met de quiz van deze week is, in een zin. */
 function ook(b, nu) {
   if (!b.q || b.erbij || b.fase === 'open') return '';
-  return b.fase === 'afgezegd' ? [tk('gaatNietDoor') + '.', ...waarom(b.q)].join(' ') : ['wacht', 'bezig'].includes(b.fase) ? tk('teLaat', { d: dagTekst(b.q.startOp, nu) }) : '';
+  return b.fase === 'afgezegd' ? [kopAf(b.q) + '.', ...waarom(b.q)].join(' ') : ['wacht', 'bezig'].includes(b.fase) ? tk('teLaat', { d: dagTekst(b.q.startOp, nu) }) : '';
 }
 
 /** Wat er bovenaan de pagina staat. 'licht' = het doek met de prijs, 'gordijn' = het hangt ervoor (hij begint zo, hij is bezig, of er is niets), 'zwart' = na de
@@ -137,7 +144,7 @@ function doekVan(b, mee, u, loopt) {
 function rijVan(b, q, mee, doek, teWeinig) {
   if (doek === 'lijst' || teWeinig || doek === 'gordijn' && !b.zaal) return null;
   const won = doek === 'winst', ik = won || mee && !b.erNiet, anderen = won ? (b.q?.uitslag?.van ?? 9) - 1 : (q.bezet || 0) - (mee ? 1 : 0);
-  return { ik, vol: !mee && b.fase === 'open' && b.kan === 'vol', buren: Math.min(8, Math.max(0, anderen)) };
+  return { ik, vol: !mee && b.fase === 'open' && !b.vrij, buren: Math.min(8, Math.max(0, anderen)) };
 }
 
 /** Alles voor de quizpagina. doek en rij: zie hierboven. win en doel staan op een licht doek. prijs is er als jij won; opDoek: hij hoort bij de quiz waar het doek
@@ -181,8 +188,8 @@ export function kaartVan(b, nu) {
     return { ...uit, ...over, kop: prijsKop(b.prijs), regel: tk('prijs.invullen.kort'), stoelen: stoelenVan(won?.bezet || 1, b.max, true) };
   }
   if (!mee) {
-    const kan = b.fase !== 'open' ? tk('kanVanaf', { w: om(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol');
-    return { ...uit, regel: b.kan === 'gewonnen' ? tk('kaart.weer', { d: dag(b.weerVanaf) }) : kan };
+    const kan = b.fase !== 'open' ? tk('kanVanaf', { w: omKort(q.openOp, nu) }) : b.vrij ? tk('vrij', { n: b.vrij }) : tk('vol');
+    return { ...uit, regel: b.kan === 'gewonnen' ? tk('kaart.weer', { d: kort(b.weerVanaf) }) : kan };
   }
   const s = meedoen(b, nu), u = b.fase === 'uitslag' && !q.uitgesloten ? laatste : null;
   if (u?.top.length) {
@@ -193,6 +200,6 @@ export function kaartVan(b, nu) {
   if (b.zaal) return { ...uit, kop: s.tot ? tk('kaart.zo') : s.kop, regel: tk('kaart.binnen'), tot: s.tot ?? null, meteen: true, dicht: true };
   const leeg = { stoelen: stoelenVan(0, b.max, false), dicht: true };
   if (s.reden) return { ...uit, ...leeg, kop: s.kop, regel: tk('kaart.waarom') };
-  if (b.fase === 'afgezegd') return { ...uit, ...leeg, kop: s.kop, regel: b.volgende ? tk('kanVanaf', { w: om(b.volgende.openOp, nu) }) : s.regels.at(-1) || '' };
+  if (b.fase === 'afgezegd') return { ...uit, ...leeg, kop: s.kop, regel: b.volgende ? tk('kanVanaf', { w: omKort(b.volgende.openOp, nu) }) : s.regels.at(-1) || '' };
   return { ...uit, kop: s.kop, regel: s.kort || s.regels.at(-1) || '' };
 }
