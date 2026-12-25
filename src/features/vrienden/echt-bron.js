@@ -74,8 +74,8 @@ function kijkVan(wie, filmId) {
 }
 export function gesprek(id) {
   const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
-  const weg = (inGroep && !g && alle.stand === 'ok') || (s.stand === 'fout' && s.fout === 'niet-gevonden');   // de groep is er niet meer, of je bent eruit gezet
-  if (weg || C.isDicht(i)) {
+  // een groep die dicht is of waar je uit bent gezet, staat niet meer in de lijst
+  if ((inGroep && !g && alle.stand === 'ok') || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
     // van de quizgroep blijft de kop staan, ook als de quiz is afgezegd: die weet nog wie er was, en brengt je naar de quizpagina
     const info = i?.soort === 'quiz' ? quizRij({ ...i, id, ongelezen: 0, laatste: null }) : null;
     return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null };
