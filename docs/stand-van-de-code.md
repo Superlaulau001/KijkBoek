@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 24 december 2026, versie 13.33, branch `fase1`)
+# Stand van de code (momentopname 25 december 2026, versie 13.35, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.

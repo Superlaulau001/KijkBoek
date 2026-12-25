@@ -70,7 +70,7 @@ Hier merkt niemand iets van. Migratie 1 tot en met 36 staan er al.
 
 ## 4. Een week in twintig minuten
 
-1. Log in als beheerder. Instellingen → Filmquiz: zet de quiz aan, en zet voor de eerstvolgende week de films en alle 15 vragen klaar ([quizvragen-maken.md](quizvragen-maken.md)).
+1. Log in als beheerder. Open Instellingen, en tik bij 'Filmquiz' op 'Quiz beheren': zet de quiz aan, en zet voor de eerstvolgende week de films en alle 15 vragen klaar ([quizvragen-maken.md](quizvragen-maken.md)).
 2. Log op andere toestellen of in andere browsers in met de testaccounts. Hebben ze nog geen 50 films, dan kan de grens zolang omlaag:
 
    ```bash
@@ -162,7 +162,7 @@ Het is gelukt als:
 
 ## Als er iets misgaat
 
-Bijna alles doe je in de app: Instellingen → Filmquiz. Staat er iets anders, dan staat dat erbij.
+Bijna alles doe je in de app: Instellingen → 'Quiz beheren'. Staat er iets anders, dan staat dat erbij.
 
 | Wat | Wat je doet |
 | --- | --- |
