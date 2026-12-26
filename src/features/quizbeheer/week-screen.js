@@ -16,7 +16,7 @@ import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { alleenHier } from './vragen.js';
 import { filmsHier } from './films.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
-import { foutTekst, genreKop, hierBij, hierTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
+import { foutTekst, genreKop, hierBij, hierOud, hierTekst, misTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
@@ -102,9 +102,10 @@ function afDeel(d, q) {
   const naar = (label, naam) => button({ label, variant: 'pri', attrs: { [naam]: q.id } });
   const knop = weg === 'door' ? doorKnop(d) : weg === 'verzet' ? naar(tk('terug.verzet'), 'data-qb-tijd')
     : ['vragen', 'nieuw'].includes(weg) ? naar(tk('doe.vragen.knop'), 'data-qb-vragen') : '';
-  // stonden de vragen niet op tijd op de server omdat ze alleen hier staan, dan moet dat er wel bij
-  const hier = ['vragen', 'nieuw'].includes(weg) && alleenHier(q.id), alleen = hier && hier.wat !== 'weinig' ? hierTekst(hier) : '';
-  return kopDeel({ kop, zin: [zin, alleen, afUitleg(q, weg, minimum, t)].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
+  // stonden de vragen niet op tijd op de server omdat ze alleen hier staan, dan moet dat er wel bij. En gaat hij door, dan met die van de server
+  const hier = alleenHier(q.id), alleen = !['vragen', 'nieuw'].includes(weg) ? '' : hier?.wat === 'weinig' ? misTekst(hier) : hierTekst(hier);
+  const oud = weg === 'door' && q.vragen >= VRAGEN ? hierOud(hier) : '';
+  return kopDeel({ kop, zin: [zin, alleen, afUitleg(q, weg, minimum, t), oud].filter(Boolean).join(' '), knop }) + foutVan(d, 'door');
 }
 /** Venster 'quizWeek'. desc: {id, genre, tekst, alle, bezig, fout, …}. */
 export function drawQuizWeek(d) {

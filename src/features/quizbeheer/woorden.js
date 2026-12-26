@@ -26,14 +26,15 @@ export function weekNaam(q, nu) {
   return tk('week.' + ['vorige', 'deze', 'volgende'][n + 1]);
 }
 
-// ---------- vragen die alleen op dit toestel staan ----------
-/** hier = {wat, los, mis, mist}, uit alleenHier in vragen.js. */
-function hierKop({ wat, los, mis, mist }) {
+// ---------- wat alleen op dit toestel staat ----------
+/** De vragen. hier = {wat, los, mis, mist}, uit alleenHier in vragen.js. */
+function hierKop({ wat, los, mis = [], mist }) {
+  const klopt = mis.length ? tk('vragen.kloptNiet', { n: mis.length, nrs: lijstTekst(mis.map(String)) }) : '';
   switch (wat) {
     case 'bezig': return { kop: tk('bewaren'), zin: '' };
     case 'anders': return { kop: tk('vragen.anders', { n: 2 }), zin: tk('vragen.fout.anders') };
-    case 'weinig': return { kop: tk('doe.vragen.nog', { n: mist }), zin: tk('vragen.fout.te-weinig') };
-    case 'mis': return { kop: tk('vragen.kloptNiet', { n: mis.length, nrs: lijstTekst(mis.map(String)) }), zin: '' };
+    case 'weinig': return { kop: tk('doe.vragen.nog', { n: mist }), zin: (klopt && klopt + '. ') + tk('vragen.fout.te-weinig') };
+    case 'mis': return { kop: klopt, zin: '' };
     default: return { kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin: tk('vragen.alleenHier', { n: los || 1 }) };
   }
 }
@@ -42,13 +43,20 @@ export function hierTekst(hier) {
   if (!hier || hier.wat === 'bezig') return ''; const { kop, zin } = hierKop(hier);
   return ['weinig', 'anders'].includes(hier.wat) ? zin : [kop + '.', zin].filter(Boolean).join(' ');
 }
+/** Alleen 'Vraag 10 klopt nog niet.', of niets als ze allemaal kloppen. */
+export const misTekst = hier => (hier?.mis?.length ? hierTekst({ ...hier, wat: 'mis' }) : '');
+/** Hetzelfde als hierTekst, waar de vijftien van de server genoeg zijn om door te gaan: dan krijgen de spelers die. */
+export function hierOud(hier) {
+  if (!hier || ['bezig', 'anders'].includes(hier.wat)) return hierTekst(hier);
+  return `${hier.wat === 'weinig' ? misTekst(hier) || tk('vragen.losNiet') + '.' : hierTekst(hier)} ${tk('doe.hier.onder')}`;
+}
 /** Klein, bij de regel 'Vragen': '15 alleen op dit toestel', of 'vraag 7 klopt nog niet'. */
 export function hierBij(hier) {
   if (!hier || hier.wat === 'bezig') return ''; const n = hier.los + hier.mis.length; if (hier.wat !== 'mis' && n) return tk('rij.hier', { n });
   const tekst = hier.wat === 'mis' ? hierKop(hier).kop : tk('kort.hier'); return tekst.charAt(0).toLowerCase() + tekst.slice(1);
 }
 /** Zegt een taak zelf al wat er moet ('Nog 3 vragen')? Anders gaat de kop over wat er alleen hier staat. */
-const zegtZelf = ({ wat, hier }) => !hier || (wat !== 'hier' && ['mis', 'weinig'].includes(hier.wat));
+const zegtZelf = ({ wat, hier }) => !hier || wat === 'door' || (['vragen', 'nieuw'].includes(wat) && ['mis', 'weinig'].includes(hier.wat));
 
 // ---------- nog te doen ----------
 /** Vóór wanneer: 'maandag 12.00' ('gisteren om 12.00' als het te laat is), of bij de kaartjes alleen de dag. */
@@ -71,7 +79,8 @@ export function taakKop(taak, nu, d = null) {
   if (!zegtZelf(taak)) {
     const h = hierKop(hier); return { ...h, zin: ['bezig', 'anders'].includes(hier.wat) ? h.zin : `${h.zin} ${zin}`.trim(), knop };
   }
-  return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: hier?.wat === 'mis' ? `${hierTekst(hier)} ${zin}` : zin, knop };
+  const alles = (wat === 'door' ? [zin, hierOud(hier)] : [misTekst(hier), zin]).filter(Boolean).join(' ');
+  return { kop: nog ? tk(`doe.${wat}.nog`, { n: nog }) : tk(`doe.${wat}.kop`, v), zin: alles, knop };
 }
 
 // ---------- hoe staat het ervoor? ----------

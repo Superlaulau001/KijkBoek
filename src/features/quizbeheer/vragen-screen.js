@@ -52,10 +52,12 @@ function kiesDeel(d, er) {
   const lijst = anders.map(([i, daar]) => rij(d, er[i], i, daarHtml(er[i] ? schoon(er[i].v) : legeVraag(), daar))).join('');
   return kopDeel({ kop: tk('vragen.anders', { n }), zin: tk('vragen.andersUitleg', { n }), knop }) + `<div class="qblijst">${lijst}</div>`;
 }
-/** Bewaren lukte niet. meer = de knop om te plakken: ook in het laatste uur kun je er zo nog vragen bij zetten. */
-function misKop({ fout, mist }, los, meer) {
-  if (fout === 'te-weinig') return kopDeel({ kop: tk('doe.vragen.nog', { n: mist }), zin: bewaarFout(fout), knop: meer });   // opnieuw proberen helpt dan niet
-  const zin = `${tk('vragen.opToestel', { n: los || 2 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
+/** Bewaren lukte niet. meer = de knop om te plakken: zo zet je er nog vragen bij. oud = op de server staan er al vijftien. */
+function misKop({ fout, mist }, los, meer, hier, oud) {
+  if (fout === 'te-weinig') {   // opnieuw proberen helpt dan niet
+    return kopDeel({ kop: tk('doe.vragen.nog', { n: mist }), zin: hierTekst(hier) + (oud ? ' ' + tk('doe.hier.onder') : ''), knop: meer });
+  }
+  const zin = `${tk('vragen.opToestel', { n: los || 1 })} ${bewaarFout(fout)}`, knop = button({ label: tk('opnieuw'), act: 'qbBewaar', variant: 'pri' });
   return kopDeel({ kop: los ? tk('vragen.los', { n: los }) : tk('vragen.losNiet'), zin, knop });
 }
 /** Bovenaan: hoeveel er nog moeten, wat er niet klopt, of dat alles er staat. Dat telt wat hier staat: het getal van de server loopt achter zolang er iets
@@ -66,7 +68,7 @@ function kopVan(d, q, leeg) {
   const nieuw = werk.gezien && werk.mist > 0;
   const zelf = leeg ? `<button class="btn" ${attr('qb-vraag', d.id + '/0')}>${tk('vragen.zelf')}</button>` : '';
   const knop = `<button class="btn${leeg ? ' pri' : ''}" ${attr('qb-plak', d.id)}>${tk(leeg ? 'plak.knop' : 'plak.meer')}</button>${zelf}`;
-  if (werk.fout && !(nieuw && werk.fout === 'te-weinig')) return misKop(werk, los, knop);
+  if (werk.fout && !(nieuw && werk.fout === 'te-weinig')) return misKop(werk, los, knop, hier, q.vragen >= VRAGEN);
   if (nieuw) return kopDeel({ kop: tk('vragen.nieuweNog', { n: werk.mist }), zin: tk('vragen.nieuweUitleg'), knop });
   if (los) return kopDeel({ kop: tk('bewaren'), knop });
   if (taak) {   // zegde de server hem af omdat ze er niet stonden, dan gaat hij niet vanzelf weer door zodra ze er zijn

@@ -14,7 +14,7 @@ import { LETTERS } from './keuring.js';
 import { opdracht } from './opdracht.js';
 import { filmBij, leesVragen } from './plakken.js';
 import { laad, stand, weekVan } from './logic.js';
-import { kanMee } from './toestel.js';
+import { kanMee, nogHier } from './toestel.js';
 import {
   alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld
 } from './vragen.js';
@@ -39,16 +39,20 @@ function bijgewerkt() {
   if (isTop('qbVraag')) zetMeldingen(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() } straks();
 }
 opBewaard(bijgewerkt);
-function straks() { clearTimeout(wekker); if (kanMee() && isVoorgrond() && stand().fout !== 'geen-toegang') wekker = setTimeout(allesAlsnog, NOG_EENS) }
+function straks() {
+  clearTimeout(wekker); if (kanMee() && isVoorgrond() && stand().fout !== 'geen-toegang') wekker = setTimeout(() => allesAlsnog(false), NOG_EENS);
+}
 /** Net opgestart, terug in de app, weer internet of aan het uitloggen: wat nog niet op de server staat gaat vanzelf, ook als je ergens anders in de app bent.
+ *  kijk = ook wat er de vorige keer niet heen kon: misschien kan het nu wel, en anders weten de schermen weer waarom niet. Elke minuut hoeft dat niet.
  *  Zocht je een film, of kwam de lijst met bekende films niet binnen, dan komt die nu alsnog. */
-export async function allesAlsnog() {
+export async function allesAlsnog(kijk = true) {
   if (isTop('qbFilms')) {
     const d = topS(), q = weekVan(d.id);
     if (d.q?.trim()) { zorgVoor(d.q, filmsKlaar); filmsKlaar() } else if (q && voorstellen(q.genre).stand === 'fout') meerFilms(d);
   }
-  const wacht = kanMee(); if (wacht && !stand().beheer) await laad();   // eerst de klok van de server: loopt die hier verkeerd, dan lijkt een quiz al voorbij
-  if (stand().beheer) await Promise.all([vragenAlsnog(), filmsAlsnog(naFilms)]); if (wacht) bijgewerkt();
+  const wacht = kijk ? nogHier() > 0 : kanMee();
+  if (wacht && !stand().beheer) await laad();   // eerst de klok van de server: loopt die hier verkeerd, dan lijkt een quiz al voorbij
+  if (stand().beheer) await Promise.all([vragenAlsnog(kijk), filmsAlsnog(naFilms)]); if (wacht) bijgewerkt();
 }
 
 // ---------- films ----------
@@ -92,7 +96,8 @@ registerActions({
   qbBewaar() { const d = topS(); if (isTop('qbVragen')) { bewaar(d.id); teken(d) } },
   qbHoud() {
     const d = topS(); if (!isTop('qbVragen')) return;
-    if (zeker(d, 'zekerHoud')) { delete d.zekerHoud; houdDeze(d.id); bewaar(d.id) } else delete d.zekerNieuw;
+    // een vraag die je hier weghaalde gaat daar ook weg. Klopt er een niet, dan blijven er daar vijftien staan tot dat wel zo is
+    if (zeker(d, 'zekerHoud')) { delete d.zekerHoud; houdDeze(d.id); bewaar(d.id, !alleenHier(d.id)?.mis.length) } else delete d.zekerNieuw;
     keepTop();
   },
   qbNieuwste() {

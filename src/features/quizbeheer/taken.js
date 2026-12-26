@@ -74,7 +74,8 @@ function prijsTaken(q, d, nu) {
 export function takenVan(q, nu, d = null, hier = null) {
   const n = alGezien(q, nu, d), alles = n > 0 && !vragenKlaar(q, nu, d);
   const vragen = { ...(q.vragen < VRAGEN ? { wat: 'vragen' } : { wat: 'nieuw', n, ...(alles && { alles }) }), ...(hier && { hier }) };
-  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ ...(q.vragen < VRAGEN || alles ? vragen : { wat: 'door' }), voor: q.startOp, redden: true }];
+  const door = { wat: 'door', ...(hier && { hier }) };
+  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ ...(q.vragen < VRAGEN || alles ? vragen : door), voor: q.startOp, redden: true }];
   if (q.afgezegd) return [];
   if (q.uitslag) return prijsTaken(q, d, nu);
   if (nu >= q.startOp) return nu >= eindVan(q) && nu < q.uitslagOp ? [{ wat: 'nakijken', voor: q.uitslagOp }] : [];

@@ -197,10 +197,11 @@ test('een vraag weghalen en even weg uit de app: de nummers blijven staan, en da
   assert.equal(V.vraagOp(w.id, 7).vraag, 'Voorbeeldvraag 8?');
 });
 
-test('een vraag weghalen zonder internet: hij komt niet terug, en gaat later alsnog van de server', async () => {
+test('een vraag weghalen zonder internet: hij komt niet terug, en gaat pas van de server als er een andere voor staat', async () => {
   w.vragen = vol(); await L.laadWeek(w.id); s.stuk = () => 'voor'; await V.haalWeg(w.id, 14); s.stuk = null;
   assert.equal(w.vragen.length, 15); await L.laadWeek(w.id); assert.deepEqual(gaten(), [15]); await opnieuwOpen(); await opnieuwOpen();
-  assert.deepEqual(gaten(), [15]); V.alsnog(w.id); await rust(40); assert.equal(w.vragen.length, 14); assert.deepEqual(gaten(), [15]);
+  assert.deepEqual(gaten(), [15]); await V.alsnog(w.id); assert.deepEqual([w.vragen.length, gaten()], [15, [15]]);
+  vul(14); V.zetVeld(w.id, 14, 'vraag', 'Nieuw?'); await V.bewaar(w.id); assert.deepEqual([opServer().length, opServer()[14], gaten()], [15, 'Nieuw?', []]);
 });
 
 test('dezelfde vijftien nog eens plakken: ze staan er al, dus er valt niets te bewaren', async () => {
