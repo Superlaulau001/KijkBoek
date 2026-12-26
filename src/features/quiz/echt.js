@@ -13,8 +13,9 @@ export const voorbeeld = false;
 export const MIN_TUSSEN = 1000, MAX_WACHT = 60_000;
 const LANG = 60 * 60_000;   // langer zetten we geen wekker: een browser kan niet verder tellen dan 24 dagen
 
-// lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. verstuurd: hoe vaak het invullen van een kaartje lukte
-const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, prijzen: new Map(), verstuurd: 0 });
+// lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. nogEens: er veranderde iets terwijl er al een verzoek liep. deed en
+// verstuurd: hoe vaak meedoen of afmelden lukte, en het invullen van een kaartje
+const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, nogEens: false, deed: 0, prijzen: new Map(), verstuurd: 0 });
 let st = leeg(null), klok = maakServerklok(), wekker = 0, wekkerOp = Infinity, waar = () => null;
 const wie = () => onthoudenAccount()?.id || null;
 function geheugen() { if (st.van !== wie()) { st = leeg(wie()); stopWekker() } return st }
@@ -50,12 +51,15 @@ function neemStand(s, r, van) {
 export function ververs() {
   const s = geheugen();
   return (s.loopt ??= (async () => {
-    const van = Date.now(), r = await Q.haalStand();
+    const van = Date.now(), { deed } = s, r = await Q.haalStand();
     s.loopt = null; if (geheugen() !== s) return null;
-    if (r.ok) neemStand(s, r, van); else { s.fout = r.fout; s.mis++ }
-    stopWekker(); meld(); plan(); return r.fout || null;
+    if (!r.ok) { s.fout = r.fout; s.mis++ } else if (s.deed === deed) neemStand(s, r, van);   // deed je intussen mee, dan is wat je daarvan terugkreeg nieuwer
+    stopWekker(); meld(); if (s.nogEens) { s.nogEens = false; ververs() } else plan();
+    return r.fout || null;
   })());
 }
+/** Er is iets veranderd. Loopt er al een verzoek, dan kan dat antwoord nog van ervoor zijn: daarna halen we het nog eens op. */
+const opnieuwOphalen = s => { if (s.loopt) s.nogEens = true; else ververs() };
 /** De volgende keer klaarzetten, als er iemand kijkt. */
 function plan() {
   const s = geheugen(), plek = waar();
@@ -68,8 +72,8 @@ function plan() {
 /** Iemand kijkt: ophalen als wat we hebben oud is, en daarna bijhouden. Mag bij elke keer tekenen. opnieuw: hoe dan ook ophalen. zelf: niet jij opende iets, maar
  *  de klok tekende opnieuw, op dezelfde tel als bij iedereen die kijkt. Dan haalt alleen de wekker op, en die spreidt het (ritme.js). */
 export function kijk({ opnieuw = false, zelf = false } = {}) {
-  const s = geheugen(); if (!s.van || s.loopt) return;
-  if (opnieuw || (!s.fout && (zelf ? !s.stand : isOud(s.stand, nu())))) ververs(); else plan();
+  const s = geheugen(); if (!s.van) return; if (opnieuw) return opnieuwOphalen(s);
+  if (s.loopt) return; if (!s.fout && (zelf ? !s.stand : isOud(s.stand, nu()))) ververs(); else plan();
 }
 /** Vast ophalen terwijl er nog niemand naar de quiz kijkt: dan staat de kaart er al als je op Groepen tikt (leven.js). Alleen de eerste keer. */
 export function alvast() { const s = geheugen(); if (s.van && !s.stand && !s.fout) ververs() }
@@ -80,7 +84,7 @@ export const terug = () => kijk({ opnieuw: true });
 async function doe(werk) {
   const s = geheugen(), van = Date.now(), r = await werk();
   if (geheugen() !== s) return r;
-  if (r.ok) { neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) ververs();   // wat er stond klopt niet meer
+  if (r.ok) { s.deed++; neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) opnieuwOphalen(s);   // wat er stond klopt niet meer
   meld(); plan(); return r;
 }
 const wacht = ms => new Promise(ok => { setTimeout(ok, ms) });
@@ -137,7 +141,7 @@ export async function vulIn(gesprek, wat) {
     s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs });
     if (s.stand?.prijs?.gesprek === gesprek) s.stand = { ...s.stand, prijs: { ...s.stand.prijs, stand: r.prijs.stand } };   // de quizpagina vraagt er dan ook niet meer om
     meld();
-  } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) { laadPrijs(gesprek); ververs() }
+  } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) { laadPrijs(gesprek); opnieuwOphalen(s) }
   return r;
 }
 export const kaartje = pad => Q.haalKaartje(pad);
