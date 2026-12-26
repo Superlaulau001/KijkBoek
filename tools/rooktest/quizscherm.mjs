@@ -157,6 +157,13 @@ const PROEVEN = [
     onder(op).closest('button')?.click();eis(!mijn(),'een tweede tik op Blijf koos een antwoord');await w(450);
     q.knoppen[3].click();eis(mijn()===4,'daarna kun je niet meer kiezen');q.knoppen[0].click();eis(mijn()===4,'je kunt je antwoord veranderen');
     click('.qsluit');eis(!$('.qspel'),'na je antwoord mag je zo weg');${UIT}`)]),
+  // flink ingezoomd op een laptop (300 en 400 procent): de vraag rolt met de antwoorden mee. 'Ga je nu weg …' lees je vanaf het begin, en alles is te bereiken. En een
+  // nieuwe vraag begint weer bovenaan, ook als je de vorige naar beneden had gerold
+  ...['427x240', '360x225', '320x180'].map(maat => ['ingezoomd', maat, A => A.ev(`${KLOK}await q.openQuiz({voor:-5000});await q.vraagEr();const vak=q.el.querySelector('.qspeelvak'),eis=(ja,wat)=>q.eis('ingezoomd',ja,wat),hoog=()=>vak.getBoundingClientRect(),af=e=>Math.round(tekst(e).top-hoog().top);
+    const tekst=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};eis(vak.scrollHeight>vak.clientHeight,'er valt niets te rollen, dus dit bewijst niets');vak.scrollTop=999;const naar=vak.scrollTop;eis(naar>0,'hij rolt niet');
+    click('.qsluit');const zin=q.el.querySelector('#q-weg');eis(!vak.scrollTop&&af(zin)>=0,'het begin van de zin valt buiten beeld ('+af(zin)+')');
+    for(const e of q.el.querySelectorAll('.qweg > *')){e.scrollIntoView({block:'nearest'});const r=tekst(e),h=hoog();eis(r.top>=h.top-1&&r.bottom<=h.bottom+1,(e.textContent.slice(0,20))+' is niet helemaal te zien te krijgen: '+[r.top-h.top,h.bottom-r.bottom].map(Math.round))}
+    await w(450);click('[data-act="quizBlijf"]');vak.scrollTop=999;await q.tot(15000);await tot(()=>q.nu().nr===2&&q.el.dataset.deel==='vraag'&&$('.qspel .qvraag h2'));eis(!vak.scrollTop&&af($('.qspel .qvraag h2'))>=0,'de volgende vraag begint weggerold ('+vak.scrollTop+')');${UIT}`)]),
   // de tijd is om terwijl dat vlak er nog staat: er valt niets meer te vragen, dus het gaat vanzelf weg. Maar pas als je vinger los is, want een knop verdwijnt nooit
   // onder je vinger. En het beeld van de film dat er dan staat, blijft: komt er een later binnen (of verdwijnt het), dan verandert het doek niet meer
   ['tijd om onder het vlak', 'telefoon', async A => {

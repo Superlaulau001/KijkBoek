@@ -58,10 +58,10 @@ export function werkBij(el, s, o) {
   if (!speelt) { zetHtml(vak('.qzaalvak'), inZaal(s, o)); return doek }
   const antwoorden = vak('.qantwoorden');
   vak('.qspeelvak').className = `qspeelvak${s.vraag ? ' beurt' + s.nr % 2 : ''}${s.uitkomst ? ' klaar' : ''}`;
-  zetHtml(vak('.qvraag'), s.vraag ? `<h2${s.vraag.length > LANG ? ' class="qlang"' : ''}>${esc(s.vraag)}</h2>` : '');
+  const nieuw = zetHtml(vak('.qvraag'), s.vraag ? `<h2${s.vraag.length > LANG ? ' class="qlang"' : ''}>${esc(s.vraag)}</h2>` : '');
   antwoorden.inert = !!o.sluitVraag;
   if ([...antwoorden.children].map((b, i) => antwoord(b, s, i + 1)).includes(true)) pasLetters(el);
-  zetHtml(vak('.qweg'), o.sluitVraag ? wegVraag() : '');
+  if ((zetHtml(vak('.qweg'), o.sluitVraag ? wegVraag() : '') && o.sluitVraag) || nieuw) vak('.qspeelvak').scrollTop = 0;   // flink ingezoomd rolt dit vak: dan lees je vanaf het begin
   return doek;
 }
 
